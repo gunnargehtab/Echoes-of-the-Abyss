@@ -406,7 +406,7 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
           const biome = terrain.biomes[i] as Biome;
           assert.equal(g.rockWeight, 0);
           assert.equal(g.stepM, terrain.floor[i]);
-          assert.equal(g.floorM, terrain.floor[i], 'the survey floor is the authored one');
+          assert.equal(g.floorM, terrain.floor[i], 'the drawn floor is the authored one');
           assert.ok(g.coastM < 0, `open centre ${col},${row} is outside the drawn coast`);
           assert.equal(drawnBiome(g.biomeM), biome, `centre ${col},${row} keeps its biome`);
           // The relief is the study's own: coral's benched, the rest as shipped.

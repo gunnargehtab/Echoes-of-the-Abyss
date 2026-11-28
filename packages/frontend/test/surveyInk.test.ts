@@ -90,9 +90,8 @@ describe('survey ink lines', () => {
         assert.doesNotMatch(shader.vertexShader, /surveyFloor/i, label);
         assert.doesNotMatch(shader.fragmentShader, /surveyFloor|isobath|thermocline/i, label);
         assert.ok(!('uSurveyFloor' in shader.uniforms), label);
-        // And by shape, whatever a contour were named: the patch hands the
-        // fragment the plan position and, drawn, the coast fields, and no
-        // depth, so nothing it draws can follow one.
+        // And by shape: the patch's own varyings carry the plan position
+        // and, drawn, the coast fields, and no depth for a contour to follow.
         const varyings = (source: string) =>
           [...source.matchAll(/varying \w+ (vSurvey\w+);/g)].map((m) => m[1]).sort();
         const expected = drawn
