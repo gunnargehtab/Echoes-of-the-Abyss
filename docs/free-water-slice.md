@@ -828,8 +828,10 @@ and ascent/descent cost. A ray parallel to the command plane, behind the eye or 
 the map has **NO WATER TARGET** and cannot confirm; offer the north-up scope as an
 alternate plan picker. Solid cells refuse with **NO WATER COLUMN**. Out-of-interval
 targets require an explicit correction, not silent clamping to another destination.
-Pressure risk is a warning, not a prohibition. A legal endpoint is not a promise of a
-3D path: show **ROUTE AT CURRENT DEPTH — CLIMB/DIVE MANUALLY**.
+Pressure risk is a warning, not a prohibition. A route on the crater may climb or dive
+around rock (§9), and its dives are as loud as ordered ones: show **ROUTE MAY CLIMB OR
+DIVE AROUND ROCK · DIVES ARE 72 SIG**. Before #1754 the router held the current depth,
+and the line read ROUTE AT CURRENT DEPTH — CLIMB/DIVE MANUALLY.
 
 Three order-semantics options were considered:
 
@@ -1283,7 +1285,9 @@ two-seat fight. A shipped map keeps §2's limits until its own issue amends
   stands for its height ÷ 0.22 of water, and a hull's keel sits its radius ÷ 0.22 under
   its centre. The model's height is the tallest of its navies', in canonical metres, so
   a Bastion's 128 m roofs about 580 m of water. A hull drawn clear of the roof passes
-  over the footprint, and can stand over a base and drop charges on it. A hull ordered
+  over the footprint and can stand over a base. A charge does not reach a duel Bastion
+  from there: CHARGE sets 1,000 m or 2,400 m, 500 m and 900 m from the 1,500 m floor it
+  stands on, past the 180 m blast, so guns and torpedoes are what attack it. A hull ordered
   to a depth over the roof is not sent to the footprint's edge. The owner chose the
   drawn roof on 28 November 2026 over two others: a roof at the model's true 128 m,
   which drew a hull passing over it inside the model, and models squashed to 0.22 on
@@ -1307,6 +1311,13 @@ taken and ready. Losing the Bastion is elimination, as in a skirmish
 something to attack. Each Bastion stands on the floor under it, not at the 600 m a built
 structure takes. A Bastion is the only structure the crater stages; §3's "no structures"
 holds for the one-seat study.
+
+Each of the fight's three readings has its instrument. A Tier 3 enemy's band is its
+depth on the section scope, or its edge mark's ABOVE or BELOW when it is out of view. The
+band a charge must cross is CHARGE's second line, the set depth and its band, `1,000 m
+MID` from the Shelf ([ui-ux.md](ui-ux.md) §9), which the owner chose on 28 November 2026
+over printing nothing. An order below a hull's rating is MOVE 3D's CRUSH RISK before the
+press, and the card's CRUSHING once the hull is past it.
 
 ### Frames and the last gate
 

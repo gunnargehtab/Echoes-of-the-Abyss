@@ -81,7 +81,8 @@ export function MovePreviewPanel({
             {reading.breaksSilence ? ' · BREAKS SILENCE' : ''}
           </p>
           {reading.crushCount > 0 && <p role="status">CRUSH RISK · {reading.crushCount} hulls</p>}
-          <p>ROUTE AT CURRENT DEPTH — CLIMB/DIVE MANUALLY</p>
+          {/* The crater's router climbs and dives round rock (docs/free-water-slice.md §9). */}
+          <p>ROUTE MAY CLIMB OR DIVE AROUND ROCK · DIVES ARE {DEPTH.DESCENT_SIG} SIG</p>
           {reading.reason !== null && <p role="status">{reading.reason}</p>}
           <button
             type="button"
