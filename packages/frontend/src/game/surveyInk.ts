@@ -13,8 +13,8 @@
  *   `drawn`).
  *
  * No line contours the floor's depth. The isobaths that did were taken off
- * at the owner's call (#1988): they marked the terrain without saying what to
- * do about it, and the coastlines are the lines that mark sound.
+ * because the owner asked for no grey lines on the terrain (#1988); the
+ * coastlines stayed, because they mark the propagation factor, not depth.
  *
  * Both kinds are drawn inside the terrain's own fragment shader, so the ink costs
  * no draw call and no triangle (gate 6), keeps a constant pixel width at

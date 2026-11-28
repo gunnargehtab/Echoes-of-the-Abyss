@@ -235,7 +235,7 @@ side.
 | Escorts' seats | +33 m | 1,450 m, drawn at −319 m against the origin's −352 m |
 | Lamps | +20 to +40 m | Level with the flight: low over the court |
 | Lock ceiling | +66 m | 1,300 m |
-| Thermocline | +88 m | 1,200 m; drawn as survey ink, never as a line in the water |
+| Thermocline | +88 m | 1,200 m; never drawn as a line in the water, and since #1988 not on the ground |
 | Hung fittings' lowest point | at least +60 m | 27 m over the seated flight |
 | Crown soffit | at least +110 m | Clears the seated flight by 77 m |
 | Top | +150 m | Within 4 m of the Descent's 900 m lip (+154), two rows north |

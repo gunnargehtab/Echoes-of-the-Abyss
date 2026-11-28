@@ -69,8 +69,9 @@ depth contour: the coastlines alone carry it (§4).
 
 ## 4. Survey ink — SPEC
 
-One kind of line, the coastline, in two patterns, drawn in the terrain's own fragment shader
-so it costs no draw call (gate 6). `packages/frontend/src/game/surveyInk.ts` transcribes this section. The colour is the
+Two kinds of line, both on the edges where the ground changes kind, drawn in the terrain's
+own fragment shader so they cost no draw call (gate 6).
+`packages/frontend/src/game/surveyInk.ts` transcribes this section. The colour is the
 `survey-ink` token in [style-neon-noir.md](style-neon-noir.md). Its strengths are SPEC by
 reference, the way `WATER_RAMP` is: the values are TUNABLE, the shape is not.
 
@@ -84,8 +85,9 @@ reference, the way `WATER_RAMP` is: the values are TUNABLE, the shape is not.
   (the study's clause below).
 - **No isobaths.** No line contours the floor's depth. Until 28 November 2026 a minor line
   ran every 100 m of the authored floor, a major one at each depth-band boundary and a double
-  rule at the thermocline. The owner took them off: grey lines across the terrain were a sore
-  to the eye ([#1988](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1988)).
+  rule at the thermocline. The owner asked for no grey lines on the terrain, a sore to the
+  eye ([#1988](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1988)). The
+  coastlines stayed, because they mark the propagation factor rather than depth.
   Depth on the ground now reads from its fill, which depth darkens (§6), and from its relief
   and cliff shadows. What no mark shows any more is the thermocline's line, which told at a
   glance which ground lies under the layer
@@ -411,7 +413,7 @@ life landed as stipple in Phase 3 and classified animals in Phase 4 (§10).
 
 - **Gate 7 gains a question.** Besides "can you still route through the cold corner?", a
   reviewer asks at the survey dolly: *can you name the plateau, the trench and the rock from the
-  ink alone?*
+  ink and the fills?* It read "from the ink alone" until the isobaths came off (#1988).
 - **Gate 3 is untouched.** Ink does not glow and does not carry loudness.
 - **Gate 4 is untouched.** Ink carries no hue, so it cannot contradict a faction's.
 - **Gate 6** prices the ink in the terrain's own shader: no new draw call, no new triangle.
@@ -653,6 +655,10 @@ Four choices a reviewer should see:
 
 ## 11. Open questions
 
+- **A plateau of the plain's own biome at the survey dolly.** With no isobaths (#1988) no line
+  rings it, and it reads only by its fill, which depth darkens (§6). §2 found the fills too
+  close in value to carry a shape at 11 km. Whether depth darkening alone names such a plateau
+  is unmeasured; a stronger ramp would be look work of its own.
 - **Coastline style under the colour-vision palettes.** The dash is the only thing telling a
   biome coast from a rock coast. It should hold, because the dash is shape rather than hue.
   It is unmeasured.

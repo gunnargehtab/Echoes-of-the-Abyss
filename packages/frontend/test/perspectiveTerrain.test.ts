@@ -258,11 +258,12 @@ describe('the edge ring', () => {
 });
 
 /**
- * The surface the survey ink contours (docs/map-visuals.md §4). Rule 1 is the
- * one that matters: an isobath is a measurement, so it may read the floor the
- * author wrote and never the render-only detail field over it.
+ * The authored floor per vertex (`HeightGrid.floor`, `authoredFloorAtM`),
+ * which the overview's raycast reads (worldOverview.ts): the floor the author
+ * wrote, never the render-only detail field over it. The survey ink
+ * contoured it until #1988.
  */
-describe('authored floor for the survey ink', () => {
+describe('authored floor', () => {
   it('is the heightfield without the detail field, wherever the ground is open', () => {
     const terrain = demoTerrain();
     const seed = seabedSeed(terrain);
@@ -305,9 +306,9 @@ describe('authored floor for the survey ink', () => {
   it('carries the open floor, not a false scarp, onto the edge of a mesa', () => {
     // A strip of rock down column 1 of an otherwise flat 1,500 m plain. The
     // vertices on the rock's west edge are rock-homed, and they feed the
-    // open triangles beside it: if they carried anything but 1,500 m, every
-    // isobath between that number and the plain's would crowd into the foot
-    // of the wall.
+    // open triangles beside it: if they carried anything but 1,500 m, the
+    // plain would read as sloping up into a false scarp at the foot of the
+    // wall.
     const cols = 4;
     const rows = 4;
     const floor = new Array(cols * rows).fill(1500);
@@ -797,10 +798,10 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
     );
   });
 
-  it("carries the ink's fields: the rounded survey floor, the coast and each biome's edge", () => {
-    // docs/map-visuals.md §4, the study's clause: the isobaths contour the
-    // drawn floor without its relief, and the coastlines run where the drawn
-    // ground changes kind, at every vertex the same reading as the ground's.
+  it("carries the drawn ground's fields: its rounded floor, the coast and each biome's edge", () => {
+    // docs/map-visuals.md §4, the study's clause: the coastlines run where
+    // the drawn ground changes kind, and the floor is the drawn floor without
+    // its relief, at every vertex the same reading as the ground's.
     const { vertsX, vertsZ, stepM } = eroded;
     for (let iz = 0; iz < vertsZ; iz += 3) {
       for (let ix = 0; ix < vertsX; ix += 3) {
