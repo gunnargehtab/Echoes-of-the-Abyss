@@ -9158,8 +9158,10 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         assert.equal(engage(world)?.price, price, `selection ${ids.join(', ')}`);
         const shown = barOf(world)
           .barPriceTexts.filter((t) => t.visible)
-          .map((t) => t.text);
-        assert.deepEqual(shown, price === undefined ? [] : [price], 'only ENGAGE prints one');
+          .map((t) => t.text)
+          // CHARGE's line is where it sets a charge (#1754): a depth, not a price.
+          .filter((text) => !/ m (SHELF|MID|ABYSS)$/.test(text));
+        assert.deepEqual(shown, price === undefined ? [] : [price], 'only ENGAGE prints a price');
       } finally {
         world.teardown();
       }
