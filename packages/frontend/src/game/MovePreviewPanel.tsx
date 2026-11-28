@@ -1,4 +1,5 @@
 import { DEPTH } from '@echoes/shared';
+import { FREE_WATER_SLICE } from './freeWaterControls.ts';
 import type { MovePreviewReading } from './movePreview.ts';
 
 export function MovePreviewPanel({
@@ -81,8 +82,14 @@ export function MovePreviewPanel({
             {reading.breaksSilence ? ' · BREAKS SILENCE' : ''}
           </p>
           {reading.crushCount > 0 && <p role="status">CRUSH RISK · {reading.crushCount} hulls</p>}
-          {/* The crater's router climbs and dives round rock (docs/free-water-slice.md §9). */}
-          <p>ROUTE MAY CLIMB OR DIVE AROUND ROCK · DIVES ARE {DEPTH.DESCENT_SIG} SIG</p>
+          {/* The crater's router climbs and dives round rock (docs/free-water-slice.md
+              §9); on any other map, where these controls are opt-in, it holds the
+              current depth (§6). */}
+          <p>
+            {FREE_WATER_SLICE
+              ? `ROUTE MAY CLIMB OR DIVE AROUND ROCK · DIVES ARE ${DEPTH.DESCENT_SIG} SIG`
+              : 'ROUTE AT CURRENT DEPTH — CLIMB/DIVE MANUALLY'}
+          </p>
           {reading.reason !== null && <p role="status">{reading.reason}</p>}
           <button
             type="button"

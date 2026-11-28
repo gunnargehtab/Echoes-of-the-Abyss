@@ -12,8 +12,8 @@ the pocket. [`duel.mjs`](duel.mjs) drives both clients:
 `python stage.py`, `npm run dev`, then
 `node docs/screenshots/issue-1754/duel.mjs .dev-loop/duel`, then `python stage.py restore`.
 Frames 12 to 16 come from [`readings.mjs`](readings.mjs) the same way, on a later match
-over the same staging; it sends the Corvette 800 m from the Submersible, which sank it on
-a dive beside it.
+over the same staging; it sends the Corvette 800 m from the Submersible, since a dive beside
+it got the Corvette sunk in an earlier run.
 
 | Frame | Seat | What it shows |
 | --- | --- | --- |

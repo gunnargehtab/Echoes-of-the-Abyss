@@ -829,9 +829,10 @@ the map has **NO WATER TARGET** and cannot confirm; offer the north-up scope as 
 alternate plan picker. Solid cells refuse with **NO WATER COLUMN**. Out-of-interval
 targets require an explicit correction, not silent clamping to another destination.
 Pressure risk is a warning, not a prohibition. A route on the crater may climb or dive
-around rock (§9), and its dives are as loud as ordered ones: show **ROUTE MAY CLIMB OR
-DIVE AROUND ROCK · DIVES ARE 72 SIG**. Before #1754 the router held the current depth,
-and the line read ROUTE AT CURRENT DEPTH — CLIMB/DIVE MANUALLY.
+around rock (§9), and its dives are as loud as ordered ones: there, show **ROUTE MAY
+CLIMB OR DIVE AROUND ROCK · DIVES ARE 72 SIG**. On any other map, where these controls
+are opt-in, the router holds the current depth: show **ROUTE AT CURRENT DEPTH —
+CLIMB/DIVE MANUALLY**.
 
 Three order-semantics options were considered:
 
@@ -1312,13 +1313,15 @@ something to attack. Each Bastion stands on the floor under it, not at the 600 m
 structure takes. A Bastion is the only structure the crater stages; §3's "no structures"
 holds for the one-seat study.
 
-Each of the fight's three readings has its instrument. A Tier 3 enemy's band is its
-depth on the section scope, or its edge mark's ABOVE or BELOW when it is out of view. The
-band a charge must cross is CHARGE's second line, the set depth and its band, `1,000 m
-MID` from the Shelf ([ui-ux.md](ui-ux.md) §9), which the owner chose on 28 November 2026
-over printing nothing. An order below a hull's rating is MOVE 3D's CRUSH RISK before the
-press. Past the rating the card's PR badge inverts and a red ring circles the hull while
-it dives, and once it stops the card reads CRUSHING with its depth.
+Each of the fight's three readings has its instrument. A Tier 3 enemy's band is its depth
+on the section scope, or, out of view, its edge mark's ABOVE or BELOW, measured from the
+command plane, which the section scope draws. The band a charge must cross is CHARGE's
+second line, the set depth and its band, `1,000 m MID` from the Shelf
+([ui-ux.md](ui-ux.md) §9). The owner chose it on 28 November 2026 over printing nothing,
+and over the line with a tick at the set depth on the section scope. An order below a
+hull's rating is MOVE 3D's CRUSH RISK, or the depth drag's readout carrying CRUSH, before
+the press. Past the rating the card's PR badge inverts and a red ring circles the hull
+while it dives, and once it stops the card reads CRUSHING with its depth.
 
 ### Frames and the last gate
 
