@@ -454,8 +454,8 @@ export function movementSystem(world: SimWorld): void {
       Velocity.y[eid] = 0;
       // An attack whose chase a route dived, ended by its target dying or
       // going unheard: the order is over, so the depth it owed is flown back.
-      // A chase only paused in range keeps its depth until it ends, so a hull
-      // mid-fight is not moved (docs/free-water-slice.md §9).
+      // A chase stopped in range before its last leg pays nothing here until
+      // it ends (docs/free-water-slice.md §9).
       if (world.volumetric) {
         const plan = world.paths.get(eid);
         if (plan !== undefined && plan.owesHold && !stillOrdered(world, eid)) dropPlan(world, eid);

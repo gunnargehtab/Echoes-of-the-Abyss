@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {
   DEPTH_VISUAL_M_PER_M,
   Faction,
+  MOVEMENT,
   SIM,
   StructureKind,
   structureStatsFor,
@@ -404,7 +405,8 @@ describe('volumetric ground: routes that climb and dive', () => {
 
   it('keeps the debt when a chase moves its point', () => {
     const { match, cruiser } = midDive(1764);
-    // Far enough off the move's point (over 125 m) to retarget the plan.
+    // Far enough off the move's point (over `MOVEMENT.ROUTE_RETARGET_M`) to
+    // retarget the plan rather than bend its last leg.
     const target = enemy(match, 2625, 3875, 300);
     orderTarget(cruiser, target, 2625, 3875, true);
     advance(match, 0.5);
@@ -412,7 +414,7 @@ describe('volumetric ground: routes that climb and dive', () => {
     // The chase point is where the slot last heard the target, so not 2,625
     // exactly; far enough from the move's own point is what retargets.
     assert.ok(
-      Math.hypot(plan.targetX - TO.x, plan.targetY - TO.y) > 125,
+      Math.hypot(plan.targetX - TO.x, plan.targetY - TO.y) > MOVEMENT.ROUTE_RETARGET_M,
       'the plan was retargeted'
     );
     assert.equal(plan.owesHold, true);
