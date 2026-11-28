@@ -40,11 +40,13 @@ import {
   MoveOrder,
   Owner,
   Position,
+  Posture,
   Pressure,
   EngineOff,
   SilentRunning,
   Unit,
   Velocity,
+  Weapon,
 } from '../components.ts';
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
@@ -94,10 +96,12 @@ function steerPoint(
     const shiftY = plan.targetY - ty;
     const shift2 = shiftX * shiftX + shiftY * shiftY;
     if (shift2 > MOVEMENT.ROUTE_RETARGET_M * MOVEMENT.ROUTE_RETARGET_M) {
-      // A new order. Keep the object, drop everything it knew.
+      // A new order. Keep the object, drop everything it knew, except a depth
+      // a route already owes: a player's own order drops the plan before it
+      // gets here (`Match`), so a retarget here is a chase moving its point,
+      // and the hull it dived is still owed back.
       plan.waypoints.length = 0;
-      plan.holdDepthM = depthM;
-      plan.owesHold = false;
+      if (!plan.owesHold) plan.holdDepthM = depthM;
       plan.index = 0;
       plan.tick = -MOVEMENT.ROUTE_REVALIDATE_TICKS;
       plan.exhausted = false;
@@ -216,6 +220,28 @@ function handBack(world: SimWorld, eid: number, plan: PathPlan, depthM: number):
   ) {
     setDepthTarget(world, eid, plan.holdDepthM);
   }
+}
+
+/**
+ * Whether a hull with no move under way still has an order that will move it
+ * again: an ordered target it is in range of, or an attack-move stopped to
+ * fight. Either resumes its chase or its course, and the route with it.
+ */
+function stillOrdered(world: SimWorld, eid: number): boolean {
+  if (hasComponent(world, Weapon, eid) && Weapon.orderedTargetEid[eid] !== 0) return true;
+  return hasComponent(world, Posture, eid) && Posture.engage[eid] === 1;
+}
+
+/**
+ * Drop a hull's route at the end of an order the player did not replace, and
+ * fly back any depth it owes (`handBack`). A player's own new order drops the
+ * plan in `Match` without this: the newer instruction is their current mind.
+ */
+export function dropPlan(world: SimWorld, eid: number): void {
+  const plan = world.paths.get(eid);
+  if (plan === undefined) return;
+  handBack(world, eid, plan, Position.depth[eid]!);
+  world.paths.delete(eid);
 }
 
 /**
@@ -425,6 +451,14 @@ export function movementSystem(world: SimWorld): void {
     if (!MoveOrder.active[eid]) {
       Velocity.x[eid] = 0;
       Velocity.y[eid] = 0;
+      // An attack whose chase a route dived, ended by its target dying or
+      // going unheard: the order is over, so the depth it owed is flown back.
+      // A chase only paused in range keeps its depth until it ends, so a hull
+      // mid-fight is not moved (docs/free-water-slice.md §9).
+      if (world.volumetric) {
+        const plan = world.paths.get(eid);
+        if (plan !== undefined && plan.owesHold && !stillOrdered(world, eid)) dropPlan(world, eid);
+      }
       continue;
     }
 

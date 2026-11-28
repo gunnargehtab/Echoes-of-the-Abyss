@@ -1,5 +1,5 @@
 // Two-client drive of the crater duel (#1754). Development evidence only.
-// Usage: node .dev-loop/duel.mjs <outDir> [--headed --channel chrome]
+// Usage: node docs/screenshots/issue-1754/duel.mjs <outDir> [--headed --channel chrome]
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';

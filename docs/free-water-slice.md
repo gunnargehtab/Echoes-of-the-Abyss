@@ -1260,7 +1260,12 @@ two-seat fight. A shipped map keeps §2's limits until its own issue amends
   attack's chase is, owes the depth it was given at: a route that dives it under a roof
   brings it back up on the far side, since an attack chases at the depth the hull is on
   (systems-depth.md §2). The other options were to owe nothing, which leaves such a hull
-  deep, or to plan it at its current depth alone. A dive under a roof to 800 m and the climb
+  deep, or to plan it at its current depth alone. The depth is owed when the order ends:
+  the route's last leg, the move's arrival, or an attack whose target dies or goes
+  unheard. A chase that stops in range to fire keeps its depth until then, so a hull
+  mid-fight is not moved; the other reading, owing it at every pause, would start a hull
+  climbing while it shoots. A player's own new order drops the debt, being their
+  current mind. A dive under a roof to 800 m and the climb
   back to an ordered 300 m cost about 44 seconds, so from the pocket's south rim to the
   exit pool a Cruiser takes the roofed cut and a Corvette goes round the wall. A route's descent is as loud as an
   ordered one and breaks Silent Running as one does. Inside the crater this lifts the rule
@@ -1285,9 +1290,9 @@ two-seat fight. A shipped map keeps §2's limits until its own issue amends
   `DEPTH_VISUAL_M_PER_M`, a number the crater's simulation reads; nothing on a shipped
   map measures through it. A charge's blast still reaches a structure by its distance
   in three dimensions to the depth it stands on, as everywhere
-  ([systems-combat.md](systems-combat.md) §8). The section scope draws an own
-  structure as a mark at the depth it stands on, with no roof, and no enemy structure,
-  which #1754's first increment leaves as they are.
+  ([systems-combat.md](systems-combat.md) §8). The section scope draws no roof:
+  an own structure is a mark at the depth it stands on, and an enemy one a contact's
+  mark at its depth, or a DEPTH UNKNOWN tick below Tier 3.
 
 The fight seats each player on a pre-built Bastion on the crater floor, with its own
 opening fleet, a skirmish's starting bank and no resource fields. The seats mirror

@@ -1304,19 +1304,6 @@ export const ACTIVE_SONAR = {
 } as const;
 
 /**
- * Depth as an ordered state. docs/systems-depth.md §2.
- *
- * The *asymmetry* is SPEC and load-bearing — "descent is fast and deafening,
- * ascent is slow and silent" — because it is what makes depth the axis of
- * commitment (§5): a raid that goes deep arrives announced and cannot leave in
- * a hurry. The numbers realising it are TUNABLE; the doc pins the shape only.
- *
- * DESCENT_SIG is a *floor* rather than a replacement value: blowing ballast is
- * the loudest thing a hull does short of an active ping, and it must never
- * make a unit that was already louder somehow quieter. It sits above every
- * cruise SIG in the roster (loudest: Cruiser, 65) and below the ping's 95.
- */
-/**
  * TUNABLE — world-metres the conn view draws per metre of depth
  * (docs/three-layer-ocean.md, Phase 1). 0.22 keeps a full Shelf-to-Abyssal map
  * (~2,600 m of span) inside ~570 world metres of relief: deep trenches read as
@@ -1329,6 +1316,19 @@ export const ACTIVE_SONAR = {
  */
 export const DEPTH_VISUAL_M_PER_M = 0.22;
 
+/**
+ * Depth as an ordered state. docs/systems-depth.md §2.
+ *
+ * The *asymmetry* is SPEC and load-bearing — "descent is fast and deafening,
+ * ascent is slow and silent" — because it is what makes depth the axis of
+ * commitment (§5): a raid that goes deep arrives announced and cannot leave in
+ * a hurry. The numbers realising it are TUNABLE; the doc pins the shape only.
+ *
+ * DESCENT_SIG is a *floor* rather than a replacement value: blowing ballast is
+ * the loudest thing a hull does short of an active ping, and it must never
+ * make a unit that was already louder somehow quieter. It sits above every
+ * cruise SIG in the roster (loudest: Cruiser, 65) and below the ping's 95.
+ */
 export const DEPTH = {
   /** TUNABLE — direct rise/dive target offset, docs/ui-ux.md §9. */
   CONTROL_STEP_M: 150,

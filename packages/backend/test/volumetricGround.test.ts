@@ -21,7 +21,8 @@ import { Pathfinder } from '../src/sim/pathfinding.ts';
 import { terrainFor } from '../src/sim/maps/index.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnStructure, spawnUnit } from '../src/sim/world.ts';
-import { Position } from '../src/sim/components.ts';
+import { DepthOrder, Health, MoveOrder, Position } from '../src/sim/components.ts';
+import { orderTarget } from '../src/sim/systems/chase.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 
@@ -145,7 +146,7 @@ describe('volumetric ground: structures with a height', () => {
   /**
    * The deepest a Corvette's centre may sit and be drawn clear of the roof:
    * the model and the keel are drawn at full scale over a column drawn at
-   * 0.22, so both count `/ DEPTH_VISUAL_M_PER_M` metres of water. About 780 m.
+   * 0.22, so both count `/ DEPTH_VISUAL_M_PER_M` metres of water. About 736 m.
    */
   const ROOF_M = FLOOR_M - (bastion.heightM + radius) / DEPTH_VISUAL_M_PER_M;
 
@@ -295,6 +296,41 @@ describe('volumetric ground: routes that climb and dive', () => {
     assert.ok(track.throughCut, 'costed with the climb back, the cut still wins for a Cruiser');
     assert.ok(track.arrived);
     assert.equal(track.endDepth, 300);
+  });
+
+  it('owes a chase it dived under the roof its depth back when the attack ends', () => {
+    // A Corvette at 700 m with no depth order is sent after a target in the
+    // exit pool. 100 m down into the cut and back is cheaper than the way
+    // round, so its chase dives to 800 m, and it stops in range under the
+    // roof to fire. The target then dies: the order is over, and the hull is
+    // owed the 700 m it was given at, which the roof holds at 800 m until it
+    // leaves the cut (systems-depth.md §2).
+    const match = crater(1761);
+    match.addPlayer(0, Faction.Pelagia);
+    const chaser = hull(match, UnitKind.Corvette, 2125, 2875, 700);
+    const target = spawnUnit(match.world, {
+      kind: UnitKind.Corvette,
+      slot: 1,
+      faction: Faction.Hadron,
+      x: 2125,
+      y: 3875,
+      depth: 700,
+    });
+    orderTarget(chaser, target, 2125, 3875, true);
+    let dived = false;
+    let paused = false;
+    for (let i = 0; i < 60 * SIM.TICK_HZ && !paused; i++) {
+      match.update(STEP_MS);
+      dived ||= Position.depth[chaser]! >= 800;
+      paused = MoveOrder.active[chaser] === 0;
+    }
+    assert.ok(dived && paused, 'the chase dives the cut and stops in range under the roof');
+    Health.hp[target] = 0;
+    advance(match, 2);
+    assert.equal(match.world.paths.get(chaser), undefined, 'the order and its route are over');
+    assert.equal(DepthOrder.active[chaser], 1);
+    assert.equal(DepthOrder.targetM[chaser], 700, 'the depth it was given at is owed back');
+    assertDepth(chaser, 800);
   });
 
   it('never routes a hull below the deepest it is allowed', () => {

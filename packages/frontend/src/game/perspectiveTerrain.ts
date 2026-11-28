@@ -20,7 +20,8 @@
  *   metres) sit under a map only a few kilometres across; drawn 1:1 the relief
  *   would wall off the view. The compression factor below is a look, not a
  *   fact, and nothing on a shipped map measures through it. The one reader
- *   besides the view is the volumetric crater's structure clearance (#1754).
+ *   besides the view is the volumetric crater's separation, which measures
+ *   hulls and structures' roofs as they are drawn (#1754).
  */
 
 import { DEPTH_VISUAL_M_PER_M } from '@echoes/shared';
@@ -37,7 +38,7 @@ import {
 
 /**
  * Metres of world height per metre of depth, from shared since #1754: the
- * crater's structure clearance reads it too (`@echoes/shared`, where the
+ * crater's separation reads it too (`@echoes/shared`, where the
  * number and its reasons live). Re-exported so the view's importers keep it.
  */
 export { DEPTH_VISUAL_M_PER_M };
