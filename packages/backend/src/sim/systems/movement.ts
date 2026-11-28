@@ -97,9 +97,10 @@ function steerPoint(
     const shift2 = shiftX * shiftX + shiftY * shiftY;
     if (shift2 > MOVEMENT.ROUTE_RETARGET_M * MOVEMENT.ROUTE_RETARGET_M) {
       // A new order. Keep the object, drop everything it knew, except a depth
-      // a route already owes: a player's own order drops the plan before it
-      // gets here (`Match`), so a retarget here is a chase moving its point,
-      // and the hull it dived is still owed back.
+      // a route already owes: a retarget here is the hull's own order moving
+      // its point (a chase, a queued leg, a harvest loop), and the hull it
+      // dived is still owed back. A player's immediate order drops the plan
+      // in `Match` instead, which drops the debt with it.
       plan.waypoints.length = 0;
       if (!plan.owesHold) plan.holdDepthM = depthM;
       plan.index = 0;

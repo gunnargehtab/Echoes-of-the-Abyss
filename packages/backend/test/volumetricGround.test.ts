@@ -333,6 +333,92 @@ describe('volumetric ground: routes that climb and dive', () => {
     assertDepth(chaser, 800);
   });
 
+  /**
+   * A Cruiser on a move with no depth order of its own, caught mid-dive on its
+   * way under the roof: the route owes it 300 m and its last leg is still
+   * ahead. The three cases below each end that state another way.
+   */
+  function midDive(seed: number): { match: Match; cruiser: number } {
+    const match = crater(seed);
+    match.addPlayer(0, Faction.Pelagia);
+    const cruiser = hull(match, UnitKind.Cruiser, FROM.x, FROM.y, 300);
+    match.orderMove(0, cruiser, TO.x, TO.y, false);
+    for (let i = 0; i < 60 * SIM.TICK_HZ; i++) {
+      match.update(STEP_MS);
+      const plan = match.world.paths.get(cruiser);
+      if (
+        plan?.owesHold === true &&
+        DepthOrder.active[cruiser] === 0 &&
+        Position.depth[cruiser]! >= 700
+      ) {
+        return { match, cruiser };
+      }
+    }
+    throw new Error('the Cruiser never dived for the cut');
+  }
+
+  function enemy(match: Match, x: number, y: number, depth: number): number {
+    return spawnUnit(match.world, {
+      kind: UnitKind.Corvette,
+      slot: 1,
+      faction: Faction.Hadron,
+      x,
+      y,
+      depth,
+    });
+  }
+
+  it('keeps a chase stopped in range before its last leg deep until the attack ends', () => {
+    const { match, cruiser } = midDive(1762);
+    // Combat's stop in range: an ordered target within the gun, the move off.
+    const target = enemy(
+      match,
+      Position.x[cruiser]!,
+      Position.y[cruiser]! + 300,
+      Position.depth[cruiser]!
+    );
+    orderTarget(cruiser, target, Position.x[target]!, Position.y[target]!, true);
+    MoveOrder.active[cruiser] = 0;
+    advance(match, 1);
+    assert.equal(MoveOrder.active[cruiser], 0, 'still stopped to fire');
+    assert.equal(DepthOrder.active[cruiser], 0, 'a stop in range pays nothing');
+    assert.notEqual(match.world.paths.get(cruiser), undefined);
+    Health.hp[target] = 0;
+    advance(match, 1);
+    assert.equal(match.world.paths.get(cruiser), undefined, 'the attack is over');
+    assert.equal(DepthOrder.active[cruiser], 1);
+    assert.equal(DepthOrder.targetM[cruiser], 300, 'and the depth is owed back');
+  });
+
+  it('pays the debt when a chase reaches a point its target was last heard at', () => {
+    const { match, cruiser } = midDive(1763);
+    // A target far off and unheard, last placed where the hull already is:
+    // combat ends the chase there and drops its route.
+    const target = enemy(match, 3875, 1875, 300);
+    orderTarget(cruiser, target, Position.x[cruiser]!, Position.y[cruiser]!, false);
+    advance(match, 0.5);
+    assert.equal(match.world.paths.get(cruiser), undefined);
+    assert.equal(DepthOrder.active[cruiser], 1);
+    assert.equal(DepthOrder.targetM[cruiser], 300);
+  });
+
+  it('keeps the debt when a chase moves its point', () => {
+    const { match, cruiser } = midDive(1764);
+    // Far enough off the move's point (over 125 m) to retarget the plan.
+    const target = enemy(match, 2625, 3875, 300);
+    orderTarget(cruiser, target, 2625, 3875, true);
+    advance(match, 0.5);
+    const plan = match.world.paths.get(cruiser)!;
+    // The chase point is where the slot last heard the target, so not 2,625
+    // exactly; far enough from the move's own point is what retargets.
+    assert.ok(
+      Math.hypot(plan.targetX - TO.x, plan.targetY - TO.y) > 125,
+      'the plan was retargeted'
+    );
+    assert.equal(plan.owesHold, true);
+    assert.equal(plan.holdDepthM, 300, 'still owed the depth the move was given at');
+  });
+
   it('never routes a hull below the deepest it is allowed', () => {
     const terrain = terrainFor(FREE_WATER_SLICE);
     const path = new Pathfinder(terrain.cols, terrain.rows);

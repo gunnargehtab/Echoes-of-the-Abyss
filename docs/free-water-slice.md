@@ -1260,12 +1260,13 @@ two-seat fight. A shipped map keeps §2's limits until its own issue amends
   attack's chase is, owes the depth it was given at: a route that dives it under a roof
   brings it back up on the far side, since an attack chases at the depth the hull is on
   (systems-depth.md §2). The other options were to owe nothing, which leaves such a hull
-  deep, or to plan it at its current depth alone. The depth is owed when the order ends:
-  the route's last leg, the move's arrival, or an attack whose target dies or goes
-  unheard. A chase that stops in range to fire keeps its depth until then, so a hull
-  mid-fight is not moved; the other reading, owing it at every pause, would start a hull
-  climbing while it shoots. A player's own new order drops the debt, being their
-  current mind. A dive under a roof to 800 m and the climb
+  deep, or to plan it at its current depth alone. The debt is paid on the
+  route's last leg, once the rest of the way is straight at the hull's depth, even if
+  the hull is in range and firing by then: that is the far side. A chase that stops in
+  range before its last leg keeps its depth until the attack ends, by its target dying
+  or going unheard, and pays then. Paying at every stop in range was the other reading,
+  and would set a hull climbing whenever it stopped to shoot. A player's own new order
+  drops the debt, being their current mind. A dive under a roof to 800 m and the climb
   back to an ordered 300 m cost about 44 seconds, so from the pocket's south rim to the
   exit pool a Cruiser takes the roofed cut and a Corvette goes round the wall. A route's descent is as loud as an
   ordered one and breaks Silent Running as one does. Inside the crater this lifts the rule
