@@ -1317,7 +1317,8 @@ depth on the section scope, or its edge mark's ABOVE or BELOW when it is out of 
 band a charge must cross is CHARGE's second line, the set depth and its band, `1,000 m
 MID` from the Shelf ([ui-ux.md](ui-ux.md) §9), which the owner chose on 28 November 2026
 over printing nothing. An order below a hull's rating is MOVE 3D's CRUSH RISK before the
-press, and the card's CRUSHING once the hull is past it.
+press. Past the rating the card's PR badge inverts and a red ring circles the hull while
+it dives, and once it stops the card reads CRUSHING with its depth.
 
 ### Frames and the last gate
 
