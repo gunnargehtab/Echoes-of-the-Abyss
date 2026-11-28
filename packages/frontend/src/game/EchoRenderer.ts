@@ -1090,7 +1090,8 @@ interface BarButton {
   yieldRank?: number;
   /**
    * A second line under the label: what pressing costs that is not a
-   * resource, as `+25 SIG` on ENGAGE (docs/ui-ux.md §9, "What a shot costs").
+   * resource, as `+25 SIG` on ENGAGE (docs/ui-ux.md §9, "What a shot costs"),
+   * or where it sends what it drops, as `1,000 m MID` on CHARGE.
    */
   price?: string;
   /** Wear the player's doctrine mark beside `price` (§12.5) — the Knights' shot. */
@@ -1627,7 +1628,8 @@ const RIBBON_DUCT_MIN_PX = 6;
  * The depth a depth charge is set to in each band (docs/ui-ux.md §9 states the
  * 1,000 m and 2,400 m): the band's working depth, kept clear of its boundaries
  * so the set depth is never ambiguously in two bands at once. CHARGE is its one
- * reader since a click took depth orders over from the band steps (#1132).
+ * reader since a click took depth orders over from the band steps (#1132), and
+ * prints it under its label.
  */
 const BAND_STATION_DEPTH_M: Record<DepthBand, number> = {
   [DepthBand.Shelf]: 200,
@@ -4499,8 +4501,15 @@ export class EchoRenderer {
           refusal: this.missionLock('mines') ?? undefined,
           yieldRank: YIELD.SITUATIONAL,
         });
+        // Where the charge is set, read before the press: the band it must
+        // cross is what the order decides (docs/ui-ux.md §9, #1754).
+        const chargeAt = this.chargeDepth(units);
         buttons.push({
           label: 'CHARGE',
+          price:
+            chargeAt === null
+              ? undefined
+              : `${chargeAt.toLocaleString('en-US')} m ${BAND_LABEL[depthBandFor(chargeAt)]}`,
           enabled: this.missionLock('depthCharges') === null && this.chargeRefusal(units) === null,
           active: false,
           action: () => this.commandDepthCharge(),

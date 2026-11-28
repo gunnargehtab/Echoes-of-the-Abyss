@@ -6073,6 +6073,22 @@ describe('the command card when it is offered more than it holds', () => {
       assert.equal(charge(900, 2400), 2400, 'mid-dive, from the band the hull is in');
       assert.equal(charge(2400), undefined, 'and from the Abyssal there is no band below');
 
+      // And the cell prints that depth and its band before the press (#1754):
+      // the band a charge must cross, read off the instrument.
+      const printed = (depth: number): string | undefined => {
+        corvette.depth = depth;
+        corvette.depthOrder = undefined;
+        world.chart.applySnapshot(snapshot);
+        world.conn.applySnapshot(snapshot);
+        world.frame(1);
+        selectHull(world, corvette);
+        world.frame(1);
+        return textContents(world.app.stage).find((line) => / m (SHELF|MID|ABYSS)$/.test(line));
+      };
+      assert.equal(printed(300), '1,000 m MID', 'from the Shelf, Mid-Water at 1,000 m');
+      assert.equal(printed(900), '2,400 m ABYSS', 'from Mid-Water, the Abyssal at 2,400 m');
+      assert.equal(printed(2400), undefined, 'and from the Abyssal, nothing');
+
       // The button greys on the same test: lit mid-dive, where a press fires,
       // and grey from the Abyssal, where a press does nothing.
       const pressed = (depth: number, depthOrder?: number): { grey: boolean; set: unknown } => {
@@ -9142,8 +9158,10 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         assert.equal(engage(world)?.price, price, `selection ${ids.join(', ')}`);
         const shown = barOf(world)
           .barPriceTexts.filter((t) => t.visible)
-          .map((t) => t.text);
-        assert.deepEqual(shown, price === undefined ? [] : [price], 'only ENGAGE prints one');
+          .map((t) => t.text)
+          // CHARGE's line is where it sets a charge (#1754): a depth, not a price.
+          .filter((text) => !/ m (SHELF|MID|ABYSS)$/.test(text));
+        assert.deepEqual(shown, price === undefined ? [] : [price], 'only ENGAGE prints a price');
       } finally {
         world.teardown();
       }

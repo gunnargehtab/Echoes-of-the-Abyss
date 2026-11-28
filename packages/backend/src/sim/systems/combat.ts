@@ -55,6 +55,7 @@ import {
   Posture,
 } from '../components.ts';
 import { applyFiringSpike } from './acoustics.ts';
+import { dropPlan } from './movement.ts';
 import { creditWound, isDriven, wound } from './fauna.ts';
 import { wakeSpared } from './spared.ts';
 import { isInterceptable } from './ordnance.ts';
@@ -543,7 +544,9 @@ export function combatSystem(world: SimWorld, destroyed: number[]): void {
         ) {
           Weapon.orderedTargetEid[eid] = 0;
           MoveOrder.active[eid] = 0;
-          world.paths.delete(eid);
+          // Through `dropPlan`, so a hull a route dived on the way is owed
+          // back to its depth (docs/free-water-slice.md §9).
+          dropPlan(world, eid);
           continue;
         }
         MoveOrder.x[eid] = Weapon.chaseX[eid]!;

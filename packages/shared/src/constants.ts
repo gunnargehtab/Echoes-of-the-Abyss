@@ -1304,6 +1304,19 @@ export const ACTIVE_SONAR = {
 } as const;
 
 /**
+ * TUNABLE — world-metres the conn view draws per metre of depth
+ * (docs/three-layer-ocean.md, Phase 1). 0.22 keeps a full Shelf-to-Abyssal map
+ * (~2,600 m of span) inside ~570 world metres of relief: deep trenches read as
+ * deep, and the far wall of one still fits under a 55° camera.
+ *
+ * A look, and on every shipped map nothing measures through it. In shared for
+ * one reader besides the view: on the volumetric crater, separation measures
+ * hulls and structures' roofs as the view draws them, so what the player sees
+ * clear is clear (docs/free-water-slice.md §9).
+ */
+export const DEPTH_VISUAL_M_PER_M = 0.22;
+
+/**
  * Depth as an ordered state. docs/systems-depth.md §2.
  *
  * The *asymmetry* is SPEC and load-bearing — "descent is fast and deafening,

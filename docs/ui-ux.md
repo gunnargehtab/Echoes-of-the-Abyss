@@ -693,7 +693,10 @@ The depth charge still drops into the band below
 ([systems-combat.md](systems-combat.md) §8): 1,000 m from the Shelf and 2,400 m from Mid-Water,
 read off the hull's own depth wherever it is headed, since a charge set inside its dropper's band
 is refused. So is one its dropper's rating cannot carry there, and CHARGE greys with that reason
-when no selected hull's charge would be taken.
+when no selected hull's charge would be taken. CHARGE prints the set depth and its band as a
+second line, `1,000 m MID` or `2,400 m ABYSS`, where ENGAGE prints its price ("What a shot
+costs"), so the band a charge must cross is read before the press. From the Abyssal it prints
+none. The owner chose it on 28 November 2026 (#1754).
 
 ### Opt-in free-water controls
 
