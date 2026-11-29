@@ -10614,7 +10614,9 @@ export class EchoRenderer {
 
   /**
    * Edge marks (§9): an earned contact outside the view marks the frame's
-   * edge, inset inside the world view between the top strip and the console,
+   * edge, except a hull or structure track gone to ghost, which shows nothing
+   * in the world view (#1993). The mark stands inset inside the world view
+   * between the top strip and the console,
    * and right of the depth ribbon while a selection draws it (§8). A Tier 3+
    * contact says ABOVE or BELOW with its metres to the plane, or its own
    * depth with no plane; a Tier 2 contact marks its bearing only, and is

@@ -25,6 +25,7 @@ import type { DepthCues } from '../src/game/depthCues.ts';
 import type { MovePreviewReading } from '../src/game/movePreview.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { RIBBON_UNITS } from '../src/game/uiScale.ts';
+import { LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
 import type { WorldLook } from '../src/game/tutorialLook.ts';
 import {
   commandPlaneM,
@@ -440,6 +441,42 @@ describe('the instruments on the study', () => {
         `no mark under the ribbon: ${ribboned.map((p) => Math.round(p.x))}`
       );
     } finally {
+      world.teardown();
+    }
+  });
+
+  it('marks no edge for a hull or structure track gone to ghost (#1993)', async () => {
+    const world = await boot({ study: true });
+    let now = 1_000_000;
+    const clock = mock.method(performance, 'now', () => now);
+    try {
+      const labels = () =>
+        textContents(world.app.stage).filter((t) => /^(ABOVE|BELOW|LEVEL|[\d,]+ m)/.test(t));
+      // The canned Cruiser (2,000 m) resolved to Track, beside the canned
+      // Corvette track (2,400 m) and the classified Draymaw (2,600 m).
+      const snapshot = cannedSnapshot();
+      world.chart.applySnapshot({
+        ...snapshot,
+        contacts: snapshot.contacts.map((c) =>
+          c.id === 103 ? { ...c, tier: ResolutionTier.Track, heading: 0 } : c
+        ),
+      });
+      // The pose of the test above: every contact ahead and off the frame.
+      world.conn.setFrame({ xM: 600, yM: 3900, distanceM: 600, yawDeg: 0, pitchDeg: 10 });
+      world.frame();
+      const live = labels();
+      assert.ok(live.includes('2,000 m'), `the live Cruiser track's edge: ${live}`);
+      assert.ok(live.includes('2,400 m'), `the live Corvette track's edge: ${live}`);
+      // Past the live window, inside the ghost decay: the two hull tracks
+      // mark nothing, and the creature, which is no hull, still does.
+      now += LIVE_TRACK_MS + 1;
+      world.frame();
+      const ghosted = labels();
+      assert.ok(!ghosted.includes('2,000 m'), `no edge for the ghosted Cruiser: ${ghosted}`);
+      assert.ok(!ghosted.includes('2,400 m'), `no edge for the ghosted Corvette: ${ghosted}`);
+      assert.ok(ghosted.includes('2,600 m'), `the Draymaw's edge stays: ${ghosted}`);
+    } finally {
+      clock.mock.restore();
       world.teardown();
     }
   });

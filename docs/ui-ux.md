@@ -781,7 +781,8 @@ vertical one without flight:
   destination depth: the alternate depth picker, as the north-up scope is the alternate
   plan picker. Armed but unpinned, the press refuses with `PIN POSITION FIRST`; the
   preview's rules above apply unchanged.
-- **Edge marks.** An earned contact outside the view marks the frame's edge, inset inside
+- **Edge marks.** An earned contact outside the view marks the frame's edge, except a hull
+  or structure track gone to ghost, which marks nothing (#1993). The mark stands inset inside
   the world view between the top strip and the console, and right of the depth ribbon
   while a selection draws it, with a chevron in its ink; a panel standing on the frame's
   edge may cover one. A

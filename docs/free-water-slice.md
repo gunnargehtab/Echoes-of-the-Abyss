@@ -1188,7 +1188,8 @@ plane and no line under or over a hull.
 - **Depth picking.** With MOVE 3D pinned, a click in the section sets the destination
   depth: the alternate depth picker, as the north-up scope is the alternate plan picker.
   The preview's rules in §6 apply unchanged.
-- **Edge marks.** An earned contact outside the view marks the screen edge. A Tier 3+
+- **Edge marks.** An earned contact outside the view marks the screen edge, except a hull
+  or structure track gone to ghost, which marks nothing (#1993). A Tier 3+
   contact says ABOVE or BELOW, with its metres to the plane. With no plane, as after Home,
   it gives the depth in metres it already carries, rather than falling back to bearing
   only. A Tier 2 contact marks its bearing only; a Tier 1 contact marks nothing, since its

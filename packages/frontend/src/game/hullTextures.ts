@@ -28,8 +28,10 @@
  * (tools/hull-maps/outlines.mjs). For a kind without a model HULL_OUTLINE is
  * the mask the sprite bakes from and sets its beam (`halfBeamFraction`).
  *
- * The Asymmetric Fidelity Law is enforced by who calls this: only the own-force
- * draw path ever requests a baked sprite. Enemy tracks stay on silhouettes.ts.
+ * The Asymmetric Fidelity Law is enforced by the callers: the conn view, for
+ * its own hulls and its live Tier-4 tracks while their model loads, and the
+ * overlay for a live track with no conn view to draw it
+ * (`EchoRenderer.drawContacts`).
  */
 
 import { Texture } from 'pixi.js';

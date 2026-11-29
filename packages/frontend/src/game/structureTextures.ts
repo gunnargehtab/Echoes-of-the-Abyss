@@ -19,8 +19,9 @@
  * fallback, which keeps the schematic footprint. Construction sites
  * deliberately stay on the flat scaffold rendering — a half-built structure is
  * schematic, not architecture. The Asymmetric Fidelity Law is enforced by the
- * callers: the conn view's own structures while their model loads, and a live
- * Tier-4 structure track with no model there (`EchoRenderer.drawContacts`).
+ * callers: the conn view, for its own structures and its live Tier-4 tracks
+ * while their model loads, and the overlay for a live track with no conn view
+ * to draw it (`EchoRenderer.drawContacts`).
  */
 
 import { Texture } from 'pixi.js';

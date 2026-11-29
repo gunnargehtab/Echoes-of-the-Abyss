@@ -3169,7 +3169,7 @@ to slab-and-landmark architecture (the Bastion's dome, the Refinery's silo rank,
 Foundry's recessed launch bay, the turret's mount and barrel). Everything is lit per
 pixel with rim light and glow marks in the faction's colours. Vector primitives remain in three deliberate places: the fallback while the art
 decodes, every enemy contact the law below still caps at a flat mark — every tier
-below Track, and a ghosted creature's dots or ordnance's disc — and
+below Track, and a Tier-4 creature's dots or ordnance's disc, live or ghosted — and
 **construction sites** — a half-built structure is schematic on purpose, and reads as
 scaffolding until it is commissioned. Cavitation trails run behind the player's own
 torpedoes in the conn view ("Own ordnance is geometry too", below), and behind the
