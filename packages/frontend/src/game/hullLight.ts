@@ -23,8 +23,11 @@
  * - **Another own hull's searchlight** (searchlights.ts), where a beam
  *   crosses the hull: a light with a direction, so it goes through three's
  *   own direct term and a face takes it by where the beam comes from, glint
- *   and all. The ground's shadow falls on it; a hull's own does not, since a
- *   point on a hull is inside the capsule that stands for one.
+ *   and all. The ground's shadow falls on it, and so does that of every
+ *   other own model the beam's lamp sees (#1928; docs/art-direction.md, "A
+ *   hull's shadow on a hull"). Its own never does: each instance carries its
+ *   id among the casters (`CASTER_ATTRIBUTE`, written by rosterBatches.ts),
+ *   and a point whose own model is the nearest the lamp is lit.
  * Neither is colour of the hull's: `diffuseColor` is never written, so hue
  * stays the faction's ink and the register stays `CLADDING_CEILING`'s
  * (gate 4). A lamp is refused outright and stays on the canvas, so its light
@@ -43,7 +46,8 @@
 import { DataTexture, Vector2, type MeshStandardMaterial, type Texture } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { LIT_IRRADIANCE_GLSL } from './litGround.ts';
-import { SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
+import { CASTER_ATTRIBUTE } from './searchlightCast.ts';
+import { NO_CASTER, SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
 
 const glsl = (value: number): string => {
   const text = value.toFixed(6);
@@ -81,7 +85,12 @@ export function hullPools(): Texture {
   return UNIFORMS.uHullPools.value;
 }
 
-const VERTEX_HEAD = '\nvarying vec3 vHullWorld;';
+const VERTEX_HEAD = `
+#ifdef USE_INSTANCING
+attribute float ${CASTER_ATTRIBUTE};
+#endif
+varying vec3 vHullWorld;
+varying float vHullSelf;`;
 
 // A hull is drawn instanced (rosterBatches.ts), and its place is its own
 // instance's.
@@ -92,6 +101,11 @@ const VERTEX_BODY = `
     hullAt = instanceMatrix * hullAt;
   #endif
   vHullWorld = ( modelMatrix * hullAt ).xyz;
+  // A model drawn alone is no caster a map holds.
+  vHullSelf = ${glsl(NO_CASTER)};
+  #ifdef USE_INSTANCING
+    vHullSelf = ${CASTER_ATTRIBUTE};
+  #endif
 }`;
 
 const { LID, POOL, POOL_REACH_M } = HIGH_GRAPHICS.HULL_LIGHT;
@@ -101,6 +115,7 @@ const FRAGMENT_HEAD = `
 uniform sampler2D uHullPools;
 uniform vec2 uHullPoolMap;
 varying vec3 vHullWorld;
+varying float vHullSelf;
 ${LIT_IRRADIANCE_GLSL}
 ${SEARCHLIGHT_GLSL}
 // The world's light a face looking along \`facing\` takes at \`at\`, both in
@@ -134,8 +149,11 @@ const FRAGMENT_LIGHT = `
     vec3 toLamp;
     vec3 beam = echoesSearchBeam( i, vHullWorld, toLamp );
     if ( beam.r + beam.g + beam.b <= 0.0 ) continue;
+    // What another own model casts on this one, and never this one's own.
+    // (\`cast\` is a word GLSL keeps for itself.)
+    float castOpen = echoesSearchCast( i, vHullWorld, vHullSelf );
     IncidentLight searchLight;
-    searchLight.color = beam * ( ${glsl(BEAM)} * echoesSearchGround( vHullWorld, uSearchAt[ i ].xyz ) );
+    searchLight.color = beam * ( ${glsl(BEAM)} * castOpen * echoesSearchGround( vHullWorld, uSearchAt[ i ].xyz ) );
     searchLight.direction = normalize( ( viewMatrix * vec4( toLamp, 0.0 ) ).xyz );
     searchLight.visible = true;
     RE_Direct( searchLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
@@ -166,7 +184,7 @@ export function patchHullLight(shader: { vertexShader: string; fragmentShader: s
   );
 }
 
-const HULL_LIGHT_KEY = ':hull-light-2';
+const HULL_LIGHT_KEY = ':hull-light-4';
 
 /**
  * Light one cladding material by the world. A lamp is left as it is. Chained

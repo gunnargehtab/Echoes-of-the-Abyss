@@ -10,6 +10,9 @@
  * beam from each lamp"): the count a class, which docs/asset-prompts-3d.md
  * writes first, where each lamp hangs and looks, and how a frame's six are
  * shared.
+ *
+ * What an own model casts in a beam is drawn (#1928; "A hull's shadow on a
+ * hull"), and test/searchlightCast.test.ts holds it.
  */
 
 import assert from 'node:assert/strict';
@@ -27,7 +30,6 @@ import {
   groundHeightTexture,
   groundShade,
   hullLamps,
-  hullShade,
   NO_GROUND,
   SEARCHLIGHT_GLSL,
   SEARCHLIGHT_UNIFORMS,
@@ -150,39 +152,32 @@ describe("an own hull's searchlight", () => {
       fleet.slice(0, SPEC.MAX).map((h) => h.id)
     );
     assert.deepEqual(second.lights, first.lights, 'the order handed in decides nothing');
-    // A silent hull in the way leaves its slot to the next loud one, and
-    // still stands in a beam.
+    // A silent hull leaves its slot to the next loud one.
     const quiet = fleet.map((h, i) => (i === 0 ? { ...h, sig: 5 } : h));
     const third = searchlightsOf(quiet, GLOW, { x: 1000, z: 1000 }, FLOOR);
     assert.equal(third.lights[0]!.hull, 11);
     assert.equal(third.lights.length, SPEC.MAX);
-    assert.equal(third.occluders[0]!.hull, 10);
-    assert.equal(third.occluders.length, SPEC.OCCLUDERS);
   });
 
   it('writes one set of uniforms for the page, and none without a ground', () => {
-    const { lights, occluders } = searchlightsOf(
+    const { lights } = searchlightsOf(
       [hull({ id: 7 }), hull({ id: 9, x: 1400, sig: 5 })],
       GLOW,
       { x: 1000, z: 1000 },
       FLOOR
     );
     const ground = groundHeightTexture({ cols: 2, rows: 2, cellM: 250 } as never, () => -132);
-    setSearchlights(lights, occluders, ground, 500, 500);
+    setSearchlights(lights, ground, 500, 500);
     assert.equal(searchlightCount(), 1);
     assert.equal(SEARCHLIGHT_UNIFORMS.tSearchGround.value, ground);
-    assert.equal(SEARCHLIGHT_UNIFORMS.uSearchHullCount.value, 2);
-    // The beam knows its own hull's slot, so its own hull never shadows it.
-    assert.equal(SEARCHLIGHT_UNIFORMS.uSearchAim.value[0]!.w, 0);
-    assert.equal(SEARCHLIGHT_UNIFORMS.uSearchHullA.value[1]!.w, 6);
     // A cast edge's control (#1842) hands over heights far below any beam:
     // the beam is drawn, and the walk finds nothing to cut it with.
-    setSearchlights(lights, occluders, NO_GROUND, 500, 500);
+    setSearchlights(lights, NO_GROUND, 500, 500);
     assert.equal(searchlightCount(), 1, 'the control keeps the beam');
     assert.equal(SEARCHLIGHT_UNIFORMS.tSearchGround.value, NO_GROUND);
     const below = DataUtils.fromHalfFloat((NO_GROUND.image.data as Uint16Array)[0]!);
     assert.ok(below < depthToWorldY(DEPTH.MAX_M) - SPEC.REACH_M, `no ground reads ${below} m`);
-    setSearchlights(lights, occluders, null);
+    setSearchlights(lights, null);
     assert.equal(searchlightCount(), 0, 'no ground, no beam');
     assert.notEqual(SEARCHLIGHT_UNIFORMS.tSearchGround.value, ground);
     ground.dispose();
@@ -236,16 +231,6 @@ describe("an own hull's searchlight", () => {
     assert.ok(groundShade(level, { x: 60, y: -132, z: 0 }, skimming) > 0.9);
   });
 
-  it('is shadowed by another own hull, and never by the hull that throws it', () => {
-    const lamp = { x: 0, y: -66, z: 0 };
-    const at = { x: 200, y: -132, z: 0 };
-    const inBeam = { hull: 2, ax: 100, ay: -99, az: -30, bx: 100, by: -99, bz: 30, radiusM: 6 };
-    assert.equal(hullShade([inBeam], 1, at, lamp), 0, 'a hull across the line shadows it');
-    assert.equal(hullShade([inBeam], 2, at, lamp), 1, 'the beam’s own hull does not');
-    const aside = { ...inBeam, az: 40, bz: 100 };
-    assert.equal(hullShade([aside], 1, at, lamp), 1, 'a hull beside the line does not');
-  });
-
   it('lights the ground and the cladding through one chunk', () => {
     assert.ok(LIT_GROUND_GLSL.includes(SEARCHLIGHT_GLSL));
     const shader = {
@@ -260,10 +245,12 @@ describe("an own hull's searchlight", () => {
       shader.fragmentShader.indexOf('RE_Direct( searchLight') >
         shader.fragmentShader.indexOf('#include <lights_fragment_begin>')
     );
-    // The ground's shadow reaches a hull; a hull's own capsule never does.
+    // The ground's shadow reaches a hull, and so does what another own model
+    // casts: the cladding asks its beam's tile with its own id, which the
+    // other readers have none of (searchlightCast.test.ts).
     const direct = shader.fragmentShader.slice(shader.fragmentShader.indexOf('IncidentLight'));
     assert.ok(direct.includes('echoesSearchGround( vHullWorld'));
-    assert.equal(direct.includes('echoesSearchHulls('), false);
+    assert.equal(direct.includes('echoesSearchShade'), false);
   });
 });
 
@@ -533,21 +520,18 @@ describe('a beam from each lamp a class carries (#1845)', () => {
     assert.deepEqual([...printed].sort(), leaves(LAMPS, 'LAMPS').sort());
   });
 
-  it('never hangs a lamp in the ground, and passes its own hull over for every lamp', () => {
+  it('never hangs a lamp in the ground, whatever the dolly draws its hull at', () => {
     // A hull drawn several times its size at a far dolly, skimming the floor.
     const large = hull({ id: 7, lamps: 4, y: -128, lengthM: 280, beamM: 42 });
-    const { lights, occluders } = searchlightsOf([large], GLOW, { x: 1000, z: 1000 }, FLOOR);
+    const { lights } = searchlightsOf([large], GLOW, { x: 1000, z: 1000 }, FLOOR);
     assert.equal(lights.length, 4);
     for (const light of lights) {
       assert.ok(light.y >= FLOOR() + SPEC.LAMP_CLEAR_M, `the ${light.lamp} lamp is in the ground`);
     }
     const ground = groundHeightTexture({ cols: 2, rows: 2, cellM: 250 } as never, FLOOR);
-    setSearchlights(lights, occluders, ground, 500, 500);
+    setSearchlights(lights, ground, 500, 500);
     assert.equal(searchlightCount(), 4);
-    for (let i = 0; i < 4; i++) {
-      assert.equal(SEARCHLIGHT_UNIFORMS.uSearchAim.value[i]!.w, 0, `beam ${i} knows its hull`);
-    }
-    setSearchlights([], [], null);
+    setSearchlights([], null);
     ground.dispose();
   });
 });

@@ -199,8 +199,10 @@ import {
   searchlightCount,
   searchlightsOf,
   setSearchlights,
+  type Searchlight,
   type SearchlightHull,
 } from './searchlights.ts';
+import { castSees, SearchlightCast } from './searchlightCast.ts';
 import { GLOW_FACTOR_MAX, GLOW_FACTOR_MIN, SIG_GLOW_EFOLD } from './glow.ts';
 import { VeilField, VEIL_FLOOR_RGB, veilShade, type VeilListener } from './acousticVeil.ts';
 import {
@@ -1234,10 +1236,17 @@ export class PerspectiveView {
   private searchGround: DataTexture | null = null;
   /** The own hulls a frame's searchlights are thrown by, kept so a frame allocates one array. */
   private readonly searchHulls: SearchlightHull[] = [];
-  /** The last frame's beams and occluders, for the development readout. */
-  private searchReading: ReturnType<typeof searchlightsOf> = { lights: [], occluders: [] };
+  /** The last frame's beams, for the development readout. */
+  private searchReading: ReturnType<typeof searchlightsOf> = { lights: [] };
   /** Off only for a capture's control (`__perspectiveGroundShadow`); no player reaches it. */
   private searchGroundShadow = true;
+  /**
+   * What the own models cast in those beams, drawn a tile a beam before the
+   * world pass (searchlightCast.ts, #1928).
+   */
+  private readonly cast = new SearchlightCast();
+  /** Off only for a capture's control (`__perspectiveCastShadow`); no player reaches it. */
+  private searchCastShadow = true;
   /**
    * The fine snow those beams show (beamMotes.ts, #1855). The world pass's
    * for good, by its layer: the canvas pass never draws it, so Low has none.
@@ -1736,6 +1745,8 @@ export class PerspectiveView {
     if (!this.high.on) {
       this.leaveWorldLayer();
       this.beamMotes.hide();
+      // Low holds nothing of High's: the casters' target goes with it.
+      this.cast.free();
     }
     // The ground is another material under High, over another bake.
     if (this.terrain !== null) this.rebuildTerrain();
@@ -2123,6 +2134,7 @@ export class PerspectiveView {
     this.snow.dispose();
     this.nearSnow?.dispose();
     this.beamMotes.dispose();
+    this.cast.dispose();
     this.dreamLights?.dispose();
     this.life.dispose();
     for (const texture of this.spriteTextures.values()) texture.dispose();
@@ -2151,6 +2163,7 @@ export class PerspectiveView {
     delete (window as unknown as { __perspectiveLamps?: unknown }).__perspectiveLamps;
     delete (window as unknown as { __perspectiveSearchlights?: unknown }).__perspectiveSearchlights;
     delete (window as unknown as { __perspectiveGroundShadow?: unknown }).__perspectiveGroundShadow;
+    delete (window as unknown as { __perspectiveCastShadow?: unknown }).__perspectiveCastShadow;
     delete (window as unknown as { __freeWaterDecoration?: unknown }).__freeWaterDecoration;
     delete (window as unknown as { __perspectiveHalo?: unknown }).__perspectiveHalo;
     delete (window as unknown as { __perspectiveSplit?: unknown }).__perspectiveSplit;
@@ -5404,8 +5417,8 @@ export class PerspectiveView {
     const hulls = this.searchHulls;
     hulls.length = 0;
     if (terrain === null || this.searchGround === null) {
-      this.searchReading = { lights: [], occluders: [] };
-      setSearchlights([], [], null);
+      this.searchReading = { lights: [] };
+      setSearchlights([], null);
       return;
     }
     const draw = this.drawScale;
@@ -5427,20 +5440,37 @@ export class PerspectiveView {
         lamps: hullLamps(unit.kind),
       });
     }
-    const { lights, occluders } = searchlightsOf(
+    const { lights } = searchlightsOf(
       hulls,
       FACTION_PALETTE[this.faction].glow,
       { x: this.target.x, z: this.target.z },
       (x, z) => this.groundYAt(x, z)
     );
-    this.searchReading = { lights, occluders };
+    this.searchReading = { lights };
     setSearchlights(
       lights,
-      occluders,
       this.searchGroundShadow ? this.searchGround : NO_GROUND,
       terrain.cols * terrain.cellM,
       terrain.rows * terrain.cellM
     );
+  }
+
+  /**
+   * Leave on the casters' layer what one beam's lamp can see: every own
+   * model with a part in its cone, by a sphere about the model as it is
+   * drawn, and never the hull that throws the beam, which stands outside its
+   * own cone (searchlightCast.ts). A lamp's pass then costs the triangles of
+   * what can shadow something, and nothing of the rest of the fleet.
+   */
+  private castersFor(light: Searchlight): void {
+    const thrower = this.unitHandles.get(light.hull)?.model ?? null;
+    this.models.casting((instance) => {
+      if (instance === thrower) return false;
+      // A model is centred on its box, a structure too, and its template
+      // holds the sphere about its root that box fits in (`Template.boundM`).
+      const scale = instance.root.scale.x / instance.baseScale;
+      return castSees(light, instance.root.position, instance.boundM * scale);
+    });
   }
 
   /** The first dredging harvester's position, world metres, or null: the probe's. */
@@ -6282,18 +6312,35 @@ export class PerspectiveView {
       this.queueTimer?.end();
       renderer.info.reset();
     }
-    this.gpuTimer?.begin(this.high.on ? 'high-world' : 'canvas');
+    // High's beams are aimed before the frame's clock starts, since whether
+    // a lamp looks at all names the frame's first pass.
+    let casting = false;
+    if (this.high.on) {
+      // High: the world layer lit and composited, then the tactical layer
+      // over it on the canvas, as Low draws it (highFrame.ts).
+      this.enterWorldLayer();
+      // The pools are this ground's, and a model's template is the page's.
+      const terrain = this.terrain;
+      if (this.pools === null || terrain === null) setHullPools(null);
+      else setHullPools(this.pools, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
+      this.aimSearchlights();
+      this.beamMotes.update(now, searchlightCount());
+      casting = this.searchCastShadow && searchlightCount() > 0;
+      if (!casting) this.cast.release();
+    }
+    this.gpuTimer?.begin(!this.high.on ? 'canvas' : casting ? 'high-cast' : 'high-world');
     try {
       if (this.high.on) {
-        // High: the world layer lit and composited, then the tactical layer
-        // over it on the canvas, as Low draws it (highFrame.ts).
-        this.enterWorldLayer();
-        // The pools are this ground's, and a model's template is the page's.
-        const terrain = this.terrain;
-        if (this.pools === null || terrain === null) setHullPools(null);
-        else setHullPools(this.pools, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
-        this.aimSearchlights();
-        this.beamMotes.update(now, searchlightCount());
+        // What stands in each beam, drawn from its lamp, before anything
+        // the beams light is drawn (searchlightCast.ts).
+        if (casting) {
+          this.cast.render(renderer, this.scene, this.searchReading.lights, (light) =>
+            this.castersFor(light)
+          );
+          this.models.casting(null);
+          passes.push('high-cast');
+          this.gpuTimer?.mark('high-world');
+        }
         passes.push(
           ...this.high.render(renderer, this.scene, this.camera, {
             focusDepthM: this.focusDepthNowM,
@@ -6456,11 +6503,20 @@ export class PerspectiveView {
       }
       (window as unknown as { __perspectiveLamps?: () => unknown }).__perspectiveLamps = () =>
         this.lampReading();
-      // The beams and the hulls that shadow them, as the last High frame set
-      // them (docs/screenshots/issue-1836): what a capture reads a shadow by.
+      // The beams as the last High frame set them (docs/screenshots/issue-1836):
+      // what a capture reads a shadow by.
       (
         window as unknown as { __perspectiveSearchlights?: () => unknown }
       ).__perspectiveSearchlights = () => this.searchReading;
+      // What the own models cast off and on again, for a drawn shadow's
+      // control (docs/screenshots/issue-1928): every beam stays as it is, and
+      // its readers are handed no tile.
+      (
+        window as unknown as { __perspectiveCastShadow?: (on: boolean) => boolean }
+      ).__perspectiveCastShadow = (on: boolean) => {
+        this.searchCastShadow = on;
+        return this.searchCastShadow;
+      };
       // The ground's shadow off and on again, for a cast edge's control
       // (docs/screenshots/issue-1836, #1842). Every beam stays as it is and
       // the walk finds no ground, so the pair differs by what the walk cuts.
@@ -6713,6 +6769,8 @@ export class PerspectiveView {
         worldLights: this.worldLightCount,
         // Own hulls throwing a searchlight this frame (searchlights.ts).
         searchlights: this.high.on ? searchlightCount() : 0,
+        // The casters' target, once a beam was thrown (searchlightCast.ts).
+        castBytes: this.cast.bytes,
         // The fine snow those beams hand the GPU, a cell a beam (beamMotes.ts).
         beamMotes: this.high.on ? this.beamMotes.motes : 0,
         frameGpuBudgetMs: HIGH_GRAPHICS.FRAME_GPU_MS,

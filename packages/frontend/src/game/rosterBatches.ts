@@ -13,7 +13,10 @@
  * view moves and this class reads, and its meshes, never drawn, stay where the
  * lamp halo, the lamp reading and the Dream Loop look for its lamps. What it no
  * longer owns is a lamp material: gate 3 still dims each hull's lamps by its
- * own live SIG, as the `instanceGlow` attribute (modelLighting.ts).
+ * own live SIG, as the `instanceGlow` attribute (modelLighting.ts). The High
+ * quality's cladding carries one more, its instance's id among the casters:
+ * a searchlight's lamp draws that cladding into its shadow's map
+ * (searchlightCast.ts, #1928), and a model knows its own shadow by the id.
  *
  * A batch's bounds are recomputed after any of its slots moves, so a kind with
  * nothing on screen is still culled whole. The props and the ordnance turn
@@ -35,6 +38,8 @@ import {
 import { WORLD_LAYER } from './highFrame.ts';
 import { markLamp } from './lampHaloPass.ts';
 import type { RosterModelInstance, Template } from './rosterModels.ts';
+import { CAST_LAYER, CASTER_ATTRIBUTE } from './searchlightCast.ts';
+import { CASTERS, NO_CASTER } from './searchlights.ts';
 
 /** Slots a batch starts with; it doubles when a kind outgrows them. */
 const FIRST_CAPACITY = 4;
@@ -50,6 +55,8 @@ interface Part {
   readonly lit: boolean;
   /** Whether it is cladding the High world pass draws (`Template.world`). */
   readonly world: boolean;
+  /** Whether its geometry is this batch's own shell over the template's buffers. */
+  readonly shell: boolean;
 }
 
 /**
@@ -79,6 +86,12 @@ class Batch {
   private frames: Frame[] = [];
   /** Each instance's gate-3 factor, which every lamp part reads; null without a lamp. */
   private glow: InstancedBufferAttribute | null = null;
+  /**
+   * Each instance's id among the casters, which every part with the High
+   * quality's cladding reads (`CASTER_ATTRIBUTE`); null on Low's template,
+   * which has none.
+   */
+  private casters: InstancedBufferAttribute | null = null;
   private capacity = FIRST_CAPACITY;
   private readonly materials: Map<Material, Material>;
 
@@ -158,12 +171,32 @@ class Batch {
       glow.addUpdateRange(index, 1);
       glow.needsUpdate = true;
     }
+    const casters = this.casters;
+    if (casters !== null && casters.getX(index) !== instance.caster) {
+      casters.setX(index, instance.caster);
+      casters.addUpdateRange(index, 1);
+      casters.needsUpdate = true;
+    }
   }
 
   /** Whether a frame with a world pass draws this batch (`RosterBatches.setWorldPass`). */
   setWorldPass(on: boolean): void {
     this.worldPass = on;
     for (const { mesh, world } of this.parts) layer(mesh, world && on);
+  }
+
+  /**
+   * Whether a lamp's pass draws this batch (`RosterBatches.casting`): its
+   * cladding stays on the casters' layer when `sees` finds one of its
+   * instances, and leaves it otherwise. A batch is drawn whole or not at all.
+   */
+  casting(sees: ((instance: RosterModelInstance) => boolean) | null): void {
+    const on = sees === null || this.instances.some(sees);
+    for (const { mesh, world } of this.parts) {
+      if (!world || !this.worldPass) continue;
+      if (on) mesh.layers.enable(CAST_LAYER);
+      else mesh.layers.disable(CAST_LAYER);
+    }
   }
 
   /** The gate-3 factor a slot's lamps draw at, or null without a lamp. */
@@ -191,9 +224,23 @@ class Batch {
       const drawn = materials.map((m) => this.materials.get(m) ?? m);
       const lit = materials.some((m) => this.materials.has(m));
       let geometry = child.geometry as BufferGeometry;
+      // Cladding the world's light is patched into, wherever it draws: a part
+      // that mixes it with a lamp stays on the canvas and still runs the patch.
+      const clad = materials.some((m) => this.template.world.has(m));
+      // The template's buffers, shared, and this batch's own beside them.
+      const shell = lit || clad;
+      if (shell) geometry = shareBuffers(geometry);
+      if (clad) {
+        if (this.casters === null) {
+          this.casters = new InstancedBufferAttribute(
+            new Float32Array(this.capacity).fill(NO_CASTER),
+            1
+          );
+          this.casters.setUsage(DynamicDrawUsage);
+        }
+        geometry.setAttribute(CASTER_ATTRIBUTE, this.casters);
+      }
       if (lit) {
-        // The template's buffers, shared, and this batch's glow beside them.
-        geometry = shareBuffers(geometry);
         if (this.glow === null) {
           this.glow = new InstancedBufferAttribute(new Float32Array(this.capacity).fill(1), 1);
           this.glow.setUsage(DynamicDrawUsage);
@@ -214,7 +261,7 @@ class Batch {
       // none, so every part of it stays where it was.
       const world = !lit && materials.every((m) => this.template.world.has(m));
       layer(mesh, world && this.worldPass);
-      this.parts.push({ mesh, frame, lit, world });
+      this.parts.push({ mesh, frame, lit, world, shell });
       this.group.add(mesh);
     });
     for (let i = 0; i < this.instances.length; i++) this.write(i);
@@ -222,6 +269,7 @@ class Batch {
     // ranges of their own; left, they would ride along with the next upload.
     for (const { matrices } of this.frames) matrices.clearUpdateRanges();
     this.glow?.clearUpdateRanges();
+    this.casters?.clearUpdateRanges();
     this.setCount();
   }
 
@@ -247,15 +295,18 @@ class Batch {
   }
 
   private clear(): void {
-    for (const { mesh, lit } of this.parts) {
+    for (const { mesh, shell } of this.parts) {
       this.group.remove(mesh);
       mesh.dispose();
-      if (lit) {
-        // Only the glow is this batch's: let go of the shared buffers first,
-        // or disposing the geometry would delete them under the template.
+      if (shell) {
+        // Only the glow and the casters' ids are this batch's: let go of the
+        // shared buffers first, or disposing the geometry would delete them
+        // under the template.
         const geometry = mesh.geometry;
         for (const name of Object.keys(geometry.attributes)) {
-          if (name !== 'instanceGlow') geometry.deleteAttribute(name);
+          if (name !== 'instanceGlow' && name !== CASTER_ATTRIBUTE) {
+            geometry.deleteAttribute(name);
+          }
         }
         geometry.setIndex(null);
         geometry.dispose();
@@ -264,12 +315,18 @@ class Batch {
     this.parts = [];
     this.frames = [];
     this.glow = null;
+    this.casters = null;
   }
 }
 
-/** A part's layer: the world pass's, or the canvas's. */
+/**
+ * A part's layers: the world pass's, or the canvas's. What the world pass
+ * draws of an own model is what a searchlight's lamp draws into its shadow's
+ * map, so that cladding is on the casters' layer too (searchlightCast.ts).
+ */
 function layer(mesh: InstancedMesh, world: boolean): void {
   mesh.layers.set(world ? WORLD_LAYER : 0);
+  if (world) mesh.layers.enable(CAST_LAYER);
 }
 
 /** Whether `array` holds `matrix` at `offset`, compared as the buffer stores it. */
@@ -314,6 +371,9 @@ export class RosterBatches {
   private readonly slots = new Map<RosterModelInstance, { batch: Batch; index: number }>();
   private solo: Batch | null = null;
   private worldPass = true;
+  /** The ids in use among the casters, and where the next is looked for. */
+  private readonly named = new Set<number>();
+  private nextCaster = 1;
 
   /**
    * Whether the frame has a world pass to draw a High template's cladding in.
@@ -328,6 +388,7 @@ export class RosterBatches {
 
   attach(instance: RosterModelInstance): void {
     if (this.slots.has(instance)) return;
+    this.name(instance);
     let batch = this.shared.get(instance.template);
     if (batch === undefined) {
       batch = new Batch(instance.template, this.group, false, this.worldPass);
@@ -341,6 +402,8 @@ export class RosterBatches {
     const slot = this.slots.get(instance);
     if (slot === undefined) return;
     this.slots.delete(instance);
+    this.named.delete(instance.caster);
+    instance.caster = NO_CASTER;
     const moved = slot.batch.remove(slot.index);
     if (moved !== null) this.slots.get(moved)!.index = slot.index;
     if (slot.batch.instances.length > 0) return;
@@ -354,6 +417,17 @@ export class RosterBatches {
   place(instance: RosterModelInstance): void {
     const slot = this.slots.get(instance);
     if (slot !== undefined) slot.batch.write(slot.index);
+  }
+
+  /**
+   * Leave on the casters' layer the batches a searchlight's lamp can see:
+   * those with an instance `sees` accepts. `null` puts every batch's cladding
+   * back, which is how they stand between frames. A lamp draws a kind whole
+   * or not at all, so a pass costs no triangle of a kind that stands wholly
+   * out of its cone (searchlightCast.ts `castSees`).
+   */
+  casting(sees: ((instance: RosterModelInstance) => boolean) | null): void {
+    for (const batch of this.batches()) batch.casting(sees);
   }
 
   /**
@@ -391,8 +465,29 @@ export class RosterBatches {
   dispose(): void {
     for (const batch of this.batches()) batch.dispose();
     this.shared.clear();
+    for (const instance of this.slots.keys()) instance.caster = NO_CASTER;
     this.slots.clear();
+    this.named.clear();
     this.solo = null;
+  }
+
+  /**
+   * Give an instance an id no other attached instance holds: a whole number
+   * a half-float keeps, so `CASTERS` of them at most. Past that an instance
+   * goes unnamed and carries `NO_CASTER`, the id a point on no model reads
+   * with: every named model still shadows it, and its own shadow falls on
+   * nothing that reads with that id, the ground and the water among them.
+   */
+  private name(instance: RosterModelInstance): void {
+    if (instance.caster !== NO_CASTER) return;
+    for (let tried = 0; tried < CASTERS; tried++) {
+      const id = this.nextCaster;
+      this.nextCaster = (id % CASTERS) + 1;
+      if (this.named.has(id)) continue;
+      this.named.add(id);
+      instance.caster = id;
+      return;
+    }
   }
 
   private *batches(): Generator<Batch> {
@@ -410,6 +505,7 @@ export class RosterBatches {
     }
     if (instance === null) return;
     this.detach(instance);
+    this.name(instance);
     this.solo = new Batch(instance.template, this.group, true, this.worldPass);
     this.slots.set(instance, { batch: this.solo, index: this.solo.add(instance) });
     this.place(instance);

@@ -388,7 +388,7 @@ frame costs.
 | Quality | What it is | Budget | Status |
 | --- | --- | --- | --- |
 | **Low** | The shipped renderer, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below, unchanged: at most 150 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and the default |
-| **High** | The lit world layer | **Frame time.** At most **8 ms** of GPU time over every pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU, at the close, home, low and survey cameras, read queued and unpaced as "Abyss Render Stack increment" below reads it. The frame also holds the display's 16.7 ms interval at those cameras. Draw calls, triangles and render-target bytes are reported by the probe and not capped, save the free-water crater fixture's 900,000 triangles a frame (the carve-out under "Low: the counted budgets"; [free-water-slice.md](free-water-slice.md) §7) | In development; three steps accepted on 19 November 2026 ([art-direction.md](art-direction.md#what-is-built-at-high)). The 8 ms is SPEC since step 1's frame. Step 1 read at most 2.8 ms on the named GPU, with the plate and hold passes it has since lost ([issue-1801](screenshots/issue-1801/README.md)) |
+| **High** | The lit world layer | **Frame time.** At most **8 ms** of GPU time over every pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU, at the close, home, low and survey cameras, read queued and unpaced as "Abyss Render Stack increment" below reads it. The frame also holds the display's 16.7 ms interval at those cameras. Draw calls, triangles and render-target bytes are reported by the probe and not capped, save the free-water crater fixture's 950,000 triangles a frame (the carve-out under "Low: the counted budgets"; [free-water-slice.md](free-water-slice.md) §7) | In development; three steps accepted on 19 November 2026 ([art-direction.md](art-direction.md#what-is-built-at-high)). The 8 ms is SPEC since step 1's frame. Step 1 read at most 2.8 ms on the named GPU, with the plate and hold passes it has since lost ([issue-1801](screenshots/issue-1801/README.md)) |
 
 A count is a proxy for what a frame costs, and the cost itself is read now. On the named
 GPU the free-water study's frame takes at most 2.07 ms of GPU time at its four stations,
@@ -485,8 +485,9 @@ slice for map design patterns, it spends up to 720,000 triangles a frame and 600
 props and decorative life, fifty-six kelp stands of 9,000 among them
 ([free-water-slice.md](free-water-slice.md) §7); shipped maps keep this gate's 400,000 and
 120,000. The crater's 720,000 and 600,000 are the Low quality's. At the High quality the
-same fixture may spend 900,000 triangles a frame, by the owner's decision in session on
-20 November 2026 (#1856), and what High alone stands has no reservation of its own. That
+same fixture may spend 950,000 triangles a frame, by the owner's decision in session on
+29 November 2026 (#1928), raised from the 900,000 of 20 November 2026 (#1856), and what
+High alone stands has no reservation of its own. That
 is the one count capped at High, and the 8 ms still binds it.
 
 The probe reports the
@@ -779,6 +780,18 @@ added beam costs its cone's fragments and 36,000 vertices of snow.
 [issue-1845](screenshots/issue-1845/README.md) reads both frames against the 8 ms on the
 named GPU.
 
+A hull's shadow on a hull ([art-direction.md](art-direction.md#a-hulls-shadow-on-a-hull))
+adds a pass a beam, six at most, before the world pass, and one target: six tiles 512
+pixels square, 1,536 × 1,024 in two half-floats a pixel, with a depth buffer. A pass
+draws the cladding of each kind of own model with one in its lamp's cone, the thrower
+aside, a call a material a kind. So a frame's calls and triangles climb with the hulls
+and structures that stand in its beams, and the crater's frame counts them against its
+950,000 ([free-water-slice.md](free-water-slice.md) §7). A view that leaves High lets the
+target go. A lit surface in a cone
+then reads its tile five times a beam, and a point in the water or a mote once.
+[issue-1928](screenshots/issue-1928/README.md) reads it against the 8 ms on the named
+GPU.
+
 The snow in a beam ([art-direction.md](art-direction.md#snow-in-a-beam)) adds no pass,
 target or texture. It adds one instanced draw of points to the world pass, an instance a
 beam: 36,000 vertices a beam and 216,000 at six. A vertex in no beam is sent off the clip
@@ -962,7 +975,11 @@ layer between the world canvas and the glass, so it never reaches HUD or contact
 chromatic split is bounded to **1 px at frame edges** and excludes HUD and contact ink:
 it is drawn on the world canvas alone, after the canvas pass and the halo, by a
 full-screen draw that never reads the camera, and gate 6 allocates its copy and its draw.
-None of this is permission to add a second camera in a lighting PR.
+None of this is permission to add a second camera in a lighting PR. One is licensed, by
+the owner's call on 29 November 2026 (#1928): at High a searchlight's lamp looks down its
+own cone to draw what stands in its light
+([art-direction.md](art-direction.md#a-hulls-shadow-on-a-hull)). It carries nothing a
+player reads and projects no mark, and only the world pass's light asks it.
 
 ## What `npm test` holds, and what only a screenshot can
 

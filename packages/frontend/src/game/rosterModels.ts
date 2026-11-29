@@ -70,6 +70,7 @@ import {
 } from './navySurface.ts';
 import { navySurface } from './navySurfaces.ts';
 import { installHullLight } from './hullLight.ts';
+import { NO_CASTER } from './searchlights.ts';
 import { bakeTransform } from './bakeTransform.ts';
 
 /**
@@ -260,10 +261,19 @@ export interface RosterModelInstance {
    * (`applyLiveGlow`), which the batch hands the lamp shader per instance.
    */
   glow: number;
+  /**
+   * Its id among the casters while a batch draws it, or `NO_CASTER`
+   * (`RosterBatches.attach` names it). The batch hands it to the High
+   * quality's cladding (`CASTER_ATTRIBUTE`), and a searchlight's shadow map
+   * holds it, so a model's own shadow never falls on itself (#1928).
+   */
+  caster: number;
   /** Extents of the recoloured template, metres, after centring. */
   lengthM: number;
   beamM: number;
   heightM: number;
+  /** How far from `root` its farthest part can stand, metres at `baseScale` (`Template.boundM`). */
+  boundM: number;
   /**
    * The canonicalisation's own scale, already applied to `root`. A caller that
    * wants to draw the hull off true scale — the far-zoom readability factor
@@ -296,6 +306,13 @@ export interface Template {
   lengthM: number;
   beamM: number;
   heightM: number;
+  /**
+   * A sphere about `root` that holds every vertex, metres at `baseScale`:
+   * half the diagonal of the box the model is centred on, which is the loose
+   * box of its parts and so holds the tighter one its extents measure. Half
+   * the extents' own diagonal fell 1.25 m short on one committed model.
+   */
+  boundM: number;
   baseScale: number;
   groundM: number;
 }
@@ -508,6 +525,7 @@ function normalise(
     lengthM: drawn.x * scale,
     beamM: drawn.z * scale,
     heightM: drawn.y * scale,
+    boundM: (partsSize.length() / 2) * scale,
     baseScale: scale,
     groundM: centre.y * scale,
   };
@@ -714,9 +732,11 @@ export function instantiate(template: Template): RosterModelInstance {
     template,
     emissives: template.emissives,
     glow: 1,
+    caster: NO_CASTER,
     lengthM: template.lengthM,
     beamM: template.beamM,
     heightM: template.heightM,
+    boundM: template.boundM,
     baseScale: template.baseScale,
     groundM: template.groundM,
   };

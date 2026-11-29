@@ -2651,6 +2651,7 @@ describe('renderer smoke test: the conn view', () => {
           outerGround: null,
           worldLights: 0,
           searchlights: 0,
+          castBytes: 0,
           beamMotes: 0,
           frameGpuBudgetMs: 8,
         },
@@ -8695,7 +8696,7 @@ describe("where a marker's name stands (#1662)", () => {
           window: {
             __perspectiveProbe: () => {
               passes: string[];
-              graphicsQuality: { searchlights: number; beamMotes: number };
+              graphicsQuality: { searchlights: number; beamMotes: number; castBytes: number };
             };
             __perspectiveQuality: (quality: 'low' | 'high') => string;
           };
@@ -8704,7 +8705,10 @@ describe("where a marker's name stands (#1662)", () => {
       const beams = () => probes.__perspectiveProbe().graphicsQuality.searchlights;
       // The fine snow a beam shows (#1855; "Snow in a beam"): a cell a beam.
       const motes = () => probes.__perspectiveProbe().graphicsQuality.beamMotes;
-      const worldDraws = () => world.gl.frameDraws[0]!.length;
+      // What stands in a beam is drawn first, a pass a beam (#1928;
+      // searchlightCast.ts), so the world pass follows as many passes as the
+      // frame throws beams.
+      const worldDraws = () => world.gl.frameDraws[beams()]!.length;
       // The runner's model manifest is empty, so the canned Corvette's model
       // is handed to its handle as the loader would. It rests at SIG 48; the
       // canned Light Scout has no model and rests at 12.
@@ -8731,24 +8735,49 @@ describe("where a marker's name stands (#1662)", () => {
       // A Corvette's class carries two lamps, the bow's and the mast's (#1845;
       // docs/asset-prompts-3d.md, "Searchlights a hull class throws").
       assert.equal(beams(), 2, 'the loud Corvette throws one from each lamp');
-      // No pass of its own: the cones are one more instanced draw, into the
-      // scatter pass's target and over the sources' volumes.
+      // Each beam's lamp first draws what stands in its cone: the cladding of
+      // the own models, a pass a beam, into the one target of the casters.
+      assert.deepEqual(probes.__perspectiveProbe().passes.slice(0, 2), ['high-cast', 'high-world']);
+      const casts = world.gl.frameDraws.slice(0, 2);
+      // This fixture's model is handed to its handle and is in no batch, so
+      // a lamp here sees nothing: none of the ground, the props or the marks
+      // (searchlightCast.test.ts holds what a batch's cladding draws).
+      for (const drawn of casts) assert.equal(drawn.length, 0, 'a lamp sees no part of the world');
+      assert.equal(
+        world.gl.frameTargets[0],
+        world.gl.frameTargets[1],
+        'a tile a beam of one target'
+      );
+      assert.notEqual(world.gl.frameTargets[1], world.gl.frameTargets[2]);
+      assert.ok(probes.__perspectiveProbe().graphicsQuality.castBytes > 0);
+      // The cones have no pass of their own: one more instanced draw, into
+      // the scatter pass's target and over the sources' volumes.
       assert.ok(probes.__perspectiveProbe().passes.includes('high-scatter'));
       const lit = world.gl.frameDraws.length;
-      assert.equal(world.gl.frameDraws[2]!.length, 1, 'every beam is one instanced draw');
-      assert.equal(world.gl.frameTargets[2], world.gl.frameTargets[1], 'into the one target');
+      assert.equal(world.gl.frameDraws[4]!.length, 1, 'every beam is one instanced draw');
+      assert.equal(world.gl.frameTargets[4], world.gl.frameTargets[3], 'into the one target');
       // Its snow is one more draw of the world pass, and no pass.
       assert.equal(motes(), 2 * HIGH_GRAPHICS.MOTES.COUNT, 'each beam shows a cell of the snow');
       const litWorld = worldDraws();
 
       apply(5, true);
       assert.equal(beams(), 0, 'and none on Silent Running');
-      assert.equal(world.gl.frameDraws.length, lit - 1, 'the sources alone again');
+      assert.equal(
+        world.gl.frameDraws.length,
+        lit - 3,
+        'the sources alone again, and no lamp looks'
+      );
+      assert.equal(probes.__perspectiveProbe().passes[0], 'high-world');
       assert.equal(motes(), 0, 'a silent hull shows no snow');
       assert.equal(worldDraws(), litWorld - 1, "the world pass without the snow's draw");
 
       assert.equal(probes.__perspectiveQuality('low'), 'low');
       apply(48, false);
+      assert.equal(
+        probes.__perspectiveProbe().graphicsQuality.castBytes,
+        0,
+        'Low holds nothing of the casters’ target after High'
+      );
       assert.equal(beams(), 0, 'Low again throws none');
       assert.equal(motes(), 0, 'and shows none');
     } finally {

@@ -20,12 +20,13 @@
  *   hulls and nothing else; a contact has no searchlight and occludes none.
  * - **Limit 3, hue.** The colour is the navy's glow token, as the lamps' is.
  *
- * The shadow is read, not rendered. The ground is a height field, so a point
- * asks the ground's own heights whether the line to the lamp clears them, and
- * asks each own hull, as a capsule about its keel line, the same. No light
- * has a camera, a target or a pass of its own, and gate 8's one projection
- * stands. What that costs is a hull's silhouette: a hull shadows as its
- * length and beam, and a prop casts nothing.
+ * The ground's shadow is read, not rendered. The ground is a height field, so
+ * a point asks the ground's own heights whether the line to the lamp clears
+ * them. A hull's and a structure's shadow is drawn (searchlightCast.ts,
+ * #1928): each beam's lamp looks down its cone and draws the nearest own
+ * model's distance and id into a tile of one target, by the one camera gate
+ * 8 licenses a light, and a point asks its beam's tile. As accepted a hull
+ * was read too, as a capsule about its keel line. A prop casts nothing.
  *
  * The uniforms are a view's and a material outlives a view, so every patched
  * material reads the one set here, which a view writes before its world pass
@@ -52,7 +53,10 @@ import {
   DataUtils,
   HalfFloatType,
   LinearFilter,
+  Matrix4,
+  NearestFilter,
   RedFormat,
+  RGFormat,
   Vector2,
   Vector4,
   type Texture,
@@ -63,6 +67,7 @@ import { haloGain } from './glow.ts';
 
 const SPEC = HIGH_GRAPHICS.SEARCHLIGHT;
 const LAMPS = HIGH_GRAPHICS.LAMPS;
+const CAST = HIGH_GRAPHICS.CAST;
 
 const glsl = (value: number): string => {
   const text = value.toFixed(6);
@@ -109,18 +114,6 @@ export interface Searchlight {
   b: number;
 }
 
-/** A hull as what stands in a beam's way: its keel line and half its beam. */
-export interface SearchlightOccluder {
-  hull: number;
-  ax: number;
-  ay: number;
-  az: number;
-  bx: number;
-  by: number;
-  bz: number;
-  radiusM: number;
-}
-
 /**
  * How much of a searchlight a hull throws at a live SIG: the lamp halo's
  * gain, so the beam and the halo come on together and climb gate 3's curve
@@ -149,12 +142,10 @@ const squared = (ax: number, az: number, bx: number, bz: number): number =>
 const radians = (deg: number): number => (deg * Math.PI) / 180;
 
 /**
- * The beams a frame draws and the hulls that stand in their way, from the
- * player's own hulls alone. `groundY` is the drawn ground's height at a plan
- * point. Hulls that throw none are left out, and of the rest the `MAX`
- * nearest the camera's focus throw, ties by id, so the choice is the same on
- * every frame of a still camera. Every hull near the focus may occlude, lit
- * or not.
+ * The beams a frame draws, from the player's own hulls alone. `groundY` is
+ * the drawn ground's height at a plan point. Hulls that throw none are left
+ * out, and of the rest the `MAX` nearest the camera's focus throw, ties by
+ * id, so the choice is the same on every frame of a still camera.
  *
  * The frame's `MAX` is shared in rounds. Every one of those hulls takes its
  * bow beam, the accepted one, before any takes a second lamp; then the mast
@@ -168,7 +159,7 @@ export function searchlightsOf(
   glow: number,
   focus: { x: number; z: number },
   groundY: (x: number, z: number) => number
-): { lights: Searchlight[]; occluders: SearchlightOccluder[] } {
+): { lights: Searchlight[] } {
   const nearest = [...hulls].sort(
     (a, b) =>
       squared(a.x, a.z, focus.x, focus.z) - squared(b.x, b.z, focus.x, focus.z) || a.id - b.id
@@ -223,7 +214,7 @@ export function searchlightsOf(
     const pitch = Math.min(steepest!, Math.max(shallowest!, Math.atan2(fall, throwM)));
     return beam(hull, lamp, at, ax, az, -pitch, share);
   };
-  // Off the bow and under the keel line, clear of the hull's own capsule.
+  // Off the bow and under the keel line, with the hull behind its cone.
   const bow = (hull: SearchlightHull): Searchlight => {
     const fx = Math.cos(hull.heading);
     const fz = Math.sin(hull.heading);
@@ -277,24 +268,7 @@ export function searchlightsOf(
     if (lights.length + 2 > SPEC.MAX) break;
     if (hull.lamps >= 4) lights.push(flood(hull, -1), flood(hull, 1));
   }
-  const occluders = nearest.slice(0, SPEC.OCCLUDERS).map((hull): SearchlightOccluder => {
-    const radiusM = hull.beamM / 2;
-    // The capsule's ends are its radius in from the bow and the stern.
-    const half = Math.max(0, hull.lengthM / 2 - radiusM);
-    const fx = Math.cos(hull.heading) * half;
-    const fz = Math.sin(hull.heading) * half;
-    return {
-      hull: hull.id,
-      ax: hull.x - fx,
-      ay: hull.y,
-      az: hull.z - fz,
-      bx: hull.x + fx,
-      by: hull.y,
-      bz: hull.z + fz,
-      radiusM,
-    };
-  });
-  return { lights, occluders };
+  return { lights };
 }
 
 /**
@@ -346,6 +320,33 @@ export const NO_GROUND = new DataTexture(
 );
 NO_GROUND.needsUpdate = true;
 
+/**
+ * No caster: the id of a point that is on no own model, of a tile's texel
+ * nothing was drawn into, and of an instance no batch has named.
+ */
+export const NO_CASTER = 0;
+
+/** The most casters a frame names: a half-float holds a whole number that far. */
+export const CASTERS = 2047;
+
+/** The tiles of the cast target, a beam a tile, left to right and then down. */
+export const CAST_COLS = 3;
+export const CAST_ROWS = Math.ceil(SPEC.MAX / CAST_COLS);
+
+/**
+ * No shadow anywhere: what a beam's readers ask until a view has drawn its
+ * casters (searchlightCast.ts). Nothing nearer than the reach, and no id.
+ */
+export const NO_CAST = new DataTexture(
+  new Uint16Array([DataUtils.toHalfFloat(1), DataUtils.toHalfFloat(NO_CASTER)]),
+  1,
+  1,
+  RGFormat,
+  HalfFloatType
+);
+NO_CAST.magFilter = NO_CAST.minFilter = NearestFilter;
+NO_CAST.needsUpdate = true;
+
 const vectors = (count: number): Vector4[] => Array.from({ length: count }, () => new Vector4());
 
 /**
@@ -356,47 +357,37 @@ export const SEARCHLIGHT_UNIFORMS = {
   uSearchCount: { value: 0 },
   /** xyz where the beam leaves the hull; w unused. */
   uSearchAt: { value: vectors(SPEC.MAX) },
-  /** xyz the beam's direction; w its own hull's slot among the occluders, or -1. */
+  /** xyz the beam's direction; w unused. */
   uSearchAim: { value: vectors(SPEC.MAX) },
   /** rgb the navy's glow times the beam's power; w unused. */
   uSearchGlow: { value: vectors(SPEC.MAX) },
-  uSearchHullCount: { value: 0 },
-  /** xyz the stern end of a hull's keel line; w the capsule's radius. */
-  uSearchHullA: { value: vectors(SPEC.OCCLUDERS) },
-  /** xyz the bow end. */
-  uSearchHullB: { value: vectors(SPEC.OCCLUDERS) },
+  /** The world to a beam's own tile: its lamp's view down its cone (searchlightCast.ts). */
+  uSearchCast: { value: Array.from({ length: SPEC.MAX }, () => new Matrix4()) },
+  /** r how far from its lamp the nearest caster stands, of the reach; g its id. */
+  tSearchCast: { value: NO_CAST as Texture },
   tSearchGround: { value: NO_GROUND as Texture },
   uSearchMap: { value: new Vector2(1, 1) },
 };
 
 /**
- * Hand the world pass this frame's beams and occluders, and the heights of
- * the ground it is about to draw over. No beams, or no ground, lights
- * nothing.
+ * Hand the world pass this frame's beams, and the heights of the ground it is
+ * about to draw over. No beams, or no ground, lights nothing. What the own
+ * models cast is drawn after this, from these beams (searchlightCast.ts).
  */
 export function setSearchlights(
   lights: readonly Searchlight[],
-  occluders: readonly SearchlightOccluder[],
   ground: Texture | null,
   widthM = 1,
   heightM = 1
 ): void {
   const u = SEARCHLIGHT_UNIFORMS;
   const count = ground === null ? 0 : Math.min(lights.length, SPEC.MAX);
-  const hulls = Math.min(occluders.length, SPEC.OCCLUDERS);
   u.uSearchCount.value = count;
   for (let i = 0; i < count; i++) {
     const light = lights[i]!;
-    const own = occluders.findIndex((o, slot) => slot < hulls && o.hull === light.hull);
     u.uSearchAt.value[i]!.set(light.x, light.y, light.z, 0);
-    u.uSearchAim.value[i]!.set(light.dx, light.dy, light.dz, own);
+    u.uSearchAim.value[i]!.set(light.dx, light.dy, light.dz, 0);
     u.uSearchGlow.value[i]!.set(light.r, light.g, light.b, 0);
-  }
-  u.uSearchHullCount.value = hulls;
-  for (let i = 0; i < hulls; i++) {
-    const o = occluders[i]!;
-    u.uSearchHullA.value[i]!.set(o.ax, o.ay, o.az, o.radiusM);
-    u.uSearchHullB.value[i]!.set(o.bx, o.by, o.bz, 0);
   }
   u.tSearchGround.value = ground ?? NO_GROUND;
   u.uSearchMap.value.set(widthM, heightM);
@@ -460,45 +451,19 @@ export function groundShade(
 }
 
 /**
- * What the hulls leave of a beam at `at`: the shader's own test. How near
- * the line from the point to the lamp passes each hull's keel line, against
- * half its beam. `own` is the hull that throws the beam, and it is passed
- * over: it stands outside every cone of its own (`searchlightsOf`), and a
- * mast lamp stands inside a finned hull's capsule, which would otherwise
- * shadow the whole beam.
+ * One read of a beam's tile, as the shader has it: whether a point `reach`
+ * from the lamp, of the beam's reach and less the bias, is open. `held` is
+ * what the tile holds there: how far the nearest caster stands, and its id.
+ * A point is open when nothing stands nearer, or when what does is the model
+ * the point is on (`self`): a model never shadows itself.
  */
-export function hullShade(
-  occluders: readonly SearchlightOccluder[],
-  own: number,
-  at: Point,
-  lamp: Point
-): number {
-  const d1 = { x: lamp.x - at.x, y: lamp.y - at.y, z: lamp.z - at.z };
-  const dot = (p: Point, q: Point): number => p.x * q.x + p.y * q.y + p.z * q.z;
-  const clamp = (v: number): number => Math.min(1, Math.max(0, v));
-  const a = dot(d1, d1);
-  let open = 1;
-  for (const hull of occluders) {
-    if (hull.hull === own) continue;
-    const d2 = { x: hull.bx - hull.ax, y: hull.by - hull.ay, z: hull.bz - hull.az };
-    const r = { x: at.x - hull.ax, y: at.y - hull.ay, z: at.z - hull.az };
-    const e = dot(d2, d2);
-    const f = dot(d2, r);
-    const c = dot(d1, r);
-    const b = dot(d1, d2);
-    const denom = a * e - b * b;
-    let s = denom > 1e-4 ? clamp((b * f - c * e) / denom) : 0;
-    const t = clamp((b * s + f) / Math.max(e, 1e-4));
-    s = clamp((b * t - c) / Math.max(a, 1e-4));
-    const gap = Math.hypot(
-      at.x + d1.x * s - (hull.ax + d2.x * t),
-      at.y + d1.y * s - (hull.ay + d2.y * t),
-      at.z + d1.z * s - (hull.az + d2.z * t)
-    );
-    const [whole, gone] = SPEC.SHADOW.HULL_EDGE;
-    open = Math.min(open, smoothstep(hull.radiusM * whole, hull.radiusM * gone, gap));
-  }
-  return open;
+export function castTap(held: { reach: number; id: number }, reach: number, self: number): number {
+  return held.reach >= reach || Math.abs(held.id - self) < 0.5 ? 1 : 0;
+}
+
+/** What a shadow leaves of a beam, from the share of a point's taps that are open. */
+export function castShare(open: number): number {
+  return CAST.SHARE + (1 - CAST.SHARE) * open;
 }
 
 /** The ground's shadow on the line from `at` to a lamp, in `steps` reads of its heights. */
@@ -525,19 +490,17 @@ const groundShadowGlsl = (name: string, steps: number): string =>
  * The beams, as GLSL for any program that knows a point in the world's
  * frame. `echoesSearchBeam` is one beam's light square to itself at a point,
  * unshadowed; `echoesSearchShade` and `echoesSearchShadeCoarse` are what the
- * ground and the hulls leave of it, the second in fewer reads for the cone
+ * ground and the own models' drawn shadows leave of it, the second in fewer reads for the cone
  * pass's many; `echoesSearchlight` is their sum on a face.
  */
 export const SEARCHLIGHT_GLSL = [
   `#define ECHOES_SEARCHLIGHTS ${SPEC.MAX}`,
-  `#define ECHOES_SEARCH_HULLS ${SPEC.OCCLUDERS}`,
   'uniform int uSearchCount;',
   'uniform vec4 uSearchAt[ ECHOES_SEARCHLIGHTS ];',
   'uniform vec4 uSearchAim[ ECHOES_SEARCHLIGHTS ];',
   'uniform vec4 uSearchGlow[ ECHOES_SEARCHLIGHTS ];',
-  'uniform int uSearchHullCount;',
-  'uniform vec4 uSearchHullA[ ECHOES_SEARCH_HULLS ];',
-  'uniform vec4 uSearchHullB[ ECHOES_SEARCH_HULLS ];',
+  'uniform mat4 uSearchCast[ ECHOES_SEARCHLIGHTS ];',
+  'uniform sampler2D tSearchCast;',
   'uniform sampler2D tSearchGround;',
   'uniform vec2 uSearchMap;',
   'vec3 echoesSearchBeam( int i, vec3 at, out vec3 toLamp ) {',
@@ -550,42 +513,44 @@ export const SEARCHLIGHT_GLSL = [
   '}',
   groundShadowGlsl('echoesSearchGround', SPEC.SHADOW.STEPS),
   groundShadowGlsl('echoesSearchGroundCoarse', SPEC.SHADOW.VOLUME_STEPS),
-  // A hull in the way: how near the line from the point to the lamp passes
-  // its keel line, against half its beam. The beam's own hull is passed
-  // over, and not as a shortcut: it stands outside every cone of its own
-  // (searchlightsOf), and a mast lamp stands inside a finned hull's capsule,
-  // which would otherwise shadow the whole beam.
-  'float echoesSearchHulls( int i, vec3 at ) {',
-  '  vec3 lamp = uSearchAt[ i ].xyz;',
-  '  int own = int( uSearchAim[ i ].w );',
-  '  vec3 d1 = lamp - at;',
-  '  float a = dot( d1, d1 );',
-  '  float open = 1.0;',
-  '  for ( int h = 0; h < ECHOES_SEARCH_HULLS; h ++ ) {',
-  '    if ( h >= uSearchHullCount ) break;',
-  '    if ( h == own ) continue;',
-  '    vec3 stern = uSearchHullA[ h ].xyz;',
-  '    vec3 d2 = uSearchHullB[ h ].xyz - stern;',
-  '    vec3 r = at - stern;',
-  '    float e = dot( d2, d2 );',
-  '    float f = dot( d2, r );',
-  '    float c = dot( d1, r );',
-  '    float b = dot( d1, d2 );',
-  '    float denom = a * e - b * b;',
-  '    float s = denom > 1e-4 ? clamp( ( b * f - c * e ) / denom, 0.0, 1.0 ) : 0.0;',
-  '    float t = clamp( ( b * s + f ) / max( e, 1e-4 ), 0.0, 1.0 );',
-  '    s = clamp( ( b * t - c ) / max( a, 1e-4 ), 0.0, 1.0 );',
-  '    float gap = distance( at + d1 * s, stern + d2 * t );',
-  '    float radius = uSearchHullA[ h ].w;',
-  `    open = min( open, smoothstep( radius * ${glsl(SPEC.SHADOW.HULL_EDGE[0])}, radius * ${glsl(SPEC.SHADOW.HULL_EDGE[1])}, gap ) );`,
-  '  }',
-  '  return open;',
+  // What an own model casts (#1928): one read of beam `i`'s tile at `uv` in
+  // it. Open when nothing stands nearer the lamp than `reach`, or when what
+  // does is the model the point is on. An id is a whole number a varying may
+  // have carried here, so it is matched by half.
+  'float echoesSearchCastTap( int i, vec2 uv, float reach, float self ) {',
+  `  vec2 cell = vec2( float( i - ${CAST_COLS} * ( i / ${CAST_COLS} ) ), float( i / ${CAST_COLS} ) );`,
+  `  vec2 held = textureLod( tSearchCast, ( cell + clamp( uv, ${glsl(0.5 / CAST.SIZE)}, ${glsl(1 - 0.5 / CAST.SIZE)} ) ) * vec2( ${glsl(1 / CAST_COLS)}, ${glsl(1 / CAST_ROWS)} ), 0.0 ).rg;`,
+  '  return ( held.r >= reach || abs( held.g - self ) < 0.5 ) ? 1.0 : 0.0;',
+  '}',
+  // Where `at` falls in beam `i`'s tile, and how far from its lamp it stands,
+  // of the beam's reach and less the bias.
+  'vec3 echoesSearchCastAt( int i, vec3 at ) {',
+  '  vec4 clip = uSearchCast[ i ] * vec4( at, 1.0 );',
+  `  return vec3( clip.xy / max( clip.w, 1e-4 ) * 0.5 + 0.5, ( distance( at, uSearchAt[ i ].xyz ) - ${glsl(CAST.BIAS_M)} ) / ${glsl(SPEC.REACH_M)} );`,
+  '}',
+  // What the casters leave of beam `i` on a surface at `at`: the mean of
+  // five taps, and never less than the share a shadow leaves. `self` is the
+  // id of the model the point is on, or `NO_CASTER`.
+  'float echoesSearchCast( int i, vec3 at, float self ) {',
+  '  vec3 p = echoesSearchCastAt( i, at );',
+  `  vec2 d = vec2( ${glsl(CAST.SOFT_TEXELS / CAST.SIZE)}, ${glsl(-CAST.SOFT_TEXELS / CAST.SIZE)} );`,
+  '  float open = echoesSearchCastTap( i, p.xy, p.z, self )',
+  '    + echoesSearchCastTap( i, p.xy + d.xx, p.z, self )',
+  '    + echoesSearchCastTap( i, p.xy + d.xy, p.z, self )',
+  '    + echoesSearchCastTap( i, p.xy + d.yx, p.z, self )',
+  '    + echoesSearchCastTap( i, p.xy + d.yy, p.z, self );',
+  `  return mix( ${glsl(CAST.SHARE)}, 1.0, open * 0.2 );`,
+  '}',
+  // The same in one tap, for a point in the water and a mote of snow.
+  'float echoesSearchCastCoarse( int i, vec3 at ) {',
+  '  vec3 p = echoesSearchCastAt( i, at );',
+  `  return mix( ${glsl(CAST.SHARE)}, 1.0, echoesSearchCastTap( i, p.xy, p.z, ${glsl(NO_CASTER)} ) );`,
   '}',
   'float echoesSearchShade( int i, vec3 at ) {',
-  '  return echoesSearchGround( at, uSearchAt[ i ].xyz ) * echoesSearchHulls( i, at );',
+  `  return echoesSearchGround( at, uSearchAt[ i ].xyz ) * echoesSearchCast( i, at, ${glsl(NO_CASTER)} );`,
   '}',
   'float echoesSearchShadeCoarse( int i, vec3 at ) {',
-  '  return echoesSearchGroundCoarse( at, uSearchAt[ i ].xyz ) * echoesSearchHulls( i, at );',
+  '  return echoesSearchGroundCoarse( at, uSearchAt[ i ].xyz ) * echoesSearchCastCoarse( i, at );',
   '}',
   // Every beam's light on a face at `at` looking along `normal`, both in the
   // world's frame. A face in no beam reads nothing past the cone's test.
