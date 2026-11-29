@@ -2002,7 +2002,7 @@ describe('renderer smoke test: the conn view', () => {
       const picked = (
         on: { id: number; x: number; y: number; depth?: number },
         ghosted: boolean
-      ): { attack: unknown; launch: unknown; charge: unknown } => {
+      ): { attack: unknown; move: boolean; launch: unknown; charge: unknown } => {
         world.chart.applySnapshot(snapshot);
         world.conn.applySnapshot(snapshot);
         world.frame(1);
@@ -2047,6 +2047,7 @@ describe('renderer smoke test: the conn view', () => {
         );
         return {
           attack: world.log.first('onAttackOrder')?.[1],
+          move: world.log.first('onMoveOrder') !== undefined,
           launch: world.log.first('onLaunchTorpedo')?.[1],
           charge: world.log.first('onDepthCharge')?.[1],
         };
@@ -2054,17 +2055,17 @@ describe('renderer smoke test: the conn view', () => {
 
       assert.deepEqual(
         picked(track, false),
-        { attack: 104, launch: 104, charge: 2200 },
+        { attack: 104, move: false, launch: 104, charge: 2200 },
         'a live track is picked by all three'
       );
       assert.deepEqual(
         picked(track, true),
-        { attack: undefined, launch: undefined, charge: 1000 },
-        'a ghosted track is picked by none: the band station holds'
+        { attack: undefined, move: true, launch: undefined, charge: 1000 },
+        'a ghosted track is picked by none: the right-click moves, the band station holds'
       );
       assert.deepEqual(
         picked(classified, true),
-        { attack: 103, launch: 103, charge: 2000 },
+        { attack: 103, move: false, launch: 103, charge: 2000 },
         'a ghosted Tier 3 hull still draws its mark, and is still picked'
       );
     } finally {
