@@ -779,6 +779,15 @@ added beam costs its cone's fragments and 36,000 vertices of snow.
 [issue-1845](screenshots/issue-1845/README.md) reads both frames against the 8 ms on the
 named GPU.
 
+A hull's shadow on a hull ([art-direction.md](art-direction.md#a-hulls-shadow-on-a-hull))
+adds a pass a beam, six at most, before the world pass, and one target: six tiles 512
+pixels square, 1,536 × 1,024 in two half-floats a pixel, with a depth buffer. A pass
+draws the cladding of the own models in its lamp's view, a call a material a kind, so a
+frame's calls and triangles climb with its beams and its fleet. A lit surface in a cone
+then reads its tile five times a beam, and a point in the water or a mote once.
+[issue-1928](screenshots/issue-1928/README.md) reads it against the 8 ms on the named
+GPU.
+
 The snow in a beam ([art-direction.md](art-direction.md#snow-in-a-beam)) adds no pass,
 target or texture. It adds one instanced draw of points to the world pass, an instance a
 beam: 36,000 vertices a beam and 216,000 at six. A vertex in no beam is sent off the clip
@@ -962,7 +971,11 @@ layer between the world canvas and the glass, so it never reaches HUD or contact
 chromatic split is bounded to **1 px at frame edges** and excludes HUD and contact ink:
 it is drawn on the world canvas alone, after the canvas pass and the halo, by a
 full-screen draw that never reads the camera, and gate 6 allocates its copy and its draw.
-None of this is permission to add a second camera in a lighting PR.
+None of this is permission to add a second camera in a lighting PR. One is licensed, by
+the owner's call on 29 November 2026 (#1928): at High a searchlight's lamp looks down its
+own cone to draw what stands in its light
+([art-direction.md](art-direction.md#a-hulls-shadow-on-a-hull)). It carries nothing a
+player reads and projects no mark, and only the world pass's light asks it.
 
 ## What `npm test` holds, and what only a screenshot can
 

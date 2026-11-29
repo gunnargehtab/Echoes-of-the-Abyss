@@ -237,7 +237,7 @@ Built so far:
 - **An own hull throws a beam from each lamp its class carries**
   ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). In
   development and not accepted. Below.
-- **A hull in a beam shadows the hull behind it**
+- **A hull or a structure in a beam casts a shadow, drawn from the lamp**
   ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928)). In
   development and not accepted. Below.
 - **The crater's life stands in the world's light, its fry carry their own, and its
@@ -259,8 +259,8 @@ Built so far:
   walls' shade, on ground that runs on past the map's edge** ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)).
   In development and not accepted. Below.
 
-Not built yet: a searchlight on a standing prop, a prop's shadow, a structure's shadow,
-and the work lights and floodlights of the player's own structures.
+Not built yet: a searchlight on a standing prop, a prop's shadow, and the work lights
+and floodlights of the player's own structures.
 
 #### Step 1's numbers — SPEC
 
@@ -546,16 +546,18 @@ first light with a direction, so it is the first to cast a shadow.
 - **Own hulls only.** A contact throws no beam and shadows none (limit 2): the list is
   built from the player's own hulls, and a contact's model is not in it. A structure
   throws none yet.
-- **The shadow is read, not rendered.** The ground is a height field, so a lit point asks
-  the ground's own heights whether the line to the lamp clears them, and asks each own
-  hull the same, as its keel line and half its beam. Rock is ground here, so rock
-  shadows ground, hull and water, and a hull shadows ground and water. A shadow's edge
-  is 2 m of clearance either way, soft and of one width. The other reading
-  was a shadow map a beam: a second camera and a pass a beam, which gate 8 refuses a
-  lighting change, for the silhouette of a hull where this has its length and beam. It
-  is the cheaper to reverse. What it does not draw: a prop's shadow on anything, and a
-  roof over a passage. A hull's shadow on another hull was the third, and is a step in
-  development ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)).
+- **The ground's shadow is read, not rendered.** The ground is a height field, so a lit
+  point asks the ground's own heights whether the line to the lamp clears them. Rock is
+  ground here, so rock shadows ground, hull and water. Its edge is 2 m of clearance
+  either way, soft and of one width. As accepted, a hull was read the same way, as its
+  keel line and half its beam, and shadowed ground and water. The other reading was a
+  shadow map a beam: a second camera and a pass a beam, which gate 8 refused a lighting
+  change, for the silhouette of a hull where the read had its length and beam. On
+  29 November 2026 the owner took the map for a hull's and a structure's shadow, on
+  every reader, a step in development
+  ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)). It retires the accepted
+  capsule and its two numbers, and rock's shadow stays the read. What neither draws: a
+  prop's shadow on anything, and a roof over a passage.
 - **The cone is cut by the same shadow.** A beam's light in the water is summed along
   each sight line through the cone, into the scatter pass's target, and a rock or a hull
   in the beam leaves a dark shaft behind it. No pass is added.
@@ -572,8 +574,8 @@ first light with a direction, so it is the first to cast a shadow.
   ([A beam from each lamp](#a-beam-from-each-lamp)), and this beam is its bow lamp. Past six,
   the hulls nearest the camera's focus throw theirs and the rest throw none: a beam off
   the frame lights nothing a player sees. The work lights keep the loudest instead
-  (`workLight.ts`), which here would spend a beam on a loud hull across the map. Eight
-  hulls may shadow.
+  (`workLight.ts`), which here would spend a beam on a loud hull across the map. As
+  accepted, eight hulls might shadow; since #1928 every own model in a lamp's view does.
 - **The ground reads it by its relief.** A beam has a direction, so the bake's slope
   shades it as it cannot shade the Lid's glow: a dune's lit face and its lee. The
   hollows take a share of it as they take a share of a pool.
@@ -588,7 +590,7 @@ first light with a direction, so it is the first to cast a shadow.
   (above).
 
 `packages/frontend/test/searchlights.test.ts` holds the gain to the halo's, the silent
-hull dark, the aim and the shadow's two readers, and
+hull dark, the aim and the ground's shadow, and
 `packages/frontend/test/rendererSmoke.test.ts` counts the beams a frame draws. Limit 2
 is held by what the view hands over: its own units, which the wire types as the
 player's (`OwnUnit`), and never a track.
@@ -603,7 +605,6 @@ gives 1.8 face on.
 | What | Constant | Value |
 | --- | --- | --- |
 | Beams a frame draws, nearest the camera's focus first | `SEARCHLIGHT.MAX` | 6 |
-| Own hulls that may shadow them | `SEARCHLIGHT.OCCLUDERS` | 8 |
 | Light a face square to the beam takes at the reference distance, at the halo's gain of 1 | `SEARCHLIGHT.POWER` | 40 |
 | That reference distance along the beam, metres | `SEARCHLIGHT.REF_M` | 100 |
 | Distance inside which the fall by the square is softened, so the lamp is finite, metres | `SEARCHLIGHT.CORE_M` | 45 |
@@ -623,7 +624,6 @@ gives 1.8 face on.
 | The same, from a point in the water | `SEARCHLIGHT.SHADOW.VOLUME_STEPS` | 4 |
 | Height the shadow's line is carried over the ground, so level ground never shadows itself, metres | `SEARCHLIGHT.SHADOW.LIFT_M` | 1.5 |
 | Half-width of a shadow's soft edge, in metres of clearance | `SEARCHLIGHT.SHADOW.SOFT_M` | 2 |
-| Where a hull's shadow is whole and where it is gone, in half-beams from its keel line | `SEARCHLIGHT.SHADOW.HULL_EDGE` | 0.7, 1.4 |
 
 #### A beam from each lamp
 
@@ -753,69 +753,93 @@ at High.
 
 *In development with the rest of High, and not accepted
 ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928);
-[issue-1928](screenshots/issue-1928/README.md)). It adds no number: the shadow's edge is
-the accepted step's `SEARCHLIGHT.SHADOW.HULL_EDGE`. Four calls are written with the
-first frames, on 29 November 2026, each with the readings not taken under it. They are
-put to the owner, whose answer is open, and the step is built on the reading each
-recommends.*
+[issue-1928](screenshots/issue-1928/README.md)). Every number is TUNABLE in
+`HIGH_GRAPHICS.CAST` (`packages/shared/src/constants.ts`) until a frame of it is
+accepted. The owner took five calls in session on 29 November 2026, from options written
+with the frames of a first build, which read a hull as its keel line and half its beam
+([issue-1928](screenshots/issue-1928/README.md#the-first-build)). The readings not taken
+stay written under each. The edge's width is this build's own call, and open.*
 
 A beam lights the cladding of another own hull it crosses
 ([An own hull's searchlight](#an-own-hulls-searchlight)). Until this step only the ground
 stood in its way there. A hull behind another, as the lamp sees them, stood fully lit, in
 the dark shaft the nearer hull cut through the cone. A mast beam runs near the level,
 where a bow beam passed under, so it finds a second hull more often
-([A beam from each lamp](#a-beam-from-each-lamp)). Now a hull in a beam shadows the hull
-behind it.
+([A beam from each lamp](#a-beam-from-each-lamp)). Now a hull or a structure in a beam
+casts a shadow, and every surface the beam lights reads it.
 
-- **One shadow, whatever reads it.** A point on a hull asks what the ground and the water
-  ask: how near the line from it to the lamp passes each other own hull's keel line,
-  against half that hull's beam. The edge is theirs too, whole inside 0.7 of a half-beam
-  and gone outside 1.4. So the shaft a hull cuts in a cone ends on a dark hull, and the
-  shadow on the hull behind agrees with the one on the ground under it. Two other
-  readings were written. **A shadow map a beam** draws a hull's silhouette on the hull
-  behind, fins and all, for a second camera and a pass a beam, which gate 8 refused the
-  accepted step. **A closer body for hulls alone** takes a hull's height where its fins
-  make its beam the wider: a Commune Cruiser's half-beam is 36 drawn metres, and its body
-  is far narrower. One hull would then cast two shadows that disagree, and a lit hull
-  could stand over dark ground.
-- **A shadow takes the whole beam, and nothing else.** A face in a hull's shadow takes
-  none of that beam. It keeps the rig, the Lid's glow and the pools under it
-  ([A model in the world's light](#a-model-in-the-worlds-light)), so it stands as a hull
-  outside the beam does, and never black. The other reading left a share of the beam in
-  the shadow, for what the lit water round it would scatter in. Nothing at High lights a
-  surface by the water's scatter, so that share is a new light with a number of its own.
-- **Never by itself, and never by the hull that throws the beam.** A point on a hull
-  stands inside the capsule that stands for that hull. So each hull's cladding carries
-  its hull's id, an instance at a time, and passes that one capsule over. The faces a
-  hull turns from a lamp are dark by where they look, as they were. What that costs is a
-  hull's own parts: a fin throws no shadow on its own back. The thrower's capsule is
-  passed over as the accepted step has it. The other reading told a hull from its
-  neighbours by where a point stands, inside a capsule or outside it, and no id is
-  carried. Two hulls drawn into each other would then light each other through.
-- **Own hulls shadow, and every own model is shadowed.** The hulls that shadow are the
-  accepted step's list: the eight nearest the camera's focus, and never a contact
-  (limit 2). An own structure's cladding takes a beam as a hull's does, so a hull shadows
-  it too, as it shadows the ground the structure stands on. A structure shadows nothing
-  yet. A body of the crater's life was shadowed by a hull already, as the ground is. A
-  standing prop takes no beam, and casts no shadow. Two other readings were written.
-  **Hulls alone are shadowed** leaves a structure's cladding as the accepted step lit
-  it: a structure in a hull's shaft then stands lit over dark ground. **A structure
-  shadows too** needs a shape to stand for a structure, which a keel line and a half-beam
-  are not, and takes its place among the eight.
-- **It only takes light away.** No face is brighter than the accepted step lit it, so
-  limit 5 and gate 3 hold as they held. A hull with no other between it and the lamp, nor
-  within 1.4 half-beams of one's keel line, is lit as it was.
-- **What the capsule costs.** The soft edge reaches round a hull, not only behind it. A
-  point within 1.4 half-beams of another hull's keel line is dimmed by that hull in a
-  third hull's beam whichever way the beam comes, as the ground under a hull is. At the
-  far dollies a hull is drawn up to four times its size
-  ([Far-zoom readability scale — SPEC](#far-zoom-readability-scale--spec)), and its
-  capsule with it, so that edge reaches four times as far.
+- **The shadow is drawn, a map a beam.** Before the world pass, each beam's lamp looks
+  down its own cone at the player's own models. It draws how far from the lamp the
+  nearest stands, and which model that is, into one tile of a small target. A lit point
+  asks its beam's tile whether something stands nearer the lamp than it does. So a hull
+  shadows as its silhouette, fins and all. Two other readings were written. **One
+  capsule, whatever reads it** was the first build: a hull as its keel line and half its
+  beam, as the accepted step read one. A Commune Cruiser's half-beam is 36 drawn metres
+  and its body is far narrower, so it shadowed water the hull does not fill. **A closer
+  body for hulls alone** takes a hull's height where its fins make its beam the wider,
+  and one hull then casts two shadows that disagree. A map needs a second camera, which
+  gate 8 refused a lighting change. The owner released it for this map alone
+  ([graphics-standards.md](graphics-standards.md#8-projection-discipline--one-camera-honest-geometry)).
+- **Every reader reads the map.** The ground, a model's cladding, the cone, the snow, the
+  crater's bodies and a chimney's smoke ask the one tile, so a shadow is one thing
+  wherever it falls: the shaft a hull cuts in a cone ends on a dark hull, over dark
+  ground. It takes the place of the capsule the accepted step read a hull by, and retires
+  that step's `OCCLUDERS` and `HULL_EDGE`. Rock's shadow stays the read of the ground's
+  heights. The other reading kept the map for cladding and the capsule for the ground and
+  the water: the accepted step untouched, and a hull's shadow on the hull behind
+  disagreeing with the one on the ground under it.
+- **A shadow leaves a quarter of the beam.** `CAST.SHARE`, on every reader, for what the
+  lit water round a shadow scatters into it. A shadowed face still keeps the rig, the
+  Lid's glow and the pools under it
+  ([A model in the world's light](#a-model-in-the-worlds-light)). Rock's shadow is whole,
+  as accepted. Three other readings were written. **The whole beam** was the first
+  build, and a hull behind another stood as dark as one outside the beam. **A quarter on
+  cladding alone** leaves the ground and the water whole, and one shadow then has two
+  depths. **A tenth** stands closer to the first build's frames.
+- **A model knows itself by an id.** Each instance of an own model carries an id among
+  the casters, and the map holds the nearest caster's id beside its distance. A point
+  whose own model is the nearest the lamp is lit, whatever the distance says. So no hull
+  shadows itself, a face needs no bias against its own skin, and the faces a hull turns
+  from a lamp are dark by where they look, as they were. What that costs is a hull's own
+  parts: a fin throws no shadow on its own back. The other reading told a model by
+  distance alone. A fin would then shadow its own back, and at a map's grain a lit face
+  would speckle with its own shadow.
+- **Structures cast too.** An own structure's cladding is drawn into the map as a hull's
+  is, so a structure shadows the ground behind it, the water and any hull there. Two
+  other readings were written. **Hulls alone cast** left a structure shadowed and
+  shadowing nothing. **Hulls alone are shadowed** left a structure's cladding as the
+  accepted step lit it. A contact casts nothing and is in no map (limit 2): its model is
+  not the world pass's. A standing prop takes no beam, and casts no shadow. A body of the
+  crater's life is shadowed and casts none.
+- **A soft edge of one width in the map.** A surface asks five points of its tile, the
+  one it stands at and four `CAST.SOFT_TEXELS` round it, and takes their mean. A point in
+  the water and a mote of snow ask one. So an edge is wider the farther from the lamp it
+  falls. The other reading holds an edge to a width in metres, as the ground's shadow
+  has: more taps near the lamp, where a metre is many texels. The accepted step's hull
+  edge was a share of the hull's beam.
+- **No hull is shadowed by its own lamp.** A lamp hangs where its hull stands outside its
+  cone ([A beam from each lamp](#a-beam-from-each-lamp)), so the thrower is in no part of
+  its own map a beam lights. No test in a shader passes it over, as the capsule's did.
 
-`packages/frontend/test/searchlights.test.ts` holds which hulls stand in a beam's way of
-a point on a hull, the two that never do, and the one edge.
-`packages/frontend/test/hullLight.test.ts` holds that each hull's cladding carries its
-hull's id, and that Low's template carries none.
+What it costs: a pass a beam, six at most, each into a tile `CAST.SIZE` square of one
+target, 1,536 × 1,024 in two half-floats a pixel with a depth buffer. A pass draws the
+cladding of each own model in its lamp's view, one call a material a kind.
+[graphics-standards.md](graphics-standards.md) gate 6 allocates it, and
+[issue-1928](screenshots/issue-1928/README.md) reads it against the 8 ms.
+
+`packages/frontend/test/searchlightCast.test.ts` holds where a lamp's view looks and what
+it covers, a point's tile, the rule a tap is read by, what the pass draws and this table.
+`packages/frontend/test/hullLight.test.ts` holds that each model's cladding carries its
+id, and that Low's template carries none.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| A tile's side, pixels | `CAST.SIZE` | 512 |
+| Share of a beam a hull's or a structure's shadow leaves | `CAST.SHARE` | 0.25 |
+| How much nearer the lamp a caster must stand to shadow a point, metres | `CAST.BIAS_M` | 0.75 |
+| How far round a surface's point its four other taps stand, texels | `CAST.SOFT_TEXELS` | 1.5 |
+| The nearest a caster is drawn to its lamp, metres | `CAST.NEAR_M` | 0.5 |
+| How far the map's view opens past the cone's outer angle, degrees | `CAST.MARGIN_DEG` | 1 |
 
 #### Life in the world's light
 
