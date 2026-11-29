@@ -41,9 +41,9 @@ the pools beside the rig (`hullLight.ts`) and wears its navy's surface (#1811,
 `navySurface.ts`). Its lamps, and a contact's whole model, stay in the tactical pass.
 Each loud own hull throws a searchlight (#1836, `searchlights.ts`): one set of uniforms
 for the page, read by the lit ground, the cladding and the scatter pass's cones, with its
-shadow read from the ground's heights rather than rendered. A hull's cladding asks every
-other own hull too (#1928): each instance carries its hull's id (`rosterBatches.ts`) and
-passes its own capsule over. A hull throws a beam from each lamp
+shadow read from the ground's heights rather than rendered. A hull's cladding asks the
+other hulls listed as occluders too (#1928): each instance carries its hull's id
+(`rosterBatches.ts`) and passes its own capsule over. A hull throws a beam from each lamp
 its class carries (#1845, `hullLamps`): bow, mast, then a flood pair, six a frame with
 every bow beam first. The fine snow inside a beam
 is lit by the same uniforms (#1855, `beamMotes.ts`): one instanced cloud of the world

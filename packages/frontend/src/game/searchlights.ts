@@ -472,8 +472,8 @@ export const NO_HULL = -1;
  *
  * `self` is the hull the point is on, when it is on one (#1928). It is passed
  * over too, since a point on a hull stands inside the capsule that stands for
- * that hull: a hull is shadowed by every other own hull and never by itself,
- * and the faces it turns from a lamp are dark by where they look.
+ * that hull: a hull is shadowed by every other hull in `occluders` and never
+ * by itself, and the faces it turns from a lamp are dark by where they look.
  */
 export function hullShade(
   occluders: readonly SearchlightOccluder[],
@@ -565,7 +565,7 @@ export const SEARCHLIGHT_GLSL = [
   // (searchlightsOf), and a mast lamp stands inside a finned hull's capsule,
   // which would otherwise shadow the whole beam. `self` is the id of the hull
   // the point is on, or `NO_HULL`: a hull's cladding passes its own capsule
-  // over, which it stands inside, and every other own hull shadows it (#1928).
+  // over, which it stands inside, and every other listed hull shadows it (#1928).
   'float echoesSearchHullsBut( int i, vec3 at, float self ) {',
   '  vec3 lamp = uSearchAt[ i ].xyz;',
   '  int own = int( uSearchAim[ i ].w );',

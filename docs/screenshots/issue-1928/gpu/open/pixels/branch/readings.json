@@ -1,0 +1,540 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "unpaced": true,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "readings": [
+    {
+      "name": "home",
+      "quality": "high",
+      "passes": [
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 74,
+      "triangles": 864289,
+      "camera": [
+        709,
+        1710,
+        1200,
+        -34,
+        15,
+        300
+      ],
+      "searchlights": 6,
+      "hulls": [
+        {
+          "id": 1,
+          "name": "Light Scout",
+          "sig": 6,
+          "xM": 625,
+          "zM": 2125,
+          "depthM": 300,
+          "screen": {
+            "x0": 1197,
+            "y0": 691,
+            "x1": 1309,
+            "y1": 755
+          },
+          "shadowsAs": {
+            "keelM": 34.2,
+            "halfBeamM": 12.5
+          },
+          "beams": []
+        },
+        {
+          "id": 2,
+          "name": "Corvette",
+          "sig": 28,
+          "xM": 510,
+          "zM": 2025,
+          "depthM": 277,
+          "screen": {
+            "x0": 924,
+            "y0": 655,
+            "x1": 1040,
+            "y1": 754
+          },
+          "shadowsAs": {
+            "keelM": 53.8,
+            "halfBeamM": 12.3
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                510,
+                -67.1,
+                2067.2
+              ],
+              "bearingDeg": -180,
+              "riseDeg": -24.5
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                510,
+                -44.2,
+                2048.5
+              ],
+              "bearingDeg": -180,
+              "riseDeg": 10
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Harvester",
+          "sig": 18,
+          "xM": 630,
+          "zM": 1875,
+          "depthM": 280,
+          "screen": {
+            "x0": 938,
+            "y0": 560,
+            "x1": 1063,
+            "y1": 648
+          },
+          "shadowsAs": {
+            "keelM": 21.8,
+            "halfBeamM": 25.9
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                630,
+                -74.6,
+                1914.8
+              ],
+              "bearingDeg": -180,
+              "riseDeg": -24.7
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                630,
+                -42,
+                1897.1
+              ],
+              "bearingDeg": -180,
+              "riseDeg": 10
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Cruiser",
+          "sig": 55,
+          "xM": 375,
+          "zM": 1875,
+          "depthM": 400,
+          "screen": {
+            "x0": 527,
+            "y0": 640,
+            "x1": 779,
+            "y1": 797
+          },
+          "shadowsAs": {
+            "keelM": 55.4,
+            "halfBeamM": 36.2
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                441.9,
+                -106.1,
+                1875
+              ],
+              "bearingDeg": 90,
+              "riseDeg": -10.1
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                413.3,
+                -60.5,
+                1875
+              ],
+              "bearingDeg": 90,
+              "riseDeg": 10
+            }
+          ]
+        }
+      ],
+      "sway": "held",
+      "gpuTimer": "timing",
+      "avgGpuMs": 4.78,
+      "worstGpuMs": 9.64,
+      "queued": null,
+      "insideBudget": null
+    },
+    {
+      "name": "close",
+      "quality": "high",
+      "passes": [
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 74,
+      "triangles": 864289,
+      "camera": [
+        542,
+        1958,
+        420,
+        -60,
+        2,
+        300
+      ],
+      "searchlights": 6,
+      "hulls": [
+        {
+          "id": 1,
+          "name": "Light Scout",
+          "sig": 6,
+          "xM": 625,
+          "zM": 2125,
+          "depthM": 300,
+          "screen": {
+            "x0": 1571,
+            "y0": 510,
+            "x1": 1695,
+            "y1": 577
+          },
+          "shadowsAs": {
+            "keelM": 34.2,
+            "halfBeamM": 12.5
+          },
+          "beams": []
+        },
+        {
+          "id": 2,
+          "name": "Corvette",
+          "sig": 28,
+          "xM": 510,
+          "zM": 2025,
+          "depthM": 277,
+          "screen": {
+            "x0": 969,
+            "y0": 467,
+            "x1": 1312,
+            "y1": 597
+          },
+          "shadowsAs": {
+            "keelM": 53.8,
+            "halfBeamM": 12.3
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                510,
+                -67.1,
+                2067.2
+              ],
+              "bearingDeg": -180,
+              "riseDeg": -24.5
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                510,
+                -44.2,
+                2048.5
+              ],
+              "bearingDeg": -180,
+              "riseDeg": 10
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Harvester",
+          "sig": 18,
+          "xM": 630,
+          "zM": 1875,
+          "depthM": 280,
+          "screen": {
+            "x0": 759,
+            "y0": 467,
+            "x1": 1009,
+            "y1": 571
+          },
+          "shadowsAs": {
+            "keelM": 21.8,
+            "halfBeamM": 25.9
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                630,
+                -74.6,
+                1914.8
+              ],
+              "bearingDeg": -180,
+              "riseDeg": -24.7
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                630,
+                -42,
+                1897.1
+              ],
+              "bearingDeg": -180,
+              "riseDeg": 10
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Cruiser",
+          "sig": 55,
+          "xM": 375,
+          "zM": 1875,
+          "depthM": 400,
+          "screen": {
+            "x0": -194,
+            "y0": 535,
+            "x1": 579,
+            "y1": 851
+          },
+          "shadowsAs": {
+            "keelM": 55.4,
+            "halfBeamM": 36.2
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                441.9,
+                -106.1,
+                1875
+              ],
+              "bearingDeg": 90,
+              "riseDeg": -10.1
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                413.3,
+                -60.5,
+                1875
+              ],
+              "bearingDeg": 90,
+              "riseDeg": 10
+            }
+          ]
+        }
+      ],
+      "sway": "held",
+      "gpuTimer": "timing",
+      "avgGpuMs": 4.62,
+      "worstGpuMs": 7.96,
+      "queued": null,
+      "insideBudget": null
+    },
+    {
+      "name": "shadow",
+      "quality": "high",
+      "passes": [
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 63,
+      "triangles": 858689,
+      "camera": [
+        600,
+        1875,
+        200,
+        -70,
+        4,
+        280
+      ],
+      "searchlights": 6,
+      "hulls": [
+        {
+          "id": 1,
+          "name": "Light Scout",
+          "sig": 6,
+          "xM": 625,
+          "zM": 2125,
+          "depthM": 300,
+          "screen": {
+            "x0": 2581,
+            "y0": 529,
+            "x1": 3288,
+            "y1": 717
+          },
+          "shadowsAs": {
+            "keelM": 34.2,
+            "halfBeamM": 12.5
+          },
+          "beams": []
+        },
+        {
+          "id": 2,
+          "name": "Corvette",
+          "sig": 28,
+          "xM": 510,
+          "zM": 2025,
+          "depthM": 277,
+          "screen": {
+            "x0": 1787,
+            "y0": 463,
+            "x1": 3368,
+            "y1": 951
+          },
+          "shadowsAs": {
+            "keelM": 53.8,
+            "halfBeamM": 12.3
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                510,
+                -67.1,
+                2067.2
+              ],
+              "bearingDeg": -180,
+              "riseDeg": -24.5
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                510,
+                -44.2,
+                2048.5
+              ],
+              "bearingDeg": -180,
+              "riseDeg": 10
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Harvester",
+          "sig": 18,
+          "xM": 630,
+          "zM": 1875,
+          "depthM": 280,
+          "screen": {
+            "x0": 777,
+            "y0": 437,
+            "x1": 1240,
+            "y1": 651
+          },
+          "shadowsAs": {
+            "keelM": 21.8,
+            "halfBeamM": 25.9
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                630,
+                -74.6,
+                1914.8
+              ],
+              "bearingDeg": -180,
+              "riseDeg": -24.7
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                630,
+                -42,
+                1897.1
+              ],
+              "bearingDeg": -180,
+              "riseDeg": 10
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Cruiser",
+          "sig": 55,
+          "xM": 375,
+          "zM": 1875,
+          "depthM": 400,
+          "screen": {
+            "x0": -212,
+            "y0": -25178,
+            "x1": 51307,
+            "y1": 1534
+          },
+          "shadowsAs": {
+            "keelM": 55.4,
+            "halfBeamM": 36.2
+          },
+          "beams": [
+            {
+              "lamp": "bow",
+              "at": [
+                441.9,
+                -106.1,
+                1875
+              ],
+              "bearingDeg": 90,
+              "riseDeg": -10.1
+            },
+            {
+              "lamp": "mast",
+              "at": [
+                413.3,
+                -60.5,
+                1875
+              ],
+              "bearingDeg": 90,
+              "riseDeg": 10
+            }
+          ]
+        }
+      ],
+      "sway": "held",
+      "gpuTimer": "timing",
+      "avgGpuMs": 4.95,
+      "worstGpuMs": 8.32,
+      "queued": null,
+      "insideBudget": null
+    }
+  ]
+}

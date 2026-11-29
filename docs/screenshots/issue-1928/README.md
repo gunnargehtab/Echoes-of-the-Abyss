@@ -7,18 +7,21 @@ with the HUD on.
 
 **The named GPU drew every frame here**: the GTX 1070 of
 [graphics-standards.md](../../graphics-standards.md) gate 6, in Edge, headed, on
-29 November 2026. The branch is `claude/issue-1928-hull-shadow-on-hull` at `8e8060d3`,
-over `main` at `86e1c735`. The look is in development and not accepted. Acceptance is the
-owner's, at [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s
-run.
+29 November 2026. The branch is `claude/issue-1928-hull-shadow-on-hull`, over `main` at
+`86e1c735`. Its client is the one of `8e8060d3` in every set: the commits after it up to
+`14de9a69` change no file the client is built from, and the one that follows changes
+comments alone there. The look is in development and not
+accepted. Acceptance is the owner's, at
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s run.
 
-**The set is not whole.** The machine ran short of memory during the capture, and the
-run was stopped after its first four drives. [Not taken](#not-taken) lists what is owed.
+The capture was taken in two parts the same day. The machine ran short of memory after
+the first four drives, and the rest were taken once it was freed.
 
 ## The staging
 
-The study's own fleet stands no hull behind another in a beam. Every frame here was taken
-with [staging.patch](staging.patch) applied to the server, which is never committed:
+The study's own fleet stands no hull behind another in a beam. The frames under
+`gpu/staged` were taken with [staging.patch](staging.patch) applied to the server, which
+is never committed:
 
 | Hull | Place, depth | Heading | Live SIG | What it is here |
 | --- | --- | --- | --- | --- |
@@ -31,6 +34,10 @@ The line from the mast lamp to the Harvester's keel passes the Corvette's keel w
 metre. The Corvette and the Harvester head south, so their own beams leave that line.
 Every hull stands under the Lid's 150 m. A first staging stood two of them over it: they
 bled out inside four minutes, and that run is not kept.
+
+`gpu/open` is the same fleet with [staging-open.patch](staging-open.patch), which stands
+the Corvette at 510 / 2,025, 150 m south of the line. `gpu/rest` is the study's own
+fleet, unstaged.
 
 ## The frames beside the target
 
@@ -47,28 +54,56 @@ The Shadow camera is this step's own: the focus at 600 / 1,875 and 280 m, a 200 
 `yawDeg` −70, `pitchDeg` 4. Gate 6's low camera is in each set too, with the fleet off its
 frame.
 
+The clip is [clip-home-to-close.mp4](gpu/staged/clip-home-to-close.mp4): the camera moved
+from Home to Close at High over the staged fleet, 16 s at 1280 × 720, taken without
+reduced motion and cut from a second before the move. The recording ends about a second
+before the hold at Close does.
+
 What the target shows and these do not: white light where these are the navy's green
 (limit 3).
 
 ## The shadow is on the Harvester, and nowhere else
 
-Each pair is `main` against the branch, beside two takes of `main` for the noise. Reduced
-motion held the camera and the bodies. The snow was drawn, and stands a little elsewhere
-from one page load to the next.
+Read first with the water's density at 0, which draws no flake
+(`"waterDensity":0` beside the reduced-motion settings), so two page loads frame alike.
+Two takes of `main` differ by 0.00 at all five cameras.
 
 ```bash
-node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/staged/main/10-high-shadow.png \
-  docs/screenshots/issue-1928/gpu/staged/branch/10-high-shadow.png \
-  --floor=docs/screenshots/issue-1928/gpu/staged/main-again/10-high-shadow.png \
+node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/staged/pixels/main/05-high-shadow.png \
+  docs/screenshots/issue-1928/gpu/staged/pixels/branch/05-high-shadow.png \
+  --floor=docs/screenshots/issue-1928/gpu/staged/pixels/main-again/05-high-shadow.png \
   --box=harvester:777,437,1240,651 --box=corvette:324,456,777,765
-node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/staged/main/07-high-close.png \
-  docs/screenshots/issue-1928/gpu/staged/branch/07-high-close.png \
-  --floor=docs/screenshots/issue-1928/gpu/staged/main-again/07-high-close.png \
+node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/staged/pixels/main/02-high-close.png \
+  docs/screenshots/issue-1928/gpu/staged/pixels/branch/02-high-close.png \
+  --floor=docs/screenshots/issue-1928/gpu/staged/pixels/main-again/02-high-close.png \
   --box=harvester:759,467,1009,571 --box=corvette:532,471,759,577 \
   --box=cruiser:0,535,579,851 --box=scout:1571,510,1695,577
 ```
 
-Mean of 255, `main` against `main` and then `main` against the branch:
+`main` against the branch, mean of 255:
+
+| Region | Shadow | Close | Home |
+| --- | --- | --- | --- |
+| The world area | 2.05 | 0.46 | 0.10 |
+| The Harvester | 32.38 | 27.63 | 14.06 |
+| The Corvette | 0.00, nothing moved | 0.00, nothing moved | 0.00, nothing moved |
+| The Cruiser | off the frame | 0.00, nothing moved | 0.00, nothing moved |
+| The Light Scout | off the frame | 0.00, nothing moved | 0.00, nothing moved |
+
+Home's boxes are `harvester:938,560,1063,648`, `corvette:801,593,897,675`,
+`cruiser:527,640,779,797` and `scout:1197,691,1309,755`. Each box is the hull's own in
+`readings.json`, the Corvette's cut where the Harvester's begins. At Survey and at gate
+6's low camera nothing moved.
+
+All that moved lies in one box a frame: x 815 to 1205 and y 419 to 641 at Shadow, x 784
+to 975 and y 455 to 573 at Close, x 949 to 1036 and y 562 to 642 at Home. Each is the
+Harvester's own box, and up to 18 rows over its top at Shadow and 12 at Close.
+[The difference map](gpu/staged/pixels/diff-high-shadow-main-vs-branch.png) is the
+Harvester's silhouette and nothing else. The Corvette has nothing between it and the
+lamp, and does not move by a pixel.
+
+As a player has it, with the snow, on the frames linked above. Mean of 255, `main`
+against `main` and then `main` against the branch:
 
 | Region | Shadow | Close | Home |
 | --- | --- | --- | --- |
@@ -78,15 +113,9 @@ Mean of 255, `main` against `main` and then `main` against the branch:
 | The Cruiser | off the frame | 0.03, 0.13 | 0.05, 0.18 |
 | The Light Scout | off the frame | 0.06, 0.23 | 0.04, 0.14 |
 
-Home's boxes are `harvester:938,560,1063,648`, `corvette:801,593,897,675`,
-`cruiser:527,640,779,797` and `scout:1197,691,1309,755`. Each box is the hull's own in
-`readings.json`, the Corvette's cut where the Harvester's begins.
-
-The Harvester moves by 11 to 27 of 255. Every other hull moves by 0.13 to 0.25, which is
-what Low moves by between the same two trees ([Low does not move](#low-does-not-move)),
-where no beam is thrown. The Corvette has nothing between it and the lamp, and is lit as
-it was. [The difference map](gpu/staged/diff-high-shadow-main-vs-branch.png) is the
-Harvester's whole silhouette and flakes of snow.
+Those are the two commands above on `gpu/staged`'s `10-high-shadow` and `07-high-close`.
+The other hulls' 0.13 to 0.25 is snow, which stands a little elsewhere from
+one page load to the next.
 
 The shadow only takes light away. A profile across the Harvester reads it:
 
@@ -95,15 +124,44 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/staged/mai
   docs/screenshots/issue-1928/gpu/staged/branch/10-high-shadow.png --profile=850,540,1180,540
 ```
 
-From step 10 to step 300 of that line, which crosses the hull, `main`'s luma has a mean of 86.0
-of 255 and the branch's 23.5. The branch stands over `main` by more than 2 on none of the
-291 steps.
+From step 10 to step 300 of that line, which crosses the hull, `main`'s luma has a mean of
+86.0 of 255 and the branch's 23.5. The branch stands over `main` by more than 2 on none of
+the 291 steps.
+
+## Nothing between, nothing moved
+
+With the Corvette 150 m south of the line, the Harvester has no hull between it and the
+lamp. `main` against the branch, with no snow, at Home, Close and Shadow:
+
+```bash
+node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/open/pixels/main/03-high-shadow.png \
+  docs/screenshots/issue-1928/gpu/open/pixels/branch/03-high-shadow.png
+```
+
+Each reads 0.00, nothing moved. So a hull the branch darkens is one a hull stands in
+front of, and a hull in the open is lit as `main` lights it.
+
+The study's own fleet, unstaged, reads the same at High: 0.00, nothing moved, at all five
+cameras, on the `06` to `10` frames of `gpu/rest/pixels`. The cladding
+[#1814](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1814) accepted is
+drawn through a changed program and to the same pixels.
 
 ## What the frame costs
 
-Queued GPU time at High, unpaced, in milliseconds: four runs interleaved branch, `main`,
-`main`, branch, each the whole module on the staged fleet, which draws the frame's cap of
-six beams.
+Queued GPU time at High, unpaced, in milliseconds. Each set is four runs of the whole
+module, interleaved branch, `main`, `main`, branch.
+
+The study's own fleet, which draws four beams:
+
+| Camera | `main` | The branch |
+| --- | --- | --- |
+| Home | 3.67, 3.72 | 3.66, 3.66 |
+| Close | 3.75, 3.80 | 3.76, 3.77 |
+| Low | 2.86, 2.80 | 2.93, 2.84 |
+| Survey | 2.96, 2.92 | 2.91, 2.89 |
+| Shadow | 3.51, 3.50 | 3.53, 3.54 |
+
+The staged fleet, which draws the frame's cap of six:
 
 | Camera | `main` | The branch |
 | --- | --- | --- |
@@ -113,25 +171,31 @@ six beams.
 | Survey | 2.93, 3.17 | 3.11, 3.24 |
 | Shadow | 4.71, 4.91 | 5.00, 6.06 |
 
-Gate 6's 8 ms holds at every camera in all four runs. The branch's mean stands 0.09 to
-0.13 ms over `main`'s at Home, Low and Survey, and 0.03 ms under it at Close. At the
-Shadow camera its first run stands 0.19 ms over `main`'s mean. Two runs of one tree
-differ by 0.03 to 0.44 ms, so the step's cost is not told from the noise, and is under
-0.2 ms. The Low quality read 1.24 to 1.85 ms in all four, within 0.14 ms at each camera,
-so the runs compare.
+Gate 6's 8 ms holds at every camera in all eight runs. On the study's own fleet the
+branch's mean stands within 0.06 ms of `main`'s at every camera, over it at two and
+under it at three. On the staged fleet it reads at most 0.19 ms over `main`'s, leaving
+out one reading, inside a run-to-run spread of 0.44 ms. That set was taken as the machine
+ran out of memory, and the study fleet's set after it had been freed. The Low quality
+read 1.21 to 1.60 ms in the study fleet's four runs and 1.24 to 1.85 ms in the staged
+fleet's, within 0.14 ms at each camera, so the runs of a set compare.
 
-The reading left out is the second branch run's Shadow camera, 6.06 ms queued. Unqueued, the
-same station read 4.89 ms with a worst frame of 6.65 ms. Queued, its worst frame was
-16.52 ms, and that run's Home had one of 14.56 ms. Gate 6 warns that a queued frame whose
-handover outlasts the load reads high, and
-[issue-1845](../issue-1845/README.md#what-the-frame-costs) found such frames in both
-trees. That run was also the last before the capture was stopped for want of memory. So
-the 6.06 is not read as the step's cost, and it is inside the budget either way.
+The reading left out is the second staged branch run's Shadow camera, 6.06 ms queued.
+Unqueued, the same station read 4.89 ms with a worst frame of 6.65 ms. Queued, its worst
+frame was 16.52 ms. Gate 6 warns that a queued frame whose handover outlasts the load
+reads high, and [issue-1845](../issue-1845/README.md#what-the-frame-costs) found such
+frames in both trees. They are in both trees here too: a queued frame of 26.09 ms on the
+branch and of 20.70, 14.96 and 13.99 ms on `main` in the study fleet's runs, where no
+unqueued frame passes 5.87 ms. So the 6.06 is not read as the step's cost, and it is
+inside the budget either way.
 
-Calls and triangles are the same in both trees at every camera: 76 and 864,289 at Home
-and Close at High. The step adds no pass, no draw and no texture. A cladding fragment in a
-cone now asks up to eight capsules, and asks them before it reads the ground's heights,
-so a face in a hull's shadow reads no height at all.
+Calls and triangles are the same in both trees at every camera: 69 and 854,853 at Home
+and Close for the study's fleet, 76 and 864,289 staged. The step adds no pass, no draw
+and no texture. A cladding fragment in a cone now asks up to eight capsules, and asks
+them before it reads the ground's heights, so a face in a hull's shadow reads no height
+at all.
+
+The four timing runs of the study's fleet keep their `readings.json` under `gpu/rest`
+and not their frames, which repeat `gpu/rest/pixels` with the snow.
 
 ## Low does not move
 
@@ -140,7 +204,18 @@ same in both trees at all five cameras. Low's template carries nothing of this s
 `packages/frontend/test/hullLight.test.ts` holds that it draws the template's own
 geometry.
 
-The pixels, on the `01` to `05` frames of the four runs, mean of 255 over the world area:
+The pixels, with no snow, on the study's own fleet:
+
+```bash
+node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/rest/pixels/main/02-low-close.png \
+  docs/screenshots/issue-1928/gpu/rest/pixels/branch/02-low-close.png
+```
+
+`main` against the branch reads 0.00, nothing moved, at Home, Close, Low, Survey and
+Shadow, on the `01` to `05` frames.
+
+As a player has it, with the snow, on the `01` to `05` frames of the staged fleet's four
+runs, mean of 255 over the world area:
 
 | Camera | `main` against `main` | The branch against the branch | `main` against the branch |
 | --- | --- | --- | --- |
@@ -150,34 +225,9 @@ The pixels, on the `01` to `05` frames of the four runs, mean of 255 over the wo
 | Survey | 0.00 | 0.00 | 0.00 |
 | Shadow | 0.04 | 0.34 | 0.16 |
 
-```bash
-node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/staged/main/02-low-close.png \
-  docs/screenshots/issue-1928/gpu/staged/branch/02-low-close.png \
-  --floor=docs/screenshots/issue-1928/gpu/staged/main-again/02-low-close.png
-node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/staged/branch/02-low-close.png \
-  docs/screenshots/issue-1928/gpu/staged/branch-again/02-low-close.png
-```
-
 `main` against the branch reads over `main`'s own two takes and under the branch's own
-two. So the snow accounts for it: a map of the Close pair is flakes and nothing else. The
-reading that would say 0.00 is the pair with the water's density at 0, which draws no
-flake ([issue-1845](../issue-1845/README.md#low-does-not-move)). It is
-[not taken](#not-taken).
-
-## Not taken
-
-The capture was planned as sixteen drives and a clip. The machine ran critically short
-of memory after the fourth drive, the dev servers were stopped, and the rest was
-abandoned.
-Owed, each a drive or two of [frames.mjs](frames.mjs):
-
-- **The clip**, the camera moved from Home to Close at High over the staged fleet.
-- **The pairs with no snow**, `"waterDensity":0`, at Low and at High, which read a pair
-  to the pixel.
-- **The Corvette 150 m off the line**, [staging-open.patch](staging-open.patch), on both
-  trees: a hull with nothing between it and the lamp, lit alike in both. Here the
-  Corvette's own box and `packages/frontend/test/searchlights.test.ts` stand for it.
-- **The study's own fleet**, unstaged, on both trees at High and Low, with its timing.
+two: the snow stands elsewhere from one page load to the next, and a map of the Close
+pair is flakes and nothing else.
 
 ## Reproduce
 
@@ -189,12 +239,20 @@ UNPACED=1 HULLS=4 SETTINGS_JSON='{"reducedMotion":true,"reducedMotionChosen":tru
   VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
   --headed --channel msedge --url 'http://localhost:5173/?study=free-water' \
   --out docs/screenshots/issue-1928/gpu/staged/branch --steps docs/screenshots/issue-1928/frames.mjs
+CLIP=1 HULLS=4 RECORD_VIDEO=docs/screenshots/issue-1928/gpu/staged VIEW_W=1920 VIEW_H=1080 \
+  node .claude/skills/run-game/scripts/drive.mjs --headed --channel msedge \
+  --url 'http://localhost:5173/?study=free-water' \
+  --out docs/screenshots/issue-1928/gpu/staged --steps docs/screenshots/issue-1928/frames.mjs
 ```
 
-That writes ten frames and `readings.json`, which names every hull's box on the screen,
-the capsule it shadows as and each beam's lamp. `main`'s sets are the same command with
-`packages/frontend/src` checked out from `main`.
-`git checkout -- packages/backend/src/sim/maps/freeWaterSlice.ts` undoes the staging.
+The first writes ten frames and `readings.json`, which names every hull's box on the
+screen, the capsule it shadows as and each beam's lamp. The second records the clip and
+prints where the move starts and ends in it. `main`'s sets are the first command with
+`packages/frontend/src` checked out from `main`. A `pixels` set adds
+`"waterDensity":0` to the settings, `QUALITY=high` and `QUEUE=0`. The open control is the
+same after `staging-open.patch`, with `FRAMES=home,close,shadow`, and the study's own
+fleet is the first command with no patch and no `HULLS`.
+`git checkout -- packages/backend/src/sim/maps/freeWaterSlice.ts` undoes a staging.
 
 ## Related
 

@@ -259,8 +259,8 @@ Built so far:
   walls' shade, on ground that runs on past the map's edge** ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)).
   In development and not accepted. Below.
 
-Not built yet: a searchlight on a standing prop, a prop's shadow, and the work lights
-and floodlights of the player's own structures.
+Not built yet: a searchlight on a standing prop, a prop's shadow, a structure's shadow,
+and the work lights and floodlights of the player's own structures.
 
 #### Step 1's numbers — SPEC
 
@@ -754,9 +754,10 @@ at High.
 *In development with the rest of High, and not accepted
 ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928);
 [issue-1928](screenshots/issue-1928/README.md)). It adds no number: the shadow's edge is
-the accepted step's `SEARCHLIGHT.SHADOW.HULL_EDGE`. Four calls were taken in the open
-with the first frames, on 29 November 2026. The readings not taken stay written under
-each.*
+the accepted step's `SEARCHLIGHT.SHADOW.HULL_EDGE`. Four calls are written with the
+first frames, on 29 November 2026, each with the readings not taken under it. They are
+put to the owner, whose answer is open, and the step is built on the reading each
+recommends.*
 
 A beam lights the cladding of another own hull it crosses
 ([An own hull's searchlight](#an-own-hulls-searchlight)). Until this step only the ground
@@ -794,11 +795,16 @@ behind it.
 - **Own hulls shadow, and every own model is shadowed.** The hulls that shadow are the
   accepted step's list: the eight nearest the camera's focus, and never a contact
   (limit 2). An own structure's cladding takes a beam as a hull's does, so a hull shadows
-  it too. A structure shadows nothing yet. A body of the crater's life was shadowed by a
-  hull already, as the ground is. A standing prop takes no beam, and casts no shadow.
+  it too, as it shadows the ground the structure stands on. A structure shadows nothing
+  yet. A body of the crater's life was shadowed by a hull already, as the ground is. A
+  standing prop takes no beam, and casts no shadow. Two other readings were written.
+  **Hulls alone are shadowed** leaves a structure's cladding as the accepted step lit
+  it: a structure in a hull's shaft then stands lit over dark ground. **A structure
+  shadows too** needs a shape to stand for a structure, which a keel line and a half-beam
+  are not, and takes its place among the eight.
 - **It only takes light away.** No face is brighter than the accepted step lit it, so
-  limit 5 and gate 3 hold as they held. A hull with no other between it and the lamp is
-  lit as it was.
+  limit 5 and gate 3 hold as they held. A hull with no other between it and the lamp, nor
+  within 1.4 half-beams of one's keel line, is lit as it was.
 - **What the capsule costs.** The soft edge reaches round a hull, not only behind it. A
   point within 1.4 half-beams of another hull's keel line is dimmed by that hull in a
   third hull's beam whichever way the beam comes, as the ground under a hull is. At the

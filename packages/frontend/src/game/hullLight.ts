@@ -23,9 +23,10 @@
  * - **Another own hull's searchlight** (searchlights.ts), where a beam
  *   crosses the hull: a light with a direction, so it goes through three's
  *   own direct term and a face takes it by where the beam comes from, glint
- *   and all. The ground's shadow falls on it, and so does every other own
- *   hull's (#1928; docs/art-direction.md, "A hull's shadow on a hull"). Its
- *   own never does, since a point on a hull is inside the capsule that
+ *   and all. The ground's shadow falls on it, and so does that of every
+ *   other hull the searchlights list as an occluder, the eight nearest the
+ *   camera's focus (#1928; docs/art-direction.md, "A hull's shadow on a
+ *   hull"). Its own never does, since a point on a hull is inside the capsule that
  *   stands for one: each instance carries its hull's id (`HULL_ATTRIBUTE`,
  *   written by rosterBatches.ts) and passes that capsule over.
  * Neither is colour of the hull's: `diffuseColor` is never written, so hue
