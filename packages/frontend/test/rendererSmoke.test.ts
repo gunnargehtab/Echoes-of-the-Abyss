@@ -2040,7 +2040,11 @@ describe('renderer smoke test: the conn view', () => {
         dispatchWindow('keydown', { code: 'KeyC' });
         dispatchWindow('keyup', { code: 'KeyC' });
         world.frame(1);
-        assert.equal(drawn, !ghosted || on.id !== 104, `contact ${on.id} draws as the premise says`);
+        assert.equal(
+          drawn,
+          !ghosted || on.id !== 104,
+          `contact ${on.id} draws as the premise says`
+        );
         return {
           attack: world.log.first('onAttackOrder')?.[1],
           launch: world.log.first('onLaunchTorpedo')?.[1],
