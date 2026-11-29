@@ -8,7 +8,10 @@ with the HUD on.
 **The named GPU drew every frame here**: the GTX 1070 of
 [graphics-standards.md](../../graphics-standards.md) gate 6, in Edge, headed, on
 29 November 2026. The branch is `claude/issue-1928-hull-shadow-on-hull` at `cf260b62`,
-over `main` at `86e1c735`. The look is in development and not accepted. Acceptance is the
+over `main` at `86e1c735`. One commit of code follows the frames, `43ed0492`: it holds
+the sphere a lamp leaves a model out by to the model's own bound, which is a little
+wider, so it can add a kind to a pass and never take one away. Its counts are read
+again at #1637's run. The look is in development and not accepted. Acceptance is the
 owner's, at [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s
 run.
 
