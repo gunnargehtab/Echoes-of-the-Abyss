@@ -25,6 +25,7 @@
 // is never committed: a Cruiser, with a Corvette and a Harvester up its mast
 // beam, the Corvette between the lamp and the Harvester. gpu/open's are the
 // same with staging-open.patch, which stands the Corvette 150 m off that line.
+// Every hull is staged under the Lid's 150 m, where none bleeds.
 //
 // Reduced motion holds the camera's sway, every body at its loop's start and
 // the snow where it hangs, so two runs frame alike. A pair read for its pixels
@@ -41,7 +42,7 @@ const POSES = [
   ['close', 542, 1958, 420, -60, 2, 300],
   ['low', 2000, 2000, 1600, 0, 12, 850],
   ['survey', 2000, 2000, 10000, 0, 88, null],
-  ['shadow', 600, 1875, 200, -70, 4, 125],
+  ['shadow', 600, 1875, 200, -70, 4, 280],
 ];
 
 /** halo-cost.mjs's load: about 3.6 ms on the named GPU (gpuQueueLoad.ts). */
@@ -241,7 +242,14 @@ export default async ({ page, shot, recordingStartedMs }) => {
     await take(quality);
   }
   // Low throws no beam, at any camera (docs/art-direction.md, "Two layers, two laws").
+  // And the fleet is whole in every frame: a hull staged in the Lid bleeds out
+  // inside four minutes, and the frames after it show a fleet that is not there.
   for (const reading of readings) {
+    assert.equal(
+      reading.hulls.length,
+      hullsStaged,
+      `${reading.quality}-${reading.name} holds ${reading.hulls.length} hulls`
+    );
     if (reading.quality === 'low') {
       assert.equal(reading.searchlights, 0, `low-${reading.name} throws a beam`);
     }
