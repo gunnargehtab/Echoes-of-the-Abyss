@@ -700,12 +700,13 @@ none. The owner chose it on 28 November 2026 (#1754).
 
 `C` with the pointer on a classified hull or structure, a Tier 3 or 4 contact whose depth the
 listener has earned, sets the charge to that contact's depth instead: a Bastion on a 1,500 m
-floor is under no band station. Off a contact, on a fauna or ordnance contact, and from the
+floor is under no band station. Fauna, ordnance and Tier 2 returns are passed over, and the
+nearest classified hull or structure in reach is taken; with none under the pointer, and from the
 button, the band station holds. The server's two tests are unchanged, so a contact inside the
 dropper's band, or past its rating, greys CHARGE with the reason, `CHARGE: contact at 900 m is
-in this hull's band` or the rating's line above. While the pointer rests on such a contact,
-CHARGE's second line prints the contact's depth and band, the depth `C` would set. The owner
-chose it on 28 November 2026 (#1994).
+in this hull's band` or `CHARGE: a PR-2 charge implodes before 2,200 m`. While the pointer rests
+on such a contact, CHARGE's second line prints the contact's depth and band, the depth `C` would
+set. The owner chose it on 28 November 2026 (#1994).
 
 ### Opt-in free-water controls
 
