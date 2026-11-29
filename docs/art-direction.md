@@ -560,7 +560,9 @@ first light with a direction, so it is the first to cast a shadow.
   prop's shadow on anything, and a roof over a passage.
 - **The cone is cut by the same shadow.** A beam's light in the water is summed along
   each sight line through the cone, into the scatter pass's target, and a rock or a hull
-  in the beam leaves a dark shaft behind it. No pass is added.
+  in the beam leaves a dark shaft behind it. As accepted no pass was added. Since #1928 a
+  hull's shaft is read from its drawn shadow, a pass a beam, and keeps a quarter of the
+  beam ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)).
 - **One beam a hull, and six a frame.** The target frame shows several lamps a hull,
   each with a beam. Three readings were written. **One beam, off the bow**, is taken:
   six beams light six hulls, and a beam costs every lit fragment in its cone the same
@@ -812,18 +814,26 @@ casts a shadow, and every surface the beam lights reads it.
   not the world pass's. A standing prop takes no beam, and casts no shadow. A body of the
   crater's life is shadowed and casts none.
 - **A soft edge of one width in the map.** A surface asks five points of its tile, the
-  one it stands at and four `CAST.SOFT_TEXELS` round it, and takes their mean. A point in
-  the water and a mote of snow ask one. So an edge is wider the farther from the lamp it
-  falls. The other reading holds an edge to a width in metres, as the ground's shadow
+  one it stands at and four `CAST.SOFT_TEXELS` off it along both axes, and takes their
+  mean. A point in the water and a mote of snow ask one. So an edge is wider the farther
+  from the lamp it falls. The other reading holds an edge to a width in metres, as the ground's shadow
   has: more taps near the lamp, where a metre is many texels. The accepted step's hull
   edge was a share of the hull's beam.
 - **No hull is shadowed by its own lamp.** A lamp hangs where its hull stands outside its
   cone ([A beam from each lamp](#a-beam-from-each-lamp)), so the thrower is in no part of
   its own map a beam lights. No test in a shader passes it over, as the capsule's did.
+- **A lamp draws what stands in its cone.** Before a beam's pass the view leaves out
+  every kind of model with none in that beam's cone, by a sphere about each model, and
+  never counts the thrower. A kind is drawn whole or not at all, so a second hull of the
+  thrower's class in its cone draws the thrower with it. The other reading drew every own
+  model in the lamp's square view, the thrower with them: the same picture for more
+  triangles, which the crater's frame has a cap on
+  ([free-water-slice.md](free-water-slice.md) §7).
 
 What it costs: a pass a beam, six at most, each into a tile `CAST.SIZE` square of one
 target, 1,536 × 1,024 in two half-floats a pixel with a depth buffer. A pass draws the
-cladding of each own model in its lamp's view, one call a material a kind.
+cladding of each kind of own model with one in its lamp's cone, one call a material a
+kind, and a view that leaves High lets the target go.
 [graphics-standards.md](graphics-standards.md) gate 6 allocates it, and
 [issue-1928](screenshots/issue-1928/README.md) reads it against the 8 ms.
 
@@ -837,7 +847,7 @@ id, and that Low's template carries none.
 | A tile's side, pixels | `CAST.SIZE` | 512 |
 | Share of a beam a hull's or a structure's shadow leaves | `CAST.SHARE` | 0.25 |
 | How much nearer the lamp a caster must stand to shadow a point, metres | `CAST.BIAS_M` | 0.75 |
-| How far round a surface's point its four other taps stand, texels | `CAST.SOFT_TEXELS` | 1.5 |
+| How far along each axis of the tile a surface's four other taps stand from its own, texels | `CAST.SOFT_TEXELS` | 1.5 |
 | The nearest a caster is drawn to its lamp, metres | `CAST.NEAR_M` | 0.5 |
 | How far the map's view opens past the cone's outer angle, degrees | `CAST.MARGIN_DEG` | 1 |
 

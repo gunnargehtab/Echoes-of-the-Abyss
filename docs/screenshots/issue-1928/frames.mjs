@@ -25,7 +25,7 @@
 // under gpu/staged were taken with staging.patch applied to the server, which
 // is never committed: a Cruiser, with a Corvette and a Harvester up its mast
 // beam, the Corvette between the lamp and the Harvester. gpu/bastion's are
-// with staging-bastion.patch, which stands a Bastion in the Cruiser's bow
+// with staging-bastion.patch, which stands a Bastion under the Cruiser's mast
 // beam. Every hull is staged under the Lid's 150 m, where none bleeds.
 //
 // OPEN=1 takes each High camera a second time with the drawn shadow handed to

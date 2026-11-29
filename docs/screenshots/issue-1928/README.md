@@ -264,7 +264,7 @@ ffmpeg -ss 18.8 -i docs/screenshots/issue-1928/gpu/staged/page@<id>.webm -vf sca
 branch retires two constants `main`'s client reads. On `main` the module ends in a failed
 assertion that a frame with beams draws the casters' pass, after it has written every
 frame and reading. A `pixels` set adds `"waterDensity":0` to the settings and `QUEUE=0`.
-`gpu/staged/pixels/branch` also sets `QUALITY=high` and `OPEN=1`, and
+The three under `gpu/staged/pixels` also set `QUALITY=high`, the branch's with `OPEN=1`, and
 `gpu/bastion/pixels/branch` those with `MODELS=5` and `FRAMES=home,close`, after
 `staging-bastion.patch`. The study's own fleet is the first command with no patch and no
 `HULLS`. `git checkout -- packages/backend/src/sim/maps/freeWaterSlice.ts` undoes a

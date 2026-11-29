@@ -185,6 +185,20 @@ class Batch {
     for (const { mesh, world } of this.parts) layer(mesh, world && on);
   }
 
+  /**
+   * Whether a lamp's pass draws this batch (`RosterBatches.casting`): its
+   * cladding stays on the casters' layer when `sees` finds one of its
+   * instances, and leaves it otherwise. A batch is drawn whole or not at all.
+   */
+  casting(sees: ((instance: RosterModelInstance) => boolean) | null): void {
+    const on = sees === null || this.instances.some(sees);
+    for (const { mesh, world } of this.parts) {
+      if (!world || !this.worldPass) continue;
+      if (on) mesh.layers.enable(CAST_LAYER);
+      else mesh.layers.disable(CAST_LAYER);
+    }
+  }
+
   /** The gate-3 factor a slot's lamps draw at, or null without a lamp. */
   glowAt(index: number): number | null {
     return this.glow === null ? null : this.glow.getX(index);
@@ -406,6 +420,17 @@ export class RosterBatches {
   }
 
   /**
+   * Leave on the casters' layer the batches a searchlight's lamp can see:
+   * those with an instance `sees` accepts. `null` puts every batch's cladding
+   * back, which is how they stand between frames. A lamp draws a kind whole
+   * or not at all, so a pass costs no triangle of a kind that stands wholly
+   * out of its cone (searchlightCast.ts `castSees`).
+   */
+  casting(sees: ((instance: RosterModelInstance) => boolean) | null): void {
+    for (const batch of this.batches()) batch.casting(sees);
+  }
+
+  /**
    * The gate-3 factor an instance's lamps are drawn at: what its slot holds,
    * which is its `glow` as of the last `place`. Null when it is not attached
    * or has no lamp. The lamp reading reports this, not the instance's own.
@@ -449,7 +474,9 @@ export class RosterBatches {
   /**
    * Give an instance an id no other attached instance holds: a whole number
    * a half-float keeps, so `CASTERS` of them at most. Past that an instance
-   * goes unnamed, and is shadowed by its own cladding as by any other.
+   * goes unnamed and carries `NO_CASTER`, the id a point on no model reads
+   * with: every named model still shadows it, and its own shadow falls on
+   * nothing that reads with that id, the ground and the water among them.
    */
   private name(instance: RosterModelInstance): void {
     if (instance.caster !== NO_CASTER) return;

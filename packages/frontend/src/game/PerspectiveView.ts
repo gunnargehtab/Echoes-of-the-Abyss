@@ -199,9 +199,10 @@ import {
   searchlightCount,
   searchlightsOf,
   setSearchlights,
+  type Searchlight,
   type SearchlightHull,
 } from './searchlights.ts';
-import { SearchlightCast } from './searchlightCast.ts';
+import { castSees, SearchlightCast } from './searchlightCast.ts';
 import { GLOW_FACTOR_MAX, GLOW_FACTOR_MIN, SIG_GLOW_EFOLD } from './glow.ts';
 import { VeilField, VEIL_FLOOR_RGB, veilShade, type VeilListener } from './acousticVeil.ts';
 import {
@@ -1744,6 +1745,8 @@ export class PerspectiveView {
     if (!this.high.on) {
       this.leaveWorldLayer();
       this.beamMotes.hide();
+      // Low holds nothing of High's: the casters' target goes with it.
+      this.cast.free();
     }
     // The ground is another material under High, over another bake.
     if (this.terrain !== null) this.rebuildTerrain();
@@ -5452,6 +5455,25 @@ export class PerspectiveView {
     );
   }
 
+  /**
+   * Leave on the casters' layer what one beam's lamp can see: every own
+   * model with a part in its cone, by a sphere about the model as it is
+   * drawn, and never the hull that throws the beam, which stands outside its
+   * own cone (searchlightCast.ts). A lamp's pass then costs the triangles of
+   * what can shadow something, and nothing of the rest of the fleet.
+   */
+  private castersFor(light: Searchlight): void {
+    const thrower = this.unitHandles.get(light.hull)?.model ?? null;
+    this.models.casting((instance) => {
+      if (instance === thrower) return false;
+      // The model's whole diagonal, not half: a structure stands on its
+      // ground and not about its centre, and a sphere this loose holds both.
+      const scale = instance.root.scale.x / instance.baseScale;
+      const radiusM = Math.hypot(instance.lengthM, instance.beamM, instance.heightM) * scale;
+      return castSees(light, instance.root.position, radiusM);
+    });
+  }
+
   /** The first dredging harvester's position, world metres, or null: the probe's. */
   private plumeAt(): { x: number; z: number; depthM: number } | null {
     for (const id of this.dredging.keys()) {
@@ -6291,28 +6313,34 @@ export class PerspectiveView {
       this.queueTimer?.end();
       renderer.info.reset();
     }
-    // High opens on the casters' pass, which is nothing without a beam.
-    this.gpuTimer?.begin(this.high.on ? 'high-cast' : 'canvas');
+    // High's beams are aimed before the frame's clock starts, since whether
+    // a lamp looks at all names the frame's first pass.
+    let casting = false;
+    if (this.high.on) {
+      // High: the world layer lit and composited, then the tactical layer
+      // over it on the canvas, as Low draws it (highFrame.ts).
+      this.enterWorldLayer();
+      // The pools are this ground's, and a model's template is the page's.
+      const terrain = this.terrain;
+      if (this.pools === null || terrain === null) setHullPools(null);
+      else setHullPools(this.pools, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
+      this.aimSearchlights();
+      this.beamMotes.update(now, searchlightCount());
+      casting = this.searchCastShadow && searchlightCount() > 0;
+      if (!casting) this.cast.release();
+    }
+    this.gpuTimer?.begin(!this.high.on ? 'canvas' : casting ? 'high-cast' : 'high-world');
     try {
       if (this.high.on) {
-        // High: the world layer lit and composited, then the tactical layer
-        // over it on the canvas, as Low draws it (highFrame.ts).
-        this.enterWorldLayer();
-        // The pools are this ground's, and a model's template is the page's.
-        const terrain = this.terrain;
-        if (this.pools === null || terrain === null) setHullPools(null);
-        else setHullPools(this.pools, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
-        this.aimSearchlights();
-        this.beamMotes.update(now, searchlightCount());
         // What stands in each beam, drawn from its lamp, before anything
         // the beams light is drawn (searchlightCast.ts).
-        if (this.searchCastShadow) {
-          if (this.cast.render(renderer, this.scene, this.searchReading.lights) > 0) {
-            passes.push('high-cast');
-            this.gpuTimer?.mark('high-world');
-          }
-        } else {
-          this.cast.release();
+        if (casting) {
+          this.cast.render(renderer, this.scene, this.searchReading.lights, (light) =>
+            this.castersFor(light)
+          );
+          this.models.casting(null);
+          passes.push('high-cast');
+          this.gpuTimer?.mark('high-world');
         }
         passes.push(
           ...this.high.render(renderer, this.scene, this.camera, {

@@ -8596,7 +8596,7 @@ describe("where a marker's name stands (#1662)", () => {
           window: {
             __perspectiveProbe: () => {
               passes: string[];
-              graphicsQuality: { searchlights: number; beamMotes: number };
+              graphicsQuality: { searchlights: number; beamMotes: number; castBytes: number };
             };
             __perspectiveQuality: (quality: 'low' | 'high') => string;
           };
@@ -8649,6 +8649,7 @@ describe("where a marker's name stands (#1662)", () => {
         'a tile a beam of one target'
       );
       assert.notEqual(world.gl.frameTargets[1], world.gl.frameTargets[2]);
+      assert.ok(probes.__perspectiveProbe().graphicsQuality.castBytes > 0);
       // The cones have no pass of their own: one more instanced draw, into
       // the scatter pass's target and over the sources' volumes.
       assert.ok(probes.__perspectiveProbe().passes.includes('high-scatter'));
@@ -8672,6 +8673,11 @@ describe("where a marker's name stands (#1662)", () => {
 
       assert.equal(probes.__perspectiveQuality('low'), 'low');
       apply(48, false);
+      assert.equal(
+        probes.__perspectiveProbe().graphicsQuality.castBytes,
+        0,
+        'Low holds nothing of the casters’ target after High'
+      );
       assert.equal(beams(), 0, 'Low again throws none');
       assert.equal(motes(), 0, 'and shows none');
     } finally {

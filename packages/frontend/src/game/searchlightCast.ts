@@ -26,6 +26,11 @@
  * - **No hull is shadowed by its own lamp.** A lamp hangs where its hull
  *   stands outside its cone (searchlights.ts `searchlightsOf`), so the
  *   thrower is in no part of its own tile a beam lights.
+ * - **A lamp draws what stands in its cone.** Before each pass the view
+ *   leaves on the casters' layer only the kinds with a model in that beam's
+ *   cone, the thrower's own aside (`castSees`, `RosterBatches.casting`): a
+ *   pass costs the triangles of what can shadow something, and the study's
+ *   frame has a cap on those (docs/free-water-slice.md §7).
  *
  * Every number is TUNABLE (`HIGH_GRAPHICS.CAST`) until a frame is accepted.
  */
@@ -68,6 +73,10 @@ export const CASTER_ATTRIBUTE = 'instanceCaster';
 /** A lamp's view across its cone, edge to edge, and the margin past it. */
 export const CAST_FOV_DEG = 2 * (SPEC.OUTER_DEG + CAST.MARGIN_DEG);
 
+const VIEW = ((SPEC.OUTER_DEG + CAST.MARGIN_DEG) * Math.PI) / 180;
+const COS_VIEW = Math.cos(VIEW);
+const SIN_VIEW = Math.sin(VIEW);
+
 /** The pixel a beam's tile starts at in the target, from its lower left. */
 export function castTile(beam: number): { x: number; y: number } {
   return { x: (beam % CAST_COLS) * CAST.SIZE, y: Math.floor(beam / CAST_COLS) * CAST.SIZE };
@@ -78,6 +87,26 @@ export function castCamera(): PerspectiveCamera {
   const camera = new PerspectiveCamera(CAST_FOV_DEG, 1, CAST.NEAR_M, SPEC.REACH_M);
   camera.layers.set(CAST_LAYER);
   return camera;
+}
+
+/**
+ * Whether anything inside a sphere can stand in a beam's light: the sphere
+ * about `at`, `radiusM` wide, against the cone the map's view covers, out to
+ * the reach. Loose by design, since a model left out casts no shadow at all.
+ */
+export function castSees(
+  light: Searchlight,
+  at: { x: number; y: number; z: number },
+  radiusM: number
+): boolean {
+  const vx = at.x - light.x;
+  const vy = at.y - light.y;
+  const vz = at.z - light.z;
+  const along = vx * light.dx + vy * light.dy + vz * light.dz;
+  if (along < -radiusM || along > SPEC.REACH_M + radiusM) return false;
+  const across = Math.sqrt(Math.max(0, vx * vx + vy * vy + vz * vz - along * along));
+  // How far the centre stands outside the cone's surface, less the radius.
+  return across * COS_VIEW - along * SIN_VIEW <= radiusM;
 }
 
 /** Stand `camera` at a beam's lamp, looking down its cone. */
@@ -151,10 +180,17 @@ export class SearchlightCast {
   /**
    * Draw what stands in each of `lights`' cones, a tile a beam, and hand the
    * beams' readers the tiles. Call after `setSearchlights`, which says how
-   * many of them the frame draws. Returns the passes drawn: none without a
-   * beam, and the readers are then handed no shadow at all.
+   * many of them the frame draws. `each` is called before a beam's pass, for
+   * the view to leave on the casters' layer what that lamp can see. Returns
+   * the passes drawn: none without a beam, and the readers are then handed
+   * no shadow at all.
    */
-  render(renderer: WebGLRenderer, scene: Scene, lights: readonly Searchlight[]): number {
+  render(
+    renderer: WebGLRenderer,
+    scene: Scene,
+    lights: readonly Searchlight[],
+    each?: (light: Searchlight) => void
+  ): number {
     const u = SEARCHLIGHT_UNIFORMS;
     const count = Math.min(lights.length, u.uSearchCount.value);
     if (count === 0) {
@@ -185,6 +221,7 @@ export class SearchlightCast {
       target.scissorTest = true;
       for (let i = 0; i < count; i++) {
         aimCast(this.camera, lights[i]!);
+        each?.(lights[i]!);
         const { x, y } = castTile(i);
         target.viewport.set(x, y, CAST.SIZE, CAST.SIZE);
         target.scissor.set(x, y, CAST.SIZE, CAST.SIZE);
@@ -207,15 +244,23 @@ export class SearchlightCast {
     return count;
   }
 
-  /** Hand the readers no shadow: a view that leaves High, or goes. */
+  /** Hand the readers no shadow: a frame with no beam, or a capture's control. */
   release(): void {
     SEARCHLIGHT_UNIFORMS.tSearchCast.value = NO_CAST;
   }
 
-  dispose(): void {
+  /**
+   * Hand the readers no shadow and let the target go: a view that leaves
+   * High holds nothing of it, and builds it again with its next beam there.
+   */
+  free(): void {
     this.release();
     this.target?.dispose();
     this.target = null;
+  }
+
+  dispose(): void {
+    this.free();
     this.material.dispose();
   }
 }

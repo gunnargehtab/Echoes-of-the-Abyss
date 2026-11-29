@@ -30,6 +30,7 @@ import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { buildTemplate, instantiate } from '../src/game/rosterModels.ts';
 import {
   aimCast,
+  castSees,
   CAST_FOV_DEG,
   CAST_LAYER,
   castCamera,
@@ -125,6 +126,24 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     assert.equal(camera.far, SPEC.REACH_M, 'a caster past the reach shadows nothing a beam lights');
     assert.equal(camera.near, CAST.NEAR_M);
     assert.ok(camera.layers.isEnabled(CAST_LAYER) && !camera.layers.isEnabled(WORLD_LAYER));
+  });
+
+  it('sees a model that stands in its cone, and none that cannot shadow what it lights', () => {
+    const mast = beams().find((light) => light.lamp === 'mast')!;
+    const down = (metres: number, off = 0) => ({
+      x: mast.x + mast.dx * metres,
+      y: mast.y + mast.dy * metres,
+      z: mast.z + mast.dz * metres + off,
+    });
+    assert.equal(castSees(mast, down(120), 20), true, 'a hull down the beam');
+    assert.equal(castSees(mast, down(120, 200), 20), false, 'one well beside it');
+    assert.equal(castSees(mast, down(-60), 20), false, 'one behind the lamp');
+    assert.equal(castSees(mast, down(SPEC.REACH_M + 60), 20), false, 'one past the reach');
+    // A model whose sphere only reaches into the cone is seen: left out, it
+    // would cast nothing, and a loose sphere costs triangles alone.
+    const edge = 120 * Math.tan(((SPEC.OUTER_DEG + CAST.MARGIN_DEG) * Math.PI) / 180);
+    assert.equal(castSees(mast, down(120, edge + 15), 20), true);
+    assert.equal(castSees(mast, down(120, edge + 40), 20), false);
   });
 
   it('gives each beam a tile of its own in the one target', () => {
@@ -236,7 +255,12 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     assert.equal(u.tSearchCast.value, NO_CAST, 'no shadow until the casters are drawn');
     assert.equal(cast.bytes, 0);
 
-    assert.equal(cast.render(renderer.asRenderer(), scene, lights), lights.length);
+    const asked: string[] = [];
+    assert.equal(
+      cast.render(renderer.asRenderer(), scene, lights, (light) => asked.push(light.lamp)),
+      lights.length
+    );
+    assert.deepEqual(asked, ['bow', 'mast', 'port', 'starboard'], 'the view is asked before each');
     assert.equal(renderer.frameDraws.length, lights.length, 'a pass a beam');
     for (const drawn of renderer.frameDraws) {
       assert.deepEqual(
@@ -260,6 +284,20 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     // The scene and the renderer are handed back as they came.
     assert.equal(scene.overrideMaterial, null);
     assert.equal(renderer.getRenderTarget(), null);
+
+    // A lamp draws a kind whole or not at all: one no lamp can see costs its
+    // pass nothing, and stands on the casters' layer again after.
+    batches.casting(() => false);
+    setSearchlights(lights, heights, 500, 500);
+    cast.render(renderer.asRenderer(), scene, lights);
+    for (const drawn of renderer.frameDraws.slice(-lights.length)) assert.equal(drawn.length, 0);
+    batches.casting(null);
+    cast.render(renderer.asRenderer(), scene, lights);
+    assert.equal(renderer.frameDraws.at(-1)!.length, 1);
+    // A view that leaves High lets the target go, and builds it again there.
+    cast.free();
+    assert.equal(cast.bytes, 0);
+    assert.equal(u.tSearchCast.value, NO_CAST);
 
     // No beam, no pass, and no shadow for a reader to find.
     setSearchlights([], null);
