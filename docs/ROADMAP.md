@@ -949,6 +949,9 @@ and no row below is open.
 | Rule 3 naming the model shape work runs on | [#1951](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1951) |
 | The session-start hook keeping an uncommitted lockfile edit | [#1953](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1953) |
 | One shared frame-diff script for look evidence | [#1952](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1952) |
+| Grey depth lines coming off the terrain | [#1988](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1988) |
+| A depth charge set to the contact under the pointer | [#1994](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1994) |
+| Flat track outlines, foot rings and ghosted tracks leaving the world view | [#1993](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1993) |
 
 **Look work at High**
 
@@ -959,6 +962,7 @@ and no row below is open.
 | The cast-edge frames taken on the named graphics card | [#1889](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1889) |
 | GPU frames of life by depth band, owed from #1935 | [#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939) |
 | A Tetherjelly field’s rim raised so its footprint reads | [#1882](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1882) |
+| A lit mote near the eye drawing as a disc tens of pixels wide | [#1989](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1989) |
 
 **Store art**
 
