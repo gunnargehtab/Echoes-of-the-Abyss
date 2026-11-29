@@ -435,7 +435,10 @@ Combat argues about depth too, or it is only half the game
   not: an order whose charge would fall or float through water that rating cannot carry is
   refused, as one set inside the dropper's own band is, rather than dropped to implode on the
   way. To bomb the sanctuary, a shallow navy brings a hull rated for the water the charge must
-  reach.
+  reach. The order takes any depth outside the dropper's band, so a charge can be set to a heard
+  contact's depth as well as to the next band's station: a structure on a 1,500 m floor sits
+  under no station, and `C` sets a charge there from a classified contact
+  ([ui-ux.md](ui-ux.md) §9).
 - **Crush-baiting is intended play.** Luring a pursuer below its PR and letting unhealable
   attrition fight for you costs nothing but positioning. The systems already permit it;
   this document blesses it — with one obligation: the UI must warn when a pursuit or

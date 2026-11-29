@@ -1286,9 +1286,11 @@ two-seat fight. A shipped map keeps §2's limits until its own issue amends
   stands for its height ÷ 0.22 of water, and a hull's keel sits its radius ÷ 0.22 under
   its centre. The model's height is the tallest of its navies', in canonical metres, so
   a Bastion's 128 m roofs about 580 m of water. A hull drawn clear of the roof passes
-  over the footprint and can stand over a base. A charge does not reach a duel Bastion
-  from there: CHARGE sets 1,000 m or 2,400 m, 500 m and 900 m from the 1,500 m floor it
-  stands on, past the 180 m blast, so guns and torpedoes are what attack it. A hull ordered
+  over the footprint and can stand over a base. A band station does not reach a duel
+  Bastion: CHARGE sets 1,000 m or 2,400 m, 500 m and 900 m from the 1,500 m floor it
+  stands on, past the 180 m blast. `C` with the pointer on the classified Bastion sets the
+  charge to its depth instead, from a hull outside Mid-Water rated for it
+  ([ui-ux.md](ui-ux.md) §9, #1994). A hull ordered
   to a depth over the roof is not sent to the footprint's edge. The owner chose the
   drawn roof on 28 November 2026 over two others: a roof at the model's true 128 m,
   which drew a hull passing over it inside the model, and models squashed to 0.22 on
