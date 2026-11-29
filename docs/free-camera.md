@@ -288,7 +288,7 @@ at its depth, drawn between Echo ticks as the hull itself is (`ownMotion.ts`).
   ([ui-ux.md](ui-ux.md) §9), so while a hull is followed an order lands at its depth, from
   the double-click on and through the glide to it (decision 5), and the depth ribbon's
   focus tick says so. Following the lead selected hull puts the click plane on the command
-  plane its foot rings mark ([free-water-slice.md](free-water-slice.md) §9).
+  plane the section scope draws ([free-water-slice.md](free-water-slice.md) §9).
 - **Turning and zooming keep the follow.** The wheel then dollies toward the hull, not the
   cursor, since a zoom about the cursor would pull the focus off it.
 - **Anything else that moves the focus ends it.** A pan of any kind ends following: a

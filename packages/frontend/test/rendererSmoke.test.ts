@@ -1926,6 +1926,54 @@ describe('renderer smoke test: the conn view', () => {
     }
   });
 
+  it('rings no track with a flat outline, and draws a ghosted one not at all (#1993)', async () => {
+    const world = await boot();
+    let nowMs = 100_000;
+    const clock = mock.method(performance, 'now', () => nowMs);
+    try {
+      // The canned Corvette (104) and Sentinel Turret (105) as tracks, and
+      // the Tier-4 torpedo (107): ordnance, with no hull and no model.
+      const snapshot = cannedSnapshot(3100);
+      world.chart.applySnapshot({
+        ...snapshot,
+        contacts: snapshot.contacts.map((c) =>
+          c.structure !== undefined ? { ...c, tier: ResolutionTier.Track } : c
+        ),
+      });
+      world.frame(1);
+      const held = (world.chart as unknown as { contactSymbols: { held: Map<number, Graphics> } })
+        .contactSymbols.held;
+      // A threat-red stroke that closes a shape: the outline a track wore.
+      // The lock brackets a fresh track flashes are open runs, and stay.
+      const outlines = (id: number): number =>
+        held.get(id)!.context.instructions.filter((instruction) => {
+          if (instruction.action !== 'stroke') return false;
+          const data = instruction.data as { style?: { color?: number }; path?: GraphicsPath };
+          if (data.style?.color !== UI.threat) return false;
+          const steps = (data.path?.instructions ?? []) as Array<{ action: string }>;
+          return steps.some((step) => ['poly', 'circle', 'rect'].includes(step.action));
+        }).length;
+      for (const id of [104, 105]) {
+        assert.equal(held.get(id)!.visible, true, `the premise: track ${id} has a mark`);
+        assert.equal(outlines(id), 0, `no threat-red outline about track ${id}`);
+      }
+
+      // Past the live window: the model left the conn view, and nothing of
+      // the hull or structure stays in the world view in its place.
+      nowMs += LIVE_TRACK_MS + 1;
+      world.frame(1);
+      for (const id of [104, 105]) {
+        assert.equal(held.get(id)!.visible, false, `ghosted track ${id} draws nothing`);
+      }
+      // The control: a ghosted Tier-4 return that was never a hull keeps its
+      // disc on the ghost clock.
+      assert.equal(held.get(107)!.visible, true, 'the torpedo still draws');
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('lets the ground go cold where nothing of the fleet is listening (#472)', async () => {
     const world = await boot();
     try {

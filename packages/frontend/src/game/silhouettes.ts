@@ -1,32 +1,22 @@
 /**
- * Procedural hull and structure silhouettes. Own units render as baked, lit
- * sprites (see hullTextures.ts), and since #834 so does a live Tier-4 track —
- * but this module remains load-bearing in three places, all mandated by the
- * Asymmetric Fidelity Law:
- *   - detail: false — an enemy contact the law still caps at a flat shape:
- *     every tier below Track, and a Track whose sprite has not decoded. The
- *     resolved outline alone, in whatever colour the tier styling dictates.
- *   - detail: false, fill: false — a live Tier-4 track whose sprite *has*
- *     decoded. The sprite is the body; what is drawn here is the threat-red
- *     edge around it, which is what keeps the track readable when a faction's
- *     livery matches the biome it is sitting in.
- *   - detail: true  — the fallback for the player's own force while the hull
- *     art is still decoding: body + faction accent marks in the faction's
- *     shape language.
+ * Procedural silhouettes: the flat plan shapes the overlay still draws, and the
+ * outlines the sprite bakers rasterise. Own units render as lit models, and a
+ * live Tier-4 track as its roster model or baked sprite (#834, #1531), with no
+ * flat outline about it in the world view (#1993).
  *
- * What the law still forbids here is a sprite below Tier 4: the server sends
- * no `kind` under Tier 3 and no `hp`/`heading` under Tier 4, so there is
- * nothing to bake from, and gate 5 of docs/graphics-standards.md says to keep
- * it that way.
+ * What stays here:
+ *   - `drawStructureSilhouette` — a construction site's scaffold, drawn in the
+ *     owner's ink: a half-built structure is a drawing of intent.
+ *   - `drawFactionGlyph` — the navy's glyph beside a mark that earned one.
+ *   - `HULL_OUTLINE` and `HULL_LENGTH_M` — read by the hull sprite baker and
+ *     the roster models.
  *
- * HULL_OUTLINE is drawn two ways. A kind with an approved model takes its plan
+ * HULL_OUTLINE is built two ways. A kind with an approved model takes its plan
  * outline *from* the model (hullOutlines.generated.ts, written by
  * tools/hull-maps/outlines.mjs and held to the GLBs by
- * tools/hull-models/check.mjs), so the track is a return of the hull that is
- * actually there. A kind still waiting for art is hand-drawn below,
- * silhouette-first, and that outline is also what the procedural sprite baker
- * rasterises — so for those kinds the fallback, the track and the sprite share
- * one shape. Either way the runtime reads an array, never a GLB.
+ * tools/hull-models/check.mjs). A kind still waiting for art is hand-drawn
+ * below, silhouette-first, and that outline is what the procedural sprite
+ * baker rasterises. Either way the runtime reads an array, never a GLB.
  */
 
 import type { Graphics } from 'pixi.js';
@@ -35,21 +25,11 @@ import { GENERATED_HULL_OUTLINE, type ModelledUnitKind } from './hullOutlines.ge
 
 export interface SilhouetteStyle {
   color: number;
-  /** Accent marks colour; unused when detail is false. */
+  /** Accent marks colour, and the stroke's. */
   accent: number;
   alpha: number;
-  /** Own force renders accents; a track renders the outline alone. */
+  /** Whether the accent marks are drawn as well as the footprint. */
   detail: boolean;
-  /**
-   * Whether the shape is filled as well as stroked. Defaults to true.
-   *
-   * False for a Tier-4 track whose sprite has decoded (#834): the sprite is
-   * the body, and a filled outline beneath it would show through the sprite's
-   * own transparent margins as a solid slab of faction colour. The stroke
-   * stays either way — it is what keeps a track readable against a biome its
-   * livery happens to match.
-   */
-  fill?: boolean;
 }
 
 /** Hull length overall in metres, per kind. TUNABLE for readability. */
@@ -131,106 +111,6 @@ export const HULL_OUTLINE: Record<UnitKind, number[][]> = {
   ...GENERATED_HULL_OUTLINE,
 };
 
-/** Rotate + scale + translate an outline into world coordinates, flattened. */
-function placeOutline(
-  outline: number[][],
-  x: number,
-  y: number,
-  heading: number,
-  length: number
-): number[] {
-  const cos = Math.cos(heading);
-  const sin = Math.sin(heading);
-  const out: number[] = [];
-  for (const [px, py] of outline) {
-    const sx = px! * length;
-    const sy = py! * length;
-    out.push(x + sx * cos - sy * sin, y + sx * sin + sy * cos);
-  }
-  return out;
-}
-
-/** A point on the hull's centreline (t: -0.5 stern .. +0.5 bow), world space. */
-function alongHull(
-  x: number,
-  y: number,
-  heading: number,
-  length: number,
-  t: number
-): { x: number; y: number } {
-  return { x: x + Math.cos(heading) * length * t, y: y + Math.sin(heading) * length * t };
-}
-
-export function drawUnitSilhouette(
-  g: Graphics,
-  kind: UnitKind,
-  faction: Faction,
-  x: number,
-  y: number,
-  heading: number,
-  style: SilhouetteStyle,
-  strokeWidth: number
-): void {
-  const length = HULL_LENGTH_M[kind];
-  if (style.fill !== false) {
-    g.poly(placeOutline(HULL_OUTLINE[kind], x, y, heading, length)).fill({
-      color: style.color,
-      alpha: style.alpha,
-    });
-  }
-  g.poly(placeOutline(HULL_OUTLINE[kind], x, y, heading, length)).stroke({
-    width: strokeWidth,
-    color: style.accent,
-    alpha: style.alpha,
-  });
-
-  if (!style.detail) return;
-
-  // Faction accent marks, from the shape-language table in docs/art-direction.md.
-  switch (faction) {
-    case Faction.Bathyarch: {
-      // Rivets down the spine: over-engineered, visibly assembled.
-      for (const t of [-0.25, 0, 0.25]) {
-        const p = alongHull(x, y, heading, length, t);
-        g.circle(p.x, p.y, length * 0.04).fill({ color: style.accent, alpha: style.alpha });
-      }
-      break;
-    }
-    case Faction.Pelagia: {
-      // A bioluminescent wake pulse at the stern.
-      const p = alongHull(x, y, heading, length, -0.38);
-      g.circle(p.x, p.y, length * 0.12).fill({ color: style.accent, alpha: style.alpha * 0.45 });
-      break;
-    }
-    case Faction.Directorate: {
-      // Dorsal spines: chitinous, segmented, many-limbed.
-      for (const t of [-0.2, 0.05, 0.3]) {
-        const base = alongHull(x, y, heading, length, t);
-        const side = heading - Math.PI / 2;
-        const tipLength = length * 0.16;
-        g.poly([
-          base.x + Math.cos(heading) * length * 0.05,
-          base.y + Math.sin(heading) * length * 0.05,
-          base.x + Math.cos(side) * tipLength,
-          base.y + Math.sin(side) * tipLength,
-          base.x - Math.cos(heading) * length * 0.05,
-          base.y - Math.sin(heading) * length * 0.05,
-        ]).fill({ color: style.accent, alpha: style.alpha * 0.8 });
-      }
-      break;
-    }
-    case Faction.Hadron: {
-      // One blade line, bow to stern: the only true bilateral symmetry.
-      const bow = alongHull(x, y, heading, length, 0.5);
-      const stern = alongHull(x, y, heading, length, -0.45);
-      g.moveTo(stern.x, stern.y)
-        .lineTo(bow.x, bow.y)
-        .stroke({ width: strokeWidth * 1.5, color: style.accent, alpha: style.alpha });
-      break;
-    }
-  }
-}
-
 /**
  * The faction glyph — docs/ui-ux.md §11: faction colour is never the only
  * identifier, so a mark that earns a faction earns a shape beside the ink.
@@ -238,9 +118,9 @@ export function drawUnitSilhouette(
  * (docs/factions.md, "Visual identity"); the geometry never varies with the
  * colour-vision palette, because shape is what survives one.
  *
- * Drawn at Tier 3, where faction is first earned and the mark is otherwise a
- * dot in a colour. At Tier 4 no glyph is needed: the resolved silhouette is
- * the glyph.
+ * Drawn from Tier 3, where faction is first earned and the mark is otherwise
+ * a dot in a colour, and at Tier 4 too: every navy sails the same hull
+ * classes, so a track's model names the class and not the navy.
  */
 export function drawFactionGlyph(
   g: Graphics,
@@ -312,13 +192,10 @@ export function drawStructureSilhouette(
   style: SilhouetteStyle,
   strokeWidth: number
 ): void {
-  // Every fill outside a `style.detail` branch below is this one, which is
-  // what lets a suppressed fill be an alpha rather than a flag threaded
-  // through eight cases. A track never asks for detail, so the accent marks
-  // those branches draw are not reachable when the sprite is there.
+  // Every fill outside a `style.detail` branch below is this one.
   const body = {
     color: style.color,
-    alpha: style.fill === false ? 0 : style.alpha * (style.detail ? 0.55 : 0.9),
+    alpha: style.alpha * (style.detail ? 0.55 : 0.9),
   };
   const edge = {
     width: strokeWidth,

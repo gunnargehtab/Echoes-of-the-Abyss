@@ -308,7 +308,7 @@ The rendering contract, matching `TIER_STYLE` in the client scaffold:
 
 Rules that apply to all tiers:
 
-- **Ghosts fade, they do not vanish.** Contacts decay over 20 s with alpha tracking freshness. A stale contact is still information — just less of it ([systems-echo.md](systems-echo.md) §4).
+- **Ghosts fade, they do not vanish.** Contacts decay over 20 s with alpha tracking freshness. A stale contact is still information — just less of it ([systems-echo.md](systems-echo.md) §4). One exception, in the world view only: a hull or structure track that ghosts shows nothing there, and the scopes keep its last-known place (#1993).
 - **No interpolation below Tier 4.** The server sends positions at 5 Hz; smoothing a Tier-2 blob between snapshots invents a velocity the player was never told. Tier 4 may interpolate, because at Tier 4 heading is known. The player's **own** hulls are not contacts and are drawn gliding between the last two snapshots (§12) — nothing is invented by drawing a hull where it must have been between two positions the player was told in full.
 - **The 5 Hz is also the unit a fight is measured in.** A rule about drawing is a rule about deciding: the enemy half of an engagement arrives as a run of discrete snapshots, so a combat band is only as deep as the number of them the losing side can act inside. [systems-combat.md](systems-combat.md) §9.5 counts them per band and lists what a player can change in each, and the rate stays 5 Hz in contact deliberately — a faster tick while fighting would tell the map that fighting was happening.
 - **Faction colour is earned at Tier 3.** Below that, contacts are scope-blue for everyone, because the player does not know whose they are.
@@ -751,18 +751,16 @@ not this particular input.
 
 **Vertical command, in the crater study only** (`?study=free-water`,
 [free-water-slice.md](free-water-slice.md) §9, "Vertical command", #1753). A
-three-dimensional order is two two-dimensional readings, and four instruments carry the
+three-dimensional order is two two-dimensional readings, and three instruments carry the
 vertical one without flight:
 
 - **The command plane** is the lead selected hull's depth, which MOVE 3D arms with; with
   nothing selected, a raised focus's depth; with the focus on the seabed there is no plane
   ([free-camera.md](free-camera.md) §4).
-- **Foot rings.** Every own hull and every Tier 3+ contact marks the plane with a ring at
-  its plan position, in the navy's own ink. A hull on the plane wears its ring and one off
-  it stands over or under it, so the side reads by place and on the section scope, never
-  by colour (§11). No line joins a hull to its ring, and in the study no hull, structure,
-  shot or track hangs on a plumb: each keeps its ground shadow alone (#1772). A Tier 2
-  contact carries no depth and has no ring; none is inferred.
+- **No foot rings.** Nothing marks the plane in the world (#1993); the section scope
+  shows which side of it each hull stands, by place and never by colour (§11). No line
+  joins a hull to the plane, and in the study no hull, structure, shot or track hangs on
+  a plumb: each keeps its ground shadow alone (#1772).
 - **The section scope** stands beside the north-up scope in the console, a block of the
   scope's own size that never yields, so at 1,440 px it costs the fleet block. It is a
   vertical slice along the camera's horizontal heading through the command focus, as wide

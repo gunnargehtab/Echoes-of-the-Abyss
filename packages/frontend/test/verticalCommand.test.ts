@@ -23,7 +23,6 @@ import { EchoRenderer, type RendererCallbacks } from '../src/game/EchoRenderer.t
 import { BLOCK_GAP, BLOCK_W, consoleBlocks } from '../src/game/consoleLayout.ts';
 import type { DepthCues } from '../src/game/depthCues.ts';
 import type { MovePreviewReading } from '../src/game/movePreview.ts';
-import { FACTION_PALETTE } from '../src/game/palette.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { RIBBON_UNITS } from '../src/game/uiScale.ts';
 import type { WorldLook } from '../src/game/tutorialLook.ts';
@@ -233,58 +232,31 @@ async function boot(options: { study: boolean; look?: WorldLook; relook?: WorldL
   return { chart, conn, gl, app, frame, privates, reading, teardown: () => chart.destroy() };
 }
 
-/** A foot ring's centre, and the segments its stroke holds besides the circle. */
-interface FootRing {
-  x: number;
-  y: number;
-  lines: number;
-}
-
 /**
- * The foot rings on a layer, read off its stroke instructions: each is a
- * stroke holding a circle of `FOOT_RING_PX`. `lines` counts the segments
- * such a stroke also holds, which is where #1753's stalk drew its line to the
- * hull, one segment solid and several dashed; #1772 draws none. Segments
- * rather than `moveTo`s, since a run another painter left open on the layer
- * leaves a stray `moveTo` in the next stroke. Own rings are told by their
- * ink; a contact's ink varies, so `color` is optional and the radius is what
- * names a ring.
+ * The circles a layer's strokes hold centred where the plane at `planeM` lies
+ * under or over one of `points`, to a hundredth of a pixel, through the conn's
+ * own projection: what a foot ring was (#1753), at any radius and in any ink.
+ * Points off the plane only, since a hull on it wears its own rings there.
  */
-function footRings(g: Graphics, color?: number): FootRing[] {
-  const out: FootRing[] = [];
-  for (const instruction of g.context.instructions) {
-    if (instruction.action !== 'stroke') continue;
-    const data = instruction.data as { style?: { color?: number }; path?: GraphicsPath };
-    if (color !== undefined && data.style?.color !== color) continue;
-    const steps = (data.path?.instructions ?? []) as Array<{ action: string; data: number[] }>;
-    const circle = steps.find((step) => step.action === 'circle' && step.data[2] === FOOT_RING_PX);
-    if (circle === undefined) continue;
-    const lines = steps.filter((step) => step.action === 'lineTo').length;
-    out.push({ x: circle.data[0]!, y: circle.data[1]!, lines });
-  }
-  return out;
-}
-
-/** How many rings a layer holds, and how many segments their strokes hold besides. */
-function tally(rings: FootRing[]): { rings: number; lines: number } {
-  return { rings: rings.length, lines: rings.reduce((sum, ring) => sum + ring.lines, 0) };
-}
-
-/**
- * Whether every plan position has a ring where the plane at `planeM` lies
- * under or over it, to a hundredth of a pixel, through the conn's own
- * projection: a ring on the plane, not at the hull and not on the ground.
- */
-function ringsOnPlane(
+function circlesOnPlane(
   conn: PerspectiveView,
-  rings: FootRing[],
+  g: Graphics,
   points: Array<{ x: number; y: number }>,
   planeM: number
-): boolean {
-  return points.every((point) => {
-    const at = conn.projectPoint(point.x, point.y, planeM);
-    return rings.some((ring) => Math.hypot(ring.x - at.x, ring.y - at.y) < 0.01);
-  });
+): number {
+  const feet = points.map((point) => conn.projectPoint(point.x, point.y, planeM));
+  let count = 0;
+  for (const instruction of g.context.instructions) {
+    if (instruction.action !== 'stroke') continue;
+    const path = (instruction.data as { path?: GraphicsPath }).path;
+    const steps = (path?.instructions ?? []) as Array<{ action: string; data: number[] }>;
+    for (const step of steps) {
+      if (step.action !== 'circle') continue;
+      const [x, y] = step.data as [number, number];
+      if (feet.some((foot) => Math.hypot(foot.x - x, foot.y - y) < 0.01)) count++;
+    }
+  }
+  return count;
 }
 
 /**
@@ -335,78 +307,44 @@ function strokeStarts(g: Graphics): Array<{ x: number; y: number }> {
   return out;
 }
 
-/** `FOOT_RING_PX` in EchoRenderer.ts: the radius names a foot ring. */
-const FOOT_RING_PX = 3;
-
 describe('the instruments on the study', () => {
-  it('marks the plane under or over each own hull and Tier 3+ contact with a foot ring and no line', async () => {
+  it('marks no hull or contact on the command plane with a foot ring (#1993)', async () => {
     const world = await boot({ study: true });
     try {
-      const accent = FACTION_PALETTE[Faction.Bathyarch].accent;
       const snapshot = cannedSnapshot();
-      const hulls = snapshot.units;
-      const scout = hulls.find((unit) => unit.id === 12)!;
-      const corvette = hulls.find((unit) => unit.id === 11)!;
-      // Five contacts earned a depth at Tier 3 or 4 (103 to 107), at 2,000 /
-      // 2,400 / 1,100 / 2,600 / 1,100 m. The Tier 2 contact's payload carries
-      // a depth the type says is never sent, and it still gets no ring; the
-      // Tier 1 contact has nothing.
-      const earned = snapshot.contacts.filter((contact) => contact.id >= 103 && contact.id <= 107);
-      // Home: the focus on the seabed, nothing selected, so no plane and no
-      // ring anywhere, own or contact.
-      world.conn.setFrame({ xM: 1000, yM: 1000, distanceM: 2600, yawDeg: 0, pitchDeg: 55 });
-      world.frame();
-      assert.deepEqual(tally(footRings(world.privates.ringLayer, accent)), { rings: 0, lines: 0 });
-      assert.deepEqual(tally(footRings(world.privates.contactLayer)), { rings: 0, lines: 0 });
-      // A raised focus is the plane with nothing selected. Own hulls stand at
-      // 1,200, 900, 1,400 and 3,100 m: at a 1,200 m plane the Corvette is on
-      // it, the Scout above it and the other two below it. Each wears its
-      // ring where the plane lies under or over it, with no line to it.
+      // Own hulls stand at 1,200, 900, 1,400 and 3,100 m, and the five
+      // contacts that earned a depth (103 to 107) at 2,000 / 2,400 / 1,100 /
+      // 2,600 / 1,100 m. Every one but the 1,200 m Corvette is off a 1,200 m
+      // plane, and off a 900 m plane but the Scout.
+      const off = (planeM: number) =>
+        [...snapshot.units, ...snapshot.contacts.filter((c) => c.id >= 103 && c.id <= 107)].filter(
+          (entity) => entity.depth !== planeM
+        );
+      const onPlane = (planeM: number) =>
+        circlesOnPlane(world.conn, world.privates.ringLayer, off(planeM), planeM) +
+        circlesOnPlane(world.conn, world.privates.contactLayer, off(planeM), planeM);
+      // A raised focus is the plane with nothing selected. #1753 ringed every
+      // own hull and Tier 3+ contact there; the world draws none now.
       world.conn.aimFrame({ xM: 1000, yM: 1000, distanceM: 2600, yawDeg: 0, pitchDeg: 55 }, 1200);
       world.frame();
-      const own = footRings(world.privates.ringLayer, accent);
-      assert.deepEqual(tally(own), { rings: 4, lines: 0 });
-      assert.ok(ringsOnPlane(world.conn, own, hulls, 1200), 'every own ring on the 1,200 m plane');
-      // The premise that a ring's place can tell: off the plane, a hull and
-      // its ring stand apart on the screen.
-      const scoutHull = world.conn.projectPoint(scout.x, scout.y, scout.depth);
-      const scoutRing = world.conn.projectPoint(scout.x, scout.y, 1200);
-      assert.ok(Math.hypot(scoutHull.x - scoutRing.x, scoutHull.y - scoutRing.y) > 1);
-      const theirs = footRings(world.privates.contactLayer);
-      assert.deepEqual(tally(theirs), { rings: 5, lines: 0 });
-      assert.ok(ringsOnPlane(world.conn, theirs, earned, 1200), 'every contact ring on the plane');
-      // The lead selected hull's depth takes over: the Scout at 900 m, which
-      // then wears its ring at its own drawn point, while every other ring
-      // moves to the 900 m plane.
+      assert.equal(onPlane(1200), 0, 'nothing ringed on the 1,200 m plane');
+      // The lead selected hull's depth takes over: the Scout at 900 m.
       world.privates.selected.add(12);
       world.privates.selectionSeq++;
       world.frame();
-      const ownLed = footRings(world.privates.ringLayer, accent);
-      assert.deepEqual(tally(ownLed), { rings: 4, lines: 0 });
-      assert.ok(
-        ringsOnPlane(world.conn, ownLed, hulls, 900),
-        "every own ring on the Scout's plane"
-      );
-      assert.ok(
-        !ringsOnPlane(world.conn, ownLed, [corvette], 1200),
-        "the Corvette's ring left the 1,200 m plane"
-      );
-      const theirsLed = footRings(world.privates.contactLayer);
-      assert.deepEqual(tally(theirsLed), { rings: 5, lines: 0 });
-      assert.ok(ringsOnPlane(world.conn, theirsLed, earned, 900), 'every contact ring follows');
+      assert.equal(onPlane(900), 0, "nothing ringed on the Scout's plane");
+      // The plane is still what the section scope draws against.
+      assert.ok(world.privates.sectionRect() !== null, 'the section scope stands');
     } finally {
       world.teardown();
     }
   });
 
-  it('draws no foot ring on a shipped map', async () => {
+  it('draws no section on a shipped map', async () => {
     const world = await boot({ study: false });
     try {
       world.conn.aimFrame({ xM: 1000, yM: 1000, distanceM: 2600, yawDeg: 0, pitchDeg: 55 }, 1200);
       world.frame();
-      const accent = FACTION_PALETTE[Faction.Bathyarch].accent;
-      assert.deepEqual(tally(footRings(world.privates.ringLayer, accent)), { rings: 0, lines: 0 });
-      assert.deepEqual(tally(footRings(world.privates.contactLayer)), { rings: 0, lines: 0 });
       assert.equal(world.privates.sectionRect(), null);
       assert.ok(!textContents(world.app.stage).includes('SECTION'));
     } finally {

@@ -163,7 +163,7 @@ first. Whether to delete them is a follow-up, kept apart so the lock stays one s
 ### 3.5 Built in a state
 
 Ten of the nineteen are a state made into geometry, and the model is built in that state,
-because the generated outline is the track an enemy sees and the state is what the hull is
+because the model is the track an enemy sees and the state is what the hull is
 for. The Glider with its drive cut and its wing spread; the Herald with the cone's mouth
 open; the Acolyte with its limbs planted; the Furnace with its ladders run out; the Blight
 with its husk open and the arm presented; the Lure with its fan spread and the plectrum
