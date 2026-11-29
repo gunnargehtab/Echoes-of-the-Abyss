@@ -202,6 +202,10 @@ The shade is in the ground's bake and the ground past the edge is a mesh, so eve
 camera has both. `main`'s High against these,
 read the same way:
 
+These frames were taken before #1950. Since then the shade comes in with the column's
+knee. Home, Close and the low camera, all under 2,000 m of dolly, take none of it, so
+they draw as `main` drew them before #1892. Survey, past 5,000 m, takes it whole.
+
 | Camera | Mean difference | Pixels moved by more than 2 |
 | --- | --- | --- |
 | Home | 0.39 | 2.2% |

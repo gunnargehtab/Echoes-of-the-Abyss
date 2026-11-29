@@ -176,12 +176,13 @@ import { setHullPools } from './hullLight.ts';
 import {
   installLitGround,
   installLitRoof,
+  LID_SHADE_UNIFORMS,
   litGroundBytes,
   litGroundSurface,
   litSurface,
   type LitGroundSurface,
 } from './litGround.ts';
-import { lidVisibility, writeLidShade } from './lidShade.ts';
+import { lidShadeWeight, lidVisibility, writeLidShade } from './lidShade.ts';
 import { bakeOuterLit, outerMesh } from './outerGround.ts';
 import {
   highRefusal,
@@ -6137,6 +6138,10 @@ export class PerspectiveView {
       ? waterColumnDensity(this.distance, this.waterDensity, this.waterStudy)
       : 0;
     if (this.inkColumn !== null) this.inkColumn.value = this.waterColumn;
+    // The walls' shade comes in on the same knee, by the owner's call (#1950):
+    // baked at every camera, it is taken only past the dolly the column is.
+    LID_SHADE_UNIFORMS.uLidShade.value =
+      this.high.on && this.waterStudy ? lidShadeWeight(this.distance) : 0;
     // The arch study's distance grade breathes with the same dolly (§11).
     if (ARCH_STUDY_ON) setDistanceGrade(this.distance, this.waterDensity);
 
@@ -6631,6 +6636,10 @@ export class PerspectiveView {
       // 0 where the column over a floor takes none: every shipped map, the
       // Low quality, and the study's High under its knee (#1891).
       waterColumnM: this.waterColumn > 0 ? Math.round(1 / this.waterColumn) : 0,
+      // How much of the walls' baked shade the lit ground takes this frame, 0
+      // to 1: none under the column's knee, so the cameras a player commands
+      // from draw as they did before it (#1950).
+      lidShade: Number(LID_SHADE_UNIFORMS.uLidShade.value.toFixed(3)),
       // The particulate this frame: the motes each cloud is drawing, zero for
       // a cloud the eye has climbed out of. The study's near cloud is `near`;
       // a shipped map reports none (docs/free-water-slice.md §9).

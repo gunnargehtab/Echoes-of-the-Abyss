@@ -15,6 +15,7 @@ import { encodedLuminance, LADDER_GROUND_LEVEL } from '../src/game/ladder.ts';
 import {
   installLitGround,
   installLitRoof,
+  LID_SHADE_UNIFORMS,
   LIT_GROUND_GLSL,
   LIT_IRRADIANCE_GLSL,
   litGroundBytes,
@@ -221,6 +222,11 @@ describe('the lit ground’s material (#1801)', () => {
     const shader = compile(material);
     assert.equal(shader.uniforms.uLitRelief !== undefined, true, 'the relief is bound');
     assert.equal(shader.uniforms.uLitPools, pools, 'and the pools, by the caller’s own uniform');
+    assert.equal(
+      shader.uniforms.uLidShade,
+      LID_SHADE_UNIFORMS.uLidShade,
+      'and the wall shade’s weight, the page’s one uniform'
+    );
     assert.ok(shader.fragmentShader.includes(LIT_GROUND_GLSL));
     assert.ok(
       shader.fragmentShader.includes(
@@ -240,7 +246,7 @@ describe('the lit ground’s material (#1801)', () => {
     assert.ok(shader.vertexShader.includes('vLitWorld = ( modelMatrix'));
     const key = material.customProgramCacheKey();
     assert.ok(key.startsWith('survey-ink-carrier'), key);
-    assert.ok(key.endsWith(':lit-ground-9'), key);
+    assert.ok(key.endsWith(':lit-ground-10'), key);
   });
 
   it('lights the ground from the Lid’s glow: from above, from no quarter, dimmed by depth', () => {
@@ -260,10 +266,11 @@ describe('the lit ground’s material (#1801)', () => {
     // under the same occlusion: light from beside, which depth does not take.
     // The glow is first cut by what the ground round the pixel hides of the
     // water above it, at the crater's scale (lidShade.ts, #1891): the
-    // relief's alpha, which the pools are not under.
+    // relief's alpha, which the pools are not under, brought in with the
+    // dolly by one uniform for the page (#1950).
     assert.ok(
       LIT_GROUND_GLSL.includes(
-        'echoesLitIrradiance( normal, world.y ) * relief.a + texture2D( uLitPools, uv ).rgb'
+        'echoesLitIrradiance( normal, world.y ) * mix( 1.0, relief.a, uLidShade ) + texture2D( uLitPools, uv ).rgb'
       )
     );
   });
@@ -327,7 +334,7 @@ describe('the lit ground’s material (#1801)', () => {
     // under the marks is gone, and nothing replaced it: a mark stands bare
     // on the lit world (#1801, D2).
     const sum = LIT_GROUND_GLSL.indexOf(
-      'vec3 irradiance = echoesLitIrradiance( normal, world.y ) * relief.a + texture2D( uLitPools, uv ).rgb;'
+      'vec3 irradiance = echoesLitIrradiance( normal, world.y ) * mix( 1.0, relief.a, uLidShade ) + texture2D( uLitPools, uv ).rgb;'
     );
     const out = LIT_GROUND_GLSL.indexOf('return albedo * irradiance * relief.g');
     assert.ok(sum > 0 && out > sum);

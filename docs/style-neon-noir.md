@@ -855,7 +855,9 @@ Every family obeys the same five rules, and they are gates, not suggestions:
 4. **Deterministic and stateless.** Placed by the map, identical for every
    client and every screenshot, and never brightening with activity, occupancy,
    proximity or anything else a player could read as a signal — a world light
-   that responds to the game is an instrument, and instruments live on the HUD.
+   that responds to the game is an instrument, and instruments live on the HUD. Water
+   an own hull stirs to light is that hull's own, not the world's
+   ([art-direction.md](art-direction.md#what-binds-both-layers-at-both-qualities), limit 4).
 5. **No UI hue ever touches it.** The families have their own tokens,
    deliberately away from the neons — `vent-ember` redder than Bathyarch's
    amber, `flora-biolight` dimmer and greyer than Pelagia's biolight,

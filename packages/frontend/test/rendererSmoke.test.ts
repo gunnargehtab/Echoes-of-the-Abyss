@@ -2357,7 +2357,7 @@ describe('renderer smoke test: the conn view', () => {
         world.frame(3);
         const lit = world.gl.frameDraws.flatMap((pass) => keysOf(pass));
         assert.equal(lit.length, 1, `${look}: one ground carries the detail, in one pass`);
-        assert.ok(lit[0]!.endsWith(':seabed-detail-5-relief-1:lit-ground-9'), lit[0]);
+        assert.ok(lit[0]!.endsWith(':seabed-detail-5-relief-1:lit-ground-10'), lit[0]);
 
         assert.equal(probes.__perspectiveQuality!('low'), 'low');
         world.frame(3);
@@ -3194,6 +3194,7 @@ describe('renderer smoke test: the water', () => {
       __perspectiveCamera: (x: number, z: number, distance?: number) => void;
       __perspectiveProbe: () => {
         waterColumnM: number;
+        lidShade: number;
         graphicsQuality: { outerGround: { triangles: number; bytes: number } | null };
       };
     };
@@ -3201,7 +3202,7 @@ describe('renderer smoke test: the water', () => {
       [...pass].filter((o) =>
         ((o as Mesh).material as Material | undefined)
           ?.customProgramCacheKey?.()
-          .endsWith(':lit-ground-9')
+          .endsWith(':lit-ground-10')
       ) as Mesh[];
     const inkColumn = (scene: Scene | null): number | undefined => {
       let found: number | undefined;
@@ -3224,6 +3225,7 @@ describe('renderer smoke test: the water', () => {
         probes.__perspectiveCamera(2000, 2000, WHOLE_M + 1000);
         world.frame(3);
         assert.equal(probes.__perspectiveProbe().waterColumnM, 0, `${look}: Low has no column`);
+        assert.equal(probes.__perspectiveProbe().lidShade, 0, `${look}: and takes no wall shade`);
         assert.equal(probes.__perspectiveProbe().graphicsQuality.outerGround, null);
 
         assert.equal(probes.__perspectiveQuality!('high'), 'high');
@@ -3232,11 +3234,13 @@ describe('renderer smoke test: the water', () => {
         const grounds = world.gl.frameDraws.flatMap((pass) => lit(pass));
         if (look === 'standard') {
           assert.equal(report.waterColumnM, 0, 'a shipped map has no column at High');
+          assert.equal(report.lidShade, 0, 'and takes no wall shade');
           assert.equal(report.graphicsQuality.outerGround, null);
           assert.equal(grounds.length, 1, 'and its one lit ground');
           assert.equal(inkColumn(world.gl.lastScene), 0, 'its ink fades by none');
         } else {
           assert.equal(report.waterColumnM, HIGH_GRAPHICS.CRATER.COLUMN_REACH_M);
+          assert.equal(report.lidShade, 1, 'past the knee the walls’ shade is whole (#1950)');
           const outer = report.graphicsQuality.outerGround;
           assert.ok(outer !== null && outer.triangles > 0, 'the study stands ground past its edge');
           const side = HIGH_GRAPHICS.CRATER.OUTER.BAKE_PX;
@@ -3279,12 +3283,15 @@ describe('renderer smoke test: the water', () => {
           world.frame(3);
           assert.equal(probes.__perspectiveProbe().waterColumnM, 0);
           assert.equal(inkColumn(world.gl.lastScene), 0);
+          // Nor any wall shade, so the accepted cameras draw as they did (#1950).
+          assert.equal(probes.__perspectiveProbe().lidShade, 0);
         }
 
         assert.equal(probes.__perspectiveQuality!('low'), 'low');
         probes.__perspectiveCamera(2000, 2000, WHOLE_M + 1000);
         world.frame(3);
         assert.equal(probes.__perspectiveProbe().waterColumnM, 0, `${look}: Low again has none`);
+        assert.equal(probes.__perspectiveProbe().lidShade, 0, `${look}: nor any wall shade`);
         assert.equal(probes.__perspectiveProbe().graphicsQuality.outerGround, null);
         assert.deepEqual(lit(world.gl.frameDraws[0]!), [], 'and no lit ground');
       } finally {

@@ -5,7 +5,8 @@
  * can hold is what the section promises of it: open ground is unshaded, a
  * floor under a wall is shaded by more the taller the wall and the nearer it
  * stands, the free-water crater's three floors come out in that order, and a
- * second write leaves the bytes a first did.
+ * second write leaves the bytes a first did. And the shade comes in on the
+ * column's knee (#1950), so the three cameras the owner accepted take none.
  */
 
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ import { describe, it } from 'node:test';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
-import { lidVisibility, writeLidShade } from '../src/game/lidShade.ts';
+import { lidShadeWeight, lidVisibility, writeLidShade } from '../src/game/lidShade.ts';
 import {
   buildHeightGrid,
   depthToWorldY,
@@ -142,5 +143,21 @@ describe("the Lid's glow a wall hides (#1891)", () => {
     for (let i = 3; i < relief.length; i += 8) relief[i] = 255;
     writeLidShade(relief, width, height, grid, visible);
     assert.deepEqual(relief, first);
+  });
+
+  it('comes in on the column’s knee, so the accepted cameras take none of it (#1950)', () => {
+    // docs/art-direction.md, "The crater from above": Close, Home and gate
+    // 6's low camera, at 420 m, 1,200 m and 1,600 m of dolly, draw as `main`
+    // drew them before the shade; from the knee's second figure it is whole.
+    const [from, to] = HIGH_GRAPHICS.CRATER.COLUMN_KNEE_M;
+    for (const dollyM of [0, 420, 1200, 1600, from]) assert.equal(lidShadeWeight(dollyM), 0);
+    for (const dollyM of [to, to + 1, 32_000]) assert.equal(lidShadeWeight(dollyM), 1);
+    let last = 0;
+    for (let dollyM = from; dollyM <= to; dollyM += 100) {
+      const weight = lidShadeWeight(dollyM);
+      assert.ok(weight >= last, `it never falls back as the camera pulls out, at ${dollyM} m`);
+      last = weight;
+    }
+    assert.ok(Math.abs(lidShadeWeight((from + to) / 2) - 0.5) < 1e-9, 'eased, half at the middle');
   });
 });
