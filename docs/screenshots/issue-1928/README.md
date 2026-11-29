@@ -56,8 +56,9 @@ frame.
 
 The clip is [clip-home-to-close.mp4](gpu/staged/clip-home-to-close.mp4): the camera moved
 from Home to Close at High over the staged fleet, 16 s at 1280 × 720, taken without
-reduced motion and cut from a second before the move. The recording ends about a second
-before the hold at Close does.
+reduced motion. It is Playwright's screencast of the drive, a WebM at 1920 × 1080, cut
+from a second before the move and scaled ([Reproduce](#reproduce)). The recording ends
+about a second before the hold at Close does.
 
 What the target shows and these do not: white light where these are the navy's green
 (limit 3).
@@ -247,9 +248,16 @@ CLIP=1 HULLS=4 RECORD_VIDEO=docs/screenshots/issue-1928/gpu/staged VIEW_W=1920 V
 
 The first writes ten frames and `readings.json`, which names every hull's box on the
 screen, the capsule it shadows as and each beam's lamp. The second records the clip and
-prints where the move starts and ends in it. `main`'s sets are the first command with
-`packages/frontend/src` checked out from `main`. A `pixels` set adds
-`"waterDensity":0` to the settings, `QUALITY=high` and `QUEUE=0`. The open control is the
+prints where the move starts and ends in it: 20.1 s in for the clip here. The committed
+file is that WebM cut and scaled:
+
+```bash
+ffmpeg -ss 19.1 -i docs/screenshots/issue-1928/gpu/staged/page@<id>.webm -vf scale=1280:720   -c:v libx264 -crf 22 -pix_fmt yuv420p -an docs/screenshots/issue-1928/gpu/staged/clip-home-to-close.mp4
+```
+
+`main`'s sets are the first command with `packages/frontend/src` checked out from `main`.
+A `pixels` set adds `"waterDensity":0` to the settings and `QUEUE=0`, and
+`gpu/staged/pixels` and `gpu/open/pixels` also `QUALITY=high`. The open control is the
 same after `staging-open.patch`, with `FRAMES=home,close,shadow`, and the study's own
 fleet is the first command with no patch and no `HULLS`.
 `git checkout -- packages/backend/src/sim/maps/freeWaterSlice.ts` undoes a staging.
