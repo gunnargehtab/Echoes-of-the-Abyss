@@ -345,6 +345,14 @@ describe("a hull's shadow on another hull (#1928)", () => {
     const edge = hullShade(across((10 * (whole + gone)) / 2), 1, at, lamp, 3);
     assert.ok(edge > 0 && edge < 1, `the edge reads ${edge}`);
     assert.equal(edge, hullShade(across((10 * (whole + gone)) / 2), 1, at, lamp));
+    // What a capsule costs: the edge reaches round a hull, not only behind it.
+    // A point one half-beam off a keel line is dimmed whichever way the beam
+    // comes, here from the side the point is on, and one past the edge is not.
+    const beside = across(0);
+    const away = { x: 300, y: 0, z: 0 };
+    const near = hullShade(beside, 1, { x: 110, y: 0, z: 0 }, away, 3);
+    assert.ok(near > 0 && near < 1, `a point inside the edge reads ${near}`);
+    assert.equal(hullShade(beside, 1, { x: 100 + 10 * gone + 0.5, y: 0, z: 0 }, away, 3), 1);
   });
 
   it('names each occluder by its hull, and asks through the one chunk', () => {

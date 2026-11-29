@@ -237,6 +237,9 @@ Built so far:
 - **An own hull throws a beam from each lamp its class carries**
   ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). In
   development and not accepted. Below.
+- **A hull in a beam shadows the hull behind it**
+  ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928)). In
+  development and not accepted. Below.
 - **The crater's life stands in the world's light, its fry carry their own, and its
   jellies are lanterns**
   ([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837)). In
@@ -256,8 +259,8 @@ Built so far:
   walls' shade, on ground that runs on past the map's edge** ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)).
   In development and not accepted. Below.
 
-Not built yet: a searchlight on a standing prop, a prop's shadow, a hull's shadow on
-another hull, and the work lights and floodlights of the player's own structures.
+Not built yet: a searchlight on a standing prop, a prop's shadow, and the work lights
+and floodlights of the player's own structures.
 
 #### Step 1's numbers — SPEC
 
@@ -550,8 +553,9 @@ first light with a direction, so it is the first to cast a shadow.
   is 2 m of clearance either way, soft and of one width. The other reading
   was a shadow map a beam: a second camera and a pass a beam, which gate 8 refuses a
   lighting change, for the silhouette of a hull where this has its length and beam. It
-  is the cheaper to reverse. What it does not draw: a hull's shadow on another hull, a
-  prop's shadow on anything, and a roof over a passage.
+  is the cheaper to reverse. What it does not draw: a prop's shadow on anything, and a
+  roof over a passage. A hull's shadow on another hull was the third, and is a step in
+  development ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)).
 - **The cone is cut by the same shadow.** A beam's light in the water is summed along
   each sight line through the cone, into the scatter pass's target, and a rock or a hull
   in the beam leaves a dark shaft behind it. No pass is added.
@@ -744,6 +748,68 @@ at High.
 | How far abeam a flood looks at the ground, metres | `LAMPS.FLOOD.THROW_M` | 80 |
 | The least and the most a flood looks under the level, degrees | `LAMPS.FLOOD.DEPRESSION_DEG` | 15, 60 |
 | A flood's light, of the bow lamp's at the same live SIG | `LAMPS.FLOOD.SHARE` | 1 |
+
+#### A hull's shadow on a hull
+
+*In development with the rest of High, and not accepted
+([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928);
+[issue-1928](screenshots/issue-1928/README.md)). It adds no number: the shadow's edge is
+the accepted step's `SEARCHLIGHT.SHADOW.HULL_EDGE`. Four calls were taken in the open
+with the first frames, on 29 November 2026. The readings not taken stay written under
+each.*
+
+A beam lights the cladding of another own hull it crosses
+([An own hull's searchlight](#an-own-hulls-searchlight)). Until this step only the ground
+stood in its way there. A hull behind another, as the lamp sees them, stood fully lit, in
+the dark shaft the nearer hull cut through the cone. A mast beam runs near the level,
+where a bow beam passed under, so it finds a second hull more often
+([A beam from each lamp](#a-beam-from-each-lamp)). Now a hull in a beam shadows the hull
+behind it.
+
+- **One shadow, whatever reads it.** A point on a hull asks what the ground and the water
+  ask: how near the line from it to the lamp passes each other own hull's keel line,
+  against half that hull's beam. The edge is theirs too, whole inside 0.7 of a half-beam
+  and gone outside 1.4. So the shaft a hull cuts in a cone ends on a dark hull, and the
+  shadow on the hull behind agrees with the one on the ground under it. Two other
+  readings were written. **A shadow map a beam** draws a hull's silhouette on the hull
+  behind, fins and all, for a second camera and a pass a beam, which gate 8 refused the
+  accepted step. **A closer body for hulls alone** takes a hull's height where its fins
+  make its beam the wider: a Commune Cruiser's half-beam is 36 drawn metres, and its body
+  is far narrower. One hull would then cast two shadows that disagree, and a lit hull
+  could stand over dark ground.
+- **A shadow takes the whole beam, and nothing else.** A face in a hull's shadow takes
+  none of that beam. It keeps the rig, the Lid's glow and the pools under it
+  ([A model in the world's light](#a-model-in-the-worlds-light)), so it stands as a hull
+  outside the beam does, and never black. The other reading left a share of the beam in
+  the shadow, for what the lit water round it would scatter in. Nothing at High lights a
+  surface by the water's scatter, so that share is a new light with a number of its own.
+- **Never by itself, and never by the hull that throws the beam.** A point on a hull
+  stands inside the capsule that stands for that hull. So each hull's cladding carries
+  its hull's id, an instance at a time, and passes that one capsule over. The faces a
+  hull turns from a lamp are dark by where they look, as they were. What that costs is a
+  hull's own parts: a fin throws no shadow on its own back. The thrower's capsule is
+  passed over as the accepted step has it. The other reading told a hull from its
+  neighbours by where a point stands, inside a capsule or outside it, and no id is
+  carried. Two hulls drawn into each other would then light each other through.
+- **Own hulls shadow, and every own model is shadowed.** The hulls that shadow are the
+  accepted step's list: the eight nearest the camera's focus, and never a contact
+  (limit 2). An own structure's cladding takes a beam as a hull's does, so a hull shadows
+  it too. A structure shadows nothing yet. A body of the crater's life was shadowed by a
+  hull already, as the ground is. A standing prop takes no beam, and casts no shadow.
+- **It only takes light away.** No face is brighter than the accepted step lit it, so
+  limit 5 and gate 3 hold as they held. A hull with no other between it and the lamp is
+  lit as it was.
+- **What the capsule costs.** The soft edge reaches round a hull, not only behind it. A
+  point within 1.4 half-beams of another hull's keel line is dimmed by that hull in a
+  third hull's beam whichever way the beam comes, as the ground under a hull is. At the
+  far dollies a hull is drawn up to four times its size
+  ([Far-zoom readability scale — SPEC](#far-zoom-readability-scale--spec)), and its
+  capsule with it, so that edge reaches four times as far.
+
+`packages/frontend/test/searchlights.test.ts` holds which hulls stand in a beam's way of
+a point on a hull, the two that never do, and the one edge.
+`packages/frontend/test/hullLight.test.ts` holds that each hull's cladding carries its
+hull's id, and that Low's template carries none.
 
 #### Life in the world's light
 
