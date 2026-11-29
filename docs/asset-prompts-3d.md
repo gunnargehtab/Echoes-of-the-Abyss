@@ -50,6 +50,22 @@ environment geometry that is no animal of the roster.
    so a release cannot move the series unseen. A later Fable is a decision written here
    first.
 
+   **One exception: #1977, on GPT Astra-6-2, by the owner's decision of 29 November
+   2026.** The Broadside's and the Furnace's propellers meet only their own shrouds, and
+   the fix is the one #1975 made to the Caisson: a ring that bears on the hull, and a hub
+   run into what turns it through `propTunnel`'s `hub.x`. The owner gave it to GitHub
+   Copilot's cloud agent on GPT Astra-6-2, as a trial of a second author on built hulls.
+   It binds that issue and nothing else: the two `propTunnel` calls in
+   `tools/hull-models/hulls/broadside.mjs` and `furnace.mjs`, any part a join needs to
+   bear on, and the two GLBs they regenerate. A change past the joins is a stop, written
+   in the pull request, and the issue goes back to `hull-designer`. The gates stay
+   adversarial to the author, and one is moved by hand: Copilot's cloud agent is not
+   documented to find `.claude/agents/`, so `hull-reviewer` runs from a Claude Code
+   session on the pull request before the owner merges. `hull-intake`'s report,
+   `contacts.mjs` and `npm run check:models` run as for any hull. Like #840's eight, the
+   two are recorded as authored outside the model of record and answer to their blocks.
+   A second hull on another model is a new decision, written here first.
+
    **Generated** — a prompt in the Claude Design picker, which is how the roster to date
    was made; in roster terms the move to Fable 5.1 lands from the scout wave on. Do not
    switch mid-series: a model switch is a second source of style drift, and that is the
