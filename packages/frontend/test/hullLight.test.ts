@@ -28,7 +28,6 @@ import { Faction, HIGH_GRAPHICS, UnitKind } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import {
-  HULL_ATTRIBUTE,
   HULL_LIGHT_ANCHORS,
   hullPools,
   installHullLight,
@@ -39,7 +38,8 @@ import {
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { buildTemplate, instantiate, type Template } from '../src/game/rosterModels.ts';
-import { NO_HULL } from '../src/game/searchlights.ts';
+import { CAST_LAYER, CASTER_ATTRIBUTE } from '../src/game/searchlightCast.ts';
+import { NO_CASTER } from '../src/game/searchlights.ts';
 import { poolTexture, worldLightsOf } from '../src/game/worldLights.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
 
@@ -146,40 +146,62 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     low.dispose();
   });
 
-  it('tells each hull’s cladding which hull it is on, and Low’s nothing (#1928)', () => {
-    // A beam's shadow passes over the capsule of the hull a point is on, so
-    // the cladding carries its hull's id, an instance at a time.
+  it('names each model among the casters, and tells its cladding; Low’s is told nothing (#1928)', () => {
+    // A searchlight's shadow map holds the nearest caster's id, and a model's
+    // own shadow never falls on itself, so the cladding carries its
+    // instance's id. The batches name each instance they draw.
     const built = template(true);
     const batches = new RosterBatches();
-    const models = [7, 9, NO_HULL].map((id) => {
+    const models = [0, 1, 2].map(() => {
       const model = instantiate(built);
-      assert.equal(model.hull, NO_HULL, 'no hull until the view names one');
-      model.hull = id;
+      assert.equal(model.caster, NO_CASTER, 'no id until a batch draws it');
       batches.attach(model);
       return model;
     });
+    assert.deepEqual(
+      models.map((model) => model.caster),
+      [1, 2, 3],
+      'each attached instance holds an id of its own'
+    );
     const parts = batches.group.children as InstancedMesh[];
     const ids = (part: InstancedMesh) => {
-      const held = part.geometry.getAttribute(HULL_ATTRIBUTE);
+      const held = part.geometry.getAttribute(CASTER_ATTRIBUTE);
       return Array.from({ length: part.count }, (_, i) => held.getX(i));
     };
     const clad = parts.filter((part) => takesHullLight(part.material as MeshStandardMaterial));
     assert.equal(clad.length, 2);
-    for (const part of clad) assert.deepEqual(ids(part), [7, 9, NO_HULL]);
-    for (const part of parts.filter((p) => !clad.includes(p))) {
-      assert.equal(part.geometry.hasAttribute(HULL_ATTRIBUTE), false, 'a lamp reads none');
+    for (const part of clad) {
+      assert.deepEqual(ids(part), [1, 2, 3]);
+      // What the world pass draws of a model is what a lamp draws of it.
+      assert.ok(part.layers.isEnabled(WORLD_LAYER) && part.layers.isEnabled(CAST_LAYER));
     }
-    // The drawn range stays dense, and the id moves with its hull.
+    for (const part of parts.filter((p) => !clad.includes(p))) {
+      assert.equal(part.geometry.hasAttribute(CASTER_ATTRIBUTE), false, 'a lamp reads none');
+      assert.equal(part.layers.isEnabled(CAST_LAYER), false, 'and casts nothing');
+    }
+    // The drawn range stays dense, the id moves with its model, and a model
+    // that leaves gives its id up for the next.
     batches.detach(models[0]!);
-    for (const part of clad) assert.deepEqual(ids(part), [NO_HULL, 9]);
+    assert.equal(models[0]!.caster, NO_CASTER);
+    for (const part of clad) assert.deepEqual(ids(part), [3, 2]);
+    const next = instantiate(built);
+    batches.attach(next);
+    assert.ok(![NO_CASTER, 2, 3].includes(next.caster), `the next is named ${next.caster}`);
+    // A frame with no world pass draws the cladding on the canvas, and no
+    // lamp looks at it there.
+    batches.setWorldPass(false);
+    for (const part of clad) assert.equal(part.layers.isEnabled(CAST_LAYER), false);
+    batches.setWorldPass(true);
     // The template's own buffers are shared and never written.
     built.root.traverse((o) => {
-      if (o instanceof Mesh) assert.equal(o.geometry.hasAttribute(HULL_ATTRIBUTE), false);
+      if (o instanceof Mesh) assert.equal(o.geometry.hasAttribute(CASTER_ATTRIBUTE), false);
     });
     batches.dispose();
+    assert.equal(next.caster, NO_CASTER, 'a batch that goes takes its names with it');
 
-    // Low's template has no cladding of the world's, so it carries no id and
-    // draws from the template's own geometry, as it always has.
+    // Low's template has no cladding of the world's, so it is told no id,
+    // casts nothing, and draws from the template's own geometry, as it
+    // always has.
     const low = new RosterBatches();
     const plain = template(false);
     low.attach(instantiate(plain));
@@ -188,7 +210,8 @@ describe('a model’s cladding in the world pass (#1814)', () => {
       if (o instanceof Mesh) geometries.push(o.geometry);
     });
     for (const part of low.group.children as InstancedMesh[]) {
-      assert.equal(part.geometry.hasAttribute(HULL_ATTRIBUTE), false);
+      assert.equal(part.geometry.hasAttribute(CASTER_ATTRIBUTE), false);
+      assert.equal(part.layers.isEnabled(CAST_LAYER), false);
       if (!part.geometry.hasAttribute('instanceGlow')) {
         assert.ok(geometries.includes(part.geometry), 'Low draws the template’s own geometry');
       }
@@ -208,7 +231,7 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     };
     skin.customProgramCacheKey = () => 'earlier';
     assert.equal(installHullLight(skin), true);
-    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-3');
+    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-4');
     const shader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: ShaderLib.physical.vertexShader,

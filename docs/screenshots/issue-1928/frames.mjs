@@ -13,8 +13,9 @@
 //     --out docs/screenshots/issue-1928/gpu/staged --steps docs/screenshots/issue-1928/frames.mjs
 //
 // QUALITY=low takes the control alone, FRAMES=home,shadow names cameras, and
-// HULLS=4 waits for the staged fleet's fourth hull. QUEUE=0 skips the queued
-// reading, for a run taken for its pixels.
+// HULLS=4 waits for the staged fleet's fourth hull, and MODELS=5 for a staged
+// structure beside it. QUEUE=0 skips the queued reading, for a run taken for
+// its pixels.
 // CLIP=1 with drive.mjs's RECORD_VIDEO=<dir> moves the camera from Home to
 // Close at High instead, for the clip. Headless, a software rasteriser draws
 // it: readings.json says so, and those frames are never offered for
@@ -23,9 +24,14 @@
 // The study's own fleet stands no hull behind another in a beam. The frames
 // under gpu/staged were taken with staging.patch applied to the server, which
 // is never committed: a Cruiser, with a Corvette and a Harvester up its mast
-// beam, the Corvette between the lamp and the Harvester. gpu/open's are the
-// same with staging-open.patch, which stands the Corvette 150 m off that line.
-// Every hull is staged under the Lid's 150 m, where none bleeds.
+// beam, the Corvette between the lamp and the Harvester. gpu/bastion's are
+// with staging-bastion.patch, which stands a Bastion in the Cruiser's bow
+// beam. Every hull is staged under the Lid's 150 m, where none bleeds.
+//
+// OPEN=1 takes each High camera a second time with the drawn shadow handed to
+// no reader (`__perspectiveCastShadow(false)`), on the same page: the pair
+// differs by what the own models cast and by nothing else. POSE adds a camera
+// of a run's own, as "name,x,z,dolly,yaw,pitch,focusDepth".
 //
 // Reduced motion holds the camera's sway, every body at its loop's start and
 // the snow where it hangs, so two runs frame alike. A pair read for its pixels
@@ -43,6 +49,9 @@ const POSES = [
   ['low', 2000, 2000, 1600, 0, 12, 850],
   ['survey', 2000, 2000, 10000, 0, 88, null],
   ['shadow', 600, 1875, 200, -70, 4, 280],
+  ...(process.env.POSE
+    ? [process.env.POSE.split(',').map((cell, i) => (i === 0 ? cell : Number(cell)))]
+    : []),
 ];
 
 /** halo-cost.mjs's load: about 3.6 ms on the named GPU (gpuQueueLoad.ts). */
@@ -60,7 +69,9 @@ export default async ({ page, shot, recordingStartedMs }) => {
   page.setDefaultTimeout(240000);
   // Hulls the fleet fields: three in the study's own, four once staged.
   const hullsStaged = Number(process.env.HULLS ?? 3);
-  await page.waitForFunction((n) => window.__perspectiveProbe?.().modelBacked >= n, hullsStaged, {
+  // Models the view must hold before a frame: the hulls, and a staged structure.
+  const modelsStaged = Number(process.env.MODELS ?? hullsStaged);
+  await page.waitForFunction((n) => window.__perspectiveProbe?.().modelBacked >= n, modelsStaged, {
     timeout: 120000,
   });
   // The props decode after the hulls: a frame before them is not the crater.
@@ -117,14 +128,13 @@ export default async ({ page, shot, recordingStartedMs }) => {
   };
 
   // Each hull as a frame has it: its live SIG, where it stands, the box its
-  // model takes on the screen, which is what a difference is read inside, the
-  // lamps it throws a beam from, and the capsule it shadows as.
+  // model takes on the screen, which is what a difference is read inside, and
+  // the lamps it throws a beam from.
   const hulls = () =>
     page.evaluate(() => {
       const round = (v) => Number(v.toFixed(1));
-      const { lights, occluders } = window.__perspectiveSearchlights();
+      const { lights } = window.__perspectiveSearchlights();
       return window.__perspectiveLamps().units.map((hull) => {
-        const capsule = occluders.find((occluder) => occluder.hull === hull.id);
         return {
           id: hull.id,
           name: hull.name,
@@ -133,13 +143,6 @@ export default async ({ page, shot, recordingStartedMs }) => {
           zM: round(hull.zM),
           depthM: round(hull.depthM),
           screen: hull.screen ?? null,
-          shadowsAs:
-            capsule === undefined
-              ? null
-              : {
-                  keelM: round(Math.hypot(capsule.bx - capsule.ax, capsule.bz - capsule.az)),
-                  halfBeamM: round(capsule.radiusM),
-                },
           beams: lights
             .filter((light) => light.hull === hull.id)
             .map((light) => ({
@@ -190,12 +193,12 @@ export default async ({ page, shot, recordingStartedMs }) => {
       join(dir, 'readings.json'),
       JSON.stringify({ renderer, software, unpaced, viewport, readings }, null, 2) + '\n'
     );
-  const take = async (quality) => {
+  const take = async (quality, open = false) => {
     for (const pose of POSES) {
       const name = pose[0];
       if (only && !only.includes(name)) continue;
       await aim(page, pose);
-      const label = `${quality}-${name}`;
+      const label = `${quality}-${name}${open ? '-open' : ''}`;
       const probe = await settle(label);
       dir = dirname(await shot(label));
       // Gate 6 reads GPU time queued as well (tools/render-stack/capture.mjs).
@@ -211,6 +214,9 @@ export default async ({ page, shot, recordingStartedMs }) => {
       readings.push({
         name,
         quality,
+        // Whether the readers were handed what the own models cast.
+        cast: !open,
+        castBytes: probe.graphicsQuality?.castBytes ?? 0,
         passes: probe.passes,
         calls: probe.drawCalls,
         triangles: probe.triangles,
@@ -240,6 +246,12 @@ export default async ({ page, shot, recordingStartedMs }) => {
   for (const quality of (process.env.QUALITY ?? 'low,high').split(',')) {
     await setQuality(quality);
     await take(quality);
+    if (quality === 'high' && process.env.OPEN === '1') {
+      // The control: every beam as it is, and no reader handed a tile.
+      assert.equal(await page.evaluate(() => window.__perspectiveCastShadow(false)), false);
+      await take(quality, true);
+      await page.evaluate(() => window.__perspectiveCastShadow(true));
+    }
   }
   // Low throws no beam, at any camera (docs/art-direction.md, "Two layers, two laws").
   // And the fleet is whole in every frame: a hull staged in the Lid bleeds out
@@ -250,6 +262,10 @@ export default async ({ page, shot, recordingStartedMs }) => {
       hullsStaged,
       `${reading.quality}-${reading.name} holds ${reading.hulls.length} hulls`
     );
+    // A frame with beams draws what stands in them first, and its control none.
+    if (reading.quality === 'high' && reading.searchlights > 0) {
+      assert.equal(reading.passes.includes('high-cast'), reading.cast, `${reading.name} cast`);
+    }
     if (reading.quality === 'low') {
       assert.equal(reading.searchlights, 0, `low-${reading.name} throws a beam`);
     }

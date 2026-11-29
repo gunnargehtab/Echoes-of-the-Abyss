@@ -443,8 +443,8 @@ export const HIGH_GRAPHICS = {
   /**
    * SPEC — docs/art-direction.md, "An own hull's searchlight" (#1836, accepted
    * on 19 November 2026). An own hull's searchlight (searchlights.ts).
-   * `MAX` is how many beams a frame draws, nearest the camera's focus first,
-   * and `OCCLUDERS` how many own hulls may shadow them. `POWER` is the light
+   * `MAX` is how many beams a frame draws, nearest the camera's focus first.
+   * `POWER` is the light
    * a face square to the beam takes at `REF_M` along it, at the halo's gain
    * of 1, which is SIG 35, before the two terms after this soften it: in the
    * renderer's linear units, as the rig's key gives 1.8. It falls by the
@@ -466,14 +466,14 @@ export const HIGH_GRAPHICS = {
    * a sight line takes through the cone. `SHADOW`: `STEPS` and `VOLUME_STEPS`
    * are the reads of the ground's heights between a point and the lamp, on a
    * surface and in the water; `LIFT_M` carries the line that far over the
-   * ground, so level ground never shadows itself; `SOFT_M` is the half-width
-   * of a shadow's soft edge, in metres of clearance; and `HULL_EDGE` is where
-   * a hull's shadow is whole and where it is gone, in half-beams from its
-   * keel line.
+   * ground, so level ground never shadows itself; and `SOFT_M` is the
+   * half-width of a shadow's soft edge, in metres of clearance. As accepted
+   * the block held two more, `OCCLUDERS` and `SHADOW.HULL_EDGE`, for a hull
+   * read as its keel line and half its beam: the owner retired both on
+   * 29 November 2026 for a hull's shadow drawn (`CAST`, below; #1928).
    */
   SEARCHLIGHT: {
     MAX: 6,
-    OCCLUDERS: 8,
     POWER: 40,
     REF_M: 100,
     CORE_M: 45,
@@ -489,8 +489,22 @@ export const HIGH_GRAPHICS = {
     HULL: 0.5,
     VOLUME: 0.0001,
     VOLUME_STEPS: 16,
-    SHADOW: { STEPS: 12, VOLUME_STEPS: 4, LIFT_M: 1.5, SOFT_M: 2, HULL_EDGE: [0.7, 1.4] },
+    SHADOW: { STEPS: 12, VOLUME_STEPS: 4, LIFT_M: 1.5, SOFT_M: 2 },
   },
+  /**
+   * TUNABLE: a hull's and a structure's shadow in a beam, drawn
+   * (docs/art-direction.md, "A hull's shadow on a hull"; #1928), until a
+   * frame of it is accepted. Each beam's lamp looks down its own cone and
+   * draws the nearest own model's distance and id into a tile `SIZE` pixels
+   * square (searchlightCast.ts), and every reader of a beam asks its tile.
+   * `SHARE` is what a shadow leaves of the beam, on every reader. A caster
+   * shadows a point it stands `BIAS_M` nearer the lamp than. A surface takes
+   * the mean of five taps, four of them `SOFT_TEXELS` round its own. `NEAR_M`
+   * is the nearest its lamp a caster is drawn, and `MARGIN_DEG` how far the
+   * map's view opens past the cone's outer angle, so a tap at the cone's
+   * edge still lands in its tile.
+   */
+  CAST: { SIZE: 512, SHARE: 0.25, BIAS_M: 0.75, SOFT_TEXELS: 1.5, NEAR_M: 0.5, MARGIN_DEG: 1 },
   /**
    * TUNABLE: a beam from each lamp an own hull's class carries
    * (docs/art-direction.md, "A beam from each lamp"; #1845), until a frame of

@@ -70,7 +70,7 @@ import {
 } from './navySurface.ts';
 import { navySurface } from './navySurfaces.ts';
 import { installHullLight } from './hullLight.ts';
-import { NO_HULL } from './searchlights.ts';
+import { NO_CASTER } from './searchlights.ts';
 import { bakeTransform } from './bakeTransform.ts';
 
 /**
@@ -262,12 +262,12 @@ export interface RosterModelInstance {
    */
   glow: number;
   /**
-   * The own hull it draws, by the id its searchlights and its shadow are
-   * listed under (searchlights.ts), or `NO_HULL`: a structure, a contact. The
-   * batch hands it to the High quality's cladding (`HULL_ATTRIBUTE`), which a
-   * beam's shadow knows its own hull by. The view sets it before it attaches.
+   * Its id among the casters while a batch draws it, or `NO_CASTER`
+   * (`RosterBatches.attach` names it). The batch hands it to the High
+   * quality's cladding (`CASTER_ATTRIBUTE`), and a searchlight's shadow map
+   * holds it, so a model's own shadow never falls on itself (#1928).
    */
-  hull: number;
+  caster: number;
   /** Extents of the recoloured template, metres, after centring. */
   lengthM: number;
   beamM: number;
@@ -722,7 +722,7 @@ export function instantiate(template: Template): RosterModelInstance {
     template,
     emissives: template.emissives,
     glow: 1,
-    hull: NO_HULL,
+    caster: NO_CASTER,
     lengthM: template.lengthM,
     beamM: template.beamM,
     heightM: template.heightM,

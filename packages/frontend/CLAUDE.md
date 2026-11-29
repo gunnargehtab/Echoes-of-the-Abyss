@@ -40,10 +40,12 @@ An own model's cladding is the world pass's at High (#1814), on a template of it
 the pools beside the rig (`hullLight.ts`) and wears its navy's surface (#1811,
 `navySurface.ts`). Its lamps, and a contact's whole model, stay in the tactical pass.
 Each loud own hull throws a searchlight (#1836, `searchlights.ts`): one set of uniforms
-for the page, read by the lit ground, the cladding and the scatter pass's cones, with its
-shadow read from the ground's heights rather than rendered. A hull's cladding asks the
-other hulls listed as occluders too (#1928): each instance carries its hull's id
-(`rosterBatches.ts`) and passes its own capsule over. A hull throws a beam from each lamp
+for the page, read by the lit ground, the cladding and the scatter pass's cones, with
+the ground's shadow read from its heights rather than rendered. What an own hull or
+structure casts is drawn (#1928, `searchlightCast.ts`): before the world pass each beam's
+lamp draws the own models' cladding into a tile, distance and id, by the one camera gate
+8 licenses a light, and every reader asks its tile. Each instance carries its id among
+the casters (`rosterBatches.ts`), so no model shadows itself. A hull throws a beam from each lamp
 its class carries (#1845, `hullLamps`): bow, mast, then a flood pair, six a frame with
 every bow beam first. The fine snow inside a beam
 is lit by the same uniforms (#1855, `beamMotes.ts`): one instanced cloud of the world
