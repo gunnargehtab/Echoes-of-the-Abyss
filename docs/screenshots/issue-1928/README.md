@@ -16,7 +16,7 @@ This is the second build. [The first](#the-first-build) read a hull as its keel 
 half its beam, and the owner turned it down the same day for a shadow that is drawn.
 
 **The set is short.** The machine ran short of memory twice during the day's captures.
-[Not taken](#not-taken) says what is owed.
+[Moved to #1637's run](#moved-to-1637s-run) says what was left for it.
 
 ## The staging
 
@@ -148,7 +148,8 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-1928/gpu/bastion/pi
 
 What moves is the cone beyond the dome: with the shadow drawn the cone is cut at the
 Bastion, and without it the cone runs on through. No frame here stands a hull or lit
-ground in a structure's shadow. That staging is [not taken](#not-taken).
+ground in a structure's shadow. That staging is
+[moved to #1637's run](#moved-to-1637s-run).
 
 ## Where nothing stands in a beam, nothing moved
 
@@ -235,14 +236,19 @@ pair. [issue-1845](../issue-1845/README.md#what-the-frame-costs) found such fram
 trees and read them as the queue's. Unqueued, the worst frame was 10.10 ms on `main` and
 20.98 ms on the branch, at Survey, where its next worst station read 9.26 ms. That one
 frame is over the display's 16.7 ms. The earlier four runs' worst unqueued frame was
-7.51 ms, so it is listed as owed a second run and not read as the step's.
+7.51 ms, so it is left for a second run and not read as the step's.
 
-## Not taken
+## Moved to #1637's run
 
 The day's captures were stopped twice when the machine ran critically short of memory,
-and the last set was kept short. Owed:
+and the last set was kept short. The owner moved what was left to
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s one GPU run in
+session on 29 November 2026, and
+[its list](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637#issuecomment-7262077707)
+holds them:
 
-- **A second timed run a tree**, and the study's own fleet timed at its four beams.
+- **Gate 6's 8 ms, twice a tree**, on the staged fleet's six beams, and on the study's
+  own fleet at its four. The one long unqueued frame above is read again there.
 - **A hull and lit ground in a structure's shadow.** The Bastion here cuts only the cone.
 - **The two-seat study**, which stands a Bastion a seat, read against the crater's cap.
 - **A CPU reading of the six passes**, which the unqueued figures point at.

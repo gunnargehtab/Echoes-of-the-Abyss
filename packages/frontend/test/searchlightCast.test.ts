@@ -298,6 +298,9 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     cast.free();
     assert.equal(cast.bytes, 0);
     assert.equal(u.tSearchCast.value, NO_CAST);
+    cast.render(renderer.asRenderer(), scene, lights);
+    assert.equal(cast.bytes, CAST.SIZE * CAST_COLS * CAST.SIZE * CAST_ROWS * 8);
+    assert.notEqual(u.tSearchCast.value, NO_CAST, 'the readers are handed the new one');
 
     // No beam, no pass, and no shadow for a reader to find.
     setSearchlights([], null);

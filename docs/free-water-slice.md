@@ -903,11 +903,12 @@ with #1859's river of 120 lanterns, and at up to 851,455 with the ground #1891
 draws past the map's edge. #1858's six comb jellies add 4,032, each 672 drawn
 triangles without its mouth, so it stands at up to 855,487: a sum on #1891's reading,
 since no survey frame was taken with them. #1928 draws what stands in a searchlight
-from its lamp, a pass a beam, and those passes count: the study's own fleet stands at
-up to 859,091 with them, 3,600 more at the survey camera. Staged, a Cruiser that lights
+from its lamp, a pass a beam, and those passes count: `main`'s survey frame of the
+study's own fleet reads 855,491, and 859,091 with them. Staged, a Cruiser that lights
 a Bastion with two beams read 904,689, which the single-seat study never fields
 ([issue-1928](screenshots/issue-1928/README.md#what-the-frame-costs)). That frame is why
-the cap moved, and the two-seat study with its Bastions is not read. Low keeps
+the cap moved. The two-seat study with its Bastions is read at
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s run. Low keeps
 720,000, and gate 6's 8 ms of GPU time
 still binds High's frame. The 600,000 reservation above binds the Low list alone, by the
 owner's decision the same day, against binding High's list too and against a second

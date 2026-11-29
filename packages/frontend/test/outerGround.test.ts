@@ -172,8 +172,8 @@ describe("the ground past the map's edge (#1891)", () => {
     assert.equal(mesh.triangles, 2 * (2 * along * rings + 4 * rings * rings));
     assert.equal(mesh.triangles, 15_904);
     assert.equal(mesh.indices.length, mesh.triangles * 3);
-    // docs/free-water-slice.md §7: High's frame stood at up to 835,327 of
-    // its 900,000 before this ground.
+    // docs/free-water-slice.md §7: High's frame stood at up to 835,327
+    // before this ground, of the 900,000 its cap then was.
     assert.ok(835_327 + mesh.triangles <= 900_000);
     // Its own boundary is the reach, walked once round, where the skirt hangs.
     const side = grid.vertsX + 2 * rings;

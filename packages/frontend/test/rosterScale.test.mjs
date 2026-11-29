@@ -137,6 +137,15 @@ describe('roster scale', () => {
       close(template.lengthM, size.x, `${file} lengthM`);
       close(template.beamM, size.z, `${file} beamM`);
       close(template.heightM, size.y, `${file} heightM`);
+      // A sphere about the root holds every vertex (#1928): a searchlight's
+      // lamp leaves a model out of its shadow's pass by that sphere, and half
+      // the extents' own diagonal fell 1.25 m short on the Sentinel turret.
+      const ends = [drawn.min, drawn.max];
+      const far = Math.max(
+        ...ends.flatMap((x) => ends.flatMap((y) => ends.map((z) => Math.hypot(x.x, y.y, z.z))))
+      );
+      // To a millimetre: the vertices are single precision.
+      assert.ok(far <= template.boundM + 1e-3, `${file} reaches ${far} m of ${template.boundM}`);
     });
   }
 });
