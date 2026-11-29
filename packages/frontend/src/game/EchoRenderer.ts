@@ -1945,6 +1945,16 @@ export class EchoRenderer {
    * every frame. `barSignature` is the concatenation of those inputs.
    */
   private barSignature = '';
+  /** `chargeContact`'s last answer and what it was asked at (#1994). */
+  private readonly chargeAim = {
+    x: Number.NaN,
+    y: Number.NaN,
+    snapshot: -1,
+    view: -1,
+    over: false,
+    menu: false,
+    contact: null as Contact | null,
+  };
   private barLayout: BarButton[] = [];
   /** Bumped by `onSelectionChanged`, so the bar and the selection cache notice. */
   private selectionSeq = 0;
@@ -3797,7 +3807,7 @@ export class EchoRenderer {
           this.commandLayMine();
           return;
         case 'depthCharge':
-          this.commandDepthCharge();
+          this.commandDepthCharge(this.chargeContact());
           return;
       }
     };
@@ -4502,18 +4512,23 @@ export class EchoRenderer {
           yieldRank: YIELD.SITUATIONAL,
         });
         // Where the charge is set, read before the press: the band it must
-        // cross is what the order decides (docs/ui-ux.md §9, #1754).
-        const chargeAt = this.chargeDepth(units);
+        // cross is what the order decides (docs/ui-ux.md §9, #1754). On a
+        // contact, the depth `C` would set there (#1994).
+        const aimed = this.chargeContact();
+        const chargeAt = this.chargeDepth(units, aimed);
         buttons.push({
           label: 'CHARGE',
           price:
             chargeAt === null
               ? undefined
               : `${chargeAt.toLocaleString('en-US')} m ${BAND_LABEL[depthBandFor(chargeAt)]}`,
-          enabled: this.missionLock('depthCharges') === null && this.chargeRefusal(units) === null,
+          enabled:
+            this.missionLock('depthCharges') === null && this.chargeRefusal(units, aimed) === null,
           active: false,
+          // The press is on the card, where no contact is under the pointer.
           action: () => this.commandDepthCharge(),
-          refusal: this.missionLock('depthCharges') ?? this.chargeRefusal(units) ?? undefined,
+          refusal:
+            this.missionLock('depthCharges') ?? this.chargeRefusal(units, aimed) ?? undefined,
           yieldRank: YIELD.SITUATIONAL,
         });
       }
@@ -4937,6 +4952,9 @@ export class EchoRenderer {
       this.pendingAttackMove,
       this.snapshotSeq,
       this.selectionSeq,
+      // The aimed contact moves CHARGE's line and its grey (#1994). Asked only
+      // with a selection, since only a squad card carries CHARGE.
+      this.selected.size > 0 ? (this.chargeContact()?.id ?? -1) : -1,
       // The locks themselves, not their count: a cell carries its lock's words
       // as its refusal, and one lock swapped for another kept the count and
       // the old words until the next snapshot rebuilt the bar (#1721).
@@ -5288,12 +5306,81 @@ export class EchoRenderer {
    * in Mid-Water but ordered to the Abyssal (#1260). The lead decides, so a
    * mixed-depth squad drops one pattern rather than fanning it out. Whether
    * the charge survives the trip is `chargeRefusal`'s question.
+   *
+   * With an aimed contact (`chargeContact`), its depth instead (#1994): the
+   * server takes any depth outside the dropper's band, and a structure on a
+   * 1,500 m floor sits under no station. The contact's depth is already
+   * resolved for this listener, since it only exists at Tier 3+.
    */
-  private chargeDepth(units: OwnUnit[]): number | null {
+  private chargeDepth(units: OwnUnit[], aimed: Contact | null = null): number | null {
     const lead = units[0];
     if (lead === undefined) return null;
+    if (aimed?.depth !== undefined) return aimed.depth;
     const below = BAND_BELOW[depthBandFor(lead.depth)];
     return below === undefined ? null : BAND_STATION_DEPTH_M[below];
+  }
+
+  /**
+   * The contact a press of `C` would set the charge to, or null for the band
+   * station (#1994, docs/ui-ux.md §9).
+   *
+   * Only a classified hull or structure: those carry a depth this listener
+   * earned, and they are what a charge is for. A fauna or ordnance contact
+   * carries one too and is passed over, so a charge is never spent on a fish
+   * or a torpedo by an aim that meant the water near it. Off the water, on the
+   * console, or with the menu up there is no aim, so the button, which the
+   * pointer is on when it is pressed, always sets the station.
+   *
+   * Cached on the pointer, the snapshot and the view, because the command bar
+   * asks every frame and a pick projects every tracked contact.
+   */
+  private chargeContact(): Contact | null {
+    const { x, y } = this.pointerClient;
+    const view = this.conn?.viewRevision ?? 0;
+    const memo = this.chargeAim;
+    if (
+      memo.x === x &&
+      memo.y === y &&
+      memo.snapshot === this.snapshotSeq &&
+      memo.view === view &&
+      memo.over === this.pointerOverWater &&
+      memo.menu === this.menuOpen &&
+      // A ghost decays between snapshots (`drawContacts`), and a pruned one
+      // is no longer under the pointer.
+      (memo.contact === null || this.tracked.get(memo.contact.id)?.contact === memo.contact)
+    ) {
+      return memo.contact;
+    }
+    memo.x = x;
+    memo.y = y;
+    memo.snapshot = this.snapshotSeq;
+    memo.view = view;
+    memo.over = this.pointerOverWater;
+    memo.menu = this.menuOpen;
+    memo.contact = this.chargeContactAt(x, y);
+    return memo.contact;
+  }
+
+  private chargeContactAt(clientX: number, clientY: number): Contact | null {
+    if (!this.pointerOverWater || this.menuOpen) return null;
+    const rect = this.app.canvas.getBoundingClientRect();
+    if ((clientY - rect.top) / this.uiScale >= this.hudHeight() - CONSOLE_HEIGHT) return null;
+    const at = this.pointerPx(clientX, clientY);
+    let best: Contact | null = null;
+    let bestDistance = Infinity;
+    for (const { contact } of this.tracked.values()) {
+      if (contact.tier < ResolutionTier.Classification || contact.depth === undefined) continue;
+      if (contact.kind === undefined && contact.structure === undefined) continue;
+      const p = this.project(contact.x, contact.y, contact.depth);
+      if (p === null || !p.visible) continue;
+      const distance = Math.hypot(p.x - at.x, p.y - at.y);
+      const reach = Math.max(TARGET_RADIUS_M * p.pxPerM, AIM_FLOOR_PX);
+      if (distance < reach && distance < bestDistance) {
+        bestDistance = distance;
+        best = contact;
+      }
+    }
+    return best;
   }
 
   /**
@@ -5308,16 +5395,19 @@ export class EchoRenderer {
    * the press rather than after (#1268, docs/ui-ux.md §7). Any hull rather than
    * the lead, because the server takes each hull's drop on its own: a PR-3 hull
    * in the squad still drops when its PR-2 lead cannot.
+   *
+   * An aimed contact inside every selected hull's band is the first test's
+   * refusal, which the station never meets (#1994).
    */
-  private chargeRefusal(units: OwnUnit[]): string | null {
-    const target = this.chargeDepth(units);
+  private chargeRefusal(units: OwnUnit[], aimed: Contact | null = null): string | null {
+    const target = this.chargeDepth(units, aimed);
     if (target === null) return 'CHARGE: no band below the Abyssal';
     const band = depthBandFor(target);
-    const taken = units.some(
-      (u) => depthBandFor(u.depth) !== band && depthChargeCarries(u.pressureRating, u.depth, target)
-    );
-    if (taken) return null;
-    return `CHARGE: a PR-${units[0]!.pressureRating} charge implodes before ${target.toLocaleString('en-US')} m`;
+    const crossing = units.filter((u) => depthBandFor(u.depth) !== band);
+    if (crossing.some((u) => depthChargeCarries(u.pressureRating, u.depth, target))) return null;
+    const depth = target.toLocaleString('en-US');
+    if (crossing.length === 0) return `CHARGE: contact at ${depth} m is in this hull's band`;
+    return `CHARGE: a PR-${crossing[0]!.pressureRating} charge implodes before ${depth} m`;
   }
 
   /** `0`: every hull that fights, wherever it is (§9). */
@@ -5473,17 +5563,20 @@ export class EchoRenderer {
    * getting a charge to it is the whole of the vertical argument. One band down
    * from where the lead hull is (`chargeDepth`), refused here on the server's
    * own tests (`chargeRefusal`).
+   *
+   * `aimed` is the key's contact (`chargeContact`, #1994); the button passes
+   * none, so a press on the card sets the station.
    */
-  private commandDepthCharge(): void {
+  private commandDepthCharge(aimed: Contact | null = null): void {
     if (this.refusedByMission('depthCharges')) return;
     const units = this.selectedUnits();
     if (units.length === 0) return;
-    const refused = this.chargeRefusal(units);
+    const refused = this.chargeRefusal(units, aimed);
     if (refused !== null) {
       this.refuse(refused);
       return;
     }
-    const target = this.chargeDepth(units)!;
+    const target = this.chargeDepth(units, aimed)!;
     this.callbacks.onDepthCharge(
       units.map((u) => u.id),
       target

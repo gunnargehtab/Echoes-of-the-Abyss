@@ -6189,6 +6189,113 @@ describe('the command card when it is offered more than it holds', () => {
   });
 
   /**
+   * #1994. `C` with the pointer on a classified hull or structure sets the
+   * charge to that contact's depth, since a structure on a 1,500 m floor sits
+   * under no band station; off a contact, on fauna, and from the button the
+   * station holds. The server's two tests still decide (`Match.orderDepthCharge`),
+   * so a contact in the dropper's own band is refused with the reason, and
+   * CHARGE's second line prints the depth the key would set.
+   */
+  it("sets a charge to the depth of the contact under the pointer, on the server's tests", async () => {
+    const world = await boot();
+    try {
+      const snapshot = cannedSnapshot();
+      const corvette = snapshot.units.find((unit) => unit.torpedoes !== undefined)!;
+      corvette.pressureRating = 3;
+      // Alone, so the click that selects it can land on no other hull.
+      snapshot.units = [corvette];
+      const byId = (id: number) => snapshot.contacts.find((c) => c.id === id)!;
+      const hull = byId(104); // a Tier 4 Corvette at 2,400 m
+      const turret = byId(105); // a Tier 3 Sentinel Turret at 1,100 m
+      const draymaw = byId(106); // a Tier 3 fauna contact at 2,600 m
+      const bearing = byId(102); // a Tier 2 return, which earns no depth
+      hull.depth = 2200;
+
+      const aimAt = (
+        depth: number,
+        on: { x: number; y: number; depth?: number } | null
+      ): { set: unknown; line: string | undefined; grey: boolean } => {
+        corvette.depth = depth;
+        corvette.depthOrder = undefined;
+        world.chart.applySnapshot(snapshot);
+        world.conn.applySnapshot(snapshot);
+        world.frame(1);
+        selectHull(world, corvette);
+        const target = on ?? { x: corvette.x + 900, y: corvette.y + 900, depth };
+        world.chart.focusOn(target.x, target.y);
+        world.frame(2);
+        const at = world.conn.projectPoint(target.x, target.y, target.depth ?? null);
+        assert.ok(at.visible, 'the camera is looking at the point the pointer rests on');
+        world.app.canvas.dispatch('pointermove', { clientX: at.x, clientY: at.y, buttons: 0 });
+        world.frame(1);
+        const grey = barGrey(world.app, 'CHARGE');
+        const line = textContents(world.app.stage).find((text) =>
+          / m (SHELF|MID|ABYSS)$/.test(text)
+        );
+        world.log.calls.length = 0;
+        dispatchWindow('keydown', { code: 'KeyC' });
+        dispatchWindow('keyup', { code: 'KeyC' });
+        world.frame(1);
+        return { set: world.log.first('onDepthCharge')?.[1], line, grey };
+      };
+
+      assert.deepEqual(
+        aimAt(300, hull),
+        { set: 2200, line: '2,200 m ABYSS', grey: false },
+        "from the Shelf, on a hull at 2,200 m, the charge is set to the hull's depth"
+      );
+      assert.deepEqual(
+        aimAt(300, turret),
+        { set: 1100, line: '1,100 m MID', grey: false },
+        'on a structure, to the structure'
+      );
+      assert.deepEqual(
+        aimAt(300, null),
+        { set: 1000, line: '1,000 m MID', grey: false },
+        'off any contact, the station of the band below'
+      );
+      assert.deepEqual(
+        aimAt(300, draymaw),
+        { set: 1000, line: '1,000 m MID', grey: false },
+        'and on fauna too: a charge is never spent on a fish'
+      );
+      assert.deepEqual(
+        aimAt(300, bearing),
+        { set: 1000, line: '1,000 m MID', grey: false },
+        'and on a Tier 2 return, which carries no earned depth'
+      );
+
+      const inBand = aimAt(900, turret);
+      assert.deepEqual(
+        inBand,
+        { set: undefined, line: '1,100 m MID', grey: true },
+        "a Mid-Water hull's charge on a Mid-Water turret is refused, and the cell greys"
+      );
+      assert.ok(
+        textContents(world.app.stage).some((text) =>
+          text.includes("CHARGE: contact at 1,100 m is in this hull's band")
+        ),
+        'the refusal says the contact shares the band'
+      );
+
+      corvette.pressureRating = 2;
+      assert.deepEqual(
+        aimAt(300, hull),
+        { set: undefined, line: '2,200 m ABYSS', grey: true },
+        'a PR-2 charge set to a hull at 2,200 m is refused on its rating'
+      );
+      assert.ok(
+        textContents(world.app.stage).some((text) =>
+          text.includes('CHARGE: a PR-2 charge implodes before 2,200 m')
+        ),
+        'and the refusal names the rating and the depth'
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  /**
    * #1363. Only a hull with a gun carries the noisemaker suite (`spawnUnit`'s
    * `attackDamage > 0`), and a missing `decoyCooldownS` read as "ready" for a
    * hull without one, so DECOY lit for a Harvester or a Weaver and the press

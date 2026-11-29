@@ -689,7 +689,7 @@ and pressure is still paid. The card warns of those costs before the press, and 
 ribbon and selection readout report the server's resulting target. Both bindings fit the
 one-handed layout. `A` remains its engine-off key.
 
-The depth charge still drops into the band below
+The depth charge drops into the band below by default
 ([systems-combat.md](systems-combat.md) §8): 1,000 m from the Shelf and 2,400 m from Mid-Water,
 read off the hull's own depth wherever it is headed, since a charge set inside its dropper's band
 is refused. So is one its dropper's rating cannot carry there, and CHARGE greys with that reason
@@ -697,6 +697,15 @@ when no selected hull's charge would be taken. CHARGE prints the set depth and i
 second line, `1,000 m MID` or `2,400 m ABYSS`, where ENGAGE prints its price ("What a shot
 costs"), so the band a charge must cross is read before the press. From the Abyssal it prints
 none. The owner chose it on 28 November 2026 (#1754).
+
+`C` with the pointer on a classified hull or structure, a Tier 3 or 4 contact whose depth the
+listener has earned, sets the charge to that contact's depth instead: a Bastion on a 1,500 m
+floor is under no band station. Off a contact, on a fauna or ordnance contact, and from the
+button, the band station holds. The server's two tests are unchanged, so a contact inside the
+dropper's band, or past its rating, greys CHARGE with the reason, `CHARGE: contact at 900 m is
+in this hull's band` or the rating's line above. While the pointer rests on such a contact,
+CHARGE's second line prints the contact's depth and band, the depth `C` would set. The owner
+chose it on 28 November 2026 (#1994).
 
 ### Opt-in free-water controls
 
