@@ -90,7 +90,11 @@ The picture is two layers, and each now has its own law.
    rule 5). A new source or a water hue takes a token there before it is drawn (gate 4).
 4. **World-owned light is not an instrument.** It is placed by the map, identical for
    every client, and never answers activity, occupancy or proximity (the same section's
-   rule 4).
+   rule 4). Water an own hull stirs to light, a wake behind it or a flare where its own
+   ping passes, is that hull's own light and not the world's, so limit 5 binds it and
+   this one does not. A contact stirs none (limit 2). The owner's call of 29 November
+   2026 ([#1862](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1862)); no
+   such light is built or specified yet.
 5. **Own light never contradicts gate 3.** Light an own hull throws on the world reads no
    louder than its lamps say. A hull on Silent Running does not floodlight the seabed.
 6. **The tactical layer reads over the lit world.** A mark stands bare: nothing is drawn
@@ -1522,6 +1526,13 @@ another way.
   `vent` family's strength is step 1's SPEC, accepted on frames that held no vent, and
   this is the first frame of one. If a ring cannot be read over it, that is what turns
   down, by this doc first.
+- **A vent field at a low camera is kept as built.** On the Ventfront Divide's middle
+  field, 900 m off at pitch 12, the stacks' pools merge into one bank of amber on a
+  software rasteriser's frame; from 1,100 m at pitch 35 each keeps its own. The owner kept
+  the `vent` family's strength on 29 November 2026, as the crater's stand was kept
+  (#1863), until a frame on the named GPU says otherwise
+  ([#1908](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1908)). A change
+  turns the family down over a field, by this doc first.
 - **A chimney stays a prop.** It is lit by the rig, as every standing prop is, and its
   own emissive mouth is the file's.
 
@@ -1638,10 +1649,13 @@ loud hull and none at Low or on Silent Running.
 ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891);
 [issue-1891](screenshots/issue-1891/README.md)). Every number is TUNABLE in
 `HIGH_GRAPHICS.CRATER` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. **The owner took two calls** in session on 22 November 2026, on a software
-rasteriser's frames of four prototypes: what the step builds, and that the survey ink
-takes the water. Neither is the look's acceptance, which waits on the named GPU's
-frames. The readings not taken stay written under each.*
+accepted. **The owner took three calls.** Two were in session on 22 November 2026, on a
+software rasteriser's frames of four prototypes: what the step builds, and that the
+survey ink takes the water. The third, on 29 November 2026, brings the walls' shade in
+with the column's knee
+([#1950](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1950)). None is the
+look's acceptance, which waits on the named GPU's frames. The readings not taken stay
+written under each.*
 
 From the survey dolly the free-water crater read as built: flat panels with dark
 outlines, a black hole in the middle, on a square tile
@@ -1683,11 +1697,15 @@ Built, in the free-water study alone:
   800 m, and takes 0.6 of what they find hidden. At the whole of it the bowl's ring drew
   as dark as the pocket beside it. It shades the glow alone: a pool and a beam are light
   from beside the ground. Two readings of where it shows were written. **In the ground's
-  bake, at every camera** is taken: it is the ground's own light, and it does not come and
-  go with the zoom. Against `main`, Home then moves 2.2% of its pixels by more than 2 of
-  255, Close 0.8%, and gate 6's low camera, which looks across the bowl's floor, 8.1%. **Brought in with the column's knee** would leave those
-  three cameras as `main` draws them, and stand the walls' shade up as the camera pulls
-  out.
+  bake, at every camera** keeps it the ground's own light, which does not come and go
+  with the zoom. It was built first, and against `main` it moved Home 2.2% of its pixels
+  by more than 2 of 255, Close 0.8%, and gate 6's low camera, which looks across the
+  bowl's floor, 8.1%: three cameras whose frames were accepted. **Brought in with the
+  column's knee** is the owner's call: the shade is still baked at every camera, and one
+  uniform takes none of it at or under 2,000 m of dolly and the whole of it from 5,000 m,
+  eased between as the column is. Those three cameras then draw as they drew before the
+  shade, and the walls' shade stands up as the camera pulls out. The player's water
+  setting does not take it: the shade is light the walls hide, not water.
 - **The survey ink takes the same water.** The tactical layer is drawn as Low draws it,
   and [map-visuals.md](map-visuals.md) §4, rule 6, has the ink fade into the water like
   the ground it lies on. With water over the deep floors the two disagree. Two readings
@@ -1727,7 +1745,7 @@ the edge's silt to be carried on past the map
 
 `packages/frontend/test/water.test.ts` holds the column to its knee and to the three
 floors, `packages/frontend/test/lidShade.test.ts` holds the shade's order under a taller
-and a nearer wall, `packages/frontend/test/surveyInk.test.ts` holds the ink's fade to
+and a nearer wall and its knee, which the three accepted cameras sit under, `packages/frontend/test/surveyInk.test.ts` holds the ink's fade to
 taking strength away and never adding it, and
 `packages/frontend/test/outerGround.test.ts` holds the outer ground to the map's own on
 the edge, to its fall, and to its triangles.

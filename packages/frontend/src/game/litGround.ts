@@ -127,6 +127,7 @@ export const LIT_IRRADIANCE_GLSL = [
 export const LIT_GROUND_GLSL = [
   'uniform sampler2D uLitRelief;',
   'uniform sampler2D uLitPools;',
+  'uniform float uLidShade;',
   'varying vec3 vLitWorld;',
   // How much of the water above the ground's fine relief leaves a pixel: 1 on
   // a crest and on ground with no silt detail, less in a dune's trough, a
@@ -148,8 +149,10 @@ export const LIT_GROUND_GLSL = [
   // leaves it at the crater's scale (lidShade.ts): 1 from every bake, less
   // under a wall where a view has written the shade. It is the Lid's alone:
   // a pool and a beam are light from beside the ground, which no wall
-  // overhead hides.
-  '  vec3 irradiance = echoesLitIrradiance( normal, world.y ) * relief.a + texture2D( uLitPools, uv ).rgb;',
+  // overhead hides. `uLidShade` brings it in with the dolly (lidShade.ts
+  // `lidShadeWeight`): at 0 the glow is multiplied by exactly 1, so the
+  // cameras under the knee draw the bytes they drew before the shade (#1950).
+  '  vec3 irradiance = echoesLitIrradiance( normal, world.y ) * mix( 1.0, relief.a, uLidShade ) + texture2D( uLitPools, uv ).rgb;',
   // And an own hull's searchlight, which the same slope shades by where the
   // beam comes from: a dune's lit face and its lee (searchlights.ts).
   '  irradiance += echoesSearchlight( world, normal );',
@@ -160,7 +163,16 @@ export const LIT_GROUND_GLSL = [
   '}',
 ].join('\n');
 
-const LIT_GROUND_KEY = ':lit-ground-9';
+const LIT_GROUND_KEY = ':lit-ground-10';
+
+/**
+ * How much of the baked wall shade the lit ground takes this frame
+ * (lidShade.ts `lidShadeWeight`): one uniform for the page, as the
+ * searchlights' are, so the map's ground and the ground past its edge come
+ * in together. A view writes it before its world pass draws; 0 is the
+ * ground as it was before the shade.
+ */
+export const LID_SHADE_UNIFORMS = { uLidShade: { value: 0 } };
 const LIT_ROOF_KEY = ':lit-roof-1';
 
 /** The unlit sum the patch replaces: three's basic material, r187. */
@@ -189,7 +201,7 @@ export function installLitGround(
     if (!shader.fragmentShader.includes(UNLIT_SUM)) {
       throw new Error('three moved the basic material’s unlit sum: installLitGround replaces it');
     }
-    Object.assign(shader.uniforms, uniforms, SEARCHLIGHT_UNIFORMS);
+    Object.assign(shader.uniforms, uniforms, SEARCHLIGHT_UNIFORMS, LID_SHADE_UNIFORMS);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vLitWorld;')
       .replace(

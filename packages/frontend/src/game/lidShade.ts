@@ -16,10 +16,29 @@
  * the ground a client already draws. Deterministic from the grid alone.
  * Every number is TUNABLE in `HIGH_GRAPHICS.CRATER` until a frame of it is
  * accepted.
+ *
+ * The shade is baked at every camera and comes in with the dolly
+ * (`lidShadeWeight`): the owner's call of 29 November 2026 (#1950).
  */
 
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { DEPTH_VISUAL_M_PER_M, type HeightGrid } from './perspectiveTerrain.ts';
+
+/**
+ * How much of the baked shade a frame takes at `dollyM`, 0 to 1: none at or
+ * under the first of `COLUMN_KNEE_M`, whole from the second, eased between,
+ * as the water over a floor comes in (water.ts `waterColumnDensity`). Baked
+ * whole at every camera, the shade moved Close, Home and gate 6's low camera,
+ * at 420 m, 1,200 m and 1,600 m, off frames the owner had accepted (#1950).
+ * Under the knee each takes none of it, so they draw as they drew before it.
+ * It is the column's knee and not its density: the shade is light the walls
+ * hide, which the player's water setting does not take.
+ */
+export function lidShadeWeight(dollyM: number): number {
+  const [from, to] = HIGH_GRAPHICS.CRATER.COLUMN_KNEE_M;
+  const t = Math.min(1, Math.max(0, (dollyM - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
 
 /** The grid's world Y at a fractional vertex, bilinear, clamped onto the grid. */
 function heightAt(grid: HeightGrid, gx: number, gz: number): number {
