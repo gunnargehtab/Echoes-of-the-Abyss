@@ -5337,8 +5337,9 @@ export class EchoRenderer {
       memo.over === this.pointerOverWater &&
       memo.menu === this.menuOpen &&
       // A ghost decays between snapshots (`drawContacts`), and a pruned one
-      // is no longer under the pointer.
-      (memo.contact === null || this.tracked.get(memo.contact.id)?.contact === memo.contact)
+      // is no longer under the pointer. A track that went to ghost since is
+      // no longer drawn there either (#2001).
+      (memo.contact === null || this.aimStillDrawn(memo.contact))
     ) {
       return memo.contact;
     }
@@ -5352,6 +5353,13 @@ export class EchoRenderer {
     return memo.contact;
   }
 
+  /** Whether a contact the aim memo holds is still tracked and still drawn. */
+  private aimStillDrawn(contact: Contact): boolean {
+    const entry = this.tracked.get(contact.id);
+    if (entry?.contact !== contact) return false;
+    return !ghostedHullTrack(contact, performance.now() - entry.lastSeenMs);
+  }
+
   private chargeContactAt(clientX: number, clientY: number): Contact | null {
     if (!this.pointerOverWater || this.menuOpen) return null;
     const rect = this.app.canvas.getBoundingClientRect();
@@ -5359,9 +5367,12 @@ export class EchoRenderer {
     const at = this.pointerPx(clientX, clientY);
     let best: Contact | null = null;
     let bestDistance = Infinity;
-    for (const { contact } of this.tracked.values()) {
+    const now = performance.now();
+    for (const { contact, lastSeenMs } of this.tracked.values()) {
       if (contact.tier < ResolutionTier.Classification || contact.depth === undefined) continue;
       if (contact.kind === undefined && contact.structure === undefined) continue;
+      // Not what the world view does not draw (#2001), as `nearestContactAt`.
+      if (ghostedHullTrack(contact, now - lastSeenMs)) continue;
       const p = this.project(contact.x, contact.y, contact.depth);
       if (p === null || !p.visible) continue;
       const distance = Math.hypot(p.x - at.x, p.y - at.y);
@@ -5740,9 +5751,14 @@ export class EchoRenderer {
     const at = this.pointerPx(clientX, clientY);
     let best: Contact | null = null;
     let bestDistance = Infinity;
-    for (const { contact } of this.tracked.values()) {
+    const now = performance.now();
+    for (const { contact, lastSeenMs } of this.tracked.values()) {
       // A Tier-1 smudge has no usable position to click on.
       if (contact.tier < ResolutionTier.Bearing) continue;
+      // A ghosted hull or structure track draws nothing in the world view
+      // (#1993), so a click there is on the water, not on it (#2001). The
+      // north-up and section scopes still show its last-known place.
+      if (ghostedHullTrack(contact, now - lastSeenMs)) continue;
       let distance: number;
       let reach: number;
       if (contact.depth === undefined) {

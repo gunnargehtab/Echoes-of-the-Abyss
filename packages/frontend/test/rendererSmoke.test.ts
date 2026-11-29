@@ -1974,6 +1974,101 @@ describe('renderer smoke test: the conn view', () => {
     }
   });
 
+  /**
+   * #2001. Since #1993 a ghosted hull or structure track draws nothing in the
+   * world view, so nothing there picks it either: a right-click, a
+   * Ctrl + right-click and `C` on its last-known place take the water, as on
+   * empty water. A ghosted Tier 3 hull still draws its mark, and is still
+   * picked: the control.
+   */
+  it('picks no ghosted hull track with a click or a key the world view does not draw', async () => {
+    const world = await boot();
+    let nowMs = 100_000;
+    const clock = mock.method(performance, 'now', () => nowMs);
+    try {
+      const snapshot = cannedSnapshot();
+      const corvette = snapshot.units.find((unit) => unit.torpedoes !== undefined)!;
+      corvette.depth = 300;
+      corvette.pressureRating = 3;
+      snapshot.units = [corvette];
+      const track = snapshot.contacts.find((c) => c.id === 104)!; // a Tier 4 Corvette
+      const classified = snapshot.contacts.find((c) => c.id === 103)!; // a Tier 3 Cruiser
+      track.depth = 2200;
+      const held = (world.chart as unknown as { contactSymbols: { held: Map<number, Graphics> } })
+        .contactSymbols.held;
+      // A camera still easing onto the focus would re-aim on its own.
+      world.conn.setReducedMotion(true);
+
+      const picked = (
+        on: { id: number; x: number; y: number; depth?: number },
+        ghosted: boolean
+      ): { attack: unknown; launch: unknown; charge: unknown } => {
+        world.chart.applySnapshot(snapshot);
+        world.conn.applySnapshot(snapshot);
+        world.frame(1);
+        selectHull(world, corvette);
+        world.chart.focusOn(on.x, on.y);
+        world.frame(2);
+        const at = world.conn.projectPoint(on.x, on.y, on.depth ?? null);
+        assert.ok(at.visible, 'the camera is looking at the contact');
+        // The pointer rests on it while it ghosts, with no snapshot between:
+        // the charge's aim is cached on the pointer and the snapshot.
+        world.app.canvas.dispatch('pointermove', { clientX: at.x, clientY: at.y, buttons: 0 });
+        world.frame(1);
+        if (ghosted) {
+          nowMs += LIVE_TRACK_MS + 1;
+          world.frame(1);
+        }
+        const drawn = held.get(on.id)!.visible;
+        const click = (ctrlKey: boolean): void => {
+          for (const type of ['pointerdown', 'pointerup']) {
+            world.app.canvas.dispatch(type, {
+              button: 2,
+              pointerId: 1,
+              pointerType: 'mouse',
+              clientX: at.x,
+              clientY: at.y,
+              shiftKey: false,
+              ctrlKey,
+              metaKey: false,
+            });
+          }
+        };
+        world.log.calls.length = 0;
+        click(false);
+        click(true);
+        dispatchWindow('keydown', { code: 'KeyC' });
+        dispatchWindow('keyup', { code: 'KeyC' });
+        world.frame(1);
+        assert.equal(drawn, !ghosted || on.id !== 104, `contact ${on.id} draws as the premise says`);
+        return {
+          attack: world.log.first('onAttackOrder')?.[1],
+          launch: world.log.first('onLaunchTorpedo')?.[1],
+          charge: world.log.first('onDepthCharge')?.[1],
+        };
+      };
+
+      assert.deepEqual(
+        picked(track, false),
+        { attack: 104, launch: 104, charge: 2200 },
+        'a live track is picked by all three'
+      );
+      assert.deepEqual(
+        picked(track, true),
+        { attack: undefined, launch: undefined, charge: 1000 },
+        'a ghosted track is picked by none: the band station holds'
+      );
+      assert.deepEqual(
+        picked(classified, true),
+        { attack: 103, launch: 103, charge: 2000 },
+        'a ghosted Tier 3 hull still draws its mark, and is still picked'
+      );
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('lets the ground go cold where nothing of the fleet is listening (#472)', async () => {
     const world = await boot();
     try {
