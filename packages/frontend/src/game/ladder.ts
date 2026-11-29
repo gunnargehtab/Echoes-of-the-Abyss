@@ -499,8 +499,6 @@ function contactTier(tier: ChartTier, alpha: number, label: string) {
   if (tier === ResolutionTier.Classification) {
     own[`countRing${label}`] = steady(alpha * A.countRingShare, contactColors(tier));
   } else {
-    // The threat-red edge every Tier-4 hull and structure is drawn with.
-    own[`edge${label}`] = steady(alpha, (p) => [p.ui.threat]);
     own[`healthBar${label}`] = atPeak(alpha, contactColors(tier));
     // A hit's spray on a live track (trackHit.ts): rimless, so weighed by one
     // dot at the contact's alpha, in its colour or the pale ink of a fragment.

@@ -1162,19 +1162,17 @@ and fronds its own way; and keeping fourteen stands south, a band with no gap in
 
 This is the author's design for the owner's amendment to decision 6, pending review. A
 three-dimensional order is two two-dimensional readings. The north-up scope already picks
-a plan position; a section scope picks a depth. In the world, a foot ring marks where
-every hull stands against one plane, and no line is drawn under or over a hull.
+a plan position; a section scope picks a depth. In the world, no mark is drawn on the
+plane and no line under or over a hull.
 
 - **Command plane.** The lead selected hull's depth, which MOVE 3D already arms with
   (§6). With nothing selected it is a raised focus's depth; with the focus on the seabed
-  there is no plane and no foot rings, as [free-camera.md](free-camera.md) §4 says of a
-  seabed focus.
-- **Foot rings.** Each own hull and each Tier 3+ contact marks the plane with a ring at
-  its plan position, in the faction's hue. A hull on the plane wears its ring; one off it
-  stands over or under it, and the section scope, which draws the plane and the hulls
-  against the column, shows which at any camera angle. A Tier 2 contact carries no depth,
-  so it has no ring, and none is inferred.
-- **No altitude lines.** No line joins a hull to its ring, and in the study no hull,
+  there is no plane, as [free-camera.md](free-camera.md) §4 says of a seabed focus.
+- **No foot rings.** No hull or contact marks the plane in the world. The section scope,
+  which draws the plane and the hulls against the column, shows which side of it each
+  stands at any camera angle. The owner took the rings out on 28 November 2026 (#1993):
+  a flat ring on the plane reads off the hull it belongs to at a low camera.
+- **No altitude lines.** No line joins a hull to the plane, and in the study no hull,
   structure, shot or live track hangs on a plumb: each keeps its ground shadow alone.
   The owner asked on 6 November 2026 for the grey lines under the hulls to go
   (#1772). An order's ring and the MOVE 3D preview keep their lines to the ground
@@ -1190,7 +1188,8 @@ every hull stands against one plane, and no line is drawn under or over a hull.
 - **Depth picking.** With MOVE 3D pinned, a click in the section sets the destination
   depth: the alternate depth picker, as the north-up scope is the alternate plan picker.
   The preview's rules in §6 apply unchanged.
-- **Edge marks.** An earned contact outside the view marks the screen edge. A Tier 3+
+- **Edge marks.** An earned contact outside the view marks the screen edge, except a hull
+  or structure track gone to ghost, which marks nothing (#1993). A Tier 3+
   contact says ABOVE or BELOW, with its metres to the plane. With no plane, as after Home,
   it gives the depth in metres it already carries, rather than falling back to bearing
   only. A Tier 2 contact marks its bearing only; a Tier 1 contact marks nothing, since its
@@ -1219,7 +1218,8 @@ the focus alone. The band is `STUDY_PITCH_MIN_DEG` in `PerspectiveView.ts`
 ([free-camera.md](free-camera.md) §4, "Looking up in the study"), and the instruments'
 frames are in `docs/screenshots/issue-1753/`. #1753 drew each foot ring at the end of a
 stalk, a hairline from the hull, solid above the plane and dashed below; #1772 took the
-stalks and the plumbs off, and its frames are in `docs/screenshots/issue-1772/`.
+stalks and the plumbs off, and its frames are in `docs/screenshots/issue-1772/`. #1993
+took the rings off.
 
 ### Toward a vertical multiplayer match (#1754)
 

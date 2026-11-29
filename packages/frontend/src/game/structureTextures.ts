@@ -16,12 +16,12 @@
  *   approximates the architecture, and hardcoded glow marks go on top.
  *
  * A model-backed sprite no longer shares its exact outline with the scaffold
- * fallback and the enemy track, which keep the schematic footprint — the same
- * deliberate asymmetry as the hulls: a track earns a shape, never the
- * architecture. Construction sites deliberately stay on the flat scaffold
- * rendering — a half-built structure is schematic, not architecture — and the
- * Asymmetric Fidelity Law is enforced by who calls this: only the own-force
- * draw path requests baked sprites. Enemy tracks stay on silhouettes.ts.
+ * fallback, which keeps the schematic footprint. Construction sites
+ * deliberately stay on the flat scaffold rendering — a half-built structure is
+ * schematic, not architecture. The Asymmetric Fidelity Law is enforced by the
+ * callers: the conn view, for its own structures and its live Tier-4 tracks
+ * while their model loads, and the overlay for a live track with no conn view
+ * to draw it (`EchoRenderer.drawContacts`).
  */
 
 import { Texture } from 'pixi.js';

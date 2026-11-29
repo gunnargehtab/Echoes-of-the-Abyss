@@ -3168,8 +3168,8 @@ guessed from the outline and clad in the plating of
 to slab-and-landmark architecture (the Bastion's dome, the Refinery's silo rank, the
 Foundry's recessed launch bay, the turret's mount and barrel). Everything is lit per
 pixel with rim light and glow marks in the faction's colours. Vector primitives remain in three deliberate places: the fallback while the art
-decodes, every enemy contact the law below still caps at a flat silhouette — every tier
-below Track, and a Track that has gone to ghost — and
+decodes, every enemy contact the law below still caps at a flat mark — every tier
+below Track, and a Tier-4 creature's dots or ordnance's disc, live or ghosted — and
 **construction sites** — a half-built structure is schematic on purpose, and reads as
 scaffolding until it is commissioned. Cavitation trails run behind the player's own
 torpedoes in the conn view ("Own ordnance is geometry too", below), and behind the
@@ -3220,18 +3220,19 @@ The model takes nothing a track did not earn. It sits where the last return put 
 moves only when the next one does, with no glide between them. Its lamps hold at their
 intake-approved rest, because a Tier-4 payload carries no SIG and glow is loudness. It is
 drawn at true metres, without the far-zoom readability factor that is ink about an own
-entity, so the threat-red outline about it in the overlay matches its size. A structure
+entity. A structure
 track stands unrotated on its depth, and always as the finished model: the payload carries
 no build progress, so a site at Tier 4 shows the building it will be rather than the
 scaffold it is.
 
 **A track is a return, not a window.** It decays on the same twenty-second ghost clock
-every other contact does, and the model is drawn only while the track is *live*: the
-moment it ghosts it falls back to the outline, because a lit hull sitting on a
-last-known position claims a present tense the Echo Layer never granted
-([ui-ux.md](ui-ux.md) §4). The threat-red stroke stays around it for the reason it was
-put there — a faction's livery can match the biome it is sitting in, and the edge is what
-keeps a track readable when it does.
+every other contact does, and the model is drawn only while the track is *live*, because
+a lit hull sitting on a last-known position claims a present tense the Echo Layer never
+granted ([ui-ux.md](ui-ux.md) §4). The moment a hull or structure track ghosts it shows
+nothing in the world view; the scopes keep its last-known place on the ghost clock. No
+flat outline rings a track, live or ghosted: a 2D stroke on the overlay reads off the
+model it rings once the camera is low, and the owner took it out on 28 November 2026
+(#1993).
 
 A fully-lit battlefield where both sides gleam would still be a lie the renderer tells
 against the Echo Layer. What buys the enemy's gleam is a live Tier-4 track: four times threshold,
@@ -3409,8 +3410,7 @@ The projection change moved the old plan-view protections; it did not drop them:
   its luminance-and-fog language ("Reading the Sea Floor" above); the tilt supports it
   rather than competing with it. One look is the exception, at the owner's call (#1772):
   the development-only free-water study hangs no hull, structure, shot or track on a
-  plumb and keeps their shadows, and its command plane's foot rings and section scope
-  carry the depth there
+  plumb and keeps their shadows, and its section scope carries the depth there
   ([free-water-slice.md](free-water-slice.md) §9, "Vertical command").
 - **A structure stands on its depth.** A hull is a point in the water and hangs by its
   centre. A structure is built up from a footing: its model's ground, the y 0 it was

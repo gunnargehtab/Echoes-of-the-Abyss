@@ -23,14 +23,15 @@
  * primary. The models are dressed in one faction's palette, so their hue is
  * not shareable; their shape and shading are.
  *
- * A model-backed sprite does not share its exact outline with the flat
- * silhouette and the enemy track, which keep HULL_OUTLINE — since #540 the
- * model's own plan section, smoothed and simplified (tools/hull-maps/
- * outlines.mjs). That is the correct asymmetry rather than a drift: a track is
- * a sonar return the player earned, and it was never meant to carry the fins.
+ * A model-backed sprite does not share its exact outline with HULL_OUTLINE —
+ * since #540 the model's own plan section, smoothed and simplified
+ * (tools/hull-maps/outlines.mjs). For a kind without a model HULL_OUTLINE is
+ * the mask the sprite bakes from and sets its beam (`halfBeamFraction`).
  *
- * The Asymmetric Fidelity Law is enforced by who calls this: only the own-force
- * draw path ever requests a baked sprite. Enemy tracks stay on silhouettes.ts.
+ * The Asymmetric Fidelity Law is enforced by the callers: the conn view, for
+ * its own hulls and its live Tier-4 tracks while their model loads, and the
+ * overlay for a live track with no conn view to draw it
+ * (`EchoRenderer.drawContacts`).
  */
 
 import { Texture } from 'pixi.js';

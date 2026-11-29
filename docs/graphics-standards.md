@@ -116,9 +116,8 @@ metres (a spine, a folded limb — a return is the mass of the hull, not its bri
 writes the result into `packages/frontend/src/game/hullOutlines.generated.ts`, which is
 committed and which the same round-trip check holds to the models. The runtime still reads
 an array for all thirty-six kinds — generated for the modelled ones, hand-drawn for the
-rest — and never a GLB, because the outline is what a TRACK is drawn with under the
-Asymmetric Fidelity Law — its threat-red edge always, and the whole shape whenever the
-sprite is not there to fill it — and has to be free.
+rest — and never a GLB, because the procedural sprite baker rasterises it and has to be
+free. No track is drawn as its outline (#1993).
 
 **Fallback:** a unit or structure with no approved model bakes procedurally — units from a
 distance-transform heightfield guessed from `HULL_OUTLINE`, clad in
@@ -179,7 +178,7 @@ uses the documented procedural fallback. No hand-painted one-off sprites, no
 per-unit special-case rendering code, no "temporary" art that bypasses the shared bake.
 Vector primitives are legal in exactly three places, all deliberate: the loading fallback,
 enemy contacts still capped by the Asymmetric Fidelity Law (every tier below Track, and a
-Track gone to ghost — gate 5), and construction sites, which read as scaffolding on purpose
+Tier-4 creature's dots or ordnance's disc, live or ghosted — gate 5), and construction sites, which read as scaffolding on purpose
 until commissioned.
 
 The same law covers the ground. An environment visual is either an approved `env-*` model
@@ -337,8 +336,8 @@ for the reason a hex is.
 The player's own force renders at full fidelity. The enemy renders **only at the fidelity
 their detection earned** — no more, and since #834, #1531 and #1539 no less: a Tier-1
 return is a smudge, a Tier-2 a blurred blob, a Tier-3 a classified disc, and a Tier-4 hull
-or structure track its roster model in the conn view, stroked threat-red in the overlay and drawn only while the
-track is live. A classified animal is
+or structure track its roster model in the conn view, drawn only while the track is live,
+with no outline about it in the overlay. A classified animal is
 its species' shape in dots instead, denser at Tier 4, and below Tier 3 it is the same
 smudge and blob as a hull ([map-visuals.md](map-visuals.md) §8).
 
@@ -367,11 +366,11 @@ This is not permission to mesh a gameplay animal at any tier or to replace its t
 **A live track, not a window.** Every contact decays on one twenty-second ghost clock
 (`PERSISTENCE.GHOST_MARKER_DECAY_S`). The model, or the overlay sprite where no conn view
 draws one, is drawn only while the track is live —
-`PERSISTENCE.LIVE_TRACK_S`, two Echo passes — and falls back to `HULL_OUTLINE` the moment
-it ghosts, because a lit hull on a last-known position claims a present tense the Echo
-Layer never granted ([ui-ux.md](ui-ux.md) §4). The threat-red stroke survives the change
-and is not decoration: a faction's livery can match the biome it is sitting in, and the
-edge is what keeps a track readable when it does.
+`PERSISTENCE.LIVE_TRACK_S`, two Echo passes — because a lit hull on a last-known position
+claims a present tense the Echo Layer never granted ([ui-ux.md](ui-ux.md) §4). Once a hull
+or structure track ghosts the world view draws nothing for it, and no flat outline rings a
+track live or ghosted (#1993): a 2D stroke reads off the model it rings at a low camera.
+`rendererSmoke.test.ts` asserts both.
 
 ### 6. Performance: one world scene, on measured budgets
 

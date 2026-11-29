@@ -231,12 +231,7 @@ import {
   type ReadoutKey,
 } from './readouts.ts';
 import { stamp } from './clock.ts';
-import {
-  drawFactionGlyph,
-  drawStructureSilhouette,
-  drawUnitSilhouette,
-  HULL_LENGTH_M,
-} from './silhouettes.ts';
+import { drawFactionGlyph, drawStructureSilhouette, HULL_LENGTH_M } from './silhouettes.ts';
 import { destroyHullTextures, hullSpriteSizeM, hullTexture, loadHullArt } from './hullTextures.ts';
 import {
   destroyStructureTextures,
@@ -244,7 +239,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
-import { contactFidelity } from './trackFidelity.ts';
+import { contactFidelity, ghostedHullTrack } from './trackFidelity.ts';
 import {
   TRACK_HIT_DOT_PX,
   TRACK_HIT_FLASH_ALPHA,
@@ -1591,14 +1586,10 @@ const SCOPE_SWEEP_MS = 4000;
 
 /**
  * The free-water study's vertical instruments (verticalCommand.ts, #1753).
- * A foot ring marks where a hull's vertical meets the command plane, and no
- * line joins the two (#1772): the hull's height over or under its ring is
- * what the world shows, and the section scope shows the same at any camera
- * angle. The ring and the edge chevron are screen-sized, as symbols are
- * (gate 8).
+ * The section scope shows each hull against the command plane at any camera
+ * angle; the world draws no foot ring on the plane (#1993) and no line to it
+ * (#1772). The edge chevron is screen-sized, as symbols are (gate 8).
  */
-const FOOT_RING_ALPHA = 0.55;
-const FOOT_RING_PX = 3;
 /** The section's range ticks, metres apart along the heading. */
 const SECTION_TICK_M = 500;
 /** A Tier 2 contact's tick down the section's water column. */
@@ -8048,9 +8039,6 @@ export class EchoRenderer {
     this.modelTracks.length = 0;
     this.contactFootprints.length = 0;
     this.arrivedTracks.clear();
-    // The study's command plane, for a Tier 3+ contact's foot ring (§9). A
-    // Tier 2 contact carries no depth and gets no ring: nothing here infers one.
-    const plane = this.studySlice ? this.commandPlaneM() : null;
     for (const [id, entry] of this.tracked) {
       const age = now - entry.lastSeenMs;
       if (age > decayMs) {
@@ -8067,26 +8055,20 @@ export class EchoRenderer {
       const style = TIER_STYLE[contact.tier as Exclude<ResolutionTier, ResolutionTier.Silent>];
       if (style === undefined) continue;
 
-      if (
-        plane !== null &&
-        contact.depth !== undefined &&
-        contact.tier >= ResolutionTier.Classification
-      ) {
-        this.drawFootRing(
-          g,
-          contact.x,
-          contact.y,
-          plane,
-          this.contactColor(contact, style.color),
-          FOOT_RING_ALPHA * Math.max(0, 1 - age / decayMs)
-        );
-      }
-
       // What this contact has earned the right to be drawn as — gate 5, in
       // one call (trackFidelity.ts). `age` is time since it was last
       // *resolved*, so a track the player is still holding stays live however
       // long they have held it.
       const live = contactFidelity(contact.tier, age) === 'sprite';
+      // A ghosted hull or structure track shows nothing in the world view
+      // (#1993). Its model left with the live window, and the flat outline
+      // that used to stand in for it read off the model at a low camera. The
+      // north-up scope and the section still carry its last-known place, on
+      // the ghost clock; the edge marks do not (`drawEdgeMarks`).
+      if (ghostedHullTrack(contact, age)) {
+        this.contactSymbols.acquire(id).visible = false;
+        continue;
+      }
       // A live hull or structure track is drawn in the conn view as its
       // roster model (#1531, #1539), whether or not its mark is on screen
       // this frame: the model's own frustum decides that, not the mark's
@@ -8240,17 +8222,12 @@ export class EchoRenderer {
           // this draws no sprite over it; without one, the baked sprite is
           // the hull or structure (#834).
           //
-          // Either is drawn only while the track is live. A ghost is a
-          // last-known position, and a lit hull sitting on one would claim a
-          // present tense the Echo Layer never granted.
-          //
-          // The threat-red edge is drawn either way and is not decoration: a
-          // faction's livery can match the biome it is sitting in, and the
-          // stroke is what keeps the track readable when it does. Where the
-          // sprite stands, the outline gives up its *fill* so the two are not
-          // stacked (`SilhouetteStyle.fill`).
+          // Either is drawn only while the track is live; a ghost drew
+          // nothing above. No flat outline is drawn about either (#1993):
+          // a 2D stroke on the overlay reads off the model it rings at a low
+          // camera.
           if (contact.kind !== undefined && contact.faction !== undefined) {
-            const texture = live && !modelled ? hullTexture(contact.kind, contact.faction) : null;
+            const texture = !modelled ? hullTexture(contact.kind, contact.faction) : null;
             if (texture !== null) {
               const size = hullSpriteSizeM(contact.kind, contact.faction);
               const sprite = this.contactSymbols.sprite(id);
@@ -8263,25 +8240,9 @@ export class EchoRenderer {
               sprite.height = size.heightM;
               sprite.alpha = alpha;
             }
-            drawUnitSilhouette(
-              sg,
-              contact.kind,
-              contact.faction,
-              0,
-              0,
-              contact.heading ?? 0,
-              {
-                color,
-                accent: UI.threat,
-                alpha,
-                detail: false,
-                fill: texture === null && !modelled,
-              },
-              2 * inverseScale
-            );
           } else if (contact.structure !== undefined) {
             const texture =
-              live && !modelled && contact.faction !== undefined
+              !modelled && contact.faction !== undefined
                 ? structureTexture(contact.structure, contact.faction)
                 : null;
             if (texture !== null && contact.faction !== undefined) {
@@ -8295,21 +8256,6 @@ export class EchoRenderer {
               sprite.height = size.heightM;
               sprite.alpha = alpha;
             }
-            drawStructureSilhouette(
-              sg,
-              contact.structure,
-              0,
-              0,
-              structureStatsFor(contact.structure).radiusM,
-              {
-                color,
-                accent: UI.threat,
-                alpha,
-                detail: false,
-                fill: texture === null && !modelled,
-              },
-              2 * inverseScale
-            );
           } else if (contact.fauna !== undefined) {
             // The same shape as Tier 3, twice the dots, ghost or live: density
             // is what the Echo Layer knows, and the clock only dims it.
@@ -8433,20 +8379,6 @@ export class EchoRenderer {
     for (const [id, at] of this.brokeSilence) {
       if (now - at >= BREAK_SILENCE_FLASH_MS || !this.units.some((u) => u.id === id)) {
         this.brokeSilence.delete(id);
-      }
-    }
-
-    // The study's foot rings (docs/free-water-slice.md §9, "Vertical
-    // command"): every own hull's place on the command plane, in the navy's
-    // own ink, on the ring layer with the rest of rung 6's instruments. The
-    // plane follows the selection and the raised focus, both of which already
-    // repaint this layer.
-    const plane = this.studySlice ? this.commandPlaneM() : null;
-    if (plane !== null) {
-      const accent = FACTION_PALETTE[this.faction].accent;
-      for (const unit of this.units) {
-        const d = this.drawnPosition(unit);
-        this.drawFootRing(this.ringLayer, d.x, d.y, plane, accent, FOOT_RING_ALPHA);
       }
     }
 
@@ -10672,8 +10604,8 @@ export class EchoRenderer {
 
   /**
    * The command plane (verticalCommand.ts): the lead selected hull's depth,
-   * else a raised focus's depth, else none. Study only; a shipped map draws
-   * no foot rings and no section.
+   * else a raised focus's depth, else none. Study only; a shipped map draws no
+   * section.
    */
   private commandPlaneM(): number | null {
     if (!this.studySlice) return null;
@@ -10681,29 +10613,10 @@ export class EchoRenderer {
   }
 
   /**
-   * One foot ring: the command plane at a hull's plan position, so a hull on
-   * the plane wears its ring and one off it stands over or under it. No line
-   * runs from the hull to the ring (#1772); the side reads from where the
-   * hull stands against its ring, and on the section scope, so neither leans
-   * on hue (docs/ui-ux.md §11). One stroke a ring, so a test can name each by
-   * its radius.
-   */
-  private drawFootRing(
-    g: Graphics,
-    x: number,
-    y: number,
-    planeM: number,
-    color: number,
-    alpha: number
-  ): void {
-    const foot = this.project(x, y, planeM);
-    if (foot === null || !foot.visible) return;
-    g.circle(foot.x, foot.y, FOOT_RING_PX).stroke({ width: 1, color, alpha });
-  }
-
-  /**
    * Edge marks (§9): an earned contact outside the view marks the frame's
-   * edge, inset inside the world view between the top strip and the console,
+   * edge, except a hull or structure track gone to ghost, which shows nothing
+   * in the world view (#1993). The mark stands inset inside the world view
+   * between the top strip and the console,
    * and right of the depth ribbon while a selection draws it (§8). A Tier 3+
    * contact says ABOVE or BELOW with its metres to the plane, or its own
    * depth with no plane; a Tier 2 contact marks its bearing only, and is
@@ -10729,6 +10642,9 @@ export class EchoRenderer {
       const decayMs = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
       for (const { contact, lastSeenMs } of this.tracked.values()) {
         if (contact.tier === ResolutionTier.Silent || now - lastSeenMs > decayMs) continue;
+        // A ghosted hull or structure track shows nothing in the world view,
+        // its edge included (#1993), as `drawContacts` draws it nothing.
+        if (ghostedHullTrack(contact, now - lastSeenMs)) continue;
         const say = edgeMarkText(contact.tier, contact.depth, plane);
         if (!say.mark) continue;
         const earnedDepth =

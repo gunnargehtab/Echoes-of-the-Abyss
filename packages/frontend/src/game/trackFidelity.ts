@@ -22,11 +22,12 @@ import { PERSISTENCE, ResolutionTier } from '@echoes/shared';
 export const LIVE_TRACK_MS = PERSISTENCE.LIVE_TRACK_S * 1000;
 
 /**
- * - `sprite` — the hull's own art, stroked threat-red: its roster model in the
- *   conn view, or its baked sprite without one. A live Tier-4 track, and
- *   nothing else.
- * - `shape` — the flat resolved outline, filled. Every tier below Track, and a
- *   Track that has gone to ghost.
+ * - `sprite` — the hull's own art: its roster model in the conn view, or its
+ *   baked sprite without one. A live Tier-4 track, and nothing else.
+ * - `shape` — no art. Every tier below Track draws its tier's mark, and a
+ *   Track that has gone to ghost draws nothing in the world view when it is a
+ *   hull or structure (#1993, `ghostedHullTrack`); a creature keeps its dots
+ *   and ordnance its disc.
  */
 export type ContactFidelity = 'sprite' | 'shape';
 
@@ -46,7 +47,24 @@ export function contactFidelity(tier: ResolutionTier, ageMs: number): ContactFid
   if (tier < ResolutionTier.Track) return 'shape';
   // A ghost is a last-known position. A lit hull sitting on one would claim a
   // present tense the Echo Layer never granted (docs/ui-ux.md §4), so the
-  // sprite is what a *live* track earns and the outline is what survives it.
+  // sprite is what a *live* track earns, and nothing of it survives the ghost.
   if (ageMs > LIVE_TRACK_MS) return 'shape';
   return 'sprite';
+}
+
+/**
+ * Whether this contact is a hull or structure track gone to ghost: the one
+ * return the world view draws nothing for, edge marks included (#1993). Its
+ * model leaves with the live window, and the flat outline that once stood in
+ * for it read off the model at a low camera.
+ */
+export function ghostedHullTrack(
+  contact: { tier: ResolutionTier; kind?: unknown; structure?: unknown },
+  ageMs: number
+): boolean {
+  return (
+    contact.tier === ResolutionTier.Track &&
+    (contact.kind !== undefined || contact.structure !== undefined) &&
+    contactFidelity(contact.tier, ageMs) !== 'sprite'
+  );
 }
