@@ -239,7 +239,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
-import { contactFidelity } from './trackFidelity.ts';
+import { contactFidelity, ghostedHullTrack } from './trackFidelity.ts';
 import {
   TRACK_HIT_DOT_PX,
   TRACK_HIT_FLASH_ALPHA,
@@ -8063,13 +8063,9 @@ export class EchoRenderer {
       // A ghosted hull or structure track shows nothing in the world view
       // (#1993). Its model left with the live window, and the flat outline
       // that used to stand in for it read off the model at a low camera. The
-      // scope, the section and the edge marks still carry its last-known
-      // place, on the ghost clock.
-      if (
-        !live &&
-        contact.tier === ResolutionTier.Track &&
-        (contact.kind !== undefined || contact.structure !== undefined)
-      ) {
+      // north-up scope and the section still carry its last-known place, on
+      // the ghost clock; the edge marks do not (`drawEdgeMarks`).
+      if (ghostedHullTrack(contact, age)) {
         this.contactSymbols.acquire(id).visible = false;
         continue;
       }
@@ -8228,8 +8224,8 @@ export class EchoRenderer {
           //
           // Either is drawn only while the track is live; a ghost drew
           // nothing above. No flat outline is drawn about either (#1993):
-          // a 2D stroke on the command plane reads off the model it rings
-          // at a low camera.
+          // a 2D stroke on the overlay reads off the model it rings at a low
+          // camera.
           if (contact.kind !== undefined && contact.faction !== undefined) {
             const texture = !modelled ? hullTexture(contact.kind, contact.faction) : null;
             if (texture !== null) {
@@ -10644,6 +10640,9 @@ export class EchoRenderer {
       const decayMs = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
       for (const { contact, lastSeenMs } of this.tracked.values()) {
         if (contact.tier === ResolutionTier.Silent || now - lastSeenMs > decayMs) continue;
+        // A ghosted hull or structure track shows nothing in the world view,
+        // its edge included (#1993), as `drawContacts` draws it nothing.
+        if (ghostedHullTrack(contact, now - lastSeenMs)) continue;
         const say = edgeMarkText(contact.tier, contact.depth, plane);
         if (!say.mark) continue;
         const earnedDepth =

@@ -622,8 +622,8 @@ interface EntityHandle {
    * from and returns to (hullHit.ts). */
   restGlow: number;
   /** Whether the far-zoom readability factor applies. Own entities only: a
-   * track is drawn at true metres, as the chart's threat-red outline about
-   * it is (`hullDrawScale`), so the two never disagree about its size. */
+   * track is drawn at true metres (`hullDrawScale`), so its model agrees with
+   * the footprint the chart takes for it from the sprite's box. */
   scaled: boolean;
 }
 

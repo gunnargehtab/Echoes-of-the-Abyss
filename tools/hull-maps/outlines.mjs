@@ -3,9 +3,10 @@
  * committed as TypeScript — the second output of the model table, beside
  * the maps.
  *
- * HULL_OUTLINE in packages/frontend/src/game/silhouettes.ts is what a Tier-4
- * enemy TRACK renders under the Asymmetric Fidelity Law, so it has to stay a
- * cheap in-repo array for every kind: the runtime never reads a GLB. It used
+ * HULL_OUTLINE in packages/frontend/src/game/silhouettes.ts is the mask a
+ * kind without a model bakes its sprite from, and sets its beam, so it has
+ * to stay a cheap in-repo array for every kind: the runtime never reads a GLB.
+ * No track is drawn as its outline any more (#1993). It used
  * to be hand-drawn for all thirty-six, which meant a hull whose model had
  * been approved carried its plan shape twice — once in the model, once as
  * fractions typed out by eye — with nothing keeping the two in agreement.

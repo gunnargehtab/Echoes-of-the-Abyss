@@ -178,7 +178,7 @@ uses the documented procedural fallback. No hand-painted one-off sprites, no
 per-unit special-case rendering code, no "temporary" art that bypasses the shared bake.
 Vector primitives are legal in exactly three places, all deliberate: the loading fallback,
 enemy contacts still capped by the Asymmetric Fidelity Law (every tier below Track, and a
-Track gone to ghost — gate 5), and construction sites, which read as scaffolding on purpose
+ghosted creature's dots or ordnance's disc — gate 5), and construction sites, which read as scaffolding on purpose
 until commissioned.
 
 The same law covers the ground. An environment visual is either an approved `env-*` model

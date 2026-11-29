@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PERSISTENCE, ResolutionTier } from '@echoes/shared';
-import { contactFidelity, LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
+import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
 
 const GHOST_MS = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
 
@@ -56,8 +56,8 @@ describe('contact fidelity — the tier half of gate 5', () => {
   });
 
   it('leaves a stale Track a shape for the rest of its decay', () => {
-    // A ghost is drawn for 20 s and lit for none of it: the mark fades as a
-    // last-known position, never as a hull that is still there.
+    // A ghost is never lit: a creature's dots and ordnance's disc fade as a
+    // last-known position, and a hull or structure draws nothing (below).
     for (const age of AGES.filter((a) => a > LIVE_TRACK_MS)) {
       assert.equal(contactFidelity(ResolutionTier.Track, age), 'shape');
     }
@@ -69,5 +69,21 @@ describe('contact fidelity — the tier half of gate 5', () => {
     // one at or over the ghost decay would light every stale mark on the map.
     assert.ok(LIVE_TRACK_MS > 1000 / 5, 'longer than one Echo pass at ECHO_HZ 5');
     assert.ok(LIVE_TRACK_MS < GHOST_MS, 'shorter than the ghost decay');
+  });
+
+  it('names a ghosted hull or structure track, and nothing else, as drawn nothing (#1993)', () => {
+    const hull = { kind: 1 };
+    const structure = { structure: 1 };
+    for (const tier of TIERS) {
+      for (const age of AGES) {
+        const ghost = tier === ResolutionTier.Track && age > LIVE_TRACK_MS;
+        for (const fields of [hull, structure]) {
+          assert.equal(ghostedHullTrack({ tier, ...fields }, age), ghost, `${tier} at ${age} ms`);
+        }
+        // A creature keeps its dots and ordnance its disc on the ghost clock.
+        assert.equal(ghostedHullTrack({ tier, fauna: 1 } as { tier: ResolutionTier }, age), false);
+        assert.equal(ghostedHullTrack({ tier }, age), false);
+      }
+    }
   });
 });

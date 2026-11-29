@@ -119,8 +119,8 @@ export const HULL_OUTLINE: Record<UnitKind, number[][]> = {
  * colour-vision palette, because shape is what survives one.
  *
  * Drawn from Tier 3, where faction is first earned and the mark is otherwise
- * a dot in a colour, and at Tier 4 too: every navy sails the same hull
- * classes, so a track's model names the class and not the navy.
+ * a dot in a colour, and at Tier 4 too: a class several navies sail does not
+ * name the navy, so the glyph stays.
  */
 export function drawFactionGlyph(
   g: Graphics,
