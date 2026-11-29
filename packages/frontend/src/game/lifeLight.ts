@@ -14,6 +14,10 @@
  *   light with a direction, glint and all. The ground shadows it and so does
  *   a hull: a body is outside every hull's capsule, where a point on a hull
  *   is inside its own.
+ * - **A drifting lantern's glow** (lanternSpill.ts; #1861), where its loop
+ *   carries it within a bell's true-metre reach: the manta's pass under the
+ *   lanterns by the fleet, a fish through the river. The same wrapped wash
+ *   as a hull's (hullLight.ts), at a body's own share.
  *
  * It answers the light, never the hull: where a body swims is the fixture's
  * authored loop and the shared match time (freeWaterDecoration.ts), so a
@@ -29,6 +33,7 @@
 import type { MeshStandardMaterial } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { POOL_UNIFORMS } from './hullLight.ts';
+import { LANTERN_SPILL_GLSL, LANTERN_SPILL_UNIFORMS, NO_LANTERN } from './lanternSpill.ts';
 import { LIT_IRRADIANCE_GLSL } from './litGround.ts';
 import { SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
 
@@ -38,6 +43,7 @@ const glsl = (value: number): string => {
 };
 
 const { LID, POOL, POOL_REACH_M, BEAM } = HIGH_GRAPHICS.LIFE;
+const { SPILL } = HIGH_GRAPHICS.LIFE.JELLY;
 
 const VERTEX_HEAD = '\nvarying vec3 vLifeWorld;';
 
@@ -58,6 +64,7 @@ uniform vec2 uHullPoolMap;
 varying vec3 vLifeWorld;
 ${LIT_IRRADIANCE_GLSL}
 ${SEARCHLIGHT_GLSL}
+${LANTERN_SPILL_GLSL}
 // The world's light a face looking along \`facing\` takes at \`at\`, both in
 // the world's frame: a hull's own two terms (hullLight.ts), at a body's shares.
 vec3 echoesLifeLight( vec3 facing, vec3 at ) {
@@ -90,6 +97,24 @@ const FRAGMENT_LIGHT = `
     searchLight.visible = true;
     RE_Direct( searchLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
   }
+  // The lanterns this body passes (lanternSpill.ts; #1861): the manta under
+  // the bells by the fleet, a fish through the river, off the same table
+  // every client reads, in runs a sphere test opens. A body is no bell, so
+  // it skips none; the wash lands wrapped and with the water's own scatter,
+  // as a hull's does (hullLight.ts), or a matte wing would swallow it.
+  for ( int g = 0; g < ECHOES_LANTERN_GROUPS; g ++ ) {
+    if ( ! echoesSpillNear( g, vLifeWorld ) ) continue;
+    for ( int k = 0; k < ECHOES_LANTERN_GROUP; k ++ ) {
+      vec3 toBell;
+      vec3 spill = echoesLanternSpill( g * ECHOES_LANTERN_GROUP + k, vLifeWorld, ${glsl(NO_LANTERN)}, toBell );
+      if ( spill.r + spill.g + spill.b <= 0.0 ) continue;
+      vec3 spillDir = normalize( ( viewMatrix * vec4( toBell, 0.0 ) ).xyz );
+      float spillFacing = clamp( ( dot( geometryNormal, spillDir ) + ${glsl(SPILL.WRAP)} ) / ${glsl(1 + SPILL.WRAP)}, 0.0, 1.0 );
+      vec3 spillWash = spill * ( ${glsl(SPILL.BODY)} * spillFacing );
+      reflectedLight.directDiffuse += spillWash * BRDF_Lambert( material.diffuseColor );
+      reflectedLight.indirectDiffuse += spillWash * ${glsl(SPILL.THROUGH)};
+    }
+  }
 }`;
 
 /** The anchors the patch needs of three's standard program, vertex then fragment. */
@@ -116,7 +141,7 @@ export function patchLifeLight(shader: { vertexShader: string; fragmentShader: s
   );
 }
 
-const LIFE_LIGHT_KEY = ':life-light-1';
+const LIFE_LIGHT_KEY = ':life-light-2';
 
 /**
  * Light one body's material by the world. A material that emits is left as it
@@ -130,7 +155,7 @@ export function installLifeLight(material: MeshStandardMaterial): boolean {
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
-    Object.assign(shader.uniforms, POOL_UNIFORMS, SEARCHLIGHT_UNIFORMS);
+    Object.assign(shader.uniforms, POOL_UNIFORMS, SEARCHLIGHT_UNIFORMS, LANTERN_SPILL_UNIFORMS);
     patchLifeLight(shader);
   };
   material.customProgramCacheKey = () => `${key}${LIFE_LIGHT_KEY}`;

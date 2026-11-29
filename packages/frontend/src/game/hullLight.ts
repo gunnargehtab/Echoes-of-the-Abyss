@@ -28,6 +28,11 @@
  *   hull's shadow on a hull"). Its own never does: each instance carries its
  *   id among the casters (`CASTER_ATTRIBUTE`, written by rosterBatches.ts),
  *   and a point whose own model is the nearest the lamp is lit.
+ * - **A drifting lantern's glow** (lanternSpill.ts; #1861), where the hull
+ *   passes within its true-metre reach: wrapped past the terminator through
+ *   the surface's own response, with the water's own scatter at the skin, at
+ *   the hull's own share. The fleet at rest is 70 true metres under the
+ *   deepest lantern and takes nothing.
  * Neither is colour of the hull's: `diffuseColor` is never written, so hue
  * stays the faction's ink and the register stays `CLADDING_CEILING`'s
  * (gate 4). A lamp is refused outright and stays on the canvas, so its light
@@ -45,6 +50,7 @@
  */
 import { DataTexture, Vector2, type MeshStandardMaterial, type Texture } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
+import { LANTERN_SPILL_GLSL, LANTERN_SPILL_UNIFORMS, NO_LANTERN } from './lanternSpill.ts';
 import { LIT_IRRADIANCE_GLSL } from './litGround.ts';
 import { CASTER_ATTRIBUTE } from './searchlightCast.ts';
 import { NO_CASTER, SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
@@ -110,6 +116,7 @@ const VERTEX_BODY = `
 
 const { LID, POOL, POOL_REACH_M } = HIGH_GRAPHICS.HULL_LIGHT;
 const BEAM = HIGH_GRAPHICS.SEARCHLIGHT.HULL;
+const { SPILL } = HIGH_GRAPHICS.LIFE.JELLY;
 
 const FRAGMENT_HEAD = `
 uniform sampler2D uHullPools;
@@ -118,6 +125,7 @@ varying vec3 vHullWorld;
 varying float vHullSelf;
 ${LIT_IRRADIANCE_GLSL}
 ${SEARCHLIGHT_GLSL}
+${LANTERN_SPILL_GLSL}
 // The world's light a face looking along \`facing\` takes at \`at\`, both in
 // the world's frame.
 vec3 echoesHullLight( vec3 facing, vec3 at ) {
@@ -158,6 +166,26 @@ const FRAGMENT_LIGHT = `
     searchLight.visible = true;
     RE_Direct( searchLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
   }
+  // The lanterns this hull passes (lanternSpill.ts; #1861): the same table
+  // every client reads, in runs of slots a sphere test opens, so a fragment
+  // prices only the bells that could reach it. A hull is no bell, so it
+  // skips none. The ink is dark and a bell is often behind the plate, so the
+  // wash lands twice: through the surface's own response, wrapped past the
+  // terminator, and as the water's own scatter at the skin — never
+  // multiplied by the ink, or a plain keel would swallow it whole.
+  for ( int g = 0; g < ECHOES_LANTERN_GROUPS; g ++ ) {
+    if ( ! echoesSpillNear( g, vHullWorld ) ) continue;
+    for ( int k = 0; k < ECHOES_LANTERN_GROUP; k ++ ) {
+      vec3 toBell;
+      vec3 spill = echoesLanternSpill( g * ECHOES_LANTERN_GROUP + k, vHullWorld, ${glsl(NO_LANTERN)}, toBell );
+      if ( spill.r + spill.g + spill.b <= 0.0 ) continue;
+      vec3 spillDir = normalize( ( viewMatrix * vec4( toBell, 0.0 ) ).xyz );
+      float spillFacing = clamp( ( dot( geometryNormal, spillDir ) + ${glsl(SPILL.WRAP)} ) / ${glsl(1 + SPILL.WRAP)}, 0.0, 1.0 );
+      vec3 spillWash = spill * ( ${glsl(SPILL.HULL)} * spillFacing );
+      reflectedLight.directDiffuse += spillWash * BRDF_Lambert( material.diffuseColor );
+      reflectedLight.indirectDiffuse += spillWash * ${glsl(SPILL.THROUGH)};
+    }
+  }
 }`;
 
 /** The anchors the patch needs of three's standard program, vertex then fragment. */
@@ -184,7 +212,7 @@ export function patchHullLight(shader: { vertexShader: string; fragmentShader: s
   );
 }
 
-const HULL_LIGHT_KEY = ':hull-light-4';
+const HULL_LIGHT_KEY = ':hull-light-5';
 
 /**
  * Light one cladding material by the world. A lamp is left as it is. Chained
@@ -199,7 +227,7 @@ export function installHullLight(material: MeshStandardMaterial): boolean {
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
-    Object.assign(shader.uniforms, UNIFORMS, SEARCHLIGHT_UNIFORMS);
+    Object.assign(shader.uniforms, UNIFORMS, SEARCHLIGHT_UNIFORMS, LANTERN_SPILL_UNIFORMS);
     patchHullLight(shader);
   };
   material.customProgramCacheKey = () => `${key}${HULL_LIGHT_KEY}`;

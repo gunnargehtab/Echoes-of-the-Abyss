@@ -171,6 +171,20 @@ describe('a jelly is a lantern (#1837)', () => {
     assert.ok(shader.fragmentShader.includes('abs( dot( normalize( vJellyN )'));
     assert.match(shader.fragmentShader, /jellyWave = uJellyMoves \* /);
     assert.match(shader.fragmentShader, /diffuseColor\.rgb \*= \( uJellySkin\.x /);
+    // A neighbouring lantern's light, by where the skin stands and never its
+    // own bell's (#1861): a slot's index is an instance id, each carries its
+    // own to skip it, and the wash lands after the skin's own pattern, not
+    // inside it.
+    assert.match(shader.vertexShader, /vJellySelf = float\( gl_InstanceID \);/);
+    assert.match(shader.fragmentShader, /echoesSpillNear\( g, vJellyW \)/);
+    assert.match(
+      shader.fragmentShader,
+      /echoesLanternSpill\( g \* ECHOES_LANTERN_GROUP \+ k, vJellyW, vJellySelf/
+    );
+    assert.ok(
+      shader.fragmentShader.indexOf('jellySpill') >
+        shader.fragmentShader.indexOf('diffuseColor.rgb *= ( uJellySkin.x')
+    );
   });
 
   it('gives the bell its edge, canals and lip, and the lobes a plain light', () => {

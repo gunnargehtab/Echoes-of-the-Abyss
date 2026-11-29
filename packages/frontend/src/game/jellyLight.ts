@@ -26,6 +26,12 @@
  * strand's root stays on the lip and the wave leaves the bell where it
  * enters the strands. Reduced motion holds all three.
  *
+ * A membrane also takes a *neighbouring* lantern's light (lanternSpill.ts;
+ * #1861), by where its skin stands and not which way it faces — a thin lit
+ * skin is lit through as much as on — and never its own bell's, which is the
+ * skin's own glow already: a slot's index is its bell's instance id, so each
+ * instance skips its own, and a lone lantern is exactly what it was.
+ *
  * TUNABLE until a frame of this step is accepted: `HIGH_GRAPHICS.LIFE.JELLY`
  * in packages/shared/src/constants.ts.
  */
@@ -45,9 +51,10 @@ import {
 } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HIGH_GRAPHICS } from '@echoes/shared';
+import { LANTERN_SPILL_GLSL, LANTERN_SPILL_UNIFORMS } from './lanternSpill.ts';
 import { JELLY_LANTERN } from './palette.ts';
 
-const { BELL, STRANDS, HALO, SWIM, PULSE, STAGGER_S, FAR } = HIGH_GRAPHICS.LIFE.JELLY;
+const { BELL, STRANDS, HALO, SWIM, PULSE, STAGGER_S, FAR, SPILL } = HIGH_GRAPHICS.LIFE.JELLY;
 const { LANTERN } = HIGH_GRAPHICS.LIFE.GLOW;
 
 /** What a membrane's program reads of its jelly; one object a template, driven by the layer. */
@@ -133,6 +140,8 @@ const SHARED = [
   'varying vec3 vJellyN;',
   'varying vec3 vJellyV;',
   'varying vec3 vJellyP;',
+  'varying vec3 vJellyW;',
+  'varying float vJellySelf;',
   'varying float vJellyClock;',
 ].join('\n');
 
@@ -158,6 +167,14 @@ export function patchJellyMembrane(shader: { vertexShader: string; fragmentShade
         'float jellyBelow = clamp( ( uJellyShape.y - transformed.y ) / max( 1e-3, uJellyShape.y - uJellyShape.x ), 0.0, 1.0 );',
         `transformed.xz *= 1.0 - ${glsl(SWIM.SQUEEZE)} * uJellyMoves * jellyBeat * jellyBeat * jellyBelow * jellyBelow;`,
         'vJellyP = position;',
+        // Where the skin stands in the drawn world, and which jelly it is,
+        // for a neighbouring lantern's light (lanternSpill.ts).
+        'vec4 jellyWorld = vec4( transformed, 1.0 );',
+        '#ifdef USE_INSTANCING',
+        '  jellyWorld = instanceMatrix * jellyWorld;',
+        '#endif',
+        'vJellyW = ( modelMatrix * jellyWorld ).xyz;',
+        'vJellySelf = float( gl_InstanceID );',
         'vec3 jellyN = normal;',
         '#ifdef USE_INSTANCING',
         '  jellyN = mat3( instanceMatrix ) * jellyN;',
@@ -167,7 +184,7 @@ export function patchJellyMembrane(shader: { vertexShader: string; fragmentShade
     )
     .replace(vProject, `${vProject}\nvJellyV = - mvPosition.xyz;`);
   shader.fragmentShader = shader.fragmentShader
-    .replace(fCommon, `${fCommon}\n${SHARED}\nuniform vec4 uJellySkin;`)
+    .replace(fCommon, `${fCommon}\n${SHARED}\nuniform vec4 uJellySkin;\n${LANTERN_SPILL_GLSL}`)
     .replace(
       fColor,
       [
@@ -186,6 +203,20 @@ export function patchJellyMembrane(shader: { vertexShader: string; fragmentShade
         'float jellyWave = uJellyMoves * vJellyGain * exp( - jellyOff * jellyOff );',
         // x: a face square to the eye. y: its edge. z: a canal. w: the lip.
         'diffuseColor.rgb *= ( uJellySkin.x + uJellySkin.y * jellyRim + uJellySkin.z * jellyRib + uJellySkin.w * jellyLip ) * ( 1.0 + jellyWave );',
+        // A neighbouring lantern's light on this skin (lanternSpill.ts;
+        // #1861), after the skin's own pattern so it washes over it: by
+        // where the skin stands, not which way it faces — a thin lit skin is
+        // lit through as much as on — and never its own bell's, its slot's
+        // index being its own instance id.
+        'vec3 jellySpillTo;',
+        'vec3 jellySpill = vec3( 0.0 );',
+        'for ( int g = 0; g < ECHOES_LANTERN_GROUPS; g ++ ) {',
+        '  if ( ! echoesSpillNear( g, vJellyW ) ) continue;',
+        '  for ( int k = 0; k < ECHOES_LANTERN_GROUP; k ++ ) {',
+        '    jellySpill += echoesLanternSpill( g * ECHOES_LANTERN_GROUP + k, vJellyW, vJellySelf, jellySpillTo );',
+        '  }',
+        '}',
+        `diffuseColor.rgb += jellySpill * ${glsl(SPILL.MEMBRANE)};`,
       ].join('\n')
     );
 }
@@ -232,10 +263,12 @@ export function jellyMembrane(part: 'bell' | 'core', uniforms: JellyUniforms): M
   });
   material.name = `jelly_${part}`;
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms, { uJellySkin: { value: skin } });
+    Object.assign(shader.uniforms, uniforms, LANTERN_SPILL_UNIFORMS, {
+      uJellySkin: { value: skin },
+    });
     patchJellyMembrane(shader);
   };
-  material.customProgramCacheKey = () => 'jelly-membrane-2';
+  material.customProgramCacheKey = () => 'jelly-membrane-3';
   // Blended, and still the world pass's (PerspectiveView `enterWorldLayer`).
   material.userData.worldLayer = true;
   return material;

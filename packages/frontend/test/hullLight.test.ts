@@ -35,6 +35,7 @@ import {
   setHullPools,
   takesHullLight,
 } from '../src/game/hullLight.ts';
+import { LANTERN_SPILL_UNIFORMS } from '../src/game/lanternSpill.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { buildTemplate, instantiate, type Template } from '../src/game/rosterModels.ts';
@@ -231,7 +232,7 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     };
     skin.customProgramCacheKey = () => 'earlier';
     assert.equal(installHullLight(skin), true);
-    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-4');
+    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-5');
     const shader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: ShaderLib.physical.vertexShader,
@@ -239,6 +240,8 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     };
     skin.onBeforeCompile(shader as never, null as never);
     assert.equal(earlier, 1, 'the earlier hook did not run');
+    // The lanterns' uniforms are the page's one set, as the pools' are.
+    assert.equal(shader.uniforms.uSpillAt, LANTERN_SPILL_UNIFORMS.uSpillAt);
     // The pools are a view's and a template is the page's: one pair of
     // uniforms, which the view about to draw writes.
     const pools = new Texture();
@@ -263,6 +266,17 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     // Added to the rig's indirect light, and to what a face mirrors.
     assert.match(shader.fragmentShader, /irradiance \+= echoesHullLight\(/);
     assert.match(shader.fragmentShader, /radiance \+= echoesHullLight\(/);
+    // A lantern the hull passes lights it off the one table every client
+    // reads, behind a sphere test a run at a time, and a hull is no bell, so
+    // it skips none (#1861). The wash lands wrapped, and with the water's
+    // own scatter never multiplied by the ink.
+    assert.match(shader.fragmentShader, /echoesSpillNear\( g, vHullWorld \)/);
+    assert.match(
+      shader.fragmentShader,
+      /echoesLanternSpill\( g \* ECHOES_LANTERN_GROUP \+ k, vHullWorld/
+    );
+    assert.ok(shader.fragmentShader.includes('#define ECHOES_LANTERN_SPILL'));
+    assert.match(shader.fragmentShader, /reflectedLight\.indirectDiffuse \+= spillWash \*/);
     // The Lid's glow is the ground's own function of it, and the pools are
     // taken by the height over the ground the texture holds beside them.
     assert.match(shader.fragmentShader, /echoesLitIrradiance\( facing, at\.y \)/);
