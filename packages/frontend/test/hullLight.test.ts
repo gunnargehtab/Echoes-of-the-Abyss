@@ -14,6 +14,7 @@ import {
   BoxGeometry,
   DataUtils,
   Group,
+  type InstancedMesh,
   Material,
   Mesh,
   MeshStandardMaterial,
@@ -27,6 +28,7 @@ import { Faction, HIGH_GRAPHICS, UnitKind } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import {
+  HULL_ATTRIBUTE,
   HULL_LIGHT_ANCHORS,
   hullPools,
   installHullLight,
@@ -37,6 +39,7 @@ import {
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { buildTemplate, instantiate, type Template } from '../src/game/rosterModels.ts';
+import { NO_HULL } from '../src/game/searchlights.ts';
 import { poolTexture, worldLightsOf } from '../src/game/worldLights.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
 
@@ -143,6 +146,56 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     low.dispose();
   });
 
+  it('tells each hull’s cladding which hull it is on, and Low’s nothing (#1928)', () => {
+    // A beam's shadow passes over the capsule of the hull a point is on, so
+    // the cladding carries its hull's id, an instance at a time.
+    const built = template(true);
+    const batches = new RosterBatches();
+    const models = [7, 9, NO_HULL].map((id) => {
+      const model = instantiate(built);
+      assert.equal(model.hull, NO_HULL, 'no hull until the view names one');
+      model.hull = id;
+      batches.attach(model);
+      return model;
+    });
+    const parts = batches.group.children as InstancedMesh[];
+    const ids = (part: InstancedMesh) => {
+      const held = part.geometry.getAttribute(HULL_ATTRIBUTE);
+      return Array.from({ length: part.count }, (_, i) => held.getX(i));
+    };
+    const clad = parts.filter((part) => takesHullLight(part.material as MeshStandardMaterial));
+    assert.equal(clad.length, 2);
+    for (const part of clad) assert.deepEqual(ids(part), [7, 9, NO_HULL]);
+    for (const part of parts.filter((p) => !clad.includes(p))) {
+      assert.equal(part.geometry.hasAttribute(HULL_ATTRIBUTE), false, 'a lamp reads none');
+    }
+    // The drawn range stays dense, and the id moves with its hull.
+    batches.detach(models[0]!);
+    for (const part of clad) assert.deepEqual(ids(part), [NO_HULL, 9]);
+    // The template's own buffers are shared and never written.
+    built.root.traverse((o) => {
+      if (o instanceof Mesh) assert.equal(o.geometry.hasAttribute(HULL_ATTRIBUTE), false);
+    });
+    batches.dispose();
+
+    // Low's template has no cladding of the world's, so it carries no id and
+    // draws from the template's own geometry, as it always has.
+    const low = new RosterBatches();
+    const plain = template(false);
+    low.attach(instantiate(plain));
+    const geometries: unknown[] = [];
+    plain.root.traverse((o) => {
+      if (o instanceof Mesh) geometries.push(o.geometry);
+    });
+    for (const part of low.group.children as InstancedMesh[]) {
+      assert.equal(part.geometry.hasAttribute(HULL_ATTRIBUTE), false);
+      if (!part.geometry.hasAttribute('instanceGlow')) {
+        assert.ok(geometries.includes(part.geometry), 'Low draws the template’s own geometry');
+      }
+    }
+    low.dispose();
+  });
+
   it('refuses a lamp, and chains onto the hook a material already carries', () => {
     const lamp = new MeshStandardMaterial({ emissive: 0x7dff6a });
     assert.equal(installHullLight(lamp), false);
@@ -155,7 +208,7 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     };
     skin.customProgramCacheKey = () => 'earlier';
     assert.equal(installHullLight(skin), true);
-    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-2');
+    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-3');
     const shader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: ShaderLib.physical.vertexShader,

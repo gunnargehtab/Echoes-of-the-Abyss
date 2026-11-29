@@ -23,8 +23,11 @@
  * - **Another own hull's searchlight** (searchlights.ts), where a beam
  *   crosses the hull: a light with a direction, so it goes through three's
  *   own direct term and a face takes it by where the beam comes from, glint
- *   and all. The ground's shadow falls on it; a hull's own does not, since a
- *   point on a hull is inside the capsule that stands for one.
+ *   and all. The ground's shadow falls on it, and so does every other own
+ *   hull's (#1928; docs/art-direction.md, "A hull's shadow on a hull"). Its
+ *   own never does, since a point on a hull is inside the capsule that
+ *   stands for one: each instance carries its hull's id (`HULL_ATTRIBUTE`,
+ *   written by rosterBatches.ts) and passes that capsule over.
  * Neither is colour of the hull's: `diffuseColor` is never written, so hue
  * stays the faction's ink and the register stays `CLADDING_CEILING`'s
  * (gate 4). A lamp is refused outright and stays on the canvas, so its light
@@ -43,7 +46,7 @@
 import { DataTexture, Vector2, type MeshStandardMaterial, type Texture } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { LIT_IRRADIANCE_GLSL } from './litGround.ts';
-import { SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
+import { NO_HULL, SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
 
 const glsl = (value: number): string => {
   const text = value.toFixed(6);
@@ -81,7 +84,19 @@ export function hullPools(): Texture {
   return UNIFORMS.uHullPools.value;
 }
 
-const VERTEX_HEAD = '\nvarying vec3 vHullWorld;';
+/**
+ * The per-instance attribute a hull's cladding knows itself by: its hull's
+ * id, as `SearchlightOccluder.hull` names it, or `NO_HULL` for a structure.
+ * The batch that draws the cladding writes it (rosterBatches.ts).
+ */
+export const HULL_ATTRIBUTE = 'instanceHull';
+
+const VERTEX_HEAD = `
+#ifdef USE_INSTANCING
+attribute float ${HULL_ATTRIBUTE};
+#endif
+varying vec3 vHullWorld;
+varying float vHullSelf;`;
 
 // A hull is drawn instanced (rosterBatches.ts), and its place is its own
 // instance's.
@@ -92,6 +107,11 @@ const VERTEX_BODY = `
     hullAt = instanceMatrix * hullAt;
   #endif
   vHullWorld = ( modelMatrix * hullAt ).xyz;
+  // A model drawn alone is no hull in the occluders' list.
+  vHullSelf = ${glsl(NO_HULL)};
+  #ifdef USE_INSTANCING
+    vHullSelf = ${HULL_ATTRIBUTE};
+  #endif
 }`;
 
 const { LID, POOL, POOL_REACH_M } = HIGH_GRAPHICS.HULL_LIGHT;
@@ -101,6 +121,7 @@ const FRAGMENT_HEAD = `
 uniform sampler2D uHullPools;
 uniform vec2 uHullPoolMap;
 varying vec3 vHullWorld;
+varying float vHullSelf;
 ${LIT_IRRADIANCE_GLSL}
 ${SEARCHLIGHT_GLSL}
 // The world's light a face looking along \`facing\` takes at \`at\`, both in
@@ -134,8 +155,12 @@ const FRAGMENT_LIGHT = `
     vec3 toLamp;
     vec3 beam = echoesSearchBeam( i, vHullWorld, toLamp );
     if ( beam.r + beam.g + beam.b <= 0.0 ) continue;
+    // Another own hull in the way, asked before the ground: it is the
+    // cheaper of the two, and a face in a hull's shadow reads no height.
+    float hullOpen = echoesSearchHullsBut( i, vHullWorld, vHullSelf );
+    if ( hullOpen <= 0.0 ) continue;
     IncidentLight searchLight;
-    searchLight.color = beam * ( ${glsl(BEAM)} * echoesSearchGround( vHullWorld, uSearchAt[ i ].xyz ) );
+    searchLight.color = beam * ( ${glsl(BEAM)} * hullOpen * echoesSearchGround( vHullWorld, uSearchAt[ i ].xyz ) );
     searchLight.direction = normalize( ( viewMatrix * vec4( toLamp, 0.0 ) ).xyz );
     searchLight.visible = true;
     RE_Direct( searchLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
@@ -166,7 +191,7 @@ export function patchHullLight(shader: { vertexShader: string; fragmentShader: s
   );
 }
 
-const HULL_LIGHT_KEY = ':hull-light-2';
+const HULL_LIGHT_KEY = ':hull-light-3';
 
 /**
  * Light one cladding material by the world. A lamp is left as it is. Chained

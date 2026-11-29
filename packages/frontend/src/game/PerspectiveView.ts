@@ -196,6 +196,7 @@ import {
   groundHeightTexture,
   hullLamps,
   NO_GROUND,
+  NO_HULL,
   searchlightCount,
   searchlightsOf,
   setSearchlights,
@@ -5219,6 +5220,9 @@ export class PerspectiveView {
         if (handle.model !== null) this.models.detach(handle.model);
         handle.model = instance;
         handle.modelKey = modelKey;
+        // An own hull's cladding knows itself among the searchlights'
+        // occluders by this id, the one `aimSearchlights` lists it under.
+        instance.hull = handles === this.unitHandles ? id : NO_HULL;
         this.models.attach(instance);
         this.sceneGrew = true;
       }

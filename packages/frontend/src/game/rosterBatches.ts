@@ -13,7 +13,9 @@
  * view moves and this class reads, and its meshes, never drawn, stay where the
  * lamp halo, the lamp reading and the Dream Loop look for its lamps. What it no
  * longer owns is a lamp material: gate 3 still dims each hull's lamps by its
- * own live SIG, as the `instanceGlow` attribute (modelLighting.ts).
+ * own live SIG, as the `instanceGlow` attribute (modelLighting.ts). The High
+ * quality's cladding carries one more, the id of the hull it is on, so a
+ * searchlight's shadow passes over the hull's own capsule (hullLight.ts, #1928).
  *
  * A batch's bounds are recomputed after any of its slots moves, so a kind with
  * nothing on screen is still culled whole. The props and the ordnance turn
@@ -33,8 +35,10 @@ import {
   type Object3D,
 } from 'three';
 import { WORLD_LAYER } from './highFrame.ts';
+import { HULL_ATTRIBUTE } from './hullLight.ts';
 import { markLamp } from './lampHaloPass.ts';
 import type { RosterModelInstance, Template } from './rosterModels.ts';
+import { NO_HULL } from './searchlights.ts';
 
 /** Slots a batch starts with; it doubles when a kind outgrows them. */
 const FIRST_CAPACITY = 4;
@@ -50,6 +54,8 @@ interface Part {
   readonly lit: boolean;
   /** Whether it is cladding the High world pass draws (`Template.world`). */
   readonly world: boolean;
+  /** Whether its geometry is this batch's own shell over the template's buffers. */
+  readonly shell: boolean;
 }
 
 /**
@@ -79,6 +85,11 @@ class Batch {
   private frames: Frame[] = [];
   /** Each instance's gate-3 factor, which every lamp part reads; null without a lamp. */
   private glow: InstancedBufferAttribute | null = null;
+  /**
+   * Each instance's hull, which every part with the High quality's cladding
+   * reads (`HULL_ATTRIBUTE`); null on Low's template, which has none.
+   */
+  private hulls: InstancedBufferAttribute | null = null;
   private capacity = FIRST_CAPACITY;
   private readonly materials: Map<Material, Material>;
 
@@ -158,6 +169,12 @@ class Batch {
       glow.addUpdateRange(index, 1);
       glow.needsUpdate = true;
     }
+    const hulls = this.hulls;
+    if (hulls !== null && hulls.getX(index) !== instance.hull) {
+      hulls.setX(index, instance.hull);
+      hulls.addUpdateRange(index, 1);
+      hulls.needsUpdate = true;
+    }
   }
 
   /** Whether a frame with a world pass draws this batch (`RosterBatches.setWorldPass`). */
@@ -191,9 +208,23 @@ class Batch {
       const drawn = materials.map((m) => this.materials.get(m) ?? m);
       const lit = materials.some((m) => this.materials.has(m));
       let geometry = child.geometry as BufferGeometry;
+      // Cladding the world's light is patched into, wherever it draws: a part
+      // that mixes it with a lamp stays on the canvas and still runs the patch.
+      const clad = materials.some((m) => this.template.world.has(m));
+      // The template's buffers, shared, and this batch's own beside them.
+      const shell = lit || clad;
+      if (shell) geometry = shareBuffers(geometry);
+      if (clad) {
+        if (this.hulls === null) {
+          this.hulls = new InstancedBufferAttribute(
+            new Float32Array(this.capacity).fill(NO_HULL),
+            1
+          );
+          this.hulls.setUsage(DynamicDrawUsage);
+        }
+        geometry.setAttribute(HULL_ATTRIBUTE, this.hulls);
+      }
       if (lit) {
-        // The template's buffers, shared, and this batch's glow beside them.
-        geometry = shareBuffers(geometry);
         if (this.glow === null) {
           this.glow = new InstancedBufferAttribute(new Float32Array(this.capacity).fill(1), 1);
           this.glow.setUsage(DynamicDrawUsage);
@@ -214,7 +245,7 @@ class Batch {
       // none, so every part of it stays where it was.
       const world = !lit && materials.every((m) => this.template.world.has(m));
       layer(mesh, world && this.worldPass);
-      this.parts.push({ mesh, frame, lit, world });
+      this.parts.push({ mesh, frame, lit, world, shell });
       this.group.add(mesh);
     });
     for (let i = 0; i < this.instances.length; i++) this.write(i);
@@ -222,6 +253,7 @@ class Batch {
     // ranges of their own; left, they would ride along with the next upload.
     for (const { matrices } of this.frames) matrices.clearUpdateRanges();
     this.glow?.clearUpdateRanges();
+    this.hulls?.clearUpdateRanges();
     this.setCount();
   }
 
@@ -247,15 +279,16 @@ class Batch {
   }
 
   private clear(): void {
-    for (const { mesh, lit } of this.parts) {
+    for (const { mesh, shell } of this.parts) {
       this.group.remove(mesh);
       mesh.dispose();
-      if (lit) {
-        // Only the glow is this batch's: let go of the shared buffers first,
-        // or disposing the geometry would delete them under the template.
+      if (shell) {
+        // Only the glow and the hulls are this batch's: let go of the shared
+        // buffers first, or disposing the geometry would delete them under
+        // the template.
         const geometry = mesh.geometry;
         for (const name of Object.keys(geometry.attributes)) {
-          if (name !== 'instanceGlow') geometry.deleteAttribute(name);
+          if (name !== 'instanceGlow' && name !== HULL_ATTRIBUTE) geometry.deleteAttribute(name);
         }
         geometry.setIndex(null);
         geometry.dispose();
@@ -264,6 +297,7 @@ class Batch {
     this.parts = [];
     this.frames = [];
     this.glow = null;
+    this.hulls = null;
   }
 }
 

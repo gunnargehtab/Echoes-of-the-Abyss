@@ -363,7 +363,7 @@ export const SEARCHLIGHT_UNIFORMS = {
   uSearchHullCount: { value: 0 },
   /** xyz the stern end of a hull's keel line; w the capsule's radius. */
   uSearchHullA: { value: vectors(SPEC.OCCLUDERS) },
-  /** xyz the bow end. */
+  /** xyz the bow end; w the hull's id, which a hull's own cladding knows itself by. */
   uSearchHullB: { value: vectors(SPEC.OCCLUDERS) },
   tSearchGround: { value: NO_GROUND as Texture },
   uSearchMap: { value: new Vector2(1, 1) },
@@ -396,7 +396,7 @@ export function setSearchlights(
   for (let i = 0; i < hulls; i++) {
     const o = occluders[i]!;
     u.uSearchHullA.value[i]!.set(o.ax, o.ay, o.az, o.radiusM);
-    u.uSearchHullB.value[i]!.set(o.bx, o.by, o.bz, 0);
+    u.uSearchHullB.value[i]!.set(o.bx, o.by, o.bz, o.hull);
   }
   u.tSearchGround.value = ground ?? NO_GROUND;
   u.uSearchMap.value.set(widthM, heightM);
@@ -459,6 +459,9 @@ export function groundShade(
   return open;
 }
 
+/** No hull: the `self` of a point that is on none (`hullShade`), and of the shader's. */
+export const NO_HULL = -1;
+
 /**
  * What the hulls leave of a beam at `at`: the shader's own test. How near
  * the line from the point to the lamp passes each hull's keel line, against
@@ -466,12 +469,18 @@ export function groundShade(
  * over: it stands outside every cone of its own (`searchlightsOf`), and a
  * mast lamp stands inside a finned hull's capsule, which would otherwise
  * shadow the whole beam.
+ *
+ * `self` is the hull the point is on, when it is on one (#1928). It is passed
+ * over too, since a point on a hull stands inside the capsule that stands for
+ * that hull: a hull is shadowed by every other own hull and never by itself,
+ * and the faces it turns from a lamp are dark by where they look.
  */
 export function hullShade(
   occluders: readonly SearchlightOccluder[],
   own: number,
   at: Point,
-  lamp: Point
+  lamp: Point,
+  self: number = NO_HULL
 ): number {
   const d1 = { x: lamp.x - at.x, y: lamp.y - at.y, z: lamp.z - at.z };
   const dot = (p: Point, q: Point): number => p.x * q.x + p.y * q.y + p.z * q.z;
@@ -479,7 +488,7 @@ export function hullShade(
   const a = dot(d1, d1);
   let open = 1;
   for (const hull of occluders) {
-    if (hull.hull === own) continue;
+    if (hull.hull === own || hull.hull === self) continue;
     const d2 = { x: hull.bx - hull.ax, y: hull.by - hull.ay, z: hull.bz - hull.az };
     const r = { x: at.x - hull.ax, y: at.y - hull.ay, z: at.z - hull.az };
     const e = dot(d2, d2);
@@ -554,8 +563,10 @@ export const SEARCHLIGHT_GLSL = [
   // its keel line, against half its beam. The beam's own hull is passed
   // over, and not as a shortcut: it stands outside every cone of its own
   // (searchlightsOf), and a mast lamp stands inside a finned hull's capsule,
-  // which would otherwise shadow the whole beam.
-  'float echoesSearchHulls( int i, vec3 at ) {',
+  // which would otherwise shadow the whole beam. `self` is the id of the hull
+  // the point is on, or `NO_HULL`: a hull's cladding passes its own capsule
+  // over, which it stands inside, and every other own hull shadows it (#1928).
+  'float echoesSearchHullsBut( int i, vec3 at, float self ) {',
   '  vec3 lamp = uSearchAt[ i ].xyz;',
   '  int own = int( uSearchAim[ i ].w );',
   '  vec3 d1 = lamp - at;',
@@ -564,6 +575,8 @@ export const SEARCHLIGHT_GLSL = [
   '  for ( int h = 0; h < ECHOES_SEARCH_HULLS; h ++ ) {',
   '    if ( h >= uSearchHullCount ) break;',
   '    if ( h == own ) continue;',
+  // An id is a whole number a varying carried here, so it is matched by half.
+  '    if ( abs( uSearchHullB[ h ].w - self ) < 0.5 ) continue;',
   '    vec3 stern = uSearchHullA[ h ].xyz;',
   '    vec3 d2 = uSearchHullB[ h ].xyz - stern;',
   '    vec3 r = at - stern;',
@@ -580,6 +593,9 @@ export const SEARCHLIGHT_GLSL = [
   `    open = min( open, smoothstep( radius * ${glsl(SPEC.SHADOW.HULL_EDGE[0])}, radius * ${glsl(SPEC.SHADOW.HULL_EDGE[1])}, gap ) );`,
   '  }',
   '  return open;',
+  '}',
+  'float echoesSearchHulls( int i, vec3 at ) {',
+  `  return echoesSearchHullsBut( i, at, ${glsl(NO_HULL)} );`,
   '}',
   'float echoesSearchShade( int i, vec3 at ) {',
   '  return echoesSearchGround( at, uSearchAt[ i ].xyz ) * echoesSearchHulls( i, at );',

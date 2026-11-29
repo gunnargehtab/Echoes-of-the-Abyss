@@ -10,6 +10,10 @@
  * beam from each lamp"): the count a class, which docs/asset-prompts-3d.md
  * writes first, where each lamp hangs and looks, and how a frame's six are
  * shared.
+ *
+ * The describe between them is a hull's shadow on another hull (#1928; "A
+ * hull's shadow on a hull"): which hulls stand in a beam's way of a point on
+ * a hull, and which two never do. The frames are docs/screenshots/issue-1928/.
  */
 
 import assert from 'node:assert/strict';
@@ -29,6 +33,7 @@ import {
   hullLamps,
   hullShade,
   NO_GROUND,
+  NO_HULL,
   SEARCHLIGHT_GLSL,
   SEARCHLIGHT_UNIFORMS,
   searchlightCount,
@@ -260,10 +265,119 @@ describe("an own hull's searchlight", () => {
       shader.fragmentShader.indexOf('RE_Direct( searchLight') >
         shader.fragmentShader.indexOf('#include <lights_fragment_begin>')
     );
-    // The ground's shadow reaches a hull; a hull's own capsule never does.
+    // The ground's shadow reaches a hull; a hull's own capsule never does:
+    // the cladding asks every hull but its own (#1928, below).
     const direct = shader.fragmentShader.slice(shader.fragmentShader.indexOf('IncidentLight'));
     assert.ok(direct.includes('echoesSearchGround( vHullWorld'));
     assert.equal(direct.includes('echoesSearchHulls('), false);
+    assert.equal(direct.includes('echoesSearchShade'), false);
+  });
+});
+
+describe("a hull's shadow on another hull (#1928)", () => {
+  // A loud two-lamp hull heading +x, and two hulls up its mast beam: the
+  // nearer one stands between the lamp and the farther.
+  const thrower = hull({ id: 1, lamps: 2 });
+  const mastOf = (hulls: SearchlightHull[]) => {
+    const { lights, occluders } = searchlightsOf(hulls, GLOW, { x: 1000, z: 1000 }, FLOOR);
+    const mast = lights.find((light) => light.hull === 1 && light.lamp === 'mast');
+    assert.ok(mast, 'the thrower carries a mast lamp');
+    return { mast, occluders };
+  };
+  const upBeam = (mast: Searchlight, metres: number) => ({
+    x: mast.x + mast.dx * metres,
+    y: mast.y + mast.dy * metres,
+    z: mast.z + mast.dz * metres,
+  });
+
+  it('is cast by a hull that stands between the lamp and the hull behind it', () => {
+    const { mast } = mastOf([thrower]);
+    const between = upBeam(mast, 120);
+    const behind = upBeam(mast, 240);
+    const blocker = hull({ id: 2, ...between, heading: Math.PI / 2, sig: 0 });
+    const lit = hull({ id: 3, ...behind, heading: Math.PI / 2, sig: 0 });
+    const { occluders } = mastOf([thrower, blocker, lit]);
+    // A point on the far hull's keel line, which its own capsule holds.
+    assert.equal(hullShade(occluders, 1, behind, mast, 3), 0, 'the hull between shadows it');
+    // The same hull sent off the line shadows nothing: the control a frame takes.
+    const aside = hull({ ...blocker, z: blocker.z + 150 });
+    const open = mastOf([thrower, aside, lit]).occluders;
+    assert.equal(hullShade(open, 1, behind, mast, 3), 1, 'a hull beside the line does not');
+  });
+
+  it('is never cast by the hull the point is on, nor by the hull that throws the beam', () => {
+    const { mast } = mastOf([thrower]);
+    const behind = upBeam(mast, 240);
+    const lit = hull({ id: 3, ...behind, heading: Math.PI / 2, sig: 0 });
+    const { occluders } = mastOf([thrower, lit]);
+    // A point on a hull stands inside the capsule that stands for the hull.
+    // Asked as the ground asks, with no hull of its own, that capsule shadows it.
+    assert.equal(hullShade(occluders, 1, behind, mast), 0);
+    assert.equal(hullShade(occluders, 1, behind, mast, NO_HULL), 0);
+    // Asked as cladding asks, it does not, anywhere on the hull's skin.
+    for (const [dx, dy, dz] of [
+      [0, 0, 0],
+      [0, lit.heightM / 2, 0],
+      [0, 0, lit.lengthM / 2],
+      [lit.beamM / 2, 0, -lit.lengthM / 2],
+    ] as const) {
+      const at = { x: behind.x + dx, y: behind.y + dy, z: behind.z + dz };
+      assert.equal(hullShade(occluders, 1, at, mast, 3), 1, `${dx}, ${dy}, ${dz}`);
+    }
+    // A finned thrower's capsule holds its own mast lamp, and is passed over
+    // as it was: with no hull named as the beam's own, it shadows its beam.
+    const finned = mastOf([hull({ ...thrower, beamM: 60 }), lit]);
+    assert.equal(hullShade(finned.occluders, 1, behind, finned.mast, 3), 1);
+    assert.equal(hullShade(finned.occluders, NO_HULL, behind, finned.mast, 3), 0);
+  });
+
+  it("has the edge a hull's shadow has on the ground", () => {
+    // One capsule and one soft edge, whatever reads it: whole inside 0.7 of a
+    // half-beam of the keel line and gone outside 1.4.
+    const lamp = { x: 0, y: 0, z: 0 };
+    const at = { x: 200, y: 0, z: 0 };
+    const [whole, gone] = SPEC.SHADOW.HULL_EDGE;
+    const across = (offM: number) => [
+      { hull: 2, ax: 100, ay: offM, az: -30, bx: 100, by: offM, bz: 30, radiusM: 10 },
+    ];
+    assert.equal(hullShade(across(10 * whole - 0.5), 1, at, lamp, 3), 0);
+    assert.equal(hullShade(across(10 * gone + 0.5), 1, at, lamp, 3), 1);
+    const edge = hullShade(across((10 * (whole + gone)) / 2), 1, at, lamp, 3);
+    assert.ok(edge > 0 && edge < 1, `the edge reads ${edge}`);
+    assert.equal(edge, hullShade(across((10 * (whole + gone)) / 2), 1, at, lamp));
+  });
+
+  it('names each occluder by its hull, and asks through the one chunk', () => {
+    const { mast, occluders } = mastOf([thrower, hull({ id: 7, x: 1200, sig: 0 })]);
+    setSearchlights([mast], occluders, NO_GROUND, 4000, 4000);
+    const ends = SEARCHLIGHT_UNIFORMS.uSearchHullB.value;
+    assert.deepEqual(
+      occluders.map((_, slot) => ends[slot]!.w),
+      occluders.map((occluder) => occluder.hull),
+      'each bow end carries its hull’s id'
+    );
+    setSearchlights([], [], null);
+    // The shader's own test passes over the hull whose id the point brings,
+    // and a point that is on no hull brings `NO_HULL`: the ground, the cone,
+    // the snow, a body and the smoke ask as they did.
+    assert.ok(
+      SEARCHLIGHT_GLSL.includes('if ( abs( uSearchHullB[ h ].w - self ) < 0.5 ) continue;')
+    );
+    assert.ok(
+      SEARCHLIGHT_GLSL.includes(`return echoesSearchHullsBut( i, at, ${NO_HULL.toFixed(6)} );`)
+    );
+    assert.ok(NO_HULL < 0, 'no hull’s id is under 0');
+    // A hull's cladding brings its own, and asks before it reads the ground.
+    const shader = {
+      vertexShader: HULL_LIGHT_ANCHORS.vertex.join('\n'),
+      fragmentShader: HULL_LIGHT_ANCHORS.fragment.join('\n'),
+    };
+    patchHullLight(shader);
+    const light = shader.fragmentShader.indexOf('IncidentLight');
+    const asks = shader.fragmentShader.indexOf('echoesSearchHullsBut( i, vHullWorld, vHullSelf )');
+    assert.ok(asks > 0 && asks < light, 'the hulls are asked first');
+    assert.ok(shader.fragmentShader.slice(light).includes('hullOpen * echoesSearchGround('));
+    assert.match(shader.vertexShader, /vHullSelf = instanceHull;/);
   });
 });
 
