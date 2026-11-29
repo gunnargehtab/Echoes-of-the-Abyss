@@ -1649,12 +1649,13 @@ loud hull and none at Low or on Silent Running.
 ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891);
 [issue-1891](screenshots/issue-1891/README.md)). Every number is TUNABLE in
 `HIGH_GRAPHICS.CRATER` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. **The owner took two calls** in session on 22 November 2026, on a software
-rasteriser's frames of four prototypes: what the step builds, and that the survey ink
-takes the water. A third, on 29 November 2026, brings the walls' shade in with the
-column's knee
-([#1950](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1950)). Neither is the look's acceptance, which waits on the named GPU's
-frames. The readings not taken stay written under each.*
+accepted. **The owner took three calls.** Two were in session on 22 November 2026, on a
+software rasteriser's frames of four prototypes: what the step builds, and that the
+survey ink takes the water. The third, on 29 November 2026, brings the walls' shade in
+with the column's knee
+([#1950](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1950)). None is the
+look's acceptance, which waits on the named GPU's frames. The readings not taken stay
+written under each.*
 
 From the survey dolly the free-water crater read as built: flat panels with dark
 outlines, a black hole in the middle, on a square tile
@@ -1703,7 +1704,8 @@ Built, in the free-water study alone:
   column's knee** is the owner's call: the shade is still baked at every camera, and one
   uniform takes none of it at or under 2,000 m of dolly and the whole of it from 5,000 m,
   eased between as the column is. Those three cameras then draw as they drew before the
-  shade, and the walls' shade stands up as the camera pulls out.
+  shade, and the walls' shade stands up as the camera pulls out. The player's water
+  setting does not take it: the shade is light the walls hide, not water.
 - **The survey ink takes the same water.** The tactical layer is drawn as Low draws it,
   and [map-visuals.md](map-visuals.md) §4, rule 6, has the ink fade into the water like
   the ground it lies on. With water over the deep floors the two disagree. Two readings

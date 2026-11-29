@@ -202,16 +202,17 @@ The shade is in the ground's bake and the ground past the edge is a mesh, so eve
 camera has both. `main`'s High against these,
 read the same way:
 
-These frames were taken before #1950. Since then the shade comes in with the column's
-knee. Home, Close and the low camera, all under 2,000 m of dolly, take none of it, so
-they draw as `main` drew them before #1892. Survey, past 5,000 m, takes it whole.
-
 | Camera | Mean difference | Pixels moved by more than 2 |
 | --- | --- | --- |
 | Home | 0.39 | 2.2% |
 | Close | 0.20 | 0.8% |
 | Low | 0.78 | 8.1% |
 | Survey | 2.78 | 26.3% |
+
+These figures were taken before #1950. Since then the shade comes in with the column's
+knee. Home, Close and the low camera, all under 2,000 m of dolly, take none of it. So by
+construction they draw the shade's term as `main` did before #1892: the glow is multiplied
+by exactly 1. No frame was taken again.
 
 Two takes of High on one tree were not read against each other, so how much of Home's and
 Close's figures is drifting snow is not known. Two takes of Low on `main` differ by 0.25
@@ -269,10 +270,10 @@ open:
 - **The shade takes 0.6 of what the walls hide.** At the whole of it the ring read 7.6
   to 9.2 beside the pocket's 6.7, and depth is luminance.
 - **The shade is the Lid's alone.** A pool and a searchlight are not under it.
-- **The shade is in the ground's bake, at every camera.** The reading not taken: brought
-  in with the column's knee, which leaves Home, Close and gate 6's low camera as `main`
-  draws them and stands the walls' shade up as the camera pulls out. Taken, gate 6's
-  low camera moves 8.1% of its pixels by more than 2, and the named GPU's read covers it.
+- **The shade comes in with the column's knee.** The owner's call of 29 November 2026
+  (#1950). It is still baked at every camera, and one uniform takes none of it under
+  2,000 m of dolly. The reading not taken: the shade whole at every camera, built first,
+  which moved gate 6's low camera 8.1% of its pixels by more than 2 off an accepted frame.
 - **A ground delta reads the shade and the outer ground again whole.** The reading not
   taken: only within the shade's 800 m of the change. The study's delta re-read its
   whole grid before this step, and its fixture authors none.
