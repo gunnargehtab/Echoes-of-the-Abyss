@@ -891,16 +891,23 @@ clusters (6,208), wildlife (59,520: 58,720 since #1771, from 31,680, and the one
 The remaining reservation is unused, not permission to fill the bowl. Counts are the
 opening list's contract; per-model triangle limits remain ceilings. Share instanced
 batches per template/material; no per-fish draw or further relaxation of this study's
-caps, 720,000 at Low and 900,000 at High (below).
+caps, 720,000 at Low and 950,000 at High (below).
 
-**At the High graphics quality the frame cap is 900,000 triangles** over every pass, by
-the owner's decision in session on 20 November 2026 (#1856). High stands life and a vent
+**At the High graphics quality the frame cap is 950,000 triangles** over every pass, by
+the owner's decision in session on 29 November 2026 (#1928). It was 900,000 from
+20 November 2026 (#1856), and the figures below up to #1858's were read against that.
+High stands life and a vent
 stand that Low does not (§5): its frame stood at up to 720,318 after #1837 and at up to
 761,358 with #1856's school, at up to 764,047 with #1867's manta, at up to 835,327
 with #1859's river of 120 lanterns, and at up to 851,455 with the ground #1891
 draws past the map's edge. #1858's six comb jellies add 4,032, each 672 drawn
 triangles without its mouth, so it stands at up to 855,487: a sum on #1891's reading,
-since no survey frame was taken with them. Low keeps
+since no survey frame was taken with them. #1928 draws what stands in a searchlight
+from its lamp, a pass a beam, and those passes count: the study's own fleet stands at
+up to 859,091 with them, 3,600 more at the survey camera. Staged, a Cruiser that lights
+a Bastion with two beams read 904,689, which the single-seat study never fields
+([issue-1928](screenshots/issue-1928/README.md#what-the-frame-costs)). That frame is why
+the cap moved, and the two-seat study with its Bastions is not read. Low keeps
 720,000, and gate 6's 8 ms of GPU time
 still binds High's frame. The 600,000 reservation above binds the Low list alone, by the
 owner's decision the same day, against binding High's list too and against a second
@@ -908,7 +915,8 @@ reservation for High. It is what `packages/frontend/test/freeWaterDecoration.tes
 sums: 551,850 by the registry's budgets. High's list sums to 763,967 by the same
 budgets, to 759,923 before #1858's comb jellies, to 688,643 before #1859's river, to
 685,954 before #1867 and to 644,914 before #1856. What High alone stands is counted against the
-frame's 900,000 and has no reservation of its own.
+frame's 950,000 and has no reservation of its own. The owner kept it one number on
+29 November 2026, against a count of their own for the casters' passes.
 
 Record actual whole-frame calls, triangles, instances, texture/target bytes, hardware,
 and gate-6 unpaced/queued GPU timing at DPR 1 and 1.5. Exercise motion, not only stills.

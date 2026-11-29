@@ -7,7 +7,7 @@ with the HUD on.
 
 **The named GPU drew every frame here**: the GTX 1070 of
 [graphics-standards.md](../../graphics-standards.md) gate 6, in Edge, headed, on
-29 November 2026. The branch is `claude/issue-1928-hull-shadow-on-hull` at `afbeef19`,
+29 November 2026. The branch is `claude/issue-1928-hull-shadow-on-hull` at `cf260b62`,
 over `main` at `86e1c735`. The look is in development and not accepted. Acceptance is the
 owner's, at [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s
 run.
@@ -15,8 +15,8 @@ run.
 This is the second build. [The first](#the-first-build) read a hull as its keel line and
 half its beam, and the owner turned it down the same day for a shadow that is drawn.
 
-**One set is not taken.** The machine ran short of memory twice during the day's
-captures. [Not taken](#not-taken) says what is owed.
+**The set is short.** The machine ran short of memory twice during the day's captures.
+[Not taken](#not-taken) says what is owed.
 
 ## The staging
 
@@ -57,10 +57,10 @@ The Shadow camera is this step's own: the focus at 600 / 1,875 and 280 m, a 200 
 frame.
 
 The clip is [clip-home-to-close.mp4](gpu/staged/clip-home-to-close.mp4): the camera moved
-from Home to Close at High over the staged fleet, 16 s at 1280 × 720, taken without
+from Home to Close at High over the staged fleet, 15 s at 1280 × 720, taken without
 reduced motion. It is Playwright's screencast of the drive, a WebM at 1920 × 1080, cut
 from a second before the move and scaled ([Reproduce](#reproduce)). The recording ends
-about a second before the hold at Close does.
+two and a half seconds into the hold at Close.
 
 What the target shows and these do not: white light where these are the navy's green
 (limit 3).
@@ -168,6 +168,8 @@ the same pixels through the changed programs.
 
 Low throws no beam: `frames.mjs` asserts it at every camera. Calls and triangles are the
 same in both trees at all five cameras, 51 and 603,116 at Home with the staged fleet.
+After a visit to High, Low holds none of the casters' target:
+`packages/frontend/test/rendererSmoke.test.ts` reads it as 0 bytes there.
 Low's template carries nothing of this step, and
 `packages/frontend/test/hullLight.test.ts` holds that it draws the template's own
 geometry and is on no lamp's layer.
@@ -178,45 +180,71 @@ nothing moved, at Home, Close, Low, Survey and Shadow, on the `01` to `05` frame
 
 ## What the frame costs
 
-Queued GPU time at High, unpaced, in milliseconds: four runs of the whole module on the
-staged fleet, interleaved branch, `main`, `main`, branch. The staged fleet draws the
-frame's cap of six beams, so the branch draws six passes of casters.
+Counted work first. Calls and triangles at High, `main` and then the branch:
+
+| Fleet, camera | Calls | Triangles |
+| --- | --- | --- |
+| The study's own, Home, no snow | 67, 71 | 854,853, 857,193 |
+| The study's own, Survey, no snow | 69, 75 | 855,491, 859,091 |
+| Staged, Home and Close | 76, 90 | 864,289, 875,781 |
+| Staged, Survey | 76, 98 | 864,927, 884,283 |
+| Staged, the low camera | 50, 64 | 847,546, 859,038 |
+
+The study's own rows are `gpu/rest/pixels`', and the staged rows `gpu/staged`'s. A pass
+draws only the kinds with a model in its lamp's cone, the
+thrower aside, so the six passes cost the staged frame 11,492 triangles at Home. The
+casters' target holds 12,582,912 bytes, colour and depth, and a view that leaves High lets
+it go.
+
+With the Bastion staged the frame reads 904,689 triangles at Home and 899,381 at Close,
+where its control with no caster drawn reads 878,013 and 872,705: the Bastion stands in
+two of the Cruiser's cones, and its cladding is drawn twice. That was over the 900,000
+the crater's frame was held to at High. The owner raised that cap to 950,000 in session
+on 29 November 2026 ([free-water-slice.md](../../free-water-slice.md) §7). The study's
+own fleet stands at up to 859,091.
+
+Queued GPU time at High, unpaced, in milliseconds, on the staged fleet, which draws the
+frame's cap of six beams. One run a tree, the branch and then `main`:
 
 | Camera | `main` | The branch |
 | --- | --- | --- |
-| Home | 4.10, 4.09 | 3.72, 3.73 |
-| Close | 4.43, 4.42 | 3.95, 3.89 |
-| Low | 2.75, 2.76 | 2.78, 2.76 |
-| Survey | 2.89, 2.90 | 2.91, 2.91 |
-| Shadow | 4.67, 4.65 | 4.00, 4.06 |
+| Home | 5.24 | 4.17 |
+| Close | 5.15 | 4.34 |
+| Low | 2.98 | 2.92 |
+| Survey | 3.34 | 3.15 |
+| Shadow | 5.51 | 4.42 |
 
-Gate 6's 8 ms holds at every camera in all four runs. Queued, the branch reads 0.36 to
-0.67 ms under `main` at Home, Close and Shadow, where the cones fill the frame, and within
-0.03 ms of it at Low and Survey. The Low quality read 1.19 to 1.79 ms in all four, within
-0.08 ms at each camera, so the runs compare.
+Gate 6's 8 ms holds at every camera. The branch reads under `main` at each. The Low
+quality read 1.25 to 1.83 ms in both, within 0.07 ms at each camera. Unqueued, the branch
+read 5.24, 5.18, 3.59, 4.55 and 5.62 ms and `main` 5.82, 5.02, 2.97, 3.40 and 5.11: over
+`main` at four cameras, by up to 1.15 ms, and under it at Home. Gate 6 reads the queued
+figure, since an unqueued one counts the time the GPU waits on the page, and six more
+passes are six more walks of the scene on the page's side. That is a guess at the cause,
+and no reading here takes the CPU's time.
 
-Unqueued, the same stations read the other way: 4.87, 5.06, 3.50, 4.39 and 5.19 ms on the
-branch's first run against 4.22, 4.57, 2.81, 3.14 and 4.80 on `main`'s, so 0.39 to
-1.25 ms over. Gate 6 reads the queued figure, since an unqueued one counts the time the
-GPU waits on the page. Six more passes are six more walks of the scene on the page's
-side. That is a guess at the cause, and no reading here takes the CPU's time.
+This pair was taken late, on a machine that had twice run out of memory, and `main` read
+about a millisecond over its own earlier runs at Home, Close and Shadow. Those earlier
+runs were four, interleaved, on the build before a pass was held to its cone, at
+[`a35c96d8`](https://github.com/gunnargehtab/Echoes-of-the-Abyss/blob/a35c96d8/docs/screenshots/issue-1928/README.md#what-the-frame-costs):
+`main` read 4.10 and 4.09 at Home, 4.43 and 4.42 at Close and 4.67 and 4.65 at Shadow,
+and the branch 3.72 and 3.73, 3.95 and 3.89, and 4.00 and 4.06. Both sets put the branch
+under `main` where the cones fill the frame, and inside the budget.
 
-One queued frame of the branch read 16.98 ms, at Close on its first run, where the
-unqueued worst was 7.03 ms. [issue-1845](../issue-1845/README.md#what-the-frame-costs)
-found such frames in both trees and read them as the queue's.
-
-Calls and triangles at High with the staged fleet, `main` and then the branch: 76 and 95
-at Home and Close, 76 and 105 at Survey, 50 and 69 at the low camera; 864,289 triangles
-and 883,637 at Home. The casters' target holds 12,582,912 bytes, colour and depth.
+Queued, single frames read up to 8.50 ms on the branch and 13.70 ms on `main` in this
+pair. [issue-1845](../issue-1845/README.md#what-the-frame-costs) found such frames in both
+trees and read them as the queue's. Unqueued, the worst frame was 10.10 ms on `main` and
+20.98 ms on the branch, at Survey, where its next worst station read 9.26 ms. That one
+frame is over the display's 16.7 ms. The earlier four runs' worst unqueued frame was
+7.51 ms, so it is listed as owed a second run and not read as the step's.
 
 ## Not taken
 
-The day's captures were stopped twice when the machine ran critically short of memory.
-Owed:
+The day's captures were stopped twice when the machine ran critically short of memory,
+and the last set was kept short. Owed:
 
-- **The study's own fleet, timed.** Four interleaved runs at four beams. The staged
-  fleet's six are the costlier frame, and are read above.
+- **A second timed run a tree**, and the study's own fleet timed at its four beams.
 - **A hull and lit ground in a structure's shadow.** The Bastion here cuts only the cone.
+- **The two-seat study**, which stands a Bastion a seat, read against the crater's cap.
 - **A CPU reading of the six passes**, which the unqueued figures point at.
 
 ## The first build
@@ -251,11 +279,11 @@ CLIP=1 HULLS=4 RECORD_VIDEO=docs/screenshots/issue-1928/gpu/staged VIEW_W=1920 V
 
 The first writes ten frames and `readings.json`, which names every hull's box on the
 screen and each beam's lamp. The second records the clip and prints where the move starts
-and ends in it: 19.8 s in for the clip here. The committed file is that WebM cut and
+and ends in it: 20.4 s in for the clip here. The committed file is that WebM cut and
 scaled:
 
 ```bash
-ffmpeg -ss 18.8 -i docs/screenshots/issue-1928/gpu/staged/page@<id>.webm -vf scale=1280:720 \
+ffmpeg -ss 19.4 -i docs/screenshots/issue-1928/gpu/staged/page@<id>.webm -vf scale=1280:720 \
   -c:v libx264 -crf 22 -pix_fmt yuv420p -an docs/screenshots/issue-1928/gpu/staged/clip-home-to-close.mp4
 ```
 

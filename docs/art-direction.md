@@ -760,7 +760,8 @@ at High.
 accepted. The owner took five calls in session on 29 November 2026, from options written
 with the frames of a first build, which read a hull as its keel line and half its beam
 ([issue-1928](screenshots/issue-1928/README.md#the-first-build)). The readings not taken
-stay written under each. The edge's width is this build's own call, and open.*
+stay written under each. Three more came the same day: the edge's width as built, gate
+8's wording as written, and the crater's cap raised for the casters' passes.*
 
 A beam lights the cladding of another own hull it crosses
 ([An own hull's searchlight](#an-own-hulls-searchlight)). Until this step only the ground
@@ -816,9 +817,9 @@ casts a shadow, and every surface the beam lights reads it.
 - **A soft edge of one width in the map.** A surface asks five points of its tile, the
   one it stands at and four `CAST.SOFT_TEXELS` off it along both axes, and takes their
   mean. A point in the water and a mote of snow ask one. So an edge is wider the farther
-  from the lamp it falls. The other reading holds an edge to a width in metres, as the ground's shadow
-  has: more taps near the lamp, where a metre is many texels. The accepted step's hull
-  edge was a share of the hull's beam.
+  from the lamp it falls. The owner kept it. The other reading holds an edge to a width
+  in metres, as the ground's shadow has: more taps near the lamp, where a metre is many
+  texels. The accepted step's hull edge was a share of the hull's beam.
 - **No hull is shadowed by its own lamp.** A lamp hangs where its hull stands outside its
   cone ([A beam from each lamp](#a-beam-from-each-lamp)), so the thrower is in no part of
   its own map a beam lights. No test in a shader passes it over, as the capsule's did.
@@ -826,9 +827,10 @@ casts a shadow, and every surface the beam lights reads it.
   every kind of model with none in that beam's cone, by a sphere about each model, and
   never counts the thrower. A kind is drawn whole or not at all, so a second hull of the
   thrower's class in its cone draws the thrower with it. The other reading drew every own
-  model in the lamp's square view, the thrower with them: the same picture for more
+  model in the lamp's square view, the thrower with them: the same pixels for more
   triangles, which the crater's frame has a cap on
-  ([free-water-slice.md](free-water-slice.md) §7).
+  ([free-water-slice.md](free-water-slice.md) §7). The owner raised that cap from
+  900,000 to 950,000 on 29 November 2026, on a staged Bastion in two beams.
 
 What it costs: a pass a beam, six at most, each into a tile `CAST.SIZE` square of one
 target, 1,536 × 1,024 in two half-floats a pixel with a depth buffer. A pass draws the
@@ -1183,8 +1185,8 @@ over the fleet's start alone. A river of 120 lanterns now drifts far out over th
   round it, at no triangle. From 400 m it was a disc with no bell and no strands.
   **None** leaves the bowl the dark it is. **Whole lanterns** is the owner's call. The
   river costs 71,280 triangles and 39,720 points, and High's frame stands at up to
-  835,327 of the crater's 900,000 with it ([free-water-slice.md](free-water-slice.md)
-  §7).
+  835,327 with it, of the 900,000 the crater's cap then was
+  ([free-water-slice.md](free-water-slice.md) §7).
 - **There are 120.** The owner's count, against 30, 60 and 200. From Home's eye a bell
   is 4 to 7 px across, so a river needs enough of them to read as one, and 200 would
   leave every later step 17,000 triangles.
@@ -1505,8 +1507,8 @@ things a fish has not. Where it glides is
 - **It is 2,689 triangles**, over the 800 Block 4 fences a prop at, in a row allowed
   4,000. Two readings were written. **Under 800**, as the rim ray is, is a body of
   plates once it is 280 px across. **One body near the eye, High alone** is taken, as
-  the kelp stand's 9,000 were for a forest. High's frame stands at up to 764,047 of its
-  900,000 with it ([free-water-slice.md](free-water-slice.md) §9).
+  the kelp stand's 9,000 were for a forest. High's frame stands at up to 764,047 with
+  it, of the 900,000 its cap then was ([free-water-slice.md](free-water-slice.md) §9).
 - **What the target shows and this does not.** The target's manta is a mid tone
   against brighter water, the light behind it. Here it is the reverse, a pale belly on
   darker water: on the software frames 81 of 255 against the water's 42. There is no sun

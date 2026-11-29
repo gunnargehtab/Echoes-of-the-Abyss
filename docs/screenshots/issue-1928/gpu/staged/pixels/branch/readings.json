@@ -28,8 +28,8 @@
         "split-copy",
         "split"
       ],
-      "calls": 93,
-      "triangles": 883637,
+      "calls": 88,
+      "triangles": 875781,
       "camera": [
         709,
         1710,
@@ -166,8 +166,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 4.82,
-      "worstGpuMs": 6.53,
+      "avgGpuMs": 4.85,
+      "worstGpuMs": 6.31,
       "queued": null,
       "insideBudget": null
     },
@@ -191,8 +191,8 @@
         "split-copy",
         "split"
       ],
-      "calls": 93,
-      "triangles": 883637,
+      "calls": 88,
+      "triangles": 875781,
       "camera": [
         542,
         1958,
@@ -330,7 +330,7 @@
       "sway": "held",
       "gpuTimer": "timing",
       "avgGpuMs": 5.09,
-      "worstGpuMs": 6.85,
+      "worstGpuMs": 7.13,
       "queued": null,
       "insideBudget": null
     },
@@ -350,8 +350,8 @@
         "split-copy",
         "split"
       ],
-      "calls": 67,
-      "triangles": 866894,
+      "calls": 62,
+      "triangles": 859038,
       "camera": [
         2000,
         2000,
@@ -488,8 +488,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 3.42,
-      "worstGpuMs": 5.31,
+      "avgGpuMs": 3.35,
+      "worstGpuMs": 4.64,
       "queued": null,
       "insideBudget": null
     },
@@ -513,8 +513,8 @@
         "split-copy",
         "split"
       ],
-      "calls": 105,
-      "triangles": 894655,
+      "calls": 98,
+      "triangles": 884283,
       "camera": [
         2000,
         2000,
@@ -651,8 +651,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 4.38,
-      "worstGpuMs": 7.83,
+      "avgGpuMs": 4.3,
+      "worstGpuMs": 6.86,
       "queued": null,
       "insideBudget": null
     },
@@ -676,8 +676,8 @@
         "split-copy",
         "split"
       ],
-      "calls": 86,
-      "triangles": 880151,
+      "calls": 81,
+      "triangles": 872295,
       "camera": [
         600,
         1875,
@@ -814,8 +814,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 5.1,
-      "worstGpuMs": 7.39,
+      "avgGpuMs": 5.09,
+      "worstGpuMs": 7.67,
       "queued": null,
       "insideBudget": null
     },
@@ -976,8 +976,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 3.75,
-      "worstGpuMs": 5.2,
+      "avgGpuMs": 3.84,
+      "worstGpuMs": 5.22,
       "queued": null,
       "insideBudget": null
     },
@@ -1138,8 +1138,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 3.94,
-      "worstGpuMs": 5.14,
+      "avgGpuMs": 4.02,
+      "worstGpuMs": 5.54,
       "queued": null,
       "insideBudget": null
     },
@@ -1296,8 +1296,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 2.69,
-      "worstGpuMs": 3.1,
+      "avgGpuMs": 2.77,
+      "worstGpuMs": 3.81,
       "queued": null,
       "insideBudget": null
     },
@@ -1458,8 +1458,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 3.07,
-      "worstGpuMs": 4.11,
+      "avgGpuMs": 3.13,
+      "worstGpuMs": 4.14,
       "queued": null,
       "insideBudget": null
     },
@@ -1620,8 +1620,8 @@
       ],
       "sway": "held",
       "gpuTimer": "timing",
-      "avgGpuMs": 4.08,
-      "worstGpuMs": 6.11,
+      "avgGpuMs": 4.23,
+      "worstGpuMs": 9.98,
       "queued": null,
       "insideBudget": null
     }
