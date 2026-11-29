@@ -5466,10 +5466,10 @@ export class PerspectiveView {
     const thrower = this.unitHandles.get(light.hull)?.model ?? null;
     this.models.casting((instance) => {
       if (instance === thrower) return false;
-      // The model's whole diagonal, not half: a structure stands on its
-      // ground and not about its centre, and a sphere this loose holds both.
+      // A model is centred on its box, a structure too (rosterModels.ts
+      // `normalise`), so half the box's diagonal about its root holds it.
       const scale = instance.root.scale.x / instance.baseScale;
-      const radiusM = Math.hypot(instance.lengthM, instance.beamM, instance.heightM) * scale;
+      const radiusM = 0.5 * Math.hypot(instance.lengthM, instance.beamM, instance.heightM) * scale;
       return castSees(light, instance.root.position, radiusM);
     });
   }
