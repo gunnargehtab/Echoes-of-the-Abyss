@@ -273,11 +273,12 @@ bathyarch.ballastBlisters(root, { grey, rust }, {
   caps: { length: 3, fore: 29.5, aft: -45.5, tipR: 1.5 },
 });
 
-// The two prop tunnels, one lying in each stern notch: the shroud's after
-// face a metre proud of the transom and the hub standing to −57.5.
+// The 8.1 m shroud bears on both walls of the 8 m notch. The hub runs
+// from the stern at −57.5 to −52, 0.3 m into the notch's forward wall.
 bothSides((side, sgn) =>
   bathyarch.propTunnel(root, { grey, black }, {
-    name: side, at: [-56.1, -1.2, sgn * 9], r: 3.4, length: 2.4, hub: { r: 1, length: 2.8 },
+    name: side, at: [-56.1, -1.2, sgn * 9], r: 4.05, length: 2.4,
+    hub: { r: 1, length: 5.5, x: STERN + 2.75 },
   })
 );
 
