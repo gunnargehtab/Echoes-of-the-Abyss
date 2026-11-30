@@ -112,8 +112,7 @@ export interface PropSpec {
   /**
    * A body of the free-water crater's decorative life
    * (docs/free-water-slice.md §5). At the High graphics quality its template
-   * is its own and stands in the world's light (lifeLight.ts, #1837); a
-   * standing prop keeps the one template at both qualities.
+   * is lit as a body (lifeLight.ts, #1837), rather than a standing prop.
    */
   life?: true;
   /**

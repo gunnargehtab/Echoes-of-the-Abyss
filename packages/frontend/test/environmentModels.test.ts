@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { Box3, MeshStandardMaterial, ShaderLib, Vector3, type Group } from 'three';
+import { Box3, InstancedMesh, MeshStandardMaterial, ShaderLib, Vector3, type Group } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
@@ -31,6 +31,7 @@ import {
 import { PALETTES, setActivePalette } from '../src/game/palette.ts';
 import { keepsGlowOutsideToneMapping, TONED_SURFACE } from '../src/game/modelLighting.ts';
 import { readsPropVeil } from '../src/game/veilShading.ts';
+import { SEARCHLIGHT_UNIFORMS } from '../src/game/searchlights.ts';
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 
@@ -88,6 +89,79 @@ describe('prop scale', () => {
     close(size.y, 6, 'boulder height');
     close(Math.max(size.x, size.z), 9.7736, 'boulder vertex extent');
   });
+});
+
+describe('standing props in an own hull’s beam (#1926)', () => {
+  it('switches standing batches back to their original materials on both placement paths', async () => {
+    const terrain = terrainFor(FREE_WATER_SLICE).serialize();
+    const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-kelp-stand')!;
+    const scene = await parse(spec.slug);
+    for (const look of ['standard', 'free-water'] as const) {
+      const low = buildTemplate(scene, spec.footprintM, spec.swayM, look);
+      const high = buildTemplate(scene, spec.footprintM, spec.swayM, look, 'stand');
+      primeEnvTemplate(spec.slug, low, look);
+      primeEnvTemplate(spec.slug, high, look, 'stand');
+      const layer = new EnvironmentLayer(look);
+      const placement = { slug: spec.slug, xM: 500, yM: 500, yawRad: 0, scale: 1, cellIndex: 0 };
+      try {
+        for (const on of [false, true, false]) {
+          layer.setWorldPass(on);
+          layer.rebuild(terrain, () => -100, look === 'standard' ? [placement] : undefined);
+          const materials = layer.group.children
+            .filter((obj) => obj instanceof InstancedMesh)
+            .map((mesh) => mesh.material);
+          for (const part of (on ? high : low).parts) assert.ok(materials.includes(part.material));
+          for (const part of (on ? low : high).parts) assert.ok(!materials.includes(part.material));
+        }
+      } finally {
+        layer.destroy();
+        resetEnvironmentModels();
+      }
+    }
+  });
+
+  for (const slug of ['env-kelp-stand', 'env-vent-chimney']) {
+    it(`${slug}: only High’s non-emissive surface receives the beam`, async () => {
+      const spec = ENVIRONMENT_PROPS.find((p) => p.slug === slug)!;
+      const scene = await parse(slug);
+      const low = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
+      const high = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'stand');
+      assert.equal(high.trianglesPerInstance, low.trianglesPerInstance);
+      let receivers = 0;
+      for (const [i, part] of high.parts.entries()) {
+        const mat = part.material;
+        const plain = low.parts[i]!.material;
+        assert.ok(mat instanceof MeshStandardMaterial && plain instanceof MeshStandardMaterial);
+        assert.ok(mat.color.equals(plain.color) && mat.emissive.equals(plain.emissive));
+        assert.equal(mat.emissiveIntensity, plain.emissiveIntensity);
+        for (const m of [mat, plain]) {
+          const shader = {
+            uniforms: {} as Record<string, unknown>,
+            vertexShader: ShaderLib.standard.vertexShader,
+            fragmentShader: ShaderLib.standard.fragmentShader,
+          };
+          m.onBeforeCompile(shader as never, undefined as never);
+          if (m === mat && mat.emissive.getHex() === 0) {
+            receivers++;
+            assert.equal(shader.uniforms.uSearchCount, SEARCHLIGHT_UNIFORMS.uSearchCount);
+            assert.match(
+              shader.fragmentShader,
+              /echoesSearchlight\( vPropBeamWorld, propFacing \)/
+            );
+            assert.doesNotMatch(shader.fragmentShader, /uHullPools|uSpillAt/);
+            if (spec.swayM > 0) {
+              assert.match(shader.vertexShader, /transformed\.x \+=[\s\S]*propAt = instanceMatrix/);
+            }
+          } else {
+            assert.equal(shader.uniforms.uSearchCount, undefined);
+            assert.doesNotMatch(shader.vertexShader, /vPropBeamWorld/);
+          }
+          assert.ok(readsPropVeil(m));
+        }
+      }
+      assert.ok(receivers > 0);
+    });
+  }
 });
 
 describe('glowing props keep their hue: art-direction, gates 3 and 4', () => {

@@ -269,8 +269,10 @@ Built so far:
   walls' shade, on ground that runs on past the map's edge** ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)).
   In development and not accepted. Below.
 
-Not built yet: a searchlight on a standing prop, a prop's shadow, and the work lights
-and floodlights of the player's own structures.
+Standing props receive an own hull's beam at High
+([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), in development.
+Not built yet: a prop's shadow, and the work lights and floodlights of the player's own
+structures.
 
 #### Step 1's numbers — SPEC
 
@@ -512,6 +514,28 @@ there. The owner accepted its frames on 19 November 2026 and kept its three call
 blade's rays run parallel in its own frame, a face seen abeam reads a second image, and
 the flank's laterals meet at the leaf's margin.
 
+#### A searchlight on a standing prop
+
+*In development at High, not accepted
+([#1926](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1926);
+[frames and GPU readings](screenshots/issue-1926/README.md)).*
+
+In the [target frame](screenshots/issue-1799/README.md) a pool picks out the sides of
+things standing on the rock. An own hull sweeping its beam over kelp or a vent stack
+should give that same sense of height: the face toward the lamp lifts out of the water,
+and the face away from it stays dark. The colour and strength belong to the hull that
+threw the beam. A hull on Silent Running adds no light to the stand (limit 5).
+
+**Reflected light, not another glint.** The stand receives the same directional irradiance
+as the ground, at its own diffuse colour and face normal. It keeps its darker seafloor
+register; it does not take a vessel's bright specular highlight, which could read as a
+lamp at Survey. Leaving the stand lit by the rig alone was the other reading: the
+ground and smoke could brighten on both sides of stone that never caught the light.
+The beam follows a swaying blade. Terrain and own models shade it just as they shade the
+ground; the stand casts nothing. Licensed emissive parts, including the chimney mouth,
+keep their own light and receive none of this term. Surfaces outside the cone receive
+nothing from it. Contacts, the HUD and Low stay as they were.
+
 #### An own hull's searchlight
 
 *Accepted. The owner accepted this step's look in session on 19 November 2026, on the
@@ -591,11 +615,9 @@ first light with a direction, so it is the first to cast a shadow.
 - **The ground reads it by its relief.** A beam has a direction, so the bake's slope
   shades it as it cannot shade the Lid's glow: a dune's lit face and its lee. The
   hollows take a share of it as they take a share of a pool.
-- **A prop takes none yet.** A stand in a beam is lit by the rig as it was. Props are
-  one material at both qualities, and a High prop needs a template of its own first, as
-  a hull's cladding has. A decorative body has one since #1837 and takes a beam
-  ([Life in the world's light](#life-in-the-worlds-light)); a standing prop still takes
-  none.
+- **A prop took none in the accepted step.** A decorative body takes a beam in
+  [Life in the world's light](#life-in-the-worlds-light), and the side of a standing
+  prop in [A searchlight on a standing prop](#a-searchlight-on-a-standing-prop).
 - **No mark, lamp or halo is touched.** The lamp a beam leaves is the tactical pass's,
   at the strength its SIG set (gate 3). A mark over a pool stands bare (limit 6), and
   gate 7's glance at one reads in the standard palette and is owed in the other three
@@ -822,7 +844,7 @@ casts a shadow, and every surface the beam lights reads it.
   other readings were written. **Hulls alone cast** left a structure shadowed and
   shadowing nothing. **Hulls alone are shadowed** left a structure's cladding as the
   accepted step lit it. A contact casts nothing and is in no map (limit 2): its model is
-  not the world pass's. A standing prop takes no beam, and casts no shadow. A body of the
+  not the world pass's. A standing prop receives the beam but casts no shadow. A body of the
   crater's life is shadowed and casts none.
 - **A soft edge of one width in the map.** A surface asks five points of its tile, the
   one it stands at and four `CAST.SOFT_TEXELS` off it along both axes, and takes their
@@ -1736,8 +1758,9 @@ another way.
   (#1863), until a frame on the named GPU says otherwise
   ([#1908](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1908)). A change
   turns the family down over a field, by this doc first.
-- **A chimney stays a prop.** It is lit by the rig, as every standing prop is, and its
-  own emissive mouth is the file's.
+- **A chimney stays a prop.** Beside the rig, its stone can catch an own hull's beam
+  ([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)). Its emissive
+  mouth is still the file's.
 
 `packages/frontend/test/ventSmoke.test.ts` holds the column's shape, its three lights
 and its clock, and `packages/frontend/test/tutorialLoading.test.mjs` holds the one plume
