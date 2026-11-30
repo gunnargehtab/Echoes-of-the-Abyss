@@ -519,9 +519,10 @@ const groundShadowGlsl = (name: string, steps: number): string =>
 /**
  * The beams, as GLSL for any program that knows a point in the world's
  * frame. `echoesSearchBeam` is one beam's light square to itself at a point,
- * unshadowed; `echoesSearchShade` and `echoesSearchShadeCoarse` are what the
- * ground and the own models' drawn shadows leave of it, the second in fewer reads for the cone
- * pass's many; `echoesSearchlight` is their sum on a face.
+ * unshadowed. `echoesSearchShade` multiplies the ground's share by what the map
+ * leaves behind own models and standing props; the coarse version takes fewer
+ * reads for the cone pass. `echoesSearchlight` sums the beams on a face using
+ * the same two shares, reading the map with the face's own id.
  */
 export const SEARCHLIGHT_GLSL = [
   `#define ECHOES_SEARCHLIGHTS ${SPEC.MAX}`,
