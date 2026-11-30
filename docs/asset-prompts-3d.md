@@ -50,7 +50,7 @@ environment geometry that is no animal of the roster.
    so a release cannot move the series unseen. A later Fable is a decision written here
    first.
 
-   **One exception: #1977, on GPT Astra-6-2, by the owner's decision of 29 November
+   **#1977 only, on GPT Astra-6-2, by the owner's decision of 29 November
    2026.** The Broadside's and the Furnace's propellers meet only their own shrouds, and
    the fix is the one #1975 made to the Caisson: a ring that bears on the hull, and a hub
    run into what turns it through `propTunnel`'s `hub.x`. The owner gave it to GitHub
