@@ -1,6 +1,7 @@
 /**
- * The searchlights of the player's own hulls at the High graphics quality
- * (docs/art-direction.md, "An own hull's searchlight"; #1836).
+ * The beams of the player's own hulls and working structures at the High
+ * graphics quality (docs/art-direction.md, "An own hull's searchlight" and
+ * "A structure lights its approach"; #1836, #1929).
  *
  * The world's own sources are placed by the map and never move
  * (worldLights.ts). A searchlight is the other kind the law licenses: agent
@@ -17,7 +18,7 @@
  *   to 8, throws none, and gate 3's curve above that. It is capped lower than
  *   the halo, since a pool is ground a mark stands on (limit 6).
  * - **Limit 2, nothing unresolved is drawn.** `searchlightsOf` is handed own
- *   hulls and nothing else; a contact has no searchlight and occludes none.
+ *   hulls and structures only; a contact has no searchlight and occludes none.
  * - **Limit 3, hue.** The colour is the navy's glow token, as the lamps' is.
  *
  * The ground's shadow is read, not rendered. The ground is a height field, so
@@ -93,14 +94,22 @@ export interface SearchlightHull {
   lamps: number;
 }
 
-/** Which of a hull's lamps a beam leaves, in the order a class's count takes them. */
-export type SearchlightLamp = 'bow' | 'mast' | 'port' | 'starboard';
+type At = { x: number; y: number; z: number };
+type Source = { id: number; sig: number; x: number; z: number };
 
-/** One beam: where it leaves the hull, where it looks, and its light. */
-export interface Searchlight {
-  /** The hull that throws it. */
-  hull: number;
-  lamp: SearchlightLamp;
+/** A commissioned own building and the actual lip of its drawn fixture. */
+export interface SearchlightStructure extends Source {
+  at: At;
+}
+
+export type SearchlightLamp = 'bow' | 'mast' | 'port' | 'starboard' | 'work';
+
+type Thrower =
+  | { lamp: Exclude<SearchlightLamp, 'work'>; hull: number; structure?: never }
+  | { lamp: 'work'; structure: number; hull?: never };
+
+/** One beam: where it leaves the model, where it looks, and its light. */
+export type Searchlight = Thrower & {
   x: number;
   y: number;
   z: number;
@@ -112,7 +121,7 @@ export interface Searchlight {
   r: number;
   g: number;
   b: number;
-}
+};
 
 /**
  * How much of a searchlight a hull throws at a live SIG: the lamp halo's
@@ -142,14 +151,14 @@ const squared = (ax: number, az: number, bx: number, bz: number): number =>
 const radians = (deg: number): number => (deg * Math.PI) / 180;
 
 /**
- * The beams a frame draws, from the player's own hulls alone. `groundY` is
+ * The beams a frame draws, from the player's own models alone. `groundY` is
  * the drawn ground's height at a plan point. Hulls that throw none are left
  * out, and of the rest the `MAX` nearest the camera's focus throw, ties by
  * id, so the choice is the same on every frame of a still camera.
  *
  * The frame's `MAX` is shared in rounds. Every one of those hulls takes its
- * bow beam, the accepted one, before any takes a second lamp; then the mast
- * lamps, nearest first; then the flood pairs, a pair whole or not at all. So
+ * bow beam, the accepted one, before a yard takes its working lamp (#1929);
+ * then the mast lamps, nearest first; then the flood pairs, a pair whole or not at all. So
  * `MAX` loud hulls draw exactly what one beam a hull drew, and the bow beams
  * come first in the list, which a capture finding a hull's beam relies on
  * (docs/screenshots/issue-1836/frames.mjs).
@@ -158,14 +167,13 @@ export function searchlightsOf(
   hulls: readonly SearchlightHull[],
   glow: number,
   focus: { x: number; z: number },
-  groundY: (x: number, z: number) => number
+  groundY: (x: number, z: number) => number,
+  structures: readonly SearchlightStructure[] = []
 ): { lights: Searchlight[] } {
-  const nearest = [...hulls].sort(
-    (a, b) =>
-      squared(a.x, a.z, focus.x, focus.z) - squared(b.x, b.z, focus.x, focus.z) || a.id - b.id
-  );
+  const nearer = (a: Source, b: Source): number =>
+    squared(a.x, a.z, focus.x, focus.z) - squared(b.x, b.z, focus.x, focus.z) || a.id - b.id;
+  const nearest = [...hulls].sort(nearer);
   const color = new Color(glow);
-  type At = { x: number; y: number; z: number };
   // Where a lamp hangs, and never in the ground: a hull skimming the floor at
   // a far dolly is drawn several times its size, and its keel line with it.
   const hangAt = (x: number, y: number, z: number): At => ({
@@ -176,7 +184,7 @@ export function searchlightsOf(
   // One beam, along the plan direction `(ax, az)` and `rise` radians over the
   // level, at `share` of what the bow's lamp throws at this hull's live SIG.
   const beam = (
-    hull: SearchlightHull,
+    source: Source,
     lamp: SearchlightLamp,
     at: At,
     ax: number,
@@ -184,10 +192,9 @@ export function searchlightsOf(
     rise: number,
     share: number
   ): Searchlight => {
-    const power = SPEC.POWER * searchlightGain(hull.sig) * share;
+    const power = SPEC.POWER * searchlightGain(source.sig) * share;
     return {
-      hull: hull.id,
-      lamp,
+      ...(lamp === 'work' ? { structure: source.id, lamp } : { hull: source.id, lamp }),
       ...at,
       dx: ax * Math.cos(rise),
       dy: Math.sin(rise),
@@ -200,7 +207,7 @@ export function searchlightsOf(
   // A lamp that looks at the ground `throwM` out along `(ax, az)`, so its
   // pool leads it at any height, held between two angles under the level.
   const atGround = (
-    hull: SearchlightHull,
+    source: Source,
     lamp: SearchlightLamp,
     at: At,
     ax: number,
@@ -212,7 +219,7 @@ export function searchlightsOf(
     const [shallowest, steepest] = depressionDeg.map(radians);
     const fall = at.y - groundY(at.x + ax * throwM, at.z + az * throwM);
     const pitch = Math.min(steepest!, Math.max(shallowest!, Math.atan2(fall, throwM)));
-    return beam(hull, lamp, at, ax, az, -pitch, share);
+    return beam(source, lamp, at, ax, az, -pitch, share);
   };
   // Off the bow and under the keel line, with the hull behind its cone.
   const bow = (hull: SearchlightHull): Searchlight => {
@@ -259,6 +266,29 @@ export function searchlightsOf(
   };
   const lit = nearest.filter((hull) => searchlightGain(hull.sig) > 0).slice(0, SPEC.MAX);
   const lights: Searchlight[] = lit.map(bow);
+  if (structures.length > 0 && lights.length < SPEC.MAX) {
+    for (const structure of [...structures].sort(nearer)) {
+      const { at } = structure;
+      if (searchlightGain(structure.sig) <= 0 || at.y <= groundY(at.x, at.z)) continue;
+      const dx = at.x - structure.x;
+      const dz = at.z - structure.z;
+      const out = Math.hypot(dx, dz);
+      if (out === 0) continue;
+      lights.push(
+        atGround(
+          structure,
+          'work',
+          at,
+          dx / out,
+          dz / out,
+          LAMPS.FLOOD.THROW_M,
+          LAMPS.FLOOD.DEPRESSION_DEG,
+          HIGH_GRAPHICS.STRUCTURE_BEAM_SHARE
+        )
+      );
+      if (lights.length === SPEC.MAX) break;
+    }
+  }
   for (const hull of lit) {
     if (lights.length === SPEC.MAX) break;
     if (hull.lamps >= 2) lights.push(mast(hull));

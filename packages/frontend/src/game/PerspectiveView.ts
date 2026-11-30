@@ -202,6 +202,7 @@ import {
   setSearchlights,
   type Searchlight,
   type SearchlightHull,
+  type SearchlightStructure,
 } from './searchlights.ts';
 import { castSees, SearchlightCast } from './searchlightCast.ts';
 import { GLOW_FACTOR_MAX, GLOW_FACTOR_MIN, SIG_GLOW_EFOLD } from './glow.ts';
@@ -1235,8 +1236,9 @@ export class PerspectiveView {
    * the ground's, so made and dropped with the pools.
    */
   private searchGround: DataTexture | null = null;
-  /** The own hulls a frame's searchlights are thrown by, kept so a frame allocates one array. */
+  /** Own sources only. A contact, even one whose class is known, never enters either list. */
   private readonly searchHulls: SearchlightHull[] = [];
+  private readonly searchStructures: SearchlightStructure[] = [];
   /** The last frame's beams, for the development readout. */
   private searchReading: ReturnType<typeof searchlightsOf> = { lights: [] };
   /** Off only for a capture's control (`__perspectiveGroundShadow`); no player reaches it. */
@@ -1746,6 +1748,10 @@ export class PerspectiveView {
     if (!this.high.on) {
       this.leaveWorldLayer();
       this.beamMotes.hide();
+      // The loader may keep a High template on the canvas until Low's is
+      // ready. Its cladding must not read the previous frame's yard lights.
+      this.searchReading = { lights: [] };
+      setSearchlights([], null);
       // Low holds nothing of High's: the casters' target goes with it.
       this.cast.free();
     }
@@ -5407,16 +5413,17 @@ export class PerspectiveView {
   }
 
   /**
-   * This frame's searchlights, from the player's own hulls as they are drawn
-   * (searchlights.ts): each model-backed hull's place, heading and live SIG,
-   * which is all a beam is made of. Own hulls only: `units` holds no contact,
-   * and a track's model is never read here (docs/art-direction.md, limit 2).
+   * This frame's searchlights, from model-backed own hulls and the drawn
+   * fixtures of commissioned own structures. A track's model is never
+   * read here (docs/art-direction.md, limit 2).
    * Per frame, before the world pass, since a hull glides between snapshots.
    */
   private aimSearchlights(): void {
     const terrain = this.terrain;
     const hulls = this.searchHulls;
     hulls.length = 0;
+    const structures = this.searchStructures;
+    structures.length = 0;
     if (terrain === null || this.searchGround === null) {
       this.searchReading = { lights: [] };
       setSearchlights([], null);
@@ -5441,11 +5448,29 @@ export class PerspectiveView {
         lamps: hullLamps(unit.kind),
       });
     }
+    for (const structure of this.structures) {
+      const handle = this.structureHandles.get(structure.id);
+      if (!handle || handle.mesh.visible || !handle.model || structure.buildProgress < 1) continue;
+      const model = handle.model;
+      const seat = model.template.structureLamp;
+      if (!seat) continue;
+      // Copy the template seat: the root includes its canonical scale, the
+      // dolly's readability scale and the height on which this instance stands.
+      const at = model.root.localToWorld(seat.clone());
+      structures.push({
+        id: structure.id,
+        sig: structure.sig,
+        x: model.root.position.x,
+        z: model.root.position.z,
+        at,
+      });
+    }
     const { lights } = searchlightsOf(
       hulls,
       FACTION_PALETTE[this.faction].glow,
       { x: this.target.x, z: this.target.z },
-      (x, z) => this.groundYAt(x, z)
+      (x, z) => this.groundYAt(x, z),
+      structures
     );
     this.searchReading = { lights };
     setSearchlights(
@@ -5464,7 +5489,9 @@ export class PerspectiveView {
    * what can shadow something, and nothing of the rest of the fleet.
    */
   private castersFor(light: Searchlight): void {
-    const thrower = this.unitHandles.get(light.hull)?.model ?? null;
+    // A dock lights outward from its fitting, not from beyond the hull's box.
+    // Its own gantry or dock lip may genuinely stand between lamp and ground.
+    const thrower = light.lamp === 'work' ? null : this.unitHandles.get(light.hull)?.model;
     this.models.casting((instance) => {
       if (instance === thrower) return false;
       // A model is centred on its box, a structure too, and its template
@@ -6509,7 +6536,7 @@ export class PerspectiveView {
       }
       (window as unknown as { __perspectiveLamps?: () => unknown }).__perspectiveLamps = () =>
         this.lampReading();
-      // The beams as the last High frame set them (docs/screenshots/issue-1836):
+      // The drawn beams, empty at Low (docs/screenshots/issue-1836):
       // what a capture reads a shadow by.
       (
         window as unknown as { __perspectiveSearchlights?: () => unknown }

@@ -28,7 +28,8 @@
  *   thrower is in no part of its own tile a beam lights.
  * - **A lamp draws what stands in its cone.** Before each pass the view
  *   leaves on the casters' layer only the kinds with a model in that beam's
- *   cone, the thrower's own aside (`castSees`, `RosterBatches.casting`): a
+ *   cone, a hull thrower's own aside (`castSees`, `RosterBatches.casting`).
+ *   A yard's own machinery can stand in its work light, so it casts too. A
  *   pass costs the triangles of what can shadow something, and the study's
  *   frame has a cap on those (docs/free-water-slice.md §7).
  *
