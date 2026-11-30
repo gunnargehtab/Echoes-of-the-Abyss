@@ -8821,10 +8821,14 @@ describe("where a marker's name stands (#1662)", () => {
       assert.equal(draw(), 0, 'loading sprites have no fixture');
       const building = snapshot.structures[0]!;
       const model = instantiate(buildTemplate(raw, key, 'standard', undefined, true));
-      // The runner's manifest is empty. Supply the two actual templates: the
-      // track earns the same model, but its low template and no world light.
+      // Tracks normally get Low templates. Give this one a real lamp seat to
+      // prove that model eligibility alone cannot light a contact.
+      const trackModel = instantiate(
+        buildTemplate(await parsedModel('bastion-pelagia'), enemyKey, 'standard', undefined, true)
+      );
+      assert.ok(trackModel.template.structureLamp);
       Object.assign(trackHandles.get(enemy.id)!, {
-        model: instantiate(buildTemplate(await parsedModel('bastion-pelagia'), enemyKey)),
+        model: trackModel,
         modelKey: 'test',
       });
       Object.assign(structureHandles.get(building.id)!, { model, modelKey: 'test' });
