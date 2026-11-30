@@ -96,9 +96,12 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
   that has to be invented: a new rule in `docs/art-direction.md`, or a frame the owner
   has refused. Opus takes one whose cause or rule is already set: a shadow's edge, a pass
   inside gate 6's 8 ms, a placement by a written rule. A change to a hull's shape is
-  `shape-work`, under the design model of record. Whoever files a look issue names its
-  model in the body. When it names none, the session that takes it says which and why
-  in the pull request.
+  `shape-work`, under the design model of record. GPT Astra-6-2 is a third, set by the
+  owner on 30 November 2026 after #1926 ran on it (#2007). It has no kind of look of its
+  own: the owner names it per issue, as either of the others, and it reaches the
+  repository through GitHub Copilot, which is not documented to find `.claude/agents/`.
+  Whoever files a look issue names its model in the body. When it names none, the
+  session that takes it says which and why in the pull request.
 - **The Routine does not take it.** A look issue carries the **`look-work`** label,
   which the Routine skips as it skips `shape-work` (#1880): the model is a person's call
   per issue, and the Routine is pinned to one. The issue stays assigned to the owner
@@ -107,8 +110,9 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
   stops and releases it, so the next firing does not take it again. Nothing removes the
   label but a person.
 - **The critic is a fresh `opus` at `xhigh`, whoever authored.** #540's rule is fresh
-  context and no edits, and it holds for a look as for any change. On a Fable round the
-  critic is also a second model. On an Opus round it is the same model, as on every
+  context and no edits, and it holds for a look as for any change. On a Fable or an
+  Astra round the critic is also a second model, and on an Astra round a Claude Code
+  session spawns it. On an Opus round it is the same model, as on every
   change the Routine makes, and the owner's acceptance is what grades the look. The
   owner turned down a Fable critic for Opus rounds on 25 November 2026: Fable's tokens go
   to the looks it authors. Spawn a look round's critic with `effort: xhigh`. On 25
