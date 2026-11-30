@@ -50,6 +50,7 @@ import { installPropVeil } from './veilShading.ts';
 import { ARCH_STUDY_ON } from './archStudy.ts';
 import { installDistanceGrade } from './distanceGrade.ts';
 import { installLifeLight } from './lifeLight.ts';
+import { installPropBeam } from './propBeam.ts';
 import {
   installMantaWing,
   mantaUniforms,
@@ -257,8 +258,12 @@ export function propFootprint(root: Object3D): number {
   return Math.max(size.x, size.z);
 }
 
-/** Which High template a body draws from; false is Low's, and every standing prop's. */
-export type WorldLit = boolean | 'lantern' | 'wing' | 'comb';
+/** False keeps the original template; a stand receives only the beam, not a body's other lights. */
+export type WorldLit = boolean | 'stand' | 'lantern' | 'wing' | 'comb';
+
+function templateKey(slug: string, look: WorldLook, lighting: WorldLit): string {
+  return `${slug}:${look}${lighting !== false ? `:high:${lighting}` : ''}`;
+}
 
 /**
  * The way a seat's facet faces: the normal of its triangles, each weighed by
@@ -294,7 +299,8 @@ function facetFacing(node: Object3D): Vector3 {
  * it to intake. `worldLit` builds the High graphics quality's template for a
  * decorative body (docs/art-direction.md, "Life in the world's light",
  * #1837): its register is a body's own and it takes the world's light
- * (lifeLight.ts). Low's template is built without it, as it always was.
+ * (lifeLight.ts). A `'stand'` keeps the seafloor register and takes only the
+ * searchlight (propBeam.ts). Low's template is built without either patch.
  * `'lantern'` is the drifting jelly's High template instead: every part a
  * lit membrane and none of it stone (jellyLight.ts). `'wing'` is the
  * manta's: a body in the world's light whose skin is smoothed and whose
@@ -344,7 +350,7 @@ export function buildTemplate(
     // register (mantaWing.ts): its back and its marks keep the file's ratio.
     worldLit === 'wing'
       ? HIGH_GRAPHICS.LIFE.MANTA.BELLY.ALBEDO
-      : worldLit
+      : worldLit && worldLit !== 'stand'
         ? HIGH_GRAPHICS.LIFE.ALBEDO
         : ENV_LUMINANCE_CEILING
   );
@@ -481,7 +487,8 @@ export function buildTemplate(
       !material.transparent &&
       material.blending === NormalBlending
     ) {
-      installLifeLight(material);
+      if (worldLit === 'stand') installPropBeam(material);
+      else installLifeLight(material);
       // After the light, so the light reads where the stroke lifted the wing.
       if (manta !== undefined) installMantaWing(material, manta.uniforms);
     }
@@ -527,9 +534,9 @@ export function envTemplate(
   look: WorldLook = 'standard',
   worldLit: WorldLit = false
 ): EnvTemplate | null {
-  // The High template of a body is another object under another key, so
+  // The High template is another object under another key, so
   // Low's is never patched and a view at either quality finds its own.
-  const key = `${slug}:${look}${worldLit !== false ? ':high' : ''}`;
+  const key = templateKey(slug, look, worldLit);
   const cached = templates.get(key);
   if (cached !== undefined) {
     waiting.get(key)?.add(onReady);
@@ -593,7 +600,7 @@ export function whenEnvTemplatesReady(
     props.map(
       (prop) =>
         new Promise<void>((resolve) => {
-          const key = `${prop.slug}:${look}`;
+          const key = templateKey(prop.slug, look, false);
           envTemplate(prop.slug, prop.footprintM, prop.swayM, () => {}, look);
           if (!waiting.has(key)) {
             resolve();
@@ -607,13 +614,14 @@ export function whenEnvTemplatesReady(
   ).then(() => undefined);
 }
 
-/** For tests: hand the cache a template built from a parsed file, as Low's of `look`. */
+/** For tests: hand the cache a template built from a parsed file. */
 export function primeEnvTemplate(
   slug: string,
   template: EnvTemplate,
-  look: WorldLook = 'standard'
+  look: WorldLook = 'standard',
+  lighting: WorldLit = false
 ): void {
-  templates.set(`${slug}:${look}`, template);
+  templates.set(templateKey(slug, look, lighting), template);
 }
 
 /** For tests and teardown: forget every cached template. */

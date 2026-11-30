@@ -1,0 +1,11 @@
+diff --git a/packages/backend/src/sim/maps/freeWaterSlice.ts b/packages/backend/src/sim/maps/freeWaterSlice.ts
+--- a/packages/backend/src/sim/maps/freeWaterSlice.ts
++++ b/packages/backend/src/sim/maps/freeWaterSlice.ts
+@@ -78,6 +78,7 @@
+     { kind: UnitKind.LightScout, x: 625, y: 1875, depth: 300, heading: 0 },
+     { kind: UnitKind.Corvette, x: 625, y: 2125, depth: 300, heading: 0 },
+     { kind: UnitKind.Harvester, x: 375, y: 1875, depth: 300, heading: 0 },
++    { kind: UnitKind.Cruiser, x: 362, y: 2018, depth: 300, heading: 0 },
+   ],
+   resources: [],
+   hazards: [],

@@ -46,12 +46,14 @@ import {
   propSpec,
   type LandmarkStand,
   type PropPlacement,
+  type PropSpec,
 } from './environment.ts';
 import {
   envTemplate,
   wearWorldLight,
   type EnvTemplate,
   type SwayUniforms,
+  type WorldLit,
 } from './environmentModels.ts';
 import {
   decorationMatrix,
@@ -109,6 +111,13 @@ const TMP_FACE = new Vector3();
 const TMP_SCALE = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const TMP_COLOR = new Color();
+
+function templateLighting(spec: PropSpec, high: boolean): WorldLit {
+  if (!high) return false;
+  if (spec.life !== true) return 'stand';
+  if (spec.glint === 'lantern' || spec.glint === 'comb') return spec.glint;
+  return spec.wing === true ? 'wing' : true;
+}
 
 /** The arch study's development switches (`EnvironmentLayer.setStudySwitches`). */
 export interface StudySwitches {
@@ -466,7 +475,8 @@ export class EnvironmentLayer {
             this.rebuild(terrain, groundY, standsFields ? undefined : placements);
           }
         },
-        this.look
+        this.look,
+        templateLighting(spec, this.worldPass)
       );
       if (template === null) continue;
       this.license(spec.worldLight, template);
@@ -563,21 +573,8 @@ export class EnvironmentLayer {
           if (generation === this.generation) this.rebuild(terrain, groundY);
         },
         this.look,
-        // A body in the world's light at High, and the jelly as a lantern.
-        // The comb jelly as eight seams of light. The manta as a smooth body
-        // whose wings stroke.
-        this.worldPass &&
-          spec.life === true &&
-          (spec.glint === 'lantern'
-            ? 'lantern'
-            : spec.glint === 'comb'
-              ? 'comb'
-              : spec.wing === true
-                ? 'wing'
-                : true)
+        templateLighting(spec, this.worldPass)
       );
-      if (template === null) continue;
-      this.license(spec.worldLight, template);
       let batch = this.fixtureBatches.get(slug);
       // A batch is as long as its list was when it was made, and draws the
       // template it was made from: another quality's is another batch.
@@ -592,6 +589,8 @@ export class EnvironmentLayer {
         this.fixtureBatches.delete(slug);
         batch = undefined;
       }
+      if (template === null) continue;
+      this.license(spec.worldLight, template);
       if (batch === undefined) {
         const meshes = template.parts.map((part) => {
           const mesh = new InstancedMesh(part.geometry, part.material, list.length);

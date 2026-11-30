@@ -137,13 +137,6 @@ describe('the crater’s life in the world’s light (#1837)', () => {
     }
   });
 
-  it('leaves a standing prop the one template at both qualities', async () => {
-    // The layer asks for a High template of a body alone (`PropSpec.life`).
-    for (const slug of ['env-kelp-stand', 'env-vent-chimney']) {
-      assert.notEqual(propSpec(slug)!.life, true);
-    }
-  });
-
   it("finds every anchor it patches in three's own standard program", () => {
     const shader = {
       vertexShader: ShaderLib.physical.vertexShader,
