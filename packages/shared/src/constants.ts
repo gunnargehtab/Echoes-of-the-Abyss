@@ -540,6 +540,9 @@ export const HIGH_GRAPHICS = {
     MAST: { AHEAD: 0.3, CLEAR_M: 0.5, RISE_DEG: 10, SHARE: 1 },
     FLOOD: { OUT_M: 3, THROW_M: 80, DEPRESSION_DEG: [15, 60], SHARE: 1 },
   },
+  /** TUNABLE: a structure fixture's share of a bow beam at the same live SIG
+   * (docs/art-direction.md, "A structure lights its approach"; #1929). */
+  STRUCTURE_BEAM_SHARE: 0.25,
   /**
    * TUNABLE: life in the world's light (docs/art-direction.md, "Life in the
    * world's light"; #1837), until a frame of it is accepted. The world's

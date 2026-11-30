@@ -65,6 +65,54 @@ const hull = (over: Partial<SearchlightHull> = {}): SearchlightHull => ({
 });
 
 describe("an own hull's searchlight", () => {
+  it('lights the yard outward from its fixture, in the navy glow at its live SIG', () => {
+    const yard = { id: 8, x: 90, z: 80, at: { x: 90, y: -102, z: 120 } };
+    const at = (sig: number, ground = FLOOR) =>
+      searchlightsOf([], GLOW, yard, ground, [{ ...yard, sig }]).lights[0];
+    assert.equal(at(15), undefined);
+    assert.equal(
+      at(45, () => yard.at.y + 1),
+      undefined,
+      'buried lens, not a floating light'
+    );
+    const beam = at(35)!;
+    assert.deepEqual([beam.structure, beam.lamp], [yard.id, 'work']);
+    assert.deepEqual([beam.x, beam.y, beam.z], [yard.at.x, yard.at.y, yard.at.z]);
+    assert.equal(beam.dx, 0);
+    assert.ok(beam.dy < 0 && beam.dz > 0);
+    assert.ok(Math.abs((FLOOR() - beam.y) * (beam.dz / beam.dy) - LAMPS.FLOOD.THROW_M) < 1e-8);
+    const rgb = new Color(GLOW).multiplyScalar(SPEC.POWER * HIGH_GRAPHICS.STRUCTURE_BEAM_SHARE);
+    assert.deepEqual([beam.r, beam.g, beam.b], rgb.toArray());
+    assert.ok(Math.abs(at(28)!.g / beam.g - haloGain(28)) < 1e-9);
+    assert.deepEqual(at(90), at(SPEC.GAIN_SIG_CAP));
+  });
+
+  it('spends spare bow slots on the nearest yards before masts and never splits a flood pair', () => {
+    const yards = [9, 6, 8, 7].map((id) => ({
+      id,
+      x: id % 2 === 0 ? 980 : 1100,
+      z: 1000,
+      at: { x: 1050, y: -90, z: 1000 },
+      sig: 35,
+    }));
+    const fleet = [hull({ id: 1, lamps: 4 }), hull({ id: 2, lamps: 4 })];
+    const beams = (ships = fleet, works = yards) =>
+      searchlightsOf(ships, GLOW, { x: 1000, z: 1000 }, FLOOR, works).lights;
+    assert.deepEqual(
+      beams().map((b) => b.hull ?? b.structure),
+      [1, 2, 6, 8, 7, 9]
+    );
+    assert.deepEqual(beams(fleet, [...yards].reverse()), beams());
+    assert.deepEqual(
+      beams(fleet, yards.slice(0, 1)).map((b) => b.lamp),
+      ['bow', 'bow', 'work', 'mast', 'mast']
+    );
+    assert.deepEqual(
+      beams(Array.from({ length: 6 }, (_, id) => hull({ id }))).map((b) => b.lamp),
+      Array(6).fill('bow')
+    );
+  });
+
   it("takes the lamp halo's gain, so a beam is no louder than the lamps", () => {
     // Limit 5, and gate 3 at High: a lamp's light spreads "only as far as its
     // SIG says, as the halo does".

@@ -72,6 +72,7 @@ import { navySurface } from './navySurfaces.ts';
 import { installHullLight } from './hullLight.ts';
 import { NO_CASTER } from './searchlights.ts';
 import { bakeTransform } from './bakeTransform.ts';
+import { structureLamp } from './structureLamp.ts';
 
 /**
  * TUNABLE — the linear diffuse luminance a model's *brightest* cladding
@@ -303,6 +304,8 @@ export interface Template {
    * template Low draws, whose every part stays on the canvas.
    */
   world: ReadonlySet<Material>;
+  /** Outboard lip of a named approach light, in root-local space, on High only. */
+  structureLamp: Vector3 | null;
   lengthM: number;
   beamM: number;
   heightM: number;
@@ -501,6 +504,7 @@ function designLengthM(key: RosterModelKey): number {
 function normalise(
   scene: Group,
   key: RosterModelKey,
+  high: boolean,
   eachPart?: (geometry: BufferGeometry, material: Material) => void
 ): Omit<Template, 'emissives' | 'world'> {
   const raw = new Box3().setFromObject(scene).getSize(new Vector3());
@@ -511,10 +515,12 @@ function normalise(
   const parts = new Box3().setFromObject(yawed);
   const partsSize = parts.getSize(new Vector3());
   const scale = partsSize.x > 0 ? designLengthM(key) / partsSize.x : 1;
+  const centre = parts.getCenter(new Vector3());
+  const lamp =
+    high && 'structure' in key ? structureLamp(yawed, centre, key.structure, key.faction) : null;
 
   const merged = mergeByMaterial(yawed, eachPart);
   const drawn = new Box3().setFromObject(merged, true).getSize(new Vector3());
-  const centre = parts.getCenter(new Vector3());
   merged.position.sub(centre);
 
   const root = new Group();
@@ -522,6 +528,7 @@ function normalise(
   root.scale.setScalar(scale);
   return {
     root,
+    structureLamp: lamp,
     lengthM: drawn.x * scale,
     beamM: drawn.z * scale,
     heightM: drawn.y * scale,
@@ -584,6 +591,7 @@ export function buildTemplate(
   const template = normalise(
     copy,
     key,
+    high,
     blades.size === 0
       ? undefined
       : (geometry, material) => {

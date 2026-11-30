@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { Box3 } from 'three';
+import { Box3, Mesh, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stripImages } from '../../../tools/hull-models/images.mjs';
 import { Faction, StructureKind, structureStatsFor } from '@echoes/shared';
@@ -57,4 +57,52 @@ describe('structure heights', () => {
       );
     });
   }
+});
+
+describe('a structure lights its approach (#1929)', () => {
+  it('seats each navy’s five yard lights on drawn emissive metal; Low has none', async () => {
+    for (const structure of [
+      StructureKind.Bastion,
+      StructureKind.Foundry,
+      StructureKind.Refinery,
+      StructureKind.Slipway,
+      StructureKind.VentTap,
+    ]) {
+      for (const faction of kinds(Faction)) {
+        const key = { structure, faction };
+        const slug = slugFor(key);
+        const raw = await parse(`${slug}.glb`);
+        assert.equal(buildTemplate(raw, key).structureLamp, null, `${slug} at Low`);
+        const high = buildTemplate(raw, key, 'standard', undefined, true);
+        assert.ok(high.structureLamp, `a fixture on ${slug}`);
+        const at = high.root.localToWorld(high.structureLamp.clone());
+        assert.ok(at.y + high.groundM > 0, `${slug}: underground on flat ground`);
+        const outward = at.clone().setY(0).normalize();
+        const ray = new Raycaster(at.clone().addScaledVector(outward, 1), outward.negate());
+        high.root.updateMatrixWorld(true);
+        const lamps = [];
+        high.root.traverse((part) => {
+          if (
+            part instanceof Mesh &&
+            high.emissives.some((lamp) => lamp.material === part.material)
+          )
+            lamps.push(part);
+        });
+        const hit = ray.intersectObjects(lamps, false)[0];
+        assert.ok(hit && hit.point.distanceTo(at) < 0.001, `${slug}: beam must leave a drawn lamp`);
+      }
+    }
+    const key = { structure: StructureKind.BioReactor, faction: Faction.Bathyarch };
+    const reactor = buildTemplate(
+      await parse(`${slugFor(key)}.glb`),
+      key,
+      'standard',
+      undefined,
+      true
+    );
+    assert.ok(
+      reactor.emissives.length > 0 && reactor.structureLamp === null,
+      'a crown is not a flood'
+    );
+  });
 });

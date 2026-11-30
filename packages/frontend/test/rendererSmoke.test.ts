@@ -118,6 +118,7 @@ import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
 import type { ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
 import { LampHaloPass } from '../src/game/lampHaloPass.ts';
+import { searchlightCount } from '../src/game/searchlights.ts';
 import { ROOF_OPEN_OPACITY } from '../src/game/passages.ts';
 import { FURNITURE_OUTLINE_ALPHA } from '../src/game/ladder.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
@@ -8780,6 +8781,70 @@ describe("where a marker's name stands (#1662)", () => {
       );
       assert.equal(beams(), 0, 'Low again throws none');
       assert.equal(motes(), 0, 'and shows none');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lights only a commissioned own fixture, and only at High (#1929)', async () => {
+    const raw = await parsedModel('bastion-bathyarch');
+    const key = { structure: StructureKind.Bastion, faction: Faction.Bathyarch };
+    const world = await boot();
+    try {
+      const probes = window as unknown as {
+        __perspectiveQuality: (quality: 'low' | 'high') => string;
+        __perspectiveProbe: () => { graphicsQuality: { searchlights: number } };
+        __perspectiveSearchlights: () => {
+          lights: { structure?: number; x: number; y: number; z: number }[];
+        };
+      };
+      type Handles = Map<
+        number,
+        { model: ReturnType<typeof instantiate> | null; modelKey: string }
+      >;
+      const { structureHandles, trackHandles } = world.conn as unknown as {
+        structureHandles: Handles;
+        trackHandles: Handles;
+      };
+      const snapshot = cannedSnapshot();
+      const enemy = snapshot.contacts.find((c) => c.structure !== undefined)!;
+      const enemyKey = { structure: StructureKind.Bastion, faction: Faction.Pelagia };
+      Object.assign(enemy, { tier: ResolutionTier.Track, ...enemyKey });
+      const draw = () => {
+        enemy.tick = ++snapshot.tick;
+        world.chart.applySnapshot(snapshot);
+        world.conn.applySnapshot(snapshot);
+        world.frame(3);
+        return probes.__perspectiveProbe().graphicsQuality.searchlights;
+      };
+      assert.equal(probes.__perspectiveQuality('high'), 'high');
+      assert.equal(draw(), 0, 'loading sprites have no fixture');
+      const building = snapshot.structures[0]!;
+      const model = instantiate(buildTemplate(raw, key, 'standard', undefined, true));
+      // Tracks normally get Low templates. Give this one a real lamp seat to
+      // prove that model eligibility alone cannot light a contact.
+      const trackModel = instantiate(
+        buildTemplate(await parsedModel('bastion-pelagia'), enemyKey, 'standard', undefined, true)
+      );
+      assert.ok(trackModel.template.structureLamp);
+      Object.assign(trackHandles.get(enemy.id)!, {
+        model: trackModel,
+        modelKey: 'test',
+      });
+      Object.assign(structureHandles.get(building.id)!, { model, modelKey: 'test' });
+      assert.equal(draw(), 1);
+      const [beam] = probes.__perspectiveSearchlights().lights;
+      assert.equal(beam!.structure, building.id);
+      assert.deepEqual(
+        [beam!.x, beam!.y, beam!.z],
+        model.root.localToWorld(model.template.structureLamp!.clone()).toArray()
+      );
+      assert.equal(probes.__perspectiveQuality('low'), 'low');
+      assert.equal(draw(), 0, 'a standing model at Low has no beam');
+      assert.equal(searchlightCount(), 0, 'even cladding awaiting its Low template reads no beam');
+      assert.equal(probes.__perspectiveQuality('high'), 'high');
+      building.buildProgress = 0.9;
+      assert.equal(draw(), 0, 'neither the loud scaffold nor the modelled track throws');
     } finally {
       world.teardown();
     }

@@ -27,8 +27,9 @@
  *   stands outside its cone (searchlights.ts `searchlightsOf`), so the
  *   thrower is in no part of its own tile a beam lights.
  * - **A lamp draws what stands in its cone.** Before each pass the view
- *   keeps the fleet kinds with a non-thrower in the cone (`RosterBatches.casting`)
- *   and only the individual props in reach (`StandCasters.aim`, `castSees`). A
+ *   keeps the own model kinds in the cone, a hull thrower aside (`RosterBatches.casting`),
+ *   and only the individual props in reach (`StandCasters.aim`, `castSees`).
+ *   A yard's own machinery can stand in its work light, so it casts too. A
  *   pass costs the triangles of what can shadow something, and the study's
  *   frame has a cap on those (docs/free-water-slice.md §7).
  *
