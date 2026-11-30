@@ -182,7 +182,11 @@
  * gate's hinge rail lies against the gate by its plate rather than a
  * vertex (`launchGate`, `crownOnX`), 0.05 m closer. The gantry's cable is
  * the kit's four-sided one, the navy's one section. 274 parts and 4,292
- * triangles become 274 and 3,804.
+ * triangles become 274 and 3,804. For the prop seats (#2002), the 5.6 m
+ * notches take 5.7 m shrouds: 0.05 m into each side wall at the same
+ * station. At that radius the rule cuts eight sides instead of six (+8
+ * triangles per shroud). The hubs stay six-sided and run from the stern
+ * at −70 to −64.75, a quarter metre into the forward notch wall.
  */
 import { THREE, bothSides, group, slipwayBed, slipwayGantry, exportGlb, metreTrue } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
@@ -360,7 +364,8 @@ bathyarch.launchGate(root, { grey, rust, amber }, {
 // side of the mouth; the hubs stand to −70.
 bothSides((side, sgn) =>
   bathyarch.propTunnel(root, { grey, black }, {
-    name: side, at: [-68.6, -1.5, sgn * 9], r: 2.6, length: 2.4, hub: { r: 0.9, length: 2.8 },
+    name: side, at: [-68.6, -1.5, sgn * 9], r: 2.85, length: 2.4,
+    hub: { r: 0.9, length: 5.25, x: -L / 2 + 2.625 },
   })
 );
 
