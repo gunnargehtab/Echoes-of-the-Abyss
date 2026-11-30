@@ -23,7 +23,8 @@ The look is in development; these frames are not acceptance.
 
 The [difference map](vent-diff.png) colours the pixels that moved by more than 2/255.
 The near chimney's box changes by a mean of **32.02/255**, the far chimney's by
-**21.00/255**. Nothing in the scout's box changes. The test in
+**21.00/255**. In the Light Scout's full projected box (424, 170)–(680, 245), the
+unrounded mean is **0/255**. The test in
 `packages/frontend/test/environmentModels.test.ts` exercises the kelp's bent vertices,
 the vent's emissive exclusion and both placement paths through a Low–High–Low switch.
 
@@ -78,7 +79,7 @@ Get-ChildItem "$here\branch" -Filter '*-low-*.png' | ForEach-Object {
   $f = $_.Name
   node tools\render-stack\framediff.mjs "$here\main\$f" "$here\branch\$f" "--floor=$here\main-again\$f" --over=1
 }
-node tools\render-stack\framediff.mjs "$here\main\10-high-vent.png" "$here\branch\10-high-vent.png" --box=near:923,390,992,606 --box=far:1100,390,1176,605 --box=scout:1660,100,1790,295
+node tools\render-stack\framediff.mjs "$here\main\10-high-vent.png" "$here\branch\10-high-vent.png" --box=near:923,390,992,606 --box=far:1100,390,1176,605 --box=scout:424,170,680,245 --json
 ```
 
 For timing, remove `waterDensity` from the settings, set `QUALITY=high`, `QUEUE=1`
