@@ -272,9 +272,8 @@ Built so far:
   walls' shade, on ground that runs on past the map's edge** ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)).
   In development and not accepted. Below.
 
-Standing props receive an own hull's beam at High
+Standing props receive and shadow an own hull's beam at High
 ([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), in development.
-Not built yet: a prop's shadow.
 
 #### Step 1's numbers — SPEC
 
@@ -534,9 +533,17 @@ register; it does not take a vessel's bright specular highlight, which could rea
 lamp at Survey. Leaving the stand lit by the rig alone was the other reading: the
 ground and smoke could brighten on both sides of stone that never caught the light.
 The beam follows a swaying blade. Terrain and own models shade it just as they shade the
-ground; the stand casts nothing. Licensed emissive parts, including the chimney mouth,
+ground. Licensed emissive parts, including the chimney mouth,
 keep their own light and receive none of this term. Surfaces outside the cone receive
 nothing from it. Contacts, the HUD and Low stay as they were.
+
+**The shadow belongs to the same stand** (#1927, in development). Its opaque parts
+enter the same [map a beam](#a-hulls-shadow-on-a-hull) as an own hull, in their drawn
+pose: the kelp bends in the current and a chimney's solid lip stands above the rock.
+Behind the stand the pool and the shaft lose the same share of the beam. The lit face
+keeps its own light: two chimneys of one kind can shadow each other, not themselves.
+The vent's amber light does not go out. Smoke, decorative swimmers and tactical marks
+cast nothing. There is no new camera or pass and no change to detection.
 
 #### An own hull's searchlight
 
@@ -592,8 +599,8 @@ first light with a direction, so it is the first to cast a shadow.
   29 November 2026 the owner took the map for a hull's and a structure's shadow, on
   every reader, a step in development
   ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)). It retires the accepted
-  capsule and its two numbers, and rock's shadow stays the read. What neither draws: a
-  prop's shadow on anything, and a roof over a passage.
+  capsule and its two numbers, and rock's shadow stays the read. The map now includes
+  standing props (#1927); neither draws a roof over a passage.
 - **The cone is cut by the same shadow.** A beam's light in the water is summed along
   each sight line through the cone, into the scatter pass's target, and a rock or a hull
   in the beam leaves a dark shaft behind it. As accepted no pass was added. Since #1928 a
@@ -883,7 +890,7 @@ casts a shadow, and every surface the beam lights reads it.
   other readings were written. **Hulls alone cast** left a structure shadowed and
   shadowing nothing. **Hulls alone are shadowed** left a structure's cladding as the
   accepted step lit it. A contact casts nothing and is in no map (limit 2): its model is
-  not the world pass's. A standing prop receives the beam but casts no shadow. A body of the
+  not the world pass's. A standing prop casts by the same rule (#1927). A body of the
   crater's life is shadowed and casts none.
 - **A soft edge of one width in the map.** A surface asks five points of its tile, the
   one it stands at and four `CAST.SOFT_TEXELS` off it along both axes, and takes their
