@@ -111,8 +111,9 @@ the rules, `loop-critic` grades the picture before the diff, and
 finished; an increment merges on software frames, and one that adds shading cost carries
 a timing run. No gate enforces any of it: a look is judged by looking. What keeps a look
 issue from the Routine is the `look-work` label (#1880), as `shape-work` keeps shape work.
-Since 25 November 2026 (#1946) a look runs on the model it needs, Fable or Opus, and that
-is a person's call per issue. Its critic is a fresh `opus` at `xhigh` either way.
+Since 25 November 2026 (#1946) a look runs on the model it needs, Fable or Opus, and since
+30 November GPT Astra-6-2 as a third (#1926). That is a person's call per issue. Its
+critic is a fresh `opus` at `xhigh` whichever model authors.
 
 ### These files are gated too, and a number in them carries its source
 
