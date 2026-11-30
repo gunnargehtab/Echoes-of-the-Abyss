@@ -47,10 +47,10 @@ Use the branch's steps even when driving the base server. For example, from the 
 containing the steps, with the corresponding staged server already running:
 
 ```powershell
-$env:VIEW_W='1920'; $env:VIEW_H='1080'; $env:QUEUE='0'
+$env:VIEW_W='1920'; $env:VIEW_H='1080'; $env:QUEUE='0'; $env:UNPACED='1'
 $env:SETTINGS_JSON='{"reducedMotion":true,"reducedMotionChosen":true,"waterDensity":0}'
 $env:EXPECT_WORK='1'
-node .claude\skills\run-game\scripts\drive.mjs --url 'http://localhost:5173/?study=free-water' --out docs\screenshots\issue-1929\branch --steps docs\screenshots\issue-1929\frames.mjs
+node .claude\skills\run-game\scripts\drive.mjs --headed --channel msedge --url 'http://localhost:5173/?study=free-water' --out docs\screenshots\issue-1929\branch --steps docs\screenshots\issue-1929\frames.mjs
 ```
 
 1. Use `EXPECT_WORK=0` for `main` and `main-again`, `1` for the branch. Keep the HUD,
@@ -73,8 +73,8 @@ node .claude\skills\run-game\scripts\drive.mjs --url 'http://localhost:5173/?stu
    ```
 
 3. Capture the High Home-to-Close clip with `CLIP=1`, `RECORD_VIDEO` set to the output
-   directory, and normal water and motion. For a cost reading use normal water,
-   `UNPACED=1`, `QUEUE=1`, `--headed --channel msedge` on the named GPU. A lit building
+   directory, normal water and motion, and `UNPACED` unset. For a cost reading use normal water,
+   `UNPACED=1`, `QUALITY=high`, `QUEUE=1`, `QUEUE_STEPS=34000` on the named GPU. A lit building
    can activate an additional existing caster tile and beam in this scene: compare the
    held, queued High rows to gate 6's 8 ms, not the software rasteriser's times.
 
