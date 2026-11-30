@@ -243,6 +243,9 @@ Built so far:
 - **An own hull throws a beam from each lamp its class carries**
   ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). In
   development and not accepted. Below.
+- **An own dock or yard throws one light from a working fixture**
+  ([A structure lights its approach](#a-structure-lights-its-approach)). In
+  development and not accepted.
 - **A hull or a structure in a beam casts a shadow, drawn from the lamp**
   ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928)). In
   development and not accepted. Below.
@@ -271,8 +274,7 @@ Built so far:
 
 Standing props receive an own hull's beam at High
 ([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), in development.
-Not built yet: a prop's shadow, and the work lights and floodlights of the player's own
-structures.
+Not built yet: a prop's shadow.
 
 #### Step 1's numbers — SPEC
 
@@ -577,9 +579,9 @@ first light with a direction, so it is the first to cast a shadow.
   level: a hull skimming the floor rakes it, and one over the bowl does not look
   straight down. The lamp stands at least 4 m over the ground, since a hull is drawn
   larger than life at the far dollies and its keel line with it.
-- **Own hulls only.** A contact throws no beam and shadows none (limit 2): the list is
-  built from the player's own hulls, and a contact's model is not in it. A structure
-  throws none yet.
+- **Own hulls only in the accepted step.** A contact throws no beam and shadows none
+  (limit 2). An own structure's work light is a later step in development
+  ([A structure lights its approach](#a-structure-lights-its-approach)).
 - **The ground's shadow is read, not rendered.** The ground is a height field, so a lit
   point asks the ground's own heights whether the line to the lamp clears them. Rock is
   ground here, so rock shadows ground, hull and water. Its edge is 2 m of clearance
@@ -748,7 +750,9 @@ lamp's, the accepted beam, and no number of it moves.
   the cone reads as a column over the bow.
 - **Six a frame, the bow beams first.** `SEARCHLIGHT.MAX` stays 6, and the six nearest
   loud hulls to the camera's focus still throw. Each takes its bow beam before any takes
-  a second lamp. Then the mast lamps, nearest first. Then the flood pairs, a pair whole
+  a second lamp. Among hulls, next come the mast lamps, nearest first. A working
+  structure takes its one after the bows and before the masts
+  ([A structure lights its approach](#a-structure-lights-its-approach)). Then the flood pairs, a pair whole
   or not at all, since a hull lit to one side alone would read as a turn. So six loud
   hulls draw exactly what the accepted step drew, and a small fleet shows the target's
   count. Two other readings were written. **Whole hulls first** is the issue's own
@@ -782,6 +786,41 @@ at High.
 | How far abeam a flood looks at the ground, metres | `LAMPS.FLOOD.THROW_M` | 80 |
 | The least and the most a flood looks under the level, degrees | `LAMPS.FLOOD.DEPRESSION_DEG` | 15, 60 |
 | A flood's light, of the bow lamp's at the same live SIG | `LAMPS.FLOOD.SHARE` | 1 |
+
+#### A structure lights its approach
+
+*High only, in development and not accepted
+([#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929)). The
+[target frame](screenshots/issue-1799/README.md) shows where a beam leaves a lamp and
+where it meets the ground. On a standing structure that ground is the dock approach or
+the working apron, not a circle of light under the entire building.*
+
+- **A fixture, not every glowing part.** Use one existing light on the player's own
+  commissioned model. A Bastion lights the approach from a dock mouth or its perimeter
+  post, a Foundry from the lit end of its production bay, and a Slipway from its outer
+  gantry. A Refinery uses an apron flood or a light on its feed gallery; a Vent Tap uses a
+  wellhead flood. Each navy uses its own model's fitting. Running marks, warning
+  beacons, reactor crowns and gun sights are not yard lights. A scaffold, a loading
+  sprite and every contact throw nothing. Adding generic posts would move the model
+  at Low; treating every emissive surface as a projector would turn windows into lamps.
+- **Look out and down.** The light leaves the outboard lip of the fitting and aims away
+  from the building's centre, at the ground a hull flood's throw away, with that flood's
+  pitch limits. The beam moves with the *drawn* model at every dolly. A fitting buried in
+  relief throws nothing; no lamp is hoisted into open water to clear it. The building's
+  cladding can stand between the lamp and its pool, as another own model can.
+- **The navy's light, not a second instrument.** The beam has a quarter of the bow
+  lamp's power at the same **live** SIG (TUNABLE). It wears the active navy glow, stays
+  dark through SIG 15, and stops brightening at 45. A fixed fire independent of SIG
+  would light the ground even when the structure's own lamps went quiet (limit 5).
+  Full bow power would put a hull's headlight right beside the ground. No fixture,
+  halo, collar or HUD ink is redrawn.
+- **Six beams between fleet and base.** Keep every hull's first claim as before: nearest
+  loud bows first, then one working fixture per eligible structure nearest the focus
+  (ties by id), then the hulls' mast lamps and whole flood pairs. A yard gets no
+  seventh beam. Serving all of a hull's lamps first would leave a nearby working dock
+  dark behind two well-lit ships; reserving a slot for a dock would take away a bow.
+  Pools, cones, snow and shadows use the existing beam and caster paths, not a second
+  kind of spotlight.
 
 #### A hull's shadow on a hull
 
