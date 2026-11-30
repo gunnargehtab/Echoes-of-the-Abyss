@@ -9,7 +9,7 @@ import {
   ShaderMaterial,
   Sphere,
 } from 'three';
-import { patchSway, type EnvTemplate } from './environmentModels.ts';
+import { MAX_SWAY_REACH, patchSway, type EnvTemplate } from './environmentModels.ts';
 import { shareBuffers } from './rosterBatches.ts';
 import {
   castSees,
@@ -67,7 +67,7 @@ export class StandCasters {
       this.group.add(caster);
       return caster;
     });
-    local.radius += (template.sway?.uSwayAmpM.value ?? 0) * Math.hypot(1.35, 0.4);
+    local.radius += (template.sway?.uSwayAmpM.value ?? 0) * MAX_SWAY_REACH;
     const poses: Matrix4[] = [],
       bounds: Sphere[] = [];
     for (let i = 0; i < first.count; i++) {
