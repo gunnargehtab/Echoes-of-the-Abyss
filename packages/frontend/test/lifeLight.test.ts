@@ -163,6 +163,13 @@ describe('the crater’s life in the world’s light (#1837)', () => {
     // A beam, shadowed by the ground and by a hull: a body is outside every
     // hull's capsule, where a hull's own cladding is inside its own.
     assert.match(shader.fragmentShader, /echoesSearchShade\( i, vLifeWorld \)/);
+    // A lantern the body passes lights it too, off the one table every
+    // client reads, and a body is no bell, so it skips none (#1861).
+    assert.match(shader.fragmentShader, /echoesSpillNear\( g, vLifeWorld \)/);
+    assert.match(
+      shader.fragmentShader,
+      /echoesLanternSpill\( g \* ECHOES_LANTERN_GROUP \+ k, vLifeWorld/
+    );
     // An instanced body is lit where its own instance swims.
     assert.match(shader.vertexShader, /lifeAt = instanceMatrix \* lifeAt;/);
     // Colour is never written.
@@ -181,7 +188,7 @@ describe('the crater’s life in the world’s light (#1837)', () => {
     };
     skin.customProgramCacheKey = () => 'earlier';
     assert.equal(installLifeLight(skin), true);
-    assert.equal(skin.customProgramCacheKey(), 'earlier:life-light-1');
+    assert.equal(skin.customProgramCacheKey(), 'earlier:life-light-2');
     const shader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: ShaderLib.physical.vertexShader,
@@ -192,6 +199,7 @@ describe('the crater’s life in the world’s light (#1837)', () => {
     // The pools and the beams are a view's: the page's one set of each.
     assert.ok(shader.uniforms.uHullPools);
     assert.ok(shader.uniforms.uSearchCount);
+    assert.ok(shader.uniforms.uSpillAt, 'and the lanterns’');
   });
 });
 

@@ -1,0 +1,43 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "unpaced": true,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "cameras": [
+    {
+      "name": "home",
+      "calls": 73,
+      "triangles": 857193,
+      "avgGpuMs": 4.16,
+      "queuedMs": 3.66,
+      "loadMs": 10.76
+    },
+    {
+      "name": "close",
+      "calls": 73,
+      "triangles": 857193,
+      "avgGpuMs": 4.21,
+      "queuedMs": 3.89,
+      "loadMs": 10.37
+    },
+    {
+      "name": "low",
+      "calls": 54,
+      "triangles": 849862,
+      "avgGpuMs": 3.3,
+      "queuedMs": 3.16,
+      "loadMs": 10
+    },
+    {
+      "name": "survey",
+      "calls": 75,
+      "triangles": 859091,
+      "avgGpuMs": 3.53,
+      "queuedMs": 3.03,
+      "loadMs": 10.59
+    }
+  ]
+}

@@ -97,6 +97,12 @@ The picture is two layers, and each now has its own law.
    such light is built or specified yet.
 5. **Own light never contradicts gate 3.** Light an own hull throws on the world reads no
    louder than its lamps say. A hull on Silent Running does not floodlight the seabed.
+   The converse is open: world-owned light falls on an own hull as it falls on stone. A
+   lantern's glow on a passing keel says only that the keel passes a lantern — nothing of
+   the hull's loudness is in the term, and a hull on Silent Running in that reach takes
+   exactly the light a loud hull takes. So of what the world draws, loudness still moves
+   only the hull's own lamps, halo and collar, and the HUD's SIG readout says the number
+   outright besides ([A lantern lights what passes it](#a-lantern-lights-what-passes-it)).
 6. **The tactical layer reads over the lit world.** A mark stands bare: nothing is drawn
    under it to hold the world's light back. The Lid's glow lights no ground paler than
    the palest the ladder weighs, so over ground the Lid alone lights each tactical rung's
@@ -251,6 +257,10 @@ Built so far:
   development and not accepted. Below.
 - **A river of 120 lanterns drifts far out over the crater's bowl**
   ([#1859](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1859)). In
+  development and not accepted. Below.
+- **A lantern lights what passes it: an own hull's cladding, a body of the crater's
+  life, and a neighbouring lantern's skin**
+  ([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). In
   development and not accepted. Below.
 - **The fine snow inside an own hull's beam is lit**
   ([#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855)). In
@@ -1324,6 +1334,91 @@ crater at High, none at Low, and holds it under reduced motion.
 
 Where the river runs, its count and its pace are
 [free-water-slice.md](free-water-slice.md) §5's.
+
+#### A lantern lights what passes it
+
+*In development with the rest of High, and not accepted
+([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). The owner
+chose the receivers in the issue's thread on 24 November 2026: own hulls' cladding and
+the decorative bodies, the manta included, reopening what
+[#1814](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1814) left closed for
+a hull. Every number is TUNABLE in `HIGH_GRAPHICS.LIFE.JELLY.SPILL`
+(`packages/shared/src/constants.ts`) until a frame of it is accepted.*
+
+A lantern reads as light, and until this step it lit nothing: a fish could cross a
+bell's glow and stay dark, and a keel could pass under one with no trace of it on the
+plating, which reads as a figure pasted over the water rather than a light in it. So at
+High a drifting jelly's bell is a small source to what passes within its reach, the way
+an own hull's searchlight already is to a body that swims through the beam.
+
+- **The reach is 30 true metres, and the fleet at rest is out of it by construction.**
+  The drawn depth axis is compressed (`DEPTH_VISUAL_M_PER_M`, 0.22 of a metre drawn per
+  metre of depth), so the falloff unstretches the vertical gap and measures game metres,
+  not render metres. The deepest lantern by the fleet hangs at 210 m
+  (`FREE_WATER_HIGH_LIFE.JELLIES`) and the river's floor at 230 m
+  (`FREE_WATER_HIGH_LIFE.BLOOM`), over hulls that rest at 300 m
+  ([free-water-slice.md](free-water-slice.md) §9): 70 true metres of water, more than
+  twice the reach, so an idle fleet takes nothing and the light is seen only on what
+  *moves* through it — a hull ordered up past a bell, or a body whose authored loop
+  crosses one. Measured in drawn metres the same gap is 15.4, and the resting fleet
+  would sit lit inside it; the unstretch is what keeps the claim true.
+- **Three skins take it, each at its own share.** An own model's cladding — a hull's,
+  and a structure's, which wears the same cladding program — takes it at `SPILL.HULL`
+  of the level, in two terms: one through the surface's diffuse response,
+  wrapped `SPILL.WRAP` past the terminator, and `SPILL.THROUGH` of the wash besides as
+  the water's own scatter at the skin, never multiplied by the ink. The ink is dark and
+  a bell is often behind the plate: plain diffuse reflection alone left the passing
+  keel almost indistinguishable from an unlit one. A body of the crater's life — a fish, the
+  manta — takes the same wrapped wash at `SPILL.BODY`. And a neighbouring lantern's own
+  skin takes it at `SPILL.MEMBRANE`, by where the skin stands and not which way it
+  faces, since a thin lit skin is lit through as much as on; never its own bell's
+  light, which is the skin's own glow already, so a lone lantern is exactly what it
+  was.
+- **What it never touches.** A lamp — the patch refuses a material that emits, so a
+  lamp's light stays its SIG's (gate 3). The tactical layer and every contact (limit 2).
+  A jelly's own beads, seats and halo, which are sources and not surfaces. And the comb
+  jellies, by construction rather than by a patched exemption: no comb's axis swings
+  shallower than 432 m
+  ([A comb jelly is eight seams of light](#a-comb-jelly-is-eight-seams-of-light)),
+  202 true metres below the deepest lantern, more than six reaches of empty water, so
+  their program carries no receiver it could never feel.
+- **It breathes with its bell's wave.** The level a lantern casts swells as the wave of
+  light passes its bell, the whole wave on a lantern by the fleet and the softer one on
+  the river's ([A far bloom of lanterns](#a-far-bloom-of-lanterns)), on the shared match
+  clock and on nothing a match does (limit 4). Reduced motion holds it steady.
+- **One table, every client, bounded by space and not by the camera.** 125 lanterns
+  drift and every one is in the table, one slot per bell. No camera picks: a first cut
+  handed the programs the eight nearest the eye, and a keel beside a bell went dark
+  whenever eight unrelated bells stood nearer the lens, lighting that popped as the eye
+  moved and differed with where it stood (limit 4). What bounds a fragment's cost is
+  space instead: a sphere encloses each group of eight slots and their reach. An
+  outside face skips the entire group. The river's slots are seeded, not spatially
+  sorted, so spheres can overlap: at most 16 sphere tests and eight bells per open group.
+
+Why a lit hull still reads as its SIG lamps say: the light is the world's own, in
+`jelly-lantern`, placed by the fixture and identical for every client (limits 2 to 4),
+and nothing of the hull's loudness is in the term — a hull on Silent Running takes
+exactly the light a loud one takes. Its lamps, halo, collar and searchlights still
+follow their own SIG rules, and the HUD reports its loudness directly. See the
+[Close frame and the ordered scout](screenshots/issue-1861/README.md).
+
+`packages/frontend/test/lanternSpill.test.ts` holds the reach in true metres against
+every authored hang and the 300 m rest, the falloff's shape, the table camera-free —
+a keel stays lit beside a bell even with twenty others near the eye — the group cull lossless and the
+self-skip;
+`packages/frontend/test/hullLight.test.ts`, `lifeLight.test.ts` and `jellyLight.test.ts`
+hold each receiver's program.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| The reach, in true metres | `LIFE.JELLY.SPILL.REACH_M` | 30 |
+| The soft core, so the light at the bell is finite | `LIFE.JELLY.SPILL.CORE_M` | 10 |
+| The level square to the bell at no distance | `LIFE.JELLY.SPILL.LEVEL` | 4 |
+| An own model's share | `LIFE.JELLY.SPILL.HULL` | 0.6 |
+| A body's share | `LIFE.JELLY.SPILL.BODY` | 1 |
+| A neighbouring membrane's share | `LIFE.JELLY.SPILL.MEMBRANE` | 0.3 |
+| How far the lit term wraps past the terminator | `LIFE.JELLY.SPILL.WRAP` | 0.6 |
+| The wash as the water's own scatter, never times the ink | `LIFE.JELLY.SPILL.THROUGH` | 0.35 |
 
 #### A comb jelly is eight seams of light
 

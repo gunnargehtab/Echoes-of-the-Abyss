@@ -667,6 +667,34 @@ export const HIGH_GRAPHICS = {
        * flashes a second along the river.
        */
       FAR: { PULSE_GAIN: 0.2 },
+      /**
+       * A lantern's light on what passes it (lanternSpill.ts;
+       * docs/art-direction.md, "A lantern lights what passes it"; #1861).
+       * TUNABLE until a frame of it is accepted. `REACH_M` and `CORE_M` are
+       * true metres: the receiver unstretches the drawn depth axis
+       * (`DEPTH_VISUAL_M_PER_M`) before the falloff, so the fleet at rest at
+       * 300 m, 70 true metres under the deepest lantern, takes nothing by
+       * construction. `LEVEL` is the renderer's linear units square to the
+       * bell at no distance, breathing with the bell's wave; `HULL`, `BODY`
+       * and `MEMBRANE` are each receiver's share of it. The cladding's ink
+       * is dark and a bell is often behind the plate, so a hull's and a
+       * body's wash lands in two terms: a lit one through the surface's own
+       * response, wrapped `WRAP` past the terminator, and `THROUGH` of the
+       * wash as the water's own scatter at the skin, never multiplied by
+       * the ink — a first look at LEVEL 2, CORE_M 6 and plain Lambert
+       * measured 0.13 of 255 mean on a scout 13.2 m from a bell, light by
+       * arithmetic and invisible by eye.
+       */
+      SPILL: {
+        REACH_M: 30,
+        CORE_M: 10,
+        LEVEL: 4,
+        HULL: 0.6,
+        BODY: 1,
+        MEMBRANE: 0.3,
+        WRAP: 0.6,
+        THROUGH: 0.35,
+      },
     },
     /**
      * A comb jelly as eight seams of light (combLight.ts;

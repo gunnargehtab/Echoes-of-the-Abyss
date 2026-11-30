@@ -173,6 +173,7 @@ import { createWaterEnvironment, keepsGlowOutsideToneMapping } from './modelLigh
 import { BeamMotes } from './beamMotes.ts';
 import { HighFrame, WORLD_LAYER } from './highFrame.ts';
 import { setHullPools } from './hullLight.ts';
+import { writeLanternSpill } from './lanternSpill.ts';
 import {
   installLitGround,
   installLitRoof,
@@ -6323,6 +6324,11 @@ export class PerspectiveView {
       const terrain = this.terrain;
       if (this.pools === null || terrain === null) setHullPools(null);
       else setHullPools(this.pools, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
+      // The lanterns the layer offered this frame, every one in its slot
+      // (lanternSpill.ts; #1861), for the cladding, the bodies and the
+      // membranes the world pass is about to draw. The write consumes the
+      // frame's list, so a frame that offered none writes the table empty.
+      writeLanternSpill();
       this.aimSearchlights();
       this.beamMotes.update(now, searchlightCount());
       casting = this.searchCastShadow && searchlightCount() > 0;

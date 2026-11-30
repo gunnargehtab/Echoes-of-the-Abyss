@@ -88,7 +88,8 @@ import type { MaskLandmarkPart } from './archMask.ts';
 import { setDistanceGradeOn } from './distanceGrade.ts';
 import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
 import { LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
-import { jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
 import { writeCombLights } from './combLight.ts';
 import {
   ACTIVE_PALETTE,
@@ -647,6 +648,10 @@ export class EnvironmentLayer {
 
   private tickFixture(): void {
     const points: Vector3[] = [];
+    // The lanterns' light on what passes them opens empty each frame
+    // (lanternSpill.ts): every lantern below offers its bell, and the view
+    // about to draw seats the whole table, the same for every client.
+    resetLanternSpill();
     // Where each light a body carries stands now, in a buffer kept across
     // frames: the bodies move every frame and their count only with a
     // rebuild. A fry's is one point on its axis, in the fry's cloud, and a
@@ -736,6 +741,19 @@ export class EnvironmentLayer {
             !this.reducedMotion,
             lantern,
             jellyWaveGain(p.far === true)
+          );
+          // The bell's own light on what passes it (lanternSpill.ts; #1861):
+          // one candidate a lantern, at its bell's centre, breathing with
+          // its wave as the lip's seats do. `i` is its instance in the
+          // membrane's batch, so its own skin skips it.
+          const { lipY, crownY } = template.jelly.shape;
+          const bellM = crownY - lipY;
+          spillLantern(
+            TMP_POS.set(0, lipY + bellM / 2, 0).applyMatrix4(TMP_MATRIX),
+            this.reducedMotion
+              ? 0
+              : jellyWaveGain(p.far === true) * jellyPulse(bellM, timeS, i, true),
+            i
           );
           return;
         }
