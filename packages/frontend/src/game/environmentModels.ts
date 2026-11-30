@@ -200,6 +200,10 @@ export function wearWorldLight(parts: readonly { material: Material }[], token: 
   }
 }
 
+const SWAY_HARMONIC = 0.35;
+const SWAY_ACROSS = 0.4;
+export const MAX_SWAY_REACH = Math.hypot(1 + SWAY_HARMONIC, SWAY_ACROSS);
+
 /**
  * The sway patch. The displacement is object-space, before the instance
  * matrix, so each instance's random yaw turns one current into as many
@@ -208,7 +212,7 @@ export function wearWorldLight(parts: readonly { material: Material }[], token: 
  * `instanceMatrix`, so no extra attribute crosses to the GPU; two sines at
  * incommensurate rates keep the motion from reading as a metronome.
  */
-function patchSway(material: Material, uniforms: SwayUniforms): void {
+export function patchSway(material: Material, uniforms: SwayUniforms): void {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uSwayTime = uniforms.uSwayTime;
     shader.uniforms.uSwayAmpM = uniforms.uSwayAmpM;
@@ -229,8 +233,8 @@ function patchSway(material: Material, uniforms: SwayUniforms): void {
           '#ifdef USE_INSTANCING',
           '{',
           '  float phase = dot(vec2(instanceMatrix[3][0], instanceMatrix[3][2]), vec2(0.031, 0.047));',
-          '  float along = sin(uSwayTime * 0.9 + phase) + 0.35 * sin(uSwayTime * 2.3 + phase * 1.7);',
-          '  float across = 0.4 * cos(uSwayTime * 0.7 + phase);',
+          `  float along = sin(uSwayTime * 0.9 + phase) + ${SWAY_HARMONIC} * sin(uSwayTime * 2.3 + phase * 1.7);`,
+          `  float across = ${SWAY_ACROSS} * cos(uSwayTime * 0.7 + phase);`,
           '  transformed.x += uSwayAmpM * swayWeight * along;',
           '  transformed.z += uSwayAmpM * swayWeight * across;',
           '}',

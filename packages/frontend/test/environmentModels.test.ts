@@ -15,7 +15,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { Box3, InstancedMesh, MeshStandardMaterial, ShaderLib, Vector3, type Group } from 'three';
+import {
+  AdditiveBlending,
+  Box3,
+  InstancedMesh,
+  MeshStandardMaterial,
+  ShaderLib,
+  ShaderMaterial,
+  Vector3,
+  type Group,
+} from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
@@ -32,6 +41,7 @@ import { PALETTES, setActivePalette } from '../src/game/palette.ts';
 import { keepsGlowOutsideToneMapping, TONED_SURFACE } from '../src/game/modelLighting.ts';
 import { readsPropVeil } from '../src/game/veilShading.ts';
 import { SEARCHLIGHT_UNIFORMS } from '../src/game/searchlights.ts';
+import { CAST_LAYER, CASTER_ATTRIBUTE } from '../src/game/searchlightCast.ts';
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 
@@ -92,6 +102,75 @@ describe('prop scale', () => {
 });
 
 describe('standing props in an own hull’s beam (#1926)', () => {
+  it('only submits the stands in the lamp view, with the same id and bend as the lit surface', async () => {
+    const terrain = terrainFor(FREE_WATER_SLICE).serialize();
+    const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-kelp-stand')!;
+    const high = buildTemplate(
+      await parse(spec.slug),
+      spec.footprintM,
+      spec.swayM,
+      'standard',
+      'stand'
+    );
+    primeEnvTemplate(spec.slug, high, 'standard', 'stand');
+    const layer = new EnvironmentLayer();
+    const placements = [900, 0, 0].map((yM, i) => ({
+      slug: spec.slug,
+      xM: 50 + 50 * i,
+      yM,
+      scale: 1,
+      yawRad: 0,
+      cellIndex: i,
+    }));
+    try {
+      layer.setWorldPass(true);
+      layer.rebuild(terrain, () => 0, placements);
+      const beam = {
+        hull: 1,
+        lamp: 'bow' as const,
+        x: 0,
+        y: high.heightM / 2,
+        z: 0,
+        dx: 1,
+        dy: 0,
+        dz: 0,
+        r: 1,
+        g: 1,
+        b: 1,
+      };
+      layer.casters.aim(beam);
+      const readers = layer.group.children.filter((m) => m instanceof InstancedMesh);
+      const casters = layer.casters.group.children;
+      assert.equal(casters.length, high.parts.length);
+      casters.forEach((mesh, i) => {
+        assert.ok(mesh instanceof InstancedMesh && mesh.layers.isEnabled(CAST_LAYER));
+        assert.equal(mesh.count, 2);
+        const ids = readers[i]!.geometry.getAttribute(CASTER_ATTRIBUTE);
+        assert.notEqual(ids.getX(1), ids.getX(2));
+        for (const j of [0, 1]) {
+          assert.ok(ids.getX(j + 1) < 0);
+          assert.equal(mesh.instanceColor!.getX(j), ids.getX(j + 1));
+        }
+        assert.ok(mesh.material instanceof ShaderMaterial && !mesh.material.allowOverride);
+        const shader = {
+          uniforms: {} as Record<string, unknown>,
+          vertexShader: mesh.material.vertexShader,
+        };
+        mesh.material.onBeforeCompile(shader as never, undefined as never);
+        assert.equal(shader.uniforms.uSwayTime, high.sway!.uSwayTime);
+        assert.match(shader.vertexShader, /transformed\.x \+=[\s\S]*vec4 at = vec4\( transformed/);
+      });
+      layer.casters.aim({ ...beam, dx: -1 });
+      assert.ok(casters.every((m) => !m.visible));
+      layer.reset();
+      assert.equal(layer.casters.group.children.length, 0);
+      assert.equal(high.parts[0]!.geometry.hasAttribute(CASTER_ATTRIBUTE), false);
+    } finally {
+      layer.destroy();
+      resetEnvironmentModels();
+    }
+  });
+
   it('switches standing batches back to their original materials on both placement paths', async () => {
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
     const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-kelp-stand')!;
@@ -110,6 +189,7 @@ describe('standing props in an own hull’s beam (#1926)', () => {
           const materials = layer.group.children
             .filter((obj) => obj instanceof InstancedMesh)
             .map((mesh) => mesh.material);
+          assert.equal(layer.casters.group.children.length > 0, on);
           for (const part of (on ? high : low).parts) assert.ok(materials.includes(part.material));
           for (const part of (on ? low : high).parts) assert.ok(!materials.includes(part.material));
         }
@@ -117,6 +197,57 @@ describe('standing props in an own hull’s beam (#1926)', () => {
         layer.destroy();
         resetEnvironmentModels();
       }
+    }
+  });
+
+  it('casts the solid chimney lip, but not a blended part or a decorative swimmer', async () => {
+    const terrain = terrainFor(FREE_WATER_SLICE).serialize();
+    const layer = new EnvironmentLayer();
+    try {
+      layer.setWorldPass(true);
+      for (const slug of ['env-vent-chimney', 'env-shoal-fry']) {
+        const spec = ENVIRONMENT_PROPS.find((p) => p.slug === slug)!;
+        const lighting = spec.life ? true : 'stand';
+        const high = buildTemplate(
+          await parse(slug),
+          spec.footprintM,
+          spec.swayM,
+          'standard',
+          lighting
+        );
+        const lip = high.parts.find(
+          ({ material }) =>
+            material instanceof MeshStandardMaterial && material.emissive.getHex() !== 0
+        );
+        if (!spec.life) {
+          assert.ok(lip, 'the real chimney has an emissive mouth');
+          for (const options of [{ transparent: true }, { blending: AdditiveBlending }] as const) {
+            high.parts.push({
+              geometry: lip.geometry.clone(),
+              material: new MeshStandardMaterial(options),
+            });
+          }
+        }
+        primeEnvTemplate(slug, high, 'standard', lighting);
+        layer.rebuild(terrain, () => 0, [
+          { slug, xM: 50, yM: 0, scale: 1, yawRad: 0, cellIndex: 0 },
+        ]);
+        const visible = layer.group.children.filter((m) => m instanceof InstancedMesh);
+        assert.ok(high.parts.every(({ material }) => visible.some((m) => m.material === material)));
+        const casters = layer.casters.group.children.filter((m) => m instanceof InstancedMesh);
+        if (spec.life) assert.equal(casters.length, 0);
+        else {
+          assert.ok(casters.some((m) => m.geometry === lip!.geometry));
+          assert.ok(
+            high.parts
+              .slice(-2)
+              .every(({ geometry }) => casters.every((m) => m.geometry !== geometry))
+          );
+        }
+      }
+    } finally {
+      layer.destroy();
+      resetEnvironmentModels();
     }
   });
 
@@ -146,7 +277,7 @@ describe('standing props in an own hull’s beam (#1926)', () => {
             assert.equal(shader.uniforms.uSearchCount, SEARCHLIGHT_UNIFORMS.uSearchCount);
             assert.match(
               shader.fragmentShader,
-              /echoesSearchlight\( vPropBeamWorld, propFacing \)/
+              /echoesSearchlight\( vPropBeamWorld, propFacing, vPropSelf \)/
             );
             assert.doesNotMatch(shader.fragmentShader, /uHullPools|uSpillAt/);
             if (spec.swayM > 0) {

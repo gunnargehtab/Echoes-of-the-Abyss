@@ -103,6 +103,7 @@ import {
 } from './palette.ts';
 import { VentSmoke } from './ventSmoke.ts';
 import { FieldHaze, hazeSites } from './fieldHaze.ts';
+import { StandCasters } from './standCast.ts';
 
 const TMP_MATRIX = new Matrix4();
 const TMP_QUAT = new Quaternion();
@@ -194,6 +195,7 @@ export class EnvironmentLayer {
 
   /** Added to the scene once by the view; rebuilt in place. */
   readonly group = new Group();
+  readonly casters = new StandCasters();
   /** Every standing chimney's steam, one draw; in the group while a column stands. */
   readonly plume = new VentPlume();
   /** Every field's sediment haze, one draw; in the group while a field stands (#1555). */
@@ -482,7 +484,7 @@ export class EnvironmentLayer {
       this.license(spec.worldLight, template);
 
       const sinkM = this.seatStones ? (spec.buryFraction ?? 0) * template.heightM : 0;
-      for (const part of template.parts) {
+      const meshes = template.parts.map((part) => {
         const mesh = new InstancedMesh(part.geometry, part.material, list.length);
         mesh.frustumCulled = false;
         list.forEach((placement, i) => {
@@ -499,7 +501,9 @@ export class EnvironmentLayer {
         this.shaded.push({ mesh, list });
         this.applyShade(mesh, list);
         this.group.add(mesh);
-      }
+        return mesh;
+      });
+      if (this.worldPass && !spec.life) this.casters.add(meshes, template);
       this.props += list.length;
       this.propTris += list.length * template.trianglesPerInstance;
       if (template.sway !== null) this.swaying.push(template.sway);
@@ -544,6 +548,7 @@ export class EnvironmentLayer {
     generation: number
   ): void {
     this.fixtureGround = groundY;
+    this.casters.clear();
     this.props = this.propTris = 0;
     const bySlug = new Map<string, PropPlacement[]>();
     const placements = freeWaterPlacements(terrain, true, this.worldPass);
@@ -614,6 +619,7 @@ export class EnvironmentLayer {
         }
       });
       for (const mesh of batch.meshes) this.applyShade(mesh, list);
+      if (this.worldPass && !spec.life) this.casters.add(batch.meshes, template);
       this.props += list.filter((p) => p.disabled !== true).length;
       // Disabled slots retain zero-scale matrices, but are still submitted.
       this.propTris += list.length * template.trianglesPerInstance;
@@ -1226,6 +1232,7 @@ export class EnvironmentLayer {
   }
 
   private clear(): void {
+    this.casters.clear();
     for (const child of [...this.group.children]) {
       this.group.remove(child);
       // Instance attributes are this layer's own; geometry and material

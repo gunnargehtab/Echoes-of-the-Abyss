@@ -26,7 +26,7 @@
  * #1928): each beam's lamp looks down its cone and draws the nearest own
  * model's distance and id into a tile of one target, by the one camera gate
  * 8 licenses a light, and a point asks its beam's tile. As accepted a hull
- * was read too, as a capsule about its keel line. A prop casts nothing.
+ * was read too, as a capsule about its keel line. Standing props use the same map.
  *
  * The uniforms are a view's and a material outlives a view, so every patched
  * material reads the one set here, which a view writes before its world pass
@@ -489,9 +489,10 @@ const groundShadowGlsl = (name: string, steps: number): string =>
 /**
  * The beams, as GLSL for any program that knows a point in the world's
  * frame. `echoesSearchBeam` is one beam's light square to itself at a point,
- * unshadowed; `echoesSearchShade` and `echoesSearchShadeCoarse` are what the
- * ground and the own models' drawn shadows leave of it, the second in fewer reads for the cone
- * pass's many; `echoesSearchlight` is their sum on a face.
+ * unshadowed. `echoesSearchShade` multiplies the ground's share by what the map
+ * leaves behind own models and standing props; the coarse version takes fewer
+ * reads for the cone pass. `echoesSearchlight` sums the beams on a face using
+ * the same two shares, reading the map with the face's own id.
  */
 export const SEARCHLIGHT_GLSL = [
   `#define ECHOES_SEARCHLIGHTS ${SPEC.MAX}`,
@@ -554,15 +555,16 @@ export const SEARCHLIGHT_GLSL = [
   '}',
   // Every beam's light on a face at `at` looking along `normal`, both in the
   // world's frame. A face in no beam reads nothing past the cone's test.
-  'vec3 echoesSearchlight( vec3 at, vec3 normal ) {',
+  'vec3 echoesSearchlight( vec3 at, vec3 normal, float self ) {',
   '  vec3 sum = vec3( 0.0 );',
   '  for ( int i = 0; i < ECHOES_SEARCHLIGHTS; i ++ ) {',
   '    if ( i >= uSearchCount ) break;',
   '    vec3 toLamp;',
   '    vec3 beam = echoesSearchBeam( i, at, toLamp ) * max( 0.0, dot( normal, toLamp ) );',
   '    if ( beam.r + beam.g + beam.b <= 0.0 ) continue;',
-  '    sum += beam * echoesSearchShade( i, at );',
+  '    sum += beam * echoesSearchGround( at, uSearchAt[ i ].xyz ) * echoesSearchCast( i, at, self );',
   '  }',
   '  return sum;',
   '}',
+  'vec3 echoesSearchlight( vec3 at, vec3 normal ) { return echoesSearchlight( at, normal, 0.0 ); }',
 ].join('\n');

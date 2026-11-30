@@ -1,14 +1,14 @@
 /**
- * What the player's own models cast in a searchlight at the High graphics
- * quality (docs/art-direction.md, "A hull's shadow on a hull"; #1928).
+ * Shadows of the player's own models and public stands in High searchlights
+ * (docs/art-direction.md, "A hull's shadow on a hull"; #1928, #1927).
  *
  * The ground's shadow is read from its heights (searchlights.ts). A hull is
  * no height field, and as accepted it was read as a capsule about its keel
  * line, which shadows water a finned hull does not fill. So a hull's and a
  * structure's shadow is drawn: before the world pass, each beam's lamp looks
- * down its own cone at the cladding of the player's own models and draws, a
- * tile a beam, how far from the lamp the nearest stands and which model it
- * is. Every reader of a beam then asks its tile (`SEARCHLIGHT_GLSL`).
+ * down its own cone at the player's cladding and solid standing props. Its
+ * tile holds the nearest surface's distance and id. Every reader of a beam
+ * then asks its tile (`SEARCHLIGHT_GLSL`).
  *
  * This is the one camera gate 8 licenses a light (docs/graphics-standards.md,
  * gate 8; the owner's call of 29 November 2026). It carries nothing a player
@@ -17,8 +17,8 @@
  *
  * - **Limit 2.** What it draws is `CAST_LAYER`, which the batches of the
  *   player's own models put their High cladding on (rosterBatches.ts) and
- *   nothing else joins. A contact's model draws from Low's template, whole on
- *   the canvas, and is in no map.
+ *   the opaque standing props join (#1927). A contact's model draws from
+ *   Low's template, whole on the canvas, and is in no map.
  * - **A model knows itself.** The map holds the nearest caster's id beside
  *   its distance, and each instance's cladding carries its own
  *   (`CASTER_ATTRIBUTE`), so a point whose own model is the nearest is lit
@@ -27,8 +27,8 @@
  *   stands outside its cone (searchlights.ts `searchlightsOf`), so the
  *   thrower is in no part of its own tile a beam lights.
  * - **A lamp draws what stands in its cone.** Before each pass the view
- *   leaves on the casters' layer only the kinds with a model in that beam's
- *   cone, the thrower's own aside (`castSees`, `RosterBatches.casting`): a
+ *   keeps the fleet kinds with a non-thrower in the cone (`RosterBatches.casting`)
+ *   and only the individual props in reach (`StandCasters.aim`, `castSees`). A
  *   pass costs the triangles of what can shadow something, and the study's
  *   frame has a cap on those (docs/free-water-slice.md §7).
  *
@@ -60,13 +60,12 @@ import {
 const SPEC = HIGH_GRAPHICS.SEARCHLIGHT;
 const CAST = HIGH_GRAPHICS.CAST;
 
-/** The layer a lamp's view draws: the High cladding of the player's own models. */
+/** The layer a lamp draws: own High cladding and solid standing props. */
 export const CAST_LAYER = 2;
 
 /**
- * The per-instance attribute an own model's cladding knows itself by: its id
- * among the casters, or `NO_CASTER`. The batch that draws the cladding names
- * each instance and writes it (rosterBatches.ts).
+ * The id a surface knows itself by: positive for own models (rosterBatches.ts),
+ * negative for individual stands (standCast.ts), or `NO_CASTER`.
  */
 export const CASTER_ATTRIBUTE = 'instanceCaster';
 
@@ -126,13 +125,15 @@ const glsl = (value: number): string => {
 
 /** A caster's place in the world and its id, for the fragment to write. */
 export const CASTER_VERTEX = `
+#include <common>
 #ifdef USE_INSTANCING
 attribute float ${CASTER_ATTRIBUTE};
 #endif
 varying vec3 vCastAt;
 varying float vCastId;
 void main() {
-  vec4 at = vec4( position, 1.0 );
+  #include <begin_vertex>
+  vec4 at = vec4( transformed, 1.0 );
   #ifdef USE_INSTANCING
     at = instanceMatrix * at;
   #endif
@@ -140,7 +141,11 @@ void main() {
   vCastAt = at.xyz;
   vCastId = ${glsl(NO_CASTER)};
   #ifdef USE_INSTANCING
-    vCastId = ${CASTER_ATTRIBUTE};
+    #ifdef STAND_CAST
+      vCastId = instanceColor.r;
+    #else
+      vCastId = ${CASTER_ATTRIBUTE};
+    #endif
   #endif
   gl_Position = projectionMatrix * viewMatrix * at;
 }`;
