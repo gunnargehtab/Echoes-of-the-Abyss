@@ -194,7 +194,7 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     assert.ok(CASTERS <= 2048 && NO_CASTER === 0);
   });
 
-  it('is asked by every reader of a beam, and with its own id by cladding alone', () => {
+  it('is asked by every reader of a beam, with its own id on cladding', () => {
     // The ground, the cone, the snow, a body and the smoke go through these
     // two, with no id of their own.
     const none = NO_CASTER.toFixed(6);

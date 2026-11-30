@@ -17,8 +17,8 @@
  *
  * - **Limit 2.** What it draws is `CAST_LAYER`, which the batches of the
  *   player's own models put their High cladding on (rosterBatches.ts) and
- *   nothing else joins. A contact's model draws from Low's template, whole on
- *   the canvas, and is in no map.
+ *   the opaque standing props join (#1927). A contact's model draws from
+ *   Low's template, whole on the canvas, and is in no map.
  * - **A model knows itself.** The map holds the nearest caster's id beside
  *   its distance, and each instance's cladding carries its own
  *   (`CASTER_ATTRIBUTE`), so a point whose own model is the nearest is lit
@@ -126,13 +126,15 @@ const glsl = (value: number): string => {
 
 /** A caster's place in the world and its id, for the fragment to write. */
 export const CASTER_VERTEX = `
+#include <common>
 #ifdef USE_INSTANCING
 attribute float ${CASTER_ATTRIBUTE};
 #endif
 varying vec3 vCastAt;
 varying float vCastId;
 void main() {
-  vec4 at = vec4( position, 1.0 );
+  #include <begin_vertex>
+  vec4 at = vec4( transformed, 1.0 );
   #ifdef USE_INSTANCING
     at = instanceMatrix * at;
   #endif
@@ -140,7 +142,11 @@ void main() {
   vCastAt = at.xyz;
   vCastId = ${glsl(NO_CASTER)};
   #ifdef USE_INSTANCING
-    vCastId = ${CASTER_ATTRIBUTE};
+    #ifdef STAND_CAST
+      vCastId = instanceColor.r;
+    #else
+      vCastId = ${CASTER_ATTRIBUTE};
+    #endif
   #endif
   gl_Position = projectionMatrix * viewMatrix * at;
 }`;

@@ -1333,6 +1333,7 @@ export class PerspectiveView {
       this.backdrop.mesh,
       this.terrainDressing,
       this.environment.group,
+      this.environment.casters.group,
       this.life.group,
       this.unitGroup,
       this.ordnanceLayer.group,
@@ -2081,7 +2082,7 @@ export class PerspectiveView {
     const old = this.environment;
     const index = this.scene.children.indexOf(old.group);
     old.destroy();
-    this.scene.remove(old.group);
+    this.scene.remove(old.group, old.casters.group);
     this.look = look;
     this.seabedDetail = SEABED_DETAIL_ON && look === 'standard';
     this.environment = new EnvironmentLayer(look, this.seabedDetail);
@@ -2099,6 +2100,7 @@ export class PerspectiveView {
       this.scene.add(this.nearSnow.points);
     }
     this.environment.setLandmarks(this.studyLandmarks(this.mapId));
+    this.scene.add(this.environment.casters.group);
     // Back in its place among the scene's groups, which the ladder orders.
     this.scene.add(this.environment.group);
     if (index >= 0) {
@@ -5464,6 +5466,7 @@ export class PerspectiveView {
    * what can shadow something, and nothing of the rest of the fleet.
    */
   private castersFor(light: Searchlight): void {
+    this.environment.casters.aim(light);
     const thrower = this.unitHandles.get(light.hull)?.model ?? null;
     this.models.casting((instance) => {
       if (instance === thrower) return false;

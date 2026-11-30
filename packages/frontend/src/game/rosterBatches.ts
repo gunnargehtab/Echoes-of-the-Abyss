@@ -336,7 +336,7 @@ function holds(array: ArrayLike<number>, offset: number, matrix: ArrayLike<numbe
 }
 
 /** A geometry over another's index and attributes, for one more attribute. */
-function shareBuffers(source: BufferGeometry): BufferGeometry {
+export function shareBuffers(source: BufferGeometry): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setIndex(source.index);
   for (const [name, attribute] of Object.entries(source.attributes)) {

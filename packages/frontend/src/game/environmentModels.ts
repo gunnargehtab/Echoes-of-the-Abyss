@@ -208,7 +208,7 @@ export function wearWorldLight(parts: readonly { material: Material }[], token: 
  * `instanceMatrix`, so no extra attribute crosses to the GPU; two sines at
  * incommensurate rates keep the motion from reading as a metronome.
  */
-function patchSway(material: Material, uniforms: SwayUniforms): void {
+export function patchSway(material: Material, uniforms: SwayUniforms): void {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uSwayTime = uniforms.uSwayTime;
     shader.uniforms.uSwayAmpM = uniforms.uSwayAmpM;
