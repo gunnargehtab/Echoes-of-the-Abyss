@@ -50,7 +50,7 @@ environment geometry that is no animal of the roster.
    so a release cannot move the series unseen. A later Fable is a decision written here
    first.
 
-   **One exception: #1977, on GPT Astra-6-2, by the owner's decision of 29 November
+   **#1977 only, on GPT Astra-6-2, by the owner's decision of 29 November
    2026.** The Broadside's and the Furnace's propellers meet only their own shrouds, and
    the fix is the one #1975 made to the Caisson: a ring that bears on the hull, and a hub
    run into what turns it through `propTunnel`'s `hub.x`. The owner gave it to GitHub
@@ -65,6 +65,12 @@ environment geometry that is no animal of the roster.
    `contacts.mjs` and `npm run check:models` run as for any hull. Like #840's eight, the
    two are recorded as authored outside the model of record and answer to their blocks.
    A second hull on another model is a new decision, written here first.
+
+   **#2002, the Gantry's propeller joins only.** On 30 November 2026 the owner chose
+   GPT Astra-6-2 for `hull-designer` to seat the Gantry's two shrouds and hubs on the
+   hull, as on #1977. The change is confined to the joins and their generated assets;
+   `hull-reviewer` gates the result independently before merge. Fable 5.2 remains the
+   author for other shape work.
 
    **Generated** — a prompt in the Claude Design picker, which is how the roster to date
    was made; in roster terms the move to Fable 5.1 lands from the scout wave on. Do not
