@@ -66,6 +66,12 @@ environment geometry that is no animal of the roster.
    two are recorded as authored outside the model of record and answer to their blocks.
    A second hull on another model is a new decision, written here first.
 
+   **#2002, the Gantry's propeller joins only.** On 30 November 2026 the owner chose
+   GPT Astra-6-2 for `hull-designer` to seat the Gantry's two shrouds and hubs on the
+   hull, as on #1977. The change is confined to the joins and their generated assets;
+   `hull-reviewer` gates the result independently before merge. Fable 5.2 remains the
+   author for other shape work.
+
    **Generated** — a prompt in the Claude Design picker, which is how the roster to date
    was made; in roster terms the move to Fable 5.1 lands from the scout wave on. Do not
    switch mid-series: a model switch is a second source of style drift, and that is the
