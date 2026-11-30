@@ -40,6 +40,24 @@ Get-ChildItem "$h\branch" -Filter '*-low-*.png' | ForEach-Object {
 }
 ```
 
+The High Vent pair, over 2/255:
+
+| Region | Mean of 255 | Moved over 2 | Box that moved |
+| --- | --- | --- | --- |
+| World | 0.37 | 3.55% | x 979 to 1555, y 388 to 652 |
+| Lee | 13.03 | 78.41% | x 981 to 1074, y 542 to 595 |
+| Scout | 0.00 | 0.00% | nothing moved |
+
+Low quality, world area x 0 to 1920 and y 52 to 870:
+
+| Camera | Repeat mean of 255 | Branch mean of 255 | Repeat over 1 | Branch over 1 |
+| --- | --- | --- | --- | --- |
+| Home | 0.00 | 0.00 | 0.00% | 0.00% |
+| Close | 0.00 | 0.00 | 0.00% | 0.00% |
+| Low camera | 0.00 | 0.00 | 0.00% | 0.00% |
+| Survey | 0.00 | 0.00 | 0.00% | 0.00% |
+| Vent | 0.00 | 0.00 | 0.00% | 0.00% |
+
 ## Related
 
 - [The standing prop rule](../../art-direction.md#a-searchlight-on-a-standing-prop)

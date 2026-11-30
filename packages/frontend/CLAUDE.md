@@ -41,11 +41,11 @@ the pools beside the rig (`hullLight.ts`) and wears its navy's surface (#1811,
 `navySurface.ts`). Its lamps, and a contact's whole model, stay in the tactical pass.
 Each loud own hull throws a searchlight (#1836, `searchlights.ts`): one set of uniforms
 for the page, read by the lit ground, the cladding and the scatter pass's cones, with
-the ground's shadow read from its heights rather than rendered. What an own hull or
-structure casts is drawn (#1928, `searchlightCast.ts`): before the world pass each beam's
-lamp draws the own models' cladding into a tile, distance and id, by the one camera gate
-8 licenses a light, and every reader asks its tile. Each instance carries its id among
-the casters (`rosterBatches.ts`), so no model shadows itself. A hull throws a beam from each lamp
+the ground's shadow read from its heights rather than rendered. Before the world pass each beam's
+lamp draws own cladding (`rosterBatches.ts`) and the solid stands in reach (`StandCasters.aim`)
+into a distance-and-id tile (#1927, #1928, `searchlightCast.ts`). Gate 8 licenses this one
+camera to a light. Every reader asks its tile; an instance knows its own id, so no model shadows
+itself. A hull throws a beam from each lamp
 its class carries (#1845, `hullLamps`): bow, mast, then a flood pair, six a frame with
 every bow beam first. The fine snow inside a beam
 is lit by the same uniforms (#1855, `beamMotes.ts`): one instanced cloud of the world

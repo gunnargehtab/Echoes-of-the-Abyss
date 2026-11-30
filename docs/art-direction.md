@@ -912,8 +912,9 @@ casts a shadow, and every surface the beam lights reads it.
 
 What it costs: a pass a beam, six at most, each into a tile `CAST.SIZE` square of one
 target, 1,536 × 1,024 in two half-floats a pixel with a depth buffer. A pass draws the
-cladding of each kind of own model with one in its lamp's cone, one call a material a
-kind, and a view that leaves High lets the target go.
+cladding of each kind of own model with one in its lamp's cone, one call per material
+per kind. Standing props draw one call per solid part per slug, with only the instances
+in reach. A view that leaves High lets the target go.
 [graphics-standards.md](graphics-standards.md) gate 6 allocates it, and
 [issue-1928](screenshots/issue-1928/README.md) reads it against the 8 ms.
 

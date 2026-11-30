@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
+  AdditiveBlending,
   Box3,
   InstancedMesh,
   MeshStandardMaterial,
@@ -196,6 +197,57 @@ describe('standing props in an own hull’s beam (#1926)', () => {
         layer.destroy();
         resetEnvironmentModels();
       }
+    }
+  });
+
+  it('casts the solid chimney lip, but not a blended part or a decorative swimmer', async () => {
+    const terrain = terrainFor(FREE_WATER_SLICE).serialize();
+    const layer = new EnvironmentLayer();
+    try {
+      layer.setWorldPass(true);
+      for (const slug of ['env-vent-chimney', 'env-shoal-fry']) {
+        const spec = ENVIRONMENT_PROPS.find((p) => p.slug === slug)!;
+        const lighting = spec.life ? true : 'stand';
+        const high = buildTemplate(
+          await parse(slug),
+          spec.footprintM,
+          spec.swayM,
+          'standard',
+          lighting
+        );
+        const lip = high.parts.find(
+          ({ material }) =>
+            material instanceof MeshStandardMaterial && material.emissive.getHex() !== 0
+        );
+        if (!spec.life) {
+          assert.ok(lip, 'the real chimney has an emissive mouth');
+          for (const options of [{ transparent: true }, { blending: AdditiveBlending }] as const) {
+            high.parts.push({
+              geometry: lip.geometry.clone(),
+              material: new MeshStandardMaterial(options),
+            });
+          }
+        }
+        primeEnvTemplate(slug, high, 'standard', lighting);
+        layer.rebuild(terrain, () => 0, [
+          { slug, xM: 50, yM: 0, scale: 1, yawRad: 0, cellIndex: 0 },
+        ]);
+        const visible = layer.group.children.filter((m) => m instanceof InstancedMesh);
+        assert.ok(high.parts.every(({ material }) => visible.some((m) => m.material === material)));
+        const casters = layer.casters.group.children.filter((m) => m instanceof InstancedMesh);
+        if (spec.life) assert.equal(casters.length, 0);
+        else {
+          assert.ok(casters.some((m) => m.geometry === lip!.geometry));
+          assert.ok(
+            high.parts
+              .slice(-2)
+              .every(({ geometry }) => casters.every((m) => m.geometry !== geometry))
+          );
+        }
+      }
+    } finally {
+      layer.destroy();
+      resetEnvironmentModels();
     }
   });
 
