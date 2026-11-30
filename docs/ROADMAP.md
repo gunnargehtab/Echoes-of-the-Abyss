@@ -924,6 +924,7 @@ and no row below is open.
 | The Broadside's and Furnace's propellers meeting only their own shrouds | [#1977](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1977) |
 | The Caisson's drive drums read at the wrong radius | [#1978](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1978) |
 | A hull-model doc saying no Bathyarch ring is off the rule when seven wells are | [#1986](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1986) |
+| The Gantry's propellers meeting only their own shrouds | [#2002](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2002) |
 | A client recovering the match seed from its contact handles | [#1959](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1959) |
 | Anonymous matchmaking stalling the server on every create | [#1960](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1960) |
 | One socket holding a running match, with no cap on live rooms | [#1961](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1961) |
@@ -952,6 +953,7 @@ and no row below is open.
 | Grey depth lines coming off the terrain | [#1988](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1988) |
 | A depth charge set to the contact under the pointer | [#1994](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1994) |
 | Flat track outlines, foot rings and ghosted tracks leaving the world view | [#1993](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1993) |
+| A click picking a ghosted hull track the world view no longer draws | [#2001](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2001) |
 
 **Look work at High**
 
