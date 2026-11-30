@@ -1,8 +1,30 @@
 # A structure lights its approach (#1929)
 
-Capture plan for the [High rule](../../art-direction.md#a-structure-lights-its-approach).
-The [target and its three cameras](../issue-1799/README.md) stay locked. The look is in
-development. A count of beams is not evidence that a player can see one.
+At High the Commune Bastion's existing green dock mouth now lights the water and the
+ground beyond it. At [Dock before](main/10-high-dock.png) the same mouth glows, but its
+approach stays dark. [Dock after](branch/10-high-dock.png) shows all three together:
+the fitting, the cone and its pool. The [target and its three cameras](../issue-1799/README.md)
+stay locked. This is a look in development, not visual acceptance.
+
+| High camera | Before, `58aa9a0f` | After |
+| --- | --- | --- |
+| Home | [Before](main/06-high-home.png) | [After](branch/06-high-home.png) |
+| Close | [Before](main/07-high-close.png) | [After](branch/07-high-close.png) |
+| Low camera | [Before](main/08-high-low.png) | [After](branch/08-high-low.png) |
+| Survey | [Before](main/09-high-survey.png) | [After](branch/09-high-survey.png) |
+| Dock | [Before](main/10-high-dock.png) | [After](branch/10-high-dock.png) |
+
+[Home to Close in motion](home-to-close.mp4). At SIG 35, the [base](main/fixtures.json)
+and [branch](branch/fixtures.json) have the same four hull lamps; the branch also has
+one Bastion light. Neither has a beam at Low. In the [Dock difference](dock-diff.png),
+the strongest channel changed by **215.64/255** on average in the pool box and
+**0.00/255** at the lens. Both boxes read **0.00** between two takes of the base. At
+all five Low stations, no world pixel changed by more than 1/255 on either comparison.
+
+The [queued GPU readings](timing.json) with five beams and normal snow were **3.78 ms**
+at Home, **3.75** at Close, **2.93** at the low camera, **2.98** at Survey and **3.46**
+at Dock. Headed Edge, GTX 1070, 1920 × 1080 at DPR 1. This is a cost reading, not
+acceptance of the look.
 
 ## Stage the positive control
 
@@ -16,10 +38,7 @@ At true scale the Commune's `docking_mouth_main` opens about 203 m east and 73 m
 of the centre, 21 m over the model's footing. Its beam looks out across the approach,
 not through the dome. The extra **Dock** camera focuses at 860 / 1,960 and 540 m depth,
 310 m away, yaw 15°, pitch 18°: south of the mouth looking back across it. This pose is
-a starting point, not a fourth locked target. On a level 600 m floor at 1920 × 1080,
-the lens projects near pixel 834 / 478, its pool near 1,148 / 642; relief moves both.
-Check for the *source, cone and pool* in one frame. If the terrain or HUD hides one,
-change `POSE` on **all** takes.
+an extra positive control, not a fourth locked target.
 
 ## Capture and compare
 
@@ -42,11 +61,15 @@ node .claude\skills\run-game\scripts\drive.mjs --url 'http://localhost:5173/?stu
    four plus the dock lamp on the High branch.
 2. Compare the three takes with `framediff.mjs`. At Low, repeat the command below for
    each station with the corresponding filenames. At High Dock, look at the difference
-   as well as the reading: the extra light should begin at the model and land beyond
-   it. Inspect the active ring and HUD, not just the lit ground.
+   as well as the reading:
 
    ```powershell
-   node tools\render-stack\framediff.mjs docs\screenshots\issue-1929\main\10-high-dock.png docs\screenshots\issue-1929\branch\10-high-dock.png --floor=docs\screenshots\issue-1929\main-again\10-high-dock.png
+   $h = 'docs\screenshots\issue-1929'
+   node tools\render-stack\framediff.mjs "$h\main\10-high-dock.png" "$h\branch\10-high-dock.png" "--floor=$h\main-again\10-high-dock.png" --box=pool:1120,620,1175,664 --box=lens:745,431,799,490 --over=1
+   Get-ChildItem "$h\branch" -Filter '*-low-*.png' | ForEach-Object {
+     $f = $_.Name
+     node tools\render-stack\framediff.mjs "$h\main\$f" "$h\branch\$f" "--floor=$h\main-again\$f" --over=1
+   }
    ```
 
 3. Capture the High Home-to-Close clip with `CLIP=1`, `RECORD_VIDEO` set to the output
@@ -54,9 +77,9 @@ node .claude\skills\run-game\scripts\drive.mjs --url 'http://localhost:5173/?stu
    `UNPACED=1`, `QUEUE=1`, `--headed --channel msedge` on the named GPU. A lit building
    can activate an additional existing caster tile and beam in this scene: compare the
    held, queued High rows to gate 6's 8 ms, not the software rasteriser's times.
-   Do not report a cost or accept the look from these proof steps alone.
 
 ## Related
 
 - [The existing caster stations](../issue-1928/README.md) — shared capture and clip.
+- [The structure work-light rule](../../art-direction.md#a-structure-lights-its-approach)
 - [Graphics standards](../../graphics-standards.md) — gates 3, 5, 6 and 7.

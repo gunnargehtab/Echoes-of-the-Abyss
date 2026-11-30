@@ -1,0 +1,182 @@
+[
+  {
+    "label": "low-home",
+    "count": 0,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": 579,
+          "y0": 437,
+          "x1": 1446,
+          "y1": 915
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "low-close",
+    "count": 0,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": -84,
+          "y0": 181,
+          "x1": 1563,
+          "y1": 1016
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "low-low",
+    "count": 0,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": -629,
+          "y0": 343,
+          "x1": 59,
+          "y1": 510
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "low-survey",
+    "count": 0,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": 612,
+          "y0": 403,
+          "x1": 867,
+          "y1": 629
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "low-dock",
+    "count": 0,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": -1520,
+          "y0": -140,
+          "x1": 1116,
+          "y1": 901
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "high-home",
+    "count": 4,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": 579,
+          "y0": 437,
+          "x1": 1446,
+          "y1": 915
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "high-close",
+    "count": 4,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": -84,
+          "y0": 181,
+          "x1": 1563,
+          "y1": 1016
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "high-low",
+    "count": 4,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": -629,
+          "y0": 343,
+          "x1": 59,
+          "y1": 510
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "high-survey",
+    "count": 4,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": 612,
+          "y0": 403,
+          "x1": 867,
+          "y1": 629
+        }
+      }
+    ],
+    "work": []
+  },
+  {
+    "label": "high-dock",
+    "count": 4,
+    "structures": [
+      {
+        "id": 4,
+        "name": "Bastion",
+        "sig": 35,
+        "screen": {
+          "x0": -1520,
+          "y0": -140,
+          "x1": 1116,
+          "y1": 901
+        }
+      }
+    ],
+    "work": []
+  }
+]
