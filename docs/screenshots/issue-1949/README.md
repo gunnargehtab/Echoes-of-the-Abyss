@@ -13,20 +13,21 @@ it carries no timing run (`dev-loop`'s "Look work").
 
 The ground #1892 stands past the map's edge copied the veil of the edge vertex nearest
 it. In open water the fleet hears the whole 4 km map, so the edge is heard all round, and
-the copy drew ground with no cell under it as heard water 2 km out. Now each vertex
-starts from the edge's shade and eases to the veil's floor over
-`CRATER.OUTER.DRAIN_M`, 500 m.
+the copy drew ground with no cell under it as heard water out to the reach. Now each
+vertex starts from the edge's shade and drains to the veil's floor across the fall,
+eased as the fall is, and wholly by the 2,000 m reach, as a placed exterior drains along
+its fade ([world-map.md](../../world-map.md) §7.4).
 
 ## Survey
 
-| `main` | The branch | The difference |
-| --- | --- | --- |
-| [main](software/main/08-high-survey.png) | [branch](software/branch/08-high-survey.png) | [map](software/diff-high-survey-main-vs-branch.png) |
+| `main` | The branch | The difference | The 500 m drain, not taken |
+| --- | --- | --- | --- |
+| [main](software/main/08-high-survey.png) | [branch](software/branch/08-high-survey.png) | [map](software/diff-high-survey-main-vs-branch.png) | [frame](software/branch-500m/08-high-survey.png), [map](software/diff-high-survey-main-vs-500m.png) |
 
-On `main` the ground past the square takes the heard edge's shade and fades only with
-the fall: west of it, luma falls from 19 on the edge to 7 at x 439, 220 px out. On the
-branch it reaches 5 by 60 px out, inside the drain's 500 m, which is 77 px at this dolly.
-The map's own ground does not move.
+On `main` the ground past the square takes the heard edge's shade and loses it only to
+the water as it falls. On the branch it drains as it falls, to the water's own luma about
+160 px out, a kilometre at this dolly, and never under it. The map's own ground does not
+move.
 
 ```bash
 node tools/render-stack/framediff.mjs docs/screenshots/issue-1949/software/main/08-high-survey.png \
@@ -37,15 +38,26 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-1949/software/main/
 
 | Region | `main` against `main` | `main` against the branch |
 | --- | --- | --- |
-| The world area | 0.00, nothing moved | 1.59, 21.35% |
+| The world area | 0.00, nothing moved | 0.54, 4.32% |
 | The map's square | 0.00, nothing moved | 0.00, nothing moved |
-| West of the square | 0.00, nothing moved | 5.36, 69.65% |
+| West of the square | 0.00, nothing moved | 1.78, 23.81% |
 
-Across the west edge at the fleet's row, `--profile=420,545,660,545`, luma of 255 every
-20 steps outward from x 659: `main` reads 19, 18, 15, 13, 11, 9, 10, 9, 8, 8, 8, 7; the
-branch reads 19, 16, 9, 5, 4, 4, 5, 5, 5, 6, 6, 6. Rows 300 and 800 read within 1 of
-these. On
-the edge the two agree, and there is no seam.
+Across the west edge at the fleet's row, `--profile=20,545,660,545`, luma of 255 every
+40 steps outward from x 659, which is on the map:
+
+| Frame | 659 | 619 | 579 | 539 | 499 | 459 | 419 | 379 | 339 to 59 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `main` | 19 | 15 | 11 | 10 | 8 | 8 | 7 | 7 | 6 to 7 |
+| The branch | 19 | 15 | 9 | 7 | 6 | 6 | 6 | 6 | 6 to 7 |
+| The 500 m drain | 19 | 9 | 4 | 5 | 5 | 6 | 6 | 6 | 6 to 7 |
+
+On the edge the three agree, so there is no seam. The 500 m drain was built first. It
+laid the ground under the open water from about 400 m to 1,000 m out, at 4 and 5 against
+the water's 6 and 7: the shape a flat floor drew round a placed exterior
+([world-map.md](../../world-map.md) §7.8). Draining across the fall leaves no ground under
+the water. Past the ground the profile crosses the open water, which both trees draw
+alike. Rows 300 and 800 read within 1 of these past the edge, from x 619 out, but for the
+HUD's panels that row 800 crosses.
 
 ## The other cameras do not move
 
@@ -55,19 +67,22 @@ and no ground past the edge is in them.
 
 | Camera | `main` against `main` | `main` against the branch |
 | --- | --- | --- |
-| Home, Low | 0.18, 1.54% | 0.00, 0.05% |
-| Close, Low | 0.35, 1.27% | 0.01, 0.12% |
-| Low, Low | 0.36, 3.00% | 0.01, 0.10% |
+| Home, Low | 0.18, 1.54% | 0.46, 2.16% |
+| Close, Low | 0.35, 1.27% | 0.48, 1.62% |
+| Low, Low | 0.36, 3.00% | 0.93, 4.17% |
 | Survey, Low | 0.00, nothing moved | 0.00, nothing moved |
-| Home, High | 0.18, 1.53% | 0.01, 0.05% |
-| Close, High | 0.35, 1.25% | 0.01, 0.11% |
-| Low, High | 0.36, 2.99% | 0.01, 0.10% |
-| Survey, High | 0.00, nothing moved | 1.59, 21.35% |
+| Home, High | 0.18, 1.53% | 0.46, 2.16% |
+| Close, High | 0.35, 1.25% | 0.47, 1.59% |
+| Low, High | 0.36, 2.99% | 0.93, 4.16% |
+| Survey, High | 0.00, nothing moved | 0.54, 4.32% |
 
-Each pair but Survey's High reads under `main`'s own floor: the water's flakes stand
-elsewhere from one page load to the next. Low draws no ground past the edge, and its
-Survey moves nothing. Calls and triangles are the same in both trees at all eight frames
-(`readings.json`).
+These pairs read over `main`'s own floor, and it is the water's flakes, which stand
+elsewhere from one page load to the next. The change cannot reach Low: Low draws no
+ground past the edge. Yet each Low pair moves as its High pair does, to the hundredth at
+Home and Low. The same frames against `main`'s second take read 0.30, 0.45 and 0.61 at
+both qualities, and [the Close map](software/diff-high-close-main-vs-branch.png) is
+scattered flakes, none at an edge or a hull. Calls and triangles are the same in both
+trees at all eight frames (`readings.json`).
 
 The clip is [clip-home-to-survey.mp4](software/clip-home-to-survey.mp4): the camera
 moved from Home up and out to Survey at High on the branch, at 1280 × 720, six times the
@@ -89,4 +104,4 @@ SETTINGS_JSON='{"reducedMotion":true,"reducedMotionChosen":true}' VIEW_W=1920 VI
 ## Related
 
 [art-direction.md](../../art-direction.md#the-crater-from-above) ·
-[issue-1891](../issue-1891/README.md) · [world-map.md](../../world-map.md) §7.1
+[issue-1891](../issue-1891/README.md) · [world-map.md](../../world-map.md) §7.4 and §7.8
