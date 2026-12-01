@@ -200,7 +200,8 @@ describe("the ground past the map's edge (#1891)", () => {
     assert.ok(row.length >= RINGS_M.length);
     for (let k = 1; k < row.length; k++) assert.ok(row[k]!.g <= row[k - 1]!.g);
     // The drain is the fall's own ease: half drained where the ground is
-    // half fallen, so no ring lies under the water before the reach.
+    // half fallen, as a placed exterior is half drained half way along its
+    // fade (docs/world-map.md §7.4).
     const half = row.find((r) => r.past === 1000)!;
     assert.ok(Math.abs(half.g - (1 + floor.g) / 2) < 1e-6, `${half.g} at 1,000 m`);
     // A drained edge stays drained: the floor everywhere past it.

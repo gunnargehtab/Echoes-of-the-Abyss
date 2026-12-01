@@ -2017,7 +2017,7 @@ Built, in the free-water study alone:
   channel, and the relief is the field the map's ground reads, so it crosses the edge
   with no seam. It falls from the edge's depth to the map's 3,000 m floor at the reach,
   level at both ends. There the column leaves 0.13 of its light and the rest is the
-  water's, so it ends in the colour the open water already is. The relief stands whole
+  water's, so it ends near the colour the open water already is. The relief stands whole
   for 250 m and has eased out by 1,000 m. Its lit bake is 1,024 px a side at the map's
   own 7.8125 m a pixel, 11.2 MB with its mips. Its veil starts from the edge's and
   drains to the veil's floor across the fall
@@ -2027,13 +2027,18 @@ Built, in the free-water study alone:
   the reach, so ground with no cell under it read as heard water. **The floor
   throughout** reads nothing as heard, but a heard rim meets drained ground on the map's
   square line. **Drained over 500 m** was built first: nothing past 500 m read as heard,
-  but from about 400 m to 1,000 m out the ground stood under the open water, luma 4 to
-  5 of 255 at Survey against the water's 6 past the reach, the shape a flat floor drew round a
-  placed exterior ([world-map.md](world-map.md) §7.8). **Drained across the fall** is
+  but from about 400 m to 1,000 m out the ground stood 2 to 3 under the open water,
+  luma 4 to 5 of 255 at Survey against the water's 7, the shape a flat floor drew round
+  a placed exterior ([world-map.md](world-map.md) §7.8). **Drained across the fall** is
   taken, as a placed exterior drains along its fade (§7.4): on the edge it is the edge's
   shade, so there is no seam, half drained 1,000 m out, and wholly the floor by the
-  2,000 m reach, where the water has the ground anyway. Nothing out there can be heard
-  (§7.1). The skirt hangs from its far boundary. Nothing is asked of it by the
+  2,000 m reach. Nothing out there can be heard (§7.1). Its cost: from about 900 m out to
+  the reach the ground still reads 6 against the water's 7, a step of 1 of 255 at the
+  reach, where `main` had none. The veil drains the ground before the water takes it,
+  and the column leaves 0.13 of its light there. The 500 m drain ends the same way.
+  Landing it on the water's own colour, as a placed exterior mixes to its backdrop, is
+  per-fragment work, and is filed apart
+  ([#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017)). The skirt hangs from its far boundary. Nothing is asked of it by the
   simulation: no cell lies under it, and a click on it is clamped onto the map as before.
   Two readings of the chart out there were written. **The chart ends at the rim** is
   taken: the survey draws no ink on it, a ring or a course still stops on the rim

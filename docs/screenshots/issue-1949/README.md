@@ -25,9 +25,9 @@ its fade ([world-map.md](../../world-map.md) §7.4).
 | [main](software/main/08-high-survey.png) | [branch](software/branch/08-high-survey.png) | [map](software/diff-high-survey-main-vs-branch.png) | [frame](software/branch-500m/08-high-survey.png), [map](software/diff-high-survey-main-vs-500m.png) |
 
 On `main` the ground past the square takes the heard edge's shade and loses it only to
-the water as it falls. On the branch it drains as it falls, to the water's own luma about
-160 px out, a kilometre at this dolly, and never under it. The map's own ground does not
-move.
+the water as it falls. On the branch it drains as it falls, to luma 6 about 140 px out,
+900 m at this dolly, and holds there to the reach, where the open water reads 7. The
+map's own ground does not move.
 
 ```bash
 node tools/render-stack/framediff.mjs docs/screenshots/issue-1949/software/main/08-high-survey.png \
@@ -52,10 +52,16 @@ Across the west edge at the fleet's row, `--profile=20,545,660,545`, luma of 255
 | The 500 m drain | 19 | 9 | 4 | 5 | 5 | 6 | 6 | 6 | 6 to 7 |
 
 On the edge the three agree, so there is no seam. The 500 m drain was built first. It
-laid the ground under the open water from about 400 m to 1,000 m out, at 4 and 5 against
-the water's 6 and 7: the shape a flat floor drew round a placed exterior
-([world-map.md](../../world-map.md) §7.8). Draining across the fall leaves no ground under
-the water. Past the ground the profile crosses the open water, which both trees draw
+laid the ground 2 to 3 under the open water from about 400 m to 1,000 m out, at 4 and 5
+against the water's 7: the shape a flat floor drew round a placed exterior
+([world-map.md](../../world-map.md) §7.8). Draining across the fall takes that dip away,
+but not all of the step. From about 900 m out to the reach the ground reads 6 against
+the water's 7 past it, every 10 px from x 380 to x 520 on this row, and the 500 m drain
+reads the same there. So both end 1 of 255 under the water at the reach, where `main`
+read 7 to 8 and had no step. The veil drains the ground before the water takes it, and
+the column leaves 0.13 of its light there.
+[#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017) asks for it to
+land on the water's own colour, as a placed exterior does. Past the ground the profile crosses the open water, which both trees draw
 alike. Rows 300 and 800 read within 1 of these past the edge, from x 619 out, but for the
 HUD's panels that row 800 crosses.
 
@@ -80,8 +86,11 @@ These pairs read over `main`'s own floor, and it is the water's flakes, which st
 elsewhere from one page load to the next. The change cannot reach Low: Low draws no
 ground past the edge. Yet each Low pair moves as its High pair does, to the hundredth at
 Home and Low. The same frames against `main`'s second take read 0.30, 0.45 and 0.61 at
-both qualities, and [the Close map](software/diff-high-close-main-vs-branch.png) is
-scattered flakes, none at an edge or a hull. Calls and triangles are the same in both
+both qualities. The two builds of this branch, the 500 m drain and the drain across the
+fall, carry the same Low code, and their Low frames differ by 0.47, 0.48 and 0.94 at
+Home, Close and Low, as much as these pairs. And
+[the Close map](software/diff-high-close-main-vs-branch.png) is scattered flakes, none
+at an edge or a hull. Calls and triangles are the same in both
 trees at all eight frames (`readings.json`).
 
 The clip is [clip-home-to-survey.mp4](software/clip-home-to-survey.mp4): the camera

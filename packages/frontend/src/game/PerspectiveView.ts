@@ -1667,8 +1667,9 @@ export class PerspectiveView {
    * shade the map's ground holds at the edge vertex nearest it
    * (`OuterMesh.edgeVertex`), so the two grounds agree on the line they share,
    * and drains to the floor a placed exterior takes (`shadeExterior`) across
-   * the fall, so a heard rim does not stay heard out to the reach. Built from what `shadeGround` just wrote, never a second read of the
-   * veil: 8,520 vertices an Echo tick would be half the ground's own again.
+   * the fall, so a heard rim does not stay heard out to the reach. Built from
+   * what `shadeGround` just wrote, never a second read of the veil: 8,520
+   * vertices an Echo tick would be half the ground's own again.
    */
   private shadeOuterGround(): void {
     const outer = this.outer;
@@ -5009,7 +5010,7 @@ export class PerspectiveView {
     this.borderUniforms().uExteriorFloor.value = [floor.r, floor.g, floor.b];
   }
 
-  /** The veil's shade of ground nobody hears: an exterior's, and the outer ground's past its drain. */
+  /** The veil's shade of ground nobody hears: an exterior's, and the outer ground's by the reach. */
   private veilFloor(): { r: number; g: number; b: number } {
     const k = this.veil.listening ? Math.min(1, Math.max(0, this.veilIntensity)) : 0;
     return veilShade(0, k);
