@@ -52,11 +52,9 @@ export default async ({ page, shot }) => {
   const hold = software ? 6 : 240;
   const settle = async (label) => {
     await page.evaluate((label) => window.__perspectiveStation(label), label);
-    await page.waitForFunction(
-      (hold) => window.__perspectiveProbe().stationFrames >= hold,
-      hold,
-      { timeout: 600000 }
-    );
+    await page.waitForFunction((hold) => window.__perspectiveProbe().stationFrames >= hold, hold, {
+      timeout: 600000,
+    });
     return page.evaluate(() => window.__perspectiveProbe());
   };
   const readings = [];
