@@ -851,13 +851,16 @@ export const HIGH_GRAPHICS = {
      * has vertices at: a shipped ground's 62.5 m while the relief stands, and
      * wider where the fall has smoothed it. `BAKE_PX` is the side of its lit
      * bake, which spans the map and the reach round it: on the study's
-     * 4,000 m map that is the map's own 7.8125 m a pixel.
+     * 4,000 m map that is the map's own 7.8125 m a pixel. `DRAIN_M` is how far
+     * past the edge the veil eases from the edge's shade to its floor (#1949):
+     * nothing out there can be heard, so no ground past it reads as heard.
      */
     OUTER: {
       REACH_M: 2000,
       RELIEF_M: [250, 1000],
       RINGS_M: [62.5, 125, 187.5, 250, 312.5, 375, 437.5, 500, 625, 750, 1000, 1250, 1500, 2000],
       BAKE_PX: 1024,
+      DRAIN_M: 500,
     },
   },
 } as const;
