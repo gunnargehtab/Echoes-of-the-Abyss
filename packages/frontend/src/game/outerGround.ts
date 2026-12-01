@@ -129,8 +129,8 @@ export interface OuterMesh {
   edgeVertex: Uint32Array;
   /**
    * For each vertex, how far its veil has drained from the edge's shade to
-   * the floor, 0 to 1: none on the edge, all of it by `OUTER.DRAIN_M` past
-   * it (`drainOuterShade`).
+   * the floor, 0 to 1: none on the edge, all of it by `OUTER.REACH_M` past
+   * it, eased as the fall is (`drainOuterShade`).
    */
   drain: Float32Array;
 }
@@ -173,7 +173,7 @@ export function outerMesh(
   const uvs: number[] = [];
   const edgeVertex: number[] = [];
   const drain: number[] = [];
-  const { DRAIN_M } = HIGH_GRAPHICS.CRATER.OUTER;
+  const { REACH_M } = HIGH_GRAPHICS.CRATER.OUTER;
   const clamp = (at: number, verts: number) => Math.min(verts - 1, Math.max(0, at - rings));
   for (let j = 0; j < zs.length; j++) {
     for (let i = 0; i < xs.length; i++) {
@@ -187,7 +187,7 @@ export function outerMesh(
       positions.push(x, y, z);
       uvs.push((x - frame.x0M) / frame.sideM, (z - frame.z0M) / frame.sideM);
       edgeVertex.push(clamp(j, grid.vertsZ) * grid.vertsX + clamp(i, grid.vertsX));
-      drain.push(onMap(i, j) ? 0 : smooth(pastEdgeM(terrain, x, z) / DRAIN_M));
+      drain.push(onMap(i, j) ? 0 : smooth(pastEdgeM(terrain, x, z) / REACH_M));
     }
   }
   const quads: number[] = [];
@@ -225,10 +225,12 @@ export function outerMesh(
 /**
  * The veil on the outer ground (#1949): each vertex starts from the shade the
  * map's ground holds at the edge vertex nearest it, and drains to the veil's
- * floor across `OUTER.DRAIN_M`. On the line the two meshes share it is the
- * edge's to the bit, so there is no seam; past the drain it is the floor,
- * which a placed mission's exterior takes too (`shadeExterior`), since nothing
- * out there can be heard. `ground` is the map's veil attribute, `out` the
+ * floor across the fall, by `OUTER.REACH_M`, as a placed exterior drains
+ * along its fade (docs/world-map.md §7.4; `shadeExterior`). On the line the
+ * two meshes share it is the edge's to the bit, so there is no seam, and it
+ * is wholly the floor only where the column has given the ground to the
+ * water: a drain shorter than the fall laid ground under the open water
+ * there, as §7.8 records a flat floor doing to an exterior. `ground` is the map's veil attribute, `out` the
  * outer mesh's, three floats a vertex each, and `floor` the shade of ground
  * nobody hears (acousticVeil.ts `veilShade(0, intensity)`).
  */

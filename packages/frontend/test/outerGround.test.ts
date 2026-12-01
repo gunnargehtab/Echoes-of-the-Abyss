@@ -36,7 +36,7 @@ const rockTop = rockTopDepthM(terrain);
 const grid = buildHeightGrid(terrain, seed, rockTop, true);
 const WIDTH_M = terrain.cols * terrain.cellM;
 const HEIGHT_M = terrain.rows * terrain.cellM;
-const { REACH_M, RELIEF_M, RINGS_M, BAKE_PX, DRAIN_M } = HIGH_GRAPHICS.CRATER.OUTER;
+const { REACH_M, RELIEF_M, RINGS_M, BAKE_PX } = HIGH_GRAPHICS.CRATER.OUTER;
 const depthAt = (xM: number, zM: number) => outerDepthAtM(terrain, seed, rockTop, xM, zM);
 
 describe("the ground past the map's edge (#1891)", () => {
@@ -165,12 +165,12 @@ describe("the ground past the map's edge (#1891)", () => {
     }
   });
 
-  it('drains a heard edge to the floor across its drain, and no further (#1949)', () => {
+  it('drains a heard edge to the floor across the fall (#1949)', () => {
     // Ground past the edge has no cell under it and cannot be heard: it
     // starts from the edge's shade, so the two meshes share a line, and is
-    // the floor a placed exterior takes by DRAIN_M (docs/world-map.md §7.1).
+    // the floor a placed exterior takes by the reach, where the fall has
+    // given it to the water (docs/world-map.md §7.4).
     const mesh = outerMesh(terrain, grid, seed, rockTop);
-    assert.ok(DRAIN_M > 0 && DRAIN_M <= REACH_M);
     // Every vertex of the map's ground heard whole, as a rim beside a loud
     // hull is: white, the veil's multiplier for heard ground.
     const ground = new Float32Array(grid.vertsX * grid.vertsZ * 3).fill(1);
@@ -188,8 +188,8 @@ describe("the ground past the map's edge (#1891)", () => {
       if (past === 0) {
         // On the line the meshes share it is the edge's own, to the bit.
         assert.deepEqual([r, g, b], [1, 1, 1], `${x}, ${z} on the edge`);
-      } else if (past >= DRAIN_M) {
-        // Past the drain nothing reads as heard.
+      } else if (past >= REACH_M) {
+        // By the reach nothing reads as heard.
         assert.ok(Math.abs(r - floor.r) < 1e-6 && Math.abs(b - floor.b) < 1e-6, `${x}, ${z}`);
       } else {
         assert.ok(g < 1 && g > floor.g, `${x}, ${z} drains between the two`);
@@ -199,6 +199,10 @@ describe("the ground past the map's edge (#1891)", () => {
     row.sort((a, b) => a.past - b.past);
     assert.ok(row.length >= RINGS_M.length);
     for (let k = 1; k < row.length; k++) assert.ok(row[k]!.g <= row[k - 1]!.g);
+    // The drain is the fall's own ease: half drained where the ground is
+    // half fallen, so no ring lies under the water before the reach.
+    const half = row.find((r) => r.past === 1000)!;
+    assert.ok(Math.abs(half.g - (1 + floor.g) / 2) < 1e-6, `${half.g} at 1,000 m`);
     // A drained edge stays drained: the floor everywhere past it.
     drainOuterShade(out, new Float32Array(ground.length).fill(0.2), mesh, {
       r: 0.2,

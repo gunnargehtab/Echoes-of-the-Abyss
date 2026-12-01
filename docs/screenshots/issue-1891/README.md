@@ -167,7 +167,7 @@ ground is built at High: 794,560 pixels, one read of the drawn ground each.
 the shade the map's ground already holds at the edge vertex nearest it, on the Echo tick
 the ground is shaded on. Since
 [#1949](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1949) the copy drains
-to the veil's floor over 500 m past the edge, still at no veil read.
+to the veil's floor across the fall, whole by the reach, still at no veil read.
 
 The shade and the bake are read again whole on a ground delta, inside the frame it
 arrives in, and the veil's copy runs again with them, still at no veil read. The study's
@@ -244,7 +244,7 @@ Survey as it stood on 22 November 2026, before this step. It is not read again h
 Limits 1 to 4 hold by construction. The column, the shade and the ground past the edge
 read the map's own cells and the drawn ground alone, the same for every client. None
 answers a hull, and the ground past the edge takes the veil of the edge beside it, drained
-to the floor within 500 m since #1949, so no hull is heard out there. No light is added: both only take
+to the floor across the fall since #1949, so no hull is heard out there. No light is added: both only take
 light away, and the water's own light comes back in its biome's hue, at the ramp's
 brightness. No colour-vision palette was captured: those run once, at promotion.
 

@@ -3402,7 +3402,8 @@ describe('renderer smoke test: the water', () => {
           );
           // The ground past the edge starts from the veil the map's edge
           // holds, at the map's vertex at the point clamped onto the map, and
-          // drains to the floor ground nobody hears takes by DRAIN_M (#1949).
+          // drains across the fall to the floor ground nobody hears takes,
+          // whole by the reach (#1949).
           loneListener(world);
           world.frame(1);
           const map = grounds.find(isGround)!;
@@ -3423,7 +3424,7 @@ describe('renderer smoke test: the water', () => {
           // Nothing on this small map is out of the lone hull's hearing.
           const floor = Math.fround(VEIL_FLOOR_RGB.r);
           assert.ok([...shadeAt.values()].every((shade) => shade > floor));
-          const { DRAIN_M } = HIGH_GRAPHICS.CRATER.OUTER;
+          const { REACH_M } = HIGH_GRAPHICS.CRATER.OUTER;
           let drained = 0;
           for (let v = 0; v < out.count; v++) {
             const x = Math.min(widthM, Math.max(0, out.getX(v)));
@@ -3433,7 +3434,7 @@ describe('renderer smoke test: the water', () => {
             const shade = outShade.getX(v);
             if (past === 0) {
               assert.equal(shade, edge, `vertex ${v} is the edge's own`);
-            } else if (past >= DRAIN_M) {
+            } else if (past >= REACH_M) {
               assert.ok(Math.abs(shade - floor) < 1e-6, `vertex ${v} reads as heard`);
             } else {
               const [lo, hi] = edge < floor ? [edge, floor] : [floor, edge];
