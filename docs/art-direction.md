@@ -2021,7 +2021,8 @@ Built, in the free-water study alone:
   for 250 m and has eased out by 1,000 m. Its lit bake is 1,024 px a side at the map's
   own 7.8125 m a pixel, 11.2 MB with its mips. Its veil starts from the edge's and
   drains to the veil's floor over 500 m
-  ([#1949](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1949)). Three
+  ([#1949](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1949);
+  [issue-1949](screenshots/issue-1949/README.md)). Three
   readings were written. **The edge's copy, held**, as first built, brightened and
   drained with a heard rim up to 2 km out, so ground with no cell under it read as
   heard water. **The floor throughout** reads nothing as heard, but a heard rim meets
