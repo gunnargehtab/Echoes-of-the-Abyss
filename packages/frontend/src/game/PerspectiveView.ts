@@ -184,7 +184,7 @@ import {
   type LitGroundSurface,
 } from './litGround.ts';
 import { lidShadeWeight, lidVisibility, writeLidShade } from './lidShade.ts';
-import { bakeOuterLit, drainOuterShade, outerMesh } from './outerGround.ts';
+import { bakeOuterLit, outerMesh } from './outerGround.ts';
 import {
   highRefusal,
   publishGraphicsQualityStatus,
@@ -1214,7 +1214,6 @@ export class PerspectiveView {
     triangles: number;
     rim: EdgePoint[];
     edgeVertex: Uint32Array;
-    drain: Float32Array;
   } | null = null;
   /**
    * The water's hue over this ground, a plan texture (waterMedium.ts), and
@@ -1646,7 +1645,6 @@ export class PerspectiveView {
       triangles: data.triangles,
       rim: data.rim,
       edgeVertex: data.edgeVertex,
-      drain: data.drain,
     };
     this.shadeOuterGround();
   }
@@ -1663,13 +1661,12 @@ export class PerspectiveView {
   }
 
   /**
-   * The veil on the ground past the edge (#1949): each vertex starts from the
-   * shade the map's ground holds at the edge vertex nearest it
-   * (`OuterMesh.edgeVertex`), so the two grounds agree on the line they share,
-   * and drains to the floor a placed exterior takes (`shadeExterior`) over
-   * `OUTER.DRAIN_M`, so a heard rim does not read as heard water kilometres
-   * out. Built from what `shadeGround` just wrote, never a second read of the
-   * veil: 8,520 vertices an Echo tick would be half the ground's own again.
+   * The veil on the ground past the edge: each vertex takes the shade the
+   * map's ground holds at the edge vertex nearest it (`OuterMesh.edgeVertex`),
+   * so the two grounds drain alike on the line they share and no hull is
+   * heard past the map. A copy of what `shadeGround` just wrote, never a
+   * second read of the veil: 8,520 vertices an Echo tick would be half the
+   * ground's own again.
    */
   private shadeOuterGround(): void {
     const outer = this.outer;
@@ -1677,7 +1674,14 @@ export class PerspectiveView {
       BufferAttribute | undefined;
     if (outer === null || ground === undefined) return;
     const colors = outer.mesh.geometry.getAttribute(VEIL_SHADE_ATTRIBUTE) as BufferAttribute;
-    drainOuterShade(colors.array as Float32Array, ground.array, outer, this.veilFloor());
+    const from = ground.array;
+    const to = colors.array;
+    for (let i = 0; i < outer.edgeVertex.length; i++) {
+      const at = outer.edgeVertex[i]! * 3;
+      to[i * 3] = from[at]!;
+      to[i * 3 + 1] = from[at + 1]!;
+      to[i * 3 + 2] = from[at + 2]!;
+    }
     colors.needsUpdate = true;
   }
 
@@ -5006,14 +5010,9 @@ export class PerspectiveView {
    * vertex walk and the apron's seam band and the overview share it.
    */
   private shadeExterior(): void {
-    const floor = this.veilFloor();
-    this.borderUniforms().uExteriorFloor.value = [floor.r, floor.g, floor.b];
-  }
-
-  /** The veil's shade of ground nobody hears: an exterior's, and the outer ground's past its drain. */
-  private veilFloor(): { r: number; g: number; b: number } {
     const k = this.veil.listening ? Math.min(1, Math.max(0, this.veilIntensity)) : 0;
-    return veilShade(0, k);
+    const floor = veilShade(0, k);
+    this.borderUniforms().uExteriorFloor.value = [floor.r, floor.g, floor.b];
   }
 
   /**
