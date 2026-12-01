@@ -2033,7 +2033,7 @@ Built, in the free-water study alone:
   taken, as a placed exterior drains along its fade (§7.4): on the edge it is the edge's
   shade, so there is no seam, half drained 1,000 m out, and wholly the floor by the
   2,000 m reach. Nothing out there can be heard (§7.1). Its cost, at Survey: west and
-  east, from about 900 m out to the reach, the ground still reads 6 against the open
+  east, from about 750 m to 850 m out to the reach, the ground still reads 6 against the open
   water's 7, a step of 1 of 255 at the reach where `main` had none. North it dips to 5
   about 850 m to 1,000 m out, where `main` read 7 to 8, and the reach and the water past
   it are off the frame. So the dip the 500 m drain laid is smaller and narrower, not
