@@ -1965,7 +1965,9 @@ Four things were written against that cause, and the owner took the second.
   untouched. Taken, with the next.
 - **Those, then ground past the map's edge,** falling away into the deep. Taken.
 - **Water alone.** It mends the hole and leaves the outlines. The option taken leaves
-  them too: neither the water nor the shade reaches a scarp's own band.
+  them too. The water takes light by depth and the shade by the walls round a point, on
+  a band as on the floor beside it, and neither answers the slope's own shade that draws
+  the band.
 - **Reshape the ground:** slopes sized by their drop, or a re-cut literal. It moves Low
   and the simulation's ground, so it is no step of High's.
 
@@ -2033,13 +2035,15 @@ Not built: the scarp bands, the roofed cut's ruled sides
 scarp bands survive** ([#1948](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1948)).
 On the software rasteriser's Survey frame and `main`'s beside it
 ([issue-1891](screenshots/issue-1891/README.md)), `tools/render-stack/framediff.mjs`
-reads them in luma of 255 at `main`'s contrast or near it. Down x 860 across the exit
-pool (`--profile=860,680,860,712`), the band reads 2 to 3 between floors of 9 to 12,
-where `main` read 1 to 2. Along y 600 across the west wall
+reads them in luma of 255. Down x 860 across the exit pool's north edge
+(`--profile=860,680,860,712`), the band reads 2 to 3 between the west ring's 9 and the
+pool's 12, where `main` read 1 to 2. Along y 600 across the west wall
 (`--profile=780,600,820,600`), it dips to 5 to 6 between the rim's 20 and the bowl's
-10, where `main` dipped to 3 beside a bowl of 14. Only the pocket's edge softened
-(`--profile=870,600,960,600`): `main` fell from 5 to 0 and 1 there, and the step eases
-from 8 to 6 and 7. The outer ground carries no silt detail, which the map's ground
+10, where `main` dipped to 3 between 20 and 14. So a band keeps `main`'s contrast against
+the rim and the pool's floor. Against the bowl its step about halves: the shade darkens
+the wall's foot, and the water lifts the band. The pocket's edge lost its step
+(`--profile=870,600,960,600`): `main` fell from 5 to 0 and 1 there, and the edge now
+eases from 8 to 6 and 7. The outer ground carries no silt detail, which the map's ground
 beside it does. The owner called on 24 November 2026 for the edge's silt to be carried
 on past the map ([#1904](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1904)).
 
