@@ -90,6 +90,20 @@ export function moteAt(cell: Point, sunkM: number, lamp: Point, aim: Point): Poi
   };
 }
 
+/**
+ * How wide a mote is drawn and the share of its light it keeps: the shader's
+ * own three lines, for the tests that hold the floor and the ceiling.
+ * `widePx` is the width its metres make at its depth, and `pixelRatio` the
+ * points' `size` uniform. Between the two bounds a mote is drawn as wide as
+ * it is and keeps all its light; at either it keeps the share of its area
+ * the bound leaves it (#1989).
+ */
+export function moteDrawn(widePx: number, pixelRatio = 1): { px: number; share: number } {
+  const px = Math.min(Math.max(widePx, SPEC.MIN_PX * pixelRatio), SPEC.MAX_PX * pixelRatio);
+  const area = (widePx * widePx) / (px * px);
+  return { px, share: Math.min(area, 1 / area) };
+}
+
 /** The points program as snow in a beam. Exported for the test that holds the anchors. */
 export function patchBeamMotes(shader: { vertexShader: string; fragmentShader: string }): void {
   const [vCommon, vBegin, vSize] = BEAM_MOTE_ANCHORS.vertex;
@@ -134,10 +148,15 @@ export function patchBeamMotes(shader: { vertexShader: string; fragmentShader: s
         // the floor: a mote that would draw narrower is drawn at the floor
         // with its light cut by the area it gained (lifeGlow.ts has the same
         // three lines), so a far cone fades and does not turn to noise.
+        // Never over the ceiling either (#1989): a mote near the eye drew as
+        // a disc tens of pixels across at the beam's whole light. Past it the
+        // mote keeps the ceiling's width and its light is cut by the area it
+        // was not given, so it fades as it nears the eye and does not swell.
         `float moteM = mix( ${glsl(SPEC.SIZE_M[0])}, ${glsl(SPEC.SIZE_M[1])}, aMote );`,
         'float motePx = moteM * projectionMatrix[ 1 ][ 1 ] * scale * size / max( 1e-3, - mvPosition.z );',
-        `gl_PointSize = max( motePx, ${glsl(SPEC.MIN_PX)} * size );`,
-        'float moteShare = ( motePx * motePx ) / ( gl_PointSize * gl_PointSize );',
+        `gl_PointSize = clamp( motePx, ${glsl(SPEC.MIN_PX)} * size, ${glsl(SPEC.MAX_PX)} * size );`,
+        'float moteArea = ( motePx * motePx ) / ( gl_PointSize * gl_PointSize );',
+        'float moteShare = min( moteArea, 1.0 / moteArea );',
         // Whole about the beam's centre and gone before the cell's faces, so
         // no mote is lit where it wraps.
         `float moteNear = 1.0 - smoothstep( ${glsl(SPEC.FADE_M[0])}, ${glsl(SPEC.FADE_M[1])}, length( moteOff ) );`,

@@ -20,7 +20,14 @@ import {
   type InstancedBufferGeometry,
 } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
-import { BEAM_MOTE_ANCHORS, BeamMotes, moteAt, patchBeamMotes } from '../src/game/beamMotes.ts';
+import {
+  BEAM_MOTE_ANCHORS,
+  BeamMotes,
+  moteAt,
+  moteDrawn,
+  patchBeamMotes,
+} from '../src/game/beamMotes.ts';
+import { CONN_FOV_DEG } from '../src/game/readability.ts';
 import { SNOW_SINK_WORLD_PER_S } from '../src/game/water.ts';
 
 const SPEC = HIGH_GRAPHICS.MOTES;
@@ -69,6 +76,56 @@ describe('snow in a beam (#1855)', () => {
     // A mote in no beam costs no fragment.
     assert.match(v, /gl_Position = vec4\( 2\.0, 2\.0, 2\.0, 1\.0 \);/);
     assert.match(shader.fragmentShader, /diffuseColor\.rgb = vMoteLight \* moteFall \* moteFall/);
+    // A mote is drawn between a floor and a ceiling (#1989), and `moteDrawn`
+    // is the same three lines.
+    assert.ok(
+      v.includes(
+        `gl_PointSize = clamp( motePx, ${SPEC.MIN_PX.toFixed(6)} * size, ${SPEC.MAX_PX.toFixed(6)} * size );`
+      )
+    );
+    assert.match(v, /float moteShare = min\( moteArea, 1\.0 \/ moteArea \);/);
+  });
+
+  it('draws a mote near the eye no wider than the ceiling, and fades it as it nears (#1989)', () => {
+    // Pixels a metre makes at a distance, on a 1080-line view at the conn
+    // camera's field: the points program's `projectionMatrix[1][1] * scale`.
+    const pxPerM = (distanceM: number): number =>
+      540 / Math.tan((CONN_FOV_DEG * Math.PI) / 360) / distanceM;
+    const [finest, coarsest] = SPEC.SIZE_M;
+    assert.ok(SPEC.MIN_PX < SPEC.MAX_PX);
+    // The Close camera's cone, 450 m off, and Home's, 850 m: every mote
+    // stands under the ceiling, so the target's cameras draw as they did.
+    for (const distanceM of [450, 850]) {
+      const { px, share } = moteDrawn(coarsest * pxPerM(distanceM));
+      assert.ok(px < SPEC.MAX_PX, `${px} px at ${distanceM} m`);
+      assert.ok(share <= 1);
+    }
+    // #1845's staged Cruiser passed its cone over the eye: a coarse mote
+    // 20 m off would draw 104 px across. It draws at the ceiling, and its
+    // light falls with each metre nearer, so the nearest is the faintest.
+    let lastLight = Infinity;
+    for (const distanceM of [300, 150, 80, 40, 20, 10, 5]) {
+      const wide = coarsest * pxPerM(distanceM);
+      const { px, share } = moteDrawn(wide);
+      assert.ok(px <= SPEC.MAX_PX, `${px} px at ${distanceM} m`);
+      // What the mote sends to the screen: its light on each pixel, over
+      // the area it is drawn at.
+      const light = share * px * px;
+      assert.ok(light <= lastLight + 1e-9, `${light} at ${distanceM} m`);
+      lastLight = light;
+    }
+    assert.equal(moteDrawn(coarsest * pxPerM(20)).px, SPEC.MAX_PX);
+    // Inside the bounds a mote keeps the whole of its light.
+    assert.deepEqual(moteDrawn((SPEC.MIN_PX + SPEC.MAX_PX) / 2), {
+      px: (SPEC.MIN_PX + SPEC.MAX_PX) / 2,
+      share: 1,
+    });
+    // And the floor is as it was: a far fine mote at 1.5 px, dimmed.
+    const far = moteDrawn(finest * pxPerM(2000));
+    assert.equal(far.px, SPEC.MIN_PX);
+    assert.ok(far.share < 1);
+    // Both bounds scale with the pixel ratio, as the floor always did.
+    assert.equal(moteDrawn(500, 2).px, SPEC.MAX_PX * 2);
   });
 
   it('is one lattice, fixed in the world: a beam that moves carries no mote', () => {
