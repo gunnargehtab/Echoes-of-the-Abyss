@@ -75,7 +75,8 @@ stand elsewhere from one page load to the next
 the same in both trees at all eight frames (`readings.json`).
 
 The clip is [clip-home-to-close.mp4](software/clip-home-to-close.mp4): the staged Cruiser,
-the camera moved from Home to Close at High, at 1280 × 720 and without reduced motion.
+the camera moved from Home to Close at High and held there, at 1280 × 720, six times the
+speed the rasteriser drew it, and without reduced motion, so the snow sinks.
 
 ## Reproduce
 
