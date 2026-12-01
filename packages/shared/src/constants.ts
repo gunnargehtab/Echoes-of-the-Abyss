@@ -851,7 +851,10 @@ export const HIGH_GRAPHICS = {
      * has vertices at: a shipped ground's 62.5 m while the relief stands, and
      * wider where the fall has smoothed it. `BAKE_PX` is the side of its lit
      * bake, which spans the map and the reach round it: on the study's
-     * 4,000 m map that is the map's own 7.8125 m a pixel.
+     * 4,000 m map that is the map's own 7.8125 m a pixel. The veil drains
+     * across the same fall, from the edge's shade to its floor by `REACH_M`
+     * (#1949), as a placed exterior's drains along its fade
+     * (docs/world-map.md §7.4): nothing out there can be heard.
      */
     OUTER: {
       REACH_M: 2000,

@@ -122,11 +122,17 @@ export interface OuterMesh {
   rim: EdgePoint[];
   /**
    * For each vertex, the vertex of the map's grid on the edge nearest it: its
-   * own, for a vertex on the edge. The outer ground drains with the veil as
-   * that vertex does, so no hull is heard past the map and the two grounds
-   * agree on the line they share (`PerspectiveView.shadeOuterGround`).
+   * own, for a vertex on the edge. The outer ground starts from that vertex's
+   * veil, so the two grounds agree on the line they share
+   * (`PerspectiveView.shadeOuterGround`).
    */
   edgeVertex: Uint32Array;
+  /**
+   * For each vertex, how far its veil has drained from the edge's shade to
+   * the floor, 0 to 1: none on the edge, all of it by `OUTER.REACH_M` past
+   * it, eased as the fall is (`drainOuterShade`).
+   */
+  drain: Float32Array;
 }
 
 /** The square the outer bake covers, in the map's metres: the map and the reach round it. */
@@ -166,6 +172,8 @@ export function outerMesh(
   const positions: number[] = [];
   const uvs: number[] = [];
   const edgeVertex: number[] = [];
+  const drain: number[] = [];
+  const { REACH_M } = HIGH_GRAPHICS.CRATER.OUTER;
   const clamp = (at: number, verts: number) => Math.min(verts - 1, Math.max(0, at - rings));
   for (let j = 0; j < zs.length; j++) {
     for (let i = 0; i < xs.length; i++) {
@@ -179,6 +187,7 @@ export function outerMesh(
       positions.push(x, y, z);
       uvs.push((x - frame.x0M) / frame.sideM, (z - frame.z0M) / frame.sideM);
       edgeVertex.push(clamp(j, grid.vertsZ) * grid.vertsX + clamp(i, grid.vertsX));
+      drain.push(onMap(i, j) ? 0 : smooth(pastEdgeM(terrain, x, z) / REACH_M));
     }
   }
   const quads: number[] = [];
@@ -209,7 +218,39 @@ export function outerMesh(
     triangles: quads.length / 3,
     rim,
     edgeVertex: Uint32Array.from(edgeVertex),
+    drain: Float32Array.from(drain),
   };
+}
+
+/**
+ * The veil on the outer ground (#1949): each vertex starts from the shade the
+ * map's ground holds at the edge vertex nearest it, and drains to the veil's
+ * floor across the fall, by `OUTER.REACH_M`, as a placed exterior drains
+ * along its fade (docs/world-map.md §7.4; `shadeExterior`). On the line the
+ * two meshes share it is the edge's to the bit, so there is no seam. A drain
+ * shorter than the fall laid the ground 2 to 3 of 255 under the open water
+ * at Survey, as §7.8 records a flat floor doing to an exterior. This one
+ * still ends about 1 under it near the reach, and dips 2 under `main` north
+ * of the map at Survey: the veil drains the ground before the water takes
+ * it, and the column leaves 0.13 of the ground's light at the reach
+ * (docs/screenshots/issue-1949/README.md; #2017). `ground` is the map's
+ * veil attribute, `out` the outer mesh's, three floats a vertex each, and
+ * `floor` the shade of ground nobody hears (acousticVeil.ts
+ * `veilShade(0, intensity)`).
+ */
+export function drainOuterShade(
+  out: Float32Array,
+  ground: ArrayLike<number>,
+  mesh: Pick<OuterMesh, 'edgeVertex' | 'drain'>,
+  floor: { r: number; g: number; b: number }
+): void {
+  for (let i = 0; i < mesh.edgeVertex.length; i++) {
+    const at = mesh.edgeVertex[i]! * 3;
+    const t = mesh.drain[i]!;
+    out[i * 3] = ground[at]! + (floor.r - ground[at]!) * t;
+    out[i * 3 + 1] = ground[at + 1]! + (floor.g - ground[at + 1]!) * t;
+    out[i * 3 + 2] = ground[at + 2]! + (floor.b - ground[at + 2]!) * t;
+  }
 }
 
 /**

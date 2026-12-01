@@ -3400,9 +3400,10 @@ describe('renderer smoke test: the water', () => {
             grounds.every((mesh) => mesh.layers.mask === 1 << WORLD_LAYER),
             'both in the world pass'
           );
-          // The ground past the edge drains with the veil as the map's edge
-          // does: each of its vertices holds the shade of the map's vertex at
-          // the point clamped onto the map, and nothing is heard past it.
+          // The ground past the edge starts from the veil the map's edge
+          // holds, at the map's vertex at the point clamped onto the map, and
+          // drains across the fall to the floor ground nobody hears takes,
+          // whole by the reach (#1949).
           loneListener(world);
           world.frame(1);
           const map = grounds.find(isGround)!;
@@ -3418,12 +3419,28 @@ describe('renderer smoke test: the water', () => {
           }
           const out = past.geometry.getAttribute('position') as BufferAttribute;
           const outShade = past.geometry.getAttribute(VEIL_SHADE_ATTRIBUTE) as BufferAttribute;
+          // The floor: the shade of ground nobody hears, at the veil's whole
+          // strength, which is the view's own until a player turns it down.
+          // Nothing on this small map is out of the lone hull's hearing.
+          const floor = Math.fround(VEIL_FLOOR_RGB.r);
+          assert.ok([...shadeAt.values()].every((shade) => shade > floor));
+          const { REACH_M } = HIGH_GRAPHICS.CRATER.OUTER;
           let drained = 0;
           for (let v = 0; v < out.count; v++) {
             const x = Math.min(widthM, Math.max(0, out.getX(v)));
             const z = Math.min(heightM, Math.max(0, out.getZ(v)));
-            assert.equal(outShade.getX(v), shadeAt.get(`${x}:${z}`), `vertex ${v}`);
-            if (outShade.getX(v) < 1) drained++;
+            const edge = shadeAt.get(`${x}:${z}`)!;
+            const past = Math.hypot(out.getX(v) - x, out.getZ(v) - z);
+            const shade = outShade.getX(v);
+            if (past === 0) {
+              assert.equal(shade, edge, `vertex ${v} is the edge's own`);
+            } else if (past >= REACH_M) {
+              assert.ok(Math.abs(shade - floor) < 1e-6, `vertex ${v} reads as heard`);
+            } else {
+              const [lo, hi] = edge < floor ? [edge, floor] : [floor, edge];
+              assert.ok(shade >= lo - 1e-6 && shade <= hi + 1e-6, `vertex ${v} leaves its drain`);
+            }
+            if (past === 0 && edge < 1) drained++;
           }
           assert.ok(drained > 0, 'the premise: the veil drains some of the edge');
           // The ink overlay reads the density the world pass does.

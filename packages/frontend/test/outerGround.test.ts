@@ -14,6 +14,7 @@ import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
 import {
   bakeOuterLit,
+  drainOuterShade,
   outerDepthAtM,
   outerFrame,
   outerMesh,
@@ -162,6 +163,54 @@ describe("the ground past the map's edge (#1891)", () => {
       // And it is on the map's edge: nothing inside the map lends its shade.
       assert.ok(x === 0 || x === WIDTH_M || z === 0 || z === HEIGHT_M);
     }
+  });
+
+  it('drains a heard edge to the floor across the fall (#1949)', () => {
+    // Ground past the edge has no cell under it and cannot be heard: it
+    // starts from the edge's shade, so the two meshes share a line, and is
+    // the floor a placed exterior takes by the reach, where the fall has
+    // given it to the water (docs/world-map.md §7.4).
+    const mesh = outerMesh(terrain, grid, seed, rockTop);
+    // Every vertex of the map's ground heard whole, as a rim beside a loud
+    // hull is: white, the veil's multiplier for heard ground.
+    const ground = new Float32Array(grid.vertsX * grid.vertsZ * 3).fill(1);
+    const floor = { r: 0.2, g: 0.3, b: 0.4 };
+    const out = new Float32Array(mesh.positions.length);
+    drainOuterShade(out, ground, mesh, floor);
+    const shadeAt = (v: number) => [out[v * 3]!, out[v * 3 + 1]!, out[v * 3 + 2]!];
+    // Out along one row past the west edge, z = 2000: the drain only grows.
+    const row: { past: number; g: number }[] = [];
+    for (let v = 0; v < mesh.positions.length / 3; v++) {
+      const x = mesh.positions[v * 3]!;
+      const z = mesh.positions[v * 3 + 2]!;
+      const past = pastEdgeM(terrain, x, z);
+      const [r, g, b] = shadeAt(v);
+      if (past === 0) {
+        // On the line the meshes share it is the edge's own, to the bit.
+        assert.deepEqual([r, g, b], [1, 1, 1], `${x}, ${z} on the edge`);
+      } else if (past >= REACH_M) {
+        // By the reach nothing reads as heard.
+        assert.ok(Math.abs(r - floor.r) < 1e-6 && Math.abs(b - floor.b) < 1e-6, `${x}, ${z}`);
+      } else {
+        assert.ok(g < 1 && g > floor.g, `${x}, ${z} drains between the two`);
+      }
+      if (z === 2000 && x <= 0) row.push({ past, g });
+    }
+    row.sort((a, b) => a.past - b.past);
+    assert.ok(row.length >= RINGS_M.length);
+    for (let k = 1; k < row.length; k++) assert.ok(row[k]!.g <= row[k - 1]!.g);
+    // The drain is the fall's own ease: half drained where the ground is
+    // half fallen, as a placed exterior is half drained half way along its
+    // fade (docs/world-map.md §7.4).
+    const half = row.find((r) => r.past === 1000)!;
+    assert.ok(Math.abs(half.g - (1 + floor.g) / 2) < 1e-6, `${half.g} at 1,000 m`);
+    // A drained edge stays drained: the floor everywhere past it.
+    drainOuterShade(out, new Float32Array(ground.length).fill(0.2), mesh, {
+      r: 0.2,
+      g: 0.2,
+      b: 0.2,
+    });
+    for (const value of out) assert.ok(Math.abs(value - 0.2) < 1e-6);
   });
 
   it('spends the triangles its rings say, inside the study’s frame', () => {
