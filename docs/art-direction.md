@@ -2032,10 +2032,13 @@ Built, in the free-water study alone:
   a placed exterior ([world-map.md](world-map.md) §7.8). **Drained across the fall** is
   taken, as a placed exterior drains along its fade (§7.4): on the edge it is the edge's
   shade, so there is no seam, half drained 1,000 m out, and wholly the floor by the
-  2,000 m reach. Nothing out there can be heard (§7.1). Its cost: from about 900 m out to
-  the reach the ground still reads 6 against the water's 7, a step of 1 of 255 at the
-  reach, where `main` had none. The veil drains the ground before the water takes it,
-  and the column leaves 0.13 of its light there. The 500 m drain ends the same way.
+  2,000 m reach. Nothing out there can be heard (§7.1). Its cost, at Survey: west and
+  east, from about 900 m out to the reach, the ground still reads 6 against the open
+  water's 7, a step of 1 of 255 at the reach where `main` had none. North it dips to 5
+  about 850 m to 1,000 m out, where `main` read 7 to 8, and the reach and the water past
+  it are off the frame. So the dip the 500 m drain laid is smaller and narrower, not
+  gone. The veil drains the ground before the water takes it, and the column leaves 0.13
+  of its light at the reach.
   Landing it on the water's own colour, as a placed exterior mixes to its backdrop, is
   per-fragment work, and is filed apart
   ([#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017)). The skirt hangs from its far boundary. Nothing is asked of it by the

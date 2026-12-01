@@ -25,9 +25,9 @@ its fade ([world-map.md](../../world-map.md) §7.4).
 | [main](software/main/08-high-survey.png) | [branch](software/branch/08-high-survey.png) | [map](software/diff-high-survey-main-vs-branch.png) | [frame](software/branch-500m/08-high-survey.png), [map](software/diff-high-survey-main-vs-500m.png) |
 
 On `main` the ground past the square takes the heard edge's shade and loses it only to
-the water as it falls. On the branch it drains as it falls, to luma 6 about 140 px out,
-900 m at this dolly, and holds there to the reach, where the open water reads 7. The
-map's own ground does not move.
+the water as it falls. On the branch it drains as it falls. West and east it reaches luma
+6 about 140 px out, 900 m at this dolly, and holds there to the reach, where the open
+water reads 7. North it dips to 5 (below). The map's own ground does not move.
 
 ```bash
 node tools/render-stack/framediff.mjs docs/screenshots/issue-1949/software/main/08-high-survey.png \
@@ -54,11 +54,25 @@ Across the west edge at the fleet's row, `--profile=20,545,660,545`, luma of 255
 On the edge the three agree, so there is no seam. The 500 m drain was built first. It
 laid the ground 2 to 3 under the open water from about 400 m to 1,000 m out, at 4 and 5
 against the water's 7: the shape a flat floor drew round a placed exterior
-([world-map.md](../../world-map.md) §7.8). Draining across the fall takes that dip away,
-but not all of the step. From about 900 m out to the reach the ground reads 6 against
-the water's 7 past it, every 10 px from x 380 to x 520 on this row, and the 500 m drain
-reads the same there. So both end 1 of 255 under the water at the reach, where `main`
-read 7 to 8 and had no step. The veil drains the ground before the water takes it, and
+([world-map.md](../../world-map.md) §7.8). Draining across the fall makes that dip
+smaller and narrower, and does not take it away. On this row the ground reads 6 from
+x 374 to x 521, but for 7 at x 462 to 478, against the water's 7 past the reach; the
+500 m drain reads 6 to x 494, then 5. So both end 1 of 255 under the water at the
+reach, where `main` read 7 to 8 and had no step. East of the square the same holds: 6
+from x 1360 to 1540, 7 from 1555.
+
+North, down x 960 (`--profile=960,53,960,232`), luma every 10 steps from the top of the
+world area to the map's edge at y 232:
+
+| Frame | 63 | 73 | 83 | 93 | 103 | 113 | 123 | 133 | 143 | 153 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `main` | 8 | 8 | 7 | 7 | 8 | 8 | 9 | 9 | 10 | 11 |
+| The branch | 7 | 6 | 5 | 5 | 5 | 6 | 7 | 7 | 8 | 9 |
+| The 500 m drain | 6 | 6 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | 4 |
+
+There the branch dips to 5 about 850 m to 1,000 m out, 2 under `main`, and the reach
+and the water past it are off the frame. The 500 m drain's dip runs deeper and wider: 4
+to 5 from y 83 to 183. The veil drains the ground before the water takes it, and
 the column leaves 0.13 of its light there.
 [#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017) asks for it to
 land on the water's own colour, as a placed exterior does. Past the ground the profile crosses the open water, which both trees draw

@@ -230,9 +230,10 @@ export function outerMesh(
  * two meshes share it is the edge's to the bit, so there is no seam. A drain
  * shorter than the fall laid the ground 2 to 3 of 255 under the open water
  * at Survey, as §7.8 records a flat floor doing to an exterior. This one
- * still ends about 1 under it near the reach: the veil drains the ground
- * before the water takes it, and the column leaves 0.13 of the ground's
- * light there (docs/screenshots/issue-1949/README.md). `ground` is the map's
+ * still ends about 1 under it near the reach, and dips 2 under `main` north
+ * of the map at Survey: the veil drains the ground before the water takes
+ * it, and the column leaves 0.13 of the ground's light at the reach
+ * (docs/screenshots/issue-1949/README.md; #2017). `ground` is the map's
  * veil attribute, `out` the outer mesh's, three floats a vertex each, and
  * `floor` the shade of ground nobody hears (acousticVeil.ts
  * `veilShade(0, intensity)`).

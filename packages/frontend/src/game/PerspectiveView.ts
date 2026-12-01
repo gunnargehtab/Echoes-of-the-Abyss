@@ -5010,7 +5010,7 @@ export class PerspectiveView {
     this.borderUniforms().uExteriorFloor.value = [floor.r, floor.g, floor.b];
   }
 
-  /** The veil's shade of ground nobody hears: an exterior's, and the outer ground's by the reach. */
+  /** The shade of ground nobody hears: a placed exterior's, and the outer ground's at its reach. */
   private veilFloor(): { r: number; g: number; b: number } {
     const k = this.veil.listening ? Math.min(1, Math.max(0, this.veilIntensity)) : 0;
     return veilShade(0, k);
