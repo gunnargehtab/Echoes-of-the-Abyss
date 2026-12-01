@@ -3408,6 +3408,14 @@ describe('renderer smoke test: the water', () => {
           world.frame(1);
           const map = grounds.find(isGround)!;
           const past = grounds.find((m) => m !== map)!;
+          // Its silt runs on past the edge as the map's does at High, as
+          // relief, and the chart does not: the ink's carrier draws no stroke
+          // (#1904).
+          const pastKey = (past.material as Material).customProgramCacheKey();
+          assert.ok(pastKey.includes('seabed-detail-5-relief'), pastKey);
+          assert.ok(
+            (map.material as Material).customProgramCacheKey().includes('seabed-detail-5-relief')
+          );
           const at = map.geometry.getAttribute('position') as BufferAttribute;
           const mapShade = map.geometry.getAttribute(VEIL_SHADE_ATTRIBUTE) as BufferAttribute;
           const shadeAt = new Map<string, number>();
