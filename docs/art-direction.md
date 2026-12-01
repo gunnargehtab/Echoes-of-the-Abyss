@@ -1886,6 +1886,22 @@ it. At High the snow inside an own hull's beam now shows by the beam's light.
 - **A mote is small, and a far cone fades.** A mote is 0.5 to 1.4 m across and most are
   fine. One that would draw under 1.5 pixels is drawn at 1.5 with its light cut by the
   area it gained, so from Home a cone is a fine dust and not a cloud of full pixels.
+- **A near mote fades, and does not swell**
+  ([#1989](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1989);
+  [issue-1989](screenshots/issue-1989/README.md)). With a floor
+  and no ceiling, a cone that passed close over the eye drew its snow as discs tens of
+  pixels across, at the beam's whole light
+  ([issue-1845](screenshots/issue-1845/README.md#the-manta-in-a-mast-beam)). Three
+  readings were written. **A fade by distance to the eye inside a few metres** misses
+  the fault: on a 1080-line view a coarse mote is 104 pixels across at 20 m and 21 at
+  100 m. **Leave it**, as a lens sees snow out of focus, is the blur limit 7 keeps off
+  the playfield. **A ceiling, the floor's mirror**, is taken: no mote draws wider than
+  6 pixels, and one that would is drawn at 6 with its light cut by the area it was not
+  given. So the nearer such a mote, the fainter. The ceiling is read on the depth down
+  the view, and on a 1,080-line view the coarsest mote reaches it 346 m down. At the
+  target's cameras only the first metres of the Harvester's mast cone at Close stand
+  nearer, from its lamp about 336 m down, and a mote there keeps 0.94 of its light or
+  more. The Corvette's cone there stands 408 m down, and Home's cones over 800 m.
 - **No mark is touched** (limit 6). The snow is drawn in the world pass, under every
   mark, and a ring over a cone stands bare as it did. Whether the Corvette's ring still
   reads over its own cone in under a second is the owner's glance, on the named GPU
@@ -1901,7 +1917,7 @@ it. At High the snow inside an own hull's beam now shows by the beam's light.
   on mouths 35 m up.
 
 `packages/frontend/test/beamMotes.test.ts` holds the lattice still under a beam that
-moves, the fade inside the cell, the sink and the count, and
+moves, the fade inside the cell, the sink, the count and a mote's floor and ceiling, and
 `packages/frontend/test/rendererSmoke.test.ts` counts the snow's one draw at High with a
 loud hull and none at Low or on Silent Running.
 
@@ -1913,6 +1929,7 @@ loud hull and none at Low or on Silent Running.
 | Distance from that centre a mote is whole within, and gone by, metres | `MOTES.FADE_M` | 96, 120 |
 | A mote's width, the finest and the coarsest, metres | `MOTES.SIZE_M` | 0.5, 1.4 |
 | The narrowest a mote is drawn, pixels | `MOTES.MIN_PX` | 1.5 |
+| The widest a mote is drawn, pixels | `MOTES.MAX_PX` | 6 |
 | Share of the beam's light the coarsest mote sends to the eye | `MOTES.ALBEDO` | 0.07 |
 | What the finest mote sends, as a share of the coarsest's | `MOTES.FINE_SHARE` | 0.4 |
 

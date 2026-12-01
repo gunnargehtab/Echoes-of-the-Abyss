@@ -791,8 +791,11 @@ export const HIGH_GRAPHICS = {
    * nearest a point `AHEAD_M` along its axis. A mote is whole within
    * `FADE_M[0]` of that point and gone by `FADE_M[1]`, which is no more than
    * half a cell, so none is lit where it wraps. It is `SIZE_M` across, the
-   * least and the most, never drawn narrower than `MIN_PX`. The coarsest
-   * sends on `ALBEDO` of the light on it, and the finest `FINE_SHARE` of that.
+   * least and the most, never drawn narrower than `MIN_PX` nor wider than
+   * `MAX_PX` (#1989): a mote near the eye drew as a disc tens of pixels
+   * across, and one past the ceiling keeps the ceiling's width and loses the
+   * light of the area it was not given. The coarsest sends on `ALBEDO` of
+   * the light on it, and the finest `FINE_SHARE` of that.
    */
   MOTES: {
     COUNT: 36000,
@@ -801,6 +804,7 @@ export const HIGH_GRAPHICS = {
     FADE_M: [96, 120],
     SIZE_M: [0.5, 1.4],
     MIN_PX: 1.5,
+    MAX_PX: 6,
     ALBEDO: 0.07,
     FINE_SHARE: 0.4,
   },
