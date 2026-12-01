@@ -1887,7 +1887,8 @@ it. At High the snow inside an own hull's beam now shows by the beam's light.
   fine. One that would draw under 1.5 pixels is drawn at 1.5 with its light cut by the
   area it gained, so from Home a cone is a fine dust and not a cloud of full pixels.
 - **A near mote fades, and does not swell**
-  ([#1989](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1989)). With a floor
+  ([#1989](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1989);
+  [issue-1989](screenshots/issue-1989/README.md)). With a floor
   and no ceiling, a cone that passed close over the eye drew its snow as discs tens of
   pixels across, at the beam's whole light
   ([issue-1845](screenshots/issue-1845/README.md#the-manta-in-a-mast-beam)). Three
