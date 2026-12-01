@@ -146,8 +146,8 @@ export function patchBeamMotes(shader: { vertexShader: string; fragmentShader: s
       [
         // A width in the world's metres as pixels at this depth, never under
         // the floor: a mote that would draw narrower is drawn at the floor
-        // with its light cut by the area it gained (lifeGlow.ts has the same
-        // three lines), so a far cone fades and does not turn to noise.
+        // with its light cut by the area it gained (lifeGlow.ts draws the same
+        // floor, with no ceiling), so a far cone fades and does not turn to noise.
         // Never over the ceiling either (#1989): a mote near the eye drew as
         // a disc tens of pixels across at the beam's whole light. Past it the
         // mote keeps the ceiling's width and its light is cut by the area it

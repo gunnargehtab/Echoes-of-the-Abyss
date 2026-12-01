@@ -1897,8 +1897,11 @@ it. At High the snow inside an own hull's beam now shows by the beam's light.
   100 m. **Leave it**, as a lens sees snow out of focus, is the blur limit 7 keeps off
   the playfield. **A ceiling, the floor's mirror**, is taken: no mote draws wider than
   6 pixels, and one that would is drawn at 6 with its light cut by the area it was not
-  given. So the nearer such a mote, the fainter, and the coarsest reaches the ceiling
-  346 m from the eye, nearer than the Home and Close cameras' cones stand.
+  given. So the nearer such a mote, the fainter. The ceiling is read on the depth down
+  the view, and on a 1,080-line view the coarsest mote reaches it 346 m down. At the
+  target's cameras only the first metres of the Harvester's mast cone at Close stand
+  nearer, from its hull's 317 m, and a mote there keeps 0.84 of its light or more. The
+  Corvette's cone there stands 408 m down, and Home's cones over 800 m.
 - **No mark is touched** (limit 6). The snow is drawn in the world pass, under every
   mark, and a ring over a cone stands bare as it did. Whether the Corvette's ring still
   reads over its own cone in under a second is the owner's glance, on the named GPU

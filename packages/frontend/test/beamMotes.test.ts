@@ -87,19 +87,23 @@ describe('snow in a beam (#1855)', () => {
   });
 
   it('draws a mote near the eye no wider than the ceiling, and fades it as it nears (#1989)', () => {
-    // Pixels a metre makes at a distance, on a 1080-line view at the conn
-    // camera's field: the points program's `projectionMatrix[1][1] * scale`.
-    const pxPerM = (distanceM: number): number =>
-      540 / Math.tan((CONN_FOV_DEG * Math.PI) / 360) / distanceM;
+    // Pixels a metre makes at a depth down the view, on a 1080-line view at
+    // the conn camera's field: the points program's
+    // `projectionMatrix[1][1] * scale / -mvPosition.z`.
+    const pxPerM = (depthM: number): number =>
+      540 / Math.tan((CONN_FOV_DEG * Math.PI) / 360) / depthM;
     const [finest, coarsest] = SPEC.SIZE_M;
     assert.ok(SPEC.MIN_PX < SPEC.MAX_PX);
-    // The Close camera's cone, 450 m off, and Home's, 850 m: every mote
-    // stands under the ceiling, so the target's cameras draw as they did.
-    for (const distanceM of [450, 850]) {
-      const { px, share } = moteDrawn(coarsest * pxPerM(distanceM));
-      assert.ok(px < SPEC.MAX_PX, `${px} px at ${distanceM} m`);
-      assert.ok(share <= 1);
+    // At the Close camera the Corvette stands 408 m down the view, and at
+    // Home every hull over 800 m: its cone draws as it did.
+    for (const depthM of [408, 800]) {
+      const { px, share } = moteDrawn(coarsest * pxPerM(depthM));
+      assert.ok(px < SPEC.MAX_PX, `${px} px at ${depthM} m`);
+      assert.equal(share, 1);
     }
+    // The Harvester at Close stands 317 m down: the first metres of its mast
+    // cone pass the ceiling, and keep all but a sixth of their light.
+    assert.ok(moteDrawn(coarsest * pxPerM(317)).share >= 0.83);
     // #1845's staged Cruiser passed its cone over the eye: a coarse mote
     // 20 m off would draw 104 px across. It draws at the ceiling, and its
     // light falls with each metre nearer, so the nearest is the faintest.
