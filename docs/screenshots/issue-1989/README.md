@@ -50,9 +50,9 @@ Across one disc, `--profile=1265,192,1325,192`: on `main` the luma climbs from t
 The fleet at rest, at Low and at High, with
 [issue-1845's frames.mjs](../issue-1845/frames.mjs): two takes of `main` at `819cbe64`
 and one of the branch. The coarsest mote reaches the ceiling 346 m down the view on a
-1,080-line view. At Close the Harvester's mast cone starts nearer, from its hull's 317 m,
-where a mote keeps 0.84 of its light or more; every other cone at these cameras stands
-farther. A box over the Harvester and its cones at Close High,
+1,080-line view. At Close the Harvester's mast cone starts nearer, from its lamp about
+336 m down, where a mote keeps 0.94 of its light or more. Every other cone at these
+cameras stands farther. A box over the Harvester and its cones at Close High,
 `--box=harvester:0,250,1000,800`, reads the pair at 0.32 and 1.28% against a floor of
 0.43 and 1.48%.
 

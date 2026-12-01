@@ -1900,8 +1900,8 @@ it. At High the snow inside an own hull's beam now shows by the beam's light.
   given. So the nearer such a mote, the fainter. The ceiling is read on the depth down
   the view, and on a 1,080-line view the coarsest mote reaches it 346 m down. At the
   target's cameras only the first metres of the Harvester's mast cone at Close stand
-  nearer, from its hull's 317 m, and a mote there keeps 0.84 of its light or more. The
-  Corvette's cone there stands 408 m down, and Home's cones over 800 m.
+  nearer, from its lamp about 336 m down, and a mote there keeps 0.94 of its light or
+  more. The Corvette's cone there stands 408 m down, and Home's cones over 800 m.
 - **No mark is touched** (limit 6). The snow is drawn in the world pass, under every
   mark, and a ring over a cone stands bare as it did. Whether the Corvette's ring still
   reads over its own cone in under a second is the owner's glance, on the named GPU
