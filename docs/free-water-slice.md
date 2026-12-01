@@ -1116,7 +1116,9 @@ each wall hides the Lid's glow from the floor under it, and the survey ink fades
 ground it lies on ([art-direction.md](art-direction.md#the-crater-from-above)). The
 ground also runs on 2,000 m past the map's edge and falls away to the map's floor: the
 edge's own ground read on, with no cell under it, in 15,904 triangles of High's frame
-(§7). The roofed cut keeps its ruled sides, by the hold above.
+(§7). The scarps keep their dark bands at Survey
+([art-direction.md](art-direction.md#the-crater-from-above), "Not built"), and the roofed
+cut keeps its ruled sides, by the hold above.
 
 ### Kelp (#1751)
 
