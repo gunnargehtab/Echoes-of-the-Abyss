@@ -2062,8 +2062,8 @@ Built, in the free-water study alone:
   from the rim, 11 east to 19 west, to the water's 7 and never stands under it, 1 to 3
   over `main` between. **Leaving the step**, one luma at Survey on ground nobody hears,
   was a third. The step adds one varying and one multiply a fragment on a draw that
-  already stood, and its timing run on the named GPU is owed: the owner has not moved it
-  to #1637's one run, as they moved the silt's. The
+  already stood, and its timing run is owed at #1637's one run on the named GPU, where
+  the owner moved it on 2 December 2026, as they moved the silt's. The
   skirt hangs from its far boundary. Nothing is asked of it by the
   simulation: no cell lies under it, and a click on it is clamped onto the map as before.
   Two readings of the chart out there were written. **The chart ends at the rim** is

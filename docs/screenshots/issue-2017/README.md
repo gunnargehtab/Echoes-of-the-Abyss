@@ -9,13 +9,12 @@ the HUD on.
 cloud container that built the step. They guide a round and are not offered for
 acceptance.
 
-**This step adds per-fragment work, and its timing run is owed.** The outer ground's
-program gains one varying and one multiply of its colour, after the fog, on a draw that
-already stood. `dev-loop`'s "Look work" asks one unpaced, queued timing run from the named
-GPU of such a step, in its pull request, and a cloud container has none. The owner moved
-the runs of #1904 and #1928 to [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s
-one run by name. This step's has not been moved: it is owed by #2017, which stays open for
-it. The commands are issue-1891's [Who captures](../issue-1891/README.md#who-captures).
+**This step adds per-fragment work, and its timing run is owed at
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s one run.** The
+outer ground's program gains one varying and one multiply of its colour, after the fog, on
+a draw that already stood. A cloud container has no GPU, and the owner moved this step's
+unpaced, queued timing run to #1637 on 2 December 2026, with every GPU run after it. The
+commands are issue-1891's [Who captures](../issue-1891/README.md#who-captures).
 
 Since [#1949](../issue-1949/README.md) the ground past the edge drains its veil to the floor
 across the fall. The veil drains the ground before the water takes it, and the column
