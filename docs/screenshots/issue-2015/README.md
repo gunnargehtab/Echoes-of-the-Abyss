@@ -64,7 +64,7 @@ Across a stroke, by `node tools/render-stack/framediff.mjs <low> <high> --profil
 | The pocket's west border where a lantern stands on it, `905,485,920,485` | 17 over 8 at x 912 | 42 over 5 at x 912 |
 
 The issue's pixel, (892, 490), reads 99 on #1891's frame by this measure (the issue's 89
-is another luma) and 104 here. It is on the ring's floor, about 8 px west of the dark band
+is another luma) and 104 here. It is on the bowl's floor, about 8 px west of the dark band
 beside the pocket's west border, and no stroke is under it.
 
 ## Which lines stay apart
@@ -82,15 +82,23 @@ borders profiled above read 17 and 22, with no bloom over them.
 
 ## Which ink the row means
 
-§7 asks that Survey keep decoration below tactical ink, and the glossary does not say
-which line that is. [issue-1859](../issue-1859/README.md#gate-7-and-the-limits) read it
-against a mark: from Survey the river read 67 at the 99th percentile, the ring's stroke
-reads 184, and the owner saw that Survey and left it on 22 November 2026, before #1892
-thinned the ink. Against that 184 the bloom still stands below: its most is 128 here.
-Against the survey ink it stands over, as above. This page gives no verdict between the
-two readings. Which the row means, and what to do with the bloom if it is the survey ink,
-is the owner's call, filed as
-[#2037](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2037).
+§7 asks that Survey keep decoration below tactical ink. Three readings stand in the bible,
+and this page gives no verdict between them.
+
+- **The survey ink.** [glossary.md](../../glossary.md) lists the survey ink first in the
+  tactical layer, beside agents' marks. Against it the bloom stands over, as above.
+- **A mark.** [issue-1859](../issue-1859/README.md#gate-7-and-the-limits) read the row
+  against a ring's stroke, 184. The owner left the second cut's Survey, 85 at most, on
+  22 November 2026, before #1892 thinned the ink. Against 184 the bloom still stands
+  below: its most is 128 here.
+- **Not this light at all.** [map-visuals.md](../../map-visuals.md) §5 puts world light
+  outside the loudness ladder, to outshine any line by design under its own rules, and the
+  `jelly-lantern` token is world light ([style-neon-noir.md](../../style-neon-noir.md)).
+  [free-water-slice.md](../../free-water-slice.md) §5 calls the far bloom decoration,
+  which is what §7's row reaches. The two docs disagree on which the bloom is.
+
+Which reading holds, and what to do with the bloom if it is the first, is the owner's
+call, filed as [#2037](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2037).
 
 ## Related
 

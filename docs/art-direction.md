@@ -1292,8 +1292,9 @@ over the fleet's start alone. A river of 120 lanterns now drifts far out over th
   reaches 630 m, 0.08 is left at most. From Survey's 10 km a bell is under a pixel,
   but its points are not. On a software rasteriser's Survey frame they read 16 to 128 of
   255, over a bowl whose survey ink reads 11 at the median and under a ring's stroke at
-  184 ([issue-2015](screenshots/issue-2015/README.md)). Which of the two
-  [free-water-slice.md](free-water-slice.md) §7's Survey row means is the owner's call
+  184 ([issue-2015](screenshots/issue-2015/README.md)). Which line
+  [free-water-slice.md](free-water-slice.md) §7's Survey row means, or whether it reaches
+  world light at all ([map-visuals.md](map-visuals.md) §5), is the owner's call
   ([#2037](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2037)).
 - **The river runs along the bowl's north half, on a loop that is no circle.** Three
   shapes were written, each read by what Home's eye holds of it

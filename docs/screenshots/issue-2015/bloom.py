@@ -103,7 +103,7 @@ def main(folder):
     print(f'bloom pixels over the brightest stroke: {over} of {len(bloom)}')
     near = [(x, y, v) for x, y, v in bloom if any(math.dist((x, y), s) <= 2 for s in ink)]
     print(f'bloom pixels within 2 px of a stroke: {len(near)} of {len(bloom)}')
-    for x, y, v in sorted(near, key=lambda p: -p[2])[:8]:
+    for x, y, v in sorted(near, key=lambda p: -p[2]):
         print(f'  ({x}, {y}): luma {v}')
     # The crop the README shows: Low beside High, at four times.
     crop = (780, 440, 1000, 620)
