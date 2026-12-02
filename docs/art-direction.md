@@ -3428,7 +3428,7 @@ Each faction has a full visual identity sheet (silhouette language, materials, p
 | Abyssal Directorate | Spiked, insectoid, chitinous — crustacean, segmented, many-limbed | `#7A1B2E` abyssal red · `#2D1B3D` bruise violet · `#0A0710` trench black · `#C2465E` biolight crimson | Grown yet disciplined — organic forms in rigid formation |
 | Hadron Knights | Symmetrical, blade-like, crystalline — instruments and blades | `#8B5CF6` resonance violet · `#E6E9F2` alloy white · `#3B2E5A` shadow indigo · `#C9A6FF` crystal glow | Elite, precise, mirror-finish — the only faction with true bilateral symmetry |
 
-This is the standard palette. Three substitutions ship beside it — deuteranopia, protanopia and tritanopia ([ui-ux.md](ui-ux.md) §11) — and their faction rows are tabled in [style-neon-noir.md](style-neon-noir.md). They replace hue only: the shape language, the silhouette law and the faction glyphs above are what identity actually rests on, which is why the hue is free to move.
+This is the standard palette. Three substitutions ship beside it — deuteranopia, protanopia and tritanopia ([ui-ux.md](ui-ux.md) §11) — and their faction rows are tabled in [style-neon-noir.md](style-neon-noir.md). They replace hue only: the shape language, the [silhouette law](factions.md#silhouette-law) and the faction glyphs above are what identity actually rests on, which is why the hue is free to move.
 
 ## Concept Art — Pressure Cartography
 
@@ -3574,7 +3574,8 @@ is still black.
 
 ### Silhouette Rules
 
-- Every faction must be recognizable at a glance
+- Every faction must be recognizable at a glance, with the colour taken away: each navy's plan
+  rule and its bands are [factions.md](factions.md#silhouette-law)'s Silhouette law
 - Exaggerated shapes for readability
 - RTS readability > realism
 - Strong rim lighting
