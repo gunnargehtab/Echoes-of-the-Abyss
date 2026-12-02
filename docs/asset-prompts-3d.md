@@ -2718,8 +2718,10 @@ pointed line. The cladding has fallen from two stretches of the ring's
 outer face, a long one on the east haunch and a short one higher on the
 west, from the first step over the east capital and from a recess in
 each pier. There a rank of exposed upright ribs and the frame behind them
-(structure_rib) shows, on one grid from pier to ring: the ribs are the
-construction, not a second decorative frame. On the capitals, 110 m up,
+(structure_rib) shows. On the east the ribs stand on one 11 m grid from
+pier to ring; on the west the ring's are on the same grid and the pier's
+keep a 10 m pitch of their own. The ribs are the construction, not a
+second decorative frame. On the capitals, 110 m up,
 the broken fittings of a transit line run along the south face: a rail
 bed, brackets, a torn catenary. Up to six fittings hang on cables, from
 the rail and from the soffit at the haunches, each ending at least 60 m

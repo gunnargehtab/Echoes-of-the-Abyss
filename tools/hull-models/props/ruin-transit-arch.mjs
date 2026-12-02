@@ -131,17 +131,19 @@
  *   cladding over the pier's recess, 10 m deep, X 201.5 to 234.5, from the
  *   capital to a course at 140; the west keeps its own.
  * - The frame, `rib_*` and `girt_*` (structure_rib): upright ribs 3 wide
- *   and 8 m deep on one 11 m grid, standing 1.5 m proud of their recess's
- *   back, 9.5 m in the ring's 12, the abutment's 10 and the drums' 11,
- *   10.5 and 10: no rib is proud of the face around it (the script checks
- *   every rib vertex against that face). Six in the east stretch of the
- *   ring, X 97 to 152, each from the clad band's ledge to the extrados,
- *   22 m at the crown end and 31 m down the haunch; five in the west, X
- *   −75 to −119. The east pier's six (X 207 to 262) are stepped columns,
- *   one segment a drum from y 20 to 100, and the three under the
- *   abutment's recess go on from the capital's top to 140. The west
- *   pier's five (45–100) are as they were. Girts behind them at each
- *   recess's back, the ring's two following the arc.
+ *   and 8 m deep, standing 1.5 m proud of their recess's back, 9.5 m in
+ *   the ring's 12, the abutment's 10 and the drums' 11, 10.5 and 10: no
+ *   rib is proud of the face around it (the script checks every rib
+ *   vertex against that face). On the east they stand on one 11 m grid,
+ *   pier, abutment and ring alike: six in the ring's east stretch, X 97
+ *   to 152, each from the clad band's ledge to the extrados, 22 m at the
+ *   crown end and 31 m down the haunch, and the pier's six (X 207 to
+ *   262), stepped columns of one segment a drum from y 20 to 100, the
+ *   three under the abutment's recess going on from the capital's top to
+ *   140. On the west the ring's five, X −75 to −119, are on the same grid
+ *   mirrored, and the pier's five (45–100) keep round 6's 10 m pitch, X
+ *   −250 to −210, off that grid: they are held where they stood. Girts
+ *   behind them at each recess's back, the ring's two following the arc.
  * - The transit line on the capitals (structure_rib), 80 m over the
  *   springing and unchanged: the rail bed stops at the opening's edge and
  *   sits on the capitals — `rail_w` and `rail_e`, a 6 m shelf at y
@@ -168,10 +170,12 @@
  * - Silt (`silt_*`): wedges on the rail shelves, on the capitals (the
  *   east one in the abutment's recess among the ribs' feet), in the drums'
  *   recess floors and on the plinth ledge, banked against the plinths and
- *   on the footing's −10 ledge, each its own size; six crested drifts on
- *   the abutments' ledges (`crest`: a lens in plan rising to an off-centre
- *   ridge), no two alike; and two in the ring's recesses, a pocket in the
- *   foot of the east stretch and a strip on the west stretch's ledge.
+ *   on the footing's −10 ledge, each its own size; six crested drifts
+ *   (`crest`: a lens in plan rising to an off-centre ridge), no two alike,
+ *   four on the abutments' steps and two on the capitals' shoulders, at
+ *   y 110 outside the first steps; and two in the ring's recesses, a
+ *   pocket in the foot of the east stretch and a strip on the west
+ *   stretch's ledge.
  *
  * RUINED (`state_ruined`): "The rock is the terrain's, not the model's":
  * its face runs from Z 125 at the floor to 117 at y 60, so a heap's wall
@@ -210,14 +214,24 @@
  * - a point off X 0, outside +265..+285 or under 230 m over the springing;
  * - sides that turn under 20° at the point, or over 10° anywhere else, or
  *   a side whose corners are not at one radius from one centre;
- * - an opening under 370 m clear at or below the springing, or any part
- *   but a hung fitting under the soffit (the footing steps 2 m toward the
- *   opening under y −10 are buried, the relief there bottoming at −13.2);
+ * - an opening under 370 m clear between y 0 and the springing, or any
+ *   part but a hung fitting under the soffit. Under y 0 the check does not
+ *   look: the footing steps 2 and 4 m toward the opening there (X ±183
+ *   under −10, ±181 under −20), with a drift on each −10 ledge to −7.5 and
+ *   −7.0. The drawn ground under the plan lies between −13.2 and about
+ *   +27 (§6), so where it is higher than those they are buried, and where
+ *   it bottoms out at −13.2 the ledge stands 3.2 m and the drifts up to
+ *   6.2 m over it, 2 m inside the opening's line. They are round 6's and
+ *   held where they were;
  * - a top over +300 or not the ring's on the centreline; an outline that
  *   falls anywhere toward the point, has a twentieth of its width within
  *   2 m of the top, or stands under 100 m lower at the opening's edges; a
- *   crown face under 12 m, not whole on the centreline, or with a fallen
- *   stretch within 20 m of it;
+ *   crown face under 12 m or not whole on the centreline; a fallen stretch
+ *   named at a station the ring does not have (0 to 11), or one within
+ *   20 m of the centreline, which twelve facets cannot give (station 11's
+ *   is 29.8 m out) and a finer loft could;
+ * - an edge of the ring that two of its triangles do not share: the loft
+ *   is closed, with no T-junction where a fallen stretch ends;
  * - a pier part, a part of the transit line, a lamp, a rail hang or the
  *   silt on them that is not round 6's by triangle count and vertex stamp
  *   (`HELD`, and the pier ribs' drum segments in `HELD_RIBS`), or a new
@@ -231,8 +245,8 @@
  * And on the bounds that still bind: the ring's south face off +45, drum 0
  * off Z 76, a drum stepped back other than 5–6 m or clad other than 8–11
  * m, a recess over 12 m, a rib vertex proud of the face around its
- * recess, other than five or six drifts on the ledges, any other silt on
- * an open top over +113, a hang ending under +60, hanging under 20 m,
+ * recess, other than five or six crested drifts, any other silt on an
+ * open top over +113, a hang ending under +60, hanging under 20 m,
  * off the built soffit or within 3 m of the ring beside it.
  */
 import { THREE, add, faceted, exportGlb } from '../kit.mjs';
@@ -667,13 +681,30 @@ pier('w', -1, (i, d) => {
 // where it has fallen, open to the extrados, so the ring's back keeps the
 // outline there. A stretch's two ends are stations listed twice.
 //
+// The extrados carries a corner at the recess's back, Z 33, at every
+// station, fallen or not, so the ring's back is two strips from foot to
+// foot. Without it the back of a clad facet ran from Z 45 to −62 in one
+// edge, and where a stretch ended that edge met the recess's corner at
+// Z 33 partway along: a T-junction at each of the four ends, three edges
+// that only one triangle used, which can sparkle as a seam on a lit back
+// (#1683's review of round 7). Where the cladding has fallen the corner
+// folds onto the one in front of it. The script throws on any edge of the
+// ring that two triangles do not share.
+//
 // Where the cladding has fallen, by station: on the east from 5 to 9, the
 // haunch over the abutment's steps, and on the west from 7 to 10, a
 // shorter stretch higher up. Both stop 55 m and more short of the point,
-// so the crown's face is whole on both sides of the centreline.
+// so the crown's face is whole on both sides of the centreline. A stretch
+// runs between two of a side's twelve stations, 0 to 11: the centreline
+// is the thirteenth and takes no recess, so a stretch named past 11 would
+// be built as one ending at 11 and say nothing, and `ringStations` throws.
 const FALLEN = { w: [7, 10], e: [5, 9] };
 function ringStations(tag) {
   const [a, b] = FALLEN[tag];
+  if (![a, b].every(Number.isInteger) || a < 0 || b > FACETS - 1 || a >= b)
+    throw new Error(
+      `env_ruin_transit_arch: FALLEN.${tag} is ${a}–${b}; a stretch runs between two of stations 0 to ${FACETS - 1}`
+    );
   const list = [];
   for (let k = 0; k < FACETS; k++) {
     if (k === a) list.push([k, 0]);
@@ -689,6 +720,7 @@ const ringSection = (side, k, d = 0) =>
     [R_BAND, RING_S],
     [R_BAND, RING_S - d],
     [R_OUT, RING_S - d],
+    [R_OUT, RING_BACK],
     [R_OUT, RING_N],
   ].map(([r, z]) => [...arcAt(side, r, k), z]);
 solid(
@@ -771,9 +803,13 @@ TIERS.forEach(({ x, y, z }, i) => {
 });
 
 // --- the frame: ribs and girts in the recesses ---------------------------------
-// One rank of upright ribs on one 11 m grid, pier, abutment and ring alike,
-// so the frame reads as the construction behind the cladding and not as a
-// fan of its own. A rib follows what it stands in: one segment a drum at
+// Upright ribs everywhere, so the frame reads as the construction behind
+// the cladding and not as a fan of its own. On the east they stand on one
+// 11 m grid, X 64 + 11k, pier, abutment and ring alike. On the west the
+// ring's stand on that grid mirrored and the pier's five keep round 6's
+// 10 m pitch, X −250 to −210, which the grid's −207 to −251 would move:
+// the piers are held below +113, so the west pier's rank is off the grid
+// by up to 4 m. A rib follows what it stands in: one segment a drum at
 // that drum's back, stopping under the capital (100); over the east
 // capital one more from its top (110) in the abutment's recess, so the
 // capital reads as the course between two frames; and in the ring's outer
@@ -1110,14 +1146,15 @@ function crest(parent, [cx, cz], len, wid, h, yaw, y0, skew = 0.2) {
 // On the rail shelves' tops.
 drift(intact, [-240, -204], [71, 76], RAIL_Y[1], 1.2, 'north');
 drift(intact, [196, 214], [71, 76], RAIL_Y[1], 0.7, 'north');
-// On the abutments' ledges: six crested drifts (§11 "Drifts": five or six,
-// on ridged plans; the deck they lay on is gone, and the steps' tops are
-// the ledges now). One to a ledge on six of the eight: the capital's
-// shoulder and the first step on both sides, the second step on the east
-// and the third on the west. Each lies along the riser behind it (the next
-// step's end, or the ring's back on the top step), 1 m off it at its
-// middle. No two share a length, a height or a bearing, and the six lie at
-// four heights, so they cannot read as a row of marks.
+// Six crested drifts (§11 "Drifts": five or six, on ridged plans; the deck
+// they lay on is gone, and the open tops over the piers are the ledges
+// now): four on the abutments' steps and two on the capitals' shoulders,
+// at y 110 outside the first steps. One to a ledge on six of the eight:
+// the capital's shoulder and the first step on both sides, the second
+// step on the east and the third on the west. Each lies along the riser
+// behind it (the next step's end, or the ring's back on the top step),
+// 1 m off it at its middle. No two share a length, a height or a bearing,
+// and the six lie at four heights, so they cannot read as a row of marks.
 const crested = new Set();
 const LEDGE_DRIFTS = [
   // [side, the riser's x, z, top it lies on, length, width, height, yaw off the riser]
@@ -1705,11 +1742,19 @@ if (radii[1] - radii[0] > 1e-3 || Math.abs(apexR - radii[0]) > 1e-3)
 const arcAngle = (2 * Math.acos(ARC_C / apexR) * 180) / Math.PI;
 
 // Intact: inside the plan and levels; nothing but a hang under the soffit,
-// and the opening 370 m clear at the springing and everywhere below (the
-// footing steps 2 m toward the opening under y −10 are buried, the relief
-// there bottoming at −13.2).
+// and the opening 370 m clear from y 0 to the springing. Under y 0 this
+// does not look, and what stands inside the opening's line there is
+// listed for the report instead: the footing steps 2 and 4 m toward the
+// opening (X ±183 under −10, ±181 under −20) and a drift lies on each −10
+// ledge, rising to −7.5 and −7.0 at the line. The drawn ground under the
+// plan lies between −13.2 and about +27 (§6), −13.2 being the relief's
+// lowest and not its level: where the ground is higher than a part that
+// part is buried, and where it bottoms out the ledge stands 3.2 m over it
+// and the drifts up to 6.2 m. They are round 6's, held below +113, and
+// are not moved here.
 let clear = Infinity;
 let top = -Infinity;
+const underOrigin = new Map();
 intact.traverse((o) => {
   if (!o.isMesh) return;
   const hung = /^hang_\d$/.test(o.name);
@@ -1718,7 +1763,15 @@ intact.traverse((o) => {
       fail(`${o.name} leaves the intact plan at (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`);
     if (p.y < -30 - 1e-3 || p.y > TOP_LIMIT) fail(`${o.name} leaves the levels at y ${p.y}`);
     top = Math.max(top, p.y);
-    if (hung || p.y < 0) return;
+    if (hung) return;
+    if (p.y < 0) {
+      if (Math.abs(p.x) >= HALF_OPENING - 1e-3) return;
+      const seen = underOrigin.get(o) ?? { reach: Infinity, high: -Infinity };
+      seen.reach = Math.min(seen.reach, Math.abs(p.x));
+      seen.high = Math.max(seen.high, p.y);
+      underOrigin.set(o, seen);
+      return;
+    }
     if (p.y <= springY + 1e-3) clear = Math.min(clear, 2 * Math.abs(p.x));
     else if (Math.abs(p.x) < HALF_OPENING - 1e-3 && p.y < ringAt(p.x, Math.min) - 1e-3)
       fail(`${o.name} stands in the opening at (${p.x.toFixed(1)}, ${p.y.toFixed(1)})`);
@@ -1726,6 +1779,28 @@ intact.traverse((o) => {
 });
 if (clear < 2 * HALF_OPENING - 1e-3)
   fail(`the opening is ${clear.toFixed(2)} m clear at or below the springing, under 370`);
+
+// The ring is closed: every edge of it is shared by exactly two of its
+// triangles, read on its vertices to the millimetre. A T-junction leaves
+// edges only one triangle uses, and round 7's first loft had twelve, three
+// at each end of a fallen stretch.
+const ringEdges = new Map();
+{
+  const keys = [];
+  eachVertex(ring, (p) =>
+    keys.push([p.x, p.y, p.z].map((v) => Math.round(v * 1000) + 0).join(','))
+  );
+  for (let i = 0; i < keys.length; i += 3)
+    for (let e = 0; e < 3; e++) {
+      const edge = [keys[i + e], keys[i + ((e + 1) % 3)]].sort().join(' | ');
+      ringEdges.set(edge, (ringEdges.get(edge) ?? 0) + 1);
+    }
+}
+const looseEdges = [...ringEdges].filter(([, n]) => n !== 2);
+if (looseEdges.length)
+  fail(
+    `arch_ring has ${looseEdges.length} edges that two triangles do not share, the first ${looseEdges[0][0]} (×${looseEdges[0][1]})`
+  );
 
 // The top is the ring's, on the centreline, and the outline is the arch's
 // own: read every 2.5 m across the masonry, it never falls toward the
@@ -1758,8 +1833,12 @@ const steps = outline
 // The crown: masonry over the point, its face whole about the centreline.
 // The acceptance's L window is 8 m under the top on that face (§11), 6.4 m
 // square at L, so the face must run 12 m under the top there, and no
-// fallen stretch — a ring vertex between its two faces — comes within 20 m
-// of the centreline.
+// fallen stretch comes within 20 m of the centreline. A stretch is read by
+// its recess's floor: a ring vertex between the two faces and inside the
+// ring's section in elevation (the extrados carries a corner at Z 33 at
+// every station, on the outline, and is not one). With twelve facets the
+// nearest a stretch can end is station 11, 29.8 m out, so this bites only
+// on a finer loft; `ringStations` is what refuses a stretch named past it.
 const crownThick = top - apex;
 let ringFace = -Infinity;
 let crownFace = -Infinity;
@@ -1771,7 +1850,12 @@ eachVertex(ring, (p) => {
 });
 eachVertex(ring, (p) => {
   if (Math.abs(p.x) < 1e-6 && p.z > ringFace - 1e-6) crownFace = Math.max(crownFace, p.y);
-  if (p.z > ringNorth + 1e-6 && p.z < ringFace - 1e-6)
+  if (
+    p.z > ringNorth + 1e-6 &&
+    p.z < ringFace - 1e-6 &&
+    p.y < ringAt(p.x, Math.max) - 1e-3 &&
+    p.y > ringAt(p.x, Math.min) + 1e-3
+  )
     fallenNear = Math.min(fallenNear, Math.abs(p.x));
 });
 if (crownThick < 12 || Math.abs(crownFace - top) > 1e-3)
@@ -2051,15 +2135,18 @@ intact.traverse((o) => {
     `${o.name} X ${((b.min.x + b.max.x) / 2).toFixed(0)} ${b.min.y.toFixed(1)}..${b.max.y.toFixed(1)}`
   );
 });
-// The ledge drifts are the crested ones; any other silt over the rail
-// shelves lies in one of the ring's recesses, not on an open top.
-if (crested.size < 5 || crested.size > 6)
-  fail(`${crested.size} drifts on the ledges, not five or six`);
+// §11's five or six are the crested drifts, read where they lie: on an
+// abutment's step, over the rail shelves, or on a capital's shoulder at
+// y 110. Any other silt over the rail shelves lies in one of the ring's
+// recesses, not on an open top.
+if (crested.size < 5 || crested.size > 6) fail(`${crested.size} crested drifts, not five or six`);
+const crestedOn = { steps: [], shoulders: [] };
+for (const o of crested) crestedOn[worldBox(o).min.y >= 113 ? 'steps' : 'shoulders'].push(o.name);
 intact.traverse((o) => {
   if (!o.isMesh || o.material !== silt || crested.has(o)) return;
   const b = worldBox(o);
   if (b.min.y >= 113 && (b.min.z < RING_BACK - 0.3 || b.max.z > ringFace))
-    fail(`${o.name} lies on an open top over +113 and is not a ledge drift`);
+    fail(`${o.name} lies on an open top over +113 and is not a crested drift`);
 });
 
 // Ruined: X ±285, Z 115–150, no higher than 60, and 5 south of Z 125.
@@ -2105,7 +2192,15 @@ if (process.argv.includes('--report')) {
     `  soffit: springs at ${springs.map(([x, y]) => `${y.toFixed(2)} on X ${x}`).join(' and ')}, ` +
       `the point ${apex.toFixed(2)} on X 0, ${rise.toFixed(2)} m over the springing; ` +
       `the top ${top.toFixed(2)}, ${crownThick.toFixed(2)} m of masonry over the point; ` +
-      `the opening ${clear.toFixed(2)} m clear at and below the springing; foundations ${box.min.y.toFixed(1)}`
+      `the opening ${clear.toFixed(2)} m clear from y 0 to the springing; foundations ${box.min.y.toFixed(1)}`
+  );
+  console.log(
+    `  under y 0, inside the opening's line: ${[...underOrigin]
+      .map(
+        ([o, { reach, high }]) =>
+          `${o.name} to X ±${reach}, ${high.toFixed(1)} at its highest there, its top ${worldBox(o).max.y.toFixed(1)}`
+      )
+      .join('; ')}`
   );
   console.log(
     `  profile: two arcs of ${radii[0].toFixed(2)} m, centres ${ARC_C.toFixed(2)} m across the centreline ` +
@@ -2121,6 +2216,7 @@ if (process.argv.includes('--report')) {
       `piers ${proud} m proud at the least; cladding fallen over stations ` +
       `${FALLEN.w.join('–')} west and ${FALLEN.e.join('–')} east, ` +
       `${fallenNear.toFixed(1)} m from the centreline at the nearest; ` +
+      `${ringEdges.size} edges, each shared by two triangles; ` +
       `L window (${windowL.join(', ')})`
   );
   console.log(
@@ -2147,7 +2243,9 @@ if (process.argv.includes('--report')) {
     `  drum faces e ${drumFaces.e.join('/')} w ${drumFaces.w.join('/')}, capital ${capitalFace}, ` +
       `abutment ${abutFace}, ring ${ringFace}; ribs ${RIB_D} m deep, ${RIB_OFF} m off the back, ` +
       `recesses ${recessDepths.join('/')} m (ring, abutment, drums 0–2); ` +
-      `ledge drifts ${crested.size} (${[...crested].map((o) => o.name).join(', ')}); ` +
+      `crested drifts ${crested.size}: ${crestedOn.steps.length} on the abutments' steps ` +
+      `(${crestedOn.steps.join(', ')}), ${crestedOn.shoulders.length} on the capitals' shoulders ` +
+      `(${crestedOn.shoulders.join(', ')}); ` +
       `new parts over the piers under +113 at least ${facesClear} m behind the faces`
   );
   console.log(`  ribs: ${ribRows.join(', ')}`);
