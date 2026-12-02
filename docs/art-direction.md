@@ -2047,16 +2047,20 @@ Built, in the free-water study alone:
   a placed exterior ([world-map.md](world-map.md) §7.8). **Drained across the fall** is
   taken, as a placed exterior drains along its fade (§7.4): on the edge it is the edge's
   shade, so there is no seam, half drained 1,000 m out, and wholly the floor by the
-  2,000 m reach. Nothing out there can be heard (§7.1). Its cost, at Survey: west and
-  east, from about 750 m to 850 m out to the reach, the ground still reads 6 against the open
-  water's 7, a step of 1 of 255 at the reach where `main` had none. North it dips to 5
-  about 850 m to 1,000 m out, where `main` read 7 to 8, and the reach and the water past
-  it are off the frame. So the dip the 500 m drain laid is smaller and narrower, not
-  gone. The veil drains the ground before the water takes it, and the column leaves 0.13
-  of its light at the reach.
-  Landing it on the water's own colour, as a placed exterior mixes to its backdrop, is
-  per-fragment work, and is filed apart
-  ([#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017)). The skirt hangs from its far boundary. Nothing is asked of it by the
+  2,000 m reach. Nothing out there can be heard (§7.1). The drain alone still left the
+  ground under the open water at Survey: 6 of 255 against the water's 7 out to the reach,
+  west and east, and 5 north of the map, since the veil and the column take light and
+  give no water back. **It lands on the water as it falls**
+  ([#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017);
+  [issue-2017](screenshots/issue-2017/README.md)): after the fog its light and its alpha
+  both scale by what is left of it, so the composite reads the ground mixed toward the
+  water it stands in, on the fall's own ease, and by the reach it is that water whole, as
+  a placed exterior mixes to its backdrop (§7.4). On the software rasteriser's Survey
+  frame it now falls from the rim's 19 to the water's 7 and never stands under it, 1 to
+  3 over `main` between. **Leaving the step**, one luma at Survey on ground nobody hears,
+  was the other reading. It is one varying and one multiply a fragment on a draw that
+  already stood, and its timing run is owed at #1637's one run, as the silt's is. The
+  skirt hangs from its far boundary. Nothing is asked of it by the
   simulation: no cell lies under it, and a click on it is clamped onto the map as before.
   Two readings of the chart out there were written. **The chart ends at the rim** is
   taken: the survey draws no ink on it, a ring or a course still stops on the rim
