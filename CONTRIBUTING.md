@@ -186,16 +186,15 @@ request, which a reviewer overturns in one comment (`work-issue` §7). Without t
 reserved issue is the *most* selectable thing in the backlog, since open, unassigned and
 unclaimed is what blocked looks like from outside. The loop applies `needs-decision` only
 for the freeze, with a comment saying so; a person applies it to reserve a call, and the
-other two are a person's to apply. Removing any of them puts the issue back in
-play on the next firing.
+other two are a person's to apply, save `needs-hardware` on a collective GPU issue
+(below). Removing any of them puts the issue back in play on the next firing.
 
 **`gpu-runs`** marks the one collective issue that every run on the named GPU joins,
 since a container has none: #1637 until it closes. A pull request that owes a run, its
 frames or a timing run, comments it there and merges without it. When no open issue
-carries the label, the first session at a person's keyboard that owes a run files the
-next with them, with `needs-hardware`, assigned to the owner. An unattended firing files
-none: it asks a person in the run log to file the next one with its run, and whoever files
-it lists every run so named (`dev-loop`, "Look work").
+carries the label, the first change that owes a run files the next, with
+`needs-hardware`, assigned to the owner. A firing may too: the owner allowed it those two
+labels on that issue alone on 2 December 2026 (`dev-loop`, "Look work").
 
 Two labels hand a person's wait to the loop, both added on 21 October (#1483).
 **`decision-proposed`** marks a small correctness call with its options and a

@@ -74,14 +74,13 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
   run and its commands: frames for acceptance, gate 6's 8 ms, or the unpaced, queued
   timing run an increment that adds a pass or per-fragment work owes. The pull request
   says the run is owed there, never waits on it, and never lists it under
-  `## Open findings`. When no open issue carries the label, the first session at a
-  person's keyboard that owes a run files the next with them, labelled `gpu-runs` and
+  `## Open findings`. When no open issue carries the label, the first change that owes a
+  run files the next, an unattended firing included, labelled `gpu-runs` and
   `needs-hardware` and assigned to the owner, and every run after it joins that one
-  until it closes. An unattended firing files none: it names the run in its pull request
-  and, on the run log's "Needs a person" line, asks for the next collective issue.
-  Whoever files it lists every run so named, and the firing's pull request still merges.
-  The owner takes a collective issue's runs together: #1637's when its design work is
-  finished. A timing run is a reading, not acceptance, and placement alone owes none.
+  until it closes. The owner allowed a firing those two labels on that issue alone on
+  2 December 2026. The owner takes a collective issue's runs together: #1637's when its
+  design work is finished. A timing run is a reading, not acceptance, and placement
+  alone owes none.
 - **Low does not move.** Each increment shows the Low quality's frame unchanged at the
   same cameras, as its non-target control.
 - **A claim a script can measure carries the script.** Low's frame unchanged is a pixel
@@ -251,9 +250,8 @@ Stop when **all** hold:
 - The change is still one instalment.
 - The verification pass has covered every edit made after the last verdict.
 - For look work, the round's frames stand beside the target frame in the pull request,
-  and what it owes the named GPU posted on the collective GPU issue, or, with none open,
-  named as "Look work" says. The owner's acceptance is not a criterion a loop can meet:
-  stop there.
+  and what it owes the named GPU posted on the collective GPU issue ("Look work"). The
+  owner's acceptance is not a criterion a loop can meet: stop there.
 
 Do not run a round for polish. There is no score to maximise.
 
