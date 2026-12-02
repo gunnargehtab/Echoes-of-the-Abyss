@@ -206,9 +206,10 @@ and cylinders; no curve unless a pressure vessel demanded it. Visibly
 patchworked repairs, older armour showing through newer plate. Palette:
 hazard amber #F2B233, iron grey #8C8378, oxide brown #3D2B1F, hull black
 #0E1418. A submarine, never a surface ship: a pressure hull with a sail on
-it, and no flat deck with a house standing on it. Symmetric as a machine
-is; a crane or sponson off one side only where its job puts it; repairs
-show as older plate a step darker than newer.
+it, plant, stacks and a low citadel allowed, but no flat deck with a house
+standing on it. Symmetric as a machine is; a crane or sponson off one side
+only where its job puts it; repairs show as older plate a step darker than
+newer.
 ```
 
 ```text
@@ -230,10 +231,10 @@ FACTION — Abyssal Directorate: spiked, insectoid, segmented crustacean forms
 with red photophore biolights in asymmetric deep-sea patterns. Palette:
 abyssal red #7A1B2E, bruise violet #2D1B3D, trench black #0A0710, biolight
 crimson #C2465E. In plan, overlapping curved shell segments with a waist
-between each, never boxes; paired claws, a rostrum or antennae reaching
-ahead of the bow, one claw the crusher and the larger; a rank of limbs down
-each flank, paired across the keel and long enough to break the outline;
-photophores unpaired.
+between each, never boxes; paired claws or antennae reaching ahead of the
+head with open water between them, one claw the crusher and the larger; a
+rank of limbs down each flank, paired across the keel and standing at least
+4 m clear; photophores unpaired.
 ```
 
 ```text
