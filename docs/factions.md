@@ -500,9 +500,9 @@ December figures turned into rules, corrected the same day after a builder's rev
 ([#2042](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2042)). They hold as
 written until the measure in
 [#2025](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2025),
-`tools/hull-models/plans.mjs`, records the roster against them. A band moves only by an edit here, made from a pilot hull rather than
-from the remodels that follow it. This law binds hulls. Structures are outside it until a
-measure reads them.
+`tools/hull-models/plans.mjs`, records the roster against them. A band moves only by an
+edit here, made from a pilot hull rather than from the remodels that follow it. This law
+binds hulls. Structures are outside it until a measure reads them.
 
 ---
 

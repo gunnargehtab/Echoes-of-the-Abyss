@@ -641,20 +641,28 @@ export function accentsOf(source) {
 // --- judging -----------------------------------------------------------------
 
 /**
+ * A reading printed rounded toward the side of the band it fails, so a breach
+ * never prints as equal to its band: the Cruiser's 0.8499 mirror is 0.849
+ * under a floor of 0.85, and an overlap of 0.8525 is 0.853 over a ceiling.
+ */
+const under = (v) => (Math.floor(v * 1000) / 1000).toFixed(3);
+const over = (v) => (Math.ceil(v * 1000) / 1000).toFixed(3);
+
+/**
  * What of the law a hull breaks, as short phrases: `r` its readings, `navy`
  * its key. The comparisons are the caller's, since they need the roster.
  */
 export function judge(r, navy) {
   const band = NAVY[navy];
   const out = [];
-  // three places, so a reading just under its band does not print as equal to it
-  const f3 = (v) => v.toFixed(3);
   if (!MIRROR_EXEMPT.has(r.slug) && r.mirror < band.mirror)
-    out.push(`mirror ${f3(r.mirror)} < ${band.mirror}`);
+    out.push(`mirror ${under(r.mirror)} < ${band.mirror}`);
   if (band.accent === 'one' && !r.accents.length) out.push('no accent named');
   if (band.accent === 'none' && r.accents.length) out.push('names an accent');
   if (band.fill && (r.fill < band.fill[0] || r.fill > band.fill[1]))
-    out.push(`fill ${f3(r.fill)} outside ${band.fill.join('–')}`);
+    out.push(
+      `fill ${r.fill < band.fill[0] ? under(r.fill) : over(r.fill)} outside ${band.fill.join('–')}`
+    );
   const pct = (list) => list.map((n) => `${Math.round(n.share * 100)} %`).join(', ');
   if (band.waists === 'stem') {
     const shallow = r.waists.filter((n) => n.share < LAW.stem);
@@ -706,21 +714,20 @@ export function compare(readings) {
       )
         size = j;
     }
-    const f2 = (v) => v.toFixed(2);
     r.nearest = {
       slug: readings[near].slug,
       overlap: o[i][near],
       own: readings[near].navy === r.navy,
     };
-    if (!r.nearest.own) r.out.push(`nearest ${r.nearest.slug} ${f2(r.nearest.overlap)}`);
+    if (!r.nearest.own) r.out.push(`nearest ${r.nearest.slug} ${r.nearest.overlap.toFixed(2)}`);
     if (kin >= 0) {
       r.kin = { slug: readings[kin].slug, overlap: o[i][kin] };
-      if (r.kin.overlap > LAW.kinds) r.out.push(`kind ${r.kin.slug} ${f2(r.kin.overlap)} > 0.85`);
+      if (r.kin.overlap > LAW.kinds) r.out.push(`kind ${r.kin.slug} ${over(r.kin.overlap)} > 0.85`);
     }
     if (size >= 0) {
       r.size = { slug: readings[size].slug, overlap: o[i][size] };
       if (r.size.overlap > LAW.sizes)
-        r.out.push(`size ${r.size.slug} ${f2(r.size.overlap)} > 0.75`);
+        r.out.push(`size ${r.size.slug} ${over(r.size.overlap)} > 0.75`);
     }
   });
   return o;
@@ -785,7 +792,7 @@ function table(readings) {
     r.slug,
     NAVY[r.navy].name,
     String(r.lengthM),
-    r.mirror.toFixed(2),
+    `${r.mirror.toFixed(2)}${MIRROR_EXEMPT.has(r.slug) ? ' ex' : ''}`,
     r.fill.toFixed(2),
     r.waists.length ? r.waists.map((n) => pct(n.share)).join(' ') : '-',
     pct(r.reach),
@@ -793,6 +800,7 @@ function table(readings) {
     `${r.nearest.slug}${r.nearest.own ? '' : ' *'}`,
     r.nearest.overlap.toFixed(2),
     r.kin ? r.kin.overlap.toFixed(2) : '-',
+    r.size ? r.size.overlap.toFixed(2) : '-',
     r.accents.length ? r.accents.join('; ') : 'none',
   ]);
   const head = [
@@ -807,6 +815,7 @@ function table(readings) {
     'nearest',
     'ovl',
     'kin',
+    'size',
     'accent',
   ];
   const all = [head, ...rows];
@@ -837,8 +846,10 @@ function main() {
   }
   console.log(table(shown));
   console.log(
-    '\nwaists: each counted notch as a share of its smaller bulge · reach: forked stations over the length' +
-      '\nlimbs: port/starboard, 4 m clear · ovl: overlap with the nearest plan, * another navy’s · kin: own navy, another kind'
+    '\nmirror: ex is exempt by name · waists: each counted notch as a share of its smaller bulge' +
+      '\nreach: forked stations over the length · limbs: port/starboard, 4 m clear' +
+      '\novl: overlap with the nearest plan, * another navy’s · kin: the nearest of its own navy’s' +
+      ' other kinds · size: the nearest of its own navy’s other two size classes'
   );
   const out = shown.filter((r) => r.out.length);
   console.log(`\n${out.length} of ${shown.length} outside their navy's band:`);
