@@ -133,31 +133,41 @@
  *   west keeps its own.
  * - Their wear (§11, the owner's call of 2 December): each step is one to
  *   four courses of masonry, each a box cut by planes, so a break is a few
- *   flat faces. No two steps took the same, the shoulders are not each
- *   other's mirror, and the breaks face out, north, south and up between
- *   them, on no one bearing. West: step 0, the outer south top corner
- *   sheared off, 22 m along the face, 18 down the arris and 32 back, and
- *   broken again down the arris to +116, with the north top arris chipped
- *   from X −214 inward (3,622 m³ gone, 1.8 %); step 1, the top 10 m course
- *   gone from the south riser for 22 m, a rebate 10 m deep, the outer top
- *   arris chipped for 30 m and the standing corner knocked off (2,595 m³,
- *   2.3 %); step 2, the outer end fallen to a ragged stump through the
- *   whole depth, its top now out to X −161 and its outer face broken at
- *   +190 to +196 (7,692 m³, 12.5 %). East: step 0, the outer north top
- *   corner sheared off, 17 by 12 by 22 m, and broken again down to +122,
- *   with the outer south arris chipped from +138 to the capital, clear of
- *   the recess (1,377 m³, 0.7 %); step 1, the upper outer end gone on a
- *   rake through the whole depth, the top now out to X 192 and the outer
- *   face broken at +158 to +165 (14,752 m³, 12.9 %); step 2, the top outer
- *   arris sheared on a skew, 9 by 11 m at the south and 3 by 4 at the
- *   north (1,525 m³, 2.5 %).
+ *   flat faces, and none faces down. No two steps took the same and the
+ *   shoulders are not each other's mirror. West: step 0, the outer south
+ *   top corner sheared off, 22 m along the face, 18 down the arris and 32
+ *   back, and broken again down the arris to +116, with the north top
+ *   arris gone from X −222 inward, to 10 m back and 12 m down at X −190
+ *   (4,614 m³ gone, 2.3 %); step 1, the top 10 m course gone from the
+ *   south riser for 22 m, a rebate 10 m deep, and from its north end on a
+ *   skew, 18.5 m of it at the outer face and 6.5 at X −185, the outer top
+ *   arris chipped for 30 m and the standing corner knocked off (5,251 m³,
+ *   4.6 %); step 2, the outer end fallen to a ragged stump through the
+ *   whole depth, its top now out to X −159.9 and its outer face broken at
+ *   +196 at the south and +190 at the north (7,765 m³, 12.6 %). East:
+ *   step 0, 31 m of the south top arris spalled over the recess, from
+ *   X 214 to the outer corner, 6 m down and 16 m back there, a long
+ *   shallow break where the west's is a deep shear, and the outer north
+ *   top corner sheared off, 17 by 12 by 22 m, and broken again down to
+ *   +122 (1,503 m³, 0.8 %); step 1, the upper outer end gone on a rake
+ *   through the whole depth, the top now out to X 191.4 and the outer face
+ *   broken at +160 at the south and +152 at the north (16,127 m³,
+ *   14.1 %); step 2, the top outer arris sheared on a skew, 9 by 11 m at
+ *   the south and 3 by 4 at the north (1,525 m³, 2.5 %).
+ * - Its bearing: none. Of the 36,785 m³ the six steps have lost, 54.6 %
+ *   lay south of each step's own middle (69, 49 and 43 % up the west
+ *   shoulder, 33, 58 and 73 % up the east), and the two deep ends rake
+ *   opposite ways, the west's deeper to the north and the east's to the
+ *   south.
  * - What fell, `block_0` … `block_7` (stone_dark): eight wedges of a
  *   course lying under the breaks, 6 to 15 m long and 3.9 to 8.4 m at
  *   their highest corner, each seated 5 cm in a level top: three on the
- *   capitals (the west shoulder at Z 38–52, the east's north shoulder at
- *   Z −57 to −43 and its platform at Z 38–44, all north of Z 60), two on
- *   the first steps' tops at 146, and three on the second steps' at 180.
- *   None is in the opening and none hangs.
+ *   capitals' shoulders (the west's at Z 38–52, and on the east's one at
+ *   Z −57 to −43 and one past the first step's outer end at Z 38–44, all
+ *   north of Z 60), two on the first steps' tops at 146, and three on the
+ *   second steps' at 180. Four lean north and four south, four east and
+ *   four west, and their long axes lie 17° to 72° off east–west, two of
+ *   them nearer north–south. None is in the opening and none hangs.
  * - The frame, `rib_*` and `girt_*` (structure_rib): upright ribs 3 wide
  *   and 8 m deep, standing 1.5 m proud of their recess's back, 9.5 m in
  *   the ring's 12, the abutment's 10 and the drums' 11, 10.5 and 10: no
@@ -271,14 +281,19 @@
  *   on, is not behind the ring's faces, or whose inner end is not inside
  *   the ring;
  * - the wear: a course or a fallen block with an edge two of its
- *   triangles do not share; a step that has lost over a quarter of its
- *   masonry; a block whose footing is not seated in a level top of a
- *   capital or a step, 10 cm at most at every corner (so one that floats,
- *   is sunk, sits on a break or overhangs its ledge); a block with a
- *   vertex inside the ring's outer line, which is the opening and the
- *   ring; a block on a capital south of Z 60; a crested drift whose tread
- *   a break has taken. The outline's throw above reads the masonry that
- *   stands, steps included and blocks apart.
+ *   triangles do not share; a break that faces down, an undercut; a step
+ *   that has lost over a quarter of its masonry; the masonry lost south of
+ *   the steps' middles outside 35–65 % of all that is lost, or more than
+ *   five of the blocks leaning one way, north, south, east or west, since
+ *   wear on one bearing states a current; a block whose footing is not
+ *   seated in a level top of a capital or a step, 10 cm at most, read at
+ *   its corners, along its edges and on a grid inside it, 70 to 82 samples
+ *   a block (so one that floats, is sunk, sits on a break, overhangs its
+ *   ledge or bridges a notch); a block with a vertex inside the ring's
+ *   outer line, which is the opening and the ring; a block on a capital
+ *   south of Z 60; a crested drift whose tread a break has taken, read the
+ *   same way. The outline's throw above reads the masonry that stands,
+ *   steps included and blocks apart.
  * And on the bounds that still bind: the ring's south face off +45, drum 0
  * off Z 76, a drum stepped back other than 5–6 m or clad other than 8–11
  * m, a recess over 12 m, a rib vertex proud of the face around its
@@ -842,12 +857,18 @@ function boxFaces([x0, x1], [y0, y1], [z0, z1]) {
  * side `gone` is on. A point where the plane crosses an edge is worked out
  * from the edge's ends in one order whichever face asks, and kept to the
  * micron, so the two faces that share the edge get the same corner and the
- * cut leaves no crack.
+ * cut leaves no crack. What goes is over the plane or beside it, never
+ * under: a break that faces down is an undercut, masonry left hanging over
+ * what fell, and throws.
  */
 function cutBy(faces, [p1, p2, p3, gone]) {
   const [A, B, C, G] = [p1, p2, p3, gone].map(v3);
   const n = B.clone().sub(A).cross(C.clone().sub(A)).normalize();
   if (n.dot(G.clone().sub(A)) < 0) n.negate();
+  if (n.y < -1e-9)
+    throw new Error(
+      `env_ruin_transit_arch: the break through (${p1}) faces down, ${((Math.asin(-n.y) * 180) / Math.PI).toFixed(0)}° below level`
+    );
   const side = (p) => n.x * (p[0] - A.x) + n.y * (p[1] - A.y) + n.z * (p[2] - A.z);
   const first = (a, b) => (a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2]);
   const crossing = (a, b) => {
@@ -926,15 +947,39 @@ function pieceOf(faces, label) {
 const course = (x, y, z, ...cuts) => ({ box: [x, y, z], cuts });
 const west = (x) => x.map((v) => -v).sort((a, b) => a - b);
 const [T0, T1, T2] = TIERS;
-// What each step took. No two are alike, the two shoulders are not each
-// other's mirror, and the breaks face out, north, south and up between
-// them, on no one bearing: wear that points one way states a current.
+// What each step took. No two are alike and the two shoulders are not each
+// other's mirror. The wear is on no one bearing, since wear that points
+// one way states a current (§11): each step's losses are spread over its
+// north and its south, the two deep ends rake opposite ways (the west's
+// deeper to the north, the east's to the south), and the script throws if
+// the masonry lost south of the steps' middles leaves 35–65 % of all that
+// is lost. No break faces down: a plane takes what is over it.
+//
+// The east step 0's spalled arris runs through four courses, so it is cut
+// from each: 31 m of the south top arris gone from X 214 to the outer
+// corner, 6 m down and 16 m back there, a long shallow spall where the
+// west's corner is a deep shear. It stops 2 m and more over the recess's
+// course and touches no rib.
+const E0_SPALL = [
+  [214, 146, 34],
+  [245, 146, 18],
+  [245, 140, 34],
+  [245, 146, 34],
+];
+// The west step 1's top course has also gone from its north end, on a skew
+// that runs through both of its lengths.
+const W1_NORTH = [
+  [-207, 180, -28],
+  [-185, 180, -40],
+  [-207, 170, -31],
+  [-207, 180, -46.5],
+];
 const WORN = {
   w: [
     // Step 0: the outer south top corner sheared off on a rake, 22 m along
     // the face, 18 down the arris and 32 back, and broken again below it,
-    // down the arris to +116; and the north top arris chipped from X −214
-    // inward, to 5 by 6 m where it meets the ring.
+    // down the arris to +116; and the north top arris gone from X −222
+    // inward, to 10 m back and 12 m down at X −190.
     [
       course(
         west(T0.x),
@@ -953,17 +998,19 @@ const WORN = {
           [-245, 124, 34],
         ],
         [
-          [-214, 146, -52],
-          [-190, 146, -47],
-          [-196, 140, -52],
+          [-222, 146, -52],
+          [-190, 146, -42],
+          [-190, 134, -52],
           [-190, 146, -52],
         ]
       ),
     ],
     // Step 1: its top course, 10 m, has gone from the south riser for 22 m
-    // from the outer end, a rebate 10 m deep; the outer top arris of what
-    // is left is chipped from Z −12 to the rebate, to 10 by 7 m; and the
-    // corner the rebate leaves standing is knocked off.
+    // from the outer end, a rebate 10 m deep, and from its north end on a
+    // skew, 18.5 m of it at the outer face and 6.5 at X −185, running out
+    // at X −173; the outer top arris of what is left is chipped from Z −12
+    // to the rebate, to 10 by 7 m; and the corner the rebate leaves
+    // standing is knocked off.
     [
       course(west(T1.x), [146, 170], T1.z),
       course(
@@ -975,18 +1022,25 @@ const WORN = {
           [-207, 173, 18.5],
           [-197, 180, 18.5],
           [-207, 180, 18.5],
-        ]
+        ],
+        W1_NORTH
       ),
-      course([-185, -162], [170, 180], T1.z, [
-        [-179, 180, 28.5],
-        [-185, 174, 28.5],
-        [-185, 180, 22],
-        [-185, 180, 28.5],
-      ]),
+      course(
+        [-185, -162],
+        [170, 180],
+        T1.z,
+        [
+          [-179, 180, 28.5],
+          [-185, 174, 28.5],
+          [-185, 180, 22],
+          [-185, 180, 28.5],
+        ],
+        W1_NORTH
+      ),
     ],
     // Step 2: its outer end has fallen away to a ragged stump, through the
-    // whole depth: one break raking from the top, 16 m in at the south and
-    // 11 at the north, down to the outer face at +190 and +196, and a
+    // whole depth: one break raking from the top, 11 m in at the south and
+    // 16 at the north, down to the outer face at +196 and +190, and a
     // second across the stump's south corner.
     [
       course(
@@ -994,26 +1048,25 @@ const WORN = {
         T2.y,
         T2.z,
         [
-          [-156, 210, 23],
-          [-172, 190, 23],
-          [-161, 210, -41],
+          [-161, 210, 23],
+          [-172, 196, 23],
+          [-156, 210, -41],
           [-172, 210, 0],
         ],
         [
-          [-150, 210, 23],
-          [-160, 201, 23],
-          [-157.5, 210, 6],
-          [-158, 210, 23],
+          [-154, 210, 23],
+          [-164, 202, 23],
+          [-160, 210, 8],
+          [-161, 210, 23],
         ]
       ),
     ],
   ],
   e: [
-    // Step 0: the cladding's recess is on its south face and wins there,
-    // so its breaks are elsewhere: the outer north top corner sheared off,
-    // 17 by 12 by 22 m, and broken again down the north arris to +122; and
-    // the outer south arris chipped low, from +138 down to the capital,
-    // inside the strip of cladding that still stands.
+    // Step 0: the cladding's recess is on its south face and wins there.
+    // The south top arris is spalled over it (`E0_SPALL`), and the outer
+    // north top corner is sheared off, 17 by 12 by 22 m, and broken again
+    // down the north arris to +122.
     [
       course(
         T0.x,
@@ -1030,26 +1083,17 @@ const WORN = {
           [236.5, 140, -52],
           [245, 138, -40],
           [245, 128, -52],
-        ]
+        ],
+        E0_SPALL
       ),
       course([T0.x[0], TIER_FALLEN.x[0]], T0.y, [TIER_BACK, T0.z[1]]),
-      course(
-        [TIER_FALLEN.x[1], T0.x[1]],
-        T0.y,
-        [TIER_BACK, T0.z[1]],
-        [
-          [245, 138, 34],
-          [238, 116, 34],
-          [245, 116, 27],
-          [245, 110, 34],
-        ]
-      ),
-      course(TIER_FALLEN.x, [TIER_FALLEN.top, T0.y[1]], [TIER_BACK, T0.z[1]]),
+      course([TIER_FALLEN.x[1], T0.x[1]], T0.y, [TIER_BACK, T0.z[1]], E0_SPALL),
+      course(TIER_FALLEN.x, [TIER_FALLEN.top, T0.y[1]], [TIER_BACK, T0.z[1]], E0_SPALL),
     ],
     // Step 1: the upper part of its outer end has gone on a rake through
     // the whole depth, from the top 27 m in at the south and 15 at the
     // north down to the outer face at +160 and +169; the south corner of
-    // the break is knocked off, and its north foot has gone lower, to +158.
+    // the break is knocked off, and its north foot has gone lower, to +152.
     [
       course(
         T1.x,
@@ -1068,9 +1112,9 @@ const WORN = {
           [181, 180, 28.5],
         ],
         [
-          [207, 158, -46.5],
-          [207, 165, -8],
-          [197, 174, -46.5],
+          [207, 152, -46.5],
+          [207, 164, 2],
+          [192, 178, -46.5],
           [207, 170, -46.5],
         ]
       ),
@@ -1088,24 +1132,41 @@ const WORN = {
   ],
 };
 const boxVolume = ([x, y, z]) => (x[1] - x[0]) * (y[1] - y[0]) * (z[1] - z[0]);
+/** What of a cut course lies south of `mid`, as a volume. */
+function volumeSouth(faces, mid, label) {
+  const south = cutBy(faces, [
+    [0, 0, mid],
+    [1, 0, mid],
+    [0, 1, mid],
+    [0, 0, mid - 1],
+  ]);
+  return south.length ? volumeOf(pieceOf(south, label)) : 0;
+}
 const wear = { e: [], w: [] };
 for (const tag of ['w', 'e'])
   WORN[tag].forEach((courses, i) => {
     const name = `abut_${tag}_${i}`;
-    const pieces = courses.map(({ box, cuts }, k) =>
-      pieceOf(
-        cuts.reduce((faces, cut) => cutBy(faces, cut), boxFaces(...box)),
-        `${name}[${k}]`
-      )
+    const cut = courses.map(({ box, cuts }) =>
+      cuts.reduce((faces, plane) => cutBy(faces, plane), boxFaces(...box))
     );
+    const pieces = cut.map((faces, k) => pieceOf(faces, `${name}[${k}]`));
     solid(intact, name, stone, pieces);
-    // What the step was before it wore: its box, less the east recess.
-    const whole =
-      boxVolume([TIERS[i].x, TIERS[i].y, TIERS[i].z]) -
-      (tag === 'e' && i === 0
+    // What the step was before it wore: its box, less the east recess, which
+    // lies south of the step's middle. And what is left of it, whole and
+    // south of that middle, for reading which way the wear leans.
+    const { x, y, z } = TIERS[i];
+    const recess =
+      tag === 'e' && i === 0
         ? boxVolume([TIER_FALLEN.x, [CAPITAL_TOP, TIER_FALLEN.top], [TIER_BACK, T0.z[1]]])
-        : 0);
-    wear[tag].push({ whole, left: pieces.reduce((sum, p) => sum + volumeOf(p), 0) });
+        : 0;
+    const whole = boxVolume([x, y, z]) - recess;
+    const left = pieces.reduce((sum, p) => sum + volumeOf(p), 0);
+    const mid = (z[0] + z[1]) / 2;
+    const leftSouth = cut.reduce(
+      (sum, faces, k) => sum + volumeSouth(faces, mid, `${name}[${k}] south`),
+      0
+    );
+    wear[tag].push({ whole, left, goneSouth: boxVolume([x, y, z]) / 2 - recess - leftSouth });
   });
 
 // What has fallen lies on the ledge below its break, or is gone (§11):
@@ -1115,25 +1176,28 @@ for (const tag of ['w', 'e'])
 // edge the acceptance reads. A block is a slab of a course lying where it
 // landed: a footing and a top a tenth smaller that leans off it, the top
 // one plane tilted its own way, so a block is a wedge and no two lie
-// alike.
+// alike. They lie on no one bearing either: four lean north and four
+// south, four east and four west, and their long axes run from 17° to 72°
+// off east–west, two of them nearer north–south. The script throws if
+// more than five lean one way.
 const SEAT = 0.05;
 const BLOCKS = [
   // [x, z, length, width, yaw, lean [x, z], mean height, tilt along, tilt across, its ledge]
   // Under the west step 0's sheared corner, on the capital's shoulder.
   [-259, 45, 15, 9, 0.4, [1.0, -0.7], 5.0, 2.4, -1.0, CAPITAL_TOP],
-  // Under the west step 1's chipped arris, on step 0's top.
-  [-217, 15, 11, 6, 0.2, [-0.7, 0.5], 3.4, -1.5, 0.8, T0.y[1]],
+  // Under the west step 1's chipped arris, on step 0's top, end on to it.
+  [-217, 15, 11, 6, 1.25, [-0.7, 0.5], 3.4, -1.5, 0.8, T0.y[1]],
   // Under the west step 2's stump, on step 1's top: a large and a small.
-  [-189, -14, 13, 8, -0.3, [0.8, 0.9], 4.8, 1.9, 1.2, T1.y[1]],
+  [-189, -14, 13, 8, -0.3, [0.8, -0.9], 4.8, 1.9, 1.2, T1.y[1]],
   [-177, 9, 6, 4, 0.7, [-0.4, 0.3], 2.6, 0.8, -0.5, T1.y[1]],
   // Under the east step 0's sheared corner, on the capital's north shoulder.
   [260, -50, 14, 9, -0.35, [-0.9, 0.6], 5.0, -2.1, 1.1, CAPITAL_TOP],
-  // Under its chipped arris, on the capital in front of the step.
+  // Under its spalled arris, on the capital's shoulder past the step's end.
   [251, 41, 6, 4, 0.6, [0.4, -0.4], 2.8, 0.9, 0.5, CAPITAL_TOP],
-  // Under the east step 1's raked end, on step 0's top.
-  [224, -24, 14, 8, 0.25, [0.7, 0.8], 4.4, 1.8, -1.0, T0.y[1]],
+  // Under the east step 1's raked end, on step 0's top, end on to it.
+  [224, -24, 14, 8, -1.2, [0.7, 0.8], 4.4, 1.8, -1.0, T0.y[1]],
   // Under the east step 2's sheared arris, on step 1's top.
-  [177.5, 6, 7, 5, 0.3, [-0.4, 0.4], 3.0, -1.0, 0.6, T1.y[1]],
+  [177.5, 6, 7, 5, 0.3, [-0.4, -0.4], 3.0, -1.0, 0.6, T1.y[1]],
 ];
 const blocks = BLOCKS.map(([cx, cz, w, d, yaw, [lx, lz], h, along, across, ledge], i) => {
   const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
@@ -2321,7 +2385,7 @@ for (const [tag, side] of [
       if (p.y > b.max.y - 1e-3) topOut = Math.max(topOut, side * p.x);
     });
     const past = topOut - side * ringAt(b.max.y, side > 0 ? Math.max : Math.min, 1);
-    const { whole, left } = wear[tag][i];
+    const { whole, left, goneSouth: south } = wear[tag][i];
     if (left < 0.75 * whole)
       fail(`abut_${tag}_${i} has lost ${(100 - (100 * left) / whole).toFixed(0)} % of its masonry`);
     abutments[tag].push({
@@ -2332,6 +2396,7 @@ for (const [tag, side] of [
       past,
       gone: whole - left,
       share: (100 * (whole - left)) / whole,
+      south: (100 * south) / (whole - left),
     });
     under = b;
   }
@@ -2369,11 +2434,48 @@ function topUnder(p) {
   }
   return best;
 }
-const seated = (mesh, most) => {
-  const b = worldBox(mesh);
-  let on = null;
+/** A part's footing: the corners of its lowest face, in order round their centre. */
+function footingOf(mesh) {
+  const low = worldBox(mesh).min.y;
+  const found = new Map();
   eachVertex(mesh, (p) => {
-    if (p.y > b.min.y + 1e-3) return;
+    if (p.y <= low + 1e-3) found.set(`${p.x.toFixed(3)},${p.z.toFixed(3)}`, p.clone());
+  });
+  const corners = [...found.values()];
+  const centre = corners
+    .reduce((c, p) => c.add(p), new THREE.Vector3())
+    .divideScalar(corners.length);
+  corners.sort(
+    (a, b) =>
+      Math.atan2(a.z - centre.z, a.x - centre.x) - Math.atan2(b.z - centre.z, b.x - centre.x)
+  );
+  return { corners, centre };
+}
+// A footing is read all over, not at its corners alone: a block bridging a
+// notch would have every corner on a top and its middle over nothing. So
+// the samples are the corners, eight points along each edge, and every
+// point of a nine-by-nine grid over the footing that lies inside it.
+const seated = (mesh, most) => {
+  const { corners } = footingOf(mesh);
+  const n = corners.length;
+  const inside = (x, z) =>
+    corners.every((a, i) => {
+      const c = corners[(i + 1) % n];
+      return (c.x - a.x) * (z - a.z) - (c.z - a.z) * (x - a.x) >= -1e-9;
+    });
+  const samples = [];
+  corners.forEach((a, i) => {
+    for (let k = 0; k < 8; k++) samples.push(a.clone().lerp(corners[(i + 1) % n], k / 8));
+  });
+  const [xs, zs] = [corners.map((p) => p.x), corners.map((p) => p.z)];
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  for (let i = 1; i < 9; i++)
+    for (let j = 1; j < 9; j++) {
+      const [x, z] = [x0 + ((x1 - x0) * i) / 9, z0 + ((z1 - z0) * j) / 9];
+      if (inside(x, z)) samples.push(new THREE.Vector3(x, corners[0].y, z));
+    }
+  let on = null;
+  for (const p of samples) {
     const under = topUnder(p);
     const sunk = under.y - p.y;
     if (!(sunk >= -1e-3 && sunk <= most))
@@ -2382,8 +2484,8 @@ const seated = (mesh, most) => {
           `the top under it is at ${under.y}`
       );
     on = under;
-  });
-  return on;
+  }
+  return { ...on, samples: samples.length };
 };
 const blockRows = blocks.map((mesh) => {
   const b = worldBox(mesh);
@@ -2398,11 +2500,57 @@ const blockRows = blocks.map((mesh) => {
   if (/capital/.test(on.name) && b.max.z > 60)
     fail(`${mesh.name} lies on a capital to Z ${b.max.z.toFixed(1)}, south of 60`);
   return (
-    `${mesh.name} on ${on.name} at ${on.y}: X ${b.min.x.toFixed(1)}..${b.max.x.toFixed(1)}, ` +
+    `${mesh.name} on ${on.name} at ${on.y} (${on.samples} samples): ` +
+    `X ${b.min.x.toFixed(1)}..${b.max.x.toFixed(1)}, ` +
     `Z ${b.min.z.toFixed(1)}..${b.max.z.toFixed(1)}, to ${b.max.y.toFixed(1)}`
   );
 });
 for (const mesh of crested) seated(mesh, 0.3);
+
+// The wear is on no one bearing (§11: "wear that points one way states a
+// current"). Two readings, both off what was built. Of all the masonry
+// the six steps have lost, the share that lay south of each step's own
+// middle stays between 35 and 65 %. And no more than five of the blocks
+// lean one way, north or south, east or west: a block's lean is its top's
+// centre off its footing's, and its long axis is its footing's longest
+// edge, given as degrees off east–west.
+const worn = [...wear.w, ...wear.e];
+const goneAll = worn.reduce((sum, w) => sum + w.whole - w.left, 0);
+const goneSouth = worn.reduce((sum, w) => sum + w.goneSouth, 0);
+const southShare = (100 * goneSouth) / goneAll;
+if (southShare < 35 || southShare > 65)
+  fail(
+    `${southShare.toFixed(1)} % of the lost masonry lay south of the steps' middles, outside 35–65`
+  );
+const leans = blocks.map((mesh) => {
+  const { corners, centre } = footingOf(mesh);
+  const low = corners[0].y;
+  const top = new THREE.Vector3();
+  let count = 0;
+  eachVertex(mesh, (p) => {
+    if (p.y <= low + 1e-3) return;
+    top.add(p);
+    count++;
+  });
+  top.divideScalar(count);
+  const long = corners
+    .map((a, i) => corners[(i + 1) % corners.length].clone().sub(a))
+    .reduce((a, b) => (b.length() > a.length() ? b : a));
+  return {
+    name: mesh.name,
+    x: top.x - centre.x,
+    z: top.z - centre.z,
+    axis: (Math.atan2(Math.abs(long.z), Math.abs(long.x)) * 180) / Math.PI,
+  };
+});
+const leaning = {
+  south: leans.filter((l) => l.z > 0).length,
+  north: leans.filter((l) => l.z < 0).length,
+  east: leans.filter((l) => l.x > 0).length,
+  west: leans.filter((l) => l.x < 0).length,
+};
+for (const [way, count] of Object.entries(leaning))
+  if (count > 5) fail(`${count} of the ${leans.length} blocks lean ${way}`);
 
 // Below +113 the piers' south faces do not move (§11): every part of the
 // piers, the transit line on the capitals, the lamps, the two rail hangs
@@ -2675,7 +2823,7 @@ if (process.argv.includes('--report')) {
           (a) =>
             `to X ${a.xout}, its top ${a.top} out to X ${a.topOut.toFixed(1)} ` +
             `(Z ${a.z.join('..')}, ${a.past.toFixed(1)} m past the extrados), ` +
-            `${a.gone.toFixed(0)} m³ gone, ${a.share.toFixed(1)} %`
+            `${a.gone.toFixed(0)} m³ gone, ${a.share.toFixed(1)} %, ${a.south.toFixed(0)} % of that south of its middle`
         )
         .join('; ')}`
     );
@@ -2690,6 +2838,18 @@ if (process.argv.includes('--report')) {
       `new parts over the piers under +113 at least ${facesClear} m behind the faces`
   );
   console.log(`  fallen blocks ${blockRows.length}: ${blockRows.join('; ')}`);
+  console.log(
+    `  bearing: ${southShare.toFixed(1)} % of the ${goneAll.toFixed(0)} m³ lost lay south of the steps' middles; ` +
+      `blocks leaning ${Object.entries(leaning)
+        .map(([way, count]) => `${count} ${way}`)
+        .join(', ')}: ` +
+      leans
+        .map(
+          (l) =>
+            `${l.name} (${l.x.toFixed(1)}, ${l.z.toFixed(1)}), long axis ${l.axis.toFixed(0)}° off east–west`
+        )
+        .join('; ')
+  );
   console.log(`  ribs: ${ribRows.join(', ')}`);
   lampAt.forEach(([x, y, z], i) =>
     console.log(`  lamp_${i}: x ${x} y ${y} z ${z.toFixed(2)} (glass ${GLASS.join('×')})`)
