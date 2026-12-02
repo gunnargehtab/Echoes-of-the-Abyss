@@ -95,7 +95,11 @@ and this page gives no verdict between them.
   outside the loudness ladder, to outshine any line by design under its own rules, and the
   `jelly-lantern` token is world light ([style-neon-noir.md](../../style-neon-noir.md)).
   [free-water-slice.md](../../free-water-slice.md) §5 calls the far bloom decoration,
-  which is what §7's row reaches. The two docs disagree on which the bloom is.
+  which is what §7's row reaches. The bloom is both, decorative life whose light is world
+  light, and the two rules disagree on how bright it may stand at Survey.
+  [art-direction.md](../../art-direction.md) limit 6 still binds it: the ink must read
+  over it, which "Which lines stay apart" answers in place and the named GPU's glance
+  decides.
 
 Which reading holds, and what to do with the bloom if it is the first, is the owner's
 call, filed as [#2037](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2037).
