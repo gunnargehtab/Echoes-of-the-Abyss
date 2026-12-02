@@ -13,7 +13,7 @@ acceptance.
 program gains one varying and one multiply of its colour, after the fog, on a draw that
 already stood. `dev-loop`'s "Look work" asks one unpaced, queued timing run from the named
 GPU of such a step, in its pull request, and a cloud container has none. The owner moved
-#1904's and #1928's runs to [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s
+the runs of #1904 and #1928 to [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s
 one run by name. This step's has not been moved: it is owed by #2017, which stays open for
 it. The commands are issue-1891's [Who captures](../issue-1891/README.md#who-captures).
 
