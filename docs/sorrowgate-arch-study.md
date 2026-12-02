@@ -626,6 +626,9 @@ written decision (§5).
 On 30 October, with round 3's critic leaving "H, masses"'s band clause open, the owner granted
 a fourth and a fifth round of #1683 for that clause alone. Reaching the fifth is a stall as above.
 
+Round 4 closed that clause, and the fifth was not run. On 2 December the owner granted #1683
+three more rounds, with no clause named. Reaching the third of them is a stall as above.
+
 ## Related
 
 - [Existing Sorrowgate visual slice](visual-reboot.md)
