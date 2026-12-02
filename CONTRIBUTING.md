@@ -186,8 +186,9 @@ request, which a reviewer overturns in one comment (`work-issue` §7). Without t
 reserved issue is the *most* selectable thing in the backlog, since open, unassigned and
 unclaimed is what blocked looks like from outside. The loop applies `needs-decision` only
 for the freeze, with a comment saying so; a person applies it to reserve a call, and the
-other two are a person's to apply, save `needs-hardware` on a collective GPU issue
-(below). Removing any of them puts the issue back in play on the next firing.
+other two are a person's to apply, save `routine-log` on a successor log (`work-issue` §8)
+and `needs-hardware` on a collective GPU issue (below). Removing any of them puts the issue
+back in play on the next firing.
 
 **`gpu-runs`** marks the one collective issue that every run on the named GPU joins,
 since a container has none: #1637 until it closes. A pull request that owes a run, its
