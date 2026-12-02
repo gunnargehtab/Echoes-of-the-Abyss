@@ -6,8 +6,9 @@
 # FRAMES=survey, and prints three things, every luma Pillow's `L` out of 255:
 #
 # - the bloom's pixels in the bowl: a pixel of the jelly-lantern token is
-#   magenta, red and blue each over green by more than 25, and nothing else in
-#   the bowl at Survey is;
+#   magenta, red and blue each over green by more than 6, and nothing else in
+#   the bowl at Survey is: Low's frame, which stands no bloom, has no such pixel
+#   in the box;
 # - the ink's strokes: a stroke pixel is a ridge in the Low frame, 4 to 20
 #   over both pixels two to either side, along its row or down its column. Low
 #   draws the same ink at the same camera with no bloom and no column, so it
@@ -40,7 +41,7 @@ def bloom_pixels(rgb):
     for y in range(BOX[1], BOX[3]):
         for x in range(BOX[0], BOX[2]):
             r, g, b = rgb.getpixel((x, y))
-            if r > g + 25 and b > g + 25:
+            if r > g + 6 and b > g + 6:
                 out.append((x, y, luma.getpixel((x, y))))
     return out
 

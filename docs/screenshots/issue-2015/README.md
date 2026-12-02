@@ -48,11 +48,11 @@ By [bloom.py](bloom.py), luma of 255 in the box x 790 to 1100, y 440 to 700:
 
 | What | Pixels | Luma, the least | At the median | The most |
 | --- | --- | --- | --- | --- |
-| The bloom's points, High | 127 | 33 | 50 | 128 |
-| The ink's strokes, High, no bloom pixel within 3 px | 976 | | 11 | 36 |
+| The bloom's points, High | 225 | 16 | 41 | 128 |
+| The ink's strokes, High, no bloom pixel within 3 px | 963 | | 11 | 36 |
 
 A stroke at High stands 6 over the ground beside it at the median, where Low's stands 11.
-120 of the 127 bloom pixels read over the brightest stroke.
+160 of the 225 bloom pixels read over the brightest stroke.
 
 Across a stroke, by `node tools/render-stack/framediff.mjs <low> <high> --profile=…`:
 
@@ -63,25 +63,34 @@ Across a stroke, by `node tools/render-stack/framediff.mjs <low> <high> --profil
 | The bowl's floor 15 px east of that border, `824,520,834,520` | 18, no stroke | 128 at x 829, a lantern |
 | The pocket's west border where a lantern stands on it, `905,485,920,485` | 17 over 8 at x 912 | 42 over 5 at x 912 |
 
-The issue's pixel, (892, 490), read 89 on #1891's frame and reads 104 here. It is on the
-pocket's dark wall, 15 px west of the border's stroke, and no stroke is under it.
+The issue's pixel, (892, 490), reads 99 on #1891's frame by this measure (the issue's 89
+is another luma) and 104 here. It is on the ring's floor, about 8 px west of the dark band
+beside the pocket's west border, and no stroke is under it.
 
 ## Which lines stay apart
 
-**In place, all of them.** 6 of the 127 bloom pixels stand within 2 px of a stroke: four
-on the garden's south border at x 951 to 959, y 471 to 473, and two on the pocket's west
-border at (912, 485). Every other point lies on the floor between the strokes, and no
-stroke is hidden for more than a pixel or two.
+**In place, all of them.** 13 of the 225 bloom pixels stand within 2 px of a stroke: six
+on the garden's south border at x 950 to 959, y 471 to 473, and seven on the pocket's west
+border: two at (912, 485) and (912, 486), one at (918, 476), and four at x 888 to 891, y 557
+to 570. Every other
+point lies on the floor between the strokes, and no stroke is hidden for more than a pixel
+or two.
 
-**In strength, none.** The faintest bloom pixel, 33, is three times the median stroke's
-11, and the median one, 50, is four and a half times it. At Low the two borders profiled
-above read 17 and 22, with no bloom over them.
+**In strength, none against the survey ink.** The median bloom pixel, 41, is nearly four
+times the median stroke's 11, and the faintest, 16, still stands over it. At Low the two
+borders profiled above read 17 and 22, with no bloom over them.
 
-So §7's row fails at High on this frame, by the order of light and not by where the lines
-lie. The bloom stood over the ink before #1892 as well: its 99th percentile read 67
-([issue-1859](../issue-1859/README.md#gate-7-and-the-limits)) against a stroke at Low's
-strength, and #1892 widened the gap. The owner left the bloom's Survey as it stood on 22 November 2026,
-before #1892. What to do with it is a look call, filed as its own issue and not taken here.
+## Which ink the row means
+
+§7 asks that Survey keep decoration below tactical ink, and the glossary does not say
+which line that is. [issue-1859](../issue-1859/README.md#gate-7-and-the-limits) read it
+against a mark: from Survey the river read 67 at the 99th percentile, the ring's stroke
+reads 184, and the owner saw that Survey and left it on 22 November 2026, before #1892
+thinned the ink. Against that 184 the bloom still stands below: its most is 128 here.
+Against the survey ink it stands over, as above. This page gives no verdict between the
+two readings. Which the row means, and what to do with the bloom if it is the survey ink,
+is the owner's call, filed as
+[#2037](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2037).
 
 ## Related
 
