@@ -259,10 +259,11 @@ the capital draws 16–22 rows, drum 1 10–15 and drum 0 13–18, each with a m
 
 One criterion does not hold, before or after: the east capital's window, which takes in the
 key-lit top, reads 0.10 to 0.14 over the escorts' laminate. Round 3 read it 0.18 under, as its
-thinnest margin, on the renderer of 30 October. An earlier session on the pointed shape, at
-`8bb71f66` and tick 1,824, read it 1.56 under (28.08 against 29.64), so the laminate's mean
-moves about 0.9 between sessions and the reading turns on the tick. The shape does not move
-it: the capitals are untouched. It is open on #1683, and no gain was changed for it here.
+thinnest margin, on the renderer of 30 October. An earlier session on the pointed shape
+(`w-H-on.json` as committed at `ac35c670`), at `8bb71f66` and tick 1,824, read it 1.56 under
+(28.08 against 29.64), so the laminate's mean moves about 0.9 between sessions and the reading
+turns on the tick. The shape does not move it: the capitals are untouched. It is open on
+#1683, and no gain was changed for it here.
 H's near-black and the escorts' pixels were not re-read this round.
 
 ## Not taken here
