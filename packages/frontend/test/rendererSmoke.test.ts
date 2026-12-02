@@ -2532,8 +2532,18 @@ describe('renderer smoke test: the conn view', () => {
           grounds,
           `${look}: ${grounds} ground(s) carry the detail, in one pass: the map's, and past its edge`
         );
-        for (const key of lit)
-          assert.ok(key.endsWith(':seabed-detail-5-relief-1:lit-ground-10'), key);
+        // The map's ground ends on the lit chain; the ground past its edge
+        // takes one patch more, last, which lands it on the water (#2017).
+        const relief = ':seabed-detail-5-relief-1:lit-ground-10';
+        assert.ok(
+          lit.some((key) => key.endsWith(relief)),
+          `${look}: the map's ground, ${lit.join(', ')}`
+        );
+        if (look === 'free-water')
+          assert.ok(
+            lit.some((key) => key.endsWith(`${relief}:outer-fall-1`)),
+            lit.join(', ')
+          );
 
         assert.equal(probes.__perspectiveQuality!('low'), 'low');
         world.frame(3);
@@ -3379,6 +3389,8 @@ describe('renderer smoke test: the water', () => {
       [...pass].filter((o) =>
         ((o as Mesh).material as Material | undefined)
           ?.customProgramCacheKey?.()
+          // The ground past the edge takes one patch after the lit chain (#2017).
+          .replace(/:outer-fall-1$/, '')
           .endsWith(':lit-ground-10')
       ) as Mesh[];
     const inkColumn = (scene: Scene | null): number | undefined => {

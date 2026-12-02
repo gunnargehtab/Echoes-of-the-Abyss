@@ -184,7 +184,13 @@ import {
   type LitGroundSurface,
 } from './litGround.ts';
 import { lidShadeWeight, lidVisibility, writeLidShade } from './lidShade.ts';
-import { bakeOuterLit, drainOuterShade, outerMesh } from './outerGround.ts';
+import {
+  bakeOuterLit,
+  drainOuterShade,
+  installOuterFall,
+  OUTER_FALL_ATTRIBUTE,
+  outerMesh,
+} from './outerGround.ts';
 import {
   highRefusal,
   publishGraphicsQualityStatus,
@@ -1630,6 +1636,8 @@ export class PerspectiveView {
       VEIL_SHADE_ATTRIBUTE,
       new BufferAttribute(new Float32Array(data.positions.length).fill(1), 3)
     );
+    // How far each vertex has fallen, which lands it on the water (#2017).
+    geometry.setAttribute(OUTER_FALL_ATTRIBUTE, new BufferAttribute(data.drain, 1));
     geometry.setIndex(new BufferAttribute(data.indices, 1));
     const side = HIGH_GRAPHICS.CRATER.OUTER.BAKE_PX;
     const surface = litSurface(
@@ -1659,6 +1667,8 @@ export class PerspectiveView {
       installDisplayVeil(material);
     }
     installLitGround(material, surface.relief, { value: NO_POOLS });
+    // Last, after the fog the lit chain leaves where it was.
+    installOuterFall(material);
     const mesh = new Mesh(geometry, material);
     mesh.layers.set(WORLD_LAYER);
     this.scene.add(mesh);
