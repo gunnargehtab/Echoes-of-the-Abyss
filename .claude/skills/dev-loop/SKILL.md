@@ -251,8 +251,9 @@ Stop when **all** hold:
 - The change is still one instalment.
 - The verification pass has covered every edit made after the last verdict.
 - For look work, the round's frames stand beside the target frame in the pull request,
-  and what it owes the named GPU posted on the collective GPU issue ("Look work"). The
-  owner's acceptance is not a criterion a loop can meet: stop there.
+  and what it owes the named GPU posted on the collective GPU issue, or, with none open,
+  named as "Look work" says. The owner's acceptance is not a criterion a loop can meet:
+  stop there.
 
 Do not run a round for polish. There is no score to maximise.
 

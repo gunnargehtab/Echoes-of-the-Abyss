@@ -112,7 +112,8 @@ finished, and an increment merges on software frames. Since 2 December 2026 ever
 increment owes the named GPU, a timing run of new shading cost included, joins one
 collective issue: the open one labelled `gpu-runs`, #1637 until it closes, then the next
 one a person files when a change owes a run. No gate enforces any of it: a look is judged
-by looking. What keeps a look issue from the Routine is the `look-work` label (#1880), as `shape-work` keeps shape work.
+by looking. What keeps a look issue from the Routine is the `look-work` label (#1880), as
+`shape-work` keeps shape work.
 Since 25 November 2026 (#1946) a look runs on the model it needs, Fable or Opus, and since
 30 November GPT Astra-6-2 as a third (#1926). That is a person's call per issue. Its
 critic is a fresh `opus` at `xhigh` whichever model authors.

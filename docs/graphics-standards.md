@@ -1050,7 +1050,7 @@ there is a picture to review.
   the frame (`__perspectiveProbe` sums every pass and lists them as `passes`), and the map
   density contracts (`4` / `1.5` px/m) are untouched or changed on both sides at once
 - [ ] A render-stack change reports the frame's GPU time, every pass summed, on the named
-  GPU, before and after (gate 6)
+  GPU, before and after, owed on the collective GPU issue (gate 6)
 - [ ] World marks still project through the conn camera — measurements conform, symbols
   billboard, no second projection, atmosphere effects stay screen-space (the sway
   translates the shared camera instead) and rotate nothing (gate 8)
