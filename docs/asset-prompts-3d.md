@@ -196,37 +196,55 @@ three-quarter effect painted by per-pixel relief lighting: see "Camera & Project
 
 ## Block 2 — FACTION (pick one)
 
-Palettes and silhouette law are quoted from [factions.md](factions.md).
+Palettes and silhouette law are quoted from [factions.md](factions.md). Each block's last
+sentences carry its plan rule from that doc's [Silhouette law](factions.md#silhouette-law),
+which holds the bands a measured plan is judged against.
 
 ```text
 FACTION — Bathyarch Consortium: boxy, riveted, over-engineered rectangles
 and cylinders; no curve unless a pressure vessel demanded it. Visibly
 patchworked repairs, older armour showing through newer plate. Palette:
 hazard amber #F2B233, iron grey #8C8378, oxide brown #3D2B1F, hull black
-#0E1418.
+#0E1418. A submarine, never a surface ship: a pressure hull with a sail on
+it, and no flat deck with a house standing on it. Symmetric as a machine
+is; a crane or sponson off one side only where its job puts it; repairs
+show as older plate a step darker than newer.
 ```
 
 ```text
-FACTION — Pelagia Commune: organic, curved, asymmetric — silhouettes read as
-leaves, seed-pods and swimming things. Grown chitin-and-algae composite hull
-with growth rings and living bioluminescent veins; nothing is painted.
-Palette: algae teal #1FA67A, bioluminescent green #8FE36B, spore pale
-#E8F0A3, deep chlorophyll #0B241E.
+FACTION — Pelagia Commune: organic, curved, asymmetric in detail —
+silhouettes read as leaves, seed-pods and swimming things. Grown
+chitin-and-algae composite hull with growth rings and living bioluminescent
+veins; nothing is painted. Palette: algae teal #1FA67A, bioluminescent green
+#8FE36B, spore pale #E8F0A3, deep chlorophyll #0B241E. In plan, one smooth
+body, or buds with open stem between them, never a row of segments; a few
+large fins or leaves trailing aft with open water between them and the body;
+no bristled edge; symmetric as a fish is, paired fins at one station with
+one of the pair the larger, and a stem's leaves alternating a side at a
+time.
 ```
 
 ```text
-FACTION — Abyssal Directorate: spiked, insectoid, segmented crustacean
-forms — asymmetric, yet regimented. Chitinous shell with red photophore
-biolights in asymmetric deep-sea patterns. Palette: abyssal red #7A1B2E,
-bruise violet #2D1B3D, trench black #0A0710, biolight crimson #C2465E.
+FACTION — Abyssal Directorate: spiked, insectoid, segmented crustacean forms
+— symmetric in body, asymmetric in detail, and regimented. Chitinous shell
+with red photophore biolights in asymmetric deep-sea patterns. Palette:
+abyssal red #7A1B2E, bruise violet #2D1B3D, trench black #0A0710, biolight
+crimson #C2465E. In plan, overlapping curved shell segments with a waist
+between each, never boxes; paired claws, a rostrum or antennae reaching
+ahead of the bow, one claw the crusher and the larger; a rank of limbs down
+each flank, paired across the keel and long enough to break the outline;
+photophores unpaired.
 ```
 
 ```text
-FACTION — Hadron Knights: precise bilateral symmetry (the only faction with
-it); blade-like, crystalline silhouettes — instruments and blades. Polished
-pale alloy with violet resonance crystal, mirror facets, heat-shimmer around
-active crystal. Palette: resonance violet #8B5CF6, alloy white #E6E9F2,
-shadow indigo #3B2E5A, crystal glow #C9A6FF.
+FACTION — Hadron Knights: exact bilateral symmetry (the only faction whose
+symmetry nothing breaks); blade-like, crystalline silhouettes — instruments
+and blades. Polished pale alloy with violet resonance crystal, mirror
+facets, heat-shimmer around active crystal. Palette: resonance violet
+#8B5CF6, alloy white #E6E9F2, shadow indigo #3B2E5A, crystal glow #C9A6FF.
+In plan, mirrored about the keel and drawn in straight edges; pale alloy is
+the body and the crystal its accent; every hull carries an instrument (a
+fork, a horn, a ring or a bar) beside its blade.
 ```
 
 ## Block 2b — the derived palette, and why it is not a palette
@@ -668,14 +686,14 @@ with more parts over the floor than it has under it, and a mat the rule cuts on 
 a pentagon of three rows, shows 1.78 r² of plan, under the band's 2.25 m² below 1.12 m of
 radius. Each script's header says what its model took and where.
 
-**Directorate.** "Spiked, insectoid, segmented crustacean forms"; "nothing is symmetrical;
+**Directorate.** "Spiked, insectoid, segmented crustacean forms"; "symmetric in body, never in detail;
 everything is regimented" ([factions.md](factions.md)). The facet is a segment of shell,
 two metres — the second rung, a shell being rounder than plate and harder than a pod — and
 the Dredge's mandibles and claw and the Precentor's dome are cut at 1.7–2.2 m a facet. Odd
 counts only, so the step is two from one: a regular polygon with an odd count has no facet
 opposite a facet and mirror lines only through a vertex and the far edge's middle, so laid
 on the hull's axis with a vertex to starboard, as the kit's `cyl` lays it, it mirrors crown
-to keel and never port to starboard, the law's own axis — "asymmetric, yet regimented" in
+to keel and never port to starboard, the law's own axis — "asymmetric in detail" in
 one shape — and both approved hulls with a dorsal rank cut every spine five-sided. The pass
 lays every odd ring so and never turns one a quarter facet, which would put a vertex on
 the crown and mirror it across the keel line. Five is the floor. Fifteen is the ceiling,
@@ -771,7 +789,7 @@ so fourteen new spines leave the median at 2.59 m, seventeen would move it to 2.
 to 2.75, and only past twenty does it land on a new spine.
 
 **Knights.** "Hard geometric facets and mirror-finish surfaces that catch light no other
-faction produces"; "crystalline"; "the only faction with true bilateral symmetry"
+faction produces"; "crystalline"; "the only faction whose symmetry is exact"
 ([art-direction.md](art-direction.md)). Planes are the least curved of the four, so the
 Order's edge is the top rung, three metres: the Responsory's blade lathes ten facets of
 2.8 m at 4.6 m of radius and the Clarion's drive and emitter are cut at 2.8–3.1. Even
@@ -2756,7 +2774,8 @@ every new one.
 
 For units and structures:
 
-- Faction readable from silhouette alone, at RTS camera distance?
+- Faction readable from silhouette alone, at RTS camera distance, drawn as a flat black
+  plan? Inside its navy's bands in [factions.md](factions.md#silhouette-law)?
 - Glow intensity matches the unit's SIG band, in the faction accent colour?
 - Background near-black, single hard cyan rim light, no water surface?
 - Would it still read as a black shape against black water when running silent?

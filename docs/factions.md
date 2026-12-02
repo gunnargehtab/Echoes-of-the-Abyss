@@ -150,7 +150,7 @@ Lowest SIG in the game. Harvest at 18 SIG where others harvest at 50. Silent Run
 
 ### Visual Identity
 
-Organic, curved, asymmetric. Chitin and algae composite in deep green-teal, veined with living bioluminescence that **pulses with the unit's health** — a wounded Commune unit visibly dims. Hulls have growth rings. Nothing is painted; colour is pigment, and pigment is alive. Silhouettes read as **leaves, seed-pods, and swimming things**.
+Organic, curved, asymmetric in detail. Chitin and algae composite in deep green-teal, veined with living bioluminescence that **pulses with the unit's health** — a wounded Commune unit visibly dims. Hulls have growth rings. Nothing is painted; colour is pigment, and pigment is alive. Silhouettes read as **leaves, seed-pods, and swimming things**.
 
 **Palette:** `#1FA67A` algae teal · `#8FE36B` bioluminescent green · `#E8F0A3` spore pale · `#0B241E` deep chlorophyll
 
@@ -219,7 +219,7 @@ They also **harvest fauna** for Biomass, and fauna are drawn to noise — *your*
 
 ### Visual Identity
 
-Spiked, insectoid, chitinous. Abyssal shell in bruise-black and deep violet, shot through with **red biolights** arranged in the asymmetric patterns of real deep-sea photophores. Units look *grown* and *disciplined at once* — organic forms in rigid military formation. Silhouettes read as **crustacean, segmented, many-limbed**. Nothing is symmetrical; everything is regimented.
+Spiked, insectoid, chitinous. Abyssal shell in bruise-black and deep violet, shot through with **red biolights** arranged in the asymmetric patterns of real deep-sea photophores. Units look *grown* and *disciplined at once* — organic forms in rigid military formation. Silhouettes read as **crustacean, segmented, many-limbed**. Symmetric in body, never in detail; everything is regimented.
 
 **Palette:** `#7A1B2E` abyssal red · `#2D1B3D` bruise violet · `#0A0710` trench black · `#C2465E` biolight crimson
 
@@ -289,7 +289,7 @@ The shape is a quartered circle, measured from the hull's own bow: **×1.00 insi
 
 ### Visual Identity
 
-Symmetrical, blade-like, crystalline. Polished pale alloy and violet resonance crystal, with hard geometric facets and mirror-finish surfaces that catch light no other faction produces. Units hum — visibly, with heat-shimmer distortion around active crystal. Silhouettes read as **instruments and blades**: precise bilateral symmetry, the only faction with it.
+Symmetrical, blade-like, crystalline. Polished pale alloy and violet resonance crystal, with hard geometric facets and mirror-finish surfaces that catch light no other faction produces. Units hum — visibly, with heat-shimmer distortion around active crystal. Silhouettes read as **instruments and blades**: precise bilateral symmetry, the only faction whose symmetry is exact — no growth, repair or accent ever breaks it.
 
 **Palette:** `#8B5CF6` resonance violet · `#E6E9F2` alloy white · `#3B2E5A` shadow indigo · `#C9A6FF` crystal glow
 
@@ -321,6 +321,152 @@ for it in crystal.
 ### What they'd never admit
 
 The First Chord's three mute technicians are alive, in a chapter-house at 2,900 m, and they **write**. What they write is transcribed, sealed, and read only by the Choirmaster. Sull has never told anyone that the transcripts match the Directorate's dream records, word for word, across two hundred years and two organisations that have never shared data.
+
+---
+
+## Silhouette law
+
+Each navy's *Visual Identity* above says what its hulls are made of. This section says how
+a player tells them apart with the colour taken away, and it binds every hull. The chart is
+drawn top-down, the colourblind palettes swap hue ([art-direction.md](art-direction.md)
+"Reference palette"), and the recolour keeps a material's value but never its hue
+([asset-prompts-3d.md](asset-prompts-3d.md) Block 2b). So what identifies a navy is the
+outline of its plan.
+
+**The test.** Draw the hull as a flat black plan at the smallest size the chart draws a
+hull. Does it read as its navy, and as its own kind within the navy?
+
+On 2 December 2026 the roster mostly failed it. That day's measure covered the 62 baked
+hull maps:
+
+- For 31 of the 62 hulls, the most similar plan belonged to another navy's hull.
+- The Commune and the Directorate drew the same lumpy oval. With fins and spikes stripped,
+  their bodies showed the same spread of segment waists, mostly none.
+- The Commune's line hulls mirrored at only 0.40 to 0.69. Their paired fins sit at
+  different stations on each flank, which reads as broken rather than grown.
+- Inside each navy, the Light Scout, Corvette and Cruiser differed mostly by size.
+
+Each rule below states its argument about sound or depth, because a shape anchored to
+neither is decoration.
+
+### What every navy owes
+
+1. **Symmetric in body, as nature builds.** Animals and machines are both bilaterally
+   symmetric, and a plan that is not reads as broken rather than alien. So every hull
+   mirrors about its keel at 0.85 or more. Asymmetry is an accent: one or two parts a
+   player can point at, such as a lobster's larger crusher claw, a reed's alternate
+   leaves or a crane bolted where the job needs it.
+   - The Knights carry no accent and mirror at 0.97 or more. Exact symmetry is theirs
+     alone, as precision is.
+   - The Commune and the Directorate carry at least one accent, so they mirror at 0.97
+     or less.
+   - The Consortium may carry one. Its patchwork shows in value.
+2. **No hull borrows another navy's outline.** Drawn to one length, no hull overlaps
+   another navy's hull by more than 0.80.
+3. **Each kind has its own outline in its navy.** Two kinds of one navy overlap by 0.85 or
+   less. The Light Scout, Corvette and Cruiser of one navy overlap by 0.75 or less. Each
+   of the three carries a plan feature the other two lack.
+4. **Value separates parts, not hue.** Where a part must read apart from its neighbour, it
+   steps in value. This is Block 2b's rule 2, restated here because each navy's value rule
+   below depends on it.
+
+### The Consortium: plate on a pressure hull, patched off-centre
+
+*Endures sound, buys depth.* A Consortium hull is a submarine that has been repaired
+rather than replaced:
+
+- **The pressure hull is the hull.** A cylinder or a box carries everything, and a sail is
+  the one thing allowed to stand on it. A flat weather deck as wide as the hull, with a
+  house standing on it, reads as a surface ship and is never drawn.
+- **The plan is built from straight runs and square or chamfered corners.** A curve
+  appears only where a pressure vessel ends: a dished head or a bow cone.
+- **Symmetric as a machine is, repaired in value.** The hull mirrors about its keel. A
+  crane, sponson or drum stands off one side only where its job puts it there. Repairs
+  show as patch plate in value, not as a bent outline.
+- **The plan is full, but not a box.** The plan fills 0.65 to 0.90 of its bounding
+  rectangle. Every hull's job stands outside the rectangle: a crane arm, a tunnel, a drum.
+- **In value:** at least two plate values show from above, a step apart, older plate
+  darker than newer.
+
+### The Commune: one smooth body, and what trails from it
+
+*Avoids sound, terraforms depth.* A Commune hull is grown, and it runs:
+
+- **One smooth body, or buds on a visible stem.** The body's outline has no segment
+  waists. A hull built as buds on a stem, such as the Weaver or the Rootstock, shows open
+  stem between every two buds. Where a Block 3 kind asks for segments, the Commune draws
+  them as growth rings inside a smooth outline, in value, not in the outline.
+- **A few large parts trail aft.** At most four fins, leaves or fronds are large, each at
+  least 15 % of the length. Each tapers to a point or a round, sweeps its tip aft of its
+  root, and leaves open water between itself and the body.
+- **No bristled edge.** No rank of three or more small parts runs along a flank. A
+  bristled edge is the Directorate's.
+- **Symmetric as a fish is, accented by growth.** Paired fins sit at one station, one a
+  side, and one of the pair is the larger. Leaves on a stem alternate a side at a time,
+  as the Reed's do: the one large asymmetry nature makes freely. So a stem hull (the
+  Reed, the Rootstock) is held to the mirror band with its leaves left out.
+
+### The Directorate: overlapping segments, reaching forward
+
+*Listens best, born to depth.* A Directorate hull is a crustacean in formation:
+
+- **Overlapping curved segments.** The body is a row of curved shell plates, each
+  overlapping the next. Between every two plates is a waist at least 10 % of the beam
+  deep. A plate is a shell, never a box. A hull over 50 m shows three waists or more, and
+  a hull of 50 m or less shows two or more.
+- **It reaches forward.** Paired parts — claws, a rostrum, antennae — reach at least 10 %
+  of the length ahead of the body. A Commune hull trails and a Directorate hull reaches.
+  The antennae are the Listening made visible.
+- **It is many-limbed.** A hull over 50 m carries a rank of at least three limbs down each
+  flank. Each limb stands at least 15 % of the beam clear of the body, so it survives the
+  chart's smallest size.
+- **Symmetric in body, never in detail.** Plates and limbs pair across the keel, and
+  their rhythm repeats down the hull. The details differ side to side: one claw is the
+  crusher and the larger, as a lobster's is, and the photophores are unpaired.
+
+### The Knights: blade and instrument, mirrored
+
+*Weaponises sound directionally, projects depth.* A Knights hull is aimed:
+
+- **Mirrored about the keel, exactly**, at 0.97 or more, with no accent. A hull that fires
+  a beam down its axis is built about that axis.
+- **Drawn in straight edges.** The outline is straight lines meeting at points. A round
+  appears in plan only as a crystal ring.
+- **Blade and instrument.** Every hull carries an instrument in plan beside its blade: a
+  fork, a horn, a ring or a bar. A hull that is blade alone has dropped half its brief.
+- **In value:** pale alloy is the body and the lightest value in the plan. Shadow indigo
+  and resonance crystal are accents on it, never the body under alloy edging.
+
+### The bands, and how each is read
+
+| Measure | Consortium | Commune | Directorate | Knights |
+| --- | --- | --- | --- | --- |
+| Mirror | ≥ 0.85 | 0.85–0.97 | 0.85–0.97 | ≥ 0.97 |
+| Fill | 0.65–0.90 | — | — | — |
+| Body waists | — | 0, or stem between buds | ≥ 3 over 50 m, else ≥ 2 | — |
+| Forward reach | — | — | ≥ 10 % of length | — |
+| Another navy's nearest hull | ≤ 0.80 | ≤ 0.80 | ≤ 0.80 | ≤ 0.80 |
+| Own navy, another kind | ≤ 0.85 | ≤ 0.85 | ≤ 0.85 | ≤ 0.85 |
+| Own navy's three size classes | ≤ 0.75 | ≤ 0.75 | ≤ 0.75 | ≤ 0.75 |
+
+Every measure reads the plan from the alpha of a hull's baked albedo map
+(`packages/frontend/src/assets/hulls/maps/`):
+
+- **Mirror** is the plan's overlap with its own reflection across the keel.
+- **Fill** is the plan's area over its bounding rectangle.
+- **Overlap** compares two plans scaled to one length and centred on the keel. It is the
+  area they share over the area either covers, taken as the larger of the two orientations
+  across the keel.
+- **Body waists** strips parts thinner than 3 % of the length. It then counts the notches
+  in the body's beam, along its length, at least 10 % of the widest beam deep.
+- **Forward reach** is how far the full plan's bow stands ahead of the stripped body's,
+  over the length.
+
+The bands are the 2 December figures turned into rules. They hold as written until the
+measure in [#2025](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2025) records
+the roster against them. A band moves only by an edit here, made from a pilot hull rather
+than from the remodels that follow it. This law binds hulls. Structures are outside it until
+a measure reads them.
 
 ---
 
