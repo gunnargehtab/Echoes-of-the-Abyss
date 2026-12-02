@@ -578,6 +578,16 @@ fragment do. Whether that reads is the
 owner's look, taken from the frames. The span face's window moves to the crown, and every
 reading is retaken.
 
+The owner then saw the arch as first built, on the lit table and in the game, and took two more
+calls the same day.
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| The drifts, with no deck to lie on | Keep six, on the shoulders' ledges: four on the abutments' steps and two on the capitals' shoulders, at four heights; the alternative was none, and silt in recesses and at foundations only | **Keep the six** |
+| The stepped shoulders, which read as a staircase of plain boxes from the low camera | Put to the owner as a reading, with no recommendation | **Show wear on them**: chipped and partly broken, as stone long under water |
+
+"Drifts" and "Tall pointed arch" below carry them.
+
 ### Permitted changes and their bounds
 
 Every change holds behind the study's flag, on the prologue's look (§7, "Isolation").
@@ -591,8 +601,8 @@ Every change holds behind the study's flag, on the prologue's look (§7, "Isolat
 | Proud piers | The span's south face set back from Z +72 to no further north than Z +45, the plinth and footings staying where they are. The rail bed, brackets and catenary move with the face or onto the capitals; the hung fittings stay six at most, each still at least +60 m at its lowest |
 | Drum setbacks | On the piers' south faces only: drum 0 stays at Z +76, so the lamps on it do not move; drums 1 and 2 each step back 5–6 m from the one below, from 1.5 m, and the capital stands proud again at about Z +75. Each drum's core steps back with it, so the cladding stays 8–11 m thick, the fallen-cladding recesses keep their depth and the ribs follow the core. The east and west faces stay, so §6's 370 m opening holds |
 | Ribs | At most 8 m deep, from 3.5 m, inside a recess at most 12 m deep, from 7 m, whose back moves with the span face. A rib is never proud of the face around its recess: its depth and its stand-off together are at most that recess's depth |
-| Drifts | Five or six on the deck's ledges, from twelve, on ridged plans; silt stays banked in recesses and at foundations |
-| Tall pointed arch | Replaces "Pointed opening" (the reference of 2 December). The intact state is rebuilt above the capitals' rail shelves, +113 m, and its soffit from the springing. The soffit springs from an impost on each pier's inner side, between +25 and +45 m; the opening is at least 370 m clear there and everywhere below. Each side is one arc that leaves its impost within 10° of vertical and rises all the way, with no level run and no dip, to a point at X 0 between +265 and +285 m, 230 m or more over the springing, where the two sides meet at an angle and not a tangent. The top is at most +300 m and is not one level deck: the outline rises toward the point, so the silhouette is the arch's own. Below +113 m the piers' south faces do not move: plinths, drums, capitals, rail shelves and lamps, so §8 and the pier, capital and floor windows below hold. The plan, the foundations, the four materials, the 12,000 triangles a state and the ruined state do not move. The ruin's vocabulary carries up the new height: fallen cladding, the frame's ribs behind it, silt on its ledges. No lamp is added and no fitting beyond the six hung, each still ending at least +60 m up |
+| Drifts | Five or six, from twelve, on ridged plans, on the shoulders' ledges since the tall arch took the deck they lay on (2 December); silt stays banked in recesses and at foundations |
+| Tall pointed arch | Replaces "Pointed opening" (the reference of 2 December). The intact state is rebuilt above the capitals' rail shelves, +113 m, and its soffit from the springing. The soffit springs from an impost on each pier's inner side, between +25 and +45 m; the opening is at least 370 m clear there and everywhere below. Each side is one arc that leaves its impost within 10° of vertical and rises all the way, with no level run and no dip, to a point at X 0 between +265 and +285 m, 230 m or more over the springing, where the two sides meet at an angle and not a tangent. The top is at most +300 m and is not one level deck: the outline rises toward the point, so the silhouette is the arch's own. Below +113 m the piers' south faces do not move: plinths, drums, capitals, rail shelves and lamps, so §8 and the pier, capital and floor windows below hold. The plan, the foundations, the four materials, the 12,000 triangles a state and the ruined state do not move. The ruin's vocabulary carries up the new height: fallen cladding, the frame's ribs behind it, silt on its ledges. The abutments' steps are worn and partly broken (2 December): corners gone, edges chipped, a step's end fallen away, no two alike, at no regular spacing and on no one bearing, since wear that points one way states a current. What has fallen lies on the ledge below it or is gone; none lies in the opening or on a capital's south edge, and none hangs. The ring and the opening's edge stay whole. No lamp is added and no fitting beyond the six hung, each still ending at least +60 m up |
 
 The 29 October shape changes sit inside §6's plan and levels and
 [Block 4b](asset-prompts-3d.md#block-4b--public-landmarks-authored-no-faction-no-sig)'s
@@ -601,7 +611,7 @@ row and Block 4b's sentence on the profile; the tall arch amends §6's springing
 rows and Block 4b's row and prompt. The ruined state, the lamps, the node names and gate 6's
 study line, four calls and 12,000 triangles a state, are unchanged: the model was 2,412
 triangles intact and 732 ruined before the refinement, 2,626 and 732 after the 29 October
-changes, 2,698 and 732 with the pointed opening, and is 2,458 and 732 with the tall arch
+changes, 2,698 and 732 with the pointed opening, and is 2,494 and 732 with the tall arch
 (#1683).
 The author builds them; intake and the hull reviewer grade them before the integrated loop
 critic does.
