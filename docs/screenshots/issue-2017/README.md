@@ -9,23 +9,40 @@ the HUD on.
 cloud container that built the step. They guide a round and are not offered for
 acceptance.
 
-**This step adds per-fragment work and carries no timing run.** The outer ground's program
-gains one varying and one multiply of its colour, after the fog, on a draw that already
-stood. `dev-loop`'s "Look work" asks one unpaced, queued timing run from the named GPU of
-such a step, and a cloud container has none. It is owed at
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s one GPU run,
-as [#1904](../issue-1904/README.md)'s was; the commands are issue-1891's
-[Who captures](../issue-1891/README.md#who-captures).
+**This step adds per-fragment work, and its timing run is owed.** The outer ground's
+program gains one varying and one multiply of its colour, after the fog, on a draw that
+already stood. `dev-loop`'s "Look work" asks one unpaced, queued timing run from the named
+GPU of such a step, in its pull request, and a cloud container has none. The owner moved
+#1904's and #1928's runs to [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s
+one run by name. This step's has not been moved: it is owed by #2017, which stays open for
+it. The commands are issue-1891's [Who captures](../issue-1891/README.md#who-captures).
 
 Since [#1949](../issue-1949/README.md) the ground past the edge drains its veil to the floor
-across the fall. The veil and the water column both darken the ground and give no water
-back, so it ended under the open water beside it: 6 of 255 against the water's 7 out to
-the reach, west and east, and 5 north of the map. Now, after the fog, the ground's light
-and its alpha both scale by what is left of it as it falls. The composite adds the water's
-light by what the alpha lost (`highFrame.ts`), so the pixel reads the ground mixed toward
-the water it stands in, and by the 2,000 m reach it is that water whole, as a placed
-exterior mixes to its backdrop ([world-map.md](../../world-map.md) §7.4). The ease is the
-fall's own, the one the veil's drain takes (`outerGround.ts` `installOuterFall`).
+across the fall. The veil drains the ground before the water takes it, and the column
+leaves 0.13 of that drained ground's light at the reach. So it ended under the open water
+beside it: 6 of 255 against the water's 7 out to the reach, west and east, and 5 north of
+the map. Now, after the fog, the ground's light and its alpha both scale by what is left of
+it as it falls. The composite adds the water's light by what the alpha lost
+(`highFrame.ts`), so the pixel reads the ground mixed toward the water it stands in, and
+by the 2,000 m reach it is that water whole. The ease is the fall's own, the one the
+veil's drain takes (`outerGround.ts` `installOuterFall`).
+
+**Which water it lands on is a call, taken in the open.** A placed exterior mixes to the
+backdrop's colour along each fragment's ray ([world-map.md](../../world-map.md) §7.4;
+`worldBorder.ts` `borderFadeFragment`). The outer ground mixes to the water at its own
+depth, which the composite adds for a solid pixel.
+
+- **The water it stands in (taken).** One multiply, exact with the composite, and the fog
+  chunk's own anchor: the water a fragment stands in is always a real depth. Mid-fall it
+  stands up to 3 over the open water at Survey, below. At the reach it is the 3,000 m
+  water, which matches the backdrop where the ray grades near that depth, as Survey's do.
+- **The backdrop behind it, as `borderFadeFragment`.** It lands on the open water exactly
+  at any pitch, and mid-fall sits between `main`'s 6 and the water's 7. The outer material
+  would need the water's hue texture, the focus depth and the backdrop's span: more
+  per-fragment work.
+
+The issue asks for no step under the open water at the reach, and the first meets it at
+less cost. A ground that fades from its rim toward deeper water keeps depth as luminance.
 
 ## Survey
 
@@ -35,8 +52,8 @@ fall's own, the one the veil's drain takes (`outerGround.ts` `installOuterFall`)
 
 ![Survey brightened four times: main above, the branch below](software/survey-compare.png)
 
-The world area at Survey, `main` above and the branch below, brightened four times and
-halved so the steps of 1 of 255 show. On `main` a dark band rings the square past its edge,
+The world area at Survey from x 300 to 1620, `main` above and the branch below,
+brightened four times and halved so the steps of 1 of 255 show. On `main` a dark band rings the square past its edge,
 under the open water beyond it. On the branch the ground fades into the water with none.
 
 ```bash

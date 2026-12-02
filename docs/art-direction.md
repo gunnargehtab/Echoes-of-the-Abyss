@@ -2049,17 +2049,21 @@ Built, in the free-water study alone:
   shade, so there is no seam, half drained 1,000 m out, and wholly the floor by the
   2,000 m reach. Nothing out there can be heard (§7.1). The drain alone still left the
   ground under the open water at Survey: 6 of 255 against the water's 7 out to the reach,
-  west and east, and 5 north of the map, since the veil and the column take light and
-  give no water back. **It lands on the water as it falls**
+  west and east, and 5 north of the map. The veil drains the ground before the water
+  takes it, and the column leaves 0.13 of that drained ground's light at the reach.
+  **It lands on the water as it falls**
   ([#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017);
   [issue-2017](screenshots/issue-2017/README.md)): after the fog its light and its alpha
   both scale by what is left of it, so the composite reads the ground mixed toward the
-  water it stands in, on the fall's own ease, and by the reach it is that water whole, as
-  a placed exterior mixes to its backdrop (§7.4). On the software rasteriser's Survey
-  frame it now falls from the rim's 19 to the water's 7 and never stands under it, 1 to
-  3 over `main` between. **Leaving the step**, one luma at Survey on ground nobody hears,
-  was the other reading. It is one varying and one multiply a fragment on a draw that
-  already stood, and its timing run is owed at #1637's one run, as the silt's is. The
+  water it stands in, on the fall's own ease, and by the reach it is that water whole.
+  That is the water at the ground's own depth, not the backdrop along the ray a placed
+  exterior mixes to (§7.4). The backdrop was the other reading: exact at any pitch, at
+  more per-fragment work. On the software rasteriser's Survey frame the ground now falls
+  from the rim, 11 east to 19 west, to the water's 7 and never stands under it, 1 to 3
+  over `main` between. **Leaving the step**, one luma at Survey on ground nobody hears,
+  was a third. The step adds one varying and one multiply a fragment on a draw that
+  already stood, and its timing run on the named GPU is owed: the owner has not moved it
+  to #1637's one run, as they moved the silt's. The
   skirt hangs from its far boundary. Nothing is asked of it by the
   simulation: no cell lies under it, and a click on it is clamped onto the map as before.
   Two readings of the chart out there were written. **The chart ends at the rim** is
