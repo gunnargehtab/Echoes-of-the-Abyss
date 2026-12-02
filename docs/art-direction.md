@@ -2026,8 +2026,9 @@ Built, in the free-water study alone:
   on the outer ground as relief, as on the lit ground, and a point past the edge reads
   the strengths of the edge cell nearest it, as its fill does. Its dunes run on with the
   same current, and it fades with the pixel's size as the map's does. It is per-fragment
-  work on one more draw, and waits on its timing run on the named GPU. Its lit bake is
-  1,024 px a side at the map's own 7.8125 m a pixel, 11.2 MB with its mips. Its veil starts from the edge's and
+  work on one more draw, and its timing run is owed at #1637's one run on the named GPU,
+  where the owner moved it on 2 December 2026. Its lit bake is 1,024 px a side at the
+  map's own 7.8125 m a pixel, 11.2 MB with its mips. Its veil starts from the edge's and
   drains to the veil's floor across the fall
   ([#1949](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1949);
   [issue-1949](screenshots/issue-1949/README.md)). Four readings were written. **The

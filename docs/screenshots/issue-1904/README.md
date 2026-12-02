@@ -11,8 +11,10 @@ acceptance.
 **This step adds per-fragment work and carries no timing run.** The ground past the edge
 now runs the silt detail's fragment code, as the map's lit ground does, on one draw that
 already stood. `dev-loop`'s "Look work" asks one unpaced, queued timing run from the named
-GPU of such a step, and a cloud container has none. It waits on the owner's desktop, with
-the commands under [Who captures](#who-captures).
+GPU of such a step, and a cloud container has none. The owner moved it to
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s one GPU run in
+session on 2 December 2026, with #1892's own run that #1904 held, and the step merged
+on these frames. The commands are under [Who captures](#who-captures).
 
 The ground #1892 stands past the map's edge drew no silt, so a low camera told it from
 the map's ground beside it. Now it takes the map's silt detail as relief, in the lit
