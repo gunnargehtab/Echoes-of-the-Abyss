@@ -266,6 +266,72 @@ turns on the tick. The shape does not move it: the capitals are untouched. It st
 this issue, and no gain was changed for it here.
 H's near-black and the escorts' pixels were not re-read this round.
 
+## The tall arch, round 7
+
+The owner looked at round 6's frames and showed a reference: a gothic arch, each side one arc
+that leaves its pier vertically ([§11](../../sorrowgate-arch-study.md), "The reference of
+2 December"). They chose one tall arch, and §6's top rose from 150 m to at most 300 m. The
+intact state is rebuilt above the capitals: a ring 27 m through springs at 30 m from an impost
+on each pier and meets in a point at 270 m, its outer line following its inner one to 297.8 m,
+on three stepped abutments a side. It is 2,458 triangles, from 2,698; the ruined state does not
+change.
+
+![The arch at H, round 6 beside the tall arch, three times size](H-tall-before-after-x3.png)
+
+![The arch at L, round 6 beside the tall arch, twice size](L-tall-before-after-x2.png)
+
+![The model on the lit table, before beside after: 55°, 12°, the south elevation and close](tall-inspect.png)
+
+The frames are SwiftShader's, so they guide and are not offered for acceptance. The before set
+is round 6's `w-*`, at `29515cf2`: `main` changed no renderer file between that commit and this
+round's base. `x-*` is the tall arch at `1c14c69a`, taken the same way with `SPAN_Y=289.83`,
+which puts §11's crown window 8 m under the top. One fresh session a station, no console error.
+`x-H-on-H-030s-windows.png` and `x-L-on-L-030s-windows.png` draw each window where it fell.
+The lit sheet is `node tools/hull-renders/inspect.mjs env-ruin-transit-arch --before 3056e88ec`
+at four cameras and exposure 4.
+
+`clip-tall-H-to-L.mp4` is the camera moving from H's pose down to L's
+([`clip.mjs`](clip.mjs), its marks in `clip-tall-H-to-L.json`). SwiftShader drew the 96 poses
+in 55 s, under two frames a second, so the clip plays the recording at six times its speed and
+the mission clock runs fast in it. The recording ends about 3.5 s before the move does, so the
+clip stops just short of L.
+
+No Low control exists to take: the landmark's model and the grade load only behind
+`?arch-study=1` on a development build, so with the flag off this round draws nothing.
+
+`node docs/screenshots/issue-1683/criteria.mjs docs/screenshots/issue-1683 x` prints:
+
+| §11 criterion | Round 6, `w-*` | Tall arch, `x-*` |
+| --- | --- | --- |
+| H, each pier window at least 5 over its floor window | +8.15 W, +9.36 E | +8.42, +8.90: holds |
+| H, the opening at least 5 under both piers | 8.89 under | 9.14 under: holds |
+| H, no arch pixel outside a pool over the escorts' brightest lamp pixel | 61.8 against 177.9 | 61.1 against 177.9: holds |
+| H, no arch window over the escorts' laminate mean | 28.86, the east capital's, against 28.76: over by 0.10 | 28.57, the crown's, against 29.64: holds in this session |
+| H, each capital's south face over its floor window | 20.54 against 17.20 W, 22.28 against 17.13 E | 19.07 against 17.18, 20.27 against 17.15: holds |
+| C, `structure_rib` and `stone_dark` masks at least 5 apart | 17.67 | 5.40: holds by 0.40 |
+| L, crown face and Descent wall windows at least 5 apart | 6.42, on the span's face | 8.19, on the crown's: holds |
+
+Calls are 54, 34, 52 and 54 at H, C, L and S, as before, and the frame's triangles fall by the
+landmark's 240. The band clause holds in all ten columns of `x-H-on.json`: the capital draws
+20–62 rows, drum 1 12–17 and drum 0 13–18, each with a mean over its floor. The capital's rows
+grew because its top now shows a wider platform in front of the first abutment step.
+
+Three readings to weigh:
+
+- **C no longer frames the construction.** Its pose looks down under the arch, and the ring
+  now stands over the frame's top. The landmark's stone falls from 519,791 pixels to 323,950
+  and its ribs from 98,410 to 48,701, and what stone is left is the shaded pier sides: its mean
+  falls from 29.75 to 20.04, which is why the masks stand only 5.40 apart. §9 lets a station's
+  pose be revised on both sides; none was revised here.
+- **The laminate criterion still turns on the session.** The laminate's mean read 29.64 here
+  and 28.76 in round 6's set, with no change to a hull, and the capital windows 28.08 and
+  27.96 here against 28.86 there. The brightest arch window is now the crown's, 28.57. The
+  criterion holds or fails by which session it is read in.
+- **L's crown is at the frame's top.** The crown window falls at rows 63 to 71, under the HUD's
+  top bar, which ends at about row 50.
+
+H's near-black and the escorts' pixels were not re-read this round.
+
 ## Not taken here
 
 §11 asks for §9's whole set. These are left:
