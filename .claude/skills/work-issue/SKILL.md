@@ -95,7 +95,7 @@ labelled:
 | --- | --- |
 | `epic` | No single PR closes it; §4 files its sub-issues instead. |
 | `routine-log` | The run log, this loop's own ledger. |
-| `needs-hardware` | Needs a real GPU or device. A person's to apply. |
+| `needs-hardware` | Needs a real GPU or device. A person's to apply, save on the collective GPU issue a firing files with `gpu-runs` when none is open (`dev-loop`, "Look work"; the owner, #2041). |
 | `needs-decision` | A person reserved the call, or the rest is inside the balance freeze. |
 | `decision-proposed` | Until its proposal is 24 hours old with no reply; then it is eligible (§7). |
 | `shape-work` | Shape work, authored under the design model of record (`CONTRIBUTING.md`). The Routine is pinned to another model. Never apply or remove it. |
@@ -128,7 +128,9 @@ Prefer `bug` over `enhancement` when the ages are close. Taking anything but the
 oldest is a judgement: name each older eligible issue you passed over, one clause
 each, in the claim comment. An issue you pass over twice for the same reason wants
 a label: apply `needs-decision` yourself only for the freeze case, and
-`decision-proposed` only in §7's case; propose the others in the run log.
+`decision-proposed` only in §7's case; propose the others in the run log. A firing
+also files the collective GPU issue, labelled `gpu-runs` and `needs-hardware`, when no
+open issue carries `gpu-runs` (`dev-loop`, "Look work").
 
 **Found one? Go to §5.** §4 is only for an empty backlog.
 

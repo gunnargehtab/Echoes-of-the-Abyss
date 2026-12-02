@@ -175,7 +175,7 @@ here, so a probe for `.github/pull_request_template.md` finds nothing and proves
   claim that exists before a branch does (`.claude/skills/work-issue/SKILL.md` §3; §5 keeps
   the claim *comment* for firings). Unassign if the work stops without a pull request.
 - **GPU runs go to one collective issue**, the open `gpu-runs` one (#1637 until it closes): a pull
-  request owes its run there and never waits on it; with none open, a person files the next one.
+  request owes its run there and never waits; with none open, the first change owing one files it.
 - **Vendored skills are read-only.** Fourteen of `.claude/skills/` are upstream copies, and
   reformatting one destroys what makes a re-sync cheap: `.claude/VENDORED-SKILLS.md`.
 
