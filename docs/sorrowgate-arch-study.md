@@ -96,8 +96,8 @@ silhouettes; do not turn them into the industrial vessel in the inspiration imag
 Construction detail is not a new hull outline, faction palette or emissive seam.
 
 The impression of scale comes from known hulls against thick construction and from the
-public ground's vertical section. §6 is the dimensioned fit: 150 m drawn, the concept's
-low end, written against the actual cells. The 350 m chart ring is an objective radius,
+public ground's vertical section. §6 is the dimensioned fit, written against the actual
+cells: 150 m drawn, the concept's low end, until 2 December, and at most 300 m since (§11). The 350 m chart ring is an objective radius,
 not a model footprint.
 
 ### Light and water
@@ -237,9 +237,9 @@ side.
 | Lock ceiling | +66 m | 1,300 m |
 | Thermocline | +88 m | 1,200 m; never drawn as a line in the water, and since #1988 not on the ground |
 | Hung fittings' lowest point | at least +60 m | 27 m over the seated flight |
-| Springing | +55 to +65 m | The pointed soffit's foot on each pier's inner face (§11, 2 December), at least 22 m over the seated flight |
-| Crown soffit | at least +110 m | Clears the seated flight by 77 m |
-| Top | +150 m | Within 4 m of the Descent's 900 m lip (+154), two rows north |
+| Springing | +25 to +45 m | The tall arch's foot, on an impost on each pier's inner side (§11, the reference of 2 December); about level with the seated flight, which sits 75 m south of the south face |
+| The point | +265 to +285 m | The soffit's crown, 230 m or more over the springing |
+| Top | at most +300 m | 10 m under the rock's +310 m, so the 10:40 wall still covers it. It stood at +150 m, level with the Descent's 900 m lip (+154) two rows north, until 2 December, and now stands up to 146 m over that lip |
 | Lock roof, and the span after 10:40 | about +310 m | The rock top, at 190 m depth |
 
 The wall swallows the piers: every stump at a pier's place would stand inside the drawn rock,
@@ -258,7 +258,8 @@ the frame and a lamp pool is about 140 px across. At S (6,500 m) the arch is abo
 still at true scale, while the readability scale draws the hulls at 2.3×.
 
 The drawn opening is a picture of the row, not a gauge. Before 10:40 a hull may cross row 8
-at any depth. One between about 1,100 m and 920 m crosses the span's own masonry, and one at
+at any depth. One between the springing, at about 1,400 to 1,490 m, and the top, at about
+240 m, can cross the arch's own masonry over the piers and at the crown, and one at
 X 2265–2365 or 2735–2835 crosses a pier. Both are render-only interpenetrations of the kind
 every prop already allows, and the study neither fades the arch nor moves a hull for them.
 
@@ -549,9 +550,33 @@ of narrower bays would stand piers in the opening §6 keeps clear.
 | --- | --- | --- |
 | The opening's profile | Pointed, inside §6: the soffit springs from the piers' inner faces at about +60 m and rises in two arcs to a point at +130 m, three and a half times the rise, with the ribs following it; the alternatives were a round segmental curve at the same heights, which reads as a bridge, or the profile as built | **As recommended** |
 
-"Pointed opening" below carries it. The acceptance at the opening keeps its windows and
-criteria. Its readings of 30 October were taken on the earlier shape, and on an earlier
+"Pointed opening" carried it until the reference below replaced that row. The acceptance at
+the opening keeps its windows and criteria. Its readings of 30 October were taken on the earlier shape, and on an earlier
 renderer, so they are re-read on this one before any is quoted again.
+
+### The reference of 2 December
+
+Round 6 built the pointed opening inside §6
+([#2022](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2022)): a 70 m rise on the
+370 m opening, under a fifth of it, whose sides leave the piers 29° from level. From the
+opening camera it reads as a low gable. The owner then showed a reference in session, a
+textbook figure of two gothic arches, one narrow and one wide: each side one arc that leaves
+its pier vertically, the two meeting in a point, the wide arch rising about three-quarters of
+its span. The structure is to have a shape in that direction, weathered. The figure is a third
+party's page and is not committed; this paragraph is its record. Nothing nearer it fits under
+a 150 m top: a side that leaves its pier vertically needs more than half the span in rise.
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| The arch's proportion | One tall arch: the opening stays 370 m and §6's top rises from 150 m to at most 300 m, 10 m under the rock the 10:40 wall rises to, for a rise of 230 m or more, with the piers' upper masses rebuilt and the arch sprung from an impost; the alternatives were three pointed bays of about 110 m inside the 150 m top, which stand two piers in the opening §6 keeps clear, or the low point as merged | **As recommended** |
+
+"Tall pointed arch" below carries it and replaces "Pointed opening", whose level bearing goes
+with the soffit it served. §6's springing, point and top rows carry the levels. The arch now
+stands through some 1,360 m of the drawn water column, from 1,600 m to about 240 m, so its
+upper masses fade toward the water at their own depths, as production's falloff has every
+fragment do. Whether that reads is the
+owner's look, taken from the frames. The span face's window moves to the crown, and every
+reading is retaken.
 
 ### Permitted changes and their bounds
 
@@ -567,12 +592,13 @@ Every change holds behind the study's flag, on the prologue's look (§7, "Isolat
 | Drum setbacks | On the piers' south faces only: drum 0 stays at Z +76, so the lamps on it do not move; drums 1 and 2 each step back 5–6 m from the one below, from 1.5 m, and the capital stands proud again at about Z +75. Each drum's core steps back with it, so the cladding stays 8–11 m thick, the fallen-cladding recesses keep their depth and the ribs follow the core. The east and west faces stay, so §6's 370 m opening holds |
 | Ribs | At most 8 m deep, from 3.5 m, inside a recess at most 12 m deep, from 7 m, whose back moves with the span face. A rib is never proud of the face around its recess: its depth and its stand-off together are at most that recess's depth |
 | Drifts | Five or six on the deck's ledges, from twelve, on ridged plans; silt stays banked in recesses and at foundations |
-| Pointed opening | The span's soffit and its bearings alone (2 December). It springs from each pier's inner face, X ±185, between +55 and +65 m, and rises all the way, with no level run and no dip, to a point at X 0 between +130 and +135 m, where the two sides meet at an angle and not a tangent. The opening stays 370 m clear at and below the springing. Past each springing the haunch bears level at the springing's height up to 6 m into the pier, behind the drums' inner faces, which stand 3.5 to 5 m back from X ±185; under the capital the bearing's north side turns in from the span's north face, so that past each drum's face it lies inside that drum's core, the cut north corner included; "no level run" binds between the springings. The haunches under the old soffit are the span's own masonry and frame, in its materials, between the span's north face and its south face; the piers' south faces stay proud of them. The piers, drums, capitals, plan, deck and +150 m top do not move, and no fitting, lamp or material is added. The hung fittings still end at least +60 m up |
+| Tall pointed arch | Replaces "Pointed opening" (the reference of 2 December). The intact state is rebuilt above the capitals' rail shelves, +113 m, and its soffit from the springing. The soffit springs from an impost on each pier's inner side, between +25 and +45 m; the opening is at least 370 m clear there and everywhere below. Each side is one arc that leaves its impost within 10° of vertical and rises all the way, with no level run and no dip, to a point at X 0 between +265 and +285 m, 230 m or more over the springing, where the two sides meet at an angle and not a tangent. The top is at most +300 m and is not one level deck: the outline rises toward the point, so the silhouette is the arch's own. Below +113 m the piers' south faces do not move: plinths, drums, capitals, rail shelves and lamps, so §8 and the pier, capital and floor windows below hold. The plan, the foundations, the four materials, the 12,000 triangles a state and the ruined state do not move. The ruin's vocabulary carries up the new height: fallen cladding, the frame's ribs behind it, silt on its ledges. No lamp is added and no fitting beyond the six hung, each still ending at least +60 m up |
 
 The 29 October shape changes sit inside §6's plan and levels and
 [Block 4b](asset-prompts-3d.md#block-4b--public-landmarks-authored-no-faction-no-sig)'s
-text as they stood, so neither was amended for them. The pointed opening adds §6's springing
-row and Block 4b's sentence on the profile. The ruined state, the lamps, the node names and gate 6's
+text as they stood, so neither was amended for them. The pointed opening added §6's springing
+row and Block 4b's sentence on the profile; the tall arch amends §6's springing, point and top
+rows and Block 4b's row and prompt. The ruined state, the lamps, the node names and gate 6's
 study line, four calls and 12,000 triangles a state, are unchanged: the model was 2,412
 triangles intact and 732 ruined before the refinement, 2,626 and 732 after the 29 October
 changes, and is 2,698 and 732 with the pointed opening (#1683).
@@ -601,7 +627,7 @@ drawn on that before frame to show where it fell. The points, in model metres:
 | Pier mass, west and east, at H | (∓235, +100, +76): the capital over the fallen-cladding recess |
 | Court floor, west and east, at H | (∓235, +12, +130): the floor ramping into the chamber, 50 m south of each pier |
 | Opening floor, at H | (0, 0, 0): the anchor |
-| Span face, at L | (0, +136, +72), moving with the face |
+| Crown face, at L | The arch's south face on the centreline, 8 m under its top: (0, top − 8, the face's Z), moving with both. It was the span's face at (0, +136), which is open water under the tall arch |
 | Descent wall, at L | (0, +60, −375): the Descent's wall two rows north, seen through the opening |
 
 On 29 October this section projected that a pier's south face would gain at most about 3.3×
@@ -627,7 +653,7 @@ itself.
   floor's window beside it, by mean, at H, where both stand on screen (30 October; C's pose
   puts one under the HUD and the other off the frame).
 - **C.** The `structure_rib` and `stone_dark` masks differ by at least 5 luma, by mean.
-- **L.** The span face's window and the Descent wall's differ by at least 5 luma, by mean.
+- **L.** The crown face's window and the Descent wall's differ by at least 5 luma, by mean.
 - **S.** No drift line reads as a chart mark, and no surface shimmers in motion.
 
 The evidence is §9's whole set: H, C, L and S at T+00:30, the transit pair, the motion clips,
@@ -648,6 +674,7 @@ a fourth and a fifth round of #1683 for that clause alone. Reaching the fifth is
 
 Round 4 closed that clause, and the fifth was not run. On 2 December the owner granted #1683
 three more rounds, with no clause named. Reaching the third of them is a stall as above.
+Round 6 was the pointed opening, and round 7 is the tall arch.
 
 ## Related
 
