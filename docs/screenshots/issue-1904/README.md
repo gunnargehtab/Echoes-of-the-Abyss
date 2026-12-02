@@ -23,7 +23,8 @@ current, and the layer fades with the pixel's size as it does on the map.
 ## Two cameras at the edge
 
 The target's three cameras stand too far from the edge, or look away from it, for the
-silt to show: it fades out between 2 and 8 m a pixel. [frames.mjs](frames.mjs) stands two
+silt to show whole: it fades out between 2 and 8 m a pixel, and at Survey only a strip
+about 45 px wide past the edge carries it ([below](#the-targets-cameras)). [frames.mjs](frames.mjs) stands two
 eyes 600 m inside the map, pitched 18 degrees, looking out across the west and the north
 edge at the seabed. Two takes of `main` at `e3c5b898` and one of the branch.
 
@@ -58,8 +59,8 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-1904/software/main/
 | West Low, past the edge | 0.03, 0.34% | 0.02, 0.26% |
 | North Low, past the edge | 0.03, 0.34% | 0.02, 0.26% |
 
-Only the ground past the edge at High moves, and the map's own ground reads under its
-floor. Low draws no ground past the edge, and nothing there moves. Along y 480, just past
+Only the ground past the edge at High moves, and the map's own ground reads at its
+floor, within 0.01 and 0.07%. Low draws no ground past the edge, and nothing there moves. Along y 480, just past
 the west edge, `--profile=0,480,1919,480` reads a mean luma of 19.5 on both takes of
 `main` and 16.6 on the branch, and a spread of 4.55 and 4.60 against 5.04: the silt's
 hollows lose the Lid's glow, as on the map, and nothing lifts. Calls and triangles are
@@ -76,7 +77,9 @@ with #1949's two takes of `main` for the floor.
 | --- | --- | --- |
 | Home, Low | 0.18, 1.54% | 0.34, 1.93% |
 | Home, High | 0.18, 1.53% | 0.34, 1.92% |
+| Close, Low | 0.35, 1.27% | 0.47, 1.56% |
 | Close, High | 0.35, 1.25% | 0.46, 1.54% |
+| Low, Low | 0.36, 3.00% | 0.68, 3.71% |
 | Low, High | 0.36, 2.99% | 0.68, 3.71% |
 | Survey, Low | 0.00, nothing moved | 0.00, nothing moved |
 | Survey, High | 0.00, nothing moved | 0.08, 0.31% |
@@ -85,8 +88,15 @@ Home, Close and gate 6's low camera look away from the edge, and each moves at H
 it moves at Low, which draws no ground past the edge: page-load flakes, as
 [issue-1949](../issue-1949/README.md#the-other-cameras-do-not-move) measures them. At
 Survey the silt shows in a strip about 45 px wide past the edge, some 300 m before it
-fades with the pixel's size: `--box=map:652,232,1268,848` reads 0.00, the strip west of
-it 0.27 and 1.52% and east 0.25 and 0.59%.
+fades with the pixel's size. The map's square reads 0.00, the box west of it 0.27 and
+1.52% and the box east 0.25 and 0.59%, the moved pixels at x 609 to 652 and 1268 to
+1316:
+
+```bash
+node tools/render-stack/framediff.mjs docs/screenshots/issue-1949/software/branch/08-high-survey.png \
+  docs/screenshots/issue-1904/software/branch-cameras/08-high-survey.png \
+  --box=map:652,232,1268,848 --box=west-out:400,232,652,848 --box=east-out:1268,232,1520,848
+```
 
 The clip is [clip-home-to-survey.mp4](software/clip-home-to-survey.mp4): the camera moved
 from Home up and out to Survey at High on the branch, at 1280 × 720, six times the speed

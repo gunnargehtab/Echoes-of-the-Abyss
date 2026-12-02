@@ -34,6 +34,7 @@
  * build can turn it off with `?seabed-detail=0`, for an on/off pair.
  */
 import {
+  ClampToEdgeWrapping,
   DataTexture,
   LinearFilter,
   type Material,
@@ -155,6 +156,9 @@ export function patchGroundDetailCells(
  */
 export function groundDetailTexture(terrain: TerrainPayload, cells: Uint8Array<ArrayBuffer>) {
   const texture = new DataTexture(cells, terrain.cols, terrain.rows, RGBAFormat, UnsignedByteType);
+  // Clamped, never repeated: past the map's edge the study's outer ground
+  // reads the edge cell's silt (#1904), not the opposite edge's.
+  texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearFilter;
   texture.generateMipmaps = false;

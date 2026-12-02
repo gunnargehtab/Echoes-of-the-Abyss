@@ -3414,13 +3414,23 @@ describe('renderer smoke test: the water', () => {
           // whole by the reach (#1949).
           loneListener(world);
           world.frame(1);
-          const map = grounds.find(isGround)!;
-          const past = grounds.find((m) => m !== map)!;
+          // Told apart by where they stand, not by program: both carry the
+          // ink's chunk since #1904. Only the ground past the edge has a
+          // vertex west of the map.
+          const westOfMap = (mesh: Mesh) => {
+            const at = mesh.geometry.getAttribute('position');
+            for (let v = 0; v < at.count; v++) if (at.getX(v) < 0) return true;
+            return false;
+          };
+          const past = grounds.find(westOfMap)!;
+          const map = grounds.find((m) => m !== past)!;
+          assert.ok(past !== undefined && !westOfMap(map));
           // Its silt runs on past the edge as the map's does at High, as
           // relief, and the chart does not: the ink's carrier draws no stroke
-          // (#1904).
+          // (#1904), since the chart ends at the rim.
           const pastKey = (past.material as Material).customProgramCacheKey();
           assert.ok(pastKey.includes('seabed-detail-5-relief'), pastKey);
+          assert.match(pastKey, /^survey-ink(-drawn)?-carrier:/);
           assert.ok(
             (map.material as Material).customProgramCacheKey().includes('seabed-detail-5-relief')
           );
