@@ -64,14 +64,24 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
   handed for acceptance are taken on a real GPU. A software rasteriser's frames may guide
   a round; they are labelled so and never offered for acceptance. Colour-vision palettes,
   reduced motion and the GPU station table run once, at promotion.
-- **The GPU run is one, at the end of #1637.** The owner set this in session on
-  20 November 2026, in place of a run after every increment. While #1637 is open a look
-  increment goes up and merges on a software rasteriser's frames, labelled so. Its
-  numbers stay TUNABLE and in development, and its issue closes when its pull request
-  merges. The frames for acceptance and gate 6's 8 ms are taken once, on the named GPU,
-  when #1637's design work is finished. One exception: an increment that adds a pass or
-  per-fragment work carries one unpaced, queued timing run from the named GPU in its
-  pull request. That run is a reading, not acceptance. Placement alone needs none.
+- **Every GPU run joins one collective issue.** The owner set this in session: on
+  20 November 2026, one run at the end of #1637 in place of a run after every increment,
+  and on 2 December 2026, every run after it, the timing runs included. The collective
+  issue is the open one labelled **`gpu-runs`**: #1637 until it closes. A look increment
+  goes up and merges on a software rasteriser's frames, labelled so. Its numbers stay
+  TUNABLE and in development, and its issue closes when its pull request merges. What it
+  owes the named GPU is a comment on the collective issue naming the pull request, the
+  run and its commands: frames for acceptance, gate 6's 8 ms, or the unpaced, queued
+  timing run an increment that adds a pass or per-fragment work owes. The pull request
+  says the run is owed there, never waits on it, and never lists it under
+  `## Open findings`. When no open issue carries the label, the first session at a
+  person's keyboard that owes a run files the next with them, labelled `gpu-runs` and
+  `needs-hardware` and assigned to the owner, and every run after it joins that one
+  until it closes. An unattended firing files none: it names the run in its pull request
+  and, on the run log's "Needs a person" line, asks for the next collective issue.
+  Whoever files it lists every run so named, and the firing's pull request still merges.
+  The owner takes a collective issue's runs together: #1637's when its design work is
+  finished. A timing run is a reading, not acceptance, and placement alone owes none.
 - **Low does not move.** Each increment shows the Low quality's frame unchanged at the
   same cameras, as its non-target control.
 - **A claim a script can measure carries the script.** Low's frame unchanged is a pixel
@@ -88,7 +98,7 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
   days later.
 - **Acceptance is the owner's.** No loop, critic or reading accepts a look. A round ends
   with its frames in the pull request, and the look is done when the owner says so: on
-  #1637 after its one GPU run, while that is open, and on the issue otherwise. A merge
+  the collective GPU issue when they take its runs, #1637's while that is open. A merge
   is not acceptance. Unattended, a session may build a look increment; it never accepts
   or promotes one.
 - **A look runs on the model it needs.** The owner set this in session on 25 November
@@ -165,7 +175,7 @@ doc; a passing critic says nothing about the build.
 | Simulation, missions, combat | The backend test file, run alone: `npm -w packages/backend exec -- node --import tsx --test test/<file>.test.ts` |
 | Anything rendered, HUD or world | A screenshot through [`run-game`](../run-game/SKILL.md), against a real match |
 | A look | "Look work" above: three frames beside the target frame, one clip, and Low's frame unchanged |
-| A shader on a material already drawn | Frames at `tools/render-stack/capture.mjs`' four cameras, on and off, and gate 6's queued `avgGpuMs` from an unpaced run on the named GPU |
+| A shader on a material already drawn | Frames at `tools/render-stack/capture.mjs`' four cameras, on and off, and gate 6's queued `avgGpuMs` from an unpaced run on the named GPU, owed on the collective GPU issue ("Look work") |
 | A screen, a panel, a control | Its frontend test, plus the accessibility path (`docs/ui-ux.md` §11) |
 | A hull, structure or prop | [`hull-intake`](../hull-intake/SKILL.md)'s bake and report; for an existing model, `node tools/hull-models/diff.mjs <slug>`, the lit sheet `node tools/hull-renders/inspect.mjs <slug> --before <base-sha>` and the sweep `node tools/hull-models/contacts.mjs <slug>` |
 | The mix | `tools/audio-meter` readings, taken at the bus |
@@ -241,8 +251,8 @@ Stop when **all** hold:
 - The change is still one instalment.
 - The verification pass has covered every edit made after the last verdict.
 - For look work, the round's frames stand beside the target frame in the pull request,
-  with the timing run if "Look work" asks one of this increment. The owner's acceptance
-  is not a criterion a loop can meet: stop there.
+  and what it owes the named GPU posted on the collective GPU issue ("Look work"). The
+  owner's acceptance is not a criterion a loop can meet: stop there.
 
 Do not run a round for polish. There is no score to maximise.
 

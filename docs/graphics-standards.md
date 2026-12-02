@@ -707,8 +707,11 @@ adds **zero steady-state draw calls or triangles**. ACES and environment samplin
 in existing material shaders; the PMREM bake does spend one-time GPU work at mount.
 Retain one filtered environment target below **1 MiB** per view and release the source
 texture, generator scratch and target at their respective lifecycle boundaries.
-Report material cost on the named GPU: zero extra draws does not mean zero GPU time. That
-report is the conn view's GPU time over every pass of its frame (the canvas render, the
+Report material cost on the named GPU: zero extra draws does not mean zero GPU time. A
+container has no GPU, so since 2 December 2026 the report is owed on one collective issue,
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) until it closes,
+then the open issue labelled `gpu-runs`, and the change merges without it. That report is
+the conn view's GPU time over every pass of its frame (the canvas render, the
 lamp halo's passes while it draws, and the chromatic split's), from a timer query (`EXT_disjoint_timer_query_webgl2`,
 which Edge exposes on the named GPU). It is read before and after the change at pixel ratio
 1 and 1.5: at the close, home, low (12°) and survey cameras of

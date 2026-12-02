@@ -189,6 +189,14 @@ for the freeze, with a comment saying so; a person applies it to reserve a call,
 other two are a person's to apply. Removing any of them puts the issue back in
 play on the next firing.
 
+**`gpu-runs`** marks the one collective issue that every run on the named GPU joins,
+since a container has none: #1637 until it closes. A pull request that owes a run, its
+frames or a timing run, comments it there and merges without it. When no open issue
+carries the label, the first session at a person's keyboard that owes a run files the
+next with them, with `needs-hardware`, assigned to the owner. An unattended firing files
+none: it asks a person in the run log to file the next one with its run, and whoever files
+it lists every run so named (`dev-loop`, "Look work").
+
 Two labels hand a person's wait to the loop, both added on 21 October (#1483).
 **`decision-proposed`** marks a small correctness call with its options and a
 recommendation posted: a reply decides it, and after 24 hours of silence the loop
