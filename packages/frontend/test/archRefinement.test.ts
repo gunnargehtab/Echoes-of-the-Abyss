@@ -74,6 +74,44 @@ function compiled(material: Material, lib: 'standard' | 'basic') {
   };
 }
 
+/** `source` with every `#include <chunk>` replaced by three's chunk, as the compiler sees it. */
+function expanded(source: string): string {
+  const include = /^[ \t]*#include <(\w+)>/gm;
+  let out = source;
+  while (include.test(out)) {
+    out = out.replace(include, (_, name: string) => ShaderChunk[name as keyof typeof ShaderChunk]);
+  }
+  return out;
+}
+
+const LOCAL = /[{}]|\b(?:float|int|bool|vec[234]|mat[34])\s+([A-Za-z_]\w*)\s*(?=[=;])/g;
+
+/**
+ * The locals of `main` a statement at `at` can read, by brace depth, and
+ * every local `main` declares anywhere up to `end`. Preprocessor branches are
+ * all read, which is the stricter way round for a scope.
+ */
+function mainLocals(source: string, at: number, end: number) {
+  const main = source.indexOf('void main() {');
+  const scopes: Set<string>[] = [];
+  const everywhere = new Set<string>();
+  let inScope = new Set<string>();
+  let taken = false;
+  for (const match of source.slice(main, end).matchAll(LOCAL)) {
+    if (!taken && main + match.index >= at) {
+      inScope = new Set(scopes.flatMap((scope) => [...scope]));
+      taken = true;
+    }
+    if (match[0] === '{') scopes.push(new Set());
+    else if (match[0] === '}') scopes.pop();
+    else {
+      scopes.at(-1)!.add(match[1]!);
+      everywhere.add(match[1]!);
+    }
+  }
+  return { inScope, everywhere };
+}
+
 describe('the landmark’s surface under the study (§11)', () => {
   it('lifts the brightest material to the 0.10 ceiling, keeps the ratios, and gives the frame its sheen', async () => {
     const study = buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate');
@@ -178,13 +216,50 @@ describe('the distance grade (§11)', () => {
     assert.ok(fog >= 0 && grade > fog, 'after the fog it extends');
     assert.ok(fragment.includes('gradeInk = ink;'), 'the ink’s weight is kept');
     assert.ok(fragment.includes('( 1.0 - gradeInk )'), 'and the grade takes only the ground');
-    assert.ok(ShaderChunk.fog_fragment.includes('waterAtFragment'), 'the water it mixes toward');
     // Nothing else is graded: a hull's material, a lamp's, the landmark's.
     assert.ok(!readsDistanceGrade(new MeshStandardMaterial()));
     // Compiled under its define, so the switch can compile it out (#1683).
     assert.ok(vertex.includes('#ifdef ARCH_GRADE\nvGradeRange'));
     assert.ok(fragment.includes('#if defined( USE_FOG ) && defined( ARCH_GRADE )'));
     assert.equal(ground.defines?.ARCH_GRADE, '');
+  });
+
+  it('reads no local of the fog chunk that has closed, and only attenuates under High’s sign', () => {
+    installWaterFog();
+    const ground = new MeshBasicMaterial();
+    installDistanceGrade(ground);
+    const source = expanded(compiled(ground, 'basic').fragment);
+    const start = source.indexOf('float gradeExtra');
+    // The block runs to the `#endif` that closes the grade's own `#if`.
+    let end = start;
+    for (let depth = 0; ;) {
+      const next = /^[ \t]*#(if|endif)/gm;
+      next.lastIndex = end + 1;
+      const directive = next.exec(source)!;
+      end = directive.index;
+      if (directive[1] === 'if') depth += 1;
+      else if (depth === 0) break;
+      else depth -= 1;
+    }
+    assert.ok(start >= 0 && end > start, 'the grade’s block is in the program');
+    const block = source.slice(start, end);
+    const { inScope, everywhere } = mainLocals(source, start, end);
+    // The control: the fog's factor is main's own, and the chunk's water
+    // colour is a local of its Low half, which has closed by here.
+    assert.ok(inScope.has('fogFactor'));
+    assert.ok(everywhere.has('waterAtFragment') && !inScope.has('waterAtFragment'));
+    const own = mainLocals(source, end, end).everywhere;
+    for (const [name] of block.matchAll(/\b[A-Za-z_]\w*\b/g)) {
+      if (!everywhere.has(name)) continue; // a builtin, a uniform, a function
+      const declaredInBlock =
+        own.has(name) && !mainLocals(source, start, start).everywhere.has(name);
+      assert.ok(inScope.has(name) || declaredInBlock, `${name} is out of scope at the grade`);
+    }
+    // Under High the chunk only takes light away, and so does the grade.
+    const high = block.slice(block.indexOf('fogColor.r < 0.0'), block.indexOf('} else {'));
+    assert.ok(high.includes('gl_FragColor.rgb *= 1.0 - gradeMix;'));
+    assert.ok(high.includes('gl_FragColor.a *= 1.0 - gradeMix;'));
+    assert.ok(!high.includes('mix('), 'no water is mixed in where the composite adds it');
   });
 
   it('compiles out of every graded material with the switch off, and back in', () => {

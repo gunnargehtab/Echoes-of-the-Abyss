@@ -237,6 +237,7 @@ side.
 | Lock ceiling | +66 m | 1,300 m |
 | Thermocline | +88 m | 1,200 m; never drawn as a line in the water, and since #1988 not on the ground |
 | Hung fittings' lowest point | at least +60 m | 27 m over the seated flight |
+| Springing | +55 to +65 m | The pointed soffit's foot on each pier's inner face (§11, 2 December), at least 22 m over the seated flight |
 | Crown soffit | at least +110 m | Clears the seated flight by 77 m |
 | Top | +150 m | Within 4 m of the Descent's 900 m lip (+154), two rows north |
 | Lock roof, and the span after 10:40 | about +310 m | The rock top, at 190 m depth |
@@ -536,6 +537,22 @@ drums 1 and 0 13–18 rows each at 20–29 against the floor's 17.2, and their l
 | --- | --- | --- |
 | "The drum bands" | Each visible mass, at least 2 px tall over the court floor, drum 2 excepted as hidden by the proud capital; the alternatives were each lit ledge as a 2 px band, which the east pier fails, or an open finding | **As recommended** |
 
+### Decision of 2 December
+
+The owner read #1683's frames and asked whether an arch would not be pointed. As built the
+soffit rose 20 m across the 370 m opening, from 110 m at the piers to 130 m at the crown. At
+L that drew as a lintel, and at H the deck hid it: a slab on two posts. A pointed arch of
+classic proportion would rise about 320 m on that opening, against §6's 150 m top, and a rank
+of narrower bays would stand piers in the opening §6 keeps clear.
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| The opening's profile | Pointed, inside §6: the soffit springs from the piers' inner faces at about +60 m and rises in two arcs to a point at +130 m, three and a half times the rise, with the ribs following it; the alternatives were a round segmental curve at the same heights, which reads as a bridge, or the profile as built | **As recommended** |
+
+"Pointed opening" below carries it. The acceptance at the opening keeps its windows and
+criteria. Its readings of 30 October were taken on the earlier shape, and on an earlier
+renderer, so they are re-read on this one before any is quoted again.
+
 ### Permitted changes and their bounds
 
 Every change holds behind the study's flag, on the prologue's look (§7, "Isolation").
@@ -550,12 +567,15 @@ Every change holds behind the study's flag, on the prologue's look (§7, "Isolat
 | Drum setbacks | On the piers' south faces only: drum 0 stays at Z +76, so the lamps on it do not move; drums 1 and 2 each step back 5–6 m from the one below, from 1.5 m, and the capital stands proud again at about Z +75. Each drum's core steps back with it, so the cladding stays 8–11 m thick, the fallen-cladding recesses keep their depth and the ribs follow the core. The east and west faces stay, so §6's 370 m opening holds |
 | Ribs | At most 8 m deep, from 3.5 m, inside a recess at most 12 m deep, from 7 m, whose back moves with the span face. A rib is never proud of the face around its recess: its depth and its stand-off together are at most that recess's depth |
 | Drifts | Five or six on the deck's ledges, from twelve, on ridged plans; silt stays banked in recesses and at foundations |
+| Pointed opening | The span's soffit and its bearings alone (2 December). It springs from each pier's inner face, X ±185, between +55 and +65 m, and rises all the way, with no level run and no dip, to a point at X 0 between +130 and +135 m, where the two sides meet at an angle and not a tangent. The opening stays 370 m clear at and below the springing. Past each springing the haunch bears level at the springing's height up to 6 m into the pier, behind the drums' inner faces, which stand 3.5 to 5 m back from X ±185; under the capital the bearing's north side turns in from the span's north face, so that past each drum's face it lies inside that drum's core, the cut north corner included; "no level run" binds between the springings. The haunches under the old soffit are the span's own masonry and frame, in its materials, between the span's north face and its south face; the piers' south faces stay proud of them. The piers, drums, capitals, plan, deck and +150 m top do not move, and no fitting, lamp or material is added. The hung fittings still end at least +60 m up |
 
-The shape changes sit inside §6's plan and levels and
+The 29 October shape changes sit inside §6's plan and levels and
 [Block 4b](asset-prompts-3d.md#block-4b--public-landmarks-authored-no-faction-no-sig)'s
-text, so neither is amended. The ruined state, the lamps, the node names and gate 6's
+text as they stood, so neither was amended for them. The pointed opening adds §6's springing
+row and Block 4b's sentence on the profile. The ruined state, the lamps, the node names and gate 6's
 study line, four calls and 12,000 triangles a state, are unchanged: the model was 2,412
-triangles intact and 732 ruined before the refinement, and is 2,626 and 732 after it (#1683).
+triangles intact and 732 ruined before the refinement, 2,626 and 732 after the 29 October
+changes, and is 2,698 and 732 with the pointed opening (#1683).
 The author builds them; intake and the hull reviewer grade them before the integrated loop
 critic does.
 
@@ -625,6 +645,9 @@ written decision (§5).
 
 On 30 October, with round 3's critic leaving "H, masses"'s band clause open, the owner granted
 a fourth and a fifth round of #1683 for that clause alone. Reaching the fifth is a stall as above.
+
+Round 4 closed that clause, and the fifth was not run. On 2 December the owner granted #1683
+three more rounds, with no clause named. Reaching the third of them is a stall as above.
 
 ## Related
 

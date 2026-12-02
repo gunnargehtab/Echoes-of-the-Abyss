@@ -2695,14 +2695,22 @@ landmark in two states sharing one origin, the seabed floor at its anchor.
 X runs east along the span, Y is up, and +Z faces south toward the court.
 
 INTACT: a monumental civic arch 570 m wide and 160 m deep on two piers,
-100 m wide each, with a clear opening of 370 m between them. The
+100 m wide each, with a clear opening of 370 m between them. The opening
+is pointed: its soffit springs from each pier's inner face 60 m up and
+rises all the way, with no level run and no dip, to a point 130 m up on
+the centreline. Each side is one arc of 570 m radius struck from below
+the springing line, so the two meet at the point at an angle of about
+158 degrees, not a tangent. The opening is 370 m clear at and below the
+springing; the haunches are the span's own masonry and frame, behind the
+piers' south faces, and where the cladding has fallen the ribs run down
+to the soffit and follow it, lengthening toward the springing. The
 underside of the crown is at least 110 m up and the top 150 m. Integral
 foundations reach 30 m below the origin, stepped and silted. The span is
 heavy masonry in dressed courses (stone_dark). Along its south face,
 where the cladding has fallen, a rank of exposed structural ribs and the
 frame behind them (structure_rib), carried down into the piers: the
-ribs are the construction, not a second decorative frame. At the
-springing, the broken fittings of a transit line run along the south
+ribs are the construction, not a second decorative frame. On the capitals,
+110 m up, the broken fittings of a transit line run along the south
 face: a rail bed, brackets, a torn catenary. Up to six fittings hang from
 the soffit and the rail on cables, each ending at least 60 m above the
 origin. Silt (silt_drift) lies in the recesses, along the ledges and

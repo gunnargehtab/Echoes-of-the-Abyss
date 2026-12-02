@@ -63,12 +63,13 @@
  *
  * INTACT (`state_intact`), §6's plan X ±285, Z ±80; levels in the table.
  * #1683 reshaped it inside §11's "Permitted changes and their bounds" —
- * proud piers, drum setbacks, deeper ribs, fewer drifts — and the figures
- * here are the ones the script measures after the build:
+ * proud piers, drum setbacks, deeper ribs, fewer drifts, and on 2 December
+ * a pointed opening — and the figures here are the ones the script
+ * measures after the build:
  * - Two piers, `pier_e_*` and `pier_w_*`, 100 m wide (X ±185 to ±285) and
  *   160 m deep at the plinth. Each is a plinth (y 0–12), three drums
- *   (12–45, 45–80, 80–100) and a capital (100–110, Z ±75) the span springs
- *   from. A drum's north and X faces step in 1.5 m from the one below; its
+ *   (12–45, 45–80, 80–100) and a capital (100–110, Z ±75) the span lies
+ *   on. A drum's north and X faces step in 1.5 m from the one below; its
  *   south face steps back 5.5 m: drum 0 at Z 76, where the lamps are, drum
  *   1 at 70.5, drum 2 at 65, and the capital stands 10 m proud of drum 2 at
  *   75. A drum is a core whose south face is at Z 65, 60 and 55 under
@@ -78,17 +79,42 @@
  *   the west from 45 to 100 over X −255 to −205. Foundations in three
  *   steps from y −30 to 0, the outer X face flush with the plan at ±285
  *   and each step 2 m wider toward the opening.
- * - The span, `span`: one loft of fourteen-cornered sections along X, Z
+ * - The span, `span`: one loft of sixteen-cornered sections along X (two
+ *   of the corners a knee folded away everywhere but at the bearings), Z
  *   −72 to +45, so the piers' south faces stand 30 m proud of it and the
- *   capitals carry a 30 m ledge in front of it. Its soffit is 110 at the
- *   springing over each pier and rises to 130 at the crown (110 + 20 (1 −
- *   (x/185)²), a polyline over 23 stations), under 20 m of masonry at the
- *   crown; the top is a deck at 150, 72 m wide and centred on the span
- *   (Z −49.5 to 22.5), with a 3 m step down to 21 m ledges at 147, and the
- *   course above 142 is set in 1.5 m. On the south face the section steps
- *   back 12 m where the cladding has fallen, to Z 33: X 60–270 up to y
- *   138, and X −160 to −110 up to 134. Anything seated on the soffit uses
- *   `loftSoffit`, the loft's own height between stations, not the curve's.
+ *   capitals carry a 30 m ledge in front of it. Over each pier its
+ *   underside is the capital's top, 110. Its opening is pointed (§11
+ *   "Pointed opening"): the soffit springs from each pier's inner face, X
+ *   ±185, at +60, 40 m under the capital, and rises all the way to a point
+ *   at +130 on X 0, under 20 m of masonry. The profile is
+ *   segmental-pointed: each side is one arc of 570 m radius, the arch's own
+ *   width, struck from 106.2 m beyond the centreline and 490 m under the
+ *   springing line (X ∓106.2, y −430.0), so the arcs leave the piers at
+ *   30.7° from level and their tangents meet at 158.5°. The loft is a
+ *   polyline on them, seven facets a side between stations at X 0, ±30,
+ *   ±60, ±81, ±110, ±135, ±160 and ±185 (27 stations in all, the steps
+ *   listed twice): the two facets at the point meet at 155.4°, the two at
+ *   the springings leave the piers at 29.3°, and no other station turns
+ *   more than 3.1°. Past each springing the soffit runs level 6 m into the
+ *   pier, to X ±191, and steps there to the 110, so the haunch meets the
+ *   inner faces of drums 1 and 2 (X ±188.5 and ±190) with no slot. Each
+ *   drum's north inner corner is cut back 10 m, so under the capital (up
+ *   to a knee at 105, inside it) the bearing's north side turns in, from
+ *   Z −72 at the springing to −58 at its end: it meets drum 1's inner face
+ *   at Z −63.83 and drum 2's at −60.33, south of their corners at −64.5
+ *   and −63, and past those faces every part of the bearing is inside a
+ *   drum's core, its end corners by 1.0 m at the least. On the south its
+ *   side stays the span's, Z 45 on the west and 33 in the east recess,
+ *   inside cores whose south faces are at 60 and 55. The haunches under
+ *   the old soffit (110 + 20 (1 − (x/185)²)) are this loft's own masonry,
+ *   Z −72 to +45, so every drum face stands at least 20 m south of them
+ *   and the capitals 30. The top is a deck at 150, 72 m wide and centred on the
+ *   span (Z −49.5 to 22.5), with a 3 m step down to 21 m ledges at 147, and
+ *   the course above 142 is set in 1.5 m. On the south face the section
+ *   steps back 12 m where the cladding has fallen, to Z 33, from the soffit
+ *   up: X 60–270 to y 138, and X −160 to −110 to 134. Anything seated on
+ *   the soffit uses `loftSoffit`, the loft's own height between stations,
+ *   not the curve's.
  * - The frame, `rib_*` and `girt_*` (structure_rib): ribs 3 wide and 8 m
  *   deep, standing 1.5 m proud of their recess's back, so 9.5 m in a 12 m
  *   recess on the span and in the drums' 11, 10.5 and 10: no rib is proud
@@ -97,29 +123,37 @@
  *   recess are stepped columns, one segment a drum at that drum's back
  *   from y 20 to 100 and one from the capital's top (110) to 138 at the
  *   span's back, so a pier rib stands on the drum below each segment and
- *   the capital reads as the course between the two frames; the rest run
- *   from the soffit to 138. Four more in the west patch and five stepped
- *   ones in the west pier's recess (45–100). Girts behind them at each
- *   recess's back.
- * - The transit line at the springing (structure_rib): the rail bed stops
- *   at the springing and sits on the capitals, so the intrados reads as an
- *   arc in elevation — `rail_w` and `rail_e`, a 6 m shelf at y 110–112.5
+ *   the capital reads as the course between the two frames; the one at
+ *   X 196 stands on the capital's top. The twelve from X 64 to 185 run
+ *   from the soffit to 138 and follow it, each foot cut between the loft's
+ *   heights at the rib's two edges: 113.4 at the lower corner at X 64 and
+ *   60.0 at 185, so the ribs are 24.6 m on the longer edge at the crown
+ *   end of the recess and 78.0 at the springing, and their feet draw the
+ *   intrados where the cladding has fallen. The one at 185 runs down the haunch's end to the
+ *   bearing, its east half in the capital's corner. Four more in the west
+ *   patch, from the soffit (77.2 to 92.8) to 134, and five stepped ones in
+ *   the west pier's recess (45–100). Girts behind them at each recess's
+ *   back.
+ * - The transit line on the capitals (structure_rib), 50 m over the
+ *   springing: the rail bed stops at the opening's edge and sits on the
+ *   capitals — `rail_w` and `rail_e`, a 6 m shelf at y 110–112.5
  *   and Z 70.5–76.5 along each capital's proud edge, overhanging its face
  *   at 75 by 1.5 m, over X ±185 to ±255; the west one's last 8 m tipped
  *   30° over the capital's edge (`rail_torn`, hinged where the capital's
  *   top meets its face, so its inner edge lifts to 112.25 and only the
  *   overhang drops, to 109.25 in front of the face; it ends 10 cm short
- *   of X −185 and nowhere enters the capital). It cannot droop over the
- *   opening as it did from y 123: the soffit rises from 110 at the
- *   springing. `bracket_*` are knees on the capitals' faces under the
+ *   of X −185, so none of it is over the opening, and nowhere enters the
+ *   capital). `bracket_*` are knees on the capitals' faces under the
  *   overhang; six `mast_*` stand on the shelves to 122.5. The catenary
  *   `wire_w` and `wire_e` run mast to mast over each pier and are torn at
- *   the springing: the west end hangs down in front of the capital's face
- *   to 104, south of the torn shelf, the east a stub past the opening's
- *   edge to 112.5 (1.6 m over the loft's soffit at X 182), each from its
- *   own weight; nothing crosses the opening unsupported. Only the six hung
- *   fittings hang below the soffit: four from it, inside Z −72..45, and
- *   two from the shelves' overhang at Z 75.75, each ending over +60.
+ *   the opening's edge: the west end hangs down in front of the capital's
+ *   face to 104, south of the torn shelf, the east a stub 3 m past the
+ *   opening's edge to 112.5 at Z 76, 31 m south of the span's face at
+ *   45, each from its own weight; nothing crosses the opening unsupported.
+ *   Only the hung fittings hang in the opening: four from the soffit,
+ *   inside Z −72..45, on cables of 20 to 50 m, ending at 68.0, 70.3, 77.8
+ *   and 65.2. Two more hang from the shelves' overhang at Z 75.75, over
+ *   the piers, to 62.0 and 61.8. All six end over +60.
  * - Silt (`silt_*`): wedges on the rail shelves, on the capitals (the
  *   east one in the span's recess among the ribs' feet), the course step,
  *   the recess floors and the plinth ledge, banked against the plinths and
@@ -162,7 +196,16 @@
  * built parts: the span's face south of +45, drum 0 off Z 76, a drum
  * stepped back other than 5–6 m from the one below or clad other than
  * 8–11 m, a rib vertex proud of the face around its recess, or other than
- * five or six drifts on the deck's ledges.
+ * five or six drifts on the deck's ledges; and on the pointed opening,
+ * read off the span's own buffer: a springing off X ±185 or outside
+ * +55..+65, a point off X 0 or outside +130..+135 or under less than 20 m
+ * of masonry, a step of the soffit that does not rise toward the point,
+ * two sides turning under 15° at the point or any other station turning
+ * over 6°, the span north of Z −72, or a pier face not south of the
+ * span's; and on the bearing, read off the same buffer: a soffit past a
+ * springing that is not one level run or runs over 6 m into the pier, a
+ * side of it meeting a drum's inner face outside that drum's core, or an
+ * end corner under half a metre inside a core it reaches.
  */
 import { THREE, add, faceted, exportGlb } from '../kit.mjs';
 import * as seabed from '../seabed.mjs';
@@ -377,10 +420,54 @@ const RECESS = 12;
 const SPAN_BACK = SPAN_S - RECESS;
 const RIB_D = 8;
 const RIB_OFF = 1.5;
-const SOFFIT_PIER = 110;
-const CROWN_RISE = 20; // the soffit's rise from the springing to the crown
+const SOFFIT_PIER = 110; // the span's underside over a pier: the capital's top
+// The opening is pointed (§11 "Pointed opening", 2 December): the soffit
+// springs from each pier's inner face, X ±185, at +60 and rises all the way
+// to a point at +130 on X 0. Segmental-pointed: each side is one arc of
+// ARC_R through its springing and the point, struck from below the
+// springing line and beyond the centreline, so it leaves the pier at an
+// angle and is still climbing when it meets the other. The rise, 70 m, is
+// under half the 185 m half-span, so two arcs tangent to the piers' faces
+// would have to pass over the point and come down to it. A four-centred
+// profile can spring tangent, but one that keeps a point (30 m haunch arcs
+// turned through 70°, the sides meeting at 163°) spends 28 m of the rise
+// inside 20 m of each pier and runs the other 165 m a side within 4.3 m of
+// a straight rake: a lintel with rounded corners at the opening's
+// distance. ARC_R is the arch's own 570 m width.
+const HALF_OPENING = 185;
+const SPRING_Y = 60;
+const APEX_Y = 130;
+const ARC_R = 570;
+const ARC = (() => {
+  const rise = APEX_Y - SPRING_Y;
+  const half = Math.hypot(HALF_OPENING, rise) / 2;
+  const q = Math.sqrt(ARC_R ** 2 - half ** 2);
+  // The east arc's centre: from the chord's middle, square to it, down and west.
+  return {
+    x: HALF_OPENING / 2 - (q * rise) / (2 * half),
+    y: (SPRING_Y + APEX_Y) / 2 - (q * HALF_OPENING) / (2 * half),
+  };
+})();
+if (ARC.x >= 0 || ARC.y >= SPRING_Y)
+  throw new Error('env_ruin_transit_arch: an arc centre on or over the springing line');
 const soffit = (x) =>
-  Math.abs(x) >= 185 ? SOFFIT_PIER : SOFFIT_PIER + CROWN_RISE * (1 - (x / 185) ** 2);
+  Math.abs(x) > HALF_OPENING
+    ? SOFFIT_PIER
+    : ARC.y + Math.sqrt(ARC_R ** 2 - (Math.abs(x) - ARC.x) ** 2);
+// The span bears on each pier below its capital: past the springing the
+// soffit runs level 6 m into the pier, 2.5 m past drum 1's inner face at
+// X 188.5 and 1 m past drum 2's at 190, so no slot is left between the
+// haunch and those faces. Each drum's north inner corner is cut back 10 m
+// (`coreRing`), from (188.5, −64.5) and from (190, −63), and a bearing as
+// deep as the span would stand out of both cuts north of them, its end
+// face bare. So under the capital the bearing's north side turns in: from
+// the span's face, Z −72, at the springing to BEAR_N at its end, meeting
+// drum 1's inner face at Z −63.83 and drum 2's at −60.33, south of both
+// corners. The section carries a knee for it, KNEE up, inside the
+// capital's 100–110: above the knee the north face stays at −72.
+const BEARING = 6;
+const BEAR_N = -58;
+const KNEE = 105;
 
 // --- the piers -------------------------------------------------------------
 // A pier is built at its east station and mirrored in X for the west by
@@ -475,7 +562,7 @@ function pier(tag, sideX, recess) {
     );
     if (clad.length) solid(intact, `pier_${tag}_clad_${i}`, stone, clad);
   });
-  // The capital the span springs from.
+  // The capital the span lies on; the opening's soffit springs 40 m under it.
   solid(
     intact,
     `pier_${tag}_capital`,
@@ -514,41 +601,52 @@ pier('w', -1, (i, d) => {
 });
 
 // --- the span ----------------------------------------------------------------
-// Stations (x, recess depth, recess top); a step station is listed twice.
-// The soffit is a polyline between them, so anything hung from it is
-// seated on `loftSoffit`, the loft's own height, not the curve's.
+// Stations (x, recess depth, recess top, and where they are not the
+// profile's the soffit `s`, the north edge under the knee `n` and the
+// knee's height `k`); a step station is listed twice. The knee is folded
+// onto the soffit's north corner at every station but the springings and
+// the bearings' ends, so it adds a face only there. The soffit is a polyline
+// between them, so anything hung from it is seated on `loftSoffit`, the
+// loft's own height, not the curve's. X 0 is a station, so the point is a
+// vertex of the loft, and no station but the springing's lies inside a
+// rib's 3 m (±81 was ±85, under the rib at 86), so a rib's foot, cut
+// between the loft's heights at its two edges, lies on one facet.
+const PIER_BEAR = HALF_OPENING + BEARING;
 const STATIONS = [
   [-285, 0, 138],
-  [-185, 0, 138],
+  [-PIER_BEAR, 0, 138, { n: BEAR_N }],
+  [-PIER_BEAR, 0, 138, { s: SPRING_Y, n: BEAR_N, k: KNEE }],
+  [-185, 0, 138, { k: KNEE }],
   [-160, 0, 134],
   [-160, RECESS, 134],
   [-135, RECESS, 134],
   [-110, RECESS, 134],
   [-110, 0, 134],
-  [-85, 0, 138],
+  [-81, 0, 138],
   [-60, 0, 138],
   [-30, 0, 138],
   [0, 0, 138],
   [30, 0, 138],
   [60, 0, 138],
   [60, RECESS, 138],
-  [85, RECESS, 138],
+  [81, RECESS, 138],
   [110, RECESS, 138],
   [135, RECESS, 138],
   [160, RECESS, 138],
-  [185, RECESS, 138],
+  [185, RECESS, 138, { k: KNEE }],
+  [PIER_BEAR, RECESS, 138, { s: SPRING_Y, n: BEAR_N, k: KNEE }],
+  [PIER_BEAR, RECESS, 138, { n: BEAR_N }],
   [230, RECESS, 138],
   [270, RECESS, 138],
   [270, 0, 138],
   [285, 0, 138],
-];
+].map(([x, d, t, { s = soffit(x), n = SPAN_N, k = s } = {}]) => [x, d, t, s, n, k]);
 function loftSoffit(x) {
-  const xs = STATIONS.map(([sx]) => sx);
   let i = 0;
-  while (i + 1 < xs.length && xs[i + 1] < x) i++;
-  const [x0, x1] = [xs[i], xs[i + 1]];
+  while (i + 2 < STATIONS.length && STATIONS[i + 1][0] < x) i++;
+  const [[x0, , , s0], [x1, , , s1]] = [STATIONS[i], STATIONS[i + 1]];
   const u = x1 === x0 ? 0 : (x - x0) / (x1 - x0);
-  return soffit(x0) * (1 - u) + soffit(x1) * u;
+  return s0 * (1 - u) + s1 * u;
 }
 // The top is two levels: a deck at 150, 72 m wide and centred on the span
 // (Z −49.5 to +22.5), and ledges at 147, 21 m wide each side, to the
@@ -556,10 +654,9 @@ function loftSoffit(x) {
 const DECK_N = (SPAN_N + SPAN_S) / 2 - 36;
 const DECK_S = (SPAN_N + SPAN_S) / 2 + 36;
 const LEDGE = 147;
-function spanRing([x, d, t]) {
-  const s = soffit(x);
+function spanRing([x, d, t, s, n, k]) {
   return [
-    [SPAN_N, s],
+    [n, s],
     [SPAN_S - d, s],
     [SPAN_S - d, t],
     [SPAN_S, t],
@@ -573,6 +670,8 @@ function spanRing([x, d, t]) {
     [SPAN_N + 1.5, LEDGE],
     [SPAN_N + 1.5, COURSE],
     [SPAN_N, COURSE],
+    [SPAN_N, k],
+    [n, k],
   ].map(([z, y]) => [x, y, z]);
 }
 solid(intact, 'span', stone, oriented(loft(STATIONS.map(spanRing)), { convex: false }));
@@ -586,28 +685,50 @@ const RIB_W = 3.0;
 const RIB_PITCH = 11;
 const ribZ = (back) => [back + RIB_OFF, back + RIB_OFF + RIB_D];
 let ribN = 0;
-/** A rib from segments of `[y0, y1, back]`, one part. */
+/**
+ * A rib from segments of `[y0, y1, back]`, one part. A `y0` given as a pair
+ * is a foot cut to the soffit: its height at the rib's west edge and at its
+ * east.
+ */
 function ribAt(x, segments) {
+  const [xw, xe] = [x - RIB_W / 2, x + RIB_W / 2];
   solid(
     intact,
     `rib_${ribN++}`,
     rib,
-    segments.map(([y0, y1, back]) => slab([x - RIB_W / 2, x + RIB_W / 2], [y0, y1], ribZ(back)))
+    segments.map(([y0, y1, back]) => {
+      if (!Array.isArray(y0)) return slab([xw, xe], [y0, y1], ribZ(back));
+      const section = (z) => [
+        [xw, y0[0], z],
+        [xe, y0[1], z],
+        [xe, y1, z],
+        [xw, y1, z],
+      ];
+      return oriented(loft(ribZ(back).map(section)));
+    })
   );
 }
 /** The drum segments of a pier rib from `y0` up to the capital. */
 const drumSegments = (y0) =>
   DRUMS.filter((d) => d.y[1] > y0).map((d) => [Math.max(y0, d.y[0]), d.y[1], d.back]);
-// A rib from the soffit starts at the higher of the loft's two heights
-// across its own width, since the soffit rises toward the crown.
-const springing = (x) => Math.max(loftSoffit(x - RIB_W / 2), loftSoffit(x + RIB_W / 2));
+// A rib from the soffit follows it: its foot is cut between the loft's
+// heights at its two edges, so the rank's feet draw the intrados on the
+// south face where the cladding has fallen and none stands under it. The
+// two over the east capital (185 and 196) straddle or clear the springing:
+// the first runs down the haunch's end to the bearing, its east half in
+// the capital's corner; the second stands on the capital's top, as it did.
+const foot = (x) => [loftSoffit(x - RIB_W / 2), loftSoffit(x + RIB_W / 2)];
 const RIBS_E = Array.from({ length: 19 }, (_, k) => 64 + RIB_PITCH * k); // 64 … 262
 for (const x of RIBS_E)
   ribAt(
     x,
-    x >= 200 ? [...drumSegments(20), [110, 138, SPAN_BACK]] : [[springing(x), 138, SPAN_BACK]]
+    x >= 200
+      ? [...drumSegments(20), [110, 138, SPAN_BACK]]
+      : x - RIB_W / 2 > PIER_BEAR
+        ? [[SOFFIT_PIER, 138, SPAN_BACK]]
+        : [[foot(x), 138, SPAN_BACK]]
   );
-for (const x of [-152, -141, -130, -119]) ribAt(x, [[springing(x), 134, SPAN_BACK]]);
+for (const x of [-152, -141, -130, -119]) ribAt(x, [[foot(x), 134, SPAN_BACK]]);
 for (const x of [-250, -240, -230, -220, -210]) ribAt(x, drumSegments(45));
 const girtZ = (back) => [back, back + RIB_OFF];
 solid(intact, 'girt_0', rib, slab([60, 270], [133, 135.5], girtZ(SPAN_BACK)));
@@ -615,14 +736,14 @@ solid(intact, 'girt_1', rib, slab([200, 270], [58, 60.5], girtZ(DRUMS[1].back)))
 solid(intact, 'girt_2', rib, slab([-160, -110], [129, 131.5], girtZ(SPAN_BACK)));
 solid(intact, 'girt_3', rib, slab([-255, -205], [70, 72.5], girtZ(DRUMS[1].back)));
 
-// --- the transit line at the springing ----------------------------------------
-// The rail bed stops at the springing and sits on the capitals (§11 "Proud
-// piers": "the rail bed, brackets and catenary move with the face or onto
-// the capitals"): a 6 m shelf at y 110–112.5 along each capital's proud
-// south edge, Z 70.5–76.5, overhanging the capital's face at 75 by 1.5 m,
-// so two hung fittings have an underside to hang from. It runs over each
-// pier (X ±185 to ±255) and stops at the opening's edge, so the intrados
-// reads as an arc.
+// --- the transit line on the capitals -----------------------------------------
+// The rail bed sits on the capitals (§11 "Proud piers": "the rail bed,
+// brackets and catenary move with the face or onto the capitals"): a 6 m
+// shelf at y 110–112.5 along each capital's proud south edge, Z 70.5–76.5,
+// overhanging the capital's face at 75 by 1.5 m, so two hung fittings have
+// an underside to hang from. It runs over each pier (X ±185 to ±255) and
+// stops at the opening's edge, 50 m over the springing since the opening
+// became pointed, so nothing of the line crosses the arch.
 const RAIL_Y = [110, 112.5];
 const RAIL_Z = [70.5, 76.5];
 const CAPITAL_FACE = 75;
@@ -634,9 +755,8 @@ solid(intact, 'rail_e', rib, slab([185, 255], RAIL_Y, RAIL_Z));
 // capital, so nothing at Z ≤ 75 is under y 110 and the part cannot enter
 // the capital; only the 1.5 m overhang drops, to 109.25 in front of the
 // face. It ends 10 cm short of X −185, off the plane of the capital's east
-// face. It cannot droop over the opening as it did at y 120: the loft's
-// soffit rises from 110 at the springing, and only the six hung fittings
-// hang below it.
+// face, so none of it is over the opening, where only the hung fittings
+// hang.
 const TIP = Math.PI / 6;
 const tipped = ([y, z]) => {
   const dz = z - CAPITAL_FACE;
@@ -680,8 +800,8 @@ BRACKETS.forEach((x, i) =>
   )
 );
 // Catenary masts on the shelves and the wire between them, torn at the
-// springing on both sides: the west wire's end hangs down in front of the
-// capital's face, the east a stub past the opening's edge.
+// opening's edge on both sides: the west wire's end hangs down in front of
+// the capital's face, the east a stub past the opening's edge.
 const MAST_X = [-250, -220, -196, 190, 220, 250];
 const MAST_TOP = 122.5;
 const WIRE_Z = 73.5;
@@ -706,9 +826,9 @@ const wireW = [
   [-187, 114, 78.6],
   [-185.5, 104, 79],
 ];
-// The east wire is torn at its springing too: from the last mast a stub
-// hangs past the opening's edge from its own weight, 1.6 m over the loft's
-// soffit (110.6 at X 182), and nothing crosses the opening unsupported.
+// The east wire is torn at the opening's edge too: from the last mast a
+// stub hangs 3 m past it from its own weight, at Z 76, 31 m south of the
+// span's face at 45, and nothing crosses the opening unsupported.
 const wireE = [
   ...catenary(250, 220, 1.5),
   ...catenary(220, 190, 1.5).slice(1),
@@ -726,16 +846,19 @@ solid(intact, 'wire_e', rib, tube(wireE, 0.3));
 // pivot on the shelf's overhanging underside at Z 75.75, clear of the
 // capital's face at 75 and of every drum's face below it. The two rail
 // hangs are shorter than they were from y 123, so each still ends over
-// +60. Lowest points are measured and reported after the build.
+// +60. The four soffit hangs keep their X and Z under the pointed soffit,
+// which is 6 to 28 m lower over them than the old one, and each cable is
+// shortened by about that, so every fitting hangs within half a metre of
+// where it hung. Lowest points are measured and reported after the build.
 const SINK = 0.4;
 const RAIL_HANG_Z = (CAPITAL_FACE + RAIL_Z[1]) / 2;
 const HANGS = [
   // [name, pivot, cable length, fitting]
-  ['hang_0', [-120, loftSoffit(-120), 25], 48, 'frame'],
-  ['hang_1', [-30, loftSoffit(-30), 5], 56, 'rail'],
-  ['hang_2', [75, loftSoffit(75), 28], 40, 'standard'],
+  ['hang_0', [-120, loftSoffit(-120), 25], 20, 'frame'],
+  ['hang_1', [-30, loftSoffit(-30), 5], 50, 'rail'],
+  ['hang_2', [75, loftSoffit(75), 28], 24, 'standard'],
   ['hang_3', [-230, RAIL_Y[0], RAIL_HANG_Z], 43, 'frame'],
-  ['hang_4', [40, loftSoffit(40), 18], 58, 'drum'],
+  ['hang_4', [40, loftSoffit(40), 18], 50, 'drum'],
   ['hang_5', [230, RAIL_Y[0], RAIL_HANG_Z], 45, 'rail'],
 ];
 const FITTINGS = {
@@ -1304,10 +1427,6 @@ for (let i = 0; i < lampAt.length; i++)
   for (let j = i + 1; j < lampAt.length; j++)
     lampGap = Math.min(lampGap, v3(lampAt[i]).distanceTo(v3(lampAt[j])));
 if (lampGap < 40) fail(`two lamps ${lampGap.toFixed(1)} m apart`);
-const soffitMin = Math.min(...STATIONS.map(([x]) => soffit(x)));
-const crownThick = TOP - soffit(0);
-if (soffitMin < SOFFIT_PIER - 1e-9 || crownThick < 20)
-  fail(`crown: soffit ${soffitMin}, ${crownThick} m thick`);
 
 // §11's bounds, read off the built parts rather than the constants: the
 // span's south face no further south than +45; drum 0's face at 76, each
@@ -1320,6 +1439,119 @@ const southFace = (name) => {
 };
 const spanFace = southFace('span');
 if (spanFace > 45 + 1e-6) fail(`span face at Z ${spanFace}, south of +45`);
+
+// §11 "Pointed opening", read off the span's own buffer: its underside at
+// each X it has vertices at, across the opening. The springing at X ±185
+// in +55..+65; the point at X 0 in +130..+135, under at least 20 m of
+// masonry; every step from a springing to the point a rise, so no level
+// run and no dip; and an angle at the point, the two facets that meet
+// there turning at least 15° where no other station of the loft turns as
+// much as 6° (a round crown would turn there as it does everywhere). The
+// haunches lie between the span's north face and its south, and every
+// drum face and the capital's stand south of that.
+const under = new Map();
+let spanNorth = Infinity;
+eachVertex(intact.getObjectByName('span'), (p) => {
+  spanNorth = Math.min(spanNorth, p.z);
+  if (Math.abs(p.x) > HALF_OPENING + 1e-6) return;
+  const x = +p.x.toFixed(3);
+  under.set(x, Math.min(under.get(x) ?? Infinity, p.y));
+});
+const intrados = [...under].sort((a, b) => a[0] - b[0]);
+const springs = [intrados[0], intrados.at(-1)];
+for (const [x, y] of springs) {
+  if (Math.abs(Math.abs(x) - HALF_OPENING) > 1e-6) fail(`the soffit springs at X ${x}, not ±185`);
+  if (y < 55 || y > 65) fail(`the soffit springs at ${y.toFixed(2)} on X ${x}, outside +55..+65`);
+}
+const apexAt = intrados.findIndex(([x]) => x === 0);
+if (apexAt < 0) fail('the loft has no station at X 0, so no point');
+const apex = intrados[apexAt][1];
+if (apex < 130 - 1e-6 || apex > 135) fail(`the point at ${apex.toFixed(2)}, outside +130..+135`);
+const crownThick = TOP - apex;
+if (crownThick < 20 - 1e-6) fail(`${crownThick.toFixed(2)} m of masonry over the point, under 20`);
+const slopeDeg = [];
+for (let i = 0; i + 1 < intrados.length; i++) {
+  const [[x0, y0], [x1, y1]] = [intrados[i], intrados[i + 1]];
+  const rise = i < apexAt ? y1 - y0 : y0 - y1;
+  if (rise < 0.5) fail(`the soffit does not rise toward the point between X ${x0} and ${x1}`);
+  slopeDeg.push((Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI);
+}
+const turns = slopeDeg.slice(1).map((s, i) => slopeDeg[i] - s);
+const apexTurn = turns[apexAt - 1];
+const haunchTurn = Math.max(...turns.filter((_, i) => i !== apexAt - 1));
+if (apexTurn < 15 || haunchTurn > 6)
+  fail(
+    `the sides turn ${apexTurn.toFixed(1)}° at the point and up to ${haunchTurn.toFixed(1)}° elsewhere`
+  );
+const apexAngle = 180 - apexTurn;
+
+// The bearing, read off the span's buffer too: the soffit's corners at the
+// springing's height on each side, at the springing and at the bearing's
+// end. Level, no more than 6 m into the pier (§11), and buried: past each
+// drum's inner face the bearing's plan, from the springing's height to the
+// capital, lies inside that drum's core, cut corners included, and its end
+// corners at least half a metre inside, so no face of it stands out of a
+// drum (#1683's review: a bearing as deep as the span stood out of both
+// north cuts, its end face bare).
+const signedInside = (ring, [x, z]) => {
+  let area = 0;
+  ring.forEach(([ax, az], i) => {
+    const [bx, bz] = ring[(i + 1) % ring.length];
+    area += ax * bz - bx * az;
+  });
+  // The least distance to an edge's line, positive inside a convex ring.
+  return Math.min(
+    ...ring.map(([ax, az], i) => {
+      const [bx, bz] = ring[(i + 1) % ring.length];
+      const cross = (bx - ax) * (z - az) - (bz - az) * (x - ax);
+      return (Math.sign(area) * cross) / Math.hypot(bx - ax, bz - az);
+    })
+  );
+};
+const bearing = { e: null, w: null };
+for (const [tag, side] of [
+  ['e', 1],
+  ['w', -1],
+]) {
+  const at = { spring: [], end: [] };
+  let reach = 0;
+  eachVertex(intact.getObjectByName('span'), (p) => {
+    if (Math.abs(p.y - springs[0][1]) > 1e-6 || side * p.x < HALF_OPENING - 1e-6) return;
+    reach = Math.max(reach, side * p.x);
+    at[side * p.x < HALF_OPENING + 1e-6 ? 'spring' : 'end'].push([side * p.x, p.z]);
+  });
+  const ends = at.end.filter(([x]) => Math.abs(x - reach) < 1e-6);
+  if (at.end.length !== ends.length) fail(`pier_${tag}: the bearing's soffit is not one level run`);
+  const depth = reach - HALF_OPENING;
+  if (depth > 6 + 1e-6) fail(`pier_${tag}: the span bears ${depth} m into the pier, over 6`);
+  const north = (pts) => pts.reduce((a, b) => (b[1] < a[1] ? b : a));
+  const south = (pts) => pts.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const [n0, n1, s1] = [north(at.spring), north(ends), south(ends)];
+  let margin = Infinity;
+  const faces = [];
+  DRUMS.forEach((d, i) => {
+    if (d.y[1] <= springs[0][1] || d.x[0] >= reach) return;
+    const core = coreRing(d.x, d.zn, d.back);
+    const u = (d.x[0] - n0[0]) / (n1[0] - n0[0]);
+    const onFace = [d.x[0], n0[1] + (n1[1] - n0[1]) * u];
+    faces.push(+onFace[1].toFixed(2));
+    for (const q of [onFace, [d.x[0], s1[1]]])
+      if (signedInside(core, q) < -1e-6)
+        fail(`pier_${tag}: the bearing meets drum ${i}'s face outside it, at Z ${q[1].toFixed(2)}`);
+    for (const q of [n1, s1]) {
+      const m = signedInside(core, q);
+      margin = Math.min(margin, m);
+      if (m < 0.5)
+        fail(
+          `pier_${tag}: the bearing's end at Z ${q[1].toFixed(2)} is ${m.toFixed(2)} m inside drum ${i}, under 0.5`
+        );
+    }
+  });
+  if (!faces.length) fail(`pier_${tag}: the bearing reaches no drum`);
+  bearing[tag] = { depth, north: [n0[1], n1[1]], south: s1[1], faces, margin };
+}
+const springSlope = [slopeDeg[0], -slopeDeg.at(-1)];
+if (spanNorth < SPAN_N - 1e-6) fail(`span north face at Z ${spanNorth}, north of ${SPAN_N}`);
 const drumFaces = { e: [], w: [] };
 for (const tag of ['e', 'w'])
   DRUMS.forEach((d, i) => {
@@ -1334,19 +1566,34 @@ for (const tag of ['e', 'w'])
     }
   });
 const capitalFace = southFace('pier_e_capital');
+const proud = Math.min(capitalFace, ...drumFaces.e, ...drumFaces.w) - spanFace;
+if (proud <= 0) fail(`a pier face ${-proud} m behind the span's`);
 const recessDepths = [RECESS, ...DRUMS.map((d) => d.zs - d.back)];
 if (RIB_D > 8 || Math.min(...recessDepths) < RIB_OFF + RIB_D)
   fail(
     `ribs ${RIB_D} m deep, ${RIB_OFF} m off the back, in a ${Math.min(...recessDepths)} m recess`
   );
-const faceAround = (y) =>
-  y >= 110 - 1e-6 ? SPAN_S : DRUMS.find((d) => y >= d.y[0] - 1e-6 && y <= d.y[1] + 1e-6).zs;
+// A rib over the opening or the bearing stands in the span's recess at
+// every height, since the haunch is the span's; one over a pier stands in
+// the span's above the capital and in a drum's below it.
+const faceAround = (x, y) =>
+  y >= SOFFIT_PIER - 1e-6 || Math.abs(x) <= PIER_BEAR
+    ? SPAN_S
+    : DRUMS.find((d) => y >= d.y[0] - 1e-6 && y <= d.y[1] + 1e-6).zs;
 intact.traverse((o) => {
   if (!o.isMesh || !/^rib_\d+$/.test(o.name)) return;
   eachVertex(o, (p) => {
-    if (p.z > faceAround(p.y) + 1e-6)
+    if (p.z > faceAround(p.x, p.y) + 1e-6)
       fail(`${o.name} is proud of the face at (${p.x}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`);
   });
+});
+// The ribs that stand on the soffit, each from its foot's lower corner to its top.
+const soffitRibs = [];
+intact.traverse((o) => {
+  if (!o.isMesh || !/^rib_\d+$/.test(o.name)) return;
+  const b = worldBox(o);
+  if (b.min.x < PIER_BEAR && b.max.x > -PIER_BEAR)
+    soffitRibs.push(`${o.name} ${b.min.y.toFixed(1)}..${b.max.y.toFixed(0)}`);
 });
 const deckDrifts = [];
 intact.traverse((o) => {
@@ -1395,15 +1642,35 @@ console.log(
 );
 if (process.argv.includes('--report')) {
   console.log(
-    `  soffit: ${soffitMin.toFixed(1)} at the springing, ${soffit(0).toFixed(1)} at the crown ` +
-      `(${crownThick} m of masonry under the top ${TOP}); foundations ${box.min.y.toFixed(1)}`
+    `  soffit: springs at ${springs.map(([x, y]) => `${y.toFixed(2)} on X ${x}`).join(' and ')}, ` +
+      `the point ${apex.toFixed(2)} on X 0 (${crownThick.toFixed(2)} m of masonry under the top ${TOP}); ` +
+      `foundations ${box.min.y.toFixed(1)}`
   );
+  console.log(
+    `  profile: two arcs of ${ARC_R} m, centres (±${(-ARC.x).toFixed(1)}, ${ARC.y.toFixed(1)}) across the centreline; ` +
+      `the loft's facets meet at ${apexAngle.toFixed(1)}° at the point, ` +
+      `leave the piers at ${springSlope.map((d) => d.toFixed(1)).join('° and ')}° from level, ` +
+      `and turn at most ${haunchTurn.toFixed(1)}° at any other station`
+  );
+  console.log(
+    `  intrados: ${intrados.map(([x, y]) => `${x}:${y.toFixed(1)}`).join(' ')}; ` +
+      `span Z ${spanNorth}..${spanFace}, piers ${proud} m proud at the least`
+  );
+  for (const tag of ['e', 'w']) {
+    const b = bearing[tag];
+    console.log(
+      `  bearing ${tag}: level ${b.depth} m into the pier; its north side from Z ${b.north[0]} at the springing ` +
+        `to ${b.north[1]} at its end, meeting the drums' inner faces at Z ${b.faces.join(' and ')}; ` +
+        `south side Z ${b.south}; end corners ${b.margin.toFixed(2)} m inside the drums' cores at the least`
+    );
+  }
   console.log(
     `  span face Z ${spanFace}; drum faces e ${drumFaces.e.join('/')} w ${drumFaces.w.join('/')}, ` +
       `capital ${capitalFace}; ribs ${RIB_D} m deep, ${RIB_OFF} m off the back, ` +
       `recesses ${recessDepths.join('/')} m (span, drums 0–2); ` +
       `deck drifts ${deckDrifts.length} (${deckDrifts.join(', ')})`
   );
+  console.log(`  ribs on the soffit: ${soffitRibs.join(', ')}`);
   lampAt.forEach(([x, y, z], i) =>
     console.log(`  lamp_${i}: x ${x} y ${y} z ${z.toFixed(2)} (glass ${GLASS.join('×')})`)
   );

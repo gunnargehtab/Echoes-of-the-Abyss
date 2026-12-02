@@ -161,9 +161,10 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       // §9's stations are the intact arch with its lamps. A GPU run holds
       // all four inside a minute; SwiftShader's took sixteen and reached
       // the 10:40 change, so a software run warns where a GPU one fails.
-      // The intact model is 2,626 triangles since #1683's refinement (2,412
-      // before it); environment.ts's triBudget holds the count.
-      if (study && p.landmarkTris !== 2626) {
+      // The intact model is 2,698 triangles since #1683's pointed opening
+      // (2,412 before the refinement, 2,626 when this file's readings were
+      // taken); environment.ts's triBudget holds the count.
+      if (study && p.landmarkTris !== 2698) {
         const past = `${name}: the ruin stands (${p.landmarkTris} triangles), so the run reached the 10:40 change`;
         if (software) console.log(`WARNING: ${past}`);
         else assert.fail(past);
