@@ -57,6 +57,15 @@ const STATIONS = {
   L: [2550, 2750, 650, { pitchDeg: 12, yawDeg: 0, focusDepthM: 1450 }],
   S: [2500, 2000, 6500, { pitchDeg: 55, yawDeg: 0, focusDepthM: null }],
 };
+// A station proposed and not yet in §9: STATION_X="x,z,distance,pitch,yaw,depth"
+// poses it and SHOTS names it X. §9 lets a station's pose be revised once both
+// sides are retaken at it, which is the owner's call; #1683's tall arch stands
+// over C's frame, and this is how a replacement is tried.
+if (process.env.STATION_X) {
+  const [x, z, distance, pitchDeg, yawDeg, focusDepthM] =
+    process.env.STATION_X.split(',').map(Number);
+  STATIONS.X = [x, z, distance, { pitchDeg, yawDeg, focusDepthM }];
+}
 const LAMP_WINDOW = 28;
 const SPAN_Z = Number(process.env.SPAN_Z ?? 72);
 // The L window's height: the span's face at 136 until #1683's tall arch, whose
