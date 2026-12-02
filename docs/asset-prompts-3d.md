@@ -2700,7 +2700,7 @@ is pointed: its soffit springs from each pier's inner face 60 m up and
 rises all the way, with no level run and no dip, to a point 130 m up on
 the centreline. Each side is one arc of 570 m radius struck from below
 the springing line, so the two meet at the point at an angle of about
-155 degrees, not a tangent. The opening is 370 m clear at and below the
+158 degrees, not a tangent. The opening is 370 m clear at and below the
 springing; the haunches are the span's own masonry and frame, behind the
 piers' south faces, and where the cladding has fallen the ribs run down
 to the soffit and follow it, lengthening toward the springing. The

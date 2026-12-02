@@ -79,7 +79,8 @@
  *   the west from 45 to 100 over X −255 to −205. Foundations in three
  *   steps from y −30 to 0, the outer X face flush with the plan at ±285
  *   and each step 2 m wider toward the opening.
- * - The span, `span`: one loft of fourteen-cornered sections along X, Z
+ * - The span, `span`: one loft of sixteen-cornered sections along X (two
+ *   of the corners a knee folded away everywhere but at the bearings), Z
  *   −72 to +45, so the piers' south faces stand 30 m proud of it and the
  *   capitals carry a 30 m ledge in front of it. Over each pier its
  *   underside is the capital's top, 110. Its opening is pointed (§11
@@ -95,11 +96,19 @@
  *   listed twice): the two facets at the point meet at 155.4°, the two at
  *   the springings leave the piers at 29.3°, and no other station turns
  *   more than 3.1°. Past each springing the soffit runs level 6 m into the
- *   pier, to X ±191 inside drums 1 and 2, and steps there to the 110, so
- *   the haunch meets the drums' inner faces. The haunches under the old
- *   soffit (110 + 20 (1 − (x/185)²)) are this loft's own masonry, Z −72 to
- *   +45, so every drum face stands at least 20 m south of them and the
- *   capitals 30. The top is a deck at 150, 72 m wide and centred on the
+ *   pier, to X ±191, and steps there to the 110, so the haunch meets the
+ *   inner faces of drums 1 and 2 (X ±188.5 and ±190) with no slot. Each
+ *   drum's north inner corner is cut back 10 m, so under the capital (up
+ *   to a knee at 105, inside it) the bearing's north side turns in, from
+ *   Z −72 at the springing to −58 at its end: it meets drum 1's inner face
+ *   at Z −63.83 and drum 2's at −60.33, south of their corners at −64.5
+ *   and −63, and past those faces every part of the bearing is inside a
+ *   drum's core, its end corners by 1.0 m at the least. On the south its
+ *   side stays the span's, Z 45 on the west and 33 in the east recess,
+ *   inside cores whose south faces are at 60 and 55. The haunches under
+ *   the old soffit (110 + 20 (1 − (x/185)²)) are this loft's own masonry,
+ *   Z −72 to +45, so every drum face stands at least 20 m south of them
+ *   and the capitals 30. The top is a deck at 150, 72 m wide and centred on the
  *   span (Z −49.5 to 22.5), with a 3 m step down to 21 m ledges at 147, and
  *   the course above 142 is set in 1.5 m. On the south face the section
  *   steps back 12 m where the cladding has fallen, to Z 33, from the soffit
@@ -193,7 +202,10 @@
  * of masonry, a step of the soffit that does not rise toward the point,
  * two sides turning under 15° at the point or any other station turning
  * over 6°, the span north of Z −72, or a pier face not south of the
- * span's.
+ * span's; and on the bearing, read off the same buffer: a soffit past a
+ * springing that is not one level run or runs over 6 m into the pier, a
+ * side of it meeting a drum's inner face outside that drum's core, or an
+ * end corner under half a metre inside a core it reaches.
  */
 import { THREE, add, faceted, exportGlb } from '../kit.mjs';
 import * as seabed from '../seabed.mjs';
@@ -443,10 +455,19 @@ const soffit = (x) =>
     ? SOFFIT_PIER
     : ARC.y + Math.sqrt(ARC_R ** 2 - (Math.abs(x) - ARC.x) ** 2);
 // The span bears on each pier below its capital: past the springing the
-// soffit runs level 6 m into the pier, 2.5 m inside drum 1's inner face at
-// X 188.5 and 1 m inside drum 2's at 190, so the haunch meets the drums'
-// faces and no slot is left between its end and them.
+// soffit runs level 6 m into the pier, 2.5 m past drum 1's inner face at
+// X 188.5 and 1 m past drum 2's at 190, so no slot is left between the
+// haunch and those faces. Each drum's north inner corner is cut back 10 m
+// (`coreRing`), from (188.5, −64.5) and from (190, −63), and a bearing as
+// deep as the span would stand out of both cuts north of them, its end
+// face bare. So under the capital the bearing's north side turns in: from
+// the span's face, Z −72, at the springing to BEAR_N at its end, meeting
+// drum 1's inner face at Z −63.83 and drum 2's at −60.33, south of both
+// corners. The section carries a knee for it, KNEE up, inside the
+// capital's 100–110: above the knee the north face stays at −72.
 const BEARING = 6;
+const BEAR_N = -58;
+const KNEE = 105;
 
 // --- the piers -------------------------------------------------------------
 // A pier is built at its east station and mirrored in X for the west by
@@ -580,8 +601,11 @@ pier('w', -1, (i, d) => {
 });
 
 // --- the span ----------------------------------------------------------------
-// Stations (x, recess depth, recess top, and the soffit where it is not
-// the profile's); a step station is listed twice. The soffit is a polyline
+// Stations (x, recess depth, recess top, and where they are not the
+// profile's the soffit `s`, the north edge under the knee `n` and the
+// knee's height `k`); a step station is listed twice. The knee is folded
+// onto the soffit's north corner at every station but the springings and
+// the bearings' ends, so it adds a face only there. The soffit is a polyline
 // between them, so anything hung from it is seated on `loftSoffit`, the
 // loft's own height, not the curve's. X 0 is a station, so the point is a
 // vertex of the loft, and no station but the springing's lies inside a
@@ -590,9 +614,9 @@ pier('w', -1, (i, d) => {
 const PIER_BEAR = HALF_OPENING + BEARING;
 const STATIONS = [
   [-285, 0, 138],
-  [-PIER_BEAR, 0, 138],
-  [-PIER_BEAR, 0, 138, SPRING_Y],
-  [-185, 0, 138],
+  [-PIER_BEAR, 0, 138, { n: BEAR_N }],
+  [-PIER_BEAR, 0, 138, { s: SPRING_Y, n: BEAR_N, k: KNEE }],
+  [-185, 0, 138, { k: KNEE }],
   [-160, 0, 134],
   [-160, RECESS, 134],
   [-135, RECESS, 134],
@@ -609,14 +633,14 @@ const STATIONS = [
   [110, RECESS, 138],
   [135, RECESS, 138],
   [160, RECESS, 138],
-  [185, RECESS, 138],
-  [PIER_BEAR, RECESS, 138, SPRING_Y],
-  [PIER_BEAR, RECESS, 138],
+  [185, RECESS, 138, { k: KNEE }],
+  [PIER_BEAR, RECESS, 138, { s: SPRING_Y, n: BEAR_N, k: KNEE }],
+  [PIER_BEAR, RECESS, 138, { n: BEAR_N }],
   [230, RECESS, 138],
   [270, RECESS, 138],
   [270, 0, 138],
   [285, 0, 138],
-].map(([x, d, t, s]) => [x, d, t, s ?? soffit(x)]);
+].map(([x, d, t, { s = soffit(x), n = SPAN_N, k = s } = {}]) => [x, d, t, s, n, k]);
 function loftSoffit(x) {
   let i = 0;
   while (i + 2 < STATIONS.length && STATIONS[i + 1][0] < x) i++;
@@ -630,9 +654,9 @@ function loftSoffit(x) {
 const DECK_N = (SPAN_N + SPAN_S) / 2 - 36;
 const DECK_S = (SPAN_N + SPAN_S) / 2 + 36;
 const LEDGE = 147;
-function spanRing([x, d, t, s]) {
+function spanRing([x, d, t, s, n, k]) {
   return [
-    [SPAN_N, s],
+    [n, s],
     [SPAN_S - d, s],
     [SPAN_S - d, t],
     [SPAN_S, t],
@@ -646,6 +670,8 @@ function spanRing([x, d, t, s]) {
     [SPAN_N + 1.5, LEDGE],
     [SPAN_N + 1.5, COURSE],
     [SPAN_N, COURSE],
+    [SPAN_N, k],
+    [n, k],
   ].map(([z, y]) => [x, y, z]);
 }
 solid(intact, 'span', stone, oriented(loft(STATIONS.map(spanRing)), { convex: false }));
@@ -1458,6 +1484,72 @@ if (apexTurn < 15 || haunchTurn > 6)
     `the sides turn ${apexTurn.toFixed(1)}° at the point and up to ${haunchTurn.toFixed(1)}° elsewhere`
   );
 const apexAngle = 180 - apexTurn;
+
+// The bearing, read off the span's buffer too: the soffit's corners at the
+// springing's height on each side, at the springing and at the bearing's
+// end. Level, no more than 6 m into the pier (§11), and buried: past each
+// drum's inner face the bearing's plan, from the springing's height to the
+// capital, lies inside that drum's core, cut corners included, and its end
+// corners at least half a metre inside, so no face of it stands out of a
+// drum (#1683's review: a bearing as deep as the span stood out of both
+// north cuts, its end face bare).
+const signedInside = (ring, [x, z]) => {
+  let area = 0;
+  ring.forEach(([ax, az], i) => {
+    const [bx, bz] = ring[(i + 1) % ring.length];
+    area += ax * bz - bx * az;
+  });
+  // The least distance to an edge's line, positive inside a convex ring.
+  return Math.min(
+    ...ring.map(([ax, az], i) => {
+      const [bx, bz] = ring[(i + 1) % ring.length];
+      const cross = (bx - ax) * (z - az) - (bz - az) * (x - ax);
+      return (Math.sign(area) * cross) / Math.hypot(bx - ax, bz - az);
+    })
+  );
+};
+const bearing = { e: null, w: null };
+for (const [tag, side] of [
+  ['e', 1],
+  ['w', -1],
+]) {
+  const at = { spring: [], end: [] };
+  let reach = 0;
+  eachVertex(intact.getObjectByName('span'), (p) => {
+    if (Math.abs(p.y - springs[0][1]) > 1e-6 || side * p.x < HALF_OPENING - 1e-6) return;
+    reach = Math.max(reach, side * p.x);
+    at[side * p.x < HALF_OPENING + 1e-6 ? 'spring' : 'end'].push([side * p.x, p.z]);
+  });
+  const ends = at.end.filter(([x]) => Math.abs(x - reach) < 1e-6);
+  if (at.end.length !== ends.length) fail(`pier_${tag}: the bearing's soffit is not one level run`);
+  const depth = reach - HALF_OPENING;
+  if (depth > 6 + 1e-6) fail(`pier_${tag}: the span bears ${depth} m into the pier, over 6`);
+  const north = (pts) => pts.reduce((a, b) => (b[1] < a[1] ? b : a));
+  const south = (pts) => pts.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const [n0, n1, s1] = [north(at.spring), north(ends), south(ends)];
+  let margin = Infinity;
+  const faces = [];
+  DRUMS.forEach((d, i) => {
+    if (d.y[1] <= springs[0][1] || d.x[0] >= reach) return;
+    const core = coreRing(d.x, d.zn, d.back);
+    const u = (d.x[0] - n0[0]) / (n1[0] - n0[0]);
+    const onFace = [d.x[0], n0[1] + (n1[1] - n0[1]) * u];
+    faces.push(+onFace[1].toFixed(2));
+    for (const q of [onFace, [d.x[0], s1[1]]])
+      if (signedInside(core, q) < -1e-6)
+        fail(`pier_${tag}: the bearing meets drum ${i}'s face outside it, at Z ${q[1].toFixed(2)}`);
+    for (const q of [n1, s1]) {
+      const m = signedInside(core, q);
+      margin = Math.min(margin, m);
+      if (m < 0.5)
+        fail(
+          `pier_${tag}: the bearing's end at Z ${q[1].toFixed(2)} is ${m.toFixed(2)} m inside drum ${i}, under 0.5`
+        );
+    }
+  });
+  if (!faces.length) fail(`pier_${tag}: the bearing reaches no drum`);
+  bearing[tag] = { depth, north: [n0[1], n1[1]], south: s1[1], faces, margin };
+}
 const springSlope = [slopeDeg[0], -slopeDeg.at(-1)];
 if (spanNorth < SPAN_N - 1e-6) fail(`span north face at Z ${spanNorth}, north of ${SPAN_N}`);
 const drumFaces = { e: [], w: [] };
@@ -1562,8 +1654,16 @@ if (process.argv.includes('--report')) {
   );
   console.log(
     `  intrados: ${intrados.map(([x, y]) => `${x}:${y.toFixed(1)}`).join(' ')}; ` +
-      `bearing to X ±${PIER_BEAR}; span Z ${spanNorth}..${spanFace}, piers ${proud} m proud at the least`
+      `span Z ${spanNorth}..${spanFace}, piers ${proud} m proud at the least`
   );
+  for (const tag of ['e', 'w']) {
+    const b = bearing[tag];
+    console.log(
+      `  bearing ${tag}: level ${b.depth} m into the pier; its north side from Z ${b.north[0]} at the springing ` +
+        `to ${b.north[1]} at its end, meeting the drums' inner faces at Z ${b.faces.join(' and ')}; ` +
+        `south side Z ${b.south}; end corners ${b.margin.toFixed(2)} m inside the drums' cores at the least`
+    );
+  }
   console.log(
     `  span face Z ${spanFace}; drum faces e ${drumFaces.e.join('/')} w ${drumFaces.w.join('/')}, ` +
       `capital ${capitalFace}; ribs ${RIB_D} m deep, ${RIB_OFF} m off the back, ` +

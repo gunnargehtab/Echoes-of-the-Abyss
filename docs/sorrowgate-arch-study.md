@@ -575,7 +575,7 @@ text as they stood, so neither was amended for them. The pointed opening adds §
 row and Block 4b's sentence on the profile. The ruined state, the lamps, the node names and gate 6's
 study line, four calls and 12,000 triangles a state, are unchanged: the model was 2,412
 triangles intact and 732 ruined before the refinement, 2,626 and 732 after the 29 October
-changes, and is 2,684 and 732 with the pointed opening (#1683).
+changes, and is 2,698 and 732 with the pointed opening (#1683).
 The author builds them; intake and the hull reviewer grade them before the integrated loop
 critic does.
 
