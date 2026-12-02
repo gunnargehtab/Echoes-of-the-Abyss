@@ -30,8 +30,7 @@ Long writing costs the reader: the six pull requests merged before this rule ave
 1,598-word bodies. Every issue, pull request, review, comment and commit message follows
 it, since a merge commit carries its body into `main` for good.
 
-- **Short sentences**, one idea each, leading with the answer: what changed, or what is
-  wrong.
+- **Short sentences**, one idea each, leading with the answer: what changed, or what is wrong.
 - **Facts, not narrative.** Numbers, paths, the failing test's name.
 - **Link instead of quoting.** Name the doc, the test or the issue and move on.
 - **Budgets.** 300 words for a pull request body, 200 for an issue, 100 for a comment.
@@ -175,6 +174,8 @@ here, so a probe for `.github/pull_request_template.md` finds nothing and proves
   gives the login) **before** the first edit, in every session: the assignee is the only
   claim that exists before a branch does (`.claude/skills/work-issue/SKILL.md` §3; §5 keeps
   the claim *comment* for firings). Unassign if the work stops without a pull request.
+- **GPU runs go to one collective issue**, the open `gpu-runs` one (#1637 until it closes): a pull
+  request owes its run there and never waits on it; with none open, a person files the next one.
 - **Vendored skills are read-only.** Fourteen of `.claude/skills/` are upstream copies, and
   reformatting one destroys what makes a re-sync cheap: `.claude/VENDORED-SKILLS.md`.
 

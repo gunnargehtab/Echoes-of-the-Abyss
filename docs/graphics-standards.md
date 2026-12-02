@@ -707,8 +707,11 @@ adds **zero steady-state draw calls or triangles**. ACES and environment samplin
 in existing material shaders; the PMREM bake does spend one-time GPU work at mount.
 Retain one filtered environment target below **1 MiB** per view and release the source
 texture, generator scratch and target at their respective lifecycle boundaries.
-Report material cost on the named GPU: zero extra draws does not mean zero GPU time. That
-report is the conn view's GPU time over every pass of its frame (the canvas render, the
+Report material cost on the named GPU: zero extra draws does not mean zero GPU time. A
+container has no GPU, so since 2 December 2026 the report is owed on one collective issue,
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) until it closes,
+then the open issue labelled `gpu-runs`, and the change merges without it. That report is
+the conn view's GPU time over every pass of its frame (the canvas render, the
 lamp halo's passes while it draws, and the chromatic split's), from a timer query (`EXT_disjoint_timer_query_webgl2`,
 which Edge exposes on the named GPU). It is read before and after the change at pixel ratio
 1 and 1.5: at the close, home, low (12°) and survey cameras of
@@ -1047,7 +1050,7 @@ there is a picture to review.
   the frame (`__perspectiveProbe` sums every pass and lists them as `passes`), and the map
   density contracts (`4` / `1.5` px/m) are untouched or changed on both sides at once
 - [ ] A render-stack change reports the frame's GPU time, every pass summed, on the named
-  GPU, before and after (gate 6)
+  GPU, before and after, owed on the collective GPU issue (gate 6)
 - [ ] World marks still project through the conn camera — measurements conform, symbols
   billboard, no second projection, atmosphere effects stay screen-space (the sway
   translates the shared camera instead) and rotate nothing (gate 8)

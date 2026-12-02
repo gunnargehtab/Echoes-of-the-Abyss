@@ -79,6 +79,10 @@
   color: 9c6b30
   description: Real work that a container cannot do — needs a physical GPU or device
 
+- name: gpu-runs
+  color: 7a4f1d
+  description: The one collective issue every named-GPU run joins until it closes (dev-loop, Look work)
+
 - name: routine-log
   color: 4c5c63
   description: The unattended loop writes here — a ledger, never a work item
