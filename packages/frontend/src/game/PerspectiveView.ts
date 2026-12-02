@@ -1215,6 +1215,8 @@ export class PerspectiveView {
     rim: EdgePoint[];
     edgeVertex: Uint32Array;
     drain: Float32Array;
+    /** Its silt's uniforms, so the current's source lands on it as on the map's (`setMap`). */
+    detail: GroundDetailUniforms | null;
   } | null = null;
   /**
    * The water's hue over this ground, a plan texture (waterMedium.ts), and
@@ -1613,8 +1615,10 @@ export class PerspectiveView {
    * pool on it and no ink: the chart ends at the rim, which stays where it
    * was. It takes the veil at the edge it runs out from (`shadeOuterGround`).
    * Low, and every shipped map, stand none and keep the skirt at the edge.
+   * `cells` is the survey's cell texture, which the ink's carrier needs and
+   * draws nothing from.
    */
-  private buildOuterGround(grid: HeightGrid): void {
+  private buildOuterGround(grid: HeightGrid, cells: DataTexture | null): void {
     this.disposeOuterGround();
     const terrain = this.terrain;
     if (terrain === null || this.renderer === null || !this.high.on || !this.waterStudy) return;
@@ -1635,7 +1639,25 @@ export class PerspectiveView {
     );
     bakeOuterLit(terrain, this.groundSeed, this.groundRockTopM, surface.bake, side);
     const material = new MeshBasicMaterial({ map: surface.albedo, toneMapped: false });
-    installDisplayVeil(material);
+    // The silt runs on past the edge as the ground does (#1904), in the lit
+    // ground's own chain and order. The ink's carrier hands the detail its
+    // plan position and the ink's transfer and draws no stroke, since the
+    // chart ends at the rim. The detail's cell texture clamps at its edge,
+    // so a point past it reads the edge cell's silt, as its fill does.
+    let detail: GroundDetailUniforms | null = null;
+    if (cells !== null && this.detailTexture !== null) {
+      installSurveyInk(material, terrain, cells, false, 'carrier');
+      installDisplayVeil(material);
+      detail = installGroundDetail(
+        material,
+        terrain,
+        this.detailTexture,
+        duneSource(this.mapId, terrain),
+        'relief'
+      );
+    } else {
+      installDisplayVeil(material);
+    }
     installLitGround(material, surface.relief, { value: NO_POOLS });
     const mesh = new Mesh(geometry, material);
     mesh.layers.set(WORLD_LAYER);
@@ -1643,6 +1665,7 @@ export class PerspectiveView {
     this.outer = {
       mesh,
       surface,
+      detail,
       triangles: data.triangles,
       rim: data.rim,
       edgeVertex: data.edgeVertex,
@@ -1808,6 +1831,9 @@ export class PerspectiveView {
     this.mapId = mapId;
     if (this.detailUniforms !== null && this.terrain !== null) {
       this.detailUniforms.uDuneSource.value = duneSource(mapId, this.terrain);
+    }
+    if (this.outer?.detail != null && this.terrain !== null) {
+      this.outer.detail.uDuneSource.value = duneSource(mapId, this.terrain);
     }
     this.environment.setLandmarks(this.studyLandmarks(mapId));
     if (this.terrain !== null) this.rebuildDressing();
@@ -3654,7 +3680,7 @@ export class PerspectiveView {
       this.terrainMesh = new Mesh(geometry, material);
     }
     this.scene.add(this.terrainMesh);
-    this.buildOuterGround(grid);
+    this.buildOuterGround(grid, cells);
     if (this.apron !== null && this.apron.mesh === null) this.buildApron(grid, baseline);
     this.cutOverview();
     this.terrainGrid = grid;
@@ -3883,7 +3909,7 @@ export class PerspectiveView {
       // The rebake wrote the touched pixels' shade back to none.
       this.shadeLid(grid);
       // The ground past the edge is the edge's, read on: built again whole.
-      this.buildOuterGround(grid);
+      this.buildOuterGround(grid, this.surveyCells);
       this.litSurface.albedo.needsUpdate = true;
       this.litSurface.relief.needsUpdate = true;
     }

@@ -1,0 +1,116 @@
+{
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "software": true,
+  "readings": [
+    {
+      "name": "edge-west",
+      "quality": "low",
+      "camera": [
+        0,
+        1875,
+        600,
+        90,
+        18,
+        null
+      ],
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 35,
+      "triangles": 589118,
+      "outerGround": null,
+      "sway": "held"
+    },
+    {
+      "name": "edge-north",
+      "quality": "low",
+      "camera": [
+        2000,
+        0,
+        600,
+        0,
+        18,
+        null
+      ],
+      "passes": [
+        "canvas",
+        "split-copy",
+        "split"
+      ],
+      "calls": 23,
+      "triangles": 585705,
+      "outerGround": null,
+      "sway": "held"
+    },
+    {
+      "name": "edge-west",
+      "quality": "high",
+      "camera": [
+        0,
+        1875,
+        600,
+        90,
+        18,
+        null
+      ],
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 64,
+      "triangles": 852627,
+      "outerGround": {
+        "triangles": 15904,
+        "bytes": 11184811
+      },
+      "sway": "held"
+    },
+    {
+      "name": "edge-north",
+      "quality": "high",
+      "camera": [
+        2000,
+        0,
+        600,
+        0,
+        18,
+        null
+      ],
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "split-copy",
+        "split"
+      ],
+      "calls": 52,
+      "triangles": 849214,
+      "outerGround": {
+        "triangles": 15904,
+        "bytes": 11184811
+      },
+      "sway": "held"
+    }
+  ]
+}

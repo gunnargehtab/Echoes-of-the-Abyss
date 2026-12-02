@@ -293,7 +293,9 @@ open:
   no cells. [map-visuals.md](../../map-visuals.md) §5 now names the study beside that
   rule.
 - **It carries no silt detail.** The map's ground beside it does, so near the edge a
-  low camera can tell the two apart.
+  low camera can tell the two apart. Since
+  [#1904](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1904) it carries the
+  edge's silt on ([issue-1904](../issue-1904/README.md)).
 - **This page waits on a timing run** it cannot take.
 
 A critic read the first part alone and returned four findings, each mended here. A

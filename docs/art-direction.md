@@ -2018,8 +2018,17 @@ Built, in the free-water study alone:
   with no seam. It falls from the edge's depth to the map's 3,000 m floor at the reach,
   level at both ends. There the column leaves 0.13 of its light and the rest is the
   water's, so it ends near the colour the open water already is. The relief stands whole
-  for 250 m and has eased out by 1,000 m. Its lit bake is 1,024 px a side at the map's
-  own 7.8125 m a pixel, 11.2 MB with its mips. Its veil starts from the edge's and
+  for 250 m and has eased out by 1,000 m. Its silt is the edge's, carried on: the owner
+  called on 24 November 2026 for it
+  ([#1904](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1904);
+  [issue-1904](screenshots/issue-1904/README.md)). The map's silt detail
+  ([Silt detail and seated stones — SPEC](#silt-detail-and-seated-stones--spec)) is laid
+  on the outer ground as relief, as on the lit ground, and a point past the edge reads
+  the strengths of the edge cell nearest it, as its fill does. Its dunes run on with the
+  same current, and it fades with the pixel's size as the map's does. It is per-fragment
+  work on one more draw, and its timing run is owed at #1637's one run on the named GPU,
+  where the owner moved it on 2 December 2026. Its lit bake is 1,024 px a side at the
+  map's own 7.8125 m a pixel, 11.2 MB with its mips. Its veil starts from the edge's and
   drains to the veil's floor across the fall
   ([#1949](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1949);
   [issue-1949](screenshots/issue-1949/README.md)). Four readings were written. **The
@@ -2051,8 +2060,8 @@ Built, in the free-water study alone:
   (#1556) would run the chart on with the ground, over ground with no cells. Low, and
   every shipped map, keep the skirt at the edge.
 
-Not built: the scarp bands, the roofed cut's ruled sides
-([free-water-slice.md](free-water-slice.md) §9), and silt on the outer ground. **The
+Not built: the scarp bands and the roofed cut's ruled sides
+([free-water-slice.md](free-water-slice.md) §9). **The
 scarp bands survive** ([#1948](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1948)).
 On the software rasteriser's Survey frame and `main`'s beside it
 ([issue-1891](screenshots/issue-1891/README.md)), `tools/render-stack/framediff.mjs`
@@ -2064,9 +2073,7 @@ pool's 12, where `main` read 1 to 2. Along y 600 across the west wall
 the rim and the pool's floor. Against the bowl its step about halves: the shade darkens
 the wall's foot, and the water lifts the band. The pocket's edge lost its step
 (`--profile=870,600,960,600`): `main` fell from 5 to 0 and 1 there, and the edge now
-eases from 8 to 6 and 7. The outer ground carries no silt detail, which the map's ground
-beside it does. The owner called on 24 November 2026 for the edge's silt to be carried
-on past the map ([#1904](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1904)).
+eases from 8 to 6 and 7.
 
 `packages/frontend/test/water.test.ts` holds the column to its knee and to the three
 floors, `packages/frontend/test/lidShade.test.ts` holds the shade's order under a taller
