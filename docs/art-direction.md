@@ -1289,7 +1289,11 @@ over the fleet's start alone. A river of 120 lanterns now drifts far out over th
   level cut by the area gained
   ([Life in the world's light](#life-in-the-worlds-light)), and a lantern's strands
   read from there as a faint fall under its bell. From the Close eye, whose water
-  reaches 630 m, 0.08 is left at most. From Survey's 10 km a bell is under a pixel.
+  reaches 630 m, 0.08 is left at most. From Survey's 10 km a bell is under a pixel,
+  but its points are not. On a software rasteriser's Survey frame they read 33 to 128 of
+  255 over a bowl whose ink reads 11 at the median, a breach of
+  [free-water-slice.md](free-water-slice.md) §7's Survey row
+  ([issue-2015](screenshots/issue-2015/README.md)).
 - **The river runs along the bowl's north half, on a loop that is no circle.** Three
   shapes were written, each read by what Home's eye holds of it
   ([river.mjs](screenshots/issue-1859/river.mjs)). **A circle about the crater's
