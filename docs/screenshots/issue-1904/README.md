@@ -65,6 +65,33 @@ the west edge, `--profile=0,480,1919,480` reads a mean luma of 19.5 on both take
 hollows lose the Lid's glow, as on the map, and nothing lifts. Calls and triangles are
 the same in both trees at all four frames (`readings.json`).
 
+## The target's cameras
+
+[issue-1891's frames.mjs](../issue-1891/frames.mjs) on the branch, in
+[branch-cameras](software/branch-cameras), against
+[#1949's frames](../issue-1949/README.md), which are `main`'s code at these cameras,
+with #1949's two takes of `main` for the floor.
+
+| Camera | `main` against `main` | `main` against the branch |
+| --- | --- | --- |
+| Home, Low | 0.18, 1.54% | 0.34, 1.93% |
+| Home, High | 0.18, 1.53% | 0.34, 1.92% |
+| Close, High | 0.35, 1.25% | 0.46, 1.54% |
+| Low, High | 0.36, 2.99% | 0.68, 3.71% |
+| Survey, Low | 0.00, nothing moved | 0.00, nothing moved |
+| Survey, High | 0.00, nothing moved | 0.08, 0.31% |
+
+Home, Close and gate 6's low camera look away from the edge, and each moves at High as
+it moves at Low, which draws no ground past the edge: page-load flakes, as
+[issue-1949](../issue-1949/README.md#the-other-cameras-do-not-move) measures them. At
+Survey the silt shows in a strip about 45 px wide past the edge, some 300 m before it
+fades with the pixel's size: `--box=map:652,232,1268,848` reads 0.00, the strip west of
+it 0.27 and 1.52% and east 0.25 and 0.59%.
+
+The clip is [clip-home-to-survey.mp4](software/clip-home-to-survey.mp4): the camera moved
+from Home up and out to Survey at High on the branch, at 1280 × 720, six times the speed
+the rasteriser drew it.
+
 ## Who captures
 
 On the owner's desktop, the named GPU of
