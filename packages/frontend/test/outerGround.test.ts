@@ -222,8 +222,8 @@ describe("the ground past the map's edge (#1891)", () => {
     // The composite adds the water by what the world pass's alpha lost
     // (highFrame.ts), so scaling the fogged light and its alpha both by what
     // is left of the ground reads as a mix toward the water the ground stands
-    // in: none of it on the edge, all of it by the reach, as a placed
-    // exterior mixes to its backdrop (docs/world-map.md §7.4).
+    // in, at its own depth: none of it on the edge, all of it by the reach.
+    // Not §7.4's backdrop along the ray (docs/screenshots/issue-2017/README.md).
     const material = new MeshBasicMaterial();
     installDisplayVeil(material);
     const before = material.customProgramCacheKey();
