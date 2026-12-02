@@ -23,6 +23,7 @@
  * since nothing installs it on them, so it still hides nothing but ground.
  */
 import type { Material } from 'three';
+import { SWIM_COVERAGE_DEFINE } from './water.ts';
 
 /** SPEC — the most the grade adds to the fog factor (§11). */
 export const GRADE_MAX = 0.35;
@@ -93,6 +94,14 @@ const SURVEY_INK_LINE = '  if ( ink > 0.0 ) {';
  * (water.ts `installWaterFog`) has mixed toward the water by `fogFactor`, so
  * it mixes the rest of the way: by g, where f + g (1 − f) is f plus the
  * extra, clamped to 1, which is exactly production's mix at the summed factor.
+ *
+ * It works the water's colour out again rather than read the chunk's. The
+ * chunk's own is a local of its Low half, a block that has closed by here, and
+ * reading it stopped every graded program compiling once #1801 gave the chunk
+ * that half. Under the chunk's High sign a fragment only loses light, by
+ * (1 − f) for the swim, so there the grade takes the same g of what is left,
+ * from alpha too wherever the chunk wrote the survivors to it: (1 − f)(1 − g)
+ * is again the summed factor's.
  */
 export function installDistanceGrade(material: Material): void {
   const before = material.onBeforeCompile;
@@ -131,7 +140,17 @@ varying float vGradeRange;`
 	float gradeExtra = uGradeAmount * ( 1.0 - gradeInk ) * clamp( ( vGradeRange - uGradeFocusM ) / uGradeReachM, 0.0, 1.0 );
 	float gradeLeft = 1.0 - fogFactor;
 	if ( gradeLeft > 0.0 ) {
-		gl_FragColor.rgb = mix( gl_FragColor.rgb, waterAtFragment, min( gradeLeft, gradeExtra ) / gradeLeft );
+		float gradeMix = min( gradeLeft, gradeExtra ) / gradeLeft;
+		if ( fogColor.r < 0.0 ) {
+			gl_FragColor.rgb *= 1.0 - gradeMix;
+			#if defined( OPAQUE ) || defined( ${SWIM_COVERAGE_DEFINE} )
+				gl_FragColor.a *= 1.0 - gradeMix;
+			#endif
+		} else {
+			vec3 gradeWater = echoesWaterColor( echoesWaterDepthM( vWaterWorldY ) );
+			gradeWater = linearToOutputTexel( vec4( gradeWater, 1.0 ) ).rgb;
+			gl_FragColor.rgb = mix( gl_FragColor.rgb, gradeWater, gradeMix );
+		}
 	}
 }
 #endif`
