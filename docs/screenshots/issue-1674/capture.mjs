@@ -59,6 +59,9 @@ const STATIONS = {
 };
 const LAMP_WINDOW = 28;
 const SPAN_Z = Number(process.env.SPAN_Z ?? 72);
+// The L window's height: the span's face at 136 until #1683's tall arch, whose
+// crown face is read 8 m under its top (§11, "Acceptance at the opening").
+const SPAN_Y = Number(process.env.SPAN_Y ?? 136);
 /** §11's windows, model metres: where each falls is the frame's camera's business. */
 const ARCH_POINTS = {
   pierW: [-235, 100, 76],
@@ -66,7 +69,7 @@ const ARCH_POINTS = {
   floorW: [-235, 12, 130],
   floorE: [235, 12, 130],
   opening: [0, 0, 0],
-  span: [0, 136, SPAN_Z],
+  span: [0, SPAN_Y, SPAN_Z],
   wall: [0, 60, -375],
   // #1683's capitals: a window centred on each south face. At H it takes
   // in the lit top too, so "H, capitals" is read on FACES' rows instead.
