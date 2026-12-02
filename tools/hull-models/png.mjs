@@ -87,6 +87,11 @@ export function decodeRgb(buf) {
   return decode(buf, 3);
 }
 
+/** `{ width, height, pixels }` from an RGBA PNG's bytes, four bytes a texel: a baked map's alpha is its plan. */
+export function decodeRgba(buf) {
+  return decode(buf, 4);
+}
+
 function decode(buf, keep) {
   buf = Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength);
   if (!buf.subarray(0, 8).equals(SIGNATURE)) throw new Error('decodeGray: not a PNG');
