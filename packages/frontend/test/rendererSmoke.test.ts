@@ -2258,6 +2258,13 @@ describe('renderer smoke test: the conn view', () => {
 
   it('never dims a thing the player earned (#472)', async () => {
     const world = await boot();
+    // Held still, past every arrival fade: a contact's mark comes in over
+    // 250 to 500 ms of the wall clock and its scope return over 150 to 400, so
+    // a slow runner crossing either between the two readings below changed the
+    // count with the veil untouched (#2019). Every earned mark is drawn whole
+    // in both, and only the veil differs.
+    const now = performance.now() + 1000;
+    const clock = mock.method(performance, 'now', () => now);
     try {
       world.frame(3);
       loneListener(world);
@@ -2290,6 +2297,7 @@ describe('renderer smoke test: the conn view', () => {
         'no mark, ring or reading changes with the veil'
       );
     } finally {
+      clock.mock.restore();
       world.teardown();
     }
   });
