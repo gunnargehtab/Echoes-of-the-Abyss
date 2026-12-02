@@ -245,11 +245,12 @@ describe('the template from the committed file', () => {
     // Intake's counts, which the row carries.
     assert.equal(intact.triangles, SPEC.triBudget.intact);
     assert.equal(ruined.triangles, SPEC.triBudget.ruined);
-    // The origin is the anchor floor: foundations 30 m under it, the top 150
-    // over, the span ±285 along X (§6), at scale 1.
+    // The origin is the anchor floor: foundations 30 m under it, the top at
+    // most 300 over and above the point's 265, the span ±285 along X (§6),
+    // at scale 1.
     const box = stateBounds(intact);
     assert.ok(Math.abs(box.min.y + 30) < 0.5, `foundations at ${box.min.y}`);
-    assert.ok(Math.abs(box.max.y - 150) < 0.5, `top at ${box.max.y}`);
+    assert.ok(box.max.y <= 300 && box.max.y > 265, `top at ${box.max.y}`);
     assert.ok(Math.abs(box.max.x - 285) < 0.5 && Math.abs(box.min.x + 285) < 0.5, 'span');
     const ruin = stateBounds(ruined);
     assert.ok(ruin.min.z >= 115 && ruin.max.z <= 150, `ruin Z ${ruin.min.z}..${ruin.max.z}`);
