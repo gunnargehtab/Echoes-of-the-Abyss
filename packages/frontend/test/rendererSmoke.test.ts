@@ -2257,17 +2257,28 @@ describe('renderer smoke test: the conn view', () => {
   });
 
   it('never dims a thing the player earned (#472)', async () => {
-    const world = await boot();
-    // Held still, past every arrival fade: a contact's mark comes in over
-    // 250 to 500 ms of the wall clock and its scope return over 150 to 400, so
-    // a slow runner crossing either between the two readings below changed the
-    // count with the veil untouched (#2019). Every earned mark is drawn whole
-    // in both, and only the veil differs.
-    const now = performance.now() + 1000;
+    // Held still, from boot: three things on the wall clock change the
+    // chart with the veil untouched. A contact's mark fades in over 250 to
+    // 500 ms of it and its scope return over 150 to 400, and a hull track
+    // ghosts 400 ms after it was last heard (`LIVE_TRACK_S`). A slow runner
+    // crossing any edge between the two readings below moved the count
+    // (#2019), and no one frozen moment is past both fades and inside the
+    // live window. So the clock steps past the fades and the contacts are
+    // heard again, which keeps when each arrived and renews when each was
+    // last heard: every earned mark is whole and live in both readings.
+    let now = 10_000;
     const clock = mock.method(performance, 'now', () => now);
+    const world = await boot().catch((error: unknown) => {
+      clock.mock.restore();
+      throw error;
+    });
     try {
+      now += 600;
+      world.chart.applySnapshot(cannedSnapshot());
       world.frame(3);
       loneListener(world);
+      const { modelTracks } = world.chart as unknown as { modelTracks: unknown[] };
+      assert.ok(modelTracks.length > 0, 'a live hull track is modelled before the veil moves');
 
       // The own force is drawn at full fidelity whatever the water around it
       // is doing (docs/graphics-standards.md gate 5): the veil is a statement
