@@ -21,11 +21,13 @@
  * no cell past the edge, nothing out there can be detected, an order's click
  * is clamped onto the map as it always was (`PerspectiveView.resolveGround`),
  * and the survey draws no ink on it, since the chart ends at the rim. Pure
- * data, no three.js, so it runs under node. Every number is TUNABLE in
- * `HIGH_GRAPHICS.CRATER.OUTER` until a frame of it is accepted.
+ * data and one shader patch's text, with no three.js at run time, so it runs
+ * under node. Every number is TUNABLE in `HIGH_GRAPHICS.CRATER.OUTER` until a
+ * frame of it is accepted.
  */
 
 import { DEPTH, HIGH_GRAPHICS } from '@echoes/shared';
+import type { Material } from 'three';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { ROCK_FACE } from './palette.ts';
 import {
@@ -229,11 +231,12 @@ export function outerMesh(
  * along its fade (docs/world-map.md §7.4; `shadeExterior`). On the line the
  * two meshes share it is the edge's to the bit, so there is no seam. A drain
  * shorter than the fall laid the ground 2 to 3 of 255 under the open water
- * at Survey, as §7.8 records a flat floor doing to an exterior. This one
- * still ends about 1 under it near the reach, and dips 2 under `main` north
- * of the map at Survey: the veil drains the ground before the water takes
- * it, and the column leaves 0.13 of the ground's light at the reach
- * (docs/screenshots/issue-1949/README.md; #2017). `ground` is the map's
+ * at Survey, as §7.8 records a flat floor doing to an exterior. The drain
+ * alone still left it about 1 under that water near the reach: the veil
+ * drains the ground before the water takes it, and the column leaves 0.13 of
+ * the ground's light there (docs/screenshots/issue-1949/README.md). The
+ * ground now lands on the water as it falls (`installOuterFall`, #2017), so
+ * the drain shades what is left of it. `ground` is the map's
  * veil attribute, `out` the outer mesh's, three floats a vertex each, and
  * `floor` the shade of ground nobody hears (acousticVeil.ts
  * `veilShade(0, intensity)`).
@@ -251,6 +254,60 @@ export function drainOuterShade(
     out[i * 3 + 1] = ground[at + 1]! + (floor.g - ground[at + 1]!) * t;
     out[i * 3 + 2] = ground[at + 2]! + (floor.b - ground[at + 2]!) * t;
   }
+}
+
+/** The vertex attribute carrying how far each vertex has fallen, 0 to 1 (`OuterMesh.drain`). */
+export const OUTER_FALL_ATTRIBUTE = 'outerFall';
+
+/**
+ * Land the outer ground on the water as it falls (#2017), after the fog, as a
+ * placed exterior mixes to its backdrop (worldBorder.ts `borderFadeFragment`;
+ * docs/world-map.md §7.4). In the High world pass the fog chunk only takes
+ * light and writes what survived into alpha, and the composite adds the
+ * water's own light by what the alpha lost (water.ts, highFrame.ts). So
+ * mixing toward the water is scaling both by what is left of the ground:
+ * the pixel then reads `mix( ground, water, fall )`, the water the ground
+ * stands in, and by the reach it is that water whole, as the open water past
+ * it is. The veil's drain and the column darken the ground before this and
+ * leave the water's light alone, so without it the ground ended under the
+ * water beside it. The ease is the fall's own, as the drain's is
+ * (`OuterMesh.drain`). High's half alone: the outer ground stands at High
+ * and nowhere else, and Low's half mixes toward a colour instead.
+ */
+export const OUTER_FALL_FRAGMENT = [
+  '#include <fog_fragment>',
+  '#ifdef USE_FOG',
+  '  if ( fogColor.r < 0.0 ) gl_FragColor *= 1.0 - vOuterFall;',
+  '#endif',
+].join('\n');
+
+const OUTER_FALL_KEY = ':outer-fall-1';
+
+/**
+ * Install `OUTER_FALL_FRAGMENT` on the outer ground's material, last in its
+ * chain: it reads `OUTER_FALL_ATTRIBUTE` off the geometry, which a mesh drawn
+ * with it must carry. Chains onto every earlier patch.
+ */
+export function installOuterFall(material: Material): void {
+  const before = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nattribute float ${OUTER_FALL_ATTRIBUTE};\nvarying float vOuterFall;`
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\nvOuterFall = ${OUTER_FALL_ATTRIBUTE};`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vOuterFall;')
+      .replace('#include <fog_fragment>', OUTER_FALL_FRAGMENT);
+  };
+  material.customProgramCacheKey = () => `${key}${OUTER_FALL_KEY}`;
+  material.needsUpdate = true;
 }
 
 /**

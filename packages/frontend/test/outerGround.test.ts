@@ -12,9 +12,13 @@ import { describe, it } from 'node:test';
 import { DEPTH, HIGH_GRAPHICS } from '@echoes/shared';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
+import { MeshBasicMaterial, ShaderLib } from 'three';
 import {
   bakeOuterLit,
   drainOuterShade,
+  installOuterFall,
+  OUTER_FALL_ATTRIBUTE,
+  OUTER_FALL_FRAGMENT,
   outerDepthAtM,
   outerFrame,
   outerMesh,
@@ -29,6 +33,7 @@ import {
   seabedDepthAtM,
 } from '../src/game/perspectiveTerrain.ts';
 import { erodedGroundAtM, seabedSeed, type LitBake } from '../src/game/seabed.ts';
+import { installDisplayVeil } from '../src/game/veilShading.ts';
 
 const terrain = terrainFor(FREE_WATER_SLICE).serialize();
 const seed = seabedSeed(terrain);
@@ -211,6 +216,43 @@ describe("the ground past the map's edge (#1891)", () => {
       b: 0.2,
     });
     for (const value of out) assert.ok(Math.abs(value - 0.2) < 1e-6);
+  });
+
+  it('lands on the water as it falls, after the fog (#2017)', () => {
+    // The composite adds the water by what the world pass's alpha lost
+    // (highFrame.ts), so scaling the fogged light and its alpha both by what
+    // is left of the ground reads as a mix toward the water the ground stands
+    // in: none of it on the edge, all of it by the reach, as a placed
+    // exterior mixes to its backdrop (docs/world-map.md §7.4).
+    const material = new MeshBasicMaterial();
+    installDisplayVeil(material);
+    const before = material.customProgramCacheKey();
+    installOuterFall(material);
+    assert.notEqual(material.customProgramCacheKey(), before, 'a program of its own');
+    const shader = {
+      uniforms: {},
+      vertexShader: ShaderLib.basic.vertexShader,
+      fragmentShader: ShaderLib.basic.fragmentShader,
+    };
+    material.onBeforeCompile(shader as never, undefined as never);
+    const count = (text: string, part: string) => text.split(part).length - 1;
+    assert.equal(count(shader.vertexShader, `attribute float ${OUTER_FALL_ATTRIBUTE};`), 1);
+    assert.equal(count(shader.vertexShader, `vOuterFall = ${OUTER_FALL_ATTRIBUTE};`), 1);
+    // The veil's patch, earlier in the chain, still lands.
+    assert.equal(count(shader.vertexShader, 'vVeilShade = veilShade;'), 1);
+    assert.equal(count(shader.fragmentShader, OUTER_FALL_FRAGMENT), 1);
+    // Light and alpha both, and only in the fog's High half, after the fog.
+    const fog = shader.fragmentShader.indexOf('#include <fog_fragment>');
+    const fall = shader.fragmentShader.indexOf('gl_FragColor *= 1.0 - vOuterFall;');
+    assert.ok(fog >= 0 && fall > fog);
+    assert.ok(OUTER_FALL_FRAGMENT.includes('if ( fogColor.r < 0.0 )'));
+    // What it reads: 0 on the line the meshes share, 1 by the reach.
+    const mesh = outerMesh(terrain, grid, seed, rockTop);
+    for (let v = 0; v < mesh.drain.length; v++) {
+      const past = pastEdgeM(terrain, mesh.positions[v * 3]!, mesh.positions[v * 3 + 2]!);
+      if (past === 0) assert.equal(mesh.drain[v], 0);
+      if (past >= REACH_M) assert.equal(mesh.drain[v], 1);
+    }
   });
 
   it('spends the triangles its rings say, inside the study’s frame', () => {
