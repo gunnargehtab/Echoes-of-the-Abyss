@@ -275,7 +275,7 @@ intact state is rebuilt above the capitals: a ring 27 m through springs at 30 m 
 on each pier and meets in a point at 270 m, its outer line following its inner one to 297.8 m,
 on three stepped abutments a side. On seeing it the owner kept the six silt drifts and asked
 for wear on the stepped shoulders, so each step is broken its own way and eight fallen blocks
-lie on the ledges. It is 2,670 triangles, from 2,698; the ruined state does not change.
+lie on the ledges. It is 2,678 triangles, from 2,698; the ruined state does not change.
 
 ![The arch at H, round 6 beside the tall arch, three times size](H-tall-before-after-x3.png)
 
@@ -289,7 +289,7 @@ lie on the ledges. It is 2,670 triangles, from 2,698; the ruined state does not 
 
 The frames are SwiftShader's, so they guide and are not offered for acceptance. The before set
 is round 6's `w-*`, at `29515cf2`: `main` changed no renderer file between that commit and this
-round's base. `x-*` is the tall arch at `c4058604`, taken the same way with `SPAN_Y=289.83`,
+round's base. `x-*` is the tall arch at `7562c253`, taken the same way with `SPAN_Y=289.83`,
 which puts §11's crown window 8 m under the top. One fresh session a station, no console error.
 `x-H-on-H-030s-windows.png` and `x-L-on-L-030s-windows.png` draw each window where it fell.
 The lit sheets are `node tools/hull-renders/inspect.mjs env-ruin-transit-arch --exposure 4`,
@@ -299,8 +299,8 @@ centre.
 
 `clip-tall-H-to-L.mp4` is the camera moving from H's pose down to L's
 ([`clip.mjs`](clip.mjs), its marks in `clip-tall-H-to-L.json`). SwiftShader drew the 96 poses
-in 52 s, under two frames a second, so the clip plays the recording at six times its speed and
-the mission clock runs fast in it.
+in 51 s, under two frames a second, so the clip plays the recording at six times its speed and
+the mission clock runs fast in it. The recording ends as the move does.
 
 No Low control exists to take: the landmark's model and the grade load only behind
 `?arch-study=1` on a development build, so with the flag off this round draws nothing.
@@ -309,34 +309,36 @@ No Low control exists to take: the landmark's model and the grade load only behi
 
 | §11 criterion | Round 6, `w-*` | Tall arch, `x-*` |
 | --- | --- | --- |
-| H, each pier window at least 5 over its floor window | +8.15 W, +9.36 E | +8.05, +8.82: holds |
-| H, the opening at least 5 under both piers | 8.89 under | 8.79 under: holds |
-| H, no arch pixel outside a pool over the escorts' brightest lamp pixel | 61.8 against 177.9 | 59.3 against 177.9: holds |
-| H, no arch window over the escorts' laminate mean | 28.86, the east capital's, against 28.76: over by 0.10 | 28.49, the crown's, against 29.29: holds in this session |
-| H, each capital's south face over its floor window | 20.54 against 17.20 W, 22.28 against 17.13 E | 18.88 against 17.18, 20.49 against 17.16: holds |
-| C, `structure_rib` and `stone_dark` masks at least 5 apart | 17.67 | 4.91: fails by 0.09 |
+| H, each pier window at least 5 over its floor window | +8.15 W, +9.36 E | +8.52, +9.12: holds |
+| H, the opening at least 5 under both piers | 8.89 under | 9.34 under: holds |
+| H, no arch pixel outside a pool over the escorts' brightest lamp pixel | 61.8 against 177.9 | 60.3 against 177.9: holds |
+| H, no arch window over the escorts' laminate mean | 28.86, the east capital's, against 28.76: over by 0.10 | 28.97, the east capital's, against 28.80: over by 0.17 |
+| H, each capital's south face over its floor window | 20.54 against 17.20 W, 22.28 against 17.13 E | 20.08 against 17.25, 20.92 against 17.13: holds |
+| C, `structure_rib` and `stone_dark` masks at least 5 apart | 17.67 | 4.88: fails by 0.12 |
 | L, crown face and Descent wall windows at least 5 apart | 6.42, on the span's face | 8.21, on the crown's: holds |
 
 Calls are 54, 34, 52 and 54 at H, C, L and S, as before, and the frame's triangles fall by the
-landmark's 28. The band clause holds in all ten columns of `x-H-on.json`: the capital draws
-20–62 rows, drum 1 13–17 and drum 0 13–18, each with a mean over its floor. The capital's rows
+landmark's 20. The band clause holds in all ten columns of `x-H-on.json`: the capital draws
+20–63 rows, drum 1 12–17 and drum 0 13–18, each with a mean over its floor. The capital's rows
 grew because its top now shows a wider platform in front of the first abutment step.
 
-Three readings to weigh:
+Two criteria fail and one reading is at its limit:
 
 - **C fails, because it no longer frames the construction.** Its pose looks down under the
   arch, and the ring now stands over the frame's top. The landmark's stone falls from 519,791
-  pixels to 321,205 and its ribs from 98,410 to 48,520, and what stone is left is the shaded
-  pier sides: its mean falls from 29.75 to 19.53, so the masks stand 4.91 apart. §9 lets a
+  pixels to 320,996 and its ribs from 98,410 to 48,516, and what stone is left is the shaded
+  pier sides: its mean falls from 29.75 to 19.50, so the masks stand 4.88 apart. §9 lets a
   station's pose be revised once both sides are retaken at it, which is the owner's call.
   `x-X-on-X-030s.png` is one candidate, taken with
   `STATION_X="2550,2200,900,20,25,1300"`: C's focus and yaw from 900 m at a pitch of 20°, the
-  focus raised to 1,300 m. It holds the whole arch and the flight, and the masks read 9.11
+  focus raised to 1,300 m. It holds the whole arch and the flight, and the masks read 9.07
   apart there. It is a proposal: no before frame was taken at it, and §9 is not amended.
-- **The laminate criterion still turns on the session.** The laminate's mean read 29.29 here
-  and 28.76 in round 6's set, with no change to a hull, and the capital windows 27.85 and
-  27.97 here against 28.86 there. The brightest arch window is now the crown's, 28.49. The
-  criterion holds or fails by which session it is read in.
+- **The laminate criterion fails here, and still turns on the session.** The east capital's
+  window reads 28.97 against a laminate mean of 28.80, over by 0.17; round 6's set read it
+  over by 0.10. Two earlier sessions of this round, on the arch before its wear and not filed,
+  read the laminate at 29.64 and 29.29 and every arch window under it. No hull changed between
+  any of them, so the criterion holds or fails by which session it is read in, as round 3
+  found it thin.
 - **L's crown is at the frame's top.** The crown window falls at rows 63 to 71, under the HUD's
   top bar, which ends at about row 50.
 
