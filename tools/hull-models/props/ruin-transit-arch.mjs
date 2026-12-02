@@ -120,16 +120,44 @@
  *   face is whole, and the acceptance's L window, 8 m under the top on the
  *   centreline, is at (0, 289.83, 45) on it.
  * - The abutments, `abut_e_N` and `abut_w_N`: over each capital three
- *   steps climb to the ring and stop at +210, 88 m under the top. Tops at
- *   146, 180 and 210; outer ends at X ±245, ±207 and ±172, on a rake of
- *   about 41° from the capital's outer edge, 58.7, 39.9 and 27.6 m past
- *   the extrados at each top; south faces at Z 34, 28.5 and 23 and north
- *   at −52, −46.5 and −41, behind the ring's on both sides, so the ring's
- *   faces and a strip of its back stand proud from the capital up. The
- *   capital's top is a 41 m platform in front of the first step and a
- *   40 m shoulder outside it. The east abutment's first step has lost its
- *   cladding over the pier's recess, 10 m deep, X 201.5 to 234.5, from the
- *   capital to a course at 140; the west keeps its own.
+ *   steps climb to the ring and stop at +210, 88 m under the top. As
+ *   built, before they wore: tops at 146, 180 and 210; outer ends at X
+ *   ±245, ±207 and ±172, on a rake of about 41° from the capital's outer
+ *   edge, 58.7, 39.9 and 27.6 m past the extrados at each top; south faces
+ *   at Z 34, 28.5 and 23 and north at −52, −46.5 and −41, behind the
+ *   ring's on both sides, so the ring's faces and a strip of its back
+ *   stand proud from the capital up. The capital's top is a 41 m platform
+ *   in front of the first step and a 40 m shoulder outside it. The east
+ *   abutment's first step has lost its cladding over the pier's recess,
+ *   10 m deep, X 201.5 to 234.5, from the capital to a course at 140; the
+ *   west keeps its own.
+ * - Their wear (§11, the owner's call of 2 December): each step is one to
+ *   four courses of masonry, each a box cut by planes, so a break is a few
+ *   flat faces. No two steps took the same, the shoulders are not each
+ *   other's mirror, and the breaks face out, north, south and up between
+ *   them, on no one bearing. West: step 0, the outer south top corner
+ *   sheared off, 22 m along the face, 18 down the arris and 32 back, and
+ *   broken again down the arris to +116, with the north top arris chipped
+ *   from X −214 inward (3,622 m³ gone, 1.8 %); step 1, the top 10 m course
+ *   gone from the south riser for 22 m, a rebate 10 m deep, the outer top
+ *   arris chipped for 30 m and the standing corner knocked off (2,595 m³,
+ *   2.3 %); step 2, the outer end fallen to a ragged stump through the
+ *   whole depth, its top now out to X −161 and its outer face broken at
+ *   +190 to +196 (7,692 m³, 12.5 %). East: step 0, the outer north top
+ *   corner sheared off, 17 by 12 by 22 m, and broken again down to +122,
+ *   with the outer south arris chipped from +138 to the capital, clear of
+ *   the recess (1,377 m³, 0.7 %); step 1, the upper outer end gone on a
+ *   rake through the whole depth, the top now out to X 192 and the outer
+ *   face broken at +158 to +165 (14,752 m³, 12.9 %); step 2, the top outer
+ *   arris sheared on a skew, 9 by 11 m at the south and 3 by 4 at the
+ *   north (1,525 m³, 2.5 %).
+ * - What fell, `block_0` … `block_7` (stone_dark): eight wedges of a
+ *   course lying under the breaks, 6 to 15 m long and 3.9 to 8.4 m at
+ *   their highest corner, each seated 5 cm in a level top: three on the
+ *   capitals (the west shoulder at Z 38–52, the east's north shoulder at
+ *   Z −57 to −43 and its platform at Z 38–44, all north of Z 60), two on
+ *   the first steps' tops at 146, and three on the second steps' at 180.
+ *   None is in the opening and none hangs.
  * - The frame, `rib_*` and `girt_*` (structure_rib): upright ribs 3 wide
  *   and 8 m deep, standing 1.5 m proud of their recess's back, 9.5 m in
  *   the ring's 12, the abutment's 10 and the drums' 11, 10.5 and 10: no
@@ -241,7 +269,16 @@
  *   on the opening's line, under the springing and carrying the ring's
  *   foot outside drum 0; an abutment step that overhangs what it stands
  *   on, is not behind the ring's faces, or whose inner end is not inside
- *   the ring.
+ *   the ring;
+ * - the wear: a course or a fallen block with an edge two of its
+ *   triangles do not share; a step that has lost over a quarter of its
+ *   masonry; a block whose footing is not seated in a level top of a
+ *   capital or a step, 10 cm at most at every corner (so one that floats,
+ *   is sunk, sits on a break or overhangs its ledge); a block with a
+ *   vertex inside the ring's outer line, which is the opening and the
+ *   ring; a block on a capital south of Z 60; a crested drift whose tread
+ *   a break has taken. The outline's throw above reads the masonry that
+ *   stands, steps included and blocks apart.
  * And on the bounds that still bind: the ring's south face off +45, drum 0
  * off Z 76, a drum stepped back other than 5–6 m or clad other than 8–11
  * m, a recess over 12 m, a rib vertex proud of the face around its
@@ -765,6 +802,8 @@ for (const [tag, side] of [
 // two faces and a strip of its back stand proud of the abutment from the
 // capital up, and it reads as a ring where it passes through. A step's
 // inner end is inside the ring at every height (the script checks it).
+// These are the steps as they were built; `WORN` below is what each has
+// lost since, and the report gives each top's reach as it stands.
 const TIERS = [
   { y: [CAPITAL_TOP, 146], x: [180, 245], z: [-52, 34] },
   { y: [146, 180], x: [162, 207], z: [-46.5, 28.5] },
@@ -776,29 +815,346 @@ const TIERS = [
 const TIER_RECESS = 10;
 const TIER_FALLEN = { x: [201.5, 234.5], top: 140 };
 const TIER_BACK = TIERS[0].z[1] - TIER_RECESS;
-TIERS.forEach(({ x, y, z }, i) => {
-  solid(
-    intact,
-    `abut_w_${i}`,
-    stone,
-    slab(
-      x.map((v) => -v).sort((a, b) => a - b),
-      y,
-      z
-    )
+
+// The steps are worn and partly broken (§11 "Tall pointed arch", the
+// owner's call of 2 December on the shoulders: "chipped off parts and
+// partially broken"). A step is one or more courses of masonry, each a box
+// cut by planes: a plane takes a corner off on a rake, or an arris along
+// part of its length, and two or three together leave a ragged stump. A
+// cut box stays convex, so a break is a few flat faces and never a noise
+// of nicks, and a course that has gone is a box left out. Every piece is
+// closed: `pieceOf` throws on an edge two of its triangles do not share.
+const CUT_EPS = 1e-7;
+/** A box's six faces, each a ring of corners. */
+function boxFaces([x0, x1], [y0, y1], [z0, z1]) {
+  const corner = (i) => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0];
+  return [
+    [0, 1, 3, 2],
+    [4, 6, 7, 5],
+    [0, 4, 5, 1],
+    [2, 3, 7, 6],
+    [0, 2, 6, 4],
+    [1, 5, 7, 3],
+  ].map((face) => face.map(corner));
+}
+/**
+ * A convex solid's faces cut by the plane through three points, losing the
+ * side `gone` is on. A point where the plane crosses an edge is worked out
+ * from the edge's ends in one order whichever face asks, and kept to the
+ * micron, so the two faces that share the edge get the same corner and the
+ * cut leaves no crack.
+ */
+function cutBy(faces, [p1, p2, p3, gone]) {
+  const [A, B, C, G] = [p1, p2, p3, gone].map(v3);
+  const n = B.clone().sub(A).cross(C.clone().sub(A)).normalize();
+  if (n.dot(G.clone().sub(A)) < 0) n.negate();
+  const side = (p) => n.x * (p[0] - A.x) + n.y * (p[1] - A.y) + n.z * (p[2] - A.z);
+  const first = (a, b) => (a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2]);
+  const crossing = (a, b) => {
+    const [p, q] = first(a, b) ? [a, b] : [b, a];
+    const t = side(p) / (side(p) - side(q));
+    return p.map((v, i) => Math.round((v + t * (q[i] - v)) * 1e6) / 1e6);
+  };
+  const out = [];
+  const rim = new Map();
+  for (const face of faces) {
+    const s = face.map(side);
+    const kept = [];
+    face.forEach((a, i) => {
+      const j = (i + 1) % face.length;
+      if (s[i] <= CUT_EPS) kept.push(a);
+      if (Math.abs(s[i]) <= CUT_EPS) rim.set(a.join(), a);
+      if ((s[i] < -CUT_EPS && s[j] > CUT_EPS) || (s[i] > CUT_EPS && s[j] < -CUT_EPS)) {
+        const q = crossing(a, face[j]);
+        kept.push(q);
+        rim.set(q.join(), q);
+      }
+    });
+    if (kept.length >= 3) out.push(kept);
+  }
+  // The break's own face: the crossings, in order round the plane.
+  const lid = [...rim.values()];
+  if (lid.length >= 3 && out.length) {
+    const centre = lid.reduce((c, p) => c.add(v3(p)), new THREE.Vector3()).divideScalar(lid.length);
+    const u = v3(lid[0]).sub(centre).normalize();
+    const v = n.clone().cross(u);
+    const turn = (p) => Math.atan2(v3(p).sub(centre).dot(v), v3(p).sub(centre).dot(u));
+    out.push(lid.sort((a, b) => turn(a) - turn(b)));
+  }
+  return out;
+}
+/** Every edge of a piece is shared by exactly two of its triangles, read to the millimetre. */
+function closed(piece, label) {
+  const key = (i) => piece.points[i].map((v) => Math.round(v * 1000) + 0).join(',');
+  const edges = new Map();
+  for (const t of piece.tris)
+    for (let e = 0; e < 3; e++) {
+      const edge = [key(t[e]), key(t[(e + 1) % 3])].sort().join(' | ');
+      edges.set(edge, (edges.get(edge) ?? 0) + 1);
+    }
+  const loose = [...edges].filter(([, count]) => count !== 2);
+  if (loose.length)
+    throw new Error(
+      `env_ruin_transit_arch: ${label} has ${loose.length} edges that two triangles do not share, the first ${loose[0][0]}`
+    );
+  return piece;
+}
+const volumeOf = ({ points, tris }) =>
+  tris.reduce(
+    (sum, [a, b, c]) => sum + v3(points[a]).dot(v3(points[b]).cross(v3(points[c]))) / 6,
+    0
   );
-  solid(
-    intact,
-    `abut_e_${i}`,
-    stone,
-    i > 0
-      ? slab(x, y, z)
-      : [
-          slab(x, y, [z[0], TIER_BACK]),
-          slab([x[0], TIER_FALLEN.x[0]], y, [TIER_BACK, z[1]]),
-          slab([TIER_FALLEN.x[1], x[1]], y, [TIER_BACK, z[1]]),
-          slab(TIER_FALLEN.x, [TIER_FALLEN.top, y[1]], [TIER_BACK, z[1]]),
+/** A convex solid's faces as one closed piece, each face fanned and wound out. */
+function pieceOf(faces, label) {
+  const points = faces.flat();
+  const centre = points
+    .reduce((c, p) => c.add(v3(p)), new THREE.Vector3())
+    .divideScalar(points.length);
+  const tris = [];
+  let o = 0;
+  for (const face of faces) {
+    for (let j = 1; j + 1 < face.length; j++) {
+      const [a, b, c] = [o, o + j, o + j + 1].map((i) => v3(points[i]));
+      const out = b.clone().sub(a).cross(c.clone().sub(a)).dot(a.clone().sub(centre)) >= 0;
+      tris.push(out ? [o, o + j, o + j + 1] : [o, o + j + 1, o + j]);
+    }
+    o += face.length;
+  }
+  return closed(oriented({ points, tris }, { label }), label);
+}
+/** A course: a box and the planes that have cut it, `[p1, p2, p3, gone]` each. */
+const course = (x, y, z, ...cuts) => ({ box: [x, y, z], cuts });
+const west = (x) => x.map((v) => -v).sort((a, b) => a - b);
+const [T0, T1, T2] = TIERS;
+// What each step took. No two are alike, the two shoulders are not each
+// other's mirror, and the breaks face out, north, south and up between
+// them, on no one bearing: wear that points one way states a current.
+const WORN = {
+  w: [
+    // Step 0: the outer south top corner sheared off on a rake, 22 m along
+    // the face, 18 down the arris and 32 back, and broken again below it,
+    // down the arris to +116; and the north top arris chipped from X −214
+    // inward, to 5 by 6 m where it meets the ring.
+    [
+      course(
+        west(T0.x),
+        T0.y,
+        T0.z,
+        [
+          [-223, 146, 34],
+          [-245, 128, 34],
+          [-245, 146, 2],
+          [-245, 146, 34],
+        ],
+        [
+          [-245, 116, 34],
+          [-234, 137, 34],
+          [-245, 132, 14],
+          [-245, 124, 34],
+        ],
+        [
+          [-214, 146, -52],
+          [-190, 146, -47],
+          [-196, 140, -52],
+          [-190, 146, -52],
         ]
+      ),
+    ],
+    // Step 1: its top course, 10 m, has gone from the south riser for 22 m
+    // from the outer end, a rebate 10 m deep; the outer top arris of what
+    // is left is chipped from Z −12 to the rebate, to 10 by 7 m; and the
+    // corner the rebate leaves standing is knocked off.
+    [
+      course(west(T1.x), [146, 170], T1.z),
+      course(
+        [-207, -185],
+        [170, 180],
+        [T1.z[0], 18.5],
+        [
+          [-207, 180, -12],
+          [-207, 173, 18.5],
+          [-197, 180, 18.5],
+          [-207, 180, 18.5],
+        ]
+      ),
+      course([-185, -162], [170, 180], T1.z, [
+        [-179, 180, 28.5],
+        [-185, 174, 28.5],
+        [-185, 180, 22],
+        [-185, 180, 28.5],
+      ]),
+    ],
+    // Step 2: its outer end has fallen away to a ragged stump, through the
+    // whole depth: one break raking from the top, 16 m in at the south and
+    // 11 at the north, down to the outer face at +190 and +196, and a
+    // second across the stump's south corner.
+    [
+      course(
+        west(T2.x),
+        T2.y,
+        T2.z,
+        [
+          [-156, 210, 23],
+          [-172, 190, 23],
+          [-161, 210, -41],
+          [-172, 210, 0],
+        ],
+        [
+          [-150, 210, 23],
+          [-160, 201, 23],
+          [-157.5, 210, 6],
+          [-158, 210, 23],
+        ]
+      ),
+    ],
+  ],
+  e: [
+    // Step 0: the cladding's recess is on its south face and wins there,
+    // so its breaks are elsewhere: the outer north top corner sheared off,
+    // 17 by 12 by 22 m, and broken again down the north arris to +122; and
+    // the outer south arris chipped low, from +138 down to the capital,
+    // inside the strip of cladding that still stands.
+    [
+      course(
+        T0.x,
+        T0.y,
+        [T0.z[0], TIER_BACK],
+        [
+          [228, 146, -52],
+          [245, 134, -52],
+          [245, 146, -30],
+          [245, 146, -52],
+        ],
+        [
+          [245, 122, -52],
+          [236.5, 140, -52],
+          [245, 138, -40],
+          [245, 128, -52],
+        ]
+      ),
+      course([T0.x[0], TIER_FALLEN.x[0]], T0.y, [TIER_BACK, T0.z[1]]),
+      course(
+        [TIER_FALLEN.x[1], T0.x[1]],
+        T0.y,
+        [TIER_BACK, T0.z[1]],
+        [
+          [245, 138, 34],
+          [238, 116, 34],
+          [245, 116, 27],
+          [245, 110, 34],
+        ]
+      ),
+      course(TIER_FALLEN.x, [TIER_FALLEN.top, T0.y[1]], [TIER_BACK, T0.z[1]]),
+    ],
+    // Step 1: the upper part of its outer end has gone on a rake through
+    // the whole depth, from the top 27 m in at the south and 15 at the
+    // north down to the outer face at +160 and +169; the south corner of
+    // the break is knocked off, and its north foot has gone lower, to +158.
+    [
+      course(
+        T1.x,
+        T1.y,
+        T1.z,
+        [
+          [180, 180, 28.5],
+          [207, 160, 28.5],
+          [192, 180, -46.5],
+          [207, 180, 0],
+        ],
+        [
+          [173, 180, 28.5],
+          [184, 172, 28.5],
+          [181.5, 180, 12],
+          [181, 180, 28.5],
+        ],
+        [
+          [207, 158, -46.5],
+          [207, 165, -8],
+          [197, 174, -46.5],
+          [207, 170, -46.5],
+        ]
+      ),
+    ],
+    // Step 2: its top outer arris sheared through the whole depth on a
+    // skew, 9 by 11 m at the south and 3 by 4 at the north.
+    [
+      course(T2.x, T2.y, T2.z, [
+        [163, 210, 23],
+        [172, 199, 23],
+        [169, 210, -41],
+        [172, 210, 0],
+      ]),
+    ],
+  ],
+};
+const boxVolume = ([x, y, z]) => (x[1] - x[0]) * (y[1] - y[0]) * (z[1] - z[0]);
+const wear = { e: [], w: [] };
+for (const tag of ['w', 'e'])
+  WORN[tag].forEach((courses, i) => {
+    const name = `abut_${tag}_${i}`;
+    const pieces = courses.map(({ box, cuts }, k) =>
+      pieceOf(
+        cuts.reduce((faces, cut) => cutBy(faces, cut), boxFaces(...box)),
+        `${name}[${k}]`
+      )
+    );
+    solid(intact, name, stone, pieces);
+    // What the step was before it wore: its box, less the east recess.
+    const whole =
+      boxVolume([TIERS[i].x, TIERS[i].y, TIERS[i].z]) -
+      (tag === 'e' && i === 0
+        ? boxVolume([TIER_FALLEN.x, [CAPITAL_TOP, TIER_FALLEN.top], [TIER_BACK, T0.z[1]]])
+        : 0);
+    wear[tag].push({ whole, left: pieces.reduce((sum, p) => sum + volumeOf(p), 0) });
+  });
+
+// What has fallen lies on the ledge below its break, or is gone (§11):
+// eight tumbled blocks, one or two under a break, seated 5 cm into a level
+// top that still stands. None is in the opening, none hangs, and those on
+// a capital lie north of Z 60, clear of the rail shelf and of the south
+// edge the acceptance reads. A block is a slab of a course lying where it
+// landed: a footing and a top a tenth smaller that leans off it, the top
+// one plane tilted its own way, so a block is a wedge and no two lie
+// alike.
+const SEAT = 0.05;
+const BLOCKS = [
+  // [x, z, length, width, yaw, lean [x, z], mean height, tilt along, tilt across, its ledge]
+  // Under the west step 0's sheared corner, on the capital's shoulder.
+  [-259, 45, 15, 9, 0.4, [1.0, -0.7], 5.0, 2.4, -1.0, CAPITAL_TOP],
+  // Under the west step 1's chipped arris, on step 0's top.
+  [-217, 15, 11, 6, 0.2, [-0.7, 0.5], 3.4, -1.5, 0.8, T0.y[1]],
+  // Under the west step 2's stump, on step 1's top: a large and a small.
+  [-189, -14, 13, 8, -0.3, [0.8, 0.9], 4.8, 1.9, 1.2, T1.y[1]],
+  [-177, 9, 6, 4, 0.7, [-0.4, 0.3], 2.6, 0.8, -0.5, T1.y[1]],
+  // Under the east step 0's sheared corner, on the capital's north shoulder.
+  [260, -50, 14, 9, -0.35, [-0.9, 0.6], 5.0, -2.1, 1.1, CAPITAL_TOP],
+  // Under its chipped arris, on the capital in front of the step.
+  [251, 41, 6, 4, 0.6, [0.4, -0.4], 2.8, 0.9, 0.5, CAPITAL_TOP],
+  // Under the east step 1's raked end, on step 0's top.
+  [224, -24, 14, 8, 0.25, [0.7, 0.8], 4.4, 1.8, -1.0, T0.y[1]],
+  // Under the east step 2's sheared arris, on step 1's top.
+  [177.5, 6, 7, 5, 0.3, [-0.4, 0.4], 3.0, -1.0, 0.6, T1.y[1]],
+];
+const blocks = BLOCKS.map(([cx, cz, w, d, yaw, [lx, lz], h, along, across, ledge], i) => {
+  const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
+  const ring = (k, dx, dz, y) =>
+    [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([a, b]) => {
+      const [u, v] = [(a * w * k) / 2, (b * d * k) / 2];
+      return [cx + dx + u * c - v * s, y(a, b), cz + dz + u * s + v * c];
+    });
+  const name = `block_${i}`;
+  const footing = ring(1, 0, 0, () => ledge - SEAT);
+  const top = ring(0.9, lx, lz, (a, b) => ledge + h + a * along + b * across);
+  return solid(
+    intact,
+    name,
+    stone,
+    closed(oriented(loft([footing, top], { adapt: true }), { label: name }), name)
   );
 });
 
@@ -1806,8 +2162,9 @@ if (looseEdges.length)
 // own: read every 2.5 m across the masonry, it never falls toward the
 // point, under a twentieth of the width stands within 2 m of the top (one
 // level deck would be all of it), and the opening's edges stand 100 m and
-// more under the point's top.
-const stoneAt = elevation(meshesOf(intact, (o) => o.material === stone));
+// more under the point's top. The masonry is what stands: a fallen block
+// lying on a tread is not the outline, so the blocks are read apart.
+const stoneAt = elevation(meshesOf(intact, (o) => o.material === stone && !blocks.includes(o)));
 const outline = [];
 for (let x = -285; x <= 285; x += 2.5) outline.push([x, stoneAt(x, Math.max)]);
 const crown = stoneAt(0, Math.max);
@@ -1958,12 +2315,94 @@ for (const [tag, side] of [
       fail(
         `abut_${tag}_${i}'s inner end at X ${xin} is outside the ring (${lo.toFixed(1)}..${hi.toFixed(1)})`
       );
-    const past = xout - side * ringAt(b.max.y, side > 0 ? Math.max : Math.min, 1);
-    abutments[tag].push({ xout, top: b.max.y, z: [b.min.z, b.max.z], past });
+    // How far its top still runs, which a break may have shortened.
+    let topOut = -Infinity;
+    eachVertex(intact.getObjectByName(`abut_${tag}_${i}`), (p) => {
+      if (p.y > b.max.y - 1e-3) topOut = Math.max(topOut, side * p.x);
+    });
+    const past = topOut - side * ringAt(b.max.y, side > 0 ? Math.max : Math.min, 1);
+    const { whole, left } = wear[tag][i];
+    if (left < 0.75 * whole)
+      fail(`abut_${tag}_${i} has lost ${(100 - (100 * left) / whole).toFixed(0)} % of its masonry`);
+    abutments[tag].push({
+      xout,
+      topOut,
+      top: b.max.y,
+      z: [b.min.z, b.max.z],
+      past,
+      gone: whole - left,
+      share: (100 * (whole - left)) / whole,
+    });
     under = b;
   }
   if (abutments[tag].length === 0) fail(`no abutment over pier_${tag}`);
 }
+
+// What has fallen rests (§11): a block's footing is seated in a level top
+// of a capital or a step, at most 10 cm into it at every corner, so none
+// floats, none is sunk and none sits on a break; no vertex of it is inside
+// the ring's outer line, so none is in the opening; and one on a capital
+// lies north of Z 60. A crested drift is held to the same tops: if a break
+// took the tread under one, it throws here.
+const levelTops = [];
+for (const mesh of meshesOf(intact, (o) => /^(abut_[ew]_\d|pier_[ew]_capital)$/.test(o.name))) {
+  const pts = [];
+  eachVertex(mesh, (p) => pts.push(p.clone()));
+  for (let i = 0; i < pts.length; i += 3) {
+    const n = pts[i + 1]
+      .clone()
+      .sub(pts[i])
+      .cross(pts[i + 2].clone().sub(pts[i]))
+      .normalize();
+    if (n.y > 0.9999) levelTops.push([pts[i], pts[i + 1], pts[i + 2], mesh.name]);
+  }
+}
+/** The level top under a point: the highest one no more than half a metre over it. */
+function topUnder(p) {
+  let best = { y: -Infinity, name: null };
+  for (const [a, b, c, name] of levelTops) {
+    if (a.y > p.y + 0.5 || a.y <= best.y) continue;
+    const edge = (u, v) => (v.x - u.x) * (p.z - u.z) - (v.z - u.z) * (p.x - u.x);
+    const [e0, e1, e2] = [edge(a, b), edge(b, c), edge(c, a)];
+    if ((e0 >= -1e-6 && e1 >= -1e-6 && e2 >= -1e-6) || (e0 <= 1e-6 && e1 <= 1e-6 && e2 <= 1e-6))
+      best = { y: a.y, name };
+  }
+  return best;
+}
+const seated = (mesh, most) => {
+  const b = worldBox(mesh);
+  let on = null;
+  eachVertex(mesh, (p) => {
+    if (p.y > b.min.y + 1e-3) return;
+    const under = topUnder(p);
+    const sunk = under.y - p.y;
+    if (!(sunk >= -1e-3 && sunk <= most))
+      fail(
+        `${mesh.name} does not rest on a level top at (${p.x.toFixed(1)}, ${p.y.toFixed(2)}, ${p.z.toFixed(1)}): ` +
+          `the top under it is at ${under.y}`
+      );
+    on = under;
+  });
+  return on;
+};
+const blockRows = blocks.map((mesh) => {
+  const b = worldBox(mesh);
+  const on = seated(mesh, 0.1);
+  eachVertex(mesh, (p) => {
+    const outer = Math.abs(ringAt(p.y, p.x > 0 ? Math.max : Math.min, 1));
+    if (Math.abs(p.x) < outer + 1e-3)
+      fail(
+        `${mesh.name} is inside the ring's outer line at (${p.x.toFixed(1)}, ${p.y.toFixed(1)})`
+      );
+  });
+  if (/capital/.test(on.name) && b.max.z > 60)
+    fail(`${mesh.name} lies on a capital to Z ${b.max.z.toFixed(1)}, south of 60`);
+  return (
+    `${mesh.name} on ${on.name} at ${on.y}: X ${b.min.x.toFixed(1)}..${b.max.x.toFixed(1)}, ` +
+    `Z ${b.min.z.toFixed(1)}..${b.max.z.toFixed(1)}, to ${b.max.y.toFixed(1)}`
+  );
+});
+for (const mesh of crested) seated(mesh, 0.3);
 
 // Below +113 the piers' south faces do not move (§11): every part of the
 // piers, the transit line on the capitals, the lamps, the two rail hangs
@@ -2234,7 +2673,9 @@ if (process.argv.includes('--report')) {
       `  abutment ${tag}: ${abutments[tag]
         .map(
           (a) =>
-            `to X ${a.xout} at ${a.top} (Z ${a.z.join('..')}, ${a.past.toFixed(1)} m past the extrados)`
+            `to X ${a.xout}, its top ${a.top} out to X ${a.topOut.toFixed(1)} ` +
+            `(Z ${a.z.join('..')}, ${a.past.toFixed(1)} m past the extrados), ` +
+            `${a.gone.toFixed(0)} m³ gone, ${a.share.toFixed(1)} %`
         )
         .join('; ')}`
     );
@@ -2248,6 +2689,7 @@ if (process.argv.includes('--report')) {
       `(${crestedOn.shoulders.join(', ')}); ` +
       `new parts over the piers under +113 at least ${facesClear} m behind the faces`
   );
+  console.log(`  fallen blocks ${blockRows.length}: ${blockRows.join('; ')}`);
   console.log(`  ribs: ${ribRows.join(', ')}`);
   lampAt.forEach(([x, y, z], i) =>
     console.log(`  lamp_${i}: x ${x} y ${y} z ${z.toFixed(2)} (glass ${GLASS.join('×')})`)

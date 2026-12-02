@@ -2708,7 +2708,13 @@ centreline, 240 m over the springing, where the two sides cross at about
 springing. The top is the ring's own point, 298 m up: no deck. Over each
 capital three steps of masonry climb against the ring, to 146, 180 and
 210 m, each set back from the one below as the drums are, and above them
-the ring goes on alone. The ring's two faces stand proud of the steps,
+the ring goes on alone. The steps are worn and partly broken, no two
+alike and on no one bearing: a corner sheared off on a rake, an arris
+chipped along part of its length, a course gone from a riser, a step's
+outer end fallen to a ragged stump. Eight fallen blocks lie on the
+ledges under the breaks, none in the opening, none on a capital's south
+edge and none hanging; the ring and the opening's edge stay whole. The
+ring's two faces stand proud of the steps,
 and the piers' south faces stand 20 m and more proud of the ring. Where
 the ring passes into a pier it is inside the pier. Integral foundations
 reach 30 m below the origin, stepped and silted. All of it is heavy

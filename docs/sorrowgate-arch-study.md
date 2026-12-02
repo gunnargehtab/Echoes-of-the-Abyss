@@ -611,8 +611,8 @@ row and Block 4b's sentence on the profile; the tall arch amends §6's springing
 rows and Block 4b's row and prompt. The ruined state, the lamps, the node names and gate 6's
 study line, four calls and 12,000 triangles a state, are unchanged: the model was 2,412
 triangles intact and 732 ruined before the refinement, 2,626 and 732 after the 29 October
-changes, 2,698 and 732 with the pointed opening, and is 2,494 and 732 with the tall arch
-(#1683).
+changes, 2,698 and 732 with the pointed opening, 2,494 and 732 with the tall arch, and is
+2,670 and 732 with its shoulders worn (#1683).
 The author builds them; intake and the hull reviewer grade them before the integrated loop
 critic does.
 
