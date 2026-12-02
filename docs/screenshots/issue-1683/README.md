@@ -218,7 +218,7 @@ that is the model and its pools, not these two terms.
 On 2 December the owner granted three more rounds and chose a pointed opening
 ([§11](../../sorrowgate-arch-study.md), "Decision of 2 December"). Round 6 reshapes the span's
 soffit alone: it springs at 60 m on the piers' inner faces and rises on one 570 m arc a side to
-a point at 130 m, where the loft's facets meet at 155.4°. The intact state is 2,684 triangles,
+a point at 130 m, where the loft's facets meet at 155.4°. The intact state is 2,698 triangles,
 from 2,626; the ruined state does not change.
 
 ![The arch at H, before beside the pointed opening, three times size](H-pointed-before-after-x3.png)
@@ -229,9 +229,11 @@ from 2,626; the ruined state does not change.
 
 The frames are SwiftShader's, so they guide and are not offered for acceptance. `v-*` is the
 before set, at `26b69a5c` with the 30 October shape; `w-*` is the pointed opening at
-`8bb71f66`. Both were taken as "How the frames were taken" says, with `SPAN_Z=45`, one fresh
+`29515cf2`. Both were taken as "How the frames were taken" says, with `SPAN_Z=45`, one fresh
 session a station, and no console error. The lit sheet is
-`node tools/hull-renders/inspect.mjs env-ruin-transit-arch --before 15dd8d3a2`.
+`node tools/hull-renders/inspect.mjs env-ruin-transit-arch --before 15dd8d3a2`, taken at
+`4d00e4cf`; the bearing's later turn-in is on the north side under the capitals, out of its
+three cameras.
 
 Before the before set could be taken the study had to draw again. Since #1801 the fog chunk's
 water colour is a local of its Low half, and the distance grade read it after that block had
@@ -243,21 +245,25 @@ alone: High is unavailable on Sorrowgate today.
 
 | §11 criterion | Before, `v-*` | Pointed, `w-*` |
 | --- | --- | --- |
-| H, each pier window at least 5 over its floor window | +8.11 W, +9.40 E | +8.43, +8.91: holds |
-| H, the opening at least 5 under both piers | 8.86 under | 9.15 under: holds |
-| H, no arch pixel outside a pool over the escorts' brightest lamp pixel | 61.8 against 177.9 | 62.0 against 177.9: holds |
-| H, no arch window over the escorts' laminate mean | 28.91, the east capital's, against 28.77: over by 0.14 | 28.08, the west capital's, against 29.64: holds |
-| H, each capital's south face over its floor window | 20.68 against 17.20 W, 22.23 against 17.13 E | 19.07 against 17.18, 20.27 against 17.15: holds |
+| H, each pier window at least 5 over its floor window | +8.11 W, +9.40 E | +8.15, +9.36: holds |
+| H, the opening at least 5 under both piers | 8.86 under | 8.89 under: holds |
+| H, no arch pixel outside a pool over the escorts' brightest lamp pixel | 61.8 against 177.9 | 61.8 against 177.9: holds |
+| H, no arch window over the escorts' laminate mean | 28.91, the east capital's, against 28.77: over by 0.14 | 28.86, the east capital's, against 28.76: over by 0.10 |
+| H, each capital's south face over its floor window | 20.68 against 17.20 W, 22.23 against 17.13 E | 20.54 against 17.20, 22.28 against 17.13: holds |
 | C, `structure_rib` and `stone_dark` masks at least 5 apart | 16.68 | 17.67: holds |
-| L, span face and Descent wall windows at least 5 apart | 6.34 | 6.33: holds |
+| L, span face and Descent wall windows at least 5 apart | 6.34 | 6.42: holds |
 
 Calls are 54, 34, 52 and 54 at H, C, L and S in both sets, and the frame's triangles rise by
-the landmark's 58. The laminate's mean moved 0.87 between the two H sessions with no change to
-a hull, which is more than the capital windows' margin under it in either: that criterion is
-within the sessions' own spread, as round 3 found it thin. The band clause holds in all ten
-columns of `w-H-on.json` (`arch.bands`): the capital draws 15–21 rows, drum 1 12–17 and drum 0
-13–18, each with a mean over its floor. H's near-black and the escorts' pixels were not re-read
-this round.
+the landmark's 72. The band clause holds in all ten columns of `w-H-on.json` (`arch.bands`):
+the capital draws 16–22 rows, drum 1 10–15 and drum 0 13–18, each with a mean over its floor.
+
+One criterion does not hold, before or after: the east capital's window, which takes in the
+key-lit top, reads 0.10 to 0.14 over the escorts' laminate. Round 3 read it 0.18 under, as its
+thinnest margin, on the renderer of 30 October. An earlier session on the pointed shape, at
+`8bb71f66` and tick 1,824, read it 1.56 under (28.08 against 29.64), so the laminate's mean
+moves about 0.9 between sessions and the reading turns on the tick. The shape does not move
+it: the capitals are untouched. It is open on #1683, and no gain was changed for it here.
+H's near-black and the escorts' pixels were not re-read this round.
 
 ## Not taken here
 
