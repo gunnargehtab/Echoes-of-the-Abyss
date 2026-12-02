@@ -150,7 +150,7 @@ Lowest SIG in the game. Harvest at 18 SIG where others harvest at 50. Silent Run
 
 ### Visual Identity
 
-Organic, curved, asymmetric. Chitin and algae composite in deep green-teal, veined with living bioluminescence that **pulses with the unit's health** — a wounded Commune unit visibly dims. Hulls have growth rings. Nothing is painted; colour is pigment, and pigment is alive. Silhouettes read as **leaves, seed-pods, and swimming things**.
+Organic, curved, asymmetric in detail. Chitin and algae composite in deep green-teal, veined with living bioluminescence that **pulses with the unit's health** — a wounded Commune unit visibly dims. Hulls have growth rings. Nothing is painted; colour is pigment, and pigment is alive. Silhouettes read as **leaves, seed-pods, and swimming things**.
 
 **Palette:** `#1FA67A` algae teal · `#8FE36B` bioluminescent green · `#E8F0A3` spore pale · `#0B241E` deep chlorophyll
 
@@ -219,7 +219,7 @@ They also **harvest fauna** for Biomass, and fauna are drawn to noise — *your*
 
 ### Visual Identity
 
-Spiked, insectoid, chitinous. Abyssal shell in bruise-black and deep violet, shot through with **red biolights** arranged in the asymmetric patterns of real deep-sea photophores. Units look *grown* and *disciplined at once* — organic forms in rigid military formation. Silhouettes read as **crustacean, segmented, many-limbed**. Nothing is symmetrical; everything is regimented.
+Spiked, insectoid, chitinous. Abyssal shell in bruise-black and deep violet, shot through with **red biolights** arranged in the asymmetric patterns of real deep-sea photophores. Units look *grown* and *disciplined at once* — organic forms in rigid military formation. Silhouettes read as **crustacean, segmented, many-limbed**. Symmetric in body, never in detail; everything is regimented.
 
 **Palette:** `#7A1B2E` abyssal red · `#2D1B3D` bruise violet · `#0A0710` trench black · `#C2465E` biolight crimson
 
@@ -289,7 +289,7 @@ The shape is a quartered circle, measured from the hull's own bow: **×1.00 insi
 
 ### Visual Identity
 
-Symmetrical, blade-like, crystalline. Polished pale alloy and violet resonance crystal, with hard geometric facets and mirror-finish surfaces that catch light no other faction produces. Units hum — visibly, with heat-shimmer distortion around active crystal. Silhouettes read as **instruments and blades**: precise bilateral symmetry, the only faction with it.
+Symmetrical, blade-like, crystalline. Polished pale alloy and violet resonance crystal, with hard geometric facets and mirror-finish surfaces that catch light no other faction produces. Units hum — visibly, with heat-shimmer distortion around active crystal. Silhouettes read as **instruments and blades**: precise bilateral symmetry, the only faction whose symmetry is exact — no growth, repair or accent ever breaks it.
 
 **Palette:** `#8B5CF6` resonance violet · `#E6E9F2` alloy white · `#3B2E5A` shadow indigo · `#C9A6FF` crystal glow
 
@@ -342,8 +342,8 @@ hull maps:
 - For 31 of the 62 hulls, the most similar plan belonged to another navy's hull.
 - The Commune and the Directorate drew the same lumpy oval. With fins and spikes stripped,
   their bodies showed the same spread of segment waists, mostly none.
-- Every Consortium plan was mirrored about its keel, at 0.97 to 1.00, as closely as the
-  Knights'.
+- The Commune's line hulls mirrored at only 0.40 to 0.69. Their paired fins sit at
+  different stations on each flank, which reads as broken rather than grown.
 - Inside each navy, the Light Scout, Corvette and Cruiser differed mostly by size.
 
 Each rule below states its argument about sound or depth, because a shape anchored to
@@ -351,9 +351,16 @@ neither is decoration.
 
 ### What every navy owes
 
-1. **Mirror symmetry is the Knights' alone.** A Knights plan mirrors at 0.97 or more. Every
-   other navy's plan mirrors at 0.93 or less, broken by something a player can see, not by
-   a rounding error.
+1. **Symmetric in body, as nature builds.** Animals and machines are both bilaterally
+   symmetric, and a plan that is not reads as broken rather than alien. So every hull
+   mirrors about its keel at 0.85 or more. Asymmetry is an accent: one or two parts a
+   player can point at, such as a lobster's larger crusher claw, a reed's alternate
+   leaves or a crane bolted where the job needs it.
+   - The Knights carry no accent and mirror at 0.97 or more. Exact symmetry is theirs
+     alone, as precision is.
+   - The Commune and the Directorate carry at least one accent, so they mirror at 0.97
+     or less.
+   - The Consortium may carry one. Its patchwork shows in value.
 2. **No hull borrows another navy's outline.** Drawn to one length, no hull overlaps
    another navy's hull by more than 0.80.
 3. **Each kind has its own outline in its navy.** Two kinds of one navy overlap by 0.85 or
@@ -373,8 +380,9 @@ rather than replaced:
   house standing on it, reads as a surface ship and is never drawn.
 - **The plan is built from straight runs and square or chamfered corners.** A curve
   appears only where a pressure vessel ends: a dished head or a bow cone.
-- **The core is symmetric, and what is bolted on is not.** A sponson, crane, drum, patch
-  plate or repair stands off one side. That is what breaks the mirror.
+- **Symmetric as a machine is, repaired in value.** The hull mirrors about its keel. A
+  crane, sponson or drum stands off one side only where its job puts it there. Repairs
+  show as patch plate in value, not as a bent outline.
 - **The plan is full, but not a box.** The plan fills 0.65 to 0.90 of its bounding
   rectangle. Every hull's job stands outside the rectangle: a crane arm, a tunnel, a drum.
 - **In value:** at least two plate values show from above, a step apart, older plate
@@ -393,8 +401,10 @@ rather than replaced:
   root, and leaves open water between itself and the body.
 - **No bristled edge.** No rank of three or more small parts runs along a flank. A
   bristled edge is the Directorate's.
-- **Asymmetric by growth.** One fin is larger than its partner, or leaves alternate a side
-  at a time, as the Reed's do.
+- **Symmetric as a fish is, accented by growth.** Paired fins sit at one station, one a
+  side, and one of the pair is the larger. Leaves on a stem alternate a side at a time,
+  as the Reed's do: the one large asymmetry nature makes freely. So a stem hull (the
+  Reed, the Rootstock) is held to the mirror band with its leaves left out.
 
 ### The Directorate: overlapping segments, reaching forward
 
@@ -410,16 +420,16 @@ rather than replaced:
 - **It is many-limbed.** A hull over 50 m carries a rank of at least three limbs down each
   flank. Each limb stands at least 15 % of the beam clear of the body, so it survives the
   chart's smallest size.
-- **Regimented, never mirrored.** The rhythm of plates and limbs repeats. The details
-  differ side to side: one claw is the larger, photophores are unpaired, the limb counts
-  differ by one.
+- **Symmetric in body, never in detail.** Plates and limbs pair across the keel, and
+  their rhythm repeats down the hull. The details differ side to side: one claw is the
+  crusher and the larger, as a lobster's is, and the photophores are unpaired.
 
 ### The Knights: blade and instrument, mirrored
 
 *Weaponises sound directionally, projects depth.* A Knights hull is aimed:
 
-- **Mirrored about the keel**, at 0.97 or more, because a hull that fires a beam down its
-  axis is built about that axis.
+- **Mirrored about the keel, exactly**, at 0.97 or more, with no accent. A hull that fires
+  a beam down its axis is built about that axis.
 - **Drawn in straight edges.** The outline is straight lines meeting at points. A round
   appears in plan only as a crystal ring.
 - **Blade and instrument.** Every hull carries an instrument in plan beside its blade: a
@@ -431,7 +441,7 @@ rather than replaced:
 
 | Measure | Consortium | Commune | Directorate | Knights |
 | --- | --- | --- | --- | --- |
-| Mirror | ≤ 0.93 | ≤ 0.93 | ≤ 0.93 | ≥ 0.97 |
+| Mirror | ≥ 0.85 | 0.85–0.97 | 0.85–0.97 | ≥ 0.97 |
 | Fill | 0.65–0.90 | — | — | — |
 | Body waists | — | 0, or stem between buds | ≥ 3 over 50 m, else ≥ 2 | — |
 | Forward reach | — | — | ≥ 10 % of length | — |

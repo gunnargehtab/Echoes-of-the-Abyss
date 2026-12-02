@@ -328,7 +328,7 @@ no glow on the stone. Still, formal, small light in a very large ruin.
 ([habitats.md](habitats.md) §5)*
 
 **Thesis.** A house that is an instrument, and an instrument that is lit from inside. The
-Order's beauty is *in tune*: bilateral symmetry — the only faction that has it — cut into a
+Order's beauty is *in tune*: exact bilateral symmetry — the only faction that keeps it exact — cut into a
 natural crystal formation that rings under any pressure change, so the whole place looks like
 something that is sounding, and is.
 
