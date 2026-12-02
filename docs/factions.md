@@ -333,17 +333,23 @@ drawn top-down, the colourblind palettes swap hue ([art-direction.md](art-direct
 ([asset-prompts-3d.md](asset-prompts-3d.md) Block 2b). So what identifies a navy is the
 outline of its plan.
 
-**The test.** Draw the hull as a flat black plan at the smallest size the chart draws a
-hull. Does it read as its navy, and as its own kind within the navy?
+**The test.** Draw the hull as a flat black plan at the chart's floor, the smallest size
+the chart draws a hull: the 50 m Chorister at `FLOOR_PX`, 26 px, about half a pixel a
+metre ([art-direction.md](art-direction.md), "Far-zoom readability scale"). Does it read
+as its navy, and as its own kind within the navy? A part narrower than 4 m is under
+2 px there, so no rule below rests on one.
 
-On 2 December 2026 the roster mostly failed it. That day's measure covered the 62 baked
-hull maps:
+On 2 December 2026 the roster mostly failed it. That day's measure covered the 62 hulls on
+the roster sheet. The bake holds 12 more maps: the Directorate's Acolyte, Lure, Thurible
+and Verger as the other three navies field them.
 
 - For 31 of the 62 hulls, the most similar plan belonged to another navy's hull.
 - The Commune and the Directorate drew the same lumpy oval. With fins and spikes stripped,
   their bodies showed the same spread of segment waists, mostly none.
-- The Commune's line hulls mirrored at only 0.40 to 0.69. Their paired fins sit at
-  different stations on each flank, which reads as broken rather than grown.
+- The Commune's Glider mirrored at about 0.53, and its Light Scout and Corvette at about
+  0.77 and 0.83. Their paired fins sit at different stations on each flank, which reads
+  as broken rather than grown. These are read about the best-fit centreline, since the
+  maps do not carry the keel (see "The bands, and how each is read").
 - Inside each navy, the Light Scout, Corvette and Cruiser differed mostly by size.
 
 Each rule below states its argument about sound or depth, because a shape anchored to
@@ -358,11 +364,15 @@ neither is decoration.
    leaves or a crane bolted where the job needs it.
    - The Knights carry no accent and mirror at 0.97 or more. Exact symmetry is theirs
      alone, as precision is.
-   - The Commune and the Directorate carry at least one accent, so they mirror at 0.97
-     or less.
+   - The Commune and the Directorate carry at least one accent. A small accent barely
+     moves the mirror figure, so no band can demand one: the hull script's header names
+     it instead.
    - The Consortium may carry one. Its patchwork shows in value.
-2. **No hull borrows another navy's outline.** Drawn to one length, no hull overlaps
-   another navy's hull by more than 0.80.
+2. **No hull borrows another navy's outline.** Drawn to one length, a hull's nearest plan
+   is a hull of its own navy. That holds for every kind more than one navy fields: the
+   Light Scout, Corvette, Cruiser, Abyssal Submersible, Harvester and Chorister, and the
+   Acolyte, Lure, Thurible and Verger. Each navy composes the shared plan with its own
+   rule below, so two navies' versions of one kind diverge rather than match.
 3. **Each kind has its own outline in its navy.** Two kinds of one navy overlap by 0.85 or
    less. The Light Scout, Corvette and Cruiser of one navy overlap by 0.75 or less. Each
    of the three carries a plan feature the other two lack.
@@ -375,16 +385,18 @@ neither is decoration.
 *Endures sound, buys depth.* A Consortium hull is a submarine that has been repaired
 rather than replaced:
 
-- **The pressure hull is the hull.** A cylinder or a box carries everything, and a sail is
-  the one thing allowed to stand on it. A flat weather deck as wide as the hull, with a
-  house standing on it, reads as a surface ship and is never drawn.
+- **The pressure hull is the hull.** A cylinder or a box carries everything. A sail, a
+  plant, its stacks and a low citadel may stand on it. A flat weather deck as wide as the
+  hull, with a house standing on it, reads as a surface ship and is never drawn. This
+  rule is read in the round, from the conn camera, since a plan cannot show it.
 - **The plan is built from straight runs and square or chamfered corners.** A curve
   appears only where a pressure vessel ends: a dished head or a bow cone.
 - **Symmetric as a machine is, repaired in value.** The hull mirrors about its keel. A
   crane, sponson or drum stands off one side only where its job puts it there. Repairs
   show as patch plate in value, not as a bent outline.
 - **The plan is full, but not a box.** The plan fills 0.65 to 0.90 of its bounding
-  rectangle. Every hull's job stands outside the rectangle: a crane arm, a tunnel, a drum.
+  rectangle. Every hull's job breaks the body's outline: a crane arm, a tunnel or a drum
+  stands at least 4 m clear of the pressure hull.
 - **In value:** at least two plate values show from above, a step apart, older plate
   darker than newer.
 
@@ -392,34 +404,41 @@ rather than replaced:
 
 *Avoids sound, terraforms depth.* A Commune hull is grown, and it runs:
 
-- **One smooth body, or buds on a visible stem.** The body's outline has no segment
-  waists. A hull built as buds on a stem, such as the Weaver or the Rootstock, shows open
-  stem between every two buds. Where a Block 3 kind asks for segments, the Commune draws
-  them as growth rings inside a smooth outline, in value, not in the outline.
+- **One smooth body, or buds on a visible stem.** The body's outline has no shallow
+  waist: a notch 10 to 35 % deep is a Directorate segment join. A hull built as buds on a
+  stem, such as the Weaver or the Rootstock, pinches to its stem between every two buds,
+  40 % deep or more. Where a Block 3 kind asks for segments, the Commune draws them as
+  growth rings inside a smooth outline, in value, not in the outline.
 - **A few large parts trail aft.** At most four fins, leaves or fronds are large, each at
   least 15 % of the length. Each tapers to a point or a round, sweeps its tip aft of its
-  root, and leaves open water between itself and the body.
+  root, and leaves open water between itself and the body. The rule binds fins, leaves
+  and fronds. A grown sheath or nose whose brief points it forward, as the Rootstock's
+  does, is not one of them.
 - **No bristled edge.** No rank of three or more small parts runs along a flank. A
-  bristled edge is the Directorate's.
+  bristled edge is the Directorate's. Where a shared kind's plan gives limbs, as the
+  Chorister's folded walking limbs, the Commune grows them as one pair of fins.
 - **Symmetric as a fish is, accented by growth.** Paired fins sit at one station, one a
   side, and one of the pair is the larger. Leaves on a stem alternate a side at a time,
-  as the Reed's do: the one large asymmetry nature makes freely. So a stem hull (the
-  Reed, the Rootstock) is held to the mirror band with its leaves left out.
+  as the Reed's do: the one large asymmetry nature makes freely. So a stem hull, the Reed
+  or the Rootstock, is exempt from the mirror band by name.
 
 ### The Directorate: overlapping segments, reaching forward
 
 *Listens best, born to depth.* A Directorate hull is a crustacean in formation:
 
 - **Overlapping curved segments.** The body is a row of curved shell plates, each
-  overlapping the next. Between every two plates is a waist at least 10 % of the beam
-  deep. A plate is a shell, never a box. A hull over 50 m shows three waists or more, and
-  a hull of 50 m or less shows two or more.
-- **It reaches forward.** Paired parts — claws, a rostrum, antennae — reach at least 10 %
-  of the length ahead of the body. A Commune hull trails and a Directorate hull reaches.
-  The antennae are the Listening made visible.
+  overlapping the next. Between every two plates is a shallow waist, 10 to 35 % deep: an
+  overlap, never a stem. A plate is a shell, never a box. A hull over 50 m shows three
+  waists or more, and a hull of 50 m or less shows two or more.
+- **It reaches forward, forked.** Paired claws or antennae reach ahead of the head with
+  open water between them on the centreline, for at least 10 % of the length. A rostrum
+  may stand between them where the brief has one. A tapering nose is not a reach: a
+  Commune hull trails and a Directorate hull reaches. The antennae are the Listening made
+  visible.
 - **It is many-limbed.** A hull over 50 m carries a rank of at least three limbs down each
-  flank. Each limb stands at least 15 % of the beam clear of the body, so it survives the
-  chart's smallest size.
+  flank, each standing at least 4 m clear of the body. A brief that folds its limbs, as
+  the Abyssal Submersible's manipulators are folded, is held to the rank at its folded
+  pose: the elbows stand clear.
 - **Symmetric in body, never in detail.** Plates and limbs pair across the keel, and
   their rhythm repeats down the hull. The details differ side to side: one claw is the
   crusher and the larger, as a lobster's is, and the photophores are unpaired.
@@ -441,32 +460,47 @@ rather than replaced:
 
 | Measure | Consortium | Commune | Directorate | Knights |
 | --- | --- | --- | --- | --- |
-| Mirror | ≥ 0.85 | 0.85–0.97 | 0.85–0.97 | ≥ 0.97 |
+| Mirror | ≥ 0.85 | ≥ 0.85; the Reed and Rootstock exempt | ≥ 0.85 | ≥ 0.97 |
+| Accent, named in the script header | may | at least one | at least one | none |
 | Fill | 0.65–0.90 | — | — | — |
-| Body waists | — | 0, or stem between buds | ≥ 3 over 50 m, else ≥ 2 | — |
-| Forward reach | — | — | ≥ 10 % of length | — |
-| Another navy's nearest hull | ≤ 0.80 | ≤ 0.80 | ≤ 0.80 | ≤ 0.80 |
+| Body waists | — | none 10–35 % deep; a stem's 40 % or more | ≥ 3 over 50 m, else ≥ 2, each 10–35 % deep | — |
+| Forked reach | — | — | ≥ 10 % of length | — |
+| Limbs | — | — | ≥ 3 a side over 50 m, each ≥ 4 m clear | — |
+| Nearest plan | own navy | own navy | own navy | own navy |
 | Own navy, another kind | ≤ 0.85 | ≤ 0.85 | ≤ 0.85 | ≤ 0.85 |
 | Own navy's three size classes | ≤ 0.75 | ≤ 0.75 | ≤ 0.75 | ≤ 0.75 |
 
 Every measure reads the plan from the alpha of a hull's baked albedo map
-(`packages/frontend/src/assets/hulls/maps/`):
+(`packages/frontend/src/assets/hulls/maps/`), with one thing the map cannot give: the
+keel. The bake centres each model on its bounding box
+(`.claude/skills/hull-intake/scripts/page.html`), so a one-sided fin moves the map's
+middle off the keel. The keel is the model's z = 0, where the hull script lays its
+centreline, and the measure takes it from the model.
 
 - **Mirror** is the plan's overlap with its own reflection across the keel.
 - **Fill** is the plan's area over its bounding rectangle.
-- **Overlap** compares two plans scaled to one length and centred on the keel. It is the
-  area they share over the area either covers, taken as the larger of the two orientations
-  across the keel.
-- **Body waists** strips parts thinner than 3 % of the length. It then counts the notches
-  in the body's beam, along its length, at least 10 % of the widest beam deep.
-- **Forward reach** is how far the full plan's bow stands ahead of the stripped body's,
-  over the length.
+- **Overlap** compares two plans scaled to one length, keel on keel. It is the area they
+  share over the area either covers, taken as the larger of the two orientations across
+  the keel. **Nearest plan** is the hull of highest overlap.
+- **Body waists** strips parts thinner than 3 % of the length and leaves out the fore and
+  aft 15 % of it, the head and the tail stock. It then counts the notches in the body's
+  full beam at least 10 % of the widest beam deep. A notch's depth is read as a share of
+  the smaller bulge either side of it.
+- **Forked reach** is the length of bow, ahead of the body's foremost bulge, over which
+  the plan crosses its centreline as two separate runs with water between them, over the
+  length.
+- **Limbs** are read off the stripped parts along each flank, each limb's reach measured
+  from the body's outline.
 
-The bands are the 2 December figures turned into rules. They hold as written until the
-measure in [#2025](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2025) records
-the roster against them. A band moves only by an edit here, made from a pilot hull rather
-than from the remodels that follow it. This law binds hulls. Structures are outside it until
-a measure reads them.
+On 2 December the Directorate's segment joins read 14 to 29 % deep and the Commune's stems
+44 to 68 %, which is where the split at 35 and 40 % comes from. The bands are the 2
+December figures turned into rules, corrected the same day after a builder's review
+([#2042](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2042)). They hold as
+written until the measure in
+[#2025](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2025) records the
+roster against them. A band moves only by an edit here, made from a pilot hull rather than
+from the remodels that follow it. This law binds hulls. Structures are outside it until a
+measure reads them.
 
 ---
 
