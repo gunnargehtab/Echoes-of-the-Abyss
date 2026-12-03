@@ -190,8 +190,15 @@ function surface(part, scale = [1, 1, 1]) {
  * within 5 mm through a 1 cm spatial hash, not by rounding — a part
  * reproduced to a tenth of a millimetre must not read as re-cut because one
  * vertex sat on a grid line.
+ *
+ * One vertex set can carry more than one triangle: a zero-thickness slab
+ * (the arch's ground heaps, a pier's cap) is the same triangle in both
+ * windings, back to back. So each set keeps a count per winding, and an
+ * `after` triangle takes one of its own winding before it may take one of
+ * the other. Keeping one winding per set read the arch against itself as
+ * five reversed parts (#2035), and that false line would hide a true one.
  */
-function triangleDiff(p, q, scale, shift) {
+export function triangleDiff(p, q, scale = [1, 1, 1], shift = [0, 0, 0]) {
   const TOL = 0.005;
   const CELL = 0.01;
   const cellKey = (x, y, z) =>
@@ -248,21 +255,30 @@ function triangleDiff(p, q, scale, shift) {
   const tri = (ids) => {
     const sorted = [...ids].sort((u, v) => u - v);
     const [v0, v1] = ids;
-    // The parity of the cyclic order relative to the sorted order tells the winding.
+    // The parity of the cyclic order relative to the sorted order tells the
+    // winding. A triangle two of whose corners merged has none: [5, 5, 7] and
+    // [5, 7, 5] are one cycle but read as opposite parities, so it is matched
+    // by its set alone and never counted reversed.
+    if (sorted[0] === sorted[1] || sorted[1] === sorted[2]) return { set: sorted.join('|'), w: 2 };
     const even = v0 === sorted[0] ? v1 === sorted[1] : v0 === sorted[1] ? v1 === sorted[2] : v1 === sorted[0];
-    return { set: sorted.join('|'), even };
+    return { set: sorted.join('|'), w: even ? 0 : 1 };
   };
+  // Per vertex set, how many before-triangles carry each winding: [even, odd, none].
   const beforeTris = new Map();
   for (let i = 0; i < a.length; i += 9) {
     const ids = [0, 1, 2].map((k) =>
       nearest([a[i + 3 * k] * scale[0] + shift[0], a[i + 3 * k + 1] * scale[1] + shift[1], a[i + 3 * k + 2] * scale[2] + shift[2]])
     );
     const t = tri(ids);
-    beforeTris.set(t.set, t.even);
+    if (!beforeTris.has(t.set)) beforeTris.set(t.set, [0, 0, 0]);
+    beforeTris.get(t.set)[t.w]++;
   }
   let recut = 0;
   let reversed = 0;
   const b = q.positions;
+  // A copy to consume from, so a set's triangles each answer one after-triangle;
+  // the original still says which windings the set carried once a copy runs out.
+  const left = new Map([...beforeTris].map(([k, n]) => [k, [...n]]));
   for (let i = 0; i < b.length; i += 9) {
     const ids = [0, 1, 2].map((k) => nearest([b[i + 3 * k], b[i + 3 * k + 1], b[i + 3 * k + 2]]));
     if (ids.includes(-1)) {
@@ -270,8 +286,23 @@ function triangleDiff(p, q, scale, shift) {
       continue;
     }
     const t = tri(ids);
-    if (!beforeTris.has(t.set)) recut++;
-    else if (beforeTris.get(t.set) !== t.even) reversed++;
+    const had = beforeTris.get(t.set);
+    if (!had) {
+      recut++;
+      continue;
+    }
+    const n = left.get(t.set);
+    if (t.w === 2) {
+      // No winding to compare; take any triangle of the set.
+      const w = [2, 0, 1].find((k) => n[k] > 0);
+      if (w !== undefined) n[w]--;
+    } else if (n[t.w] > 0) n[t.w]--;
+    else if (n[1 - t.w] > 0) {
+      n[1 - t.w]--;
+      reversed++;
+    } else if (!had[t.w] && had[1 - t.w]) reversed++;
+    // An extra copy of a set already used up reads as before did: reversed
+    // only when the set never carried this winding.
   }
   return { recut, reversed, total: b.length / 9, minSep, floor: TOL };
 }
@@ -639,28 +670,33 @@ function report(beforePath, afterPath, label) {
   );
 }
 
-const args = process.argv.slice(2);
-if (!args.length) {
-  console.error('usage: node tools/hull-models/diff.mjs <slug> [<rev>]');
-  console.error('       node tools/hull-models/diff.mjs <before.glb> <after.glb>');
-  process.exit(2);
-}
+// The command runs only when invoked; a test imports `triangleDiff` alone.
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
 
-const scratch = mkdtempSync(join(tmpdir(), 'hull-diff-'));
-try {
-  if (args.length === 2 && args.every((a) => a.endsWith('.glb') && existsSync(a))) {
-    report(args[0], args[1], `${args[0]} → ${args[1]}`);
-  } else {
-    const slug = args[0].replace(/\.glb$/, '');
-    const path = `${models}/${slug}.glb`;
-    if (!existsSync(join(repo, path))) throw new Error(`${path}: no such model`);
-    const rev = args[1] ?? lastRevTouching(path);
-    report(extract(rev, path, scratch), join(repo, path), `${slug}: ${rev} → working tree`);
+function main() {
+  const args = process.argv.slice(2);
+  if (!args.length) {
+    console.error('usage: node tools/hull-models/diff.mjs <slug> [<rev>]');
+    console.error('       node tools/hull-models/diff.mjs <before.glb> <after.glb>');
+    process.exit(2);
   }
-} catch (err) {
-  // A reviewer runs this; a stack trace tells them nothing they can act on.
-  console.error(`diff.mjs: ${err.message.trim().split('\n')[0]}`);
-  process.exit(2);
-} finally {
-  rmSync(scratch, { recursive: true, force: true });
+
+  const scratch = mkdtempSync(join(tmpdir(), 'hull-diff-'));
+  try {
+    if (args.length === 2 && args.every((a) => a.endsWith('.glb') && existsSync(a))) {
+      report(args[0], args[1], `${args[0]} → ${args[1]}`);
+    } else {
+      const slug = args[0].replace(/\.glb$/, '');
+      const path = `${models}/${slug}.glb`;
+      if (!existsSync(join(repo, path))) throw new Error(`${path}: no such model`);
+      const rev = args[1] ?? lastRevTouching(path);
+      report(extract(rev, path, scratch), join(repo, path), `${slug}: ${rev} → working tree`);
+    }
+  } catch (err) {
+    // A reviewer runs this; a stack trace tells them nothing they can act on.
+    console.error(`diff.mjs: ${err.message.trim().split('\n')[0]}`);
+    process.exit(2);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 }
