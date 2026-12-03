@@ -66,8 +66,8 @@
  *   across and 9.5 m deep where it is fullest at x = +18, closing bluntly
  *   forward as an ellipse does, which is the block's nose, and drawn
  *   down aft in one hollow curve to a stock 10 m across from x = −30.
- *   An oval, and the broadest body the Commune has grown beside the
- *   Sower's `bloom_bed` at 51.2 m: the Cruiser's leaf is 40 m and the
+ *   An oval, and the broadest body the Commune has grown second to
+ *   the Sower's `bloom_bed` at 51.2 m: the Cruiser's leaf is 40 m and the
  *   Harvester's pod 24 m.
  * - **Eleven lobes round the rim**, `edge_lobe_s_0..5` and
  *   `edge_lobe_p_0..4` (`lobe`): sessile, each an orb pressed flat and
@@ -102,7 +102,7 @@
  *   −22.5 (`sporeStalk` at ×5). Their tips are clad.
  * - **The nursery**: eleven brood pouches, six to starboard and five to
  *   port, 0.85 to 1.4 m, half sunk in the bilge under the lobes at 0.71
- *   to 0.86 of the beam (`broodNubs`): each under a lobe's buried inner
+ *   to 0.86 of the half-beam (`broodNubs`): each under a lobe's buried inner
  *   edge, where the lobe is thin and the bilge is deeper than its
  *   underside, and the largest under the grown one. Drawn from above,
  *   ten lie wholly under a lobe and `brood_nub_p_2` 99 % under one;
@@ -167,10 +167,15 @@
  *
  * - "its edge made of overlapping lobes that alternate a side at a time"
  *   gained "no two alike in size or spacing and one of them grown out
- *   well past the rest". An even rank of like lobes is the bristled edge
- *   docs/factions.md's Commune rule refuses, and the law asks every
- *   Commune hull for one accent a player can point at. The lobes stay
- *   lobes and still alternate.
+ *   well past the rest". docs/factions.md's Commune rule reads "No rank
+ *   of three or more small parts runs along a flank", and eleven lobes,
+ *   each under 15 % of the length, are still such a rank by its letter:
+ *   #2028 keeps them against that clause — "The Bower's grown-out lobes
+ *   are its brief, so its fix is the outline rhythm, not the lobes" — and
+ *   the law itself is not edited from a remodel. What the rhythm buys is
+ *   a margin that does not read as a bristled row, and the law asks
+ *   every Commune hull for one accent a player can point at. The lobes
+ *   stay lobes and still alternate.
  * - "a broad short muscle-drive fluke astern" gained "on the short stock
  *   the bed is drawn down to". With the bed carried to the fluke the
  *   nearest plan is another navy's by 0.07 to 0.13 (THE 2D STUDY), and
@@ -351,7 +356,7 @@ pelagia.podBody(root, ridge, {
 // set its own way. `[side, x, [rx, ry, rz], yaw, roll, skin, bury]`: a lobe
 // stands `1 − bury` of its half-width proud of the rim at its station and
 // the rest buried in the bed. The fourth to starboard is the accent: no
-// longer than its neighbours, nearly round, and its centre on the rim, so
+// longer than the longest of the rest, nearly round, and its centre on the rim, so
 // it stands twice as far proud as any other.
 const LOBES = [
   ['s', 34.2, [5.6, 1.9, 3.4], 0.16, -0.07, chitin, 0.3],

@@ -4139,8 +4139,8 @@ export function standingFluke(root, membrane, opts) {
  * Counts and sizes differ a side and the two rows cannot be the same row
  * (`refuseMirror`): a brood is grown, not machined. No nub carries a lamp —
  * the block lights them only under way and grown out, so they are clad
- * (docs/models-plan.md §3.2 rule 2), and a row low on the bilge is under
- * the bed in a top-down bake too, which is where the block puts it.
+ * (docs/models-plan.md §3.2 rule 2), and a row under a lobe is under it in
+ * a top-down bake too, which is where the block puts it.
  */
 export function broodNubs(root, pale, opts) {
   const { rows, name = 'brood_nub', cut: rule = METRE } = opts;

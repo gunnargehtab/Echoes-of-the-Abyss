@@ -14,7 +14,7 @@
  * fins at one station with one of the pair the larger."
  *
  * The block is quoted in the clauses every navy answers, with an ellipsis
- * for each run of detail #2027 added when it redrew the block and the
+ * for its label and for each run of detail #2027 added when it redrew the block and the
  * Directorate's model to the same law. That detail draws the
  * Directorate's hull: the waist at every join, the pair carried ahead of
  * the head, one of them the crusher, and the rank with its elbows clear

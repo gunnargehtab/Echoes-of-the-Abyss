@@ -423,7 +423,7 @@ the Blight's, and §3.2 says which one the model lights.
   seed torpedoes inside. No wing, bulbs, sac or bloom. Resting lamps: navigation marks; the
   node-to-node vein is under way only and clad; the lips flare only for a launch.
 - **Bower.** The Spore Veil's bed with a drive: a broad low `podBody`, an oval and the
-  broadest body the Commune has grown, drawn down astern to a short tail stock; its edge
+  widest Commune hull, drawn down astern to a short tail stock; its edge
   eleven overlapping `lobe`s alternating a side at a time, no two alike in size or
   spacing and one grown out well past the rest; a blunt grown nose, a broad short fluke.
   Until #2028 rebuilt it to the silhouette law it was a `grownBody` table with nine
