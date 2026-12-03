@@ -466,8 +466,9 @@ margin, half a tile from the midrib: the laterals that came down off the back me
 ones that came up off the keel there, each at its thinnest, and both trail aft as the
 back's do. `growth_ridge` is a grain of rings square to the
 keel, `spore_pod` a pored skin, and `algae_membrane` a fin's rays. Its blade is at most a
-quarter as thick as it is deep and at least 2.35 times as long: 32 of the navy's 175
-membrane parts, the Corvette's six fins among them. A part's length is root to tip when it
+quarter as thick as it is deep and at least 2.35 times as long: 25 of the navy's 170
+membrane parts, the Corvette's two pectorals and its dorsal blade among them. A part's
+length is root to tip when it
 is rooted at one end, and 2.35 stands in the widest gap the roster leaves, between the
 Spinner's flukes at 2.24 and the Chorister's at 2.49. A trim vane rooted along its length,
 a fluke as wide as it is long, a pod and a ring are not blades, and square to the keel is
@@ -728,7 +729,7 @@ lamp's, the accepted beam, and no number of it moves.
   the hull is outside every cone of its own, by where a lamp hangs and by no test in a
   shader.
 - **Where the mast lamp stands was taken twice.** The first frames measured its height
-  as 0.9 of the hull's beam. A Commune Cruiser's beam is its fins' span, 72 drawn metres
+  as 0.9 of the hull's beam. A Commune Cruiser's beam was its fins' span, 72 drawn metres
   at the Close camera, and its lamp hung 65 m over its keel line, in open water. The
   second frames stood it over the bow, off it as the bow lamp hangs, which the owner had
   not chosen. Three readings were then put to the owner, on those frames. **On the
@@ -855,8 +856,8 @@ casts a shadow, and every surface the beam lights reads it.
   asks its beam's tile whether something stands nearer the lamp than it does. So a hull
   shadows as its silhouette, fins and all. Two other readings were written. **One
   capsule, whatever reads it** was the first build: a hull as its keel line and half its
-  beam, as the accepted step read one. A Commune Cruiser's half-beam is 36 drawn metres
-  and its body is far narrower, so it shadowed water the hull does not fill. **A closer
+  beam, as the accepted step read one. A Commune Cruiser's half-beam was 36 drawn metres
+  and its body far narrower, so it shadowed water the hull does not fill. **A closer
   body for hulls alone** takes a hull's height where its fins make its beam the wider,
   and one hull then casts two shadows that disagree. A map needs a second camera, which
   gate 8 refused a lighting change. The owner released it for this map alone
