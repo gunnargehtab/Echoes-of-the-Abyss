@@ -622,8 +622,9 @@ because nothing grown is a prism; a quill is a thorn, cut on the floor. The rule
 reach a table: the Light Scout's, the Corvette's, the Harvester's and the Cruiser's bodies
 are `grownBody` orbs whose every vertex is their export's own, and re-cutting one is a
 different hull with a screenshot of its own (`factions/pelagia.mjs`), so the measure names
-them and the pass leaves them; the Bower's is a formula in the kit's frame and regenerates
-at the rule's count, sixteen by eight. The pass asks the rule through `pelagia.cut`, and
+them and the pass leaves them (the Harvester's alone since #2028 rebuilt the other three
+to the silhouette law, as lathes cut at the rule); the Bower's is a formula in the kit's
+frame and regenerates at the rule's count, sixteen by eight. The pass asks the rule through `pelagia.cut`, and
 not at a part's radius: almost every Commune part is pressed by its node, and the measure
 reads a pressed ring by the chord it draws, shorter than the circle's at the major radius,
 so `cut` builds each candidate, presses it as its placement will and reads it back through
@@ -632,7 +633,7 @@ Harvester's growth rings and one of the Foundry's lobe rings, pressed so that at
 the chord reads a step over the rule and at the next a step under — are built at the last
 and named with the tables, nine rings in all; the Bastion's press (#960) adds its three
 standpipe flanges' tubes, flat rings stood in a vertical plane that read 8 at 7 and 7 at 8
-under it, built at 7, twelve in all. The same press re-cut `ring_knot_7`'s meridian from
+under it, built at 7, twelve in all (eight since #2028 took three hulls off their tables). The same press re-cut `ring_knot_7`'s meridian from
 fourteen a turn to twelve, which settles. The kit's capsule draws its meridian as two
 quarter turns of one count, so where the rule's half-turn share is odd no capsule meets it
 and the cap takes the segment over, the Order's reading; the Commune's twenty-nine landed
@@ -656,7 +657,8 @@ the stern at 27.5 and its fluke's hinge comes down 0.24 m onto it, the Veil's ei
 slits stand 0.05 further out of mounds that filled to their spheres, and the Light Scout's
 two flank marks grow from 0.035 to 0.042 — the one lamp the pass resized, because at the
 rule's five by three a 0.035 bud owned 0.19 m² from above and a mark that can face up takes
-no residual audit line ("Glow encodes loudness", above). Seven files fit a hair differently once their rounds moved — the Foundry
+no residual audit line ("Glow encodes loudness", above); #2028's rebuild has since given
+that hull three seated buds in their place. Seven files fit a hair differently once their rounds moved — the Foundry
 is 1.1 % smaller in metres and the Veil 1.3, the rest under 0.6 — and two more now assert
 their fit. Panels run a metre and a half to five: a Commune hull is few, large
 parts — a leaf is one plate, a pod one orb, a fin one membrane — so its median part from
@@ -939,7 +941,9 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph), and the navy carries eighteen distinct counts a turn where it carried
+Commune paragraph; the measure reads eight of 1,804, the Harvester's two and the six tubes,
+and fifteen counts a turn since #2028 rebuilt the Light Scout, the Corvette and the
+Cruiser), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
 1,589 (the measure reads 1,626 since #2026 rebuilt the Corvette), every one a capsule meridian on the odd share (the Directorate paragraph), and the
