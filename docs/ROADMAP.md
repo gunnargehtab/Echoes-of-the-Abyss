@@ -926,6 +926,9 @@ and no row below is open.
 | A hull-model doc saying no Bathyarch ring is off the rule when seven wells are | [#1986](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1986) |
 | The Gantry's propellers meeting only their own shrouds | [#2002](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2002) |
 | A renderer smoke test failing once on a moving draw count | [#2019](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2019) |
+| Sentences and evidence the pointed arch left stale | [#2034](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2034) |
+| Findings left open at the tall arch’s merge | [#2047](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2047) |
+| A hull-model diff reporting reversed winding for a file against itself | [#2035](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2035) |
 | A client recovering the match seed from its contact handles | [#1959](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1959) |
 | Anonymous matchmaking stalling the server on every create | [#1960](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1960) |
 | One socket holding a running match, with no cap on live rooms | [#1961](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1961) |
@@ -968,6 +971,7 @@ and no row below is open.
 | A lit mote near the eye drawing as a disc tens of pixels wide | [#1989](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1989) |
 | The far bloom standing over the survey ink at Survey | [#2015](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2015) |
 | The ground past the crater’s edge ending a step under the water | [#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017) |
+| Which ink the far bloom stays under at Survey | [#2037](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2037) |
 
 **Store art**
 
@@ -1091,6 +1095,7 @@ Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 | Work | Issue |
 | --- | --- |
 | Rebuilding the Caisson to its block | [#1956](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1956) |
+| Epic — every navy told apart by its plan silhouette, without colour | [#2023](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2023) |
 
 Shape work with no test it serves. It waits for a branch that wants the hull.
 
