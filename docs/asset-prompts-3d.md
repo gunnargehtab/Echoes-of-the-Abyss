@@ -942,7 +942,7 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads four of 1,775, every one a pressed tube, and
+Commune paragraph; the measure reads four of 1,803, every one a pressed tube, and
 fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
 Harvester, the Abyssal Submersible and the Bower: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
@@ -1620,14 +1620,13 @@ magazines within 300 m whether it is moving or not (SIG 10 idle, 16 cruise,
 45 grown out and heard at 18; HYD 40, 5 grown out; no weapon; 620 hull;
 40 m/s; PR 1; 360 nodules). The Veil Mother's bed with a drive: a broad low
 grown body, an oval in plan and the broadest hull the Commune has grown
-as one body, drawn down astern to the stock its fluke grows from; four
-broad lobes grown out from its edge on narrow stalks and trailing aft, two
-a flank at two stations, the longer of each pair on the other side from
-the last — starboard forward, port aft; a blunt grown nose; and a broad
-short muscle-drive fluke astern. Paired gill organs let into the
-back along each flank with vent slits, exhaling the haze; slender spore
+as one body, its edge made of overlapping lobes that alternate a side at a
+time, no two alike in size or spacing and one of them grown out well past
+the rest, a blunt grown nose, and a broad short muscle-drive fluke astern
+on the short stock the bed is drawn down to. Paired gill organs let into
+the back along each flank with vent slits, exhaling the haze; slender spore
 stalks standing off the back in a swaying rank, as the Veil's do; and the
-nursery low along each flank — brood pouches showing through
+nursery under the lobes along each flank — brood pouches showing through
 the shell as rows of paler nubs, where a Spinner's mine regrows. No gun,
 no arm, no sac, no bloom-bed: this is the Veil's own bed and not the
 Sower's leaf, and nothing on it points at anything. The model is the hull

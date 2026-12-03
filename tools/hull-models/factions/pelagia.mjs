@@ -10,7 +10,8 @@
  * node names are the parts list (the Spinner's and the Harvester's as
  * their approved exports had them; #2028 rebuilt both, the Spinner with
  * one forked `tail_flukes` and no blade, the Harvester as one `pod_body`
- * with a pair of `trim_vane_*` and one `tail_fluke`):
+ * with a `dredge_fan` at its bow, three `cargo_lobe_*` on its back, a pair
+ * of `trim_vane_*` and one `tail_fluke`):
  *
  *   Sower      bloom_bed · bed_underside · rib_0..6 · rib_vein_0..6 · bladder ·
  *              bladder_ring_0..1 · bud · seed_pod_0..5 · pod_cap_0..5 · stem ·
@@ -166,7 +167,8 @@ const TAU = 2 * Math.PI;
  * resting one (rosterModels.ts `applyLiveGlow`) — so a hull the block calls
  * *faint* has to be faint in the file. The default is the kit's 1, which
  * the Sower's pass burns at; the Drifter's seams and the Glider's wing veins
- * burn at 0.2, the shared kinds at 0.9 to 1.6, the Submersible at 2.2 and
+ * burn at 0.2, the shared kinds at 0.9 to 1.6 (the Submersible at 1 since
+ * #2028, with its `bio_vein` at 0.35; its approved export burned at 2.2) and
  * the structures at 0.35 (the Veil's haze) to 3.84 (the Foundry's forge).
  *
  * The four tokens are docs/art-direction.md's; where a model needed a
@@ -381,11 +383,11 @@ export const TRIM = {
  * 2.0, and so read the Verger's two paddle leaves at 1.8, which are rooted
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
  * widest gap the roster's thin parts leave between the two, from the Lure's fan
- * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 28 of
+ * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 27 of
  * the navy's 148 membrane parts are blades, counted off the committed
  * models on 3 December 2026 (#2028; 28 of 161 before its third instalment
- * rebuilt the Harvester, the Submersible and the Bower, whose flukes read
- * 2.01 and 2.72 and whose vanes and flippers 2.78 to 3.94). A quarter of the depth through takes
+ * rebuilt the Harvester, the Submersible and the Bower, whose flukes both
+ * read 2.01 and whose vanes and flippers 2.78 to 3.94). A quarter of the depth through takes
  * every plate, 0.19 at most, and leaves a tendril, which is a third.
  *
  * Every texel is 3.1 cm: the hull's skin at 512² over 16 m, since it is most
@@ -534,7 +536,8 @@ export const panels = { hull: [1.5, 5], structure: [4, 13.5] };
  * — every count the cycle visited is tried, and when none reads back as on
  * the rule the last is built and the measure names it, which is what the
  * measure is for. `probe` and `settle` are exported on the rule for a part
- * no helper here builds (hulls/bower.mjs's formula body).
+ * no helper here builds (hulls/bower.mjs's formula body, until #2028 drew
+ * its bed as a lathe; no script calls either now).
  *
  * `round(radius, arc)` is the plain ask; `orb`, `lathe`, `torus`, `cyl` and
  * `tube` build their primitive's counts through `settle` from a `placement`
@@ -1178,7 +1181,8 @@ export function vein(root, veinMat, { name = 'dorsal_vein', from, to, y, z = 0, 
  * each — the Harvester's are different sizes and sit at different heights,
  * and a matched pair is refused for it.
  *
- * As the approved Harvester draws them (hulls/harvester-pelagia.mjs): an
+ * As the approved Harvester drew them, until #2028 rebuilt it on the
+ * array form (hulls/harvester-pelagia.mjs, the hold on its back): an
  * entry is `{ side, ...placement }` through kit.mjs `drawn`, with the roll
  * and the three radii in the node, as the file carries them; the array form
  * above still builds what it built. Either way the orb's two counts are the
@@ -1216,8 +1220,8 @@ export function cargoLobes(root, chitin, opts) {
  * A rank of baleen plates across an intake, athwartships at `x`, each yawed
  * `splay` further than the last and all raked `rake` about the beam.
  *
- * `rank` is the rank as the approved Harvester draws it, in the export's
- * own frame through kit.mjs `drawn` (hulls/harvester-pelagia.mjs): `count`
+ * `rank` is the rank as the approved Harvester drew it, in the export's
+ * own frame through kit.mjs `drawn`: `count`
  * plates `pitch` apart across the beam about `at`, each `t` thick and `d`
  * deep, `h` tall at the middle and `taper` shorter for every plate out from
  * it, all raked `rake` about the beam and each *rolled* `splay` further than
@@ -1259,7 +1263,8 @@ export function baleen(root, ridge, opts) {
  * Feed tendrils: soft tubes hung from an anchor, sagging by `sag` of their
  * length and trailing aft. `[name, [x, y, z], length, r, sag]` each.
  *
- * As the approved Harvester grows them (hulls/harvester-pelagia.mjs), an
+ * As the approved Harvester grew them, until #2028 rebuilt it on the
+ * array form (hulls/harvester-pelagia.mjs), an
  * entry is `{ name, x, droop, phase, length }` and the tendril is a tube of
  * `steps` along a centripetal Catmull-Rom through `knots` stations forward
  * from `z0` over `length`, in the export's own frame: at the k-th, t =
@@ -1763,7 +1768,7 @@ export function slipwayHall(hall, { chitin, ridge, membrane, spore, vein }, opts
  * takes the export's own numbers and places them through a kit frame —
  * `xLong` (no yaw, the default) or `zLong` (`drawn` and `part`, one yaw;
  * the Foundry's) — or, on the Veil's X-long-only builders, through
- * `verbatim` and `placed` (the Submersible's X-long twins, defined with the
+ * `verbatim` and `placed` (the X-long twins, defined with the
  * shared kinds below). The one scale is the script's `fitFootprint` or
  * `metreTrue`.
  *
@@ -2778,9 +2783,9 @@ export function silos(root, mats, opts) {
  * What is left under this heading and the next serves the Chorister and
  * the hulls that borrowed a builder. The Harvester and the Submersible
  * were rebuilt to the law too (#2028, the third instalment): the
- * Harvester keeps `cargoLobes`, `intakeScoop`, `baleen` and `tendrils`,
- * and `grownBody`, `grownRings`, `membranes`, `stalk` and
- * `abyssalTendrils` have no caller left.
+ * Harvester keeps `cargoLobes` and `tendrils`, and `grownBody`,
+ * `grownRings`, `membranes`, `stalk`, `abyssalTendrils`, `intakeScoop`
+ * and `baleen` have no caller left.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -2848,8 +2853,10 @@ export function grownBodyGeometry([w, h], buffer, name = 'hull') {
 
 /**
  * A lobe grown on the body: an orb squashed to its node's three radii and
- * rolled. The scout's ballast lobe hangs under the belly, rolled 0.22 to one
- * side — there is no second.
+ * rolled. The scout's ballast lobe hung under the belly, rolled 0.22 to one
+ * side, until #2028 rebuilt it; the Bower's eleven edge lobes and the ribs
+ * of the Harvester's dredge fan are its callers now, each named by its
+ * script.
  */
 export function lobe(root, mat, { name = 'ballast_lobe', cut: rule = METRE, ...placement }) {
   noCount(name, placement, 'facets');
@@ -3061,8 +3068,9 @@ export function seedLauncher(root, { sheath, seed }, opts) {
 /**
  * An intake scoop's outline: a crescent between two quadratic arcs on one
  * chord of ±`w`, the outer sagging to `outer` at its control point and the
- * inner to `inner` — a lip, open toward the chord. The Harvester's is the
- * one the roster has (hulls/harvester-pelagia.mjs).
+ * inner to `inner` — a lip, open toward the chord. The Harvester's was the
+ * one the roster had, until #2028 drew its gear as a fan; no script calls
+ * this or `intakeScoop` now.
  */
 export function scoopOutline(w, outer, inner) {
   const s = new THREE.Shape();
@@ -3094,8 +3102,9 @@ export function intakeScoop(root, mat, opts) {
 }
 
 /**
- * The X-long twins of kit.mjs `drawn` and `part`, for the Submersible and
- * the Chorister, whose exports already run along +X: `verbatim` is a node's
+ * The X-long twins of kit.mjs `drawn` and `part`, written for the
+ * Submersible and the Chorister, whose exports already ran along +X (the
+ * Bower's stalks and the Bastion are `verbatim`'s callers now): `verbatim` is a node's
  * translation, XYZ Euler and scale as the file prints them, and `placed`
  * puts the primitive there un-yawed. The same builder signatures as the
  * Z-long ones, so a hull reads the same either way. Navy-neutral, like
@@ -3112,11 +3121,13 @@ const placed = (root, name, geo, mat, placement = {}) => {
 };
 
 /**
- * Grown orbs, placed verbatim: the Submersible's whole body is these — a
+ * Grown orbs, placed verbatim: the Submersible's whole body was these,
+ * until #2028 rebuilt it on `podBody` (the Bastion and the Veil call this
+ * now) — a
  * `seed-hull` of radius 1.5, squashed and rolled by its node; a keel, a
  * bulge, a prow tip, three eye sacs, two aft pods and two fins, each an orb
  * of its own radius. `[name, mat, r, placement]` each
- * (hulls/abyssal-submersible-pelagia.mjs), the two counts the rule's for the
+ * (that hull's script before #2028), the two counts the rule's for the
  * orb as its node presses it (`cut`, #919); an entry still carrying the
  * file's `facets` between `r` and its placement is refused.
  */
@@ -3137,7 +3148,8 @@ export function grownOrbs(root, { orbs, cut: rule = METRE }) {
  * Grown cones, placed verbatim: `radii` [top, bottom] as kit `cyl` takes
  * them, `length` between, on the rule's count (`cut`) — the Submersible's
  * prow beak and aft nozzle drawn to a point, its nozzle throat open at both
- * ends, and each tendril's tip (hulls/abyssal-submersible-pelagia.mjs).
+ * ends, and each tendril's tip, as its script built them before #2028;
+ * the Bastion is the caller now.
  * Which way a cone points is its node's: −π/2 about the keel puts the apex
  * forward, +π/2 aft. `[name, mat, radii, length, placement]` each.
  */
@@ -3157,8 +3169,8 @@ export function grownCones(root, { cones, cut: rule = METRE }) {
  * Submersible's six growth rings, its five vein rings (open 4.6, 5.2, 4.4,
  * 5.0 and 3.8 of the way round, each turned its own way about the keel) and
  * the vein along its port fin, a 3.6 rad arc
- * (hulls/abyssal-submersible-pelagia.mjs). `[name, mat, R, tube, arc,
- * placement]` each.
+ * as its script built them before #2028; the Veil is the caller now.
+ * `[name, mat, R, tube, arc, placement]` each.
  */
 export function grownHoops(root, { hoops, cut: rule = METRE }) {
   hoops.forEach((entry) => {
@@ -3173,8 +3185,9 @@ export function grownHoops(root, { hoops, cut: rule = METRE }) {
 /**
  * A vein swept along a centripetal Catmull-Rom `through` points in the
  * export's own frame, un-yawed — `feeler` for an X-long file. The
- * Submersible's `spine-vein` runs bow to stern over five stations
- * (hulls/abyssal-submersible-pelagia.mjs). The tube's count is the rule's
+ * Submersible's `spine-vein` ran bow to stern over five stations before
+ * #2028; the Blight, the Reed, the Rootstock, the Spinner and the Weaver
+ * are the callers now. The tube's count is the rule's
  * at its radius (`cut`): the floor, on every vein in the navy.
  */
 export function sweptVein(root, mat, opts) {
@@ -3187,7 +3200,7 @@ export function sweptVein(root, mat, opts) {
 /**
  * The Submersible's tendrils — "folded manipulator limbs", grown as four
  * feelers trailing aft from under the bow, each tipped with a pale cone
- * (hulls/abyssal-submersible-pelagia.mjs). Each is a tube of `steps` along
+ * (no caller since #2028 rebuilt that hull without them). Each is a tube of `steps` along
  * a centripetal Catmull-Rom through `knots` stations from x = `from` back
  * to its own `xEnd`, hanging as −0.95 − 0.25t − 0.35·sin(2.6t + seed) and
  * swaying as z + 0.28·sin(3.2t + 1.7·seed) — one `seed` a tendril, so no
@@ -3291,7 +3304,8 @@ export function cohortLobes(root, ridge, opts) {
  * since #2028, the lips.
  * Its vanes and fluke are `finPair`'s and `tailFluke`'s since #2028, and
  * `trimVanes` and `driveFluke` are the Weaver's and the Blight's, the
- * fluke the Bower's and the Rootstock's too.
+ * fluke the Bower's and the Rootstock's too, and the Harvester's dredge
+ * fan is one, a plan outline under another name.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -4112,10 +4126,9 @@ export function standingFluke(root, membrane, opts) {
 }
 
 /**
- * The nursery — "the nursery low along each flank — brood
+ * The nursery — "the nursery under the lobes along each flank — brood
  * pouches showing through the shell as rows of paler nubs, where a
- * Spinner's mine regrows" ("under the lobes" until #2028 drew the lobes
- * out on stalks). One row a flank, each nub a squashed orb in the
+ * Spinner's mine regrows". One row a flank, each nub a squashed orb in the
  * caller's pale finish at `[x, y, z, r]`, half-sunk in the skin so it shows
  * *through* the shell rather than sitting on it — the Blight's spore sac in
  * miniature and repeated, which is the difference between a pouch and a
@@ -6315,13 +6328,13 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * (hulls/glider.mjs).
  *
  * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
- * `stalkedLeaf`: the mirror of all ten hulls that draw a leaf, on
+ * `stalkedLeaf`: the mirror of all nine hulls that draw a leaf, on
  * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
  * 0.85. As #2028 left them on 3 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
  * Spinner at 0.909, the Verger at 0.915, the Corvette at 0.939, the
- * Bower at 0.941, the Drifter at 0.943, the Cruiser at 0.955, the
- * Harvester at 0.958 and the Abyssal Submersible at 0.974.
+ * Drifter at 0.943, the Cruiser at 0.955, the Harvester at 0.956 and the
+ * Abyssal Submersible at 0.974.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {

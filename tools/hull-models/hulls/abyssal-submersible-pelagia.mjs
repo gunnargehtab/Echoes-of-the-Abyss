@@ -42,8 +42,10 @@
  *   27.3 m deep where it is fullest at x = +10. It is the deepest body the
  *   Commune fields, 0.29 of its length, where the Cruiser's leaf is 0.10.
  * - **Five carapace rings**, `carapace_ring_0..4`, at x = +33, +23.5,
- *   +14.5, −1.5 and −12: ridges 3 m wide in `growth_ring_dark`, a step
- *   darker than the skin, let 0.23 to 0.52 m inside it at the beam, so
+ *   +14.5, −1.5 and −12: ridges 3 m wide in `growth_ring_dark`, which
+ *   for all its name is a step lighter than the skin (a linear luminance
+ *   of 0.036 against `chitin_hull`'s 0.014), let 0.23 to 0.52 m inside
+ *   it at the beam, so
  *   the outline is the seed's own, and pressed less than the seed so they
  *   stand 0.47 to 0.73 m over the back and as much under the keel
  *   (`growthRings`). The block's segments, in value and relief and not in
@@ -89,8 +91,8 @@
  * neighbour at all. Four things a player can point at tell the two apart
  * at the floor. The seed is 0.37 of its length across and the Cruiser's
  * leaf 0.31. It is 47.5 px long there and the Cruiser 65. Its back is
- * banded across, five dark rings, where the Cruiser's is three lit curves
- * running fore and aft. And from the conn it stands 27 m deep, nearly
+ * banded across, five rings proud of the skin and a step lighter than
+ * it, where the Cruiser's is three lit curves running fore and aft. And from the conn it stands 27 m deep, nearly
  * round, where the Cruiser lies 13 m flat. The overlap is 0.05 inside the
  * band's 0.85 and is the closest pair of fielded Commune kinds.
  *
@@ -118,15 +120,17 @@
  *   port's were hyphenated, the export's own.
  * - **What moved, declared.** No lamp is where one was. Eleven lit parts
  *   are thirteen: five rim veins for five vein rings, at `bio_vein` 0.35
- *   where the rings burned at `bio_light` 1; three photophores at
+ *   where the rings burned at `bio_light` 2.2; three photophores at
  *   x = +36.5 to +39.8 for three eye sacs at +28.5 to +32.9; the rostrum
  *   mark, the two strand tips and the two flipper veins new.
  * - **What it cost, declared.** 33 parts where there were 48 and 5,354
  *   triangles where there were 7,116. The baked map is 380 by 223 px
- *   where it was 380 by 268, and the plan 2,244 m² where it was 3,305.
+ *   where it was 380 by 268, and the plan 2,262 m² where it was 3,323,
+ *   counted on the baked albedo's alpha over 16 of 255.
  *   The model is 28.4 m from keel to crown where it was 53.2 m over its
  *   keel and tendrils, and the mean of the rim wash term, 0.55 (1 − h)³
- *   (packages/frontend/src/game/bake.ts), is 0.025 where it was 0.032.
+ *   (packages/frontend/src/game/bake.ts), is 0.028 where it was 0.033
+ *   over the same pixels.
  *   This variant carries no generated outline: the kind's is cut from the
  *   Directorate's file. The two flippers are blades to the client's High
  *   surface, 3.94 and 3.62 depths long over the 2.35 `SURFACE` draws its
@@ -136,8 +140,9 @@
  * THE VALUE. 0.12 of the plan is brighter than a linear luminance of 0.1
  * on the baked albedo where the port's was 0.37: three of its six hoops
  * were `algae_membrane`, and the carapace here is chitin under rings a
- * step darker. The block asks for a heavy carapace and dim lamps, and the
- * darker plan is the block's.
+ * step lighter, 0.036 against 0.014 and both far under that line. The
+ * block asks for a heavy carapace and dim lamps, and the darker plan is
+ * the block's.
  *
  * THE LIGHT. SIG 22 is the glow table's second band, "dim — running
  * lights or marks", and the block's "dim photophores, and a fainter
@@ -231,7 +236,8 @@ const flankAt = (x, y) => rAt(x) * Math.sqrt(1 - (y / (rAt(x) * SQUASH)) ** 2);
 pelagia.podBody(root, chitin, { name: 'seed_hull', profile: SEED, squash: SQUASH, cut });
 
 // "Heavy segmented pressure carapace", grown: five broad growth rings
-// round the seed, a step darker than its skin, let inside it at the beam
+// round the seed in `growth_ring_dark`, the export's name for a finish a
+// step lighter than the skin, let inside it at the beam
 // so the outline stays the seed's own and pressed less than it so they
 // stand proud of the back and of the keel. Segments in value, not in the
 // outline (docs/factions.md, the Commune's first rule).
@@ -247,8 +253,8 @@ pelagia.growthRings(root, dark, {
   cut,
 });
 
-// PANELS (#919): the carapace knotted where it grew. Six dark knots on the
-// five rings and one nub on the port bow, each its own size and at a
+// PANELS (#919): the carapace knotted where it grew. Six knots in the
+// rings' finish on the five rings and one nub on the port bow, each its own size and at a
 // bearing of its own in the upper quarters, `deg` off the crown with port
 // negative and none past 58°, so none stands proud of the plan; seated on
 // its ring or the seed half its height in (pelagia.mjs `grownNubs`). A

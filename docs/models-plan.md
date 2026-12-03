@@ -423,13 +423,14 @@ the Blight's, and §3.2 says which one the model lights.
   seed torpedoes inside. No wing, bulbs, sac or bloom. Resting lamps: navigation marks; the
   node-to-node vein is under way only and clad; the lips flare only for a launch.
 - **Bower.** The Spore Veil's bed with a drive: a broad low `podBody`, an oval and the
-  broadest body the Commune has grown, drawn down astern to a tail stock; four lobes on
-  narrow stalks in two pairs (`finPair`), the longer of each pair on alternate sides; a
-  blunt grown nose, a broad short fluke. Until #2028 rebuilt it to the silhouette law it
-  was a `grownBody` table with nine overlapping `lobe`s alternating a side at a time. `gillOrgan` pairs along each flank with vent slits and a
+  broadest body the Commune has grown, drawn down astern to a short tail stock; its edge
+  eleven overlapping `lobe`s alternating a side at a time, no two alike in size or
+  spacing and one grown out well past the rest; a blunt grown nose, a broad short fluke.
+  Until #2028 rebuilt it to the silhouette law it was a `grownBody` table with nine
+  lobes in an even rank. `gillOrgan` pairs along each flank with vent slits and a
   swaying rank of `sporeStalk`s standing off the back — the builders
   `structures/spore-veil-pelagia.mjs` already composes. New: the nursery, brood pouches
-  showing through the shell as rows of paler nubs low along each flank. The haze
+  showing through the shell as rows of paler nubs under the lobes along each flank. The haze
   is the cloud, drawn by the renderer around the hull and never on it: no fog geometry.
   Resting lamps: navigation marks; the breathing lines, stalk tips and brood nubs light
   under way or grown out and are clad by default (§3.2).
