@@ -52,7 +52,7 @@
  *   5.74 m of length, and where two cross the plan draws in: the measure
  *   finds the joins at x = +15.4, +4.3, −5.5 and −14.9, and the fifth is
  *   near −23. Each plate trails a red lip, `tergite_ridge_i`, an orb 0.74
- *   of its plate's beam at the join, its top 0.56 to 0.70 m over the crown
+ *   of its plate's beam at the join, its top 0.6 to 0.7 m over the crown
  *   under it and inside the plan.
  * - **Eyes and antennae on the head**: two red eyes, the port one 1.4 m
  *   across and 1.8 m tall as cut and the starboard 1.1 m and 1.4 m (radii
