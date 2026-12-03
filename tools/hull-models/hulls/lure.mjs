@@ -74,7 +74,7 @@
  * - **Four abdomen plates**, `tergite_3..0`, red and violet turn about:
  *   orbs 12.7, 11.4, 10.4 and 9.6 m long and 25.6, 21.7, 18.2 and 14.0 m
  *   across as cut. Plate 0 is the fan's root.
- * - **Six joins.** Each plate lies under the plate ahead of it — by 7.0,
+ * - **Six joins.** Each plate overlaps the plate ahead of it — by 7.0,
  *   8.3, 5.4, 3.4, 3.1 and 2.7 m as cut, bow to stern — and where two cross
  *   the plan draws in: the measure finds the joins at x = +18.6, +3.9,
  *   −9.5, −18.0, −26.5 and −34.0. Every plate trails a black lip at its
