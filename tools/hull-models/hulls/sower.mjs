@@ -9,7 +9,7 @@
  * accent veins along the ribs and one lit bud at the node; the bloom flares
  * when it seeds."
  *
- * Accent: the starboard caudal lobe, `caudal_s` — the port lobe grown larger, 5.6 m further off the keel.
+ * Accent: the starboard caudal lobe, `caudal_s` — the port lobe's outline grown larger, 5.6 m further off the keel.
  *
  * A leaf is the whole hull, so the parts read the way a leaf's do: a node
  * where the bed meets the stem, a midrib forward from it, three ribs a side

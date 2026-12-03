@@ -10,8 +10,8 @@
  * node names are the parts list (the Spinner's and the Harvester's as
  * their approved exports had them; #2028 rebuilt both, the Spinner with
  * one forked `tail_flukes` and no blade, the Harvester as one `pod_body`
- * with a `dredge_fan` at its bow, three `cargo_lobe_*` on its back, a pair
- * of `trim_vane_*` and one `tail_fluke`):
+ * with a `dredge_fan` across its bow, a `cargo_lobe_*` on each flank and
+ * one `drive_paddle`):
  *
  *   Sower      bloom_bed · bed_underside · rib_0..6 · rib_vein_0..6 · bladder ·
  *              bladder_ring_0..1 · bud · seed_pod_0..5 · pod_cap_0..5 · stem ·
@@ -383,11 +383,12 @@ export const TRIM = {
  * 2.0, and so read the Verger's two paddle leaves at 1.8, which are rooted
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
  * widest gap the roster's thin parts leave between the two, from the Lure's fan
- * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 27 of
- * the navy's 148 membrane parts are blades, counted off the committed
+ * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 25 of
+ * the navy's 146 membrane parts are blades, counted off the committed
  * models on 3 December 2026 (#2028; 28 of 161 before its third instalment
- * rebuilt the Harvester, the Submersible and the Bower, whose flukes both
- * read 2.01 and whose vanes and flippers 2.78 to 3.94). A quarter of the depth through takes
+ * rebuilt the Harvester, the Submersible and the Bower: the Harvester's
+ * paddle reads 1.39 and the Bower's fluke 2.01, the Submersible's
+ * flippers 3.62 and 3.94). A quarter of the depth through takes
  * every plate, 0.19 at most, and leaves a tendril, which is a third.
  *
  * Every texel is 3.1 cm: the hull's skin at 512² over 16 m, since it is most
@@ -1182,7 +1183,7 @@ export function vein(root, veinMat, { name = 'dorsal_vein', from, to, y, z = 0, 
  * and a matched pair is refused for it.
  *
  * As the approved Harvester drew them, until #2028 rebuilt it on the
- * array form (hulls/harvester-pelagia.mjs, the hold on its back): an
+ * array form (hulls/harvester-pelagia.mjs, a hold lobe on each flank): an
  * entry is `{ side, ...placement }` through kit.mjs `drawn`, with the roll
  * and the three radii in the node, as the file carries them; the array form
  * above still builds what it built. Either way the orb's two counts are the
@@ -3005,7 +3006,7 @@ const rested = (root, r, placement) =>
  * verbatim and yaw nothing. hulls/chorister-pelagia.mjs is the consumer
  * left, and states where its export is odd; the other four were until
  * #2028 rebuilt them, the Corvette and the Cruiser keeping `seedLauncher`
- * alone and the Harvester its lobes, scoop, baleen and tendrils.
+ * alone and the Harvester its lobes and tendrils.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3104,7 +3105,8 @@ export function intakeScoop(root, mat, opts) {
 /**
  * The X-long twins of kit.mjs `drawn` and `part`, written for the
  * Submersible and the Chorister, whose exports already ran along +X (the
- * Bower's stalks and the Bastion are `verbatim`'s callers now): `verbatim` is a node's
+ * Bower's stalks, the Bastion and the Veil are `verbatim`'s callers now):
+ * `verbatim` is a node's
  * translation, XYZ Euler and scale as the file prints them, and `placed`
  * puts the primitive there un-yawed. The same builder signatures as the
  * Z-long ones, so a hull reads the same either way. Navy-neutral, like
@@ -3305,7 +3307,7 @@ export function cohortLobes(root, ridge, opts) {
  * Its vanes and fluke are `finPair`'s and `tailFluke`'s since #2028, and
  * `trimVanes` and `driveFluke` are the Weaver's and the Blight's, the
  * fluke the Bower's and the Rootstock's too, and the Harvester's dredge
- * fan is one, a plan outline under another name.
+ * fan and its paddle are each one, a plan outline under another name.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -6328,13 +6330,13 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * (hulls/glider.mjs).
  *
  * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
- * `stalkedLeaf`: the mirror of all nine hulls that draw a leaf, on
+ * `stalkedLeaf`: the mirror of all eight hulls that draw a leaf, on
  * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
  * 0.85. As #2028 left them on 3 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
  * Spinner at 0.909, the Verger at 0.915, the Corvette at 0.939, the
- * Drifter at 0.943, the Cruiser at 0.955, the Harvester at 0.956 and the
- * Abyssal Submersible at 0.974.
+ * Drifter at 0.943, the Cruiser at 0.955 and the Abyssal Submersible at
+ * 0.974.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {

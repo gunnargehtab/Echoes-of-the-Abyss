@@ -33,7 +33,7 @@
  * heard as 18 and the cloud is what does that: fog over the light, never
  * less light, and the haze is drawn around the hull and not on it."
  *
- * Accent: the grown lobe, `edge_lobe_s_3` — the starboard lobe amidships, grown out 6.3 m past its opposite number.
+ * Accent: the grown lobe, `edge_lobe_s_3` — the starboard lobe amidships, standing 7.8 m proud of the rim and 6.0 m past its opposite number.
  *
  * Rebuilt to the silhouette law (#2028, off #2023). The hull #787 built to
  * this block was a superellipse table with nine lobes half buried in its
@@ -44,8 +44,8 @@
  * which "THE BLOCK CHANGED" gives; every number below is a shape
  * decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true at
  * 105 m along +X, the bed's axis at y = 0: the bed's own bow is on the
- * bow at +52.5 and the fluke's lobes on the stern at −52.5, 59.8 m from
- * the port margin at z = −28.9 to the grown lobe's at +30.9, and 21.3 m
+ * bow at +52.5 and the fluke's lobes on the stern at −52.5, 59.5 m from
+ * the port margin at z = −28.9 to the grown lobe's at +30.6, and 21.3 m
  * from the keel to the tallest stalk's tip. 132 parts, 8,916 triangles,
  * six materials: `chitin_hull`, `growth_ridge`, `algae_membrane`,
  * `spore_pod`, `bio_vein_unlit` and `bio_light`. Built in its state, as
@@ -68,21 +68,23 @@
  *   down aft in one hollow curve to a stock 10 m across from x = −30.
  *   An oval, and the broadest body the Commune has grown beside the
  *   Sower's `bloom_bed` at 51.2 m: the Cruiser's leaf is 40 m and the
- *   Harvester's pod 22.4 m.
+ *   Harvester's pod 24 m.
  * - **Eleven lobes round the rim**, `edge_lobe_s_0..5` and
  *   `edge_lobe_p_0..4` (`lobe`): sessile, each an orb pressed flat and
- *   set its own way, 0.3 of its half-width buried in the bed and the
- *   rest standing 2.1 to 4.0 m proud of the rim at its station. They
- *   alternate a side at a time from x = +38 to −22.6, in both finishes,
- *   and no two share a size or a spacing: 8.2 to 15.3 m long, and ten
- *   different steps of 3.2 to 9.5 m from one station to the next. Seven
- *   pairs of neighbours on a flank overlap and two do not, aft, where
- *   the rim shows between them.
+ *   set its own way. Ten have 0.3 of their half-width buried in the bed
+ *   and the rest standing 2.4 to 4.0 m proud of the rim at their
+ *   station. They alternate a side at a time from x = +38 to −20, in
+ *   both finishes, and no two share a size or a spacing: 9.1 to 15.3 m
+ *   long, every one under 0.15 of the length, and ten different steps
+ *   of 3.8 to 7.5 m from one station to the next. Every lobe overlaps
+ *   the next on its flank, nine pairs, so the margin is lobes from end
+ *   to end.
  * - **The grown lobe**, `edge_lobe_s_3`, the fourth to starboard, at
- *   x = −1: 24.9 m long and 19.9 m across, buried 0.15 of its half-width
- *   and standing 8.4 m proud of the rim. It reaches 30.9 m off the keel
- *   where `edge_lobe_p_3`, its opposite number, reaches 24.6 m: 6.3 m
- *   further, 3.2 px at the floor (0.5 px/m).
+ *   x = +0.3: no longer than its neighbours, 15.2 m, and nearly round,
+ *   15.6 m across, with its centre on the rim, so it stands 7.8 m proud
+ *   where the others stand 4 m at most. It reaches 30.6 m off the keel
+ *   where `edge_lobe_p_3`, its opposite number, reaches 24.6 m: 6.0 m
+ *   further, 3 px at the floor (0.5 px/m).
  * - **Four gill organs let into the back**, two a flank and none opposite
  *   another: starboard at x = +26 and −12, port at +11 and −5
  *   (`gillOrgan`). Each is the Spore Veil's own organ at a hull's size, a
@@ -95,8 +97,10 @@
  *   port, 1.0 to 1.8 m, half sunk in the bilge under the lobes at 0.69
  *   to 0.74 of the beam forward and 0.46 to 0.5 aft, where the lobes are
  *   deep in a narrow bed (`broodNubs`). None is inside a lobe, and none
- *   is under the grown one. All lie inside the bed's outline from above,
- *   so the row reads in the conn view and not on the chart.
+ *   is under the grown one. They sit on the bilge 1.6 to 4.4 m under
+ *   the axis and inside the bed's outline, so they show from abeam and
+ *   from below, and neither on the chart nor from the conn's 55°, as on
+ *   `main`.
  * - **Forty-three algae mats** over the back in ridge, 1.2 to 2 m
  *   (`grownNubs`), in colonies clear of the organs, the stalks' feet, the
  *   marks, the stock and the lobes.
@@ -112,14 +116,15 @@
  *   −32. None is opposite another and none is on the keel line.
  *
  * LARGE PARTS (docs/factions.md, at most four of 0.15 of the length,
- * 15.75 m, and over): two. The grown lobe at 24.9 m and the fluke at
- * 26.6 m across. The other ten lobes are 8.2 to 15.3 m.
+ * 15.75 m, and over): one, the fluke at 26.6 m across. The eleven lobes
+ * are 9.1 to 15.3 m, the grown one among them at 15.2 m.
  *
  * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
- * 0.90, fill 0.64, no waist. The nearest plan is the Sower's at 0.79, its
- * own navy's and a hull a player fields. The nearest of another navy's
- * are the Consortium's Derrick and Bulwark, both at 0.74, where the
- * Bulwark was the nearest of all at 0.82.
+ * 0.92, fill 0.64, no waist. The nearest plans are the Sower's and the
+ * Harvester's, both at 0.80, both its own navy's and hulls a player
+ * fields. The nearest of another navy's are the Consortium's Bulwark and
+ * Derrick, both at 0.74, where the Bulwark was the nearest of all at
+ * 0.82.
  *
  * THE 2D STUDY, read against the live roster before a part was built
  * (Sower, then the nearest of another navy's):
@@ -138,8 +143,12 @@
  *   and is a fish's tail. The paddle is `main`'s own outline, moved 2 m
  *   aft onto the stock.
  * - The mirror: 0.95 with ten graded lobes and none grown, 0.90 with one
- *   grown out. A lobe with no partner costs the mirror its area, so the
- *   accent is one lobe and no more.
+ *   grown out to 25 m long. A lobe with no partner costs the mirror its
+ *   area, so the accent is one lobe and no more.
+ * - The study's eleven carried that 25 m lobe. The build keeps it under
+ *   0.15 of the length and stands it further proud instead, and closes
+ *   the two gaps the study's set left aft: mirror 0.92, Sower 0.80,
+ *   Bulwark 0.74 off the baked map, 0.06 clear.
  *
  * THE BLOCK CHANGED, and why (#2028). Two clauses, against the block as
  * #787 wrote it:
@@ -201,10 +210,10 @@
  *   was 224 and the nose 192, the stock 768, the lobes 2,464 where they
  *   were 2,016, the pouches 300 where they were 342 and the marks 80
  *   where they were 48; the organs, the stalks, the mats and the fluke
- *   are as they were, 1,280, 480, 1,380 and 116. It is 59.8 m across
+ *   are as they were, 1,280, 480, 1,380 and 116. It is 59.5 m across
  *   where it was 58.2 m, 0.57 of its length where it was 0.55. The
- *   generated outline is 33 vertices where it was 29. The baked map is
- *   420 by 251 px where it was 420 by 246, and the plan 4,066 m² where
+ *   generated outline is 35 vertices where it was 29. The baked map is
+ *   420 by 247 px where it was 420 by 246, and the plan 4,032 m² where
  *   it was 4,461. The bed is 9.5 m from keel to crown where the table
  *   was 9.1 m, and the mean of the rim wash term, 0.55 (1 − h)³
  *   (packages/frontend/src/game/bake.ts), is 0.144 where it was 0.139.
@@ -213,7 +222,7 @@
  *   (factions/pelagia.mjs), where it was 1.78; nor are the gill mounds
  *   and the stalks' upper stems, the other membrane parts, as before.
  *
- * THE VALUE. 0.116 of the plan is brighter than a linear luminance of 0.1
+ * THE VALUE. 0.118 of the plan is brighter than a linear luminance of 0.1
  * on the baked albedo where #787's was 0.108: the fluke and the four
  * mounds are the membrane, as they were, on a smaller plan.
  *
@@ -221,19 +230,19 @@
  * navigation marks only": four buds of `bio_light` seated on the skin
  * half their radius in (`lightBuds` `on`). The audit reads 5.6 m² facing
  * up from four lit parts and names none hidden or floating. The bake at
- * E(10) = 0.92 reads a raw E of 1.21 and applies ×0.763. Nothing else is
+ * E(10) = 0.92 reads a raw E of 1.22 and applies ×0.751. Nothing else is
  * lit: the breathing lines and the stalk tips are `bio_vein_unlit`, the
  * block lighting them only under way and grown out (docs/models-plan.md
  * §3.2 rule 2).
  *
- * CONTACTS (`node tools/hull-models/contacts.mjs bower-pelagia`): 181
+ * CONTACTS (`node tools/hull-models/contacts.mjs bower-pelagia`): 183
  * pairs meet and every one is a mount or a lobe overlapping the next:
  * `bed · tail_stock` and `bed · drive_fluke`, the fluke's root lying in
  * the bed's flat stock as well as the round one; the bed with each
  * lobe, pouch, mound, mat and stalk foot and with three marks;
- * `tail_stock · drive_fluke` and `tail_stock · nav_tail`; seven pairs of
- * neighbouring lobes, `edge_lobe_s_0 · s_1` to `s_3 · s_4` and
- * `edge_lobe_p_0 · p_1` to `p_2 · p_3`; each organ's and each stalk's
+ * `tail_stock · drive_fluke` and `tail_stock · nav_tail`; nine pairs of
+ * neighbouring lobes, `edge_lobe_s_0 · s_1` to `s_4 · s_5` and
+ * `edge_lobe_p_0 · p_1` to `p_3 · p_4`; each organ's and each stalk's
  * own parts. No pouch, mat, mark or organ meets a lobe.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `edge_lobe_p_*`,
@@ -327,8 +336,9 @@ pelagia.podBody(root, ridge, {
 // side at a time from the bow aft, no two alike in size or spacing, each
 // set its own way. `[side, x, [rx, ry, rz], yaw, roll, skin, bury]`: a lobe
 // stands `1 − bury` of its half-width proud of the rim at its station and
-// the rest buried in the bed. The fourth to starboard is the accent, grown
-// out well past its opposite number.
+// the rest buried in the bed. The fourth to starboard is the accent: no
+// longer than its neighbours, nearly round, and its centre on the rim, so
+// it stands twice as far proud as any other.
 const LOBES = [
   ['s', 38, [4.6, 1.9, 3.4], 0.16, -0.07, chitin, 0.3],
   ['p', 34, [5.6, 2.2, 4.2], -0.11, 0.05, ridge, 0.3],
@@ -336,11 +346,11 @@ const LOBES = [
   ['p', 21.5, [7.8, 2.8, 5.7], -0.19, -0.06, chitin, 0.3],
   ['s', 14, [7.7, 2.7, 5.5], 0.13, -0.1, chitin, 0.3],
   ['p', 7.5, [6.6, 2.4, 4.6], -0.06, 0.08, ridge, 0.3],
-  ['s', -1, [12.5, 3.4, 10.0], 0.1, 0.04, ridge, 0.15],
+  ['s', 0.3, [7.6, 3.2, 7.8], 0.06, 0.04, ridge, 0],
   ['p', -4.5, [6.8, 2.4, 4.6], -0.14, -0.09, chitin, 0.3],
-  ['s', -14, [6.0, 2.3, 4.4], 0.05, 0.12, chitin, 0.3],
-  ['p', -17.2, [5.8, 2.1, 4.1], -0.2, 0.06, ridge, 0.3],
-  ['s', -22.6, [4.2, 1.8, 3.0], 0.22, -0.05, ridge, 0.3],
+  ['s', -11.2, [7.0, 2.5, 5.0], 0.05, 0.12, chitin, 0.3],
+  ['p', -15, [6.2, 2.1, 4.8], -0.2, 0.06, ridge, 0.3],
+  ['s', -20, [5.0, 1.9, 3.8], 0.22, -0.05, ridge, 0.3],
 ];
 const lobeCount = { s: 0, p: 0 };
 for (const [side, x, scale, yaw, roll, skin, bury] of LOBES) {
