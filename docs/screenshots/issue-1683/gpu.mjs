@@ -35,7 +35,10 @@ const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
 
 /** §9's stations, as #1674's gpu.mjs poses them; H is the opening camera. */
 const STATIONS = {
-  C: [2550, 2200, 420, { pitchDeg: 35, yawDeg: 25, focusDepthM: 1450 }],
+  // §9's C since 3 December 2026 (#1683): the east pier, its shoulder and the
+  // ring's haunch. It was [2550, 2200, 420, pitch 35, yaw 25, 1450 m], which
+  // looks under the tall arch; readings filed before then were taken there.
+  C: [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }],
   L: [2550, 2750, 650, { pitchDeg: 12, yawDeg: 0, focusDepthM: 1450 }],
   S: [2500, 2000, 6500, { pitchDeg: 55, yawDeg: 0, focusDepthM: null }],
 };
@@ -163,9 +166,9 @@ export default async ({ page, shot }) => {
       await windowful();
       const p = await probe();
       if (!software) assert.equal(p.gpuTimer, 'timing', `${name} ${setting}: GPU timer`);
-      // §9's stations are the intact arch; 2,698 triangles since its pointed
-      // opening (2,626 when this file's readings were taken).
-      if (p.landmarkTris !== 2698) {
+      // §9's stations are the intact arch: 2,642 triangles since its tall arch
+      // took its wear (2,626 when this file's readings were taken).
+      if (p.landmarkTris !== 2642) {
         const past = `${name} ${setting}: the ruin stands (${p.landmarkTris} triangles)`;
         if (software) console.log(`WARNING: ${past}`);
         else assert.fail(past);

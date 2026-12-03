@@ -59,13 +59,16 @@ export const MASK_CODE = {
  * round 4): which of a pier's stacked masses a landmark fragment belongs to,
  * and whether it is that mass's top or its south face: 1 + 2 × band, plus 1
  * for a face. A drum's top is its ledge, so a top is banded by the height
- * just under it: 0.5 m for stone, 2 m for silt, whose deepest ledge drift is
- * 1.8 m (round 4's critic). A face in the capital's heights counts only in
- * front of Z 70, so the span's south face at Z 45, whose soffit is 110 over
- * the piers, is not the capital's. 0 is anything else: an east or west side,
- * the span, a fragment outside the piers' X. The heights are §6's and the
- * model script's (ruin-transit-arch.mjs): plinth 0–12, drums 12–45, 45–80
- * and 80–100, the capital 100–110 with the rail shelf on it to 112.5.
+ * just under it: 0.5 m for stone, 2 m for silt, whose deepest ledge drift was
+ * 1.8 m when round 4's critic set it and is 1.6 m under the tall arch. A face
+ * counts only in front of Z 50, and in the capital's heights only in front of
+ * Z 70: a drum's face stands at Z 55 or more where its cladding has fallen,
+ * and the arch ring's south face at Z 45 and its imposts' at 47 run into the
+ * piers' X behind them, so neither is a drum's or the capital's. 0 is anything
+ * else: an east or west side, the ring, a fragment outside the piers' X. The
+ * heights are §6's and the model script's (ruin-transit-arch.mjs): plinth
+ * 0–12, drums 12–45, 45–80 and 80–100, the capital 100–110 with the rail shelf
+ * on it to 112.5.
  */
 export const MASK_BAND = ['plinth', 'drum0', 'drum1', 'drum2', 'capital'] as const;
 const BAND_FLOORS = [0, 12, 45, 80, 100, 113];
@@ -76,7 +79,7 @@ const BAND_GLSL = `float maskBand( vec3 p, vec3 n, float topDrop ) {
 	bool top = n.y > 0.7;
 	bool face = n.z > 0.7;
 	if ( !top && !face ) return 0.0;
-	if ( face && p.y >= 100.0 && p.z < 70.0 ) return 0.0;
+	if ( face && ( p.z < 50.0 || ( p.y >= 100.0 && p.z < 70.0 ) ) ) return 0.0;
 	float y = top ? p.y - topDrop : p.y;
 	${BAND_FLOORS.slice(1)
     .map(

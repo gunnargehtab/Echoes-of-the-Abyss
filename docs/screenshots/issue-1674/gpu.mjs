@@ -93,7 +93,10 @@ const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
 
 /** §9's stations; H is the opening camera, re-applied so a half matches. */
 const STATIONS = {
-  C: [2550, 2200, 420, { pitchDeg: 35, yawDeg: 25, focusDepthM: 1450 }],
+  // §9's C since 3 December 2026 (#1683): the east pier, its shoulder and the
+  // ring's haunch. It was [2550, 2200, 420, pitch 35, yaw 25, 1450 m], which
+  // looks under the tall arch; readings filed before then were taken there.
+  C: [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }],
   L: [2550, 2750, 650, { pitchDeg: 12, yawDeg: 0, focusDepthM: 1450 }],
   S: [2500, 2000, 6500, { pitchDeg: 55, yawDeg: 0, focusDepthM: null }],
 };
@@ -161,10 +164,10 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       // §9's stations are the intact arch with its lamps. A GPU run holds
       // all four inside a minute; SwiftShader's took sixteen and reached
       // the 10:40 change, so a software run warns where a GPU one fails.
-      // The intact model is 2,698 triangles since #1683's pointed opening
+      // The intact model is 2,642 triangles since #1683's tall arch took its wear
       // (2,412 before the refinement, 2,626 when this file's readings were
       // taken); environment.ts's triBudget holds the count.
-      if (study && p.landmarkTris !== 2698) {
+      if (study && p.landmarkTris !== 2642) {
         const past = `${name}: the ruin stands (${p.landmarkTris} triangles), so the run reached the 10:40 change`;
         if (software) console.log(`WARNING: ${past}`);
         else assert.fail(past);

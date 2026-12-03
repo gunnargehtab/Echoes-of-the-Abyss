@@ -2700,7 +2700,7 @@ detail; low-poly with crisp facets; at most four materials.
 
 | Map | Slug | Footprint | Height | Tris | Materials | Light |
 | --- | --- | --- | --- | --- | --- | --- |
-| Sorrowgate | `env-ruin-transit-arch` | 570 m | 180 m: 150 m above its origin, 30 m of foundations below | ≤ 12,000 a state | `stone_dark`, `structure_rib`, `silt_drift`, `civic_lamp` | `civic-lamp`, four lamps, intact state only |
+| Sorrowgate | `env-ruin-transit-arch` | 570 m | 327.8 m: 297.8 m above its origin, 30 m of foundations below | ≤ 12,000 a state | `stone_dark`, `structure_rib`, `silt_drift`, `civic_lamp` | `civic-lamp`, four lamps, intact state only |
 
 The footprint is the span along X, the larger axis, held as every prop's is. Unlike a
 scattered prop the landmark stands at its anchor's yaw and at scale 1. Its origin, not its
@@ -2713,30 +2713,50 @@ LANDMARK — env-ruin-transit-arch (Sorrowgate, the transit arch): one
 landmark in two states sharing one origin, the seabed floor at its anchor.
 X runs east along the span, Y is up, and +Z faces south toward the court.
 
-INTACT: a monumental civic arch 570 m wide and 160 m deep on two piers,
-100 m wide each, with a clear opening of 370 m between them. The opening
-is pointed: its soffit springs from each pier's inner face 60 m up and
-rises all the way, with no level run and no dip, to a point 130 m up on
-the centreline. Each side is one arc of 570 m radius struck from below
-the springing line, so the two meet at the point at an angle of about
-158 degrees, not a tangent. The opening is 370 m clear at and below the
-springing; the haunches are the span's own masonry and frame, behind the
-piers' south faces, and where the cladding has fallen the ribs run down
-to the soffit and follow it, lengthening toward the springing. The
-underside of the crown is at least 110 m up and the top 150 m. Integral
-foundations reach 30 m below the origin, stepped and silted. The span is
-heavy masonry in dressed courses (stone_dark). Along its south face,
-where the cladding has fallen, a rank of exposed structural ribs and the
-frame behind them (structure_rib), carried down into the piers: the
-ribs are the construction, not a second decorative frame. On the capitals,
-110 m up, the broken fittings of a transit line run along the south
-face: a rail bed, brackets, a torn catenary. Up to six fittings hang from
-the soffit and the rail on cables, each ending at least 60 m above the
-origin. Silt (silt_drift) lies in the recesses, along the ledges and
-banked against the foundations, never spread evenly. Four small lamps on
-the south face, two on each pier, 20 to 40 m up and at least 40 m apart:
+INTACT: one tall gothic arch 570 m wide on two piers, each 100 m wide
+and 160 m deep, with a clear opening of 370 m between them. A pier is a
+plinth, three drums stepping back and a capital 110 m up. The arch is a
+ring, not a wall with a pointed hole: 27 m through and 107 m deep, its
+outer line following its inner one to a point of its own. It springs
+30 m up from an impost course on each pier's inner side. Each side of
+the soffit is one arc of 248 m radius struck from the springing line,
+63 m past the centreline, so it leaves its impost plumb and rises all
+the way, with no level run and no dip, to a point 270 m up on the
+centreline, 240 m over the springing, where the two sides cross at about
+150 degrees, not a tangent. From the floor up to the springing the opening
+is 370 m clear. The top is the ring's own point, 298 m up: no deck. Over each
+capital three steps of masonry climb against the ring, to 146, 180 and
+210 m, each set back from the one below as the drums are, and above them
+the ring goes on alone. The steps are worn and partly broken, no two
+alike and on no one bearing: a corner sheared off on a rake, an arris
+chipped along part of its length, a course gone from a riser, a step's
+outer end fallen to a ragged stump. Eight fallen blocks lie on the
+ledges under the breaks, none in the opening, none on a capital's south
+edge and none hanging; the ring and the opening's edge stay whole. The
+ring's two faces stand proud of the steps,
+and the piers' south faces stand 20 m and more proud of the ring. Where
+the ring passes into a pier it is inside the pier. Integral foundations
+reach 30 m below the origin, stepped and silted. All of it is heavy
+masonry in dressed courses (stone_dark). The ring's inner 11 m keeps its
+facing along the whole opening, so the opening's edge is one clean
+pointed line. The cladding has fallen from two stretches of the ring's
+outer face, a long one on the east haunch and a short one higher on the
+west, from the first step over the east capital and from a recess in
+each pier. There a rank of exposed upright ribs and the frame behind them
+(structure_rib) shows. On the east the ribs stand on one 11 m grid from
+pier to ring; on the west the ring's are on the same grid and the pier's
+keep a 10 m pitch of their own. The ribs are the construction, not a
+second decorative frame. On the capitals, 110 m up,
+the broken fittings of a transit line run along the south face: a rail
+bed, brackets, a torn catenary. Up to six fittings hang on cables, from
+the rail and from the soffit at the haunches, each ending at least 60 m
+above the origin and none in the middle of the opening. Silt
+(silt_drift) lies in the recesses, along the ledges and banked
+against the foundations, never spread evenly. Four small lamps on the
+south face, two on each pier, 20 to 40 m up and at least 40 m apart:
 warm tallow glass (civic_lamp, emissive #B8875A, dim) in plain housings.
-Nothing stands between the piers below the soffit.
+No tracery and no mouldings. Nothing stands between the piers below the
+soffit.
 
 RUINED: the arch has fallen into rock that now fills the span's row. The
 rock is the terrain's, not the model's, and it swallows the piers whole:

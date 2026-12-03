@@ -266,6 +266,100 @@ turns on the tick. The shape does not move it: the capitals are untouched. It st
 this issue, and no gain was changed for it here.
 H's near-black and the escorts' pixels were not re-read this round.
 
+## The tall arch, rounds 7 and 8
+
+The owner looked at round 6's frames and showed a reference: a gothic arch, each side one arc
+that leaves its pier vertically ([§11](../../sorrowgate-arch-study.md), "The reference of
+2 December"). They chose one tall arch, and §6's top rose from 150 m to at most 300 m. The
+intact state is rebuilt above the capitals: a ring 27 m through springs at 30 m from an impost
+on each pier and meets in a point at 270 m, its outer line following its inner one to 297.8 m,
+on three stepped abutments a side. On seeing it the owner kept the six silt drifts and asked
+for wear on the stepped shoulders, so each step is broken its own way and eight fallen blocks
+lie on the ledges. It is 2,642 triangles, from 2,698; the ruined state does not change.
+
+Round 7's critic said revise: four calls were the owner's, and two readings had not been read.
+The owner answered on 3 December (§11's last decision table), and round 8 carries the answers:
+C moves to a pose that frames the arch, with its darkness budget re-set; "H, darkness" is
+re-anchored at the tall arch's reading; the wear stays on no single direction; and L's window
+stays on the crown. Three silt wedges came off the capitals' open tops.
+
+![The arch at H, round 6 beside the tall arch, three times size](H-tall-before-after-x3.png)
+
+![The arch at L, round 6 beside the tall arch, twice size](L-tall-before-after-x2.png)
+
+![C at its pose of 3 December, round 6's model beside the tall arch](C-tall-before-after.png)
+
+![The model on the lit table, round 6 beside the tall arch: 55°, 12°, the south elevation and close](tall-inspect.png)
+
+![The shoulders before and after their wear, on the lit table](tall-worn-inspect.png)
+
+![The six silt drifts, one view centred on each](tall-drifts-labelled.png)
+
+The frames are SwiftShader's, so they guide and are not offered for acceptance. The before set
+is round 6's `w-*`, at `29515cf2`: `main` changed no renderer file between that commit and this
+round's base. `wc-C-*` is that model again at C's new pose, taken with round 6's GLB and
+registry row checked out over this tree. `x-*` is the tall arch at `181cce9d`, taken the same
+way with `SPAN_Y=289.83`, which puts §11's crown window 8 m under the top. One fresh session a
+station, no console error. `x-H-on-H-030s-windows.png` and `x-L-on-L-030s-windows.png` draw
+each window where it fell. The lit sheets are
+`node tools/hull-renders/inspect.mjs env-ruin-transit-arch --exposure 4`, `tall-inspect.png`
+with `--before 3056e88ec` and the wear's with `--before 41eb87924`; the drift views frame
+`silt_2` to `silt_7` one a panel, and the rings are drawn on at each panel's centre. A camera
+framed on so small a part sets its clip planes by that part (`inspect.html`), so they cut the
+ring into thin blades in panels 3 and 5; the ring is closed.
+
+`clip-tall-H-to-L.mp4` is the camera moving from H's pose down to L's
+([`clip.mjs`](clip.mjs), its marks in `clip-tall-H-to-L.json`). SwiftShader drew the 96 poses
+in 48 s, two frames a second, so the clip plays the recording at six times its speed and the
+mission clock runs fast in it.
+
+No Low control exists to take: the landmark's model and the grade load only behind
+`?arch-study=1` on a development build, so with the flag off this round draws nothing.
+
+`node docs/screenshots/issue-1683/criteria.mjs docs/screenshots/issue-1683 w wc` and
+`… x` print:
+
+| §11 criterion, as it stands on 3 December | Round 6, `w-*` and `wc-C` | Tall arch, `x-*` |
+| --- | --- | --- |
+| H, each pier window at least 5 over its floor window | +8.15 W, +9.36 E | +8.63, +9.19: holds |
+| H, the opening at least 5 under both piers | 8.89 under | 9.43 under: holds |
+| H, no arch pixel outside a pool over the escorts' brightest lamp pixel | 61.8 against 177.9 | 61.4 against 177.9: holds |
+| H, no arch window over the escorts' laminate mean | 28.86, the east capital's, against 28.76: over by 0.10 | 28.89, the east capital's, against 29.73: holds in this session |
+| H, each capital's south face over its floor window | 20.54 against 17.20 W, 22.28 against 17.13 E | 20.12 against 17.24, 21.00 against 17.12: holds |
+| H, near-black at most 0.1 point over 98.9 % | 98.80 % | 98.94 %: holds |
+| C, `structure_rib` and `stone_dark` masks at least 5 apart, at the pose of 3 December | 11.57 | 5.43: holds by 0.43 |
+| C, near-black inside 95–97 %, at that pose | 96.13 % | 96.55 %: holds |
+| L, crown face and Descent wall windows at least 5 apart | 6.42, on the span's face | 8.21, on the crown's: holds |
+
+Calls are 54, 34, 52 and 54 at H, C, L and S, as before, and the frame's triangles fall by the
+landmark's 56. The band clause holds in all ten columns of `x-H-on.json`: the capital draws
+20–63 rows, drum 1 13–17 and drum 0 13–18, each with a mean over its floor. The capital's rows
+grew because its top now shows a wider platform in front of the first abutment step.
+
+What the table does not settle:
+
+- **C's masks hold thinly, and less than round 6's.** At the new pose round 6's model read
+  11.57 apart and the tall arch reads 5.43: the ring's shaded soffit and the abutment's north
+  side bring the stone's mean down from 21.51 to 17.87, and the ribs in view are the lit ones
+  on the pier's face, 12.44 against 9.94. The pose shows the east pier, its lamps and ribs, the
+  rail shelf, the first abutment step, the ring's haunch and two escorts.
+- **C's darkness is the pose's, not the arch's.** Round 6's model reads 96.13 % there. Under
+  the old pose the tall arch read 96.23 % against round 6's 89.10 %, with the masks 4.88
+  apart: the lit soffit that filled that frame stands 240 m overhead. Four other poses tried
+  read 96.0 to 97.7 %.
+- **The laminate criterion still turns on the session.** It holds here, with the east
+  capital's window at 28.89 and the crown's at 28.83 under a laminate mean of 29.73. Round 7's
+  session (`x-H-on.json` as committed at `79ae5656`) read the laminate at 28.80 and both
+  windows over it, by 0.17 and 0.02, and round 6's set read the capital over by 0.10. No hull changed
+  between them. The crown window is the tall arch's own.
+- **H is darker than round 6, inside its re-anchored limit.** Near-black reads 98.94 % against
+  round 6's 98.80 %: the ring shows less lit top than the deck it replaced. The owner accepted
+  it and the criterion now counts from 98.9 %.
+- **L's crown is at the frame's top.** The crown window falls at rows 63 to 71, under the HUD's
+  top bar, which ends at about row 50. The owner kept it there.
+
+The escorts' pixels were not re-read in these rounds.
+
 ## Not taken here
 
 §11 asks for §9's whole set. These are left:
@@ -279,9 +373,13 @@ H's near-black and the escorts' pixels were not re-read this round.
   touch the embers.
 - No drift line reading as a chart mark at S, which is the owner's look, and no surface
   shimmering in motion.
-- The transit pair, the palettes and the `ventfront-divide` control. The motion clips and
-  reduced motion are #1674's, filmed at `710ba338` after this refinement
-  ([its clips](../issue-1674/README.md#clips)).
+- The transit pair, the palettes and the `ventfront-divide` control.
+- §9's motion clips on the tall arch: C's two clips at its pose of 3 December, H's from 10:38
+  to 10:56, the reload after 10:40, and each with reduced motion.
+  [#1674's clips](../issue-1674/README.md#clips) were filmed at `710ba338` on 30 October and
+  show the 150 m arch; `clip-tall-H-to-L.mp4` is the loop's one moving-camera clip, not one of
+  §9's.
+- C's pool and lamp readings at its new pose, and the pair with the study off there.
 
 ## Related
 

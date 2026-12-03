@@ -254,9 +254,10 @@ describe('the template’s light and motion', () => {
       assert.ok(period >= HANG_PERIOD_S[0] && period <= HANG_PERIOD_S[1], `period ${period}`);
       assert.ok(Math.abs(wMax - 1) < 1e-6, 'the free end takes the whole amplitude');
       assert.ok(low >= 60, `a fitting ends at ${low}, under +60`);
-      // Under the pointed soffit a cable is 20 to 50 m (ruin-transit-arch.mjs
-      // `HANGS`): the haunches leave less than 30 m over the +60 a fitting
-      // must clear, which was the floor here while the soffit was 110 or more.
+      // No doc pins a cable's length: the floor only says a fitting hangs
+      // well under its pivot. It was 30 m until #1683's pointed opening cut a
+      // cable to 20 m; the tall arch's are 32 to 68 m (ruin-transit-arch.mjs
+      // `HANGS`).
       assert.ok(top >= low + 20, 'the cable hangs from the pivot');
       bearings.push(Math.atan2(axis[1], axis[0]));
     }

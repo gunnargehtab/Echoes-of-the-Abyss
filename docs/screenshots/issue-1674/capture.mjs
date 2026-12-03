@@ -53,12 +53,27 @@ import { join, resolve } from 'node:path';
 const TICK_HZ = 60;
 const LEAD_S = Number(process.env.LEAD_S ?? 0);
 const STATIONS = {
-  C: [2550, 2200, 420, { pitchDeg: 35, yawDeg: 25, focusDepthM: 1450 }],
+  // §9's C since 3 December 2026 (#1683): the east pier, its shoulder and the
+  // ring's haunch. It was [2550, 2200, 420, pitch 35, yaw 25, 1450 m], which
+  // looks under the tall arch; readings filed before then were taken there.
+  C: [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }],
   L: [2550, 2750, 650, { pitchDeg: 12, yawDeg: 0, focusDepthM: 1450 }],
   S: [2500, 2000, 6500, { pitchDeg: 55, yawDeg: 0, focusDepthM: null }],
 };
+// A station proposed and not yet in §9: STATION_X="x,z,distance,pitch,yaw,depth"
+// poses it and SHOTS names it X. §9 resolves a framing problem by revising the
+// pose, recording it and retaking both sides; #1683's tall arch stands over C's
+// frame, and this is how a replacement is tried before §9's row is changed.
+if (process.env.STATION_X) {
+  const [x, z, distance, pitchDeg, yawDeg, focusDepthM] =
+    process.env.STATION_X.split(',').map(Number);
+  STATIONS.X = [x, z, distance, { pitchDeg, yawDeg, focusDepthM }];
+}
 const LAMP_WINDOW = 28;
 const SPAN_Z = Number(process.env.SPAN_Z ?? 72);
+// The L window's height: the span's face at 136 until #1683's tall arch, whose
+// crown face is read 8 m under its top (§11, "Acceptance at the opening").
+const SPAN_Y = Number(process.env.SPAN_Y ?? 136);
 /** §11's windows, model metres: where each falls is the frame's camera's business. */
 const ARCH_POINTS = {
   pierW: [-235, 100, 76],
@@ -66,7 +81,7 @@ const ARCH_POINTS = {
   floorW: [-235, 12, 130],
   floorE: [235, 12, 130],
   opening: [0, 0, 0],
-  span: [0, 136, SPAN_Z],
+  span: [0, SPAN_Y, SPAN_Z],
   wall: [0, 60, -375],
   // #1683's capitals: a window centred on each south face. At H it takes
   // in the lit top too, so "H, capitals" is read on FACES' rows instead.
