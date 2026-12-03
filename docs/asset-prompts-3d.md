@@ -716,7 +716,8 @@ shield, which the module's own `wedgeRostrum` cuts four-sided; the Submersible's
 the Cruiser's sixteen dorsal spikes and the Submersible's nine, which `spikes` cuts; the
 Harvester's six mill teeth and the Refinery's eight; the Submersible's two mandibles, the
 Bastion's four and the Foundry's two; and the Verger's eight hatch dogs. The other 59 were
-a builder's default and go to the rule: the Corvette's five ridges and the Light Scout's two, the
+a builder's default and go to the rule: the Corvette's five ridges (five dorsal spines
+since #2026 rebuilt the hull, still five-sided) and the Light Scout's two, the
 Harvester's four nubs, seven skirt tips and two claw tips, the Turret's three antennae, the
 Lure's plectrum, the Foundry's four finials, the Slipway's three cables, and twenty-eight
 square tubes on the Refinery's silo seams, the Foundry's tergite and stern seams and the
@@ -725,7 +726,9 @@ a four-sided one, and twelve to seven, the finials, seven of the Foundry's seam 
 the Turret's skirt. A square beak stays a square beak at any size — the Cruiser's head
 shield at 11.5 m of radius, where the rule says fifteen — which is what the reading was
 chosen for; four on every part would have kept the tubes and cables with the beaks, and no
-section would have made the beaks near-round cones, the Corvette's rostrum a thirteen.
+section would have made the beaks near-round cones, the Corvette's rostrum a thirteen at
+the 4.0 m of radius it had until #2026, 3.5 m drawn 1.15 wide (a five at the 1.7 m it has
+since).
 The keels'
 seven is a builder's default on four hulls and not a
 section; the plates' twelve is one count on every size of tergite, and an even one; both
@@ -939,7 +942,7 @@ settles on (the
 Commune paragraph), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589, every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,626 since #2026 rebuilt the Corvette), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
