@@ -7,7 +7,8 @@
  * Block 2).
  *
  * The vocabulary is read off the Sower, the Spinner and the Harvester, whose
- * node names are the parts list:
+ * node names are the parts list (the Spinner's as its approved export had
+ * them; #2028 rebuilt it with one forked `tail_flukes` and no blade):
  *
  *   Sower      bloom_bed · bed_underside · rib_0..6 · rib_vein_0..6 · bladder ·
  *              bladder_ring_0..1 · bud · seed_pod_0..5 · pod_cap_0..5 · stem ·
@@ -25,7 +26,7 @@
  * - **Beam is body, not wing.** Where the Order carries its width in a planar
  *   wing off a spar, the Commune's width *is* the hull — a pod swollen at the
  *   waist, a leaf spread flat — and every body is squashed, wider than it is
- *   tall (the Spinner's pod is 16.8 m across and 11.8 m tall; the Sower's
+ *   tall (the Spinner's spindle is 12.0 m across and 8.4 m tall; the Sower's
  *   bladder 18 m by 9). A round section reads as a machine; a flattened one as
  *   a swimming thing. `squash` is therefore a parameter on every body here.
  * - **Grown, so nothing is quite regular.** Rings and pods differ in size from
@@ -162,7 +163,7 @@ const TAU = 2 * Math.PI;
  * file says, but the conn view keeps a lamp's authored strength as its
  * resting one (rosterModels.ts `applyLiveGlow`) — so a hull the block calls
  * *faint* has to be faint in the file. The default is the kit's 1, which
- * the Sower's pass burns at; the Drifter's seams and the Glider's wing vein
+ * the Sower's pass burns at; the Drifter's seams and the Glider's wing veins
  * burn at 0.2, the shared kinds at 0.9 to 1.6, the Submersible at 2.2 and
  * the structures at 0.35 (the Veil's haze) to 3.84 (the Foundry's forge).
  *
@@ -369,14 +370,19 @@ export const TRIM = {
  *
  * A part's length is root to tip when it is rooted at one end, and that is
  * every long fin in the roster: the leaves `membranes` cuts, 2.7 depths and
- * up, the Reed's and the Runner's leaves, the Glider's wing, the tails, and
- * the swept `fins` from the Chorister's flukes at 2.49. What is rooted along
- * its length is short: the trim vanes, 1.8 and under, and the Submersible's
- * paddles at 2.0, where square to the keel is right already. `long` stands
- * in the widest gap the roster leaves between the two, from the Spinner's
- * flukes at 2.24 to the Chorister's, so no part sits on it: 32 of the navy's
- * 175 membrane parts are blades. A quarter of the depth through takes every
- * plate, 0.19 at most, and leaves a tendril, which is a third.
+ * up, the Reed's and the Runner's leaves, the Glider's wings, the tails,
+ * the swept `fins` from the Chorister's flukes at 2.49 and the leaves
+ * `leafFin` draws from the Corvette's pectorals at 2.45. What is rooted
+ * along its length is short: the trim vanes `trimVanes` cuts, 1.8 and
+ * under, and the Submersible's paddles at 2.0, where square to the keel is
+ * right already. So is a fluke as wide as it is long, the Drifter's at
+ * 2.0, and so read the Verger's two paddle leaves at 1.8, which are rooted
+ * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
+ * widest gap the roster leaves between the two, from the Lure's fan
+ * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 28 of
+ * the navy's 165 membrane parts are blades, counted off the committed
+ * models on 3 December 2026 (#2028). A quarter of the depth through takes
+ * every plate, 0.19 at most, and leaves a tendril, which is a third.
  *
  * Every texel is 3.1 cm: the hull's skin at 512² over 16 m, since it is most
  * of what a camera sees of a hull, and the other three at 256² over 8 m.
@@ -673,8 +679,8 @@ function noCount(what, opts, ...keys) {
 }
 
 /**
- * A blade standing on a back — the Spinner's dorsal blade, the Sower's stem
- * keel: a plan rectangle from `from` to `to`, `t` across, raised `height`
+ * A blade standing on a back — the dorsal blade the Spinner carried until
+ * #2028, the Sower's stem keel: a plan rectangle from `from` to `to`, `t` across, raised `height`
  * and centred on y = 0. An extrusion rather than a box because that is what
  * both approved exports are: the same eight vertices, but an extrusion cuts
  * its two caps on one diagonal and its walls from its first corner, where a
@@ -704,9 +710,9 @@ function refuseMirror(what, items, key) {
 /**
  * The pod body: a spindle swollen at `waist` (a fraction of the length from
  * the stern, between 0.34 and 0.66), pointed at both ends, and squashed to
- * `squash` of its beam in height. The Spinner's is 55 m on a 16.8 m beam,
- * squashed 0.7. This is the swimming-thing body every Commune hull that is
- * not a leaf starts from.
+ * `squash` of its beam in height. The Spinner's was 55 m on a 16.8 m beam,
+ * squashed 0.7, until #2028 gave it a `profile` of its own. This is the
+ * swimming-thing body every Commune hull that is not a leaf starts from.
  *
  * The stations either side of the waist are the approved Spinner's own, and
  * they are symmetric about it: the profile draws in to a point at the same
@@ -1052,20 +1058,20 @@ export function stemKeel(root, ridge, { from, to, height, y, t = 0.8 }) {
  * Membrane fins, port and starboard: thin plates in `algae_membrane` lying
  * flat, mirrored about the keel. Each entry is `[name, corners, opts]`, the
  * corners four `[x, z]` in perimeter order on the **starboard** side; `opts.t` is
- * the thickness (0.4 m on the Spinner's flukes, 0.5 m on its pectorals and on
- * the Sower's caudals) and `opts.y` the height, defaulting to the call's.
+ * the thickness (0.4 m on the approved Spinner's flukes, 0.5 m on its
+ * pectorals and on the Sower's caudals) and `opts.y` the height, defaulting to the call's.
  * Pectorals, flukes, caudals and paddles are all this.
  *
  * Four corners rather than a chord and a taper, because not one approved fin
  * is a symmetric trapezoid: the Sower's caudal trails five metres aft of its
- * root, the Spinner's pectoral rakes forward and its fluke aft. A taper about
+ * root, the Spinner's pectoral raked forward and its fluke aft. A taper about
  * the chord's centreline can draw a fin that is *pointed* and never one that
  * is *swept*, and a Commune fin that is not swept reads as a wing — the one
  * thing this navy's beam is not.
  *
  * `bySide` exports every starboard fin before any port one — pectoral_s,
  * fluke_s, pectoral_p, fluke_p, which is the order the approved Spinner
- * carries (+z first; the names turned round with #642); the default goes
+ * carried (+z first; the names turned round with #642); the default goes
  * pair by pair.
  *
  * `stand` is the Chorister's: the early pass extruded its fins and never
@@ -3266,7 +3272,10 @@ export function cohortLobes(root, ridge, opts) {
  * ported from a binary since the Sower and the Spinner were re-run, so the
  * four builders here answer to docs/asset-prompts-3d.md and to nothing in
  * docs/concept-art/models/. All are X-long in the kit's frame and yaw
- * nothing. hulls/drifter.mjs is the consumer.
+ * nothing. hulls/drifter.mjs is the consumer of the valves and the seams.
+ * Its vanes and fluke are `finPair`'s and `tailFluke`'s since #2028, and
+ * `trimVanes` and `driveFluke` are the Weaver's and the Blight's, the
+ * fluke the Bower's and the Rootstock's too.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3377,8 +3386,8 @@ export function trimVanes(root, membrane, { vanes, t = 0.4 }) {
  * The single muscle-drive fluke astern: one membrane paddle spanning the
  * keel from a plan outline of `[x, z]` in metres, `t` between its faces,
  * bevelled `bevel` and centred at `y`. One plate and not a pair, because
- * a drive is one muscle: the Spinner's flukes are `fins`, a mirrored pair
- * off a peduncle, and a transport's tail is not that. The outline need not
+ * a drive is one muscle: the Spinner's flukes were `fins`, a mirrored pair
+ * off a peduncle, until #2028, and a transport's tail is not that. The outline need not
  * be symmetric about the keel and should not quite be. kit.mjs `plan`'s
  * bevel stands the paddle's waist a bevel proud of the outline all round,
  * so an outline drawn to the stern lands the hull's aftmost point a bevel
@@ -3397,8 +3406,10 @@ export function driveFluke(root, membrane, opts) {
  * answers to a binary in docs/concept-art/models/. X-long in the kit's
  * frame, yawing nothing. Both compose one side at a time — a wing is on the
  * flank its root's `z` names and has no mirror, which is docs/models-plan.md
- * §3.6's rule for the first plan in the roster not mirrored across its keel.
- * hulls/glider.mjs is the consumer.
+ * §3.6's rule for a plan not mirrored across its keel. The Glider was the
+ * first such plan and is a pair of `leafFin` wings since #2028:
+ * hulls/glider.mjs is the consumer of `foldedTail`, and `leafWing` is the
+ * Reed's and the Runner's.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3471,7 +3482,7 @@ function leafLeadingEdge(shape, inset, divisions = 10) {
  * lit part a wing carries, in whatever lamp the caller hands it.
  *
  * `<name>_<side>`, then `<name>_ring_<side><i>`, then `<name>_vein_<side>`,
- * `name` being `wing` unless said — the Glider's. The Reed's two blades are
+ * `name` being `wing` unless said — the Glider's, until #2028. The Reed's two blades are
  * this leaf at a third of the chord and pass `leaf_blade`, because its own
  * block says the hull has no wing and a part called one would contradict it
  * (hulls/reed.mjs).
@@ -3550,8 +3561,8 @@ export function tailKnuckle(root, ridge, opts) {
 }
 
 /**
- * The muscle-drive tail folded flat along the stem — the Drifter's
- * `driveFluke` with its drive cut: one membrane paddle hinged on a knuckle
+ * The muscle-drive tail folded flat along the stem — a `driveFluke` with
+ * its drive cut: one membrane paddle hinged on a knuckle
  * at the stern and laid forward over the stem's back, `pitch` radians nose
  * up so that a flat blade lies along a crown that falls away astern. The
  * paddle's `outline` is `[x, z]` in the hinge's own frame, `x` forward from
@@ -4445,7 +4456,10 @@ export function buddingSheaths(root, { sheath, lining, scar, knuckle }, opts) {
  * things. Built to its block, as the Drifter's builders above were; nothing
  * here answers to a binary. X-long in the kit's frame, yawing nothing, and
  * each builder refuses a matched pair where the navy grows a side its own
- * way. hulls/verger-pelagia.mjs is the consumer.
+ * way. hulls/verger-pelagia.mjs is the consumer. Since #2028 its four bays
+ * are holds inside one pod and no lobe is built: the `bays` it passes
+ * `bayHatches` are those holds' ellipsoids, each with its outboard wall
+ * just inside the flank, and a hatch stands on that wall.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -5714,7 +5728,9 @@ export function backThorns(root, ridge, opts) {
  * is the brief, and tools/hull-models/plans.mjs the measure. The Light
  * Scout, the Corvette and the Cruiser were the first three hulls rebuilt
  * to it (hulls/light-scout-pelagia.mjs, corvette-pelagia.mjs,
- * cruiser-pelagia.mjs); the navy's other pod hulls follow on the same
+ * cruiser-pelagia.mjs), and the Drifter, the Verger, the Spinner and the
+ * Glider the next four (hulls/drifter.mjs, verger-pelagia.mjs,
+ * spinner.mjs, glider.mjs); the navy's other pod hulls follow on the same
  * builders. X-long in the kit's frame, metres, yawing nothing: nothing here
  * answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
@@ -5801,7 +5817,9 @@ export function radiusAt(profile, x) {
  * `stalk.length` of the span, then swells to `width` at `at` of what is
  * left and draws in to a point at the tip. `side` is +1 for a leaf whose
  * leading side is toward +x when it runs out to +z (a starboard fin
- * trailing aft) and −1 for its mirror.
+ * trailing aft) and −1 for its mirror. Returns `{ outline, mid, lead }`:
+ * `mid(t)` is the midline and `lead(t, inset)` a point `inset` inside the
+ * leading margin, each at `t` of the span.
  */
 export function stalkedLeaf(opts) {
   const { tip, width, at = 0.5, sweep = 0.14, stalk, side = 1, segments = 12 } = opts;
@@ -5833,11 +5851,22 @@ export function stalkedLeaf(opts) {
     lead.push([px + side * gz * w, pz - side * gx * w]);
     if (i < segments) trail.push([px - side * gz * w, pz + side * gx * w]);
   }
+  const mid = (t) => {
+    const a = 1 - t;
+    return [2 * a * t * cx + t * t * tx, 2 * a * t * cz + t * t * tz];
+  };
   return {
     outline: [...lead, ...trail.reverse()],
-    mid: (t) => {
+    mid,
+    // On the midline where the blade is narrower than twice `inset`: the
+    // stalk, and the last of the tip.
+    lead: (t, inset = 0) => {
       const a = 1 - t;
-      return [2 * a * t * cx + t * t * tx, 2 * a * t * cz + t * t * tz];
+      const [gx, gz] = [2 * a * cx + 2 * t * (tx - cx), 2 * a * cz + 2 * t * (tz - cz)];
+      const g = Math.hypot(gx, gz);
+      const w = Math.max(0, half(t) - inset);
+      const [px, pz] = mid(t);
+      return [px + (side * gz * w) / g, pz - (side * gx * w) / g];
     },
   };
 }
@@ -5863,9 +5892,29 @@ export function stalkedLeaf(opts) {
  * the root to `to` of the span, riding the top face `sink` under its
  * crest, in the ridge finish — what makes the blade read as a leaf rather
  * than a wing in the conn view, and a line of the darker value down a
- * paler membrane from above. `<name>`, then `<name>_rib`.
+ * paler membrane from above.
+ *
+ * A wing carries two things a fin does not — the Glider's block, "growth
+ * rings across its blade and a stiffening vein along its leading edge":
+ *
+ * - `vein` is that vein, in the `vein` finish a caller hands in: a tube of
+ *   `r` swept `inset` inside the leading margin from `from` of the span to
+ *   `to` (`stalkedLeaf` `lead`), riding the top face `sink` under its
+ *   crest. Over the stalk, narrower than twice the inset, it runs down the
+ *   midline. Its last station dives under the face, so the tube ends
+ *   inside the blade as its root ends inside the body, and no end shows.
+ * - `rings` are `[{ at, halfWidth, proud, inset }]`, each a ridge lathed
+ *   round the keel's own axis (`ridgeRing`) at `at` of the blade's run
+ *   along the keel, so a ring lies square to the keel as a body's do. It
+ *   wraps the chord the blade has at that station less `inset` at either
+ *   edge and is pressed flat, so its crest stands `proud` of the top face
+ *   at mid-chord and its two ends dive into the blade inside the margin:
+ *   a rib across the blade, and nothing in the outline. Unyawed, so its
+ *   box is its own (the section's header).
+ *
+ * `<name>`, then `<name>_rib`, `<name>_ring_<i>` and `<name>_vein`.
  */
-export function leafFin(root, { membrane, ridge }, opts) {
+export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
   const {
     name,
     root: [x0, y0, z0],
@@ -5878,6 +5927,8 @@ export function leafFin(root, { membrane, ridge }, opts) {
     bevel = 0.15,
     dip = 0,
     midrib,
+    vein,
+    rings = [],
     segments = 12,
     cut: rule = METRE,
   } = opts;
@@ -5925,6 +5976,66 @@ export function leafFin(root, { membrane, ridge }, opts) {
       rot
     );
   }
+  const top = t / 2 + bevel;
+  // An extrusion carries no index: three corners a triangle.
+  const face = blade.getAttribute('position');
+  const corner = (k) => [face.getX(k), face.getY(k), face.getZ(k)];
+  rings.forEach(({ at: share, halfWidth = 0.6, proud = 0.3, inset = 0.35 }, i) => {
+    noCount(`${name}_ring_${i}`, rings[i], 'facets');
+    // The chord at the station, off the plate as fitted: where the edges of
+    // its top face cross it.
+    const u = share * dx;
+    let [lo, hi] = [Infinity, -Infinity];
+    for (let k = 0; k + 2 < face.count; k += 3)
+      for (const [a, b] of [
+        [corner(k), corner(k + 1)],
+        [corner(k + 1), corner(k + 2)],
+        [corner(k + 2), corner(k)],
+      ]) {
+        if (Math.min(a[1], b[1]) < top - 1e-6 || (a[0] - u) * (b[0] - u) > 0 || a[0] === b[0])
+          continue;
+        const z = a[2] + ((b[2] - a[2]) * (u - a[0])) / (b[0] - a[0]);
+        lo = Math.min(lo, z);
+        hi = Math.max(hi, z);
+      }
+    const crown = (hi - lo) / 2 - inset;
+    if (!(crown > 0)) throw new Error(`${name}_ring_${i}: no chord at ${share} of the blade`);
+    const pressed = [1, (top + proud) / crown, 1];
+    // The blade's own node, with the ring's centre carried through its dip.
+    const mz = (lo + hi) / 2;
+    const [sd, cd] = [Math.sin(rot[0]), Math.cos(rot[0])];
+    add(
+      root,
+      `${name}_ring_${i}`,
+      ruledRidge(
+        rule,
+        { crown, shoulder: (crown * (top - 0.1)) / (top + proud), halfWidth },
+        { scale: pressed }
+      ),
+      ridge,
+      [x0 + u, y0 - mz * sd, z0 + mz * cd],
+      rot,
+      pressed
+    );
+  });
+  if (vein) {
+    const { r = 0.14, inset = 0.35, sink = 0.05, from = 0, to = 0.96, steps = 36 } = vein;
+    noCount(`${name}_vein`, vein, 'facets');
+    const through = [];
+    for (let i = 0; i <= 12; i++) {
+      const [px, pz] = leaf.lead(from + ((to - from) * i) / 12, inset);
+      through.push(new THREE.Vector3(px * fit, i < 12 ? top - sink : top - r - 0.06, pz * fit));
+    }
+    const curve = new THREE.CatmullRomCurve3(through, false, 'centripetal');
+    add(
+      root,
+      `${name}_vein`,
+      new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false),
+      veinMat,
+      [x0, y0, z0],
+      rot
+    );
+  }
 }
 
 /**
@@ -5939,11 +6050,13 @@ export function leafFin(root, { membrane, ridge }, opts) {
  * the pair costs the mirror band the larger's margin and nothing else:
  * drawn to 0.9, the Light Scout's pair reads 0.88, the Corvette's 0.94 and
  * the Cruiser's 0.95 on `plans.mjs`.
- * The larger fin is the accent its hull's header names.
+ * The larger fin is the accent its hull's header names. A wing's `rings`
+ * and `vein` are drawn to `ratio` with it.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {
   const { name, larger = 's', ratio = 0.9, root: at, tip, width, stalk, midrib, ...rest } = opts;
+  const { rings, vein } = rest;
   if (!(ratio > 0 && ratio < 1)) throw new Error(`${name}: one of a pair is the larger`);
   const [x0, y0, z0] = at;
   bothSides((side, sgn) => {
@@ -5956,6 +6069,15 @@ export function finPair(root, mats, opts) {
       width: k * width,
       stalk: { width: k * stalk.width, length: stalk.length },
       midrib: midrib && { ...midrib, r: k * (midrib.r ?? 0.25) },
+      rings:
+        rings &&
+        rings.map((g) => ({
+          ...g,
+          halfWidth: k * (g.halfWidth ?? 0.6),
+          proud: k * (g.proud ?? 0.3),
+          inset: k * (g.inset ?? 0.35),
+        })),
+      vein: vein && { ...vein, r: k * (vein.r ?? 0.14), inset: k * (vein.inset ?? 0.35) },
     });
   });
 }

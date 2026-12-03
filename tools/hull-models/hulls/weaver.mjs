@@ -83,7 +83,7 @@
  *   two are — and nothing else on the hull is lit: the pods carry no lamp
  *   (§3.2 rule 4), the sepals are membrane, the vein is clad.
  * - **Two vanes, not a pair.** "A pair of leaf trim vanes forward" read as
- *   the Drifter's block reads it: one a side, each its own size and rake.
+ *   the Drifter's were until #2028: one a side, each its own size and rake.
  *   The port one is the larger, rooted at x 19.5 and dipped 17°; the
  *   starboard at 16.5, dipped 24°. `trimVanes` would refuse them matched.
  *   The port vane's tip reaches z −5.59, 0.19 m outboard of a bead's ±5.4,
@@ -95,8 +95,8 @@
  *   the skin and leaned its own way. None on the bead run: a ring in a
  *   3 m waist would fill it, and the waists are what make the beads count.
  * - **How slim the thread is.** 5 m across at its fullest (x 17), 4.2–4.4
- *   along the run — 0.07 of the length, where the Glider's stem is 0.13
- *   and the Drifter's body 0.18. The beads are the hull's volume; the
+ *   along the run — 0.07 of the length, where the Glider's stem is 0.11
+ *   and the Drifter's body 0.23. The beads are the hull's volume; the
  *   thread is what is left when they are gone, and the block says so.
  *
  * The light, measured (`lightAudit`, printed on export): nav_bow 0.75 m²,
@@ -104,8 +104,8 @@
  * bake at E(12) = 1.06 reads raw E 1.65 → calibrated 1.06 at a gain of
  * ×0.640: 41× above the ×1/64 floor docs/models-plan.md §3.2 warns the
  * quiet end about and a hundredfold under the ×64 ceiling, with no lamp
- * but the two marks — the Glider's raw 4.34 at E(8) and the Drifter's
- * 5.75 at E(4) both carry a vein or a seam this hull does not light.
+ * but the two marks — the Glider's raw 6.57 at E(8) and the Drifter's
+ * 3.93 at E(4) both carry a vein or a seam this hull does not light.
  * 20 parts, 1,954 triangles, bounds x ±35, y −6.0..5.3, z ±6.3; the
  * 12.7 m beam is the lip, and the 11.3 m of height is the fluke under the
  * cup against the tail mark on the lip's crest over it (the intake's box

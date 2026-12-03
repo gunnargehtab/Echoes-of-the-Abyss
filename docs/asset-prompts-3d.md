@@ -300,7 +300,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting) · `#3D2B1F` `ground_rust` (the rust token's hex and finish under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
 | Consortium | lamp base | `#1A1408` · `#120E06` · `#2A2210` |
 | Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way) |
-| Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing vein — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
+| Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
 | Directorate | cladding | `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
@@ -1206,7 +1206,7 @@ The four scouts of [units.md](units.md) "The scouts" (wave 2 of
 that also shoots — so what a scout's silhouette has to say at RTS distance is its *sensor
 argument*, how this navy finds things: the Beacon pings, the Acolyte plants its ears, the
 Herald points its horn and runs. Two of the four are a *state* made into geometry, and the
-model is generated in that state: the Glider with its drive cut and its wing spread, the
+model is generated in that state: the Glider with its drive cut and its wings spread, the
 Herald with the cone's mouth open. The lighting clause is the idle/cruise pair as ever; the
 Beacon's ping is the one transient, and the Herald's cruise figure is a cone figure, lit
 ahead and dark astern like every Order hull.
@@ -1229,15 +1229,15 @@ the cadence is the light.
 ```text
 UNIT — Glider (pair with Pelagia): the quiet way out, 55 m — a hull that cuts
 its drive and coasts, still under way at 35 of its 105 m/s (SIG 8 idle, 16
-cruise, 1.8 gliding; no weapon; HYD 45). A winged seed, and a plan not
-mirrored across its keel: a slim grown seed body on the
-centreline, one broad wing swept aft off the starboard flank with growth
-rings across its blade and a stiffening vein along its leading edge, a
-short trim vane to port, and the muscle-drive tail folded flat along the
-stem — the model is the hull with its drive cut, which is the state it was
-grown for. Nearly black: navigation marks only, the wing vein barely
-showing, and the tail's veins unlit, because they light only while the
-drive turns.
+cruise, 1.8 gliding; no weapon; HYD 45). A winged seed, a double samara: a
+slim grown seed body on the centreline and two broad wings swept aft from
+one station, one off each flank on a narrow stalk, the starboard wing
+plainly the larger; each with growth rings across its blade and a
+stiffening vein along its leading edge; and the muscle-drive tail folded
+flat along the stem — the model is the hull with its drive cut, which is
+the state it was grown for. Nearly black: navigation marks only, the wing
+veins barely showing, and the tail's veins unlit, because they light only
+while the drive turns.
 ```
 
 ```text
