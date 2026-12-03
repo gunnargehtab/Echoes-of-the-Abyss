@@ -716,7 +716,8 @@ shield, which the module's own `wedgeRostrum` cuts four-sided; the Submersible's
 the Cruiser's sixteen dorsal spikes and the Submersible's nine, which `spikes` cuts; the
 Harvester's six mill teeth and the Refinery's eight; the Submersible's two mandibles, the
 Bastion's four and the Foundry's two; and the Verger's eight hatch dogs. The other 59 were
-a builder's default and go to the rule: the Corvette's five ridges and the Light Scout's two, the
+a builder's default and go to the rule: the Corvette's five ridges (five dorsal spines
+since #2026 rebuilt the hull, still five-sided) and the Light Scout's two, the
 Harvester's four nubs, seven skirt tips and two claw tips, the Turret's three antennae, the
 Lure's plectrum, the Foundry's four finials, the Slipway's three cables, and twenty-eight
 square tubes on the Refinery's silo seams, the Foundry's tergite and stern seams and the
@@ -725,7 +726,8 @@ a four-sided one, and twelve to seven, the finials, seven of the Foundry's seam 
 the Turret's skirt. A square beak stays a square beak at any size — the Cruiser's head
 shield at 11.5 m of radius, where the rule says fifteen — which is what the reading was
 chosen for; four on every part would have kept the tubes and cables with the beaks, and no
-section would have made the beaks near-round cones, the Corvette's rostrum a thirteen.
+section would have made the beaks near-round cones, the Corvette's rostrum, 3.5 m of radius
+then and 1.5 m since #2026, a thirteen.
 The keels'
 seven is a builder's default on four hulls and not a
 section; the plates' twelve is one count on every size of tergite, and an even one; both
