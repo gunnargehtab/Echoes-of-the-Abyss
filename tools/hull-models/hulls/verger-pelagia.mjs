@@ -100,9 +100,16 @@
  *   to its root at −35. So nothing leaves the pod at an angle. Along the
  *   beam the line's slope falls from 0.34 m a metre at x = −26 to 0.12
  *   at −47, never by more than 0.021 from one metre to the next (1.2°),
- *   and across the joint from 0.202 to 0.179; along the crown it falls
- *   from 0.24 to 0.08, by 0.015 at most, and across the joint from
- *   0.142 to 0.126. The beam falls at every station read: 13.2 m at
+ *   and across the joint from 0.202 in the metre ahead of it to 0.190 in
+ *   the metre abaft and 0.179 in the next; along the crown it falls from
+ *   0.24 to 0.08, by 0.015 at most, and across the joint from 0.142 to
+ *   0.133 and then 0.126. The line is one curve but the light on it is
+ *   not yet: each part averages its normals on the shared ring with its
+ *   own run under the other's skin, so on the beam the pod's lean 12.5°
+ *   aft there and the duct's 9.7° where the line turns 0.65°, and a
+ *   faint shading line shows at −38 from abeam, not from the conn or in
+ *   plan (#2028 review; the fix is to write that ring's normals from the
+ *   skin's own slope in both parts). The beam falls at every station read: 13.2 m at
  *   x = −30, 10.0 m at −36, 9.1 m at −38, 7.7 m at −42, 6.6 m at −46,
  *   6.1 m at −48 and 5.8 m at −49.2, each metre from −27 to −48 and
  *   each 0.2 m from there aft, where the lip rolls over to 4.8 m across
@@ -227,7 +234,10 @@
  *   `nav_bow` is 3 m aft of where it was, at x = +41 for +44. The kind
  *   has no generated outline of this navy's. The baked map is 400 by
  *   204 px where it was 400 by 138, and the plan 2,134 m² where it was
- *   1,842 m². The model is 22.7 m from keel to top where it was 22.4 m,
+ *   1,842 m². With the tail faired (the third cut), it is 1.1 m wider
+ *   at x = −37 than the second cut's and wider from −31 to −48,
+ *   `growth_ring_0` rides it at 10.0 m across where it was 9.5 m, and
+ *   the keel's aft point is 0.05 m higher. The model is 22.7 m from keel to top where it was 22.4 m,
  *   and the mean of the rim wash term, 0.55 (1 − h)³, is 0.023 where it
  *   was 0.018. 0.18 of the plan is brighter than a linear luminance of
  *   0.1 on the baked albedo where 0.05 was, the two paddles being

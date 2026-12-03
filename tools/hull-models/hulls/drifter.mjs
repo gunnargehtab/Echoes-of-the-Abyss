@@ -61,7 +61,8 @@
  *   Along that crown the membrane shows as two lips, a roll either side
  *   of the line the valves part on, each 0.91 m across from above on the
  *   crown and drawn thin to 0.36 m at its ends, its inner edge 0.12 to
- *   0.15 m from that line the whole way: from above the pair is a lens,
+ *   0.15 m from that line the whole way on each bay's −z roll and 0.19
+ *   to 0.21 m on its +z roll: from above the pair is a lens,
  *   2.15 m across amidships and 1.1 m a metre inside either end of the
  *   15.4 m that shows to port and the 14.5 m to starboard (rays cast
  *   down every 5 cm), the crests 0.18 m over the valves' crown, run down
