@@ -32,38 +32,42 @@
  *   elbow; a hand from the elbow, bent 0.16 back inboard and widening to
  *   its knuckle; and two red fingers side by side on the knuckle, the
  *   outboard one fixed and dead ahead, the inboard one closing 0.1 on it
- *   (`claw`, `clawReach`). The crusher, to port, has a hand 5.0 m across at
- *   the knuckle and 7.6 m long on a 2.0 m arm, and reaches x = +40; the
- *   cutter, to starboard, a hand 3.6 m across and 7.0 m long on a 1.8 m
- *   arm, and reaches +39.1. The head's nose is at +28.4, so the cutter
- *   stands 10.7 m ahead of it and the crusher 11.6 m; on the baked map
- *   the two are 10 m apart where they are nearest, and nothing is between
- *   them but the rostrum.
+ *   (`claw`, `clawReach`). The crusher, to port, has a hand 7.6 m long
+ *   and 4.75 m across the knuckle from above, on an arm 1.8 m across, and
+ *   reaches x = +40; the cutter, to starboard, a hand 7.0 m long and
+ *   3.26 m across on an arm 1.6 m across, and reaches +39.1. Those are the
+ *   parts as cut: the hands are drawn on knuckle radii of 2.5 and 1.8 m
+ *   and the arms on 1.0 and 0.9 m, and a seven- or five-sided run is
+ *   narrower from above than its circle. The head's nose is at +28.4, so
+ *   the cutter stands 10.7 m ahead of it and the crusher 11.6 m; on the
+ *   baked map the two are 10 m apart where they are nearest, and nothing
+ *   is between them but the rostrum.
  * - **A rostrum between them**: a four-sided beak 12 m long, 1.8 m across
  *   at the head's nose and its point at +37, with a red blade 8 m long
  *   standing on it.
  * - **Six shell plates**, `tergite_0..5`, violet and trench chitin turn
- *   about from the head: orbs 16.4, 15.4, 15.0, 13.9, 12.7 and 11.5 m long
- *   and 12.0, 14.7, 14.0, 12.4, 10.4 and 8.2 m across as cut, the second
- *   the widest. Each overlaps the next by 4.3 to 5.7 m of length, and
- *   where two cross the plan draws in: the measure finds the joins at
- *   x = +15.4, +4.3, −5.5 and −14.9, and the fifth is near −23. Each plate
- *   trails a red lip, `tergite_ridge_i`, an orb
- *   0.74 of its plate's beam at the join, standing 0.4 m proud of the crown
- *   and inside the plan.
- * - **Eyes and antennae on the head**: two red eyes, the port one 0.9 m of
- *   radius and the starboard 0.72; two violet antennae raked back and
- *   splayed, 7 m to port and 5.4 m to starboard.
+ *   about from the head: orbs 16.39, 15.43, 15.04, 13.89, 12.73 and
+ *   11.57 m long and 12.02, 14.74, 13.96, 12.41, 10.47 and 8.14 m across
+ *   as cut, the second the widest. Each overlaps the next by 4.36 to
+ *   5.74 m of length, and where two cross the plan draws in: the measure
+ *   finds the joins at x = +15.4, +4.3, −5.5 and −14.9, and the fifth is
+ *   near −23. Each plate trails a red lip, `tergite_ridge_i`, an orb 0.74
+ *   of its plate's beam at the join, its top 0.56 to 0.70 m over the crown
+ *   under it and inside the plan.
+ * - **Eyes and antennae on the head**: two red eyes, the port one 1.4 m
+ *   across and 1.8 m tall as cut and the starboard 1.1 m and 1.4 m (radii
+ *   of 0.9 and 0.72 m, five facets round); two violet antennae raked back
+ *   and splayed, 7 m to port and 5.4 m to starboard.
  * - **Four limbs a side**, `limb_s0..3` and `limb_p0..3`, a pair to each of
  *   plates 1 to 4 and rooted at the plate's widest station: 8.4 m long,
- *   2.0 m thick at the root and 1.2 m at the tip, level at y = −0.8 and
- *   swept 0.5 rad forward (`limbs`, the Chorister's rule, the one pair the
- *   navy allows).
+ *   1.9 m across at the root and 1.1 m at the tip from above (five sides
+ *   on radii of 1.0 and 0.6 m), level at y = −0.8 and swept 0.5 rad
+ *   forward (`limbs`, the Chorister's rule, the one pair the navy allows).
  * - **The two torpedo hardpoints**: a rank of red darts on each shoulder,
  *   3.4 m off the keel, six to port and four to starboard — three and three
  *   on plates 1 and 2 to port at a 2.6 m pitch, two and two to starboard at
- *   2.8 m, no dart on a join. Each is 5.2 m long, 1.6 m across the tail and
- *   0.6 m at the nose, its tail let 0.3 m into the crown on a chitin
+ *   2.8 m, no dart on a join. Each is 5.2 m long, 1.5 m across the tail and
+ *   0.6 m at the nose as cut, its tail let 0.3 m into the crown on a chitin
  *   socket, raked 0.6 rad up off the shell with its nose forward and
  *   canted 0.22 rad outboard.
  * - **Five dorsal spines**, one a plate from the head aft, alternating
@@ -72,10 +76,10 @@
  * - **A keel**, 46 m of five-sided spar under the plates, from +20 to −26.
  * - **A tail fan of five blades**, `telson_0..4`, from one point at
  *   x = −29.4: leaves 8.4, 9.8, 10.6, 9.8 and 8.4 m long at 0.68, 0.34 and
- *   0 rad off dead astern, five-sided runs of 3.2, 3.8 and 4.4 m of
- *   diameter where they are widest, pressed to 0.3 of their height, chitin
- *   and violet turn about, 10.6 m across the outer points; and a red spike
- *   4.2 m long over their root.
+ *   0 rad off dead astern, five-sided runs 2.9, 3.6 and 4.0 m across
+ *   where they are widest and 0.9, 1.0 and 1.3 m deep, pressed to 0.3 of
+ *   their height, chitin and violet turn about, 10.6 m across the outer
+ *   points; and a red spike 4.2 m long over their root.
  * - **Nine photophore marks**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette-directorate`
@@ -88,14 +92,14 @@
  * shape, which a later edit can break without any part looking wrong:
  *
  * - A limb or a claw's arm 2.4 m thick or more (3 % of the length) is read
- *   as body. The limbs are 2.0 m at the root and the arms 2.0 and 1.8 m,
- *   and the hands are joined to the head by those arms alone. Drawn with
- *   3 m arms, the port claw read as body and the join behind the head as
- *   a waist of 38 %.
+ *   as body. The limbs are 1.9 m across at the root and the arms 1.8 and
+ *   1.6 m, and the hands are joined to the head by those arms alone.
+ *   Drawn with 3 m arms, the port claw read as body and the join behind
+ *   the head as a waist of 38 %.
  * - The stripping leaves up to half a metre of each limb's root on the
  *   body, so a limb rooted at a plate's widest station deepens the waists
- *   either side of it by a few points; rooted at 2.2 m they read 26 to
- *   31 %.
+ *   either side of it by a few points; with the roots drawn 2.2 m across
+ *   they read 26 to 31 %.
  * - The nearest plan is the Cruiser's by 0.02 over the Consortium's
  *   Corvette and the Knights' Cruiser. With the body read 16.8 and 18.8 m
  *   across, the same hull read nearest the Knights' Cruiser and the
@@ -105,8 +109,8 @@
  *
  * - **The reach is claws, not antennae.** The law allows either; a
  *   fast-attack hull carries the pair that strikes. The Light Scout's and
- *   the Cruiser's antennae stay their own, and the hands — 3.6 and 5.0 m
- *   across — are the plan feature those two lack.
+ *   the Cruiser's antennae stay their own, and the hands — 3.26 and
+ *   4.75 m across — are the plan feature those two lack.
  * - **The crusher is to port.** The export drew its port limb a fifth
  *   larger than its starboard; the larger claw stays on that side.
  * - **Six plates, the widest second.** The export had five plates and
@@ -134,16 +138,29 @@
  *
  * THE LIGHT. "Dim accent running lights along the hull line": nine marks,
  * pads 1.5 m along and 0.9 m across, five down the port hull line on
- * plates 0 to 4, three down the starboard on plates 0, 2 and 4, and one on
+ * plates 0 to 4, three down the starboard on plates 0, 1 and 3, and one on
  * the last plate 1.1 m to starboard of the keel. Each lies on its plate's
  * own facet at 0.74 of the half-beam (`photophores` `rest`, kit.mjs
  * `seat`), on an upward face, since the maps look straight down
- * (docs/models-plan.md §3.2 rule 5). No two answer each other across the
- * keel; `photophores` refuses a pair that does. The light audit reads
- * 12.9 m² facing up, 1.13 to 1.63 m² a mark, none hidden and none
- * floating. The bake at E(28) = 3.33 read raw E = 10.60 and dimmed it
- * ×0.314 (`tools/hull-maps/models.mjs`, sig 28). Nothing else is lit: the
- * eyes, the lips and the darts are `abyssal_red`, cladding.
+ * (docs/models-plan.md §3.2 rule 5).
+ *
+ * Unpaired, and measured so: the port marks stand at x = +18.50, +11.13,
+ * +1.41, −8.39 and −17.39, the starboard at +23.32, +6.20 and −12.95, the
+ * tail's at −25.19. Each starboard mark is between two port stations or
+ * ahead of them all — 4.83 m ahead of the head's port mark, 4.93 and
+ * 4.79 m from the two it stands between, 4.56 and 4.44 m from the next
+ * two, and the tail's 7.81 m astern of the last — so no mark has one
+ * across the keel within 4.4 m of its station, three pad lengths.
+ * `photophores` `apart` refuses any closer than 4 m. The first build's
+ * starboard marks were 1.4 and 2.0 m from a port one at the same beam,
+ * and read as two pairs from above though `refuseMirror`'s half metre
+ * passed them.
+ *
+ * The light audit reads 12.6 m² facing up, 1.13 to 1.56 m² a mark, none
+ * hidden and none floating. The bake at E(28) = 3.33 read raw E = 10.49
+ * and dimmed it ×0.317 (`tools/hull-maps/models.mjs`, sig 28). Nothing
+ * else is lit: the eyes, the lips and the darts are `abyssal_red`,
+ * cladding.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `claw_p`, `limb_p*`, `dart_p*`, `eye_p`,
@@ -365,7 +382,11 @@ directorate.spineRank(root, {
 // port line, three down the starboard and one on the last plate, each
 // `[name, plate, metres ahead of the plate's centre, side]` at 0.74 of the
 // half-beam, dropped onto the facet under it (`rest`). The two on the head
-// stand clear of the antennae over it.
+// stand clear of the antennae over it. The port marks ride ahead of their
+// plates' centres and the starboard ones 3.25 and 3.3 m aft of theirs,
+// midway between two port stations and clear of the lip behind: a
+// starboard mark near a port one's station reads as a pair from above
+// (`apart`).
 const mark = (name, i, dx, side) => {
   const sgn = side === 'p' ? -1 : 1;
   const [x, , , sz] = SEGMENTS[i];
@@ -379,14 +400,15 @@ directorate.photophores(root, photophore, {
     mark('photophore_p3', 3, 1.2, 'p'),
     mark('photophore_p4', 4, 1.0, 'p'),
     mark('photophore_s0', 0, 3.0, 's'),
-    mark('photophore_s1', 2, -0.6, 's'),
-    mark('photophore_s2', 4, -0.4, 's'),
+    mark('photophore_s1', 1, -3.25, 's'),
+    mark('photophore_s2', 3, -3.3, 's'),
     ['photophore_tail', -25.2, 6, 1.1],
   ],
   size: 1.5,
   h: 0.3,
   depth: 0.9,
   rest: SHELL,
+  apart: 4,
 });
 
 // Built in metres from the start; this guards the length and centres it.

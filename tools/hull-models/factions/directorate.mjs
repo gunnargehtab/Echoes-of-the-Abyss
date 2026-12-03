@@ -613,6 +613,28 @@ function refuseMirror(what, spots, tol = 0.5) {
 }
 
 /**
+ * Refuse a spot that answers one across the keel: two on opposite sides
+ * within `apart` of each other along the hull read as a pair from above
+ * whatever their beams, which `refuseMirror`'s half metre lets through —
+ * the Corvette's first marks were 1.4 and 2.0 m apart on 1.5 m pads and
+ * read as two pairs on the lit sheet (#2026). A spot on the keel answers
+ * nothing.
+ */
+function refuseAnswer(what, spots, apart) {
+  for (let i = 0; i < spots.length; i++)
+    for (let j = i + 1; j < spots.length; j++) {
+      const [, ax, , az] = spots[i];
+      const [, bx, , bz] = spots[j];
+      const run = Math.abs(ax - bx);
+      if (az * bz < 0 && run < apart)
+        throw new Error(
+          `${what}: ${spots[i][0]} and ${spots[j][0]} stand ${run.toFixed(2)} apart along ` +
+            `the hull, across the keel — under ${apart}, a pair from above`
+        );
+    }
+}
+
+/**
  * Stations for a run of tergites: the kit's `segmentSeries` with the
  * Directorate's section — plates wider than they are long and far wider
  * than tall, the Dredge's 17 × 10 × 26 — so a hull passes only its length
@@ -833,10 +855,17 @@ export function dorsalSpines(root, black, { spines, r = 0.7, rake = -0.3, facets
  * nothing by default, the Dredge's lamps lying on their plates. Without
  * `rest` the marks lie where the spots say, as every rank before the
  * Dredge's still does.
+ *
+ * `apart` is a distance along the hull, in the frame the spots are given
+ * in: with it, a mark closer than that to one on the other side of the
+ * keel is refused too (`refuseAnswer`). Off by default — every rank before
+ * the Corvette's answers to `refuseMirror` alone, and its tolerance is
+ * theirs.
  */
 export function photophores(root, crimson, opts) {
-  const { spots, size = 1.1, h = 0.4, depth, yaw = 0, rest, sink = 0 } = opts;
+  const { spots, size = 1.1, h = 0.4, depth, yaw = 0, rest, sink = 0, apart } = opts;
   refuseMirror('photophore', spots);
+  if (apart) refuseAnswer('photophore', spots, apart);
   spots.forEach(([name, x, y, z, rot]) => {
     const on = rest && seat(root, rest, [x, y, z], { stand: h / 2, sink, drop: true });
     add(

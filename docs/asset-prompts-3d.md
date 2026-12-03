@@ -726,8 +726,9 @@ a four-sided one, and twelve to seven, the finials, seven of the Foundry's seam 
 the Turret's skirt. A square beak stays a square beak at any size — the Cruiser's head
 shield at 11.5 m of radius, where the rule says fifteen — which is what the reading was
 chosen for; four on every part would have kept the tubes and cables with the beaks, and no
-section would have made the beaks near-round cones, the Corvette's rostrum, 3.5 m of radius
-then and 1.5 m since #2026, a thirteen.
+section would have made the beaks near-round cones, the Corvette's rostrum a thirteen at
+the 4.0 m of radius it had until #2026, 3.5 m drawn 1.15 wide (a five at the 1.7 m it has
+since).
 The keels'
 seven is a builder's default on four hulls and not a
 section; the plates' twelve is one count on every size of tergite, and an even one; both
