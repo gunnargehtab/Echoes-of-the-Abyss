@@ -2940,9 +2940,10 @@ export function stalk(root, mat, opts) {
 }
 
 /**
- * Light buds: the scout's lamps, orbs in `bio_light` at `[name, r,
- * placement]` — a feeler tip, two flank marks, a throat and a tail. Five,
- * and that is the resting light of the quietest hull in the roster.
+ * Light buds: a hull's lamps, orbs in `bio_light` at `[name, r,
+ * placement]`. The Light Scout's are a bow mark, a tail mark and one on
+ * its larger fin: three, its block's "navigation marks only" (five on the
+ * export, before #2028).
  */
 export function lightBuds(root, light, opts) {
   const { buds, cut: rule = METRE } = opts;

@@ -619,11 +619,11 @@ sixteen rather than twenty-four or thirty for gate 6 ("What the rule costs", bel
 navy's structures are orbs, an orb's triangles go as the square of its count, and sixteen is
 the first ceiling under the budget. No sections,
 because nothing grown is a prism; a quill is a thorn, cut on the floor. The rule does not
-reach a table: the Light Scout's, the Corvette's, the Harvester's and the Cruiser's bodies
-are `grownBody` orbs whose every vertex is their export's own, and re-cutting one is a
-different hull with a screenshot of its own (`factions/pelagia.mjs`), so the measure names
-them and the pass leaves them (the Harvester's alone since #2028 rebuilt the other three
-to the silhouette law, as lathes cut at the rule); the Bower's is a formula in the kit's
+reach a table: the Harvester's body is a `grownBody` orb whose every vertex is its export's
+own, and re-cutting it is a different hull with a screenshot of its own
+(`factions/pelagia.mjs`), so the measure names it and the pass leaves it (the Light Scout's,
+the Corvette's and the Cruiser's were the same until #2028 rebuilt them to the silhouette
+law, as lathes cut at the rule); the Bower's is a formula in the kit's
 frame and regenerates at the rule's count, sixteen by eight. The pass asks the rule through `pelagia.cut`, and
 not at a part's radius: almost every Commune part is pressed by its node, and the measure
 reads a pressed ring by the chord it draws, shorter than the circle's at the major radius,

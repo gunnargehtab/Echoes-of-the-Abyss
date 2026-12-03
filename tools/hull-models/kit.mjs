@@ -1657,8 +1657,8 @@ export function pointLight(root, { name, color, intensity, range, at }) {
  *
  * The length is measured as intake and the runtime measure it — three's
  * `Box3.setFromObject`, the axis-aligned boxes of the parts, which a
- * rotated plate's box overhangs (the Commune scout's raked tail flukes add
- * 1.4 % to its length that way) — and not off the vertices, which `bounds`
+ * rotated plate's box overhangs (the Commune scout's raked tail flukes added
+ * 1.4 % to its length that way, before #2028) — and not off the vertices, which `bounds`
  * above also does not do. That measure is homogeneous and a yaw does not
  * change it, so the bake and the conn view normalise the approved export and
  * the port to the same size whatever scale the file carries; scaling to it
