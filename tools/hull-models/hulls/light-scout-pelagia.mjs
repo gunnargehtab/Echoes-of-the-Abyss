@@ -76,11 +76,10 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout` read the
  * baked map on 3 December 2026: mirror 0.88; no waist; no forked reach; one
  * part a side standing 4 m clear, 12.0 m to port and 13.5 m to starboard;
- * nearest plan the Commune's Glider at 0.53, its nearest kin since #2028
- * rebuilt that hull as a pair of wings, and its nearest size class the
- * Corvette at 0.51, which both were before; the nearest of another navy's
- * is the Directorate's Light Scout at 0.49. What the measure asks of the
- * shape is
+ * nearest plan the Commune's Corvette at 0.51, which is also its nearest
+ * kin and its nearest size class, with the Glider next at 0.49; the
+ * nearest of another navy's is the Directorate's Light Scout at 0.49.
+ * What the measure asks of the shape is
  * in pelagia.mjs, over the builders: a stalk under 1.8 m here (3 % of the
  * length), or the fin is read as body and the plan gains a waist.
  *
@@ -114,7 +113,7 @@
  *   ink, and they are most of this plan. No band binds a plan's value;
  *   "nearly black" is the glow table's, and three marks is what it lights.
  *   The Glider is the precedent: its block says "nearly black" too, its
- *   wings are the same membrane, and 0.61 of its plan reads over 0.1. A
+ *   wings are the same membrane, and 0.63 of its plan reads over 0.1. A
  *   darker fin would be a new material, which is not this file's to add.
  *
  * THE LIGHT. SIG 6 is the glow table's first band, "nearly black,

@@ -1231,13 +1231,13 @@ UNIT — Glider (pair with Pelagia): the quiet way out, 55 m — a hull that cut
 its drive and coasts, still under way at 35 of its 105 m/s (SIG 8 idle, 16
 cruise, 1.8 gliding; no weapon; HYD 45). A winged seed, a double samara: a
 slim grown seed body on the centreline and two broad wings swept aft from
-one station, one off each flank on a narrow stalk, the starboard wing
-plainly the larger; each with growth rings across its blade and a
-stiffening vein along its leading edge; and the muscle-drive tail folded
-flat along the stem — the model is the hull with its drive cut, which is
-the state it was grown for. Nearly black: navigation marks only, the wing
-veins barely showing, and the tail's veins unlit, because they light only
-while the drive turns.
+one station, one off each flank on a narrow stalk, the starboard wing the
+longer, its tip drawn out aft past the port's; each with growth rings
+across its blade and a stiffening vein along its leading edge; and the
+muscle-drive tail folded flat along the stem — the model is the hull with
+its drive cut, which is the state it was grown for. Nearly black:
+navigation marks only, the wing veins barely showing, and the tail's veins
+unlit, because they light only while the drive turns.
 ```
 
 ```text

@@ -176,14 +176,15 @@ one modelled aboard would be drawn twice whenever the flight is out.
 ### 3.6 Plans that are not mirrored
 
 The Glider's wing was to starboard and its trim vane to port until #2028 gave it a pair of
-wings at one station, the starboard the larger ([factions.md](factions.md) "Silhouette
-law"); the Reed's leaves alternate, starboard at the forward node and port at the after; the Acolyte's and Thurible's
+wings at one station, the starboard the longer by its tip ([factions.md](factions.md)
+"Silhouette law"); the Reed's leaves alternate, starboard at the forward node and port at the after; the Acolyte's and Thurible's
 photophores and the Thurible's spines repeat on neither side, except in the Order's variants,
 which take the Hadron FACTION block's symmetry over the kind's (`chorister-`, `verger-`,
 `acolyte-`, `thurible-` and `lure-hadron.glb`). These compose one side at a time — each part placed at its own signed z, port negative (#642), as the Drifter's bays
 are and as the Reed's leaves and the Acolyte's limbs are (#784) — and never through
 `bothSides`, which mirrors. A Commune pair with one fin the larger goes through `finPair`,
-which draws the smaller inside the larger's mirror image (#2028). The kit's `flank` is the Z-long ports' pair placement and an
+which draws the smaller inside the larger's mirror image, to a ratio of it or, on the Glider, as
+the same leaf less a tip drawn out aft (#2028). The kit's `flank` is the Z-long ports' pair placement and an
 X-long built hull has no use for it. `outlines.mjs` cuts each station's port and starboard
 extremes independently, so an asymmetric plan generates as drawn.
 
@@ -220,8 +221,8 @@ with a drive, sized to its berths. None carries a weapon.
   four `propTunnels`. Resting lamps: the hold-door seams and the bridge ports; the
   doors-open floodlight is a transient.
 - **Drifter.** `podBody`, `growthRings`, `cargoLobes` as the two swelling bays under
-  `membranes` opening like a bivalve, one muscle-drive fluke, one pair of leaf trim vanes at
-one station (#2028). Resting lamps: one
+  `bayValves` shut like a bivalve, the membrane showing at their lips (`bayLips`, #2028), one
+  muscle-drive fluke, one pair of leaf trim vanes at one station (#2028). Resting lamps: one
   faint seam a bay, brightening as it opens, and one bow mark. The quietest hull in the
   roster.
 - **Verger.** `tergites` ribbed and domed like the Precentor's, `listeningDome` forward,
@@ -251,7 +252,8 @@ one station (#2028). Resting lamps: one
   it. Resting lamps: dim amber running lights along the hull line and the drum's hoop
   lamps; the ping flood is a transient.
 - **Glider.** `stem` on the centreline; two broad wings swept aft from one station, one off
-  each flank on a narrow stalk and the starboard the larger (`finPair`, #2028) — each a
+  each flank on a narrow stalk, the starboard the longer by a tip drawn out aft (`finPair`
+  `drawn`, #2028) — each a
   leaf with growth rings across its blade and a stiffening vein along its leading edge —
   and the muscle-drive tail folded flat along the stem. Resting lamps: navigation marks and
   the wing veins barely showing; the tail's veins light only while the drive turns and are

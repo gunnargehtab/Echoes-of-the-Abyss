@@ -23,12 +23,12 @@
  * not moved; every number below is a shape decision, and "WHAT THE BLOCK
  * DID NOT SAY" lists them. Metre-true at 62 m along +X, the hull axis at
  * y = 0: the body's nose is on the bow at +31 and the fluke's two points
- * on the stern at −31, 30.2 m across the vanes' margins and 9.85 m from
- * the keel to the seams' crests. 19 parts, 3,316 triangles, five
+ * on the stern at −31, 30.2 m across the vanes' margins and 9.92 m from
+ * the keel to the lips' crests. 21 parts, 4,436 triangles, five
  * materials: `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein`
  * at 0.2 and `bio_light`. Built in its resting state, as
- * docs/models-plan.md §3.5 says a stated hull is: the membranes shut, the
- * seam where the valves meet.
+ * docs/models-plan.md §3.5 says a stated hull is: the valves shut, the
+ * membrane's lips closed on the seam where they meet.
  *
  * Every figure here was read off the built file on 3 December 2026, after
  * the last change to its geometry: a part's box from its vertices in the
@@ -54,10 +54,14 @@
  *   starboard 15 m from −4.5 to +10.5, each an orb of chitin sunk in the
  *   shoulder under it, its crown 1.2 m over the body's and its flank
  *   6.7 m off the keel where the body is 7.0 m — wholly inside the
- *   outline. Over each, the membrane shut: two quarter-shells hinged at
- *   the bay's waterline and meeting on its crown (`bayValves`), and along
- *   that crown the seam, 14.6 m long to port and 13.7 m to starboard
- *   (`baySeams`).
+ *   outline. Over each, the valves shut: two quarter-shells of ridge
+ *   hinged at the bay's waterline and meeting on its crown (`bayValves`).
+ *   Along that crown the membrane shows as two lips, a roll of 0.45 m
+ *   either side of the line the valves part on, their crests 0.16 m
+ *   over the valves' crown, the pair 1.97 m across and run down the
+ *   shell into the body at both ends, where each end is 0.39 m and more
+ *   under the skin (`bayLips`); and between the lips the seam, 14.6 m
+ *   long to port and 13.7 m to starboard (`baySeams`).
  * - **One pair of trim vanes at one station**, x = −9, abaft the bays
  *   (`finPair`, `leafFin`): each a leaf on a narrow stalk, rooted 0.6 m
  *   under the axis with its root corners 0.33 m and more inside the flank,
@@ -76,21 +80,30 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs drifter` read the baked
  * map on 3 December 2026: mirror 0.94; no waist; no forked reach; one part
  * a side standing 4 m clear, 10.9 m to port and 12.3 m to starboard;
- * nearest plan the Commune's Verger at 0.78, its nearest kin, under the
+ * nearest plan the Commune's Verger at 0.77, its nearest kin, under the
  * 0.85 at which two kinds read as one; the nearest of another navy's is
  * the Consortium's Cruiser at 0.68. What the measure asks of the shape is
  * in pelagia.mjs, over the builders: a stalk under 1.86 m here (3 % of
  * the length), and a fluke rooted in the last 15 % of the length, where
  * the measure counts no waist.
  *
+ * That nearest plan is a hull nobody meets. The Commune's Verger is a
+ * dormant variant, which nothing loads (docs/models-plan.md §3.4), so of
+ * the plans a player can field the nearest to this one is another
+ * navy's, the Consortium's Cruiser at 0.680, and the nearest fielded
+ * Commune plan is the Runner's at 0.613. The band is met on the measure
+ * and not yet at the table: a fielded Commune sibling closer than 0.680
+ * is a later hull's to be, and is not claimed here.
+ *
  * The Verger is this skeleton at another beam — one pod, one pair of
  * leaves abaft the bays — and the two are told apart by four things a
  * player can point at. The Drifter's body is 0.23 of its length across
  * and the Verger's 0.27. Its vanes are slim, two and a half times as long
  * as they are wide, where the Verger's are paddles under twice as long as
- * wide. It ends in a crescent fluke where the Verger ends in a siphon
- * bell. And its bays are two long swellings on the back, under valves,
- * where the Verger's four are hatch rings low on the flanks under a dome.
+ * wide. It ends in a crescent fluke 12.5 m across where the Verger's
+ * tail draws down to a siphon's mouth 4.8 m across. And its bays are two
+ * long swellings on the back, under valves, where the Verger's four are
+ * hatch rings low on the flanks under a dome.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -110,10 +123,23 @@
  *   smooth body, and they are not quite a pair: the port bay is a metre
  *   the longer and sits a metre and a half further aft, the starboard is
  *   the fuller. Pods sit where they grew (`cargoLobes` refuses a matched
- *   pair). They are 16 and 15 m long where a first cut drew 18 and 16.8:
- *   at that length the two inboard valves were the median panel the facet
- *   audit reads from above and its edge was 5.2 m against a band of 1.5 to
- *   5; it reads 4.9 m now.
+ *   pair). They are 16 and 15 m long where main's were 18 and 16.8 m:
+ *   at main's lengths on this body the two inboard valves were the
+ *   median panel the facet audit reads from above and its edge was 5.2 m
+ *   against a band of 1.5 to 5; it reads 4.2 m over 16 panels now.
+ * - **How slim "slim" is.** The body is 14.0 m across where it was
+ *   11.2 m, a quarter wider, so the length is 4.4 beams where it was
+ *   5.5, against a block whose first adjective is "slim". The beam is
+ *   what the bays cost once they left the outline: two swellings 6.4 and
+ *   6.6 m across ride side by side on the back, inside it. At 0.23 of
+ *   its length across the body sits with the Spinner's at 0.22, wider
+ *   than the Blight's slim pod at 0.17 and slimmer than the Verger's at
+ *   0.27; it is the wide end of slim, and said here so it is not found.
+ * - **The valves' faces are ridge, and the membrane is their lips.** The
+ *   block puts the bays "under a membrane that opens like a bivalve". A
+ *   bivalve's valves are shell, and the soft margin shows where they
+ *   gape, so the shells are clad in `growth_ridge` and the membrane is
+ *   the two lips along the seam (THE VALUE, below, is why).
  * - **A bow mark** (#783). The block names no light but the two seams;
  *   the band table's floor row is "navigation marks only", which licenses
  *   a mark at every band (docs/asset-prompts-3d.md, "Glow encodes
@@ -123,29 +149,53 @@
  *   seam.
  * - **What went.** The dorsal vane, `trim_vane_dorsal`, and the two
  *   forward vanes' places and shapes; the bays' lobes in the outline.
- * - **What it cost, declared.** 19 parts where there were 18, the two
- *   midribs in and the dorsal vane out, and 3,316 triangles where there
- *   were 1,752. The three lamps keep their names; `nav_bow` is at
- *   x = +24.8 where it was at +27, and the seams are on the back, 3.4 and
- *   3.5 m off the keel, where they were 4.1 and 4.2 m. The generated
- *   outline keeps its 19 vertices. The baked map is 248 by 121 px where
- *   it was 248 by 66, and the plan 720 m² where it was 586 m². The model
- *   is 9.85 m from keel to top where it was 8.9 m, so the sprite's relief
- *   is spread over a taller range (packages/frontend/src/game/bake.ts)
- *   and the mean of the rim wash term, 0.55 (1 − h)³, is 0.050 where it
- *   was 0.029: the vanes lie low in it. 0.39 of the plan is brighter than
- *   a linear luminance of 0.1 on the baked albedo where 0.34 was, the
- *   vanes and the fluke being `algae_membrane`.
+ * - **What it cost, declared.** 21 parts where there were 18, the two
+ *   midribs and the two bays' lips in and the dorsal vane out, and 4,436
+ *   triangles where there were 1,752. The three lamps keep their names;
+ *   `nav_bow` is at x = +24.8 where it was at +27, and the seams are on
+ *   the back, 3.4 and 3.5 m off the keel, where they were 4.1 and 4.2 m.
+ *   The generated outline keeps its 19 vertices. The baked map is 248 by
+ *   121 px where it was 248 by 66, and the plan 720 m² where it was
+ *   586 m². The model is 9.92 m from keel to top where it was 8.9 m, so
+ *   the sprite's relief is spread over a taller range
+ *   (packages/frontend/src/game/bake.ts) and the mean of the rim wash
+ *   term, 0.55 (1 − h)³, is 0.051 where it was 0.029: the vanes lie low
+ *   in it.
+ * - **What moved, declared.** The body's tail point is at x = −27 where
+ *   it was at −25. `growth_ring_0` and `growth_ring_1` changed places:
+ *   `_0` is the forward one now, at x = +22.5, and `_1` at +14.5, where
+ *   `_0` was at +13.5 and `_1` at +22.5. The fluke is 6.15 m long and
+ *   12.5 m across, the same either side of the keel, where it was 8.7 m
+ *   long and 9.5 m across with its starboard lobe half a metre the
+ *   wider. And the two vanes are blades to the client's High surface
+ *   where no part of this hull was: each is 2.62 depths long, over the
+ *   2.35 `SURFACE` draws its line at (factions/pelagia.mjs), so the
+ *   membrane's rays run along their midribs. The lips are not: both
+ *   rolls of a bay are one part, 0.45 of its depth through.
  *
  * The valves are the one thing here that is a state made into geometry
  * (§3.5): what parts when a bay opens is the seam, and the seam is where
  * the light is. The membrane's *opening* is a later band and is not
- * modelled (§3.2 rule 2): the valves are clad in the membrane finish,
- * unlit, and only the seam carries a lamp. Single-sided, as every
- * `algae_membrane` part is (factions/pelagia.mjs); each shell's one open
+ * modelled (§3.2 rule 2): the valves and their lips are cladding, unlit,
+ * and only the seam carries a lamp. Single-sided, as `growth_ridge` and
+ * `algae_membrane` both are (factions/pelagia.mjs); each shell's one open
  * edge is its equator, facing down, and it nests 4 % proud of a closed
  * lobe, so there is no hole to see into from above the waterline (#891
  * checked the four shells as #783 built them).
+ *
+ * THE VALUE. The quietest hull in the roster should be the darkest plan
+ * in it, and a first cut under #2028 was not: with the valves clad in
+ * `algae_membrane` two pale patches 16 by 6.8 m lay face up on the back,
+ * and 0.39 of the plan was brighter than a linear luminance of 0.1 on
+ * the baked albedo where main's was 0.34. With the valves' faces in
+ * ridge and the membrane at the lips it is 0.28, the vanes, the fluke
+ * and the lips being what is left of it. The game's own frame does not
+ * show that change: tools/hull-renders scene.html, at SIG 4 in the
+ * Commune's water, reads 8,833 of the hull's pixels over 0.1 against
+ * 6,482 for main's hull and 8,512 for the membrane valves, because under
+ * its key every cladding on this hull lights to about one value and the
+ * body is a quarter wider. What the valves' ink changes is the chart's
+ * sprite, which is drawn from the albedo.
  *
  * THE LIGHT. SIG 4 is the glow table's first band, "nearly black,
  * navigation marks only", and this block's "almost dark": two
@@ -160,7 +210,8 @@
  * docs/models-plan.md §3.2 warns the quiet end about.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `trim_vane_p`,
- * `cargo_lobe_p`, `bay_valve_*_p` and `bay_seam_p` are at −z.
+ * `cargo_lobe_p`, `bay_valve_*_p`, `bay_lips_p` and `bay_seam_p` are at
+ * −z.
  *
  * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
  * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
@@ -245,8 +296,10 @@ pelagia.cargoLobes(root, chitin, {
   lobes: BAYS.map(({ side, at, radii }) => [side, ...at, ...radii]),
   cut,
 });
-// The membrane over each, shut: two valves meeting on the crown.
-pelagia.bayValves(root, membrane, { bays: BAYS, cut });
+// The valves over each, shut: two shells of ridge meeting on the crown, and
+// along the line they meet on, the membrane's lips (the header, THE LIGHT).
+pelagia.bayValves(root, ridge, { bays: BAYS, cut });
+pelagia.bayLips(root, membrane, { bays: BAYS, cut });
 
 // "Trim vanes rather than planes": one pair of leaves at one station abaft
 // the bays, each on a narrow stalk and trailing aft, starboard the larger.

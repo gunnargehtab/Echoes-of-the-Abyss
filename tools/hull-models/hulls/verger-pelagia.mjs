@@ -31,7 +31,7 @@
  * them. Metre-true at 100 m along +X, the hull axis at y = 0: the body's
  * point is on the bow at +50 and the siphon's lip on the stern at −50,
  * 50.9 m across the vanes' margins and 22.7 m from the keel to the
- * amidships ring's crest. 34 parts, 5,390 triangles, six finishes:
+ * amidships ring's crest. 33 parts, 6,500 triangles, six finishes:
  * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein`,
  * `bio_vein_unlit` and `bio_light`.
  *
@@ -40,7 +40,8 @@
  * model's frame; a depth inside the skin by a ray along z from the vertex
  * to the body; a height over the back by a ray down onto the body; a
  * leaf's run and widths in plan, square to the line from its root to its
- * tip.
+ * tip; a beam at a station by rays across the hull at every 5 cm of
+ * height.
  *
  * WHAT IT IS, from the bow:
  *
@@ -57,17 +58,21 @@
  *   (`growthRings`).
  * - **"Domed": the listening dome forward**, `listening_dome`, a membrane
  *   lobe 12 m long and 10.8 m across sunk in the crown at x = +28, 0.9 m
- *   to starboard of the keel line, standing 2.8 m over the back; a growth
- *   ring round it 2.2 m aft of its centre, and `dome_boss`, a lit bud
- *   2.1 m across on its pole (`sensoryDome`).
+ *   to starboard of the keel line, its pole 2.53 m over the back under
+ *   it (9.40 against 6.87); a growth ring round it 2.2 m aft of its
+ *   centre, and `dome_boss`, a lit bud 2.1 m across on its pole
+ *   (`sensoryDome`).
  * - **The four hatches low on the flanks**, alternating from starboard
  *   aft, s p s p, at x = −6.9, +1.4, +14.5 and +22.9 (`bayHatches`): each
  *   a sphincter — a muscle ring of ridge 6.5 to 7.2 m across its crown,
- *   a lit rim, a dark membrane valve — its centre 3.5 to 3.7 m under the
- *   axis on a hull 9.3 m from axis to belly. The bays behind them are
- *   inside the pod and are not built. From above each hatch stands 1.65
- *   to 2.2 m past the body's outline: four small lumps, two a side, no
- *   two at one station.
+ *   swelling out of the skin and rounding over to its lip; a lit rim on
+ *   the crown; and inside the lip the valve, shut: a dark membrane drawn
+ *   0.6 to 1.0 m in to a crease and back out to a knot on its axis, its
+ *   edge buried in the rim — its centre 3.5 to 3.7 m under the axis on a
+ *   hull 9.3 m from axis to belly. The bays behind them are inside the
+ *   pod and are not built. From above each hatch stands past the body's
+ *   outline, by 1.95, 2.17, 2.00 and 2.00 m where it stands furthest:
+ *   four small lumps, two a side, no two at one station.
  * - **The heavy keel**, a ridge spindle 64 m long from x = −33 to +31 and
  *   3 m across, following the belly and 3.3 m under it at the deepest
  *   (`grownKeel`), and **the two ballast bladders** either side of it:
@@ -82,28 +87,42 @@
  *   its stalk, to x = −33.5 and 26.3 m off the keel; the port one is the
  *   same leaf at 0.9 of it — 20.8 m, 11.9 m and 2.1 m, to x = −31.6 and
  *   24.6 m off the keel. Each carries a ridge midrib.
- * - **The single ducted drive, a siphon**: a hollow bell of chitin 13.5 m
- *   long, rooted 0.15 m inside the tail's skin at x = −36.5 and flaring
- *   to a lip 11.2 m across on the stern, pressed to the pod's own 0.7; a
- *   muscle ring of ridge on its neck at x = −42, 10.6 m across; a shut
- *   membrane nozzle in the bore, puckered at its throat (`siphonDrive`).
+ * - **The single ducted drive, a siphon**: the pod's own taper carried
+ *   on to a mouth. `siphon_duct` is a hollow lathe of chitin 16 m long,
+ *   pressed to the pod's own 0.7, rooted inside the tail's skin from
+ *   x = −34 and leaving it at about −37, narrowing all the way to a lip
+ *   on the stern rolled over to 4.8 m across. The beam, pod and siphon
+ *   together, falls at every station read: 13.2 m at x = −30, 9.2 m at
+ *   −36, 8.1 m at −38, 7.0 m at −42, 6.3 m at −46, 6.0 m at −48 and
+ *   5.8 m at −49, each metre from −28 to −44 and each 0.2 m from there
+ *   aft. `siphon_ring`, the muscle ring 2.4 m inside the lip at
+ *   x = −47.6, is let in at the beam, 5.9 m across where the duct is
+ *   6.06 m, and stands 0.33 m over the back and under the keel as a
+ *   growth ring does. `siphon_valve` is the mouth held shut: a membrane
+ *   4.9 m across and 3.3 m tall with its rim in the duct's wall 1.1 m
+ *   inside the lip, drawn 1.5 m forward to a crease and back to a knot
+ *   on the axis, closed there (`siphonDrive`). Nothing in the bore is
+ *   flat.
  * - **Seven lights**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs verger-pelagia` read the
  * baked map on 3 December 2026: mirror 0.92; no waist; no forked reach;
  * one part a side standing 4 m clear, 15.8 m to port and 17.7 m to
- * starboard; nearest plan the Commune's Drifter at 0.78, its nearest kin,
+ * starboard; nearest plan the Commune's Drifter at 0.77, its nearest kin,
  * under the 0.85 at which two kinds read as one; the nearest of another
- * navy's is the Directorate's Abyssal Submersible at 0.72. What the
+ * navy's is the Directorate's Abyssal Submersible at 0.71. What the
  * measure asks of the shape is in pelagia.mjs, over the builders: a stalk
- * under 3 m here (3 % of the length).
+ * under 3 m here (3 % of the length). The measure reads waists over the
+ * middle 70 % of the length only, so its "no waist" says nothing of the
+ * siphon: the beams above are what says the tail has none.
  *
  * The Drifter is this skeleton at another beam, and hulls/drifter.mjs
  * says what a player points at to tell them apart: the beam, 0.27 of the
  * length here and 0.23 there; the vanes, paddles 1.75 times as long as
  * they are wide here and slim leaves two and a half times there; the
- * stern, a bell here and a crescent fluke there; and the dome and the
- * four hatch rings here against two valved bays on the back there.
+ * stern, a tail drawn down to a mouth 4.8 m across here and a crescent
+ * fluke 12.5 m across there; and the dome and the four hatch rings here
+ * against two valved bays on the back there.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -117,18 +136,24 @@
  * - **The hatches sit forward of the vanes**, all four between x = −10.7
  *   and +26.5, so no stalk crosses a rim: the after hatch's rim ends
  *   2.3 m forward of the starboard vane's root.
- * - **No fluke: "a single ducted drive" is the siphon** (#1438), grown out
- *   of the tail as a bell. The family this hull was redrawn in closes a
- *   tail with a fluke where its block allows one; this block names a
- *   duct, and a bell is the duct a swimming thing grows. Dark: nothing
- *   astern is lit.
+ * - **No fluke: "a single ducted drive" is the siphon** (#1438). The
+ *   family this hull was redrawn in closes a tail with a fluke where its
+ *   block allows one; this block names a duct, and a siphon is the duct
+ *   a swimming thing grows. It is the tail itself, drawn on and open at
+ *   the end, and not a bell on a neck: the first cut under #2028 flared
+ *   to a lip 11.25 m across abaft a neck of 8.75 m, a notch 22 % deep,
+ *   which the law calls a segment join wherever along the length it
+ *   falls, and closed its bore with a straight nozzle and a flat cap.
+ *   Dark: nothing astern is lit.
  * - **The dome is a membrane lobe with a lit bud** (#1438), off the keel
  *   line 0.9 m to starboard: the navy grows nothing on the line. Its
  *   light is the boss on its crown and never the dome.
- * - **The hatch door is a lens of `bio_vein_unlit`** (#1438): the rim is
- *   the vein family, so the door behind it wears that family's unlit
- *   finish (docs/models-plan.md §3.2 rule 2). A valve shut, no hole from
- *   any bearing.
+ * - **The hatch door is a shut valve of `bio_vein_unlit`** (#1438): the
+ *   rim is the vein family, so the door behind it wears that family's
+ *   unlit finish (docs/models-plan.md §3.2 rule 2). It is the siphon's
+ *   valve at a hatch's size (pelagia.mjs `puckerProfile`), where it was
+ *   a lens bulging out of the ring, which read as a porthole's glass. No
+ *   hole from any bearing.
  * - **No two hatches alike.** `bayHatches` refuses a second hatch of one
  *   size as it refuses a mirrored pair, so each carries its own crown,
  *   lip, rim and door.
@@ -148,7 +173,9 @@
  * - **Two marks, bow and dorsal** (#1438): `nav_bow` on the crown at
  *   x = +41, between the two bow rings and clear of both, and
  *   `nav_dorsal` at x = −14, 1.2 m to port, well forward of the drive
- *   the block keeps dark.
+ *   the block keeps dark. Each is a bud of 0.5 m seated on the back with
+ *   its centre a quarter-metre over the skin (`lightBuds` `on`), as the
+ *   Drifter's mark is, where they were boxes.
  * - **The light burns rims and boss level, marks under them** (#1438).
  *   The conn view keeps each lamp's own luminance (rosterModels.ts
  *   `recolor`): `bio_vein` at 1 is 0.33 of white, `bio_light` at 1 is
@@ -158,32 +185,45 @@
  *   marks not at all.
  * - **What went.** The four lobes, `cargo_lobe_s0`, `_p1`, `_s2` and
  *   `_p3`; the dorsal vane, `trim_vane_dorsal`, and the two flank vanes'
- *   places and shapes. The pod is pressed to 0.7 where it was 0.8.
- * - **What it cost, declared.** 34 parts where there were 37, the four
- *   lobes and the dorsal vane out and the two midribs in, and 5,390
- *   triangles where there were 4,414. The seven lamps keep their names;
- *   the rims moved with their hatches, and `nav_bow` is 3 m aft of where
- *   it was, at x = +41 for +44. The kind has no generated outline of
- *   this navy's. The baked map is 400 by 204 px where it was 400 by 138,
- *   and the plan 2,164 m² where it was 1,842 m². The model is 22.7 m
- *   from keel to top where it was 22.4 m, and the mean of the rim wash
- *   term, 0.55 (1 − h)³, is 0.023 where it was 0.018. 0.18 of the plan
- *   is brighter than a linear luminance of 0.1 on the baked albedo where
- *   0.05 was, the two paddles being `algae_membrane`.
+ *   places and shapes; `siphon_funnel` and `siphon_pucker`, which
+ *   `siphon_valve` replaces.
+ * - **What moved, declared.** The pod is 26.6 m across where it was
+ *   23.2 m, wider by 15 %, at the same 18.6 m of depth: it is pressed to
+ *   0.7 of its beam where it was 0.8 because the beam grew, not because
+ *   the depth fell. The beam is where the four holds went when they
+ *   left the outline. The amidships ring is at x = +8 where it was at
+ *   +4. The hatches moved forward with the holds, by 12, 9, 6 and 2 m
+ *   from the after one: their rims are centred at x = −6.9, +1.4, +14.6
+ *   and +22.9 where they were at −18.9, −7.6, +8.6 and +20.9. The siphon
+ *   is 16 m long where it was 13.5 m and its lip 4.8 m across where it
+ *   was 11.2 m.
+ * - **What it cost, declared.** 33 parts where there were 37, the four
+ *   lobes, the dorsal vane and the nozzle's pucker out and the two
+ *   midribs in, and 6,500 triangles where there were 4,414. The seven
+ *   lamps keep their names; the rims moved with their hatches, and
+ *   `nav_bow` is 3 m aft of where it was, at x = +41 for +44. The kind
+ *   has no generated outline of this navy's. The baked map is 400 by
+ *   204 px where it was 400 by 138, and the plan 2,125 m² where it was
+ *   1,842 m². The model is 22.7 m from keel to top where it was 22.4 m,
+ *   and the mean of the rim wash term, 0.55 (1 − h)³, is 0.023 where it
+ *   was 0.018. 0.18 of the plan is brighter than a linear luminance of
+ *   0.1 on the baked albedo where 0.05 was, the two paddles being
+ *   `algae_membrane`.
  *
  * THE LIGHT. SIG 14 is the glow table's first band, and the block's "lit
  * low and cold at the hatch rims and at a boss on the dome's crown". The
- * audit reads seven lit parts and 19.8 m² facing up — the four rims 3.13
- * to 4.75 m² (15.1 together), the boss 3.19 and the two marks 0.75 each —
- * and names none hidden or floating. The bake at E(14) = 1.22 reads a raw
- * E of 6.15 and applies ×0.198, 12.7 times the ×1/64 floor.
+ * audit reads seven lit parts and 19.0 m² facing up — the four rims 3.13
+ * to 4.56 m² (14.9 together), the boss 3.19 and the two marks 0.50 and
+ * 0.44 — and names none hidden or floating. The bake at E(14) = 1.22
+ * reads a raw E of 6.06 and applies ×0.201, 12.9 times the ×1/64 floor.
  *
- * CONTACTS (`node tools/hull-models/contacts.mjs verger-pelagia`): 40
- * pairs meet, every one a mount — 22 parts on the body; the ring at −26
- * and the amidships ring across the keel, and the amidships ring across
- * the port bladder; each hatch's rim and door on its ring;
- * the dome's ring and boss on the dome; the siphon's ring and nozzle on
- * the duct and the pucker on the nozzle; each vane's midrib on its vane.
+ * CONTACTS (`node tools/hull-models/contacts.mjs verger-pelagia`): 39
+ * pairs meet, every one a mount — 21 parts on the body; the after ring
+ * round the siphon's root, under the skin; the ring at −26 and the
+ * amidships ring across the keel, and the amidships ring across the
+ * port bladder; each hatch's rim on its ring and its door in its rim;
+ * the dome's ring and boss on the dome; the siphon's ring and valve on
+ * the duct; each vane's midrib on its vane.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `trim_vane_p`,
  * `hatch_p1_*`, `hatch_p3_*` and `ballast_bladder_p` are at −z.
@@ -305,7 +345,7 @@ pelagia.bayHatches(
         crown: 3.65,
         lip: 2.85,
         rim: { r: 3.65, tube: 0.3 },
-        door: { r: 3.05, squash: 0.3, sink: 0.15 },
+        door: { r: 3.55, depth: 1.0, sink: 0.4 },
       },
       {
         bay: 2,
@@ -314,7 +354,7 @@ pelagia.bayHatches(
         crown: 3.4,
         lip: 2.7,
         rim: { r: 3.4, tube: 0.26 },
-        door: { r: 2.9, squash: 0.34, sink: 0.18 },
+        door: { r: 3.3, depth: 0.85, sink: 0.4 },
       },
       {
         bay: 3,
@@ -323,16 +363,17 @@ pelagia.bayHatches(
         crown: 3.3,
         lip: 2.6,
         rim: { r: 3.3, tube: 0.27 },
-        door: { r: 2.8, squash: 0.3, sink: 0.15 },
+        door: { r: 3.2, depth: 0.6, sink: 0.4 },
       },
     ],
     proud: 2.0,
     sink: 1.6,
     throat: 0.4,
+    swell: 0.86,
     crown: 3.5,
     lip: 2.75,
     rim: { r: 3.5, tube: 0.28 },
-    door: { r: 2.95, squash: 0.3, sink: 0.15 },
+    door: { r: 3.4, depth: 0.95, sink: 0.4 },
     cut,
   }
 );
@@ -379,29 +420,35 @@ pelagia.ballastBladders(root, chitin, {
   cut,
 });
 
-// The single ducted drive, a siphon grown out of the tail: a bell.
+// The single ducted drive, a siphon grown out of the tail: the pod's own
+// taper carried on to the mouth, narrowing all the way, a muscle ring round
+// it and the mouth held shut.
 pelagia.siphonDrive(
   root,
-  { duct: chitin, ring: ridge, funnel: membrane },
+  { duct: chitin, ring: ridge, valve: membrane },
   {
     outer: [
-      [STERN, 5.2],
-      [-49.5, 5.6],
-      [-48, 5.35],
-      [-45, 4.95],
-      [-41, 4.55],
-      [-36.5, 4.25],
+      [STERN, 2.4],
+      [-49.75, 2.72],
+      [-49.2, 2.9],
+      [-47, 3.08],
+      [-44, 3.3],
+      [-41, 3.6],
+      [-38.5, 3.95],
+      [-36.5, 4.3],
+      [-34, 4.9],
     ],
     inner: [
-      [STERN, 4.2],
-      [-47.5, 3.9],
-      [-43, 3.45],
-      [-39, 3.2],
-      [-36.5, 3.2],
+      [STERN, 2.1],
+      [-49.6, 1.95],
+      [-48.6, 2.2],
+      [-46, 2.3],
+      [-40, 2.9],
+      [-34, 3.9],
     ],
     squash: SQUASH,
-    ring: { x: -42, crown: 5.3, shoulder: 4.55, halfWidth: 1.2 },
-    funnel: { x: -38, r: 3.9, throat: 1.5, length: 7.5, pucker: 0.9 },
+    ring: { x: -47.6, crown: 3.0, shoulder: 2.6, halfWidth: 0.9, squash: SQUASH * 1.15 },
+    valve: { x: -48.9, r: 2.45, depth: 1.5, knot: 0.6 },
     cut,
   }
 );
@@ -430,17 +477,14 @@ pelagia.finPair(
 );
 
 // Two navigation marks, a bow mark on the crown forward and a dorsal one
-// aft of the bays, a little to port, each dropped onto the body's own
+// aft of the bays, a little to port, each a bud grown from the body's own
 // facet (`on`), both under the rims and the boss (the header).
-pelagia.navMarks(root, mark, {
-  marks: [
-    ['nav_bow', 41, backAt(41) + 0.5, 0],
-    ['nav_dorsal', -14, backAt(-14, -1.2) + 0.5, -1.2],
+pelagia.lightBuds(root, mark, {
+  buds: [
+    ['nav_bow', 0.5, { at: [41, backAt(41), 0], on: 'pod_body' }],
+    ['nav_dorsal', 0.5, { at: [-14, backAt(-14, -1.2), -1.2], on: 'pod_body' }],
   ],
-  w: 0.9,
-  h: 0.4,
-  d: 0.7,
-  on: 'pod_body',
+  cut,
 });
 
 // Built in metres from the start; this guards the length and centres it.

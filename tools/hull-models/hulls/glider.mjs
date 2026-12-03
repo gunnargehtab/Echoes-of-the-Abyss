@@ -7,15 +7,16 @@
  * under way at 35 of its 105 m/s (SIG 8 idle, 16 cruise, 1.8 gliding; no
  * weapon; HYD 45). A winged seed, a double samara: a slim grown seed body
  * on the centreline and two broad wings swept aft from one station, one
- * off each flank on a narrow stalk, the starboard wing plainly the larger;
- * each with growth rings across its blade and a stiffening vein along its
- * leading edge; and the muscle-drive tail folded flat along the stem — the
- * model is the hull with its drive cut, which is the state it was grown
- * for. Nearly black: navigation marks only, the wing veins barely showing,
- * and the tail's veins unlit, because they light only while the drive
- * turns." (as #2028 amended it)
+ * off each flank on a narrow stalk, the starboard wing the longer, its
+ * tip drawn out aft past the port's; each with growth rings across its
+ * blade and a stiffening vein along its leading edge; and the
+ * muscle-drive tail folded flat along the stem — the model is the hull
+ * with its drive cut, which is the state it was grown for. Nearly black:
+ * navigation marks only, the wing veins barely showing, and the tail's
+ * veins unlit, because they light only while the drive turns." (as #2028
+ * amended it)
  *
- * Accent: the starboard wing, `wing_s` — the larger of the pair.
+ * Accent: the starboard wing, `wing_s` — the longer of the pair, its tip drawn out aft.
  *
  * WHAT CHANGED, AND WHY (#2028, off #2023). The block #784 wrote asked for
  * "a plan not mirrored across its keel": one wing off the starboard flank
@@ -33,8 +34,8 @@
  *
  * Metre-true at 55 m along +X, the hull axis at y = 0: the stem's point is
  * on the bow at +27.5 and the knuckle the tail hinges on is the stern at
- * −27.5, 36.2 m across the wings' margins and 5.0 m from the keel to the
- * folded tail's forward tip. 20 parts, 3,208 triangles, six materials:
+ * −27.5, 36.7 m across the wings' margins and 5.0 m from the keel to the
+ * folded tail's forward tip. 20 parts, 3,212 triangles, six materials:
  * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein` at 0.2,
  * `bio_vein_unlit` and `bio_light`.
  *
@@ -43,7 +44,8 @@
  * model's frame; a depth inside the skin by a ray along z from the vertex
  * to the body; a height over a part, or into it, by rays up onto the one
  * and down onto the other; a leaf's run and widths in plan, square to the
- * line from its root to its tip.
+ * line from its root to its tip; a blade's area as the sum of its
+ * triangles that face straight up.
  *
  * WHAT IT IS, from the bow:
  *
@@ -60,23 +62,29 @@
  * - **Two wings at one station**, x = +12, forward of amidships (`finPair`,
  *   `leafFin`): each a leaf on a narrow stalk, rooted on the axis with
  *   its root corners 0.21 m and more inside the flank, dipped 0.05 rad,
- *   swept aft. The starboard wing runs 33.7 m from root to tip, 11.4 m
- *   across its blade and 1.3 m across its stalk, to x = −19 and 18.8 m
- *   off the keel; the port one is the same leaf at 0.92 of it — 31.0 m,
- *   10.5 m and 1.2 m, to x = −16.5 and 17.4 m off the keel.
- * - **Three growth rings across each blade**, at 0.4, 0.6 and 0.8 of its
- *   run along the keel — x = −0.4, −6.6 and −12.8 to starboard, +0.6,
- *   −5.1 and −10.8 to port: ridges lathed round the keel's own axis, so
- *   each lies square to the keel as the stem's do, wrapping the chord the
- *   blade has there less 0.35 m at either edge, and pressed flat. Their
- *   crests stand 0.30, 0.36 and 0.26 m over the starboard blade's top
- *   face and 0.28, 0.33 and 0.24 m over the port one's, and as much
- *   under; their ends dive into the blade inside its margin.
+ *   swept aft. The port wing is the leaf: 32.6 m from root to tip,
+ *   11.4 m across its blade and 1.3 m across its stalk, its tip at
+ *   x = −18.0 and its margin 18.3 m off the keel at the widest. The
+ *   starboard wing is that leaf, the same root, stalk, chord and sweep,
+ *   with its tip drawn out aft (`finPair` `drawn`): 38.4 m from root to
+ *   tip, 11.4 m across, its tip at x = −23.95 and its margin 18.4 m off
+ *   the keel. So its tip stands 5.95 m abaft the port's and 0.8 m
+ *   further off the keel, the two blades are one outline back to about
+ *   x = −9 and part from there, and the starboard blade's top face is
+ *   239.9 m² where the port's is 209.7 m².
+ * - **Three growth rings across each blade**, at 0.4, 0.6 and 0.8 of the
+ *   leaf's run along the keel, x = 0, −6 and −12 on both wings: ridges
+ *   lathed round the keel's own axis, so each lies square to the keel as
+ *   the stem's do, wrapping the chord the blade has there less 0.35 m at
+ *   either edge, and pressed flat. Their crests stand 0.30, 0.36 and
+ *   0.26 m over each blade's top face and as much under; their ends dive
+ *   into the blade inside its margin.
  * - **A stiffening vein inside each leading edge**: one tube of 0.14 m
- *   (0.13 m to port) swept 0.35 m inside the leading margin from the root
- *   to 0.96 of the span, standing 0.10 m over the top face. Its root end
- *   is 0.8 m under the stem's skin and its last station dives, so the six
- *   vertices of its far end lie 0.06 m under the face: neither end shows.
+ *   swept 0.35 m inside the leading margin from the root to 0.96 of the
+ *   span, drawn out with the starboard blade, standing 0.10 m over the
+ *   top face. Its root end is 0.8 m under the stem's skin and its last
+ *   station dives, so the six vertices of its far end lie 0.06 m under
+ *   the face: neither end shows.
  * - **The tail, folded**: `tail_knuckle`, a squashed orb of ridge 1.5 m
  *   across whose aftmost vertex is the stern, and `tail_fluke`, the
  *   paddle hinged at x = −26.95 and laid forward over the back to
@@ -94,32 +102,36 @@
  * - **Two marks**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs glider` read the baked
- * map on 3 December 2026: mirror 0.87; no waist; no forked reach; one part
- * a side standing 4 m clear, 14.5 m to port and 16.0 m to starboard;
- * nearest plan the Commune's Light Scout at 0.53, its nearest kin; the
- * nearest of another navy's is the Consortium's Thurible at 0.44. What
+ * map on 3 December 2026: mirror 0.90; no waist; no forked reach; one part
+ * a side standing 4 m clear, 15.5 m to port and 15.5 m to starboard;
+ * nearest plan the Commune's Light Scout at 0.49, its nearest kin; the
+ * nearest of another navy's is the Consortium's Thurible at 0.42. What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 1.65 m here (3 % of the length), long enough to stand the
  * blade clear of the flank.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
- * - **"Plainly the larger" is 0.92, and the mirror was measured before it
- *   was settled.** Most of this plan is wing, so the pair's ratio is most
- *   of its mirror: with the port wing at 0.9 of the starboard a raster of
- *   the model from above read 0.845, under the band, and that raster
- *   reads 0.01 to 0.025 over the baked map; at 0.92 the baked map reads
- *   0.87. The
- *   starboard wing is 2.7 m the longer, 0.9 m the broader and reaches
- *   1.35 m further off the keel, and it alone carries a mark. A port wing
- *   narrowed but not shortened read 0.852 and closed the open water at
- *   its root, and a pair on one shared stalk gained 0.007; neither was
- *   kept.
+ * - **How far the tip is drawn, and from where.** The block says the
+ *   starboard wing is the longer by its tip; the script draws that tip
+ *   6 m along the way the leaf's midline is heading where it ends, which
+ *   is 7° off dead aft, starting 0.7 of the leaf's run out and growing as
+ *   the square of the distance past it, so the margin has no corner
+ *   where the draw begins. Most of this plan is wing, so what the two
+ *   wings do not share is most of what the mirror loses: here that is
+ *   the 30 m² of the drawn tip and nothing forward of x = −9. A port
+ *   wing drawn whole to 0.92 of the starboard, this hull's first cut
+ *   under #2028, spent its difference round the whole margin: the baked
+ *   map read 0.87, and at the conn's floor the two reaches differed by
+ *   under a pixel, an accent nobody could point at. Not kept, and nor
+ *   were a port wing narrowed but not shortened (0.852 on a raster, the
+ *   open water at its root closed) or a pair on one shared stalk.
  * - **A samara's wing on a stalk.** The wing #784 built lay with 22 m of
  *   its root along the flank, which the measure reads as body and the law
  *   calls no fin. Each wing here leaves the flank as a stalk 1.3 m across
  *   and opens abaft it, with open water between its trailing margin and
- *   the stem: the widest point is 0.65 of the run from the root.
+ *   the stem: the widest point is 0.65 of the port wing's run from the
+ *   root and 0.55 of the longer starboard one's, the same station.
  * - **What a growth ring across a blade is** (#784): a ring round a body
  *   that is a membrane, pressed flat — a rib across the blade from above,
  *   a ridge in the conn view. They lie square to the keel now, where
@@ -145,32 +157,44 @@
  *   `wing_s_ring_0..2` and `wing_vein_s` is `wing_s_vein`, and the port
  *   wing brings `wing_p`, `wing_p_ring_0..2` and `wing_p_vein`. No wing
  *   carries a midrib: the vein and the rings are this leaf's.
- * - **What it cost, declared.** 20 parts where there were 16 and 3,208
+ * - **What it cost, declared.** 20 parts where there were 16 and 3,212
  *   triangles where there were 1,754. Four lit parts where there were
  *   three, the port wing's vein being the fourth; `nav_bow` is at
  *   x = +20.4 where it was at +22, and `nav_wing` at x = −9.7 and 13.0 m
- *   off the keel where it was at −15.5 and 9.2 m. The generated outline
- *   has 14 vertices where it had 15. The baked map is 220 by 145 px
- *   where it was 220 by 99, and the plan 678 m² where it was 612 m². The
- *   model is 5.0 m from keel to top where it was 5.4 m; the mean height
- *   on the baked map is 0.54 where it was 0.63, two wings lying low
- *   where one did, and the mean of the rim wash term, 0.55 (1 − h)³, is
- *   0.068 where it was 0.039. 0.61 of the plan is brighter than a linear
- *   luminance of 0.1 on the baked albedo where 0.56 was: the wings are
- *   `algae_membrane`, the navy's one fin ink, and they are most of this
- *   plan. No band binds a plan's value; "nearly black" is the glow
- *   table's.
+ *   off the keel where it was at −15.5 and 9.2 m, and both are buds
+ *   where they were boxes. The generated outline has 12 vertices where it
+ *   had 15. The baked map is 220 by 147 px where it was 220 by 99, and
+ *   the plan 730 m² where it was 612 m². The model is 5.0 m from keel to
+ *   top where it was 5.4 m; the mean height on the baked map is 0.53
+ *   where it was 0.63, two wings lying low where one did, and the mean
+ *   of the rim wash term, 0.55 (1 − h)³, is 0.071 where it was 0.039.
+ *   0.63 of the plan is brighter than a linear luminance of 0.1 on the
+ *   baked albedo where 0.56 was: the wings are `algae_membrane`, the
+ *   navy's one fin ink, and they are most of this plan. No band binds a
+ *   plan's value; "nearly black" is the glow table's.
+ * - **What moved on the body, declared.** The stem is 6.15 m across
+ *   where it was 6.9 m, a profile 7.0 m across as cut, and 4.6 m deep
+ *   where it was 5.2 m: a slimmer seed under two wings. Its two rings
+ *   are tubes of 0.3 m where they were 0.6 m, `stem_ring_0` 2.2 m across
+ *   where it was 3.35 m and `stem_ring_1` 4.0 m where it was 5.3 m: on
+ *   main they stood 0.03 to 0.13 m past the stem's beam, two collars in
+ *   the outline at the bow, and here they are let in at the beam and
+ *   stand 0.06 and 0.15 m over the back. `tail_knuckle` is 1.5 m across where it was 1.65 m, drawn
+ *   to 0.9, and `tail_fluke` 3.65 m across where it was 5.5 m, so it
+ *   lies inside the stem's outline from above where it stood 0.9 m past
+ *   it either side.
  *
  * THE LIGHT. SIG 8 is the glow table's first band, "nearly black,
  * navigation marks only", and the block adds "the wing veins barely
  * showing": two buds of `bio_light`, 0.45 m of radius, each seated on the
  * part under it with its centre a quarter-metre over the skin
  * (`lightBuds` `on`), and the two wing veins at a fifth. The audit reads
- * wing_s_vein 8.06 m², wing_p_vein 6.38 m², nav_bow 0.25 m² and nav_wing
- * 0.44 m² — 15.1 m² facing up from four lit parts, and names none hidden
- * or floating. The bake at E(8) = 0.80 reads a raw E of 6.57 and applies
+ * wing_s_vein 8.44 m², wing_p_vein 7.69 m², nav_bow 0.44 m² and nav_wing
+ * 0.38 m² — 16.9 m² facing up from four lit parts, and names none hidden
+ * or floating. The bake at E(8) = 0.80 reads a raw E of 6.78 and applies
  * ×0.119, 7.6 times the ×1/64 floor docs/models-plan.md §3.2 warns the
- * quiet end about.
+ * quiet end about; the map it writes reads 0.78, the nearest step eight
+ * bits leave at that gain.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `wing_p` and its
  * rings and vein are at −z.
@@ -257,7 +281,8 @@ pelagia.growthRings(root, ridge, {
 
 // The double samara: two wings at one station, each a leaf on a narrow
 // stalk swept aft, with growth rings across its blade and a stiffening
-// vein inside its leading edge; the starboard wing the larger.
+// vein inside its leading edge; one leaf both sides, and the starboard
+// wing's tip drawn out 6 m aft: the longer of the pair, and so the larger.
 const WING = { x: 12, y: 0, in: 0.75, t: 0.4, bevel: 0.15 };
 pelagia.finPair(
   root,
@@ -265,9 +290,9 @@ pelagia.finPair(
   {
     name: 'wing',
     larger: 's',
-    ratio: 0.92,
+    drawn: { from: 0.7, by: 6 },
     root: [WING.x, WING.y, rAt(WING.x) - WING.in],
-    tip: [-19, 15.5],
+    tip: [-18, 15],
     width: 11.4,
     at: 0.6,
     sweep: 0.14,

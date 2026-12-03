@@ -380,7 +380,7 @@ export const TRIM = {
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
  * widest gap the roster leaves between the two, from the Lure's fan
  * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 28 of
- * the navy's 165 membrane parts are blades, counted off the committed
+ * the navy's 162 membrane parts are blades, counted off the committed
  * models on 3 December 2026 (#2028). A quarter of the depth through takes
  * every plate, 0.19 at most, and leaves a tendril, which is a third.
  *
@@ -3270,22 +3270,27 @@ export function cohortLobes(root, ridge, opts) {
  *
  * The Drifter is the first Commune hull built to its block rather than
  * ported from a binary since the Sower and the Spinner were re-run, so the
- * four builders here answer to docs/asset-prompts-3d.md and to nothing in
+ * builders here answer to docs/asset-prompts-3d.md and to nothing in
  * docs/concept-art/models/. All are X-long in the kit's frame and yaw
- * nothing. hulls/drifter.mjs is the consumer of the valves and the seams.
+ * nothing. hulls/drifter.mjs is the consumer of the valves, the seams and,
+ * since #2028, the lips.
  * Its vanes and fluke are `finPair`'s and `tailFluke`'s since #2028, and
  * `trimVanes` and `driveFluke` are the Weaver's and the Blight's, the
  * fluke the Bower's and the Rootstock's too.
  * ------------------------------------------------------------------------ */
 
 /**
- * The bivalve membrane over a bay, shut: two quarter-shells of membrane
- * grown `grow` proud of the lobe they cover, one outboard and one inboard,
- * hinged along the bay's waterline and meeting along its crown — so the
- * seam where they meet is the line that parts when the bay opens, and the
- * light along it (`baySeams`) is what shows first. Each shell is a sector
- * of the same orb as the lobe, cut at the crown meridian and the equator.
- * Exported outboard then inboard, a bay at a time.
+ * The bivalve over a bay, shut: two quarter-shells grown `grow` proud of
+ * the lobe they cover, one outboard and one inboard, hinged along the
+ * bay's waterline and meeting along its crown — so the seam where they
+ * meet is the line that parts when the bay opens, and the light along it
+ * (`baySeams`) is what shows first. Each shell is a sector of the same orb
+ * as the lobe, cut at the crown meridian and the equator. Exported
+ * outboard then inboard, a bay at a time. The finish is the caller's: the
+ * shells were membrane until #2028, and the Drifter's are ridge now, with
+ * the membrane at their lips (`bayLips`), since two whole valves of the
+ * navy's palest cladding were most of what the quietest hull showed from
+ * above (hulls/drifter.mjs, THE VALUE).
  *
  * Each shell's two counts are the rule's for it as pressed (`cut`, #919),
  * which is the rule's share of the lobe's turn — a half turn round and a
@@ -3302,7 +3307,7 @@ export function cohortLobes(root, ridge, opts) {
  * outboard is the sign of `z`; a bay on the keel line has no outboard and
  * is refused. `bay_valve_outboard_<side>`, `bay_valve_inboard_<side>`.
  */
-export function bayValves(root, membrane, opts) {
+export function bayValves(root, shell, opts) {
   const { bays, grow = 1.04, cut: rule = METRE } = opts;
   noCount('bay_valve', opts, 'facets');
   bays.forEach(({ side, at: [x, y, z], radii: [rx, ry, rz] }) => {
@@ -3318,7 +3323,7 @@ export function bayValves(root, membrane, opts) {
         root,
         `bay_valve_${which}_${side}`,
         new THREE.SphereGeometry(1, w, h, halves[i], Math.PI, 0, Math.PI / 2),
-        membrane,
+        shell,
         [x, y, z],
         [0, 0, 0],
         scale
@@ -3349,6 +3354,57 @@ export function baySeams(root, veinMat, opts) {
       through.push([x + rx * grow * Math.sin(theta), y + ry * grow * Math.cos(theta) - sink, z]);
     }
     sweptVein(root, veinMat, { name: `bay_seam_${side}`, through, steps, r, cut: rule });
+  });
+}
+
+/**
+ * The lips of a bay's valves: where the two shells meet along the crown,
+ * each carries a roll of membrane, the soft margin a bivalve shows at its
+ * gape, one either side of the seam and `off` from it. So a valve whose
+ * face is a darker cladding still shows the membrane the block names, in
+ * a strip along the line that parts, and the seam's light (`baySeams`)
+ * lies between the two rolls. Each roll is a tube of `r` on the valve's
+ * own surface, let `sink` into it down the shell's normal, over `span` of
+ * the quarter turn forward of the crown and the same aft, through
+ * `stations` either way. At a `span` of 1 a lip runs the shell's whole
+ * length, down to its waterline at both ends; a bay sunk in its body's
+ * shoulder takes both ends under the skin with it, so no end shows, and a
+ * caller whose bay stands clear of the body is the one to measure that.
+ *
+ * One part a bay, `bay_lips_<side>`, both rolls in one buffer
+ * (`mergeGeometries`): a roll on its own is a long thin arc of membrane,
+ * which the client's blade rule would take for a fin and ray along its
+ * length (`SURFACE`, above), and a bay's two lips are one mouth.
+ * `bays` and `grow` are `bayValves'` own.
+ */
+export function bayLips(root, membrane, opts) {
+  const { bays, grow = 1.04, r = 0.45, off = 0.62, sink = 0.2, span = 1 } = opts;
+  const { stations = 6, steps = 28, cut: rule = METRE } = opts;
+  noCount('bay_lips', opts, 'facets');
+  bays.forEach(({ side, at: [x, y, z], radii: [rx, ry, rz] }) => {
+    if (!z) throw new Error(`bay_lips_${side}: a bay on the keel line has no outboard`);
+    // What is left of the shell's section `off` from its crown meridian.
+    const c = Math.sqrt(1 - (off / (rz * grow)) ** 2);
+    // Outboard, then inboard.
+    const rolls = [Math.sign(z), -Math.sign(z)].map((sgn) => {
+      const through = [];
+      for (let k = -stations; k <= stations; k++) {
+        const theta = (((k / stations) * Math.PI) / 2) * span;
+        const on = [rx * grow * c * Math.sin(theta), ry * grow * c * Math.cos(theta), sgn * off];
+        const n = [on[0] / rx ** 2, on[1] / ry ** 2, on[2] / rz ** 2];
+        const len = Math.hypot(...n);
+        through.push(
+          new THREE.Vector3(
+            x + on[0] - (sink * n[0]) / len,
+            y + on[1] - (sink * n[1]) / len,
+            z + on[2] - (sink * n[2]) / len
+          )
+        );
+      }
+      const curve = new THREE.CatmullRomCurve3(through);
+      return new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false);
+    });
+    add(root, `bay_lips_${side}`, mergeGeometries(rolls), membrane);
   });
 }
 
@@ -4463,6 +4519,28 @@ export function buddingSheaths(root, { sheath, lining, scar, knuckle }, opts) {
  * ------------------------------------------------------------------------ */
 
 /**
+ * A shut valve's section, for a lathe: `[h, r]` stations from the rim in to
+ * the axis, `h` along the valve's axis with the rim at 0 and the way out of
+ * the mouth positive. The membrane draws in from the rim to a crease
+ * `depth` inside it at 0.42 of the radius and comes back out to a knot on
+ * the axis, standing `knot` of the depth off the crease: a mouth held shut
+ * by its own muscle, where a machine fits a plug or a pane. Closed on the
+ * axis, so nothing behind it shows and there is no flat face on it.
+ */
+const puckerProfile = ({ r, depth, knot = 0.55 }) =>
+  [
+    [1, 0],
+    [0.86, -0.34],
+    [0.7, -0.7],
+    [0.54, -0.94],
+    [0.42, -1],
+    [0.32, -1 + 0.25 * knot],
+    [0.24, -1 + 0.7 * knot],
+    [0.13, -1 + 0.95 * knot],
+    [0, -1 + knot],
+  ].map(([share, h]) => [h * depth, share * r]);
+
+/**
  * Pressure hatches grown as sphincters on the bay lobes — the Verger's
  * "cohort bays set into its belly behind pressure hatches low on the
  * flanks", where the Directorate fits a steel collar and a drum door
@@ -4529,11 +4607,26 @@ export function bayHatches(root, { ring: ringMat, rim: rimMat, door: doorMat }, 
     const frame = group(root, name, { at, rot });
     // The muscle ring, a lathe about the frame's Y listed root to mouth so
     // it faces out (kit.mjs `loft` on winding).
-    const profile = [
-      [-sink, lip],
-      [proud - throat, crown],
-      [proud, lip],
-    ];
+    // `swell`, when given, is the ring's radius where it leaves the skin, as
+    // a share of its crown: a ring that swells from there to its crown and
+    // rounds over to the lip is a muscle, where three stations are a flared
+    // collar.
+    const foot = opts.swell * crown;
+    const profile = opts.swell
+      ? [
+          [-sink, foot],
+          [0, foot],
+          [0.45 * (proud - throat), foot + 0.62 * (crown - foot)],
+          [0.8 * (proud - throat), foot + 0.93 * (crown - foot)],
+          [proud - throat, crown],
+          [proud - 0.45 * throat, lip + 0.72 * (crown - lip)],
+          [proud, lip],
+        ]
+      : [
+          [-sink, lip],
+          [proud - throat, crown],
+          [proud, lip],
+        ];
     const n = rule.lathe(profile, { parent: frame });
     const band = new THREE.LatheGeometry(
       profile.map(([h, rr]) => new THREE.Vector2(rr, h)),
@@ -4548,6 +4641,18 @@ export function bayHatches(root, { ring: ringMat, rim: rimMat, door: doorMat }, 
       rimMat,
       [0, rim.at ?? proud - throat, 0]
     );
+    if (door.depth) {
+      // Rim to axis, so the valve faces out of the mouth. three leaves a
+      // lathe's last normal as long as its last segment.
+      const valve = puckerProfile(door);
+      const shut = new THREE.LatheGeometry(
+        valve.map(([h, rr]) => new THREE.Vector2(Math.max(rr, 0.001), h)),
+        rule.lathe(valve, { parent: frame })
+      );
+      shut.normalizeNormals();
+      add(frame, `${name}_door`, shut, doorMat, [0, proud - door.sink, 0]);
+      return;
+    }
     const lens = [door.r, door.r * door.squash, door.r];
     add(
       frame,
@@ -4795,24 +4900,28 @@ export function grownLimbs(root, { knuckle, stem, foot: footMat, light }, opts) 
  * one profile so the bore faces in and both ends close, and pressed to
  * `squash` of its beam in height as the pod is — so a root drawn no wider
  * than the pod at its station sits inside the skin with no step, and the
- * tail flows into the bore. The lip is whatever the outer polyline draws
- * — a flare and a rounded-over edge, not a straight cone's rim.
- * `siphon_ring`, the muscle ring round the mouth, is a ridge lathed at
- * `ring.x` with `ring.crown` and `ring.shoulder` over `ring.halfWidth`,
- * pressed the same; and `siphon_funnel`, the nozzle inside the bore, a
- * frustum of membrane `funnel.r` across at its forward end and
- * `funnel.throat` at its aft, `funnel.length` long from `funnel.x`, closed
- * at both ends so the bore shows a shut nozzle and never the hull's inside,
- * pressed with the bore; and, when `funnel.pucker` is given, `siphon_pucker`
- * over its aft cap, an orb of the throat's radius bulging `pucker` aft — a
- * nozzle shut on a grown thing is puckered, not plugged flat. Dark, every
- * part: the block lights nothing astern.
+ * tail flows into the bore. The outer wall is the caller's to draw, and the
+ * silhouette law's to judge: one that carries the pod's taper on to the
+ * mouth, narrowing all the way, leaves the plan one body, and one that
+ * flares to a bell past a neck is a segment join (docs/factions.md; the
+ * Verger's did until #2028). `siphon_ring`, the muscle ring round the
+ * mouth, is a ridge lathed at `ring.x` with `ring.crown` and
+ * `ring.shoulder` over `ring.halfWidth`, pressed the same, or to
+ * `ring.squash` where a caller lets it in at the beam and stands it proud
+ * of the back and keel, as every growth ring on a pod is; and
+ * `siphon_valve` is the mouth held shut, a `puckerProfile` lathed on the
+ * keel's axis with its rim `valve.r` across at `valve.x` — wider than the
+ * bore there and narrower than the outer wall, so its edge ends inside the
+ * duct's own wall — drawn `valve.depth` forward to its crease and back to
+ * a knot on the axis, pressed with the bore. So the bore shows a shut
+ * sphincter from every bearing and never the hull's inside, and no part of
+ * it is a flat face. Dark, every part: the block lights nothing astern.
  */
-export function siphonDrive(root, { duct: ductMat, ring: ringMat, funnel: funnelMat }, opts) {
-  const { outer, inner, squash = 1, ring, funnel, cut: rule = METRE } = opts;
+export function siphonDrive(root, { duct: ductMat, ring: ringMat, valve: valveMat }, opts) {
+  const { outer, inner, squash = 1, ring, valve, cut: rule = METRE } = opts;
   noCount('siphon_duct', opts, 'facets');
   noCount('siphon_ring', ring, 'facets');
-  noCount('siphon_funnel', funnel, 'facets');
+  noCount('siphon_valve', valve, 'facets');
   // Stern inner, out along the lip, forward along the outer wall, in at the
   // root and back along the bore: the Directorate's duct's own winding.
   const profile = [inner[0], ...outer, ...inner.slice().reverse()];
@@ -4826,45 +4935,36 @@ export function siphonDrive(root, { duct: ductMat, ring: ringMat, funnel: funnel
     [0, 0, 0],
     scale
   );
+  // `ring.squash`, when given, presses the ring less than the duct: let in
+  // at the beam and proud over the back and keel, as a growth ring is.
+  const pressed = [1, ring.squash ?? squash, 1];
   add(
     root,
     'siphon_ring',
     ruledRidge(
       rule,
       { crown: ring.crown, shoulder: ring.shoulder, halfWidth: ring.halfWidth },
-      { scale }
+      { scale: pressed }
     ),
     ringMat,
     [ring.x, 0, 0],
     [0, 0, 0],
-    scale
+    pressed
   );
-  // A cylinder's +Y is its `rTop`; a roll of +π/2 about Z lays +Y on -X, so
-  // the wide end is the forward one, and its local X on the world's Y, so
-  // the press goes on local X.
-  const placement = { rot: [0, 0, Math.PI / 2], scale: [squash, 1, 1] };
-  const n = rule.cyl(funnel.r, funnel.throat, funnel.length, placement);
+  // Out of the mouth is −x, so the valve's depth runs toward +x; listed
+  // from the axis out to the rim, the way `loft` faces a part aft.
+  const shut = puckerProfile(valve)
+    .map(([h, r]) => [valve.x - h, r])
+    .reverse();
   add(
     root,
-    'siphon_funnel',
-    cyl(funnel.throat, funnel.r, funnel.length, n),
-    funnelMat,
-    [funnel.x - funnel.length / 2, 0, 0],
-    placement.rot,
-    placement.scale
+    'siphon_valve',
+    loft(shut, rule.lathe(shut, { scale })),
+    valveMat,
+    [0, 0, 0],
+    [0, 0, 0],
+    scale
   );
-  if (funnel.pucker) {
-    const dome = [funnel.pucker, funnel.throat * squash, funnel.throat];
-    add(
-      root,
-      'siphon_pucker',
-      orb(...rule.orb(1, { scale: dome })),
-      funnelMat,
-      [funnel.x - funnel.length, 0, 0],
-      [0, 0, 0],
-      dome
-    );
-  }
 }
 
 /**
@@ -5820,15 +5920,34 @@ export function radiusAt(profile, x) {
  * trailing aft) and −1 for its mirror. Returns `{ outline, mid, lead }`:
  * `mid(t)` is the midline and `lead(t, inset)` a point `inset` inside the
  * leading margin, each at `t` of the span.
+ *
+ * `drawn` is `{ from, by }`, a drip tip: the leaf is drawn out `by` metres
+ * along the way its midline is running where it ends, every point past
+ * `from` of the leaf's run that way carried on by the square of how far
+ * past it stands. So the leaf inboard of `from` is the undrawn leaf point
+ * for point, the margin has no corner where the draw starts, and the tip
+ * itself goes the whole `by`. `tip` stays the undrawn leaf's, and the drawn
+ * one comes back as `tip` beside the rest; `mid` and `lead` are drawn with
+ * the margin.
  */
 export function stalkedLeaf(opts) {
-  const { tip, width, at = 0.5, sweep = 0.14, stalk, side = 1, segments = 12 } = opts;
+  const { tip, width, at = 0.5, sweep = 0.14, stalk, side = 1, segments = 12, drawn } = opts;
   const [tx, tz] = tip;
   const chord = Math.hypot(tx, tz);
   // The leading side: the chord's normal on the bow's side of it.
   const [nx, nz] = [(side * tz) / chord, (-side * tx) / chord];
   const cx = tx / 2 + nx * sweep * chord;
   const cz = tz / 2 + nz * sweep * chord;
+  // The midline's heading at the tip, and the draw along it.
+  const run = Math.hypot(tx - cx, tz - cz);
+  const [hx, hz] = [(tx - cx) / run, (tz - cz) / run];
+  const far = tx * hx + tz * hz;
+  const draw = ([px, pz]) => {
+    if (!drawn) return [px, pz];
+    const past = ((px * hx + pz * hz) / far - drawn.from) / (1 - drawn.from);
+    if (past <= 0) return [px, pz];
+    return [px + hx * drawn.by * past * past, pz + hz * drawn.by * past * past];
+  };
   const k = Math.log(0.5) / Math.log(at);
   const half = (t) => {
     if (t <= stalk.length) return stalk.width / 2;
@@ -5848,16 +5967,17 @@ export function stalkedLeaf(opts) {
     const g = Math.hypot(gx, gz);
     [gx, gz] = [gx / g, gz / g];
     const w = half(t);
-    lead.push([px + side * gz * w, pz - side * gx * w]);
-    if (i < segments) trail.push([px - side * gz * w, pz + side * gx * w]);
+    lead.push(draw([px + side * gz * w, pz - side * gx * w]));
+    if (i < segments) trail.push(draw([px - side * gz * w, pz + side * gx * w]));
   }
-  const mid = (t) => {
+  const bare = (t) => {
     const a = 1 - t;
     return [2 * a * t * cx + t * t * tx, 2 * a * t * cz + t * t * tz];
   };
   return {
     outline: [...lead, ...trail.reverse()],
-    mid,
+    mid: (t) => draw(bare(t)),
+    tip: draw([tx, tz]),
     // On the midline where the blade is narrower than twice `inset`: the
     // stalk, and the last of the tip.
     lead: (t, inset = 0) => {
@@ -5865,8 +5985,8 @@ export function stalkedLeaf(opts) {
       const [gx, gz] = [2 * a * cx + 2 * t * (tx - cx), 2 * a * cz + 2 * t * (tz - cz)];
       const g = Math.hypot(gx, gz);
       const w = Math.max(0, half(t) - inset);
-      const [px, pz] = mid(t);
-      return [px + (side * gz * w) / g, pz - (side * gx * w) / g];
+      const [px, pz] = bare(t);
+      return draw([px + (side * gz * w) / g, pz - (side * gx * w) / g]);
     },
   };
 }
@@ -5912,6 +6032,12 @@ export function stalkedLeaf(opts) {
  *   a rib across the blade, and nothing in the outline. Unyawed, so its
  *   box is its own (the section's header).
  *
+ * `drawn` is `stalkedLeaf`'s, a tip drawn out: `tip` stays the undrawn
+ * leaf's, the plate is fitted to the tip the draw leaves, and a ring's
+ * `at` stays a share of the undrawn run, so a drawn fin and its undrawn
+ * partner carry their rings at the same stations (`finPair` says which
+ * hull's mirror to re-measure after a change here).
+ *
  * `<name>`, then `<name>_rib`, `<name>_ring_<i>` and `<name>_vein`.
  */
 export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
@@ -5930,6 +6056,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
     vein,
     rings = [],
     segments = 12,
+    drawn,
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
@@ -5945,15 +6072,17 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
     stalk: { width: stalk.width - 2 * bevel, length: stalk.length },
     side: sgn,
     segments,
+    drawn,
   });
   // Fitted (the section's header): the plate's box ends on the tip's own
-  // station along whichever way the leaf mostly runs.
+  // station along whichever way the leaf mostly runs. A drawn leaf's tip is
+  // where the draw left it.
   const blade = plan(leaf.outline, t, bevel);
   blade.computeBoundingBox();
   const { min, max } = blade.boundingBox;
   const along = Math.abs(dx) >= Math.abs(dz);
   const far = along ? (dx < 0 ? min.x : max.x) : dz < 0 ? min.z : max.z;
-  const fit = (along ? dx : dz) / far;
+  const fit = leaf.tip[along ? 0 : 1] / far;
   blade.scale(fit, 1, fit);
   const rot = [sgn * dip, 0, 0];
   add(root, name, blade, membrane, [x0, y0, z0], rot);
@@ -6052,17 +6181,39 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * the Cruiser's 0.95 on `plans.mjs`.
  * The larger fin is the accent its hull's header names. A wing's `rings`
  * and `vein` are drawn to `ratio` with it.
+ *
+ * `drawn`, `{ from, by }`, is the other way to make one the larger: both
+ * fins are the one leaf at one size, and the larger's tip is drawn out
+ * `by` metres from `from` of its run (`stalkedLeaf` `drawn`), its vein
+ * with it. `tip` is then the undrawn leaf's, the smaller fin's own, and a
+ * ratio is refused. A scaled pair differs a little round its whole
+ * margin, which costs the mirror band everywhere and shows nowhere when
+ * most of a plan is fin; a drawn pair is one outline to `from` and
+ * differs only in the tip, where it can be pointed at. The Glider's wings
+ * read 0.87 scaled to 0.92 and 0.90 with 6 m of tip drawn from 0.7
+ * (hulls/glider.mjs).
+ *
+ * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
+ * `stalkedLeaf`: the mirror of all seven hulls that draw a leaf, on
+ * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
+ * 0.85. As #2028 left them on 3 December 2026 the nearest to it is the
+ * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
+ * Spinner at 0.909, the Verger at 0.915, the Corvette at 0.939, the
+ * Drifter at 0.943 and the Cruiser at 0.955.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {
-  const { name, larger = 's', ratio = 0.9, root: at, tip, width, stalk, midrib, ...rest } = opts;
+  const { name, larger = 's', root: at, tip, width, stalk, midrib, drawn, ...more } = opts;
+  const { ratio = drawn ? 1 : 0.9, ...rest } = more;
   const { rings, vein } = rest;
-  if (!(ratio > 0 && ratio < 1)) throw new Error(`${name}: one of a pair is the larger`);
+  if (drawn ? ratio !== 1 || !(drawn.by > 0) : !(ratio > 0 && ratio < 1))
+    throw new Error(`${name}: one of a pair is the larger`);
   const [x0, y0, z0] = at;
   bothSides((side, sgn) => {
     const k = side === larger ? 1 : ratio;
     leafFin(root, mats, {
       ...rest,
+      drawn: side === larger ? drawn : undefined,
       name: `${name}_${side}`,
       root: [x0, y0, sgn * z0],
       tip: [x0 + k * (tip[0] - x0), sgn * (z0 + k * (tip[1] - z0))],

@@ -97,10 +97,22 @@
  *   it and the swell is what they swell. "The four mine sacs it carries"
  *   stays the hull's argument: four bladders, each its own size, none
  *   opposite another. `mineSacs` refuses a matched pair.
+ * - **The sacs are smaller, and the payload is out of the plan.** They
+ *   are 4.0 to 4.8 m across where the export's were 5.0 to 6.0 m, 0.46
+ *   of the volume by their boxes, because four of the export's size do
+ *   not fit on a back 12 m across; and where the export's stood to 8.5
+ *   and 8.7 m off the keel on a pod 7.5 m to the side, a metre of sac in
+ *   the outline, these stop 0.7 m inside it. So from above the
+ *   mine-layer's load is relief and value on the back, four pale
+ *   bladders on dark chitin, and no part of the outline. What carries
+ *   the kind in plan at the conn's floor of half a pixel a metre is the
+ *   swell, 12 m across forward of amidships on a tail 3.8 m across, and
+ *   the fork astern, 11 m across.
  * - **The spinneret is long**: a quarter of the length, 9 m of it ahead of
  *   the body. It is 1.6 m across, under the 3 % of the length at which the
- *   waist measure strips a part as it strips a stalk, and a player reads
- *   the hull by it.
+ *   waist measure strips a part as it strips a stalk. Close in a player
+ *   reads the hull by it; at the floor it is under a pixel across, a
+ *   faint line ahead of the swell, and carries nothing.
  * - **"Tail flukes" is one forked plate**, since a drive is one muscle:
  *   two flukes in the outline and one part in the file.
  * - **Starboard the larger, by a ninth**, the smaller pectoral drawn inside

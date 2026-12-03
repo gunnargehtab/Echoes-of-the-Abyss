@@ -104,7 +104,7 @@
  * bake at E(12) = 1.06 reads raw E 1.65 → calibrated 1.06 at a gain of
  * ×0.640: 41× above the ×1/64 floor docs/models-plan.md §3.2 warns the
  * quiet end about and a hundredfold under the ×64 ceiling, with no lamp
- * but the two marks — the Glider's raw 6.57 at E(8) and the Drifter's
+ * but the two marks — the Glider's raw 6.78 at E(8) and the Drifter's
  * 3.93 at E(4) both carry a vein or a seam this hull does not light.
  * 20 parts, 1,954 triangles, bounds x ±35, y −6.0..5.3, z ±6.3; the
  * 12.7 m beam is the lip, and the 11.3 m of height is the fluke under the
