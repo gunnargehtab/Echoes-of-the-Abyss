@@ -6238,8 +6238,8 @@ export function twinedWhip(root, { stalk, line, tip }, opts) {
  * of the height) it carries a joint, as a reed does: a bead in `joint`,
  * `swell` times the stalk's radius there, its pole on the stalk's axis and
  * pressed to `press` of that along it, so it is round about the stalk. A bud of `tipR` in `tip` closes its top: the
- * hydrophone. `at` is where the stalk's axis leaves the skin. One edge of
- * the stalk's section faces the bow and the section is the same either
+ * hydrophone. `at` is where the stalk's axis leaves the skin. One vertex
+ * of the stalk's section faces the bow and the section is the same either
  * side of the keel (`podBody` `phase`).
  *
  * From above it is a dot inside the outline: no fin, leaf or frond, so it
@@ -6267,7 +6267,7 @@ export function hydrophoneMast(root, { stalk, joint, tip }, opts) {
   const along = (s) => [x - s * Math.sin(rake), y + s * Math.cos(rake), z];
   // A bead's pole is the stalk's axis: an orb's is its own y, so its node
   // leans that with the stalk and presses along it, and the bead is round
-  // about the stalk. The half turn about y puts an edge of it toward the
+  // about the stalk. The half turn about y puts a vertex of it toward the
   // bow, as the stalk's is.
   const lean = [0, Math.PI, -rake];
   nodes.forEach((share, i) => {

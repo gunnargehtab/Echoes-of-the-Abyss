@@ -102,7 +102,7 @@
  *   top, the hydrophone, of 0.7 and 0.6 m radius, the main mast's
  *   reaching 10.6 m over the crown under its foot. They are the tallest
  *   things on the hull, three and a half and two and a half times the
- *   launchers' sheaths' height over the crown, and from above each is a
+ *   tallest launcher sheath's height over the crown, and from above each is a
  *   mark under 4 m long on the keel line, inside the innermost vein.
  * - **One tail whip on the keel**, `tail_whip`: the leaf's own stalk drawn
  *   out astern (`twinedWhip`), a seven-sided lathe pressed to 0.6 of its
@@ -169,10 +169,11 @@
  *   The sprite's relight spreads its relief over the map's own height
  *   range (packages/frontend/src/game/bake.ts): that range is 25.3 m
  *   where it was 19.1 m, so the hull lies lower in it. The mean slope the
- *   light reads on the baked map is 0.79 of what it was, which is how
- *   much softer the layers' steps are, and the mean of the rim wash term,
- *   0.55 (1 − h)³, is 0.122 where it was 0.074. (At 14.5 m: 29.8 m,
- *   0.69 and 0.157.)
+ *   light reads on the baked map is about three quarters of what it was
+ *   (0.78 over the whole plan, 0.80 over its pixels that are not flat),
+ *   which is how much softer the layers' steps are, and the mean of the
+ *   rim wash term, 0.55 (1 − h)³, is 0.122 where it was 0.074. (At
+ *   14.5 m: 29.8 m, about two thirds and 0.157.)
  *   The conn view centres a hull on its box (rosterModels.ts
  *   `normalise`), so the body hangs 2.8 m lower against the hull's own
  *   point than it did (5.2 m at 14.5 m).

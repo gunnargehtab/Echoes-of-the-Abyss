@@ -67,7 +67,7 @@
  *   stern with the cleft between them at x = −24.1 (`tailFluke`). Its
  *   root is 1.44 m across as cut, 1.2 m across its two faces inside the
  *   bevel, and the faces' forward corners lie 0.06 to 0.08 m inside the
- *   body's skin: at 1.6 m, on the body as the closed stern left it, they
+ *   body's skin athwartships: at 1.6 m, on the body as the closed stern left it, they
  *   stood 16 mm proud of it. From its root to the stern is 8.6 m of the
  *   keel line, 14 % of the length, and it is 11.1 m from its root to
  *   either point.
