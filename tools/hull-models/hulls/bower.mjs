@@ -33,7 +33,7 @@
  * heard as 18 and the cloud is what does that: fog over the light, never
  * less light, and the haze is drawn around the hull and not on it."
  *
- * Accent: the grown lobe, `edge_lobe_s_3` — the starboard lobe amidships, standing 7.8 m proud of the rim and 5.9 m past its opposite number.
+ * Accent: the grown lobe, `edge_lobe_s_3` — the starboard lobe amidships, standing 7.8 m proud of the rim and 6.1 m past its opposite number.
  *
  * Rebuilt to the silhouette law (#2028, off #2023). The hull #787 built to
  * this block was a superellipse table with nine lobes half buried in its
@@ -46,7 +46,7 @@
  * 105 m along +X, the bed's axis at y = 0: the bed's own bow is on the
  * bow at +52.5 and the fluke's lobes on the stern at −52.5, 58.7 m from
  * the port margin at z = −28.1 to the grown lobe's at +30.6, and 21.3 m
- * from the keel to the tallest stalk's tip. 132 parts, 8,916 triangles,
+ * from the keel to the tallest stalk's tip. 132 parts, 8,836 triangles,
  * six materials: `chitin_hull`, `growth_ridge`, `algae_membrane`,
  * `spore_pod`, `bio_vein_unlit` and `bio_light`. Built in its state, as
  * docs/models-plan.md §3.5 says a stated hull is: the lobes spread, the
@@ -71,24 +71,25 @@
  *   Harvester's pod 24 m.
  * - **Eleven lobes round the rim**, `edge_lobe_s_0..5` and
  *   `edge_lobe_p_0..4` (`lobe`): sessile, each an orb pressed flat and
- *   set its own way. Ten have 0.2 to 0.42 of their half-width buried in
+ *   set its own way. Ten have 0.2 to 0.4 of their half-width buried in
  *   the bed and the rest standing 2.4 to 3.8 m proud of the rim at their
  *   station. They alternate a side at a time from x = +34.2 to −18.9,
  *   in both finishes, and no two share a size or a spacing: 10.1 to
  *   15.3 m long, every one under 0.15 of the length both ways, and ten
- *   different steps of 2.3 to 8.2 m from one station to the next.
+ *   different steps from one station to the next: 4.2, 5.4, 4.4, 6.6,
+ *   5.2, 8.1, 3.3, 7.6, 2.3 and 6.0 m.
  *   Every lobe overlaps the next on its flank in plan, outboard of the
- *   rim: nine pairs, each sharing 1.2 to 1.8 m² of open plan, the join
+ *   rim: nine pairs, each sharing 1.2 to 3.4 m² of open plan, the join
  *   between two lobes never less than 1.0 m past the rim. So the margin
  *   is lobes from x = +39.7 to −24.0 to starboard and +36.2 to −19.6 to
  *   port, and the bed's own rim is the outline only forward of the
  *   first lobe and abaft the last on each flank.
  * - **The grown lobe**, `edge_lobe_s_3`, the fourth to starboard, at
- *   x = +0.3: no longer than its neighbours, 15.2 m, and nearly round,
+ *   x = +0.3: no longer than the longest of the rest, 15.2 m, and nearly round,
  *   15.6 m across, with its centre on the rim, so it stands 7.8 m proud
  *   where the others stand 3.8 m at most. It reaches 30.6 m off the
- *   keel where `edge_lobe_p_3`, its opposite number, reaches 24.6 m:
- *   5.9 m further, 3 px at the floor (0.5 px/m). It is 2.9 m past
+ *   keel where `edge_lobe_p_3`, its opposite number, reaches 24.5 m:
+ *   6.1 m further, 3 px at the floor (0.5 px/m). It is 2.9 m past
  *   `edge_lobe_s_2`, the next on its flank, and 2.4 m past
  *   `edge_lobe_p_1`, the widest to port.
  * - **Four gill organs let into the back**, two a flank and none opposite
@@ -100,13 +101,17 @@
  *   own height and lean, weaving across the keel line from x = +36 to
  *   −22.5 (`sporeStalk` at ×5). Their tips are clad.
  * - **The nursery**: eleven brood pouches, six to starboard and five to
- *   port, 1.0 to 1.8 m, half sunk in the bilge inboard of the rim at 0.69
- *   to 0.74 of the beam forward and 0.46 to 0.5 aft, where the lobes are
- *   deep in a narrow bed (`broodNubs`). None is inside a lobe, and none
- *   is under the grown one. They sit on the bilge 1.6 to 4.4 m under
- *   the axis and inside the bed's outline, so they show from abeam and
- *   from below, and neither on the chart nor from the conn's 55°, as on
- *   `main`.
+ *   port, 0.85 to 1.4 m, half sunk in the bilge under the lobes at 0.71
+ *   to 0.86 of the beam (`broodNubs`): each under a lobe's buried inner
+ *   edge, where the lobe is thin and the bilge is deeper than its
+ *   underside, and the largest under the grown one. Drawn from above,
+ *   ten lie wholly under a lobe and `brood_nub_p_2` 99 % under one;
+ *   `brood_nub_p_0` is wholly under `edge_lobe_p_1` and 46 % under
+ *   `p_0`, where the two overlap. None is inside a lobe, meets one or
+ *   comes within 0.15 m of one. They sit on the bilge 1.7 to 3.9 m
+ *   under the axis and inside the bed's outline, so they show from
+ *   abeam and from below, and neither on the chart nor from the conn's
+ *   55°, as on `main`.
  * - **Forty-three algae mats** over the back in ridge, 1.2 to 2 m
  *   (`grownNubs`), in colonies clear of the organs, the stalks' feet, the
  *   marks, the stock and the lobes.
@@ -129,7 +134,7 @@
  * 0.94, fill 0.64, no waist. The nearest plans are the Sower's and the
  * Harvester's, both at 0.81, both its own navy's and hulls a player
  * fields. The nearest of another navy's is the Consortium's Bulwark at
- * 0.75, then its dormant Thurible at 0.74 and its Derrick at 0.73,
+ * 0.75, then its dormant Thurible at 0.740 and its Derrick at 0.735,
  * where the Bulwark was the nearest of all at 0.82.
  *
  * THE 2D STUDY, read against the live roster before a part was built
@@ -210,17 +215,19 @@
  *   The gill organs are at x = +26, +11, −5 and −12 where they were at
  *   +22, +9, −14 and −25, and the stalks run from +36 to −22.5: the bed
  *   is drawn down from −20. The pouches are eleven where they were
- *   twelve, and twenty-seven of the mats moved onto the bed that is left.
+ *   twelve and 0.85 to 1.4 m where they were 0.8 to 1.8 m, the size that
+ *   lies under a lobe without meeting it, and twenty-seven of the mats
+ *   moved onto the bed that is left.
  *   The fluke's root is at x = −39.6 where it was at −38.
- * - **What it cost, declared.** 132 parts where there were 131 and 8,916
+ * - **What it cost, declared.** 132 parts where there were 131 and 8,836
  *   triangles where there were 6,078: the bed is 2,048 where the table
  *   was 224 and the nose 192, the stock 768, the lobes 2,464 where they
- *   were 2,016, the pouches 300 where they were 342 and the marks 80
+ *   were 2,016, the pouches 220 where they were 342 and the marks 80
  *   where they were 48; the organs, the stalks, the mats and the fluke
  *   are as they were, 1,280, 480, 1,380 and 116. It is 58.7 m across
  *   where it was 58.2 m, 0.56 of its length where it was 0.55. The
  *   generated outline is 26 vertices where it was 29. The baked map is
- *   420 by 243 px where it was 420 by 246, and the plan 3,992 m² where
+ *   420 by 243 px where it was 420 by 246, and the plan 3,993 m² where
  *   it was 4,461. The bed is 9.5 m from keel to crown where the table
  *   was 9.1 m, and the mean of the rim wash term, 0.55 (1 − h)³
  *   (packages/frontend/src/game/bake.ts), is 0.143 where it was 0.139.
@@ -237,7 +244,7 @@
  * navigation marks only": four buds of `bio_light` seated on the skin
  * half their radius in (`lightBuds` `on`). The audit reads 5.5 m² facing
  * up from four lit parts and names none hidden or floating. The bake at
- * E(10) = 0.92 reads a raw E of 1.24 and applies ×0.746. Nothing else is
+ * E(10) = 0.92 reads a raw E of 1.23 and applies ×0.746. Nothing else is
  * lit: the breathing lines and the stalk tips are `bio_vein_unlit`, the
  * block lighting them only under way and grown out (docs/models-plan.md
  * §3.2 rule 2).
@@ -354,7 +361,7 @@ const LOBES = [
   ['s', 13.6, [7.7, 2.7, 4.8], 0.13, -0.1, chitin, 0.4],
   ['p', 8.4, [7.4, 2.4, 4.6], -0.06, 0.08, ridge, 0.3],
   ['s', 0.3, [7.6, 3.2, 7.8], 0.06, 0.04, ridge, 0],
-  ['p', -2.4, [7.5, 2.4, 4.5], 0.1, -0.09, chitin, 0.42],
+  ['p', -3.0, [7.7, 2.2, 3.8], 0.1, -0.09, chitin, 0.31],
   ['s', -10.6, [7.0, 2.5, 5.1], 0.05, 0.12, chitin, 0.25],
   ['p', -12.9, [6.9, 2.1, 4.7], 0.25, 0.06, ridge, 0.3],
   ['s', -18.9, [5.2, 1.9, 3.8], 0.22, -0.05, ridge, 0.2],
@@ -439,10 +446,11 @@ for (const [n, h, x, z, lean] of STALKS)
 
 // The nursery: brood pouches showing through the shell as rows of paler
 // nubs under the lobes along each flank, half-sunk in the bed's bilge
-// inboard of where a lobe is buried, so none is sealed in one, and none
-// under the grown lobe. `[x, r, out]`, `out` the share of the half-beam a
-// nub sits at: further in aft, where the lobes are deep in a narrow bed.
-// Six to starboard, five to port.
+// under a lobe's buried inner edge, where the lobe is thin and the bilge
+// lies deeper than its underside, so each is under a lobe from above and
+// none is sealed in one; the largest under the grown lobe. `[x, r, out]`,
+// `out` the share of the half-beam a nub sits at. Six to starboard, five
+// to port.
 const nubRow = (sgn, row) => row.map(([x, r, out]) => [x, bilgeAt(x, out), sgn * out * rAt(x), r]);
 pelagia.broodNubs(root, spore, {
   cut,
@@ -451,23 +459,23 @@ pelagia.broodNubs(root, spore, {
       side: 's',
       squash: 0.55,
       nubs: nubRow(1, [
-        [42, 1.0, 0.74],
-        [33, 1.5, 0.74],
-        [24.5, 1.7, 0.74],
-        [16, 1.8, 0.69],
-        [-15.5, 1.5, 0.5],
-        [-21, 1.2, 0.46],
+        [30.7, 0.9, 0.86],
+        [22.6, 1.3, 0.79],
+        [16.6, 1.0, 0.77],
+        [2.3, 1.4, 0.71],
+        [-7.6, 1.2, 0.71],
+        [-14.9, 0.85, 0.73],
       ]),
     },
     {
       side: 'p',
       squash: 0.52,
       nubs: nubRow(-1, [
-        [37, 1.3, 0.74],
-        [26, 1.6, 0.74],
-        [9, 1.75, 0.74],
-        [-1.5, 1.55, 0.72],
-        [-16, 1.25, 0.48],
+        [25.5, 1.05, 0.81],
+        [19.7, 1.35, 0.76],
+        [9.4, 1.1, 0.79],
+        [1.0, 0.95, 0.82],
+        [-10.4, 1.15, 0.71],
       ]),
     },
   ],

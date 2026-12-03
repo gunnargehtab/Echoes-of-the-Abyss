@@ -202,9 +202,12 @@
  * body is not a closed part, so that tool cannot say a part is inside
  * it: the fan, ribs and tendrils were read vertex by vertex against it
  * instead, and no vertex of any is inside. The fan is rooted through
- * the nose all the same: 22.8 m² of its 246.5 m² plan lies inside
- * `pod_body` between x = +26.7 and +30, which is its mount, and no
- * vertex of it is inside only because its back edge has none there.
+ * the nose all the same. With both parts drawn from above on a 0.05 m
+ * raster, 34.8 m² of the fan's 268.0 m² plan lies inside `pod_body`'s
+ * plan, between x = +26.70 and +29.95; and the plate's mid-plane at
+ * y = −2 is inside the pod's own section over 22.8 m² of that, which is
+ * its mount. No vertex of it is inside only because its back edge has
+ * none there.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `cargo_lobe_p`,
  * `flank_light_port` and `feed_tendril_port` are at −z.

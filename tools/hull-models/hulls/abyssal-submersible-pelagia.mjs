@@ -4,20 +4,24 @@
  * Block 3, read with the Commune's FACTION block and docs/factions.md
  * "Silhouette law").
  *
- * "Mid-size deep-raiding hull born to crush depth (Pressure Rating 3, SIG
- * 22 idle). Heavy segmented pressure carapace, folded manipulator limbs,
- * dim red photophores, and a fainter red along the plate rims, the tail
- * joints, the rostrum and the claws." — in the Commune's own light, and
- * said the Commune's way: "in plan, one smooth body … a few large fins or
- * leaves trailing aft with open water between them and the body; no
- * bristled edge; symmetric as a fish is, paired fins at one station with
- * one of the pair the larger."
+ * "… mid-size deep-raiding hull, 95 m, born to crush depth (Pressure
+ * Rating 3, SIG 22 idle). Heavy segmented pressure carapace: … Folded
+ * manipulator limbs: … Dim red photophores, and a fainter red along the
+ * plate rims, the tail joints, the rostrum and the claws." — in the
+ * Commune's own light, and said the Commune's way: "in plan, one smooth
+ * body … a few large fins or leaves trailing aft with open water between
+ * them and the body; no bristled edge; symmetric as a fish is, paired
+ * fins at one station with one of the pair the larger."
  *
- * The block is quoted in the clauses every navy answers. #2027 redrew it
- * and the Directorate's model to the same law, and what it added — a
- * waist at every join, a pair of manipulators carried ahead of the head, a
- * limb rank with its elbows clear, a telson fan — is the Directorate's own
- * rule and not this navy's: a Commune body has no waist and no rank.
+ * The block is quoted in the clauses every navy answers, with an ellipsis
+ * for each run of detail #2027 added when it redrew the block and the
+ * Directorate's model to the same law. That detail draws the
+ * Directorate's hull: the waist at every join, the pair carried ahead of
+ * the head, one of them the crusher, and the rank with its elbows clear
+ * are that navy's rule (docs/factions.md "Silhouette law"). The other
+ * navies say the heavy segmented pressure carapace and the folded
+ * manipulator limbs their own way, as the paragraph after the block has
+ * it, and a Commune body has no waist and no rank.
  *
  * Accent: the starboard flipper, `flipper_s` — its tip drawn out aft past the port's.
  *
