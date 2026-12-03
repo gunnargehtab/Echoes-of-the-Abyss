@@ -5405,8 +5405,9 @@ export function rimBuds(root, light, opts) {
 
 /* --------------------------------------------------------------------------
  * The Lure (#1441, on the Chorister's rule): the song as the Commune fields
- * it — the Directorate's plan (hulls/lure.mjs) said in grown things. What it
- * adds is what a hull that *sings* needs and no Commune hull before it had:
+ * it — the Directorate's plan as #786 drew it (hulls/lure.mjs before #2027)
+ * said in grown things. What it adds is what a hull that *sings* needs and
+ * no Commune hull before it had:
  * a fan of leaf paddles spread astern on spars, a file of teeth grown down a
  * tail's back as one ridge, a jointed stem raised over the back with a claw
  * for a pick, and thorns on a back rather than off a rim. Every builder
@@ -5464,13 +5465,13 @@ function leafPaddle({ length, root, tip, shoulder = 0.62, flat = 0.3, bias = 0 }
  *
  * The pairs match in plan, and match on purpose: "two a side about a telson"
  * is the kind's own count and an instrument is tuned symmetric
- * (hulls/lure.mjs), the one pair the Lure licenses beside its folded limbs,
- * so this builder refuses no mirror — the only one in the module that does
- * not — and the navy's asymmetry rides on each plate's own `roll` and
- * `curl` (`s` and `p` on a pair), on the leaf's `bias` and on the telson,
- * which leans its fuller margin to one side. Composed as §3.6 asks all the
- * same: each plate at its own signed z and yaw, never through `bothSides`.
- * Nothing on the fan points and nothing on it fires.
+ * (hulls/lure.mjs before #2027), the one pair that Lure licensed beside its
+ * folded limbs, so this builder refuses no mirror — the only one in the
+ * module that does not — and the navy's asymmetry rides on each plate's own
+ * `roll` and `curl` (`s` and `p` on a pair), on the leaf's `bias` and on the
+ * telson, which leans its fuller margin to one side. Composed as §3.6 asks
+ * all the same: each plate at its own signed z and yaw, never through
+ * `bothSides`. Nothing on the fan points and nothing on it fires.
  */
 export function soundingFan(root, { blade: bladeMat, spar: sparMat, vein: veinMat }, opts) {
   const {

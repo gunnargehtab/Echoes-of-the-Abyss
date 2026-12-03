@@ -946,7 +946,7 @@ and fifteen counts a turn since #2028 rebuilt the Light Scout, the Corvette and 
 Cruiser), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,648 since #2026 rebuilt the Corvette and #2027 the Thurible), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,662 since #2026 rebuilt the Corvette and #2027 the Thurible and the Lure), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1469,17 +1469,27 @@ sings for 60 s and doubles what fauna hear from anything within 500 m of the
 point it sang at: the Listening does not knock the wall down, it tells the
 Drift where the wall is (SIG 14 idle, 24 cruise, 55 singing; no weapon; HYD
 60; 560 hull; 40 m/s; 280 nodules and 50 Biomass). A segmented deep body,
-ribbed and domed like the Verger's — a rostrum, three overlapping tergites,
-a jointed abdomen, folded walking limbs, a ribbed pressure keel — with the
-abdomen's last segment spread into a sounding fan: five chitin plates opened
-wide astern, two a side about a telson, a file ridge down the abdomen's back
-with a plectrum limb raised over it, and a resonating bladder in the abdomen
-forward of the fan, showing through the segment as a paler dome. The fan is
-an instrument and not a weapon — nothing on it points and nothing on it
-fires — and the plan is a rostrum forward and a fan astern, widest at the
-stern, where the sound leaves it. The model is the hull with its fan spread
-and the plectrum raised, which is the state it sings in; under way the
-plates fold into a telson and the limb lies flat. Nearly black at rest,
+domed and jointed: a slender rostrum on the keel with an antenna reaching
+ahead of the head either side of it and open water between, the port
+antenna the longer; two unequal eyes on the head's shoulders; three
+overlapping tergites and a jointed abdomen of four plates drawn down toward
+the stern, every plate lapped by the one ahead of it, a waist at every join;
+a rank of folded walking limbs down each flank, paired across the keel and
+standing clear of the shell, and marginal spines off the abdomen's rims
+astern of them at different stations each side; a ribbed pressure keel —
+with the abdomen's last plate spread into a sounding fan: five chitin plates
+opened wide astern, two a side about a telson, a file ridge down the
+abdomen's back with a plectrum limb raised over it from the port flank, its
+knee standing outboard of the shell, the one limb with no partner across
+the keel, and a resonating bladder in the abdomen forward of the fan,
+showing through the plate as a dome, a step darker than the plate at rest
+and paler than it only lit; a spine on the crest of each plate the file
+does not cross, leaning to port and to starboard by turns.
+The fan is an instrument and not a weapon — nothing on it points and nothing
+on it fires — and the plan is antennae forward and a fan astern, widest at
+the stern, where the sound leaves it. The model is the hull with its fan
+spread and the plectrum raised, which is the state it sings in; under way
+the plates fold into a telson and the limb lies flat. Nearly black at rest,
 photophores in a pattern that repeats on neither side; under way a dim row
 along each tergite's edge; singing, sustained glow — the bladder's dome lit
 through the shell and each plate of the fan lit along its rib — because the
@@ -1488,10 +1498,14 @@ cutter.
 ```
 
 The Lure was written without a faction lock — the Biomass was the lock, as the Chorister's
-is — so a navy rendering for one fielded the same plan, the segmented body, the fan spread
-astern and the raised plectrum, composed with its own FACTION block, with the light kept
-nearly black at rest and a band short of a cutter when it sings. Since #1582 the hull is the
-Directorate's alone, and those variants are dormant ([models-plan.md](models-plan.md) §3.4).
+is — so a navy rendering for one fielded the plan the block then gave, a rostrum forward and
+a fan astern, with the segmented body and the raised plectrum, composed with its own FACTION
+block, with the light kept nearly black at rest and a band short of a cutter when it sings.
+Since #1582 the hull is the Directorate's alone, and those variants are dormant
+([models-plan.md](models-plan.md) §3.4). #2027 redrew the block and the Directorate's model
+to [factions.md](factions.md)'s silhouette law — the antennae, the waist at every join and
+the limb rank are that navy's rule — and the three variants keep the rostrum and the fan as
+they were given.
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun
