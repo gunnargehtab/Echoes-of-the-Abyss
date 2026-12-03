@@ -31,11 +31,12 @@
  *              dome_spine_0..5 · dorsal_spine_0..2 · limb_s0..2 / p0..2 (_hip,
  *              _femur, _knee, _tibia, _foot) · photophore_s0..2 / p0..2 — built
  *              (#784), the second
- *   Thurible   tergite_0..5 · tergite_ridge_0..4 · rostrum · telson · rim_spine_s0..1 /
- *              p0..1 · limb_s0..3 / p0..3 · spine_gun · spine_gun_mount · keel ·
- *              keel_rib_0..6 · cell_s0..3 / p0..2 (_collar, _well, _lid, _hinge) ·
- *              photophore_rim_s0..4 / p0..3 · photophore_tail_s0..3 / p0..1 — built
- *              (#785), the third
+ *   Thurible   tergite_0..5 · tergite_ridge_0..5 · rostrum · telson_spike ·
+ *              claw_p / claw_s (_arm, _forearm, _tip_a, _tip_b) · eye_p / eye_s ·
+ *              dorsal_spine_0..5 · rim_spine_s0..1 / p0..1 · limb_s0..4 / p0..4 ·
+ *              spine_gun · spine_gun_mount · keel · keel_rib_0..6 · cell_s0..3 /
+ *              p0..2 (_collar, _well, _lid, _hinge) · photophore_s0..6 / p0..4 —
+ *              built (#785), the third; redrawn to the silhouette law (#2027)
  *   Lure       tergite_0..6 · tergite_ridge_0..3 · tergite_seam_4..6 · rostrum ·
  *              bladder_dome · dorsal_spine_0..2 · limb_s0..2 / p0..2 · keel ·
  *              keel_rib_0..5 · file_ridge · plectrum_hip / _femur / _knee / _tibia /
@@ -690,7 +691,8 @@ export const TERGITE_RIDGE = { at: -0.75, size: [0.25, 1.125, 0.92], lift: 0.5 }
  * a collar, not an edge (#785).
  *
  * `first` numbers the plates from somewhere other than 0, so a hull whose
- * plates are at two scales — the Thurible's shield over its tail — can draw
+ * plates are at two scales — the Thurible's shield over its tail, until
+ * #2027 drew that hull as one series — can draw
  * the series in two or three calls with different lips and keep one run of
  * names and one violet-red alternation. Stern first, still.
  *
@@ -790,9 +792,9 @@ export function telson(root, { violet, black }, opts) {
  * does not mirror.
  *
  * `rim(x, y)`, when given, seats each limb's root `sink` inside the flank
- * it finds there instead of reading `z` — the Thurible's shield is 16 m of
+ * it finds there instead of reading `z` — the Thurible's shield was 16 m of
  * half-beam under one limb station and 22 under the next, and one `z`
- * roots a limb in water at one end of the rank or buries it whole at the
+ * rooted a limb in water at one end of the rank or buried it whole at the
  * other (#785). The Chorister and the Precentor pass none and are
  * unchanged.
  */
@@ -841,7 +843,7 @@ export function dorsalSpines(root, black, { spines, r = 0.7, rake = -0.3, facets
  *
  * A fifth element, `[a, b, c]`, is the mark's own XYZ Euler in place of
  * the rank's `yaw` — for a mark laid on a slope rather than a crown, as
- * `rimPhotophores` lays the Thurible's on its shield's flank (#785). A
+ * `rimPhotophores` laid the Thurible's on its shield's flank (#785). A
  * spot without one lies flat, as every rank before it did.
  *
  * `rest` names the parts the marks lie on — the Dredge's plates and
@@ -1275,8 +1277,8 @@ export function hopper(root, { black, steel, gullet }, { x, y, z = 0, w = 18, h 
  * marks and its dome by this cannot type a number the shell does not reach.
  *
  * `seam.lift` is the lip orb's centre above the hull axis, for a hull that
- * asks after a `'ridge'` lip instead — the Thurible seats a rim spine on
- * its shield's trailing lip, which `tergites` draws half a metre up (#785).
+ * asks after a `'ridge'` lip instead — the Thurible seated a rim spine on
+ * its shield's trailing lip, which `tergites` drew half a metre up (#785).
  * Pass `null` for a series drawn with no lip at all.
  */
 export function tergiteCrown(segments, x, z, seam = {}) {
@@ -1649,8 +1651,9 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
  * into the shell — and two ways of dressing a carapace's *rim* rather than
  * its crown: spines off the edge, and photophore rows along it. All three
  * seat their parts by functions the hull supplies, `crown(x, z)` and
- * `rim(x, y)`, because the Thurible's shell is three series drawn with
- * three lips and no one `tergiteCrown` call knows all of them.
+ * `rim(x, y)`, because the Thurible's shell was three series drawn with
+ * three lips and no one `tergiteCrown` call knew all of them (one series
+ * since #2027, and the hull still supplies both).
  * ------------------------------------------------------------------------ */
 
 /**
@@ -1663,8 +1666,8 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
  * past the edge and reads as a spike in plan, which is the navy's tell on
  * a hull whose back is a rack. `spines` is `[{ side, x, y, length }]`,
  * each at its own signed side — port −z (#642) — and a mirrored pair is
- * refused: "spines off the shield's rim at different stations each side"
- * (docs/asset-prompts-3d.md, the Thurible block).
+ * refused: "spines off the rims of the last two plates at different
+ * stations each side" (docs/asset-prompts-3d.md, the Thurible block).
  */
 export function rimSpines(root, black, opts) {
   const { rim, spines, r = 0.9, rake = -0.25, cant = 1.0, sink = 0.8, facets = 5 } = opts;
@@ -1704,9 +1707,10 @@ export function rimSpines(root, black, opts) {
  * Beside `plateEdgePhotophores`, which is the Dredge's rule: that rank is
  * a fraction of each *plate*, at a fixed fraction of the plate's height,
  * and is right on a series of near-equal plates that overlap by a third.
- * On the Thurible's shield the two plates overlap by two thirds and a rank
- * on each collides with the other's, and a fixed `y` on a dome 27 m across
- * is under the shell at one station and a metre above it at the next —
+ * On the Thurible's shield as #785 drew it the two plates overlapped by two
+ * thirds and a rank on each collided with the other's, and a fixed `y` on a
+ * dome 27 m across was under the shell at one station and a metre above it
+ * at the next —
  * so the rank here is along the hull rather than per plate, and the shell
  * is asked where it is (#785).
  *
