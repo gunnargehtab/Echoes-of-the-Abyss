@@ -1014,7 +1014,7 @@ lit ports — this is a loud ship and it looks it.
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
 hull, 95 m, born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy
-segmented pressure carapace: a head and four shell plates behind it,
+segmented pressure carapace: a head plate and four shell plates behind it,
 overlapping, a waist at every join, then a jointed tail of three segments
 drawn down to a telson fan of three blades; a rostrum on the keel with one
 barb off its starboard edge and none to port, and two unequal eyes on the

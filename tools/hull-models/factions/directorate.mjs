@@ -3591,7 +3591,7 @@ export function aimedSpikes(root, { spike: spikeMat, tip: tipMat }, { spikes: li
  * length back along its own axis from the knee, so its root meets the
  * femur's end and its fold is the file's. The rule moves each claw 1.5 to
  * 1.8 m, and all seven lie under the belly, where the file folded them
- * (hulls/abyssal-submersible-directorate.mjs, the header).
+ * (the header of hulls/abyssal-submersible-directorate.mjs at `634d0b65`).
  */
 export function walkingLimbs(root, { chitin, red }, opts) {
   const {
