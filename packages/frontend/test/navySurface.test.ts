@@ -362,9 +362,10 @@ describe("a navy's surface on a roster model", () => {
     assert.equal(count(high), count(low), 'a frame split a material into two draws');
   });
 
-  it("finds the Corvette's six fins and none of the Drifter's vanes", async () => {
-    // The Corvette's membranes are all leaves, 3.5 to 4.6 depths long: the
-    // dorsal blade #1844 names, two pectorals, the keel blade, two flukes.
+  it("finds the Corvette's three blades and none of the Drifter's vanes", async () => {
+    // Three of the Corvette's four membranes are leaves: two pectorals 2.45
+    // depths long and the dorsal blade #1844 names, 2.97. Its fan fluke is
+    // 1.75, as wide as it is long, and keeps the model's frame (#2028).
     const corvette = buildTemplate(
       await committed(UnitKind.Corvette),
       KEY,
@@ -374,8 +375,8 @@ describe("a navy's surface on a roster model", () => {
     ).root;
     const fins = framesOf(corvette, 'algae_membrane');
     assert.ok(fins);
-    assert.equal(fins.size, 6);
-    assert.ok(!fins.has('0.0000 0.0000 0.0000 1.0000'));
+    assert.equal(fins.size, 4);
+    assert.ok(fins.has('0.0000 0.0000 0.0000 1.0000'));
     // The Drifter's are trim vanes rooted along their length, a round drive
     // fluke and four bay valves: square to the keel is right for each.
     const drifter = buildTemplate(
@@ -386,9 +387,10 @@ describe("a navy's surface on a roster model", () => {
       true
     ).root;
     assert.deepEqual([...framesOf(drifter, 'algae_membrane')!], ['0.0000 0.0000 0.0000 1.0000']);
-    // The rule's two neighbours, so a table that moves it says what moved:
-    // the Chorister's flukes are 2.49 depths long and blades, the Spinner's
-    // 2.24 and not. Each hull's other membranes are squatter still.
+    // The rule's neighbours, so a table that moves it says what moved: the
+    // Corvette's pectorals above are the nearest blades at 2.45, then the
+    // Chorister's flukes at 2.49, and the Spinner's at 2.24 are not blades.
+    // The Chorister's and the Spinner's other membranes are squatter still.
     const blades = async (unit: UnitKind) => {
       const key = { unit, faction: Faction.Pelagia };
       const root = buildTemplate(await committed(unit), key, 'standard', ACTIVE_PALETTE, true).root;

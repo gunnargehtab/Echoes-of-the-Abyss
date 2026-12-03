@@ -68,10 +68,10 @@
  *   vertex to vertex — 61.2 m by the box measure the intake takes, which
  *   the rolled lobes' axis-aligned boxes overstate — against the Sower's
  *   `bloom_bed` at 51.2 m, the Harvester at 51.9 and the Commune Cruiser's
- *   body at 42. The block first said "the widest Commune hull" and that is
- *   false as a reader will read it: `cruiser-pelagia.glb` spans 71.1 m, 13
- *   m more than this, and every metre of it past 42 is the two pectoral
- *   fins spread off the hull. The claim that survives measurement is the
+ *   body at 40 (42 before #2028). The block first said "the widest Commune
+ *   hull" and that is false as a reader will read it: `cruiser-pelagia.glb`
+ *   spans 79.1 m, 21 m more than this (71.1 m and 13 m then), and every
+ *   metre of it past the body is the two pectoral fins spread off the hull. The claim that survives measurement is the
  *   one about bodies, so the block now says so (#787 review). In unit space
  *   this bed is 0.55 of the length, where the hand-drawn outline it
  *   replaces drew 0.56.

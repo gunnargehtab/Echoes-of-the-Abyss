@@ -162,7 +162,7 @@ hadron.prism(root, shadow, {
 // but not the same triangles: the rotation cuts the four side quads along the
 // other diagonal and winds them the other way, which moves the normal map on
 // every facet (#588 review, F1). `drawn` carries a mirrored scale as
-// `tail_fluke_lower` on the Commune's scout already does.
+// `tail_fluke_lower` on the Commune's scout did until #2028 rebuilt it.
 hadron.prism(root, crystal, {
   name: 'drive_prism',
   fore: 0.14,

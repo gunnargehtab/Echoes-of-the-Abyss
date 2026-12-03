@@ -103,7 +103,9 @@ const TAU = 2 * Math.PI;
  *   paddle and fluke is a `membranes` extrusion, 0.028 to 0.035 units thick
  *   with both caps, so one side shows no hole (#878 is the open-sheet
  *   case). The fourteen others were single-sided already, so the value the
- *   hulls carry is also the one the geometry needs.
+ *   hulls carry is also the one the geometry needs. The three #2028
+ *   rebuilt — the Scout, the Corvette and the Cruiser — carry `leafFin`
+ *   and `tailFluke` plates instead, 0.3 to 0.6 m thick and closed alike.
  * - `bio_light` sits on the navy's near-black base, #0A1A08 at 0.4 rough
  *   (kit.mjs `lamp`). Those four carried the token as its own base,
  *   #8FE36B at 0.35, which made a lamp's *base* the brightest colour on the
@@ -122,8 +124,9 @@ const TAU = 2 * Math.PI;
  *   hull base, each file's strength kept — the Veil carries it at 2.2 on
  *   the breathing lines and the crown's vein ring and 0.9 on the stalk
  *   tips and the other three rings (the rings lit again by #893), the
- *   Cruiser at 1.6 on the buds and 1.5 on the lit rings and flank veins:
- *   one fixture at two loudnesses in one file.
+ *   Cruiser at 1.6 on the buds and 1.5 on its growth layers' vein rings
+ *   (the lit rings and flank veins, before #2028 rebuilt it): one fixture
+ *   at two loudnesses in one file.
  * - `algae_hull` is a structure name on no hull. The Bastion, the Foundry
  *   and the Refinery carry the algae token #1FA67A at 0.08 and 0.6; the
  *   Sentinel Turret carried #14664C at 0.62, a shade the docs do not name.
@@ -474,11 +477,12 @@ export const SURFACE = {
  * come to 181k at a ceiling of 24, 127k at 18 and 107k at 16 (Block 2c,
  * "What the rule costs"); the structures alone, 35k today, are 110k at 24
  * and 62k at 16. No sections: nothing grown is a prism, and a quill is a
- * thorn cut on the floor. The rule does not reach a table: the four ported scouts'
- * `grownBody` orbs are their exports' own vertices, and re-cutting one is a
- * different hull (`grownBody`), so they are named by the measure and left;
- * the Bower's is a formula in the kit's frame and regenerates at the rule's
- * count.
+ * thorn cut on the floor. The rule does not reach a table: the Harvester's
+ * `grownBody` orb is its export's own vertices, and re-cutting it is a
+ * different hull (`grownBody`), so it is named by the measure and left — as
+ * the Light Scout's, the Corvette's and the Cruiser's were until #2028
+ * rebuilt those three on `podBody`, at the rule; the Bower's is a formula
+ * in the kit's frame and regenerates at the rule's count.
  *
  * Panels: a Commune hull is few, large parts — a leaf is one plate, a pod one
  * orb, a fin one membrane — so its median part from above is bigger than its
@@ -646,11 +650,11 @@ const ridgeProfile = ({ crown, shoulder, halfWidth }) => [
  * and every gate downstream counts it as a part that agrees (#646). So it
  * refuses rather than lathing it.
  */
-const ridgeRing = ({ crown, shoulder, halfWidth, facets }) => {
+const ridgeRing = ({ crown, shoulder, halfWidth, facets, phase = 0 }) => {
   for (const [k, v] of Object.entries({ crown, shoulder, halfWidth, facets }))
     if (!Number.isFinite(v))
       throw new Error(`ridgeRing: ${k} is ${v} — a ridge is crown, shoulder, halfWidth, facets`);
-  return loft(ridgeProfile({ crown, shoulder, halfWidth }), facets);
+  return loft(ridgeProfile({ crown, shoulder, halfWidth }), facets, phase);
 };
 
 /**
@@ -658,8 +662,8 @@ const ridgeRing = ({ crown, shoulder, halfWidth, facets }) => {
  * of `rule` for the ridge as `placement` presses it — `{ scale }` the
  * squash the ring takes with its body.
  */
-const ruledRidge = (rule, ridge, placement) =>
-  ridgeRing({ ...ridge, facets: rule.lathe(ridgeProfile(ridge), placement) });
+const ruledRidge = (rule, ridge, placement, phase = 0) =>
+  ridgeRing({ ...ridge, phase, facets: rule.lathe(ridgeProfile(ridge), placement, phase) });
 
 /** A script still handing over a count the rule now gives is told so, not ignored (#919). */
 function noCount(what, opts, ...keys) {
@@ -716,6 +720,13 @@ function refuseMirror(what, items, key) {
  * rounding moves its ±24 m rings two centimetres and closes its ends to a
  * point where the export leaves them 0.2 m open; a port passes the stations
  * as the binary carries them (#639).
+ *
+ * `phase` is where the section's first seam sits (kit.mjs `loft`): at 0 a
+ * vertex lies on +z, and on an odd count a flat faces −z, so the body is
+ * 1 % of its beam wider to starboard than to port and its centre is off the
+ * keel — the Light Scout's fifteen-sided body was 3.50 m to starboard and
+ * 3.42 m to port. At −π/2 a vertex lies on the crown instead and the
+ * section is the same either side of the keel, on any count.
  */
 export function podBody(root, mat, opts) {
   const {
@@ -728,7 +739,7 @@ export function podBody(root, mat, opts) {
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
-  const { profile } = opts;
+  const { profile, phase = 0 } = opts;
   const L = bow - stern;
   const at = (t) => stern + L * t;
   const stations = profile ?? [
@@ -746,7 +757,7 @@ export function podBody(root, mat, opts) {
   return add(
     root,
     name,
-    loft(stations, rule.lathe(stations, { scale })),
+    loft(stations, rule.lathe(stations, { scale }, phase), phase),
     mat,
     [0, 0, 0],
     [0, 0, 0],
@@ -769,10 +780,12 @@ export function podBody(root, mat, opts) {
  * optional, and the torus this builder first drew is gone with it: every
  * ring on every approved Commune hull is a ridge, so a torus here was a
  * default no model has and only the caller's `ring` kept out of the file.
+ * `phase` is `podBody`'s: −π/2 puts a vertex of every ring on the crown, so
+ * a ring the rule cuts on an odd count is the same either side of the keel.
  */
 export function growthRings(root, mat, opts) {
   const { stations, squash = 0.72, tube = 0.9, wobble = 0, name = 'growth_ring', ring } = opts;
-  const { cut: rule = METRE } = opts;
+  const { cut: rule = METRE, phase = 0 } = opts;
   noCount(name, ring, 'facets');
   const scale = [1, squash, 1];
   stations.forEach(([x, r], i) =>
@@ -782,7 +795,8 @@ export function growthRings(root, mat, opts) {
       ruledRidge(
         rule,
         { crown: r + tube, shoulder: r + tube - ring.rise, halfWidth: ring.halfWidth ?? tube },
-        { scale }
+        { scale },
+        phase
       ),
       mat,
       [x, 0, 0],
@@ -2739,14 +2753,20 @@ export function silos(root, mats, opts) {
  * a feeler curling forward to its light, five leaf membranes and the five
  * lamps that are its whole resting light. The builders take the approved
  * export's own numbers (kit.mjs `drawn`) and are named for what the export
- * named them; hulls/light-scout-pelagia.mjs is their first consumer and
- * states the scale decision the other shared kinds follow.
+ * named them; hulls/light-scout-pelagia.mjs was their first consumer.
+ *
+ * That hull, the Corvette and the Cruiser have since been rebuilt to
+ * docs/factions.md "Silhouette law" (#2028) from the vocabulary at the foot
+ * of this file, and call nothing here but `seedLauncher` and `lightBuds`.
+ * What is left under this heading and the next serves the Harvester, the
+ * Submersible and the Chorister, and the hulls that borrowed a builder.
  * ------------------------------------------------------------------------ */
 
 /**
  * A grown body: a low-facet orb whose every vertex the approved export
- * pushed by hand — the one part of the four scouts that is a table rather
- * than a construction. `buffer` is the export's own local buffer, its unique
+ * pushed by hand — the one part of a ported scout that is a table rather
+ * than a construction (four of them until #2028 rebuilt three; the
+ * Harvester's is the one left). `buffer` is the export's own local buffer, its unique
  * points in row order: the top pole, each ring from the top down, the bottom
  * pole. The orb's squash and station come from its node like any other
  * part's. The displacement is partly formulaic — every station is scaled by
@@ -2756,8 +2776,8 @@ export function silos(root, mats, opts) {
  * decimals, and a formula that nearly fit it would be a different hull.
  *
  * `frame` is which way the buffer is read. The default is the scouts' —
- * `zLong`, the export's own frame, yawed onto +X by `part` — because those
- * four files are ports and their tables are the binaries'. A hull *built*
+ * `zLong`, the export's own frame, yawed onto +X by `part` — because a
+ * ported file's table is its binary's. A hull *built*
  * this way has no binary to transcribe and may generate its buffer by
  * formula, in which case it authors it in the kit's frame and passes
  * `xLong`, so the points read bow-on-+X as the script's other stations do
@@ -2774,9 +2794,9 @@ export function grownBody(root, mat, opts) {
  * points in place of its vertices. Exported so a hull that generates its
  * buffer by formula can ask the rule for the counts to generate it at
  * (`cut.settle`, #919) — the Bower's bed, hulls/bower.mjs — since the rule
- * reads a table's rings as it reads any orb's, by the chords it draws. The
- * four ported scouts' tables keep their exports' counts and are named by
- * the measure, as Block 2c says.
+ * reads a table's rings as it reads any orb's, by the chords it draws. A
+ * ported table keeps its export's counts and is named by the measure, as
+ * Block 2c says.
  */
 export function grownBodyGeometry([w, h], buffer, name = 'hull') {
   if (buffer.length !== (h - 1) * w + 2)
@@ -2822,7 +2842,8 @@ export function lobe(root, mat, { name = 'ballast_lobe', cut: rule = METRE, ...p
  * turned. One-based, as the export numbers them. `growthRings` above is the
  * Spinner's rule, a wobble from the index; this takes each ring's own.
  *
- * `lit` lights every ring the Cruiser's way (hulls/cruiser-pelagia.mjs): a
+ * `lit` lights every ring the way the Cruiser's export did, and has had no
+ * caller since #2028 rebuilt that hull on `mantle`'s vein rings: a
  * thinner torus of `lit.tube` in `lit.mat` rides each ring at the same
  * station and lean, named `lit.name` with the ring's number and exported
  * straight after it, scaled by the ring's own `vein` — a shade wider than
@@ -2919,9 +2940,10 @@ export function stalk(root, mat, opts) {
 }
 
 /**
- * Light buds: the scout's lamps, orbs in `bio_light` at `[name, r,
- * placement]` — a feeler tip, two flank marks, a throat and a tail. Five,
- * and that is the resting light of the quietest hull in the roster.
+ * Light buds: a hull's lamps, orbs in `bio_light` at `[name, r,
+ * placement]`. The Light Scout's are a bow mark, a tail mark and one on
+ * its larger fin: three, its block's "navigation marks only" (five on the
+ * export, before #2028).
  */
 export function lightBuds(root, light, opts) {
   const { buds, cut: rule = METRE } = opts;
@@ -2952,16 +2974,18 @@ const rested = (root, r, placement) =>
  * Z like the scout and built through kit.mjs `drawn` and `part` like it —
  * and the Abyssal Submersible and the Chorister, which the same pass and an
  * earlier one drew along X, so their builders take the export's numbers
- * verbatim and yaw nothing. hulls/corvette-pelagia.mjs, harvester-,
- * cruiser-, abyssal-submersible- and chorister-pelagia.mjs are the
- * consumers, and each states where its export is odd.
+ * verbatim and yaw nothing. hulls/harvester-, abyssal-submersible- and
+ * chorister-pelagia.mjs are the consumers, and each states where its export
+ * is odd; the Corvette and the Cruiser were until #2028 rebuilt them, and
+ * keep `seedLauncher` alone.
  * ------------------------------------------------------------------------ */
 
 /**
  * A point of glow inside the hull: the `KHR_lights_punctual` point light
- * the r184 exports carry beside their lamps — two on the Corvette and the
- * Harvester, three on the Cruiser, two named ones on the Submersible — at
- * the export's own colour, intensity and range. Neither the bake nor the
+ * the r184 exports carry beside their lamps — two on the Harvester, two
+ * named ones on the Submersible, and two and three on the Corvette and the
+ * Cruiser until #2028 rebuilt them without — at the export's own colour,
+ * intensity and range. Neither the bake nor the
  * kit's audit ever sees one (hull-intake's page.html renders every pass
  * unlit; `lightAudit` and `check.mjs` read meshes), and the conn view loads
  * it with the file, so a port carries the file's and chooses none. `at` is
@@ -3046,59 +3070,6 @@ export function intakeScoop(root, mat, opts) {
     mat,
     { at, rot, scale }
   );
-}
-
-/**
- * Veins along a body — the Cruiser's four, "living bioluminescent veins"
- * drawn the length of the hull (hulls/cruiser-pelagia.mjs): each a tube of
- * `steps` along a centripetal Catmull-Rom through `knots` stations at even
- * intervals of the body's half-length from `from` to `to`, every station on
- * the ellipsoid `lift` times the hull's own scale, round the length axis at
- * an angle of base + 0.3·sin(2.6·z' + phase) — one slow wave down the
- * flank, each vein's own base and phase. The rule is the export's, recovered
- * to the float from all eighty-four stations; the constants are the file's
- * and not a choice here.
- */
-export function hullVeins(root, mat, opts) {
-  const { hull, lift = 1.1, knots = 21, steps = 56, r = 0.03, veins, cut: rule = METRE } = opts;
-  noCount('hull vein', opts, 'facets');
-  const [sx, sy, sz] = hull;
-  veins.forEach(({ name, from, to, base, phase }) => {
-    const through = [];
-    for (let k = 0; k < knots; k++) {
-      const z = from + ((to - from) * k) / (knots - 1);
-      const a = base + 0.3 * Math.sin(2.6 * z + phase);
-      const rr = lift * Math.sqrt(1 - z * z);
-      through.push([sx * rr * Math.cos(a), sy * rr * Math.sin(a), sz * z]);
-    }
-    feeler(root, mat, { name, through: through.map((p) => drawn(p).at), r, steps, cut: rule });
-  });
-}
-
-/**
- * Hydrophone masts — "fixed hydrophone masts", grown: a tube of `steps`
- * along a centripetal Catmull-Rom through `knots` stations from the back at
- * `from` aft to `to`, rising as y + 0.9t − 0.25t² and swaying across as
- * x + 0.25·sin(phase)·t + 0.08·sin(4t + phase), with a lit bud at its tip
- * — the Cruiser's two, exported mast then tip (hulls/cruiser-pelagia.mjs).
- * The rule is the export's, recovered to the float from both masts.
- */
-export function hydrophoneMasts(root, { mast, tip }, opts) {
-  const { masts, knots = 7, steps = 24, r = 0.035, tipR = 0.05, cut: rule = METRE } = opts;
-  noCount('hydrophone mast', opts, 'facets');
-  masts.forEach(({ name, x, phase, y, from, to }) => {
-    const through = [];
-    for (let k = 0; k < knots; k++) {
-      const t = k / (knots - 1);
-      through.push([
-        x + 0.25 * Math.sin(phase) * t + 0.08 * Math.sin(4 * t + phase),
-        y + 0.9 * t - 0.25 * t * t,
-        from + (to - from) * t,
-      ]);
-    }
-    feeler(root, mast, { name, through: through.map((p) => drawn(p).at), r, steps, cut: rule });
-    lightBuds(root, tip, { buds: [[`${name}_tip`, tipR, drawn(through[knots - 1])]], cut: rule });
-  });
 }
 
 /**
@@ -5732,4 +5703,586 @@ export function backThorns(root, ridge, opts) {
   placed.forEach(({ through }, i) =>
     add(root, `back_thorn_${i}`, taperedStem(through, steps, r, rule.tube(r[0])), ridge)
   );
+}
+
+/* --------------------------------------------------------------------------
+ * The silhouette law's vocabulary (#2028, off #2023): one smooth body, a
+ * leaf on a stalk, a fluke lying flat, growth layers inside an outline,
+ * a tail whip, and a mast standing on the back.
+ *
+ * docs/factions.md "The Commune: one smooth body, and what trails from it"
+ * is the brief, and tools/hull-models/plans.mjs the measure. The Light
+ * Scout, the Corvette and the Cruiser were the first three hulls rebuilt
+ * to it (hulls/light-scout-pelagia.mjs, corvette-pelagia.mjs,
+ * cruiser-pelagia.mjs); the navy's other pod hulls follow on the same
+ * builders. X-long in the kit's frame, metres, yawing nothing: nothing here
+ * answers to a binary. Three things the measure asks of a part built here,
+ * which a number passed in can break with nothing looking wrong:
+ *
+ * - **A stalk is thinner than 3 % of the hull's length**, bevel included.
+ *   The measure strips parts that thin before it reads the body's beam
+ *   (plans.mjs `bodyOf`), so a fin on a stalk is no part of the body, and a
+ *   fin rooted thick aft of the widest station is a second bulge with a
+ *   waist ahead of it.
+ * - **A part drawn in plan is laid unturned or turned about the keel's own
+ *   axis alone.** The bake and `metreTrue` measure a model by each part's
+ *   box through its node (kit.mjs `metreTrue`), and a blade yawed on its
+ *   node overhangs its own vertices; a roll about x leaves a part's length
+ *   its own.
+ * - **A plate's bevel stands proud of its outline** (kit.mjs `plate`), and
+ *   at a pointed tip by more than the bevel, the miter of two edges that
+ *   meet sharply. `leafFin` and `tailFluke` cut the plate and then fit it:
+ *   the station a caller names for a tip or a stern is where the part's
+ *   own box ends, so a hull drawn to its length is that long.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A body's `[x, r]` stations faired through a few `knots`, stern first:
+ * `per` stations to each span between two knots, on a monotone cubic
+ * (Fritsch and Carlson's), so the profile passes through every knot and
+ * never swells or pinches between two — a waist nobody drew is the one
+ * thing a Commune outline must not carry (docs/factions.md, the Commune's
+ * first rule). The result is what `podBody` takes as `profile`, and what
+ * `radiusAt` reads.
+ */
+export function fairedProfile(knots, per = 4) {
+  const n = knots.length;
+  const h = [];
+  const d = [];
+  for (let i = 0; i + 1 < n; i++) {
+    h.push(knots[i + 1][0] - knots[i][0]);
+    if (h[i] <= 0) throw new Error('fairedProfile: knots run stern first, x rising');
+    d.push((knots[i + 1][1] - knots[i][1]) / h[i]);
+  }
+  const m = knots.map((_, i) => {
+    if (i === 0) return d[0];
+    if (i === n - 1) return d[n - 2];
+    if (d[i - 1] * d[i] <= 0) return 0;
+    // The harmonic mean, weighted by the spans: the monotone slope.
+    const w1 = 2 * h[i] + h[i - 1];
+    const w2 = h[i] + 2 * h[i - 1];
+    return (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+  });
+  const out = [];
+  for (let i = 0; i + 1 < n; i++)
+    for (let k = 0; k < per; k++) {
+      const t = k / per;
+      const [t2, t3] = [t * t, t * t * t];
+      out.push([
+        knots[i][0] + t * h[i],
+        (2 * t3 - 3 * t2 + 1) * knots[i][1] +
+          (t3 - 2 * t2 + t) * h[i] * m[i] +
+          (-2 * t3 + 3 * t2) * knots[i + 1][1] +
+          (t3 - t2) * h[i] * m[i + 1],
+      ]);
+    }
+  out.push([...knots[n - 1]]);
+  return out;
+}
+
+/** A profile's radius at `x`, between its stations: where a ring, a fin's root or a mark sits. */
+export function radiusAt(profile, x) {
+  if (x <= profile[0][0]) return profile[0][1];
+  for (let i = 1; i < profile.length; i++) {
+    const [x0, r0] = profile[i - 1];
+    const [x1, r1] = profile[i];
+    if (x <= x1) return r0 + ((r1 - r0) * (x - x0)) / (x1 - x0);
+  }
+  return profile[profile.length - 1][1];
+}
+
+/**
+ * A leaf's outline on a stalk, in its root's own frame: `[dx, dz]` points
+ * round the margin from the root's forward corner, out along the leading
+ * edge to the tip and back along the trailing edge. The midline is a
+ * quadratic curve from the root to `tip`, bowed `sweep` of its chord toward
+ * the leading side, so a leaf leaves the flank square and turns aft as it
+ * goes. Along it the blade is `stalk.width` across for the first
+ * `stalk.length` of the span, then swells to `width` at `at` of what is
+ * left and draws in to a point at the tip. `side` is +1 for a leaf whose
+ * leading side is toward +x when it runs out to +z (a starboard fin
+ * trailing aft) and −1 for its mirror.
+ */
+export function stalkedLeaf(opts) {
+  const { tip, width, at = 0.5, sweep = 0.14, stalk, side = 1, segments = 12 } = opts;
+  const [tx, tz] = tip;
+  const chord = Math.hypot(tx, tz);
+  // The leading side: the chord's normal on the bow's side of it.
+  const [nx, nz] = [(side * tz) / chord, (-side * tx) / chord];
+  const cx = tx / 2 + nx * sweep * chord;
+  const cz = tz / 2 + nz * sweep * chord;
+  const k = Math.log(0.5) / Math.log(at);
+  const half = (t) => {
+    if (t <= stalk.length) return stalk.width / 2;
+    const u = (t - stalk.length) / (1 - stalk.length);
+    return (stalk.width / 2) * (1 - u) ** 2 + (width / 2) * Math.sin(Math.PI * u ** k) ** 0.85;
+  };
+  const lead = [];
+  const trail = [];
+  for (let i = 0; i <= segments; i++) {
+    // Stations crowd toward the tip, where the margin turns fastest.
+    const t = 1 - (1 - i / segments) ** 1.25;
+    const a = 1 - t;
+    const px = 2 * a * t * cx + t * t * tx;
+    const pz = 2 * a * t * cz + t * t * tz;
+    let gx = 2 * a * cx + 2 * t * (tx - cx);
+    let gz = 2 * a * cz + 2 * t * (tz - cz);
+    const g = Math.hypot(gx, gz);
+    [gx, gz] = [gx / g, gz / g];
+    const w = half(t);
+    lead.push([px + side * gz * w, pz - side * gx * w]);
+    if (i < segments) trail.push([px - side * gz * w, pz + side * gx * w]);
+  }
+  return {
+    outline: [...lead, ...trail.reverse()],
+    mid: (t) => {
+      const a = 1 - t;
+      return [2 * a * t * cx + t * t * tx, 2 * a * t * cz + t * t * tz];
+    },
+  };
+}
+
+/**
+ * A leaf fin on a narrow stalk — "a few large fins or leaves trailing aft
+ * with open water between them and the body" (the Pelagia FACTION block):
+ * one `stalkedLeaf` blade laid flat from `root`, a station just inside the
+ * skin, out and aft to `tip`, `[x, z]` in the hull's frame, `t` between its
+ * faces and bevelled `bevel` like every soft-edged plate in the navy. The
+ * side is the sign of `tip`'s z less the root's, so a fin is placed one
+ * flank at a time and a pair is two calls: "paired fins at one station,
+ * one of the pair the larger" is the caller's to keep, and the larger is
+ * its hull's accent. `dip` rolls the blade about the keel's axis at its
+ * root, tip down, as a pectoral hangs.
+ *
+ * `width` and `stalk.width` are the blade as the chart reads it, the
+ * bevel taken off the outline first, and so what the measure strips; the
+ * tip's station along the keel is the part's own end, to the millimetre,
+ * and its beam within a bevel (the section's header).
+ *
+ * `midrib` is the leaf's own vein: a tube of `r` along the midline from
+ * the root to `to` of the span, riding the top face `sink` under its
+ * crest, in the ridge finish — what makes the blade read as a leaf rather
+ * than a wing in the conn view, and a line of the darker value down a
+ * paler membrane from above. `<name>`, then `<name>_rib`.
+ */
+export function leafFin(root, { membrane, ridge }, opts) {
+  const {
+    name,
+    root: [x0, y0, z0],
+    tip: [tx, tz],
+    width,
+    at = 0.5,
+    sweep = 0.14,
+    stalk,
+    t = 0.4,
+    bevel = 0.15,
+    dip = 0,
+    midrib,
+    segments = 12,
+    cut: rule = METRE,
+  } = opts;
+  noCount(name, opts, 'facets');
+  const [dx, dz] = [tx - x0, tz - z0];
+  if (!dz) throw new Error(`${name}: a leaf that runs along the keel has no flank`);
+  if (stalk.width - 2 * bevel <= 0) throw new Error(`${name}: a stalk thinner than its bevel`);
+  const sgn = Math.sign(dz);
+  const leaf = stalkedLeaf({
+    tip: [dx, dz],
+    width: width - 2 * bevel,
+    at,
+    sweep,
+    stalk: { width: stalk.width - 2 * bevel, length: stalk.length },
+    side: sgn,
+    segments,
+  });
+  // Fitted (the section's header): the plate's box ends on the tip's own
+  // station along whichever way the leaf mostly runs.
+  const blade = plan(leaf.outline, t, bevel);
+  blade.computeBoundingBox();
+  const { min, max } = blade.boundingBox;
+  const along = Math.abs(dx) >= Math.abs(dz);
+  const far = along ? (dx < 0 ? min.x : max.x) : dz < 0 ? min.z : max.z;
+  const fit = (along ? dx : dz) / far;
+  blade.scale(fit, 1, fit);
+  const rot = [sgn * dip, 0, 0];
+  add(root, name, blade, membrane, [x0, y0, z0], rot);
+  if (midrib) {
+    const { r = 0.25, to = 0.86, sink = 0.08, steps = 10 } = midrib;
+    noCount(`${name}_rib`, midrib, 'facets');
+    const top = t / 2 + bevel - sink;
+    const through = [];
+    for (let i = 0; i <= 5; i++) {
+      const [px, pz] = leaf.mid((to * i) / 5);
+      through.push(new THREE.Vector3(px * fit, top, pz * fit));
+    }
+    const curve = new THREE.CatmullRomCurve3(through);
+    add(
+      root,
+      `${name}_rib`,
+      new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false),
+      ridge,
+      [x0, y0, z0],
+      rot
+    );
+  }
+}
+
+/**
+ * A pair of leaf fins — "symmetric as a fish is, accented by growth: paired
+ * fins sit at one station, one a side, and one of the pair is the larger"
+ * (docs/factions.md, the Commune's fourth rule). `larger` is the side that
+ * is, `s` or `p`, drawn by `leafFin` from `root`, `[x, y, |z|]`, to `tip`,
+ * `[x, |z|]`, at `width`, each beam given as a distance off the keel; the
+ * other is the same leaf from the same station across the keel, drawn to
+ * `ratio` of it about its own root, stalk and midrib alike. So the smaller
+ * fin's plan lies wholly inside the larger's mirrored across the keel, and
+ * the pair costs the mirror band the larger's margin and nothing else:
+ * drawn to 0.9, the Light Scout's pair reads 0.88, the Corvette's 0.94 and
+ * the Cruiser's 0.95 on `plans.mjs`.
+ * The larger fin is the accent its hull's header names.
+ * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
+ */
+export function finPair(root, mats, opts) {
+  const { name, larger = 's', ratio = 0.9, root: at, tip, width, stalk, midrib, ...rest } = opts;
+  if (!(ratio > 0 && ratio < 1)) throw new Error(`${name}: one of a pair is the larger`);
+  const [x0, y0, z0] = at;
+  bothSides((side, sgn) => {
+    const k = side === larger ? 1 : ratio;
+    leafFin(root, mats, {
+      ...rest,
+      name: `${name}_${side}`,
+      root: [x0, y0, sgn * z0],
+      tip: [x0 + k * (tip[0] - x0), sgn * (z0 + k * (tip[1] - z0))],
+      width: k * width,
+      stalk: { width: k * stalk.width, length: stalk.length },
+      midrib: midrib && { ...midrib, r: k * (midrib.r ?? 0.25) },
+    });
+  });
+}
+
+/**
+ * A tail fluke's outline, `[x, z]` in the hull's frame, symmetric about the
+ * keel: from the stock at `at`, `stock` across, each lobe's leading edge
+ * runs out and aft to its tip at `[tip, ±span / 2]`, and its trailing edge
+ * comes back to the keel at `cleft`. Two tails fall out of where those
+ * stand:
+ *
+ * - **A swallow tail**: the tips furthest aft and the cleft well forward
+ *   of them, so the plan forks and holds open water on the keel.
+ * - **A round fluke**: the cleft furthest aft and the tips forward of it,
+ *   so the trailing margin is one round and the plan a fan.
+ *
+ * `lead` and `trail` are how far each edge bows off its chord, as shares of
+ * the half-span: the leading edge always outboard, the trailing edge
+ * outboard for a round and inboard for a fork (negative). `segments` is the
+ * cut of each edge.
+ */
+export function flukeOutline(opts) {
+  const { at, tip, cleft, span, stock, lead = 0.3, trail = 0.3, segments = 6 } = opts;
+  const s = span / 2;
+  const edge = (a, c, b) => {
+    const out = [];
+    for (let i = 0; i <= segments; i++) {
+      const u = i / segments;
+      const v = 1 - u;
+      const on = (k) => v * v * a[k] + 2 * v * u * c[k] + u * u * b[k];
+      out.push([on(0), on(1)]);
+    }
+    return out;
+  };
+  const lobe = (sg) => {
+    const r0 = [at, (sg * stock) / 2];
+    const tp = [tip, sg * s];
+    const k = [cleft, 0];
+    const c1 = [(at + tip) / 2, sg * ((stock / 2 + s) / 2 + lead * s)];
+    const bow = (cleft < tip ? -1 : 1) * Math.abs(trail) * 0.4 * Math.abs(tip - cleft);
+    const c2 = [(tip + cleft) / 2 + bow, sg * (s / 2 + trail * s)];
+    return [...edge(r0, c1, tp), ...edge(tp, c2, k).slice(1)];
+  };
+  const starboard = lobe(1);
+  const port = lobe(-1).reverse();
+  // Starboard out and back to the keel, then port from the keel out and home.
+  return [...starboard, ...port.slice(1)];
+}
+
+/**
+ * The tail, lying flat — a swimming thing's fluke where `standingFluke`
+ * is a reed's: one membrane plate spanning the keel on `flukeOutline`,
+ * `t` between its faces and bevelled `bevel`, centred at `y`. One plate,
+ * since a drive is one muscle (`driveFluke`). `span` and `stock` are the
+ * part as cut, and it ends on the `tip` or the `cleft` a caller names,
+ * whichever is further aft (the section's header).
+ */
+export function tailFluke(root, membrane, opts) {
+  const { name = 'tail_fluke', y = 0, t = 0.4, bevel = 0.15, ...shape } = opts;
+  const outline = flukeOutline({
+    ...shape,
+    span: shape.span - 2 * bevel,
+    stock: shape.stock - 2 * bevel,
+  });
+  // Fitted (the section's header): stretched along the keel from its stock
+  // so its box ends on the stern the caller named.
+  const blade = plan(outline, t, bevel);
+  blade.computeBoundingBox();
+  const aft = Math.min(shape.tip, shape.cleft);
+  const fit = (aft - shape.at) / (blade.boundingBox.min.x - shape.at);
+  blade.translate(-shape.at, 0, 0).scale(fit, 1, 1).translate(shape.at, 0, 0);
+  add(root, name, blade, membrane, [0, y, 0]);
+}
+
+/**
+ * The height of a squashed lathe's back at `z` off its axis: the section
+ * `loft` cuts is a regular polygon of `facets` sides and circumradius `r`
+ * with a vertex on the beam (kit.mjs `loft`, phase 0), pressed to `squash`
+ * of its height, so the back between two vertices is a flat and stands
+ * under the ellipse a script would otherwise read it from — 0.12 m under
+ * it on the Cruiser's 40 m body. `-Infinity` outboard of the beam. What a
+ * mark, a launcher or a layer seated on a `podBody` asks.
+ */
+export function latheBack(r, squash, facets, z) {
+  const a = Math.abs(z);
+  if (!(a < r)) return -Infinity;
+  const step = TAU / facets;
+  for (let k = 0; k * step < Math.PI; k++) {
+    const [z0, z1] = [r * Math.cos(k * step), r * Math.cos((k + 1) * step)];
+    if (a > z0 || a < z1) continue;
+    const [y0, y1] = [r * Math.sin(k * step), r * Math.sin((k + 1) * step)];
+    return squash * (y0 + ((y1 - y0) * (z0 - a)) / (z0 - z1));
+  }
+  return squash * r * Math.sin(Math.floor(Math.PI / step) * step);
+}
+
+/**
+ * A leaf drawn smaller and laid on a back, for `mantle`: `profile` scaled
+ * about its bow, the bow put at station `bow`, and the scale found so that
+ * the leaf's two tips stand at one height on the keel line of `under`, the
+ * surface it will lie on. `lift` is that height less `sink`. So both tips
+ * are just under the skin they grew from and the layer rises out of it in
+ * a pointed leaf at either end; a copy laid at any other size has one tip
+ * buried deep, and surfaces where it is already metres wide, in a square
+ * end. Where the back never comes down to the bow's height the leaf runs
+ * to `aft`, the furthest astern it may. Returns `{ profile, lift, share }`.
+ */
+export function leafOn(profile, under, { bow, aft, sink = 0.1 }) {
+  const [x0, x1] = [profile[0][0], profile[profile.length - 1][0]];
+  const span = x1 - x0;
+  const level = under(bow, 0);
+  const over = (share) => under(bow - share * span, 0) - level;
+  let [a, b] = [0.05, (bow - aft) / span];
+  if (over(b) < 0)
+    for (let i = 0; i < 40; i++) {
+      const m = (a + b) / 2;
+      if (over(m) > 0) a = m;
+      else b = m;
+    }
+  const share = b;
+  return {
+    profile: profile.map(([x, r]) => [bow - share * (x1 - x), share * r]),
+    lift: Math.min(level, under(bow - share * span, 0)) - sink,
+    share,
+  };
+}
+
+/**
+ * A growth layer on a back — "large layered hull", grown: where a Block 3
+ * kind asks for layers or segments the Commune draws them "as growth rings
+ * inside a smooth outline, in value, not in the outline" (docs/factions.md,
+ * the Commune's first rule). One layer is a second, smaller body sunk in
+ * the back of the one under it: a squashed lathe of its own `profile`,
+ * `[x, r]` stern first, pressed to its own `squash` — fuller than what it
+ * lies on, so its crown stands proud — and lifted `lift`. Where its back
+ * rises out of the surface under it is a closed curve on that surface, a
+ * leaf inside the leaf, and that curve is the ring the chart reads: the
+ * layer in `skin`, a step in value from what is under it, and a `ring`, a
+ * vein swept round the curve, half sunk in both.
+ *
+ * `under(x, z)` is the surface the layer rises out of, as a height. The
+ * builder returns `{ back, rim, aft, fore }`: `back(x, z)` its own back
+ * the same way, so the next layer passes `(x, z) => Math.max(under(x, z),
+ * back(x, z))` and anything seated on the hull asks the outermost;
+ * `rim(x)` the beam at which it rises out of what is under it at a
+ * station, and `aft` and `fore` the stations where that curve crosses the
+ * keel, so a script can stand a launcher or a mark clear of a ring by
+ * asking where the ring is. All are read on the facets as cut
+ * (`latheBack`), so the curve is where the two meshes cross and not where
+ * two ellipses would.
+ *
+ * `ring` is `{ name, r, proud, stations }`: a closed tube of `r` through
+ * `stations` points a flank, its centre `proud` over the crossing, in the
+ * `vein` finish. A layer that nowhere stands out of what is under it is an
+ * error, not an empty part. `<name>`, then the ring's own name.
+ */
+export function mantle(root, { skin, vein: veinMat }, opts) {
+  const { name, profile, squash, lift = 0, under, ring, cut: rule = METRE } = opts;
+  noCount(name, opts, 'facets');
+  const scale = [1, squash, 1];
+  const facets = rule.lathe(profile, { scale });
+  add(root, name, loft(profile, facets), skin, [0, lift, 0], [0, 0, 0], scale);
+  const [x0, x1] = [profile[0][0], profile[profile.length - 1][0]];
+  const back = (x, z) =>
+    x < x0 || x > x1 ? -Infinity : lift + latheBack(radiusAt(profile, x), squash, facets, z);
+  const proud = (x, z) => back(x, z) - under(x, z);
+  // The layer's ends on the keel: the first and last stations of a fine
+  // walk where its crown is over what is under it, each then bisected.
+  const N = 400;
+  const xs = Array.from({ length: N + 1 }, (_, i) => x0 + ((x1 - x0) * i) / N);
+  const out = xs.filter((x) => proud(x, 0) > 0);
+  if (!out.length) throw new Error(`${name}: the layer nowhere stands out of what it lies on`);
+  const end = (inside, outside) => {
+    let [a, b] = [inside, outside];
+    for (let i = 0; i < 40; i++) {
+      const m = (a + b) / 2;
+      if (proud(m, 0) > 0) a = m;
+      else b = m;
+    }
+    return a;
+  };
+  const dx = (x1 - x0) / N;
+  const aft = end(out[0], out[0] - dx);
+  const fore = end(out[out.length - 1], out[out.length - 1] + dx);
+  // The crossing at a station: the beam at which the layer's back meets
+  // the surface under it, between the keel and the layer's own edge.
+  const rim = (x) => {
+    if (x <= aft || x >= fore) return 0;
+    let [a, b] = [0, radiusAt(profile, x)];
+    for (let i = 0; i < 40; i++) {
+      const m = (a + b) / 2;
+      if (proud(x, m) > 0) a = m;
+      else b = m;
+    }
+    return a;
+  };
+  if (!ring) return { back, rim, aft, fore };
+  const { r = 0.3, proud: stand = r / 3, stations = 20, steps = 96 } = ring;
+  noCount(ring.name, ring, 'facets');
+  const flank = [];
+  for (let i = 1; i < stations; i++) {
+    // Stations crowd toward both ends, where the curve turns across the keel.
+    const u = (1 - Math.cos((Math.PI * i) / stations)) / 2;
+    const x = aft + (fore - aft) * u;
+    flank.push([x, rim(x)]);
+  }
+  const at = ([x, z]) => new THREE.Vector3(x, under(x, z) + stand, z);
+  const loop = [
+    at([aft, 0]),
+    ...flank.map(at),
+    at([fore, 0]),
+    ...flank
+      .slice()
+      .reverse()
+      .map(([x, z]) => at([x, -z])),
+  ];
+  const curve = new THREE.CatmullRomCurve3(loop, true, 'centripetal');
+  add(root, ring.name, new THREE.TubeGeometry(curve, steps, r, rule.tube(r), true), veinMat);
+  return { back, rim, aft, fore };
+}
+
+/**
+ * A tail whip — the leaf's own stalk drawn out astern, with two strands of
+ * it grown twined round it: one prong on the keel, tapering to a point,
+ * where a fish carries a fluke. `profile` is the stalk's `[x, r]` stations
+ * stern first, lathed and pressed to `squash` like any body here
+ * (`podBody`, whose `phase` it takes), in `stalk`; its forward end is drawn
+ * inside the hull it grows from.
+ *
+ * `lines` are the strands wound round it, each `{ name, from, to, phase,
+ * turns }`: a tube of `r` on a helix about the keel from station `from`
+ * aft to `to`, its centre `stand` over the stalk's skin all the way, so it
+ * draws in as the stalk does; `turns` round the stalk over its own run,
+ * starting at `phase` (0 on the crown, a quarter turn to starboard at
+ * π/2). Each ends in a bud of `tipR` in `tip`, seated on the stalk's crown
+ * at the strand's last station. Two strands a half turn apart are a twine.
+ * They are the stalk's own dressing and its stern lights, and no sensor: a
+ * hull's hydrophones stand on its back (`hydrophoneMast`).
+ *
+ * `<name>`, then for each line `<line>` and `<line>_tip`.
+ */
+export function twinedWhip(root, { stalk, line, tip }, opts) {
+  const {
+    name = 'tail_whip',
+    profile,
+    squash = 0.6,
+    lines = [],
+    r = 0.3,
+    cut: rule = METRE,
+  } = opts;
+  const { stand = r / 3, tipR = 0.5, steps = 48, phase = 0 } = opts;
+  podBody(root, stalk, { name, profile, squash, phase, cut: rule });
+  lines.forEach(({ name: strand, from, to, phase: start = 0, turns = 2 }) => {
+    noCount(strand, opts, 'facets');
+    const through = [];
+    const N = Math.max(8, Math.ceil(turns * 10));
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const x = from + (to - from) * u;
+      const rho = radiusAt(profile, x) + stand;
+      const a = start + TAU * turns * u;
+      through.push(new THREE.Vector3(x, squash * rho * Math.cos(a), rho * Math.sin(a)));
+    }
+    const curve = new THREE.CatmullRomCurve3(through, false, 'centripetal');
+    add(root, strand, new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false), line);
+    lightBuds(root, tip, {
+      cut: rule,
+      buds: [
+        [`${strand}_tip`, tipR, { at: [to, squash * radiusAt(profile, to) + tipR, 0], on: name }],
+      ],
+    });
+  });
+}
+
+/**
+ * A hydrophone mast — "fixed hydrophone masts", grown: one jointed stalk
+ * standing on a back. A lathe along its own axis from a flared foot sunk
+ * `sink` into the skin under it, drawing in from `r[0]` over the foot to
+ * `r[1]` at `height`, and raked `rake` radians aft of upright, so its tip
+ * is aft of its root as every grown part's is. At each of `nodes` (shares
+ * of the height) it carries a joint, as a reed does: a bead in `joint`,
+ * `swell` times the stalk's radius there, its pole on the stalk's axis and
+ * pressed to `press` of that along it, so it is round about the stalk. A bud of `tipR` in `tip` closes its top: the
+ * hydrophone. `at` is where the stalk's axis leaves the skin. One vertex
+ * of the stalk's section faces the bow and the section is the same either
+ * side of the keel (`podBody` `phase`).
+ *
+ * From above it is a dot inside the outline: no fin, leaf or frond, so it
+ * costs a plan nothing, and it stands where the conn camera looks. Lit
+ * joints and a lit tip are a line of lights standing on the back, which
+ * is what says mast from a camera looking down.
+ *
+ * `<name>`, `<name>_joint_<n>` from the foot up, and `<name>_tip`.
+ */
+export function hydrophoneMast(root, { stalk, joint, tip }, opts) {
+  const { name, at, height, r = [0.75, 0.3], rake = 0.12, cut: rule = METRE } = opts;
+  const { nodes = [0.4, 0.72], swell = 1.8, press = 0.6, sink = 0.8, tipR = 0.65 } = opts;
+  noCount(name, opts, 'facets');
+  const [r0, r1] = r;
+  const taper = (s) => r0 + ((r1 - r0) * s) / height;
+  const stations = [
+    [-sink, 1.7 * r0],
+    [0.06 * height, taper(0.06 * height)],
+    [height, r1],
+  ];
+  const rot = [0, 0, Math.PI / 2 + rake];
+  const phase = Math.PI / 2;
+  add(root, name, loft(stations, rule.lathe(stations, { rot }, phase), phase), stalk, at, rot);
+  const [x, y, z] = at;
+  const along = (s) => [x - s * Math.sin(rake), y + s * Math.cos(rake), z];
+  // A bead's pole is the stalk's axis: an orb's is its own y, so its node
+  // leans that with the stalk and presses along it, and the bead is round
+  // about the stalk. The half turn about y puts a vertex of it toward the
+  // bow, as the stalk's is.
+  const lean = [0, Math.PI, -rake];
+  nodes.forEach((share, i) => {
+    const bead = swell * taper(share * height);
+    const scale = [1, press, 1];
+    add(
+      root,
+      `${name}_joint_${i + 1}`,
+      new THREE.SphereGeometry(bead, ...rule.orb(bead, { rot: lean, scale })),
+      joint,
+      along(share * height),
+      lean,
+      scale
+    );
+  });
+  lightBuds(root, tip, { cut: rule, buds: [[`${name}_tip`, tipR, { at: along(height) }]] });
 }
