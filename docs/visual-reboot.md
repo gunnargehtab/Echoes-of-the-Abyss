@@ -55,7 +55,7 @@ lighting to both profiles; mission isolation now applies to surfaces, not that s
 
 | Subject | Existing asset and role | This increment |
 | --- | --- | --- |
-| Escort One through Four | Pelagia Light Scout; four struck, PR-2 hulls; SIG 6 idle / 12 cruise | Retain the hull as approved: then a segmented silhouette, fins, proportions and five navigation lamps. Give opaque cladding a restrained overlapping laminate surface, not industrial rivets. The [silhouette law](factions.md#silhouette-law) has since redrawn the hull as a smooth dart with two leaf fins, a swallow tail and three lamps ([#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028)); the laminate lies on the same four materials |
+| Escort One through Four | Pelagia Light Scout; four struck, PR-2 hulls; SIG 6 idle / 12 cruise | Retain the hull as approved: then a segmented silhouette, fins, proportions and five navigation lamps. Give opaque cladding a restrained overlapping laminate surface, not industrial rivets. The [silhouette law](factions.md#silhouette-law) has since redrawn the hull as a smooth dart with two leaf fins, a swallow tail and three lamps ([#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028)); the hull keeps its four materials, and the laminate lies on the three unlit ones |
 | Tender One and Two | Pelagia Harvester hulls, held until their authored releases; the court's freight | Retain the broader cargo silhouette and approved lamps. Use the same laminate family with the existing part and finish differences |
 | Court array | Borrowed Cantor; no approved Pelagia Cantor GLB exists | Keep the sanctioned baked sprite. Do not silently substitute another navy's structure or claim it is model-backed |
 
