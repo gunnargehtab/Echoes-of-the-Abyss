@@ -80,8 +80,8 @@
  *   The head's nose is at +32.1. Each wrist's foremost facet is at +46.2,
  *   14.1 m ahead of it and 1.3 m short of the bow; the starboard claw's
  *   point is 3.5 m ahead of the nose and the crusher's 1.3 m. As cut the
- *   two claws' points are 12.9 m apart, with the rostrum and its barb
- *   between them.
+ *   two claws' inner edges stand 12.9 m apart across the keel, with the
+ *   rostrum and its barb between them.
  * - **The head**, `tergite_7`, and **four carapace plates**, `tergite_6`
  *   to `tergite_3`, every one violet: orbs 17.4, 17.4, 18.1, 17.4 and
  *   14.7 m long, 22.5, 26.8, 28.3, 26.0 and 22.1 m across and 12.4, 14.8,
@@ -201,11 +201,11 @@
  *   "one claw is the crusher and the larger, as a lobster's is". This hull
  *   reaches with claws, so the port striker is the crusher, as the
  *   Corvette's and the Thurible's port claw is. The block gives "the
- *   larger" and no measure. Here the two limbs share a hip, an arm and an
- *   elbow, and the crusher's club is 1.7 times as thick at the wrist, its
+ *   larger" and no measure. Here the two limbs are alike to the elbow,
+ *   and the crusher's club is 1.7 times as thick at the wrist, its
  *   forearm 1.4 m the shorter, so that both wrists end at one station,
  *   and its claw 1.6 m the longer on radii 1.8 to 1.9 times the other's.
- *   At half a pixel a metre the port piece is 25 pixels of map and the
+ *   At half a pixel a metre the port piece is 25 floor pixels and the
  *   starboard 17. The limb rank stays matched pairs.
  * - **The barb is a second detail, and it is to starboard.** The rostrum
  *   is a noun of this block and a raider's ram, and one barb makes it a
