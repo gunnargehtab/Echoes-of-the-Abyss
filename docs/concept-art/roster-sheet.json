@@ -23,15 +23,15 @@
     }
   ],
   "maps": {
-    "packages/frontend/src/assets/hulls/maps/abyssal-submersible-albedo.png": "7ed48becdd12297145b13a35fe9eb5830d68fad26deff4415043752caaa5a22a",
+    "packages/frontend/src/assets/hulls/maps/abyssal-submersible-albedo.png": "7cfc6bc06cd11911611d2a0df3a6de5e5e57a5f53dd4b98045a52e546bc67824",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-bathyarch-albedo.png": "bfb1ef43fe33f85f7e36b383e6b327ecda25e6644cad95f484441a07ed4a1655",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-bathyarch-emissive.png": "b7a6620da5ffd2a38a820e1ebe6565491a20366b54ca28f8490f1926e95aebbf",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-bathyarch-height.png": "c4c9768eb5d8ab0ee99f6c26930df761a1c92d2bec873ca6c57bf1d28ef3124e",
-    "packages/frontend/src/assets/hulls/maps/abyssal-submersible-emissive.png": "1c7ab86f966d6af65d606f74014d2f8302932fac38830c572557c4b98ba080bb",
+    "packages/frontend/src/assets/hulls/maps/abyssal-submersible-emissive.png": "c906194dff8570f41cefc145c2bbe21cecade556525e0c4a1ff99afcd5d65943",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-hadron-albedo.png": "9c209ef41bb65709f6b79df0f224fc64f8dc2d1bf534e4a0dd382ad6bbf30341",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-hadron-emissive.png": "1056678c8061ff69f106d72c7a2799c630212bd7eb30a45473e4f67e19a51ae9",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-hadron-height.png": "792427fe255c13500cfaa462310b5d529cbc346be27e9cc4eb7162b0f541a50e",
-    "packages/frontend/src/assets/hulls/maps/abyssal-submersible-height.png": "a329bf30c63ed2993c2739af0940240f560529e8b5ebb134044ad7badcbaed8d",
+    "packages/frontend/src/assets/hulls/maps/abyssal-submersible-height.png": "78fbe8ffb52787f4aa3508f78b50c2051d8414c63d2b1899cea6d51d3b931ffc",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-pelagia-albedo.png": "e3d79a221516bdbdd77cfd1d46585bb487d137e49f7a519440b7a20efbb6c3f0",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-pelagia-emissive.png": "7ca7d06429491522720dc7acc9f8b3479f0db18ced983018ad65fc44cf9c7c95",
     "packages/frontend/src/assets/hulls/maps/abyssal-submersible-pelagia-height.png": "09fed0e05ec00b298d7f643637553c383d1759ecdfd4fc50b1c82abb8a631418",

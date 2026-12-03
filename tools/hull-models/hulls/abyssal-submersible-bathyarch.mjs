@@ -3,6 +3,13 @@
  * Submersible block of docs/asset-prompts-3d.md Block 3, read with the
  * Bathyarch FACTION block).
  *
+ * The block is quoted below as it stood when this file was built. #2027
+ * redrew that block and the Directorate's model to docs/factions.md's
+ * silhouette law — a waist at every join, a pair of manipulators carried
+ * ahead of the head and a limb rank with its elbows clear are the
+ * Directorate's own rule — and this variant keeps the plan it was given;
+ * `634d0b65` has both as they were.
+ *
  * "Mid-size deep-raiding hull born to crush depth (Pressure Rating 3, SIG 22
  * idle). Heavy segmented pressure carapace, folded manipulator limbs, dim
  * red photophores" — said the Klaxon's way: "boxy, riveted, over-engineered

@@ -141,8 +141,9 @@
  * stern to bow, at x = −18.0, −9.5, +3.9 and +18.6; forked reach 14 %;
  * four limbs a side standing 5.9 to 6.0 m clear and the plectrum's knee a
  * fifth to port at 5.5 m; nearest plan the Directorate's Abyssal
- * Submersible at 0.71, and the first plan of another navy the Consortium's
- * Gantry at 0.68. The Commune's Lure, which this file's model used to
+ * Submersible at 0.70 (0.697; 0.71 until that hull was redrawn in its
+ * turn), and the first plan of another navy the Consortium's Gantry at
+ * 0.68. The Commune's Lure, which this file's model used to
  * match at 0.89, reads 0.64. Five things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
@@ -160,7 +161,8 @@
  *   and the reach as forked.
  * - **The limbs are counted only from 4 m clear.** The marginal spines
  *   read 1.0 to 3.0 m, so the tail does not read as three more pairs.
- * - **The nearest plan is a Directorate hull by 0.03.** An earlier build's
+ * - **The nearest plan is a Directorate hull by 0.02**, 0.03 until the
+ *   Abyssal Submersible was redrawn. An earlier build's
  *   fan of broad paddles read as a bar across the stern and put the other
  *   navies' Lures and the Consortium's boxes nearest: the plates are slim
  *   and stand apart for it.
