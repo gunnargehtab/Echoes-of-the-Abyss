@@ -1482,8 +1482,9 @@ opened wide astern, two a side about a telson, a file ridge down the
 abdomen's back with a plectrum limb raised over it from the port flank, its
 knee standing outboard of the shell, the one limb with no partner across
 the keel, and a resonating bladder in the abdomen forward of the fan,
-showing through the plate as a paler dome; a spine on the crest of each
-plate the file does not cross, leaning to port and to starboard by turns.
+showing through the plate as a dome, a step darker than the plate at rest
+and paler than it only lit; a spine on the crest of each plate the file
+does not cross, leaning to port and to starboard by turns.
 The fan is an instrument and not a weapon — nothing on it points and nothing
 on it fires — and the plan is antennae forward and a fan astern, widest at
 the stern, where the sound leaves it. The model is the hull with its fan

@@ -17,8 +17,9 @@
  * plectrum limb raised over it from the port flank, its knee standing
  * outboard of the shell, the one limb with no partner across the keel, and
  * a resonating bladder in the abdomen forward of the fan, showing through
- * the plate as a paler dome; a spine on the crest of each plate the file
- * does not cross, leaning to port and to starboard by turns. The fan is an
+ * the plate as a dome, a step darker than the plate at rest and paler than
+ * it only lit; a spine on the crest of each plate the file does not cross,
+ * leaning to port and to starboard by turns. The fan is an
  * instrument and not a weapon — nothing on it points and nothing on it
  * fires — and the plan is antennae forward and a fan astern, widest at the
  * stern, where the sound leaves it. The model is the hull with its fan
@@ -103,17 +104,17 @@
  * - **The file ridge**, `file_ridge`: one black fin 12 m long from x = −12
  *   to −24, 0.7 m thick, 1 m to starboard of the keel, over plates 3 and 2
  *   and the join between them. Twelve teeth 0.8 m tall at a 1 m pitch on a
- *   crest line that falls from y = 7.3 to 6.2 and stands 0.5 to 1.8 m
- *   over the shell under it.
+ *   crest line that falls from y = 7.3 to 6.2 and stands 0.58 to 1.92 m
+ *   over the shell under it as cut, read at 1 m steps.
  * - **The plectrum limb**, to port. A black hip on plate 2's flank at
  *   (−21, −10.05), 1.5 m above the axis; a steel femur up and outboard to
  *   a black knee at (−19, −15.2), 9.5 m above the axis; a steel tibia back
  *   across the hull to a black wrist at (−18.5, −1.2), 10 m above it; and
  *   the pick, a black cone pressed to 0.3 of its width, from the wrist
  *   down to a tip at (−19.3, +1.0) and y = 8.3 — over the file, 0.87 m
- *   above the tooth under it. The flank at the knee's station is 9.75 m
- *   off the keel at its widest, so the knee's centre stands 5.45 m
- *   outboard of the shell, in the outline.
+ *   above the tooth under it. The flank at the knee's station is 9.42 m
+ *   off the keel as cut, so the knee's centre stands 5.78 m outboard of
+ *   the shell, in the outline.
  * - **Six marginal spines**, `rim_spine_*`, black, on the three plates
  *   that carry no limb: 4.6 m long on plate 2, leaving the rim at
  *   x = −20.7 to starboard and −24.7 to port; 4.2 m on plate 1, at −28.5
@@ -181,8 +182,13 @@
  *   at 0.75 of the half-length aft and 0.92 of the beam, which fills the
  *   waist in plan. Here it is at 0.72, so that each of the six joins the
  *   measure finds lies within its lip's length, and 0.64 of the beam, so
- *   the join shows as a black band in value and as a notch in the outline. The model before this one drew a seam on the tergites and
- *   a ridge on the abdomen; this one draws one lip throughout.
+ *   the join is a notch in the outline. From above the plate ahead covers
+ *   part of each lip. The five lips from the carapace's aft join to the
+ *   fan's root show 45 to 86 % of their plan, a black band in value. The
+ *   two between the tergites show 5.9 of `tergite_ridge_6`'s 38.4 m² and
+ *   11.4 of `tergite_ridge_5`'s 50.6, a sliver one or two pixels wide on
+ *   the map. The model before this one drew a seam on the tergites and a
+ *   ridge on the abdomen; this one draws one lip throughout.
  * - **Four limbs a side, one of them on the abdomen.** The law asks three
  *   standing 4 m clear. One pair a tergite is three; the fourth is on the
  *   first abdomen plate, which is as wide as the head.
@@ -204,9 +210,11 @@
  *   crests of plates 1 and 0 are what bring the hull's unlit panels from
  *   a median edge of 3.0 m to 2.4 m, inside the navy's 1 to 3 m.
  * - **Which eye is the larger**: the port one, black.
- * - **The dome is violet on a red plate.** "Paler" is a lamp's word and
- *   the dome is lit only singing, so it carries no lamp; it reads apart
- *   from its plate by hue and by standing 1.8 m proud of it.
+ * - **The dome is violet on a red plate.** The block's "paler … only lit"
+ *   is the singing band's, and this pipeline draws the resting one, so the
+ *   dome carries no lamp. At rest it reads apart from its plate in value, a
+ *   step darker — `chitin_violet`'s luminance is a third of
+ *   `chitin_red`'s — and by standing 1.8 m proud of it.
  * - **Black where it is small.** Rostrum, whips, spines, lips, eyes, file
  *   and joints are `trench_black`; limbs, scapes, bones and keel ribs are
  *   `weld_steel`. The red on this hull is three plates and three of the

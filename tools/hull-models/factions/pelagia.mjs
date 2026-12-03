@@ -5465,7 +5465,8 @@ function leafPaddle({ length, root, tip, shoulder = 0.62, flat = 0.3, bias = 0 }
  *
  * The pairs match in plan, and match on purpose: "two a side about a telson"
  * is the kind's own count and an instrument is tuned symmetric
- * (hulls/lure.mjs), the one pair the Lure licenses beside its folded limbs,
+ * (hulls/lure.mjs before #2027), the one pair that Lure licensed beside its
+ * folded limbs,
  * so this builder refuses no mirror — the only one in the module that does
  * not — and the navy's asymmetry rides on each plate's own `roll` and
  * `curl` (`s` and `p` on a pair), on the leaf's `bias` and on the telson,

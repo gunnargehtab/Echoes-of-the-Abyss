@@ -2093,7 +2093,7 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * `whip.r` `[elbow, bend, point]`, so the bend is a joint and the whip a
  * limb, not a cone.
  *
- * The last run lies dead ahead for `claw`'s reason: a hull can land its bow
+ * The last run lies dead ahead for `clawReach`'s reason: a hull can land its bow
  * on the point, since a run laid along the hull has a box as long as itself
  * and the bake measures boxes (kit.mjs `metreTrue`). Each antenna is its own
  * call at its own numbers, as each claw is, so one is the longer and
