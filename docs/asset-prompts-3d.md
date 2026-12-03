@@ -1348,10 +1348,10 @@ laid forward, a spine on the crest of each plate leaning to port and to
 starboard by turns, spines off the rims of the last two plates at different
 stations each side, a rank of walking limbs down each flank ahead of them,
 paired across the keel and folded forward, standing clear of the shell, a
-ribbed pressure keel under all of it. Dim: rows of photophores along the
-plates' rims in a pattern that repeats on neither side, the cells dark;
-nothing on the hull flares when it fires, because the light and the 85 are
-the charge's, above it.
+ribbed pressure keel under all of it. Dim: rows of photophores on the
+plates' flanks near their rims in a pattern that repeats on neither side,
+the cells dark; nothing on the hull flares when it fires, because the light
+and the 85 are the charge's, above it.
 ```
 
 The Thurible was written without a faction lock — the Biomass was the lock, as the

@@ -18,9 +18,10 @@
  * the last two plates at different stations each side, a rank of walking
  * limbs down each flank ahead of them, paired across the keel and folded
  * forward, standing clear of the shell, a ribbed pressure keel under all
- * of it. Dim: rows of photophores along the plates' rims in a pattern that
- * repeats on neither side, the cells dark; nothing on the hull flares when
- * it fires, because the light and the 85 are the charge's, above it."
+ * of it. Dim: rows of photophores on the plates' flanks near their rims
+ * in a pattern that repeats on neither side, the cells dark; nothing on
+ * the hull flares when it fires, because the light and the 85 are the
+ * charge's, above it."
  *
  * Accent: the crusher claw, `claw_p` — the port one of the pair and the larger.
  *
@@ -206,15 +207,15 @@
  *   and eyes are `trench_black`; the red on this hull is three of its
  *   plates, and nothing small on it is red enough to read as a lamp.
  *
- * THE LIGHT. "Dim: rows of photophores along the plates' rims in a pattern
- * that repeats on neither side, the cells dark": twelve marks, pads 1.4 m
- * square and 0.4 m thick sunk 0.15 m, seven down the starboard side and
- * five down the port. To starboard two are on the head and one on each
+ * THE LIGHT. "Dim: rows of photophores on the plates' flanks near their
+ * rims in a pattern that repeats on neither side, the cells dark": twelve
+ * marks, pads 1.4 m square and 0.4 m thick sunk 0.15 m, seven down the
+ * starboard side and five down the port. To starboard two are on the head and one on each
  * plate behind it; to port one is on the head and one on each of plates 4
  * to 1. Each lies on its plate's own facet at 0.7 of the flank's
  * half-beam at its station (`photophores` `rest`, kit.mjs `seat`), tilted
  * 18 to 23° off level, on an upward face, since the maps look straight
- * down (docs/models-plan.md §3.2 rule 5). "Along the rims" is as near the
+ * down (docs/models-plan.md §3.2 rule 5). "Near their rims" is as near the
  * rim as a mark can lie flat: at 0.8 the facet under it is the plate's
  * steep third band, about 50° off level, which the map draws at two
  * thirds the size and the conn view's camera, looking from +Z at 55°, sees
