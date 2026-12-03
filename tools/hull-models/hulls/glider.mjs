@@ -64,11 +64,11 @@
  *   its root corners 0.21 m and more inside the flank, dipped 0.05 rad,
  *   swept aft. The port wing is the leaf: 32.6 m from root to tip,
  *   11.4 m across its blade and 1.3 m across its stalk, its tip at
- *   x = −18.0 and its margin 18.3 m off the keel at the widest. The
+ *   x = −18.0 and its margin 18.34 m off the keel at the widest. The
  *   starboard wing is that leaf, the same root, stalk, chord and sweep,
  *   with its tip drawn out aft (`finPair` `drawn`): 38.4 m from root to
- *   tip, 11.4 m across, its tip at x = −23.95 and its margin 18.4 m off
- *   the keel. So its tip stands 5.95 m abaft the port's and 0.8 m
+ *   tip, 11.4 m across, its tip at x = −23.95 and its margin 18.36 m
+ *   off the keel. So its tip stands 5.95 m abaft the port's and 0.8 m
  *   further off the keel, the two blades are one outline back to about
  *   x = −9 and part from there, and the starboard blade's top face is
  *   239.9 m² where the port's is 209.7 m².
@@ -179,10 +179,24 @@
  *   where it was 3.35 m and `stem_ring_1` 4.0 m where it was 5.3 m: on
  *   main they stood 0.03 to 0.13 m past the stem's beam, two collars in
  *   the outline at the bow, and here they are let in at the beam and
- *   stand 0.06 and 0.15 m over the back. `tail_knuckle` is 1.5 m across where it was 1.65 m, drawn
- *   to 0.9, and `tail_fluke` 3.65 m across where it was 5.5 m, so it
- *   lies inside the stem's outline from above where it stood 0.9 m past
- *   it either side.
+ *   stand 0.06 and 0.15 m over the back. `tail_knuckle` is 1.5 m across
+ *   where it was 1.65 m, drawn to 0.9, and `tail_fluke` 3.65 m across
+ *   where it was 5.5 m, so it lies inside the stem's outline from above
+ *   where it stood 0.9 m past it either side.
+ * - **Where the keel lies on the sprite, declared.** The keel is on
+ *   z = 0 in the file: the stem is 3.08 m either side of it. The bake
+ *   centres a map on the model's box and not on its keel
+ *   (tools/hull-models/plans.mjs `bakeBox`), and the box, which takes
+ *   each part's own box through its node, runs from z = −18.350 to
+ *   +18.369 with the starboard tip drawn out. So the keel is 0.01 m to
+ *   port of the map's middle, row 73.46 of 147 where the middle is 73.5:
+ *   0.04 px at the map's 4 px a metre. The two margins differ by 0.02 m
+ *   and not by the 0.1 m that 18.3 and 18.4 said when this header
+ *   rounded them. What did move is the whole hull on its sprite against
+ *   main: one wing's box ran from z = −8.38 to +16.32 there and put the
+ *   keel 3.97 m to port of the middle, row 33.6 of 99, and this issue's
+ *   first cut left it 0.67 m off. A sprite drawn about its middle shows
+ *   the keel 3.96 m nearer the unit's own position than main's did.
  *
  * THE LIGHT. SIG 8 is the glow table's first band, "nearly black,
  * navigation marks only", and the block adds "the wing veins barely

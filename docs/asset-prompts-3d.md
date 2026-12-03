@@ -407,7 +407,8 @@ eight bearings against a two-sided render of the same file: nothing differs but 
 one-pixel silhouette fringe that rings the closed chitin orbs too, and a 3-px see-through
 at the bow tip where the pod's lathe is open at its point — no valve, and older than this
 change. A valve's one open edge is its equator, facing down, so no camera above the
-waterline sees in, and the membrane stays single-sided.
+waterline sees in, and the shells stay single-sided: #2028 clad them in `growth_ridge`,
+single-sided too, on the same geometry, and left the membrane at their lips.
 
 One correction landed with the #649 ports and belongs here rather than in a module comment:
 `#5FAE42` was described as the biolight token at half strength. It is not a scaling of
@@ -1163,10 +1164,10 @@ open.
 UNIT — Drifter (pair with Commune): the quiet way in, 62 m — two berths of hull
 at 90 m/s and SIG 10 (4 idle; 10 cruise; 16 with a full hold; no weapon; 300
 hull). A slim seed-pod hull of grown shell, the two berths as a pair of
-swelling bays amidships under a membrane that opens like a bivalve, a single
-muscle-drive fluke astern and trim vanes rather than planes. Almost dark: a
-faint bioluminescent seam along each bay, brightening only as it opens, and
-one navigation mark at the bow.
+swelling bays amidships under valves of grown shell that open like a bivalve,
+the membrane showing at their lips, a single muscle-drive fluke astern and
+trim vanes rather than planes. Almost dark: a faint bioluminescent seam along
+each bay, brightening only as it opens, and one navigation mark at the bow.
 ```
 
 ```text

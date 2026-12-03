@@ -380,7 +380,7 @@ export const TRIM = {
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
  * widest gap the roster leaves between the two, from the Lure's fan
  * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 28 of
- * the navy's 162 membrane parts are blades, counted off the committed
+ * the navy's 161 membrane parts are blades, counted off the committed
  * models on 3 December 2026 (#2028). A quarter of the depth through takes
  * every plate, 0.19 at most, and leaves a tendril, which is a third.
  *
@@ -3360,16 +3360,26 @@ export function baySeams(root, veinMat, opts) {
 /**
  * The lips of a bay's valves: where the two shells meet along the crown,
  * each carries a roll of membrane, the soft margin a bivalve shows at its
- * gape, one either side of the seam and `off` from it. So a valve whose
- * face is a darker cladding still shows the membrane the block names, in
- * a strip along the line that parts, and the seam's light (`baySeams`)
- * lies between the two rolls. Each roll is a tube of `r` on the valve's
- * own surface, let `sink` into it down the shell's normal, over `span` of
+ * gape, one either side of the seam. So a valve whose face is a darker
+ * cladding still shows the membrane the block names, in a strip along the
+ * line that parts, and the seam's light (`baySeams`) lies between the two
+ * rolls. Each roll is a tube on the valve's own surface, over `span` of
  * the quarter turn forward of the crown and the same aft, through
  * `stations` either way. At a `span` of 1 a lip runs the shell's whole
  * length, down to its waterline at both ends; a bay sunk in its body's
  * shoulder takes both ends under the skin with it, so no end shows, and a
  * caller whose bay stands clear of the body is the one to measure that.
+ *
+ * A lip is fullest on the crown and drawn thin toward each end, as a
+ * mouth's is toward its corners: `r` through at the crown, falling on a
+ * cosine squared to `taper.to` of that at `taper.by` of the quarter turn
+ * and from there on. Its inner edge keeps `clear` from the crown meridian
+ * the whole way, so the seam between the two is not covered, and its outer
+ * edge draws in with its girth: from above the pair is a lens, wide
+ * amidships and closing to its corners, where two rolls of one girth were
+ * a pair of rails (#2028). Let `sink` of its own radius into the shell
+ * along the shell's normal, so a thin end stands as proud for its size as
+ * the crown does.
  *
  * One part a bay, `bay_lips_<side>`, both rolls in one buffer
  * (`mergeGeometries`): a roll on its own is a long thin arc of membrane,
@@ -3378,31 +3388,57 @@ export function baySeams(root, veinMat, opts) {
  * `bays` and `grow` are `bayValves'` own.
  */
 export function bayLips(root, membrane, opts) {
-  const { bays, grow = 1.04, r = 0.45, off = 0.62, sink = 0.2, span = 1 } = opts;
-  const { stations = 6, steps = 28, cut: rule = METRE } = opts;
+  const { bays, grow = 1.04, r = 0.5, clear = 0.17, sink = 0.44, span = 1 } = opts;
+  const { taper = { to: 0.4, by: 0.7 }, stations = 6, steps = 28, cut: rule = METRE } = opts;
   noCount('bay_lips', opts, 'facets');
+  // A lip's share of its full girth, `u` of the quarter turn from the crown.
+  const girth = (u) =>
+    taper.to + (1 - taper.to) * Math.cos((Math.PI / 2) * Math.min(1, Math.abs(u) / taper.by)) ** 2;
   bays.forEach(({ side, at: [x, y, z], radii: [rx, ry, rz] }) => {
     if (!z) throw new Error(`bay_lips_${side}: a bay on the keel line has no outboard`);
-    // What is left of the shell's section `off` from its crown meridian.
-    const c = Math.sqrt(1 - (off / (rz * grow)) ** 2);
     // Outboard, then inboard.
     const rolls = [Math.sign(z), -Math.sign(z)].map((sgn) => {
       const through = [];
       for (let k = -stations; k <= stations; k++) {
-        const theta = (((k / stations) * Math.PI) / 2) * span;
+        const u = (k / stations) * span;
+        const theta = (u * Math.PI) / 2;
+        const rr = r * girth(u);
+        const off = clear + rr;
+        // What is left of the shell's section `off` from its crown meridian.
+        const c = Math.sqrt(1 - (off / (rz * grow)) ** 2);
         const on = [rx * grow * c * Math.sin(theta), ry * grow * c * Math.cos(theta), sgn * off];
         const n = [on[0] / rx ** 2, on[1] / ry ** 2, on[2] / rz ** 2];
         const len = Math.hypot(...n);
         through.push(
           new THREE.Vector3(
-            x + on[0] - (sink * n[0]) / len,
-            y + on[1] - (sink * n[1]) / len,
-            z + on[2] - (sink * n[2]) / len
+            x + on[0] - (sink * rr * n[0]) / len,
+            y + on[1] - (sink * rr * n[1]) / len,
+            z + on[2] - (sink * rr * n[2]) / len
           )
         );
       }
       const curve = new THREE.CatmullRomCurve3(through);
-      return new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false);
+      const sides = rule.tube(r);
+      const roll = new THREE.TubeGeometry(curve, steps, r, sides, false);
+      // three lays a tube as `steps + 1` rings of `sides + 1` vertices, each
+      // round the curve's point at that share of its length: draw each ring
+      // in about its own centre to the girth its station asks. The normals
+      // stay the tube's, which a taper this slow turns by under 3°.
+      const at = roll.getAttribute('position');
+      const centre = new THREE.Vector3();
+      const v = new THREE.Vector3();
+      for (let i = 0; i <= steps; i++) {
+        curve.getPointAt(i / steps, centre);
+        const sine = Math.max(-1, Math.min(1, (centre.x - x) / (rx * grow)));
+        const u = Math.asin(sine) / (Math.PI / 2);
+        const g = girth(u);
+        for (let j = 0; j <= sides; j++) {
+          const q = i * (sides + 1) + j;
+          v.fromBufferAttribute(at, q).sub(centre).multiplyScalar(g).add(centre);
+          at.setXYZ(q, v.x, v.y, v.z);
+        }
+      }
+      return roll;
     });
     add(root, `bay_lips_${side}`, mergeGeometries(rolls), membrane);
   });
@@ -4521,7 +4557,7 @@ export function buddingSheaths(root, { sheath, lining, scar, knuckle }, opts) {
 /**
  * A shut valve's section, for a lathe: `[h, r]` stations from the rim in to
  * the axis, `h` along the valve's axis with the rim at 0 and the way out of
- * the mouth positive. The membrane draws in from the rim to a crease
+ * the mouth positive. The skin draws in from the rim to a crease
  * `depth` inside it at 0.42 of the radius and comes back out to a knot on
  * the axis, standing `knot` of the depth off the crease: a mouth held shut
  * by its own muscle, where a machine fits a plug or a pane. Closed on the
@@ -4892,23 +4928,54 @@ export function grownLimbs(root, { knuckle, stem, foot: footMat, light }, opts) 
 }
 
 /**
+ * How far under the skin a siphon's joint lets a wall, in metres at the
+ * first station from the joint, growing as the square of the stations from
+ * it: 0.05, 0.2, 0.45 m. `siphonTail` and `siphonDrive` share it.
+ */
+const SIPHON_EASE = 0.05;
+
+/**
+ * The pod's own profile where its tail is drawn on into a siphon
+ * (`siphonDrive`): `skin`, the hull's outer line as `[x, r]` stations stern
+ * first from the siphon's lip to the bow, kept from the station at `join`
+ * forward; abaft it each station let under the skin by `SIPHON_EASE` times
+ * the square of its count from the joint, where the duct has the line; and
+ * closed to a point at `close`, inside the duct. So the pod leaves the
+ * outline at one shared ring and at no angle: its first station abaft the
+ * joint is 5 cm under the duct's.
+ */
+export function siphonTail(skin, { join, close }) {
+  const at = skin.findIndex(([x]) => x === join);
+  if (at < 1) throw new Error(`siphonTail: the skin has no station at x = ${join} to join on`);
+  const under = skin
+    .slice(0, at)
+    .reverse()
+    .map(([x, r], k) => [x, r - SIPHON_EASE * (k + 1) ** 2])
+    .filter(([x]) => x > close);
+  if (under.some(([, r]) => r <= 0))
+    throw new Error(`siphonTail: the tail closes before x = ${close}`);
+  return [[close, 0], ...under.reverse(), ...skin.slice(at)];
+}
+
+/**
  * A single ducted drive, grown: a siphon — the jet a swimming thing drives
  * with, where the Directorate turns a screw in a duct (directorate.mjs
- * `ductedDrive`). It grows out of the pod rather than bolting onto it:
- * `siphon_duct` is a hollow lathe whose `outer` and `inner` walls are each
- * an `[x, r]` polyline from the stern lip forward to the root, closed into
- * one profile so the bore faces in and both ends close, and pressed to
- * `squash` of its beam in height as the pod is — so a root drawn no wider
- * than the pod at its station sits inside the skin with no step, and the
- * tail flows into the bore. The outer wall is the caller's to draw, and the
- * silhouette law's to judge: one that carries the pod's taper on to the
- * mouth, narrowing all the way, leaves the plan one body, and one that
- * flares to a bell past a neck is a segment join (docs/factions.md; the
- * Verger's did until #2028). `siphon_ring`, the muscle ring round the
- * mouth, is a ridge lathed at `ring.x` with `ring.crown` and
- * `ring.shoulder` over `ring.halfWidth`, pressed the same, or to
- * `ring.squash` where a caller lets it in at the beam and stands it proud
- * of the back and keel, as every growth ring on a pod is; and
+ * `ductedDrive`). It is the pod's tail drawn on and open at the end, and
+ * the two are cut from one line so no joint shows between them. `skin` is
+ * the hull's outer line, `[x, r]` stern first from the lip's forward edge
+ * to the bow (a `fairedProfile`, so one curve); `siphon_duct` is a hollow
+ * lathe that has that line from its first station to the one at `join`,
+ * and forward of it runs under the skin to `root`, let in by the same
+ * squares `siphonTail` lets the pod's tail in abaft the joint. The pod is
+ * built on `siphonTail(skin, …)`. So the two surfaces share the ring at
+ * `join` and part from it at 5 cm a station, each under the other, on one
+ * count: the builder refuses a duct the rule cuts on another count than
+ * the skin's, since two polygons of different counts cross in a sawtooth.
+ * `lip` is the roll abaft the skin's first station, `[x, r]` from the
+ * stern forward, and `inner` the bore from the stern forward; the profile
+ * closes through both so the bore faces in, and is pressed to `squash` of
+ * its beam in height as the pod is.
+ *
  * `siphon_valve` is the mouth held shut, a `puckerProfile` lathed on the
  * keel's axis with its rim `valve.r` across at `valve.x` — wider than the
  * bore there and narrower than the outer wall, so its edge ends inside the
@@ -4916,41 +4983,34 @@ export function grownLimbs(root, { knuckle, stem, foot: footMat, light }, opts) 
  * a knot on the axis, pressed with the bore. So the bore shows a shut
  * sphincter from every bearing and never the hull's inside, and no part of
  * it is a flat face. Dark, every part: the block lights nothing astern.
+ *
+ * No ring. The builder drew `siphon_ring`, a ridge round the mouth, until
+ * #2028: a ring that stands proud of the duct all the way round is wider
+ * than the tail ahead of it, a pinch in the plan the silhouette law reads
+ * as a segment join (docs/factions.md), and one let in at the beam and
+ * proud of the back and keel alone is two crescents. The muscle is the
+ * valve, which a caller clads in ridge.
  */
-export function siphonDrive(root, { duct: ductMat, ring: ringMat, valve: valveMat }, opts) {
-  const { outer, inner, squash = 1, ring, valve, cut: rule = METRE } = opts;
+export function siphonDrive(root, { duct: ductMat, valve: valveMat }, opts) {
+  const { skin, join, root: rootX, lip, inner, squash = 1, valve, cut: rule = METRE } = opts;
   noCount('siphon_duct', opts, 'facets');
-  noCount('siphon_ring', ring, 'facets');
   noCount('siphon_valve', valve, 'facets');
+  const at = skin.findIndex(([x]) => x === join);
+  if (at < 1) throw new Error(`siphon_duct: the skin has no station at x = ${join} to join on`);
+  const under = skin
+    .slice(at + 1)
+    .filter(([x]) => x <= rootX)
+    .map(([x, r], k) => [x, r - SIPHON_EASE * (k + 1) ** 2]);
+  const outer = [...lip, ...skin.slice(0, at + 1), ...under];
   // Stern inner, out along the lip, forward along the outer wall, in at the
   // root and back along the bore: the Directorate's duct's own winding.
   const profile = [inner[0], ...outer, ...inner.slice().reverse()];
   const scale = [1, squash, 1];
-  add(
-    root,
-    'siphon_duct',
-    loft(profile, rule.lathe(profile, { scale })),
-    ductMat,
-    [0, 0, 0],
-    [0, 0, 0],
-    scale
-  );
-  // `ring.squash`, when given, presses the ring less than the duct: let in
-  // at the beam and proud over the back and keel, as a growth ring is.
-  const pressed = [1, ring.squash ?? squash, 1];
-  add(
-    root,
-    'siphon_ring',
-    ruledRidge(
-      rule,
-      { crown: ring.crown, shoulder: ring.shoulder, halfWidth: ring.halfWidth },
-      { scale: pressed }
-    ),
-    ringMat,
-    [ring.x, 0, 0],
-    [0, 0, 0],
-    pressed
-  );
+  const n = rule.lathe(profile, { scale });
+  const pod = rule.lathe(skin, { scale });
+  if (n !== pod)
+    throw new Error(`siphon_duct: cut on ${n} facets where the skin it joins is cut on ${pod}`);
+  add(root, 'siphon_duct', loft(profile, n), ductMat, [0, 0, 0], [0, 0, 0], scale);
   // Out of the mouth is −x, so the valve's depth runs toward +x; listed
   // from the axis out to the rim, the way `loft` faces a part aft.
   const shut = puckerProfile(valve)
