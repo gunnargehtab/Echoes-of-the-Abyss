@@ -34,7 +34,7 @@
  * leaves "through `flank`"; §3.6 is the rule that governs and `flank` is
  * the Z-long ports' pair placement, which an X-long built hull has no use
  * for, so each leaf is placed by the sign of its root's z as the Glider's
- * wing and vane are.
+ * wing and vane were before #2028 gave it a pair.
  *
  * What the script decided that the block does not say — the block stands
  * unamended, because none of these departs from it:
@@ -42,7 +42,7 @@
  * - **How thin a reed is.** 4.96 m across the forward node, 4.60 across the
  *   after one and 2.62 along the bare stem between them — 0.071 and 0.037
  *   of the length, where the Weaver's thread is 0.07 at its fullest, the
- *   Glider's stem 0.13 and the Blight's pod 0.17. That is the block's
+ *   Glider's stem 0.11 and the Blight's pod 0.17. That is the block's
  *   "thinnest gun hull in the roster" measured, and it is measured on the
  *   stem: the 18.4 m of beam the intake reports is the two leaves, which
  *   are membrane. The nodes stand 24 m apart at x 13 and −11, 0.19 and
@@ -53,12 +53,12 @@
  *   cresting 0.32 m proud of the node's skin and leaned its own few degrees
  *   off square. None between them and none aft: a ring on the bare stem
  *   would be a third swelling, and the block counts two.
- * - **Which leaf is which, and why they cannot be a pair.** The Glider's
- *   `leafWing`, stalk forward and crown outboard, at `leaf_blade` rather
+ * - **Which leaf is which, and why they cannot be a pair.** The `leafWing`
+ *   the Glider flew until #2028, stalk forward and crown outboard, at `leaf_blade` rather
  *   than `wing` because the block's own "No wing" would otherwise be
  *   contradicted by a part name. Starboard off the forward node, span 21.5
  *   by 9.2 of chord; port off the after node, 16.5 by 7.6 — 0.43 and 0.46
- *   of chord to span, against the Glider's wing at 0.50, which is what
+ *   of chord to span, against that wing's 0.50 on the Glider, which is what
  *   "narrow" buys. Neither carries a ring across the blade or a vein along
  *   its edge: the rings are the Glider's stiffening for a hull that coasts
  *   on its wing, and the vein is a lamp the block does not give this hull
@@ -177,7 +177,7 @@
  * reads the starboard leaf at +0.131 at x −0.05 and the port at −0.131 at
  * −0.35 — the two extremes equal because `outlines.mjs` centres on the
  * bounding box as the bake does, which puts the keel at −0.011, as the
- * Glider's does — the bare stem at 0.02–0.04, the hardpoints as a bump at
+ * Glider's did before #2028 — the bare stem at 0.02–0.04, the hardpoints as a bump at
  * x 0.36–0.39, and a stern that closes to ∓0.01 where the hand-drawn
  * flared it to ±0.08, because this fluke stands on edge.
  */
@@ -204,7 +204,7 @@ const SQUASH = 0.78;
 /**
  * The stem's stations, [x, r] in metres: a reed. 2.6 m across between the
  * nodes and 4.96 at the forward one — 0.071 of the length at its fullest,
- * where the Weaver's thread is 0.07, the Glider's stem 0.13 and the
+ * where the Weaver's thread is 0.07, the Glider's stem 0.11 and the
  * Blight's pod 0.17. Open at the nose root, where the cone covers it, and
  * drawn out to the peduncle the fluke stands on.
  */

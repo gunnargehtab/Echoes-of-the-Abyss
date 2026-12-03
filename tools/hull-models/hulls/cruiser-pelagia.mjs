@@ -124,8 +124,9 @@
  * nearest plan the Commune's Runner at 0.66, its nearest kin; nearest
  * size class the Corvette at 0.52; the nearest of another navy's is the
  * Knights' Thurible at 0.64. The Runner is a 14 m craft and no sibling:
- * the Commune's other broad hulls, the Verger, the Acolyte and the
- * Harvester at 0.59 to 0.61, are still pods with waists, and the band is
+ * the Commune's other broad hulls are the Acolyte, the Verger and the
+ * Harvester, all at 0.59. The Verger was rebuilt in #2028's second
+ * instalment; the other two are still pods with waists, and the band is
  * theirs to hold once they are rebuilt (#2028's later instalments). What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 3.9 m here (3 % of the length).

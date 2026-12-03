@@ -362,7 +362,7 @@ describe("a navy's surface on a roster model", () => {
     assert.equal(count(high), count(low), 'a frame split a material into two draws');
   });
 
-  it("finds the Corvette's three blades and none of the Drifter's vanes", async () => {
+  it("finds the Corvette's three blades and none of the Blight's vanes", async () => {
     // Three of the Corvette's four membranes are leaves: two pectorals 2.45
     // depths long and the dorsal blade #1844 names, 2.97. Its fan fluke is
     // 1.75, as wide as it is long, and keeps the model's frame (#2028).
@@ -377,20 +377,26 @@ describe("a navy's surface on a roster model", () => {
     assert.ok(fins);
     assert.equal(fins.size, 4);
     assert.ok(fins.has('0.0000 0.0000 0.0000 1.0000'));
-    // The Drifter's are trim vanes rooted along their length, a round drive
-    // fluke and four bay valves: square to the keel is right for each.
-    const drifter = buildTemplate(
-      await committed(UnitKind.Drifter),
-      { unit: UnitKind.Drifter, faction: Faction.Pelagia },
+    // The Blight's are trim vanes rooted along their length, the larger 1.83
+    // depths long, a drive fluke and a hood: square to the keel is right for
+    // each. (The Drifter stood here until #2028 put its vanes on stalks,
+    // which made them leaves.)
+    const blight = buildTemplate(
+      await committed(UnitKind.Blight),
+      { unit: UnitKind.Blight, faction: Faction.Pelagia },
       'standard',
       ACTIVE_PALETTE,
       true
     ).root;
-    assert.deepEqual([...framesOf(drifter, 'algae_membrane')!], ['0.0000 0.0000 0.0000 1.0000']);
+    assert.deepEqual([...framesOf(blight, 'algae_membrane')!], ['0.0000 0.0000 0.0000 1.0000']);
     // The rule's neighbours, so a table that moves it says what moved: the
     // Corvette's pectorals above are the nearest blades at 2.45, then the
-    // Chorister's flukes at 2.49, and the Spinner's at 2.24 are not blades.
-    // The Chorister's and the Spinner's other membranes are squatter still.
+    // Chorister's flukes at 2.49, and the Drifter's drive fluke at 2.03 is
+    // the nearest thin part fielded that is not one (the Rootstock's bud
+    // sheaths, 2.07, are too thick through). The Drifter's vanes are 2.62
+    // and the Spinner's pectorals 3.48. The Spinner's forked fluke, 1.74, and
+    // its sacs are squatter still, and the Drifter's bay lips are long but
+    // nearly half as thick as they are deep.
     const blades = async (unit: UnitKind) => {
       const key = { unit, faction: Faction.Pelagia };
       const root = buildTemplate(await committed(unit), key, 'standard', ACTIVE_PALETTE, true).root;
@@ -399,7 +405,8 @@ describe("a navy's surface on a roster model", () => {
       return frames.size;
     };
     assert.equal(await blades(UnitKind.Chorister), 2);
-    assert.equal(await blades(UnitKind.Spinner), 0);
+    assert.equal(await blades(UnitKind.Drifter), 2);
+    assert.equal(await blades(UnitKind.Spinner), 2);
   });
 
   it('reads an image by the scale its draw wrote', () => {
