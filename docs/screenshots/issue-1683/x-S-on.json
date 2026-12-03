@@ -8,7 +8,7 @@
   "settings": null,
   "reducedMotion": false,
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "modelsTick": 720,
+  "modelsTick": 684,
   "openingPose": {
     "focus": {
       "xM": 2550,
@@ -27,7 +27,7 @@
       "leadS": 0,
       "captureTicks": [
         1800,
-        1896
+        1884
       ],
       "readingTick": 1812,
       "requested": [
@@ -56,79 +56,79 @@
           1080
         ],
         "frame": {
-          "maxLuma": 112.6,
+          "maxLuma": 114.5,
           "brightest": {
-            "x": 964,
-            "y": 678,
+            "x": 464,
+            "y": 591,
             "rgb": [
-              76,
-              124,
-              108
+              211,
+              94,
+              34
             ]
           },
           "meanLuma": 13.08,
-          "under10": 0.9906,
+          "under10": 0.9904,
           "pixels": 2073600
         },
         "windows": {
           "lamp_0": {
-            "maxLuma": 66.2,
+            "maxLuma": 84.7,
             "brightest": {
-              "x": 1022,
+              "x": 1014,
               "y": 591,
               "rgb": [
-                47,
-                74,
-                46
+                37,
+                101,
+                64
               ]
             },
-            "meanLuma": 20.59,
-            "under10": 0.8253,
+            "meanLuma": 20.94,
+            "under10": 0.7844,
             "pixels": 784
           },
           "lamp_1": {
-            "maxLuma": 47.2,
+            "maxLuma": 49,
             "brightest": {
-              "x": 1021,
-              "y": 566,
+              "x": 1035,
+              "y": 576,
               "rgb": [
-                45,
+                53,
                 48,
-                46
+                47
               ]
             },
-            "meanLuma": 21.32,
-            "under10": 0.8099,
+            "meanLuma": 21.22,
+            "under10": 0.7857,
             "pixels": 784
           },
           "lamp_2": {
-            "maxLuma": 46.1,
+            "maxLuma": 46.9,
             "brightest": {
-              "x": 913,
-              "y": 566,
+              "x": 921,
+              "y": 576,
               "rgb": [
-                45,
+                50,
                 46,
-                51
+                46
               ]
             },
-            "meanLuma": 19.32,
-            "under10": 0.8431,
+            "meanLuma": 19.08,
+            "under10": 0.8342,
             "pixels": 784
           },
           "lamp_3": {
-            "maxLuma": 46.1,
+            "maxLuma": 46.9,
             "brightest": {
-              "x": 913,
-              "y": 566,
+              "x": 921,
+              "y": 576,
               "rgb": [
-                45,
+                50,
                 46,
-                51
+                46
               ]
             },
-            "meanLuma": 21.98,
-            "under10": 0.7832,
+            "meanLuma": 21.76,
+            "under10": 0.7704,
             "pixels": 784
           }
         }
@@ -145,18 +145,18 @@
             ],
             "pxPerM": 0.235,
             "visible": true,
-            "maxLuma": 46.1,
+            "maxLuma": 46.8,
             "brightest": {
-              "x": 913,
-              "y": 566,
+              "x": 914,
+              "y": 573,
               "rgb": [
                 45,
-                46,
-                51
+                48,
+                40
               ]
             },
-            "meanLuma": 31.98,
-            "under10": 0.3359,
+            "meanLuma": 31.58,
+            "under10": 0.2891,
             "pixels": 256
           },
           "pierE": {
@@ -168,41 +168,41 @@
             ],
             "pxPerM": 0.235,
             "visible": true,
-            "maxLuma": 47.2,
+            "maxLuma": 44.4,
             "brightest": {
               "x": 1021,
-              "y": 566,
+              "y": 565,
               "rgb": [
-                45,
-                48,
-                46
+                38,
+                46,
+                48
               ]
             },
-            "meanLuma": 29.66,
-            "under10": 0.4336,
+            "meanLuma": 29.08,
+            "under10": 0.4141,
             "pixels": 256
           },
           "floorW": {
             "box": [
-              908,
+              909,
               582,
-              924,
+              925,
               598
             ],
             "pxPerM": 0.233,
             "visible": true,
-            "maxLuma": 43.2,
+            "maxLuma": 27.7,
             "brightest": {
-              "x": 922,
-              "y": 594,
+              "x": 924,
+              "y": 593,
               "rgb": [
-                6,
-                54,
-                46
+                9,
+                33,
+                30
               ]
             },
-            "meanLuma": 17.6,
-            "under10": 0.9961,
+            "meanLuma": 17.55,
+            "under10": 0.9922,
             "pixels": 256
           },
           "floorE": {
@@ -214,49 +214,49 @@
             ],
             "pxPerM": 0.233,
             "visible": true,
-            "maxLuma": 66.2,
+            "maxLuma": 34,
             "brightest": {
-              "x": 1022,
-              "y": 591,
+              "x": 1019,
+              "y": 593,
               "rgb": [
-                47,
-                74,
-                46
+                0,
+                44,
+                35
               ]
             },
-            "meanLuma": 17.5,
-            "under10": 0.9844,
+            "meanLuma": 17.21,
+            "under10": 0.9922,
             "pixels": 256
           },
           "opening": {
             "box": [
               963,
-              559,
+              558,
               979,
-              575
+              574
             ],
             "pxPerM": 0.231,
             "visible": true,
             "maxLuma": 18.5,
             "brightest": {
-              "x": 977,
-              "y": 565,
+              "x": 978,
+              "y": 564,
               "rgb": [
                 12,
                 20,
                 23
               ]
             },
-            "meanLuma": 16.94,
+            "meanLuma": 16.92,
             "under10": 1,
             "pixels": 256
           },
           "span": {
             "box": [
               964,
-              529,
+              528,
               980,
-              545
+              544
             ],
             "pxPerM": 0.24,
             "visible": true,
@@ -270,8 +270,8 @@
                 61
               ]
             },
-            "meanLuma": 28.78,
-            "under10": 0.5234,
+            "meanLuma": 29.64,
+            "under10": 0.4844,
             "pixels": 256
           },
           "wall": {
@@ -293,99 +293,99 @@
                 17
               ]
             },
-            "meanLuma": 11.62,
+            "meanLuma": 11.6,
             "under10": 1,
             "pixels": 256
           },
           "capW": {
             "box": [
               908,
-              560,
+              559,
               924,
-              576
+              575
             ],
             "pxPerM": 0.235,
             "visible": true,
-            "maxLuma": 46.1,
+            "maxLuma": 46.8,
             "brightest": {
-              "x": 913,
-              "y": 566,
+              "x": 914,
+              "y": 573,
               "rgb": [
                 45,
-                46,
-                51
+                48,
+                40
               ]
             },
-            "meanLuma": 31.98,
-            "under10": 0.3359,
+            "meanLuma": 32.4,
+            "under10": 0.2891,
             "pixels": 256
           },
           "capE": {
             "box": [
               1019,
-              560,
+              559,
               1035,
-              576
+              575
             ],
             "pxPerM": 0.235,
             "visible": true,
-            "maxLuma": 47.2,
+            "maxLuma": 44.4,
             "brightest": {
               "x": 1021,
-              "y": 566,
+              "y": 565,
               "rgb": [
-                45,
-                48,
-                46
+                38,
+                46,
+                48
               ]
             },
-            "meanLuma": 29.66,
-            "under10": 0.4336,
+            "meanLuma": 30.36,
+            "under10": 0.3555,
             "pixels": 256
           }
         },
         "masks": {
           "stone_dark": {
-            "pixels": 3808,
-            "inPools": 121,
-            "meanLuma": 33.14,
+            "pixels": 3771,
+            "inPools": 118,
+            "meanLuma": 33.17,
             "maxLuma": 49.7,
-            "under10": 0.276
+            "under10": 0.2705
           },
           "structure_rib": {
-            "pixels": 174,
-            "inPools": 10,
-            "meanLuma": 22.61,
-            "maxLuma": 46.2,
-            "under10": 0.7126
+            "pixels": 203,
+            "inPools": 9,
+            "meanLuma": 24.05,
+            "maxLuma": 43.9,
+            "under10": 0.5862
           },
           "silt_drift": {
-            "pixels": 118,
-            "inPools": 7,
-            "meanLuma": 42.65,
-            "maxLuma": 57.5,
-            "under10": 0.0169
+            "pixels": 119,
+            "inPools": 11,
+            "meanLuma": 40.93,
+            "maxLuma": 57.3,
+            "under10": 0.0252
           },
           "civic_lamp": {
             "pixels": 0,
-            "inPools": 0,
+            "inPools": 1,
             "meanLuma": null,
             "maxLuma": null,
             "under10": null
           },
           "laminate": {
-            "pixels": 1748,
+            "pixels": 1729,
             "inPools": 0,
-            "meanLuma": 27.62,
-            "maxLuma": 107.2,
-            "under10": 0.4588
+            "meanLuma": 27.95,
+            "maxLuma": 107.3,
+            "under10": 0.4396
           },
           "hullLamp": {
-            "pixels": 24,
+            "pixels": 54,
             "inPools": 0,
-            "meanLuma": 45.99,
-            "maxLuma": 91,
-            "under10": 0.25
+            "meanLuma": 32.71,
+            "maxLuma": 111.6,
+            "under10": 0.5741
           }
         },
         "profiles": {
@@ -393,102 +393,102 @@
             "x": 917,
             "y0": 538,
             "rows": [
-              38.5,
               38.49,
-              38.56,
-              38.87,
-              39.53,
-              39.83,
-              40.06,
-              39.89,
-              39.42,
-              38.64,
-              38.34,
-              37.03,
-              36.2,
-              36.51,
-              34.83,
-              33.55,
-              28.05,
-              23.69,
-              22.06,
-              21.19,
-              26.69,
-              42.73,
-              40.28,
-              38.34,
-              38.13,
-              38.36,
+              38.4,
               38.54,
-              35.84,
-              43.5,
-              18.48,
-              20.15,
-              28.67,
-              17.26,
-              16.13,
-              25.74,
-              32.82,
-              38.49,
-              35.17,
-              21.52,
-              21.29,
-              20.74,
-              19.64,
-              16.96,
-              16.74,
-              17.46
+              39.37,
+              39.83,
+              39.85,
+              40.09,
+              39.87,
+              38.94,
+              38.09,
+              38.4,
+              36.57,
+              36.19,
+              35.34,
+              33.88,
+              31.64,
+              25.41,
+              23.13,
+              21.64,
+              21.17,
+              25.52,
+              39.53,
+              38.74,
+              37.93,
+              38.27,
+              38.39,
+              39.31,
+              40,
+              28.06,
+              18.66,
+              31.04,
+              21.43,
+              17.29,
+              16.99,
+              33.55,
+              35.12,
+              42.62,
+              25.89,
+              21.33,
+              21.07,
+              20.7,
+              18.92,
+              16.67,
+              17.4,
+              17.31
             ]
           },
           "east": {
             "x": 1026,
             "y0": 538,
             "rows": [
-              40.26,
-              40.76,
-              40.77,
-              38.1,
-              37.2,
-              37.99,
-              39.5,
-              40.45,
-              40.15,
-              39.66,
-              40.03,
-              39.9,
-              39.85,
-              37.14,
-              29.74,
-              25.59,
-              25.24,
-              22.28,
-              22.44,
-              27.45,
-              28.62,
-              40.29,
-              39.83,
-              39.6,
-              39.53,
-              39.72,
+              40.9,
+              40.56,
               39.69,
-              35.63,
-              44.06,
-              20.08,
-              20.87,
-              26.52,
-              19.98,
-              16.84,
-              23.22,
-              24.13,
-              23.35,
-              23.28,
-              22.09,
-              32.14,
-              36.93,
-              24.71,
-              22.64,
-              16.79,
-              16.83
+              36.64,
+              36.77,
+              37.94,
+              40.3,
+              40.1,
+              40,
+              39.9,
+              40.05,
+              40.09,
+              40.23,
+              35.86,
+              28.74,
+              25.25,
+              23.64,
+              21.17,
+              25.42,
+              28.87,
+              32.91,
+              40.06,
+              39.67,
+              39.73,
+              39.83,
+              39.73,
+              39.87,
+              41.99,
+              28.19,
+              22.26,
+              24.63,
+              23.38,
+              21.31,
+              17.79,
+              30.98,
+              22.77,
+              26.71,
+              18.64,
+              29.64,
+              32.58,
+              30.16,
+              32.68,
+              16.99,
+              17.03,
+              16.7
             ]
           }
         },
@@ -512,66 +512,66 @@
             "top": 566,
             "bottom": 569,
             "rows": [
-              19.5,
-              20.6
+              20.3,
+              31.8
             ],
-            "meanLuma": 20.02
+            "meanLuma": 26.01
           },
           "drum2E": {
-            "x": 1026,
+            "x": 1027,
             "top": 566,
             "bottom": 569,
             "rows": [
-              19.3,
-              19.8
+              20.7,
+              24.3
             ],
-            "meanLuma": 19.56
+            "meanLuma": 22.47
           },
           "drum1W": {
-            "x": 916,
+            "x": 917,
             "top": 570,
-            "bottom": 575,
+            "bottom": 574,
             "rows": [
-              18.5,
-              25,
-              29.8,
-              36.1
+              18.7,
+              29.1,
+              30.5
             ],
-            "meanLuma": 27.35
+            "meanLuma": 26.08
           },
           "drum1E": {
-            "x": 1026,
+            "x": 1027,
             "top": 570,
-            "bottom": 575,
+            "bottom": 574,
             "rows": [
-              16.9,
-              25.2,
-              24.9,
-              23
+              18.1,
+              29.2,
+              21.9
             ],
-            "meanLuma": 22.51
+            "meanLuma": 23.06
           },
           "drum0W": {
-            "x": 916,
-            "top": 576,
+            "x": 917,
+            "top": 575,
             "bottom": 580,
             "rows": [
-              23.5,
-              21.7,
-              21.2
+              24.7,
+              21.9,
+              21.3,
+              20.9
             ],
-            "meanLuma": 22.11
+            "meanLuma": 22.22
           },
           "drum0E": {
             "x": 1026,
-            "top": 576,
+            "top": 575,
             "bottom": 580,
             "rows": [
+              29.6,
               33.7,
-              37.1,
-              24.6
+              30.4,
+              31.3
             ],
-            "meanLuma": 31.78
+            "meanLuma": 31.27
           }
         },
         "bands": {
@@ -580,39 +580,45 @@
             "runs": [
               {
                 "code": 0,
-                "top": 538,
-                "rows": 21,
+                "top": 537,
+                "rows": 22,
                 "meanLuma": null
               },
               {
                 "code": 9,
                 "top": 559,
                 "rows": 8,
-                "meanLuma": 38.8
+                "meanLuma": 37.8
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 19.26
+                "meanLuma": 19.71
               },
               {
                 "code": 6,
                 "top": 568,
-                "rows": 5,
-                "meanLuma": 21.59
+                "rows": 4,
+                "meanLuma": 22.12
               },
               {
                 "code": 3,
-                "top": 573,
+                "top": 572,
                 "rows": 3,
-                "meanLuma": 35.36
+                "meanLuma": 35.25
               },
               {
                 "code": 4,
-                "top": 576,
+                "top": 575,
                 "rows": 4,
-                "meanLuma": 23.05
+                "meanLuma": 23.52
+              },
+              {
+                "code": 1,
+                "top": 579,
+                "rows": 1,
+                "meanLuma": 29.26
               },
               {
                 "code": 0,
@@ -627,45 +633,45 @@
             "runs": [
               {
                 "code": 0,
-                "top": 538,
+                "top": 537,
                 "rows": 19,
                 "meanLuma": null
               },
               {
                 "code": 9,
-                "top": 557,
-                "rows": 10,
-                "meanLuma": 38.42
+                "top": 556,
+                "rows": 11,
+                "meanLuma": 37.02
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 18.87
+                "meanLuma": 20.43
               },
               {
                 "code": 6,
                 "top": 568,
-                "rows": 6,
-                "meanLuma": 22.61
-              },
-              {
-                "code": 4,
-                "top": 574,
                 "rows": 4,
-                "meanLuma": 22.02
+                "meanLuma": 21.76
               },
               {
                 "code": 3,
-                "top": 578,
+                "top": 572,
                 "rows": 1,
-                "meanLuma": 36.42
+                "meanLuma": 33.33
               },
               {
                 "code": 4,
+                "top": 573,
+                "rows": 6,
+                "meanLuma": 25.27
+              },
+              {
+                "code": 1,
                 "top": 579,
                 "rows": 1,
-                "meanLuma": 24.8
+                "meanLuma": 33.2
               },
               {
                 "code": 0,
@@ -679,34 +685,46 @@
             "x": 921,
             "runs": [
               {
+                "code": 0,
+                "top": 537,
+                "rows": 1,
+                "meanLuma": null
+              },
+              {
                 "code": 9,
                 "top": 538,
                 "rows": 29,
-                "meanLuma": 39.21
+                "meanLuma": 38.45
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 18.83
+                "meanLuma": 19.48
               },
               {
                 "code": 6,
                 "top": 568,
-                "rows": 5,
-                "meanLuma": 21.28
+                "rows": 4,
+                "meanLuma": 21.66
               },
               {
                 "code": 3,
-                "top": 573,
+                "top": 572,
                 "rows": 3,
-                "meanLuma": 36.74
+                "meanLuma": 36.53
               },
               {
                 "code": 4,
-                "top": 576,
+                "top": 575,
                 "rows": 4,
-                "meanLuma": 22.28
+                "meanLuma": 23.1
+              },
+              {
+                "code": 1,
+                "top": 579,
+                "rows": 1,
+                "meanLuma": 29.26
               },
               {
                 "code": 0,
@@ -720,52 +738,70 @@
             "x": 1021,
             "runs": [
               {
+                "code": 0,
+                "top": 537,
+                "rows": 1,
+                "meanLuma": null
+              },
+              {
                 "code": 9,
                 "top": 538,
-                "rows": 3,
-                "meanLuma": 40.07
+                "rows": 2,
+                "meanLuma": 40.15
               },
               {
                 "code": 0,
-                "top": 541,
+                "top": 540,
                 "rows": 16,
                 "meanLuma": null
               },
               {
                 "code": 9,
-                "top": 557,
-                "rows": 10,
-                "meanLuma": 38.61
+                "top": 556,
+                "rows": 11,
+                "meanLuma": 37.48
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 19.21
+                "meanLuma": 20.99
               },
               {
                 "code": 6,
                 "top": 568,
-                "rows": 6,
-                "meanLuma": 22.25
-              },
-              {
-                "code": 4,
-                "top": 574,
-                "rows": 3,
-                "meanLuma": 21.94
+                "rows": 4,
+                "meanLuma": 21.62
               },
               {
                 "code": 3,
-                "top": 577,
-                "rows": 2,
-                "meanLuma": 38
+                "top": 572,
+                "rows": 1,
+                "meanLuma": 33.15
               },
               {
                 "code": 4,
+                "top": 573,
+                "rows": 3,
+                "meanLuma": 22.73
+              },
+              {
+                "code": 3,
+                "top": 576,
+                "rows": 1,
+                "meanLuma": 37.49
+              },
+              {
+                "code": 4,
+                "top": 577,
+                "rows": 2,
+                "meanLuma": 29.04
+              },
+              {
+                "code": 1,
                 "top": 579,
                 "rows": 1,
-                "meanLuma": 24.69
+                "meanLuma": 32.98
               },
               {
                 "code": 0,
@@ -779,46 +815,46 @@
             "x": 917,
             "runs": [
               {
+                "code": 0,
+                "top": 537,
+                "rows": 1,
+                "meanLuma": null
+              },
+              {
                 "code": 9,
                 "top": 538,
                 "rows": 29,
-                "meanLuma": 40.35
+                "meanLuma": 39.25
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 19.33
-              },
-              {
-                "code": 8,
-                "top": 568,
-                "rows": 1,
-                "meanLuma": 19.67
-              },
-              {
-                "code": 5,
-                "top": 569,
-                "rows": 1,
-                "meanLuma": 35.39
+                "meanLuma": 20.19
               },
               {
                 "code": 6,
-                "top": 570,
+                "top": 568,
                 "rows": 4,
-                "meanLuma": 20.51
+                "meanLuma": 21.88
               },
               {
                 "code": 3,
-                "top": 574,
-                "rows": 2,
-                "meanLuma": 36.65
+                "top": 572,
+                "rows": 3,
+                "meanLuma": 36.62
               },
               {
                 "code": 4,
-                "top": 576,
+                "top": 575,
                 "rows": 4,
-                "meanLuma": 22.09
+                "meanLuma": 23.62
+              },
+              {
+                "code": 1,
+                "top": 579,
+                "rows": 1,
+                "meanLuma": 26.55
               },
               {
                 "code": 0,
@@ -832,46 +868,52 @@
             "x": 1026,
             "runs": [
               {
+                "code": 0,
+                "top": 537,
+                "rows": 1,
+                "meanLuma": null
+              },
+              {
                 "code": 9,
                 "top": 538,
                 "rows": 29,
-                "meanLuma": 39.39
+                "meanLuma": 38.42
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 19.3
+                "meanLuma": 20.55
               },
               {
                 "code": 6,
                 "top": 568,
-                "rows": 5,
-                "meanLuma": 21.72
+                "rows": 4,
+                "meanLuma": 21.35
               },
               {
                 "code": 3,
-                "top": 573,
+                "top": 572,
                 "rows": 1,
-                "meanLuma": 28.38
+                "meanLuma": 33.02
               },
               {
                 "code": 4,
-                "top": 574,
+                "top": 573,
                 "rows": 3,
-                "meanLuma": 22.07
+                "meanLuma": 22.25
               },
               {
                 "code": 3,
-                "top": 577,
-                "rows": 2,
-                "meanLuma": 38.37
+                "top": 576,
+                "rows": 3,
+                "meanLuma": 34.12
               },
               {
-                "code": 4,
+                "code": 1,
                 "top": 579,
                 "rows": 1,
-                "meanLuma": 24.6
+                "meanLuma": 32.83
               },
               {
                 "code": 0,
@@ -885,93 +927,105 @@
             "x": 912,
             "runs": [
               {
+                "code": 0,
+                "top": 537,
+                "rows": 1,
+                "meanLuma": null
+              },
+              {
                 "code": 9,
                 "top": 538,
                 "rows": 29,
-                "meanLuma": 39.5
+                "meanLuma": 39
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 19.72
+                "meanLuma": 20.25
               },
               {
                 "code": 8,
                 "top": 568,
                 "rows": 1,
-                "meanLuma": 19.8
-              },
-              {
-                "code": 5,
-                "top": 569,
-                "rows": 1,
-                "meanLuma": 36.29
+                "meanLuma": 31.91
               },
               {
                 "code": 6,
-                "top": 570,
-                "rows": 4,
-                "meanLuma": 20.2
+                "top": 569,
+                "rows": 5,
+                "meanLuma": 20.69
               },
               {
                 "code": 3,
                 "top": 574,
-                "rows": 2,
-                "meanLuma": 36.13
+                "rows": 1,
+                "meanLuma": 36.9
               },
               {
                 "code": 4,
-                "top": 576,
+                "top": 575,
                 "rows": 4,
-                "meanLuma": 21.77
+                "meanLuma": 23.2
               },
               {
                 "code": 0,
-                "top": 580,
-                "rows": 3,
+                "top": 579,
+                "rows": 4,
                 "meanLuma": null
               }
             ]
           },
           "east255": {
-            "x": 1030,
+            "x": 1031,
             "runs": [
+              {
+                "code": 0,
+                "top": 537,
+                "rows": 1,
+                "meanLuma": null
+              },
               {
                 "code": 9,
                 "top": 538,
                 "rows": 29,
-                "meanLuma": 39.51
+                "meanLuma": 38.82
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 20.11
+                "meanLuma": 21.06
               },
               {
                 "code": 6,
                 "top": 568,
-                "rows": 6,
-                "meanLuma": 21.49
-              },
-              {
-                "code": 4,
-                "top": 574,
-                "rows": 3,
-                "meanLuma": 22.14
+                "rows": 4,
+                "meanLuma": 21.77
               },
               {
                 "code": 3,
-                "top": 577,
-                "rows": 2,
-                "meanLuma": 38.21
+                "top": 572,
+                "rows": 1,
+                "meanLuma": 33.74
               },
               {
                 "code": 4,
+                "top": 573,
+                "rows": 3,
+                "meanLuma": 22.54
+              },
+              {
+                "code": 3,
+                "top": 576,
+                "rows": 3,
+                "meanLuma": 32.49
+              },
+              {
+                "code": 1,
                 "top": 579,
                 "rows": 1,
-                "meanLuma": 23.86
+                "meanLuma": 33.37
               },
               {
                 "code": 0,
@@ -982,54 +1036,54 @@
             ]
           },
           "west275": {
-            "x": 907,
+            "x": 908,
             "runs": [
+              {
+                "code": 0,
+                "top": 537,
+                "rows": 1,
+                "meanLuma": null
+              },
               {
                 "code": 9,
                 "top": 538,
                 "rows": 29,
-                "meanLuma": 39.47
+                "meanLuma": 39.21
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 20.29
+                "meanLuma": 20.37
               },
               {
                 "code": 8,
                 "top": 568,
                 "rows": 1,
-                "meanLuma": 20.87
-              },
-              {
-                "code": 5,
-                "top": 569,
-                "rows": 1,
-                "meanLuma": 37.74
+                "meanLuma": 32.11
               },
               {
                 "code": 6,
-                "top": 570,
-                "rows": 4,
-                "meanLuma": 21.05
+                "top": 569,
+                "rows": 5,
+                "meanLuma": 20.78
               },
               {
                 "code": 3,
                 "top": 574,
-                "rows": 2,
-                "meanLuma": 35.62
+                "rows": 1,
+                "meanLuma": 36.54
               },
               {
                 "code": 4,
-                "top": 576,
+                "top": 575,
                 "rows": 4,
-                "meanLuma": 22.3
+                "meanLuma": 23.6
               },
               {
                 "code": 0,
-                "top": 580,
-                "rows": 3,
+                "top": 579,
+                "rows": 4,
                 "meanLuma": null
               }
             ]
@@ -1038,46 +1092,46 @@
             "x": 1035,
             "runs": [
               {
+                "code": 0,
+                "top": 537,
+                "rows": 1,
+                "meanLuma": null
+              },
+              {
                 "code": 9,
                 "top": 538,
                 "rows": 29,
-                "meanLuma": 39.54
+                "meanLuma": 38.9
               },
               {
                 "code": 10,
                 "top": 567,
                 "rows": 1,
-                "meanLuma": 20.2
+                "meanLuma": 20.52
               },
               {
                 "code": 6,
                 "top": 568,
-                "rows": 6,
-                "meanLuma": 20.66
-              },
-              {
-                "code": 3,
-                "top": 574,
-                "rows": 1,
-                "meanLuma": 26.96
+                "rows": 5,
+                "meanLuma": 21.32
               },
               {
                 "code": 4,
-                "top": 575,
-                "rows": 3,
-                "meanLuma": 22.81
+                "top": 573,
+                "rows": 5,
+                "meanLuma": 22.79
               },
               {
                 "code": 3,
                 "top": 578,
                 "rows": 1,
-                "meanLuma": 38.26
+                "meanLuma": 27.47
               },
               {
-                "code": 4,
+                "code": 1,
                 "top": 579,
                 "rows": 1,
-                "meanLuma": 22.99
+                "meanLuma": 33.58
               },
               {
                 "code": 0,
@@ -1115,7 +1169,7 @@
         "flight": {
           "flying": false,
           "navigating": false,
-          "depthM": -22654,
+          "depthM": -22650,
           "bearingDeg": 0,
           "upX": 0,
           "upY": -0.5735764363510462,
@@ -1134,9 +1188,9 @@
           "depthM": null
         },
         "eye": {
-          "xM": 2502,
-          "zM": 5719,
-          "depthM": -22654
+          "xM": 2501,
+          "zM": 5721,
+          "depthM": -22650
         },
         "distance": 6500,
         "feel": null,
@@ -1155,7 +1209,7 @@
         },
         "hullScale": 2.28,
         "drawCalls": 54,
-        "triangles": 123641,
+        "triangles": 123605,
         "passes": [
           "canvas",
           "split-copy",
@@ -1213,17 +1267,17 @@
         "environmentIntensity": 0.35,
         "environmentBytes": 524288,
         "station": null,
-        "stationMs": 33066.3,
-        "stationFrames": 77,
-        "avgFrames": 77,
-        "fps": 2.3,
-        "avgFrameMs": 424.07,
-        "worstFrameMs": 2171.6,
-        "avgConnMs": 10.66,
-        "worstConnMs": 237.3,
-        "avgOverlayMs": 1.63,
-        "worstOverlayMs": 15.7,
-        "overlayFrames": 69,
+        "stationMs": 32841.2,
+        "stationFrames": 80,
+        "avgFrames": 80,
+        "fps": 2.4,
+        "avgFrameMs": 405.85,
+        "worstFrameMs": 2043.2,
+        "avgConnMs": 8.82,
+        "worstConnMs": 201.4,
+        "avgOverlayMs": 1.68,
+        "worstOverlayMs": 21.1,
+        "overlayFrames": 72,
         "gpuTimer": "software",
         "avgGpuMs": null,
         "worstGpuMs": null,
@@ -1238,7 +1292,7 @@
         "structureTracks": 0,
         "trackAt": {
           "x": 3400,
-          "z": 2480,
+          "z": 2920,
           "depthM": 1450
         },
         "ordnance": 0,
@@ -1264,7 +1318,7 @@
         "ventPlumes": 3,
         "fieldHazes": 0,
         "landmarks": 1,
-        "landmarkTris": 2678,
+        "landmarkTris": 2642,
         "siftMotes": 256,
         "cloudMotes": 0,
         "decorativePhotophores": 0,
@@ -1277,20 +1331,20 @@
         "collapsing": false,
         "landmarkLampsPx": [
           {
-            "x": 1017.3615044689701,
-            "y": 578.7369144183581
+            "x": 1017.6003854992302,
+            "y": 578.339815108015
           },
           {
-            "x": 1035.1834643106142,
-            "y": 577.1907900760054
+            "x": 1035.422714637272,
+            "y": 576.7930768728612
           },
           {
-            "x": 907.8375914445438,
-            "y": 578.2220702506473
+            "x": 908.0765954468646,
+            "y": 577.8247665200519
           },
           {
-            "x": 921.7739418260267,
-            "y": 576.9326378008864
+            "x": 922.0132538131232,
+            "y": 576.5348220976915
           }
         ],
         "modelBacked": 6,
