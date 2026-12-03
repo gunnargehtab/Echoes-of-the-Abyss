@@ -37,13 +37,14 @@
  *              spine_gun · spine_gun_mount · keel · keel_rib_0..6 · cell_s0..3 /
  *              p0..2 (_collar, _well, _lid, _hinge) · photophore_s0..6 / p0..4 —
  *              built (#785), the third; redrawn to the silhouette law (#2027)
- *   Lure       tergite_0..6 · tergite_ridge_0..3 · tergite_seam_4..6 · rostrum ·
- *              bladder_dome · dorsal_spine_0..2 · limb_s0..2 / p0..2 · keel ·
- *              keel_rib_0..5 · file_ridge · plectrum_hip / _femur / _knee / _tibia /
- *              _wrist · plectrum · telson (_plate, _rib) · fan_s0..1 / p0..1 (_plate,
- *              _rib) · edge_row_6_s0..2 / p0..2 · edge_row_5_s0..3 / p0..2 ·
- *              edge_row_4_s0..2 / p0..1 · photophore_s0..2 / p0..2 ·
- *              photophore_tail_s0..1 / p0..1 — built (#786), the fourth
+ *   Lure       tergite_0..6 · tergite_ridge_0..6 · rostrum · antenna_p / antenna_s
+ *              (_scape) · eye_p / eye_s · bladder_dome · dorsal_spine_0..4 ·
+ *              limb_s0..3 / p0..3 · keel · keel_rib_0..5 · file_ridge · plectrum_hip /
+ *              _femur / _knee / _tibia / _wrist · plectrum · rim_spine_s0..2 / p0..2 ·
+ *              telson (_plate, _rib) · fan_s0..1 / p0..1 (_plate, _rib) ·
+ *              edge_row_6_s0..2 / p0..1 · edge_row_5_s0..2 / p0..2 ·
+ *              edge_row_4_s0..1 / p0..1 · photophore_s0..5 / p0..3 — built (#786),
+ *              the fourth; redrawn to the silhouette law (#2027)
  *   Succentor  tergite_0..7 · tergite_ridge_0..1, 7 · tergite_spine_0..1 · rostrum ·
  *              telson · tail_spine_s/p · dome · dome_spine_0..5 · dome_aft ·
  *              cradle_s0..2 / p0..1 (_floor, _coaming, _sill, _mandible_0..1,
@@ -1725,7 +1726,8 @@ export function rimSpines(root, black, opts) {
  * underside `sink` into that facet as the rule always meant (`photophores`
  * `rest`, kit.mjs `seat`): the same stations, the same beams, the facet's
  * slope in place of the crown's. Without `rest` the rank lies on the
- * crown, as the Treble's and the Lure's dark edge rows still do.
+ * crown, as the Treble's dark edge rows still do; the Lure's rest since
+ * #2027.
  */
 export function rimPhotophores(root, crimson, opts) {
   const { rim, crown, ranks, name = 'photophore', at = 0.84, size = 1.2, h = 0.4, sink = 0.15 } = opts;
@@ -1862,7 +1864,8 @@ export function chargeRack(root, { steel, black }, opts) {
  * a spike, a file down the back, and one limb raised *over* the shell
  * rather than folded under it or planted beside it. All three seat their
  * parts by the functions the hull supplies, `crown(x, z)` and `rim(x, y)`,
- * as the Thurible's do.
+ * as the Thurible's do. #2027 redrew the hull to the silhouette law and
+ * added `antenna`, the navy's other reach.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -1911,8 +1914,9 @@ const paddle = ({ length, root, tip, shoulder = 0.7, chamfer }) => [
  *
  * The pairs are matched: "two a side about a telson" is the block's own
  * count, and an instrument is tuned symmetric. They are one of the Lure's
- * two licensed pairs — `limbs`' folded ranks are the other — and neither
- * carries light. Composed as docs/models-plan.md §3.6 asks all the same:
+ * two matched pairs — `limbs`' ranks are the other, and its antennae
+ * (#2027) are a pair of unequal lengths — and none carries light. Composed
+ * as docs/models-plan.md §3.6 asks all the same:
  * each plate placed on its own side at its own signed z and its own yaw,
  * never through `bothSides`, so the match is a result and not a mirror.
  */
@@ -2013,8 +2017,9 @@ export function fileRidge(root, black, opts) {
 /**
  * The plectrum limb: one limb raised over the back, `${name}_hip`,
  * `_femur`, `_knee`, `_tibia`, `_wrist` and the pick itself, `${name}`.
- * The joints are given — `hip` on the flank, `knee` above the shell,
- * `wrist` over the file, the pick's `tip` just clear of its teeth — and
+ * The joints are given — `hip` on the flank, `knee` above the shell or,
+ * as the Lure's stands since #2027, outboard of it, `wrist` over the file,
+ * the pick's `tip` just clear of its teeth — and
  * the bones are drawn between them on `plantedLimbs`' rule (`bone`): a
  * steel frustum `femur` and `tibia` in `[root, tip]` radius, a black orb
  * at each joint of `joints`' radii. The pick is a black cone from the
@@ -2072,6 +2077,49 @@ export function plectrumLimb(root, { steel, black }, opts) {
     1,
     pick.flat,
   ]);
+}
+
+/**
+ * A reaching antenna (#2027, the Lure's): the silhouette law's other reach,
+ * "paired claws or antennae … ahead of the head with open water between
+ * them" (docs/factions.md), where `claw` is the first. Two parts under
+ * `name`: `${name}_scape`, the stout base, from `shoulder` — `[x, y, z]`
+ * with `z` unsigned and the side signing it (port −z, #642), as `clawReach`
+ * takes a claw's — `scape.length` at `scape.splay` radians outboard of dead
+ * ahead and `scape.rise` up to the elbow; and `${name}`, the whip, from the
+ * elbow `whip.length` at `whip.splay` outboard to a bend and from the bend
+ * dead ahead and level to the station `whip.to`, where its point is. Each
+ * part is one five-sided run (`limbRun`), `scape.r` `[root, elbow]` and
+ * `whip.r` `[elbow, bend, point]`, so the bend is a joint and the whip a
+ * limb, not a cone.
+ *
+ * The last run lies dead ahead for `claw`'s reason: a hull can land its bow
+ * on the point, since a run laid along the hull has a box as long as itself
+ * and the bake measures boxes (kit.mjs `metreTrue`). Each antenna is its own
+ * call at its own numbers, as each claw is, so one is the longer and
+ * nothing here mirrors the other. Returns `elbow`, `bend` and `tip` as
+ * `[x, y, z]`, for a header that states where they are.
+ */
+export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
+  const { side, name = `antenna_${side}`, shoulder: [x, y, z], scape, whip } = opts;
+  if (side !== 'p' && side !== 's')
+    throw new Error(`${name}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
+  const sgn = side === 'p' ? -1 : 1;
+  const from = [x, y, sgn * z];
+  // A step `length` long at `outboard` radians off dead ahead, in plan, `up` higher.
+  const ahead = ([px, py, pz], length, outboard, up = 0) => [
+    px + length * Math.cos(outboard),
+    py + up,
+    pz + sgn * length * Math.sin(outboard),
+  ];
+  const elbow = ahead(from, scape.length, scape.splay, scape.rise ?? 0);
+  const bend = ahead(elbow, whip.length, whip.splay ?? 0);
+  if (whip.to <= bend[0])
+    throw new Error(`${name}: the whip's point at ${whip.to} is not ahead of its bend at ${bend[0]}`);
+  const tip = [whip.to, bend[1], bend[2]];
+  limbRun(root, `${name}_scape`, [from, elbow], scape.r, scapeMat);
+  limbRun(root, name, [elbow, bend, tip], whip.r, whipMat);
+  return { elbow, bend, tip };
 }
 
 /* --------------------------------------------------------------------------

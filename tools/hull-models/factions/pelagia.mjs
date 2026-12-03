@@ -5405,8 +5405,9 @@ export function rimBuds(root, light, opts) {
 
 /* --------------------------------------------------------------------------
  * The Lure (#1441, on the Chorister's rule): the song as the Commune fields
- * it — the Directorate's plan (hulls/lure.mjs) said in grown things. What it
- * adds is what a hull that *sings* needs and no Commune hull before it had:
+ * it — the Directorate's plan as #786 drew it (hulls/lure.mjs before #2027)
+ * said in grown things. What it adds is what a hull that *sings* needs and
+ * no Commune hull before it had:
  * a fan of leaf paddles spread astern on spars, a file of teeth grown down a
  * tail's back as one ridge, a jointed stem raised over the back with a claw
  * for a pick, and thorns on a back rather than off a rim. Every builder
