@@ -1,0 +1,42 @@
+diff --git a/packages/backend/src/sim/maps/freeWaterSlice.ts b/packages/backend/src/sim/maps/freeWaterSlice.ts
+index d75d601b..a5fed5c8 100644
+--- a/packages/backend/src/sim/maps/freeWaterSlice.ts
++++ b/packages/backend/src/sim/maps/freeWaterSlice.ts
+@@ -76,9 +76,10 @@ export const FREE_WATER_SLICE: MapDefinition = {
+   ],
+   spawns: [{ x: 625, y: 1875, foundryOffsetX: 0, foundryOffsetY: 0 }],
+   openingFleet: [
+-    { kind: UnitKind.LightScout, x: 625, y: 1875, depth: 300, heading: 0 },
+-    { kind: UnitKind.Corvette, x: 625, y: 2125, depth: 300, heading: 0 },
+-    { kind: UnitKind.Harvester, x: 375, y: 1875, depth: 300, heading: 0 },
++    { kind: UnitKind.LightScout, x: 625, y: 2300, depth: 300, heading: 0 },
++    { kind: UnitKind.Corvette, x: 530, y: 1905, depth: 540, heading: Math.PI / 2 },
++    { kind: UnitKind.Harvester, x: 375, y: 2300, depth: 300, heading: 0 },
++    { kind: UnitKind.Cruiser, x: 300, y: 1875, depth: 250, heading: 0 },
+   ],
+   resources: [],
+   hazards: [],
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index de62e68d..1a8e3394 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1181,6 +1181,19 @@ export class Match {
+           prebuilt: true,
+         });
+       }
++      // #1637 staging only, never committed: a Sentinel Turret in the
++      // Cruiser's bow beam, so a structure's shadow falls on a hull and on
++      // lit ground (docs/screenshots/issue-1637/staging-turret.patch).
++      const spawn = this.map.spawns[slot]!;
++      spawnStructure(this.world, {
++        kind: StructureKind.SentinelTurret,
++        slot,
++        faction,
++        x: Number(process.env.STAGE_TURRET_X ?? 440),
++        y: Number(process.env.STAGE_TURRET_Z ?? 1895),
++        depth: this.world.terrain.floorAt(spawn.x, spawn.y),
++        prebuilt: true,
++      });
+     }
+   }
+ 

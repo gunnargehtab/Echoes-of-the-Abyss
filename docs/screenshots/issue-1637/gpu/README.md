@@ -1,0 +1,100 @@
+# Issue #1637: the one GPU run
+
+Every run owed to
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637), taken on
+3 December 2026 on the named GPU: a GTX 1070 (driver 581.63) through ANGLE and Direct3D 11,
+headed Edge, 1920 × 1080 at device pixel ratio 1, unpaced. The tree is `main` at `1429ebf0`.
+Every `readings.json` names its renderer. Gate 6 reads the queued figure against High's
+8 ms ([graphics-standards.md](../../../graphics-standards.md)).
+
+What a reading settles is below. What a look settles is the owner's, and the frames for it
+are listed last.
+
+## Gate 6
+
+Every High camera of every run is inside the 8 ms, queued. The worst is 4.82 ms.
+
+| Run, owed by | Module | High, queued ms: home, close, low, survey |
+| --- | --- | --- |
+| [crater-r1](crater-r1/readings.json), [r2](crater-r2/readings.json): #1904, #2017, #1892 | `issue-1891/frames.mjs` | 3.83, 3.99, 3.10, 3.19; 3.91, 3.93, 3.10, 3.12 |
+| [school](school/readings.json): #1856 | `issue-1837/frames.mjs` | 4.13, 3.95, 3.14, 3.12, and the garden 3.11 |
+| [life-1801](life-1801/readings.json): #1939 | `issue-1801/frames.mjs`, `QUEUE_STEPS=24000` | 3.77, 3.83, 2.98, 3.14 |
+| [fleet4-r1](fleet4-r1/readings.json), [r2](fleet4-r2/readings.json): #1928, four beams | `issue-1928/frames.mjs` | 3.91, 3.98, 3.13, 3.10; 3.88, 3.99, 3.10, 3.12 |
+| [vent](vent/readings.json): #1908, Ventfront Divide | `issue-1853/frames.mjs` | 3.04, 2.95 at the low camera, 3.51 at survey, 2.23 at the field |
+| [cast](cast/readings.json): #1888 | `issue-1836/frames.mjs` | 3.14 at the cast edge, 3.12 with the cast off |
+
+The first `life-1801` run stopped at Home: its default load of 12,000 steps (3.65 ms) ran
+out before the unqueued frame (4.43 ms). The kept run doubles it.
+
+The 20.98 ms unqueued frame #1928 read once at Survey did not come back. The four-beam
+fleet's worst unqueued frame at Survey is 5.03 ms and 5.50 ms.
+
+## Six beams, and what the cast passes cost
+
+`fleet6-r1` and `fleet6-r2` stage [#1928's fleet](../../issue-1928/staging.patch) and take each
+High camera twice on one page, `OPEN=1`: with the cast drawn and handed to no reader.
+`frames.mjs` now also records `connMs`, the conn view's CPU time.
+
+| Camera | Queued ms, cast and open, r1 / r2 | CPU ms, cast and open, r1 / r2 |
+| --- | --- | --- |
+| Home | 4.33, 4.23 / 4.41, 4.19 | 8.44, 8.23 / 8.65, 8.64 |
+| Close | 4.57, 4.59 / 4.60, 4.46 | 8.80, 8.61 / 8.43, 8.56 |
+| Low | 3.30, 3.23 / 3.27, 3.23 | 7.67, 7.52 / 7.72, 7.79 |
+| Survey | 3.31, 3.52 / 3.37, 3.29 | 8.39, 8.28 / 8.51, 8.63 |
+| Shadow | 4.81, 4.75 / 4.82, 4.73 | 8.50, 8.14 / 8.43, 8.20 |
+
+The six passes cost at most 0.22 ms queued, and their CPU difference is inside the run
+noise. High's frame costs the page 7.5 to 8.8 ms of CPU against Low's 0.5 to 1.3 ms, and
+that cost is not the cast's. Low also read single frames of 390 to 555 ms of CPU at Close,
+Survey and Shadow, right after the tripod jumped the camera. Neither is filed yet.
+
+## The two-seat study and the cap
+
+[`two-seat.mjs`](../two-seat.mjs) seats two clients in `?seats=2` and reads seat A on the GPU
+([readings](two-seat/readings.json)). Every High camera is under the 950,000 cap
+([free-water-slice.md](../../../free-water-slice.md) §9). The most is 885,205 triangles at
+Survey, with six beams. The worst queued time is 4.55 ms, at Close.
+
+## The tall arch
+
+[`issue-1683/gpu.mjs`](../../issue-1683/gpu.mjs), the study on, twice: H 0.72 and 0.73 ms,
+L 1.11 and 1.08, S 0.75 and 0.77, C 0.94 and 0.94
+([r1](arch-gpu-r1/gpu-dpr1-r1.json), [r2](arch-gpu-r2/gpu-dpr1-r2.json)). H and L
+match the 150 m arch's readings of 31 October, so the tall arch adds no measurable time.
+
+## For the owner's eye
+
+| Owed by | Frames | What to judge |
+| --- | --- | --- |
+| #1856 | [Close](school/07-high-close.png), [clip](school/clip.mp4) | Whether a body of the school reads as a silhouette against the vent |
+| #1908 | [Low camera](vent/08-high-close.png), [field](vent/07-high-field.png) | Keep the `vent` family's strength, or turn it down. The near stacks merge into one bank; the far ones keep their pools |
+| #1888 | [Edge](cast/16-high-cast-edge.png), [open](cast/17-high-cast-open.png), [crop](cast/16-high-cast-edge-crop.png) | The teeth hold on the GPU: about five across the pool. The cast cuts 73,672 pixels by 8 or more of 255, at most 170, and brightens none |
+| #1939 | [Close](life/01-close.png), [Home](life/02-home.png), [deep Close](deep-body/01-high-close.png), [deep Home](deep-body/02-high-home.png), [clip](life/clip-home-to-close.mp4) | The lanterns over the fry, the far bloom, and whether the six comb jellies tell depth from Home |
+| #1925 | [Corvette](blades-corvette/04-near-port.png), [Spinner](blades-spinner/04-near-port.png), [Lure](blades-lure/04-near-port.png), [Submersible](blades-abyssal-submersible/04-near-port.png), each with `05-near-bow.png` | Whether each of the three wants a blade row, beside the accepted Corvette |
+| #1683 | [H](arch-H/gpu-H-on-H-030s.png), [C](arch-C/gpu-C-on-C-030s.png), [L](arch-L/gpu-L-on-L-030s.png), [S](arch-S/gpu-S-on-S-030s.png) | The tall arch's look at §9's stations, T+00:30 |
+| #1928 | [Shadow](turret/01-high-turret-shadow.png), [open](turret/02-high-turret-open.png), [what it removes](turret/03-cast-removes-light.png) | A hull and lit ground in a structure's shadow |
+
+The blade frames stage the three hulls with [their patch](../../issue-1925/staging.patch) and
+take them with `HULL=<name>` on `tools/hull-models/blender/frames.mjs`. The structure's
+shadow needed a smaller caster than the Bastion: drawn 128 m tall, it stands almost to the
+surface in the study, so no beam passes it. [staging-turret.patch](../staging-turret.patch)
+stands a Sentinel Turret in a Cruiser's bow beam, with a Corvette behind it at 540 m. The
+pair is `issue-1928/frames.mjs` with `OPEN=1`, `QUEUE=0`, `"waterDensity":0` and
+`POSE=behind,560,1890,300,-110,14,540`. The cast takes light from 108,151 pixels by 8 or
+more of 255, the Corvette and the ground round it, and adds it to 485.
+
+Not taken: the colour-vision palettes, which wait for promotion (#1939), and §9's tall-arch
+evidence, which waits on a grant (#2047).
+
+## Reproduce
+
+With `npm run dev` running, each module's own header gives its command. Every run here added
+`--headed --channel msedge`, `VIEW_W=1920 VIEW_H=1080` and `UNPACED=1` to it. A staged run
+applies its patch to the running server and restores the file after it. Chained drives
+under about 20 s apart sometimes fail to join a match; two did here and were taken again.
+
+## Related
+
+[issue-1928](../../issue-1928/README.md) · [issue-1891](../../issue-1891/README.md) ·
+[issue-1836](../../issue-1836/README.md) · [issue-1683](../../issue-1683/README.md) ·
+[art-direction.md](../../../art-direction.md)

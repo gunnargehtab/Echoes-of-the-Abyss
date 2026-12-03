@@ -1,0 +1,219 @@
+{
+  "tag": "gpu-dpr1-r2",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "unpaced": true,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "url": "http://localhost:5173/?arch-study=1",
+  "gain": 9,
+  "order": [
+    "on",
+    "on"
+  ],
+  "stations": [
+    {
+      "name": "H",
+      "from": 1164,
+      "file": "D:\\Claude\\.dev-loop\\1637\\arch-gpu-r2/03-gpu-dpr1-r2-H.png",
+      "steps": 12000,
+      "unqueued": {
+        "gpuMs": 1.02,
+        "frameMs": 2.89,
+        "drawCalls": 54,
+        "triangles": 123605
+      },
+      "means": {
+        "on": 0.73
+      },
+      "cost": {
+        "bounce": null,
+        "grade": null,
+        "both": null
+      },
+      "readings": [
+        {
+          "setting": "on",
+          "tick": 3240,
+          "gpuMs": 0.75,
+          "worstGpuMs": 1.35,
+          "gpuDropped": 0,
+          "loadMs": 3.71,
+          "loadDropped": 0,
+          "frameMs": 4.62,
+          "connMs": 0.89,
+          "drawCalls": 54,
+          "triangles": 123605,
+          "landmarkTris": 2642
+        },
+        {
+          "setting": "on",
+          "tick": 5400,
+          "gpuMs": 0.71,
+          "worstGpuMs": 1.5,
+          "gpuDropped": 0,
+          "loadMs": 3.9,
+          "loadDropped": 0,
+          "frameMs": 4.58,
+          "connMs": 0.89,
+          "drawCalls": 54,
+          "triangles": 123605,
+          "landmarkTris": 2642
+        }
+      ]
+    },
+    {
+      "name": "L",
+      "from": 5712,
+      "file": "D:\\Claude\\.dev-loop\\1637\\arch-gpu-r2/04-gpu-dpr1-r2-L.png",
+      "steps": 12000,
+      "unqueued": {
+        "gpuMs": 1.53,
+        "frameMs": 2.66,
+        "drawCalls": 52,
+        "triangles": 115640
+      },
+      "means": {
+        "on": 1.085
+      },
+      "cost": {
+        "bounce": null,
+        "grade": null,
+        "both": null
+      },
+      "readings": [
+        {
+          "setting": "on",
+          "tick": 7980,
+          "gpuMs": 1.12,
+          "worstGpuMs": 1.82,
+          "gpuDropped": 0,
+          "loadMs": 3.78,
+          "loadDropped": 0,
+          "frameMs": 5.16,
+          "connMs": 0.91,
+          "drawCalls": 52,
+          "triangles": 115640,
+          "landmarkTris": 2642
+        },
+        {
+          "setting": "on",
+          "tick": 10248,
+          "gpuMs": 1.05,
+          "worstGpuMs": 1.85,
+          "gpuDropped": 0,
+          "loadMs": 3.95,
+          "loadDropped": 0,
+          "frameMs": 5.42,
+          "connMs": 0.89,
+          "drawCalls": 52,
+          "triangles": 115640,
+          "landmarkTris": 2642
+        }
+      ]
+    },
+    {
+      "name": "S",
+      "from": 10572,
+      "file": "D:\\Claude\\.dev-loop\\1637\\arch-gpu-r2/05-gpu-dpr1-r2-S.png",
+      "steps": 12000,
+      "unqueued": {
+        "gpuMs": 1.03,
+        "frameMs": 2.72,
+        "drawCalls": 54,
+        "triangles": 123605
+      },
+      "means": {
+        "on": 0.77
+      },
+      "cost": {
+        "bounce": null,
+        "grade": null,
+        "both": null
+      },
+      "readings": [
+        {
+          "setting": "on",
+          "tick": 12636,
+          "gpuMs": 0.79,
+          "worstGpuMs": 1.78,
+          "gpuDropped": 0,
+          "loadMs": 3.82,
+          "loadDropped": 0,
+          "frameMs": 4.9,
+          "connMs": 0.97,
+          "drawCalls": 54,
+          "triangles": 123605,
+          "landmarkTris": 2642
+        },
+        {
+          "setting": "on",
+          "tick": 14520,
+          "gpuMs": 0.75,
+          "worstGpuMs": 1.41,
+          "gpuDropped": 0,
+          "loadMs": 3.99,
+          "loadDropped": 0,
+          "frameMs": 2.58,
+          "connMs": 0.89,
+          "drawCalls": 54,
+          "triangles": 129365,
+          "landmarkTris": 2642
+        }
+      ]
+    },
+    {
+      "name": "C",
+      "from": 14832,
+      "file": "D:\\Claude\\.dev-loop\\1637\\arch-gpu-r2/06-gpu-dpr1-r2-C.png",
+      "steps": 40000,
+      "unqueued": {
+        "gpuMs": 1.18,
+        "frameMs": 2.28,
+        "drawCalls": 39,
+        "triangles": 117141
+      },
+      "means": {
+        "on": 0.94
+      },
+      "cost": {
+        "bounce": null,
+        "grade": null,
+        "both": null
+      },
+      "readings": [
+        {
+          "setting": "on",
+          "tick": 20328,
+          "gpuMs": 0.96,
+          "worstGpuMs": 1.76,
+          "gpuDropped": 0,
+          "loadMs": 13.03,
+          "loadDropped": 0,
+          "frameMs": 15.56,
+          "connMs": 0.73,
+          "drawCalls": 39,
+          "triangles": 117141,
+          "landmarkTris": 2642
+        },
+        {
+          "setting": "on",
+          "tick": 25764,
+          "gpuMs": 0.92,
+          "worstGpuMs": 1.66,
+          "gpuDropped": 0,
+          "loadMs": 13.23,
+          "loadDropped": 0,
+          "frameMs": 15.53,
+          "connMs": 0.72,
+          "drawCalls": 39,
+          "triangles": 117141,
+          "landmarkTris": 2642
+        }
+      ]
+    }
+  ]
+}
