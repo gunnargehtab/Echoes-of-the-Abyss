@@ -9,6 +9,8 @@
  * accent veins along the ribs and one lit bud at the node; the bloom flares
  * when it seeds."
  *
+ * Accent: the starboard caudal lobe, `caudal_s` — grown out past the port's.
+ *
  * A leaf is the whole hull, so the parts read the way a leaf's do: a node
  * where the bed meets the stem, a midrib forward from it, three ribs a side
  * fanning off it, and a margin that is the widest thing on the hull. Every
@@ -40,6 +42,34 @@
  * out to the margin its name claims, because that would be a second
  * decision this pass was not asked for. `diff.mjs` against `main`'s file
  * lists those seven and nothing else.
+ *
+ * THE ACCENT (#2028, off #2023). docs/factions.md "Silhouette law" asks a
+ * Commune hull for one accent, "paired fins at one station with one of
+ * the pair the larger", and this hull had none: its plan mirrored 1.00.
+ * It is a leaf already, in every band the law reads, so the accent is all
+ * that changed. `caudal_s` is the port lobe's own outline to its tip and
+ * grows on from there, straight outboard along the stern: it reaches
+ * 14.4 m off the keel where `caudal_p` reaches 8.5 m, 5.9 m further, which
+ * is 3 px at the floor (0.5 px/m). The port lobe mirrored lies wholly
+ * inside it, so the mirror reads 0.98 (`node tools/hull-models/plans.mjs`,
+ * off the baked map), and the stern, the length and the box are as they
+ * were. The nearest plan is the dormant Commune Thurible's at 0.80 and
+ * the nearest a player fields the Bower's at 0.74; of another navy's, the
+ * dormant Consortium Thurible's at 0.78 and the Bulwark's at 0.65.
+ * `diff.mjs` against `main`'s file lists `caudal_s` and nothing else:
+ * 47 parts as before, 1,826 triangles where there were 1,814. Declared:
+ * the plan is 2,442 m² where it was 2,423; the baked albedo and height
+ * maps moved and the emissive did not, no lamp having moved; 0.786 of
+ * the plan is brighter than a linear luminance of 0.1 where 0.785 was;
+ * the generated outline keeps its 20 vertices and carries the lobe, its
+ * starboard caudal vertices 0.145 and 0.158 of the length off the keel
+ * where the port's are 0.095; `caudal_s` is a
+ * blade to the client's High surface at 2.76 depths long where it was
+ * 2.68, as `caudal_p` is; the same 88 pairs of parts meet. A caudal pair
+ * of flat four-cornered plates is the approved export's and stays: a
+ * drive redrawn as a grown fluke is a different hull with a screenshot
+ * of its own. Read off the built file on 3 December 2026, a part's box
+ * from its vertices.
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked at this
@@ -216,6 +246,21 @@ pelagia.stem(
     cut,
   }
 );
+// The accent (#2028): the starboard caudal lobe grown out past the port's.
+// It is the port lobe's own outline to its tip and grows on from there,
+// straight outboard along the stern, so the port lobe mirrored lies wholly
+// inside it, nothing meets the stem that did not, and the file's length is
+// the stem's and the port lobe's as before. Drawn units, as every number
+// here is.
+const CAUDAL_GROWN = [
+  [-40, 1.5],
+  [-45, 9],
+  [-45, 12.8],
+  [-43.7, 15.2],
+  [-41.5, 14.5],
+  [-41, 9],
+  [-36, 2],
+];
 // The caudal's corners from its root aft round the tip — the start the
 // approved export's caps are cut from, as with the bed above.
 pelagia.fins(root, membrane, {
@@ -229,6 +274,7 @@ pelagia.fins(root, membrane, {
         [-41, 9],
         [-36, 2],
       ],
+      { grown: { side: 's', corners: CAUDAL_GROWN } },
     ],
   ],
 });

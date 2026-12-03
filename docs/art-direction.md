@@ -466,7 +466,7 @@ margin, half a tile from the midrib: the laterals that came down off the back me
 ones that came up off the keel there, each at its thinnest, and both trail aft as the
 back's do. `growth_ridge` is a grain of rings square to the
 keel, `spore_pod` a pored skin, and `algae_membrane` a fin's rays. Its blade is at most a
-quarter as thick as it is deep and at least 2.35 times as long: 28 of the navy's 161
+quarter as thick as it is deep and at least 2.35 times as long: 28 of the navy's 148
 membrane parts, the Corvette's two pectorals and its dorsal blade among them. A part's
 length is root to tip when it
 is rooted at one end, and 2.35 stands in the widest gap the roster's thin parts leave, between the
@@ -2934,8 +2934,8 @@ keeps the layout machinery and takes a fourth draw mode, `grown`, for a navy who
 is "grown chitin-and-algae composite hull with growth rings ... nothing is painted": no plate at
 all, so no butt, lap, rivet, ramp, grime or stagger. It draws growth increments along each
 strake, lines of constant `v`, and the layout makes that one line two things: an unrolled part
-runs `v` along its axis, so the line is a ring round a stem, a pod or a `grownBody` orb (it keeps
-its sphere's type and unrolls), and a flat part runs `v` across its shorter extent, so the line
+runs `v` along its axis, so the line is a ring round a stem, a pod or a sphere (it keeps
+its type and unrolls), and a flat part runs `v` across its shorter extent, so the line
 runs along a leaf's or a fin's span. Four increments a **6 m** strake, a metre and a half each,
 the facet rule's own edge for the navy; each sits up to **0.3** of its pitch off its station by
 an integer hash and wanders **±0.5 m** across the strake on 4 m cells, because a line at a

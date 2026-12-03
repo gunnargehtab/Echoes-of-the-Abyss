@@ -103,13 +103,18 @@
  *   and across the joint from 0.202 in the metre ahead of it to 0.190 in
  *   the metre abaft and 0.179 in the next; along the crown it falls from
  *   0.24 to 0.08, by 0.015 at most, and across the joint from 0.142 to
- *   0.133 and then 0.126. The line is one curve but the light on it is
- *   not yet: each part averages its normals on the shared ring with its
- *   own run under the other's skin, so on the beam the pod's lean 12.5°
- *   aft there and the duct's 9.7° where the line turns 0.65°, and a
- *   faint shading line shows at −38 from abeam, not from the conn or in
- *   plan (#2028 review; the fix is to write that ring's normals from the
- *   skin's own slope in both parts). The beam falls at every station read: 13.2 m at
+ *   0.133 and then 0.126. The line is one curve and so is the light on
+ *   it. A lathe averages a ring's normals over the two bands that meet
+ *   on it, and on the shared ring each part's second band was its own
+ *   run under the other's skin, so on the beam the pod's leaned 12.5°
+ *   aft and the duct's 9.7°, and a faint shading line showed at −38
+ *   from abeam (#2028 review). `siphonDrive` now writes that ring's
+ *   normals in both parts from the skin's own slope through the
+ *   stations either side of it: 11.1° aft on the beam and 7.8° on the
+ *   crown, the same in both, read off the built file's two parts in
+ *   the world frame; no vertex moved, and the maps bake as they did
+ *   (docs/screenshots/issue-2028/verger-seam-before-after.png).
+ *   The beam falls at every station read: 13.2 m at
  *   x = −30, 10.0 m at −36, 9.1 m at −38, 7.7 m at −42, 6.6 m at −46,
  *   6.1 m at −48 and 5.8 m at −49.2, each metre from −27 to −48 and
  *   each 0.2 m from there aft, where the lip rolls over to 4.8 m across
