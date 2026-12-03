@@ -38,9 +38,10 @@ VIEW_W=1920 VIEW_H=1080 SHOTS=H@30 TAG=a-H-on SPAN_Z=45 \
   every pier face read on its own rows (`arch.faces`), between its top and bottom edges
   projected through the frame's camera.
 
-Where a set keeps one, `*-windows.png` is the frame with each §11 window drawn where it fell. Each `*.json` carries
-the reading tick, the pose, the probe, the windows and the per-material masks (`arch.masks`:
-pixels outside the pools, mean and brightest luma, and the pixels inside the pools).
+Where a set keeps one, `*-windows.png` is the frame with each §11 window drawn where it fell.
+Each `*.json` carries the reading tick, the pose, the probe, the windows and the per-material
+masks (`arch.masks`: pixels outside the pools, mean and brightest luma, and the pixels inside
+the pools).
 
 Sessions on this container stand the six hull models between ticks 1,730 and 2,150, so in round
 1 a station at T+00:30 failed on most tries: C with the study on took thirty-one. Rounds 2 and
@@ -234,11 +235,11 @@ from 2,626; the ruined state does not change.
 The frames are SwiftShader's, so they guide and are not offered for acceptance. `v-*` is the
 before set, at `26b69a5c` with the 30 October shape; `w-*` is the pointed opening at
 `29515cf2`. Both were taken as "How the frames were taken" says, with `SPAN_Z=45`, one fresh
-session a station, and no console error. The lit sheet was
-taken as `node tools/hull-renders/inspect.mjs env-ruin-transit-arch --before HEAD` with the
-tree at `4d00e4cf` over `26b69a5c`, so it is titled "HEAD → working tree". `--before 15dd8d3a2`
-draws the same before model: the GLB is one blob at both commits. The bearing's later turn-in
-is on the north side under the capitals, out of its three cameras.
+session a station, and no console error. The lit sheet was taken as
+`node tools/hull-renders/inspect.mjs env-ruin-transit-arch --before HEAD` with the tree at
+`4d00e4cf` over `26b69a5c`, so it is titled "HEAD → working tree". `--before 15dd8d3a2` draws
+the same before model: the GLB is one blob at both commits. The bearing's later turn-in is on
+the north side under the capitals, out of its three cameras.
 
 Before the before set could be taken the study had to draw again. Since #1801 the fog chunk's
 water colour is a local of its Low half, and the distance grade read it after that block had
