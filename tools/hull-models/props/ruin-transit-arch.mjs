@@ -2769,8 +2769,8 @@ for (const o of crested) crestedOn[worldBox(o).min.y >= 113 ? 'steps' : 'shoulde
 // ledges off the shoulders that round 6 left silt on. A part that is in
 // none of these is banked on an open top and throws:
 // - at a foundation: on the ground at y 0 with its plan crossing a
-//   plinth's foot, so banked against the plinth and not laid on the floor
-//   anywhere, or on a footing's ledge, the strip of a step's top the next
+//   plinth's foot or within 0.3 m of it, so banked against the plinth and
+//   not laid on the floor anywhere, or on a footing's ledge, the strip of a step's top the next
 //   step leaves bare (X 181–183 at −20, 183–185 at −10, each side). Until
 //   #2047 it read a base at or under y 0 and nothing else;
 // - in the ring's recess, in the abutment's on the east capital, or in a
@@ -2784,7 +2784,7 @@ const plinthFeet = ['pier_e_plinth', 'pier_w_plinth'].map((name) =>
   worldBox(intact.getObjectByName(name))
 );
 const railBoxes = ['rail_w', 'rail_e'].map((name) => worldBox(intact.getObjectByName(name)));
-/** Whether the part's plan crosses a plinth's foot: part inside it, part out. */
+/** Whether the part's plan crosses a plinth's foot, or comes within 0.3 m of it from outside. */
 function againstPlinth(b) {
   return plinthFeet.some(
     (p) =>
