@@ -243,7 +243,7 @@ pelagia.nose(root, ridge, { tip: 50, y: 0.2, r: 1.5, length: 6, cut });
 // the header says why. A margin light is 0.4 m tall on the bed's top face
 // at 2.5 (0.85 m up from the file's 1.8); the stem light the same on the
 // keel's top edge at 6.5 (2.25 m up from 4.4), a lit bar capping the fin
-// the way the Spinner's dorsal mark caps its blade.
+// the way the Spinner's dorsal mark capped its blade until #2028.
 pelagia.edgeLights(root, light, {
   y: 2.65,
   spots: [

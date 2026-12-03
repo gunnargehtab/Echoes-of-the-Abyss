@@ -121,7 +121,7 @@
  *   hull is lit: the sac, the head and the hood carry no lamp, the vein
  *   is clad.
  * - **Two vanes, not a pair, and under the waist.** "Leaf trim vanes
- *   forward" read as the Drifter's and the Weaver's: one a side, each its
+ *   forward" read as the Weaver's, and the Drifter's until #2028: one a side, each its
  *   own size and rake, the starboard the larger this time — 4.9 m of chord
  *   and 2.6 out, rooted at (17, −1.7, 4.5) and dipped 0.5 rad; the port
  *   3.9 by 2.2 at (16, −1.6, −5.0), dipped 0.6. Their tips reach z +6.88
@@ -142,7 +142,7 @@
  *   corners. It roots on the body as the Drifter's does; there is no
  *   knuckle, because nothing leaves this hull astern.
  * - **How slim the pod is.** 13.6 m across at x 6 and 9.8 tall — 0.17 of
- *   the length, beside the Drifter's 0.18 and the Spinner's 0.3 — and
+ *   the length, beside the Drifter's 0.23 and the Spinner's 0.22 — and
  *   drawn out 37 m astern of the waist against 25 forward of it, so the
  *   swelling favours the bow as the block says without the bow being it.
  *
@@ -175,7 +175,7 @@
  * (docs/models-plan.md §2); the generated outline will read the waist at
  * ±0.085 and the fluke at ±0.07, and close the bow at one point, +0.056,
  * off the keel line because the starboard lobe is the 0.6 m longer — as
- * the Glider's closes at −0.07 for the same reason.
+ * the Glider's closed at −0.07 for the same reason before #2028.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
