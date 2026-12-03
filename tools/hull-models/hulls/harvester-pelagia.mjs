@@ -38,7 +38,7 @@
  * - **The dredge fan**, `dredge_fan`: one plate in the ridge finish
  *   across the bow, 32.4 m across and 10.8 m long, 1.3 m thick over its
  *   bevel and lying 1.35 to 2.65 m under the axis. Its back edge is
- *   square to the keel at x = +26.7, under the nose, with both corners
+ *   square to the keel at x = +26.7, let into the nose, with both corners
  *   rounded; its front is a half-oval of seven scallops 0.9 m deep, the
  *   middle one on the bow. It stands 8.9 m outboard of the pod each side
  *   where they meet and 4.2 m, 2.1 px at the floor (0.5 px/m), outboard
@@ -79,22 +79,24 @@
  *
  * LARGE PARTS (docs/factions.md, at most four fins, leaves or fronds of
  * 0.15 of the length, 11.25 m, and over): one, the paddle at 15.7 m
- * across. The fan is counted under the rule's own exception, "a grown
- * sheath or nose whose brief points it forward": the block's intake
- * gear, at the bow. The two hold lobes are 26.0 and 36.4 m and are not
- * counted either: they are the body's own swellings, sessile along
- * their whole length, and the rule binds fins, leaves and fronds.
+ * across. The fan is not counted: it is the block's "external intake
+ * dredge gear", a working part rooted through the nose and lying across
+ * the bow, and the rule binds fins, leaves and fronds, which trail. The
+ * two hold lobes are 26.0 and 36.4 m and are not counted either: they
+ * are the body's own swellings, sessile along their whole length.
  * Counted every way a reader might, the total is four.
  *
  * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
  * 0.90, fill 0.64, no waist, no limb. The nearest plan is the Bower's at
- * 0.80, its own navy's and a hull a player fields; the Sower's is next
+ * 0.81, its own navy's and a hull a player fields; the Sower's is next
  * at 0.71. The nearest of another navy's is the Consortium's Bulwark at
- * 0.73, then its Beacon at 0.71: 0.07 clear.
+ * 0.73, then its Beacon at 0.71: 0.08 clear.
  *
  * THE 2D STUDY, read against the live roster before a part was built and
  * read again once the Bower's plan had settled (the nearest Commune plan,
- * then the nearest of another navy's):
+ * then the nearest of another navy's). The Bower's lobes were closed up
+ * after that, which moved the built hull's reading of it from 0.80 to
+ * 0.81 and no other figure here:
  *
  * - The pod alone, 26 m across, with a paddle: Bower 0.73, Caisson 0.80.
  *   With a fan head and no hold: Bower 0.70, Caisson 0.80. A wide pod is
@@ -106,7 +108,11 @@
  *   length leaves a notch 30 to 38 % deep between itself and the hold,
  *   which is the shallow waist the law refuses, at Bower 0.72 to 0.81.
  *   A fan whose back edge is square to the keel inside the forward 0.15
- *   leaves none the measure counts.
+ *   leaves none the measure counts. Sliced by hand off the built file,
+ *   the pod is 14.7 m across at x = +26.6 against the fan's 32.4 m, a
+ *   notch 55 % deep, and 5.3 m across at x = −26.8 against the paddle's
+ *   15.7 m, 66 %: neither is in the 10 to 35 % the law calls a segment
+ *   join, and both are over the 40 % it allows a stem.
  * - That fan, a 24 m pod, hold lobes 14 m across, a forked paddle: Bower
  *   0.77 to 0.78, Beacon 0.72 to 0.74. A siphon for the paddle: Bower
  *   0.76, Beacon and the Directorate's Harvester 0.69; on the sector fan
@@ -140,9 +146,11 @@
  *   four" large trailing parts and asks for none.
  * - **What it is not.** Two earlier cuts of this rebuild were a blunt
  *   pod with a fin pair abaft amidships and a crescent fluke, and read
- *   as a whale whatever was put on the back. Nothing here is a head, a
- *   pectoral or a caudal fin, and no part is named for an animal's but
- *   the lamp `brow_light`, which is the port's name kept.
+ *   as a whale whatever was put on the back. Nothing here is a head or
+ *   a pectoral. The paddle on a stock is the navy's shared drive, as
+ *   the Bower carries it, drawn round here with no fork, crescent or
+ *   point. No part is named for an animal's but the lamp `brow_light`,
+ *   which is the port's name kept.
  * - **What went.** The neck and tail cone; `dorsal_blade`, `paddle_port`,
  *   `paddle_starboard`, `tail_fluke_upper` and `tail_fluke_lower`; the
  *   five hoops as hoops; `intake_scoop` and the seven `baleen_plate_*`;
@@ -193,8 +201,10 @@
  * with its lamp; the fan with its seven ribs and three tendrils. The
  * body is not a closed part, so that tool cannot say a part is inside
  * it: the fan, ribs and tendrils were read vertex by vertex against it
- * instead, and no vertex of any is inside. The fan's plate passes under
- * the nose between its two back corners.
+ * instead, and no vertex of any is inside. The fan is rooted through
+ * the nose all the same: 22.8 m² of its 246.5 m² plan lies inside
+ * `pod_body` between x = +26.7 and +30, which is its mount, and no
+ * vertex of it is inside only because its back edge has none there.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `cargo_lobe_p`,
  * `flank_light_port` and `feed_tendril_port` are at −z.
@@ -299,15 +309,12 @@ const holdTop = (side, x, z) => {
 
 // "External intake dredge gear": the dredge fan, one plate in the ridge
 // finish across the bow and broader than the pod, its back edge square
-// to the keel under the nose with its two corners rounded, and its front
-// a half-oval of seven scallops to the bow; a rib in the body's own skin lying along each scallop; and
-// three feed tendrils hung from under its front, trailing aft, no two
-// alike.
+// to the keel and let into the nose, its two corners rounded, and its
+// front a half-oval of seven scallops to the bow; a rib in the body's own
+// skin lying along each scallop; and three feed tendrils hung from under
+// its front, trailing aft, no two alike.
 const FAN = { x: 27, y: -2.0, t: 0.7, bevel: 0.3, half: 16.3, notch: 0.9 };
-// The middle scallop's mitre stands `FAN_MITRE` past the bevel, so the tip
-// is drawn that much short of the bow.
-const FAN_MITRE = 0;
-const FAN_REACH = BOW - FAN.x - FAN.bevel - FAN_MITRE;
+const FAN_REACH = BOW - FAN.x - FAN.bevel;
 /** A point of the fan's front: `deg` off the keel, `k` of the way out. */
 const fanAt = (deg, k = 1) => {
   const a = (deg * Math.PI) / 180;

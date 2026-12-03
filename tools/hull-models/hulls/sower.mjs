@@ -57,8 +57,8 @@
  * reaches 8.5 m, 5.6 m further, which is 2.8 px at the floor
  * (0.5 px/m). The stern, the length and the box are as they were, and
  * the mirror reads 0.98 (`node tools/hull-models/plans.mjs`, off the
- * baked map). The nearest plan is the dormant Commune Thurible's at 0.80
- * and the nearest a player fields the Bower's at 0.80; of another
+ * baked map). The nearest plan is the Bower's at 0.81, a hull a player
+ * fields, then the dormant Commune Thurible's at 0.80; of another
  * navy's, the dormant Consortium Thurible's at 0.78 and the Bulwark's at
  * 0.65. `diff.mjs` against `main`'s file lists `caudal_s` and nothing
  * else: 47 parts as before, 1,830 triangles where there were 1,814.
