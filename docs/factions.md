@@ -339,9 +339,9 @@ metre ([art-direction.md](art-direction.md), "Far-zoom readability scale"). Does
 as its navy, and as its own kind within the navy? A part narrower than 4 m is under
 2 px there.
 
-Two rules below rest on such parts all the same. The measure reads limbs and the forked
-reach off parts thinner than 3 % of the length, 2.4 m on an 80 m hull, so a limb that
-counts is a thin one. The pilot, the Directorate Corvette
+Two of the Directorate's bands rest on such parts all the same. The measure reads limbs
+and the forked reach off parts thinner than 3 % of the length, 2.4 m on an 80 m hull, so a
+limb that counts is a thin one. The pilot, the Directorate Corvette
 ([#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026)), shows what the
 floor keeps of them ([its floor test](screenshots/issue-2026/floor-test.png)). Its eight
 limbs, 1.9 m thick at the root, draw as ticks one pixel wide and four long, and its fork
