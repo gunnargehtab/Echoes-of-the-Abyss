@@ -791,7 +791,7 @@ five, three stepped along the claw's arm as the boom's teeth are, and five teeth
 scoop's lip; the Verger a pair of shoulder spines on each of its four aft plates; the
 Submersible a fifth dorsal spike, six on the shoulders and three on the tail (those ten went
 with the model #2027 redrew, which carries a spine on every plate's crest by its own rule
-and reads a median edge of 2.15 m). Every new part
+and reads a median edge of 2.19 m). Every new part
 on a hull shows 0.8–3.7 m², on a structure 7–30, so each median lands among parts the file
 already had: the Cantor's at 2.59 m, 0.09 m above the band's floor — the parts either side
 of its 6.25 m² are spines of the upper three rings and the quill's third segment at 5.8–7.6,
@@ -1017,26 +1017,27 @@ hull, 95 m, born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy
 segmented pressure carapace: a head and four shell plates behind it,
 overlapping, a waist at every join, then a jointed tail of three segments
 drawn down to a telson fan of three blades; a rostrum on the keel with one
-barb off its port edge and none to starboard, and two unequal eyes on the
+barb off its starboard edge and none to port, and two unequal eyes on the
 head's shoulders. Folded manipulator limbs: the foremost pair carried ahead
 of the head, one either side of the rostrum with open water between, each a
 thin arm out to an elbow, a forearm swelling to a club at the wrist and a
-claw shut back from the wrist toward the head; astern of them a rank of
-three down each flank, paired across the keel, each an arm raised to an
-elbow standing clear of the shell and a claw laid from the elbow back in
-toward the hull. A spine on the crest of every plate and tail segment,
-leaning to port and to starboard by turns; marginal spines off the last
-plate and the tail at different stations each side; a pressure keel under
-the carapace. Dim red photophores, and a fainter red along the plate rims,
-the tail joints, the rostrum and the claws.
+claw shut back from the wrist toward the head, the port one the crusher,
+its club and its claw the larger; astern of them a rank of three down each
+flank, paired across the keel, each an arm raised to an elbow standing
+clear of the shell and a claw laid forward from the elbow and in toward the
+hull. A spine on the crest of every plate and tail segment, leaning to port
+and to starboard by turns; marginal spines off the last plate and the tail
+at different stations each side; a pressure keel under the carapace. Dim
+red photophores, and a fainter red along the plate rims, the tail joints,
+the rostrum and the claws.
 ```
 
 The block pairs the kind with the Directorate, and every navy fields it, composing the plan
 with its own FACTION block ([factions.md](factions.md), "Silhouette law", rule 2). #2027
 redrew the block and the Directorate's model to that law — the waist at every join, the pair
-carried ahead of the head and the rank with its elbows clear are that navy's rule — and the
-other three navies' Submersibles keep the plans they were given: the heavy segmented
-pressure carapace and the folded manipulator limbs, said their own way.
+carried ahead of the head, one of them the crusher, and the rank with its elbows clear are
+that navy's rule — and the other three navies' Submersibles keep the plans they were given:
+the heavy segmented pressure carapace and the folded manipulator limbs, said their own way.
 
 ```text
 UNIT — Harvester (any faction): industrial nodule-mining vessel (SIG 18

@@ -8,21 +8,22 @@
  * 3, SIG 22 idle). Heavy segmented pressure carapace: a head and four
  * shell plates behind it, overlapping, a waist at every join, then a
  * jointed tail of three segments drawn down to a telson fan of three
- * blades; a rostrum on the keel with one barb off its port edge and none
- * to starboard, and two unequal eyes on the head's shoulders. Folded
+ * blades; a rostrum on the keel with one barb off its starboard edge and
+ * none to port, and two unequal eyes on the head's shoulders. Folded
  * manipulator limbs: the foremost pair carried ahead of the head, one
  * either side of the rostrum with open water between, each a thin arm out
  * to an elbow, a forearm swelling to a club at the wrist and a claw shut
- * back from the wrist toward the head; astern of them a rank of three down
- * each flank, paired across the keel, each an arm raised to an elbow
- * standing clear of the shell and a claw laid from the elbow back in
- * toward the hull. A spine on the crest of every plate and tail segment,
- * leaning to port and to starboard by turns; marginal spines off the last
- * plate and the tail at different stations each side; a pressure keel
- * under the carapace. Dim red photophores, and a fainter red along the
- * plate rims, the tail joints, the rostrum and the claws."
+ * back from the wrist toward the head, the port one the crusher, its club
+ * and its claw the larger; astern of them a rank of three down each flank,
+ * paired across the keel, each an arm raised to an elbow standing clear of
+ * the shell and a claw laid forward from the elbow and in toward the hull.
+ * A spine on the crest of every plate and tail segment, leaning to port
+ * and to starboard by turns; marginal spines off the last plate and the
+ * tail at different stations each side; a pressure keel under the
+ * carapace. Dim red photophores, and a fainter red along the plate rims,
+ * the tail joints, the rostrum and the claws."
  *
- * Accent: the rostrum's barb, `rostrum_barb` — one hook off its port edge, none to starboard.
+ * Accent: the crusher, `striker_p` — the port one of the foremost pair, its club and claw the larger.
  *
  * Redrawn (#2027, a hull of #2023's rollout). The model before it was a
  * port of the approved export: a cone of a head, five carapace plates,
@@ -37,7 +38,7 @@
  * Metre-true at 95 m along +X, the hull axis at y = 0: the rostrum's point
  * is the bow at +47.5 and the middle telson blade's point the stern at
  * −47.5, 45.1 m across the elbows of the middle limb pair and 21.2 m from
- * the keel's underside to the tip of the tallest spine. 77 parts, 4,034
+ * the keel's underside to the tip of the tallest spine. 77 parts, 4,096
  * triangles, and the four materials the port carried: `chitin_trench`,
  * `plate_violet`, `edge_red` and `biolight_crimson`.
  *
@@ -46,26 +47,41 @@
  * - **A rostrum on the keel**, `rostrum`, lit: a five-sided point 16.5 m
  *   long and 2.5 m across from above at its base, which is 1.1 m inside
  *   the head's nose. Its point is the bow, 15.4 m ahead of the nose.
- * - **The barb**, `rostrum_barb`, lit: a five-sided spine 6.2 m long on a
- *   root radius of 0.68 m, rooted in the rostrum at x = +41, 0.3 m to port
- *   of the keel, and raked aft 44° off the keel line to a tip at (+36.5,
- *   −4.6). Nothing answers it to starboard.
+ * - **The barb**, `rostrum_barb`, lit: a five-sided spine 6.4 m long on a
+ *   root radius of 0.42 m, rooted on the rostrum's axis at x = +41, where
+ *   the rostrum's own radius is 0.55 m, and raked aft 44° off the keel
+ *   line to a tip at (+36.4, +4.4), to starboard. Every corner of its root
+ *   is inside the rostrum, and nothing answers it to port.
  * - **The strikers**, `striker_p` and `striker_s`: the foremost pair of
- *   manipulators, one call a side at the same numbers (`manipulator`). A
- *   black arm, `_arm`, 8.6 m long and five-sided on radii of 1.3 to 1.2 m,
- *   from a hip sunk 1.0 m into the head's flank at (+27.5, ±9.15), 1.2 m
- *   under the axis, to an elbow at (+34.5, ±13.6), 1.2 m above it; the
- *   elbow, `_elbow`, a black orb of 1.4 m radius; a black forearm,
- *   `_forearm`, 10.0 m long and seven-sided, swelling from 1.3 to 2.1 m of
- *   radius, to a wrist at (+44.4, ±12.4), 0.8 m above the axis; the wrist,
- *   `_wrist`, a black orb of 2.0 m radius, the club's end; and the claw,
- *   `_claw`, lit: one five-sided run, 10.3 m in a straight line from the
- *   wrist back to a point at (+35.6, ±7.4), 1.2 m under the axis, on radii
- *   of 1.5, 1.15 and 0.05 m, its belly 1.0 m off the straight line on the
- *   side away from the forearm. The head's nose is at +32.1: the wrist's
- *   foremost facet is at +46.2, 14.1 m ahead of it and 1.3 m short of the
- *   bow, and the claw's point 3.5 m ahead of it. As cut the two claws'
- *   points are 14.7 m apart, with the rostrum and its barb between them.
+ *   manipulators, one call a side (`manipulator`), alike to the elbow and
+ *   unlike from it. Each has a black arm, `_arm`, 8.6 m long and
+ *   five-sided on radii of 1.3 to 1.2 m, from a hip sunk 1.0 m into the
+ *   head's flank at (+27.5, ±9.15), 1.2 m under the axis, to an elbow at
+ *   (+34.5, ±13.6), 1.2 m above it, and the elbow, `_elbow`, a black orb
+ *   of 1.4 m radius. From there:
+ *   - **The starboard one**: a black forearm, `_forearm`, 10.0 m long and
+ *     seven-sided, swelling from 1.3 to 2.1 m of radius, to a wrist at
+ *     (+44.4, +12.4), 0.8 m above the axis; the wrist, `_wrist`, a black
+ *     orb of 2.0 m radius, the club's end; and the claw, `_claw`, lit: one
+ *     five-sided run, 10.3 m in a straight line from the wrist back to a
+ *     point at (+35.6, +7.4), 1.2 m under the axis, on radii of 1.5, 1.15
+ *     and 0.05 m, its belly 1.0 m off the straight line on the side away
+ *     from the forearm.
+ *   - **The crusher**, to port: the forearm 8.6 m long and eleven-sided,
+ *     swelling from 1.3 to 3.6 m of radius, to a wrist at (+43.0, −12.4),
+ *     0.8 m above the axis; the wrist an orb of 3.5 m radius; and the
+ *     claw 11.9 m in a straight line from the wrist back to a point at
+ *     (+33.4, −5.6), 1.2 m under the axis, on radii of 2.7, 2.2 and
+ *     0.05 m, its belly 2.0 m off the line. Its club is drawn 7.2 m
+ *     thick at the wrist against the other's 4.2 m. From above and with
+ *     nothing over them, its forearm and wrist together cover 58.7 m²
+ *     against 38.3, and its claw 42.0 m² against 18.9.
+ *
+ *   The head's nose is at +32.1. Each wrist's foremost facet is at +46.2,
+ *   14.1 m ahead of it and 1.3 m short of the bow; the starboard claw's
+ *   point is 3.5 m ahead of the nose and the crusher's 1.3 m. As cut the
+ *   two claws' points are 12.9 m apart, with the rostrum and its barb
+ *   between them.
  * - **The head**, `tergite_7`, and **four carapace plates**, `tergite_6`
  *   to `tergite_3`, every one violet: orbs 17.4, 17.4, 18.1, 17.4 and
  *   14.7 m long, 22.5, 26.8, 28.3, 26.0 and 22.1 m across and 12.4, 14.8,
@@ -126,40 +142,50 @@
  * - **Twelve photophores**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs abyssal-submersible` read
- * the baked map on 3 December 2026: mirror 0.96; four waists of 22, 25, 26
- * and 18 %, stern to bow, at x = −18.0, −6.3, +6.3 and +18.1; forked reach
- * 14 %; three limbs a side standing 7.7 to 8.2 m clear; nearest plan the
- * Directorate's Lure at 0.70 (0.697), and the first plan of another navy
- * the Consortium's Caisson at 0.665. The Commune's Verger, which the port
- * matched at 0.78, reads 0.66. Five things the measure asks of the shape,
+ * the baked map on 3 December 2026: mirror 0.93 (0.934); four waists of
+ * 22, 25, 26 and 18 %, stern to bow, at x = −18.0, −6.3, +6.3 and +18.1;
+ * forked reach 14 %; three limbs a side standing 7.7 to 8.2 m clear;
+ * nearest plan the Directorate's Lure at 0.69 (0.689), and the first plan
+ * of another navy the Consortium's Caisson at 0.670. The Commune's Verger,
+ * which the port matched at 0.78, reads 0.65. With matched strikers
+ * (`630c03ed`) the mirror read 0.96 and the Lure 0.697: the crusher is
+ * what the difference buys. Five things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **A part on the keel 2.85 m thick or more (3 % of the length) is read
  *   as body.** The rostrum is 2.5 m across at its base, so the measure
  *   strips it and the keel ahead of the nose reads as open water. The
- *   strikers' clubs are drawn 4.2 m thick at the wrist, but they stand off
- *   the keel on arms 2.6 m thick, which the measure strips too, so each is
- *   a piece of its own and no part of the body: the map is forked from
- *   x = +32.75 to +46.25. The flank limbs' arms are 2.7 m thick at most
+ *   strikers' clubs are drawn 4.2 and 7.2 m thick at the wrist, but they
+ *   stand off the keel on arms 2.6 m thick, which the measure strips too,
+ *   so each is a piece of its own and no part of the body, 67.8 m² of map
+ *   to starboard and 100.3 m² to port: the map is forked from x = +32.75
+ *   to +46.25. The flank limbs' arms are 2.7 m thick at most
  *   and their elbows 2.2 to 2.3 m across from above, so each limb is a
  *   piece beside the body and not a bulge of it.
  * - **A notch counts from a tenth of the widest body beam**, 29.75 m on
  *   the map: 2.98 m. The four counted joins are 4.75, 6.75, 7.25 and
- *   4.0 m deep, stern to bow. The join between plate 3 and the tail, at
- *   −28.3, is 1.5 m deep and is not counted, and the measure finds no
- *   other notch in the middle 70 % of the length, where the waists are
- *   read and which ends at −33.25.
+ *   4.0 m deep, stern to bow. The measure finds two more notches in the
+ *   middle 70 % of the length, where the waists are read and which ends
+ *   at −33.25, and counts neither: the join between plate 3 and the tail,
+ *   at −28.3, 1.5 m deep, and a dip of one pixel, 0.25 m, at +26.6, where
+ *   the head's flank draws in astern of the strikers' hips.
  * - **The limbs are counted only from 4 m clear.** The marginal spines
- *   read 1.3 to 3.0 m and the points of the telson's side blades 1.7 and
- *   1.9 m, so the tail does not read as more limbs.
+ *   read 1.3 to 3.0 m, the points of the telson's side blades 1.7 and
+ *   1.9 m, and the point of its middle blade 1.25 m, a piece the measure
+ *   gives to starboard because its centre falls 0.1 m off the keel. Every
+ *   other piece along the body's length is four pixels or fewer and reads
+ *   0.25 m. So the tail does not read as more limbs.
  * - **The telson is astern of x = −40.4**, outside the middle 70 %, so
  *   the tail ahead of it is not read as a waist: the fault the Lure's fan
  *   had at −32 before its redraw (hulls/lure.mjs).
- * - **The nearest plan is a Directorate hull by 0.03**, and the Lure's
- *   nearest is this hull by 0.02 (0.697 against the Consortium's Gantry at
- *   0.678). Stouter tail segments and the broad fan are what keep the two
- *   nearest each other: an earlier build's narrow tail put the Commune's
- *   Verger level with the Lure, at 0.694 each.
+ * - **The nearest plan is a Directorate hull by 0.02** (0.689 against
+ *   0.670), and the Lure's nearest is this hull by 0.01 (0.689 against the
+ *   Consortium's Gantry at 0.678). The crusher is map the Lure does not
+ *   have: drawing it took the Lure from 0.697 to 0.689 and put the Caisson
+ *   from 0.665 to 0.670, and a larger one, or one carried further
+ *   outboard, costs more. Stouter tail segments and the broad fan are what
+ *   keep the two nearest each other: an earlier build's narrow tail put
+ *   the Commune's Verger level with the Lure, at 0.694 each.
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *
@@ -168,13 +194,26 @@
  *   with antennae; the brief's own noun here is a folded manipulator, so
  *   the foremost pair is carried ahead of the head folded: a thin arm, a
  *   club and a claw shut back along it. At half a pixel a metre that is
- *   two lumps ahead of the head where the others show two forks or two
- *   threads.
- * - **The accent is on the rostrum.** The law's own example is a crusher
- *   claw, which the Corvette and the Thurible carry, and the Lure's is a
- *   limb with no partner. The rostrum is a noun of this block and a
- *   raider's ram, so the detail that breaks the mirror is one barb off
- *   its port edge. The strikers and the limb rank are matched pairs.
+ *   two lumps ahead of the head, the port one the heavier, where the
+ *   others show two forks or two threads.
+ * - **The accent is the crusher, and how much larger it is.** The law
+ *   and the navy's FACTION block bind a hull that reaches with claws:
+ *   "one claw is the crusher and the larger, as a lobster's is". This hull
+ *   reaches with claws, so the port striker is the crusher, as the
+ *   Corvette's and the Thurible's port claw is. The block gives "the
+ *   larger" and no measure. Here the two limbs share a hip, an arm and an
+ *   elbow, and the crusher's club is 1.7 times as thick at the wrist, its
+ *   forearm 1.4 m the shorter, so that both wrists end at one station,
+ *   and its claw 1.6 m the longer on radii 1.8 to 1.9 times the other's.
+ *   At half a pixel a metre the port piece is 25 pixels of map and the
+ *   starboard 17. The limb rank stays matched pairs.
+ * - **The barb is a second detail, and it is to starboard.** The rostrum
+ *   is a noun of this block and a raider's ram, and one barb makes it a
+ *   hook. It leaves the rostrum on the side away from the crusher, whose
+ *   claw shuts 1.8 m nearer the keel than the starboard one: its tip is
+ *   3.1 m in plan from the starboard claw's point and 10.5 m from the
+ *   crusher's. It shows 2.1 m² from above, half a pixel at that scale,
+ *   so it is no mark on the chart and the header names no accent for it.
  * - **A head, four plates and three tail segments.** The block gives
  *   "heavy segmented" and no count; the law asks three waists in the
  *   middle of the hull. The port had a cone of a head; here the head is a
@@ -199,28 +238,30 @@
  *   widest plates: each arm rises to an elbow outboard and the claw
  *   comes back down toward the flank, so from above a limb is a black
  *   spar and a red talon beside it. The claws show 12.2 to 13.5 m² each
- *   of 16.0 to 16.6, and the strikers' 11.3 and 11.6 of 18.4 and 18.9.
+ *   of 16.0 to 16.6, the starboard striker's 11.6 of 18.9 and the
+ *   crusher's 24.3 of 42.0, the rest of each under its own club.
  * - **No mandibles, no flank spikes, no fourth tail segment, no odd
  *   limb.** The port's 4 + 3 limbs, 3 + 2 flank spikes and two unequal
  *   mandibles were its asymmetry. The law pairs limbs across the keel
- *   and puts the difference in detail: the barb, the eyes, the spines'
- *   sides and stations, and the photophores.
- * - **Which eye is the larger**: the starboard one. The barb is to port.
+ *   and puts the difference in detail: the crusher, the barb, the eyes,
+ *   the spines' sides and stations, and the photophores.
+ * - **Which eye is the larger**: the starboard one, on the barb's side.
+ *   The crusher is to port.
  * - **Where the spines went.** Eight on the crest and five off the rims.
  *   The crest rank alternates sides down the hull. The marginal spines
  *   leave the rim 2.6 m apart along the hull on plate 3 and 1.8 m on tail
  *   segment 2, and tail segment 1 has one to port and none to starboard.
- *   With them the hull's unlit panels read a median edge of 2.15 m, inside
+ *   With them the hull's unlit panels read a median edge of 2.19 m, inside
  *   the navy's 1 to 3 m.
  * - **The telson is a fan of three leaves**, where the port's was three
  *   plates: 17.6 m across its points against 10.5 m of the last segment.
- * - **Black where it is small.** Arms, elbows, clubs, eyes, spines and
- *   keel are `chitin_trench`; plates and telson `plate_violet`; lips,
- *   rostrum, barb and claws `edge_red`.
+ * - **Black for all that is neither shell nor lit.** Arms, elbows, clubs,
+ *   eyes, spines and keel are `chitin_trench`; plates and telson
+ *   `plate_violet`; lips, rostrum, barb and claws `edge_red`.
  *
- * THE LIGHT. Thirty lit parts and 240.2 m² of them facing up, by the
+ * THE LIGHT. Thirty lit parts and 251.5 m² of them facing up, by the
  * export's light audit: twelve photophores, 29.8 m²; eight lips, 88.3;
- * the rostrum and its barb, 21.8; eight claws, 100.3. No lit part is
+ * the rostrum and its barb, 20.2; eight claws, 113.3. No lit part is
  * hidden from above and none floats.
  *
  * "Dim red photophores": twelve pads of `biolight_crimson` at 2.2, each
@@ -244,21 +285,30 @@
  * the rostrum's and carries its finish.
  *
  * SIG 22 is the glow table's dim band, and the bake is calibrated to it
- * (tools/hull-maps/models.mjs `sig: 22`, E = 2.17): raw E 29.39, gain
- * ×0.075, calibrated E 2.15, within 1 %. The lit lips and claws bake to
- * one raw value, so the calibrated E moves in steps as the gain crosses
- * one, and the pads' count and size were chosen to put a step on the
- * target.
+ * (tools/hull-maps/models.mjs `sig: 22`, E = 2.166): raw E 29.83, gain
+ * ×0.071, calibrated E 2.172, 0.3 % over. The gain dims the map, and at
+ * a fourteenth the map's eight bits are coarse: the lips, the rostrum and
+ * the claws bake raw at 42 of 255 and are written at 3, and the pads at
+ * 194 are written at 14, the map's peak. So the calibrated E moves in
+ * steps, one each time a raw value's product with the gain crosses a
+ * half. The bake stopped on the step at ×1/14, where a pixel half
+ * covered by an `edge_red` part, raw 21, goes from 1 to 2 and one a
+ * quarter covered by a pad, raw 49, from 3 to 4: under it E is 2.108,
+ * 2.7 % under the target, and on it 2.172. The twelve pads are the count
+ * and size the matched build was tuned with, at 2.15; they were not
+ * retuned for the crusher.
  *
- * THE SIDES. Port is −z (kit.mjs `bothSides`, #642): `striker_p`,
- * `limb_p0..2`, `eye_p`, `rim_spine_p0..2` and `photophore_p0..5` are at
- * −z, as is the barb's tip, and `telson_0` is the port blade.
+ * THE SIDES. Port is −z (kit.mjs `bothSides`, #642): `striker_p`, the
+ * crusher, `limb_p0..2`, `eye_p`, `rim_spine_p0..2` and
+ * `photophore_p0..5` are at −z, and `telson_0` is the port blade. The
+ * barb's tip is at +z, to starboard.
  *
  * FACETS (#919). Cut by the navy's rule, 2 m a facet, odd, five to
  * fifteen (`directorate.cut`): the eight plates fifteen round by seven,
  * their lips fifteen by seven but tail segment 1's, thirteen by seven,
- * and tail segment 0's, eleven by five; the keel nine-sided; the forearms
- * seven-sided and the wrists seven by four; every other round part
+ * and tail segment 0's, eleven by five; the keel nine-sided; the
+ * starboard forearm seven-sided and its wrist seven by four, the
+ * crusher's eleven-sided and eleven by five; every other round part
  * five-sided — rostrum, barb, arms, spines — or five by three, the
  * elbows and the eyes. facets.mjs `ringsOf` reads 82 rings on this hull,
  * and `node tools/hull-models/facets.mjs directorate --parts` names none
@@ -326,36 +376,49 @@ directorate.tergites(root, { violet, red: violet, black: edge }, {
 const ROSTRUM = { r: 1.4, length: 16.5 };
 directorate.rostrum(root, edge, { tip: BOW, ...ROSTRUM, cut });
 
-// The barb: one hook off the rostrum's port edge, raked aft.
-const BARB = { x: 41, length: 6.2, r: 0.68 };
+// The barb: one hook off the rostrum's starboard edge, raked aft, its root inside the rostrum.
+const BARB = { x: 41, length: 6.4, r: 0.42 };
 directorate.spineRank(root, {
   name: 'rostrum',
-  spines: [['barb', edge, BARB.r, BARB.length, [BARB.x, 0, -0.3], [-0.72, 0.04, -0.69]]],
+  spines: [['barb', edge, BARB.r, BARB.length, [BARB.x, 0, 0], [-0.72, 0.04, 0.69]]],
 });
 
-// The strikers: the foremost pair of manipulators, carried ahead of the head.
+// The strikers: the foremost pair of manipulators, carried ahead of the head
+// and alike to the elbow. From the elbow on the port one is the crusher, with
+// the larger club and the larger claw.
 const STRIKER = {
   hip: { x: 27.5, y: -1.2, sink: 1.0 },
   elbow: [34.5, 1.2, 13.6],
-  wrist: [44.4, 0.8, 12.4],
-  tip: [35.6, -1.2, 7.4],
-  r: { arm: [1.3, 1.2], elbow: 1.4, forearm: [1.3, 2.1], wrist: 2.0 },
-  claw: { r: [1.5, 1.15, 0.05], bow: 1.0, at: 0.45 },
+  r: { arm: [1.3, 1.2], elbow: 1.4 },
+  p: {
+    wrist: [43.0, 0.8, 12.4],
+    tip: [33.4, -1.2, 5.6],
+    r: { forearm: [1.3, 3.6], wrist: 3.5 },
+    claw: { r: [2.7, 2.2, 0.05], bow: 2.0, at: 0.45 },
+  },
+  s: {
+    wrist: [44.4, 0.8, 12.4],
+    tip: [35.6, -1.2, 7.4],
+    r: { forearm: [1.3, 2.1], wrist: 2.0 },
+    claw: { r: [1.5, 1.15, 0.05], bow: 1.0, at: 0.45 },
+  },
 };
-for (const side of ['p', 's'])
+for (const side of ['p', 's']) {
+  const hand = STRIKER[side];
   directorate.manipulator(root, { arm: chitin, joint: chitin, claw: edge }, {
     side,
     name: `striker_${side}`,
     hip: [STRIKER.hip.x, STRIKER.hip.y, rim(STRIKER.hip.x, STRIKER.hip.y) - STRIKER.hip.sink],
     elbow: STRIKER.elbow,
-    wrist: STRIKER.wrist,
-    tip: STRIKER.tip,
-    r: STRIKER.r,
-    claw: STRIKER.claw,
+    wrist: hand.wrist,
+    tip: hand.tip,
+    r: { ...STRIKER.r, ...hand.r },
+    claw: hand.claw,
     cut,
   });
+}
 
-// The manipulator rank: three a side, a pair on each of plates 7, 6 and 5.
+// The manipulator rank: three a side, a pair on each of plates 6, 5 and 4.
 const LIMB = {
   hip: { dx: -0.5, y: -1.5, sink: 1.0 },
   elbow: { dx: -2.6, y: 4.6, out: 6.8 },

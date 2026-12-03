@@ -144,9 +144,7 @@ export const GENERATED_HULL_OUTLINE = {
     [0.088, -0.222],
     [0.138, -0.198],
     [0.188, -0.099],
-    [0.288, -0.111],
-    [0.363, -0.154],
-    [0.475, -0.149],
+    [0.463, -0.163],
   ],
   // chorister-directorate.glb
   [UnitKind.Chorister]: [
