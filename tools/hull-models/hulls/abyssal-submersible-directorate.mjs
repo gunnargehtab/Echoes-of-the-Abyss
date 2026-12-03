@@ -23,7 +23,7 @@
  * carapace. Dim red photophores, and a fainter red along the plate rims,
  * the tail joints, the rostrum and the claws."
  *
- * Accent: the crusher, `striker_p` — the port one of the foremost pair, its club and claw the larger.
+ * Accent: the crusher, `striker_p` — the port striker, its club and claw the larger.
  *
  * Redrawn (#2027, a hull of #2023's rollout). The model before it was a
  * port of the approved export: a cone of a head, five carapace plates,
