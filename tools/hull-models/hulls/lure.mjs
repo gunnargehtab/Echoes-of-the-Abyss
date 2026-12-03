@@ -182,13 +182,13 @@
  *   at 0.75 of the half-length aft and 0.92 of the beam, which fills the
  *   waist in plan. Here it is at 0.72, so that each of the six joins the
  *   measure finds lies within its lip's length, and 0.64 of the beam, so
- *   the join is a notch in the outline. From above the plate ahead covers
- *   part of each lip. The five lips from the carapace's aft join to the
- *   fan's root show 45 to 86 % of their plan, a black band in value. The
- *   two between the tergites show 5.9 of `tergite_ridge_6`'s 38.4 m² and
- *   11.4 of `tergite_ridge_5`'s 50.6, a sliver one or two pixels wide on
- *   the map. The model before this one drew a seam on the tergites and a
- *   ridge on the abdomen; this one draws one lip throughout.
+ *   the join is a notch in the outline. From above the plates a lip
+ *   joins cover part of it. The five lips from the carapace's aft join to
+ *   the fan's root show 45 to 86 % of their plan. The two between the
+ *   tergites show 5.9 of `tergite_ridge_6`'s 38.4 m² and 11.4 of
+ *   `tergite_ridge_5`'s 50.6, most of each under the plate astern. The
+ *   model before this one drew a seam on the tergites and a ridge on the
+ *   abdomen; this one draws one lip throughout.
  * - **Four limbs a side, one of them on the abdomen.** The law asks three
  *   standing 4 m clear. One pair a tergite is three; the fourth is on the
  *   first abdomen plate, which is as wide as the head.
