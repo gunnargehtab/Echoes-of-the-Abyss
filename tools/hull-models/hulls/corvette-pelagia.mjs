@@ -19,8 +19,8 @@
  * number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists
  * them. Metre-true at 80 m along +X, the hull axis at y = 0: the body's
  * nose is on the bow at +40 and the fluke's trailing round on the stern at
- * −40, 34.5 m across the pectorals' margins and 12.9 m from the keel to
- * the dorsal blade's point. 31 parts, 3,340 triangles, five materials:
+ * −40, 34.5 m across the pectorals' margins and 12.8 m from the keel to
+ * the dorsal blade's point. 31 parts, 3,468 triangles, five materials:
  * `chitin_hull`, `growth_ridge`, `spore_pod`, `algae_membrane`, and
  * `bio_light` at the 1.3 the export burned at.
  *
@@ -32,14 +32,17 @@
  *
  * - **One body, the fish**: a lathe through eleven knots faired on a
  *   monotone cubic (`fairedProfile`), pressed to 0.7 of its beam in height,
- *   75.5 m from the nose at +40 to the tail stock at −35.5, 14.5 m across
- *   and 10.1 m deep where it is fullest at x = +12, well forward of
- *   amidships, and drawn out aft to a stock 1.9 m across.
+ *   77.5 m from the nose at +40 to its tail point at −37.5 and closed at
+ *   both, 14.5 m across and 10.15 m deep where it is fullest at x = +12,
+ *   well forward of amidships. Aft it draws out through a stock 1.9 m
+ *   across at x = −35.5 to a point that lies on the fluke.
  * - **Three growth rings** round it at x = +31, +21.5 and −23, no launcher
- *   lying across any: ridges 1.1 to 1.4 m long, let 0.1 m inside the skin
- *   at the beam so the outline from above is the body's own, and pressed
- *   less than the body so each stands 0.39, 0.61 and 0.34 m proud of the
- *   back and as much under the keel (`growthRings`).
+ *   lying across any: ridges 1.1 to 1.4 m long, let 0.06 to 0.18 m inside
+ *   the skin at the beam so the outline from above is the body's own, and
+ *   pressed less than the body so each stands 0.34, 0.56 and 0.27 m proud
+ *   of the back and 0.33, 0.56 and 0.31 m under the keel (`growthRings`).
+ *   The after one is cut on fifteen sides, a vertex on the crown, so it
+ *   is the same either side of the keel (`podBody` `phase`).
  * - **One pair of short broad pectorals at one station**, x = +17, forward
  *   of amidships (`finPair`, `leafFin`): each rooted 0.8 m inside the
  *   flank and 1 m under the axis, dipped 0.08 rad, its tip aft at x = −2.
@@ -81,8 +84,8 @@
  * - **"Compact" is the fins.** The pectorals are 26 % of the length where
  *   the Light Scout's are 44 %, two and a half times as long as they are
  *   wide where the Scout's are four and a half, and the plan is 0.43 of
- *   the length across. The body is 14.5 m of that, the fullest body of
- *   the three for its length.
+ *   the length across. The body is 14.5 m of that, fuller than the Light
+ *   Scout's: 0.18 of the length where the Scout's is 0.12.
  * - **"Aggressive" is the back.** The hardpoints went from the flanks,
  *   where three launchers and eleven seeds were a row of bumps in the
  *   outline, onto the back, and stand over it: sheaths 10 to 13 % of the
@@ -116,8 +119,10 @@
  * `launcher_port_*` and `hullline_port_*` are at −z.
  *
  * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
- * through `pelagia.cut`: `facets.mjs` reads 48 rings on this hull and none
- * off the rule, and a median panel edge of 2.0 m in the band of 1.5 to 5.
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -140,6 +145,7 @@ root.name = 'corvette';
 /** The body's knots, `[x, r]` stern first: a fish, fullest well forward of amidships. */
 const SQUASH = 0.7;
 const PROFILE = pelagia.fairedProfile([
+  [-37.5, 0],
   [-35.5, 0.95],
   [-33, 1.6],
   [-26, 3.1],
@@ -150,7 +156,7 @@ const PROFILE = pelagia.fairedProfile([
   [31, 4.25],
   [37, 2.0],
   [39.4, 0.75],
-  [BOW, 0.05],
+  [BOW, 0],
 ]);
 const rAt = (x) => pelagia.radiusAt(PROFILE, x);
 const FACETS = cut.lathe(PROFILE, { scale: [1, SQUASH, 1] });
@@ -162,13 +168,16 @@ pelagia.podBody(root, chitin, { name: 'hull', profile: PROFILE, squash: SQUASH, 
 // Three growth rings: ridges round the body, let inside the skin at the
 // beam so the outline stays the body's own, and pressed a little less
 // than it so they stand proud of the back and of the keel.
-const RING = { tube: 0.45, inset: 0.1 };
+const RING = { tube: 0.45, inset: 0.16 };
 pelagia.growthRings(root, ridge, {
   stations: [31, 21.5, -23].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
   squash: SQUASH * 1.15,
   tube: RING.tube,
   wobble: 0.05,
   ring: { rise: 0.45 },
+  // The rule cuts the after ring on fifteen sides: a vertex on the crown
+  // keeps it the same either side of the keel (pelagia.mjs `podBody`).
+  phase: -Math.PI / 2,
   cut,
 });
 

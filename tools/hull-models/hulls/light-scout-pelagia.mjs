@@ -22,7 +22,7 @@
  * BLOCK DID NOT SAY" lists them. Metre-true at 60 m along +X, the hull
  * axis at y = 0: the body's nose is on the bow at +30 and the swallow
  * tail's two points on the stern at −30, 31.4 m across the pectorals'
- * margins and 5.8 m from keel to back over the widest ring.
+ * margins and 5.7 m from keel to back over the widest ring.
  * 12 parts, 2,064 triangles, four materials: `chitin_hull`,
  * `growth_ridge`, `algae_membrane`, and `bio_light` at the 1.6 the export
  * burned at.
@@ -35,15 +35,19 @@
  * WHAT IT IS, from the bow:
  *
  * - **One body, the dart**: a lathe through ten knots faired on a monotone
- *   cubic (`fairedProfile`), pressed to 0.75 of its beam in height, 54.5 m
- *   from the nose at +30 to the tail stock at −24.5, 7 m across and 5.2 m
- *   deep where it is fullest at x = +4, and drawn out aft to a stock 1 m
- *   across that the fluke roots on.
+ *   cubic (`fairedProfile`), pressed to 0.75 of its beam in height, 54 m
+ *   from the nose at +30 to its tail point at −24, and closed at both. Its
+ *   fifteen-sided section is cut with a vertex on the crown (`podBody`
+ *   `phase`), so it is the same either side of the keel: 3.48 m to port
+ *   and to starboard, 6.96 m across and 5.19 m deep where it is fullest at
+ *   x = +4. Aft it draws in onto the fluke, 1.6 m across at the fluke's
+ *   root as the plate is, and its point lies inside the plate at the
+ *   cleft.
  * - **Three growth rings** round it at x = +19, +2.5 and −10.5: ridges
- *   0.8 to 1 m long, let 0.05 to 0.1 m inside the skin at the beam so the
- *   outline from above is the body's own, and pressed less than the body
- *   so each stands 0.25, 0.36 and 0.24 m proud of the back and as much
- *   under the keel (`growthRings`).
+ *   0.8 to 1 m long, let 0.06 to 0.10 m inside the skin at the beam on
+ *   either side so the outline from above is the body's own, and pressed
+ *   less than the body so each stands 0.22, 0.34 and 0.20 m proud of the
+ *   back and 0.19, 0.28 and 0.20 m under the keel (`growthRings`).
  * - **One pair of leaf pectorals at one station**, x = +11, each a leaf on a
  *   stalk (`finPair`, `leafFin`): rooted 0.6 m inside the flank and 0.6 m
  *   under the axis, dipped 0.08 rad, its tip aft at x = −12. The starboard
@@ -54,15 +58,15 @@
  *   18 % of the leaf, and from the flank to the blade's trailing edge there
  *   is open water.
  * - **A swallow tail**, `tail_fluke`: one plate lying flat, rooted 1.6 m
- *   across on the stock at x = −21.4, forking to two points 14 m apart on
- *   the stern with the cleft between them at x = −24 (`tailFluke`). It is
- *   8.6 m along the keel, 14 % of the length, and 11.1 m from its root to
- *   either point.
+ *   across on the body's tail at x = −21.4, forking to two points 14 m
+ *   apart on the stern with the cleft between them at x = −24.1
+ *   (`tailFluke`). From its root to the stern is 8.6 m of the keel line,
+ *   14 % of the length, and it is 11.1 m from its root to either point.
  * - **Three navigation marks**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout` read the
  * baked map on 3 December 2026: mirror 0.88; no waist; no forked reach; one
- * part a side standing 4 m clear, 12.0 m to port and 13.4 m to starboard;
+ * part a side standing 4 m clear, 12.0 m to port and 13.5 m to starboard;
  * nearest plan the Commune's Corvette at 0.51, which is also its nearest
  * kin and its nearest size class; the nearest of another navy's is the
  * Directorate's Light Scout at 0.49. What the measure asks of the shape is
@@ -71,7 +75,7 @@
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
- * - **Long narrow leaves on a 7 m body.** The pectorals are 44 % of the
+ * - **Long narrow leaves on a slim body.** The pectorals are 44 % of the
  *   length and four and a half times as long as they are wide: a dart
  *   reads by what it trails. The Corvette's are short and broad, 26 % of
  *   its length, on a body twice the beam.
@@ -84,6 +88,15 @@
  * - **Three marks for five.** The throat light could never face up
  *   (the port's residual audit line), and the feeler's went with the
  *   feeler.
+ * - **The quietest hull is the lightest from above.** 0.44 of its plan is
+ *   brighter than a linear luminance of 0.1 on the baked albedo, where
+ *   the export's was 0.11, the Corvette's is 0.27 and the Cruiser's 0.21:
+ *   the two leaves and the fluke are `algae_membrane`, the navy's one fin
+ *   ink, and they are most of this plan. No band binds a plan's value;
+ *   "nearly black" is the glow table's, and three marks is what it lights.
+ *   The Glider is the precedent: its block says "nearly black" too, its
+ *   wing is the same membrane, and 0.56 of its plan reads over 0.1. A
+ *   darker fin would be a new material, which is not this file's to add.
  *
  * THE LIGHT. SIG 6 is the glow table's first band, "nearly black,
  * navigation marks only": three buds of `bio_light`, 0.5 m of radius,
@@ -92,16 +105,17 @@
  * `nav_bow` on the back at x = +21.9, `nav_tail` on the back at −17.4,
  * 4 m ahead of the fluke's root, `nav_fin` on the starboard pectoral
  * 11.9 m off the keel. No two answer across the keel. The audit reads
- * 1.2 m² facing up from three lit parts and names none; the bake reads a
- * raw E of 2.46 against a target of 0.69 and applies ×0.280.
+ * 1.3 m² facing up from three lit parts and names none; the bake reads a
+ * raw E of 2.40 against a target of 0.69 and applies ×0.289.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `pectoral_p` is at −z
  * and `pectoral_s` at +z.
  *
  * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
- * through `pelagia.cut`: `facets.mjs` reads twelve rings on this hull and
- * none off the rule, and a median panel edge of 2.7 m in the band of
- * 1.5 to 5.
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list.
  *
  * THE SCALE DECISION the other shared kinds' headers cite was made in this
  * file (#588), when it was the first of their ports, and it still binds
@@ -153,11 +167,11 @@ root.name = 'light_scout';
 
 /**
  * The body's knots, `[x, r]` stern first: a dart, fullest a little forward
- * of amidships and drawn out to a tail stock the fluke roots on.
+ * of amidships and drawn out aft to a point on the fluke it carries.
  */
 const SQUASH = 0.75;
 const PROFILE = pelagia.fairedProfile([
-  [-24.5, 0.5],
+  [-24, 0],
   [-21, 0.9],
   [-14, 2.05],
   [-4, 3.2],
@@ -166,16 +180,24 @@ const PROFILE = pelagia.fairedProfile([
   [20, 2.4],
   [26, 1.3],
   [29, 0.5],
-  [BOW, 0.05],
+  [BOW, 0],
 ]);
 const rAt = (x) => pelagia.radiusAt(PROFILE, x);
 
-pelagia.podBody(root, chitin, { name: 'hull', profile: PROFILE, squash: SQUASH, cut });
+// A vertex of the section on the crown: fifteen sides with one on the beam
+// are 1 % wider to starboard than to port (pelagia.mjs `podBody`).
+pelagia.podBody(root, chitin, {
+  name: 'hull',
+  profile: PROFILE,
+  squash: SQUASH,
+  phase: -Math.PI / 2,
+  cut,
+});
 
 // Three growth rings: ridges round the body, let inside the skin at the
 // beam so the outline stays the body's own, and pressed a little less
 // than it so they stand proud of the back and of the keel.
-const RING = { tube: 0.35, inset: 0.08 };
+const RING = { tube: 0.35, inset: 0.12 };
 pelagia.growthRings(root, ridge, {
   stations: [19, 2.5, -10.5].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
   squash: SQUASH * 1.15,

@@ -25,8 +25,9 @@
  * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
  * leaf's nose is on the bow at +65 and the tail whip's point on the stern
  * at −65, 79.1 m across the fins' margins, 16.2 m from the keel to the
- * crown and 19.1 m to the top of the launchers on it. 44 parts, 12,140
- * triangles, seven materials: `chitin_hull`, `growth_ridge`, `spore_pod`,
+ * crown, 18.3 m to the top of the launchers on it and 29.5 m to the tip of
+ * the main mast. 52 parts, 12,324 triangles, seven materials:
+ * `chitin_hull`, `growth_ridge`, `spore_pod`,
  * `algae_membrane`, `sensor_frill_lit` at its 0.9, and `bio_light` twice,
  * at the 1.6 and 1.5 the export burned its buds and its veins at.
  *
@@ -40,8 +41,8 @@
  * - **One body, the leaf**: a lathe through twelve knots faired on a
  *   monotone cubic (`fairedProfile`), pressed to 0.32 of its beam in
  *   height, 107 m from the nose at +65 to its own tail point at −42, 40 m
- *   across and 12.8 m deep where it is widest at x = +8, and drawn in to
- *   a point at both ends.
+ *   across and 12.8 m deep where it is widest at x = +8, and closed to a
+ *   point at both ends.
  * - **Three growth layers on its back**, `mantle_1..3`: the same leaf
  *   drawn at 0.89, 0.73 and 0.58 of its size with its nose at x = +59.5,
  *   +51 and +43, ridge and chitin turn about (`mantle`, `leafOn`). Each is
@@ -75,20 +76,40 @@
  * - **The three torpedo hardpoints on the crown**, seed launchers in the
  *   export's count and seeds (`seedLauncher`), all inside the innermost
  *   vein: `launcher_port_fwd` at x = +22 with five seeds, its sheath
- *   13.6 m long; `launcher_starboard` at +9 with five, 13.1 m;
- *   `launcher_port_aft` at −4 with four, 11.3 m. Each lies along the skin
- *   under it, 5 to 5.6 m off the keel and rolled 0.2 rad outboard, its
- *   sheath standing 2.9, 2.7 and 2.4 m over the crown. No sheath touches
- *   a vein.
+ *   13.6 m long; `launcher_starboard` at +9 with five, 13.06 m;
+ *   `launcher_port_aft` at −4 with four, 11.42 m. Each lies along the
+ *   skin under it, 5 to 5.6 m off the keel and rolled 0.2 rad outboard,
+ *   its sheath standing 2.9, 2.7 and 2.4 m over the crown. No sheath
+ *   touches a vein.
+ * - **Two hydrophone masts standing on the crown**, the block's "fixed
+ *   hydrophone masts" (`hydrophoneMast`): jointed ridge stalks on the keel
+ *   line of the innermost layer, fore and aft of the launchers, each
+ *   raked a little aft with a flared foot sunk 0.8 m into the crown.
+ *   `hydrophone_mast_main` stands at x = −12, 2.3 m aft of the after
+ *   launcher's sheath: 14.5 m along its stalk, raked 0.14 rad, 2.3 m
+ *   across over its foot and 0.9 m at its top, which is 14.4 m over the
+ *   crown under its foot and 2 m aft of it. `hydrophone_mast_fore` stands
+ *   at x = +34, 5.2 m ahead of the forward launcher's sheath: 10.5 m,
+ *   raked 0.1 rad, 1.8 m across over its foot and 0.7 m at its top,
+ *   10.4 m over the crown. Each carries two lit joints, beads of
+ *   `sensor_frill_lit` at 0.4 and 0.72 of its height — 2.2 and 1.6 m
+ *   across on the main mast, 1.8 and 1.3 m on the fore — and a lit bud on
+ *   its top, the hydrophone, of 0.95 and 0.8 m radius. They are the
+ *   tallest things on the hull, five and three and a half times the
+ *   launchers' height over the crown, and from above each is a mark
+ *   under 5 m long on the keel line, inside the innermost vein.
  * - **One tail whip on the keel**, `tail_whip`: the leaf's own stalk drawn
- *   out astern (`twinedWhip`), a lathe pressed to 0.6 of its beam, rooted
- *   inside the leaf and clear of it from x = −40.7, 3.2 m across there as
- *   cut and tapering through 24.3 m to a point on the stern. The "fixed hydrophone
- *   masts" are grown round it as two towed lines, `hydrophone_line_1` and
- *   `_2`: ridge tubes 0.68 m thick wound round the stalk a half turn
- *   apart from x = −39.5, the first two and a quarter turns to −63 and the
- *   second one and a half to −54.5, each ending in a lit bud on the
- *   stalk's crown. With the lines the prong is 4.2 m across at its root.
+ *   out astern (`twinedWhip`), a seven-sided lathe pressed to 0.6 of its
+ *   beam and cut with a vertex on its crown, so it is the same either
+ *   side of the keel; rooted inside the leaf and clear of it from
+ *   x = −40.7, 3.3 m across there as cut and tapering through 24.3 m to a
+ *   point on the stern. Two strands of it are grown twined round it,
+ *   `whip_strand_1` and `_2`: ridge tubes 0.68 m thick wound round the
+ *   stalk a half turn apart from x = −39.5, the first two and a quarter
+ *   turns to −63 and the second one and a half to −54.5, each ending in a
+ *   lit bud on the stalk's crown, the hull's stern lights. With the
+ *   strands the prong is 4.2 m across at its root. The whip is the
+ *   leaf's stalk and carries no sensor.
  * - **Eight more buds**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs cruiser` read the baked
@@ -111,49 +132,71 @@
  * - **The vents are the veins.** The block lights "vents, sensor arrays
  *   and lit ports"; nothing grown has a grille, and a growth line that
  *   still glows is the Commune's own.
- * - **The masts are one tail.** Two fronds forking astern were the Light
+ * - **The stern is one whip.** Two fronds forking astern were the Light
  *   Scout's swallow tail at another proportion, so the stern is one prong
- *   on the keel, and the block's plural is kept on it: two hydrophone
- *   lines grown twined round the one stalk, each with its own lit tip,
- *   rather than a second prong astern or a mast stood on the back. The
+ *   on the keel: the leaf's own stalk, with two strands of it twined
+ *   round it as dressing and a stern light on each strand's end. The
  *   whip is a large part by the law's count, 19 % of the length, which
  *   with the two fins makes three of the four it allows.
+ * - **The masts stand on the crown, two, on the keel line.** A mast
+ *   stands and "fixed" is not towed, so they are upright stalks and not
+ *   lines astern. From above an upright stalk is a mark inside the
+ *   outline: it is no fin, leaf or frond, costs none of the four large
+ *   parts, and leaves rule 3's stern alone. Two for the block's plural,
+ *   fore and aft of the launchers and the after one the taller by two
+ *   fifths, since grown things do not come in matched pairs; on the keel
+ *   line, so the plan's mirror reads as it did. Jointed like a reed and
+ *   lit at each joint and at the top, so that a camera looking down at
+ *   55° sees a line of three lights standing off the back: an unlit ridge
+ *   stalk against the dark crown was a thin shadow there.
+ * - **What the masts cost.** The model's box is 29.5 m from keel to mast
+ *   tip where it was 19.1 m, and two readers measure by that box. The
+ *   sprite's relight spreads its relief over the map's own height range
+ *   (packages/frontend/src/game/bake.ts), so the layers' steps read about
+ *   two thirds as steep on the sprite as they did without masts. The conn
+ *   view centres a hull on its box (rosterModels.ts `normalise`), so the
+ *   body hangs 5.2 m lower against the hull's own point than it did, and
+ *   its mast lamp, which stands over the box's top (searchlights.ts),
+ *   stands over the masts' tips: 10.4 m higher over the crown.
  * - **Three frills, two to port**: under the three a flank at which the
  *   law reads a rank, each a small part, and all inside the outline.
- * - **The launchers are on the crown, and smaller**: sheaths 11.3 to
- *   13.6 m long, 9 to 10 % of the length, where the export's were about
- *   18 to 21.5 m and rolled out from the flanks. A sheath is 6.4 m across
- *   and the bands between the veins are 3 m, so the crown is where one
- *   lies without crossing a vein. Their names and the frills' are the
- *   export's.
+ * - **The launchers are on the crown, and smaller**: sheaths 13.6, 13.06
+ *   and 11.42 m long, 10.5, 10.0 and 8.8 % of the length, where the
+ *   export's were about 18 to 21.5 m and rolled out from the flanks. A
+ *   sheath is 6.4 m across and the bands between the veins are 3 m, so
+ *   the crown is where one lies without crossing a vein. Their names and
+ *   the frills' are the export's.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image (`finPair`).
  * - **What went.** The keel lobe, the jaw pouch, the four crests, the
  *   dorsal blade, the peduncle and the two flukes; the six lit rings and
  *   four flank veins, which the three vein rings stand in for; the tail
- *   light, which the whip's two tips stand in for; the three point lights
+ *   light, which the two strands' ends stand in for; the three point lights
  *   the export carried inside the hull, which no map and no audit ever
  *   saw.
  *
  * THE LIGHT. SIG 55 is the glow table's last band, "sustained glow from
  * vents, sensor arrays and lit ports": the three vein rings at 1.5; the
- * three frills at 0.9; and ten buds at 1.6 — `bow_light` on the nose,
- * seven lit ports of 0.6 m midway between the first vein and the body's
- * edge, four to port at x = +44, +14, −6 and −26 and three to starboard
- * at +22, +4 and −17, no two answering across the keel, and one on each
- * hydrophone line's end. Every bud is seated on the part under it with
- * its centre half its radius over the skin (`lightBuds` `on`). The audit
- * reads 406.3 m² facing up from sixteen lit parts and names none; the
- * bake reads a raw E of 93.24 against a target of 22.88 and applies
- * ×0.244.
+ * three frills and the masts' four joints at 0.9; and twelve buds at 1.6
+ * — `bow_light` on the nose, seven lit ports midway between the first
+ * vein and the body's edge, each a bud of 0.6 m radius, four to port at
+ * x = +44, +14, −6 and −26 and three to starboard at +22, +4 and −17, no
+ * two answering across the keel, one on each whip strand's end and one
+ * on each mast's top. A bud on the hull or the whip is seated on the
+ * part under it with its centre half its radius over the skin
+ * (`lightBuds` `on`); a mast's is centred on its stalk's top. The audit
+ * reads 413.5 m² facing up from 22 lit parts and names none; the bake
+ * reads a raw E of 94.71 against a target of 22.88 and applies ×0.242.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `pectoral_p`,
  * `hydrophone_frill_port_*`, `launcher_port_*` and `lit_port_p*` are at
- * −z.
+ * −z. The masts and the whip are on the keel.
  *
  * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
- * through `pelagia.cut`: `facets.mjs` reads 66 rings on this hull and none
- * off the rule, and a median panel edge of 2.3 m in the band of 1.5 to 5.
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -183,7 +226,7 @@ root.name = 'cruiser';
 const SQUASH = 0.32;
 const TAIL = -42;
 const LEAF = pelagia.fairedProfile([
-  [TAIL, 0.05],
+  [TAIL, 0],
   [-40.5, 1.9],
   [-34, 7.2],
   [-22, 14],
@@ -194,7 +237,7 @@ const LEAF = pelagia.fairedProfile([
   [52, 10.5],
   [60, 5.5],
   [64, 2],
-  [BOW, 0.05],
+  [BOW, 0],
 ]);
 const rAt = (x) => pelagia.radiusAt(LEAF, x);
 const FACETS = cut.lathe(LEAF, { scale: [1, SQUASH, 1] });
@@ -257,16 +300,16 @@ pelagia.finPair(
   }
 );
 
-// One prong on the keel: the leaf's stalk drawn out astern, and the "fixed
-// hydrophone masts" grown as two towed lines twined round it.
+// One prong on the keel: the leaf's stalk drawn out astern, two strands of
+// it twined round it, each ending in a stern light.
 const WHIP = [
-  [STERN, 0.05],
+  [STERN, 0],
   [-63, 0.4],
   [-56, 0.85],
   [-48, 1.3],
   [-41, 1.7],
   [-37.5, 1.7],
-  [-35, 0.05],
+  [-35, 0],
 ];
 pelagia.twinedWhip(
   root,
@@ -275,15 +318,29 @@ pelagia.twinedWhip(
     name: 'tail_whip',
     profile: pelagia.fairedProfile(WHIP),
     squash: 0.6,
+    // Seven sides with one on the beam put the prong's centre off the keel.
+    phase: -Math.PI / 2,
     r: 0.34,
     tipR: 0.55,
     lines: [
-      { name: 'hydrophone_line_1', from: -39.5, to: -63, phase: 0.4, turns: 2.25 },
-      { name: 'hydrophone_line_2', from: -39.5, to: -54.5, phase: 0.4 + Math.PI, turns: 1.5 },
+      { name: 'whip_strand_1', from: -39.5, to: -63, phase: 0.4, turns: 2.25 },
+      { name: 'whip_strand_2', from: -39.5, to: -54.5, phase: 0.4 + Math.PI, turns: 1.5 },
     ],
     cut,
   }
 );
+
+// "Fixed hydrophone masts": two jointed stalks standing on the crown's
+// keel line, fore and aft of the launchers, the after one the taller, each
+// with two lit joints and a lit tip.
+const mast = (name, x, height, r, tipR, rake) =>
+  pelagia.hydrophoneMast(
+    root,
+    { stalk: ridge, joint: frill, tip: light },
+    { name, at: [x, back(x, 0), 0], height, r, tipR, rake, cut }
+  );
+mast('hydrophone_mast_main', -12, 14.5, [1.2, 0.45], 0.95, 0.14);
+mast('hydrophone_mast_fore', 34, 10.5, [0.95, 0.38], 0.8, 0.1);
 
 // "Prominent sensor arrays": three lit hydrophone frills standing off the
 // brow, two to port and one to starboard.

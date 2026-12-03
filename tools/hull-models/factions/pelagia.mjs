@@ -650,11 +650,11 @@ const ridgeProfile = ({ crown, shoulder, halfWidth }) => [
  * and every gate downstream counts it as a part that agrees (#646). So it
  * refuses rather than lathing it.
  */
-const ridgeRing = ({ crown, shoulder, halfWidth, facets }) => {
+const ridgeRing = ({ crown, shoulder, halfWidth, facets, phase = 0 }) => {
   for (const [k, v] of Object.entries({ crown, shoulder, halfWidth, facets }))
     if (!Number.isFinite(v))
       throw new Error(`ridgeRing: ${k} is ${v} — a ridge is crown, shoulder, halfWidth, facets`);
-  return loft(ridgeProfile({ crown, shoulder, halfWidth }), facets);
+  return loft(ridgeProfile({ crown, shoulder, halfWidth }), facets, phase);
 };
 
 /**
@@ -662,8 +662,8 @@ const ridgeRing = ({ crown, shoulder, halfWidth, facets }) => {
  * of `rule` for the ridge as `placement` presses it — `{ scale }` the
  * squash the ring takes with its body.
  */
-const ruledRidge = (rule, ridge, placement) =>
-  ridgeRing({ ...ridge, facets: rule.lathe(ridgeProfile(ridge), placement) });
+const ruledRidge = (rule, ridge, placement, phase = 0) =>
+  ridgeRing({ ...ridge, phase, facets: rule.lathe(ridgeProfile(ridge), placement, phase) });
 
 /** A script still handing over a count the rule now gives is told so, not ignored (#919). */
 function noCount(what, opts, ...keys) {
@@ -720,6 +720,13 @@ function refuseMirror(what, items, key) {
  * rounding moves its ±24 m rings two centimetres and closes its ends to a
  * point where the export leaves them 0.2 m open; a port passes the stations
  * as the binary carries them (#639).
+ *
+ * `phase` is where the section's first seam sits (kit.mjs `loft`): at 0 a
+ * vertex lies on +z, and on an odd count a flat faces −z, so the body is
+ * 1 % of its beam wider to starboard than to port and its centre is off the
+ * keel — the Light Scout's fifteen-sided body was 3.50 m to starboard and
+ * 3.42 m to port. At −π/2 a vertex lies on the crown instead and the
+ * section is the same either side of the keel, on any count.
  */
 export function podBody(root, mat, opts) {
   const {
@@ -732,7 +739,7 @@ export function podBody(root, mat, opts) {
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
-  const { profile } = opts;
+  const { profile, phase = 0 } = opts;
   const L = bow - stern;
   const at = (t) => stern + L * t;
   const stations = profile ?? [
@@ -750,7 +757,7 @@ export function podBody(root, mat, opts) {
   return add(
     root,
     name,
-    loft(stations, rule.lathe(stations, { scale })),
+    loft(stations, rule.lathe(stations, { scale }, phase), phase),
     mat,
     [0, 0, 0],
     [0, 0, 0],
@@ -773,10 +780,12 @@ export function podBody(root, mat, opts) {
  * optional, and the torus this builder first drew is gone with it: every
  * ring on every approved Commune hull is a ridge, so a torus here was a
  * default no model has and only the caller's `ring` kept out of the file.
+ * `phase` is `podBody`'s: −π/2 puts a vertex of every ring on the crown, so
+ * a ring the rule cuts on an odd count is the same either side of the keel.
  */
 export function growthRings(root, mat, opts) {
   const { stations, squash = 0.72, tube = 0.9, wobble = 0, name = 'growth_ring', ring } = opts;
-  const { cut: rule = METRE } = opts;
+  const { cut: rule = METRE, phase = 0 } = opts;
   noCount(name, ring, 'facets');
   const scale = [1, squash, 1];
   stations.forEach(([x, r], i) =>
@@ -786,7 +795,8 @@ export function growthRings(root, mat, opts) {
       ruledRidge(
         rule,
         { crown: r + tube, shoulder: r + tube - ring.rise, halfWidth: ring.halfWidth ?? tube },
-        { scale }
+        { scale },
+        phase
       ),
       mat,
       [x, 0, 0],
@@ -5697,7 +5707,7 @@ export function backThorns(root, ridge, opts) {
 /* --------------------------------------------------------------------------
  * The silhouette law's vocabulary (#2028, off #2023): one smooth body, a
  * leaf on a stalk, a fluke lying flat, growth layers inside an outline,
- * and a tail whip.
+ * a tail whip, and a mast standing on the back.
  *
  * docs/factions.md "The Commune: one smooth body, and what trails from it"
  * is the brief, and tools/hull-models/plans.mjs the measure. The Light
@@ -6167,11 +6177,12 @@ export function mantle(root, { skin, vein: veinMat }, opts) {
 }
 
 /**
- * A tail whip — the leaf's own stalk drawn out astern, with what it tows
- * grown twined round it: one prong on the keel, tapering to a point, where
- * a fish carries a fluke. `profile` is the stalk's `[x, r]` stations stern
- * first, lathed and pressed to `squash` like any body here (`podBody`), in
- * `stalk`; its forward end is drawn inside the hull it grows from.
+ * A tail whip — the leaf's own stalk drawn out astern, with two strands of
+ * it grown twined round it: one prong on the keel, tapering to a point,
+ * where a fish carries a fluke. `profile` is the stalk's `[x, r]` stations
+ * stern first, lathed and pressed to `squash` like any body here
+ * (`podBody`, whose `phase` it takes), in `stalk`; its forward end is drawn
+ * inside the hull it grows from.
  *
  * `lines` are the strands wound round it, each `{ name, from, to, phase,
  * turns }`: a tube of `r` on a helix about the keel from station `from`
@@ -6179,8 +6190,9 @@ export function mantle(root, { skin, vein: veinMat }, opts) {
  * draws in as the stalk does; `turns` round the stalk over its own run,
  * starting at `phase` (0 on the crown, a quarter turn to starboard at
  * π/2). Each ends in a bud of `tipR` in `tip`, seated on the stalk's crown
- * at the strand's last station — "fixed hydrophone masts", grown as towed
- * lines. Two strands a half turn apart are a twine.
+ * at the strand's last station. Two strands a half turn apart are a twine.
+ * They are the stalk's own dressing and its stern lights, and no sensor: a
+ * hull's hydrophones stand on its back (`hydrophoneMast`).
  *
  * `<name>`, then for each line `<line>` and `<line>_tip`.
  */
@@ -6193,9 +6205,9 @@ export function twinedWhip(root, { stalk, line, tip }, opts) {
     r = 0.3,
     cut: rule = METRE,
   } = opts;
-  const { stand = r / 3, tipR = 0.5, steps = 48 } = opts;
-  podBody(root, stalk, { name, profile, squash, cut: rule });
-  lines.forEach(({ name: strand, from, to, phase = 0, turns = 2 }) => {
+  const { stand = r / 3, tipR = 0.5, steps = 48, phase = 0 } = opts;
+  podBody(root, stalk, { name, profile, squash, phase, cut: rule });
+  lines.forEach(({ name: strand, from, to, phase: start = 0, turns = 2 }) => {
     noCount(strand, opts, 'facets');
     const through = [];
     const N = Math.max(8, Math.ceil(turns * 10));
@@ -6203,7 +6215,7 @@ export function twinedWhip(root, { stalk, line, tip }, opts) {
       const u = i / N;
       const x = from + (to - from) * u;
       const rho = radiusAt(profile, x) + stand;
-      const a = phase + TAU * turns * u;
+      const a = start + TAU * turns * u;
       through.push(new THREE.Vector3(x, squash * rho * Math.cos(a), rho * Math.sin(a)));
     }
     const curve = new THREE.CatmullRomCurve3(through, false, 'centripetal');
@@ -6215,4 +6227,56 @@ export function twinedWhip(root, { stalk, line, tip }, opts) {
       ],
     });
   });
+}
+
+/**
+ * A hydrophone mast — "fixed hydrophone masts", grown: one jointed stalk
+ * standing on a back. A lathe along its own axis from a flared foot sunk
+ * `sink` into the skin under it, drawing in from `r[0]` over the foot to
+ * `r[1]` at `height`, and raked `rake` radians aft of upright, so its tip
+ * is aft of its root as every grown part's is. At each of `nodes` (shares
+ * of the height) it carries a joint, as a reed does: a bead in `joint`,
+ * `swell` times the stalk's radius there and pressed to `press` of that
+ * along the stalk. A bud of `tipR` in `tip` closes its top: the
+ * hydrophone. `at` is where the stalk's axis leaves the skin. One edge of
+ * the stalk's section faces the bow and the section is the same either
+ * side of the keel (`podBody` `phase`).
+ *
+ * From above it is a dot inside the outline: no fin, leaf or frond, so it
+ * costs a plan nothing, and it stands where the conn camera looks. Lit
+ * joints and a lit tip are a line of lights standing on the back, which
+ * is what says mast from a camera looking down.
+ *
+ * `<name>`, `<name>_joint_<n>` from the foot up, and `<name>_tip`.
+ */
+export function hydrophoneMast(root, { stalk, joint, tip }, opts) {
+  const { name, at, height, r = [0.75, 0.3], rake = 0.12, cut: rule = METRE } = opts;
+  const { nodes = [0.4, 0.72], swell = 1.5, press = 0.6, sink = 0.8, tipR = 0.65 } = opts;
+  noCount(name, opts, 'facets');
+  const [r0, r1] = r;
+  const taper = (s) => r0 + ((r1 - r0) * s) / height;
+  const stations = [
+    [-sink, 1.7 * r0],
+    [0.06 * height, taper(0.06 * height)],
+    [height, r1],
+  ];
+  const rot = [0, 0, Math.PI / 2 + rake];
+  const phase = Math.PI / 2;
+  add(root, name, loft(stations, rule.lathe(stations, { rot }, phase), phase), stalk, at, rot);
+  const [x, y, z] = at;
+  const along = (s) => [x - s * Math.sin(rake), y + s * Math.cos(rake), z];
+  nodes.forEach((share, i) => {
+    const bead = swell * taper(share * height);
+    const scale = [press, 1, 1];
+    add(
+      root,
+      `${name}_joint_${i + 1}`,
+      new THREE.SphereGeometry(bead, ...rule.orb(bead, { rot, scale })),
+      joint,
+      along(share * height),
+      rot,
+      scale
+    );
+  });
+  lightBuds(root, tip, { cut: rule, buds: [[`${name}_tip`, tipR, { at: along(height) }]] });
 }
