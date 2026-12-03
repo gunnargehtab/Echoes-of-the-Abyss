@@ -40,14 +40,19 @@
  *   fifteen-sided section is cut with a vertex on the crown (`podBody`
  *   `phase`), so it is the same either side of the keel: 3.48 m to port
  *   and to starboard, 6.96 m across and 5.19 m deep where it is fullest at
- *   x = +4. Aft it draws in onto the fluke, 1.6 m across at the fluke's
- *   root as the plate is, and its point lies inside the plate at the
- *   cleft.
+ *   x = +4. Aft it draws in onto the fluke, 1.54 m across at x = −21.5
+ *   where the plate's faces begin, and its point lies inside the plate
+ *   at the cleft.
  * - **Three growth rings** round it at x = +19, +2.5 and −10.5: ridges
  *   0.8 to 1 m long, let 0.06 to 0.10 m inside the skin at the beam on
  *   either side so the outline from above is the body's own, and pressed
  *   less than the body so each stands 0.22, 0.34 and 0.20 m proud of the
- *   back and 0.19, 0.28 and 0.20 m under the keel (`growthRings`).
+ *   back and 0.19, 0.28 and 0.20 m under the keel (`growthRings`). Those
+ *   are each ring's most, reached 0.66 to 0.78 m off the keel line, where
+ *   a ring's corner stands over a flat of the body. On the keel line
+ *   itself the body has its crown vertex and the ring a flat, and the
+ *   rings stand 0.08, 0.22 and 0.08 m over the back and 0.12, 0.27 and
+ *   0.12 m under the keel.
  * - **One pair of leaf pectorals at one station**, x = +11, each a leaf on a
  *   stalk (`finPair`, `leafFin`): rooted 0.6 m inside the flank and 0.6 m
  *   under the axis, dipped 0.08 rad, its tip aft at x = −12. The starboard
@@ -57,11 +62,15 @@
  *   keel and x = −9.7. Each carries a ridge midrib. The stalk is the first
  *   18 % of the leaf, and from the flank to the blade's trailing edge there
  *   is open water.
- * - **A swallow tail**, `tail_fluke`: one plate lying flat, rooted 1.6 m
- *   across on the body's tail at x = −21.4, forking to two points 14 m
- *   apart on the stern with the cleft between them at x = −24.1
- *   (`tailFluke`). From its root to the stern is 8.6 m of the keel line,
- *   14 % of the length, and it is 11.1 m from its root to either point.
+ * - **A swallow tail**, `tail_fluke`: one plate lying flat, rooted in the
+ *   body's tail at x = −21.4, forking to two points 14 m apart on the
+ *   stern with the cleft between them at x = −24.1 (`tailFluke`). Its
+ *   root is 1.44 m across as cut, 1.2 m across its two faces inside the
+ *   bevel, and the faces' forward corners lie 0.06 to 0.08 m inside the
+ *   body's skin: at 1.6 m, on the body as the closed stern left it, they
+ *   stood 16 mm proud of it. From its root to the stern is 8.6 m of the
+ *   keel line, 14 % of the length, and it is 11.1 m from its root to
+ *   either point.
  * - **Three navigation marks**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout` read the
@@ -72,6 +81,14 @@
  * Directorate's Light Scout at 0.49. What the measure asks of the shape is
  * in pelagia.mjs, over the builders: a stalk under 1.8 m here (3 % of the
  * length), or the fin is read as body and the plan gains a waist.
+ *
+ * THE OUTLINE in hullOutlines.generated.ts is cut from the GLB, not from
+ * the bake (tools/hull-maps/outlines.mjs), and its two sides are
+ * simplified apart, about the box's centre 0.69 m to starboard of the
+ * keel. So it carries a vertex on the fluke's port leading edge, at
+ * [−0.425, −0.091], and none on the starboard one: the port edge stands
+ * just over the simplifier's tolerance off its chord and the starboard
+ * just under. The stations under it are the same on both sides.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -104,7 +121,11 @@
  * the skin (`lightBuds` `on`, which sinks a bud half its radius) —
  * `nav_bow` on the back at x = +21.9, `nav_tail` on the back at −17.4,
  * 4 m ahead of the fluke's root, `nav_fin` on the starboard pectoral
- * 11.9 m off the keel. No two answer across the keel. The audit reads
+ * 11.9 m off the keel. No two answer across the keel. A bud seated `on`
+ * a part goes to the nearest skin, so the two on the back moved when the
+ * body's section was turned to put a vertex on its crown: `nav_bow`
+ * 0.05 m, to 0.25 m off the keel line from 0.29, and `nav_tail` 0.09 m,
+ * to 0.10 m off it from 0.17, each a little higher. The audit reads
  * 1.3 m² facing up from three lit parts and names none; the bake reads a
  * raw E of 2.40 against a target of 0.69 and applies ×0.289.
  *
@@ -235,7 +256,8 @@ pelagia.tailFluke(root, membrane, {
   tip: STERN,
   cleft: -24,
   span: 14,
-  stock: 1.6,
+  // Narrow enough at its root for the plate's forward corners to lie inside the skin.
+  stock: 1.44,
   lead: 0.3,
   trail: -0.25,
   t: 0.3,

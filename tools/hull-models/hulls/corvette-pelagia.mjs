@@ -35,14 +35,26 @@
  *   77.5 m from the nose at +40 to its tail point at −37.5 and closed at
  *   both, 14.5 m across and 10.15 m deep where it is fullest at x = +12,
  *   well forward of amidships. Aft it draws out through a stock 1.9 m
- *   across at x = −35.5 to a point that lies on the fluke.
+ *   across at x = −35.5 to a point that lies on the fluke. Closing the
+ *   two ends on zero stations re-faired the spans next to them: the tail
+ *   is 2.73 m across at x = −34 where it was 2.69 m, and the nose 0.82 m
+ *   across at +39.7 where it was 0.86 m. Between x = +37 and +39.4 it
+ *   is up to 14 mm wider, and nothing between −33 and +37 moved.
  * - **Three growth rings** round it at x = +31, +21.5 and −23, no launcher
  *   lying across any: ridges 1.1 to 1.4 m long, let 0.06 to 0.18 m inside
  *   the skin at the beam so the outline from above is the body's own, and
  *   pressed less than the body so each stands 0.34, 0.56 and 0.27 m proud
- *   of the back and 0.33, 0.56 and 0.31 m under the keel (`growthRings`).
- *   The after one is cut on fifteen sides, a vertex on the crown, so it
- *   is the same either side of the keel (`podBody` `phase`).
+ *   of the back and 0.33, 0.56 and 0.31 m under the keel at the most
+ *   (`growthRings`); on the keel line itself, 0.30, 0.54 and 0.25 m over
+ *   and 0.30, 0.54 and 0.20 m under. All three are cut with a vertex on
+ *   the crown (`podBody` `phase`). On the forward two, sixteen sides, a
+ *   quarter turn lands on itself and changes nothing; the after one is
+ *   fifteen sides, and the turn makes it the same either side of the
+ *   keel in its own frame. In the model it is not quite: every ring
+ *   leans up to 0.05 rad off square, part of it a roll about the keel,
+ *   and a fifteen-sided ring rolled is not its own mirror image, so the
+ *   after ring reaches 3.503 m to starboard and 3.489 m to port, its
+ *   middle 7 mm off the keel.
  * - **One pair of short broad pectorals at one station**, x = +17, forward
  *   of amidships (`finPair`, `leafFin`): each rooted 0.8 m inside the
  *   flank and 1 m under the axis, dipped 0.08 rad, its tip aft at x = −2.

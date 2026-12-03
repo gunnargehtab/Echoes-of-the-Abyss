@@ -6236,8 +6236,8 @@ export function twinedWhip(root, { stalk, line, tip }, opts) {
  * `r[1]` at `height`, and raked `rake` radians aft of upright, so its tip
  * is aft of its root as every grown part's is. At each of `nodes` (shares
  * of the height) it carries a joint, as a reed does: a bead in `joint`,
- * `swell` times the stalk's radius there and pressed to `press` of that
- * along the stalk. A bud of `tipR` in `tip` closes its top: the
+ * `swell` times the stalk's radius there, its pole on the stalk's axis and
+ * pressed to `press` of that along it, so it is round about the stalk. A bud of `tipR` in `tip` closes its top: the
  * hydrophone. `at` is where the stalk's axis leaves the skin. One edge of
  * the stalk's section faces the bow and the section is the same either
  * side of the keel (`podBody` `phase`).
@@ -6251,7 +6251,7 @@ export function twinedWhip(root, { stalk, line, tip }, opts) {
  */
 export function hydrophoneMast(root, { stalk, joint, tip }, opts) {
   const { name, at, height, r = [0.75, 0.3], rake = 0.12, cut: rule = METRE } = opts;
-  const { nodes = [0.4, 0.72], swell = 1.5, press = 0.6, sink = 0.8, tipR = 0.65 } = opts;
+  const { nodes = [0.4, 0.72], swell = 1.8, press = 0.6, sink = 0.8, tipR = 0.65 } = opts;
   noCount(name, opts, 'facets');
   const [r0, r1] = r;
   const taper = (s) => r0 + ((r1 - r0) * s) / height;
@@ -6265,16 +6265,21 @@ export function hydrophoneMast(root, { stalk, joint, tip }, opts) {
   add(root, name, loft(stations, rule.lathe(stations, { rot }, phase), phase), stalk, at, rot);
   const [x, y, z] = at;
   const along = (s) => [x - s * Math.sin(rake), y + s * Math.cos(rake), z];
+  // A bead's pole is the stalk's axis: an orb's is its own y, so its node
+  // leans that with the stalk and presses along it, and the bead is round
+  // about the stalk. The half turn about y puts an edge of it toward the
+  // bow, as the stalk's is.
+  const lean = [0, Math.PI, -rake];
   nodes.forEach((share, i) => {
     const bead = swell * taper(share * height);
-    const scale = [press, 1, 1];
+    const scale = [1, press, 1];
     add(
       root,
       `${name}_joint_${i + 1}`,
-      new THREE.SphereGeometry(bead, ...rule.orb(bead, { rot, scale })),
+      new THREE.SphereGeometry(bead, ...rule.orb(bead, { rot: lean, scale })),
       joint,
       along(share * height),
-      rot,
+      lean,
       scale
     );
   });

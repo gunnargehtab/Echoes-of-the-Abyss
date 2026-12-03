@@ -25,9 +25,10 @@
  * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
  * leaf's nose is on the bow at +65 and the tail whip's point on the stern
  * at −65, 79.1 m across the fins' margins, 16.2 m from the keel to the
- * crown, 18.3 m to the top of the launchers on it and 29.5 m to the tip of
- * the main mast. 52 parts, 12,324 triangles, seven materials:
- * `chitin_hull`, `growth_ridge`, `spore_pod`,
+ * crown, 18.3 m to the top of the launchers' sheaths on it, 18.8 m to the
+ * top of their seeds and 24.8 m to the lit tip of the main mast. 52 parts,
+ * 12,312 triangles, seven materials: `chitin_hull`, `growth_ridge`,
+ * `spore_pod`,
  * `algae_membrane`, `sensor_frill_lit` at its 0.9, and `bio_light` twice,
  * at the 1.6 and 1.5 the export burned its buds and its veins at.
  *
@@ -86,18 +87,23 @@
  *   line of the innermost layer, fore and aft of the launchers, each
  *   raked a little aft with a flared foot sunk 0.8 m into the crown.
  *   `hydrophone_mast_main` stands at x = −12, 2.3 m aft of the after
- *   launcher's sheath: 14.5 m along its stalk, raked 0.14 rad, 2.3 m
- *   across over its foot and 0.9 m at its top, which is 14.4 m over the
- *   crown under its foot and 2 m aft of it. `hydrophone_mast_fore` stands
- *   at x = +34, 5.2 m ahead of the forward launcher's sheath: 10.5 m,
- *   raked 0.1 rad, 1.8 m across over its foot and 0.7 m at its top,
- *   10.4 m over the crown. Each carries two lit joints, beads of
- *   `sensor_frill_lit` at 0.4 and 0.72 of its height — 2.2 and 1.6 m
- *   across on the main mast, 1.8 and 1.3 m on the fore — and a lit bud on
- *   its top, the hydrophone, of 0.95 and 0.8 m radius. They are the
- *   tallest things on the hull, five and three and a half times the
- *   launchers' height over the crown, and from above each is a mark
- *   under 5 m long on the keel line, inside the innermost vein.
+ *   launcher's sheath: 10 m along its stalk, raked 0.14 rad, so its top
+ *   is 9.9 m over the crown under its foot and 1.4 m aft of it; a
+ *   seven-sided stalk, 1.9 m across over its foot and 0.8 m at its top
+ *   athwartships, 1.8 and 0.8 m fore and aft. `hydrophone_mast_fore`
+ *   stands at x = +34, 5.2 m ahead of the forward launcher's sheath:
+ *   7.5 m, raked 0.1 rad, its top 7.5 m over the crown and 0.75 m aft; a
+ *   six-sided stalk, 1.3 and 0.6 m across athwartships, 1.5 and 0.7 m
+ *   fore and aft. Each carries two lit joints at 0.4 and 0.72 of its
+ *   height, beads of `sensor_frill_lit` with their poles on the stalk's
+ *   axis, so each is round about the stalk: 2.25 and 1.68 m across
+ *   athwartships on the main mast and 2.24 and 1.67 m fore and aft, 1.81
+ *   and 1.37 m by 1.78 and 1.35 m on the fore. Each has a lit bud on its
+ *   top, the hydrophone, of 0.7 and 0.6 m radius, the main mast's
+ *   reaching 10.6 m over the crown under its foot. They are the tallest
+ *   things on the hull, three and a half and two and a half times the
+ *   launchers' sheaths' height over the crown, and from above each is a
+ *   mark under 4 m long on the keel line, inside the innermost vein.
  * - **One tail whip on the keel**, `tail_whip`: the leaf's own stalk drawn
  *   out astern (`twinedWhip`), a seven-sided lathe pressed to 0.6 of its
  *   beam and cut with a vertex on its crown, so it is the same either
@@ -143,21 +149,38 @@
  *   lines astern. From above an upright stalk is a mark inside the
  *   outline: it is no fin, leaf or frond, costs none of the four large
  *   parts, and leaves rule 3's stern alone. Two for the block's plural,
- *   fore and aft of the launchers and the after one the taller by two
- *   fifths, since grown things do not come in matched pairs; on the keel
+ *   fore and aft of the launchers and the after one the taller by a
+ *   third, since grown things do not come in matched pairs; on the keel
  *   line, so the plan's mirror reads as it did. Jointed like a reed and
  *   lit at each joint and at the top, so that a camera looking down at
  *   55° sees a line of three lights standing off the back: an unlit ridge
  *   stalk against the dark crown was a thin shadow there.
- * - **What the masts cost.** The model's box is 29.5 m from keel to mast
- *   tip where it was 19.1 m, and two readers measure by that box. The
- *   sprite's relight spreads its relief over the map's own height range
- *   (packages/frontend/src/game/bake.ts), so the layers' steps read about
- *   two thirds as steep on the sprite as they did without masts. The conn
- *   view centres a hull on its box (rosterModels.ts `normalise`), so the
- *   body hangs 5.2 m lower against the hull's own point than it did, and
- *   its mast lamp, which stands over the box's top (searchlights.ts),
- *   stands over the masts' tips: 10.4 m higher over the crown.
+ * - **Ten metres and seven and a half, not taller.** They stood 14.5 and
+ *   10.5 m at first, and everything under "what the masts cost" was
+ *   nearly twice what it is. At 10 and 7.5 m they still read as masts on
+ *   the lit table from the side and the quarters; from the conn camera's
+ *   55° the fore one is short, three lights and little stalk between
+ *   them. The stalks were slimmed by a sixth with them, so a shorter mast
+ *   is not a stump, and each joint is wider than the bud over it, so
+ *   that all six lights show from straight above, where gate 3 measures.
+ * - **What the masts cost**, each measured against this hull without
+ *   them. The model's box is 24.8 m from keel to mast tip where it was
+ *   19.1 m, and three readers measure by that box.
+ *   The sprite's relight spreads its relief over the map's own height
+ *   range (packages/frontend/src/game/bake.ts): that range is 25.3 m
+ *   where it was 19.1 m, so the hull lies lower in it. The mean slope the
+ *   light reads on the baked map is 0.79 of what it was, which is how
+ *   much softer the layers' steps are, and the mean of the rim wash term,
+ *   0.55 (1 − h)³, is 0.122 where it was 0.074. (At 14.5 m: 29.8 m,
+ *   0.69 and 0.157.)
+ *   The conn view centres a hull on its box (rosterModels.ts
+ *   `normalise`), so the body hangs 2.8 m lower against the hull's own
+ *   point than it did (5.2 m at 14.5 m).
+ *   The bow lamp and the two floods hang a quarter of the beam under
+ *   that point (searchlights.ts `bow`, `flood`), which was 10.2 m under
+ *   the keel and is 7.3 m (5.0 m at 14.5 m). The mast lamp stands over
+ *   the box's top (`mast`), so over the mast's tip: 5.8 m higher over the
+ *   keel than it stood (10.5 m at 14.5 m).
  * - **Three frills, two to port**: under the three a flank at which the
  *   law reads a rank, each a small part, and all inside the outline.
  * - **The launchers are on the crown, and smaller**: sheaths 13.6, 13.06
@@ -185,8 +208,8 @@
  * on each mast's top. A bud on the hull or the whip is seated on the
  * part under it with its centre half its radius over the skin
  * (`lightBuds` `on`); a mast's is centred on its stalk's top. The audit
- * reads 413.5 m² facing up from 22 lit parts and names none; the bake
- * reads a raw E of 94.71 against a target of 22.88 and applies ×0.242.
+ * reads 412.2 m² facing up from 22 lit parts and names none; the bake
+ * reads a raw E of 94.34 against a target of 22.88 and applies ×0.242.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `pectoral_p`,
  * `hydrophone_frill_port_*`, `launcher_port_*` and `lit_port_p*` are at
@@ -339,8 +362,8 @@ const mast = (name, x, height, r, tipR, rake) =>
     { stalk: ridge, joint: frill, tip: light },
     { name, at: [x, back(x, 0), 0], height, r, tipR, rake, cut }
   );
-mast('hydrophone_mast_main', -12, 14.5, [1.2, 0.45], 0.95, 0.14);
-mast('hydrophone_mast_fore', 34, 10.5, [0.95, 0.38], 0.8, 0.1);
+mast('hydrophone_mast_main', -12, 10, [1.0, 0.4], 0.7, 0.14);
+mast('hydrophone_mast_fore', 34, 7.5, [0.8, 0.33], 0.6, 0.1);
 
 // "Prominent sensor arrays": three lit hydrophone frills standing off the
 // brow, two to port and one to starboard.
