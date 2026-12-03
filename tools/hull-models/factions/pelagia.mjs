@@ -5696,7 +5696,8 @@ export function backThorns(root, ridge, opts) {
 
 /* --------------------------------------------------------------------------
  * The silhouette law's vocabulary (#2028, off #2023): one smooth body, a
- * leaf on a stalk, a fluke lying flat, and growth layers inside an outline.
+ * leaf on a stalk, a fluke lying flat, growth layers inside an outline,
+ * and a tail whip.
  *
  * docs/factions.md "The Commune: one smooth body, and what trails from it"
  * is the brief, and tools/hull-models/plans.mjs the measure. The Light
@@ -5925,8 +5926,8 @@ export function leafFin(root, { membrane, ridge }, opts) {
  * `ratio` of it about its own root, stalk and midrib alike. So the smaller
  * fin's plan lies wholly inside the larger's mirrored across the keel, and
  * the pair costs the mirror band the larger's margin and nothing else:
- * drawn to 0.9, the Light Scout's pair reads 0.89, the Corvette's 0.92 and
- * the Cruiser's 0.96 on `plans.mjs`.
+ * drawn to 0.9, the Light Scout's pair reads 0.88, the Corvette's 0.94 and
+ * the Cruiser's 0.95 on `plans.mjs`.
  * The larger fin is the accent its hull's header names.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
@@ -6041,6 +6042,37 @@ export function latheBack(r, squash, facets, z) {
 }
 
 /**
+ * A leaf drawn smaller and laid on a back, for `mantle`: `profile` scaled
+ * about its bow, the bow put at station `bow`, and the scale found so that
+ * the leaf's two tips stand at one height on the keel line of `under`, the
+ * surface it will lie on. `lift` is that height less `sink`. So both tips
+ * are just under the skin they grew from and the layer rises out of it in
+ * a pointed leaf at either end; a copy laid at any other size has one tip
+ * buried deep, and surfaces where it is already metres wide, in a square
+ * end. Where the back never comes down to the bow's height the leaf runs
+ * to `aft`, the furthest astern it may. Returns `{ profile, lift, share }`.
+ */
+export function leafOn(profile, under, { bow, aft, sink = 0.1 }) {
+  const [x0, x1] = [profile[0][0], profile[profile.length - 1][0]];
+  const span = x1 - x0;
+  const level = under(bow, 0);
+  const over = (share) => under(bow - share * span, 0) - level;
+  let [a, b] = [0.05, (bow - aft) / span];
+  if (over(b) < 0)
+    for (let i = 0; i < 40; i++) {
+      const m = (a + b) / 2;
+      if (over(m) > 0) a = m;
+      else b = m;
+    }
+  const share = b;
+  return {
+    profile: profile.map(([x, r]) => [bow - share * (x1 - x), share * r]),
+    lift: Math.min(level, under(bow - share * span, 0)) - sink,
+    share,
+  };
+}
+
+/**
  * A growth layer on a back — "large layered hull", grown: where a Block 3
  * kind asks for layers or segments the Commune draws them "as growth rings
  * inside a smooth outline, in value, not in the outline" (docs/factions.md,
@@ -6132,4 +6164,55 @@ export function mantle(root, { skin, vein: veinMat }, opts) {
   const curve = new THREE.CatmullRomCurve3(loop, true, 'centripetal');
   add(root, ring.name, new THREE.TubeGeometry(curve, steps, r, rule.tube(r), true), veinMat);
   return { back, rim, aft, fore };
+}
+
+/**
+ * A tail whip — the leaf's own stalk drawn out astern, with what it tows
+ * grown twined round it: one prong on the keel, tapering to a point, where
+ * a fish carries a fluke. `profile` is the stalk's `[x, r]` stations stern
+ * first, lathed and pressed to `squash` like any body here (`podBody`), in
+ * `stalk`; its forward end is drawn inside the hull it grows from.
+ *
+ * `lines` are the strands wound round it, each `{ name, from, to, phase,
+ * turns }`: a tube of `r` on a helix about the keel from station `from`
+ * aft to `to`, its centre `stand` over the stalk's skin all the way, so it
+ * draws in as the stalk does; `turns` round the stalk over its own run,
+ * starting at `phase` (0 on the crown, a quarter turn to starboard at
+ * π/2). Each ends in a bud of `tipR` in `tip`, seated on the stalk's crown
+ * at the strand's last station — "fixed hydrophone masts", grown as towed
+ * lines. Two strands a half turn apart are a twine.
+ *
+ * `<name>`, then for each line `<line>` and `<line>_tip`.
+ */
+export function twinedWhip(root, { stalk, line, tip }, opts) {
+  const {
+    name = 'tail_whip',
+    profile,
+    squash = 0.6,
+    lines = [],
+    r = 0.3,
+    cut: rule = METRE,
+  } = opts;
+  const { stand = r / 3, tipR = 0.5, steps = 48 } = opts;
+  podBody(root, stalk, { name, profile, squash, cut: rule });
+  lines.forEach(({ name: strand, from, to, phase = 0, turns = 2 }) => {
+    noCount(strand, opts, 'facets');
+    const through = [];
+    const N = Math.max(8, Math.ceil(turns * 10));
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const x = from + (to - from) * u;
+      const rho = radiusAt(profile, x) + stand;
+      const a = phase + TAU * turns * u;
+      through.push(new THREE.Vector3(x, squash * rho * Math.cos(a), rho * Math.sin(a)));
+    }
+    const curve = new THREE.CatmullRomCurve3(through, false, 'centripetal');
+    add(root, strand, new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false), line);
+    lightBuds(root, tip, {
+      cut: rule,
+      buds: [
+        [`${strand}_tip`, tipR, { at: [to, squash * radiusAt(profile, to) + tipR, 0], on: name }],
+      ],
+    });
+  });
 }

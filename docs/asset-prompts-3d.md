@@ -941,7 +941,7 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads eight of 1,804, the Harvester's two and the six tubes,
+Commune paragraph; the measure reads eight of 1,803, the Harvester's two and the six tubes,
 and fifteen counts a turn since #2028 rebuilt the Light Scout, the Corvette and the
 Cruiser), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the

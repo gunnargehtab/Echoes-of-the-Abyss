@@ -19,57 +19,62 @@
  * peduncle — and the law's measure read its mirror at 0.76 under a band
  * of 0.85, and its plan 0.76 like the Corvette's over the 0.75 two size
  * classes keep. Every number below is a shape decision, and "WHAT THE
- * BLOCK DID NOT SAY" lists them. Metre-true at 60 m
- * along +X, the hull axis at y = 0: the body's nose is on the bow at +30
- * and the swallow tail's two points on the stern at −30, 31.6 m across the
- * pectorals' margins and 6.2 m keel to back. 12 parts, 2,148 triangles,
- * four materials: `chitin_hull`, `growth_ridge`, `algae_membrane`, and
- * `bio_light` at the 1.6 the export burned at.
+ * BLOCK DID NOT SAY" lists them. Metre-true at 60 m along +X, the hull
+ * axis at y = 0: the body's nose is on the bow at +30 and the swallow
+ * tail's two points on the stern at −30, 31.4 m across the pectorals'
+ * margins and 5.8 m from keel to back over the widest ring.
+ * 12 parts, 2,064 triangles, four materials: `chitin_hull`,
+ * `growth_ridge`, `algae_membrane`, and `bio_light` at the 1.6 the export
+ * burned at.
+ *
+ * THE PLAN FEATURE THE OTHER TWO LACK (docs/factions.md, rule 3): the
+ * swallow tail — a forked stern, two points with open water on the keel
+ * between them. The Corvette's stern is one closed round and the
+ * Cruiser's one prong on the keel.
  *
  * WHAT IT IS, from the bow:
  *
  * - **One body, the dart**: a lathe through ten knots faired on a monotone
  *   cubic (`fairedProfile`), pressed to 0.75 of its beam in height, 54.5 m
- *   from the nose at +30 to the tail stock at −24.5, 7.6 m across and 5.7 m
+ *   from the nose at +30 to the tail stock at −24.5, 7 m across and 5.2 m
  *   deep where it is fullest at x = +4, and drawn out aft to a stock 1 m
  *   across that the fluke roots on.
- * - **Three growth rings** round it at x = +19, +2.5 and −10.5, each a tube
- *   of 0.35 m let into the skin so it stands 0.35 m over the back and stays
- *   inside the outline, leaned its own way (`growthRings`).
+ * - **Three growth rings** round it at x = +19, +2.5 and −10.5: ridges
+ *   0.8 to 1 m long, let 0.05 to 0.1 m inside the skin at the beam so the
+ *   outline from above is the body's own, and pressed less than the body
+ *   so each stands 0.25, 0.36 and 0.24 m proud of the back and as much
+ *   under the keel (`growthRings`).
  * - **One pair of leaf pectorals at one station**, x = +11, each a leaf on a
  *   stalk (`finPair`, `leafFin`): rooted 0.6 m inside the flank and 0.6 m
  *   under the axis, dipped 0.08 rad, its tip aft at x = −12. The starboard
- *   leaf runs 26.2 m from root to tip, 5.8 m across its blade and 1.3 m
- *   across its stalk, and reaches 16.5 m off the keel; the port one is the
- *   same leaf at 0.9 of it — 23.6 m, 5.2 m and 1.2 m, to 15.1 m off the
+ *   leaf runs 26.3 m from root to tip, 5.8 m across its blade and 1.3 m
+ *   across its stalk, and reaches 16.4 m off the keel; the port one is the
+ *   same leaf at 0.9 of it — 23.7 m, 5.2 m and 1.2 m, to 15 m off the
  *   keel and x = −9.7. Each carries a ridge midrib. The stalk is the first
  *   18 % of the leaf, and from the flank to the blade's trailing edge there
  *   is open water.
  * - **A swallow tail**, `tail_fluke`: one plate lying flat, rooted 1.6 m
  *   across on the stock at x = −21.4, forking to two points 14 m apart on
- *   the stern with the cleft between them at x = −24 (`tailFluke`).
+ *   the stern with the cleft between them at x = −24 (`tailFluke`). It is
+ *   8.6 m along the keel, 14 % of the length, and 11.1 m from its root to
+ *   either point.
  * - **Three navigation marks**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout` read the
- * baked map on 3 December 2026: mirror 0.89; no waist; no forked reach; one
- * part a side standing 4 m clear, 11.8 m to port and 13.3 m to starboard;
- * nearest plan the Commune's Corvette at 0.69, which is also its nearest
+ * baked map on 3 December 2026: mirror 0.88; no waist; no forked reach; one
+ * part a side standing 4 m clear, 12.0 m to port and 13.4 m to starboard;
+ * nearest plan the Commune's Corvette at 0.51, which is also its nearest
  * kin and its nearest size class; the nearest of another navy's is the
- * Consortium's Chorister at 0.50. What the measure asks of the shape is in
- * pelagia.mjs, over the builders: a stalk under 1.8 m here (3 % of the
+ * Directorate's Light Scout at 0.49. What the measure asks of the shape is
+ * in pelagia.mjs, over the builders: a stalk under 1.8 m here (3 % of the
  * length), or the fin is read as body and the plan gains a waist.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
- * - **The beam, 7.6 m.** The Scout and the Corvette are meant to be each
- *   other's nearest plan, and one plan nested in another overlaps by no
- *   more than the ratio of their areas: at 7 m against the Corvette's
- *   14.5 m the two bodies alone read 0.64. So this body is a little
- *   fuller than a dart needs and the Corvette's a little slimmer.
- * - **The pectorals' size.** For the same reason the two hulls share a
- *   skeleton as shares of their lengths — fins rooted at 0.18, tips at
- *   −0.2 and 0.26 off the keel — so the Scout's leaves are as large for
- *   its length as the Corvette's, and narrow for a leaf rather than small.
+ * - **Long narrow leaves on a 7 m body.** The pectorals are 44 % of the
+ *   length and four and a half times as long as they are wide: a dart
+ *   reads by what it trails. The Corvette's are short and broad, 26 % of
+ *   its length, on a body twice the beam.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image so the pair costs the mirror band its margin
  *   and nothing else (`finPair`).
@@ -82,12 +87,13 @@
  *
  * THE LIGHT. SIG 6 is the glow table's first band, "nearly black,
  * navigation marks only": three buds of `bio_light`, 0.5 m of radius,
- * each seated half sunk on the part under it (`lightBuds` `on`) —
- * `nav_bow` on the back at x = +22, `nav_tail` on the tail stock at −17.5,
- * `nav_fin` on the starboard pectoral 12 m off the keel. No two answer
- * across the keel. The audit reads 1.3 m² facing up from three lit parts
- * and names none; the bake reads a raw E of 2.24 against a target of 0.69
- * and applies ×0.307.
+ * each seated on the part under it with its centre a quarter-metre over
+ * the skin (`lightBuds` `on`, which sinks a bud half its radius) —
+ * `nav_bow` on the back at x = +21.9, `nav_tail` on the back at −17.4,
+ * 4 m ahead of the fluke's root, `nav_fin` on the starboard pectoral
+ * 11.9 m off the keel. No two answer across the keel. The audit reads
+ * 1.2 m² facing up from three lit parts and names none; the bake reads a
+ * raw E of 2.46 against a target of 0.69 and applies ×0.280.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `pectoral_p` is at −z
  * and `pectoral_s` at +z.
@@ -152,26 +158,27 @@ root.name = 'light_scout';
 const SQUASH = 0.75;
 const PROFILE = pelagia.fairedProfile([
   [-24.5, 0.5],
-  [-21, 0.95],
-  [-14, 2.2],
-  [-4, 3.5],
-  [4, 3.8],
-  [12, 3.5],
-  [20, 2.6],
-  [26, 1.4],
-  [29, 0.55],
+  [-21, 0.9],
+  [-14, 2.05],
+  [-4, 3.2],
+  [4, 3.5],
+  [12, 3.2],
+  [20, 2.4],
+  [26, 1.3],
+  [29, 0.5],
   [BOW, 0.05],
 ]);
 const rAt = (x) => pelagia.radiusAt(PROFILE, x);
 
 pelagia.podBody(root, chitin, { name: 'hull', profile: PROFILE, squash: SQUASH, cut });
 
-// Three growth rings, each inside the body's own outline and proud of its
-// back alone, leaned its own way.
+// Three growth rings: ridges round the body, let inside the skin at the
+// beam so the outline stays the body's own, and pressed a little less
+// than it so they stand proud of the back and of the keel.
 const RING = { tube: 0.35, inset: 0.08 };
 pelagia.growthRings(root, ridge, {
   stations: [19, 2.5, -10.5].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
-  squash: SQUASH * 1.1,
+  squash: SQUASH * 1.15,
   tube: RING.tube,
   wobble: 0.05,
   ring: { rise: 0.35 },
