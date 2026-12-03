@@ -942,7 +942,7 @@ settles on (the
 Commune paragraph), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589, every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,626 since #2026 rebuilt the Corvette), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three

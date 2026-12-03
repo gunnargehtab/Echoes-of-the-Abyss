@@ -32,7 +32,7 @@
  * parts sit at the export's +x, which is the kit's -z once the file is
  * turned onto its length, and -z is port (#642), so the names are right;
  * the first tail plate's lip is 3 tall on a 3.8 plate — not the 0.8 the
- * Corvette's and the Cruiser's follow — and is a box of its own here, and
+ * Cruiser's follows, and the Corvette's did until #2026 — and is a box of its own here, and
  * the second and third tail plates carry none; the three light domes are
  * one buffer in the file and share one geometry here, the skirts, their
  * tips and the teeth are a buffer each, and the four paddles are a buffer

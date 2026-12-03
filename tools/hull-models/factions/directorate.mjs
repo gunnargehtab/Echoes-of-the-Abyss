@@ -3008,8 +3008,8 @@ export function primaryQuill(root, { skins, light }, opts) {
  * Cruiser's `plate_rim_0..7`. Those two carry the rim the other way: not a
  * fraction of the plate's height but a fixed `lip.height` (1 and 1.1),
  * seated `lip.seat` above the plate's *bottom* face rather than `lip.lift`
- * above its axis — a rim along the plate's lower edge where the scout's and
- * the Corvette's lip is a trailing face. Both rules are the files' own.
+ * above its axis — a rim along the plate's lower edge where the scout's lip,
+ * and the Corvette's until #2026, is a trailing face. Both rules are the files' own.
  */
 export function plateSegments(root, lipMat, { name = 'seg', first = 1, lip, segments }) {
   segments.forEach(({ skin, size, ...placement }, i) => {
