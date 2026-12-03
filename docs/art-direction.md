@@ -729,7 +729,7 @@ lamp's, the accepted beam, and no number of it moves.
   the hull is outside every cone of its own, by where a lamp hangs and by no test in a
   shader.
 - **Where the mast lamp stands was taken twice.** The first frames measured its height
-  as 0.9 of the hull's beam. A Commune Cruiser's beam was its fins' span, 72 drawn metres
+  as 0.9 of the hull's beam. A Commune Cruiser's beam is its fins' span, then 72 drawn metres
   at the Close camera, and its lamp hung 65 m over its keel line, in open water. The
   second frames stood it over the bow, off it as the bow lamp hangs, which the owner had
   not chosen. Three readings were then put to the owner, on those frames. **On the
@@ -856,7 +856,7 @@ casts a shadow, and every surface the beam lights reads it.
   asks its beam's tile whether something stands nearer the lamp than it does. So a hull
   shadows as its silhouette, fins and all. Two other readings were written. **One
   capsule, whatever reads it** was the first build: a hull as its keel line and half its
-  beam, as the accepted step read one. A Commune Cruiser's half-beam was 36 drawn metres
+  beam, as the accepted step read one. A Commune Cruiser's half-beam was then 36 drawn metres
   and its body far narrower, so it shadowed water the hull does not fill. **A closer
   body for hulls alone** takes a hull's height where its fins make its beam the wider,
   and one hull then casts two shadows that disagree. A map needs a second camera, which
