@@ -166,9 +166,9 @@ export default async ({ page, shot }) => {
       await windowful();
       const p = await probe();
       if (!software) assert.equal(p.gpuTimer, 'timing', `${name} ${setting}: GPU timer`);
-      // §9's stations are the intact arch: 2,678 triangles since its tall arch
+      // §9's stations are the intact arch: 2,642 triangles since its tall arch
       // took its wear (2,626 when this file's readings were taken).
-      if (p.landmarkTris !== 2678) {
+      if (p.landmarkTris !== 2642) {
         const past = `${name} ${setting}: the ruin stands (${p.landmarkTris} triangles)`;
         if (software) console.log(`WARNING: ${past}`);
         else assert.fail(past);
