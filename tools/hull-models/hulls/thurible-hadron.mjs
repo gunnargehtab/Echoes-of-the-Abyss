@@ -6,6 +6,14 @@
  * over the tail, the open-lidded rack on its back and the one spine-gun,
  * composed with its own FACTION block, with the light kept dim").
  *
+ * The block, and the paragraph under it above, are quoted as they stood
+ * when this file was built, and "the Directorate's" throughout is the
+ * model hulls/thurible.mjs wrote then.
+ * #2027 redrew that block and that model to docs/factions.md's silhouette
+ * law — segments, claws and a limb rank are the Directorate's own rule —
+ * and this variant keeps the plan it was given; `2db6cd798` has both as
+ * they were.
+ *
  * "The censer, 105 m — a PR-3 hull that bombs upward, depth charges fused
  * above itself into water the Listening does not own, and a modest gun so
  * it is not helpless between racks (SIG 16 idle, 28 cruise; 85 at every

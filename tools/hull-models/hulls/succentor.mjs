@@ -17,7 +17,7 @@
  * cradle on each.
  *
  * The body is the navy's segment series in three calls that number as one
- * (the Thurible's way), violet and red by turns from the stern: two tail
+ * (the Thurible's way until #2027), violet and red by turns from the stern: two tail
  * plates with the Dredge's raised ridge and a spine each; five deck plates
  * on a 14 m pitch, 46 to 52 m across and 0.3 as tall as they are wide —
  * flatter than the Dredge's 0.4, because a deck is the flattest back this

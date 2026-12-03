@@ -33,7 +33,9 @@
  * lock (§3.4): this file is the kind's only model and serves every navy
  * recoloured. A lobster's tail fan is the plan's *shape* — a telson and
  * two uropods a side — and nothing here is an animal (docs/bestiary.md
- * §3): it is seven tergites and five plates.
+ * §3): it is seven tergites and five plates. Where this header measures
+ * against "the Thurible's", that is the model hulls/thurible.mjs wrote
+ * before #2027 redrew it to the silhouette law (`2db6cd798` has it).
  *
  * The body is the navy's segment series drawn at two scales with two
  * lips. Three large plates make the carapace, 34 m across at the middle

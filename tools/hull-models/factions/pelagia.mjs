@@ -4973,8 +4973,8 @@ export function ballastBladders(root, skin, { bladders, cut: rule = METRE }) {
 
 /* --------------------------------------------------------------------------
  * The Thurible (#1440, on the Chorister's rule): the censer as the Commune
- * fields it — the Directorate's plan (hulls/thurible.mjs) said in grown
- * things. What it adds is what a hull that carries its ordnance on its
+ * fields it — the Directorate's plan as #785 drew it (hulls/thurible.mjs
+ * before #2027) said in grown things. What it adds is what a hull that carries its ordnance on its
  * *back* needs and no Commune hull before it had: a rack of open cups
  * grown into a shell, and two ways of dressing a shell's *rim* rather than
  * its crown — thorns off the edge and buds along it — and a limb folded
@@ -5234,7 +5234,7 @@ export function chargeCups(
  * Directorate's and a stem that thins and bends is this navy's. `thorns`
  * is `[{ side, x, length, curl }]`, each at its own signed side (port −z,
  * #642); a mirrored pair is refused — "spines off the shield's rim at
- * different stations each side" (the Thurible block).
+ * different stations each side" (the Thurible block before #2027).
  */
 export function rimThorns(root, ridge, opts) {
   const {
