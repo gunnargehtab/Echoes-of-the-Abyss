@@ -598,7 +598,7 @@ were put to the owner on 3 December, who took the recommendation in each.
 | Where L's arch window samples, the span's face at +136 being open water under the tall arch | The crown face 8 m under the top, as built and recommended: the one arch face on the centreline, where the wall's window lies, at rows 63 to 71 of L's frame under the HUD's bar; the ring's face at the old +136 on a haunch, about X ±165; or the ring's face at mid-rise | **The crown, as built** |
 | C, which now fails both its criteria: the masks stand 4.88 apart, and near-black is 96.2 % against §9's 85–90 % | A revised pose with the darkness budget re-set to what the tall arch gives (recommended): the east pier, its shoulder and the ring's haunch from 420 m at 15°, where the masks read 5.38 apart and near-black 96.5 %, or the pier alone from 300 m, 7.40 and 96.0 %; the revised pose with the budget left failing; or the old pose. Four revised poses read 96 to 98 % near-black: the lit soffit that filled C stands 240 m overhead | **The pier, shoulder and haunch pose, with the darkness budget re-set to about 96 %**: §9's C row carries the pose, and C's budget is 95–97 % |
 | "H, darkness": near-black reads 98.94 % against round 6's 98.80 % on the same renderer, 0.14 point where the criterion allows 0.1. The ring shows less lit top than the deck it replaced | Accept it as the tall arch's cost and re-anchor the criterion at 98.9 % (recommended); look for a change inside the bounds that shows more lit top; or leave it failing | **Accept it and re-anchor at 98.9 %** |
-| Silt on the rail shelves and the plinths' ledges: five wedges older than the tall arch, in no recess and at no foundation, which "Drifts" does not give and Block 4b's "along the ledges" does. Round 8 took three newer wedges off the capitals' open tops, where neither text gave them | Keep the five, on Block 4b's phrase (recommended): they are parts the bound freezes below +113 m, and one lies 12 m over the west pier window's point; or hold them to "Drifts" and remove them | Open: put to the owner on 3 December |
+| Silt on a ledge outside any recess or foundation: eight wedges, which "Drifts" does not give and Block 4b's "along the ledges" does. Five lie on the rail shelves and the plinths' ledges, older than the tall arch. Three lay on the capitals' tops, two of them in place of round 6's wedges there; round 8 took those three off, on the reading that "Drifts" binds the shoulders' ledges, and left the five | Keep the five and leave the three off, as built (recommended): the five are parts the bound freezes below +113 m, and one lies 12 m over the west pier window's point; hold all eight to "Drifts" and remove the five too; or keep all eight on Block 4b's phrase and put the three back | Open: put to the owner on 3 December |
 
 ### Permitted changes and their bounds
 
@@ -675,10 +675,10 @@ itself.
   85 %, as at every station (30 October).
 - **H, capitals.** Each capital's south face, read on its own rows, reads above the court
   floor's window beside it, by mean, at H, where both stand on screen (30 October; C's pose
-  puts one under the HUD and the other off the frame).
+  of that day put one under the HUD and the other off the frame).
 - **C.** The `structure_rib` and `stone_dark` masks differ by at least 5 luma, by mean, and
-  near-black lies inside 95–97 %, both at §9's pose of 3 December. The 85–90 % it replaces was
-  written for a frame the lit soffit filled, and that soffit now stands 240 m overhead.
+  near-black lies inside 95–97 %, both at §9's pose of 3 December. C met §9's 85–90 % budget
+  only while the lit soffit filled its frame, and that soffit now stands 240 m overhead.
 - **L.** The crown face's window and the Descent wall's differ by at least 5 luma, by mean.
   The window lies about 13 px under the HUD's top bar at L, so a taller arch or a lower pose
   would put it out of the frame (3 December, kept).
@@ -702,7 +702,8 @@ a fourth and a fifth round of #1683 for that clause alone. Reaching the fifth is
 
 Round 4 closed that clause, and the fifth was not run. On 2 December the owner granted #1683
 three more rounds, with no clause named. Reaching the third of them is a stall as above.
-Round 6 was the pointed opening, and round 7 is the tall arch.
+Round 6 was the pointed opening. Rounds 7 and 8 are the tall arch, and round 8 is the last of
+the grant.
 
 ## Related
 

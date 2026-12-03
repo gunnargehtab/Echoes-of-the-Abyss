@@ -373,9 +373,13 @@ The escorts' pixels were not re-read in these rounds.
   touch the embers.
 - No drift line reading as a chart mark at S, which is the owner's look, and no surface
   shimmering in motion.
-- The transit pair, the palettes and the `ventfront-divide` control. The motion clips and
-  reduced motion are #1674's, filmed at `710ba338` after this refinement
-  ([its clips](../issue-1674/README.md#clips)).
+- The transit pair, the palettes and the `ventfront-divide` control.
+- §9's motion clips on the tall arch: C's two clips at its pose of 3 December, H's from 10:38
+  to 10:56, the reload after 10:40, and each with reduced motion.
+  [#1674's clips](../issue-1674/README.md#clips) were filmed at `710ba338` on 30 October and
+  show the 150 m arch; `clip-tall-H-to-L.mp4` is the loop's one moving-camera clip, not one of
+  §9's.
+- C's pool and lamp readings at its new pose, and the pair with the study off there.
 
 ## Related
 
