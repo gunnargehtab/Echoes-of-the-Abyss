@@ -491,16 +491,18 @@ centreline, and the measure takes it from the model.
   length.
 - **Limbs** are read off the stripped parts along each flank, each limb's reach measured
   from the body's outline.
+- **Accent** is a line of the hull script's header, its leading doc comment, that starts
+  `Accent:` and names one part. A header with no such line names none.
 
 On 2 December the Directorate's segment joins read 14 to 29 % deep and the Commune's stems
 44 to 68 %, which is where the split at 35 and 40 % comes from. The bands are the 2
 December figures turned into rules, corrected the same day after a builder's review
 ([#2042](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2042)). They hold as
 written until the measure in
-[#2025](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2025) records the
-roster against them. A band moves only by an edit here, made from a pilot hull rather than
-from the remodels that follow it. This law binds hulls. Structures are outside it until a
-measure reads them.
+[#2025](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2025),
+`tools/hull-models/plans.mjs`, records the roster against them. A band moves only by an
+edit here, made from a pilot hull rather than from the remodels that follow it. This law
+binds hulls. Structures are outside it until a measure reads them.
 
 ---
 
