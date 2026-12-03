@@ -1,0 +1,1335 @@
+{
+  "url": "http://localhost:5173/?arch-study=1",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "dpr": 1,
+  "settings": null,
+  "reducedMotion": false,
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "modelsTick": 600,
+  "openingPose": {
+    "focus": {
+      "xM": 2550,
+      "zM": 2553,
+      "depthM": null
+    },
+    "distance": 2600,
+    "pitchDeg": 55,
+    "yawDeg": 0
+  },
+  "readings": [
+    {
+      "name": "S",
+      "file": "gpu-S-on-S-030s.png",
+      "requestedTick": 1800,
+      "leadS": 0,
+      "captureTicks": [
+        1800,
+        1812
+      ],
+      "readingTick": 1800,
+      "requested": [
+        2500,
+        2000,
+        6500,
+        {
+          "pitchDeg": 55,
+          "yawDeg": 0,
+          "focusDepthM": null
+        }
+      ],
+      "actual": {
+        "focus": {
+          "xM": 2500,
+          "zM": 2000,
+          "depthM": null
+        },
+        "distance": 6500,
+        "pitchDeg": 55,
+        "yawDeg": 0
+      },
+      "conn": {
+        "buffer": [
+          1920,
+          1080
+        ],
+        "frame": {
+          "maxLuma": 135.1,
+          "brightest": {
+            "x": 1158,
+            "y": 674,
+            "rgb": [
+              177,
+              132,
+              42
+            ]
+          },
+          "meanLuma": 13.09,
+          "under10": 0.9898,
+          "pixels": 2073600
+        },
+        "windows": {
+          "lamp_0": {
+            "maxLuma": 68.5,
+            "brightest": {
+              "x": 1013,
+              "y": 587,
+              "rgb": [
+                3,
+                87,
+                78
+              ]
+            },
+            "meanLuma": 20.41,
+            "under10": 0.8214,
+            "pixels": 784
+          },
+          "lamp_1": {
+            "maxLuma": 45.6,
+            "brightest": {
+              "x": 1023,
+              "y": 563,
+              "rgb": [
+                44,
+                46,
+                47
+              ]
+            },
+            "meanLuma": 20.97,
+            "under10": 0.8163,
+            "pixels": 784
+          },
+          "lamp_2": {
+            "maxLuma": 48.2,
+            "brightest": {
+              "x": 909,
+              "y": 566,
+              "rgb": [
+                39,
+                50,
+                57
+              ]
+            },
+            "meanLuma": 18.93,
+            "under10": 0.8597,
+            "pixels": 784
+          },
+          "lamp_3": {
+            "maxLuma": 53.1,
+            "brightest": {
+              "x": 927,
+              "y": 563,
+              "rgb": [
+                52,
+                53,
+                58
+              ]
+            },
+            "meanLuma": 21.71,
+            "under10": 0.7959,
+            "pixels": 784
+          }
+        }
+      },
+      "arch": {
+        "side": 16,
+        "windows": {
+          "pierW": {
+            "box": [
+              909,
+              558,
+              925,
+              574
+            ],
+            "pxPerM": 0.235,
+            "visible": true,
+            "maxLuma": 48.2,
+            "brightest": {
+              "x": 909,
+              "y": 566,
+              "rgb": [
+                39,
+                50,
+                57
+              ]
+            },
+            "meanLuma": 30.06,
+            "under10": 0.4141,
+            "pixels": 256
+          },
+          "pierE": {
+            "box": [
+              1020,
+              558,
+              1036,
+              574
+            ],
+            "pxPerM": 0.235,
+            "visible": true,
+            "maxLuma": 45.6,
+            "brightest": {
+              "x": 1023,
+              "y": 563,
+              "rgb": [
+                44,
+                46,
+                47
+              ]
+            },
+            "meanLuma": 28.54,
+            "under10": 0.4492,
+            "pixels": 256
+          },
+          "floorW": {
+            "box": [
+              910,
+              580,
+              926,
+              596
+            ],
+            "pxPerM": 0.233,
+            "visible": true,
+            "maxLuma": 28.6,
+            "brightest": {
+              "x": 924,
+              "y": 589,
+              "rgb": [
+                3,
+                36,
+                30
+              ]
+            },
+            "meanLuma": 17.45,
+            "under10": 0.9883,
+            "pixels": 256
+          },
+          "floorE": {
+            "box": [
+              1020,
+              580,
+              1036,
+              596
+            ],
+            "pxPerM": 0.233,
+            "visible": true,
+            "maxLuma": 65.4,
+            "brightest": {
+              "x": 1023,
+              "y": 588,
+              "rgb": [
+                46,
+                73,
+                47
+              ]
+            },
+            "meanLuma": 17.31,
+            "under10": 0.9922,
+            "pixels": 256
+          },
+          "opening": {
+            "box": [
+              964,
+              556,
+              980,
+              572
+            ],
+            "pxPerM": 0.231,
+            "visible": true,
+            "maxLuma": 18.5,
+            "brightest": {
+              "x": 978,
+              "y": 562,
+              "rgb": [
+                12,
+                20,
+                23
+              ]
+            },
+            "meanLuma": 16.89,
+            "under10": 1,
+            "pixels": 256
+          },
+          "span": {
+            "box": [
+              965,
+              526,
+              981,
+              542
+            ],
+            "pxPerM": 0.24,
+            "visible": true,
+            "maxLuma": 45,
+            "brightest": {
+              "x": 969,
+              "y": 526,
+              "rgb": [
+                33,
+                47,
+                61
+              ]
+            },
+            "meanLuma": 28.75,
+            "under10": 0.5234,
+            "pixels": 256
+          },
+          "wall": {
+            "box": [
+              964,
+              479,
+              980,
+              495
+            ],
+            "pxPerM": 0.225,
+            "visible": true,
+            "maxLuma": 12.2,
+            "brightest": {
+              "x": 966,
+              "y": 479,
+              "rgb": [
+                8,
+                13,
+                17
+              ]
+            },
+            "meanLuma": 11.58,
+            "under10": 1,
+            "pixels": 256
+          },
+          "capW": {
+            "box": [
+              909,
+              557,
+              925,
+              573
+            ],
+            "pxPerM": 0.235,
+            "visible": true,
+            "maxLuma": 48.2,
+            "brightest": {
+              "x": 909,
+              "y": 566,
+              "rgb": [
+                39,
+                50,
+                57
+              ]
+            },
+            "meanLuma": 31.11,
+            "under10": 0.3555,
+            "pixels": 256
+          },
+          "capE": {
+            "box": [
+              1020,
+              557,
+              1036,
+              573
+            ],
+            "pxPerM": 0.235,
+            "visible": true,
+            "maxLuma": 45.6,
+            "brightest": {
+              "x": 1023,
+              "y": 563,
+              "rgb": [
+                44,
+                46,
+                47
+              ]
+            },
+            "meanLuma": 29.44,
+            "under10": 0.4102,
+            "pixels": 256
+          }
+        },
+        "masks": {
+          "stone_dark": {
+            "pixels": 3833,
+            "inPools": 120,
+            "meanLuma": 32.88,
+            "maxLuma": 48.9,
+            "under10": 0.2849
+          },
+          "structure_rib": {
+            "pixels": 170,
+            "inPools": 14,
+            "meanLuma": 22.74,
+            "maxLuma": 53.1,
+            "under10": 0.6941
+          },
+          "silt_drift": {
+            "pixels": 98,
+            "inPools": 5,
+            "meanLuma": 42.74,
+            "maxLuma": 55.5,
+            "under10": 0.0102
+          },
+          "civic_lamp": {
+            "pixels": 0,
+            "inPools": 1,
+            "meanLuma": null,
+            "maxLuma": null,
+            "under10": null
+          },
+          "laminate": {
+            "pixels": 1751,
+            "inPools": 0,
+            "meanLuma": 27.2,
+            "maxLuma": 135.1,
+            "under10": 0.462
+          },
+          "hullLamp": {
+            "pixels": 20,
+            "inPools": 0,
+            "meanLuma": 46.69,
+            "maxLuma": 98.3,
+            "under10": 0.4
+          }
+        },
+        "profiles": {
+          "west": {
+            "x": 918,
+            "y0": 535,
+            "rows": [
+              38.54,
+              38.34,
+              38.54,
+              38.87,
+              39.53,
+              39.83,
+              40.09,
+              40.25,
+              39.63,
+              38.5,
+              38.13,
+              36.99,
+              36.24,
+              35.77,
+              34.77,
+              32.92,
+              27.79,
+              23.53,
+              22.42,
+              21.17,
+              20.69,
+              39.87,
+              39.47,
+              38.33,
+              37.8,
+              38.36,
+              38.53,
+              33.9,
+              40.09,
+              16.49,
+              17.39,
+              26.25,
+              15.52,
+              15.75,
+              24.07,
+              33.96,
+              40.01,
+              34.23,
+              21.27,
+              21.24,
+              20.74,
+              19.44,
+              17,
+              16.86,
+              17.31
+            ]
+          },
+          "east": {
+            "x": 1027,
+            "y0": 535,
+            "rows": [
+              36.49,
+              40.68,
+              40.42,
+              35.81,
+              35.06,
+              37.36,
+              38.73,
+              40.26,
+              39.97,
+              39.85,
+              39.93,
+              39.96,
+              39.99,
+              38.54,
+              33,
+              27.08,
+              24.88,
+              19.62,
+              20.3,
+              28.06,
+              27.89,
+              40.2,
+              39.53,
+              39.47,
+              39.87,
+              39.85,
+              39.83,
+              35.18,
+              43.96,
+              18.55,
+              19.01,
+              27.38,
+              23.97,
+              16.17,
+              23.13,
+              27.83,
+              24.57,
+              21.47,
+              22.96,
+              31.18,
+              35.3,
+              24.39,
+              22.15,
+              16.79,
+              16.91
+            ]
+          }
+        },
+        "faces": {
+          "capW": {
+            "x": 917,
+            "top": 564,
+            "bottom": 565,
+            "rows": [],
+            "meanLuma": null
+          },
+          "capE": {
+            "x": 1028,
+            "top": 564,
+            "bottom": 565,
+            "rows": [],
+            "meanLuma": null
+          },
+          "drum2W": {
+            "x": 918,
+            "top": 563,
+            "bottom": 566,
+            "rows": [
+              18.7,
+              18.9
+            ],
+            "meanLuma": 18.76
+          },
+          "drum2E": {
+            "x": 1028,
+            "top": 563,
+            "bottom": 566,
+            "rows": [
+              18.3,
+              18.7
+            ],
+            "meanLuma": 18.46
+          },
+          "drum1W": {
+            "x": 918,
+            "top": 567,
+            "bottom": 572,
+            "rows": [
+              18.2,
+              23.4,
+              28.9,
+              34.8
+            ],
+            "meanLuma": 26.3
+          },
+          "drum1E": {
+            "x": 1028,
+            "top": 567,
+            "bottom": 572,
+            "rows": [
+              16.3,
+              23.4,
+              25.1,
+              22.3
+            ],
+            "meanLuma": 21.8
+          },
+          "drum0W": {
+            "x": 918,
+            "top": 573,
+            "bottom": 577,
+            "rows": [
+              22,
+              21.4,
+              21.5
+            ],
+            "meanLuma": 21.63
+          },
+          "drum0E": {
+            "x": 1027,
+            "top": 573,
+            "bottom": 577,
+            "rows": [
+              31.9,
+              35.8,
+              24.2
+            ],
+            "meanLuma": 30.64
+          }
+        },
+        "bands": {
+          "west195": {
+            "x": 927,
+            "runs": [
+              {
+                "code": 0,
+                "top": 535,
+                "rows": 21,
+                "meanLuma": null
+              },
+              {
+                "code": 9,
+                "top": 556,
+                "rows": 8,
+                "meanLuma": 38.72
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 17.84
+              },
+              {
+                "code": 6,
+                "top": 565,
+                "rows": 6,
+                "meanLuma": 19.79
+              },
+              {
+                "code": 3,
+                "top": 571,
+                "rows": 2,
+                "meanLuma": 34.4
+              },
+              {
+                "code": 4,
+                "top": 573,
+                "rows": 4,
+                "meanLuma": 21.57
+              },
+              {
+                "code": 2,
+                "top": 577,
+                "rows": 1,
+                "meanLuma": 25.8
+              },
+              {
+                "code": 0,
+                "top": 578,
+                "rows": 2,
+                "meanLuma": null
+              }
+            ]
+          },
+          "east195": {
+            "x": 1018,
+            "runs": [
+              {
+                "code": 0,
+                "top": 535,
+                "rows": 19,
+                "meanLuma": null
+              },
+              {
+                "code": 9,
+                "top": 554,
+                "rows": 10,
+                "meanLuma": 38.72
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 17.68
+              },
+              {
+                "code": 8,
+                "top": 565,
+                "rows": 1,
+                "meanLuma": 19.84
+              },
+              {
+                "code": 6,
+                "top": 566,
+                "rows": 4,
+                "meanLuma": 22.12
+              },
+              {
+                "code": 3,
+                "top": 570,
+                "rows": 1,
+                "meanLuma": 26.09
+              },
+              {
+                "code": 4,
+                "top": 571,
+                "rows": 3,
+                "meanLuma": 23.5
+              },
+              {
+                "code": 3,
+                "top": 574,
+                "rows": 1,
+                "meanLuma": 37.69
+              },
+              {
+                "code": 4,
+                "top": 575,
+                "rows": 2,
+                "meanLuma": 26.98
+              },
+              {
+                "code": 0,
+                "top": 577,
+                "rows": 3,
+                "meanLuma": null
+              }
+            ]
+          },
+          "west215": {
+            "x": 923,
+            "runs": [
+              {
+                "code": 0,
+                "top": 535,
+                "rows": 21,
+                "meanLuma": null
+              },
+              {
+                "code": 9,
+                "top": 556,
+                "rows": 8,
+                "meanLuma": 38.74
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 17.41
+              },
+              {
+                "code": 6,
+                "top": 565,
+                "rows": 5,
+                "meanLuma": 19.22
+              },
+              {
+                "code": 3,
+                "top": 570,
+                "rows": 3,
+                "meanLuma": 36.42
+              },
+              {
+                "code": 4,
+                "top": 573,
+                "rows": 4,
+                "meanLuma": 21.32
+              },
+              {
+                "code": 2,
+                "top": 577,
+                "rows": 1,
+                "meanLuma": 25.8
+              },
+              {
+                "code": 0,
+                "top": 578,
+                "rows": 2,
+                "meanLuma": null
+              }
+            ]
+          },
+          "east215": {
+            "x": 1023,
+            "runs": [
+              {
+                "code": 9,
+                "top": 535,
+                "rows": 29,
+                "meanLuma": 38.62
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 17.78
+              },
+              {
+                "code": 6,
+                "top": 565,
+                "rows": 5,
+                "meanLuma": 21.75
+              },
+              {
+                "code": 3,
+                "top": 570,
+                "rows": 1,
+                "meanLuma": 26.74
+              },
+              {
+                "code": 4,
+                "top": 571,
+                "rows": 3,
+                "meanLuma": 22.96
+              },
+              {
+                "code": 3,
+                "top": 574,
+                "rows": 2,
+                "meanLuma": 37.45
+              },
+              {
+                "code": 4,
+                "top": 576,
+                "rows": 1,
+                "meanLuma": 24.82
+              },
+              {
+                "code": 0,
+                "top": 577,
+                "rows": 3,
+                "meanLuma": null
+              }
+            ]
+          },
+          "west235": {
+            "x": 918,
+            "runs": [
+              {
+                "code": 9,
+                "top": 535,
+                "rows": 29,
+                "meanLuma": 39.63
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 18.67
+              },
+              {
+                "code": 6,
+                "top": 565,
+                "rows": 6,
+                "meanLuma": 20.14
+              },
+              {
+                "code": 3,
+                "top": 571,
+                "rows": 2,
+                "meanLuma": 36.19
+              },
+              {
+                "code": 4,
+                "top": 573,
+                "rows": 4,
+                "meanLuma": 21.72
+              },
+              {
+                "code": 0,
+                "top": 577,
+                "rows": 3,
+                "meanLuma": null
+              }
+            ]
+          },
+          "east235": {
+            "x": 1027,
+            "runs": [
+              {
+                "code": 9,
+                "top": 535,
+                "rows": 29,
+                "meanLuma": 38.98
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 17.97
+              },
+              {
+                "code": 6,
+                "top": 565,
+                "rows": 5,
+                "meanLuma": 21.74
+              },
+              {
+                "code": 3,
+                "top": 570,
+                "rows": 1,
+                "meanLuma": 26.32
+              },
+              {
+                "code": 4,
+                "top": 571,
+                "rows": 3,
+                "meanLuma": 22.67
+              },
+              {
+                "code": 3,
+                "top": 574,
+                "rows": 2,
+                "meanLuma": 37.06
+              },
+              {
+                "code": 4,
+                "top": 576,
+                "rows": 1,
+                "meanLuma": 24.24
+              },
+              {
+                "code": 0,
+                "top": 577,
+                "rows": 3,
+                "meanLuma": null
+              }
+            ]
+          },
+          "west255": {
+            "x": 913,
+            "runs": [
+              {
+                "code": 9,
+                "top": 535,
+                "rows": 29,
+                "meanLuma": 39.17
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 19.17
+              },
+              {
+                "code": 8,
+                "top": 565,
+                "rows": 1,
+                "meanLuma": 20.1
+              },
+              {
+                "code": 5,
+                "top": 566,
+                "rows": 1,
+                "meanLuma": 37.04
+              },
+              {
+                "code": 6,
+                "top": 567,
+                "rows": 4,
+                "meanLuma": 19.73
+              },
+              {
+                "code": 3,
+                "top": 571,
+                "rows": 2,
+                "meanLuma": 36.98
+              },
+              {
+                "code": 4,
+                "top": 573,
+                "rows": 4,
+                "meanLuma": 21.53
+              },
+              {
+                "code": 0,
+                "top": 577,
+                "rows": 3,
+                "meanLuma": null
+              }
+            ]
+          },
+          "east255": {
+            "x": 1032,
+            "runs": [
+              {
+                "code": 9,
+                "top": 535,
+                "rows": 29,
+                "meanLuma": 39
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 19.26
+              },
+              {
+                "code": 6,
+                "top": 565,
+                "rows": 5,
+                "meanLuma": 21.93
+              },
+              {
+                "code": 3,
+                "top": 570,
+                "rows": 1,
+                "meanLuma": 27.82
+              },
+              {
+                "code": 4,
+                "top": 571,
+                "rows": 3,
+                "meanLuma": 22.29
+              },
+              {
+                "code": 3,
+                "top": 574,
+                "rows": 2,
+                "meanLuma": 36.36
+              },
+              {
+                "code": 4,
+                "top": 576,
+                "rows": 1,
+                "meanLuma": 23.72
+              },
+              {
+                "code": 2,
+                "top": 577,
+                "rows": 1,
+                "meanLuma": 28.38
+              },
+              {
+                "code": 0,
+                "top": 578,
+                "rows": 2,
+                "meanLuma": null
+              }
+            ]
+          },
+          "west275": {
+            "x": 909,
+            "runs": [
+              {
+                "code": 9,
+                "top": 535,
+                "rows": 29,
+                "meanLuma": 39.28
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 19.83
+              },
+              {
+                "code": 8,
+                "top": 565,
+                "rows": 1,
+                "meanLuma": 20.85
+              },
+              {
+                "code": 5,
+                "top": 566,
+                "rows": 1,
+                "meanLuma": 39.21
+              },
+              {
+                "code": 6,
+                "top": 567,
+                "rows": 4,
+                "meanLuma": 20.22
+              },
+              {
+                "code": 3,
+                "top": 571,
+                "rows": 2,
+                "meanLuma": 36.78
+              },
+              {
+                "code": 4,
+                "top": 573,
+                "rows": 4,
+                "meanLuma": 21.91
+              },
+              {
+                "code": 0,
+                "top": 577,
+                "rows": 3,
+                "meanLuma": null
+              }
+            ]
+          },
+          "east275": {
+            "x": 1036,
+            "runs": [
+              {
+                "code": 9,
+                "top": 535,
+                "rows": 29,
+                "meanLuma": 38.91
+              },
+              {
+                "code": 10,
+                "top": 564,
+                "rows": 1,
+                "meanLuma": 19.53
+              },
+              {
+                "code": 6,
+                "top": 565,
+                "rows": 5,
+                "meanLuma": 21.67
+              },
+              {
+                "code": 3,
+                "top": 570,
+                "rows": 2,
+                "meanLuma": 27.34
+              },
+              {
+                "code": 4,
+                "top": 572,
+                "rows": 2,
+                "meanLuma": 21.58
+              },
+              {
+                "code": 3,
+                "top": 574,
+                "rows": 1,
+                "meanLuma": 33.75
+              },
+              {
+                "code": 4,
+                "top": 575,
+                "rows": 2,
+                "meanLuma": 23.66
+              },
+              {
+                "code": 2,
+                "top": 577,
+                "rows": 1,
+                "meanLuma": 28.38
+              },
+              {
+                "code": 0,
+                "top": 578,
+                "rows": 2,
+                "meanLuma": null
+              }
+            ]
+          }
+        },
+        "shade": [
+          1,
+          1,
+          1
+        ],
+        "switches": {
+          "pools": true,
+          "lamps": true,
+          "bounce": 9,
+          "grade": true,
+          "ceiling": 0.1
+        },
+        "marked": "gpu-S-on-S-030s-windows.png"
+      },
+      "probe": {
+        "active": true,
+        "look": "sorrowgate",
+        "programHold": {
+          "holding": false,
+          "heldFrames": 15
+        },
+        "pitchDeg": 55,
+        "yawDeg": 0,
+        "sway": "on",
+        "flight": {
+          "flying": false,
+          "navigating": false,
+          "depthM": -22622,
+          "bearingDeg": 0,
+          "upX": 0,
+          "upY": -0.5735764363510462,
+          "inverted": false,
+          "blocked": false
+        },
+        "orientation": [
+          -0.4617486132350339,
+          0,
+          0,
+          0.8870108331782216
+        ],
+        "focus": {
+          "xM": 2500,
+          "zM": 2000,
+          "depthM": null
+        },
+        "eye": {
+          "xM": 2496,
+          "zM": 5730,
+          "depthM": -22622
+        },
+        "distance": 6500,
+        "feel": null,
+        "waterReachM": 20800,
+        "waterDensity": 1,
+        "waterColumnM": 0,
+        "lidShade": 0,
+        "snow": {
+          "far": 0,
+          "near": 0,
+          "nearAnchor": null,
+          "nearSpreadM": null
+        },
+        "ground": {
+          "eroded": false
+        },
+        "hullScale": 2.28,
+        "drawCalls": 54,
+        "triangles": 123605,
+        "passes": [
+          "canvas",
+          "split-copy",
+          "split"
+        ],
+        "world": {
+          "borderStrength": 1,
+          "overviewDrawn": false,
+          "sessionGround": true,
+          "groundLeaving": false,
+          "frame": {
+            "xM": 2500,
+            "yM": 2000,
+            "distanceM": 6500,
+            "yawDeg": 0,
+            "pitchDeg": 55
+          },
+          "detailDrawn": [],
+          "detailResident": [],
+          "detailPending": 0,
+          "detailProps": 0,
+          "detailPropTris": 0,
+          "detailVentPlumes": 0,
+          "detailLandmarks": 0,
+          "detailLandmarkTris": 0
+        },
+        "halo": "idle",
+        "haloSites": 0,
+        "haloDropped": 0,
+        "haloCalls": 0,
+        "haloTriangles": 0,
+        "haloBytes": 35835136,
+        "split": "on",
+        "splitBytes": 8294400,
+        "canvasStencilBits": 8,
+        "graphicsQuality": {
+          "asked": "low",
+          "drawn": "low",
+          "targetBytes": 0,
+          "groundBytes": 0,
+          "outerGround": null,
+          "worldLights": 0,
+          "searchlights": 0,
+          "castBytes": 0,
+          "beamMotes": 0,
+          "frameGpuBudgetMs": 8
+        },
+        "textures": 19,
+        "pixelRatio": 1,
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "toneMapping": 4,
+        "environmentIntensity": 0.35,
+        "environmentBytes": 524288,
+        "station": null,
+        "stationMs": 30455,
+        "stationFrames": 1461,
+        "avgFrames": 240,
+        "fps": 48,
+        "avgFrameMs": 16.67,
+        "worstFrameMs": 2246,
+        "avgConnMs": 1.3,
+        "worstConnMs": 897.2,
+        "avgOverlayMs": 0.59,
+        "worstOverlayMs": 19.8,
+        "overlayFrames": 1456,
+        "gpuTimer": "timing",
+        "avgGpuMs": 1.58,
+        "worstGpuMs": 129.71,
+        "gpuFrames": 1445,
+        "gpuDropped": 0,
+        "gpuQueue": null,
+        "gpuSplit": false,
+        "gpuParts": null,
+        "units": 6,
+        "structures": 1,
+        "tracks": 4,
+        "structureTracks": 0,
+        "trackAt": {
+          "x": 2550,
+          "z": 2950,
+          "depthM": 1490
+        },
+        "ordnance": 0,
+        "wakeBubbles": 0,
+        "hits": 0,
+        "hitParticles": 0,
+        "plumeMotes": 0,
+        "workLightsLit": 0,
+        "sparks": 0,
+        "plumeAt": null,
+        "ventPlumeAt": {
+          "x": 208.1782446675934,
+          "z": 2183.766434970312,
+          "depthM": 1414.9942847085467
+        },
+        "hitAt": null,
+        "shots": 0,
+        "shotParticles": 0,
+        "recoiling": 0,
+        "shotAt": null,
+        "props": 186,
+        "propTris": 49244,
+        "ventPlumes": 3,
+        "fieldHazes": 0,
+        "landmarks": 1,
+        "landmarkTris": 2642,
+        "siftMotes": 256,
+        "cloudMotes": 0,
+        "decorativePhotophores": 0,
+        "lifeGlints": 0,
+        "photophoreLights": 0,
+        "jellyLights": 0,
+        "farLanterns": 0,
+        "combLights": 0,
+        "fixtureAssets": {},
+        "collapsing": false,
+        "landmarkLampsPx": [
+          {
+            "x": 1018.7330270854504,
+            "y": 575.8194692399962
+          },
+          {
+            "x": 1036.5571072225446,
+            "y": 574.2688346944119
+          },
+          {
+            "x": 909.2098200985118,
+            "y": 575.303123219061
+          },
+          {
+            "x": 923.1479387580571,
+            "y": 574.0099293626379
+          }
+        ],
+        "modelBacked": 6,
+        "modelMeshes": 23,
+        "ownCentre": {
+          "x": 2550,
+          "z": 2552.8571428571427
+        }
+      }
+    }
+  ]
+}

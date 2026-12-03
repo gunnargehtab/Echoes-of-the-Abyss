@@ -251,7 +251,7 @@ with a drive, sized to its berths. None carries a weapon.
   and proud of both flanks, hoop flanges, a dogged inspection hatch, a stub lamp mast over
   it. Resting lamps: dim amber running lights along the hull line and the drum's hoop
   lamps; the ping flood is a transient.
-- **Glider.** `stem` on the centreline; two broad wings swept aft from one station, one off
+- **Glider.** `podBody` on the centreline; two broad wings swept aft from one station, one off
   each flank on a narrow stalk, the starboard the longer by a tip drawn out aft (`finPair`
   `drawn`, #2028) — each a
   leaf with growth rings across its blade and a stiffening vein along its leading edge —
@@ -361,18 +361,23 @@ the Blight's, and §3.2 says which one the model lights.
   lamps: `navMarks`, two; the stem vein runs from the arm's root to the sac's rim, is under
   way only and clad (`sweptVein` in `bio_vein_unlit`); the sac's dome, the head and the hood
   carry no lamp; nothing brightens when it seeds, by design.
-- **Lure.** `rostrum`, three overlapping `tergites` with the Verger's seam over a jointed
-  abdomen with the Dredge's `ridge` (two calls through `first`, the abdomen's last plate
-  the fan's root), `bladderDome` forward of the fan — violet on the red plate, no lamp —
-  `dorsalSpines`, `limbs` folded under the carapace and rooted on its flank, a ribbed
-  pressure `keel` under the carapace. New: `soundingFan`, five chitin plates opened wide
-  astern — the telson a plate on the keel line and two broad squared paddles a side yawed
-  out about it, a rib in the unlit finish down each; `fileRidge`, one saw-toothed fin down
-  the abdomen's back off the keel line, riding over the joints; `plectrumLimb`, one
-  jointed limb raised from the other flank across the keel, a flat pick aimed at the file.
-  Resting lamps: `rimPhotophores` on the shell's shoulders, asymmetric, laid on the
-  slope; the tergite-edge rows (`rimPhotophores` in `biolight_unlit`, a row a carapace
-  plate along its rim) and the fan ribs are clad. No lock.
+- **Lure.** A slender `rostrum` on the keel with an `antenna` either side of it, the port
+  one the longer (new with #2027); three overlapping tergites and a jointed abdomen of four
+  plates, six joins, four of them waists the measure counts (`tergites` in one call, each
+  plate trailing the Dredge's `ridge` at its join, the abdomen's last plate the fan's
+  root); `eyes`, `bladderDome`
+  forward of the fan — violet on the red plate, no lamp — a spine on the crest of each
+  plate the file does not cross (`spineRank`), a rank of `limbs` down each flank, paired
+  across the keel and standing clear of the shell, `rimSpines` at different stations a side
+  on the three plates astern of them, a ribbed pressure `keel`. New with the first model:
+  `soundingFan`, five chitin plates opened wide astern — the telson a plate on the keel
+  line and two squared paddles a side yawed out about it, a rib in the unlit finish down
+  each; `fileRidge`, one saw-toothed fin down the abdomen's back off the keel line, riding
+  over a joint; `plectrumLimb`, one jointed limb raised from the port flank, its knee
+  outboard of the shell, a flat pick aimed at the file. Resting lamps: `photophores` on
+  the shell's shoulders, asymmetric, each laid on its plate's own facet; the tergite-edge
+  rows (`rimPhotophores` in `biolight_unlit`, a row a carapace plate along its rim) and
+  the fan ribs are clad. Redrawn to the silhouette law in #2027; no lock when written.
 - **Tocsin.** A bell on its side, crown forward (`bell`, new): two six-facet lathes pressed
   flat and sharing a ring at the shoulders — the skirt widening in one unbroken flare from
   the shoulders to a lip astern that is the widest beam on any Order hull, its mouth a bore

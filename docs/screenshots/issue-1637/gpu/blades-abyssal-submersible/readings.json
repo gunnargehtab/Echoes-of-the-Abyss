@@ -1,0 +1,184 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "quality": "high",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "readings": [
+    {
+      "name": "home",
+      "pose": "the opening pose",
+      "drawCalls": 83,
+      "triangles": 867309,
+      "lampAreaPx": [
+        2662.6
+      ],
+      "lampSitesPx": [
+        [
+          52.92,
+          62.38,
+          58.43,
+          55.78,
+          51.06,
+          77.13,
+          7.03,
+          4.45,
+          3.62,
+          20.9,
+          41.63
+        ]
+      ]
+    },
+    {
+      "name": "close",
+      "pose": {
+        "xM": 542,
+        "zM": 1958,
+        "distance": 420,
+        "yawDeg": -60,
+        "pitchDeg": 2,
+        "focusDepthM": 300
+      },
+      "drawCalls": 83,
+      "triangles": 867309,
+      "lampAreaPx": [
+        53488
+      ],
+      "lampSitesPx": [
+        [
+          223.3,
+          251.53,
+          227.16,
+          207.21,
+          183.58,
+          298.26,
+          24.52,
+          15.75,
+          12.65,
+          98.07,
+          159.74
+        ]
+      ]
+    },
+    {
+      "name": "station",
+      "pose": {
+        "distance": 1800,
+        "yawDeg": 0,
+        "pitchDeg": 55,
+        "focusDepthM": null
+      },
+      "drawCalls": 82,
+      "triangles": 867309,
+      "lampAreaPx": [
+        396.3
+      ],
+      "lampSitesPx": [
+        [
+          22.06,
+          26.22,
+          24.69,
+          23.82,
+          21.96,
+          32.64,
+          3.03,
+          1.91,
+          1.56,
+          8.56,
+          17.84
+        ]
+      ]
+    },
+    {
+      "name": "near-port",
+      "pose": {
+        "distance": 190,
+        "yawDeg": -150,
+        "pitchDeg": 16,
+        "focusDepthM": 300
+      },
+      "drawCalls": 74,
+      "triangles": 861005,
+      "lampAreaPx": [
+        23472.2
+      ],
+      "lampSitesPx": [
+        [
+          159.1,
+          185.48,
+          168.8,
+          161.84,
+          146.56,
+          223.36,
+          19.53,
+          12.33,
+          9.96,
+          64.96,
+          135.59
+        ]
+      ]
+    },
+    {
+      "name": "near-bow",
+      "pose": {
+        "distance": 240,
+        "yawDeg": 125,
+        "pitchDeg": 22,
+        "focusDepthM": 300
+      },
+      "drawCalls": 67,
+      "triangles": 857691,
+      "lampAreaPx": [
+        24543.1
+      ],
+      "lampSitesPx": [
+        [
+          144.29,
+          177.1,
+          170.64,
+          171.84,
+          163.32,
+          228.61,
+          23.17,
+          14.42,
+          11.87,
+          52.59,
+          128.41
+        ]
+      ]
+    },
+    {
+      "name": "survey",
+      "pose": {
+        "xM": 2000,
+        "zM": 2000,
+        "distance": 10000,
+        "yawDeg": 0,
+        "pitchDeg": 88,
+        "focusDepthM": null
+      },
+      "drawCalls": 83,
+      "triangles": 867957,
+      "lampAreaPx": [
+        182.6
+      ],
+      "lampSitesPx": [
+        [
+          14.19,
+          16.87,
+          15.86,
+          15.32,
+          14.12,
+          20.94,
+          1.95,
+          1.23,
+          1,
+          5.51,
+          11.55
+        ]
+      ]
+    }
+  ]
+}

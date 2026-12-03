@@ -469,7 +469,7 @@ keel, `spore_pod` a pored skin, and `algae_membrane` a fin's rays. Its blade is 
 quarter as thick as it is deep and at least 2.35 times as long: 28 of the navy's 161
 membrane parts, the Corvette's two pectorals and its dorsal blade among them. A part's
 length is root to tip when it
-is rooted at one end, and 2.35 stands in the widest gap the roster leaves, between the
+is rooted at one end, and 2.35 stands in the widest gap the roster's thin parts leave, between the
 Lure's outer fan blades at 2.04 and the Corvette's pectorals at 2.45. A trim vane rooted along its length,
 a fluke as wide as it is long, a pod and a ring are not blades, and square to the keel is
 already root to tip on each. Both numbers are the table's own, as the heights are, and

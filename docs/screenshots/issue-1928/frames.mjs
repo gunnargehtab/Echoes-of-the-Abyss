@@ -232,6 +232,11 @@ export default async ({ page, shot, recordingStartedMs }) => {
         // (docs/graphics-standards.md gate 6), so a worst frame is read both ways.
         avgGpuMs: probe.avgGpuMs,
         worstGpuMs: probe.worstGpuMs ?? null,
+        // The page's side of the frame, unqueued: the conn view's CPU time.
+        // The cast passes are six more walks of the scene there, which an
+        // OPEN=1 pair prices against the same page without them (#1637).
+        connMs: probe.avgConnMs ?? null,
+        worstConnMs: probe.worstConnMs ?? null,
         queued,
         // High's budget, read queued and unpaced on the named GPU (gate 6).
         insideBudget:

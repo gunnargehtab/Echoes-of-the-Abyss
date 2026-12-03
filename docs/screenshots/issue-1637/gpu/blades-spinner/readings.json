@@ -1,0 +1,154 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "quality": "high",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "readings": [
+    {
+      "name": "home",
+      "pose": "the opening pose",
+      "drawCalls": 83,
+      "triangles": 867309,
+      "lampAreaPx": [
+        2.2,
+        5.4
+      ],
+      "lampSitesPx": [
+        [
+          1.14,
+          0.83
+        ],
+        [
+          8.61
+        ]
+      ]
+    },
+    {
+      "name": "close",
+      "pose": {
+        "xM": 542,
+        "zM": 1958,
+        "distance": 420,
+        "yawDeg": -60,
+        "pitchDeg": 2,
+        "focusDepthM": 300
+      },
+      "drawCalls": 83,
+      "triangles": 867309,
+      "lampAreaPx": [
+        8.8,
+        10.3
+      ],
+      "lampSitesPx": [
+        [
+          2.26,
+          1.7
+        ],
+        [
+          17.31
+        ]
+      ]
+    },
+    {
+      "name": "station",
+      "pose": {
+        "distance": 1800,
+        "yawDeg": 0,
+        "pitchDeg": 55,
+        "focusDepthM": null
+      },
+      "drawCalls": 82,
+      "triangles": 867309,
+      "lampAreaPx": [
+        1.2,
+        3.2
+      ],
+      "lampSitesPx": [
+        [
+          0.71,
+          0.51
+        ],
+        [
+          5.32
+        ]
+      ]
+    },
+    {
+      "name": "near-port",
+      "pose": {
+        "distance": 190,
+        "yawDeg": -150,
+        "pitchDeg": 16,
+        "focusDepthM": 300
+      },
+      "drawCalls": 74,
+      "triangles": 854977,
+      "lampAreaPx": [
+        45.9,
+        101.3
+      ],
+      "lampSitesPx": [
+        [
+          4.79,
+          3.66
+        ],
+        [
+          37.03
+        ]
+      ]
+    },
+    {
+      "name": "near-bow",
+      "pose": {
+        "distance": 240,
+        "yawDeg": 125,
+        "pitchDeg": 22,
+        "focusDepthM": 300
+      },
+      "drawCalls": 83,
+      "triangles": 867309,
+      "lampAreaPx": [
+        59.8,
+        98.2
+      ],
+      "lampSitesPx": [
+        [
+          5.28,
+          3.49
+        ],
+        [
+          37.88
+        ]
+      ]
+    },
+    {
+      "name": "survey",
+      "pose": {
+        "xM": 2000,
+        "zM": 2000,
+        "distance": 10000,
+        "yawDeg": 0,
+        "pitchDeg": 88,
+        "focusDepthM": null
+      },
+      "drawCalls": 83,
+      "triangles": 867957,
+      "lampAreaPx": [
+        0.5,
+        1.2
+      ],
+      "lampSitesPx": [
+        [
+          0.46,
+          0.33
+        ],
+        [
+          3.42
+        ]
+      ]
+    }
+  ]
+}

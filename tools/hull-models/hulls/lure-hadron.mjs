@@ -6,6 +6,14 @@
  * fan spread astern and the raised plectrum, composed with its own FACTION
  * block, with the light kept nearly black at rest").
  *
+ * The block, and the paragraph under it above, are quoted as they stood
+ * when this file was built, and "the Directorate's" throughout is the
+ * model hulls/lure.mjs wrote then.
+ * #2027 redrew that block and that model to docs/factions.md's silhouette
+ * law — antennae, a waist at every join and a limb rank are the
+ * Directorate's own rule — and this variant keeps the plan it was given;
+ * `f67201e3e` has both as they were.
+ *
  * "The song, 100 m — a PR-3 hull that sings for 60 s and doubles what
  * fauna hear from anything within 500 m of the point it sang at: the
  * Listening does not knock the wall down, it tells the Drift where the
