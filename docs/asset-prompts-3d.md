@@ -2704,8 +2704,8 @@ the soffit is one arc of 248 m radius struck from the springing line,
 63 m past the centreline, so it leaves its impost plumb and rises all
 the way, with no level run and no dip, to a point 270 m up on the
 centreline, 240 m over the springing, where the two sides cross at about
-150 degrees, not a tangent. The opening is 370 m clear at and below the
-springing. The top is the ring's own point, 298 m up: no deck. Over each
+150 degrees, not a tangent. From the floor up to the springing the opening
+is 370 m clear. The top is the ring's own point, 298 m up: no deck. Over each
 capital three steps of masonry climb against the ring, to 146, 180 and
 210 m, each set back from the one below as the drums are, and above them
 the ring goes on alone. The steps are worn and partly broken, no two

@@ -151,7 +151,8 @@
  *   top corner sheared off, 17 by 12 by 22 m, and broken again down to
  *   +122 (1,503 m³, 0.8 %); step 1, the upper outer end gone on a rake
  *   through the whole depth, the top now out to X 191.4 and the outer face
- *   broken at +160 at the south and +152 at the north (16,127 m³,
+ *   broken on a plane that meets it at +160 at the south and +152 at the
+ *   north, its south corner knocked off down to +155.3 (16,127 m³,
  *   14.1 %); step 2, the top outer arris sheared on a skew, 9 by 11 m at
  *   the south and 3 by 4 at the north (1,525 m³, 2.5 %).
  * - Its bearing: none. Of the 36,785 m³ the six steps have lost, 54.6 %

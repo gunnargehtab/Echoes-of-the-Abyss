@@ -58,9 +58,9 @@ const STATIONS = {
   S: [2500, 2000, 6500, { pitchDeg: 55, yawDeg: 0, focusDepthM: null }],
 };
 // A station proposed and not yet in §9: STATION_X="x,z,distance,pitch,yaw,depth"
-// poses it and SHOTS names it X. §9 lets a station's pose be revised once both
-// sides are retaken at it, which is the owner's call; #1683's tall arch stands
-// over C's frame, and this is how a replacement is tried.
+// poses it and SHOTS names it X. §9 resolves a framing problem by revising the
+// pose, recording it and retaking both sides; #1683's tall arch stands over C's
+// frame, and this is how a replacement is tried before §9's row is changed.
 if (process.env.STATION_X) {
   const [x, z, distance, pitchDeg, yawDeg, focusDepthM] =
     process.env.STATION_X.split(',').map(Number);
