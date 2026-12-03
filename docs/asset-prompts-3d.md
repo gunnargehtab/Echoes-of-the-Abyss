@@ -2732,7 +2732,7 @@ the broken fittings of a transit line run along the south face: a rail
 bed, brackets, a torn catenary. Up to six fittings hang on cables, from
 the rail and from the soffit at the haunches, each ending at least 60 m
 above the origin and none in the middle of the opening. Silt
-(silt_drift) lies in the recesses, on the steps' ledges and banked
+(silt_drift) lies in the recesses, along the ledges and banked
 against the foundations, never spread evenly. Four small lamps on the
 south face, two on each pier, 20 to 40 m up and at least 40 m apart:
 warm tallow glass (civic_lamp, emissive #B8875A, dim) in plain housings.

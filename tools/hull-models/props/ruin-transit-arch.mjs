@@ -206,15 +206,30 @@
  *   cables of 32, 60, 44 and 68 m, ending at 77.3, 89.9, 79.2 and 89.7.
  *   All six end over +60, each hangs 37 m or more below its pivot, and
  *   nothing hangs between X ±140.
- * - Silt (`silt_*`): wedges on the rail shelves, on the capitals (the
- *   east one in the abutment's recess among the ribs' feet), in the drums'
- *   recess floors and on the plinth ledge, banked against the plinths and
- *   on the footing's −10 ledge, each its own size; six crested drifts
- *   (`crest`: a lens in plan rising to an off-centre ridge), no two alike,
- *   four on the abutments' steps and two on the capitals' shoulders, at
- *   y 110 outside the first steps; and two in the ring's recesses, a
- *   pocket in the foot of the east stretch and a strip on the west
- *   stretch's ledge.
+ * - Silt (`silt_*`), 22 parts, each its own size, every one where a text
+ *   gives silt. §11's "Drifts" row gives the shoulders' ledges five or six
+ *   crested drifts and says silt otherwise "stays banked in recesses and
+ *   at foundations"; Block 4b's prompt adds "along the ledges". So:
+ *   - on the shoulders, six crested drifts (`crest`: a lens in plan rising
+ *     to an off-centre ridge), no two alike: four on the abutments' steps
+ *     (`silt_3`, `_4`, `_6`, `_7`) and two on the capitals' shoulders, at
+ *     y 110 outside the first steps (`silt_2`, `_5`). Nothing else lies on
+ *     a capital's open top or on a step;
+ *   - in recesses, five: the east abutment's, on the capital among the
+ *     ribs' feet (`silt_8`); the ring's two, a pocket in the foot of the
+ *     east stretch (`silt_11`) and a strip on the west stretch's ledge
+ *     (`silt_12`); and the drums' two recess floors (`silt_14`, `_15`);
+ *   - at foundations, six: banked against the plinths on the ground
+ *     (`silt_19` … `_22`) and on the footings' −10 ledges (`silt_23`,
+ *     `_24`);
+ *   - along the two ledges off the shoulders that round 6 left silt on,
+ *     held below +113 with the piers, five: the rail shelves' tops
+ *     (`silt_0`, `_1`) and the plinths' ledges (`silt_16` … `_18`). These
+ *     stand on the prompt's "along the ledges" alone; the row does not
+ *     name them.
+ *   `silt_9`, `_10` and `_13` are unused numbers: three wedges that lay on
+ *   the capitals' open tops went in round 8, and no other part was
+ *   renamed.
  *
  * RUINED (`state_ruined`): "The rock is the terrain's, not the model's":
  * its face runs from Z 125 at the floor to 117 at y 60, so a heap's wall
@@ -284,7 +299,7 @@
  * - the wear: a course or a fallen block with an edge two of its
  *   triangles do not share; a break that faces down, an undercut; a step
  *   that has lost over a quarter of its masonry; the masonry lost south of
- *   the steps' middles outside 35–65 % of all that is lost, or more than
+ *   the steps' middles outside 40–60 % of all that is lost, or more than
  *   five of the blocks leaning one way, north, south, east or west, since
  *   wear on one bearing states a current; a block whose footing is not
  *   seated in a level top of a capital or a step, 10 cm at most, read at
@@ -298,8 +313,10 @@
  * And on the bounds that still bind: the ring's south face off +45, drum 0
  * off Z 76, a drum stepped back other than 5–6 m or clad other than 8–11
  * m, a recess over 12 m, a rib vertex proud of the face around its
- * recess, other than five or six crested drifts, any other silt on an
- * open top over +113, a hang ending under +60, hanging under 20 m,
+ * recess, other than five or six crested drifts, any other silt part
+ * that is not at a foundation, in a recess, on a rail shelf or on a
+ * plinth's ledge (so one banked on a capital's open top or on a step), a
+ * hang ending under +60, hanging under 20 m,
  * off the built soffit or within 3 m of the ring beside it.
  */
 import { THREE, add, faceted, exportGlb } from '../kit.mjs';
@@ -953,7 +970,7 @@ const [T0, T1, T2] = TIERS;
 // one way states a current (§11): each step's losses are spread over its
 // north and its south, the two deep ends rake opposite ways (the west's
 // deeper to the north, the east's to the south), and the script throws if
-// the masonry lost south of the steps' middles leaves 35–65 % of all that
+// the masonry lost south of the steps' middles leaves 40–60 % of all that
 // is lost. No break faces down: a plane takes what is over it.
 //
 // The east step 0's spalled arris runs through four courses, so it is cut
@@ -1564,6 +1581,18 @@ function crest(parent, [cx, cz], len, wid, h, yaw, y0, skew = 0.2) {
     )
   );
 }
+// Where silt may lie, and on what. §11's "Drifts" row gives the shoulders'
+// ledges five or six crested drifts and says silt otherwise "stays banked
+// in recesses and at foundations"; Block 4b's prompt, as the owner approved
+// it, says silt lies "in the recesses, along the ledges and banked against
+// the foundations". Read together: on the shoulders, the capitals' tops and
+// the steps, the row binds and nothing lies but the six crested drifts and
+// what is inside a fallen-cladding recess. Off the shoulders, the two
+// ledges round 6 left silt on keep it on the prompt's "along the ledges",
+// and are held below +113 with the piers: the rail shelves' tops and the
+// plinths' ledges. Every silt part is read into one of those places after
+// the build, and one that fits none throws.
+//
 // On the rail shelves' tops.
 drift(intact, [-240, -204], [71, 76], RAIL_Y[1], 1.2, 'north');
 drift(intact, [196, 214], [71, 76], RAIL_Y[1], 0.7, 'north');
@@ -1591,12 +1620,15 @@ for (const [side, riser, z, y0, len, wid, h, yaw] of LEDGE_DRIFTS) {
   crest(intact, [side * (riser + wid / 2 + 1), z], len, wid, h, Math.PI / 2 + yaw, y0, side * 0.2);
   crested.add(intact.children[before]);
 }
-// On the capitals: in the east abutment's recess among the ribs' feet,
-// on the 23 m north ledge against the abutment's north face, and on the
-// west capital against the abutment's south face.
+// On the capitals, one wedge: in the east abutment's recess among the
+// ribs' feet. Two more lay on the capitals' open tops until round 8, on
+// the east's north ledge against the abutment's north face (`silt_9`) and
+// on the west against its south face (`silt_10`), and a third against the
+// ring's face (`silt_13`, below): banked on a shoulder outside any recess,
+// which the row does not give. They are gone, and their numbers are left
+// unused, so no other part changed its name and the held ones keep theirs.
 drift(intact, [203, 233], [TIER_BACK, TIER_BACK + 7], CAPITAL_TOP, 1.5, 'north');
-drift(intact, [212, 242], [TIERS[0].z[0] - 6, TIERS[0].z[0]], CAPITAL_TOP, 1.1, 'south');
-drift(intact, [-243, -200], [TIERS[0].z[1], TIERS[0].z[1] + 7], CAPITAL_TOP, 1.8, 'north');
+siltN = 11;
 // In the ring's recesses, where a ledge is flat enough to hold it. The east
 // stretch's foot is a pocket: its end lies along a radius and rises
 // outward at 31°, the clad band's ledge rises inward from the same corner,
@@ -1657,8 +1689,7 @@ function ledgeSilt(parent, side, ks, hs) {
   );
 }
 ledgeSilt(intact, -1, [8, 9, 10], [0.5, 1.7, 0.8]);
-// On the west capital against the ring's own face, beside the abutment.
-drift(intact, [-199, -187], [RING_S, RING_S + 6], CAPITAL_TOP, 1.3, 'north');
+siltN = 14; // `silt_13` lay on the west capital against the ring's face: gone, as above.
 // In the recess floors: the east on drum 0's lower cladding at y 20, the
 // west on drum 0's top at 45, banked against drum 1's core.
 drift(intact, [205, 235], [DRUMS[0].back, 76], 20, 2.5, 'north');
@@ -2511,7 +2542,9 @@ for (const mesh of crested) seated(mesh, 0.3);
 // The wear is on no one bearing (§11: "wear that points one way states a
 // current"). Two readings, both off what was built. Of all the masonry
 // the six steps have lost, the share that lay south of each step's own
-// middle stays between 35 and 65 %. And no more than five of the blocks
+// middle stays between 40 and 60 %: the build stands at 54.6, and the
+// window was 35–65 until a review took most of the rebalance back out and
+// still passed at 64.5. And no more than five of the blocks
 // lean one way, north or south, east or west: a block's lean is its top's
 // centre off its footing's, and its long axis is its footing's longest
 // edge, given as degrees off east–west.
@@ -2519,9 +2552,9 @@ const worn = [...wear.w, ...wear.e];
 const goneAll = worn.reduce((sum, w) => sum + w.whole - w.left, 0);
 const goneSouth = worn.reduce((sum, w) => sum + w.goneSouth, 0);
 const southShare = (100 * goneSouth) / goneAll;
-if (southShare < 35 || southShare > 65)
+if (southShare < 40 || southShare > 60)
   fail(
-    `${southShare.toFixed(1)} % of the lost masonry lay south of the steps' middles, outside 35–65`
+    `${southShare.toFixed(1)} % of the lost masonry lay south of the steps' middles, outside 40–60`
   );
 const leans = blocks.map((mesh) => {
   const { corners, centre } = footingOf(mesh);
@@ -2725,16 +2758,85 @@ intact.traverse((o) => {
 });
 // §11's five or six are the crested drifts, read where they lie: on an
 // abutment's step, over the rail shelves, or on a capital's shoulder at
-// y 110. Any other silt over the rail shelves lies in one of the ring's
-// recesses, not on an open top.
+// y 110.
 if (crested.size < 5 || crested.size > 6) fail(`${crested.size} crested drifts, not five or six`);
 const crestedOn = { steps: [], shoulders: [] };
 for (const o of crested) crestedOn[worldBox(o).min.y >= 113 ? 'steps' : 'shoulders'].push(o.name);
+// Every other silt part lies where a text gives silt, read off the built
+// parts from the ground to the top, the capitals' tops included (the check
+// stopped at +113 until round 8 and never read them). §11's row gives
+// recesses and foundations; Block 4b's "along the ledges" gives the two
+// ledges off the shoulders that round 6 left silt on. A part that is in
+// none of these is banked on an open top and throws:
+// - at a foundation: on the ground against a plinth, or on a footing;
+// - in the ring's recess, in the abutment's on the east capital, or in a
+//   drum's, which is where no cladding's face stands in front of the core;
+// - on a rail shelf's top, or on a plinth's ledge, which runs round drum 0
+//   outside its two faces.
+const capitalTop = worldBox(intact.getObjectByName('pier_e_capital')).max.y;
+const plinthTop = worldBox(intact.getObjectByName('pier_e_plinth')).max.y;
+const railBoxes = ['rail_w', 'rail_e'].map((name) => worldBox(intact.getObjectByName(name)));
+/** Whether a cladding face of the pier stands at (x, y), seen from the south. */
+function cladAt(tag, x, y) {
+  for (const mesh of meshesOf(intact, (o) => o.name.startsWith(`pier_${tag}_clad_`))) {
+    const pts = [];
+    eachVertex(mesh, (p) => pts.push(p.clone()));
+    for (let i = 0; i < pts.length; i += 3) {
+      const [a, b, c] = [pts[i], pts[i + 1], pts[i + 2]];
+      const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+      if (n.z < 0.9) continue;
+      const edge = (u, v) => (v.x - u.x) * (y - u.y) - (v.y - u.y) * (x - u.x);
+      const [e0, e1, e2] = [edge(a, b), edge(b, c), edge(c, a)];
+      if ((e0 >= 0 && e1 >= 0 && e2 >= 0) || (e0 <= 0 && e1 <= 0 && e2 <= 0)) return true;
+    }
+  }
+  return false;
+}
+function siltPlace(mesh) {
+  const b = worldBox(mesh);
+  const [x, base] = [(b.min.x + b.max.x) / 2, b.min.y];
+  const tag = x > 0 ? 'e' : 'w';
+  const on = (y) => Math.abs(base - y) <= 0.3;
+  if (base <= 1e-3) return 'at a foundation';
+  if (
+    base >= 113 &&
+    Math.abs(x) < HALF_OPENING &&
+    b.min.z >= RING_BACK - 0.3 &&
+    b.max.z <= ringFace
+  )
+    return "in the ring's recess";
+  if (
+    on(capitalTop) &&
+    b.min.x >= TIER_FALLEN.x[0] &&
+    b.max.x <= TIER_FALLEN.x[1] &&
+    b.min.z >= TIER_BACK - 0.3 &&
+    b.max.z <= abutFace
+  )
+    return "in the abutment's recess";
+  if (railBoxes.some((r) => on(r.max.y) && b.min.x >= r.min.x && b.max.x <= r.max.x))
+    return 'on a rail shelf';
+  if (base < 100 && Math.abs(x) > HALF_OPENING) {
+    // The plinth's ledge runs round drum 0, outside its two faces.
+    if (on(plinthTop) && (b.min.z >= DRUMS[0].zs - 0.3 || b.max.z <= -DRUMS[0].zn + 0.3))
+      return "on a plinth's ledge";
+    const drum = DRUMS.find((d) => base + 0.5 >= d.y[0] && base + 0.5 <= d.y[1]);
+    if (drum && b.min.z >= drum.back - 0.3 && !cladAt(tag, x, base + 0.5))
+      return "in a drum's recess";
+  }
+  return null;
+}
+const siltLedger = new Map();
 intact.traverse((o) => {
   if (!o.isMesh || o.material !== silt || crested.has(o)) return;
-  const b = worldBox(o);
-  if (b.min.y >= 113 && (b.min.z < RING_BACK - 0.3 || b.max.z > ringFace))
-    fail(`${o.name} lies on an open top over +113 and is not a crested drift`);
+  const place = siltPlace(o);
+  if (place === null) {
+    const b = worldBox(o);
+    fail(
+      `${o.name} is banked on an open top where no text gives silt, at X ${b.min.x.toFixed(1)}..${b.max.x.toFixed(1)}, ` +
+        `y ${b.min.y.toFixed(1)}, Z ${b.min.z.toFixed(1)}..${b.max.z.toFixed(1)}`
+    );
+  }
+  siltLedger.set(place, [...(siltLedger.get(place) ?? []), o.name]);
 });
 
 // Ruined: X ±285, Z 115–150, no higher than 60, and 5 south of Z 125.
@@ -2835,7 +2937,8 @@ if (process.argv.includes('--report')) {
       `recesses ${recessDepths.join('/')} m (ring, abutment, drums 0–2); ` +
       `crested drifts ${crested.size}: ${crestedOn.steps.length} on the abutments' steps ` +
       `(${crestedOn.steps.join(', ')}), ${crestedOn.shoulders.length} on the capitals' shoulders ` +
-      `(${crestedOn.shoulders.join(', ')}); ` +
+      `(${crestedOn.shoulders.join(', ')}); other silt ` +
+      `${[...siltLedger].map(([place, names]) => `${place}: ${names.join(', ')}`).join('; ')}; ` +
       `new parts over the piers under +113 at least ${facesClear} m behind the faces`
   );
   console.log(`  fallen blocks ${blockRows.length}: ${blockRows.join('; ')}`);
