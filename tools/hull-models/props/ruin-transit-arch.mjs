@@ -246,9 +246,9 @@
  *   nothing is over 15 m (§6 as amended), and the aprons taper to the
  *   floor inside Z 150. `rib_r0` leans against the face to y 50, its foot
  *   in a heap; `rib_r1` lies on the floor in the skirt.
- * - `skirt_*` and `silt_r*`: fallen courses on the floor south of the
- *   aprons' feet, 2–7.5 m tall, and drifts banked 3 m up the aprons and
- *   round the courses, north of 150.
+ * - `skirt_*` and the ruin's silt, `silt_31` to `silt_41`: fallen courses on
+ *   the floor south of the aprons' feet, 2–7.5 m tall, and drifts banked
+ *   3 m up the aprons and round the courses, north of 150.
  * - `fall_0` … `fall_11`: the debris that comes down the face, resting on
  *   the floor south of the aprons' feet. No course or fall piece has a
  *   corner inside a heap; the script tests each against the aprons and

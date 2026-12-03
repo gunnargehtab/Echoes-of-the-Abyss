@@ -60,7 +60,7 @@ export const MASK_CODE = {
  * and whether it is that mass's top or its south face: 1 + 2 × band, plus 1
  * for a face. A drum's top is its ledge, so a top is banded by the height
  * just under it: 0.5 m for stone, 2 m for silt, whose deepest ledge drift was
- * 1.8 m when round 4's critic set it and is 1.5 m under the tall arch. A face
+ * 1.8 m when round 4's critic set it and is 1.6 m under the tall arch. A face
  * counts only in front of Z 50, and in the capital's heights only in front of
  * Z 70: a drum's face stands at Z 55 or more where its cladding has fallen,
  * and the arch ring's south face at Z 45 and its imposts' at 47 run into the
