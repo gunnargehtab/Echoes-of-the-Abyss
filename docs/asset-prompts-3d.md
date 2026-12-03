@@ -946,7 +946,7 @@ and fifteen counts a turn since #2028 rebuilt the Light Scout, the Corvette and 
 Cruiser), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,626 since #2026 rebuilt the Corvette), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,648 since #2026 rebuilt the Corvette and #2027 the Thurible), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1338,25 +1338,34 @@ bombs upward, depth charges fused above itself into water the Listening does
 not own, and a modest gun so it is not helpless between racks (SIG 16 idle,
 28 cruise; 85 at every detonation, and that is the charge's, a band above; a
 45-damage gun at 500 m; 620 hull; 42 m/s; 300 nodules and 40 Biomass). A
-horseshoe crab: a rostrum, then a broad domed carapace forward that steps
-down sharply at its trailing edge to a narrow jointed abdomen and a telson,
-so the plan is a shield over a tail; the charge rack let into the shield's
-back as open-topped cells in two ranks, each a round well with a hinged lid,
-the lids standing open upward because up is the way this hull fires — a
-rack, not a tube, and no muzzle faces forward; one small spine-gun off the
-centreline ahead of the rack, spines off the shield's rim at different
-stations each side, folded walking limbs, a ribbed pressure keel under all
-of it. Dim: rows of photophores along the shield's rim and down the abdomen
-in a pattern that repeats on neither side, the cells dark; nothing on the
-hull flares when it fires, because the light and the 85 are the charge's,
-above it.
+horseshoe crab, segmented: a rostrum on the keel with a claw reaching ahead
+of the head either side of it and open water between, the port claw the
+crusher and the larger; then a broad domed head shield, the widest plate,
+two unequal eyes on its shoulders, and five shell plates behind it, each
+overlapped by the plate ahead and narrower than it, a waist at every join,
+drawn down to a telson spike, so the plan is a shield tapering to a tail by
+scallops; the charge rack let into the back as open-topped cells in two
+ranks, each a round well with a hinged lid, the lids standing open upward
+because up is the way this hull fires — a rack, not a tube, and no cell
+faces forward; one small spine-gun off the centreline ahead of the rack,
+laid forward, a spine on the crest of each plate leaning to port and to
+starboard by turns, spines off the rims of the last two plates at different
+stations each side, a rank of walking limbs down each flank ahead of them,
+paired across the keel and folded forward, standing clear of the shell, a
+ribbed pressure keel under all of it. Dim: rows of photophores on the
+plates' flanks near their rims in a pattern that repeats on neither side,
+the cells dark; nothing on the hull flares when it fires, because the light
+and the 85 are the charge's, above it.
 ```
 
 The Thurible was written without a faction lock — the Biomass was the lock, as the
-Chorister's is — so a navy rendering for one fielded the same plan, the shield over the
-tail, the open-lidded rack on its back and the one spine-gun, composed with its own FACTION
-block, with the light kept dim. Since #1582 the hull is the Directorate's alone, and those
-variants are dormant ([models-plan.md](models-plan.md) §3.4).
+Chorister's is — so a navy rendering for one fielded the plan the block then gave, a shield
+over a tail, with the open-lidded rack on its back and the one spine-gun, composed with its
+own FACTION block, with the light kept dim. Since #1582 the hull is the Directorate's alone,
+and those variants are dormant ([models-plan.md](models-plan.md) §3.4). #2027 redrew the
+block and the Directorate's model to [factions.md](factions.md)'s silhouette law — the
+segments, the claws and the limb rank are that navy's rule — and the three variants keep the
+shield over the tail.
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one

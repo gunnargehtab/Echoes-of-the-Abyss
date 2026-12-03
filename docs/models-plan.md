@@ -291,15 +291,18 @@ with a drive, sized to its berths. None carries a weapon.
   forward. Not `mineSacs` and not tubes: each pod is a whole bladder that leaves the
   hull. Resting lamps: navigation marks; the stem vein is under way only and clad; the
   pods carry no lamp.
-- **Thurible.** `rostrum`, a broad domed carapace forward stepping down sharply to a narrow
-  jointed abdomen (`tergites` at two scales, in three calls through `first`: the tail and
-  the aft shield plate with the Dredge's `ridge`, the fore plate with none — the aft
-  plate's lip is the step), `telson`, one `spineGun` off the centreline ahead of the rack,
-  `rimSpines` at different stations a side, `limbs` folded under the shield and rooted on
-  its flank, a ribbed pressure `keel`. New: `chargeRack`, the cells let into the shield's
-  back, open-topped in two ranks, round wells with hinged lids standing open upward.
-  Resting lamps: `rimPhotophores` along the shield's rim and down the abdomen, asymmetric,
-  laid on the shell's slope; the cells carry no lamp. No lock.
+- **Thurible.** `rostrum` on the keel with a `claw` either side of it, the port one the
+  crusher (`clawReach`); a broad domed head shield and five plates behind it, each narrower
+  than the one ahead, a waist at every join (`tergites` in one call, each plate trailing
+  the Dredge's `ridge` at its join); a telson spike and a spine on each plate's crest
+  (`spineRank`), `eyes`, one `spineGun` off the centreline ahead of the rack, `rimSpines`
+  at different stations a side on the last two plates, a rank of `limbs` down each flank
+  ahead of them, paired across the keel and standing clear of the shell, a ribbed pressure
+  `keel`. `chargeRack`, new with the first model: the cells let into the back, open-topped
+  in two ranks, round wells with hinged lids standing open upward. Resting lamps:
+  `photophores` on the plates near their rims, asymmetric, each laid on its plate's own
+  facet; the cells carry no lamp. Redrawn to the silhouette law in #2027; no lock when
+  written.
 - **Lance.** Bilaterally symmetric: a spike, a crossguard and a grip. The spike, an open
   faceted rail the length of the forward third (`spike`, new) with the one torpedo (a
   capsule, the `magazine` pods' idiom, drawn by `spike`) lying in it and its nose in a
