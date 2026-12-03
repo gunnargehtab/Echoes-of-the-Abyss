@@ -38,7 +38,7 @@ VIEW_W=1920 VIEW_H=1080 SHOTS=H@30 TAG=a-H-on SPAN_Z=45 \
   every pier face read on its own rows (`arch.faces`), between its top and bottom edges
   projected through the frame's camera.
 
-`*-windows.png` is the frame with each §11 window drawn where it fell. Each `*.json` carries
+Where a set keeps one, `*-windows.png` is the frame with each §11 window drawn where it fell. Each `*.json` carries
 the reading tick, the pose, the probe, the windows and the per-material masks (`arch.masks`:
 pixels outside the pools, mean and brightest luma, and the pixels inside the pools).
 
@@ -217,8 +217,12 @@ that is the model and its pools, not these two terms.
 
 On 2 December the owner granted three more rounds and chose a pointed opening
 ([§11](../../sorrowgate-arch-study.md), "Decision of 2 December"). Round 6 reshapes the span's
-soffit alone: it springs at 60 m on the piers' inner faces and rises on one 570 m arc a side to
-a point at 130 m, where the loft's facets meet at 155.4°. The intact state is 2,698 triangles,
+soffit: it springs at 60 m on the piers' inner faces and rises on one 570 m arc a side to a
+point at 130 m, where the loft's facets meet at 155.4°. What hung from or stood on the old
+soffit moved with it: the sixteen ribs that ran from it have their feet cut to the new one,
+twelve in the east recess and four in the west patch, and the four fittings hung from it have
+new cables, 20 to 50 m. Past each springing a level bearing runs 6 m into the pier, and each
+drum's north inner corner is cut back 10 m around it. The intact state is 2,698 triangles,
 from 2,626; the ruined state does not change.
 
 ![The arch at H, before beside the pointed opening, three times size](H-pointed-before-after-x3.png)
@@ -230,16 +234,23 @@ from 2,626; the ruined state does not change.
 The frames are SwiftShader's, so they guide and are not offered for acceptance. `v-*` is the
 before set, at `26b69a5c` with the 30 October shape; `w-*` is the pointed opening at
 `29515cf2`. Both were taken as "How the frames were taken" says, with `SPAN_Z=45`, one fresh
-session a station, and no console error. The lit sheet is
-`node tools/hull-renders/inspect.mjs env-ruin-transit-arch --before 15dd8d3a2`, taken at
-`4d00e4cf`; the bearing's later turn-in is on the north side under the capitals, out of its
-three cameras.
+session a station, and no console error. The lit sheet was
+taken as `node tools/hull-renders/inspect.mjs env-ruin-transit-arch --before HEAD` with the
+tree at `4d00e4cf` over `26b69a5c`, so it is titled "HEAD → working tree". `--before 15dd8d3a2`
+draws the same before model: the GLB is one blob at both commits. The bearing's later turn-in
+is on the north side under the capitals, out of its three cameras.
 
 Before the before set could be taken the study had to draw again. Since #1801 the fog chunk's
 water colour is a local of its Low half, and the distance grade read it after that block had
 closed, so every graded program failed to compile with the study on. `26b69a5c` fixes it;
 `archRefinement.test.ts` holds the scope. The grade's High half is held by that test's text
 alone: High is unavailable on Sorrowgate today.
+
+Not every frame of the two sets is kept. `v-*` keeps the H and L frames and all four JSONs;
+its C and S frames were not committed. `w-*` keeps all four frames. Neither set keeps a
+`*-windows.png`, so its windows are read from the JSONs. No Low control was taken: the
+landmark's model and the grade load only behind `?arch-study=1` on a development build, so
+with the flag off the round draws nothing.
 
 [`criteria.mjs`](criteria.mjs) prints each line below from the two sets:
 
