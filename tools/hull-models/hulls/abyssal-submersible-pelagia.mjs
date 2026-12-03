@@ -13,6 +13,12 @@
  * bristled edge; symmetric as a fish is, paired fins at one station with
  * one of the pair the larger."
  *
+ * The block is quoted in the clauses every navy answers. #2027 redrew it
+ * and the Directorate's model to the same law, and what it added — a
+ * waist at every join, a pair of manipulators carried ahead of the head, a
+ * limb rank with its elbows clear, a telson fan — is the Directorate's own
+ * rule and not this navy's: a Commune body has no waist and no rank.
+ *
  * Accent: the starboard flipper, `flipper_s` — its tip drawn out aft past the port's.
  *
  * Rebuilt to the silhouette law (#2028, off #2023). The hull #649 ported

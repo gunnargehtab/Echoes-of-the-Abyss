@@ -718,7 +718,9 @@ rings it keeps 59: the Corvette's and the Light Scout's rostra and the Cruiser's
 shield, which the module's own `wedgeRostrum` cuts four-sided; the Submersible's rostrum,
 the Cruiser's sixteen dorsal spikes and the Submersible's nine, which `spikes` cuts; the
 Harvester's six mill teeth and the Refinery's eight; the Submersible's two mandibles, the
-Bastion's four and the Foundry's two; and the Verger's eight hatch dogs. The other 59 were
+Bastion's four and the Foundry's two; and the Verger's eight hatch dogs (the Submersible's
+were its export's until #2027 rebuilt the hull on the tergite vocabulary: its rostrum and
+every spine are five-sided now, and it has no mandible). The other 59 were
 a builder's default and go to the rule: the Corvette's five ridges (five dorsal spines
 since #2026 rebuilt the hull, still five-sided) and the Light Scout's two, the
 Harvester's four nubs, seven skirt tips and two claw tips, the Turret's three antennae, the
@@ -788,7 +790,9 @@ seven round its stern spike and three round its outrigger's spike; the Bio-React
 mound spines on the spined side; the Dredge a second spine abaft and outboard of four of its
 five, three stepped along the claw's arm as the boom's teeth are, and five teeth on the
 scoop's lip; the Verger a pair of shoulder spines on each of its four aft plates; the
-Submersible a fifth dorsal spike, six on the shoulders and three on the tail. Every new part
+Submersible a fifth dorsal spike, six on the shoulders and three on the tail (those ten went
+with the model #2027 redrew, which carries a spine on every plate's crest by its own rule
+and reads a median edge of 2.19 m). Every new part
 on a hull shows 0.8–3.7 m², on a structure 7–30, so each median lands among parts the file
 already had: the Cantor's at 2.59 m, 0.09 m above the band's floor — the parts either side
 of its 6.25 m² are spines of the upper three rings and the quill's third segment at 5.8–7.6,
@@ -948,7 +952,7 @@ Harvester, the Abyssal Submersible and the Bower: the Harvester's two went with 
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,662 since #2026 rebuilt the Corvette and #2027 the Thurible and the Lure), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,673 since #2026 rebuilt the Corvette and #2027 the Thurible, the Lure and the Abyssal Submersible), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1011,11 +1015,33 @@ lit ports — this is a loud ship and it looks it.
 
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
-hull born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy segmented
-pressure carapace, folded manipulator limbs, dim red photophores, and a
-fainter red along the plate rims, the tail joints, the rostrum and the
-claws.
+hull, 95 m, born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy
+segmented pressure carapace: a head plate and four shell plates behind it,
+overlapping, a waist at every join, then a jointed tail of three segments
+drawn down to a telson fan of three blades; a rostrum on the keel with one
+barb off its starboard edge and none to port, and two unequal eyes on the
+head's shoulders. Folded manipulator limbs: the foremost pair carried ahead
+of the head, one either side of the rostrum with open water between, each a
+thin arm out to an elbow, a forearm swelling to a club at the wrist and a
+claw shut back from the wrist toward the head, the port one the crusher,
+its club and its claw the larger; astern of them a rank of three down each
+flank, paired across the keel, each an arm raised to an elbow standing
+clear of the shell and a claw laid forward from the elbow and in toward the
+hull. A spine on the crest of every plate and tail segment, leaning to port
+and to starboard by turns; marginal spines off the last plate and the tail
+at different stations each side; a pressure keel under the carapace. Dim
+red photophores, and a fainter red along the plate rims, the tail joints,
+the rostrum and the claws.
 ```
+
+The block pairs the kind with the Directorate, and every navy fields it, composing the plan
+with its own FACTION block ([factions.md](factions.md), "Silhouette law", rule 2). #2027
+redrew the block and the Directorate's model to that law — the waist at every join, the pair
+carried ahead of the head, one of them the crusher, and the rank with its elbows clear are
+that navy's rule — and #2028 redrew the Commune's to its own: one smooth seed, the carapace as
+growth rings inside the outline and the limbs as one pair of flippers. The other two navies'
+Submersibles keep the plans they were given: the heavy segmented pressure carapace and the
+folded manipulator limbs, said their own way.
 
 ```text
 UNIT — Harvester (any faction): industrial nodule-mining vessel (SIG 18
