@@ -83,7 +83,8 @@
  *   reported as their own lines, for the reader to judge, rather than as
  *   moved parts. Two limits, and the failure direction of both is silence:
  *   vertices are merged at 5 mm, so two genuinely distinct vertices closer
- *   than that inside one part fuse and a re-cut among them goes unreported —
+ *   than that inside one part fuse and a re-cut or a reversal among them
+ *   goes unreported (a triangle two of whose corners fused has no winding) —
  *   a part whose closest distinct vertices sit within four times that floor
  *   is named on a `fine` line so the silence is not read as a pass (the
  *   Order scout's guard edge is 10 mm from it); and triangles are read but
