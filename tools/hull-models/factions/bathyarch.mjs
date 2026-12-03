@@ -5187,8 +5187,8 @@ export function plantedLegs(root, mats, opts) {
  * two ranks, each a round well with a hinged lid, the lids standing open
  * upward … spines off the shield's rim … folded walking limbs, a ribbed
  * pressure keel" (docs/asset-prompts-3d.md, UNIT — Thurible, before
- * #2027) — on the
- * Bulwark's armoured slab and the Chorister's cans. What no section has is
+ * #2027) — on the Bulwark's armoured slab and the Chorister's cans. What
+ * no section has is
  * the rack, the rim's dressing, the limb folded rather than planted, and
  * the keel: a charge well as the Klaxon builds one — a steel can let into
  * the deck with a dogged lid standing open on its hinge and dog lugs round

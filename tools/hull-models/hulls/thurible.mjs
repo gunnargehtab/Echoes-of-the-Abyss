@@ -6,21 +6,21 @@
  * "A horseshoe crab, segmented: a rostrum on the keel with a claw reaching
  * ahead of the head either side of it and open water between, the port
  * claw the crusher and the larger; then a broad domed head shield, the
- * widest plate, and five shell plates behind it, each overlapped by the
- * plate ahead and narrower than it, a waist at every join, drawn down to a
- * telson spike, so the plan is a shield tapering to a tail by scallops; the
- * charge rack let into the back as open-topped cells in two ranks, each a
- * round well with a hinged lid, the lids standing open upward because up
- * is the way this hull fires — a rack, not a tube, and no muzzle faces
- * forward; one small spine-gun off the centreline ahead of the rack, a
- * spine on the crest of each plate leaning to port and to starboard by
- * turns, spines off the rims of the last two plates at different stations
- * each side, a rank of walking limbs down each flank ahead of them, paired
- * across the keel and folded forward, standing clear of the shell, a
- * ribbed pressure keel under all of it. Dim: rows of photophores along the
- * plates' rims in a pattern that repeats on neither side, the cells dark;
- * nothing on the hull flares when it fires, because the light and the 85
- * are the charge's, above it."
+ * widest plate, two unequal eyes on its shoulders, and five shell plates
+ * behind it, each overlapped by the plate ahead and narrower than it, a
+ * waist at every join, drawn down to a telson spike, so the plan is a
+ * shield tapering to a tail by scallops; the charge rack let into the back
+ * as open-topped cells in two ranks, each a round well with a hinged lid,
+ * the lids standing open upward because up is the way this hull fires — a
+ * rack, not a tube, and no cell faces forward; one small spine-gun off the
+ * centreline ahead of the rack, laid forward, a spine on the crest of each
+ * plate leaning to port and to starboard by turns, spines off the rims of
+ * the last two plates at different stations each side, a rank of walking
+ * limbs down each flank ahead of them, paired across the keel and folded
+ * forward, standing clear of the shell, a ribbed pressure keel under all
+ * of it. Dim: rows of photophores along the plates' rims in a pattern that
+ * repeats on neither side, the cells dark; nothing on the hull flares when
+ * it fires, because the light and the 85 are the charge's, above it."
  *
  * Accent: the crusher claw, `claw_p` — the port one of the pair and the larger.
  *
@@ -71,8 +71,9 @@
  *   under the plate ahead of it, and where two cross the plan draws in:
  *   the measure finds the five joins at x = +9.5, −2.0, −12.6, −22.8 and
  *   −32.3. Each plate, the head too, trails a black lip at its join with
- *   the plate astern, `tergite_ridge_i`: an orb 0.64 of its plate's beam,
- *   4.1 m long on the head and 2.2 to 1.6 m on the five, inside the plan.
+ *   the plate astern, plate 0's on the telson's root, `tergite_ridge_i`:
+ *   an orb 0.64 of its plate's beam, 4.1 m long on the head and 2.2 to
+ *   1.6 m on the five, inside the plan.
  *   The Dredge's raised ridge and not the Foundry hulls' sunk seam: on a
  *   series whose plates grow toward the bow the ridge is the only lip
  *   that shows, each standing out of the smaller plate behind it as a
@@ -87,7 +88,8 @@
  *   3 at −7.3, 6.7 m off it. Each is a steel collar 5.5 m across and 4 m
  *   tall, its foot 0.4 to 2.5 m inside the plate as cut and its top 1.5 to
  *   3.6 m proud of it; a black floor 4.3 m across, 1.2 m down the bore
- *   and 0.5 to 1.0 m above the plate under it — a floor let in under a
+ *   and 0.7 to 1.0 m above the plate at its centre, 0.18 m at the nearest
+ *   under its footprint — a floor let in under a
  *   dome's crown is one the dome's own slope shows through on the uphill
  *   side, which the first run of the model before this one drew (#785);
  *   and a steel lid 5.4 m across standing open on a black hinge at the
@@ -183,8 +185,10 @@
  *   1.8 m (`chargeRack` `sink`): at the rule's 1.2 two of them showed
  *   0.1 and 0.2 m of daylight under the downhill edge on the plates as
  *   cut.
- * - **The gun points forward, as it did.** "No muzzle faces forward" is
- *   the rack's sentence. The gun is 5 m where the model before it had
+ * - **The gun points forward, as it did.** The block before #2027 said
+ *   "no muzzle faces forward" of the rack, with the gun's barrel forward
+ *   on the model; the block now says so: "no cell faces forward" and the
+ *   gun "laid forward". The gun is 5 m where the model before it had
  *   8 m, so that its breech clears the foremost collar and its muzzle
  *   ends half a metre past the head's edge; its mount is set 1.25 m under
  *   the barrel, not `spineGun`'s 0.2, because the plate falls 2 m across
@@ -193,10 +197,11 @@
  *   cone, base at the stern; the block says "telson spike" and a plan
  *   that tapers to a tail ends in a point, so it is one `spineRank` spine
  *   laid along the keel.
- * - **Eyes.** The block names none. Two, black and unequal, as the
- *   Corvette carries, on the head's forward shoulders, which were bare.
- *   With the four marginal spines they brought the hull's unlit panels
- *   from a median edge of 3.3 m to 2.5 m, inside the navy's 1 to 3 m.
+ * - **Which eye is the larger.** The block says two, unequal, on the
+ *   head's shoulders: the port one, on the crusher's side, black as the
+ *   Corvette's are red. The four marginal spines, which the block asks
+ *   for, are what bring the hull's unlit panels from a median edge of
+ *   3.3 m to 2.5 m, inside the navy's 1 to 3 m; the eyes move it 0.01 m.
  * - **Black where the Corvette is red.** Rostrum, fingers, spines, lips
  *   and eyes are `trench_black`; the red on this hull is three of its
  *   plates, and nothing small on it is red enough to read as a lamp.
@@ -390,7 +395,7 @@ directorate.chargeRack(root, { steel, black }, {
 });
 
 // "One small spine-gun off the centreline ahead of the rack": on the head,
-// in the port rank's line, its breech 0.2 m ahead of the foremost collar
+// in the port rank's line, its breech 0.25 m ahead of the foremost collar
 // and on the shell. The plate falls 2 m across the mount's footprint here,
 // so the mount is set 1.25 m under the barrel, not the rule's 0.2: its aft
 // end is in the plate, its low corner on it, and the barrel lies in its top.

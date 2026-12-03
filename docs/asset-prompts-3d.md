@@ -1337,20 +1337,21 @@ not own, and a modest gun so it is not helpless between racks (SIG 16 idle,
 horseshoe crab, segmented: a rostrum on the keel with a claw reaching ahead
 of the head either side of it and open water between, the port claw the
 crusher and the larger; then a broad domed head shield, the widest plate,
-and five shell plates behind it, each overlapped by the plate ahead and
-narrower than it, a waist at every join, drawn down to a telson spike, so
-the plan is a shield tapering to a tail by scallops; the charge rack let
-into the back as open-topped cells in two ranks, each a round well with a
-hinged lid, the lids standing open upward because up is the way this hull
-fires — a rack, not a tube, and no muzzle faces forward; one small spine-gun
-off the centreline ahead of the rack, a spine on the crest of each plate
-leaning to port and to starboard by turns, spines off the rims of the last
-two plates at different stations each side, a rank of walking limbs down
-each flank ahead of them, paired across the keel and folded forward,
-standing clear of the shell, a ribbed pressure keel under all of it. Dim:
-rows of photophores along the plates' rims in a pattern that repeats on
-neither side, the cells dark; nothing on the hull flares when it fires,
-because the light and the 85 are the charge's, above it.
+two unequal eyes on its shoulders, and five shell plates behind it, each
+overlapped by the plate ahead and narrower than it, a waist at every join,
+drawn down to a telson spike, so the plan is a shield tapering to a tail by
+scallops; the charge rack let into the back as open-topped cells in two
+ranks, each a round well with a hinged lid, the lids standing open upward
+because up is the way this hull fires — a rack, not a tube, and no cell
+faces forward; one small spine-gun off the centreline ahead of the rack,
+laid forward, a spine on the crest of each plate leaning to port and to
+starboard by turns, spines off the rims of the last two plates at different
+stations each side, a rank of walking limbs down each flank ahead of them,
+paired across the keel and folded forward, standing clear of the shell, a
+ribbed pressure keel under all of it. Dim: rows of photophores along the
+plates' rims in a pattern that repeats on neither side, the cells dark;
+nothing on the hull flares when it fires, because the light and the 85 are
+the charge's, above it.
 ```
 
 The Thurible was written without a faction lock — the Biomass was the lock, as the
