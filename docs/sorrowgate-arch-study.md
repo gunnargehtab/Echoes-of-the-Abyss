@@ -334,7 +334,7 @@ clock. Record the actual mission tick and camera pose for every frame.
 | Shot | Camera specification | What the owner judges |
 | --- | --- | --- |
 | H — gameplay opening, primary | Actual unmodified opening camera; save its focus, distance, pitch and yaw in the before record and reproduce them exactly after | Flight → arch → depth; meaningful improvement at the player's real opening view, without HUD concealment |
-| C — construction and escorts | Focus (2550, 2200), depth 1450 m; distance 420; pitch 35°, yaw 25° | Physical thickness, distinct materials, lamp pools on stone only, foundations and unchanged hull silhouette/emission |
+| C — construction and escorts | Focus (2700, 2200), depth 1300 m; distance 420; pitch 15°, yaw 25°, since 3 December (§11): the east pier, its shoulder and the ring's haunch with two escorts. It was focus (2550, 2200), depth 1450 m, pitch 35°, which looks under the tall arch | Physical thickness, distinct materials, lamp pools on stone only, foundations and unchanged hull silhouette/emission |
 | L — low court | Focus (2550, 2750), depth 1450 m; distance 650; pitch 12°, yaw 0° | Arch and distant public ground occupy different depth planes; no floating supports or obstructive facade |
 | S — survey | Focus (2500, 2000), on seabed; distance 6500; pitch 55°, yaw 0° | Route and basin remain readable; detail does not turn into a second chart grid |
 | T — transit pair | H's horizontal focus, distance and angles; capture at 10:35 and 10:55, recording any ground-driven focus clamp | Intact/ruined continuity, loss of the arch route, readable lock, lamps dark; compare before/after implementations at each matching beat |
@@ -364,7 +364,8 @@ Pair C and L with the study on and off, at the same tick. Read the brightest lam
 pixel, the brightest lit-stone pixel and the frame's dark fraction, then a vent ember's
 mean breath at a C-matched station on the West Approach's nearest chimney. The lit stone
 must sit under both and under the escorts' brightest lamp pixel in the same frame, and the
-frame inside the 85–90 % darkness budget. One escort's pixels at the same SIG must not
+frame inside the 85–90 % darkness budget, which is 95–97 % at C under the tall arch (§11,
+3 December). One escort's pixels at the same SIG must not
 change between the pair.
 
 The non-target control is the standard `ventfront-divide` match with the study requested,
@@ -589,14 +590,14 @@ calls the same day.
 "Drifts" and "Tall pointed arch" below carry them.
 
 Round 7's critic found four calls the round had taken, or left, that are the owner's. They
-were put to the owner on 3 December and are open until answered here.
+were put to the owner on 3 December, who took the recommendation in each.
 
 | Question | Options | Owner's decision |
 | --- | --- | --- |
-| Whether the wear takes a bearing. The owner's words name currents; the row's "on no one bearing" is the round's reading of §5, where every licensed motion states no bearing because a current is a mechanic | No single direction, as built (recommended); or wear that follows the current the maps' dunes already draw, from the north: heavier on north faces, fallen pieces and silt to the south | Open |
-| Where L's arch window samples, the span's face at +136 being open water under the tall arch | The crown face 8 m under the top, as built and recommended: the one arch face on the centreline, where the wall's window lies, at rows 63 to 71 of L's frame under the HUD's bar; the ring's face at the old +136 on a haunch, about X ±165; or the ring's face at mid-rise | Open |
-| C, which now fails both its criteria: the masks stand 4.88 apart, and near-black is 96.2 % against §9's 85–90 % | A revised pose with the darkness budget re-set to what the tall arch gives (recommended): the east pier, its shoulder and the ring's haunch from 420 m at 15°, where the masks read 5.38 apart and near-black 96.5 %, or the pier alone from 300 m, 7.40 and 96.0 %; the revised pose with the budget left failing; or the old pose. Four revised poses read 96 to 98 % near-black: the lit soffit that filled C stands 240 m overhead | Open |
-| "H, darkness": near-black reads 98.94 % against round 6's 98.80 % on the same renderer, 0.14 point where the criterion allows 0.1. The ring shows less lit top than the deck it replaced | Accept it as the tall arch's cost and re-anchor the criterion at 98.9 % (recommended); look for a change inside the bounds that shows more lit top; or leave it failing | Open |
+| Whether the wear takes a bearing. The owner's words name currents; the row's "on no one bearing" is the round's reading of §5, where every licensed motion states no bearing because a current is a mechanic | No single direction, as built (recommended); or wear that follows the current the maps' dunes already draw, from the north: heavier on north faces, fallen pieces and silt to the south | **No single direction, as built** |
+| Where L's arch window samples, the span's face at +136 being open water under the tall arch | The crown face 8 m under the top, as built and recommended: the one arch face on the centreline, where the wall's window lies, at rows 63 to 71 of L's frame under the HUD's bar; the ring's face at the old +136 on a haunch, about X ±165; or the ring's face at mid-rise | **The crown, as built** |
+| C, which now fails both its criteria: the masks stand 4.88 apart, and near-black is 96.2 % against §9's 85–90 % | A revised pose with the darkness budget re-set to what the tall arch gives (recommended): the east pier, its shoulder and the ring's haunch from 420 m at 15°, where the masks read 5.38 apart and near-black 96.5 %, or the pier alone from 300 m, 7.40 and 96.0 %; the revised pose with the budget left failing; or the old pose. Four revised poses read 96 to 98 % near-black: the lit soffit that filled C stands 240 m overhead | **The pier, shoulder and haunch pose, with the darkness budget re-set to about 96 %**: §9's C row carries the pose, and C's budget is 95–97 % |
+| "H, darkness": near-black reads 98.94 % against round 6's 98.80 % on the same renderer, 0.14 point where the criterion allows 0.1. The ring shows less lit top than the deck it replaced | Accept it as the tall arch's cost and re-anchor the criterion at 98.9 % (recommended); look for a change inside the bounds that shows more lit top; or leave it failing | **Accept it and re-anchor at 98.9 %** |
 
 ### Permitted changes and their bounds
 
@@ -669,12 +670,17 @@ itself.
   or a vent ember's mean breath (§9), and no arch window outside a pool reads brighter, by
   mean, than the escorts' laminate mask in the same frame.
 - **H, darkness.** Near-black, read with the distance grade on, rises at most 0.1 point from
-  98.7 % and stays at or above 85 %, as at every station (30 October).
+  98.9 %, the tall arch's reading (3 December; 98.7 % before it), and stays at or above
+  85 %, as at every station (30 October).
 - **H, capitals.** Each capital's south face, read on its own rows, reads above the court
   floor's window beside it, by mean, at H, where both stand on screen (30 October; C's pose
   puts one under the HUD and the other off the frame).
-- **C.** The `structure_rib` and `stone_dark` masks differ by at least 5 luma, by mean.
+- **C.** The `structure_rib` and `stone_dark` masks differ by at least 5 luma, by mean, and
+  near-black lies inside 95–97 %, both at §9's pose of 3 December. The 85–90 % it replaces was
+  written for a frame the lit soffit filled, and that soffit now stands 240 m overhead.
 - **L.** The crown face's window and the Descent wall's differ by at least 5 luma, by mean.
+  The window lies about 13 px under the HUD's top bar at L, so a taller arch or a lower pose
+  would put it out of the frame (3 December, kept).
 - **S.** No drift line reads as a chart mark, and no surface shimmers in motion.
 
 The evidence is §9's whole set: H, C, L and S at T+00:30, the transit pair, the motion clips,

@@ -93,7 +93,10 @@ const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
 
 /** §9's stations; H is the opening camera, re-applied so a half matches. */
 const STATIONS = {
-  C: [2550, 2200, 420, { pitchDeg: 35, yawDeg: 25, focusDepthM: 1450 }],
+  // §9's C since 3 December 2026 (#1683): the east pier, its shoulder and the
+  // ring's haunch. It was [2550, 2200, 420, pitch 35, yaw 25, 1450 m], which
+  // looks under the tall arch; readings filed before then were taken there.
+  C: [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }],
   L: [2550, 2750, 650, { pitchDeg: 12, yawDeg: 0, focusDepthM: 1450 }],
   S: [2500, 2000, 6500, { pitchDeg: 55, yawDeg: 0, focusDepthM: null }],
 };

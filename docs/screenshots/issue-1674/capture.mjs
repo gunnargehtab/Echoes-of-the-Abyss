@@ -53,7 +53,10 @@ import { join, resolve } from 'node:path';
 const TICK_HZ = 60;
 const LEAD_S = Number(process.env.LEAD_S ?? 0);
 const STATIONS = {
-  C: [2550, 2200, 420, { pitchDeg: 35, yawDeg: 25, focusDepthM: 1450 }],
+  // §9's C since 3 December 2026 (#1683): the east pier, its shoulder and the
+  // ring's haunch. It was [2550, 2200, 420, pitch 35, yaw 25, 1450 m], which
+  // looks under the tall arch; readings filed before then were taken there.
+  C: [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }],
   L: [2550, 2750, 650, { pitchDeg: 12, yawDeg: 0, focusDepthM: 1450 }],
   S: [2500, 2000, 6500, { pitchDeg: 55, yawDeg: 0, focusDepthM: null }],
 };
