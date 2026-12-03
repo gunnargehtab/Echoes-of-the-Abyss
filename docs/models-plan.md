@@ -357,8 +357,9 @@ the Blight's, and §3.2 says which one the model lights.
   carry no lamp; nothing brightens when it seeds, by design.
 - **Lure.** A slender `rostrum` on the keel with an `antenna` either side of it, the port
   one the longer (new with #2027); three overlapping tergites and a jointed abdomen of four
-  plates, a waist at every join (`tergites` in one call, each plate trailing the Dredge's
-  `ridge` at its join, the abdomen's last plate the fan's root); `eyes`, `bladderDome`
+  plates, six joins, four of them waists the measure counts (`tergites` in one call, each
+  plate trailing the Dredge's `ridge` at its join, the abdomen's last plate the fan's
+  root); `eyes`, `bladderDome`
   forward of the fan — violet on the red plate, no lamp — a spine on the crest of each
   plate the file does not cross (`spineRank`), a rank of `limbs` down each flank, paired
   across the keel and standing clear of the shell, `rimSpines` at different stations a side

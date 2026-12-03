@@ -116,7 +116,7 @@
  *   off the keel as cut, so the knee's centre stands 5.78 m outboard of
  *   the shell, in the outline.
  * - **Six marginal spines**, `rim_spine_*`, black, on the three plates
- *   that carry no limb: 4.6 m long on plate 2, leaving the rim at
+ *   astern of the limb rank: 4.6 m long on plate 2, leaving the rim at
  *   x = −20.7 to starboard and −24.7 to port; 4.2 m on plate 1, at −28.5
  *   to port and −30.9 to starboard; 3.4 m on plate 0, at −35.0 to
  *   starboard and −36.6 to port; raked 0.6 rad aft (`rimSpines`).
