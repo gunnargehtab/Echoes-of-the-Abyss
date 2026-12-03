@@ -45,6 +45,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+// The hull a set frames, by its class's name (units.ts): the Corvette unless
+// HULL names another the study seats, as #1925's blade reads stage the
+// Spinner, the Lure and the Abyssal Submersible beside it.
+const HULL = process.env.HULL ?? 'Corvette';
+
 export default async ({ page, shot }) => {
   await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked >= 3);
   await page.waitForTimeout(6000);
@@ -56,10 +61,11 @@ export default async ({ page, shot }) => {
     return name;
   });
   const software = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
-  const hull = await page.evaluate(() =>
-    window.__perspectiveLamps().units.find((unit) => unit.name === 'Corvette')
+  const hull = await page.evaluate((name) =>
+    window.__perspectiveLamps().units.find((unit) => unit.name === name),
+    HULL
   );
-  if (!hull) throw new Error('the study seats no Corvette');
+  if (!hull) throw new Error(`the study seats no ${HULL}`);
 
   // The development switch beside the setting, as issue-1801/frames.mjs uses
   // it: the ground is rebuilt for the quality, so wait for its programs.
@@ -125,7 +131,8 @@ export default async ({ page, shot }) => {
     // site's width and their summed area, in pixels. The maps hold a lamp's
     // light from above; this is the same lamp from where a player sees it.
     const lamps = await page.evaluate(
-      () => window.__perspectiveLamps().units.find((unit) => unit.name === 'Corvette').lamps
+      (name) => window.__perspectiveLamps().units.find((unit) => unit.name === name).lamps,
+      HULL
     );
     dir = dirname(await shot(name));
     readings.push({

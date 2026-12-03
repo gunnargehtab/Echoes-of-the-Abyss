@@ -1,0 +1,347 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "cap": 950000,
+  "readings": [
+    {
+      "name": "home",
+      "quality": "low",
+      "triangles": 597330,
+      "underCap": null,
+      "calls": 52,
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 0,
+      "models": 5,
+      "avgGpuMs": 2.03,
+      "worstGpuMs": 3.96,
+      "connMs": 1.12,
+      "queued": {
+        "gpuMs": 1.96,
+        "worstGpuMs": 3.97,
+        "loadMs": 3.73
+      }
+    },
+    {
+      "name": "close",
+      "quality": "low",
+      "triangles": 594328,
+      "underCap": null,
+      "calls": 46,
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 0,
+      "models": 5,
+      "avgGpuMs": 2.52,
+      "worstGpuMs": 20.67,
+      "connMs": 1.44,
+      "queued": {
+        "gpuMs": 1.84,
+        "worstGpuMs": 4.08,
+        "loadMs": 3.82
+      }
+    },
+    {
+      "name": "low",
+      "quality": "low",
+      "triangles": 592200,
+      "underCap": null,
+      "calls": 39,
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 0,
+      "models": 5,
+      "avgGpuMs": 2.14,
+      "worstGpuMs": 4.67,
+      "connMs": 1.08,
+      "queued": {
+        "gpuMs": 1.97,
+        "worstGpuMs": 4.14,
+        "loadMs": 3.82
+      }
+    },
+    {
+      "name": "survey",
+      "quality": "low",
+      "triangles": 602708,
+      "underCap": null,
+      "calls": 57,
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 0,
+      "models": 5,
+      "avgGpuMs": 2.13,
+      "worstGpuMs": 5.84,
+      "connMs": 1.26,
+      "queued": {
+        "gpuMs": 1.53,
+        "worstGpuMs": 3.44,
+        "loadMs": 3.76
+      }
+    },
+    {
+      "name": "bastion-a",
+      "quality": "low",
+      "triangles": 597288,
+      "underCap": null,
+      "calls": 51,
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 0,
+      "models": 5,
+      "avgGpuMs": 1.88,
+      "worstGpuMs": 4.36,
+      "connMs": 1.17,
+      "queued": {
+        "gpuMs": 1.64,
+        "worstGpuMs": 3.03,
+        "loadMs": 3.82
+      }
+    },
+    {
+      "name": "bastion-b",
+      "quality": "low",
+      "triangles": 585745,
+      "underCap": null,
+      "calls": 23,
+      "passes": [
+        "canvas",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 0,
+      "models": 5,
+      "avgGpuMs": 0.94,
+      "worstGpuMs": 2.29,
+      "connMs": 0.76,
+      "queued": {
+        "gpuMs": 1.01,
+        "worstGpuMs": 2.87,
+        "loadMs": 3.74
+      }
+    },
+    {
+      "name": "home",
+      "quality": "high",
+      "triangles": 880475,
+      "underCap": true,
+      "calls": 95,
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 6,
+      "models": 5,
+      "avgGpuMs": 6.09,
+      "worstGpuMs": 8.62,
+      "connMs": 10.3,
+      "queued": {
+        "gpuMs": 4.49,
+        "worstGpuMs": 9.77,
+        "loadMs": 3.65
+      }
+    },
+    {
+      "name": "close",
+      "quality": "high",
+      "triangles": 877471,
+      "underCap": true,
+      "calls": 89,
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 6,
+      "models": 5,
+      "avgGpuMs": 6.45,
+      "worstGpuMs": 22.99,
+      "connMs": 10.76,
+      "queued": {
+        "gpuMs": 4.55,
+        "worstGpuMs": 19.88,
+        "loadMs": 3.65
+      }
+    },
+    {
+      "name": "low",
+      "quality": "high",
+      "triangles": 874697,
+      "underCap": true,
+      "calls": 81,
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 6,
+      "models": 5,
+      "avgGpuMs": 5.44,
+      "worstGpuMs": 7.66,
+      "connMs": 9.74,
+      "queued": {
+        "gpuMs": 4.29,
+        "worstGpuMs": 6.23,
+        "loadMs": 3.65
+      }
+    },
+    {
+      "name": "survey",
+      "quality": "high",
+      "triangles": 885205,
+      "underCap": true,
+      "calls": 99,
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 6,
+      "models": 5,
+      "avgGpuMs": 5.69,
+      "worstGpuMs": 8.12,
+      "connMs": 10.35,
+      "queued": {
+        "gpuMs": 3.99,
+        "worstGpuMs": 22.98,
+        "loadMs": 3.65
+      }
+    },
+    {
+      "name": "bastion-a",
+      "quality": "high",
+      "triangles": 880433,
+      "underCap": true,
+      "calls": 94,
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 6,
+      "models": 5,
+      "avgGpuMs": 5.99,
+      "worstGpuMs": 8.47,
+      "connMs": 10.09,
+      "queued": {
+        "gpuMs": 4.51,
+        "worstGpuMs": 15.84,
+        "loadMs": 3.65
+      }
+    },
+    {
+      "name": "bastion-b",
+      "quality": "high",
+      "triangles": 868890,
+      "underCap": true,
+      "calls": 66,
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "split-copy",
+        "split"
+      ],
+      "searchlights": 6,
+      "models": 5,
+      "avgGpuMs": 4.07,
+      "worstGpuMs": 6.36,
+      "connMs": 9.42,
+      "queued": {
+        "gpuMs": 3.07,
+        "worstGpuMs": 4.77,
+        "loadMs": 3.62
+      }
+    }
+  ],
+  "errors": []
+}
