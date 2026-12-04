@@ -4801,11 +4801,11 @@ function taperedStem(through, steps, [r0, r1], n) {
 
 /**
  * The charge rack, grown: open cups let into the shell's back, in ranks,
- * `cell_${side}${i}` each and four parts to a cell, where the Directorate
- * lets a steel collar and a hinged disc into its plates (directorate.mjs
- * `chargeRack`). Each is seated upright on `crown(x, z)` — up is the way
- * the rack fires, so a cup stands vertical on a sloping dome as the
- * Directorate's collars do — and is:
+ * `cell_${side}${i}` each, four parts to a cell or three where `node` is
+ * false, where the Directorate lets a steel collar and a hinged disc into
+ * its plates (directorate.mjs `chargeRack`). Each is seated upright on
+ * `crown(x, z)` — up is the way the rack fires, so a cup stands vertical
+ * on a sloping dome as the Directorate's collars do — and is:
  *
  * - `_cup`, a sphincter: a lathe of `cup` ink round the vertical from
  *   `sink` inside the skin — or deeper, by what the steepest cell's
@@ -4822,10 +4822,12 @@ function taperedStem(through, steps, [r0, r1], n) {
  * - `_node`, the hinge: a knuckle of `node` ink on the cup's aft lip, where
  *   the lid grew from. `node: false` builds none: under a lid laid right
  *   back the knuckle is covered by the lid's root and the cup's lip, and
- *   the Commune's Thurible, whose seven showed 0.04 to 0.05 m² each, grows
- *   the lid from the lip.
+ *   the Commune's Thurible, whose seven were each the topmost part over
+ *   0.06 m² of plan (hulls/thurible-pelagia.mjs), grows the lid from the
+ *   lip.
  * - `_lid`, the lid: a leaf of `lid` ink `lid.length` long and `lid.width`
- *   across, narrow at its root on the node, turned `lid.open` radians
+ *   across, narrow at its root on the cup's aft lip, over the node where
+ *   one is built, turned `lid.open` radians
  *   about its hinge from shut, hinged aft as every lid on the kind is.
  *   `lid.open` is one angle for the rank or a function of the cell,
  *   `({ name, at: [x, y, z] }) => radians`, for a back that falls away
@@ -4948,7 +4950,8 @@ export function chargeCups(
     );
     if (node)
       add(root, `${name}_node`, orb(...nodeFacets), nodeMat, [x - r, top - 0.2, z], [0, 0, 0], nodeS);
-    // The leaf turns about the node: a roll of `open` about Z lifts its
+    // The leaf turns about its hinge on the cup's aft lip, where a node
+    // sits when one is built: a roll of `open` about Z lifts its
     // forward edge, and its root stays on the hinge.
     add(root, `${name}_lid`, leaf, lidMat, [x - r + 0.2, top + 0.1, z], [0, 0, openAt(cell)]);
   });
@@ -5041,11 +5044,12 @@ export function rimBuds(root, light, opts) {
 /* --------------------------------------------------------------------------
  * The Lure (#1441, on the Chorister's rule): the song as the Commune fields
  * it. What it adds is what a hull that *sings* needs and no Commune hull
- * before it had: a file of teeth grown down a tail's back as one ridge, a
- * jointed stem raised over the back with a claw for a pick, and thorns on
- * a back rather than off a rim. Every builder seats its parts on the parts
- * the hull names (kit.mjs `seat`) or the crown it hands over, as the
- * Thurible's do; X-long in the kit's frame, yawing nothing.
+ * before it had: a file of teeth grown down a tail's back as one ridge,
+ * one hooked thorn grown on the crown and bent over the file for a pick
+ * (`plectrumThorn`), and thorns on a back rather than off a rim. Every
+ * builder seats its parts on the parts the hull names (kit.mjs `seat`) or
+ * the crown it hands over, as the Thurible's do; X-long in the kit's
+ * frame, yawing nothing.
  * hulls/lure-pelagia.mjs is the consumer. Its fan was five leaf paddles on
  * spars until #2028 redrew the hull to docs/factions.md "Silhouette law":
  * it is two `finPair`s now (at the foot of this file), and the paddle
@@ -5600,7 +5604,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * 0.85. As #2028 left them on 4 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
  * Spinner at 0.909, the Verger at 0.915, the Chorister at 0.922, the Lure
- * at 0.924, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
+ * at 0.930, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
  * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
  * read 0.966.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
@@ -5878,13 +5882,11 @@ export function padLeaf(root, { skin, ridge, drum: drumMat, light }, opts) {
  * it, grown out of the round end. The larger's outline holds the
  * smaller's mirror image (`stalkedPad` `drawn`), so the tip is where the
  * accent can be pointed at: on the Acolyte the starboard pad is 173.4 m²
- * in plan and the port 161.5, and 0.02 m² of the port's mirror image lies
- * outside the starboard's on a 5 cm grid whose rays stand on whole
- * multiples of 0.05 m along the keel and off it: nine single cells on the
- * edges, seven along the petiole from x = −1.90 to +1.05, one at its root
- * at x = +2.15 and one on the inboard margin at x = −13.45, and none where
- * `padLeaf` fits the drawn plate to its tip (six cells with the rays moved
- * half a cell). A pair without a drip tip is refused.
+ * in plan and the port 161.5, and the port pad's mirror image lies
+ * outside the starboard pad by about 0.02 m² on a 5 cm grid, in single
+ * cells on the petiole's and the margins' edges and none at the drawn
+ * tip, so the pair differs by the drip tip alone. A pair without a drip
+ * tip is refused.
  *
  * `budAt` is `{ s, p }`, where on its petiole each side's knee bud sits
  * (`padLeaf` `bud.at`): two shares, and the same one twice is refused,
@@ -5933,8 +5935,10 @@ export function padPair(root, mats, opts) {
  *
  * The outline is the pod's alone, and that is the point of it: what a pod
  * carries stands on its back inside its edge, from above and from the
- * conn view's side, so a rack of four cells is one large part and no rank
- * down a flank (docs/factions.md, the Commune's third rule). The pod this
+ * conn view at its home pitch of 55°, which the Commune's Thurible reads
+ * as one large part and no rank down a flank (docs/factions.md, the
+ * Commune's third rule; hulls/thurible-pelagia.mjs has the reading and
+ * what stands outside at a lower pitch). The pod this
  * replaced swelled over each cell and drew in between them, and #2028's
  * review read the swellings at the floor as the rank the rule refuses: an
  * outline carries no buffer boundaries. The one after it was a bar, one

@@ -1408,13 +1408,16 @@ rings round it, one for each join behind the head shield, and the rack carried i
 seed pods, one a side on a petiole and trailing aft, each with one fullest station and a fall
 each way from it — four cells in the starboard pod and three in the port, each a cup let into
 the pod's back with its lid fallen right back to lie on the pod abaft it, where the block stands
-the lids open upward, so that no lid or cup stands out of the pod's outline from the conn view —
+the lids open upward, so that no lid or cup stands out of the pod's outline from the conn view at
+its home pitch of 55° —
 in place of the block's claws and limb rank, with the one spine-gun kept and six thorns down the
 back, one on the head shield and one on each plate behind it. The block's spines off the rims of
 the last two plates are dropped: small parts standing off the outline in a rank along a flank
 are what the Commune's third rule refuses. Its photophores are a row down each flank of the
 shield, five to port and four to starboard, every one inside the outline from above and from the
-conn view (`tools/hull-models/hulls/thurible-pelagia.mjs` lists every departure). The other two
+conn view at its home pitch; under 55° cups and lids, and lower still the lamps, stand outside it
+(`tools/hull-models/hulls/thurible-pelagia.mjs` lists every departure and what stands outside at
+which pitch). The other two
 variants keep the shield over the tail.
 
 ```text
@@ -1561,8 +1564,13 @@ growth rings round it, the eyes on the head's crown, the bladder's dome in its b
 fan as four leaf blades on stalks, two a side, rooted on the abdomen's second and third
 plates and not spread from its last, trailing aft so the plan is widest at 87 % of its length
 — the block's "widest at the stern" read as widest within the last 15 % — with the starboard
-outer blade's tip drawn out to the stern. It has no antennae, no limb rank and no marginal
-spines; a spine on each of the three tergites and none on the abdomen's two plates the file
+outer blade's tip drawn out to the stern. It has no antennae and no marginal spines, and it builds
+no third pair of fins for the block's limb rank, which is that script's choice: the measure counts
+a limb where a part stands 4 m clear of the body and reads two a side here, the four blades, so a
+third pair standing 4 m clear would read three a side, the Directorate's "rank of at least three
+limbs down each flank, each standing at least 4 m clear of the body" ([factions.md](factions.md)),
+and a pair that does not stand clear draws no fin in plan. It has a spine on each of the three
+tergites and none on the abdomen's two plates the file
 does not cross; one unlit vein across the back for each tergite's edge row; the file ridge kept;
 and the plectrum grown as one hooked thorn on the crown abaft the dome, rooted to port of the
 keel line and bent over the file, with no joint and no knee outboard of the shell, since the law

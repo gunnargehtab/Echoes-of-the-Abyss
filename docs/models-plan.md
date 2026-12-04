@@ -190,7 +190,12 @@ the Commune's Chorister and both pairs of the Commune's Lure's fan, the same lea
 drawn out aft (#2028). That Lure's plectrum is no limb: it is one hooked thorn grown on the
 crown abaft the bladder's dome, rooted a metre to port of the keel line and bent across over the
 file, with no partner across the keel and nothing outboard of the shell, where the kind's block
-has a jointed limb with its knee outboard. The Commune's Thurible carries its rack in an unequal
+has a jointed limb with its knee outboard. That Lure builds no third pair of fins for the block's
+limb rank, which is its script's choice: the measure counts a limb where a part stands 4 m clear of
+the body and reads two a side on it, the four blades, so a third pair standing 4 m clear would read
+three a side, the Directorate's "rank of at least three limbs down each flank, each standing at
+least 4 m clear of the body" ([factions.md](factions.md)), and a pair that does not stand clear
+draws no fin in plan. The Commune's Thurible carries its rack in an unequal
 pair too, two `stalkedPod` calls at one station with the starboard pod a cell and 6 m the
 longer, and its cells at a pitch of their own in each pod; it rings its body five times for the
 block's five plates behind the head shield, and drops the block's rim spines. The Commune's

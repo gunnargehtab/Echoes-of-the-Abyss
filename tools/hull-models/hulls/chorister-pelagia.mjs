@@ -53,7 +53,9 @@
  * window where it is the skin; a width across a station, and the open
  * water between two parts, by rays down every centimetre across it; a
  * leaf's run in plan from the middle of its root to its tip, and its
- * width square to that line.
+ * width square to that line. What was not read off the built file is the
+ * 2D study's figures (2D STUDY) and what this header says of main's
+ * model and of this hull's first build.
  *
  * WHAT IT IS, from the bow:
  *
@@ -71,7 +73,8 @@
  *   port of the keel line. Its butt is under the skin 2.9 m ahead of
  *   the fore ring, its crest leaves the back at x = +16.4, and its point
  *   stands at x = +22.5, 1.33 m over the back, where the body's edge is
- *   3.10 m off the keel: inside the outline.
+ *   3.10 m off the keel: inside the outline from above. From the conn
+ *   view its point stands outside the silhouette (THE PITCH).
  * - **Two growth rings** round the body at x = +10.5 and −4.5, which
  *   make its three segments: ridges 1.0 and 1.2 m long, let inside the
  *   skin at the beam so the outline from above is the body's own. By a
@@ -157,27 +160,29 @@
  * law's finding of 2 December does not take for a difference of kind
  * (docs/factions.md: the three shared kinds "differed mostly by size").
  *
- * 2D STUDY. The plan was drawn in 2D and read against the live roster
- * before a part was built, twice. The first plan was a seed pointed at
- * both ends with its fins rooted at x = −8: it predicted mirror 0.904,
- * the Verger at 0.756, the Drifter at 0.736 and the Directorate's
- * Chorister at 0.637, and its bake read 0.926, 0.763, 0.752 and 0.636.
- * The review of that build asked for one more difference from the
- * Drifter in the outline, one that belongs to the cohort's role, and
- * the second study read 47 variants of three kinds against the roster
- * as it then stood: round-ended paddles for fins, a broader body, and a
- * bluff bow. A body 16 m across or broader took the Drifter under 0.70,
- * the floor this hull keeps over the Consortium Cruiser's 0.680.
- * Paddles alone held every band, the Drifter at 0.732, and with a bluff
- * bow as well took it to 0.695, so one of the two could be had; the bow
- * is the body's own end and the one that says slow. Fullest forward as
- * well, at x = +8, read 0.690. The plan taken is the first plan with
- * its knots from x = +11 forward fuller and its fins' root a metre
- * forward, at x = −7, which holds the Drifter. It predicted mirror
- * 0.930, the Verger at 0.746, the Drifter at 0.723 and the nearest of
- * another navy's the Knights' Harvester at 0.641; the bake reads 0.922,
- * 0.747, 0.718 and 0.642. No other row of the roster moved a band or a
- * nearest plan for it.
+ * 2D STUDY. The study's rasters are not kept in the repository: its
+ * figures, here and wherever this header quotes them, are the author's
+ * record and not a reading a command reproduces. The plan was drawn in 2D
+ * and read against the live roster before a part was built, twice. The
+ * first plan was a seed pointed at both ends with its fins rooted at
+ * x = −8: it predicted mirror 0.904, the Verger at 0.756, the Drifter at
+ * 0.736 and the Directorate's Chorister at 0.637, and its bake read
+ * 0.926, 0.763, 0.752 and 0.636. The review of that build asked for one
+ * more difference from the Drifter in the outline, one that belongs to
+ * the cohort's role, and the second study read 47 variants of three kinds
+ * against the roster as it then stood: round-ended paddles for fins, a
+ * broader body, and a bluff bow. A body 16 m across or broader took the
+ * Drifter under 0.70, the floor this hull keeps over the Consortium
+ * Cruiser's 0.680. Paddles alone held every band, the Drifter at 0.732,
+ * and with a bluff bow as well took it to 0.695, so one of the two could
+ * be had; the bow is the body's own end and the one that says slow.
+ * Fullest forward as well, at x = +8, read 0.690. The plan taken is the
+ * first plan with its knots from x = +11 forward fuller and its fins'
+ * root a metre forward, at x = −7, which holds the Drifter. It predicted
+ * mirror 0.930, the Verger at 0.746, the Drifter at 0.723 and the nearest
+ * of another navy's the Knights' Harvester at 0.641; the bake reads
+ * 0.922, 0.747, 0.718 and 0.642. No other row of the roster moved a band
+ * or a nearest plan for it.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -232,40 +237,68 @@
  * THE LIGHT. SIG 16 is the glow table's second band, "Dim accent-colour
  * running lights along the hull line", and the block's "a short row of
  * photophores along one flank and one on the other": three buds of
- * `bio_light`, all one size (`rimBuds`), each 0.73 to 0.76 m along the
- * keel and 0.71 to 0.72 m across it over its box, 0.78 m on its widest
- * chord in plan, and 0.68 m tall, seated on the body with its centre 0.04 to
- * 0.07 m over the skin. `photophore_p0` and `photophore_p1` are the
- * row, on the port flank off the window's two ends at x = +8.0 and
- * −2.5, 10.5 m apart, 4.9 and 4.6 m off the keel, which is 0.72 of the
- * half-beam at each. `photophore_s0` is on the after segment at
- * x = −12.0, 2.3 m off the keel. Nothing answers the row across the
- * keel, and the one to starboard has no partner to port.
+ * `bio_light`, all one size (`rimBuds`), each 0.72 to 0.76 m along the
+ * keel and 0.71 to 0.72 m across it over its box, 0.77 to 0.78 m on its
+ * widest chord in plan, and 0.68 m tall, seated on the body with its
+ * centre 0.04 to 0.07 m over the skin. `photophore_p0` and
+ * `photophore_p1` are the row, on the port flank off the window's two
+ * ends at x = +8.0 and −2.5, 10.5 m apart, 4.9 and 4.6 m off the keel,
+ * which is 0.72 of the half-beam at each. `photophore_s0` is on the after
+ * segment at x = −12.0, 2.3 m off the keel. Nothing answers the row
+ * across the keel, and the one to starboard has no partner to port.
  *
  * Two to port, and low. The law's third rule is headed "No bristled edge"
  * and says "No rank of three or more small parts runs along a flank." An
  * edge is the outline's, so this file reads a rank on the outline: three
  * or more small parts down one flank that stand on the hull's outline or
- * clear of it, from above or from the conn view's side at 55° of pitch,
- * from each beam in turn since a hull turns. That is this file's reading
- * and not the rule's words, and by it a part that lies wholly inside the
- * outline is in no rank. This hull's first build carried three there,
- * 4.5 m apart on one line and a metre tall, and the review read them as
- * that rank: from the conn view's side (55° of pitch from +Z, where the far
- * outline at a station is the hull's greatest y cos 55° − z sin 55°) they
- * stood 0.40 to 0.50 m over the far outline. These two stand 0.11 and
- * 0.08 m under it. From −Z, where the upright is y cos 55° + z sin 55°,
- * `photophore_s0` is the lamp by the far edge, and it stands over the
- * body's own: at x = −12.1 its top is at 2.93 m, the body's far edge at
- * 2.82 m, 0.11 m under it, and the starboard fin's outer margin, the
- * hull's far outline at that station, at 9.79 m. On a raster at 0.02 m a
- * pixel 0.04 m² of the lamp lies outside the silhouette of the body and
- * the fins, over the water between the body and the fin. It is one part
- * and no rank. All of that is at 55° and is not true of every pitch. The
- * row stays two: the reading would let a third lamp lie inside the
- * outline, the block's "a short row" gives no count, and this build adds
- * none. At the floor, 0.5 px to the metre, a bud 0.78 m across is under
- * 0.4 px: the three lamps do not read there, and are the conn view's.
+ * clear of it, from above or from the conn view at its home pitch (THE
+ * PITCH). That is this file's reading and not the rule's words, and by it
+ * a part that lies wholly inside the outline is in no rank. This hull's
+ * first build carried three there, 4.5 m apart on one line and a metre
+ * tall, and the review read them as that rank: from the conn view's side
+ * (55° of pitch from +Z, where the far outline at a station is the hull's
+ * greatest y cos 55° − z sin 55°) they stood 0.40 to 0.50 m over the far
+ * outline. These two stand 0.11 and 0.08 m under it. From −Z, where the
+ * upright is y cos 55° + z sin 55°, `photophore_s0` is the lamp by the
+ * far edge, and it stands over the body's own: at x = −12.1 its top is at
+ * 2.93 m, the body's far edge at 2.82 m, 0.11 m under it, and the
+ * starboard fin's outer margin, the hull's far outline at that station,
+ * at 9.79 m. On a raster at 0.02 m a pixel 0.04 m² of the lamp lies
+ * outside the silhouette of the body and the fins, over the water between
+ * the body and the fin. It is one part and no rank. The row stays two:
+ * the reading would let a third lamp lie inside the outline, the block's
+ * "a short row" gives no count, and this build adds none. At the floor,
+ * 0.5 px to the metre, a bud 0.78 m across is under 0.4 px: the three
+ * lamps do not read there, and are the conn view's.
+ *
+ * THE PITCH. The conn view is read at its home pitch only, 55° below the
+ * horizontal (`HOME_PITCH_DEG`,
+ * packages/frontend/src/game/PerspectiveView.ts). The camera pitches from
+ * 10° to 88° (`PITCH_MIN_DEG` and `PITCH_MAX_DEG` there), and at 55°
+ * itself one part of this hull stands outside its silhouette from half
+ * the bearings. It was measured on a raster: every part drawn
+ * orthographic at 0.02 m a pixel against the silhouette of `pod_body` and
+ * the two fins with their midribs, the hull turned to twelve bearings 30°
+ * apart, at 55, 50, 45, 35 and 20° of pitch. At bearing 0° the camera is
+ * on +Z, off the starboard beam; at 90° it is astern, and at 180° on −Z.
+ * A part stands outside when a pixel of it is off the silhouette. Nine
+ * parts are neither the body nor a fin: the two rings, the window, its
+ * rim, the bladder, the spine-gun and the three lamps.
+ *
+ * - **At 55°** one part stands outside from six of the twelve bearings,
+ *   and none from the other six. From 0° to 90° it is the spine-gun's
+ *   point, over the bow's far edge: 0.17 m off the silhouette from +Z,
+ *   0.52 m at 30°, 0.58 m at 60° and 0.32 m from astern. At 180° and
+ *   210° it is `photophore_s0`, by 0.10 and 0.12 m. One part is no rank
+ *   by this file's reading.
+ * - **At 50°** the gun or a lamp stands outside from nine of the twelve,
+ *   the farthest the gun's point, 0.72 m. From +Z it is the gun and both
+ *   port lamps, three parts down the far flank: read at 50°, a rank by
+ *   this file's reading.
+ * - **At 45°** a growth ring and the window's rim too: up to five parts
+ *   at one bearing, the farthest 0.90 m.
+ * - **At 35°** the window and the bladder too: up to seven, 1.06 m.
+ * - **At 20°** up to eight of the nine, 1.06 m.
  *
  * Resting strengths against main's: `bio_light` burns at 1, as main's
  * two marks did, and the conn view keeps that as each lamp's resting
@@ -354,7 +387,7 @@ pelagia.growthRings(root, ridge, {
   cut,
 });
 
-// "The bladder showing through the middle one as a paler dome": the middle
+// "with the bladder showing through the middle one as a paler dome": the middle
 // segment's own skin thin over the bladder, membrane risen out of the back
 // between the two rings with a ridge round where it rises, and the
 // bladder's crown through it, a dome of spore pale off the keel line.
@@ -392,7 +425,7 @@ pelagia.bud(root, spore, {
   cut,
 });
 
-// "Folded walking limbs", grown as the law grows them: one pair of fins at
+// "folded walking limbs", grown as the law grows them: one pair of fins at
 // one station abaft the bladder, each a leaf on a narrow stalk trailing
 // aft, starboard's tip drawn out.
 const FIN = { x: -7, y: -0.6, in: 0.45 };
@@ -417,7 +450,7 @@ pelagia.finPair(
   }
 );
 
-// "One small dorsal spine-gun off the centreline": a spine of ridge lying
+// "one small dorsal spine-gun off the centreline": a spine of ridge lying
 // along the fore segment's back, to port of the keel line, its butt under
 // the skin and its point standing over the bow.
 pelagia.nose(root, ridge, {

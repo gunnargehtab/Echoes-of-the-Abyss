@@ -40,6 +40,8 @@
  * and standing off its outline, are that rank, read on the outline as
  * this navy's other rite hulls read it (hulls/thurible-pelagia.mjs, THE
  * RACK IN THE CONN VIEW). So the array is one pair of listening pads.
+ * That reading is this file's and not the rule's words, and THE CONN
+ * VIEW, below, says at which pitch it is read.
  *
  * Accent: the starboard listening pad, `listening_pad_s` — its after end drawn out 6.0 m to a drip tip.
  *
@@ -62,7 +64,9 @@
  * model's frame; a depth inside the skin by a ray along z from the vertex
  * to the body; a height over the back by a ray down onto the body; a
  * width in plan, and the open water between two parts, by rays down every
- * 2 cm across a station.
+ * 2 cm across a station. What was not read off the built file is the 2D
+ * study's figures (2D STUDY) and what this header says of main's model
+ * and of this hull's first build.
  *
  * WHAT IT IS, from the bow:
  *
@@ -74,16 +78,16 @@
  *   beam: the telson is a root 12 m long, 3.0 m across at x = −19 and
  *   1.2 m at −25, drawn to the stern's point.
  * - **Two growth rings** round it at x = +15.5 and −6, which make its
- *   three tergites: ridges 1.2 and 1.4 m long, let inside the skin at
- *   the beam so the outline from above is the body's own. By a ray
- *   along z from each ring vertex within a metre of the axis's height
- *   to the body, none comes nearer the skin than 0.25 and 0.27 m; from
- *   above, the ring's outline stays 0.37 and 0.31 m inside the body's
- *   at the least. They are pressed less than the body, so they stand
- *   0.60 and 0.51 m over the back at the most and as much under the
- *   belly at their stations (`growthRings`). (This hull's first build let them 0.15 m
- *   inside the body's ideal section, which its facets' own sag took
- *   back: the review found a vertex 0.003 m proud at the beam.)
+ *   three tergites: ridges 1.2 and 1.4 m long, let inside the skin at the
+ *   beam so the outline from above is the body's own. By a ray along z
+ *   from each ring vertex within a metre of the axis's height to the
+ *   body, none comes nearer the skin than 0.25 and 0.27 m; from above,
+ *   the ring's outline stays 0.37 and 0.31 m inside the body's at the
+ *   least. They are pressed less than the body, so they stand 0.60 and
+ *   0.51 m over the back at the most and as much under the belly at their
+ *   stations (`growthRings`). (This hull's first build let them 0.15 m
+ *   inside the body's ideal section, which its facets' own sag took back:
+ *   the review found a vertex 0.003 m proud at the beam.)
  * - **The listening dome**, sunk in the middle tergite (`sensoryDome`):
  *   a lobe of membrane 7.6 m long, 6.4 tall and 7.2 across, centred at
  *   x = +6 and 0.9 m to starboard of the keel line, its crown 0.85 m
@@ -125,15 +129,15 @@
  * the baked map on 4 December 2026: mirror 0.97; fill 0.33; no waist; no
  * forked reach; one part a side standing 4 m clear, 19.0 m to port and
  * 19.0 m to starboard; nearest plan the Commune's Cruiser at 0.60, its
- * nearest kin, then the Chorister at 0.563, the Thurible at 0.546 and
- * the Abyssal Submersible at 0.545. The measure counts waists over the middle 70 % of the
- * length. Sliced by hand over all of it, rays down on the body every
- * 0.25 m, the beam only rises from the stern to x = +6 and only falls
- * from there to the bow: no station of 232 reverses by a centimetre, and
- * the root is a taper, not a stock behind a notch. The nearest of another
- * navy's is the Directorate's Chorister at 0.510, then the Knights'
- * Harvester at 0.508 and Thurible at 0.507: 0.095 under the Cruiser.
- * What the measure asks of the shape is in pelagia.mjs, over the
+ * nearest kin, then the Chorister at 0.563, the Thurible at 0.546 and the
+ * Abyssal Submersible at 0.545. The measure counts waists over the middle
+ * 70 % of the length. Sliced by hand over all of it, rays down on the
+ * body every 0.25 m, the beam only rises from the stern to x = +6 and
+ * only falls from there to the bow: no station of 232 reverses by a
+ * centimetre, and the root is a taper, not a stock behind a notch. The
+ * nearest of another navy's is the Directorate's Chorister at 0.510, then
+ * the Knights' Harvester at 0.508 and Thurible at 0.507: 0.095 under the
+ * Cruiser. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.74 m here (3 % of the length), and the
  * petiole is that stalk.
  *
@@ -154,20 +158,22 @@
  * floor (0.5 px/m) two rounds 6.5 px across standing off a body 8.5 px
  * wide: ears.
  *
- * 2D STUDY. The plan was drawn in 2D and read against the live roster
- * before a part was built. It predicted mirror 0.962, the Cruiser at
- * 0.638, the Abyssal Submersible at 0.569 and the nearest of another
- * navy's the Knights' Thurible at 0.518, a margin of 0.120; the bake
- * reads 0.966, 0.605, 0.545 and the Directorate's Chorister at 0.510, a
- * margin of 0.095. The body, the pads' size and the neck's station are
- * the study's. The petiole is not: the study drew it bowed from the root
- * to a point 1.5 m inside the pad, and it is built as a quarter turn
- * that arrives at the neck running aft, so that the petiole's line and
- * the pad's axis are one curve. Nor is the drip tip: the study tapered
- * the round end into it, the first build did the same, and the review
- * measured 4.5 m² of the port pad outside the starboard pad's mirror
- * image. It is built growing out of the round end (`stalkedPad`
- * `drawn`), which took the mirror from 0.952 to 0.966.
+ * 2D STUDY. The study's rasters are not kept in the repository: its
+ * figures, here and wherever this header quotes them, are the author's
+ * record and not a reading a command reproduces. The plan was drawn in 2D
+ * and read against the live roster before a part was built. It predicted
+ * mirror 0.962, the Cruiser at 0.638, the Abyssal Submersible at 0.569
+ * and the nearest of another navy's the Knights' Thurible at 0.518, a
+ * margin of 0.120; the bake reads 0.966, 0.605, 0.545 and the
+ * Directorate's Chorister at 0.510, a margin of 0.095. The body, the
+ * pads' size and the neck's station are the study's. The petiole is not:
+ * the study drew it bowed from the root to a point 1.5 m inside the pad,
+ * and it is built as a quarter turn that arrives at the neck running aft,
+ * so that the petiole's line and the pad's axis are one curve. Nor is the
+ * drip tip: the study tapered the round end into it, the first build did
+ * the same, and the review measured 4.5 m² of the port pad outside the
+ * starboard pad's mirror image. It is built growing out of the round end
+ * (`stalkedPad` `drawn`), which took the mirror from 0.952 to 0.966.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -181,14 +187,11 @@
  * - **Starboard the larger, by a drip tip.** Both pads are one outline
  *   forward of their fullest station, and abaft it the starboard one's
  *   holds the port one's mirror image: 173.4 m² in plan against 161.5,
- *   rays down on a 5 cm grid whose rays stand on whole multiples of
- *   0.05 m along the keel and off it, with 0.02 m² of the port's outside
- *   it. That is nine single cells on the pads' edges: seven along the
- *   petiole from x = −1.90 to +1.05, one at its root at x = +2.15, 9.30 m
- *   off the keel, and one on the inboard margin at x = −13.45, and none at
- *   the tip. The count is the grid's: with the rays moved half a cell it is
- *   six cells, 0.015 m². The tip runs 6.0 m abaft the port one's round
- *   end, 3 px at the floor.
+ *   rays down on a 5 cm grid. The port pad's mirror image lies outside
+ *   the starboard pad by about 0.02 m² on that grid, in single cells on
+ *   the petiole's and the margins' edges and none at the drawn tip, so
+ *   the pair differs by the drip tip alone. The tip runs 6.0 m abaft the
+ *   port one's round end, 3 px at the floor.
  * - **The tergites are rings, the rostrum the body's bow, the telson its
  *   root.**
  * - **The dome keeps main's size and its place off the keel line**, at
@@ -201,15 +204,15 @@
  * - **What it cost, declared.** 13 parts where there were 46 and 3,916
  *   triangles where there were 1,842. The baked map is 232 by 196 px
  *   where it was 232 by 141, and the plan 923 m² where it was 707 m²,
- *   counted on the baked albedo's alpha at 128 of 255 and over. The
- *   model is 9.30 m from keel to top where it was 10.84 m over its
- *   planted feet, and the mean of the rim wash term, 0.55 (1 − h)³
+ *   counted on the baked albedo's alpha at 128 of 255 and over. The model
+ *   is 9.30 m from keel to top where it was 10.84 m over its planted
+ *   feet, and the mean of the rim wash term, 0.55 (1 − h)³
  *   (packages/frontend/src/game/bake.ts), is 0.041 where it was 0.024:
- *   the pads lie low, under the back's height. This variant carries no generated
- *   outline. None of its three membrane parts is a blade to the client's
- *   High surface, as none of main's seven was (factions/pelagia.mjs
- *   `SURFACE`): the dome and the drums are squat, and the pads are
- *   ridge.
+ *   the pads lie low, under the back's height. This variant carries no
+ *   generated outline. None of its three membrane parts is a blade to the
+ *   client's High surface, as none of main's seven was
+ *   (factions/pelagia.mjs `SURFACE`): the dome and the drums are squat,
+ *   and the pads are ridge.
  *
  * THE VALUE. 0.060 of the plan is brighter than a linear luminance of
  * 0.1 on the baked albedo where main's was 0.034: 55 m² of 923 where it
@@ -237,6 +240,36 @@
  * where main's read 4.31 and ×0.216: the band is kept, the gain is over
  * 1 because E is per pixel of a plan a third larger with a third of the
  * lamps, and it is 35 times under the ×64 cap.
+ *
+ * THE CONN VIEW. This file reads the third rule's rank on the outline:
+ * three or more small parts down one flank that stand on the hull's
+ * outline or clear of it, from above or from the conn view at its home
+ * pitch. The conn view is read at its home pitch only, 55° below the
+ * horizontal (`HOME_PITCH_DEG`,
+ * packages/frontend/src/game/PerspectiveView.ts). The camera pitches from
+ * 10° to 88° (`PITCH_MIN_DEG` and `PITCH_MAX_DEG` there), and under 55°
+ * parts of this hull stand outside its silhouette. It was measured on a
+ * raster: every part drawn orthographic at 0.02 m a pixel against the
+ * silhouette of `pod_body` and the two pads with their ribs and drums,
+ * the hull turned to twelve bearings 30° apart, at 55, 50, 45, 35 and 20°
+ * of pitch. At bearing 0° the camera is on +Z, off the starboard beam; at
+ * 90° it is astern, and at 180° on −Z. A part stands outside when a pixel
+ * of it is off the silhouette. Six parts are neither the body nor a pad:
+ * the two rings, the dome, its ring and the two knee buds.
+ *
+ * - **At 55°** all six lie wholly inside from eleven of the twelve
+ *   bearings. At 120° `listening_pad_s_bud` stands 0.04 m outside, two
+ *   pixels.
+ * - **At 50°** one knee bud stands outside from five of the twelve, by
+ *   0.08 m at the most.
+ * - **At 45°** a knee bud from eight of the twelve, and a growth ring
+ *   with it from one: 0.12 m at the most.
+ * - **At 35°** growth rings and knee buds, from every bearing: up to four
+ *   parts, the farthest 0.28 m. From +Z they are both rings and the port
+ *   bud, three small parts outside at once: read at 35°, this file would
+ *   count them a rank.
+ * - **At 20°** the dome and its ring too: all six from −Z, the farthest
+ *   0.50 m.
  *
  * CONTACTS (`node tools/hull-models/contacts.mjs acolyte-pelagia`): 19
  * pairs meet and every one is a mount: the body with each ring, the
@@ -317,7 +350,7 @@ pelagia.growthRings(root, ridge, {
   cut,
 });
 
-// "A listening dome sunk low into the middle tergite": a lobe of membrane
+// "a listening dome sunk low into the middle tergite": a lobe of membrane
 // in the back, off the keel line, with a growth ring round it and no lamp.
 const DOME = { x: 6, z: 0.9, radii: [3.8, 3.2, 3.6], proud: 0.85 };
 const domeRing = (() => {
@@ -337,7 +370,7 @@ pelagia.sensoryDome(
   }
 );
 
-// "Six hydrophone limbs walked out and planted", grown as the law grows a
+// "six hydrophone limbs walked out and planted", grown as the law grows a
 // shared kind's limbs: one pair of pads at one station, each on a petiole
 // out from the flank and trailing aft, a membrane drum in its middle and a
 // photophore on the petiole's knee. Starboard's is drawn out to a drip tip.
