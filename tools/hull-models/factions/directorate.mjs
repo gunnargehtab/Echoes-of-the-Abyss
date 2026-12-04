@@ -31,18 +31,20 @@
  *              dome_spine_0..5 · dorsal_spine_0..2 · limb_s0..2 / p0..2 (_hip,
  *              _femur, _knee, _tibia, _foot) · photophore_s0..2 / p0..2 — built
  *              (#784), the second
- *   Thurible   tergite_0..5 · tergite_ridge_0..4 · rostrum · telson · rim_spine_s0..1 /
- *              p0..1 · limb_s0..3 / p0..3 · spine_gun · spine_gun_mount · keel ·
- *              keel_rib_0..6 · cell_s0..3 / p0..2 (_collar, _well, _lid, _hinge) ·
- *              photophore_rim_s0..4 / p0..3 · photophore_tail_s0..3 / p0..1 — built
- *              (#785), the third
- *   Lure       tergite_0..6 · tergite_ridge_0..3 · tergite_seam_4..6 · rostrum ·
- *              bladder_dome · dorsal_spine_0..2 · limb_s0..2 / p0..2 · keel ·
- *              keel_rib_0..5 · file_ridge · plectrum_hip / _femur / _knee / _tibia /
- *              _wrist · plectrum · telson (_plate, _rib) · fan_s0..1 / p0..1 (_plate,
- *              _rib) · edge_row_6_s0..2 / p0..2 · edge_row_5_s0..3 / p0..2 ·
- *              edge_row_4_s0..2 / p0..1 · photophore_s0..2 / p0..2 ·
- *              photophore_tail_s0..1 / p0..1 — built (#786), the fourth
+ *   Thurible   tergite_0..5 · tergite_ridge_0..5 · rostrum · telson_spike ·
+ *              claw_p / claw_s (_arm, _forearm, _tip_a, _tip_b) · eye_p / eye_s ·
+ *              dorsal_spine_0..5 · rim_spine_s0..1 / p0..1 · limb_s0..4 / p0..4 ·
+ *              spine_gun · spine_gun_mount · keel · keel_rib_0..6 · cell_s0..3 /
+ *              p0..2 (_collar, _well, _lid, _hinge) · photophore_s0..6 / p0..4 —
+ *              built (#785), the third; redrawn to the silhouette law (#2027)
+ *   Lure       tergite_0..6 · tergite_ridge_0..6 · rostrum · antenna_p / antenna_s
+ *              (_scape) · eye_p / eye_s · bladder_dome · dorsal_spine_0..4 ·
+ *              limb_s0..3 / p0..3 · keel · keel_rib_0..5 · file_ridge · plectrum_hip /
+ *              _femur / _knee / _tibia / _wrist · plectrum · rim_spine_s0..2 / p0..2 ·
+ *              telson (_plate, _rib) · fan_s0..1 / p0..1 (_plate, _rib) ·
+ *              edge_row_6_s0..2 / p0..1 · edge_row_5_s0..2 / p0..2 ·
+ *              edge_row_4_s0..1 / p0..1 · photophore_s0..5 / p0..3 — built (#786),
+ *              the fourth; redrawn to the silhouette law (#2027)
  *   Succentor  tergite_0..7 · tergite_ridge_0..1, 7 · tergite_spine_0..1 · rostrum ·
  *              telson · tail_spine_s/p · dome · dome_spine_0..5 · dome_aft ·
  *              cradle_s0..2 / p0..1 (_floor, _coaming, _sill, _mandible_0..1,
@@ -51,6 +53,19 @@
  *   Treble     tergite_0..2 · tergite_ridge_0..2 · rostrum · telson · spine_gun ·
  *              spine_gun_mount · dorsal_spine_0..1 · clasp_lug_s/p ·
  *              photophore_s0 / p0 — whose body (`trebleBody`) both are cut from
+ *   Corvette   tergite_0..5 · tergite_ridge_0..5 · rostrum · rostrum_blade ·
+ *              eye_p/s · antenna_p/s · claw_p / claw_s (_arm, _forearm, _tip_a,
+ *              _tip_b) · limb_s0..3 / p0..3 · dart_p0..5 / s0..3 (+ _socket) ·
+ *              keel · dorsal_spine_0..4 · telson_0..4 · telson_spike ·
+ *              photophore_p0..4 / s0..2 / tail — a shared kind rebuilt on this
+ *              vocabulary as the silhouette law's pilot (#2026; docs/factions.md)
+ *   Submersible tergite_0..7 · tergite_ridge_0..7 · rostrum · rostrum_barb ·
+ *              striker_p / striker_s (_arm, _elbow, _forearm, _wrist, _claw) ·
+ *              limb_p0..2 / s0..2 (_arm, _elbow, _claw) · eye_p/s · keel ·
+ *              dorsal_spine_0..7 · rim_spine_p0..2 / s0..1 · telson_0..2 ·
+ *              photophore_p0..5 / s0..3 / head / tail — the Abyssal
+ *              Submersible, the second shared kind rebuilt on this vocabulary
+ *              (#2027), with `manipulator` written for its folded limbs
  *
  * Three rules fall out of those, and they are what this module holds rather
  * than any one hull:
@@ -593,8 +608,8 @@ function torusOf(rule, name, R, tube, facets, placement, arc = TAU) {
  * Refuse a mirrored pair: nothing on this navy is symmetrical. `tol` is
  * half a metre in the frame the spots are given in — the kit's metres for
  * a hull built in them, and a hull's own units for a shared-kind export
- * built in *its* frame, where the Submersible draws 95 m in 4.53 units and
- * half a unit is ten metres (#649).
+ * built in *its* frame, where the Submersible drew 95 m in 4.53 units
+ * until #2027 rebuilt it in metres and half a unit was ten metres (#649).
  */
 function refuseMirror(what, spots, tol = 0.5) {
   for (let i = 0; i < spots.length; i++)
@@ -603,6 +618,28 @@ function refuseMirror(what, spots, tol = 0.5) {
       const [, bx, by, bz] = spots[j];
       if (Math.abs(ax - bx) < tol && Math.abs(ay - by) < tol && Math.abs(az + bz) < tol)
         throw new Error(`${what}: ${spots[i][0]} and ${spots[j][0]} mirror — nothing here does`);
+    }
+}
+
+/**
+ * Refuse a spot that answers one across the keel: two on opposite sides
+ * within `apart` of each other along the hull read as a pair from above
+ * whatever their beams, which `refuseMirror`'s half metre lets through —
+ * the Corvette's first marks were 1.4 and 2.0 m apart on 1.5 m pads and
+ * read as two pairs on the lit sheet (#2026). A spot on the keel answers
+ * nothing.
+ */
+function refuseAnswer(what, spots, apart) {
+  for (let i = 0; i < spots.length; i++)
+    for (let j = i + 1; j < spots.length; j++) {
+      const [, ax, , az] = spots[i];
+      const [, bx, , bz] = spots[j];
+      const run = Math.abs(ax - bx);
+      if (az * bz < 0 && run < apart)
+        throw new Error(
+          `${what}: ${spots[i][0]} and ${spots[j][0]} stand ${run.toFixed(2)} apart along ` +
+            `the hull, across the keel — under ${apart}, a pair from above`
+        );
     }
 }
 
@@ -662,7 +699,8 @@ export const TERGITE_RIDGE = { at: -0.75, size: [0.25, 1.125, 0.92], lift: 0.5 }
  * a collar, not an edge (#785).
  *
  * `first` numbers the plates from somewhere other than 0, so a hull whose
- * plates are at two scales — the Thurible's shield over its tail — can draw
+ * plates are at two scales — the Thurible's shield over its tail, until
+ * #2027 drew that hull as one series — can draw
  * the series in two or three calls with different lips and keep one run of
  * names and one violet-red alternation. Stern first, still.
  *
@@ -762,9 +800,9 @@ export function telson(root, { violet, black }, opts) {
  * does not mirror.
  *
  * `rim(x, y)`, when given, seats each limb's root `sink` inside the flank
- * it finds there instead of reading `z` — the Thurible's shield is 16 m of
+ * it finds there instead of reading `z` — the Thurible's shield was 16 m of
  * half-beam under one limb station and 22 under the next, and one `z`
- * roots a limb in water at one end of the rank or buries it whole at the
+ * rooted a limb in water at one end of the rank or buried it whole at the
  * other (#785). The Chorister and the Precentor pass none and are
  * unchanged.
  */
@@ -813,7 +851,7 @@ export function dorsalSpines(root, black, { spines, r = 0.7, rake = -0.3, facets
  *
  * A fifth element, `[a, b, c]`, is the mark's own XYZ Euler in place of
  * the rank's `yaw` — for a mark laid on a slope rather than a crown, as
- * `rimPhotophores` lays the Thurible's on its shield's flank (#785). A
+ * `rimPhotophores` laid the Thurible's on its shield's flank (#785). A
  * spot without one lies flat, as every rank before it did.
  *
  * `rest` names the parts the marks lie on — the Dredge's plates and
@@ -827,10 +865,17 @@ export function dorsalSpines(root, black, { spines, r = 0.7, rake = -0.3, facets
  * nothing by default, the Dredge's lamps lying on their plates. Without
  * `rest` the marks lie where the spots say, as every rank before the
  * Dredge's still does.
+ *
+ * `apart` is a distance along the hull, in the frame the spots are given
+ * in: with it, a mark closer than that to one on the other side of the
+ * keel is refused too (`refuseAnswer`). Off by default — every rank before
+ * the Corvette's answers to `refuseMirror` alone, and its tolerance is
+ * theirs.
  */
 export function photophores(root, crimson, opts) {
-  const { spots, size = 1.1, h = 0.4, depth, yaw = 0, rest, sink = 0 } = opts;
+  const { spots, size = 1.1, h = 0.4, depth, yaw = 0, rest, sink = 0, apart } = opts;
   refuseMirror('photophore', spots);
+  if (apart) refuseAnswer('photophore', spots, apart);
   spots.forEach(([name, x, y, z, rot]) => {
     const on = rest && seat(root, rest, [x, y, z], { stand: h / 2, sink, drop: true });
     add(
@@ -1109,9 +1154,21 @@ export function scoopBow(root, { red, steel, black, gullet }, opts) {
  * — the Dredge's arm from 2.4 m to 1.8 m, its forearm from 1.8 m to 1.4 m —
  * which a bounding box cannot show, since only the fat end reaches it, and
  * which the first transcription did not carry. A scalar is a straight limb.
+ *
+ * `name` and `arm.splay` are the Corvette's (#2026), the first hull to carry
+ * a pair: each claw is its own call under its own stem, `claw_p` and
+ * `claw_s`, at its own numbers, so one is the crusher and the larger and
+ * nothing here mirrors the other. `arm.splay` turns the arm that many
+ * radians *outboard* about its root, so the arm stands off the head and
+ * the forearm comes back in ahead of it — the silhouette law's reach,
+ * "paired claws … reaching ahead of the head with open water between them"
+ * (docs/factions.md). A forearm given `[wrist, knuckle]` with the knuckle
+ * the wider is a hand rather than a limb, and the two tips are its
+ * fingers. The defaults are the Dredge's: `claw`, and an arm along the
+ * hull.
  */
 export function claw(root, { steel, black }, opts) {
-  const { side = 'p', x, y = 1, z, arm, fore, tips, cut: rule = METRE } = opts;
+  const { side = 'p', name = 'claw', x, y = 1, z, arm, fore, tips, cut: rule = METRE } = opts;
   const sgn = side === 'p' ? -1 : 1;
   // A cylinder is born along Y with `rTop` at +Y; rolled onto X, +Y is the
   // far end, and a yaw about Y turns that end toward −Z. Inboard is +Z to
@@ -1122,11 +1179,70 @@ export function claw(root, { steel, black }, opts) {
     const [root, end] = Array.isArray(r) ? r : [r, r];
     return cyl(end, root, length, rule.cyl(end, root, length));
   };
-  add(root, 'claw_arm', limb(arm.r, arm.length), steel, [x + arm.length / 2, y, z], turn(0));
-  add(root, 'claw_forearm', limb(fore.r, fore.length), steel, fore.at, turn(fore.bend));
-  const five = section('claw_tip', 5);
-  add(root, 'claw_tip_a', spike(tips.a.r, tips.a.length, five), black, tips.a.at, turn(tips.a.close));
-  add(root, 'claw_tip_b', spike(tips.b.r, tips.b.length, five), black, tips.b.at, turn(tips.b.close));
+  // The arm's centre is half its length from the root along its own line:
+  // dead ahead unless splayed, and outboard is −`inboard`.
+  const splay = arm.splay ?? 0;
+  const half = arm.length / 2;
+  const armAt = splay ? [x + half * Math.cos(splay), y, z + sgn * half * Math.sin(splay)] : [x + half, y, z];
+  add(root, `${name}_arm`, limb(arm.r, arm.length), steel, armAt, turn(splay ? -splay : 0));
+  add(root, `${name}_forearm`, limb(fore.r, fore.length), steel, fore.at, turn(fore.bend));
+  const five = section(`${name}_tip`, 5);
+  add(root, `${name}_tip_a`, spike(tips.a.r, tips.a.length, five), black, tips.a.at, turn(tips.a.close));
+  add(root, `${name}_tip_b`, spike(tips.b.r, tips.b.length, five), black, tips.b.at, turn(tips.b.close));
+}
+
+/**
+ * A reaching claw's numbers from its joints, as `claw` takes them (#2026):
+ * the Dredge's claw is placed by the centres its file carried, and a claw
+ * drawn rather than ported is easier held by what it reaches between. From
+ * `shoulder`, `[x, y, z]` with `z` unsigned and the side signing it (port
+ * −z, #642), the arm runs `arm.length` at `arm.splay` outboard to the
+ * elbow; the hand runs `hand.length` from the elbow at `hand.bend` back
+ * inboard, `hand.r` `[wrist, knuckle]`; and the two fingers stand side by
+ * side on the knuckle, each `seat` back inside the hand with its outer
+ * edge on the hand's — `fixed` on the outboard side and `dactyl` on the
+ * inboard, each `{ r, length, close }`, `close` the angle inboard of dead
+ * ahead as `claw` reads it. A finger given `to` in place of `length` runs
+ * dead ahead to that station, which is how a hull lands its bow on a
+ * claw's point: a cone laid along the hull has a box as long as itself,
+ * and the bake measures boxes (kit.mjs `metreTrue`).
+ *
+ * Returns `{ x, y, z, arm, fore, tips }` for `claw`, and `elbow` and
+ * `knuckle` as `[x, z]` for a header that states where they are.
+ */
+export function clawReach(side, { shoulder: [x, y, z], arm, hand, fixed, dactyl, seat: back = 0.8 }) {
+  const sgn = side === 'p' ? -1 : 1;
+  // A step `length` long at `inboard` radians toward the keel off dead ahead, in plan.
+  const ahead = ([px, pz], length, inboard) => [
+    px + length * Math.cos(inboard),
+    pz - sgn * length * Math.sin(inboard),
+  ];
+  const elbow = ahead([x, sgn * z], arm.length, -(arm.splay ?? 0));
+  const knuckle = ahead(elbow, hand.length, hand.bend);
+  // Across the hand at the knuckle, `off` metres outboard of its axis.
+  const across = ([px, pz], off) => [
+    px + off * Math.sin(hand.bend),
+    pz + sgn * off * Math.cos(hand.bend),
+  ];
+  const finger = (f, outboard) => {
+    const from = ahead(across(knuckle, outboard * (hand.r[1] - f.r)), -back, hand.bend);
+    if (f.to !== undefined && f.close)
+      throw new Error(`claw: a finger run \`to\` a station lies dead ahead — close ${f.close}`);
+    const length = f.to === undefined ? f.length : f.to - from[0];
+    const mid = ahead(from, length / 2, f.close ?? 0);
+    return { r: f.r, length, close: f.close ?? 0, at: [mid[0], y, mid[1]] };
+  };
+  const palm = ahead(elbow, hand.length / 2, hand.bend);
+  return {
+    x,
+    y,
+    z: sgn * z,
+    arm,
+    fore: { r: hand.r, length: hand.length, bend: hand.bend, at: [palm[0], y, palm[1]] },
+    tips: { a: finger(fixed, 1), b: finger(dactyl, -1) },
+    elbow,
+    knuckle,
+  };
 }
 
 /** The dredge boom off the other beam: a spar along the hull with teeth stepped along it. */
@@ -1169,8 +1285,8 @@ export function hopper(root, { black, steel, gullet }, { x, y, z = 0, w = 18, h 
  * marks and its dome by this cannot type a number the shell does not reach.
  *
  * `seam.lift` is the lip orb's centre above the hull axis, for a hull that
- * asks after a `'ridge'` lip instead — the Thurible seats a rim spine on
- * its shield's trailing lip, which `tergites` draws half a metre up (#785).
+ * asks after a `'ridge'` lip instead — the Thurible seated a rim spine on
+ * its shield's trailing lip, which `tergites` drew half a metre up (#785).
  * Pass `null` for a series drawn with no lip at all.
  */
 export function tergiteCrown(segments, x, z, seam = {}) {
@@ -1291,7 +1407,8 @@ export function pressureHatches(root, { collar, door, rim, black }, opts) {
  * A heavy keel: one spar under the belly, `radii` [fore, aft] over
  * `length` with `facets` sides, laid along the hull at `[x, y]` and
  * squashed `squash` across the beam — narrower than it is tall, as the
- * Submersible's is (0.75, `drums`). A keel is a side-elevation feature and
+ * Submersible's export drew its own (0.75, `drums`; this builder's since
+ * #2027). A keel is a side-elevation feature and
  * shows on no map; it is here because the block names it and the conn view
  * sees it under the plates' rise at either end.
  *
@@ -1543,8 +1660,9 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
  * into the shell — and two ways of dressing a carapace's *rim* rather than
  * its crown: spines off the edge, and photophore rows along it. All three
  * seat their parts by functions the hull supplies, `crown(x, z)` and
- * `rim(x, y)`, because the Thurible's shell is three series drawn with
- * three lips and no one `tergiteCrown` call knows all of them.
+ * `rim(x, y)`, because the Thurible's shell was three series drawn with
+ * three lips and no one `tergiteCrown` call knew all of them (one series
+ * since #2027, and the hull still supplies both).
  * ------------------------------------------------------------------------ */
 
 /**
@@ -1557,8 +1675,8 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
  * past the edge and reads as a spike in plan, which is the navy's tell on
  * a hull whose back is a rack. `spines` is `[{ side, x, y, length }]`,
  * each at its own signed side — port −z (#642) — and a mirrored pair is
- * refused: "spines off the shield's rim at different stations each side"
- * (docs/asset-prompts-3d.md, the Thurible block).
+ * refused: "spines off the rims of the last two plates at different
+ * stations each side" (docs/asset-prompts-3d.md, the Thurible block).
  */
 export function rimSpines(root, black, opts) {
   const { rim, spines, r = 0.9, rake = -0.25, cant = 1.0, sink = 0.8, facets = 5 } = opts;
@@ -1598,9 +1716,10 @@ export function rimSpines(root, black, opts) {
  * Beside `plateEdgePhotophores`, which is the Dredge's rule: that rank is
  * a fraction of each *plate*, at a fixed fraction of the plate's height,
  * and is right on a series of near-equal plates that overlap by a third.
- * On the Thurible's shield the two plates overlap by two thirds and a rank
- * on each collides with the other's, and a fixed `y` on a dome 27 m across
- * is under the shell at one station and a metre above it at the next —
+ * On the Thurible's shield as #785 drew it the two plates overlapped by two
+ * thirds and a rank on each collided with the other's, and a fixed `y` on a
+ * dome 27 m across was under the shell at one station and a metre above it
+ * at the next —
  * so the rank here is along the hull rather than per plate, and the shell
  * is asked where it is (#785).
  *
@@ -1615,7 +1734,8 @@ export function rimSpines(root, black, opts) {
  * underside `sink` into that facet as the rule always meant (`photophores`
  * `rest`, kit.mjs `seat`): the same stations, the same beams, the facet's
  * slope in place of the crown's. Without `rest` the rank lies on the
- * crown, as the Treble's and the Lure's dark edge rows still do.
+ * crown, as the Treble's dark edge rows still do; the Lure's rest since
+ * #2027.
  */
 export function rimPhotophores(root, crimson, opts) {
   const { rim, crown, ranks, name = 'photophore', at = 0.84, size = 1.2, h = 0.4, sink = 0.15 } = opts;
@@ -1752,7 +1872,8 @@ export function chargeRack(root, { steel, black }, opts) {
  * a spike, a file down the back, and one limb raised *over* the shell
  * rather than folded under it or planted beside it. All three seat their
  * parts by the functions the hull supplies, `crown(x, z)` and `rim(x, y)`,
- * as the Thurible's do.
+ * as the Thurible's do. #2027 redrew the hull to the silhouette law and
+ * added `antenna`, the navy's other reach.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -1801,8 +1922,9 @@ const paddle = ({ length, root, tip, shoulder = 0.7, chamfer }) => [
  *
  * The pairs are matched: "two a side about a telson" is the block's own
  * count, and an instrument is tuned symmetric. They are one of the Lure's
- * two licensed pairs — `limbs`' folded ranks are the other — and neither
- * carries light. Composed as docs/models-plan.md §3.6 asks all the same:
+ * two matched pairs — `limbs`' ranks are the other, and its antennae
+ * (#2027) are a pair of unequal lengths — and none carries light. Composed
+ * as docs/models-plan.md §3.6 asks all the same:
  * each plate placed on its own side at its own signed z and its own yaw,
  * never through `bothSides`, so the match is a result and not a mirror.
  */
@@ -1903,8 +2025,9 @@ export function fileRidge(root, black, opts) {
 /**
  * The plectrum limb: one limb raised over the back, `${name}_hip`,
  * `_femur`, `_knee`, `_tibia`, `_wrist` and the pick itself, `${name}`.
- * The joints are given — `hip` on the flank, `knee` above the shell,
- * `wrist` over the file, the pick's `tip` just clear of its teeth — and
+ * The joints are given — `hip` on the flank, `knee` above the shell or,
+ * as the Lure's stands since #2027, outboard of it, `wrist` over the file,
+ * the pick's `tip` just clear of its teeth — and
  * the bones are drawn between them on `plantedLimbs`' rule (`bone`): a
  * steel frustum `femur` and `tibia` in `[root, tip]` radius, a black orb
  * at each joint of `joints`' radii. The pick is a black cone from the
@@ -1962,6 +2085,110 @@ export function plectrumLimb(root, { steel, black }, opts) {
     1,
     pick.flat,
   ]);
+}
+
+/**
+ * A reaching antenna (#2027, the Lure's): the silhouette law's other reach,
+ * "paired claws or antennae … ahead of the head with open water between
+ * them" (docs/factions.md), where `claw` is the first. Two parts under
+ * `name`: `${name}_scape`, the stout base, from `shoulder` — `[x, y, z]`
+ * with `z` unsigned and the side signing it (port −z, #642), as `clawReach`
+ * takes a claw's — `scape.length` at `scape.splay` radians outboard of dead
+ * ahead and `scape.rise` up to the elbow; and `${name}`, the whip, from the
+ * elbow `whip.length` at `whip.splay` outboard to a bend and from the bend
+ * dead ahead and level to the station `whip.to`, where its point is. Each
+ * part is one five-sided run (`limbRun`), `scape.r` `[root, elbow]` and
+ * `whip.r` `[elbow, bend, point]`, so the bend is a joint and the whip a
+ * limb, not a cone.
+ *
+ * The last run lies dead ahead for `clawReach`'s reason: a hull can land its
+ * bow on the point, since a run laid along the hull has a box as long as itself
+ * and the bake measures boxes (kit.mjs `metreTrue`). Each antenna is its own
+ * call at its own numbers, as each claw is, so one is the longer and
+ * nothing here mirrors the other. Returns `elbow`, `bend` and `tip` as
+ * `[x, y, z]`, for a header that states where they are.
+ */
+export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
+  const { side, name = `antenna_${side}`, shoulder: [x, y, z], scape, whip } = opts;
+  if (side !== 'p' && side !== 's')
+    throw new Error(`${name}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
+  const sgn = side === 'p' ? -1 : 1;
+  const from = [x, y, sgn * z];
+  // A step `length` long at `outboard` radians off dead ahead, in plan, `up` higher.
+  const ahead = ([px, py, pz], length, outboard, up = 0) => [
+    px + length * Math.cos(outboard),
+    py + up,
+    pz + sgn * length * Math.sin(outboard),
+  ];
+  const elbow = ahead(from, scape.length, scape.splay, scape.rise ?? 0);
+  const bend = ahead(elbow, whip.length, whip.splay ?? 0);
+  if (whip.to <= bend[0])
+    throw new Error(`${name}: the whip's point at ${whip.to} is not ahead of its bend at ${bend[0]}`);
+  const tip = [whip.to, bend[1], bend[2]];
+  limbRun(root, `${name}_scape`, [from, elbow], scape.r, scapeMat);
+  limbRun(root, name, [elbow, bend, tip], whip.r, whipMat);
+  return { elbow, bend, tip };
+}
+
+/**
+ * A folded manipulator (#2027, the Abyssal Submersible's): a limb drawn by
+ * its joints and shut, its claw laid back from the last joint toward the
+ * hull. The silhouette law holds a brief that folds its limbs "to the rank
+ * at its folded pose: the elbows stand clear" (docs/factions.md), and
+ * `limbs` cannot draw that: its limb is one straight spar. Here `hip`,
+ * `elbow` and `tip` are `[x, y, z]` with `z` unsigned and the side signing
+ * it (port −z, #642), as `clawReach` takes a shoulder. A limb of two bones
+ * gives `wrist` as well and folds there.
+ *
+ * Parts, in this order: `${name}_arm`, a frustum from the hip to the elbow
+ * (`bone`, `r.arm` `[root, end]`); `${name}_elbow`, an orb of `r.elbow` on
+ * the joint; with a wrist, `${name}_forearm` from the elbow to it and
+ * `${name}_wrist` on it, by `r.forearm` and `r.wrist`; and `${name}_claw`,
+ * one five-sided run (`limbRun`) from the last joint to `tip`, on
+ * `claw.r` `[root, belly, point]`. The claw's belly stands `claw.bow`
+ * metres off the straight line, `claw.at` of the way along it, on the side
+ * away from the bone it folds back along, so it is a talon and not a cone.
+ *
+ * Each limb is its own call at its own numbers. A hull that wants a
+ * matched pair calls it once a side with the same numbers, which is the
+ * one mirrored pair the navy allows (`limbs`). Returns the joints and the
+ * claw's belly as placed, `[x, y, z]` each with `z` signed, for a header
+ * that states where they are.
+ */
+export function manipulator(root, { arm: armMat, joint: jointMat, claw: clawMat }, opts) {
+  const { side, name, hip, elbow, wrist, tip, r, claw, cut: rule = METRE } = opts;
+  noCount(name, opts, 'facets');
+  if (side !== 'p' && side !== 's')
+    throw new Error(`${name}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
+  const sgn = side === 'p' ? -1 : 1;
+  const signed = ([x, y, z]) => [x, y, sgn * z];
+  const joints = [hip, elbow, ...(wrist ? [wrist] : [])].map(signed);
+  const point = signed(tip);
+  const knob = (n, at, radius) =>
+    add(root, `${name}_${n}`, orb(rule, [radius, radius, radius]), jointMat, at, [0, 0, 0], [
+      radius,
+      radius,
+      radius,
+    ]);
+  bone(root, `${name}_arm`, armMat, r.arm, joints[0], joints[1], rule);
+  knob('elbow', joints[1], r.elbow);
+  if (wrist) {
+    bone(root, `${name}_forearm`, armMat, r.forearm, joints[1], joints[2], rule);
+    knob('wrist', joints[2], r.wrist);
+  }
+  // The claw's belly: off its own line, in the plane of the fold, away from
+  // the bone the claw shuts back along.
+  const last = new THREE.Vector3(...joints[joints.length - 1]);
+  const run = new THREE.Vector3(...point).sub(last);
+  const back = new THREE.Vector3(...joints[joints.length - 2]).sub(last);
+  const away = back.addScaledVector(run, -back.dot(run) / run.lengthSq()).normalize().negate();
+  const belly = last
+    .clone()
+    .addScaledVector(run, claw.at ?? 0.5)
+    .addScaledVector(away, claw.bow ?? 0)
+    .toArray();
+  limbRun(root, `${name}_claw`, [last.toArray(), belly, point], claw.r, clawMat);
+  return { hip: joints[0], elbow: joints[1], wrist: wrist ? joints[2] : null, belly, tip: point };
 }
 
 /* --------------------------------------------------------------------------
@@ -2895,14 +3122,15 @@ export function primaryQuill(root, { skins, light }, opts) {
  *
  * The same series is every plated back on the shared kinds (#649), under
  * the export's own names: `name` is the plate's stem (the Corvette's
- * `carapace_1..5` and `tail_1..4`, the Cruiser's `plate_rank_0..7`), and
+ * `carapace_1..5` and `tail_1..4` until #2026, the Cruiser's
+ * `plate_rank_0..7`), and
  * `first` its numbering. The lip is `${name}_${n}_edge` unless `lip.name`
  * gives it a stem of its own — the Harvester's `carapace_rim_0..4`, the
  * Cruiser's `plate_rim_0..7`. Those two carry the rim the other way: not a
  * fraction of the plate's height but a fixed `lip.height` (1 and 1.1),
  * seated `lip.seat` above the plate's *bottom* face rather than `lip.lift`
- * above its axis — a rim along the plate's lower edge where the scout's and
- * the Corvette's lip is a trailing face. Both rules are the files' own.
+ * above its axis — a rim along the plate's lower edge where the scout's lip,
+ * and the Corvette's until #2026, is a trailing face. Both rules are the files' own.
  */
 export function plateSegments(root, lipMat, { name = 'seg', first = 1, lip, segments }) {
   segments.forEach(({ skin, size, ...placement }, i) => {
@@ -2958,18 +3186,17 @@ export function eyes(root, mat, opts) {
  *
  * A spike given `rootOn`, the name of a cone already in the scene, is
  * re-hung with its base centre on that cone's apex — its +Y end, read off
- * the geometry's height through the node's scale and rotation — and
- * turned to aim at where its tip was (`hangOn`), so it grows from the
- * other's point as a claw grows from its femur's end (`walkingLimbs`;
- * #907). The Submersible's rostrum
- * stood 1.96 m off its head by #894's resting measure, and the gap is
- * sideways, not ahead: the file's node runs it 10° across the head's
- * axis from 3 m to port and 1.7 m above the apex, its base 0.75 m past
- * the apex's station and already at the closest its own axis comes to
- * the apex, so no station along that axis meets the head short of its
- * port cheek. Hung from the apex it is the head's point carried on,
- * which is what a rostrum is; a cone that is not in the scene, or a
- * host that is not a cone, is an error.
+ * the geometry's height through the node's scale and rotation — and turned
+ * to aim at where its tip was (`hangOn`), so it grows from the other's
+ * point as a claw grows from its femur's end (#907). The Submersible's
+ * rostrum stood 1.96 m off its head by #894's resting measure, and the gap
+ * is sideways, not ahead: the file's node runs it 10° across the head's
+ * axis from 3 m to port and 1.7 m above the apex, its base 0.75 m past the
+ * apex's station and already at the closest its own axis comes to the
+ * apex, so no station along that axis meets the head short of its port
+ * cheek. Hung from the apex it is the head's point carried on, which is
+ * what a rostrum is; a cone that is not in the scene, or a host that is
+ * not a cone, is an error.
  */
 export function spikes(root, mat, { spikes: list }) {
   list.forEach(({ name, radii, length, facets = 5, rootOn, ...placement }) => {
@@ -3078,7 +3305,13 @@ export function photophoreDomes(root, light, opts) {
  * from the hull vocabulary at the top of this module, with `spineGun` and
  * `bladderDome` — written for it and never before run — as its first
  * consumer. What the four add to the vocabulary is read off their node
- * names, as the scout's was:
+ * names, as the scout's was (the Corvette's row is its export's, which
+ * this section built until #2026 rebuilt the hull on the tergite
+ * vocabulary at the top of this module; of these builders it still calls
+ * `wedgeRostrum`, `eyes` and `darts`. The Submersible's row is its export's
+ * too, built here until #2027 rebuilt that hull the same way; of these
+ * builders it still calls `eyes`, and what is said of its parts below is
+ * said of that export, which `634d0b65` has):
  *
  *   Corvette     carapace_1..5 / _edge · ridge_0..4 · rostrum · rostrum_blade ·
  *                eye_p/s · antenna_p/s · limb_p/s_{shoulder,upper,forearm,claw} ·
@@ -3113,7 +3346,8 @@ export function photophoreDomes(root, light, opts) {
 /**
  * A jointed limb: the boxes and the one cone of a folded manipulator, each
  * placed by its own node under `prefix` — the Corvette's `limb_p` and
- * `limb_s` (shoulder, upper, forearm, claw) and the Harvester's `claw_p` and
+ * `limb_s` (shoulder, upper, forearm, claw) until #2026 gave it `claw`'s
+ * pair, and the Harvester's `claw_p` and
  * `claw_s` (shoulder, arm, hand, finger_up, finger_lo, tip, knuckle), in
  * the file's order, cone wherever it falls. `scale` is the side's: both
  * hulls draw the two limbs from one set of base sizes, the port one larger
@@ -3143,7 +3377,9 @@ export function jointedLimb(root, { prefix, scale = 1, point = 0.02, joints, cut
  * them, a `socket` box under each, placed by its node in the file's
  * interleaved order (dart_p0, dart_p0_socket, dart_p1 …). Both hulls that
  * carry them rank more to port than to starboard: the Corvette six to four,
- * the Cruiser seven to five.
+ * the Cruiser seven to five. A placement is the kit's own `{ at, rot }` as
+ * well as a `drawn` one: the Corvette's, built in metres since #2026, come
+ * from `spanning`, tail to nose.
  */
 export function darts(root, { dart: dartMat, socket: socketMat }, opts) {
   const { radii, length, socket, darts: list, cut: rule = METRE } = opts;
@@ -3159,7 +3395,8 @@ export function darts(root, { dart: dartMat, socket: socketMat }, opts) {
  * Photophore marks: the shared kinds' running lights as boxes rather than
  * domes — one box of `size` shared by every mark, `[name, placement]`
  * each, in a rank that repeats on neither side (the Corvette's five to
- * port against three to starboard). A mirrored pair is refused, as
+ * port against three to starboard, which lie on its shell through
+ * `photophores` since #2026). A mirrored pair is refused, as
  * `photophores` refuses one; `tolerance` is `refuseMirror`'s.
  */
 export function photophoreMarks(root, light, { size, marks, tolerance }) {
@@ -3323,62 +3560,6 @@ export function aimedSpikes(root, { spike: spikeMat, tip: tipMat }, { spikes: li
       const at = inset ? B.clone().addScaledVector(d.clone().normalize(), -inset).toArray() : to;
       part(root, tip.name, geo, tipMat, drawn(at));
     }
-  });
-}
-
-/**
- * Walking limbs: the Submersible's "folded manipulator limbs" — seven,
- * four to port and three to starboard, `limb_${side}_${n}`, each a femur
- * box and a claw box in `edge_red` so the claws glow faintly. One rule
- * places all seven, read off the file: the femur is `femur` [wide, thick]
- * by the limb's own `length`, at `at` in the export's frame, folded
- * `fold.femur` (pitched 0.35, rolled 1.15 outboard); the claw is `claw`
- * [wide, thick] by `clawRatio` of that length, folded `fold.claw`
- * (pitched back 2.1, yawed 0.25 and rolled 0.35 outboard), and hung from
- * the femur's outboard end. Outboard is +x to port on this export, so a
- * starboard limb's roll and yaw change sign. The lengths and the femur
- * stations are each limb's own.
- *
- * Where the claw hangs is the joint, not a number (#907). The file set
- * each claw's centre at one offset from its femur's — 0.16 outboard, 0.08
- * down, 0.14 forward — which on every limb left the claw's root 0.86 to
- * 1.15 m clear of the femur's end, a manipulator in two pieces by #894's
- * resting measure. The femur's fold carries its −Y end outboard, down and
- * a little aft, and the claw's fold carries its +Y end inboard, down and
- * aft: that end is the one the file's offset put nearest the femur, and
- * it is the claw's root. So the knee is the femur's −Y end, computed from
- * its centre, length and fold, and the claw's centre stands half its
- * length back along its own axis from the knee, so its root meets the
- * femur's end and its fold is the file's. The rule moves each claw 1.5 to
- * 1.8 m, and all seven lie under the belly, where the file folded them
- * (hulls/abyssal-submersible-directorate.mjs, the header).
- */
-export function walkingLimbs(root, { chitin, red }, opts) {
-  const {
-    femur = [0.07, 0.06],
-    claw = [0.045, 0.04],
-    clawRatio = 0.6,
-    fold = { femur: [0.35, 1.15], claw: [-2.1, 0.25, 0.35] },
-    limbs: list,
-  } = opts;
-  // A box's +Y axis under an XYZ Euler, in the export's frame; `drawn`
-  // carries the frame, so a point found here lands where the file's would.
-  const along = (e) => new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(...e, 'XYZ'));
-  list.forEach(({ side, n, length, at }) => {
-    const sgn = side === 'port' ? 1 : -1;
-    const femurRot = [fold.femur[0], 0, sgn * fold.femur[1]];
-    const clawRot = [fold.claw[0], sgn * fold.claw[1], sgn * fold.claw[2]];
-    const femurGeo = box(femur[0], length, femur[1]);
-    part(root, `limb_${side}_${n}_femur`, femurGeo, chitin, drawn(at, femurRot));
-    const knee = new THREE.Vector3(...at).addScaledVector(along(femurRot), -length / 2);
-    const clawAt = knee.addScaledVector(along(clawRot), -(length * clawRatio) / 2);
-    part(
-      root,
-      `limb_${side}_${n}_claw`,
-      box(claw[0], length * clawRatio, claw[1]),
-      red,
-      drawn(clawAt.toArray(), clawRot)
-    );
   });
 }
 
@@ -4216,6 +4397,29 @@ export function telsonBlades(root, skins, { at: [x, z], blades, r = 7, flat = 0.
   });
 }
 
+/**
+ * A tail fan on a hull: `${name}_k` blades fanned aft from one point `at`,
+ * `[x, y]` on the keel line, each `{ bearing, length, r, skin }` — its
+ * bearing in plan off dead astern, to starboard when positive; its length
+ * root to point; `r` its half-width where it is widest, `belly` of the way
+ * along; and its own skin. A blade is one buffer (`limbRun`), a five-sided
+ * run from a root `neck` of `r` wide through the belly to a point, pressed
+ * to `flat` of its height about `y`, so it is a leaf in plan and a thin
+ * plate from the side: chitin with an edge, where `telsonFan`'s blades
+ * were boxes. The Corvette's (#2026): the silhouette law asks for curved
+ * shell, never a box (docs/factions.md), and a fan drawn in plan is what
+ * the chart reads of a tail. `telsonBlades` above is the Refinery's, laid
+ * on the seabed.
+ */
+export function tailFan(root, { name = 'telson', at: [x, y], blades, flat = 0.3, belly = 0.4, neck = 0.4 }) {
+  blades.forEach(({ bearing, length, r, skin }, k) => {
+    const along = (t) => [x - length * t * Math.cos(bearing), y, length * t * Math.sin(bearing)];
+    const blade = limbRun(root, `${name}_${k}`, [along(0), along(belly), along(1)], [neck * r, r, 0.05], skin);
+    blade.geometry.translate(0, -y, 0).scale(1, flat, 1).translate(0, y, 0);
+    blade.geometry.computeVertexNormals();
+  });
+}
+
 /* --------------------------------------------------------------------------
  * Panels (#919): the divisions the panel pass grows on a model whose median
  * part from above lies outside its band (facets.mjs `panelsOf`; Block 2c,
@@ -4228,8 +4432,9 @@ export function telsonBlades(root, skins, { at: [x, z], blades, r = 7, flat = 0.
  * is a lamp. Every spine the pass grows is seated on the shell it grows
  * from (`shellSpines` `on`, kit.mjs `seat`), so a script hands over a
  * station near the skin and the skin settles the rest, and every one is a
- * five-sided cone but the Submersible's, whose spikes keep the four the file
- * cut (`section`). The seven models outside their bands took ranks and rings
+ * five-sided cone but the Submersible's, whose spikes kept the four the file
+ * cut (`section`) until #2027 redrew the hull five-sided. The seven models
+ * outside their bands took ranks and rings
  * and nothing else — regimented rules, a station left ungrown wherever a
  * lamp, a rib, a dock, a tank, a spike, the hopper or a plate stands in
  * its way, the navy's own idiom (`crown_spine_4` was never grown) — and each script's
@@ -4277,7 +4482,8 @@ export function spineRing(root, skin, opts) {
  * along `dir`, placed by the minimal rotation from +Y (the Cruiser's
  * `aimedSpikes` found its thirteen so) and seated on the parts `on` names
  * (`shellSpines` `on`). The pass's ranks on the hulls: the Submersible's
- * shoulder and tail spikes, the Dredge's second rank, claw spines and scoop
+ * shoulder and tail spikes (its crest rank and its rostrum's barb since
+ * #2027 redrew it), the Dredge's second rank, claw spines and scoop
  * teeth, the Verger's shoulder spines, the Foundry's second spikes and the
  * Bio-Reactor's three more mound spines.
  */

@@ -1,495 +1,433 @@
 /**
- * The Harvester, the Commune's — 75 m (docs/units.md; the Harvester block
- * of docs/asset-prompts-3d.md Block 3, read with the Pelagia FACTION block).
+ * The Harvester — the Commune's nodule miner, 75 m (docs/units.md; the
+ * Harvester block of docs/asset-prompts-3d.md Block 3, read with the
+ * Commune's FACTION block and docs/factions.md "Silhouette law").
  *
  * "Industrial nodule-mining vessel (SIG 18 idle; mining follows the
  * throttle, up to 68 at Overdrive). Wide cargo body, external intake dredge
  * gear; dim at rest — running lights or marks along the hull, the dredge
  * gear dark or marked no brighter — floodlit when it mines, the same lamps
- * brighter, which reads as its loud state" (as #893 amended it) — said the
- * Commune's way: a grazing thing. A pod of a hull pushed
- * out of round as it grew, the widest body in the navy's shared kinds; two
- * cargo lobes slung under the flanks, different sizes at different heights,
- * each rolled its own way; five growth rings leaned each its own way; an
- * intake scoop under the jaw with seven baleen plates raked across its
- * mouth, each rolled a little further than the last, and three feed
- * tendrils hanging from it, no two alike; a dorsal blade, two paddles of
- * different sizes raked forward and down; a peduncle and two tail flukes;
- * and five buds of biolight — brow, two flanks, one under the port cargo
- * lobe, the tail — with two points of glow inside the hull.
+ * brighter, which reads as its loud state." — said the Commune's way: "in
+ * plan, one smooth body … a few large fins or leaves trailing aft with
+ * open water between them and the body; no bristled edge; symmetric as a
+ * fish is, paired fins at one station with one of the pair the larger."
  *
- * A port of the approved export (docs/concept-art/models/harvester-pelagia.glb
- * at 3e15409), part for part in its order, every number the export's own,
- * read off its nodes and its buffers with tools/hull-models/parts.mjs.
- * Every part comes from `factions/pelagia.mjs`: the hull is a table
- * (`grownBody`; its two orphan pole vertices carry the exporter's stand-in
- * normal in this frame rather than the export's, and nothing renders from
- * them), the lobes, rings, membranes, peduncle and buds the scout's
- * builders at the Harvester's numbers, and the Harvester's own vocabulary —
- * `cargoLobes`, `baleen`, `tendrils` — read off this file before any port
- * and extended here to take the file's frame; the tendrils are one rule
- * that reproduces all eighteen stations to the float. Nothing here is a
- * shape decision; where the export is odd the script is odd with it:
+ * Accent: the starboard hold lobe, `cargo_lobe_s` — drawn out 10.4 m aft past the port's.
  *
- * - The `_port` parts sit at the export's +x, which is the kit's -z once the
- *   file is turned onto its length, and -z is port (#642) — except the two
- *   outer feed tendrils, which the export named the other way round: its
- *   `feed_tendril_port` hangs at x −0.46, to starboard, and its
- *   `feed_tendril_starboard` at x +0.52, to port. Neither crosses the keel.
- *   They are relabelled as #642 relabelled the eleven `bothSides` hulls:
- *   every buffer stays in the file's order and only the two names turn
- *   round, so the tendril that was `feed_tendril_port` is written
- *   `feed_tendril_starboard` and the other `feed_tendril_port`.
- * - `tail_fluke_lower` carries a reflection in its node, written as the file
- *   decomposes it.
- * - The export carries two `KHR_lights_punctual` point lights as its last
- *   two nodes, unnamed; they are kept (`glow`). No map can see them.
+ * Rebuilt to the silhouette law (#2028, off #2023). The hull #649 ported
+ * was a `grownBody` orb 33 m across under five hoops, a neck, a tail cone,
+ * three paddles and two fluke blades, none answering another: the law's
+ * measure read a mirror of 0.85 on it, no accent, and its nearest plan the
+ * dormant Thurible's. The block did not move; every number below is a
+ * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true
+ * at 75 m along +X, the hull axis at y = 0: the dredge fan's middle
+ * scallop is on the bow at +37.5 and the paddle's round on the stern at
+ * −37.5, 36 m across the two hold lobes and 15.4 m from the foot of
+ * `growth_ring_2` under the keel to the top of `cargo_light`. 25 parts,
+ * 3,900 triangles, four materials: `chitin_hull`, `growth_ridge`,
+ * `algae_membrane` and `bio_light` at 0.9.
  *
- * THE SCALE is the one hulls/light-scout-pelagia.mjs states for all six
- * shared kinds: drawn along Z, hull axis at y = 0; built here metre-true at
- * 75 m along +X, centred on its length. `DRAWN` is the export's length as
- * intake measures it — three's `Box3` over the parts' own boxes — which
- * the raked tail flukes' boxes overhang astern: tip to tip the vertices
- * span 4.7026 units, the middle feed tendril's end forward to the upper
- * fluke's trailing tip, and the flukes' boxes make the measure 4.7903,
- * 1.9 % more. `DATUM` is 0.
+ * Every figure here was read off the built file on 3 December 2026, after
+ * the last change to its geometry: a part's box from its vertices in the
+ * model's frame; a root's depth inside the body from its vertices against
+ * the body's rings; a map figure on the baked albedo's alpha over 16 of
+ * 255.
  *
- * LIGHT PLACEMENT (#890, the light axis of #540). The light audit named
- * three buds as showing under a cell from above. The block names the
- * running lights and marks its four models carry at rest (#893, settled
- * on the side of more lights, not fewer; until then it said only "dim at
- * rest", and #890 carried the five buds as the approved file lights them,
- * review rulings, ruling 2). So all three stay lit at their names,
- * material and count and move:
+ * WHAT IT IS, from the bow:
  *
- * - `flank_light_port`, `flank_light_starboard`: each up the flank to the
- *   shoulder, where the skin's own top is level with it — (0.8, 0.53, 0.1)
- *   and (−0.75, 0.5, 0.05) from (0.9, 0.15, 0.1) and (−0.85, 0.1, 0.05),
- *   which sat inside the widest beam in the navy's shared kinds under its
- *   overhang.
- * - `cargo_light`: from under the port cargo lobe to its outboard
- *   equator, (1.04, −0.23, −0.35) from (0.6, −0.5, −0.7) — the one line
- *   of that lobe the hull's flank does not stand over. It is the hold's
- *   light still, on the hold.
- * - `brow_light` (#894, from #890's review): the file hung it 1.25 m off
- *   the brow. It grows from the skin now, seated on it from its own
- *   station and sunk half its radius (`lightBuds` `on`, kit.mjs `seat`);
- *   `diff.mjs` lists it at 1.4 m and no other part, and the audit names no
- *   lamp on this hull as hidden or floating.
+ * - **The dredge fan**, `dredge_fan`: one plate in the ridge finish
+ *   across the bow, 32.4 m across and 10.8 m long, 1.3 m thick over its
+ *   bevel and lying 1.35 to 2.65 m under the axis. Its back edge is
+ *   square to the keel at x = +26.7, let into the nose, with both corners
+ *   rounded; its front is a half-oval of seven scallops 0.9 m deep, the
+ *   middle one on the bow. It stands 8.9 m outboard of the pod each side
+ *   where they meet and 4.2 m, 2.1 px at the floor (0.5 px/m), outboard
+ *   of the pod's widest beam, so it is the bow there as well as from the
+ *   conn.
+ * - **Seven fan ribs**, `fan_rib_1..7`: one along each scallop in the
+ *   body's own darker skin, 4.1 to 6.2 m long, standing 0.3 m over the
+ *   plate. None is inside the body.
+ * - **Three feed tendrils**, `feed_tendril_*`: hung from under the fan's
+ *   front and trailing aft, 3.6, 4.2 and 5.2 m, the mid one's foot at
+ *   y = −5.4. None is inside the body. They show from abeam and from
+ *   below the bow, not from above.
+ * - **One body, a pod**: a lathe through fifteen knots faired on a
+ *   monotone cubic (`fairedProfile`), pressed to 0.58 of its beam in
+ *   height, 58.5 m from its blunt nose at +30 to its tail point at −28.5
+ *   and closed at both. 24 m across and 13.9 m deep where it is fullest
+ *   at x = +4, and drawn down aft to a stock 7 m across from x = −22.
+ * - **The hold, one lobe on each flank** (`cargoLobes`), in the ridge
+ *   finish: orbs 16 m across and 10 m deep with their centres 10 m off
+ *   the keel, so each reaches 18 m off it, 6 m (3 px) outboard of the
+ *   pod, and the hold is the widest thing on the hull. Both start at
+ *   x = +19. `cargo_lobe_p` is 26.0 m long, to −7.0; `cargo_lobe_s` is
+ *   36.4 m, to −17.4.
+ * - **Five growth rings** at x = +22.5, +12, +1, −10.5 and −20.5: ridges
+ *   1.7 to 2.3 m wide, let 0.35 m inside the pod's skin at the beam and
+ *   pressed less than it, so they stand 0.3 to 0.8 m over the back and
+ *   as much under the keel (`growthRings`). The second and third run
+ *   from one hold lobe across the back to the other, and the fourth
+ *   meets the starboard lobe alone.
+ * - **The drive**: `drive_paddle`, one membrane plate lying flat off the
+ *   stock, round, no fork and no points, 15.7 m across and 11.3 m long,
+ *   its root 0.70 m inside the pod at x = −26.6 and its round on the
+ *   stern.
+ * - **Five running lights**, buds of 0.55 to 0.8 m: on the back ahead of
+ *   the hold at x = +25.6; on the port hold lobe at (+9, z −11); on the
+ *   back between the lobes at (+5.5, −1.6); on the starboard hold lobe
+ *   at (−7, +11.7); on the stock at −23.5. No two answer across the keel.
  *
- * Nothing here reaches the length or the beam.
+ * LARGE PARTS (docs/factions.md, at most four fins, leaves or fronds of
+ * 0.15 of the length, 11.25 m, and over): one, the paddle at 15.7 m
+ * across. The fan is not counted: it is the block's "external intake
+ * dredge gear", a working part rooted through the nose and lying across
+ * the bow, and the rule binds fins, leaves and fronds, which trail. The
+ * two hold lobes are 26.0 and 36.4 m and are not counted either: they
+ * are the body's own swellings, sessile along their whole length.
+ * Counted every way a reader might, the total is four.
  *
- * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
- * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked at this
- * file's scale for each part as its node presses it, and the pass re-cut
- * what was off it: the two cargo lobes sixteen round and sixteen down at
- * 10.8 and 13.1 m, where the export had ten by seven; the five growth rings
- * sixteen round at 11.7–16.6 m, where they were twenty-two, on tubes of
- * five, seven and nine at 1.2–2.3 m, where they were five; the peduncle
- * sixteen at 4.7 m, where it was seven; the five light buds five by three at
- * 0.47–0.68 m, where they were eight by six. The three feed tendrils keep
- * their five. The hull's table stays the export's 18 × 12, and the measure
- * names both its rings — eighteen and twenty-four a turn at 27–28 m — as
- * Block 2c says it will. It also names the first and fourth rings' tubes,
- * nine a turn at 2.28–2.29 m where the rule says ten: pressed to the hull's
- * profile, a tube of nine reads a chord the rule gives ten for and a tube of
- * ten one it gives nine for, so no count meets it there (pelagia.mjs `cut`,
- * `settle`). The lobes' fuller round brings them against the rings they sat
- * 0.01–0.59 m off, the port lobe the first and the starboard the second and
- * third. 30 parts and 3,368 triangles become 30 and 3,396.
+ * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
+ * 0.90, fill 0.64, no waist, no limb. The nearest plan is the Bower's at
+ * 0.81, its own navy's and a hull a player fields; the Sower's is next
+ * at 0.71. The nearest of another navy's is the Consortium's Bulwark at
+ * 0.73, then its Beacon at 0.71: 0.08 clear.
+ *
+ * THE 2D STUDY, read against the live roster before a part was built and
+ * read again once the Bower's plan had settled (the nearest Commune plan,
+ * then the nearest of another navy's). The Bower's lobes were closed up
+ * after that, which moved the built hull's reading of it from 0.80 to
+ * 0.81 and no other figure here:
+ *
+ * - The pod alone, 26 m across, with a paddle: Bower 0.73, Caisson 0.80.
+ *   With a fan head and no hold: Bower 0.70, Caisson 0.80. A wide pod is
+ *   a yard hull's plan whatever is put on its bow.
+ * - With a hold lobe on each flank and no fan: Sower 0.77, Beacon 0.75.
+ *   The hold pair is what buys the Commune neighbour, and only at this
+ *   size: lobes 11 m long read Bower 0.75, Caisson 0.76.
+ * - A fan drawn as a sector from a centre abaft the forward 0.15 of the
+ *   length leaves a notch 30 to 38 % deep between itself and the hold,
+ *   which is the shallow waist the law refuses, at Bower 0.72 to 0.81.
+ *   A fan whose back edge is square to the keel inside the forward 0.15
+ *   leaves none the measure counts. Sliced by hand off the built file,
+ *   the pod is 14.7 m across at x = +26.6 against the fan's 32.4 m, a
+ *   notch 55 % deep, and 5.3 m across at x = −26.8 against the paddle's
+ *   15.7 m, 66 %: neither is in the 10 to 35 % the law calls a segment
+ *   join, and both are over the 40 % it allows a stem.
+ * - That fan, a 24 m pod, hold lobes 14 m across, a forked paddle: Bower
+ *   0.77 to 0.78, Beacon 0.72 to 0.74. A siphon for the paddle: Bower
+ *   0.76, Beacon and the Directorate's Harvester 0.69; on the sector fan
+ *   the Directorate's Harvester was the nearest plan of all at 0.74. A
+ *   round paddle and lobes 16 m across, built: Bower 0.80, Bulwark 0.73.
+ * - The fan from 30 to 36 m across moved the Bower from 0.80 to 0.79 and
+ *   the Bulwark from 0.72 to 0.71. 32.4 m is built, the least that
+ *   stands 2 px outboard of the pod's widest beam.
+ * - The accent: one lobe larger all round by a quarter mirrored 0.87 and
+ *   stood 3 m further out, 1.5 px, with the Bower at 0.83 where 0.85
+ *   reads two kinds as one; by 0.4, mirror 0.79, under the band. One
+ *   lobe drawn out aft and no wider, built: mirror 0.90 and 10.4 m,
+ *   5.2 px.
+ *
+ * THE BLOCK CHANGED: nothing. It is the one block four navies answer.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **How wide "wide" is.** 36 m across the hold, 0.48 of the length,
+ *   where the port's orb was 33 m and 0.44. The pod is 24 m, 0.32.
+ * - **Where the hold is.** On the outline, as a pair, so the role reads
+ *   from the plan alone. Two lobes and not three a flank: a rank is the
+ *   Directorate's.
+ * - **What the dredge gear is.** A fan across the bow, broader than the
+ *   pod, with ribs and tendrils. The port's was a square scoop on rails,
+ *   and a square corner in plan is the Consortium's bow; the fan's two
+ *   back corners are rounded and its front is scalloped.
+ * - **The drive is a round paddle**, the Bower's family and not a tail
+ *   fin: no fork, no crescent, no points.
+ * - **Nothing trails.** No vane, no fin pair. The law allows "at most
+ *   four" large trailing parts and asks for none.
+ * - **What it is not.** Two earlier cuts of this rebuild were a blunt
+ *   pod with a fin pair abaft amidships and a crescent fluke, and read
+ *   as a whale whatever was put on the back. Nothing here is a head or
+ *   a pectoral. The paddle on a stock is the navy's shared drive, as
+ *   the Bower carries it, drawn round here with no fork, crescent or
+ *   point. No part is named for an animal's but the lamp `brow_light`,
+ *   which is the port's name kept.
+ * - **What went.** The neck and tail cone; `dorsal_blade`, `paddle_port`,
+ *   `paddle_starboard`, `tail_fluke_upper` and `tail_fluke_lower`; the
+ *   five hoops as hoops; `intake_scoop` and the seven `baleen_plate_*`;
+ *   the export's two point lights (`glow`), which no map baked and the
+ *   conn view did not load.
+ * - **What moved, declared.** All five lamps keep their names and none is
+ *   where it was: `brow_light` at x = +25.6 where it was at +27;
+ *   `flank_light_port` on the port hold lobe at (+9, z −11) where it was
+ *   at (+8.2, −12.5); `flank_light_starboard` on the starboard hold lobe
+ *   at (−7, +11.7) where it was at (+7.4, +11.8); `cargo_light` on the
+ *   back at (+5.5, −1.6) where it was under the port bilge at
+ *   (+1.2, −16.2), y −3.6, unseen from above; `tail_light` at −23.5
+ *   where it was at −30.1. `cargo_lobe_p` and `cargo_lobe_s` keep the
+ *   sides the port's `cargo_lobe_port` and `_starboard` had, and the
+ *   three tendrils keep their names.
+ * - **What it cost, declared.** 25 parts where there were 30 and 3,900
+ *   triangles where there were 3,396. The generated outline is 32
+ *   vertices where it was 33. The baked map is 300 by 144 px where it was
+ *   300 by 211, and the plan 1,750 m² where it was 1,588. The model is
+ *   15.4 m from foot to top where it was 34.6, so the sprite's relief is
+ *   spread over less than half the range
+ *   (packages/frontend/src/game/bake.ts) and the mean of the rim wash
+ *   term, 0.55 (1 − h)³, is 0.035 where it was 0.049. The paddle is the
+ *   hull's one membrane part and is not a blade to the client's High
+ *   surface, 1.39 depths long under the 2.35 `SURFACE` draws its line at
+ *   (factions/pelagia.mjs), where the port's three paddles and two fluke
+ *   blades were five.
+ *
+ * THE VALUE. 0.074 of the plan is brighter than a linear luminance of 0.1
+ * on the baked albedo, as 0.074 of the port's was: the paddle alone is
+ * `algae_membrane`. The fan, the hold and the rings are ridge on a chitin
+ * pod, both under that line, so the hold and the gear separate from the
+ * body by one value step and by relief, not by brightness. The block's
+ * rest state is "dim".
+ *
+ * THE LIGHT. SIG 18 is the glow table's second band, "dim — running
+ * lights or marks", and that is what is here: five buds of `bio_light` at
+ * 0.9, the port's strength, seated half their radius in (`lightBuds`
+ * `on`), three on the pod and one on each hold lobe. The fan carries
+ * none: "the dredge gear dark". The audit reads 3.8 m² facing up from
+ * five lit parts and names none hidden or floating. The bake at
+ * E(18) = 1.63 reads a raw E of 1.86 and applies ×0.878.
+ *
+ * CONTACTS (`node tools/hull-models/contacts.mjs harvester-pelagia`): 29
+ * pairs meet and every one is a mount: the body with each ring, each
+ * hold lobe, the fan, the paddle and three lamps; the middle three
+ * rings with the hold lobes they run into, five pairs; each hold lobe
+ * with its lamp; the fan with its seven ribs and three tendrils. The
+ * body is not a closed part, so that tool cannot say a part is inside
+ * it: the fan, ribs and tendrils were read vertex by vertex against it
+ * instead, and no vertex of any is inside. The fan is rooted through
+ * the nose all the same. The fan's plan is 268.0 m², the exact area of
+ * its triangles from above; drawn on a 0.05 m raster, 34.8 m² of it
+ * lies inside `pod_body`'s plan, between x = +26.70 and +29.95; and the
+ * plate's mid-plane at y = −2 is inside the pod's own section over
+ * 25.4 m² of that, which is its mount. No vertex of it is inside only because its back edge has
+ * none there.
+ *
+ * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `cargo_lobe_p`,
+ * `flank_light_port` and `feed_tendril_port` are at −z.
+ *
+ * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither list.
+ * The port's body was a table the rule could not reach, and its two rings
+ * were the measure's; both are gone.
  */
-import { THREE, drawn, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
 
+/** The design length (UNIT_STATS hullLengthM, silhouettes.ts); the file is drawn to it. */
 const L = 75;
-const DRAWN = 4.7903;
-const DATUM = 0;
-// The Commune's facet rule at this file's scale (pelagia.mjs `cut`, #919):
-// the builders are handed the export's units and the rule is a chord in
-// metres.
-const cut = pelagia.cut(L / DRAWN);
+const BOW = L / 2;
+const STERN = -L / 2;
 
-// The navy's ink (#888). The export carried the r184 pass's glossier
-// finish — chitin at 0.2 metal and 0.28 rough, the ridge #14332A at 0.12
-// and 0.45, the membrane two-sided at 0.15 and 0.32, the lamp on the token
-// as its own base — and `ink` in factions/pelagia.mjs says where each
-// went. With the lamp on a near-black base the membrane is this hull's
-// brightest colour, as it is on the Spinner, the Glider, the Drifter and
-// the Weaver, and the conn view sets its register by that — the same
-// register as those four, exactly. The strength is this file's own, 0.9.
+/** The running lights' strength: the approved export's own (#888), kept. */
+const LAMP = 0.9;
+
 const chitin = pelagia.ink.chitinHull();
 const ridge = pelagia.ink.growthRidge();
 const membrane = pelagia.ink.algaeMembrane();
-const light = pelagia.ink.bioLight(0.9);
+const light = pelagia.ink.bioLight(LAMP);
 
 const root = new THREE.Group();
-root.name = 'harvester';
+root.name = 'pelagia_harvester';
 
 /**
- * The hull's orb, radius 1, as the export left it: an 18 × 12 sphere pushed
- * out of round point by point, then squashed to 0.95 across, 0.72 tall and
- * 1.7 long by its node. The top pole, eleven rings from the top down at
- * φ = 0° to 340°, the bottom pole.
+ * The body's knots, `[x, r]` stern first: one pod, blunt forward, fullest
+ * at x = +4 and drawn down aft to the short stock the paddle grows from.
+ * Its nose stops 7.5 m short of the bow, over the dredge fan.
  */
-const HULL = [
-  // the top pole
-  [0, 0.97826, 0],
-  // ring 1
-  [-0.25456, 0.95003, 0],
-  [-0.24178, 0.97239, 0.0896],
-  [-0.19701, 0.98218, 0.16804],
-  [-0.12764, 0.982, 0.22563],
-  [-0.04397, 0.97759, 0.25548],
-  [0.04384, 0.97469, 0.25429],
-  [0.12689, 0.97626, 0.22266],
-  [0.19665, 0.98037, 0.16469],
-  [0.24386, 0.98074, 0.08744],
-  [0.26016, 0.97093, 0],
-  [0.24112, 0.94553, -0.08744],
-  [0.1924, 0.9155, -0.16469],
-  [0.12264, 0.88727, -0.22266],
-  [0.04173, 0.86599, -0.25429],
-  [-0.04125, 0.85604, -0.25548],
-  [-0.11902, 0.86109, -0.22563],
-  [-0.18538, 0.88206, -0.16804],
-  [-0.23327, 0.91473, -0.0896],
-  // ring 2
-  [-0.50656, 0.87739, 0],
-  [-0.48326, 0.91207, 0.17509],
-  [-0.38704, 0.91172, 0.32789],
-  [-0.24487, 0.89212, 0.43902],
-  [-0.08246, 0.8682, 0.49486],
-  [0.08105, 0.85334, 0.48995],
-  [0.23644, 0.86143, 0.42701],
-  [0.37821, 0.89092, 0.31489],
-  [0.48628, 0.91778, 0.16693],
-  [0.52746, 0.91359, 0],
-  [0.48277, 0.86854, -0.16693],
-  [0.37724, 0.81727, -0.31489],
-  [0.23571, 0.77428, -0.42701],
-  [0.07835, 0.73816, -0.48995],
-  [-0.07549, 0.71121, -0.49486],
-  [-0.21569, 0.70852, -0.43902],
-  [-0.3425, 0.74202, -0.32789],
-  [-0.44833, 0.80658, -0.17509],
-  // ring 3
-  [-0.7401, 0.7401, 0],
-  [-0.69854, 0.76783, 0.25013],
-  [-0.54645, 0.75131, 0.46834],
-  [-0.34261, 0.72612, 0.62607],
-  [-0.11471, 0.70002, 0.70232],
-  [0.1105, 0.67436, 0.69041],
-  [0.3231, 0.68478, 0.59868],
-  [0.53447, 0.73484, 0.4407],
-  [0.71279, 0.78349, 0.23356],
-  [0.7819, 0.7819, 0],
-  [0.70195, 0.72242, -0.23356],
-  [0.54222, 0.67015, -0.4407],
-  [0.34173, 0.64267, -0.59868],
-  [0.11341, 0.61411, -0.69041],
-  [-0.10569, 0.57232, -0.70232],
-  [-0.29579, 0.55627, -0.62607],
-  [-0.47516, 0.58727, -0.46834],
-  [-0.64012, 0.65879, -0.25013],
-  // ring 4
-  [-0.92108, 0.53179, 0],
-  [-0.8475, 0.54109, 0.30882],
-  [-0.64539, 0.5148, 0.5789],
-  [-0.40854, 0.49931, 0.77455],
-  [-0.14136, 0.49507, 0.86515],
-  [0.13353, 0.46765, 0.84059],
-  [0.39589, 0.48384, 0.72545],
-  [0.66834, 0.53311, 0.53444],
-  [0.90175, 0.57573, 0.28358],
-  [0.98379, 0.56799, 0],
-  [0.85848, 0.50681, -0.28358],
-  [0.65767, 0.46675, -0.53444],
-  [0.42592, 0.46307, -0.72545],
-  [0.1457, 0.45858, -0.84059],
-  [-0.13062, 0.41114, -0.86515],
-  [-0.36586, 0.39778, -0.77455],
-  [-0.59203, 0.42016, -0.5789],
-  [-0.79679, 0.47039, -0.30882],
-  // ring 5
-  [-1.01918, 0.27309, 0],
-  [-0.91286, 0.27142, 0.34625],
-  [-0.67781, 0.25127, 0.65019],
-  [-0.42729, 0.24143, 0.87338],
-  [-0.15696, 0.2532, 0.97712],
-  [0.14892, 0.24023, 0.92538],
-  [0.46743, 0.26412, 0.79965],
-  [0.77348, 0.28673, 0.59158],
-  [1.0233, 0.30426, 0.31448],
-  [1.09719, 0.29399, 0],
-  [0.93149, 0.25426, -0.31448],
-  [0.70775, 0.23275, -0.59158],
-  [0.46375, 0.23501, -0.79965],
-  [0.16803, 0.2475, -0.92538],
-  [-0.14473, 0.21318, -0.97712],
-  [-0.43271, 0.21928, -0.87338],
-  [-0.68663, 0.22581, -0.65019],
-  [-0.89597, 0.24456, -0.34625],
-  // ring 6
-  [-1.02949, 0, 0],
-  [-0.91457, 0, 0.35912],
-  [-0.6795, 0, 0.67493],
-  [-0.42962, 0, 0.90933],
-  [-0.15004, 0, 1.03405],
-  [0.18056, 0, 0.93557],
-  [0.52077, 0, 0.82272],
-  [0.81705, 0, 0.61065],
-  [1.05251, 0, 0.32492],
-  [1.1131, 0, 0],
-  [0.93641, 0, -0.32492],
-  [0.71697, 0, -0.61065],
-  [0.47495, 0, -0.82272],
-  [0.16887, 0, -0.93557],
-  [-0.17036, 0, -1.03405],
-  [-0.4825, 0, -0.90933],
-  [-0.72643, 0, -0.67493],
-  [-0.91723, 0, -0.35912],
-  // ring 7
-  [-1.01713, -0.27254, 0],
-  [-0.89923, -0.26737, 0.34625],
-  [-0.68298, -0.25318, 0.65019],
-  [-0.45285, -0.25587, 0.87338],
-  [-0.17018, -0.27453, 0.97712],
-  [0.16214, -0.26155, 0.92538],
-  [0.49299, -0.27856, 0.79965],
-  [0.77865, -0.28865, 0.59158],
-  [1.00966, -0.30021, 0.31448],
-  [1.09514, -0.29344, 0],
-  [0.95347, -0.26026, -0.31448],
-  [0.74265, -0.24423, -0.59158],
-  [0.50439, -0.2556, -0.79965],
-  [0.18708, -0.27556, -0.92538],
-  [-0.16378, -0.24124, -0.97712],
-  [-0.47335, -0.23988, -0.87338],
-  [-0.72153, -0.23729, -0.65019],
-  [-0.91795, -0.25056, -0.34625],
-  // ring 8
-  [-0.94924, -0.54804, 0],
-  [-0.85185, -0.54387, 0.30882],
-  [-0.66263, -0.52855, 0.5789],
-  [-0.43771, -0.53495, 0.77455],
-  [-0.15303, -0.53594, 0.86515],
-  [0.1452, -0.50852, 0.84059],
-  [0.42505, -0.51948, 0.72545],
-  [0.68558, -0.54686, 0.53444],
-  [0.90609, -0.5785, 0.28358],
-  [1.01194, -0.58424, 0],
-  [0.92094, -0.54367, -0.28358],
-  [0.72906, -0.51741, -0.53444],
-  [0.48395, -0.52617, -0.72545],
-  [0.16633, -0.52352, -0.84059],
-  [-0.15125, -0.47607, -0.86515],
-  [-0.4239, -0.46088, -0.77455],
-  [-0.66342, -0.47083, -0.5789],
-  [-0.85924, -0.50725, -0.30882],
-  // ring 9
-  [-0.82261, -0.82261, 0],
-  [-0.75056, -0.82501, 0.25013],
-  [-0.58914, -0.81, 0.46834],
-  [-0.37793, -0.80098, 0.62607],
-  [-0.12839, -0.78352, 0.70232],
-  [0.12419, -0.75787, 0.69041],
-  [0.35842, -0.75964, 0.59868],
-  [0.57716, -0.79353, 0.4407],
-  [0.76481, -0.84068, 0.23356],
-  [0.86441, -0.86441, 0],
-  [0.8126, -0.8363, -0.23356],
-  [0.64896, -0.80207, -0.4407],
-  [0.41617, -0.78266, -0.59868],
-  [0.13949, -0.75533, -0.69041],
-  [-0.13177, -0.71355, -0.70232],
-  [-0.37023, -0.69626, -0.62607],
-  [-0.5819, -0.71919, -0.46834],
-  [-0.75077, -0.77266, -0.25013],
-  // ring 10
-  [-0.62132, -1.07615, 0],
-  [-0.57289, -1.08124, 0.17509],
-  [-0.45308, -1.06727, 0.32789],
-  [-0.28762, -1.04788, 0.43902],
-  [-0.09756, -1.02715, 0.49486],
-  [0.09615, -1.01229, 0.48995],
-  [0.2792, -1.01719, 0.42701],
-  [0.44425, -1.04647, 0.31489],
-  [0.57592, -1.08695, 0.16693],
-  [0.64222, -1.11235, 0],
-  [0.61084, -1.09895, -0.16693],
-  [0.49286, -1.06776, -0.31489],
-  [0.31446, -1.03298, -0.42701],
-  [0.10603, -0.99888, -0.48995],
-  [-0.10317, -0.97193, -0.49486],
-  [-0.29444, -0.96722, -0.43902],
-  [-0.45812, -0.9925, -0.32789],
-  [-0.5764, -1.03699, -0.17509],
-  // ring 11
-  [-0.33912, -1.2656, 0],
-  [-0.31529, -1.26802, 0.0896],
-  [-0.2532, -1.26235, 0.16804],
-  [-0.16284, -1.25285, 0.22563],
-  [-0.05597, -1.24442, 0.25548],
-  [0.05584, -1.24153, 0.25429],
-  [0.1621, -1.24712, 0.22266],
-  [0.25284, -1.26054, 0.16469],
-  [0.31736, -1.27638, 0.08744],
-  [0.34472, -1.2865, 0],
-  [0.32671, -1.28113, -0.08744],
-  [0.26626, -1.26693, -0.16469],
-  [0.17258, -1.24857, -0.22266],
-  [0.05936, -1.23175, -0.25429],
-  [-0.05888, -1.2218, -0.25548],
-  [-0.16896, -1.22239, -0.22563],
-  [-0.25923, -1.23349, -0.16804],
-  [-0.31886, -1.25033, -0.0896],
-  // the bottom pole
-  [0, -1.34327, 0],
-];
+const SQUASH = 0.58;
+const NOSE = BOW - 7.5;
+const PROFILE = pelagia.fairedProfile([
+  [-28.5, 0],
+  [-27.7, 2.1],
+  [-25, 3.2],
+  [-22, 3.5],
+  [-18.4, 7.0],
+  [-14.2, 9.0],
+  [-9, 10.6],
+  [-2.5, 11.6],
+  [4, 12],
+  [10.5, 11.7],
+  [17, 10.8],
+  [22.2, 9.5],
+  [26.4, 7.5],
+  [29, 4.9],
+  [NOSE, 0],
+]);
+const rAt = (x) => pelagia.radiusAt(PROFILE, x);
+// The Commune's facet rule, a chord of 1.5 m, asked in metres (pelagia.mjs `cut`, #919).
+const cut = pelagia.cut();
+const FACETS = cut.lathe(PROFILE, { scale: [1, SQUASH, 1] });
+/** The back's height at `(x, z)`, on the body's facets as cut. */
+const backAt = (x, z = 0) => pelagia.latheBack(rAt(x), SQUASH, FACETS, z);
 
-// The body, and the two cargo lobes slung under its flanks — the port one
-// the larger and lower, rolled 0.3 outboard; the starboard one rolled 0.24
-// the other way, each on the rule's counts (the file drew both ten by seven).
-pelagia.grownBody(root, chitin, {
-  name: 'hull',
-  facets: [18, 12],
-  buffer: HULL,
-  ...drawn([0, 0, 0], [0, 0, 0], [0.95, 0.72, 1.7]),
-});
-pelagia.cargoLobes(root, chitin, {
+pelagia.podBody(root, chitin, { profile: PROFILE, squash: SQUASH, cut });
+
+// Five growth rings, one ahead of the hold, three across the back between
+// its two lobes and one on the stock: ridges round the body, let inside
+// the skin at the beam and pressed less than it, so they stand proud of
+// the back and of the keel, where a ring is seen from above.
+const RING = { tube: 0.7, inset: 0.35 };
+pelagia.growthRings(root, ridge, {
+  stations: [22.5, 12, 1, -10.5, -20.5].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
+  squash: SQUASH * 1.15,
+  tube: RING.tube,
+  wobble: 0.05,
+  ring: { rise: 0.5 },
   cut,
+});
+
+// "Wide cargo body": the hold is a pair of lobes in the ridge finish, one
+// swelling out of each flank and carrying the outline 6 m past the pod's
+// own beam. Both stand as far off the keel and start at one station; the
+// starboard one is drawn out aft, which is the accent.
+// `[side, x, y, z, rx, ry, rz, roll]` (pelagia.mjs `cargoLobes`).
+const HOLD = { z: 10, y: -0.5, ry: 5, rz: 8, fore: 19 };
+const HOLD_P = { rx: 13 };
+const HOLD_S = { rx: 18.2 };
+pelagia.cargoLobes(root, ridge, {
   lobes: [
-    { side: 'port', ...drawn([0.62, -0.28, -0.35], [0, 0, 0.3], [0.42, 0.34, 0.85]) },
-    { side: 'starboard', ...drawn([-0.6, -0.3, -0.15], [0, 0, -0.24], [0.32, 0.26, 0.7]) },
+    ['p', HOLD.fore - HOLD_P.rx, HOLD.y, -HOLD.z, HOLD_P.rx, HOLD.ry, HOLD.rz, 0.05],
+    ['s', HOLD.fore - HOLD_S.rx, HOLD.y, HOLD.z, HOLD_S.rx, HOLD.ry * 0.96, HOLD.rz, -0.04],
   ],
-});
-
-// Five growth rings on the hull's own profile — 0.95 across and 0.72 tall
-// on a length of 1.7 — 7 % proud of it across and 14 % over, each 1.6 deep
-// along the keel, each leaned its own way off square and each tube its own
-// thickness, by the scout's own wobble.
-const profile = (z) => Math.sqrt(1 - (z / 1.7) ** 2);
-const ring = (tube, at, lean) => ({
-  tube,
-  ...drawn(at, [...lean, 0], [0.95 * 1.07 * profile(at[2]), 0.72 * 1.14 * profile(at[2]), 1.6]),
-});
-pelagia.grownRings(root, ridge, {
   cut,
-  rings: [
-    ring(0.09104, [0, -0.03, -1.25], [0.05753, 0.08]),
-    ring(0.07104, [0.0171, -0.03, -0.7], [0.09702, -0.0533]),
-    ring(0.04791, [-0.03091, -0.03, -0.15], [-0.08253, -0.00897]),
-    ring(0.09126, [0.0388, -0.03, 0.45], [-0.07575, 0.06526]),
-    ring(0.07062, [-0.03924, -0.03, 1], [0.10205, -0.07799]),
+});
+/** A hold lobe's top over the plan point `(x, z)`, on the ideal orb. */
+const holdTop = (side, x, z) => {
+  const rx = side === 's' ? HOLD_S.rx : HOLD_P.rx;
+  const ry = side === 's' ? HOLD.ry * 0.96 : HOLD.ry;
+  const sgn = side === 's' ? 1 : -1;
+  const u = (x - (HOLD.fore - rx)) / rx;
+  const v = (z - sgn * HOLD.z) / HOLD.rz;
+  return HOLD.y + ry * Math.sqrt(1 - u * u - v * v);
+};
+
+// "External intake dredge gear": the dredge fan, one plate in the ridge
+// finish across the bow and broader than the pod, its back edge square
+// to the keel and let into the nose, its two corners rounded, and its
+// front a half-oval of seven scallops to the bow; a rib in the body's own
+// skin lying along each scallop; and three feed tendrils hung from under
+// its front, trailing aft, no two alike.
+const FAN = { x: 27, y: -2.0, t: 0.7, bevel: 0.3, half: 16.3, notch: 0.9 };
+const FAN_REACH = BOW - FAN.x - FAN.bevel;
+/** A point of the fan's front: `deg` off the keel, `k` of the way out. */
+const fanAt = (deg, k = 1) => {
+  const a = (deg * Math.PI) / 180;
+  return [FAN.x + k * FAN_REACH * Math.cos(a), k * FAN.half * Math.sin(a)];
+};
+const SCALLOPS = [72, 48, 24, 0, -24, -48, -72];
+const inFrom = (deg, d) => fanAt(deg, 1 - d / FAN_REACH);
+pelagia.driveFluke(root, ridge, {
+  name: 'dredge_fan',
+  y: FAN.y,
+  t: FAN.t,
+  bevel: FAN.bevel,
+  outline: [
+    [FAN.x, FAN.half - 3.2],
+    [FAN.x + 0.6, FAN.half - 1.1],
+    ...SCALLOPS.flatMap((deg) => [
+      inFrom(deg + 12, FAN.notch),
+      fanAt(deg + 6, 0.995),
+      fanAt(deg),
+      fanAt(deg - 6, 0.995),
+    ]),
+    inFrom(-84, FAN.notch),
+    [FAN.x + 0.6, -(FAN.half - 1.1)],
+    [FAN.x, -(FAN.half - 3.2)],
   ],
 });
-
-// "External intake dredge gear": the scoop under the jaw, a crescent 1.24
-// across extruded 0.55 forward; seven baleen plates raked 0.35 across its
-// mouth, the middle one the tallest and each rolled 0.045 further than the
-// last; and three feed tendrils hanging from it, exported in the file's
-// order — the starboard one first, then the middle, then the port — under
-// their right names (see the header).
-pelagia.intakeScoop(root, ridge, {
-  halfWidth: 0.62,
-  outer: 0.34,
-  inner: 0.12,
-  depth: 0.55,
-  ...drawn([0, -0.32, 1.15]),
+// `[deg, half-length, half-width]`: a rib lying along its scallop and
+// ending 0.6 m inside its tip, each its own.
+const RIBS = [
+  [72, 2.3, 0.5],
+  [48, 2.7, 0.6],
+  [24, 3.0, 0.66],
+  [0, 3.2, 0.7],
+  [-24, 2.9, 0.62],
+  [-48, 2.6, 0.56],
+  [-72, 2.2, 0.48],
+];
+RIBS.forEach(([deg, half, w], i) => {
+  const [tx, tz] = fanAt(deg);
+  const len = Math.hypot(tx - FAN.x, tz);
+  const k = (len - 0.6 - half) / len;
+  const yaw = Math.atan2(tz, tx - FAN.x);
+  pelagia.lobe(root, chitin, {
+    name: `fan_rib_${i + 1}`,
+    cut,
+    at: [FAN.x + k * (tx - FAN.x), FAN.y + FAN.t / 2 + 0.05, k * tz],
+    rot: [0, -yaw, 0],
+    scale: [half, 0.55, w],
+  });
 });
-pelagia.baleen(root, ridge, {
-  rank: {
-    count: 7,
-    pitch: 0.15,
-    at: [0, -0.28, 1.5],
-    t: 0.045,
-    h: 0.3,
-    taper: 0.015,
-    d: 0.34,
-    rake: -0.35,
-    splay: 0.045,
-  },
-});
+const hang = (deg) => {
+  const [x, z] = inFrom(deg, FAN.notch + 0.3);
+  return [x, FAN.y - FAN.t / 2 + 0.1, z];
+};
 pelagia.tendrils(root, ridge, {
   cut,
   tendrils: [
-    { name: 'starboard', x: -0.5, droop: 0.45, phase: 0.4, length: 0.495 },
-    { name: 'mid', x: 0.05, droop: 0.55, phase: 1.9, length: 0.605 },
-    { name: 'port', x: 0.52, droop: 0.4, phase: 3.1, length: 0.44 },
+    ['starboard', hang(36), 4, 0.34, 0.5],
+    ['mid', hang(-12), 5, 0.38, 0.55],
+    ['port', hang(-60), 3.5, 0.3, 0.45],
   ],
 });
 
-// The membranes: the dorsal blade standing on the back, and the two
-// paddles, each its own size, raked forward and down off the belly — the
-// starboard one's node written as the file decomposes it.
-pelagia.membranes(root, membrane, {
-  thickness: 0.035,
-  fins: [
-    {
-      name: 'dorsal_blade',
-      span: 0.9,
-      depth: 0.4,
-      ...drawn([0.03, 0.62, 0.35], [0.2, Math.PI / 2, 0]),
-    },
-    {
-      name: 'paddle_port',
-      span: 1.15,
-      depth: 0.5,
-      ...drawn([0.85, -0.2, 0.35], [-1.3, 0.7, -0.15]),
-    },
-    {
-      name: 'paddle_starboard',
-      span: 0.95,
-      depth: 0.42,
-      ...drawn([-0.82, -0.26, 0.25], [Math.PI - 1.75, 0.7, 0.15 - Math.PI]),
-    },
+// The drive: one round paddle lying flat off the stock, no fork and no
+// points, the starboard side a little the fuller.
+const PADDLE = { y: 0, t: 0.5, bevel: 0.2 };
+pelagia.driveFluke(root, membrane, {
+  name: 'drive_paddle',
+  y: PADDLE.y,
+  t: PADDLE.t,
+  bevel: PADDLE.bevel,
+  outline: [
+    [-26.4, 1.9],
+    [-29.5, 5.6],
+    [-32, 7.5],
+    [-34.5, 7.8],
+    [-36.4, 6.4],
+    [STERN + PADDLE.bevel, 3.4],
+    [STERN + PADDLE.bevel, -3.2],
+    [-36.3, -6.2],
+    [-34.4, -7.5],
+    [-31.9, -7.2],
+    [-29.4, -5.3],
+    [-26.6, -1.9],
   ],
 });
 
-// The tail: a peduncle leaned 0.1 off the keel line, and the two flukes
-// standing off it — the lower one carrying its reflection in its node.
-pelagia.stalk(root, chitin, {
-  radii: [0.16, 0.3],
-  length: 0.75,
-  cut,
-  ...drawn([0.02, 0, -1.85], [Math.PI / 2 + 0.1, 0, 0]),
-});
-pelagia.membranes(root, membrane, {
-  thickness: 0.035,
-  fins: [
-    {
-      name: 'tail_fluke_upper',
-      span: 0.75,
-      depth: 0.34,
-      ...drawn([0, 0.04, -2.15], [0.5, Math.PI / 2, 0]),
-    },
-    {
-      name: 'tail_fluke_lower',
-      span: 0.6,
-      depth: 0.3,
-      ...drawn([0.02, -0.02, -2.17], [Math.PI - 0.5, Math.PI / 2, 0], [-1, 1, 1]),
-    },
-  ],
-});
-
-// "Dim at rest": a bud on the brow, one on each shoulder at different
-// heights, one on the port cargo lobe's outboard equator — the hold's own
-// mark, on the one line of the hold the hull does not overhang — and one
-// at the tail (#890; see the header).
+// "Dim at rest — running lights or marks along the hull": five buds, no
+// two answering across the keel — one on the back ahead of the hold, one
+// on each hold lobe, one on the back between them and one on the stock.
+const FLANK_P = [9, -11];
+const FLANK_S = [-7, 11.5];
 pelagia.lightBuds(root, light, {
   cut,
   buds: [
-    ['brow_light', 0.05, { ...drawn([0, 0.55, 1.35]), on: 'hull' }],
-    ['flank_light_port', 0.04, drawn([0.8, 0.53, 0.1])],
-    ['flank_light_starboard', 0.04, drawn([-0.75, 0.5, 0.05])],
-    ['cargo_light', 0.04, drawn([1.04, -0.23, -0.35])],
-    ['tail_light', 0.035, drawn([0, 0.1, -2.35])],
+    ['brow_light', 0.8, { at: [25.5, backAt(25.5), 0], on: 'pod_body' }],
+    [
+      'flank_light_port',
+      0.65,
+      { at: [FLANK_P[0], holdTop('p', ...FLANK_P) - 0.1, FLANK_P[1]], on: 'cargo_lobe_p' },
+    ],
+    [
+      'flank_light_starboard',
+      0.6,
+      { at: [FLANK_S[0], holdTop('s', ...FLANK_S) - 0.1, FLANK_S[1]], on: 'cargo_lobe_s' },
+    ],
+    ['cargo_light', 0.65, { at: [5.5, backAt(5.5, -1.6), -1.6], on: 'pod_body' }],
+    ['tail_light', 0.55, { at: [-23.5, backAt(-23.5), 0], on: 'pod_body' }],
   ],
 });
 
-// The export's two point lights, unnamed, one forward and one aft.
-pelagia.glow(root, { intensity: 0.9, range: 2.6, at: drawn([0, 0.5, 0.9]).at });
-pelagia.glow(root, { intensity: 0.5, range: 2.2, at: drawn([0, 0.1, -1.9]).at });
-
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'harvester-pelagia.glb');

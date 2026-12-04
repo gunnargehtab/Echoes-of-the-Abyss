@@ -1,158 +1,241 @@
 /**
  * The Cruiser, the Commune's — 130 m (docs/units.md; the Cruiser block of
- * docs/asset-prompts-3d.md Block 3, read with the Pelagia FACTION block).
+ * docs/asset-prompts-3d.md Block 3, read with the Commune's FACTION block
+ * and docs/factions.md "Silhouette law").
  *
  * "Heavy fleet anchor and command vessel (SIG 55 sustained with systems
  * live). Large layered hull, prominent sensor arrays and fixed hydrophone
  * masts; sustained glow from vents, sensor arrays and lit ports — this is a
- * loud ship and it looks it" — said the Commune's way: the Corvette's
- * swimming thing grown to a whale, and lit like one. A pod of a hull pushed
- * out of round as it grew; a keel lobe under the stern and a jaw pouch under
- * the bow; six growth rings leaned each its own way, every one with a lit
- * vein riding its crest; four lit veins the length of the flanks, two high
- * and two low, each waving its own way; four crests of ridge down the back;
- * three lit hydrophone frills at the bow, two to port and one to starboard;
- * two hydrophone masts raked aft off the back to a bud each; three seed
- * launchers rolled out from the flanks, two to port and one to starboard,
- * with five, four and five seeds; two pectorals of different sizes, a dorsal
- * blade, a peduncle and two tail flukes; and seven buds of biolight — bow,
- * two a flank, the crest, the tail — with three points of glow inside. Six
- * lit rings, four veins, three frills, two mast tips and seven buds: the
- * loudest resting light in the navy, and it is all veins.
+ * loud ship and it looks it" — said the Commune's way: "in plan, one smooth
+ * body … a few large fins or leaves trailing aft with open water between
+ * them and the body; no bristled edge; symmetric as a fish is, paired fins
+ * at one station with one of the pair the larger", and "where a Block 3
+ * kind asks for segments, the Commune draws them as growth rings inside a
+ * smooth outline, in value, not in the outline."
  *
- * A port of the approved export (docs/concept-art/models/cruiser-pelagia.glb
- * at 3e15409), part for part in its order, every number the export's own,
- * read off its nodes and its buffers with tools/hull-models/parts.mjs.
- * Every part comes from `factions/pelagia.mjs`: the hull is a table
- * (`grownBody`; its two orphan pole vertices carry the exporter's stand-in
- * normal in this frame rather than the export's, and nothing renders from
- * them); the launchers, the veins and the masts are each one rule
- * recovered from the file — the seed rule reproduces all fourteen seed
- * nodes to the double, the vein rule all eighty-four stations and the mast
- * rule all fourteen to the float — and the rest the scout's builders at the
- * Cruiser's numbers. Nothing here is a shape decision; where the export is
- * odd the script is odd with it:
+ * Accent: the starboard fin, `pectoral_s` — the larger of the pair.
  *
- * - The `_port` parts sit at the export's +x, which is the kit's -z once the
- *   file is turned onto its length, and -z is port (#642), so the names are
- *   right and stay.
- * - `tail_fluke_lower` carries a reflection in its node, written as the file
- *   decomposes it; the starboard frill's and pectoral's nodes are written as
- *   the file decomposes them.
- * - The export carries three `KHR_lights_punctual` point lights as its last
- *   three nodes, unnamed; they are kept (`glow`). No map can see them.
+ * Built rather than ported (#2028, off #2023). Until then this file was a
+ * port of the approved export — a displaced pod caged in six lit rings and
+ * four lit veins, with a keel lobe, a jaw pouch, four crests, two masts,
+ * three launchers rolled out from the flanks, five membranes and a
+ * peduncle — and the law's measure read its mirror at 0.849 under a band
+ * of 0.85 and its nearest plan as the Directorate's Harvester at 0.72.
+ * Every number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
+ * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
+ * leaf's nose is on the bow at +65 and the tail whip's point on the stern
+ * at −65, 79.1 m across the fins' margins, 16.2 m from the keel to the
+ * crown, 18.3 m to the top of the launchers' sheaths on it, 18.8 m to the
+ * top of their seeds and 24.8 m to the lit tip of the main mast. 52 parts,
+ * 12,312 triangles, seven materials: `chitin_hull`, `growth_ridge`,
+ * `spore_pod`,
+ * `algae_membrane`, `sensor_frill_lit` at its 0.9, and `bio_light` twice,
+ * at the 1.6 and 1.5 the export burned its buds and its veins at.
  *
- * THE SCALE is the one hulls/light-scout-pelagia.mjs states for all six
- * shared kinds: drawn along Z, hull axis at y = 0; built here metre-true at
- * 130 m along +X, centred on its length. `DRAWN` is the export's length as
- * intake measures it — three's `Box3` over the parts' own boxes — which
- * the raked tail flukes' boxes overhang astern: tip to tip the vertices
- * span 7.2881 units, the nose to the upper fluke's trailing tip, and the
- * flukes' boxes make the measure 7.4140, 1.7 % more. Until #894 the bow
- * light hung 2.34 m ahead of the nose and was the forward extreme, at
- * 7.5452; seated on the nose it is not, so the hull itself fills its
- * 130 m and is 1.8 % larger on the chart than the approved bake drew it.
- * `DATUM` is 0.
+ * THE PLAN FEATURE THE OTHER TWO LACK (docs/factions.md, rule 3): one
+ * prong on the keel, the tail whip — no fluke, no fork, and no open water
+ * on the keel astern. The Light Scout's stern forks to two points and the
+ * Corvette's closes in one round.
  *
- * LIGHT PLACEMENT (#890, the light axis of #540). The light audit named
- * seven lamps as showing under a cell from above. The block's one band
- * lights "vents, sensor arrays and lit ports", which is every one of
- * them, so all seven stay lit at their names, materials and counts and
- * move onto an upward face:
+ * WHAT IT IS, from the bow:
  *
- * - `vein_ring_1`, `_2`, `_4`, `_5` (and `_3`, `_6` with them, one rule
- *   for the series): the vein riding each ring is now scaled to the
- *   ridge's own envelope over the crown — its major radius times 1 + the
- *   ridge's tube, so the thread sits half in the crest and stands 2 %
- *   proud of it — and to that envelope less its own 2 % tube across the
- *   beam, so its outer edge there is the ridge's own and the plan outline
- *   holds. The file's veins were 10 % and 17 % proud of the hull where
- *   the ridges are 6 % and 12 % plus a tube of 6 to 10 %, so the four
- *   thick ridges swallowed theirs at the crown.
- * - `hydrophone_frill_starboard`: hung rising at 0.45 where the file hung
- *   it drooping at −0.45 (the same node written plainly, roll flipped),
- *   so its tip stands out of the hull's bow as its two port fellows do at
- *   0.5 and 0.2. Its size and station are the file's.
- * - `flank_light_port_fwd`: (0.95, 0.3, 1) → (1.05, 0.06, 1.08) — a
- *   hair ahead of the file's own station, brought out to the beam's
- *   edge, which the skin does not overhang, and down below the port
- *   flank vein, which at that station rides the beam's shoulder at y
- *   0.25 with the file's bud buried 0.08 inboard of it. Bare skin: clear
- *   of the vein by 3 m, of the forward launcher's tip by 2 m, and of the
- *   fifth ring, whose yaw carries its tube out to z 1.015 at the port
- *   beam, by 0.3 m — at the file's z 1 the bud's after side was in that
- *   tube. The after pair sit at the beam's edge the same way and stay.
- * - `flank_light_starboard_fwd`: (−0.95, 0.25, 0.6) → (−0.82, 0.6, 0.5) —
- *   up the flank to the shoulder and sunk 0.03 into bare skin there, in
- *   the bay between the fourth and fifth rings; the beam's edge at its
- *   own station is under the fifth ring's lean.
- *   The forward pair keep the file's stagger, port 0.58 ahead of
- *   starboard (10 m) where the file had 0.4 (6.9 m), and its two heights,
- *   so in plan they read as two lights grown each its own way and not as
- *   a pair. (The first cut
- *   put the port one at 0.85, on the fifth ring's crossing beside the
- *   second frill, where it baked as a knot on the ring, then at 0.45 in
- *   the same bay as the starboard one, 0.86 m from mirroring it; review
- *   notes, rounds 1 and 2.)
+ * - **One body, the leaf**: a lathe through twelve knots faired on a
+ *   monotone cubic (`fairedProfile`), pressed to 0.32 of its beam in
+ *   height, 107 m from the nose at +65 to its own tail point at −42, 40 m
+ *   across and 12.8 m deep where it is widest at x = +8, and closed to a
+ *   point at both ends.
+ * - **Three growth layers on its back**, `mantle_1..3`: the same leaf
+ *   drawn at 0.89, 0.73 and 0.58 of its size with its nose at x = +59.5,
+ *   +51 and +43, ridge and chitin turn about (`mantle`, `leafOn`). Each is
+ *   sized so that its two tips stand at one height on the keel line of
+ *   the layer under it and sunk 0.1 m below that, so it rises out of the
+ *   back in a pointed leaf at the bow and at the stern alike. From above
+ *   they are 95.4, 77.9 and 61.7 m long and 35.7, 29.1 and 23 m across,
+ *   wholly inside the outline, and each stands 0.9, 1.3 and 1.2 m over
+ *   the one under it at the most: the "large layered hull" is three steps
+ *   in value and height, and none in the plan.
+ * - **Three lit veins**, `vein_ring_1..3`: a tube of 0.32 m swept round
+ *   the closed curve where each layer rises out of the one under it, its
+ *   centre 0.1 m over that crossing — 95 m long and 34 m across, 78 m and
+ *   28 m, 62 m and 23 m, about 3 m of back between one and the next
+ *   abeam and 8 to 9 m on the keel. These are the block's vents: where a
+ *   layer grew, it is still lit.
+ * - **Three lit hydrophone frills on the brow**, the "prominent sensor
+ *   arrays": leaves of `sensor_frill_lit` 16.1, 16.2 and 17.2 m from root
+ *   to tip (12 to 13 % of the length, under the 15 % of a large part) and
+ *   4.8 to 5.2 m across, rooted on the first layer and stood 0.55 to
+ *   0.6 rad up off it, tips aft and outboard, 7.4 to 8.8 m over the axis.
+ *   Two to port, rooted at x = +53 and +36, 17 m apart, and one to
+ *   starboard at +46. All three lie inside the outline from above.
+ * - **One pair of large fins at the widest station**, x = +8 (`finPair`,
+ *   `leafFin`): each rooted 1.2 m inside the flank and 1.4 m under the
+ *   axis, dipped 0.06 rad, its tip aft at x = −30. The starboard leaf runs
+ *   42.1 m from root to tip, 13 m across its blade and 2.8 m across its
+ *   stalk, and reaches 40.6 m off the keel; the port one is the same leaf
+ *   at 0.9 of it — 37.9 m, 11.7 m and 2.5 m, to 38.4 m off the keel and
+ *   x = −26.2. Each carries a ridge midrib.
+ * - **The three torpedo hardpoints on the crown**, seed launchers in the
+ *   export's count and seeds (`seedLauncher`), all inside the innermost
+ *   vein: `launcher_port_fwd` at x = +22 with five seeds, its sheath
+ *   13.6 m long; `launcher_starboard` at +9 with five, 13.06 m;
+ *   `launcher_port_aft` at −4 with four, 11.42 m. Each lies along the
+ *   skin under it, 5 to 5.6 m off the keel and rolled 0.2 rad outboard,
+ *   its sheath standing 2.9, 2.7 and 2.4 m over the crown. No sheath
+ *   touches a vein.
+ * - **Two hydrophone masts standing on the crown**, the block's "fixed
+ *   hydrophone masts" (`hydrophoneMast`): jointed ridge stalks on the keel
+ *   line of the innermost layer, fore and aft of the launchers, each
+ *   raked a little aft with a flared foot sunk 0.8 m into the crown.
+ *   `hydrophone_mast_main` stands at x = −12, 2.3 m aft of the after
+ *   launcher's sheath: 10 m along its stalk, raked 0.14 rad, so its top
+ *   is 9.9 m over the crown under its foot and 1.4 m aft of it; a
+ *   seven-sided stalk, 1.9 m across over its foot and 0.8 m at its top
+ *   athwartships, 1.8 and 0.8 m fore and aft. `hydrophone_mast_fore`
+ *   stands at x = +34, 5.2 m ahead of the forward launcher's sheath:
+ *   7.5 m, raked 0.1 rad, its top 7.5 m over the crown and 0.75 m aft; a
+ *   six-sided stalk, 1.3 and 0.6 m across athwartships, 1.5 and 0.7 m
+ *   fore and aft. Each carries two lit joints at 0.4 and 0.72 of its
+ *   height, beads of `sensor_frill_lit` with their poles on the stalk's
+ *   axis, so each is round about the stalk: 2.25 and 1.68 m across
+ *   athwartships on the main mast and 2.24 and 1.67 m fore and aft, 1.81
+ *   and 1.37 m by 1.78 and 1.35 m on the fore. Each has a lit bud on its
+ *   top, the hydrophone, of 0.7 and 0.6 m radius, the main mast's
+ *   reaching 10.6 m over the crown under its foot. They are the tallest
+ *   things on the hull, three and a half and two and a half times the
+ *   tallest launcher sheath's height over the crown, and from above each is a
+ *   mark under 4 m long on the keel line, inside the innermost vein.
+ * - **One tail whip on the keel**, `tail_whip`: the leaf's own stalk drawn
+ *   out astern (`twinedWhip`), a seven-sided lathe pressed to 0.6 of its
+ *   beam and cut with a vertex on its crown, so it is the same either
+ *   side of the keel; rooted inside the leaf and clear of it from
+ *   x = −40.7, 3.3 m across there as cut and tapering through 24.3 m to a
+ *   point on the stern. Two strands of it are grown twined round it,
+ *   `whip_strand_1` and `_2`: ridge tubes 0.68 m thick wound round the
+ *   stalk a half turn apart from x = −39.5, the first two and a quarter
+ *   turns to −63 and the second one and a half to −54.5, each ending in a
+ *   lit bud on the stalk's crown, the hull's stern lights. With the
+ *   strands the prong is 4.2 m across at its root. The whip is the
+ *   leaf's stalk and carries no sensor.
+ * - **Eight more buds**, below.
  *
- * LAMPS THAT FLOAT (#894, from #890's review). Four of the seven buds
- * touched nothing: `bow_light` hung 2.34 m ahead of the nose, `crest_light`
- * 0.95 m over the second crest, `tail_light` 1.04 m from the upper fluke in
- * the fork of the tail, `flank_light_port_aft` 0.22 m off the flank. Each
- * grows from what it hung beside now, seated on it from its own station
- * and sunk half its radius (`lightBuds` `on`, kit.mjs `seat`): the bow
- * and the after port bud on the skin, the crest bud straddling the second
- * crest's edge, and the tail bud on the peduncle's aft crown a hair to
- * starboard of the fluke's root — the Corvette's answer for its tail
- * light (#890) — seeded over the crown at (−0.06, 0.5, −3.4) rather than
- * from its own spot, where the nearest skin is the upper fluke's underside
- * and the bud would have seated there facing down; which is why `diff.mjs`
- * lists it at 5.8 m and the other three at their gaps. Same names, radii
- * and material; the audit names no lamp on this hull as hidden or
- * floating. The bow light was the hull's forward extreme, so its move
- * changes the scale (THE SCALE above).
+ * THE PLAN, as `node tools/hull-models/plans.mjs cruiser` read the baked
+ * map on 3 December 2026: mirror 0.95; no waist; no forked reach; one part
+ * a side standing 4 m clear, 21.8 m to port and 24.7 m to starboard;
+ * nearest plan the Commune's Runner at 0.66, its nearest kin; nearest
+ * size class the Corvette at 0.52; the nearest of another navy's is the
+ * Knights' Thurible at 0.64. The Runner is a 14 m craft and no sibling:
+ * the Commune's other broad hulls are the Acolyte, the Verger and the
+ * Harvester, all at 0.59. That was the reading until #2028's third
+ * instalment rebuilt the Abyssal Submersible on this skeleton: it is
+ * this hull's nearest plan now, at 0.80, and
+ * hulls/abyssal-submersible-pelagia.mjs says what tells the two apart.
+ * The Runner is still at 0.66 and the other three at 0.59, the Verger
+ * and the Harvester rebuilt since and the Acolyte still a pod with a
+ * waist. What
+ * the measure asks of the shape is in pelagia.mjs, over the builders: a
+ * stalk under 3.9 m here (3 % of the length).
  *
- * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
- * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked at this
- * file's scale for each part as its node presses it, and the pass re-cut
- * what was off it: the keel lobe and the jaw pouch sixteen round and
- * sixteen down at 22.4 and 13.8 m, where the export had ten by seven and
- * nine by six; the six growth rings sixteen round at 14.7–21.4 m, where
- * they were twenty-four, on tubes of seven, ten and thirteen at 1.7–3.0 m,
- * where they were five, and the six veins riding them sixteen round at the
- * same radii, where they were twenty-six, on tubes of five as before; the
- * three launcher sheaths sixteen by sixteen at 8.8–10.6 m, where they were
- * eight by six, and their fourteen seeds seven to nine round by four or five
- * down at 1.7–2.4 m, where they were seven by five; the peduncle sixteen at
- * 7.4 m, where it was eight; the two mast tips and the seven light buds five
- * by three at 0.61–0.91 m, where they were eight by six. The flank veins and
- * the masts keep their five. The hull's table stays the export's 20 × 13,
- * and the measure names both its rings — twenty and twenty-six a turn at
- * 51–52 m — as Block 2c says it will. At sixteen the third ring's crest
- * passes 0.016 m under the port flank vein it touched at twenty-four, and
- * the keel lobe's fuller round meets the fourth ring. 60 parts and 9,290
- * triangles become 60 and 9,368.
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **Layers as nested leaves**, three, each a smaller copy of the body
+ *   seated on the one under it, so the veins run round the leaf's margin
+ *   like a shell's growth lines and the crown is one broad field.
+ * - **The vents are the veins.** The block lights "vents, sensor arrays
+ *   and lit ports"; nothing grown has a grille, and a growth line that
+ *   still glows is the Commune's own.
+ * - **The stern is one whip.** Two fronds forking astern were the Light
+ *   Scout's swallow tail at another proportion, so the stern is one prong
+ *   on the keel: the leaf's own stalk, with two strands of it twined
+ *   round it as dressing and a stern light on each strand's end. The
+ *   whip is a large part by the law's count, 19 % of the length, which
+ *   with the two fins makes three of the four it allows.
+ * - **The masts stand on the crown, two, on the keel line.** A mast
+ *   stands and "fixed" is not towed, so they are upright stalks and not
+ *   lines astern. From above an upright stalk is a mark inside the
+ *   outline: it is no fin, leaf or frond, costs none of the four large
+ *   parts, and leaves rule 3's stern alone. Two for the block's plural,
+ *   fore and aft of the launchers and the after one the taller by a
+ *   third, since grown things do not come in matched pairs; on the keel
+ *   line, so the plan's mirror reads as it did. Jointed like a reed and
+ *   lit at each joint and at the top, so that a camera looking down at
+ *   55° sees a line of three lights standing off the back: an unlit ridge
+ *   stalk against the dark crown was a thin shadow there.
+ * - **Ten metres and seven and a half, not taller.** They stood 14.5 and
+ *   10.5 m at first, and everything under "what the masts cost" was
+ *   nearly twice what it is. At 10 and 7.5 m they still read as masts on
+ *   the lit table from the side and the quarters; from the conn camera's
+ *   55° the fore one is short, three lights and little stalk between
+ *   them. The stalks were slimmed by a sixth with them, so a shorter mast
+ *   is not a stump, and each joint is wider than the bud over it, so
+ *   that all six lights show from straight above, where gate 3 measures.
+ * - **What the masts cost**, each measured against this hull without
+ *   them. The model's box is 24.8 m from keel to mast tip where it was
+ *   19.1 m, and three readers measure by that box.
+ *   The sprite's relight spreads its relief over the map's own height
+ *   range (packages/frontend/src/game/bake.ts): that range is 25.3 m
+ *   where it was 19.1 m, so the hull lies lower in it. The mean slope the
+ *   light reads on the baked map is about three quarters of what it was
+ *   (0.78 over the whole plan, 0.80 over its pixels that are not flat),
+ *   which is how much softer the layers' steps are, and the mean of the
+ *   rim wash term, 0.55 (1 − h)³, is 0.122 where it was 0.074. (At
+ *   14.5 m: 29.8 m, about two thirds and 0.157.)
+ *   The conn view centres a hull on its box (rosterModels.ts
+ *   `normalise`), so the body hangs 2.8 m lower against the hull's own
+ *   point than it did (5.2 m at 14.5 m).
+ *   The bow lamp and the two floods hang a quarter of the beam under
+ *   that point (searchlights.ts `bow`, `flood`), which was 10.2 m under
+ *   the keel and is 7.3 m (5.0 m at 14.5 m). The mast lamp stands over
+ *   the box's top (`mast`), so over the mast's tip: 5.8 m higher over the
+ *   keel than it stood (10.5 m at 14.5 m).
+ * - **Three frills, two to port**: under the three a flank at which the
+ *   law reads a rank, each a small part, and all inside the outline.
+ * - **The launchers are on the crown, and smaller**: sheaths 13.6, 13.06
+ *   and 11.42 m long, 10.5, 10.0 and 8.8 % of the length, where the
+ *   export's were about 18 to 21.5 m and rolled out from the flanks. A
+ *   sheath is 6.4 m across and the bands between the veins are 3 m, so
+ *   the crown is where one lies without crossing a vein. Their names and
+ *   the frills' are the export's.
+ * - **Starboard the larger, by a ninth**, the smaller drawn inside the
+ *   larger's mirror image (`finPair`).
+ * - **What went.** The keel lobe, the jaw pouch, the four crests, the
+ *   dorsal blade, the peduncle and the two flukes; the six lit rings and
+ *   four flank veins, which the three vein rings stand in for; the tail
+ *   light, which the two strands' ends stand in for; the three point lights
+ *   the export carried inside the hull, which no map and no audit ever
+ *   saw.
+ *
+ * THE LIGHT. SIG 55 is the glow table's last band, "sustained glow from
+ * vents, sensor arrays and lit ports": the three vein rings at 1.5; the
+ * three frills and the masts' four joints at 0.9; and twelve buds at 1.6
+ * — `bow_light` on the nose, seven lit ports midway between the first
+ * vein and the body's edge, each a bud of 0.6 m radius, four to port at
+ * x = +44, +14, −6 and −26 and three to starboard at +22, +4 and −17, no
+ * two answering across the keel, one on each whip strand's end and one
+ * on each mast's top. A bud on the hull or the whip is seated on the
+ * part under it with its centre half its radius over the skin
+ * (`lightBuds` `on`); a mast's is centred on its stalk's top. The audit
+ * reads 412.2 m² facing up from 22 lit parts and names none; the bake
+ * reads a raw E of 94.34 against a target of 22.88 and applies ×0.242.
+ *
+ * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `pectoral_p`,
+ * `hydrophone_frill_port_*`, `launcher_port_*` and `lit_port_p*` are at
+ * −z. The masts and the whip are on the keel.
+ *
+ * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list.
  */
-import { THREE, drawn, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
 
 const L = 130;
-const DRAWN = 7.414;
-const DATUM = 0;
-// The Commune's facet rule at this file's scale (pelagia.mjs `cut`, #919):
-// the builders are handed the export's units and the rule is a chord in
-// metres.
-const cut = pelagia.cut(L / DRAWN);
+const BOW = L / 2;
+const STERN = -L / 2;
+// The Commune's facet rule, a chord of 1.5 m, asked in metres (pelagia.mjs `cut`, #919).
+const cut = pelagia.cut();
 
-// The navy's ink (#888). The export carried the r184 pass's glossier
-// finish — chitin at 0.2 metal and 0.28 rough, the ridge #14332A at 0.12
-// and 0.45, the membrane two-sided at 0.15 and 0.32, the lamp on the token
-// as its own base — and `ink` in factions/pelagia.mjs says where each
-// went. The strengths are this file's own: 1.6 on the buds, 1.5 on the lit
-// rings and flank veins, 0.9 on the hydrophone frills. The rings and veins
-// are `bio_light` since #891 — the export's `bio_vein_lit` was the same
-// light on a #2A4A20 base, a green where a lamp base is near-black — so
-// this file carries `bio_light` at two loudnesses (the module's header).
 const chitin = pelagia.ink.chitinHull();
 const ridge = pelagia.ink.growthRidge();
 const spore = pelagia.ink.sporePod();
@@ -164,534 +247,184 @@ const frill = pelagia.ink.sensorFrillLit(0.9);
 const root = new THREE.Group();
 root.name = 'cruiser';
 
-/** The hull's scale by its node: 1.05 across, 0.85 tall, 2.9 long. */
-const HULL_SCALE = [1.05, 0.85, 2.9];
-
 /**
- * The hull's orb, radius 1, as the export left it: a 20 × 13 sphere pushed
- * out of round point by point, then squashed to the scale above by its
- * node. The top pole, twelve rings from the top down at φ = 0° to 342°, the
- * bottom pole.
+ * The leaf's knots, `[x, r]` stern first: broad, widest forward of
+ * amidships, and drawn in to a point at both ends. The body is this leaf
+ * and every growth layer on it is this leaf again, smaller.
  */
-const HULL = [
-  // the top pole
-  [0, 0.99483, 0],
-  // ring 1
-  [-0.23122, 0.9696, 0],
-  [-0.22496, 1.0002, 0.07463],
-  [-0.19366, 1.01908, 0.14177],
-  [-0.14124, 1.02779, 0.19472],
-  [-0.07421, 1.02998, 0.22829],
-  [0, 1.029, 0.23932],
-  [0.07401, 1.02725, 0.22691],
-  [0.14091, 1.02544, 0.1925],
-  [0.19413, 1.02153, 0.13957],
-  [0.22738, 1.01095, 0.07328],
-  [0.23601, 0.98968, 0],
-  [0.21903, 0.95691, -0.07328],
-  [0.18117, 0.92233, -0.13957],
-  [0.12821, 0.89194, -0.1925],
-  [0.066, 0.8692, -0.22691],
-  [0, 0.85596, -0.23932],
-  [-0.06486, 0.85424, -0.22829],
-  [-0.12452, 0.86623, -0.19472],
-  [-0.1753, 0.89246, -0.14177],
-  [-0.21276, 0.92952, -0.07463],
-  // ring 2
-  [-0.46072, 0.90729, 0],
-  [-0.45492, 0.95659, 0.14617],
-  [-0.39004, 0.97424, 0.27743],
-  [-0.28269, 0.97728, 0.3804],
-  [-0.14782, 0.9741, 0.44481],
-  [0, 0.96502, 0.46472],
-  [0.14498, 0.95541, 0.43915],
-  [0.27605, 0.95431, 0.37154],
-  [0.38575, 0.96353, 0.26889],
-  [0.46032, 0.96792, 0.14104],
-  [0.47878, 0.94285, 0],
-  [0.43568, 0.88575, -0.14104],
-  [0.35428, 0.83168, -0.26889],
-  [0.24951, 0.79468, -0.37154],
-  [0.12792, 0.76802, -0.43915],
-  [0, 0.74434, -0.46472],
-  [-0.12124, 0.72791, -0.44481],
-  [-0.2294, 0.73064, -0.3804],
-  [-0.32542, 0.76393, -0.27743],
-  [-0.40807, 0.82961, -0.14617],
-  // ring 3
-  [-0.67817, 0.79118, 0],
-  [-0.66956, 0.83858, 0.2102],
-  [-0.56842, 0.84625, 0.39886],
-  [-0.41594, 0.85467, 0.54639],
-  [-0.22027, 0.85988, 0.63733],
-  [0, 0.84586, 0.66312],
-  [0.21144, 0.82543, 0.62401],
-  [0.39921, 0.82029, 0.52657],
-  [0.56142, 0.83583, 0.38069],
-  [0.68391, 0.85655, 0.19963],
-  [0.71493, 0.83407, 0],
-  [0.63869, 0.76282, -0.19963],
-  [0.52172, 0.71386, -0.38069],
-  [0.37833, 0.69897, -0.52657],
-  [0.19725, 0.6857, -0.62401],
-  [0, 0.65527, -0.66312],
-  [-0.17938, 0.62357, -0.63733],
-  [-0.3315, 0.61244, -0.54639],
-  [-0.46246, 0.63277, -0.39886],
-  [-0.5851, 0.6988, -0.2102],
-  // ring 4
-  [-0.85833, 0.61235, 0],
-  [-0.83337, 0.64066, 0.26255],
-  [-0.69541, 0.63463, 0.49846],
-  [-0.51686, 0.64801, 0.68307],
-  [-0.28088, 0.66605, 0.7955],
-  [0, 0.65307, 0.82298],
-  [0.26565, 0.62994, 0.76991],
-  [0.50456, 0.63259, 0.64854],
-  [0.71122, 0.64906, 0.46902],
-  [0.87569, 0.67319, 0.24608],
-  [0.91496, 0.65274, 0],
-  [0.80014, 0.58037, -0.24608],
-  [0.66286, 0.54771, -0.46902],
-  [0.49765, 0.55417, -0.64854],
-  [0.2646, 0.55483, -0.76991],
-  [0, 0.5212, -0.82298],
-  [-0.23199, 0.48646, -0.7955],
-  [-0.43291, 0.48208, -0.68307],
-  [-0.59397, 0.49079, -0.49846],
-  [-0.73654, 0.53424, -0.26255],
-  // ring 5
-  [-0.97432, 0.38191, 0],
-  [-0.92026, 0.3896, 0.29967],
-  [-0.74413, 0.37324, 0.56949],
-  [-0.55327, 0.37957, 0.78187],
-  [-0.31221, 0.40355, 0.91172],
-  [0, 0.40619, 0.93502],
-  [0.30186, 0.39017, 0.86678],
-  [0.58394, 0.40061, 0.73102],
-  [0.81739, 0.40998, 0.52968],
-  [1.00784, 0.42668, 0.2782],
-  [1.04741, 0.41056, 0],
-  [0.89573, 0.35524, -0.2782],
-  [0.74937, 0.33742, -0.52968],
-  [0.57182, 0.34704, -0.73102],
-  [0.31086, 0.35594, -0.86678],
-  [0, 0.33242, -0.93502],
-  [-0.26999, 0.30914, -0.91172],
-  [-0.52527, 0.31879, -0.78187],
-  [-0.70809, 0.31884, -0.56949],
-  [-0.8452, 0.3352, -0.29967],
-  // ring 6
-  [-1.01445, 0.12731, 0],
-  [-0.934, 0.12673, 0.31894],
-  [-0.72592, 0.11654, 0.60658],
-  [-0.52809, 0.11566, 0.83458],
-  [-0.29348, 0.12084, 0.97927],
-  [0, 0.13714, 0.99271],
-  [0.33052, 0.13609, 0.90897],
-  [0.62328, 0.13651, 0.77166],
-  [0.85515, 0.13729, 0.56042],
-  [1.05827, 0.1436, 0.29459],
-  [1.09684, 0.13765, 0],
-  [0.92436, 0.11708, -0.29459],
-  [0.77849, 0.11178, -0.56042],
-  [0.59413, 0.11505, -0.77166],
-  [0.31916, 0.11678, -0.90897],
-  [0, 0.11362, -0.99271],
-  [-0.30846, 0.11286, -0.97927],
-  [-0.59377, 0.11498, -0.83458],
-  [-0.77492, 0.11127, -0.60658],
-  [-0.89204, 0.11298, -0.31894],
-  // ring 7
-  [-0.98891, -0.12411, 0],
-  [-0.9081, -0.12322, 0.31894],
-  [-0.70088, -0.11252, 0.60658],
-  [-0.51319, -0.1124, 0.83458],
-  [-0.29073, -0.11971, 0.97927],
-  [0, -0.12961, 0.99271],
-  [0.32777, -0.13496, 0.90897],
-  [0.60838, -0.13324, 0.77166],
-  [0.83011, -0.13327, 0.56042],
-  [1.03237, -0.14008, 0.29459],
-  [1.0713, -0.13445, 0],
-  [0.90475, -0.11459, -0.29459],
-  [0.77149, -0.11078, -0.56042],
-  [0.60011, -0.11621, -0.77166],
-  [0.33237, -0.12161, -0.90897],
-  [0, -0.12087, -0.99271],
-  [-0.32166, -0.11769, -0.97927],
-  [-0.59975, -0.11614, -0.83458],
-  [-0.76792, -0.11026, -0.60658],
-  [-0.87243, -0.1105, -0.31894],
-  // ring 8
-  [-0.9183, -0.35995, 0],
-  [-0.86285, -0.36529, 0.29967],
-  [-0.68661, -0.34439, 0.56949],
-  [-0.51401, -0.35264, 0.78187],
-  [-0.29618, -0.38282, 0.91172],
-  [0, -0.37999, 0.93502],
-  [0.28582, -0.36944, 0.86678],
-  [0.54468, -0.37368, 0.73102],
-  [0.75986, -0.38113, 0.52968],
-  [0.95043, -0.40237, 0.2782],
-  [0.99139, -0.3886, 0],
-  [0.85395, -0.33867, -0.2782],
-  [0.73681, -0.33176, -0.52968],
-  [0.58618, -0.35576, -0.73102],
-  [0.33054, -0.37847, -0.86678],
-  [0, -0.35715, -0.93502],
-  [-0.28967, -0.33167, -0.91172],
-  [-0.53964, -0.32751, -0.78187],
-  [-0.69553, -0.31318, -0.56949],
-  [-0.80342, -0.31863, -0.29967],
-  // ring 9
-  [-0.81617, -0.58226, 0],
-  [-0.78832, -0.60603, 0.26255],
-  [-0.64606, -0.58959, 0.49846],
-  [-0.47602, -0.5968, 0.68307],
-  [-0.2606, -0.61797, 0.7955],
-  [0, -0.6055, 0.82298],
-  [0.24537, -0.58185, 0.76991],
-  [0.46371, -0.58138, 0.64854],
-  [0.66187, -0.60402, 0.46902],
-  [0.83064, -0.63856, 0.24608],
-  [0.87279, -0.62266, 0],
-  [0.77276, -0.56051, -0.24608],
-  [0.66344, -0.54819, -0.46902],
-  [0.52023, -0.57931, -0.64854],
-  [0.28582, -0.59934, -0.76991],
-  [0, -0.57173, -0.82298],
-  [-0.25322, -0.53097, -0.7955],
-  [-0.45549, -0.50722, -0.68307],
-  [-0.59456, -0.49127, -0.49846],
-  [-0.70916, -0.51438, -0.26255],
-  // ring 10
-  [-0.68057, -0.79398, 0],
-  [-0.6678, -0.83637, 0.2102],
-  [-0.55917, -0.83248, 0.39886],
-  [-0.40178, -0.82559, 0.54639],
-  [-0.21075, -0.82272, 0.63733],
-  [0, -0.80686, 0.66312],
-  [0.20192, -0.78827, 0.62401],
-  [0.38505, -0.7912, 0.52657],
-  [0.55216, -0.82206, 0.38069],
-  [0.68215, -0.85435, 0.19963],
-  [0.71733, -0.83687, 0],
-  [0.6502, -0.77656, -0.19963],
-  [0.54733, -0.7489, -0.38069],
-  [0.41097, -0.75927, -0.52657],
-  [0.22027, -0.76575, -0.62401],
-  [0, -0.74254, -0.66312],
-  [-0.2024, -0.70362, -0.63733],
-  [-0.36414, -0.67275, -0.54639],
-  [-0.48806, -0.66781, -0.39886],
-  [-0.5966, -0.71254, -0.2102],
-  // ring 11
-  [-0.49954, -0.98374, 0],
-  [-0.48955, -1.02939, 0.14617],
-  [-0.41665, -1.04073, 0.27743],
-  [-0.29884, -1.0331, 0.3804],
-  [-0.15482, -1.02026, 0.44481],
-  [0, -1.00749, 0.46472],
-  [0.15199, -1.00157, 0.43915],
-  [0.2922, -1.01014, 0.37154],
-  [0.41237, -1.03002, 0.26889],
-  [0.49494, -1.04072, 0.14104],
-  [0.5176, -1.0193, 0],
-  [0.47697, -0.96968, -0.14104],
-  [0.39585, -0.92926, -0.26889],
-  [0.28524, -0.90847, -0.37154],
-  [0.14902, -0.89473, -0.43915],
-  [0, -0.87592, -0.46472],
-  [-0.14234, -0.85462, -0.44481],
-  [-0.26513, -0.84443, -0.3804],
-  [-0.36699, -0.86151, -0.27743],
-  [-0.44935, -0.91354, -0.14617],
-  // ring 12
-  [-0.2679, -1.12337, 0],
-  [-0.25913, -1.15213, 0.07463],
-  [-0.22222, -1.16936, 0.14177],
-  [-0.16161, -1.17604, 0.19472],
-  [-0.08475, -1.17632, 0.22829],
-  [0, -1.17456, 0.23932],
-  [0.08456, -1.1736, 0.22691],
-  [0.16129, -1.17369, 0.1925],
-  [0.22269, -1.1718, 0.13957],
-  [0.26155, -1.16288, 0.07328],
-  [0.27268, -1.14345, 0],
-  [0.25492, -1.11371, -0.07328],
-  [0.21284, -1.08358, -0.13957],
-  [0.15211, -1.05818, -0.1925],
-  [0.07892, -1.03938, -0.22691],
-  [0, -1.02764, -0.23932],
-  [-0.07778, -1.02443, -0.22829],
-  [-0.14841, -1.03247, -0.19472],
-  [-0.20697, -1.05372, -0.14177],
-  [-0.24865, -1.08632, -0.07463],
-  // the bottom pole
-  [0, -1.18162, 0],
+const SQUASH = 0.32;
+const TAIL = -42;
+const LEAF = pelagia.fairedProfile([
+  [TAIL, 0],
+  [-40.5, 1.9],
+  [-34, 7.2],
+  [-22, 14],
+  [-8, 18.3],
+  [8, 20],
+  [24, 19],
+  [40, 15.5],
+  [52, 10.5],
+  [60, 5.5],
+  [64, 2],
+  [BOW, 0],
+]);
+const rAt = (x) => pelagia.radiusAt(LEAF, x);
+const FACETS = cut.lathe(LEAF, { scale: [1, SQUASH, 1] });
+const hullBack = (x, z) =>
+  x < TAIL || x > BOW ? -Infinity : pelagia.latheBack(rAt(x), SQUASH, FACETS, z);
+
+pelagia.podBody(root, chitin, { name: 'hull', profile: LEAF, squash: SQUASH, cut });
+
+// "Large layered hull": three growth layers, each the body's own leaf drawn
+// smaller and further forward, ridge and chitin turn about, each with a
+// lit vein round the curve where it rises out of the layer under it.
+const LAYERS = [
+  { bow: 59.5, squash: 0.31, skin: ridge },
+  { bow: 51, squash: 0.31, skin: chitin },
+  { bow: 43, squash: 0.32, skin: ridge },
 ];
+let back = hullBack;
+let aft = TAIL + 6;
+const RIMS = LAYERS.map(({ bow, squash, skin }, i) => {
+  const under = back;
+  const { profile, lift } = pelagia.leafOn(LEAF, under, { bow, aft });
+  const layer = pelagia.mantle(
+    root,
+    { skin, vein },
+    {
+      name: `mantle_${i + 1}`,
+      profile,
+      squash,
+      lift,
+      under,
+      ring: { name: `vein_ring_${i + 1}`, r: 0.32 },
+      cut,
+    }
+  );
+  back = (x, z) => Math.max(under(x, z), layer.back(x, z));
+  aft = layer.aft + 4;
+  return layer;
+});
+const [RIM1] = RIMS;
 
-// The body, the keel lobe slung under the stern and rolled 0.18, and the
-// jaw pouch under the bow.
-pelagia.grownBody(root, chitin, {
-  name: 'hull',
-  facets: [20, 13],
-  buffer: HULL,
-  ...drawn([0, 0, 0], [0, 0, 0], HULL_SCALE),
-});
-pelagia.lobe(root, chitin, {
-  name: 'keel_lobe',
-  cut,
-  ...drawn([0.15, -0.5, -0.4], [0, 0, 0.18], [0.5, 0.4, 1.3]),
-});
-pelagia.lobe(root, chitin, {
-  name: 'jaw_pouch',
-  cut,
-  ...drawn([-0.06, -0.42, 1.6], [0, 0, 0], [0.42, 0.3, 0.8]),
-});
-
-// Six growth rings on the hull's own profile — 6 % proud of it across and
-// 12 % over, each 1.7 deep along the keel, each leaned its own way off
-// square and each tube its own thickness, by the scout's own wobble — and a
-// lit vein riding every one on the ridge's own envelope over the crown,
-// where the thread stands proud, and flush with it across the beam, where
-// the vein's 0.022 tube is taken off its scale so its outer edge is the
-// ridge's (#890; see the header). "Sustained glow from vents": the rings
-// are the vents.
-const profile = (z) => Math.sqrt(1 - (z / 2.9) ** 2);
-const VEIN_TUBE = 0.022;
-const ring = (tube, at, lean) => {
-  const p = profile(at[2]);
-  const crest = 1 + tube;
-  return {
-    tube,
-    vein: drawn(
-      [0, 0, 0],
-      [0, 0, 0],
-      [(1.05 * 1.06 * p * crest) / (1 + VEIN_TUBE), 0.85 * 1.12 * p * crest, 1.7]
-    ).scale,
-    ...drawn(at, [...lean, 0], [1.05 * 1.06 * p, 0.85 * 1.12 * p, 1.7]),
-  };
-};
-pelagia.grownRings(root, ridge, {
-  cut,
-  lit: { mat: vein, tube: VEIN_TUBE },
-  rings: [
-    ring(0.10104, [0, -0.03, -2.1], [0.04794, 0.07]),
-    ring(0.08104, [0.02137, -0.03, -1.4], [0.08085, -0.04664]),
-    ring(0.05791, [-0.03864, -0.03, -0.7], [-0.06878, -0.00785]),
-    ring(0.10126, [0.04849, -0.03, 0.05], [-0.06313, 0.0571]),
-    ring(0.08062, [-0.04905, -0.03, 0.8], [0.08504, -0.06824]),
-    ring(0.05811, [0.04019, -0.03, 1.55], [0.04121, 0.03383]),
-  ],
-});
-
-// Four veins the length of the flanks, on the hull's own ellipsoid a tenth
-// proud of it: the dorsal pair high on the back, the flank pair low along
-// the sides, each from its own stern station to its own bow station and
-// each waving its own way.
-pelagia.hullVeins(root, vein, {
-  cut,
-  hull: HULL_SCALE,
-  veins: [
-    { name: 'vein_dorsal_port', from: -0.85, to: 0.9, base: 1.2, phase: 0 },
-    { name: 'vein_dorsal_starboard', from: -0.8, to: 0.85, base: 1.95, phase: 1.2 },
-    { name: 'vein_flank_port', from: -0.75, to: 0.88, base: 0.3, phase: 2.2 },
-    { name: 'vein_flank_starboard', from: -0.7, to: 0.8, base: 2.85, phase: 3.3 },
-  ],
-});
-
-// Four crests of ridge down the back, each smaller than the last from the
-// stern forward, all pitched 0.3, each a hundredth or two off the keel
-// line its own way; and "prominent sensor arrays": three lit hydrophone
-// frills at the bow, two to port and one to starboard, each its own size
-// and each hung at its own angle.
-pelagia.membranes(root, ridge, {
-  thickness: 0.045,
-  fins: [
-    {
-      name: 'dorsal_crest_1',
-      span: 0.55,
-      depth: 0.24,
-      ...drawn([0, 0.78, -0.9], [0.3, Math.PI / 2, 0]),
-    },
-    {
-      name: 'dorsal_crest_2',
-      span: 0.49,
-      depth: 0.22,
-      ...drawn([0.01726, 0.75, -0.35], [0.3, Math.PI / 2, 0]),
-    },
-    {
-      name: 'dorsal_crest_3',
-      span: 0.43,
-      depth: 0.2,
-      ...drawn([-0.01743, 0.72, 0.2], [0.3, Math.PI / 2, 0]),
-    },
-    {
-      name: 'dorsal_crest_4',
-      span: 0.37,
-      depth: 0.18,
-      ...drawn([0.00034, 0.69, 0.75], [0.3, Math.PI / 2, 0]),
-    },
-  ],
-});
-pelagia.membranes(root, frill, {
-  thickness: 0.02,
-  fins: [
-    {
-      name: 'hydrophone_frill_port_1',
-      span: 0.5,
-      depth: 0.2,
-      ...drawn([0.55, 0.55, 1.3], [0.2, 0.9, 0.5]),
-    },
-    {
-      name: 'hydrophone_frill_port_2',
-      span: 0.42,
-      depth: 0.17,
-      ...drawn([0.62, 0.4, 1.05], [0.2, 0.8, 0.2]),
-    },
-    {
-      // The file writes this node (0.2 − π, 0.9, π − 0.45), which is
-      // (0.2, π − 0.9, −0.45) plainly: hung drooping into the hull. Hung
-      // rising, at 0.45, so it stands out of the bow (#890).
-      name: 'hydrophone_frill_starboard',
-      span: 0.4,
-      depth: 0.16,
-      ...drawn([-0.5, 0.5, 1.2], [0.2, Math.PI - 0.9, 0.45]),
-    },
-  ],
-});
-
-// "Fixed hydrophone masts": two, raked aft off the back from the bow, the
-// port one the longer, each swaying its own way to a lit bud at its tip.
-pelagia.hydrophoneMasts(
+// One pair of large fins at the widest station, starboard the larger.
+const FIN = { x: 8, y: -1.4, in: 1.2, t: 0.6, bevel: 0.25 };
+pelagia.finPair(
   root,
-  { mast: ridge, tip: light },
+  { membrane, ridge },
   {
+    name: 'pectoral',
+    larger: 's',
+    ratio: 0.9,
+    root: [FIN.x, FIN.y, rAt(FIN.x) - FIN.in],
+    tip: [-30, 37],
+    width: 13,
+    sweep: 0.2,
+    stalk: { width: 2.8, length: 0.2 },
+    t: FIN.t,
+    bevel: FIN.bevel,
+    dip: 0.06,
+    midrib: { r: 0.4 },
     cut,
-    masts: [
-      { name: 'antenna_port', x: 0.2, phase: 0.6, y: 0.7, from: 1.5, to: -1.1 },
-      { name: 'antenna_starboard', x: -0.18, phase: -0.8, y: 0.72, from: 1.5, to: -0.7 },
+  }
+);
+
+// One prong on the keel: the leaf's stalk drawn out astern, two strands of
+// it twined round it, each ending in a stern light.
+const WHIP = [
+  [STERN, 0],
+  [-63, 0.4],
+  [-56, 0.85],
+  [-48, 1.3],
+  [-41, 1.7],
+  [-37.5, 1.7],
+  [-35, 0],
+];
+pelagia.twinedWhip(
+  root,
+  { stalk: chitin, line: ridge, tip: light },
+  {
+    name: 'tail_whip',
+    profile: pelagia.fairedProfile(WHIP),
+    squash: 0.6,
+    // Seven sides with one on the beam put the prong's centre off the keel.
+    phase: -Math.PI / 2,
+    r: 0.34,
+    tipR: 0.55,
+    lines: [
+      { name: 'whip_strand_1', from: -39.5, to: -63, phase: 0.4, turns: 2.25 },
+      { name: 'whip_strand_2', from: -39.5, to: -54.5, phase: 0.4 + Math.PI, turns: 1.5 },
     ],
-  }
-);
-
-// Three seed launchers, each a frame rolled out from the flank — the
-// forward port one 0.6 rad, the after port one a full radian, the starboard
-// one 0.75 the other way — in the export's order.
-pelagia.seedLauncher(
-  root,
-  { sheath: ridge, seed: spore },
-  {
-    name: 'launcher_port_fwd',
-    length: 0.9,
-    seeds: 5,
     cut,
-    ...drawn([0.98, 0.15, 0.35], [0, 0, -0.6]),
-  }
-);
-pelagia.seedLauncher(
-  root,
-  { sheath: ridge, seed: spore },
-  {
-    name: 'launcher_port_aft',
-    length: 0.75,
-    seeds: 4,
-    cut,
-    ...drawn([0.9, -0.15, -1.15], [0, 0, -1]),
-  }
-);
-pelagia.seedLauncher(
-  root,
-  { sheath: ridge, seed: spore },
-  {
-    name: 'launcher_starboard',
-    length: 0.85,
-    seeds: 5,
-    cut,
-    ...drawn([-0.98, 0, -0.3], [0, 0, 0.75]),
   }
 );
 
-// The membranes: two pectorals, each its own size, raked forward and down
-// off the belly, and the dorsal blade standing on the back astern of the
-// crests.
-pelagia.membranes(root, membrane, {
-  thickness: 0.035,
-  fins: [
-    {
-      name: 'pectoral_port',
-      span: 1.6,
-      depth: 0.6,
-      ...drawn([0.9, -0.35, 0.6], [-1.3, 0.65, -0.15]),
-    },
-    {
-      name: 'pectoral_starboard',
-      span: 1.3,
-      depth: 0.5,
-      ...drawn([-0.88, -0.42, 0.45], [Math.PI - 1.8, 0.65, 0.15 - Math.PI]),
-    },
-    {
-      name: 'dorsal_blade',
-      span: 1.1,
-      depth: 0.42,
-      ...drawn([0.03, 0.62, -1.1], [0.35, Math.PI / 2, 0]),
-    },
-  ],
-});
+// "Fixed hydrophone masts": two jointed stalks standing on the crown's
+// keel line, fore and aft of the launchers, the after one the taller, each
+// with two lit joints and a lit tip.
+const mast = (name, x, height, r, tipR, rake) =>
+  pelagia.hydrophoneMast(
+    root,
+    { stalk: ridge, joint: frill, tip: light },
+    { name, at: [x, back(x, 0), 0], height, r, tipR, rake, cut }
+  );
+mast('hydrophone_mast_main', -12, 10, [1.0, 0.4], 0.7, 0.14);
+mast('hydrophone_mast_fore', 34, 7.5, [0.8, 0.33], 0.6, 0.1);
 
-// The tail: a peduncle leaned 0.08 off the keel line (the file cut it
-// eight-sided; the rule gives sixteen at its 7.4 m foot), and the two flukes
-// standing off it — the lower one carrying its reflection.
-pelagia.stalk(root, chitin, {
-  radii: [0.22, 0.42],
-  length: 1.1,
-  cut,
-  ...drawn([0.02, 0, -3], [Math.PI / 2 + 0.08, 0, 0]),
-});
-pelagia.membranes(root, membrane, {
-  thickness: 0.035,
-  fins: [
+// "Prominent sensor arrays": three lit hydrophone frills standing off the
+// brow, two to port and one to starboard.
+const frillAt = (name, [x, z], tip, width, dip) =>
+  pelagia.leafFin(
+    root,
+    { membrane: frill, ridge },
     {
-      name: 'tail_fluke_upper',
-      span: 1.25,
-      depth: 0.44,
-      ...drawn([0, 0.06, -3.45], [0.55, Math.PI / 2, 0]),
-    },
-    {
-      name: 'tail_fluke_lower',
-      span: 1.0,
-      depth: 0.38,
-      ...drawn([0.02, -0.03, -3.47], [Math.PI - 0.55, Math.PI / 2, 0], [-1, 1, 1]),
-    },
-  ],
-});
+      name,
+      root: [x, back(x, z) - 0.25, z],
+      tip,
+      width,
+      stalk: { width: 1.4, length: 0.1 },
+      t: 0.35,
+      bevel: 0.12,
+      dip,
+      cut,
+    }
+  );
+frillAt('hydrophone_frill_port_1', [53, -4.5], [39, -12.5], 5.2, -0.6);
+frillAt('hydrophone_frill_port_2', [36, -12.5], [21, -18.5], 4.8, -0.55);
+frillAt('hydrophone_frill_starboard', [46, 8], [31, 16.5], 5.2, -0.6);
 
-// "Lit ports": a bud at the bow, two down each flank at different heights
-// and stations — three at the beam's edge, the forward starboard one up on
-// the shoulder (#890; see the header) — one on the crest, one at the tail.
-// Four of them grow from what the file hung them beside (`on`, #894; the
-// header): the bow and the after port bud from the skin, the crest bud
-// from the second crest, the tail bud from the peduncle's aft crown.
+// Three seed launchers on the crown, inside the innermost vein, two to
+// port and one to starboard, each lying along the skin under it.
+const launcher = (name, x, z, length, seeds, roll) => {
+  const pitch = Math.atan((back(x + 3, z) - back(x - 3, z)) / 6);
+  return pelagia.seedLauncher(
+    root,
+    { sheath: ridge, seed: spore },
+    { name, length, seeds, cut, at: [x, back(x, z) + 0.04 * length, z], rot: [roll, 0, pitch] }
+  );
+};
+launcher('launcher_port_fwd', 22, -5.4, 10, 5, -0.2);
+launcher('launcher_port_aft', -4, -5, 8.4, 4, -0.2);
+launcher('launcher_starboard', 9, 5.6, 9.6, 5, 0.2);
+
+// "Lit ports": buds along the shoulders, each midway between the outermost
+// vein and the body's edge, no two answering across the keel.
+const port = (name, x, sgn) => {
+  const z = (sgn * (RIM1.rim(x) + rAt(x))) / 2;
+  return [name, 0.6, { at: [x, hullBack(x, z) + 0.3, z], on: 'hull' }];
+};
 pelagia.lightBuds(root, light, {
   cut,
   buds: [
-    ['bow_light', 0.06, { ...drawn([0, 0.35, 2.95]), on: 'hull' }],
-    ['flank_light_port_fwd', 0.045, drawn([1.05, 0.06, 1.08])],
-    ['flank_light_port_aft', 0.045, { ...drawn([1, 0.2, -0.9]), on: 'hull' }],
-    ['flank_light_starboard_fwd', 0.045, drawn([-0.82, 0.6, 0.5])],
-    ['flank_light_starboard_aft', 0.045, drawn([-0.9, 0.15, -1.2])],
-    ['crest_light', 0.045, { ...drawn([0.03, 0.95, -0.35]), on: 'dorsal_crest_2' }],
-    ['tail_light', 0.04, { ...drawn([-0.06, 0.5, -3.4]), on: 'tail_peduncle' }],
+    ['bow_light', 0.6, { at: [62, 3, 0], on: 'hull' }],
+    port('lit_port_p0', 44, -1),
+    port('lit_port_p1', 14, -1),
+    port('lit_port_p2', -6, -1),
+    port('lit_port_p3', -26, -1),
+    port('lit_port_s0', 22, 1),
+    port('lit_port_s1', 4, 1),
+    port('lit_port_s2', -17, 1),
   ],
 });
-
-// The export's three point lights, unnamed: forward high, aft low, and one
-// to port amidships.
-pelagia.glow(root, { intensity: 2, range: 4, at: drawn([0, 0.7, 1.2]).at });
-pelagia.glow(root, { intensity: 1.2, range: 3.5, at: drawn([0, 0.2, -2.4]).at });
-pelagia.glow(root, { intensity: 1, range: 3, at: drawn([0.6, -0.4, 0.2]).at });
-
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'cruiser-pelagia.glb');

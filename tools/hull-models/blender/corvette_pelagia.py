@@ -8,7 +8,12 @@ It answers to the same blocks as hulls/corvette-pelagia.mjs (the Corvette
 block of docs/asset-prompts-3d.md Block 3, read with the Pelagia FACTION
 block) and reads that script's GLB as its blockout, so nothing here is a
 new hull: 80 m, the same 33 parts by name under the same nodes, the same
-five materials, the same seven lamps. What changes is what a part is made
+five materials, the same seven lamps. (That is the Corvette before #2028.
+The rebuilt GLB has 31 parts and none of the seven names this script looks
+up in it - `jaw_lobe`, the two `pectoral_*`, `keel_blade`, the two
+`tail_fluke_*` and `tail_peduncle` - so the spike no longer runs against
+the committed file; the GLB at 2db6cd798 is the blockout it was written
+to.) What changes is what a part is made
 of, and each change below is a shape decision for the owner to take or
 refuse with the spike.
 

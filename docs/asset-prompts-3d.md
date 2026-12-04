@@ -300,7 +300,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting) · `#3D2B1F` `ground_rust` (the rust token's hex and finish under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
 | Consortium | lamp base | `#1A1408` · `#120E06` · `#2A2210` |
 | Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way) |
-| Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing vein — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
+| Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
 | Directorate | cladding | `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
@@ -407,7 +407,8 @@ eight bearings against a two-sided render of the same file: nothing differs but 
 one-pixel silhouette fringe that rings the closed chitin orbs too, and a 3-px see-through
 at the bow tip where the pod's lathe is open at its point — no valve, and older than this
 change. A valve's one open edge is its equator, facing down, so no camera above the
-waterline sees in, and the membrane stays single-sided.
+waterline sees in, and the shells stay single-sided: #2028 clad them in `growth_ridge`,
+single-sided too, on the same geometry, and left the membrane at their lips.
 
 One correction landed with the #649 ports and belongs here rather than in a module comment:
 `#5FAE42` was described as the biolight token at half strength. It is not a scaling of
@@ -619,11 +620,12 @@ sixteen rather than twenty-four or thirty for gate 6 ("What the rule costs", bel
 navy's structures are orbs, an orb's triangles go as the square of its count, and sixteen is
 the first ceiling under the budget. No sections,
 because nothing grown is a prism; a quill is a thorn, cut on the floor. The rule does not
-reach a table: the Light Scout's, the Corvette's, the Harvester's and the Cruiser's bodies
-are `grownBody` orbs whose every vertex is their export's own, and re-cutting one is a
-different hull with a screenshot of its own (`factions/pelagia.mjs`), so the measure names
-them and the pass leaves them; the Bower's is a formula in the kit's frame and regenerates
-at the rule's count, sixteen by eight. The pass asks the rule through `pelagia.cut`, and
+reach a table, a `grownBody` orb whose every vertex is its export's own: re-cutting one is
+a different hull with a screenshot of its own (`factions/pelagia.mjs`), so the measure
+named it and the pass left it. The Light Scout's, the Corvette's, the Cruiser's and the
+Harvester's bodies were tables until #2028 rebuilt them to the silhouette law, as lathes
+cut at the rule, and the Bower's formula with them; no committed hull carries one now.
+The pass asks the rule through `pelagia.cut`, and
 not at a part's radius: almost every Commune part is pressed by its node, and the measure
 reads a pressed ring by the chord it draws, shorter than the circle's at the major radius,
 so `cut` builds each candidate, presses it as its placement will and reads it back through
@@ -632,7 +634,7 @@ Harvester's growth rings and one of the Foundry's lobe rings, pressed so that at
 the chord reads a step over the rule and at the next a step under — are built at the last
 and named with the tables, nine rings in all; the Bastion's press (#960) adds its three
 standpipe flanges' tubes, flat rings stood in a vertical plane that read 8 at 7 and 7 at 8
-under it, built at 7, twelve in all. The same press re-cut `ring_knot_7`'s meridian from
+under it, built at 7, twelve in all (eight since #2028 took three hulls off their tables). The same press re-cut `ring_knot_7`'s meridian from
 fourteen a turn to twelve, which settles. The kit's capsule draws its meridian as two
 quarter turns of one count, so where the rule's half-turn share is odd no capsule meets it
 and the cap takes the segment over, the Order's reading; the Commune's twenty-nine landed
@@ -656,7 +658,8 @@ the stern at 27.5 and its fluke's hinge comes down 0.24 m onto it, the Veil's ei
 slits stand 0.05 further out of mounds that filled to their spheres, and the Light Scout's
 two flank marks grow from 0.035 to 0.042 — the one lamp the pass resized, because at the
 rule's five by three a 0.035 bud owned 0.19 m² from above and a mark that can face up takes
-no residual audit line ("Glow encodes loudness", above). Seven files fit a hair differently once their rounds moved — the Foundry
+no residual audit line ("Glow encodes loudness", above); #2028's rebuild has since given
+that hull three seated buds in their place. Seven files fit a hair differently once their rounds moved — the Foundry
 is 1.1 % smaller in metres and the Veil 1.3, the rest under 0.6 — and two more now assert
 their fit. Panels run a metre and a half to five: a Commune hull is few, large
 parts — a leaf is one plate, a pod one orb, a fin one membrane — so its median part from
@@ -715,8 +718,11 @@ rings it keeps 59: the Corvette's and the Light Scout's rostra and the Cruiser's
 shield, which the module's own `wedgeRostrum` cuts four-sided; the Submersible's rostrum,
 the Cruiser's sixteen dorsal spikes and the Submersible's nine, which `spikes` cuts; the
 Harvester's six mill teeth and the Refinery's eight; the Submersible's two mandibles, the
-Bastion's four and the Foundry's two; and the Verger's eight hatch dogs. The other 59 were
-a builder's default and go to the rule: the Corvette's five ridges and the Light Scout's two, the
+Bastion's four and the Foundry's two; and the Verger's eight hatch dogs (the Submersible's
+were its export's until #2027 rebuilt the hull on the tergite vocabulary: its rostrum and
+every spine are five-sided now, and it has no mandible). The other 59 were
+a builder's default and go to the rule: the Corvette's five ridges (five dorsal spines
+since #2026 rebuilt the hull, still five-sided) and the Light Scout's two, the
 Harvester's four nubs, seven skirt tips and two claw tips, the Turret's three antennae, the
 Lure's plectrum, the Foundry's four finials, the Slipway's three cables, and twenty-eight
 square tubes on the Refinery's silo seams, the Foundry's tergite and stern seams and the
@@ -725,7 +731,9 @@ a four-sided one, and twelve to seven, the finials, seven of the Foundry's seam 
 the Turret's skirt. A square beak stays a square beak at any size — the Cruiser's head
 shield at 11.5 m of radius, where the rule says fifteen — which is what the reading was
 chosen for; four on every part would have kept the tubes and cables with the beaks, and no
-section would have made the beaks near-round cones, the Corvette's rostrum a thirteen.
+section would have made the beaks near-round cones, the Corvette's rostrum a thirteen at
+the 4.0 m of radius it had until #2026, 3.5 m drawn 1.15 wide (a five at the 1.7 m it has
+since).
 The keels'
 seven is a builder's default on four hulls and not a
 section; the plates' twelve is one count on every size of tergite, and an even one; both
@@ -782,7 +790,9 @@ seven round its stern spike and three round its outrigger's spike; the Bio-React
 mound spines on the spined side; the Dredge a second spine abaft and outboard of four of its
 five, three stepped along the claw's arm as the boom's teeth are, and five teeth on the
 scoop's lip; the Verger a pair of shoulder spines on each of its four aft plates; the
-Submersible a fifth dorsal spike, six on the shoulders and three on the tail. Every new part
+Submersible a fifth dorsal spike, six on the shoulders and three on the tail (those ten went
+with the model #2027 redrew, which carries a spine on every plate's crest by its own rule
+and reads a median edge of 2.19 m). Every new part
 on a hull shows 0.8–3.7 m², on a structure 7–30, so each median lands among parts the file
 already had: the Cantor's at 2.59 m, 0.09 m above the band's floor — the parts either side
 of its 6.25 m² are spines of the upper three rings and the quill's third segment at 5.8–7.6,
@@ -936,10 +946,13 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph), and the navy carries eighteen distinct counts a turn where it carried
+Commune paragraph; the measure reads four of 1,803, every one a pressed tube, and
+fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
+Harvester, the Abyssal Submersible and the Bower: the Harvester's two went with its table
+and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589, every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,673 since #2026 rebuilt the Corvette and #2027 the Thurible, the Lure and the Abyssal Submersible), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1002,11 +1015,33 @@ lit ports — this is a loud ship and it looks it.
 
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
-hull born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy segmented
-pressure carapace, folded manipulator limbs, dim red photophores, and a
-fainter red along the plate rims, the tail joints, the rostrum and the
-claws.
+hull, 95 m, born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy
+segmented pressure carapace: a head plate and four shell plates behind it,
+overlapping, a waist at every join, then a jointed tail of three segments
+drawn down to a telson fan of three blades; a rostrum on the keel with one
+barb off its starboard edge and none to port, and two unequal eyes on the
+head's shoulders. Folded manipulator limbs: the foremost pair carried ahead
+of the head, one either side of the rostrum with open water between, each a
+thin arm out to an elbow, a forearm swelling to a club at the wrist and a
+claw shut back from the wrist toward the head, the port one the crusher,
+its club and its claw the larger; astern of them a rank of three down each
+flank, paired across the keel, each an arm raised to an elbow standing
+clear of the shell and a claw laid forward from the elbow and in toward the
+hull. A spine on the crest of every plate and tail segment, leaning to port
+and to starboard by turns; marginal spines off the last plate and the tail
+at different stations each side; a pressure keel under the carapace. Dim
+red photophores, and a fainter red along the plate rims, the tail joints,
+the rostrum and the claws.
 ```
+
+The block pairs the kind with the Directorate, and every navy fields it, composing the plan
+with its own FACTION block ([factions.md](factions.md), "Silhouette law", rule 2). #2027
+redrew the block and the Directorate's model to that law — the waist at every join, the pair
+carried ahead of the head, one of them the crusher, and the rank with its elbows clear are
+that navy's rule — and #2028 redrew the Commune's to its own: one smooth seed, the carapace as
+growth rings inside the outline and the limbs as one pair of flippers. The other two navies'
+Submersibles keep the plans they were given: the heavy segmented pressure carapace and the
+folded manipulator limbs, said their own way.
 
 ```text
 UNIT — Harvester (any faction): industrial nodule-mining vessel (SIG 18
@@ -1156,10 +1191,10 @@ open.
 UNIT — Drifter (pair with Commune): the quiet way in, 62 m — two berths of hull
 at 90 m/s and SIG 10 (4 idle; 10 cruise; 16 with a full hold; no weapon; 300
 hull). A slim seed-pod hull of grown shell, the two berths as a pair of
-swelling bays amidships under a membrane that opens like a bivalve, a single
-muscle-drive fluke astern and trim vanes rather than planes. Almost dark: a
-faint bioluminescent seam along each bay, brightening only as it opens, and
-one navigation mark at the bow.
+swelling bays amidships under valves of grown shell that open like a bivalve,
+the membrane showing at their lips, a single muscle-drive fluke astern and
+trim vanes rather than planes. Almost dark: a faint bioluminescent seam along
+each bay, brightening only as it opens, and one navigation mark at the bow.
 ```
 
 ```text
@@ -1199,7 +1234,7 @@ The four scouts of [units.md](units.md) "The scouts" (wave 2 of
 that also shoots — so what a scout's silhouette has to say at RTS distance is its *sensor
 argument*, how this navy finds things: the Beacon pings, the Acolyte plants its ears, the
 Herald points its horn and runs. Two of the four are a *state* made into geometry, and the
-model is generated in that state: the Glider with its drive cut and its wing spread, the
+model is generated in that state: the Glider with its drive cut and its wings spread, the
 Herald with the cone's mouth open. The lighting clause is the idle/cruise pair as ever; the
 Beacon's ping is the one transient, and the Herald's cruise figure is a cone figure, lit
 ahead and dark astern like every Order hull.
@@ -1222,15 +1257,15 @@ the cadence is the light.
 ```text
 UNIT — Glider (pair with Pelagia): the quiet way out, 55 m — a hull that cuts
 its drive and coasts, still under way at 35 of its 105 m/s (SIG 8 idle, 16
-cruise, 1.8 gliding; no weapon; HYD 45). A winged seed, and a plan not
-mirrored across its keel: a slim grown seed body on the
-centreline, one broad wing swept aft off the starboard flank with growth
-rings across its blade and a stiffening vein along its leading edge, a
-short trim vane to port, and the muscle-drive tail folded flat along the
-stem — the model is the hull with its drive cut, which is the state it was
-grown for. Nearly black: navigation marks only, the wing vein barely
-showing, and the tail's veins unlit, because they light only while the
-drive turns.
+cruise, 1.8 gliding; no weapon; HYD 45). A winged seed, a double samara: a
+slim grown seed body on the centreline and two broad wings swept aft from
+one station, one off each flank on a narrow stalk, the starboard wing the
+longer, its tip drawn out aft past the port's; each with growth rings
+across its blade and a stiffening vein along its leading edge; and the
+muscle-drive tail folded flat along the stem — the model is the hull with
+its drive cut, which is the state it was grown for. Nearly black:
+navigation marks only, the wing veins barely showing, and the tail's veins
+unlit, because they light only while the drive turns.
 ```
 
 ```text
@@ -1331,25 +1366,34 @@ bombs upward, depth charges fused above itself into water the Listening does
 not own, and a modest gun so it is not helpless between racks (SIG 16 idle,
 28 cruise; 85 at every detonation, and that is the charge's, a band above; a
 45-damage gun at 500 m; 620 hull; 42 m/s; 300 nodules and 40 Biomass). A
-horseshoe crab: a rostrum, then a broad domed carapace forward that steps
-down sharply at its trailing edge to a narrow jointed abdomen and a telson,
-so the plan is a shield over a tail; the charge rack let into the shield's
-back as open-topped cells in two ranks, each a round well with a hinged lid,
-the lids standing open upward because up is the way this hull fires — a
-rack, not a tube, and no muzzle faces forward; one small spine-gun off the
-centreline ahead of the rack, spines off the shield's rim at different
-stations each side, folded walking limbs, a ribbed pressure keel under all
-of it. Dim: rows of photophores along the shield's rim and down the abdomen
-in a pattern that repeats on neither side, the cells dark; nothing on the
-hull flares when it fires, because the light and the 85 are the charge's,
-above it.
+horseshoe crab, segmented: a rostrum on the keel with a claw reaching ahead
+of the head either side of it and open water between, the port claw the
+crusher and the larger; then a broad domed head shield, the widest plate,
+two unequal eyes on its shoulders, and five shell plates behind it, each
+overlapped by the plate ahead and narrower than it, a waist at every join,
+drawn down to a telson spike, so the plan is a shield tapering to a tail by
+scallops; the charge rack let into the back as open-topped cells in two
+ranks, each a round well with a hinged lid, the lids standing open upward
+because up is the way this hull fires — a rack, not a tube, and no cell
+faces forward; one small spine-gun off the centreline ahead of the rack,
+laid forward, a spine on the crest of each plate leaning to port and to
+starboard by turns, spines off the rims of the last two plates at different
+stations each side, a rank of walking limbs down each flank ahead of them,
+paired across the keel and folded forward, standing clear of the shell, a
+ribbed pressure keel under all of it. Dim: rows of photophores on the
+plates' flanks near their rims in a pattern that repeats on neither side,
+the cells dark; nothing on the hull flares when it fires, because the light
+and the 85 are the charge's, above it.
 ```
 
 The Thurible was written without a faction lock — the Biomass was the lock, as the
-Chorister's is — so a navy rendering for one fielded the same plan, the shield over the
-tail, the open-lidded rack on its back and the one spine-gun, composed with its own FACTION
-block, with the light kept dim. Since #1582 the hull is the Directorate's alone, and those
-variants are dormant ([models-plan.md](models-plan.md) §3.4).
+Chorister's is — so a navy rendering for one fielded the plan the block then gave, a shield
+over a tail, with the open-lidded rack on its back and the one spine-gun, composed with its
+own FACTION block, with the light kept dim. Since #1582 the hull is the Directorate's alone,
+and those variants are dormant ([models-plan.md](models-plan.md) §3.4). #2027 redrew the
+block and the Directorate's model to [factions.md](factions.md)'s silhouette law — the
+segments, the claws and the limb rank are that navy's rule — and the three variants keep the
+shield over the tail.
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
@@ -1453,17 +1497,27 @@ sings for 60 s and doubles what fauna hear from anything within 500 m of the
 point it sang at: the Listening does not knock the wall down, it tells the
 Drift where the wall is (SIG 14 idle, 24 cruise, 55 singing; no weapon; HYD
 60; 560 hull; 40 m/s; 280 nodules and 50 Biomass). A segmented deep body,
-ribbed and domed like the Verger's — a rostrum, three overlapping tergites,
-a jointed abdomen, folded walking limbs, a ribbed pressure keel — with the
-abdomen's last segment spread into a sounding fan: five chitin plates opened
-wide astern, two a side about a telson, a file ridge down the abdomen's back
-with a plectrum limb raised over it, and a resonating bladder in the abdomen
-forward of the fan, showing through the segment as a paler dome. The fan is
-an instrument and not a weapon — nothing on it points and nothing on it
-fires — and the plan is a rostrum forward and a fan astern, widest at the
-stern, where the sound leaves it. The model is the hull with its fan spread
-and the plectrum raised, which is the state it sings in; under way the
-plates fold into a telson and the limb lies flat. Nearly black at rest,
+domed and jointed: a slender rostrum on the keel with an antenna reaching
+ahead of the head either side of it and open water between, the port
+antenna the longer; two unequal eyes on the head's shoulders; three
+overlapping tergites and a jointed abdomen of four plates drawn down toward
+the stern, every plate lapped by the one ahead of it, a waist at every join;
+a rank of folded walking limbs down each flank, paired across the keel and
+standing clear of the shell, and marginal spines off the abdomen's rims
+astern of them at different stations each side; a ribbed pressure keel —
+with the abdomen's last plate spread into a sounding fan: five chitin plates
+opened wide astern, two a side about a telson, a file ridge down the
+abdomen's back with a plectrum limb raised over it from the port flank, its
+knee standing outboard of the shell, the one limb with no partner across
+the keel, and a resonating bladder in the abdomen forward of the fan,
+showing through the plate as a dome, a step darker than the plate at rest
+and paler than it only lit; a spine on the crest of each plate the file
+does not cross, leaning to port and to starboard by turns.
+The fan is an instrument and not a weapon — nothing on it points and nothing
+on it fires — and the plan is antennae forward and a fan astern, widest at
+the stern, where the sound leaves it. The model is the hull with its fan
+spread and the plectrum raised, which is the state it sings in; under way
+the plates fold into a telson and the limb lies flat. Nearly black at rest,
 photophores in a pattern that repeats on neither side; under way a dim row
 along each tergite's edge; singing, sustained glow — the bladder's dome lit
 through the shell and each plate of the fan lit along its rib — because the
@@ -1472,10 +1526,14 @@ cutter.
 ```
 
 The Lure was written without a faction lock — the Biomass was the lock, as the Chorister's
-is — so a navy rendering for one fielded the same plan, the segmented body, the fan spread
-astern and the raised plectrum, composed with its own FACTION block, with the light kept
-nearly black at rest and a band short of a cutter when it sings. Since #1582 the hull is the
-Directorate's alone, and those variants are dormant ([models-plan.md](models-plan.md) §3.4).
+is — so a navy rendering for one fielded the plan the block then gave, a rostrum forward and
+a fan astern, with the segmented body and the raised plectrum, composed with its own FACTION
+block, with the light kept nearly black at rest and a band short of a cutter when it sings.
+Since #1582 the hull is the Directorate's alone, and those variants are dormant
+([models-plan.md](models-plan.md) §3.4). #2027 redrew the block and the Directorate's model
+to [factions.md](factions.md)'s silhouette law — the antennae, the waist at every join and
+the limb rank are that navy's rule — and the three variants keep the rostrum and the fan as
+they were given.
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun
@@ -1588,10 +1646,11 @@ magazines within 300 m whether it is moving or not (SIG 10 idle, 16 cruise,
 45 grown out and heard at 18; HYD 40, 5 grown out; no weapon; 620 hull;
 40 m/s; PR 1; 360 nodules). The Veil Mother's bed with a drive: a broad low
 grown body, an oval in plan and the broadest hull the Commune has grown
-as one body, its edge made of
-overlapping lobes that alternate a side at a time, a blunt grown nose, and
-a broad short muscle-drive fluke astern. Paired gill organs let into the
-back along each flank with vent slits, exhaling the haze; slender spore
+as one body, its edge made of overlapping lobes that alternate a side at a
+time, no two alike in size or spacing and one of them grown out well past
+the rest, a blunt grown nose, and a broad short muscle-drive fluke astern
+on the short stock the bed is drawn down to. Paired gill organs let into
+the back along each flank with vent slits, exhaling the haze; slender spore
 stalks standing off the back in a swaying rank, as the Veil's do; and the
 nursery under the lobes along each flank — brood pouches showing through
 the shell as rows of paler nubs, where a Spinner's mine regrows. No gun,

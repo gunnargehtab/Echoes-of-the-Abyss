@@ -1,127 +1,234 @@
 /**
- * The Glider — the Commune's scout, 55 m (docs/units.md, "The scouts";
- * #784, off #540 Phase 4).
+ * The Glider — the Commune's scout, 55 m (docs/units.md, "The scouts"; the
+ * Glider block of docs/asset-prompts-3d.md Block 3, read with the
+ * Commune's FACTION block and docs/factions.md "Silhouette law").
  *
  * "The quiet way out, 55 m — a hull that cuts its drive and coasts, still
  * under way at 35 of its 105 m/s (SIG 8 idle, 16 cruise, 1.8 gliding; no
- * weapon; HYD 45). A winged seed, and a plan not mirrored across its keel:
- * a slim grown seed body on the centreline, one broad wing swept aft off
- * the starboard flank with growth rings across its blade and a stiffening
- * vein along its leading edge, a short trim vane to port, and the
- * muscle-drive tail folded flat along the stem — the model is the hull with
- * its drive cut, which is the state it was grown for. Nearly black:
- * navigation marks only, the wing vein barely showing, and the tail's veins
- * unlit, because they light only while the drive turns."
+ * weapon; HYD 45). A winged seed, a double samara: a slim grown seed body
+ * on the centreline and two broad wings swept aft from one station, one
+ * off each flank on a narrow stalk, the starboard wing the longer, its
+ * tip drawn out aft past the port's; each with growth rings across its
+ * blade and a stiffening vein along its leading edge; and the
+ * muscle-drive tail folded flat along the stem — the model is the hull
+ * with its drive cut, which is the state it was grown for. Nearly black:
+ * navigation marks only, the wing veins barely showing, and the tail's
+ * veins unlit, because they light only while the drive turns." (as #2028
+ * amended it)
  *
- * Built to that block and not ported from a binary, as the Drifter was
- * (#783): the stem, its rings, the vane and the marks are the module's
- * existing vocabulary, and the wing and the folded tail are two builders
- * added to `factions/pelagia.mjs` for it, with the vein family's unlit
- * finish beside them. Built in its state, as docs/models-plan.md §3.5
- * says a stated hull is: the drive cut, the wing spread, the tail folded.
- * Metre-true at 55 with no root scale — the stem's point is the bow at
- * x 27.5 and the knuckle the tail hinges on is the stern at −27.5. The
- * plan is the first in the roster not mirrored across its keel (§3.6):
- * the wing lies to starboard, +z in the kit's frame (#642), the vane to
- * port, and each is placed one side at a time by the sign of its root's
- * z — the module's way of taking a side since the Drifter's vanes — never
- * through `bothSides`, which mirrors. The kit's `flank` is the Z-long
- * shared kinds' pair placement through `drawn`, a port's tool, and an
- * X-long built hull has no use for it.
+ * Accent: the starboard wing, `wing_s` — the longer of the pair, its tip drawn out aft.
  *
- * What the script decided that the block does not say — the block stands
- * unamended, because none of these departs from it:
+ * WHAT CHANGED, AND WHY (#2028, off #2023). The block #784 wrote asked for
+ * "a plan not mirrored across its keel": one wing off the starboard flank
+ * and a short trim vane to port. docs/factions.md "Silhouette law" has
+ * since given the Commune a plan rule — symmetric as a fish is, paired
+ * fins at one station, one of the pair the larger — and its measure read
+ * this plan's mirror at 0.37 under a band of 0.85, with the wing, rooted
+ * along 22 m of flank, read as body. A prompt transcribes the visual law,
+ * so the block was amended first and the hull built to it: the single
+ * samara became a double one. What the block kept is the winged seed, the
+ * drive-cut state, the rings across the blade, the vein along the leading
+ * edge and "nearly black"; what it gave up is the unmirrored plan and the
+ * port vane. Built in its state, as docs/models-plan.md §3.5 says a
+ * stated hull is: the drive cut, the wings spread, the tail folded.
  *
- * - **Which way the leaf lies.** `leafOutline` is one leaf and it has a
- *   handedness: in plan its crown always swells 90° round from its span
- *   the same way, so a wing whose leading edge is the convex margin has to
- *   lie with its stalk forward — span aft along the keel, crown outboard —
- *   and that is the samara the block's "winged seed" names, the seed on
- *   the keel and one wing off it. The margin from the stalk out and round
- *   to the tip is the leading edge, the quick rise at the stalk is what
- *   sweeps it, and the tip's curl is the trailing edge, coming back forward
- *   to the flank at x −8.75. The stalk sits 1.6 m inside the skin at x 16,
- *   so the blade leaves the flank at x 13.6 already carrying chord. Span
- *   33, depth 16.5: the widest point is 0.757 of the span aft of the stalk,
- *   at x −9, 16.3 m off the keel — 0.29 of the length, where the hand-drawn
- *   outline this model replaces put it at 0.3 and x −0.14 — and the tip is
- *   at x −17.7. The same leaf on the port flank would lie stalk aft, which
- *   is why there is no pair to refuse.
- * - **What a growth ring across a blade is.** A ring around a body that is
- *   a membrane: a ridge lathed round the span (`ridgeRing`, every approved
- *   Commune ring's cut) wrapping the chord the blade has at that station,
- *   pressed flat so its crest rides 0.26–0.36 m proud of the top face at
- *   mid-chord and its shoulders sink into the blade — a rib across the
- *   blade from above, a ridge in the conn view. Three, at 0.3, 0.52 and
- *   0.74 of the span, each its own width and crest and each yawed its own
- *   few degrees off square, as the Harvester's lean.
- * - **The vein is a bead inside the margin.** One tube, r 0.14, swept 0.35
- *   m inside the leading edge from the stalk round to the tip and sunk
- *   0.05 into the top face, in `bio_vein` at the Drifter's fifth (`VEIN`
- *   below; hulls/drifter.mjs `SEAM` says why a fifth is the conn view's
- *   number and not the chart's). The first two metres of it are inside the
- *   body and count for nothing.
- * - **Where the tail lies.** Over the stem's back, hinged on a knuckle at
- *   the stern: a squashed orb of ridge whose aftmost vertex is x −27.5, and
- *   the paddle laid forward from it 14 m to x −12.3, pitched 0.095 rad nose
- *   up so that a flat blade lies along a crown that falls away astern and
- *   clears it by 0.25 m at x −20. It is wider than the stem it lies on —
- *   5.3 m across where the stem is 3.7 — because a fluke is wider than its
- *   peduncle, and its outline is not quite symmetric. Its three veins are
- *   built, none straight, and clad in `bio_vein_unlit`: the block lights
- *   them only while the drive turns, and the drive is cut (§3.2, rule 2).
+ * Metre-true at 55 m along +X, the hull axis at y = 0: the stem's point is
+ * on the bow at +27.5 and the knuckle the tail hinges on is the stern at
+ * −27.5, 36.7 m across the wings' margins and 5.0 m from the keel to the
+ * folded tail's forward tip. 20 parts, 3,212 triangles, six materials:
+ * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein` at 0.2,
+ * `bio_vein_unlit` and `bio_light`.
+ *
+ * Every figure here was read off the built file on 3 December 2026, after
+ * the last change to its geometry: a part's box from its vertices in the
+ * model's frame; a depth inside the skin by a ray along z from the vertex
+ * to the body; a height over a part, or into it, by rays up onto the one
+ * and down onto the other; a leaf's run and widths in plan, square to the
+ * line from its root to its tip; a blade's area as the sum of its
+ * triangles that face straight up.
+ *
+ * WHAT IT IS, from the bow:
+ *
+ * - **One body, the seed**: a lathe through twelve knots faired on a
+ *   monotone cubic (`fairedProfile`), pressed to 0.75 of its beam in
+ *   height, 54.5 m from its point at +27.5 to its tail point at −27,
+ *   which is inside the knuckle, and closed at both; 6.15 m across and
+ *   4.6 m deep where it is fullest, from x = −3 to +5. Named `stem`, as
+ *   the part was. Cut with a vertex on the crown (`podBody` `phase`).
+ * - **Two growth rings** round it forward of the wings, at x = +23 and
+ *   +18: ridges let 0.04 to 0.07 m inside the skin at the beam, standing
+ *   0.06 and 0.15 m over the back and 0.05 and 0.20 m under the keel
+ *   (`growthRings`). None aft: the tail lies along the after third.
+ * - **Two wings at one station**, x = +12, forward of amidships (`finPair`,
+ *   `leafFin`): each a leaf on a narrow stalk, rooted on the axis with
+ *   its root corners 0.21 m and more inside the flank, dipped 0.05 rad,
+ *   swept aft. The port wing is the leaf: 32.6 m from root to tip,
+ *   11.4 m across its blade and 1.3 m across its stalk, its tip at
+ *   x = −18.0 and its margin 18.34 m off the keel at the widest. The
+ *   starboard wing is that leaf, the same root, stalk, chord and sweep,
+ *   with its tip drawn out aft (`finPair` `drawn`): 38.4 m from root to
+ *   tip, 11.4 m across, its tip at x = −23.95 and its margin 18.36 m
+ *   off the keel. So its tip stands 5.95 m abaft the port's and 0.8 m
+ *   further off the keel, the two blades are one outline back to about
+ *   x = −9 and part from there, and the starboard blade's top face is
+ *   239.9 m² where the port's is 209.7 m².
+ * - **Three growth rings across each blade**, at 0.4, 0.6 and 0.8 of the
+ *   leaf's run along the keel, x = 0, −6 and −12 on both wings: ridges
+ *   lathed round the keel's own axis, so each lies square to the keel as
+ *   the stem's do, wrapping the chord the blade has there less 0.35 m at
+ *   either edge, and pressed flat. Their crests stand 0.30, 0.36 and
+ *   0.26 m over each blade's top face and as much under; their ends dive
+ *   into the blade inside its margin.
+ * - **A stiffening vein inside each leading edge**: one tube of 0.14 m
+ *   swept 0.35 m inside the leading margin from the root to 0.96 of the
+ *   span, drawn out with the starboard blade, standing 0.10 m over the
+ *   top face. Its root end is 0.8 m under the stem's skin and its last
+ *   station dives, so the six vertices of its far end lie 0.06 m under
+ *   the face: neither end shows.
+ * - **The tail, folded**: `tail_knuckle`, a squashed orb of ridge 1.5 m
+ *   across whose aftmost vertex is the stern, and `tail_fluke`, the
+ *   paddle hinged at x = −26.95 and laid forward over the back to
+ *   x = −12.85, pitched 0.105 rad nose up, its broad end forward and
+ *   3.65 m across where the stem is 4.9 m (`foldedTail`). Its root is on
+ *   the knuckle: along the keel line its underside is 0.09 to 0.39 m
+ *   inside the knuckle's crown from x = −26.8 to −26.4. It lies on the
+ *   back: along the keel line from x = −23.8 to −15.7 its underside is
+ *   within 4 mm over the stem's crown and 53 mm inside it, and its
+ *   forward tip stands 0.12 m over. A flat blade on a round back, so its
+ *   edges stand off it: 0.15 to 0.3 m at 1 m off the keel, between
+ *   x = −22 and −14. Every vertex of it has the stem or the knuckle
+ *   under it. Three veins on it, none
+ *   straight, clad in `bio_vein_unlit`.
+ * - **Two marks**, below.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs glider` read the baked
+ * map on 3 December 2026: mirror 0.90; no waist; no forked reach; one part
+ * a side standing 4 m clear, 15.5 m to port and 15.5 m to starboard;
+ * nearest plan the Commune's Light Scout at 0.49, its nearest kin; the
+ * nearest of another navy's is the Consortium's Thurible at 0.42. What
+ * the measure asks of the shape is in pelagia.mjs, over the builders: a
+ * stalk under 1.65 m here (3 % of the length), long enough to stand the
+ * blade clear of the flank.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **How far the tip is drawn, and from where.** The block says the
+ *   starboard wing is the longer by its tip; the script draws that tip
+ *   6 m along the way the leaf's midline is heading where it ends, which
+ *   is 7° off dead aft, starting 0.7 of the leaf's run out and growing as
+ *   the square of the distance past it, so the margin has no corner
+ *   where the draw begins. Most of this plan is wing, so what the two
+ *   wings do not share is most of what the mirror loses: here that is
+ *   the 30 m² of the drawn tip and nothing forward of x = −9. A port
+ *   wing drawn whole to 0.92 of the starboard, this hull's first cut
+ *   under #2028, spent its difference round the whole margin: the baked
+ *   map read 0.87, and at the conn's floor the two reaches differed by
+ *   under a pixel, an accent nobody could point at. Not kept, and nor
+ *   were a port wing narrowed but not shortened (0.852 on a raster, the
+ *   open water at its root closed) or a pair on one shared stalk.
+ * - **A samara's wing on a stalk.** The wing #784 built lay with 22 m of
+ *   its root along the flank, which the measure reads as body and the law
+ *   calls no fin. Each wing here leaves the flank as a stalk 1.3 m across
+ *   and opens abaft it, with open water between its trailing margin and
+ *   the stem: the widest point is 0.65 of the port wing's run from the
+ *   root and 0.55 of the longer starboard one's, the same station.
+ * - **What a growth ring across a blade is** (#784): a ring round a body
+ *   that is a membrane, pressed flat — a rib across the blade from above,
+ *   a ridge in the conn view. They lie square to the keel now, where
+ *   #784's each leaned its own few degrees.
+ * - **The vein is a bead inside the margin** (#784), in `bio_vein` at the
+ *   Drifter's fifth (`VEIN` below; hulls/drifter.mjs `SEAM` says why a
+ *   fifth is the conn view's number and not the chart's). One a wing,
+ *   since the block gives each wing one.
+ * - **Where the tail lies** (#784): over the stem's back, hinged on a
+ *   knuckle at the stern. It is narrower than the stem under it now, so
+ *   the plan's after third is the seed's own outline. Its veins are
+ *   built and clad, not lit: the block lights them only while the drive
+ *   turns, and the drive is cut (docs/models-plan.md §3.2, rule 2).
  * - **Two marks.** The band table's floor row is "navigation marks only",
- *   and the block's plural: one on the crown at x 22, between the two stem
- *   rings rather than on one, and one on the wing's tip lobe at x −15.5,
- *   the outermost part of the plan and the one the bow mark says nothing
- *   about. Both burn at 1, as the Spinner's two and the Drifter's one do.
- * - **The vane.** One leaf, 6.2 m of chord and 5.4 m out, rooted at x −4 a
- *   hand's breadth inside the port skin, swept aft and rolled 0.25 to dip
- *   its tip: a third of the wing's reach, which is what "short" buys.
- * - **Two stem rings, both forward.** At x 24 and 19.5, clear of the wing's
- *   root and each leaned its own way. None aft: the tail lies along the
- *   after third, and a flat blade cannot lie over a ridge and a falling
- *   crown both.
+ *   and the block's plural: `nav_bow` on the crown at x = +20.4, between
+ *   the two stem rings, and `nav_wing` on the starboard wing at x = −9.7,
+ *   13.0 m off the keel, between its after two rings. Both burn at 1, as
+ *   the Spinner's two and the Drifter's one do. None on the port wing:
+ *   the mark is on the accent.
+ * - **Two stem rings, both forward** (#784), clear of the wings' roots.
+ * - **What went.** The port trim vane, `trim_vane_p`, and the unmirrored
+ *   plan. Three names moved with the builder: `wing_ring_s0..2` are
+ *   `wing_s_ring_0..2` and `wing_vein_s` is `wing_s_vein`, and the port
+ *   wing brings `wing_p`, `wing_p_ring_0..2` and `wing_p_vein`. No wing
+ *   carries a midrib: the vein and the rings are this leaf's.
+ * - **What it cost, declared.** 20 parts where there were 16 and 3,212
+ *   triangles where there were 1,754. Four lit parts where there were
+ *   three, the port wing's vein being the fourth; `nav_bow` is at
+ *   x = +20.4 where it was at +22, and `nav_wing` at x = −9.7 and 13.0 m
+ *   off the keel where it was at −15.5 and 9.2 m, and both are buds
+ *   where they were boxes. The generated outline has 12 vertices where it
+ *   had 15. The baked map is 220 by 147 px where it was 220 by 99, and
+ *   the plan 730 m² where it was 612 m². The model is 5.0 m from keel to
+ *   top where it was 5.4 m; the mean height on the baked map is 0.53
+ *   where it was 0.63, two wings lying low where one did, and the mean
+ *   of the rim wash term, 0.55 (1 − h)³, is 0.071 where it was 0.039.
+ *   0.63 of the plan is brighter than a linear luminance of 0.1 on the
+ *   baked albedo where 0.56 was: the wings are `algae_membrane`, the
+ *   navy's one fin ink, and they are most of this plan. No band binds a
+ *   plan's value; "nearly black" is the glow table's.
+ * - **What moved on the body, declared.** The stem is 6.15 m across
+ *   where it was 6.9 m, a profile 7.0 m across as cut, and 4.6 m deep
+ *   where it was 5.2 m: a slimmer seed under two wings. Its two rings
+ *   are tubes of 0.3 m where they were 0.6 m, `stem_ring_0` 2.2 m across
+ *   where it was 3.35 m and `stem_ring_1` 4.0 m where it was 5.3 m: on
+ *   main they stood 0.03 to 0.13 m past the stem's beam, two collars in
+ *   the outline at the bow, and here they are let in at the beam and
+ *   stand 0.06 and 0.15 m over the back. `tail_knuckle` is 1.5 m across
+ *   where it was 1.65 m, drawn to 0.9, and `tail_fluke` 3.65 m across
+ *   where it was 5.5 m, so it lies inside the stem's outline from above
+ *   where it stood 0.9 m past it either side.
+ * - **Where the keel lies on the sprite, declared.** The keel is on
+ *   z = 0 in the file: the stem is 3.08 m either side of it. The bake
+ *   centres a map on the model's box and not on its keel
+ *   (tools/hull-models/plans.mjs `bakeBox`), and the box, which takes
+ *   each part's own box through its node, runs from z = −18.350 to
+ *   +18.369 with the starboard tip drawn out. So the keel is 0.01 m to
+ *   port of the map's middle, row 73.46 of 147 where the middle is 73.5:
+ *   0.04 px at the map's 4 px a metre. The two margins differ by 0.02 m
+ *   and not by the 0.1 m that 18.3 and 18.4 said when this header
+ *   rounded them. What did move is the whole hull on its sprite against
+ *   main: one wing's box ran from z = −8.38 to +16.32 there and put the
+ *   keel 3.97 m to port of the middle, row 33.6 of 99, and this issue's
+ *   first cut left it 0.67 m off. A sprite drawn about its middle shows
+ *   the keel 3.96 m nearer the unit's own position than main's did.
  *
- * The light, measured (`lightAudit`, printed on export): wing_vein_s 9.7
- * m², nav_bow 0.8, nav_wing 0.8 — 11.2 m² facing up on a 607 m² plan,
- * nothing hidden. The bake at E(8) = 0.80 reads raw E 4.34 → calibrated
- * 0.82 at a gain of ×0.183: under the SIG-8 Spinner's raw 7.56, and 11.7×
- * above the ×1/64 floor docs/models-plan.md §3.2 warns the quiet end
- * about. 16 parts, 1,754 triangles, bounds x ±27.5, y −2.6..3.0,
- * z −8.4..16.3.
+ * THE LIGHT. SIG 8 is the glow table's first band, "nearly black,
+ * navigation marks only", and the block adds "the wing veins barely
+ * showing": two buds of `bio_light`, 0.45 m of radius, each seated on the
+ * part under it with its centre a quarter-metre over the skin
+ * (`lightBuds` `on`), and the two wing veins at a fifth. The audit reads
+ * wing_s_vein 8.44 m², wing_p_vein 7.69 m², nav_bow 0.44 m² and nav_wing
+ * 0.38 m² — 16.9 m² facing up from four lit parts, and names none hidden
+ * or floating. The bake at E(8) = 0.80 reads a raw E of 6.78 and applies
+ * ×0.119, 7.6 times the ×1/64 floor docs/models-plan.md §3.2 warns the
+ * quiet end about; the map it writes reads 0.78, the nearest step eight
+ * bits leave at that gain.
  *
- * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
- * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres,
- * and the pass re-cut what was off it: the stem to fifteen at 3.5 m of
- * radius, where it was fourteen; its two rings to seven and eleven at 1.7
- * and 2.7 m, where both were fourteen; the wing's three rings to sixteen at
- * 5.3–6.6 m, where they were fourteen; the tail knuckle to five by three,
- * where it was ten by six, and so stood 0.13 m further aft to keep its
- * aftmost vertex the stern — a five-by-three orb has no equator, and its
- * widest ring is sin 60° of the radius; the veins stay five, the floor.
- * The knuckle's crown is a point now, 0.215 m under where the fluke's
- * underside was, so the hinge comes down from 1.35 to 1.11 and the fluke
- * lies on the knuckle and on the stem's back. 16 parts and 1,828 triangles
- * become 16 and 1,754.
+ * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `wing_p` and its
+ * rings and vein are at −z.
  *
- * The generated outline reads the wing at +Y, starboard, 0.22 out at x
- * −0.16, and the vane at −0.22 at x −0.125 — the two extremes equal because
- * `outlines.mjs` centres on the bounding box as the bake does, which puts
- * the keel at −0.072; off the flank the wing stands 12.5 m and the vane
- * 5.1. The hand-drawn entry in silhouettes.ts stays until the kind is
- * wired (docs/models-plan.md §2).
+ * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list.
  */
-import { THREE, exportGlb } from '../kit.mjs';
+import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
 
-/** The design length (HULL_LENGTH_M, silhouettes.ts); the file is drawn to it. */
+/** The design length (UNIT_STATS hullLengthM, silhouettes.ts); the file is drawn to it. */
 const L = 55;
 const BOW = L / 2;
 const STERN = -L / 2;
 
 /**
- * How faintly the wing vein burns: the Drifter's fifth (hulls/drifter.mjs
+ * How faintly the wing veins burn: the Drifter's fifth (hulls/drifter.mjs
  * `SEAM`). The conn view keeps the file's strength, so there a fifth is a
  * fifth; the chart dims the map onto E(8) whatever the file says.
  */
@@ -138,107 +245,89 @@ const root = new THREE.Group();
 root.name = 'pelagia_glider';
 
 /**
- * The stem's stations, [x, r] in metres: a seed, fullest a little forward
- * of amidships and drawn out long astern to the knuckle the tail hinges
- * on, closed to a point at the bow. 7 m across the waist and 5.25 m tall —
- * slim, as the block says, at 0.13 of the length where the Drifter's body
- * is 0.18 and the Spinner's 0.3. The last station sits inside the knuckle.
+ * The seed's knots, `[x, r]` stern first: slim, fullest about amidships,
+ * drawn to a point at the bow and closed inside the knuckle the tail
+ * hinges on.
  */
 const SQUASH = 0.75;
-const PROFILE = [
-  [STERN + 0.3, 0.3],
-  [-25, 0.9],
-  [-21, 1.7],
-  [-16, 2.4],
-  [-10, 3.0],
-  [-3, 3.4],
-  [4, 3.5],
-  [10, 3.35],
-  [16, 2.85],
-  [21, 2.1],
-  [25, 1.1],
-  [BOW, 0.12],
-];
-
-/** The stem's radius at `x`, off the profile — where a ring or a mark sits on it. */
-const rAt = (x) => {
-  for (let i = 1; i < PROFILE.length; i++) {
-    const [x0, r0] = PROFILE[i - 1];
-    const [x1, r1] = PROFILE[i];
-    if (x <= x1) return r0 + ((r1 - r0) * (x - x0)) / (x1 - x0);
-  }
-  return PROFILE[PROFILE.length - 1][1];
-};
-// The Commune's facet rule, a chord of 1.5 m (docs/asset-prompts-3d.md Block
-// 2c; pelagia.mjs `cut`, #919), asked in metres since the file is drawn in them.
+const PROFILE = pelagia.fairedProfile([
+  [-27, 0],
+  [-25.5, 0.8],
+  [-22, 1.5],
+  [-17, 2.2],
+  [-11, 2.75],
+  [-3, 3.1],
+  [5, 3.1],
+  [12, 2.8],
+  [18, 2.1],
+  [23, 1.25],
+  [26.3, 0.5],
+  [BOW, 0],
+]);
+const rAt = (x) => pelagia.radiusAt(PROFILE, x);
+// The Commune's facet rule, a chord of 1.5 m, asked in metres (pelagia.mjs `cut`, #919).
 const cut = pelagia.cut();
-/** The stem's count under the rule, as squashed: what the crown's flat is cut on. */
-const FACETS = cut.lathe(PROFILE, { scale: [1, SQUASH, 1] });
-/** The crown's height at `x`: the squashed radius, on the flat the loft turns up. */
-const crownAt = (x) => rAt(x) * SQUASH * Math.cos(Math.PI / FACETS);
+// A vertex of the section on the crown: an odd count with one on the beam
+// is wider to starboard than to port (pelagia.mjs `podBody`).
+const PHASE = -Math.PI / 2;
 
-// The stem, on the rule's count, and two growth rings grown on its own
-// profile forward of the wing's root — each a 0.6 m ridge cresting 0.4 m
-// proud of the skin and leaned its own way off square.
-pelagia.stem(root, { chitin, ridge }, { profile: PROFILE, squash: SQUASH, cut });
-pelagia.growthRings(root, ridge, {
-  name: 'stem_ring',
-  stations: [24, 19.5].map((x) => [x, rAt(x) - 0.2]),
+pelagia.podBody(root, chitin, {
+  name: 'stem',
+  profile: PROFILE,
   squash: SQUASH,
-  tube: 0.6,
-  wobble: 0.06,
-  ring: { rise: 0.6 },
+  phase: PHASE,
   cut,
 });
 
-// The wing, to starboard: one leaf, stalk forward, its rings across the
-// blade and its vein along the leading edge — the header says which way
-// it lies and why.
-const WING = { side: 's', root: [16, 0, 1.6], span: 33, depth: 16.5, t: 0.4, bevel: 0.15 };
-pelagia.leafWing(
+// Two growth rings forward of the wings' station, let inside the skin at
+// the beam so the outline stays the seed's own.
+const RING = { tube: 0.3, inset: 0.1 };
+pelagia.growthRings(root, ridge, {
+  name: 'stem_ring',
+  stations: [23, 18].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
+  squash: SQUASH * 1.15,
+  tube: RING.tube,
+  wobble: 0.05,
+  ring: { rise: 0.3 },
+  phase: PHASE,
+  cut,
+});
+
+// The double samara: two wings at one station, each a leaf on a narrow
+// stalk swept aft, with growth rings across its blade and a stiffening
+// vein inside its leading edge; one leaf both sides, and the starboard
+// wing's tip drawn out 6 m aft: the longer of the pair, and so the larger.
+const WING = { x: 12, y: 0, in: 0.75, t: 0.4, bevel: 0.15 };
+pelagia.finPair(
   root,
   { membrane, ridge, vein },
   {
-    ...WING,
-    cut,
+    name: 'wing',
+    larger: 's',
+    drawn: { from: 0.7, by: 6 },
+    root: [WING.x, WING.y, rAt(WING.x) - WING.in],
+    tip: [-18, 15],
+    width: 11.4,
+    at: 0.6,
+    sweep: 0.14,
+    stalk: { width: 1.3, length: 0.12 },
+    t: WING.t,
+    bevel: WING.bevel,
+    dip: 0.05,
     rings: [
-      { at: 0.3, halfWidth: 0.6, proud: 0.3, lean: 0.06 },
-      { at: 0.52, halfWidth: 0.7, proud: 0.36, lean: -0.04 },
-      { at: 0.74, halfWidth: 0.55, proud: 0.26, lean: 0.09 },
+      { at: 0.4, halfWidth: 0.6, proud: 0.3 },
+      { at: 0.6, halfWidth: 0.7, proud: 0.36 },
+      { at: 0.8, halfWidth: 0.55, proud: 0.26 },
     ],
     vein: { r: 0.14, inset: 0.35, sink: 0.05, steps: 36 },
+    cut,
   }
 );
 
-// The trim vane, to port: one short leaf, swept aft and dipped, drawn
-// round on eight corners from its root aft and back.
-pelagia.trimVanes(root, membrane, {
-  vanes: [
-    {
-      side: 'p',
-      root: [-4, -0.1, -3.1],
-      corners: [
-        [1.8, 0],
-        [2.2, 1.6],
-        [1.2, 3.4],
-        [-0.6, 4.8],
-        [-2.8, 5.4],
-        [-4.0, 4.4],
-        [-3.6, 2.4],
-        [-2.4, 0],
-      ],
-      roll: 0.25,
-    },
-  ],
-});
-
 // The tail, folded flat along the stem: the knuckle at the stern, the
-// paddle forward over the back, its three dark veins on it. The knuckle's
-// aftmost vertex is the stern, so it stands as far forward of −27.5 as its
-// widest ring reaches: the rule cuts it five by three (#919), whose widest
-// ring is a row at 60° from the pole, sin 60° of the radius, where the
-// ten-by-six orb before it carried an equator and reached the whole metre.
-const KNUCKLE_R = 1.0;
+// fluke laid forward over the back from it, broad end forward, its three
+// dark veins on it.
+const KNUCKLE_R = 0.9;
 const KNUCKLE_SQUASH = 0.85;
 const [, knuckleRows] = cut.orb(1, { scale: [KNUCKLE_R, KNUCKLE_R * KNUCKLE_SQUASH, KNUCKLE_R] });
 const knuckleReach = KNUCKLE_R * Math.sin((Math.PI * Math.floor(knuckleRows / 2)) / knuckleRows);
@@ -247,58 +336,56 @@ pelagia.foldedTail(
   { membrane, ridge, vein: veinUnlit },
   {
     cut,
-    knuckle: { at: [STERN + knuckleReach, 0.35, 0], r: KNUCKLE_R, squash: KNUCKLE_SQUASH },
-    // 1.11, not 1.35: the five-by-three knuckle's crown is a point 0.215 m
-    // under where the fluke's underside was, so the hinge comes down to it
-    // and the fluke lies on the knuckle and the stem's back (#919).
-    hinge: [-26.3, 1.11, 0],
-    pitch: 0.095,
+    knuckle: { at: [STERN + knuckleReach, 0.3, 0], r: KNUCKLE_R, squash: KNUCKLE_SQUASH },
+    hinge: [-26.95, 0.92, 0],
+    pitch: 0.105,
     outline: [
-      [0.3, 0.6],
-      [2.5, 1.6],
-      [6, 2.6],
-      [10, 2.7],
-      [13, 1.9],
-      [14, 0.4],
-      [13.6, -1.2],
-      [10.5, -2.5],
-      [6, -2.4],
-      [2.5, -1.4],
-      [0.3, -0.5],
+      [0.3, 0.45],
+      [2.5, 0.8],
+      [6, 1.25],
+      [10, 1.7],
+      [12.6, 1.75],
+      [13.7, 1.1],
+      [14, 0.2],
+      [13.8, -0.9],
+      [12.8, -1.6],
+      [10, -1.6],
+      [6, -1.15],
+      [2.5, -0.7],
+      [0.3, -0.4],
     ],
     veins: [
       [
         [0.6, 0.05],
-        [5, 0.2],
-        [9, 0.1],
-        [12.8, 0.3],
+        [5, 0.15],
+        [9, 0.05],
+        [13, 0.2],
       ],
       [
-        [1.2, -0.3],
-        [5, -1.0],
-        [8.5, -1.5],
-        [11.5, -1.7],
+        [1.2, -0.2],
+        [5, -0.6],
+        [8.5, -0.95],
+        [12, -1.1],
       ],
       [
-        [1.2, 0.5],
-        [5.5, 1.2],
-        [9, 1.6],
-        [12.2, 1.4],
+        [1.2, 0.3],
+        [5.5, 0.7],
+        [9, 1.05],
+        [12.2, 1.15],
       ],
     ],
   }
 );
 
-// "Nearly black": two navigation marks and the wing vein, and that is the
+// "Nearly black": two navigation marks and the wing veins, and that is the
 // whole resting light of a hull quieter under way than anything else.
-pelagia.navMarks(root, light, {
-  marks: [
-    ['nav_bow', 22, crownAt(22) + 0.15],
-    ['nav_wing', -15.5, WING.t / 2 + WING.bevel + 0.2, 9.2],
+pelagia.lightBuds(root, light, {
+  cut,
+  buds: [
+    ['nav_bow', 0.45, { at: [20.5, 2, 0], on: 'stem' }],
+    ['nav_wing', 0.45, { at: [-9.7, 1, 13], on: 'wing_s' }],
   ],
-  w: 0.8,
-  h: 0.4,
-  d: 0.6,
 });
 
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'glider-pelagia.glb');

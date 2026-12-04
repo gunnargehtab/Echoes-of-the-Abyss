@@ -9,6 +9,8 @@
  * accent veins along the ribs and one lit bud at the node; the bloom flares
  * when it seeds."
  *
+ * Accent: the starboard caudal lobe, `caudal_s` — the port lobe's outline grown larger, 5.6 m further off the keel.
+ *
  * A leaf is the whole hull, so the parts read the way a leaf's do: a node
  * where the bed meets the stem, a midrib forward from it, three ribs a side
  * fanning off it, and a margin that is the widest thing on the hull. Every
@@ -40,6 +42,39 @@
  * out to the margin its name claims, because that would be a second
  * decision this pass was not asked for. `diff.mjs` against `main`'s file
  * lists those seven and nothing else.
+ *
+ * THE ACCENT (#2028, off #2023). docs/factions.md "Silhouette law" asks a
+ * Commune hull for one accent, "paired fins at one station with one of
+ * the pair the larger", and this hull had none: its plan mirrored 1.00.
+ * It is a leaf already, in every band the law reads, so the accent is all
+ * that changed. `caudal_s` is the port lobe grown larger, a leaf where
+ * that is a strap: it leaves the stem on the port lobe's own two edges,
+ * and from there its trailing edge runs on to the stern and its leading
+ * edge turns 13° outboard, the two closing on a round tip. By the corners
+ * drawn it is 4.7 m across where it is fullest, 7 m off the keel, and
+ * narrows from there to the tip, where the port lobe is 3.8 m across
+ * from root to tip. It reaches 14.1 m off the keel where `caudal_p`
+ * reaches 8.5 m, 5.6 m further, which is 2.8 px at the floor
+ * (0.5 px/m). The stern, the length and the box are as they were, and
+ * the mirror reads 0.98 (`node tools/hull-models/plans.mjs`, off the
+ * baked map). The nearest plan is the Bower's at 0.81, a hull a player
+ * fields, then the dormant Commune Thurible's at 0.80; of another
+ * navy's, the dormant Consortium Thurible's at 0.78 and the Bulwark's at
+ * 0.65. `diff.mjs` against `main`'s file lists `caudal_s` and nothing
+ * else: 47 parts as before, 1,830 triangles where there were 1,814.
+ * Declared: the plan is 2,460 m² where it was 2,439, counted on the
+ * baked albedo's alpha over 16 of 255; the baked albedo and height maps
+ * moved and the emissive did not, no lamp having moved; 0.786 of the
+ * plan is brighter than a linear luminance of 0.1 where 0.784 was; the
+ * generated outline keeps its 20 vertices and carries the lobe, its
+ * starboard caudal vertices 0.138 and 0.151 of the length off the keel
+ * where the port's are 0.095; `caudal_s` is a blade to the client's High
+ * surface at 3.04 depths long where it was 2.68, as `caudal_p` is; the
+ * same 88 pairs of parts meet. The port lobe is the approved export's
+ * flat four-cornered plate and stays; the starboard is that plate grown,
+ * as flat and as thick, on eight corners. A drive redrawn as a grown
+ * fluke is a different hull with a screenshot of its own. Read off the
+ * built file on 3 December 2026, a part's box from its vertices.
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked at this
@@ -216,6 +251,23 @@ pelagia.stem(
     cut,
   }
 );
+// The accent (#2028): the starboard caudal lobe, the port lobe grown
+// larger. It leaves the stem on the port lobe's own two edges, as far as
+// (-44.2, 7.8) aft and (-38.2, 5.1) forward, so nothing meets the stem or
+// its ring that did not; from there the trailing edge runs on to the stern
+// and the leading edge turns outboard, and they close on a round tip. The
+// file's length is the stem's and the port lobe's as before. Drawn units,
+// as every number here is.
+const CAUDAL_GROWN = [
+  [-40, 1.5],
+  [-44.2, 7.8],
+  [-45, 10.5],
+  [-44.7, 13.2],
+  [-43.4, 14.9],
+  [-41.8, 14.0],
+  [-38.2, 5.1],
+  [-36, 2],
+];
 // The caudal's corners from its root aft round the tip — the start the
 // approved export's caps are cut from, as with the bed above.
 pelagia.fins(root, membrane, {
@@ -229,6 +281,7 @@ pelagia.fins(root, membrane, {
         [-41, 9],
         [-36, 2],
       ],
+      { grown: { side: 's', corners: CAUDAL_GROWN } },
     ],
   ],
 });
@@ -243,7 +296,7 @@ pelagia.nose(root, ridge, { tip: 50, y: 0.2, r: 1.5, length: 6, cut });
 // the header says why. A margin light is 0.4 m tall on the bed's top face
 // at 2.5 (0.85 m up from the file's 1.8); the stem light the same on the
 // keel's top edge at 6.5 (2.25 m up from 4.4), a lit bar capping the fin
-// the way the Spinner's dorsal mark caps its blade.
+// the way the Spinner's dorsal mark capped its blade until #2028.
 pelagia.edgeLights(root, light, {
   y: 2.65,
   spots: [

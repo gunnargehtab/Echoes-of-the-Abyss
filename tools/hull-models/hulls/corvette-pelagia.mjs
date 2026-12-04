@@ -1,113 +1,150 @@
 /**
  * The Corvette, the Commune's — 80 m (docs/units.md; the Corvette block of
- * docs/asset-prompts-3d.md Block 3, read with the Pelagia FACTION block).
+ * docs/asset-prompts-3d.md Block 3, read with the Commune's FACTION block
+ * and docs/factions.md "Silhouette law").
  *
  * "Small fast-attack skirmisher (SIG 28 cruise). Compact aggressive
  * silhouette, visible torpedo hardpoints; dim accent running lights along
- * the hull line" — said the Commune's way: the scout's swimming thing grown
- * to a fighter. A squashed pod of a hull pushed out of round as it grew; a
- * jaw lobe under the bow; three growth rings leaned each its own way; three
- * seed launchers rolled out from the flanks — two to port, one to starboard,
- * each a sheath of ridge with a row of pale seeds along its back, four, three
- * and four; a dorsal blade, two pectorals of different sizes raked forward
- * and down, a keel blade under the stern; a peduncle and two tail flukes;
- * and seven buds of biolight — one at the bow, three down the port hull
- * line, two down the starboard, one at the tail — with two points of glow
- * inside the hull behind them.
+ * the hull line" — said the Commune's way: "in plan, one smooth body … a
+ * few large fins or leaves trailing aft with open water between them and
+ * the body; no bristled edge; symmetric as a fish is, paired fins at one
+ * station with one of the pair the larger."
  *
- * A port of the approved export (docs/concept-art/models/corvette-pelagia.glb
- * at 3e15409), part for part in its order, every number the export's own,
- * read off its nodes and its buffers with tools/hull-models/parts.mjs.
- * Every part comes from `factions/pelagia.mjs`; the hull is a table
- * (`grownBody`, whose two orphan pole vertices carry the exporter's stand-in
- * normal in this frame rather than the export's — the one normal a
- * world-space comparison finds moved, and nothing renders from it), the launchers one rule that reproduces all eleven seed
- * nodes to the double (`seedLauncher`), and the rest the scout's builders
- * at the Corvette's numbers. Nothing here is a shape decision; where the
- * export is odd the script is odd with it:
+ * Accent: the starboard pectoral, `pectoral_s` — the larger of the pair.
  *
- * - The `_port` parts sit at the export's +x, which is the kit's -z once the
- *   file is turned onto its length, and -z is port (#642), so the names are
- *   right and stay. The starboard launcher is one, the port ones two.
- * - `keel_blade` and `tail_fluke_lower` carry a reflection in their nodes
- *   (a scale of -1 beside the rotation), written as the file decomposes it.
- * - The export carries two `KHR_lights_punctual` point lights as its last
- *   two nodes, unnamed; they are kept (`glow`), since the conn view loads
- *   them with the file. No map can see them.
+ * Built rather than ported (#2028, off #2023). Until then this file was a
+ * port of the approved export — a displaced pod with a jaw lobe, three
+ * launchers rolled out from the flanks, six membranes and a peduncle — and
+ * the law's measure read its mirror at 0.83 under a band of 0.85. Every
+ * number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists
+ * them. Metre-true at 80 m along +X, the hull axis at y = 0: the body's
+ * nose is on the bow at +40 and the fluke's trailing round on the stern at
+ * −40, 34.5 m across the pectorals' margins and 12.8 m from the keel to
+ * the dorsal blade's point. 31 parts, 3,468 triangles, five materials:
+ * `chitin_hull`, `growth_ridge`, `spore_pod`, `algae_membrane`, and
+ * `bio_light` at the 1.3 the export burned at.
  *
- * THE SCALE is the one hulls/light-scout-pelagia.mjs states for all six
- * shared kinds: drawn along Z, hull axis at y = 0; built here metre-true at
- * 80 m along +X, centred on its length. `DRAWN` is the export's length as
- * intake measures it — three's `Box3` over the parts' own boxes — which
- * the raked tail flukes' boxes overhang astern: tip to tip the vertices
- * span 5.5463 units, the jaw lobe to the upper fluke's trailing tip, and
- * the flukes' boxes make the measure 5.6605, 2.1 % more. Until #894 the
- * bow light hung 0.87 m ahead of the nose and was the forward extreme, at
- * 5.6912; seated on the nose it is not, and the hull is 0.5 % larger on
- * the chart for it. `DATUM` is 0.
+ * THE PLAN FEATURE THE OTHER TWO LACK (docs/factions.md, rule 3): the
+ * round fan fluke — a closed stern, one round across the keel. The Light
+ * Scout's stern forks to two points and the Cruiser's is one prong.
  *
- * LIGHT PLACEMENT (#890, the light axis of #540). The light audit named
- * four buds as showing under a cell from above. The block's one band is
- * "dim accent running lights along the hull line", which is all seven, so
- * all four stay lit at their names, material and count and move:
+ * WHAT IT IS, from the bow:
  *
- * - `hullline_port_2`, `hullline_port_3`, `hullline_starboard_2`: each up
- *   the flank to the shoulder — the hull line — where the skin's own top
- *   is level with it: (0.35, 0.34, 0), (0.26, 0.26, −1.1) and
- *   (−0.29, 0.33, −0.4) from (0.42, 0.14, 0), (0.34, 0.1, −1.1) and
- *   (−0.37, 0.08, −0.5), each of which sat inside the beam under the
- *   skin's overhang. The other two of the row already sit on the shoulder
- *   and stay.
- * - `tail_light`: from (0, 0.1, −2.85), where it hung in the fork of the
- *   tail under the upper fluke's edge, touching nothing, to
- *   (−0.05, 0.21, −2.68) — seated on the peduncle's aft crown, sunk 0.02
- *   into it a hair to starboard of the fluke's root, whose plane at x 0
- *   it clears by its own radius. The bow light is a hair to port. (The
- *   first cut only slid it 0.06 across and left it floating in the fork;
- *   review, F1.)
+ * - **One body, the fish**: a lathe through eleven knots faired on a
+ *   monotone cubic (`fairedProfile`), pressed to 0.7 of its beam in height,
+ *   77.5 m from the nose at +40 to its tail point at −37.5 and closed at
+ *   both, 14.5 m across and 10.15 m deep where it is fullest at x = +12,
+ *   well forward of amidships. Aft it draws out through a stock 1.9 m
+ *   across at x = −35.5 to a point that lies on the fluke. Closing the
+ *   two ends on zero stations re-faired the spans next to them: the tail
+ *   is 2.73 m across at x = −34 where it was 2.69 m, and the nose 0.82 m
+ *   across at +39.7 where it was 0.86 m. Between x = +37 and +39.4 it
+ *   is up to 14 mm wider, and nothing between −33 and +37 moved.
+ * - **Three growth rings** round it at x = +31, +21.5 and −23, no launcher
+ *   lying across any: ridges 1.1 to 1.4 m long, let 0.06 to 0.18 m inside
+ *   the skin at the beam so the outline from above is the body's own, and
+ *   pressed less than the body so each stands 0.34, 0.56 and 0.27 m proud
+ *   of the back and 0.33, 0.56 and 0.31 m under the keel at the most
+ *   (`growthRings`); on the keel line itself, 0.30, 0.54 and 0.25 m over
+ *   and 0.30, 0.54 and 0.20 m under. All three are cut with a vertex on
+ *   the crown (`podBody` `phase`). On the forward two, sixteen sides, a
+ *   quarter turn lands on itself and changes nothing; the after one is
+ *   fifteen sides, and the turn makes it the same either side of the
+ *   keel in its own frame. In the model it is not quite: every ring
+ *   leans up to 0.05 rad off square, part of it a roll about the keel,
+ *   and a fifteen-sided ring rolled is not its own mirror image, so the
+ *   after ring reaches 3.503 m to starboard and 3.489 m to port, its
+ *   middle 7 mm off the keel.
+ * - **One pair of short broad pectorals at one station**, x = +17, forward
+ *   of amidships (`finPair`, `leafFin`): each rooted 0.8 m inside the
+ *   flank and 1 m under the axis, dipped 0.08 rad, its tip aft at x = −2.
+ *   The starboard leaf runs 20.9 m from root to tip, 8.4 m across its
+ *   blade and 1.9 m across its stalk, and reaches 17.8 m off the keel;
+ *   the port one is the same leaf at 0.9 of it — 18.8 m, 7.6 m and 1.7 m,
+ *   to 16.6 m off the keel and x = −0.1. Each carries a ridge midrib.
+ * - **The three torpedo hardpoints on the back**, seed launchers in the
+ *   export's count — a ridge sheath with a row of pale seeds along it
+ *   (`seedLauncher`): `launcher_port_fwd` at x = +9, its sheath 10.3 m
+ *   long, with four seeds; `launcher_starboard` at −3, 9.8 m and four;
+ *   `launcher_port_aft` at −12.5, 8.4 m and three. Each lies along the
+ *   skin under it, 2.8 to 3.5 m off the keel and rolled 0.34 to 0.36 rad
+ *   outboard, its sheath standing 2.5, 2.4 and 2.1 m over the back, and
+ *   wholly inside the body's outline from above.
+ * - **A dorsal blade** standing on the back amidships, 11.4 m long, its
+ *   point 7.7 m over the axis and 3.1 m over the back, raked aft
+ *   (`standingFluke`): a line on the keel from above, a fin from the conn
+ *   camera.
+ * - **A round fluke**, `tail_fluke`: one plate lying flat, rooted 2.2 m
+ *   across on the stock at x = −31.4 and fanning to 15.1 m across, its
+ *   trailing margin one round that ends on the stern (`tailFluke`).
+ * - **Seven running lights**, below.
  *
- * LAMPS THAT FLOAT (#894, from #890's review). `bow_light` hung 0.87 m
- * ahead of the nose, and `hullline_port_1` — which #890 read as already on
- * the shoulder — 0.65 m off it by the audit's measure. Each grows from
- * the skin now, seated on it from its own station and sunk half its
- * radius (`lightBuds` `on`, kit.mjs `seat`); same names, radii and
- * material, and the audit names no lamp on this hull as hidden or
- * floating. The bow light was the hull's forward extreme, so its move
- * changes the scale (THE SCALE above).
+ * THE PLAN, as `node tools/hull-models/plans.mjs corvette` read the baked
+ * map on 3 December 2026: mirror 0.94; no waist; no forked reach; one part
+ * a side standing 4 m clear, 9.5 m to port and 10.8 m to starboard;
+ * nearest plan the Commune's Blight at 0.70, its nearest kin; nearest
+ * size class the Cruiser at 0.52, the Light Scout at 0.51; the nearest of
+ * another navy's is the Consortium's Chorister at 0.67. What the measure
+ * asks of the shape is in pelagia.mjs, over the builders: a stalk under
+ * 2.4 m here (3 % of the length), long enough to stand the blade clear of
+ * the flank — at 1.9 m by 22 % of the leaf it does, and a shorter or
+ * thicker one is read as body; and a fluke rooted in the last 15 % of
+ * the length, where the measure counts no waist.
  *
- * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
- * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked at this
- * file's scale for each part as its node presses it, and the pass re-cut
- * what was off it: the jaw lobe sixteen round and sixteen down at 6.9 m,
- * where the export had eight by six; the three growth rings sixteen round
- * at 5.3–6.6 m, where they were twenty, on tubes of five as before; the
- * three launcher sheaths sixteen by sixteen at 4.7–5.4 m, where they were
- * eight by six, and their eleven seeds five by three at 0.8–1.0 m, where
- * they were seven by five; the peduncle eleven at 2.5 m, where it was
- * seven; the seven light buds five by three at 0.37–0.49 m, where they were
- * eight by six. The hull's table stays the export's 16 × 11, and the
- * measure names its meridian — twenty-two a turn at 30 m — as Block 2c says
- * it will. The buds own less of the plan at five by three: the forward
- * starboard hull-line light and the tail light own the audit's
- * quarter-metre floor exactly, 0.5 before. 33 parts and 2,996 triangles
- * become 33 and 2,652.
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **"Compact" is the fins.** The pectorals are 26 % of the length where
+ *   the Light Scout's are 44 %, two and a half times as long as they are
+ *   wide where the Scout's are four and a half, and the plan is 0.43 of
+ *   the length across. The body is 14.5 m of that, fuller than the Light
+ *   Scout's: 0.18 of the length where the Scout's is 0.12.
+ * - **"Aggressive" is the back.** The hardpoints went from the flanks,
+ *   where three launchers and eleven seeds were a row of bumps in the
+ *   outline, onto the back, and stand over it: sheaths 10 to 13 % of the
+ *   length, clear of the skin by more than half their depth, with the
+ *   dorsal blade between them. The export's were about 11.0, 10.6 and
+ *   9.6 m long. Their names and the seven marks' are the export's.
+ * - **The round fluke**, where the Scout forks.
+ * - **Starboard the larger, by a ninth**, the smaller drawn inside the
+ *   larger's mirror image (`finPair`).
+ * - **The dorsal blade stays, at 14 % of the length**: under the 15 % at
+ *   which the law counts a fin as large and asks for open water round it,
+ *   which a blade standing on the back cannot have.
+ * - **What went.** The jaw lobe, the keel blade and the peduncle: the
+ *   first rule is one smooth body. The two point lights the export
+ *   carried inside the hull, which no map and no audit ever saw.
+ *
+ * THE LIGHT. SIG 28 is the glow table's second band, "dim accent running
+ * lights along the hull line": seven buds of `bio_light`, 0.65 m of
+ * radius, at one pitch of 11 m from x = +35 to −31 — `bow_light` and
+ * `tail_light` on the keel line and the five between them a side at a
+ * time, port first, on the line where the back turns into the flank,
+ * 0.84 of the half-beam off the keel. So each flank carries a dotted
+ * line at 22 m, three marks to port and two to starboard, and no two
+ * answer across the keel. Each is seated on the hull with its centre a
+ * third of a metre over the skin (`lightBuds` `on`, which sinks a bud
+ * half its radius). The audit reads 5.4 m² facing up from seven lit parts
+ * and names none; the bake reads a raw E of 4.42 against a target of 3.33
+ * and applies ×0.751.
+ *
+ * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `pectoral_p`,
+ * `launcher_port_*` and `hullline_port_*` are at −z.
+ *
+ * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list.
  */
-import { THREE, drawn, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
 
 const L = 80;
-const DRAWN = 5.6605;
-const DATUM = 0;
-// The Commune's facet rule at this file's scale (pelagia.mjs `cut`, #919):
-// the builders are handed the export's units and the rule is a chord in
-// metres.
-const cut = pelagia.cut(L / DRAWN);
+const BOW = L / 2;
+const STERN = -L / 2;
+// The Commune's facet rule, a chord of 1.5 m, asked in metres (pelagia.mjs `cut`, #919).
+const cut = pelagia.cut();
 
-// The navy's ink (#888). The export carried the r184 pass's glossier
-// finish — chitin at 0.2 metal and 0.28 rough, the ridge #14332A at 0.12
-// and 0.45, the membrane two-sided at 0.15 and 0.32, the lamp on the token
-// as its own base — and `ink` in factions/pelagia.mjs says where each
-// went. The strength is this file's own, 1.3.
 const chitin = pelagia.ink.chitinHull();
 const ridge = pelagia.ink.growthRidge();
 const spore = pelagia.ink.sporePod();
@@ -117,337 +154,134 @@ const light = pelagia.ink.bioLight(1.3);
 const root = new THREE.Group();
 root.name = 'corvette';
 
-/**
- * The hull's orb, radius 1, as the export left it: a 16 × 11 sphere pushed
- * out of round point by point, then squashed to 0.42 across, 0.4 tall and
- * 2.15 long by its node. The top pole, ten rings from the top down at
- * φ = 0° to 337.5°, the bottom pole.
- */
-const HULL = [
-  // the top pole
-  [0, 1.05422, 0],
-  // ring 1
-  [-0.28872, 1.02157, 0],
-  [-0.26457, 1.03331, 0.10894],
-  [-0.19791, 1.02407, 0.20083],
-  [-0.10435, 1.00539, 0.26145],
-  [0, 0.99162, 0.28173],
-  [0.10305, 0.99288, 0.25912],
-  [0.19518, 1.00996, 0.1976],
-  [0.26406, 1.0313, 0.10669],
-  [0.29365, 1.03903, 0],
-  [0.27341, 1.02422, -0.10669],
-  [0.20861, 1.00087, -0.1976],
-  [0.11157, 0.97589, -0.25912],
-  [0, 0.95681, -0.28173],
-  [-0.10875, 0.95118, -0.26145],
-  [-0.20081, 0.96345, -0.20083],
-  [-0.26443, 0.99055, -0.10894],
-  // ring 2
-  [-0.57375, 0.92753, 0],
-  [-0.51635, 0.93528, 0.21112],
-  [-0.36866, 0.88802, 0.38862],
-  [-0.18591, 0.83134, 0.50426],
-  [0, 0.79236, 0.54064],
-  [0.177, 0.79149, 0.49472],
-  [0.35035, 0.84391, 0.37596],
-  [0.50853, 0.92113, 0.20267],
-  [0.59192, 0.95691, 0],
-  [0.55416, 0.92818, -0.20267],
-  [0.41901, 0.88269, -0.37596],
-  [0.22014, 0.83753, -0.49472],
-  [0, 0.79723, -0.54064],
-  [-0.20431, 0.7773, -0.50426],
-  [-0.3801, 0.80072, -0.38862],
-  [-0.51452, 0.8618, -0.21112],
-  // ring 3
-  [-0.8289, 0.74622, 0],
-  [-0.71619, 0.72952, 0.29765],
-  [-0.48432, 0.65284, 0.54791],
-  [-0.24009, 0.5944, 0.7095],
-  [0, 0.55778, 0.75575],
-  [0.22299, 0.55208, 0.68694],
-  [0.46215, 0.62296, 0.52088],
-  [0.71935, 0.73273, 0.28077],
-  [0.86441, 0.77818, 0],
-  [0.79804, 0.73096, -0.28077],
-  [0.59416, 0.67711, -0.52088],
-  [0.31259, 0.64361, -0.68694],
-  [0, 0.60598, -0.75575],
-  [-0.27806, 0.5725, -0.7095],
-  [-0.52777, 0.60146, -0.54791],
-  [-0.73798, 0.67595, -0.29765],
-  // ring 4
-  [-1.00724, 0.4779, 0],
-  [-0.82374, 0.44461, 0.36058],
-  [-0.52802, 0.37411, 0.66482],
-  [-0.26288, 0.33814, 0.86198],
-  [0, 0.32818, 0.90963],
-  [0.25219, 0.32439, 0.8188],
-  [0.54899, 0.38897, 0.62159],
-  [0.88016, 0.47506, 0.33562],
-  [1.05867, 0.50231, 0],
-  [0.94868, 0.45217, -0.33562],
-  [0.69128, 0.40853, -0.62159],
-  [0.36972, 0.39742, -0.8188],
-  [0, 0.38508, -0.90963],
-  [-0.32859, 0.35321, -0.86198],
-  [-0.64811, 0.38302, -0.66482],
-  [-0.91383, 0.43556, -0.36058],
-  // ring 5
-  [-1.07723, 0.16091, 0],
-  [-0.84936, 0.14465, 0.39376],
-  [-0.53107, 0.11806, 0.72734],
-  [-0.25705, 0.10302, 0.94872],
-  [0, 0.10794, 0.98982],
-  [0.28535, 0.11436, 0.88023],
-  [0.61642, 0.13703, 0.67247],
-  [0.9643, 0.16423, 0.36382],
-  [1.13813, 0.17001, 0],
-  [0.99951, 0.14902, -0.36382],
-  [0.72352, 0.13375, -0.67247],
-  [0.38279, 0.12945, -0.88023],
-  [0, 0.13285, -0.98982],
-  [-0.37528, 0.12691, -0.94872],
-  [-0.73824, 0.13647, -0.72734],
-  [-1.00789, 0.15027, -0.39376],
-  // ring 6
-  [-1.04714, -0.15642, 0],
-  [-0.83594, -0.14237, 0.39376],
-  [-0.54407, -0.12095, 0.72734],
-  [-0.28021, -0.1123, 0.94872],
-  [0, -0.10864, 0.98982],
-  [0.30851, -0.12364, 0.88023],
-  [0.62943, -0.13992, 0.67247],
-  [0.95089, -0.16194, 0.36382],
-  [1.10804, -0.16552, 0],
-  [0.98542, -0.14692, -0.36382],
-  [0.73876, -0.13657, -0.67247],
-  [0.41272, -0.13957, -0.88023],
-  [0, -0.13366, -0.98982],
-  [-0.40522, -0.13703, -0.94872],
-  [-0.75347, -0.13929, -0.72734],
-  [-0.9938, -0.14816, -0.39376],
-  // ring 7
-  [-0.94956, -0.45054, 0],
-  [-0.79865, -0.43107, 0.36058],
-  [-0.5504, -0.38997, 0.66482],
-  [-0.28563, -0.36742, 0.86198],
-  [0, -0.33535, 0.90963],
-  [0.27495, -0.35367, 0.8188],
-  [0.57137, -0.40482, 0.62159],
-  [0.85507, -0.46152, 0.33562],
-  [1.00099, -0.47494, 0],
-  [0.92252, -0.4397, -0.33562],
-  [0.71689, -0.42367, -0.62159],
-  [0.3981, -0.42793, -0.8188],
-  [0, -0.39288, -0.90963],
-  [-0.35698, -0.38372, -0.86198],
-  [-0.67372, -0.39816, -0.66482],
-  [-0.88768, -0.42309, -0.36058],
-  // ring 8
-  [-0.80409, -0.72388, 0],
-  [-0.71231, -0.72556, 0.29765],
-  [-0.50739, -0.68395, 0.54791],
-  [-0.25697, -0.6362, 0.7095],
-  [0, -0.59, 0.75575],
-  [0.23988, -0.59388, 0.68694],
-  [0.48523, -0.65407, 0.52088],
-  [0.71546, -0.72877, 0.28077],
-  [0.8396, -0.75585, 0],
-  [0.79405, -0.7273, -0.28077],
-  [0.61954, -0.70604, -0.52088],
-  [0.33236, -0.68429, -0.68694],
-  [0, -0.63813, -0.75575],
-  [-0.29782, -0.61319, -0.7095],
-  [-0.55315, -0.63038, -0.54791],
-  [-0.73398, -0.67229, -0.29765],
-  // ring 9
-  [-0.60168, -0.97269, 0],
-  [-0.54791, -0.99245, 0.21112],
-  [-0.40094, -0.96578, 0.38862],
-  [-0.20557, -0.91924, 0.50426],
-  [0, -0.88077, 0.54064],
-  [0.19666, -0.8794, 0.49472],
-  [0.38263, -0.92167, 0.37596],
-  [0.5401, -0.9783, 0.20267],
-  [0.61985, -1.00206, 0],
-  [0.58619, -0.98184, -0.20267],
-  [0.45294, -0.95418, -0.37596],
-  [0.24151, -0.91885, -0.49472],
-  [0, -0.87954, -0.54064],
-  [-0.22568, -0.85862, -0.50426],
-  [-0.41403, -0.87221, -0.38862],
-  [-0.54656, -0.91546, -0.21112],
-  // ring 10
-  [-0.32834, -1.16178, 0],
-  [-0.30172, -1.17841, 0.10894],
-  [-0.22724, -1.17583, 0.20083],
-  [-0.12061, -1.16209, 0.26145],
-  [0, -1.15, 0.28173],
-  [0.11931, -1.14959, 0.25912],
-  [0.22451, -1.16172, 0.1976],
-  [0.30121, -1.1764, 0.10669],
-  [0.33328, -1.17923, 0],
-  [0.31072, -1.16396, -0.10669],
-  [0.23834, -1.14354, -0.1976],
-  [0.12822, -1.12152, -0.25912],
-  [0, -1.10354, -0.28173],
-  [-0.1254, -1.09681, -0.26145],
-  [-0.23054, -1.10612, -0.20083],
-  [-0.30173, -1.13029, -0.10894],
-  // the bottom pole
-  [0, -1.2395, 0],
-];
+/** The body's knots, `[x, r]` stern first: a fish, fullest well forward of amidships. */
+const SQUASH = 0.7;
+const PROFILE = pelagia.fairedProfile([
+  [-37.5, 0],
+  [-35.5, 0.95],
+  [-33, 1.6],
+  [-26, 3.1],
+  [-14, 5.2],
+  [0, 6.8],
+  [12, 7.25],
+  [23, 6.3],
+  [31, 4.25],
+  [37, 2.0],
+  [39.4, 0.75],
+  [BOW, 0],
+]);
+const rAt = (x) => pelagia.radiusAt(PROFILE, x);
+const FACETS = cut.lathe(PROFILE, { scale: [1, SQUASH, 1] });
+/** The back's height at `(x, z)`, on the body's facets as cut. */
+const backAt = (x, z) => pelagia.latheBack(rAt(x), SQUASH, FACETS, z);
 
-// The body, and the jaw lobe slung under the bow, pitched 0.15 down.
-pelagia.grownBody(root, chitin, {
-  name: 'hull',
-  facets: [16, 11],
-  buffer: HULL,
-  ...drawn([0, 0, 0], [0, 0, 0], [0.42, 0.4, 2.15]),
-});
-pelagia.lobe(root, chitin, {
-  name: 'jaw_lobe',
+pelagia.podBody(root, chitin, { name: 'hull', profile: PROFILE, squash: SQUASH, cut });
+
+// Three growth rings: ridges round the body, let inside the skin at the
+// beam so the outline stays the body's own, and pressed a little less
+// than it so they stand proud of the back and of the keel.
+const RING = { tube: 0.45, inset: 0.16 };
+pelagia.growthRings(root, ridge, {
+  stations: [31, 21.5, -23].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
+  squash: SQUASH * 1.15,
+  tube: RING.tube,
+  wobble: 0.05,
+  ring: { rise: 0.45 },
+  // The rule cuts the after ring on fifteen sides: a vertex on the crown
+  // keeps it the same either side of the keel (pelagia.mjs `podBody`).
+  phase: -Math.PI / 2,
   cut,
-  ...drawn([0.03, -0.16, 1.7], [-0.15, 0, 0], [0.14, 0.1, 0.5]),
 });
 
-// Three growth rings on the hull's own profile — 0.42 across and 0.4 tall
-// on a length of 2.15 — 8 % proud of it across and 14 % over, each 1.5
-// deep along the keel, each leaned its own way off square and each tube
-// its own thickness, by the scout's own wobble.
-const profile = (z) => Math.sqrt(1 - (z / 2.15) ** 2);
-const ring = (tube, at, lean) => ({
-  tube,
-  ...drawn(at, [...lean, 0], [0.42 * 1.08 * profile(at[2]), 0.4 * 1.14 * profile(at[2]), 1.5]),
-});
-pelagia.grownRings(root, ridge, {
-  cut,
-  rings: [
-    ring(0.05762, [0, -0.01, -1.35], [0.22, 0.07]),
-    ring(0.04562, [0.01068, -0.01, -0.6], [0.29933, -0.04664]),
-    ring(0.03175, [-0.01932, -0.01, 0.35], [0.19956, -0.00785]),
-  ],
-});
+// "Visible torpedo hardpoints": three seed launchers on the back, two to
+// port and one to starboard, each lying along the skin under it, rolled
+// outboard with it and standing most of its depth clear.
+const launcher = (name, x, z, length, seeds, roll) => {
+  const pitch = Math.atan((backAt(x + 2, z) - backAt(x - 2, z)) / 4);
+  return pelagia.seedLauncher(
+    root,
+    { sheath: ridge, seed: spore },
+    { name, length, seeds, cut, at: [x, backAt(x, z) + 0.06 * length, z], rot: [roll, 0, pitch] }
+  );
+};
+launcher('launcher_port_fwd', 9, -3.5, 7.6, 4, -0.34);
+launcher('launcher_port_aft', -12.5, -2.8, 6.2, 3, -0.36);
+launcher('launcher_starboard', -3, 3.5, 7.2, 4, 0.36);
 
-// "Visible torpedo hardpoints": three seed launchers, each a frame rolled
-// out from the flank — the forward port one 0.5 rad, the after port one
-// 0.9, the starboard one 0.7 the other way — in the export's order.
-pelagia.seedLauncher(
+// One pair of short broad leaves at one station, forward of amidships,
+// starboard the larger.
+const FIN = { x: 17, y: -1, in: 0.8, t: 0.4, bevel: 0.15 };
+pelagia.finPair(
   root,
-  { sheath: ridge, seed: spore },
+  { membrane, ridge },
   {
-    name: 'launcher_port_fwd',
-    length: 0.575,
-    seeds: 4,
+    name: 'pectoral',
+    larger: 's',
+    ratio: 0.9,
+    root: [FIN.x, FIN.y, rAt(FIN.x) - FIN.in],
+    tip: [-2, 15],
+    width: 8.4,
+    at: 0.52,
+    sweep: 0.2,
+    stalk: { width: 1.9, length: 0.22 },
+    t: FIN.t,
+    bevel: FIN.bevel,
+    dip: 0.08,
+    midrib: { r: 0.28 },
     cut,
-    ...drawn([0.42, 0.12, 0.55], [0, 0, -0.5]),
-  }
-);
-pelagia.seedLauncher(
-  root,
-  { sheath: ridge, seed: spore },
-  {
-    name: 'launcher_port_aft',
-    length: 0.5,
-    seeds: 3,
-    cut,
-    ...drawn([0.4, -0.1, -0.55], [0, 0, -0.9]),
-  }
-);
-pelagia.seedLauncher(
-  root,
-  { sheath: ridge, seed: spore },
-  {
-    name: 'launcher_starboard',
-    length: 0.55,
-    seeds: 4,
-    cut,
-    ...drawn([-0.42, 0.02, 0.1], [0, 0, 0.7]),
   }
 );
 
-// The membranes: the dorsal blade standing on the back, the two pectorals,
-// each its own size, raked forward and down off the belly, and the keel
-// blade under the stern — the starboard pectoral's and the keel's nodes
-// written as the file decomposes them.
-pelagia.membranes(root, membrane, {
-  thickness: 0.03,
-  fins: [
-    {
-      name: 'dorsal_blade',
-      span: 1.5,
-      depth: 0.42,
-      ...drawn([0.02, 0.3, 0.4], [0.45, Math.PI / 2, 0]),
-    },
-    {
-      name: 'pectoral_port',
-      span: 0.95,
-      depth: 0.3,
-      ...drawn([0.32, -0.1, 0.85], [-1.25, 0.85, -0.15]),
-    },
-    {
-      name: 'pectoral_starboard',
-      span: 0.7,
-      depth: 0.24,
-      ...drawn([-0.3, -0.14, 0.7], [Math.PI - 1.85, 0.85, 0.15 - Math.PI]),
-    },
-    {
-      name: 'keel_blade',
-      span: 0.6,
-      depth: 0.22,
-      ...drawn([0.02, -0.28, -0.9], [Math.PI - 0.4, Math.PI / 2, 0], [-1, 1, 1]),
-    },
-  ],
+// The round fluke: a fan from the tail stock, its trailing margin one round.
+pelagia.tailFluke(root, membrane, {
+  at: -31.5,
+  tip: -36.8,
+  cleft: STERN,
+  span: 15,
+  stock: 2.2,
+  lead: 0.2,
+  trail: 0.3,
 });
 
-// The tail: a peduncle leaned 0.06 off the keel line, and the two flukes
-// standing off it — the lower one carrying its reflection in its node.
-pelagia.stalk(root, chitin, {
-  radii: [0.08, 0.18],
-  length: 0.9,
-  cut,
-  ...drawn([0.01, 0.01, -2.25], [Math.PI / 2 + 0.06, 0, 0]),
-});
-pelagia.membranes(root, membrane, {
-  thickness: 0.03,
-  fins: [
-    {
-      name: 'tail_fluke_upper',
-      span: 1.05,
-      depth: 0.3,
-      ...drawn([0, 0.04, -2.6], [0.65, Math.PI / 2, 0]),
-    },
-    {
-      name: 'tail_fluke_lower',
-      span: 0.85,
-      depth: 0.26,
-      ...drawn([0.02, -0.02, -2.62], [Math.PI - 0.6, Math.PI / 2, 0], [-1, 1, 1]),
-    },
+// A dorsal blade standing on the back, raked aft: a line down the keel
+// from above, and what makes the body a fish from the conn camera.
+pelagia.standingFluke(root, membrane, {
+  name: 'dorsal_blade',
+  outline: [
+    [5.5, 4.2],
+    [3, 5.8],
+    [0, 7.0],
+    [-3, 7.6],
+    [-5.6, 7.4],
+    [-4.4, 6.0],
+    [-4, 4.0],
   ],
+  t: 0.3,
+  bevel: 0.12,
 });
 
-// "Dim accent running lights along the hull line": a bud at the bow, three
-// down the port shoulder and two down the starboard — no two answering
-// each other across the keel — and one on the peduncle's aft crown, a
-// hair to starboard of the fluke's root (#890; see the header).
+// "Dim accent running lights along the hull line": seven buds at one
+// pitch from bow to tail, a side at a time down the line where the back
+// turns into the flank.
+const PITCH = 11;
+const LINE = 0.84;
+const mark = (name, i, f) => {
+  const x = 35 - PITCH * i;
+  const z = f * rAt(x);
+  return [name, 0.65, { at: [x, backAt(x, z) + 0.3, z], on: 'hull' }];
+};
 pelagia.lightBuds(root, light, {
   cut,
   buds: [
-    ['bow_light', 0.04, { ...drawn([0.06, 0.08, 2.2]), on: 'hull' }],
-    ['hullline_port_1', 0.032, { ...drawn([0.36, 0.16, 1.15]), on: 'hull' }],
-    ['hullline_port_2', 0.032, drawn([0.35, 0.34, 0])],
-    ['hullline_port_3', 0.032, drawn([0.26, 0.26, -1.1])],
-    ['hullline_starboard_1', 0.032, drawn([-0.34, 0.12, 0.9])],
-    ['hullline_starboard_2', 0.032, drawn([-0.29, 0.33, -0.4])],
-    ['tail_light', 0.03, drawn([-0.05, 0.21, -2.68])],
+    mark('bow_light', 0, 0),
+    mark('hullline_port_1', 1, -LINE),
+    mark('hullline_starboard_1', 2, LINE),
+    mark('hullline_port_2', 3, -LINE),
+    mark('hullline_starboard_2', 4, LINE),
+    mark('hullline_port_3', 5, -LINE),
+    mark('tail_light', 6, 0),
   ],
 });
 
-// The export's two point lights, unnamed, one forward and one aft.
-pelagia.glow(root, { intensity: 1.1, range: 2.4, at: drawn([0, 0.3, 1]).at });
-pelagia.glow(root, { intensity: 0.6, range: 2, at: drawn([0, 0.15, -2.2]).at });
-
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'corvette-pelagia.glb');

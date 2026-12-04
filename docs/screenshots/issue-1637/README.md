@@ -164,3 +164,8 @@ the same second, and the transit pair at H's pose are retaken in
 
 §9's demonstration of sonar and construction refusal, with the hint bar's reasons and the
 room's socket logged, is in [issue-1695](../issue-1695/README.md).
+
+## The one GPU run
+
+Every run owed to this issue on the named GPU, taken on 3 December 2026, with gate 6's
+readings and the frames for the owner's eye, is in [gpu/README.md](gpu/README.md).
