@@ -422,9 +422,12 @@ the Blight's, and §3.2 says which one the model lights.
   hardpoints grown into the stem below the nose as hollow lipped nodes, one a side, the
   seed torpedoes inside. No wing, bulbs, sac or bloom. Resting lamps: navigation marks; the
   node-to-node vein is under way only and clad; the lips flare only for a launch.
-- **Bower.** The Spore Veil's bed with a drive: a broad low `grownBody`, an oval and the
-  widest Commune hull, its edge of overlapping `lobe`s alternating a side at a time, a blunt
-  grown nose, a broad short fluke. `gillOrgan` pairs along each flank with vent slits and a
+- **Bower.** The Spore Veil's bed with a drive: a broad low `podBody`, an oval and the
+  widest Commune hull, drawn down astern to a short tail stock; its edge
+  eleven overlapping `lobe`s alternating a side at a time, no two alike in size or
+  spacing and one grown out well past the rest; a blunt grown nose, a broad short fluke.
+  Until #2028 rebuilt it to the silhouette law it was a `grownBody` table with nine
+  lobes in an even rank. `gillOrgan` pairs along each flank with vent slits and a
   swaying rank of `sporeStalk`s standing off the back — the builders
   `structures/spore-veil-pelagia.mjs` already composes. New: the nursery, brood pouches
   showing through the shell as rows of paler nubs under the lobes along each flank. The haze

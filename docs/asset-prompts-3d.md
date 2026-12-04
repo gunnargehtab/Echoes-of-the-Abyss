@@ -620,12 +620,12 @@ sixteen rather than twenty-four or thirty for gate 6 ("What the rule costs", bel
 navy's structures are orbs, an orb's triangles go as the square of its count, and sixteen is
 the first ceiling under the budget. No sections,
 because nothing grown is a prism; a quill is a thorn, cut on the floor. The rule does not
-reach a table: the Harvester's body is a `grownBody` orb whose every vertex is its export's
-own, and re-cutting it is a different hull with a screenshot of its own
-(`factions/pelagia.mjs`), so the measure names it and the pass leaves it (the Light Scout's,
-the Corvette's and the Cruiser's were the same until #2028 rebuilt them to the silhouette
-law, as lathes cut at the rule); the Bower's is a formula in the kit's
-frame and regenerates at the rule's count, sixteen by eight. The pass asks the rule through `pelagia.cut`, and
+reach a table, a `grownBody` orb whose every vertex is its export's own: re-cutting one is
+a different hull with a screenshot of its own (`factions/pelagia.mjs`), so the measure
+named it and the pass left it. The Light Scout's, the Corvette's, the Cruiser's and the
+Harvester's bodies were tables until #2028 rebuilt them to the silhouette law, as lathes
+cut at the rule, and the Bower's formula with them; no committed hull carries one now.
+The pass asks the rule through `pelagia.cut`, and
 not at a part's radius: almost every Commune part is pressed by its node, and the measure
 reads a pressed ring by the chord it draws, shorter than the circle's at the major radius,
 so `cut` builds each candidate, presses it as its placement will and reads it back through
@@ -946,9 +946,10 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads eight of 1,817, the Harvester's two and the six tubes,
-and fifteen counts a turn since #2028 rebuilt the Light Scout, the Corvette and the
-Cruiser), and the navy carries eighteen distinct counts a turn where it carried
+Commune paragraph; the measure reads four of 1,803, every one a pressed tube, and
+fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
+Harvester, the Abyssal Submersible and the Bower: the Harvester's two went with its table
+and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
 1,589 (the measure reads 1,673 since #2026 rebuilt the Corvette and #2027 the Thurible, the Lure and the Abyssal Submersible), every one a capsule meridian on the odd share (the Directorate paragraph), and the
@@ -1037,8 +1038,10 @@ The block pairs the kind with the Directorate, and every navy fields it, composi
 with its own FACTION block ([factions.md](factions.md), "Silhouette law", rule 2). #2027
 redrew the block and the Directorate's model to that law — the waist at every join, the pair
 carried ahead of the head, one of them the crusher, and the rank with its elbows clear are
-that navy's rule — and the other three navies' Submersibles keep the plans they were given:
-the heavy segmented pressure carapace and the folded manipulator limbs, said their own way.
+that navy's rule — and #2028 redrew the Commune's to its own: one smooth seed, the carapace as
+growth rings inside the outline and the limbs as one pair of flippers. The other two navies'
+Submersibles keep the plans they were given: the heavy segmented pressure carapace and the
+folded manipulator limbs, said their own way.
 
 ```text
 UNIT — Harvester (any faction): industrial nodule-mining vessel (SIG 18
@@ -1643,10 +1646,11 @@ magazines within 300 m whether it is moving or not (SIG 10 idle, 16 cruise,
 45 grown out and heard at 18; HYD 40, 5 grown out; no weapon; 620 hull;
 40 m/s; PR 1; 360 nodules). The Veil Mother's bed with a drive: a broad low
 grown body, an oval in plan and the broadest hull the Commune has grown
-as one body, its edge made of
-overlapping lobes that alternate a side at a time, a blunt grown nose, and
-a broad short muscle-drive fluke astern. Paired gill organs let into the
-back along each flank with vent slits, exhaling the haze; slender spore
+as one body, its edge made of overlapping lobes that alternate a side at a
+time, no two alike in size or spacing and one of them grown out well past
+the rest, a blunt grown nose, and a broad short muscle-drive fluke astern
+on the short stock the bed is drawn down to. Paired gill organs let into
+the back along each flank with vent slits, exhaling the haze; slender spore
 stalks standing off the back in a swaying rank, as the Veil's do; and the
 nursery under the lobes along each flank — brood pouches showing through
 the shell as rows of paler nubs, where a Spinner's mine regrows. No gun,

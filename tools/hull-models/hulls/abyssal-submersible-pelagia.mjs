@@ -1,390 +1,383 @@
 /**
- * The Abyssal Submersible, the Commune's — 95 m (docs/units.md; the Abyssal
- * Submersible block of docs/asset-prompts-3d.md Block 3, which pairs the
- * kind with the Directorate, read with the Pelagia FACTION block).
+ * The Abyssal Submersible, the Commune's — the deep raider, 95 m
+ * (docs/units.md; the Abyssal Submersible block of docs/asset-prompts-3d.md
+ * Block 3, read with the Commune's FACTION block and docs/factions.md
+ * "Silhouette law").
  *
- * The block is quoted below as it stood when this file was built. #2027
- * redrew that block and the Directorate's model to docs/factions.md's
- * silhouette law — a waist at every join, a pair of manipulators carried
- * ahead of the head and a limb rank with its elbows clear are the
- * Directorate's own rule — and this variant keeps the plan it was given;
- * `634d0b65` has both as they were.
+ * "… mid-size deep-raiding hull, 95 m, born to crush depth (Pressure
+ * Rating 3, SIG 22 idle). Heavy segmented pressure carapace: … Folded
+ * manipulator limbs: … Dim red photophores, and a fainter red along the
+ * plate rims, the tail joints, the rostrum and the claws." — in the
+ * Commune's own light, and said the Commune's way: "in plan, one smooth
+ * body … a few large fins or leaves trailing aft with open water between
+ * them and the body; no bristled edge; symmetric as a fish is, paired
+ * fins at one station with one of the pair the larger."
  *
- * "Mid-size deep-raiding hull born to crush depth (Pressure Rating 3, SIG 22
- * idle). Heavy segmented pressure carapace, folded manipulator limbs, dim
- * red photophores" — said the Commune's way, and in green: a seed. A seed
- * of a hull, an orb drawn out to 1.75 of its height along the keel and
- * rolled 0.08; a keel of algae on its back and a dark bulge under its belly;
- * a beak of a prow with a pale tip; six growth rings standing across the
- * keel, dark and teal by turns, each a hundredth or so off square; five
- * lit vein rings between them, none a full turn — open 4.6, 5.2, 4.4, 5.0
- * and 3.8 rad round and each turned its own way about the keel; a lit vein
- * the length of the spine, off to starboard; three lit eye sacs clustered on
- * the starboard bow; four tendrils trailing aft from under the bow to pale
- * tips, no two hanging alike — the "folded manipulator limbs"; a nozzle
- * drawn to a point astern with a lit throat inside it and two pods beside
- * it; two fins of different sizes, the port one carrying a lit vein along
- * its leading edge; and two named points of glow, dorsal and prow.
+ * The block is quoted in the clauses every navy answers, with an ellipsis
+ * for its label and for each run of detail #2027 added when it redrew the block and the
+ * Directorate's model to the same law. That detail draws the
+ * Directorate's hull: the waist at every join, the pair carried ahead of
+ * the head, one of them the crusher, and the rank with its elbows clear
+ * are that navy's rule (docs/factions.md "Silhouette law"). The other
+ * navies say the heavy segmented pressure carapace and the folded
+ * manipulator limbs their own way, as the paragraph after the block has
+ * it, and a Commune body has no waist and no rank.
  *
- * A port of the approved export
- * (docs/concept-art/models/abyssal-submersible-pelagia.glb at 3e15409),
- * part for part in its order, every number the export's own, read off its
- * nodes and its buffers with tools/hull-models/parts.mjs. Every part comes
- * from `factions/pelagia.mjs`: the orbs, cones and hoops through its
- * verbatim builders, the spine vein through `sweptVein`, and the tendrils
- * through one rule that reproduces all twenty-eight stations to the float
- * and every tip node to the double (`abyssalTendrils`). Nothing here is a
- * shape decision; where the export is odd the script is odd with it:
+ * Accent: the starboard flipper, `flipper_s` — its tip drawn out aft past the port's.
  *
- * - THE FILE IS X-LONG. The same pass that drew the Corvette, Harvester and
- *   Cruiser along Z drew this one along +X, bow forward, so nothing here is
- *   yawed: every node's translation, XYZ Euler and scale goes in verbatim
- *   (`verbatim`, the X-long twin of kit.mjs `drawn`) and every primitive
- *   un-turned. `metreTrue` still scales and centres it as it does the
- *   others.
- * - Its sides are already nautical: `fin-port` at z −1.55, `tendril-port-*`
- *   at −z, `fin-stb` and `tendril-stb-*` at +z, and −z is port (#642).
- *   The names stay.
- * - The part names are hyphenated throughout, as the file has them; the
- *   material names took the navy's with #891 (below).
- * - Four of the six growth rings carry their yaw as (−π, θ, −π) in XYZ,
- *   which is the same quarter-turn-and-a-bit about Y written the long way;
- *   they are given as the file prints them.
- * - The export carries two named `KHR_lights_punctual` point lights,
- *   `glow-dorsal` and `glow-prow`, as its last two nodes; they are kept
- *   (`glow`). No map can see them.
+ * Rebuilt to the silhouette law (#2028, off #2023). The hull #649 ported
+ * was an orb under six hoops, three of them membrane, with a keel, a
+ * beak, four tendrils, two aft pods and two fins standing out of it: 60 m
+ * across and 53 m tall on 95 m of length. The law's measure read no
+ * accent on it and a limb to port with none to starboard. The block did
+ * not move; every number below is a shape decision, and "WHAT THE BLOCK
+ * DID NOT SAY" lists them. Metre-true at 95 m along +X, the hull axis at
+ * y = 0: the seed's beak is on the bow at +47.5 and the awn's point on
+ * the stern at −47.5, 55.7 m across the flippers' margins and 28.4 m from
+ * keel to crown over the rings. 33 parts, 5,354 triangles, six
+ * materials: `chitin_hull`, `growth_ring_dark`, `growth_ridge`,
+ * `algae_membrane`, `bio_vein` at 0.35 and `bio_light`.
  *
- * THE SCALE is the one hulls/light-scout-pelagia.mjs states for all six
- * shared kinds, applied to a file that needs no yaw: drawn 7.05 units long
- * — the prow tip's crown at x 3.5 to the nozzle throat's after face at
- * −3.55 — with the hull axis at y = 0; built here metre-true at 95 m along
- * +X, centred on its length. `DRAWN` is that 7.05 as intake measures it,
- * three's `Box3` over the parts' own boxes, which nothing overhangs at
- * either end: the throat is a drum turned a quarter and its box is exact.
- * `DATUM` is 0.
+ * Every figure here was read off the built file on 3 December 2026, after
+ * the last change to its geometry: a part's box from its vertices in the
+ * model's frame; a depth inside the skin by a ray along z from the vertex
+ * to the body; a height over the back by a ray down onto the body.
  *
- * LIGHT PLACEMENT (#890, the light axis of #540). The light audit named
- * `vein-ring-e` as showing under a cell from above: at 1.1 it lies inside
- * the seed's skin, which stands 1.29 tall at its station where the other
- * four rings crest the skin. The block's resting band is its "dim
- * photophores", which in green are these rings, so it stays lit at its
- * name, material, tube, arc and turn and grows to 1.32, standing
- * off the crown as its four fellows do — between growth rings 5 and 6,
- * whose 1.42 and 1.1 it now sits between. Nothing here reaches the
- * length.
+ * WHAT IT IS, from the bow:
  *
- * `eye-sac-3` (#907, from #894's resting measure): the file hung the third
- * sac 0.55 m off its neighbour and 1.25 off the hull. It grows from the
- * seed hull now, seated on the nearest skin from its own station and half
- * its radius in (`grownOrbs` `on`, kit.mjs `seat`), still clustered with
- * the other two on the starboard bow. `diff.mjs` lists it and nothing else.
+ * - **One body, a pressure seed**: a lathe through fifteen knots faired on
+ *   a monotone cubic (`fairedProfile`), pressed to 0.78 of its beam in
+ *   height, since a pressure hull is nearly round. 74.5 m from the beak at
+ *   +47.5 to its tail point at −27 and closed at both, 35.0 m across and
+ *   27.3 m deep where it is fullest at x = +10. It is the deepest body the
+ *   Commune fields, 0.29 of its length, where the Cruiser's leaf is 0.10.
+ * - **Five carapace rings**, `carapace_ring_0..4`, at x = +33, +23.5,
+ *   +14.5, −1.5 and −12: ridges 3 m wide in `growth_ring_dark`, which
+ *   for all its name is a step lighter than the skin (a linear luminance
+ *   of 0.036 against `chitin_hull`'s 0.014), let 0.23 to 0.52 m inside
+ *   it at the beam, so
+ *   the outline is the seed's own, and pressed less than the seed so they
+ *   stand 0.47 to 0.73 m over the back and as much under the keel
+ *   (`growthRings`). The block's segments, in value and relief and not in
+ *   the outline.
+ * - **Five rim veins**, `rim_vein_0..4`, one 2.3 m abaft each ring: a lit
+ *   bead of `bio_vein` round the seed, let 0.21 to 0.33 m in at the beam
+ *   and 0.22 to 0.45 m proud of the back. The block's plate rims.
+ * - **Six knots and a nub** (`grownNubs`): `carapace_knot_0..5` on the
+ *   rings, 1.35 to 1.85 m of radius, each at a bearing of its own in the
+ *   upper quarters, and `bow_nub_0` of 1.3 m on the port bow at x = +41.
+ *   None reaches the outline: the widest, `carapace_knot_2`, stands
+ *   15.7 m off the keel where the seed is 17.3 m.
+ * - **Four lamps on the bow**: three photophores clustered to starboard
+ *   at x = +36.5 to +39.8, 1.0, 0.75 and 0.6 m, and `rostrum_mark` of
+ *   0.5 m on the beak at +43.6. Unpaired; nothing answers them to port.
+ * - **One pair of flippers at one station**, x = +8 (`finPair`,
+ *   `leafFin`): the block's folded limbs. Each a leaf on a stalk 2.2 m
+ *   across, rooted 0.11 to 0.22 m inside the flank and 2 m under the
+ *   axis, laid back along the after flank with its tip aft. Both are one
+ *   leaf, 7.5 m across the blade and 27.8 m off the keel; the port one
+ *   ends at x = −19.0 and the starboard one's tip is drawn out to −25.0.
+ *   A lit vein runs down the outer half of each leading margin: the
+ *   block's claws.
+ * - **The awn**: the seed's own point drawn out astern, a tapered lathe
+ *   27 m long from inside the seed at x = −20.5 to the stern, 3.1 m
+ *   across at its root, with two strands twined round it from x = −24 to
+ *   −40 and to −33.5 and a lit bud on the end of each (`twinedWhip`). The
+ *   block's tail joints, and the drive.
  *
- * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
- * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked at this
- * file's scale for each part as its node presses it, and the pass re-cut
- * what was off it: the seed hull, keel, bulge, fins and aft pods sixteen
- * round and sixteen a turn down at 3.5–35 m of radius, where the export had
- * eight to twelve round and ten to eighteen down; the prow beak, nozzle and
- * throat sixteen at 6.7–10 m, where they were eight and nine; the six
- * growth rings sixteen round on tubes of eleven to sixteen at 2.7–5.1 m,
- * where they were fourteen on five; the five vein rings and the fin vein
- * sixteen a turn on five-sided tubes, where they ran thirty-four to
- * forty-six a turn on four; the spine vein and the tendrils five and six,
- * their tips six to nine; the eye sacs five to nine and the prow tip twelve.
- * 35 parts and 4,230 triangles become 35 and 6,516. With round tubes where
- * they had pentagons, growth rings 2 and 5 now touch the vein rings a and d
- * between them on the side each leans to, and ring 1 touches ring 2 and
- * the port fin; the third eye sac, grown from the hull, no longer touches
- * the first.
+ * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
+ * 0.97, fill 0.42, no waist, one limb a side. The nearest plan is the
+ * Commune's Cruiser at 0.80, a hull a player fields, then the Harvester
+ * and the Sower at 0.64. The nearest of another navy's is the Knights' Thurible at 0.68, a
+ * dormant variant; the nearest a player fields is the Directorate's
+ * Harvester at 0.65.
  *
- * PANELS (#919). The Commune's hull band is a median part from above of
- * 1.5–5 m on a side (Block 2c; pelagia.mjs `panels`), and this hull read
- * 7.8 m over twenty parts: a seed is its hull, six rings, two fins and a
- * nozzle, each tens of square metres from above, and only four tendril
- * tips and a tendril under the band's 25 m². The pass knots the carapace where it
- * grew: twelve dark knots on the six growth rings, two a ring, 1.6–2.2 m
- * of radius at bearings of their own in the upper quarters, 35–65° off the
- * crown either side, and one nub of 1.35 m on the port side of the bow
- * collar forward of the last ring, 30° off the crown, where the eye sacs
- * leave it bare — each seated on its ring or the hull half its radius in
- * (pelagia.mjs `grownNubs`), no two alike, none over a lit part, none
- * between the rings, where the hoops leave 1.3 m of skin, and none at the
- * beams or further round the bow, where a first cut's knots and nubs stood
- * proud of the plan and read as burrs (hull-reviewer, both rounds). Twelve
- * and one where eleven parts in the band are the least: the fittings'
- * triangles are gate 6's, and the first cut's twenty-four spent 800 of them
- * where 600 do. They show 3.3–12.1 m² each, and the median part is
- * 3.4 m over thirty-three. 35 parts and 6,516 triangles become 48 and
- * 7,116; no part moved, no lamp's plan changed, and no plan grew: the hull's
- * outline from above is its own.
+ * It shares the Cruiser's skeleton, and says so: one body pointed at both
+ * ends, one pair of leaves, a whip astern. Read in 2D against the live
+ * roster before a part was built, the other tails this seed could carry
+ * each put its nearest plan in another navy: a siphon at 0.40 of the
+ * length across read 0.81 to the Directorate's Succentor, a stock and
+ * fluke 0.75 to it, and flippers trailing past the seed had no Commune
+ * neighbour at all. Four things a player can point at tell the two apart
+ * at the floor. The seed is 0.37 of its length across and the Cruiser's
+ * leaf 0.31. It is 47.5 px long there and the Cruiser 65. Its back is
+ * banded across, five rings proud of the skin and a step lighter than
+ * it, where the Cruiser's is three lit curves running fore and aft. And from the conn it stands 27 m deep, nearly
+ * round, where the Cruiser lies 13 m flat. The overlap is 0.05 inside the
+ * band's 0.85 and is the closest pair of fielded Commune kinds.
+ *
+ * THE BLOCK CHANGED: nothing. Every feature it names is on the hull, in
+ * the Commune's ink.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **The limbs are flippers and the claws their veins.** The Commune
+ *   grows no jointed limb (docs/factions.md): a folded manipulator is a
+ *   leaf laid back along the flank, and its working end the lit outer
+ *   half of its leading margin.
+ * - **One pair, the least finned hull of the four.** Both are one leaf
+ *   and the starboard tip is drawn out 6.0 m, which is 3 px at the floor
+ *   (0.5 px/m).
+ * - **The tail is an awn**, for the plan's reason above, and the tail
+ *   joints its two strands' lit ends.
+ * - **Three photophores, to starboard.** Each its own size; the port's
+ *   three eye sacs were there and keep the side.
+ * - **What went.** `dorsal-keel`, `prow-beak`, the four tendrils, the two
+ *   aft pods, `fin-port` and `fin-stb`; the six hoops as hoops and the
+ *   three of them clad in membrane; `spine-vein`, `nozzle-throat`,
+ *   `fin-vein` and the five `vein-ring-*`; the export's two point lights
+ *   (`glow`); `spore_pod` from the materials. Every part name is new: the
+ *   port's were hyphenated, the export's own.
+ * - **What moved, declared.** No lamp is where one was. Eleven lit parts
+ *   are thirteen: five rim veins for five vein rings, at `bio_vein` 0.35
+ *   where the rings burned at `bio_light` 2.2; three photophores at
+ *   x = +36.5 to +39.8 for three eye sacs at +28.5 to +32.9; the rostrum
+ *   mark, the two strand tips and the two flipper veins new.
+ * - **What it cost, declared.** 33 parts where there were 48 and 5,354
+ *   triangles where there were 7,116. The baked map is 380 by 223 px
+ *   where it was 380 by 268, and the plan 2,262 m² where it was 3,323,
+ *   counted on the baked albedo's alpha over 16 of 255.
+ *   The model is 28.4 m from keel to crown where it was 53.2 m over its
+ *   keel and tendrils, and the mean of the rim wash term, 0.55 (1 − h)³
+ *   (packages/frontend/src/game/bake.ts), is 0.028 where it was 0.033
+ *   over the same pixels.
+ *   This variant carries no generated outline: the kind's is cut from the
+ *   Directorate's file. The two flippers are blades to the client's High
+ *   surface, 3.94 and 3.62 depths long over the 2.35 `SURFACE` draws its
+ *   line at (factions/pelagia.mjs), where none of the port's thirteen
+ *   membrane parts was; they are the hull's only membrane now.
+ *
+ * THE VALUE. 0.12 of the plan is brighter than a linear luminance of 0.1
+ * on the baked albedo where the port's was 0.37: three of its six hoops
+ * were `algae_membrane`, and the carapace here is chitin under rings a
+ * step lighter, 0.036 against 0.014 and both far under that line. The
+ * block asks for a heavy carapace and dim lamps, and the darker plan is
+ * the block's.
+ *
+ * THE LIGHT. SIG 22 is the glow table's second band, "dim — running
+ * lights or marks", and the block's "dim photophores, and a fainter
+ * [light] along the plate rims, the tail joints, the rostrum and the
+ * claws": the photophores, the mark and the strand tips in `bio_light`,
+ * and the rims and claws in `bio_vein` at 0.35 (`RIM` below says what
+ * that is in the conn view). The audit reads 56.8 m² facing up from
+ * thirteen lit parts and names none hidden or floating. The bake at
+ * E(22) = 2.17 reads a raw E of 11.66 and applies ×0.183, 11.7 times the
+ * ×1/64 floor.
+ *
+ * CONTACTS (`node tools/hull-models/contacts.mjs
+ * abyssal-submersible-pelagia`): 42 pairs meet and every one is a mount:
+ * the seed with each ring, rim, knot, flipper, midrib and lamp and with
+ * the awn and its strands; each ring with its knots; each flipper with
+ * its midrib and vein; the awn with its strands and their tips. No
+ * photophore meets a ring or a rim.
+ *
+ * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `flipper_p` is at
+ * −z, and the three photophores are to starboard, at +z.
+ *
+ * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list. Without the knots and the nub it read 5.9 m over 13 panels, the
+ * seed's rings being most of what the chart counts; they are the panel
+ * pass's own answer on the port (`grownNubs`), seven where it grew
+ * thirteen.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
 
+/** The design length (UNIT_STATS hullLengthM, silhouettes.ts); the file is drawn to it. */
 const L = 95;
-const DRAWN = 7.05;
-const DATUM = 0;
-// The Commune's facet rule at this file's scale (pelagia.mjs `cut`, #919):
-// the builders are handed the export's units and the rule is a chord in
-// metres.
-const cut = pelagia.cut(L / DRAWN);
+const BOW = L / 2;
+const STERN = -L / 2;
 
-// The navy's ink, under the hull names since #891: the export's
-// `chitin-hull`, `algae-teal`, `spore-pale` and `biolum-vein` shared their
-// hexes with `chitin_hull`, `algae_membrane`, `spore_pod` and `bio_light`
-// at finishes of their own (0.15/0.75, 0.1/0.7, 0.05/0.65, a #14301A base;
-// `ink` kept them under the hyphens until then) and are those names at
-// the hulls' value; the dark rings' hex is this hull's alone and keeps its
-// value, hyphen gone. The vein's strength is this file's own, 2.2.
+/**
+ * How the lamps burn against each other: the photophores and the marks at
+ * `bio_light`'s 1, and the rims "fainter", the vein at 0.35. The conn view
+ * keeps each lamp's own luminance (rosterModels.ts `recolor`), where
+ * `bio_vein` at 1 is 0.33 of white and `bio_light` 0.62, so there a rim is
+ * under a fifth of a photophore, a pixel at a time.
+ */
+const RIM = 0.35;
+
 const chitin = pelagia.ink.chitinHull();
-const teal = pelagia.ink.algaeMembrane();
+const ridge = pelagia.ink.growthRidge();
 const dark = pelagia.ink.growthRingDark();
-const pale = pelagia.ink.sporePod();
-const vein = pelagia.ink.bioLight(2.2);
-const { verbatim } = pelagia;
+const membrane = pelagia.ink.algaeMembrane();
+const vein = pelagia.ink.bioVein(RIM);
+const light = pelagia.ink.bioLight();
 
 const root = new THREE.Group();
-root.name = 'pelagia-abyssal-submersible';
+root.name = 'pelagia_abyssal_submersible';
 
-// The seed: an orb of radius 1.5 drawn out along the keel and rolled 0.08,
-// the keel of algae on its back leaned and rolled with it, the dark bulge
-// under its belly, and the beak of a prow — a cone, apex forward, squashed
-// 0.8 across — with the pale tip on it.
-pelagia.grownOrbs(root, {
-  cut,
-  orbs: [
-    ['seed-hull', chitin, 1.5, verbatim([0, 0, 0], [0, 0, 0.08], [1.75, 1, 1.15])],
-    ['dorsal-keel', teal, 1, verbatim([-0.5, 1.15, 0.25], [0.18, 0, 0.5], [1.5, 0.85, 0.22])],
-    ['ventral-bulge', dark, 0.85, verbatim([0.3, -0.85, -0.45], [0, 0, 0], [1.5, 0.75, 1])],
-  ],
-});
-pelagia.grownCones(root, {
-  cut,
-  cones: [
-    ['prow-beak', teal, [0, 0.75], 1.5, verbatim([2.5, 0.1, 0], [0, 0, -Math.PI / 2], [1, 1, 0.8])],
-  ],
-});
-pelagia.grownOrbs(root, { cut, orbs: [['prow-tip', pale, 0.22, verbatim([3.28, 0.1, 0])]] });
+/**
+ * The seed's knots, `[x, r]` stern first: heavy, fullest forward of its own
+ * middle, drawn to a beak at the bow and to a point astern inside the awn's
+ * root. Pressed to `SQUASH`, a pressure hull being nearly round.
+ */
+const SQUASH = 0.78;
+const TAIL = -27;
+const SEED = pelagia.fairedProfile([
+  [TAIL, 0],
+  [-25.4, 1.3],
+  [-22, 5.4],
+  [-18.5, 8.7],
+  [-13, 12.2],
+  [-6.3, 15],
+  [1.5, 16.85],
+  [10, 17.5],
+  [18.25, 17],
+  [25.75, 15.5],
+  [32.5, 13.25],
+  [38.5, 10.2],
+  [43, 6.9],
+  [46, 3.55],
+  [BOW, 0],
+]);
+const rAt = (x) => pelagia.radiusAt(SEED, x);
+// The Commune's facet rule, a chord of 1.5 m, asked in metres (pelagia.mjs `cut`, #919).
+const cut = pelagia.cut();
+const FACETS = cut.lathe(SEED, { scale: [1, SQUASH, 1] });
+/** The back's height at `(x, z)`, on the seed's facets as cut. */
+const backAt = (x, z = 0) => pelagia.latheBack(rAt(x), SQUASH, FACETS, z);
+/** The flank's reach off the keel at `x`, `y` under the axis: the ideal section's. */
+const flankAt = (x, y) => rAt(x) * Math.sqrt(1 - (y / (rAt(x) * SQUASH)) ** 2);
 
-// "Heavy segmented pressure carapace": six growth rings standing across the
-// keel, dark and teal by turns, each 1.12 wider than it is tall and each a
-// few hundredths off square its own way — and five lit vein rings between
-// them, open arcs each turned its own way about the keel, 1.1 wide.
-const ACROSS = (lean) => [0, Math.PI / 2 + lean, 0];
-/** The six growth rings: station, R, tube, finish and the file's own rotation. */
-const GROWTH_RINGS = [
-  [-1.9, 1.05, 0.34, dark, [-Math.PI, 1.4708, -Math.PI]],
-  [-1.15, 1.38, 0.3, teal, ACROSS(-0.06)],
-  [-0.35, 1.52, 0.26, dark, [-Math.PI, 1.4908, -Math.PI]],
-  [0.45, 1.46, 0.24, teal, ACROSS(-0.04)],
-  [1.2, 1.22, 0.2, dark, [-Math.PI, 1.4708, -Math.PI]],
-  [1.85, 0.92, 0.18, teal, ACROSS(0)],
-];
-pelagia.grownHoops(root, {
+pelagia.podBody(root, chitin, { name: 'seed_hull', profile: SEED, squash: SQUASH, cut });
+
+// "Heavy segmented pressure carapace", grown: five broad growth rings
+// round the seed in `growth_ring_dark`, the export's name for a finish a
+// step lighter than the skin, let inside it at the beam
+// so the outline stays the seed's own and pressed less than it so they
+// stand proud of the back and of the keel. Segments in value, not in the
+// outline (docs/factions.md, the Commune's first rule).
+const BAND = { tube: 0.9, inset: 0.45, halfWidth: 1.5 };
+const BANDS = [33, 23.5, 14.5, -1.5, -12];
+pelagia.growthRings(root, dark, {
+  name: 'carapace_ring',
+  stations: BANDS.map((x) => [x, rAt(x) - BAND.tube - BAND.inset]),
+  squash: SQUASH * 1.08,
+  tube: BAND.tube,
+  wobble: 0.03,
+  ring: { rise: 0.8, halfWidth: BAND.halfWidth },
   cut,
-  hoops: [
-    ...GROWTH_RINGS.map(([x, R, tube, mat, rot], i) => [
-      `growth-ring-${i + 1}`,
-      mat,
-      R,
-      tube,
-      undefined,
-      verbatim([x, 0, 0], rot, [1.12, 1, 1]),
-    ]),
-    [
-      'vein-ring-a',
-      vein,
-      1.28,
-      0.045,
-      4.6,
-      verbatim([-1.55, 0, 0], [0.4, Math.PI / 2, 0], [1.1, 1, 1]),
-    ],
-    [
-      'vein-ring-b',
-      vein,
-      1.52,
-      0.045,
-      5.2,
-      verbatim([-0.75, 0, 0], [-0.2, Math.PI / 2, 0], [1.1, 1, 1]),
-    ],
-    [
-      'vein-ring-c',
-      vein,
-      1.55,
-      0.045,
-      4.4,
-      verbatim([0.05, 0, 0], [0.9, Math.PI / 2, 0], [1.1, 1, 1]),
-    ],
-    [
-      'vein-ring-d',
-      vein,
-      1.38,
-      0.045,
-      5.0,
-      verbatim([0.85, 0, 0], [-0.5, Math.PI / 2, 0], [1.1, 1, 1]),
-    ],
-    [
-      // 1.1 in the file, inside the skin; grown to stand off it (#890).
-      'vein-ring-e',
-      vein,
-      1.32,
-      0.045,
-      3.8,
-      verbatim([1.55, 0, 0], [0.3, Math.PI / 2, 0], [1.1, 1, 1]),
-    ],
-  ],
 });
 
-// The vein along the spine, bow to stern over five stations, off to
-// starboard of the keel line; and three lit eye sacs clustered on the
-// starboard bow, each its own size.
-pelagia.sweptVein(root, vein, {
-  name: 'spine-vein',
-  through: [
-    [2.9, 0.35, 0.15],
-    [1.6, 0.95, 0.45],
-    [0, 1.35, 0.55],
-    [-1.5, 1.15, 0.5],
-    [-2.6, 0.45, 0.3],
-  ],
-  steps: 24,
-  r: 0.05,
+// PANELS (#919): the carapace knotted where it grew. Six knots in the
+// rings' finish on the five rings and one nub on the port bow, each its own size and at a
+// bearing of its own in the upper quarters, `deg` off the crown with port
+// negative and none past 58°, so none stands proud of the plan; seated on
+// its ring or the seed half its height in (pelagia.mjs `grownNubs`). A
+// seed sits a tenth outside the ring at its bearing.
+const onRing = (n, deg) => {
+  const a = (deg * Math.PI) / 180;
+  const k = 1.1 * (rAt(BANDS[n]) - BAND.inset);
+  return [BANDS[n], k * SQUASH * 1.08 * Math.cos(a), k * Math.sin(a)];
+};
+pelagia.grownNubs(root, dark, {
+  name: 'carapace_knot',
+  on: BANDS.map((_, i) => `carapace_ring_${i}`),
+  squash: 0.7,
   cut,
+  nubs: [
+    [1.35, onRing(0, -40)],
+    [1.7, onRing(1, 52)],
+    [1.5, onRing(2, -58)],
+    [1.85, onRing(3, 36)],
+    [1.4, onRing(3, -47)],
+    [1.6, onRing(4, 50)],
+  ],
 });
-pelagia.grownOrbs(root, {
+pelagia.grownNubs(root, dark, {
+  name: 'bow_nub',
+  on: 'seed_hull',
+  squash: 0.7,
   cut,
-  orbs: [
-    ['eye-sac-1', vein, 0.16, verbatim([2.35, 0.55, 0.45])],
-    ['eye-sac-2', vein, 0.11, verbatim([2.1, 0.72, 0.6])],
-    ['eye-sac-3', vein, 0.09, { ...verbatim([2.5, 0.38, 0.62]), on: 'seed-hull' }],
-  ],
+  nubs: [[1.3, [41, 1.1 * SQUASH * rAt(41) * Math.cos(-0.6), 1.1 * rAt(41) * Math.sin(-0.6)]]],
 });
 
-// "Folded manipulator limbs": four tendrils trailing aft from x = 1.6 under
-// the bow, two a side, each to its own end and each hanging by its own seed
-// of the one rule, tipped with a pale cone — exported tube then tip.
-pelagia.abyssalTendrils(
+// "A fainter [light] along the plate rims": a vein round the seed abaft
+// each ring, let in at the beam and proud of the back as the rings are.
+const RIMS = { tube: 0.24, inset: 0.3, aft: 2.3 };
+pelagia.growthRings(root, vein, {
+  name: 'rim_vein',
+  stations: BANDS.map((x) => [x - RIMS.aft, rAt(x - RIMS.aft) - RIMS.tube - RIMS.inset]),
+  squash: SQUASH * 1.05,
+  tube: RIMS.tube,
+  wobble: 0.012,
+  ring: { rise: 0.24 },
+  cut,
+});
+
+// "Folded manipulator limbs", grown as one pair of fins (docs/factions.md,
+// the Commune's third rule): two flippers at one station, each a leaf on a
+// narrow stalk laid back along the after flank, one leaf both sides and the
+// starboard one's tip drawn out aft.
+const FLIPPER = { x: 8, y: -2, in: 1.2, t: 0.6, bevel: 0.2 };
+pelagia.finPair(
   root,
-  { tube: teal, tip: pale },
+  { membrane, ridge, vein },
   {
-    tendrils: [
-      { name: 'tendril-port-1', seed: 0, z: -0.55, xEnd: -3, r: 0.11 },
-      { name: 'tendril-port-2', seed: 1.4, z: -0.85, xEnd: -2.3, r: 0.085 },
-      { name: 'tendril-stb-1', seed: 2.2, z: 0.6, xEnd: -2.7, r: 0.1 },
-      { name: 'tendril-stb-2', seed: 3.5, z: 0.9, xEnd: -2, r: 0.08 },
+    name: 'flipper',
+    larger: 's',
+    drawn: { from: 0.7, by: 6 },
+    root: [FLIPPER.x, FLIPPER.y, flankAt(FLIPPER.x, FLIPPER.y) - FLIPPER.in],
+    tip: [-19, 24.5],
+    width: 7.5,
+    at: 0.55,
+    sweep: 0.2,
+    stalk: { width: 2.2, length: 0.22 },
+    t: FLIPPER.t,
+    bevel: FLIPPER.bevel,
+    dip: 0.08,
+    midrib: { r: 0.3 },
+    // "A fainter [light] along ... the claws": the limb's working end, a
+    // vein down the outer half of each flipper's leading margin.
+    vein: { r: 0.16, inset: 0.5, from: 0.5 },
+    cut,
+  }
+);
+
+// The drive, and "the tail joints": an awn, the seed's own point drawn out
+// astern, with two strands of it twined round its root and a lit bud on
+// each strand's end.
+pelagia.twinedWhip(
+  root,
+  { stalk: chitin, line: ridge, tip: light },
+  {
+    name: 'awn',
+    profile: pelagia.fairedProfile([
+      [STERN, 0],
+      [-45.5, 0.4],
+      [-40, 0.75],
+      [-33, 1.15],
+      [-26.5, 1.55],
+      [-23, 1.6],
+      [-20.5, 0],
+    ]),
+    squash: SQUASH,
+    phase: -Math.PI / 2,
+    r: 0.3,
+    tipR: 0.5,
+    lines: [
+      { name: 'awn_strand_1', from: -24, to: -40, phase: 0.5, turns: 1.75 },
+      { name: 'awn_strand_2', from: -24, to: -33.5, phase: 0.5 + Math.PI, turns: 1.25 },
     ],
     cut,
   }
 );
 
-// The stern: a nozzle drawn to a point aft, squashed 0.85
-// across, the lit throat inside it — a drum narrowing aft, its after face
-// at the nozzle's apex — and two pods beside it, one high to starboard and
-// one low to port.
-pelagia.grownCones(root, {
+// "Dim photophores", unpaired: three clustered on the starboard bow, each
+// its own size, and one mark on the beak, the block's rostrum.
+pelagia.lightBuds(root, light, {
   cut,
-  cones: [
-    [
-      'aft-nozzle',
-      dark,
-      [0, 0.85],
-      1.4,
-      verbatim([-2.85, 0.05, 0], [0, 0, Math.PI / 2], [1, 1, 0.85]),
-    ],
-    ['nozzle-throat', vein, [0.35, 0.5], 0.5, verbatim([-3.3, 0.05, 0], [0, 0, Math.PI / 2])],
-  ],
-});
-pelagia.grownOrbs(root, {
-  cut,
-  orbs: [
-    ['aft-pod-a', teal, 0.34, verbatim([-2.6, 0.7, 0.5])],
-    ['aft-pod-b', teal, 0.26, verbatim([-2.75, -0.5, -0.55])],
+  buds: [
+    ['photophore_1', 1.0, { at: [37.2, backAt(37.2, 5.2), 5.2], on: 'seed_hull' }],
+    ['photophore_2', 0.75, { at: [36.4, backAt(36.4, 8), 8], on: 'seed_hull' }],
+    ['photophore_3', 0.6, { at: [39.7, backAt(39.7, 6.5), 6.5], on: 'seed_hull' }],
+    ['rostrum_mark', 0.5, { at: [43.5, backAt(43.5), 0], on: 'seed_hull' }],
   ],
 });
 
-// Two fins, orbs squashed flat, the port one the larger and raked its own
-// way, and the lit vein along the port fin's leading edge — an arc of 3.6
-// rad, leaned to lie along it.
-pelagia.grownOrbs(root, {
-  cut,
-  orbs: [
-    ['fin-port', teal, 0.9, verbatim([-0.4, -0.1, -1.55], [-0.35, 0.25, 0.1], [1.6, 0.14, 0.8])],
-    ['fin-stb', teal, 0.75, verbatim([0.1, 0.05, 1.5], [0.3, -0.15, -0.05], [1.4, 0.13, 0.7])],
-  ],
-});
-pelagia.grownHoops(root, {
-  cut,
-  hoops: [
-    [
-      'fin-vein',
-      vein,
-      0.95,
-      0.035,
-      3.6,
-      verbatim([-0.4, -0.08, -1.6], [1.2208, 0.25, 0.6], [1.45, 0.75, 1]),
-    ],
-  ],
-});
-
-// PANELS (#919): the carapace knotted where it grew. Twelve dark knots on
-// the six growth rings, two a ring, 1.6–2.2 m of radius at bearings of
-// their own in the upper quarters, 35–65° off the crown either side —
-// clear of the keel and the spine vein over the crown, and off the beams,
-// where a knot would stand proud of the plan and lie over a fin — and one
-// nub on the port side of the bow collar forward of the last ring, 30° off
-// the crown, where the eye sacs leave it bare: a second further round
-// stood 1.2 m² proud of the plan where the bow narrows ahead of it
-// (hull-reviewer, the second round). Each is seated on the ring or the
-// hull it grew from, half its radius in (pelagia.mjs `grownNubs`), no two
-// alike; twelve and one where eleven parts in the band are the least,
-// since more would spend gate 6 (the header). A seed sits a tenth outside the hoop at its
-// bearing, `deg` from the crown, port negative; the hoops are 1.12 wider
-// than tall.
-const onRing = (n, deg) => {
-  const [x, R, tube] = GROWTH_RINGS[n - 1];
-  const a = (deg * Math.PI) / 180;
-  const k = 1.12 * (R + tube);
-  return [x, k * Math.cos(a), 1.12 * k * Math.sin(a)];
-};
-pelagia.grownNubs(root, dark, {
-  name: 'carapace-knot',
-  sep: '-',
-  first: 1,
-  on: GROWTH_RINGS.map((_, i) => `growth-ring-${i + 1}`),
-  cut,
-  nubs: [
-    [0.142, onRing(1, -58)],
-    [0.121, onRing(1, 44)],
-    [0.156, onRing(2, -40)],
-    [0.128, onRing(2, 63)],
-    [0.149, onRing(3, -52)],
-    [0.135, onRing(3, 38)],
-    [0.16, onRing(4, -64)],
-    [0.124, onRing(4, 47)],
-    [0.146, onRing(5, -45)],
-    [0.131, onRing(5, 58)],
-    [0.118, onRing(6, -55)],
-    [0.126, onRing(6, 36)],
-  ],
-});
-// The seed hull's section at station x: r 1.5 under its node's [1.75, 1, 1.15].
-const onBow = (x, deg) => {
-  const f = Math.sqrt(1 - (x / 2.625) ** 2);
-  const a = (deg * Math.PI) / 180;
-  return [x, 1.1 * 1.5 * f * Math.cos(a), 1.1 * 1.725 * f * Math.sin(a)];
-};
-pelagia.grownNubs(root, dark, {
-  name: 'bow-nub',
-  sep: '-',
-  first: 1,
-  on: 'seed-hull',
-  cut,
-  nubs: [[0.1, onBow(2.25, -30)]],
-});
-
-// The export's two named point lights, one over the back and one at the prow.
-pelagia.glow(root, { name: 'glow-dorsal', intensity: 3.5, range: 4, at: [0, 1.2, 0.4] });
-pelagia.glow(root, { name: 'glow-prow', intensity: 2.5, range: 3.5, at: [2.4, 0.5, 0.5] });
-
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'abyssal-submersible-pelagia.glb');

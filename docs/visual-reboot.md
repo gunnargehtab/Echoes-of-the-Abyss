@@ -56,14 +56,14 @@ lighting to both profiles; mission isolation now applies to surfaces, not that s
 | Subject | Existing asset and role | This increment |
 | --- | --- | --- |
 | Escort One through Four | Pelagia Light Scout; four struck, PR-2 hulls; SIG 6 idle / 12 cruise | Retain the hull as approved: then a segmented silhouette, fins, proportions and five navigation lamps. Give opaque cladding a restrained overlapping laminate surface, not industrial rivets. The [silhouette law](factions.md#silhouette-law) has since redrawn the hull as a smooth dart with two leaf fins, a swallow tail and three lamps ([#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028)); the hull keeps its four materials, and the laminate lies on the three unlit ones |
-| Tender One and Two | Pelagia Harvester hulls, held until their authored releases; the court's freight | Retain the broader cargo silhouette and approved lamps. Use the same laminate family with the existing part and finish differences |
+| Tender One and Two | Pelagia Harvester hulls, held until their authored releases; the court's freight | Retain the hull as approved: then a broad banded cargo silhouette and five lamps. Use the same laminate family with the existing part and finish differences. The [silhouette law](factions.md#silhouette-law) has since redrawn the hull as one wide pod with a hold lobe on each flank, a dredge fan across its bow and a round paddle astern ([#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028)); it keeps its four materials and its five lamps by name |
 | Court array | Borrowed Cantor; no approved Pelagia Cantor GLB exists | Keep the sanctioned baked sprite. Do not silently substitute another navy's structure or claim it is model-backed |
 
 The six hulls use `light-scout-pelagia.glb` and `harvester-pelagia.glb`. This increment
 moved none of the GLBs, authoring scripts, outlines, lengths or intake-approved resting
 emissions. The silhouette law's redraw is separate work and binds over this row: #2028
-rebuilt the Light Scout's GLB, script and outline, keeping its 60 m, its materials and its
-glow band, and lists the Harvester for the same.
+rebuilt both GLBs, scripts and outlines, keeping the Light Scout's 60 m and the Harvester's
+75 m, their materials and their glow bands.
 Other navies are not recoloured into this family. Faction hues still come from the active
 palette, including the three colour-vision alternatives.
 
