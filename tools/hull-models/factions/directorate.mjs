@@ -3186,18 +3186,17 @@ export function eyes(root, mat, opts) {
  *
  * A spike given `rootOn`, the name of a cone already in the scene, is
  * re-hung with its base centre on that cone's apex — its +Y end, read off
- * the geometry's height through the node's scale and rotation — and
- * turned to aim at where its tip was (`hangOn`), so it grows from the
- * other's point as a claw grows from its femur's end (#907). The
- * Submersible's rostrum
- * stood 1.96 m off its head by #894's resting measure, and the gap is
- * sideways, not ahead: the file's node runs it 10° across the head's
- * axis from 3 m to port and 1.7 m above the apex, its base 0.75 m past
- * the apex's station and already at the closest its own axis comes to
- * the apex, so no station along that axis meets the head short of its
- * port cheek. Hung from the apex it is the head's point carried on,
- * which is what a rostrum is; a cone that is not in the scene, or a
- * host that is not a cone, is an error.
+ * the geometry's height through the node's scale and rotation — and turned
+ * to aim at where its tip was (`hangOn`), so it grows from the other's
+ * point as a claw grows from its femur's end (#907). The Submersible's
+ * rostrum stood 1.96 m off its head by #894's resting measure, and the gap
+ * is sideways, not ahead: the file's node runs it 10° across the head's
+ * axis from 3 m to port and 1.7 m above the apex, its base 0.75 m past the
+ * apex's station and already at the closest its own axis comes to the
+ * apex, so no station along that axis meets the head short of its port
+ * cheek. Hung from the apex it is the head's point carried on, which is
+ * what a rostrum is; a cone that is not in the scene, or a host that is
+ * not a cone, is an error.
  */
 export function spikes(root, mat, { spikes: list }) {
   list.forEach(({ name, radii, length, facets = 5, rootOn, ...placement }) => {
