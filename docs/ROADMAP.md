@@ -929,6 +929,9 @@ and no row below is open.
 | Sentences and evidence the pointed arch left stale | [#2034](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2034) |
 | Findings left open at the tall arch’s merge | [#2047](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2047) |
 | A hull-model diff reporting reversed winding for a file against itself | [#2035](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2035) |
+| Whether a Directorate waist must read at the chart floor | [#2051](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2051) |
+| A hull-script helper with no caller after the Submersible's redraw | [#2059](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2059) |
+| Two hull-script options with no caller after the Submersible's redraw | [#2062](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2062) |
 | A client recovering the match seed from its contact handles | [#1959](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1959) |
 | Anonymous matchmaking stalling the server on every create | [#1960](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1960) |
 | One socket holding a running match, with no cap on live rooms | [#1961](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1961) |
