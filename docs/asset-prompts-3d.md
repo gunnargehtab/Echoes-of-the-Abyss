@@ -299,7 +299,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Consortium | emissive | `#B07A1E` `amber_vent` · `#FFD070` `amber_flood` |
 | Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting) · `#3D2B1F` `ground_rust` (the rust token's hex and finish under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
 | Consortium | lamp base | `#1A1408` · `#120E06` · `#2A2210` |
-| Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way) |
+| Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's fan ribs, tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
 | Directorate | cladding | `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
@@ -946,7 +946,7 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads four of 1,590, every one a pressed tube, and
+Commune paragraph; the measure reads four of 1,560, every one a pressed tube, and
 fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
 Harvester, the Abyssal Submersible, the Bower, the Chorister, the Acolyte, the Lure and the
 Thurible: the Harvester's two went with its table
@@ -1403,10 +1403,12 @@ block and the Directorate's model to [factions.md](factions.md)'s silhouette law
 segments, the claws and the limb rank are that navy's rule — and #2028 redrew the Commune's
 to its own, since the law's measure reads every map ([factions.md](factions.md), "Silhouette
 law"): one smooth seed drawn down astern to its own tail point, the shell plates as growth
-rings round it, and the rack carried in two beaded seed pods, one a side on a petiole and
-trailing aft — four cells in the starboard pod and three in the port — in place of the
-block's claws and limb rank, with the one spine-gun kept and thorns down the back. The other two
-variants keep the shield over the tail.
+rings round it, and the rack carried in two smooth seed pods, one a side on a petiole and
+trailing aft — four cells in the starboard pod and three in the port, each a cup let into the
+pod's back with its lid fallen right back to lie on the pod abaft it, where the block stands
+the lids open upward, so that no lid or cup stands out of the pod's outline from the conn view
+— in place of the block's claws and limb rank, with the one spine-gun kept and thorns down the
+back. The other two variants keep the shield over the tail.
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
@@ -1547,11 +1549,12 @@ Since #1582 the hull is the Directorate's alone, and those variants are dormant
 to [factions.md](factions.md)'s silhouette law — the antennae, the waist at every join and
 the limb rank are that navy's rule — and #2028 redrew the Commune's to its own, since the
 law's measure reads every map ([factions.md](factions.md), "Silhouette law"): one smooth pod
-drawn down astern to its own tail point, the tergites as growth rings round it, the bladder's
-dome in its back, and the fan as four leaf blades on stalks, two a side and trailing aft,
-the starboard outer blade's tip drawn out — no antennae and no limb rank, the file ridge and
-the one raised plectrum kept. The other two variants keep the rostrum and the fan as they
-were given.
+whose tail ends among the fan's blades, the tergites as growth rings round it, the bladder's
+dome in its back, and the fan as four leaf blades on stalks, two a side, both pairs rooted
+on the abdomen and trailing aft so the plan is widest at 87 % of its length, the starboard
+outer blade's tip drawn out to the stern — no antennae, no limb rank and no marginal spines,
+the file ridge kept and the one raised plectrum with its knee outboard of the shell to port.
+The other two variants keep the rostrum and the fan as they were given.
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun

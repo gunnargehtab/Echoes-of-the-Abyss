@@ -145,7 +145,7 @@
  * turn, and 0.697 until its port striker was drawn as the crusher), and
  * the first plan of another navy the Consortium's Gantry at 0.68 (0.678).
  * The Commune's Lure, which this file's model used to
- * match at 0.89, reads 0.64. Five things the measure asks of the shape,
+ * match at 0.89, reads 0.42. Five things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **The fan stays astern of x = −35.** The waists are read over the

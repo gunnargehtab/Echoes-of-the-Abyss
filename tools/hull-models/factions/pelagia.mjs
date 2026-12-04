@@ -373,7 +373,7 @@ export const TRIM = {
  *
  * A part's length is root to tip when it is rooted at one end, and that is
  * every long fin in the roster: the Reed's and the Runner's leaves, the
- * Glider's wings, the tails, the Lure's four fan blades at 3.39 and up,
+ * Glider's wings, the tails, the Lure's four fan blades at 2.78 and up,
  * and the leaves `leafFin` draws from the Corvette's pectorals at 2.45
  * (the Chorister's flukes, swept `fins` at 2.49, were the next until
  * #2028 grew it two `leafFin` leaves, 2.64 and 3.70). What is rooted
@@ -384,16 +384,17 @@ export const TRIM = {
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
  * widest gap the roster's thin parts leave between the two, from the
  * Drifter's drive fluke at 2.03 to the Corvette's pectorals, so no part
- * sits on it: 28 of the navy's 139 membrane parts are blades, counted off
- * the committed models on 4 December 2026 (#2028; 28 of 161 before its
- * third instalment rebuilt the Harvester, the Submersible and the Bower:
+ * sits on it: 28 of the navy's 132 membrane parts are blades, counted off
+ * the committed models on 4 December 2026 (#2028; 28 of 139 before the
+ * Thurible's seven lids, none of them a blade, lay back on their pods in
+ * ridge; 28 of 161 before its third instalment rebuilt the Harvester, the
+ * Submersible and the Bower:
  * the Harvester's paddle reads 1.39 and the Bower's fluke 2.01, the
  * Submersible's flippers 3.62 and 3.94; 25 of 146 before the Chorister
  * and the Acolyte, two blades for two on the first and none on the
  * second, whose pads are ridge; 25 of 140 before the Lure, whose five fan
  * plates, two of them the gap's lower edge at 2.04 and the telson alone a
- * blade, became four `finPair` blades, and the Thurible, whose seven lids
- * are no blade before or after). A quarter of the depth through takes
+ * blade, became four `finPair` blades). A quarter of the depth through takes
  * every plate, 0.19 at most, and leaves a tendril, which is a third.
  *
  * Every texel is 3.1 cm: the hull's skin at 512² over 16 m, since it is most
@@ -4719,7 +4720,7 @@ export function ballastBladders(root, skin, { bladders, cut: rule = METRE }) {
  * each builder refuses a matched pair where the navy grows a side its own
  * way. hulls/thurible-pelagia.mjs is the consumer, and since #2028 redrew
  * it to docs/factions.md "Silhouette law" the cups stand in its two
- * `beadedPod`s (at the foot of this file); the rim thorns, the folded
+ * `stalkedPod`s (at the foot of this file); the rim thorns, the folded
  * limbs and the lobes' crown and flank they were seated by went with the
  * shield.
  * ------------------------------------------------------------------------ */
@@ -4821,9 +4822,13 @@ function taperedStem(through, steps, [r0, r1], n) {
  * - `_node`, the hinge: a knuckle of `node` ink on the cup's aft lip, where
  *   the lid grew from.
  * - `_lid`, the lid: a leaf of `lid` ink `lid.length` long and `lid.width`
- *   across, narrow at its root on the node, standing `lid.open` radians up
- *   from shut — open forward and upward, hinged aft, as every lid on the
- *   kind is.
+ *   across, narrow at its root on the node, turned `lid.open` radians
+ *   about its hinge from shut, hinged aft as every lid on the kind is.
+ *   Under a right angle it stands open forward and upward, as the kind's
+ *   block has it. Past a half turn it has fallen right back and lies on
+ *   the back abaft its cup, which is how the Commune's Thurible carries
+ *   its seven (hulls/thurible-pelagia.mjs says why): a caller that lays a
+ *   lid back spaces its cells for it.
  *
  * A rack and not a tube: nothing here has a muzzle and no face of it
  * points along the hull. No lamp on any of it (docs/models-plan.md §3.2
@@ -5194,7 +5199,7 @@ export function backThorns(root, ridge, opts) {
 
 /* --------------------------------------------------------------------------
  * The silhouette law's vocabulary (#2028, off #2023): one smooth body, a
- * leaf on a stalk, a pad on a petiole, a beaded pod on a petiole, a fluke
+ * leaf on a stalk, a pad on a petiole, a seed pod on a petiole, a fluke
  * lying flat, growth layers inside an outline, a tail whip, and a mast
  * standing on the back.
  *
@@ -5582,7 +5587,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * 0.85. As #2028 left them on 4 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
  * Spinner at 0.909, the Verger at 0.915, the Chorister at 0.922, the Lure
- * at 0.925, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
+ * at 0.924, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
  * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
  * read 0.966.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
@@ -5890,84 +5895,72 @@ export function padPair(root, mats, opts) {
 }
 
 /**
- * A beaded pod's profile along its own axis, `[x, r]` stern first with the
- * head at x = 0: `cells` swellings, each a round `cell` across, their
- * centres `pitch` apart, joined by a web `web` across where two rounds
- * would otherwise pinch to nothing, and the last drawn out `beak` metres
- * past its own round to a point. The margin between two cells is a
- * scallop `(cell − web) / 2` deep a side and never a cut: one skin over
- * what it carries, as a seed pod's is over its seeds. Returns
- * `{ profile, length, centres }`, `centres` the cells' own stations, head
- * first.
- */
-export function beadedProfile({ cells, pitch, cell, web, beak }) {
-  const R = cell / 2;
-  if (!(web > 0 && web < cell)) throw new Error('beadedProfile: a web is narrower than its cells');
-  const k = Math.sqrt(1 - (web / cell) ** 2);
-  if (!(pitch > 2 * k * R))
-    throw new Error('beadedProfile: cells this close have no web between them');
-  const centres = Array.from({ length: cells }, (_, i) => R + i * pitch);
-  const round = (c, d) => [c + d, Math.sqrt(Math.max(0, R * R - d * d))];
-  const along = [];
-  centres.forEach((c, i) => {
-    if (i === 0) for (const f of [-1, -0.88]) along.push(round(c, f * R));
-    for (const f of [-1, -0.5, 0, 0.5, 1]) along.push(round(c, f * k * R));
-  });
-  const from = centres[cells - 1] + k * R;
-  const length = centres[cells - 1] + R + beak;
-  for (const u of [0.35, 0.7, 1])
-    along.push([from + u * (length - from), (web / 2) * (1 - u) ** 1.2]);
-  return {
-    profile: along.map(([t, r]) => [-t, r]).reverse(),
-    length,
-    centres: centres.map((c) => -c),
-  };
-}
-
-/**
- * A beaded pod on a petiole — what the Commune grows where a kind's plan
- * lets a rack of cells into a back: the cells carried in a seed pod off
- * each flank, one skin swollen over each and scalloped between them
- * (`beadedProfile`), drawn to a beak astern. One part, `<name>`, in one
- * buffer (`mergeGeometries`, as `fileRidge` is one organ): a lathe of the
- * profile along the keel's own axis from `head`, `[x, y, z]`, pressed to
- * `squash` of its beam in height, and its petiole, a tube `stalk.width`
- * across swept from `root`, a station inside the flank, to `stalk.into`
- * metres inside the head. The petiole's midline is a quadratic curve that
- * leaves the flank `stalk.square` of the way to square off the keel and
- * arrives running straight aft, as `stalkedPad`'s does.
+ * A seed pod on a petiole — what the Commune grows where a kind's plan
+ * lets a rack of cells into a back: the cells carried in a pod off each
+ * flank, one smooth skin over all of them. One part, `<name>`, in one
+ * buffer (`mergeGeometries`, as `fileRidge` is one organ): a lathe along
+ * the keel's own axis from `head`, `[x, y, z]`, `length` long and `beam`
+ * across, pressed to `squash` of its beam in height, and its petiole, a
+ * tube `stalk.width` across swept from `root`, a station inside the
+ * flank, to `stalk.into` metres inside the head. The pod is a bar: round
+ * at the head over `shoulder` metres, one beam from there to `beak`
+ * metres short of its end, and drawn down over those to a point, its
+ * half-beam faired through its knots on a monotone cubic
+ * (`fairedProfile`), so no station of it is wider than the one ahead of
+ * it abaft the shoulder and its margin carries no scallop. The petiole's
+ * midline is a quadratic curve that leaves the flank `stalk.square` of
+ * the way to square off the keel and arrives running straight aft, as
+ * `stalkedPad`'s does.
  *
- * It is one part so that the beads are a margin and not a rank: "No rank
- * of three or more small parts runs along a flank" (docs/factions.md, the
- * Commune's third rule) is a rule about parts, and a pod of four cells is
- * one large part with three scallops in it. The measure cannot read a
- * merged buffer's facets (facets.mjs `ringsOf`), so the lathe is cut on
- * the rule here, for its fullest radius as pressed, and the tube at its
- * own.
+ * The outline is the pod's alone, and that is the point of it: what a pod
+ * carries stands on its back inside its edge, from above and from the
+ * conn view's side, so a rack of four cells is one large part and no rank
+ * down a flank (docs/factions.md, the Commune's third rule). The pod this
+ * replaced swelled over each cell and drew in between them, and #2028's
+ * review read the swellings at the floor as the rank the rule refuses: an
+ * outline carries no buffer boundaries. The measure cannot read a merged
+ * buffer's facets (facets.mjs `ringsOf`), so the lathe is cut on the rule
+ * here, for its beam as pressed, with a knot every 8 m or less down the
+ * bar and two stations to a span, and the tube at its own.
  *
  * `stalk.width` is the petiole as the chart reads it, and so what the
  * measure strips (the section's header says how thin one has to be).
- * Unyawed: the pod's after end is on the station `head` and the profile
- * name, to the millimetre. Returns `{ back, half, centres, end }`:
- * `back(x, z)` the pod's own back as a height, on its facets as cut
- * (`latheBack`) and `-Infinity` off it, `half(x)` its half-beam at a
- * station, `centres` the cells' stations and `end` the beak's point —
- * what a cup seated on a cell asks.
+ * Unyawed: the pod's after end is on the station `head` and `length`
+ * name, to the millimetre. Returns `{ back, half, end }`: `back(x, z)`
+ * the pod's own back as a height, on its facets as cut (`latheBack`) and
+ * `-Infinity` off it, `half(x)` its half-beam at a station and `end` the
+ * beak's point — what a cup seated on its back asks.
  */
-export function beadedPod(root, skin, opts) {
+export function stalkedPod(root, skin, opts) {
   const {
     name,
     root: [x0, y0, z0],
     head: [hx, hy, hz],
+    length,
+    beam,
+    shoulder = 3.5,
+    beak = 8,
     squash = 0.6,
     stalk,
     cut: rule = METRE,
-    ...beads
   } = opts;
   noCount(name, opts, 'facets');
+  if (!(shoulder + beak < length))
+    throw new Error(`${name}: a pod of ${length} m has no bar between its head and its beak`);
   const { width, square = 0.6, into = 1.5, steps = 12 } = stalk;
-  const own = beadedProfile(beads);
-  const profile = own.profile.map(([x, r]) => [hx + x, r]);
+  const a = beam / 2;
+  const bar = length - beak - shoulder;
+  const rings = Math.max(1, Math.ceil(bar / 8));
+  const knots = [
+    [-length, 0],
+    [-length + 0.31 * beak, 0.42 * a],
+    [-length + 0.69 * beak, 0.86 * a],
+    ...Array.from({ length: rings + 1 }, (_, i) => [-shoulder - bar * (1 - i / rings), a]),
+    [-0.45 * shoulder, 0.8 * a],
+    [-0.12 * shoulder, 0.4 * a],
+    [0, 0],
+  ];
+  const profile = fairedProfile(knots, 2).map(([x, r]) => [hx + x, r]);
   const scale = [1, squash, 1];
   const n = rule.lathe(profile, { scale });
   const pod = loft(profile, n);
@@ -5981,12 +5974,11 @@ export function beadedPod(root, skin, opts) {
   const r = width / 2;
   const petiole = new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false);
   add(root, name, mergeGeometries([pod, petiole]), skin);
-  const half = (x) => (x > hx || x < hx - own.length ? 0 : radiusAt(profile, x));
+  const half = (x) => (x > hx || x < hx - length ? 0 : radiusAt(profile, x));
   return {
     back: (x, z) => hy + latheBack(half(x), squash, n, z - hz),
     half,
-    centres: own.centres.map((c) => hx + c),
-    end: [hx - own.length, hy, hz],
+    end: [hx - length, hy, hz],
   };
 }
 

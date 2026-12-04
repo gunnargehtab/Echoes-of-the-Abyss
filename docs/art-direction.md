@@ -466,7 +466,7 @@ margin, half a tile from the midrib: the laterals that came down off the back me
 ones that came up off the keel there, each at its thinnest, and both trail aft as the
 back's do. `growth_ridge` is a grain of rings square to the
 keel, `spore_pod` a pored skin, and `algae_membrane` a fin's rays. Its blade is at most a
-quarter as thick as it is deep and at least 2.35 times as long: 28 of the navy's 139
+quarter as thick as it is deep and at least 2.35 times as long: 28 of the navy's 132
 membrane parts, the Corvette's two pectorals and its dorsal blade among them. A part's
 length is root to tip when it
 is rooted at one end, and 2.35 stands in the widest gap the roster's thin parts leave, between the

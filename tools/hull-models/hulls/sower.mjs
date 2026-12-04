@@ -59,7 +59,7 @@
  * the mirror reads 0.98 (`node tools/hull-models/plans.mjs`, off the
  * baked map). The nearest plan is the Bower's at 0.81, a hull a player
  * fields, then the Harvester's at 0.71 (the dormant Commune Thurible's
- * was second at 0.80 until #2028 redrew it, and reads 0.61); of another
+ * was second at 0.80 until #2028 redrew it, and reads 0.60); of another
  * navy's, the dormant Consortium Thurible's at 0.78 and the Bulwark's at
  * 0.65. `diff.mjs` against `main`'s file lists `caudal_s` and nothing
  * else: 47 parts as before, 1,830 triangles where there were 1,814.

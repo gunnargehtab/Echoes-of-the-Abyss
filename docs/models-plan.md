@@ -185,8 +185,9 @@ are and as the Reed's leaves and the Acolyte's limbs are (#784) — and never as
 mirrored across the keel. The kit's `bothSides` mirrors nothing itself: it calls a builder once
 a side, starboard first, and a pair is as equal as what the builder is handed for each. A
 Commune pair with one fin the larger goes through `finPair`, which calls `leafFin` a side
-that way and hands the smaller side the larger's leaf at a ratio of it or, on the Glider and
-the Commune's Chorister, the same leaf less a tip drawn out aft (#2028). The Commune's
+that way and hands the smaller side the larger's leaf at a ratio of it or, on the Glider,
+the Commune's Chorister and both pairs of the Commune's Lure's fan, the same leaf less a tip
+drawn out aft (#2028). The Commune's
 Acolyte, whose six limbs that navy grows as one pair of pads, goes through `padPair`: the
 same round pad a side, with a drip tip grown out of the larger's round end, so that the
 larger's outline holds the smaller's mirror image (173.4 m² against 161.5 in plan, 0.02 m² of
