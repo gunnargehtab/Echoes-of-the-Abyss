@@ -3,16 +3,23 @@
  * Chorister block of docs/asset-prompts-3d.md Block 3, read with the
  * Commune's FACTION block and docs/factions.md "Silhouette law").
  *
- * "The cohort hull, 50 m — the shortest and cheapest hull in the roster,
- * grown chitin over a pressure bladder (SIG 16 idle, 24 cruise). Three
- * overlapping segments with the bladder showing through the middle one as
- * a paler dome, a rostrum, a telson, folded walking limbs, one small
- * dorsal spine-gun off the centreline. Dim: a short row of photophores
- * along one flank and one on the other, in a pattern that repeats on
- * neither side." — said the Commune's way: "in plan, one smooth body … a
- * few large fins or leaves trailing aft with open water between them and
- * the body; no bristled edge; symmetric as a fish is, paired fins at one
- * station with one of the pair the larger."
+ * "… the cohort hull, 50 m — the shortest and cheapest hull in the
+ * roster, grown chitin over a pressure bladder (SIG 16 idle, 24 cruise).
+ * Three overlapping segments with the bladder showing through the middle
+ * one as a paler dome, a rostrum, a telson, folded walking limbs, one
+ * small dorsal spine-gun off the centreline. Dim: a short row of
+ * photophores along one flank and one on the other, in a pattern that
+ * repeats on neither side." — said the Commune's way: "In plan, one
+ * smooth body, or buds with open stem between them, never a row of
+ * segments; a few large fins or leaves trailing aft with open water
+ * between them and the body; no bristled edge; symmetric as a fish is,
+ * paired fins at one station with one of the pair the larger, and a
+ * stem's leaves alternating a side at a time."
+ *
+ * The block is quoted whole but for its label, "UNIT — Chorister (pair
+ * with Directorate):", which is the one ellipsis in it. The FACTION block
+ * is quoted in its plan sentence, the block's last, whole and with no
+ * elision.
  *
  * The block is written for the Directorate, whose hull it pairs with, and
  * the paragraph after it hands the same cohort plan to each navy in its
@@ -30,14 +37,14 @@
  * waist at each join, the middle one membrane, a rostrum cone, a tail
  * cone, two pectorals, two flukes and a dorsal leaf. The law's measure
  * read a 52 % pinch on it, no accent, no part standing clear, and its
- * nearest plan the Directorate's Chorister at 0.75. The block did not move; every number
- * below is a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them.
- * Metre-true at 50 m along +X, the hull axis at y = 0: the body's own
- * points are the bow at +25 and the stern at −25, 28.7 m across the fins'
- * margins, 9.82 m from the keel to the bladder's crown and 10.09 m from
- * the fore ring's underside to it. 14 parts, 3,238 triangles, five
- * materials: `chitin_hull`, `growth_ridge`, `algae_membrane`, `spore_pod`
- * and `bio_light`.
+ * nearest plan the Directorate's Chorister at 0.75. The block did not
+ * move; every number below is a shape decision, and "WHAT THE BLOCK DID
+ * NOT SAY" lists them. Metre-true at 50 m along +X, the hull axis at y =
+ * 0: the body's own points are the bow at +25 and the stern at −25, 28.7
+ * m across the fins' margins, 9.82 m from the keel to the bladder's crown
+ * and 10.09 m from the fore ring's underside to it. 14 parts, 3,238
+ * triangles, five materials: `chitin_hull`, `growth_ridge`,
+ * `algae_membrane`, `spore_pod` and `bio_light`.
  *
  * Every figure here was read off the built file on 4 December 2026, after
  * the last change to its geometry, and each names its measure where it
@@ -89,24 +96,26 @@
  *   bladder (`finPair`, `leafFin`): each a leaf on a stalk 1.2 m across,
  *   rooted 0.6 m under the axis with its root corners 0.35 to 0.61 m
  *   inside the flank, dipped 0.08 rad and trailing aft. Both are one
- *   leaf, 5.5 to 5.6 m across the blade. The port one runs 14.6 m from
- *   root to tip, to x = −19.0, its margin 13.8 m off the keel. The
- *   starboard one's tip is drawn out: 20.4 m from root to tip, to
- *   x = −24.7 and 14.9 m off the keel. Each carries a ridge midrib.
+ *   leaf, 5.5 to 5.6 m across the blade. A fin's run is measured in
+ *   plan from the middle of its root, at x = −7 and 4.56 m off the
+ *   keel, to its tip. The port one runs 14.6 m, to x = −19.0, its
+ *   margin 13.8 m off the keel. The starboard one's tip is drawn out:
+ *   20.5 m, to x = −24.7 and 14.9 m off the keel. Each carries a ridge
+ *   midrib.
  * - **Three photophores**, below.
  *
- * LARGE PARTS (docs/factions.md: "At most four fins, leaves or fronds
- * are large, each at least 15 % of the length"): two, the walking fins,
- * 14.6 and 20.4 m of 50. Each tapers to a point, has its tip 11.6 and
- * 17.3 m aft of its root, and leaves open water between itself and the
- * body: across x = −10, −14 and −18 there are 2.62, 5.00 and 8.75 m
- * between the body's edge and the starboard fin's inboard margin, and
- * 2.61, 5.00 and 9.64 m to port. Nothing else reaches the outline. "The
- * rule binds fins, leaves and fronds", the law goes on, and two parts
- * here are longer than 15 % of the length and are none of the three:
- * the window, 12.2 m and 24 %, is the middle segment's skin, and the
- * spine-gun, 8.6 m and 17 %, is the kind's one weapon. Both lie on the
- * back, inside the body's own edge.
+ * LARGE PARTS (docs/factions.md: "At most four fins, leaves or fronds are
+ * large, each at least 15 % of the length"): two, the walking fins, 14.6
+ * and 20.5 m of 50 by that run. Each tapers to a point, has its tip 12.0
+ * and 17.7 m aft of its root's station, x = −7, and leaves open water
+ * between itself and the body: across x = −10, −14 and −18 there are
+ * 2.62, 5.00 and 8.75 m between the body's edge and the starboard fin's
+ * inboard margin, and 2.61, 5.00 and 9.64 m to port. Nothing else reaches
+ * the outline. "The rule binds fins, leaves and fronds", the law goes on,
+ * and two parts here are longer than 15 % of the length and are none of
+ * the three: the window, 12.2 m and 24 %, is the middle segment's skin,
+ * and the spine-gun, 8.6 m and 17 %, is the kind's one weapon. Both lie
+ * on the back, inside the body's own edge.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs chorister-pelagia` read
  * the baked map on 4 December 2026: mirror 0.92; fill 0.39; no waist; no
@@ -131,7 +140,7 @@
  * that. The two are one skeleton, a seed pod with one pair of leaves
  * abaft amidships, and three things in the outline tell them apart.
  * The Drifter ends in a crescent fluke 12.5 m across and this hull in
- * its own point, with no fluke. This hull's starboard fin runs 20.4 m,
+ * its own point, with no fluke. This hull's starboard fin runs 20.5 m,
  * 0.41 of the length, to within 0.4 m of the stern's station, where the
  * Drifter's vanes end 8 m short of its stern. And the bow: the Drifter
  * is a spindle, 3.6 m across 3 m abaft its bow, a quarter of its beam,
@@ -178,15 +187,18 @@
  *   with the bladder's crown through it a step paler again.
  * - **The rostrum and the telson are the body's points.** A cone set on
  *   either end is a second part in the outline, and the first rule is
- *   one smooth body.
+ *   one smooth body. That reduces the block's rostrum to the body's
+ *   last 2 m, a beak 5.2 m across at x = +23, and it is no part of its
+ *   own.
  * - **A bluff bow.** The block gives a rostrum and says nothing of the
  *   bow behind it. It is blunt, with the rostrum a short beak on it (THE
  *   DRIFTER'S FIELDED SIBLING).
  * - **One pair of fins, abaft the bladder, starboard's tip drawn.** Both
  *   are one leaf to 0.7 of its run, and the starboard one's tip is drawn
  *   6 m along the way its midline is running (`finPair` `drawn`). In
- *   plan it is 5.8 m longer from root to tip than the port one, 2.9 px
- *   at the floor.
+ *   plan it is 5.85 m longer than the port one by the run above, the
+ *   middle of the root to the tip, and its tip 5.66 m further aft,
+ *   2.8 px at the floor.
  * - **No fluke.** The block names none, and the units entry gives this
  *   hull "no engine to speak of".
  * - **The row of photophores is two, to port, and the one is to
@@ -234,7 +246,10 @@
  * read them as that rank: from the conn view's side (55° of pitch from
  * +Z, where the far outline at a station is the hull's greatest
  * y cos 55° − z sin 55°) they stood 0.40 to 0.50 m over the far
- * outline. These two stand 0.11 and 0.08 m under it.
+ * outline. These two stand 0.11 and 0.08 m under it. That is at 55°
+ * and is not true of every pitch. At the floor, 0.5 px to the metre,
+ * a bud 0.72 to 0.76 m across is under 0.4 px: the three lamps do not
+ * read there, and are the conn view's.
  *
  * Resting strengths against main's: `bio_light` burns at 1, as main's
  * two marks did, and the conn view keeps that as each lamp's resting
@@ -243,7 +258,7 @@
  * reads 1.3 m² facing up from three lit parts and names none hidden or
  * floating. The bake at E(16) = 1.41 reads a raw E of 1.56 and applies
  * ×0.904, where this hull's first build, four buds a metre across, read
- * 3.00 and ×0.469, and main's read 5.01 and ×0.280: the band is kept,
+ * 3.00 and ×0.469, and main's read 5.01 and ×0.282: the band is kept,
  * and the gain is 58 times the ×1/64 floor.
  *
  * CONTACTS (`node tools/hull-models/contacts.mjs chorister-pelagia`): 17
@@ -404,7 +419,8 @@ pelagia.nose(root, ridge, {
 // segment to starboard. Two and not three: three small parts down a flank
 // are the rank the law's third rule refuses. Each is a low bud seated on
 // the skin inboard of the beam, so none stands over the hull's outline
-// from the conn view's side of it either (the header, THE LIGHT).
+// from the conn view's side of it either, at the conn view's 55° of pitch
+// (the header, THE LIGHT).
 pelagia.rimBuds(root, light, {
   name: 'photophore',
   rim: (x) => rAt(x),

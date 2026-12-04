@@ -131,7 +131,9 @@
  * hulls/abyssal-submersible-pelagia.mjs says what tells the two apart.
  * The Runner is still at 0.66. Of the other three the Verger and the
  * Harvester, rebuilt since, read 0.59, and the Acolyte, rebuilt last as
- * a seed with two pads, 0.60 (4 December 2026). What
+ * a seed with two pads, 0.60 (4 December 2026). The Chorister, a seed
+ * with one pair of fins since the same change, reads 0.63 (0.626),
+ * between the Runner and those three. What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 3.9 m here (3 % of the length).
  *

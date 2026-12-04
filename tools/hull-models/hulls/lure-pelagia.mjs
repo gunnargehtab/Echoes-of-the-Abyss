@@ -32,17 +32,19 @@
  * rest, photophores in a pattern that repeats on neither side; under way
  * a dim row along each tergite's edge; singing, sustained glow — the
  * bladder's dome lit through the shell and each plate of the fan lit
- * along its rib — …" — said the Commune's way: "in plan, one smooth body
- * … a few large fins or leaves trailing aft with open water between them
- * and the body; no bristled edge; symmetric as a fish is, paired fins at
- * one station with one of the pair the larger."
+ * along its rib — …" — said the Commune's way: "In plan, one smooth
+ * body, or buds with open stem between them, never a row of segments; a
+ * few large fins or leaves trailing aft with open water between them and
+ * the body; no bristled edge; symmetric as a fish is, paired fins at one
+ * station with one of the pair the larger, and a stem's leaves
+ * alternating a side at a time."
  *
  * The block is quoted whole but for three runs, each marked with an
  * ellipsis: its label, "UNIT — Lure (pair with Directorate):"; the
  * clause after "sang at", which is what the song does to the Drift; and
  * its last, which is why the song is a band short of a cutter. None of
  * the three draws a part. The FACTION block is quoted in its plan
- * clauses, its one ellipsis the measure's figures for a body.
+ * sentence, the block's last, whole and with no elision.
  *
  * The block is written for the Directorate, whose hull it pairs with
  * (#2027 redrew it to that navy's rule), and the paragraph after it hands
@@ -95,32 +97,37 @@
  *   and closed at both, 20.0 m across and 16.0 m deep where it is fullest
  *   at x = +8. The rostrum is its own bow, 6.4 m across at x = +42 and
  *   2.8 m at +47. Abaft the fullest it reads 17.8 m at x = −8, 13.7 m at
- *   −19, 8.1 m at −29, 5.2 m at −34 and 3.3 m at −37, and is under 3 m
- *   across for its last 2.9 m only. No part is set on either end.
+ *   −19, 8.1 m at −29, 5.2 m at −34 and 3.3 m at −37. The section
+ *   reaches 3.0 m at x = −37.31, so the body is under 3 m across for
+ *   its last 2.7 m only. No part is set on either end.
  * - **Two eyes**, `eye_s` and `eye_p`: buds of ridge at one station,
- *   x = +42.9, 0.86 m off the keel either side, 1.25 m across to
- *   starboard and 0.97 m to port, standing 0.32 and 0.20 m over the back.
- *   Their outer edges are 1.52 and 1.37 m off the keel where the body is
- *   2.88 m: inside the outline.
+ *   x = +42.9, their centres 0.86 m off the keel either side, 0.30 of
+ *   the half-beam, which is the head's crown and not its shoulders (a
+ *   departure, below). 1.25 m across to starboard and 0.97 m to port,
+ *   standing 0.32 and 0.20 m over the back. Their outer edges are 1.52
+ *   and 1.37 m off the keel where the body is 2.88 m: inside the
+ *   outline.
  * - **Seven growth rings** round the body at x = +39, +28, +16, +4, −8,
  *   −19 and −29, which make the head, the three tergites and the
  *   abdomen's four plates. Ridges 0.9 to 1.3 m long, pressed less than
  *   the body so they stand 0.25, 0.55, 0.73, 0.77, 0.68, 0.49 and 0.23 m
- *   over the back on the crown line and as much under the keel, and show
- *   over 2.4, 7.3, 10.1, 10.7, 9.4, 6.4 and 2.0 m² from above
- *   (`growthRings`). Each is inside the skin at the beam: the least any
- *   vertex within a metre of the axis's height lies inside the body
- *   along z is 0.22, 0.31, 0.36, 0.36, 0.32, 0.30 and 0.22 m, and from
- *   above the body's outline stands 0.24 to 0.45 m outside each ring's
- *   at every station the ring reaches. The first build of this hull let
- *   them in 0.10 m by their own stations, and a ring's tilt, 0.04 of its
- *   radius, carried its rim out through the skin; each is now let in by
- *   0.15 m and three quarters of that tilt.
- * - **Three thorns**, `back_thorn_0..2`: one on the crown of each
- *   tergite, rooted at x = +33.5, +22 and +10, raked forward and curled
- *   to starboard, to port and to starboard by turns, their points 3.2,
- *   4.3 and 4.7 m over the back under them and 0.9, 1.5 and 1.3 m off
- *   the keel (`backThorns`).
+ *   over the back on the crown line at their stations and as much under
+ *   the belly there, and show over 2.4, 7.3, 10.1, 10.7, 9.4, 6.4 and
+ *   2.0 m² from above (`growthRings`). Each is inside the skin at the
+ *   beam: the least any vertex within a metre of the axis's height lies inside
+ *   the body along z is 0.22, 0.31, 0.36, 0.36, 0.32, 0.30 and 0.22 m,
+ *   and from above the body's outline stands 0.24 to 0.45 m outside each
+ *   ring's at every station the ring reaches. The first build of this
+ *   hull let them in 0.10 m by their own stations, and a ring's tilt,
+ *   0.04 of its radius, carried its rim out through the skin; each is now
+ *   let in by 0.15 m and three quarters of that tilt.
+ * - **Three thorns**, `back_thorn_0..2`: one on the crown of each of
+ *   the three tergites, rooted at x = +33.5, +22 and +10, raked forward
+ *   and curled to starboard, to port and to starboard by turns, their
+ *   points 3.2, 4.3 and 4.7 m over the back under them and 0.9, 1.5 and
+ *   1.3 m off the keel (`backThorns`). The head and the abdomen's four
+ *   plates carry none: two of those four the file does not cross (a
+ *   departure, below).
  * - **Three edge veins**, `edge_vein_1..3`: a tube of `bio_vein_unlit`
  *   0.5 m through across the back 1.1 m forward of each tergite's after
  *   ring, at x = +29.1, +17.1 and +5.1. Each runs further down the
@@ -183,21 +190,29 @@
  * - **No needle past the blades.** The body's tail point is at x = −40,
  *   90 % of the length, and the last 10 m of the hull are the blades'
  *   alone: their tips are at x = −44.29, −47.00, −50.00 and −50.00, and
- *   the plan is 62.9 m across at x = −40 and 46.0 m at −45.
- * - **Widest in the last 15 % of the length.** Across every part from
- *   above the plan is widest at x = −37.1, 63.9 m and 87.1 % of the
- *   length from the bow, and within 0.5 m of that from 84.1 to 88.9 %.
- *   It reads 44.2 m at x = −23, 60.0 m at −30 and 63.8 m at −35.
+ *   the plan is 63.0 m across at x = −40 and 46.1 m at −45.
+ * - **Widest in the last 15 % of the length.** By rays down through
+ *   every part every 0.02 m across, the plan's extent from its port
+ *   edge to its starboard is greatest at x = −37.0, 63.9 m and 87.0 %
+ *   of the length from the bow, and within 0.5 m of that from 84.1 to
+ *   89.0 %. It reads 44.0 m at x = −23, 59.9 m at −30 and 63.8 m at
+ *   −35, and astern of the widest 45.2 m at x = −46 and 17.9 m at −49.
+ *   "Widest at the stern" is read as that, and the reading is declared
+ *   below.
  * - **Exactly four large parts** (docs/factions.md: "At most four fins,
  *   leaves or fronds are large, each at least 15 % of the length"): the
  *   four blades, 47.4, 41.6, 29.6 and 26.8 m of 100. Each tapers to a
  *   round or a drawn point, has its tip 40.0, 34.3, 28.0 and 25.0 m aft
- *   of its root, and leaves open water between itself and the body:
+ *   of its root's station, and leaves open water between itself and the
+ *   body:
  *   rays down find 4.6, 9.1, 12.1, 14.7 and 18.4 m between the body's
  *   edge and an outer blade's inboard margin at x = −18, −24, −30, −36
  *   and −40, and 1.0, 4.2, 6.8 and 8.9 m inside an inner blade at
- *   x = −26, −30, −36 and −40, the same both sides to 0.3 m. Nothing
- *   else is 15 % of the length: the plectrum's whole stem spans 14.2 m.
+ *   x = −26, −30, −36 and −40, the same both sides to 0.3 m. The rule
+ *   binds fins, leaves and fronds, and the plectrum is none of them: a
+ *   jointed stem, 14.2 m along the keel from its hip's centre to its
+ *   claw's point and 15.2 m over its six parts' boxes, x = −17.34 to
+ *   −2.16, which is over 15 % of the length by 0.2 m.
  * - **No tail notch and no waist**, below, as the measure reads it and
  *   as sliced by hand.
  *
@@ -234,6 +249,9 @@
  *   first cut to this plan, the outer stalks 2.2 m across, bowed 0.08
  *   of their chord and rooted at 0.75 of the half-beam, read a waist of
  *   11 % there; the stalks are 2.0 m, bowed 0.14 and rooted at 0.6.
+ *   Those three numbers are held for that reason: the dip is half of
+ *   what counts, and a wider stalk, a straighter one or a root further
+ *   out each deepens it.
  * - The whole plan, every part, read out from the keel to the first
  *   water: 15.25 m across at x = −24.9 falling to 12.25 m at −21.9,
  *   and 21.75 m at x = −13.9 falling to 16.75 m at −11.4. Each step is
@@ -256,11 +274,15 @@
  *
  * - From +Z, the home camera's side, port the far flank: 32 of the 35
  *   other parts lie wholly inside the silhouette. The three that do not
- *   are the plectrum's: `plectrum_femur`, 10.3 of its 13.2 m² outside
- *   and 3.2 m clear at most; `plectrum_knee`, all 2.5 m² of it, 1.9 m
- *   clear; `plectrum_tibia`, 10.1 of 13.3 m², 2.2 m clear. That is the
- *   block's one limb, "its knee standing outboard of the shell, the one
- *   limb with no partner across the keel": one stem, and no rank. The
+ *   are the plectrum's: `plectrum_femur`, 10.3 of its 13.2 m² outside;
+ *   `plectrum_knee`, all 2.5 m² of it; `plectrum_tibia`, 10.1 of
+ *   13.3 m². The farthest any pixel of each stands from the silhouette,
+ *   by the Euclidean distance to the nearest silhouette pixel on that
+ *   raster, is 6.78, 7.33 and 6.82 m, all three over the far flank at
+ *   x = −6.6 to −7.5 (6.73, 7.27 and 6.81 m at 0.1 m a pixel). That is
+ *   the block's one limb, "its knee standing outboard of the shell, the
+ *   one limb with no partner across the keel": one stem, and no rank
+ *   (THE PLECTRUM AND THE LAW, below). The
  *   photophores' nearest edges are 0.36 and 0.82 m inside the
  *   silhouette to port and 8.36 and 4.94 m to starboard; the thorns'
  *   1.64, 0.28 and 3.14 m; the rings' 0.11 to 0.20 m; the eyes' 1.60
@@ -280,12 +302,26 @@
  * keel, the two forward thorns 2.9 and 4.1 m long, and no vein runs
  * past 0.68 of the half-beam.
  *
- * NOT A FLYING FISH, AND NOT A DRAGONFLY. No prompt in the kit makes an
- * animal (docs/asset-prompts-3d.md, the paragraph over "Workflow
- * rules": "no prompt in this kit generates fauna"), and a hull with two
- * pairs of blades invites two readings. The review took the first
- * build for a flying fish, and the reshape for THE FAN ASTERN is what
- * answers it, so in the outline's own terms, measured. A flying fish's
+ * THE PLECTRUM AND THE LAW. The plectrum is the one thing on this hull
+ * that stands outside that silhouette, 7.3 m over the far flank at
+ * most, and the law has the Commune grow a plan's limbs "as one pair of
+ * fins". It is not grown as a fin, and that is a departure from the
+ * law which the block asks for: the block's rank of walking limbs is
+ * what the law's sentence turns into fins, and the plectrum is not of
+ * the rank. It is "the one limb with no partner across the keel", so
+ * no pair, and it is the rite's instrument: a knee "outboard of the
+ * shell" and a claw raised over a file are what a jointed stem does
+ * and a leaf cannot. One stem, so the third rule's rank of three does
+ * not arise.
+ *
+ * NOT A FLYING FISH, A DRAGONFLY OR A SQUID. The navy's block has its
+ * silhouettes "read as leaves, seed-pods and swimming things", so a
+ * Commune hull may read as a swimming thing; what this section answers
+ * is whether it reads as one animal in particular, and it rests on the
+ * outline's own measures and on no rule. A hull with two pairs of
+ * blades invites the readings. The review took the first build for a
+ * flying fish, and the reshape for THE FAN ASTERN is what answers it.
+ * A flying fish's
  * large pair roots behind the head, forward of amidships, its small
  * pair abaft that, and a forked tail stands astern of both on a body
  * that runs on past them. Here both pairs root on the abdomen, at 60
@@ -300,28 +336,32 @@
  * astern of them. Here the two stations are 12 m apart on the after
  * half, every blade lies along the hull, its line from root to tip
  * 32.4 and 34.5° off the keel for the outer pair and 18.8 and 20.9°
- * for the inner, and nothing trails astern of them. What it draws is a
- * seed with four leaves spread from its after end, and the measure
- * agrees: its nearest plan is the Commune's Chorister, a seed with one
- * pair of fins.
+ * for the inner, and nothing trails astern of them. The nearest animal
+ * the review of this build could put to it was a squid trailing its
+ * arms, and it set that aside: a squid's arms leave one end of its
+ * mantle together, and these leaves root on stalks at two stations
+ * down the flanks, 12 m apart, with the body running on between them
+ * for 30 m to its own point. What it draws is a seed with four leaves
+ * spread from its after end, and the measure agrees: its nearest plan
+ * is the Commune's Chorister, a seed with one pair of fins.
  *
  * 2D STUDY. The plan was drawn in 2D and read against the live roster
- * before a part was built, each candidate against the review's tests:
- * the stern among the blades' tips, the widest station in the last 15 %
- * of the length, four large parts, no notch at the tail, every band the
+ * before a part was built, each candidate against the review's tests: the
+ * stern among the blades' tips, the widest station in the last 15 % of
+ * the length, four large parts, no notch at the tail, every band the
  * measure holds a Commune hull to, and its nearest Commune plan under
- * 0.85 and 0.03 or more over the nearest of another navy's. The first build as it stood read
- * widest at 73 %, with its needle. Its tail cut to x = −40 on the same
- * roots read 78 %. The outer pair rooted at the fullest beam read 86 %
- * and a margin of 0.042, and at 0.05 to 0.08 with the body 18 to 22 m
- * across. All four blades on the abdomen of a body 16 m across read
- * 88 % and a margin of 0.005 to 0.017, under the 0.03. On a body 20 m
- * across with the outer pair rooted at x = −10 it read 88 % and 0.074,
- * and 0.091 with the blades fullest at 0.72 of their run. The plan
- * built is that one with the outer stalks bowed 0.14 and rooted at 0.6
- * of the half-beam. It predicted mirror 0.918, widest at 87.3 %, the
+ * 0.85 and 0.03 or more over the nearest of another navy's. The first
+ * build as it stood read widest at 73 %, with its needle. Its tail cut to
+ * x = −40 on the same roots read 78 %. The outer pair rooted at the
+ * fullest beam read 86 % and a margin of 0.042, and at 0.05 to 0.08 with
+ * the body 18 to 22 m across. All four blades on the abdomen of a body 16
+ * m across read 88 % and a margin of 0.005 to 0.017, under the 0.03. On a
+ * body 20 m across with the outer pair rooted at x = −10 it read 88 % and
+ * 0.074, and 0.091 with the blades fullest at 0.72 of their run. The plan
+ * built is that one with the outer stalks bowed 0.14 and rooted at 0.6 of
+ * the half-beam. It predicted mirror 0.918, widest at 87.3 %, the
  * Chorister at 0.600 and the Knights' Lure at 0.499, 0.101 apart; the
- * bake reads 0.924, 87.1 %, 0.604 and 0.499, 0.105 apart.
+ * bake reads 0.924, 87.0 %, 0.604 and 0.499, 0.105 apart.
  *
  * WHAT THE BLOCK SAYS THAT THIS HULL DOES NOT BUILD AS WRITTEN, each a
  * departure, declared:
@@ -358,7 +398,45 @@
  *   sustained glow — the bladder's dome lit through the shell and each
  *   plate of the fan lit along its rib."** Built and never lit: the
  *   edge veins, the dome and the ribs are `bio_vein_unlit`, and this
- *   pipeline draws the hull at rest (§3.2 rule 2).
+ *   pipeline draws the hull at rest (§3.2 rule 2). And each "row" is
+ *   one part, not a row of marks: a vein 0.5 m through across the back
+ *   at each tergite's after edge, three veins for three rows. Main laid
+ *   eighteen unlit buds, six a row; six small parts on a line are the
+ *   rank the third rule refuses, and the navy's block gives it "living
+ *   bioluminescent veins".
+ * - **"A slender rostrum on the keel."** No rostrum part. The body's
+ *   own taper is the rostrum, 6.4 m across at x = +42 and 2.8 m at +47:
+ *   a cone set on the end is a second part in the outline, and the
+ *   first rule is one smooth body.
+ * - **"Two unequal eyes on the head's shoulders."** Unequal, and on the
+ *   head's crown: their centres are 0.86 m off the keel at x = +42.9,
+ *   0.30 of the half-beam of 2.88 m. On the shoulders `eye_s` stood
+ *   clear of the far outline from the conn view's side (THE CONN VIEW).
+ * - **"A spine on the crest of each plate the file does not cross."**
+ *   Three, on the three tergites. The file runs from x = −10.5 to
+ *   −28.5, over the abdomen's second and third plates. Its first
+ *   plate, x = +4 to −8, and its last, x = −29 to −40, are not crossed
+ *   and carry no spine: the first carries the bladder's dome on its
+ *   crown, from x = −5.7 to +1.2, and the last is the tail among the
+ *   blades, 8.1 m across at its forward ring and drawn to a point.
+ * - **"The abdomen's last plate spread into a sounding fan."** The fan
+ *   is not spread from the last plate. The outer pair roots at x = −10
+ *   on the abdomen's second plate and the inner at x = −22 on its
+ *   third; the last plate, abaft x = −29, roots nothing and ends among
+ *   the blades. The 2D study is why: four blades rooted about the tail
+ *   of a body 16 m across read a margin of 0.005 to 0.017 over the
+ *   nearest of another navy's plans, under the 0.03 asked, and the
+ *   roots spread along the abdomen read 0.105.
+ * - **"Widest at the stern."** Read here as widest within the last
+ *   15 % of the length, which is this file's reading and not the
+ *   block's words: the plan is widest at 87.0 % of the length, within
+ *   0.5 m of that from 84.1 to 89.0 %, and narrows astern of it to
+ *   45.2 m at x = −46 and 17.9 m at −49, where only the starboard
+ *   blades' drawn tips are left. A leaf ends in a round or a point, so
+ *   a fan of leaves is widest a little ahead of its tips.
+ * - **The law's limbs "as one pair of fins"**, against the block's
+ *   plectrum: THE PLECTRUM AND THE LAW, above. The block is built
+ *   there and the law departed from.
  *
  * "Nothing on it points and nothing on it fires" holds: the fan is
  * four blades and four ribs, every one trailing aft, and no part of
@@ -367,12 +445,10 @@
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
- * - **The rostrum is the body's bow.** A cone set on the end is a
- *   second part in the outline, and the first rule is one smooth body.
- * - **Both pairs of blades root on the abdomen, and one of each pair is
- *   the larger.** Both pairs are one leaf a pair to 0.7 of its run, and
- *   the starboard one's tip is drawn along the way its midline is
- *   running (`finPair` `drawn`): 6 m on the outer, 5.8 m longer from
+ * - **One of each pair of blades is the larger.** Both pairs are one
+ *   leaf a pair to 0.7 of its run, and the starboard one's tip is drawn
+ *   along the way its midline is running (`finPair` `drawn`): 6 m on
+ *   the outer, 5.8 m longer from
  *   root to tip than the port, its tip 5.7 m further aft and 2.9 px at
  *   the floor, which is the accent; 3 m on the inner, which is the
  *   fourth rule's "one of the pair is the larger" and half the accent's
@@ -383,10 +459,6 @@
  * - **The bladder's dome is `bio_vein_unlit`**, the lamp family's unlit
  *   finish: "a step darker than the plate at rest", and lit only
  *   singing. Main's was `spore_pod`, the block's wording before #2027.
- * - **The tergites' edge rows are veins.** Main laid eighteen unlit
- *   buds along the rims; a vein across the back at each tergite's edge
- *   is one part where they were six, and the navy's block gives it
- *   "living bioluminescent veins".
  * - **The file is to starboard of the keel line and the hip to port**;
  *   the block gives the flank and not the offset.
  * - **Four photophores**, where main had ten: THE LIGHT.
@@ -560,7 +632,9 @@ pelagia.growthRings(root, ridge, {
 const RING_NAMES = RINGS.map((_, i) => `growth_ring_${i}`);
 
 // "Two unequal eyes on the head's shoulders": two buds of ridge at one
-// station, the starboard the larger.
+// station, the starboard the larger, on the crown and not the shoulders:
+// further out, the larger stood over the far outline from the conn view's
+// side (the header's departures).
 const EYE = { x: 43, f: 0.3 };
 for (const [name, sgn, r] of [
   ['eye_s', 1, 0.8],
@@ -606,7 +680,9 @@ pelagia.mantle(
 );
 
 // "A spine on the crest of each plate the file does not cross, leaning to
-// port and to starboard by turns": one thorn on each tergite's crown.
+// port and to starboard by turns": one thorn on each tergite's crown. The
+// abdomen's first and last plates, which the file does not cross either,
+// carry none (the header's departures).
 pelagia.backThorns(root, ridge, {
   crown: bodyBack,
   thorns: [

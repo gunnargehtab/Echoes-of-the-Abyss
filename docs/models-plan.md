@@ -187,7 +187,12 @@ a side, starboard first, and a pair is as equal as what the builder is handed fo
 Commune pair with one fin the larger goes through `finPair`, which calls `leafFin` a side
 that way and hands the smaller side the larger's leaf at a ratio of it or, on the Glider,
 the Commune's Chorister and both pairs of the Commune's Lure's fan, the same leaf less a tip
-drawn out aft (#2028). The Commune's
+drawn out aft (#2028). That Lure's plectrum is one jointed limb to port with no partner across
+the keel, its knee outboard of the shell, as the kind's block has it and as no fin pair is. The
+Commune's Thurible carries its rack in an unequal pair too, two `stalkedPod` calls at one
+station with the starboard pod a cell and 6 m the longer, and its cells at a pitch of their
+own in each pod; it rings its body four times where the block has five plates behind the head
+shield, and drops the block's rim spines. The Commune's
 Acolyte, whose six limbs that navy grows as one pair of pads, goes through `padPair`: the
 same round pad a side, with a drip tip grown out of the larger's round end, so that the
 larger's outline holds the smaller's mirror image (173.4 m² against 161.5 in plan, 0.02 m² of

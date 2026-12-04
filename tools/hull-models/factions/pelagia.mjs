@@ -5866,8 +5866,9 @@ export function padLeaf(root, { skin, ridge, drum: drumMat, light }, opts) {
  * smaller's mirror image (`stalkedPad` `drawn`), so the tip is where the
  * accent can be pointed at: on the Acolyte the starboard pad is 173.4 m²
  * in plan and the port 161.5, and 0.02 m² of the port's mirror image
- * lies outside the starboard's on a 5 cm grid, a cell here and there
- * along the margin where `padLeaf` fits the drawn plate to its tip. A
+ * lies outside the starboard's on a 5 cm grid: nine cells, eight along
+ * the petiole from x = −2 to +2 and one on the inboard margin at
+ * x = −13.5, and none where `padLeaf` fits the drawn plate to its tip. A
  * pair without a drip tip is refused.
  *
  * `budAt` is `{ s, p }`, where on its petiole each side's knee bud sits

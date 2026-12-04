@@ -6,8 +6,8 @@
  * alone and nothing loads this file (docs/models-plan.md §3.4). The law
  * counts its map all the same.
  *
- * "The ears that sit still, 58 m — the Listening made a hull that holds a
- * chokepoint rather than driving past it (SIG 10 idle, 20 cruise; no
+ * "… the ears that sit still, 58 m — the Listening made a hull that holds
+ * a chokepoint rather than driving past it (SIG 10 idle, 20 cruise; no
  * weapon; HYD 60 under way, 85 stationary; …). A squat three-tergite
  * carapace, wider in its limbs than in its shell, with six hydrophone
  * limbs walked out and planted — three a side, stout and jointed, the
@@ -16,21 +16,25 @@
  * limbs are the array and the model shows them down, … which is the
  * posture it hears at 85 in; under way they fold flat under the shell.
  * Nearly black: a photophore on each limb's knee, in a pattern the stance
- * keeps from repeating on either side." — said the Commune's way: "in
- * plan, one smooth body … a few large fins or leaves trailing aft with
- * open water between them and the body; no bristled edge; symmetric as a
- * fish is, paired fins at one station with one of the pair the larger."
+ * keeps from repeating on either side." — said the Commune's way: "In
+ * plan, one smooth body, or buds with open stem between them, never a row
+ * of segments; a few large fins or leaves trailing aft with open water
+ * between them and the body; no bristled edge; symmetric as a fish is,
+ * paired fins at one station with one of the pair the larger, and a
+ * stem's leaves alternating a side at a time."
  *
- * The block is quoted with an ellipsis for its prices and for the
- * Directorate's stance, a hexapod's tripod, which is that navy's way of
- * planting six limbs. The law says what the Commune makes of the block's
- * two hard nouns (docs/factions.md "The Commune"): "Where a Block 3 kind
- * asks for segments, the Commune draws them as growth rings inside a
- * smooth outline, in value, not in the outline", and "No rank of three
- * or more small parts runs along a flank. … Where a shared kind's plan
- * gives limbs, as the Chorister's folded walking limbs, the Commune
- * grows them as one pair of fins." Six limbs, three a side, are that
- * rank. So the array is one pair of listening pads.
+ * The block is quoted with an ellipsis for its label, "UNIT — Acolyte
+ * (pair with Directorate):", for its prices and for the Directorate's
+ * stance, a hexapod's tripod, which is that navy's way of planting six
+ * limbs; the FACTION block is quoted in its plan sentence, its last,
+ * whole. The law says what the Commune makes of the block's two hard
+ * nouns (docs/factions.md "The Commune"): "Where a Block 3 kind asks for
+ * segments, the Commune draws them as growth rings inside a smooth
+ * outline, in value, not in the outline", and "No rank of three or more
+ * small parts runs along a flank. … Where a shared kind's plan gives
+ * limbs, as the Chorister's folded walking limbs, the Commune grows them
+ * as one pair of fins." Six limbs, three a side, are that rank. So the
+ * array is one pair of listening pads.
  *
  * Accent: the starboard listening pad, `listening_pad_s` — its after end drawn out 6.0 m to a drip tip.
  *
@@ -72,7 +76,7 @@
  *   above, the ring's outline stays 0.37 and 0.31 m inside the body's
  *   at the least. They are pressed less than the body, so they stand
  *   0.60 and 0.51 m over the back at the most and as much under the
- *   keel (`growthRings`). (This hull's first build let them 0.15 m
+ *   belly at their stations (`growthRings`). (This hull's first build let them 0.15 m
  *   inside the body's ideal section, which its facets' own sag took
  *   back: the review found a vertex 0.003 m proud at the beam.)
  * - **The listening dome**, sunk in the middle tergite (`sensoryDome`):
@@ -107,7 +111,9 @@
  * round or a point, has its after end 21.5 and 27.5 m aft of its root,
  * and leaves open water between itself and the body: at every station
  * from the neck aft the pad's inboard margin stands 6.8 m or more off
- * the body's edge, 6.8 m at x = −10, 7.3 m at −12 and 13.2 m at −18.
+ * the body's edge by rays down: 6.8 m at x = −10 and 7.2 m at −12 on
+ * both sides, and at −18, where the port pad has begun to round in and
+ * the starboard has not, 13.1 m to starboard and 13.5 m to port.
  * Nothing else reaches the outline.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs acolyte-pelagia` read
@@ -170,8 +176,9 @@
  * - **Starboard the larger, by a drip tip.** Both pads are one outline
  *   forward of their fullest station, and abaft it the starboard one's
  *   holds the port one's mirror image: 173.4 m² in plan against 161.5,
- *   rays down on a 5 cm grid, with 0.02 m² of the port's outside it, a
- *   cell here and there along the margin. The tip runs 6.0 m abaft the
+ *   rays down on a 5 cm grid, with 0.02 m² of the port's outside it:
+ *   nine cells, eight along the petiole from x = −2 to +2 and one on
+ *   the inboard margin at x = −13.5, and none at the tip. The tip runs 6.0 m abaft the
  *   port one's round end, 3 px at the floor.
  * - **The tergites are rings, the rostrum the body's bow, the telson its
  *   root.**
