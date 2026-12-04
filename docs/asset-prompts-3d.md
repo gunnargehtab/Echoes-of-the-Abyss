@@ -946,9 +946,9 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads four of 1,803, every one a pressed tube, and
+Commune paragraph; the measure reads four of 1,755, every one a pressed tube, and
 fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
-Harvester, the Abyssal Submersible and the Bower: the Harvester's two went with its table
+Harvester, the Abyssal Submersible, the Bower, the Chorister and the Acolyte: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
@@ -1064,7 +1064,10 @@ other, in a pattern that repeats on neither side.
 The Chorister carries no faction lock, so a navy rendering for one fields it in its own
 shape language: the same cohort plan — three segments over the bladder, the rostrum, the
 spine-gun, the limbs — composed with that navy's FACTION block, with only the light kept
-dim.
+dim. #2028 redrew the Commune's to its own ([factions.md](factions.md), "Silhouette law"):
+one smooth seed, the three segments as growth rings round it with the bladder showing
+through the middle one, the rostrum and the telson its own two points, and the limbs as one
+pair of fins abaft the bladder.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone
@@ -1288,7 +1291,11 @@ The Acolyte was written without a faction lock — the Biomass was the lock, as 
 Chorister's is — so a navy rendering for one fielded the same plan, the squat shell, the six
 planted limbs and the sunk dome, composed with its own FACTION block, with the light kept
 nearly black. Since #1582 the hull is the Directorate's alone, and those variants are
-dormant ([models-plan.md](models-plan.md) §3.4).
+dormant ([models-plan.md](models-plan.md) §3.4). #2028 redrew the Commune's all the same,
+since the silhouette law's measure reads every map ([factions.md](factions.md), "Silhouette
+law"): one smooth seed drawn down astern to a root, the tergites as growth rings round it,
+the dome sunk in the middle one, and the six limbs as one pair of round listening pads on
+petioles, a photophore on each petiole's knee.
 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,

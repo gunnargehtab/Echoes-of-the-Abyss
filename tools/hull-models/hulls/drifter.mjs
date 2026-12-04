@@ -96,10 +96,14 @@
  *
  * That nearest plan is a hull nobody meets. The Commune's Verger is a
  * dormant variant, which nothing loads (docs/models-plan.md §3.4). Of
- * the plans a player can field the nearest to this one is another
- * navy's, the Consortium's Cruiser at 0.680, and the nearest Commune one
- * the Runner's at 0.613. The law counts the dormant maps, so the band
- * holds. #2028's third instalment twice drew the Harvester on this
+ * the plans a player can field the nearest to this one is the Commune's
+ * Chorister at 0.752, read on 4 December 2026, since #2028's last
+ * instalment rebuilt that hull as a seed with one pair of fins
+ * (hulls/chorister-pelagia.mjs says what tells the two apart). Until
+ * then it was another navy's, the Consortium's Cruiser at 0.680, with
+ * the nearest fielded Commune one the Runner's at 0.613; both still read
+ * so. The law counts the dormant maps, so the band held either way.
+ * #2028's third instalment twice drew the Harvester on this
  * skeleton to give this hull a fielded Commune neighbour, at 0.74 and
  * 0.76, and both read as an animal; that hull is a wide pod now and
  * overlaps this one 0.47 (hulls/harvester-pelagia.mjs).

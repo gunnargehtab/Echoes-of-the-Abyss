@@ -183,8 +183,10 @@ which take the Hadron FACTION block's symmetry over the kind's (`chorister-`, `v
 `acolyte-`, `thurible-` and `lure-hadron.glb`). These compose one side at a time — each part placed at its own signed z, port negative (#642), as the Drifter's bays
 are and as the Reed's leaves and the Acolyte's limbs are (#784) — and never through
 `bothSides`, which mirrors. A Commune pair with one fin the larger goes through `finPair`,
-which draws the smaller inside the larger's mirror image, to a ratio of it or, on the Glider, as
-the same leaf less a tip drawn out aft (#2028). The kit's `flank` is the Z-long ports' pair placement and an
+which draws the smaller inside the larger's mirror image, to a ratio of it or, on the Glider
+and the Commune's Chorister, as the same leaf less a tip drawn out aft (#2028). The Commune's
+Acolyte, whose six limbs that navy grows as one pair of pads, goes through `padPair` the same
+way, a drip tip on the larger and a knee photophore at its own share of each petiole. The kit's `flank` is the Z-long ports' pair placement and an
 X-long built hull has no use for it. `outlines.mjs` cuts each station's port and starboard
 extremes independently, so an asymmetric plan generates as drawn.
 

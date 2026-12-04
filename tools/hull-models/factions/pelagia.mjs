@@ -375,8 +375,9 @@ export const TRIM = {
  * A part's length is root to tip when it is rooted at one end, and that is
  * every long fin in the roster: the leaves `membranes` cuts, 2.7 depths and
  * up, the Reed's and the Runner's leaves, the Glider's wings, the tails,
- * the swept `fins` from the Chorister's flukes at 2.49 and the leaves
- * `leafFin` draws from the Corvette's pectorals at 2.45. What is rooted
+ * and the leaves `leafFin` draws from the Corvette's pectorals at 2.45
+ * (the Chorister's flukes, swept `fins` at 2.49, were the next until
+ * #2028 grew it two `leafFin` leaves, 2.55 and 3.60). What is rooted
  * along its length is short: the trim vanes `trimVanes` cuts, 1.8 and
  * under, where square to the keel is
  * right already. So is a fluke as wide as it is long, the Drifter's at
@@ -384,11 +385,13 @@ export const TRIM = {
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
  * widest gap the roster's thin parts leave between the two, from the Lure's fan
  * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 25 of
- * the navy's 146 membrane parts are blades, counted off the committed
- * models on 3 December 2026 (#2028; 28 of 161 before its third instalment
+ * the navy's 140 membrane parts are blades, counted off the committed
+ * models on 4 December 2026 (#2028; 28 of 161 before its third instalment
  * rebuilt the Harvester, the Submersible and the Bower: the Harvester's
  * paddle reads 1.39 and the Bower's fluke 2.01, the Submersible's
- * flippers 3.62 and 3.94). A quarter of the depth through takes
+ * flippers 3.62 and 3.94; 25 of 146 before the Chorister and the Acolyte,
+ * two blades for two on the first and none on the second, whose pads
+ * are ridge). A quarter of the depth through takes
  * every plate, 0.19 at most, and leaves a tendril, which is a third.
  *
  * Every texel is 3.1 cm: the hull's skin at 512² over 16 m, since it is most
@@ -1088,11 +1091,11 @@ export function stemKeel(root, ridge, { from, to, height, y, t = 0.8 }) {
  * lobe is, and is its accent (#2028; docs/factions.md, the Commune's fourth
  * rule).
  *
- * `stand` is the Chorister's: the early pass extruded its fins and never
- * re-centred them, so each plate stands *on* its node's height, from y = 0
- * up to `t`, rather than straddling it as `plan` lays a slab. The approved
- * export carries them so (hulls/chorister-pelagia.mjs), and a port
- * reproduces the file.
+ * `stand` was the Chorister's, until #2028 rebuilt it: the early pass
+ * extruded its fins and never re-centred them, so each plate stands *on*
+ * its node's height, from y = 0 up to `t`, rather than straddling it as
+ * `plan` lays a slab. The approved export carried them so, and a port
+ * reproduced the file. No script asks for it now.
  */
 export function fins(root, membrane, { y = 0, pairs, bySide = false, stand = false }) {
   const fin = ([name, corners, { t = 0.5, y: fy = y, grown } = {}], side, sgn) => {
@@ -1111,15 +1114,16 @@ export function fins(root, membrane, { y = 0, pairs, bySide = false, stand = fal
 /**
  * The grown point at the bow — the Sower's `leaf_tip`, the Spinner's
  * `spinneret`: a faceted cone whose apex is at `tip`. `z` is off the keel
- * line: the Chorister's `spine_gun` is the same cone, two units to port of
- * it (hulls/chorister-pelagia.mjs), and its `stem_tail` is one with the apex
- * *forward*, buried in the last lobe, so that the stern is a transom — the
- * approved export's own, kept. The count is the rule's at the base (`cut`).
+ * line: the Chorister's `spine_gun` is the same cone, 1.7 m to port of it
+ * and lying along the back, its butt under the skin
+ * (hulls/chorister-pelagia.mjs). The count is the rule's at the base
+ * (`cut`).
  *
  * `aft` turns the cone round: the apex at `tip` pointing astern and the base
- * `length` ahead of it, for a tail drawn to a point — the Acolyte's, grown
- * where the Directorate's telson is (hulls/acolyte-pelagia.mjs). The
- * Chorister's transom is the file's and stays the default way round.
+ * `length` ahead of it, for a tail drawn to a point. The Acolyte's was one,
+ * grown where the Directorate's telson is, until #2028 made its tail the
+ * body's own point, as it made the Chorister's two end cones; no script
+ * asks for `aft` now.
  */
 export function nose(root, mat, opts) {
   const { name = 'leaf_tip', tip, y = 0, z = 0, r, length, aft = false, cut: rule = METRE } = opts;
@@ -1132,8 +1136,9 @@ export function nose(root, mat, opts) {
 
 /**
  * A dorsal blade standing on the back, `height` above `y` (`blade` above).
- * `stand` is `fins`' — the Chorister's `dorsal_leaf` is the same plate with
- * its foot at its node rather than its middle.
+ * `stand` is `fins`' — the Chorister's `dorsal_leaf` was the same plate
+ * with its foot at its node rather than its middle, until #2028 rebuilt
+ * that hull without one. No script calls this now.
  */
 export function dorsalBlade(root, mat, opts) {
   const { name = 'dorsal_blade', from, to, y, height, t = 1, stand = false } = opts;
@@ -2781,8 +2786,9 @@ export function silos(root, mats, opts) {
  * That hull, the Corvette and the Cruiser have since been rebuilt to
  * docs/factions.md "Silhouette law" (#2028) from the vocabulary at the foot
  * of this file, and call nothing here but `seedLauncher` and `lightBuds`.
- * What is left under this heading and the next serves the Chorister and
- * the hulls that borrowed a builder. The Harvester and the Submersible
+ * What is left under this heading and the next serves the hulls that
+ * borrowed a builder; the Chorister was rebuilt last (#2028) and keeps
+ * `bud` and `nose` alone. The Harvester and the Submersible
  * were rebuilt to the law too (#2028, the third instalment): the
  * Harvester keeps `cargoLobes` and `tendrils`, and `grownBody`,
  * `grownRings`, `membranes`, `stalk`, `abyssalTendrils`, `intakeScoop`
@@ -3003,10 +3009,9 @@ const rested = (root, r, placement) =>
  * Z like the scout and built through kit.mjs `drawn` and `part` like it —
  * and the Abyssal Submersible and the Chorister, which the same pass and an
  * earlier one drew along X, so their builders take the export's numbers
- * verbatim and yaw nothing. hulls/chorister-pelagia.mjs is the consumer
- * left, and states where its export is odd; the other four were until
- * #2028 rebuilt them, the Corvette and the Cruiser keeping `seedLauncher`
- * alone and the Harvester its lobes and tendrils.
+ * verbatim and yaw nothing. All five were consumers until #2028 rebuilt
+ * them, the Corvette and the Cruiser keeping `seedLauncher` alone, the
+ * Harvester its lobes and tendrils, and the Chorister `bud` and `nose`.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3245,10 +3250,11 @@ export function abyssalTendrils(root, { tube, tip }, opts) {
  * a growth ring lathed round it (`ridgeRing`, the Sower's and Spinner's
  * own), `dx` ahead of its centre, cresting at `crown` from `shoulder` over
  * ±`ring.halfWidth`, squashed with the lobe. The Chorister's `lobe_0..2`
- * and `lobe_ring_0..2`, lobe then ring as the file orders them
- * (hulls/chorister-pelagia.mjs). Its rings crest at 0.9 of the lobe's beam
+ * and `lobe_ring_0..2` until #2028 made that hull one body, lobe then ring
+ * as its file ordered them; the Thurible and the Lure are the callers
+ * left. Its rings crested at 0.9 of the lobe's beam
  * radius from a shoulder at 0.82 of it, two units forward — passed as the
- * numbers, which are the export's; the counts are the rule's for each lobe
+ * numbers, which were the export's; the counts are the rule's for each lobe
  * and ridge as pressed (`cut`, #919; the file cut both on fourteen).
  */
 export function cohortLobes(root, ridge, opts) {
@@ -4803,8 +4809,12 @@ export function sensoryDome(root, { skin, ridge, light }, opts) {
  * it had — where the lobes' flank is, so a limb can be rooted in the shell,
  * and a limb walked out and planted with a knuckle at every joint. The
  * Directorate's `tergiteFlank` and `plantedLimbs` are the same two
- * arguments in that navy's language (directorate.mjs); hulls/acolyte-
- * pelagia.mjs is the consumer.
+ * arguments in that navy's language (directorate.mjs). hulls/acolyte-
+ * pelagia.mjs was the consumer until #2028 rebuilt it to the silhouette
+ * law, which grows a shared kind's limbs as one pair of fins: its array is
+ * a pair of pads now (`padPair`, at the foot of this file), and it keeps
+ * `sensoryDome` alone. `lobeFlank` still serves the Thurible and the
+ * Lure; `grownLimbs` has no caller.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -4850,7 +4860,9 @@ function grownStem(root, name, mat, [rootR, tipR], a, b, rule) {
 }
 
 /**
- * Hydrophone limbs walked out and planted, grown: the Acolyte's array in
+ * Hydrophone limbs walked out and planted, grown: the Acolyte's array as
+ * #1439 built it, until #2028 grew it as one pair of pads (`padPair`), and
+ * no script calls this now. It drew the array in
  * the stance it hears at 85 in (docs/models-plan.md §3.5), where the
  * Directorate articulates steel bones between black orbs (directorate.mjs
  * `plantedLimbs`). Each limb is six parts, `limb_${side}${i}_hip`, `_femur`,
@@ -5516,7 +5528,8 @@ function spar(root, name, mat, [rootR, tipR], a, b, rule) {
 /**
  * Walking limbs folded under a shell, grown: the Thurible's, where the
  * Directorate folds steel ranks under its plates (directorate.mjs `limbs`)
- * and this navy walks the Acolyte's out and plants them (`grownLimbs`).
+ * and this navy walked the Acolyte's out and planted them (`grownLimbs`,
+ * until #2028 grew that hull a pair of pads).
  * Each limb is five parts, `limb_${side}${i}_hip`, `_femur`, `_knee`,
  * `_tibia`, `_claw`: a hip knuckle of `knuckle` ink rooted in the flank
  * `lobeFlank` finds at `hip.y`, its centre `hip.sink` inside the skin; a
@@ -5698,7 +5711,7 @@ function leafPaddle({ length, root, tip, shoulder = 0.62, flat = 0.3, bias = 0 }
  * signed z, port negative (#642), yawed `spread` radians out on their own
  * side and rolled `roll` about their own spar so the outboard margin dips —
  * holding three parts: `_blade`, the kit's `plan` of `leafPaddle` in `blade`
- * ink (membrane: the Chorister's pectorals, the Drifter's fluke, the
+ * ink (membrane: the Chorister's fins, the Drifter's fluke, the
  * Glider's wing — every paddle this navy swims with), `t` thick and bevelled
  * `bevel` because a leaf has a soft margin; `_spar`, a tapered stem of `spar`
  * ink down the paddle's midline from `spar.sink` inside the body to
@@ -5955,8 +5968,8 @@ export function backThorns(root, ridge, opts) {
 
 /* --------------------------------------------------------------------------
  * The silhouette law's vocabulary (#2028, off #2023): one smooth body, a
- * leaf on a stalk, a fluke lying flat, growth layers inside an outline,
- * a tail whip, and a mast standing on the back.
+ * leaf on a stalk, a pad on a petiole, a fluke lying flat, growth layers
+ * inside an outline, a tail whip, and a mast standing on the back.
  *
  * docs/factions.md "The Commune: one smooth body, and what trails from it"
  * is the brief, and tools/hull-models/plans.mjs the measure. The Light
@@ -5967,7 +5980,9 @@ export function backThorns(root, ridge, opts) {
  * spinner.mjs, glider.mjs), and the Harvester, the Abyssal Submersible
  * and the Bower the three after (hulls/harvester-pelagia.mjs,
  * abyssal-submersible-pelagia.mjs, bower.mjs), with the Sower, a leaf
- * already, given its accent (hulls/sower.mjs, `fins` `grown`). X-long in the kit's frame, metres, yawing nothing: nothing here
+ * already, given its accent (hulls/sower.mjs, `fins` `grown`), and the
+ * Chorister and the Acolyte the two after those
+ * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs). X-long in the kit's frame, metres, yawing nothing: nothing here
  * answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
  *
@@ -5983,9 +5998,9 @@ export function backThorns(root, ridge, opts) {
  *   its own.
  * - **A plate's bevel stands proud of its outline** (kit.mjs `plate`), and
  *   at a pointed tip by more than the bevel, the miter of two edges that
- *   meet sharply. `leafFin` and `tailFluke` cut the plate and then fit it:
- *   the station a caller names for a tip or a stern is where the part's
- *   own box ends, so a hull drawn to its length is that long.
+ *   meet sharply. `leafFin`, `padLeaf` and `tailFluke` cut the plate and
+ *   then fit it: the station a caller names for a tip or a stern is where
+ *   the part's own box ends, so a hull drawn to its length is that long.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -6327,16 +6342,18 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * most of a plan is fin; a drawn pair is one outline to `from` and
  * differs only in the tip, where it can be pointed at. The Glider's wings
  * read 0.87 scaled to 0.92 and 0.90 with 6 m of tip drawn from 0.7
- * (hulls/glider.mjs).
+ * (hulls/glider.mjs), and the Chorister's fins 0.93 with the same draw
+ * (hulls/chorister-pelagia.mjs).
  *
  * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
- * `stalkedLeaf`: the mirror of all eight hulls that draw a leaf, on
+ * `stalkedLeaf`: the mirror of all nine hulls that draw a leaf, on
  * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
- * 0.85. As #2028 left them on 3 December 2026 the nearest to it is the
+ * 0.85. As #2028 left them on 4 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
- * Spinner at 0.909, the Verger at 0.915, the Corvette at 0.939, the
- * Drifter at 0.943, the Cruiser at 0.955 and the Abyssal Submersible at
- * 0.974.
+ * Spinner at 0.909, the Verger at 0.915, the Chorister at 0.926, the
+ * Corvette at 0.939, the Drifter at 0.943, the Cruiser at 0.955 and the
+ * Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
+ * read 0.952.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {
@@ -6368,6 +6385,260 @@ export function finPair(root, mats, opts) {
       vein: vein && { ...vein, r: k * (vein.r ?? 0.14), inset: k * (vein.inset ?? 0.35) },
     });
   });
+}
+
+/**
+ * A pad's outline on a petiole, in its root's own frame: the round leaf
+ * where `stalkedLeaf`'s is a blade. `[dx, dz]` points round the margin from
+ * the root's forward corner, out along the petiole's forward side, round
+ * the pad's outboard margin to its after end and home along the inboard
+ * one. The petiole's midline is a quadratic curve from the root to `neck`,
+ * `[dx, dz]`: it leaves the flank `square` of the way to square off the
+ * keel (at 1 it leaves square) and reaches the neck running straight aft,
+ * `stalk.width` across the whole way. From the neck the pad runs `length`
+ * straight aft, along the keel's own axis: `width` across at `full` of its
+ * length, drawn in to the petiole's width at the neck and round at its
+ * after end. `side` is +1 for a pad out to +z and −1 for its mirror.
+ *
+ * `drawn` is a drip tip, in metres: the after end drawn out that far to a
+ * point. The pad's half-width is faired through its knots on a monotone
+ * cubic (`fairedProfile`), whose slope at the fullest knot is nought
+ * whatever stands either side of it, so a drawn pad forward of `full` is
+ * the undrawn pad point for point and the two differ abaft it alone.
+ *
+ * Returns `{ outline, mid, end }`: `mid(t)` is the petiole's midline at `t`
+ * of its run, root to neck, and `end` the after end, where the draw left
+ * it.
+ */
+export function stalkedPad(opts) {
+  const { neck, length, width, full = 0.55, stalk, side = 1, drawn = 0, segments = 10 } = opts;
+  const { width: sw, square = 0.9 } = stalk;
+  const [nx, nz] = neck;
+  if (!(nx < 0) || !(nz * side > 0))
+    throw new Error('stalkedPad: a pad stands aft of its root and out on its own side');
+  if (!(full > 0.3 && full < 0.86))
+    throw new Error('stalkedPad: a pad is fullest between 0.3 and 0.86 of its length');
+  // The petiole: the control point on the neck's own beam, so it arrives
+  // running straight aft.
+  const cx = nx * (1 - square);
+  const mid = (t) => {
+    const a = 1 - t;
+    return [2 * a * t * cx + t * t * nx, 2 * a * t * nz + t * t * nz];
+  };
+  const lead = [];
+  const trail = [];
+  for (let i = 0; i < segments; i++) {
+    const t = i / segments;
+    const a = 1 - t;
+    const [px, pz] = mid(t);
+    let [gx, gz] = [2 * a * cx + 2 * t * (nx - cx), 2 * a * nz];
+    const g = Math.hypot(gx, gz);
+    [gx, gz] = [gx / g, gz / g];
+    lead.push([px + (side * gz * sw) / 2, pz - (side * gx * sw) / 2]);
+    trail.push([px - (side * gz * sw) / 2, pz + (side * gx * sw) / 2]);
+  }
+  // The pad's half-width along its axis, stern first as a profile runs.
+  const aft = drawn
+    ? [
+        [-length - drawn, 0],
+        [-length - 0.45 * drawn, 0.06 * width],
+        [-0.93 * length, 0.27 * width],
+      ]
+    : [
+        [-length, 0],
+        [-0.97 * length, 0.2 * width],
+        [-0.86 * length, 0.38 * width],
+      ];
+  const half = fairedProfile(
+    [
+      ...aft,
+      [-full * length, 0.5 * width],
+      [-0.3 * length, 0.4 * width],
+      [-0.1 * length, 0.2 * width],
+      [0, sw / 2],
+    ],
+    6
+  );
+  // Neck to end on the side the petiole's forward margin runs into, which
+  // is the outboard one, then back up the inboard one.
+  const out = half
+    .slice()
+    .reverse()
+    .map(([x, r]) => [nx + x, nz + side * r]);
+  const inb = half.slice(1).map(([x, r]) => [nx + x, nz - side * r]);
+  return {
+    outline: [...lead, ...out, ...inb, ...trail.reverse()],
+    mid,
+    end: [nx - length - drawn, nz],
+  };
+}
+
+/**
+ * A pad on a petiole — the Commune's other leaf, the round one a floating
+ * plant carries, and what it grows where a kind's plan plants limbs out
+ * from a shell to listen: "Where a shared kind's plan gives limbs … the
+ * Commune grows them as one pair of fins" (docs/factions.md, the Commune's
+ * third rule). One `stalkedPad` plate laid flat from `root`, a station
+ * just inside the skin, out to `neck`, `[x, z]` in the hull's frame, and
+ * `length` aft from there, `t` between its faces and bevelled `bevel`. The
+ * side is the sign of the neck's z less the root's. `dip` rolls it about
+ * the keel's axis at its root, outboard edge down, as `leafFin`'s does.
+ *
+ * `width` and `stalk.width` are the plate as the chart reads it, the bevel
+ * taken off the outline first, and so what the measure strips: a petiole
+ * is a stalk, and the section's header says how thin one has to be. The
+ * plate is cut and then fitted along the keel alone, so its after end is
+ * on the station `neck` and `length` name, to the millimetre, and its beam
+ * is what was asked within a bevel.
+ *
+ * - `midrib` is the petiole itself, in the round: a tube of `r` in `ridge`
+ *   along the midline from the root to the neck and on down the pad's axis
+ *   to `to` of its length, riding the top face `sink` under its crest. Its
+ *   last station dives under the face, so no end shows.
+ * - `drum` is the pad's own organ: an orb of `r`, pressed to `squash` of
+ *   that in height, in the `drum` finish, at `at` of the pad's length on
+ *   its axis, its middle `sink` under the top face's crest so that half
+ *   of it and more stands over the pad — a tympanum, a disc inside the
+ *   pad from above. A drum that would overrun the pad's after end is
+ *   refused.
+ * - `bud` is a lamp on the petiole's knee: an orb of `r` pressed to
+ *   `squash` in `light`, at `at` of the petiole's run, its middle `sink`
+ *   under the top face's crest.
+ *
+ * `<name>`, then `<name>_rib`, `<name>_drum` and `<name>_bud`.
+ */
+export function padLeaf(root, { skin, ridge, drum: drumMat, light }, opts) {
+  const {
+    name,
+    root: [x0, y0, z0],
+    neck: [nx, nz],
+    length,
+    width,
+    full = 0.55,
+    stalk,
+    t = 0.5,
+    bevel = 0.15,
+    dip = 0,
+    drawn = 0,
+    midrib,
+    drum,
+    bud: knee,
+    segments = 10,
+    cut: rule = METRE,
+  } = opts;
+  noCount(name, opts, 'facets');
+  if (stalk.width - 2 * bevel <= 0) throw new Error(`${name}: a petiole thinner than its bevel`);
+  const sgn = Math.sign(nz - z0);
+  const pad = stalkedPad({
+    neck: [nx - x0, nz - z0],
+    length,
+    width: width - 2 * bevel,
+    full,
+    stalk: { ...stalk, width: stalk.width - 2 * bevel },
+    side: sgn,
+    drawn,
+    segments,
+  });
+  // Fitted along the keel alone (the section's header): a drip tip's bevel
+  // miters well proud of its point, and the beam is the caller's.
+  const plate = plan(pad.outline, t, bevel);
+  plate.computeBoundingBox();
+  const fit = pad.end[0] / plate.boundingBox.min.x;
+  plate.scale(fit, 1, 1);
+  const rot = [sgn * dip, 0, 0];
+  const [sd, cd] = [Math.sin(rot[0]), Math.cos(rot[0])];
+  // A point of the plate's own frame, carried through its dip.
+  const through = ([lx, ly, lz]) => [x0 + lx, y0 + ly * cd - lz * sd, z0 + ly * sd + lz * cd];
+  add(root, name, plate, skin, [x0, y0, z0], rot);
+  const top = t / 2 + bevel;
+  const [ex] = pad.end;
+  const axis = (share) => [(nx - x0 - share * length) * fit, nz - z0];
+  if (midrib) {
+    const { r = 0.3, to = 0.5, sink = 0.1, steps = 24 } = midrib;
+    noCount(`${name}_rib`, midrib, 'facets');
+    const line = [];
+    for (let i = 0; i <= 8; i++) {
+      const [px, pz] = pad.mid(i / 8);
+      line.push(new THREE.Vector3(px * fit, top - sink, pz));
+    }
+    for (let i = 1; i <= 4; i++) {
+      const [px, pz] = axis((to * i) / 4);
+      line.push(new THREE.Vector3(px, i < 4 ? top - sink : top - r - 0.06, pz));
+    }
+    const curve = new THREE.CatmullRomCurve3(line, false, 'centripetal');
+    add(
+      root,
+      `${name}_rib`,
+      new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false),
+      ridge,
+      [x0, y0, z0],
+      rot
+    );
+  }
+  if (drum) {
+    const { r, squash = 0.2, at = full, sink = 0 } = drum;
+    noCount(`${name}_drum`, drum, 'facets');
+    if (r > Math.abs(ex - axis(at)[0]))
+      throw new Error(`${name}_drum: ${r} m of drum overruns the pad's after end`);
+    const scale = [r, r * squash, r];
+    const [px, pz] = axis(at);
+    add(
+      root,
+      `${name}_drum`,
+      orb(...rule.orb(1, { scale, rot })),
+      drumMat,
+      through([px, top - sink, pz]),
+      rot,
+      scale
+    );
+  }
+  if (knee) {
+    const { r, squash = 0.55, at = 0.5, sink = 0 } = knee;
+    noCount(`${name}_bud`, knee, 'facets');
+    const scale = [r, r * squash, r];
+    const [px, pz] = pad.mid(at);
+    add(
+      root,
+      `${name}_bud`,
+      orb(...rule.orb(1, { scale, rot })),
+      light,
+      through([px * fit, top - sink, pz]),
+      rot,
+      scale
+    );
+  }
+}
+
+/**
+ * A pair of pads at one station, one a side, one the larger — `finPair`'s
+ * rule for `padLeaf`. Both are the one pad at one size from `root`,
+ * `[x, y, |z|]`, to `neck`, `[x, |z|]`, each beam a distance off the keel,
+ * and the `larger`, `s` or `p`, carries the drip tip: `drawn` metres of
+ * it, which is the whole of the difference and so where the accent can be
+ * pointed at. A pair without one is refused.
+ *
+ * `budAt` is `{ s, p }`, where on its petiole each side's knee bud sits
+ * (`padLeaf` `bud.at`): two shares, and the same one twice is refused,
+ * since no grown thing lights itself in a mirror.
+ *
+ * `<name>_s`, `<name>_s_rib`, `<name>_s_drum`, `<name>_s_bud`, then port's.
+ */
+export function padPair(root, mats, opts) {
+  const { name, larger = 's', root: at, neck, drawn, bud: knee, budAt, ...rest } = opts;
+  if (!(drawn > 0)) throw new Error(`${name}: one of a pair is the larger`);
+  if (knee && !(budAt && budAt.s !== budAt.p))
+    throw new Error(`${name}: the two knee buds sit at two shares — grown things do not mirror`);
+  const [x0, y0, z0] = at;
+  bothSides((side, sgn) =>
+    padLeaf(root, mats, {
+      ...rest,
+      name: `${name}_${side}`,
+      root: [x0, y0, sgn * z0],
+      neck: [neck[0], sgn * neck[1]],
+      drawn: side === larger ? drawn : 0,
+      bud: knee && { ...knee, at: budAt[side] },
+    })
+  );
 }
 
 /**

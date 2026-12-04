@@ -1,146 +1,229 @@
 /**
- * The Acolyte, the Commune's — 58 m (docs/units.md, "The scouts"; the
- * Acolyte block of docs/asset-prompts-3d.md Block 3, which pairs the kind
- * with the Directorate and, on the Chorister's rule, lets each navy field
- * it in its own shape language, read with the Pelagia FACTION block; #1439,
- * as the Verger's variants were in #1438).
+ * The Acolyte, the Commune's — the ears that sit still, 58 m
+ * (docs/units.md; the Acolyte block of docs/asset-prompts-3d.md Block 3,
+ * read with the Commune's FACTION block and docs/factions.md "Silhouette
+ * law"). A dormant variant since #1582: the kind is the Directorate's
+ * alone and nothing loads this file (docs/models-plan.md §3.4). The law
+ * counts its map all the same.
  *
  * "The ears that sit still, 58 m — the Listening made a hull that holds a
  * chokepoint rather than driving past it (SIG 10 idle, 20 cruise; no
- * weapon; HYD 60 under way, 85 stationary; PR 2, 3 under the Directorate's
- * baseline; 40 m/s; 90 nodules and 15 Biomass). A squat three-tergite
+ * weapon; HYD 60 under way, 85 stationary; …). A squat three-tergite
  * carapace, wider in its limbs than in its shell, with six hydrophone
  * limbs walked out and planted — three a side, stout and jointed, the
  * forward pair raked ahead and the aft pair astern — a short rostrum, a
- * telson, and a listening dome sunk low into the middle tergite. The limbs
- * are the array and the model shows them down, planted in a hexapod's
- * tripod stance — fore and hind together a side, the middle limb a
- * half-stride the other way — which is the posture it hears at 85 in;
- * under way they fold flat under the shell. Nearly black: a photophore on
- * each limb's knee, in a pattern the stance keeps from repeating on either
- * side." — said the Commune's way: three lobes down the keel, the middle
- * the largest and the lowest for its beam, each a squashed orb of chitin
- * with a growth ring of ridge grown round it; a rostrum of ridge drawn to
- * a point and a tail of chitin drawn to one astern; a listening organ of
- * membrane sunk low into the middle lobe's back with its own ring and no
- * lamp; and six limbs grown out of the lobes' flanks and planted — a
- * knuckle of ridge at the hip, a stem of chitin to a knuckle at the knee,
- * a stem down to the ankle and a membrane hydrophone planted point-down
- * from it — with one photophore bud on each knee, which is the whole
- * resting light of a hull that idles at SIG 10.
+ * telson, and a listening dome sunk low into the middle tergite. The
+ * limbs are the array and the model shows them down, … which is the
+ * posture it hears at 85 in; under way they fold flat under the shell.
+ * Nearly black: a photophore on each limb's knee, in a pattern the stance
+ * keeps from repeating on either side." — said the Commune's way: "in
+ * plan, one smooth body … a few large fins or leaves trailing aft with
+ * open water between them and the body; no bristled edge; symmetric as a
+ * fish is, paired fins at one station with one of the pair the larger."
  *
- * BUILT, not ported: there is no approved binary, so every number here is a
- * decision (docs/models-plan.md §3.1), and built in a state (§3.5): the
- * limbs are down. Drawn metre-true at 58 m, the rostrum's point at +29 and
- * the tail's at −29, nothing to rescale, as hulls/acolyte.mjs is. The
- * decisions that file took for the kind are kept and translated, not
- * retaken:
+ * The block is quoted with an ellipsis for its prices and for the
+ * Directorate's stance, a hexapod's tripod, which is that navy's way of
+ * planting six limbs. The law says what the Commune makes of the block's
+ * two hard nouns (docs/factions.md "The Commune"): "Where a Block 3 kind
+ * asks for segments, the Commune draws them as growth rings inside a
+ * smooth outline, in value, not in the outline", and "No rank of three
+ * or more small parts runs along a flank. … Where a shared kind's plan
+ * gives limbs, as the Chorister's folded walking limbs, the Commune
+ * grows them as one pair of fins." Six limbs, three a side, are that
+ * rank. So the array is one pair of listening pads.
  *
- * - **The tripod stance, at the same stations.** Starboard hips at +13, −2
- *   and −13, port at +10, +1 and −16: fore and hind a side planted
- *   together, the middle one a half-stride the other way, the two sides a
- *   half-stride apart, so no knee answers another across the keel and the
- *   light on them inherits the rule (`grownLimbs` refuses a mirrored pair
- *   as the Directorate's builder does). The fore pair raked 0.6 rad ahead,
- *   the aft pair 0.6 astern, the middle pair square; the reach read along
- *   the raked line, so the knees come out widest amidships — a crab's.
- * - **The knee is the lit joint** — the one that stands clear of the shell,
- *   on top, where the chart's straight-down bake can see it (§3.2) — and
- *   the light is a bud, the navy's lamp at a node (the Sower's `bud`, the
- *   Cruiser's hydrophone tips), not a flat square: `limb_*_bud`, a
- *   `bio_light` orb 1.5 m across and 0.83 tall, 0.68 of it clear of the
- *   knuckle, on each knee knuckle's pole,
- *   six in all, in the stance's pattern — the knees at +15.8, −2 and −15.8
- *   to starboard and +12.8, +1 and −18.8 to port, the Directorate's own
- *   stations, 2.4 m above the axis.
- * - **The feet are hydrophones, planted below the keel.** A listening organ
- *   on this navy is membrane — the Verger's dome, the Chorister's middle
- *   lobe where the bladder shows — so each limb ends in a cone of
- *   `algae_membrane`, 1.6 m across and 2.4 long, point-down from the ankle,
- *   where the Directorate plants a red six-sided spike. The tips reach
- *   y −5.7, 1.4 m below the middle lobe's belly at −4.3: the hull stands
- *   on them.
- * - **The dome is sunk low and carries no lamp.** `listening_dome` is the
- *   Verger's sensory lobe (`sensoryDome`) in membrane, 7.6 m across, its
- *   crown at 5.1, 0.82 m proud of the lobe's 4.28 under it where the
- *   Directorate's is a metre,
- *   ringed aft of its centre, and without the Verger's `dome_boss`: the
- *   block lights the knees and nothing else, so the dome is dark as the
- *   Directorate's is. Off the keel line 0.9 m to starboard, as the Verger's
- *   is: the navy grows nothing on the line. In membrane it is the hull's
- *   brightest unlit surface, about twenty times the chitin shell in
- *   luminance — the Verger-pelagia's dome is the same, and the precedent.
+ * Accent: the starboard listening pad, `listening_pad_s` — its after end drawn out 6.0 m to a drip tip.
  *
- * What the block does not say, decided here:
+ * Rebuilt to the silhouette law (#2028, off #2023). The hull #1439 built
+ * was three lobes in a row with six jointed limbs planted from their
+ * flanks, each its own way: the law's measure read its mirror at 0.71
+ * under a band of 0.85, two shallow waists of 13 and 15 %, no accent,
+ * and its nearest plan the Directorate's Acolyte at 0.88. The block did
+ * not move; every number below is a shape decision, and "WHAT THE BLOCK
+ * DID NOT SAY" lists them. Metre-true at 58 m along +X, the hull axis at
+ * y = 0: the body's own points are the bow at +29 and the stern at −29,
+ * 49.0 m across the pads' margins and 9.30 m from the keel to the crest
+ * of the dome's ring. 13 parts, 3,724 triangles, four materials:
+ * `chitin_hull`, `growth_ridge`, `algae_membrane`, and `bio_light` at
+ * the 0.3 main's knees burned at. Built in its listening state, as
+ * docs/models-plan.md §3.5 says a stated hull is: the pads out.
  *
- * - **Where the hips root, and why one side's are nearer the keel.** The
- *   hips are seated on the lobes' own skin (`lobeFlank`), half a metre
- *   inside it at 0.8 m under the axis. The lobes lean off the keel line
- *   alternately, 0.4 m to port, 0.5 to starboard, 0.3 to port from the
- *   stern — the Chorister's own asymmetry — and the aft starboard hip at
- *   −13 sits where the aft lobe has drawn in to a 5.1 m half-beam, so that
- *   limb stands 1.5 m nearer the keel than its port neighbour at −16. The
- *   lean is a pixel at the chart's 2 px/m and does not show on the sheet;
- *   the stance is the asymmetry that reads.
- * - **Knuckles, not orbs.** Every joint is a ridge knuckle squashed to 0.85
- *   (`tailKnuckle`'s proportion), the hips 2.5 m across and the knees 2.6,
- *   each wider than the stem that leaves it — femur 2.0 to 1.6 m, tibia 1.7
- *   to 1.2 — so a limb reads as grown segments swollen at the nodes rather
- *   than bones pinned between balls.
- * - **No dorsal spines, no vanes.** The Directorate's three spines are that
- *   navy's tell and would read as its hull in green. The Commune's tell is
- *   the lobe-and-ring series with the membrane organ sunk in it, and the
- *   block names nothing else on the back; a trim vane here would be a part
- *   the block does not have on a hull whose shape is its six limbs.
- * - **Rings clear of the hips.** Each lobe's ring stands 0.5 m proud of the
- *   skin on the beam and a quarter-metre on the back, since `cohortLobes`
- *   presses the ring to the lobe's own ry/rz, and is placed where no hip
- *   knuckle meets it: the aft ring 2 m
- *   abaft its lobe's centre (x −19), the middle 5 m ahead (x 4), the fore
- *   2.5 ahead (x 16.5).
- * - **The light burns at 0.3.** The conn view keeps each lamp's own
- *   luminance (rosterModels.ts `recolor`): `bio_light` at 1 is 0.62 of
- *   white, and the Directorate's `biolight_crimson` at 1, which its
- *   Acolyte's knees burn at, is 0.17. So the buds burn at 0.3 — 0.18 of
- *   white, level with the Directorate's knee a pixel at a time, so the two
- *   navies' Acolytes read one loudness side by side — under the
- *   Verger-pelagia's marks at 0.22 of white, and above only the Glider's
- *   wing vein at 0.07 (`bio_vein` at 0.2) among the navy's resting lamps. "Nearly black" is the band's
- *   first row (Block 3, the glow table), and six buds at 0.18 is that.
+ * Every figure here was read off the built file on 4 December 2026, after
+ * the last change to its geometry: a part's box from its vertices in the
+ * model's frame; a depth inside the skin by a ray along z from the vertex
+ * to the body; a height over the back by a ray down onto the body; a
+ * width in plan, and the open water between two parts, by rays down every
+ * 2 cm across a station.
  *
- * THE LIGHT, measured (`lightAudit`, printed by `exportGlb`): six lit parts,
- * the six knee buds, 5.9 m² facing up together — about 1 m² each, a
- * five-sided bud 1.5 m across read at 4 px/m — on a plan the limbs make
- * 35.2 m broad, nothing hidden and nothing floating; the Directorate's six
- * squares show 6.5. The bake at E(10) = 0.92 reads raw E = 4.31 and dims by
- * ×0.216 (the Directorate's reads 7.22 and ×0.129): fourteen times clear of
- * the ×1/64 floor the quiet end must not touch (§3.2) and nowhere near the
- * ×64 ceiling. Intake's own pass at 2 px/m reads 4.03 and no warning.
+ * WHAT IT IS, from the bow:
  *
- * CONTACTS (`contacts.mjs`): 58 pairs meet, every one a mount — each ring
- * on its lobe; each lobe on the next; the dome and its ring in the middle
- * lobe and the ring on the dome; the rostrum's base in the fore lobe and
- * the tail's in the aft; each hip and the root of each femur in its lobe,
- * each femur in its hip and its knee, each bud on its knee, each tibia in
- * its knee and its femur's tip and its foot. The feet reach y −5.7, the
- * lowest point, 1.4 m under the middle lobe's belly at −4.3: the planted
- * feet, the tibiae, the hips and the lobes' bellies are the parts under
- * y 0, which is what planted means on a hull the view does not stand.
+ * - **One body, a squat seed with a root**: a lathe through ten knots
+ *   faired on a monotone cubic (`fairedProfile`), pressed to half its
+ *   beam in height, 58 m from point to point and closed at both, 17.0 m
+ *   across and 8.5 m deep where it is fullest at x = +6. The short
+ *   rostrum is its own bow. Abaft x = −17 it is under a quarter of its
+ *   beam: the telson is a root 12 m long, 3.0 m across at x = −19 and
+ *   1.2 m at −25, drawn to the stern's point.
+ * - **Two growth rings** round it at x = +15.5 and −6, which make its
+ *   three tergites: ridges 1.2 and 1.4 m long, let 0.39 and 0.44 m
+ *   inside the skin at the beam so the outline from above is the body's
+ *   own, and pressed less than the body so they stand 0.63 and 0.53 m
+ *   over the back at the most and as much under the keel
+ *   (`growthRings`).
+ * - **The listening dome**, sunk in the middle tergite (`sensoryDome`):
+ *   a lobe of membrane 7.6 m long, 6.4 tall and 7.2 across, centred at
+ *   x = +6 and 0.9 m to starboard of the keel line, its crown 0.85 m
+ *   over the back under it, so that 5.2 by 5.2 m of it shows.
+ *   `dome_ring`, a ridge round it 1.6 m abaft its centre, crests 0.37 m
+ *   over the dome and is the hull's highest point. No lamp.
+ * - **One pair of listening pads at one station**, x = +3 (`padPair`,
+ *   `padLeaf`): each a round pad on a petiole, one plate of ridge. The
+ *   petiole is 1.4 m across, rooted 0.4 m over the axis with its root
+ *   corners 0.24 to 0.75 m inside the flank; it leaves the flank nearly
+ *   square, turns aft, and reaches the pad's neck 7 m abaft its root and
+ *   18 m off the keel. From the neck the pad runs 14.5 m straight aft,
+ *   to x = −18.5: 13.0 m across at x = −11.75, its outboard margin
+ *   24.5 m off the keel, round at its after end. The starboard pad's
+ *   after end is drawn out to a point at x = −24.5. Each is dipped
+ *   0.06 rad, outboard margin down.
+ * - **On each pad**: `_rib`, the petiole in the round, a tube of ridge
+ *   0.8 m through from the root to 5.5 m down the pad's axis, where it
+ *   ends under the drum; `_drum`, the hydrophone, a low dome of membrane
+ *   4.9 by 4.7 m across, centred at x = −11.4 and 18.0 m off the keel,
+ *   its crest 0.47 m over the pad's face; and `_bud`, the knee's
+ *   photophore, below.
  *
- * FACETS (#919; pelagia.mjs `cut`): every round part is asked of the rule
- * — the lobes sixteen round at 6.4–8.6 m, the rostrum nine at 2.2 m and the
- * tail eight at 2, the knuckles five by six, the stems and feet five, the
- * buds five by three. PANELS: the navy's 18 hulls' median edge is 2.8 m,
- * 0 outside the 1.5–5 m band. 46 parts, 1,842 triangles.
+ * LARGE PARTS (docs/factions.md: "At most four fins, leaves or fronds
+ * are large, each at least 15 % of the length"): two, the pads, 22.2 and
+ * 28.2 m along the keel from root to after end of 58. Each tapers to a
+ * round or a point, has its after end 21.5 and 27.5 m aft of its root,
+ * and leaves open water between itself and the body: at every station
+ * from the neck aft the pad's inboard margin stands 6.8 m or more off
+ * the body's edge, 6.8 m at x = −10, 7.3 m at −12 and 13.1 m at −18.
+ * Nothing else reaches the outline.
  *
- * TRIM (#1109): none laid, as the Chorister's and the Verger's Commune
- * variants lay none; the Reed is the navy's one hull on the sheet. A first
- * export laid it, and `facets.mjs --parts` then named 45 of this model's
- * rings at radii that are not the geometry's (the rostrum at "14.97 m"):
- * the reader indexes a primitive's rows by its constructor's layout, and
- * the trim layout re-lays the vertices in place before the reader walks
- * the exported scene — a reader fault on every trim-laid model (the Reed's
- * ten are the same artefact), not the shape's.
+ * THE PLAN, as `node tools/hull-models/plans.mjs acolyte-pelagia` read
+ * the baked map on 4 December 2026: mirror 0.95; fill 0.33; no waist; no
+ * forked reach; one part a side standing 4 m clear, 19.0 m to port and
+ * 18.8 m to starboard; nearest plan the Commune's Cruiser at 0.61, its
+ * nearest kin, then the Abyssal Submersible at 0.546 and the Chorister
+ * at 0.544. The measure counts waists over the middle 70 % of the
+ * length. Sliced by hand over all of it, rays down on the body every
+ * 0.25 m, the beam only rises from the stern to x = +6 and only falls
+ * from there to the bow: no station of 232 reverses by a centimetre, and
+ * the root is a taper, not a stock behind a notch. The nearest of another
+ * navy's is the Directorate's Chorister at 0.511, then the Knights'
+ * Harvester at 0.509 and Thurible at 0.508: 0.095 under the Cruiser.
+ * What the measure asks of the shape is in pelagia.mjs, over the
+ * builders: a stalk under 1.74 m here (3 % of the length), and the
+ * petiole is that stalk.
+ *
+ * WHAT KEEPS IT OFF A TURTLE, in the outline's own terms. A shell with
+ * paddles round it is the animal this plan could borrow, and #2028's
+ * earlier rounds refused a hull for it. Five things here are not that
+ * animal's. Two parts stand off the body, at one station, where a turtle
+ * has four at two. Each joins the body through 1.4 m of petiole and
+ * nowhere else, with 6.8 m of water or more between it and the body
+ * along its whole inboard margin, where a flipper is rooted on the shell
+ * by its full width. Each pad lies wholly abaft its own root, the neck
+ * 7 m aft of it, and nothing but the body is forward of the body's
+ * widest station: no head, no fore limb. The body does not end round:
+ * its last 12 m, 0.21 of the length, is a root under a quarter of its
+ * beam. And the plan is 49.0 m across on a body of 17.0, 0.35 of it,
+ * where a turtle's shell is most of its span. What it is instead is a
+ * rooted seed with two floating leaves on their petioles, and at the
+ * floor (0.5 px/m) two rounds 6.5 px across standing off a body 8.5 px
+ * wide: ears.
+ *
+ * 2D STUDY. The plan was drawn in 2D and read against the live roster
+ * before a part was built. It predicted mirror 0.962, the Cruiser at
+ * 0.638, the Abyssal Submersible at 0.569 and the nearest of another
+ * navy's the Knights' Thurible at 0.518, a margin of 0.120; the bake
+ * reads 0.952, 0.606, 0.546 and the Directorate's Chorister at 0.511, a
+ * margin of 0.095. The body, the pads' size and the neck's station are
+ * the study's. The petiole is not: the study drew it bowed from the root
+ * to a point 1.5 m inside the pad, and it is built as a quarter turn
+ * that arrives at the neck running aft, so that the petiole's line and
+ * the pad's axis are one curve.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **The six limbs are two pads** (the law, above). "Wider in its limbs
+ *   than in its shell" holds, 49.0 m on 17.0. "Stout and jointed" is the
+ *   petiole's rib and the bud on its knee.
+ * - **A pad, not a blade.** The array is the hull's ears, and a round
+ *   leaf on a petiole is the round thing a grown navy has
+ *   (factions/pelagia.mjs `stalkedPad`). The pad is ridge, a step
+ *   lighter than the shell, and the membrane is its drum.
+ * - **Starboard the larger, by a drip tip.** Both pads are one outline
+ *   forward of their fullest station, and the starboard one is drawn out
+ *   6.0 m abaft the port one's round end, 3 px at the floor.
+ * - **The tergites are rings, the rostrum the body's bow, the telson its
+ *   root.**
+ * - **The dome keeps main's size and its place off the keel line**, at
+ *   the body's fullest station.
+ * - **What went.** The three lobes as lobes, `rostrum` and `stem_tail`,
+ *   and the six limbs' thirty-six parts, hips, femurs, knees, buds,
+ *   tibias and feet.
+ * - **What moved, declared.** Six lamps are two (THE LIGHT). The dome is
+ *   at x = +6 where it was at −1.
+ * - **What it cost, declared.** 13 parts where there were 46 and 3,724
+ *   triangles where there were 1,842. The baked map is 232 by 196 px
+ *   where it was 232 by 141, and the plan 920 m² where it was 707 m²,
+ *   counted on the baked albedo's alpha at 128 of 255 and over. The
+ *   model is 9.30 m from keel to top where it was 10.84 m over its
+ *   planted feet, and the mean of the rim wash term, 0.55 (1 − h)³
+ *   (packages/frontend/src/game/bake.ts), is 0.040 where it was 0.024:
+ *   the pads lie under the back. This variant carries no generated
+ *   outline. None of its three membrane parts is a blade to the client's
+ *   High surface, as none of main's seven was (factions/pelagia.mjs
+ *   `SURFACE`): the dome and the drums are squat, and the pads are
+ *   ridge.
+ *
+ * THE VALUE. 0.060 of the plan is brighter than a linear luminance of
+ * 0.1 on the baked albedo where main's was 0.034: 55 m² of 920 where it
+ * was 24 m² of 707. The dome is what it was and the two drums are new,
+ * 2.5 px across at the floor. A first cut drew them 6.2 m across and
+ * read 0.084; the pads themselves are ridge so that a hull this quiet
+ * stays this dark.
+ *
+ * THE LIGHT. SIG 10 is the glow table's first band, "nearly black;
+ * navigation marks only, barely visible", and the block's "a photophore
+ * on each limb's knee, in a pattern the stance keeps from repeating on
+ * either side": two buds of `bio_light`, one on each petiole's knee,
+ * 0.94 by 1.01 m across, the top of each 0.31 m over the plate's face.
+ * `listening_pad_s_bud` sits half way along its petiole, at x = +0.9
+ * and 15.5 m off the keel; `listening_pad_p_bud` at 0.72 of its own, at
+ * x = −0.9 and 17.2 m off. So neither answers the other across the
+ * keel (`padPair` refuses the same share twice).
+ *
+ * Resting strengths against main's: `bio_light` burns at 0.3, the figure
+ * main's six knee buds burned at, and the conn view keeps that as each
+ * lamp's resting glow (rosterModels.ts `recolor`). There are two lamps
+ * where there were six, since there are two knees. The audit reads
+ * 0.8 m² facing up from two lit parts and names none hidden or floating.
+ * The bake at E(10) = 0.92 reads a raw E of 0.51 and applies ×1.799,
+ * where main's read 4.31 and ×0.216: the band is kept, the gain is over
+ * 1 because E is per pixel of a plan a third larger with a third of the
+ * lamps, and it is 36 times under the ×64 cap.
+ *
+ * CONTACTS (`node tools/hull-models/contacts.mjs acolyte-pelagia`): 19
+ * pairs meet and every one is a mount: the body with each ring, the
+ * dome, its ring, each pad and each rib; the dome with its ring; each
+ * pad with its rib, its drum and its bud; each rib with the drum it
+ * ends under and the bud on it. Nothing is sealed inside another part:
+ * every part's vertices were tested by ray parity against the body, the
+ * dome, the pads and the drums, and the largest share inside is the
+ * dome ring's, 38 of 45 in the body and the dome with its crest out.
+ *
+ * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `listening_pad_p`
+ * and its rib, drum and bud are at −z.
+ *
+ * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -150,7 +233,7 @@ const L = 58;
 const BOW = L / 2;
 const STERN = -L / 2;
 
-/** How the knee buds burn (the header): level with the Directorate's crimson knee. */
+/** How the knee buds burn (the header): the figure main's six burned at. */
 const KNEE = 0.3;
 
 const chitin = pelagia.ink.chitinHull();
@@ -158,93 +241,95 @@ const ridge = pelagia.ink.growthRidge();
 const membrane = pelagia.ink.algaeMembrane();
 const knee = pelagia.ink.bioLight(KNEE);
 
-// The Commune's facet rule, a chord of 1.5 m (docs/asset-prompts-3d.md Block
-// 2c; pelagia.mjs `cut`), asked in metres since the file is drawn in them.
+// The Commune's facet rule, a chord of 1.5 m, asked in metres (pelagia.mjs `cut`, #919).
 const cut = pelagia.cut();
 
 const root = new THREE.Group();
 root.name = 'commune_acolyte';
 
 /**
- * The three lobes, stern first: each `{ at, radii }` as `cohortLobes` takes
- * them — the Directorate's three stations, the middle the widest and the
- * lowest for its beam (4.3 m tall on 8.6 across, "squat"), and each leaning
- * its own way off the keel line. `ring` is where its growth ring stands,
- * `dx` from the centre, cresting 0.5 m proud of the lobe's skin there from
- * a shoulder 0.75 below the crest.
+ * The body's knots, `[x, r]` stern first: a squat seed, fullest forward of
+ * amidships, drawn down astern into a root that runs to the stern.
  */
-const LOBES = [
-  { at: [-17, 0, -0.4], radii: [8.6, 3.3, 6.4], ringDx: -2 },
-  { at: [-1, 0, 0.5], radii: [11.2, 4.3, 8.6], ringDx: 5 },
-  { at: [14, 0, -0.3], radii: [8.8, 3.5, 6.9], ringDx: 2.5 },
-];
-const ringOn = ({ radii: [rx, , rz], ringDx }) => {
-  const crown = rz * Math.sqrt(1 - (ringDx / rx) ** 2) + 0.5;
-  return { dx: ringDx, crown, shoulder: crown - 0.75 };
-};
-pelagia.cohortLobes(root, ridge, {
+const SQUASH = 0.5;
+const PROFILE = pelagia.fairedProfile([
+  [STERN, 0],
+  [-25, 0.6],
+  [-19, 1.5],
+  [-12, 4.25],
+  [-2, 7.9],
+  [6, 8.5],
+  [15, 7.48],
+  [23, 4.08],
+  [27, 1.7],
+  [BOW, 0],
+]);
+const rAt = (x) => pelagia.radiusAt(PROFILE, x);
+const FACETS = cut.lathe(PROFILE, { scale: [1, SQUASH, 1] });
+/** The body's back at `(x, z)`, on its facets as cut. */
+const backAt = (x, z = 0) => pelagia.latheBack(rAt(x), SQUASH, FACETS, z);
+
+pelagia.podBody(root, chitin, { profile: PROFILE, squash: SQUASH, cut });
+
+// "A squat three-tergite carapace", in value: two growth rings round the
+// one body, let inside the skin at the beam so the outline from above is
+// the body's own.
+const RING = { tube: 0.45, inset: 0.15 };
+pelagia.growthRings(root, ridge, {
+  stations: [15.5, -6].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
+  squash: SQUASH * 1.18,
+  tube: RING.tube,
+  wobble: 0.05,
+  ring: { rise: 0.45 },
   cut,
-  lobes: LOBES.map((lobe) => ({
-    skin: chitin,
-    at: lobe.at,
-    radii: lobe.radii,
-    ring: ringOn(lobe),
-  })),
 });
 
-// The rostrum, a cone of ridge drawn to the bow's point, its base 10 m
-// inside the fore lobe; the tail a cone of chitin drawn to a point astern,
-// its base 6 m into the aft lobe. Each on its own lobe's line, off the keel's.
-pelagia.nose(root, ridge, { name: 'rostrum', tip: BOW, z: -0.3, r: 2.2, length: 10, cut });
-pelagia.nose(root, chitin, {
-  name: 'stem_tail',
-  tip: STERN,
-  z: -0.4,
-  r: 2,
-  length: 6,
-  aft: true,
-  cut,
-});
-
-// The listening organ sunk low into the middle lobe: a lobe of membrane
-// 7.6 m long, 6.4 tall and 7.2 across, centred 1.9 m up and 0.9 m to
-// starboard of its lobe's line so its crown stands 0.86 m proud of the
-// shell's 4.24 there; a growth ring 1.6 m aft of its centre; no boss.
-const DOME = { at: [-1, 1.9, 1.4], radii: [3.8, 3.2, 3.6] };
+// "A listening dome sunk low into the middle tergite": a lobe of membrane
+// in the back, off the keel line, with a growth ring round it and no lamp.
+const DOME = { x: 6, z: 0.9, radii: [3.8, 3.2, 3.6], proud: 0.85 };
 const domeRing = (() => {
   const [rx, , rz] = DOME.radii;
   const dx = -1.6;
   const crown = rz * Math.sqrt(1 - (dx / rx) ** 2) + 0.4;
   return { dx, crown, shoulder: crown - 0.6, halfWidth: 0.5 };
 })();
-pelagia.sensoryDome(root, { skin: membrane, ridge }, { ...DOME, ring: domeRing, cut });
-
-// The six hydrophone limbs, walked out and planted in the tripod stance
-// (the header): hips 0.8 m under the axis and half a metre into the flank,
-// a femur 5 m out and 3.2 up to the knee, a tibia 4 m out and 6 down to the
-// ankle, and a membrane hydrophone 2.4 m planted from it. The fore pair
-// raked 0.6 rad ahead, the aft pair 0.6 astern, the middle pair square.
-const RAKE = 0.6;
-pelagia.grownLimbs(
+pelagia.sensoryDome(
   root,
-  { knuckle: ridge, stem: chitin, foot: membrane, light: knee },
+  { skin: membrane, ridge },
   {
-    lobes: LOBES,
-    hip: { y: -0.8, sink: 0.5, r: 1.25, squash: 0.85 },
-    femur: { r: [1.0, 0.8], reach: 5, rise: 3.2 },
-    knee: { r: 1.3, squash: 0.85 },
-    bud: { r: 0.75, squash: 0.55, sink: 0.15 },
-    tibia: { r: [0.85, 0.6], reach: 4, drop: 6 },
-    foot: { r: 0.8, length: 2.4, sink: 0.3 },
+    at: [DOME.x, backAt(DOME.x, DOME.z) + DOME.proud - DOME.radii[1], DOME.z],
+    radii: DOME.radii,
+    ring: domeRing,
     cut,
-    limbs: [
-      { side: 's', x: 13, rake: RAKE },
-      { side: 's', x: -2, rake: 0 },
-      { side: 's', x: -13, rake: -RAKE },
-      { side: 'p', x: 10, rake: RAKE },
-      { side: 'p', x: 1, rake: 0 },
-      { side: 'p', x: -16, rake: -RAKE },
-    ],
+  }
+);
+
+// "Six hydrophone limbs walked out and planted", grown as the law grows a
+// shared kind's limbs: one pair of pads at one station, each on a petiole
+// out from the flank and trailing aft, a membrane drum in its middle and a
+// photophore on the petiole's knee. Starboard's is drawn out to a drip tip.
+const PAD = { x: 3, y: 0.4, in: 0.6 };
+pelagia.padPair(
+  root,
+  { skin: ridge, ridge, drum: membrane, light: knee },
+  {
+    name: 'listening_pad',
+    larger: 's',
+    drawn: 6,
+    root: [PAD.x, PAD.y, rAt(PAD.x) - PAD.in],
+    neck: [-4, 18],
+    length: 14.5,
+    width: 13,
+    full: 0.55,
+    stalk: { width: 1.4, square: 0.9 },
+    t: 0.5,
+    bevel: 0.2,
+    dip: 0.06,
+    midrib: { r: 0.4, to: 0.38 },
+    drum: { r: 2.6, squash: 0.22, at: 0.52, sink: 0.1 },
+    bud: { r: 0.6, squash: 0.6, sink: 0.05 },
+    budAt: { s: 0.5, p: 0.72 },
+    cut,
   }
 );
 
