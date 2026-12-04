@@ -466,11 +466,11 @@ margin, half a tile from the midrib: the laterals that came down off the back me
 ones that came up off the keel there, each at its thinnest, and both trail aft as the
 back's do. `growth_ridge` is a grain of rings square to the
 keel, `spore_pod` a pored skin, and `algae_membrane` a fin's rays. Its blade is at most a
-quarter as thick as it is deep and at least 2.35 times as long: 25 of the navy's 140
+quarter as thick as it is deep and at least 2.35 times as long: 28 of the navy's 139
 membrane parts, the Corvette's two pectorals and its dorsal blade among them. A part's
 length is root to tip when it
 is rooted at one end, and 2.35 stands in the widest gap the roster's thin parts leave, between the
-Lure's outer fan blades at 2.04 and the Corvette's pectorals at 2.45. A trim vane rooted along its length,
+Drifter's drive fluke at 2.03 and the Corvette's pectorals at 2.45. A trim vane rooted along its length,
 a fluke as wide as it is long, a pod and a ring are not blades, and square to the keel is
 already root to tip on each. Both numbers are the table's own, as the heights are, and
 the frames the owner accepted for #1844 were taken with them. The navy's block asks
@@ -2544,7 +2544,7 @@ Three readings follow, and they bound what the row can do:
   the kit calls the navy "soft-edged by doctrine", yet 54 of its 69 plates have none: four
   of its five shared kinds carry 29 plates, none bevelled, the Chorister and the Spinner five
   each the same, and its membranes and intake scoops are extruded square
-  (`factions/pelagia.mjs` `membranes`, `intakeScoop`). The Consortium's 5 of 27 and the
+  (`factions/pelagia.mjs` `membranes`, `intakeScoop`, both deleted since by #2028). The Consortium's 5 of 27 and the
   Directorate's 7 of 19 carry a bevel where the hull's own numbers give one (a slab's,
   plough's, scoop's or fan plate's `bevel`) and none otherwise.
 - **The count is the library at the commit named.** It moves whenever a model does, so a
@@ -2947,7 +2947,7 @@ the one step falls on a line and never on a strake's edge, under **0.04** of mot
 of 8 and 3.2 m cells and a **0.01** grain. The pitch in metres is the part's, since the bands stop
 at eight strakes: the Reed's 60.5 m stem lays on the eight-strake band at 7.6 m a strake and
 1.9 m an increment, and its two rings, 1.1 and 1.2 m along it, on the one-strake band at about
-0.3 m, a tone. The hero rings stay geometry (`growthRings`, `grownRings`, `drumRings`), as the
+0.3 m, a tone. The hero rings stay geometry (`growthRings`, `drumRings`), as the
 Consortium's `rivetRows` stand over its drawn rivets: the Reed's, on a 0.5 m tube, are over twice
 the drawn check, though the Runner's, on a 0.22 m tube, are finer than it. `mirror` is off, since the Commune refuses a
 mirrored pair, and `untagged` leaves `bio_vein_unlit` bare, the vein family's unlit base and the

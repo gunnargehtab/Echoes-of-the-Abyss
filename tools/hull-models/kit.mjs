@@ -2828,9 +2828,9 @@ export function reactorIntakeArm(
  * `parts.mjs --table <part>` prints an indexed part's normals beside its
  * positions for that reason.
  *
- * `factions/pelagia.mjs` `grownBody` is the precedent for a table under a
- * constructor and folds its seam; these do not, because these exports tore
- * theirs.
+ * `factions/pelagia.mjs` `grownBody` was the precedent for a table under a
+ * constructor and folded its seam (in git history since #2028 rebuilt its
+ * last caller); these do not, because these exports tore theirs.
  * ------------------------------------------------------------------------ */
 
 /**

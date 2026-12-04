@@ -104,7 +104,9 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs glider` read the baked
  * map on 3 December 2026: mirror 0.90; no waist; no forked reach; one part
  * a side standing 4 m clear, 15.5 m to port and 15.5 m to starboard;
- * nearest plan the Commune's Light Scout at 0.49, its nearest kin; the
+ * nearest plan the Commune's Light Scout at 0.49, its nearest kin, until
+ * #2028 redrew the Commune's Lure, a pod with four fan blades, which
+ * reads 0.63 against this one; the
  * nearest of another navy's is the Consortium's Thurible at 0.42. What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 1.65 m here (3 % of the length), long enough to stand the

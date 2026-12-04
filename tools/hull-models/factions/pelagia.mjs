@@ -103,10 +103,10 @@ const TAU = 2 * Math.PI;
  *   0.55, #14332A at 0.03 and 0.7, 0.04 and 0.5. All four now carry the
  *   Sower's.
  * - `algae_membrane` is single-sided. Those four had it two-sided, and no
- *   membrane part on any of them is an open sheet: every blade, pectoral,
- *   paddle and fluke is a `membranes` extrusion, 0.028 to 0.035 units thick
- *   with both caps, so one side shows no hole (#878 is the open-sheet
- *   case). The fourteen others were single-sided already, so the value the
+ *   membrane part on any of them was an open sheet: every blade, pectoral,
+ *   paddle and fluke was an extrusion 0.028 to 0.035 units thick with both
+ *   caps (`membranes`, a builder #2028 retired with them), so one side
+ *   showed no hole (#878 is the open-sheet case). The fourteen others were single-sided already, so the value the
  *   hulls carry is also the one the geometry needs. The three #2028
  *   rebuilt — the Scout, the Corvette and the Cruiser — carry `leafFin`
  *   and `tailFluke` plates instead, 0.3 to 0.6 m thick and closed alike.
@@ -247,8 +247,7 @@ export const ink = {
  * rivet, so the sheet draws growth increments along each strake — lines of
  * constant v, which the layout runs along a round part's axis and across a
  * flat part's shorter extent, so one line is a ring round a stem, a pod, a
- * ridge or an orb (`grownBody` keeps its sphere's type and unrolls) and a
- * vein along a leaf's span. Four a 6 m strake, the facet rule's own
+ * ridge or an orb and a vein along a leaf's span. Four a 6 m strake, the facet rule's own
  * increment of a metre and a half (`facets` below), each up to 0.3 of its
  * pitch either way off its station by hash (`jitter` 0.6 is the whole
  * range) and wandering 0.5 m across the strake on 4 m
@@ -271,7 +270,7 @@ export const ink = {
  * the layout's bands stop at eight strakes: the Reed's 60.5 m stem carries
  * 1.9 m increments and its two rings, 1.1 and 1.2 m along it, about
  * 0.3 m, a tone. The hero rings stay geometry — `growthRings`,
- * `grownRings`, `drumRings` — as the Klaxon's `rivetRows` stand over its
+ * `drumRings` — as the Klaxon's `rivetRows` stand over its
  * drawn rivets: the Reed's two, on a 0.5 m tube, are over twice the drawn
  * check, though the Runner's, on a 0.22 m tube, are finer than it. 0.03 of tone keyed on the
  * increment, so the one step falls on a line and never on a strake's
@@ -373,8 +372,8 @@ export const TRIM = {
  * (packages/frontend/src/game/navySurface.ts `bladeFrame`).
  *
  * A part's length is root to tip when it is rooted at one end, and that is
- * every long fin in the roster: the leaves `membranes` cuts, 2.7 depths and
- * up, the Reed's and the Runner's leaves, the Glider's wings, the tails,
+ * every long fin in the roster: the Reed's and the Runner's leaves, the
+ * Glider's wings, the tails, the Lure's four fan blades at 3.39 and up,
  * and the leaves `leafFin` draws from the Corvette's pectorals at 2.45
  * (the Chorister's flukes, swept `fins` at 2.49, were the next until
  * #2028 grew it two `leafFin` leaves, 2.55 and 3.60). What is rooted
@@ -383,15 +382,18 @@ export const TRIM = {
  * right already. So is a fluke as wide as it is long, the Drifter's at
  * 2.0, and so read the Verger's two paddle leaves at 1.8, which are rooted
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
- * widest gap the roster's thin parts leave between the two, from the Lure's fan
- * blades at 2.04 to the Corvette's pectorals, so no part sits on it: 25 of
- * the navy's 140 membrane parts are blades, counted off the committed
- * models on 4 December 2026 (#2028; 28 of 161 before its third instalment
- * rebuilt the Harvester, the Submersible and the Bower: the Harvester's
- * paddle reads 1.39 and the Bower's fluke 2.01, the Submersible's
- * flippers 3.62 and 3.94; 25 of 146 before the Chorister and the Acolyte,
- * two blades for two on the first and none on the second, whose pads
- * are ridge). A quarter of the depth through takes
+ * widest gap the roster's thin parts leave between the two, from the
+ * Drifter's drive fluke at 2.03 to the Corvette's pectorals, so no part
+ * sits on it: 28 of the navy's 139 membrane parts are blades, counted off
+ * the committed models on 4 December 2026 (#2028; 28 of 161 before its
+ * third instalment rebuilt the Harvester, the Submersible and the Bower:
+ * the Harvester's paddle reads 1.39 and the Bower's fluke 2.01, the
+ * Submersible's flippers 3.62 and 3.94; 25 of 146 before the Chorister
+ * and the Acolyte, two blades for two on the first and none on the
+ * second, whose pads are ridge; 25 of 140 before the Lure, whose five fan
+ * plates, two of them the gap's lower edge at 2.04 and the telson alone a
+ * blade, became four `finPair` blades, and the Thurible, whose seven lids
+ * are no blade before or after). A quarter of the depth through takes
  * every plate, 0.19 at most, and leaves a tendril, which is a third.
  *
  * Every texel is 3.1 cm: the hull's skin at 512² over 16 m, since it is most
@@ -493,9 +495,10 @@ export const SURFACE = {
  * come to 181k at a ceiling of 24, 127k at 18 and 107k at 16 (Block 2c,
  * "What the rule costs"); the structures alone, 35k today, are 110k at 24
  * and 62k at 16. No sections: nothing grown is a prism, and a quill is a
- * thorn cut on the floor. The rule does not reach a table, a `grownBody`
- * orb that is its export's own vertices: re-cutting one is a different
- * hull, so the measure named it and the pass left it. The Light Scout's,
+ * thorn cut on the floor. The rule did not reach a table, an orb that was
+ * its export's own vertices (`grownBody`, gone with its last caller in
+ * #2028): re-cutting one is a different hull, so the measure named it and
+ * the pass left it. The Light Scout's,
  * the Corvette's, the Cruiser's and the Harvester's were tables until
  * #2028 rebuilt all four on `podBody`, at the rule, and the Bower's
  * formula with them; no committed hull carries one now.
@@ -1090,21 +1093,14 @@ export function stemKeel(root, ridge, { from, to, height, y, t = 0.8 }) {
  * pair's are, and the other stays the pair's. The Sower's starboard caudal
  * lobe is, and is its accent (#2028; docs/factions.md, the Commune's fourth
  * rule).
- *
- * `stand` was the Chorister's, until #2028 rebuilt it: the early pass
- * extruded its fins and never re-centred them, so each plate stands *on*
- * its node's height, from y = 0 up to `t`, rather than straddling it as
- * `plan` lays a slab. The approved export carried them so, and a port
- * reproduced the file. No script asks for it now.
  */
-export function fins(root, membrane, { y = 0, pairs, bySide = false, stand = false }) {
+export function fins(root, membrane, { y = 0, pairs, bySide = false }) {
   const fin = ([name, corners, { t = 0.5, y: fy = y, grown } = {}], side, sgn) => {
     const own = grown && grown.side === side ? grown.corners : corners;
     const geo = plan(
       own.map(([x, z]) => [x, sgn * z]),
       t
     );
-    if (stand) geo.translate(0, t / 2, 0);
     return add(root, `${name}_${side}`, geo, membrane, [0, fy, 0]);
   };
   if (bySide) bothSides((side, sgn) => pairs.forEach((pair) => fin(pair, side, sgn)));
@@ -1118,33 +1114,13 @@ export function fins(root, membrane, { y = 0, pairs, bySide = false, stand = fal
  * and lying along the back, its butt under the skin
  * (hulls/chorister-pelagia.mjs). The count is the rule's at the base
  * (`cut`).
- *
- * `aft` turns the cone round: the apex at `tip` pointing astern and the base
- * `length` ahead of it, for a tail drawn to a point. The Acolyte's was one,
- * grown where the Directorate's telson is, until #2028 made its tail the
- * body's own point, as it made the Chorister's two end cones; no script
- * asks for `aft` now.
  */
 export function nose(root, mat, opts) {
-  const { name = 'leaf_tip', tip, y = 0, z = 0, r, length, aft = false, cut: rule = METRE } = opts;
+  const { name = 'leaf_tip', tip, y = 0, z = 0, r, length, cut: rule = METRE } = opts;
   noCount(name, opts, 'facets');
   const cone = cyl(0, r, length, rule.cyl(0, r, length));
-  // A cone's apex is +Y; −π/2 about Z lays it on +X, +π/2 on −X.
-  const sgn = aft ? -1 : 1;
-  add(root, name, cone, mat, [tip - (sgn * length) / 2, y, z], [0, 0, -sgn * (Math.PI / 2)]);
-}
-
-/**
- * A dorsal blade standing on the back, `height` above `y` (`blade` above).
- * `stand` is `fins`' — the Chorister's `dorsal_leaf` was the same plate
- * with its foot at its node rather than its middle, until #2028 rebuilt
- * that hull without one. No script calls this now.
- */
-export function dorsalBlade(root, mat, opts) {
-  const { name = 'dorsal_blade', from, to, y, height, t = 1, stand = false } = opts;
-  const geo = blade(from, to, height, t);
-  if (stand) geo.translate(0, height / 2, 0);
-  add(root, name, geo, mat, [0, stand ? y : y + height / 2, 0]);
+  // A cone's apex is +Y; −π/2 about Z lays it on +X.
+  add(root, name, cone, mat, [tip - length / 2, y, z], [0, 0, -Math.PI / 2]);
 }
 
 /**
@@ -1175,11 +1151,6 @@ export function edgeLights(root, light, { y, spots, w = 1.6, d = 0.8 }) {
       add(root, `edge_light_${side}${i}`, box(w, 0.4, d), light, [x, y, sgn * z])
     )
   );
-}
-
-/** A vein: a thread of `bio_vein` along the back, barely there. */
-export function vein(root, veinMat, { name = 'dorsal_vein', from, to, y, z = 0, w = 0.34 }) {
-  add(root, name, box(to - from, 0.2, w), veinMat, [(from + to) / 2, y, z]);
 }
 
 /**
@@ -1220,49 +1191,6 @@ export function cargoLobes(root, chitin, opts) {
     const lobe = orb(...rule.orb(1, { scale }));
     add(root, `cargo_lobe_${side}`, lobe, chitin, [x, y, z], [0, 0, roll], scale);
   });
-}
-
-/**
- * A rank of baleen plates across an intake, athwartships at `x`, each yawed
- * `splay` further than the last and all raked `rake` about the beam.
- *
- * `rank` is the rank as the approved Harvester drew it, in the export's
- * own frame through kit.mjs `drawn`: `count`
- * plates `pitch` apart across the beam about `at`, each `t` thick and `d`
- * deep, `h` tall at the middle and `taper` shorter for every plate out from
- * it, all raked `rake` about the beam and each *rolled* `splay` further than
- * the last about the keel — the file's splay is a roll, where the first
- * reading above yawed the plates — and numbered from `first`. The form
- * above still builds what it built.
- */
-export function baleen(root, ridge, opts) {
-  if (opts.rank) {
-    const { count, pitch, at, t, h, taper, d, rake, splay, first = 1 } = opts.rank;
-    const [x, y, z] = at;
-    for (let i = 0; i < count; i++) {
-      const k = i - (count - 1) / 2;
-      part(
-        root,
-        `baleen_plate_${first + i}`,
-        box(t, h - taper * Math.abs(k), d),
-        ridge,
-        drawn([x + k * pitch, y, z], [rake, 0, k * splay])
-      );
-    }
-    return;
-  }
-  const { x, y, z = 0, count, pitch, h, d, splay = 0.045, rake = -0.35, t = 0.4 } = opts;
-  for (let i = 0; i < count; i++) {
-    const k = i - (count - 1) / 2;
-    add(
-      root,
-      `baleen_plate_${i}`,
-      box(t, h, d),
-      ridge,
-      [x, y, z + k * pitch],
-      [0, k * splay, rake]
-    );
-  }
 }
 
 /**
@@ -2787,76 +2715,14 @@ export function silos(root, mats, opts) {
  * docs/factions.md "Silhouette law" (#2028) from the vocabulary at the foot
  * of this file, and call nothing here but `seedLauncher` and `lightBuds`.
  * What is left under this heading and the next serves the hulls that
- * borrowed a builder; the Chorister was rebuilt last (#2028) and keeps
- * `bud` and `nose` alone. The Harvester and the Submersible
- * were rebuilt to the law too (#2028, the third instalment): the
- * Harvester keeps `cargoLobes` and `tendrils`, and `grownBody`,
- * `grownRings`, `membranes`, `stalk`, `abyssalTendrils`, `intakeScoop`
- * and `baleen` have no caller left.
+ * borrowed a builder: the Chorister keeps `bud` and `nose`, the Harvester
+ * `cargoLobes` and `tendrils` (`feeler` under them), the Glider's wing
+ * `leafOutline`. The builders nothing called once the last pod hull was
+ * redrawn — the orb table, its leaning rings, the extruded membranes and
+ * stalk, the scoop, the baleen, the Submersible's tendrils and the
+ * Chorister's cohort lobes — went with it (#2028, as #2059 took
+ * `walkingLimbs`); the binaries they transcribed are in git history.
  * ------------------------------------------------------------------------ */
-
-/**
- * A grown body: a low-facet orb whose every vertex the approved export
- * pushed by hand — the one part of a ported scout that is a table rather
- * than a construction (four of them, until #2028 rebuilt all four; no
- * committed hull carries one now). `buffer` is the export's own local buffer, its unique
- * points in row order: the top pole, each ring from the top down, the bottom
- * pole. The orb's squash and station come from its node like any other
- * part's. The displacement is partly formulaic — every station is scaled by
- * 1 − 0.06·cos ψ about the length axis, and the waist by
- * 1.093 + 0.07·cos(ψ + 0.7) + 0.06·sin 3ψ — but not wholly, and a port
- * transcribes rather than guesses: the table is the export's, to five
- * decimals, and a formula that nearly fit it would be a different hull.
- *
- * `frame` is which way the buffer is read. The default is the scouts' —
- * `zLong`, the export's own frame, yawed onto +X by `part` — because a
- * ported file's table is its binary's. A hull *built*
- * this way has no binary to transcribe and may generate its buffer by
- * formula, in which case it authors it in the kit's frame and passes
- * `xLong`, so the points read bow-on-+X as the script's other stations do
- * (the Bower's bed, until #2028 drew it as a lathe). The two differ only in the one yaw; the table, the
- * facet counts and the pole rule below are the same either way.
- */
-export function grownBody(root, mat, opts) {
-  const { name = 'hull', facets = [16, 10], buffer, frame = zLong, ...placement } = opts;
-  return frame.place(root, name, grownBodyGeometry(facets, buffer, name), mat, placement);
-}
-
-/**
- * The orb `grownBody` places, on its own: a `[w, h]` sphere with `buffer`'s
- * points in place of its vertices. Exported so a hull that generates its
- * buffer by formula can ask the rule for the counts to generate it at
- * (`cut.settle`, #919) — the Bower's bed, until #2028 — since the rule
- * reads a table's rings as it reads any orb's, by the chords it draws. A
- * ported table keeps its export's counts and is named by the measure, as
- * Block 2c says.
- */
-export function grownBodyGeometry([w, h], buffer, name = 'hull') {
-  if (buffer.length !== (h - 1) * w + 2)
-    throw new Error(
-      `${name}: ${buffer.length} points for a ${w}×${h} orb, want ${(h - 1) * w + 2}`
-    );
-  const geo = new THREE.SphereGeometry(1, w, h);
-  const pos = geo.attributes.position;
-  for (let iy = 0; iy <= h; iy++)
-    for (let ix = 0; ix <= w; ix++) {
-      const p =
-        iy === 0
-          ? buffer[0]
-          : iy === h
-            ? buffer[buffer.length - 1]
-            : buffer[1 + (iy - 1) * w + (ix % w)];
-      pos.setXYZ(iy * (w + 1) + ix, p[0], p[1], p[2]);
-    }
-  // The last vertex of each pole row is referenced by no triangle, so
-  // `computeVertexNormals` leaves it at zero and the exporter writes it as
-  // (1, 0, 0) in whatever frame the geometry is authored in — the export's
-  // Z-long frame in the approved files, the yawed one here — which is the one
-  // normal on a table-built hull that a world-space comparison finds moved
-  // (#649 review). Orphans in both files; nothing renders from them.
-  geo.computeVertexNormals();
-  return geo;
-}
 
 /**
  * A lobe grown on the body: an orb squashed to its node's three radii and
@@ -2868,42 +2734,6 @@ export function grownBodyGeometry([w, h], buffer, name = 'hull') {
 export function lobe(root, mat, { name = 'ballast_lobe', cut: rule = METRE, ...placement }) {
   noCount(name, placement, 'facets');
   return part(root, name, orb(...rule.orb(1, { ...placement, yaw: true })), mat, placement);
-}
-
-/**
- * Growth rings as the scout grows them: a unit torus each, `tube` thick,
- * squashed to the body's own profile and leaned a few degrees off square by
- * its node — no two alike, which is the whole difference between grown and
- * turned. One-based, as the export numbers them. `growthRings` above is the
- * Spinner's rule, a wobble from the index; this takes each ring's own.
- *
- * `lit` lights every ring the way the Cruiser's export did, and has had no
- * caller since #2028 rebuilt that hull on `mantle`'s vein rings: a
- * thinner torus of `lit.tube` in `lit.mat` rides each ring at the same
- * station and lean, named `lit.name` with the ring's number and exported
- * straight after it, scaled by the ring's own `vein` — a shade wider than
- * the ridge it lights. "Living bioluminescent veins" as a growth ring. Every
- * count is the rule's for the torus as its node presses it (`cut`, #919).
- */
-export function grownRings(root, mat, opts) {
-  const { name = 'growth_ring', first = 1, rings, lit, cut: rule = METRE } = opts;
-  noCount(name, opts, 'facets');
-  noCount(lit?.name ?? 'vein_ring', lit, 'facets');
-  rings.forEach(({ tube, vein, ...placement }, i) => {
-    const ring = torus(1, tube, ...rule.torus(1, tube, { ...placement, yaw: true }));
-    part(root, `${name}_${first + i}`, ring, mat, placement);
-    if (lit) {
-      const lamp = torus(
-        1,
-        lit.tube,
-        ...rule.torus(1, lit.tube, { ...placement, scale: vein, yaw: true })
-      );
-      part(root, `${lit.name ?? 'vein_ring'}_${first + i}`, lamp, lit.mat, {
-        ...placement,
-        scale: vein,
-      });
-    }
-  });
 }
 
 /**
@@ -2936,42 +2766,6 @@ export function leafOutline(L, h) {
   s.quadraticCurveTo(1.15 * L, 0.45 * h, 0.75 * L, 0.1 * h);
   s.quadraticCurveTo(0.4 * L, -0.05 * h, 0, 0);
   return s;
-}
-
-/**
- * Membranes: leaves `thickness` thick, each `[span, depth]` its own size and
- * hung by its own node — the dorsal blade stands, the pectorals rake forward
- * and down, the tail flukes stand above and below the peduncle, the lower
- * one the upper's mirror in its node's scale. None is a matched pair. `fins`
- * above is the Spinner's flat mirrored plan; this is the scout's.
- */
-export function membranes(root, mat, { fins, thickness = 0.028, segments = 8 }) {
-  fins.forEach(({ name, span, depth, ...placement }) =>
-    part(
-      root,
-      name,
-      new THREE.ExtrudeGeometry(leafOutline(span, depth), {
-        depth: thickness,
-        bevelEnabled: false,
-        curveSegments: segments,
-      }),
-      mat,
-      placement
-    )
-  );
-}
-
-/**
- * A stalk: a tapered faceted spar, `radii` [top, bottom] as drawn and laid
- * along the keel by its node — the tail peduncle, seven-sided and leaned
- * 0.08 off the keel line.
- */
-export function stalk(root, mat, opts) {
-  const { name = 'tail_peduncle', radii, length, cut: rule = METRE, ...placement } = opts;
-  noCount(name, opts, 'facets');
-  const [a, b] = radii;
-  const spar = cyl(a, b, length, rule.cyl(a, b, length, { ...placement, yaw: true }));
-  return part(root, name, spar, mat, placement);
 }
 
 /**
@@ -3072,42 +2866,6 @@ export function seedLauncher(root, { sheath, seed }, opts) {
 }
 
 /**
- * An intake scoop's outline: a crescent between two quadratic arcs on one
- * chord of ±`w`, the outer sagging to `outer` at its control point and the
- * inner to `inner` — a lip, open toward the chord. The Harvester's was the
- * one the roster had, until #2028 drew its gear as a fan; no script calls
- * this or `intakeScoop` now.
- */
-export function scoopOutline(w, outer, inner) {
-  const s = new THREE.Shape();
-  s.moveTo(-w, 0);
-  s.quadraticCurveTo(0, -outer, w, 0);
-  s.quadraticCurveTo(0, -inner, -w, 0);
-  return s;
-}
-
-/**
- * The intake scoop: `scoopOutline` extruded `depth` forward along the keel
- * — the mouth of the "external intake dredge gear", hung under the jaw by
- * its node. Eight curve segments, as the export sampled its arcs.
- */
-export function intakeScoop(root, mat, opts) {
-  const { name = 'intake_scoop', halfWidth, outer, inner, depth, segments = 8 } = opts;
-  const { at, rot, scale } = opts;
-  return part(
-    root,
-    name,
-    new THREE.ExtrudeGeometry(scoopOutline(halfWidth, outer, inner), {
-      depth,
-      bevelEnabled: false,
-      curveSegments: segments,
-    }),
-    mat,
-    { at, rot, scale }
-  );
-}
-
-/**
  * The X-long twins of kit.mjs `drawn` and `part`, written for the
  * Submersible and the Chorister, whose exports already ran along +X (the
  * Bower's stalks, the Bastion and the Veil are `verbatim`'s callers now):
@@ -3202,103 +2960,6 @@ export function sweptVein(root, mat, opts) {
   noCount(name, opts, 'facets');
   const curve = new THREE.CatmullRomCurve3(through.map((p) => new THREE.Vector3(...p)));
   return add(root, name, new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false), mat);
-}
-
-/**
- * The Submersible's tendrils — "folded manipulator limbs", grown as four
- * feelers trailing aft from under the bow, each tipped with a pale cone
- * (no caller since #2028 rebuilt that hull without them). Each is a tube of `steps` along
- * a centripetal Catmull-Rom through `knots` stations from x = `from` back
- * to its own `xEnd`, hanging as −0.95 − 0.25t − 0.35·sin(2.6t + seed) and
- * swaying as z + 0.28·sin(3.2t + 1.7·seed) — one `seed` a tendril, so no
- * two hang alike — and its tip is a six-sided cone 1.4 times the tube's
- * radius across and 0.45 long, apex aft, 0.2 behind the tube's end. The
- * rule is the export's, recovered to the float from all twenty-eight
- * stations, and the tip nodes carry the end stations to the double.
- * Exported tube then tip, as the file has them.
- */
-export function abyssalTendrils(root, { tube, tip }, opts) {
-  const { tendrils: list, from = 1.6, knots = 7, steps = 20, cut: rule = METRE } = opts;
-  noCount('tendril', opts, 'facets');
-  list.forEach(({ name, seed, z, xEnd, r }) => {
-    const through = [];
-    for (let k = 0; k < knots; k++) {
-      const t = k / (knots - 1);
-      through.push([
-        from + (xEnd - from) * t,
-        -0.95 - 0.25 * t - 0.35 * Math.sin(2.6 * t + seed),
-        z + 0.28 * Math.sin(3.2 * t + 1.7 * seed),
-      ]);
-    }
-    sweptVein(root, tube, { name, through, steps, r, cut: rule });
-    const [ex, ey, ez] = through[knots - 1];
-    placed(
-      root,
-      `${name}-tip`,
-      cyl(0, 1.4 * r, 0.45, rule.cyl(0, 1.4 * r, 0.45)),
-      tip,
-      verbatim([ex - 0.2, ey, ez], [0, 0, Math.PI / 2])
-    );
-  });
-}
-
-/**
- * The cohort segments — "three overlapping segments with the bladder
- * showing through the middle one": three lobes along the keel, each an orb
- * on `facets` squashed to its own three `radii` by its node, in its own
- * `skin` (the middle one membrane, where the bladder shows), and each with
- * a growth ring lathed round it (`ridgeRing`, the Sower's and Spinner's
- * own), `dx` ahead of its centre, cresting at `crown` from `shoulder` over
- * ±`ring.halfWidth`, squashed with the lobe. The Chorister's `lobe_0..2`
- * and `lobe_ring_0..2` until #2028 made that hull one body, lobe then ring
- * as its file ordered them; the Thurible and the Lure are the callers
- * left. Its rings crested at 0.9 of the lobe's beam
- * radius from a shoulder at 0.82 of it, two units forward — passed as the
- * numbers, which were the export's; the counts are the rule's for each lobe
- * and ridge as pressed (`cut`, #919; the file cut both on fourteen).
- */
-export function cohortLobes(root, ridge, opts) {
-  const { lobes, ring: rf = { halfWidth: 0.6 }, cut: rule = METRE } = opts;
-  noCount('lobe', opts, 'facets');
-  noCount('lobe_ring', rf, 'facets');
-  lobes.forEach(({ skin, at: [x, y, z], radii: [rx, ry, rz], ring, rim }, i) => {
-    const body = [rx, ry, rz];
-    add(root, `lobe_${i}`, orb(...rule.orb(1, { scale: body })), skin, [x, y, z], [0, 0, 0], body);
-    // A husk rim in the ring's place (`lobe_rim_<i>`): a lobe whose margin
-    // has thickened into a flared rim rather than a ridge — an orb of ridge
-    // `rim.radii` pressed flat along the keel, `rim.dx` from the centre and
-    // `rim.lift` above the axis, wider than the lobe where it stands so the
-    // lobe's trailing edge carries the corners the Thurible's shield has
-    // (hulls/thurible-pelagia.mjs, #1440; directorate.mjs `tergites` draws
-    // the same lip as the `ridge` orb). A lobe carries a ring or a rim.
-    if (rim) {
-      noCount(`lobe_rim_${i}`, rim, 'facets');
-      add(
-        root,
-        `lobe_rim_${i}`,
-        orb(...rule.orb(1, { scale: rim.radii })),
-        ridge,
-        [x + rim.dx, y + (rim.lift ?? 0), z],
-        [0, 0, 0],
-        rim.radii
-      );
-      return;
-    }
-    const squash = [1, ry / rz, 1];
-    add(
-      root,
-      `lobe_ring_${i}`,
-      ruledRidge(
-        rule,
-        { crown: ring.crown, shoulder: ring.shoulder, halfWidth: rf.halfWidth },
-        { scale: squash }
-      ),
-      ridge,
-      [x + ring.dx, y, z],
-      [0, 0, 0],
-      squash
-    );
-  });
 }
 
 /* --------------------------------------------------------------------------
@@ -4805,170 +4466,15 @@ export function sensoryDome(root, { skin, ridge, light }, opts) {
 
 /* --------------------------------------------------------------------------
  * The Acolyte (#1439, on the Chorister's rule): the planted scout grown.
- * What it adds is what a Commune hull that *stands* needs and none before
- * it had — where the lobes' flank is, so a limb can be rooted in the shell,
- * and a limb walked out and planted with a knuckle at every joint. The
- * Directorate's `tergiteFlank` and `plantedLimbs` are the same two
- * arguments in that navy's language (directorate.mjs). hulls/acolyte-
- * pelagia.mjs was the consumer until #2028 rebuilt it to the silhouette
- * law, which grows a shared kind's limbs as one pair of fins: its array is
- * a pair of pads now (`padPair`, at the foot of this file), and it keeps
- * `sensoryDome` alone. `lobeFlank` still serves the Thurible and the
- * Lure; `grownLimbs` has no caller.
+ * It added a limb walked out and planted with a knuckle at every joint,
+ * rooted in the lobes' flank, as the Directorate's `tergiteFlank` and
+ * `plantedLimbs` are in that navy's language (directorate.mjs). #2028
+ * rebuilt the hull to the silhouette law, which grows a shared kind's
+ * limbs as one pair of fins: its array is a pair of pads now (`padPair`,
+ * at the foot of this file), and the limbs and the flank they read went
+ * with their last caller. What is left under this heading is the Verger's
+ * siphon and bladders and the keel four hulls share (`grownKeel`).
  * ------------------------------------------------------------------------ */
-
-/**
- * The lobes' half-beam at `(x, y)` on one side: the furthest any lobe's
- * skin reaches to starboard (`sgn` +1) or port (−1) there, or 0 where no
- * lobe is. `lobes` is `cohortLobes`' list, `{ at: [x, y, z], radii: [rx, ry,
- * rz] }` each, and a lobe grown off the keel line reaches further on the
- * side it leans to — which is why the side is asked, where the
- * Directorate's `tergiteFlank` on a shell drawn on the line is not. A hull
- * that seats its limbs by this roots them in the shell rather than beside
- * it.
- */
-export function lobeFlank(lobes, x, y, sgn = 1) {
-  let z = 0;
-  lobes.forEach(({ at: [lx, ly, lz], radii: [rx, ry, rz] }) => {
-    const u = (x - lx) / rx;
-    const v = (y - ly) / ry;
-    const d = 1 - u * u - v * v;
-    if (d > 0) z = Math.max(z, sgn * lz + rz * Math.sqrt(d));
-  });
-  return z;
-}
-
-/**
- * A grown stem: a tapered faceted spar `[root, tip]` in radius laid from `a`
- * to `b`, the rotation the minimal one taking +Y onto that line, as `stalk`
- * lays a peduncle by its node. The node sits at the midpoint and the length
- * is the distance, so a script holds joints and never a length; `rule` cuts
- * it at its root.
- */
-function grownStem(root, name, mat, [rootR, tipR], a, b, rule) {
-  const A = new THREE.Vector3(...a);
-  const B = new THREE.Vector3(...b);
-  const d = B.clone().sub(A);
-  const q = new THREE.Quaternion().setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0),
-    d.clone().normalize()
-  );
-  const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
-  const mid = A.clone().add(B).multiplyScalar(0.5).toArray();
-  const n = rule.cyl(tipR, rootR, d.length());
-  return add(root, name, cyl(tipR, rootR, d.length(), n), mat, mid, [e.x, e.y, e.z]);
-}
-
-/**
- * Hydrophone limbs walked out and planted, grown: the Acolyte's array as
- * #1439 built it, until #2028 grew it as one pair of pads (`padPair`), and
- * no script calls this now. It drew the array in
- * the stance it hears at 85 in (docs/models-plan.md §3.5), where the
- * Directorate articulates steel bones between black orbs (directorate.mjs
- * `plantedLimbs`). Each limb is six parts, `limb_${side}${i}_hip`, `_femur`,
- * `_knee`, `_bud`, `_tibia`, `_foot`: a knuckle of `knuckle` ink — a
- * squashed orb, `hip.r` across and `hip.squash` of that tall — rooted in
- * the flank `lobeFlank` finds at `hip.y`, its centre `hip.sink` inside the
- * skin; a femur stem of `stem` ink from the hip `femur.reach` outboard and
- * `femur.rise` up to a knee knuckle of `knee.r`; on the knee's crown the
- * one lit part of the limb, a photophore bud in `light` (`bud`), `bud.r`
- * across and `bud.squash` of that tall, sunk `bud.sink` into the knuckle's
- * pole; a tibia stem `tibia.reach` further out and `tibia.drop` down to the
- * ankle; and from the ankle the hydrophone, a cone of `foot` ink `foot.r`
- * by `foot.length` planted point-down with the tibia's tip `foot.sink`
- * inside its base — a listening organ on this navy is membrane, as the
- * dome's skin is, and the block says the limbs are the array. Stems are
- * `[root, tip]` in radius, and every limb is one set of numbers grown six
- * times at six stations: the Commune's regularity is a rule, not a rank.
- *
- * `lobes` is the shell as `cohortLobes` drew it, which is where the hips
- * are seated; a station whose flank the lobes do not reach is refused,
- * because a limb rooted in water is a limb the conn view shows floating.
- * `limbs` is `[{ side, x, rake }]` — each limb's own station and its rake in
- * plan, radians ahead of athwartships, astern when negative — each placed
- * at its own signed z, port −z (#642), never through `bothSides` (§3.6).
- * The reach is read along the raked line, so a raked limb stands nearer the
- * keel than a square one and reaches further along the hull, as a crab's
- * fore and hind legs do. A mirrored pair of hips is refused: the knees carry
- * the hull's whole light budget, and a knee that answers another across the
- * keel is a photophore that does. Returns the joints, `[{ side, i, hip,
- * knee, ankle }]`, numbered a side in the order given, for the header's
- * measure.
- */
-export function grownLimbs(root, { knuckle, stem, foot: footMat, light }, opts) {
-  const {
-    lobes,
-    hip = { y: -0.8, sink: 0.5, r: 1.25, squash: 0.85 },
-    femur = { r: [1.0, 0.8], reach: 5, rise: 3.2 },
-    knee = { r: 1.3, squash: 0.85 },
-    bud: budOpt = { r: 0.75, squash: 0.55, sink: 0.15 },
-    tibia = { r: [0.85, 0.6], reach: 4, drop: 6 },
-    foot = { r: 0.8, length: 2.4, sink: 0.3 },
-    limbs: list,
-    cut: rule = METRE,
-  } = opts;
-  noCount('limb', opts, 'facets');
-  const count = { p: 0, s: 0 };
-  const joints = list.map(({ side, x, rake = 0 }) => {
-    if (side !== 'p' && side !== 's')
-      throw new Error(`limb_${side}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
-    const i = count[side]++;
-    const sgn = side === 'p' ? -1 : 1;
-    const flank = lobeFlank(lobes, x, hip.y, sgn);
-    if (flank <= hip.sink)
-      throw new Error(`limb_${side}${i}: no lobe to root in at x = ${x}, y = ${hip.y}`);
-    const out = [Math.sin(rake), 0, sgn * Math.cos(rake)];
-    const from = ([px, py, pz], reach, lift) => [
-      px + out[0] * reach,
-      py + lift,
-      pz + out[2] * reach,
-    ];
-    const at = [x, hip.y, sgn * (flank - hip.sink)];
-    const kneeAt = from(at, femur.reach, femur.rise);
-    const ankle = from(kneeAt, tibia.reach, -tibia.drop);
-    return { side, i, hip: at, knee: kneeAt, ankle };
-  });
-  refuseMirror('limb', joints, ({ hip: [x, y, z] }) => `${x},${y},${Math.abs(z)}`);
-  joints.forEach(({ side, i, hip: at, knee: kneeAt, ankle }) => {
-    const name = `limb_${side}${i}`;
-    const hipS = [hip.r, hip.r * hip.squash, hip.r];
-    add(root, `${name}_hip`, orb(...rule.orb(1, { scale: hipS })), knuckle, at, [0, 0, 0], hipS);
-    grownStem(root, `${name}_femur`, stem, femur.r, at, kneeAt, rule);
-    const kneeS = [knee.r, knee.r * knee.squash, knee.r];
-    add(
-      root,
-      `${name}_knee`,
-      orb(...rule.orb(1, { scale: kneeS })),
-      knuckle,
-      kneeAt,
-      [0, 0, 0],
-      kneeS
-    );
-    // The knuckle's pole is a vertex of the orb, so the bud seats on it to
-    // the millimetre without asking the scene.
-    bud(root, light, {
-      name: `${name}_bud`,
-      x: kneeAt[0],
-      y: kneeAt[1] + kneeS[1] + budOpt.r * budOpt.squash - budOpt.sink,
-      z: kneeAt[2],
-      r: budOpt.r,
-      squash: budOpt.squash,
-      cut: rule,
-    });
-    grownStem(root, `${name}_tibia`, stem, tibia.r, kneeAt, ankle, rule);
-    // A cone's apex is +Y; a half turn about X plants it point-down, its
-    // base ring `foot.sink` above the ankle so the tibia's tip ends inside it.
-    add(
-      root,
-      `${name}_foot`,
-      cyl(0, foot.r, foot.length, rule.cyl(0, foot.r, foot.length)),
-      footMat,
-      [ankle[0], ankle[1] + foot.sink - foot.length / 2, ankle[2]],
-      [Math.PI, 0, 0]
-    );
-  });
-  return joints;
-}
 
 /**
  * How far under the skin a siphon's joint lets a wall, in metres at the
@@ -5203,39 +4709,20 @@ export function ballastBladders(root, skin, { bladders, cut: rule = METRE }) {
 
 /* --------------------------------------------------------------------------
  * The Thurible (#1440, on the Chorister's rule): the censer as the Commune
- * fields it — the Directorate's plan as #785 drew it (hulls/thurible.mjs
- * before #2027) said in grown things. What it adds is what a hull that carries its ordnance on its
+ * fields it. What it adds is what a hull that carries its ordnance on its
  * *back* needs and no Commune hull before it had: a rack of open cups
- * grown into a shell, and two ways of dressing a shell's *rim* rather than
- * its crown — thorns off the edge and buds along it — and a limb folded
- * under the shell rather than planted beside it. Every builder seats its
- * parts by the lobes the hull drew (`lobeCrown`, `lobeFlank`), as the
- * Directorate's seat theirs by `crown(x, z)` and `rim(x, y)`. Built to its
- * block, nothing here answers to a binary; X-long in the kit's frame,
- * yawing nothing; each builder refuses a matched pair where the navy grows
- * a side its own way. hulls/thurible-pelagia.mjs is the consumer.
+ * grown into a skin, and buds along a body's *rim* rather than its crown.
+ * Every builder seats its parts by the surface the hull hands it —
+ * `crown(x, z)` and `rim(x, y)`, as the Directorate's do — so the cups sit
+ * as well in a pod's back as in a shell's. Built to its block, nothing
+ * here answers to a binary; X-long in the kit's frame, yawing nothing;
+ * each builder refuses a matched pair where the navy grows a side its own
+ * way. hulls/thurible-pelagia.mjs is the consumer, and since #2028 redrew
+ * it to docs/factions.md "Silhouette law" the cups stand in its two
+ * `beadedPod`s (at the foot of this file); the rim thorns, the folded
+ * limbs and the lobes' crown and flank they were seated by went with the
+ * shield.
  * ------------------------------------------------------------------------ */
-
-/**
- * The lobes' crown at `(x, z)` in plan: the highest any lobe's skin reaches
- * there, or `-Infinity` where no lobe is — `lobeFlank`'s other axis, and
- * the Directorate's `tergiteCrown` in this navy's language. A lobe grown
- * off the keel line is asked where it is, lean and all, so a part seated by
- * this cannot type a height the shell does not reach. The ideal ellipsoid,
- * not the facet: between meridians a sixteen-sided orb 27 m across sags
- * half a metre under it, which is why a lamp seated by this is then dropped
- * onto the facet (`rimBuds`) and a cup is sunk past the sag (`chargeCups`).
- */
-export function lobeCrown(lobes, x, z) {
-  let y = -Infinity;
-  lobes.forEach(({ at: [lx, ly, lz], radii: [rx, ry, rz] }) => {
-    const u = (x - lx) / rx;
-    const w = (z - lz) / rz;
-    const d = 1 - u * u - w * w;
-    if (d > 0) y = Math.max(y, ly + ry * Math.sqrt(d));
-  });
-  return y;
-}
 
 /** A side letter's sign: port is −z (#642). */
 function sideSign(what, side) {
@@ -5451,66 +4938,7 @@ export function chargeCups(
   return sunk;
 }
 
-/**
- * Thorns off a shell's rim, `rim_thorn_${side}${i}` each: a tapered stem of
- * ridge (`taperedStem`) rooted `sink` inside the flank `rim(x, y, sgn)`
- * finds at `(x, y)`, leaving it canted `cant` outboard of vertical and
- * raked `rake` forward as the Directorate's rim spines leave theirs
- * (directorate.mjs `rimSpines`), and curling as it goes: each thorn's own
- * `curl` is `[forward, down]`, fractions of its length the tip is carried
- * off the straight line, so no two bend alike. `r` is `[root, tip]`. A
- * thorn lying out past the rim reads as a spike in plan, which is the
- * kind's tell on a hull whose back is a rack; a straight black spike is the
- * Directorate's and a stem that thins and bends is this navy's. `thorns`
- * is `[{ side, x, length, curl }]`, each at its own signed side (port −z,
- * #642); a mirrored pair is refused — "spines off the shield's rim at
- * different stations each side" (the Thurible block before #2027).
- */
-export function rimThorns(root, ridge, opts) {
-  const {
-    rim,
-    thorns,
-    y = 1,
-    r = [0.9, 0.12],
-    sink = 0.8,
-    cant = 1.05,
-    rake = -0.25,
-    steps = 10,
-    cut: rule = METRE,
-  } = opts;
-  noCount('rim_thorn', opts, 'facets');
-  const count = { p: 0, s: 0 };
-  const placed = thorns.map(({ side, x, length, curl = [0, 0] }) => {
-    const sgn = sideSign(`rim_thorn_${side}`, side);
-    const i = count[side]++;
-    const half = rim(x, y, sgn);
-    if (half <= sink) throw new Error(`rim_thorn_${side}${i}: no shell to root in at x = ${x}`);
-    const dir = [
-      -Math.sin(rake),
-      Math.cos(rake) * Math.cos(cant),
-      sgn * Math.cos(rake) * Math.sin(cant),
-    ];
-    const rootAt = [x, y, sgn * half];
-    const along = (f, [fwd, down] = [0, 0]) => [
-      rootAt[0] + dir[0] * f * length + fwd * length,
-      rootAt[1] + dir[1] * f * length - down * length,
-      rootAt[2] + dir[2] * f * length,
-    ];
-    const through = [
-      along(-sink / length),
-      along(0.3),
-      along(0.65, [curl[0] * 0.35, curl[1] * 0.35]),
-      along(1, curl),
-    ];
-    return { name: `rim_thorn_${side}${i}`, through, x, length, curl };
-  });
-  refuseMirror('rim_thorn', placed, (t) => `${t.x}|${t.length}|${t.curl.join()}`);
-  placed.forEach(({ name, through }) =>
-    add(root, name, taperedStem(through, steps, r, rule.tube(r[0])), ridge)
-  );
-}
-
-/** A tapered spar from `a` to `b` (`grownStem`, above), or a cone with its base at `a` and its point at `b`. */
+/** A tapered spar from `a` to `b`, or a cone with its base at `a` and its point at `b`. */
 function spar(root, name, mat, [rootR, tipR], a, b, rule) {
   const A = new THREE.Vector3(...a);
   const B = new THREE.Vector3(...b);
@@ -5523,78 +4951,6 @@ function spar(root, name, mat, [rootR, tipR], a, b, rule) {
   const mid = A.clone().add(B).multiplyScalar(0.5).toArray();
   const n = rule.cyl(tipR, rootR, d.length());
   return add(root, name, cyl(tipR, rootR, d.length(), n), mat, mid, [e.x, e.y, e.z]);
-}
-
-/**
- * Walking limbs folded under a shell, grown: the Thurible's, where the
- * Directorate folds steel ranks under its plates (directorate.mjs `limbs`)
- * and this navy walked the Acolyte's out and planted them (`grownLimbs`,
- * until #2028 grew that hull a pair of pads).
- * Each limb is five parts, `limb_${side}${i}_hip`, `_femur`, `_knee`,
- * `_tibia`, `_claw`: a hip knuckle of `knuckle` ink rooted in the flank
- * `lobeFlank` finds at `hip.y`, its centre `hip.sink` inside the skin; a
- * femur stem of `stem` ink `femur.reach` outboard and `femur.drop` down to
- * a knee knuckle; a tibia folded back from the knee — `tibia.fold` forward,
- * `tibia.inboard` in and `tibia.drop` down — to the ankle; and a claw of
- * `claw` ink, a cone `claw.length` long carrying the tibia's line on to a
- * point. Folded, so nothing stands on; the tips hang under the rim where
- * the conn view sees them and the chart does not. No lamp: the block lights
- * the rims, and a limb is dark. `limbs` is `[{ side, x }]`, each at its own
- * signed z (port −z, #642), never through `bothSides`; a mirrored pair of
- * hips is refused — the Directorate's rank is "the one place the navy
- * allows a pair", and this navy allows none. Returns the joints for the
- * header's measure.
- */
-export function foldedLimbs(root, { knuckle, stem, claw: clawMat }, opts) {
-  const {
-    lobes,
-    hip = { y: -6, sink: 0.5, r: 1.1, squash: 0.85 },
-    femur = { r: [0.8, 0.6], reach: 6, drop: 1 },
-    knee = { r: 1.15, squash: 0.85 },
-    tibia = { r: [0.65, 0.45], fold: 5.5, inboard: 1, drop: 1.2 },
-    claw = { r: 0.5, length: 1.8 },
-    limbs: list,
-    cut: rule = METRE,
-  } = opts;
-  noCount('limb', opts, 'facets');
-  const count = { p: 0, s: 0 };
-  const joints = list.map(({ side, x }) => {
-    const sgn = sideSign(`limb_${side}`, side);
-    const i = count[side]++;
-    const flank = lobeFlank(lobes, x, hip.y, sgn);
-    if (flank <= hip.sink)
-      throw new Error(`limb_${side}${i}: no lobe to root in at x = ${x}, y = ${hip.y}`);
-    const hipAt = [x, hip.y, sgn * (flank - hip.sink)];
-    const kneeAt = [x, hip.y - femur.drop, sgn * (flank - hip.sink + femur.reach)];
-    const ankle = [kneeAt[0] + tibia.fold, kneeAt[1] - tibia.drop, kneeAt[2] - sgn * tibia.inboard];
-    const run = Math.hypot(tibia.fold, tibia.drop, tibia.inboard);
-    const tip = [
-      ankle[0] + (tibia.fold / run) * claw.length,
-      ankle[1] - (tibia.drop / run) * claw.length,
-      ankle[2] - ((sgn * tibia.inboard) / run) * claw.length,
-    ];
-    return { side, i, hip: hipAt, knee: kneeAt, ankle, tip };
-  });
-  refuseMirror('limb', joints, ({ hip: [x, y, z] }) => `${x},${y},${Math.abs(z)}`);
-  joints.forEach(({ side, i, hip: hipAt, knee: kneeAt, ankle, tip }) => {
-    const name = `limb_${side}${i}`;
-    const hipS = [hip.r, hip.r * hip.squash, hip.r];
-    add(root, `${name}_hip`, orb(...rule.orb(1, { scale: hipS })), knuckle, hipAt, [0, 0, 0], hipS);
-    spar(root, `${name}_femur`, stem, femur.r, hipAt, kneeAt, rule);
-    const kneeS = [knee.r, knee.r * knee.squash, knee.r];
-    add(
-      root,
-      `${name}_knee`,
-      orb(...rule.orb(1, { scale: kneeS })),
-      knuckle,
-      kneeAt,
-      [0, 0, 0],
-      kneeS
-    );
-    spar(root, `${name}_tibia`, stem, tibia.r, kneeAt, ankle, rule);
-    spar(root, `${name}_claw`, clawMat, [claw.r, 0], ankle, tip, rule);
-  });
-  return joints;
 }
 
 /**
@@ -5665,148 +5021,17 @@ export function rimBuds(root, light, opts) {
 
 /* --------------------------------------------------------------------------
  * The Lure (#1441, on the Chorister's rule): the song as the Commune fields
- * it — the Directorate's plan as #786 drew it (hulls/lure.mjs before #2027)
- * said in grown things. What it adds is what a hull that *sings* needs and
- * no Commune hull before it had:
- * a fan of leaf paddles spread astern on spars, a file of teeth grown down a
- * tail's back as one ridge, a jointed stem raised over the back with a claw
- * for a pick, and thorns on a back rather than off a rim. Every builder
- * seats its parts by the lobes the hull drew (`lobeCrown`, kit.mjs `seat`),
- * as the Thurible's do; X-long in the kit's frame, yawing nothing but the
- * fan's own frames; every pair a builder would refuse is refused, and the one
- * pair the kind licenses — the fan's — is composed a plate at a time.
- * hulls/lure-pelagia.mjs is the consumer.
+ * it. What it adds is what a hull that *sings* needs and no Commune hull
+ * before it had: a file of teeth grown down a tail's back as one ridge, a
+ * jointed stem raised over the back with a claw for a pick, and thorns on
+ * a back rather than off a rim. Every builder seats its parts on the parts
+ * the hull names (kit.mjs `seat`) or the crown it hands over, as the
+ * Thurible's do; X-long in the kit's frame, yawing nothing.
+ * hulls/lure-pelagia.mjs is the consumer. Its fan was five leaf paddles on
+ * spars until #2028 redrew the hull to docs/factions.md "Silhouette law":
+ * it is two `finPair`s now (at the foot of this file), and the paddle
+ * builder went with its caller.
  * ------------------------------------------------------------------------ */
-
-/**
- * A leaf paddle in its own frame — root at the origin, length along −x,
- * `[x, out]` corners with `out` toward the plate's outboard side — and the
- * half-width rule it was drawn by: rising from `root` to `tip` at `shoulder`
- * of the length on a quarter sine, falling from there on a quarter ellipse
- * to a flat end `flat` of `tip` wide, the outboard margin `bias` fuller than
- * the inboard. A leaf is widest past its middle and never the same width
- * both sides of its midrib, which is how a paddle here differs from the
- * Directorate's squared chitin plate (directorate.mjs `paddle`). The end is
- * flat so the kit's `plan` bevel lands the paddle's aftmost face exactly a
- * bevel past `length` — three offsets an edge by the bevel and a corner by
- * more — which is how a telson drawn to the stern lands the hull's length to
- * the millimetre.
- */
-function leafPaddle({ length, root, tip, shoulder = 0.62, flat = 0.3, bias = 0 }) {
-  const width = (t) =>
-    t <= shoulder
-      ? root + (tip - root) * Math.sin((Math.PI / 2) * (t / shoulder))
-      : tip * Math.sqrt(1 - ((t - shoulder) / (1 - shoulder)) ** 2 * (1 - flat * flat));
-  const stations = [0, 0.15, 0.3, 0.45, shoulder, 0.76, 0.88, 0.95, 1];
-  const inboard = stations.map((t) => [-t * length, -width(t) * (1 - bias)]);
-  const outboard = stations.map((t) => [-t * length, width(t) * (1 + bias)]).reverse();
-  return { outline: [...inboard, ...outboard], width };
-}
-
-/**
- * The sounding fan, grown: five leaf paddles opened wide astern, two a side
- * about a telson, each a frame of its own (`telson`, `fan_${side}${i}`, i = 0
- * the inner pair and 1 the outer) placed at the fan's root `at` — `dx` along
- * the hull and `y` up from it, the pairs `dz` off the keel at their own
- * signed z, port negative (#642), yawed `spread` radians out on their own
- * side and rolled `roll` about their own spar so the outboard margin dips —
- * holding three parts: `_blade`, the kit's `plan` of `leafPaddle` in `blade`
- * ink (membrane: the Chorister's fins, the Drifter's fluke, the
- * Glider's wing — every paddle this navy swims with), `t` thick and bevelled
- * `bevel` because a leaf has a soft margin; `_spar`, a tapered stem of `spar`
- * ink down the paddle's midline from `spar.sink` inside the body to
- * `spar.reach` of the length, the ridge the leaf grew along, standing
- * through both faces; and `_vein`, a tube of `vein` ink on the top face from
- * `vein.from` to `vein.to` of the length, leaving the midline over the spar
- * and drifting to `curl` of the local half-width by the tip — the paddle's
- * light, which is the singing band's: a hull passes the vein family's unlit
- * finish (`ink.bioVeinUnlit`) and never a lamp (docs/models-plan.md §3.2
- * rule 2), as the Directorate clads its ribs.
- *
- * The pairs match in plan, and match on purpose: "two a side about a telson"
- * is the kind's own count and an instrument is tuned symmetric
- * (hulls/lure.mjs before #2027), the one pair that Lure licensed beside its
- * folded limbs, so this builder refuses no mirror — the only one in the
- * module that does not — and the navy's asymmetry rides on each plate's own
- * `roll` and `curl` (`s` and `p` on a pair), on the leaf's `bias` and on the
- * telson, which leans its fuller margin to one side. Composed as §3.6 asks
- * all the same: each plate at its own signed z and yaw, never through
- * `bothSides`. Nothing on the fan points and nothing on it fires.
- */
-export function soundingFan(root, { blade: bladeMat, spar: sparMat, vein: veinMat }, opts) {
-  const {
-    at: [ax, ay] = [0, 0],
-    t = 0.4,
-    bevel = 0.2,
-    spar: sp = { r: [0.55, 0.12], sink: 1.0, reach: 0.88 },
-    vein: vn = { r: 0.16, from: 0.08, to: 0.9, sink: 0.05, steps: 12, knots: 6 },
-    telson: tl,
-    pairs,
-    cut: rule = METRE,
-  } = opts;
-  noCount('fan', opts, 'facets');
-  const top = t / 2 + bevel;
-  const leaf = (frame, name, shape, sgn, { curl = 0.4 } = {}) => {
-    const { outline, width } = leafPaddle(shape);
-    add(
-      frame,
-      `${name}_blade`,
-      plan(
-        outline.map(([x, out]) => [x, sgn * out]),
-        t,
-        bevel
-      ),
-      bladeMat
-    );
-    spar(
-      frame,
-      `${name}_spar`,
-      sparMat,
-      sp.r,
-      [sp.sink, 0, 0],
-      [-sp.reach * shape.length, 0, 0],
-      rule
-    );
-    const through = [];
-    for (let k = 0; k < vn.knots; k++) {
-      const u = vn.from + ((vn.to - vn.from) * k) / (vn.knots - 1);
-      const drift = Math.sin((Math.PI / 2) * u);
-      through.push([
-        -u * shape.length,
-        top - vn.sink,
-        sgn * curl * width(u) * (1 + (shape.bias ?? 0)) * drift,
-      ]);
-    }
-    sweptVein(frame, veinMat, {
-      name: `${name}_vein`,
-      through,
-      steps: vn.steps,
-      r: vn.r,
-      cut: rule,
-    });
-  };
-  const telson = group(root, 'telson', {
-    at: [ax + (tl.dx ?? 0), ay + (tl.y ?? 0), 0],
-    rot: [tl.roll ?? 0, 0, 0],
-  });
-  leaf(telson, 'telson', tl, 1, tl);
-  pairs.forEach((p, i) => {
-    // A yaw of +a about Y carries the plate's own −x onto (−cos a, +sin a):
-    // aft and to starboard; the port plate takes −a. YXZ, so the roll is
-    // about the plate's own spar after the yaw, and `sgn` on it dips the
-    // outboard margin on either side.
-    for (const side of ['s', 'p']) {
-      const sgn = sideSign(`fan_${side}`, side);
-      const own = p[side] ?? {};
-      const name = `fan_${side}${i}`;
-      const f = group(root, name, {
-        at: [ax + (p.dx ?? 0), ay + (p.y ?? 0), sgn * p.dz],
-        rot: [sgn * (own.roll ?? 0), sgn * p.spread, 0, 'YXZ'],
-      });
-      leaf(f, name, p, sgn, own);
-    }
-  });
-}
 
 /**
  * The file, grown: one part, `file_ridge`, down a tail's back at `z` from
@@ -5819,8 +5044,8 @@ export function soundingFan(root, { blade: bladeMat, spar: sparMat, vein: veinMa
  * twelve dots. One buffer (`mergeGeometries`, as directorate.mjs `limbRun`
  * runs a limb): a file is one organ, and the kind's own is one fin
  * (directorate.mjs `fileRidge`). Where that fin rides over the joints on a
- * straight crest, this row follows the lobes down — each tooth stands on
- * whatever is under it, a lobe or its ring — because a grown thing follows
+ * straight crest, this row follows the back down — each tooth stands on
+ * whatever is under it, the body or a ring of it — because a grown thing follows
  * the body it grew on. Returns each tooth's point, for the pick to aim at.
  */
 export function fileRidge(root, ridge, opts) {
@@ -5888,7 +5113,7 @@ export function fileRidge(root, ridge, opts) {
  * claw's `tip` just clear of its teeth — and the stems are `spar`s between
  * them in `[root, tip]` radius, the knuckles squashed orbs of `knuckle` ink
  * at `joints`' radii, and the claw a cone of `claw` ink `claw.r` at the
- * wrist drawn to a point at the tip: `foldedLimbs`' idiom stood up. The one
+ * wrist drawn to a point at the tip. The one
  * limb on the hull that is raised, and raised is the state it is built in
  * (docs/models-plan.md §3.5).
  */
@@ -5920,16 +5145,17 @@ export function plectrumStem(root, { knuckle, stem, claw: clawMat }, opts) {
 }
 
 /**
- * Thorns on a back, `back_thorn_${i}` each: `rimThorns`' tapered stem
+ * Thorns on a back, `back_thorn_${i}` each: a tapered stem
  * (`taperedStem`) rooted `sink` inside the crown `crown(x, z)` finds at its
  * station, standing up from it raked `rake` forward (negative is forward,
- * as `rimThorns` and the Directorate's `dorsalSpines` take it) and curling
+ * as the Directorate's `dorsalSpines` take it) and curling
  * as it goes — each thorn's `curl` is `[forward, outboard]`, fractions of
  * its length the tip is carried off the straight line, outboard being the
- * side of the keel its `z` names. The navy's tell on a back the Thurible's
- * rack left bare: a thorn that thins and bends where the Directorate's spine
- * is straight and black. `thorns` is `[{ x, z, length, curl }]`, each at its
- * own signed z (port −z, #642); a mirrored pair is refused.
+ * side of the keel its `z` names. The navy's tell on a back: a thorn that
+ * thins and bends where the Directorate's spine is straight and black. The
+ * Lure's three stand along its pod and the Thurible's six down its seed.
+ * `thorns` is `[{ x, z, length, curl }]`, each at its own signed z (port
+ * −z, #642); a mirrored pair is refused.
  */
 export function backThorns(root, ridge, opts) {
   const {
@@ -5968,8 +5194,9 @@ export function backThorns(root, ridge, opts) {
 
 /* --------------------------------------------------------------------------
  * The silhouette law's vocabulary (#2028, off #2023): one smooth body, a
- * leaf on a stalk, a pad on a petiole, a fluke lying flat, growth layers
- * inside an outline, a tail whip, and a mast standing on the back.
+ * leaf on a stalk, a pad on a petiole, a beaded pod on a petiole, a fluke
+ * lying flat, growth layers inside an outline, a tail whip, and a mast
+ * standing on the back.
  *
  * docs/factions.md "The Commune: one smooth body, and what trails from it"
  * is the brief, and tools/hull-models/plans.mjs the measure. The Light
@@ -5982,8 +5209,12 @@ export function backThorns(root, ridge, opts) {
  * abyssal-submersible-pelagia.mjs, bower.mjs), with the Sower, a leaf
  * already, given its accent (hulls/sower.mjs, `fins` `grown`), and the
  * Chorister and the Acolyte the two after those
- * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs). X-long in the kit's frame, metres, yawing nothing: nothing here
- * answers to a binary. Three things the measure asks of a part built here,
+ * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs), and the Lure and the
+ * Thurible the last two (hulls/lure-pelagia.mjs, thurible-pelagia.mjs):
+ * fifteen of the navy's twenty hulls read in the law's bands, and the
+ * measure still names the Weaver, the Blight, the Reed, the Rootstock and
+ * the Runner, which #2028 did not redraw. X-long in the kit's frame,
+ * metres, yawing nothing: nothing here answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
  *
  * - **A stalk is thinner than 3 % of the hull's length**, bevel included.
@@ -6346,13 +5577,13 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * (hulls/chorister-pelagia.mjs).
  *
  * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
- * `stalkedLeaf`: the mirror of all nine hulls that draw a leaf, on
+ * `stalkedLeaf`: the mirror of all ten hulls that draw a leaf, on
  * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
  * 0.85. As #2028 left them on 4 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
- * Spinner at 0.909, the Verger at 0.915, the Chorister at 0.926, the
- * Corvette at 0.939, the Drifter at 0.943, the Cruiser at 0.955 and the
- * Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
+ * Spinner at 0.909, the Verger at 0.915, the Lure at 0.925, the Chorister
+ * at 0.926, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
+ * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
  * read 0.952.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
@@ -6639,6 +5870,107 @@ export function padPair(root, mats, opts) {
       bud: knee && { ...knee, at: budAt[side] },
     })
   );
+}
+
+/**
+ * A beaded pod's profile along its own axis, `[x, r]` stern first with the
+ * head at x = 0: `cells` swellings, each a round `cell` across, their
+ * centres `pitch` apart, joined by a web `web` across where two rounds
+ * would otherwise pinch to nothing, and the last drawn out `beak` metres
+ * past its own round to a point. The margin between two cells is a
+ * scallop `(cell − web) / 2` deep a side and never a cut: one skin over
+ * what it carries, as a seed pod's is over its seeds. Returns
+ * `{ profile, length, centres }`, `centres` the cells' own stations, head
+ * first.
+ */
+export function beadedProfile({ cells, pitch, cell, web, beak }) {
+  const R = cell / 2;
+  if (!(web > 0 && web < cell)) throw new Error('beadedProfile: a web is narrower than its cells');
+  const k = Math.sqrt(1 - (web / cell) ** 2);
+  if (!(pitch > 2 * k * R))
+    throw new Error('beadedProfile: cells this close have no web between them');
+  const centres = Array.from({ length: cells }, (_, i) => R + i * pitch);
+  const round = (c, d) => [c + d, Math.sqrt(Math.max(0, R * R - d * d))];
+  const along = [];
+  centres.forEach((c, i) => {
+    if (i === 0) for (const f of [-1, -0.88]) along.push(round(c, f * R));
+    for (const f of [-1, -0.5, 0, 0.5, 1]) along.push(round(c, f * k * R));
+  });
+  const from = centres[cells - 1] + k * R;
+  const length = centres[cells - 1] + R + beak;
+  for (const u of [0.35, 0.7, 1])
+    along.push([from + u * (length - from), (web / 2) * (1 - u) ** 1.2]);
+  return {
+    profile: along.map(([t, r]) => [-t, r]).reverse(),
+    length,
+    centres: centres.map((c) => -c),
+  };
+}
+
+/**
+ * A beaded pod on a petiole — what the Commune grows where a kind's plan
+ * lets a rack of cells into a back: the cells carried in a seed pod off
+ * each flank, one skin swollen over each and scalloped between them
+ * (`beadedProfile`), drawn to a beak astern. One part, `<name>`, in one
+ * buffer (`mergeGeometries`, as `fileRidge` is one organ): a lathe of the
+ * profile along the keel's own axis from `head`, `[x, y, z]`, pressed to
+ * `squash` of its beam in height, and its petiole, a tube `stalk.width`
+ * across swept from `root`, a station inside the flank, to `stalk.into`
+ * metres inside the head. The petiole's midline is a quadratic curve that
+ * leaves the flank `stalk.square` of the way to square off the keel and
+ * arrives running straight aft, as `stalkedPad`'s does.
+ *
+ * It is one part so that the beads are a margin and not a rank: "No rank
+ * of three or more small parts runs along a flank" (docs/factions.md, the
+ * Commune's third rule) is a rule about parts, and a pod of four cells is
+ * one large part with three scallops in it. The measure cannot read a
+ * merged buffer's facets (facets.mjs `ringsOf`), so the lathe is cut on
+ * the rule here, for its fullest radius as pressed, and the tube at its
+ * own.
+ *
+ * `stalk.width` is the petiole as the chart reads it, and so what the
+ * measure strips (the section's header says how thin one has to be).
+ * Unyawed: the pod's after end is on the station `head` and the profile
+ * name, to the millimetre. Returns `{ back, half, centres, end }`:
+ * `back(x, z)` the pod's own back as a height, on its facets as cut
+ * (`latheBack`) and `-Infinity` off it, `half(x)` its half-beam at a
+ * station, `centres` the cells' stations and `end` the beak's point —
+ * what a cup seated on a cell asks.
+ */
+export function beadedPod(root, skin, opts) {
+  const {
+    name,
+    root: [x0, y0, z0],
+    head: [hx, hy, hz],
+    squash = 0.6,
+    stalk,
+    cut: rule = METRE,
+    ...beads
+  } = opts;
+  noCount(name, opts, 'facets');
+  const { width, square = 0.6, into = 1.5, steps = 12 } = stalk;
+  const own = beadedProfile(beads);
+  const profile = own.profile.map(([x, r]) => [hx + x, r]);
+  const scale = [1, squash, 1];
+  const n = rule.lathe(profile, { scale });
+  const pod = loft(profile, n);
+  pod.scale(...scale);
+  pod.translate(0, hy, hz);
+  const curve = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(x0, y0, z0),
+    new THREE.Vector3(x0 + (hx - x0) * (1 - square), (y0 + hy) / 2, hz),
+    new THREE.Vector3(hx - into, hy, hz)
+  );
+  const r = width / 2;
+  const petiole = new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false);
+  add(root, name, mergeGeometries([pod, petiole]), skin);
+  const half = (x) => (x > hx || x < hx - own.length ? 0 : radiusAt(profile, x));
+  return {
+    back: (x, z) => hy + latheBack(half(x), squash, n, z - hz),
+    half,
+    centres: own.centres.map((c) => hx + c),
+    end: [hx - own.length, hy, hz],
+  };
 }
 
 /**

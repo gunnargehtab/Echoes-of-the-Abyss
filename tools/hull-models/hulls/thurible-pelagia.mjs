@@ -1,212 +1,306 @@
 /**
- * The Thurible, the Commune's — 105 m (docs/units.md, "The ordnance
- * hulls"; the Thurible block of docs/asset-prompts-3d.md Block 3, which
- * pairs the kind with the Directorate and, on the Chorister's rule, lets
- * each navy field it in its own shape language, read with the Pelagia
- * FACTION block; #1440, as the Acolyte's variants were in #1439).
- *
- * The block is quoted below as it stood when this file was built, and "the
- * Directorate's" throughout is the model hulls/thurible.mjs wrote then.
- * #2027 redrew that block and that model to docs/factions.md's silhouette
- * law — segments, claws and a limb rank are the Directorate's own rule —
- * and this variant keeps the plan it was given; `2db6cd798` has both as
- * they were.
+ * The Thurible, the Commune's — the censer, 105 m (docs/units.md, "The
+ * siege hulls"; the Thurible block of docs/asset-prompts-3d.md Block 3,
+ * read with the Commune's FACTION block and docs/factions.md "Silhouette
+ * law").
  *
  * "The censer, 105 m — a PR-3 hull that bombs upward, depth charges fused
- * above itself into water the Listening does not own, and a modest gun so
- * it is not helpless between racks (SIG 16 idle, 28 cruise; 85 at every
- * detonation, and that is the charge's, a band above; a 45-damage gun at
- * 500 m; 620 hull; 42 m/s; 300 nodules and 40 Biomass). A horseshoe crab:
- * a rostrum, then a broad domed carapace forward that steps down sharply
- * at its trailing edge to a narrow jointed abdomen and a telson, so the
- * plan is a shield over a tail; the charge rack let into the shield's back
- * as open-topped cells in two ranks, each a round well with a hinged lid,
+ * above itself (SIG 16 idle, 28 cruise; 85 at every detonation, and that
+ * is the charge's; a 45-damage gun at 500 m). A horseshoe crab,
+ * segmented: a rostrum on the keel with a claw reaching ahead of the head
+ * either side of it, starboard heavier; a broad domed head shield, the
+ * widest plate, two unequal eyes on its shoulders, and five shell plates
+ * behind it drawn down to a telson spike, so the plan is a shield
+ * tapering to a tail by scallops; the charge rack let into the back as
+ * open-topped cells in two ranks, each a round well with a hinged lid,
  * the lids standing open upward because up is the way this hull fires — a
- * rack, not a tube, and no muzzle faces forward; one small spine-gun off
- * the centreline ahead of the rack, spines off the shield's rim at
- * different stations each side, folded walking limbs, a ribbed pressure
- * keel under all of it. Dim: rows of photophores along the shield's rim
- * and down the abdomen in a pattern that repeats on neither side, the
- * cells dark; nothing on the hull flares when it fires, because the light
- * and the 85 are the charge's, above it." — said the Commune's way: six
- * lobes down the keel, four small ones the tail and two great ones the
- * shield, each a squashed orb of chitin with a growth ring of ridge grown
- * round it — the aft shield's thickened into a flared husk rim at its
- * trailing edge — each leaning its own way off the keel line; a rostrum of
- * ridge drawn to a point and a tail of chitin drawn to one astern; the
- * rack as seven cups grown into the shield's back, each a sphincter of
- * ridge round a dark chitin floor with a leaf of membrane standing open
- * from a knuckle on its aft lip; a thorn of ridge off the rim at four
- * stations, thinning and curling as it goes; eight limbs of knuckle and
- * stem folded under the shield to a claw; a ridge spindle keel under the
- * belly with seven growth rings along it; and fifteen photophore buds
- * along the shield's rim and down the tail, which is the whole resting
- * light of a hull that idles at SIG 16.
+ * rack, not a tube, and no cell faces forward; one small spine-gun off the
+ * centreline ahead of the rack, laid forward, a spine on the crest of
+ * each plate leaning to port and to starboard by turns, spines off the
+ * rims of the last two plates, a rank of walking limbs down each flank, a
+ * ribbed pressure keel under all of it. Dim: rows of photophores on the
+ * plates' flanks near their rims in a pattern that repeats on neither
+ * side, the cells dark; nothing on the hull flares when it fires, because
+ * the light and the 85 are the charge's, above it." — said the Commune's
+ * way: "in plan, one smooth body … a few large fins or leaves trailing
+ * aft with open water between them and the body; no bristled edge;
+ * symmetric as a fish is, paired fins at one station with one of the pair
+ * the larger."
  *
- * BUILT, not ported: there is no approved binary, so every number here is a
- * decision (docs/models-plan.md §3.1). Drawn metre-true at 105 m, the
- * rostrum's point at +52.5 and the tail's at −52.5, nothing to rescale, as
- * hulls/thurible.mjs is. The decisions that file took for the kind are
- * kept and translated, not retaken:
+ * The block is written for the Directorate, whose hull it pairs with
+ * (#2027 redrew it to that navy's rule), and the paragraph after it hands
+ * the plan to each navy in its own shape language. The law says what the
+ * Commune makes of three of its nouns (docs/factions.md "The Commune"):
+ * "Where a Block 3 kind asks for segments, the Commune draws them as
+ * growth rings inside a smooth outline, in value, not in the outline";
+ * "Where a shared kind's plan gives limbs, as the Chorister's folded
+ * walking limbs, the Commune grows them as one pair of fins"; and "No
+ * rank of three or more small parts runs along a flank", which is the
+ * rim spines.
  *
- * - **Six lobes at the Directorate's six stations and radii.** The tail at
- *   −40, −32, −23 and −13 (6 to 8 m half-length, 3 to 4.8 tall, 6.5 to 11
- *   across), the aft shield lobe at +2 (15 long, 9 tall, 25 across) and
- *   the fore at +19 (25, 10.5, 27): the same plan, so the shield ends at
- *   −13 and the tail behind it is 11 m of half-beam where the shield was
- *   25 — the step. Where the Directorate draws a lip on each plate this
- *   navy grows a ring: the tail rings about 0.6 of a half-length abaft
- *   each centre (x −43.6, −36, −27.5, −18) and the fore shield's at +36,
- *   ahead of every cell and 2.3 m under the gun's barrel.
- * - **The shield's trailing corners, carried.** The Directorate flares its
- *   aft plate's lip to 23 m of half-beam at x −9 where the plate has drawn
- *   in to 16.5 — "the corners a horseshoe crab's has at its trailing
- *   edge" — and a first cut here drew a 14 m ring there and lost them
- *   (the reviewer's top-down read 16.5/17.3 at x −9 against the
- *   Directorate's 21.9/21.8). So the aft shield lobe grows no ring but a
- *   husk rim in its place (`cohortLobes` `rim`, written for this hull):
- *   `lobe_rim_4`, an orb of ridge 5.4 m long, 14.4 tall and 46 across at
- *   x −9.25, lifted 0.5 m, the Directorate's own lip orb said in ridge —
- *   x −11.95 to −6.55, z ±23 on the lobe's lean, its crown 1.75 m over the
- *   lobe's at its station and its belly 0.75 under. The plan now reads
- *   21.8/22.7 m of half-beam at x −9, 21.3/22.2 at −10, 17.3/18.2 at −11,
- *   where the Directorate's reads 21.9, 21.4 and 17.2, and 11 at −12
- *   behind it: the step.
- * - **Seven cups, two ranks, the Directorate's stations.** Starboard four
- *   at z +6.5 at x 24, 14, 4 and −6; port three at z −7.5 at 19, 9 and −1,
- *   half a pitch aft, so no cup answers another across the keel
- *   (`chargeCups` refuses one that does). Each a 5.6 m well as the kind's
- *   is, its cup standing 2.4 m proud of the ideal crown and sunk 1.73 into
- *   it — one foot for the rank, sunk by what the steepest station needs:
- *   the aftmost starboard cup at −6 drops 1.13 m from its centre to the
- *   downhill side of its foot, plus 0.6 for the facet's sag (a first cut
- *   sank every cup 1.2 and that one's aft foot stood 0.16–0.35 m off its
- *   facet; now every foot is 0.32 to 2.4 m under the facet on every
- *   bearing) — swelling to 6.6 m across 0.9 under the lip; a chitin lens
- *   1.3 m down the bore, its crest 1.37 m above the crown at the cell's
- *   centre (the Directorate's reason: a floor under a dome's crown shows
- *   the dome through it; the s3 bore's wall stands at 8.39 against a crown
- *   of 7.94 uphill); a leaf lid 5.9 m long and 5.3 across hinged on a ridge
- *   knuckle at the aft lip, standing 77° open forward and up, so the
- *   forward cup's lid reaches y 18.3 where the Directorate's reaches 17.9.
- *   From above each is a ring, a dark bore and a sliver of leaf behind it.
- * - **The gun at +31 to +39, 5.5 m to port.** `spine_gun_node`, a knuckle
- *   of ridge 2.4 m across sunk in the shell at (31, 9.2, −5.5), and the
- *   spike from it to the point at +39, horizontal at y 9.2, 3.4 m clear of
- *   the nose slope at the muzzle — the Chorister's spike with the joint it
- *   grew from.
- * - **Four thorns at the four rim stations.** Starboard at +30 (8 m) and
- *   +4 (9), port at +24 (9) and −8 (8), rooted 0.8 m into the flank at
- *   y 1, canted 1.05 outboard and raked 0.25 forward as the kind's spines
- *   are, each a stem that thins from 0.9 m to 0.12 and curls its own way
- *   (`rimThorns`): the s0 tip at (32.6, 4.0, 31.5), the p0 at (27.2, 4.7,
- *   −33.4), which is the hull's beam, 65.1 m to the Directorate's 65.9; the
- *   p1 thorn at −8 roots in the husk rim, the flank there.
- * - **Four limbs a side, folded under the shield** — at y −6, where the
- *   shell is 16.3 m of half-beam at the first station and 21.7 at the
- *   second (`lobeFlank`), four a side as the kind has them; where the two
- *   ranks stand is decided below. Each a hip knuckle half a metre in the
- *   skin, a femur 6 m out and 1 down to a knee knuckle, a tibia folded 5.5
- *   forward, 1 in and 1.2 down, a claw 1.8 m on: the s0 knee stands 0.4 m
- *   past the rim at x 33 and its claw reaches (40.2, −8.6, 21.3); the
- *   p0 knee 0.2 m past the rim and its claw (35.2, −8.7, −23.3). Dark.
- * - **The keel, ribbed.** A ridge spindle from +25 to −39 that follows the
- *   belly (`grownKeel`, the Verger's), 3.2 m across and 5 deep at the
- *   waist, its back 1.2 m inside the shield's skin and 0.8 inside the
- *   tail's, so it hangs 2.2 m under the shield's belly at x 20 and 3.4 m
- *   under the tail's at −20; seven growth rings along it from +20 to −34,
- *   0.3 m proud (`rings`, written for this hull). The hull's lowest point
- *   is the second ring at −13.6, the Directorate's −10.9.
- * - **Fifteen buds at the Directorate's fifteen stations.** Shield:
- *   starboard five from +34 at 8 m, port four from +30 at 9; tail:
- *   starboard four from −14 at 9, port two from −16 at 18; each at 0.84 of
- *   the rim's half-beam on the shield and 0.7 on the tail, dropped from
- *   the ideal crown onto the lobe facet under it, 0.2 m in, and tilted
- *   with it (`rimBuds`, kit.mjs `seat`). Buds 1.9 m across and 1.05 tall
- *   on the shield, 1.6 by 0.88 on the tail — the two scales again. No two
- *   opposite; every rank keeps clear of the rings, the thorns and the cups
- *   (the nearest, the s1 bud at +26 and the s0 thorn at +30, 0.4 m apart
- *   in plan and 4.6 m apart in the water). Nothing else is lit: not the cups (§3.2 rule 4), not the
- *   gun, not the keel, nothing astern.
+ * Accent: the starboard charge pod, `charge_pod_s` — a fourth cell, 5.9 m longer than the port pod of three.
  *
- * What the block does not say, decided here:
+ * Rebuilt to the silhouette law (#2028, off #2023). Until then this file
+ * was the Directorate's plan said in grown things (#1440): six lobes in a
+ * row, a rostrum cone, a tail cone, four thorns off the rim, eight folded
+ * limbs, and the rack as seven cups on the shield's back. The law's
+ * measure read no accent on it, two parts a side standing clear, its
+ * nearest plan the Consortium's Thurible at 0.84 and its nearest Commune
+ * kin the Sower at 0.80. The block did not move; every number below is a
+ * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. BUILT, not
+ * ported. Metre-true at 105 m along +X, the hull axis at y = 0: the
+ * body's own points are the bow at +52.5 and the stern at −52.5, 62.2 m
+ * across the pods' outer margins and 24.17 m from the keel's lowest ring
+ * to the highest thorn's point. 65 parts, 5,206 triangles, four
+ * materials: `chitin_hull`, `growth_ridge`, `algae_membrane` and
+ * `bio_light`.
  *
- * - **The port limbs stand half a pitch aft of the starboard.** Starboard
- *   at the Directorate's 33, 23, 13 and 3; port at 28, 18, 8 and −2. The
- *   kind's limbs are a matched rank each side — "the one place the navy
- *   allows a pair", the Directorate's header says — and this navy's
- *   FACTION block is asymmetric by rule: `foldedLimbs` refuses a mirrored
- *   hip as every limb builder in the module does. So the one pair the kind
- *   allowed is the one station set this file moves, by the offset the
- *   port cell rank already carries.
- * - **The shield is two husks, not a leaf.** The Sower spreads its beam as
- *   a leaf; a domed carapace that carries wells on its back is a seed
- *   husk, and the Chorister's and Acolyte's lobe-and-ring series at this
- *   scale is the family resemblance the navy's hulls share. Sixteen facets
- *   round on a 27 m radius is a 10.6 m chord, the rule's ceiling.
- * - **The lids are membrane.** The one teal on the hull: the Directorate's
- *   lids are the gun's steel, machinery let into a shell, and this navy's
- *   lid is grown — the bract a seed left, the Carrier's sheaths. Unlit,
- *   because the cells are dark; the brightest unlit thing on the hull by
- *   value, as the Verger's dome is.
- * - **The lean.** The lobes lean off the keel line 0.4 m to port, 0.5 to
- *   starboard, 0.3 to port, 0.4 to starboard, 0.5 to port, 0.6 to
- *   starboard from the stern, the Chorister's own asymmetry at the kind's
- *   scale; the rostrum and the tail cone each follow their own lobe's
- *   line. A pixel at the chart's 2 px/m.
- * - **No dorsal leaf, no vanes, no dome.** The block names nothing else on
- *   the back and the back is a rack.
- * - **The light burns at 0.3**, the Acolyte's figure: `bio_light` at 1 is
- *   0.62 of white and the Directorate's `biolight_crimson` at 1, which its
- *   marks burn at, is 0.17, so 0.3 — 0.18 of white — is level with a
- *   Directorate mark a pixel at a time in the conn view (rosterModels.ts
- *   `recolor`).
+ * Every figure here was read off the built file on 4 December 2026, after
+ * the last change to its geometry: a part's box from its vertices in the
+ * model's frame; a beam, a margin or a stretch of open water by rays down
+ * through the part, every 0.25 m of the length for the body and every
+ * 0.1 m for a pod; a height over the back by a ray down onto the body or
+ * the pod; a petiole square to its own run.
  *
- * THE LIGHT, measured (`lightAudit`, printed by `exportGlb`): fifteen lit
- * parts, 23.5 m² facing up — the shield's nine at 1.69 to 1.88 m² each on
- * their facets, the tail's six at 1.19 to 1.31 — on a plan of 12,836 mask
- * pixels at 2 px/m, some 3,210 m²; the Directorate's fifteen show 23.9 on
- * 3,140. Nothing hidden, nothing floating: every bud's gap is 0. The bake
- * at E(16) = 1.41 reads raw E = 3.70 and dims by ×0.381 (the Directorate's
- * reads 6.26 and ×0.224): twenty-four times clear of the ×1/64 floor the
- * quiet end must not touch (§3.2) and nowhere near the ×64 ceiling.
- * Intake at 105 m: scale ×1.000, length on X, 111 meshes, four materials
- * (`chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_light`), 5,510
- * triangles, no warning.
+ * WHAT IT IS, from the bow:
  *
- * CONTACTS (`contacts.mjs`): 152 pairs meet, every one a mount — each
- * ring on its lobe, the husk rim in lobe_4 and lobe_3; each lobe on the
- * next (and lobe_3 on lobe_5, a metre of overlap inside lobe_4); the
- * rostrum's base in the fore lobe and the tail's in the aft; each thorn's
- * root in its lobe, the p1's in the rim; each hip and the root
- * of each femur in its lobe, each femur in its hip and its knee, each
- * tibia in its knee and its femur's tip, each claw on its tibia; the gun's
- * knuckle in the shell and the spike in it; each cup in its lobe, its
- * floor and its node in the cup, its lid on the node (the s3 cup in the
- * rim as well as lobe_4); the keel in all six lobes and the rim, and
- * through the four tail rings — ridge into ridge: the rings' proud part
- * crosses the keel line at y −3.16, −3.58, −3.97 and −5.19, outside the
- * skin, and the keel's back there, −2.6 to −4.6, cuts it — and its seven
- * rings on it; each bud on its lobe. No bud meets a thorn, a cup, a ring
- * or the rim (the nearest, bud_tail_s0, 1.9 m from the rim). The lowest point is keel_ring_1 at −13.6 (a hull the view does
- * not stand).
+ * - **One body, the shield and its tail**: a lathe through eleven knots
+ *   faired on a monotone cubic (`fairedProfile`), pressed to 0.4 of its
+ *   beam in height, 105 m from point to point and closed at both, 44.0 m
+ *   across and 17.6 m deep where it is fullest at x = +16. The rostrum is
+ *   its own bow, 11.7 m across at x = +48.5. Its after edge draws in from
+ *   33.2 m across at x = −4 to 17.0 m at −11 and 3.4 m at −14, and from
+ *   there the telson runs to the stern, 2.7 m across at x = −20, 1.8 m at
+ *   −36.5 and 0.9 m at −45, and 1.4 to 0.7 m deep. No part is set on
+ *   either end.
+ * - **The spine-gun**, `spine_gun_node` and `spine_gun`: a knuckle of
+ *   ridge 1.9 m across sunk in the head shield at x = +31, 5.5 m to port
+ *   of the keel line, and a spike 8 m long and 1.1 m across its butt
+ *   laid forward and level from it, its point at x = +39, 2.24 m over
+ *   the back (`spineGun`).
+ * - **Two eyes**, `eye_s` and `eye_p`: buds of ridge on the head
+ *   shield's shoulders at one station, x = +30.9, 9.55 m off the keel
+ *   either side, 3.2 m across to starboard and 2.0 m to port, standing
+ *   1.0 and 0.7 m over the back. Their outer edges are 11.2 and 10.6 m
+ *   off the keel where the body is 19.1 m: inside the outline.
+ * - **Six thorns**, `back_thorn_0..5`: one on the crown of the head
+ *   shield and of each plate behind it, rooted at x = +22, +11.2, +5.4,
+ *   −0.6, −6.3 and −11.2, raked forward and curled to starboard and to
+ *   port by turns, their points 4.6, 4.0, 3.6, 3.2, 2.7 and 1.9 m over
+ *   the back and 0.8 to 1.7 m off the keel (`backThorns`).
+ * - **Five growth rings** round the body at x = +14, +8.5, +2.5, −3.5
+ *   and −9, which make the head shield and the five plates behind it.
+ *   Ridges 1.4 to 2.0 m long, let 0.16 to 0.17 m inside the skin at the
+ *   beam so the outline from above is the body's own, and pressed less
+ *   than the body so they stand 0.30 to 0.63 m over the back and as much
+ *   under the keel (`growthRings`).
+ * - **The keel**, `keel` and `keel_ring_0..5`: a ridge spindle under the
+ *   belly from x = +30 to −11 that follows it, 3.1 m across, its
+ *   underside 2.1 to 2.2 m under the belly amidships, with six growth
+ *   rings along it, the lowest at y = −11.21 (`grownKeel`).
+ * - **One pair of charge pods at one station** (`beadedPod`): each a
+ *   seed pod on a petiole, one part. The petiole is a tube 2.6 m through
+ *   that leaves the flank at x = +6, its root 1.7 m inside the skin and
+ *   0.6 m over the axis, runs out and aft and enters the pod's head at
+ *   x = −3, 27 m off the keel and 1.2 m over the axis. The pod runs
+ *   straight aft from there, pressed to 0.6 of its beam in height.
+ *   `charge_pod_s` has four cells, 8.0 m across at x = −7, −13.5, −20
+ *   and −26.5, drawn in to 4.72 m between each two and to a beak's point
+ *   at x = −35.5: 32.5 m from head to point, its outer margin 31.0 m off
+ *   the keel. `charge_pod_p` has three, 8.4 m across at x = −7.2, −14.4
+ *   and −21.6, drawn in to 4.88 m between and to its point at x = −29.6:
+ *   26.6 m, its outer margin 31.2 m off the keel.
+ * - **The rack**, seven cells: `cell_s0..3` and `cell_p0..2`, each
+ *   `_cup`, `_floor`, `_node` and `_lid` (`chargeCups`). A cup of ridge
+ *   on the crown of each cell, 5.25 m across its swell, its lip 1.31 m
+ *   over the pod; a floor of chitin 0.77 m under the lip; a knuckle on
+ *   the after lip; and a lid of membrane 4.0 m across hinged on it and
+ *   standing open 1.35 rad, forward and upward, its edge 3.84 m over
+ *   the lip. A rack and not a tube: no cell has a muzzle and none faces
+ *   forward.
+ * - **Twelve photophores**, below.
  *
- * FACETS (#919; pelagia.mjs `cut`): every round part is asked of the rule
- * and `facets.mjs --parts` names none — the lobes sixteen round by eight
- * down at 6.5–27 m, the husk rim sixteen by eight, the rings sixteen; the rostrum fourteen at 3.4 m,
- * the tail cone ten at 2.4; the cups fourteen a turn at 3.3 m, their floors
- * eight by six, their nodes five by three; the thorns five; the knuckles
- * five by three, the stems and claws five; the keel ten, its rings nine;
- * the buds five by three. PANELS: the median unlit part from above is
- * 2.61 m on a side over sixty-five, inside the navy's 1.5–5 m band for a
- * hull. 111 parts, 5,510 triangles. TRIM: none laid, as the Chorister's,
- * Verger's and Acolyte's Commune variants lay none.
+ * LARGE PARTS (docs/factions.md: "At most four fins, leaves or fronds
+ * are large, each at least 15 % of the length"): two, the charge pods,
+ * 32.5 and 26.6 m from head to point, 31.0 and 25.3 % of 105 m, and 42.6
+ * and 36.7 m with their petioles. Each tapers to a point, has its point
+ * 41.5 and 35.6 m aft of its root, and leaves open water between itself
+ * and the body: rays down find 7.7 m between the body's edge and a pod's
+ * inboard margin at x = −4, 11.5 to 11.9 m at −9, and 21 m and more to
+ * the tail from x = −14 aft.
  *
- * `chargeCups`, `rimThorns`, `foldedLimbs`, `spineGun`, `rimBuds`,
- * `lobeCrown`, `cohortLobes`' `rim` and `grownKeel`'s `rings` were
- * written for this hull
- * (factions/pelagia.mjs, the Thurible section) and run here for the first
- * time.
+ * THE TELSON IS THE BODY'S OWN LATHE, and not a third large part. It is
+ * the part `pod_body`, one lathe with the shield, on the keel line, and
+ * the second rule "binds fins, leaves and fronds". Measured as the
+ * measure would take it: the body is under 3.15 m across, the 3 % of
+ * the length the measure strips as too thin to be body, from x = −15.9
+ * to the stern, 36.6 m and 34.9 % of the length, and plans.mjs reads the
+ * body's own span as x = −17.4 to +52.1. So the chart reads it as a
+ * spine astern of the shield, as the block's "telson spike" is. Counted
+ * as a part all the same, the hull would carry three large parts, and
+ * the rule's ceiling is four.
+ *
+ * THE BEADING, against the third rule: "No bristled edge. No rank of
+ * three or more small parts runs along a flank." Four cells in a row off
+ * a flank would be that rank if they were four parts. They are one: each
+ * pod is one part in one buffer, one skin swollen over what it carries,
+ * and what the outline shows is that part's margin. The parts a cell
+ * does add, its cup, floor, knuckle and lid, stand inside the pod's own
+ * edge from above, a cup 5.25 m across on a cell 8.0 m across. So the
+ * rank off each flank has one member, and it is a large part, which the
+ * second rule allows four of. plans.mjs counts the same way: one part a
+ * side standing 4 m clear, where its bristle band wants three or more
+ * for a Directorate hull; a pod stays one piece to it because its web is
+ * 4.7 m, over the 3.15 m it strips. For the margin itself the law gives
+ * two numbers, both written for a body: "a notch 10 to 35 % deep is a
+ * Directorate segment join", and buds on a stem pinch "40 % deep or
+ * more". Each pod is drawn to the second: its pinches are 4.72 m of
+ * 7.98, 41 %, and 4.88 m of 8.38, 42 %. The 2D study drew them at 6.4 m
+ * of 8, a 20 % scallop, which is inside the band the law gives the
+ * Directorate, and the build moved off it.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs thurible-pelagia` read
+ * the baked map on 4 December 2026: mirror 0.95; fill 0.41; no waist; no
+ * forked reach; one part a side standing 4 m clear, 25.5 m to port and
+ * 30.1 m to starboard; nearest plan the Commune's Abyssal Submersible at
+ * 0.755, its nearest kin, under the 0.85 at which two kinds read as one.
+ * The nearest of another navy's is the Consortium's Thurible at 0.640,
+ * 0.115 under it. What the measure asks of the shape is in pelagia.mjs,
+ * over the builders: a stalk under 3.15 m here, and the two petioles
+ * read 2.46 m square to their own run.
+ *
+ * Sliced by hand over all of the length, rays down on `pod_body` every
+ * 0.25 m: the beam only rises from the stern to x = +16 and only falls
+ * from there to the bow, and no station of 420 reverses by a centimetre.
+ * The measure's own body keeps a stub of each petiole where it leaves
+ * the flank and reads 43.0 m across at x = +5.1 to +5.9 and 41.75 m at
+ * +6.9, wider again forward of that: a dip of 1.25 m, 3 % of the bulge
+ * beside it, where a notch the law names starts at 10 % and the measure
+ * counts one at 4.4 m. It is the one column in the body's span that
+ * stands 0.5 m under both sides.
+ *
+ * THE ABYSSAL SUBMERSIBLE AND THE SOWER. This hull's nearest plan is the
+ * Commune's Abyssal Submersible at 0.755, then the Cruiser at 0.629 and
+ * the Sower at 0.611. The Submersible's own nearest is still the Cruiser
+ * at 0.797, with this hull second. The two are told apart by what trails
+ * from them: the Submersible carries a pair of flippers and this hull a
+ * pair of beaded pods 27 m off the keel and a tail 38 m long. The Sower
+ * is the hull the old plan crowded. Before, its nearest plans were the
+ * Bower at 0.808 and this hull at 0.804, then the Consortium's Thurible
+ * at 0.781. After, they are the Bower at 0.808 and the Harvester at
+ * 0.709, and this hull reads 0.611 to it; the Consortium's Thurible is
+ * unchanged at 0.781, and so is the Sower's margin, 0.027. No two
+ * Commune kinds read over 0.85 on the table of 74: the highest are the
+ * Harvester, the Bower and the Sower at 0.81.
+ *
+ * 2D STUDY. The plan was drawn in 2D and read against the live roster
+ * before a part was built. It predicted mirror 0.940, the Abyssal
+ * Submersible at 0.755 and the Consortium's Thurible at 0.635, 0.120
+ * apart, 64.0 m across; the bake reads 0.953, 0.755 and 0.640, 0.115
+ * apart, 62.2 m across. Four things are not the study's: the pinches,
+ * above; the port pod's own pitch, cell and beak, 7.2, 8.4 and 3.8 m
+ * where the study gave both pods 6.5, 8 and 5, so that its cells fall
+ * out of step with the starboard's; the pods lie along the keel where
+ * the study splayed them 0.05 rad, since nothing in this section is
+ * yawed; and the petioles are 2.6 m where it drew 2.8.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **The segments are rings.** Five rings make the head shield and five
+ *   plates in value, and none in the outline. The block's "tapering to a
+ *   tail by scallops" is the Directorate's outline; this one is a shield
+ *   and its tail.
+ * - **The rostrum and the telson are the body's points.**
+ * - **No claws.** The second rule's large parts trail aft, each tip
+ *   abaft its root. The block's pair reaching ahead of the head is the
+ *   Directorate's reach, which is that navy's rule.
+ * - **The rack is in the pods, and the pods are the limbs.** "A rank of
+ *   walking limbs down each flank", grown as the law grows them, is one
+ *   pair; a rank of rim spines is no part the law allows; and seven cups
+ *   on a bare back left the plan a shield with nothing trailing. So the
+ *   one pair the law allows carries the cells: "open-topped cells in two
+ *   ranks", a rank a pod, four to starboard and three to port as main's
+ *   two ranks were. A censer hangs from what carries it.
+ * - **One of the pair is the larger by a cell.** The starboard pod is
+ *   5.9 m longer from head to point, 2.9 px at the floor, which is the
+ *   accent. The port pod is not the starboard's mirror less a cell: its
+ *   cells are 8.4 m at a pitch of 7.2 m and its beak 3.8 m, so its three
+ *   cells stand 0.2, 0.9 and 1.6 m abaft the starboard's first three, a
+ *   pod grown at its own pitch (`chargeCups` refuses a mirrored pair).
+ * - **The spine-gun is to port and the thorns start to starboard**; the
+ *   block gives "off the centreline" and "by turns".
+ * - **What went.** The six lobes, their five rings and the husk rim;
+ *   `rostrum` and `stem_tail`, the two cones; the four rim thorns; the
+ *   eight folded limbs, forty parts; three of the fifteen photophores
+ *   and the name `bud_tail`, the tail they stood on being a spine now.
+ * - **What moved, declared.** The seven cells, from the shield's back to
+ *   the pods. Their cups are 5.25 m across where they were 6.6 m, 1.3 m
+ *   proud where they were 2.4 m, and their lids 3.8 by 4.0 m where they
+ *   were 5.9 by 5.3 m, to sit on a cell 8 m across. The back carries six
+ *   thorns where the rack left it none.
+ * - **What it cost, declared.** 65 parts where there were 111 and 5,206
+ *   triangles where there were 5,510. The baked map is 420 by 249 px
+ *   where it was 420 by 261, and the plan 2,644 m² where it was
+ *   3,141 m², counted on the baked albedo's alpha at 128 of 255 and
+ *   over. The model is 24.17 m from keel to top where it was 31.93 m,
+ *   and the mean of the rim wash term, 0.55 (1 − h)³
+ *   (packages/frontend/src/game/bake.ts), is 0.028 where it was 0.041.
+ *   This variant carries no generated outline: the kind's is cut from
+ *   the Directorate's file. None of its seven membrane parts, the lids,
+ *   is a blade to the client's High surface, as none of main's seven
+ *   was.
+ *
+ * THE VALUE. 0.009 of the plan is brighter than a linear luminance of
+ * 0.1 on the baked albedo where main's was 0.015: 24 m² of 2,644 where
+ * it was 47 m² of 3,141. The lids' edges are what is pale, as they were.
+ *
+ * THE LIGHT. SIG 16 is the glow table's second band, "dim accent-colour
+ * running lights along the hull line", and the block's "rows of
+ * photophores on the plates' flanks near their rims in a pattern that
+ * repeats on neither side, the cells dark": twelve buds of `bio_light`.
+ * `bud_rim_s0..3` are down the head shield's starboard flank at x = +34,
+ * +26, +18 and +10, a pitch of 8 m, and `bud_rim_p0..2` down its port
+ * flank at +30, +21 and +12, a pitch of 9 m, each 0.84 of the half-beam
+ * off the keel and 1.5 to 1.6 m across. `bud_aft_s0..2` are on the
+ * plates behind it at x = 0, −5.5 and −11 and `bud_aft_p0..1` at −1.5
+ * and −8.5, 0.8 of the half-beam off the keel and 1.1 to 1.4 m across.
+ * Each is dropped onto the body's facet under it and tilted with it
+ * (`rimBuds`). No two face each other across the keel. The cells, the
+ * pods and the petioles carry no lamp (docs/models-plan.md §3.2 rule 4).
+ *
+ * Resting strengths against main's: `bio_light` burns at 0.3, as main's
+ * fifteen did, and the conn view keeps that as each lamp's resting glow
+ * (rosterModels.ts `recolor`). The audit reads 18.6 m² facing up from
+ * twelve lit parts and names none hidden or floating. The bake at
+ * E(16) = 1.41 reads a raw E of 3.55 and applies ×0.398, where main's
+ * read 3.77 and ×0.375: the band is kept, and the gain is 25 times the
+ * ×1/64 floor.
+ *
+ * CONTACTS (`node tools/hull-models/contacts.mjs thurible-pelagia`): 83
+ * pairs meet and every one is a mount: the body with each ring, thorn,
+ * eye and photophore, the spine-gun and its knuckle, the keel and its
+ * rings, and each pod, at its petiole's root; a body ring with the keel
+ * where they cross under the belly; the keel with its rings; the
+ * spine-gun with its knuckle; each pod with its cells' cups and floors;
+ * and in each cell the cup with its floor and its knuckle, and the
+ * knuckle with its lid. No photophore meets a ring or a thorn. Nothing
+ * is sealed inside another part: every part's vertices were tested by
+ * ray parity against the body, the thorns, the pods and the keel, and
+ * the largest shares inside are the keel rings', 19 of 24 in the body
+ * and the keel together with their crests outside.
+ *
+ * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `charge_pod_p`,
+ * `cell_p*`, `eye_p` and `bud_*_p*` are at −z, and the spine-gun is to
+ * port.
+ *
+ * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
+ * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
+ * --parts` lists every ring off the rule and every hull whose panel edge
+ * is outside the band of 1.5 to 5 m, and names this hull in neither
+ * list; it reads 2.3 m over 46 panels. A pod is a merged buffer, which
+ * that measure cannot read, so `beadedPod` cuts its lathe on the rule
+ * for its fullest radius as pressed and its petiole at the rule's count
+ * for a tube.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -215,8 +309,10 @@ import * as pelagia from '../factions/pelagia.mjs';
 const L = 105;
 const BOW = L / 2;
 const STERN = -L / 2;
+// The Commune's facet rule, a chord of 1.5 m, asked in metres (pelagia.mjs `cut`, #919).
+const cut = pelagia.cut();
 
-/** How the rim buds burn (the header): level with the Directorate's crimson mark. */
+/** How the photophores burn (the header): main's figure, kept. */
 const BUD = 0.3;
 
 const chitin = pelagia.ink.chitinHull();
@@ -224,224 +320,180 @@ const ridge = pelagia.ink.growthRidge();
 const membrane = pelagia.ink.algaeMembrane();
 const light = pelagia.ink.bioLight(BUD);
 
-// The Commune's facet rule, a chord of 1.5 m (docs/asset-prompts-3d.md Block
-// 2c; pelagia.mjs `cut`), asked in metres since the file is drawn in them.
-const cut = pelagia.cut();
-
 const root = new THREE.Group();
 root.name = 'commune_thurible';
 
 /**
- * The lobes, stern first: four small ones make the tail, two large ones the
- * shield, each `{ at, radii }` as `cohortLobes` takes them — the
- * Directorate's six stations and radii (hulls/thurible.mjs ABDOMEN and
- * SHIELD), each leaning its own way off the keel line. `ringDx` is where
- * its growth ring stands from the centre, cresting `ringProud` over the
- * skin there from a shoulder 0.75 below the crest.
+ * The body's knots, `[x, r]` stern first: a shield 44 m across, fullest
+ * forward of amidships, its bow drawn to the rostrum's point, and its after
+ * edge drawn in to a tail that runs out to the stern as the telson.
  */
-const LOBES = [
-  { at: [-40, 0, -0.4], radii: [6, 3.0, 6.5], ringDx: -3.6, ringProud: 0.4 },
-  { at: [-32, 0, 0.5], radii: [7, 3.6, 8], ringDx: -4, ringProud: 0.45 },
-  { at: [-23, 0, -0.3], radii: [7.5, 4.2, 9.5], ringDx: -4.5, ringProud: 0.5 },
-  { at: [-13, 0, 0.4], radii: [8, 4.8, 11], ringDx: -5, ringProud: 0.5 },
-  {
-    at: [2, 0, -0.5],
-    radii: [15, 9, 25],
-    rim: { dx: -11.25, lift: 0.5, radii: [2.7, 7.2, 23] },
-  },
-  { at: [19, 0, 0.6], radii: [25, 10.5, 27], ringDx: 17, ringProud: 0.7 },
-];
-const ringOn = ({ radii: [rx, , rz], ringDx, ringProud }) => {
-  const crown = rz * Math.sqrt(1 - (ringDx / rx) ** 2) + ringProud;
-  return { dx: ringDx, crown, shoulder: crown - 0.75 };
-};
-/** The shell: the lobes and the aft shield's husk rim, as `lobeCrown` and `lobeFlank` read them. */
-const SHELL = LOBES.flatMap((lobe) =>
-  lobe.rim
-    ? [
-        lobe,
-        {
-          at: [lobe.at[0] + lobe.rim.dx, lobe.at[1] + lobe.rim.lift, lobe.at[2]],
-          radii: lobe.rim.radii,
-        },
-      ]
-    : [lobe]
-);
-/** Where the shell's crown is at `(x, z)`, lean and all. */
-const crown = (x, z) => pelagia.lobeCrown(SHELL, x, z);
-/** Where the shell's flank is at `(x, y)` on one side. */
-const rim = (x, y, sgn) => pelagia.lobeFlank(SHELL, x, y, sgn);
-/** The belly's depth at `x` on the keel line, the ideal section's. */
-const belly = (x) => {
-  let y = Infinity;
-  LOBES.forEach(({ at: [lx, ly, lz], radii: [rx, ry, rz] }) => {
-    const u = (x - lx) / rx;
-    const w = lz / rz;
-    const d = 1 - u * u - w * w;
-    if (d > 0) y = Math.min(y, ly - ry * Math.sqrt(d));
-  });
-  return y;
-};
-
-pelagia.cohortLobes(root, ridge, {
-  cut,
-  ring: { halfWidth: 0.7 },
-  lobes: LOBES.map((lobe) => ({
-    skin: chitin,
-    at: lobe.at,
-    radii: lobe.radii,
-    ring: lobe.rim ? undefined : ringOn(lobe),
-    rim: lobe.rim,
-  })),
-});
-
-// The rostrum, a cone of ridge drawn to the bow's point, its base 13 m
-// inside the fore lobe on that lobe's line; the tail a cone of chitin drawn
-// to a point astern, its base 12 m into the aft lobe on its line.
-pelagia.nose(root, ridge, { name: 'rostrum', tip: BOW, z: 0.6, r: 3.4, length: 13, cut });
-pelagia.nose(root, chitin, {
-  name: 'stem_tail',
-  tip: STERN,
-  z: -0.4,
-  r: 2.4,
-  length: 12,
-  aft: true,
-  cut,
-});
-
-// Four thorns off the shield's rim at the Directorate's four stations,
-// rooted at y = 1 in the flank, canted 1.05 outboard, raked 0.25 forward,
-// each curling its own way.
-pelagia.rimThorns(root, ridge, {
-  rim,
-  thorns: [
-    { side: 's', x: 30, length: 8, curl: [0.06, 0.12] },
-    { side: 'p', x: 24, length: 9, curl: [0.1, 0.08] },
-    { side: 's', x: 4, length: 9, curl: [0.04, 0.15] },
-    { side: 'p', x: -8, length: 8, curl: [0.08, 0.1] },
+const SQUASH = 0.4;
+const W = 44;
+const PROFILE = pelagia.fairedProfile(
+  [
+    [STERN, 0],
+    [-36.5, 0.9],
+    [-14, 1.7],
+    [-11, 0.2 * W],
+    [-4, 0.38 * W],
+    [8, 0.48 * W],
+    [16, 0.5 * W],
+    [28, 0.46 * W],
+    [40.5, 0.3 * W],
+    [48.5, 0.13 * W],
+    [BOW, 0],
   ],
-  r: [0.9, 0.12],
-  sink: 0.8,
-  cant: 1.05,
-  rake: -0.25,
+  3
+);
+const rAt = (x) => pelagia.radiusAt(PROFILE, x);
+const FACETS = cut.lathe(PROFILE, { scale: [1, SQUASH, 1] });
+/** The body's back at `(x, z)`, on its facets as cut. */
+const back = (x, z = 0) => pelagia.latheBack(rAt(x), SQUASH, FACETS, z);
+
+pelagia.podBody(root, chitin, { profile: PROFILE, squash: SQUASH, cut });
+
+// "A broad domed head shield, the widest plate, and five shell plates
+// behind it", in value: five growth rings round the one body where the
+// five joins are, let inside the skin at the beam so the outline from
+// above is the body's own, and pressed less than it so they stand over
+// the back.
+const RING = { tube: 0.45, inset: 0.16 };
+const RINGS = [14, 8.5, 2.5, -3.5, -9];
+pelagia.growthRings(root, ridge, {
+  stations: RINGS.map((x) => [x, rAt(x) - RING.tube - RING.inset]),
+  squash: SQUASH * 1.08,
+  tube: RING.tube,
+  wobble: 0.03,
+  ring: { rise: 0.45 },
   cut,
 });
 
-// The walking limbs folded under the shield's flanks: four a side, the
-// starboard rank at the Directorate's stations and the port rank half a
-// pitch aft of it, as the port cell rank is.
-pelagia.foldedLimbs(
-  root,
-  { knuckle: ridge, stem: chitin, claw: ridge },
-  {
-    lobes: LOBES,
-    hip: { y: -6, sink: 0.5, r: 1.1, squash: 0.85 },
-    femur: { r: [0.8, 0.6], reach: 6, drop: 1 },
-    knee: { r: 1.15, squash: 0.85 },
-    tibia: { r: [0.65, 0.45], fold: 5.5, inboard: 1, drop: 1.2 },
-    claw: { r: 0.5, length: 1.8 },
-    cut,
-    limbs: [
-      { side: 's', x: 33 },
-      { side: 's', x: 23 },
-      { side: 's', x: 13 },
-      { side: 's', x: 3 },
-      { side: 'p', x: 28 },
-      { side: 'p', x: 18 },
-      { side: 'p', x: 8 },
-      { side: 'p', x: -2 },
-    ],
-  }
-);
+// "Two unequal eyes on its shoulders": two buds of ridge at one station,
+// the starboard the larger.
+const EYE = { x: 31, f: 0.5 };
+for (const [name, sgn, r] of [
+  ['eye_s', 1, 1.7],
+  ['eye_p', -1, 1.25],
+]) {
+  const z = sgn * EYE.f * rAt(EYE.x);
+  pelagia.bud(root, ridge, { name, x: EYE.x, y: back(EYE.x, z) - 0.2, z, r, squash: 0.7, cut });
+}
 
-// "One small spine-gun off the centreline ahead of the rack": 5.5 m to port
-// on the forward slope, the knuckle sunk in the shell at +31 and the point
-// at +39.
+// "One small spine-gun off the centreline ahead of the rack, laid
+// forward": 5.5 m to port on the forward slope, the knuckle sunk in the
+// shell at +31 and the point at +39.
 pelagia.spineGun(
   root,
   { knuckle: ridge, spike: ridge },
-  { x: 31, y: crown(31, -5.5) + 0.3, z: -5.5, r: 0.6, length: 8, cut }
+  { x: 31, y: back(31, -5.5) + 0.3, z: -5.5, r: 0.6, length: 8, cut }
 );
 
-// The charge rack: seven cups in two ranks on the shield's back, the
-// starboard rank of four at +6.5 and the port rank of three at −7.5 a half
-// pitch aft of it, each seated on the crown where it is.
+// "A spine on the crest of each plate leaning to port and to starboard by
+// turns": one thorn on the crown of the head shield and of each plate
+// behind it.
+pelagia.backThorns(root, ridge, {
+  crown: back,
+  thorns: [
+    { x: 22, z: 0.7, length: 4.6, curl: [0.08, 0.22] },
+    { x: 11.2, z: -0.7, length: 4.2, curl: [0.1, 0.18] },
+    { x: 5.4, z: 0.6, length: 3.8, curl: [0.06, 0.24] },
+    { x: -0.6, z: -0.6, length: 3.5, curl: [0.1, 0.2] },
+    { x: -6.3, z: 0.5, length: 3.1, curl: [0.07, 0.22] },
+    { x: -11.2, z: -0.4, length: 2.6, curl: [0.09, 0.18] },
+  ],
+  r: [0.75, 0.1],
+  sink: 0.8,
+  rake: -0.3,
+  steps: 6,
+  cut,
+});
+
+// The charge rack, as the law grows it: the cells carried in a beaded pod
+// off each flank on a petiole, four to starboard and three to port, each
+// pod one part. They are the rank of walking limbs too, grown as the one
+// pair the law allows.
+const POD = { root: 6, in: 1.5, y: 0.6, head: [-3, 1.2, 27], squash: 0.6 };
+const pod = (name, sgn, beads) =>
+  pelagia.beadedPod(root, chitin, {
+    name,
+    root: [POD.root, POD.y, sgn * (rAt(POD.root) - POD.in)],
+    head: [POD.head[0], POD.head[1], sgn * POD.head[2]],
+    squash: POD.squash,
+    stalk: { width: 2.6, square: 0.6, into: 1.5, steps: 12 },
+    ...beads,
+    cut,
+  });
+const PODS = {
+  s: pod('charge_pod_s', 1, { cells: 4, pitch: 6.5, cell: 8, web: 4.7, beak: 5 }),
+  p: pod('charge_pod_p', -1, { cells: 3, pitch: 7.2, cell: 8.4, web: 4.9, beak: 3.8 }),
+};
+
+// "Open-topped cells in two ranks, each a round well with a hinged lid, the
+// lids standing open upward": a cup on each cell's crown, hinged aft.
 pelagia.chargeCups(
   root,
   { cup: ridge, floor: chitin, lid: membrane, node: ridge },
   {
-    crown,
+    crown: (x, z) => (z > 0 ? PODS.s : PODS.p).back(x, z),
     cells: [
-      { side: 's', x: 24, z: 6.5 },
-      { side: 's', x: 14, z: 6.5 },
-      { side: 's', x: 4, z: 6.5 },
-      { side: 's', x: -6, z: 6.5 },
-      { side: 'p', x: 19, z: 7.5 },
-      { side: 'p', x: 9, z: 7.5 },
-      { side: 'p', x: -1, z: 7.5 },
+      ...PODS.s.centres.map((x) => ({ side: 's', x, z: POD.head[2] })),
+      ...PODS.p.centres.map((x) => ({ side: 'p', x, z: POD.head[2] })),
     ],
+    r: 2.3,
+    wall: 0.4,
+    proud: 1.3,
+    sink: 0.8,
+    sag: 0.4,
+    throat: 0.6,
+    swell: 0.35,
+    depth: 1.0,
+    node: { r: 0.6, squash: 0.75 },
+    lid: { t: 0.25, open: 1.35, length: 3.8, width: 4.0 },
     cut,
   }
 );
 
-// The ribbed pressure keel: a ridge spindle under the belly from +25 to
-// −39 that follows it, its back 1.2 m inside the shield's skin and 0.8
-// inside the tail's, with seven growth rings along it.
-const keelAt = (x, hb, hh, sink) => [x, hb, hh, belly(x) - hh + sink];
+// "A ribbed pressure keel under all of it": a ridge spindle under the
+// belly that follows it, six growth rings along it.
+const keelAt = (x, hb, hh, sink) => [x, hb, hh, -back(x, 0) - hh + sink];
 pelagia.grownKeel(root, ridge, {
   stations: [
-    [25, 0, 0, belly(25) + 0.3],
-    keelAt(20, 1.0, 1.7, 1.2),
-    keelAt(10, 1.4, 2.3, 1.2),
-    keelAt(0, 1.6, 2.5, 1.0),
-    keelAt(-10, 1.5, 2.4, 0.8),
-    keelAt(-20, 1.3, 2.1, 0.8),
-    keelAt(-30, 1.0, 1.7, 0.8),
-    [-39, 0, 0, belly(-39) + 0.3],
+    [30, 0, 0, -back(30, 0) + 0.3],
+    keelAt(24, 1.1, 1.3, 1.0),
+    keelAt(14, 1.5, 1.6, 1.0),
+    keelAt(4, 1.6, 1.7, 1.0),
+    keelAt(-4, 1.4, 1.5, 0.9),
+    [-11, 0, 0, -back(-11, 0) + 0.3],
   ],
-  rings: { count: 7, proud: 0.3, rise: 0.6, halfWidth: 0.5, inset: 5 },
+  rings: { count: 6, proud: 0.3, rise: 0.6, halfWidth: 0.5, inset: 5 },
   cut,
 });
 
-// "Rows of photophores along the shield's rim and down the abdomen in a
-// pattern that repeats on neither side": two rims, one rule, fifteen buds,
-// the Directorate's own stations and pitches, each dropped onto the lobe
-// facet under it.
+// "Dim: rows of photophores on the plates' flanks near their rims in a
+// pattern that repeats on neither side": a row a flank on the head shield
+// and a shorter one on the plates behind it.
+const rim = (x) => rAt(x);
 pelagia.rimBuds(root, light, {
   rim,
-  crown,
+  crown: back,
   name: 'bud_rim',
-  ranks: {
-    s: { from: 34, pitch: 8, count: 5 },
-    p: { from: 30, pitch: 9, count: 4 },
-  },
+  ranks: { s: { from: 34, pitch: 8, count: 4 }, p: { from: 30, pitch: 9, count: 3 } },
   at: 0.84,
   r: 0.95,
   squash: 0.55,
-  on: ['lobe_4', 'lobe_5', 'lobe_rim_4', 'lobe_ring_5'],
+  on: ['pod_body'],
   cut,
 });
 pelagia.rimBuds(root, light, {
   rim,
-  crown,
-  name: 'bud_tail',
-  ranks: {
-    s: { from: -14, pitch: 9, count: 4 },
-    p: { from: -16, pitch: 18, count: 2 },
-  },
-  at: 0.7,
+  crown: back,
+  name: 'bud_aft',
+  ranks: { s: { from: 0, pitch: 5.5, count: 3 }, p: { from: -1.5, pitch: 7, count: 2 } },
+  at: 0.8,
   r: 0.8,
   squash: 0.55,
-  on: [
-    'lobe_0',
-    'lobe_1',
-    'lobe_2',
-    'lobe_3',
-    'lobe_ring_0',
-    'lobe_ring_1',
-    'lobe_ring_2',
-    'lobe_ring_3',
-  ],
+  on: ['pod_body'],
   cut,
 });
 
