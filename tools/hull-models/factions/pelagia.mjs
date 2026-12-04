@@ -376,7 +376,7 @@ export const TRIM = {
  * Glider's wings, the tails, the Lure's four fan blades at 3.39 and up,
  * and the leaves `leafFin` draws from the Corvette's pectorals at 2.45
  * (the Chorister's flukes, swept `fins` at 2.49, were the next until
- * #2028 grew it two `leafFin` leaves, 2.55 and 3.60). What is rooted
+ * #2028 grew it two `leafFin` leaves, 2.64 and 3.70). What is rooted
  * along its length is short: the trim vanes `trimVanes` cuts, 1.8 and
  * under, where square to the keel is
  * right already. So is a fluke as wide as it is long, the Drifter's at
@@ -5573,7 +5573,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * most of a plan is fin; a drawn pair is one outline to `from` and
  * differs only in the tip, where it can be pointed at. The Glider's wings
  * read 0.87 scaled to 0.92 and 0.90 with 6 m of tip drawn from 0.7
- * (hulls/glider.mjs), and the Chorister's fins 0.93 with the same draw
+ * (hulls/glider.mjs), and the Chorister's fins 0.92 with the same draw
  * (hulls/chorister-pelagia.mjs).
  *
  * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
@@ -5581,10 +5581,10 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
  * 0.85. As #2028 left them on 4 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
- * Spinner at 0.909, the Verger at 0.915, the Lure at 0.925, the Chorister
- * at 0.926, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
+ * Spinner at 0.909, the Verger at 0.915, the Chorister at 0.922, the Lure
+ * at 0.925, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
  * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
- * read 0.952.
+ * read 0.966.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {
@@ -5636,6 +5636,13 @@ export function finPair(root, mats, opts) {
  * cubic (`fairedProfile`), whose slope at the fullest knot is nought
  * whatever stands either side of it, so a drawn pad forward of `full` is
  * the undrawn pad point for point and the two differ abaft it alone.
+ * Abaft it the drawn pad's knots stand on or outside the round's — the
+ * round's own shoulders a hair fuller, 0.005 of the width at 0.86 of the
+ * length and 0.03 at 0.97, then 0.15 of the width where the round pad
+ * ends and the tip beyond — so the drawn outline holds the round one
+ * whole: the tip grows out of the round end, as a bo leaf's does. (Until
+ * #2028's review the tip took the round's shoulders off to taper, and
+ * 4.5 m² of the Acolyte's smaller pad lay outside its larger's mirror.)
  *
  * Returns `{ outline, mid, end }`: `mid(t)` is the petiole's midline at `t`
  * of its run, root to neck, and `end` the after end, where the draw left
@@ -5669,11 +5676,16 @@ export function stalkedPad(opts) {
     trail.push([px - (side * gz * sw) / 2, pz + (side * gx * sw) / 2]);
   }
   // The pad's half-width along its axis, stern first as a profile runs.
+  // The drawn knots stand on or outside the round's, station for station,
+  // so the drawn pad's outline holds the round pad's: the tip grows out of
+  // the round end and takes nothing off its shoulders.
   const aft = drawn
     ? [
         [-length - drawn, 0],
         [-length - 0.45 * drawn, 0.06 * width],
-        [-0.93 * length, 0.27 * width],
+        [-length, 0.15 * width],
+        [-0.97 * length, 0.23 * width],
+        [-0.86 * length, 0.385 * width],
       ]
     : [
         [-length, 0],
@@ -5845,8 +5857,13 @@ export function padLeaf(root, { skin, ridge, drum: drumMat, light }, opts) {
  * rule for `padLeaf`. Both are the one pad at one size from `root`,
  * `[x, y, |z|]`, to `neck`, `[x, |z|]`, each beam a distance off the keel,
  * and the `larger`, `s` or `p`, carries the drip tip: `drawn` metres of
- * it, which is the whole of the difference and so where the accent can be
- * pointed at. A pair without one is refused.
+ * it, grown out of the round end. The larger's outline holds the
+ * smaller's mirror image (`stalkedPad` `drawn`), so the tip is where the
+ * accent can be pointed at: on the Acolyte the starboard pad is 173.4 m²
+ * in plan and the port 161.5, and 0.02 m² of the port's mirror image
+ * lies outside the starboard's on a 5 cm grid, a cell here and there
+ * along the margin where `padLeaf` fits the drawn plate to its tip. A
+ * pair without a drip tip is refused.
  *
  * `budAt` is `{ s, p }`, where on its petiole each side's knee bud sits
  * (`padLeaf` `bud.at`): two shares, and the same one twice is refused,

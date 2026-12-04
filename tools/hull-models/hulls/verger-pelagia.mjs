@@ -134,7 +134,7 @@
  * under the 0.85 at which two kinds read as one; the nearest of another
  * navy's is the Directorate's Abyssal Submersible at 0.71. (Read again
  * on 4 December 2026: the Drifter still at 0.771, the Commune's
- * Chorister second at 0.763 since #2028 rebuilt it, and the nearest of
+ * Chorister second at 0.747 since #2028 rebuilt it, and the nearest of
  * another navy's the Directorate's Chorister at 0.698, its Submersible
  * at 0.596 since #2027 redrew that hull.) What the
  * measure asks of the shape is in pelagia.mjs, over the builders: a stalk

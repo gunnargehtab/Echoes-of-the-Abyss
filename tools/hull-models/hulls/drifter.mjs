@@ -97,8 +97,8 @@
  * That nearest plan is a hull nobody meets. The Commune's Verger is a
  * dormant variant, which nothing loads (docs/models-plan.md §3.4). Of
  * the plans a player can field the nearest to this one is the Commune's
- * Chorister at 0.752, read on 4 December 2026, since #2028's last
- * instalment rebuilt that hull as a seed with one pair of fins
+ * Chorister at 0.718, read on 4 December 2026, since #2028's last
+ * instalment rebuilt that hull as a bluff-bowed seed with one pair of fins
  * (hulls/chorister-pelagia.mjs says what tells the two apart). Until
  * then it was another navy's, the Consortium's Cruiser at 0.680, with
  * the nearest fielded Commune one the Runner's at 0.613; both still read

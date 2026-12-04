@@ -43,7 +43,7 @@
  * DID NOT SAY" lists them. Metre-true at 58 m along +X, the hull axis at
  * y = 0: the body's own points are the bow at +29 and the stern at −29,
  * 49.0 m across the pads' margins and 9.30 m from the keel to the crest
- * of the dome's ring. 13 parts, 3,724 triangles, four materials:
+ * of the dome's ring. 13 parts, 3,916 triangles, four materials:
  * `chitin_hull`, `growth_ridge`, `algae_membrane`, and `bio_light` at
  * the 0.3 main's knees burned at. Built in its listening state, as
  * docs/models-plan.md §3.5 says a stated hull is: the pads out.
@@ -65,17 +65,23 @@
  *   beam: the telson is a root 12 m long, 3.0 m across at x = −19 and
  *   1.2 m at −25, drawn to the stern's point.
  * - **Two growth rings** round it at x = +15.5 and −6, which make its
- *   three tergites: ridges 1.2 and 1.4 m long, let 0.39 and 0.44 m
- *   inside the skin at the beam so the outline from above is the body's
- *   own, and pressed less than the body so they stand 0.63 and 0.53 m
- *   over the back at the most and as much under the keel
- *   (`growthRings`).
+ *   three tergites: ridges 1.2 and 1.4 m long, let inside the skin at
+ *   the beam so the outline from above is the body's own. By a ray
+ *   along z from each ring vertex within a metre of the axis's height
+ *   to the body, none comes nearer the skin than 0.25 and 0.27 m; from
+ *   above, the ring's outline stays 0.37 and 0.31 m inside the body's
+ *   at the least. They are pressed less than the body, so they stand
+ *   0.60 and 0.51 m over the back at the most and as much under the
+ *   keel (`growthRings`). (This hull's first build let them 0.15 m
+ *   inside the body's ideal section, which its facets' own sag took
+ *   back: the review found a vertex 0.003 m proud at the beam.)
  * - **The listening dome**, sunk in the middle tergite (`sensoryDome`):
  *   a lobe of membrane 7.6 m long, 6.4 tall and 7.2 across, centred at
  *   x = +6 and 0.9 m to starboard of the keel line, its crown 0.85 m
  *   over the back under it, so that 5.2 by 5.2 m of it shows.
- *   `dome_ring`, a ridge round it 1.6 m abaft its centre, crests 0.37 m
- *   over the dome and is the hull's highest point. No lamp.
+ *   `dome_ring`, a ridge round it 1.6 m abaft its centre, stands 0.41 m
+ *   over the dome under its top vertex and is the hull's highest point.
+ *   No lamp.
  * - **One pair of listening pads at one station**, x = +3 (`padPair`,
  *   `padLeaf`): each a round pad on a petiole, one plate of ridge. The
  *   petiole is 1.4 m across, rooted 0.4 m over the axis with its root
@@ -84,8 +90,10 @@
  *   18 m off the keel. From the neck the pad runs 14.5 m straight aft,
  *   to x = −18.5: 13.0 m across at x = −11.75, its outboard margin
  *   24.5 m off the keel, round at its after end. The starboard pad's
- *   after end is drawn out to a point at x = −24.5. Each is dipped
- *   0.06 rad, outboard margin down.
+ *   round end carries a drip tip, grown out of it to a point at
+ *   x = −24.5: the pad is 4.1 m across at x = −18.4, where the port one
+ *   is 1.3 m and about to end, 2.5 m at −20 and 1.4 m at −22. Each is
+ *   dipped 0.06 rad, outboard margin down.
  * - **On each pad**: `_rib`, the petiole in the round, a tube of ridge
  *   0.8 m through from the root to 5.5 m down the pad's axis, where it
  *   ends under the drum; `_drum`, the hydrophone, a low dome of membrane
@@ -99,21 +107,21 @@
  * round or a point, has its after end 21.5 and 27.5 m aft of its root,
  * and leaves open water between itself and the body: at every station
  * from the neck aft the pad's inboard margin stands 6.8 m or more off
- * the body's edge, 6.8 m at x = −10, 7.3 m at −12 and 13.1 m at −18.
+ * the body's edge, 6.8 m at x = −10, 7.3 m at −12 and 13.2 m at −18.
  * Nothing else reaches the outline.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs acolyte-pelagia` read
- * the baked map on 4 December 2026: mirror 0.95; fill 0.33; no waist; no
+ * the baked map on 4 December 2026: mirror 0.97; fill 0.33; no waist; no
  * forked reach; one part a side standing 4 m clear, 19.0 m to port and
- * 18.8 m to starboard; nearest plan the Commune's Cruiser at 0.61, its
- * nearest kin, then the Abyssal Submersible at 0.546 and the Chorister
- * at 0.544. The measure counts waists over the middle 70 % of the
+ * 19.0 m to starboard; nearest plan the Commune's Cruiser at 0.60, its
+ * nearest kin, then the Chorister at 0.563 and the Abyssal Submersible
+ * at 0.545. The measure counts waists over the middle 70 % of the
  * length. Sliced by hand over all of it, rays down on the body every
  * 0.25 m, the beam only rises from the stern to x = +6 and only falls
  * from there to the bow: no station of 232 reverses by a centimetre, and
  * the root is a taper, not a stock behind a notch. The nearest of another
- * navy's is the Directorate's Chorister at 0.511, then the Knights'
- * Harvester at 0.509 and Thurible at 0.508: 0.095 under the Cruiser.
+ * navy's is the Directorate's Chorister at 0.510, then the Knights'
+ * Harvester at 0.508 and Thurible at 0.507: 0.095 under the Cruiser.
  * What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.74 m here (3 % of the length), and the
  * petiole is that stalk.
@@ -139,12 +147,16 @@
  * before a part was built. It predicted mirror 0.962, the Cruiser at
  * 0.638, the Abyssal Submersible at 0.569 and the nearest of another
  * navy's the Knights' Thurible at 0.518, a margin of 0.120; the bake
- * reads 0.952, 0.606, 0.546 and the Directorate's Chorister at 0.511, a
+ * reads 0.966, 0.605, 0.545 and the Directorate's Chorister at 0.510, a
  * margin of 0.095. The body, the pads' size and the neck's station are
  * the study's. The petiole is not: the study drew it bowed from the root
  * to a point 1.5 m inside the pad, and it is built as a quarter turn
  * that arrives at the neck running aft, so that the petiole's line and
- * the pad's axis are one curve.
+ * the pad's axis are one curve. Nor is the drip tip: the study tapered
+ * the round end into it, the first build did the same, and the review
+ * measured 4.5 m² of the port pad outside the starboard pad's mirror
+ * image. It is built growing out of the round end (`stalkedPad`
+ * `drawn`), which took the mirror from 0.952 to 0.966.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -156,8 +168,11 @@
  *   (factions/pelagia.mjs `stalkedPad`). The pad is ridge, a step
  *   lighter than the shell, and the membrane is its drum.
  * - **Starboard the larger, by a drip tip.** Both pads are one outline
- *   forward of their fullest station, and the starboard one is drawn out
- *   6.0 m abaft the port one's round end, 3 px at the floor.
+ *   forward of their fullest station, and abaft it the starboard one's
+ *   holds the port one's mirror image: 173.4 m² in plan against 161.5,
+ *   rays down on a 5 cm grid, with 0.02 m² of the port's outside it, a
+ *   cell here and there along the margin. The tip runs 6.0 m abaft the
+ *   port one's round end, 3 px at the floor.
  * - **The tergites are rings, the rostrum the body's bow, the telson its
  *   root.**
  * - **The dome keeps main's size and its place off the keel line**, at
@@ -167,21 +182,21 @@
  *   tibias and feet.
  * - **What moved, declared.** Six lamps are two (THE LIGHT). The dome is
  *   at x = +6 where it was at −1.
- * - **What it cost, declared.** 13 parts where there were 46 and 3,724
+ * - **What it cost, declared.** 13 parts where there were 46 and 3,916
  *   triangles where there were 1,842. The baked map is 232 by 196 px
- *   where it was 232 by 141, and the plan 920 m² where it was 707 m²,
+ *   where it was 232 by 141, and the plan 923 m² where it was 707 m²,
  *   counted on the baked albedo's alpha at 128 of 255 and over. The
  *   model is 9.30 m from keel to top where it was 10.84 m over its
  *   planted feet, and the mean of the rim wash term, 0.55 (1 − h)³
- *   (packages/frontend/src/game/bake.ts), is 0.040 where it was 0.024:
- *   the pads lie under the back. This variant carries no generated
+ *   (packages/frontend/src/game/bake.ts), is 0.041 where it was 0.024:
+ *   the pads lie low, under the back's height. This variant carries no generated
  *   outline. None of its three membrane parts is a blade to the client's
  *   High surface, as none of main's seven was (factions/pelagia.mjs
  *   `SURFACE`): the dome and the drums are squat, and the pads are
  *   ridge.
  *
  * THE VALUE. 0.060 of the plan is brighter than a linear luminance of
- * 0.1 on the baked albedo where main's was 0.034: 55 m² of 920 where it
+ * 0.1 on the baked albedo where main's was 0.034: 55 m² of 923 where it
  * was 24 m² of 707. The dome is what it was and the two drums are new,
  * 2.5 px across at the floor. A first cut drew them 6.2 m across and
  * read 0.084; the pads themselves are ridge so that a hull this quiet
@@ -202,10 +217,10 @@
  * lamp's resting glow (rosterModels.ts `recolor`). There are two lamps
  * where there were six, since there are two knees. The audit reads
  * 0.8 m² facing up from two lit parts and names none hidden or floating.
- * The bake at E(10) = 0.92 reads a raw E of 0.51 and applies ×1.799,
+ * The bake at E(10) = 0.92 reads a raw E of 0.51 and applies ×1.803,
  * where main's read 4.31 and ×0.216: the band is kept, the gain is over
  * 1 because E is per pixel of a plan a third larger with a third of the
- * lamps, and it is 36 times under the ×64 cap.
+ * lamps, and it is 35 times under the ×64 cap.
  *
  * CONTACTS (`node tools/hull-models/contacts.mjs acolyte-pelagia`): 19
  * pairs meet and every one is a mount: the body with each ring, the
@@ -273,11 +288,13 @@ pelagia.podBody(root, chitin, { profile: PROFILE, squash: SQUASH, cut });
 
 // "A squat three-tergite carapace", in value: two growth rings round the
 // one body, let inside the skin at the beam so the outline from above is
-// the body's own.
-const RING = { tube: 0.45, inset: 0.15 };
+// the body's own. The inset is off the body's ideal section, and its
+// sixteen facets sag 0.14 m inside that at mid-chord here, so 0.15 m of
+// inset is none (the header).
+const RING = { tube: 0.45, inset: 0.4 };
 pelagia.growthRings(root, ridge, {
   stations: [15.5, -6].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
-  squash: SQUASH * 1.18,
+  squash: SQUASH * 1.22,
   tube: RING.tube,
   wobble: 0.05,
   ring: { rise: 0.45 },

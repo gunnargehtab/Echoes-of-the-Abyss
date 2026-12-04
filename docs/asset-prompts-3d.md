@@ -1066,9 +1066,9 @@ The Chorister carries no faction lock, so a navy rendering for one fields it in 
 shape language: the same cohort plan — three segments over the bladder, the rostrum, the
 spine-gun, the limbs — composed with that navy's FACTION block, with only the light kept
 dim. #2028 redrew the Commune's to its own ([factions.md](factions.md), "Silhouette law"):
-one smooth seed, the three segments as growth rings round it with the bladder showing
-through the middle one, the rostrum and the telson its own two points, and the limbs as one
-pair of fins abaft the bladder.
+one smooth seed, bluff at the bow, the three segments as growth rings round it with the
+bladder showing through the middle one, the rostrum and the telson its own two points, and
+the limbs as one pair of fins abaft the bladder.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone
