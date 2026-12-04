@@ -3186,18 +3186,17 @@ export function eyes(root, mat, opts) {
  *
  * A spike given `rootOn`, the name of a cone already in the scene, is
  * re-hung with its base centre on that cone's apex — its +Y end, read off
- * the geometry's height through the node's scale and rotation — and
- * turned to aim at where its tip was (`hangOn`), so it grows from the
- * other's point as a claw grows from its femur's end (`walkingLimbs`;
- * #907). The Submersible's rostrum
- * stood 1.96 m off its head by #894's resting measure, and the gap is
- * sideways, not ahead: the file's node runs it 10° across the head's
- * axis from 3 m to port and 1.7 m above the apex, its base 0.75 m past
- * the apex's station and already at the closest its own axis comes to
- * the apex, so no station along that axis meets the head short of its
- * port cheek. Hung from the apex it is the head's point carried on,
- * which is what a rostrum is; a cone that is not in the scene, or a
- * host that is not a cone, is an error.
+ * the geometry's height through the node's scale and rotation — and turned
+ * to aim at where its tip was (`hangOn`), so it grows from the other's
+ * point as a claw grows from its femur's end (#907). The Submersible's
+ * rostrum stood 1.96 m off its head by #894's resting measure, and the gap
+ * is sideways, not ahead: the file's node runs it 10° across the head's
+ * axis from 3 m to port and 1.7 m above the apex, its base 0.75 m past the
+ * apex's station and already at the closest its own axis comes to the
+ * apex, so no station along that axis meets the head short of its port
+ * cheek. Hung from the apex it is the head's point carried on, which is
+ * what a rostrum is; a cone that is not in the scene, or a host that is
+ * not a cone, is an error.
  */
 export function spikes(root, mat, { spikes: list }) {
   list.forEach(({ name, radii, length, facets = 5, rootOn, ...placement }) => {
@@ -3561,64 +3560,6 @@ export function aimedSpikes(root, { spike: spikeMat, tip: tipMat }, { spikes: li
       const at = inset ? B.clone().addScaledVector(d.clone().normalize(), -inset).toArray() : to;
       part(root, tip.name, geo, tipMat, drawn(at));
     }
-  });
-}
-
-/**
- * Walking limbs: the Submersible's "folded manipulator limbs" as its
- * export drew them, and without a caller since #2027 redrew that hull
- * with `manipulator`, the law's folded pose with the elbows clear — seven,
- * four to port and three to starboard, `limb_${side}_${n}`, each a femur
- * box and a claw box in `edge_red` so the claws glow faintly. One rule
- * places all seven, read off the file: the femur is `femur` [wide, thick]
- * by the limb's own `length`, at `at` in the export's frame, folded
- * `fold.femur` (pitched 0.35, rolled 1.15 outboard); the claw is `claw`
- * [wide, thick] by `clawRatio` of that length, folded `fold.claw`
- * (pitched back 2.1, yawed 0.25 and rolled 0.35 outboard), and hung from
- * the femur's outboard end. Outboard is +x to port on this export, so a
- * starboard limb's roll and yaw change sign. The lengths and the femur
- * stations are each limb's own.
- *
- * Where the claw hangs is the joint, not a number (#907). The file set
- * each claw's centre at one offset from its femur's — 0.16 outboard, 0.08
- * down, 0.14 forward — which on every limb left the claw's root 0.86 to
- * 1.15 m clear of the femur's end, a manipulator in two pieces by #894's
- * resting measure. The femur's fold carries its −Y end outboard, down and
- * a little aft, and the claw's fold carries its +Y end inboard, down and
- * aft: that end is the one the file's offset put nearest the femur, and
- * it is the claw's root. So the knee is the femur's −Y end, computed from
- * its centre, length and fold, and the claw's centre stands half its
- * length back along its own axis from the knee, so its root meets the
- * femur's end and its fold is the file's. The rule moves each claw 1.5 to
- * 1.8 m, and all seven lie under the belly, where the file folded them
- * (the header of hulls/abyssal-submersible-directorate.mjs at `634d0b65`).
- */
-export function walkingLimbs(root, { chitin, red }, opts) {
-  const {
-    femur = [0.07, 0.06],
-    claw = [0.045, 0.04],
-    clawRatio = 0.6,
-    fold = { femur: [0.35, 1.15], claw: [-2.1, 0.25, 0.35] },
-    limbs: list,
-  } = opts;
-  // A box's +Y axis under an XYZ Euler, in the export's frame; `drawn`
-  // carries the frame, so a point found here lands where the file's would.
-  const along = (e) => new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(...e, 'XYZ'));
-  list.forEach(({ side, n, length, at }) => {
-    const sgn = side === 'port' ? 1 : -1;
-    const femurRot = [fold.femur[0], 0, sgn * fold.femur[1]];
-    const clawRot = [fold.claw[0], sgn * fold.claw[1], sgn * fold.claw[2]];
-    const femurGeo = box(femur[0], length, femur[1]);
-    part(root, `limb_${side}_${n}_femur`, femurGeo, chitin, drawn(at, femurRot));
-    const knee = new THREE.Vector3(...at).addScaledVector(along(femurRot), -length / 2);
-    const clawAt = knee.addScaledVector(along(clawRot), -(length * clawRatio) / 2);
-    part(
-      root,
-      `limb_${side}_${n}_claw`,
-      box(claw[0], length * clawRatio, claw[1]),
-      red,
-      drawn(clawAt.toArray(), clawRot)
-    );
   });
 }
 
