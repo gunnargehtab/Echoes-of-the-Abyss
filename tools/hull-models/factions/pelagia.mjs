@@ -4820,10 +4820,16 @@ function taperedStem(through, steps, [r0, r1], n) {
  *   shows through on the uphill side (hulls/thurible.mjs says the first
  *   Directorate run drew that).
  * - `_node`, the hinge: a knuckle of `node` ink on the cup's aft lip, where
- *   the lid grew from.
+ *   the lid grew from. `node: false` builds none: under a lid laid right
+ *   back the knuckle is covered by the lid's root and the cup's lip, and
+ *   the Commune's Thurible, whose seven showed 0.04 to 0.05 m² each, grows
+ *   the lid from the lip.
  * - `_lid`, the lid: a leaf of `lid` ink `lid.length` long and `lid.width`
  *   across, narrow at its root on the node, turned `lid.open` radians
  *   about its hinge from shut, hinged aft as every lid on the kind is.
+ *   `lid.open` is one angle for the rank or a function of the cell,
+ *   `({ name, at: [x, y, z] }) => radians`, for a back that falls away
+ *   under a lid laid on it.
  *   Under a right angle it stands open forward and upward, as the kind's
  *   block has it. Past a half turn it has fallen right back and lies on
  *   the back abaft its cup, which is how the Commune's Thurible carries
@@ -4907,9 +4913,10 @@ export function chargeCups(
   const lensR = inner * 1.08;
   const lens = [lensR, lensR * floor.squash, lensR];
   const lensFacets = rule.orb(1, { scale: lens });
-  const nodeS = [node.r, node.r * node.squash, node.r];
-  const nodeFacets = rule.orb(1, { scale: nodeS });
+  const nodeS = node && [node.r, node.r * node.squash, node.r];
+  const nodeFacets = node && rule.orb(1, { scale: nodeS });
   const { length: L, width: w, t, open } = lid;
+  const openAt = typeof open === 'function' ? open : () => open;
   const leaf = plan(
     [
       [0, -0.3 * w],
@@ -4923,7 +4930,11 @@ export function chargeCups(
     ],
     t
   );
-  placed.forEach(({ name, at: [x, y, z] }) => {
+  placed.forEach((cell) => {
+    const {
+      name,
+      at: [x, y, z],
+    } = cell;
     const top = y + proud;
     add(root, `${name}_cup`, cupGeo, cupMat, [x, y, z]);
     add(
@@ -4935,10 +4946,11 @@ export function chargeCups(
       [0, 0, 0],
       lens
     );
-    add(root, `${name}_node`, orb(...nodeFacets), nodeMat, [x - r, top - 0.2, z], [0, 0, 0], nodeS);
+    if (node)
+      add(root, `${name}_node`, orb(...nodeFacets), nodeMat, [x - r, top - 0.2, z], [0, 0, 0], nodeS);
     // The leaf turns about the node: a roll of `open` about Z lifts its
     // forward edge, and its root stays on the hinge.
-    add(root, `${name}_lid`, leaf, lidMat, [x - r + 0.2, top + 0.1, z], [0, 0, open]);
+    add(root, `${name}_lid`, leaf, lidMat, [x - r + 0.2, top + 0.1, z], [0, 0, openAt(cell)]);
   });
   return sunk;
 }
@@ -4993,7 +5005,9 @@ export function spineGun(root, { knuckle, spike }, opts) {
  * squares along its rim (directorate.mjs `rimPhotophores`); this navy's
  * lamp is a bud at a node (the Sower's `bud`, the Acolyte's knees). The two
  * ranks carry their own `from`, `pitch` and `count`, and a mirrored pair is
- * refused: regimented, and never symmetric.
+ * refused: regimented, and never symmetric. `ranks` is the option's name
+ * for a row; whether a row is the law's rank is the hull's to answer
+ * (hulls/thurible-pelagia.mjs, THE RACK IN THE CONN VIEW).
  */
 export function rimBuds(root, light, opts) {
   const { rim, crown, ranks, on, name = 'bud_rim', at = 0.84, r = 0.8, squash = 0.55 } = opts;
@@ -5109,44 +5123,43 @@ export function fileRidge(root, ridge, opts) {
 }
 
 /**
- * The plectrum stem, grown: one jointed stem raised over the back —
- * `${name}_hip`, `_femur`, `_knee`, `_tibia`, `_wrist`, and the claw itself,
- * `${name}` — knuckle, stem, knuckle, stem, knuckle, claw, where the
- * Directorate articulates steel bones between black orbs and ends in a
- * pressed pick (directorate.mjs `plectrumLimb`). The joints are given —
- * `hip` in the flank, `knee` above the shell, `wrist` over the file, the
- * claw's `tip` just clear of its teeth — and the stems are `spar`s between
- * them in `[root, tip]` radius, the knuckles squashed orbs of `knuckle` ink
- * at `joints`' radii, and the claw a cone of `claw` ink `claw.r` at the
- * wrist drawn to a point at the tip. The one
- * limb on the hull that is raised, and raised is the state it is built in
+ * The plectrum, grown: one hooked thorn, `${name}`, one part and no joint.
+ * A tapered stem (`taperedStem`) rooted `sink` inside the crown
+ * `crown(x, z)` finds under `at`, `[x, z]`, carried up and over through
+ * `through`, each `[x, over, z]` with `over` its height above the crown
+ * under it, and hooked down to `tip`, `[x, y, z]`, its point just clear of
+ * what it strikes. `r` is `[root, point]`. Where the Directorate
+ * articulates steel bones between black orbs and ends in a pressed pick
+ * (directorate.mjs `plectrumLimb`), this navy grows the instrument as it
+ * grows a thorn on a back (`backThorns`), bent over its work: the Lure's
+ * stands on its crown with its point over a tooth of the file
+ * (hulls/lure-pelagia.mjs). Raised is the state it is built in
  * (docs/models-plan.md §3.5).
  */
-export function plectrumStem(root, { knuckle, stem, claw: clawMat }, opts) {
+export function plectrumThorn(root, ridge, opts) {
   const {
-    hip,
-    knee,
-    wrist,
+    crown,
+    at: [x0, z0],
+    through: over,
     tip,
-    joints = { hip: 1.3, knee: 1.15, wrist: 0.85 },
-    femur = [1.0, 0.8],
-    tibia = [0.8, 0.6],
-    claw = { r: 0.75 },
-    squash = 0.85,
+    r = [0.8, 0.08],
+    sink = 0.8,
+    steps = 14,
     name = 'plectrum',
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
-  const joint = (n, at, r) => {
-    const s = [r, r * squash, r];
-    add(root, `${name}_${n}`, orb(...rule.orb(1, { scale: s })), knuckle, at, [0, 0, 0], s);
+  const seat = (x, z) => {
+    const y = crown(x, z);
+    if (!Number.isFinite(y)) throw new Error(`${name}: no shell at x = ${x}, z = ${z}`);
+    return y;
   };
-  joint('hip', hip, joints.hip);
-  spar(root, `${name}_femur`, stem, femur, hip, knee, rule);
-  joint('knee', knee, joints.knee);
-  spar(root, `${name}_tibia`, stem, tibia, knee, wrist, rule);
-  joint('wrist', wrist, joints.wrist);
-  spar(root, name, clawMat, [claw.r, 0], wrist, tip, rule);
+  const through = [
+    [x0, seat(x0, z0) - sink, z0],
+    ...over.map(([x, up, z]) => [x, seat(x, z) + up, z]),
+    tip,
+  ];
+  add(root, name, taperedStem(through, steps, r, rule.tube(r[0])), ridge);
 }
 
 /**
@@ -5865,11 +5878,13 @@ export function padLeaf(root, { skin, ridge, drum: drumMat, light }, opts) {
  * it, grown out of the round end. The larger's outline holds the
  * smaller's mirror image (`stalkedPad` `drawn`), so the tip is where the
  * accent can be pointed at: on the Acolyte the starboard pad is 173.4 m²
- * in plan and the port 161.5, and 0.02 m² of the port's mirror image
- * lies outside the starboard's on a 5 cm grid: nine cells, eight along
- * the petiole from x = −2 to +2 and one on the inboard margin at
- * x = −13.5, and none where `padLeaf` fits the drawn plate to its tip. A
- * pair without a drip tip is refused.
+ * in plan and the port 161.5, and 0.02 m² of the port's mirror image lies
+ * outside the starboard's on a 5 cm grid whose rays stand on whole
+ * multiples of 0.05 m along the keel and off it: nine single cells on the
+ * edges, seven along the petiole from x = −1.90 to +1.05, one at its root
+ * at x = +2.15 and one on the inboard margin at x = −13.45, and none where
+ * `padLeaf` fits the drawn plate to its tip (six cells with the rays moved
+ * half a cell). A pair without a drip tip is refused.
  *
  * `budAt` is `{ s, p }`, where on its petiole each side's knee bud sits
  * (`padLeaf` `bud.at`): two shares, and the same one twice is refused,
@@ -5903,15 +5918,18 @@ export function padPair(root, mats, opts) {
  * the keel's own axis from `head`, `[x, y, z]`, `length` long and `beam`
  * across, pressed to `squash` of its beam in height, and its petiole, a
  * tube `stalk.width` across swept from `root`, a station inside the
- * flank, to `stalk.into` metres inside the head. The pod is a bar: round
- * at the head over `shoulder` metres, one beam from there to `beak`
- * metres short of its end, and drawn down over those to a point, its
- * half-beam faired through its knots on a monotone cubic
- * (`fairedProfile`), so no station of it is wider than the one ahead of
- * it abaft the shoulder and its margin carries no scallop. The petiole's
- * midline is a quadratic curve that leaves the flank `stalk.square` of
- * the way to square off the keel and arrives running straight aft, as
- * `stalkedPad`'s does.
+ * flank, to `stalk.into` metres inside the head. The pod is a seed: one
+ * fullest station, `full` of its length abaft its head, and a continuous
+ * fall each way. Forward of it the half-beam is a quarter ellipse, round
+ * at the head; abaft it the half-beam is `1 - u ^ fall` of the fullest,
+ * `u` the share of the run from the fullest station to the point, so the
+ * pod draws down to its own point with no cone set on it and no stretch
+ * of one beam. It is faired through a knot every 3.5 m or less on a
+ * monotone cubic (`fairedProfile`), so abaft the fullest station none is
+ * wider than the one ahead of it and its margin carries no scallop. The
+ * petiole's midline is a quadratic curve that leaves the flank
+ * `stalk.square` of the way to square off the keel and arrives running
+ * straight aft, as `stalkedPad`'s does.
  *
  * The outline is the pod's alone, and that is the point of it: what a pod
  * carries stands on its back inside its edge, from above and from the
@@ -5919,10 +5937,11 @@ export function padPair(root, mats, opts) {
  * down a flank (docs/factions.md, the Commune's third rule). The pod this
  * replaced swelled over each cell and drew in between them, and #2028's
  * review read the swellings at the floor as the rank the rule refuses: an
- * outline carries no buffer boundaries. The measure cannot read a merged
- * buffer's facets (facets.mjs `ringsOf`), so the lathe is cut on the rule
- * here, for its beam as pressed, with a knot every 8 m or less down the
- * bar and two stations to a span, and the tube at its own.
+ * outline carries no buffer boundaries. The one after it was a bar, one
+ * beam from shoulder to beak, and two reviews read a nacelle. The measure
+ * cannot read a merged buffer's facets (facets.mjs `ringsOf`), so the
+ * lathe is cut on the rule here, for its beam as pressed, with two
+ * stations to a span, and the tube at its own.
  *
  * `stalk.width` is the petiole as the chart reads it, and so what the
  * measure strips (the section's header says how thin one has to be).
@@ -5930,7 +5949,7 @@ export function padPair(root, mats, opts) {
  * name, to the millimetre. Returns `{ back, half, end }`: `back(x, z)`
  * the pod's own back as a height, on its facets as cut (`latheBack`) and
  * `-Infinity` off it, `half(x)` its half-beam at a station and `end` the
- * beak's point — what a cup seated on its back asks.
+ * pod's point — what a cup seated on its back asks.
  */
 export function stalkedPod(root, skin, opts) {
   const {
@@ -5939,28 +5958,24 @@ export function stalkedPod(root, skin, opts) {
     head: [hx, hy, hz],
     length,
     beam,
-    shoulder = 3.5,
-    beak = 8,
+    full = 0.4,
+    fall = 2.5,
     squash = 0.6,
     stalk,
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
-  if (!(shoulder + beak < length))
-    throw new Error(`${name}: a pod of ${length} m has no bar between its head and its beak`);
+  if (!(full > 0.1 && full < 0.9))
+    throw new Error(`${name}: a pod fullest at ${full} of its length has no fall one way`);
   const { width, square = 0.6, into = 1.5, steps = 12 } = stalk;
   const a = beam / 2;
-  const bar = length - beak - shoulder;
-  const rings = Math.max(1, Math.ceil(bar / 8));
-  const knots = [
-    [-length, 0],
-    [-length + 0.31 * beak, 0.42 * a],
-    [-length + 0.69 * beak, 0.86 * a],
-    ...Array.from({ length: rings + 1 }, (_, i) => [-shoulder - bar * (1 - i / rings), a]),
-    [-0.45 * shoulder, 0.8 * a],
-    [-0.12 * shoulder, 0.4 * a],
-    [0, 0],
-  ];
+  const halfAt = (f) =>
+    f <= full
+      ? a * Math.sqrt(1 - (1 - f / full) ** 2)
+      : a * (1 - ((f - full) / (1 - full)) ** fall);
+  const spans = Math.ceil(length / 3.5);
+  const shares = [...new Set([0, 0.03, full, ...Array.from({ length: spans }, (_, i) => (i + 1) / spans)])];
+  const knots = shares.sort((p, q) => q - p).map((f) => [-f * length, f === 0 || f === 1 ? 0 : halfAt(f)]);
   const profile = fairedProfile(knots, 2).map(([x, r]) => [hx + x, r]);
   const scale = [1, squash, 1];
   const n = rule.lathe(profile, { scale });

@@ -947,7 +947,7 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads four of 1,559, every one a pressed tube, and
+Commune paragraph; the measure reads four of 1,547, every one a pressed tube, and
 fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
 Harvester, the Abyssal Submersible, the Bower, the Chorister, the Acolyte, the Lure and the
 Thurible: the Harvester's two went with its table
@@ -1403,19 +1403,19 @@ and those variants are dormant ([models-plan.md](models-plan.md) §3.4). #2027 r
 block and the Directorate's model to [factions.md](factions.md)'s silhouette law — the
 segments, the claws and the limb rank are that navy's rule — and #2028 redrew the Commune's
 to its own, since the law's measure reads every map ([factions.md](factions.md), "Silhouette
-law"): one smooth seed drawn down astern to its own tail point, the shell plates as four
-growth rings round it where the block has five plates behind the head shield, since a fifth
-under the steep after edge does not stand, and the rack carried in two smooth seed pods, one
-a side on a petiole and trailing aft — four cells in the starboard pod and three in the port,
-each a cup let into the
-pod's back with its lid fallen right back to lie on the pod abaft it, where the block stands
-the lids open upward, so that no lid or cup stands out of the pod's outline from the conn view
-— in place of the block's claws and limb rank, with the one spine-gun kept and six thorns down
-the back, two on the last plate. The block's spines off the rims of the last two plates are
-dropped: small parts in a rank along a flank are what the Commune's third rule refuses. Its
-photophores are two rows of two, one a flank
-(`tools/hull-models/hulls/thurible-pelagia.mjs` lists every departure). The other two variants
-keep the shield over the tail.
+law"): one smooth seed drawn down astern to its own tail point, the shell plates as five growth
+rings round it, one for each join behind the head shield, and the rack carried in two smooth
+seed pods, one a side on a petiole and trailing aft, each with one fullest station and a fall
+each way from it — four cells in the starboard pod and three in the port, each a cup let into
+the pod's back with its lid fallen right back to lie on the pod abaft it, where the block stands
+the lids open upward, so that no lid or cup stands out of the pod's outline from the conn view —
+in place of the block's claws and limb rank, with the one spine-gun kept and six thorns down the
+back, one on the head shield and one on each plate behind it. The block's spines off the rims of
+the last two plates are dropped: small parts standing off the outline in a rank along a flank
+are what the Commune's third rule refuses. Its photophores are a row down each flank of the
+shield, five to port and four to starboard, every one inside the outline from above and from the
+conn view (`tools/hull-models/hulls/thurible-pelagia.mjs` lists every departure). The other two
+variants keep the shield over the tail.
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
@@ -1563,11 +1563,12 @@ plates and not spread from its last, trailing aft so the plan is widest at 87 % 
 — the block's "widest at the stern" read as widest within the last 15 % — with the starboard
 outer blade's tip drawn out to the stern. It has no antennae, no limb rank and no marginal
 spines; a spine on each of the three tergites and none on the abdomen's two plates the file
-does not cross; one unlit vein across the back for each tergite's edge row; the file ridge
-kept, and the one raised plectrum kept jointed with its knee outboard of the shell to port,
-which is the block's and a departure from the law's limbs grown as fins
-(`tools/hull-models/hulls/lure-pelagia.mjs` lists every departure with its figure). The other
-two variants keep the rostrum and the fan as they were given.
+does not cross; one unlit vein across the back for each tergite's edge row; the file ridge kept;
+and the plectrum grown as one hooked thorn on the crown abaft the dome, rooted to port of the
+keel line and bent over the file, with no joint and no knee outboard of the shell, since the law
+has the Commune grow a plan's limbs as fins and the fan is this hull's
+(`tools/hull-models/hulls/lure-pelagia.mjs` lists every departure from the block with its
+figure). The other two variants keep the rostrum and the fan as they were given.
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun

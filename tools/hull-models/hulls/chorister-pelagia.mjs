@@ -39,10 +39,10 @@
  * read a 52 % pinch on it, no accent, no part standing clear, and its
  * nearest plan the Directorate's Chorister at 0.75. The block did not
  * move; every number below is a shape decision, and "WHAT THE BLOCK DID
- * NOT SAY" lists them. Metre-true at 50 m along +X, the hull axis at y =
- * 0: the body's own points are the bow at +25 and the stern at −25, 28.7
- * m across the fins' margins, 9.82 m from the keel to the bladder's crown
- * and 10.09 m from the fore ring's underside to it. 14 parts, 3,238
+ * NOT SAY" lists them. Metre-true at 50 m along +X, the hull axis at
+ * y = 0: the body's own points are the bow at +25 and the stern at −25,
+ * 28.7 m across the fins' margins, 9.82 m from the keel to the bladder's
+ * crown and 10.09 m from the fore ring's underside to it. 14 parts, 3,238
  * triangles, five materials: `chitin_hull`, `growth_ridge`,
  * `algae_membrane`, `spore_pod` and `bio_light`.
  *
@@ -182,7 +182,7 @@
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
  * - **The segments are rings and the middle one a window.** Two rings
- *   make three segments in value. "The bladder showing through the
+ *   make three segments in value. "the bladder showing through the
  *   middle one" is the window's membrane, a step paler than the chitin,
  *   with the bladder's crown through it a step paler again.
  * - **The rostrum and the telson are the body's points.** A cone set on
@@ -203,8 +203,9 @@
  *   hull "no engine to speak of".
  * - **The row of photophores is two, to port, and the one is to
  *   starboard.** The block leaves the side open and gives the row no
- *   count. Three small parts down a flank are a rank, which the law's
- *   third rule refuses, so the short row is two (THE LIGHT).
+ *   count. The first build's row of three stood over the far outline from
+ *   the conn view's side, which this file reads as the rank the law's
+ *   third rule refuses; the row is two, and low (THE LIGHT).
  * - **What went.** `rostrum` and `stem_tail`, the two cones; `fluke_s`
  *   and `fluke_p`; `dorsal_leaf`; `dorsal_vein`, `nav_bow` and
  *   `nav_dorsal`, the export's three lamps, which were not the block's;
@@ -228,11 +229,12 @@
  * 222 m² of 477. The fins and the window are what is pale now, where the
  * whole middle lobe and four membranes were.
  *
- * THE LIGHT. SIG 16 is the glow table's second band, "dim accent-colour
+ * THE LIGHT. SIG 16 is the glow table's second band, "Dim accent-colour
  * running lights along the hull line", and the block's "a short row of
  * photophores along one flank and one on the other": three buds of
- * `bio_light`, all one size (`rimBuds`), each 0.72 to 0.76 m across in
- * plan and 0.68 m tall, seated on the body with its centre 0.04 to
+ * `bio_light`, all one size (`rimBuds`), each 0.73 to 0.76 m along the
+ * keel and 0.71 to 0.72 m across it over its box, 0.78 m on its widest
+ * chord in plan, and 0.68 m tall, seated on the body with its centre 0.04 to
  * 0.07 m over the skin. `photophore_p0` and `photophore_p1` are the
  * row, on the port flank off the window's two ends at x = +8.0 and
  * −2.5, 10.5 m apart, 4.9 and 4.6 m off the keel, which is 0.72 of the
@@ -240,16 +242,30 @@
  * x = −12.0, 2.3 m off the keel. Nothing answers the row across the
  * keel, and the one to starboard has no partner to port.
  *
- * Two to port and not three, and low. The law: "No rank of three or
- * more small parts runs along a flank." This hull's first build carried
- * three there, 4.5 m apart on one line and a metre tall, and the review
- * read them as that rank: from the conn view's side (55° of pitch from
- * +Z, where the far outline at a station is the hull's greatest
- * y cos 55° − z sin 55°) they stood 0.40 to 0.50 m over the far
- * outline. These two stand 0.11 and 0.08 m under it. That is at 55°
- * and is not true of every pitch. At the floor, 0.5 px to the metre,
- * a bud 0.72 to 0.76 m across is under 0.4 px: the three lamps do not
- * read there, and are the conn view's.
+ * Two to port, and low. The law's third rule is headed "No bristled edge"
+ * and says "No rank of three or more small parts runs along a flank." An
+ * edge is the outline's, so this file reads a rank on the outline: three
+ * or more small parts down one flank that stand on the hull's outline or
+ * clear of it, from above or from the conn view's side at 55° of pitch,
+ * from each beam in turn since a hull turns. That is this file's reading
+ * and not the rule's words, and by it a part that lies wholly inside the
+ * outline is in no rank. This hull's first build carried three there,
+ * 4.5 m apart on one line and a metre tall, and the review read them as
+ * that rank: from the conn view's side (55° of pitch from +Z, where the far
+ * outline at a station is the hull's greatest y cos 55° − z sin 55°) they
+ * stood 0.40 to 0.50 m over the far outline. These two stand 0.11 and
+ * 0.08 m under it. From −Z, where the upright is y cos 55° + z sin 55°,
+ * `photophore_s0` is the lamp by the far edge, and it stands over the
+ * body's own: at x = −12.1 its top is at 2.93 m, the body's far edge at
+ * 2.82 m, 0.11 m under it, and the starboard fin's outer margin, the
+ * hull's far outline at that station, at 9.79 m. On a raster at 0.02 m a
+ * pixel 0.04 m² of the lamp lies outside the silhouette of the body and
+ * the fins, over the water between the body and the fin. It is one part
+ * and no rank. All of that is at 55° and is not true of every pitch. The
+ * row stays two: the reading would let a third lamp lie inside the
+ * outline, the block's "a short row" gives no count, and this build adds
+ * none. At the floor, 0.5 px to the metre, a bud 0.78 m across is under
+ * 0.4 px: the three lamps do not read there, and are the conn view's.
  *
  * Resting strengths against main's: `bio_light` burns at 1, as main's
  * two marks did, and the conn view keeps that as each lamp's resting
@@ -416,11 +432,12 @@ pelagia.nose(root, ridge, {
 
 // "Dim: a short row of photophores along one flank and one on the other":
 // two on the port flank, off the window's two ends, and one on the after
-// segment to starboard. Two and not three: three small parts down a flank
-// are the rank the law's third rule refuses. Each is a low bud seated on
-// the skin inboard of the beam, so none stands over the hull's outline
-// from the conn view's side of it either, at the conn view's 55° of pitch
-// (the header, THE LIGHT).
+// segment to starboard. The first build's row of three stood over the far
+// outline from the conn view's side, the rank this file reads the law's
+// third rule as refusing; the row is two, low buds seated on the skin
+// inboard of the beam, under the far outline at the conn view's 55° of
+// pitch. From the port beam the starboard one stands 0.11 m over the
+// body's own edge, under the fin's margin (the header, THE LIGHT).
 pelagia.rimBuds(root, light, {
   name: 'photophore',
   rim: (x) => rAt(x),

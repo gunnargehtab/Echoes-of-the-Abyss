@@ -23,18 +23,23 @@
  * paired fins at one station with one of the pair the larger, and a
  * stem's leaves alternating a side at a time."
  *
- * The block is quoted with an ellipsis for its label, "UNIT — Acolyte
- * (pair with Directorate):", for its prices and for the Directorate's
- * stance, a hexapod's tripod, which is that navy's way of planting six
- * limbs; the FACTION block is quoted in its plan sentence, its last,
- * whole. The law says what the Commune makes of the block's two hard
- * nouns (docs/factions.md "The Commune"): "Where a Block 3 kind asks for
- * segments, the Commune draws them as growth rings inside a smooth
+ * The block is quoted with three ellipses: for its label, "UNIT — Acolyte
+ * (pair with Directorate):"; for "PR 2, 3 under the Directorate's
+ * baseline; 40 m/s; 90 nodules and 15 Biomass", which is a pressure
+ * rating, a speed and a price; and for "planted in a hexapod's tripod
+ * stance — fore and hind together a side, the middle limb a half-stride
+ * the other way —", the Directorate's stance, which is that navy's way of
+ * planting six limbs. The FACTION block is quoted in its plan sentence,
+ * its last, whole. The law says what the Commune makes of the block's two
+ * hard nouns (docs/factions.md "The Commune"): "Where a Block 3 kind asks
+ * for segments, the Commune draws them as growth rings inside a smooth
  * outline, in value, not in the outline", and "No rank of three or more
  * small parts runs along a flank. … Where a shared kind's plan gives
  * limbs, as the Chorister's folded walking limbs, the Commune grows them
- * as one pair of fins." Six limbs, three a side, are that rank. So the
- * array is one pair of listening pads.
+ * as one pair of fins." Six limbs, three a side, walked out of the shell
+ * and standing off its outline, are that rank, read on the outline as
+ * this navy's other rite hulls read it (hulls/thurible-pelagia.mjs, THE
+ * RACK IN THE CONN VIEW). So the array is one pair of listening pads.
  *
  * Accent: the starboard listening pad, `listening_pad_s` — its after end drawn out 6.0 m to a drip tip.
  *
@@ -120,8 +125,8 @@
  * the baked map on 4 December 2026: mirror 0.97; fill 0.33; no waist; no
  * forked reach; one part a side standing 4 m clear, 19.0 m to port and
  * 19.0 m to starboard; nearest plan the Commune's Cruiser at 0.60, its
- * nearest kin, then the Chorister at 0.563 and the Abyssal Submersible
- * at 0.545. The measure counts waists over the middle 70 % of the
+ * nearest kin, then the Chorister at 0.563, the Thurible at 0.546 and
+ * the Abyssal Submersible at 0.545. The measure counts waists over the middle 70 % of the
  * length. Sliced by hand over all of it, rays down on the body every
  * 0.25 m, the beam only rises from the stern to x = +6 and only falls
  * from there to the bow: no station of 232 reverses by a centimetre, and
@@ -166,8 +171,8 @@
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
- * - **The six limbs are two pads** (the law, above). "Wider in its limbs
- *   than in its shell" holds, 49.0 m on 17.0. "Stout and jointed" is the
+ * - **The six limbs are two pads** (the law, above). "wider in its limbs
+ *   than in its shell" holds, 49.0 m on 17.0. "stout and jointed" is the
  *   petiole's rib and the bud on its knee.
  * - **A pad, not a blade.** The array is the hull's ears, and a round
  *   leaf on a petiole is the round thing a grown navy has
@@ -176,10 +181,14 @@
  * - **Starboard the larger, by a drip tip.** Both pads are one outline
  *   forward of their fullest station, and abaft it the starboard one's
  *   holds the port one's mirror image: 173.4 m² in plan against 161.5,
- *   rays down on a 5 cm grid, with 0.02 m² of the port's outside it:
- *   nine cells, eight along the petiole from x = −2 to +2 and one on
- *   the inboard margin at x = −13.5, and none at the tip. The tip runs 6.0 m abaft the
- *   port one's round end, 3 px at the floor.
+ *   rays down on a 5 cm grid whose rays stand on whole multiples of
+ *   0.05 m along the keel and off it, with 0.02 m² of the port's outside
+ *   it. That is nine single cells on the pads' edges: seven along the
+ *   petiole from x = −1.90 to +1.05, one at its root at x = +2.15, 9.30 m
+ *   off the keel, and one on the inboard margin at x = −13.45, and none at
+ *   the tip. The count is the grid's: with the rays moved half a cell it is
+ *   six cells, 0.015 m². The tip runs 6.0 m abaft the port one's round
+ *   end, 3 px at the floor.
  * - **The tergites are rings, the rostrum the body's bow, the telson its
  *   root.**
  * - **The dome keeps main's size and its place off the keel line**, at
@@ -209,7 +218,7 @@
  * read 0.084; the pads themselves are ridge so that a hull this quiet
  * stays this dark.
  *
- * THE LIGHT. SIG 10 is the glow table's first band, "nearly black;
+ * THE LIGHT. SIG 10 is the glow table's first band, "Nearly black;
  * navigation marks only, barely visible", and the block's "a photophore
  * on each limb's knee, in a pattern the stance keeps from repeating on
  * either side": two buds of `bio_light`, one on each petiole's knee,

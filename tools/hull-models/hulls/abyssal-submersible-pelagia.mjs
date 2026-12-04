@@ -85,14 +85,14 @@
  *   −40 and to −33.5 and a lit bud on the end of each (`twinedWhip`). The
  *   block's tail joints, and the drive.
  *
- * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
- * 0.97, fill 0.42, no waist, one limb a side. The nearest plan is the
- * Commune's Cruiser at 0.80, a hull a player fields, then the navy's
- * dormant Thurible at 0.734 since #2028 redrew it as a seed with two
- * pods (hulls/thurible-pelagia.mjs argues the pair apart), then the
- * Harvester and the Sower at 0.64. The nearest of another navy's is the Knights' Thurible at 0.68, a
- * dormant variant; the nearest a player fields is the Directorate's
- * Harvester at 0.65.
+ * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map):
+ * mirror 0.97, fill 0.42, no waist, one limb a side. The nearest plan is
+ * the Commune's Cruiser at 0.80, a hull a player fields, then the navy's
+ * dormant Thurible at 0.728 since #2028 redrew it as a seed with two pods
+ * (hulls/thurible-pelagia.mjs argues the pair apart), then the Harvester
+ * and the Sower at 0.64. The nearest of another navy's is the Knights'
+ * Thurible at 0.68, a dormant variant; the nearest a player fields is the
+ * Directorate's Harvester at 0.65.
  *
  * It shares the Cruiser's skeleton, and says so: one body pointed at both
  * ends, one pair of leaves, a whip astern. Read in 2D against the live

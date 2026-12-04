@@ -133,7 +133,8 @@
  * Harvester, rebuilt since, read 0.59, and the Acolyte, rebuilt last as
  * a seed with two pads, 0.60 (4 December 2026). The Chorister, a seed
  * with one pair of fins since the same change, reads 0.63 (0.626),
- * between the Runner and those three. What
+ * between the Runner and those three, and the dormant Thurible, a seed
+ * with two pods since it, 0.62 (0.622). What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 3.9 m here (3 % of the length).
  *
