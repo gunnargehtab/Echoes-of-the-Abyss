@@ -653,27 +653,26 @@ function cladRing([x0, x1], zs, back, { chamferW = false, chamferE = false }) {
   return ring;
 }
 
+// The footing's three steps, by inner X and height, and the Z they all
+// share; the silt check reads its ledges off these (`siltPlace`).
+const FOOTING_STEPS = [
+  { x: 181, y: [-30, -20] },
+  { x: 183, y: [-20, -10] },
+  { x: 185, y: [-10, 0] },
+];
+const FOOTING_Z = [-80, 80];
+
 function pier(tag, sideX, recess) {
   const sx = (x) => sideX * x;
   const mirror = (ring) => (sideX < 0 ? ring.map(([x, z]) => [-x, z]).reverse() : ring);
   // Footings: three steps from −30 to 0, flush with the plan's outer X.
-  const footing = [
+  const footing = FOOTING_STEPS.map(({ x, y }) =>
     slab(
-      [sx(181), sx(285)].sort((a, b) => a - b),
-      [-30, -20],
-      [-80, 80]
-    ),
-    slab(
-      [sx(183), sx(285)].sort((a, b) => a - b),
-      [-20, -10],
-      [-80, 80]
-    ),
-    slab(
-      [sx(185), sx(285)].sort((a, b) => a - b),
-      [-10, 0],
-      [-80, 80]
-    ),
-  ];
+      [sx(x), sx(285)].sort((a, b) => a - b),
+      y,
+      FOOTING_Z
+    )
+  );
   solid(intact, `pier_${tag}_footing`, stone, footing);
   // The plinth, 100 m by 158, battered half a metre.
   const plinth = oriented(
@@ -2769,16 +2768,46 @@ for (const o of crested) crestedOn[worldBox(o).min.y >= 113 ? 'steps' : 'shoulde
 // recesses and foundations; Block 4b's "along the ledges" gives the two
 // ledges off the shoulders that round 6 left silt on. A part that is in
 // none of these is banked on an open top and throws:
-// - at a foundation: its base at or under y 0, which today is the ground
-//   against a plinth or a footing's ledge; the check reads the height
-//   alone, so it would pass a wedge laid on the floor anywhere;
+// - at a foundation: on the ground at y 0 with its plan crossing a
+//   plinth's foot or within 0.3 m of it, so banked against the plinth and
+//   not laid on the floor anywhere, or on a footing's ledge, the strip of a step's top the next
+//   step leaves bare (X 181–183 at −20, 183–185 at −10, each side). Until
+//   #2047 it read a base at or under y 0 and nothing else;
 // - in the ring's recess, in the abutment's on the east capital, or in a
 //   drum's, which is where no cladding's face stands in front of the core;
-// - on a rail shelf's top, read by the shelf's height and X and not its Z,
-//   or on a plinth's ledge, which runs round drum 0 outside its two faces.
+// - on a rail shelf's top, inside the shelf's X and Z (until #2047 its X
+//   alone, so a wedge at the shelf's height in front of it passed), or on a
+//   plinth's ledge, which runs round drum 0 outside its two faces.
 const capitalTop = worldBox(intact.getObjectByName('pier_e_capital')).max.y;
 const plinthTop = worldBox(intact.getObjectByName('pier_e_plinth')).max.y;
+const plinthFeet = ['pier_e_plinth', 'pier_w_plinth'].map((name) =>
+  worldBox(intact.getObjectByName(name))
+);
 const railBoxes = ['rail_w', 'rail_e'].map((name) => worldBox(intact.getObjectByName(name)));
+/** Whether the part's plan crosses a plinth's foot, or comes within 0.3 m of it from outside. */
+function againstPlinth(b) {
+  return plinthFeet.some(
+    (p) =>
+      b.max.x > p.min.x - 0.3 &&
+      b.min.x < p.max.x + 0.3 &&
+      b.max.z > p.min.z - 0.3 &&
+      b.min.z < p.max.z + 0.3 &&
+      (b.min.x < p.min.x || b.max.x > p.max.x || b.min.z < p.min.z || b.max.z > p.max.z)
+  );
+}
+/** Whether the part lies on a footing's ledge: on a step's top, inside the bare strip. */
+function onFootingLedge(b, base) {
+  const [x0, x1] = [Math.abs(b.min.x), Math.abs(b.max.x)].sort((u, v) => u - v);
+  return FOOTING_STEPS.slice(0, -1).some(
+    (step, i) =>
+      Math.abs(base - step.y[1]) <= 0.3 &&
+      Math.sign(b.min.x) === Math.sign(b.max.x) &&
+      x0 >= step.x - 0.3 &&
+      x1 <= FOOTING_STEPS[i + 1].x + 0.3 &&
+      b.min.z >= FOOTING_Z[0] - 0.3 &&
+      b.max.z <= FOOTING_Z[1] + 0.3
+  );
+}
 /** Whether a cladding face of the pier stands at (x, y), seen from the south. */
 function cladAt(tag, x, y) {
   for (const mesh of meshesOf(intact, (o) => o.name.startsWith(`pier_${tag}_clad_`))) {
@@ -2800,7 +2829,7 @@ function siltPlace(mesh) {
   const [x, base] = [(b.min.x + b.max.x) / 2, b.min.y];
   const tag = x > 0 ? 'e' : 'w';
   const on = (y) => Math.abs(base - y) <= 0.3;
-  if (base <= 1e-3) return 'at a foundation';
+  if ((on(0) && againstPlinth(b)) || onFootingLedge(b, base)) return 'at a foundation';
   if (
     base >= 113 &&
     Math.abs(x) < HALF_OPENING &&
@@ -2816,7 +2845,16 @@ function siltPlace(mesh) {
     b.max.z <= abutFace
   )
     return "in the abutment's recess";
-  if (railBoxes.some((r) => on(r.max.y) && b.min.x >= r.min.x && b.max.x <= r.max.x))
+  if (
+    railBoxes.some(
+      (r) =>
+        on(r.max.y) &&
+        b.min.x >= r.min.x &&
+        b.max.x <= r.max.x &&
+        b.min.z >= r.min.z - 0.3 &&
+        b.max.z <= r.max.z + 0.3
+    )
+  )
     return 'on a rail shelf';
   if (base < 100 && Math.abs(x) > HALF_OPENING) {
     // The plinth's ledge runs round drum 0, outside its two faces.
