@@ -391,9 +391,9 @@ describe("a navy's surface on a roster model", () => {
     assert.deepEqual([...framesOf(blight, 'algae_membrane')!], ['0.0000 0.0000 0.0000 1.0000']);
     // The rule's neighbours, so a table that moves it says what moved: the
     // Corvette's pectorals above are the nearest blades at 2.45, then the
-    // Chorister's flukes at 2.49, and the Drifter's drive fluke at 2.03 is
+    // Drifter's vanes at 2.62, and the Drifter's drive fluke at 2.03 is
     // the nearest thin part fielded that is not one (the Rootstock's bud
-    // sheaths, 2.07, are too thick through). The Drifter's vanes are 2.62
+    // sheaths, 2.07, are too thick through). The Chorister's port fin is 2.64
     // and the Spinner's pectorals 3.48. The Spinner's forked fluke, 1.74, and
     // its sacs are squatter still, and the Drifter's bay lips are long but
     // nearly half as thick as they are deep.

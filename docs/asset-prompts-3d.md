@@ -299,7 +299,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Consortium | emissive | `#B07A1E` `amber_vent` · `#FFD070` `amber_flood` |
 | Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting) · `#3D2B1F` `ground_rust` (the rust token's hex and finish under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
 | Consortium | lamp base | `#1A1408` · `#120E06` · `#2A2210` |
-| Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way) |
+| Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's fan ribs, tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
 | Directorate | cladding | `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
@@ -619,10 +619,10 @@ where the two part. Sixteen is the ceiling, the roundest rim in the roster, and 
 sixteen rather than twenty-four or thirty for gate 6 ("What the rule costs", below): the
 navy's structures are orbs, an orb's triangles go as the square of its count, and sixteen is
 the first ceiling under the budget. No sections,
-because nothing grown is a prism; a quill is a thorn, cut on the floor. The rule does not
-reach a table, a `grownBody` orb whose every vertex is its export's own: re-cutting one is
-a different hull with a screenshot of its own (`factions/pelagia.mjs`), so the measure
-named it and the pass left it. The Light Scout's, the Corvette's, the Cruiser's and the
+because nothing grown is a prism; a quill is a thorn, cut on the floor. The rule did not
+reach a table, an orb whose every vertex was its export's own (`grownBody`, which #2028
+retired with its last caller): re-cutting one is a different hull with a screenshot of its
+own, so the measure named it and the pass left it. The Light Scout's, the Corvette's, the Cruiser's and the
 Harvester's bodies were tables until #2028 rebuilt them to the silhouette law, as lathes
 cut at the rule, and the Bower's formula with them; no committed hull carries one now.
 The pass asks the rule through `pelagia.cut`, and
@@ -667,7 +667,7 @@ above is bigger than its facet says. The two grown navies swap places between th
 column and the panel column, and that is the difference between a pod and a crab. The
 panel pass (#919, the sixth instalment) brought the five Commune models outside the bands
 inside them — `node tools/hull-models/facets.mjs pelagia` names none, the hulls at
-1.5–3.9 m and the structures at 4.5–12.9 — with the two divisions a grown hull has and
+1.5–4.3 m and the structures at 4.5–12.9 — with the two divisions a grown hull has and
 nothing else: a nub, a bud, a knot or a mat standing proud of the skin it grew from, in its
 own finish or the skin's, and a growth ring round a drum where it grew (`factions/pelagia.mjs`
 `grownNubs`, `drumRings`); 94 fittings, each model's the least its band needs and two or
@@ -932,9 +932,10 @@ The table above was derived from the law and the reference hulls, never from tha
 two disagree the law wins. So the rule names 792 of the Consortium's 1,119 rings off it —
 579 of the 787 on hulls, the drums that carry one count on every radius — 1,089 of the
 Commune's 1,240 (452 of the 526 on hulls, six of them on the four ported `grownBody` bodies
-the pass leaves), 935 of the Directorate's 1,477 (516 of the 681 on hulls; its Refinery was
-rebuilt in #951), and 251 of the Order's 616, fourteen of them on hulls, since an Order hull
-is sections almost through. The Order's pass leaves two of its 608, neither on a hull: the
+the pass left; that builder is gone since #2028), 935 of the Directorate's 1,477 (516 of the
+681 on hulls; its Refinery was rebuilt in #951), and 251 of the Order's 616, fourteen of them
+on hulls, since an Order hull is sections almost through. The Order's pass leaves two of its
+608, neither on a hull: the
 Sentinel Turret's two pods' caps, a capsule's meridian at 5.1 m, where the rule's share of a
 half turn is five and a capsule draws an even count; the Bastion's press (#960) re-cut its
 twelve port lights from four by three to six by two, the orbs the rule asks at the 2.3 m
@@ -946,9 +947,10 @@ well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`
 and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads four of 1,803, every one a pressed tube, and
+Commune paragraph; the measure reads four of 1,547, every one a pressed tube, and
 fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
-Harvester, the Abyssal Submersible and the Bower: the Harvester's two went with its table
+Harvester, the Abyssal Submersible, the Bower, the Chorister, the Acolyte, the Lure and the
+Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
@@ -1064,7 +1066,10 @@ other, in a pattern that repeats on neither side.
 The Chorister carries no faction lock, so a navy rendering for one fields it in its own
 shape language: the same cohort plan — three segments over the bladder, the rostrum, the
 spine-gun, the limbs — composed with that navy's FACTION block, with only the light kept
-dim.
+dim. #2028 redrew the Commune's to its own ([factions.md](factions.md), "Silhouette law"):
+one smooth seed, bluff at the bow, the three segments as growth rings round it with the
+bladder showing through the middle one, the rostrum and the telson its own two points, and
+the limbs as one pair of fins abaft the bladder.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone
@@ -1288,7 +1293,11 @@ The Acolyte was written without a faction lock — the Biomass was the lock, as 
 Chorister's is — so a navy rendering for one fielded the same plan, the squat shell, the six
 planted limbs and the sunk dome, composed with its own FACTION block, with the light kept
 nearly black. Since #1582 the hull is the Directorate's alone, and those variants are
-dormant ([models-plan.md](models-plan.md) §3.4).
+dormant ([models-plan.md](models-plan.md) §3.4). #2028 redrew the Commune's all the same,
+since the silhouette law's measure reads every map ([factions.md](factions.md), "Silhouette
+law"): one smooth seed drawn down astern to a root, the tergites as growth rings round it,
+the dome sunk in the middle one, and the six limbs as one pair of round listening pads on
+petioles, a photophore on each petiole's knee.
 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,
@@ -1392,8 +1401,24 @@ over a tail, with the open-lidded rack on its back and the one spine-gun, compos
 own FACTION block, with the light kept dim. Since #1582 the hull is the Directorate's alone,
 and those variants are dormant ([models-plan.md](models-plan.md) §3.4). #2027 redrew the
 block and the Directorate's model to [factions.md](factions.md)'s silhouette law — the
-segments, the claws and the limb rank are that navy's rule — and the three variants keep the
-shield over the tail.
+segments, the claws and the limb rank are that navy's rule — and #2028 redrew the Commune's
+to its own, since the law's measure reads every map ([factions.md](factions.md), "Silhouette
+law"): one smooth seed drawn down astern to its own tail point, the shell plates as five growth
+rings round it, one for each join behind the head shield, and the rack carried in two smooth
+seed pods, one a side on a petiole and trailing aft, each with one fullest station and a fall
+each way from it — four cells in the starboard pod and three in the port, each a cup let into
+the pod's back with its lid fallen right back to lie on the pod abaft it, where the block stands
+the lids open upward, so that no lid or cup stands out of the pod's outline from the conn view at
+its home pitch of 55° —
+in place of the block's claws and limb rank, with the one spine-gun kept and six thorns down the
+back, one on the head shield and one on each plate behind it. The block's spines off the rims of
+the last two plates are dropped: small parts standing off the outline in a rank along a flank
+are what the Commune's third rule refuses. Its photophores are a row down each flank of the
+shield, five to port and four to starboard, every one inside the outline from above and from the
+conn view at its home pitch; under 55° cups and lids, and lower still the lamps, stand outside it
+(`tools/hull-models/hulls/thurible-pelagia.mjs` lists every departure and what stands outside at
+which pitch). The other two
+variants keep the shield over the tail.
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
@@ -1532,8 +1557,26 @@ block, with the light kept nearly black at rest and a band short of a cutter whe
 Since #1582 the hull is the Directorate's alone, and those variants are dormant
 ([models-plan.md](models-plan.md) §3.4). #2027 redrew the block and the Directorate's model
 to [factions.md](factions.md)'s silhouette law — the antennae, the waist at every join and
-the limb rank are that navy's rule — and the three variants keep the rostrum and the fan as
-they were given.
+the limb rank are that navy's rule — and #2028 redrew the Commune's to its own, since the
+law's measure reads every map ([factions.md](factions.md), "Silhouette law"): one smooth pod
+whose bow is its own rostrum and whose tail ends among the fan's blades, the tergites as
+growth rings round it, the eyes on the head's crown, the bladder's dome in its back, and the
+fan as four leaf blades on stalks, two a side, rooted on the abdomen's second and third
+plates and not spread from its last, trailing aft so the plan is widest at 87 % of its length
+— the block's "widest at the stern" read as widest within the last 15 % — with the starboard
+outer blade's tip drawn out to the stern. It has no antennae and no marginal spines, and it builds
+no third pair of fins for the block's limb rank, which is that script's choice: the measure counts
+a limb where a part stands 4 m clear of the body and reads two a side here, the four blades, so a
+third pair standing 4 m clear would read three a side, the Directorate's "rank of at least three
+limbs down each flank, each standing at least 4 m clear of the body" ([factions.md](factions.md)),
+and a pair that does not stand clear draws no fin in plan. It has a spine on each of the three
+tergites and none on the abdomen's two plates the file
+does not cross; one unlit vein across the back for each tergite's edge row; the file ridge kept;
+and the plectrum grown as one hooked thorn on the crown abaft the dome, rooted to port of the
+keel line and bent over the file, with no joint and no knee outboard of the shell, since the law
+has the Commune grow a plan's limbs as fins and the fan is this hull's
+(`tools/hull-models/hulls/lure-pelagia.mjs` lists every departure from the block with its
+figure). The other two variants keep the rostrum and the fan as they were given.
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun

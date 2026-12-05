@@ -133,7 +133,7 @@
  * (0.727), the Treble (0.725) and the Dredge (0.703), the Verger at 0.69
  * and the Corvette at 0.49; the first plan of another navy the
  * Consortium's Caisson at 0.695, and the Commune's Thurible, which this
- * file's model used to match at 0.93, at 0.68. Four things the measure asks of the
+ * file's model used to match at 0.93, at 0.50. Four things the measure asks of the
  * shape, which a later edit can break without any part looking wrong:
  *
  * - A part 3.15 m thick or more (3 % of the length) is read as body. The
