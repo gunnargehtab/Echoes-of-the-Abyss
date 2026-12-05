@@ -265,13 +265,12 @@
  *   plan: from above every part but the blades and their ribs lies
  *   wholly inside the body's outline (THE CONN VIEW).
  *
- * THE CONN VIEW, and how this file reads the third rule. The rule is
+ * THE CONN VIEW, and how the law reads the third rule. The rule is
  * headed "No bristled edge" and says "No rank of three or more small
- * parts runs along a flank." An edge is the outline's, so this file reads
- * a rank on the outline: three or more small parts down one flank that
- * stand on the hull's outline or clear of it, from above or from the conn
- * view at its home pitch. That is this file's reading and not the rule's
- * words. By it a part that lies wholly inside the outline is in no rank,
+ * parts runs along a flank." The law reads a rank on the outline: three
+ * or more small parts down one flank that stand on the hull's outline or
+ * clear of it, from above or from the conn view at its home pitch, 55°.
+ * By it a part that lies wholly inside the outline is in no rank,
  * whatever line it makes with its neighbours.
  *
  * The conn view is read at its home pitch only, 55° below the horizontal
@@ -296,7 +295,7 @@
  * - **At 50°** growth rings and thorns stand outside from six of the
  *   twelve bearings, and an edge vein from one: up to eight parts at one
  *   bearing, five of them rings, the farthest 0.61 m off the silhouette.
- *   Read at 50°, the rings would be a rank by this file's reading.
+ *   Read at 50°, the rings would be a rank; the law reads 55°.
  * - **At 45°** edge veins, an eye, a photophore and the plectrum stand
  *   outside too: up to eleven parts, the farthest 1.22 m.
  * - **At 35°** the keel and its rings too: up to 23 parts, 2.44 m.
@@ -399,9 +398,11 @@
  *   seven joins are seven rings, in value.
  * - **"a rank of folded walking limbs down each flank, paired across
  *   the keel and standing clear of the shell"**. No limbs, and no third
- *   pair of fins is built for them: that is this file's choice. The law
- *   has the Commune grow a plan's limbs "as one pair of fins". The
- *   measure counts a limb where a part stands 4 m clear of the body
+ *   pair of fins is built for them. The law has the Commune grow a
+ *   plan's limbs "as one pair of fins", and lets a kind that already
+ *   trails a pair count one of its pairs as that pair, "as the Lure's
+ *   inner fan pair stands for its walking limbs" (docs/factions.md, "No
+ *   bristled edge"). The inner pair is the limbs' pair. The measure counts a limb where a part stands 4 m clear of the body
  *   (`LAW.limbM`, tools/hull-models/plans.mjs) and reads two a side
  *   here, the four blades. The Directorate's rule is "a rank of at
  *   least three limbs down each flank, each standing at least 4 m clear
@@ -557,7 +558,7 @@
  * were ten, and 0.46 to 0.47 of the half-beam off the keel where every
  * one stood at 0.7 and the port five stood proud of the far edge. Four is
  * the band's "navigation marks only" and no count the third rule sets: by
- * this file's reading of that rule a lamp inside the outline is in no
+ * the law's reading of that rule a lamp inside the outline is in no
  * rank (THE CONN VIEW).
  *
  * Resting strengths against main's: `bio_light` burns at 0.3, as main's

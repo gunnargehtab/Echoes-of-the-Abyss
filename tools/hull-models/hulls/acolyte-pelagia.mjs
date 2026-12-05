@@ -40,8 +40,8 @@
  * and standing off its outline, are that rank, read on the outline as
  * this navy's other rite hulls read it (hulls/thurible-pelagia.mjs, THE
  * RACK IN THE CONN VIEW). So the array is one pair of listening pads.
- * That reading is this file's and not the rule's words, and THE CONN
- * VIEW, below, says at which pitch it is read.
+ * That reading is the law's (docs/factions.md, "No bristled edge"), and
+ * THE CONN VIEW, below, measures this hull at its pitch.
  *
  * Accent: the starboard listening pad, `listening_pad_s` — its after end drawn out 6.0 m to a drip tip.
  *
@@ -241,7 +241,7 @@
  * 1 because E is per pixel of a plan a third larger with a third of the
  * lamps, and it is 35 times under the ×64 cap.
  *
- * THE CONN VIEW. This file reads the third rule's rank on the outline:
+ * THE CONN VIEW. The law reads the third rule's rank on the outline:
  * three or more small parts down one flank that stand on the hull's
  * outline or clear of it, from above or from the conn view at its home
  * pitch. The conn view is read at its home pitch only, 55° below the
@@ -264,7 +264,7 @@
  *   `listening_pad_s_bud` from 90° to 150°, by one to three pixels,
  *   0.02 to 0.05 m, and 0.06 m at the bud's farthest vertex. From the
  *   other six all six parts lie wholly inside. One part at a bearing is
- *   no rank by this file's reading.
+ *   no rank by the law's reading.
  * - **At 50°** one knee bud stands outside from eight of the twelve, 0°
  *   to 210°, by 0.08 m at the most.
  * - **At 45°** a knee bud from eleven of the twelve, all but 270°, and
@@ -272,8 +272,8 @@
  *   parts at one bearing, 0.12 m at the most.
  * - **At 35°** growth rings and knee buds, from every bearing: up to four
  *   parts, the farthest 0.28 m. From +Z they are both rings and the port
- *   bud, three small parts outside at once: read at 35°, this file would
- *   count them a rank.
+ *   bud, three small parts outside at once: read at 35°, they would be a
+ *   rank, and the law reads 55°.
  * - **At 20°** the dome and its ring too: all six from −Z, the farthest
  *   0.50 m.
  *

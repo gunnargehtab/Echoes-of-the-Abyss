@@ -230,13 +230,12 @@
  * and a review read the pair as hoses: that reading is owned, and this
  * build tapers neither.
  *
- * THE RACK IN THE CONN VIEW, and how this file reads the third rule. The
+ * THE RACK IN THE CONN VIEW, and how the law reads the third rule. The
  * rule is headed "No bristled edge" and says "No rank of three or more
- * small parts runs along a flank." An edge is the outline's, so this file
- * reads a rank on the outline: three or more small parts down one flank
- * that stand on the hull's outline or clear of it, from above or from the
- * conn view at its home pitch. That is this file's reading and not the
- * rule's words. By it a part that lies wholly inside the outline is in no
+ * small parts runs along a flank." The law reads a rank on the outline:
+ * three or more small parts down one flank that stand on the hull's
+ * outline or clear of it, from above or from the conn view at its home
+ * pitch, 55°, and reads no rank in relief or in value. By it a part that lies wholly inside the outline is in no
  * rank, whatever line it makes with its neighbours, and the cells and the
  * lamps are both read by it (A RANK IN RELIEF and THE LIGHT, below).
  *
@@ -264,7 +263,7 @@
  * - **At 45°** cups and lids stand outside from ten of the twelve, and a
  *   thorn from two: up to six parts at one bearing, the farthest 0.32 m.
  *   From +Z they are each pod's two end cups and its after lid, three
- *   parts down one pod: read at 45°, a rank by this file's reading.
+ *   parts down one pod: read at 45°, a rank, and the law reads 55°.
  * - **At 35°** photophores, growth rings, the spine-gun, an eye, a keel
  *   ring and the keel too: up to 17 parts, the farthest 1.18 m.
  * - **At 20°** the cells' floors and the gun's knuckle too: up to 31 of
@@ -305,7 +304,7 @@
  * fittings all the same. The starboard pod carries eight down its back, a
  * cup and a lid by turns, their centres 2.67 to 3.48 m apart, and the
  * port pod six, 2.66 to 4.06 m apart, each of ridge on a pod of chitin.
- * By this file's reading of the third rule they are in no rank: every one
+ * By the law's reading of the third rule they are in no rank: every one
  * lies inside the outline, by 2.31 m and more from above and by 0.20 m
  * and more from the conn view at its home pitch, at the twelve bearings
  * measured. The cells are in relief and in value and not in the outline,
@@ -568,7 +567,7 @@
  * lamp (docs/models-plan.md §3.2 rule 4).
  *
  * A LINE INSIDE THE OUTLINE. The band's noun is a line of lights along
- * the hull, and by this file's reading of the third rule (THE RACK IN THE
+ * the hull, and by the law's reading of the third rule (THE RACK IN THE
  * CONN VIEW) a lamp that lies inside the outline is in no rank, so the
  * line is built. Every lamp lies wholly inside the body's outline from
  * above, by 4.06 to 6.68 m, and wholly inside the silhouette of the body
