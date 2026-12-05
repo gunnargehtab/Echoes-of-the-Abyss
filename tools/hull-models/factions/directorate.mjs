@@ -3183,57 +3183,12 @@ export function eyes(root, mat, opts) {
  * four on the parts the rule names; the ridges' four was a
  * default on parts the rule names no square for, and went to the floor's
  * five, which Block 2c lists.
- *
- * A spike given `rootOn`, the name of a cone already in the scene, is
- * re-hung with its base centre on that cone's apex — its +Y end, read off
- * the geometry's height through the node's scale and rotation — and turned
- * to aim at where its tip was (`hangOn`), so it grows from the other's
- * point as a claw grows from its femur's end (#907). The Submersible's
- * rostrum stood 1.96 m off its head by #894's resting measure, and the gap
- * is sideways, not ahead: the file's node runs it 10° across the head's
- * axis from 3 m to port and 1.7 m above the apex, its base 0.75 m past the
- * apex's station and already at the closest its own axis comes to the
- * apex, so no station along that axis meets the head short of its port
- * cheek. Hung from the apex it is the head's point carried on, which is
- * what a rostrum is; a cone that is not in the scene, or a host that is
- * not a cone, is an error.
  */
 export function spikes(root, mat, { spikes: list }) {
-  list.forEach(({ name, radii, length, facets = 5, rootOn, ...placement }) => {
+  list.forEach(({ name, radii, length, facets = 5, ...placement }) => {
     const sides = section(name, facets);
-    const mesh = part(root, name, cyl(radii[0], radii[1], length, sides), mat, placement);
-    if (rootOn) hangOn(root, mesh, length, rootOn);
+    part(root, name, cyl(radii[0], radii[1], length, sides), mat, placement);
   });
-}
-
-/**
- * Hang `mesh`, a cone of `length` on its own Y, from cone `name`'s apex:
- * its base centre on the apex and its axis aimed at where its tip already
- * was, so the tip — the point the chart's outline reads, on the Submersible
- * the bow itself — lands on the line to the file's tip, `length` from the
- * apex (0.36 m short of it on the Submersible, whose apex stands 0.567
- * units from that tip against a 0.55 cone), and only the root moves onto
- * the head. The cone is turned by the one rotation that carries its old
- * axis onto the new, which keeps its roll about that axis and so the
- * facet the file put on the crown. Hung with its rotation kept instead,
- * the rostrum's tip swung 3.4 m to starboard of the head's point and the
- * outline's bow point with it (#907, as first hung).
- */
-function hangOn(root, mesh, length, name) {
-  const host = root.getObjectByName(name);
-  const height = host?.geometry?.parameters?.height;
-  if (!height) throw new Error(`spikes: no cone ${name} in ${root.name} for ${mesh.name}`);
-  root.updateMatrixWorld(true);
-  const apex = host.localToWorld(new THREE.Vector3(0, height / 2, 0));
-  const tip = mesh.localToWorld(new THREE.Vector3(0, length / 2, 0));
-  const worldQ = mesh.getWorldQuaternion(new THREE.Quaternion());
-  const was = new THREE.Vector3(0, 1, 0).applyQuaternion(worldQ);
-  const axis = tip.clone().sub(apex).normalize();
-  const turn = new THREE.Quaternion().setFromUnitVectors(was, axis);
-  const frame = mesh.parent;
-  const parentQ = frame.getWorldQuaternion(new THREE.Quaternion());
-  mesh.quaternion.copy(parentQ.invert().multiply(turn.multiply(worldQ)));
-  mesh.position.copy(frame.worldToLocal(apex.clone().addScaledVector(axis, length / 2)));
 }
 
 /**
