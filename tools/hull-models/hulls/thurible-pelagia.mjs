@@ -180,8 +180,8 @@
  * itself and the body: at stations a metre apart, rays down find least
  * 6.7 m between the body's edge and the starboard pod's inboard margin
  * and 6.4 m inside the port pod's, both at x = −4, then 10.2 and 9.9 m at
- * −9, 19.8 m at −14, 20.3 and 20.6 m at −20, and 22.5 m inside the
- * starboard pod at −30.
+ * −9, 19.8 m at −14, 20.3 and 20.6 m at −20, 22.5 and 25.9 m at −30,
+ * the port pod's point, and 26.1 m at −36, the starboard pod's.
  *
  * THE TELSON IS THE BODY'S OWN LATHE, and not a third large part. It is
  * the part `pod_body`, one lathe with the shield, on the keel line, and
@@ -220,7 +220,7 @@
  * 2.74 m at 2 m. The profile was drawn in 2D first and tabled against the
  * bar (2D STUDY). In the law's words each is one large part that "tapers
  * to a point", "sweeps its tip aft of its root", by 42.0 and 36.0 m, and
- * "leaves open water between itself and the body", 6.4 to 22.5 m of it.
+ * "leaves open water between itself and the body", 6.4 to 26.1 m of it.
  * The petiole is one curve with no straight run and no elbow, 12.4 m
  * along its midline and bowed 1.9 m off its chord, leaving the flank 70°
  * off the keel line and arriving running aft; the pod's section is an
@@ -242,9 +242,11 @@
  *
  * The conn view is read at its home pitch only, 55° below the horizontal
  * (`HOME_PITCH_DEG`, packages/frontend/src/game/PerspectiveView.ts). The
- * camera pitches from 10° to 88° (`PITCH_MIN_DEG` and `PITCH_MAX_DEG`
- * there), and under 55° parts of this hull stand outside its silhouette.
- * It was measured on a raster: every part drawn orthographic at 0.02 m a
+ * camera pitches from 10° to 88° on a map (`PITCH_MIN_DEG` and
+ * `PITCH_MAX_DEG` there), and from −60°, looking up, in the free-water
+ * study (`STUDY_PITCH_MIN_DEG`), which this file does not read. Under 55°
+ * parts of this hull stand outside its silhouette. It was read again on
+ * 5 December 2026 on a raster: every part drawn orthographic at 0.02 m a
  * pixel against the silhouette of `pod_body` and the two pods, the hull
  * turned to twelve bearings 30° apart, at 55, 50, 45, 35 and 20° of
  * pitch. At bearing 0° the camera is on +Z, off the starboard beam; at
@@ -255,18 +257,18 @@
  * - **At 55°**, at every one of the twelve bearings, all 52 other parts
  *   lie wholly inside the silhouette. The least margin is 0.20 m: a cup's
  *   at bearing 30° and a lid's at 210° and at 330°.
- * - **At 50°** a cup or a lid stands outside from four of the twelve
- *   bearings, 30°, 150°, 210° and 330°: one or two parts at a bearing,
- *   the farthest 0.12 m off the silhouette. From the two beams every
- *   part is inside.
+ * - **At 50°** a cup or a lid stands outside from six of the twelve
+ *   bearings, 0°, 30°, 150°, 180°, 210° and 330°: one or two parts at a
+ *   bearing, the farthest 0.12 m off the silhouette. From the two beams
+ *   it is `cell_s3_lid`, by 0.04 m from +Z and 0.03 m from −Z.
  * - **At 45°** cups and lids stand outside from ten of the twelve, and a
  *   thorn from two: up to six parts at one bearing, the farthest 0.32 m.
  *   From +Z they are each pod's two end cups and its after lid, three
  *   parts down one pod: read at 45°, a rank by this file's reading.
- * - **At 35°** photophores, growth rings, the spine-gun, an eye and keel
- *   rings too: up to 15 parts, the farthest 1.18 m.
- * - **At 20°** the cells' floors, the gun's knuckle and the keel too: up
- *   to 29 of the 52, the farthest 2.34 m.
+ * - **At 35°** photophores, growth rings, the spine-gun, an eye, a keel
+ *   ring and the keel too: up to 17 parts, the farthest 1.18 m.
+ * - **At 20°** the cells' floors and the gun's knuckle too: up to 31 of
+ *   the 52, the farthest 2.34 m.
  *
  * The block has "the lids standing open upward", and the first build
  * stood seven lids of membrane open 1.35 rad on cups 1.31 m proud of the
@@ -374,7 +376,8 @@
  * plan is not widest across the shield. Cut at stations 0.1 m apart it is
  * widest across the pods' outer margins, 65.0 m at x = −13.6, and within
  * 0.5 m of that from 59 to 69 % of the length, abaft the shield's
- * fullest, where the shield has drawn in to 22.3 m and less. The pods
+ * fullest, where the shield has drawn in to 22.88 m, at x = −9.2, and
+ * less. The pods
  * with their petioles are 323 and 272 m² from above beside a plan of
  * 2,817 m², a fifth of it, each 11.00 m across at its fullest beside a
  * tail under 3.4 m. From x = −14 aft a station of the plan is three
@@ -387,7 +390,7 @@
  * and at the floor the reading stands. What the outline has to set
  * against it is this: each pod roots on the shield's flank at x = +6,
  * 44 % of the length from the bow and 22.1 m forward of where the tail
- * begins, on a petiole 12.4 m long, lies with 19.8 to 22.5 m of water
+ * begins, on a petiole 12.4 m long, lies with 19.8 to 26.1 m of water
  * between it and the tail, and the two are 595 m² of a 2,817 m² plan,
  * 21 %.
  *

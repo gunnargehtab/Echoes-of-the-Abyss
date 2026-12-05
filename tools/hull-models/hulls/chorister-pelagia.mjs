@@ -274,29 +274,36 @@
  * THE PITCH. The conn view is read at its home pitch only, 55° below the
  * horizontal (`HOME_PITCH_DEG`,
  * packages/frontend/src/game/PerspectiveView.ts). The camera pitches from
- * 10° to 88° (`PITCH_MIN_DEG` and `PITCH_MAX_DEG` there), and at 55°
- * itself one part of this hull stands outside its silhouette from half
- * the bearings. It was measured on a raster: every part drawn
+ * 10° to 88° on a map (`PITCH_MIN_DEG` and `PITCH_MAX_DEG` there), and
+ * from −60°, looking up, in the free-water study (`STUDY_PITCH_MIN_DEG`),
+ * which this file does not read. At 55° itself one part of this hull
+ * stands outside its silhouette from seven of the twelve bearings. It
+ * was read again on 5 December 2026 on a raster: every part drawn
  * orthographic at 0.02 m a pixel against the silhouette of `pod_body` and
  * the two fins with their midribs, the hull turned to twelve bearings 30°
  * apart, at 55, 50, 45, 35 and 20° of pitch. At bearing 0° the camera is
  * on +Z, off the starboard beam; at 90° it is astern, and at 180° on −Z.
- * A part stands outside when a pixel of it is off the silhouette. Nine
- * parts are neither the body nor a fin: the two rings, the window, its
- * rim, the bladder, the spine-gun and the three lamps.
+ * A part stands outside when a pixel of it is off the silhouette, and a
+ * distance off it is from the farthest such pixel to the nearest pixel
+ * of the silhouette. Nine parts are neither the body nor a fin: the two
+ * rings, the window, its rim, the bladder, the spine-gun and the three
+ * lamps.
  *
- * - **At 55°** one part stands outside from six of the twelve bearings,
- *   and none from the other six. From 0° to 90° it is the spine-gun's
- *   point, over the bow's far edge: 0.17 m off the silhouette from +Z,
- *   0.52 m at 30°, 0.58 m at 60° and 0.32 m from astern. At 180° and
- *   210° it is `photophore_s0`, by 0.10 and 0.12 m. One part is no rank
- *   by this file's reading.
+ * - **At 55°** one part stands outside from seven of the twelve
+ *   bearings, and none from the other five. From 0° to 90° it is the
+ *   spine-gun's point, over the bow's far edge: 0.17 m off the
+ *   silhouette from +Z, 0.52 m at 30°, 0.58 m at 60° and 0.32 m from
+ *   astern. The point is finer than a pixel, and its tip vertex stands
+ *   0.23, 0.57, 0.62 and 0.42 m off. At 180°, 210° and 240° it is
+ *   `photophore_s0`, by 0.10, 0.12 and 0.03 m. One part is no rank by
+ *   this file's reading.
  * - **At 50°** the gun or a lamp stands outside from nine of the twelve,
  *   the farthest the gun's point, 0.72 m. From +Z it is the gun and both
  *   port lamps, three parts down the far flank: read at 50°, a rank by
  *   this file's reading.
- * - **At 45°** a growth ring and the window's rim too: up to five parts
- *   at one bearing, the farthest 0.90 m.
+ * - **At 45°** the growth rings and the window's rim too: up to six
+ *   parts at one bearing, from +Z, one ring of them by a single pixel;
+ *   the farthest 0.90 m.
  * - **At 35°** the window and the bladder too: up to seven, 1.06 m.
  * - **At 20°** up to eight of the nine, 1.06 m.
  *
