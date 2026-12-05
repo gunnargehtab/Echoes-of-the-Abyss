@@ -634,7 +634,9 @@ Harvester's growth rings and one of the Foundry's lobe rings, pressed so that at
 the chord reads a step over the rule and at the next a step under — are built at the last
 and named with the tables, nine rings in all; the Bastion's press (#960) adds its three
 standpipe flanges' tubes, flat rings stood in a vertical plane that read 8 at 7 and 7 at 8
-under it, built at 7, twelve in all (eight since #2028 took three hulls off their tables). The same press re-cut `ring_knot_7`'s meridian from
+under it, built at 7, twelve in all. Since #2028 rebuilt the four tabled hulls and the Harvester's
+two tubes with them, `node tools/hull-models/facets.mjs pelagia --parts` names four: the three
+flanges and the Foundry's lobe ring. The same press re-cut `ring_knot_7`'s meridian from
 fourteen a turn to twelve, which settles. The kit's capsule draws its meridian as two
 quarter turns of one count, so where the rule's half-turn share is odd no capsule meets it
 and the cap takes the segment over, the Order's reading; the Commune's twenty-nine landed

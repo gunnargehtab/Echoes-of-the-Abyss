@@ -90,9 +90,11 @@
  * from its root to its tip, and its stalk square to the stalk's own run;
  * an angle off the keel from that same line; a station as a share of the
  * length from the bow. A leaf's root, for its run, its width and its
- * angle, is the stalk's inboard root corner: the point at the pair's
- * station on the part's innermost edge, inside the flank, and not the
- * node's origin. What was not read off the built file is the 2D study's
+ * angle, is the point at the pair's station, x = −10 or −22, as far off
+ * the keel as the stalk's inboard root corner, 4.37 or 3.40 m: inside
+ * the flank, and not the node's origin. The corner itself is 0.62 or
+ * 0.51 m abaft that point, so the root is not on the part; from the
+ * corner the four angles read 32.8, 35.0, 19.1 and 21.2°. What was not read off the built file is the 2D study's
  * figures (2D STUDY) and what this header says of main's model and of
  * the two builds before this one.
  *
@@ -114,7 +116,7 @@
  *   the keel and 1.32 m across it, and the port one 0.97 m along and
  *   1.02 m across; they stand 0.32 and 0.20 m over the back. Across the
  *   keel their outer edges are 1.52 and 1.37 m off it, where the body's
- *   half-beam is 2.89 m: inside the outline.
+ *   half-beam is 2.90 m at x = +42.9: inside the outline.
  * - **Seven growth rings** round the body at x = +39, +28, +16, +4, −8,
  *   −19 and −29, which make the head, the three tergites and the
  *   abdomen's four plates. Ridges 0.9 to 1.3 m long, pressed less than
@@ -263,20 +265,21 @@
  *   plan: from above every part but the blades and their ribs lies
  *   wholly inside the body's outline (THE CONN VIEW).
  *
- * THE CONN VIEW, and how this file reads the third rule. The rule is
+ * THE CONN VIEW, and how the law reads the third rule. The rule is
  * headed "No bristled edge" and says "No rank of three or more small
- * parts runs along a flank." An edge is the outline's, so this file reads
- * a rank on the outline: three or more small parts down one flank that
- * stand on the hull's outline or clear of it, from above or from the conn
- * view at its home pitch. That is this file's reading and not the rule's
- * words. By it a part that lies wholly inside the outline is in no rank,
+ * parts runs along a flank." The law reads a rank on the outline: three
+ * or more small parts down one flank that stand on the hull's outline or
+ * clear of it, from above or from the conn view at its home pitch, 55°.
+ * By it a part that lies wholly inside the outline is in no rank,
  * whatever line it makes with its neighbours.
  *
  * The conn view is read at its home pitch only, 55° below the horizontal
  * (`HOME_PITCH_DEG`, packages/frontend/src/game/PerspectiveView.ts). The
- * camera pitches from 10° to 88° (`PITCH_MIN_DEG` and `PITCH_MAX_DEG`
- * there), and under 55° parts of this hull stand outside its silhouette.
- * It was measured on a raster: every part drawn orthographic at 0.02 m a
+ * camera pitches from 10° to 88° on a map (`PITCH_MIN_DEG` and
+ * `PITCH_MAX_DEG` there), and from −60°, looking up, in the free-water
+ * study (`STUDY_PITCH_MIN_DEG`), which this file does not read. Under 55°
+ * parts of this hull stand outside its silhouette. It was read again on
+ * 5 December 2026 on a raster: every part drawn orthographic at 0.02 m a
  * pixel against the silhouette of `pod_body` and the four blades with
  * their ribs, the hull turned to twelve bearings 30° apart, at 55, 50,
  * 45, 35 and 20° of pitch. At bearing 0° the camera is on +Z, off the
@@ -290,12 +293,12 @@
  *   so that thorn is on the outline there to within the raster. The next
  *   least is a growth ring's, 0.08 m at 180°.
  * - **At 50°** growth rings and thorns stand outside from six of the
- *   twelve bearings, and an edge vein from one: up to seven parts at one
- *   bearing, four of them rings, the farthest 0.61 m off the silhouette.
- *   Read at 50°, the rings would be a rank by this file's reading.
+ *   twelve bearings, and an edge vein from one: up to eight parts at one
+ *   bearing, five of them rings, the farthest 0.61 m off the silhouette.
+ *   Read at 50°, the rings would be a rank; the law reads 55°.
  * - **At 45°** edge veins, an eye, a photophore and the plectrum stand
  *   outside too: up to eleven parts, the farthest 1.22 m.
- * - **At 35°** the keel and its rings too: up to 20 parts, 2.44 m.
+ * - **At 35°** the keel and its rings too: up to 23 parts, 2.44 m.
  * - **At 20°** the dome, its rim and the file too: up to 27 of the 30,
  *   3.89 m.
  *
@@ -348,9 +351,9 @@
  * dragonfly's two pairs root together on a thorax behind the head, stand
  * square to the body, and trail a thin abdomen astern of them. Here the
  * two stations are 12 m apart on the after half, every blade lies along
- * the hull, its line from its stalk's inboard root corner to its tip 32.4
- * and 34.5° off the keel for the outer pair and 18.8 and 20.9° for the
- * inner, and nothing trails astern of them. The nearest animal the review
+ * the hull, its line from its root to its tip 32.4 and 34.5° off the
+ * keel for the outer pair and 18.8 and 20.9° for the inner, and nothing
+ * trails astern of them. The nearest animal the review
  * of this build could put to it was a squid trailing its arms, and it set
  * that aside: a squid's arms leave one end of its mantle together, and
  * these leaves root on stalks at two stations down the flanks, 12 m
@@ -395,9 +398,11 @@
  *   seven joins are seven rings, in value.
  * - **"a rank of folded walking limbs down each flank, paired across
  *   the keel and standing clear of the shell"**. No limbs, and no third
- *   pair of fins is built for them: that is this file's choice. The law
- *   has the Commune grow a plan's limbs "as one pair of fins". The
- *   measure counts a limb where a part stands 4 m clear of the body
+ *   pair of fins is built for them. The law has the Commune grow a
+ *   plan's limbs "as one pair of fins", and lets a kind that already
+ *   trails a pair count one of its pairs as that pair, "as the Lure's
+ *   inner fan pair stands for its walking limbs" (docs/factions.md, "No
+ *   bristled edge"). The inner pair is the limbs' pair. The measure counts a limb where a part stands 4 m clear of the body
  *   (`LAW.limbM`, tools/hull-models/plans.mjs) and reads two a side
  *   here, the four blades. The Directorate's rule is "a rank of at
  *   least three limbs down each flank, each standing at least 4 m clear
@@ -434,7 +439,7 @@
  *   first rule is one smooth body.
  * - **"two unequal eyes on the head's shoulders"**. Unequal, and on the
  *   head's crown: their centres are 0.86 m off the keel at x = +42.9,
- *   0.30 of the half-beam of 2.89 m. On the shoulders `eye_s` stood
+ *   0.30 of the half-beam of 2.90 m. On the shoulders `eye_s` stood
  *   clear of the far outline from the conn view's side (THE CONN VIEW).
  * - **"a spine on the crest of each plate the file does not cross"**.
  *   Three, on the three tergites. The file runs from x = −10.5 to
@@ -553,7 +558,7 @@
  * were ten, and 0.46 to 0.47 of the half-beam off the keel where every
  * one stood at 0.7 and the port five stood proud of the far edge. Four is
  * the band's "navigation marks only" and no count the third rule sets: by
- * this file's reading of that rule a lamp inside the outline is in no
+ * the law's reading of that rule a lamp inside the outline is in no
  * rank (THE CONN VIEW).
  *
  * Resting strengths against main's: `bio_light` burns at 0.3, as main's

@@ -40,8 +40,8 @@
  * and standing off its outline, are that rank, read on the outline as
  * this navy's other rite hulls read it (hulls/thurible-pelagia.mjs, THE
  * RACK IN THE CONN VIEW). So the array is one pair of listening pads.
- * That reading is this file's and not the rule's words, and THE CONN
- * VIEW, below, says at which pitch it is read.
+ * That reading is the law's (docs/factions.md, "No bristled edge"), and
+ * THE CONN VIEW, below, measures this hull at its pitch.
  *
  * Accent: the starboard listening pad, `listening_pad_s` — its after end drawn out 6.0 m to a drip tip.
  *
@@ -241,15 +241,17 @@
  * 1 because E is per pixel of a plan a third larger with a third of the
  * lamps, and it is 35 times under the ×64 cap.
  *
- * THE CONN VIEW. This file reads the third rule's rank on the outline:
+ * THE CONN VIEW. The law reads the third rule's rank on the outline:
  * three or more small parts down one flank that stand on the hull's
  * outline or clear of it, from above or from the conn view at its home
  * pitch. The conn view is read at its home pitch only, 55° below the
  * horizontal (`HOME_PITCH_DEG`,
  * packages/frontend/src/game/PerspectiveView.ts). The camera pitches from
- * 10° to 88° (`PITCH_MIN_DEG` and `PITCH_MAX_DEG` there), and under 55°
- * parts of this hull stand outside its silhouette. It was measured on a
- * raster: every part drawn orthographic at 0.02 m a pixel against the
+ * 10° to 88° on a map (`PITCH_MIN_DEG` and `PITCH_MAX_DEG` there), and
+ * from −60°, looking up, in the free-water study (`STUDY_PITCH_MIN_DEG`),
+ * which this file does not read. At 55° a knee bud stands outside its
+ * silhouette, and under 55° more parts. It was read again on 5 December
+ * 2026 on a raster: every part drawn orthographic at 0.02 m a pixel against the
  * silhouette of `pod_body` and the two pads with their ribs and drums,
  * the hull turned to twelve bearings 30° apart, at 55, 50, 45, 35 and 20°
  * of pitch. At bearing 0° the camera is on +Z, off the starboard beam; at
@@ -257,17 +259,21 @@
  * of it is off the silhouette. Six parts are neither the body nor a pad:
  * the two rings, the dome, its ring and the two knee buds.
  *
- * - **At 55°** all six lie wholly inside from eleven of the twelve
- *   bearings. At 120° `listening_pad_s_bud` stands 0.04 m outside, two
- *   pixels.
- * - **At 50°** one knee bud stands outside from five of the twelve, by
- *   0.08 m at the most.
- * - **At 45°** a knee bud from eight of the twelve, and a growth ring
- *   with it from one: 0.12 m at the most.
+ * - **At 55°** one knee bud stands outside from six of the twelve
+ *   bearings, 0° to 150°: `listening_pad_p_bud` from 0° to 60° and
+ *   `listening_pad_s_bud` from 90° to 150°, by one to three pixels,
+ *   0.02 to 0.05 m, and 0.06 m at the bud's farthest vertex. From the
+ *   other six all six parts lie wholly inside. One part at a bearing is
+ *   no rank by the law's reading.
+ * - **At 50°** one knee bud stands outside from eight of the twelve, 0°
+ *   to 210°, by 0.08 m at the most.
+ * - **At 45°** a knee bud from eleven of the twelve, all but 270°, and
+ *   `growth_ring_0` with it from three, 0°, 30° and 330°: up to two
+ *   parts at one bearing, 0.12 m at the most.
  * - **At 35°** growth rings and knee buds, from every bearing: up to four
  *   parts, the farthest 0.28 m. From +Z they are both rings and the port
- *   bud, three small parts outside at once: read at 35°, this file would
- *   count them a rank.
+ *   bud, three small parts outside at once: read at 35°, they would be a
+ *   rank, and the law reads 55°.
  * - **At 20°** the dome and its ring too: all six from −Z, the farthest
  *   0.50 m.
  *

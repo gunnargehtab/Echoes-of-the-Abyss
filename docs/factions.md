@@ -427,8 +427,15 @@ rather than replaced:
   and fronds. A grown sheath or nose whose brief points it forward, as the Rootstock's
   does, is not one of them.
 - **No bristled edge.** No rank of three or more small parts runs along a flank. A
-  bristled edge is the Directorate's. Where a shared kind's plan gives limbs, as the
-  Chorister's folded walking limbs, the Commune grows them as one pair of fins.
+  bristled edge is the Directorate's, so a rank is read on the outline: three or more
+  small parts down one flank that stand on the hull's outline or clear of it, from above
+  or from the conn view at its home pitch, 55° below the horizontal
+  ([art-direction.md](art-direction.md) "Camera & Projection"). A part wholly inside the
+  outline is in no rank, whatever line it makes in relief or in value. Under 55° small
+  parts may stand clear of a hull's silhouette; that is not read. Where a shared kind's
+  plan gives limbs, as the Chorister's folded walking limbs, the Commune grows them as one
+  pair of fins. A kind whose plan already trails a pair of fins may count one of its pairs
+  as that pair, as the Lure's inner fan pair stands for its walking limbs.
 - **Symmetric as a fish is, accented by growth.** Paired fins sit at one station, one a
   side, and one of the pair is the larger. Leaves on a stem alternate a side at a time,
   as the Reed's do: the one large asymmetry nature makes freely. So a stem hull, the Reed
