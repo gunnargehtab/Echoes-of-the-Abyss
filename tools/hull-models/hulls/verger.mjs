@@ -8,19 +8,19 @@
  * line at PR-3 (SIG 14 idle, 26 cruise, 38 with a full hold; no weapon; 800
  * hull). A deep-pressure hull, ribbed and domed like the Precentor's: a head
  * plate, four bay plates behind it, overlapping, a waist at each of the
- * three joins between them, the two amidships the widest, and a stern plate
- * drawn down to a single ducted drive. A short rostrum on the keel with an antenna
- * reaching ahead of the head either side of it and open water between: the
- * port antenna the hydrophone comb, the heavier, a rank of spines down its
- * outboard edge as the Precentor's boom carries them, and the starboard a
- * bare feeler. A listening dome forward. Four cohort bays set into its
- * belly behind pressure hatches low on the flanks, one to a bay plate,
- * alternating sides. A rank of four walking limbs down each flank, paired
- * across the keel, one pair to a bay plate, rooted ahead of the bay and
- * held out nearly square to the hull, clear of the shell. Ballast tanks
- * flanking a heavy keel. Lit low and cold at the hatch rims and at a boss
- * on the dome's crown; the doors behind the rims stay dark until the bays
- * are occupied, when they glow through their hatches."
+ * three joins between them, the two amidships plates the widest, and a stern
+ * plate drawn down to a single ducted drive. A short rostrum on the keel
+ * with an antenna reaching ahead of the head either side of it and open
+ * water between: the port antenna the hydrophone comb, the heavier, a rank
+ * of spines down its outboard edge as the Precentor's boom carries them, and
+ * the starboard a bare feeler. A listening dome forward. Four cohort bays
+ * set into its belly behind pressure hatches low on the flanks, one to a bay
+ * plate, alternating sides. A rank of four walking limbs down each flank,
+ * paired across the keel, one pair to a bay plate, rooted ahead of the bay
+ * and held out nearly square to the hull, clear of the shell. Ballast tanks
+ * flanking a heavy keel. Lit low and cold at the hatch rims and at a boss on
+ * the dome's crown; the doors behind the rims stay dark until the bays are
+ * occupied, when they glow through their hatches."
  *
  * Accent: the hydrophone comb, `antenna_p` — the port antenna, the only one with a rank of spines.
  *
