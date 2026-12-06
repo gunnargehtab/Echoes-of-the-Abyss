@@ -594,7 +594,9 @@ model of record by the owner's decision on #840.
   ridge again. Then a slender `rostrum`, 2.9 m across, `telson` with the Dredge's tail
   spines, and the Precentor's `listeningDome` at four fifths with its `aft` dome. The reach
   is two `antenna` calls, a scape and a bare whip each; the starboard one takes `branch`, a
-  second whip from its elbow, which is the hull's accent. `foldedLimbs` puts a pair at each
+  second and finer whip from its elbow, which is the hull's accent. `sweep` spreads it
+  inboard of the first to its point, since two whips laid parallel are a claw's fingers,
+  and all three end 0.25 m across. `foldedLimbs` puts a pair at each
   deck plate's centre, five a side: a thigh out from under the rim to a knee about 6 m clear
   and the shank back under it. `rimSpines` puts one 4.4 m spine on each plate, 5 m ahead of
   the limb on the flank its cradle is not on (port +26, −1 and −28, starboard +12.5 and

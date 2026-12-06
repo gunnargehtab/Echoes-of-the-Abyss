@@ -51,8 +51,10 @@
  *   Succentor  tergite_0..7 · tergite_ridge_0..1, 7 · tergite_spine_0..1 · rostrum ·
  *              telson · tail_spine_s/p · dome · dome_spine_0..5 · dome_aft ·
  *              cradle_s0..2 / p0..1 (_floor, _coaming, _sill, _mandible_0..1,
- *              _clasp_0..1) · rim_spine_s0..1 / p0..2 · limb_s0..3 / p0..3 ·
- *              photophore_rim_s0..7 / p0..5 — built (#840), with its craft
+ *              _clasp_0..1) · antenna_s / antenna_p (_scape) · antenna_s_branch ·
+ *              rim_spine_s0..1 / p0..2 · limb_s0..4 / p0..4 (_knee) ·
+ *              photophore_rim_s0..7 / p0..5 — built (#840), with its craft;
+ *              redrawn to the silhouette law (#2027)
  *   Treble     tergite_0..2 · tergite_ridge_0..2 · rostrum · telson · spine_gun ·
  *              spine_gun_mount · dorsal_spine_0..1 · clasp_lug_s/p ·
  *              photophore_s0 / p0 — whose body (`trebleBody`) both are cut from
@@ -2127,13 +2129,18 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * `branch` forks the antenna at its elbow (#2027, the Succentor's): a
  * second whip, `${name}_branch`, one more five-sided run from the same
  * elbow, `branch.length` at `branch.splay` outboard of dead ahead — inboard
- * when negative — to its own bend, and from there dead ahead and level to
- * the station `branch.to`, on `branch.r` `[elbow, bend, point]`. A
- * crustacean's antennule, the shorter ramus beside the long one: a hull
- * that gives it to one antenna only reaches with three whips, and the odd
- * one is a part with no partner across the keel. Drawn after the whip and
- * before any comb, and the return carries `branch`, its `bend` and `tip`.
- * The Lure and the Verger pass none and are unchanged.
+ * when negative — to its own bend, and from there level to the station
+ * `branch.to`, on `branch.r` `[elbow, bend, point]`. Its last run holds
+ * `branch.sweep` radians outboard of dead ahead, inboard when negative,
+ * and lies dead ahead with none. The whip's last run cannot sweep, since
+ * the bow lands on it; the branch's can, and has to: two runs laid
+ * parallel from one elbow are a fixed finger and a dactyl, which is a
+ * claw, and the same two runs spread are feelers. A crustacean's
+ * antennule, the shorter ramus beside the long one: a hull that gives it
+ * to one antenna only reaches with three whips, and the odd one is a part
+ * with no partner across the keel. Drawn after the whip and before any
+ * comb, and the return carries `branch`, its `bend` and `tip`. The Lure
+ * and the Verger pass none and are unchanged.
  */
 export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
   const { side, name = `antenna_${side}`, shoulder: [x, y, z], scape, whip, comb, branch } = opts;
@@ -2161,7 +2168,8 @@ export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
       throw new Error(
         `${name}_branch: its point at ${branch.to} is not ahead of its bend at ${turn[0]}`
       );
-    fork = { bend: turn, tip: [branch.to, turn[1], turn[2]] };
+    const drift = sgn * (branch.to - turn[0]) * Math.tan(branch.sweep ?? 0);
+    fork = { bend: turn, tip: [branch.to, turn[1], turn[2] + drift] };
     limbRun(root, `${name}_branch`, [elbow, fork.bend, fork.tip], branch.r, whipMat);
   }
   if (!comb) return fork ? { elbow, bend, tip, branch: fork } : { elbow, bend, tip };

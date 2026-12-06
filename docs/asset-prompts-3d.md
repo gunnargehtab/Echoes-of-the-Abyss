@@ -1864,26 +1864,29 @@ size, with its violet aft dome off the centreline, and a short rostrum
 on the keel. An antenna reaches ahead of the head either side of the
 rostrum, wide-set, with open water between: a stout scape off each
 shoulder and a bare whip from its elbow. The starboard antenna forks at
-the elbow, a second and shorter whip inboard of the first, so the hull
-reaches with three whips, two to starboard and one to port, the
-starboard rank one longer as the Precentor's is. On each deck plate sits
-one cradle, alternating sides from the bow as a Dredge's spines
-alternate: three to starboard and two to port, the starboard rank one
-longer. Each cradle is laid with its bow 30° outboard, so from above the
-five are ribs swept forward off a spine, and the count reads at 1 px/m.
-Each cradle is cut to the Treble that is not in it: a dark floor in the
-craft's own plan with a margin all round, and a steel coaming round it
-from the stern, open at the mouth. Past the mouth the floor runs on as a
-tongue between two launch mandibles, with a sill across the opening and
-two clasps standing open at the craft's waist. The deck is built empty:
-a craft aboard is the deck's count, and a craft in the water is drawn as
-its own. A rank of five walking limbs down each flank, paired across the
-keel, one pair to a deck plate, each folded at the knee: a thigh out
-from under the rim to a knee standing clear of the shell, and the shank
-folded back down under the deck. A short spine stands off the rim of
-each deck plate on the flank its cradle is not on, so each flank reads
-mouth, spine, mouth, with a knee between. Dim: a row of photophores down
-each flank of the deck, never answering across the keel, and a sill lit
+the elbow, a second, shorter and finer whip spread inboard of the first
+and never laid beside it, so the hull reaches with three whips, two to
+starboard and one to port, the starboard rank one longer as the
+Precentor's is; every whip ends in a fine point, a feeler and not a
+finger. On each deck plate sits one cradle, alternating sides from the
+bow as a Dredge's spines alternate: three to starboard and two to port,
+the starboard rank one longer. Each cradle is laid with its bow 30°
+outboard, so from above the five are ribs swept forward off a spine, and
+the count reads at 1 px/m. Each cradle is cut to the Treble that is not
+in it: a dark floor in the craft's own plan with a margin all round, and
+a steel coaming round it from the stern, open at the mouth. Past the
+mouth the floor runs on as a tongue between two launch mandibles, with a
+sill across the opening and two clasps standing open at the craft's
+waist. The deck is built empty: a craft aboard is the deck's count, and
+a craft in the water is drawn as its own. A rank of five walking limbs
+down each flank, paired across the keel, one pair to a deck plate, each
+folded at the knee: a thigh out from under the rim to a knee standing
+clear of the shell, and the shank folded back down under the deck. A
+short spine stands off the rim of each deck plate on the flank its
+cradle is not on, so each flank alternates mouth and spine from the bow,
+starboard a mouth first and port a spine first, with a knee between each
+two and a fifth astern of the last. Dim: a row of photophores down each
+flank of the deck, never answering across the keel, and a sill lit
 across every cradle's mouth. Each mouth floods for the instant of a
 launch and is dim again after.
 ```

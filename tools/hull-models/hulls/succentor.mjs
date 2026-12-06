@@ -19,18 +19,22 @@
  * on the keel. An antenna reaches ahead of the head either side of the
  * rostrum, wide-set, with open water between: a stout scape off each
  * shoulder and a bare whip from its elbow. The starboard antenna forks at
- * the elbow, a second and shorter whip inboard of the first, so the hull
- * reaches with three whips, two to starboard and one to port, the
- * starboard rank one longer as the Precentor's is. On each deck plate sits
- * one cradle, alternating sides from the bow: three to starboard and two
- * to port. Each cradle is laid with its bow 30° outboard and cut to the
- * Treble that is not in it. A rank of five walking limbs down each flank,
- * paired across the keel, one pair to a deck plate, each folded at the
- * knee: a thigh out from under the rim to a knee standing clear of the
- * shell, and the shank folded back down under the deck. A short spine
- * stands off the rim of each deck plate on the flank its cradle is not on.
- * Dim: a row of photophores down each flank of the deck, never answering
- * across the keel, and a sill lit across every cradle's mouth."
+ * the elbow, a second, shorter and finer whip spread inboard of the first
+ * and never laid beside it, so the hull reaches with three whips, two to
+ * starboard and one to port, the starboard rank one longer as the
+ * Precentor's is; every whip ends in a fine point, a feeler and not a
+ * finger. On each deck plate sits one cradle, alternating sides from the
+ * bow: three to starboard and two to port. Each cradle is laid with its
+ * bow 30° outboard and cut to the Treble that is not in it. A rank of five
+ * walking limbs down each flank, paired across the keel, one pair to a
+ * deck plate, each folded at the knee: a thigh out from under the rim to a
+ * knee standing clear of the shell, and the shank folded back down under
+ * the deck. A short spine stands off the rim of each deck plate on the
+ * flank its cradle is not on, so each flank alternates mouth and spine
+ * from the bow, starboard a mouth first and port a spine first, with a
+ * knee between each two and a fifth astern of the last. Dim: a row of
+ * photophores down each flank of the deck, never answering across the
+ * keel, and a sill lit across every cradle's mouth."
  *
  * Accent: the odd whip, `antenna_s_branch` — the starboard antenna's second whip, no partner to port.
  *
@@ -62,14 +66,18 @@
  *   the port's at +64.2. The head's nose is at +48.8, so the starboard
  *   antenna stands 16.2 m ahead of it and the port 15.4 m. The starboard
  *   scape is drawn on radii of 1.75 to 1.5 m and its whip on 1.5, 1.3 and
- *   0.5; the port on 1.6 to 1.4 and 1.4, 1.2 and 0.45. From the bends
- *   forward the two whips' axes are 30.2 m apart.
+ *   0.14; the port on 1.6 to 1.4 and 1.4, 1.2 and 0.14. Each whip's end
+ *   is 0.25 m across as cut. From the bends forward the two whips' axes
+ *   are 30.2 m apart.
  * - **The odd whip**, `antenna_s_branch`, black: a second whip from the
- *   starboard elbow, 5 m at 0.3 rad inboard to a bend at (+53.7, +9.1)
- *   and from there dead ahead and level to a point at +60.0, on radii of
- *   1.2, 1.0 and 0.4 m (`antenna` `branch`). Its point is 11.2 m ahead of
- *   the head's nose and 5 m short of the bow; from its bend forward its
- *   axis is 6.0 m inboard of the starboard whip's and 9.1 m off the keel.
+ *   starboard elbow, 4.5 m at 0.45 rad inboard to a bend at (+53.0, +8.7)
+ *   and from there level and still 0.35 rad inboard of dead ahead to a
+ *   point at (+59.0, +6.4), 0.25 m across as cut, on radii of 1.1, 0.8
+ *   and 0.14 m (`antenna` `branch`, `sweep`). Its point is 10.2 m ahead
+ *   of the head's nose, 6 m short of the bow and 2 m ahead of the
+ *   rostrum's. It spreads from the starboard whip all the way: their axes
+ *   are 6.5 m apart at the two bends and 8.7 m apart at its point, where
+ *   the model before the review ran them level and parallel 6.0 m apart.
  *   The port antenna carries none.
  * - **A rostrum on the keel**: a red five-sided point 12 m long and 2.9 m
  *   across from above at its base, which is 3.8 m inside the head's nose,
@@ -92,19 +100,25 @@
  *   they are wide. Each lies 10.6 m over the next as cut; the head lies
  *   5.3 m over plate 6, and plate 2 lies 3.3 m over tail plate 1.
  * - **Five cradles**, `cradle_s0`, `cradle_p0`, `cradle_s1`, `cradle_p1`
- *   and `cradle_s2` from the bow, one at the centre of each deck plate,
- *   10.5 m off the keel, alternating sides from starboard, each laid with
- *   its bow 30° outboard (`cradles`). Each is a frame whose origin is
- *   where a Treble's own origin goes when it is aboard: at (+21.1, +10.9),
- *   (+7.5, −10.8), (−6.0, +10.8), (−19.6, −10.8) and (−33.1, +10.9), 8.8
- *   to 9.7 m above the axis. In it, a black floor in the Treble's plan
+ *   and `cradle_s2` from the bow, one to a deck plate, alternating sides
+ *   from starboard, each laid with its bow 30° outboard (`cradles`). Each
+ *   is asked at its plate's centre and 10.5 m off the keel, which is the
+ *   station its plane is fitted to the shell at; the frame stands up that
+ *   plane's normal, and a plane on a dome's flank leans outboard. So each
+ *   frame's origin, which is where a Treble's own origin goes when it is
+ *   aboard, is as placed at (+21.1, +10.9), (+7.5, −10.8), (−6.0, +10.8),
+ *   (−19.6, −10.8) and (−33.1, +10.9), 8.8 to 9.7 m above the axis. In it, a black floor in the Treble's plan
  *   grown 0.6 m, a steel coaming round it standing 1.3 m over the floor
  *   and open at the mouth, a lit sill across the mouth, two steel launch
  *   mandibles and two black clasps standing open. No berth touches a part
  *   that is not a deck plate (`contacts.mjs`): `cradle_s0` stands on
  *   plates 6 and 5, `cradle_p0` on 6, 5 and 4, `cradle_s1` on 5, 4 and 3,
  *   `cradle_p1` on 4, 3 and 2 and `cradle_s2` on 3 and 2. The outboard
- *   mandible's point is 2.8 to 5.8 m inside its plate's rim.
+ *   mandible's point is 5.0 m ahead of its plate's centre and inside that
+ *   plate's rim at the point's own station by 1.5, 2.8, 3.2, 2.4 and
+ *   0.6 m, bow to stern; it is 2.8 to 5.8 m inside the plate's widest
+ *   beam. The inboard mandible's point is 10.2 to 10.3 m ahead of the
+ *   centre, and the sill's middle 3.6 m.
  * - **Five limbs a side**, `limb_s0..4` and `limb_p0..4`, steel, paired
  *   across the keel, a pair at each deck plate's centre (`foldedLimbs`).
  *   Each is one five-sided run through three joints on radii of 1.5, 1.25
@@ -140,14 +154,14 @@
  * - **Nineteen lit parts**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs succentor` read the baked
- * map on 6 December 2026: mirror 0.97 (0.973); five waists of 14, 17, 17,
+ * map on 6 December 2026: mirror 0.98 (0.975); five waists of 14, 17, 17,
  * 17 and 21 %, stern to bow, at x = −26.8, −12.9, +1.0, +14.9 and +31.6,
  * the four deck joins and the join behind the head; forked reach 12 %
  * (11.7), the map forked from x = +49.1 to +64.1; five limbs a side
- * standing 7.0 to 7.5 m clear; nearest plan the Treble at 0.80 (0.798),
- * then the Verger (0.793), the Dredge (0.766) and the Directorate
- * Harvester (0.759), and the first plan of another navy the Consortium's
- * Harvester at 0.73 (0.732). Six things the measure asks of the shape,
+ * standing 7.0 to 7.5 m clear; nearest plan the Treble at 0.80 (0.800),
+ * then the Verger (0.794), the Dredge (0.765) and the Directorate
+ * Harvester (0.760), and the first plan of another navy the Consortium's
+ * Harvester at 0.73 (0.733). Six things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **A part 3.9 m thick or more (3 % of the length) is read as body.**
@@ -158,7 +172,9 @@
  *   fork.
  * - **The reach is counted ahead of the body's nose**, +48.8, where the
  *   model before had it at +53.5. It reads 15.25 m against the band's
- *   13: a head 2.25 m longer breaks it.
+ *   13: a head 2.25 m longer breaks it. It ends at the port whip's point,
+ *   and reads the same 15.25 m with that point 0.25 m across as it did
+ *   with it 0.9 m.
  * - **A notch counts from a tenth of the widest body beam**, 50.75 m on
  *   the map: 5.08 m. The four deck joins are 6.5, 8.25, 8.5 and 8.0 m
  *   deep, stern to bow, and the join behind the head 7.0 m. The join
@@ -175,10 +191,10 @@
  *   floor met the head's ridge and the aftermost's coaming met tail plate
  *   1 (`contacts.mjs`), and no ridge crosses a berth. At 13.5 m every
  *   berth stands on deck plates alone.
- * - **The nearest plan is a Directorate hull by 0.07**, 0.798 against
- *   0.732. The Verger's nearest is this hull at 0.793, then the Treble at
+ * - **The nearest plan is a Directorate hull by 0.07**, 0.800 against
+ *   0.733. The Verger's nearest is this hull at 0.794, then the Treble at
  *   0.788, and its first plan of another navy the Consortium's Harvester
- *   at 0.755: a lead of 0.038 that rests on this plan and the Treble's.
+ *   at 0.755: a lead of 0.039 that rests on this plan and the Treble's.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -209,7 +225,14 @@
  *   booms 18.0 m apart, one a comb: this one with three bare whips. As cut
  *   the outer two are 19.4 m apart at their elbows, where they are
  *   nearest, and 30.2 m apart by their axes from the bends forward; the
- *   odd whip leaves 18.0 m of water between itself and the port whip.
+ *   odd whip comes no nearer the port whip than 17.9 m.
+ * - **Feelers, and not a claw's two fingers.** Two runs from one elbow
+ *   laid parallel, alike in thickness and blunt are a fixed finger and a
+ *   dactyl, which is the Corvette's crusher, on a hull that has no tool.
+ *   So the odd whip spreads from the long one and never runs beside it,
+ *   is finer than it from the elbow (2.2 m across against 3.0), ends 6 m
+ *   astern of its point, and all three whips end 0.25 m across where the
+ *   Lure's and the Verger's end 0.6 to 0.9 m across.
  * - **Which antenna forks**: the starboard, whose first whip's point is
  *   also the bow. The block's rule for the cradles and the Precentor's
  *   for its array are both "the starboard rank one longer".
@@ -236,8 +259,10 @@
  *   #2027 stood them "between the mouths", and the model drew five of 9
  *   and 10 m near the plate joins. Each is now on its own plate, 5 m
  *   ahead of the limb, on the flank that plate's cradle is not on, and
- *   4.4 m long (the header, "THE PLAN"). A plate so carries, 5 m ahead of
- *   its limb pair, a mouth on one flank and a spine on the other.
+ *   4.4 m long (the header, "THE PLAN"). A plate so carries its limb pair
+ *   at its centre and, 5.0 m ahead of it, a spine on one flank and the
+ *   point of its cradle's outboard mandible on the other; the sill across
+ *   that mouth lies 3.6 m ahead of the centre.
  * - **The ears** (#840). The Precentor's studded dome at four fifths of
  *   its size, 2 m ahead of the head plate's centre, and the violet aft
  *   dome 5.5 m astern of that centre and 3.5 m to port, both where the
@@ -265,8 +290,8 @@
  * The light audit (`lightAudit`, printed by `exportGlb`) reads 46.2 m²
  * facing up, none hidden and none floating: the five sills 22.8 m², 4.4
  * to 4.7 each, and the fourteen marks 23.4 m², 1.5 to 1.9 each. The bake
- * at E(20) = 1.88 read raw E = 7.50 at the maps' 4 px/m and dimmed it
- * ×0.250 (`tools/hull-maps/models.mjs`, sig 20), and intake read 7.43 at
+ * at E(20) = 1.88 read raw E = 7.52 at the maps' 4 px/m and dimmed it
+ * ×0.250 (`tools/hull-maps/models.mjs`, sig 20), and intake read 7.45 at
  * its 2 px/m. The model before read 46.9 m², 7.53 and ×0.250: no lamp was
  * retuned.
  *
@@ -382,22 +407,26 @@ directorate.telson(root, { violet, black }, {
 
 // The antennae, each by its own call (`antenna`): the starboard one forks
 // at its elbow, and its second whip is the accent; its first whip's point
-// is the bow, and the port one's is 0.8 m short of it.
+// is the bow, and the port one's is 0.8 m short of it. The second whip is
+// finer and spreads inboard of the first all the way to its point, 6 m
+// short of the bow: laid parallel the two were a claw's fingers.
 const SHOULDER = [43.5, 1.5, 8];
 const SCAPE = { length: 6, splay: 0.45, rise: 0.8 };
 const WHIP = { length: 6, splay: 0.85 };
+// Every whip ends in a point 0.28 m across: a feeler, where a blunt end is a finger.
+const POINT = 0.14;
 directorate.antenna(root, { scape: steel, whip: black }, {
   side: 's',
   shoulder: SHOULDER,
   scape: { r: [1.75, 1.5], ...SCAPE },
-  whip: { r: [1.5, 1.3, 0.5], ...WHIP, to: BOW },
-  branch: { r: [1.2, 1.0, 0.4], length: 5, splay: -0.3, to: BOW - 5 },
+  whip: { r: [1.5, 1.3, POINT], ...WHIP, to: BOW },
+  branch: { r: [1.1, 0.8, POINT], length: 4.5, splay: -0.45, sweep: -0.35, to: BOW - 6 },
 });
 directorate.antenna(root, { scape: steel, whip: black }, {
   side: 'p',
   shoulder: SHOULDER,
   scape: { r: [1.6, 1.4], ...SCAPE },
-  whip: { r: [1.4, 1.2, 0.45], ...WHIP, to: BOW - 0.8 },
+  whip: { r: [1.4, 1.2, POINT], ...WHIP, to: BOW - 0.8 },
 });
 
 // The ears: the Precentor's studded dome at four fifths of its size on the

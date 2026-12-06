@@ -997,7 +997,7 @@ export const GENERATED_HULL_OUTLINE = {
     [0.3, -0.124],
     [0.363, -0.091],
     [0.4, -0.122],
-    [0.488, -0.119],
+    [0.488, -0.118],
   ],
   // offertory-hadron.glb
   [UnitKind.Offertory]: [
