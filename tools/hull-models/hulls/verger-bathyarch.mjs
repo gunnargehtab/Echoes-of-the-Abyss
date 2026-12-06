@@ -3,6 +3,13 @@
  * Verger block of docs/asset-prompts-3d.md Block 3, read with the Bathyarch
  * FACTION block, #1438).
  *
+ * The block is quoted below as it stood when this file was built, and "the
+ * Directorate's" throughout is the model hulls/verger.mjs wrote then.
+ * #2027 redrew that block and that model to docs/factions.md's silhouette
+ * law — antennae, waists between the bay plates and a limb rank are the
+ * Directorate's own rule — and this variant keeps the plan it was given;
+ * `5b8176ab6` has both as they were.
+ *
  * "The cohort's way down, 100 m — four berths of hull taken below the Shelf
  * line at PR-3 (SIG 14 idle, 26 cruise, 38 with a full hold; no weapon; 800
  * hull). A deep-pressure hull, ribbed and domed like the Precentor's, with

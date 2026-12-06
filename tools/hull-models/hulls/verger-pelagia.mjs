@@ -7,6 +7,12 @@
  * Directorate builds the kind and nothing loads this variant
  * (docs/models-plan.md §3.4); the law's measure still reads its map.
  *
+ * The block is quoted below as it stood when this file was rebuilt. #2027
+ * has since redrawn it, and the Directorate's model, to that navy's own
+ * rule — antennae, waists between the bay plates and a limb rank — and
+ * this variant keeps the plan it was given; `5b8176ab6` has both as they
+ * were.
+ *
  * "The cohort's way down, 100 m — four berths of hull taken below the Shelf
  * line at PR-3 (SIG 14 idle, 26 cruise, 38 with a full hold; no weapon; 800
  * hull). A deep-pressure hull, ribbed and domed like the Precentor's, with

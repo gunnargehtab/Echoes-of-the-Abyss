@@ -22,11 +22,14 @@
  *              telson · tail_spine_p/s · dorsal_spine_0..2 · limb_p0..2 / s0..2 ·
  *              spine_gun · spine_gun_mount · photophore_s0..3 / p0 (the export
  *              wrote its row `_p`; its port turned the names round, #642 / #649)
- *   Verger     tergite_0..5 · tergite_seam_0..5 · rostrum · dome · dome_spine_0..5 ·
- *              dome_aft · dome_crown · dorsal_spine_0..3 · hatch_s0 / p1 / s2 / p3
- *              (_collar, _door, _rim, _dog_0..1) · keel · ballast_tank_0..1 ·
- *              drive_duct · drive_hub · drive_vane_0..2 · photophore_0..3 — built
- *              here rather than read off an export (#783), the first of them
+ *   Verger     tergite_0..5 · tergite_seam_0..5 · rostrum · antenna_p / antenna_s
+ *              (_scape) · antenna_p_hydrophone_0..4 · dome · dome_spine_0..5 ·
+ *              dome_aft · dome_crown · dorsal_spine_0..3 · shoulder_spine_0..7 ·
+ *              hatch_s0 / p1 / s2 / p3 (_collar, _door, _rim, _dog_0..1) ·
+ *              limb_s0..3 / p0..3 · keel · ballast_tank_0..1 · drive_duct ·
+ *              drive_hub · drive_vane_0..2 · photophore_0..3 — built here rather
+ *              than read off an export (#783), the first of them; redrawn to the
+ *              silhouette law (#2027)
  *   Acolyte    tergite_0..2 · tergite_seam_0..2 · rostrum · telson · dome ·
  *              dome_spine_0..5 · dorsal_spine_0..2 · limb_s0..2 / p0..2 (_hip,
  *              _femur, _knee, _tibia, _foot) · photophore_s0..2 / p0..2 — built
@@ -2107,9 +2110,22 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * call at its own numbers, as each claw is, so one is the longer and
  * nothing here mirrors the other. Returns `elbow`, `bend` and `tip` as
  * `[x, y, z]`, for a header that states where they are.
+ *
+ * `comb` makes the antenna a hydrophone comb (#2027, the Verger's): a rank
+ * of `comb.count` spines, `${name}_hydrophone_i`, down the whip's last run
+ * on its outboard side, the first `comb.from` ahead of the bend and the
+ * rest `comb.pitch` ahead of one another. Each is a five-sided cone of
+ * `comb.r` in `comb.mat`, its base on the whip's axis, lying level and
+ * pointing outboard, `comb.rake` radians ahead of athwartships;
+ * `comb.lengths` `[first, last]` shortens them evenly toward the point.
+ * They are the Precentor's hydrophones (`arrayBoom`) laid over, since a
+ * spine stood up on a boom is a dot from above and one laid level is a
+ * tooth in the plan. A spine past the whip's point is refused. With a comb
+ * the return carries `teeth`, each spine's point as `[x, y, z]`. The Lure
+ * passes none and is unchanged.
  */
 export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
-  const { side, name = `antenna_${side}`, shoulder: [x, y, z], scape, whip } = opts;
+  const { side, name = `antenna_${side}`, shoulder: [x, y, z], scape, whip, comb } = opts;
   if (side !== 'p' && side !== 's')
     throw new Error(`${name}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
   const sgn = side === 'p' ? -1 : 1;
@@ -2127,7 +2143,30 @@ export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
   const tip = [whip.to, bend[1], bend[2]];
   limbRun(root, `${name}_scape`, [from, elbow], scape.r, scapeMat);
   limbRun(root, name, [elbow, bend, tip], whip.r, whipMat);
-  return { elbow, bend, tip };
+  if (!comb) return { elbow, bend, tip };
+  const { count, from: first = 0, pitch, lengths, r: toothR, rake = 0.5, mat: toothMat } = comb;
+  // Outboard and `rake` ahead of athwartships, level: a cone's apex is +Y.
+  const dir = new THREE.Vector3(Math.sin(rake), 0, sgn * Math.cos(rake));
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
+  const teeth = [];
+  for (let i = 0; i < count; i++) {
+    const at = bend[0] + first + pitch * i;
+    if (at >= tip[0])
+      throw new Error(`${name}_hydrophone_${i}: station ${at} is past the whip's point at ${tip[0]}`);
+    const length = lengths[0] + ((lengths[1] - lengths[0]) * i) / Math.max(1, count - 1);
+    const toothName = `${name}_hydrophone_${i}`;
+    add(
+      root,
+      toothName,
+      spike(toothR, length, section(toothName, 5)),
+      toothMat,
+      [at + (dir.x * length) / 2, bend[1], bend[2] + (dir.z * length) / 2],
+      [e.x, e.y, e.z]
+    );
+    teeth.push([at + dir.x * length, bend[1], bend[2] + dir.z * length]);
+  }
+  return { elbow, bend, tip, teeth };
 }
 
 /**
