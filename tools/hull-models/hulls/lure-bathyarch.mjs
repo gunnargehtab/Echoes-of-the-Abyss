@@ -216,13 +216,11 @@
  * (meta.json `maskPx`), some 2,530 m², since the bake draws the plates'
  * bevels and the audit's raster takes a cell by its centre (the
  * Directorate's bake reads 10,198). The intake bake at 100 m reads raw E
- * 6.27 against the target
- * E(14) = 1.22 and dims by ×0.195: the Verger's band (×0.195 at E(14)),
- * the Thurible's (×0.191 at E(16)) and the Directorate Lure's (×0.225),
- * and twelve times clear of the ×1/64 floor the quiet end must not touch
- * (§3.2). The bake is warning-free — no rescale, no rotate, 100.0 × 46.6
- * m. Six materials; 252 parts, 4,744 triangles; the file spans x −50 ..
- * 50, y −9.3 .. 13, z −23.3 .. 23.3.
+ * 6.27 against the target E(14) = 1.22 and dims by ×0.195: twelve times
+ * clear of the ×1/64 floor the quiet end must not touch (§3.2). The bake
+ * is warning-free — no rescale, no rotate, 100.0 × 46.6 m. Six
+ * materials; 252 parts, 4,744 triangles; the file spans x −50 .. 50,
+ * y −9.3 .. 13, z −23.3 .. 23.3.
  *
  * The sweep (contacts.mjs) reads 365 pairs and every one a mount: the
  * tiers on their slabs and each slab on the one it laps, the first can
