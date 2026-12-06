@@ -244,10 +244,16 @@ with a drive, sized to its berths. None carries a weapon.
   muscle-drive fluke, one pair of leaf trim vanes at one station (#2028). Resting lamps: one
   faint seam a bay, brightening as it opens, and one bow mark. The quietest hull in the
   roster.
-- **Verger.** `tergites` ribbed and domed like the Precentor's, `listeningDome` forward,
-  `ballastTanks` flanking a heavy keel. New: four cohort bays in the belly behind pressure
-  hatches, one ducted drive. Resting lamps: low and cold at the hatch rims and the dome; the
-  bays' glow is a state. No lock (§3.4).
+- **Verger.** `tergites` ribbed like the Precentor's: a head plate, four bay plates with a
+  waist at each join between them and a stern plate drawn down to the drive. A short
+  `rostrum` on the keel with an `antenna` either side of it, the port one the hydrophone
+  comb (`antenna`'s `comb`, new with #2027) and the starboard a bare feeler; `listeningDome`
+  forward; a rank of `limbs` down each flank, paired across the keel, one pair to a bay
+  plate and standing clear of the shell; `ballastTanks` flanking a heavy `keel`. New with
+  the first model: four cohort bays in the belly behind `pressureHatches`, one a bay plate
+  and alternating sides, and one `ductedDrive`. Resting lamps: low and cold at the hatch
+  rims and at a boss on the dome's crown; the bays' glow is a state. Redrawn to the
+  silhouette law in #2027; no lock when written (§3.4).
 - **Antiphon.** `bladeBody` in the Clarion's family, `wings` swept as guards, `drive` in the
   spine, `navMarks`. New: a three-bay landing deck across the back, its bays let into it, with `resonatorRing`
   around it as the grant made visible. Resting lamps: from the bow back, dark astern; the

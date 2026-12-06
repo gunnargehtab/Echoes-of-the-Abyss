@@ -956,7 +956,7 @@ Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,673 since #2026 rebuilt the Corvette and #2027 the Thurible, the Lure and the Abyssal Submersible), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,686 since #2026 rebuilt the Corvette and #2027 the Thurible, the Lure, the Abyssal Submersible and the Verger), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1208,19 +1208,31 @@ each bay, brightening only as it opens, and one navigation mark at the bow.
 UNIT — Verger (pair with Abyssal Directorate): the cohort's way down, 100 m —
 four berths of hull taken below the Shelf line at PR-3 (SIG 14 idle, 26 cruise,
 38 with a full hold; no weapon; 800 hull). A deep-pressure hull, ribbed and
-domed like the Precentor's, with four cohort bays set into its belly behind
-pressure hatches low on the flanks, a listening dome forward, ballast tanks
-flanking a heavy keel, and a single ducted drive. Lit low and cold at the hatch
+domed like the Precentor's: a head plate, four bay plates behind it,
+overlapping, a waist at each join between them, the two amidships the
+widest, and a stern plate drawn down to a single ducted drive. A short
+rostrum on the keel with an antenna reaching ahead of the head either side
+of it and open water between: the port antenna the hydrophone comb, the
+heavier, a rank of spines down its outboard edge as the Precentor's boom
+carries them, and the starboard a bare feeler. A listening dome forward.
+Four cohort bays set into its belly behind pressure hatches low on the
+flanks, one to a bay plate, alternating sides. A rank of four walking limbs
+down each flank, paired across the keel, one pair to a bay plate, rooted
+ahead of the bay and held out nearly square to the hull, clear of the
+shell. Ballast tanks flanking a heavy keel. Lit low and cold at the hatch
 rims and at a boss on the dome's crown; the doors behind the rims stay dark
 until the bays are occupied, when they glow through their hatches.
 ```
 
 The Verger was written without a faction lock — the Biomass was the lock, as the Chorister's
-is — so a navy rendering for one fielded the same plan, the ribbed pressure hull, the four
-bays behind their hatches low on the flanks, the dome forward, the tanks about the keel and
-the one ducted drive, composed with its own FACTION block, with the light kept low and cold.
-Since #1582 the hull is the Directorate's alone, and those variants are dormant
-([models-plan.md](models-plan.md) §3.4).
+is — so a navy rendering for one fielded the plan the block then gave, the ribbed pressure
+hull, the four bays behind their hatches low on the flanks, the dome forward, the tanks about
+the keel and the one ducted drive, composed with its own FACTION block, with the light kept
+low and cold. Since #1582 the hull is the Directorate's alone, and those variants are dormant
+([models-plan.md](models-plan.md) §3.4). #2027 redrew the block and the Directorate's model
+to [factions.md](factions.md)'s silhouette law — the antennae, the waists between the bay
+plates and the limb rank are that navy's rule — and the three variants keep the plan they
+were given.
 
 ```text
 UNIT — Antiphon (pair with Hadron Knights): the Order's way of arriving, 110 m
