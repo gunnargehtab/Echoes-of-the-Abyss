@@ -178,8 +178,8 @@
  *
  * Every part comes from `factions/directorate.mjs` but the rostrum's
  * blade, a kit box. `clawReach` and `tailFan`, and `name` and `arm.splay`
- * on `claw`, were written for this hull; `claw`'s defaults are the
- * Dredge's, and `check.mjs` holds the Dredge to its file.
+ * on `claw`, were written for this hull; `claw`'s one numeric default,
+ * `y`, is the first Dredge's.
  */
 import { THREE, add, box, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
