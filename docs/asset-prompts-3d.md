@@ -779,7 +779,8 @@ plate is the segmented half of the law without the spiked half. The Dredge, this
 facet reference, reads 5.2 m: its block asks for five wide overlapping tergites and it has
 them, with five spines, a claw and a boom and no limbs, so under Block 2 it gains limbs or
 spines at the pass — its rows of small points are photophores, livery
-([style-neon-noir.md](style-neon-noir.md)), which the metric drops. The panel pass (#919,
+([style-neon-noir.md](style-neon-noir.md)), which the metric drops (the limbs came with the
+model #2027 redrew, four walking legs a side, which reads 2.15 m). The panel pass (#919,
 the seventh instalment) brought the seven models outside the bands inside them with spines
 alone, 112 of them (`directorate.mjs` `spineRing`, `spineRank`), every one seated on the shell
 or plate it grows from, no lamp added or moved, no part moved, no plan grown from above, and
@@ -1148,11 +1149,24 @@ repeats on neither side.
 ```text
 UNIT — Dredge (pair with Directorate): the hull for the floor of the map,
 120 m — the roster's only PR-4 entry (SIG 40 idle, 52 cruise). The Abyssal
-Submersible's deep body with the Directorate's armour grown over it: five
-wide overlapping tergites with a spine off each, a scoop bow with mandibles
-and a glowing gullet, one great folded claw to port and the dredge boom to
-starboard, a hopper amidships lit around its throat. Sustained glow: rows
-of photophores along every plate edge.
+Submersible's deep body with the Directorate's armour grown over it, and
+it walks the floor it holds. Five wide overlapping tergites with a spine
+off each, a raised ridge across the back at each plate's after edge and a
+waist in the rim at each of the four joins. A scoop bow with a glowing
+gullet in its mouth, and a mandible reaching ahead of it either side,
+wide of the gullet, with open water between the two on the centreline:
+each a single curved blade hooked in and down toward the floor, toothed
+along its inner edge and never a claw's two fingers, three teeth on the
+starboard jaw and two on the port, the starboard rank one longer and its
+point the further ahead. Off the foremost plate, one great folded claw to
+port and the dredge boom to starboard, each on an arm off the plate's
+flank. Astern of them four walking legs down each flank, paired across
+the keel, one pair to each plate behind the foremost, planted and splayed
+as a crab stands: a thigh out from under the rim and up to a knee
+standing above the rim and clear of the shell, and a shank down and out
+to a foot below the keel, the pairs fanned fore and aft and never folded.
+A hopper amidships lit around its throat. Sustained glow: rows of
+photophores along every plate edge.
 ```
 
 ```text

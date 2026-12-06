@@ -13,7 +13,12 @@
  *              tail_spine_p/s · scoop · scoop_lip · mandible_p/s ·
  *              mandible_root_p/s · gullet · claw_arm · claw_forearm ·
  *              claw_tip_a/b · dredge_boom · dredge_tooth_0..2 · hopper ·
- *              hopper_rim · hopper_throat · photophore_p_ij / s_ij / dorsal_i
+ *              hopper_rim · hopper_throat · photophore_p_ij / s_ij / dorsal_i,
+ *              and since #2027 redrew it to the silhouette law
+ *              mandible_s_tooth_0..2 / p_tooth_0..1 · claw_elbow ·
+ *              dredge_boom_heel · dredge_boom_pivot · limb_s0..3 / p0..3
+ *              (_knee), beside the panel pass's tergite_barb_0, 1, 3, 4 ·
+ *              claw_spine_0..2 · scoop_tooth_0..4 (#919)
  *   Precentor  tergite_0..3 · tergite_seam_0..3 · rostrum · telson · array_boom ·
  *              array_boom_sleeve · hydrophone_s0..5 / p0..4 · boom_tip_p/s ·
  *              dome · dome_spine_0..5 · dome_aft · dorsal_spine_0..3 ·
@@ -385,7 +390,9 @@ export const ink = {
  * rule's own facet reference, reads 5.2 m: its block asks for five wide
  * tergites and it has them, with five spines, a claw and a boom and no
  * limbs, so under Block 2 it gains limbs or spines at the pass — its lit
- * points are livery, which the metric drops. A structure's band is the
+ * points are livery, which the metric drops (the limbs came with the model
+ * #2027 redrew, four walking legs a side, which reads 2.15 m). A structure's
+ * band is the
  * hull's at the chart's ratio of densities, 4 to 1.5 px/m, rounded to the
  * half metre — a judgement, and Block 2c says what it rests on. The panel
  * pass (#919, the seventh instalment) brought the seven models outside the
@@ -651,9 +658,9 @@ function refuseAnswer(what, spots, apart) {
 /**
  * Stations for a run of tergites: the kit's `segmentSeries` with the
  * Directorate's section — plates wider than they are long and far wider
- * than tall, the Dredge's 17 × 10 × 26 — so a hull passes only its length
- * and its count. Stern first, which is the order the Dredge and the
- * Precentor number them in.
+ * than tall, the Dredge's 17 × 10 × 26 as it was ported — so a hull passes
+ * only its length and its count. Stern first, which is the order the Dredge
+ * and the Precentor number them in.
  */
 export const segmentSeries = (opts) => series({ section: [0.6, 1.5], ...opts });
 
@@ -680,8 +687,9 @@ export const TERGITE_RIDGE = { at: -0.75, size: [0.25, 1.125, 0.92], lift: 0.5 }
  * `offsets[0]` metres off the keel on the even plates and `offsets[1]` on the
  * odd — which is the regimented asymmetry the navy is built on. Two constant
  * offsets rather than a fraction of each plate's beam: the Dredge's stand 5 m
- * and 6 m out on plates that run from 17 m to 26 m of half-beam, so a spine
- * is not further out on a wider plate (#630 F5). Omit for a smooth back.
+ * and 6 m out on plates that run from 15.5 m to 23.5 m of half-beam, so a
+ * spine is not further out on a wider plate (#630 F5). Omit for a smooth
+ * back.
  *
  * `seam` shapes the `'seam'` lip: its centre `at` of the half-length forward
  * of the plate's, and its `size` as fractions of the plate's `[sx, sy, sz]`.
@@ -1121,6 +1129,9 @@ export function spineGun(root, { steel, black }, opts) {
  * `bevel` chamfers the scoop's rim (kit.mjs `plan`), which the Dredge's has and
  * its lip does not: a mouth that eats the seabed is rounded where it meets it,
  * and the lip over it is sheet steel with an edge.
+ *
+ * `mandibles` is the pair as the Dredge was ported, a straight cone a side;
+ * since #2027 the Dredge passes none and draws its two with `mandible`.
  */
 export function scoopBow(root, { red, steel, black, gullet }, opts) {
   const { outline, y, depth, bevel = 0, lip, mandibles, gullet: g, cut: rule = METRE } = opts;
@@ -1156,9 +1167,10 @@ export function scoopBow(root, { red, steel, black, gullet }, opts) {
  * number is the hull's.
  *
  * `arm.r` and `fore.r` are `[root, end]`: both limbs *taper* toward the tips
- * — the Dredge's arm from 2.4 m to 1.8 m, its forearm from 1.8 m to 1.4 m —
- * which a bounding box cannot show, since only the fat end reaches it, and
- * which the first transcription did not carry. A scalar is a straight limb.
+ * — the Dredge's arm, as ported, from 2.4 m to 1.8 m, its forearm from
+ * 1.8 m to 1.4 m — which a bounding box cannot show, since only the fat end
+ * reaches it, and which the first transcription did not carry. A scalar is
+ * a straight limb.
  *
  * `name` and `arm.splay` are the Corvette's (#2026), the first hull to carry
  * a pair: each claw is its own call under its own stem, `claw_p` and
@@ -1169,11 +1181,19 @@ export function scoopBow(root, { red, steel, black, gullet }, opts) {
  * "paired claws … reaching ahead of the head with open water between them"
  * (docs/factions.md). A forearm given `[wrist, knuckle]` with the knuckle
  * the wider is a hand rather than a limb, and the two tips are its
- * fingers. The defaults are the Dredge's: `claw`, and an arm along the
- * hull.
+ * fingers. The defaults are the Dredge's as it was ported: `claw`, and an
+ * arm along the hull.
+ *
+ * `knob` is the Dredge's since #2027 redrew it: `{ r }` puts a black orb,
+ * `${name}_elbow`, on the joint where the arm ends (`clawReach` returns
+ * that joint as `elbow`, so the option is not called that). The Corvette's and the
+ * Thurible's claws turn 0.67 rad at the elbow and pass none; the Dredge's
+ * is carried folded and turns 1.15 rad there, and two frusta that meet at
+ * that angle leave a wedge of water on the outside of the fold, which the
+ * orb closes as a knee closes a limb's (`foldedLimbs`).
  */
 export function claw(root, { steel, black }, opts) {
-  const { side = 'p', name = 'claw', x, y = 1, z, arm, fore, tips, cut: rule = METRE } = opts;
+  const { side = 'p', name = 'claw', x, y = 1, z, arm, fore, tips, knob, cut: rule = METRE } = opts;
   const sgn = side === 'p' ? -1 : 1;
   // A cylinder is born along Y with `rTop` at +Y; rolled onto X, +Y is the
   // far end, and a yaw about Y turns that end toward −Z. Inboard is +Z to
@@ -1190,6 +1210,11 @@ export function claw(root, { steel, black }, opts) {
   const half = arm.length / 2;
   const armAt = splay ? [x + half * Math.cos(splay), y, z + sgn * half * Math.sin(splay)] : [x + half, y, z];
   add(root, `${name}_arm`, limb(arm.r, arm.length), steel, armAt, turn(splay ? -splay : 0));
+  if (knob) {
+    const s = [knob.r, knob.r, knob.r];
+    const at = [2 * armAt[0] - x, y, 2 * armAt[2] - z];
+    add(root, `${name}_elbow`, orb(rule, s), black, at, [0, 0, 0], s);
+  }
   add(root, `${name}_forearm`, limb(fore.r, fore.length), steel, fore.at, turn(fore.bend));
   const five = section(`${name}_tip`, 5);
   add(root, `${name}_tip_a`, spike(tips.a.r, tips.a.length, five), black, tips.a.at, turn(tips.a.close));
@@ -1198,8 +1223,9 @@ export function claw(root, { steel, black }, opts) {
 
 /**
  * A reaching claw's numbers from its joints, as `claw` takes them (#2026):
- * the Dredge's claw is placed by the centres its file carried, and a claw
- * drawn rather than ported is easier held by what it reaches between. From
+ * the Dredge's claw was placed by the centres its file carried until #2027
+ * redrew it through here, and a claw drawn rather than ported is easier
+ * held by what it reaches between. From
  * `shoulder`, `[x, y, z]` with `z` unsigned and the side signing it (port
  * −z, #642), the arm runs `arm.length` at `arm.splay` outboard to the
  * elbow; the hand runs `hand.length` from the elbow at `hand.bend` back
@@ -1250,18 +1276,40 @@ export function clawReach(side, { shoulder: [x, y, z], arm, hand, fixed, dactyl,
   };
 }
 
-/** The dredge boom off the other beam: a spar along the hull with teeth stepped along it. */
+/**
+ * The dredge boom off the other beam: a spar along the hull, centred at
+ * `[x, y, z]`, with `teeth` black blocks stepped along its outboard side a
+ * third of its length apart, each `tooth.size` `[along, tall, across]` and
+ * centred `tooth.out` off the spar's axis.
+ *
+ * `heel` roots it (#2027): `{ from, r, knuckle }` lays a steel strut,
+ * `dredge_boom_heel`, from `from` — `[x, y, z]` with `z` unsigned and the
+ * side signing it (port −z, #642) — to the spar's after end, on `r`
+ * `[root, end]` (`bone`), and puts a black orb of `knuckle`,
+ * `dredge_boom_pivot`, on that end, the joint the spar swings down on. The
+ * model the file was ported from passed none, and its spar and teeth
+ * touched nothing else on the hull (`contacts.mjs`).
+ */
 export function dredgeBoom(root, { steel, black }, opts) {
   const { side = 's', x, y = 0.5, z, r = 1.2, length = 30, teeth = 3, cut: rule = METRE } = opts;
+  const { tooth = {}, heel } = opts;
+  const { size = [2.2, 2.2, 3], out = 2 } = tooth;
   const sgn = side === 'p' ? -1 : 1;
   const boom = cyl(r, r, length, rule.cyl(r, r, length));
   add(root, 'dredge_boom', boom, steel, [x, y, z], [0, 0, -Math.PI / 2]);
   for (let i = 0; i < teeth; i++)
-    add(root, `dredge_tooth_${i}`, box(2.2, 2.2, 3), black, [
+    add(root, `dredge_tooth_${i}`, box(...size), black, [
       x - length / 3 + (length / 3) * i,
       y,
-      z + sgn * 2,
+      z + sgn * out,
     ]);
+  if (heel) {
+    const { from: [hx, hy, hz], r: heelR, knuckle } = heel;
+    const pivot = [x - length / 2, y, z];
+    bone(root, 'dredge_boom_heel', steel, heelR, [hx, hy, sgn * hz], pivot, rule);
+    const s = [knuckle, knuckle, knuckle];
+    add(root, 'dredge_boom_pivot', orb(rule, s), black, pivot, [0, 0, 0], s);
+  }
 }
 
 /** The hopper amidships: a bin, its rim, and the throat lit around it — facing up. */
@@ -2308,6 +2356,164 @@ export function foldedLimbs(root, { steel, black }, opts) {
     })
   );
   return joints;
+}
+
+/**
+ * Walking limbs planted and splayed (#2027, the Dredge's): two matched
+ * ranks, `limb_${side}${i}` and `limb_${side}${i}_knee`, a pair at each
+ * entry of `limbs`, `{ x, rake }`. The stance of a hull that walks the
+ * floor it holds: the knee stands high and clear of the shell and the
+ * foot comes down outboard of it, where `foldedLimbs` shuts the shank back
+ * under the deck and `plantedLimbs`, the Acolyte's, refuses a pair across
+ * the keel because its knees carry the hull's light.
+ *
+ * Each limb is one five-sided run (`limbRun`) through four joints, on `r`
+ * `[hip, turn, knee, foot]`. The hip is on the flank `rim(x, hip.y)`
+ * finds, `hip.sink` inside it. From there every step is measured along
+ * the limb's own line in plan, `rake` radians ahead of athwartships and
+ * astern when negative: `turn.out` outboard and `turn.rise` up to the
+ * turn, where the limb has come out from under the rim; `knee.out` and
+ * `knee.rise` on to the knee; `foot.out` further outboard and `foot.drop`
+ * down to the foot. The knee is an orb of `knee.r` in `black` on the
+ * joint, which also closes the wedge the thigh and the shank leave where
+ * they meet. One set of numbers draws the whole rank and only `rake`
+ * varies down it, so the feet stand on one level and the ranks fan as a
+ * crab's do, the hind legs astern and the fore legs ahead.
+ *
+ * A matched pair a station, port the mirror of starboard, as `limbs` and
+ * `foldedLimbs` are: these carry no light, and a rank paired across the
+ * keel is the law's (docs/factions.md, "Silhouette law"). A station whose
+ * flank the shell does not reach is refused, and so is a turn or a knee
+ * that is not outboard of the flank at its own station and height: a limb
+ * that has not left the shell stands clear of nothing. Returns the joints,
+ * `[{ side, i, hip, turn, knee, foot }]`, `[x, y, z]` each with `z`
+ * signed, for a header that states where they are.
+ */
+export function splayedLimbs(root, { steel, black }, opts) {
+  const { limbs: list, rim, hip, turn, knee, foot, r, cut: rule = METRE } = opts;
+  noCount('splayedLimbs', opts, 'facets');
+  const joints = [];
+  bothSides((side, sgn) =>
+    list.forEach(({ x, rake = 0 }, i) => {
+      const name = `limb_${side}${i}`;
+      const flank = rim(x, hip.y);
+      if (flank <= hip.sink) throw new Error(`${name}: no shell to root in at x = ${x}, y = ${hip.y}`);
+      // Outboard along the limb's own line, `rake` ahead of athwartships.
+      const step = ([px, py, pz], out, up) => [
+        px + Math.sin(rake) * out,
+        py + up,
+        pz + sgn * Math.cos(rake) * out,
+      ];
+      const hipAt = [x, hip.y, sgn * (flank - hip.sink)];
+      const turnAt = step(hipAt, turn.out, turn.rise);
+      const kneeAt = step(turnAt, knee.out, knee.rise);
+      const footAt = step(kneeAt, foot.out, -foot.drop);
+      for (const [what, at] of [['turn', turnAt], ['knee', kneeAt]])
+        if (Math.abs(at[2]) <= rim(at[0], at[1]))
+          throw new Error(`${name}: its ${what} is inside the shell at x = ${at[0].toFixed(2)}, y = ${at[1].toFixed(2)}`);
+      limbRun(root, name, [hipAt, turnAt, kneeAt, footAt], r, steel);
+      const s = [knee.r, knee.r, knee.r];
+      add(root, `${name}_knee`, orb(rule, s), black, kneeAt, [0, 0, 0], s);
+      joints.push({ side, i, hip: hipAt, turn: turnAt, knee: kneeAt, foot: footAt });
+    })
+  );
+  return joints;
+}
+
+/**
+ * A mandible drawn out (#2027, the Dredge's): `mandible_${side}`, one
+ * five-sided run (`limbRun`) from `root`, `[x, y, z]` with `z` unsigned and
+ * the side signing it (port −z, #642), through a joint a `runs` entry, on
+ * `r`, one radius a joint. Each run is `{ length, splay, drop }`: `length`
+ * metres in plan at `splay` radians outboard of dead ahead, inboard when
+ * negative, and `drop` metres down over it. So a mandible is drawn as a
+ * jaw is: out from its socket, round, and hooked back in toward the keel
+ * at its point, where an `antenna` runs dead ahead and a `claw` is an arm
+ * and a hand with two fingers on it. `scoopBow`'s own `mandibles` are a
+ * straight cone a side, the model the Dredge was ported from.
+ *
+ * The last run gives `to` in place of `length`: the station its point
+ * lands on. A hooked point is not laid along the hull, so its foremost
+ * vertex is not on its axis, and the bake measures a model by its parts'
+ * boxes (kit.mjs `metreTrue`). The run is therefore built, measured and
+ * lengthened until the buffer's own foremost vertex is on `to`, and a
+ * mandible whose foremost vertex is not on its point is refused. Each
+ * mandible is its own call at its own numbers, as each claw and each
+ * antenna is, so one is the longer and nothing here mirrors the other.
+ *
+ * `socket` is the black block the jaw is set in, `mandible_root_${side}`,
+ * a cube that many metres on a side centred on the root. `teeth` are black
+ * five-sided cones off the jaw's inner edge, `mandible_${side}_tooth_i`,
+ * each `{ run, at, length, r, rake }`: its base on the axis of run `run`,
+ * `at` of the way along it, lying level and pointing in toward the keel,
+ * `rake` radians toward the point from square to the run. Returns the
+ * joints and the teeth's points, `[x, y, z]` each with `z` signed, for a
+ * header that states where they are.
+ */
+export function mandible(root, { steel, black }, opts) {
+  const { side, root: [x, y, z], runs, r, socket, teeth = [] } = opts;
+  if (side !== 'p' && side !== 's')
+    throw new Error(`mandible_${side}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
+  const sgn = side === 'p' ? -1 : 1;
+  const name = `mandible_${side}`;
+  const sides = section(name, 5);
+  const last = runs[runs.length - 1];
+  if (r.length !== runs.length + 1)
+    throw new Error(`${name}: ${r.length} radii for ${runs.length + 1} joints — one a joint`);
+  if (last.to === undefined || last.length !== undefined)
+    throw new Error(`${name}: the last run ends on a station, \`to\`, and takes no \`length\``);
+  // The joints, for a given length of the last run.
+  const through = (lastLength) => {
+    const points = [[x, y, sgn * z]];
+    runs.forEach(({ length, splay = 0, drop = 0 }, k) => {
+      const run = k === runs.length - 1 ? lastLength : length;
+      const [px, py, pz] = points[k];
+      points.push([px + run * Math.cos(splay), py - drop, pz + sgn * run * Math.sin(splay)]);
+    });
+    return points;
+  };
+  const ahead = Math.cos(last.splay ?? 0);
+  let length = (last.to - through(0)[runs.length][0]) / ahead;
+  let over = Infinity;
+  for (let k = 0; k < 12 && Math.abs(over) > 1e-9; k++) {
+    if (!(length > 0))
+      throw new Error(`${name}: its point at ${last.to} is not ahead of its last joint`);
+    const buffer = runOf(through(length), r, sides);
+    buffer.computeBoundingBox();
+    over = buffer.boundingBox.max.x - last.to;
+    length -= over / ahead;
+  }
+  if (Math.abs(over) > 1e-6)
+    throw new Error(`${name}: its foremost vertex is not on its point — ${over.toFixed(4)} m off ${last.to}`);
+  const joints = through(length);
+  add(root, `mandible_root_${side}`, box(socket, socket, socket), black, joints[0]);
+  limbRun(root, name, joints, r, steel);
+  const up = new THREE.Vector3(0, 1, 0);
+  const points = teeth.map(({ run, at, length: toothLength, r: toothR, rake = 0 }, i) => {
+    const a = new THREE.Vector3(...joints[run]);
+    const b = new THREE.Vector3(...joints[run + 1]);
+    const base = a.clone().lerp(b, at);
+    // Along the run in plan, and square to it on the keel's side.
+    const along = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize();
+    const inboard = new THREE.Vector3(-along.z, 0, along.x);
+    if (inboard.z * sgn > 0) inboard.negate();
+    const dir = inboard.multiplyScalar(Math.cos(rake)).addScaledVector(along, Math.sin(rake));
+    const e = new THREE.Euler().setFromQuaternion(
+      new THREE.Quaternion().setFromUnitVectors(up, dir),
+      'XYZ'
+    );
+    const toothName = `${name}_tooth_${i}`;
+    add(
+      root,
+      toothName,
+      spike(toothR, toothLength, section(toothName, 5)),
+      black,
+      base.clone().addScaledVector(dir, toothLength / 2).toArray(),
+      [e.x, e.y, e.z]
+    );
+    return base.addScaledVector(dir, toothLength).toArray();
+  });
+  return { joints, teeth: points };
 }
 
 /* --------------------------------------------------------------------------
@@ -4110,7 +4316,15 @@ const dome = (rule, scale) => shellOf(rule, 1, { down: 0.5 }, { scale });
  * limb.
  */
 export function limbRun(root, name, points, radii, mat, facets = 5) {
-  const sides = section(name, facets);
+  return add(root, name, runOf(points, radii, section(name, facets)), mat);
+}
+
+/**
+ * A run's buffer, before it is a part: `limbRun`'s frusta through `points`,
+ * `sides` round. Apart from `limbRun` so a builder can measure a run it has
+ * not placed yet, as `mandible` does to land a hooked point on a station.
+ */
+function runOf(points, radii, sides) {
   const pieces = [];
   for (let i = 0; i + 1 < points.length; i++) {
     const a = new THREE.Vector3(...points[i]);
@@ -4123,7 +4337,7 @@ export function limbRun(root, name, points, radii, mat, facets = 5) {
     g.translate(...a.add(b).multiplyScalar(0.5).toArray());
     pieces.push(g);
   }
-  return add(root, name, mergeGeometries(pieces), mat);
+  return mergeGeometries(pieces);
 }
 
 /** A point on a dome scaled `[sx, sy, sz]` at `[x, z]`: bearing `a` from +X toward +Z, elevation `e`. */
