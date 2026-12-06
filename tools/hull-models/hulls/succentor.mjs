@@ -161,7 +161,8 @@
  * (11.7), the map forked from x = +49.1 to +64.1; five limbs a side
  * standing 7.0 to 7.5 m clear; nearest plan the Treble at 0.80 (0.800),
  * then the Verger (0.794), the Dredge (0.765) and the Directorate
- * Harvester (0.760), and the first plan of another navy the Consortium's
+ * Harvester (0.760, and 0.700 since #2027 redrew that hull), and the
+ * first plan of another navy the Consortium's
  * Harvester at 0.73 (0.733). Six things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *

@@ -717,6 +717,14 @@ export const TERGITE_RIDGE = { at: -0.75, size: [0.25, 1.125, 0.92], lift: 0.5 }
  * the series in two or three calls with different lips and keep one run of
  * names and one violet-red alternation. Stern first, still.
  *
+ * `y` lifts the whole series off the hull axis: the plates' own axis, and
+ * the lip's `lift` is measured from it. Every hull before the Directorate
+ * Harvester's redraw (#2027) is its carapace and passes none; that one
+ * lays a carapace over a cargo gut whose axis is the hull's, 2.6 m under
+ * the plates'. `tergiteCrown` and `tergiteFlank` answer for a series on
+ * the axis, so a lifted hull adds `y` to the one and takes it from the
+ * height it asks the other at.
+ *
  * A station is the orb's *scale*, not its bounding box. A low-facet sphere
  * never reaches its radius on every axis — an `orb(14, 7)` stops at 0.975 of
  * sx and 0.950 of sz — so a station read off a box is a few percent short,
@@ -724,7 +732,7 @@ export const TERGITE_RIDGE = { at: -0.75, size: [0.25, 1.125, 0.92], lift: 0.5 }
  * the second pass).
  */
 export function tergites(root, { violet, red, black }, opts) {
-  const { segments, lip = 'seam', seam = {}, ridge = {}, spines, first = 0 } = opts;
+  const { segments, lip = 'seam', seam = {}, ridge = {}, spines, first = 0, y = 0 } = opts;
   const { cut: rule = METRE } = opts;
   noCount('tergites', opts, 'facets');
   noCount('tergites: ridge', ridge, 'facets');
@@ -735,20 +743,20 @@ export function tergites(root, { violet, red, black }, opts) {
   segments.forEach(([x, sx, sy, sz], k) => {
     const i = first + k;
     const plate = [sx, sy, sz];
-    add(root, `tergite_${i}`, orb(rule, plate), i % 2 ? red : violet, [x, 0, 0], [0, 0, 0], plate);
+    add(root, `tergite_${i}`, orb(rule, plate), i % 2 ? red : violet, [x, y, 0], [0, 0, 0], plate);
     if (lip === 'seam') {
       const s = [seamSize[0] * sx, seamSize[1] * (tallOf === 'beam' ? sz : sy), seamSize[2] * sz];
-      add(root, `tergite_seam_${i}`, orb(rule, s), black, [x + seamAt * sx, 0, 0], [0, 0, 0], s);
+      add(root, `tergite_seam_${i}`, orb(rule, s), black, [x + seamAt * sx, y, 0], [0, 0, 0], s);
     } else if (lip === 'ridge') {
       const s = [ridgeSize[0] * sx, ridgeSize[1] * sy, ridgeSize[2] * sz];
-      add(root, `tergite_ridge_${i}`, orb(rule, s), black, [x + ridgeAt * sx, ridgeLift, 0], [0, 0, 0], s);
+      add(root, `tergite_ridge_${i}`, orb(rule, s), black, [x + ridgeAt * sx, y + ridgeLift, 0], [0, 0, 0], s);
     }
     if (spines) {
       const { lengths = [7, 10], r = 1.2, rake = -0.3, offsets = [5, 6] } = spines;
       const sgn = i % 2 ? -1 : 1;
       add(root, `tergite_spine_${i}`, cone(rule, r, lengths[i % lengths.length]), black, [
         x + 2,
-        sy + 2,
+        y + sy + 2,
         sgn * offsets[i % offsets.length],
       ], [0, 0, rake]);
     }
@@ -3465,7 +3473,8 @@ export function primaryQuill(root, { skins, light }, opts) {
  * `carapace_1..5` and `tail_1..4` until #2026, the Cruiser's
  * `plate_rank_0..7`), and
  * `first` its numbering. The lip is `${name}_${n}_edge` unless `lip.name`
- * gives it a stem of its own — the Harvester's `carapace_rim_0..4`, the
+ * gives it a stem of its own — the Harvester's `carapace_rim_0..4` until
+ * #2027 gave it `tergites`' plates and lips, the
  * Cruiser's `plate_rim_0..7`. Those two carry the rim the other way: not a
  * fraction of the plate's height but a fixed `lip.height` (1 and 1.1),
  * seated `lip.seat` above the plate's *bottom* face rather than `lip.lift`
@@ -3606,7 +3615,11 @@ export function photophoreDomes(root, light, opts) {
  * `wedgeRostrum`, `eyes` and `darts`. The Submersible's row is its export's
  * too, built here until #2027 rebuilt that hull the same way; of these
  * builders it still calls `eyes`, and what is said of its parts below is
- * said of that export, which `634d0b65` has):
+ * said of that export, which `634d0b65` has. The Harvester's row is its
+ * export's as well, built here until #2027 redrew that hull in metres on
+ * `tergites`; it still calls `carapaceOrbs`, `skirtPlates`, `millMouth`,
+ * `jointedLimb`, `telsonFan`, `drums` and `photophoreDomes`, and what is
+ * said of its parts below is said of that export, which `678f580b` has):
  *
  *   Corvette     carapace_1..5 / _edge · ridge_0..4 · rostrum · rostrum_blade ·
  *                eye_p/s · antenna_p/s · limb_p/s_{shoulder,upper,forearm,claw} ·
@@ -3650,7 +3663,9 @@ export function photophoreDomes(root, light, opts) {
  * asymmetric, yet regimented. A joint is `{ name, skin, size }` for a box
  * or `{ name, skin, r, length }` for a cone; every dimension is scaled but
  * the cone's 0.02 point, which both files leave at 0.02 on both sides. The
- * placements are the file's own, not mirrored from one side. The cone's
+ * placements are the file's own, not mirrored from one side (the
+ * Harvester's come from `jointedReach` since #2027, its sizes already
+ * scaled). The cone's
  * count is the rule's (#919): its four was a default, and the claw tips are
  * no part the four-section names.
  */
@@ -3662,6 +3677,131 @@ export function jointedLimb(root, { prefix, scale = 1, point = 0.02, joints, cut
       : spikeOf(rule, full, r * scale, length * scale, facets, by(placement, zLong), point);
     part(root, full, geo, skin, placement);
   });
+}
+
+/**
+ * A jointed limb's placements from what it reaches between (#2027, the
+ * Directorate Harvester's mill claws), as `clawReach` is `claw`'s:
+ * `jointedLimb` takes each joint by its own node, which is how a port
+ * holds a claw, and a claw drawn rather than ported is easier held by its
+ * joints. `joints` is a chain in the kit's frame, each `{ name, length,
+ * splay, pitch, roll, back, lift, cone }` and one of `from` or `after`:
+ *
+ * - `from` is where the joint starts, `[x, y, z]` with `z` unsigned and
+ *   the side signing it (port −z, #642); `after` names an earlier joint
+ *   and starts this one on that joint's far end.
+ * - `back` steps the start that many metres back along the joint's own
+ *   line, so it is let into the one before, and `lift` raises it.
+ * - The joint runs `length` metres at `splay` radians outboard of dead
+ *   ahead in plan, inboard when negative, and `pitch` radians up. `to` in
+ *   place of `length` runs it to that station along the hull, which is
+ *   how a hull lands its bow on a claw's point: a joint laid dead ahead
+ *   and level has a box as long as itself, and the bake measures boxes
+ *   (kit.mjs `metreTrue`), so `to` on a joint that is neither is refused.
+ * - `roll` turns the joint about its own line, the top outboard.
+ * - `cone` marks the joint `jointedLimb` draws as a cone, whose axis is
+ *   born on +Y where a box's length is born along the hull.
+ *
+ * Returns `{ [name]: { at, rot, length, from, to } }`: `at` and `rot` the
+ * placement `jointedLimb` takes, and `from` and `to` the joint's two ends,
+ * `[x, y, z]` with `z` signed, for a header that states where they are.
+ */
+export function jointedReach(side, joints) {
+  if (side !== 'p' && side !== 's') throw new Error(`jointedReach: side '${side}' — 'p' or 's'`);
+  const sgn = side === 'p' ? -1 : 1;
+  const out = {};
+  for (const joint of joints) {
+    const { name, splay = 0, pitch = 0, roll = 0, back = 0, lift = 0, cone: isCone = false } = joint;
+    if ((joint.from === undefined) === (joint.after === undefined))
+      throw new Error(`jointedReach: ${name} takes one of \`from\` and \`after\``);
+    if (joint.after !== undefined && !out[joint.after])
+      throw new Error(`jointedReach: ${name} comes after ${joint.after}, which is not before it`);
+    const origin = joint.from ? [joint.from[0], joint.from[1], sgn * joint.from[2]] : out[joint.after].to;
+    const dir = [
+      Math.cos(pitch) * Math.cos(splay),
+      Math.sin(pitch),
+      sgn * Math.cos(pitch) * Math.sin(splay),
+    ];
+    const from = [origin[0] - back * dir[0], origin[1] + lift - back * dir[1], origin[2] - back * dir[2]];
+    if (joint.to !== undefined && (splay || pitch))
+      throw new Error(`jointedReach: ${name} is run \`to\` a station, so it lies dead ahead and level`);
+    const length = joint.to !== undefined ? joint.to - from[0] : joint.length;
+    if (!(length > 0)) throw new Error(`jointedReach: ${name} has no length`);
+    const to = from.map((v, k) => v + length * dir[k]);
+    out[name] = {
+      at: from.map((v, k) => (v + to[k]) / 2),
+      // The joint's own roll first, then its pitch, then its heading: a yaw
+      // of ψ about Y carries +X toward −Z, and outboard is +Z to starboard.
+      rot: [sgn * roll, -sgn * splay, isCone ? pitch - Math.PI / 2 : pitch, 'YZX'],
+      length,
+      from,
+      to,
+    };
+  }
+  return out;
+}
+
+/**
+ * Oars (#2027, the Directorate Harvester's): rowing limbs, two matched
+ * ranks, `oar_${side}${i}` and `oar_${side}${i}_blade`, a pair at each
+ * entry of `oars`, `{ x, z }` — the station of the root and how far off
+ * the keel it is, in whatever part the hull holds it by. The silhouette
+ * law asks a hull over 50 m for a rank of limbs down each flank standing
+ * 4 m clear (docs/factions.md), and this is the rank of a hull that works
+ * its gear outboard rather than walks: `limbs` is a leg folded forward,
+ * `foldedLimbs` and `splayedLimbs` a leg with a knee.
+ *
+ * Each oar lies on one line from its root at height `y`: `sweep` radians
+ * astern of athwartships and `dip` radians below level, one pair of
+ * angles for the rank, so the oars lie parallel as a bank does. The loom
+ * is one five-sided frustum (`bone`) on `r` `[root, neck]`, `length` long.
+ * The blade is a plate `blade.size` `[across, thick, along]`, the stern
+ * paddles' primitive (`telsonFan`) at an oar's size, laid along the same
+ * line from `blade.lap` short of the neck, so the loom runs that far up
+ * its face as a rib; `blade.feather` rolls it about the line, its
+ * trailing edge up. From above a blade is `across` wide, and the law's
+ * measure reads a limb only off a part thinner than 3 % of the hull's
+ * length, so a hull sizes `across` under that.
+ *
+ * A matched pair a station, port the mirror of starboard, as `limbs` is:
+ * the oars carry no light. Returns `[{ side, i, root, neck, tip }]`,
+ * `[x, y, z]` each with `z` signed, for a header that states where they
+ * are.
+ */
+export function oars(root, { loom: loomMat, blade: bladeMat }, opts) {
+  const { oars: list, y, length, sweep = 0, dip = 0, r, blade, cut: rule = METRE } = opts;
+  noCount('oars', opts, 'facets');
+  const [across, thick, along] = blade.size;
+  const { lap = 0, feather = 0 } = blade;
+  const joints = [];
+  bothSides((side, sgn) =>
+    list.forEach(({ x, z }, i) => {
+      const name = `oar_${side}${i}`;
+      const dir = new THREE.Vector3(
+        -Math.sin(sweep) * Math.cos(dip),
+        -Math.sin(dip),
+        sgn * Math.cos(sweep) * Math.cos(dip)
+      );
+      const at = (d) => new THREE.Vector3(x, y, sgn * z).addScaledVector(dir, d).toArray();
+      const [rootAt, neckAt, tipAt] = [at(0), at(length), at(length - lap + along)];
+      bone(root, name, loomMat, r, rootAt, neckAt, rule);
+      // The plate's own axes: its length on the oar's line, its width level
+      // and square to that, then feathered about the line.
+      const wide = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
+      const up = dir.clone().cross(wide);
+      const q = new THREE.Quaternion()
+        .setFromRotationMatrix(new THREE.Matrix4().makeBasis(wide, up, dir))
+        .premultiply(new THREE.Quaternion().setFromAxisAngle(dir, -sgn * feather));
+      const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
+      add(root, `${name}_blade`, box(across, thick, along), bladeMat, at(length - lap + along / 2), [
+        e.x,
+        e.y,
+        e.z,
+      ]);
+      joints.push({ side, i, root: rootAt, neck: neckAt, tip: tipAt });
+    })
+  );
+  return joints;
 }
 
 /**
@@ -3709,7 +3849,8 @@ export function photophoreMarks(root, light, { size, marks, tolerance }) {
  * own `r` and the shared `facets`, squashed and leaned by its own node —
  * the Submersible's `carapace_1..5` (seven meridians, four stacks, scaled
  * 1.3 × 0.62 × 1.02) and its `tail_seg_1..4`, and the Harvester's
- * `cargo_gut`, one unit orb of ten by seven drawn 23 × 8.4 × 44 by its node.
+ * `cargo_gut`, one unit orb of ten by seven drawn 23 × 8.4 × 44 by its node
+ * (its gut, dorsal dome and three tail plates, in metres, since #2027).
  * `n` numbers the plate; a plate without one takes `name` alone.
  *
  * `rim` cuts a rim under each plate as the Submersible does: an *open*
@@ -3745,9 +3886,11 @@ export function carapaceOrbs(root, { skin, rim: rimMat }, opts) {
  * Skirt plates: the Harvester's "external intake dredge gear" — a rank of
  * plates hung off each flank, each a box of one `size` in its own `skin`
  * (alternating violet and chitin down the rank), leaned outboard and down
- * by its node, with a four-sided `tip` spike off its outer edge, placed by
+ * by its node, with a `tip` spike off its outer edge (four-sided in the
+ * file, the rule's five since #919), placed by
  * its own node; `skirt_${name}` and `skirt_tip_${name}`, interleaved as
- * the file has them. Four to port, three to starboard.
+ * the file has them. Four to port, three to starboard in the file; four a
+ * side, paired across the keel, since #2027 redrew the hull.
  */
 export function skirtPlates(root, { tip: tipMat }, { size, tip, plates, cut: rule = METRE }) {
   noCount('skirt_tip', tip, 'facets');

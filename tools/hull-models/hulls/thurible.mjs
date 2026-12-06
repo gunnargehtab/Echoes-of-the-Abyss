@@ -129,7 +129,9 @@
  * map on 3 December 2026: mirror 0.96; five waists of 26, 24, 25, 26 and
  * 27 % stern to bow, every join inside the middle 70 % of the length;
  * forked reach 12 %; five limbs a side standing 5.3 to 7.7 m clear;
- * nearest plan the Directorate Harvester at 0.735, then the Succentor
+ * nearest plan the Directorate Harvester at 0.735 (0.664 since #2027
+ * redrew that hull, which leaves the Dredge, redrawn since too, the
+ * nearest at 0.731), then the Succentor
  * (0.727), the Treble (0.725) and the Dredge (0.703), the Verger at 0.69
  * and the Corvette at 0.49; the first plan of another navy the
  * Consortium's Caisson at 0.695, and the Commune's Thurible, which this

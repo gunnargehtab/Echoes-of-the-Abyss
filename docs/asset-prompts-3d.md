@@ -725,7 +725,8 @@ were its export's until #2027 rebuilt the hull on the tergite vocabulary: its ro
 every spine are five-sided now, and it has no mandible). The other 59 were
 a builder's default and go to the rule: the Corvette's five ridges (five dorsal spines
 since #2026 rebuilt the hull, still five-sided) and the Light Scout's two, the
-Harvester's four nubs, seven skirt tips and two claw tips, the Turret's three antennae, the
+Harvester's four nubs, seven skirt tips and two claw tips (eight skirt tips since #2027 redrew
+the hull with four skirts a side, and eight oar looms, all five-sided), the Turret's three antennae, the
 Lure's plectrum, the Foundry's four finials, the Slipway's three cables, and twenty-eight
 square tubes on the Refinery's silo seams, the Foundry's tergite and stern seams and the
 Turret's barbs, skirt and flange — forty-seven to the floor, a five-sided point or pipe for
@@ -958,7 +959,7 @@ Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,686 since #2026 rebuilt the Corvette and #2027 the Thurible, the Lure, the Abyssal Submersible and the Verger), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,759 since #2026 rebuilt the Corvette and #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
