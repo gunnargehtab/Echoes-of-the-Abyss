@@ -780,7 +780,8 @@ facet reference, reads 5.2 m: its block asks for five wide overlapping tergites 
 them, with five spines, a claw and a boom and no limbs, so under Block 2 it gains limbs or
 spines at the pass — its rows of small points are photophores, livery
 ([style-neon-noir.md](style-neon-noir.md)), which the metric drops (the limbs came with the
-model #2027 redrew, four walking legs a side, which reads 2.15 m). The panel pass (#919,
+model #2027 redrew, four walking legs a side, and the model reads a median edge of 2.15 m).
+The panel pass (#919,
 the seventh instalment) brought the seven models outside the bands inside them with spines
 alone, 112 of them (`directorate.mjs` `spineRing`, `spineRank`), every one seated on the shell
 or plate it grows from, no lamp added or moved, no part moved, no plan grown from above, and

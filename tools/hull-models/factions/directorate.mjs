@@ -391,8 +391,8 @@ export const ink = {
  * tergites and it has them, with five spines, a claw and a boom and no
  * limbs, so under Block 2 it gains limbs or spines at the pass — its lit
  * points are livery, which the metric drops (the limbs came with the model
- * #2027 redrew, four walking legs a side, which reads 2.15 m). A structure's
- * band is the
+ * #2027 redrew, four walking legs a side, and the model reads a median
+ * edge of 2.15 m). A structure's band is the
  * hull's at the chart's ratio of densities, 4 to 1.5 px/m, rounded to the
  * half metre — a judgement, and Block 2c says what it rests on. The panel
  * pass (#919, the seventh instalment) brought the seven models outside the
