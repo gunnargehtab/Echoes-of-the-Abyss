@@ -82,8 +82,7 @@
  * radius standing 3.2 m above its hip and 2 to 4 m outboard of the flank
  * — 6.5 m² facing up on a plan the limbs make 35 m broad — and the bake at
  * E(10) = 0.92 reads raw E = 7.22 and dims by ×0.129: eight times clear
- * of the ×1/64 floor the quiet end must not touch (§3.2), between the
- * Drifter's ×0.105 at E(4) and the Verger's ×0.195 at E(14).
+ * of the ×1/64 floor the quiet end must not touch (§3.2).
  *
  * The hand-drawn outline this model retires (silhouettes.ts, "a squat
  * carapace with six limbs planted … spiky where the Chorister's is

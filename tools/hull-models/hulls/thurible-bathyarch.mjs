@@ -155,10 +155,10 @@
  * floating, on a plan of 12,671 mask pixels at 2 px/m, some 3,170 m²
  * (the Directorate's 12,563). The intake bake at 105 m reads raw E 7.37
  * against the target E(16) = 1.41 and dims by ×0.191; the calibrated bake
- * (tools/hull-maps/build.mjs, 4 px/m) reads raw 7.60 and ×0.186: the
- * Verger's band (×0.195 at E(14)) and twelve times clear of the ×1/64
- * floor the quiet end must not touch (§3.2). Five materials; 226 parts, 5,404 triangles;
- * the file spans x −52.5 .. 52.5, y −10.1 .. 17.1, z −32.1 .. 35.1.
+ * (tools/hull-maps/build.mjs, 4 px/m) reads raw 7.60 and ×0.186: twelve
+ * times clear of the ×1/64 floor the quiet end must not touch (§3.2).
+ * Five materials; 226 parts, 5,404 triangles; the file spans
+ * x −52.5 .. 52.5, y −10.1 .. 17.1, z −32.1 .. 35.1.
  *
  * The sweep (contacts.mjs) reads 262 pairs and every one a mount: the
  * tiers on the slab and each other, the first can and its fore cap
