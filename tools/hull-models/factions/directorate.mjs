@@ -343,7 +343,7 @@ export const ink = {
  * The Listening's facet rule and panel bands (docs/asset-prompts-3d.md Block
  * 2c, #919; `tools/hull-models/facets.mjs` is the measure). A facet is a
  * segment of shell, two metres: the Dredge's mandibles and claw and the
- * Precentor's dome are cut at 1.7–2.2 m a facet, and the median unlit part
+ * Precentor's dome are cut at 1.6–2.2 m a facet, and the median unlit part
  * on a hull here is 2.0 m on a side. Odd counts only — step two from one: a
  * regular polygon with an odd count has no facet opposite a facet and mirror
  * lines only through a vertex and the far edge's middle, so laid on the
@@ -1132,6 +1132,13 @@ export function spineGun(root, { steel, black }, opts) {
  *
  * `mandibles` is the pair as the Dredge was ported, a straight cone a side;
  * since #2027 the Dredge passes none and draws its two with `mandible`.
+ *
+ * `gullet.foot` seats the patch (#2027): the height its underside is run
+ * down to, so the slab stands in the scoop. Its lit face stays at
+ * `gullet.y + 0.25` and its plan at `w` by `d`, so nothing a top-down map
+ * reads moves. Unset, the patch is the slab half a unit deep centred on `y`
+ * that the port carried, which hung over the lip and the scoop and touched
+ * neither (`contacts.mjs`; dredge.mjs has the figures).
  */
 export function scoopBow(root, { red, steel, black, gullet }, opts) {
   const { outline, y, depth, bevel = 0, lip, mandibles, gullet: g, cut: rule = METRE } = opts;
@@ -1144,7 +1151,15 @@ export function scoopBow(root, { red, steel, black, gullet }, opts) {
       add(root, `mandible_root_${side}`, box(4, 4, 4), black, [x - length / 2, my, sgn * (z + 0.5)]);
     });
   }
-  if (g) add(root, 'gullet', box(g.w, 0.5, g.d), gullet, [g.x, g.y, g.z ?? 0]);
+  if (g) {
+    const top = g.y + 0.25;
+    if (g.foot !== undefined && g.foot >= top - 0.5)
+      throw new Error(`gullet: \`foot\` ${g.foot} is not under the slab, whose underside is at ${top - 0.5}`);
+    // Unset, the numbers are the port's own, so no default-built file moves.
+    const tall = g.foot === undefined ? 0.5 : top - g.foot;
+    const at = g.foot === undefined ? g.y : (top + g.foot) / 2;
+    add(root, 'gullet', box(g.w, tall, g.d), gullet, [g.x, at, g.z ?? 0]);
+  }
 }
 
 /**
@@ -1186,11 +1201,11 @@ export function scoopBow(root, { red, steel, black, gullet }, opts) {
  *
  * `knob` is the Dredge's since #2027 redrew it: `{ r }` puts a black orb,
  * `${name}_elbow`, on the joint where the arm ends (`clawReach` returns
- * that joint as `elbow`, so the option is not called that). The Corvette's and the
- * Thurible's claws turn 0.67 rad at the elbow and pass none; the Dredge's
- * is carried folded and turns 1.15 rad there, and two frusta that meet at
- * that angle leave a wedge of water on the outside of the fold, which the
- * orb closes as a knee closes a limb's (`foldedLimbs`).
+ * that joint as `elbow`, so the option is not called that). The Corvette's
+ * claws turn 0.66 rad at the elbow and the Thurible's 0.67, and pass none;
+ * the Dredge's is carried folded and turns 1.15 rad there, and two frusta
+ * that meet at that angle leave a wedge of water on the outside of the
+ * fold, which the orb closes as a knee closes a limb's (`foldedLimbs`).
  */
 export function claw(root, { steel, black }, opts) {
   const { side = 'p', name = 'claw', x, y = 1, z, arm, fore, tips, knob, cut: rule = METRE } = opts;

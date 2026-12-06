@@ -74,9 +74,13 @@
  *   +43.5, 38.1 m across at its back and 7.2 m deep, from 5.4 m under the
  *   axis to 1.8 m over it. Over it `scoop_lip`, steel, a C of three bars
  *   open toward the hull, +32.2 to +43.5 and 28.8 m across, its top 2.9 m
- *   above the axis. In the mouth the gullet, lit: 9 m long and 8 m
- *   across from +31.8 to +40.8 on the keel, its face 3.45 m above the
- *   axis, 0.05 m over the lip. Five black teeth on the lip's forward bar,
+ *   above the axis. In the mouth the gullet, lit: a slab 9 m long and
+ *   8 m across from +31.8 to +40.8 on the keel and 1.8 m deep, its face
+ *   3.45 m above the axis, 0.55 m over the lip's top, and its underside
+ *   at +1.65, 0.15 m inside the scoop's top face. It stands in the scoop
+ *   and against the after face of the lip's forward bar, and touches
+ *   nothing else (`contacts.mjs`). Five black teeth on the lip's forward
+ *   bar,
  *   `scoop_tooth_0..4` from port, raked forward over the mouth, 3.4 to
  *   3.9 m tall as cut and no two alike, between 5.9 m to port of the keel
  *   and 5.2 m to starboard.
@@ -188,13 +192,15 @@
  *   The mandibles are 3.4 m and under, the legs 3.0 m at the hip, the
  *   knees 2.4 m across, the claw's arm 3.2 m and the boom's heel 3.0 m,
  *   so the keel between the jaws reads as open water and each limb as a
- *   limb. The claw's hand is thicker than that, and reads as a limb
- *   because the arm that carries it is not. The model before drew its
- *   mandibles 3.9 m across at the root.
+ *   limb. The claw's elbow, 4.0 m long and 4.1 m across as cut, and its
+ *   hand, on a radius of 3.6 m at the knuckle, are thicker than that,
+ *   and the claw still reads as one limb, 9.86 m clear at the fixed
+ *   finger's point, because the arm that carries them is not. The model
+ *   before drew its mandibles 3.9 m across at the root.
  * - **The reach is counted ahead of the body's nose**, the scoop's lip,
  *   +43.4 on the map, where the model before read +49.9. It reads
- *   15.5 m against the band's 12: a scoop 3.5 m longer breaks it. It ends
- *   at the port jaw's point, the shorter of the two.
+ *   15.5 m against the band's 12: a scoop more than 3.5 m longer breaks
+ *   it. It ends at the port jaw's point, the shorter of the two.
  * - **A notch counts from a tenth of the widest body beam**, 46.75 m on
  *   the map: 4.67 m. The four joins are 6.75, 7.75, 10.5 and 11.0 m
  *   deep, stern to bow, against bulges read at 30.25, 41.75, 46.75, 43.0
@@ -228,7 +234,9 @@
  *   21.6 m and a tail plate of 18 m, on a 15.5 m pitch. The half-beams
  *   are 15.5, 21, 23.5, 21.5 and 18.5 m, stern to bow, and each plate is
  *   0.4 as tall as it is wide: the model before's beams and heights to
- *   the half metre, on plates three quarters as long.
+ *   the half metre. As cut the plates are 17.4, 20.8, 20.8, 20.8 and
+ *   20.8 m long, stern to bow, where the model before's were 24.4, 27.9,
+ *   29.6, 27.9 and 24.4 m: 0.71, 0.75, 0.70, 0.75 and 0.85 as long.
  * - **The ridge is the one the model before drew** (`TERGITE_RIDGE`,
  *   `tergites`' default): the Thurible, the Lure, the Corvette, the
  *   Succentor and the Treble all draw "the Dredge's ridge", and it stays
@@ -275,13 +283,23 @@
  *   10.3 m long on these plates; and 3 m to port, where the model before
  *   stood it 1.8 m to starboard with the middle plate's spine in its lit
  *   throat. The throat is 39 m² from above where it was 76.
+ * - **The gullet stands in the scoop.** The model before's was a slab
+ *   0.45 m deep hung 0.05 m over the lip and 1.13 m over the scoop,
+ *   touching neither (`contacts.mjs`). Drawn in metres that slab is half
+ *   a metre deep; this one's face and plan are where that puts them and
+ *   its underside is run down 1.3 m further, into the scoop (`scoopBow`'s
+ *   `gullet.foot`), so its lit sides stand 1.65 m over the scoop's top
+ *   where the model before's showed 0.45 m.
  * - **The tail.** The telson is the size the model before's was. The
  *   tail spines are 8 m long, their centres 8 m off the keel and 6.5 m
  *   astern of the tail plate's centre ("THE PLAN", above).
- * - **The spines and barbs** are as tall as the model before's and half
- *   a metre further off the keel. The claw's three stood at quarters of
- *   a 30.7 m arm and stand at 0.35, 0.55 and 0.75 of an 11 m one: at a
- *   quarter the first met the head plate's flank (`contacts.mjs`).
+ * - **The spines and barbs** are as tall as the model before's, to
+ *   0.2 m, and further off the keel: by their boxes' centres as cut the
+ *   starboard spines 0.49 m and the port ones 0.58 m, and the barbs
+ *   0.71, 0.56, 0.33 and 0.75 m, stern to bow. The claw's three stood at
+ *   quarters of a 30.7 m arm and stand at 0.35, 0.55 and 0.75 of an 11 m
+ *   one: at a quarter the first met the head plate's flank
+ *   (`contacts.mjs`).
  *
  * THE LIGHT. SIG 40 is the fourth band, "sustained glow". The model
  * lights what the model before lit and nothing else: the gullet, the
@@ -298,6 +316,12 @@
  * outboard of the hopper. Every one of the twenty-six lies on its own
  * plate and touches nothing else (`contacts.mjs`); none lies on a ridge,
  * where six of the model before's did.
+ *
+ * The marks are a little larger than the model before's, which is a
+ * decision: it drew the pads 1.4 and the dorsal marks 1.2 by 2.4 under a
+ * root scale of 0.903, so 1.26 m and 1.08 by 2.17 m, and these are drawn
+ * in metres at the round figure above them. `diff.mjs` reads every edge
+ * pad at +7.0 % of surface and every dorsal mark at +4.4 %.
  *
  * Unpaired, and measured so: the two ranks are on opposite flanks at
  * different starts and pitches, and no starboard mark is nearer than
@@ -330,17 +354,17 @@
  * hand eleven and its elbow seven by four; the knees and the boom's pivot
  * five by three; the mandibles, the legs, the claw's arm and fingers, the
  * boom and its heel and every spine, barb and tooth five. The mandibles
- * are 2.0 m a facet at the root, the claw's arm 1.9, its hand 2.0 and its
- * fingers 2.2 and 1.8, inside the 1.7 to 2.2 m Block 2c reads off this
- * hull; the elbow's orb is 1.8 m a facet round and 1.6 down. `node
+ * are 2.0 m a facet at the root, the claw's arm 1.9, its hand 2.0, its
+ * fingers 2.2 and 1.8 and its elbow's orb 1.8 round and 1.6 down: the
+ * 1.6 to 2.2 m Block 2c reads off this hull. `node
  * tools/hull-models/facets.mjs directorate --parts` names no ring of this
  * hull, and the hull's unlit panels read a median edge of 2.15 m over 69,
  * inside the navy's 1 to 3 m, where the model before read 2.35 m over 45.
  *
- * `mandible`, `splayedLimbs`, `claw`'s `knob` and `dredgeBoom`'s `tooth`
- * and `heel` were written for this hull (directorate.mjs, #2027);
- * `clawReach` is the Corvette's (#2026); every other builder is the one
- * the port was written against.
+ * `mandible`, `splayedLimbs`, `claw`'s `knob`, `dredgeBoom`'s `tooth`
+ * and `heel` and `scoopBow`'s `gullet.foot` were written for this hull
+ * (directorate.mjs, #2027); `clawReach` is the Corvette's (#2026); every
+ * other builder is the one the port was written against.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
@@ -418,7 +442,10 @@ directorate.telson(root, { violet, black }, {
 // the hull. The order is the shape: the same eight corners walked the other
 // way round close into a plate with two notches (#630, second pass). The
 // gullet lies proud of the rim, where the top-down maps see it (kit.mjs,
-// the light-faces-up rule). The mandibles are their own calls, below.
+// the light-faces-up rule), and its slab runs down into the scoop's top
+// face, which is at +1.8 (`foot`): the half-metre slab the port carried
+// hung over the mouth and touched nothing. The mandibles are their own
+// calls, below.
 const SCOOP = { back: HEAD + 1.8, corner: NOSE - 7.7, nose: NOSE - 0.9 };
 directorate.scoopBow(root, { red, steel, black, gullet }, {
   y: -1.8,
@@ -446,7 +473,7 @@ directorate.scoopBow(root, { red, steel, black, gullet }, {
       [NOSE - 2.7, 5.5],
     ],
   },
-  gullet: { x: NOSE - 2.7 - 4.5, y: 3.2, w: 9, d: 8 },
+  gullet: { x: NOSE - 2.7 - 4.5, y: 3.2, w: 9, d: 8, foot: 1.65 },
   cut,
 });
 

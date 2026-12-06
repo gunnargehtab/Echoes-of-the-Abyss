@@ -695,7 +695,7 @@ radius. Each script's header says what its model took and where.
 **Directorate.** "Spiked, insectoid, segmented crustacean forms"; "symmetric in body, never in detail;
 everything is regimented" ([factions.md](factions.md)). The facet is a segment of shell,
 two metres — the second rung, a shell being rounder than plate and harder than a pod — and
-the Dredge's mandibles and claw and the Precentor's dome are cut at 1.7–2.2 m a facet. Odd
+the Dredge's mandibles and claw and the Precentor's dome are cut at 1.6–2.2 m a facet. Odd
 counts only, so the step is two from one: a regular polygon with an odd count has no facet
 opposite a facet and mirror lines only through a vertex and the far edge's middle, so laid
 on the hull's axis with a vertex to starboard, as the kit's `cyl` lays it, it mirrors crown
