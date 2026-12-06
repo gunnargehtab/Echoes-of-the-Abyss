@@ -245,7 +245,7 @@ with a drive, sized to its berths. None carries a weapon.
   faint seam a bay, brightening as it opens, and one bow mark. The quietest hull in the
   roster.
 - **Verger.** `tergites` ribbed like the Precentor's: a head plate, four bay plates with a
-  waist at each join between them and a stern plate drawn down to the drive. A short
+  waist at each of the three joins between them and a stern plate drawn down to the drive. A short
   `rostrum` on the keel with an `antenna` either side of it, the port one the hydrophone
   comb (`antenna`'s `comb`, new with #2027) and the starboard a bare feeler; `listeningDome`
   forward; a rank of `limbs` down each flank, paired across the keel, one pair to a bay

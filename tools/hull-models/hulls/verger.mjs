@@ -7,9 +7,9 @@
  * "The cohort's way down, 100 m — four berths of hull taken below the Shelf
  * line at PR-3 (SIG 14 idle, 26 cruise, 38 with a full hold; no weapon; 800
  * hull). A deep-pressure hull, ribbed and domed like the Precentor's: a head
- * plate, four bay plates behind it, overlapping, a waist at each join
- * between them, the two amidships the widest, and a stern plate drawn down
- * to a single ducted drive. A short rostrum on the keel with an antenna
+ * plate, four bay plates behind it, overlapping, a waist at each of the
+ * three joins between them, the two amidships the widest, and a stern plate
+ * drawn down to a single ducted drive. A short rostrum on the keel with an antenna
  * reaching ahead of the head either side of it and open water between: the
  * port antenna the hydrophone comb, the heavier, a rank of spines down its
  * outboard edge as the Precentor's boom carries them, and the starboard a
@@ -78,8 +78,11 @@
  * - **Six seams**, `tergite_seam_5..0`, black: each plate carries one at
  *   0.8 of its half-length forward, 5.4 to 9.1 m long as cut, 0.9 of its
  *   plate's beam and 1.2 of its depth, so it stands 1.5 to 2.6 m proud of
- *   its plate above and below and inside the plan at the sides — the
- *   Precentor's rib. The head's seam is the nose.
+ *   its plate above and below — the Precentor's rib. At the sides the
+ *   three aft seams stay inside the plan, and the three forward ones,
+ *   `tergite_seam_3..5`, stand 1.4, 5.1 and 9.25 m outboard of every
+ *   plate, as the model before drew the last two (5.1 and 9.15 m). The
+ *   head's seam is the nose.
  * - **The listening dome**, red: 12.5 m long and 12.6 m across as cut,
  *   centred at x = +21.5 on the keel, its top 16.5 m above the axis. It
  *   sits across the join of the forward bay plate and the head, on both
@@ -147,8 +150,8 @@
  *   join behind the head, at +24.8, is 4.5 m deep and reads 14 %, in band
  *   if a rebake counts it; the one ahead of the stern plate, at −34.8, is
  *   0.5 m, and a notch at +32.3, where the scapes leave the head, 2.5 m.
- *   So the block's "a waist at each join between them" is the bay plates'
- *   three joins and no more.
+ *   So the block's "a waist at each of the three joins between them" is
+ *   the bay plates' three joins and no more.
  * - **The limbs are counted only from 4 m clear**, and a hatch collar is
  *   body. The least reads 5.2 m. In an earlier build a limb beside the
  *   next plate's collar read 3.6 m and was not counted; the plates were
@@ -204,9 +207,12 @@
  *   centre 2.5 to 5.4 m ahead of each of the three counted joins, which
  *   read 6.3 to 11.0 m deep with it in place.
  * - **The spines and the aft dome** are as #783 and #919 placed them,
- *   moved with their plates: the starboard shoulder spine of each pair
- *   was 3 m ahead of its plate's centre and is 1 m, so that the stern
- *   plate's stands on the stern plate.
+ *   moved with their plates, but for three. The starboard shoulder spine
+ *   of each pair was 3 m ahead of its plate's centre and is 1 m, so that
+ *   the stern plate's stands on the stern plate. `dorsal_spine_0` was
+ *   4 m aft of its plate's centre and 6 m long and is 1 m aft and 5 m,
+ *   clear of the duct. `dome_aft` was 7 m ahead of plate 3's centre and
+ *   is 5.5 m: it moved 1.5 m with the listening dome, not with its plate.
  *
  * THE LIGHT. "Lit low and cold at the hatch rims and at a boss on the
  * dome's crown", and the band table's "nearly black; navigation marks
@@ -222,8 +228,9 @@
  * 14.1 together, the crown 4.3 and the marks 1.0 each. The bake at
  * E(14) = 1.22 read raw E = 5.80 and dimmed it ×0.211
  * (`tools/hull-maps/models.mjs`, sig 14). The model before read 22.3 m²,
- * 5.64 and ×0.216, built and baked the same day: no lamp was retuned. The
- * two starboard rims moved with their plates and show 0.1 m² more.
+ * 5.64 and ×0.216, built and baked the same day: no lamp was retuned.
+ * `hatch_s0`'s rim shows 0.12 m² more and `hatch_p3`'s 0.06, and the
+ * other two rims the same.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_p` and its comb, `hatch_p1`,
