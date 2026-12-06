@@ -51,8 +51,10 @@
  *   Succentor  tergite_0..7 · tergite_ridge_0..1, 7 · tergite_spine_0..1 · rostrum ·
  *              telson · tail_spine_s/p · dome · dome_spine_0..5 · dome_aft ·
  *              cradle_s0..2 / p0..1 (_floor, _coaming, _sill, _mandible_0..1,
- *              _clasp_0..1) · rim_spine_s0..1 / p0..2 · limb_s0..3 / p0..3 ·
- *              photophore_rim_s0..7 / p0..5 — built (#840), with its craft
+ *              _clasp_0..1) · antenna_s / antenna_p (_scape) · antenna_s_branch ·
+ *              rim_spine_s0..1 / p0..2 · limb_s0..4 / p0..4 (_knee) ·
+ *              photophore_rim_s0..7 / p0..5 — built (#840), with its craft;
+ *              redrawn to the silhouette law (#2027)
  *   Treble     tergite_0..2 · tergite_ridge_0..2 · rostrum · telson · spine_gun ·
  *              spine_gun_mount · dorsal_spine_0..1 · clasp_lug_s/p ·
  *              photophore_s0 / p0 — whose body (`trebleBody`) both are cut from
@@ -2123,9 +2125,25 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * tooth in the plan. A spine past the whip's point is refused. With a comb
  * the return carries `teeth`, each spine's point as `[x, y, z]`. The Lure
  * passes none and is unchanged.
+ *
+ * `branch` forks the antenna at its elbow (#2027, the Succentor's): a
+ * second whip, `${name}_branch`, one more five-sided run from the same
+ * elbow, `branch.length` at `branch.splay` outboard of dead ahead — inboard
+ * when negative — to its own bend, and from there level to the station
+ * `branch.to`, on `branch.r` `[elbow, bend, point]`. Its last run holds
+ * `branch.sweep` radians outboard of dead ahead, inboard when negative,
+ * and lies dead ahead with none. The whip's last run cannot sweep, since
+ * the bow lands on it; the branch's can, and has to: two runs laid
+ * parallel from one elbow are a fixed finger and a dactyl, which is a
+ * claw, and the same two runs spread are feelers. A crustacean's
+ * antennule, the shorter ramus beside the long one: a hull that gives it
+ * to one antenna only reaches with three whips, and the odd one is a part
+ * with no partner across the keel. Drawn after the whip and before any
+ * comb, and the return carries `branch`, its `bend` and `tip`. The Lure
+ * and the Verger pass none and are unchanged.
  */
 export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
-  const { side, name = `antenna_${side}`, shoulder: [x, y, z], scape, whip, comb } = opts;
+  const { side, name = `antenna_${side}`, shoulder: [x, y, z], scape, whip, comb, branch } = opts;
   if (side !== 'p' && side !== 's')
     throw new Error(`${name}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
   const sgn = side === 'p' ? -1 : 1;
@@ -2143,7 +2161,18 @@ export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
   const tip = [whip.to, bend[1], bend[2]];
   limbRun(root, `${name}_scape`, [from, elbow], scape.r, scapeMat);
   limbRun(root, name, [elbow, bend, tip], whip.r, whipMat);
-  if (!comb) return { elbow, bend, tip };
+  let fork;
+  if (branch) {
+    const turn = ahead(elbow, branch.length, branch.splay ?? 0);
+    if (branch.to <= turn[0])
+      throw new Error(
+        `${name}_branch: its point at ${branch.to} is not ahead of its bend at ${turn[0]}`
+      );
+    const drift = sgn * (branch.to - turn[0]) * Math.tan(branch.sweep ?? 0);
+    fork = { bend: turn, tip: [branch.to, turn[1], turn[2] + drift] };
+    limbRun(root, `${name}_branch`, [elbow, fork.bend, fork.tip], branch.r, whipMat);
+  }
+  if (!comb) return fork ? { elbow, bend, tip, branch: fork } : { elbow, bend, tip };
   const { count, from: first = 0, pitch, lengths, r: toothR, rake = 0.5, mat: toothMat } = comb;
   // Outboard and `rake` ahead of athwartships, level: a cone's apex is +Y.
   const dir = new THREE.Vector3(Math.sin(rake), 0, sgn * Math.cos(rake));
@@ -2166,7 +2195,7 @@ export function antenna(root, { scape: scapeMat, whip: whipMat }, opts) {
     );
     teeth.push([at + dir.x * length, bend[1], bend[2] + dir.z * length]);
   }
-  return { elbow, bend, tip, teeth };
+  return fork ? { elbow, bend, tip, teeth, branch: fork } : { elbow, bend, tip, teeth };
 }
 
 /**
@@ -2228,6 +2257,57 @@ export function manipulator(root, { arm: armMat, joint: jointMat, claw: clawMat 
     .toArray();
   limbRun(root, `${name}_claw`, [last.toArray(), belly, point], claw.r, clawMat);
   return { hip: joints[0], elbow: joints[1], wrist: wrist ? joints[2] : null, belly, tip: point };
+}
+
+/**
+ * Walking limbs folded at the knee (#2027, the Succentor's): two matched
+ * ranks, `limb_${side}${i}` and `limb_${side}${i}_knee` at each station of
+ * `xs`. The silhouette law holds a brief that folds its limbs "to the rank
+ * at its folded pose: the elbows stand clear" (docs/factions.md), and
+ * `limbs` cannot stand a joint clear: its limb is one straight spar, and
+ * folded far enough to lie under a deck it is under the plan too.
+ *
+ * Each limb is one five-sided run (`limbRun`) through three joints, on `r`
+ * `[hip, knee, foot]`. The hip is on the flank `rim(x, hip.y)` finds,
+ * `hip.sink` inside it. The thigh runs `knee.out` outboard of the hip and
+ * `knee.rise` up to the knee. The shank comes back `foot.in` inboard and
+ * `foot.drop` down to the foot, which hangs under the rim: the limb is a
+ * leg shut, and what stands clear of the shell is its knee. `sweep` turns
+ * the whole fold that many radians ahead of athwartships, one angle for
+ * the rank. The knee is an orb of `knee.r` in `black` on the joint, which
+ * also closes the wedge two frusta leave where they meet at a sharp angle.
+ *
+ * A matched pair a station, port the mirror of starboard, as `limbs` is:
+ * the limbs carry no light, and a rank paired across the keel is the
+ * law's. A station whose flank the shell does not reach is refused.
+ * Returns the joints, `[{ side, i, hip, knee, foot }]`, `[x, y, z]` each
+ * with `z` signed, for a header that states where they are.
+ */
+export function foldedLimbs(root, { steel, black }, opts) {
+  const { xs, rim, hip, knee, foot, r, sweep = 0, cut: rule = METRE } = opts;
+  noCount('foldedLimbs', opts, 'facets');
+  const joints = [];
+  bothSides((side, sgn) =>
+    xs.forEach((x, i) => {
+      const name = `limb_${side}${i}`;
+      const flank = rim(x, hip.y);
+      if (flank <= hip.sink) throw new Error(`${name}: no shell to root in at x = ${x}, y = ${hip.y}`);
+      // Outboard along the fold's own line, `sweep` ahead of athwartships.
+      const step = ([px, py, pz], out, up) => [
+        px + Math.sin(sweep) * out,
+        py + up,
+        pz + sgn * Math.cos(sweep) * out,
+      ];
+      const hipAt = [x, hip.y, sgn * (flank - hip.sink)];
+      const kneeAt = step(hipAt, knee.out, knee.rise);
+      const footAt = step(kneeAt, -foot.in, -foot.drop);
+      limbRun(root, name, [hipAt, kneeAt, footAt], r, steel);
+      const s = [knee.r, knee.r, knee.r];
+      add(root, `${name}_knee`, orb(rule, s), black, kneeAt, [0, 0, 0], s);
+      joints.push({ side, i, hip: hipAt, knee: kneeAt, foot: footAt });
+    })
+  );
+  return joints;
 }
 
 /* --------------------------------------------------------------------------

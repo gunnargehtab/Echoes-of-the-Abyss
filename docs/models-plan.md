@@ -588,18 +588,26 @@ model of record by the owner's decision on #840.
   the only state in which it is drawn. Resting lamp: one mark on the crown. The lip's
   flare is the firing transient and carries no lamp.
 - **Succentor.** `tergites` in three calls through `first`. The tail is two plates with the
-  Dredge's `ridge` and a `spines` spine each. The deck is five lipless plates on a 14 m pitch,
-  0.3 as tall as they are wide and 32 m long each, so the creases under a berth are shallow.
-  The head is one plate with the ridge again. Then `rostrum`, `telson` with the Dredge's tail
-  spines, and the Precentor's `listeningDome` at four fifths with its `aft` dome. `rimSpines`
-  sit between the cradle mouths (starboard +18 and −10, port +32, +4 and −24), with `limbs`
-  folded under the deck. New: `cradles`, one to a deck plate, alternating sides from the bow,
+  Dredge's `ridge` and a `spines` spine each. The deck is five lipless plates on a 13.5 m
+  pitch, 0.3 as tall as they are wide and 25 m long each, so each join is a waist in the rim
+  (#2027; they were 32 m on 14 m, and the rim ran straight). The head is one plate with the
+  ridge again. Then a slender `rostrum`, 2.9 m across, `telson` with the Dredge's tail
+  spines, and the Precentor's `listeningDome` at four fifths with its `aft` dome. The reach
+  is two `antenna` calls, a scape and a bare whip each; the starboard one takes `branch`, a
+  second and finer whip from its elbow, which is the hull's accent. `sweep` spreads it
+  inboard of the first to its point, since two whips laid parallel are a claw's fingers,
+  and all three end 0.25 m across. `foldedLimbs` puts a pair at each
+  deck plate's centre, five a side: a thigh out from under the rim to a knee about 6 m clear
+  and the shank back under it. `rimSpines` puts one 4.4 m spine on each plate, 5 m ahead of
+  the limb on the flank its cradle is not on (port +26, −1 and −28, starboard +12.5 and
+  −14.5). `cradles` (#840): one to a deck plate, alternating sides from the bow,
   three starboard and two port, each laid 30° outboard. Each cradle is a seat frame on the
   shell's least-squares plane, lifted clear of it. It holds a black floor cut to `trebleBody`
   through `bodyPlan`/`bodyEnvelope`, a steel coaming U open at the mouth, a lit sill across
   it, two launch mandibles and two open clasps. It is built empty. Resting lamps: the two
   `rimPhotophores` rows down the deck's flanks, starboard eight at 9 m and port six at
-  11.5 m, plus the five sills. The launch flood is a transient; the dome and floors are dark.
+  12 m, plus the five sills. The launch flood is a transient; the dome, the antennae and the
+  floors are dark.
 - **Treble.** `tergites` with the Dredge's ridge at a craft's lift, `rostrum`, `telson`,
   two `dorsalSpines` (port on the stern plate, starboard on the middle one), and the marks
   laid on the slope by `rimPhotophores`. New: `trebleBody`, the craft's stations stated once
