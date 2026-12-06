@@ -107,8 +107,9 @@
  *   plane's normal, and a plane on a dome's flank leans outboard. So each
  *   frame's origin, which is where a Treble's own origin goes when it is
  *   aboard, is as placed at (+21.1, +10.9), (+7.5, −10.8), (−6.0, +10.8),
- *   (−19.6, −10.8) and (−33.1, +10.9), 8.8 to 9.7 m above the axis. In it, a black floor in the Treble's plan
- *   grown 0.6 m, a steel coaming round it standing 1.3 m over the floor
+ *   (−19.6, −10.8) and (−33.1, +10.9), 8.8 to 9.7 m above the axis. In
+ *   it, a black floor in the Treble's plan grown 0.6 m, a steel coaming
+ *   round it standing 1.3 m over the floor
  *   and open at the mouth, a lit sill across the mouth, two steel launch
  *   mandibles and two black clasps standing open. No berth touches a part
  *   that is not a deck plate (`contacts.mjs`): `cradle_s0` stands on
@@ -230,9 +231,9 @@
  *   laid parallel, alike in thickness and blunt are a fixed finger and a
  *   dactyl, which is the Corvette's crusher, on a hull that has no tool.
  *   So the odd whip spreads from the long one and never runs beside it,
- *   is finer than it from the elbow (2.2 m across against 3.0), ends 6 m
- *   astern of its point, and all three whips end 0.25 m across where the
- *   Lure's and the Verger's end 0.6 to 0.9 m across.
+ *   is finer than it from the elbow (a radius of 1.1 m against 1.5), ends
+ *   6 m astern of the long whip's point, and all three whips end 0.25 m
+ *   across as cut where the Lure's and the Verger's end 0.5 to 0.8 m.
  * - **Which antenna forks**: the starboard, whose first whip's point is
  *   also the bow. The block's rule for the cradles and the Precentor's
  *   for its array are both "the starboard rank one longer".
@@ -413,7 +414,8 @@ directorate.telson(root, { violet, black }, {
 const SHOULDER = [43.5, 1.5, 8];
 const SCAPE = { length: 6, splay: 0.45, rise: 0.8 };
 const WHIP = { length: 6, splay: 0.85 };
-// Every whip ends in a point 0.28 m across: a feeler, where a blunt end is a finger.
+// Every whip ends on a radius of 0.14 m, 0.25 m across as cut: a feeler, where a
+// blunt end is a finger.
 const POINT = 0.14;
 directorate.antenna(root, { scape: steel, whip: black }, {
   side: 's',
