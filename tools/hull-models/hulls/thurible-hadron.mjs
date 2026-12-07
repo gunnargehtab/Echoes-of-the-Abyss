@@ -203,9 +203,8 @@
  * parts, 20.5 m² facing up, every one resting on its facet, none hidden,
  * none floating. 20.5 m² on 2,284 m² of plan (9,134 mask px at 2 px/m).
  * The bake at E(16) = 1.41 reads raw E 9.07 and dims by ×0.155: ten times
- * clear of the ×1/64 floor the quiet end must not touch (§3.2), beside the
- * Directorate's ×0.224 and the Verger's ×0.143. 111 parts, 2,208
- * triangles, bounds x ±52.5, y −10.6..13.3, z ±26.4.
+ * clear of the ×1/64 floor the quiet end must not touch (§3.2). 111 parts,
+ * 2,208 triangles, bounds x ±52.5, y −10.6..13.3, z ±26.4.
  *
  * FACETS and PANELS (Block 2c; `node tools/hull-models/facets.mjs hadron`):
  * no ring off the rule. The shield is the hexagonal section the Order cuts
