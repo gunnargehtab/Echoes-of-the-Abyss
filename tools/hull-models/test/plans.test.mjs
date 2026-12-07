@@ -153,6 +153,22 @@ test('waists are read the same at any resolution: the strip is a share of the le
   coarse.forEach((n, i) => assert.ok(Math.abs(n.share - fine[i].share) < 0.03));
 });
 
+test('the strip has a floor: a disc under a pixel in radius strips nothing (#2082)', () => {
+  // A 4 m beam and a rostrum one pixel wide, 2 m out on the keel. At 4 px a
+  // metre the disc is 0.96 px in radius on 16 m and 1.02 px on 17 m.
+  const tipIsBody = (lengthM) => {
+    const plan = draw(any(box(0, lengthM - 2, -2, 2), box(lengthM - 2, lengthM, 0, 0.2)), {
+      x0: 0,
+      x1: lengthM,
+      z0: -2.5,
+      z1: 2.5,
+    });
+    return bodyOf(plan)[plan.keel * plan.w + plan.w - 1];
+  };
+  assert.equal(tipIsBody(16), 1);
+  assert.equal(tipIsBody(17), 0);
+});
+
 test('a fork reaches ahead of the head with water on the keel; splayed legs do not', () => {
   // A 60 m body and two 1.5 m claws 4 m off the keel, 12 m ahead of its bow:
   // the plan is 72 m long and forked over 12 of them, 17 %.

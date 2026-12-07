@@ -37,9 +37,11 @@
  *   keel. The nearest plan is the hull of highest overlap.
  * - **Body waists**: a morphological opening by a disc 3 % of the length
  *   across strips every part thinner than that, scale-free since the radius
- *   is the hull's own length in pixels. The body is what of the opening lies
- *   on the keel, and its full beam at a station is its span across both
- *   flanks. Over the middle 70 % of the length, a notch is a local least
+ *   is the hull's own length in pixels, down to a floor: a disc under a
+ *   pixel in radius fits every solid pixel, so a plan under 66⅔ px long,
+ *   16⅔ m at MAP_PPM, strips nothing (#2082). The body is what of the
+ *   opening lies on the keel, and its full beam at a station is its span
+ *   across both flanks. Over the middle 70 % of the length, a notch is a local least
  *   beam; its depth is the shallower of the two bulges either side of it
  *   less its beam, the bulge on each side being the widest beam before the
  *   profile drops lower than the notch. A notch counts when that depth is at
