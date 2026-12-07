@@ -637,7 +637,9 @@ and is not in the public catalogue.** One seat, no resources, not balanced, reso
 id and nothing else.
 
 **Named on the chart** (#1617). *The faces* and *The Staging line* are printed with their markers'
-rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5).
+rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). *The faces* is
+`load-one-home`'s second ring, the place the cut is taken: the row counts in the staging, so
+its own ring is *The Staging line* (#1923).
 
 ---
 

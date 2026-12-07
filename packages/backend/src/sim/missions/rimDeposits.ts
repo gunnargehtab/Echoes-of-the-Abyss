@@ -299,10 +299,10 @@ const attendant = (
  * and the row is a fact about the load rather than about the hull being loaded
  * at all (types.ts, `MissionPredicate`).
  *
- * `viaMarkerId` is the place the cut is taken on the way home. The row's own
- * ring is always `the-line`, because the staging is the one rectangle the row
- * counts in (docs/ui-ux.md §10.5, #1923): until #1923 the first row's own ring
- * was the faces, 1,200 m of water where a loaded hull is counted for nothing.
+ * `viaMarkerId` is the place the cut is taken on the way home. A row given one
+ * takes `the-line` as its own ring, because the staging is the one rectangle
+ * the row counts in (docs/ui-ux.md §10.5, #1923): until #1923 the first row's
+ * own ring was the faces, r 1,200 m and wholly outside the staging.
  */
 const loadHome = (
   id: string,
