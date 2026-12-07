@@ -1124,18 +1124,16 @@ describe('the objectives', () => {
     // Until #1971, 40 of 45 such rows did: the Rail Head's r500 round a 1,000
     // by 500 m box left 39% outside, the terraces' r2500 left 75%. #1886,
     // #1918 and #1923 each fixed a case; this holds the property over every
-    // mission. The rim is sampled every 5°, which takes in the four points
-    // nearest a rectangle's sides, so the check is exact for a rectangle.
-    // Rim Deposits' faces ring the cut, not the staging the row counts in;
-    // #1923 owes that row its own ring.
-    const EXEMPT = new Set(['chord-rim-deposits/load-one-home']);
+    // mission, with no exception since #1923 gave Rim Deposits' first load
+    // row the Staging line as its own ring and the faces as its via marker.
+    // The rim is sampled every 5°, which takes in the four points nearest a
+    // rectangle's sides, so the check is exact for a rectangle.
     const RIM = Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36);
     let checked = 0;
     for (const mission of MISSIONS) {
       for (const objective of mission.objectives) {
         const predicate = objective.predicate;
         if (predicate.kind !== 'extract' || objective.markerId === undefined) continue;
-        if (EXEMPT.has(`${mission.id}/${objective.id}`)) continue;
         const marker = mission.markers.find((candidate) => candidate.id === objective.markerId)!;
         const region = mission.regions.find((candidate) => candidate.id === predicate.region)!;
         for (const a of RIM) {
