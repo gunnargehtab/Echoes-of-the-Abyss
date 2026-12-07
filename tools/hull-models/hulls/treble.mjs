@@ -2,6 +2,15 @@
  * The Treble — the Directorate's craft, 16 m (docs/units.md, "The craft";
  * the Treble block of docs/asset-prompts-3d.md Block 3, "The carriers").
  *
+ * Accent: the spine-gun, `spine_gun` — one barrel on the fore plate, to port of the keel, with no partner to starboard.
+ *
+ * DRAFT (#2027, Phase A — not the final header). This tree carries the
+ * recommended draft of the redraw to the silhouette law, and the header
+ * below is still the model before's: it has not caught up with the two
+ * antennae, whose points are now the bow at +8, nor with the rostrum,
+ * which ends at +6.6. The UNIT block is not amended yet. Rewrite from
+ * measurement once the owner's calls are in.
+ *
  * "Very many, cheap and slow" — five to a Succentor's deck, 90 HP, 45 m/s,
  * 12 damage at 320 m, PR 4 like the hull that built them, and SIG 8 idle,
  * 14 cruise: nearly black, navigation marks only. Nobody builds one and
@@ -106,11 +115,33 @@ directorate.tergites(root, { violet, red, black }, {
   cut,
 });
 
-// The rostrum's point is the bow at +8, its base buried 5 m aft in the
-// fore plate; the telson's base ring is the stern at −8, its apex buried
-// 3 m forward in the stern plate, so the transom is 2.2 m across.
-directorate.rostrum(root, red, { ...BODY.rostrum, cut });
+// DRAFT (#2027): a needle of a rostrum on the keel, between the antennae.
+// On a 16 m hull the measure's opening is under a pixel of the 4 px/m map
+// and strips nothing (tools/hull-models/plans.mjs `bodyOf`), so a rostrum
+// the map draws solid reads as body and the reach as unforked. This one is
+// 0.13 m across where it leaves the fore plate's nose at +5.9 and the map
+// draws it under half alpha. `BODY.rostrum` is not drawn any more: it is
+// still what the Succentor's cradles are cut to, the tongue to +8.
+const ROSTRUM = { tip: 6.6, r: 0.15, length: 1.6 };
+directorate.rostrum(root, red, { ...ROSTRUM, cut });
+// The telson's base ring is the stern at −8, its apex buried 3 m forward in
+// the stern plate, so the transom is 2.2 m across.
 directorate.telson(root, { violet, black }, { ...BODY.telson, cut });
+
+// DRAFT (#2027): the antennae (`antenna`), a matched pair, one call a side
+// at the same numbers, since the accent is the spine-gun. Both points are
+// the bow at +8. Rooted in the fore plate's shoulders and laid nearly dead
+// ahead: the opening strips nothing at this length, so an elbow splayed
+// outboard of the head reads as the body's foremost bulge and the reach is
+// counted only ahead of it. The point is 0.28 m across so that the map
+// draws the last column solid on both flanks.
+const ANTENNA = {
+  shoulder: [4.1, 0.45, 2.05],
+  scape: { r: [0.24, 0.22], length: 1.1, splay: 0.25, rise: 0.15 },
+  whip: { r: [0.22, 0.2, 0.15], length: 0.9, splay: 0.05, to: L / 2 },
+};
+for (const side of ['s', 'p'])
+  directorate.antenna(root, { scape: steel, whip: black }, { side, ...ANTENNA });
 
 // The gun, off the centreline to port on the fore plate (the header).
 const { gun } = BODY;
