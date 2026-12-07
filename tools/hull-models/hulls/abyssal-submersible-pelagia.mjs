@@ -91,8 +91,9 @@
  * dormant Thurible at 0.728 since #2028 redrew it as a seed with two pods
  * (hulls/thurible-pelagia.mjs argues the pair apart), then the Harvester
  * and the Sower at 0.64. The nearest of another navy's is the Knights'
- * Thurible at 0.68, a dormant variant; the nearest a player fields is the
- * Directorate's Harvester at 0.65.
+ * Thurible at 0.68, a dormant variant; the nearest a player fields was
+ * the Directorate's Harvester at 0.65 until #2027 redrew it (0.565), and
+ * is the Consortium's Caisson at 0.62.
  *
  * It shares the Cruiser's skeleton, and says so: one body pointed at both
  * ends, one pair of leaves, a whip astern. Read in 2D against the live
