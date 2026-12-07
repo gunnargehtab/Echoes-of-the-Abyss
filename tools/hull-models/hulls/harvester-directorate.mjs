@@ -181,8 +181,8 @@
  *   counted off their skirts, which are body: the shortest reads 5.7 m,
  *   so a skirt has 1.7 m to grow outboard under the same oar.
  * - **The nearest plan is a Directorate hull by 0.02**, 0.700 against
- *   0.682. A draft with the plates and the gut 6 % wider read 0.719
- *   against 0.676, the Consortium's Beacon, and waists of 25, 21, 26 and
+ *   0.682. A draft with the plates and the gut 6 % wider read 0.718
+ *   against 0.677, the Consortium's Beacon, and waists of 25, 21, 26 and
  *   20 %; the plates kept the model before's beams ("WHAT THE BLOCK DOES
  *   NOT SAY").
  *
