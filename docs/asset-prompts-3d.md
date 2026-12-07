@@ -1064,17 +1064,23 @@ shortest and cheapest hull in the roster, grown chitin over a pressure
 bladder (SIG 16 idle, 24 cruise). Three overlapping segments with the
 bladder showing through the middle one as a paler dome, a rostrum, a
 telson, folded walking limbs, one small dorsal spine-gun off the
-centreline. Dim: a short row of photophores along one flank and one on the
-other, in a pattern that repeats on neither side.
+centreline. An antenna reaches ahead of the head either side of the
+rostrum, with open water between them: a bare feeler off each shoulder of
+the head plate, the two a matched pair. Dim: a short row of photophores
+along one flank and one on the other, in a pattern that repeats on neither
+side.
 ```
 
 The Chorister carries no faction lock, so a navy rendering for one fields it in its own
 shape language: the same cohort plan — three segments over the bladder, the rostrum, the
 spine-gun, the limbs — composed with that navy's FACTION block, with only the light kept
-dim. #2028 redrew the Commune's to its own ([factions.md](factions.md), "Silhouette law"):
-one smooth seed, bluff at the bow, the three segments as growth rings round it with the
-bladder showing through the middle one, the rostrum and the telson its own two points, and
-the limbs as one pair of fins abaft the bladder.
+dim. #2027 added the antennae to the block and redrew the Directorate's model to
+[factions.md](factions.md)'s silhouette law. The forked reach is that navy's rule, so the
+antennae are the Directorate's alone and no other navy's Chorister grows them. #2028 redrew
+the Commune's to its own law: one smooth seed, bluff at the bow, the three segments as growth
+rings round it with the bladder showing through the middle one, the rostrum and the telson
+its own two points, and the limbs as one pair of fins abaft the bladder. The other two
+navies' Choristers keep the plans they were given.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone

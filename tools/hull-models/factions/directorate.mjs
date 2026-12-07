@@ -26,7 +26,9 @@
  *   Chorister  tergite_0..2 · tergite_seam_0..2 · bladder_dome · rostrum ·
  *              telson · tail_spine_p/s · dorsal_spine_0..2 · limb_p0..2 / s0..2 ·
  *              spine_gun · spine_gun_mount · photophore_s0..3 / p0 (the export
- *              wrote its row `_p`; its port turned the names round, #642 / #649)
+ *              wrote its row `_p`; its port turned the names round, #642 / #649),
+ *              and since #2027 redrew it to the silhouette law
+ *              antenna_s / antenna_p (_scape)
  *   Verger     tergite_0..5 · tergite_seam_0..5 · rostrum · antenna_p / antenna_s
  *              (_scape) · antenna_p_hydrophone_0..4 · dome · dome_spine_0..5 ·
  *              dome_aft · dome_crown · dorsal_spine_0..3 · shoulder_spine_0..7 ·
@@ -1119,14 +1121,20 @@ export function arrayBoom(root, { steel, black, red }, opts) {
  * centre, 0.2 m under it — which the Chorister's approved file does not
  * follow: its mount sits at x = 15 under a barrel centred at 20, 0.5 m
  * further aft than the rule puts it (#649).
+ *
+ * `mount.size` is the block's `[length, height, beam]` (#2027). The default
+ * is the 2.4 × 1.6 × 2 the Chorister's export drew, in that file's units,
+ * which were 59 to its 50 m: the Chorister is drawn in metres since its
+ * redraw and passes the same block as it stood, 2.03 × 1.36 × 1.69 m. The
+ * Thurible passes none and is unchanged.
  */
 export function spineGun(root, { steel, black }, opts) {
   const { x, y, z, r = 0.7, length = 9, mount = {}, cut: rule = METRE } = opts;
   const [breech, muzzle] = Array.isArray(r) ? r : [r, r];
   const barrel = cyl(muzzle, breech, length, rule.cyl(muzzle, breech, length));
   add(root, 'spine_gun', barrel, steel, [x, y, z], [0, 0, -Math.PI / 2]);
-  const { x: mx = x - length / 2, y: my = y - 0.2, z: mz = z } = mount;
-  add(root, 'spine_gun_mount', box(2.4, 1.6, 2), black, [mx, my, mz]);
+  const { x: mx = x - length / 2, y: my = y - 0.2, z: mz = z, size = [2.4, 1.6, 2] } = mount;
+  add(root, 'spine_gun_mount', box(...size), black, [mx, my, mz]);
 }
 
 /**
@@ -2181,7 +2189,11 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * bow on the point, since a run laid along the hull has a box as long as itself
  * and the bake measures boxes (kit.mjs `metreTrue`). Each antenna is its own
  * call at its own numbers, as each claw is, so one is the longer and
- * nothing here mirrors the other. Returns `elbow`, `bend` and `tip` as
+ * nothing here mirrors the other. The Chorister's two calls take one set
+ * of numbers (#2027): its accent is its gun, and its antennae are the one
+ * matched pair, both points on the bow. The path mirrors and the
+ * five-sided section does not, so the two boxes differ by centimetres.
+ * Returns `elbow`, `bend` and `tip` as
  * `[x, y, z]`, for a header that states where they are.
  *
  * `comb` makes the antenna a hydrophone comb (#2027, the Verger's): a rank
@@ -3608,7 +3620,8 @@ export function photophoreDomes(root, light, opts) {
  * the Chorister is an X-long r169 export of the Dredge's pass and builds
  * from the hull vocabulary at the top of this module, with `spineGun` and
  * `bladderDome` — written for it and never before run — as its first
- * consumer. What the four add to the vocabulary is read off their node
+ * consumer (#2027 redrew it in metres on the same builders, with a pair
+ * of `antenna`). What the four add to the vocabulary is read off their node
  * names, as the scout's was (the Corvette's row is its export's, which
  * this section built until #2026 rebuilt the hull on the tergite
  * vocabulary at the top of this module; of these builders it still calls
