@@ -28,7 +28,7 @@
  * the fore plate's nose and 0.99 m across where it left it, and nothing
  * else ahead of the head. The law's measure read that as a mirror of 0.96,
  * two waists of 17 and 14 %, no reach and no accent, with the Succentor
- * the nearest plan at 0.80. The block was amended to the law first, the
+ * the nearest plan at 0.80. The block was amended to the law, by the
  * antennae, the needle and what of the plan is the cradle's, and this file
  * answers the amended block. The body is the model before's to the
  * centimetre: no entry of `trebleBody` changed its numbers, and the
@@ -60,15 +60,17 @@
  *   forward the two whips' axes are 4.73 m apart on a fore plate 5.25 m
  *   across as cut, the pair 5.10 m over their outer edges, and their
  *   inner edges 4.37 m apart at the bends and 4.46 m at the points. On
- *   the baked map each antenna lies in one row of pixels, solid to the
- *   bow, with 18 rows, 4.5 m, between the two and no solid pixel in them
- *   ahead of x = +6.0. The port antenna is the starboard one's path
+ *   the baked map each antenna is solid to the bow, the port one in one
+ *   row of pixels and the starboard one in one row, and two from
+ *   x = +6.25 to +6.75, with 18 rows, 4.5 m, between the two and no solid
+ *   pixel in them ahead of x = +6.0. The port antenna is the starboard one's path
  *   mirrored; the five-sided section is not turned over with it, so the
  *   two boxes sit up to 0.04 m apart and agree in size to 0.004 m. Each
  *   scape meets the fore plate and its own whip, and each whip its scape
  *   and nothing else, 0.21 and 0.23 m clear of the fore plate
- *   (`contacts.mjs`). At the root the plate's top is 1.20 m above the axis
- *   (`tergiteCrown`), so the scape starts inside the shell; its axis
+ *   (`contacts.mjs`). At the root the plate's top is 0.95 m above the axis
+ *   as cut (`tergiteCrown` gives the uncut orb's 1.20 m) and the scape
+ *   spans 0.21 to 0.69 m, so the scape starts inside the shell; its axis
  *   crosses the plate's outline in plan at x = +4.8, just ahead of the
  *   shoulder's corner at (+4.73, ±2.31).
  * - **A needle of a rostrum on the keel**, `rostrum`, red: a five-sided
@@ -80,7 +82,7 @@
  *   red and violet: orbs 5.53, 6.34 and 5.17 m long, 5.06, 6.40 and 5.25 m
  *   across and 3.6, 4.4 and 3.8 m deep as cut, from x = −6.45 to −0.92,
  *   −3.23 to +3.10 and +0.74 to +5.90. The middle plate lies 2.31 m over
- *   the stern plate as cut, and the fore plate 2.36 m over the middle. The
+ *   the stern plate as cut, and the fore plate 2.37 m over the middle. The
  *   fore plate is nine-sided in plan: its nose is a flat facet 1.82 m
  *   wide at +5.90, and the facets either side run aft and outboard from
  *   (+5.90, ±0.91) to the shoulders' corners at (+4.73, ±2.31).
@@ -261,8 +263,9 @@
  * 2 px/m, ×0.092 to the same target: 5.6 and 5.9 times clear of the
  * ×1/64 floor the quiet end must not touch (docs/models-plan.md §3.2).
  * The model before read 9.42 and ×0.086, and 9.01 at intake, baked the
- * same day: no lamp was retuned, and E is per pixel of a plan that is 15
- * solid pixels larger.
+ * same day: no lamp was retuned. E is per pixel of the hull's mask, every
+ * pixel with alpha over 16, which the antennae grew from 1,133 pixels to
+ * 1,172 at 4 px/m and from 297 to 307 at intake's 2.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_p`, `clasp_lug_p` and

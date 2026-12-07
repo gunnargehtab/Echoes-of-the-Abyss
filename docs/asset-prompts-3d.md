@@ -1931,8 +1931,8 @@ of the waist where a cradle's clasps close. No bladder dome, no limbs,
 no listening dome, no hatch: nothing a crew would need. Its plan is the
 cradle's from the telson to the head, because the Succentor's berths
 are cut to that outline; aboard, the antennae lie inside the launch
-mandibles, out past the tongue's edges. Nearly black: two navigation
-marks, one on each side and never opposite, barely visible.
+mandibles, their ends out past the tongue's edges. Nearly black: two
+navigation marks, one on each side and never opposite, barely visible.
 ```
 
 ```text
