@@ -1904,7 +1904,7 @@ spine each, a telson and two tail spines. Amidships, five broad low deck
 plates, the flattest back the navy grows, each overlapping the next with
 no lip between them: a join is a waist in the rim, at each of the four,
 and never a ridge across the back. At the bow, a ridged head plate
-carrying the Precentor's studded listening dome at four fifths of its
+carrying the Precentor's studded listening dome at seven eighths of its
 size, with its violet aft dome off the centreline, and a short rostrum
 on the keel. An antenna reaches ahead of the head either side of the
 rostrum, wide-set, with open water between: a stout scape off each
