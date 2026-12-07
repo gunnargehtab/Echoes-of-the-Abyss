@@ -3618,11 +3618,11 @@ export function photophoreDomes(root, light, opts) {
  * Harvester, the Cruiser and the Abyssal Submersible are Z-long exports of
  * the same authoring pass as the Light Scout, drawn at four more arbitrary
  * scales (94.4, 81.0 and 146.3 units, and the Submersible's 4.55 for 95 m);
- * the Chorister is an X-long r169 export of the Dredge's pass and builds
+ * the Chorister was an X-long r169 export of the Dredge's pass, built
  * from the hull vocabulary at the top of this module, with `spineGun` and
  * `bladderDome` — written for it and never before run — as its first
- * consumer (#2027 redrew it in metres on the same builders, with a pair
- * of `antenna`). What the four add to the vocabulary is read off their node
+ * consumer, until #2027 redrew it in metres on the same builders with a
+ * pair of `antenna`. What the four add to the vocabulary is read off their node
  * names, as the scout's was (the Corvette's row is its export's, which
  * this section built until #2026 rebuilt the hull on the tergite
  * vocabulary at the top of this module; of these builders it still calls
@@ -5174,9 +5174,10 @@ export function bodyPlan(body, grow = 0, { step = 1, to, side, smooth = 0 } = {}
 
 /**
  * The craft's spine-gun: the Chorister's barrel at a craft's scale, and the
- * one part of `spineGun` a craft cannot take — its mount, which is 2.4 m of
- * block on a 50 m hull and would be a third of a Treble's beam. So the
- * mount's size and seat are given, and the names are the Chorister's.
+ * one part of `spineGun` a craft cannot take — its mount, which is 2.03 m of
+ * block on a 50 m hull and would be over a quarter of a Treble's 7.5 m
+ * beam. So the mount's size and seat are given, and the names are the
+ * Chorister's.
  */
 export function craftGun(root, { steel, black }, { x, y, z, r, length, mount, cut: rule = METRE }) {
   const [breech, muzzle] = r;

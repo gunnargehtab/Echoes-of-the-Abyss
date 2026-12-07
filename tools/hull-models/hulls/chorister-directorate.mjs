@@ -158,7 +158,8 @@
  *   so its nearest is the Consortium's variant, a dormant one
  *   (docs/models-plan.md §3.4). A draft with antennae 0.57 m across and
  *   under and the nose only 0.55 m further aft read 10 % of reach and the
- *   Acolyte at 0.780: no reach in band keeps that lead.
+ *   Acolyte at 0.780, the slimmest reach in band that was tried and
+ *   0.03 short of that lead.
  * - **The Lure's nearest plan is this hull**, at 0.692, where it was the
  *   Abyssal Submersible at 0.689; the Lure's lead over the Consortium's
  *   Gantry is 0.014 for 0.011.

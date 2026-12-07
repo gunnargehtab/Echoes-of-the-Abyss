@@ -138,9 +138,9 @@
  * nearest of another navy's is the Directorate's Chorister at 0.510, then
  * the Knights' Harvester at 0.508 and Thurible at 0.507: 0.095 under the
  * Cruiser (the Chorister reads 0.477 since #2027 redrew it, which leaves
- * the Knights' Harvester the nearest, 0.096 under). What the measure asks of the shape is in pelagia.mjs, over the
- * builders: a stalk under 1.74 m here (3 % of the length), and the
- * petiole is that stalk.
+ * the Knights' Harvester the nearest, 0.096 under). What the measure asks
+ * of the shape is in pelagia.mjs, over the builders: a stalk under 1.74 m
+ * here (3 % of the length), and the petiole is that stalk.
  *
  * WHAT KEEPS IT OFF A TURTLE, in the outline's own terms. A shell with
  * paddles round it is the animal this plan could borrow, and #2028's
