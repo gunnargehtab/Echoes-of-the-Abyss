@@ -699,6 +699,8 @@ export const items = {
   2051: 'Whether the narrow waists on Directorate ships need to show up on the most zoomed-out chart',
   2059: 'A leftover piece of ship-building code that nothing uses since the Submersible was redrawn',
   2062: 'Two more leftover ship-building options that nothing uses since the Submersible was redrawn',
+  2070: 'Three ship-building notes quoted an old figure for how a Verger shows up; the notes were corrected',
+  2071: 'Two more ship-building notes quoted an old figure for how a Directorate ship shows up',
   2037: 'Making sure the distant glow at the Crater stays under the survey chart’s ink',
   2023: 'Making each fleet recognisable from its outline alone, without colour',
   1956: 'The Consortium’s line ship, the Caisson, being rebuilt so its hull reads as one piece',
