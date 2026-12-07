@@ -1505,9 +1505,11 @@ export function ductedDrive(root, { duct: ductMat, crystal: hubMat, alloy }, opt
  *
  * `pairs` is `[{ x, rake }]`, one entry a pair, and every pair is drawn
  * on both sides at one station, starboard first (`bothSides`, port −z,
- * #642): the Directorate's stance is a tripod and its builder refuses a
- * mirrored hip, because its knees carry light and its block forbids a
- * pattern that repeats across the keel; this navy's block makes it "the
+ * #642): when this was written the Directorate's stance was a tripod and
+ * its builder refused a mirrored hip, because its knees carry light and
+ * its block forbade a pattern that repeats across the keel (#2066 has
+ * since paired that navy's hips to docs/factions.md's silhouette law and
+ * left only its lit knees unpaired); this navy's block makes it "the
  * only faction with" precise bilateral symmetry, and the approved
  * Chorister and the Verger follow the faction block over the kind's
  * asymmetry (hulls/chorister-hadron.mjs, hulls/verger-hadron.mjs). So the

@@ -6,10 +6,11 @@
  * "Small fast-attack skirmisher (SIG 28 cruise). Compact aggressive
  * silhouette, visible torpedo hardpoints; dim accent running lights along
  * the hull line" — said the Directorate's way: "in plan, overlapping curved
- * shell segments with a waist between each, never boxes; paired claws or
- * antennae reaching ahead of the head with open water between them, one
- * claw the crusher and the larger; a rank of limbs down each flank, paired
- * across the keel and standing at least 4 m clear; photophores unpaired."
+ * shell segments with a waist between each, never boxes; paired claws,
+ * antennae or planted limbs reaching ahead of the head with open water
+ * between them, one claw the crusher and the larger; a rank of limbs down
+ * each flank, paired across the keel and standing at least 4 m clear;
+ * photophores unpaired."
  *
  * Accent: the crusher claw, `claw_p` — the port one of the pair and the larger.
  *

@@ -5106,9 +5106,12 @@ export function carbody(root, mat, { decks }) {
  * `limbs` is `[{ side, x, rake }]`, each at its own signed side, port −z
  * (#642), its station along the hull and its rake in plan, radians ahead
  * of the beam; the reach is read along the raked line, as the Directorate
- * reads its own. A mirrored pair of hips is refused: the kind's stance is
- * a tripod and repeats on neither side (docs/models-plan.md §3.6), and the
- * light that sits on the knees inherits the rule. Returns the joints,
+ * reads its own. A mirrored pair of hips is refused: the kind's stance
+ * was a tripod when this was written and repeated on neither side
+ * (docs/models-plan.md §3.6), and the light that sits on the knees
+ * inherits the rule. #2066 has since paired the Directorate's hips to
+ * that navy's silhouette law; this variant keeps the plan it was given
+ * (hulls/acolyte-bathyarch.mjs). Returns the joints,
  * `{ side, i, hip, knee, ankle, lamp }` each, for the header to measure.
  */
 export function plantedLegs(root, mats, opts) {

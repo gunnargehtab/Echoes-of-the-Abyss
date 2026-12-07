@@ -959,7 +959,7 @@ Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,759 since #2026 rebuilt the Corvette and #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,773 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, and #2066 the Acolyte), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1314,26 +1314,37 @@ UNIT — Acolyte (pair with Directorate): the ears that sit still, 58 m — the
 Listening made a hull that holds a chokepoint rather than driving past it
 (SIG 10 idle, 20 cruise; no weapon; HYD 60 under way, 85 stationary; PR 2,
 3 under the Directorate's baseline; 40 m/s; 90 nodules and 15 Biomass). A
-squat three-tergite carapace, wider in its limbs than in its shell, with
-six hydrophone limbs walked out and planted — three a side, stout and
-jointed, the forward pair raked ahead and the aft pair astern — a short
-rostrum, a telson, and a listening dome sunk low into the middle tergite.
-The limbs are the array and the model shows them down, planted in a
-hexapod's tripod stance — fore and hind together a side, the middle limb a
-half-stride the other way — which is the posture it hears at 85 in; under
-way they fold flat under the shell. Nearly black: a photophore on each
-limb's knee, in a pattern the stance keeps from repeating on either side.
+squat three-tergite carapace, wider in its limbs than in its shell: three
+overlapping plates, the middle one the widest, with a waist at each of the
+two joins between them and a third where the head plate meets its nose
+collar. Eight hydrophone limbs walked out and planted, paired across the
+keel, slender in the bone and stout at the knee, each ending in a
+hydrophone spike planted point-down. The fore pair is rooted in the nose
+collar and planted ahead of the head, one either side of a short rostrum
+on the keel, with open water between them: the fork. The port fore
+hydrophone is the great ear, the larger of the pair. A rank of three limbs
+follows down each flank, the first raked ahead, the second square to the
+hull and the third raked astern, each standing clear of the shell. A
+telson, and a listening dome sunk low into the middle tergite. The limbs
+are the array and the model shows them down and planted, which is the
+posture it hears at 85 in; under way they fold flat under the shell.
+Nearly black: a photophore on every other limb's knee, alternating sides
+down the hull, so that no lit knee answers another across the keel.
 ```
 
 The Acolyte was written without a faction lock — the Biomass was the lock, as the
-Chorister's is — so a navy rendering for one fielded the same plan, the squat shell, the six
-planted limbs and the sunk dome, composed with its own FACTION block, with the light kept
-nearly black. Since #1582 the hull is the Directorate's alone, and those variants are
-dormant ([models-plan.md](models-plan.md) §3.4). #2028 redrew the Commune's all the same,
-since the silhouette law's measure reads every map ([factions.md](factions.md), "Silhouette
-law"): one smooth seed drawn down astern to a root, the tergites as growth rings round it,
-the dome sunk in the middle one, and the six limbs as one pair of round listening pads on
-petioles, a photophore on each petiole's knee.
+Chorister's is — so a navy rendering for one fielded the plan the block then gave, the squat
+shell, six limbs planted in a hexapod's tripod stance and the sunk dome, composed with its
+own FACTION block, with the light kept nearly black. Since #1582 the hull is the
+Directorate's alone, and those variants are dormant ([models-plan.md](models-plan.md)
+§3.4). The Commune's was redrawn all the same in #2028, since the silhouette law's measure
+reads every map ([factions.md](factions.md), "Silhouette law"): one smooth seed drawn down
+astern to a root, the tergites as growth rings round it, the dome sunk in the middle one,
+and the block's then six limbs as one pair of round listening pads on petioles, a
+photophore on each petiole's knee. The block and the Directorate's model were redrawn to
+that law in #2066 — the hips paired across the keel, the fore pair planted ahead of the
+head as the fork, the great ear, the waists and the light on every other knee are that
+navy's rule — and the three variants keep the plans they were given.
 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,

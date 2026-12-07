@@ -181,7 +181,8 @@ wings at one station, the starboard the longer by its tip ([factions.md](faction
 photophores and the Thurible's spines repeat on neither side, except in the Order's variants,
 which take the Hadron FACTION block's symmetry over the kind's (`chorister-`, `verger-`,
 `acolyte-`, `thurible-` and `lure-hadron.glb`). These compose one side at a time — each part placed at its own signed z, port negative (#642), as the Drifter's bays
-are and as the Reed's leaves and the Acolyte's limbs are (#784) — and never as one part
+are and as the Reed's leaves and the Acolyte's limbs are (#784; since #2066 its hips pair
+across the keel, each limb still an entry at its own side, and only its lit knees alternate) — and never as one part
 mirrored across the keel. The kit's `bothSides` mirrors nothing itself: it calls a builder once
 a side, starboard first, and a pair is as equal as what the builder is handed for each. A
 Commune pair with one fin the larger goes through `finPair`, which calls `leafFin` a side
@@ -199,7 +200,7 @@ draws no fin in plan. The Commune's Thurible carries its rack in an unequal
 pair too, two `stalkedPod` calls at one station with the starboard pod a cell and 6 m the
 longer, and its cells at a pitch of their own in each pod; it rings its body five times for the
 block's five plates behind the head shield, and drops the block's rim spines. The Commune's
-Acolyte, whose six limbs that navy grows as one pair of pads, goes through `padPair`: the
+Acolyte, which grows the six limbs its block then gave as one pair of pads, goes through `padPair`: the
 same round pad a side, with a drip tip grown out of the larger's round end, so that the
 larger's outline holds the smaller's mirror image (173.4 m² against 161.5 in plan, 0.02 m² of
 the smaller outside it on a 5 cm grid), and a knee photophore at its own share of each
@@ -283,11 +284,16 @@ with a drive, sized to its berths. None carries a weapon.
   and the muscle-drive tail folded flat along the stem. Resting lamps: navigation marks and
   the wing veins barely showing; the tail's veins light only while the drive turns and are
   clad.
-- **Acolyte.** Three squat `tergites`, wider in limb than shell; six hydrophone `limbs`
-  walked out and planted, three a side, the forward pair raked ahead and the aft pair
-  astern, in a hexapod's tripod stance; `rostrum`, `telson`, `listeningDome` sunk low into
-  the middle tergite. Resting lamps: a photophore on each limb's knee, the one joint clear
-  of the shell, in a pattern the stance keeps from repeating on either side. No lock.
+- **Acolyte.** Three squat `tergites`, overlapping, wider in limb than shell, a waist at
+  each of the two joins and a third where the head plate meets its nose collar; eight
+  hydrophone limbs walked out and planted (`plantedLimbs`), paired across the keel: a fore
+  pair rooted in the nose collar and planted ahead of the head either side of a short
+  `rostrum`, the port one's hydrophone the great ear, and a rank of three down each flank,
+  raked ahead, square and astern; `telson`, `listeningDome` sunk low into the middle
+  tergite. Resting lamps: a photophore on every other limb's knee, the one joint clear of
+  the shell, alternating sides so that none answers another across the keel. Redrawn to the
+  silhouette law in #2066, from six limbs in a hexapod's tripod stance with every knee lit;
+  no lock when written (§3.4).
 - **Herald.** A short bilaterally symmetric `bladeBody`, widest just abaft the fork, drawn
   aft to a flat transom with the `drive` prism in the spine; no `wings`, no `canards`. New:
   the forked bow, two crystal-edged tines with the emitter crystal standing in the throat as

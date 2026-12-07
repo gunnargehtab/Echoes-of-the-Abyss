@@ -6,6 +6,13 @@
  * alone and nothing loads this file (docs/models-plan.md §3.4). The law
  * counts its map all the same.
  *
+ * The block is quoted below as it stood when this file was rebuilt. #2066
+ * has since redrawn it, and the Directorate's model, to that navy's own
+ * rule — hips paired across the keel, a fore pair planted ahead of the
+ * head as the fork, the great ear and every other knee lit — and this
+ * variant keeps the plan it was given; `93413ab84` has both as they
+ * were.
+ *
  * "… the ears that sit still, 58 m — the Listening made a hull that holds
  * a chokepoint rather than driving past it (SIG 10 idle, 20 cruise; no
  * weapon; HYD 60 under way, 85 stationary; …). A squat three-tergite
