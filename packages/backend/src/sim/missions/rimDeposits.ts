@@ -298,6 +298,11 @@ const attendant = (
  * A named load counts the hull carrying *that* cut, so the count is always one
  * and the row is a fact about the load rather than about the hull being loaded
  * at all (types.ts, `MissionPredicate`).
+ *
+ * `viaMarkerId` is the place the cut is taken on the way home. The row's own
+ * ring is always `the-line`, because the staging is the one rectangle the row
+ * counts in (docs/ui-ux.md §10.5, #1923): until #1923 the first row's own ring
+ * was the faces, 1,200 m of water where a loaded hull is counted for nothing.
  */
 const loadHome = (
   id: string,
@@ -306,14 +311,14 @@ const loadHome = (
   gloss: string,
   ordinal: string,
   face: string,
-  markerId?: string
+  viaMarkerId?: string
 ): MissionObjective => ({
   id,
   text,
   gloss,
   initial: ObjectiveStatus.Pending,
   terminal: true,
-  markerId,
+  ...(viaMarkerId === undefined ? {} : { markerId: 'the-line', viaMarkerId }),
   predicate: { kind: 'extract', role: 'cutter', region: 'staging', count: 1, loaded: lift },
   reading: {
     met: `The ${ordinal} cut of the ${face} face is home.`,

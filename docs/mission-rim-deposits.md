@@ -398,7 +398,7 @@ itself.
 | Objective | Text | Predicate | Terminal |
 | --- | --- | --- | --- |
 | `the-chord` | *Two cutters above the line with the rim aboard are the Second Chord. Below that there is no Chord and no reason for the week.* | `{ kind: 'extract'; role: 'cutter'; region: 'staging'; count: 2; loaded: true }` | **Terminal, keystone.** Marker `the-line` |
-| `load-one-home` | *The first cut of the fourth face is above the line.* | `{ kind: 'extract'; role: 'cutter'; region: 'staging'; count: 1; loaded: 'load-one' }` | Terminal. Marker `the-faces` |
+| `load-one-home` | *The first cut of the fourth face is above the line.* | `{ kind: 'extract'; role: 'cutter'; region: 'staging'; count: 1; loaded: 'load-one' }` | Terminal. Marker `the-line`, via `the-faces` (#1923) |
 | `load-two-home` | *The second cut of the fourth face is above the line.* | as above, `loaded: 'load-two'` | Terminal |
 | `load-three-home` | *The first cut of the fifth face is above the line.* | as above, `loaded: 'load-three'` | Terminal |
 | `load-four-home` | *The second cut of the fifth face is above the line.* | as above, `loaded: 'load-four'` | Terminal |

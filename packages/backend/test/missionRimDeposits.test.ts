@@ -980,7 +980,10 @@ describe('the objective, as docs/mission-rim-deposits.md §8 counts it', () => {
       '§8: the-faces at 4300, 2500, r 1,200 and the-line at 3000, 500, r 500'
     );
     assert.equal(objectiveById('the-chord').markerId, 'the-line');
-    assert.equal(objectiveById('load-one-home').markerId, 'the-faces');
+    // docs/ui-ux.md §10.5: the row counts in the staging, so its own ring is
+    // the line and the faces are the place on its way (#1923).
+    assert.equal(objectiveById('load-one-home').markerId, 'the-line');
+    assert.equal(objectiveById('load-one-home').viaMarkerId, 'the-faces');
   });
 
   it('reads Sull’s three results and the nine rows in §8’s own words', () => {

@@ -1209,8 +1209,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   the place: Shallow's 250 m ring on a 5,000 m slope. A place the row sends the player through
   first, a corridor to cross, is its second marker, never its own. Until #1971, 40 of 45 rings
   reached past their rectangle, and 75% of First Arrival's terraces ring lay outside it;
-  `missions.test.ts` holds every row, and Rim Deposits' *The faces*, which rings the cut rather than the staging, is owed by
-  #1923.
+  `missions.test.ts` holds every row. Rim Deposits' *The faces* was the last exception, a ring
+  round the cut rather than the staging, and since #1923 it is the first load row's second marker.
 - **A marker's name stands over the far side of its ring, on clear water** (#1662). The far
   side is the arc the camera sees run left to right over the top of the ring. The name stands
   4 px outside that line, at its highest point where the whole name fits on the water: the
