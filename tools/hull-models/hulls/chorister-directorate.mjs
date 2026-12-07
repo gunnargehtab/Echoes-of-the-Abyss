@@ -52,9 +52,12 @@
  *   nearest ahead of the nose, at x = +19.6, with nothing between them but
  *   the rostrum. The port antenna is the starboard one's path mirrored;
  *   the five-sided section is not turned over with it, so the whips'
- *   boxes differ by 0.08 m across and 0.04 m in height and the scapes' by
- *   0.05 m and 0.03 m. Each scape touches the head plate, its seam and its
- *   own whip, and each whip its scape and nothing else (`contacts.mjs`).
+ *   boxes sit 0.08 m apart across and 0.04 m in height from a mirrored
+ *   pair's, and the scapes' 0.05 m and 0.03 m; the boxes' sizes agree to
+ *   0.005 m. Each scape meets the head plate, its seam and its own whip,
+ *   and each whip its scape and nothing else (`contacts.mjs`). A scape's
+ *   axis runs inside the seam from x = +16.2 to +16.8, 0.12 m under its
+ *   surface at +16.5: rooted in it, with its top and outboard edge clear.
  * - **A rostrum on the keel**, red: a five-sided point 6 m long and 1.63 m
  *   across from above at its base, which is 3.0 m inside the head's nose,
  *   and 0.81 m across where it leaves the nose; its point is at +22.0,
@@ -135,9 +138,12 @@
  *   map: 1.55 m. Each of the two joins reads twice, aft and forward of
  *   the widest beam of the seam that lies across it: 2.25 and 3.5 m deep
  *   at the after join and 2.0 and 2.5 m at the forward one. The fifth, at
- *   +15.1, is no join: it is 2.5 m deep, between the head plate's widest
- *   beam and the seam with the scapes beside it. The model before read
- *   the first four, at 1.75, 3.25, 1.75 and 2.25 m.
+ *   +15.1, is no join and not the shell's: it is 2.5 m deep, between the
+ *   head plate's widest beam and the seam with the scapes fused to it by
+ *   the measure's opening. The seam alone is 11.0 to 11.1 m across there,
+ *   a notch of 1.25 m, which does not count. The band rests on the four
+ *   at the joins. The model before read those four, at 1.75, 3.25, 1.75
+ *   and 2.25 m.
  * - **The limbs are not counted, and need not be.** The band binds a hull
  *   over 50 m. They read 3.6 m clear at the after pair, 3.25 m at the
  *   forward pair and 1.7 to 1.75 m at the middle pair, under the 4 m at
@@ -165,13 +171,13 @@
  *   it, so the body is 44.0 m from the stern to the head's nose where it
  *   was 45.5 m. Each plate is 0.25 m shorter in half-length, 13.4 and
  *   15.0 m long as cut for 13.9 and 15.5, and stands 0.968 as far from the
- *   stern. Every beam and height is the model before's, to the
- *   centimetre. The telson is where it was and the size it was; the dome,
- *   the spines, the limbs, the gun and the lamps are the size they were,
- *   each moved with its plate. A draft that kept the plates' lengths and moved the three
- *   1.5 m aft left 2.5 m of telson astern of the last plate for 4.0 m,
- *   and read the Consortium's Gantry as the nearest plan, 0.753 against
- *   the Acolyte's 0.750.
+ *   stern, the last 0.971. Every beam and height is the model before's,
+ *   to the centimetre. The telson is where it was and the size it was;
+ *   the dome, the spines, the limbs, the gun and the lamps are the size
+ *   they were, each moved with its plate. A draft that kept the plates'
+ *   lengths and moved the three 1.5 m aft left 2.5 m of telson astern of
+ *   the last plate for 4.0 m, and read the Consortium's Gantry as the
+ *   nearest plan, 0.753 against the Acolyte's 0.750.
  * - **The rostrum is slender**: five-sided and 1.63 m across at its base,
  *   where the model before drew a seven-sided cone 4.2 m across. The
  *   measure reads a rostrum as one only under 1.5 m where it stands clear.
@@ -255,7 +261,7 @@ const cut = directorate.cut();
  * `[x, half-length, half-height, half-beam]`, the scales the orbs are drawn
  * at. The half-heights and half-beams are the model before's in metres;
  * the half-lengths are 0.25 m under it and the stations 0.968 as far from
- * the stern, which is where the reach came from (the header, "WHAT THE
+ * the stern, the last 0.971, which is where the reach came from (the header, "WHAT THE
  * BLOCK DOES NOT SAY"). The seam under each is the module's default. The
  * stations are what the measure's waists, reach and nearest plan rest on
  * (the header, "THE PLAN").
@@ -288,13 +294,17 @@ directorate.bladderDome(root, violet, { x: MID - 0.85, y: 2.88, z: 0.68, r: 4.24
 // ring is the stern at −25, its apex buried forward in the last plate, and
 // the two tail spines lie off it, base aft and point forward.
 directorate.rostrum(root, red, { tip: 22, r: 0.9, length: 6, cut });
-directorate.telson(root, { violet, black }, {
-  tip: STERN,
-  r: 1.86,
-  length: 5.08,
-  tailSpines: { x: TAIL - 5.8, y: 0.85, z: 2.97, r: 0.51, length: 4.24, splay: 0.4 },
-  cut,
-});
+directorate.telson(
+  root,
+  { violet, black },
+  {
+    tip: STERN,
+    r: 1.86,
+    length: 5.08,
+    tailSpines: { x: TAIL - 5.8, y: 0.85, z: 2.97, r: 0.51, length: 4.24, splay: 0.4 },
+    cut,
+  }
+);
 
 // The antennae (`antenna`): a matched pair, one call a side at the same
 // numbers, since the accent is the spine-gun and not one of these. Both
@@ -338,15 +348,19 @@ directorate.limbs(root, steel, {
 // with no partner, on a mount at the head plate's centre. Its muzzle stops
 // short of the head's nose, so nothing but the antennae and the rostrum
 // stands ahead of the head.
-directorate.spineGun(root, { steel, black }, {
-  x: 14.8,
-  y: 3.05,
-  z: -1.86,
-  r: [0.59, 0.42],
-  length: 7.63,
-  mount: { x: HEAD, size: [2.03, 1.36, 1.69] },
-  cut,
-});
+directorate.spineGun(
+  root,
+  { steel, black },
+  {
+    x: 14.8,
+    y: 3.05,
+    z: -1.86,
+    r: [0.59, 0.42],
+    length: 7.63,
+    mount: { x: HEAD, size: [2.03, 1.36, 1.69] },
+    cut,
+  }
+);
 
 // "A short row of photophores along one flank and one on the other": four
 // down the starboard flank and one to port, each dropped onto its plate

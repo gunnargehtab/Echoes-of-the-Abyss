@@ -181,8 +181,9 @@
  *   the tail ahead of it is not read as a waist: the fault the Lure's fan
  *   had at −32 before its redraw (hulls/lure.mjs).
  * - **The nearest plan is a Directorate hull by 0.02** (0.689 against
- *   0.670), and the Lure's nearest is this hull by 0.01 (0.689 against the
- *   Consortium's Gantry at 0.678). The crusher is map the Lure does not
+ *   0.670), and the Lure's nearest was this hull by 0.01 (0.689 against
+ *   the Consortium's Gantry at 0.678) until #2027 redrew the Chorister,
+ *   which the Lure reads nearest now, at 0.692. The crusher is map the Lure does not
  *   have: drawing it took the Lure from 0.697 to 0.689 and put the Caisson
  *   from 0.665 to 0.670, and a larger one, or one carried further
  *   outboard, costs more. Stouter tail segments and the broad fan are what

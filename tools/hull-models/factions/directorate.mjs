@@ -1113,14 +1113,15 @@ export function arrayBoom(root, { steel, black, red }, opts) {
 /**
  * The spine-gun: one short barrel off the centreline, on its mount.
  *
- * `r` is one radius or `[breech, muzzle]`: the approved Chorister's barrel
- * tapers from 0.7 m at the breech to 0.5 m at the muzzle over 9 m, as its
+ * `r` is one radius or `[breech, muzzle]`: the Chorister's barrel tapers
+ * from 0.59 m at the breech to 0.42 m at the muzzle over 7.63 m, as its
  * limbs taper (`limbs` above), and a straight barrel matches its box and
  * not its shape. `mount` places the mount block by its own `x`, `y`, `z`
  * where given, in place of the rule — half the barrel aft of the barrel's
- * centre, 0.2 m under it — which the Chorister's approved file does not
- * follow: its mount sits at x = 15 under a barrel centred at 20, 0.5 m
- * further aft than the rule puts it (#649).
+ * centre, 0.2 m under it — which the Chorister does not follow: its mount
+ * sits at its head plate's centre, x = 11.1, under a barrel centred at
+ * 14.8, 0.115 m forward of where the rule puts it (#649 wrote the option
+ * for the export's mount, which sat aft of the rule).
  *
  * `mount.size` is the block's `[length, height, beam]` (#2027). The default
  * is the 2.4 × 1.6 × 2 the Chorister's export drew, in that file's units,
