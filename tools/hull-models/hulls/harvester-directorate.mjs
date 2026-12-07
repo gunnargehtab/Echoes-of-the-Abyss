@@ -95,9 +95,10 @@
  *   under the middles of plates 1, 2 and 3: 19.2, 21.2 and 19.8 m across,
  *   2.4, 2.4 and 2.2 m long and 1 m deep, each yawed its own way, their
  *   ends 0.7, 0.4 and 0.3 m proud of the gut's flank at their stations.
- *   From above the gut shows round the two middle joins, 0.9 and 1.0 m
- *   outboard of the shell at the join on each side, and 0.06 m at the
- *   after one.
+ *   From above the gut shows round the three after joins and not the
+ *   bow one: at its widest 0.9, 1.1 and 1.0 m outboard of the shell to
+ *   port and 0.7, 1.0 and 0.9 m to starboard, at x = −15.25, −6.5 and
+ *   +3.0.
  * - **The dorsal dome**, `dorsal_dome`, chitin: an orb 23.3 m long, 8.9 m
  *   across and 3.6 m deep along the backs of plates 1 to 3, from
  *   x = −13.2 to +10.0, its top 8.1 m above the axis. Four red
@@ -173,8 +174,8 @@
  *   and the gut, 16.5, 20.0, 19.25 and 15.25 m. A skirt is 5.8 m along
  *   the hull as yawed on a pitch of 8.7 m, so 2.9 m of flank stands open
  *   at each join, and a skirt drawn across a join closes its notch. The
- *   two middle notches end on the gut's flank and no plate's, so they
- *   are as deep as the gut is narrow.
+ *   three after notches end on the gut's flank and no plate's, so they
+ *   are as deep as the gut is narrow; the bow notch ends on the shell.
  * - **The limbs are counted only from 4 m clear**, and nothing but the
  *   oars reads over 1.0 m, which is a skirt's spike. The oars are
  *   counted off their skirts, which are body: the shortest reads 5.7 m,
@@ -220,7 +221,10 @@
  * - **The body is square to the keel.** The model before yawed and
  *   rolled its gut, plates, dome, tail plates and mill a few hundredths
  *   of a radian each and stood them a few tenths of a metre off the
- *   keel by turns. Bodies pair across the keel now; the bands, the nubs,
+ *   keel by turns. The plates pair across the keel exactly now, and the
+ *   orbs to 0.22 m: an odd-sided ring has no facet opposite a facet, so
+ *   the gut is cut from 10.11 m to port to 10.33 m to starboard, and the
+ *   dome and the tail plates 0.09 to 0.17 m apart. The bands, the nubs,
  *   the knuckles, the paddles and the light keep their leans and are not
  *   paired.
  * - **Eight skirts, on plates 1 to 4.** The model before hung four to
