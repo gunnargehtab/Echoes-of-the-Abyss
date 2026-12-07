@@ -959,7 +959,7 @@ Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,773 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, and #2066 the Acolyte), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,773 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, and #2066 the Acolyte and the Precentor, whose 53 rings stayed 53), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1148,10 +1148,22 @@ along the ribs and one lit bud at the node; the bloom flares when it seeds.
 UNIT — Precentor (pair with Directorate): the ears on the move, 60 m — a
 hull that is only ears (SIG 12 idle; HYD 95, the cap; no weapon). Short
 segmented body carrying a hydrophone array athwartships, so the plan is a
-cross and the hull is broader than it is long amidships: ranks of spines
-along the boom, the starboard rank one longer, a studded listening dome,
-folded walking limbs. Nearly black: four photophores in a pattern that
-repeats on neither side.
+cross and the hull is broader than it is long amidships. Four overlapping
+plates, the third from the stern the widest, with a waist at each of the
+three joins between them and a fourth where the head plate meets its nose
+collar. The array is one slim boom across the widest plate, far slimmer
+than any plate and standing well clear of the shell either side, so each
+arm reads as a limb and the plates as the body: ranks of spines along the
+boom, each spine laid over toward the bow so the rank is a comb from
+above, the starboard rank one longer. A bare antenna reaches ahead of the
+head off each shoulder of the head plate, one either side of a pin of a
+rostrum on the keel, the two a matched pair with open water between them.
+A studded listening dome on the back, centred abaft the boom and narrower
+than the waist it lies across. Folded walking limbs, three a side, paired
+across the keel, one pair to each plate but the boom's, swept forward and
+standing clear of the shell, so with the array's arm a rank of four
+stands down each flank. A telson astern. Nearly black: four photophores
+in a pattern that repeats on neither side.
 ```
 
 ```text

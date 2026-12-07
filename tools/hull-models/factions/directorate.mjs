@@ -20,9 +20,12 @@
  *              (_knee), beside the panel pass's tergite_barb_0, 1, 3, 4 ·
  *              claw_spine_0..2 · scoop_tooth_0..4 (#919)
  *   Precentor  tergite_0..3 · tergite_seam_0..3 · rostrum · telson · array_boom ·
- *              array_boom_sleeve · hydrophone_s0..5 / p0..4 · boom_tip_p/s ·
+ *              array_boom_sleeve · hydrophone_s0..5 / p0..4 ·
+ *              hydrophone_socket_s0..5 / p0..4 · boom_tip_p/s ·
  *              dome · dome_spine_0..5 · dome_aft · dorsal_spine_0..3 ·
- *              limb_p0..2 / s0..2 · photophore_0..3
+ *              limb_p0..2 / s0..2 · photophore_0..3,
+ *              and since #2066 redrew it to the silhouette law
+ *              antenna_s / antenna_p (_scape)
  *   Chorister  tergite_0..2 · tergite_seam_0..2 · bladder_dome · rostrum ·
  *              telson · tail_spine_p/s · dorsal_spine_0..2 · limb_p0..2 / s0..2 ·
  *              spine_gun · spine_gun_mount · photophore_s0..3 / p0 (the export
@@ -698,14 +701,17 @@ export const TERGITE_RIDGE = { at: -0.75, size: [0.25, 1.125, 0.92], lift: 0.5 }
  * `seam` shapes the `'seam'` lip: its centre `at` of the half-length forward
  * of the plate's, and its `size` as fractions of the plate's `[sx, sy, sz]`.
  * The defaults are the Chorister's seam as its approved binary carries it.
- * The Precentor's approved plates carry a heavier one — 0.35 long at 0.8 and
+ * The Precentor's ported plates carried a heavier one — 0.35 long at 0.8 and
  * 0.7 tall, a lip that stands a little proud of its plate above and below
- * rather than shading under the plate ahead — and the hull passes it (#638).
- * That 0.7 is of the *half-beam*, which is what `tallOf: 'beam'` says: read
+ * rather than shading under the plate ahead — and the hull passed it (#638).
+ * That 0.7 was of the *half-beam*, which is what `tallOf: 'beam'` says: read
  * the height fraction against `sz` rather than `sy`. It was written as
  * `0.7 / 0.65` against `sy` instead, exact only while every station on that
- * hull keeps `sy = 0.65 · sz` — true of all four today, and silently wrong
- * the first time one of them is redrawn (#646).
+ * hull kept `sy = 0.65 · sz`, and silently wrong the first time one of them
+ * was redrawn (#646). The Verger's rib passes `tallOf: 'beam'` still. The
+ * Precentor's redraw (#2066) keeps the rib's length and station and states
+ * its height against `sy`, 1.08 of it, on plates 0.56 as tall as they are
+ * wide.
  *
  * `ridge` shapes the `'ridge'` lip the same way: its centre `at` of the
  * half-length from the plate's (aft when negative), its `size` as fractions
@@ -805,11 +811,12 @@ export function telson(root, { violet, black }, opts) {
  * `xs`, athwartships and folded down by `fold` radians. Matched ranks are
  * this navy's regimentation, and the one place a mirrored pair is the rule.
  *
- * `r` is one radius or `[root, tip]`: the Precentor's approved limbs taper
+ * `r` is one radius or `[root, tip]`: the Precentor's ported limbs tapered
  * from 0.7 m at the flank to 0.5 m at the tip over 7 m (#638) — a taper a
  * bounding box cannot show, as `claw` says of the Dredge's; the first port
  * matched their boxes to the centimetre with a straight 6.9 m leg at a
- * shallower fold and a sixth more surface.
+ * shallower fold and a sixth more surface. Its redraw (#2066) tapers from
+ * 0.66 m to 0.47 m over 7 m.
  *
  * The tip is the cylinder's +Y end, laid athwartships by a quarter turn
  * about X and folded forward by `fold` about Z. The port rank is the
@@ -828,7 +835,8 @@ export function telson(root, { violet, black }, opts) {
  * it finds there instead of reading `z` — the Thurible's shield was 16 m of
  * half-beam under one limb station and 22 under the next, and one `z`
  * rooted a limb in water at one end of the rank or buried it whole at the
- * other (#785). The Chorister and the Precentor pass none and are
+ * other (#785). The Precentor passes one since #2066, for a rank whose
+ * plates are three different beams; the Chorister passes none and is
  * unchanged.
  */
 export function limbs(root, steel, opts) {
@@ -1010,19 +1018,22 @@ export function bladderDome(root, violet, opts) {
 }
 
 /**
- * The listening dome: a studded red orb — `studs.count` spines in a ring at
- * `studs.ring` of its radius, each tilted outward by `studs.tilt` — with a
- * smaller violet dome behind it. The Precentor's ears, and the Cantor's.
+ * The listening dome: a studded red orb — `studs.count` spines in a ring
+ * `studs.radius` out from its centre, each tilted outward by `studs.tilt` —
+ * with a smaller violet dome behind it. The Precentor's ears, and the
+ * Cantor's.
  *
  * `ry` is the dome's half-height in metres and `aft.ry` the aft dome's;
  * `studs.radius` and `studs.lift` place the ring in metres, out from the
  * dome's centre and up from it. All three are typed numbers because the
- * approved dome's are: 5.5 m by 4.2 m with six spines 3.2 m out and 3.4 m
- * up, and an aft dome 2.6 m by 2.2 m. The fractions of `r` that once stood
- * behind them — squash 0.76, ring 0.58, height 0.81 — are gone: they were
- * a back-solve from this one dome, they missed it, and the hull passed the
- * metres over the top of them (#638, #646). `studs.facets` is the spines'
- * cut, five as the approved dome cuts them.
+ * Precentor's ported dome's were: 5.5 m by 4.2 m with six spines 3.2 m out
+ * and 3.4 m up, and an aft dome 2.6 m by 2.2 m. The fractions of `r` that
+ * once stood behind them — squash 0.76, ring 0.58, height 0.81 — are gone:
+ * they were a back-solve from that one dome, they missed it, and the hull
+ * passed the metres over the top of them (#638, #646). Its redraw (#2066)
+ * types its own: 5 m by 4 m with the spines 3 m out and 3.4 m up, and an
+ * aft dome 2.4 m by 2 m. `studs.facets` is the spines' cut, five as the
+ * ported dome cut them.
  *
  * `crown` lights the dome: `dome_crown`, a squashed orb in `crimson` of
  * `crown.r` across and `crown.ry` tall, seated `crown.sink` into the dome's
@@ -1060,45 +1071,56 @@ export function listeningDome(root, { red, violet, black, crimson }, opts) {
  * The hydrophone array athwartships: a boom across the beam at `[x, y]`
  * with a sleeve where it passes the body, a rank of hydrophone spines each
  * side stepping outward at `pitch` — alternating between the two `lengths`,
- * each in its socket, canted outward — and a tip spike at each end. `port`
- * and `starboard` are the rank sizes and must differ: the Precentor's
- * starboard rank is one longer, and a hull whose ranks match is not this
- * navy's.
+ * each in its socket — and a tip spike at each end. `port` and `starboard`
+ * are the rank sizes and must differ: the Precentor's starboard rank is
+ * one longer, and a hull whose ranks match is not this navy's.
  *
- * The tip spike stands *beyond* `halfSpan` rather than straddling it, so the
- * array's span is the boom plus both tips: the Precentor's 36 m boom and its
- * two 4 m spikes are the 44 m the prompt block calls for, and seating the
- * spikes on the boom's end instead would cost the hull 4 m of beam — enough
- * to move a plan outline, on a hull whose plan is a cross.
+ * The tip spike stands *beyond* `halfSpan` rather than straddling it, so
+ * the array's span is the boom plus both tips. The Precentor's block names
+ * no span. The model the port transcribed drew a 36 m boom and two 4 m
+ * spikes, 44 m, under a root scale that made them 41.25 m; since #2066 the
+ * hull draws a 40.6 m boom and two 3.7 m spikes, 48.0 m. Seating the
+ * spikes on the boom's end instead would cost the hull a spike's length of
+ * beam — enough to move a plan outline, on a hull whose plan is a cross.
  *
- * `seat` lifts the hydrophones' centres above the boom's axis, in metres,
- * alternating as `lengths` do, and `sleeveR` is the sleeve's radius. Both are
- * given rather than ruled, because the rules that stood behind them missed
- * the only model there is: the approved rank sits at 3 m and 3.7 m — the
- * short spine's base on the boom's axis, the long one's 5 cm under it, which
- * is not the socket's height plus half the spine — round a sleeve of exactly
- * 1.9, which `r · 1.46` transcribed 2 mm short (#638, #646). The socket is a
- * 1.6 m square box 1.2 m tall, as that model has it; the drum this builder
- * first drew had no caller left.
+ * The rank stands or lies. Without `lay` each spine stands on the boom,
+ * canted `cant` radians outboard with its point 0.15 rad astern of
+ * upright, its centre `seat` above the boom's axis in metres, alternating
+ * as `lengths` do. `seat` is given rather than ruled, as `sleeveR`, the
+ * sleeve's radius, is: the rules that stood behind them missed the model
+ * the port transcribed, whose rank sat at 3 m and 3.7 m — the short
+ * spine's base on the boom's axis, the long one's 5 cm under it, which is
+ * not the socket's height plus half the spine — round a sleeve of exactly
+ * 1.9, which `r · 1.46` transcribed 2 mm short (#638, #646). No hull has
+ * stood its rank since #2066.
  *
  * `lay` lays the rank over (#2066, the Precentor's redraw), as `antenna`'s
  * `comb` laid the same spines along the Verger's whip: a spine stood up on
- * a boom is a dot from above and one laid over is a tooth in the plan.
- * `lay.rake` is radians from upright toward the bow and `lay.splay`
- * radians outboard of dead ahead in plan; each spine's base is on the
- * boom's axis at its station, `lay.sink` back along its own line, and
- * `seat` and `cant` are not read. `hr` is one radius or `[root, tip]`: a
- * laid spine drawn to a point is under a pixel wide for its last metre on
- * the 4 px/m map and its tip bakes as a speck apart from it, which the
- * measure counts as a limb of its own. `socket` is the socket's
- * `{ size: [length, height, beam], lift }`, `lift` its centre above the
- * boom's axis, and `sleeve` the sleeve's length across the beam; the
- * defaults are the model the port transcribed. The silhouette law's
- * measure reads a part under 3 % of the length across as a limb and one
- * over it as body (docs/factions.md, "The bands, and how each is read"),
- * so a boom the hull wants read as its arms is drawn slimmer than that
- * with sockets no wider, and the teeth slim enough at the root that boom
- * and tooth together are not a lump.
+ * a boom is a dot from above and one laid over is a tooth in the plan, so
+ * a rank laid over is a comb the chart can draw. `lay.rake` is radians
+ * from upright toward the bow and `lay.splay` radians outboard of dead
+ * ahead in plan, the same either side, so each rank's teeth lie parallel
+ * and the two ranks open away from the keel. Each spine's base is on the
+ * boom's axis at its station, and `seat` and `cant` are not read.
+ *
+ * `hr` is the spine's radius, one number or `[root, tip]`. One number is
+ * a cone to a point. A laid spine wants a blunt tip: drawn to a point it is
+ * under a pixel wide for its last metre on the 4 px/m map, its tip bakes as
+ * a speck apart from it, and the silhouette law's measure counts a speck
+ * as a piece of its own.
+ *
+ * `socket` is the socket's `{ size: [length, height, beam], lift }`,
+ * `lift` its centre above the boom's axis, and `sleeve` the sleeve's
+ * length across the beam. The defaults are the ported model's: a socket
+ * 1.6 m square and 1.2 m tall with its centre 0.9 m up, and a 6 m sleeve.
+ * They are options because of what the measure does with width: a part
+ * under 3 % of the hull's length across from above is read as a limb and
+ * one over it as body (docs/factions.md, "The bands, and how each is
+ * read"). A boom the hull wants read as its arms is drawn slimmer than
+ * that, with sockets no wider than the boom and teeth slim enough at the
+ * root that boom and tooth together are not a lump. And a wider shell
+ * wants a longer sleeve: the Precentor's is 11 m on a plate 15.3 m across,
+ * where the ported model's was 5.6 m on one 10.2 m across.
  */
 export function arrayBoom(root, { steel, black, red }, opts) {
   const { x, y, halfSpan, r = 1.3, starboard = 6, port = 5, z0 = 5, pitch = 2.6 } = opts;
@@ -1108,42 +1130,34 @@ export function arrayBoom(root, { steel, black, red }, opts) {
   const [hrRoot, hrTip] = Array.isArray(hr) ? hr : [hr, 0];
   if (port === starboard)
     throw new Error(`array_boom: ${port} hydrophones a side — the ranks never match`);
+  if (!lay && !seat)
+    throw new Error('array_boom: a rank that stands needs `seat`, and one that lies needs `lay`');
   const boom = cyl(r, r, halfSpan * 2, rule.cyl(r, r, halfSpan * 2));
   add(root, 'array_boom', boom, steel, [x, y, 0], [Math.PI / 2, 0, 0]);
   const sleeve = cyl(sleeveR, sleeveR, sleeveLength, rule.cyl(sleeveR, sleeveR, sleeveLength));
   add(root, 'array_boom_sleeve', sleeve, black, [x, y, 0], [Math.PI / 2, 0, 0]);
   bothSides((side, sgn) => {
+    // A spine's centre and XYZ Euler. Laid, its own line runs from its base
+    // on the boom's axis: a cone's apex is +Y, turned onto that line.
+    const placed = (j, z, len) => {
+      if (!lay) return { at: [x, y + seat[j % seat.length], z], rot: [sgn * cant, 0, 0.15] };
+      const { rake, splay = 0 } = lay;
+      const dir = new THREE.Vector3(
+        Math.sin(rake) * Math.cos(splay),
+        Math.cos(rake),
+        sgn * Math.sin(rake) * Math.sin(splay)
+      );
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
+      const mid = len / 2;
+      return { at: [x + dir.x * mid, y + dir.y * mid, z + dir.z * mid], rot: [e.x, e.y, e.z] };
+    };
     const count = sgn > 0 ? starboard : port;
     for (let j = 0; j < count; j++) {
       const len = lengths[j % lengths.length];
       const z = sgn * (z0 + pitch * j);
-      if (lay) {
-        const { rake, splay = 0, sink = 0 } = lay;
-        // The spine's own line: a cone's apex is +Y.
-        const dir = new THREE.Vector3(
-          Math.sin(rake) * Math.cos(splay),
-          Math.cos(rake),
-          sgn * Math.sin(rake) * Math.sin(splay)
-        );
-        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-        const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
-        const mid = len / 2 - sink;
-        add(
-          root,
-          `hydrophone_${side}${j}`,
-          cone(rule, hrRoot, len, undefined, hrTip),
-          red,
-          [x + dir.x * mid, y + dir.y * mid, z + dir.z * mid],
-          [e.x, e.y, e.z]
-        );
-      } else {
-        const lift = y + seat[j % seat.length];
-        add(root, `hydrophone_${side}${j}`, cone(rule, hrRoot, len, undefined, hrTip), red, [x, lift, z], [
-          sgn * cant,
-          0,
-          0.15,
-        ]);
-      }
+      const { at, rot } = placed(j, z, len);
+      add(root, `hydrophone_${side}${j}`, cone(rule, hrRoot, len, undefined, hrTip), red, at, rot);
       add(root, `hydrophone_socket_${side}${j}`, box(...socketSize), steel, [x, y + socketLift, z]);
     }
     add(root, `boom_tip_${side}`, cone(rule, r, tip), black, [x, y, sgn * (halfSpan + tip / 2)], [
@@ -2288,6 +2302,8 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * nothing here mirrors the other. The Chorister's two calls take one set
  * of numbers (#2027), and so do the Treble's: each hull's accent is its
  * gun, and its antennae are a matched pair, both points on the bow. The
+ * Precentor's two are a matched pair too (#2066), its accent the sixth
+ * hydrophone. The
  * path mirrors and the five-sided section does not, so the two boxes
  * differ by centimetres.
  * Returns `elbow`, `bend` and `tip` as
@@ -2302,7 +2318,8 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * `comb.lengths` `[first, last]` shortens them evenly toward the point.
  * They are the Precentor's hydrophones (`arrayBoom`) laid over, since a
  * spine stood up on a boom is a dot from above and one laid level is a
- * tooth in the plan. A spine past the whip's point is refused. With a comb
+ * tooth in the plan; the Precentor's own rank has lain over toward the
+ * bow since #2066 (`arrayBoom` `lay`). A spine past the whip's point is refused. With a comb
  * the return carries `teeth`, each spine's point as `[x, y, z]`. The Lure
  * passes none and is unchanged.
  *

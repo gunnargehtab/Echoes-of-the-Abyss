@@ -748,7 +748,7 @@ export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) 
  *
  * Everything is in `root`'s own frame — the seed, `stand`, `sink` and the
  * placement returned — so a script hands over the numbers it would have
- * handed `add`, on a root the Precentor scales before it builds and a
+ * handed `add`, on a root the Tender scales before it builds and a
  * Z-long port scales after, alike. `yaw` turns the part about its own
  * axis before it is laid on the surface, for a slab whose long side runs
  * with a house that is not square to the frame. Returns `{ at, rot,
