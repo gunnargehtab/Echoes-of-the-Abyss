@@ -216,8 +216,8 @@
  *   craft (the owner's call): a seated craft's whips cross the floor's
  *   edge 6.0 to 6.5 m ahead of the frame's origin and stand past the
  *   tongue from there to their points, inside the launch mandibles, and
- *   the nearest part to either antenna is its own berth's coaming, 1.7 m
- *   off.
+ *   the nearest part to either antenna is its own berth's coaming, 1.70
+ *   to 1.84 m off across the five.
  * - **Seated on a dome** (#840). Each berth's floor is the least-squares
  *   plane of the shell under it lifted clear of the shell's highest point
  *   by a quarter metre, and floor and coaming run down into the shell

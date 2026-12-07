@@ -230,7 +230,7 @@
  *   2.53 and 2.57 m off the craft's keel and the launch mandibles begin
  *   3.26 and 3.39 m off it, their tops 1.26 m under the lowest of either
  *   scape; and the nearest part of the carrier to either antenna is its
- *   own berth's coaming, 1.70 m off.
+ *   own berth's coaming, 1.70 to 1.84 m off across the five.
  * - **The gun is the Chorister's, to port, and its muzzle is where it
  *   was**, the owner's call: 0.2 m ahead of the fore plate's nose, where
  *   the Chorister's ends 0.4 m behind its own. The gun's station is

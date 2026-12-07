@@ -608,12 +608,15 @@ model of record by the owner's decision on #840.
   `rimPhotophores` rows down the deck's flanks, starboard eight at 9 m and port six at
   12 m, plus the five sills. The launch flood is a transient; the dome, the antennae and the
   floors are dark.
-- **Treble.** `tergites` with the Dredge's ridge at a craft's lift, `rostrum`, `telson`,
-  two `dorsalSpines` (port on the stern plate, starboard on the middle one), and the marks
-  laid on the slope by `rimPhotophores`. New: `trebleBody`, the craft's stations stated once
-  in the module because the Succentor's cradles are cut from them; `craftGun`, the
-  Chorister's spine-gun on a mount a craft's size; `claspLugs` at the waist. Resting lamps:
-  two 0.6 m marks, one a side, never opposite; nothing else.
+- **Treble.** `tergites` with the Dredge's ridge at a craft's lift, a needle of a `rostrum`,
+  `telson`, two `antenna` calls at one set of numbers (a matched pair off the fore plate's
+  shoulders, their points the bow), two `dorsalSpines` (port on the stern plate, starboard on
+  the middle one), and the marks laid on the slope by `rimPhotophores`. New: `trebleBody`,
+  the craft's stations stated once in the module because the Succentor's cradles are cut
+  from them, its bow cone named `tongue` since #2027, when the cradles kept it and the craft
+  took the needle; `craftGun`, the Chorister's spine-gun on a mount a craft's size;
+  `claspLugs` at the waist. Resting lamps: two 0.6 m marks, one a side, never opposite;
+  nothing else. Redrawn to the silhouette law in #2027.
 - **Offertory.** `bladeBody` on the Antiphon's section, 0.55 by 1.6. `spine` twice: the
   fore ridge stands on the deck between the coamings, its inlay in `crystalSeamUnlit`, and
   the after ridge runs down the grip. `bowPrism`, with its mark moved onto the deck's nose.

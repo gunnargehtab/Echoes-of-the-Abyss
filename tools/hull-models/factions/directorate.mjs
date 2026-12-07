@@ -5094,7 +5094,8 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  * call (#2027) left the berths as cut, so the cone keeps its numbers under
  * the name of what it still shapes, and the Succentor's file did not move.
  * The needle and the antennae are in `hulls/treble.mjs`; a seated craft's
- * antennae stand out past the tongue's edges, inside the launch mandibles.
+ * antennae stand, at their ends, out past the tongue's edges, inside the
+ * launch mandibles.
  */
 export const trebleBody = {
   segments: [
