@@ -231,10 +231,10 @@ FACTION — Abyssal Directorate: spiked, insectoid, segmented crustacean forms
 with red photophore biolights in asymmetric deep-sea patterns. Palette:
 abyssal red #7A1B2E, bruise violet #2D1B3D, trench black #0A0710, biolight
 crimson #C2465E. In plan, overlapping curved shell segments with a waist
-between each, never boxes; paired claws or antennae reaching ahead of the
-head with open water between them, one claw the crusher and the larger; a
-rank of limbs down each flank, paired across the keel and standing at least
-4 m clear; photophores unpaired.
+between each, never boxes; paired claws, antennae or planted limbs reaching
+ahead of the head with open water between them, one claw the crusher and the
+larger; a rank of limbs down each flank, paired across the keel and standing
+at least 4 m clear; photophores unpaired.
 ```
 
 ```text
