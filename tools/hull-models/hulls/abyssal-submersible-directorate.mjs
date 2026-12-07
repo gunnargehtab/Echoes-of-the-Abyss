@@ -193,7 +193,8 @@
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *
- * - **The reach is the strikers, shut.** The law allows claws or antennae.
+ * - **The reach is the strikers, shut.** The law allows claws or antennae
+ *   (and, since #2066, planted limbs, which are the Acolyte's by name).
  *   The Corvette and the Thurible reach with open pincers and the Lure
  *   with antennae; the brief's own noun here is a folded manipulator, so
  *   the foremost pair is carried ahead of the head folded: a thin arm, a

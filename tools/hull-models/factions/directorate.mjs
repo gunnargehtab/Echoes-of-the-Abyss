@@ -1656,30 +1656,60 @@ function bone(root, name, mat, [rootR, tipR], a, b, rule) {
  * `hip.y`, its centre `hip.sink` inside the shell; a steel femur from the
  * hip `femur.reach` outboard and `femur.rise` up to a black knee orb of
  * `knee.r`; a steel tibia from the knee `tibia.reach` further out and
- * `tibia.drop` down to the ankle; and from the ankle a red six-sided
- * spike, `foot.r` by `foot.length`, planted point-down — a hydrophone on
- * the Precentor's rule (`arrayBoom`), which is what the limb is. Bones
- * are `[root, tip]` in radius, and every limb is drawn from the one set
- * of numbers: regimented.
+ * `tibia.drop` down to the ankle; and from the ankle a red spike on the
+ * navy's five-sided section, `foot.r` by `foot.length`, planted
+ * point-down — a hydrophone on the Precentor's rule (`arrayBoom`), which
+ * is what the limb is. Bones are `[root, tip]` in radius. The rank's
+ * numbers draw every limb that carries none of its own: regimented.
  *
  * `segments` and `seam` are the shell as `tergites` drew it, which is
  * where the hips are seated. `limbs` is `[{ side, x, rake }]` — each
  * limb's own station along the hull and its rake in plan, radians ahead
- * of athwartships, astern when negative. The reach is read *along the raked line*, so a raked limb
- * stands a little nearer the keel than a square one and reaches further
- * along the hull, as a crab's fore and hind legs do. The hips are seated
- * on the shell rather than typed: a station whose flank the plates do not
- * reach is refused, because a limb rooted in water is a limb the conn view
- * shows floating.
+ * of athwartships, astern when negative — and a limb may add `to` and
+ * numbers of its own, below. The reach is read *along the raked line*, so
+ * a raked limb stands a little nearer the keel than a square one and
+ * reaches further along the hull, as a crab's fore and hind legs do. The
+ * hips are seated on the shell rather than typed: a station whose flank
+ * the plates do not reach is refused, because a limb rooted in water is a
+ * limb the conn view shows floating.
  *
- * A mirrored pair of hips is refused. `limbs` above lets its folded ranks
- * match, because they carry no light; these carry the hull's whole light
- * budget at their knees, and a knee that answers another across the keel
- * is a photophore that does. A stance is a stride, and a stride has a
- * phase — the Acolyte's is a hexapod's tripod, fore and hind a side
- * planted together and the middle one a half-stride the other way.
- * Returns the joints, `[{ side, i, hip, knee, ankle }]`, numbered a side
- * in the order given, so the hull can seat its light on them.
+ * A mirrored pair of hips is refused unless the hull passes `paired`.
+ * `limbs` above lets its folded ranks match, because they carry no light;
+ * these carry the hull's whole light budget at their knees, and a knee
+ * that answers another across the keel is a photophore that does. So the
+ * Acolyte as first built (#784) planted a hexapod's tripod, fore and hind
+ * a side together and the middle one a half-stride the other way, and lit
+ * every knee. The silhouette law pairs limbs across the keel and leaves
+ * only the photophores unpaired (docs/factions.md, "Symmetric in body,
+ * never in detail"), and #2066 redrew that hull to it. Three options came
+ * with the redraw, and a caller that passes none of them is drawn as
+ * before:
+ *
+ * - `paired: true` lets the hips mirror, since the law asks a rank
+ *   paired across the keel. The refusal stays the default, so a stance
+ *   pairs because its hull said so and not because two stations happened
+ *   to agree. A paired hull chooses which knees it lights, and
+ *   `photophores` still refuses a lit pair, so the light stays unpaired
+ *   whatever the stance.
+ * - A limb may carry its own `hip`, `femur`, `knee`, `tibia` and `foot`,
+ *   each laid over the rank's key by key, since the law's accent is one
+ *   of a pair drawn the larger and a fore pair is not its rank's length:
+ *   the Acolyte's fore limbs take a shorter thigh, and its port fore
+ *   hydrophone is the great ear, on a shank that drops less so its point
+ *   stands on the others' level.
+ * - A limb may give `to` in place of its `tibia.reach`: the station its
+ *   hydrophone's foremost vertex lands on, as `mandible` and `antenna`
+ *   take theirs. A hull whose fore limbs are its reach lands its bow on
+ *   their hydrophones, and the bake measures a model by its parts' boxes
+ *   (kit.mjs `metreTrue`). The reach is solved from the foot as cut, not
+ *   from `foot.r`: a five-sided ring does not reach its radius dead
+ *   ahead, and two feet of different sizes land on one station at
+ *   different ankles. It needs a rake ahead of athwartships and a station
+ *   ahead of the knee; either failing is refused.
+ *
+ * Returns the joints, `[{ side, i, hip, knee, ankle, d }]`, numbered a side
+ * in the order given, so the hull can seat its light on them; `d` is the
+ * limb's numbers as drawn, the rank's with its own laid over.
  */
 export function plantedLimbs(root, { steel, black, red }, opts) {
   const {
@@ -1691,49 +1721,69 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
     tibia = { r: [0.9, 0.7], reach: 4, drop: 6 },
     foot = { r: 0.8, length: 2.4 },
     limbs: list,
+    paired = false,
     cut: rule = METRE,
   } = opts;
   noCount('plantedLimbs', opts, 'facets');
   const count = { p: 0, s: 0 };
-  const joints = list.map(({ side, x, rake = 0 }) => {
+  const joints = list.map(({ side, x, rake = 0, to, ...own }) => {
     if (side !== 'p' && side !== 's')
       throw new Error(`limb_${side}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
     const i = count[side]++;
     const sgn = side === 'p' ? -1 : 1;
-    const flank = tergiteFlank(segments, x, hip.y, seam);
-    if (flank <= hip.sink)
-      throw new Error(`limb_${side}${i}: no shell to root on at x = ${x}, y = ${hip.y}`);
+    const d = {
+      hip: { ...hip, ...own.hip },
+      femur: { ...femur, ...own.femur },
+      knee: { ...knee, ...own.knee },
+      tibia: { ...tibia, ...own.tibia },
+      foot: { ...foot, ...own.foot },
+    };
+    const flank = tergiteFlank(segments, x, d.hip.y, seam);
+    if (flank <= d.hip.sink)
+      throw new Error(`limb_${side}${i}: no shell to root on at x = ${x}, y = ${d.hip.y}`);
     const out = [Math.sin(rake), 0, sgn * Math.cos(rake)];
     const from = ([px, py, pz], reach, lift) => [
       px + out[0] * reach,
       py + lift,
       pz + out[2] * reach,
     ];
-    const at = [x, hip.y, sgn * (flank - hip.sink)];
-    const kneeAt = from(at, femur.reach, femur.rise);
-    const ankle = from(kneeAt, tibia.reach, -tibia.drop);
-    return { side, i, hip: at, knee: kneeAt, ankle };
+    const at = [x, d.hip.y, sgn * (flank - d.hip.sink)];
+    const kneeAt = from(at, d.femur.reach, d.femur.rise);
+    if (to !== undefined) {
+      if (!(rake > 0))
+        throw new Error(`limb_${side}${i}: \`to\` lands a foot ahead, and its rake is ${rake}`);
+      // The hydrophone as it will be planted, so `to` is read off its own
+      // foremost vertex: a cut cone's ring does not reach its radius dead ahead.
+      const planted = cone(rule, d.foot.r, d.foot.length).rotateX(Math.PI);
+      planted.computeBoundingBox();
+      d.tibia.reach = (to - planted.boundingBox.max.x - kneeAt[0]) / out[0];
+      if (!(d.tibia.reach > 0))
+        throw new Error(`limb_${side}${i}: the station ${to} is not ahead of its knee at ${kneeAt[0]}`);
+    }
+    const ankle = from(kneeAt, d.tibia.reach, -d.tibia.drop);
+    return { side, i, hip: at, knee: kneeAt, ankle, d };
   });
-  refuseMirror(
-    'limb',
-    joints.map(({ side, i, hip: at }) => [`limb_${side}${i}`, ...at])
-  );
-  joints.forEach(({ side, i, hip: at, knee: kneeAt, ankle }) => {
+  if (!paired)
+    refuseMirror(
+      'limb',
+      joints.map(({ side, i, hip: at }) => [`limb_${side}${i}`, ...at])
+    );
+  joints.forEach(({ side, i, hip: at, knee: kneeAt, ankle, d }) => {
     const name = `limb_${side}${i}`;
-    const hipS = [hip.r, hip.r, hip.r];
+    const hipS = [d.hip.r, d.hip.r, d.hip.r];
     add(root, `${name}_hip`, orb(rule, hipS), black, at, [0, 0, 0], hipS);
-    bone(root, `${name}_femur`, steel, femur.r, at, kneeAt, rule);
-    const kneeS = [knee.r, knee.r, knee.r];
+    bone(root, `${name}_femur`, steel, d.femur.r, at, kneeAt, rule);
+    const kneeS = [d.knee.r, d.knee.r, d.knee.r];
     add(root, `${name}_knee`, orb(rule, kneeS), black, kneeAt, [0, 0, 0], kneeS);
-    bone(root, `${name}_tibia`, steel, tibia.r, kneeAt, ankle, rule);
+    bone(root, `${name}_tibia`, steel, d.tibia.r, kneeAt, ankle, rule);
     // A cone's apex is +Y; a half turn about X plants it point-down, its
     // base ring on the ankle.
     add(
       root,
       `${name}_foot`,
-      cone(rule, foot.r, foot.length),
+      cone(rule, d.foot.r, d.foot.length),
       red,
-      [ankle[0], ankle[1] - foot.length / 2, ankle[2]],
+      [ankle[0], ankle[1] - d.foot.length / 2, ankle[2]],
       [Math.PI, 0, 0]
     );
   });
@@ -2175,9 +2225,10 @@ export function plectrumLimb(root, { steel, black }, opts) {
 }
 
 /**
- * A reaching antenna (#2027, the Lure's): the silhouette law's other reach,
- * "paired claws or antennae … ahead of the head with open water between
- * them" (docs/factions.md), where `claw` is the first. Two parts under
+ * A reaching antenna (#2027, the Lure's): the silhouette law's second reach,
+ * "Paired claws, antennae or planted limbs reach ahead of the head with
+ * open water between them" (docs/factions.md), where `claw` is the first
+ * and `plantedLimbs` `to` the third, the Acolyte's. Two parts under
  * `name`: `${name}_scape`, the stout base, from `shoulder` — `[x, y, z]`
  * with `z` unsigned and the side signing it (port −z, #642), as `clawReach`
  * takes a claw's — `scape.length` at `scape.splay` radians outboard of dead
@@ -2403,8 +2454,9 @@ export function foldedLimbs(root, { steel, black }, opts) {
  * entry of `limbs`, `{ x, rake }`. The stance of a hull that walks the
  * floor it holds: the knee stands high and clear of the shell and the
  * foot comes down outboard of it, where `foldedLimbs` shuts the shank back
- * under the deck and `plantedLimbs`, the Acolyte's, refuses a pair across
- * the keel because its knees carry the hull's light.
+ * under the deck and `plantedLimbs`, the Acolyte's, stands each limb on a
+ * hydrophone and carries the hull's light on its knees, so it pairs across
+ * the keel only where its hull passes `paired` (#2066).
  *
  * Each limb is one five-sided run (`limbRun`) through four joints, on `r`
  * `[hip, turn, knee, foot]`. The hip is on the flank `rim(x, hip.y)`

@@ -9,10 +9,11 @@
  * dredge gear dark or marked no brighter — floodlit when it mines, the
  * same lamps brighter, which reads as its loud state" (as #893 amended
  * it) — said the Directorate's way: "in plan, overlapping curved shell
- * segments with a waist between each, never boxes; paired claws or
- * antennae reaching ahead of the head with open water between them, one
- * claw the crusher and the larger; a rank of limbs down each flank, paired
- * across the keel and standing at least 4 m clear; photophores unpaired."
+ * segments with a waist between each, never boxes; paired claws,
+ * antennae or planted limbs reaching ahead of the head with open water
+ * between them, one claw the crusher and the larger; a rank of limbs down
+ * each flank, paired across the keel and standing at least 4 m clear;
+ * photophores unpaired."
  * The shared block is every navy's and is not amended for this one: what
  * follows is how this navy says it.
  *

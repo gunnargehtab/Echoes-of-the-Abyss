@@ -114,7 +114,9 @@
  * 20, 28, 15, 20 and 20 %, stern to bow, at x = −9.6, −7.1, +3.9, +7.1 and
  * +15.1; forked reach 12 % (11.5), the map forked from x = +19.25 to the
  * bow; no limb counted either side; nearest plan the Directorate's
- * Acolyte at 0.75 (0.750), then the Thurible (0.703), the Succentor
+ * Acolyte at 0.75 (0.750; 0.772 since #2066 redrew the Acolyte, the one
+ * figure of this paragraph that redraw moved), then the Thurible (0.703),
+ * the Succentor
  * (0.700) and the Lure (0.692), and the first plan of another navy the
  * Knights' Harvester at 0.73 (0.734), then the Consortium's Caisson
  * (0.719) and Gantry (0.718). Seven things the measure asks of the shape
@@ -151,7 +153,8 @@
  *   2.0 m. Each antenna reads as one stripped piece 6.8 m clear, and its
  *   centre is ahead of the body's nose, so it is reach and no limb.
  * - **The nearest plan is a Directorate hull by 0.016**, 0.750 against
- *   0.734. The model before read the same two at 0.810 and 0.780.
+ *   0.734. The model before read the same two at 0.810 and 0.780. Since
+ *   #2066 redrew the Acolyte the lead is 0.038, 0.772 against 0.734.
  * - **The Acolyte's nearest plan is no longer this hull.** It was, at
  *   0.8104 against the Consortium's Acolyte at 0.8100, a lead of 0.0004
  *   that rested on the model before. The Acolyte reads this hull at 0.750,
@@ -159,7 +162,9 @@
  *   (docs/models-plan.md §3.4). A draft with antennae 0.57 m across and
  *   under and the nose only 0.55 m further aft read 10 % of reach and the
  *   Acolyte at 0.780, the slimmest reach in band that was tried and
- *   0.03 short of that lead.
+ *   0.03 short of that lead. #2066 then redrew the Acolyte itself, and
+ *   its nearest plan is this hull again, at 0.772, with the Consortium's
+ *   variant at 0.638.
  * - **The Lure's nearest plan is this hull**, at 0.692, where it was the
  *   Abyssal Submersible at 0.689; the Lure's lead over the Consortium's
  *   Gantry is 0.014 for 0.011.

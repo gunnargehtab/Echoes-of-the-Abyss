@@ -449,11 +449,12 @@ rather than replaced:
   overlapping the next. Between every two plates is a shallow waist, 10 to 35 % deep: an
   overlap, never a stem. A plate is a shell, never a box. A hull over 50 m shows three
   waists or more, and a hull of 50 m or less shows two or more.
-- **It reaches forward, forked.** Paired claws or antennae reach ahead of the head with
-  open water between them on the centreline, for at least 10 % of the length. A rostrum
-  may stand between them where the brief has one. A tapering nose is not a reach: a
-  Commune hull trails and a Directorate hull reaches. The antennae are the Listening made
-  visible.
+- **It reaches forward, forked.** Paired claws, antennae or planted limbs reach ahead of
+  the head with open water between them on the centreline, for at least 10 % of the
+  length. A rostrum may stand between them where the brief has one. A tapering nose is
+  not a reach: a Commune hull trails and a Directorate hull reaches. The antennae are the
+  Listening made visible. Planted limbs are the Acolyte's: its fore hydrophone pair
+  stands ahead of the head, and the rank down each flank is counted without it.
 - **It is many-limbed.** A hull over 50 m carries a rank of at least three limbs down each
   flank, each standing at least 4 m clear of the body. A brief that folds its limbs, as
   the Abyssal Submersible's manipulators are folded, is held to the rank at its folded

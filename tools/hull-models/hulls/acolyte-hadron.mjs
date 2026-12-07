@@ -5,6 +5,15 @@
  * plan, the squat shell, the six planted limbs and the sunk dome, composed
  * with its own FACTION block, with the light kept nearly black").
  *
+ * The block, and the line of the paragraph under it quoted above, stand here
+ * as they did when this file was built, and "the Directorate's" throughout
+ * is the model hulls/acolyte.mjs wrote then, as `directorate.plantedLimbs`
+ * is the builder as it then was. #2066 redrew that block and that model to
+ * docs/factions.md's silhouette law — hips paired across the keel, a fore
+ * pair planted ahead of the head as the fork, the great ear and every
+ * other knee lit are the Directorate's own rule — and this variant keeps
+ * the plan it was given; `93413ab84` has both as they were.
+ *
  * "The ears that sit still, 58 m — the Listening made a hull that holds a
  * chokepoint rather than driving past it (SIG 10 idle, 20 cruise; no
  * weapon; HYD 60 under way, 85 stationary). A squat three-tergite carapace,
