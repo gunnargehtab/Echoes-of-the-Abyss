@@ -147,7 +147,8 @@
  * reach 13 % (12.7), the map forked from x = +27.1 to +36.4; four limbs
  * a side, the oars, standing 5.8 to 6.5 m clear to port and 5.7 to 6.5 m
  * to starboard; nearest plan the Succentor at 0.70 (0.700), then the
- * Treble (0.687), the Dredge (0.671) and the Thurible (0.664), and the
+ * Treble (0.687, and 0.689 since #2027 redrew that hull), the Dredge
+ * (0.671) and the Thurible (0.664), and the
  * first plan of another navy the Knights' Harvester at 0.68 (0.682).
  * Six things the measure asks of the shape, which a later edit can break
  * without any part looking wrong:

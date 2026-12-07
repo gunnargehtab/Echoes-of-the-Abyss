@@ -108,8 +108,8 @@
  *   frame's origin, which is where a Treble's own origin goes when it is
  *   aboard, is as placed at (+21.1, +10.9), (+7.5, −10.8), (−6.0, +10.8),
  *   (−19.6, −10.8) and (−33.1, +10.9), 8.8 to 9.7 m above the axis. In
- *   it, a black floor in the Treble's plan grown 0.6 m, a steel coaming
- *   round it standing 1.3 m over the floor
+ *   it, a black floor in the plan of the Treble's body grown 0.6 m, a
+ *   steel coaming round it standing 1.3 m over the floor
  *   and open at the mouth, a lit sill across the mouth, two steel launch
  *   mandibles and two black clasps standing open. No berth touches a part
  *   that is not a deck plate (`contacts.mjs`): `cradle_s0` stands on
@@ -159,7 +159,8 @@
  * 17 and 21 %, stern to bow, at x = −26.8, −12.9, +1.0, +14.9 and +31.6,
  * the four deck joins and the join behind the head; forked reach 12 %
  * (11.7), the map forked from x = +49.1 to +64.1; five limbs a side
- * standing 7.0 to 7.5 m clear; nearest plan the Treble at 0.80 (0.800),
+ * standing 7.0 to 7.5 m clear; nearest plan the Treble at 0.80 (0.800,
+ * and 0.796 since #2027 redrew that hull),
  * then the Verger (0.794), the Dredge (0.765, and 0.761 since its
  * redraw) and the Directorate
  * Harvester (0.760, and 0.700 since #2027 redrew that hull), and the
@@ -194,10 +195,12 @@
  *   floor met the head's ridge and the aftermost's coaming met tail plate
  *   1 (`contacts.mjs`), and no ridge crosses a berth. At 13.5 m every
  *   berth stands on deck plates alone.
- * - **The nearest plan is a Directorate hull by 0.07**, 0.800 against
- *   0.733. The Verger's nearest is this hull at 0.794, then the Treble at
- *   0.788, and its first plan of another navy the Consortium's Harvester
- *   at 0.755: a lead of 0.039 that rests on this plan and the Treble's.
+ * - **The nearest plan is a Directorate hull by 0.06**, 0.796 against
+ *   0.733; it was 0.800 until #2027 redrew the Treble, which leaves the
+ *   Verger 0.002 behind it. The Verger's nearest is this hull at 0.794,
+ *   then the Treble at 0.779, and its first plan of another navy the
+ *   Consortium's Harvester at 0.755: a lead of 0.039 that rests on this
+ *   plan and the Treble's.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -205,10 +208,16 @@
  *   and a craft in the water is drawn as its own (docs/systems-combat.md
  *   §15): modelled into its cradle it would be drawn twice whenever the
  *   flight is out. So each cradle is cut to the craft that is not in it —
- *   the Treble's own plan grown 0.6 m and closed over its notches
+ *   the plan of the Treble's body grown 0.6 m and closed over its notches
  *   (`cradles`, `bodyPlan`, `trebleBody` in the module) — and five Treble
  *   files placed at the five frames' transforms sit in their berths with
- *   the floor's margin showing round every one.
+ *   the floor's margin showing round every one from the telson to the
+ *   head. The berths are not cut to the two antennae #2027 gave the
+ *   craft (the owner's call): a seated craft's whips cross the floor's
+ *   edge 6.0 to 6.5 m ahead of the frame's origin and stand past the
+ *   tongue from there to their points, inside the launch mandibles, and
+ *   the nearest part to either antenna is its own berth's coaming, 1.7 m
+ *   off.
  * - **Seated on a dome** (#840). Each berth's floor is the least-squares
  *   plane of the shell under it lifted clear of the shell's highest point
  *   by a quarter metre, and floor and coaming run down into the shell
