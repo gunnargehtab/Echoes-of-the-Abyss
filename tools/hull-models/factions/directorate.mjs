@@ -1676,10 +1676,28 @@ function bone(root, name, mat, [rootR, tipR], a, b, rule) {
  * match, because they carry no light; these carry the hull's whole light
  * budget at their knees, and a knee that answers another across the keel
  * is a photophore that does. A stance is a stride, and a stride has a
- * phase — the Acolyte's is a hexapod's tripod, fore and hind a side
+ * phase — the Acolyte's was a hexapod's tripod, fore and hind a side
  * planted together and the middle one a half-stride the other way.
- * Returns the joints, `[{ side, i, hip, knee, ankle }]`, numbered a side
- * in the order given, so the hull can seat its light on them.
+ *
+ * DRAFT (#2066, the Acolyte's redraw to docs/factions.md "Silhouette law";
+ * the owner's calls decide what of this stays). The law pairs limbs across
+ * the keel, so three things are added and nothing a caller passed before
+ * reads differently:
+ *
+ * - `paired: true` lets the hips mirror. The hull then owns which knees it
+ *   lights, and `photophores` still refuses a lit pair.
+ * - A limb may carry its own `hip`, `femur`, `knee`, `tibia` and `foot`,
+ *   each laid over the rank's: a fore pair's shorter thigh, one larger
+ *   hydrophone.
+ * - A limb may give `to` in place of its `tibia.reach`: the station its
+ *   hydrophone's foremost vertex lands on, as `mandible` and `antenna`
+ *   take theirs, since a hull lands its bow on it and the bake measures a
+ *   model by its parts' boxes (kit.mjs `metreTrue`). It needs a rake ahead
+ *   of athwartships, and a station ahead of the knee.
+ *
+ * Returns the joints, `[{ side, i, hip, knee, ankle, d }]`, numbered a side
+ * in the order given, so the hull can seat its light on them; `d` is the
+ * limb's numbers as drawn.
  */
 export function plantedLimbs(root, { steel, black, red }, opts) {
   const {
@@ -1691,53 +1709,73 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
     tibia = { r: [0.9, 0.7], reach: 4, drop: 6 },
     foot = { r: 0.8, length: 2.4 },
     limbs: list,
+    paired = false,
     cut: rule = METRE,
   } = opts;
   noCount('plantedLimbs', opts, 'facets');
   const count = { p: 0, s: 0 };
-  const joints = list.map(({ side, x, rake = 0 }) => {
+  const joints = list.map(({ side, x, rake = 0, to, ...own }) => {
     if (side !== 'p' && side !== 's')
       throw new Error(`limb_${side}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
     const i = count[side]++;
     const sgn = side === 'p' ? -1 : 1;
-    const flank = tergiteFlank(segments, x, hip.y, seam);
-    if (flank <= hip.sink)
-      throw new Error(`limb_${side}${i}: no shell to root on at x = ${x}, y = ${hip.y}`);
+    const d = {
+      hip: { ...hip, ...own.hip },
+      femur: { ...femur, ...own.femur },
+      knee: { ...knee, ...own.knee },
+      tibia: { ...tibia, ...own.tibia },
+      foot: { ...foot, ...own.foot },
+    };
+    const flank = tergiteFlank(segments, x, d.hip.y, seam);
+    if (flank <= d.hip.sink)
+      throw new Error(`limb_${side}${i}: no shell to root on at x = ${x}, y = ${d.hip.y}`);
     const out = [Math.sin(rake), 0, sgn * Math.cos(rake)];
     const from = ([px, py, pz], reach, lift) => [
       px + out[0] * reach,
       py + lift,
       pz + out[2] * reach,
     ];
-    const at = [x, hip.y, sgn * (flank - hip.sink)];
-    const kneeAt = from(at, femur.reach, femur.rise);
-    const ankle = from(kneeAt, tibia.reach, -tibia.drop);
-    return { side, i, hip: at, knee: kneeAt, ankle };
+    const at = [x, d.hip.y, sgn * (flank - d.hip.sink)];
+    const kneeAt = from(at, d.femur.reach, d.femur.rise);
+    // The hydrophone as it will be planted, so `to` can be read off its own
+    // foremost vertex: a cut cone's ring does not reach its radius dead ahead.
+    const spike = cone(rule, d.foot.r, d.foot.length).rotateX(Math.PI);
+    if (to !== undefined) {
+      spike.computeBoundingBox();
+      if (!(rake > 0))
+        throw new Error(`limb_${side}${i}: \`to\` lands a foot ahead, and its rake is ${rake}`);
+      d.tibia.reach = (to - spike.boundingBox.max.x - kneeAt[0]) / out[0];
+      if (!(d.tibia.reach > 0))
+        throw new Error(`limb_${side}${i}: the station ${to} is not ahead of its knee at ${kneeAt[0]}`);
+    }
+    const ankle = from(kneeAt, d.tibia.reach, -d.tibia.drop);
+    return { side, i, hip: at, knee: kneeAt, ankle, d, spike };
   });
-  refuseMirror(
-    'limb',
-    joints.map(({ side, i, hip: at }) => [`limb_${side}${i}`, ...at])
-  );
-  joints.forEach(({ side, i, hip: at, knee: kneeAt, ankle }) => {
+  if (!paired)
+    refuseMirror(
+      'limb',
+      joints.map(({ side, i, hip: at }) => [`limb_${side}${i}`, ...at])
+    );
+  joints.forEach(({ side, i, hip: at, knee: kneeAt, ankle, d, spike }) => {
     const name = `limb_${side}${i}`;
-    const hipS = [hip.r, hip.r, hip.r];
+    const hipS = [d.hip.r, d.hip.r, d.hip.r];
     add(root, `${name}_hip`, orb(rule, hipS), black, at, [0, 0, 0], hipS);
-    bone(root, `${name}_femur`, steel, femur.r, at, kneeAt, rule);
-    const kneeS = [knee.r, knee.r, knee.r];
+    bone(root, `${name}_femur`, steel, d.femur.r, at, kneeAt, rule);
+    const kneeS = [d.knee.r, d.knee.r, d.knee.r];
     add(root, `${name}_knee`, orb(rule, kneeS), black, kneeAt, [0, 0, 0], kneeS);
-    bone(root, `${name}_tibia`, steel, tibia.r, kneeAt, ankle, rule);
+    bone(root, `${name}_tibia`, steel, d.tibia.r, kneeAt, ankle, rule);
     // A cone's apex is +Y; a half turn about X plants it point-down, its
     // base ring on the ankle.
     add(
       root,
       `${name}_foot`,
-      cone(rule, foot.r, foot.length),
+      cone(rule, d.foot.r, d.foot.length),
       red,
-      [ankle[0], ankle[1] - foot.length / 2, ankle[2]],
+      [ankle[0], ankle[1] - d.foot.length / 2, ankle[2]],
       [Math.PI, 0, 0]
     );
   });
-  return joints;
+  return joints.map(({ spike, ...joint }) => joint);
 }
 
 /* --------------------------------------------------------------------------
