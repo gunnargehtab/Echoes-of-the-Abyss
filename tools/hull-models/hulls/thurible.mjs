@@ -132,7 +132,8 @@
  * nearest plan the Directorate Harvester at 0.735 (0.664 since #2027
  * redrew that hull, which leaves the Dredge, redrawn since too, the
  * nearest at 0.731), then the Succentor
- * (0.727), the Treble (0.725) and the Dredge (0.703 before its redraw),
+ * (0.727), the Treble (0.725, and 0.714 since #2027 redrew that hull)
+ * and the Dredge (0.703 before its redraw),
  * the Chorister at 0.703 since #2027 redrew it, the Verger at 0.69
  * and the Corvette at 0.49; the first plan of another navy the
  * Consortium's Caisson at 0.695, and the Commune's Thurible, which this

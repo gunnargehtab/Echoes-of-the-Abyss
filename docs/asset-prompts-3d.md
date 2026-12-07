@@ -1895,7 +1895,7 @@ bow as a Dredge's spines alternate: three to starboard and two to port,
 the starboard rank one longer. Each cradle is laid with its bow 30°
 outboard, so from above the five are ribs swept forward off a spine, and
 the count reads at 1 px/m. Each cradle is cut to the Treble that is not
-in it: a dark floor in the craft's own plan with a margin all round, and
+in it: a dark floor in the craft's body plan with a margin all round, and
 a steel coaming round it from the stern, open at the mouth. Past the
 mouth the floor runs on as a tongue between two launch mandibles, with a
 sill across the opening and two clasps standing open at the craft's
@@ -1921,14 +1921,18 @@ never leaves (SIG 8 idle, 14 cruise; a 12-damage gun at 320 m on a 2.2 s
 cycle; HYD 30; PR 4 like the hull that built it; 90 hull; 45 m/s; no
 price and no yard). The Chorister's cohort plan cut down to a craft:
 three overlapping tergites, the middle one widest, each with the
-Dredge's raised ridge, its carrier's deep armour. A short rostrum, and a
-telson closing a blunt transom. One small spine-gun off the centreline
-on the fore plate, two dorsal spines on alternate sides, and a steel
-clasp lug either side of the waist where a cradle's clasps close. No
-bladder dome, no limbs, no listening dome, no hatch: nothing a crew
-would need. Its plan is the cradle's, because the Succentor's berths
-are cut to this outline. Nearly black: two navigation marks, one on
-each side and never opposite, barely visible.
+Dredge's raised ridge, its carrier's deep armour. An antenna reaches
+ahead of the head either side of a needle of a rostrum, with open water
+between them: a bare feeler off each shoulder of the fore plate, laid
+dead ahead and ended blunt, the two a matched pair. A telson closes a
+blunt transom. One small spine-gun off the centreline on the fore plate,
+two dorsal spines on alternate sides, and a steel clasp lug either side
+of the waist where a cradle's clasps close. No bladder dome, no limbs,
+no listening dome, no hatch: nothing a crew would need. Its plan is the
+cradle's from the telson to the head, because the Succentor's berths
+are cut to that outline; aboard, the antennae lie inside the launch
+mandibles, their ends out past the tongue's edges. Nearly black: two
+navigation marks, one on each side and never opposite, barely visible.
 ```
 
 ```text

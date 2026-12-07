@@ -182,7 +182,8 @@
  * limbs a side, the four legs and the claw to port standing 7.8 to 9.9 m
  * clear, the four legs and the boom to starboard 8.3 to 12.65 m; nearest
  * plan the Succentor at 0.76 (0.761), then the Verger (0.750), the
- * Treble (0.739), the Thurible (0.731) and the Directorate Harvester
+ * Treble (0.739, and 0.740 since #2027 redrew that hull), the Thurible
+ * (0.731) and the Directorate Harvester
  * (0.717, and 0.671 since #2027 redrew that hull), and the first plan of
  * another navy the Consortium's Furnace
  * at 0.73 (0.729). The Treble's nearest was this hull at 0.81 and is the

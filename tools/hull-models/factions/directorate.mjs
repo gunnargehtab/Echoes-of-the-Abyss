@@ -62,9 +62,11 @@
  *              rim_spine_s0..1 / p0..2 · limb_s0..4 / p0..4 (_knee) ·
  *              photophore_rim_s0..7 / p0..5 — built (#840), with its craft;
  *              redrawn to the silhouette law (#2027)
- *   Treble     tergite_0..2 · tergite_ridge_0..2 · rostrum · telson · spine_gun ·
- *              spine_gun_mount · dorsal_spine_0..1 · clasp_lug_s/p ·
- *              photophore_s0 / p0 — whose body (`trebleBody`) both are cut from
+ *   Treble     tergite_0..2 · tergite_ridge_0..2 · rostrum · telson ·
+ *              antenna_s / antenna_p (_scape) · spine_gun · spine_gun_mount ·
+ *              dorsal_spine_0..1 · clasp_lug_s/p · photophore_s0 / p0 — whose
+ *              body (`trebleBody`) both are cut from; redrawn to the
+ *              silhouette law (#2027)
  *   Corvette   tergite_0..5 · tergite_ridge_0..5 · rostrum · rostrum_blade ·
  *              eye_p/s · antenna_p/s · claw_p / claw_s (_arm, _forearm, _tip_a,
  *              _tip_b) · limb_s0..3 / p0..3 · dart_p0..5 / s0..3 (+ _socket) ·
@@ -2191,9 +2193,10 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * and the bake measures boxes (kit.mjs `metreTrue`). Each antenna is its own
  * call at its own numbers, as each claw is, so one is the longer and
  * nothing here mirrors the other. The Chorister's two calls take one set
- * of numbers (#2027): its accent is its gun, and its antennae are the one
- * matched pair, both points on the bow. The path mirrors and the
- * five-sided section does not, so the two boxes differ by centimetres.
+ * of numbers (#2027), and so do the Treble's: each hull's accent is its
+ * gun, and its antennae are a matched pair, both points on the bow. The
+ * path mirrors and the five-sided section does not, so the two boxes
+ * differ by centimetres.
  * Returns `elbow`, `bend` and `tip` as
  * `[x, y, z]`, for a header that states where they are.
  *
@@ -5061,24 +5064,38 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  * leaves from, cut to the craft that fits it — and the craft's own body,
  * stated once here because two scripts build from it: the Treble is drawn
  * from it, and the Succentor's cradles are cut to it, so the one cannot be
- * re-proportioned without the other moving with it.
+ * re-proportioned without the other moving with it. The craft's antennae
+ * and its rostrum are not of the body (#2027): they are the Treble
+ * script's own, and no berth is cut to them.
  * ------------------------------------------------------------------------ */
 
 /**
  * The Treble's body: three tergites stern first as `tergites` takes them,
- * `[x, half-length, half-height, half-beam]`, the ridge they carry, and the
- * rostrum and telson that close it — metres, bow at +8 and stern at −8, the
- * 16 m of `hullLengthM`. The Dredge's ridge rather than the Chorister's
- * seam, because the craft is PR-4 like the hull that built it and wears the
- * deep armour its carrier's head and tail wear, drawn at a craft's `lift`:
- * the Dredge's half-metre is a quarter of this plate's height.
+ * `[x, half-length, half-height, half-beam]`, the ridge they carry, the
+ * telson that closes it and the tongue a berth runs out ahead of it —
+ * metres, bow at +8 and stern at −8, the 16 m of `hullLengthM`. The
+ * Dredge's ridge rather than the Chorister's seam, because the craft is
+ * PR-4 like the hull that built it and wears the deep armour its carrier's
+ * head and tail wear, drawn at a craft's `lift`: the Dredge's half-metre is
+ * a quarter of this plate's height.
  *
  * The widest plate is the middle one and the fore plate the shortest, so
- * the plan is a stubby lozenge with a point — "stubby for the Directorate",
+ * the body's plan is a stubby lozenge — "stubby for the Directorate",
  * which is what the hand-drawn outline this retires already said — and a
  * spine-gun off the centreline to port of the fore plate, `gun`, which the
  * plan below counts because its muzzle stands a hand outside the plate's
  * taper. `lugs` is the waist station where a cradle's clasps close.
+ *
+ * `tongue` is a cone on the keel, apex at the craft's bow, and no part of
+ * the craft: it is the taper a cradle's floor runs out on from the head to
+ * the bow (`bodyHalfBeam`, `cradles`). It was the craft's rostrum, drawn
+ * to these numbers until #2027 gave the Treble two antennae, whose points
+ * are the bow now, and a needle of a rostrum between them. The owner's
+ * call (#2027) left the berths as cut, so the cone keeps its numbers under
+ * the name of what it still shapes, and the Succentor's file did not move.
+ * The needle and the antennae are in `hulls/treble.mjs`; a seated craft's
+ * antennae stand, at their ends, out past the tongue's edges, inside the
+ * launch mandibles.
  */
 export const trebleBody = {
   segments: [
@@ -5087,7 +5104,7 @@ export const trebleBody = {
     [3.4, 2.8, 1.9, 2.8],
   ],
   ridge: { at: -0.75, size: [0.25, 1.1, 0.92], lift: 0.15 },
-  rostrum: { tip: 8, r: 1.3, length: 5 },
+  tongue: { tip: 8, r: 1.3, length: 5 },
   telson: { tip: -8, r: 1.1, length: 3 },
   gun: { x: 3.9, z: -0.8, r: [0.3, 0.22], length: 4.4 },
   lugs: { x: 0, z: 3.3, size: [1.4, 0.8, 0.7] },
@@ -5095,7 +5112,7 @@ export const trebleBody = {
 
 /**
  * A body's half-beam at station `x` in plan: the widest of its plates, its
- * ridges, its rostrum and telson cones and its gun there, or 0 where
+ * ridges, its tongue and telson cones and its gun there, or 0 where
  * nothing is. The plates are taken at their full scale — a low-facet orb
  * reaches a little less, so the figure errs outboard, which is the side a
  * berth cut to it should err on. Port and starboard are one figure: the
@@ -5103,7 +5120,7 @@ export const trebleBody = {
  * craft whichever way round it is laid in.
  */
 export function bodyHalfBeam(body, x) {
-  const { segments, ridge, rostrum: ro, telson: te, gun } = body;
+  const { segments, ridge, tongue: ro, telson: te, gun } = body;
   const cap = (u, s) => (Math.abs(u) < 1 ? s * Math.sqrt(1 - u * u) : 0);
   let h = 0;
   for (const [cx, sx, , sz] of segments) {
@@ -5132,7 +5149,7 @@ export function bodyHalfBeam(body, x) {
  * to its notches; at `smooth` 0 it is the plain offset.
  */
 export function bodyEnvelope(body, grow = 0, smooth = 0) {
-  const bow = body.rostrum.tip;
+  const bow = body.tongue.tip;
   const stern = body.telson.tip;
   const g = grow + smooth;
   const fine = 0.1;
@@ -5152,13 +5169,13 @@ export function bodyEnvelope(body, grow = 0, smooth = 0) {
  * A body's plan as a closed `[x, z]` polygon for the kit's `plan`, off
  * `bodyEnvelope` at `grow` and `smooth`: the transom `grow` astern of the
  * telson's base ring, the starboard side forward at `step`, the bow point
- * `grow` ahead of the rostrum's, and the port side aft. `to` cuts it
+ * `grow` ahead of the tongue's, and the port side aft. `to` cuts it
  * square at a station short of the bow — the cradle's coaming stops at its
  * mouth — and `side` returns one side only, stern first, for a builder
  * stitching two contours into one outline.
  */
 export function bodyPlan(body, grow = 0, { step = 1, to, side, smooth = 0 } = {}) {
-  const bow = body.rostrum.tip + grow;
+  const bow = body.tongue.tip + grow;
   const stern = body.telson.tip - grow;
   const end = to ?? bow;
   const hb = bodyEnvelope(body, grow, smooth);
@@ -5237,11 +5254,11 @@ function inside([x, z], poly) {
  * view's 55° sees a wall and never a gap. A berth that overhangs the shell
  * anywhere is refused.
  *
- * In the frame, seven parts: three, and two pairs. A `_floor`, the craft's
+ * In the frame, seven parts: three, and two pairs. A `_floor`, the body's
  * plan grown `clearance` all round and closed over its notches by `smooth`
  * (`bodyPlan`, `bodyEnvelope`), in `black` — the dark the chart sees,
  * shaped like the craft that is not in it, and running out ahead of the
- * mouth as a tongue to the rostrum's point. A `_coaming`, a
+ * mouth as a tongue to the craft's bow (`craft.tongue`). A `_coaming`, a
  * steel U of `coaming.w` round the floor from the mouth aft, standing
  * `coaming.proud` above it and open at the mouth, `mouth` metres forward
  * of the craft's origin — the Slipway's slip, open at the end a hull
