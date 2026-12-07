@@ -130,9 +130,9 @@
  * rises from the stern to x = +3 and only falls from there to the bow:
  * no station of 200 reverses by a centimetre. The nearest of another
  * navy's is the Knights' Harvester at 0.642, then the Directorate's
- * Chorister at 0.637: 0.105 under the Verger. What the measure asks of
- * the shape is in pelagia.mjs, over the builders: a stalk under 1.5 m
- * here (3 % of the length).
+ * Chorister at 0.637 (0.586 since #2027 redrew it): 0.105 under the
+ * Verger. What the measure asks of the shape is in pelagia.mjs, over the
+ * builders: a stalk under 1.5 m here (3 % of the length).
  *
  * THE DRIFTER'S FIELDED SIBLING. The Verger's is a dormant variant,
  * which nothing loads (docs/models-plan.md §3.4). Of the plans a player

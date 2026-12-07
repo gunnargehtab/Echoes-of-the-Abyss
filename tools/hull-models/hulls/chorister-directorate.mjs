@@ -1,111 +1,278 @@
 /**
  * The Chorister, the Directorate's own — 50 m (docs/units.md; the Chorister
- * block of docs/asset-prompts-3d.md Block 3, which pairs the kind with the
- * Directorate and calls this "the Directorate's own plan"; the other three
- * navies field the same plan in their own shape language, and this model
- * is the kind's canonical one).
+ * block of docs/asset-prompts-3d.md Block 3, read with the Directorate
+ * FACTION block and docs/factions.md "Silhouette law"). The block pairs
+ * the kind with the Directorate; the other three navies field the kind in
+ * their own shape language, and this model is the kind's canonical one.
  *
  * "The cohort hull, 50 m — the shortest and cheapest hull in the roster,
  * grown chitin over a pressure bladder (SIG 16 idle, 24 cruise). Three
  * overlapping segments with the bladder showing through the middle one as
  * a paler dome, a rostrum, a telson, folded walking limbs, one small
- * dorsal spine-gun off the centreline. Dim: a short row of photophores
- * along one flank and one on the other, in a pattern that repeats on
- * neither side." Three tergites, violet, red and violet, each with its
- * dark seam sunk under the plate ahead; the bladder dome off the
- * centreline on the middle one; a rostrum and a telson, two tail spines
- * splayed off it; three dorsal spines alternating
- * sides; six walking limbs in two matched ranks, tapered and folded 0.45;
- * the spine-gun and its mount, to port; and five photophores — four along
- * the starboard flank and one to port — which are the whole resting light
- * of a hull that idles at SIG 16.
+ * dorsal spine-gun off the centreline. An antenna reaches ahead of the
+ * head either side of the rostrum, with open water between them: a bare
+ * feeler off each shoulder of the head plate, the two a matched pair. Dim:
+ * a short row of photophores along one flank and one on the other, in a
+ * pattern that repeats on neither side."
  *
- * A port of the approved export
- * (docs/concept-art/models/chorister-directorate.glb at 3e15409), part for
- * part in its order, every number the export's own. Every part comes from
- * the hull vocabulary at the top of `factions/directorate.mjs` — the
- * Dredge's and the Precentor's builders, with `bladderDome` and `spineGun`,
- * written for this hull and run here for the first time (`spineGun` needed
- * the file's taper and its mount's own station; `bladderDome` reproduces
- * the file as written). Its five materials are the Dredge-era `ink` names
- * at the Dredge's values exactly, so nothing is added.
+ * Accent: the spine-gun, `spine_gun` — one barrel on the head plate, to port of the keel, with no partner to starboard.
  *
- * THE FILE IS X-LONG: an r169 export of the early pass that drew the
- * Dredge and the Precentor, bow on +x with the hull axis at y = 0, 59 units
- * long for a 50 m hull. So nothing here is yawed — every part is placed
- * with kit `add`, through the builders, in the export's own frame, as
- * hulls/dredge.mjs is — and `metreTrue` does what it does for the Z-long
- * kinds (hulls/light-scout-pelagia.mjs): scales the root to 50 m and
- * centres the length, which on this file runs from the telson's base at
- * −29 to the rostrum's point at 30, half a unit off centre. `DRAWN` is
- * that 59 as intake measures it, the parts' boxes; nothing overhangs
- * either end. `DATUM` is 0.
+ * Redrawn (#2027, a hull of #2023's rollout). The model before it was a
+ * port of the approved export, part for part (#649): bow on +x, 59 units
+ * drawn for 50 m, three plates behind a rostrum 4.2 m across whose point
+ * was the bow, and nothing else ahead of the head. The law's measure read
+ * that as a mirror of 0.98, four waists of 16, 27, 13 and 18 %, no reach
+ * and no accent, with the Acolyte the nearest plan at 0.81. The block was
+ * amended to the law first, by one sentence, the antennae, and this file
+ * answers the amended block. The body is the model before's, and "WHAT
+ * THE BLOCK DOES NOT SAY" lists what of it moved.
  *
- * THE SIDES (#642): the file names its sides the way the Dredge's and the
- * Precentor's exports did, with +z as port, and +z is starboard. So the
- * names are turned round here exactly as #642 turned the eleven
- * `bothSides` hulls' — every buffer stays in the file's order and only
- * the names change: the tail spine, the three limbs and the four
- * photophores the file has at +z as `_p` are written `_s`, and the one
- * tail spine, three limbs and one photophore at −z as `_p`. Nothing is
- * mirrored to make a name true; `diff.mjs` lists exactly those pairs as
- * moved, swapping z, and beyond them only the port limbs (#645) and the
- * five photophores (#907), both below. Under the settled convention the
- * hull reads with its four-lamp row to starboard and its spine-gun to
- * port — its block names neither side, so it does not read against it.
+ * Metre-true at 50 m along +X, drawn in metres with the hull axis at
+ * y = 0: the two antennae's points are the bow at +25 and the telson's
+ * base ring the stern at −25, 18.4 m across the tips of the limbs and
+ * 12.8 m from the underside of the middle plate to the tip of the middle
+ * dorsal spine. 31 parts, 1,662 triangles, five materials: `chitin_violet`,
+ * `trench_black`, `chitin_red`, `weld_steel` and `biolight_crimson`, the
+ * five the model before had.
  *
- * ONE DEPARTURE (#645): the port limbs' taper. The export ran its port
- * rank root-outboard — the starboard rank turned over, not mirrored,
- * against the module's own rule for `limbs` — and the port kept it. The
- * builder mirrors since #645, so `limb_p0..2` are the three parts
- * `diff.mjs` lists against the file beyond the relabel: the same lines in
- * plan, 0.15 m of taper the other way along them.
+ * WHAT IT IS, from the bow:
  *
- * THE LAMPS THAT FLOATED (#907, from #894's resting measure). Three of
- * the five photophores stood off the shell — `photophore_p0` 0.49 m,
- * `_s1` 0.5, `_s3` 0.35 — laid flat at stations read off the ideal
- * ellipsoids where the plates were 12 × 6 orbs. The rank rests on the
- * shell now: every mark dropped from its station onto the facet under it,
- * its underside on the facet and tilted with it (`photophores` `rest`,
- * kit.mjs `seat`), so `_s0` and `_s2`, which rested by a corner, lie flat
- * on their facets too. `diff.mjs` lists the five — `_p0` at 2.4 m, `_s1`
- * 1.5, `_s3` 1.2, `_s2` 0.6, `_s0` 0.5 — and the audit names none as
- * floating or hidden: 0.69 to 1.0 m² each from above.
+ * - **Two antennae**, `antenna_s` and `antenna_p`, a matched pair: two
+ *   calls at one set of numbers (`antenna`). Each is a steel scape rooted
+ *   in the head plate's shoulder at (+15, ±3.9), 1 m above the axis, 3.6 m
+ *   long, splayed 0.55 rad outboard and rising 0.6 m to an elbow at
+ *   (+18.1, ±5.8); and a black whip from the elbow, 2.4 m at 0.1 rad
+ *   outboard to a bend at (+20.5, ±6.0) and from the bend dead ahead and
+ *   level to its point at +25.0, the bow. The head's nose is at +19.0, so
+ *   each stands 6.0 m ahead of it. The scape is drawn on radii of 0.72 to
+ *   0.64 m and is 1.33 m across from above as cut; the whip on 0.64, 0.56
+ *   and 0.3 m, 1.19 m across at the elbow, 1.04 m at the bend and 0.54 m
+ *   at the point. From the bends forward the two whips' axes are 12.0 m
+ *   apart, and on the baked map the pair are 10.75 m apart where they are
+ *   nearest ahead of the nose, at x = +19.6, with nothing between them but
+ *   the rostrum. The port antenna is the starboard one's path mirrored;
+ *   the five-sided section is not turned over with it, so the whips'
+ *   boxes sit 0.08 m apart across and 0.04 m in height from a mirrored
+ *   pair's, and the scapes' 0.05 m and 0.03 m; the boxes' sizes agree to
+ *   0.005 m. Each scape meets the head plate, its seam and its own whip,
+ *   and each whip its scape and nothing else (`contacts.mjs`). A scape's
+ *   axis runs inside the seam from x = +16.2 to +16.8, 0.12 m under its
+ *   surface at +16.5: rooted in it, with its top and outboard edge clear.
+ * - **A rostrum on the keel**, red: a five-sided point 6 m long and 1.63 m
+ *   across from above at its base, which is 3.0 m inside the head's nose,
+ *   and 0.81 m across where it leaves the nose; its point is at +22.0,
+ *   3.0 m ahead of the nose and 3.0 m short of the bow.
+ * - **Three tergites**, `tergite_0..2`, numbered from the bow as the model
+ *   before numbered them, violet, red and violet: orbs 13.4, 15.0 and
+ *   13.4 m long, 12.3, 14.8 and 12.3 m across and 7.1, 9.5 and 7.1 m deep
+ *   as cut, from x = +4.3 to +17.7, −8.8 to +6.2 and −21.1 to −7.7. The
+ *   head lies 1.9 m over the middle plate as cut, and the middle plate
+ *   1.1 m over the last.
+ * - **Three seams**, `tergite_seam_0..2`, black: an orb at 0.85 of each
+ *   plate's half-length forward of its centre, 4.0, 4.5 and 4.0 m long,
+ *   11.1, 13.3 and 11.1 m across and 6.8, 9.0 and 6.8 m deep as cut, so
+ *   each is inside its plate's depth and 0.6 to 0.75 m inside its beam a
+ *   side. The head's seam is the nose, from +15.0 to +19.0. The other two
+ *   lie across the joins, from +3.15 to +7.7 and from −10.4 to −6.4.
+ * - **The bladder dome**, `bladder_dome`, violet on the red middle plate:
+ *   8.2 m long and 9.0 m across as cut, centred at (−2.05, +0.68), 0.85 m
+ *   aft of the plate's centre and to starboard of the keel, its top 5.6 m
+ *   above the axis and 1.0 m over the plate under its centre.
+ * - **The spine-gun**, `spine_gun`, steel, the accent: one five-sided
+ *   barrel 7.63 m long from x = +11.0 to +18.6, its axis 1.86 m to port of
+ *   the keel and 3.05 m above the hull's, on radii of 0.59 m at the breech
+ *   to 0.42 m at the muzzle, 1.07 m across from above at the breech as
+ *   cut. The muzzle is 0.4 m short of the head's nose. Its mount,
+ *   `spine_gun_mount`, black: a block 2.03 m long, 1.69 m across and
+ *   1.36 m tall at the head plate's centre, x = +11.1. The barrel touches
+ *   the head plate, its seam and the mount.
+ * - **Three dorsal spines**, `dorsal_spine_0..2`, black, five-sided and
+ *   raked 0.3 rad forward, each centred 1.65 m aft of its plate's centre,
+ *   alternating sides: 3.4 m long at (+9.45, −1.69) on the head, 4.2 m at
+ *   (−2.85, +2.12) on the middle plate, where it also meets the dome, and
+ *   3.4 m at (−15.95, −1.69) on the last. Their tips are 6.45, 8.05 and
+ *   6.45 m above the axis; the middle one's is the top of the hull.
+ * - **Three limbs a side**, `limb_s0..2` and `limb_p0..2`, steel, paired
+ *   across the keel and numbered from the stern, one pair to a plate,
+ *   centred at x = −11.05, −1.2 and +8.65 (`limbs`). Each is a five-sided
+ *   spar 5.08 m long on radii of 0.51 to 0.38 m, 0.97 m across from above
+ *   as cut, its axis 1.02 m under the hull's, laid athwartships and swept
+ *   0.45 rad forward: from 4.3 m off the keel at the root to 9.2 m at the
+ *   tip. The tips stand 3.05 m outboard of the head and last plates as cut
+ *   and 1.8 m outboard of the middle one. Each touches its own plate and
+ *   nothing else.
+ * - **The telson**, `telson`, violet: a five-sided cone, its base ring the
+ *   stern at −25, 3.4 m across from above, its apex 5.08 m forward inside
+ *   the last plate; 3.9 m of it stands astern of that plate. Two black
+ *   tail spines, `tail_spine_s` and `tail_spine_p`, 4.24 m long, lie
+ *   either side of it from x = −22.2 to −18.15, 2.1 to 4.3 m off the
+ *   keel, base aft and point forward, splayed 0.4 rad.
+ * - **Five photophore marks**, below.
  *
- * FACETS (#919). The Listening's rule is one facet edge of 2 m on the odd
- * lattice, five to fifteen (docs/asset-prompts-3d.md Block 2c; directorate.mjs
- * `cut`), asked at the export's scale (×0.847) and settled on each part as
- * pressed, and the pass re-cut what was off it: the three plates and their
- * seams fifteen round and seven down at 5.6–7.9 m, where they were twelve
- * by six and ten by six; the bladder dome fifteen by seven at 4.5 m for
- * twelve by six; the rostrum seven at 2.2 m for six; the telson, the gun
- * and the six limbs five for six. The dorsal and tail spines keep their
- * five. 27 parts and 1,094 triangles become 27 and 1,546; the five marks
- * show 4.6 m² for 4.3, and the sweep's exact-zero test (#746) reads one
- * resting mark as touching nothing at 0.000 m, lying on its facet as
- * before. No ring is off the rule.
+ * THE PLAN, as `node tools/hull-models/plans.mjs chorister` read the baked
+ * map on 7 December 2026: mirror 0.97 (0.975); fill 0.54; five waists of
+ * 20, 28, 15, 20 and 20 %, stern to bow, at x = −9.6, −7.1, +3.9, +7.1 and
+ * +15.1; forked reach 12 % (11.5), the map forked from x = +19.25 to the
+ * bow; no limb counted either side; nearest plan the Directorate's
+ * Acolyte at 0.75 (0.750), then the Thurible (0.703), the Succentor
+ * (0.700) and the Lure (0.692), and the first plan of another navy the
+ * Knights' Harvester at 0.73 (0.734), then the Consortium's Caisson
+ * (0.719) and Gantry (0.718). Seven things the measure asks of the shape
+ * or says of its neighbours, which a later edit can break without any
+ * part looking wrong:
+ *
+ * - **A part 1.5 m thick or more (3 % of the length) is read as body.**
+ *   The scapes are 1.33 m across, the whips 1.19 m and under, the limbs
+ *   0.97 m and the rostrum 0.81 m where it leaves the nose, so the keel
+ *   between the antennae reads as open water and each limb as a limb. The
+ *   model before carried a rostrum 4.2 m across, which read as body to
+ *   within 1.75 m of the bow: no fork. Where a scape lies along the head's
+ *   seam the measure reads the two as one body, 12.25 m across at
+ *   x = +17.4, and that is the foremost bulge it counts the reach ahead
+ *   of.
+ * - **The reach is counted ahead of the body's nose**, which the measure
+ *   reads at +19.25: the seam's nose at +19.0 and 0.25 m of the rostrum's
+ *   root. It reads 5.75 m against the band's 5: a head a metre longer
+ *   breaks it.
+ * - **A notch counts from a tenth of the widest body beam**, 15.5 m on the
+ *   map: 1.55 m. Each of the two joins reads twice, aft and forward of
+ *   the widest beam of the seam that lies across it: 2.25 and 3.5 m deep
+ *   at the after join and 2.0 and 2.5 m at the forward one. The fifth, at
+ *   +15.1, is no join and not the shell's: it is 2.5 m deep, between the
+ *   head plate's widest beam and the seam with the scapes fused to it by
+ *   the measure's opening. The seam alone is 11.0 to 11.1 m across there,
+ *   a notch of 1.25 m, which does not count. The band rests on the four
+ *   at the joins. The model before read those four, at 1.75, 3.25, 1.75
+ *   and 2.25 m.
+ * - **The limbs are not counted, and need not be.** The band binds a hull
+ *   over 50 m. They read 3.6 m clear at the after pair, 3.25 m at the
+ *   forward pair and 1.7 to 1.75 m at the middle pair, under the 4 m at
+ *   which a limb counts; the model before's read 3.6, 3.25 and 1.8 to
+ *   2.0 m. Each antenna reads as one stripped piece 6.8 m clear, and its
+ *   centre is ahead of the body's nose, so it is reach and no limb.
+ * - **The nearest plan is a Directorate hull by 0.016**, 0.750 against
+ *   0.734. The model before read the same two at 0.810 and 0.780.
+ * - **The Acolyte's nearest plan is no longer this hull.** It was, at
+ *   0.8104 against the Consortium's Acolyte at 0.8100, a lead of 0.0004
+ *   that rested on the model before. The Acolyte reads this hull at 0.750,
+ *   so its nearest is the Consortium's variant, a dormant one
+ *   (docs/models-plan.md §3.4). A draft with antennae 0.57 m across and
+ *   under and the nose only 0.55 m further aft read 10 % of reach and the
+ *   Acolyte at 0.780, the slimmest reach in band that was tried and
+ *   0.03 short of that lead.
+ * - **The Lure's nearest plan is this hull**, at 0.692, where it was the
+ *   Abyssal Submersible at 0.689; the Lure's lead over the Consortium's
+ *   Gantry is 0.014 for 0.011.
+ *
+ * WHAT THE BLOCK DOES NOT SAY — decided here:
+ *
+ * - **Whose point is the bow**: the antennae's, both of them, at +25. The
+ *   rostrum ends 3 m short of it.
+ * - **Where the reach came from.** The hull is 50 m with the antennae in
+ *   it, so the body is 44.0 m from the stern to the head's nose where it
+ *   was 45.5 m. Each plate is 0.25 m shorter in half-length, 13.4 and
+ *   15.0 m long as cut for 13.9 and 15.5, and stands 0.968 as far from the
+ *   stern, the last 0.971. Every beam and height is the model before's,
+ *   to the centimetre. The telson is where it was and the size it was;
+ *   the dome, the spines, the limbs, the gun and the lamps are the size
+ *   they were, each moved with its plate. A draft that kept the plates'
+ *   lengths and moved the three 1.5 m aft left 2.5 m of telson astern of
+ *   the last plate for 4.0 m, and read the Consortium's Gantry as the
+ *   nearest plan, 0.753 against the Acolyte's 0.750.
+ * - **The rostrum is slender**: five-sided and 1.63 m across at its base,
+ *   where the model before drew a seven-sided cone 4.2 m across. The
+ *   measure reads a rostrum as one only under 1.5 m where it stands clear.
+ * - **Antennae, bare, and not claws.** The law allows either reach. The
+ *   owner's call (#2027): the cohort hull is a listener first, HYD 75
+ *   (docs/units.md), and the law calls the antennae "the Listening made
+ *   visible".
+ * - **A matched pair**, the owner's call too: the hull's one odd part is
+ *   the gun, so the antennae take one set of numbers. The Verger's and
+ *   the Succentor's each differ a side.
+ * - **Wide-set.** The whips' axes are 12.0 m apart on a head 12.3 m
+ *   across as cut, as the Succentor's stand 30.2 m apart on a head of
+ *   33.0 m; the Verger's whips are 18.0 m apart where they are nearest,
+ *   on a head of 23.3 m.
+ * - **Rooted in the shoulder.** At (+15, ±3.9) the head plate's top is
+ *   1.72 m above the axis. The scape's root is drawn on a radius of 0.72 m
+ *   about a point 1 m above the axis, so it starts in the shell and comes
+ *   out of it as the plate falls away toward the seam.
+ * - **How stout.** As stout as the measure still strips, 1.33 m at the
+ *   scape against the 1.5 m at which a part is body, because at the
+ *   chart's floor of half a pixel a metre a part this thin is under a
+ *   pixel (docs/factions.md, "The test"). Averaged to that floor the
+ *   baked map shows each whip as three pixels ahead of the head, 0.61,
+ *   0.44 and 0.38 of a pixel's ink to port and 0.56, 0.50 and 0.33 to
+ *   starboard, five pixels of water between the two and the rostrum 0.30
+ *   of one pixel on the keel.
+ * - **The gun ends behind the nose**, 0.4 m short of it where the model
+ *   before's ended 0.13 m short, so nothing stands ahead of the head but
+ *   the antennae and the rostrum.
+ * - **The limbs stay folded**, the owner's call: three a side, as the
+ *   block says and the model before had them.
+ *
+ * THE LIGHT. The resting band is 16–35, "dim accent-colour running lights
+ * along the hull line", and the block's "a short row of photophores along
+ * one flank and one on the other": five marks, pads 0.93 m square and
+ * 0.34 m thick, the size they were. Four lie down the starboard flank,
+ * centred at x = −12.7, −5.4, +2.1 and +9.4, 4.8, 5.5, 4.7 and 5.5 m off
+ * the keel, and one to port at x = +3.8, 5.35 m off. Each is dropped from
+ * its station onto the plate under it, its underside on the facet and
+ * tilted with it (`photophores` `rest`, #907). The port mark is 1.7 m
+ * along the hull from the nearest starboard one.
+ *
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 4.4 m²
+ * facing up, none hidden and none floating: 0.94, 0.81, 1.00 and 0.88 m²
+ * down the starboard row from the stern and 0.81 m² to port. The bake at
+ * E(16) = 1.41 read raw E = 6.19 and dimmed it ×0.229
+ * (`tools/hull-maps/models.mjs`, sig 16), and intake read 5.34 at its
+ * 2 px/m. The model before read 4.6 m², 6.17, ×0.229 and 5.61, baked the
+ * same day: no lamp was retuned.
+ *
+ * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
+ * (kit.mjs `bothSides`, #642). `antenna_p`, `limb_p*`, `tail_spine_p` and
+ * `photophore_p0` are at −z, and so are `spine_gun`, its mount and the
+ * first and last dorsal spines.
+ *
+ * FACETS (#919). One facet edge of 2 m on odd counts, five to fifteen
+ * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`), asked in
+ * metres and settled on each part as placed: the three plates, their
+ * seams and the bladder dome fifteen round and seven down; the rostrum,
+ * the telson, the gun, the limbs, the antennae and every spine five.
+ * `node tools/hull-models/facets.mjs directorate --parts` names no ring of
+ * this hull, and the hull's unlit panels read a median edge of 1.9 m over
+ * 26, inside the navy's 1 to 3 m. The hull carries 28 rings, as the model
+ * before did: the measure reads an antenna, a five-sided run, as no ring.
+ *
+ * `spineGun`'s `mount.size` was written for this redraw (directorate.mjs),
+ * since the mount's block was typed in the export's units; every other
+ * builder is the older hulls' own.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
 
 const L = 50;
-const DRAWN = 59;
-const DATUM = 0;
-// The Listening's facet rule, asked at the export's scale (directorate.mjs `cut`, #919).
-const cut = directorate.cut(L / DRAWN);
+const BOW = L / 2;
+const STERN = -L / 2;
+// The Listening's facet rule for a hull drawn in metres (directorate.mjs `cut`, #919).
+const cut = directorate.cut();
 
 /**
- * The three tergites, bow first as the export numbers them:
- * `[x, half-length, half-height, half-beam]`, the scales its orbs are drawn
- * at — and, to within the few percent a fifteen-by-seven orb falls short
- * of its scale across the beam (hulls/precentor.mjs), their extents too. The
- * seam under each is the module's default, which was read off this file.
+ * The three tergites, bow first as the model before numbered them:
+ * `[x, half-length, half-height, half-beam]`, the scales the orbs are drawn
+ * at. The half-heights and half-beams are the model before's in metres;
+ * the half-lengths are 0.25 m under it and the stations 0.968 as far from
+ * the stern, the last 0.971, which is where the reach came from (the header, "WHAT THE
+ * BLOCK DOES NOT SAY"). The seam under each is the module's default. The
+ * stations are what the measure's waists, reach and nearest plan rest on
+ * (the header, "THE PLAN").
  */
 const SEGMENTS = [
-  [15, 8.5, 4.2, 7.5],
-  [0, 9.5, 5.6, 9],
-  [-16, 8.5, 4.2, 7.5],
+  [11.1, 6.95, 3.56, 6.36],
+  [-1.2, 7.8, 4.75, 7.63],
+  [-14.3, 6.95, 3.56, 6.36],
 ];
+const [HEAD, MID, TAIL] = SEGMENTS.map(([x]) => x);
 
 const violet = directorate.ink.chitinViolet();
 const red = directorate.ink.chitinRed();
@@ -118,77 +285,101 @@ root.name = 'directorate_chorister';
 
 // The body: three overlapping plates with a seam each, violet, red, violet
 // from the bow, and the bladder showing through the middle one as a paler
-// dome set 1 aft and 0.8 to starboard of the centreline.
+// dome, 0.85 m aft of the plate's centre and 0.68 m to starboard of the keel.
 directorate.tergites(root, { violet, red, black }, { segments: SEGMENTS, cut });
-directorate.bladderDome(root, violet, { x: -1, y: 3.4, z: 0.8, r: 5, cut });
+directorate.bladderDome(root, violet, { x: MID - 0.85, y: 2.88, z: 0.68, r: 4.24, cut });
 
-// The rostrum, its point at 30; the telson, its base ring at −29 and its
-// point buried forward in the last plate; and the two tail spines off it,
-// base aft and point forward, splayed 0.4 off the keel 3.5 out.
-directorate.rostrum(root, red, { tip: 30, r: 2.6, length: 8, cut });
+// A slender rostrum on the keel, between the antennae, its base inside the
+// head. Under 1.5 m across (3 % of the length) where it leaves the head, or
+// the measure reads it as body and the reach as unforked. The telson's base
+// ring is the stern at −25, its apex buried forward in the last plate, and
+// the two tail spines lie off it, base aft and point forward.
+directorate.rostrum(root, red, { tip: 22, r: 0.9, length: 6, cut });
 directorate.telson(
   root,
   { violet, black },
   {
-    tip: -29,
-    r: 2.2,
-    length: 6,
-    tailSpines: { x: -23, y: 1, z: 3.5, r: 0.6, length: 5, splay: 0.4 },
+    tip: STERN,
+    r: 1.86,
+    length: 5.08,
+    tailSpines: { x: TAIL - 5.8, y: 0.85, z: 2.97, r: 0.51, length: 4.24, splay: 0.4 },
     cut,
   }
 );
 
-// Three dorsal spines, the middle one the tallest, alternating sides —
-// 2 to port, 2.5 to starboard, 2 to port — raked 0.3 forward and cut
-// five-sided.
+// The antennae (`antenna`): a matched pair, one call a side at the same
+// numbers, since the accent is the spine-gun and not one of these. Both
+// points are the bow. Every radius is under 0.75 m, so each run is under
+// 1.5 m across from above and the measure strips it as a limb, not body.
+const ANTENNA = {
+  shoulder: [15, 1, 3.9],
+  scape: { r: [0.72, 0.64], length: 3.6, splay: 0.55, rise: 0.6 },
+  whip: { r: [0.64, 0.56, 0.3], length: 2.4, splay: 0.1, to: BOW },
+};
+for (const side of ['s', 'p'])
+  directorate.antenna(root, { scape: steel, whip: black }, { side, ...ANTENNA });
+
+// Three dorsal spines, the middle one the tallest, alternating sides, each
+// 1.65 m aft of its plate's centre, raked 0.3 forward and cut five-sided.
 directorate.dorsalSpines(root, black, {
   spines: [
-    [13, 5.7, -2, 4],
-    [-2, 7.1, 2.5, 5],
-    [-18, 5.7, -2, 4],
+    [HEAD - 1.65, 4.83, -1.69, 3.39],
+    [MID - 1.65, 6.02, 2.12, 4.24],
+    [TAIL - 1.65, 4.83, -1.69, 3.39],
   ],
-  r: 0.7,
+  r: 0.59,
   rake: -0.3,
 });
 
-// The walking limbs: two matched ranks of three at 8 off the keel, 6 long,
-// tapering 0.6 to 0.45, folded 0.45 — the one place the navy allows a pair.
-// The port rank mirrors the starboard one since #645; the export ran its
-// taper backwards (the header says so).
+// The walking limbs, folded: two matched ranks of three, one pair to a
+// plate, tapered and folded 0.45 — the one place the navy allows a pair.
+// Under 4 m clear of the body on purpose: the limb band binds hulls over
+// 50 m, and these are ticks at the chart's floor, as they were.
 directorate.limbs(root, steel, {
-  xs: [-12, 0, 12],
-  y: -1.2,
-  z: 8,
-  r: [0.6, 0.45],
-  length: 6,
+  xs: [TAIL + 3.25, MID, HEAD - 2.45],
+  y: -1.02,
+  z: 6.78,
+  r: [0.51, 0.38],
+  length: 5.08,
   fold: 0.45,
   cut,
 });
 
-// "One small dorsal spine-gun off the centreline": 2.2 to port, tapering
-// 0.7 to 0.5 toward the muzzle, on a mount at 15 — half a unit further aft
-// than the module's rule, which is where the file has it.
+// "One small dorsal spine-gun off the centreline", the accent: to port,
+// with no partner, on a mount at the head plate's centre. Its muzzle stops
+// short of the head's nose, so nothing but the antennae and the rostrum
+// stands ahead of the head.
 directorate.spineGun(
   root,
   { steel, black },
-  { x: 20, y: 3.6, z: -2.2, r: [0.7, 0.5], length: 9, mount: { x: 15 }, cut }
+  {
+    x: 14.8,
+    y: 3.05,
+    z: -1.86,
+    r: [0.59, 0.42],
+    length: 7.63,
+    mount: { x: HEAD, size: [2.03, 1.36, 1.69] },
+    cut,
+  }
 );
 
 // "A short row of photophores along one flank and one on the other": four
-// down the starboard flank at 5.5 and 6.3 turn about, and one to port at
-// 6.2 — in the file's order, the row first, each dropped onto its plate
-// (`rest`, #907; the header). `photophores` refuses a mirrored pair; this
-// four-to-one is not one.
+// down the starboard flank and one to port, each dropped onto its plate
+// (`rest`, #907). `photophores` refuses a mirrored pair; this four-to-one
+// is not one. The pads are the size they were, so no lamp is retuned.
 directorate.photophores(root, crimson, {
   spots: [
-    ['photophore_s0', -14, 3, 5.5],
-    ['photophore_s1', -5, 4, 6.3],
-    ['photophore_s2', 4, 4, 5.5],
-    ['photophore_s3', 13, 3, 6.3],
-    ['photophore_p0', 6, 3.6, -6.2],
+    ['photophore_s0', TAIL + 1.6, 2.54, 4.66],
+    ['photophore_s1', MID - 4.1, 3.39, 5.34],
+    ['photophore_s2', MID + 3.25, 3.39, 4.66],
+    ['photophore_s3', HEAD - 1.65, 2.54, 5.34],
+    ['photophore_p0', MID + 4.9, 3.05, -5.25],
   ],
+  size: 0.93,
+  h: 0.34,
   rest: [0, 1, 2].flatMap((i) => [`tergite_${i}`, `tergite_seam_${i}`]),
 });
 
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+// Built in metres from the start; this guards the length and centres it.
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'chorister-directorate.glb');
