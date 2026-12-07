@@ -504,7 +504,9 @@ centreline, and the measure takes it from the model.
 - **Body waists** strips parts thinner than 3 % of the length and leaves out the fore and
   aft 15 % of it, the head and the tail stock. It then counts the notches in the body's
   full beam at least 10 % of the widest beam deep. A notch's depth is read as a share of
-  the smaller bulge either side of it.
+  the smaller bulge either side of it. The strip has a lower limit at the baked map's 4 px
+  a metre: it strips nothing until its disc is a pixel in radius, 0.5 m across, which is
+  3 % of 16⅔ m. On a shorter hull, the 16 m Treble and the 14 m Runner, nothing is stripped.
 - **Forked reach** is the length of bow, ahead of the body's foremost bulge, over which
   the plan crosses its centreline as two separate runs with water between them, over the
   length.
