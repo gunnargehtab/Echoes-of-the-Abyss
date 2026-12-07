@@ -260,9 +260,8 @@
  * deck, none hidden, none floating. 11.0 m² on 1,787 m² of plan (7,148
  * mask px at 2 px/m). The bake at E(14) = 1.22 reads raw E 7.29 and dims
  * by ×0.168: ten times clear of the ×1/64 floor the quiet end must not
- * touch (§3.2), beside the Directorate's ×0.225, the Thurible's ×0.155 and
- * the Verger's ×0.143. 89 parts, 1,960 triangles, bounds x ±50,
- * y −6.8..8.1, z ±23.3.
+ * touch (§3.2). 89 parts, 1,960 triangles, bounds x ±50, y −6.8..8.1,
+ * z ±23.3.
  *
  * FACETS and PANELS (Block 2c; `node tools/hull-models/facets.mjs hadron`):
  * no ring off the rule. The segments, spines, rail and keel are the
