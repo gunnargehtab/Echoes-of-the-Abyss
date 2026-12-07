@@ -1027,7 +1027,9 @@ export function bladderDome(root, violet, opts) {
  * `studs.radius` and `studs.lift` place the ring in metres, out from the
  * dome's centre and up from it. All three are typed numbers because the
  * Precentor's ported dome's were: 5.5 m by 4.2 m with six spines 3.2 m out
- * and 3.4 m up, and an aft dome 2.6 m by 2.2 m. The fractions of `r` that
+ * and 3.4 m up, and an aft dome 2.6 m by 2.2 m, all as typed under that
+ * script's root scale of 0.9375 (the dome 10.00 m across and 7.88 m tall
+ * as built). The fractions of `r` that
  * once stood behind them — squash 0.76, ring 0.58, height 0.81 — are gone:
  * they were a back-solve from that one dome, they missed it, and the hull
  * passed the metres over the top of them (#638, #646). Its redraw (#2066)
@@ -1111,8 +1113,10 @@ export function listeningDome(root, { red, violet, black, crimson }, opts) {
  *
  * `socket` is the socket's `{ size: [length, height, beam], lift }`,
  * `lift` its centre above the boom's axis, and `sleeve` the sleeve's
- * length across the beam. The defaults are the ported model's: a socket
- * 1.6 m square and 1.2 m tall with its centre 0.9 m up, and a 6 m sleeve.
+ * length across the beam. The defaults are the ported model's as typed:
+ * a socket 1.6 m square and 1.2 m tall with its centre 0.9 m up, and a 6 m
+ * sleeve, which its root scale of 0.9375 built as 1.50 m, 1.13 m and
+ * 5.63 m.
  * They are options because of what the measure does with width: a part
  * under 3 % of the hull's length across from above is read as a limb and
  * one over it as body (docs/factions.md, "The bands, and how each is

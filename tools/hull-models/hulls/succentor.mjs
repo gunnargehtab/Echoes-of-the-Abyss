@@ -276,9 +276,10 @@
  *   point of its cradle's outboard mandible on the other; the sill across
  *   that mouth lies 3.6 m ahead of the centre.
  * - **The ears** (#840). The Precentor's studded dome at seven eighths
- *   of its size — 4.4 m of radius on the Precentor's 5, and four fifths
- *   of the 5.5 m that hull carried until #2066 redrew it; this dome did
- *   not move — 2 m ahead of the head plate's centre, and the violet aft
+ *   of its size — 8.52 m across on the Precentor's 9.70 as built. It was
+ *   typed at four fifths of the dome that hull carried until #2066 redrew
+ *   it, 0.85 of that dome's 10.00 m as built; this dome did not move —
+ *   2 m ahead of the head plate's centre, and the violet aft
  *   dome 5.5 m astern of that centre and 3.5 m to port, both where the
  *   model before had them on the plate. Dark, as the Precentor's is.
  *

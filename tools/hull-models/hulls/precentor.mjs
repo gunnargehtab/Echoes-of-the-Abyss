@@ -100,8 +100,9 @@
  *   toward the bow and 0.15 rad outboard of dead ahead, 5.5 m and 7 m
  *   long by turns from the inboard one. To starboard the short ones reach
  *   4.16 m ahead of the boom's axis and 3.71 m above it and the long ones
- *   5.27 m and 4.70 m; to port each is a centimetre more, since the
- *   five-sided section is turned alike either side and not mirrored.
+ *   5.27 m and 4.70 m; to port each reaches as far ahead and stands a
+ *   centimetre higher, since the five-sided section is turned alike
+ *   either side and not mirrored.
  *   Each stands in a steel socket, `hydrophone_socket_*`, 1.3 m square and
  *   1 m tall, its underside 0.05 m over the boom's axis. The sixth
  *   starboard socket overhangs the boom's end by 0.45 m, onto the root of
@@ -141,7 +142,7 @@
  * of 23, 26, 15, 25 and 17 %, stern to bow, at x = −13.4, −2.4, +9.1,
  * +12.1 and +18.6; forked reach 13 % (12.5), the map forked from
  * x = +22.5 to the bow; four limbs a side, the array's arm 15.75 m clear
- * either side and the three behind it, from the stern, 5.71, 5.81 and
+ * either side and the three folded limbs, from the stern, 5.71, 5.81 and
  * 4.67 m to port and 5.62, 5.81 and 4.74 m to starboard; nearest plan
  * the Directorate's Chorister at 0.70 (0.6954), then the Acolyte
  * (0.6665), and the first plan of another navy the Consortium's Cruiser
@@ -182,8 +183,9 @@
  *
  * - **Whose point is the bow**: the antennae's, both of them, at +30. The
  *   rostrum ends 4.6 m short of it.
- * - **How wide the body is**: 15.32 m at the third plate, the Chorister's
- *   proportions, and each plate 0.56 as tall as it is wide as drawn. The
+ * - **How wide the body is**: 15.32 m at the third plate, half a metre
+ *   over the Chorister's 14.80, and each plate 0.56 as tall as it is wide
+ *   as drawn. The
  *   draft pass baked this plan with the widest plate 10.2, 14.5 and 16.5 m
  *   across and read leads of 0.030, 0.027 and 0.093 over the first plan of
  *   another navy. The first is the model before's beam, and its nearest
@@ -223,7 +225,9 @@
  *
  * AT THE CHART'S FLOOR, half a pixel a metre (docs/factions.md, "The test";
  * docs/screenshots/issue-2066/precentor-floor-test.png), the baked map
- * averaged eight pixels to one is 30 by 25. The plates are five rows solid
+ * averaged eight pixels to one is 30 by 25, the grid begun at the map's
+ * stern edge and centred across its beam; a grid begun elsewhere moves
+ * every ink figure here. The plates are five rows solid
  * about the keel and a part-inked row either side. Each arm of the boom is
  * one column of seven pixels outboard of those at 0.59 to 0.70 of a pixel's
  * ink, with a fainter one at its tip, 0.42 to port and 0.39 to starboard.
