@@ -1080,29 +1080,71 @@ export function listeningDome(root, { red, violet, black, crimson }, opts) {
  * 1.9, which `r · 1.46` transcribed 2 mm short (#638, #646). The socket is a
  * 1.6 m square box 1.2 m tall, as that model has it; the drum this builder
  * first drew had no caller left.
+ *
+ * `lay` lays the rank over (#2066, the Precentor's redraw), as `antenna`'s
+ * `comb` laid the same spines along the Verger's whip: a spine stood up on
+ * a boom is a dot from above and one laid over is a tooth in the plan.
+ * `lay.rake` is radians from upright toward the bow and `lay.splay`
+ * radians outboard of dead ahead in plan; each spine's base is on the
+ * boom's axis at its station, `lay.sink` back along its own line, and
+ * `seat` and `cant` are not read. `hr` is one radius or `[root, tip]`: a
+ * laid spine drawn to a point is under a pixel wide for its last metre on
+ * the 4 px/m map and its tip bakes as a speck apart from it, which the
+ * measure counts as a limb of its own. `socket` is the socket's
+ * `{ size: [length, height, beam], lift }`, `lift` its centre above the
+ * boom's axis, and `sleeve` the sleeve's length across the beam; the
+ * defaults are the model the port transcribed. The silhouette law's
+ * measure reads a part under 3 % of the length across as a limb and one
+ * over it as body (docs/factions.md, "The bands, and how each is read"),
+ * so a boom the hull wants read as its arms is drawn slimmer than that
+ * with sockets no wider, and the teeth slim enough at the root that boom
+ * and tooth together are not a lump.
  */
 export function arrayBoom(root, { steel, black, red }, opts) {
   const { x, y, halfSpan, r = 1.3, starboard = 6, port = 5, z0 = 5, pitch = 2.6 } = opts;
   const { lengths = [6, 7.5], hr = 0.9, cant = 0.25, tip = 4, seat, sleeveR } = opts;
-  const { cut: rule = METRE } = opts;
+  const { lay, socket = {}, sleeve: sleeveLength = 6, cut: rule = METRE } = opts;
+  const { size: socketSize = [1.6, 1.2, 1.6], lift: socketLift = 0.9 } = socket;
+  const [hrRoot, hrTip] = Array.isArray(hr) ? hr : [hr, 0];
   if (port === starboard)
     throw new Error(`array_boom: ${port} hydrophones a side — the ranks never match`);
   const boom = cyl(r, r, halfSpan * 2, rule.cyl(r, r, halfSpan * 2));
   add(root, 'array_boom', boom, steel, [x, y, 0], [Math.PI / 2, 0, 0]);
-  const sleeve = cyl(sleeveR, sleeveR, 6, rule.cyl(sleeveR, sleeveR, 6));
+  const sleeve = cyl(sleeveR, sleeveR, sleeveLength, rule.cyl(sleeveR, sleeveR, sleeveLength));
   add(root, 'array_boom_sleeve', sleeve, black, [x, y, 0], [Math.PI / 2, 0, 0]);
   bothSides((side, sgn) => {
     const count = sgn > 0 ? starboard : port;
     for (let j = 0; j < count; j++) {
       const len = lengths[j % lengths.length];
       const z = sgn * (z0 + pitch * j);
-      const lift = y + seat[j % seat.length];
-      add(root, `hydrophone_${side}${j}`, cone(rule, hr, len), red, [x, lift, z], [
-        sgn * cant,
-        0,
-        0.15,
-      ]);
-      add(root, `hydrophone_socket_${side}${j}`, box(1.6, 1.2, 1.6), steel, [x, y + 0.9, z]);
+      if (lay) {
+        const { rake, splay = 0, sink = 0 } = lay;
+        // The spine's own line: a cone's apex is +Y.
+        const dir = new THREE.Vector3(
+          Math.sin(rake) * Math.cos(splay),
+          Math.cos(rake),
+          sgn * Math.sin(rake) * Math.sin(splay)
+        );
+        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
+        const mid = len / 2 - sink;
+        add(
+          root,
+          `hydrophone_${side}${j}`,
+          cone(rule, hrRoot, len, undefined, hrTip),
+          red,
+          [x + dir.x * mid, y + dir.y * mid, z + dir.z * mid],
+          [e.x, e.y, e.z]
+        );
+      } else {
+        const lift = y + seat[j % seat.length];
+        add(root, `hydrophone_${side}${j}`, cone(rule, hrRoot, len, undefined, hrTip), red, [x, lift, z], [
+          sgn * cant,
+          0,
+          0.15,
+        ]);
+      }
+      add(root, `hydrophone_socket_${side}${j}`, box(...socketSize), steel, [x, y + socketLift, z]);
     }
     add(root, `boom_tip_${side}`, cone(rule, r, tip), black, [x, y, sgn * (halfSpan + tip / 2)], [
       sgn * Math.PI / 2,
