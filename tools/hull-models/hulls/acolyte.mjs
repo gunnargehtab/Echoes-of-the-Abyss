@@ -96,7 +96,9 @@
  *   middle one touches its plate and the after seam, as the model
  *   before's did.
  * - **Three pairs of flank limbs**, `limb_s1..3` and `limb_p1..3`, port
- *   the mirror of starboard: hips at x = +5.0, −5.0 and −20.5, 6.23, 7.22
+ *   the mirror of starboard at every station (the five-sided hydrophones
+ *   are turned alike rather than mirrored, so the plan reaches 17.02 m to
+ *   port and 16.86 m to starboard): hips at x = +5.0, −5.0 and −20.5, 6.23, 7.22
  *   and 4.97 m off the keel, raked 0.5 rad ahead, square and 0.6 rad
  *   astern; knees at (+7.40, ±10.62), (−5.0, ±12.22) and (−23.32, ±9.09);
  *   hydrophones centred at (+9.31, ±14.13), (−5.0, ±16.22) and
