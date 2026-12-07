@@ -932,6 +932,8 @@ and no row below is open.
 | Whether a Directorate waist must read at the chart floor | [#2051](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2051) |
 | A hull-script helper with no caller after the Submersible's redraw | [#2059](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2059) |
 | Two hull-script options with no caller after the Submersible's redraw | [#2062](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2062) |
+| Three hull headers citing a stale Verger gain | [#2070](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2070) |
+| Two hadron hull headers citing stale Directorate gains | [#2071](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2071) |
 | A client recovering the match seed from its contact handles | [#1959](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1959) |
 | Anonymous matchmaking stalling the server on every create | [#1960](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1960) |
 | One socket holding a running match, with no cap on live rooms | [#1961](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1961) |
