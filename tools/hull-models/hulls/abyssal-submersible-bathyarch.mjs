@@ -1,361 +1,395 @@
 /**
  * The Abyssal Submersible, the Klaxon's — 95 m (docs/units.md; the Abyssal
  * Submersible block of docs/asset-prompts-3d.md Block 3, read with the
- * Bathyarch FACTION block).
+ * Bathyarch FACTION block and docs/factions.md "Silhouette law").
  *
- * The block is quoted below as it stood when this file was built. #2027
- * redrew that block and the Directorate's model to docs/factions.md's
- * silhouette law — a waist at every join, a pair of manipulators carried
- * ahead of the head and a limb rank with its elbows clear are the
- * Directorate's own rule — and this variant keeps the plan it was given;
- * `634d0b65` has both as they were.
+ * "Mid-size deep-raiding hull, 95 m, born to crush depth (Pressure Rating
+ * 3, SIG 22 idle). Heavy segmented pressure carapace … Folded manipulator
+ * limbs" — said the Consortium's way: a submarine that has been repaired
+ * rather than replaced. The paragraph under the block keeps those two
+ * nouns for this navy; the head plate, the rostrum, the eyes, the spines
+ * and the rank of limbs are the Directorate's rule, and its red is this
+ * navy's amber.
  *
- * "Mid-size deep-raiding hull born to crush depth (Pressure Rating 3, SIG 22
- * idle). Heavy segmented pressure carapace, folded manipulator limbs, dim
- * red photophores" — said the Klaxon's way: "boxy, riveted, over-engineered
- * rectangles and cylinders; no curve unless a pressure vessel demanded it.
- * Visibly patchworked repairs". A fourteen-sided pressure drum under five
- * reinforcement bands, capped at each end with a cored end plate and a ring
- * of twelve bolts; a nose housing with its viewport; a conning tower of
- * three boxes with a dome light, a periscope and a snorkel; a ballast tank
- * a side, capped and strapped; pipework over the hull; four riveted patches;
- * a manipulator arm a side folded under the bow; a shrouded four-bladed
- * screw; four dive planes and a rudder; a landing skid a side; and four
- * running lights a side, a strip on the tower, an aft beacon, and two point
- * lights either beam, which is the whole light of a hull that idles at SIG
- * 22 — amber, in this navy, not red.
+ * Built, not ported (#2029, off #2023). Until then this file was a port of
+ * the approved export, and the measure read its plan 0.89 like the
+ * Bulwark's over a band of 0.85: a drum 26.4 m across on 95 m, its arms
+ * folded under the bow where no plan shows them. The nouns are the
+ * export's; every number below is a shape decision, and "WHAT THE BLOCK
+ * DID NOT SAY" lists them. Metre-true at 95 m along +X, the hull axis at
+ * y = 0: the viewport's face is the bow at +47.5 and the screw hub's
+ * after face the stern at −47.5, 29.8 m across the claws' tips, and
+ * 37.3 m from the skids' feet to the periscope's head. 140 parts and two
+ * point lights, 3,140 triangles, four materials: `hull_black`,
+ * `oxide_rust`, `iron_grey` and `amber_lamp` at the 2.6 the export burned
+ * at. No accent is named: every pair is drawn to both sides, port at −z
+ * (#642). The lamps and the parts the export named keep their hyphens;
+ * the parts the navy's builders name have underscores.
  *
- * A port of the approved export
- * (docs/concept-art/models/abyssal-submersible-bathyarch.glb at 3e15409),
- * part for part in its order, every number the export's own, read off
- * parts.mjs. Every part comes from `factions/bathyarch.mjs`'s Submersible
- * section — its finishes the hull names since #891 (`hull_black`,
- * `iron_grey`, `oxide_rust`, `amber_lamp`), which the export carried under
- * hyphens at a heavier finish and `ink` kept until then, the running light
- * at the export's 2.6 — or is a kit box (the finishes were
- * `submersibleInk` until #888). Nothing here is a shape
- * decision; where the export is odd the script is odd with it:
+ * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
+ * the manipulators, one folded on each bow quarter (`foldedManipulators`).
+ * Measured off the model:
  *
- * - The sides are already nautical: `-port` at −z and `-stb` at +z (#642),
- *   so every name stays. The ballast tanks, dive planes, skids and running
- *   lights are written port first; the two manipulators starboard first.
- * - The four patches stand on edge. Each plate's roll is its bearing round
- *   the hull plus a quarter turn, so its depth lies radial and its thin face
- *   tangential; and its four rivets sit 0.07 in from the port edge and 0.13
- *   from the starboard, on every patch (`rivetedPatch` says how that was
- *   read off the file).
- * - The port arm is the starboard arm's numbers hung at −z, not its
- *   reflection: the claws open the same way on both. Each arm's parts sit
- *   directly in its `manipulator-*` frame, and `shoulder-*` is a mesh at
- *   the frame's origin with no transform of its own — not a frame.
- * - `glow-port` and `glow-stb` are two `KHR_lights_punctual` point lights,
- *   #F2B233 at intensity 4 and range 3.5, with no mesh; the port writes them
- *   back as the file has them.
- * - Every part is a buffer of its own — the twenty-four bolts, the eight
- *   running lights, the four blades — as the export carries them.
- * - Of the lamps, the viewport, the dome and seven of the eight running
- *   lights faced up in the export. It set the fourth starboard running
- *   light in the plane of `patch-1`'s outer face, the tower strip on the
- *   tower's flank under the cap's eave, and the aft beacon inside the after
- *   end cap's core, so the audit warned on those three; #890 moved them —
- *   the one departure from the file — since all three are the resting
- *   clause's "dim photophores", amber here (docs/models-plan.md §3.2 rule
- *   5). Each keeps its name, material and size:
- *   - `running-light-stb-4`: remounted above the patch. `patch-1` stands
- *     on edge (below), a fin at 57° from the crown reaching 0.47 out of
- *     the hull, and its plan shadow covers the starboard hull line for the
- *     whole bay between the fourth and fifth bands, so no lift on the
- *     rank's bearing (75°) clears it. The light keeps its station and its
- *     radius and sits at 49° from the crown, a rivet's width above the
- *     fin's root and clear of the tower base's starboard corner (at 45° a
- *     sliver of it lay under that corner) — the lamp moved up when the
- *     repair went in.
- *   - `tower-light-strip`: the same strip laid along the tower cap's
- *     starboard edge on its top face, its 0.08 across and 0.06 tall.
- *   - `aft-beacon`: on the crown of the after end cap's core, abaft the
- *     cap and clear of the screw shroud's ring.
- * - `running-light-port-4` and `running-light-stb-4` (#907, from #894's
- *   resting measure): the fourth light a side stood off the pressure hull
- *   — 0.5 m to port, 0.24 to starboard — where the other six sit into it.
- *   Each is laid on the hull's skin from its own station, half its height
- *   proud and tilted with the facet (`hullLights` `on`, kit.mjs `seat`);
- *   the starboard one keeps its remount over the patch, at 49° from the
- *   crown still. `diff.mjs` lists the two and nothing else.
+ * - `shoulder_s` and `_p`: an oxide block 3.4 m long on the forward end
+ *   frame, from 8.4 m off the keel, inside the frame, to 12.6 m.
+ * - `upper_arm_*`: a grey box girder 2.2 m wide from the shoulder 14.6 m
+ *   aft to the elbow, 0.9 m off the hull's flank.
+ * - `elbow_*`: a black block 2.6 m long across both girders, an
+ *   `elbow_pin_*` stood through it.
+ * - `forearm_*`: a grey girder 1.8 m wide, 19.8 m forward again outboard
+ *   of the upper arm, to a black `wrist_*` abreast the head.
+ * - `claw_*_a` and `_b`: two black fingers 5 m long ahead of the wrist,
+ *   each yawed 0.16 rad off the girder's line.
+ * - `arm_rest_*`: an oxide chock on the fifth band, from inside the band
+ *   out under both girders, which lie on it.
+ * - The forearm's outboard face is 14.5 m off the keel: 5.0 m clear of
+ *   the pressure hull's 9.5 m flank. The claws' tips reach 14.9 m. The
+ *   script refuses a build under 4.
  *
- * THE FILE IS X-LONG, so nothing here is yawed: unlike the Corvette, the
- * Harvester and the Cruiser, this export already lies along +X with its bow
- * on +X and its hull axis on y = 0, and every part is placed by kit `add`
- * in the file's own frame — the primitive un-turned, the node's translation,
- * XYZ Euler and scale verbatim. THE SCALE is still the one
- * hulls/light-scout-pelagia.mjs states for all six shared kinds: drawn 7.19
- * units long — the hub's after face to the viewport's — with no turned box
- * overhanging either end; built here metre-true at 95 m, centred on its
- * length, the axis at y = 0 (kit.mjs `metreTrue`).
+ * WHAT IT IS, from the bow:
  *
- * FACETS (#919). The Klaxon's rule is one facet edge of 2.5 m (docs/asset-prompts-3d.md Block 2c; bathyarch.mjs `cut`),
- * asked at this file's scale, and the pass re-cut what was off it: the end
- * caps' cores fourteen at 9.5 m, where the file had twelve; the ballast
- * tanks, their caps and straps fourteen at 5.5–6.2 m, where it had ten; the
- * tower's dome light, the two masts, the pipework, the shoulder pins and
- * the elbows six at 0.9–2.6 m, where it had eight; the prop shroud's ring
- * fourteen at 10 m on a tube of six, where it had twelve on six; the aft
- * beacon six. The fourteen-sided pressure hull, its bands and caps were
- * the rule's already and are asked of it now. 121 parts and 3,008
- * triangles become 121 and 3,120.
+ * - **The nose**: `nose-housing`, an oxide box 7.6 m long, 11 m wide and
+ *   7 m high on `end_cap_core`, a grey drum 6 m in radius on the head's
+ *   face; `nose-viewport`, a lit slot 7.6 m wide let 0.2 m into the
+ *   housing's forward face, is the bow.
+ * - **The carapace**, `pressure_hull` and its two ends (`pressureHull`):
+ *   one black drum of fourteen plates on a radius of 9.5 m from x = −33
+ *   to +33. A dished head in oxide plate draws in over 4 m to a face
+ *   6.8 m in radius; a cone in the same plate over 8 m to 2.4 m.
+ * - **Its segments**: five grey reinforcement bands 3 m wide, 0.8 m
+ *   proud, on a 13 m pitch, and a heavier grey frame at each end of the
+ *   drum, 2.8 m wide and 1.2 m proud, with twelve black bolts round it on
+ *   the face toward the hull's end. Seven rings and six bays of black
+ *   plate between them.
+ * - **The conning tower**, a sail in the bay between the third band and
+ *   the fourth: 9 m long and 6.4 m wide, its grey wall 9 m from a foot
+ *   let 0.4 m into the hull, its two fore corners chamfered 2 m, a plane
+ *   a side, under an oxide cap. On the cap the `periscope`, 6 m, to port
+ *   with its head, and the `snorkel`, 3.6 m, to starboard.
+ * - **A ballast tank a side**, the export's, as a saddle tank: an oxide
+ *   drum 20 m long and 2.4 m in radius, its axis 8.7 m off the keel and
+ *   4.5 m under the hull's, so that it stands 1.6 m outboard of the
+ *   flank, 1.9 m over its caps and straps. Under 4 m: the owner's third
+ *   reading allows it. Each is laid over the first two bands, its after
+ *   cap let into the first, and its two straps stand in the bays.
+ * - **The pipework**: two grey runs on the crown, laid on the bands, 26 m
+ *   to starboard of the keel and 13 m to port, an oxide elbow block at
+ *   each end of each on a band.
+ * - **The skids**: an oxide runner 40 m long a side, 4.2 m off the keel,
+ *   on two black legs that stand under the second band and the fourth.
+ * - **The stern**: four grey fins on the cone (`sternFins`), 9 m long.
+ *   The two planes reach 14.5 m off the keel, as wide as the forearms;
+ *   the rudders 10.5 m above and below the axis. Astern of them one screw
+ *   in its shroud (`shroudedScrew`): two blades through the hub, each a
+ *   diameter 10.4 m long, 0.6 m astern of the fins' after edge.
+ * - **The patchwork**: four patches on the shell's shoulders between the
+ *   bands, two oxide and two grey, each its own size, no two alike port
+ *   and starboard; eighteen pads of grey and oxide on the shell, two on
+ *   the nose housing, one on the tower's cap and two on each stern plane;
+ *   four dogged hatches, on the crown fore and aft, the nose and the cap.
+ *   None lies under a lamp, a pipe or a plane.
  *
- * PANELS (#919). The Klaxon's hull band is a median unlit part of 0.75–2 m
- * from above (Block 2c; bathyarch.mjs `panels`), and this hull read 3.9 m:
- * its median part was a ballast cap, since a drum's fittings are few and its
- * plates wide. The pass seated thirty-four fittings on its plates through
- * bathyarch.mjs `deckPlates` and `deckHatches` (kit.mjs `seat`): two pads
- * and two hatches on the crown plate between the bands, eighteen pads on
- * the plates either side of it, a pad fore and aft, a seam and a hatch on
- * each ballast tank's crown between its straps, and a pad and a hatch on
- * each pair of the tower cap's corners — each pad 1.6 × 1.2 m, 0.2 m proud
- * and of a finish other than its plate's, grey on the rust tanks and cap,
- * each hatch 1.3 m across. The median reads 1.6 m.
- * 121 parts and 3,120 triangles become 161 and 4,032.
+ * LIGHT (gate 3, the bake's SIG 22 from tools/hull-maps/models.mjs):
+ * twelve lamps by the export's names, and its two point lights. Four
+ * running lights a side, `running-light-port-1..4` and `-stb-1..4`, each
+ * 4.6 m long, seated on the shell in the four middle bays, the same
+ * stations port and starboard. `tower-light-strip` along the cap's
+ * starboard edge and `tower-dome-light` on its middle. `aft-beacon` on
+ * the after end frame's crown, 2.0 m ahead of the upper rudder.
+ * `nose-viewport`. Each meets only the part it lies on (`contacts.mjs`).
+ * The bake read raw E 25.48 and calibrated it to 2.19 against a target
+ * of 2.17, a gain of ×0.085.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs
+ * abyssal-submersible-bathyarch` read the baked map on 8 December 2026:
+ * mirror 1.00; fill 0.73; one notch of 16 %, which the Consortium's band
+ * does not count; no forked reach; one part a side standing 4 m clear;
+ * its nearest plan a Consortium hull, and no Consortium kind over 0.85.
+ * The figures against other hulls are not quoted here: they move when
+ * those hulls are redrawn (#2088).
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **A drum 19 m across, not 26.4.** The export's plan was a slab with
+ *   round ends, which is the Bulwark's. At a fifth of the length the drum
+ *   reads as a submarine from the conn camera and leaves the plan room
+ *   for a part to stand clear inside the fill band.
+ * - **The segments are bands on one drum**, as the export had them. A
+ *   waist at a join is the Directorate's rule; these stand proud.
+ * - **The limbs are one pair, on the bow quarters.** The export folded
+ *   its two arms under the bow. Here they are the job's gear, the part
+ *   that breaks the outline: boxed crane girders with square blocks at
+ *   the joints, stowed along the flank on a rest. A rank of limbs is the
+ *   Directorate's rule.
+ * - **The tanks are tucked under the flank**, half inside the hull's
+ *   beam. Standing 4 m clear they made the plan a slab again.
+ * - **The fore planes are on the tower.** The export had a pair on the
+ *   hull, where the arms lie now.
+ * - **The patches lie flat on their plates.** The export stood each on
+ *   edge with a rivet at each corner; a plate on edge shows the bake a
+ *   line.
+ * - **The beacon stands on the end frame.** On the cone it stood in the
+ *   upper rudder.
+ * - **One screw of two blades**, the shroud and hub the export's parts,
+ *   on `shroudedScrew` as the navy's other redrawn hulls have it.
  */
-import { THREE, add, box, hex, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, add, box, cyl, hex, seat, metreTrue, exportGlb } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
 
 const L = 95;
-const DRAWN = 7.19;
-const DATUM = 0;
-// The Klaxon's facet rule at this file's scale (bathyarch.mjs `cut`, #919):
-// the builders are handed the export's units and the rule is a chord in
-// metres.
-const cut = bathyarch.cut(L / DRAWN);
+const BOW = L / 2;
+const STERN = -L / 2;
 
 const black = bathyarch.ink.hullBlack();
 const grey = bathyarch.ink.ironGrey();
-const brown = bathyarch.ink.oxideRust();
+const rust = bathyarch.ink.oxideRust();
+// The running light at the 2.6 the approved export's burned at.
 const lampM = bathyarch.ink.amberLamp(2.6);
+const cut = bathyarch.cut();
 
 const root = new THREE.Group();
-root.name = 'bathyarch-abyssal-submersible';
-const bar = (name, mat, size, t, e) => add(root, name, box(...size), mat, t, e);
+root.name = 'consortium_abyssal_submersible';
 
-// "Heavy segmented pressure carapace": the drum, its five bands, and at each
-// end the cap, its core and the ring of twelve bolts.
-bathyarch.bandedHull(
-  root,
-  { black, grey, brown },
-  {
-    hull: { r: 1, length: 5.6 },
-    bands: { r: 1.13, width: 0.32, x: [-2.2, -1.1, 0, 1.1, 2.2] },
-    caps: { x: 2.85, r: 1.18, width: 0.34, core: { x: 3.15, r: 0.72, width: 0.3 } },
-    bolts: { x: 3.05, radius: 0.97, count: 12, r: 0.075, h: 0.14 },
-    cut,
-  }
-);
-
-// The nose housing and its viewport, lit, on the bow face.
-bar('nose-housing', brown, [0.55, 0.9, 1.3], [3.25, 0.1, 0]);
-bar('nose-viewport', lampM, [0.1, 0.18, 0.8], [3.54, 0.18, 0]);
-
-// The conning tower, its dome light, the periscope and the snorkel.
-bathyarch.conningTower(
-  root,
-  { black, grey, brown, lampM },
-  {
-    base: { size: [1.7, 0.5, 1.5], at: [0.7, 1, 0] },
-    tower: { size: [1.35, 0.9, 1.05], at: [0.7, 1.65, 0] },
-    cap: { size: [1.5, 0.22, 1.2], at: [0.7, 2.2, 0] },
-    dome: { rTop: 0.16, r: 0.2, h: 0.14, at: [0.7, 2.38, 0] },
-    periscope: { r: 0.07, h: 0.8, at: [0.35, 2.6, -0.25], head: { size: [0.3, 0.14, 0.14], at: [0.42, 3, -0.25] } },
-    snorkel: { r: 0.1, h: 0.55, at: [1, 2.5, 0.25] },
-    cut,
-  }
-);
-
-// A ballast tank a side, capped fore and aft and strapped twice.
-bathyarch.ballastTanks(
-  root,
-  { brown, grey, black },
-  {
-    z: 1.18,
-    y: -0.5,
-    tank: { x: -0.2, r: 0.42, length: 3.4 },
-    caps: { r: 0.46, width: 0.2, fore: 1.5, aft: -1.9 },
-    straps: { r: 0.47, width: 0.16, aft: -1.2, fore: 0.8 },
-    cut,
-  }
-);
-
-// The pipework over the hull: two runs, two elbows, and the drop leaning
-// an eighth of a turn.
-bathyarch.deckPipework(
-  root,
-  { grey, brown },
-  {
-    main: { r: 0.09, length: 2.1, at: [-1.1, 1.12, 0.32] },
-    elbowA: { size: [0.2, 0.2, 0.2], at: [-0.05, 1.12, 0.32] },
-    drop: { r: 0.09, length: 0.5, at: [-2.2, 0.95, 0.32], lean: Math.PI / 4 },
-    main2: { r: 0.07, length: 1.6, at: [-0.9, 1.12, -0.38] },
-    elbowB: { size: [0.17, 0.17, 0.17], at: [-1.75, 1.12, -0.38] },
-    cut,
-  }
-);
-
-// "Visibly patchworked repairs": four riveted patches round the hull, two
-// in older plate and two in newer, each its own size, at its own bearing.
-const RIVET = { r: 0.045, h: 0.08, inset: { x: 0.09, p: 0.07, s: 0.13 } };
-for (const [name, plate, size, at, roll] of [
-  ['patch-1', brown, [1.1, 0.07, 0.9], [1.6, 0.54761, 0.86053], 2.57486],
-  ['patch-2', grey, [0.8, 0.07, 0.7], [-1.6, -0.59286, 0.83001], -2.52134],
-  ['patch-3', grey, [0.9, 0.07, 0.6], [0.3, 0.78359, -0.65299], 0.87606],
-  ['patch-4', brown, [0.6, 0.07, 0.5], [-0.7, 0.22127, -0.99571], 0.21867],
-])
-  bathyarch.rivetedPatch(root, { plate, rivet: black }, { name, size, at, roll, rivet: RIVET, cut });
-
-// "Folded manipulator limbs": the same arm hung at either beam under the
-// bow, starboard first as the file writes them.
-const ARM = {
-  shoulder: { size: [0.5, 0.5, 0.45] },
-  pin: { r: 0.12, length: 0.55, at: [0, -0.1, 0] },
-  upperArm: { size: [1.3, 0.24, 0.22], at: [-0.62, -0.32, 0], roll: 0.18 },
-  elbow: { r: 0.14, length: 0.3, at: [-1.25, -0.44, 0] },
-  forearm: { size: [1.15, 0.18, 0.18], at: [-0.68, -0.58, 0], roll: -0.12 },
-  wrist: { size: [0.22, 0.22, 0.26], at: [-0.1, -0.64, 0] },
-  claws: { size: [0.42, 0.09, 0.1], a: [0.18, -0.6, 0.09], b: [0.18, -0.6, -0.09], yaw: 0.25 },
-};
-bathyarch.manipulator(root, { grey, brown, black }, { side: 'stb', at: [2.1, -0.65, 0.62], ...ARM, cut });
-bathyarch.manipulator(root, { grey, brown, black }, { side: 'port', at: [2.1, -0.65, -0.62], ...ARM, cut });
-
-// The screw: shroud, hub drawn in astern, four blades pitched half a radian.
-bathyarch.submersibleScrew(
-  root,
-  { grey, brown, black },
-  {
-    at: [-3.35, 0, 0],
-    shroud: { R: 0.62, tube: 0.14 },
-    hub: { radii: [0.16, 0.22], length: 0.5 },
-    blades: { count: 4, size: [0.06, 0.85, 0.26], pitch: 0.5 },
-    cut,
-  }
-);
-
-// Dive planes aft and fore, the rudder, and a landing skid a side.
-bathyarch.divePlanes(
-  root,
-  { grey, brown },
-  {
-    aft: { size: [0.7, 0.1, 1.1], x: -2.3, y: 0.15, z: 1.45 },
-    fore: { size: [0.55, 0.08, 0.8], x: 2.3, y: -0.15, z: 1.25 },
-  }
-);
-bar('rudder', grey, [0.7, 1.3, 0.1], [-2.55, 0.75, 0]);
-bathyarch.skids(
-  root,
-  { brown, black },
-  {
-    z: 0.55,
-    skid: { size: [3.2, 0.12, 0.18], x: 0.2, y: -1.35 },
-    legs: { size: [0.14, 0.4, 0.14], y: -1.1, fore: 1.4, aft: -1 },
-  }
-);
-
-// "Dim photophores", amber here: four running lights a side, the strip on
-// the tower, the aft beacon — and the two point lights either beam that the
-// export carries beside its meshes.
-// The three the file hid are placed by hand (header, #890): the fourth
-// starboard light at the rank's r 1.06 but 49° from the crown, above
-// `patch-1`'s root; the strip on the cap's top (2.31); the beacon on the
-// core's crown (0.72).
-bathyarch.hullLights(root, lampM, {
-  running: {
-    size: [0.5, 0.09, 0.07],
-    stations: [-1.9, -0.75, 0.4, 1.55],
-    y: 0.28,
-    z: 1.02,
-    at: { 'stb-4': [1.55, 0.695, 0.8] },
-    on: { 'port-4': 'pressure-hull', 'stb-4': 'pressure-hull' },
-  },
-  strip: { size: [0.9, 0.06, 0.08], at: [0.7, 2.34, 0.54] },
-  beacon: { rTop: 0.12, r: 0.14, h: 0.12, at: [-3.13, 0.79, 0] },
+// "Heavy segmented pressure carapace": one fourteen-plate drum under five
+// reinforcement bands and a heavier frame at each end, a dished head and a
+// stern cone.
+const R = 9.5;
+const HULL = { from: -33, to: 33 };
+const HEAD = { length: 4, tip: 6.8 };
+const CONE = { length: 8, tip: 2.4 };
+const BAND = { x: [-26, -13, 0, 13, 26], w: 3.0, proud: 0.8 };
+const END = { x: [-31.8, 31.8], w: 2.8, proud: 1.2 };
+const hull = bathyarch.pressureHull(root, { hull: black, head: rust, frame: grey }, {
+  r: R,
+  ...HULL,
+  bow: HEAD,
+  stern: CONE,
+  frames: { ...BAND },
   cut,
 });
+bathyarch.hullSheaths(root, grey, {
+  r: R,
+  proud: END.proud,
+  sheaths: [
+    ['end_frame_aft', [END.x[0] - END.w / 2, END.x[0] + END.w / 2]],
+    ['end_frame_fore', [END.x[1] - END.w / 2, END.x[1] + END.w / 2]],
+  ],
+  cut,
+});
+const BOLT = { r: 0.45, h: 0.9, radius: R + 0.55, count: 12 };
+bathyarch.boltRing(root, black, { name: 'cap-bolt-fore', x: END.x[1] + END.w / 2 + BOLT.h / 2 - 0.15, ...BOLT, cut });
+bathyarch.boltRing(root, black, { name: 'cap-bolt-aft', x: END.x[0] - END.w / 2 - BOLT.h / 2 + 0.15, ...BOLT, cut });
+const CROWN = hull.crown;
+
+// The bow: the head's core, the nose housing on it, and the lit viewport —
+// the bow.
+const HEAD_END = HULL.to + HEAD.length;
+const CORE = { length: 3.4, r: 6.0 };
+add(root, 'end_cap_core', cyl(CORE.r, CORE.r, CORE.length, cut.round(CORE.r)), grey, [HEAD_END + CORE.length / 2 - 0.4, 0, 0], [
+  0,
+  0,
+  -Math.PI / 2,
+]);
+const NOSE = { x: [HEAD_END + 2.2, BOW - 0.7], h: 7, w: 11, y: 0.6 };
+add(root, 'nose-housing', box(NOSE.x[1] - NOSE.x[0], NOSE.h, NOSE.w), rust, [(NOSE.x[0] + NOSE.x[1]) / 2, NOSE.y, 0]);
+add(root, 'nose-viewport', box(0.9, 1.6, 7.6), lampM, [BOW - 0.45, NOSE.y + 0.9, 0]);
+
+// The conning tower: a sail between the third band and the fourth, its cap
+// in older plate, the periscope and the snorkel.
+const TOWER = { x: [2, 11], width: 6.4, height: 9 };
+const towerTop = bathyarch.sail(root, { wall: grey, cap: rust, plane: grey }, {
+  name: 'conning_tower',
+  ...TOWER,
+  foot: CROWN - 0.4,
+  chamfer: 2,
+  cap: { t: 0.8, over: 0.5 },
+  planes: { x: 7, y: CROWN + 5, size: [3.6, 0.5, 2.4] },
+});
+bathyarch.deckPosts(root, grey, { on: 'conning_tower_cap', r: 0.45, h: 6, posts: [['periscope', [4.4, -1.7]]], cut });
+add(root, 'periscope-head', box(1.8, 0.9, 0.9), rust, [4.9, towerTop + 6 + 0.35, -1.7]);
+bathyarch.deckPosts(root, grey, { on: 'conning_tower_cap', r: 0.65, h: 3.6, posts: [['snorkel', [9.2, 1.7]]], cut });
+
+// A ballast tank a side, capped fore and aft and strapped twice, each strap
+// in a bay between two bands.
+const TANK = { x: -17, length: 20, r: 2.4, z: R - 0.8, y: -4.5 };
+bathyarch.ballastTanks(root, { brown: rust, grey, black }, {
+  z: TANK.z,
+  y: TANK.y,
+  tank: { x: TANK.x, r: TANK.r, length: TANK.length },
+  caps: { r: TANK.r + 0.3, width: 1.4, fore: TANK.x + TANK.length / 2 - 0.5, aft: TANK.x - TANK.length / 2 + 0.5 },
+  straps: { r: TANK.r + 0.3, width: 1.0, aft: -19.5, fore: -9.9 },
+  cut,
+});
+
+// THE MANIPULATORS (the header): one folded crane arm on each bow quarter.
+const ARM = { off: R + 0.9, y: -2 };
+const arms = bathyarch.foldedManipulators(root, { girder: grey, block: rust, joint: black, claw: black }, {
+  ...ARM,
+  upper: { w: 2.2, h: 2.0 },
+  fore: { w: 1.8, h: 1.8 },
+  gap: 0.1,
+  shoulder: { x: [30.2, 33.6], z: [8.4], h: 3.2 },
+  elbow: { x: 16.4, l: 2.6, h: 2.2, over: 0.2, pin: { r: 0.9, h: 3.0 } },
+  wrist: { x: 35.4, l: 2.0, h: 2.0, over: 0.2 },
+  claw: { size: [5.0, 1.1, 0.7], spread: 0.55, yaw: 0.16 },
+  rest: { x: 26, l: 1.8, h: 0.9, z: 8.6 },
+  cut,
+});
+if (arms.outer - R < 4) throw new Error(`submersible: the arms stand ${arms.outer - R} m clear`);
+
+// The stern: four fins on the cone, the planes standing clear, and the one
+// screw in its shroud.
+bathyarch.sternFins(root, grey, { x: [-44, -35], t: 0.7, rudder: [1.5, 10.5], planes: [1.5, R + 5] });
+bathyarch.shroudedScrew(root, { ring: grey, hub: rust, blade: black }, {
+  x: -44.4,
+  shroud: { R: 5.6, tube: 1.0 },
+  hub: { x: [STERN, -40.4], r: [1.1, 2.5] },
+  blades: { x: -45, count: 2, size: [0.8, 10.4, 0.6] },
+  cut,
+});
+
+// A landing skid a side on two legs.
+bathyarch.skids(root, { brown: rust, black }, {
+  z: 4.2,
+  skid: { size: [40, 1.2, 1.8], x: -2, y: -11.2 },
+  legs: { size: [1.6, 2.6, 1.6], y: -9.6, fore: 13, aft: -13 },
+});
+
+// The pipework over the crown, laid on the bands: a run a side of the keel,
+// neither where the other is, an elbow block at each end.
+const PIPE_Y = CROWN + BAND.proud + 0.35;
+const PIPES = [
+  ['pipe-main', 1.3, [-26, 0]],
+  ['pipe-main-2', -1.3, [-26, -13]],
+];
+bathyarch.keelPipes(root, grey, {
+  pipes: PIPES.map(([name, z, [aft, fore]]) => [name, 0.5, fore - aft, [(aft + fore) / 2, PIPE_Y, z]]),
+  cut,
+});
+for (const [name, z, [aft, fore]] of PIPES) {
+  add(root, `${name}-elbow-a`, box(1.4, 1.2, 1.4), rust, [aft, PIPE_Y - 0.1, z]);
+  add(root, `${name}-elbow-f`, box(1.4, 1.2, 1.4), rust, [fore, PIPE_Y - 0.1, z]);
+}
+
+// "Visibly patchworked repairs": four patches on the shell between the
+// bands, two in older plate and two in newer, each its own size.
+bathyarch.shellPlates(root, { grey, rust }, {
+  on: 'pressure_hull',
+  r: R,
+  t: 0.3,
+  plates: [
+    ['patch-1', 'rust', [7.0, 3.2], [19.5, 25.7]],
+    ['patch-2', 'grey', [6.0, 3.0], [-19.5, -25.7]],
+    ['patch-3', 'grey', [5.0, 3.2], [-6.5, 25.7]],
+    ['patch-4', 'rust', [4.0, 2.6], [19.5, -25.7]],
+  ],
+});
+
+// "Dim photophores", amber here: four running lights a side between the
+// bands, the strip on the tower, the dome light, the aft beacon and the two
+// point lights the export carried beside its meshes.
+const BEARING = (51.43 * Math.PI) / 180;
+bathyarch.hullLights(root, lampM, {
+  running: {
+    size: [4.6, 0.5, 0.9],
+    stations: [-19.5, -6.5, 6.5, 19.5],
+    y: (R + 0.5) * Math.cos(BEARING),
+    z: (R + 0.5) * Math.sin(BEARING),
+    on: Object.fromEntries(
+      ['port', 'stb'].flatMap((side) => [1, 2, 3, 4].map((i) => [`${side}-${i}`, 'pressure_hull']))
+    ),
+  },
+  strip: { size: [6, 0.5, 0.7], at: [6.5, towerTop + 0.25, TOWER.width / 2 + 0.05] },
+  cut,
+});
+add(root, 'tower-dome-light', cyl(1.3, 1.6, 1.1, cut.round(1.6)), lampM, [6.8, towerTop + 0.55, 0]);
+{
+  const { at, rot } = seat(root, 'end_frame_aft', [END.x[0], 0, 0], { stand: 0.5, drop: true });
+  add(root, 'aft-beacon', cyl(1.2, 1.4, 1.0, cut.round(1.4)), lampM, at, rot);
+}
+// The carapace's own division (docs/asset-prompts-3d.md Block 2c): pads of
+// the other finishes on the shell between the bands, on the nose housing,
+// the tower's cap and the stern planes, and a dogged hatch on the crown fore
+// and aft of the tower — none under a lamp, a patch, a pipe or a plane.
+const PAD = [1.6, 1.2];
+bathyarch.deckPlates(root, { grey, rust }, {
+  on: 'pressure_hull',
+  t: 0.2,
+  plates: [
+    ['crown-pad-1', 'grey', PAD, [19.5, 1.2]],
+    ['crown-pad-2', 'rust', PAD, [-6.5, -1.1]],
+    ['flank-pad-stb-1', 'grey', PAD, [-21.5, 4.4]],
+    ['flank-pad-stb-2', 'rust', PAD, [-17.5, 4.2]],
+    ['flank-pad-stb-3', 'rust', PAD, [3, 4.9]],
+    ['flank-pad-stb-4', 'grey', PAD, [10.4, 4.9]],
+    ['flank-pad-stb-5', 'grey', PAD, [28.9, 1.6]],
+    ['flank-pad-stb-6', 'rust', PAD, [28.9, 4.6]],
+    ['flank-pad-stb-7', 'rust', PAD, [-28.9, 1.6]],
+    ['flank-pad-stb-8', 'grey', PAD, [-28.9, 4.6]],
+    ['flank-pad-port-1', 'rust', PAD, [-8.5, -4.4]],
+    ['flank-pad-port-2', 'grey', PAD, [-4.5, -4.2]],
+    ['flank-pad-port-3', 'grey', PAD, [3, -4.9]],
+    ['flank-pad-port-4', 'rust', PAD, [10.4, -4.9]],
+    ['flank-pad-port-5', 'rust', PAD, [28.9, -1.6]],
+    ['flank-pad-port-6', 'grey', PAD, [28.9, -4.6]],
+    ['flank-pad-port-7', 'grey', PAD, [-28.9, -1.6]],
+    ['flank-pad-port-8', 'rust', PAD, [-28.9, -4.6]],
+  ],
+});
+const HATCH = { r: 0.65, h: 0.3, wheel: { R: 0.4, t: 0.08 }, cut };
+bathyarch.deckHatches(root, { hatch: grey, wheel: rust }, {
+  on: 'pressure_hull',
+  ...HATCH,
+  hatches: [
+    ['crown-hatch-aft', [-19.5, -0.1]],
+    ['crown-hatch-fore', [21.5, -1.2]],
+  ],
+});
+bathyarch.deckPlates(root, { grey, black }, {
+  on: 'nose-housing',
+  t: 0.2,
+  plates: [
+    ['nose-pad-stb', 'grey', PAD, [42.6, 3.2]],
+    ['nose-pad-port', 'black', PAD, [44.4, -3.4]],
+  ],
+});
+bathyarch.deckHatches(root, { hatch: grey, wheel: black }, {
+  on: 'nose-housing',
+  ...HATCH,
+  hatches: [['nose-hatch', [43.4, 0]]],
+});
+bathyarch.deckPlates(root, { grey, black }, {
+  on: 'conning_tower_cap',
+  t: 0.2,
+  plates: [['cap-pad-port', 'grey', [1.4, 1.2], [9.2, -1.7]]],
+});
+bathyarch.deckHatches(root, { hatch: grey, wheel: black }, {
+  on: 'conning_tower_cap',
+  ...HATCH,
+  hatches: [['cap-hatch-stb', [3.8, 0.9]]],
+});
+for (const [side, sgn] of [
+  ['stb', 1],
+  ['port', -1],
+])
+  bathyarch.deckPlates(root, { rust, black }, {
+    on: `stern_plane_${side === 'stb' ? 's' : 'p'}`,
+    t: 0.2,
+    plates: [
+      [`plane-pad-${side}-a`, 'rust', PAD, [-41.5, sgn * 8]],
+      [`plane-pad-${side}-f`, 'black', PAD, [-37.5, sgn * 11.5]],
+    ],
+  });
+
 bathyarch.glowLamps(root, {
   color: hex('#F2B233'),
   intensity: 4,
   range: 3.5,
   lamps: [
-    ['glow-port', [0, 0.3, -1.3]],
-    ['glow-stb', [0, 0.3, 1.3]],
+    ['glow-port', [0, 2.9, -12.4]],
+    ['glow-stb', [0, 2.9, 12.4]],
   ],
 });
 
-// PANELS (#919, header): the carapace's own division, seated on it. Pads of
-// older and newer plate on the crown plate and on the plates either side of
-// it between the bands — none at x −2.52 on the crown, where the rudder
-// stands — a hatch on the crown fore and aft of the tower, pads, a seam and
-// a hatch along each ballast tank's crown between its straps, and a pad and
-// a hatch on each pair of the tower cap's corners, clear of its strip. A
-// pad is 1.6 × 1.2 m and 0.2 m proud; a hatch 1.3 m across under a 0.45 m
-// wheel, which the measure drops; a seam 4 m by 0.4. Every one is dropped
-// onto its plate by kit.mjs `seat`, so a pad on a sloped plate lies on it.
-// The third plate's pads stop short of the starboard fore running light,
-// which `hullLights` seats on that plate at x 1.3–1.8.
-const PAD = [0.12, 0.09];
-const PAD_T = 0.015;
-const HATCH = { r: 0.05, h: 0.02, wheel: { R: 0.017, t: 0.004 }, cut };
-bathyarch.deckPlates(root, { grey, brown }, {
-  on: 'pressure-hull', t: PAD_T,
-  plates: [
-    ['crown-pad-1', 'grey', PAD, [-0.55, 0]],
-    ['crown-pad-2', 'brown', PAD, [2.52, 0]],
-    ['flank-pad-stb-1', 'brown', PAD, [-2.52, 0.55]],
-    ['flank-pad-stb-2', 'grey', PAD, [-1.65, 0.55]],
-    ['flank-pad-stb-3', 'brown', PAD, [-0.55, 0.55]],
-    ['flank-pad-stb-4', 'grey', PAD, [2.52, 0.55]],
-    ['flank-pad-stb-5', 'grey', PAD, [-1.65, 0.83]],
-    ['flank-pad-stb-6', 'brown', PAD, [-0.55, 0.83]],
-    ['flank-pad-stb-7', 'brown', PAD, [-2.52, 0.83]],
-    ['flank-pad-stb-8', 'grey', PAD, [2.52, 0.83]],
-    ['flank-pad-port-1', 'grey', PAD, [-2.52, -0.55]],
-    ['flank-pad-port-2', 'brown', PAD, [-1.65, -0.55]],
-    ['flank-pad-port-3', 'grey', PAD, [-0.55, -0.55]],
-    ['flank-pad-port-4', 'brown', PAD, [1.8, -0.55]],
-    ['flank-pad-port-5', 'grey', PAD, [2.52, -0.55]],
-    ['flank-pad-port-6', 'brown', PAD, [-1.65, -0.83]],
-    ['flank-pad-port-7', 'grey', PAD, [-0.55, -0.83]],
-    ['flank-pad-port-8', 'grey', PAD, [-2.52, -0.83]],
-    ['flank-pad-port-9', 'brown', PAD, [1.8, -0.83]],
-    ['flank-pad-port-10', 'grey', PAD, [2.52, -0.83]],
-  ],
-});
-bathyarch.deckHatches(root, { hatch: grey, wheel: black }, {
-  on: 'pressure-hull', ...HATCH,
-  hatches: [['crown-hatch-aft', [-1.65, 0]], ['crown-hatch-fore', [1.8, 0]]],
-});
-// The tank seams are plates of the hull's black on the tanks' older plate,
-// a strip each, through `deckPlates` so they keep this file's hyphens.
-for (const [side, sgn] of [['stb', 1], ['port', -1]]) {
-  const on = `ballast-tank-${side}`;
-  bathyarch.deckPlates(root, { grey, brown, black }, {
-    on, t: PAD_T,
-    plates: [
-      [`tank-pad-${side}-a`, 'grey', PAD, [-1.55, sgn * 1.18]],
-      [`tank-seam-${side}`, 'black', [0.3, 0.03], [-0.2, sgn * 1.18]],
-      [`tank-pad-${side}-f`, 'grey', PAD, [0.4, sgn * 1.18]],
-    ],
-  });
-  // The port hatch sits forward of the seam; the starboard one aft of it,
-  // since `patch-1` stands on edge over the starboard tank's crown from
-  // x 1.05 to 2.15 and a hatch under it owns no plan the measure reads.
-  bathyarch.deckHatches(root, { hatch: grey, wheel: black }, {
-    on, ...HATCH, hatches: [[`tank-hatch-${side}`, [side === 'stb' ? -0.9 : 1.15, sgn * 1.18]]],
-  });
-}
-bathyarch.deckPlates(root, { grey, brown }, {
-  on: 'tower-cap', t: PAD_T,
-  plates: [['cap-pad-stb', 'grey', PAD, [1.3, 0.45]], ['cap-pad-port', 'grey', PAD, [0.1, -0.45]]],
-});
-bathyarch.deckHatches(root, { hatch: grey, wheel: black }, {
-  on: 'tower-cap', ...HATCH,
-  hatches: [['cap-hatch-stb', [0.1, 0.45]], ['cap-hatch-port', [1.3, -0.45]]],
-});
-
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'abyssal-submersible-bathyarch.glb', { trim: bathyarch.TRIM });

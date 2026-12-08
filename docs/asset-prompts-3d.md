@@ -1177,9 +1177,11 @@ with its own FACTION block ([factions.md](factions.md), "Silhouette law", rule 2
 redrew the block and the Directorate's model to that law — the waist at every join, the pair
 carried ahead of the head, one of them the crusher, and the rank with its elbows clear are
 that navy's rule — and #2028 redrew the Commune's to its own: one smooth seed, the carapace as
-growth rings inside the outline and the limbs as one pair of flippers. The other two navies'
-Submersibles keep the plans they were given: the heavy segmented pressure carapace and the
-folded manipulator limbs, said their own way.
+growth rings inside the outline and the limbs as one pair of flippers. #2029 redrew the
+Consortium's to its own: one black drum 19 m across, the carapace as five bands and two end
+frames standing proud of it, and the limbs as one pair of boxed crane arms folded along the
+bow quarters, 5 m clear of the hull. The Knights' Submersible keeps the plan it was given: the
+heavy segmented pressure carapace and the folded manipulator limbs, said its own way.
 
 ```text
 UNIT — Harvester (any faction): industrial nodule-mining vessel (SIG 18
