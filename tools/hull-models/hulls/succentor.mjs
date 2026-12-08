@@ -14,7 +14,7 @@
  * plates, the flattest back the navy grows, each overlapping the next with
  * no lip between them: a join is a waist in the rim, at each of the four,
  * and never a ridge across the back. At the bow, a ridged head plate
- * carrying the Precentor's studded listening dome at four fifths of its
+ * carrying the Precentor's studded listening dome at seven eighths of its
  * size, with its violet aft dome off the centreline, and a short rostrum
  * on the keel. An antenna reaches ahead of the head either side of the
  * rostrum, wide-set, with open water between: a stout scape off each
@@ -275,8 +275,11 @@
  *   at its centre and, 5.0 m ahead of it, a spine on one flank and the
  *   point of its cradle's outboard mandible on the other; the sill across
  *   that mouth lies 3.6 m ahead of the centre.
- * - **The ears** (#840). The Precentor's studded dome at four fifths of
- *   its size, 2 m ahead of the head plate's centre, and the violet aft
+ * - **The ears** (#840). The Precentor's studded dome at seven eighths
+ *   of its size — 8.52 m across on the Precentor's 9.70 as built. It was
+ *   typed at four fifths of the dome that hull carried until #2066 redrew
+ *   it, 0.85 of that dome's 10.00 m as built; this dome did not move —
+ *   2 m ahead of the head plate's centre, and the violet aft
  *   dome 5.5 m astern of that centre and 3.5 m to port, both where the
  *   model before had them on the plate. Dark, as the Precentor's is.
  *
@@ -442,7 +445,7 @@ directorate.antenna(root, { scape: steel, whip: black }, {
   whip: { r: [1.4, 1.2, POINT], ...WHIP, to: BOW - 0.8 },
 });
 
-// The ears: the Precentor's studded dome at four fifths of its size on the
+// The ears: the Precentor's studded dome at seven eighths of its size on the
 // head plate, 2 m ahead of its centre, and the violet aft dome 5.5 m
 // astern of it, off the centreline to port.
 const DOME = HEAD[0][0] + 2;

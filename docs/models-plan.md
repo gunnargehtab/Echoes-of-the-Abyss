@@ -598,7 +598,7 @@ model of record by the owner's decision on #840.
   pitch, 0.3 as tall as they are wide and 25 m long each, so each join is a waist in the rim
   (#2027; they were 32 m on 14 m, and the rim ran straight). The head is one plate with the
   ridge again. Then a slender `rostrum`, 2.9 m across, `telson` with the Dredge's tail
-  spines, and the Precentor's `listeningDome` at four fifths with its `aft` dome. The reach
+  spines, and the Precentor's `listeningDome` at seven eighths with its `aft` dome. The reach
   is two `antenna` calls, a scape and a bare whip each; the starboard one takes `branch`, a
   second and finer whip from its elbow, which is the hull's accent. `sweep` spreads it
   inboard of the first to its point, since two whips laid parallel are a claw's fingers,
