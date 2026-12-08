@@ -1210,8 +1210,11 @@ dim. #2027 added the antennae to the block and redrew the Directorate's model to
 antennae are the Directorate's alone and no other navy's Chorister grows them. #2028 redrew
 the Commune's to its own law: one smooth seed, bluff at the bow, the three segments as growth
 rings round it with the bladder showing through the middle one, the rostrum and the telson
-its own two points, and the limbs as one pair of fins abaft the bladder. The other two
-navies' Choristers keep the plans they were given.
+its own two points, and the limbs as one pair of fins abaft the bladder. #2029 redrew the
+Consortium's to its own: one pressure hull, the three segments as two sheaths of older plate
+with the bare hull showing between them, the rostrum a ram, the telson its stern planes, and
+the limbs as one jack-leg stowed on each stub wing, 4.3 m clear of the hull. The Knights'
+Chorister keeps the plan it was given.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone

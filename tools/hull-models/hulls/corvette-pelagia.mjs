@@ -84,7 +84,8 @@
  * a side standing 4 m clear, 9.5 m to port and 10.8 m to starboard;
  * nearest plan the Commune's Blight at 0.70, its nearest kin; nearest
  * size class the Cruiser at 0.52, the Light Scout at 0.51; the nearest of
- * another navy's is the Consortium's Chorister at 0.67. What the measure
+ * another navy's was the Consortium's Chorister at 0.67, and is the
+ * Knights' Thurible at 0.63 since #2029 redrew that hull. What the measure
  * asks of the shape is in pelagia.mjs, over the builders: a stalk under
  * 2.4 m here (3 % of the length), long enough to stand the blade clear of
  * the flank — at 1.9 m by 22 % of the leaf it does, and a shorter or

@@ -1137,7 +1137,7 @@ export function wellheadFloods(root, flood, opts = {}) {
  * as the files do, and names it `_s`; its −z twin follows as `_p`. No
  * buffer moves and nothing is mirrored: only the names turn, which is the
  * relabel the four Choristers and the eleven `bothSides` hulls had before
- * them (hulls/chorister-bathyarch.mjs). The trolleys are not a pair and
+ * them (hulls/chorister-hadron.mjs). The trolleys are not a pair and
  * keep their file z.
  * ------------------------------------------------------------------------ */
 
