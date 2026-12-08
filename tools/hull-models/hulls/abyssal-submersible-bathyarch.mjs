@@ -72,8 +72,11 @@
  * - **A ballast tank a side**, the export's, as a saddle tank: an oxide
  *   drum 20 m long and 2.4 m in radius, its axis 8.7 m off the keel and
  *   4.5 m under the hull's, so that it stands 1.6 m outboard of the
- *   flank, 1.9 m over its caps and straps. Under 4 m: the owner's third
- *   reading allows it. Each is laid over the first two bands, its after
+ *   flank, 1.9 m over its caps and straps. Under 4 m, which the law
+ *   does not limit: its 4 m is a floor for the job's part, and the owner
+ *   read a saddle tank under it as any Consortium hull's to bolt on
+ *   (docs/asset-prompts-3d.md, "The Consortium's gear moves aft"). Each
+ *   is laid over the first two bands, its after
  *   cap let into the first, and its two straps stand in the bays.
  * - **The pipework**: two grey runs on the crown, laid on the bands, 26 m
  *   to starboard of the keel and 13 m to port, an oxide elbow block at

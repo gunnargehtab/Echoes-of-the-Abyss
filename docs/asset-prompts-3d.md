@@ -1099,6 +1099,12 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   is one pressure hull, which is how the law's "a cylinder or a box" reads, with its two
   tunnels off the quarters. Its two lattice towers are the Cruiser block's "fixed hydrophone
   masts", which the law now lists among what may stand on a pressure hull.
+  The owner set three more the same day, on the Chorister, the Abyssal Submersible and the
+  Harvester. Any Consortium hull may bolt a saddle tank under 4 m to each flank, not the
+  Light Scout alone: the Submersible's stand 1.6 m outboard. The Harvester's crusher is "a
+  plant" in the law's sense and its hold trunk the low citadel, on a box hull whose crown
+  flat is 9.2 m of a 23 m beam. The Chorister's stub wing may be square-cornered as the
+  Corvette's sponson is, since the two plans overlap 0.60, under the 0.85 between kinds.
 - **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
   than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
   whip the tail of a leaf that glides.
