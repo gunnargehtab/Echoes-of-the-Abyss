@@ -2651,8 +2651,8 @@ export function slipwayHall(hall, { black, grey, rust, amber, flood }, opts) {
 /**
  * A drum: a closed cylinder, `radii` [top, bottom] as drawn and laid by
  * its node, the rule's count round at its wider rim (`cut`, #919). The
- * Harvester's crusher vents, stack, pipes and risers, and the Cruiser's
- * dish; `ballastPair` and `bucketWheel` below lay theirs with it.
+ * Cruiser's dish, and the Harvester's vents, pipes and risers until #2029
+ * redrew it; `ballastPair` and `bucketWheel` below lay theirs with it.
  */
 export function drum(root, mat, opts) {
   const { name, radii, length, cut: rule = METRE, facets = rule.round(Math.max(...radii)), ...placement } = opts;
@@ -2666,7 +2666,8 @@ export function drum(root, mat, opts) {
  * after the turn, the way the Harvester's bow apron is drawn 2.6 times as
  * wide as it is tall (#649): the buffer's first vertex then reads at
  * atan2(across, −tall) rather than 3π/4, which is what parts.mjs prints
- * for it. The Harvester's apron and the Spark's nose are the two callers.
+ * for it. The Spark's nose is the one caller since #2029: the Harvester's
+ * apron went with its barge hull.
  */
 export function squareWedge(root, mat, opts) {
   const { name = 'nose_wedge', radii, length, squash = [1, 1], ...placement } = opts;
@@ -2677,8 +2678,8 @@ export function squareWedge(root, mat, opts) {
 
 /**
  * Standing pipes: thin cylinders on Y, `[name, r, length, placement]` each,
- * the rule's count round — the Harvester's mast and the Cruiser's three
- * hydrophones (#649). A riser or a vent in its own plate is `drum` with no
+ * the rule's count round — the Cruiser's three hydrophones (#649), and the
+ * Harvester's mast until #2029 stood it on its sail with `deckPosts`. A riser or a vent in its own plate is `drum` with no
  * turn on its node.
  */
 export function whips(root, mat, { whips: list, cut: rule = METRE }) {
@@ -2697,8 +2698,8 @@ export function whips(root, mat, { whips: list, cut: rule = METRE }) {
  * the Tender count theirs (`rivet_96..159`), this one names a side.
  *
  * `running` numbers one rank straight through instead — `rivet_0..39` the
- * Harvester's, which is how that export counts its own (#649), and every
- * caller today asks for it; a row may then carry its own `y`, since a
+ * Harvester's export's, which is how that file counted its own (#649), and
+ * every caller today asks for it; a row may then carry its own `y`, since a
  * lower rank sits on the hull and an upper on the deck edge. `size` as a
  * triple is a box rather than a cube, which the Acolyte, the Verger, the
  * Thurible and the Lure pass. A row carrying `on` names the part its
@@ -2771,9 +2772,9 @@ export function domes(root, light, { r, domes: list, cut: rule = METRE }) {
  * The Corvette, the Harvester and the Cruiser (#649, off #540 Phase 3):
  * builders written for the three Z-long exports behind the Light Scout —
  * ballast, torpedo racks, holds, the dredge gear, sensor towers, light
- * lines. The Harvester is still that export; #2029 redrew the Corvette
- * and the Cruiser, and the Cruiser keeps `torpedoRacks` and `sensorTower`
- * from here. Every builder takes an export's own numbers through kit.mjs
+ * lines. #2029 redrew all three as submarines: the Cruiser keeps
+ * `torpedoRacks` and `sensorTower` from here, and the Harvester
+ * `bucketWheel`, which `dredgeBoom` carries ahead of its bow. Every builder takes an export's own numbers through kit.mjs
  * `drawn`, and every pair is written port then starboard, because that is
  * how those files order theirs: `_p` is drawn at the export's +x, which
  * `drawn` lands on -z, port (#642).
@@ -2800,11 +2801,11 @@ export const ALONG_KEEL = [Math.PI / 2, 0, 0];
  * Running lights along the hull line — "dim accent running lights along the
  * hull line" (docs/asset-prompts-3d.md, UNIT — Corvette): the same rank as
  * `flankRivets`, one shared box a side at fixed stations, in a lamp. Named
- * `runlight_<side><i>` on the Beacon and `marker_<side><i>` on the
- * Harvester, its two callers; the Corvette's twelve are `seatedLamps` since
- * #2029. Since #890 a rank is pads on the deck edge rather than dots on
- * the flank — the Harvester's on its gunwale tops, the Beacon's on the rim
- * of its deck — so each shows its top face to the bake
+ * `runlight_<side><i>` on the Beacon, its one caller since #2029: the
+ * Corvette's twelve and the Harvester's six `marker_<side><i>` are
+ * `seatedLamps` on their pressure hulls. Since #890 a rank is pads on the
+ * deck edge rather than dots on the flank — the Beacon's on the rim of its
+ * deck — so each shows its top face to the bake
  * (docs/models-plan.md §3.2 rule 5).
  */
 export function runningLights(root, lampM, { name = 'runlight', ...opts }) {
@@ -2818,7 +2819,9 @@ export function runningLights(root, lampM, { name = 'runlight', ...opts }) {
  * side, a box each (`ballast_p · ballast_s · ballast_cap_pf · ballast_cap_sf ·
  * ballast_strap_p1 …`). `ballastBlisters` above is the Tender's and the
  * Bulwark's, capped both ends and written a whole side at a time; these
- * files write each family across both sides before the next.
+ * files write each family across both sides before the next. No script
+ * calls it since #2029: the Harvester, its last caller, carries no
+ * blisters on its one pressure hull.
  */
 export function ballastPair(root, { blister, cap: capMat, strap }, opts) {
   const { x, y, z, r, length, cap, straps, cut: rule = METRE } = opts;
@@ -2887,7 +2890,10 @@ export function torpedoRacks(root, { frame: frameMat, tube: tubeMat, collar: col
  * on the deck, the two sides then the fore and aft ends `reach` either way
  * of the hold's centre, and a hazard stripe along the outside of each side
  * wall (`hold_<tag>_wall_p · _s · _f · _a · hold_<tag>_stripe_p · _s`). The
- * Harvester has one forward and one aft with a divider between.
+ * Harvester's export had one forward and one aft with a divider between.
+ * No script calls it since #2029: walls standing on a deck are the law's
+ * surface ship, and the Harvester's holds are a `casing` trunk under two
+ * covers now.
  */
 export function cargoHold(root, { grey, amber }, { tag, y, z, side, ends, stripe }) {
   flanks((s, sgn) =>
@@ -2944,7 +2950,9 @@ export function bucketWheel(root, { black, rust, grey }, opts) {
  * node with a rail a side pitched with it, `count` ribs across it climbing
  * `rise` and running `run` a rib from the first, and a leg a side under the
  * top (`conveyor_ramp · conveyor_rail_p · _s · conveyor_rib_0..3 ·
- * conveyor_leg_p · _s`). Numbers the Harvester's own.
+ * conveyor_leg_p · _s`). Numbers the Harvester's export's own. No script
+ * calls it since #2029: `beltConveyor` below draws the same parts between
+ * two points in the kit's frame.
  */
 export function conveyor(root, { black, grey, rust }, { ramp, rails, ribs, legs }) {
   const pitched = [ramp.pitch, 0, 0];
@@ -3019,6 +3027,13 @@ export function lightLines(root, lampM, { lines, stern }) {
  * hex — `hullBlack`, `ironGrey`, `oxideRust`, and `amberLamp`, whose
  * emissive the running light shared and whose base it took — at the
  * hulls' value; the part names keep their hyphens, as the file has them.
+ *
+ * #2029 rebuilt the hull in metres on `pressureHull`, `sail`, `sternFins`
+ * and `shroudedScrew`, with `hullSheaths` for its end frames and `boltRing`
+ * and `foldedManipulators` below. From
+ * this section it keeps `ballastTanks`, `skids`, `hullLights` and
+ * `glowLamps`, and every lamp keeps its hyphenated name. `bandedHull` is
+ * the Beacon's alone now.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3073,7 +3088,8 @@ export function bandedHull(root, { black, grey, brown }, { hull, bands, caps, bo
  * The conning tower: base, tower and cap stacked; the dome light on the cap,
  * a short lit frustum facing up; the periscope mast and its head; and the
  * snorkel mast (`tower-base · tower · tower-cap · tower-dome-light ·
- * periscope-mast · periscope-head · snorkel-mast`).
+ * periscope-mast · periscope-head · snorkel-mast`). No script calls it
+ * since #2029: the Submersible's tower is `sail`, its masts `deckPosts`.
  */
 export function conningTower(root, { black, grey, brown, lampM }, opts) {
   const { base, tower, cap, dome, periscope, snorkel, cut: rule = METRE } = opts;
@@ -3115,6 +3131,8 @@ export function ballastTanks(root, { brown, grey, black }, { z, y, tank, caps, s
  * drop off its after end leaning `drop.lean` about Z, and a second run to a
  * second elbow on the other side of the tower, in the file's order
  * (`pipe-main · pipe-elbow-a · pipe-drop · pipe-main-2 · pipe-elbow-b`).
+ * No script calls it since #2029: the Submersible lays its two runs on its
+ * bands with `keelPipes`.
  */
 export function deckPipework(root, { grey, brown }, opts) {
   const { main, elbowA, drop, main2, elbowB, cut: rule = METRE } = opts;
@@ -3140,7 +3158,8 @@ export function deckPipework(root, { grey, brown }, opts) {
  * four patches. And the rivets are not centred on the plate — the port pair
  * sits 0.07 in from its edge and the starboard pair 0.13, on every patch;
  * the insets are read off the four exports' sixteen rivets and reproduce
- * them to the fifth decimal.
+ * them to the fifth decimal. No script calls it since #2029: the
+ * Submersible's four patches lie flat on its plates (`shellPlates`).
  */
 export function rivetedPatch(root, { plate, rivet: rivetMat }, opts) {
   const { name, size, at, roll, rivet, cut: rule = METRE } = opts;
@@ -3175,7 +3194,9 @@ export function rivetedPatch(root, { plate, rivet: rivetMat }, opts) {
  * the frame by the export's own numbers, which are the same numbers on both
  * arms: the port arm is not the starboard one's reflection but the same arm
  * hung at −z. The exporter writes the frame back out under its name, which
- * is where the approved file has it. "Folded manipulator limbs".
+ * is where the approved file has it. "Folded manipulator limbs". No script
+ * calls it since #2029: `foldedManipulators` below stows the pair along the
+ * bow quarters.
  */
 export function manipulator(root, { grey, brown, black }, opts) {
   const { side, at, shoulder, pin, upperArm, elbow, forearm, wrist, claws, cut: rule = METRE } = opts;
@@ -3196,7 +3217,8 @@ export function manipulator(root, { grey, brown, black }, opts) {
  * astern, each at the rule's count, and four blades of a box each, a quarter
  * turn apart about the keel and every one pitched `blades.pitch` about Y
  * (`prop-shroud · prop-hub · prop-blade-1..4`). parts.mjs prints the fourth
- * blade's three-quarter turn as −π/2; it is the same rotation.
+ * blade's three-quarter turn as −π/2; it is the same rotation. No script
+ * calls it since #2029: the Submersible's screw is `shroudedScrew`.
  */
 export function submersibleScrew(root, { grey, brown, black }, opts) {
   const { at, shroud, hub, blades, cut: rule = METRE } = opts;
@@ -3211,7 +3233,11 @@ export function submersibleScrew(root, { grey, brown, black }, opts) {
     ]);
 }
 
-/** Dive planes: an aft plane and a fore plane a side, port first, each pair its own size and plate. */
+/**
+ * Dive planes: an aft plane and a fore plane a side, port first, each pair
+ * its own size and plate. No script calls it since #2029: the Submersible's
+ * after planes are `sternFins` and its fore planes stand on its sail.
+ */
 export function divePlanes(root, { grey, brown }, { aft, fore }) {
   for (const [side, sgn] of [
     ['port', -1],
@@ -3302,6 +3328,12 @@ export function glowLamps(root, { color, intensity, range, lamps }) {
  * `add` in the file's own frame and nothing is yawed; every one of its
  * cylinders is born on Y and laid along +X by −π/2 about Z on its node, top
  * to the bow.
+ *
+ * #2029 redrew the Chorister on one pressure hull, the three segments two
+ * `hullSheaths` and the bare hull between them, and it keeps `ramCone` and
+ * `spineGun` from here. `cans` and `tailScrew` are the Acolyte's, the
+ * Lure's, the Thurible's and the Verger's; `keelPipes` lays the Acolyte's,
+ * the Verger's and the Submersible's runs.
  * ------------------------------------------------------------------------ */
 
 const TO_BOW = [0, 0, -Math.PI / 2];
@@ -3326,8 +3358,8 @@ export function cans(root, { rust, grey }, { cans: list, cap, rivet, cut: rule =
     add(root, `can_cap_${i}a`, cyl(r, cap.tip * r, cap.length, n), rust, [x - reach, 0, 0], TO_BOW);
     // A can whose crown carries something else — the Verger's deck walk on
     // its frames, its listening turret — says `rivets: false` and rivets
-    // its shoulders instead (`flankRivets`); the Chorister's three say
-    // nothing and keep their five (#1438).
+    // its shoulders instead (`flankRivets`); the Chorister's three said
+    // nothing and kept their five until #2029 (#1438).
     if (!rivets) return;
     const crown = crownOnX(r, n);
     for (let k = -2; k <= 2; k++)
@@ -6274,6 +6306,253 @@ export function casing(root, mat, { name = 'casing', stations, y: [foot, top], c
     ),
     mat
   );
+}
+
+/**
+ * The Harvester's dredge gear carried ahead of its bow — "external intake
+ * dredge gear" (UNIT — Harvester), and the part of its job that stands
+ * clear of the pressure hull (docs/factions.md, "The plan is full, but not
+ * a box"): two box girders, `dredge_arm_s` and `_p`, each from `arms.root`
+ * inside the hull's bow to `arms.head` past the wheel's axle, `arms.z` off
+ * the keel and `arms.section` (`[h, w]`); `dredge_axle_frame`, one beam
+ * across both abaft the wheel at `frame.x`, on the arms' line; and
+ * between the arms' heads the bucket wheel on its hub (`bucketWheel`,
+ * whose numbers are an export's `[across, up, forward]` and are handed
+ * over so). The hub is as long as the arms are apart, so it ends inside
+ * both. Returns `clear`, the water between `hullBow` and the after edge of
+ * the buckets' circle, which a script checks against the law's 4 m.
+ */
+export function dredgeBoom(root, { arm, frame: frameMat, wheel: wheelMat, hub: hubMat, bucket }, opts) {
+  const { arms, frame, wheel, hub, buckets, hullBow, cut: rule = METRE } = opts;
+  const [ax, ay] = wheel.at;
+  bothSides((side, sgn) =>
+    girder(root, `dredge_arm_${side}`, arm, [...arms.root, sgn * arms.z], [...arms.head, sgn * arms.z], arms.section)
+  );
+  const t = (frame.x - arms.root[0]) / (arms.head[0] - arms.root[0]);
+  const fy = arms.root[1] + t * (arms.head[1] - arms.root[1]);
+  add(root, 'dredge_axle_frame', box(frame.size[0], frame.size[1], 2 * arms.z + arms.section[1]), frameMat, [
+    frame.x,
+    fy,
+    0,
+  ]);
+  bucketWheel(
+    root,
+    { black: wheelMat, rust: hubMat, grey: bucket },
+    { at: [0, ay, ax], wheel, hub: { r: hub.r, width: 2 * arms.z }, buckets, cut: rule }
+  );
+  const reach = buckets.r + buckets.size[1] / 2;
+  return { clear: ax - reach - hullBow, bow: ax + buckets.r + buckets.size[2] / 2 };
+}
+
+/**
+ * A belt conveyor between two points on the keel's plane: `conveyor_ramp`,
+ * a box girder `width` across and `t` deep from `from` to `to` (`[x, y]`
+ * each, the belt's centreline); a rail a side standing `rails.h` over it,
+ * `conveyor_rail_s` and `_p`; `ribs` cleats across the belt at even
+ * stations between the ends, `conveyor_rib_<i>`; and a leg a side at
+ * `legs.x`, `conveyor_leg_s` and `_p`, from the belt's underside down to
+ * the part named `legs.on` (kit.mjs `seat`, `drop`), sunk `legs.sink` into
+ * both. The Harvester's runs from abaft its wheel up to its crusher: each
+ * stage of the process meets the next.
+ */
+export function beltConveyor(root, { belt, rail, rib, leg }, opts) {
+  const { from, to, width, t, rails, ribs, legs } = opts;
+  const a = [from[0], from[1], 0];
+  const b = [to[0], to[1], 0];
+  girder(root, 'conveyor_ramp', belt, a, b, [t, width]);
+  const dx = to[0] - from[0];
+  const dy = to[1] - from[1];
+  const len = Math.hypot(dx, dy);
+  // The belt's upward normal in the keel's plane, for what stands on it.
+  const nx = -dy / len;
+  const ny = dx / len;
+  const up = ny < 0 ? -1 : 1;
+  const lift = (h) => [up * nx * h, up * ny * h];
+  bothSides((side, sgn) => {
+    const z = sgn * (width / 2 + rails.w / 2 - (rails.sink ?? 0.05));
+    const [lx, ly] = lift((rails.h - t) / 2);
+    girder(root, `conveyor_rail_${side}`, rail, [a[0] + lx, a[1] + ly, z], [b[0] + lx, b[1] + ly, z], [rails.h, rails.w]);
+  });
+  const pitch = Math.atan2(dy, dx);
+  for (let i = 0; i < ribs.count; i++) {
+    const f = (i + 1) / (ribs.count + 1);
+    const [lx, ly] = lift(t / 2 + ribs.size[1] / 2 - (ribs.sink ?? 0.05));
+    add(root, `conveyor_rib_${i}`, box(ribs.size[0], ribs.size[1], width), rib, [from[0] + f * dx + lx, from[1] + f * dy + ly, 0], [
+      0,
+      0,
+      pitch,
+    ]);
+  }
+  if (legs) {
+    const f = (legs.x - from[0]) / dx;
+    const top = from[1] + f * dy;
+    bothSides((side, sgn) => {
+      const z = sgn * legs.z;
+      const foot = seat(root, legs.on, [legs.x, 0, z], { drop: true }).at[1] - (legs.sink ?? 0.2);
+      add(root, `conveyor_leg_${side}`, box(legs.size[0], top - foot, legs.size[1]), leg, [legs.x, (top + foot) / 2, z]);
+    });
+  }
+}
+
+/**
+ * Armour sheaths over a pressure hull — the Chorister's "three overlapping
+ * segments with the bladder showing through the middle one" (UNIT —
+ * Chorister) said on one drum: a sleeve of older plate round the hull's
+ * fore and after thirds, `proud` of its skin and cut at the count the rule
+ * gives the sleeve's own radius, and the pressure hull bare between them
+ * in its paler plate. `sheaths` is `[name, [aft, fore]]` each. A sleeve's
+ * ends are plain cut faces, so a script stands a ring frame over each
+ * (`pressureHull` `frames`, prouder than the sleeve). The Submersible's
+ * two end frames are the same sleeve, short and in the bands' plate: each
+ * stands over the seam between the drum and its end.
+ */
+export function hullSheaths(root, mat, { r, proud, y = 0, z = 0, sheaths, cut: rule = METRE }) {
+  const sr = r + proud;
+  for (const [name, [aft, fore]] of sheaths)
+    add(root, name, cyl(sr, sr, fore - aft, rule.round(sr)), mat, [(aft + fore) / 2, y, z], TO_BOW);
+}
+
+/**
+ * A stub wing on each flank with a folded jack-leg stowed on it — the
+ * Chorister's "folded walking limbs" said the Consortium's way, one pair
+ * as the Commune grows one pair of fins (docs/factions.md), and the part
+ * of the hull that stands clear of the pressure hull. `stub_wing_<side>`
+ * is one box from `x[0]` to `x[1]`, `z[0]` inside the hull's skin to
+ * `z[1]` outboard, `y[0]` to `y[1]`, square-cornered in plan. On its top
+ * the leg lies folded in the wing's own plane, everything inside the
+ * wing's outline: `leg_hip_<side>`, a block against the hull at the
+ * forward end; `leg_thigh_<side>`, a box girder aft from it along the
+ * hull; `leg_knee_<side>`, a block at the after end as wide as both
+ * girders; `leg_shin_<side>`, a girder forward again outboard of the
+ * thigh; and `leg_foot_<side>`, a pad at its forward end. Each rests
+ * `sink` in the plate under it and runs `lap` into the block it meets.
+ * The leg is stationed off `hull`, the drum's half-beam. Returns `clear`,
+ * how far the wing's edge stands off `beside`: the half-beam of the widest
+ * sheath or frame that lies along the wing, which is what the law's 4 m is
+ * measured from, and `hull` where none is named.
+ */
+export function leggedWings(root, { wing, girder: girderMat, block, pad }, opts) {
+  const { x: [aft, fore], z: [inner, outer], y: [foot, top], hull, beside = hull, leg } = opts;
+  const { inset, section: [gh, gw], gap, knee, hip, foot: footPad, sink = 0.05, lap = 0.2 } = leg;
+  bothSides((side, sgn) => {
+    add(root, `stub_wing_${side}`, box(fore - aft, top - foot, outer - inner), wing, [
+      (aft + fore) / 2,
+      (foot + top) / 2,
+      (sgn * (inner + outer)) / 2,
+    ]);
+    const y = top + gh / 2 - sink;
+    const zThigh = hull + inset + gw / 2;
+    const zShin = zThigh + gw + gap;
+    const kneeX = aft + inset + knee / 2;
+    const hipX = fore - inset - hip[0] / 2;
+    const footX = fore - inset - footPad[0] / 2;
+    add(root, `leg_hip_${side}`, box(hip[0], hip[1], gw + 0.3), block, [hipX, top + hip[1] / 2 - sink, sgn * zThigh]);
+    add(root, `leg_thigh_${side}`, box(hipX - kneeX + 2 * lap, gh, gw), girderMat, [(hipX + kneeX) / 2, y, sgn * zThigh]);
+    add(root, `leg_knee_${side}`, box(knee, gh + 0.3, 2 * gw + gap + 0.3), block, [
+      kneeX,
+      top + (gh + 0.3) / 2 - sink,
+      (sgn * (zThigh + zShin)) / 2,
+    ]);
+    add(root, `leg_shin_${side}`, box(footX - kneeX + 2 * lap, gh, gw), girderMat, [(footX + kneeX) / 2, y, sgn * zShin]);
+    add(root, `leg_foot_${side}`, box(footPad[0], footPad[1], footPad[2]), pad, [
+      footX,
+      top + footPad[1] / 2 - sink,
+      sgn * zShin,
+    ]);
+  });
+  return { clear: outer - beside };
+}
+
+/**
+ * A ring of bolt heads on a frame's face: `count` drums of `r` and `h`
+ * along the keel, evenly round the axis at `radius`, their middles at `x` —
+ * the Submersible's twelve on each end frame. `<name>-<i>`, one drum
+ * shared, the first on the crown.
+ */
+export function boltRing(root, mat, { name, x, radius, count, r, h, y = 0, cut: rule = METRE }) {
+  const head = cyl(r, r, h, rule.round(r));
+  for (let i = 0; i < count; i++) {
+    const a = (i * 2 * Math.PI) / count;
+    add(root, `${name}-${i}`, head, mat, [x, y + radius * Math.cos(a), radius * Math.sin(a)], TO_BOW);
+  }
+}
+
+/**
+ * The Submersible's manipulators, folded and stowed along its bow
+ * quarters — "folded manipulator limbs" (UNIT — Abyssal Submersible) said
+ * the Consortium's way: one pair of boxed crane arms, and the part of the
+ * hull's job that stands clear of the pressure hull (docs/factions.md,
+ * "The plan is full, but not a box"). A side, all at one height `y`:
+ *
+ * - `shoulder_<side>`, a block from `shoulder.z[0]`, inside the hull, out
+ *   to the upper arm's outboard face, `shoulder.x` along the keel;
+ * - `upper_arm_<side>`, a box girder `upper.w` wide whose inboard face
+ *   stands `off` from the keel, from inside the shoulder aft to the elbow;
+ * - `elbow_<side>`, a block across both girders at the after end, with
+ *   `elbow_pin_<side>`, a drum on Y through it;
+ * - `forearm_<side>`, a girder `fore.w` wide, `gap` outboard of the upper
+ *   arm, from the elbow forward to the wrist;
+ * - `wrist_<side>`, a block on the forearm's forward end, and
+ *   `claw_<side>_a` and `_b`, two jaws forward from it, one yawed
+ *   `claw.yaw` each way;
+ * - `arm_rest_<side>`, a bracket under both girders at `rest.x`, from
+ *   `rest.z`, inside whatever carries it, to the forearm's outboard face.
+ *
+ * Every girder runs `lap` into the block it meets, and the rest is `sink`
+ * up into both girders. Returns `outer`, the forearm's outboard face off
+ * the keel, for a script to measure the clearance from: off the widest
+ * band or frame the arm lies beside, not off the bare drum.
+ */
+export function foldedManipulators(root, { girder: girderMat, block, joint, claw: clawMat }, opts) {
+  const { y, off, upper, fore, gap, shoulder, elbow, wrist, claw, rest, lap = 0.4, cut: rule = METRE } = opts;
+  const zUpper = off + upper.w / 2;
+  const zFore = off + upper.w + gap + fore.w / 2;
+  const outer = off + upper.w + gap + fore.w;
+  bothSides((side, sgn) => {
+    const [sAft, sFore] = shoulder.x;
+    add(root, `shoulder_${side}`, box(sFore - sAft, shoulder.h, off + upper.w - shoulder.z[0]), block, [
+      (sAft + sFore) / 2,
+      y,
+      (sgn * (shoulder.z[0] + off + upper.w)) / 2,
+    ]);
+    const upFore = sAft + lap;
+    const upAft = elbow.x - lap;
+    add(root, `upper_arm_${side}`, box(upFore - upAft, upper.h, upper.w), girderMat, [(upFore + upAft) / 2, y, sgn * zUpper]);
+    add(root, `elbow_${side}`, box(elbow.l, elbow.h, outer - off + 2 * elbow.over), joint, [
+      elbow.x - elbow.l / 2,
+      y,
+      (sgn * (off + outer)) / 2,
+    ]);
+    add(root, `elbow_pin_${side}`, cyl(elbow.pin.r, elbow.pin.r, elbow.pin.h, rule.round(elbow.pin.r)), girderMat, [
+      elbow.x - elbow.l / 2,
+      y,
+      (sgn * (off + outer)) / 2,
+    ]);
+    const foAft = elbow.x - lap;
+    const foFore = wrist.x + lap;
+    add(root, `forearm_${side}`, box(foFore - foAft, fore.h, fore.w), girderMat, [(foFore + foAft) / 2, y, sgn * zFore]);
+    add(root, `wrist_${side}`, box(wrist.l, wrist.h, fore.w + 2 * wrist.over), joint, [wrist.x + wrist.l / 2, y, sgn * zFore]);
+    const jaw = box(...claw.size);
+    for (const [tag, turn] of [
+      ['a', 1],
+      ['b', -1],
+    ])
+      add(
+        root,
+        `claw_${side}_${tag}`,
+        jaw,
+        clawMat,
+        [wrist.x + wrist.l + claw.size[0] / 2 - lap, y, sgn * zFore + turn * claw.spread],
+        [0, -turn * claw.yaw, 0]
+      );
+    const foot = y - Math.max(upper.h, fore.h) / 2 - rest.h + (rest.sink ?? 0.1);
+    add(root, `arm_rest_${side}`, box(rest.l, rest.h, outer - rest.z), block, [
+      rest.x,
+      foot + rest.h / 2,
+      (sgn * (rest.z + outer)) / 2,
+    ]);
+  });
+  return { outer };
 }
 
 export { THREE };

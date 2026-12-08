@@ -165,7 +165,8 @@
  * redraw) and the Directorate
  * Harvester (0.760, and 0.700 since #2027 redrew that hull), and the
  * first plan of another navy the Consortium's
- * Harvester at 0.73 (0.733). Six things the measure asks of the shape,
+ * Harvester at 0.73 (0.733, and 0.687 since #2029 redrew that hull, which
+ * leaves its Furnace the first at 0.727). Six things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **A part 3.9 m thick or more (3 % of the length) is read as body.**
@@ -196,11 +197,13 @@
  *   1 (`contacts.mjs`), and no ridge crosses a berth. At 13.5 m every
  *   berth stands on deck plates alone.
  * - **The nearest plan is a Directorate hull by 0.06**, 0.796 against
- *   0.733; it was 0.800 until #2027 redrew the Treble, which leaves the
- *   Verger 0.002 behind it. The Verger's nearest is this hull at 0.794,
- *   then the Treble at 0.779, and its first plan of another navy the
- *   Consortium's Harvester at 0.755: a lead of 0.039 that rests on this
- *   plan and the Treble's.
+ *   0.733, and by 0.07 against the Furnace's 0.727 since #2029 redrew
+ *   the Consortium's Harvester; it was 0.800 until #2027 redrew the
+ *   Treble, which leaves the Verger 0.002 behind it. The Verger's nearest
+ *   is this hull at 0.794, then the Treble at 0.779, and its first plan
+ *   of another navy was the Consortium's Harvester at 0.755 and is its
+ *   Bulwark at 0.729 since #2029: a lead of 0.065 that rests on this plan
+ *   and the Treble's.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *

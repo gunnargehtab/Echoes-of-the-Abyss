@@ -131,7 +131,8 @@
  * to the bow; no limb either side; nearest plan the Succentor at 0.80
  * (0.796), then the Verger (0.779), the Dredge (0.740) and the Thurible
  * (0.714), and the first plan of another navy the Consortium's Harvester
- * at 0.75 (0.747), then its Beacon (0.732) and Furnace (0.732). Eight
+ * at 0.75 (0.747, and 0.683 since #2029 redrew that hull), then its Beacon
+ * (0.732) and Furnace (0.732), which are the first two now. Eight
  * things the measure asks of the shape or says of its neighbours, which
  * a later edit can break without any part looking wrong:
  *
@@ -176,7 +177,9 @@
  *   deep: out of band. One that shortened it about its centre, half-length
  *   2.6 m for 2.8, read it 4 px and 18 %, and the reach nine columns.
  * - **The nearest plan is a Directorate hull by 0.05**, 0.796 against
- *   0.747. The model before read the same two at 0.800 and 0.778.
+ *   0.747, and by 0.06 against the Beacon's 0.732 since #2029 redrew the
+ *   Consortium's Harvester. The model before read the first two at 0.800
+ *   and 0.778.
  * - **The Succentor's nearest plan is this hull by 0.002**, 0.796 against
  *   the Verger's 0.794, where it was 0.800. The Verger's, the Dredge's and
  *   the Thurible's nearest plans are other hulls and did not change.

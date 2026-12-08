@@ -133,7 +133,8 @@
  * nearest plan the Directorate's Succentor at 0.79 (0.794 since #2073
  * redrew the Succentor; 0.799 before it, and the model before this one
  * read 0.838), and the first plan of another navy the Consortium's
- * Harvester at 0.76 (0.755). Five things the measure asks of the shape,
+ * Harvester at 0.76 (0.755 until #2029 redrew that hull, which leaves the
+ * Consortium's Bulwark the first at 0.729). Five things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **A part 3 m thick or more (3 % of the length) is read as body.** The
@@ -158,9 +159,11 @@
  *   next plate's collar read 3.6 m and was not counted; the plates were
  *   respaced and the limbs drawn 10 m long at 0.22 rad for it.
  * - **The nearest plan is a Directorate hull by 0.04**, 0.794 against
- *   0.755. With the two aft plates as broad as the model before drew
+ *   0.755, and by 0.07 against the Bulwark's 0.729 since #2029 redrew
+ *   the Consortium's Harvester. With the two aft plates as broad as the model before drew
  *   them, 31.0 and 36.8 m, the lead was 0.005, the Treble against the
- *   Consortium's Harvester: they are 24.2 and 34.9 m across for it.
+ *   Consortium's Harvester as it then was: they are 24.2 and 34.9 m
+ *   across for it.
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *

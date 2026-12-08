@@ -1099,6 +1099,12 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   is one pressure hull, which is how the law's "a cylinder or a box" reads, with its two
   tunnels off the quarters. Its two lattice towers are the Cruiser block's "fixed hydrophone
   masts", which the law now lists among what may stand on a pressure hull.
+  The owner set three more the same day, on the Chorister, the Abyssal Submersible and the
+  Harvester. Any Consortium hull may bolt a saddle tank under 4 m to each flank, not the
+  Light Scout alone: the Submersible's stand 1.6 m outboard. The Harvester's crusher is "a
+  plant" in the law's sense and its hold trunk the low citadel, on a box hull whose crown
+  flat is 9.2 m of a 23 m beam. The Chorister's stub wing may be square-cornered as the
+  Corvette's sponson is, since the two plans overlap 0.59, under the 0.85 between kinds.
 - **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
   than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
   whip the tail of a leaf that glides.
@@ -1177,9 +1183,12 @@ with its own FACTION block ([factions.md](factions.md), "Silhouette law", rule 2
 redrew the block and the Directorate's model to that law — the waist at every join, the pair
 carried ahead of the head, one of them the crusher, and the rank with its elbows clear are
 that navy's rule — and #2028 redrew the Commune's to its own: one smooth seed, the carapace as
-growth rings inside the outline and the limbs as one pair of flippers. The other two navies'
-Submersibles keep the plans they were given: the heavy segmented pressure carapace and the
-folded manipulator limbs, said their own way.
+growth rings inside the outline and the limbs as one pair of flippers. #2029 redrew the
+Consortium's to its own: one black drum 19 m across, the carapace as five bands and two end
+frames standing proud of it, and the limbs as one pair of boxed crane arms folded along the
+bow quarters, 4.1 m clear of the forward end frame, the widest ring they lie beside. The
+Knights' Submersible keeps the plan it was given: the heavy segmented pressure carapace and
+the folded manipulator limbs, said its own way.
 
 ```text
 UNIT — Harvester (any faction): industrial nodule-mining vessel (SIG 18
@@ -1210,8 +1219,11 @@ dim. #2027 added the antennae to the block and redrew the Directorate's model to
 antennae are the Directorate's alone and no other navy's Chorister grows them. #2028 redrew
 the Commune's to its own law: one smooth seed, bluff at the bow, the three segments as growth
 rings round it with the bladder showing through the middle one, the rostrum and the telson
-its own two points, and the limbs as one pair of fins abaft the bladder. The other two
-navies' Choristers keep the plans they were given.
+its own two points, and the limbs as one pair of fins abaft the bladder. #2029 redrew the
+Consortium's to its own: one pressure hull, the three segments as two sheaths of older plate
+with the bare hull showing between them, the rostrum a ram, the telson its stern planes, and
+the limbs as one jack-leg stowed on each stub wing, 4.05 m clear of the two frames that pass
+it. The Knights' Chorister keeps the plan it was given.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone
