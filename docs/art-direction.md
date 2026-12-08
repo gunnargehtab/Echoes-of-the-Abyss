@@ -2749,8 +2749,9 @@ metre-true, its length the design length, so a plate is 12 m in the water as in 
 Seventeen of the twenty-two carry a flat part turned off the axes, which the layout lays in
 its own frame (above): before it did, the Sentinel Turret's housing, the Bio-reactor's booms
 and the Bastion's quarters took seams across their own edges. The frame re-lays 21 of the
-Directorate's Light Scout's 32 parts too, its segments, tail plates, limbs and telson each a
-few degrees off the axes, and moves the UVs of three lamp boxes on the Knights' Responsory
+Directorate's Light Scout's 32 parts too, as that hull was drawn until
+[#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075), its segments, tail
+plates, limbs and telson each a few degrees off the axes, and moves the UVs of three lamp boxes on the Knights' Responsory
 that nothing samples. Both keep their raw bytes; zlib's gzip takes the Light Scout from
 13,173 to 11,677 and the Responsory from 15,676 to 15,477, and the Light Scout's sprite is
 rebaked, 4,213 to 4,280 bytes at the same luminance, where the Responsory's is byte for byte.

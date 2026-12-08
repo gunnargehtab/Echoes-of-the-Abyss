@@ -1,179 +1,389 @@
 /**
  * The Light Scout, the Directorate's — 60 m (docs/units.md; the Light Scout
  * block of docs/asset-prompts-3d.md Block 3, read with the Directorate
- * FACTION block).
+ * FACTION block, the Directorate's SIZE CLASS block and docs/factions.md
+ * "Silhouette law").
  *
  * "Tiny, very fast recon vessel, fragile and nearly silent (SIG 6 idle).
  * Sleek darting silhouette built for kelp and thermal-vein cover; nearly
- * black, navigation marks only" — said the Directorate's way: "spiked,
- * insectoid, segmented crustacean forms — asymmetric, yet regimented". Five
- * plates of carapace butted along the keel, alternating bruise violet and
- * trench chitin, each trailing a red lip and each leaned a little its own
- * way; a squared wedge of a rostrum; two eyes of different sizes; two
- * antennae of different lengths raked back off their sockets; two folded
- * limbs; two dorsal ridges; a keel; two tail plates; a telson of four blades
- * fanned about the tail and its spike; and three photophore domes — a head,
- * one flank, the tail — which are the whole resting light of a hull that
- * idles at SIG 6. Nothing on it mirrors.
+ * black, navigation marks only" — said the Directorate's way: "in plan,
+ * overlapping curved shell segments with a waist between each, never
+ * boxes; paired claws, antennae or planted limbs reaching ahead of the
+ * head with open water between them; a rank of limbs down each flank,
+ * paired across the keel and standing at least 4 m clear; photophores
+ * unpaired", and by the SIZE CLASS block "two bare whip antennae, each
+ * reaching ahead of the head for a fifth of the hull's length or more,
+ * with no hand and no spine on them."
  *
- * A port of the approved export
- * (docs/concept-art/models/light-scout-directorate.glb at 3a303c9), part for
- * part in its order, every number the export's own. Every part comes from
- * `factions/directorate.mjs` or is a kit box. Nothing here is a shape
- * decision; where the export is odd the script is odd with it: the `_p`
- * parts sit at the export's +x, which is the kit's -z once the file is
- * turned onto its length, and there is no `photophore_dome_s`.
+ * Accent: the long whip, `antenna_p` — the port antenna, its point 3 m ahead of the starboard's.
  *
- * THE SCALE is the one hulls/light-scout-pelagia.mjs states for all six
- * shared kinds: drawn along Z, 28.22 units long tip to tip, hull axis at
- * y = 2.6; built here metre-true at 60 m along +X, centred on its length,
- * the axis at y = 0. `DRAWN` is the length as intake measures it — the
- * parts' boxes — which the rostrum's box, yawed 0.04 with its node,
- * overhangs at the bow by 0.04 units over the vertices' 28.2237. Every
- * number below is the export's, through kit.mjs `drawn`.
+ * Built rather than ported (#2075, a hull of #2023's rollout). Until then
+ * this file was a port of the approved export: five box plates butted
+ * along the keel behind a wedge of a rostrum whose point was the bow, two
+ * antennae raked back over the head, two limbs folded under the flanks
+ * and a telson of four rolled boxes, 32 parts and 468 triangles. The
+ * law's measure read that as a mirror of 0.845, no waist, no reach, no
+ * limb and no accent. Every number below is a shape decision, and "WHAT
+ * THE BLOCK DID NOT SAY" lists them; the owner has each as a call to take
+ * (#2075).
  *
- * FACETS (#919). The Directorate's rule is one facet edge of 2 m on odd
- * counts, five to fifteen (docs/asset-prompts-3d.md Block 2c;
- * directorate.mjs `cut`), asked at this file's scale — 2.12 m a unit — for
- * each part as its node places it, and the pass re-cut what was off it: the
- * two eyes five round by three down at 0.85–1.06 m, where the export had six
- * by four; the two ridges five-sided where the file cut them four, a `ridge`
- * being no part the square section names; the three photophore domes five
- * by three at 0.68 m, where they were eight by six (the head dome shows
- * 0.88 m² from above, 1.31 before; the flank dome 0.50, 0.69 before). The
- * rostrum keeps its square, the section the rule names on a `rostrum`, and
- * the antennae and the telson spike their five. Twelve of the file's sixteen
- * rings were off the rule and none is; 672 triangles became 468; `DRAWN`
- * holds at 28.2651, since no re-cut part reaches an extreme.
+ * Metre-true at 60 m along +X, drawn in metres with the hull axis at
+ * y = 0: the port whip's point is the bow at +30 and the middle tail
+ * blade's the stern at −30, 21.1 m across the limb tips and 6.6 m from
+ * the keel's underside to the forward ridge's tip. 33 parts, 1,872
+ * triangles, four materials: the shared kinds' `bruise_violet`,
+ * `abyssal_red` and `trench_chitin`, and `biolight_crimson` at the 2.6
+ * the export burned at. Three are tagged for the navy's trim sheet, as
+ * the port's were (`TRIM`, #1108).
+ *
+ * WHAT IT IS, from the bow. Every figure is the part as cut, read off the
+ * built file; a five-sided run is a little under the radius it is drawn
+ * on. Plates are numbered from the bow.
+ *
+ * - **Two whips**, `antenna_p` and `antenna_s`, the reach, and the
+ *   longer of them the accent: two calls at one set of numbers but the
+ *   point (`antenna`).
+ *   Each is a chitin scape, `_scape`, rooted in the head plate's shoulder
+ *   at (+12.5, ±3.0), 0.6 m above the axis, running 3.6 m at 0.62 rad
+ *   outboard of dead ahead and rising 0.4 m to an elbow at (+15.43,
+ *   ±5.09); and a violet whip from the elbow, 6.5 m at 0.16 rad outboard
+ *   to a bend at (+21.85, ±6.13) and from the bend dead ahead and level to
+ *   its point: +30, the bow, to port, and +27 to starboard. The nose is at
+ *   +14.72, so the port whip stands 15.28 m ahead of it and the starboard
+ *   12.28 m, against the block's 12. Scape and whip are five-sided runs
+ *   drawn on radii of 0.6 m at the shoulder, 0.52 m at the elbow, 0.45 m
+ *   at the bend and 0.25 m at the point. From the bends forward the two
+ *   axes are 12.25 m apart, and on the baked map the pair are 8.5 m apart
+ *   where they are nearest ahead of the nose, at x = +15, with nothing
+ *   between them but the rostrum. Each scape meets the head plate and its
+ *   own whip, and each whip its scape alone (`contacts.mjs`). Neither
+ *   carries a hand or a spine.
+ * - **A rostrum on the keel**, `rostrum`, chitin: a five-sided point 7 m
+ *   long from x = +11.72 to +18.72, 3 m of it inside the head, 0.8 m
+ *   across on its drawn radius where it leaves the nose, its point 4.0 m
+ *   ahead of the nose and 8.3 m short of the starboard whip's.
+ * - **Five shell plates**, `tergite_0..4`, violet and trench chitin turn
+ *   about from the head: orbs 13.60, 10.80, 10.22, 9.26 and 7.69 m long,
+ *   9.50, 10.28, 9.70, 8.53 and 7.36 m across and 4.6, 5.0, 4.6, 4.0 and
+ *   3.2 m deep, from x = +1.13 to +14.72, −5.16 to +5.64, −12.17 to −1.95,
+ *   −18.38 to −9.12 and −23.70 to −16.01. The head plate is the long one,
+ *   a carapace over the fore third, and the second the widest. Each lies
+ *   4.51, 3.21, 3.05 and 2.37 m over the next, and where two cross the
+ *   plan draws in. Each plate trails a red lip, `tergite_ridge_i`, an orb
+ *   0.74 of its plate's beam at the join, 6.83, 7.59, 6.97, 6.10 and
+ *   5.27 m across and inside the plan.
+ * - **Eyes on the head**, red: `eye_p`, 1.10 m across and 1.40 m tall at
+ *   (+12.12, −1.9), and `eye_s`, 0.86 m and 1.10 m at (+12.62, +1.6), the
+ *   port one the larger as the export's was.
+ * - **Three limbs a side**, `limb_s0..2` and `limb_p0..2`, chitin, paired
+ *   across the keel, a pair to each of plates 1 to 3 and rooted at the
+ *   plate's widest station, x = +0.3, −7.0 and −13.7 (`limbs`): a
+ *   five-sided spar 7 m long on radii of 0.65 m at the root and 0.4 m at
+ *   the tip, its axis 0.5 m under the hull's, swept 0.55 rad forward. The
+ *   tips are 10.56, 10.25 and 9.63 m off the keel. Each meets its own
+ *   plate and nothing else.
+ * - **Two dorsal ridges**, `ridge_a` and `ridge_b`, red five-sided
+ *   spines leaned half a radian aft: 2.8 m long on the head plate 1.0 m
+ *   to port of the keel at x = +7, and 2.4 m on the third plate 0.9 m to
+ *   starboard at x = −6. The forward one's tip is the top of the hull.
+ * - **A keel**, `keel`, chitin: 28 m of five-sided spar under the plates,
+ *   from −17 to +11.
+ * - **A tail fan of three blades**, `telson_0..2`, from one point at
+ *   x = −22.8 (`tailFan`): the middle one chitin, 7.2 m long and 2.53 m
+ *   across, its point the stern; the outer two violet, 7.6 m long at
+ *   0.6 rad off dead astern and 8.66 m across their points. A red spike,
+ *   `telson_spike`, 3 m long, lies over their root.
+ * - **Three photophore domes**, below.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs light-scout-directorate`
+ * read the baked map on 8 December 2026: mirror 0.96 (0.957); fill 0.32;
+ * four waists of 27, 26, 29 and 21 %, stern to bow, at x = −17.5, −11.0,
+ * −3.9 and +3.75; forked reach 20 % (20.0), the map forked from x = +15
+ * to +27, where the starboard whip ends; three limbs a side, 5.30 to
+ * 5.71 m clear to port and 5.15 to 5.83 m to starboard; nearest plan the
+ * Directorate's Corvette, which is also its nearest size class, then the
+ * Directorate's Cruiser, and the first plan of another navy the Knights'
+ * Versicle, then the Knights' Cantus and the Consortium's Light Scout.
+ * The same command reads the nearest plan live. What the measure asks of
+ * the shape, which a later edit can break without any part looking wrong:
+ *
+ * - **A part 1.8 m across or more (3 % of the length) is read as body.**
+ *   The scapes are drawn on 0.6 m, the whips on 0.52 m and under, the
+ *   limbs on 0.65 m and the rostrum is 0.8 m across where it leaves the
+ *   nose, so the keel between the whips reads as open water and each limb
+ *   as a limb.
+ * - **The reach is counted where both whips stand**, so the measure reads
+ *   the shorter one: 12.0 m from the body's end at +15 to the starboard
+ *   point at +27. The script refuses a whip under a fifth of the length
+ *   ahead of the nose (`WHIP_REACH`), and a nose 0.3 m further forward
+ *   is refused by it.
+ * - **A notch counts from a tenth of the widest body beam**, 11.0 m on
+ *   the map with the fore limbs' roots on it: 1.1 m. The four joins read
+ *   2.0, 2.5, 3.0 and 2.0 m deep. The band asks three.
+ * - **A limb counts at 4 m clear**, off whatever lies beside it. The
+ *   script reads each limb's tip against the widest shell from its root's
+ *   station to its tip's, 5.06, 5.05 and 5.03 m, and refuses under 4
+ *   (`LIMB_CLEAR`).
+ * - **The nearest plan is the Corvette's, and the lead is the body.** The
+ *   plates are drawn to the Corvette's share of beam, and the three limb
+ *   pairs stand where the Corvette's after three do when the two are
+ *   drawn to one length. A first build with a body 8.2 m across and five
+ *   even plates read the unredrawn Cruiser nearest and two of the Knights'
+ *   hulls ahead of the Corvette.
+ * - **The Corvette is also the size class it must stay apart from**, at
+ *   0.75. Matched whips on a head plate 2.4 m longer, baked on this
+ *   plan, read closer to it and nearer that line.
+ *
+ * THE PLAN FEATURE THE OTHER TWO LACK: the bare whips. The Corvette
+ * reaches with claws, each a hand on an arm, and the Cruiser's block
+ * gives it hydrophone combs. The scout's reach is two whips with nothing
+ * on them, a quarter and a fifth of the hull's length ahead of the nose,
+ * where the law's least is a tenth.
+ *
+ * WHAT THE BLOCK DID NOT SAY — decided here, each a call the owner has:
+ *
+ * - **The accent is the long whip, to port.** The law asks for one part a
+ *   player can point at. The export drew its port antenna the longer, and
+ *   the longer whip stays on that side: 3 m, a pixel and a half at the
+ *   chart's floor. Since the block asks a fifth of the length of each,
+ *   the shorter whip sets the nose, at +14.72.
+ * - **How wide the body is**: 10.28 m at the second plate, 0.17 of the
+ *   length, a little under the Corvette's share. "Sleek" asked for less,
+ *   and a body a fifth slimmer, baked on this plan, read a far thinner
+ *   lead over the first plan of another navy.
+ * - **A long head plate and four behind it.** The export had five plates
+ *   and two tail plates. A carapace over the fore third and four tail
+ *   plates is a prawn's plan where the Corvette's six even plates are a
+ *   lobster's, and it puts four joins in the middle of the length.
+ * - **The lip is the Corvette's**: the Dredge's ridge moved to the join
+ *   and drawn inside the plan, 0.74 of the beam, so a join shows as a red
+ *   band in value and a notch in the outline.
+ * - **Three limb pairs, swept forward.** The law asks three a side. The
+ *   export had two limbs, folded under the flanks and unpaired. Swept
+ *   0.55 rad forward as the navy's are (`limbs`); the same limbs swept
+ *   aft, baked on this plan, left the Corvette barely ahead of the
+ *   Knights' Versicle.
+ * - **The antennae point ahead.** The export raked them back over the
+ *   head, 20 m and 16 m long. The block's whips reach ahead.
+ * - **The rostrum is a pin**, where the export's was a wedge as wide as
+ *   the head whose point was the bow. Wider than 1.8 m it reads as body
+ *   and the reach as unforked.
+ * - **The fan is three leaves in plan** (`tailFan`), where the export's
+ *   four telson blades were boxes rolled about the tail's axis. The
+ *   Corvette's fan has five.
+ * - **"Nearly black" is the glow band's**, and the three domes answer it.
+ *   The plates keep the shared kinds' livery, violet and trench chitin
+ *   turn about with red lips, as the export had it and the Corvette has.
+ * - **What went**: the two antenna sockets, the two tail plates and the
+ *   fourth telson blade. The eyes, the two ridges, the keel, the telson
+ *   spike and the three domes keep their names.
+ *
+ * AT THE CHART'S FLOOR, half a pixel a metre (docs/factions.md, "The
+ * test"; docs/screenshots/issue-2075/light-scout-floor-test.png), the
+ * baked map averaged eight pixels to one is 30 by 11, the grid begun at
+ * the map's stern edge and centred across its beam; a grid begun
+ * elsewhere moves every ink figure here. The plates are three rows solid
+ * about the keel and a part-inked row either side. Each limb is a tick
+ * of three pixels at 0.06 to 0.69 of a pixel's ink. Each whip is one row:
+ * eight pixels to port at 0.20 to 0.50 and seven to starboard at 0.12 to
+ * 0.47, with five rows of water between them and the rostrum 0.58 and
+ * 0.22 on the keel in the first two columns. The accent reads there as
+ * the last column, 0.38 to port and nothing to starboard, and the one
+ * before it, 0.38 against 0.12. The waists do not read there
+ * (docs/factions.md, #2051).
+ *
+ * THE LIGHT. The resting band is 0–15, "nearly black, navigation marks
+ * only" (SIG 6, `tools/hull-maps/models.mjs`): three photophore domes of
+ * 0.68 m, the export's three by name and size, each seated half its
+ * radius into the plate under it (`photophoreDomes` `on`).
+ * `photophore_dome_head` is on the head plate at (+10.4, +0.4),
+ * `photophore_dome_p` on the third plate's port shoulder at (−5.6, −3.0)
+ * and `photophore_dome_tail` on the last plate at (−18.6, +0.8): a head,
+ * one flank and the tail, no two across the keel from one another, and
+ * there is no `photophore_dome_s`.
+ *
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.4 m²
+ * facing up over the three, none hidden and none floating. The bake at
+ * E(6) = 0.69 read raw E = 4.50 and dimmed it ×0.153, and intake read
+ * 4.32 at its 2 px/m. The model before read 4.88, ×0.142 and 4.54, baked
+ * the same day on the same machine, with the same three domes. E is per
+ * pixel of plan, and the plan covers 6,523 pixels of the map where it
+ * covered 4,425. Nothing else is lit: the eyes, the lips, the ridges and
+ * the spike are `abyssal_red`, cladding.
+ *
+ * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
+ * (kit.mjs `bothSides`, #642). `antenna_p`, `limb_p*`, `eye_p` and
+ * `photophore_dome_p` are at −z, and so is `ridge_a`. The port ran the
+ * export's `_p` parts through `drawn` to the same side.
+ *
+ * FACETS (#919). One facet edge of 2 m on odd counts, five to fifteen
+ * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`), asked in
+ * metres and settled on each part as placed: the five plates and their
+ * lips by the rule at their own radii; the scapes, the whips, the
+ * rostrum, the limbs, the ridges, the keel, the fan's blades and the
+ * spike five; the eyes and the domes five by three. `node tools/hull-models/facets.mjs directorate --parts` names
+ * no ring of this hull.
+ *
+ * Every part comes from `factions/directorate.mjs`, and no builder there
+ * changed for this hull.
  */
-import { THREE, box, part, drawn, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
 
 const L = 60;
-const DRAWN = 28.2651;
-const DATUM = 2.6;
-// The navy's facet rule at this file's scale (FACETS, the header).
-const cut = directorate.cut(L / DRAWN);
+const BOW = L / 2;
+const STERN = -L / 2;
+// The Listening's facet rule for a hull drawn in metres (directorate.mjs `cut`, #919).
+const cut = directorate.cut();
+
+/**
+ * The carapace, bow first: `[x, half-length, half-height, half-beam]`, the
+ * scales the orbs are drawn at (hulls/corvette-directorate.mjs). The head
+ * plate is the long one and the second the widest. Each plate crosses the
+ * next where both have drawn in, which is the waist the silhouette law
+ * asks for; the stations and beams are what the measure's waists, reach
+ * and nearest plan rest on (the header, "THE PLAN").
+ */
+const SEGMENTS = [
+  [8.0, 7.05, 2.3, 4.9],
+  [0.3, 5.6, 2.5, 5.3],
+  [-7.0, 5.3, 2.3, 5.0],
+  [-13.7, 4.8, 2.0, 4.4],
+  [-19.8, 4.0, 1.6, 3.8],
+];
+/**
+ * The trailing lip: the Corvette's, the Dredge's ridge (`TERGITE_RIDGE`)
+ * moved to the join and drawn inside the plan, so it marks the waist in
+ * value and does not fill it.
+ */
+const RIDGE = { at: -0.62, size: [0.2, 0.85, 0.74], lift: 0.3 };
+/** Where the shell's crown is at `(x, z)`, lips included, and its flank at `(x, y)`. */
+const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, RIDGE);
+const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
+const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
+/** The head plate's forward end as cut: a fifteen-sided orb stops at 0.9536 of its scale ahead. */
+const NOSE = SEGMENTS[0][0] + 0.9536 * SEGMENTS[0][1];
 
 const violet = directorate.ink.bruiseViolet();
 const red = directorate.ink.abyssalRed();
 const chitin = directorate.ink.trenchChitin();
-// `red_photophore` until #891: the token in `color` anchored the register
-// (the module's `biolightCrimson`). The strength is the file's own.
 const photophore = directorate.ink.biolightCrimson(2.6);
 
 const root = new THREE.Group();
 root.name = 'directorate_light_scout';
-const bar = (name, mat, size, t, e) => part(root, name, box(...size), mat, drawn(t, e));
 
-// The carapace: five plates from the bow, the third the largest, each yawed
-// and rolled a few hundredths its own way, each trailing a red lip 92 % of
-// its width and 82 % of its height, a hair proud of its forward face.
-directorate.plateSegments(root, red, {
-  lip: { ratio: [0.92, 0.82], thickness: 0.22, inset: 0.05, lift: 0.08 },
-  segments: [
-    { skin: violet, size: [2.4, 2, 3.6], ...drawn([0, 2.6, 5.5], [0, 0.03, 0.02]) },
-    { skin: chitin, size: [2.7, 2.3, 3.8], ...drawn([0.1, 2.7, 2.4], [0, -0.035, -0.025]) },
-    { skin: violet, size: [2.8, 2.4, 3.8], ...drawn([-0.08, 2.65, -0.8], [0, 0.03, 0.03]) },
-    { skin: chitin, size: [2.5, 2.1, 3.6], ...drawn([0.12, 2.5, -3.9], [0, -0.04, -0.02]) },
-    { skin: violet, size: [2, 1.7, 3.4], ...drawn([-0.1, 2.35, -6.8], [0, 0.045, 0.025]) },
-  ],
-});
+// Five plates, violet and chitin turn about from the head, each trailing a
+// red lip: `tergites`' keys are the tergite hulls' violet, red and black,
+// and this hull's livery is the shared kinds'.
+directorate.tergites(
+  root,
+  { violet, red: chitin, black: red },
+  { segments: SEGMENTS, lip: 'ridge', ridge: RIDGE, cut }
+);
 
-// The head: a beak of a rostrum, wider than tall, yawed 0.04 off the keel
-// line; two eyes, the port one the larger; two antennae raked back and
-// splayed, each off its own boxed socket.
-directorate.wedgeRostrum(root, chitin, {
-  radii: [0.12, 1.45],
-  length: 4.6,
-  squash: [1.1, 0.85],
-  ...drawn([0.05, 2.7, 9.6], [0, 0.04, 0]),
-});
+// The rostrum: a pin on the keel, under 1.8 m across (3 % of the length)
+// where it leaves the nose, or the measure reads it as body and the reach
+// as unforked.
+directorate.rostrum(root, chitin, { tip: NOSE + 4, r: 0.7, length: 7, cut });
+
+// Two eyes on the head, the port one the larger.
 directorate.eyes(root, red, {
   cut,
   eyes: [
-    ['eye_p', 0.5, drawn([1.05, 3.3, 7.6])],
-    ['eye_s', 0.4, drawn([-0.95, 3.15, 7.9])],
+    ['eye_p', 0.7, { at: [NOSE - 2.6, crown(NOSE - 2.6, -1.9) - 0.1, -1.9] }],
+    ['eye_s', 0.55, { at: [NOSE - 2.1, crown(NOSE - 2.1, 1.6) - 0.1, 1.6] }],
   ],
 });
-directorate.spikes(root, violet, {
-  spikes: [
-    {
-      name: 'antenna_p',
-      radii: [0.02, 0.12],
-      length: 9.5,
-      ...drawn([1.3, 3.6, 2.5], [Math.PI / 2 + 0.14, 0, 0.1]),
-    },
-    {
-      name: 'antenna_s',
-      radii: [0.02, 0.1],
-      length: 7.5,
-      ...drawn([-1.2, 3.5, 3.4], [Math.PI / 2 + 0.17, 0, -0.08]),
-    },
-  ],
-});
-bar('antenna_root_p', chitin, [0.5, 0.5, 1.2], [1.15, 3.4, 6.9], [0, 0, 0.2]);
-bar('antenna_root_s', chitin, [0.45, 0.45, 1.1], [-1.05, 3.3, 7.1], [0, 0, -0.2]);
 
-// Two limbs folded under the flanks, not a pair; two ridges on the back,
-// leaned and splayed each its own way — five-sided since #919, the rule's
-// floor, where the file cut them four (a `ridge` is no part the square
-// section names; Block 2c); and the keel.
-bar('limb_p', chitin, [0.5, 0.9, 3.2], [1.5, 1.5, 3.2], [0.2, 0, 0.3]);
-bar('limb_s', chitin, [0.45, 0.8, 2.9], [-1.4, 1.5, 3.8], [0.22, 0, -0.28]);
-directorate.spikes(root, red, {
-  spikes: [
-    {
-      name: 'ridge_a',
-      radii: [0.02, 0.3],
-      length: 1.2,
-      ...drawn([-0.15, 4.1, 1.5], [0.5, 0, 0.25]),
-    },
-    {
-      name: 'ridge_b',
-      radii: [0.02, 0.26],
-      length: 1,
-      ...drawn([0.2, 3.9, -2.4], [0.55, 0, -0.22]),
-    },
+// The reach and the accent: two bare whips at one set of numbers but the
+// point, the port one's on the bow and the starboard one's 3 m short of it.
+const WHIP = { p: BOW, s: BOW - 3 };
+const whips = {};
+for (const side of ['p', 's'])
+  whips[side] = directorate.antenna(root, { scape: chitin, whip: violet }, {
+    side,
+    shoulder: [SEGMENTS[0][0] + 4.5, 0.6, 3.0],
+    scape: { r: [0.6, 0.52], length: 3.6, splay: 0.62, rise: 0.4 },
+    whip: { r: [0.52, 0.45, 0.25], length: 6.5, splay: 0.16, to: WHIP[side] },
+  });
+// The SIZE CLASS block's fifth of the length, each whip's point ahead of the nose.
+const WHIP_REACH = ['p', 's'].map((side) => whips[side].tip[0] - NOSE);
+if (Math.min(...WHIP_REACH) < L / 5)
+  throw new Error(`light scout: the whips reach ${WHIP_REACH.map((c) => c.toFixed(2))} m ahead of the nose`);
+
+// The limb ranks: three a side, a pair to each of plates 1 to 3, rooted at
+// the plate's widest station. `limbs` takes a limb's centre and asks the
+// flank half a length back along the fold.
+const LIMB = { length: 7, fold: 0.55, y: -0.5, sink: 0.8, on: [1, 2, 3] };
+const LIMB_REACH = [LIMB.length * Math.sin(LIMB.fold), LIMB.length * Math.cos(LIMB.fold)];
+directorate.limbs(root, chitin, {
+  xs: LIMB.on.map((i) => SEGMENTS[i][0] + LIMB_REACH[0] / 2),
+  y: LIMB.y,
+  rim,
+  sink: LIMB.sink,
+  r: [0.65, 0.4],
+  length: LIMB.length,
+  fold: LIMB.fold,
+  cut,
+});
+// The law's 4 m, off whatever lies beside the limb: the widest shell from
+// its root's station to its tip's, which on a limb swept forward is the
+// plate ahead as often as its own. Read on the limb's axis against the
+// plates' scales, which a fifteen-sided orb is cut 3 % inside.
+const LIMB_CLEAR = LIMB.on.map((i) => {
+  const x = SEGMENTS[i][0];
+  const tip = rim(x, LIMB.y) - LIMB.sink + LIMB_REACH[1];
+  let beside = 0;
+  for (let t = 0; t <= 1; t += 0.05) beside = Math.max(beside, rim(x + t * LIMB_REACH[0], 0));
+  return tip - beside;
+});
+if (Math.min(...LIMB_CLEAR) < 4)
+  throw new Error(`light scout: the limbs stand ${LIMB_CLEAR.map((c) => c.toFixed(2))} m clear of the shell`);
+
+// Two dorsal ridges, leaned half a radian aft: one on the head to port of
+// the keel and one on the third plate to starboard.
+directorate.spineRank(root, {
+  name: 'ridge',
+  on: PLATES,
+  spines: [
+    ['a', red, 0.6, 2.8, [SEGMENTS[0][0] - 1, crown(SEGMENTS[0][0] - 1, -1.0), -1.0], [-0.48, 0.86, -0.15]],
+    ['b', red, 0.5, 2.4, [SEGMENTS[2][0] + 1, crown(SEGMENTS[2][0] + 1, 0.9), 0.9], [-0.48, 0.86, 0.15]],
   ],
 });
-bar('ventral_keel', chitin, [1, 0.5, 9], [0.05, 1.35, -0.5], [0, 0.01, 0]);
 
-// The tail: two plates, then four blades of one size fanned about one point
-// — chitin, violet, chitin, violet — and the spike astern of them.
-bar('tail_1', chitin, [1.5, 1.3, 2.8], [0.08, 2.25, -9.6], [0, -0.05, 0]);
-bar('tail_2', violet, [1, 0.9, 2.4], [-0.06, 2.15, -11.8], [0, 0.06, 0]);
-directorate.telsonFan(root, [chitin, violet], {
-  size: [0.16, 1.5, 3.2],
+// The keel: a spar under the plates, pressed to 0.8 of its depth across.
+directorate.keel(root, chitin, { x: -3, y: -1.7, radii: [1.0, 0.6], length: 28, cut });
+
+// The tail: three blades fanned from one point inside the last plate, the
+// middle one ending on the stern, and the spike over their root.
+const FAN = -22.8;
+directorate.tailFan(root, {
+  at: [FAN, 0.1],
   blades: [
-    drawn([0, 2.1, -14.2], [-0.15, 0.12, -0.7]),
-    drawn([0, 2.1, -14.2], [-0.15, 0.045, -0.3]),
-    drawn([0, 2.1, -14.2], [-0.15, 0, 0.1]),
-    drawn([0, 2.1, -14.2], [-0.15, -0.09, 0.5]),
+    { bearing: -0.6, length: 7.6, r: 1.2, skin: violet },
+    { bearing: 0, length: FAN - STERN, r: 1.4, skin: chitin },
+    { bearing: 0.6, length: 7.6, r: 1.2, skin: violet },
   ],
 });
-directorate.spikes(root, red, {
-  spikes: [
-    {
-      name: 'telson_spike',
-      radii: [0.02, 0.2],
-      length: 1.8,
-      ...drawn([0, 2.15, -15.4], [Math.PI / 2 + 0.2, 0, 0]),
-    },
-  ],
+directorate.spineRank(root, {
+  name: 'telson',
+  on: ['tergite_4'],
+  spines: [['spike', red, 0.4, 3, [FAN + 0.6, crown(FAN + 0.6, 0), 0], [-0.92, 0.38, 0]]],
 });
 
-// "Nearly black, navigation marks only": three photophore domes in a pattern
-// that repeats on neither side, and that is the whole resting light of a
-// hull that idles at SIG 6.
+// "Nearly black, navigation marks only": three domes, a head, one flank
+// and the tail, each seated on its plate, and that is the whole resting
+// light of a hull that idles at SIG 6.
 directorate.photophoreDomes(root, photophore, {
   cut,
+  r: 0.68,
   domes: [
-    ['photophore_dome_head', drawn([0.05, 3.65, 6.4])],
-    ['photophore_dome_p', drawn([1.45, 2.9, -0.6])],
-    ['photophore_dome_tail', drawn([-0.2, 3, -7.2])],
+    ['photophore_dome_head', { at: [10.4, crown(10.4, 0.4), 0.4], on: 'tergite_0' }],
+    ['photophore_dome_p', { at: [-5.6, crown(-5.6, -3.0), -3.0], on: 'tergite_2' }],
+    ['photophore_dome_tail', { at: [-18.6, crown(-18.6, 0.8), 0.8], on: 'tergite_4' }],
   ],
 });
 
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+// Built in metres from the start; this guards the length and centres it.
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'light-scout-directorate.glb', { trim: directorate.TRIM });

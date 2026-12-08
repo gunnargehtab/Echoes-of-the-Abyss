@@ -1137,13 +1137,14 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
 The four blocks were recorded before the redraws that owe them
 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December
 2026, with the Knights' three and the Consortium's three drawn, two of the twelve features
-were not yet in a model:
+were not yet in a model. The Directorate's Light Scout was drawn later that day, which
+leaves one:
 
 | Navy | Drawn | Owed |
 | --- | --- | --- |
 | Consortium | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029): the head stands 4.5 m ahead of the hull on a 2.4 m boom, each sponson 4.95 m clear of the flank and each tunnel 4.4 m | none |
 | Commune | all three, by [#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028) | none |
-| Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026) | the Light Scout and the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
+| Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026), and the Light Scout, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075): its whips reach 15.28 m and 12.28 m ahead of the head on 60 m | the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
 | Knights | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032): the bar is 4.40 m across where it crosses the blade, each tine 4.60 m at its root and the ring's band 4.44 m | none |
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is

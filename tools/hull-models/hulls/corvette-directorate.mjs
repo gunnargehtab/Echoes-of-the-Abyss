@@ -88,8 +88,8 @@
  * 29, 25 and 26 % in the middle 70 % of the length, stern to bow (the
  * fifth join is shallower than the tenth of the widest beam the measure
  * counts from); forked reach 12 % of the length; four limbs a side
- * standing 6.5 to 7.1 m clear; nearest plan the Directorate Cruiser, then
- * the Light Scout; the command reads the nearest plan live. Three things the measure asks of the
+ * standing 6.5 to 7.1 m clear; nearest plan the Directorate's Light Scout
+ * since #2075 redrew it, then the Cruiser; the command reads the nearest plan live. Three things the measure asks of the
  * shape, which a later edit can break without any part looking wrong:
  *
  * - A limb or a claw's arm 2.4 m thick or more (3 % of the length) is read
@@ -101,9 +101,11 @@
  *   body, so a limb rooted at a plate's widest station deepens the waists
  *   either side of it by a few points; with the roots drawn 2.2 m across
  *   they read 26 to 31 %.
- * - The nearest plan is the Cruiser's, narrowly over the Consortium's
- *   Corvette, and was as narrowly over the Knights' Cruiser until #2032
- *   redrew that hull. With the body read 16.8 and 18.8 m
+ * - The nearest plan was the Cruiser's, narrowly over the Consortium's
+ *   Corvette, and as narrowly over the Knights' Cruiser until #2032
+ *   redrew that hull. Since #2075 it is the Light Scout's, which is
+ *   drawn to this hull's share of beam and stands its limbs where this
+ *   hull's after three are. With the body read 16.8 and 18.8 m
  *   across, the same hull read nearest the Knights' Cruiser and the
  *   Commune's Drifter.
  *

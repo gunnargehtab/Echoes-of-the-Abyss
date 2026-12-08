@@ -78,7 +78,8 @@
  * part a side standing 4 m clear, 12.0 m to port and 13.5 m to starboard;
  * nearest plan the Commune's Corvette, which is also its nearest kin and
  * its nearest size class, with the Glider next; the nearest of another
- * navy's is the Directorate's Light Scout. `plans.mjs` reads the nearest plan
+ * navy's was the Directorate's Light Scout until #2075 redrew it, and is
+ * the Knights' Offertory since. `plans.mjs` reads the nearest plan
  * live.
  * What the measure asks of the shape is
  * in pelagia.mjs, over the builders: a stalk under 1.8 m here (3 % of the
