@@ -399,9 +399,10 @@ neither is decoration.
 rather than replaced:
 
 - **The pressure hull is the hull.** A cylinder or a box carries everything. A sail, a
-  plant, its stacks and a low citadel may stand on it. A flat weather deck as wide as the
-  hull, with a house standing on it, reads as a surface ship and is never drawn. This
-  rule is read in the round, from the conn camera, since a plan cannot show it.
+  plant, its stacks, a low citadel and the fixed masts a kind's brief names may stand on
+  it. A flat weather deck as wide as the hull, with a house standing on it, reads as a
+  surface ship and is never drawn. This rule is read in the round, from the conn camera,
+  since a plan cannot show it.
 - **The plan is built from straight runs and square or chamfered corners.** A curve
   appears only where a pressure vessel ends: a dished head or a bow cone.
 - **Symmetric as a machine is, repaired in value.** The hull mirrors about its keel. A
