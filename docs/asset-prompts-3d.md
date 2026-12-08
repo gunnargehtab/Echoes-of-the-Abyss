@@ -1090,6 +1090,12 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   holds its sensor head ahead of its own machinery. The Corvette hangs its torpedoes outside
   the vessel that buys its depth. The Cruiser, at SIG 55, shows the two screws that make it
   the loudest of the three.
+  As built ([#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029)) the
+  Corvette's "square" sponson is square-cornered and 34 m by 5.85 m, since one as long as it
+  is wide leaves the plan under the law's fill floor; the Cruiser's tunnels are 9.4 m square.
+  The Light Scout bolts a saddle tank to each flank 2.0 m clear, under the 4 m the block
+  keeps for the Corvette, and the Cruiser's two tunnels stand abaft two pressure hulls under
+  one casing.
 - **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
   than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
   whip the tail of a leaf that glides.
@@ -1114,11 +1120,12 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
 
 The four blocks were recorded before the redraws that owe them
 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December
-2026, with the Knights' three drawn, five of the twelve features were not yet in a model:
+2026, with the Knights' three and the Consortium's three drawn, two of the twelve features
+were not yet in a model:
 
 | Navy | Drawn | Owed |
 | --- | --- | --- |
-| Consortium | none | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029) |
+| Consortium | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029): the head stands 4.5 m ahead of the hull on a 2.4 m boom, each sponson 4.95 m clear of the flank and each tunnel 4.5 m | none |
 | Commune | all three, by [#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028) | none |
 | Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026) | the Light Scout and the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
 | Knights | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032): the bar is 4.40 m across where it crosses the blade, each tine 4.60 m at its root and the ring's band 4.44 m | none |

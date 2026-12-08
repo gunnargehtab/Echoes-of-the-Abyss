@@ -117,8 +117,7 @@
  * baked map on 8 December 2026: mirror 0.99; fill 0.35; one waist of
  * 30 %, the hull between its shoulder and the ring; no forked reach;
  * nearest plan the Corvette at 0.66 (0.663), its nearest kin and its
- * nearest size class; the Light Scout at 0.49; the nearest of another
- * navy's is the Consortium's Corvette at 0.60.
+ * nearest size class; the Light Scout at 0.49.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

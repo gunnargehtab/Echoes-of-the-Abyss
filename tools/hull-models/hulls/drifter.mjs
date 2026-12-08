@@ -88,9 +88,8 @@
  * map on 3 December 2026: mirror 0.94; no waist; no forked reach; one part
  * a side standing 4 m clear, 10.9 m to port and 12.3 m to starboard;
  * nearest plan the Commune's Verger at 0.77, its nearest kin, under the
- * 0.85 at which two kinds read as one; the nearest of another navy's is
- * the Consortium's Cruiser at 0.68. What the measure asks of the shape is
- * in pelagia.mjs, over the builders: a stalk under 1.86 m here (3 % of
+ * 0.85 at which two kinds read as one. What the measure asks of the
+ * shape is in pelagia.mjs, over the builders: a stalk under 1.86 m here (3 % of
  * the length), and a fluke rooted in the last 15 % of the length, where
  * the measure counts no waist.
  *
@@ -100,9 +99,9 @@
  * Chorister at 0.718, read on 4 December 2026, since #2028's last
  * instalment rebuilt that hull as a bluff-bowed seed with one pair of fins
  * (hulls/chorister-pelagia.mjs says what tells the two apart). Until
- * then it was another navy's, the Consortium's Cruiser at 0.680, with
- * the nearest fielded Commune one the Runner's at 0.613; both still read
- * so. The law counts the dormant maps, so the band held either way.
+ * then it was another navy's, the Consortium's Cruiser as #2029 found
+ * it, with the nearest fielded Commune one the Runner's at 0.613. The
+ * law counts the dormant maps, so the band held either way.
  * #2028's third instalment twice drew the Harvester on this
  * skeleton to give this hull a fielded Commune neighbour, at 0.74 and
  * 0.76, and both read as an animal; that hull is a wide pod now and
