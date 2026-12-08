@@ -132,8 +132,8 @@
  *   black.
  * - **The five shell plates are five frames.** Segments go in value, as
  *   the Chorister's are two sheaths.
- * - **A radius of 8 m**, 0.15 of the length, as the Corvette's is of its
- *   own.
+ * - **A radius of 8 m**, 0.15 of the length across: slender for its
+ *   length, as the Corvette is.
  * - **Clear of the frame, not of the drum.** At 12.6 m the bank clears
  *   the fifth frame by 4.15 m.
  * - **Seven cells, four and three.** The block gives two ranks and no

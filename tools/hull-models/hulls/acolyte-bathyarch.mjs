@@ -139,8 +139,8 @@
  *   Chorister's are two sheaths. "The middle one the widest" is the
  *   longest and the newest: a sheath wider than its neighbours is a step
  *   in the outline.
- * - **A radius of 7.5 m**, 0.26 of the length across where the Thurible
- *   is 0.15.
+ * - **A radius of 7.5 m**, 0.26 of the length across, where the
+ *   Thurible is slender for its length.
  * - **Clear of the sheaths, not of the drum.** At 11.9 m a pad clears the
  *   sheaths by 4.15 m.
  * - **The dome is black in an oxide skirt and carries no lamp.** The

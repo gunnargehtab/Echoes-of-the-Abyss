@@ -106,8 +106,9 @@
  * a side standing 4 m clear, 15.5 m to port and 15.5 m to starboard;
  * nearest plan the Commune's Light Scout, its nearest kin (the Commune's
  * Lure, which #2028 redrew as a pod with a fan of four blades astern,
- * reads far under it); the nearest of another navy's is the Consortium's
- * Thurible. The same command reads the nearest plan live. What
+ * reads far under it); the nearest of another navy's is the Directorate's
+ * Verger, since #2029 redrew the Consortium's Thurible. The same command
+ * reads the nearest plan live. What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 1.65 m here (3 % of the length), long enough to stand the
  * blade clear of the flank.

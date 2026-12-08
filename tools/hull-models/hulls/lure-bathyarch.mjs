@@ -147,7 +147,8 @@
  *   frames.** Segments go in value, as the Chorister's are two sheaths.
  *   "Lapped by the one ahead of it" is not drawn: a lap is a step in the
  *   outline.
- * - **A radius of 9 m**, the Chorister's, since the two are one length.
+ * - **A radius of 9 m**, 0.18 of the length across: a deep body, a
+ *   little under the Verger's, which is the same length.
  * - **The plectrum is a crane.** A limb becomes a machine's part: two
  *   girders and two blocks. The block puts its knee outboard of the
  *   shell, and it is the one part of this hull with no partner.

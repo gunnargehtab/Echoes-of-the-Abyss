@@ -145,7 +145,8 @@
  * centimetre, and the root is a taper, not a stock behind a notch. The
  * nearest of another navy's was the Directorate's Chorister, then the
  * Knights' Harvester and Thurible, all well under the Cruiser; since
- * #2027 redrew the Chorister, the Knights' Harvester is the nearest. What the measure asks
+ * #2027 redrew the Chorister, the Knights' Harvester was the nearest, and
+ * since #2029 redrew the Consortium's Thurible that hull is. What the measure asks
  * of the shape is in pelagia.mjs, over the builders: a stalk under 1.74 m
  * here (3 % of the length), and the petiole is that stalk.
  *

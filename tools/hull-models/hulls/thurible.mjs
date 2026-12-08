@@ -133,7 +133,8 @@
  * which leaves the Dredge, redrawn since too, the nearest; then the
  * Succentor, the Treble, the Chorister since #2027 redrew it and the
  * Verger, with the Corvette far under; the first plan of another navy
- * the Consortium's Caisson. The Commune's Thurible, which this file's
+ * the Consortium's Acolyte since #2029 redrew it, then its Caisson. The
+ * Commune's Thurible, which this file's
  * model used to match closely, reads far under the band.
  * `node tools/hull-models/plans.mjs thurible` reads the nearest plan live.
  * Four things the measure asks of the
@@ -148,7 +149,8 @@
  * - The limbs are counted only from 4 m clear. The second pair roots
  *   where the head has drawn in and reads 5.3 and 5.6 m; the marginal
  *   spines are kept under 4 m so the tail does not read as two more pairs.
- * - The nearest plan is a Directorate hull, ahead of the Caisson. The
+ * - The nearest plan is a Directorate hull, ahead of the Consortium's
+ *   Acolyte and its Caisson. The
  *   first build's taper was steeper, and it read as near the Commune's
  *   Cruiser as the Directorate Harvester: the plates were drawn fuller
  *   for it.

@@ -115,8 +115,8 @@
  * +15.1; forked reach 12 % (11.5), the map forked from x = +19.25 to the
  * bow; no limb counted either side; nearest plan the Directorate's
  * Acolyte, then the Thurible, the Succentor and the Lure, and the first
- * plan of another navy the Knights' Harvester, then the Consortium's
- * Caisson and Gantry. `node tools/hull-models/plans.mjs chorister` reads
+ * plan of another navy the Consortium's Thurible since #2029 redrew it,
+ * then the Knights' Harvester and the Consortium's Caisson and Gantry. `node tools/hull-models/plans.mjs chorister` reads
  * the nearest plan live. Seven things the measure asks of the shape
  * or says of its neighbours, which a later edit can break without any
  * part looking wrong:
@@ -151,7 +151,7 @@
  *   2.0 m. Each antenna reads as one stripped piece 6.8 m clear, and its
  *   centre is ahead of the body's nose, so it is reach and no limb.
  * - **The nearest plan is a Directorate hull**, the Acolyte, ahead of
- *   the Knights' Harvester.
+ *   the Consortium's Thurible and the Knights' Harvester.
  * - **The Acolyte's nearest plan was not this hull for a time.** On the
  *   model before it was, by a hair over the Consortium's Acolyte. The
  *   redraw put the Consortium's variant, a dormant one

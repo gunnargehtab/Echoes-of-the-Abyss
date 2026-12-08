@@ -350,8 +350,9 @@
  * 30.7 m to starboard; nearest plan the Commune's Abyssal Submersible,
  * its nearest kin, under the 0.85 at which two kinds read as one, then
  * the Cruiser and the Sower. The nearest of another navy's is the
- * Consortium's Thurible, then the Knights', under the Submersible by more
- * than the 0.03 asked. The Directorate's Thurible, the hull this block
+ * Knights' Thurible, under the Submersible by more than the 0.03 asked;
+ * the Consortium's Thurible led it until #2029 redrew that hull as a
+ * submarine. The Directorate's Thurible, the hull this block
  * pairs with, reads further off. The command reads the nearest plan live.
  * What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 3.15 m here, and the two petioles read 2.46 m
@@ -408,11 +409,12 @@
  * tail with 20 m of water inboard of them. And its seed is narrower for
  * its length than this plan, which is 0.62 of its length across its pods
  * and its shield 0.42. The Sower is the hull the old plan crowded: on
- * main this hull read close to it. Now the Bower, the Consortium's
- * Thurible, the Harvester and the Consortium's Bulwark all read nearer
- * the Sower than this hull does. The Sower's margin over another navy's
- * nearest is under the 0.03 asked, as it was: that is the Consortium's
- * hull and not this one. No two Commune kinds read over 0.85 on the table
+ * main this hull read close to it. Now the Bower, the Harvester and the
+ * Consortium's Bulwark all read nearer the Sower than this hull does.
+ * The Sower's margin over another navy's nearest was under the 0.03
+ * asked while the Consortium's Thurible was a slab; #2029 redrew that
+ * hull as a submarine, and the margin is over it now, the Bulwark the
+ * nearest of another navy's. No two Commune kinds read over 0.85 on the table
  * of 74.
  *
  * 2D STUDY. The study's rasters are not kept in the repository: its

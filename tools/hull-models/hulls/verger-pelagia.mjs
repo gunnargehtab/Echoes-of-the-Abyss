@@ -141,7 +141,9 @@
  * was the Directorate's Abyssal Submersible. (Read again on 4 December
  * 2026: the Drifter still nearest, the Commune's Chorister second since
  * #2028 rebuilt it, and the nearest of another navy's the Directorate's
- * Chorister since #2027 redrew the Submersible.) The command reads the
+ * Chorister since #2027 redrew the Submersible. Read again on 8 December
+ * 2026: the nearest of another navy's is the Consortium's Thurible, since
+ * #2029 redrew that navy's line hulls.) The command reads the
  * nearest plan live. What the
  * measure asks of the shape is in pelagia.mjs, over the builders: a stalk
  * under 3 m here (3 % of the length). The measure reads waists over the

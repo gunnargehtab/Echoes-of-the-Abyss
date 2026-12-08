@@ -140,8 +140,8 @@
  *   block sets its bays into the belly, where nothing breaks the
  *   outline. Here each bay is a lock standing off the flank, low, with
  *   its hatch on top. One lock a side amidships was drawn first, and the
- *   live scene read 0.83 against the Corvette, whose plan feature is a sponson at that
- *   station (the Consortium's SIZE CLASS block), so the locks stand
+ *   live scene read close to the Corvette, whose plan feature is a
+ *   sponson at that station (the Consortium's SIZE CLASS block), so the locks stand
  *   either side of amidships and the flank between them is bare.
  * - **"Alternating sides" is the hatches' stations, inside a mirrored
  *   outline.** A lock stands on both flanks at each station and carries
