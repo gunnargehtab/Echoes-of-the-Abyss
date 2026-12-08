@@ -96,8 +96,8 @@
  *
  * - **Long narrow leaves on a slim body.** The pectorals are 44 % of the
  *   length and four and a half times as long as they are wide: a dart
- *   reads by what it trails. The Corvette's are short and broad, 26 % of
- *   its length, on a body twice the beam.
+ *   reads by what it trails. The Corvette's are short and broad, on a
+ *   fuller body.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image so the pair costs the mirror band its margin
  *   and nothing else (`finPair`).
