@@ -117,8 +117,7 @@
  * baked map on 8 December 2026: mirror 0.99; fill 0.35; one waist of
  * 30 %, the hull between its shoulder and the ring; no forked reach;
  * nearest plan the Corvette at 0.66 (0.663), its nearest kin and its
- * nearest size class; the Light Scout at 0.49; the nearest of another
- * navy's is the Consortium's Corvette at 0.60.
+ * nearest size class; the Light Scout at 0.49.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -131,8 +130,9 @@
  *   slimmer for its length than the Corvette, 12.8 m on 80 m and 0.160.
  *   It was built first at 19.0 m, 0.146, and read slimmer for its length
  *   than the Corvette. It is no wider because 25 m and 28 m, all else as
- *   built, read nearest the Consortium's Corvette at 0.68 and 0.70,
- *   another navy's, which rule 2 refuses. "Large" is answered by the
+ *   built, read nearest the Consortium's Corvette as #2029 found it, at
+ *   0.68 and 0.70: another navy's, which rule 2 refuses. Neither beam has
+ *   been read since #2029 redrew that hull. "Large" is answered by the
  *   length, the armour and a ring 44 m across, more than twice the beam.
  * - **The ring is forward, on x = +24**, about the citadel and the masts:
  *   it is the command hull's instrument and it stands where the hull

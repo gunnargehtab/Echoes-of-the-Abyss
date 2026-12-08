@@ -123,7 +123,8 @@
  *   feature. The Cruiser's is 0.162, no slimmer for its length than this
  *   hull by the owner's decision on 8 December 2026 (#2032), so the fork
  *   and not the beam parts those two. A blade 14.4 m in beam read nearer
- *   the Consortium's Corvette than the Herald, so it is 12.8 m.
+ *   the Consortium's Corvette, as #2029 found it, than the Herald, so it
+ *   is 12.8 m; it has not been read since #2029 redrew that hull.
  * - **The tines taper.** The block's 4 m is "each tine at its root". Each
  *   is 4.60 m there and under 4 m forward of x = +15.7.
  * - **The pylons are raked forward**, 6 m in 7.6 m of span. A pylon square

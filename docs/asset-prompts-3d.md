@@ -206,10 +206,10 @@ and cylinders; no curve unless a pressure vessel demanded it. Visibly
 patchworked repairs, older armour showing through newer plate. Palette:
 hazard amber #F2B233, iron grey #8C8378, oxide brown #3D2B1F, hull black
 #0E1418. A submarine, never a surface ship: a pressure hull with a sail on
-it, plant, stacks and a low citadel allowed, but no flat deck with a house
-standing on it. Symmetric as a machine is; a crane or sponson off one side
-only where its job puts it; repairs show as older plate a step darker than
-newer.
+it, plant, stacks, a low citadel and the fixed masts its UNIT block names
+allowed, but no flat deck with a house standing on it. Symmetric as a
+machine is; a crane or sponson off one side only where its job puts it;
+repairs show as older plate a step darker than newer.
 ```
 
 ```text
@@ -1035,9 +1035,9 @@ SIZE CLASS — Bathyarch Consortium: the three differ by the gear the job
 hangs clear of the pressure hull, at one station each. Light Scout, at the
 bow: a boxed sensor head on a straight boom, the head carried at least 4 m
 ahead of the pressure hull and wider than the boom under it. Corvette,
-amidships: a square sponson on each flank, standing at least 4 m clear of
-the pressure hull, with the torpedo tubes racked in it. Cruiser, at the
-stern: two screw tunnels, one on each quarter, square in plan, each
+amidships: a square-cornered sponson on each flank, standing at least 4 m
+clear of the pressure hull, with the torpedo tubes racked on it. Cruiser,
+at the stern: two screw tunnels, one on each quarter, square in plan, each
 standing at least 4 m clear of the pressure hull, with open water on the
 keel between them. The Light Scout and the Corvette drive one screw on the
 keel. Neither the Corvette nor the Cruiser carries anything ahead of its
@@ -1090,6 +1090,15 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   holds its sensor head ahead of its own machinery. The Corvette hangs its torpedoes outside
   the vessel that buys its depth. The Cruiser, at SIG 55, shows the two screws that make it
   the loudest of the three.
+  The owner set four readings on 8 December 2026
+  ([#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029)). The Corvette's
+  sponson is square-cornered, not equal-sided: as built it is 34 m by 5.85 m, since one as
+  long as it is wide leaves the plan under the law's fill floor. Its tubes are racked on it,
+  as the block now says, where it said "in". The Light Scout may bolt a saddle tank to each
+  flank, 2.0 m clear as built, under the 4 m the block keeps for the Corvette. The Cruiser
+  is one pressure hull, which is how the law's "a cylinder or a box" reads, with its two
+  tunnels off the quarters. Its two lattice towers are the Cruiser block's "fixed hydrophone
+  masts", which the law now lists among what may stand on a pressure hull.
 - **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
   than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
   whip the tail of a leaf that glides.
@@ -1114,11 +1123,12 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
 
 The four blocks were recorded before the redraws that owe them
 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December
-2026, with the Knights' three drawn, five of the twelve features were not yet in a model:
+2026, with the Knights' three and the Consortium's three drawn, two of the twelve features
+were not yet in a model:
 
 | Navy | Drawn | Owed |
 | --- | --- | --- |
-| Consortium | none | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029) |
+| Consortium | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029): the head stands 4.5 m ahead of the hull on a 2.4 m boom, each sponson 4.95 m clear of the flank and each tunnel 4.4 m | none |
 | Commune | all three, by [#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028) | none |
 | Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026) | the Light Scout and the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
 | Knights | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032): the bar is 4.40 m across where it crosses the blade, each tine 4.60 m at its root and the ring's band 4.44 m | none |

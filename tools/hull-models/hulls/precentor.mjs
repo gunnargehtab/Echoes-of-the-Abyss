@@ -145,10 +145,8 @@
  * either side and the three folded limbs, from the stern, 5.71, 5.81 and
  * 4.67 m to port and 5.62, 5.81 and 4.74 m to starboard; nearest plan
  * the Directorate's Chorister at 0.70 (0.6954), then the Acolyte
- * (0.6665), and the first plan of another navy the Consortium's Cruiser
- * at 0.63 (0.6319), then its dormant Verger (0.6262). What the measure
- * asks of the shape, which a later edit can break without any part
- * looking wrong:
+ * (0.6665). What the measure asks of the shape, which a later edit can
+ * break without any part looking wrong:
  *
  * - **A part 1.8 m across or more (3 % of the length) is read as body.**
  *   The boom is 1.43 m across from above, a socket 1.3 m, a spine 1.03 m at
