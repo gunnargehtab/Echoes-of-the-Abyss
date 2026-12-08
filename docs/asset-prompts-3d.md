@@ -1105,6 +1105,13 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   plant" in the law's sense and its hold trunk the low citadel, on a box hull whose crown
   flat is 9.2 m of a 23 m beam. The Chorister's stub wing may be square-cornered as the
   Corvette's sponson is, since the two plans overlap 0.59, under the 0.85 between kinds.
+  And four on the last four hulls. The Thurible's head shield is a square-ended charge bank on
+  each bow shoulder, 4.15 m clear, and its taper three square steps; its plan overlaps the
+  Corvette's 0.77. The Lure's fan is five parallel boards on one beam at the stern, where the
+  Cruiser carries its tunnels; the two overlap 0.79. The Acolyte keeps six jacks and six
+  lamps, since the block's fore pair and its light on every other knee are the Directorate's
+  rule. The Verger's four cohort bays are flank locks 4.15 m clear with their hatches facing
+  up, alternating sides, where the block sets them into the belly.
 - **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
   than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
   whip the tail of a leaf that glides.
