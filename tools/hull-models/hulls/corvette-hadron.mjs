@@ -13,8 +13,8 @@
  * Built, not ported (#2032, off #2023). Until then this file was a port of
  * the approved export — an indigo blade edged in alloy, a guard wing each
  * side, four fins and two lance prongs 1 m across — and the law's measure
- * read it 0.83 like the Cruiser and 0.80 like the Light Scout under a band
- * of 0.75. Every number below is a shape decision, and "WHAT THE BLOCK DID
+ * read it over the band of 0.75 like the Cruiser and like the Light
+ * Scout. Every number below is a shape decision, and "WHAT THE BLOCK DID
  * NOT SAY" lists them. Metre-true at 80 m along +X, the hull axis at
  * y = 0: the tines' two points are on the bow at +40 and the drive
  * prism's on the stern at −40, 25.8 m across the tines' outer edges and
@@ -101,10 +101,10 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette-hadron` read
  * the baked map on 8 December 2026: mirror 0.99; fill 0.39; one waist of
  * 23 %, the notch between the shoulder and the pylons; forked reach 19 %
- * of the length, the tines; nearest plan the Cruiser at 0.66 (0.663), its
- * nearest kin and its nearest size class, then the Herald at 0.545; the
- * Light Scout at 0.44; the nearest of another navy's is the Consortium's
- * Corvette at 0.50. The measure counts one part standing 4 m clear to
+ * of the length, the tines; nearest plan the Cruiser, its nearest kin and
+ * its nearest size class, then the Herald; the nearest of another navy's
+ * is the Consortium's Corvette, and the Light Scout reads further off. The same
+ * command reads the nearest plan live. The measure counts one part standing 4 m clear to
  * starboard and none to port, 5.75 m against 0.75 m: it strips the two
  * pylons from the body differently by a pixel of the map, and the model
  * is the same either side of the keel to the millimetre.
@@ -118,10 +118,10 @@
  * - **The blade stops 9 m short of the bow.** "One each side of the bow"
  *   is drawn as the tines reaching past the blade's point, so the fork is
  *   open at its mouth and the blade is the shortest thing forward.
- * - **The beam is 0.16 of the length**, against the Light Scout's 0.107:
+ * - **The beam is 0.16 of the length**, broader than the Light Scout's:
  *   the block's "compact", and the proportion rule 3 asks beside the
- *   feature. The Cruiser's is 0.162, no slimmer for its length than this
- *   hull by the owner's decision on 8 December 2026 (#2032), so the fork
+ *   feature. The Cruiser is no slimmer for its length than this hull by
+ *   the owner's decision on 8 December 2026 (#2032), so the fork
  *   and not the beam parts those two. A blade 14.4 m in beam read nearer
  *   the Consortium's Corvette, as #2029 found it, than the Herald, so it
  *   is 12.8 m; it has not been read since #2029 redrew that hull.

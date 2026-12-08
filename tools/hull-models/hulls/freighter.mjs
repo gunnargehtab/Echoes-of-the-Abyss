@@ -71,7 +71,7 @@
  *
  * The outline `outlines.mjs` cuts from this file is a bluff chamfered bow,
  * flanks at 0.232–0.238 of the length from x 0.41 to −0.44, and a squared
- * stern: 0.48 of beam, against the Bulwark's 0.44. Two things about that
+ * stern: 0.48 of beam, broader than the Bulwark's. Two things about that
  * cut are the generator's and not the model's: its running median takes an
  * even window at each end of the chain, so the bow and stern points land a
  * few thousandths off the centreline on a hull that is mirror-true part for

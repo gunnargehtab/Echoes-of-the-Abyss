@@ -17,7 +17,7 @@
  * port of the approved export — a displaced pod with a ballast lobe under
  * it, four leaned rings, a feeler off the brow, five leaf membranes and a
  * peduncle — and the law's measure read its mirror at 0.76 under a band
- * of 0.85, and its plan 0.76 like the Corvette's over the 0.75 two size
+ * of 0.85, and its plan too like the Corvette's for the 0.75 two size
  * classes keep. Every number below is a shape decision, and "WHAT THE
  * BLOCK DID NOT SAY" lists them. Metre-true at 60 m along +X, the hull
  * axis at y = 0: the body's nose is on the bow at +30 and the swallow
@@ -76,9 +76,10 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout` read the
  * baked map on 3 December 2026: mirror 0.88; no waist; no forked reach; one
  * part a side standing 4 m clear, 12.0 m to port and 13.5 m to starboard;
- * nearest plan the Commune's Corvette at 0.51, which is also its nearest
- * kin and its nearest size class, with the Glider next at 0.49; the
- * nearest of another navy's is the Directorate's Light Scout at 0.49.
+ * nearest plan the Commune's Corvette, which is also its nearest kin and
+ * its nearest size class, with the Glider next; the nearest of another
+ * navy's is the Directorate's Light Scout. `plans.mjs` reads the nearest plan
+ * live.
  * What the measure asks of the shape is
  * in pelagia.mjs, over the builders: a stalk under 1.8 m here (3 % of the
  * length), or the fin is read as body and the plan gains a waist.
@@ -95,8 +96,8 @@
  *
  * - **Long narrow leaves on a slim body.** The pectorals are 44 % of the
  *   length and four and a half times as long as they are wide: a dart
- *   reads by what it trails. The Corvette's are short and broad, 26 % of
- *   its length, on a body twice the beam.
+ *   reads by what it trails. The Corvette's are short and broad, on a
+ *   fuller body.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image so the pair costs the mirror band its margin
  *   and nothing else (`finPair`).
@@ -108,12 +109,13 @@
  *   feeler.
  * - **The quietest hull is the lightest from above.** 0.44 of its plan is
  *   brighter than a linear luminance of 0.1 on the baked albedo, where
- *   the export's was 0.11, the Corvette's is 0.27 and the Cruiser's 0.21:
+ *   the export's was 0.11; the share is more than the Corvette's or the
+ *   Cruiser's:
  *   the two leaves and the fluke are `algae_membrane`, the navy's one fin
  *   ink, and they are most of this plan. No band binds a plan's value;
  *   "nearly black" is the glow table's, and three marks is what it lights.
  *   The Glider is the precedent: its block says "nearly black" too, its
- *   wings are the same membrane, and 0.63 of its plan reads over 0.1. A
+ *   wings are the same membrane, and most of its plan reads over 0.1. A
  *   darker fin would be a new material, which is not this file's to add.
  *
  * THE LIGHT. SIG 6 is the glow table's first band, "nearly black,

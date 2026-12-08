@@ -48,7 +48,7 @@
  *
  * The body is the Tender's `boxHull` at a siege hull's proportion: a 10 m
  * box 34 m across its parallel flanks — 0.30 of the length, between the
- * Broadside's 0.26 and the Tender's 0.47, because a gas plant in two ranks
+ * Broadside's and the Tender's, because a gas plant in two ranks
  * with a pump house between them needs a deck the Broadside's bare plate
  * did not — with a 4 m chamfer to a 24 m bow face at x 34, a square stern
  * notched twice for the tunnels, and the deck plate a metre and a half
@@ -163,7 +163,7 @@
  * twenty-six lit parts, 54.0 m² facing up on a 3,497 m² plan, no part
  * hidden. The intake bake at 115 m reads raw E 12.18 against the target
  * E(40) = 7.84 and dims by ×0.643 — inside the ×1/64 .. ×64 window, between
- * the Freighter's ×0.527 and the Broadside's ×0.876, so the conn view's
+ * the Freighter's and the Broadside's, so the conn view's
  * lamps, which take the model's own intensity and never the bake's gain
  * (rosterModels.ts), sit near the band the chart shows. Cutting is these
  * same lamps at E(75) / E(40) = 12.2 times their resting strength in

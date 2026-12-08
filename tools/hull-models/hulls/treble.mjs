@@ -28,7 +28,7 @@
  * the fore plate's nose and 0.99 m across where it left it, and nothing
  * else ahead of the head. The law's measure read that as a mirror of 0.96,
  * two waists of 17 and 14 %, no reach and no accent, with the Succentor
- * the nearest plan at 0.80. The block was amended to the law, by the
+ * the nearest plan. The block was amended to the law, by the
  * antennae, the needle and what of the plan is the cradle's, and this file
  * answers the amended block. The body is the model before's to the
  * centimetre: no entry of `trebleBody` changed its numbers, and the
@@ -128,11 +128,10 @@
  * map on 7 December 2026: mirror 0.96 (0.963); fill 0.58; two waists of
  * 17 and 14 % (16.7 and 13.6), stern to bow, at x = −1.9 and +2.4, one
  * at each join; forked reach 13 % (12.5), the map forked from x = +6.0
- * to the bow; no limb either side; nearest plan the Succentor at 0.80
- * (0.796), then the Verger (0.779), the Dredge (0.740) and the Thurible
- * (0.714), and the first plan of another navy the Consortium's Harvester
- * at 0.75 (0.747, and 0.683 since #2029 redrew that hull), then its Beacon
- * (0.732) and Furnace (0.732), which are the first two now. Eight
+ * to the bow; no limb either side; nearest plan the Succentor, then the
+ * Verger, the Dredge and the Thurible, and the first plans of another navy
+ * the Consortium's Beacon and Furnace since #2029 redrew its Harvester; the
+ * same command reads the nearest plan live. Eight
  * things the measure asks of the shape or says of its neighbours, which
  * a later edit can break without any part looking wrong:
  *
@@ -176,13 +175,11 @@
  *   fore plate from its nose, the after edge held, read that join 2 px
  *   deep: out of band. One that shortened it about its centre, half-length
  *   2.6 m for 2.8, read it 4 px and 18 %, and the reach nine columns.
- * - **The nearest plan is a Directorate hull by 0.05**, 0.796 against
- *   0.747, and by 0.06 against the Beacon's 0.732 since #2029 redrew the
- *   Consortium's Harvester. The model before read the first two at 0.800
- *   and 0.778.
- * - **The Succentor's nearest plan is this hull by 0.002**, 0.796 against
- *   the Verger's 0.794, where it was 0.800. The Verger's, the Dredge's and
- *   the Thurible's nearest plans are other hulls and did not change.
+ * - **The nearest plan is a Directorate hull**, by a wider lead than the
+ *   model before's.
+ * - **The Succentor's nearest plan is this hull**, barely over the
+ *   Verger. The Verger's, the Dredge's and the Thurible's nearest plans
+ *   are other hulls and did not change.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -202,21 +199,21 @@
  * - **A matched pair**, the owner's call: the hull's one odd part is the
  *   gun, so the antennae take one set of numbers, as the Chorister's do.
  * - **Wide-set**, the owner's call: the whips' axes are 4.73 m apart on a
- *   fore plate 5.25 m across as cut, as the Chorister's stand 12.0 m
- *   apart on a head of 12.3 m. It is as wide as the measure lets this
+ *   fore plate 5.25 m across as cut, as the Chorister's stand nearly the
+ *   width of its head apart. It is as wide as the measure lets this
  *   head carry them, since the pair's outer edges have to stay inside the
  *   fore plate's beam ("The antennae cannot splay"). A draft with them
- *   3.0 m apart read the same reach and a lead of 0.030 over the first
- *   plan of another navy for this one's 0.049.
+ *   3.0 m apart read the same reach and a smaller lead over the first
+ *   plan of another navy than this one's.
  * - **Laid nearly dead ahead**, 0.25 and 0.05 rad, where the Chorister's
- *   scapes splay 0.55 rad: the measure's reason above, and the block's
+ *   scapes splay wider: the measure's reason above, and the block's
  *   "laid dead ahead".
  * - **Blunt points**, the owner's call: 0.27 m across at the end, so the
  *   map draws them. The Succentor's whips end in a fine point; this
  *   craft's map is 64 px long and a point under a pixel is not on it.
  * - **How stout.** 0.44 m at the scape's root, under the 0.48 m that is
  *   3 % of the length and the law's line between a limb and body, as the
- *   Chorister's are 1.33 m under its 1.5 m. Averaged to the chart's floor
+ *   Chorister's are under its own. Averaged to the chart's floor
  *   of half a pixel a metre, the keel on a pixel's edge, the baked map is
  *   8 px by 4 and shows each antenna as one pixel ahead of the head,
  *   0.16 of a pixel's ink either side, with 0.01 and 0.00 on the two keel
@@ -236,7 +233,7 @@
  *   own berth's coaming, 1.70 to 1.84 m off across the five.
  * - **The gun is the Chorister's, to port, and its muzzle is where it
  *   was**, the owner's call: 0.2 m ahead of the fore plate's nose, where
- *   the Chorister's ends 0.4 m behind its own. The gun's station is
+ *   the Chorister's ends behind its own. The gun's station is
  *   `trebleBody.gun`, which the cradles are cut to, so moving it moves
  *   the Succentor's file. Its mount is a craft's size (`craftGun` —
  *   `spineGun`'s own mount is over a quarter of this beam).

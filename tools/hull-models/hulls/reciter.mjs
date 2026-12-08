@@ -154,7 +154,7 @@ hadron.spineInlay(root, crystal, {
   flat: [0.5, 1],
 });
 
-// Beam is wing, further aft than the Clarion's and 4 m narrower, the crystal
+// Beam is wing, further aft than the Clarion's and narrower, the crystal
 // edge a strip along the tip and one navigation lamp inboard of it.
 hadron.wings(
   root,

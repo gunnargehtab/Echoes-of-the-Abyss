@@ -269,7 +269,7 @@
  * prism, bones, claws and picks the same count on a vertex; the hoops
  * four round and four on the tube; the blades, fin and crest planes. The
  * median unlit part from above is 2.0 m on a side over 67, inside the
- * hulls' 2–6 m band at its floor as the Thurible's 2.1 is: a first cut
+ * hulls' 2–6 m band at its floor as the Thurible's is: a first cut
  * with twelve teeth as separate stones and twenty edge studs read 1.1 m
  * over 82, and the crest and the strips are what brought it in. No trim laid,
  * as the Order's other variants lay none.

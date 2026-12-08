@@ -40,10 +40,9 @@
  *   the plan 4.8 m across, 0.34 of the length, which is what keeps a 14 m
  *   hull from reading as a torpedo at a sprite's distance.
  * - **Sized to the sheath it came from.** The body is 2.64 m across and
- *   1.9 m tall on 14 m, 0.19 of the length; the Rootstock's hollows open
- *   15.2–15.9 m long, 4.2–4.4 m across and 2.2–2.3 m deep
- *   (hulls/rootstock.mjs), so a Runner with its leaves folded lies in one
- *   below the lip with 0.6–0.95 m to spare at each end. Its point is forward,
+ *   1.9 m tall on 14 m, 0.19 of the length, so a Runner with its leaves
+ *   folded lies below the lip of one of the Rootstock's hollows
+ *   (hulls/rootstock.mjs), with room to spare at each end. Its point is forward,
  *   where each hollow's is.
  * - **One gun, one node, off the keel.** The Reed's hollow lipped node at
  *   0.46 of its size — 0.92 m across the mouth, a lip of 0.09 — grown under

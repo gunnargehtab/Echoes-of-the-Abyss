@@ -130,11 +130,9 @@
  * on 6 December 2026: mirror 0.93; three waists of 16, 24 and 19 %, stern
  * to bow, at x = −21.8, −3.6 and +12.3; forked reach 13 %; four limbs a
  * side standing 5.2 to 8.5 m clear to port and 5.7 to 8.2 m to starboard;
- * nearest plan the Directorate's Succentor at 0.79 (0.794 since #2073
- * redrew the Succentor; 0.799 before it, and the model before this one
- * read 0.838), and the first plan of another navy the Consortium's
- * Harvester at 0.76 (0.755 until #2029 redrew that hull, which leaves the
- * Consortium's Bulwark the first at 0.729). Five things the measure asks of the shape,
+ * nearest plan the Directorate's Succentor, and the first plan of another
+ * navy the Consortium's Bulwark since #2029 redrew its Harvester; the same
+ * command reads the nearest plan live. Five things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **A part 3 m thick or more (3 % of the length) is read as body.** The
@@ -158,12 +156,10 @@
  *   body. The least reads 5.2 m. In an earlier build a limb beside the
  *   next plate's collar read 3.6 m and was not counted; the plates were
  *   respaced and the limbs drawn 10 m long at 0.22 rad for it.
- * - **The nearest plan is a Directorate hull by 0.04**, 0.794 against
- *   0.755, and by 0.07 against the Bulwark's 0.729 since #2029 redrew
- *   the Consortium's Harvester. With the two aft plates as broad as the model before drew
- *   them, 31.0 and 36.8 m, the lead was 0.005, the Treble against the
- *   Consortium's Harvester as it then was: they are 24.2 and 34.9 m
- *   across for it.
+ * - **The nearest plan is a Directorate hull.** With the two aft plates
+ *   as broad as the model before drew them, 31.0 and 36.8 m, the Treble
+ *   led the Consortium's Harvester, as it then was, by a hair: they are
+ *   24.2 and 34.9 m across for a wider one.
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *
@@ -184,8 +180,8 @@
  *   Precentor's is.
  * - **Antennae with a comb, not hairs and not claws.** The law allows
  *   either reach. This hull carries no weapon, so it has no claw; the Lure
- *   reaches with two bare whips 22 m apart, and this one with two booms
- *   18 m apart, one of them a rank of spines. "The Precentor's boom" is
+ *   reaches with two bare whips set wider apart, and this one with two
+ *   booms 18 m apart, one of them a rank of spines. "The Precentor's boom" is
  *   the block's own likeness.
  * - **Which antenna is the comb**: the port one, which is also the
  *   heavier and whose point is the bow. The starboard's is 0.6 m short of
@@ -202,7 +198,7 @@
  *   one station. The aftermost pair's roots touch plate 2 as well as
  *   plate 1, at the join.
  * - **How square the limbs stand**: 0.22 rad forward, where the Lure's
- *   fold 0.5. The block's "nearly square" is this.
+ *   fold further. The block's "nearly square" is this.
  * - **The keel is 59 m**, where it was 76: it ends under plate 1, since a
  *   tapered stern plate no longer covers it.
  * - **The seam is the Precentor's rib**, where the other three hulls of

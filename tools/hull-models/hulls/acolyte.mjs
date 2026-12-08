@@ -33,7 +33,7 @@
  * opposite another, and a lamp on every knee. The law's measure read that
  * as a mirror of 0.76, four waists of 12, 56, 25 and 47 %, no reach, no
  * limb either side and no accent, with the Consortium's dormant Acolyte
- * the nearest plan at 0.81. The block was amended to the law first and
+ * the nearest plan. The block was amended to the law first and
  * this file answers the amended block; the law's own sentence on the reach
  * was amended with it, to name planted limbs. The owner took each call in
  * session, and "WHAT THE BLOCK DOES NOT SAY" lists what was decided here.
@@ -121,9 +121,9 @@
  * waists of 28, 25, 19 and 25 %, stern to bow; forked reach 12 % (12.07),
  * the map forked from x = +22.0 to the bow; three limbs a side, 7.72, 8.50
  * and 8.67 m clear to port and 7.72, 8.50 and 8.60 m to starboard; nearest
- * plan the Directorate's Chorister at 0.77 (0.772), then the Lure
- * (0.6686), and the first plan of another navy the Consortium's dormant
- * Verger at 0.67 (0.6685), then the Knights' Harvester (0.648). What the
+ * plan the Directorate's Chorister, then the Lure, and the first plan of
+ * another navy the Consortium's dormant Verger, then the Knights'
+ * Harvester. The same command reads the nearest plan live. What the
  * measure asks of the shape, which a later edit can break without any
  * part looking wrong:
  *
@@ -158,12 +158,11 @@
  *   piece whose centre is ahead of the body's nose, so the limbs counted
  *   are the three behind it a side. Six limbs with the fore pair ahead
  *   would count two a side.
- * - **The nearest plan is a Directorate hull by 0.103**, 0.772 against
- *   0.6685. The model before read the Consortium's Acolyte at 0.810 and
- *   the Chorister at 0.750. The draft pass read a body of four plates
- *   nearest the Chorister at 0.739, which left the Chorister 0.005 over
- *   the Knights' Harvester on its own row; that build was not baked again
- *   for this header.
+ * - **The nearest plan is a Directorate hull.** The model before read
+ *   the Consortium's Acolyte nearest and the Chorister after it. The draft
+ *   pass read a body of four plates nearest the Chorister, which left the
+ *   Chorister barely over the Knights' Harvester on its own row; that
+ *   build was not baked again for this header.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -178,7 +177,7 @@
  *   so are the middle and head plates' beams. The tail plate is drawn
  *   0.2 m wider in half-beam, 13.19 m across as cut for 12.80: the draft
  *   pass's number, kept. With the model before's the bake read the after
- *   join 27.5 % and the Chorister at 0.767, in band either way.
+ *   join 27.5 % and the Chorister barely moved, in band either way.
  * - **Slender bones, stout knees.** The model before drew its femurs on
  *   radii of 1.1 to 0.9 m, its shanks on 0.9 to 0.7 m and its hips on
  *   1.1 m, and the measure read no limb 4 m clear: 3.5 m at most. The

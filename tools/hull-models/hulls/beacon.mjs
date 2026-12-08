@@ -95,7 +95,7 @@
  * eleven lit parts, 25.0 m² facing up on a 1,328 m² plan, no part hidden.
  * The intake bake at 70 m reads raw E 11.56 against the target
  * E(30) = 3.84 and dims by ×0.335 — inside the ×1/64 .. ×64 window, and on
- * the same side of it as the Freighter's ×0.527, the navy's other SIG-30
+ * the same side of it as the Freighter, the navy's other SIG-30
  * hull, so the conn view's lamps, which take the model's own intensity and
  * never the bake's gain (rosterModels.ts), sit near the band the chart
  * shows. 143 parts, 3,756 triangles, six materials; the file spans x

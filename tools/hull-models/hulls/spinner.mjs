@@ -19,7 +19,7 @@
  * standing out of its flanks, two pectorals and two flukes as mirrored
  * swept plates and a dorsal blade — and the law's measure read no fin
  * standing clear of it and its nearest plan another navy's, the
- * Directorate's Abyssal Submersible at 0.75. The block has not moved;
+ * Directorate's Abyssal Submersible. The block has not moved;
  * every number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
  * lists them. Metre-true at 55 m along +X, the hull axis at y = 0: the
  * spinneret's point is on the bow at +27.5 and the flukes' two points on
@@ -76,10 +76,10 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs spinner` read the baked
  * map on 3 December 2026: mirror 0.91; no waist; no forked reach; one part
  * a side standing 4 m clear, 7.4 m to port and 8.8 m to starboard;
- * nearest plan the Commune's Corvette at 0.64, its nearest kin, then the
- * Blight at 0.54; the nearest of another navy's was the Order's Cruiser at
- * 0.56, and since #2032 redrew that hull is the Order's Thurible at
- * 0.52. What the measure asks of the shape is in pelagia.mjs, over the
+ * nearest plan the Commune's Corvette, its nearest kin, then the Blight;
+ * the nearest of another navy's was the Order's Cruiser, and since #2032
+ * redrew that hull is the Order's Thurible. The same command reads the
+ * nearest plan live. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.65 m here (3 % of the length), and a fluke
  * rooted in the last 15 % of the length, where the measure counts no
  * waist. The measure reads a waist only over the middle 70 % of the
@@ -90,9 +90,9 @@
  *
  * - **Where the swell sits.** Forward of amidships, with the pectorals on
  *   its forward shoulder: a swell amidships with pectorals abeam of it
- *   read 0.64 against the Corvette and 0.63 against another navy's, and a
- *   swell further aft read nearest to the Order's Light Scout. Here the
- *   margin of its own navy over the next is 0.08.
+ *   read the Corvette barely over another navy's, and a swell further aft
+ *   read nearest to the Order's Light Scout. Here its own navy leads the
+ *   next clearly.
  * - **The sacs are on the back.** Standing out of the flanks they were
  *   four lumps in the outline; on the swell's shoulders they are inside
  *   it and the swell is what they swell. "The four mine sacs it carries"

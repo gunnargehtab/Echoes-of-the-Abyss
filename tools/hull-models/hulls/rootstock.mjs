@@ -65,8 +65,8 @@
  *   way round is load-bearing), and the albedo never showed it: only a
  *   height probe with the rim reading *under* its floor did.
  * - **Sized to the Runner.** Each hollow opens 15.2–15.9 m long, 4.2–4.4 m
- *   across at the lip and 2.2–2.3 m deep, where the Runner is 14 m long,
- *   2.64 m across the body and 1.9 m tall — so the craft that fits a
+ *   across at the lip and 2.2–2.3 m deep, a little longer and deeper
+ *   than the Runner and well wider — so the craft that fits a
  *   sheath is legible from it, its seed leaves folded along it as a bud's
  *   are. The pointed end of each hollow is forward, where a Runner's nose
  *   lies, and the scar is at the root, where its peduncle grew from the
@@ -81,7 +81,7 @@
  *   pair is 18 m apart. From above the four take 395 m² of a 1,290 m²
  *   plan: the deck is a third of the hull.
  * - **A thin stolon.** 9.6–9.8 m across the nodes and 7.8 between them, 0.085
- *   of the length — the Reed's stem is 0.071 — because a stolon is a
+ *   of the length — stouter than the Reed's stem — because a stolon is a
  *   runner stem and the carrier is the softest capital hull in the game
  *   (§15). The beam is the deck: 24.8 m over the sheaths by the vertices,
  *   29.0 m by the box measure the intake frames.

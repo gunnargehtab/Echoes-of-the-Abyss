@@ -73,8 +73,8 @@
  * the flanks, nothing on the guard — and the kit's audit clean. The bake at
  * E(9) = 0.856 — the compass average of the idle 20 (models-plan.md §3.3) —
  * reads raw E 14.90 at the shipped 4 px/m and dims by ×0.057 onto it
- * (13.32 and ×0.065 at intake's 2 px/m): 3.6 times the ×1/64 floor, where
- * the Lance and the Herald sit at five, because a craft's plan is small and
+ * (13.32 and ×0.065 at intake's 2 px/m): 3.6 times the ×1/64 floor, nearer
+ * it than the Lance and the Herald, because a craft's plan is small and
  * any lamp a chart can see is a large share of it. 11 parts, 200
  * triangles, bounds x ±11, y −1.4..1.6, z ±4.2. 22 m is 22 px on the chart
  * at 1 px/m and 88 at the shipped 4.

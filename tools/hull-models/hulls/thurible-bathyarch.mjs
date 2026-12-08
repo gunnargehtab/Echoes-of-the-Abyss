@@ -139,8 +139,8 @@
  *   to 42 to 26 m across. The slab's outline is a chamfered shield, 14 m
  *   across at the nose at +42 and 46 at the trailing edge at −11, where the
  *   first can emerges 12 m across: "steps down sharply", in plate.
- * - **The cans narrow by a metre a seam.** 6, 5, 4 m; the Directorate's
- *   tail is 11 to 6.5 of half-beam. Each can's crown rivets pitch 2.4 on
+ * - **The cans narrow by a metre a seam.** 6, 5, 4 m of radius,
+ *   narrower than the Directorate's tail. Each can's crown rivets pitch 2.4 on
  *   the first and 1.7 on the other two, so no rivet lands inside the
  *   wider cap behind it.
  * - **The stripe runs between the ranks.** A 16 m hazard stripe down the
@@ -152,8 +152,8 @@
  * fifteen lit parts, 25.0 m² facing up — the shield's nine at 1.88 to
  * 2.25 m² each as the chart's four cells a metre read a 1.4 m square, the
  * tail's six at 1.0 to 1.25 on their facets — no lamp hidden, none
- * floating, on a plan of 12,671 mask pixels at 2 px/m, some 3,170 m²
- * (the Directorate's 12,563). The intake bake at 105 m reads raw E 7.37
+ * floating, on a plan of 12,671 mask pixels at 2 px/m, some 3,170 m².
+ * The intake bake at 105 m reads raw E 7.37
  * against the target E(16) = 1.41 and dims by ×0.191; the calibrated bake
  * (tools/hull-maps/build.mjs, 4 px/m) reads raw 7.60 and ×0.186: twelve
  * times clear of the ×1/64 floor the quiet end must not touch (§3.2).
@@ -332,8 +332,8 @@ bathyarch.foldedLimbs(root, { bracket: rust, girder: grey, block: black }, {
 // "One small spine-gun off the centreline ahead of the rack": 5.5 m to
 // port on the lower tier at +31, the muzzle at +39. A six-plate barrel's
 // underside is a flat 0.52 m under its axis, so the axis sits 0.2 m over
-// the mount's top and the breech's flat 0.32 m into the mount (the
-// Chorister's sinks 0.4); at a radius over the top it floated 8 cm.
+// the mount's top and the breech's flat 0.32 m into the mount; at a
+// radius over the top it floated 8 cm.
 const MOUNT_TOP = TIER_1_TOP + 1.6;
 bathyarch.spineGun(
   root,

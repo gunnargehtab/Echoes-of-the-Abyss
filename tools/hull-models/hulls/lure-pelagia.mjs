@@ -68,8 +68,9 @@
  * a row with a waist at every join, a rostrum cone, six folded limbs, a
  * telson plate and four paddles on spars. On main at 3a0f7921 the law's
  * measure read waists of 63 and 19 % on it, no accent, no part standing
- * clear, its nearest plan the Consortium's Lure at 0.86 and its nearest
- * Commune kin that tree's Chorister at 0.65. The block did not move;
+ * clear, its nearest plan the Consortium's Lure, over the 0.85 at which
+ * two kinds read as one, and its nearest Commune kin that tree's
+ * Chorister. The block did not move;
  * every number below is a shape decision, and the two lists at the foot
  * name them. BUILT, and built in a state (docs/models-plan.md §3.5): the
  * fan spread, the plectrum raised. Metre-true at 100 m along +X, the
@@ -230,14 +231,13 @@
  * baked map on 4 December 2026: mirror 0.93 (0.930); fill 0.32; no waist;
  * no forked reach; two parts a side standing 4 m clear, 28.9 and 15.3 m
  * to port and 31.0 and 17.0 m to starboard; nearest plan the Commune's
- * Chorister at 0.601, its nearest kin, under the 0.85 at which two kinds
- * read as one, then the Drifter at 0.589 and the Commune's Verger at
- * 0.522. The nearest of another navy's is the Knights' Lure at 0.500,
- * 0.101 under the Chorister, where the margin asked is 0.03; then the
- * Consortium's Verger at 0.489, since #2032 redrew the Knights' Cruiser,
- * which read 0.497. The Directorate's Lure, the hull this block
- * pairs with, reads 0.414, and the Glider, the first build's nearest at
- * 0.63, reads 0.316. What the measure asks of the shape is in
+ * Chorister, its nearest kin, under the 0.85 at which two kinds read as
+ * one, then the Drifter and the Commune's Verger. The nearest of another
+ * navy's is the Knights' Lure, under the Chorister by more than the 0.03
+ * asked; then the Consortium's Verger, since #2032 redrew the Knights'
+ * Cruiser. The Directorate's Lure, the hull this block pairs with, and
+ * the Glider, the first build's nearest, read further off. The command
+ * reads the nearest plan live. What the measure asks of the shape is in
  * pelagia.mjs, over the builders: a stalk under 3.0 m here (3 % of the
  * length), and the four read 1.99, 2.00, 1.95 and 1.95 m square to their
  * own run.
@@ -373,16 +373,16 @@
  * its nearest Commune plan under 0.85 and 0.03 or more over the nearest
  * of another navy's. The first build as it stood read widest at 73 %,
  * with its needle. Its tail cut to x = −40 on the same roots read 78 %.
- * The outer pair rooted at the fullest beam read 86 % and a margin of
- * 0.042, and at 0.05 to 0.08 with the body 18 to 22 m across. All four
- * blades on the abdomen of a body 16 m across read 88 % and a margin of
- * 0.005 to 0.017, under the 0.03. On a body 20 m across with the outer
- * pair rooted at x = −10 it read 88 % and 0.074, and 0.091 with the
- * blades fullest at 0.72 of their run. The plan built is that one with
- * the outer stalks bowed 0.14 and rooted at 0.6 of the half-beam. It
- * predicted mirror 0.918, widest at 87.3 %, the Chorister at 0.600 and
- * the Knights' Lure at 0.499, 0.101 apart; the bake of the hull as it is
- * now reads 0.930, 87.0 %, 0.601 and 0.500, 0.101 apart.
+ * The outer pair rooted at the fullest beam read 86 % and a margin over
+ * the 0.03, as it did with the body 18 to 22 m across. All four blades on
+ * the abdomen of a body 16 m across read 88 % and a margin under the
+ * 0.03. On a body 20 m across with the outer pair rooted at x = −10 it
+ * read 88 % and a wider margin, and wider still with the blades fullest
+ * at 0.72 of their run. The plan built is that one with the outer stalks
+ * bowed 0.14 and rooted at 0.6 of the half-beam. It predicted mirror
+ * 0.918 and widest at 87.3 %; the bake of the hull as it is now reads
+ * 0.930 and 87.0 %, the Chorister nearest and the Knights' Lure the
+ * nearest of another navy's.
  *
  * WHAT THE BLOCK SAYS THAT THIS HULL DOES NOT BUILD AS WRITTEN, each a
  * departure, declared:
@@ -455,12 +455,11 @@
  *   last plate, abaft x = −29, roots nothing and ends among the blades.
  *   The 2D study did not draw it: its outer roots run from x = +8 to −10
  *   and its inner from −17 to −24, none on the last plate. What it read:
- *   all four blades on the abdomen of a body 16 m across, a margin of
- *   0.005 to 0.017 over the nearest of another navy's plans, under the
- *   0.03 asked; on a body 20 m across with the outer pair rooted at
- *   x = −10, 0.074, and 0.091 with the blades fullest at 0.72 of their run.
- *   The plan built is that last one, and the bake of the hull as built
- *   reads 0.101.
+ *   all four blades on the abdomen of a body 16 m across, a margin over
+ *   the nearest of another navy's plans under the 0.03 asked; on a body
+ *   20 m across with the outer pair rooted at x = −10, a margin over it,
+ *   and wider with the blades fullest at 0.72 of their run. The plan built
+ *   is that last one, and the bake of the hull as built clears the 0.03.
  * - **"widest at the stern"**. Read here as widest within the last
  *   15 % of the length, which is this file's reading and not the
  *   block's words: the plan is widest at 87.0 % of the length, within
@@ -538,7 +537,7 @@
  * every lamp, and 0.605 of the plan is at or under a linear luminance of
  * 0.1. The fan would not, and did not on main: `algae_membrane` is the
  * navy's pale skin on every hull that grows a leaf, and the Glider, at
- * SIG 8, is 0.63 pale on the same count. That is value and not light, and
+ * SIG 8, is mostly pale on the same count. That is value and not light, and
  * no lamp was added to make it.
  *
  * THE LIGHT. SIG 14 is the glow table's first band, "Nearly black;
