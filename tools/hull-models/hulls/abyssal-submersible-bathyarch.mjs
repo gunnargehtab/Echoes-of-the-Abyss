@@ -19,7 +19,7 @@
  * export's; every number below is a shape decision, and "WHAT THE BLOCK
  * DID NOT SAY" lists them. Metre-true at 95 m along +X, the hull axis at
  * y = 0: the viewport's face is the bow at +47.5 and the screw hub's
- * after face the stern at −47.5, 29.8 m across the claws' tips, and
+ * after face the stern at −47.5, 30.4 m across the claws' tips, and
  * 37.3 m from the skids' feet to the periscope's head. 140 parts and two
  * point lights, 3,140 triangles, four materials: `hull_black`,
  * `oxide_rust`, `iron_grey` and `amber_lamp` at the 2.6 the export burned
@@ -32,9 +32,10 @@
  * Measured off the model:
  *
  * - `shoulder_s` and `_p`: an oxide block 3.4 m long on the forward end
- *   frame, from 8.4 m off the keel, inside the frame, to 12.6 m.
+ *   frame, from 8.4 m off the keel, inside the frame, to 12.9 m.
  * - `upper_arm_*`: a grey box girder 2.2 m wide from the shoulder 14.6 m
- *   aft to the elbow, 0.9 m off the hull's flank.
+ *   aft to the elbow, its inboard face 10.7 m off the keel: 1.2 m off
+ *   the drum's flank and clear of the end frame.
  * - `elbow_*`: a black block 2.6 m long across both girders, an
  *   `elbow_pin_*` stood through it.
  * - `forearm_*`: a grey girder 1.8 m wide, 19.8 m forward again outboard
@@ -43,11 +44,13 @@
  *   each yawed 0.16 rad off the girder's line.
  * - `arm_rest_*`: an oxide chock on the fifth band, from inside the band
  *   out under both girders, which lie on it.
- * - The forearm's outboard face is 14.5 m off the keel: 5.0 m clear of
- *   the bare drum's 9.5 m flank, 4.2 m where it passes the fifth band
- *   and 3.8 m at the forward end frame. The claws' tips reach 14.9 m,
- *   beside the head and the nose. The script refuses a build under 4 off
- *   the drum.
+ * - The 4 m is measured off the widest ring that lies beside the arm,
+ *   not off the bare drum. The forearm's outboard face is 14.8 m off the
+ *   keel: 4.1 m clear of the forward end frame, 10.7 m off it; 4.5 m
+ *   where it passes the fifth band, 10.3 m; and 5.3 m clear of the bare
+ *   drum's 9.5 m flank. The script refuses a build under 4 off the end
+ *   frame. The elbow and the wrist stand 15.0 m off the keel and the
+ *   claws' tips 15.2 m, beside the head and the nose.
  *
  * WHAT IT IS, from the bow:
  *
@@ -84,7 +87,7 @@
  * - **The skids**: an oxide runner 40 m long a side, 4.2 m off the keel,
  *   on two black legs that stand under the second band and the fourth.
  * - **The stern**: four grey fins on the cone (`sternFins`), 9 m long.
- *   The two planes reach 14.5 m off the keel, as wide as the forearms;
+ *   The two planes reach 14.8 m off the keel, as wide as the forearms;
  *   the rudders 10.5 m above and below the axis. Astern of them one screw
  *   in its shroud (`shroudedScrew`): two blades through the hub, each a
  *   diameter 10.4 m long, 0.6 m astern of the fins' after edge.
@@ -103,12 +106,12 @@
  * starboard edge and `tower-dome-light` on its middle. `aft-beacon` on
  * the after end frame's crown, 2.0 m ahead of the upper rudder.
  * `nose-viewport`. Each meets only the part it lies on (`contacts.mjs`).
- * The bake read raw E 25.48 and calibrated it to 2.19 against a target
+ * The bake read raw E 25.07 and calibrated it to 2.17 against a target
  * of 2.17, a gain of ×0.085.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs
  * abyssal-submersible-bathyarch` read the baked map on 8 December 2026:
- * mirror 1.00; fill 0.73; one notch of 16 %, which the Consortium's band
+ * mirror 1.00; fill 0.72; one notch of 16 %, which the Consortium's band
  * does not count; no forked reach; one part a side standing 4 m clear;
  * its nearest plan a Consortium hull, and no Consortium kind over 0.85.
  * The figures against other hulls are not quoted here: they move when
@@ -127,6 +130,11 @@
  *   that breaks the outline: boxed crane girders with square blocks at
  *   the joints, stowed along the flank on a rest. A rank of limbs is the
  *   Directorate's rule.
+ * - **Clear of the end frame, not of the drum.** The law says "clear of
+ *   the pressure hull", and the bands and frames are the carapace. A
+ *   first build stood the forearm's face 14.5 m off the keel, 5.0 m off
+ *   the drum and 3.8 m off the forward end frame; at 14.8 m it clears
+ *   every ring by 4, and the upper arm no longer cuts the frame.
  * - **The tanks are tucked under the flank**, half inside the hull's
  *   beam. Standing 4 m clear they made the plan a slab again.
  * - **The fore planes are on the tower.** The export had a pair on the
@@ -231,7 +239,10 @@ bathyarch.ballastTanks(root, { brown: rust, grey, black }, {
 });
 
 // THE MANIPULATORS (the header): one folded crane arm on each bow quarter.
-const ARM = { off: R + 0.9, y: -2 };
+// The law's 4 m is measured off the widest ring the arm lies beside, the
+// forward end frame, and not off the bare drum.
+const ARM = { off: R + END.proud, y: -2 };
+const RING = R + Math.max(BAND.proud, END.proud);
 const arms = bathyarch.foldedManipulators(root, { girder: grey, block: rust, joint: black, claw: black }, {
   ...ARM,
   upper: { w: 2.2, h: 2.0 },
@@ -244,11 +255,11 @@ const arms = bathyarch.foldedManipulators(root, { girder: grey, block: rust, joi
   rest: { x: 26, l: 1.8, h: 0.9, z: 8.6 },
   cut,
 });
-if (arms.outer - R < 4) throw new Error(`submersible: the arms stand ${arms.outer - R} m clear`);
+if (arms.outer - RING < 4) throw new Error(`submersible: the arms stand ${arms.outer - RING} m clear of the end frame`);
 
 // The stern: four fins on the cone, the planes standing clear, and the one
 // screw in its shroud.
-bathyarch.sternFins(root, grey, { x: [-44, -35], t: 0.7, rudder: [1.5, 10.5], planes: [1.5, R + 5] });
+bathyarch.sternFins(root, grey, { x: [-44, -35], t: 0.7, rudder: [1.5, 10.5], planes: [1.5, arms.outer] });
 bathyarch.shroudedScrew(root, { ring: grey, hub: rust, blade: black }, {
   x: -44.4,
   shroud: { R: 5.6, tube: 1.0 },

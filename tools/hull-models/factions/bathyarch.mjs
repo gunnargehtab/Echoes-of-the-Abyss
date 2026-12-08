@@ -6426,11 +6426,13 @@ export function hullSheaths(root, mat, { r, proud, y = 0, z = 0, sheaths, cut: r
  * girders; `leg_shin_<side>`, a girder forward again outboard of the
  * thigh; and `leg_foot_<side>`, a pad at its forward end. Each rests
  * `sink` in the plate under it and runs `lap` into the block it meets.
- * Returns `clear`, how far the wing stands off `hull`, the hull's
- * half-beam.
+ * The leg is stationed off `hull`, the drum's half-beam. Returns `clear`,
+ * how far the wing's edge stands off `beside`: the half-beam of the widest
+ * sheath or frame that lies along the wing, which is what the law's 4 m is
+ * measured from, and `hull` where none is named.
  */
 export function leggedWings(root, { wing, girder: girderMat, block, pad }, opts) {
-  const { x: [aft, fore], z: [inner, outer], y: [foot, top], hull, leg } = opts;
+  const { x: [aft, fore], z: [inner, outer], y: [foot, top], hull, beside = hull, leg } = opts;
   const { inset, section: [gh, gw], gap, knee, hip, foot: footPad, sink = 0.05, lap = 0.2 } = leg;
   bothSides((side, sgn) => {
     add(root, `stub_wing_${side}`, box(fore - aft, top - foot, outer - inner), wing, [
@@ -6458,7 +6460,7 @@ export function leggedWings(root, { wing, girder: girderMat, block, pad }, opts)
       sgn * zShin,
     ]);
   });
-  return { clear: outer - hull };
+  return { clear: outer - beside };
 }
 
 /**
@@ -6498,7 +6500,8 @@ export function boltRing(root, mat, { name, x, radius, count, r, h, y = 0, cut: 
  *
  * Every girder runs `lap` into the block it meets, and the rest is `sink`
  * up into both girders. Returns `outer`, the forearm's outboard face off
- * the keel, for a script to measure the clearance from.
+ * the keel, for a script to measure the clearance from: off the widest
+ * band or frame the arm lies beside, not off the bare drum.
  */
 export function foldedManipulators(root, { girder: girderMat, block, joint, claw: clawMat }, opts) {
   const { y, off, upper, fore, gap, shoulder, elbow, wrist, claw, rest, lap = 0.4, cut: rule = METRE } = opts;

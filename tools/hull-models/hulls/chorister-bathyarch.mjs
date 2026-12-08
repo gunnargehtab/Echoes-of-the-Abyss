@@ -19,7 +19,7 @@
  * read that plan's fill 0.41 under a floor of 0.65. Every number below is
  * a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them.
  * Metre-true at 50 m along +X, the hull axis at y = 0: the ram's point is
- * the bow at +25 and the screw hub's after face the stern at −25, 19.0 m
+ * the bow at +25 and the screw hub's after face the stern at −25, 19.4 m
  * across the stub wings and the stern planes, and 15.3 m from the keel's
  * foot to the sail's cap. 72 parts, 1,504 triangles, six materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_lamp`
@@ -30,11 +30,13 @@
  * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
  * a stub wing a side, `stub_wing_s` and `_p` (`leggedWings`). Each is one
  * grey box from x = −5 to +14, square-cornered in plan, from 4.2 m off
- * the keel, inside the hull's skin, to 9.5 m off it: its outboard edge
- * stands 4.3 m clear of the bare drum's 5.2 m flank over 11.3 m of its
- * length, and the script refuses a build under 4 off the drum. Beside a
- * sheath it is 4.08 m clear, and 3.85 m where a middle frame passes, for
- * 0.7 m at each. Nothing on a wing stands outboard of that edge. Its root
+ * the keel, inside the hull's skin, to 9.7 m off it. The 4 m is measured
+ * off the widest ring that lies beside the wing, not off the bare drum:
+ * its outboard edge stands 4.05 m clear of the two middle frames, 5.65 m
+ * off the keel, which pass it for 0.7 m each, and the script refuses a
+ * build under 4 off them. Beside a sheath, 5.42 m, it is 4.28 m clear,
+ * and 4.5 m clear of the bare drum's 5.2 m flank over 11.3 m of its
+ * length. Nothing on a wing stands outboard of that edge. Its root
  * is laid over the after sheath's forward end, the fore sheath's after
  * end and the two middle frames, which pass through it.
  *
@@ -69,7 +71,7 @@
  *   from it. A black `stack` stands on the after sheath 2.4 m to
  *   starboard.
  * - **The telson**: four grey fins on the cone (`sternFins`), 8.2 m long.
- *   The two planes reach 9.5 m off the keel, as wide as the wings; the
+ *   The two planes reach 9.7 m off the keel, as wide as the wings; the
  *   rudders 4.0 m above and below the axis. Astern of them one screw in
  *   its shroud (`shroudedScrew`): three blades through the hub, each a
  *   diameter 4.6 m long, 0.18 m astern of the fins' after edge.
@@ -84,8 +86,8 @@
  * `port_a` and `port_b` on the walk, one abaft the sail and one ahead of
  * it; `bow_lamp` on the head's crown; `stern_lamp`, the vent, on the after
  * sheath's crown 0.55 m astern of the walk's end. Each meets only the
- * plate it lies on (`contacts.mjs`). The bake read raw E 6.07 and
- * calibrated it to 1.41 against a target of 1.41, a gain of ×0.233.
+ * plate it lies on (`contacts.mjs`). The bake read raw E 6.03 and
+ * calibrated it to 1.42 against a target of 1.41, a gain of ×0.233.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs chorister-bathyarch` read
  * the baked map on 8 December 2026: mirror 1.00; fill 0.76; one notch of
@@ -112,6 +114,10 @@
  *   outline.
  * - **The telson is the stern planes**, drawn to the wings' width, so the
  *   plan ends square.
+ * - **Clear of the frames, not of the drum.** The law says "clear of the
+ *   pressure hull", and the sheaths and frames are this hull's own
+ *   rings. A first build stood the edge 9.5 m off the keel, 4.3 m off the
+ *   drum and 3.85 m off a frame; at 9.7 m it clears all three by 4.
  * - **The gun is to port and the stack to starboard**, the gun where the
  *   export had it. The block says only "off the centreline".
  * - **The export's two pipe runs are not carried.** The sheaths'
@@ -194,17 +200,21 @@ bathyarch.sail(root, { wall: black, cap: rust }, {
 });
 
 // "Folded walking limbs": a stub wing a side with a jack-leg stowed on it.
-const WING = { x: [-5, 14], z: [4.2, R + 4.3], y: [-1.8, -0.5] };
+// The law's 4 m is measured off the widest ring the wing lies beside, the
+// two middle frames, and not off the bare drum.
+const WING = { x: [-5, 14], z: [4.2, 9.7], y: [-1.8, -0.5] };
+const RING = R + Math.max(SHEATH.proud, FRAME.proud);
 const wings = bathyarch.leggedWings(root, { wing: grey, girder: rust, block: black, pad: black }, {
   ...WING,
   hull: R,
+  beside: RING,
   leg: { inset: 0.8, section: [0.9, 1.1], gap: 0.4, knee: 1.6, hip: [1.8, 1.5], foot: [2.4, 0.6, 1.5] },
 });
-if (wings.clear < 4) throw new Error(`chorister: the wings stand ${wings.clear} m clear`);
+if (wings.clear < 4) throw new Error(`chorister: the wings stand ${wings.clear} m clear of the frames`);
 
 // The telson: four fins on the cone, the planes as wide as the wings, and
 // the one screw in its shroud.
-bathyarch.sternFins(root, grey, { x: [-23.6, -15.4], t: 0.4, rudder: [1.0, 4.0], planes: [1.0, R + 4.3] });
+bathyarch.sternFins(root, grey, { x: [-23.6, -15.4], t: 0.4, rudder: [1.0, 4.0], planes: [1.0, WING.z[1]] });
 bathyarch.shroudedScrew(root, { ring: grey, hub: black, blade: black }, {
   x: -23.8,
   shroud: { R: 2.3, tube: 0.3 },
