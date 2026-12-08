@@ -177,7 +177,7 @@
  *   so are the middle and head plates' beams. The tail plate is drawn
  *   0.2 m wider in half-beam, 13.19 m across as cut for 12.80: the draft
  *   pass's number, kept. With the model before's the bake read the after
- *   join 27.5 % and the Chorister at 0.767, in band either way.
+ *   join 27.5 % and the Chorister barely moved, in band either way.
  * - **Slender bones, stout knees.** The model before drew its femurs on
  *   radii of 1.1 to 0.9 m, its shanks on 0.9 to 0.7 m and its hips on
  *   1.1 m, and the measure read no limb 4 m clear: 3.5 m at most. The
