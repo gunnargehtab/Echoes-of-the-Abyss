@@ -387,7 +387,8 @@ neither is decoration.
    rule below, so two navies' versions of one kind diverge rather than match.
 3. **Each kind has its own outline in its navy.** Two kinds of one navy overlap by 0.85 or
    less. The Light Scout, Corvette and Cruiser of one navy overlap by 0.75 or less. Each
-   of the three carries a plan feature the other two lack.
+   of the three carries a plan feature the other two lack. The twelve features are recorded
+   in [asset-prompts-3d.md](asset-prompts-3d.md) Block 3, one SIZE CLASS block a navy.
 4. **Value separates parts, not hue.** Where a part must read apart from its neighbour, it
    steps in value. This is Block 2b's rule 2, restated here because each navy's value rule
    below depends on it.
