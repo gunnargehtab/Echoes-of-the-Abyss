@@ -115,7 +115,7 @@
  *   ink, and they are most of this plan. No band binds a plan's value;
  *   "nearly black" is the glow table's, and three marks is what it lights.
  *   The Glider is the precedent: its block says "nearly black" too, its
- *   wings are the same membrane, and 0.63 of its plan reads over 0.1. A
+ *   wings are the same membrane, and most of its plan reads over 0.1. A
  *   darker fin would be a new material, which is not this file's to add.
  *
  * THE LIGHT. SIG 6 is the glow table's first band, "nearly black,

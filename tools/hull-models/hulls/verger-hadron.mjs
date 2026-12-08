@@ -49,7 +49,7 @@
  *   0.43, taller than the Clarion's and the Antiphon's. A first cut
  *   put four berths' volume into a hexagon as tall as it was wide, 13 m
  *   on 14, and review read it as a barrel with a cone on it (B1): neither
- *   view rewards depth, and no approved Order body stands over 0.43. So
+ *   view rewards depth, and no approved Order body stands taller for its beam. So
  *   the hold is the Chorister's framed segment at the Verger's length, and
  *   the four facets laid on a flat give the hull a vertical flank facet,
  *   5.4 m tall at the fullest station, which is where a hatch goes.

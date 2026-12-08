@@ -65,8 +65,8 @@
  *   way round is load-bearing), and the albedo never showed it: only a
  *   height probe with the rim reading *under* its floor did.
  * - **Sized to the Runner.** Each hollow opens 15.2–15.9 m long, 4.2–4.4 m
- *   across at the lip and 2.2–2.3 m deep, a little longer, wider and
- *   deeper than the Runner — so the craft that fits a
+ *   across at the lip and 2.2–2.3 m deep, a little longer and deeper
+ *   than the Runner and well wider — so the craft that fits a
  *   sheath is legible from it, its seed leaves folded along it as a bud's
  *   are. The pointed end of each hollow is forward, where a Runner's nose
  *   lies, and the scar is at the root, where its peduncle grew from the

@@ -537,7 +537,7 @@
  * every lamp, and 0.605 of the plan is at or under a linear luminance of
  * 0.1. The fan would not, and did not on main: `algae_membrane` is the
  * navy's pale skin on every hull that grows a leaf, and the Glider, at
- * SIG 8, is 0.63 pale on the same count. That is value and not light, and
+ * SIG 8, is mostly pale on the same count. That is value and not light, and
  * no lamp was added to make it.
  *
  * THE LIGHT. SIG 14 is the glow table's first band, "Nearly black;

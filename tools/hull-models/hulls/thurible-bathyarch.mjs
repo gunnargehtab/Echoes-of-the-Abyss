@@ -139,7 +139,7 @@
  *   to 42 to 26 m across. The slab's outline is a chamfered shield, 14 m
  *   across at the nose at +42 and 46 at the trailing edge at −11, where the
  *   first can emerges 12 m across: "steps down sharply", in plate.
- * - **The cans narrow by a metre a seam.** 6, 5, 4 m across,
+ * - **The cans narrow by a metre a seam.** 6, 5, 4 m of radius,
  *   narrower than the Directorate's tail. Each can's crown rivets pitch 2.4 on
  *   the first and 1.7 on the other two, so no rivet lands inside the
  *   wider cap behind it.

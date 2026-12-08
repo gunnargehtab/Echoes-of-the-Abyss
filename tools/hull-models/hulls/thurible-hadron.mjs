@@ -117,8 +117,7 @@
  *   by 1.2 wide. At its widest, x 12, the ridge stands 8 m over the axis,
  *   the keel vertex 8 under, and the beam vertices lie at z ±20.78: a beam
  *   of 41.6 m (0.40 of the length, under the Tocsin's, the navy's widest
- *   by order) on a height of 16 (0.385 of the beam; no approved
- *   Order body stands over 0.43). The section gives the shield a crown
+ *   by order) on a height of 16 (0.385 of the beam). The section gives the shield a crown
  *   ridge, two top facets falling 0.192 (10.9°) to the beam, a vertical
  *   flank facet 0.4 of the radius tall — 8 m at the widest, the face the
  *   hips and the blades root in — and two lower facets to the keel vertex.
