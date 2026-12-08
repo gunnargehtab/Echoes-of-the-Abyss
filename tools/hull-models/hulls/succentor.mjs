@@ -44,8 +44,9 @@
  * the bow, rim spines of 9 and 10 m and four limbs a side folded under
  * the deck. The law's measure read that as one waist, no reach, three
  * "limbs" to port and two to starboard, which were the rim spines, no
- * accent, and 0.853 like the Treble. The block was amended to the law
- * first and this file answers the amended block; every number below is a
+ * accent, and a plan nearer the Treble's than the 0.85 band allows. The
+ * block was amended to the law first and this file answers the amended
+ * block; every number below is a
  * shape decision, and "WHAT THE BLOCK DOES NOT SAY" lists them.
  *
  * Metre-true at 130 m along +X, the hull axis at y = 0: the starboard
@@ -159,13 +160,9 @@
  * 17 and 21 %, stern to bow, at x = −26.8, −12.9, +1.0, +14.9 and +31.6,
  * the four deck joins and the join behind the head; forked reach 12 %
  * (11.7), the map forked from x = +49.1 to +64.1; five limbs a side
- * standing 7.0 to 7.5 m clear; nearest plan the Treble at 0.80 (0.800,
- * and 0.796 since #2027 redrew that hull),
- * then the Verger (0.794), the Dredge (0.765, and 0.761 since its
- * redraw) and the Directorate
- * Harvester (0.760, and 0.700 since #2027 redrew that hull), and the
- * first plan of another navy the Consortium's
- * Harvester at 0.73 (0.733). Six things the measure asks of the shape,
+ * standing 7.0 to 7.5 m clear; nearest plan the Treble, then the Verger,
+ * and the first plan of another navy the Consortium's Harvester. The
+ * command reads each overlap live. Six things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **A part 3.9 m thick or more (3 % of the length) is read as body.**
@@ -195,12 +192,10 @@
  *   floor met the head's ridge and the aftermost's coaming met tail plate
  *   1 (`contacts.mjs`), and no ridge crosses a berth. At 13.5 m every
  *   berth stands on deck plates alone.
- * - **The nearest plan is a Directorate hull by 0.06**, 0.796 against
- *   0.733; it was 0.800 until #2027 redrew the Treble, which leaves the
- *   Verger 0.002 behind it. The Verger's nearest is this hull at 0.794,
- *   then the Treble at 0.779, and its first plan of another navy the
- *   Consortium's Harvester at 0.755: a lead of 0.039 that rests on this
- *   plan and the Treble's.
+ * - **The nearest plan is a Directorate hull**, the Treble, ahead of the
+ *   Consortium's Harvester, with the Verger close behind it. The Verger's
+ *   nearest is this hull, then the Treble, and then the Consortium's
+ *   Harvester: a lead that rests on this plan and the Treble's.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -233,8 +228,7 @@
  *   reach. This hull has no gun and no tool, so it has no claw; units.md
  *   gives it HYD 60, "the ears the office implies", and the law calls the
  *   antennae "the Listening made visible". The Lure reaches with two bare
- *   whips, 22.0 m apart where they are nearest, and the Verger with two
- *   booms 18.0 m apart, one a comb: this one with three bare whips. As cut
+ *   whips and the Verger with two booms, one a comb: this one with three bare whips. As cut
  *   the outer two are 19.4 m apart at their elbows, where they are
  *   nearest, and 30.2 m apart by their axes from the bends forward; the
  *   odd whip comes no nearer the port whip than 17.9 m.
@@ -244,7 +238,7 @@
  *   So the odd whip spreads from the long one and never runs beside it,
  *   is finer than it from the elbow (a radius of 1.1 m against 1.5), ends
  *   6 m astern of the long whip's point, and all three whips end 0.25 m
- *   across as cut where the Lure's and the Verger's end 0.5 to 0.8 m.
+ *   across as cut, finer than the Lure's and the Verger's.
  * - **Which antenna forks**: the starboard, whose first whip's point is
  *   also the bow. The block's rule for the cradles and the Precentor's
  *   for its array are both "the starboard rank one longer".
@@ -275,10 +269,9 @@
  *   at its centre and, 5.0 m ahead of it, a spine on one flank and the
  *   point of its cradle's outboard mandible on the other; the sill across
  *   that mouth lies 3.6 m ahead of the centre.
- * - **The ears** (#840). The Precentor's studded dome at seven eighths
- *   of its size — 8.52 m across on the Precentor's 9.70 as built. It was
- *   typed at four fifths of the dome that hull carried until #2066 redrew
- *   it, 0.85 of that dome's 10.00 m as built; this dome did not move —
+ * - **The ears** (#840). The Precentor's studded dome, 8.52 m across as
+ *   built and smaller than that hull's. It was typed at four fifths of the
+ *   dome that hull carried until #2066 redrew it; this dome did not move —
  *   2 m ahead of the head plate's centre, and the violet aft
  *   dome 5.5 m astern of that centre and 3.5 m to port, both where the
  *   model before had them on the plate. Dark, as the Precentor's is.

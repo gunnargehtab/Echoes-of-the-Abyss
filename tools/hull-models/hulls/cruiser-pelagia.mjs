@@ -20,7 +20,7 @@
  * four lit veins, with a keel lobe, a jaw pouch, four crests, two masts,
  * three launchers rolled out from the flanks, five membranes and a
  * peduncle — and the law's measure read its mirror at 0.849 under a band
- * of 0.85 and its nearest plan as the Directorate's Harvester at 0.72.
+ * of 0.85 and its nearest plan as the Directorate's Harvester.
  * Every number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
  * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
  * leaf's nose is on the bow at +65 and the tail whip's point on the stern
@@ -121,20 +121,17 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs cruiser` read the baked
  * map on 3 December 2026: mirror 0.95; no waist; no forked reach; one part
  * a side standing 4 m clear, 21.8 m to port and 24.7 m to starboard;
- * nearest plan the Commune's Runner at 0.66, its nearest kin; nearest
- * size class the Corvette at 0.52; the nearest of another navy's is the
- * Knights' Thurible at 0.64. The Runner is a 14 m craft and no sibling:
- * the Commune's other broad hulls are the Acolyte, the Verger and the
- * Harvester, all at 0.59. That was the reading until #2028's third
- * instalment rebuilt the Abyssal Submersible on this skeleton: it is
- * this hull's nearest plan now, at 0.80, and
+ * nearest plan the Commune's Runner, its nearest kin; nearest size class
+ * the Corvette; the nearest of another navy's is the Knights' Thurible.
+ * The Runner is a 14 m craft and no sibling: the Commune's other broad
+ * hulls are the Acolyte, the Verger and the Harvester, all further off.
+ * That was the reading until #2028's third instalment rebuilt the Abyssal
+ * Submersible on this skeleton: it is this hull's nearest plan now, and
  * hulls/abyssal-submersible-pelagia.mjs says what tells the two apart.
- * The Runner is still at 0.66. Of the other three the Verger and the
- * Harvester, rebuilt since, read 0.59, and the Acolyte, rebuilt last as
- * a seed with two pads, 0.60 (4 December 2026). The Chorister, a seed
- * with one pair of fins since the same change, reads 0.63 (0.626),
- * between the Runner and those three, and the dormant Thurible, a seed
- * with two pods since it, 0.62 (0.622). What
+ * The Chorister, a seed with one pair of fins since the same change, and
+ * the dormant Thurible, a seed with two pods since it, read between the
+ * Runner and those three (4 December 2026). The command reads each
+ * overlap live. What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 3.9 m here (3 % of the length).
  *

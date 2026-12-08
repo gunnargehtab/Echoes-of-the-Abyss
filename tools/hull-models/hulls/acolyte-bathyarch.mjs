@@ -151,7 +151,6 @@
  * The calibrated bake (tools/hull-maps/build.mjs, 4 px/m) reads raw E
  * 5.11 against the target E(10) = 0.92 and dims by ×0.180, eleven times
  * clear of the ×1/64 floor; the intake bake at 2 px/m reads raw 4.59.
- * The Directorate's reads 7.22 and ×0.129 on 6.5 m², the Verger's ×0.110.
  * 133 parts, 2,408 triangles; the file spans x −29 .. 29, y −6.8 .. 5.7,
  * z −17.9 .. 17.9.
  *

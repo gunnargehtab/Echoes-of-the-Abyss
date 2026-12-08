@@ -26,7 +26,7 @@
  * section of 0.55 by 1.5 — 46 m long from the transom to the throat floor,
  * 8.9 m in beam and 3.3 m tall at its fullest station, x 6, which is 6.5 m
  * abaft the throat: "widest just abaft the fork". Its beam-to-length is
- * 0.137 against the Clarion's 0.121 and the Antiphon's 0.144. It keeps 4.9 m
+ * 0.137, between the Clarion's and the Antiphon's. It keeps 4.9 m
  * of beam to the stern and ends square (`transom`), where every other Order
  * hull draws to a point buried in its drive: "a flat transom", and the one
  * that says so is the block. The drive prism sits in the transom's upper

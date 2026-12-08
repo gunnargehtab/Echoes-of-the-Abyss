@@ -82,9 +82,9 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette` read the baked
  * map on 3 December 2026: mirror 0.94; no waist; no forked reach; one part
  * a side standing 4 m clear, 9.5 m to port and 10.8 m to starboard;
- * nearest plan the Commune's Blight at 0.70, its nearest kin; nearest
- * size class the Cruiser at 0.52, the Light Scout at 0.51; the nearest of
- * another navy's is the Consortium's Chorister at 0.67. What the measure
+ * nearest plan the Commune's Blight, its nearest kin; nearest size class
+ * the Cruiser, then the Light Scout; the nearest of another navy's is the
+ * Consortium's Chorister. The command reads each overlap live. What the measure
  * asks of the shape is in pelagia.mjs, over the builders: a stalk under
  * 2.4 m here (3 % of the length), long enough to stand the blade clear of
  * the flank — at 1.9 m by 22 % of the leaf it does, and a shorter or
@@ -93,11 +93,11 @@
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
- * - **"Compact" is the fins.** The pectorals are 26 % of the length where
- *   the Light Scout's are 44 %, two and a half times as long as they are
- *   wide where the Scout's are four and a half, and the plan is 0.43 of
- *   the length across. The body is 14.5 m of that, fuller than the Light
- *   Scout's: 0.18 of the length where the Scout's is 0.12.
+ * - **"Compact" is the fins.** The pectorals are 26 % of the length, far
+ *   shorter than the Light Scout's, and two and a half times as long as
+ *   they are wide, stubbier than the Scout's; the plan is 0.43 of the
+ *   length across. The body is 14.5 m of that, 0.18 of the length, fuller
+ *   than the Light Scout's.
  * - **"Aggressive" is the back.** The hardpoints went from the flanks,
  *   where three launchers and eleven seeds were a row of bumps in the
  *   outline, onto the back, and stand over it: sheaths 10 to 13 % of the

@@ -19,8 +19,8 @@
  *
  * The body is the rung's blade — a four-facet spar laid flat, the Cantus's
  * section of 0.55 by 1.6 — and it is a spar: 96 m long, 15.8 m in beam and
- * 5.4 m tall at its fullest station, a beam-to-length of 0.144 against the
- * Clarion's 0.121 (10.85 m on 90, metre-true). Everything wider than that is
+ * 5.4 m tall at its fullest station, a beam-to-length of 0.144, broader than
+ * the Clarion's. Everything wider than that is
  * a planar surface, which is the module's rule for this navy, and there are
  * two of them:
  *

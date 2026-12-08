@@ -92,8 +92,8 @@
  * last: the block's own order. The intake bake at 100 m reads raw E 11.20
  * against the target E(14) = 1.22 and dims by ×0.110 — inside the ×1/64 ..
  * ×64 window and seven times clear of the floor; the hull's plan is 24 m
- * across where the Directorate's is 44, and E is per pixel of plan, so the
- * same lit area reads nearly twice as bright here. 146 parts, 3,894
+ * across, far narrower than the Directorate's, and E is per pixel of plan,
+ * so the same lit area reads brighter here. 146 parts, 3,894
  * triangles; the file spans x −50 .. 50, y −11.8 .. 13.5, z −12 .. 12.
  *
  * The sweep (contacts.mjs) reads 200 pairs and every one a mount: each
