@@ -130,10 +130,13 @@
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
  * - **The fan is a rack of boards, not a spread.** The block's five
- *   plates open wide about a telson. Splayed vanes are a forked reach in
- *   plan and their roots a waist, both the Directorate's. Here the five
- *   lie parallel on one beam, and "two a side about a telson" is kept by
- *   count.
+ *   plates open wide about a telson. This file drew them so, five vanes
+ *   splayed from one joint, and `plans.mjs` read its plan at a fill of
+ *   0.53 under the Consortium's floor of 0.65, with one notch 73 % deep:
+ *   the water between splayed vanes is plan the bounding rectangle counts
+ *   empty. Here the five lie parallel on one beam, square to it, which is
+ *   the second rule's straight runs and square corners, and "two a side
+ *   about a telson" is kept by count.
  * - **"Widest at the stern" is the fan's 27 m** against the hull's 18.9 m
  *   over its frames, from 0.045 to 0.29 of the length off the stern.
  * - **The fan rides 4 m over the axis.** So the screw turns under it and

@@ -29,7 +29,7 @@
  * Metre-true at 58 m along +X, the hull axis at y = 0: the ram's point is
  * the bow at +29 and the screw hub's point the stern at −29, 23.8 m
  * across the pads, and 22.8 m from the hydrophones' faces to the sail's
- * cap. 117 parts, 2,188 triangles, five materials: `hull_black`,
+ * cap. 118 parts, 2,200 triangles, five materials: `hull_black`,
  * `oxide_rust`, `iron_grey`, `hazard_amber` and `amber_lamp`. No accent is
  * named: the hull and its four pads are drawn to both sides, port at −z
  * (#642). What differs side to side is inside the outline: the jacks'
@@ -64,16 +64,20 @@
  *   black hull showing in the 2 m between two of them. The fore and after
  *   ones are oxide plate and the middle one, the longest, is the newest
  *   grey.
- * - **The walk and the sail**: `deck_walk`, 34 m of black plate 2.4 m
- *   wide on the crown. The sail stands through it on the fore tergite:
- *   6.5 m long and 2.8 m wide, its black wall 5.6 m from a foot let 0.3 m
- *   into the hull, its two fore corners chamfered 1.0 m, under a grey
- *   cap.
+ * - **The walk and the sail**: two runs of black plate 2.4 m wide on the
+ *   crown, `deck_walk` from x = +6.5 to +20.5 and `deck_walk_aft` from
+ *   −13.5 to −0.5, their tops 0.55 m over the sheaths' crown. The sail
+ *   stands through the fore run on the fore tergite: 6.5 m long and 2.8 m
+ *   wide, its black wall 5.6 m from a foot let 0.3 m into the hull, its
+ *   two fore corners chamfered 1.0 m, under a grey cap.
  * - **The listening dome**, `listening_dome` on its skirt
- *   (`pressureDome`): a black dome 6 m across at x = +3 on the middle
- *   tergite, pressed to 0.45 of its radius, its crown 2.0 m over the
- *   sheath's, in an oxide skirt that stands 0.65 m out of the crown plate.
- *   The walk runs under it.
+ *   (`pressureDome`): a black dome 6 m across at x = +3, pressed to 0.45
+ *   of its radius and sunk into the middle tergite. Its rim, the oxide
+ *   skirt's top, lies 0.45 m under the sheath's crown plate, so the dome
+ *   leaves the plate 5.7 m across and its crown stands 0.9 m over the
+ *   sheath's, 0.35 m over the walk's top. The skirt is under the plate on
+ *   the crown and shows 0.17 m at the shoulders, where the sheath falls
+ *   away. The walk stops 0.5 m short of the skirt fore and aft.
  * - **The array** (`plantedJacks`): six hydrophone jacks planted through
  *   the four pads, 9.9 m off the keel. `leg_s0` and `leg_s1` stand on the
  *   starboard fore pad at x = +17.5 and +10.5 and `leg_s2` on its after
@@ -141,6 +145,10 @@
  *   sheaths by 4.15 m.
  * - **The dome is black in an oxide skirt and carries no lamp.** The
  *   block lights the knees and nothing else.
+ * - **"Sunk low" is a rim 0.45 m under the plate.** The cap that is left
+ *   stands 0.9 m over the sheath, where the dome as first built stood
+ *   2.0 m over it on a skirt 0.65 m out of the plate. The walk is broken
+ *   for it, since a walk laid through would stand out of the cap.
  * - **No fork and no great ear.** The fore pair planted ahead of the head
  *   is the Directorate's forked reach, and one hydrophone larger than its
  *   partner would break the mirror for no job.
@@ -230,9 +238,14 @@ bathyarch.plantedJacks(root, { house: black, collar: rust, ram: rust, foot: blac
 });
 
 // The walk on the crown, and the sail through it on the fore tergite.
-const WALK = { from: -13.5, to: 20.5, w: 2.4, t: 0.6 };
+// It is two runs, broken 0.5 m either side of the dome's well.
+const DOME = { x: 3, r: 3.0, squash: 0.45, sunk: 0.45, skirt: 1.6 };
+const WALK = { fore: [DOME.x + DOME.r + 0.5, 20.5], aft: [-13.5, DOME.x - DOME.r - 0.5], w: 2.4, t: 0.6 };
 const WALK_TOP = CROWN + SHEATH.proud - 0.05 + WALK.t;
-add(root, 'deck_walk', box(WALK.to - WALK.from, WALK.t, WALK.w), black, [(WALK.from + WALK.to) / 2, WALK_TOP - WALK.t / 2, 0]);
+const WALKS = ['deck_walk', 'deck_walk_aft'];
+[WALK.fore, WALK.aft].forEach(([from, to], i) =>
+  add(root, WALKS[i], box(to - from, WALK.t, WALK.w), black, [(from + to) / 2, WALK_TOP - WALK.t / 2, 0])
+);
 bathyarch.sail(root, { wall: black, cap: grey }, {
   x: [12.5, 19],
   foot: CROWN - 0.3,
@@ -242,13 +255,15 @@ bathyarch.sail(root, { wall: black, cap: grey }, {
   cap: { t: 0.4, over: 0.2 },
 });
 
-// "A listening dome sunk low into the middle tergite."
+// "A listening dome sunk low into the middle tergite": its rim, the skirt's
+// top, lies `sunk` under the sheath's crown plate, so only the cap stands
+// out of the plate and the skirt shows where the shoulders fall away.
 bathyarch.pressureDome(root, { dome: black, skirt: rust }, {
   name: 'listening_dome',
-  at: [3, CROWN + 0.9, 0],
-  r: 3.0,
-  squash: 0.45,
-  skirt: { h: 1.6 },
+  at: [DOME.x, CROWN + SHEATH.proud - DOME.sunk, 0],
+  r: DOME.r,
+  squash: DOME.squash,
+  skirt: { h: DOME.skirt },
   cut,
 });
 add(root, 'stack', box(1.2, 3.2, 1.2), black, [-12, 8.2, 3.0]);
@@ -294,7 +309,7 @@ bathyarch.deckRivets(root, black, { on: 'aft_pad_p', name: 'pad_rivet', size: [0
 
 // The walk's own: two dogged hatches, two plates and three seams.
 bathyarch.deckHatches(root, { hatch: rust, wheel: grey }, {
-  on: 'deck_walk',
+  on: WALKS,
   r: 0.8,
   h: 0.3,
   wheel: { R: 0.45, t: 0.08 },
@@ -305,14 +320,14 @@ bathyarch.deckHatches(root, { hatch: rust, wheel: grey }, {
   cut,
 });
 bathyarch.deckPlates(root, { rust, grey }, {
-  on: 'deck_walk',
+  on: WALKS,
   t: 0.2,
   plates: [
     ['walk_plate_0', 'rust', [1.8, 1.5], [-7, 0.2]],
     ['walk_plate_1', 'grey', [1.6, 1.4], [-2.5, -0.2]],
   ],
 });
-bathyarch.plateSeams(root, rust, { on: 'deck_walk', name: 'walk_seam', stations: [-12.4, -4.6, 10.8], length: 2.2, w: 0.3, h: 0.15 });
+bathyarch.plateSeams(root, rust, { on: WALKS, name: 'walk_seam', stations: [-12.4, -4.6, 10.8], length: 2.2, w: 0.3, h: 0.15 });
 
 // "Nearly black": six lamps, one on each jack house, and the hull's whole
 // light. No lit house answers another across the keel.

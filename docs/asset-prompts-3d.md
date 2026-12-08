@@ -1510,7 +1510,8 @@ that law in #2066 — the hips paired across the keel, the fore pair planted ahe
 head as the fork, the great ear, the waists and the light on every other knee are that
 navy's rule. #2029 redrew the Consortium's to its own: one black pressure hull 15 m across on
 a 58 m length, which is the squat, with a sail, the three tergites as three sheaths of plate
-round it and the dome sunk in the middle one. The array is four jack pads, one on each flank
+round it and the dome sunk in the middle one, its rim 0.45 m under the crown plate and its cap
+0.9 m over it. The array is four jack pads, one on each flank
 fore and aft, each 13.5 m long and 4.15 m clear of the sheaths it lies beside, with six
 hydrophone jacks planted through them: a house on the pad's top, a ram down through it and a
 hydrophone drum face down 2.2 m under the hull's belly. A side's three jacks stand two on one
@@ -1809,9 +1810,11 @@ figure). #2029 redrew the Consortium's to its own: one black pressure hull 18 m 
 sail, the three tergites as three sheaths of oxide plate round its forward body and the
 abdomen's four plates as four ring frames down its after body. The fan is five flat boards
 racked side by side on one beam across the stern cone, the telson on the keel line and two a
-side, 27 m across and 4.05 m clear of the widest ring on the hull, a frame; they lie parallel
-and step in length, since vanes splayed from one joint are a forked reach in plan. The screw
-turns under the boards. It keeps the rostrum as a ram, the ribbed keel, the file as a toothed
+side, 27 m across and 4.05 m clear of the widest ring on the hull, a frame; they lie parallel,
+square to the beam, and step in length. The file it replaced splayed five vanes from one joint
+and read a fill of 0.53 under the Consortium's floor of 0.65, with one notch 73 % deep
+(`tools/hull-models/plans.mjs`); boards racked on a beam are that navy's straight runs and
+square corners. The screw turns under the boards. It keeps the rostrum as a ram, the ribbed keel, the file as a toothed
 rack on the after body's crown, the bladder as a black dome on a grey plate, and the plectrum
 as one girder crane on the port flank, its knee 2.4 m outboard of the drum, the hull's one
 part with no partner. It builds no antennae, eyes, limbs or spines

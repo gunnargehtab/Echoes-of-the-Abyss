@@ -113,12 +113,14 @@
  * eight lamps, by the names the file carried before the redraw. The four
  * rims, `hatch_s0_rim`, `hatch_p1_rim`, `hatch_s2_rim` and
  * `hatch_p3_rim`, lie 0.6 m under the axis and face up. `dome_crown` is
- * the boss, a disc 2.4 m across 13.9 m over the axis. `port_a` lies on
+ * the boss, a disc 2.4 m across 13.7 m over the axis. `port_a` lies on
  * the third bay plate's starboard shoulder at x = −8 and `port_b` on the
  * second's port shoulder at +5.5, each 4.9 m off the keel line, and
  * `bow_lamp` on the head's crown at +43.6. No lamp answers another
  * across the keel. The four doors are built unlit: the block lights them
- * with the bays occupied, a band the model at rest does not wear. Each
+ * with the bays occupied, a band the model at rest does not wear. The
+ * boss is let 0.05 m into the dome's top and 0.14 m into the four ribs
+ * where they cross under it, and meets those five parts. Every other
  * lamp meets only the part it lies on (`contacts.mjs`). The bake read
  * raw E 10.71 and calibrated it to 1.21 against a target of 1.22, a gain
  * of ×0.114.
@@ -297,7 +299,7 @@ bathyarch.listeningTurret(root, { grey, black, rust, lampM }, {
   squash: 0.6,
   ribs: { count: 4, t: 0.35 },
   rivets: { size: [0.6, 0.4, 0.6], below: 0.5, sink: 0.1 },
-  crown: { r: 1.2, h: 0.4, sink: -0.15 },
+  crown: { r: 1.2, h: 0.4, sink: 0.05 },
   cut,
 });
 
