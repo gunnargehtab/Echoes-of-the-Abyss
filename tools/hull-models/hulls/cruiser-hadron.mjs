@@ -1,260 +1,293 @@
 /**
  * The Cruiser, the Order's — 130 m (docs/units.md; the Cruiser block of
- * docs/asset-prompts-3d.md Block 3, read with the Hadron FACTION block).
+ * docs/asset-prompts-3d.md Block 3, read with the Hadron FACTION block,
+ * the Knights' SIZE CLASS block and docs/factions.md "Silhouette law").
  *
  * "Heavy fleet anchor and command vessel (SIG 55 sustained with systems
  * live). Large layered hull, prominent sensor arrays and fixed hydrophone
  * masts; sustained glow from vents, sensor arrays and lit ports — this is a
- * loud ship and it looks it" — said the Order's way: "precise bilateral
- * symmetry; blade-like, crystalline silhouettes". The Corvette's blades at
- * 130 m: a fore blade and an aft blade of shadow indigo, four-sided prisms
- * drawn to a point each way, edged in pale alloy, the bow's point capped in
- * alloy; a lit crystal spine the length of the back and a second under the
- * keel; five pairs of armour plates along the shoulders, rolled outboard,
- * and four ribs across the spine between them, which are the layers; eight
- * lit facet panels down the flanks, four a side, which are the lit ports;
- * two hydrophone masts, a pylon each side of the spine carrying a fork of
- * two arms with a lit crystal standing in each and a bridge between; the
- * citadel forward in its frame; a guard wing each side swept out and aft to
- * a point, edged, with a lateral fin astern of it; a dorsal and a ventral
- * fin; and the drive prism, lit, in its square collar.
+ * loud ship and it looks it" — said the Order's way: "in plan, mirrored
+ * about the keel and drawn in straight edges; pale alloy is the body and
+ * the crystal its accent; every hull carries an instrument (a fork, a
+ * horn, a ring or a bar) beside its blade."
  *
- * A port of the approved export (docs/concept-art/models/cruiser-hadron.glb
- * at 3e15409), part for part in its order, every number the export's own.
- * Every part is `factions/hadron.mjs`'s `prism` — sixteen of them — or a
- * kit box; every pair goes through `flanks`, `_p` first at the export's +x,
- * which is how the file writes them and where -z is port once the file is
- * turned onto its length (#642): the armour and the panels a pair at a
- * time, the masts a whole side at a time, and each guard wing with its edge
- * and its lateral fin. Nothing here is a shape decision; where the export
- * is odd the script is odd with it:
+ * Built, not ported (#2032, off #2023). Until then this file was a port of
+ * the approved export — an indigo blade edged in alloy, a guard wing each
+ * side, four fins, five pairs of armour plates and two forked masts — and
+ * the law's measure read it 0.83 like the Corvette under a band of 0.75.
+ * Every number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
+ * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
+ * hull's point is on the bow at +65 and the drive prism's on the stern at
+ * −65, 44.0 m across the ring and 17.0 m from the keel blade's foot to the
+ * masts' finials. 40 parts, 664 triangles, five materials: `pale_alloy`,
+ * `shadow_indigo`, `resonance_crystal`, `crystal_seam` at 4.5 and
+ * `crystal_panel_glow` at 3.2, the two strengths the export burned at
+ * (#649, #891). No accent: the Knights' symmetry is the one nothing
+ * breaks, and every pair below is the kit's `bothSides`, starboard first,
+ * port at −z (#642).
  *
- * - The lamps: the core glow at 4.5 on the two spines, the four fork
- *   crystals and the drive, and a panel glow at 3.2 on the eight facet
- *   panels. The export drew both on the crystal-glow token as their base,
- *   under names of its own (`crystal_core_glow`, `crystal_panel_glow`);
- *   since #891 the core glow is `crystal_seam`, the hulls' lamp — its
- *   0.3 roughness went to the seam's 0.4 on those seven parts, the one
- *   move the recolour keeps — and the panel glow keeps its name for its
- *   own light at its 0.3, both on the seam's near-black base (the module's
- *   `crystalSeam` and `crystalPanelGlow`).
- *   The drive prism is a lamp — the one Z-long Order drive that is.
- * - The guard wings and their edges are struts between two points in the
- *   export's frame — the wing from (3.5, 8, -44) at the blade to (19, 9.4,
- *   -54) at its tip, the edge from (9, 8.6, -47.5) to (20, 9.5, -55) — so
- *   each is a prism born standing on y (`upright`), its length the distance
- *   between the two, its thick end at the hull and its point outboard and
- *   aft, its node the file's matrix decomposed to a three-axis Euler and
- *   written to seven places (at 9.2 units from the node, parts.mjs's fifth
- *   place is a tenth of a millimetre at the tip).
- * - The drive prism's node carries a reflection — a scale of -1 in x beside
- *   a half turn and three eighths — and is written as the file decomposes
- *   it, not as the rotation it is equivalent to (#588 review, F1).
- * - The three stern fins are pitched and yawed each its own amount — the
- *   dorsal 0.42, the ventral 0.46, the laterals 0.4 — where the Corvette's
- *   are all 0.45 and 0.5. The file's.
+ * THE PLAN FEATURE THE OTHER TWO LACK (docs/factions.md, rule 3; the
+ * Knights' SIZE CLASS block): the ring — "one crystal ring about the
+ * blade, carried clear of it on spokes, with open water between ring and
+ * blade in every quarter". Measured off the model:
  *
- * LIGHT (#890). One lamp is hidden from above and stays where it is — the
- * one residual audit line on this hull, and the audit names it on every
- * build:
- * - `crystal_spine_ventral`, the run under the keel, shows nothing from
- *   above. The block's resting clause lights fixtures — "vents, sensor
- *   arrays and lit ports" — not places, and the ventral spine is the dorsal
- *   spine's fixture carried under the keel; a keel run can be put on no
- *   upward face, so it stays lit in the seam where it is (#890 review:
- *   a lamp the block lights at rest is never clad to quiet the audit). It
- *   is the conn view's light: 67 m² from either beam and 89 m² from below,
- *   by glb.mjs `topDown` with the parts turned onto each axis — a turn
- *   onto the starboard beam can read 48 m², the same 0.93 m face falling a
- *   0.25 m raster row short on that phase.
+ * - `crystal_ring` is one twelve-sided band of resonance crystal lying
+ *   flat about a vertical axis on the keel at x = +24, 24 m ahead of
+ *   amidships. It is 44.0 m across its flats, from x = +2.0 to +46.0 and
+ *   22.0 m either side of the keel, with a flat across the keel ahead and
+ *   astern and one facing each beam.
+ * - The band is 4.44 m across each flat in plan and 4.60 m at a corner,
+ *   1.4 m deep, a ridge on its crown. The baked map reads it 4.5 m at
+ *   4 px/m.
+ * - It rides clear of the hull. Its underside is 2.70 m over the axis; the
+ *   hull's ridge is 2.14 m where the band crosses it astern and 0.75 m
+ *   where it crosses ahead, so the band's middle line stands 0.56 m and
+ *   1.95 m over the hull, its nearest edge 0.485 m and 1.88 m, and it
+ *   touches the hull nowhere.
+ * - What carries it: `ring_spoke_s` and `ring_spoke_p`, an alloy spoke on
+ *   each beam at x = +24, from inside the hull's flank 2.2 m off the keel
+ *   to 0.9 m inside the band's inner flat, 3.0 m across at the hull and
+ *   2.0 m at the ring; and `ring_post_fore` and `ring_post_aft`, an alloy
+ *   post 1.8 m across on the keel under each crossing, at x = +43.8 and
+ *   +4.2, hidden under the band from above.
+ * - The water. The hull is 9.46 m in beam at the spokes and the band's
+ *   inner flat is 17.58 m off the keel, so each spoke crosses 12.85 m of
+ *   open water. The two spokes and the hull's two crossings quarter it:
+ *   on the baked map each after quarter holds a circle 10.3 m across and
+ *   each forward one 11.4 m. Between ring and hull it is 4 m wide or more
+ *   from x = +9.7 to +40.3. Astern it closes to nothing against the
+ *   hull's chine at +7.5, where the band crosses; ahead it ends on the
+ *   band's inner flat at +41.6, still 2.0 m wide on each side of the
+ *   hull. The block does not count either corner, where the band meets
+ *   the blade, though the forward one does not close to a point (the
+ *   owner, 8 December 2026, #2032).
+ * - Neither of the other two carries it: no part of the Light Scout or
+ *   the Corvette closes round water.
  *
- * THE SCALE is the one hulls/light-scout-pelagia.mjs states for all six
- * shared kinds: drawn along Z, 140.00 units long from the drive prism's
- * base to the bow cap's point, hull axis at y = 8; built here metre-true at
- * 130 m along +X, centred on its length, the axis at y = 0. No part's box
- * overhangs either end — the pitched fins stop 8 units short of the drive —
- * so `DRAWN` is the vertex extent. Every number below is the export's,
- * through kit.mjs `drawn`.
+ * WHAT IT IS, from the bow:
+ *
+ * - **The hull**, `hull_fore` and `hull_aft` (`kiteBlade`): two four-sided
+ *   prisms on their corners, base to base. A true point on the bow;
+ *   widest 26 m abaft amidships, 21.0 m in beam and 6.4 m deep; drawn in
+ *   to 8.0 m at x = −57.5. Pale alloy, a ridge on the crown and a knife
+ *   edge at each chine.
+ * - **The ring**, above, with `ring_thread`: a lit band 0.58 m across
+ *   riding the ring's ridge all the way round.
+ * - **The citadel**, a shadow-indigo prism at the ring's hub from x = +17
+ *   to +31, 6.0 m across at its after end, where it stands 1.40 m over
+ *   the ridge, and drawn in to 1.2 m forward.
+ * - **Two fixed hydrophone masts** (`hydrophoneMasts`), `mast_s` and
+ *   `mast_p`: upright four-sided alloy spars at x = +18, 4.0 m either side
+ *   of the keel, 1.4 m across at the foot and 10.2 m tall, inside the ring
+ *   and abaft its spokes. Each carries a lit crystal finial,
+ *   `mast_finial_*`, whose head at 11.74 m over the axis is the highest
+ *   point on the model and 7.6 m over the ring's crown.
+ * - **Three courses of armour a flank** (`armourCourses`), the layers:
+ *   alloy plates 0.5 m thick, 12 by 4.4 m at x = −15, 11 by 4.2 m at −33
+ *   and 8 by 2.6 m at −47, each on a shadow-indigo bed 0.5 m wider all
+ *   round and laid on the facet under it.
+ * - **Eight lit ports**, four a flank (`rimMarkPairs`): `port_0_*` to
+ *   `port_3_*`, 5 by 1 m, at x = −33, −15, 0 and +14, each laid on the
+ *   flank's facet 7.3, 7.2, 5.4 and 3.8 m off the keel. The after two
+ *   lie outboard of the armour and the forward one inside the ring.
+ * - **The crystal spine**, lit, in three runs on the hull's ridge:
+ *   `crystal_spine_aft` from x = −41 to −27 and `crystal_spine_mid` from
+ *   −25 to +1, each 1.0 m wide, and `crystal_spine_bow` from +47 to +60,
+ *   0.6 m wide, ahead of the ring.
+ * - **The fin and the keel blade**, 0.6 m plates on the centreline
+ *   (`finAndKeel`): the fin over x = −54 to −44, its head 7.2 m over the
+ *   axis; the keel blade under x = −35 to +5, its foot 5.3 m under. Each
+ *   is a line on the keel from above.
+ * - **The drive**: `drive_collar`, a square alloy collar 8.8 m across
+ *   that closes the hull from x = −57.5 to −60.1, and `drive_prism`, lit,
+ *   6.8 m across at the collar and drawn to a point on the stern.
+ *
+ * LIGHT. SIG 55 is the band "36 and over, sustained glow and brighter"
+ * and the block's clause is "sustained glow from vents, sensor arrays and
+ * lit ports", so fifteen parts are lamps. On `crystal_seam`: the vent,
+ * `drive_prism`; the sensor arrays, `ring_thread` and the two mast
+ * finials; and the three runs of the spine. On `crystal_panel_glow`: the
+ * eight ports. Every one shows from above. `node tools/hull-maps/build.mjs
+ * cruiser-hadron` on 8 December 2026: raw E 87.51, calibrated 22.90
+ * against a target of 22.88, gain ×0.261, and no line from the light
+ * audit. The export's lit run under the keel, the one lamp the audit named
+ * on every build (#890), is not drawn.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs cruiser-hadron` read the
+ * baked map on 8 December 2026: mirror 0.99; fill 0.35; one waist of
+ * 30 %, the hull between its shoulder and the ring; no forked reach;
+ * nearest plan the Corvette at 0.66 (0.663), its nearest kin and its
+ * nearest size class; the Light Scout at 0.49; the nearest of another
+ * navy's is the Consortium's Corvette at 0.60.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **The body is pale alloy.** The export's hull was shadow indigo under
+ *   an alloy edge; the law's value rule makes alloy the body and the
+ *   lightest thing in the plan. The indigo is the citadel and the joint
+ *   round each armour plate.
+ * - **The hull is 21.0 m in beam on 130 m, 0.162 of the length.** The
+ *   owner's decision on 8 December 2026 (#2032): the heavy hull is no
+ *   slimmer for its length than the Corvette, 12.8 m on 80 m and 0.160.
+ *   It was built first at 19.0 m, 0.146, and read slimmer for its length
+ *   than the Corvette. It is no wider because 25 m and 28 m, all else as
+ *   built, read nearest the Consortium's Corvette at 0.68 and 0.70,
+ *   another navy's, which rule 2 refuses. "Large" is answered by the
+ *   length, the armour and a ring 44 m across, more than twice the beam.
+ * - **The ring is forward, on x = +24**, about the citadel and the masts:
+ *   it is the command hull's instrument and it stands where the hull
+ *   commands from. Its radius, 20.5 m to the band's middle line, is what
+ *   leaves 12.85 m of water at each spoke.
+ * - **The ring rides over the hull** and does not pass through it, so the
+ *   band is whole from above and reads as one part. That is what the two
+ *   posts are for; the block allows a post under the band where it
+ *   crosses the blade (the owner, 8 December 2026, #2032).
+ * - **Two spokes, athwartships.** With the hull they quarter the water,
+ *   which is the block's "every quarter". From above they are a cross
+ *   inside the ring: each is 3.0 m across and under, a metre short of the
+ *   block's 4 m, and ends on the ring, so it is no bar.
+ * - **Twelve sides** is the rule's count for the ring's radius (`cut`,
+ *   #919), and "a round only as the crystal ring" is drawn as the rule
+ *   draws every round of this navy's.
+ * - **The masts are single upright spars.** The export's each carried a
+ *   fork of two arms, and the fork is the Corvette's.
+ * - **Three courses of armour, not five pairs**, and no ribs across the
+ *   spine: each course is a pale plate inside a dark joint, so the layers
+ *   read in value from above.
+ * - **What went.** The guard wings, the two lateral fins, the ventral
+ *   fin, the bow's alloy cap, the citadel's frame, the alloy edge prisms
+ *   and the lit run under the keel.
  */
-import { THREE, box, part, drawn, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, add, box, metreTrue, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
 
 const L = 130;
-const DRAWN = 140;
-const DATUM = 8;
+const BOW = L / 2;
+const STERN = -L / 2;
 
 const shadow = hadron.ink.shadowIndigo();
 const alloy = hadron.ink.paleAlloy();
+const crystal = hadron.ink.resonanceCrystal();
+// The lamps at the strengths the approved export burned at (#649, #891):
+// 4.5 on the seam, 3.2 on the ports. The bake caps a lamp at 1 and
+// calibrates the map, so both figures are the conn view's alone.
 const core = hadron.ink.crystalSeam(4.5);
 const panel = hadron.ink.crystalPanelGlow(3.2);
 
 const root = new THREE.Group();
 root.name = 'hadron_cruiser';
-const bar = (name, mat, size, placement) => part(root, name, box(...size), mat, placement);
 
-// The blades: a fore blade drawn to a point at the bow and an aft one drawn
-// nearly to a point at the stern, each pressed to 0.78 of its height and
-// 2.1 times its width, and each edged in a wider, flatter prism of alloy
-// three tenths of a unit longer than itself.
-hadron.prism(root, shadow, {
-  name: 'hull_fore',
-  fore: 0.15,
-  aft: 7.2,
-  length: 62,
-  ...drawn([0, 8, 35], [0, 0, 0], [2.1, 0.78, 1]),
+// The hull: a long blade, 21 m in beam on 130 m, widest 26 m abaft amidships.
+const hull = hadron.kiteBlade(root, alloy, {
+  name: 'hull',
+  bow: BOW,
+  shoulder: { x: -26, half: 10.5, height: 3.2 },
+  stern: { x: -57.5, half: 4 },
 });
-hadron.prism(root, alloy, {
-  name: 'hull_fore_edge',
-  fore: 0.12,
-  aft: 7.35,
-  length: 62.3,
-  ...drawn([0, 8, 35], [0, 0, 0], [2.28, 0.17, 1]),
-});
-hadron.prism(root, shadow, {
-  name: 'hull_aft',
-  fore: 7.2,
-  aft: 1.6,
-  length: 68,
-  ...drawn([0, 8, -30], [0, 0, 0], [2.1, 0.78, 1]),
-});
-hadron.prism(root, alloy, {
-  name: 'hull_aft_edge',
-  fore: 7.35,
-  aft: 1.45,
-  length: 68.3,
-  ...drawn([0, 8, -30], [0, 0, 0], [2.28, 0.17, 1]),
-});
+const ON = ['hull_fore', 'hull_aft'];
 
-// The spines: a lit crystal run the length of the back, and a second under
-// the keel, where nothing from above can see it (see LIGHT).
-bar('crystal_spine', core, [1.6, 1.4, 124], drawn([0, 12.15, 1]));
-bar('crystal_spine_ventral', core, [1.3, 1, 96], drawn([0, 3.6, -6]));
-
-// The layers: five pairs of armour plates along the shoulders, each its own
-// size and station, rolled 0.14 outboard, `_p` then `_s` a pair at a time;
-// then four ribs across the spine between them.
-[
-  [3.9, 22, [5.2, 1.6, 14]],
-  [4.3, 6, [6, 1.6, 12]],
-  [4.3, -10, [6, 1.6, 12]],
-  [3.9, -26, [5.2, 1.6, 12]],
-  [3.4, -40, [4.2, 1.6, 10]],
-].forEach(([x, z, size], i) =>
-  hadron.flanks((tag, sgn) =>
-    bar(`armor_${i}_${tag}`, alloy, size, hadron.flank(sgn, [x, 12, z], [0, 0, 0.14]))
-  )
-);
-[14.5, -2, -18, -33.5].forEach((z, i) =>
-  bar(`rib_${i}`, shadow, [7.5, 0.9, 2.2], drawn([0, 12.7, z]))
+// The layers: three courses of armour a flank, pale plate on an indigo bed.
+hadron.armourCourses(
+  root,
+  { alloy, shadow },
+  {
+    on: ON,
+    t: 0.5,
+    bed: { margin: 0.5, t: 0.4 },
+    plates: [
+      { x: -15, z: 3.9, size: [12, 4.4] },
+      { x: -33, z: 3.8, size: [11, 4.2] },
+      { x: -47, z: 2.9, size: [8, 2.6] },
+    ],
+  }
 );
 
-// The lit ports: four facet panels down each flank, the middle two the
-// larger, each rolled 0.42 outboard and yawed 0.06 to lie along the blade's
-// taper, `_p` then `_s` a pair at a time.
-[
-  [9.17, 26, [0.5, 3.4, 7]],
-  [10.16, 8, [0.5, 4.2, 9]],
-  [9.94, -12, [0.5, 4.2, 9]],
-  [8.84, -32, [0.5, 3.4, 7]],
-].forEach(([x, z, size], i) =>
-  hadron.flanks((tag, sgn) =>
-    bar(`facet_panel_${i}_${tag}`, panel, size, hadron.flank(sgn, [x, 7.6, z], [0, -0.06, 0.42]))
-  )
+// The ring (THE PLAN FEATURE, the header).
+const RING = { x: 24, y: 3.4, r: 20.5, band: 4.6, height: 1.4 };
+const FLAT = Math.cos(Math.PI / 12);
+hadron.crystalRing(
+  root,
+  { crystal, alloy, seam: core },
+  {
+    ...RING,
+    thread: { width: 0.6, height: 0.3 },
+    spoke: { r: [1.5, 1.0], press: 0.7, from: [0.5, 2.4], into: 0.8 },
+    post: {
+      r: 0.9,
+      fore: hull.crown(RING.x + RING.r * FLAT) - 0.5,
+      aft: hull.crown(RING.x - RING.r * FLAT) - 0.5,
+    },
+  }
 );
 
-// The hydrophone masts: a pylon each side of the spine — base and stem — a
-// fork of two arms fore and aft, a lit crystal standing in each, and the
-// bridge between the arms; the seven of a side before the other side.
-hadron.flanks((tag, sgn) => {
-  bar(`pylon_base_${tag}`, alloy, [2.4, 3.4, 4.6], hadron.flank(sgn, [5.6, 13.6, 2]));
-  bar(`pylon_stem_${tag}`, shadow, [1.4, 4.2, 2.2], hadron.flank(sgn, [5.6, 17.2, 2]));
-  bar(`fork_arm_f_${tag}`, alloy, [1, 7.5, 1], hadron.flank(sgn, [5.6, 22.6, 3.6]));
-  bar(`fork_arm_a_${tag}`, alloy, [1, 7.5, 1], hadron.flank(sgn, [5.6, 22.6, 0.4]));
-  bar(`fork_crystal_f_${tag}`, core, [0.55, 6, 0.55], hadron.flank(sgn, [5.6, 23.2, 2.75]));
-  bar(`fork_crystal_a_${tag}`, core, [0.55, 6, 0.55], hadron.flank(sgn, [5.6, 23.2, 1.25]));
-  bar(`fork_bridge_${tag}`, alloy, [1.2, 1.2, 4.4], hadron.flank(sgn, [5.6, 19.4, 2]));
-});
-
-// The citadel, forward on the back, and its frame.
+// The citadel at the ring's hub, and the two hydrophone masts at its
+// shoulders.
 hadron.prism(root, shadow, {
   name: 'citadel',
-  fore: 0.9,
-  aft: 2.6,
-  length: 12,
-  ...drawn([0, 13.4, 18], [0, 0, 0], [1.6, 0.85, 1]),
+  fore: 0.4,
+  aft: 2,
+  length: 14,
+  at: [24, hull.crown(17) - 0.4, 0],
+  scale: [1, 0.9, 1.5],
 });
-hadron.prism(root, alloy, {
-  name: 'citadel_frame',
-  fore: 0.84,
-  aft: 2.7,
-  length: 12.2,
-  ...drawn([0, 13.4, 18], [0, 0, 0], [1.74, 0.22, 1]),
+hadron.hydrophoneMasts(
+  root,
+  { alloy, crystal: core },
+  { x: 18, y: 0, z: 4, r: [0.7, 0.3], height: 10.2, finial: { r: 0.6, tall: 1.6, seat: 0.6 } }
+);
+
+// The fin and the keel, on the centreline.
+hadron.finAndKeel(root, alloy, {
+  fin: { x: -49, y: 4.2, length: 10, height: 6 },
+  keel: { x: -15, y: -3.6, length: 40, height: 3.4 },
+  t: 0.6,
 });
 
-// Guard wings: a prism each side born standing on y and carried to its tip
-// by the node — struts, as the header says — edged in alloy, and the
-// lateral fin astern of each, yawed 0.4 and pressed to half height, in the
-// same side's group.
-hadron.flanks((tag, sgn) => {
-  hadron.prism(root, shadow, {
-    name: `guard_wing_${tag}`,
-    fore: 0.2,
-    aft: 2.2,
-    length: Math.hypot(15.5, 1.4, 10),
-    upright: true,
-    ...hadron.flank(sgn, [11.25, 8.7, -49], [-0.6384882, 0.4346264, -1.1778171]),
-  });
-  hadron.prism(root, alloy, {
-    name: `guard_edge_${tag}`,
-    fore: 0.14,
-    aft: 0.8,
-    length: Math.hypot(11, 0.9, 7.5),
-    upright: true,
-    ...hadron.flank(sgn, [14.5, 9.05, -51.25], [-0.6737091, 0.4489854, -1.1556]),
-  });
-  hadron.prism(root, shadow, {
-    name: `fin_lateral_${tag}`,
-    fore: 0.12,
-    aft: 3.2,
-    length: 14,
-    ...hadron.flank(sgn, [8.4, 8, -56], [0, -0.4, 0], [1, 0.5, 1]),
-  });
-});
-
-// The dorsal and ventral fins astern, pitched 0.42 and 0.46.
-hadron.prism(root, alloy, {
-  name: 'fin_dorsal',
-  fore: 0.12,
-  aft: 3.6,
-  length: 16,
-  ...drawn([0, 13.4, -56], [-0.42, 0, 0]),
-});
-hadron.prism(root, alloy, {
-  name: 'fin_ventral',
-  fore: 0.12,
-  aft: 3,
-  length: 13,
-  ...drawn([0, 3, -55.5], [0.46, 0, 0]),
-});
-
-// The drive: a lit crystal prism tapering astern, its node the reflection
-// the header describes, in a square alloy collar; and last, the alloy cap
-// on the bow's point.
+// The drive: the square collar that closes the hull, and the crystal prism
+// drawn astern to a point, lit.
+add(root, 'drive_collar', box(2.6, 3.6, 8.8), alloy, [-58.8, 0, 0]);
 hadron.prism(root, core, {
   name: 'drive_prism',
-  fore: 0.6,
-  aft: 2,
-  length: 10,
-  ...drawn([0, 8, -68], [-Math.PI, 0, (3 * Math.PI) / 4], [-1, 1, 1]),
-});
-bar('drive_collar', alloy, [5.2, 5.2, 2.2], drawn([0, 8, -63.4]));
-hadron.prism(root, alloy, {
-  name: 'bow_edge_cap',
-  fore: 0.08,
-  aft: 1.4,
-  length: 10,
-  ...drawn([0, 8, 62]),
+  fore: 3.4,
+  aft: 0,
+  length: 5.5,
+  at: [STERN + 2.75, 0, 0],
+  scale: [1, 0.5, 1],
 });
 
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+// The lit crystal spine, in three runs on the ridge: abaft the shoulder,
+// ahead of it to the ring, and on the bow ahead of the ring.
+hadron.ridgeRun(root, 'crystal_spine_aft', core, hull, {
+  from: -41,
+  to: -27,
+  size: [0.6, 1],
+  proud: 0.3,
+});
+hadron.ridgeRun(root, 'crystal_spine_mid', core, hull, {
+  from: -25,
+  to: 1,
+  size: [0.6, 1],
+  proud: 0.3,
+});
+hadron.ridgeRun(root, 'crystal_spine_bow', core, hull, {
+  from: 47,
+  to: 60,
+  size: [0.4, 0.6],
+  proud: 0.2,
+});
+
+// The lit ports: four a flank, each laid on the facet under it.
+hadron.rimMarkPairs(root, panel, {
+  name: 'port',
+  on: ON,
+  spots: [
+    [-33, 7.3],
+    [-15, 7.2],
+    [0, 5.4],
+    [14, 3.8],
+  ],
+  size: [5, 0.3, 1],
+});
+
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'cruiser-hadron.glb');
