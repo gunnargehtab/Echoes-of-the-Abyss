@@ -32,7 +32,9 @@
  * grey box from x = −5 to +14, square-cornered in plan, from 4.2 m off
  * the keel, inside the hull's skin, to 9.5 m off it: its outboard edge stands 4.3 m
  * clear of the pressure hull's 5.2 m flank, and the script refuses a
- * build under 4. Nothing on a wing stands outboard of that edge.
+ * build under 4. Nothing on a wing stands outboard of that edge. Its root
+ * is laid over the after sheath's forward end, the fore sheath's after
+ * end and the two middle frames, which pass through it.
  *
  * WHAT IT IS, from the bow:
  *
