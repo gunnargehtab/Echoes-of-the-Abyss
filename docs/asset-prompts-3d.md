@@ -1042,7 +1042,7 @@ standing at least 4 m clear of the pressure hull, with open water on the
 keel between them. The Light Scout and the Corvette drive one screw on the
 keel. Neither the Corvette nor the Cruiser carries anything ahead of its
 bow, and neither the Light Scout nor the Cruiser stands anything 4 m clear
-of its flanks.
+of its flanks amidships.
 ```
 
 ```text
@@ -1060,7 +1060,8 @@ ahead of the head for a fifth of the hull's length or more, with no hand and
 no spine on them. Corvette: two claws, each an arm out to an elbow and a
 hand wider than its arm, with two fingers on the hand. Cruiser: two
 hydrophone combs, each antenna a mast with a rank of five spines or more
-down its outboard edge.
+down its outboard edge. Each reaches ahead with its own pair and neither of
+the other two's.
 ```
 
 ```text
@@ -1071,10 +1072,12 @@ drawn to a point at each end. Corvette: a fork, two straight tines parallel
 to the keel, one each side of the bow, each carried clear of the blade on a
 pylon with open water between tine and blade. Cruiser: a ring, one crystal
 ring about the blade, carried clear of it on spokes, with open water
-between ring and blade in every quarter. The bar, each tine at its root
-and the ring's band are at least 4 m across in plan. The bar's ends stand
+between ring and blade in every quarter. The bar where it crosses the
+blade, each tine at its root and the ring's band are at least 4 m across in
+plan. The bar's ends stand
 at least 4 m clear of the blade, and the water between each tine and the
-blade, and between the ring and the blade, is at least 4 m wide.
+blade, and between the ring and the blade, is at least 4 m wide. Each
+carries its own instrument and neither of the other two's.
 ```
 
 Each feature is an argument about sound or depth, as the law asks of every rule:
@@ -1116,7 +1119,8 @@ three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the
 of the three, not by the navy: the Dredge carries a claw, the Verger a comb on its port
 antenna, the Antiphon a ring and the Gantry two screw shrouds. Rule 3's 0.85 between kinds
 holds those apart. The Verger's comb is its accent, so with both antennae combed the
-Cruiser's accent is another part, which its header names.
+Cruiser's accent is another part, which its redraw's header names
+([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)).
 
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
