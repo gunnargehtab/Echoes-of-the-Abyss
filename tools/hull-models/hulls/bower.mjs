@@ -39,7 +39,7 @@
  * this block was a superellipse table with nine lobes half buried in its
  * rim in an even rank, a nose standing out of its bow and a fluke on its
  * stern: a filled plan whose nearest was another navy's, the Consortium's
- * Bulwark at 0.82. The lobes are the hull's brief and stay lobes; what
+ * Bulwark. The lobes are the hull's brief and stay lobes; what
  * changed is their rhythm and the stern. The block moved in two clauses,
  * which "THE BLOCK CHANGED" gives; every number below is a shape
  * decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true at
@@ -67,8 +67,8 @@
  *   forward as an ellipse does, which is the block's nose, and drawn
  *   down aft in one hollow curve to a stock 10 m across from x = −30.
  *   An oval, and the broadest body the Commune has grown second to
- *   the Sower's `bloom_bed` at 51.2 m: the Cruiser's leaf is 40 m and the
- *   Harvester's pod 24 m.
+ *   the Sower's `bloom_bed`, broader than the Cruiser's leaf and the
+ *   Harvester's pod.
  * - **Eleven lobes round the rim**, `edge_lobe_s_0..5` and
  *   `edge_lobe_p_0..4` (`lobe`): sessile, each an orb pressed flat and
  *   set its own way. Ten have 0.2 to 0.4 of their half-width buried in
@@ -132,26 +132,26 @@
  *
  * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
  * 0.94, fill 0.64, no waist. The nearest plans are the Sower's and the
- * Harvester's, both at 0.81, both its own navy's and hulls a player
- * fields. The nearest of another navy's is the Consortium's Bulwark at
- * 0.75, then its dormant Thurible at 0.740 and its Derrick at 0.735,
- * where the Bulwark was the nearest of all at 0.82.
+ * Harvester's, both its own navy's and hulls a player fields. The nearest
+ * of another navy's is the Consortium's Bulwark, then its dormant Thurible
+ * and its Derrick, where the Bulwark was the nearest of all.
+ * `node tools/hull-models/plans.mjs bower` reads the overlaps live.
  *
  * THE 2D STUDY, read against the live roster before a part was built
  * (Sower, then the nearest of another navy's):
  *
- * - Ten graded lobes on a bed carried to the fluke with no stock: 0.72,
- *   Bulwark 0.85. These eleven on a bed 16 m across at the fluke: 0.73,
- *   Derrick 0.80. Sessile lobes do not move the plan off the yard hulls
- *   however they are graded; the filled stern does that.
+ * - Ten graded lobes on a bed carried to the fluke with no stock read
+ *   nearest the Bulwark. These eleven on a bed 16 m across at the fluke
+ *   read nearest the Derrick. Sessile lobes do not move the plan off the
+ *   yard hulls however they are graded; the filled stern does that.
  * - These eleven, the bed drawn down to a stock 12 m across from
- *   x = −32: 0.78, Derrick 0.76. To 10 m across from −30: 0.79, Derrick
- *   0.74. To 9 m from −28: 0.81, 0.74.
+ *   x = −32, read the Sower barely over the Derrick. Drawn to 10 m across
+ *   from −30, and to 9 m from −28, the Sower led clearly.
  * - So the stock is what buys the Commune neighbour, and it is drawn no
- *   further than 10 m from −30: the least that leads another navy by
- *   0.05. The 12 m stock led by 0.02.
- * - A forked fluke 32 m across on that stock read the same within 0.01,
- *   and is a fish's tail. The paddle is `main`'s own outline, moved 2 m
+ *   further than 10 m from −30: the least that leads another navy
+ *   clearly.
+ * - A forked fluke 32 m across on that stock read about the same, and is
+ *   a fish's tail. The paddle is `main`'s own outline, moved 2 m
  *   aft onto the stock.
  * - The mirror: 0.95 with ten graded lobes and none grown, 0.90 with one
  *   grown out to 25 m long. A lobe with no partner costs the mirror its
@@ -159,8 +159,8 @@
  * - The study's eleven carried that 25 m lobe. The build keeps it under
  *   0.15 of the length and stands it further proud instead, and closes
  *   every join outboard of the rim, where the study's set left the rim
- *   showing at four: mirror 0.94, Sower 0.81, Bulwark 0.75 off the baked
- *   map, 0.06 clear.
+ *   showing at four: mirror 0.94 off the baked map, and the Sower nearest,
+ *   clear of the Bulwark.
  *
  * THE BLOCK CHANGED, and why (#2028). Two clauses, against the block as
  * #787 wrote it:
@@ -178,7 +178,7 @@
  *   stay lobes and still alternate.
  * - "a broad short muscle-drive fluke astern" gained "on the short stock
  *   the bed is drawn down to". With the bed carried to the fluke the
- *   nearest plan is another navy's by 0.07 to 0.13 (THE 2D STUDY), and
+ *   nearest plan is another navy's (THE 2D STUDY), and
  *   the law asks for a nearest plan of the hull's own navy. The fluke is
  *   as broad and as short as it was.
  *

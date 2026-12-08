@@ -50,7 +50,7 @@
  *   height, since a pressure hull is nearly round. 74.5 m from the beak at
  *   +47.5 to its tail point at −27 and closed at both, 35.0 m across and
  *   27.3 m deep where it is fullest at x = +10. It is the deepest body the
- *   Commune fields, 0.29 of its length, where the Cruiser's leaf is 0.10.
+ *   Commune fields, 0.29 of its length.
  * - **Five carapace rings**, `carapace_ring_0..4`, at x = +33, +23.5,
  *   +14.5, −1.5 and −12: ridges 3 m wide in `growth_ring_dark`, which
  *   for all its name is a step lighter than the skin (a linear luminance
@@ -87,27 +87,29 @@
  *
  * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map):
  * mirror 0.97, fill 0.42, no waist, one limb a side. The nearest plan is
- * the Commune's Cruiser at 0.80, a hull a player fields, then the navy's
- * dormant Thurible at 0.728 since #2028 redrew it as a seed with two pods
+ * the Commune's Cruiser, a hull a player fields, then the navy's dormant
+ * Thurible since #2028 redrew it as a seed with two pods
  * (hulls/thurible-pelagia.mjs argues the pair apart), then the Harvester
- * and the Sower at 0.64. The nearest of another navy's is the Knights'
- * Thurible at 0.68, a dormant variant; the nearest a player fields was
- * the Directorate's Harvester at 0.65 until #2027 redrew it (0.565), and
- * is the Consortium's Caisson at 0.62.
+ * and the Sower. The nearest of another navy's is the Knights' Thurible, a
+ * dormant variant; the nearest a player fields was the Directorate's
+ * Harvester until #2027 redrew it, and is the Consortium's Caisson. The
+ * measure reads the overlaps live: `node tools/hull-models/plans.mjs
+ * abyssal-submersible-pelagia`.
  *
  * It shares the Cruiser's skeleton, and says so: one body pointed at both
  * ends, one pair of leaves, a whip astern. Read in 2D against the live
  * roster before a part was built, the other tails this seed could carry
  * each put its nearest plan in another navy: a siphon at 0.40 of the
- * length across read 0.81 to the Directorate's Succentor, a stock and
- * fluke 0.75 to it, and flippers trailing past the seed had no Commune
+ * length across read nearest the Directorate's Succentor, a stock and
+ * fluke too, and flippers trailing past the seed had no Commune
  * neighbour at all. Four things a player can point at tell the two apart
- * at the floor. The seed is 0.37 of its length across and the Cruiser's
- * leaf 0.31. It is 47.5 px long there and the Cruiser 65. Its back is
- * banded across, five rings proud of the skin and a step lighter than
- * it, where the Cruiser's is three lit curves running fore and aft. And from the conn it stands 27 m deep, nearly
- * round, where the Cruiser lies 13 m flat. The overlap is 0.05 inside the
- * band's 0.85 and is the closest pair of fielded Commune kinds.
+ * at the floor. The seed is 0.37 of its length across, broader than the
+ * Cruiser's leaf. It is 47.5 px long there, shorter than the Cruiser. Its
+ * back is banded across, five rings proud of the skin and a step lighter
+ * than it, where the Cruiser's is three lit curves running fore and aft.
+ * And from the conn it stands 27 m deep, nearly round, where the Cruiser
+ * lies flat. The pair sit under the band's 0.85 and are the closest pair
+ * of fielded Commune kinds.
  *
  * THE BLOCK CHANGED: nothing. Every feature it names is on the hull, in
  * the Commune's ink.

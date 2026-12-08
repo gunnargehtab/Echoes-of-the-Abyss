@@ -103,8 +103,8 @@
  *   past the rim at every station; the claws' bases at x 36, 26, 16 and 6,
  *   their tips at ±11.57, ±16.21, ±20.17 and ±18.05, which on the kite's
  *   narrowing nose is 3.0, 3.0 and 2.4 m past the plan rim at the three
- *   forward stations and 2.0 m under it at the after one — the
- *   Directorate's 3.5, 1.7, −0.6 and −0.1, near enough.
+ *   forward stations and 2.0 m under it at the after one — near enough
+ *   the Directorate's.
  * - **Marks as mirrored pairs**: five along the shield's rim and three down
  *   the tail (LIGHT below).
  *

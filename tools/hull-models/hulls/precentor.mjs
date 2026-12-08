@@ -35,7 +35,7 @@
  * boom as body, so the widest body beam was 37.25 m, a notch counted from
  * 3.73 m and the deepest join was 2.25 m: mirror 0.96, no waist, no reach,
  * two limbs a side, no accent named, and the Consortium's Corvette the
- * nearest plan at 0.69. The block named no reach. It was amended to the
+ * nearest plan. The block named no reach. It was amended to the
  * law first (#2053) and this file answers the amended block. The owner
  * took each call in session, and "WHAT THE BLOCK DOES NOT SAY" lists what
  * was decided here.
@@ -144,8 +144,8 @@
  * x = +22.5 to the bow; four limbs a side, the array's arm 15.75 m clear
  * either side and the three folded limbs, from the stern, 5.71, 5.81 and
  * 4.67 m to port and 5.62, 5.81 and 4.74 m to starboard; nearest plan
- * the Directorate's Chorister at 0.70 (0.6954), then the Acolyte
- * (0.6665). What the measure asks of the shape, which a later edit can
+ * the Directorate's Chorister, then the Acolyte; the same command reads
+ * the overlaps live. What the measure asks of the shape, which a later edit can
  * break without any part looking wrong:
  *
  * - **A part 1.8 m across or more (3 % of the length) is read as body.**
@@ -170,8 +170,8 @@
  *   and not rank.
  * - **A limb counts at 4 m clear.** The fore pair reads 4.67 and 4.74 m,
  *   the nearest of the eight to the line.
- * - **The nearest plan is a Directorate hull by 0.0635**, 0.6954 against
- *   0.6319, and that lead is the body's beam (below).
+ * - **The nearest plan is a Directorate hull**, and that lead is the
+ *   body's beam (below).
  * - **The hull stays X-long by 12 m**: 60 m against the array's 48. The
  *   bake yaws a model whose Z footprint is the longer, so a longer array
  *   or a shorter hull turns this one a quarter turn on every map. Intake
@@ -181,12 +181,11 @@
  *
  * - **Whose point is the bow**: the antennae's, both of them, at +30. The
  *   rostrum ends 4.6 m short of it.
- * - **How wide the body is**: 15.32 m at the third plate, half a metre
- *   over the Chorister's 14.80, and each plate 0.56 as tall as it is wide
- *   as drawn. The
- *   draft pass baked this plan with the widest plate 10.2, 14.5 and 16.5 m
- *   across and read leads of 0.030, 0.027 and 0.093 over the first plan of
- *   another navy. The first is the model before's beam, and its nearest
+ * - **How wide the body is**: 15.32 m at the third plate, a little over
+ *   the Chorister's, and each plate 0.56 as tall as it is wide as drawn.
+ *   The draft pass baked this plan with the widest plate 10.2, 14.5 and
+ *   16.5 m across, and each read a lead over the first plan of another
+ *   navy, the widest by far the most. The first is the model before's beam, and its nearest
  *   plan was the Directorate's Cruiser, which is outside its own bands.
  *   Those builds were not baked again for this header.
  * - **How slim the boom is, and how the rank lies**: the numbers above.

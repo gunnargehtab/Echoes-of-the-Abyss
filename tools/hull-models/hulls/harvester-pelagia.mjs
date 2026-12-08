@@ -87,42 +87,43 @@
  * Counted every way a reader might, the total is four.
  *
  * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
- * 0.90, fill 0.64, no waist, no limb. The nearest plan is the Bower's at
- * 0.81, its own navy's and a hull a player fields; the Sower's is next
- * at 0.71. The nearest of another navy's is the Consortium's Bulwark at
- * 0.73, then its Beacon at 0.71: 0.08 clear.
+ * 0.90, fill 0.64, no waist, no limb. The nearest plan is the Bower's,
+ * its own navy's and a hull a player fields; the Sower's is next. The
+ * nearest of another navy's is the Consortium's Bulwark, then its Beacon,
+ * both clear under the Bower. `node tools/hull-models/plans.mjs
+ * harvester-pelagia` reads the overlaps live.
  *
  * THE 2D STUDY, read against the live roster before a part was built and
  * read again once the Bower's plan had settled (the nearest Commune plan,
  * then the nearest of another navy's). The Bower's lobes were closed up
- * after that, which moved the built hull's reading of it from 0.80 to
- * 0.81 and no other figure here:
+ * after that, which moved the built hull's reading of it a little:
  *
- * - The pod alone, 26 m across, with a paddle: Bower 0.73, Caisson 0.80.
- *   With a fan head and no hold: Bower 0.70, Caisson 0.80. A wide pod is
- *   a yard hull's plan whatever is put on its bow.
- * - With a hold lobe on each flank and no fan: Sower 0.77, Beacon 0.75.
- *   The hold pair is what buys the Commune neighbour, and only at this
- *   size: lobes 11 m long read Bower 0.75, Caisson 0.76.
+ * - The pod alone, 26 m across, with a paddle, or with a fan head and no
+ *   hold, read nearest the Caisson. A wide pod is a yard hull's plan
+ *   whatever is put on its bow.
+ * - With a hold lobe on each flank and no fan it read the Sower barely
+ *   over the Beacon. The hold pair is what buys the Commune neighbour,
+ *   and only at this size: lobes 11 m long read the Caisson over the
+ *   Bower.
  * - A fan drawn as a sector from a centre abaft the forward 0.15 of the
  *   length leaves a notch 30 to 38 % deep between itself and the hold,
- *   which is the shallow waist the law refuses, at Bower 0.72 to 0.81.
+ *   which is the shallow waist the law refuses.
  *   A fan whose back edge is square to the keel inside the forward 0.15
  *   leaves none the measure counts. Sliced by hand off the built file,
  *   the pod is 14.7 m across at x = +26.6 against the fan's 32.4 m, a
  *   notch 55 % deep, and 5.3 m across at x = −26.8 against the paddle's
  *   15.7 m, 66 %: neither is in the 10 to 35 % the law calls a segment
  *   join, and both are over the 40 % it allows a stem.
- * - That fan, a 24 m pod, hold lobes 14 m across, a forked paddle: Bower
- *   0.77 to 0.78, Beacon 0.72 to 0.74. A siphon for the paddle: Bower
- *   0.76, Beacon and the Directorate's Harvester 0.69; on the sector fan
- *   the Directorate's Harvester was the nearest plan of all at 0.74. A
- *   round paddle and lobes 16 m across, built: Bower 0.80, Bulwark 0.73.
- * - The fan from 30 to 36 m across moved the Bower from 0.80 to 0.79 and
- *   the Bulwark from 0.72 to 0.71. 32.4 m is built, the least that
- *   stands 2 px outboard of the pod's widest beam.
+ * - That fan, a 24 m pod, hold lobes 14 m across, a forked paddle read
+ *   the Bower over the Beacon. A siphon for the paddle read the Bower
+ *   over the Beacon and the Directorate's Harvester; on the sector fan
+ *   the Directorate's Harvester was the nearest plan of all. A round
+ *   paddle and lobes 16 m across, built, read the Bower over the Bulwark.
+ * - The fan from 30 to 36 m across barely moved the Bower or the
+ *   Bulwark. 32.4 m is built, the least that stands 2 px outboard of the
+ *   pod's widest beam.
  * - The accent: one lobe larger all round by a quarter mirrored 0.87 and
- *   stood 3 m further out, 1.5 px, with the Bower at 0.83 where 0.85
+ *   stood 3 m further out, 1.5 px, with the Bower close to the 0.85 that
  *   reads two kinds as one; by 0.4, mirror 0.79, under the band. One
  *   lobe drawn out aft and no wider, built: mirror 0.90 and 10.4 m,
  *   5.2 px.
