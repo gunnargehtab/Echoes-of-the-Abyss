@@ -49,8 +49,9 @@
  *   keel: 4.1 m clear of the forward end frame, 10.7 m off it; 4.5 m
  *   where it passes the fifth band, 10.3 m; and 5.3 m clear of the bare
  *   drum's 9.5 m flank. The script refuses a build under 4 off the end
- *   frame. The elbow and the wrist stand 15.0 m off the keel and the
- *   claws' tips 15.2 m, beside the head and the nose.
+ *   frame. The elbow stands 15.0 m off the keel beside the fourth
+ *   band, 4.7 m clear of it; the wrist 15.0 m beside the head; and the
+ *   claws' tips 15.2 m beside the nose.
  *
  * WHAT IT IS, from the bow:
  *
