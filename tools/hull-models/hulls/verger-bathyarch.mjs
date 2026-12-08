@@ -120,8 +120,9 @@
  * across the keel. The four doors are built unlit: the block lights them
  * with the bays occupied, a band the model at rest does not wear. The
  * boss is let 0.05 m into the dome's top and 0.14 m into the four ribs
- * where they cross under it, and meets those five parts. Every other
- * lamp meets only the part it lies on (`contacts.mjs`). The bake read
+ * where they cross under it, and meets those five parts. Each hatch rim
+ * meets its collar and the door it frames; every other lamp meets only
+ * the part it lies on (`contacts.mjs`). The bake read
  * raw E 10.71 and calibrated it to 1.21 against a target of 1.22, a gain
  * of ×0.114.
  *

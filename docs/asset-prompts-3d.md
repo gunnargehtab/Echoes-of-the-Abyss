@@ -1818,7 +1818,7 @@ sail, the three tergites as three sheaths of oxide plate round its forward body 
 abdomen's four plates as four ring frames down its after body. The fan is five flat boards
 racked side by side on one beam across the stern cone, the telson on the keel line and two a
 side, 27 m across and 4.05 m clear of the widest ring on the hull, a frame; they lie parallel,
-square to the beam, and step in length. The file it replaced splayed five vanes from one joint
+square to the beam, and step in length. The model it replaced splayed five vanes from one joint
 and read a fill of 0.53 under the Consortium's floor of 0.65, with one notch 73 % deep
 (`tools/hull-models/plans.mjs`); boards racked on a beam are that navy's straight runs and
 square corners. The screw turns under the boards. It keeps the rostrum as a ram, the ribbed keel, the file as a toothed
