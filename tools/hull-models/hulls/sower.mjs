@@ -60,8 +60,8 @@
  * baked map). The nearest plan is the Bower's at 0.81, a hull a player
  * fields, then the Harvester's at 0.71 (the dormant Commune Thurible's
  * was second at 0.80 until #2028 redrew it, and reads 0.59); of another
- * navy's, the dormant Consortium Thurible's at 0.78 and the Bulwark's at
- * 0.65. `diff.mjs` against `main`'s file lists `caudal_s` and nothing
+ * navy's, the Consortium Bulwark's at 0.65 (the dormant Consortium
+ * Thurible's was first at 0.78 until #2029 redrew it, and reads 0.48). `diff.mjs` against `main`'s file lists `caudal_s` and nothing
  * else: 47 parts as before, 1,830 triangles where there were 1,814.
  * Declared: the plan is 2,460 m² where it was 2,439, counted on the
  * baked albedo's alpha over 16 of 255; the baked albedo and height maps

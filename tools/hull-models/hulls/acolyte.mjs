@@ -123,7 +123,8 @@
  * and 8.67 m clear to port and 7.72, 8.50 and 8.60 m to starboard; nearest
  * plan the Directorate's Chorister at 0.77 (0.772), then the Lure
  * (0.6686), and the first plan of another navy the Consortium's dormant
- * Verger at 0.67 (0.6685), then the Knights' Harvester (0.648). What the
+ * Thurible at 0.70 (0.699) since #2029 redrew it, then the Knights'
+ * Harvester (0.648). What the
  * measure asks of the shape, which a later edit can break without any
  * part looking wrong:
  *
@@ -158,9 +159,11 @@
  *   piece whose centre is ahead of the body's nose, so the limbs counted
  *   are the three behind it a side. Six limbs with the fore pair ahead
  *   would count two a side.
- * - **The nearest plan is a Directorate hull by 0.103**, 0.772 against
- *   0.6685. The model before read the Consortium's Acolyte at 0.810 and
- *   the Chorister at 0.750. The draft pass read a body of four plates
+ * - **The nearest plan is a Directorate hull by 0.073**, 0.772 against
+ *   0.699; it was by 0.103, against 0.6685, until #2029 redrew the
+ *   Consortium's four. The model before read the Consortium's Acolyte at
+ *   0.810 and the Chorister at 0.750. The draft pass read a body of four
+ *   plates
  *   nearest the Chorister at 0.739, which left the Chorister 0.005 over
  *   the Knights' Harvester on its own row; that build was not baked again
  *   for this header.

@@ -107,8 +107,9 @@
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs cruiser-bathyarch` read
  * the baked map on 8 December 2026: mirror 1.00; fill 0.72; no waist; no
- * forked reach; nearest plan the Consortium's Verger at 0.74, its nearest
- * kin; the Light Scout at 0.72, its nearest size class.
+ * forked reach; nearest plan the Consortium's Lure at 0.79, its nearest
+ * kin, since #2029 redrew it; the Light Scout at 0.72, its nearest size
+ * class.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

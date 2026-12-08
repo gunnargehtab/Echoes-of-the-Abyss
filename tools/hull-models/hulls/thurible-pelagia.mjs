@@ -350,8 +350,9 @@
  * 30.7 m to starboard; nearest plan the Commune's Abyssal Submersible at
  * 0.728, its nearest kin, under the 0.85 at which two kinds read as one,
  * then the Cruiser at 0.622 and the Sower at 0.587. The nearest of
- * another navy's is the Consortium's Thurible at 0.622, then the Knights'
- * at 0.602: 0.106 under the Submersible, where the margin asked is 0.03.
+ * another navy's is the Knights' Thurible at 0.602, 0.126 under the
+ * Submersible, where the margin asked is 0.03; the Consortium's was
+ * nearer at 0.622 until #2029 redrew it, and reads 0.417.
  * The Directorate's Thurible, the hull this block pairs with, reads
  * 0.496. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 3.15 m here, and the two petioles read 2.46 m
@@ -408,12 +409,12 @@
  * tail with 20 m of water inboard of them. And its seed is 0.37 of its
  * length across where this plan is 0.62 across its pods and its shield
  * 0.42. The Sower is the hull the old plan crowded: on main this hull
- * read 0.80 to it. Now the Sower's nearest four are the Bower at 0.808,
- * the Consortium's Thurible at 0.781, the Harvester at 0.709 and the
- * Consortium's Bulwark at 0.650, then the Knights' Thurible and the
- * Abyssal Submersible at 0.643, and this hull reads 0.587 to it. The
- * Sower's margin over another navy's nearest is 0.027, as it was: that is
- * the Consortium's hull and not this one. No two Commune kinds read over
+ * read 0.80 to it. Now the Sower's nearest are the Bower at 0.808, the
+ * Harvester at 0.709 and the Consortium's Bulwark at 0.650, then the
+ * Knights' Thurible and the Abyssal Submersible at 0.643, and this hull
+ * reads 0.587 to it. The Sower's margin over another navy's nearest was
+ * 0.027, against the Consortium's Thurible at 0.781; #2029 redrew that
+ * hull, and the margin is 0.158. No two Commune kinds read over
  * 0.85 on the table of 74: the highest are the Bower and the Sower at
  * 0.81, the Harvester and the Bower at 0.81 and the Cruiser and the
  * Abyssal Submersible at 0.80.

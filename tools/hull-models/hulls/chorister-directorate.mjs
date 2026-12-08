@@ -164,7 +164,7 @@
  *   Acolyte at 0.780, the slimmest reach in band that was tried and
  *   0.03 short of that lead. #2066 then redrew the Acolyte itself, and
  *   its nearest plan is this hull again, at 0.772, with the Consortium's
- *   variant at 0.638.
+ *   variant at 0.638 then and at 0.576 since #2029 redrew it.
  * - **The Lure's nearest plan is this hull**, at 0.692, where it was the
  *   Abyssal Submersible at 0.689; the Lure's lead over the Consortium's
  *   Gantry is 0.014 for 0.011.

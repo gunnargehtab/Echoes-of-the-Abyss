@@ -944,12 +944,12 @@ on hulls, since an Order hull is sections almost through. The Order's pass leave
 Sentinel Turret's two pods' caps, a capsule's meridian at 5.1 m, where the rule's share of a
 half turn is five and a capsule draws an even count; the Bastion's press (#960) re-cut its
 twelve port lights from four by three to six by two, the orbs the rule asks at the 2.3 m
-their pressed meridians draw, and they read on it. The Consortium's pass left none; since
-it the navy reads seven of its 1,588 off the rule, all on the Thurible built after it
-(#1440): its seven cells' wells, eight a turn at 2.25 m where the rule reads six, since a
-well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`, FACETS).
-`node tools/hull-models/facets.mjs bathyarch --parts` names those seven and no other ring,
-and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
+their pressed meridians draw, and they read on it. The Consortium's pass left none. The
+Thurible built after it (#1440) put seven back, its seven cells' wells, eight a turn at
+2.25 m where the rule reads six, since a well took its collar's count as a cap took its
+can's. #2029 redrew that hull with collars 4 m across, which the rule cuts six, so
+`node tools/hull-models/facets.mjs bathyarch` reads none of the navy's 1,492 rings off the
+rule, and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
 Commune paragraph; the measure reads four of 1,547, every one a pressed tube, and
@@ -1644,7 +1644,7 @@ to the hull's flank, 4.15 m clear of the frame that passes its trailing edge, th
 lies beside. The rack is seven cells on the two banks, four to starboard and three to port, each
 a six-plate collar with a dark well and a lid standing 77° open. The five shell plates are five
 ring frames down the after body, and the taper is three square steps, bank, saddle tank and bare
-drum, drawn down to a 20 m stern cone whose screw hub runs out to a point for the telson spike.
+drum, drawn down to a 9 m stern cone whose screw hub runs out to a point for the telson spike.
 It keeps the one spine-gun, to port, and the ribbed pressure keel, and builds no claws, eyes,
 spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). The Knights' Thurible keeps
 the shield over the tail.

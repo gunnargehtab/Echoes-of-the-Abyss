@@ -107,7 +107,8 @@
  * nearest plan the Commune's Light Scout at 0.49, its nearest kin (the
  * Commune's Lure, which #2028 redrew as a pod with a fan of four blades
  * astern, reads 0.32 against this one); the nearest of another navy's is
- * the Consortium's Thurible at 0.42. What
+ * the Directorate's Verger at 0.41, since #2029 redrew the Consortium's
+ * Thurible, which read 0.42. What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 1.65 m here (3 % of the length), long enough to stand the
  * blade clear of the flank.
