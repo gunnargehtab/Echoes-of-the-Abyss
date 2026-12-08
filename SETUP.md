@@ -217,13 +217,22 @@ ECHOES_BUILD=$(git rev-parse --short HEAD) \
   it dials `wss://<host>:3000`. Caddy (`deploy/Caddyfile`) issues a Let's Encrypt
   certificate for the name and terminates TLS on 443 for the page and on 3000 for
   the game server. Neither app container publishes a port of its own.
-- **`CORS_ORIGIN` is `https://<host>`**, from `ECHOES_DOMAIN` in the host's
-  `.env`. Compose refuses to start without it.
+- **`CORS_ORIGIN` is `https://<host>`**, from `ECHOES_DOMAIN` in the deploy
+  user's `~/echoes.env`, which `deploy/echoes-deploy.sh up` writes and passes
+  with `--env-file`. Compose refuses to start without it.
 - **`ECHOES_BUILD` is required too**, so no hosted report reads `dev` (#1576).
   The deploy job sets it to the short commit sha and writes it beside
   `ECHOES_DOMAIN`.
+- **Every log is capped** at five files of 10 MB a service, whatever the
+  daemon's own default, because the report route writes a stranger's text
+  into the backend's (`docs/threat-model.md`, TM-004).
 - **The host needs** Docker with Compose 2.24 or newer (for `!reset`), a DNS
   record pointing the name at it, and ports 80, 443 and 3000 open.
+- **The deploy key runs one script.** `deploy/echoes-deploy.sh` is its forced
+  command: it loads the two images and starts them, and runs nothing else. The
+  three files it starts are root's, installed by a person, so a change to one on
+  `main` fails the next deploy until it is installed again. The script's header
+  says how to install both (TM-008).
 
 `.github/workflows/deploy.yml` updates it after every green CI run on `main`. It
 builds both images on the runner, loads them on the host over SSH, and starts
