@@ -161,8 +161,9 @@
  * the four deck joins and the join behind the head; forked reach 12 %
  * (11.7), the map forked from x = +49.1 to +64.1; five limbs a side
  * standing 7.0 to 7.5 m clear; nearest plan the Treble, then the Verger,
- * and the first plan of another navy the Consortium's Harvester. The
- * command reads the nearest plan live. Six things the measure asks of the shape,
+ * and the first plan of another navy the Consortium's Furnace since #2029
+ * redrew its Harvester. The command reads the nearest plan live. Six
+ * things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **A part 3.9 m thick or more (3 % of the length) is read as body.**
@@ -195,7 +196,8 @@
  * - **The nearest plan is a Directorate hull**, the Treble, ahead of the
  *   first plan of another navy, with the Verger close behind it. The
  *   Verger's nearest is this hull, then the Treble, and its first plan of
- *   another navy the Consortium's Harvester: a lead that rests on this plan and the Treble's.
+ *   another navy the Consortium's Bulwark since #2029 redrew the
+ *   Harvester: a lead that rests on this plan and the Treble's.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *

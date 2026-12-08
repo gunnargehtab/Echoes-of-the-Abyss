@@ -26,8 +26,8 @@
  * The Acolyte carries no faction lock (docs/models-plan.md §3.4), so the
  * Klaxon fields it on the Chorister's rule: the same plan, composed in the
  * navy's shape language, with the light kept at the Directorate's band.
- * Said the Klaxon's way, as hulls/chorister-bathyarch.mjs says the cohort
- * hull and hulls/verger-bathyarch.mjs the transport: a riveted carbody of
+ * Said the Klaxon's way, as hulls/chorister-bathyarch.mjs said the cohort
+ * hull until #2029 redrew it and hulls/verger-bathyarch.mjs the transport: a riveted carbody of
  * older plate the hull's length in three decks, one a segment, stepped at
  * the seams — 17 m across amidships, 13.2 at the bow and 14 at the stern,
  * 5 m deep amidships and 4.2 at the ends — with three pressure cans

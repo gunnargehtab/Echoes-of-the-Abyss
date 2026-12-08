@@ -22,8 +22,9 @@
  * The Verger carries no faction lock (docs/models-plan.md §3.4), so the
  * Klaxon fields it on the Chorister's rule: the same plan, composed in the
  * navy's shape language, with only the light kept at the Directorate's
- * band. Said the Klaxon's way, as hulls/chorister-bathyarch.mjs says the
- * cohort hull: four riveted pressure cans on a heavy keel — a bow can and a
+ * band. Said the Klaxon's way, as hulls/chorister-bathyarch.mjs said the
+ * cohort hull until #2029 redrew it, and "the Chorister's" below is that
+ * model's: four riveted pressure cans on a heavy keel — a bow can and a
  * stern can in hull black, two hold cans between them in newer iron grey at
  * half again the radius, each capped fore and aft in older plate so the
  * seams stand as the Chorister's do, the two hold caps crossing amidships
