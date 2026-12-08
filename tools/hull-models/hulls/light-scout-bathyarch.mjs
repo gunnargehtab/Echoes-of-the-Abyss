@@ -271,7 +271,7 @@ bathyarch.seatedLamps(root, lamp, {
 });
 bathyarch.seatedLamps(root, lamp, {
   on: 'pressure_hull_stern',
-  lamps: [['nav_strip_stern', [0.5, 0.25, 1.5], [-20.2, 0]]],
+  lamps: [['nav_strip_stern', [0.5, 0.25, 1.5], [-20.1, 0]]],
 });
 
 metreTrue(root, L, { drawn: L });
