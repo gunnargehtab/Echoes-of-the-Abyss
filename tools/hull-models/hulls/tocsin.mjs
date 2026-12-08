@@ -86,10 +86,10 @@
  *   (kit.mjs `sweep`) from inside the breech collar at x 17.2 to the lip,
  *   69.7 m, 0.8 m wide at the breech and 1.2 at the lip, 0.8 tall, bedded
  *   0.25 m into the ridge — `spineInlay` is a lathe at one height and this
- *   back rises 7.2 m from breech to lip. At 48.0 m the lip is the widest
- *   beam on any Order hull by either measure: the Antiphon's 46.0 m at
- *   ±0.208 of its length was, and this is ±0.229; the Order's Light Scout
- *   is 0.45 of its 60 m since #2032 and this is 0.457.
+ *   back rises 7.2 m from breech to lip. At 48.0 m, ±0.229 of the length,
+ *   the lip was the widest beam on any Order hull by either measure when
+ *   it was cut, wider than the Antiphon's; since #2032 the Order's Light
+ *   Scout comes close as a share of its length.
  * - **The brace blades** (`braceBlades`, new) hang from the lip's two
  *   corners. Each is one plane of the Order's wing thickness, 0.9 m, hinged
  *   along the flank's last segment — the 5.5 m of skin from x −48 to the
@@ -149,8 +149,8 @@
  *   nothing of height. Six facets with a vertex on the crown is the Order's
  *   horn cut, and the pressing is what keeps a 48 m mouth from reading as
  *   a drum: 0.3 tall by 1 wide makes the lip 16.6 m tall, which the
- *   Responsory's rings (21.6 m) and the Order's Cruiser (17.0 m since
- *   #2032) both stand over.
+ *   Responsory's rings and the Order's Cruiser (since #2032) both stand
+ *   over.
  * - **What the track shows.** `outlines.mjs` cuts the widest thing at
  *   every station, so the mouth's recess between the lip's corners — the
  *   hand-drawn outline's notch — is not a shape it can write, as the
@@ -188,7 +188,7 @@
  * E(9.9) = 0.913 — the compass average of the idle 22, as every Order row
  * bakes (models-plan.md §3.3) — reads raw E 7.12 and dims by ×0.128 onto
  * 0.913, eight times above the ×1/64 floor the quiet end has to stay clear
- * of (the Lance's ×0.076, the Herald's ×0.073) and nowhere near the ×64
+ * of (the Lance and the Herald are dimmed further) and nowhere near the ×64
  * ceiling. 19 parts, 528 triangles, bounds x ±52.5, y −9.3..8.9, z ±32.7
  * as three's boxes measure a turned plate (the blades' vertices reach
  * ±31.0).

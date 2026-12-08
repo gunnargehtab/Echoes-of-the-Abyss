@@ -68,7 +68,7 @@
  *   shuts, at x 31, a metre's slit, and open to 2.4 m at 35.5, 3.9 at 37.5
  *   and 7.9 m between the tips: 9 m deep, 0.11 of the length, where the
  *   hand-drawn outline this model replaces drew 0.18 and the Herald's
- *   mouth is 20 m on 65. The maps show 7 m of it rather than 9, because
+ *   mouth is deeper still. The maps show 7 m of it rather than 9, because
  *   the head and its hood lie over the slit from x 30.3 to 33.8 and the
  *   mask does not open until 33.1 — 0.086 of the length in plan.
  *   `outlines.mjs` closes every bow at the mean of the first station's
@@ -142,7 +142,7 @@
  *   corners. It roots on the body as the Drifter's does; there is no
  *   knuckle, because nothing leaves this hull astern.
  * - **How slim the pod is.** 13.6 m across at x 6 and 9.8 tall — 0.17 of
- *   the length, beside the Drifter's 0.23 and the Spinner's 0.22 — and
+ *   the length, slimmer than the Drifter and the Spinner — and
  *   drawn out 37 m astern of the waist against 25 forward of it, so the
  *   swelling favours the bow as the block says without the bow being it.
  *
@@ -151,8 +151,8 @@
  * bake at E(10) = 0.92 reads raw E 1.00 → calibrated 0.92 at a gain of
  * ×0.921: 59× above the ×1/64 floor docs/models-plan.md §3.2 warns the
  * quiet end about and 69× under the ×64 ceiling, with no lamp but the two
- * marks — the Weaver's raw 1.65 on a 507 m² plan is the same two marks
- * on a smaller hull. 20 parts, 2,114 triangles, bounds x ±40, y −4.9..8.6,
+ * marks — the Weaver carries the same two marks on a smaller hull. 20
+ * parts, 2,114 triangles, bounds x ±40, y −4.9..8.6,
  * z ±6.9; the waist is 13.6 m and the intake's 13.8 m beam is the vanes'
  * rolled lower corners at z +6.88 and −6.93, and the 13.5 m of height is
  * the hood over the head against the keel under the waist.
@@ -175,7 +175,7 @@
  * (docs/models-plan.md §2); the generated outline will read the waist at
  * ±0.085 and the fluke at ±0.07, and close the bow at one point, +0.056,
  * off the keel line because the starboard lobe is the 0.6 m longer — as
- * the Glider's closed at −0.07 for the same reason before #2028.
+ * the Glider's closed off the keel for the same reason before #2028.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';

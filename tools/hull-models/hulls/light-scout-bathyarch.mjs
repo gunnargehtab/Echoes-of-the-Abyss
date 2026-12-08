@@ -84,8 +84,8 @@
  * read the baked map on 8 December 2026: mirror 0.97; fill 0.70; one
  * notch of 29 %, the hull between the tanks and the stern planes, which
  * the Consortium's band does not count; no forked reach; nearest plan the
- * Consortium's Verger at 0.76, its nearest kin; the Corvette at 0.72, its
- * nearest size class.
+ * Consortium's Verger, its nearest kin; the Corvette its nearest size
+ * class. The command reads those overlaps live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

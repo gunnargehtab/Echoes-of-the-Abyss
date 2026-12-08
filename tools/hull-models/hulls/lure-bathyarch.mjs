@@ -214,8 +214,8 @@
  * audit's own top-down raster reads 9,761 mask pixels at 2 px/m, some
  * 2,440 m²; the bake's mask, the one E is computed on, reads 10,114
  * (meta.json `maskPx`), some 2,530 m², since the bake draws the plates'
- * bevels and the audit's raster takes a cell by its centre (the
- * Directorate's bake reads 10,198). The intake bake at 100 m reads raw E
+ * bevels and the audit's raster takes a cell by its centre. The intake
+ * bake at 100 m reads raw E
  * 6.27 against the target E(14) = 1.22 and dims by ×0.195: twelve times
  * clear of the ×1/64 floor the quiet end must not touch (§3.2). The bake
  * is warning-free — no rescale, no rotate, 100.0 × 46.6 m. Six

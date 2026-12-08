@@ -17,7 +17,7 @@
  * Built rather than ported (#2026, the silhouette law's pilot, off #2023).
  * Until then this file was a port of the approved export — five box plates
  * butted along the keel — and it read on the law's measure as one waist, no
- * reach and no limbs, 0.82 like the Light Scout. Every number below is a
+ * reach and no limbs, its plan close to the Light Scout's. Every number below is a
  * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true
  * at 80 m along +X, the hull axis at y = 0: the crusher's fixed finger ends
  * on the bow at +40 and the middle tail blade on the stern at −40, 28.7 m
@@ -88,8 +88,8 @@
  * 29, 25 and 26 % in the middle 70 % of the length, stern to bow (the
  * fifth join is shallower than the tenth of the widest beam the measure
  * counts from); forked reach 12 % of the length; four limbs a side
- * standing 6.5 to 7.1 m clear; nearest plan the Directorate Cruiser at
- * 0.68, the Light Scout at 0.50. Three things the measure asks of the
+ * standing 6.5 to 7.1 m clear; nearest plan the Directorate Cruiser, then
+ * the Light Scout; the command reads those overlaps live. Three things the measure asks of the
  * shape, which a later edit can break without any part looking wrong:
  *
  * - A limb or a claw's arm 2.4 m thick or more (3 % of the length) is read
@@ -101,8 +101,8 @@
  *   body, so a limb rooted at a plate's widest station deepens the waists
  *   either side of it by a few points; with the roots drawn 2.2 m across
  *   they read 26 to 31 %.
- * - The nearest plan is the Cruiser's by 0.02 over the Consortium's
- *   Corvette, and was by as much over the Knights' Cruiser until #2032
+ * - The nearest plan is the Cruiser's, narrowly over the Consortium's
+ *   Corvette, and was as narrowly over the Knights' Cruiser until #2032
  *   redrew that hull. With the body read 16.8 and 18.8 m
  *   across, the same hull read nearest the Knights' Cruiser and the
  *   Commune's Drifter.

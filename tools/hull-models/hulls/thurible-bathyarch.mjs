@@ -332,8 +332,8 @@ bathyarch.foldedLimbs(root, { bracket: rust, girder: grey, block: black }, {
 // "One small spine-gun off the centreline ahead of the rack": 5.5 m to
 // port on the lower tier at +31, the muzzle at +39. A six-plate barrel's
 // underside is a flat 0.52 m under its axis, so the axis sits 0.2 m over
-// the mount's top and the breech's flat 0.32 m into the mount (the
-// Chorister's sinks 0.4); at a radius over the top it floated 8 cm.
+// the mount's top and the breech's flat 0.32 m into the mount; at a
+// radius over the top it floated 8 cm.
 const MOUNT_TOP = TIER_1_TOP + 1.6;
 bathyarch.spineGun(
   root,

@@ -56,7 +56,8 @@
  * was three lobes in a row with six jointed limbs planted from their
  * flanks, each its own way: the law's measure read its mirror at 0.71
  * under a band of 0.85, two shallow waists of 13 and 15 %, no accent,
- * and its nearest plan the Directorate's Acolyte at 0.88. The block did
+ * and its nearest plan the Directorate's Acolyte, over the 0.85 at which
+ * two kinds read as one. The block did
  * not move; every number below is a shape decision, and "WHAT THE BLOCK
  * DID NOT SAY" lists them. Metre-true at 58 m along +X, the hull axis at
  * y = 0: the body's own points are the bow at +29 and the stern at −29,
@@ -135,17 +136,16 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs acolyte-pelagia` read
  * the baked map on 4 December 2026: mirror 0.97; fill 0.33; no waist; no
  * forked reach; one part a side standing 4 m clear, 19.0 m to port and
- * 19.0 m to starboard; nearest plan the Commune's Cruiser at 0.60, its
- * nearest kin, then the Chorister at 0.563, the Thurible at 0.546 and the
- * Abyssal Submersible at 0.545. The measure counts waists over the middle
+ * 19.0 m to starboard; nearest plan the Commune's Cruiser, its nearest
+ * kin, then the Chorister, the Thurible and the Abyssal Submersible. The
+ * command reads those overlaps live. The measure counts waists over the middle
  * 70 % of the length. Sliced by hand over all of it, rays down on the
  * body every 0.25 m, the beam only rises from the stern to x = +6 and
  * only falls from there to the bow: no station of 232 reverses by a
  * centimetre, and the root is a taper, not a stock behind a notch. The
- * nearest of another navy's is the Directorate's Chorister at 0.510, then
- * the Knights' Harvester at 0.508 and Thurible at 0.507: 0.095 under the
- * Cruiser (the Chorister reads 0.477 since #2027 redrew it, which leaves
- * the Knights' Harvester the nearest, 0.096 under). What the measure asks
+ * nearest of another navy's was the Directorate's Chorister, then the
+ * Knights' Harvester and Thurible, all well under the Cruiser; since
+ * #2027 redrew the Chorister, the Knights' Harvester is the nearest. What the measure asks
  * of the shape is in pelagia.mjs, over the builders: a stalk under 1.74 m
  * here (3 % of the length), and the petiole is that stalk.
  *
@@ -170,10 +170,9 @@
  * figures, here and wherever this header quotes them, are the author's
  * record and not a reading a command reproduces. The plan was drawn in 2D
  * and read against the live roster before a part was built. It predicted
- * mirror 0.962, the Cruiser at 0.638, the Abyssal Submersible at 0.569
- * and the nearest of another navy's the Knights' Thurible at 0.518, a
- * margin of 0.120; the bake reads 0.966, 0.605, 0.545 and the
- * Directorate's Chorister at 0.510, a margin of 0.095. The body, the
+ * mirror 0.962 and the bake reads 0.966. It predicted the Cruiser, then
+ * the Abyssal Submersible, nearest, and the Knights' Thurible the nearest
+ * of another navy's; the bake read the Directorate's Chorister there. The body, the
  * pads' size and the neck's station are the study's. The petiole is not:
  * the study drew it bowed from the root to a point 1.5 m inside the pad,
  * and it is built as a quarter turn that arrives at the neck running aft,
