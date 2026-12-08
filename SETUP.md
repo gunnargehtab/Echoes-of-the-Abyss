@@ -222,8 +222,15 @@ ECHOES_BUILD=$(git rev-parse --short HEAD) \
 - **`ECHOES_BUILD` is required too**, so no hosted report reads `dev` (#1576).
   The deploy job sets it to the short commit sha and writes it beside
   `ECHOES_DOMAIN`.
+- **Every log is capped** at five files of 10 MB a service, whatever the
+  daemon's own default, because the report route writes a stranger's text
+  into the backend's (`docs/threat-model.md`, TM-004).
 - **The host needs** Docker with Compose 2.24 or newer (for `!reset`), a DNS
   record pointing the name at it, and ports 80, 443 and 3000 open.
+- **The deploy key runs one script.** `deploy/echoes-deploy.sh` is its forced
+  command, and takes three verbs: `load`, `files` and `up`. Its header says how
+  to install it; the deploy fails with "command not found" until it is
+  (TM-008).
 
 `.github/workflows/deploy.yml` updates it after every green CI run on `main`. It
 builds both images on the runner, loads them on the host over SSH, and starts

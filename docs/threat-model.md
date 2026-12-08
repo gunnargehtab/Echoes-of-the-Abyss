@@ -38,13 +38,14 @@ firewall, OS updates), which no file here describes.
    the host's availability.
 3. One backend container runs one Node process, so every room shares one event loop
    (`deploy/compose.playtest.yml`).
-4. The VPS's Docker daemon keeps its default `json-file` log driver, with no size cap.
+4. The VPS's Docker daemon keeps its default `json-file` log driver, with no size cap. Since
+   #2086 `deploy/compose.playtest.yml` names the driver and a cap for every service, so this
+   no longer moves TM-004.
 5. Caddy replaces a client's own `X-Forwarded-For` rather than appending to it, as Caddy 2
    does for a peer outside `trusted_proxies`, which `deploy/Caddyfile` does not set.
 
 **Open questions that would move a ranking:** whether the backend will ever run as several
-processes, since until then the VPS's core count does not change TM-002 or TM-003; whether
-its Docker daemon caps log size (TM-004); and whether the link will ever be posted publicly
+processes, since until then the VPS's core count does not change TM-002 or TM-003; and whether the link will ever be posted publicly
 rather than handed out (every likelihood below).
 
 ## System model
@@ -180,6 +181,7 @@ flowchart LR
 4. **Fill the disk through the report route.** Goal: kill the host slowly. Send 30 maximal
    reports a minute per address, from many IPv6 addresses → each writes a line of up to
    about 4.5 KB to a Docker log nothing caps → the disk fills and the containers fail.
+   Since #2086 the log is capped and the route takes 120 a minute in all, so the disk holds.
 5. **Spend the room's budget on orders.** Goal: lag one match. A seated player sends 240
    messages a second, each naming 256 ids → each id is looked up and refused if not theirs
    → the cost is bounded by the budget, but no test counts it.
@@ -194,11 +196,11 @@ flowchart LR
 | TM-001 | A player with a modified client | A seat in any match; a few handles from its own snapshots | Brute-force the 32-bit seed from `keyedHandle`, then read mint order and the scatter lies' key | Phantoms told apart from real contacts; the bearing lie likely undone; `world.rng`'s draws predictable | Hidden match state; the seed | Handles are per slot; the seed is named in no wire message (`echo.ts`, `contactHandle` comment) | A 32-bit key that fits a known-plaintext search; the comment assumes only a sort must be resisted | Key handles with a secret of at least 128 bits drawn from `crypto.randomBytes` per match, held server-side and recorded in the replay; keep `world.rng`'s seed out of the handle key | None possible server-side: the search is offline | Medium: one script and no server contact, but it takes the insight and a modified client | High: it defeats the deception the game's central system rests on, undetectably | **High** |
 | TM-002 | Any internet host | The public URL | Flood `POST /matchmake/create/match`; each builds a `Match` on the room thread | Every live match stalls; the playtest is down while it lasts | Event loop | `guardOrigins` refuses a foreign `Origin`; since #1960, 30 room-making requests a minute per address (`MATCHMAKING`, `src/http/matchmaking.ts`), and no world built until somebody joins; an unjoined room is disposed after 15 s (`COLYSEUS_SEAT_RESERVATION_TIME`) | Many addresses share no limit; a joined room still builds its world on the thread, which is TM-003's socket | Done in #1960; the ceiling on rooms held came with TM-003's fix (#1961) | Log creates per address a minute; alert on step lag | Low since #1960: a curl loop makes 30 empty rooms a minute; more needs many addresses or a socket per room | High: every match on the host stops while it runs | **Medium** (High before #1960) |
 | TM-003 | Any internet host | The public URL and the Colyseus SDK | Open many sockets, each holding a running room | The one event loop is spent on rooms nobody watches | Event loop | Per-session message budget; rooms close 180 s after a result (`LIFECYCLE.POST_MATCH_S`); since #1961, 24 rooms held at once, 2 per address, and 8 open sockets per address (`ADMISSION`, `src/rooms/admission.ts`, `src/http/sockets.ts`), the rooms checked in `onJoin` before a world is built | Twelve addresses holding two rooms each fill the ceiling, and one IPv6 /64 supplies them, since an address is counted whole; every new match is refused while they hold it; a socket refused at the upgrade reads to the player as a server that never answered | Done in #1961 | A gauge of held rooms and AI seats, to see the ceiling bind | Medium: one address holds 2 rooms since #1961, but the 12 that fill the ceiling come from one IPv6 /64 | Medium since #1961: new matches are refused while it lasts, and the running ones keep the thread | **Medium** (High before #1961) |
-| TM-004 | Any internet host | Many source addresses | Flood the report route | Disk fills | Disk | 30 per minute per address, 8,192-byte body, 10,000 addresses tracked (`REPORTS`) | Per address only; the log has no cap | Cap the backend's Docker log (`max-size`, `max-file`) in `compose.playtest.yml`; add a global report ceiling | Disk-usage alert | Low: days of traffic from many addresses for a small VPS disk | Medium: the host fails, but slowly and visibly | Medium: raised a step because no existing control touches the gap, the log's size |
+| TM-004 | Any internet host | Many source addresses | Flood the report route | Disk fills | Disk | 30 per minute per address, 8,192-byte body, 10,000 addresses tracked (`REPORTS`); since #2086, 120 a minute across every address (`MAX_PER_WINDOW_ALL`), and every service's Docker log capped at five files of 10 MB (`deploy/compose.playtest.yml`) | A flood from many addresses spends the shared 120, so players' own reports are refused while it lasts; nothing on the host warns before its disk fills for another reason | Host side only: a disk-usage alert on the VPS | Disk-usage alert; a gauge of reports refused by the shared ceiling | Low: the logs stop at 150 MB whatever the traffic | Low since #2086: a flood rotates old lines out of the backend's log, and the disk holds | **Low** (Medium before #2086) |
 | TM-005 | A seated player | A seat | Saturate the message budget with id-heavy orders | One room's step slows | Event loop | 240 messages a second, 256 ids, 4 KiB payload, ownership in `Match` | The per-message cost is not counted | Count the worst order's work as `Match.worstStepWork` does a step's | Log a session that spends its whole budget | Low: the budget binds a script to 240 messages a second | Low: refused ids cost a lookup each | Low |
 | TM-006 | A player | A seat | Read a broadcast channel for another player's actions | A leak past the fog | Hidden match state | `ground` is written only by mission beats; mission views are slot-gated; `MatchState` holds lobby rows only | `missionLine` goes to every client in a mission room, safe only because a mission seats one (`maxClients = 1`) | Gate `missionLine` on the player slot, as the mission view is | A test that a two-seat mission room is refused | Low: no channel found that carries another seat's state today | Medium: a leak would be a maphack | Low: the controls hold every channel found |
 | TM-007 | A player | A seat | Name a handle, a unit or a seat it was not issued | An order on another's hull | Match integrity | `entityForHandle` per slot; ownership in `Match`; `removeAi` refuses a human row; reconnection by token | None found | None | None | Low: every path checked refuses it | Medium: a forged order changes a result | Low: the controls hold |
-| TM-008 | Whoever holds `main` or the deploy key | Write access to `main`, or the secret | Ship a hostile image | Root-equivalent on the VPS | Host; key | Deploy only from green `main`; fork events refused; host key pinned; images built on the runner | A Docker user is root-equivalent; `caddy:2.10-alpine` is pinned by tag, not digest | Pin images by digest; use a deploy user limited to `docker load` and `compose up` | Audit `docker` commands on the host | Low: needs a stolen credential or a merged hostile change | High: the whole host | Medium |
+| TM-008 | Whoever holds `main` or the deploy key | Write access to `main`, or the secret | Ship a hostile image | Root-equivalent on the VPS | Host; key | Deploy only from green `main`; fork events refused; host key pinned; images built on the runner; since #2086, Caddy pinned by digest, and `deploy/echoes-deploy.sh` written as the key's forced command: it runs `load`, `files` and `up` and no shell | A Docker user is root-equivalent, and the compose files the key ships still set the containers' privileges; the forced command binds nothing until it is installed on the host | Host side only: install the forced command as its header says, and run Docker rootless or with `userns-remap`, so a hostile compose file holds no root | Audit `docker` commands on the host | Low: needs a stolen credential or a merged hostile change | High: the whole host, until the host side is done | Medium |
 
 ## Criticality calibration
 
@@ -206,10 +208,10 @@ flowchart LR
   runs code on the host. None found.
 - **High:** a client undoes the fog with offline work (TM-001); anyone takes the whole host
   down with a script (TM-002, TM-003, each before its fix).
-- **Medium:** the host degrades slowly or needs operator error (TM-004); a pipeline
-  compromise, given a stolen credential (TM-008); many addresses refuse strangers new matches
+- **Medium:** a pipeline compromise, given a stolen credential (TM-008); many addresses refuse strangers new matches
   without slowing the running ones (TM-003 since #1961).
-- **Low:** one room lags (TM-005); a leak that needs a config change to open (TM-006); an
+- **Low:** a flood the shared report ceiling and the log cap bound (TM-004 since #2086);
+  one room lags (TM-005); a leak that needs a config change to open (TM-006); an
   attack every check already refuses (TM-007).
 
 ## Focus paths for security review
@@ -225,8 +227,8 @@ flowchart LR
 | `packages/backend/src/rooms/MatchRoom.ts` | Builds a world on first arrival; the budget; per-client sends | TM-002, TM-003, TM-005, TM-006 |
 | `packages/backend/src/rooms/lobby.ts` | Seat allocation and the start rule an `addAi` flood leans on | TM-003, TM-007 |
 | `packages/backend/src/http/reports.ts` | The only anonymous write into the host's disk | TM-004 |
-| `deploy/compose.playtest.yml`, `deploy/Caddyfile` | No log cap, no proxy rate limit | TM-002, TM-004 |
-| `.github/workflows/deploy.yml` | The SSH key and the event guard | TM-008 |
+| `deploy/compose.playtest.yml`, `deploy/Caddyfile` | The log cap and the Caddy digest (#2086); no proxy rate limit | TM-002, TM-004, TM-008 |
+| `.github/workflows/deploy.yml`, `deploy/echoes-deploy.sh` | The SSH key, the event guard and the forced command the key runs (#2086) | TM-008 |
 
 ## Evidence
 
@@ -245,7 +247,8 @@ Measured on `main` at `6c70fa1e`, in this repository's container, with 4 cores.
 ## Findings filed
 
 Each high-ranked abuse path is its own `finding` issue, and fixes land in their own pull
-requests: TM-001 in #1959, TM-002 in #1960 and TM-003 in #1961. Their fixes re-ranked TM-002 and
+requests: TM-001 in #1959, TM-002 in #1960 and TM-003 in #1961. TM-004 and TM-008, both
+Medium, took their repository side in #2086; what is left of each is on the host. Their fixes re-ranked TM-002 and
 TM-003 in the table; the evidence above is the state it was measured in.
 
 TM-001's handle half is fixed (#1959, `packages/backend/src/sim/handleKey.ts`). A match

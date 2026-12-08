@@ -22,7 +22,9 @@
 #                                    machine you trust
 #              PLAYTEST_SSH_USER     optional, default `deploy`; must be able to
 #                                    run docker
-#   Secrets    PLAYTEST_SSH_KEY      a private key that user accepts
+#   Secrets    PLAYTEST_SSH_KEY      a private key that user accepts, bound to
+#                                    deploy/echoes-deploy.sh as its forced
+#                                    command (that file's header says how)
 #
 # Switched off, the workflow is green and builds nothing. Switched on with a
 # piece missing, it is red and names the piece: a deploy that skips quietly
@@ -162,20 +164,21 @@ jobs:
       - name: Build the images
         run: $COMPOSE build backend frontend
 
+      # Each ssh line names one of the three verbs deploy/echoes-deploy.sh
+      # runs, the key's forced command on the host (TM-008, docs/threat-model.md).
+      # The key runs nothing else, so a host without that rule installed fails
+      # here, with "command not found".
       - name: Ship the images and the compose files
         run: |
-          docker save echoes-backend:playtest echoes-frontend:playtest | gzip | ssh playtest 'gunzip | docker load'
-          tar -c docker-compose.yml deploy/compose.playtest.yml deploy/Caddyfile \
-            | ssh playtest 'mkdir -p echoes && tar -x -C echoes'
+          docker save echoes-backend:playtest echoes-frontend:playtest | gzip | ssh playtest load
+          tar -c docker-compose.yml deploy/compose.playtest.yml deploy/Caddyfile | ssh playtest files
 
       - name: Start them
         run: |
           # Expanded on the runner on purpose: the host has no ECHOES_DOMAIN or
-          # ECHOES_BUILD until this line writes them.
+          # ECHOES_BUILD until the script writes them into its .env.
           # shellcheck disable=SC2029
-          ssh playtest "cd echoes && printf 'ECHOES_DOMAIN=%s\nECHOES_BUILD=%s\n' '$ECHOES_DOMAIN' '$ECHOES_BUILD' > .env \
-            && $COMPOSE up -d --no-build --remove-orphans \
-            && docker image prune -f"
+          ssh playtest up "$ECHOES_DOMAIN" "$ECHOES_BUILD"
 
       # The page and the server, each through the proxy, from outside the host:
       # what a stranger's browser reaches. The first deploy waits on the
