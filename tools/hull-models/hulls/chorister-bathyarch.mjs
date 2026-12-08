@@ -30,9 +30,11 @@
  * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
  * a stub wing a side, `stub_wing_s` and `_p` (`leggedWings`). Each is one
  * grey box from x = −5 to +14, square-cornered in plan, from 4.2 m off
- * the keel, inside the hull's skin, to 9.5 m off it: its outboard edge stands 4.3 m
- * clear of the pressure hull's 5.2 m flank, and the script refuses a
- * build under 4. Nothing on a wing stands outboard of that edge. Its root
+ * the keel, inside the hull's skin, to 9.5 m off it: its outboard edge
+ * stands 4.3 m clear of the bare drum's 5.2 m flank over 11.3 m of its
+ * length, and the script refuses a build under 4 off the drum. Beside a
+ * sheath it is 4.08 m clear, and 3.85 m where a middle frame passes, for
+ * 0.7 m at each. Nothing on a wing stands outboard of that edge. Its root
  * is laid over the after sheath's forward end, the fore sheath's after
  * end and the two middle frames, which pass through it.
  *

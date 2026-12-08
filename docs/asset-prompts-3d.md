@@ -1180,7 +1180,7 @@ that navy's rule — and #2028 redrew the Commune's to its own: one smooth seed,
 growth rings inside the outline and the limbs as one pair of flippers. #2029 redrew the
 Consortium's to its own: one black drum 19 m across, the carapace as five bands and two end
 frames standing proud of it, and the limbs as one pair of boxed crane arms folded along the
-bow quarters, 5 m clear of the hull. The Knights' Submersible keeps the plan it was given: the
+bow quarters, 5 m clear of the drum. The Knights' Submersible keeps the plan it was given: the
 heavy segmented pressure carapace and the folded manipulator limbs, said its own way.
 
 ```text
@@ -1215,7 +1215,7 @@ rings round it with the bladder showing through the middle one, the rostrum and 
 its own two points, and the limbs as one pair of fins abaft the bladder. #2029 redrew the
 Consortium's to its own: one pressure hull, the three segments as two sheaths of older plate
 with the bare hull showing between them, the rostrum a ram, the telson its stern planes, and
-the limbs as one jack-leg stowed on each stub wing, 4.3 m clear of the hull. The Knights'
+the limbs as one jack-leg stowed on each stub wing, 4.3 m clear of the drum. The Knights'
 Chorister keeps the plan it was given.
 
 ```text

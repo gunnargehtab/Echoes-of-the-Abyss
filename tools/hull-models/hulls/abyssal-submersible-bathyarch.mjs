@@ -6,9 +6,10 @@
  * "Mid-size deep-raiding hull, 95 m, born to crush depth (Pressure Rating
  * 3, SIG 22 idle). Heavy segmented pressure carapace … Folded manipulator
  * limbs" — said the Consortium's way: a submarine that has been repaired
- * rather than replaced. The paragraph under the block keeps those two
- * nouns for this navy; the head plate, the rostrum, the eyes, the spines
- * and the rank of limbs are the Directorate's rule, and its red is this
+ * rather than replaced. The paragraph under the block owes another navy
+ * those two nouns only. The waist, the pair carried ahead, the crusher
+ * and the rank of limbs are the Directorate's rule; the head plate, the
+ * rostrum, the eyes and the spines are not owed, and its red is this
  * navy's amber.
  *
  * Built, not ported (#2029, off #2023). Until then this file was a port of
@@ -43,8 +44,10 @@
  * - `arm_rest_*`: an oxide chock on the fifth band, from inside the band
  *   out under both girders, which lie on it.
  * - The forearm's outboard face is 14.5 m off the keel: 5.0 m clear of
- *   the pressure hull's 9.5 m flank. The claws' tips reach 14.9 m. The
- *   script refuses a build under 4.
+ *   the bare drum's 9.5 m flank, 4.2 m where it passes the fifth band
+ *   and 3.8 m at the forward end frame. The claws' tips reach 14.9 m,
+ *   beside the head and the nose. The script refuses a build under 4 off
+ *   the drum.
  *
  * WHAT IT IS, from the bow:
  *
@@ -128,8 +131,11 @@
  * - **The patches lie flat on their plates.** The export stood each on
  *   edge with a rivet at each corner; a plate on edge shows the bake a
  *   line.
- * - **The beacon stands on the end frame.** On the cone it stood in the
- *   upper rudder.
+ * - **The beacon stands on the end frame.** At the export's station on
+ *   the cone it would stand in this hull's upper rudder.
+ * - **The root is `consortium_abyssal_submersible`**, as the navy's other
+ *   scripts name theirs. The export's was `bathyarch-abyssal-submersible`,
+ *   and nothing reads it.
  * - **One screw of two blades**, the shroud and hub the export's parts,
  *   on `shroudedScrew` as the navy's other redrawn hulls have it.
  */
