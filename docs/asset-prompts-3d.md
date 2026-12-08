@@ -1036,7 +1036,7 @@ hangs clear of the pressure hull, at one station each. Light Scout, at the
 bow: a boxed sensor head on a straight boom, the head carried at least 4 m
 ahead of the pressure hull and wider than the boom under it. Corvette,
 amidships: a square-cornered sponson on each flank, standing at least 4 m
-clear of the pressure hull, with the torpedo tubes racked in it. Cruiser,
+clear of the pressure hull, with the torpedo tubes racked on it. Cruiser,
 at the stern: two screw tunnels, one on each quarter, square in plan, each
 standing at least 4 m clear of the pressure hull, with open water on the
 keel between them. The Light Scout and the Corvette drive one screw on the
@@ -1093,12 +1093,12 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   The owner set four readings on 8 December 2026
   ([#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029)). The Corvette's
   sponson is square-cornered, not equal-sided: as built it is 34 m by 5.85 m, since one as
-  long as it is wide leaves the plan under the law's fill floor. The Light Scout may bolt a
-  saddle tank to each flank, 2.0 m clear as built, under the 4 m the block keeps for the
-  Corvette. The Cruiser is one pressure hull, which is how the law's "a cylinder or a box"
-  reads, with its two tunnels off the quarters. Its two lattice towers are the Cruiser
-  block's "fixed hydrophone masts", which the law now lists among what may stand on a
-  pressure hull.
+  long as it is wide leaves the plan under the law's fill floor. Its tubes are racked on it,
+  as the block now says, where it said "in". The Light Scout may bolt a saddle tank to each
+  flank, 2.0 m clear as built, under the 4 m the block keeps for the Corvette. The Cruiser
+  is one pressure hull, which is how the law's "a cylinder or a box" reads, with its two
+  tunnels off the quarters. Its two lattice towers are the Cruiser block's "fixed hydrophone
+  masts", which the law now lists among what may stand on a pressure hull.
 - **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
   than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
   whip the tail of a leaf that glides.
