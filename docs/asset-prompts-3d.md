@@ -1026,9 +1026,9 @@ less, and each carries a plan feature the other two lack. Each navy's three feat
 one part its own plan rule is about: the gear the Consortium's job hangs on the pressure
 hull, the Commune's tail, the Directorate's reach and the Knights' instrument. So the part
 that tells the class is the part that already tells the navy. A Light Scout, Corvette or
-Cruiser prompt is its UNIT block above, its navy's FACTION block and its navy's SIZE CLASS
-block below. The feature is drawn inside the FACTION block's plan rule, never as an
-exception to it.
+Cruiser prompt is the STYLE block, its navy's FACTION block, its UNIT block above and its
+navy's SIZE CLASS block below. The feature is drawn inside the FACTION block's plan rule,
+never as an exception to it.
 
 ```text
 SIZE CLASS — Bathyarch Consortium: the three differ by the gear the job
@@ -1037,10 +1037,12 @@ bow: a boxed sensor head on a straight boom, the head carried at least 4 m
 ahead of the pressure hull and wider than the boom under it. Corvette,
 amidships: a square sponson on each flank, standing at least 4 m clear of
 the pressure hull, with the torpedo tubes racked in it. Cruiser, at the
-stern: two screw tunnels, one on each quarter, square in plan, with open
-water on the keel between them. The Light Scout and the Corvette drive one
-screw on the keel, and neither the Corvette nor the Cruiser carries
-anything ahead of its bow.
+stern: two screw tunnels, one on each quarter, square in plan, each
+standing at least 4 m clear of the pressure hull, with open water on the
+keel between them. The Light Scout and the Corvette drive one screw on the
+keel. Neither the Corvette nor the Cruiser carries anything ahead of its
+bow, and neither the Light Scout nor the Cruiser stands anything 4 m clear
+of its flanks.
 ```
 
 ```text
@@ -1069,7 +1071,9 @@ drawn to a point at each end. Corvette: a fork, two straight tines parallel
 to the keel, one each side of the bow, each carried clear of the blade on a
 pylon with open water between tine and blade. Cruiser: a ring, one crystal
 ring about the blade, carried clear of it on spokes, with open water
-between ring and blade in every quarter.
+between ring and blade in every quarter. The bar, each tine at its root
+and the ring's band are at least 4 m across in plan, and the open water
+beside each is at least 4 m wide.
 ```
 
 Each feature is an argument about sound or depth, as the law asks of every rule:
@@ -1089,25 +1093,29 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
 - **The Knights' instrument says what the hull does with sound.** A bar is a baseline, two
   hydrophones a known distance apart, and the scout listens across it. A fork brackets the
   bearing a strike hull fires down. A ring has no bearing: the command hull is loud all round.
+  The 4 m is the law's own test: a part narrower than 4 m is under 2 px at the chart's
+  floor, and an instrument a player cannot see tells no class. The Directorate's whips are
+  thinner, and the law already reads that navy's reach off thin parts.
 
 The four blocks were recorded before the redraws that owe them
-([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)), so eight of the
-twelve features are not yet in a model:
+([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December
+2026 eight of the twelve features were not yet in a model:
 
 | Navy | Drawn | Owed |
 | --- | --- | --- |
 | Consortium | none | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029) |
 | Commune | all three, by [#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028) | none |
 | Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026) | the Light Scout and the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
-| Knights | none: the Corvette's two lance prongs are 1 m across and under | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032) |
+| Knights | none: the Corvette's two lance prongs are 1 m across and under, a quarter of the block's 4 m | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032) |
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
 met by proportion as well: the three are drawn to different beams for their length, as the
 Commune's are. Each redraw names its feature in the hull script's header, as the Commune's
-three do under "THE PLAN FEATURE THE OTHER TWO LACK". Two kinds outside the three already
-carry a neighbouring part, and stay apart from it. The Verger combs one antenna, the port
-one, and the Cruiser combs both. The Herald's fork is its own bow split in two, and the
-Corvette's tines stand beside a whole blade.
+three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
+of the three, not by the navy: the Dredge carries a claw, the Verger a comb on its port
+antenna, the Antiphon a ring and the Gantry two screw shrouds. Rule 3's 0.85 between kinds
+holds those apart. The Verger's comb is its accent, so with both antennae combed the
+Cruiser's accent is another part, which its header names.
 
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
