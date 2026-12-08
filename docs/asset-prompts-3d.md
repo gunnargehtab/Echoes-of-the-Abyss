@@ -1020,6 +1020,95 @@ and fixed hydrophone masts; sustained glow from vents, sensor arrays and
 lit ports — this is a loud ship and it looks it.
 ```
 
+Every navy fields these three kinds, and [factions.md](factions.md#silhouette-law)'s rule 3
+asks more of them than of any other: drawn to one length, a navy's three overlap by 0.75 or
+less, and each carries a plan feature the other two lack. Each navy's three features vary the
+one part its own plan rule is about: the gear the Consortium's job hangs on the pressure
+hull, the Commune's tail, the Directorate's reach and the Knights' instrument. So the part
+that tells the class is the part that already tells the navy. A Light Scout, Corvette or
+Cruiser prompt is its UNIT block above, its navy's FACTION block and its navy's SIZE CLASS
+block below. The feature is drawn inside the FACTION block's plan rule, never as an
+exception to it.
+
+```text
+SIZE CLASS — Bathyarch Consortium: the three differ by the gear the job
+hangs clear of the pressure hull, at one station each. Light Scout, at the
+bow: a boxed sensor head on a straight boom, the head carried at least 4 m
+ahead of the pressure hull and wider than the boom under it. Corvette,
+amidships: a square sponson on each flank, standing at least 4 m clear of
+the pressure hull, with the torpedo tubes racked in it. Cruiser, at the
+stern: two screw tunnels, one on each quarter, square in plan, with open
+water on the keel between them. The Light Scout and the Corvette drive one
+screw on the keel, and neither the Corvette nor the Cruiser carries
+anything ahead of its bow.
+```
+
+```text
+SIZE CLASS — Pelagia Commune: the three differ by the tail, what trails on
+the keel. Light Scout: a swallow tail, the stern forked to two points with
+open water on the keel between them. Corvette: a round fan fluke, the stern
+closed in one round across the keel. Cruiser: a tail whip, one prong on the
+keel with no fluke and no fork.
+```
+
+```text
+SIZE CLASS — Abyssal Directorate: the three differ by the reach, what
+stands ahead of the head. Light Scout: two bare whip antennae, each reaching
+ahead of the head for a fifth of the hull's length or more, with no hand and
+no spine on them. Corvette: two claws, each an arm out to an elbow and a
+hand wider than its arm, with two fingers on the hand. Cruiser: two
+hydrophone combs, each antenna a mast with a rank of five spines or more
+down its outboard edge.
+```
+
+```text
+SIZE CLASS — Hadron Knights: the three differ by the instrument beside the
+blade. Light Scout: a bar, one straight hydrophone bar at right angles to
+the keel abaft amidships, standing clear of the blade on both sides and
+drawn to a point at each end. Corvette: a fork, two straight tines parallel
+to the keel, one each side of the bow, each carried clear of the blade on a
+pylon with open water between tine and blade. Cruiser: a ring, one crystal
+ring about the blade, carried clear of it on spokes, with open water
+between ring and blade in every quarter.
+```
+
+Each feature is an argument about sound or depth, as the law asks of every rule:
+
+- **The Consortium's gear moves aft as the hull grows louder.** The Light Scout, at SIG 6,
+  holds its sensor head ahead of its own machinery. The Corvette hangs its torpedoes outside
+  the vessel that buys its depth. The Cruiser, at SIG 55, shows the two screws that make it
+  the loudest of the three.
+- **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
+  than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
+  whip the tail of a leaf that glides.
+- **The Directorate's reach says what the hull is for.** Its antennae are the Listening made
+  visible ([factions.md](factions.md#silhouette-law)), and the scout's are a fifth of its
+  length, twice the law's least. The skirmisher carries the pair that strikes. The command
+  hull, which hears for the fleet at HYD 65 ([units.md](units.md)), carries the Cruiser
+  block's "prominent sensor arrays and fixed hydrophone masts" as its combs.
+- **The Knights' instrument says what the hull does with sound.** A bar is a baseline, two
+  hydrophones a known distance apart, and the scout listens across it. A fork brackets the
+  bearing a strike hull fires down. A ring has no bearing: the command hull is loud all round.
+
+The four blocks were recorded before the redraws that owe them
+([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)), so eight of the
+twelve features are not yet in a model:
+
+| Navy | Drawn | Owed |
+| --- | --- | --- |
+| Consortium | none | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029) |
+| Commune | all three, by [#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028) | none |
+| Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026) | the Light Scout and the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
+| Knights | none: the Corvette's two lance prongs are 1 m across and under | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032) |
+
+A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
+met by proportion as well: the three are drawn to different beams for their length, as the
+Commune's are. Each redraw names its feature in the hull script's header, as the Commune's
+three do under "THE PLAN FEATURE THE OTHER TWO LACK". Two kinds outside the three already
+carry a neighbouring part, and stay apart from it. The Verger combs one antenna, the port
+one, and the Cruiser combs both. The Herald's fork is its own bow split in two, and the
+Corvette's tines stand beside a whole blade.
+
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
 hull, 95 m, born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy
