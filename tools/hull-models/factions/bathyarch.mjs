@@ -6127,19 +6127,14 @@ export function saddleTanks(root, mats, { x: [aft, fore], z: [inner, outer], y: 
  * and an outboard wall, `wall` thick — from `x[0]` to `x[1]` along the
  * keel and `z[0]` to `z[1]` off it, open fore and aft, so the roof alone
  * draws its plan and the screw shows from astern. Inside it the screw on
- * the duct's axis (`shroudedScrew` with no ring: the duct is the shroud),
- * a stay plate across the duct that carries the hub, a drive leg, one box
- * from the hull's quarter into the inboard wall, that carries the duct, and
- * with `shaft` the drive shaft's tube on the screw's axis from `shaft.x[0]`
- * in the hub to `shaft.x[1]` inside the hull's flank, `shaft.r` in radius.
+ * the duct's axis (`shroudedScrew` with no ring: the duct is the shroud).
+ * What carries the duct and the hub is `quarterLegs`, below.
  *
- * `screw_tunnel_<side>_roof · _floor · _in · _out · tunnel_stay_<side> ·
- * drive_leg_<side> · drive_shaft_<side> · prop_hub_<side> ·
- * prop_blade_<side>_<i>`, starboard first. `mats` is
- * `{ duct, stay, leg, hub, blade, shaft }`.
+ * `screw_tunnel_<side>_roof · _floor · _in · _out · prop_hub_<side> ·
+ * prop_blade_<side>_<i>`, starboard first. `mats` is `{ duct, hub, blade }`.
  */
 export function screwTunnels(root, mats, opts) {
-  const { x: [aft, fore], z: [inner, outer], y: [foot, top], wall, hub, blades, stay, leg, shaft, cut: rule } = opts;
+  const { x: [aft, fore], z: [inner, outer], y: [foot, top], wall, hub, blades, cut: rule } = opts;
   const len = fore - aft;
   const cx = (aft + fore) / 2;
   const cy = (foot + top) / 2;
@@ -6150,22 +6145,92 @@ export function screwTunnels(root, mats, opts) {
     add(root, `${name}_floor`, box(len, wall, outer - inner), mats.duct, [cx, foot + wall / 2, cz]);
     add(root, `${name}_in`, box(len, top - foot - 2 * wall, wall), mats.duct, [cx, cy, sgn * (inner + wall / 2)]);
     add(root, `${name}_out`, box(len, top - foot - 2 * wall, wall), mats.duct, [cx, cy, sgn * (outer - wall / 2)]);
-    add(root, `tunnel_stay_${side}`, box(stay.t, stay.h, outer - inner - 2 * wall), mats.stay, [stay.x, cy, cz]);
-    const [lAft, lFore] = leg.x;
-    const [lIn, lOut] = leg.z;
-    const [lFoot, lTop] = leg.y;
-    add(root, `drive_leg_${side}`, box(lFore - lAft, lTop - lFoot, lOut - lIn), mats.leg, [
-      (lAft + lFore) / 2,
-      (lFoot + lTop) / 2,
-      (sgn * (lIn + lOut)) / 2,
-    ]);
-    if (shaft) {
-      const [sAft, sFore] = shaft.x;
-      const tube = cyl(shaft.r, shaft.r, sFore - sAft, (rule ?? METRE).round(shaft.r));
-      add(root, `drive_shaft_${side}`, tube, mats.shaft ?? mats.hub, [(sAft + sFore) / 2, cy, cz], TO_BOW);
-    }
     shroudedScrew(root, { hub: mats.hub, blade: mats.blade }, { tag: side, x: blades.x, y: cy, z: cz, hub, blades, cut: rule });
   });
+}
+
+/**
+ * The legs a Cruiser's tunnels stand on: one plate a side, flat on the
+ * screws' axis from `y[0]` to `y[1]`, drawn as `outline` (`[x, z]`, the
+ * starboard one; the port one is its mirror). Its inboard edge is inside
+ * the hull's stern, its after end runs into the duct and carries the hub,
+ * and what shows between is the leg — so a tunnel visibly hangs off the
+ * hull's quarter, and nothing ends in a cut face.
+ *
+ * `drive_leg_s · drive_leg_p`.
+ */
+export function quarterLegs(root, mat, { outline, y: [foot, top], name = 'drive_leg' }) {
+  bothSides((side, sgn) => {
+    const pts = outline.map(([px, pz]) => [px, sgn * pz]);
+    if (sgn < 0) pts.reverse();
+    add(root, `${name}_${side}`, plan(pts, top - foot), mat, [0, (foot + top) / 2, 0]);
+  });
+}
+
+/**
+ * A box pressure hull — "a cylinder or a box carries everything"
+ * (docs/factions.md): one eight-sided section swept along the keel, a
+ * flat crown `flat` of the half-beam across, a shoulder falling from it
+ * to a vertical flank that stands `flank` of the half-height either side
+ * of the axis, and the same below. `<name>` is the parallel body from
+ * `x[0]` to `x[1]`; `<name>_bow` and `<name>_stern` draw it in to
+ * `bow.half` and `stern.half` (`[halfBeam, halfHeight]`) over `bow.length`
+ * and `stern.length`, so in plan each end is two straight chamfers and a
+ * square face. `frames` are hoops of the same section `proud` of the
+ * skin, `<name>_frame_<i>`. Returns the crown's height, the flat's and
+ * the hull's half-beam, and the flank's half-height.
+ */
+export function chinedHull(root, { hull, end, frame }, opts) {
+  const { name = 'pressure_hull', x: [aft, fore], half: [hb, hh], y = 0, flat = 0.4, flank = 0.45 } = opts;
+  const { bow, stern, frames } = opts;
+  const section = [
+    [-flat, 1],
+    [flat, 1],
+    [1, flank],
+    [1, -flank],
+    [flat, -1],
+    [-flat, -1],
+    [-1, -flank],
+    [-1, flank],
+  ];
+  // Bow first: the section runs crown, starboard, keel, so its sides face
+  // out only that way round (kit.mjs `sweep`, #840).
+  const run = (n, m, stations) =>
+    add(root, n, uvAlike(sweep(stations.map(([sx, b, h]) => [sx, b, h, y]), section)), m);
+  run(name, hull, [
+    [fore, hb, hh],
+    [aft, hb, hh],
+  ]);
+  run(`${name}_bow`, end, [
+    [fore + bow.length, ...bow.half],
+    [fore, hb, hh],
+  ]);
+  run(`${name}_stern`, end, [
+    [aft, hb, hh],
+    [aft - stern.length, ...stern.half],
+  ]);
+  if (frames)
+    frames.x.forEach((fx, i) =>
+      run(`${name}_frame_${i}`, frame, [
+        [fx + frames.w / 2, hb + frames.proud, hh + frames.proud],
+        [fx - frames.w / 2, hb + frames.proud, hh + frames.proud],
+      ])
+    );
+  return { crown: y + hh, flat: flat * hb, half: hb, sheer: flank * hh };
+}
+
+/**
+ * Plates standing on a flank: `[name, finish, [l, h], [x, y], side]`
+ * each, a box `l` along the keel and `h` up the flank, `t` thick, laid on
+ * the outermost surface of `on` on its beam line (kit.mjs `seat`, `beam`),
+ * `side` +1 to starboard. A rivet is a small one.
+ */
+export function beamPlates(root, mats, { on, t, plates }) {
+  for (const [name, finish, [l, h], [x, y], side] of plates) {
+    if (!mats[finish]) throw new Error(`beamPlates: ${name} asks for '${finish}', not among ${Object.keys(mats)}`);
+    const { at, rot } = seat(root, on, [x, y, 0], { stand: t / 2, beam: side });
+    add(root, name, box(l, t, h), mats[finish], at, rot);
+  }
 }
 
 /**
