@@ -937,6 +937,10 @@ and no row below is open.
 | A client recovering the match seed from its contact handles | [#1959](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1959) |
 | Anonymous matchmaking stalling the server on every create | [#1960](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1960) |
 | One socket holding a running match, with no cap on live rooms | [#1961](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1961) |
+| A hull-plan check stripping nothing on a hull under 17 m | [#2082](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2082) |
+| The Verger’s header citing a stale nearest-plan figure | [#2083](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2083) |
+| Hull headers quoting figures read against other hulls | [#2088](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2088) |
+| A camera jump stalling a frame, and High’s CPU cost | [#2087](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2087) |
 
 **How the project runs**
 
@@ -963,6 +967,8 @@ and no row below is open.
 | A depth charge set to the contact under the pointer | [#1994](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1994) |
 | Flat track outlines, foot rings and ghosted tracks leaving the world view | [#1993](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1993) |
 | A click picking a ghosted hull track the world view no longer draws | [#2001](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2001) |
+| The automerge guard failing to start from 2 to 6 December | [#2089](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2089) |
+| The loop skill naming the cause of refused GitHub writes | [#2092](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2092) |
 
 **Look work at High**
 
@@ -1014,6 +1020,7 @@ is tagged from a green `main`.
 | Objective rows pointing at a marker their gloss never names | [#1922](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1922) |
 | Loading-place rings spilling past the region a load runs in | [#1923](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1923) |
 | Threat-modelling the game server before the playtest deploy | [#1920](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1920) |
+| The playtest deploy’s log caps and pinned proxy image | [#2086](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2086) |
 
 ---
 
