@@ -37,7 +37,7 @@
  * waist at each join, the middle one membrane, a rostrum cone, a tail
  * cone, two pectorals, two flukes and a dorsal leaf. The law's measure
  * read a 52 % pinch on it, no accent, no part standing clear, and its
- * nearest plan the Directorate's Chorister at 0.75. The block did not
+ * nearest plan the Directorate's Chorister. The block did not
  * move; every number below is a shape decision, and "WHAT THE BLOCK DID
  * NOT SAY" lists them. Metre-true at 50 m along +X, the hull axis at
  * y = 0: the body's own points are the bow at +25 and the stern at −25,
@@ -123,40 +123,38 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs chorister-pelagia` read
  * the baked map on 4 December 2026: mirror 0.92; fill 0.39; no waist; no
  * forked reach; one part a side standing 4 m clear, 11.5 m to port and
- * 14.6 m to starboard; nearest plan the Commune's Verger at 0.75, its
- * nearest kin, under the 0.85 at which two kinds read as one. The
+ * 14.6 m to starboard; nearest plan the Commune's Verger, its nearest
+ * kin, under the 0.85 at which two kinds read as one. The
  * measure counts waists over the middle 70 % of the length. Sliced by
  * hand over all of it, rays down on the body every 0.25 m, the beam only
  * rises from the stern to x = +3 and only falls from there to the bow:
  * no station of 200 reverses by a centimetre. The nearest of another
- * navy's is the Knights' Harvester at 0.642, then the Directorate's
- * Chorister at 0.637 (0.586 since #2027 redrew it): 0.105 under the
- * Verger. What the measure asks of the shape is in pelagia.mjs, over the
+ * navy's is the Knights' Harvester, well under the Verger; the same
+ * command reads the nearest plan live. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.5 m here (3 % of the length).
  *
  * THE DRIFTER'S FIELDED SIBLING. The Verger's is a dormant variant,
  * which nothing loads (docs/models-plan.md §3.4). Of the plans a player
- * can field the nearest to this one is the Drifter's at 0.718, then the
- * Cruiser's at 0.626 and the Runner's at 0.614. Until this hull the
- * Drifter's nearest fielded plan was another navy's, the Consortium's
- * Cruiser at 0.680 (hulls/drifter.mjs); it is this one now, 0.038 over
- * that. The two are one skeleton, a seed pod with one pair of leaves
+ * can field the nearest to this one is the Drifter's, then the Cruiser's
+ * and the Runner's. Until this hull the Drifter's nearest fielded plan was
+ * another navy's, the Consortium's Cruiser (hulls/drifter.mjs); it is this
+ * one now. The two are one skeleton, a seed pod with one pair of leaves
  * abaft amidships, and three things in the outline tell them apart.
  * The Drifter ends in a crescent fluke 12.5 m across and this hull in
  * its own point, with no fluke. This hull's starboard fin runs 20.5 m,
  * 0.41 of the length, to within 0.4 m of the stern's station, where the
- * Drifter's vanes end 8 m short of its stern. And the bow: the Drifter
- * is a spindle, 3.6 m across 3 m abaft its bow, a quarter of its beam,
- * where this hull is 7.0 m across at the same station, half its beam.
+ * Drifter's vanes end well short of its stern. And the bow: the Drifter
+ * is a spindle, where this hull is 7.0 m across 3 m abaft its bow, half
+ * its beam.
  * The bow is the cohort's own: the roster's slowest combat hull, with
  * "no engine to speak of" (docs/units.md), is a bladder with a tail and
  * not a dart. At the floor (0.5 px/m) the second pixel from the bow
- * carries 3.4 px of ink where the Drifter's carries 1.8.
+ * carries 3.4 px of ink, more than the Drifter's.
  *
  * Two more differences are not outline and are not counted as one. The
  * back carries one pale window with a paler dome in it, where the
  * Drifter's carries two dark shells side by side: value. And this hull
- * is 25 px long at the floor where the Drifter is 31: size, which the
+ * is 25 px long at the floor, shorter than the Drifter: size, which the
  * law's finding of 2 December does not take for a difference of kind
  * (docs/factions.md: the three shared kinds "differed mostly by size").
  *
@@ -165,24 +163,21 @@
  * record and not a reading a command reproduces. The plan was drawn in 2D
  * and read against the live roster before a part was built, twice. The
  * first plan was a seed pointed at both ends with its fins rooted at
- * x = −8: it predicted mirror 0.904, the Verger at 0.756, the Drifter at
- * 0.736 and the Directorate's Chorister at 0.637, and its bake read
- * 0.926, 0.763, 0.752 and 0.636. The review of that build asked for one
- * more difference from the Drifter in the outline, one that belongs to
- * the cohort's role, and the second study read 47 variants of three kinds
- * against the roster as it then stood: round-ended paddles for fins, a
- * broader body, and a bluff bow. A body 16 m across or broader took the
- * Drifter under 0.70, the floor this hull keeps over the Consortium
- * Cruiser's 0.680. Paddles alone held every band, the Drifter at 0.732,
- * and with a bluff bow as well took it to 0.695, so one of the two could
- * be had; the bow is the body's own end and the one that says slow.
- * Fullest forward as well, at x = +8, read 0.690. The plan taken is the
- * first plan with its knots from x = +11 forward fuller and its fins'
- * root a metre forward, at x = −7, which holds the Drifter. It predicted
- * mirror 0.930, the Verger at 0.746, the Drifter at 0.723 and the nearest
- * of another navy's the Knights' Harvester at 0.641; the bake reads
- * 0.922, 0.747, 0.718 and 0.642. No other row of the roster moved a band
- * or a nearest plan for it.
+ * x = −8: it predicted mirror 0.904, and its bake read 0.926, with the
+ * Verger nearest and the Drifter next. The review of that build asked for one more difference from the
+ * Drifter in the outline, one that belongs to the cohort's role, and the
+ * second study read 47 variants of three kinds against the roster as it
+ * then stood: round-ended paddles for fins, a broader body, and a bluff
+ * bow. A body 16 m across or broader took the Drifter's overlap under the
+ * floor this hull keeps over the Consortium Cruiser's. Paddles alone held every
+ * band, and with a bluff bow as well cut the Drifter's overlap further,
+ * so one of the two could be had; the bow is the body's own end and the
+ * one that says slow. The plan taken is the first plan with its knots
+ * from x = +11 forward fuller and its fins' root a metre forward, at
+ * x = −7, which holds the Drifter. It predicted mirror 0.930 and the bake
+ * reads 0.922, with the Verger nearest, then the Drifter, and the nearest
+ * of another navy's the Knights' Harvester. No other row of the roster moved a band or a
+ * nearest plan for it.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

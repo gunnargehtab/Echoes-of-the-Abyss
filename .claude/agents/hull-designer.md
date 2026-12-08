@@ -132,6 +132,13 @@ the brief; the numbers are constraints, not suggestions.
 - **A header states what the model does.** A sentence that places a part, like "the lures
   hang over the belt", is a measurement the reviewer will take. Write it after measuring,
   not as the intent.
+- **A header quotes no figure read against another hull.** An overlap with another plan,
+  a lead over one, another hull's gain or another hull's measure goes stale when that hull
+  is redrawn, and nothing re-reads it: #2070, #2071 and #2083 each corrected one (#2088).
+  Name the hull and the comparison in words. `node tools/hull-models/plans.mjs <slug>` reads
+  the nearest plan, the nearest kin and the nearest size class live, and the bake reads a
+  gain; nothing reads a ranking past them or a lead. This hull's own figures stay, since
+  redrawing it is what rewrites its header.
 - **Prompts here transcribe the visual law; they never invent it.** If a prompt you want to
   write disagrees with `art-direction.md`, `factions.md` or `style-neon-noir.md`, the prompt
   is the bug — say so rather than writing it.

@@ -25,7 +25,7 @@
  *   (`bowArray`'s `coreLead`). The lead is the largest that keeps the tip
  *   inside the design half-length of 47.5 — 0.25 pushes the bow out — and
  *   at that lead the core owns 40 cells of the 4 px/m raster, 2.5 m²
- *   facing up where none did, twice the Clarion's core, so it reads. The
+ *   facing up where none did, more than the Clarion's core, so it reads. The
  *   hull is drawn 95.01 m to it (the drive prism reaches −47.51, a
  *   centimetre past `STERN`, as it always has), so the bake's rescale is
  *   0.9999 where the crystal's tip at 47.3 had left it 1.002.

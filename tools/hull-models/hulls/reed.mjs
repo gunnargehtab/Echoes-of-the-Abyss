@@ -41,8 +41,8 @@
  *
  * - **How thin a reed is.** 4.96 m across the forward node, 4.60 across the
  *   after one and 2.62 along the bare stem between them — 0.071 and 0.037
- *   of the length, where the Weaver's thread is 0.07 at its fullest, the
- *   Glider's stem 0.11 and the Blight's pod 0.17. That is the block's
+ *   of the length, about the Weaver's thread at its fullest and under the
+ *   Glider's stem and the Blight's pod. That is the block's
  *   "thinnest gun hull in the roster" measured, and it is measured on the
  *   stem: the 18.4 m of beam the intake reports is the two leaves, which
  *   are membrane. The nodes stand 24 m apart at x 13 and −11, 0.19 and
@@ -58,7 +58,7 @@
  *   than `wing` because the block's own "No wing" would otherwise be
  *   contradicted by a part name. Starboard off the forward node, span 21.5
  *   by 9.2 of chord; port off the after node, 16.5 by 7.6 — 0.43 and 0.46
- *   of chord to span, against that wing's 0.50 on the Glider, which is what
+ *   of chord to span, narrower than that wing on the Glider, which is what
  *   "narrow" buys. Neither carries a ring across the blade or a vein along
  *   its edge: the rings are the Glider's stiffening for a hull that coasts
  *   on its wing, and the vein is a lamp the block does not give this hull
@@ -118,17 +118,16 @@
  *   is lit: the leaves are membrane, the lips are a transient, the seeds
  *   are cladding, the vein is clad.
  * - **The nose.** 7 m of five-sided cone at r 1.0 where the stem's lathe
- *   ends, skin to skin — a shade finer than the Weaver's r 1.1, on a hull
+ *   ends, skin to skin — a shade finer than the Weaver's nose, on a hull
  *   of the same length.
  *
  * The light, measured (`lightAudit`, printed on export): nav_bow 0.75 m²,
  * nav_tail 0.75 — 1.5 m² facing up on a 390 m² plan, nothing hidden, which
- * is the Weaver's own figure on five sixths of its plan — 389.6 m² against
- * 462.9. The bake at
+ * is the Weaver's own lit area on a smaller plan. The bake at
  * E(12) = 1.06 reads raw E 2.84 → calibrated 1.06 at a gain of ×0.373: 24×
  * above the ×1/64 floor docs/models-plan.md §3.2 warns the quiet end about
  * and 172× under the ×64 ceiling, with no lamp but the two marks — the
- * Weaver's raw 1.89 at the same E is the same two marks on a fuller hull.
+ * Weaver's lower raw E is the same two marks on a fuller hull.
  * 16 parts, 2,046 triangles, six materials, bounds x ±35, y −4.6..6.6,
  * z −8.4..10.0; the 18.4 m of beam is the two leaves and the 11.2 m of
  * height is the fluke's two lobes.
@@ -204,8 +203,8 @@ const SQUASH = 0.78;
 /**
  * The stem's stations, [x, r] in metres: a reed. 2.6 m across between the
  * nodes and 4.96 at the forward one — 0.071 of the length at its fullest,
- * where the Weaver's thread is 0.07, the Glider's stem 0.11 and the
- * Blight's pod 0.17. Open at the nose root, where the cone covers it, and
+ * about the Weaver's thread and under the Glider's stem and the Blight's
+ * pod. Open at the nose root, where the cone covers it, and
  * drawn out to the peduncle the fluke stands on.
  */
 const PROFILE = [

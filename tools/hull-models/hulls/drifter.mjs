@@ -87,8 +87,9 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs drifter` read the baked
  * map on 3 December 2026: mirror 0.94; no waist; no forked reach; one part
  * a side standing 4 m clear, 10.9 m to port and 12.3 m to starboard;
- * nearest plan the Commune's Verger at 0.77, its nearest kin, under the
- * 0.85 at which two kinds read as one. What the measure asks of the
+ * nearest plan the Commune's Verger, its nearest kin, under the 0.85 at
+ * which two kinds read as one; the same command reads the nearest plan live.
+ * What the measure asks of the
  * shape is in pelagia.mjs, over the builders: a stalk under 1.86 m here (3 % of
  * the length), and a fluke rooted in the last 15 % of the length, where
  * the measure counts no waist.
@@ -96,24 +97,24 @@
  * That nearest plan is a hull nobody meets. The Commune's Verger is a
  * dormant variant, which nothing loads (docs/models-plan.md §3.4). Of
  * the plans a player can field the nearest to this one is the Commune's
- * Chorister at 0.718, read on 4 December 2026, since #2028's last
+ * Chorister, read on 4 December 2026, since #2028's last
  * instalment rebuilt that hull as a bluff-bowed seed with one pair of fins
  * (hulls/chorister-pelagia.mjs says what tells the two apart). Until
  * then it was another navy's, the Consortium's Cruiser as #2029 found
- * it, with the nearest fielded Commune one the Runner's at 0.613. The
+ * it, with the nearest fielded Commune one the Runner's. The
  * law counts the dormant maps, so the band held either way.
  * #2028's third instalment twice drew the Harvester on this
- * skeleton to give this hull a fielded Commune neighbour, at 0.74 and
- * 0.76, and both read as an animal; that hull is a wide pod now and
- * overlaps this one 0.47 (hulls/harvester-pelagia.mjs).
+ * skeleton to give this hull a fielded Commune neighbour, and both read
+ * as an animal; that hull is a wide pod now and overlaps this one little
+ * (hulls/harvester-pelagia.mjs).
  *
  * The Verger is this skeleton at another beam — one pod, one pair of
  * leaves abaft the bays — and the two are told apart by four things a
- * player can point at. The Drifter's body is 0.23 of its length across
- * and the Verger's 0.27. Its vanes are slim, two and a half times as long
- * as they are wide, where the Verger's are paddles under twice as long as
- * wide. It ends in a crescent fluke 12.5 m across where the Verger's
- * tail draws down to a siphon's mouth 4.8 m across. And its bays are two
+ * player can point at. The Drifter's body is 0.23 of its length across,
+ * slimmer than the Verger's. Its vanes are slim, two and a half times as
+ * long as they are wide, where the Verger's are stubbier paddles. It ends
+ * in a crescent fluke 12.5 m across where the Verger's tail draws down to
+ * a siphon's narrow mouth. And its bays are two
  * long swellings on the back, under valves, where the Verger's four are
  * hatch rings low on the flanks under a dome.
  *
@@ -155,9 +156,9 @@
  *   5.5, against a block whose first adjective is "slim". The beam is
  *   what the bays cost once they left the outline: two swellings 6.4 and
  *   6.6 m across ride side by side on the back, inside it. At 0.23 of
- *   its length across the body sits with the Spinner's at 0.22, wider
- *   than the Blight's slim pod at 0.17 and slimmer than the Verger's at
- *   0.27; it is the wide end of slim, and said here so it is not found.
+ *   its length across the body sits with the Spinner's, wider than the
+ *   Blight's slim pod and slimmer than the Verger's; it is the wide end of
+ *   slim, and said here so it is not found.
  * - **The lips are a lens.** Two rolls of one girth either side of the
  *   seam were two pairs of parallel pale bars from above, a pair of
  *   rails. Each is fullest on the crown and drawn thin to its ends, the

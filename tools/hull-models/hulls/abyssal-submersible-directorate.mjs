@@ -30,8 +30,8 @@
  * four tail segments and a telson of three plates, with seven limbs folded
  * under the belly, four to port and three to starboard. The law's measure
  * read it at mirror 0.83, with no waist, a reach of 5 %, no limb standing
- * clear on either side and no accent, nearest the Commune's Verger at
- * 0.78, a plan #2028 has since redrawn. The block was amended to the law
+ * clear on either side and no accent, nearest the Commune's Verger, a
+ * plan #2028 has since redrawn. The block was amended to the law
  * first and this file answers the amended block; every number below is a
  * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. `634d0b65`
  * has the port and its header.
@@ -146,11 +146,12 @@
  * the baked map on 3 December 2026: mirror 0.93 (0.934); four waists of
  * 22, 25, 26 and 18 %, stern to bow, at x = −18.0, −6.3, +6.3 and +18.1;
  * forked reach 14 %; three limbs a side standing 7.7 to 8.2 m clear;
- * nearest plan the Directorate's Lure at 0.69 (0.689), and the first plan
- * of another navy the Consortium's Caisson at 0.670. The Commune's Verger
- * as it then stood, which the port matched at 0.78, read 0.65, and reads
- * 0.60 as #2028 redrew it. With matched strikers (`630c03ed`) the mirror
- * read 0.96 and the Lure 0.697: the crusher is what the difference buys.
+ * nearest plan the Directorate's Lure, and the first plan of another navy
+ * the Consortium's Caisson; `node tools/hull-models/plans.mjs
+ * abyssal-submersible` reads the nearest plan live. The Commune's Verger,
+ * which the port matched nearest, reads well under both. With matched
+ * strikers (`630c03ed`) the mirror read 0.96 and the Lure read closer:
+ * the crusher is what the difference buys.
  * Five things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
@@ -180,16 +181,15 @@
  * - **The telson is astern of x = −40.4**, outside the middle 70 %, so
  *   the tail ahead of it is not read as a waist: the fault the Lure's fan
  *   had at −32 before its redraw (hulls/lure.mjs).
- * - **The nearest plan is a Directorate hull by 0.02** (0.689 against
- *   0.670), and the Lure's nearest was this hull by 0.01 (0.689 against
- *   the Consortium's Gantry at 0.678) until #2027 redrew the Chorister,
- *   which the Lure reads nearest now, at 0.692. The crusher is map the Lure does not
- *   have: drawing it took the Lure from 0.697 to 0.689 and put the Caisson
- *   from 0.665 to 0.670, and a larger one, or one carried further
- *   outboard, costs more. Stouter tail segments and the broad fan are what
- *   keep the two nearest each other: an earlier build's narrow tail put
- *   the Commune's Verger, as it stood before #2028, level with the Lure,
- *   at 0.694 each.
+ * - **The nearest plan is a Directorate hull**, ahead of the Caisson,
+ *   and the Lure's nearest was this hull, ahead of the Consortium's
+ *   Gantry, until #2027 redrew the Chorister, which the Lure reads nearest
+ *   now. The crusher is map the Lure does not have: drawing it took this
+ *   hull further from the Lure and nearer the Caisson, and a larger one,
+ *   or one carried further outboard, costs more. Stouter tail segments
+ *   and the broad fan are what keep the two nearest each other: an
+ *   earlier build's narrow tail put the Commune's Verger, as it stood
+ *   before #2028, level with the Lure.
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *

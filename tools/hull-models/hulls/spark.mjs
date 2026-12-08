@@ -93,7 +93,7 @@
  * 2.5 m² facing up on a 108 m² plan, no part hidden. The intake bake at
  * 20 m, 4 px/m, reads raw E 17.16 against the target E(40) = 7.83 and dims
  * by ×0.457 — inside ×1/64 .. ×64 with two orders of magnitude either side,
- * and within a few hundredths of the Gantry's ×0.473, so a Spark in the
+ * and close to the Gantry's gain, so a Spark in the
  * water and the deck that launched it sit the same distance from their
  * lamps' own intensity in the conn view. Under way `applyLiveGlow` scales
  * them by E(62) / E(40), 4.8.

@@ -29,8 +29,8 @@
  * vents and the prop hubs are the stern at −60; port is −z (#642).
  *
  * The body is the Tender's `boxHull` at a warship's proportion: a 10 m box
- * 31.2 m across its parallel flanks — 0.26 of the length, against the
- * Freighter's 0.45 — with a 7 m chamfer to a 15 m bow face, a square stern
+ * 31.2 m across its parallel flanks — 0.26 of the length, far slimmer than
+ * the Freighter — with a 7 m chamfer to a 15 m bow face, a square stern
  * notched twice for the tunnels, and the deck plate a metre and a half
  * inside its rim. Square-edged, as the Freighter and the Beacon are: a box,
  * not a casting. The ram is the Bulwark's `ramBow` at this scale — a
@@ -117,7 +117,7 @@
  * lit parts, 63.2 m² facing up on a 4,689 m² plan, no part hidden. The
  * intake bake at 120 m reads raw E 10.32 against the target E(42) = 9.04
  * and dims by ×0.876 — inside the ×1/64 .. ×64 window and nearer unity than
- * the Freighter's ×0.527 or the Beacon's ×0.335, so the conn view's lamps,
+ * the Freighter's gain or the Beacon's, so the conn view's lamps,
  * which take the model's own intensity and never the bake's gain
  * (rosterModels.ts), sit at the band the chart shows. 177 parts, 5,260
  * triangles, six materials; the file spans x −60 .. 60 and z −26.4 .. 26.4

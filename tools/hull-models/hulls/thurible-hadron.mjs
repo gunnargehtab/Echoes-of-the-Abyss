@@ -103,8 +103,8 @@
  *   past the rim at every station; the claws' bases at x 36, 26, 16 and 6,
  *   their tips at ±11.57, ±16.21, ±20.17 and ±18.05, which on the kite's
  *   narrowing nose is 3.0, 3.0 and 2.4 m past the plan rim at the three
- *   forward stations and 2.0 m under it at the after one — the
- *   Directorate's 3.5, 1.7, −0.6 and −0.1, near enough.
+ *   forward stations and 2.0 m under it at the after one — near enough
+ *   the Directorate's.
  * - **Marks as mirrored pairs**: five along the shield's rim and three down
  *   the tail (LIGHT below).
  *
@@ -116,9 +116,8 @@
  *   x −13, 15.5 at −10, 20 at 12, 7.5 at 40, 0.3 at 47 — pressed 0.4 tall
  *   by 1.2 wide. At its widest, x 12, the ridge stands 8 m over the axis,
  *   the keel vertex 8 under, and the beam vertices lie at z ±20.78: a beam
- *   of 41.6 m (0.40 of the length, under the Tocsin's 0.457, the navy's
- *   widest by order) on a height of 16 (0.385 of the beam; no approved
- *   Order body stands over 0.43). The section gives the shield a crown
+ *   of 41.6 m (0.40 of the length, under the Tocsin's, the navy's widest
+ *   by order) on a height of 16 (0.385 of the beam). The section gives the shield a crown
  *   ridge, two top facets falling 0.192 (10.9°) to the beam, a vertical
  *   flank facet 0.4 of the radius tall — 8 m at the widest, the face the
  *   hips and the blades root in — and two lower facets to the keel vertex.

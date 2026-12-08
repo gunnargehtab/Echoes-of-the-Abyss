@@ -13,8 +13,8 @@
  * Built, not ported (#2032, off #2023). Until then this file was a port of
  * the approved export — an indigo blade edged in alloy, a guard wing each
  * side and four fins — which was the Corvette's plan and the Cruiser's at
- * a smaller scale: the law's measure read it 0.80 like the Corvette under
- * a band of 0.75. Every number below is a shape decision, and "WHAT THE
+ * a smaller scale: the law's measure read it over a band of 0.75 against
+ * the Corvette. Every number below is a shape decision, and "WHAT THE
  * BLOCK DID NOT SAY" lists them. Metre-true at 60 m along +X, the hull
  * axis at y = 0: the blade's point is on the bow at +30 and the drive
  * prism's on the stern at −30, 27.0 m across the bar from point to point
@@ -42,8 +42,7 @@
  *   the bar's trailing edge, 3.13 m at its leading one), so each end
  *   stands 10.4 m clear of the blade, 6.4 m of that at the full 4.40 m.
  * - Neither of the other two carries it. The Corvette's pylons are raked
- *   and end on its tines; the Cruiser's spokes are 3.0 m across and under
- *   and end on its ring.
+ *   and end on its tines; the Cruiser's spokes end on its ring.
  *
  * WHAT IT IS, from the bow:
  *
@@ -78,9 +77,9 @@
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout-hadron` read
  * the baked map on 8 December 2026: mirror 0.99; fill 0.20; no waist; no
- * forked reach; nearest plan the Lance at 0.62 (0.615), its nearest kin;
- * nearest size class the Cruiser at 0.49, the Corvette at 0.44; the
- * nearest of another navy's is the Directorate's Cruiser at 0.535.
+ * forked reach; nearest plan the Lance, its nearest kin; nearest size
+ * class the Cruiser, then the Corvette; the nearest of another navy's is
+ * the Directorate's Cruiser. The command reads the nearest plan live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -90,13 +89,13 @@
  *   block's "nearly black" is the glow band's, and the lamps answer it.
  * - **The blade is the Lance's body, and the bar's points lie over the
  *   tips of the Lance's guard blades** when the two are drawn to one
- *   length: the bar's reach 0.225 of the length off the keel, the guard
- *   blades' 0.205. The Lance's nearest plan was this hull at 0.61, with
- *   the Directorate's Light Scout 0.04 behind it at 0.57. A slimmer blade
- *   with the bar at x = −10 read 0.45 against the Lance and left the
+ *   length: the bar's reach 0.225 of the length off the keel, just past
+ *   the guard blades'. The Lance's nearest plan was this hull, with the
+ *   Directorate's Light Scout close behind it. A slimmer blade with the
+ *   bar at x = −10 read far further from the Lance and left the
  *   Lance nearest another navy's. So the shoulder is 2 m abaft amidships
  *   at 6.4 m, the stern 3.8 m, and the bar as far forward as "abaft
- *   amidships" allows with 1.3 m to spare. The Lance reads 0.615 now.
+ *   amidships" allows with 1.3 m to spare.
  * - **The bar's chord and span.** 4.40 m is a tenth over the block's 4 m;
  *   27.0 m is 0.45 of the length.
  * - **Crystal is the two hydrophones and the drive**, and nothing else.

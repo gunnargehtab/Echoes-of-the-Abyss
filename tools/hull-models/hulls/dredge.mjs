@@ -35,7 +35,7 @@
  * the port flank, the boom 27.1 m along the starboard one amidships, and
  * no legs. The law's measure read that as three waists of 12, 14 and
  * 19 %, a reach of 8 %, two "limbs" to port and one to starboard, no
- * accent, and 0.81 like the Treble. The block was amended to the law
+ * accent, and its plan close to the Treble's. The block was amended to the law
  * first and this file answers the amended block; every number below is a
  * shape decision, and "WHAT THE BLOCK DOES NOT SAY" lists them.
  *
@@ -181,14 +181,12 @@
  * forked reach 13 % (12.9), the map forked from x = +43.6 to +58.9; five
  * limbs a side, the four legs and the claw to port standing 7.8 to 9.9 m
  * clear, the four legs and the boom to starboard 8.3 to 12.65 m; nearest
- * plan the Succentor at 0.76 (0.761), then the Verger (0.750), the
- * Treble (0.739, and 0.740 since #2027 redrew that hull), the Thurible
- * (0.731) and the Directorate Harvester
- * (0.717, and 0.671 since #2027 redrew that hull), and the first plan of
- * another navy the Consortium's Furnace
- * at 0.73 (0.729). The Treble's nearest was this hull at 0.81 and is the
- * Succentor at 0.80. Six things the measure asks of the shape, which a
- * later edit can break without any part looking wrong:
+ * plan the Succentor, then the Verger, the Treble, the Thurible and the
+ * Directorate Harvester, and the first plan of another navy the
+ * Consortium's Furnace; the command reads the nearest plan live. The
+ * Treble's nearest was this hull and is the Succentor. Six things the
+ * measure asks of the shape, which a later edit can break without any
+ * part looking wrong:
  *
  * - **A part 3.6 m thick or more (3 % of the length) is read as body.**
  *   The mandibles are 3.4 m and under, the legs 3.0 m at the hip, the
@@ -223,11 +221,10 @@
  *   over 2.75 m. A draft of this tail stood the spines further aft of
  *   the shorter tail plate, where they read 4.3 m and counted as a sixth
  *   limb a side.
- * - **The nearest plan is a Directorate hull by 0.03**, 0.761 against
- *   0.729. Three Directorate plans stand over the Furnace's, the
- *   Succentor's, the Verger's and the Treble's, and the Thurible's is
- *   0.002 over it. The model before led the Order's Harvester by 0.08,
- *   on the Treble's plan at 0.81.
+ * - **The nearest plan is a Directorate hull**, but not by much: three
+ *   Directorate plans stand over the Furnace's, the Succentor's, the
+ *   Verger's and the Treble's, and the Thurible's barely over it. The
+ *   model before led the Order's Harvester by more, on the Treble's plan.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *

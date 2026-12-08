@@ -59,8 +59,8 @@
  * row, a rostrum cone, a tail cone, four thorns off the rim, eight folded
  * limbs, and the rack as seven cups on the shield's back. On main at
  * 3a0f7921 the law's measure read no accent on it, two parts a side
- * standing clear, its nearest plan the Consortium's Thurible at 0.84 and
- * its nearest Commune kin the Sower at 0.80. The block did not move;
+ * standing clear, its nearest plan the Consortium's Thurible and its
+ * nearest Commune kin the Sower. The block did not move;
  * every number below is a shape decision, and the two lists at the foot
  * name them. BUILT, not ported. Metre-true at 105 m along +X, the hull
  * axis at y = 0: the body's own points are the bow at +52.5 and the
@@ -347,14 +347,13 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs thurible-pelagia` read
  * the baked map on 4 December 2026: mirror 0.955; fill 0.42; no waist; no
  * forked reach; one part a side standing 4 m clear, 26.0 m to port and
- * 30.7 m to starboard; nearest plan the Commune's Abyssal Submersible at
- * 0.728, its nearest kin, under the 0.85 at which two kinds read as one,
- * then the Cruiser at 0.622 and the Sower at 0.587. The nearest of
- * another navy's is the Knights' Thurible at 0.602, 0.126 under the
- * Submersible, where the margin asked is 0.03; the Consortium's was
- * nearer at 0.622 until #2029 redrew it, and reads 0.417.
- * The Directorate's Thurible, the hull this block pairs with, reads
- * 0.496. What the measure asks of the shape is in pelagia.mjs, over the
+ * 30.7 m to starboard; nearest plan the Commune's Abyssal Submersible,
+ * its nearest kin, under the 0.85 at which two kinds read as one, then
+ * the Cruiser and the Sower. The nearest of another navy's is the
+ * Consortium's Thurible, then the Knights', under the Submersible by more
+ * than the 0.03 asked. The Directorate's Thurible, the hull this block
+ * pairs with, reads further off. The command reads the nearest plan live.
+ * What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 3.15 m here, and the two petioles read 2.46 m
  * square to their own run.
  *
@@ -395,67 +394,63 @@
  * 21 %.
  *
  * THE ABYSSAL SUBMERSIBLE AND THE SOWER. This hull's nearest plan is the
- * Commune's Abyssal Submersible at 0.728, where the first build's beaded
- * pods read 0.755 and the build before this one's bars 0.734. The
- * Submersible's own nearest is still the Cruiser at 0.797, with this hull
- * second. Both are a full body with one pair trailing and a spine astern,
- * and three things tell the pair apart at the floor, 0.5 px to the metre.
- * The Submersible's pair are leaves 7.5 m across at their widest, laid
+ * Commune's Abyssal Submersible, as it was for the first build's beaded
+ * pods and the build before this one's bars. The Submersible's own
+ * nearest is the Cruiser, with this hull second. Both are a full body
+ * with one pair trailing and a spine astern, and three things tell the
+ * pair apart at the floor, 0.5 px to the metre.
+ * The Submersible's pair are leaves, narrower than these pods, laid
  * back along its after flank and ending forward of its seed's tail point
  * (hulls/abyssal-submersible-pelagia.mjs); these are pods 11.00 m across
  * at their fullest, 5.5 px, and 17.5 and 14.5 px from head to point,
  * lying along the keel 27 m off it. Its pair lies beside its body; these
  * lie astern of the shield for their after 19.9 and 13.9 m, beside the
- * tail with 20 m of water inboard of them. And its seed is 0.37 of its
- * length across where this plan is 0.62 across its pods and its shield
- * 0.42. The Sower is the hull the old plan crowded: on main this hull
- * read 0.80 to it. Now the Sower's nearest are the Bower at 0.808, the
- * Harvester at 0.709 and the Consortium's Bulwark at 0.650, then the
- * Knights' Thurible and the Abyssal Submersible at 0.643, and this hull
- * reads 0.587 to it. The Sower's margin over another navy's nearest was
- * 0.027, against the Consortium's Thurible at 0.781; #2029 redrew that
- * hull, and the margin is 0.158. No two Commune kinds read over
- * 0.85 on the table of 74: the highest are the Bower and the Sower at
- * 0.81, the Harvester and the Bower at 0.81 and the Cruiser and the
- * Abyssal Submersible at 0.80.
+ * tail with 20 m of water inboard of them. And its seed is narrower for
+ * its length than this plan, which is 0.62 of its length across its pods
+ * and its shield 0.42. The Sower is the hull the old plan crowded: on
+ * main this hull read close to it. Now the Bower, the Consortium's
+ * Thurible, the Harvester and the Consortium's Bulwark all read nearer
+ * the Sower than this hull does. The Sower's margin over another navy's
+ * nearest is under the 0.03 asked, as it was: that is the Consortium's
+ * hull and not this one. No two Commune kinds read over 0.85 on the table
+ * of 74.
  *
  * 2D STUDY. The study's rasters are not kept in the repository: its
  * figures, here and wherever this header quotes them, are the author's
  * record and not a reading a command reproduces. The plan was drawn in 2D
  * and read against the live roster before a part was rebuilt, twice. With
  * both pods smooth bars 8.8 m across it predicted mirror 0.941, the
- * Abyssal Submersible at 0.740 and the Consortium's Thurible at 0.625,
- * 0.114 apart, and that build's bake read 0.962, 0.734 and 0.628, 0.106
- * apart. One trap it found: a pod of 36 m with its head at x = −3 fell
+ * Abyssal Submersible nearest and the Consortium's Thurible the nearest
+ * of another navy's, and that build's bake read mirror 0.962 and the same
+ * two. One trap it found: a pod of 36 m with its head at x = −3 fell
  * out of the measure's count of parts standing clear, its centroid astern
  * of the stripped body's span, and the plan read no accent. The heads are
  * at x = −1 and the pods 35 and 29 m.
  *
  * The seed pods were drawn the same way, against the bar as built. Each
  * row below is a pod's fullest beam, the share of its run that falls at
- * and the exponent of the fall astern of it; then the mirror, the Abyssal
- * Submersible, the Cruiser, the Sower, the Consortium's Thurible, and the
- * margin of the Submersible over that last. Every row read no waist, one
- * part a side standing clear and no band broken.
+ * and the exponent of the fall astern of it; then the mirror. Every row
+ * read no waist, one part a side standing clear and no band broken, and
+ * kept the Submersible nearest and over another navy's nearest by more
+ * than the 0.03 asked.
  *
- * - The bar as built: 0.943, 0.742, 0.628, 0.587, 0.628, margin 0.115.
- * - 8.8 m, 0.35, 2.0: 0.949, 0.755, 0.634, 0.600, 0.636, margin 0.119.
- * - 9.6 m, 0.35, 2.0: 0.951, 0.748, 0.633, 0.600, 0.635, margin 0.113.
- * - 9.6 m, 0.40, 2.5: 0.949, 0.741, 0.628, 0.597, 0.629, margin 0.112.
- * - 10 m, 0.38, 2.5: 0.961, 0.737, 0.627, 0.604, 0.632, margin 0.105.
- * - 10 m, 0.45, 2.2: 0.960, 0.736, 0.625, 0.605, 0.631, margin 0.105.
- * - 10.4 m, 0.35, 2.0: 0.953, 0.742, 0.633, 0.595, 0.631, margin 0.111.
- * - 11 m, 0.40, 2.5: 0.958, 0.729, 0.622, 0.596, 0.626, margin 0.103.
+ * - The bar as built: 0.943.
+ * - 8.8 m, 0.35, 2.0: 0.949.
+ * - 9.6 m, 0.35, 2.0: 0.951.
+ * - 9.6 m, 0.40, 2.5: 0.949.
+ * - 10 m, 0.38, 2.5: 0.961.
+ * - 10 m, 0.45, 2.2: 0.960.
+ * - 10.4 m, 0.35, 2.0: 0.953.
+ * - 11 m, 0.40, 2.5: 0.958.
  *
  * What is built is the last row's beam, 11 m, since it is the fullest
  * and reads the Submersible lowest, with its fullest station at 0.36 of
  * the run and a fall of 3.2 (`POD` `full` and `fall`), where the row has
  * 0.40 and 2.5: the cells decided those two, since a seed fuller toward
  * its ends holds its end cells further inside its edge. The bake of the
- * hull as built reads mirror 0.955, the Submersible 0.728, the Cruiser
- * 0.622, the Sower 0.587 and the Consortium's Thurible 0.622, 0.106
- * apart, and on the raster at 0.02 m a pixel, at 55° from the two beams,
- * the cups lie 0.31 m and more inside and the lids 0.28 m.
+ * hull as built reads mirror 0.955, and on the raster at 0.02 m a pixel,
+ * at 55° from the two beams, the cups lie 0.31 m and more inside and the
+ * lids 0.28 m.
  *
  * WHAT THE BLOCK SAYS THAT THIS HULL DOES NOT BUILD AS WRITTEN, each a
  * departure, declared:

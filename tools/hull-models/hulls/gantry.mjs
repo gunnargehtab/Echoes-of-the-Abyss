@@ -156,8 +156,8 @@
  * symmetric to the cell. By fixture, 138.4 m² of flood, 56.8 of vent and
  * 37.8 of lamp. The intake bake at 140 m, 4 px/m, reads raw E 38.94 against
  * the target E(52) = 18.46 and dims by ×0.473 — inside ×1/64 .. ×64 with
- * two orders of magnitude either side, between the Beacon's ×0.335 and the
- * Freighter's ×0.527, so the conn view's lamps, which take the model's own
+ * two orders of magnitude either side, between the Beacon's gain and the
+ * Freighter's, so the conn view's lamps, which take the model's own
  * intensity and never the bake's gain (rosterModels.ts), sit near the band
  * the chart shows. Under way `applyLiveGlow` scales them by E(66) / E(52),
  * e: the same lamps at nearly three times.

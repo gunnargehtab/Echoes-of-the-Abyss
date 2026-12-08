@@ -13,8 +13,8 @@
  * navy's amber.
  *
  * Built, not ported (#2029, off #2023). Until then this file was a port of
- * the approved export, and the measure read its plan 0.89 like the
- * Bulwark's over a band of 0.85: a drum 26.4 m across on 95 m, its arms
+ * the approved export, and the measure read its plan over the band of
+ * 0.85 like the Bulwark's: a drum 26.4 m across on 95 m, its arms
  * folded under the bow where no plan shows them. The nouns are the
  * export's; every number below is a shape decision, and "WHAT THE BLOCK
  * DID NOT SAY" lists them. Metre-true at 95 m along +X, the hull axis at

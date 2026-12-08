@@ -14,7 +14,7 @@
  * Built, not ported (#2032, off #2023). Until then this file was a port of
  * the approved export — an indigo blade edged in alloy, a guard wing each
  * side, four fins, five pairs of armour plates and two forked masts — and
- * the law's measure read it 0.83 like the Corvette under a band of 0.75.
+ * the law's measure read it over the band of 0.75 like the Corvette.
  * Every number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
  * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
  * hull's point is on the bow at +65 and the drive prism's on the stern at
@@ -116,8 +116,8 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs cruiser-hadron` read the
  * baked map on 8 December 2026: mirror 0.99; fill 0.35; one waist of
  * 30 %, the hull between its shoulder and the ring; no forked reach;
- * nearest plan the Corvette at 0.66 (0.663), its nearest kin and its
- * nearest size class; the Light Scout at 0.49.
+ * nearest plan the Corvette, its nearest kin and its nearest size class,
+ * then the Light Scout. The same command reads the nearest plan live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -127,11 +127,11 @@
  *   round each armour plate.
  * - **The hull is 21.0 m in beam on 130 m, 0.162 of the length.** The
  *   owner's decision on 8 December 2026 (#2032): the heavy hull is no
- *   slimmer for its length than the Corvette, 12.8 m on 80 m and 0.160.
+ *   slimmer for its length than the Corvette.
  *   It was built first at 19.0 m, 0.146, and read slimmer for its length
  *   than the Corvette. It is no wider because 25 m and 28 m, all else as
- *   built, read nearest the Consortium's Corvette as #2029 found it, at
- *   0.68 and 0.70: another navy's, which rule 2 refuses. Neither beam has
+ *   built, read nearest the Consortium's Corvette as #2029 found it:
+ *   another navy's, which rule 2 refuses. Neither beam has
  *   been read since #2029 redrew that hull. "Large" is answered by the
  *   length, the armour and a ring 44 m across, more than twice the beam.
  * - **The ring is forward, on x = +24**, about the citadel and the masts:
