@@ -23,9 +23,9 @@ short contract every change is reviewed against.
    a full probe dump, extract those fields into a compact record instead of committing the
    dump. Leave merged evidence folders unchanged.
 5. **Write short on GitHub.** Clear, simple, short sentences in every issue, PR, review
-   comment and commit message. A PR body under 300 words, in three sections of at most
-   three sentences each (Problem, Options, Solution), an issue under 200, a comment
-   under 100. The rule and what it does not cover are in
+   comment and commit message. A PR body in three sections of at most three sentences
+   each (Problem, Options, Solution), an issue under 200 words, a comment under 100.
+   The rule and what it does not cover are in
    [CLAUDE.md](CLAUDE.md#write-short-on-github); `tools/prose-budget/check.mjs` counts a
    body, and the **PR body** workflow reports every PR's count without blocking it.
 
@@ -63,7 +63,7 @@ a Tuesday.
   per PR and each is revertable on its own with `git revert -m 1`. Read that history with
   `git log --first-parent`; the branch's own commits stay underneath it, and the PR body
   is where the reasoning lives — in a sentence or two, per ground rule 5. That body
-  *becomes* the merge commit's message, so it is held to the same budget for the same
+  *becomes* the merge commit's message, so it is held to the same rule for the same
   reason: `main`'s history is read with `git log`, where nobody scrolls.
 
   This line read *squash-merge* until it was measured. That was true of the first

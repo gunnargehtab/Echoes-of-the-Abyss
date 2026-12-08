@@ -1,6 +1,7 @@
 /**
  * Report how long a GitHub body is against CLAUDE.md's budget, and for a pull
- * request whether it keeps the Problem / Options / Solution shape.
+ * request whether it keeps the Problem / Options / Solution shape. A pull
+ * request body has no word budget during #2104's trial, so only its count prints.
  *
  * Advisory by default in CI: it prints the reading and exits 0, because a
  * body two words over is not worth a red check, and a merge blocked on prose
@@ -43,9 +44,17 @@ else body = readFileSync(0, 'utf8');
 
 const { label, words, budget, over } = measure(kind, body);
 
-console.log(`### ${label}: ${words} words (budget ${budget})`);
-console.log('');
-if (over === 0) {
+// No budget prints no number at all, not even "within": a figure on screen is
+// the target #2104 is testing for. The sentence reading below still applies.
+if (budget === null) {
+  console.log(`### ${label}: ${words} words`);
+} else {
+  console.log(`### ${label}: ${words} words (budget ${budget})`);
+  console.log('');
+}
+if (budget === null) {
+  // Nothing to say about length.
+} else if (over === 0) {
   console.log('Within budget.');
 } else {
   console.log(
