@@ -6719,4 +6719,45 @@ export function plantedJacks(root, mats, opts) {
   return { top: houseTop };
 }
 
+/**
+ * Pressure hatches on a bay lock's top — the Verger's "four cohort bays …
+ * behind pressure hatches low on the flanks, one to a bay plate,
+ * alternating sides", on a lock that stands off the pressure hull.
+ * `hatches` is `[name, [x, z]]` each, port at −z, standing on the plate at
+ * `top`. On each, in order: `<name>_collar`, a frustum of plate `r` at its
+ * face and a tenth wider at its root, `sink` into the lock and `proud` of
+ * it; `<name>_door`, a disc of the lamp family's unlit finish 0.4 m thick
+ * on the collar's face — the block lights it only with the bays occupied,
+ * a later band, so it is cladding (docs/models-plan.md §3.2 rule 2);
+ * `<name>_rim`, a lit ring of `tube` section lying round the collar's
+ * face; `<name>_wheel`, the dogging wheel lying on the door, on
+ * `<name>_hub`; and `lugs` dog lugs round the collar's wall,
+ * `<name>_lug_<k>`. Refuses two hatches that answer each other across the
+ * keel: the locks mirror and the bays on them alternate.
+ */
+export function lockHatches(root, mats, opts) {
+  const { hatches, top, r, proud, sink, tube, wheel, hub, lugs = 4, lug = [0.6, 0.7, 0.9], cut: rule = METRE } = opts;
+  refuseMirror('lockHatches', hatches.map(([name, [x, z]]) => [name, x, 0, z]), 2 * r);
+  const doorR = r * 0.87;
+  const face = top + proud;
+  // The wheel's tube is a polygon of the rule's count with a vertex outward
+  // in the ring's plane, so its underside is t · cos(π/n) below its centre
+  // (`deckHatches`); it lies on the door's face by that.
+  const lift = wheel.t * Math.cos(Math.PI / rule.round(wheel.t));
+  for (const [name, [x, z]] of hatches) {
+    add(root, `${name}_collar`, cyl(r, r * 1.1, proud + sink, rule.round(r * 1.1)), mats.collar, [x, top + (proud - sink) / 2, z]);
+    add(root, `${name}_door`, cyl(doorR, doorR, 0.4, rule.round(doorR)), mats.door, [x, face + 0.2, z]);
+    const ring = torus(r, tube, rule.round(tube), rule.round(r + tube)).rotateX(Math.PI / 2);
+    add(root, `${name}_rim`, ring, mats.rim, [x, face, z]);
+    const spokes = torus(wheel.R, wheel.t, rule.round(wheel.t), rule.round(wheel.R + wheel.t)).rotateX(Math.PI / 2);
+    add(root, `${name}_wheel`, spokes, mats.wheel, [x, face + 0.4 + lift, z]);
+    add(root, `${name}_hub`, cyl(hub.r, hub.r, hub.h, rule.round(hub.r)), mats.hub, [x, face + 0.4 + hub.h / 2 - 0.1, z]);
+    for (let k = 0; k < lugs; k++) {
+      const a = (Math.PI * (2 * k + 1)) / lugs;
+      const [lx, , lz] = polar(a, r + 0.05);
+      add(root, `${name}_lug_${k}`, box(...lug), mats.lug, [x + lx, face - lug[1], z + lz], [0, -a, 0]);
+    }
+  }
+}
+
 export { THREE };

@@ -1408,8 +1408,17 @@ the keel and the one ducted drive, composed with its own FACTION block, with the
 low and cold. Since #1582 the hull is the Directorate's alone, and those variants are dormant
 ([models-plan.md](models-plan.md) §3.4). #2027 redrew the block and the Directorate's model
 to [factions.md](factions.md)'s silhouette law — the antennae, the waists between the bay
-plates and the limb rank are that navy's rule — and the three variants keep the plan they
-were given.
+plates and the limb rank are that navy's rule. #2029 redrew the Consortium's to its own: one
+black pressure hull 19 m across with a sail, the head plate and the four bay plates as five
+sheaths of plate round it, the ribs as four ring frames, the dome on the head plate with its
+lit boss, and a stern cone drawn down to the one duct. The four bays are four locks, a pair
+forward of amidships and a pair abaft it, each 18 m long, low on the flank and 4.15 m clear of
+the frame that passes it, with one hatch on its top: a collar, a dark door and a lit rim. The
+locks mirror and the hatches on them alternate sides by station, since one lock a side
+amidships is the Corvette's sponson station and four locks on alternate sides bend the outline.
+The ballast tanks lie under the hull either side of a ribbed keel. It builds no antennae, comb
+or limbs (`tools/hull-models/hulls/verger-bathyarch.mjs`). The Knights' Verger keeps the plan
+it was given.
 
 ```text
 UNIT — Antiphon (pair with Hadron Knights): the Order's way of arriving, 110 m

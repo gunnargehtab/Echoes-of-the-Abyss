@@ -1,144 +1,181 @@
 /**
  * The Verger, the Klaxon's — 100 m (docs/units.md, "The transports"; the
- * Verger block of docs/asset-prompts-3d.md Block 3, read with the Bathyarch
- * FACTION block, #1438).
+ * Verger block of docs/asset-prompts-3d.md Block 3, read with the
+ * Bathyarch FACTION block and docs/factions.md "Silhouette law").
  *
- * The block is quoted below as it stood when this file was built, and "the
- * Directorate's" throughout is the model hulls/verger.mjs wrote then.
- * #2027 redrew that block and that model to docs/factions.md's silhouette
- * law — antennae, waists between the bay plates and a limb rank are the
- * Directorate's own rule — and this variant keeps the plan it was given;
- * `5b8176ab6` has both as they were.
+ * "The cohort's way down, 100 m — four berths of hull taken below the
+ * Shelf line at PR-3 (SIG 14 idle, 26 cruise, 38 with a full hold; no
+ * weapon; 800 hull). A deep-pressure hull, ribbed and domed … a head
+ * plate, four bay plates behind it … the two amidships plates the widest,
+ * and a stern plate drawn down to a single ducted drive. A short rostrum
+ * on the keel … A listening dome forward. Four cohort bays set into its
+ * belly behind pressure hatches low on the flanks, one to a bay plate,
+ * alternating sides … Ballast tanks flanking a heavy keel. Lit low and
+ * cold at the hatch rims and at a boss on the dome's crown; the doors
+ * behind the rims stay dark until the bays are occupied" — said the
+ * Consortium's way: a submarine that has been repaired rather than
+ * replaced. The block pairs the kind with the Directorate, and the
+ * paragraph under it owes another navy the ribbed pressure hull, the four
+ * bays behind their hatches low on the flanks, the dome forward, the
+ * tanks about the keel and the one ducted drive. The waists, the
+ * antennae, the comb and the rank of limbs are the Directorate's rule,
+ * and its cold light is this navy's amber.
  *
- * "The cohort's way down, 100 m — four berths of hull taken below the Shelf
- * line at PR-3 (SIG 14 idle, 26 cruise, 38 with a full hold; no weapon; 800
- * hull). A deep-pressure hull, ribbed and domed like the Precentor's, with
- * four cohort bays set into its belly behind pressure hatches low on the
- * flanks, a listening dome forward, ballast tanks flanking a heavy keel, and
- * a single ducted drive. Lit low and cold at the hatch rims and at a boss on
- * the dome's crown; the doors behind the rims stay dark until the bays are
- * occupied, when they glow through their hatches."
+ * Built, not ported (#2029, off #2023). Until then this file drew four
+ * cans of two radii, 6.5 and 9.5 m, in a row on a keel, with a bow block
+ * and a duct: no sail, and nothing 4 m clear of a can, its hatches and
+ * its fins reaching 2.5 m off the hold cans' flanks. Judged in the round
+ * at `bec29450`, as #2029 asked before any redraw, it did not read as one
+ * pressure hull with a sail. Every number below is a shape decision,
+ * and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true at 100 m along
+ * +X, the hull axis at y = 0: the ram's point is the bow at +50 and the
+ * duct's after face the stern at −50, 28.2 m across the locks, and 30.0 m
+ * from the keel ribs' feet to the sail's cap. 194 parts, 4,658 triangles,
+ * six materials: `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`,
+ * `amber_lamp_unlit` and `amber_lamp`. No accent is named: the hull and
+ * its four locks are drawn to both sides, port at −z (#642). What differs
+ * side to side is inside the outline: the hatches' stations, the tanks,
+ * the stripes, the stack and the patches.
  *
- * The Verger carries no faction lock (docs/models-plan.md §3.4), so the
- * Klaxon fields it on the Chorister's rule: the same plan, composed in the
- * navy's shape language, with only the light kept at the Directorate's
- * band. Said the Klaxon's way, as hulls/chorister-bathyarch.mjs said the
- * cohort hull until #2029 redrew it, and "the Chorister's" below is that
- * model's: four riveted pressure cans on a heavy keel — a bow can and a
- * stern can in hull black, two hold cans between them in newer iron grey at
- * half again the radius, each capped fore and aft in older plate so the
- * seams stand as the Chorister's do, the two hold caps crossing amidships
- * as a V-groove; a hoop frame of older plate arched over each hold can,
- * which is the one rib a pressure vessel demands; the four cohort bays as
- * four pressure hatches low on the hold cans' flanks, alternating sides
- * from starboard — a collar of newer plate standing proud, a lit rim round
- * its face, a dark door with a dogging wheel on it and four dog lugs round
- * the collar; the listening dome forward as a riveted turret on the bow
- * can's crown, a drum skirt of newer plate under a black dome pressed low,
- * four ribs of older plate over it and the lit boss on its crown; two
- * ballast tanks under the hold cans' chines, the starboard the longer and
- * further aft; a deck walk on the hoops with a hazard stripe, the asset
- * stencil, two dogged hatches, eight plates of the other finishes, three
- * seams and two lit ports; a pipe run a side, neither where the other is;
- * a box stack beside the walk; patches on every can; a bluff bow block
- * with its plate and band and the one bow lamp; a fin a side astern; and
- * the drive in a duct, dark.
+ * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
+ * the four bay locks, `fore_lock_s` and `_p` and `aft_lock_s` and `_p`
+ * (`flankSlabs`). Each is one grey slab 18 m long and 4 m deep, its top
+ * 1.5 m under the axis, from 8.2 m off the keel, inside the hull's skin,
+ * to 14.1 m off it. The fore pair lies from x = +7 to +25 and the after
+ * pair from −25 to −7, with 14 m of bare flank between them. Each fore
+ * lock's leading outboard corner and each after lock's trailing one is
+ * chamfered 2.4 m. The 4 m is measured off the widest ring that lies
+ * beside a lock, not off the bare drum: a frame, 9.95 m off the keel,
+ * passes each lock, at x = +12.5 and −13.5, and the lock's edge stands
+ * 4.15 m clear of it. The script refuses a build under 4 off the frames.
+ * Along the bay plates the lock is 4.35 m clear of their 9.75 m, and
+ * 4.6 m clear of the drum's 9.5 m flank. Nothing on a lock stands
+ * outboard of its edge.
  *
- * Built metre-true at 100 m, bow plate at +50 and the duct's after face
- * and hub tip at −50, with nothing to rescale (kit.mjs `metreTrue` guards
- * it). Every part comes from `factions/bathyarch.mjs`; the hoops, the flank
- * hatches, the turret, the unequal tanks and the ducted drive were written
- * for this hull there, beside the Chorister's and the Freighter's families.
- * Three decisions hulls/verger.mjs took for the kind are kept, translated:
- * the bays open low on the FLANKS, not the underside, because the chart
- * bakes straight down and the conn view looks down at 55°, and a hatch
- * under the belly is seen by neither; the hatch RIM is the lit part,
- * because a ring has a face at every angle; and the dome's light is a boss
- * on its crown, not the dome, which at 8.4 m across would be the whole
- * light budget of a hull that idles at SIG 14. The doors are clad in the
- * lamp family's unlit finish (`ink.amberLampUnlit`) and never lit — "glow
- * through their hatches while the bays are occupied" is a later band, and
- * a later band is cladding (docs/models-plan.md §3.2 rule 2).
+ * WHAT IT IS, from the bow:
  *
- * WHAT THE BLOCK DID NOT SAY — decided here:
+ * - **The rostrum**, `bow_ram`: a six-facet grey cone 4.1 m long on a
+ *   radius of 2.2 m, its base 0.1 m inside the head's face.
+ * - **The pressure hull**, `pressure_hull` and its two ends
+ *   (`pressureHull`): one black drum of fourteen plates on a radius of
+ *   9.5 m from x = −26 to +41, its crown the middle of a plate. A dished
+ *   head in oxide plate draws in over 5 m to a face 6.5 m in radius.
+ * - **The head plate and the four bay plates**, in value: `head_plate`
+ *   and `bay_plate_0..3` (`hullSheaths`), five sheaths 0.25 m proud, the
+ *   head plate 12.5 m long and each bay plate 11 m. The head plate and
+ *   the first and last bay plates are oxide, and the two amidships are
+ *   the newest grey. The ribs are four oxide ring frames 0.8 m wide and
+ *   0.45 m proud, one in the black join ahead of each bay plate, at
+ *   x = +26, +12.5, −0.5 and −13.5.
+ * - **The listening dome** (`listeningTurret`): a grey skirt 7.6 m across
+ *   at x = +33.5 on the head plate, standing 1.6 m out of it; a black
+ *   dome on the skirt pressed to 0.6 of its radius, its crown 3.9 m over
+ *   the plate's; four oxide ribs over it and ten rivets round the skirt;
+ *   and the lit boss on its crown.
+ * - **The walk and the sail**: `deck_walk`, 53 m of black plate 2.6 m
+ *   wide on the crown, laid over all four frames, with an 8 m hazard
+ *   stripe on it. The sail stands through it on the first bay plate:
+ *   9.5 m long and 3.2 m wide, its black wall 7.0 m from a foot let 0.3 m
+ *   into the hull, its two fore corners chamfered 1.2 m, under a grey
+ *   cap. A black `stack` stands on the last bay plate 3.4 m to port.
+ * - **The bays** (`lockHatches`): a pressure hatch on each lock's top,
+ *   11.9 m off the keel: `hatch_s0` at x = +19, `hatch_p1` at +9.5,
+ *   `hatch_s2` at −9.5 and `hatch_p3` at −19, each beside its own bay
+ *   plate, alternating sides from starboard. Each is an oxide collar
+ *   3.6 m across its face, standing 0.9 m over the lock; a door in the
+ *   lamp family's unlit finish on the collar's face; the lit rim, a ring
+ *   4.1 m across lying round the door; a grey dogging wheel on an oxide
+ *   hub; and four black lugs round the collar.
+ * - **The keel and the ballast tanks**: `keel` and six `keel_rib_*`
+ *   (`ribbedKeel`), a black drum 56 m long from x = −22 to +34, 2.6 m in
+ *   radius forward and 2.2 m aft, its crown 0.95 m inside the hull's
+ *   belly, six oxide hoops round it. A grey tank either side of it under
+ *   the turn of the hull (`keelTanks`), 2.2 m in radius, capped in oxide:
+ *   the starboard 34 m long from −21 to +13, the port 28 m from −11 to
+ *   +17. Neither shows from above.
+ * - **The stern**: a cone in oxide plate, 14 m from the drum to a radius
+ *   of 4 m at x = −40. Four grey fins on it (`sternFins`), 8.4 m long,
+ *   the planes 8.0 m off the keel, inside the hull's beam, and the
+ *   rudders 7.4 m above and below the axis. The duct on its end
+ *   (`ductedDrive`): a grey tube 9.6 m across and 10.5 m long to the
+ *   stern, three oxide vanes from its bore to a black hub, and three
+ *   blades through the hub, each a diameter 8 m long.
+ * - **The patchwork**: ten shell patches, grey, black and oxide, no two
+ *   alike port and starboard; forty-two black rivets on the plates'
+ *   shoulders; on each lock a patch at the station its hatch leaves
+ *   empty, a seam and four rivets, and a hazard stripe across the inner
+ *   end of the starboard fore lock and the port after one; on the walk
+ *   three dogged hatches, three plates and four seams. No plate, seam or
+ *   rivet lies under a lamp.
  *
- * - **Four cans, not three.** The Chorister's three cans carry one cohort
- *   hull; the Verger carries four, so the hold is two cans of 26 m at
- *   radius 9.5 against the end cans' 6.5, two hatches a can, and the whole
- *   belly reads as one grey mass between two black ends. The hoops are the
- *   block's "ribbed", the Klaxon's way.
- * - **Where the hatches sit.** 1.2 m below the axis on the hold cans at
- *   x 20 (starboard), 6 (port), −6 (starboard), −20 (port): the normal
- *   there points outboard and 7° down, each collar sunk 1.2 m into its
- *   can and standing 1.8 m proud, so a rim's edge at x 16.7 clears the
- *   hoop's outer face at 13.35 by 3.4 m, and the rims clear each other
- *   by 10.
- * - **The deck walk rides the hoops.** A hoop stands 0.35 m proud of the
- *   crown, so the walk is seated on the hoops and floats that much over
- *   the crown plate between them — a deck on its frames — and the pipes
- *   stand off the shoulder plates by the same and rest on both hoops.
- * - **Nothing astern is lit, and the marks are three.** The bow lamp on
- *   the bow block and two ports on the walk are the navigation marks the
- *   band table licenses at every band; the Chorister's stern vent is not
- *   carried, since the block puts no light on the drive.
- * - **The turret sits on the bow can, not the bow.** On its crown at the
- *   can's centre, x 34, where the Directorate's dome sits on the fifth
- *   plate; the bow block ahead of it carries the plate, the band and the
- *   lamp, the Freighter's bow.
+ * LIGHT (gate 3, the bake's SIG 14 from tools/hull-maps/models.mjs):
+ * "lit low … at the hatch rims and at a boss on the dome's crown" is
+ * eight lamps, by the names the file carried before the redraw. The four
+ * rims, `hatch_s0_rim`, `hatch_p1_rim`, `hatch_s2_rim` and
+ * `hatch_p3_rim`, lie 0.6 m under the axis and face up. `dome_crown` is
+ * the boss, a disc 2.4 m across 13.9 m over the axis. `port_a` lies on
+ * the third bay plate's starboard shoulder at x = −8 and `port_b` on the
+ * second's port shoulder at +5.5, each 4.9 m off the keel line, and
+ * `bow_lamp` on the head's crown at +43.6. No lamp answers another
+ * across the keel. The four doors are built unlit: the block lights them
+ * with the bays occupied, a band the model at rest does not wear. Each
+ * lamp meets only the part it lies on (`contacts.mjs`). The bake read
+ * raw E 10.71 and calibrated it to 1.21 against a target of 1.22, a gain
+ * of ×0.114.
  *
- * The light budget, measured (`lightAudit`, printed by `exportGlb`): eight
- * lit parts, 21.9 m² facing up — the four rims 13.8 m² (3.4 to 3.5 each),
- * the crown boss 5.1 m², the bow lamp 1.5 and the two ports 0.75 each —
- * no lamp hidden, none floating. Rims first, the dome second, the marks
- * last: the block's own order. The intake bake at 100 m reads raw E 11.20
- * against the target E(14) = 1.22 and dims by ×0.110 — inside the ×1/64 ..
- * ×64 window and seven times clear of the floor; the hull's plan is 24 m
- * across where the Directorate's is 44, and E is per pixel of plan, so the
- * same lit area reads nearly twice as bright here. 146 parts, 3,894
- * triangles; the file spans x −50 .. 50, y −11.8 .. 13.5, z −12 .. 12.
+ * THE PLAN, as `node tools/hull-models/plans.mjs verger-bathyarch` read
+ * the baked map on 8 December 2026: mirror 1.00; fill 0.72; one notch
+ * 32 % deep, the bare flank between the locks; no forked reach; no limb;
+ * its nearest plan a Consortium hull, and no Consortium kind over 0.85.
+ * The law sets the Consortium no waist band. The figures against other
+ * hulls are not quoted here: they move when those hulls are redrawn
+ * (#2088).
  *
- * The sweep (contacts.mjs) reads 200 pairs and every one a mount: each
- * fitting on its plate, the hatch parts on their collars, the collars and
- * the tanks set into the hold cans and the caps they cross at x 0, the end
- * cans into the hold caps as the Chorister's are, the walk and both pipes
- * on both hoops, the ribs meeting at the crown and the boss standing on
- * their crossing, the vanes between hub and duct, the duct and hub set
- * 0.3 m into the stern cap, the bow block the same into the bow cap. A
- * first pass put the hatches 2.5 m below the axis and the tanks' seeds at
- * −7.5, and the tanks passed through three hatches' collars; the hatches
- * went up to −1.2 and the seeds down to −8.2. The review found three of
- * the four dome ribs' feet off the skirt's rim — the ring was pushed out
- * by the dome's sag, 0.15 m, and the rib along the keel ended 0.06 m
- * outboard of the skirt's apothem — so the ring is drawn at the dome's own
- * radius now and the tube at 0.4 (`listeningTurret`): every rib meets the
- * skirt, the dome, its neighbours and the boss on their crossing.
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
- * FACETS. Every ring asks the Klaxon's rule (bathyarch.mjs `cut`): the
- * hold cans, hoops, duct and dome ribs fourteen and twelve, the bow and
- * stern cans fourteen, the skirt and dome ten, the collars and tanks
- * eight, the doors, rims, wheels, pipes, hub and boss six. facets.mjs's
- * advisory list names the drums laid along X by their length as a radius
- * — the Chorister's three cans and both pipes read the same way there —
- * and the counts it reads are the rule's.
- *
- * PANELS. The Klaxon's band for a hull is 0.75–2 m on a side, the median
- * unlit part from above (bathyarch.mjs `panels`): this file reads 1.37 m
- * over 96 parts, with the twenty-four walk rivets and eight lugs at
- * 0.75 m, the walk's plates, hatches and seams at 1.2–1.6 and the patches
- * at 1.6–2.3 either side of the median.
- *
- * Coordinate tables below are laid out as tables on purpose; `tools/**\/*.mjs`
- * is outside the repo's Prettier scope (package.json) precisely so they can be.
+ * - **The bays are four locks, a pair forward and a pair aft.** The
+ *   block sets its bays into the belly, where nothing breaks the
+ *   outline. Here each bay is a lock standing off the flank, low, with
+ *   its hatch on top. One lock a side amidships was drawn first, and the
+ *   live scene read 0.83 against the Corvette, whose plan feature is a sponson at that
+ *   station (the Consortium's SIZE CLASS block), so the locks stand
+ *   either side of amidships and the flank between them is bare.
+ * - **"Alternating sides" is the hatches' stations, inside a mirrored
+ *   outline.** A lock stands on both flanks at each station and carries
+ *   one hatch: forward, at its outer end to starboard and its inner end
+ *   to port, and aft the other way. Four locks alternating sides were
+ *   drawn too: the measure read a mirror of 0.92 and three notches 11 %
+ *   deep, a Directorate body's count.
+ * - **The hatches face up.** The file's stood on the cans' flanks facing
+ *   outboard. A lock's top is "low on the flanks", 1.5 m under the axis,
+ *   and a rim lying on it shows whole from above and from the conn.
+ * - **The bay plates are sheaths and the ribs frames.** Segments go in
+ *   value, as the Chorister's are two sheaths. "The two amidships plates
+ *   the widest" is the two in the newest plate: a wider sheath is a step
+ *   in the outline.
+ * - **A radius of 9.5 m**, the widest drum of the four, for "a
+ *   deep-pressure hull" of 800.
+ * - **Clear of the frames, not of the drum.** At 14.1 m a lock clears
+ *   the frame that passes it by 4.15 m.
+ * - **The ballast tanks are under the hull, beside the keel**, as the
+ *   block has them, and of unequal length and station as the file's
+ *   were. They are not saddle tanks and add nothing to the plan.
+ * - **The two ports and the bow lamp** are the file's, not the block's:
+ *   the names are kept, the ports moved from the walk to a shoulder of
+ *   each amidships bay plate and the bow lamp from the bow block to the
+ *   head.
+ * - **Four fins ahead of the duct.** The file had one a side.
+ * - **The sail** is the law's, not the block's.
+ * - **Not carried:** the file's bow block and its hazard band, its two
+ *   hoops and its two pipe runs along the hold. The block's antennae,
+ *   comb and limbs are the Directorate's, and this file never drew them.
  */
-import { THREE, add, box, bothSides, seat, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, add, box, metreTrue, exportGlb } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
 
-/** The design length (UNIT_STATS Verger hullLengthM, silhouettes.ts). Drawn at it. */
 const L = 100;
 const BOW = L / 2;
 const STERN = -L / 2;
-// The Klaxon's facet rule for a hull drawn in metres (bathyarch.mjs `cut`, #919).
-const cut = bathyarch.cut();
 
 const black = bathyarch.ink.hullBlack();
 const grey = bathyarch.ink.ironGrey();
@@ -146,231 +183,208 @@ const rust = bathyarch.ink.oxideRust();
 const amber = bathyarch.ink.hazardAmber();
 const lampM = bathyarch.ink.amberLamp();
 const unlit = bathyarch.ink.amberLampUnlit();
+const cut = bathyarch.cut();
 
 const root = new THREE.Group();
 root.name = 'consortium_verger';
-const bar = (name, mat, size, t, e) => add(root, name, box(...size), mat, t, e);
 
-/**
- * The four cans, bow first: `{ x, r, length }` the scales the drums are
- * drawn at. The hold cans meet at x 0 where their caps cross; the end cans'
- * inner caps are buried in the hold caps, as the Chorister's outer cans'
- * are in its middle can's.
- */
-const CANS = [
-  { mat: black, x: 34, r: 6.5, length: 16, pitch: 2.8, rivets: false },
-  { mat: grey, x: 13, r: 9.5, length: 26, pitch: 4, rivets: false },
-  { mat: grey, x: -13, r: 9.5, length: 26, pitch: 4, rivets: false },
-  { mat: black, x: -34, r: 6.5, length: 16, pitch: 2.8 },
-];
-const HOLD_R = 9.5;
-
-// "Overlapping segments": the cans, each with its caps, bow first. Only the
-// stern can keeps the Chorister's five crown rivets: the bow can's crown
-// carries the turret and the hold cans' the walk (the header).
-bathyarch.cans(
-  root,
-  { rust, grey },
-  {
-    cans: CANS,
-    cap: { length: 2.4, tip: 0.85, proud: 0.6 },
-    rivet: { size: [0.9, 0.5, 0.9], proud: 0.2 },
-    cut,
-  }
+// One deep-pressure hull: a fourteen-plate black drum 19 m across, a dished
+// head and a stern cone drawn down to the duct. The head plate and the four
+// bay plates are five sheaths of plate round it, the two amidships the
+// newest, and the ribs are four ring frames, one ahead of each bay plate.
+const R = 9.5;
+const HULL = { from: -26, to: 41 };
+const HEAD = { length: 5, tip: 6.5 };
+const CONE = { length: 14, tip: 4.0 };
+const SHEATH = { proud: 0.25, head: [27.5, 40], bays: [[13.5, 24.5], [0.5, 11.5], [-12.5, -1.5], [-25.5, -14.5]] };
+const FRAME = { x: [26, 12.5, -0.5, -13.5], w: 0.8, proud: 0.45 };
+const hull = bathyarch.pressureHull(root, { hull: black, head: rust, frame: rust }, {
+  r: R,
+  ...HULL,
+  bow: HEAD,
+  stern: CONE,
+  frames: FRAME,
+  cut,
+});
+bathyarch.hullSheaths(root, rust, { r: R, proud: SHEATH.proud, sheaths: [['head_plate', SHEATH.head]], cut });
+SHEATH.bays.forEach((span, i) =>
+  bathyarch.hullSheaths(root, i === 1 || i === 2 ? grey : rust, { r: R, proud: SHEATH.proud, sheaths: [[`bay_plate_${i}`, span]], cut })
 );
+const SKIN = R + SHEATH.proud;
+const RING = R + Math.max(FRAME.proud, SHEATH.proud);
+const CROWN = hull.crown;
 
-// The hoop frames, one over each hold can's middle.
-bathyarch.canHoops(root, rust, {
-  hoops: [
-    ['hoop_0', 13, HOLD_R],
-    ['hoop_1', -13, HOLD_R],
-  ],
-  t: 0.35,
+// "A short rostrum on the keel": a ram on the head's face, its point the bow.
+const RAM = { r: 2.2, length: 4.1 };
+bathyarch.ramCone(root, grey, { r: RAM.r, length: RAM.length, at: [BOW - RAM.length / 2, 0, 0], cut });
+
+// THE BAY LOCKS (the header): a lock on each flank fore and aft, four in
+// all, one to a bay. The law's 4 m is measured off the widest ring beside a
+// lock, a frame.
+const LOCK = { z: [8.2, 14.1], y: [-5.5, -1.5], chamfer: 2.4 };
+const FORE = { x: [7, 25] };
+const AFT = { x: [-25, -7] };
+const fore = bathyarch.flankSlabs(root, grey, { name: 'fore_lock', ...FORE, ...LOCK, chamfer: { fore: LOCK.chamfer }, beside: RING });
+const aft = bathyarch.flankSlabs(root, grey, { name: 'aft_lock', ...AFT, ...LOCK, chamfer: { aft: LOCK.chamfer }, beside: RING });
+const clear = Math.min(fore.clear, aft.clear);
+if (clear < 4) throw new Error(`verger: the locks stand ${clear} m clear of the frames`);
+
+// "Four cohort bays … behind pressure hatches low on the flanks, one to a
+// bay plate, alternating sides": a hatch on each lock's top, starboard
+// first, each beside its own bay plate and no two at one station.
+const HATCH_Z = 11.9;
+const BAYS = [
+  ['hatch_s0', [19, HATCH_Z]],
+  ['hatch_p1', [9.5, -HATCH_Z]],
+  ['hatch_s2', [-9.5, HATCH_Z]],
+  ['hatch_p3', [-19, -HATCH_Z]],
+];
+bathyarch.lockHatches(root, { collar: rust, door: unlit, rim: lampM, wheel: grey, hub: rust, lug: black }, {
+  hatches: BAYS,
+  top: LOCK.y[1],
+  r: 1.8,
+  proud: 0.9,
+  sink: 0.5,
+  tube: 0.25,
+  wheel: { R: 0.7, t: 0.1 },
+  hub: { r: 0.25, h: 0.45 },
   cut,
 });
 
-// The heavy keel under the hold cans, sunk half a metre into their bottom
-// plates, and the two ballast tanks under the chines either side of it —
-// the starboard one 40 m and further aft, the port one 34 m and further
-// forward, so the pair never mirrors.
-const keelY = -bathyarch.crownOnX(HOLD_R, cut.round(HOLD_R));
-bar('keel', rust, [56, 3, 4], [0, keelY - 1.5 + 0.5, 0]);
+// "Ballast tanks flanking a heavy keel": the ribbed keel under the hull and
+// a tank either side of it, of unequal length and station.
+bathyarch.ribbedKeel(root, { keel: black, rib: rust }, {
+  x: 6,
+  y: -CROWN - 1.3,
+  radii: [2.6, 2.2],
+  length: 56,
+  ribs: { count: 6, t: 0.3, proud: 0.22, inset: 3 },
+  cut,
+});
 bathyarch.keelTanks(root, { grey, rust }, {
-  on: 'can_2',
-  r: 2.8,
-  sink: 0.7,
-  cap: { length: 2.4, tip: 0.6, sink: 0.3 },
+  on: 'pressure_hull',
+  r: 2.2,
+  sink: 0.6,
+  cap: { length: 2.0, tip: 0.6, sink: 0.3 },
   tanks: [
-    ['s', -8, 40, [-8.2, 8]],
-    ['p', -2, 34, [-8.2, -8]],
+    ['s', -4, 34, [-8, 5]],
+    ['p', 3, 28, [-8, -5]],
   ],
   cut,
 });
 
-// The four cohort bays: a pressure hatch a station on the hold cans,
-// alternating sides from starboard, 1.2 m below the axis (the header says
-// why there). Grey collar, dark door, lit rim, grey wheel on a rust hub,
-// four rust lugs.
-bathyarch.canHatches(root, { collar: grey, door: unlit, rim: lampM, grey, rust }, {
-  cans: CANS,
-  hatches: [
-    { side: 's', x: 20, can: 1 },
-    { side: 'p', x: 6, can: 1 },
-    { side: 's', x: -6, can: 2 },
-    { side: 'p', x: -20, can: 2 },
-  ],
-  y: -1.2,
-  r: 3,
-  proud: 1.8,
-  sink: 1.2,
-  tube: 0.3,
-  wheel: { R: 1, t: 0.12 },
-  hub: { r: 0.3, h: 0.5 },
-  cut,
+// The walk on the crown, and the sail through it on the first bay plate.
+const WALK = { from: -24.5, to: 28.5, w: 2.6, t: 0.6 };
+const WALK_TOP = CROWN + SHEATH.proud - 0.05 + WALK.t;
+add(root, 'deck_walk', box(WALK.to - WALK.from, WALK.t, WALK.w), black, [(WALK.from + WALK.to) / 2, WALK_TOP - WALK.t / 2, 0]);
+add(root, 'hazard_stripe', box(8, 0.12, 0.7), amber, [-6, WALK_TOP + 0.06, 0]);
+bathyarch.sail(root, { wall: black, cap: grey }, {
+  x: [14, 23.5],
+  foot: CROWN - 0.3,
+  height: 7.0,
+  width: 3.2,
+  chamfer: 1.2,
+  cap: { t: 0.4, over: 0.2 },
 });
+add(root, 'stack', box(1.4, 3.4, 1.4), black, [-20, 9.6, -3.4]);
 
-// The listening turret on the bow can's crown.
+// "A listening dome forward", on the head plate, the lit boss on its crown.
 bathyarch.listeningTurret(root, { grey, black, rust, lampM }, {
-  on: 'can_0',
-  x: 34,
-  r: 4.2,
-  skirt: { h: 4, sink: 1.5 },
-  squash: 0.65,
-  ribs: { count: 4, t: 0.4 },
+  on: 'head_plate',
+  x: 33.5,
+  r: 3.8,
+  skirt: { h: 3.2, sink: 1.6 },
+  squash: 0.6,
+  ribs: { count: 4, t: 0.35 },
   rivets: { size: [0.6, 0.4, 0.6], below: 0.5, sink: 0.1 },
-  crown: { r: 1.4, h: 0.4, sink: -0.15 },
+  crown: { r: 1.2, h: 0.4, sink: -0.15 },
   cut,
 });
 
-// The deck walk, seated on the hoops (the header), the hazard stripe and
-// the asset stencil on it, and the two lit ports — the walk's marks.
-const walkY = seat(root, 'hoop_0', [13, 0, 0], { drop: true, stand: 0.3 }).at[1];
-bar('deck_walk', grey, [52, 0.6, 4.2], [0, walkY, 0]);
-bar('hazard_stripe', amber, [16, 0.3, 1], [-4, walkY + 0.45, 0]);
-bathyarch.bowStencil(root, amber, { at: [20.5, walkY + 0.45, 0], size: [5, 0.3, 1.2] });
-bar('port_a', lampM, [1.2, 0.5, 0.8], [-9, walkY + 0.55, 1.3]);
-bar('port_b', lampM, [1.2, 0.5, 0.8], [14, walkY + 0.55, -1.2]);
-
-// A pipe run a side on the hold cans' shoulder plates, standing off them
-// by the hoops' depth so each rests on both frames: the starboard one
-// 44 m at the third plate, the port one 36 m at the same plate, further
-// aft.
-const shoulder = (z, r, x) => seat(root, 'can_1', [Math.max(x, 1), 6.2, z], { stand: r + 0.2 }).at;
-const pipeS = shoulder(7.2, 0.6, 1);
-const pipeP = shoulder(-7.2, 0.5, 1);
-bathyarch.keelPipes(root, rust, {
-  pipes: [
-    ['pipe_s', 0.6, 44, [0, pipeS[1], pipeS[2]]],
-    ['pipe_p', 0.5, 36, [-4, pipeP[1], pipeP[2]]],
-  ],
-  cut,
-});
-
-// The bow: a block of hull black set 0.3 m into the bow can's fore cap,
-// the bow plate and its hazard band on its face, the lamp on its top. The
-// stern: the drive in its duct, set 0.3 m into the stern can's aft cap,
-// the hub's after face at −50.
-bar('bow_block', black, [6.3, 10, 10], [46.65, 0, 0]);
-bathyarch.bowPlate(root, { grey, amber }, {
-  plate: { at: [BOW - 0.2, 0, 0], size: [0.4, 9, 9] },
-  band: { at: [BOW - 0.25, 2.8, 0], size: [0.5, 1.2, 9.4] },
-});
-bathyarch.bowLamp(root, lampM, { at: [46.4, 5.2, 0], size: [1, 0.5, 1.6] });
+// "A stern plate drawn down to a single ducted drive": four fins on the
+// cone ahead of the duct, inside the hull's beam, and the duct on its end.
+bathyarch.sternFins(root, grey, { x: [-39.4, -31], t: 0.5, rudder: [1.0, 7.4], planes: [1.0, 8.0] });
 bathyarch.ductedDrive(root, { grey, black, rust }, {
   stern: STERN,
-  length: 6.2,
-  r: 5.6,
-  wall: 0.8,
-  sink: 0.3,
-  hub: { r: 1.5, length: 7.5 },
-  vanes: { count: 3, phase: 0.5, chord: 1.6, t: 0.4, x: -46.2 },
-  blades: { count: 3, pitch: Math.PI / 3, size: [0.3, 9, 1.1], x: -48.6 },
+  length: 9.5,
+  r: 4.8,
+  wall: 0.6,
+  sink: 1.0,
+  hub: { r: 1.3, length: 10.5 },
+  vanes: { count: 3, phase: 0.5, chord: 1.6, t: 0.4, x: -45.5 },
+  blades: { count: 3, pitch: Math.PI / 3, size: [0.3, 8.0, 1.0], x: -48.4 },
   cut,
 });
 
-// A fin a side astern, sunk half a metre into the stern can at the beam:
-// the +z pair first, which is starboard, then −z (#642).
-bothSides((side, sgn) => bar(`fin_${side}`, grey, [8, 0.6, 6], [-35, -0.5, sgn * 9]));
+// The patchwork, in value.
+const PATCH = [
+  ['head_plate', ['shell_patch_0', 'grey', [2.6, 2.2], [30, -51.4]], ['shell_patch_1', 'black', [2.2, 1.8], [38, 25.7]]],
+  ['bay_plate_0', ['shell_patch_2', 'grey', [2.8, 2.2], [21.5, 51.4]], ['shell_patch_3', 'black', [2.4, 2.0], [16, -25.7]]],
+  ['bay_plate_1', ['shell_patch_4', 'rust', [2.8, 2.2], [8, 25.7]], ['shell_patch_5', 'black', [2.2, 1.8], [3, -51.4]]],
+  ['bay_plate_2', ['shell_patch_6', 'black', [2.6, 2.2], [-3.5, -25.7]], ['shell_patch_7', 'rust', [2.4, 2.0], [-10, 51.4]]],
+  ['bay_plate_3', ['shell_patch_8', 'grey', [2.8, 2.2], [-17, 25.7]], ['shell_patch_9', 'black', [2.2, 1.8], [-23, 51.4]]],
+];
+for (const [on, ...plates] of PATCH) bathyarch.shellPlates(root, { grey, black, rust }, { on, r: SKIN, t: 0.25, plates });
+const RIVETS = [
+  ['head_plate', { tag: 'hs', deg: 51.4, stations: [29, 31, 33, 35, 37, 39] }, { tag: 'hp', deg: -51.4, stations: [33, 35, 37, 39] }],
+  ['bay_plate_0', { tag: '0s', deg: 51.4, stations: [15, 17, 19] }, { tag: '0p', deg: -51.4, stations: [15, 17, 19, 21, 23] }],
+  ['bay_plate_1', { tag: '1s', deg: 51.4, stations: [2, 4, 6, 8, 10] }, { tag: '1p', deg: -51.4, stations: [6, 8, 10] }],
+  ['bay_plate_2', { tag: '2s', deg: 51.4, stations: [-3, -5, -7] }, { tag: '2p', deg: -51.4, stations: [-3, -5, -7, -9, -11] }],
+  ['bay_plate_3', { tag: '3s', deg: 51.4, stations: [-16, -18, -20] }, { tag: '3p', deg: -51.4, stations: [-16, -18, -20, -22, -24] }],
+];
+for (const [on, ...rows] of RIVETS) bathyarch.shellRivets(root, black, { on, r: SKIN, size: 0.45, rows });
 
-// The box stack beside the walk on the aft hold can, to starboard.
-const stackAt = seat(root, 'can_2', [-18, 0, 3.6], { drop: true, stand: 3 - 0.8 }).at;
-bar('stack', black, [2.2, 6, 2.2], [-18, stackAt[1], 3.6]);
+// Each lock's own plate: a patch beside the hatch's empty station, a seam
+// across it, a rivet row along its inboard edge, and a hazard stripe at the
+// square end of the two locks whose hatch stands at the other.
+const LOCK_TOP = [
+  ['fore_lock_s', 's0', 1, 11.5, [10, 13, 15, 23], 14.8],
+  ['fore_lock_p', 'p1', -1, 18.5, [13.5, 15.5, 21, 23], 14.2],
+  ['aft_lock_s', 's2', 1, -18.5, [-13.5, -15.5, -21, -23], -14.2],
+  ['aft_lock_p', 'p3', -1, -11.5, [-10, -13, -15, -23], -14.8],
+];
+for (const [on, tag, sgn, patchX, stations, seamX] of LOCK_TOP) {
+  bathyarch.deckPlates(root, { rust, black }, {
+    on,
+    t: 0.2,
+    plates: [[`lock_patch_${tag}`, sgn > 0 ? 'rust' : 'black', [2.4, 1.8], [patchX, sgn * HATCH_Z]]],
+  });
+  bathyarch.plateSeams(root, black, { on, name: `lock_seam_${tag}`, stations: [seamX], z: sgn * 12.3, length: 2.8, w: 0.3, h: 0.15 });
+  bathyarch.deckRivets(root, black, { on, name: 'lock_rivet', size: [0.45, 0.3, 0.45], rows: [{ tag, z: sgn * 10.3, stations }] });
+}
+add(root, 'lock_stripe_s', box(0.8, 0.12, 3.6), amber, [8.3, LOCK.y[1] + 0.06, 12.1]);
+add(root, 'lock_stripe_p', box(0.8, 0.12, 3.6), amber, [-8.3, LOCK.y[1] + 0.06, -12.1]);
 
-// PANELS: the walk and the cans dressed to the band (bathyarch.mjs
-// `deckHatches`, `deckPlates`, `plateSeams`; kit.mjs `seat`). Two dogged
-// hatches on the walk; eight plates of the other two finishes laid on the
-// grey walk clear of the stripe, the stencil, the ports and each other;
-// three seams across the walk; a patch on each can's shoulder plates,
-// none mirroring another; and a rivet row along each edge of the walk on
-// the hold cans' second plates, the starboard row on a pitch of four
-// from −24 and the port from −22, none at the hoops or the V-groove.
-const WALK = 'deck_walk';
-bathyarch.deckHatches(
-  root,
-  { hatch: black, wheel: rust },
-  {
-    on: WALK,
-    r: 1,
-    h: 0.4,
-    wheel: { R: 0.5, t: 0.08 },
-    hatches: [
-      ['walk_hatch_a', [-15, 0.3]],
-      ['walk_hatch_f', [10, 0.6]],
-    ],
-    cut,
-  }
-);
-bathyarch.deckPlates(root, { black, rust }, {
-  on: WALK,
-  t: 0.25,
+// The walk's own: three dogged hatches, three plates and four seams.
+bathyarch.deckHatches(root, { hatch: rust, wheel: grey }, {
+  on: 'deck_walk',
+  r: 0.8,
+  h: 0.3,
+  wheel: { R: 0.45, t: 0.08 },
+  hatches: [
+    ['walk_hatch_a', [-22.5, 0]],
+    ['walk_hatch_m', [3, 0.1]],
+    ['walk_hatch_f', [26.5, 0]],
+  ],
+  cut,
+});
+bathyarch.deckPlates(root, { rust, grey }, {
+  on: 'deck_walk',
+  t: 0.2,
   plates: [
-    ['walk_plate_0', 'black', [1.8, 1.2], [-2, 1.4]],
-    ['walk_plate_1', 'rust', [1.6, 1.1], [-10, -1.4]],
-    ['walk_plate_2', 'black', [2.2, 0.9], [4, -1.5]],
-    ['walk_plate_3', 'rust', [1.6, 1.3], [15.5, 1.1]],
-    ['walk_plate_4', 'rust', [2.4, 0.8], [-19, 1.4]],
-    ['walk_plate_5', 'black', [1.8, 1.5], [-23, -0.9]],
-    ['walk_plate_6', 'black', [1.2, 1.2], [24.6, 0.9]],
-    ['walk_plate_7', 'rust', [1.6, 1.0], [-16.5, -1.4]],
+    ['walk_plate_0', 'rust', [1.8, 1.5], [-16, 0.2]],
+    ['walk_plate_1', 'grey', [1.6, 1.4], [6.5, -0.2]],
+    ['walk_plate_2', 'rust', [1.8, 1.5], [10.5, 0.2]],
   ],
 });
-bathyarch.plateSeams(root, rust, {
-  on: WALK,
-  name: 'walk_seam',
-  stations: [-21.5, 7.5, 17.5],
-  length: 4.2,
-  w: 0.5,
-  h: 0.25,
-});
-const canPatch = (on, plates) => bathyarch.deckPlates(root, { black, rust }, { on, t: 0.25, plates });
-canPatch('can_1', [
-  ['can_patch_0', 'rust', [3, 2], [19, -4.3]],
-  ['can_patch_1', 'black', [2.4, 1.6], [4, 4.6]],
-]);
-canPatch('can_2', [
-  ['can_patch_2', 'rust', [3.2, 1.8], [-9, 4.2]],
-  ['can_patch_3', 'black', [2, 1.4], [-22, -4.8]],
-]);
-canPatch('can_3', [['can_patch_4', 'rust', [2.2, 1.4], [-31, 3]]]);
-canPatch('can_0', [['can_patch_5', 'black', [2, 1.2], [29, -2.8]]]);
-const stations = (from, to, pitch) => {
-  const out = [];
-  for (let x = from; x <= to + 1e-9; x += pitch) out.push(x);
-  return out;
-};
-const row = (side, z, xs, on) => ({ side, z, y: 8.9, stations: xs, on });
-bathyarch.flankRivets(root, grey, {
-  name: 'walk_rivet',
-  size: [0.9, 0.5, 0.9],
-  running: true,
-  rows: [
-    row('s', 2.6, stations(4, 24, 4), 'can_1'),
-    row('s', 2.6, stations(-24, -4, 4), 'can_2'),
-    row('p', -2.6, stations(2, 22, 4), 'can_1'),
-    row('p', -2.6, stations(-22, -2, 4), 'can_2'),
-  ],
-});
+bathyarch.plateSeams(root, rust, { on: 'deck_walk', name: 'walk_seam', stations: [-18.5, -11.5, 0.8, 12.6], length: 2.4, w: 0.3, h: 0.15 });
 
-// Built in metres from the start; this guards the length and centres it.
+// "Lit low and cold at the hatch rims and at a boss on the dome's crown":
+// those five, the two walk ports the file carried, one on a shoulder of
+// each amidships bay plate, and the bow lamp on the head.
+bathyarch.seatedLamps(root, lampM, { on: 'bay_plate_2', lamps: [['port_a', [1.2, 0.35, 0.8], [-8, 4.9]]] });
+bathyarch.seatedLamps(root, lampM, { on: 'bay_plate_1', lamps: [['port_b', [1.2, 0.35, 0.8], [5.5, -4.9]]] });
+bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp', [1.0, 0.35, 1.6], [43.5, 0]]] });
+
 metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'verger-bathyarch.glb', { trim: bathyarch.TRIM });
