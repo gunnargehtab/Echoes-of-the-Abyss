@@ -1,397 +1,404 @@
 /**
  * The Harvester, the Klaxon's — 75 m (docs/units.md; the Harvester block of
- * docs/asset-prompts-3d.md Block 3, read with the Bathyarch FACTION block).
+ * docs/asset-prompts-3d.md Block 3, read with the Bathyarch FACTION block
+ * and docs/factions.md "Silhouette law").
  *
  * "Industrial nodule-mining vessel (SIG 18 idle; mining follows the
- * throttle, up to 68 at Overdrive). Wide cargo body, external intake dredge
- * gear; dim at rest — running lights or marks along the hull, the dredge
- * gear dark or marked no brighter — floodlit when it mines, the same lamps
- * brighter, which reads as its loud state" (as #893 amended it) — said the
- * Klaxon's way: "boxy, riveted, over-engineered
- * rectangles and cylinders". A barge of a hull with a gunwale a side and
- * one across the stern, a deck plate and a skid a side; a square apron of a
- * bow drawn wide; two cargo holds of four walls with a hazard stripe down
- * each side wall and a divider between; a ballast blister a side, capped
- * forward and strapped twice; the dredge — a bucket wheel of eight buckets
- * on two arms and an axle frame ahead of the bow, a conveyor of four ribs
- * on two legs climbing to the crusher house, its roof, chute, patch, two
- * vents and a stencil; the cab aft with its top and visor, a stack and its
- * band, a mast and its lamp; a pipe and a riser a side; five patches; forty
- * rivets in four ranks; and three markers a side, one at the bow and one at
- * the stern, which is the whole resting light of a hull that idles at SIG 18.
+ * throttle, up to 68 at Overdrive). Wide cargo body, external intake
+ * dredge gear; dim at rest — running lights or marks along the hull, the
+ * dredge gear dark or marked no brighter" — said the Consortium's way: a
+ * submarine that has been repaired rather than replaced, the pressure
+ * hull the hull.
  *
- * A port of the approved export
- * (docs/concept-art/models/harvester-bathyarch.glb at 3e15409), part for
- * part in its order, every number the export's own, read off parts.mjs.
- * Every part comes from `factions/bathyarch.mjs` or is a kit box. Nothing
- * here is a shape decision; where the export is odd the script is odd with
- * it:
+ * Built, not ported (#2029, off #2023). Until then this file was a port of
+ * the approved export: a barge with a flat deck as wide as the hull,
+ * gunwales round it, two walled holds, a crusher house and a cab. The
+ * measure read that plan inside the band, and the law's first rule reads
+ * it as a surface ship, "in the round, from the conn camera, since a plan
+ * cannot show it". The nouns are the export's; every number below is a
+ * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true
+ * at 75 m along +X, the hull axis at y = 0: the foremost bucket's face is
+ * the bow at +37.5 and the screw hub's after face the stern at −37.5,
+ * 23.0 m across the hull and 23.6 m over the patches on its flanks, and
+ * 24.5 m from the keel skids' feet to the mast lamp. 131 parts, 2,268
+ * triangles, five materials: `hull_black`, `iron_grey`, `oxide_rust`,
+ * `hazard_amber` and `amber_lamp` at the 3.5 the export burned at. No
+ * accent is named: the stack to port and the mast to starboard are
+ * fittings, and every pair is drawn to both sides, port at −z (#642).
  *
- * - The `_p` parts sit at the export's +x, which is the kit's -z once the
- *   file is turned onto its length — port (#642); the names and the sides
- *   agree and stay.
- * - The bow apron is the scout's square wedge drawn 2.6 times as wide as it
- *   is tall and 4.96 long — the export's number, not a round one.
- * - The ballast blisters are capped forward only. The port pipe is rust and
- *   the starboard one hull black; the risers are one rust, one black, at
- *   stations 20 apart. The patches alternate rust and hull black a side and
- *   are four different sizes; the deck patch is rust.
- * - The two crusher vents are different radii and heights, one rust and one
- *   black, neither on the centreline. The stack stands to port of the cab
- *   and the mast to starboard.
- * - The rivets are hull black, eleven a rank on the gunwale and nine a rank
- *   on the hull. The eight buckets are eight boxes in the file, not one
- *   shared.
- * - The mast lamp is the one lamp the export showed whole from above. It
- *   hung the six flank markers on the hull just under the gunwales' outer
- *   lip, floated the bow marker over the apron's tip, and stood the stern
- *   marker as a third-of-a-metre dot on the after gunwale, so the audit
- *   warned on all eight; #890 moved them, and they are the one departure
- *   from the file (docs/models-plan.md §3.2 rule 5). All eight are the
- *   resting clause's — "dim at rest", the SIG 18 band's running marks — so
- *   each keeps its name, its material and its station and shows a top face
- *   to the bake:
- *   - `marker_p0..2`, `marker_s0..2`: a pad each on the gunwale's top,
- *     0.8 across, 0.32 tall and 1.2 long, at the file's three stations.
- *   - `marker_bow`: a pad laid on the apron's upper face at its tip,
- *     pitched to the face's 42° slope.
- *   - `marker_stern`: a pad on the after gunwale's top, its after face
- *     where the file's dot had it, 0.06 past the gunwale — that face is
- *     the drawn length's after end (`DRAWN` below), and holding it keeps
- *     the file metre-true at the same 69.11 and the outline's stern where
- *     it was.
+ * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
+ * the dredge, carried ahead of the bow (`dredgeBoom`, which returns the
+ * clearance; the script refuses a build under 4). Measured off the model:
  *
- *   The Harvester baked capped at ×64 before this — 1.2 m² of lamp on a
- *   75 m hull could not reach E(18) — and bakes under it now.
+ * - The pressure hull's foremost point is its bow face at x = +16.
+ * - `dredge_arm_s` and `_p`: two grey box girders 1.8 m deep and 1.4 m
+ *   wide, 4.2 m either side of the keel, each 21.4 m from a root inside
+ *   the bow plate at x = +12 down to a head at +33.3, 0.8 m past the
+ *   wheel's axis.
+ * - `dredge_axle_frame`: an oxide beam across both arms at x = +26.4.
+ * - `dredge_wheel`: a black drum 3.8 m in radius and 5.6 m wide on
+ *   `dredge_hub`, an oxide axle from arm to arm, its axis at x = +32.5
+ *   and 0.5 m under the hull's. Eight grey buckets 5 m wide stand round
+ *   it on a radius of 4.2 m.
+ * - The aftermost bucket's after face is at x = +27.5: 11.5 m ahead of
+ *   the bow face. Only the arms, the axle frame, the hopper and the belt
+ *   stand in that water.
  *
- * THE SCALE is the one hulls/light-scout-pelagia.mjs states for all six
- * shared kinds: drawn along Z, 69.11 units long — the first bucket's face
- * to the stern marker's after face, with no turned box overhanging either
- * end — the hull axis at y = 4.5, the barge hull's; built here metre-true at
- * 75 m along +X, centred on its length, the axis at y = 0. Every number
- * below is the export's, through kit.mjs `drawn`.
+ * WHAT IT IS, from the bow:
  *
- * FACETS (#919). The Klaxon's rule is one facet edge of 2.5 m (docs/asset-prompts-3d.md Block 2c; bathyarch.mjs `cut`),
- * asked at this file's scale, and the pass re-cut what was off it: the
- * ballast blisters and caps six at 1.8 m, where the export had twenty; the
- * dredge hub six at 1.2 m, where it had ten; the stack and its band, the
- * pipes, risers, crusher vents and mast six, where they were eight to
- * twelve. The dredge wheel's twelve at 4.6 m was the rule's already and is
- * asked of it now. 122 parts and 2,080 triangles become 122 and 1,672.
+ * - **The hopper and the belt** (`beltConveyor`): `conveyor_hopper`, an
+ *   oxide bin 5.8 m wide standing on the axle frame, its forward face
+ *   0.1 m abaft the buckets' sweep. `conveyor_ramp`, a black belt 4.6 m
+ *   wide and 17.7 m long, climbs from inside the bin to inside the
+ *   crusher's chute, a grey rail a side, four oxide ribs across it, and a
+ *   leg a side down to the bow plate.
+ * - **The cargo body**, `pressure_hull` and its two ends (`chinedHull`):
+ *   one black box 23 m in beam and 12 m deep from x = −28 to +10, its
+ *   four chines chamfered, so that in section it is a flat 9.2 m wide on
+ *   the crown, a shoulder falling 3.3 m in 6.9 m to a vertical flank
+ *   5.4 m high, and the same below. The bow, in oxide plate, draws in
+ *   over 6 m to a face 12 m by 7.6 m; the tail, in the same plate, over
+ *   6.5 m to 4.4 m square. Two oxide frames stand 0.25 m proud, one near
+ *   each end of the parallel body. A black skid a side under the keel,
+ *   32 m long.
+ * - **The crusher**, the plant: `crusher_house`, a grey box 6.5 m long,
+ *   7.6 m wide and 5 m over the crown, under a black roof, its forward
+ *   face at the bow plate's seam. It is built over the forward frame,
+ *   which runs into its walls. `crusher_chute`, a black mouth 5.6 m wide
+ *   on that face, takes the belt. Two unequal vents on the roof.
+ * - **The hold trunk**, `hold_trunk` (`casing`): a grey turtleback on the
+ *   crown's flat from x = −16.5 to +4, 9 m wide at its foot, 2.4 m over
+ *   the crown, its after end drawn in and its forward 0.5 m inside the
+ *   crusher. Two black covers 8 m by 6.2 m lie on it with a hazard stripe
+ *   down each side and `hold_divider` between them. Under two fifths of
+ *   the hull's beam: not a deck.
+ * - **The sail**, aft: 7.5 m long and 4.2 m wide, its black wall 7 m from
+ *   a foot let 0.3 m into the hull, its two fore corners chamfered 1.4 m,
+ *   under a grey cap. `mast`, 3.6 m, stands on the cap to starboard with
+ *   `mast_lamp` on its head. `stack`, an oxide drum 5 m tall with a
+ *   hazard band, stands on the crown 0.2 m off the sail's port wall.
+ * - **The stern**: four grey fins on the tail (`sternFins`), 6.5 m long.
+ *   The two planes reach 11.5 m off the keel, the hull's own beam; the
+ *   rudders 5.4 m above and below the axis. Astern of them one screw in
+ *   its shroud (`shroudedScrew`): three blades through the hub, each a
+ *   diameter 6 m long, 0.15 m astern of the fins' after edge.
+ * - **The patchwork**: two armour plates on each flank and three on each
+ *   shoulder, grey and oxide on black and no two alike port and
+ *   starboard; nine rivets low on each flank and eight down each
+ *   shoulder's outboard edge, the row stopping short of the forward
+ *   frame; a hazard stencil on each bow shoulder; on the covers four
+ *   dogged hatches and four patches; a hatch and two patches on the
+ *   crusher's roof, a patch on its starboard wall and a stencil on its
+ *   after one; a patch on the sail's cap. No plate lies under a lamp.
  *
- * PANELS (#919). The Klaxon's hull band is a median unlit part of 0.75–2 m
- * on a side from above (Block 2c; bathyarch.mjs `panels`), and this hull
- * read 2.6 m: a barge is a deck plate, two holds of four walls and a
- * gunwale a side, each four to twenty-seven metres on a side, and its
- * fittings were forty rivets too small to count. The pass laid thirty-one
- * fittings, thirty-seven parts, each seated on its plate (bathyarch.mjs `deckPlates`,
- * `plateSeams`, `deckHatches`): twenty-two patch plates of grey, rust and black,
- * 1.1–1.5 m on a side and 0.22 m proud — four along each gunwale top between
- * the markers, two on each hold floor, three on the divider, two on the
- * crusher roof round its vents, four on the foredeck either side of the
- * conveyor, one on the cab's visor beside its mast; three grey seam straps
- * 0.43 m wide across the hold floors and the foredeck; and six dogged
- * hatches, a 0.8 m coaming under a 0.55 m wheel at the rule's six, two down
- * through each hold floor to the barge hull, one on the foredeck and one on
- * the crusher roof. The forward hold's last 3.75 units lie under the crusher
- * house, so nothing on that floor goes past z 2. The median reads 1.5 m.
- * 122 parts and 1,672 triangles become 159 and 2,548.
+ * LIGHT (gate 3, the bake's SIG 18 from tools/hull-maps/models.mjs):
+ * "running lights or marks along the hull, the dredge gear dark or
+ * marked no brighter" is nine lamps. Three markers down each shoulder,
+ * `marker_p0..2` and `marker_s0..2`, 8.6 m off the keel at the same
+ * stations port and starboard. `marker_bow`, one strip 4.4 m across the
+ * hopper's rim: the dredge's mark, in the markers' own lamp. The belt's
+ * foot lies inside the bin under it and does not cover it.
+ * `marker_stern` on the tail's crown. `mast_lamp`. Each meets only the
+ * part it lies on (`contacts.mjs`). The bake read raw E 8.25 and
+ * calibrated it to 1.63 against a target of 1.63, a gain of ×0.196.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs harvester-bathyarch` read
+ * the baked map on 8 December 2026: mirror 1.00; fill 0.77; no waist; no
+ * forked reach; its nearest plan a Consortium hull. The figure against
+ * that hull is not quoted here: it moves when the other hull is redrawn
+ * (#2088).
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **The cargo body is a box pressure hull.** The law allows a cylinder
+ *   or a box. "Wide" wants 23 m of beam on 75 m, and a cylinder that wide
+ *   is 23 m deep. A box 12 m deep with its chines chamfered shows the
+ *   conn camera a crown, a falling shoulder and a flank, and no deck.
+ * - **The holds are a trunk under covers.** The export's walled holds
+ *   stood on a deck. The casing is the Cruiser's noun; the covers, the
+ *   stripes and the divider are the export's.
+ * - **The crusher stays, as the plant.** The law lets a plant stand on
+ *   the hull. It is a third of the beam, not a house on a deck.
+ * - **The sail is aft**, where the export's cab was, with its mast and
+ *   stack.
+ * - **The wheel stands well ahead of the bow.** The export carried it on
+ *   two arms and an axle frame too, hard against its bow apron. "External
+ *   intake dredge gear" is the job, so it is the part that breaks the
+ *   outline, with open water between it and the hull.
+ * - **A hopper.** The export had none: its belt began abaft the wheel in
+ *   the open. The buckets tip into a bin, and the belt runs from inside
+ *   it to inside the chute.
+ * - **A blunt bow and planes at the hull's beam.** The plan ends square
+ *   at both ends. Drawn in to narrow ends it read as an oval.
+ * - **No ballast blisters, pipes or risers.** The export's lay along a
+ *   barge's sides; the box hull is its own tank.
+ * - **One shrouded screw.** The export drew none.
+ * - **Eight markers for the export's eight**, moved from the gunwales to
+ *   the shoulders, the bow and the tail.
  */
-import { THREE, box, part, drawn, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, add, bothSides, box, metreTrue, exportGlb } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
 
 const L = 75;
-const DRAWN = 69.11;
-const DATUM = 4.5;
-// The Klaxon's facet rule at this file's scale (bathyarch.mjs `cut`, #919):
-// the builders are handed the export's units and the rule is a chord in
-// metres.
-const cut = bathyarch.cut(L / DRAWN);
+const BOW = L / 2;
+const STERN = -L / 2;
 
-// `scoutInk` until #888: the same four claddings, and an `amber_lamp` that
-// was the token through and through. The base is the navy's near-black now
-// and the export's 3.5 stays, the emissive unmoved; the base's value did
-// move, and the lamps read dark when SIG dims them (`ink.amberLamp`).
-const grey = bathyarch.ink.ironGrey();
 const black = bathyarch.ink.hullBlack();
-const amber = bathyarch.ink.hazardAmber();
+const grey = bathyarch.ink.ironGrey();
 const rust = bathyarch.ink.oxideRust();
+const amber = bathyarch.ink.hazardAmber();
+// The markers at the 3.5 the approved export's burned at: the bake caps a
+// lamp at 1 and calibrates the map, so the figure is the conn view's.
 const lamp = bathyarch.ink.amberLamp(3.5);
+const cut = bathyarch.cut();
 
 const root = new THREE.Group();
 root.name = 'consortium_harvester';
-const bar = (name, mat, size, t, e) => part(root, name, box(...size), mat, drawn(t, e));
-const { ALONG_KEEL } = bathyarch;
 
-// The barge: the hull, a gunwale a side and one across the stern, the deck
-// plate, a keel skid a side, and the apron of a bow drawn wide.
-bar('barge_hull', grey, [22, 7, 52], [0, 4.5, -8]);
-bar('gunwale_p', black, [1.2, 1.6, 52], [10.6, 8.6, -8]);
-bar('gunwale_s', black, [1.2, 1.6, 52], [-10.6, 8.6, -8]);
-bar('gunwale_aft', black, [22, 1.6, 1.2], [0, 8.6, -33.5]);
-bar('deck_plate', black, [20, 0.4, 50], [0, 8.1, -8]);
-bar('keel_skid_p', black, [1.6, 1.4, 44], [7.5, 0.9, -8]);
-bar('keel_skid_s', black, [1.6, 1.4, 44], [-7.5, 0.9, -8]);
-bathyarch.squareWedge(root, grey, {
-  name: 'bow_apron',
-  radii: [1.4, 7.8],
-  length: 4.96,
-  squash: [2.6, 1],
-  ...drawn([0, 4.4, 22]),
+// "Wide cargo body": one box pressure hull, its four chines chamfered, drawn
+// in to a square bow face and to a tail under the stern fins.
+const HALF = [11.5, 6];
+const HULL = { x: [-28, 10] };
+const HEAD = { length: 6, half: [6, 3.8] };
+const TAIL = { length: 6.5, half: [2.2, 2.2] };
+const hull = bathyarch.chinedHull(root, { hull: black, end: rust, frame: rust }, {
+  ...HULL,
+  half: HALF,
+  bow: HEAD,
+  stern: TAIL,
+  frames: { x: [-26.6, 8.6], w: 0.7, proud: 0.25 },
 });
+const HULL_BOW = HULL.x[1] + HEAD.length;
+const CROWN = hull.crown;
+bothSides((side, sgn) => add(root, `keel_skid_${side}`, box(32, 1.2, 1.6), black, [-9, -CROWN - 0.5, sgn * 3]));
 
-// "Wide cargo body": two holds and the divider between them.
-const HOLD = {
-  y: 9.6,
-  side: { x: 7.78, size: [0.95, 2.6, 15.5] },
-  ends: { reach: 7.28, size: [16.5, 2.6, 0.95] },
-  stripe: { x: 8.31, size: [0.12, 1.2, 15.5] },
-};
-bathyarch.cargoHold(root, { grey, amber }, { tag: 'fwd', z: -1, ...HOLD });
-bathyarch.cargoHold(root, { grey, amber }, { tag: 'aft', z: -19, ...HOLD });
-bar('hold_divider', grey, [16.5, 2.6, 2.4], [0, 9.6, -10]);
-
-// A ballast blister a side, capped forward only and strapped twice.
-bathyarch.ballastPair(
-  root,
-  { blister: black, cap: rust, strap: grey },
-  {
-    x: 11.9,
-    y: 3.4,
-    z: -8,
-    r: 1.7,
-    length: 34,
-    cut,
-    cap: { z: 10, length: 2, tipR: 1 },
-    straps: { size: [0.5, 4.4, 0.9], y: 5.2, z: [-1, -17] },
-  }
-);
-
-// "External intake dredge gear": the bucket wheel ahead of the bow on its
-// two arms and axle frame, and the conveyor up to the crusher.
-bathyarch.bucketWheel(
-  root,
-  { black, rust, grey },
-  {
-    at: [0, 3.4, 29.5],
-    wheel: { r: 4.2, width: 3.4 },
-    hub: { r: 1.1, width: 4.4 },
-    buckets: { count: 8, r: 4.6, size: [2.6, 1.5, 1.7] },
-    cut,
-  }
-);
-bar('dredge_arm_p', grey, [1.1, 1.6, 9], [2.2, 5.2, 25], [-0.25, 0, 0]);
-bar('dredge_arm_s', grey, [1.1, 1.6, 9], [-2.2, 5.2, 25], [-0.25, 0, 0]);
-bar('dredge_axle_frame', rust, [6.2, 1.2, 1.2], [0, 6.4, 29.5]);
-bathyarch.conveyor(
-  root,
-  { black, grey, rust },
-  {
-    ramp: { size: [5.4, 0.9, 16], at: [0, 8.6, 16], pitch: -0.34 },
-    rails: { size: [0.5, 1.4, 16], x: 2.95, y: 8.9, z: 16 },
-    ribs: { count: 4, size: [6.4, 0.5, 0.7], y: 7.35, z: 21.7, rise: 1.32, run: -3.8 },
-    legs: { size: [0.7, 4.5, 0.7], x: 2.6, y: 5.5, z: 10.5 },
-  }
-);
-
-// The crusher house: roof, the chute pitched down its face, a patch, two
-// vents of their own sizes and plate, and a stencil.
-bar('crusher_house', grey, [9, 6.5, 7], [0, 11.5, 6.5]);
-bar('crusher_roof', black, [9.8, 0.6, 7.8], [0, 15.1, 6.5]);
-bar('crusher_chute', black, [3.2, 3.2, 1.4], [0, 10.4, 10.6], [0.5, 0, 0]);
-bar('crusher_patch', rust, [0.16, 3.4, 4.2], [4.58, 11.2, 6.2]);
-bathyarch.drum(root, rust, {
-  name: 'crusher_vent_a',
-  radii: [0.5, 0.5],
-  length: 2.6,
+// THE DREDGE (the header): the bucket wheel carried ahead of the bow on two
+// arms, and the belt from it up to the crusher.
+const WHEEL = { at: [32.5, -0.5], r: 3.8, width: 5.6 };
+const BUCKETS = { count: 8, r: 4.2, size: [5.0, 1.4, 1.6] };
+const dredge = bathyarch.dredgeBoom(root, { arm: grey, frame: rust, wheel: black, hub: rust, bucket: grey }, {
+  hullBow: HULL_BOW,
+  arms: { root: [12, 1.8], head: [33.3, -0.5], z: 4.2, section: [1.8, 1.4] },
+  frame: { x: 26.4, size: [0.9, 1.2] },
+  wheel: WHEEL,
+  hub: { r: 1.0 },
+  buckets: BUCKETS,
   cut,
-  ...drawn([2.8, 16.2, 5]),
 });
-bathyarch.drum(root, black, {
-  name: 'crusher_vent_b',
-  radii: [0.7, 0.7],
-  length: 3.4,
-  cut,
-  ...drawn([-2.6, 16.4, 7.5]),
-});
-bar('crusher_stencil', amber, [2.6, 0.9, 0.1], [0, 12.6, 10.02]);
+if (dredge.clear < 4) throw new Error(`harvester: the wheel stands ${dredge.clear} m ahead of the hull`);
 
-// The cab aft: base, top and visor, the stack and its band to port, the
-// mast and its lamp to starboard.
-bar('cab_base', grey, [7, 3, 5], [0, 10.6, -29]);
-bar('cab_top', black, [5, 2.2, 3.4], [0, 13.2, -29.5]);
-bar('cab_visor', grey, [5.4, 0.5, 4], [0, 14.5, -29.5]);
-bathyarch.drum(root, rust, {
-  name: 'stack',
-  radii: [0.9, 1.1],
-  length: 5,
-  cut,
-  ...drawn([2.4, 14, -32.5]),
-});
-bathyarch.drum(root, amber, {
-  name: 'stack_band',
-  radii: [1, 1],
-  length: 0.6,
-  cut,
-  ...drawn([2.4, 15.6, -32.5]),
-});
-bathyarch.whips(root, grey, { whips: [['mast', 0.18, 3.6, drawn([-1.8, 16.5, -30.5])]], cut });
-bar('mast_lamp', lamp, [0.5, 0.5, 0.5], [-1.8, 18.5, -30.5]);
-
-// A pipe a side along the deck edge in its own plate, and a riser off each
-// at its own station.
-bathyarch.drum(root, rust, {
-  name: 'pipe_p',
-  radii: [0.4, 0.4],
-  length: 40,
-  cut,
-  ...drawn([9.4, 8.7, -6], ALONG_KEEL),
-});
-bathyarch.drum(root, black, {
-  name: 'pipe_s',
-  radii: [0.4, 0.4],
-  length: 40,
-  cut,
-  ...drawn([-9.4, 8.7, -6], ALONG_KEEL),
-});
-bathyarch.drum(root, rust, {
-  name: 'pipe_riser_p',
-  radii: [0.35, 0.35],
-  length: 3,
-  cut,
-  ...drawn([9.4, 10, 6]),
-});
-bathyarch.drum(root, black, {
-  name: 'pipe_riser_s',
-  radii: [0.35, 0.35],
-  length: 3,
-  cut,
-  ...drawn([-9.4, 10, -14]),
+// The crusher: the plant on the crown the belt feeds, hard against the hold
+// trunk it fills.
+const CRUSHER = { x: [3.5, 10], half: 3.8, h: 5 };
+const CR_X = (CRUSHER.x[0] + CRUSHER.x[1]) / 2;
+const CR_L = CRUSHER.x[1] - CRUSHER.x[0];
+add(root, 'crusher_house', box(CR_L, CRUSHER.h + 0.4, 2 * CRUSHER.half), grey, [CR_X, CROWN - 0.4 + (CRUSHER.h + 0.4) / 2, 0]);
+const CR_TOP = CROWN + CRUSHER.h;
+add(root, 'crusher_roof', box(CR_L + 0.6, 0.5, 2 * CRUSHER.half + 0.6), black, [CR_X, CR_TOP + 0.25, 0]);
+add(root, 'crusher_chute', box(1.6, 2.6, 5.6), black, [CRUSHER.x[1] + 0.5, CROWN + 2.6, 0]);
+add(root, 'crusher_patch', box(4.2, 3.0, 0.16), rust, [CR_X - 0.3, CROWN + 2.4, CRUSHER.half + 0.08]);
+add(root, 'crusher_stencil', box(0.1, 0.9, 2.6), amber, [CRUSHER.x[0] - 0.05, CROWN + 3.9, 0]);
+bathyarch.deckPosts(root, rust, { on: 'crusher_roof', r: 0.5, h: 2.4, posts: [['crusher_vent_a', [5.4, 2.2]]], cut });
+bathyarch.deckPosts(root, black, { on: 'crusher_roof', r: 0.7, h: 3.0, posts: [['crusher_vent_b', [7.9, -2.0]]], cut });
+// The bin the buckets tip into stands on the axle frame between the arms;
+// the belt runs from inside it to inside the crusher's chute.
+const BIN = { x: [25.8, 27.4], y: [0.8, 3.3], half: 2.9 };
+add(root, 'conveyor_hopper', box(BIN.x[1] - BIN.x[0], BIN.y[1] - BIN.y[0], 2 * BIN.half), rust, [
+  (BIN.x[0] + BIN.x[1]) / 2,
+  (BIN.y[0] + BIN.y[1]) / 2,
+  0,
+]);
+bathyarch.beltConveyor(root, { belt: black, rail: grey, rib: rust, leg: grey }, {
+  from: [26.8, 2.5],
+  to: [10.3, 9.0],
+  width: 4.6,
+  t: 0.8,
+  rails: { h: 1.3, w: 0.5 },
+  ribs: { count: 4, size: [0.6, 0.4] },
+  legs: { x: 14.5, z: 1.7, size: [0.6, 0.6], on: 'pressure_hull_bow' },
 });
 
-// The patchwork: two a side, older and newer plate, and one on the deck.
-bar('patch_p1', rust, [0.16, 4.2, 7], [11.08, 4.6, 2]);
-bar('patch_p2', black, [0.16, 3, 4.4], [11.08, 5.4, -20]);
-bar('patch_s1', rust, [0.16, 5, 6], [-11.08, 4.2, -12]);
-bar('patch_s2', black, [0.16, 2.6, 3.6], [-11.08, 3.4, 4]);
-bar('patch_deck', rust, [4.6, 0.14, 6], [-6.5, 8.32, 8]);
+// The hold trunk: a turtleback on the crown's flat from the crusher aft,
+// under two hatch covers with the divider between them.
+const TRUNK = { x: [-16.5, 4], half: 4.5, y: [CROWN - 0.3, CROWN + 2.4], crown: 0.78 };
+bathyarch.casing(root, grey, {
+  name: 'hold_trunk',
+  stations: [
+    [TRUNK.x[1], TRUNK.half],
+    [TRUNK.x[0] + 2, TRUNK.half],
+    [TRUNK.x[0], 2.6],
+  ],
+  y: TRUNK.y,
+  crown: TRUNK.crown,
+  sheer: 0.2,
+});
+const TRUNK_TOP = TRUNK.y[1];
+const COVER = { l: 8, w: 6.2, t: 0.3 };
+const COVERS = [
+  ['fwd', -0.7],
+  ['aft', -9.9],
+];
+for (const [tag, x] of COVERS) {
+  add(root, `hold_cover_${tag}`, box(COVER.l, COVER.t, COVER.w), black, [x, TRUNK_TOP + COVER.t / 2, 0]);
+  bothSides((side, sgn) =>
+    add(root, `hold_${tag}_stripe_${side}`, box(COVER.l, 0.12, 0.8), amber, [x, TRUNK_TOP + COVER.t + 0.06, sgn * 2.5])
+  );
+}
+add(root, 'hold_divider', box(1.0, 0.7, 6.8), grey, [-5.3, TRUNK_TOP + 0.35, 0]);
 
-// Forty rivets numbered straight through: eleven a side along the gunwale,
-// then nine a side along the hull, port rank first each time.
-const GUNWALE = [-30, -25.6, -21.2, -16.8, -12.4, -8, -3.6, 0.8, 5.2, 9.6, 14];
-const HULL_LINE = [-26, -21.6, -17.2, -12.8, -8.4, -4, 0.4, 4.8, 9.2];
-bathyarch.flankRivets(root, black, {
-  size: 0.24,
-  running: true,
-  rows: [
-    { z: -11.09, y: 7.4, stations: GUNWALE },
-    { z: 11.09, y: 7.4, stations: GUNWALE },
-    { z: -11.09, y: 1.8, stations: HULL_LINE },
-    { z: 11.09, y: 1.8, stations: HULL_LINE },
+// The sail aft, the stack abaft it, and the mast with its lamp.
+const SAIL = { x: [-25.5, -18], width: 4.2, height: 7 };
+const sailTop = bathyarch.sail(root, { wall: black, cap: grey }, {
+  ...SAIL,
+  foot: CROWN - 0.3,
+  chamfer: 1.4,
+  cap: { t: 0.5, over: 0.25 },
+});
+bathyarch.stack(root, rust, { name: 'stack', at: [-20, CROWN + 2.3, -3.4], r: 1.1, rTop: 0.9, height: 5, cut });
+bathyarch.stackBand(root, amber, { name: 'stack_band', at: [-20, CROWN + 3.9, -3.4], r: 1.15, h: 0.6, cut });
+bathyarch.deckPosts(root, grey, { on: 'sail_cap', r: 0.2, h: 3.6, posts: [['mast', [-22.5, 0.9]]], cut });
+add(root, 'mast_lamp', box(0.6, 0.6, 0.6), lamp, [-22.5, sailTop + 3.6 + 0.3, 0.9]);
+
+// The stern: four fins on the tail, and the one screw on the keel.
+bathyarch.sternFins(root, grey, { x: [-36, -29.5], t: 0.4, rudder: [1.0, 5.4], planes: [1.0, 11.5] });
+bathyarch.shroudedScrew(root, { ring: grey, hub: black, blade: black }, {
+  x: -36.2,
+  shroud: { R: 3.0, tube: 0.4 },
+  hub: { x: [STERN, -33.8], r: [0.6, 1.4] },
+  blades: { x: -36.4, count: 3, size: [0.5, 6.0, 0.35] },
+  cut,
+});
+
+// The patchwork, in value: two plates on each flank over a rivet row, three
+// on each shoulder inboard of another, no two alike port and starboard.
+bathyarch.beamPlates(root, { grey, rust }, {
+  on: 'pressure_hull',
+  t: 0.3,
+  plates: [
+    ['patch_s1', 'rust', [7.6, 2.2], [1, 0.3], 1],
+    ['patch_s2', 'grey', [4.8, 2.0], [-14, -0.4], 1],
+    ['patch_p1', 'rust', [6.4, 2.4], [-11, 0.2], -1],
+    ['patch_p2', 'grey', [4.0, 1.8], [3, -0.5], -1],
+  ],
+});
+const RIVETS = [-25, -21, -17, -13, -9, -5, -1, 3, 7];
+bathyarch.beamPlates(root, { grey }, {
+  on: 'pressure_hull',
+  t: 0.3,
+  plates: [
+    ...RIVETS.map((x, i) => [`rivet_s${i}`, 'grey', [0.5, 0.5], [x, -2.1], 1]),
+    ...RIVETS.map((x, i) => [`rivet_p${i}`, 'grey', [0.5, 0.5], [x, -2.1], -1]),
+  ],
+});
+// The shoulder row stops short of the forward frame.
+const SHOULDER = RIVETS.slice(0, -1).map((x) => x + 1.5);
+bathyarch.deckPlates(root, { grey }, {
+  on: 'pressure_hull',
+  t: 0.25,
+  plates: [
+    ...SHOULDER.map((x, i) => [`rivet_us${i}`, 'grey', [0.5, 0.5], [x, 10.6]]),
+    ...SHOULDER.map((x, i) => [`rivet_up${i}`, 'grey', [0.5, 0.5], [x, -10.6]]),
+  ],
+});
+bathyarch.deckPlates(root, { grey, rust, amber }, {
+  on: 'pressure_hull',
+  t: 0.3,
+  plates: [
+    ['patch_deck', 'rust', [5.0, 2.4], [-8.5, 7.0]],
+    ['patch_us1', 'grey', [3.6, 2.0], [4.5, 6.6]],
+    ['patch_us2', 'grey', [2.2, 1.6], [-23.5, 6.4]],
+    ['patch_up1', 'grey', [4.4, 2.2], [-2, -7.0]],
+    ['patch_up2', 'rust', [3.2, 2.0], [-14.5, -6.6]],
+    ['patch_up3', 'rust', [2.4, 1.6], [6.5, -6.2]],
+  ],
+});
+bathyarch.deckPlates(root, { amber }, {
+  on: 'pressure_hull_bow',
+  t: 0.15,
+  plates: [
+    ['stencil_bow_s', 'amber', [2.6, 1.2], [12.6, 6.4]],
+    ['stencil_bow_p', 'amber', [2.6, 1.2], [12.6, -6.4]],
   ],
 });
 
-// "Dim at rest": three markers a side along the gunwale, one at the bow and
-// one at the stern — pads on the gunwale tops, the apron's face and the
-// after gunwale since #890 (header). The gunwales' tops are at 9.4 and run
-// x 10 to 11.2; the apron's upper face falls 0.912 a unit toward the tip,
-// and the bow pad lies on it pitched atan(0.912), its centre half a pad's
-// thickness up the face's normal from the surface point at z 24.05.
-const MARKS = [-26, -10, 6];
-bathyarch.runningLights(root, lamp, {
-  name: 'marker',
-  size: [0.8, 0.32, 1.2],
-  y: 9.56,
-  rows: [
-    { side: 'p', z: -10.6, stations: MARKS },
-    { side: 's', z: 10.6, stations: MARKS },
-  ],
-});
-const APRON_PITCH = Math.atan(0.912);
-bar('marker_bow', lamp, [1.6, 0.32, 0.8], [0, 5.9, 24.16], [APRON_PITCH, 0, 0]);
-bar('marker_stern', lamp, [1.6, 0.32, 0.8], [0, 9.56, -33.76]);
-
-// PANELS (#919): the deck fittings the panel pass added (header). Every
-// station is the export's [x, z] over the plate it rests on, handed on as a
-// `drawn` placement so it lands in the kit's frame; a plate's `[w, d]` is in
-// that frame, `w` along the keel and `d` across it, and a seam lies athwart.
-// A Harvester's open plate is its two hold floors — the deck plate inside the
-// walls, which the chart sees whole — the divider between them, the gunwale
-// tops between the markers, the crusher roof round its vents, the foredeck
-// either side of the conveyor and clear of the deck patch, and the cab's
-// visor beside its mast. A plate is the other finish than the one it lies
-// on: grey over black is the newer plate, rust the older, and on the grey
-// divider and visor rust and the hull's black; the hold floors are dogged
-// down to the barge hull.
-const at = (x, z) => drawn([x, 0, z]).at;
-const HATCH = { r: 0.75, h: 0.25, wheel: { R: 0.5, t: 0.1 }, cut };
-const PLATE_T = 0.2;
-const SEAM = { w: 0.4, h: 0.22, along: false };
-for (const [side, sgn, finishes] of [
-  ['p', 1, ['rust', 'grey', 'rust', 'grey']],
-  ['s', -1, ['grey', 'rust', 'grey', 'rust']],
-])
-  bathyarch.deckPlates(root, { grey, rust }, {
-    on: `gunwale_${side}`,
-    t: PLATE_T,
-    plates: [-30, -18, -2, 12].map((z, i) => [`patch_gw_${side}${i + 1}`, finishes[i], [1.3, 1.0], at(sgn * 10.6, z)]),
-  });
+// The trunk's and the crusher's own plate: dogged hatches through each
+// cover, patches and a seam.
 bathyarch.deckHatches(root, { hatch: grey, wheel: rust }, {
-  on: 'deck_plate',
+  on: 'hold_cover_fwd',
+  r: 0.75,
+  h: 0.25,
+  wheel: { R: 0.5, t: 0.1 },
   hatches: [
-    ['hatch_hold_f_p', at(3.5, 1.5)],
-    ['hatch_hold_f_s', at(-3.5, -4)],
-    ['hatch_hold_a_p', at(3.5, -16)],
-    ['hatch_hold_a_s', at(-3.5, -22)],
-    ['hatch_fwd_s', at(-7.0, 16)],
+    ['hatch_hold_f_s', [1.3, 0.9]],
+    ['hatch_hold_f_p', [-2.9, -0.9]],
   ],
-  ...HATCH,
+  cut,
+});
+bathyarch.deckHatches(root, { hatch: grey, wheel: rust }, {
+  on: 'hold_cover_aft',
+  r: 0.75,
+  h: 0.25,
+  wheel: { R: 0.5, t: 0.1 },
+  hatches: [
+    ['hatch_hold_a_s', [-7.9, 0.9]],
+    ['hatch_hold_a_p', [-12.1, -0.9]],
+  ],
+  cut,
 });
 bathyarch.deckPlates(root, { grey, rust }, {
-  on: 'deck_plate',
-  t: PLATE_T,
+  on: 'hold_cover_fwd',
+  t: 0.2,
   plates: [
-    ['patch_hold_1', 'grey', [1.2, 1.4], at(3.0, -5)],
-    // The crusher house stands over the forward hold's last 3.75 units, so
-    // nothing on that floor goes past z 2.
-    ['patch_hold_2', 'rust', [1.4, 1.2], at(-3.5, 0.5)],
-    ['patch_hold_3', 'rust', [1.2, 1.4], at(3.5, -23)],
-    ['patch_hold_4', 'grey', [1.4, 1.2], at(-3.0, -14.5)],
-    ['patch_fwd_1', 'grey', [1.2, 1.4], at(-6.5, 13.5)],
-    ['patch_fwd_2', 'rust', [1.2, 1.2], at(-4.5, 16)],
-    ['patch_fwd_3', 'rust', [1.2, 1.4], at(6.5, 12)],
-    ['patch_fwd_4', 'grey', [1.2, 1.2], at(4.5, 15.5)],
+    ['patch_hold_1', 'grey', [1.4, 1.2], [-2.1, 1.0]],
+    ['patch_hold_2', 'rust', [1.2, 1.4], [0.9, -1.0]],
   ],
 });
-bathyarch.plateSeams(root, grey, { on: 'deck_plate', name: 'seam_hold', stations: [-1, -19], z: 0, length: 5, ...SEAM });
-bathyarch.plateSeams(root, grey, { on: 'deck_plate', name: 'seam_fwd', stations: [14], z: -6.5, length: 4, ...SEAM });
 bathyarch.deckPlates(root, { grey, rust }, {
-  on: 'hold_divider',
-  t: PLATE_T,
+  on: 'hold_cover_aft',
+  t: 0.2,
   plates: [
-    ['patch_div_1', 'rust', [1.2, 1.4], at(-5.5, -10)],
-    ['patch_div_2', 'rust', [1.2, 1.4], at(0, -10)],
-    ['patch_div_3', 'rust', [1.2, 1.4], at(5.5, -10)],
+    ['patch_hold_3', 'rust', [1.4, 1.2], [-11.5, 1.0]],
+    ['patch_hold_4', 'grey', [1.2, 1.4], [-8.5, -1.0]],
   ],
 });
 bathyarch.deckHatches(root, { hatch: grey, wheel: rust }, {
   on: 'crusher_roof',
-  hatches: [['hatch_crusher', at(1.5, 8.8)]],
-  ...HATCH,
+  r: 0.75,
+  h: 0.25,
+  wheel: { R: 0.5, t: 0.1 },
+  hatches: [['hatch_crusher', [8.2, 1.6]]],
+  cut,
 });
 bathyarch.deckPlates(root, { grey, rust }, {
   on: 'crusher_roof',
-  t: PLATE_T,
+  t: 0.2,
   plates: [
-    ['patch_roof_1', 'grey', [1.2, 1.4], at(-2.5, 4.0)],
-    ['patch_roof_2', 'rust', [1.2, 1.2], at(3.0, 8.5)],
+    ['patch_roof_1', 'grey', [1.4, 1.2], [5.2, -1.6]],
+    ['patch_roof_2', 'rust', [1.2, 1.2], [8.6, -0.2]],
   ],
 });
-bathyarch.deckPlates(root, { black }, {
-  on: 'cab_visor',
-  t: PLATE_T,
-  plates: [['patch_cab', 'black', [1.2, 1.2], at(0.8, -29)]],
+bathyarch.deckPlates(root, { rust }, {
+  on: 'sail_cap',
+  t: 0.2,
+  plates: [['patch_cab', 'rust', [1.4, 1.2], [-19.8, -0.6]]],
 });
 
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+// "Dim at rest — running lights or marks along the hull": three markers down
+// each shoulder, one on the bow and one on the tail.
+const MARKS = [-21, -8, 5];
+bathyarch.seatedLamps(root, lamp, {
+  on: 'pressure_hull',
+  lamps: [
+    ...MARKS.map((x, i) => [`marker_p${i}`, [1.4, 0.3, 0.9], [x, -8.6]]),
+    ...MARKS.map((x, i) => [`marker_s${i}`, [1.4, 0.3, 0.9], [x, 8.6]]),
+  ],
+});
+add(root, 'marker_bow', box(0.5, 0.3, 4.4), lamp, [BIN.x[1] - 0.3, BIN.y[1] + 0.15, 0]);
+bathyarch.seatedLamps(root, lamp, {
+  on: 'pressure_hull_stern',
+  lamps: [['marker_stern', [0.9, 0.3, 1.8], [-28.8, 0]]],
+});
+
+if (Math.abs(dredge.bow - BOW) > 1e-6) throw new Error(`harvester: the wheel's foremost bucket is at ${dredge.bow}`);
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'harvester-bathyarch.glb', { trim: bathyarch.TRIM });
