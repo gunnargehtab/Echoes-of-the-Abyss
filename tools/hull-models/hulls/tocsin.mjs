@@ -89,7 +89,7 @@
  *   back rises 7.2 m from breech to lip. At 48.0 m the lip is the widest
  *   beam on any Order hull by either measure: the Antiphon's 46.0 m at
  *   ±0.208 of its length was, and this is ±0.229; the Order's Light Scout
- *   is 0.43 of its 60 m and this is 0.457.
+ *   is 0.45 of its 60 m since #2032 and this is 0.457.
  * - **The brace blades** (`braceBlades`, new) hang from the lip's two
  *   corners. Each is one plane of the Order's wing thickness, 0.9 m, hinged
  *   along the flank's last segment — the 5.5 m of skin from x −48 to the
@@ -149,8 +149,8 @@
  *   nothing of height. Six facets with a vertex on the crown is the Order's
  *   horn cut, and the pressing is what keeps a 48 m mouth from reading as
  *   a drum: 0.3 tall by 1 wide makes the lip 16.6 m tall, which the
- *   Responsory's rings (21.6 m) and the Order's Cruiser (24.5 m) both
- *   stand over.
+ *   Responsory's rings (21.6 m) and the Order's Cruiser (17.0 m since
+ *   #2032) both stand over.
  * - **What the track shows.** `outlines.mjs` cuts the widest thing at
  *   every station, so the mouth's recess between the lip's corners — the
  *   hand-drawn outline's notch — is not a shape it can write, as the

@@ -102,7 +102,8 @@
  *   either side of it by a few points; with the roots drawn 2.2 m across
  *   they read 26 to 31 %.
  * - The nearest plan is the Cruiser's by 0.02 over the Consortium's
- *   Corvette and the Knights' Cruiser. With the body read 16.8 and 18.8 m
+ *   Corvette, and was by as much over the Knights' Cruiser until #2032
+ *   redrew that hull. With the body read 16.8 and 18.8 m
  *   across, the same hull read nearest the Knights' Cruiser and the
  *   Commune's Drifter.
  *

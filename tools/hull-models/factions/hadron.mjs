@@ -118,12 +118,14 @@ export const ink = {
    * were, passed by each script.
    *
    * The Cruiser's `crystal_core_glow` — the same token through and
-   * through at 0.3 rough, on the two spines, the four fork crystals and
-   * the drive, at 4.5 — is this lamp since #891. Its base sat at the same
+   * through at 0.3 rough, on the export's two spines, four fork crystals
+   * and drive, at 4.5 — is this lamp since #891; the Cruiser built in
+   * #2032 burns it at the same 4.5 on its spine, its ring's thread, its
+   * two mast finials and its drive. Its base sat at the same
    * 0.469 under `pale_alloy`'s 0.815: not the anchor, but a lamp base
    * rendering at 0.121 in the conn view (rosterModels.ts `recolor`, the
    * ceiling 0.160) where a base belongs at the floor — 0.068 now, level
-   * with the indigo body at 0.071 — and the brightest
+   * with the indigo at 0.071 — and the brightest
    * patch of albedo on the Cruiser's chart sprite after the alloy. A
    * roughness under an emissive is not a second fixture, so it folded
    * here; the emissive did not move, and the 4.5 is the file's still.
@@ -228,7 +230,7 @@ export const ink = {
 
   /**
    * The Cruiser's panel glow (#649): a light a shade deeper than the token,
-   * #9B6CF9, on the eight facet panels along the flanks, at 3.2. "Sustained
+   * #9B6CF9, on the eight lit ports along the flanks, at 3.2. "Sustained
    * glow from vents, sensor arrays and lit ports — this is a loud ship and
    * it looks it" (the Cruiser block); with the core glow, now `crystal_seam`
    * (above), the strongest lamps on any Order hull, and the bake caps them
@@ -2878,14 +2880,15 @@ export function slipwayHall(hall, { shadow, alloy, crystal, seam }, opts) {
 }
 
 /* --------------------------------------------------------------------------
- * Shared kinds. The Light Scout is the first of the six kinds every navy
- * models (#588, off #540 Phase 3), and the Order's is blades: a fore blade
- * and an aft one, four-sided crystal prisms drawn to a point and edged in
- * pale alloy, a canopy, guard wings, four fins and a drive — the same prism
- * fourteen times — and a lit seam on the spine that is its whole resting
- * light. The builders take the approved export's own numbers (kit.mjs
- * `drawn`); hulls/light-scout-pelagia.mjs states the scale decision the
- * shared kinds follow.
+ * Shared kinds. The Light Scout was the first of the six kinds every navy
+ * models (#588, off #540 Phase 3), and the Order's approved export was
+ * blades: a fore blade and an aft one, four-sided crystal prisms drawn to
+ * a point and edged in pale alloy, a canopy, guard wings, four fins and a
+ * drive — the same prism fourteen times. The Harvester and the Abyssal
+ * Submersible are still ports of theirs and take the export's own numbers
+ * (kit.mjs `drawn`); hulls/light-scout-pelagia.mjs states the scale
+ * decision those follow. The Light Scout, the Corvette and the Cruiser are
+ * built since #2032, from the same prism: "The three size classes", below.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -2901,17 +2904,14 @@ export function slipwayHall(hall, { shadow, alloy, crystal, seam }, opts) {
  * and four pressure bands are one drum drawn rounder, eight at 3.9 m, and
  * "heavy segmented pressure carapace" said the Order's way is a faceted
  * tube; the bow tip on its point, half a metre across, is the rule's four
- * where the file had the hull's eight — and four everywhere else. `upright` leaves the prism standing on the export's y
- * exactly as its buffer holds it, and `fore` is then the +y end: the guard
- * wings of the Corvette and the Cruiser, and their edges, were drawn as
- * struts between two points — a cylinder born on y and carried to the tip
- * by a full three-axis Euler on the node — and a port keeps the buffer and
- * the node rather than turning the one to simplify the other.
+ * where the file had the hull's eight — and four everywhere else. Until
+ * #2032 an `upright` option left the prism standing on the export's y for
+ * the guard wings of the Corvette and the Cruiser, struts between two
+ * points in those two ports; the redraw took the wings and the option.
  */
 export function prism(root, mat, opts) {
-  const { name, fore, aft, length, facets = 4, upright = false, ...placement } = opts;
-  const geo = cyl(fore, aft, length, facets);
-  return part(root, name, upright ? geo : geo.rotateX(Math.PI / 2), mat, placement);
+  const { name, fore, aft, length, facets = 4, ...placement } = opts;
+  return part(root, name, cyl(fore, aft, length, facets).rotateX(Math.PI / 2), mat, placement);
 }
 
 /**
@@ -2952,6 +2952,374 @@ export function cage(root, alloy, { r, length, at, lean, x = 0 }) {
       [-sz * lean, 0, 0]
     )
   );
+}
+
+/* --------------------------------------------------------------------------
+ * The three size classes (#2032, off #2023) — the Light Scout, the Corvette
+ * and the Cruiser as docs/factions.md "Silhouette law" asks them, and the
+ * first three of the shared kinds built rather than ported. Until then all
+ * three were one plan at three scales, a shadow-indigo blade edged in alloy
+ * with a guard wing each side, and the law's measure read them 0.80 to 0.83
+ * alike under a band of 0.75.
+ *
+ * Each is now one blade drawn to its own beam (`kiteBlade`) and, beside it,
+ * the instrument docs/asset-prompts-3d.md Block 3 records for its class
+ * (SIZE CLASS — Hadron Knights): the scout's bar (`hydrophoneBar`), the
+ * Corvette's fork (`forkTines`) and the Cruiser's ring (`crystalRing`). The
+ * block's 4 m is the law's own floor — a part narrower than 4 m is under
+ * 2 px at the chart's smallest size — so each builder takes its widths in
+ * metres and a script states them in its header as measured.
+ *
+ * Every builder here is in metres in the kit's frame, bow on +X, and cuts
+ * the section these three were always cut to: `prism`, the four-sided
+ * crystal prism standing on its corner, a ridge on the crown and a knife
+ * edge at each chine. So from above every edge is straight and every end a
+ * point, and the one round is the ring. In value the blade is pale alloy,
+ * the lightest thing in the plan, and shadow indigo and crystal ride on it
+ * (the law, "The Knights", in value) — the reverse of the approved exports,
+ * whose blades were indigo under an alloy edge.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A blade as a kite: two prisms base to base at the `shoulder`, the fore
+ * one drawn to a true point at `bow` and the after one to `stern.half` of
+ * beam at `stern.x`, where the drive's collar closes it. `shoulder` is
+ * `{ x, half, height }` — the widest station, half its beam, and how far
+ * the ridge stands over the axis there; the press is the same on both
+ * prisms, so the ridge and both chines run straight from the shoulder to
+ * each end. `name` gives `<name>_fore` and `<name>_aft`.
+ *
+ * Returns the blade as a script needs it to place anything on it:
+ * `halfBeam(x)`, the chine's distance from the keel at a station, and
+ * `crown(x)`, the ridge's height over the root's y = 0 there. Both are the
+ * prisms' own straight lines, so a part placed by them sits on the skin.
+ */
+export function kiteBlade(root, mat, { name = 'blade', bow, shoulder, stern, y = 0 }) {
+  const scale = [1, shoulder.height / shoulder.half, 1];
+  const run = (tag, from, to, aft, fore) =>
+    prism(root, mat, {
+      name: `${name}_${tag}`,
+      fore,
+      aft,
+      length: to - from,
+      at: [(from + to) / 2, y, 0],
+      scale,
+    });
+  run('fore', shoulder.x, bow, shoulder.half, 0);
+  run('aft', stern.x, shoulder.x, stern.half, shoulder.half);
+  const halfBeam = (x) =>
+    x >= shoulder.x
+      ? (shoulder.half * (bow - x)) / (bow - shoulder.x)
+      : stern.half + ((shoulder.half - stern.half) * (x - stern.x)) / (shoulder.x - stern.x);
+  return { halfBeam, crown: (x) => y + halfBeam(x) * scale[1], bow, shoulder, stern };
+}
+
+/**
+ * A run along a blade's ridge: a box `size` `[tall, wide]` from station
+ * `from` to `to`, astride the crown and pitched to its slope, its top
+ * `proud` of the ridge at both ends. `blade` is what `kiteBlade` returned.
+ * A run stays on one side of the shoulder, where the ridge is one straight
+ * line; a script that wants one across it lays two. It is how a spine, an
+ * inlay, a lit seam and a mark on the keel line are all put on a crown
+ * that falls toward both ends: a level box there is buried at one end and
+ * hangs over the skin at the other.
+ */
+export function ridgeRun(root, name, mat, blade, { from, to, size: [tall, wide], proud }) {
+  const rise = blade.crown(to) - blade.crown(from);
+  const pitch = Math.atan2(rise, to - from);
+  const length = Math.hypot(to - from, rise);
+  const top = (blade.crown(from) + blade.crown(to)) / 2 + proud;
+  return add(
+    root,
+    name,
+    box(length, tall, wide),
+    mat,
+    [(from + to) / 2, top - (tall / 2) * Math.cos(pitch), 0],
+    [0, 0, pitch]
+  );
+}
+
+/**
+ * The Light Scout's instrument: "a bar, one straight hydrophone bar at
+ * right angles to the keel abaft amidships, standing clear of the blade on
+ * both sides and drawn to a point at each end". One alloy prism laid
+ * athwartships through the blade at station `x`, `chord` across fore and
+ * aft and `height` from its keel edge to its ridge, reaching `half` each
+ * side of the keel at that full chord; then a crystal point `tip` long on
+ * each end, which is the hydrophone — "two hydrophones a known distance
+ * apart, and the scout listens across it" (Block 3). So the bar is
+ * `2 · (half + tip)` from point to point and `chord` across everywhere
+ * between the two points' bases, the blade's crossing included.
+ *
+ * The bar, then the starboard hydrophone, then the port one (`bothSides`,
+ * port −z, #642). The port point is the starboard one turned half round
+ * about the vertical, and a pyramid on a diamond base is its own mirror.
+ */
+export function hydrophoneBar(root, { alloy, crystal }, { x, y = 0, half, tip, chord, height }) {
+  const r = chord / 2;
+  const scale = [1, height / chord, 1];
+  prism(root, alloy, {
+    name: 'hydrophone_bar',
+    fore: r,
+    aft: r,
+    length: 2 * half,
+    at: [x, y, 0],
+    rot: [0, -Math.PI / 2, 0],
+    scale,
+  });
+  bothSides((side, sgn) =>
+    prism(root, crystal, {
+      name: `hydrophone_${side}`,
+      fore: 0,
+      aft: r,
+      length: tip,
+      at: [x, y, sgn * (half + tip / 2)],
+      rot: [0, (-sgn * Math.PI) / 2, 0],
+      scale,
+    })
+  );
+}
+
+/**
+ * The Corvette's instrument: "a fork, two straight tines parallel to the
+ * keel, one each side of the bow, each carried clear of the blade on a
+ * pylon with open water between tine and blade". Each tine is an alloy
+ * prism on an axis at ±`z`, `height` deep at its root and `chord` `[root,
+ * end]` across — its full chord at the root, `shaft[0]`, drawn in straight
+ * to the lesser at `shaft[1]`; ahead of it a crystal point to `tip`, and
+ * abaft the root a short alloy heel `heel` long, so the tine is a point at
+ * both ends and widest at its root. The `pylon` is one shadow-indigo plate
+ * a side, `t` thick at height `y`, a parallelogram in plan: `blade` its two
+ * stations `[aft, fore]` at `inner` off the keel, inside the blade, and
+ * `tine` its two on the tine's own axis. Raked forward on purpose — a pylon
+ * square to the keel is a bar across the bow, and the bar is the scout's.
+ *
+ * `hardpoints` are the Corvette block's "visible torpedo hardpoints": a
+ * torpedo lying fore and aft on the pylon's back at each of `hardpoints.z`
+ * off the keel, an alloy prism `2 · r` across and `length` long drawn to a
+ * point ahead, centred on the pylon's chord at that distance and let `sink`
+ * into the plate. Each lies wholly inside the pylon's outline, so the plan
+ * is the pylon's and the water beside the tine stays what it was.
+ *
+ * `light` is a running light along each tine's ridge, a `seam` box `size`
+ * `[tall, wide]` over the stations `run` `[from, to]` of the shaft, pitched
+ * to the ridge's fall and `proud` of it at both ends — the Corvette block's
+ * "running lights along the hull line", on the line the tine draws. Left
+ * out for a tine that is dark.
+ *
+ * Returns what a script needs to state the water beside a tine: `ridge(x)`,
+ * the crown's height at a station of the shaft, and `inner(x)`, the inboard
+ * edge's distance from the keel there. Starboard first: tine, point, heel,
+ * pylon, torpedoes inboard first, light (`bothSides`, port −z, #642).
+ */
+export function forkTines(root, { alloy, crystal, shadow, seam }, opts) {
+  const { z, chord, height, shaft, tip, heel, y = 0, pylon, hardpoints = null } = opts;
+  const { light = null } = opts;
+  const [r0, r1] = chord.map((c) => c / 2);
+  const scale = [1, height / chord[0], 1];
+  const half = (x) => r0 + ((r1 - r0) * (x - shaft[0])) / (shaft[1] - shaft[0]);
+  const ridge = (x) => y + half(x) * scale[1];
+  bothSides((side, sgn) => {
+    prism(root, alloy, {
+      name: `tine_${side}`,
+      fore: r1,
+      aft: r0,
+      length: shaft[1] - shaft[0],
+      at: [(shaft[0] + shaft[1]) / 2, y, sgn * z],
+      scale,
+    });
+    prism(root, crystal, {
+      name: `tine_point_${side}`,
+      fore: 0,
+      aft: r1,
+      length: tip - shaft[1],
+      at: [(shaft[1] + tip) / 2, y, sgn * z],
+      scale,
+    });
+    prism(root, alloy, {
+      name: `tine_heel_${side}`,
+      fore: r0,
+      aft: 0,
+      length: heel,
+      at: [shaft[0] - heel / 2, y, sgn * z],
+      scale,
+    });
+    plane(
+      root,
+      `tine_pylon_${side}`,
+      shadow,
+      {
+        outline: [
+          [pylon.blade[0], pylon.inner],
+          [pylon.blade[1], pylon.inner],
+          [pylon.tine[1], z],
+          [pylon.tine[0], z],
+        ],
+        t: pylon.t,
+        y: pylon.y ?? y,
+      },
+      sgn
+    );
+    if (hardpoints) {
+      const mid = (pair) => (pair[0] + pair[1]) / 2;
+      hardpoints.z.forEach((off, i) => {
+        const out = (off - pylon.inner) / (z - pylon.inner);
+        prism(root, alloy, {
+          name: `torpedo_${i}_${side}`,
+          fore: 0,
+          aft: hardpoints.r,
+          length: hardpoints.length,
+          at: [
+            mid(pylon.blade) + out * (mid(pylon.tine) - mid(pylon.blade)),
+            (pylon.y ?? y) + pylon.t / 2 + hardpoints.r - hardpoints.sink,
+            sgn * off,
+          ],
+        });
+      });
+    }
+    if (light) {
+      const [from, to] = light.run;
+      const [tall, wide] = light.size;
+      const rise = ridge(to) - ridge(from);
+      const pitch = Math.atan2(rise, to - from);
+      add(
+        root,
+        `tine_seam_${side}`,
+        box(Math.hypot(to - from, rise), tall, wide),
+        seam,
+        [
+          (from + to) / 2,
+          (ridge(from) + ridge(to)) / 2 + light.proud - (tall / 2) * Math.cos(pitch),
+          sgn * z,
+        ],
+        [0, 0, pitch]
+      );
+    }
+  });
+  return { ridge, inner: (x) => z - half(x) };
+}
+
+/**
+ * The Cruiser's instrument: "a ring, one crystal ring about the blade,
+ * carried clear of it on spokes, with open water between ring and blade in
+ * every quarter". One crystal band lying flat about a vertical axis at
+ * station `x`, its middle line `r` from the axis and `band` across, cut the
+ * rule's count round (`cut`, #919; twelve at any radius a hull would draw)
+ * and turned half a facet, so a flat lies across the keel fore and aft and
+ * one faces each beam; the section is the prism's diamond pressed to
+ * `height`, a ridge on the crown. Across a flat of twelve the band is
+ * `band · cos 15°` in plan and its inner edge `(r − band / 2) · cos 15°`
+ * from the axis; a script's header states both as measured.
+ *
+ * The ring rides at `y`, over the blade's crown where it crosses the keel,
+ * so the band is whole from above and no part of it is the blade's. What
+ * carries it: a `spoke` on each beam, a four-facet alloy rod `[root, tip]`
+ * in radius pressed to `press` of its depth, from `from` — `[y, z]` on the
+ * blade's flank — to the band's inner flat; and a `post` on the keel under
+ * each crossing, a four-facet alloy pillar of `post.r` from `post.fore` and
+ * `post.aft`, the crown's heights there, up into the band. Two spokes and
+ * the blade's own two crossings quarter the water inside the ring.
+ *
+ * `thread` is the ring's lamp, a lit band `thread.width` across riding the
+ * crown's ridge all the way round — "a ring has no bearing: the command
+ * hull is loud all round" (Block 3) — and is left out for a ring that is
+ * cold. Ring, thread, the starboard spoke and the port one, the fore post
+ * and the after one.
+ */
+export function crystalRing(root, { crystal, alloy, seam }, opts) {
+  const { x, y, r, band, height, spoke, post, thread = null } = opts;
+  const round = METRE.round(r + band / 2);
+  const flat = Math.cos(Math.PI / round);
+  // The half-facet turn and the quarter turn that lays the ring down are
+  // cut into the buffer, not put on the node as `ring` puts them: the bake
+  // and the conn view size a model by each part's own box carried through
+  // its node (kit.mjs `metreTrue`), and a twelve-sided ring turned 15° on
+  // its node carries a box 1.22 times its width — 5.6 m of empty map on
+  // each beam of the Cruiser, at the first build.
+  const lay = (name, mat, tube, tall, at) => {
+    const geo = torus(r, tube, METRE.round(tube), round);
+    geo.rotateZ(Math.PI / round);
+    geo.rotateX(Math.PI / 2);
+    return add(root, name, geo, mat, [x, at, 0], [0, 0, 0], [1, tall / (2 * tube), 1]);
+  };
+  lay('crystal_ring', crystal, band / 2, height, y);
+  if (thread) lay('ring_thread', seam, thread.width / 2, thread.height, y + height / 2);
+  const inner = (r - band / 2) * flat;
+  bothSides((side, sgn) => {
+    const mesh = bone(
+      root,
+      `ring_spoke_${side}`,
+      alloy,
+      spoke.r,
+      [x, spoke.from[0], sgn * spoke.from[1]],
+      [x, y, sgn * (inner + spoke.into)]
+    );
+    mesh.scale.set(1, 1, spoke.press);
+  });
+  for (const [end, sgn] of [
+    ['fore', 1],
+    ['aft', -1],
+  ]) {
+    const foot = post[end];
+    add(root, `ring_post_${end}`, cyl(post.r, post.r, y - foot, 4), alloy, [
+      x + sgn * r * flat,
+      (y + foot) / 2,
+      0,
+    ]);
+  }
+}
+
+/**
+ * Armour laid in courses on a blade's flanks — the Cruiser block's "large
+ * layered hull", in value as well as in relief. Each of `plates` is `{ x,
+ * z, size }`, `size` `[along, across]` and `z` unsigned, drawn on both
+ * flanks at one station (`bothSides`, starboard first): a shadow-indigo
+ * bed `bed.margin` wider all round and `bed.t` thick, dropped onto the
+ * facet under the station and tilted with it (kit.mjs `seat`, `drop`), and
+ * on the bed an alloy plate `t` thick. So from above a course is pale
+ * plate inside a dark line on a pale hull: the body stays alloy and the
+ * indigo is the joint (Block 2b rule 2; the law, "The Knights", in value).
+ * `armor_<i>_bed_<side>` then `armor_<i>_<side>`.
+ */
+export function armourCourses(root, { alloy, shadow }, { on, plates, t, bed }) {
+  plates.forEach(({ x, z, size: [along, across] }, i) =>
+    bothSides((side, sgn) => {
+      const station = [x, 50, sgn * z];
+      const under = seat(root, on, station, { stand: bed.t / 2, drop: true });
+      add(
+        root,
+        `armor_${i}_bed_${side}`,
+        box(along + 2 * bed.margin, bed.t, across + 2 * bed.margin),
+        shadow,
+        under.at,
+        under.rot
+      );
+      const over = seat(root, on, station, { stand: bed.t + t / 2, drop: true });
+      add(root, `armor_${i}_${side}`, box(along, t, across), alloy, over.at, over.rot);
+    })
+  );
+}
+
+/**
+ * Fixed hydrophone masts in a mirrored pair — the Cruiser block's "fixed
+ * hydrophone masts", each one upright: a four-facet alloy spar `r` `[foot,
+ * head]` in radius and `height` tall standing at `[x, ±z]` with its foot
+ * at `y`, and on its head a crystal `finial`, an octahedron of `finial.r`
+ * drawn `finial.tall` times as tall as it is wide. The finial is a lamp
+ * when a script passes one as `crystal` — a sensor array lit at rest — and
+ * cladding otherwise. A mast is a square under 2 m across from above, so
+ * it is no bar, fork or ring in plan; it is the conn view's. `mast_<side>`
+ * then `mast_finial_<side>`, starboard first.
+ */
+export function hydrophoneMasts(root, { alloy, crystal: head }, { x, y, z, r, height, finial }) {
+  bothSides((side, sgn) => {
+    add(root, `mast_${side}`, cyl(r[1], r[0], height, 4), alloy, [x, y + height / 2, sgn * z]);
+    crystal(root, `mast_finial_${side}`, head, {
+      r: finial.r,
+      at: [x, y + height + finial.r * finial.tall * finial.seat, sgn * z],
+      scale: [1, finial.tall, 1],
+    });
+  });
 }
 
 /* --------------------------------------------------------------------------

@@ -1103,14 +1103,14 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
 
 The four blocks were recorded before the redraws that owe them
 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December
-2026 eight of the twelve features were not yet in a model:
+2026, with the Knights' three drawn, five of the twelve features were not yet in a model:
 
 | Navy | Drawn | Owed |
 | --- | --- | --- |
 | Consortium | none | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029) |
 | Commune | all three, by [#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028) | none |
 | Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026) | the Light Scout and the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
-| Knights | none: the Corvette's two lance prongs are 1 m across and under, a quarter of the block's 4 m | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032) |
+| Knights | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032): the bar is 4.40 m across where it crosses the blade, each tine 4.60 m at its root and the ring's band 4.44 m | none |
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
 met by proportion as well: the three are drawn to different beams for their length, as the
