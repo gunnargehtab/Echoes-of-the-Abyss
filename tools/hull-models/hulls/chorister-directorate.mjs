@@ -22,7 +22,7 @@
  * drawn for 50 m, three plates behind a rostrum 4.2 m across whose point
  * was the bow, and nothing else ahead of the head. The law's measure read
  * that as a mirror of 0.98, four waists of 16, 27, 13 and 18 %, no reach
- * and no accent, with the Acolyte the nearest plan at 0.81. The block was
+ * and no accent, with the Acolyte the nearest plan. The block was
  * amended to the law first, by one sentence, the antennae, and this file
  * answers the amended block. The body is the model before's, and "WHAT
  * THE BLOCK DOES NOT SAY" lists what of it moved.
@@ -114,12 +114,10 @@
  * 20, 28, 15, 20 and 20 %, stern to bow, at x = −9.6, −7.1, +3.9, +7.1 and
  * +15.1; forked reach 12 % (11.5), the map forked from x = +19.25 to the
  * bow; no limb counted either side; nearest plan the Directorate's
- * Acolyte at 0.75 (0.750; 0.772 since #2066 redrew the Acolyte, the one
- * figure of this paragraph that redraw moved), then the Thurible (0.703),
- * the Succentor
- * (0.700) and the Lure (0.692), and the first plan of another navy the
- * Knights' Harvester at 0.73 (0.734), then the Consortium's Caisson
- * (0.719) and Gantry (0.718). Seven things the measure asks of the shape
+ * Acolyte, then the Thurible, the Succentor and the Lure, and the first
+ * plan of another navy the Knights' Harvester, then the Consortium's
+ * Caisson and Gantry. `node tools/hull-models/plans.mjs chorister` reads
+ * the overlaps live. Seven things the measure asks of the shape
  * or says of its neighbours, which a later edit can break without any
  * part looking wrong:
  *
@@ -152,22 +150,19 @@
  *   which a limb counts; the model before's read 3.6, 3.25 and 1.8 to
  *   2.0 m. Each antenna reads as one stripped piece 6.8 m clear, and its
  *   centre is ahead of the body's nose, so it is reach and no limb.
- * - **The nearest plan is a Directorate hull by 0.016**, 0.750 against
- *   0.734. The model before read the same two at 0.810 and 0.780. Since
- *   #2066 redrew the Acolyte the lead is 0.038, 0.772 against 0.734.
- * - **The Acolyte's nearest plan is no longer this hull.** It was, at
- *   0.8104 against the Consortium's Acolyte at 0.8100, a lead of 0.0004
- *   that rested on the model before. The Acolyte reads this hull at 0.750,
- *   so its nearest is the Consortium's variant, a dormant one
- *   (docs/models-plan.md §3.4). A draft with antennae 0.57 m across and
- *   under and the nose only 0.55 m further aft read 10 % of reach and the
- *   Acolyte at 0.780, the slimmest reach in band that was tried and
- *   0.03 short of that lead. #2066 then redrew the Acolyte itself, and
- *   its nearest plan is this hull again, at 0.772, with the Consortium's
- *   variant at 0.638.
- * - **The Lure's nearest plan is this hull**, at 0.692, where it was the
- *   Abyssal Submersible at 0.689; the Lure's lead over the Consortium's
- *   Gantry is 0.014 for 0.011.
+ * - **The nearest plan is a Directorate hull**, the Acolyte, ahead of
+ *   the Knights' Harvester.
+ * - **The Acolyte's nearest plan was not this hull for a time.** On the
+ *   model before it was, by a hair over the Consortium's Acolyte. The
+ *   redraw put the Consortium's variant, a dormant one
+ *   (docs/models-plan.md §3.4), nearest the Acolyte. A draft with
+ *   antennae 0.57 m across and under and the nose only 0.55 m further aft
+ *   read 10 % of reach, the slimmest reach in band that was tried, and
+ *   still short of that lead. #2066 then redrew the Acolyte itself, and
+ *   its nearest plan is this hull again.
+ * - **The Lure's nearest plan is this hull**, where it was the Abyssal
+ *   Submersible, and the Lure keeps a Directorate hull ahead of the
+ *   Consortium's Gantry.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -183,7 +178,7 @@
  *   they were, each moved with its plate. A draft that kept the plates'
  *   lengths and moved the three 1.5 m aft left 2.5 m of telson astern of
  *   the last plate for 4.0 m, and read the Consortium's Gantry as the
- *   nearest plan, 0.753 against the Acolyte's 0.750.
+ *   nearest plan, ahead of the Acolyte.
  * - **The rostrum is slender**: five-sided and 1.63 m across at its base,
  *   where the model before drew a seven-sided cone 4.2 m across. The
  *   measure reads a rostrum as one only under 1.5 m where it stands clear.
@@ -195,9 +190,8 @@
  *   the gun, so the antennae take one set of numbers. The Verger's and
  *   the Succentor's each differ a side.
  * - **Wide-set.** The whips' axes are 12.0 m apart on a head 12.3 m
- *   across as cut, as the Succentor's stand 30.2 m apart on a head of
- *   33.0 m; the Verger's whips are 18.0 m apart where they are nearest,
- *   on a head of 23.3 m.
+ *   across as cut, as the Succentor's stand near its head's edges; the
+ *   Verger's are set closer on its head.
  * - **Rooted in the shoulder.** At (+15, ±3.9) the head plate's top is
  *   1.72 m above the axis. The scape's root is drawn on a radius of 0.72 m
  *   about a point 1 m above the axis, so it starts in the shell and comes

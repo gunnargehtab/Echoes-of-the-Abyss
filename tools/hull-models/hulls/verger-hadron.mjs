@@ -46,7 +46,7 @@
  *   88 m from x −45 to 43, pressed 0.6 tall by 1.4 wide on 6.4 m of radius
  *   at its fullest, x −4 — 12.7 m in beam and 5.4 m tall, the Chorister's
  *   own section (its segments are `[0.6, 1.4]`) and a height-to-beam of
- *   0.43 beside the Clarion's 0.37 and the Antiphon's 0.34. A first cut
+ *   0.43, taller than the Clarion's and the Antiphon's. A first cut
  *   put four berths' volume into a hexagon as tall as it was wide, 13 m
  *   on 14, and review read it as a barrel with a cone on it (B1): neither
  *   view rewards depth, and no approved Order body stands over 0.43. So

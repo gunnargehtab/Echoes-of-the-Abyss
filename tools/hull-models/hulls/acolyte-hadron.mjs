@@ -140,8 +140,7 @@
  * hidden, none floating. 5.1 m² on 570 m² of plan (2,280 mask px at
  * 2 px/m). The bake at E(10) = 0.92 reads raw E 8.35 (8.73 at the maps'
  * 4 px/m) and dims by ×0.105: nearly seven times clear of the ×1/64 floor
- * the quiet end must not touch (§3.2), beside the Directorate's ×0.129 and
- * the Verger's ×0.143. 48 parts, 728 triangles, bounds x ±29, y −6.0..5.6,
+ * the quiet end must not touch (§3.2). 48 parts, 728 triangles, bounds x ±29, y −6.0..5.6,
  * z ±15.7.
  *
  * FACETS and PANELS (Block 2c; `node tools/hull-models/facets.mjs hadron`):

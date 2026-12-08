@@ -147,10 +147,10 @@
  * bow, at x = −15.75, −7.1, +3.5 and +12.1, one at each join; forked
  * reach 13 % (12.7), the map forked from x = +27.1 to +36.4; four limbs
  * a side, the oars, standing 5.8 to 6.5 m clear to port and 5.7 to 6.5 m
- * to starboard; nearest plan the Succentor at 0.70 (0.700), then the
- * Treble (0.687, and 0.689 since #2027 redrew that hull), the Dredge
- * (0.671) and the Thurible (0.664), and the
- * first plan of another navy the Knights' Harvester at 0.68 (0.682).
+ * to starboard; nearest plan the Succentor, then the Treble, the Dredge
+ * and the Thurible, and the first plan of another navy the Knights'
+ * Harvester. `node tools/hull-models/plans.mjs harvester-directorate`
+ * reads the overlaps live.
  * Six things the measure asks of the shape, which a later edit can break
  * without any part looking wrong:
  *
@@ -182,10 +182,10 @@
  *   oars reads over 1.0 m, which is a skirt's spike. The oars are
  *   counted off their skirts, which are body: the shortest reads 5.7 m,
  *   so a skirt has 1.7 m to grow outboard under the same oar.
- * - **The nearest plan is a Directorate hull by 0.02**, 0.700 against
- *   0.682. A draft with the plates and the gut 6 % wider read 0.718
- *   against 0.677, the Consortium's Beacon, and waists of 25, 21, 26 and
- *   20 %; the plates kept the model before's beams ("WHAT THE BLOCK DOES
+ * - **The nearest plan is a Directorate hull**, ahead of the Knights'
+ *   Harvester. A draft with the plates and the gut 6 % wider read nearer
+ *   its nearest and nearer the Consortium's Beacon, and waists of 25, 21,
+ *   26 and 20 %; the plates kept the model before's beams ("WHAT THE BLOCK DOES
  *   NOT SAY").
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:

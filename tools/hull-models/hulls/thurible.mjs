@@ -129,15 +129,14 @@
  * map on 3 December 2026: mirror 0.96; five waists of 26, 24, 25, 26 and
  * 27 % stern to bow, every join inside the middle 70 % of the length;
  * forked reach 12 %; five limbs a side standing 5.3 to 7.7 m clear;
- * nearest plan the Directorate Harvester at 0.735 (0.664 since #2027
- * redrew that hull, which leaves the Dredge, redrawn since too, the
- * nearest at 0.731), then the Succentor
- * (0.727), the Treble (0.725, and 0.714 since #2027 redrew that hull)
- * and the Dredge (0.703 before its redraw),
- * the Chorister at 0.703 since #2027 redrew it, the Verger at 0.69
- * and the Corvette at 0.49; the first plan of another navy the
- * Consortium's Caisson at 0.695, and the Commune's Thurible, which this
- * file's model used to match at 0.93, at 0.50. Four things the measure asks of the
+ * nearest plan the Directorate Harvester until #2027 redrew that hull,
+ * which leaves the Dredge, redrawn since too, the nearest; then the
+ * Succentor, the Treble, the Chorister since #2027 redrew it and the
+ * Verger, with the Corvette far under; the first plan of another navy
+ * the Consortium's Caisson. The Commune's Thurible, which this file's
+ * model used to match closely, reads far under the band.
+ * `node tools/hull-models/plans.mjs thurible` reads the overlaps live.
+ * Four things the measure asks of the
  * shape, which a later edit can break without any part looking wrong:
  *
  * - A part 3.15 m thick or more (3 % of the length) is read as body. The
@@ -149,9 +148,9 @@
  * - The limbs are counted only from 4 m clear. The second pair roots
  *   where the head has drawn in and reads 5.3 and 5.6 m; the marginal
  *   spines are kept under 4 m so the tail does not read as two more pairs.
- * - The nearest plan is a Directorate hull by 0.04. The first build's
- *   taper was steeper, and it read 0.701 like the Commune's Cruiser and
- *   0.700 like the Directorate Harvester: the plates were drawn fuller
+ * - The nearest plan is a Directorate hull, ahead of the Caisson. The
+ *   first build's taper was steeper, and it read as near the Commune's
+ *   Cruiser as the Directorate Harvester: the plates were drawn fuller
  *   for it.
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:

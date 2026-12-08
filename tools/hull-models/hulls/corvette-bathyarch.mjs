@@ -13,8 +13,8 @@
  * Built, not ported (#2029, off #2023). Until then this file was a port of
  * the approved export: a boxed hull under a flat deck as wide as itself
  * with a deckhouse on it, which the law's first rule reads as a surface
- * ship, and the measure read its plan nearest another navy's and 0.755
- * like the Cruiser's under a band of 0.75. Every number below is a shape
+ * ship, and the measure read its plan nearest another navy's and too
+ * like the Cruiser's for rule 3's band of 0.75. Every number below is a shape
  * decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true at
  * 80 m along +X, the hull axis at y = 0: the sonar boss's face is the bow
  * at +40 and the screw's hub the stern at −40, 21.5 m across the sponsons
@@ -41,7 +41,7 @@
  *   over, with an oxide collar at its muzzle and two straps across its
  *   rack.
  * - Neither of the other two carries it: the Light Scout's saddle tanks
- *   stand 2.0 m clear and the Cruiser's torpedo racks 1.27 m.
+ *   and the Cruiser's torpedo racks stand nearer their hulls than 4 m.
  * - It carries neither of theirs. Nothing stands ahead of the boss on its
  *   dished head, and one screw drives it, on the keel.
  *
@@ -83,8 +83,9 @@
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette-bathyarch` read
  * the baked map on 8 December 2026: mirror 0.99; fill 0.71; no waist; no
- * forked reach; nearest plan the Consortium's Verger at 0.79, its nearest
- * kin; the Light Scout at 0.72, its nearest size class.
+ * forked reach; nearest plan the Consortium's Verger, its nearest kin;
+ * the Light Scout its nearest size class. `plans.mjs` reads the overlaps
+ * live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -97,7 +98,7 @@
  *   the script's. Drawn 20 m long it left the plan's fill between 0.63
  *   and 0.67 on a floor of 0.65.
  * - **The sponson stands 4.95 m clear, not 4.** At 4.1 m the live scene
- *   read 0.77 like the Light Scout's, over rule 3's 0.75.
+ *   read too like the Light Scout's, over rule 3's 0.75.
  * - **The sponson is low**, its top 0.6 m over the axis and the step
  *   2.1 m, so the drum's back and both shoulders show over it from the
  *   conn camera and the hull is not read as a deck.

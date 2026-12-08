@@ -57,11 +57,11 @@
  * reaches 8.5 m, 5.6 m further, which is 2.8 px at the floor
  * (0.5 px/m). The stern, the length and the box are as they were, and
  * the mirror reads 0.98 (`node tools/hull-models/plans.mjs`, off the
- * baked map). The nearest plan is the Bower's at 0.81, a hull a player
- * fields, then the Harvester's at 0.71 (the dormant Commune Thurible's
- * was second at 0.80 until #2028 redrew it, and reads 0.59); of another
- * navy's, the dormant Consortium Thurible's at 0.78 and the Bulwark's at
- * 0.65. `diff.mjs` against `main`'s file lists `caudal_s` and nothing
+ * baked map). The nearest plan is the Bower's, a hull a player fields,
+ * then the Harvester's (the dormant Commune Thurible's was second until
+ * #2028 redrew it); of another navy's, the dormant Consortium Thurible's
+ * and the Bulwark's. `plans.mjs` reads the overlaps live. `diff.mjs`
+ * against `main`'s file lists `caudal_s` and nothing
  * else: 47 parts as before, 1,830 triangles where there were 1,814.
  * Declared: the plan is 2,460 m² where it was 2,439, counted on the
  * baked albedo's alpha over 16 of 255; the baked albedo and height maps

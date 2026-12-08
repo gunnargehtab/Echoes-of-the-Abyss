@@ -40,7 +40,7 @@
  *   1.5 — 67.5 m long from the transom to where its nose closes inside the
  *   torpedo's tail at x 20.5, fullest at x 0 under the guard, where it is
  *   9.3 m in beam and 3.4 m tall: a beam-to-length of 0.098, the narrowest
- *   body in the navy against the Clarion's 0.121 and the Herald's 0.137,
+ *   body in the navy, narrower than the Clarion's and the Herald's,
  *   because the block says "a narrow faceted shaft" and on this hull the
  *   beam is guard. It keeps 5.1 m of beam to the stern and ends square
  *   (`transom`, the Herald's idiom), with the drive prism a four-facet
@@ -59,8 +59,8 @@
  *   bar, 6 m across at the root and drawn to a point: a first cut ran the
  *   root chord 28 m to x −15, and the plate that made read from above as
  *   a delta wing on a fuselage, which is an aircraft and not a crossguard.
- *   The tips are ±19.5 m, 39 m across on 95: ±0.205 of the length, the
- *   Antiphon's ±0.208, and the widest thing on the hull, which is what
+ *   The tips are ±19.5 m, 39 m across on 95: ±0.205 of the length, about
+ *   the Antiphon's span, and the widest thing on the hull, which is what
  *   "widest at the guard, amidships" needs the track to say. Along each
  *   leading edge a strip 0.7 m wide in the lamp family's unlit finish
  *   (`ink.crystalSeamUnlit`, through `edge.mat`, new for this hull): the
@@ -140,7 +140,7 @@
  * E(9) = 0.856 — the compass average of the idle 20, as every Order row
  * bakes (models-plan.md §3.3) — reads raw E 11.30 and dims by ×0.076 onto
  * 0.856, nearly five times above the ×1/64 floor the quiet end has to stay
- * clear of (the Herald's ×0.073) and nowhere near the ×64 ceiling. A first
+ * clear of and nowhere near the ×64 ceiling. A first
  * cut with a 3.2 m collar and the wide guard read ×0.057; the collar was
  * shortened and the guard narrowed, and the two moved it together. 21
  * parts, 484 triangles, bounds x ±47.5, y −3.9..4.8, z ±19.5.
