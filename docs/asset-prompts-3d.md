@@ -1072,8 +1072,9 @@ to the keel, one each side of the bow, each carried clear of the blade on a
 pylon with open water between tine and blade. Cruiser: a ring, one crystal
 ring about the blade, carried clear of it on spokes, with open water
 between ring and blade in every quarter. The bar, each tine at its root
-and the ring's band are at least 4 m across in plan, and the open water
-beside each is at least 4 m wide.
+and the ring's band are at least 4 m across in plan. The bar's ends stand
+at least 4 m clear of the blade, and the water between each tine and the
+blade, and between the ring and the blade, is at least 4 m wide.
 ```
 
 Each feature is an argument about sound or depth, as the law asks of every rule:
