@@ -1786,7 +1786,18 @@ and the plectrum grown as one hooked thorn on the crown abaft the dome, rooted t
 keel line and bent over the file, with no joint and no knee outboard of the shell, since the law
 has the Commune grow a plan's limbs as fins and the fan is this hull's
 (`tools/hull-models/hulls/lure-pelagia.mjs` lists every departure from the block with its
-figure). The other two variants keep the rostrum and the fan as they were given.
+figure). #2029 redrew the Consortium's to its own: one black pressure hull 18 m across with a
+sail, the three tergites as three sheaths of oxide plate round its forward body and the
+abdomen's four plates as four ring frames down its after body. The fan is five flat boards
+racked side by side on one beam across the stern cone, the telson on the keel line and two a
+side, 27 m across and 4.05 m clear of the widest ring on the hull, a frame; they lie parallel
+and step in length, since vanes splayed from one joint are a forked reach in plan. The screw
+turns under the boards. It keeps the rostrum as a ram, the ribbed keel, the file as a toothed
+rack on the after body's crown, the bladder as a black dome on a grey plate, and the plectrum
+as one girder crane on the port flank, its knee 2.4 m outboard of the drum, the hull's one
+part with no partner. It builds no antennae, eyes, limbs or spines
+(`tools/hull-models/hulls/lure-bathyarch.mjs`). The Knights' Lure keeps the rostrum and the
+fan as they were given.
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun

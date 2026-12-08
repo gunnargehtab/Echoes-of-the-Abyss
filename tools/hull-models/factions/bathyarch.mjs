@@ -5876,15 +5876,16 @@ export function shellPlates(root, mats, { on, r, axis = [0, 0], t, plates }) {
  * Rivet ranks along a round shell: square heads of `size`, half-sunk in the
  * facet of `on` nearest each station, `rows` of `{ tag, deg, stations }` —
  * `deg` round from the crown as `shellPlates` takes it. Named
- * `rivet_<tag><i>`, one box shared.
+ * `rivet_<tag><i>`, one box shared; `name` renames the rank, as the Lure's
+ * unlit `edge_row_*` studs are.
  */
-export function shellRivets(root, mat, { on, r, axis = [0, 0], size, rows }) {
+export function shellRivets(root, mat, { on, r, axis = [0, 0], size, rows, name = 'rivet' }) {
   const head = box(size, size, size);
   for (const { tag, deg, stations } of rows)
     stations.forEach((x, i) => {
       const [sy, sz] = roundShell(axis, r + 1, deg);
       const { at, rot } = seat(root, on, [x, sy, sz]);
-      add(root, `rivet_${tag}${i}`, head, mat, at, rot);
+      add(root, `${name}_${tag}${i}`, head, mat, at, rot);
     });
 }
 
@@ -6610,6 +6611,68 @@ export function deckRivets(root, mat, { on, name = 'rivet', size, rows }) {
       const { at, rot } = seat(root, on, [x, 0, z], { drop: true });
       add(root, `${name}_${tag}${i}`, head, mat, at, rot);
     });
+}
+
+/**
+ * The Lure's sounding fan, said the Consortium's way — "five chitin plates
+ * opened wide astern, two a side about a telson" (UNIT — Lure) as five
+ * steel boards racked side by side on one beam, and the part of the hull's
+ * job that stands clear of the pressure hull. A board is one box `w` wide
+ * and `t` thick at height `y`, from `root` aft to its own `aft`, on its own
+ * centreline `z`, so the plan is straight runs and square corners and the
+ * boards' unequal lengths step the fan's after edge. `boards` is
+ * `[{ name, z, aft, skin }]`, `skin` the board's plate among `skins`, so a
+ * pair wears one value. On each, in order:
+ *
+ * - `<name>_rib`, a bar `rib.w` by `rib.h` down its centreline from
+ *   `rib.from` to `rib.to` of its length, sunk `rib.sink` into its top, in
+ *   the lamp family's unlit finish: "each plate of the fan lit along its
+ *   rib" is the singing band and a model is built at rest
+ *   (docs/models-plan.md §3.2 rule 2);
+ * - `<name>_knuckle`, a hinge block `knuckle.l` by `knuckle.h` by
+ *   `knuckle.w` on its top, `knuckle.at` abaft the root;
+ * - `<name>_rivet_<k>`, square heads in a row along each long edge,
+ *   `rivets.inset` in from it, from `rivets.from` abaft the root at
+ *   `rivets.pitch`, half their height proud.
+ *
+ * `fan_beam` carries them: one box girder across the keel from
+ * `beam.x[0]` to `beam.x[1]`, `beam.h` deep, as wide as the fan, its top
+ * `beam.sink` inside the boards' undersides. Returns `outer`, the fan's
+ * half-width, and `clear`, how far that stands off `beside`: the half-beam
+ * of the hull's widest ring.
+ */
+export function soundingBoards(root, mats, opts) {
+  const { y, t, root: rootX, w, boards, rib, knuckle, rivets, beam, beside } = opts;
+  const top = y + t / 2;
+  let outer = 0;
+  boards.forEach(({ name, z, aft, skin = 0 }) => {
+    const len = rootX - aft;
+    outer = Math.max(outer, Math.abs(z) + w / 2);
+    add(root, name, box(len, t, w), mats.skins[skin], [(rootX + aft) / 2, y, z]);
+    const ribLen = (rib.to - rib.from) * len;
+    add(root, `${name}_rib`, box(ribLen, rib.h, rib.w), mats.rib, [
+      rootX - rib.from * len - ribLen / 2,
+      top + rib.h / 2 - (rib.sink ?? 0.05),
+      z,
+    ]);
+    add(root, `${name}_knuckle`, box(knuckle.l, knuckle.h, knuckle.w), mats.knuckle, [
+      rootX - knuckle.at,
+      top + knuckle.h / 2 - 0.05,
+      z,
+    ]);
+    const head = box(...rivets.size);
+    let k = 0;
+    for (let x = rootX - rivets.from; x > aft + rivets.inset; x -= rivets.pitch)
+      for (const sgn of [1, -1])
+        add(root, `${name}_rivet_${k++}`, head, mats.rivet, [x, top, z + sgn * (w / 2 - rivets.inset)]);
+  });
+  const [bAft, bFore] = beam.x;
+  add(root, 'fan_beam', box(bFore - bAft, beam.h, 2 * outer), mats.beam, [
+    (bAft + bFore) / 2,
+    y - t / 2 - beam.h / 2 + (beam.sink ?? 0.1),
+    0,
+  ]);
+  return { outer, clear: outer - beside };
 }
 
 export { THREE };
