@@ -46,7 +46,10 @@
  *   is 4.85 m wide there, 5.08 m at x = +10, 6.96 m at +20 and 8.84 m at
  *   +30, and the blade ends at +31. Abaft +8.8 the pylon's raked leading
  *   edge closes it to a point on the blade's chine at x = +5.4, and that
- *   wedge is under 4 m wide for its after 2.8 m, from +5.4 to +8.2.
+ *   wedge is under 4 m wide for its after 2.8 m, from +5.4 to +8.2. The
+ *   block does not count it: it reads the water where it runs from tine
+ *   to blade, and not the corner where a pylon meets the blade (the
+ *   owner, 8 December 2026, #2032).
  * - Neither of the other two carries it. The Light Scout stands nothing
  *   ahead of amidships beside its blade, and the Cruiser's ring closes
  *   across its hull ahead and astern.

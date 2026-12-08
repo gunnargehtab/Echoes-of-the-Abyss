@@ -58,7 +58,8 @@
  *   from x = +9.7 to +40.3. Astern it closes to nothing against the
  *   hull's chine at +7.5, where the band crosses; ahead it ends on the
  *   band's inner flat at +41.6, still 2.0 m wide on each side of the
- *   hull.
+ *   hull. The block does not count those corners, where the band meets
+ *   the blade (the owner, 8 December 2026, #2032).
  * - Neither of the other two carries it: no part of the Light Scout or
  *   the Corvette closes round water.
  *
@@ -138,7 +139,8 @@
  *   leaves 12.85 m of water at each spoke.
  * - **The ring rides over the hull** and does not pass through it, so the
  *   band is whole from above and reads as one part. That is what the two
- *   posts are for; the block names spokes and no posts.
+ *   posts are for; the block allows a post under the band where it
+ *   crosses the blade (the owner, 8 December 2026, #2032).
  * - **Two spokes, athwartships.** With the hull they quarter the water,
  *   which is the block's "every quarter". From above they are a cross
  *   inside the ring: each is 3.0 m across and under, a metre short of the

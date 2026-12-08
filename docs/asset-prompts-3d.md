@@ -1072,12 +1072,16 @@ drawn to a point at each end. Corvette: a fork, two straight tines parallel
 to the keel, one each side of the bow, each carried clear of the blade on a
 pylon with open water between tine and blade. Cruiser: a ring, one crystal
 ring about the blade, carried clear of it on spokes, with open water
-between ring and blade in every quarter. The bar where it crosses the
-blade, each tine at its root and the ring's band are at least 4 m across in
-plan. The bar's ends stand at least 4 m clear of the blade, and the water
-between each tine and the blade, and between the ring and the blade, is at
-least 4 m wide. Each carries its own instrument and neither of the other
-two's. The Cruiser's hull is no slimmer for its length than the Corvette's.
+between ring and blade in every quarter. The band may rest on a post under
+it where it crosses the blade, hidden from above; a post is no instrument.
+The bar where it crosses the blade, each tine at its root and the ring's
+band are at least 4 m across in plan. The bar's ends stand at least 4 m
+clear of the blade, and the water between each tine and the blade, and
+between the ring and the blade, is at least 4 m wide. The water is read
+where it runs from instrument to blade: the corner where a pylon or the
+band meets the blade closes to a point and is not counted. Each carries its
+own instrument and neither of the other two's. The Cruiser's hull is no
+slimmer for its length than the Corvette's.
 ```
 
 Each feature is an argument about sound or depth, as the law asks of every rule:
@@ -1099,7 +1103,12 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   bearing a strike hull fires down. A ring has no bearing: the command hull is loud all round.
   The 4 m is the law's own test: a part narrower than 4 m is under 2 px at the chart's
   floor, and an instrument a player cannot see tells no class. The Directorate's whips are
-  thinner, and the law already reads that navy's reach off thin parts.
+  thinner, and the law already reads that navy's reach off thin parts. The owner set two
+  readings of the block on 8 December 2026
+  ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). The 4 m of water
+  is not counted in a corner: a ring about a pointed blade must cross it, and a pylon square
+  to the keel would draw the scout's bar across the Corvette's bow, so the pylon is raked. The
+  ring's band may rest on a post where it crosses the blade, so the band is whole from above.
 
 The four blocks were recorded before the redraws that owe them
 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December
