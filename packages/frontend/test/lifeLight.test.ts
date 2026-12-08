@@ -32,6 +32,7 @@ import { ENVIRONMENT_PROPS, propSpec } from '../src/game/environment.ts';
 import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
 import { buildTemplate } from '../src/game/environmentModels.ts';
 import {
+  copyStaged,
   LIFE_GLOW_ANCHORS,
   LIFE_GLOW_KIND,
   LifeGlow,
@@ -361,4 +362,44 @@ describe('a fry’s own light (#1837)', () => {
     assert.equal(layer.stats().lifeGlints, 0);
     layer.destroy();
   });
+});
+
+describe('a frame’s lights, copied into their clouds (#2087)', () => {
+  // The crater stands 41,375 jelly lights at High, copied every frame. A view
+  // a light, as `subarray` made, cost the GPU run's page about 3 ms a frame.
+  const stand = (count: number, stride: 5 | 8) => {
+    const staged = new Float32Array(count * stride);
+    for (let i = 0; i < staged.length; i++) staged[i] = i + 0.5;
+    return staged;
+  };
+
+  for (const stride of [5, 8] as const) {
+    it(`copies ${stride} floats a light field by field, and makes no view a light`, () => {
+      const count = 1000;
+      const staged = stand(count, stride);
+      const positions = new Float32Array(count * 3);
+      const glow = new Float32Array(count * 2);
+      const face = stride === 8 ? new Float32Array(count * 3) : undefined;
+      const subarray = Float32Array.prototype.subarray;
+      let views = 0;
+      Float32Array.prototype.subarray = function (this: Float32Array, ...range) {
+        views++;
+        return subarray.apply(this, range);
+      };
+      try {
+        copyStaged(staged, stride, count, positions, glow, face);
+      } finally {
+        Float32Array.prototype.subarray = subarray;
+      }
+      assert.equal(views, 0, 'a typed-array view made in the copy');
+      for (const i of [0, 1, count - 1]) {
+        const at = i * stride;
+        assert.deepEqual([...positions.slice(i * 3, i * 3 + 3)], [...staged.slice(at, at + 3)]);
+        assert.deepEqual([...glow.slice(i * 2, i * 2 + 2)], [...staged.slice(at + 3, at + 5)]);
+        if (face !== undefined) {
+          assert.deepEqual([...face.slice(i * 3, i * 3 + 3)], [...staged.slice(at + 5, at + 8)]);
+        }
+      }
+    });
+  }
 });
