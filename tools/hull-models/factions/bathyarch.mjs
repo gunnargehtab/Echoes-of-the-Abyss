@@ -6675,4 +6675,48 @@ export function soundingBoards(root, mats, opts) {
   return { outer, clear: outer - beside };
 }
 
+/**
+ * Hydrophone jacks planted through a flank pad — the Acolyte's "hydrophone
+ * limbs walked out and planted" said the Consortium's way: a limb becomes
+ * a machine's part, here a jack-up rig's spud. `jacks` is `[name, [x, z]]`
+ * each, port at −z. On each, in order: `<name>_house`, a block `house`
+ * (`[l, h, w]`) standing on the pad's top at `top`, `sink` let into it;
+ * `<name>_collar`, a drum of `collar.r` and `collar.h` under the pad's
+ * foot at `under`, where the ram leaves it; `<name>_ram`, a drum of
+ * `ram.r` from inside the house down through the pad to the foot; and
+ * `<name>_foot`, the hydrophone, a drum of `foot.r` and `foot.h` lying
+ * face down with its underside at `foot.y`; and `<name>_line`, the
+ * hydraulic line, a box `line.size` (`[h, w]`) in section on the pad's
+ * top from the house's inboard face to `line.to` off the keel, inside the
+ * hull's skin. Refuses two jacks that answer
+ * each other across the keel, as `chargeCans` refuses two cells: the pads
+ * mirror and the jacks on them do not. The lamp on a house is the
+ * script's (`seatedLamps`). Returns the houses' top.
+ */
+export function plantedJacks(root, mats, opts) {
+  const { jacks, top, under, house: [hl, hh, hw], collar, ram, foot, line, sink = 0.1, cut: rule = METRE } = opts;
+  refuseMirror('plantedJacks', jacks.map(([name, [x, z]]) => [name, x, 0, z]));
+  const houseTop = top + hh - sink;
+  for (const [name, [x, z]] of jacks) {
+    add(root, `${name}_house`, box(hl, hh, hw), mats.house, [x, top + hh / 2 - sink, z]);
+    add(root, `${name}_collar`, cyl(collar.r, collar.r, collar.h, rule.round(collar.r)), mats.collar, [
+      x,
+      under - collar.h / 2 + sink,
+      z,
+    ]);
+    const head = top + hh / 2;
+    const heel = foot.y + foot.h / 2;
+    add(root, `${name}_ram`, cyl(ram.r, ram.r, head - heel, rule.round(ram.r)), mats.ram, [x, (head + heel) / 2, z]);
+    add(root, `${name}_foot`, cyl(foot.r, foot.r, foot.h, rule.round(foot.r)), mats.foot, [x, foot.y + foot.h / 2, z]);
+    const sgn = Math.sign(z);
+    const inboard = Math.abs(z) - hw / 2 + sink;
+    add(root, `${name}_line`, box(line.size[1], line.size[0], inboard - line.to), mats.line, [
+      x,
+      top + line.size[0] / 2 - sink,
+      (sgn * (inboard + line.to)) / 2,
+    ]);
+  }
+  return { top: houseTop };
+}
+
 export { THREE };

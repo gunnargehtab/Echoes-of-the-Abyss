@@ -1499,7 +1499,17 @@ and the block's then six limbs as one pair of round listening pads on petioles, 
 photophore on each petiole's knee. The block and the Directorate's model were redrawn to
 that law in #2066 — the hips paired across the keel, the fore pair planted ahead of the
 head as the fork, the great ear, the waists and the light on every other knee are that
-navy's rule — and the three variants keep the plans they were given.
+navy's rule. #2029 redrew the Consortium's to its own: one black pressure hull 15 m across on
+a 58 m length, which is the squat, with a sail, the three tergites as three sheaths of plate
+round it and the dome sunk in the middle one. The array is four jack pads, one on each flank
+fore and aft, each 13.5 m long and 4.15 m clear of the sheaths it lies beside, with six
+hydrophone jacks planted through them: a house on the pad's top, a ram down through it and a
+hydrophone drum face down 2.2 m under the hull's belly. A side's three jacks stand two on one
+pad and one on the other, opposite ways port and starboard, since three in a rank each 4 m
+clear is the Directorate's limb rule. It keeps the six jacks and six lamps its file carried
+from the block as it read before #2066, one lamp on each jack's house, and builds no fork, no
+great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). The Knights'
+Acolyte keeps the plan it was given.
 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,
