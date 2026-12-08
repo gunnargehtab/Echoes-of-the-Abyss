@@ -89,7 +89,7 @@ import type { WorldLook } from './tutorialLook.ts';
 import type { MaskLandmarkPart } from './archMask.ts';
 import { setDistanceGradeOn } from './distanceGrade.ts';
 import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
-import { LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
+import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
 import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
 import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
 import { writeCombLights } from './combLight.ts';
@@ -804,29 +804,17 @@ export class EnvironmentLayer {
     }
     this.seatLights = seats;
     const lit = this.glintAt;
-    this.glow.write(glints, (positions, glow, face) => {
-      for (let i = 0; i < glints; i++) {
-        positions.set(lit.subarray(i * 8, i * 8 + 3), i * 3);
-        glow.set(lit.subarray(i * 8 + 3, i * 8 + 5), i * 2);
-        face.set(lit.subarray(i * 8 + 5, i * 8 + 8), i * 3);
-      }
-    });
+    this.glow.write(glints, (positions, glow, face) =>
+      copyStaged(lit, 8, glints, positions, glow, face)
+    );
     this.lantern.setToken(JELLY_LANTERN, 1);
     const hung = this.lanternAt;
-    this.lantern.write(lanterns, (positions, glow) => {
-      for (let i = 0; i < lanterns; i++) {
-        positions.set(hung.subarray(i * 5, i * 5 + 3), i * 3);
-        glow.set(hung.subarray(i * 5 + 3, i * 5 + 5), i * 2);
-      }
-    });
+    this.lantern.write(lanterns, (positions, glow) =>
+      copyStaged(hung, 5, lanterns, positions, glow)
+    );
     this.comb.setToken(COMB_LIGHT, 1);
     const seams = this.combAt;
-    this.comb.write(combs, (positions, glow) => {
-      for (let i = 0; i < combs; i++) {
-        positions.set(seams.subarray(i * 5, i * 5 + 3), i * 3);
-        glow.set(seams.subarray(i * 5 + 3, i * 5 + 5), i * 2);
-      }
-    });
+    this.comb.write(combs, (positions, glow) => copyStaged(seams, 5, combs, positions, glow));
     this.decorativeDots?.write(points.length, (anchor, dot, seed) => {
       dot.fill(0);
       points.forEach((point, i) => {
