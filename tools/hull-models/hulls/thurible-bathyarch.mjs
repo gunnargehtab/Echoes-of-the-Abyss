@@ -53,7 +53,7 @@
  *   radius of 2.6 m, its base 0.1 m inside the head's face.
  * - **The pressure hull**, `pressure_hull` and its two ends
  *   (`pressureHull`): one black drum of fourteen plates on a radius of
- *   8 m from x = −24 to +42, its crown the middle of a plate. A dished
+ *   8 m from x = −36 to +42, its crown the middle of a plate. A dished
  *   head in oxide plate draws in over 4.5 m to a face 5.6 m in radius.
  * - **The head shield**: the two charge banks, above, with the rack on
  *   them. Seven cells (`chargeCans`): four on the starboard bank at
@@ -65,15 +65,15 @@
  *   the axis, 0.6 m under the hull's crown; a dogging wheel on a hub on
  *   the lid's outer face; and four black lugs round the collar.
  * - **The five shell plates**, in value: five oxide ring frames 0.8 m
- *   wide and 0.45 m proud down the after body, at x = −2, −7, −12, −17
- *   and −22, with the black hull showing between them.
+ *   wide and 0.45 m proud down the after body, at x = −2, −9, −16, −23
+ *   and −30, with the black hull showing between them.
  * - **The taper**: a saddle tank a side, `saddle_tank_s` and `_p`
- *   (`saddleTanks`), abaft the bank from x = −22 to −1, its forward metre
- *   inside the bank. An oxide slab 2.2 m clear of the drum, 2.35 m over
- *   its four black straps, its after outboard corner chamfered 1.2 m. So
- *   the plan steps in from 12.6 m off the keel to 10.2, then to the
- *   drum's 8.0.
- * - **The walk and the sail**: `deck_walk`, 54 m of oxide plate 2.4 m
+ *   (`saddleTanks`), abaft the bank from x = −33 to −1, its forward metre
+ *   inside the bank. An oxide slab 3.0 m clear of the drum, 3.15 m over
+ *   its four black straps, one in each bay between two frames, its after
+ *   outboard corner chamfered 1.2 m. So the plan steps in from 12.6 m off
+ *   the keel to 11.0, then to the drum's 8.0.
+ * - **The walk and the sail**: `deck_walk`, 63 m of oxide plate 2.4 m
  *   wide on the crown, laid over all five frames. The sail stands through
  *   it between the two ranks of cells: 10 m long and 3 m wide, its black
  *   wall 6.4 m from a foot let 0.3 m into the hull, its two fore corners
@@ -83,11 +83,11 @@
  *   laid forward from it to a muzzle at +42, over the head's seam. A
  *   black `stack` stands on the after body 3.2 m to port.
  * - **The ribbed pressure keel**, `keel` and six `keel_rib_*`
- *   (`ribbedKeel`): a black drum 60 m long under the hull, 2.2 m in
+ *   (`ribbedKeel`): a black drum 58 m long under the hull, 2.2 m in
  *   radius forward and 1.8 m aft, its crown 0.7 m inside the hull's belly,
  *   six oxide hoops round it.
- * - **The tail**: a cone in oxide plate, 20 m from the drum to a radius of
- *   2 m at x = −44. Four grey fins on it (`sternFins`), 8.5 m long, the
+ * - **The tail**: a cone in oxide plate, 9 m from the drum to a radius of
+ *   2 m at x = −45. Four grey fins on it (`sternFins`), 8.5 m long, the
  *   planes 6.4 m off the keel, inside the hull's beam, and the rudders
  *   6.0 m above and below the axis. One screw in its shroud
  *   (`shroudedScrew`): three blades through the hub, each a diameter
@@ -109,11 +109,11 @@
  * the after body's starboard shoulder, one in each bay between two
  * frames, and `tail_lamp_p0` and `_p1` on the cone to port. No lamp
  * answers another across the keel, and no cell is lit. Each meets only
- * the plate it lies on (`contacts.mjs`). The bake read raw E 9.33 and
- * calibrated it to 1.41 against a target of 1.41, a gain of ×0.151.
+ * the plate it lies on (`contacts.mjs`). The bake read raw E 8.61 and
+ * calibrated it to 1.40 against a target of 1.41, a gain of ×0.163.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs thurible-bathyarch` read
- * the baked map on 8 December 2026: mirror 0.99; fill 0.70; no waist; no
+ * the baked map on 8 December 2026: mirror 1.00; fill 0.75; no waist; no
  * forked reach; no limb; its nearest plan a Consortium hull, and no
  * Consortium kind over 0.85. The figures against other hulls are not
  * quoted here: they move when those hulls are redrawn (#2088).
@@ -151,8 +151,14 @@
  *   is left astern of it.
  * - **The tanks are the taper's middle step.** A saddle tank under 4 m is
  *   any Consortium hull's to bolt on (the owner's reading, 8 December
- *   2026). Without them the live scene's fill read 0.66, a hundredth over
- *   the floor, and the plan stepped once, not twice.
+ *   2026). Without them the plan stepped once, not twice.
+ * - **The after body is the drum, 34 m of it abaft the banks, and the
+ *   cone is 9 m.** The redraw's first bake drew the drum down from
+ *   x = −24 over a 20 m cone, with tanks 2.2 m clear. That plan, a deck
+ *   forward on a thin tail, was the nearest plan of two Knights' hulls,
+ *   the Offertory and the Herald, which had read their own navy's. So
+ *   the drum runs to −36, the frames are spaced 7 m and the tanks stand
+ *   3.0 m clear, and both read their own navy's again.
  * - **The sail** is the law's, not the block's.
  * - **Not carried:** the file's four whip aerials and its eight folded
  *   limbs. The whips stood off the rim at different stations a side, and
@@ -179,10 +185,10 @@ root.name = 'consortium_thurible';
 // stern cone — the tail — and five ring frames down the after body, one for
 // each of the block's five shell plates behind the head shield.
 const R = 8;
-const HULL = { from: -24, to: 42 };
+const HULL = { from: -36, to: 42 };
 const HEAD = { length: 4.5, tip: 5.6 };
-const CONE = { length: 20, tip: 2.0 };
-const FRAME = { x: [-22, -17, -12, -7, -2], w: 0.8, proud: 0.45 };
+const CONE = { length: 9, tip: 2.0 };
+const FRAME = { x: [-30, -23, -16, -9, -2], w: 0.8, proud: 0.45 };
 const hull = bathyarch.pressureHull(root, { hull: black, head: rust, frame: rust }, {
   r: R,
   ...HULL,
@@ -209,26 +215,26 @@ if (banks.clear < 4) throw new Error(`thurible: the banks stand ${banks.clear} m
 
 // The taper's second step: a saddle tank a side abaft the bank, under 4 m,
 // its forward end let into the bank.
-const TANK = { x: [-22, -1], z: [7.2, 10.2], y: [-2.2, 1.6] };
+const TANK = { x: [-33, -1], z: [7.2, 11.0], y: [-2.2, 1.6] };
 bathyarch.saddleTanks(root, { tank: rust, strap: black }, {
   ...TANK,
   chamfer: 1.2,
-  straps: { at: [0.12, 0.36, 0.6, 0.84], size: [0.9, 0.15] },
+  straps: { at: [0.203, 0.422, 0.641, 0.859], size: [0.9, 0.15] },
   hull: R,
 });
 
 // The ribbed pressure keel under all of it, its crown let into the belly.
 bathyarch.ribbedKeel(root, { keel: black, rib: rust }, {
-  x: 7,
+  x: 8,
   y: -CROWN - 1.2,
   radii: [2.2, 1.8],
-  length: 60,
+  length: 58,
   ribs: { count: 6, t: 0.3, proud: 0.22, inset: 3 },
   cut,
 });
 
 // The walk on the crown, laid over the five frames, and the sail on it.
-const WALK = { from: -23, to: 31, w: 2.4, t: 0.6 };
+const WALK = { from: -32, to: 31, w: 2.4, t: 0.6 };
 const WALK_TOP = CROWN - 0.05 + WALK.t;
 add(root, 'deck_walk', box(WALK.to - WALK.from, WALK.t, WALK.w), rust, [
   (WALK.from + WALK.to) / 2,
@@ -302,7 +308,7 @@ bathyarch.shellPlates(root, { grey, rust }, {
     ['shell_patch_1', 'grey', [2.6, 2.0], [4, 51.4]],
     ['shell_patch_2', 'grey', [3.0, 2.2], [22, -25.7]],
     ['shell_patch_3', 'rust', [2.4, 2.0], [29, -51.4]],
-    ['shell_patch_4', 'grey', [2.4, 1.8], [-9.5, -25.7]],
+    ['shell_patch_4', 'grey', [2.4, 1.8], [-12.5, -25.7]],
     ['shell_patch_5', 'rust', [2.2, 1.8], [-19.5, -51.4]],
     ['shell_patch_6', 'grey', [2.0, 1.6], [38.5, 25.7]],
   ],
@@ -387,11 +393,11 @@ bathyarch.seatedLamps(root, lampM, {
 });
 bathyarch.seatedLamps(root, lampM, {
   on: 'pressure_hull',
-  lamps: [-4.5, -9.5, -14.5, -19.5].map((x, i) => [`tail_lamp_s${i}`, [1.2, 0.35, 0.9], [x, 3.47]]),
+  lamps: [-5.5, -12.5, -19.5, -26.5].map((x, i) => [`tail_lamp_s${i}`, [1.2, 0.35, 0.9], [x, 3.47]]),
 });
 bathyarch.seatedLamps(root, lampM, {
   on: 'pressure_hull_stern',
-  lamps: [-28, -34].map((x, i) => [`tail_lamp_p${i}`, [1.2, 0.35, 0.9], [x, -1.6]]),
+  lamps: [-38.5, -41.5].map((x, i) => [`tail_lamp_p${i}`, [1.2, 0.35, 0.9], [x, -1.6]]),
 });
 
 metreTrue(root, L, { drawn: L });
