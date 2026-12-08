@@ -32,6 +32,18 @@
 # `!reset` needs Docker Compose 2.24 or newer: it empties the base file's port
 # lists instead of appending to them.
 
+# Every service's log, capped (docs/threat-model.md, TM-004). The report route
+# writes a stranger's error into the backend's log, and Docker's default log
+# grows without bound, so a flood fills the disk however slowly. Named here
+# rather than left to the daemon's own settings, so the cap holds on whatever
+# host this lands on: five files of 10 MB is 50 MB a service at most, and the
+# oldest lines go first.
+x-logging: &capped-log
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '5'
+
 # Pinned, so the certificate volume keeps one name whatever directory the files
 # land in. A renamed volume is a new certificate, and Let's Encrypt rate-limits
 # those per host name.
@@ -44,6 +56,7 @@ services:
     # host never builds and never pulls these two.
     pull_policy: never
     restart: unless-stopped
+    logging: *capped-log
     build:
       args:
         ECHOES_BUILD: ${ECHOES_BUILD:?set ECHOES_BUILD to the commit the images are built from}
@@ -55,6 +68,7 @@ services:
     image: echoes-frontend:playtest
     pull_policy: never
     restart: unless-stopped
+    logging: *capped-log
     build:
       args:
         VITE_SERVER_URL: ''
@@ -65,8 +79,14 @@ services:
     ports: !reset []
 
   proxy:
-    image: caddy:2.10-alpine
+    # Pinned by digest, not only by tag (TM-008): a tag is whatever the registry
+    # serves under it today, and this image holds the certificates and every
+    # byte a player sends. This is the multi-arch index the tag named on 8 Dec
+    # 2026, Caddy 2.10.2. Moving Caddy on is a deliberate edit of this line, with
+    # the digest `docker buildx imagetools inspect caddy:<tag>` prints.
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
     restart: unless-stopped
+    logging: *capped-log
     environment:
       ECHOES_DOMAIN: ${ECHOES_DOMAIN:?set ECHOES_DOMAIN to the playtest host name}
     ports:

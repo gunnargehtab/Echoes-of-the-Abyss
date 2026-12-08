@@ -6,7 +6,7 @@
  * third-party request, no new account. The cost is that the route is public and
  * anonymous, so everything here is a bound on what one stranger can write into
  * the owner's log. A report is size-capped before it is parsed, rate-limited per
- * address before that, and read field by field: a key the shape below does not
+ * address and across every address before that, and read field by field: a key the shape below does not
  * name is never logged, so a report cannot smuggle anything into a line. The
  * origin lock covers it too: `guardOrigins` (cors.ts) refuses a foreign page's
  * POST before this route sees it.
@@ -62,10 +62,29 @@ export function parseClientReport(body: unknown): ClientReport | null {
   };
 }
 
-/** The report route's own limit; the mechanism is `AddressLimiter`'s. */
+/**
+ * The report route's own limit: a window per address, then one window every
+ * address shares. The mechanism is `AddressLimiter`'s.
+ *
+ * The shared window is TM-004's (`docs/threat-model.md`): many addresses each
+ * inside their own limit still add up, and every report is a line in the log.
+ * It is spent only by a report its address's window let through, so one script
+ * over its own limit cannot spend the ceiling the rest of the players share.
+ */
 export class ReportLimiter extends AddressLimiter {
-  constructor(maxPerWindow: number = REPORTS.MAX_PER_WINDOW, windowMs: number = REPORTS.WINDOW_MS) {
+  private readonly everyone: AddressLimiter;
+
+  constructor(
+    maxPerWindow: number = REPORTS.MAX_PER_WINDOW,
+    windowMs: number = REPORTS.WINDOW_MS,
+    maxPerWindowAll: number = REPORTS.MAX_PER_WINDOW_ALL
+  ) {
     super(maxPerWindow, windowMs, REPORTS.MAX_TRACKED_ADDRESSES);
+    this.everyone = new AddressLimiter(maxPerWindowAll, windowMs, 1);
+  }
+
+  override allow(address: string, now: number): boolean {
+    return super.allow(address, now) && this.everyone.allow('*', now);
   }
 }
 

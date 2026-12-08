@@ -3972,6 +3972,13 @@ export const REPORTS = {
   /** TUNABLE — the window the count above is spent in. */
   WINDOW_MS: 60_000,
   /**
+   * TUNABLE — reports the route takes from every address together inside
+   * `WINDOW_MS` (`docs/threat-model.md`, TM-004). The count per address binds one
+   * script; this binds a flood from many addresses, which that count cannot.
+   * Four addresses' full rate, while a playtest's whole group sends a handful.
+   */
+  MAX_PER_WINDOW_ALL: 120,
+  /**
    * TUNABLE — reports one page load sends at most. A session that has thrown
    * this many distinct errors has said what it can; the rest is noise.
    */

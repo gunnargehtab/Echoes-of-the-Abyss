@@ -74,3 +74,30 @@ describe('the per-address report limit', () => {
     assert.equal(limiter.tracked, 1);
   });
 });
+
+// TM-004 (docs/threat-model.md): many addresses, each inside its own limit,
+// still write a line apiece into the log.
+describe('the report ceiling every address shares', () => {
+  it('refuses a flood from many addresses once the shared window is spent', () => {
+    const limiter = new ReportLimiter(3, 1000, 5);
+    for (let i = 0; i < 5; i += 1) assert.equal(limiter.allow(`addr-${i}`, 0), true);
+    assert.equal(limiter.allow('addr-5', 10), false, 'a sixth address, inside its own limit');
+    assert.equal(limiter.allow('addr-5', 1000), true, 'a fresh shared window');
+  });
+
+  it('is not spent by an address over its own limit', () => {
+    const limiter = new ReportLimiter(2, 1000, 3);
+    for (let i = 0; i < 10; i += 1) limiter.allow('script', 0);
+    assert.equal(limiter.allow('player', 1), true, 'the script spent two of three, not all');
+    assert.equal(limiter.allow('other', 2), false, 'the player took the last of the three');
+  });
+
+  it('holds the bound every address shares by default', () => {
+    const limiter = new ReportLimiter();
+    let allowed = 0;
+    for (let i = 0; i < REPORTS.MAX_PER_WINDOW_ALL * 2; i += 1) {
+      if (limiter.allow(`addr-${i}`, 0)) allowed += 1;
+    }
+    assert.equal(allowed, REPORTS.MAX_PER_WINDOW_ALL);
+  });
+});
