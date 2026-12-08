@@ -41,8 +41,9 @@
  *   4 px/m.
  * - It rides clear of the hull. Its underside is 2.70 m over the axis; the
  *   hull's ridge is 2.14 m where the band crosses it astern and 0.75 m
- *   where it crosses ahead, so the band stands 0.56 m and 1.95 m over the
- *   hull and touches it nowhere.
+ *   where it crosses ahead, so the band's middle line stands 0.56 m and
+ *   1.95 m over the hull, its nearest edge 0.485 m and 1.88 m, and it
+ *   touches the hull nowhere.
  * - What carries it: `ring_spoke_s` and `ring_spoke_p`, an alloy spoke on
  *   each beam at x = +24, from inside the hull's flank 2.2 m off the keel
  *   to 0.9 m inside the band's inner flat, 3.0 m across at the hull and

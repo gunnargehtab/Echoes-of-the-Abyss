@@ -1113,20 +1113,22 @@ The four blocks were recorded before the redraws that owe them
 | Knights | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032): the bar is 4.40 m across where it crosses the blade, each tine 4.60 m at its root and the ring's band 4.44 m | none |
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
-met by proportion as well: the three are drawn to different beams for their length, as the
-Commune's are. Each redraw names its feature in the hull script's header, as the Commune's
-three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
+met by proportion as well, where a navy's three are drawn to different beams for their
+length: the Commune's three are, and of the Knights' only the Light Scout is, as the
+paragraph below records. Each redraw names its feature in the hull script's header, as the
+Commune's three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
 of the three, not by the navy: the Dredge carries a claw, the Verger a comb on its port
 antenna, the Antiphon a ring and the Gantry two screw shrouds. Rule 3's 0.85 between kinds
 holds those apart. The Verger's comb is its accent, so with both antennae combed the
 Cruiser's accent is another part, which its redraw's header names
 ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)).
 
-As built, the Knights' Light Scout is 6.4 m in beam on 60 m, the Corvette 12.8 m on 80 m and
-the Cruiser 21.0 m on 130 m: 0.107, 0.160 and 0.162 of the length. The owner set that order on
-8 December 2026 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)): the
-heavy hull is no slimmer for its length than the Corvette, so those two differ by fork and ring
-and overlap at 0.66.
+As built, the hull of the Knights' Light Scout is 6.4 m in beam on 60 m, the Corvette's 12.8 m
+on 80 m and the Cruiser's 21.0 m on 130 m, the instrument aside: 0.107, 0.160 and 0.162 of the
+length. The owner set that order on 8 December 2026
+([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)): the heavy hull is no
+slimmer for its length than the Corvette, so those two differ by fork and ring and overlap at
+0.66.
 
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
