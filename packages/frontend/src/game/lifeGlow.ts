@@ -144,9 +144,9 @@ export function patchLifeGlow(shader: { vertexShader: string; fragmentShader: st
  * then, at a stride of 8, the way its seat faces.
  *
  * Float by float, every frame. The crater stands 41,375 jelly lights at High,
- * and a `subarray` view a field made two or three objects a light: on the
- * 3 December GPU run that copy was about 3 ms of High's 7.5 to 8.8 ms of CPU
- * a frame (#2087).
+ * and a `subarray` view a field made two or three objects a light: in a
+ * container profile (SwiftShader) that copy was 3 to 4 ms of High's 7.7 to
+ * 10.4 ms of CPU a frame. The 3 December GPU run read 7.5 to 8.8 (#2087).
  */
 export function copyStaged(
   staged: Float32Array,
