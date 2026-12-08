@@ -233,9 +233,9 @@
  * to port and 31.0 and 17.0 m to starboard; nearest plan the Commune's
  * Chorister, its nearest kin, under the 0.85 at which two kinds read as
  * one, then the Drifter and the Commune's Verger. The nearest of another
- * navy's is the Knights' Lure, under the Chorister by more than the 0.03
- * asked; then the Consortium's Verger, since #2032 redrew the Knights'
- * Cruiser. The Directorate's Lure, the hull this block pairs with, and
+ * navy's is the Consortium's Lure, since #2029 redrew it with its fan
+ * racked astern, under the Chorister by more than the 0.03 asked; then
+ * the Knights' Lure. The Directorate's Lure, the hull this block pairs with, and
  * the Glider, the first build's nearest, read further off. The command
  * reads the nearest plan live. What the measure asks of the shape is in
  * pelagia.mjs, over the builders: a stalk under 3.0 m here (3 % of the

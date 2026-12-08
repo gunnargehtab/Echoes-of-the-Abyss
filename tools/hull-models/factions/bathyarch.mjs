@@ -40,7 +40,6 @@ import {
   part,
   drawn,
   eulerXYZ,
-  group,
   flanks,
   pointLight,
   sidedPost,
@@ -2652,7 +2651,7 @@ export function slipwayHall(hall, { black, grey, rust, amber, flood }, opts) {
  * A drum: a closed cylinder, `radii` [top, bottom] as drawn and laid by
  * its node, the rule's count round at its wider rim (`cut`, #919). The
  * Cruiser's dish, and the Harvester's vents, pipes and risers until #2029
- * redrew it; `ballastPair` and `bucketWheel` below lay theirs with it.
+ * redrew it; `bucketWheel` below lays its own with it.
  */
 export function drum(root, mat, opts) {
   const { name, radii, length, cut: rule = METRE, facets = rule.round(Math.max(...radii)), ...placement } = opts;
@@ -2724,33 +2723,6 @@ export function flankRivets(root, mat, { name = 'rivet', size = 0.14, y, rows, r
 }
 
 /**
- * The screw's shroud: a ring of `tube` section on radius `R`, across the
- * keel once turned, the rule's count on both. No script calls it since
- * #2029: the three hulls that did are built with `shroudedScrew` and
- * `screwTunnels` now.
- */
-export function shroud(root, mat, opts) {
-  const { name = 'prop_shroud', R, tube, cut: rule = METRE, ...placement } = opts;
-  return part(root, name, torus(R, tube, rule.round(tube), rule.round(R + tube)), mat, placement);
-}
-
-/**
- * Screw blades: `count` flat blades of one `size` fanned `pitch` apart about
- * the shaft, all at `at`, numbered from the one that stands upright —
- * `prop_blade_<side><i>`, the side empty on a single screw and `p`/`s` on
- * a pair. One box is shared unless `shared: false` asks for a box a blade,
- * as the Corvette's and the Cruiser's exports carried theirs (#649). No
- * script calls it since #2029 redrew the three hulls that did:
- * `shroudedScrew` cuts its own blades, and `screwTunnels` calls that.
- */
-export function screwBlades(root, mat, opts) {
-  const { name = 'prop_blade', side = '', size, at, count = 3, pitch = Math.PI / 3, shared = true } = opts;
-  const blade = shared ? box(...size) : null;
-  for (let i = 0; i < count; i++)
-    part(root, `${name}_${side}${i}`, blade ?? box(...size), mat, { at, rot: [i * pitch, 0, 0] });
-}
-
-/**
  * Navigation domes: lit orbs of one radius, `[name, placement]` each, one
  * geometry shared — the Light Scout's three, one on the sail and one on
  * each shoulder.
@@ -2813,45 +2785,6 @@ export function runningLights(root, lampM, { name = 'runlight', ...opts }) {
 }
 
 /**
- * Ballast blisters, the shared-kind way: a drum a side laid along the keel,
- * then a fore cap a side — a frustum drawn in to `cap.tipR` forward, and no
- * aft cap on any of the three exports — then, on the Harvester, two straps a
- * side, a box each (`ballast_p · ballast_s · ballast_cap_pf · ballast_cap_sf ·
- * ballast_strap_p1 …`). `ballastBlisters` above is the Tender's and the
- * Bulwark's, capped both ends and written a whole side at a time; these
- * files write each family across both sides before the next. No script
- * calls it since #2029: the Harvester, its last caller, carries no
- * blisters on its one pressure hull.
- */
-export function ballastPair(root, { blister, cap: capMat, strap }, opts) {
-  const { x, y, z, r, length, cap, straps, cut: rule = METRE } = opts;
-  flanks((side, sgn) =>
-    drum(root, blister, {
-      name: `ballast_${side}`,
-      radii: [r, r],
-      length,
-      cut: rule,
-      ...drawn([sgn * x, y, z], ALONG_KEEL),
-    })
-  );
-  flanks((side, sgn) =>
-    drum(root, capMat, {
-      name: `ballast_cap_${side}f`,
-      radii: [cap.tipR, r],
-      length: cap.length,
-      cut: rule,
-      ...drawn([sgn * x, y, cap.z], ALONG_KEEL),
-    })
-  );
-  if (straps)
-    flanks((side, sgn) =>
-      straps.z.forEach((sz, i) =>
-        part(root, `ballast_strap_${side}${i + 1}`, box(...straps.size), strap, drawn([sgn * x, straps.y, sz]))
-      )
-    );
-}
-
-/**
  * Torpedo racks: a frame plate a rack standing off the flank with the
  * tubes racked on it, one cylinder shared by every tube, each laid along
  * the keel by its node at
@@ -2883,27 +2816,6 @@ export function torpedoRacks(root, { frame: frameMat, tube: tubeMat, collar: col
     part(root, `torp_collar_${k}f`, ring, collarMat, drawn([x, y, z + collar.stand], ALONG_KEEL));
     part(root, `torp_collar_${k}a`, ring, collarMat, drawn([x, y, z - collar.stand], ALONG_KEEL));
   });
-}
-
-/**
- * A cargo hold — "wide cargo body" (UNIT — Harvester): four walls standing
- * on the deck, the two sides then the fore and aft ends `reach` either way
- * of the hold's centre, and a hazard stripe along the outside of each side
- * wall (`hold_<tag>_wall_p · _s · _f · _a · hold_<tag>_stripe_p · _s`). The
- * Harvester's export had one forward and one aft with a divider between.
- * No script calls it since #2029: walls standing on a deck are the law's
- * surface ship, and the Harvester's holds are a `casing` trunk under two
- * covers now.
- */
-export function cargoHold(root, { grey, amber }, { tag, y, z, side, ends, stripe }) {
-  flanks((s, sgn) =>
-    part(root, `hold_${tag}_wall_${s}`, box(...side.size), grey, drawn([sgn * side.x, y, z]))
-  );
-  part(root, `hold_${tag}_wall_f`, box(...ends.size), grey, drawn([0, y, z + ends.reach]));
-  part(root, `hold_${tag}_wall_a`, box(...ends.size), grey, drawn([0, y, z - ends.reach]));
-  flanks((s, sgn) =>
-    part(root, `hold_${tag}_stripe_${s}`, box(...stripe.size), amber, drawn([sgn * stripe.x, y, z]))
-  );
 }
 
 /**
@@ -2946,28 +2858,6 @@ export function bucketWheel(root, { black, rust, grey }, opts) {
 }
 
 /**
- * The conveyor from the wheel up to the crusher: the ramp pitched up on its
- * node with a rail a side pitched with it, `count` ribs across it climbing
- * `rise` and running `run` a rib from the first, and a leg a side under the
- * top (`conveyor_ramp · conveyor_rail_p · _s · conveyor_rib_0..3 ·
- * conveyor_leg_p · _s`). Numbers the Harvester's export's own. No script
- * calls it since #2029: `beltConveyor` below draws the same parts between
- * two points in the kit's frame.
- */
-export function conveyor(root, { black, grey, rust }, { ramp, rails, ribs, legs }) {
-  const pitched = [ramp.pitch, 0, 0];
-  part(root, 'conveyor_ramp', box(...ramp.size), black, drawn(ramp.at, pitched));
-  flanks((side, sgn) =>
-    part(root, `conveyor_rail_${side}`, box(...rails.size), grey, drawn([sgn * rails.x, rails.y, rails.z], pitched))
-  );
-  for (let i = 0; i < ribs.count; i++)
-    part(root, `conveyor_rib_${i}`, box(...ribs.size), rust, drawn([0, ribs.y + i * ribs.rise, ribs.z + i * ribs.run]));
-  flanks((side, sgn) =>
-    part(root, `conveyor_leg_${side}`, box(...legs.size), grey, drawn([sgn * legs.x, legs.y, legs.z]))
-  );
-}
-
-/**
  * A sensor tower — "prominent sensor arrays and fixed hydrophone masts"
  * (UNIT — Cruiser): four legs, port fore, port aft, starboard fore,
  * starboard aft, `reach` either way of the tower's station; a brace low and
@@ -2988,29 +2878,6 @@ export function sensorTower(root, { grey, rust, lampM }, { tag, z, legs, braces,
   part(root, `tower_${tag}_brace_hi`, box(...braces.hi.size), rust, drawn([0, braces.hi.y, z]));
   part(root, `tower_${tag}_platform`, box(...platform.size), grey, drawn([0, platform.y, z]));
   part(root, `tower_${tag}_floodlight`, box(...flood.size), lampM, drawn([0, flood.y, z]));
-}
-
-/**
- * Light lines — "sustained glow from vents, sensor arrays and lit ports —
- * this is a loud ship and it looks it" (UNIT — Cruiser): a lit strip the
- * length of each hull tier, the port run written first and the starboard
- * run sharing its boxes, then the one across the stern (`lightline_low_p ·
- * _mid_p · _up_p · _low_s … · lightline_stern`). The export hung each
- * strip on the tier's flank under its deck plate, where the bake saw
- * nothing; since #890 the same box lies flat on the deck plate's outer
- * edge, its 0.5 across and 0.18 tall, and the strip is the tier's lit rim.
- * No script calls it since #2029: the one-hull Cruiser has no tiers, and
- * its six light lines along the hull are `seatedLamps`, the two astern
- * boxes on its tunnels' roofs.
- */
-export function lightLines(root, lampM, { lines, stern }) {
-  const strips = lines.map((l) => box(...l.size));
-  flanks((side, sgn) =>
-    lines.forEach((l, i) =>
-      part(root, `lightline_${l.tag}_${side}`, strips[i], lampM, drawn([sgn * l.x, l.y, l.z]))
-    )
-  );
-  part(root, 'lightline_stern', box(...stern.size), lampM, drawn(stern.at));
 }
 
 /* --------------------------------------------------------------------------
@@ -3085,24 +2952,6 @@ export function bandedHull(root, { black, grey, brown }, { hull, bands, caps, bo
 }
 
 /**
- * The conning tower: base, tower and cap stacked; the dome light on the cap,
- * a short lit frustum facing up; the periscope mast and its head; and the
- * snorkel mast (`tower-base · tower · tower-cap · tower-dome-light ·
- * periscope-mast · periscope-head · snorkel-mast`). No script calls it
- * since #2029: the Submersible's tower is `sail`, its masts `deckPosts`.
- */
-export function conningTower(root, { black, grey, brown, lampM }, opts) {
-  const { base, tower, cap, dome, periscope, snorkel, cut: rule = METRE } = opts;
-  add(root, 'tower-base', box(...base.size), black, base.at);
-  add(root, 'tower', box(...tower.size), grey, tower.at);
-  add(root, 'tower-cap', box(...cap.size), brown, cap.at);
-  add(root, 'tower-dome-light', cyl(dome.rTop, dome.r, dome.h, rule.round(Math.max(dome.r, dome.rTop))), lampM, dome.at);
-  add(root, 'periscope-mast', cyl(periscope.r, periscope.r, periscope.h, rule.round(periscope.r)), grey, periscope.at);
-  add(root, 'periscope-head', box(...periscope.head.size), brown, periscope.head.at);
-  add(root, 'snorkel-mast', cyl(snorkel.r, snorkel.r, snorkel.h, rule.round(snorkel.r)), brown, snorkel.at);
-}
-
-/**
  * Ballast tanks: a drum a side laid along the keel at `z` either beam, each
  * with a cap fore and aft and a strap aft and fore, port first, every ring
  * at the rule's count for its own radius (`ballast-tank-port ·
@@ -3123,128 +2972,6 @@ export function ballastTanks(root, { brown, grey, black }, { z, y, tank, caps, s
       ['f', straps.fore],
     ])
       add(root, `tank-strap-${side}-${end}`, cyl(straps.r, straps.r, straps.width, n.strap), black, [x, y, sgn * z], LAID);
-  }
-}
-
-/**
- * The pipework over the hull: a main run laid along the keel to an elbow, a
- * drop off its after end leaning `drop.lean` about Z, and a second run to a
- * second elbow on the other side of the tower, in the file's order
- * (`pipe-main · pipe-elbow-a · pipe-drop · pipe-main-2 · pipe-elbow-b`).
- * No script calls it since #2029: the Submersible lays its two runs on its
- * bands with `keelPipes`.
- */
-export function deckPipework(root, { grey, brown }, opts) {
-  const { main, elbowA, drop, main2, elbowB, cut: rule = METRE } = opts;
-  add(root, 'pipe-main', cyl(main.r, main.r, main.length, rule.round(main.r)), grey, main.at, LAID);
-  add(root, 'pipe-elbow-a', box(...elbowA.size), brown, elbowA.at);
-  add(root, 'pipe-drop', cyl(drop.r, drop.r, drop.length, rule.round(drop.r)), grey, drop.at, [0, 0, drop.lean]);
-  add(root, 'pipe-main-2', cyl(main2.r, main2.r, main2.length, rule.round(main2.r)), grey, main2.at, LAID);
-  add(root, 'pipe-elbow-b', box(...elbowB.size), brown, elbowB.at);
-}
-
-/**
- * A riveted patch on the hull: the plate, a box turned `roll` about X on its
- * node, and four six-facet rivets turned with it — aft-port, fore-port,
- * aft-starboard, fore-starboard — each `rivet.inset.x` in from the plate's
- * ends and, along its depth, `inset.p` in from the port edge and `inset.s`
- * from the starboard, placed in the plate's own frame and carried through
- * its roll (`patch-1 · patch-1-rivetap · -rivetfp · -rivetas · -rivetfs`).
- *
- * Two things here are the export's and are kept because the approved model
- * does them. The plate's roll is its bearing round the hull *plus a quarter
- * turn*: the patch centre sits on the hull at radius 1.02, but the box
- * stands on edge, its depth radial and its thin face tangential, on all
- * four patches. And the rivets are not centred on the plate — the port pair
- * sits 0.07 in from its edge and the starboard pair 0.13, on every patch;
- * the insets are read off the four exports' sixteen rivets and reproduce
- * them to the fifth decimal. No script calls it since #2029: the
- * Submersible's four patches lie flat on its plates (`shellPlates`).
- */
-export function rivetedPatch(root, { plate, rivet: rivetMat }, opts) {
-  const { name, size, at, roll, rivet, cut: rule = METRE } = opts;
-  add(root, name, box(...size), plate, at, [roll, 0, 0]);
-  const [w, , d] = size;
-  const c = Math.cos(roll);
-  const s = Math.sin(roll);
-  const head = cyl(rivet.r, rivet.r, rivet.h, rule.round(rivet.r));
-  for (const [tag, lz] of [
-    ['p', -(d / 2 - rivet.inset.p)],
-    ['s', d / 2 - rivet.inset.s],
-  ])
-    for (const [end, lx] of [
-      ['a', -(w / 2 - rivet.inset.x)],
-      ['f', w / 2 - rivet.inset.x],
-    ])
-      add(
-        root,
-        `${name}-rivet${end}${tag}`,
-        head,
-        rivetMat,
-        [at[0] + lx, at[1] - lz * s, at[2] + lz * c],
-        [roll, 0, 0]
-      );
-}
-
-/**
- * A manipulator arm, folded: a frame at the shoulder (`manipulator-<side>`)
- * holding the shoulder block at its origin, the pin through it, the upper
- * arm rolled back along the hull, the elbow, the forearm rolled the other
- * way, the wrist, and the two claws yawed apart — every part placed inside
- * the frame by the export's own numbers, which are the same numbers on both
- * arms: the port arm is not the starboard one's reflection but the same arm
- * hung at −z. The exporter writes the frame back out under its name, which
- * is where the approved file has it. "Folded manipulator limbs". No script
- * calls it since #2029: `foldedManipulators` below stows the pair along the
- * bow quarters.
- */
-export function manipulator(root, { grey, brown, black }, opts) {
-  const { side, at, shoulder, pin, upperArm, elbow, forearm, wrist, claws, cut: rule = METRE } = opts;
-  const frame = group(root, `manipulator-${side}`, { at });
-  const hinge = [Math.PI / 2, 0, 0];
-  add(frame, `shoulder-${side}`, box(...shoulder.size), grey);
-  add(frame, `shoulder-pin-${side}`, cyl(pin.r, pin.r, pin.length, rule.round(pin.r)), brown, pin.at, hinge);
-  add(frame, `upper-arm-${side}`, box(...upperArm.size), black, upperArm.at, [0, 0, upperArm.roll]);
-  add(frame, `elbow-${side}`, cyl(elbow.r, elbow.r, elbow.length, rule.round(elbow.r)), grey, elbow.at, hinge);
-  add(frame, `forearm-${side}`, box(...forearm.size), black, forearm.at, [0, 0, forearm.roll]);
-  add(frame, `wrist-${side}`, box(...wrist.size), brown, wrist.at);
-  add(frame, `claw-a-${side}`, box(...claws.size), grey, claws.a, [0, claws.yaw, 0]);
-  add(frame, `claw-b-${side}`, box(...claws.size), grey, claws.b, [0, -claws.yaw, 0]);
-}
-
-/**
- * The screw: a torus of a shroud yawed across the keel, the hub drawn in
- * astern, each at the rule's count, and four blades of a box each, a quarter
- * turn apart about the keel and every one pitched `blades.pitch` about Y
- * (`prop-shroud · prop-hub · prop-blade-1..4`). parts.mjs prints the fourth
- * blade's three-quarter turn as −π/2; it is the same rotation. No script
- * calls it since #2029: the Submersible's screw is `shroudedScrew`.
- */
-export function submersibleScrew(root, { grey, brown, black }, opts) {
-  const { at, shroud, hub, blades, cut: rule = METRE } = opts;
-  const ring = torus(shroud.R, shroud.tube, rule.round(shroud.tube), rule.round(shroud.R + shroud.tube));
-  add(root, 'prop-shroud', ring, grey, at, [0, Math.PI / 2, 0]);
-  add(root, 'prop-hub', cyl(hub.radii[0], hub.radii[1], hub.length, rule.round(Math.max(...hub.radii))), brown, at, LAID);
-  for (let i = 0; i < blades.count; i++)
-    add(root, `prop-blade-${i + 1}`, box(...blades.size), black, at, [
-      (i * 2 * Math.PI) / blades.count,
-      blades.pitch,
-      0,
-    ]);
-}
-
-/**
- * Dive planes: an aft plane and a fore plane a side, port first, each pair
- * its own size and plate. No script calls it since #2029: the Submersible's
- * after planes are `sternFins` and its fore planes stand on its sail.
- */
-export function divePlanes(root, { grey, brown }, { aft, fore }) {
-  for (const [side, sgn] of [
-    ['port', -1],
-    ['stb', 1],
-  ]) {
-    add(root, `dive-plane-aft-${side}`, box(...aft.size), grey, [aft.x, aft.y, sgn * aft.z]);
-    add(root, `dive-plane-fore-${side}`, box(...fore.size), brown, [fore.x, fore.y, sgn * fore.z]);
   }
 }
 
@@ -3331,41 +3058,13 @@ export function glowLamps(root, { color, intensity, range, lamps }) {
  *
  * #2029 redrew the Chorister on one pressure hull, the three segments two
  * `hullSheaths` and the bare hull between them, and it keeps `ramCone` and
- * `spineGun` from here. `cans` and `tailScrew` are the Acolyte's, the
- * Lure's, the Thurible's and the Verger's; `keelPipes` lays the Acolyte's,
- * the Verger's and the Submersible's runs.
+ * `spineGun` from here, as the Thurible and the Lure keep the ram and the
+ * Thurible the gun. The cans and the tail screw went when #2029 redrew the
+ * last four hulls that called them; `keelPipes` lays the Submersible's
+ * runs.
  * ------------------------------------------------------------------------ */
 
 const TO_BOW = [0, 0, -Math.PI / 2];
-
-/**
- * The cans: a drum each at the rule's count (`cut`, #919; the file's
- * twelve), centred at `x` on the keel in its own plate, capped fore and aft
- * with a frustum in older plate drawn in to `cap.tip` of the can's radius
- * and standing `cap.proud` past the can's end, and five rivets along its
- * crown at `pitch`, `rivet.proud` above the plate — numbered by their place
- * in the file, the way the Bulwark and the Tender count theirs (`can_0 ·
- * can_cap_0f · can_cap_0a · rivet_3..7 · can_1 …`), a box each. The crown
- * is where the count puts it: a vertex at twelve, the middle of a plate at
- * eight and ten (`crownOnX`), so the rivets come down with it.
- */
-export function cans(root, { rust, grey }, { cans: list, cap, rivet, cut: rule = METRE }) {
-  list.forEach(({ mat, x, r, length, pitch, rivets = true }, i) => {
-    const n = rule.round(r);
-    add(root, `can_${i}`, cyl(r, r, length, n), mat, [x, 0, 0], TO_BOW);
-    const reach = length / 2 + cap.proud;
-    add(root, `can_cap_${i}f`, cyl(cap.tip * r, r, cap.length, n), rust, [x + reach, 0, 0], TO_BOW);
-    add(root, `can_cap_${i}a`, cyl(r, cap.tip * r, cap.length, n), rust, [x - reach, 0, 0], TO_BOW);
-    // A can whose crown carries something else — the Verger's deck walk on
-    // its frames, its listening turret — says `rivets: false` and rivets
-    // its shoulders instead (`flankRivets`); the Chorister's three said
-    // nothing and kept their five until #2029 (#1438).
-    if (!rivets) return;
-    const crown = crownOnX(r, n);
-    for (let k = -2; k <= 2; k++)
-      add(root, `rivet_${root.children.length}`, box(...rivet.size), grey, [x + k * pitch, crown + rivet.proud, 0]);
-  });
-}
 
 /** Pipe runs laid along the keel, `[name, r, length, at]` each, at the rule's count — two, neither where the other is. */
 export function keelPipes(root, mat, { pipes, cut: rule = METRE }) {
@@ -3378,11 +3077,6 @@ export function ramCone(root, mat, { r, length, at, cut: rule = METRE }) {
 }
 
 /** The tail screw: a shroud and a hub on one axis astern, each at the rule's count (`prop_shroud · prop_hub`). */
-export function tailScrew(root, { grey, black }, { at, shroud, hub, cut: rule = METRE }) {
-  add(root, 'prop_shroud', cyl(shroud.r, shroud.r, shroud.length, rule.round(shroud.r)), grey, at, TO_BOW);
-  add(root, 'prop_hub', cyl(hub.r, hub.r, hub.length, rule.round(hub.r)), black, at, TO_BOW);
-}
-
 /**
  * The spine-gun: its mount block on the crown and the gun, a tube at the
  * rule's count drawn in toward the muzzle, laid forward off it (`gun_mount ·
@@ -3477,8 +3171,8 @@ export function pipeBetween(root, put, mat, { name, from, to, r, cut: rule = MET
  * the same turn, each at the rule's count (`cut`, #919; the files' nine and
  * five by ten) (`ballast · ballast_band` on the Refinery, `ballast_a ·
  * ballast_a_band` on the Bastion, whose `ballast_b` has none).
- * `ballastBlisters` and `ballastPair` above are hulls' pairs along the
- * keel; a structure's tank lies where it was dropped.
+ * `ballastBlisters` above is a hull's pair along the keel; a structure's
+ * tank lies where it was dropped.
  */
 export function bandedTank(root, put, { tank, band: bandMat }, opts) {
   const { name, at, r, length, rot, band, cut: rule = METRE } = opts;
@@ -4231,8 +3925,7 @@ export function emitterMast(root, put, { grey, brown, black, foam, lampM }, opts
  * winch-drum · vent-stack-1 · _2 · vent-elbow-1 · capstan-f · capstan-a ·
  * pipe-main · pipe-elbow-a · pipe-riser · pipe-elbow-b`). The file drew
  * eight facets throughout; each is the rule's count at its own radius now.
- * `deckPipework` above is the Submersible's run with its drop; this one
- * has a riser.
+ * This run has a riser.
  */
 export function deckGear(root, put, { brown, grey }, { winch, vents, capstans, pipe, cut: rule = METRE }) {
   put(root, 'winch-house', box(...winch.house.size), brown, winch.house.at);
@@ -4799,91 +4492,18 @@ export function craftGun(root, { black, grey, rust, amber }, opts) {
   ], onX);
 }
 
-
 /* --------------------------------------------------------------------------
  * The Verger, the Klaxon's (#1438): the cohort transport's plan — "a
  * deep-pressure hull … four cohort bays set into its belly behind pressure
  * hatches low on the flanks, a listening dome forward, ballast tanks
  * flanking a heavy keel, and a single ducted drive" (docs/asset-prompts-3d.md,
- * UNIT — Verger) — said the way the Chorister above says the cohort hull:
- * riveted cans on a keel. What the Chorister's section has no call for is
- * here: the frames a long can is hooped with, the flank hatch with a lit
- * rim and a dark door, the dome as a riveted turret, the tanks as a pair
- * that does not mirror, and the drive in a duct. Built, not ported: every
- * number is the hull script's.
+ * UNIT — Verger). #2029 redrew the hull on one pressure hull, and what it
+ * keeps from here is the dome as a riveted turret, the tanks as a pair
+ * that does not mirror, and the drive in a duct. The hoops over its hold
+ * cans went with the cans, and the flank hatch is `lockHatches` now, on a
+ * lock's top (below). Built, not ported: every number is the hull
+ * script's.
  * ------------------------------------------------------------------------ */
-
-/**
- * Hoop frames over a can laid along X: a half-ring of `t` section arched
- * over the crown from beam to beam at each `[name, x, r]`, in older plate,
- * the rule's count on the ring over its half turn and on the tube — a
- * pressure vessel's stiffeners, which is the one rib the Klaxon draws. The
- * ring's polygon is the can's own: both put a vertex on the beam and count
- * the same at one radius, so the hoop stands `t` proud along its whole
- * arc rather than sinking between vertices. It stops at the beam so the
- * hatches and the tanks under the chine meet the can and not the frame.
- */
-export function canHoops(root, mat, { hoops, t, cut: rule = METRE }) {
-  for (const [name, x, r] of hoops) {
-    const geo = new THREE.TorusGeometry(r, t, rule.round(t), rule.round(r + t, Math.PI), Math.PI);
-    // The arc is drawn from +X over +Y to −X; a quarter turn about Y lays
-    // it from port over the crown to starboard.
-    geo.rotateY(Math.PI / 2);
-    add(root, name, geo, mat, [x, 0, 0]);
-  }
-}
-
-/**
- * Pressure hatches low on the flank of a can — the Verger's cohort bays,
- * one `{ side, x, can }` each on `cans[can]` (`{ x, r }`), `y` below the
- * axis where the can's normal points outboard and down, so the chart's
- * straight-down bake and the conn view's 55° both see the rim
- * (hulls/verger.mjs says why there and not under the belly). Each is a
- * frame stood on the can's normal holding, in order: the collar, a frustum
- * of newer plate `r` at its face and a tenth wider at its root, `sink`
- * into the can and `proud` of it; the door, a disc of the lamp family's
- * unlit finish `0.4` thick on the collar's face — the block lights it only
- * with the bays occupied, a later band, so it is cladding (docs/models-plan.md
- * §3.2 rule 2); the rim, a lit torus of `tube` section round the collar's
- * face; the dogging wheel lying on the door, a torus of `wheel.R` and
- * `wheel.t` in grey on a hub in older plate; and `lugs` dog lugs round the
- * collar's wall, a box each in older plate (`hatch_s0 · hatch_s0_collar ·
- * hatch_s0_door · hatch_s0_rim · hatch_s0_wheel · hatch_s0_hub ·
- * hatch_s0_lug_0..`). A pair at one station on opposite sides is refused:
- * the kind's hatches alternate sides and never mirror.
- */
-export function canHatches(root, { collar, door, rim, grey, rust }, opts) {
-  const { cans: list, hatches, y, r, proud, sink, tube, wheel, hub, lugs = 4, cut: rule = METRE } = opts;
-  const up = new THREE.Vector3(0, 1, 0);
-  hatches.forEach(({ side, x, can }, i) => {
-    const twin = hatches.find((h) => h !== hatches[i] && h.x === x && h.side !== side);
-    if (twin) throw new Error(`canHatches: hatch_${side}${i} mirrors another at x ${x}`);
-    const { r: cr } = list[can];
-    const sgn = side === 'p' ? -1 : 1;
-    const z = sgn * Math.sqrt(cr * cr - y * y);
-    const n = new THREE.Vector3(0, y / cr, z / cr).normalize();
-    const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, n), 'XYZ');
-    const name = `hatch_${side}${i}`;
-    const frame = group(root, name, { at: [x, y, z], rot: [e.x, e.y, e.z] });
-    add(frame, `${name}_collar`, cyl(r, r * 1.1, proud + sink, rule.round(r * 1.1)), collar, [0, (proud - sink) / 2, 0]);
-    const doorR = r * 0.87;
-    add(frame, `${name}_door`, cyl(doorR, doorR, 0.4, rule.round(doorR)), door, [0, proud + 0.2, 0]);
-    const ring = torus(r, tube, rule.round(tube), rule.round(r + tube)).rotateX(Math.PI / 2);
-    add(frame, `${name}_rim`, ring, rim, [0, proud, 0]);
-    // The wheel's tube is a polygon of the rule's count with a vertex
-    // outward in the ring's plane, so its underside is t · cos(π/n) below
-    // its centre (`deckHatches`); it lies on the door's face by that.
-    const lift = wheel.t * Math.cos(Math.PI / rule.round(wheel.t));
-    const spokes = torus(wheel.R, wheel.t, rule.round(wheel.t), rule.round(wheel.R + wheel.t)).rotateX(Math.PI / 2);
-    add(frame, `${name}_wheel`, spokes, grey, [0, proud + 0.4 + lift, 0]);
-    add(frame, `${name}_hub`, cyl(hub.r, hub.r, hub.h, rule.round(hub.r)), rust, [0, proud + 0.4 + hub.h / 2 - 0.1, 0]);
-    for (let k = 0; k < lugs; k++) {
-      const a = (Math.PI * (2 * k + 1)) / lugs;
-      const [lx, , lz] = polar(a, r + 0.05);
-      add(frame, `${name}_lug_${k}`, box(0.6, 0.7, 0.9), rust, [lx, proud - 0.7, lz], [0, -a, 0]);
-    }
-  });
-}
 
 /**
  * The listening turret: the dome as the Klaxon builds one — a drum skirt
@@ -4897,8 +4517,8 @@ export function canHatches(root, { collar, door, rim, grey, rust }, opts) {
  * size would be its whole light budget (`dome_skirt · dome · dome_rib_0.. ·
  * dome_rivet_0.. · dome_crown`). The skirt's centre is dropped onto `on`
  * under `[x, z]` and stood `skirt.h / 2 − skirt.sink` up from it. A hull
- * whose block puts no light on the dome at any band — the Acolyte's lights
- * its knees and nothing else (#1439) — passes `crown: null` and gets the
+ * whose block puts no light on the dome at any band — the Acolyte's, until
+ * #2029 gave it a `pressureDome` (#1439) — passes `crown: null` and gets the
  * dome without the boss: not a boss clad dark, since a part the block
  * never lights is not a later band's lamp (docs/models-plan.md §3.2).
  * `plumb` seats the skirt straight up from the crown under it rather than
@@ -4989,8 +4609,8 @@ export function keelTanks(root, { grey, rust }, { on, tanks, r, cap, sink, cut: 
  * the way the Klaxon holds anything — with plate; and `blades.count` screw
  * blades fanned `blades.pitch` apart on the hub inside the duct's after
  * end, in grey (`drive_duct · prop_hub · drive_vane_0.. · prop_blade_0..`).
- * `tailScrew` above is the Chorister's open screw in a short shroud; a
- * duct is the block's word for the Verger, and nothing on it is lit.
+ * `shroudedScrew` below is an open screw in a short shroud; a duct is the
+ * block's word for the Verger, and nothing on it is lit.
  */
 export function ductedDrive(root, { grey, black, rust }, opts) {
   const { stern, length, r, wall, sink, hub, vanes, blades, cut: rule = METRE } = opts;
@@ -5014,28 +4634,13 @@ export function ductedDrive(root, { grey, black, rust }, opts) {
  * The Acolyte, the Klaxon's (#1439): the scout's plan — "a squat
  * three-tergite carapace, wider in its limbs than in its shell, with six
  * hydrophone limbs walked out and planted … a listening dome sunk low into
- * the middle tergite" (docs/asset-prompts-3d.md, UNIT — Acolyte) — on the
- * Chorister's cans and the Verger's turret. What neither section has is
- * the limb: a planted leg in the Klaxon's boxy jointed language, which is
- * a crawler's outrigger and not a crab's — a riveted hip bracket bolted to
- * the can's flank, a box girder of a femur, a knee block that carries the
- * one lamp, a hydraulic drum of a tibia, an ankle collar, and a transducer
- * pad for a foot, planted. Built, not ported: every number is the hull
- * script's.
+ * the middle tergite" (docs/asset-prompts-3d.md, UNIT — Acolyte, before
+ * #2066). Its carbody and its six raked legs went when #2029 redrew the
+ * hull on one pressure hull: the limb is a jack through a pad now
+ * (`plantedJacks`, below). What is left here is what other builders
+ * still stand on: the refusal of a mirrored rank, and the box girder a
+ * crane's bones are drawn with.
  * ------------------------------------------------------------------------ */
-
-/**
- * The flank of the can under station `x` at height `y`: the can of `cans`
- * (`{ x, r, length }`, as `cans` draws them) whose body spans `x`, and the
- * half-beam of its skin there. A station on no can's body is an error, so
- * a leg never roots on a cap or on water.
- */
-function canFlank(list, x, y) {
-  const can = list.find((c) => Math.abs(x - c.x) <= c.length / 2);
-  if (!can) throw new Error(`canFlank: no can body under x = ${x}`);
-  if (Math.abs(y) >= can.r) throw new Error(`canFlank: y = ${y} is off a can of radius ${can.r}`);
-  return Math.sqrt(can.r * can.r - y * y);
-}
 
 /**
  * A rank that must not mirror (docs/models-plan.md §3.6): refuses any two
@@ -5069,163 +4674,6 @@ function girder(root, name, mat, a, b, [h, w], overlap = 0) {
   return add(root, name, box(d.length() + 2 * overlap, h, w), mat, mid, [e.x, e.y, e.z]);
 }
 
-/** A drum bone from `a` to `b` at the rule's count, born on Y and turned onto the line. */
-function drumBone(root, name, mat, r, a, b, rule, overlap = 0) {
-  const A = new THREE.Vector3(...a);
-  const B = new THREE.Vector3(...b);
-  const d = B.clone().sub(A);
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
-  const e = new THREE.Euler().setFromQuaternion(q, 'XYZ');
-  const mid = A.clone().add(B).multiplyScalar(0.5).toArray();
-  return add(root, name, cyl(r, r, d.length() + 2 * overlap, rule.round(r)), mat, mid, [e.x, e.y, e.z]);
-}
-
-/**
- * The carbody: the shell's section carried in boxes, as the Klaxon carries
- * a section it will not curve — a riveted deck the hull's length, stepped
- * in beam at the seams as the Directorate's tergites step, with the
- * pressure cans standing up through it (the Verger's V-grooved hold and
- * the Freighter's box hull are the same grammar). `decks` is `[name, x,
- * length, halfBeam, bottom, top]` each, a box of older plate centred at
- * `x` on the keel, from `bottom` to `top`, so most of each station's
- * area is at full beam and the head-on silhouette is wider than tall
- * (#1439 review). Returns `beamAt(x)`, the half-beam of the deck under a
- * station, for the hips to bolt to, with `beamAt.top(x)` the deck plate's
- * height there.
- */
-export function carbody(root, mat, { decks }) {
-  for (const [name, x, length, half, bottom, top] of decks)
-    add(root, name, box(length, top - bottom, half * 2), mat, [x, (top + bottom) / 2, 0]);
-  const under = (x) => {
-    const deck = decks.find(([, dx, length]) => Math.abs(x - dx) <= length / 2);
-    if (!deck) throw new Error(`carbody: no deck under x = ${x}`);
-    return deck;
-  };
-  const beamAt = (x) => under(x)[3];
-  // The deck plate's height under a station, for a fitting laid on it.
-  beamAt.top = (x) => under(x)[5];
-  return beamAt;
-}
-
-/**
- * Hydrophone legs walked out and planted: the Acolyte's array in the
- * stance it hears at 85 in (docs/models-plan.md §3.5), the Klaxon's way.
- * Each leg is ten parts in order, `leg_${side}${i}_hip`, `_hip_rivet_0`,
- * `_hip_rivet_1`, `_femur`, `_knee`, `_lamp`, `_tibia`, `_ankle`,
- * `_foot_stem`, `_foot`:
- *
- * - the **hip**, a bracket of older plate, a box of `hip.size` (fore and
- *   aft before the yaw — across the leg, the way the rivets lie along it
- *   — then tall, then out along the leg) yawed to the leg's rake with its centre `hip.sink`
- *   inside the flank at `hip.y` — the outboard face `hip.on` gives, as
- *   `{ s, p }` (one z a side) or as `(x, side) => z` (the Acolyte's
- *   stepped carbody, `carbody`), the can's skin `canFlank` finds there
- *   otherwise — so its inboard half is in the hull and its outboard face
- *   is the plate the femur comes off; two rivet heads of `hip.rivet`,
- *   fore and aft of the femur at `rivet.pitch` and `rivet.out` along the
- *   leg from the bracket's centre, on the bracket's top or — where
- *   `rivet.top(x, side)` gives the height of a plate over the hip, the
- *   Acolyte's deck — on that plate, the bracket's bolts through it;
- * - the **femur**, a box girder of newer plate `femur.section` (`[h, w]`)
- *   from the hip `femur.reach` outboard along the rake and `femur.rise`
- *   up to the knee, rooted `femur.root` into the bracket and the block;
- * - the **knee**, a block of hull black of `knee.size`, yawed to the rake,
- *   and on its upward face the **lamp**, a square plate of `lamp.size`
- *   and `lamp.h`, sunk `lamp.sink` into the block — the one lit part on a
- *   leg, and the one joint that stands clear of the shell facing up
- *   (hulls/acolyte.mjs says why the knee);
- * - the **tibia**, a hydraulic drum of newer plate `tibia.r` in radius at
- *   the rule's count, from the knee `tibia.reach` further out and
- *   `tibia.drop` down to the ankle, rooted `tibia.root` into both blocks;
- * - the **ankle**, a collar of older plate `ankle.size`, yawed to the rake;
- * - the **foot**, a transducer pad of hull black — a drum `foot.r` by
- *   `foot.h` at the rule's count on a stem `foot.stem.r` by `foot.stem.h`
- *   straight down from the ankle, `foot.stem.root` up into the collar —
- *   planted flat with its face down, which is what a hydrophone the hull
- *   stands on is.
- *
- * `cans` is the shell as `cans` drew it, where the hips are rooted.
- * `limbs` is `[{ side, x, rake }]`, each at its own signed side, port −z
- * (#642), its station along the hull and its rake in plan, radians ahead
- * of the beam; the reach is read along the raked line, as the Directorate
- * reads its own. A mirrored pair of hips is refused: the kind's stance
- * was a tripod when this was written and repeated on neither side
- * (docs/models-plan.md §3.6), and the light that sits on the knees
- * inherits the rule. #2066 has since paired the Directorate's hips to
- * that navy's silhouette law; this variant keeps the plan it was given
- * (hulls/acolyte-bathyarch.mjs). Returns the joints,
- * `{ side, i, hip, knee, ankle, lamp }` each, for the header to measure.
- */
-export function plantedLegs(root, mats, opts) {
-  const { bracket, bone, block, pad, lampM } = mats;
-  const { cans: list, hip, femur, knee, tibia, ankle, foot, lamp, limbs, cut: rule = METRE } = opts;
-  const count = { p: 0, s: 0 };
-  const joints = limbs.map(({ side, x, rake = 0 }) => {
-    if (side !== 'p' && side !== 's')
-      throw new Error(`leg_${side}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
-    const i = count[side]++;
-    const sgn = side === 'p' ? -1 : 1;
-    const flank = typeof hip.on === 'function' ? hip.on(x, side) : hip.on ? hip.on[side] : canFlank(list, x, hip.y);
-    const out = [Math.sin(rake), 0, sgn * Math.cos(rake)];
-    const from = ([px, py, pz], reach, lift) => [px + out[0] * reach, py + lift, pz + out[2] * reach];
-    const at = [x, hip.y, sgn * (flank - hip.sink)];
-    const kneeAt = from(at, femur.reach, femur.rise);
-    const ankleAt = from(kneeAt, tibia.reach, -tibia.drop);
-    // A box yawed by θ about Y carries its local +z onto (sin θ, 0, cos θ);
-    // sgn · rake lays that on the leg's line either side.
-    return { side, i, hip: at, knee: kneeAt, ankle: ankleAt, yaw: sgn * rake };
-  });
-  refuseMirror('leg', joints.map(({ side, i, hip: at }) => [`leg_${side}${i}`, ...at]));
-  joints.forEach((j) => {
-    const { side, i, hip: at, knee: kneeAt, ankle: ankleAt, yaw } = j;
-    const name = `leg_${side}${i}`;
-    const turned = [0, yaw, 0];
-    add(root, `${name}_hip`, box(...hip.size), bracket, at, turned);
-    const [rw, rh, rd] = hip.rivet.size;
-    // The bracket's inboard half is in the hull and its top is under the
-    // deck plate, so the heads sit where `rivet.top(x, side)` puts the
-    // plate over the hip — the bolts through — `rivet.out` along the leg
-    // from the bracket's centre, inboard when negative so a yawed
-    // bracket's fore and aft heads both land on the plate (#1439 review);
-    // `sgn` turns the bracket's local z outboard either side.
-    const sgn = side === 'p' ? -1 : 1;
-    const dz = sgn * (hip.rivet.out ?? 0);
-    const top = hip.rivet.top ? hip.rivet.top(at[0], side) : at[1] + hip.size[1] / 2;
-    const rivetY = top + rh / 2 - hip.rivet.sink;
-    for (let k = 0; k < 2; k++) {
-      const dx = (k === 0 ? -1 : 1) * hip.rivet.pitch;
-      // Along the bracket's own length and depth, which the yaw has turned.
-      const px = at[0] + dx * Math.cos(yaw) + dz * Math.sin(yaw);
-      const pz = at[2] - dx * Math.sin(yaw) + dz * Math.cos(yaw);
-      add(root, `${name}_hip_rivet_${k}`, box(rw, rh, rd), bone, [px, rivetY, pz], turned);
-    }
-    girder(root, `${name}_femur`, bone, at, kneeAt, femur.section, femur.root);
-    add(root, `${name}_knee`, box(...knee.size), block, kneeAt, turned);
-    const lampAt = [kneeAt[0], kneeAt[1] + knee.size[1] / 2 + lamp.h / 2 - lamp.sink, kneeAt[2]];
-    add(root, `${name}_lamp`, box(lamp.size, lamp.h, lamp.size), lampM, lampAt, turned);
-    drumBone(root, `${name}_tibia`, bone, tibia.r, kneeAt, ankleAt, rule, tibia.root);
-    add(root, `${name}_ankle`, box(...ankle.size), bracket, ankleAt, turned);
-    const stemTop = ankleAt[1] - ankle.size[1] / 2 + foot.stem.root;
-    const stemBottom = ankleAt[1] - ankle.size[1] / 2 - foot.stem.h;
-    add(
-      root,
-      `${name}_foot_stem`,
-      cyl(foot.stem.r, foot.stem.r, stemTop - stemBottom, rule.round(foot.stem.r)),
-      bone,
-      [ankleAt[0], (stemTop + stemBottom) / 2, ankleAt[2]]
-    );
-    add(
-      root,
-      `${name}_foot`,
-      cyl(foot.r, foot.r, foot.h, rule.round(foot.r)),
-      pad,
-      [ankleAt[0], stemBottom - foot.h / 2 + 0.05, ankleAt[2]]
-    );
-    j.lamp = lampAt;
-  });
-  return joints;
-}
-
 /* --------------------------------------------------------------------------
  * The Thurible, the Klaxon's (#1440): the censer's plan — "a shield over a
  * tail; the charge rack let into the shield's back as open-topped cells in
@@ -5240,28 +4688,11 @@ export function plantedLegs(root, mats, opts) {
  * its collar; whip aerials off brackets on the slab's flank; a two-girder
  * limb folded under the shield on a hip bracket; a pressure drum of a keel
  * with hoop frames round it; and the amber lamps along a rim. Built, not
- * ported: every number is the hull script's.
+ * ported: every number is the hull script's. #2029 redrew the Thurible on
+ * one pressure hull with the rack on two bow banks (`flankSlabs`, below):
+ * the rack and the keel are what it keeps from here, and the whips, the
+ * folded limb, the rim lamps and the slab went.
  * ------------------------------------------------------------------------ */
-
-/**
- * The half-beam of a symmetric plan outline at station `x` — the largest
- * |z| of the outline's edges where they cross `x` — for a rank that asks
- * where the slab's rim is, as the Directorate's rim rules ask its shell
- * (`rimSpines`, `rimPhotophores` in directorate.mjs). Nothing at a station
- * off the plan: a caller refuses to root there.
- */
-export function planHalfBeam(outline, x) {
-  let best = 0;
-  const n = outline.length;
-  for (let i = 0; i < n; i++) {
-    const [x0, z0] = outline[i];
-    const [x1, z1] = outline[(i + 1) % n];
-    if (x < Math.min(x0, x1) || x > Math.max(x0, x1)) continue;
-    const z = x0 === x1 ? Math.max(Math.abs(z0), Math.abs(z1)) : Math.abs(z0 + ((z1 - z0) * (x - x0)) / (x1 - x0));
-    best = Math.max(best, z);
-  }
-  return best;
-}
 
 /**
  * The charge rack as the Klaxon builds one: open-topped cells let into a
@@ -5330,6 +4761,11 @@ export function chargeCans(root, mats, opts) {
   });
   refuseMirror('cell', placed.map(({ name, at }) => [name, ...at]));
   const n = rule.round(r);
+  // The collar's reach on the keel line: a vertex at a count of four's
+  // multiples, the middle of a flat at six, ten and fourteen (`crownOnX`'s
+  // rule, turned onto the deck). The hinge lies on that edge and the lid
+  // turns about it, so a six-plate collar's pin does not hang off its flat.
+  const aft = crownOnX(r, n);
   const inner = r - wall;
   const profile = [[0, inner], [0, r], [proud + sink, r], [proud + sink, inner], [0, inner]];
   const collarGeo = loft(profile, n);
@@ -5354,9 +4790,9 @@ export function chargeCans(root, mats, opts) {
     add(root, `${name}_well`, wellGeo, wellMat, [x, top - depth - floor / 2, z]);
     // The lid turns about the hinge at the collar's aft edge: its centre
     // swings round the pin with the roll.
-    const lidAt = [x - r + r * Math.cos(open), top + t / 2 + r * Math.sin(open), z];
+    const lidAt = [x - aft + aft * Math.cos(open), top + t / 2 + aft * Math.sin(open), z];
     add(root, `${name}_lid`, lidGeo, lidMat, lidAt, [0, 0, open]);
-    add(root, `${name}_hinge`, pinGeo, pinMat, [x - r, top, z], [Math.PI / 2, 0, 0]);
+    add(root, `${name}_hinge`, pinGeo, pinMat, [x - aft, top, z], [Math.PI / 2, 0, 0]);
     add(root, `${name}_wheel`, wheelGeo, wheelMat, onLid(lidAt, wheelLift), [0, 0, open]);
     add(root, `${name}_hub`, hubGeo, hubMat, onLid(lidAt, t / 2 + hub.h / 2 - 0.1), [0, 0, open]);
     for (let k = 0; k < lugs; k++) {
@@ -5368,103 +4804,14 @@ export function chargeCans(root, mats, opts) {
 }
 
 /**
- * Whip aerials off a slab's rim, `rim_whip_${side}${i}` and its
- * `_bracket` each — the Klaxon's reading of a spine off a carapace's rim
- * (directorate.mjs `rimSpines`): a pipe at the rule's count, `r` as
- * `[root, tip]`, rooted `sink` inside the slab's flank at `(x, y)` —
- * `rim(x, y)` gives the half-beam there — canted outboard by `cant` and
- * raked forward by `rake`, one cant and one rake for the rank; and at the
- * root a bracket of older plate, a box of `bracket.size` (along the hull,
- * tall, athwart) with its centre `bracket.sink` inside the flank, the
- * plate the whip is bolted off. A whip laid out past the rim reads as a
- * spike in plan, which is the kind's tell on a hull whose back is a rack.
- * `whips` is `[{ side, x, length }]`, each at its own signed side — port
- * −z (#642) — and a mirrored pair is refused: "spines off the shield's rim
- * at different stations each side".
- */
-export function rimWhips(root, { whip: whipMat, bracket: bracketMat }, opts) {
-  const { rim, whips: list, y = 1, r = [0.55, 0.2], rake = -0.25, cant = 1.05, sink = 0.8, bracket, cut: rule = METRE } = opts;
-  const count = { p: 0, s: 0 };
-  const placed = list.map(({ side, x, length }) => {
-    if (side !== 'p' && side !== 's')
-      throw new Error(`rim_whip_${side}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
-    const i = count[side]++;
-    const sgn = side === 'p' ? -1 : 1;
-    const half = rim(x, y);
-    if (half <= sink) throw new Error(`rim_whip_${side}${i}: no slab to root in at x = ${x}`);
-    // Euler XYZ is Rx · Ry · Rz: the rake about Z first, then the cant about
-    // X, so a +Y pipe's tip lands forward, up, and out past the rim.
-    const dir = [-Math.sin(rake), Math.cos(rake) * Math.cos(cant), sgn * Math.cos(rake) * Math.sin(cant)];
-    const reach = length / 2 - sink;
-    const at = [x + dir[0] * reach, y + dir[1] * reach, sgn * half + dir[2] * reach];
-    const bracketAt = [x, y, sgn * (half - bracket.sink)];
-    return { name: `rim_whip_${side}${i}`, at, rot: [sgn * cant, 0, rake], length, bracketAt };
-  });
-  refuseMirror('rim_whip', placed.map(({ name, at }) => [name, ...at]));
-  const [rootR, tipR] = r;
-  placed.forEach(({ name, at, rot, length, bracketAt }) => {
-    add(root, `${name}_bracket`, box(...bracket.size), bracketMat, bracketAt);
-    add(root, name, cyl(tipR, rootR, length, rule.round(rootR)), whipMat, at, rot);
-  });
-}
-
-/**
- * Walking limbs folded under a slab's flanks, `limb_${side}${i}` in five
- * parts each — `_hip`, `_thigh`, `_knee`, `_shin`, `_tip` — the Klaxon's
- * reading of the Directorate's folded steel rank (directorate.mjs
- * `limbs`): a hip bracket of older plate hung from the slab's underside at
- * `under`, its top `sink` into the plate and its foot at the limb's line
- * `y`; a thigh, a box girder of newer plate `thigh.section` (`[h, w]`)
- * `thigh.length` out along the beam and swept forward `thigh.sweep`
- * radians; a knee block of hull black; a shin folded further forward by
- * `shin.sweep`; and a tip block. Matched ranks are the kind's
- * regimentation, and the one pair this navy's Thurible allows: `limbs` is
- * `[{ x, z }]`, a hip a station at unsigned `z`, drawn both sides
- * (kit.mjs `bothSides`, starboard first), each with its own `under` where
- * the belly over it is not the rank's `under`. Returns the tips, `[side,
- * i, x, z]` each, for the header to measure against the rim.
- */
-export function foldedLimbs(root, { bracket, girder: girderMat, block }, opts) {
-  const { limbs, y, under, sink = 0.3, hip, thigh, knee, shin, tip } = opts;
-  const tips = [];
-  bothSides((side, sgn) =>
-    limbs.forEach(({ x, z, under: own = under }, i) => {
-      const name = `limb_${side}${i}`;
-      const hipAt = [x, y, sgn * z];
-      // A limb may carry its own `under` for a body whose belly is not one
-      // height — the Lure's three lapped slabs (#1441); the Thurible's one
-      // shield hands every hip the same.
-      const top = own + sink;
-      const bottom = y - thigh.section[0] / 2;
-      add(root, `${name}_hip`, box(hip.size[0], top - bottom, hip.size[1]), bracket, [x, (top + bottom) / 2, sgn * z]);
-      const kneeAt = [x + thigh.length * Math.sin(thigh.sweep), y, sgn * (z + thigh.length * Math.cos(thigh.sweep))];
-      const tipAt = [
-        kneeAt[0] + shin.length * Math.sin(shin.sweep),
-        y,
-        kneeAt[2] + sgn * shin.length * Math.cos(shin.sweep),
-      ];
-      girder(root, `${name}_thigh`, girderMat, hipAt, kneeAt, thigh.section, thigh.root);
-      // A box yawed by θ about Y carries its local +z onto (sin θ, 0, cos θ);
-      // sgn · sweep lays it on the bone's line either side (`plantedLegs`).
-      add(root, `${name}_knee`, box(...knee.size), block, kneeAt, [0, sgn * thigh.sweep, 0]);
-      girder(root, `${name}_shin`, girderMat, kneeAt, tipAt, shin.section ?? thigh.section, shin.root ?? thigh.root);
-      add(root, `${name}_tip`, box(...tip.size), block, tipAt, [0, sgn * shin.sweep, 0]);
-      tips.push([side, i, tipAt[0], tipAt[2]]);
-    })
-  );
-  return tips;
-}
-
-/**
  * A ribbed pressure keel: one drum of hull black under the belly, `radii`
  * `[fore, aft]` over `length` at the rule's count, laid along the hull at
  * `[x, y]`, and `ribs.count` hoop frames of older plate round it, `keel_rib_i`
  * each — a torus `ribs.t` thick standing `ribs.proud` of the drum's own
  * radius at its station, evenly from `ribs.inset` inside one end to
  * `ribs.inset` inside the other, the rule's count on ring and tube. The
- * one rib a pressure vessel demands, as `canHoops` arches over a hold
- * can; a full ring here, since the keel is seen from under the step and
- * its crown is buried in the plates over it.
+ * one rib a pressure vessel demands: a full ring, since the keel is seen
+ * from under the hull and its crown is buried in the plates over it.
  */
 export function ribbedKeel(root, { keel: keelMat, rib: ribMat }, opts) {
   const { x, y, radii, length, ribs, cut: rule = METRE } = opts;
@@ -5480,107 +4827,19 @@ export function ribbedKeel(root, { keel: keelMat, rib: ribMat }, opts) {
   }
 }
 
-/**
- * Lamps along a rim, `${name}_${side}${j}` each: a rank a side, `ranks.s`
- * and `ranks.p` as `{ from, pitch, count }` — its first mark at station
- * `from` and the rest `pitch` metres aft of it — every mark at `at` of the
- * rim's half-beam there (`rim(x)`) and dropped onto `on` under that
- * station, a square plate of `size` and `h` lying on the facet it lands on
- * with its underside `sink` into it (kit.mjs `seat`). The Directorate's
- * `rimPhotophores` on a slab and on cans; the two ranks carry their own
- * numbers, and the one pair the two could still produce is refused: a
- * pattern that repeats on neither side.
- */
-export function rimLamps(root, lampM, opts) {
-  const { name, ranks, rim, on, at, size, h = 0.4, sink = 0.1 } = opts;
-  const spots = [];
-  for (const side of ['s', 'p']) {
-    const rank = ranks[side];
-    if (!rank) continue;
-    const sgn = side === 'p' ? -1 : 1;
-    for (let j = 0; j < rank.count; j++) {
-      const x = rank.from - rank.pitch * j;
-      const half = rim(x);
-      if (half <= 0) throw new Error(`${name}_${side}${j}: no rim at x = ${x}`);
-      const z = sgn * at * half;
-      const rest = seat(root, on, [x, 0, z], { drop: true, stand: h / 2, sink });
-      spots.push([`${name}_${side}${j}`, rest.at, rest.rot]);
-    }
-  }
-  refuseMirror(name, spots.map(([n, p]) => [n, ...p]));
-  const plate = box(size, h, size);
-  for (const [n, p, rot] of spots) add(root, n, plate, lampM, p, rot);
-}
-
 /* --------------------------------------------------------------------------
  * The Lure (#1441): the song, said the Klaxon's way. What the kind adds
  * that no Klaxon hull before it had — a body in three lapped slabs rather
  * than one shield, a tail that opens into hinged vanes rather than a stern
  * block, a toothed rail down the back with one girder arm raised over it
- * to strike it, and a pressure dome standing on a can — is written here,
- * beside the Thurible's section it borrows the rest from (`cans`,
- * `ribbedKeel`, `foldedLimbs`, `rimLamps`, `planHalfBeam`). Every builder
- * takes the numbers the hull hands it; none decides a shape of its own.
+ * to strike it, and a pressure dome standing on a can — was written here,
+ * beside the Thurible's section it borrowed the rest from. #2029 redrew
+ * the Lure on one pressure hull with its fan racked astern
+ * (`soundingBoards`, below): the dome, the rack and the arm are what it
+ * keeps from here, and the slabs, the whips and the hinged vanes went.
+ * Every builder takes the numbers the hull hands it; none decides a shape
+ * of its own.
  * ------------------------------------------------------------------------ */
-
-/**
- * The body as lapped slabs: `hull_slab_${i}` each, a chamfered plan of
- * `outline` (the top face, kit.mjs `plan`), `depth` between its faces and
- * `bevel` proud all round, at `y`, in the slab's own `mat`; and on each a
- * tier, `armour_tier_${i}`, a square-edged plan `tier.outline` of
- * `tier.depth` standing on the slab's top face in `tier.mat` — the other
- * finish, so a black slab carries a grey tier and a grey slab the older
- * black showing through (`armouredSlab`'s rule, three times over). The
- * slabs are numbered bow first, as the cans are, and each lies at its own
- * `y`: a series stepped down toward the stern, the plate behind tucked
- * under the plate ahead, is what "overlapping" is in plate. Nothing here
- * is lit.
- */
-export function slabSeries(root, mats, { slabs }) {
-  slabs.forEach(({ outline, depth, bevel = 0, y, mat, tier }, i) => {
-    add(root, `hull_slab_${i}`, plan(outline, depth, bevel), mats[mat], [0, y, 0]);
-    if (!tier) return;
-    const top = y + depth / 2 + bevel;
-    add(root, `armour_tier_${i}`, plan(tier.outline, tier.depth), mats[tier.mat], [0, top + tier.depth / 2, 0]);
-  });
-}
-
-/**
- * Whip aerials standing off a deck, `dorsal_whip_${side}${i}` and its
- * `_bracket` each — the Klaxon's reading of a spine rank down a carapace's
- * back (directorate.mjs `dorsalSpines`): a pipe at the rule's count, `r` as
- * `[root, tip]`, `length` long, dropped onto `on` under `(x, z)` (kit.mjs
- * `seat`) so its foot is `sink` into the plate, raked forward by `rake`
- * radians about the beam; and at the foot a bracket of older plate, a box
- * of `bracket.size` (along the hull, tall, athwart) stood on the deck with
- * `bracket.sink` of it in the plate. `whips` is `[{ side, x, z, length }]`,
- * `z` unsigned and the side signing it (port −z, #642); a mirrored pair is
- * refused, since the rank alternates sides and never repeats.
- */
-export function deckWhips(root, { whip: whipMat, bracket: bracketMat }, opts) {
-  const { on, whips: list, r = [0.55, 0.2], rake = -0.3, sink = 0.8, bracket, cut: rule = METRE } = opts;
-  const count = { p: 0, s: 0 };
-  const placed = list.map(({ side, x, z, length }) => {
-    if (side !== 'p' && side !== 's')
-      throw new Error(`dorsal_whip_${side}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
-    const i = count[side]++;
-    const sgn = side === 'p' ? -1 : 1;
-    const foot = seat(root, on, [x, 0, sgn * z], { drop: true }).at;
-    // A rake about Z carries a +Y pipe's tip onto (−sin rake, cos rake, 0):
-    // forward for a negative rake, as the navy's spines lean.
-    const reach = length / 2 - sink;
-    const at = [foot[0] - Math.sin(rake) * reach, foot[1] + Math.cos(rake) * reach, foot[2]];
-    const [bl, bh] = bracket.size;
-    const bracketAt = [foot[0], foot[1] + bh / 2 - bracket.sink, foot[2]];
-    return { name: `dorsal_whip_${side}${i}`, at, length, bracketAt, bl };
-  });
-  refuseMirror('dorsal_whip', placed.map(({ name, at }) => [name, ...at]));
-  const [rootR, tipR] = r;
-  placed.forEach(({ name, at, length, bracketAt }) => {
-    add(root, `${name}_bracket`, box(...bracket.size), bracketMat, bracketAt);
-    add(root, name, cyl(tipR, rootR, length, rule.round(rootR)), whipMat, at, [0, 0, rake]);
-  });
-}
 
 /**
  * A pressure dome standing on a can: `${name}` the dome, an orb at the
@@ -5639,8 +4898,8 @@ export function toothedRack(root, { rail: railMat, tooth: toothMat, post: postMa
  * itself, `${name}` — the Klaxon's reading of the kind's plectrum limb
  * (directorate.mjs `plectrumLimb`). The joints are given — `hip` on a
  * can's flank, `knee` above the back, `wrist` over the rail, the striker's
- * `tip` just clear of its teeth — and the bones drawn between them on
- * `foldedLimbs`' rule (`girder`): a hip bracket of older plate, a box of
+ * `tip` just clear of its teeth — and the bones drawn between them with
+ * `girder`: a hip bracket of older plate, a box of
  * `bracket.size` centred on the hip; a femur and a tibia, box girders of
  * newer plate in `femur` and `tibia` section (`[h, w]`), rooted `overlap`
  * into the blocks they join; a knee block and a wrist block of hull black.
@@ -5698,98 +4957,6 @@ const vane = ({ length, root, tip }) => [
   [-length, -tip],
   [0, -root],
 ];
-
-/**
- * The sounding fan as the Klaxon builds one: five hinged steel vanes
- * opened wide astern, two a side about a telson, each a frame of its own
- * (`telson`, `fan_${side}${i}`, i = 0 the inner pair and 1 the outer)
- * placed at the fan's root `at` — `dx` along the hull and `y` up from it,
- * the pairs `dz` off the keel at their own signed z, port negative (#642),
- * yawed `spread` radians out from the keel on their own side — holding, in
- * order: a `_plate`, the kit's `plan` of `vane` above, `t` thick and
- * square-edged; a `_rib`, a bar of `rib.w` by `rib.h` down the plate's
- * centreline from `rib.from` to `rib.to` of its length — from just aft of
- * the knuckle on a vane that folds — sunk `rib.sink` into the top face, in
- * `ribMat` — the lamp family's unlit finish, since
- * "each plate of the fan lit along its rib" is the singing band and this
- * is the resting one (docs/models-plan.md §3.2 rule 2), and never a lamp;
- * on a vane that folds (one with a `hinge`), a `_pin`, a vertical drum at
- * the rule's count `hinge.r` in radius standing through the plate at
- * `hinge.at` along its axis, and a `_knuckle_u` and `_knuckle_l`, boxes of
- * `hinge.knuckle` (along the vane, tall, across) lying on the plate's two
- * faces round the pin; and `_rivet_${k}` square-headed rivets in a row
- * along each long edge, `rivets.inset` in from it, from `rivets.from` of
- * the length aft at `rivets.pitch`, `rivets.size` each, half their height
- * proud of the top face. The plates alternate through `skins` from the
- * telson outward.
- *
- * The pairs are matched: "two a side about a telson" is the block's own
- * count, and an instrument is tuned symmetric — the kind's licence
- * (directorate.mjs `soundingFan`), and this navy's `foldedLimbs` is the
- * other pair it allows; neither carries light. Composed as §3.6 asks all
- * the same: each vane placed on its own side at its own signed z and its
- * own yaw, never through `bothSides`. Nothing on the fan points and
- * nothing on it fires.
- */
-export function soundingVanes(root, mats, opts) {
-  const { skins, rib: ribMat, pin: pinMat, knuckle: knuckleMat, rivet: rivetMat } = mats;
-  const {
-    at: [ax, ay] = [0, 0],
-    t = 0.6,
-    rib = { w: 0.7, h: 0.4, from: 0.08, to: 0.92, sink: 0.1 },
-    rivets = null,
-    telson: tl,
-    pairs,
-    cut: rule = METRE,
-  } = opts;
-  const blade = (frame, name, shape, skin) => {
-    add(frame, `${name}_plate`, plan(vane(shape), t), skin);
-    // On a vane that folds the rib runs from the knuckle aft, so the hinge
-    // strap lies on plate and not on the rib; the telson's runs the length.
-    const hinge = shape.hinge;
-    const ribFrom = hinge
-      ? (hinge.at + hinge.knuckle[0] / 2 + (hinge.clear ?? 0.2)) / shape.length
-      : rib.from;
-    const ribLength = (rib.to - ribFrom) * shape.length;
-    add(frame, `${name}_rib`, box(ribLength, rib.h, rib.w), ribMat, [
-      -(ribFrom * shape.length + ribLength / 2),
-      t / 2 + rib.h / 2 - rib.sink,
-      0,
-    ]);
-    if (hinge) {
-      const { r, at: s, knuckle } = hinge;
-      const kh = knuckle[1];
-      const pinH = t + 2 * kh + 2 * (hinge.proud ?? 0.3);
-      add(frame, `${name}_pin`, cyl(r, r, pinH, rule.round(r)), pinMat, [-s, 0, 0]);
-      add(frame, `${name}_knuckle_u`, box(...knuckle), knuckleMat, [-s, t / 2 + kh / 2, 0]);
-      add(frame, `${name}_knuckle_l`, box(...knuckle), knuckleMat, [-s, -(t / 2 + kh / 2), 0]);
-    }
-    if (rivets) {
-      const head = box(...rivets.size);
-      let k = 0;
-      for (let s = rivets.from; s <= shape.length - rivets.from + 1e-9; s += rivets.pitch) {
-        const half = shape.root + ((shape.tip - shape.root) * s) / shape.length;
-        for (const sgn of [1, -1])
-          add(frame, `${name}_rivet_${k++}`, head, rivetMat, [-s, t / 2, sgn * (half - rivets.inset)]);
-      }
-    }
-  };
-  const frame = group(root, 'telson', { at: [ax + (tl.dx ?? 0), ay + (tl.y ?? 0), 0] });
-  blade(frame, 'telson', tl, skins[0]);
-  pairs.forEach((p, i) => {
-    // A yaw of +a about Y carries the vane's own −x onto (−cos a, +sin a):
-    // aft and to starboard; the port vane takes −a.
-    for (const side of ['s', 'p']) {
-      const sgn = side === 'p' ? -1 : 1;
-      const name = `fan_${side}${i}`;
-      const f = group(root, name, {
-        at: [ax + (p.dx ?? 0), ay + (p.y ?? 0), sgn * p.dz],
-        rot: [0, sgn * p.spread, 0],
-      });
-      blade(f, name, p, skins[(i + 1) % skins.length]);
-    }
-  });
-}
 
 /* --------------------------------------------------------------------------
  * The line hulls as submarines (#2029, off #2023). docs/factions.md's
@@ -5871,15 +5038,16 @@ export function shellPlates(root, mats, { on, r, axis = [0, 0], t, plates }) {
  * Rivet ranks along a round shell: square heads of `size`, half-sunk in the
  * facet of `on` nearest each station, `rows` of `{ tag, deg, stations }` —
  * `deg` round from the crown as `shellPlates` takes it. Named
- * `rivet_<tag><i>`, one box shared.
+ * `rivet_<tag><i>`, one box shared; `name` renames the rank, as the Lure's
+ * unlit `edge_row_*` studs are.
  */
-export function shellRivets(root, mat, { on, r, axis = [0, 0], size, rows }) {
+export function shellRivets(root, mat, { on, r, axis = [0, 0], size, rows, name = 'rivet' }) {
   const head = box(size, size, size);
   for (const { tag, deg, stations } of rows)
     stations.forEach((x, i) => {
       const [sy, sz] = roundShell(axis, r + 1, deg);
       const { at, rot } = seat(root, on, [x, sy, sz]);
-      add(root, `rivet_${tag}${i}`, head, mat, at, rot);
+      add(root, `${name}_${tag}${i}`, head, mat, at, rot);
     });
 }
 
@@ -6553,6 +5721,205 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
     ]);
   });
   return { outer };
+}
+
+/* --------------------------------------------------------------------------
+ * The Directorate's four kinds as submarines (#2029's third instalment): the
+ * Thurible, the Lure, the Acolyte and the Verger. Each block pairs its kind
+ * with the Directorate, and docs/factions.md's rule 2 has the Consortium
+ * compose the same nouns its own way: one pressure hull, the segments in
+ * value, and the job's part a slab or a board standing at least 4 m clear
+ * of the hull's widest ring. What follows is what those four add to the
+ * vocabulary above.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A slab on each flank, the job's part standing clear of the pressure hull:
+ * `<name>_s` and `_p`, one plan each from `x[0]` to `x[1]` and `z[0]`,
+ * inside the hull's skin, to `z[1]` outboard, `y[0]` to `y[1]`. `chamfer`
+ * cuts its outboard corners in plan, `fore` and `aft` in metres, a straight
+ * run at 45° each; with neither it is square-cornered. A chamfer as deep
+ * as the slab is wide draws the corner back to the hull's flank, which is
+ * how the Thurible's shield meets its bow. Returns `clear`, how far the
+ * outboard edge stands off `beside`: the half-beam of the widest frame,
+ * band or sheath that lies along the slab, which is what the law's 4 m is
+ * measured from (docs/factions.md, the Consortium's fourth rule).
+ */
+export function flankSlabs(root, mat, { name, x: [aft, fore], z: [inner, outer], y: [foot, top], chamfer = {}, beside }) {
+  const { fore: cf = 0, aft: ca = 0 } = chamfer;
+  bothSides((side, sgn) => {
+    const outline = [
+      [aft, inner],
+      ...(ca ? [[aft, outer - ca], [aft + ca, outer]] : [[aft, outer]]),
+      ...(cf ? [[fore - cf, outer], [fore, outer - cf]] : [[fore, outer]]),
+      [fore, inner],
+    ].map(([px, pz]) => [px, sgn * pz]);
+    if (sgn < 0) outline.reverse();
+    add(root, `${name}_${side}`, plan(outline, top - foot), mat, [0, (foot + top) / 2, 0]);
+  });
+  return { clear: outer - beside, outer };
+}
+
+/**
+ * Rivet heads on a plate that faces up: `rows` of `{ tag, z, stations }`,
+ * a box of `size` (`[l, h, w]`) at each station, dropped onto `on` and
+ * half-sunk in the facet it lands on. `shellRivets` is the same rank round
+ * a drum; this one is for a slab's top. `<name>_<tag><i>`, one box shared.
+ */
+export function deckRivets(root, mat, { on, name = 'rivet', size, rows }) {
+  const head = box(...size);
+  for (const { tag, z, stations } of rows)
+    stations.forEach((x, i) => {
+      const { at, rot } = seat(root, on, [x, 0, z], { drop: true });
+      add(root, `${name}_${tag}${i}`, head, mat, at, rot);
+    });
+}
+
+/**
+ * The Lure's sounding fan, said the Consortium's way — "five chitin plates
+ * opened wide astern, two a side about a telson" (UNIT — Lure) as five
+ * steel boards racked side by side on one beam, and the part of the hull's
+ * job that stands clear of the pressure hull. A board is one box `w` wide
+ * and `t` thick at height `y`, from `root` aft to its own `aft`, on its own
+ * centreline `z`, so the plan is straight runs and square corners and the
+ * boards' unequal lengths step the fan's after edge. `boards` is
+ * `[{ name, z, aft, skin }]`, `skin` the board's plate among `skins`, so a
+ * pair wears one value. On each, in order:
+ *
+ * - `<name>_rib`, a bar `rib.w` by `rib.h` down its centreline from
+ *   `rib.from` to `rib.to` of its length, sunk `rib.sink` into its top, in
+ *   the lamp family's unlit finish: "each plate of the fan lit along its
+ *   rib" is the singing band and a model is built at rest
+ *   (docs/models-plan.md §3.2 rule 2);
+ * - `<name>_knuckle`, a hinge block `knuckle.l` by `knuckle.h` by
+ *   `knuckle.w` on its top, `knuckle.at` abaft the root;
+ * - `<name>_rivet_<k>`, square heads in a row along each long edge,
+ *   `rivets.inset` in from it, from `rivets.from` abaft the root at
+ *   `rivets.pitch`, half their height proud.
+ *
+ * `fan_beam` carries them: one box girder across the keel from
+ * `beam.x[0]` to `beam.x[1]`, `beam.h` deep, as wide as the fan, its top
+ * `beam.sink` inside the boards' undersides. Returns `outer`, the fan's
+ * half-width, and `clear`, how far that stands off `beside`: the half-beam
+ * of the hull's widest ring.
+ */
+export function soundingBoards(root, mats, opts) {
+  const { y, t, root: rootX, w, boards, rib, knuckle, rivets, beam, beside } = opts;
+  const top = y + t / 2;
+  let outer = 0;
+  boards.forEach(({ name, z, aft, skin = 0 }) => {
+    const len = rootX - aft;
+    outer = Math.max(outer, Math.abs(z) + w / 2);
+    add(root, name, box(len, t, w), mats.skins[skin], [(rootX + aft) / 2, y, z]);
+    const ribLen = (rib.to - rib.from) * len;
+    add(root, `${name}_rib`, box(ribLen, rib.h, rib.w), mats.rib, [
+      rootX - rib.from * len - ribLen / 2,
+      top + rib.h / 2 - (rib.sink ?? 0.05),
+      z,
+    ]);
+    add(root, `${name}_knuckle`, box(knuckle.l, knuckle.h, knuckle.w), mats.knuckle, [
+      rootX - knuckle.at,
+      top + knuckle.h / 2 - 0.05,
+      z,
+    ]);
+    const head = box(...rivets.size);
+    let k = 0;
+    for (let x = rootX - rivets.from; x > aft + rivets.inset; x -= rivets.pitch)
+      for (const sgn of [1, -1])
+        add(root, `${name}_rivet_${k++}`, head, mats.rivet, [x, top, z + sgn * (w / 2 - rivets.inset)]);
+  });
+  const [bAft, bFore] = beam.x;
+  add(root, 'fan_beam', box(bFore - bAft, beam.h, 2 * outer), mats.beam, [
+    (bAft + bFore) / 2,
+    y - t / 2 - beam.h / 2 + (beam.sink ?? 0.1),
+    0,
+  ]);
+  return { outer, clear: outer - beside };
+}
+
+/**
+ * Hydrophone jacks planted through a flank pad — the Acolyte's "hydrophone
+ * limbs walked out and planted" said the Consortium's way: a limb becomes
+ * a machine's part, here a jack-up rig's spud. `jacks` is `[name, [x, z]]`
+ * each, port at −z. On each, in order: `<name>_house`, a block `house`
+ * (`[l, h, w]`) standing on the pad's top at `top`, `sink` let into it;
+ * `<name>_collar`, a drum of `collar.r` and `collar.h` under the pad's
+ * foot at `under`, where the ram leaves it; `<name>_ram`, a drum of
+ * `ram.r` from inside the house down through the pad to the foot; and
+ * `<name>_foot`, the hydrophone, a drum of `foot.r` and `foot.h` lying
+ * face down with its underside at `foot.y`; and `<name>_line`, the
+ * hydraulic line, a box `line.size` (`[h, w]`) in section on the pad's
+ * top from the house's inboard face to `line.to` off the keel, inside the
+ * hull's skin. Refuses two jacks that answer
+ * each other across the keel, as `chargeCans` refuses two cells: the pads
+ * mirror and the jacks on them do not. The lamp on a house is the
+ * script's (`seatedLamps`). Returns the houses' top.
+ */
+export function plantedJacks(root, mats, opts) {
+  const { jacks, top, under, house: [hl, hh, hw], collar, ram, foot, line, sink = 0.1, cut: rule = METRE } = opts;
+  refuseMirror('plantedJacks', jacks.map(([name, [x, z]]) => [name, x, 0, z]));
+  const houseTop = top + hh - sink;
+  for (const [name, [x, z]] of jacks) {
+    add(root, `${name}_house`, box(hl, hh, hw), mats.house, [x, top + hh / 2 - sink, z]);
+    add(root, `${name}_collar`, cyl(collar.r, collar.r, collar.h, rule.round(collar.r)), mats.collar, [
+      x,
+      under - collar.h / 2 + sink,
+      z,
+    ]);
+    const head = top + hh / 2;
+    const heel = foot.y + foot.h / 2;
+    add(root, `${name}_ram`, cyl(ram.r, ram.r, head - heel, rule.round(ram.r)), mats.ram, [x, (head + heel) / 2, z]);
+    add(root, `${name}_foot`, cyl(foot.r, foot.r, foot.h, rule.round(foot.r)), mats.foot, [x, foot.y + foot.h / 2, z]);
+    const sgn = Math.sign(z);
+    const inboard = Math.abs(z) - hw / 2 + sink;
+    add(root, `${name}_line`, box(line.size[1], line.size[0], inboard - line.to), mats.line, [
+      x,
+      top + line.size[0] / 2 - sink,
+      (sgn * (inboard + line.to)) / 2,
+    ]);
+  }
+  return { top: houseTop };
+}
+
+/**
+ * Pressure hatches on a bay lock's top — the Verger's "four cohort bays …
+ * behind pressure hatches low on the flanks, one to a bay plate,
+ * alternating sides", on a lock that stands off the pressure hull.
+ * `hatches` is `[name, [x, z]]` each, port at −z, standing on the plate at
+ * `top`. On each, in order: `<name>_collar`, a frustum of plate `r` at its
+ * face and a tenth wider at its root, `sink` into the lock and `proud` of
+ * it; `<name>_door`, a disc of the lamp family's unlit finish 0.4 m thick
+ * on the collar's face — the block lights it only with the bays occupied,
+ * a later band, so it is cladding (docs/models-plan.md §3.2 rule 2);
+ * `<name>_rim`, a lit ring of `tube` section lying round the collar's
+ * face; `<name>_wheel`, the dogging wheel lying on the door, on
+ * `<name>_hub`; and `lugs` dog lugs round the collar's wall,
+ * `<name>_lug_<k>`. Refuses two hatches that answer each other across the
+ * keel: the locks mirror and the bays on them alternate.
+ */
+export function lockHatches(root, mats, opts) {
+  const { hatches, top, r, proud, sink, tube, wheel, hub, lugs = 4, lug = [0.6, 0.7, 0.9], cut: rule = METRE } = opts;
+  refuseMirror('lockHatches', hatches.map(([name, [x, z]]) => [name, x, 0, z]), 2 * r);
+  const doorR = r * 0.87;
+  const face = top + proud;
+  // The wheel's tube is a polygon of the rule's count with a vertex outward
+  // in the ring's plane, so its underside is t · cos(π/n) below its centre
+  // (`deckHatches`); it lies on the door's face by that.
+  const lift = wheel.t * Math.cos(Math.PI / rule.round(wheel.t));
+  for (const [name, [x, z]] of hatches) {
+    add(root, `${name}_collar`, cyl(r, r * 1.1, proud + sink, rule.round(r * 1.1)), mats.collar, [x, top + (proud - sink) / 2, z]);
+    add(root, `${name}_door`, cyl(doorR, doorR, 0.4, rule.round(doorR)), mats.door, [x, face + 0.2, z]);
+    const ring = torus(r, tube, rule.round(tube), rule.round(r + tube)).rotateX(Math.PI / 2);
+    add(root, `${name}_rim`, ring, mats.rim, [x, face, z]);
+    const spokes = torus(wheel.R, wheel.t, rule.round(wheel.t), rule.round(wheel.R + wheel.t)).rotateX(Math.PI / 2);
+    add(root, `${name}_wheel`, spokes, mats.wheel, [x, face + 0.4 + lift, z]);
+    add(root, `${name}_hub`, cyl(hub.r, hub.r, hub.h, rule.round(hub.r)), mats.hub, [x, face + 0.4 + hub.h / 2 - 0.1, z]);
+    for (let k = 0; k < lugs; k++) {
+      const a = (Math.PI * (2 * k + 1)) / lugs;
+      const [lx, , lz] = polar(a, r + 0.05);
+      add(root, `${name}_lug_${k}`, box(...lug), mats.lug, [x + lx, face - lug[1], z + lz], [0, -a, 0]);
+    }
+  }
 }
 
 export { THREE };

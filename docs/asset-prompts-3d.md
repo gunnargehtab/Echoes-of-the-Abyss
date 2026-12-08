@@ -944,12 +944,12 @@ on hulls, since an Order hull is sections almost through. The Order's pass leave
 Sentinel Turret's two pods' caps, a capsule's meridian at 5.1 m, where the rule's share of a
 half turn is five and a capsule draws an even count; the Bastion's press (#960) re-cut its
 twelve port lights from four by three to six by two, the orbs the rule asks at the 2.3 m
-their pressed meridians draw, and they read on it. The Consortium's pass left none; since
-it the navy reads seven of its 1,588 off the rule, all on the Thurible built after it
-(#1440): its seven cells' wells, eight a turn at 2.25 m where the rule reads six, since a
-well takes its collar's count as a cap takes its can's (`thurible-bathyarch.mjs`, FACETS).
-`node tools/hull-models/facets.mjs bathyarch --parts` names those seven and no other ring,
-and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
+their pressed meridians draw, and they read on it. The Consortium's pass left none. The
+Thurible built after it (#1440) put seven back, its seven cells' wells, eight a turn at
+2.25 m where the rule reads six, since a well took its collar's count as a cap took its
+can's. #2029 redrew that hull with collars 4 m across, which the rule cuts six, so
+`node tools/hull-models/facets.mjs bathyarch` reads none of the navy's 1,492 rings off the
+rule, and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
 Commune paragraph; the measure reads four of 1,547, every one a pressed tube, and
@@ -1105,6 +1105,13 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   plant" in the law's sense and its hold trunk the low citadel, on a box hull whose crown
   flat is 9.2 m of a 23 m beam. The Chorister's stub wing may be square-cornered as the
   Corvette's sponson is, since the two plans overlap 0.59, under the 0.85 between kinds.
+  And four on the last four hulls. The Thurible's head shield is a square-ended charge bank on
+  each bow shoulder, 4.15 m clear, and its taper three square steps; its plan overlaps the
+  Corvette's 0.77. The Lure's fan is five parallel boards on one beam at the stern, where the
+  Cruiser carries its tunnels; the two overlap 0.79. The Acolyte keeps six jacks and six
+  lamps, since the block's fore pair and its light on every other knee are the Directorate's
+  rule. The Verger's four cohort bays are flank locks 4.15 m clear with their hatches facing
+  up, alternating sides, where the block sets them into the belly.
 - **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
   than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
   whip the tail of a leaf that glides.
@@ -1408,8 +1415,17 @@ the keel and the one ducted drive, composed with its own FACTION block, with the
 low and cold. Since #1582 the hull is the Directorate's alone, and those variants are dormant
 ([models-plan.md](models-plan.md) §3.4). #2027 redrew the block and the Directorate's model
 to [factions.md](factions.md)'s silhouette law — the antennae, the waists between the bay
-plates and the limb rank are that navy's rule — and the three variants keep the plan they
-were given.
+plates and the limb rank are that navy's rule. #2029 redrew the Consortium's to its own: one
+black pressure hull 19 m across with a sail, the head plate and the four bay plates as five
+sheaths of plate round it, the ribs as four ring frames, the dome on the head plate with its
+lit boss, and a stern cone drawn down to the one duct. The four bays are four locks, a pair
+forward of amidships and a pair abaft it, each 18 m long, low on the flank and 4.15 m clear of
+the frame that passes it, with one hatch on its top: a collar, a dark door and a lit rim. The
+locks mirror and the hatches on them alternate sides by station, since one lock a side
+amidships is the Corvette's sponson station and four locks on alternate sides bend the outline.
+The ballast tanks lie under the hull either side of a ribbed keel. It builds no antennae, comb
+or limbs (`tools/hull-models/hulls/verger-bathyarch.mjs`). The Knights' Verger keeps the plan
+it was given.
 
 ```text
 UNIT — Antiphon (pair with Hadron Knights): the Order's way of arriving, 110 m
@@ -1499,7 +1515,18 @@ and the block's then six limbs as one pair of round listening pads on petioles, 
 photophore on each petiole's knee. The block and the Directorate's model were redrawn to
 that law in #2066 — the hips paired across the keel, the fore pair planted ahead of the
 head as the fork, the great ear, the waists and the light on every other knee are that
-navy's rule — and the three variants keep the plans they were given.
+navy's rule. #2029 redrew the Consortium's to its own: one black pressure hull 15 m across on
+a 58 m length, which is the squat, with a sail, the three tergites as three sheaths of plate
+round it and the dome sunk in the middle one, its rim 0.45 m under the crown plate and its cap
+0.9 m over it. The array is four jack pads, one on each flank
+fore and aft, each 13.5 m long and 4.15 m clear of the sheaths it lies beside, with six
+hydrophone jacks planted through them: a house on the pad's top, a ram down through it and a
+hydrophone drum face down 2.2 m under the hull's belly. A side's three jacks stand two on one
+pad and one on the other, opposite ways port and starboard, since three in a rank each 4 m
+clear is the Directorate's limb rule. It keeps the six jacks and six lamps its file carried
+from the block as it read before #2066, one lamp on each jack's house, and builds no fork, no
+great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). The Knights'
+Acolyte keeps the plan it was given.
 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,
@@ -1619,8 +1646,16 @@ are what the Commune's third rule refuses. Its photophores are a row down each f
 shield, five to port and four to starboard, every one inside the outline from above and from the
 conn view at its home pitch; under 55° cups and lids, and lower still the lamps, stand outside it
 (`tools/hull-models/hulls/thurible-pelagia.mjs` lists every departure and what stands outside at
-which pitch). The other two
-variants keep the shield over the tail.
+which pitch). #2029 redrew the Consortium's to its own: one black pressure hull 16 m across with
+a sail, the head shield as a charge bank on each bow shoulder, its leading corner chamfered back
+to the hull's flank, 4.15 m clear of the frame that passes its trailing edge, the widest ring it
+lies beside. The rack is seven cells on the two banks, four to starboard and three to port, each
+a six-plate collar with a dark well and a lid standing 77° open. The five shell plates are five
+ring frames down the after body, and the taper is three square steps, bank, saddle tank and bare
+drum, drawn down to a 9 m stern cone whose screw hub runs out to a point for the telson spike.
+It keeps the one spine-gun, to port, and the ribbed pressure keel, and builds no claws, eyes,
+spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). The Knights' Thurible keeps
+the shield over the tail.
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
@@ -1778,7 +1813,20 @@ and the plectrum grown as one hooked thorn on the crown abaft the dome, rooted t
 keel line and bent over the file, with no joint and no knee outboard of the shell, since the law
 has the Commune grow a plan's limbs as fins and the fan is this hull's
 (`tools/hull-models/hulls/lure-pelagia.mjs` lists every departure from the block with its
-figure). The other two variants keep the rostrum and the fan as they were given.
+figure). #2029 redrew the Consortium's to its own: one black pressure hull 18 m across with a
+sail, the three tergites as three sheaths of oxide plate round its forward body and the
+abdomen's four plates as four ring frames down its after body. The fan is five flat boards
+racked side by side on one beam across the stern cone, the telson on the keel line and two a
+side, 27 m across and 4.05 m clear of the widest ring on the hull, a frame; they lie parallel,
+square to the beam, and step in length. The model it replaced splayed five vanes from one joint
+and read a fill of 0.53 under the Consortium's floor of 0.65, with one notch 73 % deep
+(`tools/hull-models/plans.mjs`); boards racked on a beam are that navy's straight runs and
+square corners. The screw turns under the boards. It keeps the rostrum as a ram, the ribbed keel, the file as a toothed
+rack on the after body's crown, the bladder as a black dome on a grey plate, and the plectrum
+as one girder crane on the port flank, its knee 2.4 m outboard of the drum, the hull's one
+part with no partner. It builds no antennae, eyes, limbs or spines
+(`tools/hull-models/hulls/lure-bathyarch.mjs`). The Knights' Lure keeps the rostrum and the
+fan as they were given.
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun

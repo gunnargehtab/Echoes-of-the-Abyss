@@ -133,8 +133,9 @@
  * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
  * 0.94, fill 0.64, no waist. The nearest plans are the Sower's and the
  * Harvester's, both its own navy's and hulls a player fields. The nearest
- * of another navy's is the Consortium's Bulwark, then its dormant Thurible
- * and its Derrick, where the Bulwark was the nearest of all.
+ * of another navy's is the Consortium's Bulwark, then its Derrick and its
+ * Tender (its dormant Thurible stood second until #2029 redrew it), where
+ * the Bulwark was the nearest of all.
  * `node tools/hull-models/plans.mjs bower` reads the nearest plan live.
  *
  * THE 2D STUDY, read against the live roster before a part was built

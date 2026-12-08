@@ -144,8 +144,10 @@
  * x = +22.5 to the bow; four limbs a side, the array's arm 15.75 m clear
  * either side and the three folded limbs, from the stern, 5.71, 5.81 and
  * 4.67 m to port and 5.62, 5.81 and 4.74 m to starboard; nearest plan
- * the Directorate's Chorister, then the Acolyte; the same command reads
- * the nearest plan live. What the measure asks of the shape, which a later edit can
+ * the Directorate's Chorister, then the Acolyte, and since #2029 redrew
+ * it the Consortium's Thurible stands between them, the first plan of
+ * another navy; the same command reads the nearest plan live. What the
+ * measure asks of the shape, which a later edit can
  * break without any part looking wrong:
  *
  * - **A part 1.8 m across or more (3 % of the length) is read as body.**
