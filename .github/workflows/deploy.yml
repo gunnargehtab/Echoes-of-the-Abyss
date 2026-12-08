@@ -4,8 +4,9 @@
 # The shape is deploy/compose.playtest.yml's: the two images from
 # docker-compose.yml behind Caddy, which terminates TLS on 443 for the page and
 # on 3000 for the game server. The images are built on the runner and loaded
-# over SSH, so the host needs Docker and nothing else: no clone of this private
-# repository, no registry credential, and no Vite build on a small machine.
+# over SSH, so the host needs Docker, deploy/echoes-deploy.sh and the three files
+# it starts, and nothing else: no clone of this private repository, no registry
+# credential, and no Vite build on a small machine.
 #
 # Deploying is **opt-in and off by default**, for the reason pages.yml gives: the
 # repository is private, and a hosted build shows the game to anyone holding the
@@ -25,6 +26,11 @@
 #   Secrets    PLAYTEST_SSH_KEY      a private key that user accepts, bound to
 #                                    deploy/echoes-deploy.sh as its forced
 #                                    command (that file's header says how)
+#
+# The host's compose files are root's, installed by a person from `main`, and
+# the key cannot ship them (TM-008, docs/threat-model.md). A run whose `main`
+# changed one of them fails before it loads anything, naming the file to install
+# again.
 #
 # Switched off, the workflow is green and builds nothing. Switched on with a
 # piece missing, it is red and names the piece: a deploy that skips quietly
@@ -167,16 +173,22 @@ jobs:
       # Each ssh line names one of the three verbs deploy/echoes-deploy.sh
       # runs, the key's forced command on the host (TM-008, docs/threat-model.md).
       # The key runs nothing else, so a host without that rule installed fails
-      # here, with "command not found".
-      - name: Ship the images and the compose files
+      # at the first, with "command not found".
+      - name: The host's compose files are main's
         run: |
-          docker save echoes-backend:playtest echoes-frontend:playtest | gzip | ssh playtest load
-          tar -c docker-compose.yml deploy/compose.playtest.yml deploy/Caddyfile | ssh playtest files
+          ssh playtest sums > host.sums
+          if ! sha256sum --check --quiet host.sums; then
+            echo "::error::The host's copy of a file above differs from main's. Install it again as root (deploy/echoes-deploy.sh header)."
+            exit 1
+          fi
+
+      - name: Ship the images
+        run: docker save echoes-backend:playtest echoes-frontend:playtest | gzip | ssh playtest load
 
       - name: Start them
         run: |
           # Expanded on the runner on purpose: the host has no ECHOES_DOMAIN or
-          # ECHOES_BUILD until the script writes them into its .env.
+          # ECHOES_BUILD until the script writes them into its env file.
           # shellcheck disable=SC2029
           ssh playtest up "$ECHOES_DOMAIN" "$ECHOES_BUILD"
 

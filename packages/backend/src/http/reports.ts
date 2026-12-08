@@ -6,10 +6,10 @@
  * third-party request, no new account. The cost is that the route is public and
  * anonymous, so everything here is a bound on what one stranger can write into
  * the owner's log. A report is size-capped before it is parsed, rate-limited per
- * address and across every address before that, and read field by field: a key the shape below does not
- * name is never logged, so a report cannot smuggle anything into a line. The
- * origin lock covers it too: `guardOrigins` (cors.ts) refuses a foreign page's
- * POST before this route sees it.
+ * address and across every address before that, and read field by field: a key
+ * the shape below does not name is never logged, so a report cannot smuggle
+ * anything into a line. The origin lock covers it too: `guardOrigins` (cors.ts)
+ * refuses a foreign page's POST before this route sees it.
  *
  * Separate from index.ts so the shape and the limiter can be tested without
  * binding a port; `reportsLive.test.ts` holds the route itself.

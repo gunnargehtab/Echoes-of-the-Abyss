@@ -228,9 +228,10 @@ ECHOES_BUILD=$(git rev-parse --short HEAD) \
 - **The host needs** Docker with Compose 2.24 or newer (for `!reset`), a DNS
   record pointing the name at it, and ports 80, 443 and 3000 open.
 - **The deploy key runs one script.** `deploy/echoes-deploy.sh` is its forced
-  command, and takes three verbs: `load`, `files` and `up`. Its header says how
-  to install it; the deploy fails with "command not found" until it is
-  (TM-008).
+  command: it loads the two images and starts them, and runs nothing else. The
+  three files it starts are root's, installed by a person, so a change to one on
+  `main` fails the next deploy until it is installed again. The script's header
+  says how to install both (TM-008).
 
 `.github/workflows/deploy.yml` updates it after every green CI run on `main`. It
 builds both images on the runner, loads them on the host over SSH, and starts

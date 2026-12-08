@@ -3,33 +3,43 @@
 # TM-008). `.github/workflows/deploy.yml` sends one of three verbs over SSH, and
 # this script does that verb's work itself; it never hands the request to a shell.
 #
+#   sums                   print the sha256 of the three files below, read-only
 #   load                   a gzipped `docker save` on stdin -> `docker load`
-#   files                  a tar of the three files below on stdin -> ~/echoes
-#   up <domain> <build>    write ~/echoes/.env, `compose up`, prune old images
+#   up <domain> <build>    write the env file, `compose up`, prune old images
 #
 # Why a forced command: the deploy user must run docker, and a docker user is
-# root-equivalent (`docker run -v /:/host`). With this in place a stolen key can
-# no longer open a shell or run docker as it likes. What it can still do is ship
-# a compose file of its own through `files`, so the containers' privileges stay
-# root's to bound on the host: rootless Docker or `userns-remap` closes that,
-# which is the owner's (#1575).
+# root-equivalent (`docker run -v /:/host`). With this in place the key can load
+# the two playtest images and start them, and nothing else. The compose files
+# that say what those containers may do are root's, installed by a person: the
+# key cannot ship them, so a stolen key or a hostile `main` gets a container the
+# owner's compose file bounds, not the host.
 #
-# Installing it is the owner's, once, as root:
+# The cost is that a change on `main` to any of the three files needs a person
+# to install it again. `sums` is how deploy.yml notices: it compares the host's
+# copies with its own and fails, naming the file, before it loads anything.
+#
+# Installing it is the owner's, as root, from a checkout of `main` (#1575):
 #
 #   install -o root -g root -m 755 deploy/echoes-deploy.sh /usr/local/bin/echoes-deploy
+#   install -o root -g root -m 644 -D -t /opt/echoes docker-compose.yml
+#   install -o root -g root -m 644 -D -t /opt/echoes/deploy \
+#     deploy/compose.playtest.yml deploy/Caddyfile
 #
 # and prefix the deploy key's line in the deploy user's ~/.ssh/authorized_keys:
 #
 #   restrict,command="/usr/local/bin/echoes-deploy" ssh-ed25519 AAAA... playtest-deploy
 #
-# Root-owned, so the deploy user cannot rewrite the rule it runs under; `restrict`
-# drops forwarding and the pty. sshd puts what the client asked for in
-# SSH_ORIGINAL_COMMAND and runs this instead. deploy/test/echoes-deploy.test.mjs
-# holds the verbs, and that deploy.yml sends no others.
+# Root-owned, so the deploy user cannot rewrite the rule it runs under or the
+# files it starts; `restrict` drops forwarding and the pty. sshd puts what the
+# client asked for in SSH_ORIGINAL_COMMAND and runs this instead.
+# deploy/test/echoes-deploy.test.mjs holds the verbs, and that deploy.yml sends
+# no others.
 set -euo pipefail
 
-# ECHOES_DEPLOY_ROOT is for the test; on the host the directory is fixed.
-ROOT="${ECHOES_DEPLOY_ROOT:-$HOME/echoes}"
+# Both overridable for the test only; on the host they are fixed.
+ROOT="${ECHOES_DEPLOY_ROOT:-/opt/echoes}"
+# The deploy user's own: the one file `up` writes, outside the root-owned tree.
+ENV_FILE="${ECHOES_DEPLOY_ENV:-$HOME/echoes.env}"
 FILES=(docker-compose.yml deploy/compose.playtest.yml deploy/Caddyfile)
 # The two images deploy.yml builds. Caddy is pulled by digest, never loaded.
 IMAGES=(echoes-backend:playtest echoes-frontend:playtest)
@@ -44,6 +54,12 @@ read -r -a argv <<<"${SSH_ORIGINAL_COMMAND:-}"
 verb="${argv[0]:-}"
 
 case "$verb" in
+  sums)
+    [ "${#argv[@]}" -eq 1 ] || refuse "sums takes no arguments"
+    cd "$ROOT"
+    sha256sum -- "${FILES[@]}"
+    ;;
+
   load)
     [ "${#argv[@]}" -eq 1 ] || refuse "load takes no arguments"
     loaded="$(gunzip | docker load)"
@@ -68,25 +84,6 @@ case "$verb" in
     [ "$stray" = 0 ] || exit 2
     ;;
 
-  files)
-    [ "${#argv[@]}" -eq 1 ] || refuse "files takes no arguments"
-    mkdir -p "$ROOT/deploy"
-    stage="$(mktemp -d "$ROOT/.files.XXXXXX")"
-    trap 'rm -rf "$stage"' EXIT
-    # Only the members named, into a fresh directory: a stray path in the
-    # archive is never extracted, and nothing already on disk is followed.
-    tar -x -C "$stage" --no-same-owner --no-same-permissions -- "${FILES[@]}" ||
-      refuse "the archive must hold ${FILES[*]}"
-    for file in "${FILES[@]}"; do
-      if [ -L "$stage/$file" ] || [ ! -f "$stage/$file" ]; then
-        refuse "$file is not a regular file"
-      fi
-    done
-    # `install` unlinks the old file first, so a link left at the target is
-    # replaced rather than written through.
-    for file in "${FILES[@]}"; do install -m 644 "$stage/$file" "$ROOT/$file"; done
-    ;;
-
   up)
     [ "${#argv[@]}" -eq 3 ] || refuse "up takes a host name and a build"
     domain="${argv[1]}"
@@ -96,14 +93,15 @@ case "$verb" in
       refuse "[$domain] is not a host name"
     # A short commit sha (deploy.yml, "Name the build").
     [[ "$build" =~ ^[0-9a-f]{7,40}$ ]] || refuse "[$build] is not a commit sha"
+    printf 'ECHOES_DOMAIN=%s\nECHOES_BUILD=%s\n' "$domain" "$build" >"$ENV_FILE"
     cd "$ROOT"
-    printf 'ECHOES_DOMAIN=%s\nECHOES_BUILD=%s\n' "$domain" "$build" >.env
-    docker compose -f docker-compose.yml -f deploy/compose.playtest.yml \
+    docker compose --env-file "$ENV_FILE" \
+      -f docker-compose.yml -f deploy/compose.playtest.yml \
       up -d --no-build --remove-orphans
     docker image prune -f
     ;;
 
   *)
-    refuse "refused [${SSH_ORIGINAL_COMMAND:-}]: this key runs load, files or up only"
+    refuse "refused [${SSH_ORIGINAL_COMMAND:-}]: this key runs sums, load or up only"
     ;;
 esac
