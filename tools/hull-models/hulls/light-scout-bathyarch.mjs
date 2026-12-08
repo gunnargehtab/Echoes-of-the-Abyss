@@ -85,7 +85,7 @@
  * notch of 29 %, the hull between the tanks and the stern planes, which
  * the Consortium's band does not count; no forked reach; nearest plan the
  * Consortium's Verger, its nearest kin; the Corvette its nearest size
- * class. The command reads those overlaps live.
+ * class. The command reads the nearest plan live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

@@ -73,7 +73,7 @@
  *   Directorate's are at the same six x, 9.2 to 12.8 out; the feet at
  *   (+17.9, 13.2), (−2, 16.6), (−17.9, 13.6) and (+14.9, −13.2),
  *   (+1, −16.6), (−20.9, −13.6), their pads reaching ±17.9: the plan is
- *   35.8 m broad against the Directorate's 35. `plantedLegs` refuses a
+ *   35.8 m broad, a little broader than the Directorate's. `plantedLegs` refuses a
  *   mirrored pair, as the Directorate's `plantedLimbs` does.
  * - **The knee is the lit joint.** The one joint that stands clear of the
  *   shell with a face up: a 0.9 m square plate of `amber_lamp` on each
@@ -133,7 +133,7 @@
  *   (the blocks are 5.6 and 5 m square), an end taper and no waist. The
  *   segments read by the steps and by the colour, grey between black,
  *   where the Directorate's pinch at their seams. Keel to dome crown
- *   is 10.2 m against the Directorate's 9.8. The bow and stern blocks are
+ *   is 10.2 m, a little taller than the Directorate's. The bow and stern blocks are
  *   short square blocks, 3 and 2.4 m, so the carbody reads as capped
  *   drums and not a tube.
  * - **No dorsal spines, and no deck walk.** The spines are the

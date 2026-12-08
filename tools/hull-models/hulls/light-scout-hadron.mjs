@@ -42,8 +42,7 @@
  *   the bar's trailing edge, 3.13 m at its leading one), so each end
  *   stands 10.4 m clear of the blade, 6.4 m of that at the full 4.40 m.
  * - Neither of the other two carries it. The Corvette's pylons are raked
- *   and end on its tines; the Cruiser's spokes run under
- *   and end on its ring.
+ *   and end on its tines; the Cruiser's spokes end on its ring.
  *
  * WHAT IT IS, from the bow:
  *
@@ -80,7 +79,7 @@
  * the baked map on 8 December 2026: mirror 0.99; fill 0.20; no waist; no
  * forked reach; nearest plan the Lance, its nearest kin; nearest size
  * class the Cruiser, then the Corvette; the nearest of another navy's is
- * the Directorate's Cruiser. The command reads each overlap live.
+ * the Directorate's Cruiser. The command reads the nearest plan live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

@@ -135,14 +135,14 @@
  * Harvester's, both its own navy's and hulls a player fields. The nearest
  * of another navy's is the Consortium's Bulwark, then its dormant Thurible
  * and its Derrick, where the Bulwark was the nearest of all.
- * `node tools/hull-models/plans.mjs bower` reads the overlaps live.
+ * `node tools/hull-models/plans.mjs bower` reads the nearest plan live.
  *
  * THE 2D STUDY, read against the live roster before a part was built
  * (Sower, then the nearest of another navy's):
  *
  * - Ten graded lobes on a bed carried to the fluke with no stock read
- *   nearest the Bulwark. These eleven on a bed 16 m across at the fluke
- *   read nearest the Derrick. Sessile lobes do not move the plan off the
+ *   the Bulwark over the Sower. These eleven on a bed 16 m across at the
+ *   fluke read the Derrick over the Sower. Sessile lobes do not move the plan off the
  *   yard hulls however they are graded; the filled stern does that.
  * - These eleven, the bed drawn down to a stock 12 m across from
  *   x = −32, read the Sower barely over the Derrick. Drawn to 10 m across

@@ -37,7 +37,7 @@
  * built to the block as it then stood, "a rostrum forward and a fan
  * astern": three great tergites, a neck of four small plates and a fan of
  * broad paddles, which the law's measure read as one waist in band and one
- * of 65 %, no reach and three limbs a side, 0.89 like the Commune's Lure.
+ * of 65 %, no reach and three limbs a side, over the band like the Commune's Lure.
  * The block was amended to the law first and this file answers the amended
  * block; every number below is a shape decision, and "WHAT THE BLOCK DID
  * NOT SAY" lists them.
@@ -145,7 +145,7 @@
  * nearest), and the first plan of another navy the Consortium's Gantry.
  * The Commune's Lure, which this file's model used to match closely,
  * reads far under the band. `node tools/hull-models/plans.mjs lure` reads
- * the overlaps live. Five things the measure asks of the shape,
+ * the nearest plan live. Five things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **The fan stays astern of x = −35.** The waists are read over the

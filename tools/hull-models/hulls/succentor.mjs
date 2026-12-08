@@ -162,7 +162,7 @@
  * (11.7), the map forked from x = +49.1 to +64.1; five limbs a side
  * standing 7.0 to 7.5 m clear; nearest plan the Treble, then the Verger,
  * and the first plan of another navy the Consortium's Harvester. The
- * command reads each overlap live. Six things the measure asks of the shape,
+ * command reads the nearest plan live. Six things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *
  * - **A part 3.9 m thick or more (3 % of the length) is read as body.**
@@ -193,9 +193,9 @@
  *   1 (`contacts.mjs`), and no ridge crosses a berth. At 13.5 m every
  *   berth stands on deck plates alone.
  * - **The nearest plan is a Directorate hull**, the Treble, ahead of the
- *   Consortium's Harvester, with the Verger close behind it. The Verger's
- *   nearest is this hull, then the Treble, and then the Consortium's
- *   Harvester: a lead that rests on this plan and the Treble's.
+ *   first plan of another navy, with the Verger close behind it. The
+ *   Verger's nearest is this hull, then the Treble, and its first plan of
+ *   another navy the Consortium's Harvester: a lead that rests on this plan and the Treble's.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -335,8 +335,8 @@ const cut = directorate.cut();
 /**
  * The tail, stern first: `[x, half-length, half-height, half-beam]`, the
  * scales the orbs are drawn at. Two plates growing toward the deck, 0.43
- * to 0.44 as tall as they are wide — a little rounder than the Dredge's
- * 0.4, because a tail is a pressure body — each with the Dredge's ridge
+ * to 0.44 as tall as they are wide — a little rounder than the Dredge's,
+ * because a tail is a pressure body — each with the Dredge's ridge
  * and a spine.
  */
 const TAIL = [

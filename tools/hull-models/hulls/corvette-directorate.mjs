@@ -89,7 +89,7 @@
  * fifth join is shallower than the tenth of the widest beam the measure
  * counts from); forked reach 12 % of the length; four limbs a side
  * standing 6.5 to 7.1 m clear; nearest plan the Directorate Cruiser, then
- * the Light Scout; the command reads those overlaps live. Three things the measure asks of the
+ * the Light Scout; the command reads the nearest plan live. Three things the measure asks of the
  * shape, which a later edit can break without any part looking wrong:
  *
  * - A limb or a claw's arm 2.4 m thick or more (3 % of the length) is read
@@ -117,8 +117,8 @@
  *   larger than its starboard; the larger claw stays on that side.
  * - **Six plates, the widest second.** The export had five plates and
  *   four tail plates; six orbs give five joins, four of them in the middle
- *   of the length. The beam is 14.7 m, 18 % of the length, where the
- *   Chorister's is about 30 %: the line hull is the slimmer.
+ *   of the length. The beam is 14.7 m, 18 % of the length, well under the
+ *   Chorister's share: the line hull is the slimmer.
  * - **The lip is the Dredge's ridge, moved.** `tergites` draws a `'ridge'`
  *   at 0.75 of the half-length aft and 0.92 of the beam, which fills the
  *   waist in plan. Here it is at 0.62, where the plates cross, and 0.74 of

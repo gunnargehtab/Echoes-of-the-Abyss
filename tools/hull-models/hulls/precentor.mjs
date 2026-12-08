@@ -145,7 +145,7 @@
  * either side and the three folded limbs, from the stern, 5.71, 5.81 and
  * 4.67 m to port and 5.62, 5.81 and 4.74 m to starboard; nearest plan
  * the Directorate's Chorister, then the Acolyte; the same command reads
- * the overlaps live. What the measure asks of the shape, which a later edit can
+ * the nearest plan live. What the measure asks of the shape, which a later edit can
  * break without any part looking wrong:
  *
  * - **A part 1.8 m across or more (3 % of the length) is read as body.**

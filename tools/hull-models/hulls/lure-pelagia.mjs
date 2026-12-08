@@ -237,7 +237,7 @@
  * asked; then the Consortium's Verger, since #2032 redrew the Knights'
  * Cruiser. The Directorate's Lure, the hull this block pairs with, and
  * the Glider, the first build's nearest, read further off. The command
- * reads each overlap live. What the measure asks of the shape is in
+ * reads the nearest plan live. What the measure asks of the shape is in
  * pelagia.mjs, over the builders: a stalk under 3.0 m here (3 % of the
  * length), and the four read 1.99, 2.00, 1.95 and 1.95 m square to their
  * own run.

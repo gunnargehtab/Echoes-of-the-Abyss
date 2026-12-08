@@ -130,7 +130,7 @@
  * rises from the stern to x = +3 and only falls from there to the bow:
  * no station of 200 reverses by a centimetre. The nearest of another
  * navy's is the Knights' Harvester, well under the Verger; the same
- * command reads the overlaps live. What the measure asks of the shape is in pelagia.mjs, over the
+ * command reads the nearest plan live. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.5 m here (3 % of the length).
  *
  * THE DRIFTER'S FIELDED SIBLING. The Verger's is a dormant variant,
@@ -164,21 +164,19 @@
  * and read against the live roster before a part was built, twice. The
  * first plan was a seed pointed at both ends with its fins rooted at
  * x = −8: it predicted mirror 0.904, and its bake read 0.926, with the
- * Verger, the Drifter and the Directorate's Chorister nearest in that
- * order. The review of that build asked for one more difference from the
+ * Verger nearest and the Drifter next. The review of that build asked for one more difference from the
  * Drifter in the outline, one that belongs to the cohort's role, and the
  * second study read 47 variants of three kinds against the roster as it
  * then stood: round-ended paddles for fins, a broader body, and a bluff
  * bow. A body 16 m across or broader took the Drifter's overlap under the
- * Consortium Cruiser's, the order this hull must keep for the Drifter's
- * nearest fielded plan to stay in its own navy. Paddles alone held every
+ * floor this hull keeps over the Consortium Cruiser's. Paddles alone held every
  * band, and with a bluff bow as well cut the Drifter's overlap further,
  * so one of the two could be had; the bow is the body's own end and the
  * one that says slow. The plan taken is the first plan with its knots
  * from x = +11 forward fuller and its fins' root a metre forward, at
  * x = −7, which holds the Drifter. It predicted mirror 0.930 and the bake
- * reads 0.922, with the Verger, the Drifter and the Knights' Harvester
- * nearest in that order. No other row of the roster moved a band or a
+ * reads 0.922, with the Verger nearest, then the Drifter, and the nearest
+ * of another navy's the Knights' Harvester. No other row of the roster moved a band or a
  * nearest plan for it.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:

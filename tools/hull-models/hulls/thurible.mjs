@@ -29,7 +29,7 @@
  * pilot, #2026). The model before it was built to the block as it then
  * stood, "a shield over a tail": two great plates over four small ones,
  * which the law's measure read as no waist, no reach and two limbs to
- * port, 0.93 like the Commune's Thurible. The block was amended to the law
+ * port, over the band like the Commune's Thurible. The block was amended to the law
  * first and this file answers the amended block; every number below is a
  * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. The
  * horseshoe crab is the plan's *shape* — a shield, a tail, a spike — and
@@ -135,7 +135,7 @@
  * Verger, with the Corvette far under; the first plan of another navy
  * the Consortium's Caisson. The Commune's Thurible, which this file's
  * model used to match closely, reads far under the band.
- * `node tools/hull-models/plans.mjs thurible` reads the overlaps live.
+ * `node tools/hull-models/plans.mjs thurible` reads the nearest plan live.
  * Four things the measure asks of the
  * shape, which a later edit can break without any part looking wrong:
  *

@@ -183,7 +183,7 @@
  * clear, the four legs and the boom to starboard 8.3 to 12.65 m; nearest
  * plan the Succentor, then the Verger, the Treble, the Thurible and the
  * Directorate Harvester, and the first plan of another navy the
- * Consortium's Furnace; the command reads those overlaps live. The
+ * Consortium's Furnace; the command reads the nearest plan live. The
  * Treble's nearest was this hull and is the Succentor. Six things the
  * measure asks of the shape, which a later edit can break without any
  * part looking wrong:

@@ -138,7 +138,7 @@
  * forked reach; one part a side standing 4 m clear, 19.0 m to port and
  * 19.0 m to starboard; nearest plan the Commune's Cruiser, its nearest
  * kin, then the Chorister, the Thurible and the Abyssal Submersible. The
- * command reads those overlaps live. The measure counts waists over the middle
+ * command reads the nearest plan live. The measure counts waists over the middle
  * 70 % of the length. Sliced by hand over all of it, rays down on the
  * body every 0.25 m, the beam only rises from the stern to x = +6 and
  * only falls from there to the bow: no station of 232 reverses by a

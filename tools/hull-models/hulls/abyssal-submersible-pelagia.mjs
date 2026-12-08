@@ -93,7 +93,7 @@
  * and the Sower. The nearest of another navy's is the Knights' Thurible, a
  * dormant variant; the nearest a player fields was the Directorate's
  * Harvester until #2027 redrew it, and is the Consortium's Caisson. The
- * measure reads the overlaps live: `node tools/hull-models/plans.mjs
+ * measure reads the nearest plan live: `node tools/hull-models/plans.mjs
  * abyssal-submersible-pelagia`.
  *
  * It shares the Cruiser's skeleton, and says so: one body pointed at both

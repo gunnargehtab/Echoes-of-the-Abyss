@@ -352,7 +352,7 @@
  * the Cruiser and the Sower. The nearest of another navy's is the
  * Consortium's Thurible, then the Knights', under the Submersible by more
  * than the 0.03 asked. The Directorate's Thurible, the hull this block
- * pairs with, reads further off. The command reads each overlap live.
+ * pairs with, reads further off. The command reads the nearest plan live.
  * What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 3.15 m here, and the two petioles read 2.46 m
  * square to their own run.

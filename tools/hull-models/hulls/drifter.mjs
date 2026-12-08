@@ -88,7 +88,7 @@
  * map on 3 December 2026: mirror 0.94; no waist; no forked reach; one part
  * a side standing 4 m clear, 10.9 m to port and 12.3 m to starboard;
  * nearest plan the Commune's Verger, its nearest kin, under the 0.85 at
- * which two kinds read as one; the same command reads the overlaps live.
+ * which two kinds read as one; the same command reads the nearest plan live.
  * What the measure asks of the
  * shape is in pelagia.mjs, over the builders: a stalk under 1.86 m here (3 % of
  * the length), and a fluke rooted in the last 15 % of the length, where

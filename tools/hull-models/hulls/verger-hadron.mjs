@@ -67,8 +67,8 @@
  *   the bow back and dark astern (every Order block): the rims are the
  *   hull's flank light and they are its forward half's. "Low on the
  *   flanks": the collar's centre is 0.5 m under the axis on a flank 5.2 m
- *   tall there, its foot 0.2 m over the chine — the Directorate's is 2 m
- *   under on a hull 26 m tall, the same two fifths up from the keel.
+ *   tall there, its foot 0.2 m over the chine — the same two fifths up
+ *   from the keel as the Directorate's.
  * - **Three pressure ribs** (`pressureRibs`): square alloy hoops hugging
  *   the blade at x −6, 9 and 23 — one abaft the after pair, one between
  *   the pairs, one ahead of the forward pair — so the bays read as held

@@ -84,7 +84,7 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette-bathyarch` read
  * the baked map on 8 December 2026: mirror 0.99; fill 0.71; no waist; no
  * forked reach; nearest plan the Consortium's Verger, its nearest kin;
- * the Light Scout its nearest size class. `plans.mjs` reads the overlaps
+ * the Light Scout its nearest size class. `plans.mjs` reads the nearest plan
  * live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:

@@ -87,9 +87,9 @@
  *   69.7 m, 0.8 m wide at the breech and 1.2 at the lip, 0.8 tall, bedded
  *   0.25 m into the ridge — `spineInlay` is a lathe at one height and this
  *   back rises 7.2 m from breech to lip. At 48.0 m, ±0.229 of the length,
- *   the lip was the widest beam on any Order hull by either measure when
- *   it was cut, wider than the Antiphon's; since #2032 the Order's Light
- *   Scout comes close as a share of its length.
+ *   the lip is the widest beam on any Order hull by either measure, wider
+ *   than the Antiphon's; since #2032 the Order's Light Scout comes close
+ *   as a share of its length.
  * - **The brace blades** (`braceBlades`, new) hang from the lip's two
  *   corners. Each is one plane of the Order's wing thickness, 0.9 m, hinged
  *   along the flank's last segment — the 5.5 m of skin from x −48 to the

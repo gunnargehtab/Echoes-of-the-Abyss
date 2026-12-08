@@ -14,7 +14,7 @@
  * Built, not ported (#2032, off #2023). Until then this file was a port of
  * the approved export — an indigo blade edged in alloy, a guard wing each
  * side, four fins, five pairs of armour plates and two forked masts — and
- * the law's measure read it 0.83 like the Corvette under a band of 0.75.
+ * the law's measure read it over the band of 0.75 like the Corvette.
  * Every number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
  * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
  * hull's point is on the bow at +65 and the drive prism's on the stern at
@@ -117,7 +117,7 @@
  * baked map on 8 December 2026: mirror 0.99; fill 0.35; one waist of
  * 30 %, the hull between its shoulder and the ring; no forked reach;
  * nearest plan the Corvette, its nearest kin and its nearest size class,
- * then the Light Scout. The same command reads the overlaps live.
+ * then the Light Scout. The same command reads the nearest plan live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

@@ -131,7 +131,7 @@
  * to the bow; no limb either side; nearest plan the Succentor, then the
  * Verger, the Dredge and the Thurible, and the first plan of another navy
  * the Consortium's Harvester, then its Beacon and Furnace; the same
- * command reads the overlaps live. Eight
+ * command reads the nearest plan live. Eight
  * things the measure asks of the shape or says of its neighbours, which
  * a later edit can break without any part looking wrong:
  *

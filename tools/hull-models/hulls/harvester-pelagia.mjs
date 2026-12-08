@@ -91,7 +91,7 @@
  * its own navy's and a hull a player fields; the Sower's is next. The
  * nearest of another navy's is the Consortium's Bulwark, then its Beacon,
  * both clear under the Bower. `node tools/hull-models/plans.mjs
- * harvester-pelagia` reads the overlaps live.
+ * harvester-pelagia` reads the nearest plan live.
  *
  * THE 2D STUDY, read against the live roster before a part was built and
  * read again once the Bower's plan had settled (the nearest Commune plan,

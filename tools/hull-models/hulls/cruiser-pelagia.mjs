@@ -130,8 +130,8 @@
  * hulls/abyssal-submersible-pelagia.mjs says what tells the two apart.
  * The Chorister, a seed with one pair of fins since the same change, and
  * the dormant Thurible, a seed with two pods since it, read between the
- * Runner and those three (4 December 2026). The command reads each
- * overlap live. What
+ * Runner and those three (4 December 2026). The command reads the
+ * nearest plan live. What
  * the measure asks of the shape is in pelagia.mjs, over the builders: a
  * stalk under 3.9 m here (3 % of the length).
  *

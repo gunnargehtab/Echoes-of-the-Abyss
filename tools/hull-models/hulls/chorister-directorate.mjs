@@ -117,7 +117,7 @@
  * Acolyte, then the Thurible, the Succentor and the Lure, and the first
  * plan of another navy the Knights' Harvester, then the Consortium's
  * Caisson and Gantry. `node tools/hull-models/plans.mjs chorister` reads
- * the overlaps live. Seven things the measure asks of the shape
+ * the nearest plan live. Seven things the measure asks of the shape
  * or says of its neighbours, which a later edit can break without any
  * part looking wrong:
  *

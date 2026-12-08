@@ -131,7 +131,7 @@
  * to bow, at x = −21.8, −3.6 and +12.3; forked reach 13 %; four limbs a
  * side standing 5.2 to 8.5 m clear to port and 5.7 to 8.2 m to starboard;
  * nearest plan the Directorate's Succentor, and the first plan of another
- * navy the Consortium's Harvester; the same command reads the overlaps
+ * navy the Consortium's Harvester; the same command reads the nearest plan
  * live. Five things the measure asks of the shape,
  * which a later edit can break without any part looking wrong:
  *

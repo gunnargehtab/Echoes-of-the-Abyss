@@ -14,8 +14,8 @@
  * Built, not ported (#2029, off #2023). Until then this file was a port of
  * the approved export: three flat decks stepped up a boxed hull with a
  * citadel on the top one, which the law's first rule reads as a surface
- * ship, and the measure read its plan 0.755 like the Corvette's under a
- * band of 0.75. It is one pressure hull by the owner's reading of
+ * ship, and the measure read its plan just over the band of 0.75 like
+ * the Corvette's. It is one pressure hull by the owner's reading of
  * 8 December 2026 (docs/asset-prompts-3d.md, under the SIZE CLASS
  * blocks); this script's first draw stood two side by side. Every number
  * below is a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them.
@@ -108,7 +108,7 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs cruiser-bathyarch` read
  * the baked map on 8 December 2026: mirror 1.00; fill 0.72; no waist; no
  * forked reach; nearest plan the Consortium's Verger, its nearest kin;
- * the Light Scout its nearest size class. `plans.mjs` reads the overlaps
+ * the Light Scout its nearest size class. `plans.mjs` reads the nearest plan
  * live.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:

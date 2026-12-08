@@ -79,7 +79,7 @@
  * nearest plan the Commune's Corvette, its nearest kin, then the Blight;
  * the nearest of another navy's was the Order's Cruiser, and since #2032
  * redrew that hull is the Order's Thurible. The same command reads the
- * overlaps live. What the measure asks of the shape is in pelagia.mjs, over the
+ * nearest plan live. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.65 m here (3 % of the length), and a fluke
  * rooted in the last 15 % of the length, where the measure counts no
  * waist. The measure reads a waist only over the middle 70 % of the

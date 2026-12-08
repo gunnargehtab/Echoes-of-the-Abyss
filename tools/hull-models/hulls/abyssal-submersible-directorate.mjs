@@ -148,7 +148,7 @@
  * forked reach 14 %; three limbs a side standing 7.7 to 8.2 m clear;
  * nearest plan the Directorate's Lure, and the first plan of another navy
  * the Consortium's Caisson; `node tools/hull-models/plans.mjs
- * abyssal-submersible` reads the overlaps live. The Commune's Verger,
+ * abyssal-submersible` reads the nearest plan live. The Commune's Verger,
  * which the port matched nearest, reads well under both. With matched
  * strikers (`630c03ed`) the mirror read 0.96 and the Lure read closer:
  * the crusher is what the difference buys.

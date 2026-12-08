@@ -78,7 +78,7 @@
  * part a side standing 4 m clear, 12.0 m to port and 13.5 m to starboard;
  * nearest plan the Commune's Corvette, which is also its nearest kin and
  * its nearest size class, with the Glider next; the nearest of another
- * navy's is the Directorate's Light Scout. `plans.mjs` reads the overlaps
+ * navy's is the Directorate's Light Scout. `plans.mjs` reads the nearest plan
  * live.
  * What the measure asks of the shape is
  * in pelagia.mjs, over the builders: a stalk under 1.8 m here (3 % of the
@@ -109,7 +109,8 @@
  *   feeler.
  * - **The quietest hull is the lightest from above.** 0.44 of its plan is
  *   brighter than a linear luminance of 0.1 on the baked albedo, where
- *   the export's was 0.11, more than the Corvette's or the Cruiser's:
+ *   the export's was 0.11; the share is more than the Corvette's or the
+ *   Cruiser's:
  *   the two leaves and the fluke are `algae_membrane`, the navy's one fin
  *   ink, and they are most of this plan. No band binds a plan's value;
  *   "nearly black" is the glow table's, and three marks is what it lights.

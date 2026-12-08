@@ -150,7 +150,7 @@
  * to starboard; nearest plan the Succentor, then the Treble, the Dredge
  * and the Thurible, and the first plan of another navy the Knights'
  * Harvester. `node tools/hull-models/plans.mjs harvester-directorate`
- * reads the overlaps live.
+ * reads the nearest plan live.
  * Six things the measure asks of the shape, which a later edit can break
  * without any part looking wrong:
  *
@@ -182,9 +182,10 @@
  *   oars reads over 1.0 m, which is a skirt's spike. The oars are
  *   counted off their skirts, which are body: the shortest reads 5.7 m,
  *   so a skirt has 1.7 m to grow outboard under the same oar.
- * - **The nearest plan is a Directorate hull**, ahead of the Knights'
- *   Harvester. A draft with the plates and the gut 6 % wider read nearer
- *   its nearest and nearer the Consortium's Beacon, and waists of 25, 21,
+ * - **The nearest plan is a Directorate hull**, narrowly ahead of another
+ *   navy's. A draft with the plates and the gut 6 % wider read nearer its
+ *   nearest, with the Consortium's Beacon the nearest of another navy's,
+ *   and waists of 25, 21,
  *   26 and 20 %; the plates kept the model before's beams ("WHAT THE BLOCK DOES
  *   NOT SAY").
  *
