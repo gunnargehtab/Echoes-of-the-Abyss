@@ -66,8 +66,8 @@
  *   chamfered 1.2 m, two oxide straps over each.
  * - **The stern**: an upper and a lower rudder and a plane a side
  *   (`sternFins`), 7.2 m fore and aft, the planes 11 m over their tips;
- *   one screw of three blades in a shroud of 2.1 m radius, on the keel
- *   (`shroudedScrew`).
+ *   one screw, three flat blades through its hub and each a diameter,
+ *   in a shroud of 2.1 m radius, on the keel (`shroudedScrew`).
  * - **The patchwork**: four shell patches at two bearings a side, grey
  *   and oxide on black, a row of rivets down each flank, a hazard stencil
  *   on the starboard bow and one on the upper rudder.

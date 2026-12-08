@@ -27,7 +27,7 @@
  * THE PLAN FEATURE THE OTHER TWO LACK (docs/factions.md, rule 3; the
  * Consortium's SIZE CLASS block): "a square-cornered sponson on each
  * flank, standing at least 4 m clear of the pressure hull, with the
- * torpedo tubes racked in it". Measured off the model (`tubeSponsons`):
+ * torpedo tubes racked on it". Measured off the model (`tubeSponsons`):
  *
  * - `sponson_s` and `sponson_p` are one box each from x = −20 to +14,
  *   square-cornered in plan, from 0.9 m inside the hull's skin to 10.75 m
@@ -52,7 +52,10 @@
  *   on its crown, from x = −29 to +34.5; a dished head in oxide plate
  *   3.5 m long with the grey sonar boss on its face, `bow_boss`; a stern
  *   cone in the same plate, 7.5 m to 3 m across at −36.5. Three frames in
- *   oxide stand 0.25 m proud of the shell.
+ *   oxide stand 0.25 m proud of the shell. The middle one, at x = +18,
+ *   has the casing strip and the keel skid laid over it: its crown is
+ *   0.24 m into the strip's 0.35 m, 0.11 m under the strip's top, and its
+ *   foot 0.34 m into the skid's 1.0 m.
  * - **The casing**, `spine_plate`: an oxide strip 2.2 m wide on the crown
  *   from −24 to +30, with three patches, two dogged hatches and two
  *   seams. It is under a fifth of the hull's beam, not a deck.
@@ -65,8 +68,8 @@
  *   collars and straps.
  * - **The stern**: an upper and a lower rudder and a plane a side
  *   (`sternFins`), 6.2 m fore and aft, the planes inside the hull's beam;
- *   one screw of three blades in a shroud of 2.9 m radius, on the keel
- *   (`shroudedScrew`).
+ *   one screw, three flat blades through its hub and each a diameter,
+ *   in a shroud of 2.9 m radius, on the keel (`shroudedScrew`).
  * - **The patchwork**: six shell patches at two bearings a side, grey and
  *   oxide on black, a row of rivets down each shoulder, and a hazard
  *   stencil on each bow.

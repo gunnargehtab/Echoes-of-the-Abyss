@@ -21,8 +21,9 @@
  * below is a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them.
  * Metre-true at 130 m along +X, the hull axis at y = 0: the sonar boss's
  * face is the bow at +65 and the two tunnels' after edges the stern at
- * −65, 33.0 m across the tunnels and 32.9 m from the keel skids' feet to
- * the hydrophones' heads. 176 parts, 2,760 triangles, six materials:
+ * −65, 32.8 m across the tunnels' outboard walls, 33.0 m over the
+ * stencils on them, and 32.9 m from the keel skids' feet to the
+ * hydrophones' heads. 176 parts, 2,760 triangles, six materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_lamp`
  * at 3.5 and `amber_vent` at the 3.516 the export burned at. No accent is
  * named: every pair is drawn to both sides, port at −z (#642).
@@ -48,7 +49,8 @@
  *   enters at the mouth and through the inboard wall's forward 0.9 m,
  *   and where it carries the screw's hub. It meets the hull, the duct
  *   and the hub, and shows from above between hull and duct.
- * - Inside each duct, a screw of three blades 7.8 m across.
+ * - Inside each duct, a screw: three flat blades through its hub, each
+ *   a diameter 7.8 m long.
  * - Neither of the other two carries it: each drives one shrouded screw
  *   on its keel.
  * - It carries neither of theirs. Nothing stands ahead of the boss on

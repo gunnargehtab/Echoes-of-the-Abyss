@@ -939,11 +939,11 @@ export function stackBand(root, mat, { name, at, r, h, cut: rule = METRE }) {
 
 /**
  * A rank of engine vents across the transom: boxes in `vent`, numbered
- * (`engine_vent_0..n`). Given `at`, a list of the export's own positions, it
- * is the Cruiser's four through kit.mjs `drawn` — two a side in the quarter,
- * not a rank across the stern (#649). `vent` is the hull's vent lamp: the
- * Cruiser's are gratings let into its lower deck, lit ("sustained glow from
- * vents"); the Bulwark's six stand in the transom with their tops a metre
+ * (`engine_vent_0..n`). Given `at`, a list of an export's own positions, it
+ * lays them there through kit.mjs `drawn` and not in a rank (#649); no
+ * caller passes one since #2029 redrew the Cruiser, whose four vents are
+ * `seatedLamps` on its shoulders now. `vent` is the hull's vent lamp: the
+ * Bulwark's six stand in the transom with their tops a metre
  * proud of the after deck, where the chart can see them — they sat buried
  * in the slab until #890 clad them, and #893 raised and relit them.
  */
@@ -2631,14 +2631,13 @@ export function slipwayHall(hall, { black, grey, rust, amber, flood }, opts) {
 
 /* --------------------------------------------------------------------------
  * Shared kinds. The Light Scout is the first of the six kinds every navy
- * models (#588, off #540 Phase 3), and the Klaxon's is a pressure vessel
- * with the fittings bolted on: a drum and its cap, a square
- * wedge for a nose, a boxed sensor head with two whips, a spine plate and a
- * skid, three patches and twelve rivets, a shrouded screw, four fins, two
- * stencils and the amber that is its whole resting light. The builders take
- * the approved export's own numbers (kit.mjs `drawn`);
- * hulls/light-scout-pelagia.mjs states the scale decision the shared kinds
- * follow.
+ * models (#588, off #540 Phase 3). The builders in this section were
+ * written for the approved exports and take an export's own numbers
+ * (kit.mjs `drawn`); hulls/light-scout-pelagia.mjs states the scale
+ * decision the shared kinds follow. The Klaxon's Light Scout, Corvette and
+ * Cruiser were redrawn as submarines by #2029 and are built from "The line
+ * hulls as submarines" at the foot of this file, so each builder here says
+ * what still calls it.
  * ------------------------------------------------------------------------ */
 
 /*
@@ -2650,11 +2649,10 @@ export function slipwayHall(hall, { black, grey, rust, amber, flood }, opts) {
  */
 
 /**
- * A drum: a closed cylinder, `radii` [top, bottom] as drawn and laid along
- * the keel by its node, the rule's count round at its wider rim (`cut`,
- * #919; the exports' were twenty on the scout, twenty-eight on the Corvette
- * and the Cruiser) — the one curve a pressure vessel demanded. The hull,
- * the cap that closes it astern, and the screw's hub.
+ * A drum: a closed cylinder, `radii` [top, bottom] as drawn and laid by
+ * its node, the rule's count round at its wider rim (`cut`, #919). The
+ * Harvester's crusher vents, stack, pipes and risers, and the Cruiser's
+ * dish; `ballastPair` and `bucketWheel` below lay theirs with it.
  */
 export function drum(root, mat, opts) {
   const { name, radii, length, cut: rule = METRE, facets = rule.round(Math.max(...radii)), ...placement } = opts;
@@ -2665,10 +2663,10 @@ export function drum(root, mat, opts) {
  * A square wedge: a four-sided frustum stood on its corners, so its section
  * is a square rather than a diamond — plate cut and welded, which is what
  * the Klaxon's nose is. `squash` stretches the section `[across, tall]`
- * after the turn, the way the Cruiser's bow wedge is drawn 1.9 times as
- * wide as it is tall and the Harvester's bow apron 2.6 (#649): the buffer's
- * first vertex then reads at atan2(across, −tall) rather than 3π/4, which
- * is what parts.mjs prints for those two.
+ * after the turn, the way the Harvester's bow apron is drawn 2.6 times as
+ * wide as it is tall (#649): the buffer's first vertex then reads at
+ * atan2(across, −tall) rather than 3π/4, which is what parts.mjs prints
+ * for it. The Harvester's apron and the Spark's nose are the two callers.
  */
 export function squareWedge(root, mat, opts) {
   const { name = 'nose_wedge', radii, length, squash = [1, 1], ...placement } = opts;
@@ -2679,9 +2677,7 @@ export function squareWedge(root, mat, opts) {
 
 /**
  * Standing pipes: thin cylinders on Y, `[name, r, length, placement]` each,
- * the rule's count round — the scout's two whip aerials off its sensor head,
- * at their own heights and off the centreline each its own way; the
- * Corvette's two masts and the Harvester's one; the Cruiser's three
+ * the rule's count round — the Harvester's mast and the Cruiser's three
  * hydrophones (#649). A riser or a vent in its own plate is `drum` with no
  * turn on its node.
  */
@@ -2700,18 +2696,18 @@ export function whips(root, mat, { whips: list, cut: rule = METRE }) {
  * `rivetRows` above: that one numbers a running rank the way the Bulwark and
  * the Tender count theirs (`rivet_96..159`), this one names a side.
  *
- * `running` numbers one rank straight through instead — `rivet_0..33` down
- * the Corvette's two rows a side, `rivet_0..39` the Harvester's, `rivet_0..19`
- * the Cruiser's, which is how those three exports count theirs (#649); a row
- * may then carry its own `y`, since the lower rank sits on the hull and the
- * upper on the deck edge. `size` as a triple is the box the Corvette's and
- * the Harvester's running lights share (`runningLights` below). A row
- * carrying `on` names the part its rivets are seated on from each one's
- * own station, centre on the surface so the head is half-sunk as the files
- * lay them (kit.mjs `seat`, no stand and no sink): the Light Scout's two
- * rows sat half-sunk in a twenty-gon hull at the file's z, and the rule's
- * ten-gon (#919) has a plate at the beam an apothem in, 0.07 units, so the
- * rank stood 9 mm clear of it. The other rows keep the file's z.
+ * `running` numbers one rank straight through instead — `rivet_0..39` the
+ * Harvester's, which is how that export counts its own (#649), and every
+ * caller today asks for it; a row may then carry its own `y`, since a
+ * lower rank sits on the hull and an upper on the deck edge. `size` as a
+ * triple is a box rather than a cube, which the Acolyte, the Verger, the
+ * Thurible and the Lure pass. A row carrying `on` names the part its
+ * rivets are seated on from each one's own station, centre on the surface
+ * so the head is half-sunk (kit.mjs `seat`, no stand and no sink): the
+ * Acolyte's on its three decks and the Verger's on its two cans. It was
+ * written for the Light Scout's export, whose two rows stood 9 mm clear of
+ * the rule's ten-gon at the file's z (#919), and #2029 redrew that hull
+ * without them. A row without `on` keeps the z it is given.
  */
 export function flankRivets(root, mat, { name = 'rivet', size = 0.14, y, rows, running = false }) {
   const head = Array.isArray(size) ? box(...size) : box(size, size, size);
@@ -2726,7 +2722,12 @@ export function flankRivets(root, mat, { name = 'rivet', size = 0.14, y, rows, r
   );
 }
 
-/** The screw's shroud: a ring of `tube` section on radius `R`, across the keel once turned, the rule's count on both. */
+/**
+ * The screw's shroud: a ring of `tube` section on radius `R`, across the
+ * keel once turned, the rule's count on both. No script calls it since
+ * #2029: the three hulls that did are built with `shroudedScrew` and
+ * `screwTunnels` now.
+ */
 export function shroud(root, mat, opts) {
   const { name = 'prop_shroud', R, tube, cut: rule = METRE, ...placement } = opts;
   return part(root, name, torus(R, tube, rule.round(tube), rule.round(R + tube)), mat, placement);
@@ -2736,9 +2737,10 @@ export function shroud(root, mat, opts) {
  * Screw blades: `count` flat blades of one `size` fanned `pitch` apart about
  * the shaft, all at `at`, numbered from the one that stands upright —
  * `prop_blade_<side><i>`, the side empty on a single screw and `p`/`s` on
- * the Cruiser's pair. The scout's three share one box; the Corvette's and the
- * Cruiser's exports carry a box a blade (`shared: false`), and a port keeps
- * the file's buffers as it keeps its names (#649).
+ * a pair. One box is shared unless `shared: false` asks for a box a blade,
+ * as the Corvette's and the Cruiser's exports carried theirs (#649). No
+ * script calls it since #2029 redrew the three hulls that did:
+ * `shroudedScrew` cuts its own blades, and `screwTunnels` calls that.
  */
 export function screwBlades(root, mat, opts) {
   const { name = 'prop_blade', side = '', size, at, count = 3, pitch = Math.PI / 3, shared = true } = opts;
@@ -2749,15 +2751,15 @@ export function screwBlades(root, mat, opts) {
 
 /**
  * Navigation domes: lit orbs of one radius, `[name, placement]` each, one
- * geometry shared — on the mast and one each side, which is the light gate 3
- * measures on this hull.
+ * geometry shared — the Light Scout's three, one on the sail and one on
+ * each shoulder.
  */
 export function domes(root, light, { r, domes: list, cut: rule = METRE }) {
   const dome = new THREE.SphereGeometry(r, ...rule.orb(r));
   // A placement carrying `on` is a seed: the dome grows from the nearest of
-  // the parts it names, half its radius in (kit.mjs `seat`), where the file
-  // hung it off — the Klaxon scout's mast dome, 0.27 m over the sensor head
-  // and its brow (#907). Without it the placement is the file's own.
+  // the parts it names, half its radius in (kit.mjs `seat`): the scout's
+  // export hung its mast dome 0.27 m over the sensor head and its brow
+  // (#907). Without it the placement is as given.
   const rested = (placement) =>
     placement.on
       ? { ...placement, at: seat(root, placement.on, placement.at, { stand: r, sink: r / 2 }).at }
@@ -2766,18 +2768,19 @@ export function domes(root, light, { r, domes: list, cut: rule = METRE }) {
 }
 
 /* --------------------------------------------------------------------------
- * The Corvette, the Harvester and the Cruiser (#649, off #540 Phase 3): the
- * three Z-long exports behind the Light Scout, in its vocabulary — a
- * pressure drum with the fittings bolted on, patched and riveted — plus the
- * families the scout has no call for: ballast, torpedo racks, holds, the
- * dredge gear, sensor towers, light lines. Every builder takes the export's
- * own numbers through kit.mjs `drawn`, and every pair is written port then
- * starboard, because that is how all three files order theirs: `_p` is
- * drawn at the export's +x, which `drawn` lands on -z, port (#642).
+ * The Corvette, the Harvester and the Cruiser (#649, off #540 Phase 3):
+ * builders written for the three Z-long exports behind the Light Scout —
+ * ballast, torpedo racks, holds, the dredge gear, sensor towers, light
+ * lines. The Harvester is still that export; #2029 redrew the Corvette
+ * and the Cruiser, and the Cruiser keeps `torpedoRacks` and `sensorTower`
+ * from here. Every builder takes an export's own numbers through kit.mjs
+ * `drawn`, and every pair is written port then starboard, because that is
+ * how those files order theirs: `_p` is drawn at the export's +x, which
+ * `drawn` lands on -z, port (#642).
  * ------------------------------------------------------------------------ */
 
 /**
- * The one turn these exports put on every drum laid along the keel: born on
+ * The one turn the exports put on every drum laid along the keel: born on
  * Y, pitched onto the export's Z by its node.
  */
 export const ALONG_KEEL = [Math.PI / 2, 0, 0];
@@ -2797,11 +2800,12 @@ export const ALONG_KEEL = [Math.PI / 2, 0, 0];
  * Running lights along the hull line — "dim accent running lights along the
  * hull line" (docs/asset-prompts-3d.md, UNIT — Corvette): the same rank as
  * `flankRivets`, one shared box a side at fixed stations, in a lamp. Named
- * `runlight_<side><i>` on the Corvette and `marker_<side><i>` on the
- * Harvester. Since #890 both ranks are pads on the deck edge rather than
- * dots on the flank — the Corvette's on its deck plate outboard of the deck
- * pipes, the Harvester's on its gunwale tops — so each shows its top face to
- * the bake (docs/models-plan.md §3.2 rule 5).
+ * `runlight_<side><i>` on the Beacon and `marker_<side><i>` on the
+ * Harvester, its two callers; the Corvette's twelve are `seatedLamps` since
+ * #2029. Since #890 a rank is pads on the deck edge rather than dots on
+ * the flank — the Harvester's on its gunwale tops, the Beacon's on the rim
+ * of its deck — so each shows its top face to the bake
+ * (docs/models-plan.md §3.2 rule 5).
  */
 export function runningLights(root, lampM, { name = 'runlight', ...opts }) {
   flankRivets(root, lampM, { name, ...opts });
@@ -2845,16 +2849,17 @@ export function ballastPair(root, { blister, cap: capMat, strap }, opts) {
 }
 
 /**
- * Torpedo racks — "visible torpedo hardpoints" (UNIT — Corvette). A frame
- * plate a rack standing off the flank with the tubes racked on it: one
- * cylinder shared by every tube, each laid along the keel by its node at
+ * Torpedo racks: a frame plate a rack standing off the flank with the
+ * tubes racked on it, one cylinder shared by every tube, each laid along
+ * the keel by its node at
  * its own height and stand-off (`tubes`, `[x, y]` as the +x rack carries
  * them; a rack's `side` is the sign of its x), rack by rack in the file's
- * order. Then, where the export fits them, a collar fore and aft of every
- * tube, one ring shared, numbered straight through the tubes
- * (`torp_collar_0f · torp_collar_0a · …`). The Corvette racks four of three
- * with collars; the Cruiser two of three without. `tubeName` spells a tube:
- * `torp_p1_0` on the one, `torp_p0` on the other.
+ * order. Then, given `collar`, a collar fore and aft of every tube, one
+ * ring shared, numbered straight through the tubes (`torp_collar_0f ·
+ * torp_collar_0a · …`). The Cruiser racks two of three without collars
+ * and is the one caller: the Corvette's twelve tubes lie on its sponsons
+ * since #2029 (`tubeSponsons`). `tubeName` spells a tube, `torp_p0` on the
+ * Cruiser.
  */
 export function torpedoRacks(root, { frame: frameMat, tube: tubeMat, collar: collarMat }, opts) {
   const { racks, frame, tubes, tube, collar, tubeName = (tag, i) => `torp_${tag}_${i}` } = opts;
@@ -2959,8 +2964,8 @@ export function conveyor(root, { black, grey, rust }, { ramp, rails, ribs, legs 
  * (UNIT — Cruiser): four legs, port fore, port aft, starboard fore,
  * starboard aft, `reach` either way of the tower's station; a brace low and
  * high; the platform; and the floodlight laid flat on it, which is where the
- * top-down bake can count it. The Cruiser stands one forward under the dish
- * and one aft under the hydrophones.
+ * top-down bake can count it. The Cruiser stands one forward, the dish on a
+ * boom ahead of its platform, and one aft under the hydrophones.
  */
 export function sensorTower(root, { grey, rust, lampM }, { tag, z, legs, braces, platform, flood }) {
   flanks((side, sgn) =>
@@ -2986,6 +2991,9 @@ export function sensorTower(root, { grey, rust, lampM }, { tag, z, legs, braces,
  * strip on the tier's flank under its deck plate, where the bake saw
  * nothing; since #890 the same box lies flat on the deck plate's outer
  * edge, its 0.5 across and 0.18 tall, and the strip is the tier's lit rim.
+ * No script calls it since #2029: the one-hull Cruiser has no tiers, and
+ * its six light lines along the hull are `seatedLamps`, the two astern
+ * boxes on its tunnels' roofs.
  */
 export function lightLines(root, lampM, { lines, stern }) {
   const strips = lines.map((l) => box(...l.size));
@@ -6022,16 +6030,16 @@ export function sensorBoom(root, mats, opts) {
 /**
  * The Corvette's plan feature (SIZE CLASS — Bathyarch Consortium): "a
  * square-cornered sponson on each flank, standing at least 4 m clear of
- * the pressure hull, with the torpedo tubes racked in it". A sponson is
- * one box from
- * `x[0]` to `x[1]`, `z[0]` inside the hull's skin to `z[1]` outboard, and
- * square-cornered in plan; its after part stands a step higher (`step`),
- * and each of `racks` lays one rank of tubes along the keel, breech at
- * `x[0]` and muzzle at `x[1]`, at the stations `tubes.z` across the
- * sponson, each tube lying `racks[i].sink` (0.08 m) into the plate under
- * its middle — so a rack on the step fires over the rack ahead of it. Every tube carries a muzzle collar in older plate and every
- * rack `straps` across its tubes. Nothing here stands outboard of `z[1]`,
- * so the box alone draws the plan.
+ * the pressure hull, with the torpedo tubes racked on it". A sponson is
+ * one box from `x[0]` to `x[1]`, `z[0]` inside the hull's skin to `z[1]`
+ * outboard, and square-cornered in plan; its after part stands a step
+ * higher (`step`), and each of `racks` lays one rank of tubes on it along
+ * the keel, breech at `x[0]` and muzzle at `x[1]`, at the stations
+ * `tubes.z` across the sponson, each tube lying `racks[i].sink` (0.08 m)
+ * into the plate under its middle — so a rack on the step fires over the
+ * rack ahead of it. Every tube carries a muzzle collar in older plate and
+ * every rack `straps` across its tubes. Nothing here stands outboard of
+ * `z[1]`, so the box alone draws the plan.
  *
  * `sponson_<side> · sponson_step_<side> · torp_<side><rack>_<i> ·
  * torp_collar_<side><rack>_<i> · rack_strap_<side><rack>_<k>`, starboard
@@ -6234,11 +6242,12 @@ export function beamPlates(root, mats, { on, t, plates }) {
 }
 
 /**
- * A casing: plate over pressure hulls, a turtleback rather than a deck —
- * swept bow first through `stations` (`[x, halfBeam]` each) at one height,
+ * A casing: plate on a pressure hull's crown, a turtleback rather than a
+ * deck — swept bow first through `stations` (`[x, halfBeam]` each) at one
+ * height,
  * its section a flat crown `crown` of the half-beam across with a shoulder
  * falling from it to the sheer at `sheer` of the half-height, then a
- * vertical wall to the foot. A crown narrower than the hulls under it and
+ * vertical wall to the foot. A crown narrower than the hull under it and
  * a falling shoulder are what keep it from reading as "a flat weather deck
  * as wide as the hull" (docs/factions.md). In plan it is straight runs:
  * each pair of stations is one run, and a station drawn in is a chamfer.
