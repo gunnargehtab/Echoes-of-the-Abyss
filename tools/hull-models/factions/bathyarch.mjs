@@ -5330,6 +5330,11 @@ export function chargeCans(root, mats, opts) {
   });
   refuseMirror('cell', placed.map(({ name, at }) => [name, ...at]));
   const n = rule.round(r);
+  // The collar's reach on the keel line: a vertex at a count of four's
+  // multiples, the middle of a flat at six, ten and fourteen (`crownOnX`'s
+  // rule, turned onto the deck). The hinge lies on that edge and the lid
+  // turns about it, so a six-plate collar's pin does not hang off its flat.
+  const aft = crownOnX(r, n);
   const inner = r - wall;
   const profile = [[0, inner], [0, r], [proud + sink, r], [proud + sink, inner], [0, inner]];
   const collarGeo = loft(profile, n);
@@ -5354,9 +5359,9 @@ export function chargeCans(root, mats, opts) {
     add(root, `${name}_well`, wellGeo, wellMat, [x, top - depth - floor / 2, z]);
     // The lid turns about the hinge at the collar's aft edge: its centre
     // swings round the pin with the roll.
-    const lidAt = [x - r + r * Math.cos(open), top + t / 2 + r * Math.sin(open), z];
+    const lidAt = [x - aft + aft * Math.cos(open), top + t / 2 + aft * Math.sin(open), z];
     add(root, `${name}_lid`, lidGeo, lidMat, lidAt, [0, 0, open]);
-    add(root, `${name}_hinge`, pinGeo, pinMat, [x - r, top, z], [Math.PI / 2, 0, 0]);
+    add(root, `${name}_hinge`, pinGeo, pinMat, [x - aft, top, z], [Math.PI / 2, 0, 0]);
     add(root, `${name}_wheel`, wheelGeo, wheelMat, onLid(lidAt, wheelLift), [0, 0, open]);
     add(root, `${name}_hub`, hubGeo, hubMat, onLid(lidAt, t / 2 + hub.h / 2 - 0.1), [0, 0, open]);
     for (let k = 0; k < lugs; k++) {
@@ -6553,6 +6558,58 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
     ]);
   });
   return { outer };
+}
+
+/* --------------------------------------------------------------------------
+ * The Directorate's four kinds as submarines (#2029's third instalment): the
+ * Thurible, the Lure, the Acolyte and the Verger. Each block pairs its kind
+ * with the Directorate, and docs/factions.md's rule 2 has the Consortium
+ * compose the same nouns its own way: one pressure hull, the segments in
+ * value, and the job's part a slab or a board standing at least 4 m clear
+ * of the hull's widest ring. What follows is what those four add to the
+ * vocabulary above.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A slab on each flank, the job's part standing clear of the pressure hull:
+ * `<name>_s` and `_p`, one plan each from `x[0]` to `x[1]` and `z[0]`,
+ * inside the hull's skin, to `z[1]` outboard, `y[0]` to `y[1]`. `chamfer`
+ * cuts its outboard corners in plan, `fore` and `aft` in metres, a straight
+ * run at 45° each; with neither it is square-cornered. A chamfer as deep
+ * as the slab is wide draws the corner back to the hull's flank, which is
+ * how the Thurible's shield meets its bow. Returns `clear`, how far the
+ * outboard edge stands off `beside`: the half-beam of the widest frame,
+ * band or sheath that lies along the slab, which is what the law's 4 m is
+ * measured from (docs/factions.md, the Consortium's fourth rule).
+ */
+export function flankSlabs(root, mat, { name, x: [aft, fore], z: [inner, outer], y: [foot, top], chamfer = {}, beside }) {
+  const { fore: cf = 0, aft: ca = 0 } = chamfer;
+  bothSides((side, sgn) => {
+    const outline = [
+      [aft, inner],
+      ...(ca ? [[aft, outer - ca], [aft + ca, outer]] : [[aft, outer]]),
+      ...(cf ? [[fore - cf, outer], [fore, outer - cf]] : [[fore, outer]]),
+      [fore, inner],
+    ].map(([px, pz]) => [px, sgn * pz]);
+    if (sgn < 0) outline.reverse();
+    add(root, `${name}_${side}`, plan(outline, top - foot), mat, [0, (foot + top) / 2, 0]);
+  });
+  return { clear: outer - beside, outer };
+}
+
+/**
+ * Rivet heads on a plate that faces up: `rows` of `{ tag, z, stations }`,
+ * a box of `size` (`[l, h, w]`) at each station, dropped onto `on` and
+ * half-sunk in the facet it lands on. `shellRivets` is the same rank round
+ * a drum; this one is for a slab's top. `<name>_<tag><i>`, one box shared.
+ */
+export function deckRivets(root, mat, { on, name = 'rivet', size, rows }) {
+  const head = box(...size);
+  for (const { tag, z, stations } of rows)
+    stations.forEach((x, i) => {
+      const { at, rot } = seat(root, on, [x, 0, z], { drop: true });
+      add(root, `${name}_${tag}${i}`, head, mat, at, rot);
+    });
 }
 
 export { THREE };

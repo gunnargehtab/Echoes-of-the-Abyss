@@ -1619,8 +1619,16 @@ are what the Commune's third rule refuses. Its photophores are a row down each f
 shield, five to port and four to starboard, every one inside the outline from above and from the
 conn view at its home pitch; under 55° cups and lids, and lower still the lamps, stand outside it
 (`tools/hull-models/hulls/thurible-pelagia.mjs` lists every departure and what stands outside at
-which pitch). The other two
-variants keep the shield over the tail.
+which pitch). #2029 redrew the Consortium's to its own: one black pressure hull 16 m across with
+a sail, the head shield as a charge bank on each bow shoulder, its leading corner chamfered back
+to the hull's flank, 4.15 m clear of the frame that passes its trailing edge, the widest ring it
+lies beside. The rack is seven cells on the two banks, four to starboard and three to port, each
+a six-plate collar with a dark well and a lid standing 77° open. The five shell plates are five
+ring frames down the after body, and the taper is three square steps, bank, saddle tank and bare
+drum, drawn down to a 20 m stern cone whose screw hub runs out to a point for the telson spike.
+It keeps the one spine-gun, to port, and the ribbed pressure keel, and builds no claws, eyes,
+spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). The Knights' Thurible keeps
+the shield over the tail.
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
