@@ -6021,14 +6021,15 @@ export function sensorBoom(root, mats, opts) {
 
 /**
  * The Corvette's plan feature (SIZE CLASS — Bathyarch Consortium): "a
- * square sponson on each flank, standing at least 4 m clear of the pressure
- * hull, with the torpedo tubes racked in it". A sponson is one box from
+ * square-cornered sponson on each flank, standing at least 4 m clear of
+ * the pressure hull, with the torpedo tubes racked in it". A sponson is
+ * one box from
  * `x[0]` to `x[1]`, `z[0]` inside the hull's skin to `z[1]` outboard, and
  * square-cornered in plan; its after part stands a step higher (`step`),
- * and each of `racks` lays one rank of tubes along the keel at the heights
- * `racks[i].y`, breech at `x[0]` and muzzle at `x[1]`, at the stations
- * `tubes.z` across the sponson — so a rack on the step fires over the rack
- * ahead of it. Every tube carries a muzzle collar in older plate and every
+ * and each of `racks` lays one rank of tubes along the keel, breech at
+ * `x[0]` and muzzle at `x[1]`, at the stations `tubes.z` across the
+ * sponson, each tube lying `racks[i].sink` (0.08 m) into the plate under
+ * its middle — so a rack on the step fires over the rack ahead of it. Every tube carries a muzzle collar in older plate and every
  * rack `straps` across its tubes. Nothing here stands outboard of `z[1]`,
  * so the box alone draws the plan.
  *
@@ -6053,8 +6054,14 @@ export function tubeSponsons(root, mats, opts) {
         (sgn * (sIn + sOut)) / 2,
       ]);
     }
-    racks.forEach(({ x: [breech, muzzle], y }, k) => {
+    racks.forEach(({ x: [breech, muzzle], sink = 0.08 }, k) => {
       const bore = cyl(tubes.r, tubes.r, muzzle - breech, rule.round(tubes.r));
+      // A tube lies on a flat of its own (the rule's counts are even and
+      // TO_BOW puts a corner on the beam), let `sink` into the plate under
+      // its middle: the step where that is on it, the sponson otherwise.
+      const at = (breech + muzzle) / 2;
+      const onStep = step && at >= step.x[0] && at <= step.x[1];
+      const y = top + (onStep ? step.rise : 0) + tubes.r * Math.cos(Math.PI / rule.round(tubes.r)) - sink;
       tubes.z.forEach((tz, i) => {
         add(root, `torp_${side}${k}_${i}`, bore, mats.tube, [(breech + muzzle) / 2, y, sgn * tz], TO_BOW);
         add(root, `torp_collar_${side}${k}_${i}`, ring, mats.collar, [muzzle - collar.inset, y, sgn * tz], TO_BOW);
@@ -6079,10 +6086,10 @@ export function tubeSponsons(root, mats, opts) {
  * hull's skin to `z[1]` outboard, `y[0]` to `y[1]`, its two outboard
  * corners chamfered `chamfer` in plan, and `straps.at` bands (fractions of
  * its length, `[length, proud]`) over its top and down its outboard face.
- * It is the Light Scout's, and it is the reason that hull's plan is kin to
- * the Corvette's: a tank stands under 4 m clear of the hull where a sponson
- * stands over it (SIZE CLASS — Bathyarch Consortium), and the builder
- * refuses one that does not.
+ * It is the Light Scout's, by the owner's reading of 8 December 2026
+ * (docs/asset-prompts-3d.md, under the SIZE CLASS blocks): the scout "may
+ * bolt a saddle tank to each flank", under the 4 m the block keeps for
+ * the Corvette's sponson, and the builder refuses one that stands 4 m.
  *
  * `saddle_tank_<side> · tank_strap_<side>_<k>`, starboard first. `mats` is
  * `{ tank, strap }`; `hull` the pressure hull's half-beam.

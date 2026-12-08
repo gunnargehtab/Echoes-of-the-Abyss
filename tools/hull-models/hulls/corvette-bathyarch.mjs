@@ -21,26 +21,27 @@
  * and 23.1 m from the keel skid's foot to the mast lamp's head. 115
  * parts, 2,224 triangles, five materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber`, and `amber_lamp` at the 3.5 the export
- * burned at. No accent is named: every pair is the kit's `bothSides`,
- * starboard first, port at −z (#642).
+ * burned at. No accent is named: every pair is drawn to both sides, port
+ * at −z (#642).
  *
  * THE PLAN FEATURE THE OTHER TWO LACK (docs/factions.md, rule 3; the
- * Consortium's SIZE CLASS block): "a square sponson on each flank,
- * standing at least 4 m clear of the pressure hull, with the torpedo
- * tubes racked in it". Measured off the model (`tubeSponsons`):
+ * Consortium's SIZE CLASS block): "a square-cornered sponson on each
+ * flank, standing at least 4 m clear of the pressure hull, with the
+ * torpedo tubes racked in it". Measured off the model (`tubeSponsons`):
  *
  * - `sponson_s` and `sponson_p` are one box each from x = −20 to +14,
  *   square-cornered in plan, from 0.9 m inside the hull's skin to 10.75 m
  *   off the keel: its outboard face stands 4.95 m clear of the pressure
  *   hull's 5.8 m flank, and nothing on it stands outboard of that face.
- * - The tubes are racked in it: twelve, four racks of three as the
- *   export's. Each sponson's after 16.5 m stands a step 1.5 m higher
+ * - The tubes lie on it in racks: twelve, four racks of three as the
+ *   export's, each tube let 0.08 m into the plate it lies on. Each
+ *   sponson's after 16.5 m stands a step 1.5 m higher
  *   (`sponson_step_*`), and the rack on the step fires over the rack
  *   ahead of it. A tube is 1.2 m in bore and 16 m long or a little
  *   over, with an oxide collar at its muzzle and two straps across its
  *   rack.
  * - Neither of the other two carries it: the Light Scout's saddle tanks
- *   stand 2.0 m clear and the Cruiser's torpedo racks 1.35 m.
+ *   stand 2.0 m clear and the Cruiser's torpedo racks 1.27 m.
  * - It carries neither of theirs. Nothing stands ahead of the boss on its
  *   dished head, and one screw drives it, on the keel.
  *
@@ -55,8 +56,9 @@
  * - **The casing**, `spine_plate`: an oxide strip 2.2 m wide on the crown
  *   from −24 to +30, with three patches, two dogged hatches and two
  *   seams. It is under a fifth of the hull's beam, not a deck.
- * - **The sail**: 11 m long, 3.2 m wide and 6 m high, its two fore
- *   corners chamfered 1.2 m, a plane a side; grey wall, black cap, a
+ * - **The sail**: 11 m long and 3.2 m wide, its wall 6 m from a foot let
+ *   into the crown, 5.15 m over the casing's top; its two fore corners
+ *   chamfered 1.2 m, a plane a side; grey wall, black cap, a
  *   hazard band, and two masts of their own heights off the keel each its
  *   own way, the taller carrying `mast_lamp`.
  * - **The sponsons**, above: grey box and step, black tubes, oxide
@@ -73,7 +75,7 @@
  * accent running lights along the hull line" is fifteen lamps, the
  * export's by name: six pads down each shoulder of the drum, a stern
  * light on the cone, a bow light on the head and the mast lamp: 15.4 m²
- * facing up. The bake read raw E 12.70 and calibrated it to 3.31 against
+ * facing up. The bake read raw E 12.71 and calibrated it to 3.32 against
  * a target of 3.33, a gain of ×0.262.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette-bathyarch` read
@@ -86,10 +88,11 @@
  * - **The hull is a drum, not a box.** The law allows either; a drum is
  *   what reads as a submarine from the conn camera, and fourteen plates
  *   at this radius is the navy's facet rule.
- * - **"Square" is read as square-cornered.** The sponson is 34 m by
- *   5.85 m in plan. Drawn 20 m long it left the plan's fill between 0.63
- *   and 0.67 on a floor of 0.65, and one as long as it is wide leaves
- *   less.
+ * - **The sponson is 34 m by 5.85 m in plan.** The block asks for square
+ *   corners and not equal sides (the owner's reading, 8 December 2026,
+ *   docs/asset-prompts-3d.md under the SIZE CLASS blocks); the length is
+ *   the script's. Drawn 20 m long it left the plan's fill between 0.63
+ *   and 0.67 on a floor of 0.65.
  * - **The sponson stands 4.95 m clear, not 4.** At 4.1 m the live scene
  *   read 0.77 like the Light Scout's, over rule 3's 0.75.
  * - **The sponson is low**, its top 0.6 m over the axis and the step
@@ -134,7 +137,7 @@ const hull = bathyarch.pressureHull(root, { hull: black, head: rust, frame: rust
   ...HULL,
   bow: HEAD,
   stern: CONE,
-  frames: { x: [-25, 18, 31], w: 0.6, proud: 0.25 },
+  frames: { x: [-28, 18, 33.5], w: 0.6, proud: 0.25 },
 });
 // The sonar boss on the head's face: the bow.
 const BOSS = { length: 2, r: [2.2, 1.4] };
@@ -153,8 +156,8 @@ bathyarch.tubeSponsons(root, { body: grey, step: grey, tube: black, collar: rust
   ...SPONSON,
   step: { x: [-20, -3.5], rise: 1.5 },
   racks: [
-    { x: [-2.7, 13.4], y: 1.15 },
-    { x: [-19.5, -3], y: 2.65 },
+    { x: [-2.7, 13.4] },
+    { x: [-19.5, -3] },
   ],
   tubes: { z: [6.7, 8.2, 9.7], r: 0.6 },
   collar: { r: 0.74, length: 0.5, inset: 0.45 },
@@ -184,7 +187,7 @@ bathyarch.shroudedScrew(root, { ring: grey, hub: black, blade: black }, {
   x: -38.4,
   shroud: { R: 2.9, tube: 0.4 },
   hub: { x: [STERN, -36.2], r: [0.6, 1.3] },
-  blades: { count: 3, size: [0.7, 5.8, 0.35] },
+  blades: { x: -38.55, count: 3, size: [0.5, 5.8, 0.35] },
 });
 
 // The patchwork, in value.
