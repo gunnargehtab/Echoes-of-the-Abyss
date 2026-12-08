@@ -85,9 +85,15 @@
  * ridge: `seam_aft`, 8 m on the spine's ridge from x = −21 to −13, ahead
  * of the fin; `seam_fore`, 7 m on the blade's ridge from +15 to +22; and
  * `tine_seam_s` and `tine_seam_p`, 8 m on each tine's ridge from +14 to
- * +22. All four face up. `node tools/hull-maps/build.mjs corvette-hadron`
- * on 8 December 2026: raw E 18.88, calibrated 3.33 against a target of
- * 3.33, gain ×0.175, and no line from the light audit.
+ * +22. All four face up. Two of the four are on the tines and not on the
+ * blade: "along the hull line" is read as the lines this hull draws fore
+ * and aft, and it draws three, the blade's ridge and the two tines'. The
+ * tines are the hull's outline from x = +2 forward and its bow, so a light
+ * on each marks the beam and the reach, which the keel line alone would
+ * leave dark. All four run parallel to the keel. `node
+ * tools/hull-maps/build.mjs corvette-hadron` on 8 December 2026: raw E
+ * 18.88, calibrated 3.33 against a target of 3.33, gain ×0.175, and no
+ * line from the light audit.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette-hadron` read
  * the baked map on 8 December 2026: mirror 0.99; fill 0.39; one waist of
