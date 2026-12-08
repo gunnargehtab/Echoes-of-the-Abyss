@@ -36,7 +36,10 @@ The history behind each rule is in the run log (#580, then its successors) and i
 
 - **A write returns 401, 403 or 404:** stop and say so. Do not retry with another
   credential or finish the half that works. An issue filed but not linked to its
-  epic is re-filed by every later firing.
+  epic is re-filed by every later firing. When MCP reads work and every MCP write
+  returns 403, the Claude GitHub MCP Connector app is authorized on the owner's
+  account but installed on no account or repository, so GitHub lets it read public
+  data only (#2092). Say so: the owner installs the app on this repository.
 
 `git fetch` and `git push` authenticate separately. If only PR creation fails,
 push the branch anyway and report its name.
