@@ -26,8 +26,9 @@
 #
 # ECHOES_DOMAIN is the host name the DNS record points at this machine, and
 # ECHOES_BUILD the short commit sha the images were built from. The deploy job
-# writes both into the host's `.env`, which compose reads on its own: every
-# command interpolates the whole file, `up --no-build` included.
+# sends both to `deploy/echoes-deploy.sh up`, which writes them into the deploy
+# user's `~/echoes.env` and passes it with `--env-file`: every command
+# interpolates the whole file, `up --no-build` included.
 #
 # `!reset` needs Docker Compose 2.24 or newer: it empties the base file's port
 # lists instead of appending to them.

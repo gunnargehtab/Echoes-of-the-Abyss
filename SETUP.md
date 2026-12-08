@@ -217,8 +217,9 @@ ECHOES_BUILD=$(git rev-parse --short HEAD) \
   it dials `wss://<host>:3000`. Caddy (`deploy/Caddyfile`) issues a Let's Encrypt
   certificate for the name and terminates TLS on 443 for the page and on 3000 for
   the game server. Neither app container publishes a port of its own.
-- **`CORS_ORIGIN` is `https://<host>`**, from `ECHOES_DOMAIN` in the host's
-  `.env`. Compose refuses to start without it.
+- **`CORS_ORIGIN` is `https://<host>`**, from `ECHOES_DOMAIN` in the deploy
+  user's `~/echoes.env`, which `deploy/echoes-deploy.sh up` writes and passes
+  with `--env-file`. Compose refuses to start without it.
 - **`ECHOES_BUILD` is required too**, so no hosted report reads `dev` (#1576).
   The deploy job sets it to the short commit sha and writes it beside
   `ECHOES_DOMAIN`.
