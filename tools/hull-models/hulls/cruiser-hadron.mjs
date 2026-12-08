@@ -58,8 +58,9 @@
  *   from x = +9.7 to +40.3. Astern it closes to nothing against the
  *   hull's chine at +7.5, where the band crosses; ahead it ends on the
  *   band's inner flat at +41.6, still 2.0 m wide on each side of the
- *   hull. The block does not count those corners, where the band meets
- *   the blade (the owner, 8 December 2026, #2032).
+ *   hull. The block does not count either corner, where the band meets
+ *   the blade, though the forward one does not close to a point (the
+ *   owner, 8 December 2026, #2032).
  * - Neither of the other two carries it: no part of the Light Scout or
  *   the Corvette closes round water.
  *

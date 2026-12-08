@@ -1079,9 +1079,9 @@ band are at least 4 m across in plan. The bar's ends stand at least 4 m
 clear of the blade, and the water between each tine and the blade, and
 between the ring and the blade, is at least 4 m wide. The water is read
 where it runs from instrument to blade: the corner where a pylon or the
-band meets the blade closes to a point and is not counted. Each carries its
-own instrument and neither of the other two's. The Cruiser's hull is no
-slimmer for its length than the Corvette's.
+band meets the blade is not counted. Each carries its own instrument and
+neither of the other two's. The Cruiser's hull is no slimmer for its length
+than the Corvette's.
 ```
 
 Each feature is an argument about sound or depth, as the law asks of every rule:
@@ -1107,8 +1107,10 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   readings of the block on 8 December 2026
   ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). The 4 m of water
   is not counted in a corner: a ring about a pointed blade must cross it, and a pylon square
-  to the keel would draw the scout's bar across the Corvette's bow, so the pylon is raked. The
-  ring's band may rest on a post where it crosses the blade, so the band is whole from above.
+  to the keel would draw the scout's bar across the Corvette's blade ahead of amidships, so
+  the pylon is raked. As built the Corvette's corner and the Cruiser's after one close to a
+  point, and the Cruiser's forward one ends 2.0 m wide on the band's inner flat. The ring's
+  band may rest on a post where it crosses the blade, so the band is whole from above.
 
 The four blocks were recorded before the redraws that owe them
 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December

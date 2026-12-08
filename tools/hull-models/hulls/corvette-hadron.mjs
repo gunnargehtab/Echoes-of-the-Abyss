@@ -127,7 +127,7 @@
  * - **The tines taper.** The block's 4 m is "each tine at its root". Each
  *   is 4.60 m there and under 4 m forward of x = +15.7.
  * - **The pylons are raked forward**, 6 m in 7.6 m of span. A pylon square
- *   to the keel is a bar across the bow, and the bar is the Light
+ *   to the keel is a bar across the blade, and the bar is the Light
  *   Scout's. The rake is why the water behind the pylon's leading edge is
  *   a wedge, above.
  * - **The hardpoints are torpedoes on the pylons.** The export's were its

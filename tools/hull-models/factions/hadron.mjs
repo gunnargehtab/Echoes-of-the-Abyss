@@ -3092,7 +3092,7 @@ export function hydrophoneBar(root, { alloy, crystal }, { x, y = 0, half, tip, c
  * a side, `t` thick at height `y`, a parallelogram in plan: `blade` its two
  * stations `[aft, fore]` at `inner` off the keel, inside the blade, and
  * `tine` its two on the tine's own axis. Raked forward on purpose — a pylon
- * square to the keel is a bar across the bow, and the bar is the scout's.
+ * square to the keel is a bar across the blade, and the bar is the scout's.
  *
  * `hardpoints` are the Corvette block's "visible torpedo hardpoints": a
  * torpedo lying fore and aft on the pylon's back at each of `hardpoints.z`
