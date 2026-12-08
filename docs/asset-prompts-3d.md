@@ -1077,7 +1077,7 @@ blade, each tine at its root and the ring's band are at least 4 m across in
 plan. The bar's ends stand at least 4 m clear of the blade, and the water
 between each tine and the blade, and between the ring and the blade, is at
 least 4 m wide. Each carries its own instrument and neither of the other
-two's.
+two's. The Cruiser's hull is no slimmer for its length than the Corvette's.
 ```
 
 Each feature is an argument about sound or depth, as the law asks of every rule:
@@ -1121,6 +1121,12 @@ antenna, the Antiphon a ring and the Gantry two screw shrouds. Rule 3's 0.85 bet
 holds those apart. The Verger's comb is its accent, so with both antennae combed the
 Cruiser's accent is another part, which its redraw's header names
 ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)).
+
+As built, the Knights' Light Scout is 6.4 m in beam on 60 m, the Corvette 12.8 m on 80 m and
+the Cruiser 21.0 m on 130 m: 0.107, 0.160 and 0.162 of the length. The owner set that order on
+8 December 2026 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)): the
+heavy hull is no slimmer for its length than the Corvette, so those two differ by fork and ring
+and overlap at 0.66.
 
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding

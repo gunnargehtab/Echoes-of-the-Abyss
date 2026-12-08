@@ -98,7 +98,7 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette-hadron` read
  * the baked map on 8 December 2026: mirror 0.99; fill 0.39; one waist of
  * 23 %, the notch between the shoulder and the pylons; forked reach 19 %
- * of the length, the tines; nearest plan the Cruiser at 0.66 (0.658), its
+ * of the length, the tines; nearest plan the Cruiser at 0.66 (0.663), its
  * nearest kin and its nearest size class, then the Herald at 0.545; the
  * Light Scout at 0.44; the nearest of another navy's is the Consortium's
  * Corvette at 0.50. The measure counts one part standing 4 m clear to
@@ -115,9 +115,11 @@
  * - **The blade stops 9 m short of the bow.** "One each side of the bow"
  *   is drawn as the tines reaching past the blade's point, so the fork is
  *   open at its mouth and the blade is the shortest thing forward.
- * - **The beam is 0.16 of the length**, against the Light Scout's 0.107
- *   and the Cruiser's 0.146: the block's "compact", and the proportion
- *   rule 3 asks beside the feature. A blade 14.4 m in beam read nearer
+ * - **The beam is 0.16 of the length**, against the Light Scout's 0.107:
+ *   the block's "compact", and the proportion rule 3 asks beside the
+ *   feature. The Cruiser's is 0.162, no slimmer for its length than this
+ *   hull by the owner's decision on 8 December 2026 (#2032), so the fork
+ *   and not the beam parts those two. A blade 14.4 m in beam read nearer
  *   the Consortium's Corvette than the Herald, so it is 12.8 m.
  * - **The tines taper.** The block's 4 m is "each tine at its root". Each
  *   is 4.60 m there and under 4 m forward of x = +15.7.

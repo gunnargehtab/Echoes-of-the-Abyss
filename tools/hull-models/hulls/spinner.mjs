@@ -77,8 +77,9 @@
  * map on 3 December 2026: mirror 0.91; no waist; no forked reach; one part
  * a side standing 4 m clear, 7.4 m to port and 8.8 m to starboard;
  * nearest plan the Commune's Corvette at 0.64, its nearest kin, then the
- * Blight at 0.54; the nearest of another navy's is the Order's Cruiser at
- * 0.56. What the measure asks of the shape is in pelagia.mjs, over the
+ * Blight at 0.54; the nearest of another navy's was the Order's Cruiser at
+ * 0.56, and since #2032 redrew that hull is the Order's Thurible at
+ * 0.52. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.65 m here (3 % of the length), and a fluke
  * rooted in the last 15 % of the length, where the measure counts no
  * waist. The measure reads a waist only over the middle 70 % of the

@@ -79,7 +79,7 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout-hadron` read
  * the baked map on 8 December 2026: mirror 0.99; fill 0.20; no waist; no
  * forked reach; nearest plan the Lance at 0.62 (0.615), its nearest kin;
- * nearest size class the Cruiser at 0.50, the Corvette at 0.44; the
+ * nearest size class the Cruiser at 0.49, the Corvette at 0.44; the
  * nearest of another navy's is the Directorate's Cruiser at 0.535.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:

@@ -49,13 +49,15 @@
  *   2.0 m at the ring; and `ring_post_fore` and `ring_post_aft`, an alloy
  *   post 1.8 m across on the keel under each crossing, at x = +43.8 and
  *   +4.2, hidden under the band from above.
- * - The water. The hull is 8.56 m in beam at the spokes and the band's
- *   inner flat is 17.58 m off the keel, so each spoke crosses 13.3 m of
+ * - The water. The hull is 9.46 m in beam at the spokes and the band's
+ *   inner flat is 17.58 m off the keel, so each spoke crosses 12.85 m of
  *   open water. The two spokes and the hull's two crossings quarter it:
- *   on the baked map each after quarter holds a circle 10.5 m across and
- *   each forward one 11.6 m. Between ring and hull it is 4 m wide or more
- *   from x = +9.4 to +40.5 and closes to nothing against the hull's chine
- *   at +7.2 and +41.6, where the band crosses.
+ *   on the baked map each after quarter holds a circle 10.3 m across and
+ *   each forward one 11.4 m. Between ring and hull it is 4 m wide or more
+ *   from x = +9.7 to +40.3. Astern it closes to nothing against the
+ *   hull's chine at +7.5, where the band crosses; ahead it ends on the
+ *   band's inner flat at +41.6, still 2.0 m wide on each side of the
+ *   hull.
  * - Neither of the other two carries it: no part of the Light Scout or
  *   the Corvette closes round water.
  *
@@ -63,7 +65,7 @@
  *
  * - **The hull**, `hull_fore` and `hull_aft` (`kiteBlade`): two four-sided
  *   prisms on their corners, base to base. A true point on the bow;
- *   widest 26 m abaft amidships, 19.0 m in beam and 6.4 m deep; drawn in
+ *   widest 26 m abaft amidships, 21.0 m in beam and 6.4 m deep; drawn in
  *   to 8.0 m at x = −57.5. Pale alloy, a ridge on the crown and a knife
  *   edge at each chine.
  * - **The ring**, above, with `ring_thread`: a lit band 0.58 m across
@@ -103,17 +105,17 @@
  * `drive_prism`; the sensor arrays, `ring_thread` and the two mast
  * finials; and the three runs of the spine. On `crystal_panel_glow`: the
  * eight ports. Every one shows from above. `node tools/hull-maps/build.mjs
- * cruiser-hadron` on 8 December 2026: raw E 92.42, calibrated 22.89
- * against a target of 22.88, gain ×0.247, and no line from the light
+ * cruiser-hadron` on 8 December 2026: raw E 87.51, calibrated 22.90
+ * against a target of 22.88, gain ×0.261, and no line from the light
  * audit. The export's lit run under the keel, the one lamp the audit named
  * on every build (#890), is not drawn.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs cruiser-hadron` read the
- * baked map on 8 December 2026: mirror 0.99; fill 0.33; one waist of
- * 29 %, the hull between its shoulder and the ring; no forked reach;
- * nearest plan the Corvette at 0.66 (0.658), its nearest kin and its
- * nearest size class; the Light Scout at 0.50; the nearest of another
- * navy's is the Consortium's Corvette at 0.56.
+ * baked map on 8 December 2026: mirror 0.99; fill 0.35; one waist of
+ * 30 %, the hull between its shoulder and the ring; no forked reach;
+ * nearest plan the Corvette at 0.66 (0.663), its nearest kin and its
+ * nearest size class; the Light Scout at 0.49; the nearest of another
+ * navy's is the Consortium's Corvette at 0.60.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -121,15 +123,18 @@
  *   an alloy edge; the law's value rule makes alloy the body and the
  *   lightest thing in the plan. The indigo is the citadel and the joint
  *   round each armour plate.
- * - **The hull is slim: 19.0 m on 130 m, 0.146 of the length.** A hull
- *   25 m in beam with the ring further aft read nearest the Consortium's
- *   Corvette at 0.70, another navy's, which rule 2 refuses. "Large" is
- *   answered by the length, the armour and a ring 44 m across, more than
- *   twice the beam.
+ * - **The hull is 21.0 m in beam on 130 m, 0.162 of the length.** The
+ *   owner's decision on 8 December 2026 (#2032): the heavy hull is no
+ *   slimmer for its length than the Corvette, 12.8 m on 80 m and 0.160.
+ *   It was built first at 19.0 m, 0.146, and read slimmer for its length
+ *   than the Corvette. It is no wider because 25 m and 28 m, all else as
+ *   built, read nearest the Consortium's Corvette at 0.68 and 0.70,
+ *   another navy's, which rule 2 refuses. "Large" is answered by the
+ *   length, the armour and a ring 44 m across, more than twice the beam.
  * - **The ring is forward, on x = +24**, about the citadel and the masts:
  *   it is the command hull's instrument and it stands where the hull
  *   commands from. Its radius, 20.5 m to the band's middle line, is what
- *   leaves 13.3 m of water at each spoke.
+ *   leaves 12.85 m of water at each spoke.
  * - **The ring rides over the hull** and does not pass through it, so the
  *   band is whole from above and reads as one part. That is what the two
  *   posts are for; the block names spokes and no posts.
@@ -168,11 +173,11 @@ const panel = hadron.ink.crystalPanelGlow(3.2);
 const root = new THREE.Group();
 root.name = 'hadron_cruiser';
 
-// The hull: a long blade, 19 m in beam on 130 m, widest 26 m abaft amidships.
+// The hull: a long blade, 21 m in beam on 130 m, widest 26 m abaft amidships.
 const hull = hadron.kiteBlade(root, alloy, {
   name: 'hull',
   bow: BOW,
-  shoulder: { x: -26, half: 9.5, height: 3.2 },
+  shoulder: { x: -26, half: 10.5, height: 3.2 },
   stern: { x: -57.5, half: 4 },
 });
 const ON = ['hull_fore', 'hull_aft'];
