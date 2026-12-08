@@ -77,8 +77,8 @@
  * LIGHT (gate 3, the bake's SIG 6 from tools/hull-maps/models.mjs):
  * "navigation marks only" is five lamps, a dome on the sail, one on each
  * shoulder, a strip on the casing aft and one across the stern cone:
- * 4.8 m² facing up. The bake read raw E 8.13 and calibrated it to 0.70
- * against a target of 0.69, a gain of ×0.085.
+ * 4.8 m² facing up. The bake read raw E 7.87 and calibrated it to 0.68
+ * against a target of 0.69, a gain of ×0.089.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout-bathyarch`
  * read the baked map on 8 December 2026: mirror 0.97; fill 0.70; one
