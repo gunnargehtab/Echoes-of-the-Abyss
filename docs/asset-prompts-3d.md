@@ -1096,8 +1096,9 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   long as it is wide leaves the plan under the law's fill floor. The Light Scout may bolt a
   saddle tank to each flank, 2.0 m clear as built, under the 4 m the block keeps for the
   Corvette. The Cruiser is one pressure hull, which is how the law's "a cylinder or a box"
-  reads, with its two tunnels off the quarters. Its two lattice towers are the Cruiser block's "fixed hydrophone
-  masts", which the law now lists among what may stand on a pressure hull.
+  reads, with its two tunnels off the quarters. Its two lattice towers are the Cruiser
+  block's "fixed hydrophone masts", which the law now lists among what may stand on a
+  pressure hull.
 - **The Commune's tail is what a hull that runs is driven by**, and the Commune runs rather
   than be heard. The fork is the fastest swimmer's, the round fluke the sprinter's, and the
   whip the tail of a leaf that glides.
