@@ -33,6 +33,8 @@ import {
   plan,
   louvres,
   loft,
+  sweep,
+  uvAlike,
   bothSides,
   polar,
   part,
@@ -5747,6 +5749,450 @@ export function soundingVanes(root, mats, opts) {
       blade(f, name, p, skins[(i + 1) % skins.length]);
     }
   });
+}
+
+/* --------------------------------------------------------------------------
+ * The line hulls as submarines (#2029, off #2023). docs/factions.md's
+ * silhouette law makes a Consortium hull "a submarine that has been repaired
+ * rather than replaced": a pressure hull that carries everything, a sail,
+ * and the gear the job hangs clear of it. The Light Scout, the Corvette and
+ * the Cruiser were the first three redrawn to it, and what they are made of
+ * is here for the seven that follow: the pressure hull and its patch plate,
+ * the sail, the stern's fins and its shrouded screw, and the three SIZE CLASS
+ * features (docs/asset-prompts-3d.md Block 3) — the boom and its boxed
+ * sensor head, the sponson with its tube racks, the square screw tunnel.
+ *
+ * Every builder is in the kit's own frame and in metres: bow on +X, port on
+ * −z, kit.mjs `add` and never `part`. A drum lies along the keel by
+ * `TO_BOW`, its top to the bow, so its first vertex is on the beam and an
+ * even count puts one on each flank: the plan's half-beam is the radius.
+ * The crown is a vertex only at a count of four's multiples and the middle
+ * of a plate at six, ten and fourteen (`crownOnX`), which is where a sail or
+ * a spine plate stands.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A pressure hull: the drum from `from` to `to` along the keel at radius
+ * `r`, one frustum drawn in to `bow.tip` over `bow.length` ahead of it and
+ * one to `stern.tip` over `stern.length` abaft it, each ending in a flat
+ * face — "a curve appears only where a pressure vessel ends: a dished head
+ * or a bow cone" (docs/factions.md), and in plan each end is a chamfer. All
+ * three are cut at the drum's count, the rule read at `r`, the wide rim of
+ * each, so their plates meet edge to edge. `frames.x` stands a ring frame
+ * at each station, `frames.w` along the keel and `frames.proud` of the
+ * skin, at the rule's count for its own radius.
+ *
+ * Named `<name>`, `<name>_bow`, `<name>_stern` and `<name>_frame_<i>`.
+ * `mats` is `{ hull, head, frame }`. Returns `{ n, crown }`: the count, and
+ * the height of the skin on the crown.
+ */
+export function pressureHull(root, { hull, head, frame }, opts) {
+  const { name = 'pressure_hull', r, from, to, y = 0, z = 0, bow, stern, frames, cut: rule = METRE } = opts;
+  const n = rule.round(r);
+  add(root, name, cyl(r, r, to - from, n), hull, [(from + to) / 2, y, z], TO_BOW);
+  if (bow) add(root, `${name}_bow`, cyl(bow.tip, r, bow.length, n), head, [to + bow.length / 2, y, z], TO_BOW);
+  if (stern)
+    add(root, `${name}_stern`, cyl(r, stern.tip, stern.length, n), head, [from - stern.length / 2, y, z], TO_BOW);
+  if (frames) {
+    const fr = r + frames.proud;
+    const ring = cyl(fr, fr, frames.w, rule.round(fr));
+    frames.x.forEach((fx, i) => add(root, `${name}_frame_${i}`, ring, frame, [fx, y, z], TO_BOW));
+  }
+  return { n, crown: y + crownOnX(r, n) };
+}
+
+/** A point `stand` off a drum's axis at `deg` round it from the crown, toward starboard. */
+const roundShell = ([y, z], reach, deg) => {
+  const a = (deg * Math.PI) / 180;
+  return [y + reach * Math.cos(a), z + reach * Math.sin(a)];
+};
+
+/**
+ * Patch plate on a round shell — "repairs show as patch plate in value, not
+ * as a bent outline" (docs/factions.md). `[name, finish, [w, d], [x, deg]]`
+ * each: a plate `t` thick, `w` along the keel and `d` round the hull, laid
+ * on the facet of `on` nearest the point at station `x` and `deg` round
+ * from the crown toward starboard, negative to port (kit.mjs `seat`). A
+ * plate lies flat on one facet when `d` is under the facet's chord and
+ * `deg` is a facet's own bearing. `deckPlates` is the same plate dropped
+ * onto a deck from above, and cannot reach a flank. `axis` is the drum's
+ * `[y, z]` and `r` its radius.
+ */
+export function shellPlates(root, mats, { on, r, axis = [0, 0], t, plates }) {
+  for (const [name, finish, [w, d], [x, deg]] of plates) {
+    if (!mats[finish]) throw new Error(`shellPlates: ${name} asks for '${finish}', not among ${Object.keys(mats)}`);
+    const [sy, sz] = roundShell(axis, r + 1, deg);
+    const { at, rot } = seat(root, on, [x, sy, sz], { stand: t / 2 });
+    add(root, name, box(w, t, d), mats[finish], at, rot);
+  }
+}
+
+/**
+ * Rivet ranks along a round shell: square heads of `size`, half-sunk in the
+ * facet of `on` nearest each station, `rows` of `{ tag, deg, stations }` —
+ * `deg` round from the crown as `shellPlates` takes it. Named
+ * `rivet_<tag><i>`, one box shared.
+ */
+export function shellRivets(root, mat, { on, r, axis = [0, 0], size, rows }) {
+  const head = box(size, size, size);
+  for (const { tag, deg, stations } of rows)
+    stations.forEach((x, i) => {
+      const [sy, sz] = roundShell(axis, r + 1, deg);
+      const { at, rot } = seat(root, on, [x, sy, sz]);
+      add(root, `rivet_${tag}${i}`, head, mat, at, rot);
+    });
+}
+
+/**
+ * Lamps laid on the plate under them: `[name, [l, h, w], [x, z]]` each, a
+ * box `l` along the keel, dropped onto `on` at its station and lying on the
+ * facet it lands on (kit.mjs `seat`, `drop`), so each shows its top to the
+ * chart and rests on the hull (docs/asset-prompts-3d.md, "Glow encodes
+ * loudness").
+ */
+export function seatedLamps(root, lampM, { on, lamps }) {
+  for (const [name, [l, h, w], [x, z]] of lamps) {
+    const { at, rot } = seat(root, on, [x, 0, z], { stand: h / 2, drop: true });
+    add(root, name, box(l, h, w), lampM, at, rot);
+  }
+}
+
+/**
+ * The sail: one plate stood on edge along the keel, `width` across and
+ * `height` tall from `foot`, its two forward corners chamfered `chamfer` —
+ * a box with its leading edge cut, never a teardrop — and a cap plate of
+ * `cap.t` on its head in another value, `cap.over` proud of the wall all
+ * round. `band` lays a lit plate between the wall and the cap, `band.t`
+ * thick and `band.over` proud of the wall, named `band.name`: the cap
+ * covers all of it but the rim that stands past the cap, so "lit ports"
+ * (UNIT — Cruiser) show the chart a lit line round the sail's head and the
+ * conn view a lit band under its brow. `planes` hangs a fairwater plane a
+ * side, `[chord, t, span]` at station `x` and height `y`, its root
+ * `planes.sink` inside the wall.
+ *
+ * `<name>`, `<band.name>`, `<name>_cap`, `<name>_plane_s` and `_p`. `mats`
+ * is `{ wall, cap, plane, band }`. Returns the cap's top.
+ */
+export function sail(root, { wall, cap: capMat, plane, band: bandMat }, opts) {
+  const { name = 'sail', x: [aft, fore], foot, height, width, chamfer, cap, planes, band } = opts;
+  const outline = (grow) => {
+    const hw = width / 2 + grow;
+    const c = chamfer + grow * (Math.SQRT2 - 1);
+    return [
+      [aft - grow, -hw],
+      [fore + grow - c, -hw],
+      [fore + grow, -hw + c],
+      [fore + grow, hw - c],
+      [fore + grow - c, hw],
+      [aft - grow, hw],
+    ];
+  };
+  add(root, name, plan(outline(0), height), wall, [0, foot + height / 2, 0]);
+  const lit = band ? band.t : 0;
+  if (band) add(root, band.name, plan(outline(band.over), lit), bandMat, [0, foot + height + lit / 2, 0]);
+  const top = foot + height + lit + (cap ? cap.t : 0);
+  if (cap) add(root, `${name}_cap`, plan(outline(cap.over ?? 0), cap.t), capMat, [0, top - cap.t / 2, 0]);
+  if (planes) {
+    const [chord, t, span] = planes.size;
+    bothSides((side, sgn) =>
+      add(root, `${name}_plane_${side}`, box(chord, t, span), plane, [
+        planes.x,
+        planes.y,
+        sgn * (width / 2 + span / 2 - (planes.sink ?? 0.2)),
+      ])
+    );
+  }
+  return top;
+}
+
+/**
+ * The stern's four fins: an upper and a lower rudder on the centreline and
+ * a plane a side, each one plate `t` thick from `x[0]` to `x[1]`, the
+ * rudders from `rudder[0]` to `rudder[1]` off the axis and the planes from
+ * `planes[0]` to `planes[1]`. Their roots are inside the stern cone and
+ * their after ends carry the screw's shroud (`shroudedScrew`). A plane's
+ * tip inside the hull's half-beam adds nothing to the plan's width.
+ * `rudder_upper · rudder_lower · stern_plane_s · stern_plane_p`.
+ */
+export function sternFins(root, mat, { x: [aft, fore], y = 0, t, rudder, planes, lower = rudder }) {
+  const cx = (aft + fore) / 2;
+  const len = fore - aft;
+  add(root, 'rudder_upper', box(len, rudder[1] - rudder[0], t), mat, [cx, y + (rudder[0] + rudder[1]) / 2, 0]);
+  add(root, 'rudder_lower', box(len, lower[1] - lower[0], t), mat, [cx, y - (lower[0] + lower[1]) / 2, 0]);
+  bothSides((side, sgn) =>
+    add(root, `stern_plane_${side}`, box(len, t, planes[1] - planes[0]), mat, [
+      cx,
+      y,
+      (sgn * (planes[0] + planes[1])) / 2,
+    ])
+  );
+}
+
+/**
+ * A shrouded screw on an axis along the keel: the shroud, a ring of `tube`
+ * section on radius `R` across the keel at `x`; the hub, a drum from
+ * `hub.x[0]` aft to `hub.x[1]` forward, `hub.r[0]` at its after end and
+ * `hub.r[1]` at its forward; and `blades.count` flat blades through the hub
+ * a `1 / count` of a half turn apart, `[chord, length, t]`, each a diameter.
+ * Every ring at the rule's count. `tag` names a side's (`_s`, `_p`); one on
+ * the keel has none. `prop_shroud · prop_hub · prop_blade_<i>`.
+ */
+export function shroudedScrew(root, { ring, hub: hubMat, blade }, opts) {
+  const { tag = '', x, y = 0, z = 0, shroud, hub, blades, cut: rule = METRE } = opts;
+  const sfx = tag ? `_${tag}` : '';
+  if (shroud)
+    add(
+      root,
+      `prop_shroud${sfx}`,
+      torus(shroud.R, shroud.tube, rule.round(shroud.tube), rule.round(shroud.R + shroud.tube)),
+      ring,
+      [x, y, z],
+      [0, Math.PI / 2, 0]
+    );
+  const [hAft, hFore] = hub.x;
+  add(
+    root,
+    `prop_hub${sfx}`,
+    cyl(hub.r[1], hub.r[0], hFore - hAft, rule.round(Math.max(...hub.r))),
+    hubMat,
+    [(hAft + hFore) / 2, y, z],
+    TO_BOW
+  );
+  const leaf = box(...blades.size);
+  for (let i = 0; i < blades.count; i++)
+    add(root, `prop_blade${sfx}_${i}`, leaf, blade, [blades.x ?? x, y, z], [(i * Math.PI) / blades.count, 0, 0]);
+}
+
+/**
+ * The Light Scout's plan feature (SIZE CLASS — Bathyarch Consortium): "a
+ * boxed sensor head on a straight boom, the head carried at least 4 m ahead
+ * of the pressure hull and wider than the boom under it". The boom is one
+ * square bar along the keel from `boom.x[0]`, inside the bow's face, to
+ * `boom.x[1]`, under the head; a collar plate rings its root; the head is a
+ * box standing on the boom's forward end, `head.sink` of the boom let into
+ * its floor, with a brow over its face, a slot of an aperture in the face
+ * and a cheek plate a side. A script checks the two figures the block
+ * gives, since they are the feature: `gap`, the clear water between the
+ * hull's foremost point and the head's after face, which the builder
+ * returns beside `head`, the head's full width over its cheeks.
+ *
+ * `sensor_boom · boom_collar · sensor_head · sensor_brow · sensor_aperture ·
+ * sensor_cheek_p · sensor_cheek_s`. `mats` is `{ boom, collar, head, brow,
+ * aperture, cheekP, cheekS }`.
+ */
+export function sensorBoom(root, mats, opts) {
+  const { boom, collar, head, brow, aperture, cheeks, hullBow } = opts;
+  const [bAft, bFore] = boom.x;
+  const [bh, bw] = boom.section;
+  add(root, 'sensor_boom', box(bFore - bAft, bh, bw), mats.boom, [(bAft + bFore) / 2, boom.y, 0]);
+  if (collar) add(root, 'boom_collar', box(...collar.size), mats.collar, [collar.x, boom.y, 0]);
+  const [hAft, hFore] = head.x;
+  const foot = boom.y + bh / 2 - (head.sink ?? 0.3);
+  const hy = foot + head.height / 2;
+  add(root, 'sensor_head', box(hFore - hAft, head.height, head.width), mats.head, [(hAft + hFore) / 2, hy, 0]);
+  if (brow)
+    add(root, 'sensor_brow', box(...brow.size), mats.brow, [
+      hFore - brow.size[0] / 2 + (brow.over ?? 0),
+      foot + head.height + brow.size[1] / 2,
+      0,
+    ]);
+  if (aperture)
+    add(root, 'sensor_aperture', box(...aperture.size), mats.aperture, [
+      hFore + aperture.size[0] / 2 - (aperture.sink ?? 0.05),
+      hy + (aperture.dy ?? 0),
+      0,
+    ]);
+  let width = head.width;
+  if (cheeks) {
+    const [cl, ch, ct] = cheeks.size;
+    width += 2 * (ct - (cheeks.sink ?? 0.05));
+    for (const [side, sgn, mat] of [
+      ['p', -1, mats.cheekP],
+      ['s', 1, mats.cheekS],
+    ])
+      add(root, `sensor_cheek_${side}`, box(cl, ch, ct), mat, [
+        cheeks.x,
+        hy + (cheeks.dy ?? 0),
+        sgn * (head.width / 2 + ct / 2 - (cheeks.sink ?? 0.05)),
+      ]);
+  }
+  return { gap: hAft - hullBow, head: width, boom: bw };
+}
+
+/**
+ * The Corvette's plan feature (SIZE CLASS — Bathyarch Consortium): "a
+ * square sponson on each flank, standing at least 4 m clear of the pressure
+ * hull, with the torpedo tubes racked in it". A sponson is one box from
+ * `x[0]` to `x[1]`, `z[0]` inside the hull's skin to `z[1]` outboard, and
+ * square-cornered in plan; its after part stands a step higher (`step`),
+ * and each of `racks` lays one rank of tubes along the keel at the heights
+ * `racks[i].y`, breech at `x[0]` and muzzle at `x[1]`, at the stations
+ * `tubes.z` across the sponson — so a rack on the step fires over the rack
+ * ahead of it. Every tube carries a muzzle collar in older plate and every
+ * rack `straps` across its tubes. Nothing here stands outboard of `z[1]`,
+ * so the box alone draws the plan.
+ *
+ * `sponson_<side> · sponson_step_<side> · torp_<side><rack>_<i> ·
+ * torp_collar_<side><rack>_<i> · rack_strap_<side><rack>_<k>`, starboard
+ * first. `mats` is `{ body, step, tube, collar, strap }`.
+ */
+export function tubeSponsons(root, mats, opts) {
+  const { x: [aft, fore], z: [inner, outer], y: [foot, top], step, racks, tubes, collar, straps } = opts;
+  const { cut: rule = METRE } = opts;
+  const wide = outer - inner;
+  const ring = cyl(collar.r, collar.r, collar.length, rule.round(collar.r));
+  bothSides((side, sgn) => {
+    const zc = (sgn * (inner + outer)) / 2;
+    add(root, `sponson_${side}`, box(fore - aft, top - foot, wide), mats.body, [(aft + fore) / 2, (foot + top) / 2, zc]);
+    if (step) {
+      const [sAft, sFore] = step.x;
+      const [sIn, sOut] = step.z ?? [inner, outer];
+      add(root, `sponson_step_${side}`, box(sFore - sAft, step.rise, sOut - sIn), mats.step, [
+        (sAft + sFore) / 2,
+        top + step.rise / 2,
+        (sgn * (sIn + sOut)) / 2,
+      ]);
+    }
+    racks.forEach(({ x: [breech, muzzle], y }, k) => {
+      const bore = cyl(tubes.r, tubes.r, muzzle - breech, rule.round(tubes.r));
+      tubes.z.forEach((tz, i) => {
+        add(root, `torp_${side}${k}_${i}`, bore, mats.tube, [(breech + muzzle) / 2, y, sgn * tz], TO_BOW);
+        add(root, `torp_collar_${side}${k}_${i}`, ring, mats.collar, [muzzle - collar.inset, y, sgn * tz], TO_BOW);
+      });
+      const span = tubes.z[tubes.z.length - 1] - tubes.z[0] + 2 * tubes.r + 2 * straps.over;
+      const mid = (tubes.z[0] + tubes.z[tubes.z.length - 1]) / 2;
+      straps.at.forEach((f, j) =>
+        add(root, `rack_strap_${side}${k}_${j}`, box(straps.size[0], straps.size[1], span), mats.strap, [
+          breech + f * (muzzle - breech),
+          y + tubes.r * Math.cos(Math.PI / rule.round(tubes.r)) + straps.size[1] / 2 - straps.sink,
+          sgn * mid,
+        ])
+      );
+    });
+  });
+  return { clear: outer };
+}
+
+/**
+ * A saddle tank on each flank: a ballast tank bolted on outside the
+ * pressure hull, one slab from `x[0]` to `x[1]` and `z[0]` inside the
+ * hull's skin to `z[1]` outboard, `y[0]` to `y[1]`, its two outboard
+ * corners chamfered `chamfer` in plan, and `straps.at` bands (fractions of
+ * its length, `[length, proud]`) over its top and down its outboard face.
+ * It is the Light Scout's, and it is the reason that hull's plan is kin to
+ * the Corvette's: a tank stands under 4 m clear of the hull where a sponson
+ * stands over it (SIZE CLASS — Bathyarch Consortium), and the builder
+ * refuses one that does not.
+ *
+ * `saddle_tank_<side> · tank_strap_<side>_<k>`, starboard first. `mats` is
+ * `{ tank, strap }`; `hull` the pressure hull's half-beam.
+ */
+export function saddleTanks(root, mats, { x: [aft, fore], z: [inner, outer], y: [foot, top], chamfer, straps, hull }) {
+  if (outer - hull >= 4) throw new Error(`saddleTanks: ${outer - hull} m clear of the hull is a sponson`);
+  const c = chamfer;
+  const [sl, proud] = straps.size;
+  bothSides((side, sgn) => {
+    const outline = [
+      [aft, inner],
+      [aft, outer - c],
+      [aft + c, outer],
+      [fore - c, outer],
+      [fore, outer - c],
+      [fore, inner],
+    ].map(([px, pz]) => [px, sgn * pz]);
+    if (sgn < 0) outline.reverse();
+    add(root, `saddle_tank_${side}`, plan(outline, top - foot), mats.tank, [0, (foot + top) / 2, 0]);
+    straps.at.forEach((f, k) =>
+      add(root, `tank_strap_${side}_${k}`, box(sl, top - foot + proud, outer - inner + proud), mats.strap, [
+        aft + f * (fore - aft),
+        (foot + top) / 2 + proud / 2,
+        sgn * ((inner + outer) / 2 + proud / 2),
+      ])
+    );
+  });
+}
+
+/**
+ * The Cruiser's plan feature (SIZE CLASS — Bathyarch Consortium): "two
+ * screw tunnels, one on each quarter, square in plan, each standing at
+ * least 4 m clear of the pressure hull, with open water on the keel between
+ * them". A tunnel is a square duct of four plates — roof, floor, an inboard
+ * and an outboard wall, `wall` thick — from `x[0]` to `x[1]` along the
+ * keel and `z[0]` to `z[1]` off it, open fore and aft, so the roof alone
+ * draws its plan and the screw shows from astern. Inside it the screw on
+ * the duct's axis (`shroudedScrew` with no ring: the duct is the shroud),
+ * a stay plate across the duct that carries the hub, a drive leg, one box
+ * from the hull's quarter into the inboard wall, that carries the duct, and
+ * with `shaft` the drive shaft's tube on the screw's axis from `shaft.x[0]`
+ * in the hub to `shaft.x[1]` inside the hull's flank, `shaft.r` in radius.
+ *
+ * `screw_tunnel_<side>_roof · _floor · _in · _out · tunnel_stay_<side> ·
+ * drive_leg_<side> · drive_shaft_<side> · prop_hub_<side> ·
+ * prop_blade_<side>_<i>`, starboard first. `mats` is
+ * `{ duct, stay, leg, hub, blade, shaft }`.
+ */
+export function screwTunnels(root, mats, opts) {
+  const { x: [aft, fore], z: [inner, outer], y: [foot, top], wall, hub, blades, stay, leg, shaft, cut: rule } = opts;
+  const len = fore - aft;
+  const cx = (aft + fore) / 2;
+  const cy = (foot + top) / 2;
+  bothSides((side, sgn) => {
+    const cz = (sgn * (inner + outer)) / 2;
+    const name = `screw_tunnel_${side}`;
+    add(root, `${name}_roof`, box(len, wall, outer - inner), mats.duct, [cx, top - wall / 2, cz]);
+    add(root, `${name}_floor`, box(len, wall, outer - inner), mats.duct, [cx, foot + wall / 2, cz]);
+    add(root, `${name}_in`, box(len, top - foot - 2 * wall, wall), mats.duct, [cx, cy, sgn * (inner + wall / 2)]);
+    add(root, `${name}_out`, box(len, top - foot - 2 * wall, wall), mats.duct, [cx, cy, sgn * (outer - wall / 2)]);
+    add(root, `tunnel_stay_${side}`, box(stay.t, stay.h, outer - inner - 2 * wall), mats.stay, [stay.x, cy, cz]);
+    const [lAft, lFore] = leg.x;
+    const [lIn, lOut] = leg.z;
+    const [lFoot, lTop] = leg.y;
+    add(root, `drive_leg_${side}`, box(lFore - lAft, lTop - lFoot, lOut - lIn), mats.leg, [
+      (lAft + lFore) / 2,
+      (lFoot + lTop) / 2,
+      (sgn * (lIn + lOut)) / 2,
+    ]);
+    if (shaft) {
+      const [sAft, sFore] = shaft.x;
+      const tube = cyl(shaft.r, shaft.r, sFore - sAft, (rule ?? METRE).round(shaft.r));
+      add(root, `drive_shaft_${side}`, tube, mats.shaft ?? mats.hub, [(sAft + sFore) / 2, cy, cz], TO_BOW);
+    }
+    shroudedScrew(root, { hub: mats.hub, blade: mats.blade }, { tag: side, x: blades.x, y: cy, z: cz, hub, blades, cut: rule });
+  });
+}
+
+/**
+ * A casing: plate over pressure hulls, a turtleback rather than a deck —
+ * swept bow first through `stations` (`[x, halfBeam]` each) at one height,
+ * its section a flat crown `crown` of the half-beam across with a shoulder
+ * falling from it to the sheer at `sheer` of the half-height, then a
+ * vertical wall to the foot. A crown narrower than the hulls under it and
+ * a falling shoulder are what keep it from reading as "a flat weather deck
+ * as wide as the hull" (docs/factions.md). In plan it is straight runs:
+ * each pair of stations is one run, and a station drawn in is a chamfer.
+ */
+export function casing(root, mat, { name = 'casing', stations, y: [foot, top], crown = 0.55, sheer = 0.3 }) {
+  const section = [
+    [-crown, 1],
+    [crown, 1],
+    [1, sheer],
+    [1, -1],
+    [-1, -1],
+    [-1, sheer],
+  ];
+  const hh = (top - foot) / 2;
+  const yc = (top + foot) / 2;
+  add(
+    root,
+    name,
+    uvAlike(
+      sweep(
+        stations.map(([x, hb]) => [x, hb, hh, yc]),
+        section
+      )
+    ),
+    mat
+  );
 }
 
 export { THREE };
