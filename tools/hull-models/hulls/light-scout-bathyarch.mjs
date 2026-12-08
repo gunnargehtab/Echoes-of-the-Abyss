@@ -21,7 +21,7 @@
  * foot to the taller whip's tip. 63 parts, 1,220 triangles, five
  * materials: `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, and
  * `amber_lamp` at the 3.5 the export burned at. No accent is named: every
- * pair is the kit's `bothSides`, starboard first, port at −z (#642).
+ * pair is drawn to both sides, port at −z (#642).
  *
  * THE PLAN FEATURE THE OTHER TWO LACK (docs/factions.md, rule 3; the
  * Consortium's SIZE CLASS block): "a boxed sensor head on a straight
@@ -53,12 +53,14 @@
  *   (`pressureHull`): a ten-plate black drum 8.7 m in beam, a flat on its
  *   crown, from x = −19 to +16.8; a dished head in oxide plate 2.4 m
  *   long; a stern cone in the same plate, 6 m to 2.8 m across at −25. Two
- *   frames in oxide stand 0.15 m proud of the shell.
+ *   frames in oxide stand 0.15 m proud of the shell, one abaft the casing
+ *   and one ahead of it.
  * - **The casing**, `spine_plate`: an oxide strip 2.0 m wide on the crown
  *   from −15 to +13, with one grey patch, two dogged hatches and two
  *   seams. It is under a quarter of the hull's beam, not a deck.
- * - **The sail**: 8.5 m long, 2.4 m wide and 4.2 m high over the casing,
- *   its two fore corners chamfered 0.8 m; black wall, grey cap.
+ * - **The sail**: 8.5 m long and 2.4 m wide, its wall 4.2 m from a foot
+ *   let into the crown: 3.6 m over the casing's top, 3.9 m with its cap.
+ *   Its two fore corners are chamfered 0.8 m; black wall, grey cap.
  * - **The saddle tanks**, `saddle_tank_s` and `_p`: a grey ballast tank
  *   bolted to each flank from x = −7 to +10, its outboard corners
  *   chamfered 1.2 m, two oxide straps over each.
@@ -90,14 +92,13 @@
  * - **The hull is a drum, not a box.** The law allows either. A drum is
  *   what reads as a submarine from the conn camera, and ten plates at
  *   this radius is the navy's facet rule.
- * - **The saddle tanks.** No block names them. Without them the plan was
- *   a slim full hull and read nearer another navy's slim hulls than any
- *   of its own (rule 2), and the two levers the block does give, the
- *   hull's beam and the Corvette's sponsons, could not close that inside
- *   rule 3's 0.75. A tank is a submarine's own noun, it puts plate where
- *   the Corvette hangs its sponsons at under half their reach for the
- *   length, and it is what "repaired rather than replaced" bolts on. The
- *   block's "sleek" is answered by the hull under them, 8.7 m on 60 m.
+ * - **The saddle tanks' size and station.** That the scout may carry
+ *   them is the owner's reading (8 December 2026, docs/asset-prompts-3d.md
+ *   under the SIZE CLASS blocks); 17 m long, 2.0 m clear and under the
+ *   sail is the script's. Without them the plan was a slim full hull and
+ *   read nearer another navy's slim hulls than any of its own (rule 2).
+ *   The block's "sleek" is answered by the hull under them, 8.7 m on
+ *   60 m.
  * - **The stern planes span 11 m**, 2.3 m wider than the hull, so the
  *   plan's after end fills its rectangle; the rudders stay inside the
  *   drum's height.
@@ -142,7 +143,7 @@ const hull = bathyarch.pressureHull(root, { hull: black, head: rust, frame: rust
   ...HULL,
   bow: HEAD,
   stern: CONE,
-  frames: { x: [-13.5, 14.5], w: 0.5, proud: 0.15 },
+  frames: { x: [-16.5, 14.5], w: 0.5, proud: 0.15 },
 });
 const HULL_BOW = HULL.to + HEAD.length;
 
@@ -195,7 +196,7 @@ bathyarch.shroudedScrew(root, { ring: grey, hub: black, blade: black }, {
   x: -27.9,
   shroud: { R: 2.1, tube: 0.3 },
   hub: { x: [STERN, -24.4], r: [0.5, 1.2] },
-  blades: { count: 3, size: [0.5, 4.2, 0.3] },
+  blades: { x: -28, count: 3, size: [0.4, 4.2, 0.3] },
 });
 
 // The patchwork, in value: newer grey and older oxide on the black shell.
@@ -205,9 +206,9 @@ bathyarch.shellPlates(root, { grey, rust }, {
   t: 0.2,
   plates: [
     ['shell_patch_s0', 'rust', [3.4, 1.9], [9.5, 36]],
-    ['shell_patch_s1', 'grey', [2.6, 1.8], [-8, 72]],
+    ['shell_patch_s1', 'grey', [2.6, 1.8], [-12, 72]],
     ['shell_patch_p0', 'grey', [3.0, 1.9], [-4, -36]],
-    ['shell_patch_p1', 'rust', [2.4, 1.7], [10.5, -72]],
+    ['shell_patch_p1', 'rust', [2.0, 1.7], [12.2, -72]],
   ],
 });
 bathyarch.deckPlates(root, { grey }, {
@@ -238,8 +239,8 @@ bathyarch.shellRivets(root, grey, {
   r: R,
   size: 0.36,
   rows: [
-    { tag: 's', deg: 72, stations: [-16, -12, -4, 0, 4, 8] },
-    { tag: 'p', deg: -72, stations: [-16, -12, -8, -4, 0, 4] },
+    { tag: 's', deg: 72, stations: [-15.5, -8, -4, 0, 4, 8] },
+    { tag: 'p', deg: -72, stations: [-15.5, -12, -8, -4, 0, 4] },
   ],
 });
 bathyarch.shellPlates(root, { amber }, {
