@@ -39,7 +39,7 @@
  * - The head is 6.6 m wide and 3.4 m high on that 2.4 m boom, its brow
  *   7.0 m. `sensor_aperture`, let into its forward face, is the bow.
  * - Neither of the other two carries it: the Corvette's bow is the boss
- *   on its dished head and the Cruiser's the two bosses on its two.
+ *   on its dished head and the Cruiser's the boss on its bow's face.
  * - It carries neither of theirs. One screw on the keel. The saddle tanks
  *   stand 2.0 m clear of the hull amidships, 2.15 m over their straps,
  *   under the 4 m at which the block counts a sponson (`saddleTanks`
