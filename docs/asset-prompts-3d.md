@@ -1145,7 +1145,11 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   shoulders inside the plan. `light_organ_strip` stays under the keel, since the issue keeps
   every lamp's name: as built it is 66 m long, and no map sees it. Accepted as built: no
   rostrum, seven tail blades, no keel spurs, no band ribs, and comb masts 0.6 m unequal,
-  which is not the accent.
+  which is not the accent. A seventh reading followed its review: the light band down each
+  flank stays, the starboard one begun 4.3 m aft of the port's and ended 2.1 m ahead of it
+  as built. [factions.md](factions.md#silhouette-law) asks that the photophores be unpaired,
+  and a run that differs in length and in both ends is read as meeting it, since the issue
+  keeps both lamps' names. One band broken at a join, or ended a plate short, was not taken.
 - **The Knights' instrument says what the hull does with sound.** A bar is a baseline, two
   hydrophones a known distance apart, and the scout listens across it. A fork brackets the
   bearing a strike hull fires down. A ring has no bearing: the command hull is loud all round.

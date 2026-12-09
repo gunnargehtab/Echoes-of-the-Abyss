@@ -3489,7 +3489,7 @@ model.
 | --- | --- | --- |
 | [Bathyarch Consortium](concept-art/renders/cruiser-bathyarch.png) | Thermal Vein | Sodium work-lamps over basalt, ember at a vent mouth |
 | [Pelagia Commune](concept-art/renders/abyssal-submersible-pelagia.png) | Kelp Forest | Biolight seams in forty-metre kelp |
-| [Abyssal Directorate](concept-art/renders/cruiser-directorate.png) | Abyssal Trench | A crimson band down each flank over rows of crimson points, and no world light at all |
+| [Abyssal Directorate](concept-art/renders/cruiser-directorate.png) | Abyssal Trench | A crimson band along the back over rows of crimson points, a crimson strip under the keel, and no world light at all |
 | [Hadron Knights](concept-art/renders/cruiser-hadron.png) | Resonance Field | Razor-thin violet on blade hulls, lit crystal underfoot |
 
 These are presentation artifacts, not evidence. A model is approved by the

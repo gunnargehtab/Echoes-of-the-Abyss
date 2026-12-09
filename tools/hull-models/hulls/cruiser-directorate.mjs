@@ -318,7 +318,11 @@
  *
  * Unpaired but for the two bands, which run both flanks as the export's
  * did, the starboard one begun 4.3 m aft of the port's and ended 2.1 m
- * ahead of it. The light organ is one lamp, to port of the keel line. The
+ * ahead of it. The owner set that reading too, on 9 December 2026 (#2075):
+ * the law's "the photophores are unpaired" is met by a run that differs in
+ * length and in both ends, and the issue keeps both lamps' names. Not
+ * taken: one band broken at a join, or one ended a plate short. The light
+ * organ is one lamp, to port of the keel line. The
  * domes alternate sides down the hull; no gill is within
  * 5 m of one across the keel along the hull; the two comb lamps are 0.55 m
  * apart along the hull, and `photophores` refuses a mirrored pair.
