@@ -15,7 +15,9 @@ import {
   bakeBox,
   bodyOf,
   canonical,
+  evenPlan,
   fill,
+  flankLimbs,
   judge,
   keelOf,
   limbs,
@@ -204,6 +206,56 @@ test('limbs are the thin parts down each flank, by how far each stands clear', (
     judge({ ...r, waists: [], limbs: found }, 'directorate').join(),
     /2 starboard limbs < 3/
   );
+});
+
+test('a thin part on the keel is neither flank’s limb (#2098)', () => {
+  // Two 45 × 16 m blocks on the keel and a 0.5 m bar between them across a
+  // 10 m slot: the strip takes the bar, whose middle stands 5 m clear of
+  // both. Its centre falls on the keel itself, which once read it to
+  // starboard, as the Knights' Corvette read its blade's point.
+  const blocks = [box(-50, -5, -8, 8), box(5, 50, -8, 8)];
+  const bar = box(-5, 5, -0.25, 0.25);
+  const legs = [box(-20, -19, -14, -8), box(-20, -19, 8, 14)];
+  const plan = draw(any(...blocks, bar, ...legs), { x0: -50, x1: 50, z0: -15, z1: 15 });
+  const found = limbs(plan, bodyOf(plan));
+  const clear = (side) => found[side].filter((m) => m >= LAW.limbM).length;
+  assert.deepEqual([clear('port'), clear('starboard')], [1, 1]);
+});
+
+test('a mirrored plan reads equal limbs though its bake differs by an edge pixel (#2098)', () => {
+  // A 100 × 16 m body and one 1 m leg a flank, each tip row 4 m clear. The
+  // bake's phase leaves the port tip at 120 alpha and the starboard tip at
+  // 140, so the map as cut reads 3.75 m to port and 4 m to starboard.
+  const body = box(-50, 50, -8, 8);
+  const legs = [box(-0.5, 0.5, -12.125, -8), box(-0.5, 0.5, 8, 12.125)];
+  const plan = draw(any(body, ...legs), { x0: -50, x1: 50, z0: -15, z1: 15 });
+  plan.a = Uint8Array.from(plan.m, (v) => v * 255);
+  const rows = [];
+  for (let i = 0; i < plan.m.length; i++) if (plan.m[i]) rows.push(Math.floor(i / plan.w));
+  const [top, bottom] = [Math.min(...rows), Math.max(...rows)];
+  for (let x = 0; x < plan.w; x++) {
+    if (plan.m[top * plan.w + x]) [plan.a[top * plan.w + x], plan.m[top * plan.w + x]] = [120, 0];
+    if (plan.m[bottom * plan.w + x]) plan.a[bottom * plan.w + x] = 140;
+  }
+  const count = (found) =>
+    ['port', 'starboard'].map((s) => found[s].filter((m) => m >= LAW.limbM).length);
+  assert.deepEqual(count(limbs(plan, bodyOf(plan))), [0, 1], 'the uneven map, as cut');
+  assert.ok(evenPlan(plan), 'a seam a pixel thick is the bake’s, not the model’s');
+  assert.deepEqual(count(flankLimbs(plan)), [1, 1]);
+
+  // The control: a leg to starboard alone is the model's, and stays one.
+  const oneSided = draw(any(body, legs[1]), { x0: -50, x1: 50, z0: -15, z1: 15 });
+  assert.equal(evenPlan(oneSided), null);
+  assert.deepEqual(count(flankLimbs(oneSided)), [0, 1]);
+
+  // A keel between rows is moved onto a row's edge, and the plan read even.
+  const off = draw(any(body, ...legs), { x0: -50, x1: 50, z0: -15.1, z1: 15.2 });
+  const even = evenPlan(off);
+  assert.ok(even && Number.isInteger(2 * even.keel), `keel ${even?.keel}`);
+  for (let y = 0; y < even.h; y++)
+    for (let x = 0; x < even.w; x++)
+      assert.equal(even.m[y * even.w + x], even.m[(2 * even.keel - 1 - y) * even.w + x]);
+  assert.deepEqual(count(flankLimbs(off)), [1, 1]);
 });
 
 test('overlap scales two plans to one length and takes the better orientation', () => {

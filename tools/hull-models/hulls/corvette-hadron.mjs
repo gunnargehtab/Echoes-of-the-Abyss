@@ -104,10 +104,9 @@
  * of the length, the tines; nearest plan the Cruiser, its nearest kin and
  * its nearest size class, then the Herald; the nearest of another navy's
  * is the Consortium's Corvette, and the Light Scout reads further off. The same
- * command reads the nearest plan live. The measure counts one part standing 4 m clear to
- * starboard and none to port, 5.75 m against 0.75 m: it strips the two
- * pylons from the body differently by a pixel of the map, and the model
- * is the same either side of the keel to the millimetre.
+ * command reads the nearest plan live. No part stands 4 m clear on either
+ * flank: the blade's point, which the strip takes, lies on the keel and
+ * is neither flank's (#2098).
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
