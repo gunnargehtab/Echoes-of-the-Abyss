@@ -12,6 +12,10 @@
  *   Tender    hull_lower · deck · strake_p/s · ballast_p · ballast_cap_pf/pa
  *             workshop · workshop_roof
  *
+ * The Tender's row is the model as it was first approved, and is `boxHull`'s
+ * and `workshop`'s list still; #2030 redrew the hull itself as a submarine
+ * (`chinedHull`, `casing`, a one-sided `flankSlabs` with `stageWork` on it).
+ *
  * Where the Order is a spar with wings, the Klaxon is a **slab with plate on
  * it** — a flat-sided box that carries its beam in the body, patched in tiers.
  * That is the one place these two modules disagree by design, and it is why the
@@ -994,7 +998,7 @@ export function floodStrips(root, { flood, lampM }, { strip, lamps, after }) {
 /**
  * Ballast blisters low on both flanks — a twelve-facet drum along X a side
  * — with what the hull hangs on each: end caps (the Tender's
- * `ballast_cap_pf/pa`, fore then aft), a keel skid under it and a pipe run
+ * `ballast_cap_pf/pa` until #2030, fore then aft), a keel skid under it and a pipe run
  * above it (the Bulwark's `keel_skid_p · pipe_p`). Written as a whole
  * starboard group then a whole port group — +z first, which is how both
  * approved files order them; the names turned round with #642.
@@ -1061,8 +1065,9 @@ export function riser(root, rust, { name, at, r, h, cut: rule = METRE }) {
  * One prop tunnel in the transom: a shroud ring on X with the hub through
  * it, each at the rule's count, and — where the hull shows its screw — blade
  * plates on the hub a half-turn apart between them, and the engine vent
- * beside it. Named by the caller: the Tender has one a side
- * (`prop_shroud_p`), the Bulwark a rank of three (`prop_shroud_0..2`).
+ * beside it. Named by the caller: the Tender had one a side
+ * (`prop_shroud_p`) until #2030 redrew it with its screws in open shrouds
+ * (`shroudedScrew`), the Bulwark a rank of three (`prop_shroud_0..2`).
  * `propTunnels` above is the Derrick's pair in one call; this is the single
  * tunnel the other two hulls compose.
  */
@@ -1102,7 +1107,8 @@ export function rudder(root, grey, { at, size }) {
  *
  * Numbered by their index in the file, not from zero: the approved exports
  * named each rivet by the running part count, so the Bulwark's run
- * `rivet_96 … rivet_159` and the Tender's `rivet_72 … rivet_99`, and
+ * `rivet_96 … rivet_159` and the Tender's `rivet_72 … rivet_99` (until
+ * #2030 redrew it, its rivets `deckRivets` and `beamPlates` since), and
  * check.mjs holds those names. `numberFrom` is that count and defaults to
  * the root's own child count, which is exactly what the approved files did.
  */
@@ -1151,7 +1157,8 @@ export function bowLamp(root, lampM, { at, size }) {
 }
 
 /**
- * The Tender's body (`hull_lower · deck · strake_p/s`): a chamfered plan
+ * The Tender's body until #2030 redrew it, and five other hulls' still
+ * (`hull_lower · deck · strake_p/s`): a chamfered plan
  * with the stern notched between the prop tunnels, the deck plate laid on
  * it a metre or two inside its rim, and a rubbing strake along each flank.
  * `hullSlab` above is the Derrick's — square-edged, with a bow plate and a
@@ -1172,11 +1179,12 @@ export function boxHull(root, { black, grey, rust }, { hull, deck, strakes }) {
  * starboard and newer to port, and not the same size, because the Klaxon
  * repairs what broke rather than what would match — the hazard band under
  * the eaves, a rank of lit ports a side, and the skylight in the roof. The
- * ports are boxes, `ports.size` deep: the Tender's stand 0.6 m proud of the
- * hazard band's eave so their top faces reach the top-down bake, where the
- * approved export's 0.4 m panels sat under it (#890). `machineryHouse` above
- * is the Derrick's louvred engine house; a workshop carries a workshop's
- * fittings.
+ * ports are boxes, `ports.size` deep, stood proud of the hazard band's eave
+ * so their top faces reach the top-down bake, where the Tender's approved
+ * export had 0.4 m panels under it (#890). `machineryHouse` above is the
+ * Derrick's louvred engine house; a workshop carries a workshop's
+ * fittings. The Furnace is its one caller since #2030 drew the Tender's
+ * workshop as a trunk on a pressure hull's crown (`casing`).
  */
 export function workshop(root, { black, grey, rust, amber, lampM, vent }, opts) {
   const { house, roof, ridge, patches, band, ports, skylight } = opts;
@@ -1200,71 +1208,163 @@ export function workshop(root, { black, grey, rust, amber, lampM, vent }, opts) 
 }
 
 /**
- * The open work deck forward (`work_deck · weld_bay_p/s · hull_plate_in_repair`):
- * a plate laid on the deck, a lit welding bay each side of the centreline,
- * and the job in hand between them — the light that is the Tender's +12
- * while welding, and the whole of its glow forward.
+ * What stands on a work stage (`flankSlabs`, one side): the kerb round its
+ * three open edges, the welding bays, the job in hand between them and the
+ * knees that carry it. The Tender's whole glow forward, and its +12 while
+ * welding. Until #2030 this was `workDeck`, a plate on an open deck with a
+ * bay either side of the keel; the hull was redrawn as a submarine and the
+ * work went out to a stage on one flank, since a hull in repair lies along
+ * one side.
+ *
+ * - `stage_kerb_o · _f · _a`: bars of older plate `kerb.w` wide and
+ *   `kerb.h` high on the stage's top at `kerb.y`, one along its outboard
+ *   edge from `kerb.x[0]` to `kerb.x[1]` and one across each end from
+ *   `kerb.z[0]` out to it. All three lie inside the stage's own outline.
+ * - `weld_bay_<tag>`: `[tag, [l, w], [x, z]]` each, a lit pad `bays.h`
+ *   thick dropped onto `on`, where the chart counts it.
+ * - `job_bearer_<i>` and `hull_plate_in_repair`: the plate, `job.size`
+ *   (`[l, t, w]`), carried `job.over` above `on` at `job.at` on a bearer
+ *   across it at each of `job.bearers`, stations off its middle.
+ * - `stage_knee_<i>`: a strut `knees.t` square at each of `knees.x`, from
+ *   `knees.foot` (`[y, z]`), on the hull under the stage, up and out to
+ *   `knees.head` inside the stage's underside.
+ *
+ * `mats` is `{ flood, rust, black }`.
  */
-export function workDeck(root, { black, flood, rust }, { deck, bays, job }) {
-  add(root, 'work_deck', box(...deck.size), black, deck.at);
-  bothSides((side, sgn) =>
-    add(root, `weld_bay_${side}`, box(...bays.size), flood, [bays.x, bays.y, sgn * bays.z])
+export function stageWork(root, { flood, rust, black }, { on, kerb, bays, job, knees }) {
+  const [aft, fore] = kerb.x;
+  const [inner, outer] = kerb.z;
+  const ky = kerb.y + kerb.h / 2;
+  add(root, 'stage_kerb_o', box(fore - aft, kerb.h, kerb.w), rust, [(aft + fore) / 2, ky, outer - kerb.w / 2]);
+  const end = box(kerb.w, kerb.h, outer - kerb.w - inner);
+  add(root, 'stage_kerb_f', end, rust, [fore - kerb.w / 2, ky, (inner + outer - kerb.w) / 2]);
+  add(root, 'stage_kerb_a', end, rust, [aft + kerb.w / 2, ky, (inner + outer - kerb.w) / 2]);
+  for (const [tag, [l, w], [x, z]] of bays.pads) {
+    const { at, rot } = seat(root, on, [x, 0, z], { stand: bays.h / 2, drop: true });
+    add(root, `weld_bay_${tag}`, box(l, bays.h, w), flood, at, rot);
+  }
+  const [jl, jt, jw] = job.size;
+  const [jx, jz] = job.at;
+  const { at: deck } = seat(root, on, [jx, 0, jz], { drop: true });
+  const bearer = box(job.bearer[0], job.over + job.bearer[1], job.bearer[2]);
+  job.bearers.forEach((dx, i) =>
+    add(root, `job_bearer_${i}`, bearer, black, [jx + dx, deck[1] + (job.over + job.bearer[1]) / 2 - job.bearer[1], jz])
   );
-  add(root, 'hull_plate_in_repair', box(...job.size), rust, job.at);
+  add(root, 'hull_plate_in_repair', box(jl, jt, jw), rust, [jx, deck[1] + job.over + jt / 2, jz]);
+  knees.x.forEach((x, i) =>
+    strut(root, `stage_knee_${i}`, [x, knees.foot[0], knees.foot[1]], [x, knees.head[0], knees.head[1]], black, knees.t)
+  );
 }
 
 /**
- * A derrick a side over the work deck (`derrick_mast_s … derrick_floodlamp_s`,
- * then port): a tapered mast standing on the deck with a hazard-amber
- * head, the boom — a tube tapering to its tip — swung up `pitch` and in
- * `yaw` toward the centreline, the fall hanging plumb to its hook, and a
- * flood lamp on the head looking down at the work. The Caisson and the
- * Baffle Barge are the same navy's lifting gear.
+ * Derricks stepped on a pressure hull's shoulder, one to each of `rigs`
+ * (`{ tag, foot: [x, z], tip: [x, y, z] }`) and so on one side or both, as
+ * the job puts them: "a crane … stands off one side only where its job
+ * puts it there" (docs/factions.md). In order, each:
  *
- * The boom is placed by its centre under Euler (0, ±yaw, pitch − π/2): laid
- * along +X, raised, then swung inboard — the approved rig's own frame, which
- * is why its facets land where they do. The tip is the geometry's top.
+ * - `derrick_step_<tag>`: a block of older plate, `step.size`, levelled on
+ *   the plate of `on` under the foot, its top `step.proud` over the plate
+ *   at the mast's own station and the rest of it let into the slope.
+ * - `derrick_mast_<tag>`: a tapered drum `mast.height` tall from `mast.sink`
+ *   inside the step's top, and `derrick_head_<tag>`, a hazard block on it.
+ * - `derrick_boom_<tag>`: a tube drawn in from `boom.r` to `boom.rTip`,
+ *   from its heel on the mast's axis `boom.heel` over the step to `tip`,
+ *   turned by the one rotation that carries +Y onto the run.
+ * - `derrick_lift_<tag>`: the topping lift, a cable from the head's axis,
+ *   `lift.sink` under its top, to the boom's tip, over the lamp.
+ * - `derrick_cable_<tag>` and `derrick_hook_<tag>`: the fall, plumb from
+ *   the tip for `fall.length`, and the hook block on its end.
+ * - `derrick_floodlamp_<tag>`: a lamp box on the head's face toward the
+ *   tip, in `flood` — the lit lamp, or the family's unlit finish where the
+ *   block floods the work only while it works (docs/models-plan.md §3.2
+ *   rule 2).
+ *
+ * Until #2030 this drew a mirrored pair on an open deck, each boom placed
+ * by a centre and two angles, and the Tender was its one caller. `mats` is
+ * `{ grey, rust, amber, black, flood }`. Returns each rig's `{ tag, top,
+ * hook }`: the head's top and the hook's foot.
  */
-export function derrickRig(root, { grey, amber, black, lampM }, opts) {
-  const { mast, head, boom, fall, hook, lamp: flood, cut: rule = METRE } = opts;
-  bothSides((side, sgn) => {
-    add(root, `derrick_mast_${side}`, cyl(mast.rTop, mast.r, mast.height, rule.round(mast.r)), grey, [
-      mast.x,
-      mast.y,
-      sgn * mast.z,
+export function derrickRig(root, { grey, rust, amber, black, flood }, opts) {
+  const { on, rigs, step, mast, head, boom, lift, fall, hook, lamp: lampBox, cut: rule = METRE } = opts;
+  const up = new THREE.Vector3(0, 1, 0);
+  const between = (name, geo, mat, a, b) => {
+    const run = b.clone().sub(a);
+    const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, run.clone().normalize()));
+    add(root, name, geo(run.length()), mat, a.clone().add(b).multiplyScalar(0.5).toArray(), [e.x, e.y, e.z]);
+  };
+  return rigs.map(({ tag, foot: [x, z], tip }) => {
+    const { at } = seat(root, on, [x, 0, z], { drop: true });
+    const stepTop = at[1] + step.proud;
+    add(root, `derrick_step_${tag}`, box(...step.size), rust, [x, stepTop - step.size[1] / 2, z]);
+    const mastTop = stepTop - mast.sink + mast.height;
+    add(root, `derrick_mast_${tag}`, cyl(mast.rTop, mast.r, mast.height, rule.round(mast.r)), grey, [
+      x,
+      mastTop - mast.height / 2,
+      z,
     ]);
-    add(root, `derrick_head_${side}`, box(...head.size), amber, [mast.x, head.y, sgn * mast.z]);
+    const top = mastTop + head.size[1] - head.sink;
+    add(root, `derrick_head_${tag}`, box(...head.size), amber, [x, top - head.size[1] / 2, z]);
+    const heel = new THREE.Vector3(x, stepTop + boom.heel, z);
+    const end = new THREE.Vector3(...tip);
+    between(`derrick_boom_${tag}`, (l) => cyl(boom.rTip, boom.r, l, rule.round(boom.r)), grey, heel, end);
+    between(
+      `derrick_lift_${tag}`,
+      (l) => cyl(lift.r, lift.r, l, rule.round(lift.r)),
+      black,
+      new THREE.Vector3(x, top - lift.sink, z),
+      end
+    );
+    add(root, `derrick_cable_${tag}`, cyl(fall.r, fall.r, fall.length, rule.round(fall.r)), black, [
+      tip[0],
+      tip[1] - fall.length / 2,
+      tip[2],
+    ]);
+    const hookFoot = tip[1] - fall.length - hook.size[1] + hook.sink;
+    add(root, `derrick_hook_${tag}`, box(...hook.size), amber, [tip[0], hookFoot + hook.size[1] / 2, tip[2]]);
+    // The lamp looks down the boom: on the head's face toward the tip, in plan.
+    const toward = new THREE.Vector3(tip[0] - x, 0, tip[2] - z).normalize();
+    const reach = head.size[0] / 2 + lampBox.size[0] / 2 - lampBox.sink;
     add(
       root,
-      `derrick_boom_${side}`,
-      cyl(boom.rTip, boom.r, boom.length, rule.round(boom.r)),
-      grey,
-      [boom.x, boom.y, sgn * boom.z],
-      [0, sgn * boom.yaw, boom.pitch - Math.PI / 2]
+      `derrick_floodlamp_${tag}`,
+      box(...lampBox.size),
+      flood,
+      [x + toward.x * reach, top - head.size[1] / 2 + lampBox.dy, z + toward.z * reach],
+      [0, Math.atan2(-toward.z, toward.x), 0]
     );
-    add(root, `derrick_cable_${side}`, cyl(fall.r, fall.r, fall.length, rule.round(fall.r)), black, [
-      fall.x,
-      fall.y,
-      sgn * fall.z,
-    ]);
-    add(root, `derrick_hook_${side}`, box(...hook.size), amber, [fall.x, hook.y, sgn * fall.z]);
-    add(root, `derrick_floodlamp_${side}`, box(...flood.size), lampM, [
-      flood.x,
-      flood.y,
-      sgn * flood.z,
-    ]);
+    return { tag, top, hook: hookFoot };
   });
 }
 
 /**
- * The spare-plate rack: plates stacked on the deck, each narrower than the
- * one under it, older plate between newer (`spare_plate_0..n`), each given
- * as `[y, size, old]`.
+ * The spare-plate rack: plates stacked on the plate of `on` under the
+ * station `[x, z]`, lying on the facet they land on, each `[[l, t, w],
+ * old]` and narrower than the one under it, older plate between newer
+ * (`spare_plate_0..n`). On a pressure hull's shoulder the stack leans with
+ * the shoulder and every plate's downhill edge lies on the first one's, so
+ * `stops` stands a post of older plate at each of
+ * `stops.at`, `[x, z]` under the stack's downhill edge, `stops.size` and
+ * `stops.sink` into the plate (`rack_stop_0..n`). Until #2030 the stack
+ * stood level on an open deck, each plate at a height the script gave.
  */
-export function spareRack(root, { grey, rust }, { x, z, plates }) {
-  plates.forEach(([y, size, old], i) =>
-    add(root, `spare_plate_${i}`, box(...size), old ? rust : grey, [x, y, z])
-  );
+export function spareRack(root, { grey, rust }, { on, x, z, plates, stops }) {
+  const { at, rot, normal } = seat(root, on, [x, 0, z], { drop: true });
+  // Up the facet, across the keel: the way a narrower plate is shifted so
+  // that every plate's downhill edge lies on the first one's.
+  const hill = [0, -normal[2], normal[1]].map((v) => (normal[2] > 0 ? -v : v));
+  const [, , w0] = plates[0][0];
+  let off = 0;
+  plates.forEach(([[l, t, w], old], i) => {
+    const c = at.map((v, k) => v + normal[k] * (off + t / 2) + (hill[k] * (w0 - w)) / 2);
+    add(root, `spare_plate_${i}`, box(l, t, w), old ? rust : grey, c, rot);
+    off += t;
+  });
+  if (!stops) return;
+  const post = box(...stops.size);
+  stops.at.forEach(([sx, sz], i) => {
+    const { at: foot } = seat(root, on, [sx, 0, sz], { drop: true });
+    add(root, `rack_stop_${i}`, post, rust, [sx, foot[1] + stops.size[1] / 2 - stops.sink, sz]);
+  });
 }
 
 /**
@@ -1273,10 +1373,16 @@ export function spareRack(root, { grey, rust }, { x, z, plates }) {
  * than one (`gas_bottle_s0..`), and `band` — `{ mat, r, h, dy }` — rings
  * each bottle with a reinforcement band `dy` above its centre, written
  * after its bottle (`gas_band_s0`), which is what "banded gas cylinders"
- * (UNIT — Furnace) are. The Tender passes neither.
+ * (UNIT — Furnace) are. `rack` — `{ mat, size, y }` — lays one level block
+ * under the rank at height `y`, written first (`gas_rack`, or
+ * `gas_rack_<tag>`): the bottles' footing on a shoulder that slopes. The
+ * Tender passes a rack and neither of the others; the Furnace's
+ * `gasRacks` passes a tag and a band.
  */
 export function gasBottles(root, amber, opts) {
-  const { x, y, z, count, pitch, r, h, tag = '', band, cut: rule = METRE } = opts;
+  const { x, y, z, count, pitch, r, h, tag = '', band, rack, cut: rule = METRE } = opts;
+  if (rack)
+    add(root, tag ? `gas_rack_${tag}` : 'gas_rack', box(...rack.size), rack.mat, [x + ((count - 1) * pitch) / 2, rack.y, z]);
   for (let i = 0; i < count; i++) {
     add(root, `gas_bottle_${tag}${i}`, cyl(r, r, h, rule.round(r)), amber, [x + i * pitch, y, z]);
     if (band)
@@ -5790,9 +5896,14 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
  * Freighter's hold galleries, #2030: a hinge rail proud of the face widens
  * the plan's rectangle and costs the fill band). Returns `floor` with them,
  * the pocket's back wall off the keel. With none the slab is as it was.
+ *
+ * `sides` draws the slab on the flanks it lists, `['s']` or `['p']`, and
+ * on both without it: the Tender's work stage stands off the starboard bow
+ * quarter alone (#2030), and a slab on one flank is the hull's accent, so
+ * its script's header names it (docs/factions.md, "What every navy owes").
  */
 export function flankSlabs(root, mat, opts) {
-  const { name, x: [aft, fore], z: [inner, outer], y: [foot, top], chamfer = {}, beside, pockets } = opts;
+  const { name, x: [aft, fore], z: [inner, outer], y: [foot, top], chamfer = {}, beside, pockets, sides } = opts;
   const { fore: cf = 0, aft: ca = 0 } = chamfer;
   const floor = pockets ? outer - pockets.depth : outer;
   const cuts = (pockets?.spans ?? []).flatMap(([x0, x1]) => {
@@ -5801,6 +5912,7 @@ export function flankSlabs(root, mat, opts) {
     return [[x0, outer], [x0, floor], [x1, floor], [x1, outer]];
   });
   bothSides((side, sgn) => {
+    if (sides && !sides.includes(side)) return;
     const outline = [
       [aft, inner],
       ...(ca ? [[aft, outer - ca], [aft + ca, outer]] : [[aft, outer]]),
