@@ -545,10 +545,10 @@ export function reach(plan, body = bodyOf(plan)) {
  * pieces whose centre lies over the body's length, a flank each by which
  * side of the keel the centre falls. Each piece's reach is its farthest
  * pixel from the body, in metres. Pieces ahead of the body are its reach and
- * pieces astern its tail, not a flank's limbs. A piece with a pixel within
- * half a row of the keel, as `forked` reads a run touching it, is the keel's:
- * a blade's point or a bar across a slot, which a centre on the keel itself
- * once filed to starboard (#2098).
+ * pieces astern its tail, not a flank's limbs. A piece touching the keel, a
+ * pixel whose centre lies within half a row of it, is the keel's: a blade's
+ * point or a bar across a slot, which a centre on the keel itself once
+ * filed to starboard (#2098).
  */
 export function limbs(plan, body = bodyOf(plan)) {
   const { w, h, m, keel, ppm } = plan;
@@ -626,8 +626,8 @@ function aligned(plan) {
  * A model mirrored to the millimetre still bakes a map that differs from its
  * reflection along its outline: the raster's phase lands an anti-aliased
  * edge pixel above half alpha on one flank and below it on the other. A
- * thin part's root then stays joined to the body on one flank alone, so a
- * pylon reads a limb to starboard and body to port (#2098). Every reading
+ * part's reach then crosses the 4 m line on one flank alone, as the
+ * Knights' Lure read 3.95 m to port and 4.03 m to starboard (#2098). Every reading
  * at a threshold flips on such a pixel; only an even plan reads both flanks
  * alike. So a plan is mirrored when each pixel its reflection disagrees with
  * touches, among its eight neighbours, both a pixel the two share as solid
