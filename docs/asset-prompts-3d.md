@@ -2035,38 +2035,47 @@ They are a series break like any built hull, and answer to their blocks and the 
 ```text
 UNIT — Gantry (pair with Consortium): the loud deck, 140 m — a yard's
 gantry crane with a drive under it, the Slipway's line carried to sea, and
-no gun at all: its deck builds two Sparks and launches them out of its
+no gun at all: its slip builds two Sparks and launches them out of its
 stern, louder than anything else in the water and meant to be (SIG 52
 idle, 66 cruise, +35 at every launch; no weapon; HYD 45; a flight of two
-Sparks, rebuilt one every 45 s; 1,500 hull; 38 m/s; PR 2). A riveted box
-hull, the drive, with a yard deck laid across its after three quarters
-and carried out 5 m past both flanks on knees, so the plan is a narrow
-chamfered bow and a broad square back. Down the middle of the deck runs
-the slip, open at the stern: two long riveted shops flank it — the
-Slipway's halls afloat, pilastered, ridged, a hazard stripe along each
-inner eave, one banded stack and a rank of louvres over each engine room
-aft — and a bridge house spans its head, with a stores hatch and a dogged
-crew hatch on the foredeck ahead of it. The two berths lie on the slip in
-tandem, both bow-aft to the mouth: each a rim of hazard paint cut to a
-Spark's plan, the craft's two ways and four corner chocks inside it, a
-stop across its stern end, and nothing on it, because a Spark aboard is
+Sparks, rebuilt one every 45 s; 1,500 hull; 38 m/s; PR 2). One riveted box
+pressure hull, the drive, its chines chamfered, the forward ninth drawn in
+to a blunt bow face half the beam wide, the stern cut square. Bolted down
+each flank over the after three fifths and run out flush with the stern
+face, a shop gallery: the Slipway's hall afloat, one long riveted box
+standing from the middle of the hull's flank to above the crown and at
+least 4 m clear of the pressure hull, carried on a knee under each
+pilaster, pilastered, ridged, its forward outboard corner chamfered, a
+hazard stripe along its inner eave, one banded stack and a rank of louvres
+on a plenum over its engine room aft — so the plan is a narrow chamfered
+bow and a broad square back, and the back is the yard. Between the two
+shops, on the crown and inside the hull's own beam, runs the slip, open at
+the stern: a riveted bed with a line light down each edge of its floor,
+the hull's shoulder showing between the bed and each shop. A sail stands
+on the crown at its head with a plane a side, and a stores hatch and a
+dogged crew hatch lie on the crown ahead of it. The two berths lie on the
+slip in tandem, both bow-aft to the mouth: each a rim of hazard paint cut
+to a Spark's plan, the craft's two ways and four corner chocks inside it,
+a stop across its stern end, and nothing on it, because a Spark aboard is
 counted and not drawn; the after berth's ways run on to a lit launch sill
 and a gate across the mouth hinged at its foot. Over the slip, parked
 between the berths and the tallest thing on the hull, the gantry: an
-A-frame leg a side on a bogie riding a rail along each deck edge, a box
-girder across the whole beam, the trolley under it with its fall and a
-lifting beam as long as a Spark's corner posts are apart, the operator's
-cab slung off its starboard end. Twin prop tunnels notched into the stern
-either side of the mouth, ballast blisters under the deck's overhang,
-plate patchworked older-under-newer. No turret, no tube, no mount, no
-hydrophone: nothing on this hull points at anything, and the deck is what
-it fires. Sustained glow at rest — the line lights down both edges of the
-slip, the girder's worklight, the launch sill and the engine-room louvres,
-the light the chart reads — with the stack throats, the bridge ports and
-the cab's ports for the eye that gets closer; burning bright under way on
-the same lamps, because 66 is over the Klaxon's line; the gate drops and
-the slip floods for the instant of a launch, and the deck is back to its
-glow after.
+A-frame leg a side on a bogie riding a rail along each shop's outer eave,
+a box girder across the whole beam over both ridges, the trolley under it
+with its fall and a lifting beam as long as a Spark's corner posts are
+apart, the operator's cab hung on the girder's after face at its starboard
+end, inside the beam. Two shrouded screws abreast under the stern abaft a
+heavy skeg, a rudder abaft each, all inside the hull's length, so nothing
+stands off the stern face; plate patchworked older-under-newer. No turret,
+no tube, no mount, no hydrophone: nothing on this hull points at anything,
+and the slip is what it fires. Sustained glow at rest — the line lights
+down both edges of the slip, the girder's worklight, the launch sill and
+the engine-room louvres, the light the chart reads — with the stack
+throats, the sail's ports and the cab's ports for the eye that gets
+closer, and one mark at the bow; burning bright under way on the same
+lamps, because 66 is over the Klaxon's line; the gate drops and the slip
+floods for the instant of a launch, and the slip is back to its glow
+after.
 ```
 
 ```text

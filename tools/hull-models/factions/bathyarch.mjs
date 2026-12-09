@@ -2497,8 +2497,8 @@ export function plantCylinder(root, { black, grey, rust }, opts) {
  * Caisson's carries its stack on the fore end — and `cheeks` stands an end
  * plate across each end of the rank, after then fore
  * (`louvre_cheek_<side>a · louvre_cheek_<side>f`), which is what the blades
- * are hung between. Neither is asked for by the Gantry, whose well and
- * slats are as they were.
+ * are hung between. The Gantry asks for both since #2030: a plenum on each
+ * shop's roof, its stack let into the plenum's after end.
  */
 export function exhaustLouvres(root, { black, flood, rust }, opts) {
   const { x, y, z, length, well, slats, cheeks } = opts;
@@ -2608,7 +2608,7 @@ export function driveDrums(root, { black, grey, rust }, opts) {
  * The stays off a shoulder: a raking strut at each of `z`, from `head` on
  * the shoulder's after face down and aft to `foot` on the deck behind it,
  * starboard-most first (`shoulder_stay_0..n`). `deckKnees` above is the
- * same member in the other plane, under a deck wider than its hull; this
+ * same member in the other plane, under a gallery hung off a flank; this
  * one is what carries a box bolted over a hull onto the hull abaft it, and
  * is the first thing the eye follows across the Caisson's step (#1956).
  */
@@ -4478,15 +4478,17 @@ export function reactorOutflow(root, { black, grey, rust, unlit }, opts) {
 
 /* --------------------------------------------------------------------------
  * The Gantry and the Spark (#840, off #838): the Consortium's carrier and
- * the craft its deck builds. The carrier is the Slipway's line carried to
+ * the craft its slip builds. The carrier is the Slipway's line carried to
  * sea, and it is built from the Slipway's own words — kit.mjs `slipwayBed`
- * for the slip and its line lights, `slipwayGantry` for the crane, and
- * `slipwayHall` above for the two shops that flank the slip — at a hull's
- * numbers. What is here is only what a yard on a drive needs that a yard on
- * the seabed does not: the knees under a deck laid wider than its hull, the
- * rails the gantry walks on, an A-frame leg and the bogie under it, the
- * lifting beam and the cab, the berths cut to the craft, and the gate across
- * the mouth. The craft is the navy's two shapes and nothing else: a banded
+ * for the slip and its line lights and `slipwayGantry` for the crane — at a
+ * hull's numbers. Until #2030 its two shops were `slipwayHall` above, on a
+ * yard deck laid over a box hull; redrawn as a submarine they are a shop
+ * gallery bolted down each flank (`flankSlabs`, the Freighter's hold
+ * gallery), and the Slipway's own yard is `slipwayHall`'s one caller. What
+ * is here is only what a yard on a drive needs that a yard on the seabed
+ * does not: the knees under a gallery hung off a flank, the rails the
+ * gantry walks on, an A-frame leg and the bogie under it, the lifting beam
+ * and the cab, the berths cut to the craft, and the gate across the mouth. The craft is the navy's two shapes and nothing else: a banded
  * cell (`plantCylinder`, the Caisson's plant) in a riveted lifting frame, a
  * square wedge of a nose, a drive box with its louvres and an open screw,
  * and one gun on a ring. Built, not ported: every number is a hull script's
@@ -4522,25 +4524,28 @@ export const sparkPlan = {
 };
 
 /**
- * The knees under a deck laid wider than the hull it stands on: at each
- * station a strut up and out from the hull's flank to the deck's underside
- * at its edge, the starboard rank then the port (`deck_knee_s0.. ·
- * deck_knee_p0..`). They are what says, from the beam, that the deck is
- * carried on the hull rather than being the hull — the Gantry's yard, a
- * yard's worth of deck on a drive's worth of hull.
+ * The knees under a part carried wider than the hull it stands on: at each
+ * station a strut up and out from `foot` on the hull to `head` under the
+ * part's outboard edge, the starboard rank then the port (`<name>_s0.. ·
+ * <name>_p0..`, `deck_knee` unless named). They are what says, from the
+ * beam, that the part is carried on the hull rather than being the hull.
+ * Written for the yard deck the Gantry carried until #2030; its shop
+ * galleries stand on them now, as `shop_knee`, from the hull's lower chine
+ * to each gallery's foot.
  */
-export function deckKnees(root, mat, { x: stations, foot, head, t }) {
+export function deckKnees(root, mat, { name = 'deck_knee', x: stations, foot, head, t }) {
   bothSides((side, sgn) =>
     stations.forEach((x, i) =>
-      strut(root, `deck_knee_${side}${i}`, [x, foot.y, sgn * foot.z], [x, head.y, sgn * head.z], mat, t)
+      strut(root, `${name}_${side}${i}`, [x, foot.y, sgn * foot.z], [x, head.y, sgn * head.z], mat, t)
     )
   );
 }
 
 /**
- * The rails a gantry walks on, one along each deck edge, starboard first
- * (`crane_rail_s · crane_rail_p`) — the Freighter's `deckGantries` rails on
- * a deck whose crane straddles it rather than standing inside it.
+ * The rails a gantry walks on, one a side, starboard first (`crane_rail_s ·
+ * crane_rail_p`) — the Freighter's `deckGantries` rails for a crane that
+ * straddles the whole beam rather than standing inside it. The Gantry's lie
+ * along the outer eave of each shop's roof.
  */
 export function craneRails(root, rust, { x, y, z, size }) {
   bothSides((side, sgn) => add(root, `crane_rail_${side}`, box(...size), rust, [x, y, sgn * z]));

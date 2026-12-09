@@ -554,20 +554,22 @@ model of record by the owner's decision on #840.
 | Treble | Directorate | 16 m | 8 | — | `treble-directorate.glb` |
 | Versicle | Knights | 22 m | 9 | — | `versicle-hadron.glb` |
 
-- **Gantry.** From `bathyarch`: the `boxHull` the Tender first carried for the drive with `bowPlate`, a
-  `citadel` as the bridge house across the slip's head, two `propTunnel`s notched into the
-  stern either side of the mouth, `ballastBlisters` under the yard's overhang,
-  `exhaustLouvres` in the vent, a `stackBand` throat on each shop's stack, `cargoHatch`,
-  `doggedHatch`, `repairPatches`, `rivetRows`, `bowStencil`, `bowLamp`; and the Slipway's own
-  words at a hull's numbers — kit.mjs `slipwayBed` for the yard deck, the slip floor, its two
-  line lights and the launch sill, kit.mjs `slipwayGantry` for the crane, `slipwayHall` for
-  the two shops. New: `deckKnees` under the yard, `craneRails`, `craneLeg` (an A-frame a side)
-  and `craneBogie` handed to `slipwayGantry`, `liftingBeam`, `craneCab`, `craftBerth` (a
-  berth cut to `sparkPlan`, built empty) and `launchGate`. Built with the deck empty, the gate
-  shut and the gantry parked between the berths. Resting lamps: the slip's line lights, the
-  girder's worklight, the launch sill and the engine-room louvres (the chart's light), the
-  stack throats, the citadel, bridge and cab ports, the bow lamp. Nothing is clad unlit: the
-  under-way clause brightens the same lamps. The gate's flood at a launch is a transient.
+- **Gantry.** From `bathyarch`, as #2030 redrew it a submarine: `chinedHull` for the drive
+  with `bowPlate`; a shop gallery a side over the after three fifths (`flankSlabs`, a body
+  with seven bays let into its face and a roof plate to the same outline), each on eight
+  `deckKnees` named `shop_knee`; `craneRails` along the roofs' outer eaves; `exhaustLouvres`
+  on a plenum with a `stack`, its band and a `stackBand` throat on each roof aft; a `sail` at
+  the slip's head, `cargoHatch`, `deckHatches`; and two shrouded screws abaft a skeg, each
+  ring let into the keel flat (`skegScrews`). The Slipway's own words at a hull's numbers are
+  kit.mjs `slipwayBed`, for the bed on the crown, the slip floor, its two line lights and the
+  launch sill, and kit.mjs `slipwayGantry` for the crane; the shops are no longer
+  `slipwayHall`. `craneLeg` (an A-frame a side) and `craneBogie` are handed to
+  `slipwayGantry`, with `liftingBeam`, `craneCab`, `craftBerth` (a berth cut to `sparkPlan`,
+  built empty) and `launchGate`. Built with the slip empty, the gate shut and the gantry
+  parked between the berths. Resting lamps: the slip's line lights, the girder's worklight,
+  the launch sill and the engine-room louvres (the chart's light), the stack throats, the
+  sail's and the cab's ports, the bow lamp. Nothing is clad unlit: the under-way clause
+  brightens the same lamps. The gate's flood at a launch is a transient.
 - **Spark.** From `bathyarch`: the Caisson's `plantCylinder` as the cell, `squareWedge` for
   the nose with `bowPlate` as its bumper, `repairPatches`, `rivetRows`, `bowStencil`,
   `bowLamp`. New: `sparkPlan` (the craft's plan, which the Gantry's berths are cut to),
