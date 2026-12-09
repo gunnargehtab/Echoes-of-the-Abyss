@@ -25,7 +25,7 @@
  * the hull axis at y = 0: the bow plate's face is the bow at +80 and the
  * pressure hull's stern face the stern at −80, 55.0 m across the
  * galleries' faces, and 41.8 m from the skeg's foot to the sail's cap.
- * 272 parts, 5,356 triangles, five materials: `hull_black`, `oxide_rust`,
+ * 280 parts, 5,452 triangles, five materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber` and `amber_lamp`. No accent is named: the
  * hull, the galleries and their doors are drawn to both sides, port at −z
  * (#642). What differs side to side is inside the outline: the plates,
@@ -101,13 +101,22 @@
  * - **The skeg and the screws** (`skegScrews`): `skeg`, an oxide block
  *   22 m long and 34 m wide from x = −72 to −50, its top 4.6 m inside
  *   the hull's keel flat and its foot 7.4 m under it. Four shrouds 6.8 m
- *   across stand abaft its after face, 4.4 and 12.8 m either side of the
- *   keel, their tops 0.2 m under the keel flat. Each hub is 6 m long and
- *   runs 1 m into the block; three blades pass through it, each a
- *   diameter 6 m long. `rudder_0` and `rudder_1`, two grey plates 2.6 m
- *   long, hang from the stern's underside 8.6 m either side of the keel
- *   and end at the stern. All of it is under the hull and none of it
- *   shows from above.
+ *   across stand 2.2 m abaft its after face, 4.4 and 12.8 m either side
+ *   of the keel and 1.6 m apart. None touches the hull: the inner pair's
+ *   crowns are 0.2 m under the keel flat, and the outer pair stand under
+ *   the hull's turn, 2 m clear of it. Each ring is carried by two stays,
+ *   `prop_stay_<n>_0` from its crown and `_1` from its foot: oxide bars
+ *   0.4 m square and 2.6 m long, from 0.15 m inside the ring's forward
+ *   edge to 0.3 m inside the block's after face. A stay begins 0.1 m
+ *   ahead of the blades, clear of their sweep, and meets only its ring
+ *   and the block; the inner pair's crown stays pass 0.1 m under the
+ *   frame at −73.5. The builder refuses a ring with neither a stay nor a
+ *   seat, since its only other contact is the three blades' tips inside
+ *   it. Each hub is 6 m long and runs 1 m into the block; three blades
+ *   pass through it, each a diameter 6 m long. `rudder_0` and
+ *   `rudder_1`, two grey plates 2.6 m long, hang from the stern's
+ *   underside 8.6 m either side of the keel and end at the stern. All of
+ *   it is under the hull and none of it shows from above.
  * - **The patchwork**: three plates on the starboard flank and two on
  *   the port, ahead of the galleries and abaft them, grey and oxide on
  *   black; thirteen rivets low on each flank; three plates on the
@@ -171,12 +180,16 @@
  *   hung `flankPlates` in the Bulwark's own gauge.
  * - **The screws stand in open shrouds abaft the skeg**, where the old
  *   file's were tunnels through it.
+ * - **Two stays to a ring, crown and foot.** A hub holds a screw and not
+ *   its ring. The inner pair could be let into the keel flat and the
+ *   outer pair could not, so all four are carried alike, from the block.
  * - **Five ports a side on the sail, none on its face.** They replace
  *   the old file's castle and bridge ports.
  * - **Value.** The shell is black, the oldest plate; oxide is the bow,
- *   the stern, the frames, the sills and the skeg; grey, the newest, is
- *   the galleries, the casing, the sail and the gantries. From above
- *   grey stands a step over black and oxide on the chart's value scale.
+ *   the stern, the frames, the sills, the skeg and its stays; grey, the
+ *   newest, is the galleries, the casing, the sail and the gantries. From
+ *   above grey stands a step over black and oxide on the chart's value
+ *   scale.
  * - **Four amber marks at the bow, one of them lit.** `bow_band` across
  *   the bow plate, of which only the ends show from above, and the two
  *   stencils are hazard paint, the navy's asset number (Block 2); only
@@ -298,13 +311,18 @@ bathyarch.keelTanks(root, { grey, rust }, {
 
 // "Four shrouded screws abreast under the stern in a heavy skeg": the block
 // hangs from the hull's underside, the four hubs run into its after face,
-// and a rudder hangs abaft each pair, under the stern's overhang.
-bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, rudder: grey }, {
+// and a rudder hangs abaft each pair, under the stern's overhang. A hub
+// holds a screw and not its ring, and the outer pair stand under the
+// hull's turn, clear of it: so each ring is carried by two stays, from its
+// crown and its foot forward into the block's after face, ahead of the
+// blades.
+bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, rudder: grey, stay: rust }, {
   block: { x: [-72, -50], half: 17, y: [-17.4, -5.4] },
   screws: {
     x: -74.5,
     y: -13.6,
     z: [-12.8, -4.4, 4.4, 12.8],
+    stays: { at: [0, 180], t: 0.4, from: 0.2, sink: 0.3 },
     shroud: { R: 3.0, tube: 0.4 },
     hub: { x: [-77, -71], r: [0.6, 1.3] },
     blades: { x: -74.7, count: 3, size: [0.6, 6.0, 0.35] },

@@ -9,8 +9,8 @@
  * shadow, and cameras that do not move between the two files.
  *
  *   node tools/hull-renders/inspect.mjs refinery-directorate --before c8b56a1
- *   node tools/hull-renders/inspect.mjs derrick --before HEAD~3 \
- *     --view hero:38:24 --view rail:90:40:0.6:cradle_rail --out derrick.png
+ *   node tools/hull-renders/inspect.mjs derrick-bathyarch --before HEAD~3 \
+ *     --view hero:38:24 --view rail:90:40:0.6:cradle_rail_s --out derrick.png
  *
  * The model is docs/concept-art/models/<slug>.glb in the working tree, or a
  * path. `--before <rev>` adds the same file as it stood at a git revision,

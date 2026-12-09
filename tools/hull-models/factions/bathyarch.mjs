@@ -707,8 +707,8 @@ export function machineryCasing(root, { black, grey, vent }, opts) {
  * `y[0]` up to `y[1]`; a side girder `side.w` wide joins their ends on each
  * beam, from `side.y[0]` to `side.y[1]` and `side.sink` let into each cross
  * girder's inner face. What is left inside on each side, between the hull's
- * flank at `hull` and the side girder, is the window: open water, which is
- * what the chart reads. In order:
+ * flank at `hull` and the side girder, is the window: open water in plan.
+ * In order:
  *
  * - `frame_girder_f · _a`, the cross girders, fore then aft, and
  *   `frame_girder_s · _p`, the side girders.
@@ -724,8 +724,10 @@ export function machineryCasing(root, { black, grey, vent }, opts) {
  *   `feet.size` (`[along the keel, up]`) at `feet.y` from the leg back to
  *   the hull's flank, `feet.sink` into each; and `frame_brace_<i>_0 · _1`,
  *   an X of `braces.t` square under the cross girder between the leg and
- *   the flank — one from the leg's foot up to the girder over the flank,
- *   one from the leg's head down to the foot strut's root.
+ *   the flank — `_0` from the leg at the foot strut's height, `feet.y` and
+ *   not the leg's foot, up to the flank's line `braces.sink` inside the
+ *   girder, and `_1` from the leg `braces.t` under the girder down to the
+ *   foot strut's root.
  * - `frame_brace_s_0 · _1` and `_p_0 · _1`: an X under each side girder
  *   between that side's two legs.
  * - `work_flood_s<i>` and `_p<i>`: `floods.count` lamps `floods.size`
@@ -736,11 +738,17 @@ export function machineryCasing(root, { black, grey, vent }, opts) {
  * window. The builder refuses a frame that stands under 4 m clear of
  * `beside` — the half-beam of the widest ring that lies along it, a frame,
  * band or sheath (#2101) — and a window under 4 m either way, its width
- * read off `beside` too, since a window narrower than that is under 2 px
- * at the chart's floor and draws as plate. `mats` is `{ girder, leg, foot,
- * brace, chock, flood }`. Returns `clear`; `window`, `{ x, z, across, along
- * }`; `top` and `sideTop`; and `leg`, `{ x: [aft, fore], z, t }`, the legs'
- * stations.
+ * read off `beside` too. That second figure is the gross opening, from
+ * `beside` to the side girder's inboard face and between the cross
+ * girders, before a script hangs anything in it. So the guard holds that
+ * the girders are drawn round an opening of the law's 4 m (docs/factions.md,
+ * "The test"), and nothing about the water left once a cradle is hung
+ * there: `drumCradle` splits a window into lanes narrower than 4 m, which
+ * do not read as water at the chart's floor, and the Derrick's header says
+ * from what scale they do. `mats` is `{ girder, leg, foot, brace, chock,
+ * flood }`. Returns `clear`; `window`, `{ x, z, across, along }`, the gross
+ * figures; `top` and `sideTop`; and `leg`, `{ x: [aft, fore], z, t }`, the
+ * legs' stations.
  */
 export function outriggerFrame(root, mats, opts) {
   const { x: [aft, fore], out, y: [foot, top], cross, side, hull, beside = hull, legs, feet, braces, chocks, floods } = opts;
@@ -749,7 +757,7 @@ export function outriggerFrame(root, mats, opts) {
   const clear = out - beside;
   if (clear < 4) throw new Error(`outriggerFrame: the frame stands ${clear} m clear of the hull's rings, under the law's 4`);
   if (window.across < 4 || window.along < 4)
-    throw new Error(`outriggerFrame: the window is ${window.across} m by ${window.along} m, under 4 m and plate at the chart's floor`);
+    throw new Error(`outriggerFrame: the gross window is ${window.across} m by ${window.along} m, under the law's 4 m before anything is hung in it`);
   const mid = (aft + fore) / 2;
   const span = box(cross, top - foot, 2 * out);
   add(root, 'frame_girder_f', span, mats.girder, [fore - cross / 2, (foot + top) / 2, 0]);
@@ -1653,14 +1661,64 @@ export function holdDoors(root, { grey, rust, amber, lampM }, opts) {
  * a slab with its screws in tunnels through it (`propTunnel`), and the
  * Freighter was its one caller; these stand in open shrouds, as every hull
  * redrawn as a submarine carries its screws (#2023).
+ *
+ * A hub holds a screw and not its ring: the blades' tips are in the ring, so
+ * a ring that meets nothing else turns with them (#1975, #1977, and #2030's
+ * review of both callers). A ring is carried one of two ways, or both:
+ *
+ * - `screws.under`, `{ y, half, x: [aft, fore] }`: a flat of the hull's
+ *   underside at `y`, `half` either side of the keel over that run. A ring
+ *   is seated when its crown stands inside the flat.
+ * - `screws.stays`, `{ at, t, from, sink }`: for each angle of `at`, in
+ *   degrees round from the crown towards starboard, `prop_stay_<n>_<k>`, a
+ *   bar `t` square along the keel on the ring's centre line, from `from`
+ *   ahead of the ring's plane forward to `sink` inside the block's after
+ *   face. `mats.stay` is its plate.
+ *
+ * The builder refuses a ring that has neither. The guard is arithmetic on
+ * the figures above and reads no mesh. The crown is the ring's highest
+ * vertex at the facet count it is cut to, `y + (R + tube)` when a facet's
+ * corner stands on top, and it is seated when that is over `under.y` with
+ * the ring's axis inside `under.half` and its plane inside `under.x`. A
+ * stay counts when its after end is inside the tube's run along the keel
+ * and its section inside the block's face, both ends buried; the builder
+ * throws on one that is not. It also throws on a blade that reaches
+ * `under.y`, and on a stay that begins abaft the blades' forward face,
+ * where the tips sweep. It does not measure how much of the ring is
+ * buried, nor any part a script adds afterwards: `contacts.mjs` reads the
+ * built file.
  */
-export function skegScrews(root, { block: blockMat, ring, hub: hubMat, blade, rudder: rudderMat }, opts) {
+export function skegScrews(root, { block: blockMat, ring, hub: hubMat, blade, rudder: rudderMat, stay: stayMat }, opts) {
   const { block, screws, rudders, cut: rule = METRE } = opts;
   const [aft, fore] = block.x;
   const [foot, top] = block.y;
   add(root, 'skeg', box(fore - aft, top - foot, 2 * block.half), blockMat, [(aft + fore) / 2, (foot + top) / 2, 0]);
   if (screws.hub.x[1] <= aft) throw new Error(`skegScrews: the hubs end at ${screws.hub.x[1]}, abaft the block's face at ${aft}`);
-  screws.z.forEach((z, i) =>
+  const { R, tube } = screws.shroud;
+  const { under, stays } = screws;
+  // The ring as kit `torus` cuts it and `shroudedScrew` turns it: `facets`
+  // corners round the ring, the first on the port beam, and `radial` round
+  // the tube, the first on its outer face. So the crown is a corner only
+  // when the count divides by four, and the tube's reach along the keel is
+  // short of `tube` at any count that does not.
+  const facets = rule.round(R + tube);
+  const radial = rule.round(tube);
+  const corners = (n) => Array.from({ length: n }, (_, j) => (2 * Math.PI * j) / n);
+  const crown = screws.y + (R + tube) * Math.max(...corners(facets).map(Math.sin));
+  const reach = tube * Math.max(...corners(radial).map(Math.sin));
+  const bladeFace = (screws.blades.x ?? screws.x) + screws.blades.size[0] / 2;
+  const bladeTop = screws.y + screws.blades.size[1] / 2;
+  if (under && bladeTop >= under.y)
+    throw new Error(`skegScrews: a blade's tip at ${bladeTop} reaches the hull's underside at ${under.y}`);
+  // The centre line of the tube at an angle round from the crown: `R` at a
+  // corner, and the chord between two corners elsewhere.
+  const centreLine = (deg) => {
+    const u = Math.PI / 2 + (deg * Math.PI) / 180;
+    const step = (2 * Math.PI) / facets;
+    const off = u - (Math.floor(u / step) + 0.5) * step;
+    return (R * Math.cos(step / 2)) / Math.cos(off);
+  };
+  screws.z.forEach((z, i) => {
     shroudedScrew(root, { ring, hub: hubMat, blade }, {
       tag: `${i}`,
       x: screws.x,
@@ -1670,8 +1728,32 @@ export function skegScrews(root, { block: blockMat, ring, hub: hubMat, blade, ru
       hub: screws.hub,
       blades: screws.blades,
       cut: rule,
-    })
-  );
+    });
+    const seated =
+      !!under && crown > under.y && Math.abs(z) <= under.half && screws.x - reach >= under.x[0] && screws.x + reach <= under.x[1];
+    const stayed = !!stays && stays.at.length > 0;
+    if (!seated && !stayed)
+      throw new Error(
+        `skegScrews: prop_shroud_${i} meets nothing but its own blades` +
+          (under ? `: its crown at y ${crown}, z ${z} is not inside the hull's flat at ${under.y}, ${under.half} either side of the keel` : '') +
+          ', and no stay carries it to the block'
+      );
+    if (!stayed) return;
+    const from = screws.x + stays.from;
+    const to = aft + stays.sink;
+    if (stays.from >= reach) throw new Error(`skegScrews: a stay begins ${stays.from} m ahead of the ring's plane, outside a tube that reaches ${reach}`);
+    if (from < bladeFace) throw new Error(`skegScrews: a stay begins at ${from}, abaft the blades' forward face at ${bladeFace}, where their tips sweep`);
+    if (from >= aft || stays.sink <= 0) throw new Error(`skegScrews: a stay from ${from} to ${to} does not end inside the block's face at ${aft}`);
+    stays.at.forEach((deg, k) => {
+      const a = (deg * Math.PI) / 180;
+      const r = centreLine(deg);
+      const [sy, sz] = [screws.y + r * Math.cos(a), z + r * Math.sin(a)];
+      const half = (stays.t / 2) * (Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)));
+      if (sy - half < foot || sy + half > top || Math.abs(sz) + half > block.half)
+        throw new Error(`skegScrews: prop_stay_${i}_${k} at y ${sy}, z ${sz} does not land on the block's after face`);
+      add(root, `prop_stay_${i}_${k}`, box(to - from, stays.t, stays.t), stayMat, [(from + to) / 2, sy, sz], [a, 0, 0]);
+    });
+  });
   if (rudders) {
     const [rAft, rFore] = rudders.x;
     const [rFoot, rTop] = rudders.y;

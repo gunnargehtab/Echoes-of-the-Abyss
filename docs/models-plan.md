@@ -238,8 +238,9 @@ with a drive, sized to its berths. None carries a weapon.
 - **Freighter.** From `bathyarch`, as #2030 redrew it a submarine: `chinedHull`, a hold
   gallery a side (`flankSlabs`) with two `holdDoors` in pockets in its face, a `casing` with
   a `cargoHatch` under two `deckGantries`, a `sail` and two stacks aft, `keelTanks`, and four
-  shrouded screws abaft a skeg (`skegScrews`). Resting lamps: the hold-door seams, the
-  sail's ports and a bow mark; the doors-open floodlight is a transient.
+  shrouded screws abaft a skeg, each ring on two stays to it (`skegScrews`). Resting lamps:
+  the hold-door seams, the sail's ports and a bow mark; the doors-open floodlight is a
+  transient.
 - **Drifter.** `podBody`, `growthRings`, `cargoLobes` as the two swelling bays under
   `bayValves` shut like a bivalve, the membrane showing at their lips (`bayLips`, #2028), one
   muscle-drive fluke, one pair of leaf trim vanes at one station (#2028). Resting lamps: one
@@ -437,8 +438,8 @@ the Blight's, and §3.2 says which one the model lights.
 
 - **Caisson.** The skirmisher's wedge in plate and no longer tapering: a blunt plough bow
   with a flat plate face and chamfered corners, flanks parallel from the shoulders for two
-  thirds of the length, a step in to the bare drive hull, a square stern with two
-  `propTunnels`. The caisson is `armouredSlab` bolted over the forward two thirds, riveted
+  thirds of the length, a step in to the bare drive hull, a square stern with a
+  `propTunnel` a side. The caisson is `armouredSlab` bolted over the forward two thirds, riveted
   and patchworked, its after edge proud as a shoulder. On its back the plant: a `bandedTank`
   pressure cylinder lying fore-and-aft with dished heads, two `stack`s abreast, a rank of
   the kit's `louvres` down each side with no shutters. The Corvette's two tubes let into the

@@ -14,8 +14,9 @@
  * hydrophone drums hanging on cables in each window, eight in all."
  *
  * The frame is the hull's argument and has to read at distance as the
- * biggest thing on it, and the water inside it as water, because this is
- * the gun that aims by ear.
+ * biggest thing on it, because this is the gun that aims by ear. The water
+ * inside it reads as water closer in than the chart's floor, and "WHAT A
+ * WINDOW SHOWS" below says from where.
  *
  * Built, not ported (#2030, off #2023). Until then this file drew a slab
  * 74.4 m across its waist with a weather deck on it, a machinery house 9 m
@@ -26,7 +27,7 @@
  * DID NOT SAY" lists them. Metre-true at 120 m along +X, the hull axis at
  * y = 0: the rubbing strake's face is the bow at +60 and the pressure
  * hull's stern face the stern at −60, 58.0 m across the frame's two side
- * girders, and 35.25 m from the shrouds' foot to the sail's cap. 301 parts,
+ * girders, and 35.0 m from the skeg's foot to the sail's cap. 301 parts,
  * 4,512 triangles, seven materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber`, `amber_lamp`, `amber_vent` and
  * `amber_flood`. Port is −z (#642).
@@ -48,18 +49,48 @@
  *   each cross girder, their tops 0.3 m under the cross girders'.
  * - A window on each side, from the hull's flank 18 m off the keel to the
  *   side girder's inboard face 24 m off it, and from x = −14 to +14: 6 m
- *   by 28 m of open water. No frame passes a window; the script refuses one
- *   that does, and the builder refuses a window under 4 m either way, its
- *   width read off the rings at 18.3 m: 5.7 m.
+ *   by 28 m gross. No frame passes a window; the script refuses one that
+ *   does, and the builder refuses a gross window under 4 m either way, its
+ *   width read off the rings at 18.3 m: 5.7 m. That is the opening before
+ *   the cradle is hung in it, and not the water that reads.
  * - In each window `cradle_rail_s` or `_p`, 1 m wide, 21 m off the keel,
- *   from girder to girder; four drums 3.2 m across at its centreline, 1.4 m
- *   of water between each drum and the flank and 1.4 m between it and the
- *   side girder; and the cradle lamp on the rail's middle, 3 m by 1.6 m.
- *   Rail, drums and lamp are all of the window that the chart reads as
- *   solid.
+ *   from girder to girder; four drums 3.2 m across at its centreline; and
+ *   the cradle lamp on the rail's middle, 3 m by 1.6 m. Rail, drums and
+ *   lamp are all of the window that the baked map draws solid. What they
+ *   leave is a lane of water each side of the rail: 2.5 m outboard of it
+ *   to the side girder, and inboard 2.5 m to bare flank and 2.2 m where a
+ *   flank plate stands proud. Abreast of a drum each lane narrows to
+ *   1.4 m, and inboard to 1.1 m against a plate.
  * - Nothing stands outboard of the girders' faces. Every leg, foot and
  *   brace is under a girder, so none shows from above. The hammer's head
  *   reaches 2.9 m abaft the frame's after face, inside its outboard one.
+ *
+ * WHAT A WINDOW SHOWS, as `node docs/screenshots/issue-2030/derrick-window.mjs`
+ * read the baked map and the model on 9 December 2026. It resamples the
+ * map's alpha by area to a chart scale at 64 pixel phases, and casts the
+ * conn camera's sight lines through each window:
+ *
+ * - **On the baked map, 4 px a metre:** both lanes of both windows are
+ *   water from end to end.
+ * - **At the chart's floor, 0.52 px a metre:** a window is three pixels by
+ *   fourteen and the rank lies down the middle row. The most open pixel a
+ *   lane can count on is 29 to 35 % plate. The window is a grey slot there
+ *   and does not read as water.
+ * - **From 0.8 px a metre** a pixel of clear water stands in each of the
+ *   four lanes at any pixel phase, between the drums. An outboard lane
+ *   runs clear the length of its window from 1.4 px a metre, and an
+ *   inboard lane from 2.35.
+ * - **The owner accepted the grey slot on 9 December 2026** (#2030). The
+ *   drums stay in the windows. At the floor the hull is told by the frame
+ *   standing 11 m off each beam, as the law leaves a Directorate waist
+ *   unread there (docs/factions.md, "The test", #2051).
+ * - **From the conn camera's home pitch, 55° down from the starboard
+ *   beam,** no sight line through the starboard window reaches water: 66 %
+ *   end on the hull's shoulder and flank and 34 % on the array. Through
+ *   the port window 24 % reach water, 34 % end on the array and 42 % on
+ *   the port side girder's inboard face and the X of braces under it. So
+ *   the window on the near beam looks onto the hull, and only the one on
+ *   the far beam shows water.
  *
  * WHAT IT IS, from the bow:
  *
@@ -77,9 +108,10 @@
  *   flanks are alike. Six oxide frames 0.9 m wide stand 0.3 m proud, at
  *   x = −54.5, −27, −18.5, +18.5, +45 and +54.
  * - **The crown floods**: `crown_flood_0..5`, six lamps 7 m by 2.4 m on
- *   the crown's flat 4.6 m either side of the keel, a pair at x = +50
- *   ahead of the gun, a pair at +24 between the gun and the frame, and a
- *   pair at 0 between the cross girders.
+ *   the crown's flat 4.6 m either side of the keel: a pair from x = +46.5
+ *   to +53.5, one either side of the gun's barrel and muzzle, 1.2 m off
+ *   the muzzle's collar and 1.5 m past its mouth; a pair at +24 between
+ *   the gun and the frame; and a pair at 0 between the cross girders.
  * - **The gun** (`barbette`), at x = +36: a hazard ring 10.7 m across let
  *   0.2 m into the crown, a grey drum 7.4 m across on it, a black cradle,
  *   and a grey barrel 11 m long, 3.2 m across at the breech and 3.8 m at
@@ -91,9 +123,10 @@
  *   3.8 m under the axis up 0.3 m into its cross girder. From each leg
  *   `frame_foot_<i>`, an oxide strut 2 m by 1.6 m, runs level 2.6 m under
  *   the axis back to the frame under that girder, 0.3 m into the flank.
- *   Under each cross girder's overhang an X of oxide bars 1 m square, one
- *   from the leg's foot up to the girder over the flank and one from the
- *   leg's head down to the foot strut's root; under each side girder an X
+ *   Under each cross girder's overhang an X of oxide bars 1 m square: one
+ *   from the leg at the foot strut's height, 1.2 m over the leg's foot, up
+ *   to the girder over the flank, and one from the leg a metre under the
+ *   girder down to the foot strut's root. Under each side girder an X
  *   between its two legs. Under each cross girder an oxide
  *   chock 2.4 m wide a side, 13 m off the keel, from inside the shoulder
  *   up into the girder. On each side girder three work floods 4.5 m by
@@ -133,12 +166,19 @@
  * - **The skeg and the screws** (`skegScrews`): `skeg`, an oxide block
  *   13 m long and 15 m wide from x = −54 to −41, its top 1 m inside the
  *   hull's keel flat and its foot 5.9 m under it. Two shrouds 5.9 m across
- *   stand abaft its after face, 4.4 m either side of the keel, their
- *   crowns 0.25 m under the keel flat. Each hub is 3.8 m long and runs 1 m
- *   into the block; three blades pass through it, each a diameter 5.2 m
- *   long. `rudder_0` and `rudder_1`, two grey plates 2.6 m long, hang
- *   from the stern's underside abaft the screws and end at the stern. All
- *   of it is under the hull and none of it shows from above.
+ *   stand 1 m abaft its after face, 4.4 m either side of the keel, and
+ *   hang from the keel flat: each ring's crown, one corner of its eight,
+ *   is let 0.05 m into the plate. That seat is what carries a ring, since
+ *   its only other contact is the three blades' tips inside it, and the
+ *   builder refuses a ring with neither a seat nor a stay. A ring's
+ *   forward edge stands 0.05 m abaft the frame at −54.5 and does not touch
+ *   it; its foot is 0.05 m over the skeg's. Each hub is 3.8 m long and
+ *   runs 1 m into the block, 2.9 m under the block's top. Three blades
+ *   pass through it, each a diameter 5.2 m long; the upright one's tip is
+ *   0.3 m under the keel flat, and the builder refuses a blade that
+ *   reaches it. `rudder_0` and `rudder_1`, two grey plates 2.6 m long,
+ *   hang from the stern's underside 1.8 m abaft the rings and end at the
+ *   stern. All of it is under the hull and none of it shows from above.
  * - **The patchwork**: three plates on each flank, grey and oxide on
  *   black, one behind each rank of drums; twenty-one rivets low on each
  *   flank; four plates on each shoulder, no two alike, and twenty-one
@@ -153,8 +193,9 @@
  * "sustained glow at rest — six floods on the crown, work floods along the
  * frame's side girders, the casing's roof gratings and the louvres of its
  * two hoods, the stack lit at the throat, four ports boxed out of the
- * sail's walls under and past its cap, and a hard lamp in each cradle" is
- * thirty-five lamps. `crown_flood_0..5`, in the lamp finish.
+ * sail's walls under and past its cap, and a hard lamp boxed on the middle
+ * of each cradle rail" is thirty-five lamps. `crown_flood_0..5`, in the
+ * lamp finish.
  * `work_flood_s0..2` and `_p0..2`, in the flood finish. `roof_grating_0..5`
  * and `louvre_s0..4` and `_p0..4`, in the vent finish: each blade shows the
  * chart its half-metre step past the one over it, so a hood reads as one
@@ -204,17 +245,22 @@
  * - **Six X-braces, all under girders.** One under each cross girder's
  *   overhang a side and one under each side girder. A brace across a
  *   window would be plate in the water the chart reads.
- * - **The rail lies along the keel down each window's middle, and the
- *   drums hang at two drops by turns.** "Swaying" is the drops; nothing
- *   moves.
- * - **The cradle lamp is a box on the rail.** It throws no shadow: the
- *   block's shadow is the conn view's to draw.
+ * - **The rail lies along the keel down each window's middle**, and the
+ *   block's two lengths are 3 m and 4.6 m of fall. Nothing moves: until
+ *   9 December 2026 the block had the drums swaying, which a static model
+ *   cannot show.
+ * - **The cradle lamp is a box 3 m by 1.6 m.** A model throws no shadow:
+ *   until 9 December 2026 the block had the lamp throwing the frame's
+ *   shadow across the hull, which is the conn view's to draw.
  * - **The hammer stands abaft the leg, outside the frame's plan**, with its
  *   head at the leg's foot and its shaft held to the leg and the girder.
  *   Inside the window it would close water.
  * - **Six frames.** The block names none. One stands near each end of the
  *   parallel body, one under each cross girder where the legs foot, and
- *   two more where no lamp, hood or gun lies over them.
+ *   two more: one at −27 under the casing's forward end and the sail,
+ *   1.6 m ahead of the hoods, and one at +45 under the gun's barrel,
+ *   between the scuff and the forward crown floods. No crown flood lies on
+ *   a frame.
  * - **The plant is a box under a roof plate**, 4 m high on the crown's
  *   flat, where the old file's house was 9 m on a deck. Its hoods stand on
  *   the shoulder rather than hang under the eave.
@@ -224,8 +270,9 @@
  *   old file's four bridge ports under the house's forward eave.
  * - **The crown floods lie on the flat, the third pair between the cross
  *   girders.** The old file's stood on a deck, outboard.
- * - **The screws hang under the stern from a skeg.** The block's stern is
- *   the hull's own face, so nothing stands abaft it.
+ * - **The screws hang under the stern from a skeg, and their rings from
+ *   the keel flat.** The block's stern is the hull's own face, so nothing
+ *   stands abaft it. A hub holds a screw and not its ring.
  * - **Value.** The shell is black, the oldest plate; oxide is the bow, the
  *   stern, the frames, the feet, the braces, the chocks, the drums and the
  *   skeg; grey, the newest, is the girders, the legs, the casing's roof,
@@ -261,8 +308,9 @@ root.name = 'consortium_derrick';
 // drawn in over 5 m to a bow face 28 m wide behind the rubbing strake, and
 // over 4 m to a stern face 30 m wide. Six frames in older plate: one near
 // each end of the parallel body, one under each of the frame's cross
-// girders where its legs foot, and two between them and the ends, none
-// under a lamp.
+// girders where its legs foot, and two between them and the ends: one under
+// the casing's forward end and one under the gun's barrel. No crown flood
+// lies on one.
 const HALF = [18, 8];
 // Each end keeps the section's own aspect, so every facet of it is flat:
 // kit.mjs `sweep` cuts a twisted quad on one diagonal, port and starboard
@@ -394,13 +442,16 @@ bathyarch.sail(root, { wall: grey, cap: black, plane: grey }, {
 
 // "A square stern over two shrouded screws": a skeg under the after hull,
 // a screw each side of the keel abaft its face and under the stern's
-// overhang, and a rudder abaft each.
+// overhang, and a rudder abaft each. A hub holds a screw and not its ring,
+// so each ring hangs from the keel flat, its crown let into the plate; the
+// builder refuses one that is not, and a blade that reaches the flat.
 bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, rudder: grey }, {
   block: { x: [-54, -41], half: 7.5, y: [-13.9, -7] },
   screws: {
     x: -55.3,
-    y: -11.2,
+    y: -10.9,
     z: [-4.4, 4.4],
+    under: { y: -CROWN, half: hull.flat, x: HULL.x },
     shroud: { R: 2.6, tube: 0.35 },
     hub: { x: [-56.8, -53], r: [0.5, 1.1] },
     blades: { x: -55.5, count: 3, size: [0.5, 5.2, 0.3] },
@@ -492,13 +543,15 @@ bathyarch.deckHatches(root, { hatch: grey, wheel: rust }, {
 
 // The girders' own plate: a patch or two in older plate on each, and a
 // rivet row down each edge of every top face, clear of the work floods.
+// Every patch lies between the two rows, 0.15 m inside each: a patch as
+// wide as the rows are apart buries half a rivet under its edge.
 const GIRDER_F = (RIG.x[1] + RIG.x[1] - RIG.cross) / 2;
 const SIDE_Z = RIG.out - RIG.side / 2;
 bathyarch.deckPlates(root, { rust, black }, {
   on: 'frame_girder_f',
   t: 0.25,
   plates: [
-    ['girder_patch_f0', 'rust', [4, 8], [GIRDER_F, -18]],
+    ['girder_patch_f0', 'rust', [3.6, 8], [GIRDER_F, -18]],
     ['girder_patch_f1', 'black', [3.6, 5], [GIRDER_F, 9]],
   ],
 });
@@ -506,12 +559,12 @@ bathyarch.deckPlates(root, { rust, black }, {
   on: 'frame_girder_a',
   t: 0.25,
   plates: [
-    ['girder_patch_a0', 'rust', [4, 6], [-GIRDER_F, 20]],
+    ['girder_patch_a0', 'rust', [3.6, 6], [-GIRDER_F, 20]],
     ['girder_patch_a1', 'black', [3.4, 7], [-GIRDER_F, -6]],
   ],
 });
-bathyarch.deckPlates(root, { rust }, { on: 'frame_girder_s', t: 0.25, plates: [['girder_patch_s0', 'rust', [3.4, 3], [4.67, SIDE_Z]]] });
-bathyarch.deckPlates(root, { black }, { on: 'frame_girder_p', t: 0.25, plates: [['girder_patch_p0', 'black', [3.4, 3], [-4.67, -SIDE_Z]]] });
+bathyarch.deckPlates(root, { rust }, { on: 'frame_girder_s', t: 0.25, plates: [['girder_patch_s0', 'rust', [3.4, 2.6], [4.67, SIDE_Z]]] });
+bathyarch.deckPlates(root, { black }, { on: 'frame_girder_p', t: 0.25, plates: [['girder_patch_p0', 'black', [3.4, 2.6], [-4.67, -SIDE_Z]]] });
 const ACROSS = Array.from({ length: 7 }, (_, i) => -27 + i * 9);
 for (const [on, tag, x] of [['frame_girder_f', 'f', GIRDER_F], ['frame_girder_a', 'a', -GIRDER_F]])
   bathyarch.deckRivets(root, black, {
@@ -543,8 +596,9 @@ bathyarch.deckRivets(root, black, {
 
 // "Sustained glow at rest": the work floods, the gratings, the louvres, the
 // throat and the cradle lamps are above; here the six floods on the crown's
-// flat, a pair ahead of the gun, a pair between the gun and the frame and a
-// pair between the cross girders, and the four ports boxed out of the
+// flat, a pair either side of the gun's barrel and muzzle, a pair between
+// the gun and the frame and a pair between the cross girders, and the four
+// ports boxed out of the
 // sail's walls under its cap, which is flush with them so their tops show.
 bathyarch.seatedLamps(root, lampM, {
   on: 'pressure_hull',

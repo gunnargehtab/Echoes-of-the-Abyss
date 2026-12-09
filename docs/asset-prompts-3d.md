@@ -3285,7 +3285,13 @@ gratings and, since #893, the louvres of a raked hood down each side of its mach
 casing, stepped so that every blade shows from above, and four ports boxed out of its
 sail's walls under and past the cap; the Responsory's rides the top of its horn. #2030
 redrew the Derrick as a submarine: until then its floods stood on a weather deck, and the
-hoods and the ports hung under the eaves of a house on it.
+hoods and the ports hung under the eaves of a house on it. On 9 December 2026 the owner
+accepted that its two windows are a grey slot at the chart's floor, the drum rank down the
+middle of each (#2030): the drums stay in the windows, the frame standing off each beam is
+what tells the hull there, and the law already leaves a Directorate waist unread at that
+size ([factions.md](factions.md), "The test", #2051). The block says where the water does
+read, and the script's header gives the scales, as
+`docs/screenshots/issue-2030/derrick-window.mjs` measures them.
 
 ```text
 UNIT — Derrick (pair with Consortium): the gun that aims by ear, 120 m —
@@ -3304,22 +3310,26 @@ back to the hull's flank and braced in X under the girders. Inside the
 frame on each side, between the hull and the side girder, a window of open
 water, and slung in it from a cradle rail the listening array: a rank of
 four bare hydrophone drums hanging on cables in each window, eight in all,
-no fairing, no shroud, swaying. That frame is the hull's argument and must
-read at distance as the biggest thing on it, and the water inside it as
-water. The single gun forward of the frame in an open barbette on the
-crown, short and thick, no shield, the plating scuffed bare in a ring
-around it. Behind the frame the plant: a riveted machinery casing narrower
-than the hull, a raked louvred hood down each side and one stack, the sail
-standing out of its forward end; a pile hammer stowed vertical against the
-port after leg, head down. No baffle, no cowl, no cone: this navy does not
-hide and does not point. Sustained glow at rest — six floods on the crown,
-work floods along the frame's side girders, the casing's roof gratings and
-the louvres of its two hoods, the stack lit at the throat, four ports boxed
-out of the sail's walls under and past its cap, and a hard lamp in each
-cradle throwing the frame's shadow across the hull; the drums dark — and
-burning bright on the same lamps the moment the drive turns, because 66 is
-over the Klaxon's line and the loud state is the state this hull is bought
-to be in.
+no fairing, no shroud, hung at two lengths by turns. That frame is the
+hull's argument and must read at distance as the biggest thing on it: at
+the chart's floor the hull is told by the frame standing off each beam, and
+a window is a grey slot there with the rank down its middle. The water
+inside it reads as water closer in, in a lane each side of the cradle rail
+between the drums, and from the conn camera through the window on the far
+beam, the near one looking onto the hull's own shoulder and flank. The
+single gun forward of the frame in an open barbette on the crown, short and
+thick, no shield, the plating scuffed bare in a ring around it. Behind the
+frame the plant: a riveted machinery casing narrower than the hull, a raked
+louvred hood down each side and one stack, the sail standing out of its
+forward end; a pile hammer stowed vertical against the port after leg, head
+down. No baffle, no cowl, no cone: this navy does not hide and does not
+point. Sustained glow at rest — six floods on the crown, work floods along
+the frame's side girders, the casing's roof gratings and the louvres of its
+two hoods, the stack lit at the throat, four ports boxed out of the sail's
+walls under and past its cap, and a hard lamp boxed on the middle of each
+cradle rail; the drums dark — and burning bright on the same lamps the
+moment the drive turns, because 66 is over the Klaxon's line and the loud
+state is the state this hull is bought to be in.
 ```
 
 ```text
