@@ -312,7 +312,7 @@ with a drive, sized to its berths. None carries a weapon.
 | Thurible | Directorate | 105 m | 16 | `thurible-directorate.glb` |
 | Lance | Knights | 95 m | 9 | `lance-hadron.glb` |
 
-- **Broadside.** `boxHull` narrower than the Freighter's, a chamfered `ramBow`, a low
+- **Broadside.** `boxHull` narrower than the Freighter's pressure hull, a chamfered `ramBow`, a low
   `citadel` aft, two `propTunnel`s notched into the stern, `ballastBlisters` under the
   casings, patchwork plate, a `doggedHatch` on the foredeck. New: `tubeCasings` — four
   casings outside the hull, two a side in tandem, each toed 7° outboard, saddled to the
@@ -362,7 +362,7 @@ the Blight's, and §3.2 says which one the model lights.
 | Lure | Directorate | 100 m | 14 | fan spread, plectrum raised | `lure-directorate.glb` |
 | Tocsin | Knights | 105 m | 9.9 | braced, blades locked | `tocsin-hadron.glb` |
 
-- **Furnace.** `boxHull` with the Tender's `workshop` turned outward — the manifold house
+- **Furnace.** `boxHull` with the `workshop` the Tender first carried turned outward — the manifold house
   abaft the frame, its forward face to the bow — then `gasRacks` (new: two ranks of banded
   `gasBottles`, which took a rank tag and a band, each rank in a sill with a post at each
   end, a rail across them and the plant's lamp housings on the rail), `pumpHouse` and
@@ -553,7 +553,7 @@ model of record by the owner's decision on #840.
 | Treble | Directorate | 16 m | 8 | — | `treble-directorate.glb` |
 | Versicle | Knights | 22 m | 9 | — | `versicle-hadron.glb` |
 
-- **Gantry.** From `bathyarch`: the Tender's `boxHull` for the drive with `bowPlate`, a
+- **Gantry.** From `bathyarch`: the `boxHull` the Tender first carried for the drive with `bowPlate`, a
   `citadel` as the bridge house across the slip's head, two `propTunnel`s notched into the
   stern either side of the mouth, `ballastBlisters` under the yard's overhang,
   `exhaustLouvres` in the vent, a `stackBand` throat on each shop's stack, `cargoHatch`,

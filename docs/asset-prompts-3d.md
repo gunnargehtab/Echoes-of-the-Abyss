@@ -123,7 +123,8 @@ the louder it is in the Echo Layer. Set each unit's glow from its idle/cruise SI
 **Where the light sits matters as much as how much of it there is**, and the 36–60 row is
 where that first bit. "Lit ports" asks for exactly what the phrase says — a window in a
 wall — and a window in a wall is a vertical face; the Consortium's Tender carries ten down
-its deckhouse, each boxed out past the eave so that it also shows a top face. A UNIT block
+its workshop trunk, each boxed out from the wall under the trunk's shoulder so that it also
+shows a top face. A UNIT block
 is a description of a hull, not a light budget, and two renderers draw the hull:
 
 - **The conn view draws the mesh**, at a 55° tilt, so a vertical face reads there too, and
@@ -1287,14 +1288,23 @@ node on a hull, the Reciter is the Clarion's spine drawn out further still.
 
 ```text
 UNIT — Tender (pair with Consortium): the repair hull, 85 m — a floating
-workshop, not a warship (SIG 48 idle, +12 while welding; no weapon). Box
-hull with an open work deck forward under two derricks, a riveted workshop
-deckhouse amidships, spare-plate racks, gas bottles, pump houses and pipe
-runs, twin prop tunnels notched into the stern. Sustained glow from the two
-welding bays and a long roof skylight over the workshop, ten lit port boxes
-standing proud of the deckhouse walls under the eaves, and a vent grating let
-into each stern quarter of the deck over the prop tunnels; floodlit when it
-works.
+workshop, not a warship (SIG 48 idle, +12 while welding; no weapon). One box
+pressure hull, broad for its length, its chines chamfered, a blunt bow and
+the after sixth drawn down to a square stern face, with two shrouded screws
+abreast abaft it between four stern fins. Off the starboard bow quarter and
+nowhere else, the work stage: a square-cornered platform low on the flank,
+standing at least 4 m clear of the pressure hull, with nothing to answer it
+to port, because a hull in repair lies along one side. On the stage the two
+welding bays with the plate in repair between them, and over it two derricks
+stepped on the hull's shoulder, their booms swung out across the stage to a
+hook on each end of the plate. On the crown a riveted workshop trunk
+amidships, a turtleback narrower than the hull with a long skylight down its
+back and two stacks on its after end, and a short sail ahead of it with a
+plane a side; along the port shoulder a spare-plate rack, gas bottles, a
+pump house and pipe runs. Sustained glow from the two welding bays and the
+long skylight over the workshop, ten lit port boxes standing proud of the
+trunk's walls under its shoulders, five a side, and a vent grating standing
+proud of each stern shoulder ahead of the screws; floodlit when it works.
 ```
 
 ```text

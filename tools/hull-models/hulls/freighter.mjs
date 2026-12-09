@@ -177,7 +177,8 @@
  *   the stern, the frames, the sills and the skeg; grey, the newest, is
  *   the galleries, the casing, the sail and the gantries. From above
  *   grey stands a step over black and oxide on the chart's value scale.
- * - **Three bow marks in the albedo, one in the light.** The two
+ * - **Four amber marks at the bow, one of them lit.** `bow_band` across
+ *   the bow plate, of which only the ends show from above, and the two
  *   stencils are hazard paint, the navy's asset number (Block 2); only
  *   `bow_lamp` is lit.
  * - **Not carried:** the old file's weather deck and its rivet rows,

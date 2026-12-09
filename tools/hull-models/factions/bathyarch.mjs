@@ -1522,7 +1522,7 @@ export function holdDoors(root, { grey, rust, amber, lampM }, opts) {
  * script sets inside the hull's underside so the block hangs from it; then
  * a shrouded screw abaft the block's after face at each of `screws.z`, port
  * to starboard, tagged `0..n` (`shroudedScrew`: `prop_shroud_0 · prop_hub_0
- * · prop_blade_0_0..`). Each hub runs from `hub.x[0]`, the stern, forward to
+ * · prop_blade_0_0..`). Each hub runs from `hub.x[0]`, its after end, forward to
  * `hub.x[1]` inside the block, which is what holds the screw; `rudders` hangs
  * a plate abaft the screws at each of its `z`, `rudder_0..n`, from `y[0]` up
  * to `y[1]` inside the hull. Until #2030 the noun was `skeg`, a block on
