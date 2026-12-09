@@ -235,11 +235,12 @@ with a drive, sized to its berths. None carries a weapon.
 | Verger | Directorate | 100 m | 14 | `verger-directorate.glb` |
 | Antiphon | Knights | 110 m | 5.4 | `antiphon-hadron.glb` |
 
-- **Freighter.** From `bathyarch`: `hullSlab` with the Bulwark's `flankPlates`, a raised
-  `citadel` aft, `ballastBlisters`, `rivetRows`. New: hold doors along the flank with hinge
-  rails and dogging wheels, foredeck crane gantries at hull scale, a heavy skeg carrying
-  four `propTunnels`. Resting lamps: the hold-door seams and the bridge ports; the
-  doors-open floodlight is a transient.
+- **Freighter.** From `bathyarch`, as #2030 redrew it a submarine: `chinedHull`, a hold
+  gallery a side (`flankSlabs`) with two `holdDoors` in pockets in its face, a `casing` with
+  a `cargoHatch` under two `deckGantries`, a `sail` and two stacks aft, `keelTanks`, and four
+  shrouded screws abaft a skeg, each ring on two stays to it (`skegScrews`). Resting lamps:
+  the hold-door seams, the sail's ports and a bow mark; the doors-open floodlight is a
+  transient.
 - **Drifter.** `podBody`, `growthRings`, `cargoLobes` as the two swelling bays under
   `bayValves` shut like a bivalve, the membrane showing at their lips (`bayLips`, #2028), one
   muscle-drive fluke, one pair of leaf trim vanes at one station (#2028). Resting lamps: one
@@ -312,7 +313,7 @@ with a drive, sized to its berths. None carries a weapon.
 | Thurible | Directorate | 105 m | 16 | `thurible-directorate.glb` |
 | Lance | Knights | 95 m | 9 | `lance-hadron.glb` |
 
-- **Broadside.** `boxHull` narrower than the Freighter's, a chamfered `ramBow`, a low
+- **Broadside.** `boxHull` narrower than the Freighter's pressure hull, a chamfered `ramBow`, a low
   `citadel` aft, two `propTunnel`s notched into the stern, `ballastBlisters` under the
   casings, patchwork plate, a `doggedHatch` on the foredeck. New: `tubeCasings` — four
   casings outside the hull, two a side in tandem, each toed 7° outboard, saddled to the
@@ -362,7 +363,7 @@ the Blight's, and §3.2 says which one the model lights.
 | Lure | Directorate | 100 m | 14 | fan spread, plectrum raised | `lure-directorate.glb` |
 | Tocsin | Knights | 105 m | 9.9 | braced, blades locked | `tocsin-hadron.glb` |
 
-- **Furnace.** `boxHull` with the Tender's `workshop` turned outward — the manifold house
+- **Furnace.** `boxHull` with the `workshop` the Tender first carried turned outward — the manifold house
   abaft the frame, its forward face to the bow — then `gasRacks` (new: two ranks of banded
   `gasBottles`, which took a rank tag and a band, each rank in a sill with a post at each
   end, a rail across them and the plant's lamp housings on the rail), `pumpHouse` and
@@ -437,8 +438,8 @@ the Blight's, and §3.2 says which one the model lights.
 
 - **Caisson.** The skirmisher's wedge in plate and no longer tapering: a blunt plough bow
   with a flat plate face and chamfered corners, flanks parallel from the shoulders for two
-  thirds of the length, a step in to the bare drive hull, a square stern with two
-  `propTunnels`. The caisson is `armouredSlab` bolted over the forward two thirds, riveted
+  thirds of the length, a step in to the bare drive hull, a square stern with a
+  `propTunnel` a side. The caisson is `armouredSlab` bolted over the forward two thirds, riveted
   and patchworked, its after edge proud as a shoulder. On its back the plant: a `bandedTank`
   pressure cylinder lying fore-and-aft with dished heads, two `stack`s abreast, a rank of
   the kit's `louvres` down each side with no shutters. The Corvette's two tubes let into the
@@ -553,7 +554,7 @@ model of record by the owner's decision on #840.
 | Treble | Directorate | 16 m | 8 | — | `treble-directorate.glb` |
 | Versicle | Knights | 22 m | 9 | — | `versicle-hadron.glb` |
 
-- **Gantry.** From `bathyarch`: the Tender's `boxHull` for the drive with `bowPlate`, a
+- **Gantry.** From `bathyarch`: the `boxHull` the Tender first carried for the drive with `bowPlate`, a
   `citadel` as the bridge house across the slip's head, two `propTunnel`s notched into the
   stern either side of the mouth, `ballastBlisters` under the yard's overhang,
   `exhaustLouvres` in the vent, a `stackBand` throat on each shop's stack, `cargoHatch`,

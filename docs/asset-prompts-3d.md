@@ -123,7 +123,8 @@ the louder it is in the Echo Layer. Set each unit's glow from its idle/cruise SI
 **Where the light sits matters as much as how much of it there is**, and the 36–60 row is
 where that first bit. "Lit ports" asks for exactly what the phrase says — a window in a
 wall — and a window in a wall is a vertical face; the Consortium's Tender carries ten down
-its deckhouse, each boxed out past the eave so that it also shows a top face. A UNIT block
+its workshop trunk, each boxed out from the wall under the trunk's shoulder so that it also
+shows a top face. A UNIT block
 is a description of a hull, not a light budget, and two renderers draw the hull:
 
 - **The conn view draws the mesh**, at a 55° tilt, so a vertical face reads there too, and
@@ -1287,14 +1288,23 @@ node on a hull, the Reciter is the Clarion's spine drawn out further still.
 
 ```text
 UNIT — Tender (pair with Consortium): the repair hull, 85 m — a floating
-workshop, not a warship (SIG 48 idle, +12 while welding; no weapon). Box
-hull with an open work deck forward under two derricks, a riveted workshop
-deckhouse amidships, spare-plate racks, gas bottles, pump houses and pipe
-runs, twin prop tunnels notched into the stern. Sustained glow from the two
-welding bays and a long roof skylight over the workshop, ten lit port boxes
-standing proud of the deckhouse walls under the eaves, and a vent grating let
-into each stern quarter of the deck over the prop tunnels; floodlit when it
-works.
+workshop, not a warship (SIG 48 idle, +12 while welding; no weapon). One box
+pressure hull, broad for its length, its chines chamfered, a blunt bow and
+the after sixth drawn down to a square stern face, with two shrouded screws
+abreast abaft it between four stern fins. Off the starboard bow quarter and
+nowhere else, the work stage: a square-cornered platform low on the flank,
+standing at least 4 m clear of the pressure hull, with nothing to answer it
+to port, because a hull in repair lies along one side. On the stage the two
+welding bays with the plate in repair between them, and over it two derricks
+stepped on the hull's shoulder, their booms swung out across the stage to a
+hook on each end of the plate. On the crown a riveted workshop trunk
+amidships, a turtleback narrower than the hull with a long skylight down its
+back and two stacks on its after end, and a short sail ahead of it with a
+plane a side; along the port shoulder a spare-plate rack, gas bottles, a
+pump house and pipe runs. Sustained glow from the two welding bays and the
+long skylight over the workshop, ten lit port boxes standing proud of the
+trunk's walls under its shoulders, five a side, and a vent grating standing
+proud of each stern shoulder ahead of the screws; floodlit when it works.
 ```
 
 ```text
@@ -1402,13 +1412,24 @@ budget is for the hull running home empty. None carries a weapon.
 ```text
 UNIT — Freighter (pair with Consortium): the armoured hold, 160 m — six berths
 of hull moved slowly and loudly and very hard to sink (SIG 30 idle, 50 cruise,
-68 with a full hold; no weapon; 1,800 hull). A long slab-sided box hull with
-the Bulwark's riveted plate and a plated weather deck inside its rim, a raised
-bridge castle aft with two stacks, two great hold doors along each flank hinged
-at the sill with hinge rails and dogging wheels, crane gantries over a foredeck
-hatch, ballast blisters low on the hull, and four prop tunnels in a heavy skeg.
-Lit along the hold-door seams and the bridge ports, and floodlit when the doors
-open.
+68 with a full hold; no weapon; 1,800 hull). One long slab-sided box pressure
+hull in the Bulwark's riveted plate, its chines chamfered, blunt at the bow
+and square at the stern, with the hold carried outside it: a hold gallery
+bolted down each flank for half the hull's length, standing at least 4 m
+clear of the pressure hull, each end of it chamfered back to the flank, so
+the plan is a slab with one long shoulder a side and the shoulders are the
+hold. Two great hold doors let into each gallery's outboard face, hinged at
+the sill with hinge rails and dogging wheels, the forward door in newer plate
+and the after in older, and nothing on a door standing outboard of the face.
+A turtleback casing along the crown with a cargo hatch forward under two
+crane gantries that stand inside the hull's beam, a sail aft with a plane a
+side and two stacks abaft it, ballast tanks under the turn of the hull, and
+four shrouded screws abreast under the stern abaft a heavy skeg, two rudders
+abaft them. Nothing stands ahead of the bow or off the stern, and the flank
+ahead of the galleries and abaft them carries plate and nothing else. Dim:
+lit along the hold-door seams, the top seam of each door lying along its
+gallery's roof where it shows from above, and at the sail's ports, with one
+mark at the bow; floodlit when the doors open.
 ```
 
 ```text
@@ -3241,8 +3262,8 @@ these silhouettes have to say at RTS distance is **what the hull listens with**,
 the first time in the roster the gun is aimed by hearing rather than by range — the Derrick
 picks the loudest thing in its reach and the Responsory is paid by how loud that thing is. So
 both carry a visible listening organ that no other gun hull has, and it is the biggest thing
-on each: on the Derrick a lattice, industrial, standing out to both beams as the widest part
-of the hull; on the Responsory a pair of resonator shoulders let into the Order's own cone,
+on each: on the Derrick a frame of plated girders, industrial, standing out to both beams as
+the widest part of the hull; on the Responsory a pair of resonator shoulders let into the Order's own cone,
 breaking a Clarion's clean spine exactly where a Clarion has nothing. The lighting clauses
 are what the numbers give, as ever. The Derrick's is a pair — under the Klaxon's line at rest
 and over it under way — which is the one Consortium hull whose brightness is a decision
@@ -3258,12 +3279,19 @@ and went through the same door as every other export: both cleared `hull-intake`
 warnings, metre-true, and calibrated onto gate 3's curve with headroom — the Derrick at E 28.3
 on its idle 58, the Responsory at E 3.1 on its compass 27. The one thing the bake taught that
 the prompts did not say: the maps are top-down, so a louvre flat on a hull's side has no plan
-area and a lit feature has to face *up* to count — the Derrick's light is on its deck floods,
-its frame beams, its cradle lamp, its stack throat, its roof gratings and, since #893, the
-louvres of a raked hood hung under the eave down each side of its machinery house, stepped
-so that every blade shows from above, and four bridge ports boxed out under and past the
-house's forward eave (#907 raised the house past both; #933 raised them back to it); the
-Responsory's rides the top of its horn.
+area and a lit feature has to face *up* to count — the Derrick's light is on its crown
+floods, its frame's side girders, its two cradle lamps, its stack throat, its casing's roof
+gratings and, since #893, the louvres of a raked hood down each side of its machinery
+casing, stepped so that every blade shows from above, and four ports boxed out of its
+sail's walls under and past the cap; the Responsory's rides the top of its horn. #2030
+redrew the Derrick as a submarine: until then its floods stood on a weather deck, and the
+hoods and the ports hung under the eaves of a house on it. On 9 December 2026 the owner
+accepted that its two windows are a grey slot at the chart's floor, the drum rank down the
+middle of each (#2030): the drums stay in the windows, the frame standing off each beam is
+what tells the hull there. A Directorate waist does not read at that size either, and
+whether one must is still open ([factions.md](factions.md), "The test", #2051). The block says where the water does
+read, and the script's header gives the scales, as
+`docs/screenshots/issue-2030/derrick-window.mjs` measures them.
 
 ```text
 UNIT — Derrick (pair with Consortium): the gun that aims by ear, 120 m —
@@ -3271,28 +3299,37 @@ a mid-tier gun hull that shoots the loudest thing it can hear rather than
 the nearest, under the Klaxon's line at rest and over it the moment the
 drive turns (SIG 58 idle, 66 cruise, +30 firing; one heavy shell, 105 at
 700 m on a 3.0 s cycle; 1,050 hull; 50 m/s; PR 2; 330 nodules). A pier
-under construction, made to swim: a blunt riveted working hull, squared
-bow with a rubbing strake across it, parallel flanks, square transom with
-two prop tunnels. Standing off both beams amidships and the widest thing
-on the hull, the derrick itself — an open riveted lattice frame, four legs
-braced in X, carried out over the water a third of the beam each side, and
-slung under it in a cradle the listening array: a rank of eight bare
-hydrophone drums hanging on cables, no fairing, no shroud, swaying. That
-frame is the hull's argument and must read at distance as the biggest
-thing on it. The single gun forward of the frame in an open barbette,
-short and thick, no shield. Behind the frame a riveted machinery house
-with louvred sides and one stack; a pile hammer stowed vertical against
-the after leg, head down; deck plating scuffed bare in a ring around the
-gun. No baffle, no cowl, no cone: this navy does not hide and does not
-point. Sustained glow at rest — six deck floods, work floods along the
-frame's top beams, the roof gratings and the louvres of the raked hood
-hung under the eave down each side of the house, the stack lit at the
-throat, four bridge ports boxed out under and past the house's forward
-eave, and a hard lamp in the cradle throwing the lattice's shadow across
-the deck; the drums dark — and
-burning bright on the same lamps the moment the drive turns, because 66 is
-over the Klaxon's line and the loud state is the state this hull is bought
-to be in.
+under construction, made to swim: one blunt riveted box pressure hull, its
+chines chamfered, a squared bow with a rubbing strake across it, parallel
+flanks, a square stern over two shrouded screws. Standing off both beams
+amidships and the widest thing on the hull, the derrick itself — an open
+riveted frame a third of the hull's length: two box girders laid across the
+crown and carried out over the water a third of the beam each side, a side
+girder joining their ends, and four legs down from its corners, each footed
+back to the hull's flank and braced in X under the girders. Inside the
+frame on each side, between the hull and the side girder, a window of open
+water, and slung in it from a cradle rail the listening array: a rank of
+four bare hydrophone drums hanging on cables in each window, eight in all,
+no fairing, no shroud, hung at two lengths by turns. That frame is the
+hull's argument and must read at distance as the biggest thing on it: at
+the chart's floor the hull is told by the frame standing off each beam, and
+a window is a grey slot there with the rank down its middle. The water
+inside it reads as water closer in, in a lane each side of the cradle rail
+between the drums, and from the conn camera through the window on the far
+beam, the near one looking onto the hull's own shoulder and flank. The
+single gun forward of the frame in an open barbette on the crown, short and
+thick, no shield, the plating scuffed bare in a ring around it. Behind the
+frame the plant: a riveted machinery casing narrower than the hull, a raked
+louvred hood down each side and one stack, the sail standing out of its
+forward end; a pile hammer stowed vertical against the port after leg, head
+down. No baffle, no cowl, no cone: this navy does not hide and does not
+point. Sustained glow at rest — six floods on the crown, work floods along
+the frame's side girders, the casing's roof gratings and the louvres of its
+two hoods, the stack lit at the throat, four ports boxed out of the sail's
+walls under and past its cap, and a hard lamp boxed on the middle of each
+cradle rail; the drums dark — and burning bright on the same lamps the
+moment the drive turns, because 66 is over the Klaxon's line and the loud
+state is the state this hull is bought to be in.
 ```
 
 ```text
