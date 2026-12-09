@@ -82,8 +82,9 @@
  *   inboard lane from 2.35.
  * - **The owner accepted the grey slot on 9 December 2026** (#2030). The
  *   drums stay in the windows. At the floor the hull is told by the frame
- *   standing 11 m off each beam, as the law leaves a Directorate waist
- *   unread there (docs/factions.md, "The test", #2051).
+ *   standing 11 m off each beam. A Directorate waist does not read there
+ *   either, and whether one must is still open (docs/factions.md, "The
+ *   test", #2051).
  * - **From the conn camera's home pitch, 55° down from the starboard
  *   beam,** no sight line through the starboard window reaches water: 66 %
  *   end on the hull's shoulder and flank and 34 % on the array. Through

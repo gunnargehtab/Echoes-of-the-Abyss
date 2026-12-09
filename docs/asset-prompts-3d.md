@@ -3288,8 +3288,8 @@ redrew the Derrick as a submarine: until then its floods stood on a weather deck
 hoods and the ports hung under the eaves of a house on it. On 9 December 2026 the owner
 accepted that its two windows are a grey slot at the chart's floor, the drum rank down the
 middle of each (#2030): the drums stay in the windows, the frame standing off each beam is
-what tells the hull there, and the law already leaves a Directorate waist unread at that
-size ([factions.md](factions.md), "The test", #2051). The block says where the water does
+what tells the hull there. A Directorate waist does not read at that size either, and
+whether one must is still open ([factions.md](factions.md), "The test", #2051). The block says where the water does
 read, and the script's header gives the scales, as
 `docs/screenshots/issue-2030/derrick-window.mjs` measures them.
 

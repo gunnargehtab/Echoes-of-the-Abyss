@@ -102,9 +102,9 @@
  *   22 m long and 34 m wide from x = −72 to −50, its top 4.6 m inside
  *   the hull's keel flat and its foot 7.4 m under it. Four shrouds 6.8 m
  *   across stand 2.2 m abaft its after face, 4.4 and 12.8 m either side
- *   of the keel and 1.6 m apart. None touches the hull: the inner pair's
- *   crowns are 0.2 m under the keel flat, and the outer pair stand under
- *   the hull's turn, 2 m clear of it. Each ring is carried by two stays,
+ *   of the keel, 1.6 m apart a side and 2 m across the keel. None touches
+ *   the hull: the inner pair's crowns are 0.2 m under the keel flat, and
+ *   the outer pair stand under the hull's turn, 2.2 m clear of it. Each ring is carried by two stays,
  *   `prop_stay_<n>_0` from its crown and `_1` from its foot: oxide bars
  *   0.4 m square and 2.6 m long, from 0.15 m inside the ring's forward
  *   edge to 0.3 m inside the block's after face. A stay begins 0.1 m
