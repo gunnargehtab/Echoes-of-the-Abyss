@@ -1690,7 +1690,7 @@ export function tergiteFlank(segments, x, y, seam = {}) {
 /**
  * A bone: a steel frustum `[root, tip]` in radius laid from `a` to `b`,
  * the rotation the minimal one taking +Y onto that line, as `aimedSpikes`
- * lays the Cruiser's antennae. The node sits at the midpoint and the
+ * laid the Cruiser's antennae until #2075 redrew that hull. The node sits at the midpoint and the
  * length is the distance, so a script holds joints and never a length;
  * `rule` cuts it at its root (#919).
  */
@@ -2325,7 +2325,9 @@ export function plectrumLimb(root, { steel, black }, opts) {
  * tooth in the plan; the Precentor's own rank has lain over toward the
  * bow since #2066 (`arrayBoom` `lay`). A spine past the whip's point is refused. With a comb
  * the return carries `teeth`, each spine's point as `[x, y, z]`. The Lure
- * passes none and is unchanged.
+ * passes none and is unchanged. The Cruiser passes one to both antennae
+ * (#2075), two calls at one set of numbers but the point, since the SIZE
+ * CLASS block gives that hull two combs.
  *
  * `branch` forks the antenna at its elbow (#2027, the Succentor's): a
  * second whip, `${name}_branch`, one more five-sided run from the same
@@ -3203,8 +3205,8 @@ function place(root, name, geo, mat, p = {}) {
  * The one rule every spine, claw and rib on both files follows: a cone at
  * `polar(bearing, rho, y)` leaning `tilt` radians out of vertical *along
  * that same bearing*, placed by the minimal rotation from +Y onto that
- * direction — three's `Quaternion.setFromUnitVectors`, as the Cruiser's
- * `aimedSpikes` found its thirteen. Every one of the Bastion's twelve
+ * direction — three's `Quaternion.setFromUnitVectors`, as `aimedSpikes`
+ * found the Cruiser's thirteen in its export. Every one of the Bastion's twelve
  * spikes and six claws and the Cantor's forty-two spines and eight claws
  * decomposes so, to 1e-16 in the rotation matrix and with the direction's
  * bearing equal to the position's — and two of the tilts turn out to be
@@ -3586,8 +3588,11 @@ export function primaryQuill(root, { skins, light }, opts) {
  * their sockets, two folded limbs, two dorsal ridges, a keel, two tail
  * plates, a four-bladed telson and its spike, and three photophore domes
  * that were its whole resting light — nothing on it mirrored. The builders
- * here were written for that hull and stay for the Cruiser, which still
- * uses them. They take the approved export's own numbers (kit.mjs
+ * here were written for that hull and stayed for the Cruiser until #2075
+ * rebuilt it on the tergite vocabulary too. Of them both hulls still call
+ * `eyes` and `photophoreDomes`; `wedgeRostrum` is the Corvette's and
+ * `telsonFan` the Harvester's; and no hull has called `plateSegments` or
+ * `spikes` since. They take the approved export's own numbers (kit.mjs
  * `drawn`); hulls/light-scout-pelagia.mjs states the scale decision the
  * shared kinds follow.
  * ------------------------------------------------------------------------ */
@@ -3604,11 +3609,11 @@ export function primaryQuill(root, { skins, light }, opts) {
  * The same series is every plated back on the shared kinds (#649), under
  * the export's own names: `name` is the plate's stem (the Corvette's
  * `carapace_1..5` and `tail_1..4` until #2026, the Cruiser's
- * `plate_rank_0..7`), and
+ * `plate_rank_0..7` until #2075), and
  * `first` its numbering. The lip is `${name}_${n}_edge` unless `lip.name`
  * gives it a stem of its own — the Harvester's `carapace_rim_0..4` until
  * #2027 gave it `tergites`' plates and lips, the
- * Cruiser's `plate_rim_0..7`. Those two carry the rim the other way: not a
+ * Cruiser's `plate_rim_0..7` until #2075 did the same. Those two carried the rim the other way: not a
  * fraction of the plate's height but a fixed `lip.height` (1 and 1.1),
  * seated `lip.seat` above the plate's *bottom* face rather than `lip.lift`
  * above its axis — a rim along the plate's lower edge where the scout's lip
@@ -3696,7 +3701,8 @@ export function telsonFan(root, skins, { name = 'telson', size, blades }) {
  * A dome given as `[name, r, placement]` is an orb of its own radius and
  * its own buffer, which is how the Submersible's ten photophores and the
  * Cruiser's seven light domes are drawn — the Cruiser's as unit orbs
- * squashed by their nodes, no two alike (#649). `tolerance` is
+ * squashed by their nodes, no two alike (#649), until #2075 redrew that
+ * hull with seven orbs of four radii, each seated on its plate. `tolerance` is
  * `refuseMirror`'s, in the frame the placements are in. `frame` is the
  * kit's `zLong` (the default, every placement a `drawn` one) or `xLong`,
  * for an X-long file whose placements are the export's own (#652; the
@@ -3754,7 +3760,12 @@ export function photophoreDomes(root, light, opts) {
  * export's as well, built here until #2027 redrew that hull in metres on
  * `tergites`; it still calls `carapaceOrbs`, `skirtPlates`, `millMouth`,
  * `jointedLimb`, `telsonFan`, `drums` and `photophoreDomes`, and what is
- * said of its parts below is said of that export, which `678f580b` has):
+ * said of its parts below is said of that export, which `678f580b` has.
+ * The Cruiser's row is its export's too, built here until #2075 rebuilt
+ * that hull the same way; of these builders it still calls `eyes`, `darts`
+ * and `photophoreDomes`, no hull has called `aimedSpikes` since, and what
+ * is said of its parts below is said of that export, which `597cd74d`
+ * has):
  *
  *   Corvette     carapace_1..5 / _edge · ridge_0..4 · rostrum · rostrum_blade ·
  *                eye_p/s · antenna_p/s · limb_p/s_{shoulder,upper,forearm,claw} ·
@@ -3949,7 +3960,7 @@ export function oars(root, { loom: loomMat, blade: bladeMat }, opts) {
  * carry them rank more to port than to starboard: the Corvette six to four,
  * the Cruiser seven to five. A placement is the kit's own `{ at, rot }` as
  * well as a `drawn` one: the Corvette's, built in metres since #2026, come
- * from `spanning`, tail to nose.
+ * from `spanning`, tail to nose, and so do the Cruiser's since #2075.
  */
 export function darts(root, { dart: dartMat, socket: socketMat }, opts) {
   const { radii, length, socket, darts: list, cut: rule = METRE } = opts;
@@ -4081,7 +4092,8 @@ export function drums(root, mat, { drums: list, cut: rule = METRE }) {
 }
 
 /**
- * Aimed spikes: the Cruiser's four antennae and nine whiskers — "prominent
+ * Aimed spikes: the Cruiser's four antennae and nine whiskers as its
+ * export drew them, until #2075 redrew that hull — "prominent
  * sensor arrays and fixed hydrophone masts" — each a five-sided spike
  * `radii` [tip, root] run `from` a root on the carapace `to` the lamp at
  * its tip, and each carrying that lamp: `tip.name`, a cube of `tip.size` in
@@ -5060,13 +5072,15 @@ export function spineRing(root, skin, opts) {
 /**
  * A rank of spines each by its own station — `[n, skin, r, length, base,
  * dir]` each: a cone whose base is at `base` in the file's frame pointing
- * along `dir`, placed by the minimal rotation from +Y (the Cruiser's
- * `aimedSpikes` found its thirteen so) and seated on the parts `on` names
+ * along `dir`, placed by the minimal rotation from +Y (`aimedSpikes`
+ * found the Cruiser's export's thirteen so) and seated on the parts `on` names
  * (`shellSpines` `on`). The pass's ranks on the hulls: the Submersible's
  * shoulder and tail spikes (its crest rank and its rostrum's barb since
  * #2027 redrew it), the Dredge's second rank, claw spines and scoop
  * teeth, the Verger's shoulder spines, the Foundry's second spikes and the
- * Bio-Reactor's three more mound spines.
+ * Bio-Reactor's three more mound spines. Since #2075 the Cruiser's sixteen
+ * dorsal spikes, its nine whiskers and its two after masts are ranks of
+ * this builder too.
  */
 export function spineRank(root, { name, frame = laid, on, facets = 5, spines: list }) {
   const up = new THREE.Vector3(0, 1, 0);

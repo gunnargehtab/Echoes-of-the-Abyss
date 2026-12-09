@@ -134,8 +134,7 @@
  *
  * THE PLAN FEATURE THE OTHER TWO LACK: the bare whips, by the SIZE CLASS
  * block. The Corvette reaches with claws, each a hand on an arm, and the
- * block gives the Cruiser hydrophone combs; what the Cruiser's model
- * carries until its own redraw (#2075) is not read here. The scout's
+ * Cruiser with two hydrophone combs, a rank of spines down each mast. The scout's
  * reach is two whips with nothing on them, a quarter and a fifth of the
  * hull's length ahead of the nose, where the law's least is a tenth.
  *
