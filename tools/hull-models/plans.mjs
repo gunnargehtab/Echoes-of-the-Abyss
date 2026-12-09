@@ -54,8 +54,11 @@
  *   bow that the profile drops 10 % of the widest beam behind, or the widest.
  * - **Limbs**: the parts the opening stripped, and any lump it left off the
  *   keel, as connected pieces beside the body, a flank each by their centre;
- *   a piece's reach is its farthest pixel from the body. A limb counts at
- *   4 m or more.
+ *   a piece that touches the keel is neither flank's. A piece's reach is its
+ *   farthest pixel from the body. A limb counts at 4 m or more. A plan that
+ *   differs from its reflection only in a seam a pixel thick along its
+ *   outline is mirrored, and its limbs are read off it made even across the
+ *   keel (`evenPlan`, #2098).
  * - **Accent**: a line in the hull script's header (its leading doc comment)
  *   that starts `Accent:`, one a part. Absent is "none".
  *
@@ -213,14 +216,19 @@ export function keelOf(box, lengthM, ppm = MAP_PPM) {
 // --- a plan -----------------------------------------------------------------
 
 /**
- * A plan: `{ w, h, m, keel, ppm }` — `m` one byte a pixel, 1 solid; `keel`
+ * A plan: `{ w, h, m, a, keel, ppm }` — `m` one byte a pixel, 1 solid; `a`
+ * the map's alpha it was cut from, which a plan drawn without one lacks; `keel`
  * the keel's row coordinate from the top edge (a pixel's centre is at
  * row + 0.5); `ppm` pixels a metre. Built from RGBA bytes by `planOf`.
  */
 export function planOf({ width, height, pixels }, keelFraction, lengthM) {
   const m = new Uint8Array(width * height);
-  for (let i = 0; i < m.length; i++) m[i] = pixels[i * 4 + 3] >= 128 ? 1 : 0;
-  return { w: width, h: height, m, keel: keelFraction * height, ppm: width / lengthM };
+  const a = new Uint8Array(width * height);
+  for (let i = 0; i < m.length; i++) {
+    a[i] = pixels[i * 4 + 3];
+    m[i] = a[i] >= 128 ? 1 : 0;
+  }
+  return { w: width, h: height, m, a, keel: keelFraction * height, ppm: width / lengthM };
 }
 
 /** The tight box of a plan's solid pixels, inclusive, and its area. */
@@ -537,7 +545,10 @@ export function reach(plan, body = bodyOf(plan)) {
  * pieces whose centre lies over the body's length, a flank each by which
  * side of the keel the centre falls. Each piece's reach is its farthest
  * pixel from the body, in metres. Pieces ahead of the body are its reach and
- * pieces astern its tail, not a flank's limbs.
+ * pieces astern its tail, not a flank's limbs. A piece touching the keel, a
+ * pixel whose centre lies within half a row of it, is the keel's: a blade's
+ * point or a bar across a slot, which a centre on the keel itself once
+ * filed to starboard (#2098).
  */
 export function limbs(plan, body = bodyOf(plan)) {
   const { w, h, m, keel, ppm } = plan;
@@ -554,24 +565,111 @@ export function limbs(plan, body = bodyOf(plan)) {
   }
   const toBody = distance2(body, w, h);
   const { label, count } = pieces(rest, w, h);
-  const acc = Array.from({ length: count + 1 }, () => ({ n: 0, sx: 0, sy: 0, far: 0 }));
+  const acc = Array.from({ length: count + 1 }, () => ({
+    n: 0,
+    sx: 0,
+    sy: 0,
+    far: 0,
+    keel: false,
+  }));
   for (let i = 0; i < rest.length; i++) {
     const l = label[i];
     if (!l) continue;
     const a = acc[l];
+    const y = Math.floor(i / w) + 0.5;
     a.n++;
     a.sx += (i % w) + 0.5;
-    a.sy += Math.floor(i / w) + 0.5;
+    a.sy += y;
+    if (Math.abs(y - keel) <= 0.5) a.keel = true;
     if (toBody[i] > a.far) a.far = toBody[i];
   }
   const out = { port: [], starboard: [] };
   for (const a of acc.slice(1)) {
     const cx = a.sx / a.n;
-    if (cx < bx0 || cx > bx1 + 1) continue;
+    if (a.keel || cx < bx0 || cx > bx1 + 1) continue;
     const reachM = Math.sqrt(a.far) / ppm;
     (a.sy / a.n < keel ? out.port : out.starboard).push(reachM);
   }
   return out;
+}
+
+/**
+ * The plan's alpha moved by at most a quarter of a row, so the keel falls on
+ * a row's edge or its centre and every row reflects onto a whole row, with
+ * rows added so the grid holds its own reflection. Sampled linearly, as
+ * `mirror` samples. A plan drawn without alpha takes its mask as alpha.
+ */
+function aligned(plan) {
+  const { w, h, m, keel } = plan;
+  const a = plan.a ?? Uint8Array.from(m, (v) => v * 255);
+  const k = Math.round(2 * keel) / 2;
+  const shift = k - keel;
+  const lo = Math.min(0, 2 * k - h) - 1;
+  const H = Math.max(h, 2 * k) + 1 - lo;
+  const alpha = new Float64Array(w * H);
+  for (let j = 0; j < H; j++) {
+    const s = j + lo - shift; // the source row this one's centre falls in, fractionally
+    const s0 = Math.floor(s);
+    const t = s - s0;
+    for (let x = 0; x < w; x++) {
+      const p = s0 >= 0 && s0 < h ? a[s0 * w + x] : 0;
+      const q = s0 + 1 >= 0 && s0 + 1 < h ? a[(s0 + 1) * w + x] : 0;
+      alpha[j * w + x] = p * (1 - t) + q * t;
+    }
+  }
+  return { w, H, keel: k - lo, alpha };
+}
+
+/**
+ * The plan made even across its keel, or null when it is not mirrored.
+ *
+ * A model mirrored to the millimetre still bakes a map that differs from its
+ * reflection along its outline: the raster's phase lands an anti-aliased
+ * edge pixel above half alpha on one flank and below it on the other. A
+ * part's reach then crosses the 4 m line on one flank alone, as the
+ * Knights' Lure read 3.95 m to port and 4.03 m to starboard (#2098). Every reading
+ * at a threshold flips on such a pixel; only an even plan reads both flanks
+ * alike. So a plan is mirrored when each pixel its reflection disagrees with
+ * touches, among its eight neighbours, both a pixel the two share as solid
+ * and one they share as water: a seam at most a pixel thick along the
+ * outline. A part on one flank alone fails, since its far pixels touch no
+ * shared solid, and so does a one-pixel spike past its root. The even plan
+ * is solid where the mean of a pixel's alpha and its reflection's is at
+ * least half, as `planOf` cuts it.
+ */
+export function evenPlan(plan) {
+  const { w, H, keel, alpha } = aligned(plan);
+  const solid = (j, x) => j >= 0 && j < H && x >= 0 && x < w && alpha[j * w + x] >= 128;
+  const twin = (j) => 2 * keel - 1 - j;
+  const m = new Uint8Array(w * H);
+  for (let j = 0; j < H; j++)
+    for (let x = 0; x < w; x++) {
+      const v = solid(j, x);
+      if (v !== solid(twin(j), x)) {
+        let shared = false;
+        let water = false;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const s = solid(j + dy, x + dx);
+            if (s !== solid(twin(j + dy), x + dx)) continue;
+            if (s) shared = true;
+            else water = true;
+          }
+        if (!shared || !water) return null;
+      }
+      m[j * w + x] = alpha[j * w + x] + alpha[twin(j) * w + x] >= 256 ? 1 : 0;
+    }
+  return { w, h: H, m, keel, ppm: plan.ppm };
+}
+
+/**
+ * Limbs as the roster reads them: off the even plan when the plan is
+ * mirrored, so a mirrored hull reads the same rank down both flanks, and
+ * off the plan as baked when it is not, so a part on one flank stays one.
+ */
+export function flankLimbs(plan, body = bodyOf(plan)) {
+  const even = evenPlan(plan);
+  return even ? limbs(even) : limbs(plan, body);
 }
 
 // --- overlap -------------------------------------------------------------
@@ -771,7 +869,7 @@ export function readHull(entry, scripts = scriptsByModel()) {
     fill: fill(plan),
     waists: waists(plan, body),
     reach: reach(plan, body),
-    limbs: limbs(plan, body),
+    limbs: flankLimbs(plan, body),
     script: script?.file ?? null,
     accents: script ? accentsOf(script.source) : [],
     grid: canonical(plan),

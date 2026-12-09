@@ -104,10 +104,9 @@
  * of the length, the tines; nearest plan the Cruiser, its nearest kin and
  * its nearest size class. The same command reads those three live, and
  * nothing reads a ranking past them: #2075 redrew the Directorate's
- * Cruiser, which an earlier header here had ranked. The measure counts one part standing 4 m clear to
- * starboard and none to port, 5.75 m against 0.75 m: it strips the two
- * pylons from the body differently by a pixel of the map, and the model
- * is the same either side of the keel to the millimetre.
+ * Cruiser, which an earlier header here had ranked. No part stands 4 m
+ * clear on either flank: the blade's point, which the strip takes, lies
+ * on the keel and is neither flank's (#2098).
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
