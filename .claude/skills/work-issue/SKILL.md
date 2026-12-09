@@ -57,6 +57,28 @@ number. `issue_read` with `get` gives the comment count; `get_comments` with
 `perPage: 5` on the last page gives the tail. It says what the last firings did
 and left.
 
+**Then check that the automerge guard still starts.** A run that fails to start
+makes no check run, so no pull request gets a verdict and nothing else says so.
+From 2 to 6 December, 77 runs failed that way and only one log line noted it
+(#2089). Count the failed starts of the last 24 hours, `<since>` being now
+minus 24 hours in UTC:
+
+```bash
+curl -sS -H "Authorization: Bearer $GITHUB_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/gunnargehtab/Echoes-of-the-Abyss/actions/workflows/automerge-guard.yml/runs?status=startup_failure&created=>=<since>&per_page=100"
+```
+
+The window is four firings wide, not "since the last log entry". The entry is
+posted at the end of a firing, so the runs a firing's own pull request starts
+would fall between two windows. Leave out every run up to the newest one that
+any `finding` on the guard, open or closed, already names in its body or a
+comment, so a fixed failure is not filed again. If runs remain, comment them on
+the open finding, or file a new one (§4) naming the first and last run when
+none is open. Do it in this firing, even when §2's cap then ends the run. A
+session cannot read the cause, so the issue asks the owner to read a failed
+run's page.
+
 Three kinds of claim, strongest first:
 
 - **An assignee** is a claim, and the earliest one: it exists from the moment
