@@ -462,23 +462,6 @@ export function deckPosts(root, mat, { on, posts, r, h, cut: rule = METRE }) {
   }
 }
 
-/** The body: a flat-sided slab from a plan outline, with a bow face and transom. */
-export function hullSlab(root, { black, grey, amber }, { outline, lengthM, depth, bow, stern }) {
-  add(
-    root,
-    'hull_slab',
-    plate(
-      outline.map(([x, y]) => [x * lengthM, y * lengthM]),
-      depth
-    ),
-    black,
-    [0, -depth / 2, 0]
-  );
-  add(root, 'bow_plate', box(2.5, depth * 0.8, 22), grey, [bow - 2, 0, 0]);
-  add(root, 'rubbing_strake', box(1.2, 1.4, 24.5), amber, [bow - 0.8, 1.5, 0]);
-  add(root, 'transom_plate', box(2, depth * 0.85, 30), grey, [stern + 1.3, -0.5, 0]);
-}
-
 /**
  * The spans of a run from `x0` to `x1` once each `[a, b]` of `gaps` is cut
  * out of it, in order along x; a gap off the run or already inside another
@@ -570,95 +553,75 @@ export function flankPlates(root, { grey, rust }, opts) {
   });
 }
 
-/** Ballast blisters low on the hull, and the keel under them. */
-export function ballastAndKeel(root, { black, rust }, { z, x, length, r, keel, cut: rule = METRE }) {
-  bothSides((side, sgn) =>
-    add(
-      root,
-      `ballast_${side}`,
-      cyl(r, r, length, rule.round(r)),
-      black,
-      [x, -4.5, sgn * z],
-      [0, 0, Math.PI / 2]
-    )
-  );
-  add(root, 'keel', box(keel.length, 1.5, 2), rust, [keel.x, keel.y, 0]);
-}
-
-/** Twin prop tunnels in the transom: a shroud ring and a hub each side. */
-export function propTunnels(root, { grey, rust }, { x, z, r, cut: rule = METRE }) {
-  bothSides((side, sgn) => {
-    add(
-      root,
-      `prop_shroud_${side}`,
-      cyl(r, r, 3.6, rule.round(r)),
-      rust,
-      [x, -1.5, sgn * z],
-      [0, 0, Math.PI / 2]
-    );
-    add(
-      root,
-      `prop_hub_${side}`,
-      cyl(r * 0.29, r * 0.29, 4, rule.round(r * 0.29)),
-      grey,
-      [x, -1.5, sgn * z],
-      [0, 0, Math.PI / 2]
-    );
-  });
-}
-
 /**
- * A riveted machinery house: louvred sides, a lit roof grating, and a stack
- * lit at the throat.
+ * A riveted machinery casing on a pressure hull's crown — the plant, which
+ * docs/factions.md lets stand on the pressure hull, in the Derrick's form: a
+ * box narrower than the crown's flat under a roof plate `roof.over` proud of
+ * it all round, lit gratings across the roof and a raked louvred hood down
+ * each side. `machinery_casing · casing_roof · roof_grating_<i> ·
+ * louvre_well_s · louvre_s<i> · louvre_well_p · louvre_p<i>`. `gratings` is
+ * `{ x, size }`: one strip `size` (`[l, h, w]`) across the roof at each
+ * station of `x`, which a script keeps clear of whatever stands on the roof,
+ * since a grating under a sail or a stack is a lamp the chart cannot see.
+ * Returns `top`, the roof's top face, and `hood`, how far off the keel a
+ * hood's lowest blade reaches.
+ *
+ * Until #2030 this was `machineryHouse`, a house 9 m tall on a weather deck
+ * with six gratings at stations of its own and its stack inside it; the
+ * stack is `stack`'s now, and a script stands one where it wants it.
  *
  * The louvred side is a raked hood: a well of hull black leaning from its
- * foot line — the deck, unless `foot` is given — up to the wall
+ * foot line — the height `deck`, unless `foot` is given — up to the wall
  * (`louvre_well_s/p`), and `louvres.count` blades
  * stepped down its face, each `blade[1]` wide and `blade[0]` thick running
- * the house's length, canted up `tilt` radians — its outer edge the high
+ * `louvres.length` of the casing (0.73 of its length unless given), canted
+ * up `tilt` radians — its outer edge the high
  * one — with its inner edge in the well. Blade `i` stands at `y + i ·
  * pitch` and `(count − 1 − i) · step` further outboard than the top one,
  * whose centre is `z`; the well's top face is the line through the blades'
  * inner edges, slope `pitch / step`, from where it meets its foot line
- * (`foot`, the deck `deck` unless given) to where it meets the wall, and
- * the well is `well.t` thick under that face. Standing on the deck, its
- * ends are buried in the slab and the house whatever the thickness; its
- * underside is buried only if `well.t` reaches the corner where the deck
- * meets the wall, which lies under the face's midpoint — 1.73 m on the
- * Derrick's deck — so a 1 m well left a hollow of triangular section open
+ * (`foot`, the height `deck` unless given) to where it meets the wall, and
+ * the well is `well.t` thick under that face. Standing, its
+ * ends are buried in what it stands on and the casing whatever the
+ * thickness; its
+ * underside is buried only if `well.t` reaches the corner where `deck`
+ * meets the wall, which lies under the face's midpoint, so a thin well
+ * leaves a hollow of triangular section open
  * at both ends under the whole hood (#893 round 3), and the builder throws
- * on a thickness that would leave that hollow. Hung — a `foot` over the
- * deck, which the Derrick's has been since #933 raised its hoods back
- * under the eave #907 lifted the house past — the foot's end face is the
+ * on a thickness that would leave that hollow. On a crown the foot lands
+ * past the flat, on the falling shoulder, so a script passes as `deck` the
+ * shoulder's height under the foot and not the crown's: the corner the
+ * check reads is then lower than the real one, and the well is thicker
+ * than it need be rather than thinner. Hung — a `foot` over
+ * `deck` — the foot's end face is the
  * hood's underside, a plane square to the face sloping back in to the
  * wall, and the well must be thick enough for that face to reach the wall,
- * `(A_z − beam / 2) / n_z` (2.93 m on the Derrick), or the same wedge
+ * `(A_z − beam / 2) / n_z`, or the same wedge
  * stands open between the well's back and the wall below the foot; the
  * builder throws on that too. Only the wall end then takes the extra
  * length that sinks an end into what it meets. The form is
  * `exhaustLouvres` below — slats over a well of hull black — stood against
  * a wall rather than laid on a deck, and the well is what makes it a
  * louvred side rather than a slat screen in the air (#893 round 2). A
- * vertical louvre panel shows nothing from above, and the Derrick's slats
- * were five bars flat on the wall under the roof's eave from #531 to
- * #890, which clad them; stepped, every blade shows its `step` of plan
+ * vertical louvre panel shows nothing from above; stepped, every blade
+ * shows its `step` of plan
  * width past the one over it and the top one what stands past the eave,
  * and since the step is the whole of what shows, the chart reads the hood
  * as one lit band down each flank, `(count − 1) · step` plus the top
- * blade's reach past the eave wide — 2.4 m on the Derrick. The gratings
+ * blade's reach past the eave wide. The gratings
  * on the roof are the rest of the light.
  */
-export function machineryHouse(root, { black, grey, rust, amber, vent, flood }, opts) {
-  const { x, y, length, height, beam, louvres, gratings = 6, stack, cut: rule = METRE } = opts;
-  add(root, 'machinery_house', box(length, height, beam), black, [x, y, 0]);
-  add(root, 'house_roof', box(length + 1, 1, beam + 1), grey, [x, y + height / 2 + 0.3, 0]);
-  for (let i = 0; i < gratings; i++)
-    add(root, `roof_grating_${i}`, box(1.6, 0.4, beam * 0.77), vent, [
-      x - length * 0.39 + (length * 0.77 * i) / (gratings - 1),
-      y + height / 2 + 1,
-      0,
-    ]);
+export function machineryCasing(root, { black, grey, vent }, opts) {
+  const { x, y, length, height, beam, roof = {}, gratings, louvres } = opts;
+  const { over = 0.5, t: roofT = 1, sink: roofSink = 0.2 } = roof;
+  add(root, 'machinery_casing', box(length, height, beam), black, [x, y, 0]);
+  const top = y + height / 2 - roofSink + roofT;
+  add(root, 'casing_roof', box(length + 2 * over, roofT, beam + 2 * over), grey, [x, top - roofT / 2, 0]);
+  const [gl, gh, gw] = gratings.size;
+  const strip = box(gl, gh, gw);
+  gratings.x.forEach((gx, i) => add(root, `roof_grating_${i}`, strip, vent, [gx, top + gh / 2, 0]));
   const { count = 5, y: ly, pitch, z: lz, step, tilt, blade, deck, foot = deck, well } = louvres;
+  const run = louvres.length ?? length * 0.73;
   const [bt, bw] = blade;
   // The well, in section (z out, y up) on the starboard side. Blade 0 is the
   // lowest and outermost; its inner edge and the slope give the face's line,
@@ -666,16 +629,16 @@ export function machineryHouse(root, { black, grey, rust, amber, vent, flood }, 
   // thickness under the face's midpoint along the outward-up normal `n`,
   // and turned about X so its local +y lies on `n`; a twentieth of a metre
   // of extra length sinks the wall end into the wall, and the foot end past
-  // the deck when the hood stands on it.
+  // the foot line when the hood stands on it.
   const ez = lz + (count - 1) * step - (bw / 2) * Math.cos(tilt);
   const ey = ly - (bw / 2) * Math.sin(tilt);
   const slope = pitch / step;
   const A = [ez + (ey - foot) / slope, foot];
   const B = [beam / 2, ey + slope * (ez - beam / 2)];
-  const run = Math.hypot(B[0] - A[0], B[1] - A[1]);
-  const n = [(B[1] - A[1]) / run, (A[0] - B[0]) / run];
+  const face = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  const n = [(B[1] - A[1]) / face, (A[0] - B[0]) / face];
   const hung = foot > deck;
-  // On the deck: the deck/wall corner's depth under the face, which the well
+  // Standing: the deck/wall corner's depth under the face, which the well
   // must be at least as thick as or its underside stands clear of both, a
   // hollow the conn view sees end-on. Hung: the thickness at which the
   // foot's end face, square to the face, reaches the wall (docstring).
@@ -683,16 +646,16 @@ export function machineryHouse(root, { black, grey, rust, amber, vent, flood }, 
   const closes = (A[0] - beam / 2) / n[0];
   if (!hung && well.t < -hollow)
     throw new Error(
-      `machineryHouse: well.t ${well.t} leaves a hollow under the hood; the deck/wall ` +
+      `machineryCasing: well.t ${well.t} leaves a hollow under the hood; the deck/wall ` +
         `corner lies ${(-hollow).toFixed(2)} m under the face`
     );
   if (hung && well.t < closes)
     throw new Error(
-      `machineryHouse: well.t ${well.t} leaves the hung hood's foot clear of the wall; its ` +
+      `machineryCasing: well.t ${well.t} leaves the hung hood's foot clear of the wall; its ` +
         `end face reaches the wall at ${closes.toFixed(2)} m`
     );
   const ext = hung ? [0, 0.05] : [0.05, 0.05];
-  const d = [(B[0] - A[0]) / run, (B[1] - A[1]) / run];
+  const d = [(B[0] - A[0]) / face, (B[1] - A[1]) / face];
   const along = (ext[1] - ext[0]) / 2;
   const C = [
     (A[0] + B[0]) / 2 - (n[0] * well.t) / 2 + d[0] * along,
@@ -706,80 +669,237 @@ export function machineryHouse(root, { black, grey, rust, amber, vent, flood }, 
     add(
       root,
       `louvre_well_${side}`,
-      box(length * 0.73, well.t, run + ext[0] + ext[1]),
+      box(run, well.t, face + ext[0] + ext[1]),
       black,
-      [x, C[1], sgn * C[0]],
+      [louvres.x ?? x, C[1], sgn * C[0]],
       [sgn * rake, 0, 0]
     );
     for (let i = 0; i < count; i++)
       add(
         root,
         `louvre_${side}${i}`,
-        box(length * 0.73, bt, bw),
+        box(run, bt, bw),
         vent,
-        [x, ly + i * pitch, sgn * (lz + (count - 1 - i) * step)],
+        [louvres.x ?? x, ly + i * pitch, sgn * (lz + (count - 1 - i) * step)],
         [-sgn * tilt, 0, 0]
       );
   });
-  if (stack) {
-    // The Derrick's stack: 2.8 m at the foot, so the rule gives it eight
-    // and its band and throat, under 2.75 m, six — a band narrower-cut than
-    // the drum it rings, which the chord rule does at every step (#919).
-    add(root, 'stack', cyl(2.4, 2.8, 12, rule.round(2.8)), rust, [stack.x, stack.y, stack.z]);
-    add(root, 'stack_band', cyl(2.7, 2.7, 1.2, rule.round(2.7)), amber, [stack.x, stack.y + 4, stack.z]);
-    add(root, 'stack_throat', cyl(2.6, 2.3, 2.0, rule.round(2.6)), flood, [stack.x, stack.y + 6.8, stack.z]);
-  }
+  return { top, hood: lz + (count - 1) * step + (bw / 2) * Math.cos(tilt), foot: A[0] };
 }
 
 /**
- * An open riveted lattice frame carried out over both beams, braced in X, with
- * work floods along the top beams. The Klaxon's answer to "it does not hide".
+ * The Derrick's frame — "an open riveted frame a third of the hull's
+ * length: two box girders laid across the crown and carried out over the
+ * water …, a side girder joining their ends each side, four legs down from
+ * its corners" (UNIT — Derrick), and the part of the hull's job that stands
+ * clear of the pressure hull (docs/factions.md, the Consortium's fourth
+ * rule). The Klaxon's answer to "it does not hide". Until #2030 this was
+ * `lattice`: four posts 1.6 m square on a weather deck under beams 1.4 m
+ * square, 22 m tall, which the chart's floor drew as nothing at all.
+ *
+ * In plan it is plate round a window. Two cross girders, `cross` along the
+ * keel, lie athwart from `x[0]` and to `x[1]`, each `2 · out` long from
+ * `y[0]` up to `y[1]`; a side girder `side.w` wide joins their ends on each
+ * beam, from `side.y[0]` to `side.y[1]` and `side.sink` let into each cross
+ * girder's inner face. What is left inside on each side, between the hull's
+ * flank at `hull` and the side girder, is the window: open water, which is
+ * what the chart reads. In order:
+ *
+ * - `frame_girder_f · _a`, the cross girders, fore then aft, and
+ *   `frame_girder_s · _p`, the side girders.
+ * - `frame_chock_<f|a>_<s|p>`: a block of `chocks.w` under each cross
+ *   girder at `chocks.z` off the keel, from `chocks.foot`, inside the
+ *   hull's shoulder, up into the girder's underside. A girder laid across
+ *   a crown bears on its flat and stands clear of the falling shoulders;
+ *   the chocks are what it bears on there.
+ * - A leg at each corner, numbered starboard aft, starboard fore, port
+ *   aft, port fore: `frame_leg_<i>`, a post `legs.t` square standing
+ *   `legs.inset` inside the frame's two outer faces, from `legs.foot` up
+ *   `legs.sink` into the cross girder; `frame_foot_<i>`, a strut
+ *   `feet.size` (`[along the keel, up]`) at `feet.y` from the leg back to
+ *   the hull's flank, `feet.sink` into each; and `frame_brace_<i>_0 · _1`,
+ *   an X of `braces.t` square under the cross girder between the leg and
+ *   the flank — one from the leg's foot up to the girder over the flank,
+ *   one from the leg's head down to the foot strut's root.
+ * - `frame_brace_s_0 · _1` and `_p_0 · _1`: an X under each side girder
+ *   between that side's two legs.
+ * - `work_flood_s<i>` and `_p<i>`: `floods.count` lamps `floods.size`
+ *   (`[l, h, w]`) on each side girder's top, evenly along the window.
+ *
+ * Every leg, foot and brace stands under a girder, so none of them shows in
+ * plan and none widens it: the plan is the girders' and the window is the
+ * window. The builder refuses a frame that stands under 4 m clear of
+ * `beside` — the half-beam of the widest ring that lies along it, a frame,
+ * band or sheath (#2101) — and a window under 4 m either way, its width
+ * read off `beside` too, since a window narrower than that is under 2 px
+ * at the chart's floor and draws as plate. `mats` is `{ girder, leg, foot,
+ * brace, chock, flood }`. Returns `clear`; `window`, `{ x, z, across, along
+ * }`; `top` and `sideTop`; and `leg`, `{ x: [aft, fore], z, t }`, the legs'
+ * stations.
  */
-export function lattice(root, { grey, rust, flood }, { fwd, aft, z, deck, height, floods = 3 }) {
-  const top = deck + height;
-  const legs = [
-    [aft, z],
-    [fwd, z],
-    [aft, -z],
-    [fwd, -z],
-  ];
-  legs.forEach(([x, lz], i) => {
-    add(root, `frame_leg_${i}`, box(1.6, height, 1.6), grey, [x, deck + height / 2, lz]);
-    add(root, `frame_foot_${i}`, box(4, 1, 4), rust, [x, deck + 0.5, lz * 0.7]);
+export function outriggerFrame(root, mats, opts) {
+  const { x: [aft, fore], out, y: [foot, top], cross, side, hull, beside = hull, legs, feet, braces, chocks, floods } = opts;
+  const inner = out - side.w;
+  const window = { x: [aft + cross, fore - cross], z: [hull, inner], across: inner - beside, along: fore - aft - 2 * cross };
+  const clear = out - beside;
+  if (clear < 4) throw new Error(`outriggerFrame: the frame stands ${clear} m clear of the hull's rings, under the law's 4`);
+  if (window.across < 4 || window.along < 4)
+    throw new Error(`outriggerFrame: the window is ${window.across} m by ${window.along} m, under 4 m and plate at the chart's floor`);
+  const mid = (aft + fore) / 2;
+  const span = box(cross, top - foot, 2 * out);
+  add(root, 'frame_girder_f', span, mats.girder, [fore - cross / 2, (foot + top) / 2, 0]);
+  add(root, 'frame_girder_a', span, mats.girder, [aft + cross / 2, (foot + top) / 2, 0]);
+  const [sFoot, sTop] = side.y;
+  const sideZ = out - side.w / 2;
+  const run = box(window.along + 2 * side.sink, sTop - sFoot, side.w);
+  bothSides((s, sgn) => add(root, `frame_girder_${s}`, run, mats.girder, [mid, (sFoot + sTop) / 2, sgn * sideZ]));
+  if (chocks) {
+    const block = box(cross - chocks.inset * 2, foot + chocks.sink - chocks.foot, chocks.w);
+    for (const [end, cx] of [['f', fore - cross / 2], ['a', aft + cross / 2]])
+      bothSides((s, sgn) =>
+        add(root, `frame_chock_${end}_${s}`, block, mats.chock, [cx, (foot + chocks.sink + chocks.foot) / 2, sgn * chocks.z])
+      );
+  }
+  const lx = [aft + legs.inset + legs.t / 2, fore - legs.inset - legs.t / 2];
+  const lz = out - legs.inset - legs.t / 2;
+  const head = foot + legs.sink;
+  const post = box(legs.t, head - legs.foot, legs.t);
+  // A brace is a bar `t` square between two points, turned about the one
+  // axis square to its plane, so its faces stay square to that plane: kit
+  // `strut` takes the shortest turn from +X and rolls a bar that runs
+  // athwart about its own length.
+  const brace = (name, a, b) => {
+    const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const at = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    if (dz === 0) add(root, name, box(Math.hypot(dx, dy), braces.t, braces.t), mats.brace, at, [0, 0, Math.atan2(dy, dx)]);
+    else add(root, name, box(braces.t, Math.hypot(dy, dz), braces.t), mats.brace, at, [Math.atan2(dz, dy), 0, 0]);
+  };
+  const under = foot - braces.t;
+  const root0 = hull - feet.sink;
+  const strutLen = lz - legs.t / 2 + feet.sink - root0;
+  const footing = box(feet.size[0], feet.size[1], strutLen);
+  [
+    [lx[0], 1],
+    [lx[1], 1],
+    [lx[0], -1],
+    [lx[1], -1],
+  ].forEach(([x, sgn], i) => {
+    add(root, `frame_leg_${i}`, post, mats.leg, [x, (head + legs.foot) / 2, sgn * lz]);
+    add(root, `frame_foot_${i}`, footing, mats.foot, [x, feet.y, sgn * (root0 + strutLen / 2)]);
+    brace(`frame_brace_${i}_0`, [x, feet.y, sgn * lz], [x, foot + braces.sink, sgn * hull]);
+    brace(`frame_brace_${i}_1`, [x, under, sgn * lz], [x, feet.y, sgn * root0]);
   });
-  bothSides((side, sgn) => {
-    add(root, `frame_beam_${side}`, box(fwd - aft, 1.4, 1.4), grey, [
-      (fwd + aft) / 2,
-      top,
-      sgn * z,
-    ]);
-    // On the beam: the beam's top face is 0.7 over `top`, and the flood's
-    // underside meets it. The first cut had them a quarter of a metre over
-    // it, which is a flood in the water (#894).
-    for (let i = 0; i < floods; i++)
-      add(root, `work_flood_${side}${i}`, box(4.5, 0.5, 2.2), flood, [
-        aft + 2 + ((fwd - aft - 4) * i) / (floods - 1),
-        top + 0.95,
-        sgn * z,
-      ]);
+  bothSides((s, sgn) => {
+    brace(`frame_brace_${s}_0`, [lx[0], feet.y, sgn * lz], [lx[1], under, sgn * lz]);
+    brace(`frame_brace_${s}_1`, [lx[0], under, sgn * lz], [lx[1], feet.y, sgn * lz]);
   });
-  add(root, 'frame_cross_fwd', box(1.4, 1.4, z * 2), grey, [fwd, top, 0]);
-  add(root, 'frame_cross_aft', box(1.4, 1.4, z * 2), grey, [aft, top, 0]);
-  return { top, fwd, aft, z, deck };
+  if (floods) {
+    const [fl, fh, fw] = floods.size;
+    const lampBox = box(fl, fh, fw);
+    bothSides((s, sgn) => {
+      for (let i = 0; i < floods.count; i++)
+        add(root, `work_flood_${s}${i}`, lampBox, mats.flood, [
+          window.x[0] + ((i + 0.5) / floods.count) * window.along,
+          sTop + fh / 2,
+          sgn * sideZ,
+        ]);
+    });
+  }
+  return { clear, window, top, sideTop: sTop, leg: { x: lx, z: lz, t: legs.t } };
 }
 
-/** An open barbette and a short thick gun — no shield, this navy does not hide. */
+/**
+ * The Derrick's listening array — "slung in it from a cradle rail …: a rank
+ * of four bare hydrophone drums hanging on cables in each window" (UNIT —
+ * Derrick). On each side, or on those `sides` lists: `cradle_rail_<side>`,
+ * a rail `rail.w` wide and `rail.h` deep along the keel at `z`, its top at
+ * `rail.top`, from `x[0]` to `x[1]` and `rail.sink` past each into what
+ * carries it; `drums.count` drums evenly along it, each
+ * `hydrophone_drum_<side><i>`, a drum of `drums.r` and `drums.h` standing
+ * on Y, hanging `drums.drops[i]` under the rail's underside (the list is
+ * read round, so two figures alternate) on `drum_cable_<side><i>`, a fall
+ * of `cable.r` from inside the rail to `cable.sink` inside the drum's top;
+ * and `cradle_lamp_<side>`, a lamp `lamp.size` (`[l, h, w]`) on the rail's
+ * top at `lamp.x`, the middle of the rail unless given. Bare drums: no
+ * fairing, no shroud, and nothing on them is lit. Until #2030 the rail,
+ * the cables and one rank of eight were inline in the Derrick's script.
+ *
+ * `window` is the open water the rank hangs in, `[inner, outer]` off the
+ * keel: the builder refuses a drum that reaches either edge, since a drum
+ * against the hull or the girder closes the water the chart is meant to
+ * read. `mats` is `{ rail, cable, drum, lamp }`. Returns `foot`, the lowest
+ * drum's underside.
+ */
+export function drumCradle(root, mats, opts) {
+  const { x: [aft, fore], z, window, rail, drums, cable: fall, lamp: lampBox, sides, cut: rule = METRE } = opts;
+  if (z - drums.r <= window[0] || z + drums.r >= window[1])
+    throw new Error(`drumCradle: a drum ${2 * drums.r} m across at ${z} reaches the window's edge, ${window}`);
+  const under = rail.top - rail.h;
+  const mid = (aft + fore) / 2;
+  const body = cyl(drums.r, drums.r, drums.h, rule.round(drums.r));
+  let lowest = Infinity;
+  bothSides((side, sgn) => {
+    if (sides && !sides.includes(side)) return;
+    add(root, `cradle_rail_${side}`, box(fore - aft + 2 * rail.sink, rail.h, rail.w), mats.rail, [mid, rail.top - rail.h / 2, sgn * z]);
+    for (let i = 0; i < drums.count; i++) {
+      const x = aft + ((i + 0.5) / drums.count) * (fore - aft);
+      const crown = under - drums.drops[i % drums.drops.length];
+      const from = rail.top - rail.h / 2;
+      const to = crown - fall.sink;
+      add(root, `drum_cable_${side}${i}`, cyl(fall.r, fall.r, from - to, rule.round(fall.r)), mats.cable, [x, (from + to) / 2, sgn * z]);
+      add(root, `hydrophone_drum_${side}${i}`, body, mats.drum, [x, crown - drums.h / 2, sgn * z]);
+      lowest = Math.min(lowest, crown - drums.h);
+    }
+    if (lampBox) add(root, `cradle_lamp_${side}`, box(...lampBox.size), mats.lamp, [lampBox.x ?? mid, rail.top + lampBox.size[1] / 2, sgn * z]);
+  });
+  return { foot: lowest };
+}
+
+/**
+ * A pile hammer stowed vertical, head down — the Derrick's, against one leg
+ * of its frame: `hammer_head`, a block `head.size` (`[l, h, w]`) standing
+ * with its foot at `head.foot`; `hammer_shaft`, a bar `shaft.t` square on
+ * the head's axis from `shaft.sink` inside its top up to `shaft.top`; and
+ * `hammer_clamp_<i>`, a keeper for each of `clamps` (`{ y, to, size }`,
+ * `size` `[up, across]`) from the shaft's axis along the keel to `to`,
+ * inside what the hammer is stowed against. `at` is the shaft's `[x, z]`.
+ * It stands on one side only, where the job left it, so a script that
+ * calls it has an accent to name (docs/factions.md, "What every navy
+ * owes"). `mats` is `{ head, shaft, clamp }`.
+ */
+export function stowedHammer(root, mats, { at: [x, z], head, shaft, clamps = [] }) {
+  const headTop = head.foot + head.size[1];
+  add(root, 'hammer_head', box(...head.size), mats.head, [x, head.foot + head.size[1] / 2, z]);
+  const from = headTop - shaft.sink;
+  add(root, 'hammer_shaft', box(shaft.t, shaft.top - from, shaft.t), mats.shaft, [x, (shaft.top + from) / 2, z]);
+  clamps.forEach(({ y, to, size: [h, w] }, i) =>
+    add(root, `hammer_clamp_${i}`, box(Math.abs(to - x), h, w), mats.clamp, [(to + x) / 2, y, z])
+  );
+}
+
+/**
+ * An open barbette and a short thick gun — no shield, this navy does not
+ * hide. It stands on the face at `foot`, a crown's flat: the hazard ring
+ * `r` across its head and 0.2 m let into the face, the drum, the cradle,
+ * the barrel laid forward, the muzzle collar, and `barbette_scuff`, "the
+ * plating scuffed bare in a ring around it" (UNIT — Derrick), a disc of
+ * older plate 1.36 r in radius lying 0.05 m into the face and a quarter of
+ * a metre proud. The cradle and barrel are the Derrick's to the metre at
+ * any `r`. `barbette_ring · barbette · gun_cradle · barrel · muzzle ·
+ * barbette_scuff`. Until #2030 the face was a weather deck's, the scuff was
+ * `deck_scuff` and it floated 0.05 m over the plate.
+ */
 export function barbette(root, { black, grey, rust, amber }, opts) {
-  const { x, deck, r, barrel, cut: rule = METRE } = opts;
-  add(root, 'barbette_ring', cyl(r, r * 1.07, 2.2, rule.round(r * 1.07)), amber, [x, deck + 0.9, 0]);
-  add(root, 'barbette', cyl(r * 0.74, r * 0.74, 3.2, rule.round(r * 0.74)), grey, [x, deck + 2.1, 0]);
-  add(root, 'gun_cradle', box(7, 3, 6), black, [x + 2, deck + 4.1, 0]);
+  const { x, foot, r, barrel, cut: rule = METRE } = opts;
+  add(root, 'barbette_ring', cyl(r, r * 1.07, 2.2, rule.round(r * 1.07)), amber, [x, foot + 0.9, 0]);
+  add(root, 'barbette', cyl(r * 0.74, r * 0.74, 3.2, rule.round(r * 0.74)), grey, [x, foot + 2.1, 0]);
+  add(root, 'gun_cradle', box(7, 3, 6), black, [x + 2, foot + 4.1, 0]);
   add(
     root,
     'barrel',
     cyl(1.6, 1.9, barrel.length, rule.round(1.9)),
     grey,
-    [barrel.x, deck + 4.7, 0],
+    [barrel.x, foot + 4.7, 0],
     [0, 0, Math.PI / 2]
   );
   add(
@@ -787,22 +907,10 @@ export function barbette(root, { black, grey, rust, amber }, opts) {
     'muzzle',
     cyl(2.2, 2.2, 1.6, rule.round(2.2)),
     rust,
-    [barrel.x + barrel.length / 2 + 0.7, deck + 4.7, 0],
+    [barrel.x + barrel.length / 2 + 0.7, foot + 4.7, 0],
     [0, 0, Math.PI / 2]
   );
-  add(root, 'deck_scuff', cyl(r * 1.36, r * 1.36, 0.3, rule.round(r * 1.36)), rust, [x, deck + 0.2, 0]);
-}
-
-/**
- * Deck floods, facing up — the light gate 3 actually measures. `deck` is the
- * face they stand a tenth above, and it has to be the slab's *top*: the
- * Derrick passed its mid-slab datum from #531 until #890 and its six floods
- * sat inside `hull_slab`, which is the case `lightAudit` was written on.
- */
-export function deckFloods(root, lampMat, { deck, spots }) {
-  spots.forEach(([x, z], i) =>
-    add(root, `deck_flood_${i}`, box(7, 0.6, 2.6), lampMat, [x, deck + 0.4, z])
-  );
+  add(root, 'barbette_scuff', cyl(r * 1.36, r * 1.36, 0.3, rule.round(r * 1.36)), rust, [x, foot + 0.1, 0]);
 }
 
 /* --------------------------------------------------------------------------
@@ -1423,13 +1531,14 @@ export function pumpHouse(root, { grey, rust }, { house, riser: up, cut: rule = 
 
 /**
  * The plated bow: the plate across the bow face and the hazard band over
- * it (`bow_plate · bow_band`). The Derrick's `hullSlab` above writes the
- * same two parts at the Derrick's own sizes (its band named
- * `rubbing_strake`); a box hull with a bluff bow takes its own.
+ * it (`bow_plate · bow_band`); a box hull with a bluff bow takes its own.
+ * `names` renames either, and a call with no `plate` lays the band alone:
+ * the Derrick's is `rubbing_strake`, one bar across a bow face that shows
+ * its own plate (#2030).
  */
-export function bowPlate(root, { grey, amber }, { plate, band }) {
-  add(root, 'bow_plate', box(...plate.size), grey, plate.at);
-  add(root, 'bow_band', box(...band.size), amber, band.at);
+export function bowPlate(root, { grey, amber }, { plate, band, names = {} }) {
+  if (plate) add(root, names.plate ?? 'bow_plate', box(...plate.size), grey, plate.at);
+  add(root, names.band ?? 'bow_band', box(...band.size), amber, band.at);
 }
 
 /**
