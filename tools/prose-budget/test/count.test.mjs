@@ -54,13 +54,19 @@ test('measure reports the overage per surface', () => {
   assert.equal(reading.budget, BUDGETS.comment);
   assert.equal(reading.over, 12);
   assert.equal(reading.label, 'Comment');
-  assert.equal(measure('pr', 'two words').over, 0);
   assert.throws(() => measure('essay', 'x'), /unknown surface/);
 });
 
-test('the surfaces CLAUDE.md names all have a budget', () => {
+test('a pull request body is counted against no budget during #2104', () => {
+  const reading = measure('pr', 'word '.repeat(900));
+  assert.equal(reading.words, 900);
+  assert.equal(reading.budget, null);
+  assert.equal(reading.over, 0);
+});
+
+test('the surfaces CLAUDE.md names are all measured', () => {
   assert.deepEqual(Object.keys(BUDGETS).sort(), ['comment', 'issue', 'pr']);
-  assert.ok(BUDGETS.pr > BUDGETS.issue && BUDGETS.issue > BUDGETS.comment);
+  assert.ok(BUDGETS.issue > BUDGETS.comment);
 });
 
 test('prose leaves the words alone', () => {
