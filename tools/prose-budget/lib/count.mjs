@@ -19,10 +19,14 @@
  * The budgets are CLAUDE.md's "Write short on GitHub". This file is the only
  * place they are a number rather than a sentence — the same rule
  * `packages/shared/src/constants.ts` follows, for the same reason.
+ *
+ * A pull request body has none while #2104's trial runs: it asks whether a
+ * printed number becomes the length a model writes to, so the body is still
+ * counted but measured against nothing. The owner ends the trial.
  */
 
-/** Words a reader spends, by surface. */
-export const BUDGETS = { pr: 300, issue: 200, comment: 100 };
+/** Words a reader spends, by surface; `null` counts the words and sets no budget. */
+export const BUDGETS = { pr: null, issue: 200, comment: 100 };
 
 /** Sentences a pull request body section may carry; Options is per option. */
 export const SENTENCES = { problem: 3, option: 3, solution: 3 };
@@ -60,13 +64,15 @@ export function countWords(text) {
 
 /**
  * A reading for one surface: `{ kind, label, words, budget, over }`.
- * `over` is how far past the budget it went, and 0 when it is within it.
+ * `over` is how far past the budget it went, and 0 when it is within it or
+ * the surface has no budget.
  */
 export function measure(kind, text) {
   const budget = BUDGETS[kind];
   if (budget === undefined) throw new Error(`unknown surface: ${kind}`);
   const words = countWords(text);
-  return { kind, label: LABELS[kind], words, budget, over: Math.max(0, words - budget) };
+  const over = budget === null ? 0 : Math.max(0, words - budget);
+  return { kind, label: LABELS[kind], words, budget, over };
 }
 
 /**
