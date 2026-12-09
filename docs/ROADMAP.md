@@ -1108,6 +1108,7 @@ Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 | --- | --- |
 | Rebuilding the Caisson to its block | [#1956](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1956) |
 | Epic — every navy told apart by its plan silhouette, without colour | [#2023](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2023) |
+| The plan tool counting limbs unevenly on a mirrored hull | [#2098](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2098) |
 
 Shape work with no test it serves. It waits for a branch that wants the hull.
 
@@ -1117,6 +1118,8 @@ Shape work with no test it serves. It waits for a branch that wants the hull.
 | --- | --- |
 | Probing whether the vendored diagnosing-bugs skill changes a fix | [#1919](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1919) |
 | Marking skills only a person or a Routine starts as user-invoked | [#1921](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1921) |
+| Measuring the Routine's effort setting, medium against high | [#2103](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2103) |
+| Testing whether the word budget sets the length of Routine pull request bodies | [#2104](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2104) |
 
 **Built when a branch wants it**
 
