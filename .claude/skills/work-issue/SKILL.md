@@ -72,11 +72,12 @@ curl -sS -H "Authorization: Bearer $GITHUB_TOKEN" \
 The window is four firings wide, not "since the last log entry". The entry is
 posted at the end of a firing, so the runs a firing's own pull request starts
 would fall between two windows. Leave out every run up to the newest one that
-any `finding` on the guard, open or closed, already names, so a fixed failure
-is not filed again. If runs remain, comment them on the open finding, or file a
-new one (§4) naming the first and last run when none is open. Do it in this
-firing, even when §2's cap then ends the run. A session cannot read the cause,
-so the issue asks the owner to read a failed run's page.
+any `finding` on the guard, open or closed, already names in its body or a
+comment, so a fixed failure is not filed again. If runs remain, comment them on
+the open finding, or file a new one (§4) naming the first and last run when
+none is open. Do it in this firing, even when §2's cap then ends the run. A
+session cannot read the cause, so the issue asks the owner to read a failed
+run's page.
 
 Three kinds of claim, strongest first:
 
