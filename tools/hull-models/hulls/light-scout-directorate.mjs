@@ -280,7 +280,11 @@ const RIDGE = { at: -0.62, size: [0.2, 0.85, 0.74], lift: 0.3 };
 const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, RIDGE);
 const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
 const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
-/** The head plate's forward end as cut: a fifteen-sided orb stops at 0.9536 of its scale ahead. */
+/**
+ * The head plate's forward end as cut: a fifteen-sided orb stops at 0.9536
+ * of its scale ahead. The rostrum, the eyes and the whips are placed off
+ * this figure, and the plate as built is held to it below (`NOSE_BUILT`).
+ */
 const NOSE = SEGMENTS[0][0] + 0.9536 * SEGMENTS[0][1];
 
 const violet = directorate.ink.bruiseViolet();
@@ -299,6 +303,15 @@ directorate.tergites(
   { violet, red: chitin, black: red },
   { segments: SEGMENTS, lip: 'ridge', ridge: RIDGE, cut }
 );
+// The nose read off the head plate as built, which is what the reach's
+// guard measures from. `NOSE` above is the same end by hand, and a side
+// count that moved the plate's end would leave it stale: refuse that here.
+root.updateMatrixWorld(true);
+const NOSE_BUILT = new THREE.Box3().setFromObject(root.getObjectByName('tergite_0')).max.x;
+if (Math.abs(NOSE_BUILT - NOSE) > 0.005)
+  throw new Error(
+    `light scout: the head plate ends at ${NOSE_BUILT.toFixed(4)}, and NOSE says ${NOSE.toFixed(4)}`
+  );
 
 // The rostrum: a pin on the keel, under 1.8 m across (3 % of the length)
 // where it leaves the nose, or the measure reads it as body and the reach
@@ -330,7 +343,7 @@ for (const side of ['p', 's'])
     }
   );
 // The SIZE CLASS block's fifth of the length, each whip's point ahead of the nose.
-const WHIP_REACH = ['p', 's'].map((side) => whips[side].tip[0] - NOSE);
+const WHIP_REACH = ['p', 's'].map((side) => whips[side].tip[0] - NOSE_BUILT);
 if (Math.min(...WHIP_REACH) < L / 5)
   throw new Error(
     `light scout: the whips reach ${WHIP_REACH.map((c) => c.toFixed(2))} m ahead of the nose`

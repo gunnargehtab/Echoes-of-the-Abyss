@@ -27,13 +27,14 @@
  * triangles. The law's measure read that as a mirror of 0.91, no waist,
  * a reach of 8 %, three limbs to port and one to starboard, no accent,
  * and a nearest plan in another navy. Every number below is a shape
- * decision, and "WHAT THE BLOCK DID NOT SAY" lists them.
+ * decision; "WHAT THE OWNER SET" and "WHAT THE BLOCK DID NOT SAY" list
+ * them.
  *
  * Metre-true at 130 m along +X, drawn in metres with the hull axis at
  * y = 0: the port comb's mast ends on the bow at +65 and the middle tail
  * blade on the stern at −65, 45.2 m across the limb tips, 39.8 m across
- * the combs' outer points and 20.5 m from the keel's underside to the
- * long stern mast's point. 137 parts, 5,624 triangles, four materials:
+ * the combs' outer points and 20.75 m from the light organ's underside to
+ * the long stern mast's point. 138 parts, 5,636 triangles, four materials:
  * the shared kinds' `bruise_violet`, `abyssal_red` and `trench_chitin`,
  * and `biolight_crimson` at the 6 the export burned at. No material is
  * tagged for the navy's trim sheet, as none was on the port.
@@ -114,21 +115,28 @@
  *   fan's widest reach, 9.43 m off the keel.
  * - **A keel**, `keel`, chitin: 74 m of seven-sided spar under the
  *   plates, from −40 to +34, 3.65 m across and 4.68 m deep.
+ * - **A light organ under the keel**, `light_organ_strip`, a lamp and a
+ *   kit box: 66 m long, 1.6 m across and 0.6 m deep, from x = −36 to +30,
+ *   lying along the keel's lowest ridge, 0.36 m to port of the keel line,
+ *   and let 0.3 m into it. Its fore end is the hull's lowest point, 7.80 m
+ *   under the axis. It meets the keel and nothing else (`contacts.mjs`).
  * - **A tail fan of seven blades**, `telson_0..6`, from one point at
  *   x = −45.5 (`tailFan`), chitin and violet turn about: the middle one
  *   19.5 m long and 5.25 m across, its point the stern; then 18, 15 and
  *   12 m long at 0.3, 0.6 and 0.9 rad off dead astern, 18.86 m across the
  *   outer pair. A red spike, `telson_spike`, 6 m long, lies over their
  *   root.
- * - **Twenty-eight lamps**, below.
+ * - **Twenty-nine lamps**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs cruiser-directorate` read
  * the baked map on 9 December 2026: mirror 0.98 (0.975); fill 0.44; seven
  * waists of 17, 19, 21, 22, 22, 20 and 15 %, stern to bow, at x = −35.25,
  * −24.4, −12.75, −1.0, +10.9, +22.75 and +34.0; forked reach 13 % (13.5);
  * six limbs a side, 8.62 to 9.33 m clear to port and 8.72 to 9.19 m to
- * starboard, and the long stern mast read as a seventh piece to
- * starboard, 7.38 m clear; nearest plan the Directorate's Corvette, which
+ * starboard, and the long stern mast counted as a seventh limb to
+ * starboard, 7.38 m clear, which is the roster's 6/7: the band's three a
+ * side rests on the six pairs, and the seventh is the accent, no limb;
+ * nearest plan the Directorate's Corvette, which
  * is also its nearest kin and its nearest size class. The same command
  * reads all three live, and nothing reads a ranking past them. What the
  * measure asks of the shape, which a later edit can break without any
@@ -164,37 +172,54 @@
  * claw and no bare whip. The Verger carries a comb on its port antenna
  * alone, and rule 3's 0.85 between kinds holds the two apart.
  *
- * WHAT THE BLOCK DID NOT SAY — decided here:
+ * WHAT THE OWNER SET, readings taken on 9 December 2026 with the lit
+ * sheet and the floor test in hand (#2075; docs/asset-prompts-3d.md, "The
+ * Directorate's reach says what the hull is for"):
  *
- * - **The accent is the long stern mast, to starboard.** The law asks for
- *   one part a player can point at. Both antennae are combed, so the comb
- *   cannot be the accent as it is the Verger's; the combs are a pair at
- *   one set of numbers. The export drew its after starboard antenna the
- *   longer of its after two, and the longer stays on that side: 18 m
- *   against 12 m, leaned out so its point stands over the water off the
- *   starboard quarter where the port mast's stays inside the plan.
- * - **"Fixed hydrophone masts" are the two combs and the two after
- *   masts**, four as the export had four antennae, each with its lamp.
- *   The export's were bare spikes aimed at their lamps, the fore pair
- *   20.4 and 16.6 units long and splayed wide.
- * - **"Prominent sensor arrays" are the combs' spines and the two whisker
- *   ranks**, four whiskers forward to port and five aft to starboard as
- *   the export had them. The ranks stand on the shoulders inside the plan,
- *   so the bristle the plan shows is the comb's.
- * - **"Large layered hull" is eight plates, each wider than it is long.**
- *   The export had eight plate ranks over a body core and three tail
- *   plates. Eight orbs give seven joins, all seven in the middle 70 % of
- *   the length. The beam is 0.21 of the length for the nearest-plan lead
- *   above.
+ * - **The accent is the long stern mast, to starboard**, `antenna_aft_s`.
+ *   The law asks for one part a player can point at. Both antennae are
+ *   combed, so the comb cannot be the accent as it is the Verger's, and
+ *   the combs stay a pair at one set of numbers. The export drew its after
+ *   starboard antenna the longer of its after two, and the longer stays on
+ *   that side: 18 m against 12 m, leaned out so its point stands over the
+ *   water off the starboard quarter where the port mast's stays inside the
+ *   plan. Not taken: one comb the larger, or a detail already drawn.
  * - **Six limb pairs, swept 0.45 rad forward.** The law asks three a
  *   side. A pair to each plate but the head, which carries the combs, and
- *   the last, which carries the fan. Trial builds with five pairs and with
- *   four stayed in band. Swept forward as the navy's are (`limbs`), since
- *   limbs swept aft read as the Commune's trailing parts.
- * - **No rostrum.** The export's head was a wedge twice as wide as tall
- *   that ran to a point. The law lets a rostrum stand between the reach
- *   where the brief has one, and this brief has none: the head is a
- *   plate, blunt at the nose, and the keel ahead of it is open water.
+ *   the last, which carries the fan. Swept forward as the navy's are
+ *   (`limbs`), since limbs swept aft read as the Commune's trailing parts.
+ *   Not taken: six pairs nearly square to the keel, five pairs, or four;
+ *   trial builds with five and with four stayed in band.
+ * - **"Large layered hull" is eight plates, 27.15 m in beam, 0.21 of the
+ *   length**, each plate wider than it is long. The export had eight plate
+ *   ranks over a body core and three tail plates. Eight orbs give seven
+ *   joins, all seven in the middle 70 % of the length. Not taken: a beam
+ *   0.18 of the length, the slimmer trial under "THE PLAN".
+ * - **"Fixed hydrophone masts" are four: the two combs and the two after
+ *   masts**, as the export had four antennae, each with its lamp. The
+ *   export's were bare spikes aimed at their lamps, the fore pair 20.4 and
+ *   16.6 units long and splayed wide.
+ * - **"Prominent sensor arrays" are the combs' spines and the nine
+ *   whiskers**, four forward to port and five aft to starboard as the
+ *   export had them. The two ranks stand on the shoulders inside the plan,
+ *   so the bristle the plan shows is the comb's.
+ * - **The light organ stays under the keel**, `light_organ_strip`: the
+ *   issue keeps every lamp's name, and the first build of this redraw had
+ *   dropped this one. It is where the export had it, crimson, under the
+ *   keel and under the plates, nine tenths of the keel's length as the
+ *   export's was, and no map sees it ("THE LIGHT").
+ * - **Accepted as built**: no rostrum; seven tail blades, `telson_6` the
+ *   new one; the two keel spurs and the six band ribs gone; and the two
+ *   comb masts 0.6 m unequal, which is no accent. The law lets a rostrum
+ *   stand between the reach where the brief has one, and this brief has
+ *   none: the export's head was a wedge that ran to a point, and this head
+ *   is a plate, blunt at the nose, with open water on the keel ahead of
+ *   it. The export's six telson blades were boxes rolled about the tail's
+ *   axis; seven leaves in plan (`tailFan`) put a blade on the keel, whose
+ *   point is the stern.
+ *
+ * WHAT THE BLOCK DID NOT SAY — decided here:
+ *
  * - **The lip is the Corvette's**: the Dredge's ridge moved to the join
  *   and drawn inside the plan, 0.74 of the beam, so a join shows as a red
  *   band in value and a notch in the outline.
@@ -203,25 +228,18 @@
  *   two and one, and two, two and one, keeps every socket on one plate;
  *   the count and the sides are the export's, seven to port and five to
  *   starboard.
- * - **The fan is seven leaves in plan** (`tailFan`), where the export's
- *   six telson blades were boxes rolled about the tail's axis. Seven puts
- *   a blade on the keel, whose point is the stern.
  * - **The flank bands follow the shell.** The export's were two straight
  *   bars 78 units long, each ribbed three times in chitin. Each is one
  *   run laid along the shoulder at 0.85 of the shell's half-beam, so it
  *   draws in at every join, and the ribs are gone: the joins break it.
- * - **No light organ under the keel, and no keel spurs.** The export's
- *   `light_organ_strip` lay under the keel, where the maps saw nothing of
- *   it and the light audit named it at every build (#890). No camera in
- *   the game looks up at a hull, so the lamp is not drawn.
  * - **What went**, as `node tools/hull-models/diff.mjs
- *   cruiser-directorate` lists it, thirty-four names: `body_core`; the
+ *   cruiser-directorate` lists it, thirty-three names: `body_core`; the
  *   eight box plates and their rims, `plate_rank_0..7` and
  *   `plate_rim_0..7`, whose place `tergite_0..7` and `tergite_ridge_0..7`
  *   take; `head_shield`; `ventral_keel`, which is `keel` now, the name the
- *   navy's builder gives it; `light_organ_strip`; `keel_spur_a` and `_b`;
- *   the three tail plates and their lips, `tail_1..3` and `tail_1..3_edge`;
- *   and the six `band_rib_*`. Seventy-nine keep their names: the crest,
+ *   navy's builder gives it; `keel_spur_a` and `_b`; the three tail plates
+ *   and their lips, `tail_1..3` and `tail_1..3_edge`; and the six
+ *   `band_rib_*`. Eighty keep their names: `light_organ_strip`, the crest,
  *   the two eyes, the four antennae and their four lamps, the nine
  *   whiskers and their nine lamps, the twelve darts, the sixteen dorsal
  *   spikes, `telson_0..5`, the telson spike, the two light bands, the
@@ -232,27 +250,43 @@
  *
  * AT THE CHART'S FLOOR, half a pixel a metre (docs/factions.md, "The
  * test"; docs/screenshots/issue-2075/cruiser-floor-test.png), the baked
- * map averaged eight pixels to one is 65 by 23, the grid begun at the
- * map's stern edge and centred across its beam; a grid begun elsewhere
- * moves every ink figure here. A pixel's ink is the share of its 64 map
- * pixels whose alpha is over half. Rows are counted from the port edge
- * and columns from the stern, from 0. The plates are nine rows solid
- * about the keel, rows 7 to 15, and a part-inked row either side. Each
- * port limb is a diagonal two pixels wide through rows 0 to 4, its
- * darker pixel 0.56 to 0.98 in each of rows 1 to 4. The port comb is its
- * mast in row 5, 0.42 to 1.00 over columns 54 to 64, and three rows of
- * teeth outboard of it: seven pixels at 0.23 to 0.77, five at 0.08 to
- * 0.42 and three at 0.08 to 0.23. Between the two combs rows 7 to 15 are
- * empty over columns 56 to 64, nine rows of water on the keel. The accent
- * reads there as four pixels on a diagonal off the starboard quarter,
- * 0.53 in row 16, 0.27 in row 17 and 0.31 and 0.14 in row 18, in columns
- * 9 to 11; the same pixels off the port quarter are empty. The waists do
- * not read there (docs/factions.md, #2051).
+ * albedo map, 520 by 183, averaged eight pixels to one is 65 by 23. The
+ * grid begins at the map's stern edge and one map pixel outside its port
+ * edge, the one spare row of 184; a grid begun elsewhere moves every ink
+ * figure here. A pixel's ink is the share of its 64 map pixels whose alpha
+ * is over half. Rows are counted from the port edge and columns from the
+ * stern, from 0.
+ *
+ * - **The plates** are nine rows about the keel, rows 7 to 15, each inked
+ *   0.94 or more from column 16 to column 53, and a row either side, 6 and
+ *   16, solid at each plate and part-inked at the joins.
+ * - **Each port limb** is a diagonal two pixels wide through rows 1 to 4.
+ *   The darker pixel of each row is 0.64 to 0.98 on `limb_p0` to `_p4`. On
+ *   `limb_p5`, the aftmost, it is 0.56, 0.86 and 0.77 in rows 2 to 4 and
+ *   0.03 in row 1. `limb_p1`, `_p2` and `_p3` reach row 0 as well, at
+ *   0.19, 0.44 and 0.33; the other three do not.
+ * - **The port comb** is its mast in row 5, 0.42 to 1.00 over columns 55
+ *   to 64, and three rows of teeth outboard of it: seven pixels at 0.23 to
+ *   0.77 in row 4, five at 0.08 to 0.42 in row 3 and three at 0.08 to 0.23
+ *   in row 2, with one pixel of row 1 at 0.02.
+ * - **Between the two combs** rows 7 to 15 are empty over columns 56 to
+ *   64, nine rows of water on the keel.
+ * - **The accent** inks faintly: its four darkest pixels are a diagonal
+ *   off the starboard quarter, 0.53 in row 16, 0.27 in row 17 and 0.31 and
+ *   0.14 in row 18, in columns 9 to 11, and three more beside them are
+ *   0.05 or less. No pixel of it reaches 0.56, the least a port limb's
+ *   darker pixel reads in rows 2 to 4. Rows 17 and 18 are rows the
+ *   starboard limb rank stands in, from column 18 forward, and the measure
+ *   counts the mast as a seventh starboard limb ("THE PLAN"). The pixels
+ *   across the keel from those seven, off the port quarter, are empty.
+ *
+ * The waists do not read there (docs/factions.md, #2051).
  *
  * THE LIGHT. The resting band is 36–60, "sustained glow from vents,
  * sensor arrays and lit ports" (SIG 55, `tools/hull-maps/models.mjs`):
- * twenty-eight lamps, each on an upward face, since the maps look
- * straight down (docs/models-plan.md §3.2 rule 5).
+ * twenty-nine lamps, twenty-eight of them on an upward face, since the
+ * maps look straight down (docs/models-plan.md §3.2 rule 5), and one
+ * under the keel.
  *
  * - **Two flank bands**, `light_band_p` and `light_band_s`: five-sided
  *   runs drawn on 0.65 m, lying on the crown at 0.85 of the shell's
@@ -274,19 +308,29 @@
  *   `whisker_tip_fwd_p0..3` and `whisker_tip_aft_s0..4`, pads 0.9 m
  *   square under the points of the nine whiskers, each point standing
  *   through its pad (#890's pads, by name).
+ * - **The light organ**, `light_organ_strip`, under the keel (the owner's
+ *   reading above). RESIDUAL AUDIT LINE: it shows under 0.25 m² from
+ *   above, and `exportGlb` warns on it at every build, as the export's did
+ *   and the port's header recorded (#890 review, rulings 1 and 6: a lamp
+ *   is moved because it is hidden, never for gate 3's headroom, and a
+ *   ventral organ carried to the back is a different fixture). The maps
+ *   see the flank bands instead, and the conn view sees the strip.
  *
  * Unpaired but for the two bands, which run both flanks as the export's
  * did, the starboard one begun 4.3 m aft of the port's and ended 2.1 m
- * ahead of it. The domes alternate sides down the hull; no gill is within
+ * ahead of it. The light organ is one lamp, to port of the keel line. The
+ * domes alternate sides down the hull; no gill is within
  * 5 m of one across the keel along the hull; the two comb lamps are 0.55 m
  * apart along the hull, and `photophores` refuses a mirrored pair.
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads 234.6 m²
- * facing up, none hidden and none floating: the bands 77.9 and 71.1, the
+ * facing up, the light organ hidden and none floating: the bands 77.9
+ * and 71.1, the
  * domes 49.4 together, the gills 21.9, the two marks 4.4 and the thirteen
  * sensor lamps 9.9, the least of them 0.50. The bake at E(55) = 22.88
  * read raw E = 67.84 and dimmed it ×0.338, and intake read 65.48 at its
- * 2 px/m. The model before read 75.12, ×0.305 and 73.48, baked the same
+ * 2 px/m; the light organ adds nothing to either, and the albedo and
+ * emissive maps are the same bytes with it as without. The model before read 75.12, ×0.305 and 73.48, baked the same
  * day on the same machine, over 170.3 m². E is per pixel of plan, and the
  * plan covers 40,991 pixels of the map where it covered 27,761. Nothing
  * else is lit: the eyes, the crest, the lips, the darts, the comb spines
@@ -310,8 +354,8 @@
  * the rule names on a `dspike`. `node tools/hull-models/facets.mjs
  * directorate --parts` names no ring of this hull.
  *
- * Every part comes from `factions/directorate.mjs` but the crest, a kit
- * box, and no builder there changed for this hull.
+ * Every part comes from `factions/directorate.mjs` but the crest and the
+ * light organ, kit boxes, and no builder there changed for this hull.
  */
 import { THREE, add, box, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
@@ -354,8 +398,6 @@ const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, RIDGE);
 const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
 const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
 const SHELL = SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_ridge_${i}`]);
-/** The head plate's forward end as cut: a fifteen-sided orb stops at 0.9536 of its scale ahead. */
-const NOSE = SEGMENTS[0][0] + 0.9536 * SEGMENTS[0][1];
 
 const violet = directorate.ink.bruiseViolet();
 const red = directorate.ink.abyssalRed();
@@ -374,6 +416,13 @@ directorate.tergites(
   { violet, red: chitin, black: red },
   { segments: SEGMENTS, lip: 'ridge', ridge: RIDGE, cut }
 );
+/**
+ * The head plate's forward end, read off the plate as built: an orb is cut
+ * inside its scale, by a share its side count sets, and the eyes, the head
+ * mark and the reach's guard all stand off where the plate ends.
+ */
+root.updateMatrixWorld(true);
+const NOSE = new THREE.Box3().setFromObject(root.getObjectByName('tergite_0')).max.x;
 
 // The head: a red crest on the keel line, pitched down toward the nose as
 // the export's was, and two eyes, the port one the larger. No rostrum: the
@@ -532,7 +581,44 @@ directorate.spineRank(root, {
 
 // The keel: a spar 74 m long under plates 0 to 7, pressed to 0.8 of its
 // depth across (`keel`'s default).
-directorate.keel(root, chitin, { x: -3, y: -5.2, radii: [2.4, 1.6], length: 74, cut });
+const KEEL = { x: -3, y: -5.2, radii: [2.4, 1.6], length: 74 };
+directorate.keel(root, chitin, { ...KEEL, cut });
+
+// The light organ, `light_organ_strip`, under the keel where the export
+// had it (the header, "WHAT THE OWNER SET"): a kit box, as the export's
+// was. A seven-sided spar pressed across the beam has no flat underside;
+// its lowest line is a ridge a little to port of the keel line, deeper at
+// the fore end than the aft. The strip lies along that ridge, read off the
+// keel as built, and is let `sink` into it.
+const STRIP = { length: 66, depth: 0.6, across: 1.6, sink: 0.3 };
+const ridgeAt = (fore) => {
+  const mesh = root.getObjectByName('keel');
+  mesh.updateMatrixWorld(true);
+  const at = mesh.geometry.getAttribute('position');
+  let low = null;
+  for (let i = 0; i < at.count; i++) {
+    const v = new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(mesh.matrixWorld);
+    if (v.x > KEEL.x === fore && (!low || v.y < low.y)) low = v;
+  }
+  return low;
+};
+const RIDGE_LINE = [ridgeAt(false), ridgeAt(true)];
+const ridgeRun = RIDGE_LINE[1].clone().sub(RIDGE_LINE[0]);
+if (STRIP.length >= ridgeRun.x)
+  throw new Error(`cruiser: a light organ ${STRIP.length} m long under a keel of ${KEEL.length} m`);
+add(
+  root,
+  'light_organ_strip',
+  box(STRIP.length, STRIP.depth, STRIP.across),
+  photophore,
+  RIDGE_LINE[0]
+    .clone()
+    .lerp(RIDGE_LINE[1], 0.5)
+    .add(new THREE.Vector3(0, STRIP.sink - STRIP.depth / 2, 0))
+    .toArray(),
+  // Euler XYZ turns about Z first: pitch up to the ridge's slope, then yaw to its line.
+  [0, -Math.atan2(ridgeRun.z, ridgeRun.x), Math.atan2(ridgeRun.y, ridgeRun.x)]
+);
 
 /** A seated spine's axis and point, read off the scene: `spineRank` moves a foot onto the shell. */
 const axisOf = (mesh) => new THREE.Vector3(0, 1, 0).applyEuler(mesh.rotation);

@@ -717,10 +717,11 @@ a section by count and by part, the third of the three readings #919 put to the 
 `tooth`, a `mandible` and a `dog`, and `keeps` reads them as tokens of the node's name, so
 `dspike_p3` is a `dspike` and `tergite_spine_0` is no `spike`. Of the navy's 118 four-sided
 rings it keeps 59: the Corvette's and the Light Scout's rostra and the Cruiser's head
-shield, which the module's own `wedgeRostrum` cuts four-sided; the Submersible's rostrum,
-the Cruiser's sixteen dorsal spikes and the Submersible's nine, which `spikes` cuts (the
-Cruiser has no head shield since #2075 rebuilt it on the tergite vocabulary, and its sixteen
-dorsal spikes, four-sided still, are `spineRank`'s); the
+shield, which the module's own `wedgeRostrum` cut four-sided (only the Corvette calls it
+since #2075: the Light Scout's rostrum is a five-sided pin, `rostrum`'s, and the Cruiser has
+no head shield); the Submersible's rostrum, the Cruiser's sixteen dorsal spikes and the
+Submersible's nine, which `spikes` cut (the Cruiser's sixteen, four-sided still, are
+`spineRank`'s since #2075 rebuilt it on the tergite vocabulary, and no hull calls `spikes`); the
 Harvester's six mill teeth and the Refinery's eight; the Submersible's two mandibles, the
 Bastion's four and the Foundry's two; and the Verger's eight hatch dogs (the Submersible's
 were its export's until #2027 rebuilt the hull on the tergite vocabulary: its rostrum and
@@ -1133,6 +1134,18 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   as the Commune's trailing parts. "Nearly black, navigation marks only" is read as the glow
   band: three lamp domes are the only light, and the plates keep the navy's livery, violet
   and trench chitin by turns with red lips.
+  The owner set six readings of the Cruiser the same day, with its lit sheet and floor test
+  in hand ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)). Its
+  accent is the long starboard stern mast, `antenna_aft_s`, 18 m as built against the port
+  mast's 12 m. The combs stay a matched pair: one comb the larger was not taken. It carries
+  six limb pairs swept forward, and not six nearly square to the keel, five or four. "Large
+  layered hull" is eight plates, 27.15 m in beam as built, 0.21 of its length and not 0.18.
+  The "fixed hydrophone masts" are four, the two combs and the two after masts. The
+  "prominent sensor arrays" are the combs' spines and the nine whiskers, which stand on the
+  shoulders inside the plan. `light_organ_strip` stays under the keel, since the issue keeps
+  every lamp's name: as built it is 66 m long, and no map sees it. Accepted as built: no
+  rostrum, seven tail blades, no keel spurs, no band ribs, and comb masts 0.6 m unequal,
+  which is not the accent.
 - **The Knights' instrument says what the hull does with sound.** A bar is a baseline, two
   hydrophones a known distance apart, and the scout listens across it. A fork brackets the
   bearing a strike hull fires down. A ring has no bearing: the command hull is loud all round.

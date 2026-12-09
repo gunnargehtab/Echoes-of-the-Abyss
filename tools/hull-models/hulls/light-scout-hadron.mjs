@@ -78,9 +78,9 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout-hadron` read
  * the baked map on 8 December 2026: mirror 0.99; fill 0.20; no waist; no
  * forked reach; nearest plan the Lance, its nearest kin; nearest size
- * class the Cruiser, then the Corvette; the nearest of another navy's is
- * the Commune's Weaver since #2075 redrew the Directorate's Cruiser. The
- * command reads the nearest plan live.
+ * class the Cruiser. The command reads those three live, and nothing
+ * reads a ranking past them: #2075 redrew the Directorate's Cruiser,
+ * which an earlier header here had ranked.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

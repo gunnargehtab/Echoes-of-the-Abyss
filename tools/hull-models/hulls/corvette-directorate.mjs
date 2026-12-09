@@ -88,9 +88,10 @@
  * 29, 25 and 26 % in the middle 70 % of the length, stern to bow (the
  * fifth join is shallower than the tenth of the widest beam the measure
  * counts from); forked reach 12 % of the length; four limbs a side
- * standing 6.5 to 7.1 m clear; nearest plan the Directorate's Cruiser
- * since #2075 redrew it and the Light Scout, which is also its nearest kin
- * and its nearest size class; the command reads all three live. Three things the measure
+ * standing 6.5 to 7.1 m clear; nearest plan the Directorate's Cruiser,
+ * which is also its nearest kin and its nearest size class, as the
+ * command reads all three live (#2075 redrew that hull and the Light
+ * Scout). Three things the measure
  * asks of the shape, which a later edit can break without any part
  * looking wrong:
  *

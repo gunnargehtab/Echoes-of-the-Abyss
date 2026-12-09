@@ -102,10 +102,9 @@
  * the baked map on 8 December 2026: mirror 0.99; fill 0.39; one waist of
  * 23 %, the notch between the shoulder and the pylons; forked reach 19 %
  * of the length, the tines; nearest plan the Cruiser, its nearest kin and
- * its nearest size class, then the Herald; the nearest of another navy's
- * is the Directorate's Light Scout since #2075 redrew that navy's Cruiser,
- * and its own Light Scout reads further off. The same
- * command reads the nearest plan live. The measure counts one part standing 4 m clear to
+ * its nearest size class. The same command reads those three live, and
+ * nothing reads a ranking past them: #2075 redrew the Directorate's
+ * Cruiser, which an earlier header here had ranked. The measure counts one part standing 4 m clear to
  * starboard and none to port, 5.75 m against 0.75 m: it strips the two
  * pylons from the body differently by a pixel of the map, and the model
  * is the same either side of the keel to the millimetre.

@@ -3592,7 +3592,8 @@ export function primaryQuill(root, { skins, light }, opts) {
  * rebuilt it on the tergite vocabulary too. Of them both hulls still call
  * `eyes` and `photophoreDomes`; `wedgeRostrum` is the Corvette's and
  * `telsonFan` the Harvester's; and no hull has called `plateSegments` or
- * `spikes` since. They take the approved export's own numbers (kit.mjs
+ * `spikes` since: `plateSegments` has no caller, and `spikes` has one,
+ * test/facets.test.mjs, which holds its section rule. They take the approved export's own numbers (kit.mjs
  * `drawn`); hulls/light-scout-pelagia.mjs states the scale decision the
  * shared kinds follow.
  * ------------------------------------------------------------------------ */
@@ -3619,6 +3620,9 @@ export function primaryQuill(root, { skins, light }, opts) {
  * above its axis — a rim along the plate's lower edge where the scout's lip
  * until #2075, and the Corvette's until #2026, was a trailing face. Both
  * rules are the files' own.
+ *
+ * Nothing calls this builder since #2075: no hull, no structure and no
+ * test. It is kept as the record of how those exports were plated.
  */
 export function plateSegments(root, lipMat, { name = 'seg', first = 1, lip, segments }) {
   segments.forEach(({ skin, size, ...placement }, i) => {
@@ -3671,6 +3675,10 @@ export function eyes(root, mat, opts) {
  * four on the parts the rule names; the ridges' four was a
  * default on parts the rule names no square for, and went to the floor's
  * five, which Block 2c lists.
+ *
+ * No hull calls this builder since #2075, so the parts named above are
+ * the exports' and no model's. Its one caller is test/facets.test.mjs,
+ * which holds the section rule through it.
  */
 export function spikes(root, mat, { spikes: list }) {
   list.forEach(({ name, radii, length, facets = 5, ...placement }) => {
@@ -4121,6 +4129,10 @@ export function drums(root, mat, { drums: list, cut: rule = METRE }) {
  * no further out than the cube did: the fore-port antenna's cube sets the
  * Cruiser's bow, and `metreTrue` holds it. Both default to the file's own
  * cube at the point.
+ *
+ * Nothing calls this builder since #2075: no hull, no structure and no
+ * test. What is said above is said of the Cruiser's export, which
+ * `597cd74d` has.
  */
 export function aimedSpikes(root, { spike: spikeMat, tip: tipMat }, { spikes: list }) {
   const tips = new Map();
