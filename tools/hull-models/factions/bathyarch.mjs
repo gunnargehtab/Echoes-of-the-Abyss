@@ -33,7 +33,6 @@ import {
   box,
   cyl,
   torus,
-  plate,
   plan,
   louvres,
   loft,

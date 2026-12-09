@@ -12,7 +12,7 @@
  * with hinge rails and dogging wheels … A turtleback casing along the
  * crown with a cargo hatch forward under two crane gantries … a sail aft
  * … two stacks abaft it, ballast tanks under the turn of the hull, and
- * four shrouded screws abreast under the stern in a heavy skeg."
+ * four shrouded screws abreast under the stern abaft a heavy skeg."
  *
  * Built, not ported (#2030, off #2023). Until then this file drew a box
  * with a lid: a slab 72 m in beam with a plated weather deck inside its
@@ -201,7 +201,7 @@
  * Coordinate tables below are laid out as tables on purpose; `tools/**\/*.mjs`
  * is outside the repo's Prettier scope (package.json) precisely so they can be.
  */
-import { THREE, add, bothSides, box, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
 
 const L = 160;
@@ -309,7 +309,7 @@ bathyarch.keelTanks(root, { grey, rust }, {
   cut,
 });
 
-// "Four shrouded screws abreast under the stern in a heavy skeg": the block
+// "Four shrouded screws abreast under the stern abaft a heavy skeg": the block
 // hangs from the hull's underside, the four hubs run into its after face,
 // and a rudder hangs abaft each pair, under the stern's overhang. A hub
 // holds a screw and not its ring, and the outer pair stand under the

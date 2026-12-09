@@ -1424,7 +1424,7 @@ and the after in older, and nothing on a door standing outboard of the face.
 A turtleback casing along the crown with a cargo hatch forward under two
 crane gantries that stand inside the hull's beam, a sail aft with a plane a
 side and two stacks abaft it, ballast tanks under the turn of the hull, and
-four shrouded screws abreast under the stern in a heavy skeg, two rudders
+four shrouded screws abreast under the stern abaft a heavy skeg, two rudders
 abaft them. Nothing stands ahead of the bow or off the stern, and the flank
 ahead of the galleries and abaft them carries plate and nothing else. Dim:
 lit along the hold-door seams, the top seam of each door lying along its
