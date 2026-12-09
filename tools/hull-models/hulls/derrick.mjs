@@ -1,5 +1,242 @@
 /**
- * HEADER PENDING — written after the model is measured.
+ * The Derrick — the Consortium's mid-tier, 120 m (docs/units.md, "The
+ * mid-tier"; UNIT — Derrick in docs/asset-prompts-3d.md, read with the
+ * Bathyarch FACTION block and docs/factions.md "Silhouette law").
+ *
+ * "A pier under construction, made to swim: one blunt riveted box pressure
+ * hull … Standing off both beams amidships and the widest thing on the
+ * hull, the derrick itself — an open riveted frame a third of the hull's
+ * length: two box girders laid across the crown and carried out over the
+ * water a third of the beam each side, a side girder joining their ends,
+ * and four legs down from its corners … Inside the frame on each side,
+ * between the hull and the side girder, a window of open water, and slung
+ * in it from a cradle rail the listening array: a rank of four bare
+ * hydrophone drums hanging on cables in each window, eight in all."
+ *
+ * The frame is the hull's argument and has to read at distance as the
+ * biggest thing on it, and the water inside it as water, because this is
+ * the gun that aims by ear.
+ *
+ * Built, not ported (#2030, off #2023). Until then this file drew a slab
+ * 74.4 m across its waist with a weather deck on it, a machinery house 9 m
+ * tall on the deck, and a lattice of 1.4 m members 22 m over it, which the
+ * law's first rule reads as a surface ship. It is one pressure hull carrying a frame of plated girders round
+ * two windows by the owner's answers of 9 December 2026; the nouns are the
+ * old file's, every number below is a shape decision, and "WHAT THE BLOCK
+ * DID NOT SAY" lists them. Metre-true at 120 m along +X, the hull axis at
+ * y = 0: the rubbing strake's face is the bow at +60 and the pressure
+ * hull's stern face the stern at −60, 58.0 m across the frame's two side
+ * girders, and 35.25 m from the shrouds' foot to the sail's cap. 301 parts,
+ * 4,512 triangles, seven materials: `hull_black`, `oxide_rust`,
+ * `iron_grey`, `hazard_amber`, `amber_lamp`, `amber_vent` and
+ * `amber_flood`. Port is −z (#642).
+ *
+ * Accent: the pile hammer, `hammer_shaft` on `hammer_head` — one bar stowed upright against the port after leg, its top 7.3 m over the frame, with no partner at the other three corners.
+ *
+ * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
+ * the frame, `frame_girder_f`, `_a`, `_s` and `_p` (`outriggerFrame`).
+ * Measured off the model:
+ *
+ * - It runs from x = −20 to +20, 40 m, a third of the length, and its side
+ *   girders' outboard faces are 29 m off the keel: 11 m off the hull's
+ *   flank and 10.7 m clear of the widest ring beside it, the two frames at
+ *   x = ±18.5, 18.3 m off the keel. The builder refuses a frame under 4 m
+ *   clear of those.
+ * - The two cross girders are 6 m wide and 3 m deep, 58 m long, their
+ *   undersides 0.3 m inside the crown's flat and their tops 10.7 m over the
+ *   axis. The two side girders are 5 m wide and 2.2 m deep, 0.3 m let into
+ *   each cross girder, their tops 0.3 m under the cross girders'.
+ * - A window on each side, from the hull's flank 18 m off the keel to the
+ *   side girder's inboard face 24 m off it, and from x = −14 to +14: 6 m
+ *   by 28 m of open water. No frame passes a window; the script refuses one
+ *   that does, and the builder refuses a window under 4 m either way, its
+ *   width read off the rings at 18.3 m: 5.7 m.
+ * - In each window `cradle_rail_s` or `_p`, 1 m wide, 21 m off the keel,
+ *   from girder to girder; four drums 3.2 m across at its centreline, 1.4 m
+ *   of water between each drum and the flank and 1.4 m between it and the
+ *   side girder; and the cradle lamp on the rail's middle, 3 m by 1.6 m.
+ *   Rail, drums and lamp are all of the window that the chart reads as
+ *   solid.
+ * - Nothing stands outboard of the girders' faces. Every leg, foot and
+ *   brace is under a girder, so none shows from above. The hammer's head
+ *   reaches 2.9 m abaft the frame's after face, inside its outboard one.
+ *
+ * WHAT IT IS, from the bow:
+ *
+ * - **The bow**: `rubbing_strake`, a hazard bar 28 m long and 1.4 m high
+ *   across the bow's face, 0.1 m let into it; its face is the bow at +60,
+ *   and nothing stands ahead of it.
+ * - **The pressure hull**, `pressure_hull` and its two ends
+ *   (`chinedHull`): one black box 36 m in beam and 16 m deep from x = −56
+ *   to +54.6, its four chines chamfered, so that in section it is a flat
+ *   14.4 m wide on the crown, a shoulder falling 4.4 m in 10.8 m to a
+ *   vertical flank 7.2 m high, and the same below. The bow, in oxide
+ *   plate, draws in over 5 m to a face 28 m by 12.4 m; the stern, in the
+ *   same plate, over 4 m to a face 30 m by 13.3 m at −60. Both ends keep
+ *   the section's own aspect, so every facet of them is flat and the two
+ *   flanks are alike. Six oxide frames 0.9 m wide stand 0.3 m proud, at
+ *   x = −54.5, −27, −18.5, +18.5, +45 and +54.
+ * - **The crown floods**: `crown_flood_0..5`, six lamps 7 m by 2.4 m on
+ *   the crown's flat 4.6 m either side of the keel, a pair at x = +50
+ *   ahead of the gun, a pair at +24 between the gun and the frame, and a
+ *   pair at 0 between the cross girders.
+ * - **The gun** (`barbette`), at x = +36: a hazard ring 10.7 m across let
+ *   0.2 m into the crown, a grey drum 7.4 m across on it, a black cradle,
+ *   and a grey barrel 11 m long, 3.2 m across at the breech and 3.8 m at
+ *   the muzzle, laid forward 4.7 m over the crown, its oxide muzzle collar
+ *   ending at x = +52. `barbette_scuff`, a disc of oxide plate 13.6 m across lying on
+ *   the crown round the ring, inside the flat. No shield.
+ * - **The frame**, above, and under it (`outriggerFrame`): four grey legs
+ *   2.6 m square at its corners, 0.2 m inside its outer faces, each from
+ *   3.8 m under the axis up 0.3 m into its cross girder. From each leg
+ *   `frame_foot_<i>`, an oxide strut 2 m by 1.6 m, runs level 2.6 m under
+ *   the axis back to the frame under that girder, 0.3 m into the flank.
+ *   Under each cross girder's overhang an X of oxide bars 1 m square, one
+ *   from the leg's foot up to the girder over the flank and one from the
+ *   leg's head down to the foot strut's root; under each side girder an X
+ *   between its two legs. Under each cross girder an oxide
+ *   chock 2.4 m wide a side, 13 m off the keel, from inside the shoulder
+ *   up into the girder. On each side girder three work floods 4.5 m by
+ *   2.2 m.
+ * - **The listening array** (`drumCradle`): eight oxide drums 3.2 m across
+ *   and 3.2 m tall on black falls, four to a rail at x = ±3.5 and ±10.5,
+ *   hung by turns 3 m and 4.6 m under the rail, so their crowns are 6 m
+ *   and 4.4 m over the axis and the lowest foot 1.2 m over it. Nothing on
+ *   them is lit.
+ * - **The pile hammer** (`stowedHammer`), the accent: `hammer_head`, an
+ *   oxide block 3.2 m by 3 m by 2.8 m abaft the port after leg at the
+ *   leg's foot, 0.1 m into its after face; `hammer_shaft`, a grey bar
+ *   1.8 m square standing on it to 18 m over the axis; two oxide keepers,
+ *   one into the leg and one into the after cross girder's face.
+ * - **The plant** (`machineryCasing`): `machinery_casing`, a black box
+ *   30 m by 10 m and 4 m high on the crown's flat from x = −55 to −25,
+ *   0.2 m let into it; `casing_roof`, a grey plate 1 m thick and 0.5 m
+ *   proud all round, its top 12.6 m over the axis; six gratings 1.6 m by
+ *   7 m across the roof from x = −48.4 to −37.4; seven black rivets down
+ *   each edge of the roof. Down each side a raked hood 21.9 m long: a
+ *   black well leaning from the wall out to a foot on the hull's shoulder
+ *   7.8 m off the keel, and five blades stepped down its face, the top one
+ *   under the roof's eave and the lowest reaching 7.9 m off the keel.
+ *   The box is a little over a quarter of the hull's beam and the two
+ *   hoods' feet span under half of it: not a deck, and not a house on one.
+ * - **The stack**: one oxide drum 6.5 m tall, 4 m across at the foot, on
+ *   the roof at x = −51.5 and 1.6 m to starboard of the keel, let 0.3 m
+ *   into it; a hazard band round it; `stack_throat`, a lit collar on its
+ *   head, 19.5 m over the axis.
+ * - **The sail** (`sail`): 11 m long and 6 m wide from x = −35.2 to −24.2,
+ *   its grey wall 12.8 m from a foot let 0.2 m into the crown, standing up
+ *   through the casing's forward end with its face 0.8 m ahead of the
+ *   casing's and 0.3 m ahead of the roof's; its two fore corners chamfered
+ *   1.7 m, under a black cap flush with the wall; a plane a side, 3.6 m in
+ *   chord, reaching 6 m off the keel. Its cap is the highest thing on the
+ *   hull, 21.1 m over the axis.
+ * - **The skeg and the screws** (`skegScrews`): `skeg`, an oxide block
+ *   13 m long and 15 m wide from x = −54 to −41, its top 1 m inside the
+ *   hull's keel flat and its foot 5.9 m under it. Two shrouds 5.9 m across
+ *   stand abaft its after face, 4.4 m either side of the keel, their
+ *   crowns 0.25 m under the keel flat. Each hub is 3.8 m long and runs 1 m
+ *   into the block; three blades pass through it, each a diameter 5.2 m
+ *   long. `rudder_0` and `rudder_1`, two grey plates 2.6 m long, hang
+ *   from the stern's underside abaft the screws and end at the stern. All
+ *   of it is under the hull and none of it shows from above.
+ * - **The patchwork**: three plates on each flank, grey and oxide on
+ *   black, one behind each rank of drums; twenty-one rivets low on each
+ *   flank; four plates on each shoulder, no two alike, and twenty-one
+ *   rivets down each shoulder's outboard edge; a hazard stencil on each
+ *   bow shoulder. On the crown between the cross girders two patches, two
+ *   seams and two dogged hatches, and one seam abaft the frame. On each
+ *   cross girder two patches, oxide and black, and fourteen rivets down
+ *   its edges; on each side girder one patch and ten rivets. No plate lies
+ *   under a lamp.
+ *
+ * LIGHT (gate 3, the bake's SIG 58 from tools/hull-maps/models.mjs):
+ * "sustained glow at rest — six floods on the crown, work floods along the
+ * frame's side girders, the casing's roof gratings and the louvres of its
+ * two hoods, the stack lit at the throat, four ports boxed out of the
+ * sail's walls under and past its cap, and a hard lamp in each cradle" is
+ * thirty-five lamps. `crown_flood_0..5`, in the lamp finish.
+ * `work_flood_s0..2` and `_p0..2`, in the flood finish. `roof_grating_0..5`
+ * and `louvre_s0..4` and `_p0..4`, in the vent finish: each blade shows the
+ * chart its half-metre step past the one over it, so a hood reads as one
+ * lit band 2.4 m wide. `stack_throat`, in the flood finish.
+ * `sail_port_s0..1` and `_p0..1`, each 1.8 m long and 1.1 m high, 0.5 m
+ * proud of the sail's wall and 0.35 m under its cap, which is flush with
+ * the wall so that their tops show. `cradle_lamp_s` and `_p`, in the flood
+ * finish, on the rails. The export's audit counts 347.3 m² facing up, no
+ * lamp hidden and none floating. The drums are dark. Under way the same
+ * lamps burn brighter, which is the conn view's live SIG and not a second
+ * model (docs/models-plan.md §3.2). The bake read raw E 59.08 and
+ * calibrated it to 28.38 against a target of 28.34, a gain of ×0.480.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs derrick` read the baked
+ * map on 9 December 2026: mirror 0.99; fill 0.71; no waist; no forked
+ * reach; no limb; its nearest plan a Consortium hull, and no Consortium
+ * kind over 0.85. The hammer's head is what the mirror figure lacks beyond
+ * the bake's own pixel seam. The windows are what the fill figure lacks:
+ * 0.71 is 0.06 over the band's floor, so nothing here may widen the plan's
+ * rectangle and the girders may not be thinned. The figures against other
+ * hulls are not quoted here: they move when those hulls are redrawn
+ * (#2088).
+ *
+ * FACETS (#919): every round part asks `cut`. The barbette's ring and its
+ * scuff are fourteen, its drum ten, the shrouds' rings eight; every other
+ * drum, ring and tube is six. PANELS: the median unlit part reads 0.87 m
+ * from above, over 195 parts.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **A box 16 m deep, in the navy's section.** The block gives the plan.
+ *   The section is `chinedHull`'s own, which shows the conn camera a
+ *   crown, a falling shoulder and a flank, and no deck.
+ * - **The girders are plate, 6 m and 5 m wide.** A member under 4 m is
+ *   under 2 px at the chart's floor; the old lattice's were 1.4 m.
+ * - **The cross girders bear on the crown's flat and on a chock a side**,
+ *   and stand clear of the shoulders between: up to 4.1 m of water shows
+ *   under each from the flank.
+ * - **The side girders are shallower than the cross girders and let into
+ *   them**, so the frame reads as two girders laid down and two joining
+ *   them.
+ * - **The legs stand at the frame's outer corners, plumb, and are footed
+ *   back to the flank.** "Four legs down from its corners, each footed
+ *   back to the hull's flank": a leg standing 8.2 m off the flank meets
+ *   it through its foot strut and its X, on the frame ring under its
+ *   girder.
+ * - **Six X-braces, all under girders.** One under each cross girder's
+ *   overhang a side and one under each side girder. A brace across a
+ *   window would be plate in the water the chart reads.
+ * - **The rail lies along the keel down each window's middle, and the
+ *   drums hang at two drops by turns.** "Swaying" is the drops; nothing
+ *   moves.
+ * - **The cradle lamp is a box on the rail.** It throws no shadow: the
+ *   block's shadow is the conn view's to draw.
+ * - **The hammer stands abaft the leg, outside the frame's plan**, with its
+ *   head at the leg's foot and its shaft held to the leg and the girder.
+ *   Inside the window it would close water.
+ * - **Six frames.** The block names none. One stands near each end of the
+ *   parallel body, one under each cross girder where the legs foot, and
+ *   two more where no lamp, hood or gun lies over them.
+ * - **The plant is a box under a roof plate**, 4 m high on the crown's
+ *   flat, where the old file's house was 9 m on a deck. Its hoods stand on
+ *   the shoulder rather than hang under the eave.
+ * - **The stack stands off the keel**, to starboard, and under the sail's
+ *   cap.
+ * - **Two ports a side on the sail, none on its face.** They replace the
+ *   old file's four bridge ports under the house's forward eave.
+ * - **The crown floods lie on the flat, the third pair between the cross
+ *   girders.** The old file's stood on a deck, outboard.
+ * - **The screws hang under the stern from a skeg.** The block's stern is
+ *   the hull's own face, so nothing stands abaft it.
+ * - **Value.** The shell is black, the oldest plate; oxide is the bow, the
+ *   stern, the frames, the feet, the braces, the chocks, the drums and the
+ *   skeg; grey, the newest, is the girders, the legs, the casing's roof,
+ *   the sail and the gun.
+ * - **Not carried:** the old file's slab and its waist, the bow plate and
+ *   the transom plate, the flank plates in the Bulwark's family with their
+ *   seam, the ballast drums and the keel, the prop tunnels, the house, and
+ *   the one cradle lamp 14 m long over a single rail.
+ *
+ * Coordinate tables below are laid out as tables on purpose; `tools/**\/*.mjs`
+ * is outside the repo's Prettier scope (package.json) precisely so they can be.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
@@ -103,7 +340,7 @@ const HAMMER = { x: LEG.x[0] - LEG.t / 2 + 0.1 - 1.6, z: -LEG.z };
 bathyarch.stowedHammer(root, { head: rust, shaft: grey, clamp: rust }, {
   at: [HAMMER.x, HAMMER.z],
   head: { size: [3.2, 3.0, 2.8], foot: -3.8 },
-  shaft: { t: 1.4, top: CROWN + 8.5, sink: 0.2 },
+  shaft: { t: 1.8, top: CROWN + 10, sink: 0.2 },
   clamps: [
     { y: 2.6, to: LEG.x[0] - LEG.t / 2 + 0.4, size: [0.8, 2.0] },
     { y: CROWN + 1.2, to: RIG.x[0] + 0.4, size: [0.8, 2.0] },
@@ -129,7 +366,7 @@ const plant = bathyarch.machineryCasing(root, { black, grey, vent }, {
   length: PLANT.length,
   height: PLANT.height,
   beam: PLANT.beam,
-  gratings: { x: [-47, -44.8, -42.6, -40.4, -38.2, -36], size: [1.6, 0.4, 7] },
+  gratings: { x: [-48.4, -46.2, -44, -41.8, -39.6, -37.4], size: [1.6, 0.4, 7] },
   louvres: {
     count: 5, y: UNDER - 2.9, pitch: 0.6, z: EAVE, step: 0.5, tilt: 0.611, blade: [0.15, 0.9],
     deck: CROWN - 0.3, well: { t: 2.2 },
@@ -143,32 +380,32 @@ bathyarch.stackBand(root, flood, { name: 'stack_throat', at: [STACK.x, ROOF - 0.
 
 // The sail stands on the crown through the casing's forward end, its
 // chamfered face ahead of the casing's; a plane a side over the roof.
-const SAIL = { x: [-33, -24.2], width: 5, foot: CROWN - 0.2, top: ROOF + 7.5 };
+const SAIL = { x: [-35.2, -24.2], width: 6, foot: CROWN - 0.2, top: ROOF + 8.5 };
 const CAP = 0.5;
 bathyarch.sail(root, { wall: grey, cap: black, plane: grey }, {
   x: SAIL.x,
   width: SAIL.width,
   foot: SAIL.foot,
   height: SAIL.top - CAP - SAIL.foot,
-  chamfer: 1.4,
+  chamfer: 1.7,
   cap: { t: CAP, over: 0 },
-  planes: { x: -28.5, y: ROOF + 4, size: [3.4, 0.4, 3] },
+  planes: { x: -29, y: ROOF + 4.5, size: [3.6, 0.4, 3.2] },
 });
 
 // "A square stern over two shrouded screws": a skeg under the after hull,
 // a screw each side of the keel abaft its face and under the stern's
 // overhang, and a rudder abaft each.
 bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, rudder: grey }, {
-  block: { x: [-54, -41], half: 7.5, y: [-13.3, -7] },
+  block: { x: [-54, -41], half: 7.5, y: [-13.9, -7] },
   screws: {
     x: -55.3,
-    y: -10.6,
+    y: -11.2,
     z: [-4.4, 4.4],
     shroud: { R: 2.6, tube: 0.35 },
     hub: { x: [-56.8, -53], r: [0.5, 1.1] },
     blades: { x: -55.5, count: 3, size: [0.5, 5.2, 0.3] },
   },
-  rudders: { x: [STERN, -57.4], y: [-13.2, -6.2], z: [-4.4, 4.4], t: 0.5 },
+  rudders: { x: [STERN, -57.4], y: [-13.8, -6.2], z: [-4.4, 4.4], t: 0.5 },
   cut,
 });
 
@@ -275,20 +512,20 @@ bathyarch.deckPlates(root, { rust, black }, {
 });
 bathyarch.deckPlates(root, { rust }, { on: 'frame_girder_s', t: 0.25, plates: [['girder_patch_s0', 'rust', [3.4, 3], [4.67, SIDE_Z]]] });
 bathyarch.deckPlates(root, { black }, { on: 'frame_girder_p', t: 0.25, plates: [['girder_patch_p0', 'black', [3.4, 3], [-4.67, -SIDE_Z]]] });
-const ACROSS = Array.from({ length: 10 }, (_, i) => -27 + i * 6);
+const ACROSS = Array.from({ length: 7 }, (_, i) => -27 + i * 9);
 for (const [on, tag, x] of [['frame_girder_f', 'f', GIRDER_F], ['frame_girder_a', 'a', -GIRDER_F]])
   bathyarch.deckRivets(root, black, {
     on,
     name: 'girder_rivet',
-    size: [0.7, 0.4, 0.7],
+    size: [0.9, 0.4, 0.9],
     rows: ACROSS.map((z, k) => ({ tag: `${tag}${k}_`, z, stations: [x - RIG.cross / 2 + 0.6, x + RIG.cross / 2 - 0.6] })),
   });
-const ALONG = Array.from({ length: 7 }, (_, i) => -12 + i * 4);
+const ALONG = Array.from({ length: 5 }, (_, i) => -12 + i * 6);
 for (const [on, tag, sgn] of [['frame_girder_s', 's', 1], ['frame_girder_p', 'p', -1]])
   bathyarch.deckRivets(root, black, {
     on,
     name: 'girder_rivet',
-    size: [0.7, 0.4, 0.7],
+    size: [0.9, 0.4, 0.9],
     rows: [
       { tag: `${tag}i`, z: sgn * (RIG.out - RIG.side + 0.6), stations: ALONG },
       { tag: `${tag}o`, z: sgn * (RIG.out - 0.6), stations: ALONG },
@@ -297,10 +534,10 @@ for (const [on, tag, sgn] of [['frame_girder_s', 's', 1], ['frame_girder_p', 'p'
 bathyarch.deckRivets(root, black, {
   on: 'casing_roof',
   name: 'casing_rivet',
-  size: [0.7, 0.4, 0.7],
+  size: [0.9, 0.4, 0.9],
   rows: [
-    { tag: 's', z: 4.9, stations: Array.from({ length: 9 }, (_, i) => -53 + i * 3.25) },
-    { tag: 'p', z: -4.9, stations: Array.from({ length: 9 }, (_, i) => -53 + i * 3.25) },
+    { tag: 's', z: 4.9, stations: Array.from({ length: 7 }, (_, i) => -53 + i * 4.4) },
+    { tag: 'p', z: -4.9, stations: Array.from({ length: 7 }, (_, i) => -53 + i * 4.4) },
   ],
 });
 
@@ -320,7 +557,7 @@ bathyarch.seatedLamps(root, lampM, {
     ['crown_flood_5', [7, 0.5, 2.4], [0, -4.6]],
   ],
 });
-const PORTS = [-30.5, -27];
+const PORTS = [-31.6, -27.8];
 bathyarch.beamPlates(root, { lampM }, {
   on: 'sail',
   t: 0.5,

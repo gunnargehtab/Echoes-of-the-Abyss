@@ -481,6 +481,11 @@ export function seamSpans(x0, x1, gaps) {
 /**
  * Patchworked flank plate, older under newer, with its seam and rivet rows.
  *
+ * The Derrick below is the slab hull this was first written on. #2030
+ * redrew it as a submarine whose plates are `beamPlates`, so what follows
+ * about it is the builder's history: `seam.gaps` and the slab-backed rivet
+ * rows have had no caller since, and `seamSpans` keeps its test.
+ *
  * The Derrick's flank is the default: 1.2 m plate, the seam a 0.5 × 1.4 m bar
  * at y 2.2 on the plates' own z, and a rivet row per `rivets` entry. The
  * Bulwark's is the same family in a heavier gauge — `plateT` 2.4 and the seam
@@ -1110,9 +1115,8 @@ export function floodStrips(root, { flood, lampM }, { strip, lamps, after }) {
  * above it (the Bulwark's `keel_skid_p · pipe_p`). Written as a whole
  * starboard group then a whole port group — +z first, which is how both
  * approved files order them; the names turned round with #642.
- * `ballastAndKeel` above is the Derrick's lighter pair with one
- * keel on the centreline; this exists because neither of these hulls has
- * that keel.
+ * The Derrick carried a lighter pair with one keel on the centreline
+ * (`ballastAndKeel`) until #2030 redrew it with neither.
  */
 export function ballastBlisters(root, { grey, rust }, opts) {
   const { x, y, z, r, length, caps, skid, pipe, straps, cut: rule = METRE } = opts;
@@ -1176,8 +1180,9 @@ export function riser(root, rust, { name, at, r, h, cut: rule = METRE }) {
  * beside it. Named by the caller: the Tender had one a side
  * (`prop_shroud_p`) until #2030 redrew it with its screws in open shrouds
  * (`shroudedScrew`), the Bulwark a rank of three (`prop_shroud_0..2`).
- * `propTunnels` above is the Derrick's pair in one call; this is the single
- * tunnel the other two hulls compose.
+ * This is the single tunnel a hull composes; the Derrick's pair in one
+ * call (`propTunnels`) went with #2030, which stood its screws in open
+ * shrouds under the stern (`skegScrews`).
  */
 export function propTunnel(root, { grey, black, vent }, opts) {
   const { name, at, r, length, hub, blades, vent: ev, cut: rule = METRE } = opts;
@@ -1269,9 +1274,9 @@ export function bowLamp(root, lampM, { at, size }) {
  * (`hull_lower · deck · strake_p/s`): a chamfered plan
  * with the stern notched between the prop tunnels, the deck plate laid on
  * it a metre or two inside its rim, and a rubbing strake along each flank.
- * `hullSlab` above is the Derrick's — square-edged, with a bow plate and a
- * transom of its own — and this is the working box hull the prompt
- * describes, which has neither.
+ * The working box hull the prompt describes. The Derrick's own slab
+ * (`hullSlab`, square-edged, with a bow plate and a transom) went with
+ * #2030, which redrew it on `chinedHull`.
  */
 export function boxHull(root, { black, grey, rust }, { hull, deck, strakes }) {
   add(root, 'hull_lower', plan(hull.outline, hull.depth, hull.bevel ?? 0), black, [0, hull.y, 0]);
@@ -1289,8 +1294,8 @@ export function boxHull(root, { black, grey, rust }, { hull, deck, strakes }) {
  * the eaves, a rank of lit ports a side, and the skylight in the roof. The
  * ports are boxes, `ports.size` deep, stood proud of the hazard band's eave
  * so their top faces reach the top-down bake, where the Tender's approved
- * export had 0.4 m panels under it (#890). `machineryHouse` above is the
- * Derrick's louvred engine house; a workshop carries a workshop's
+ * export had 0.4 m panels under it (#890). `machineryCasing` above is the
+ * Derrick's louvred plant; a workshop carries a workshop's
  * fittings. The Furnace is its one caller since #2030 drew the Tender's
  * workshop as a trunk on a pressure hull's crown (`casing`).
  */
@@ -1677,8 +1682,9 @@ export function skegScrews(root, { block: blockMat, ring, hub: hubMat, blade, ru
  * fall hanging plumb from it and the hook on the end (`crane_rail_s · _p ·
  * gantry_0_leg_s · _p · gantry_0_beam · gantry_0_trolley · gantry_0_cable ·
  * gantry_0_hook · gantry_1_…`). A gantry is `[x, trolleyZ]`. The Derrick's
- * `lattice` is the same navy's frame carried out *over* both beams; a
- * gantry stays inside the hull's, so the plan outline is still the slab's.
+ * `outriggerFrame` is the same navy's frame carried out *over* both beams;
+ * a gantry stays inside the hull's, so the plan outline is still the
+ * hull's.
  */
 export function deckGantries(root, { grey, rust, black }, opts) {
   const { rails, gantries, legs, beam, trolley, cable, hook, cut: rule = METRE } = opts;
@@ -1960,7 +1966,7 @@ export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
  * ladder height with a keeper over every ladder, one diagonal brace a
  * side from the after foot to the forward beam, and the bow floods on the
  * forward cross beam — clad, not lit, because the block floods the bow
- * only cutting. The Derrick's `lattice` above is the same navy's frame
+ * only cutting. The Derrick's `outriggerFrame` above is the same navy's frame
  * carried out over both beams with its floods lit; this one stays inside
  * the deck edge, so the flanks are bare and the plan outline is the box's,
  * and lights nothing (`frame_leg_0..3 · frame_foot_0..3 · frame_beam_s/p ·
@@ -2388,9 +2394,9 @@ export function plantCylinder(root, { black, grey, rust }, opts) {
  * as every pair on this hull mirrors: §3.6's one-side-at-a-time rule is
  * the Commune's and the Directorate's, and a plate navy is not it. Every slat presents `slat·cos(tilt)` of plan width, which is
  * why this is the one light on the hull that the top-down bake sees whole
- * (kit.mjs `louvres`). `machineryHouse` above is the same form stood
- * against a wall: the Derrick's well is raked from the deck up to the
- * house side and its blades step down the rake (#893).
+ * (kit.mjs `louvres`). `machineryCasing` above is the same form stood
+ * against a wall: the Derrick's well is raked from the hull's shoulder up
+ * to the casing's side and its blades step down the rake (#893).
  *
  * The well is a box and may be a tall one: the Caisson's is a plenum
  * standing 1.6 m off the plant deck with the slats on its

@@ -3262,8 +3262,8 @@ these silhouettes have to say at RTS distance is **what the hull listens with**,
 the first time in the roster the gun is aimed by hearing rather than by range — the Derrick
 picks the loudest thing in its reach and the Responsory is paid by how loud that thing is. So
 both carry a visible listening organ that no other gun hull has, and it is the biggest thing
-on each: on the Derrick a lattice, industrial, standing out to both beams as the widest part
-of the hull; on the Responsory a pair of resonator shoulders let into the Order's own cone,
+on each: on the Derrick a frame of plated girders, industrial, standing out to both beams as
+the widest part of the hull; on the Responsory a pair of resonator shoulders let into the Order's own cone,
 breaking a Clarion's clean spine exactly where a Clarion has nothing. The lighting clauses
 are what the numbers give, as ever. The Derrick's is a pair — under the Klaxon's line at rest
 and over it under way — which is the one Consortium hull whose brightness is a decision
@@ -3279,12 +3279,13 @@ and went through the same door as every other export: both cleared `hull-intake`
 warnings, metre-true, and calibrated onto gate 3's curve with headroom — the Derrick at E 28.3
 on its idle 58, the Responsory at E 3.1 on its compass 27. The one thing the bake taught that
 the prompts did not say: the maps are top-down, so a louvre flat on a hull's side has no plan
-area and a lit feature has to face *up* to count — the Derrick's light is on its deck floods,
-its frame beams, its cradle lamp, its stack throat, its roof gratings and, since #893, the
-louvres of a raked hood hung under the eave down each side of its machinery house, stepped
-so that every blade shows from above, and four bridge ports boxed out under and past the
-house's forward eave (#907 raised the house past both; #933 raised them back to it); the
-Responsory's rides the top of its horn.
+area and a lit feature has to face *up* to count — the Derrick's light is on its crown
+floods, its frame's side girders, its two cradle lamps, its stack throat, its casing's roof
+gratings and, since #893, the louvres of a raked hood down each side of its machinery
+casing, stepped so that every blade shows from above, and four ports boxed out of its
+sail's walls under and past the cap; the Responsory's rides the top of its horn. #2030
+redrew the Derrick as a submarine: until then its floods stood on a weather deck, and the
+hoods and the ports hung under the eaves of a house on it.
 
 ```text
 UNIT — Derrick (pair with Consortium): the gun that aims by ear, 120 m —
@@ -3292,25 +3293,30 @@ a mid-tier gun hull that shoots the loudest thing it can hear rather than
 the nearest, under the Klaxon's line at rest and over it the moment the
 drive turns (SIG 58 idle, 66 cruise, +30 firing; one heavy shell, 105 at
 700 m on a 3.0 s cycle; 1,050 hull; 50 m/s; PR 2; 330 nodules). A pier
-under construction, made to swim: a blunt riveted working hull, squared
-bow with a rubbing strake across it, parallel flanks, square transom with
-two prop tunnels. Standing off both beams amidships and the widest thing
-on the hull, the derrick itself — an open riveted lattice frame, four legs
-braced in X, carried out over the water a third of the beam each side, and
-slung under it in a cradle the listening array: a rank of eight bare
-hydrophone drums hanging on cables, no fairing, no shroud, swaying. That
-frame is the hull's argument and must read at distance as the biggest
-thing on it. The single gun forward of the frame in an open barbette,
-short and thick, no shield. Behind the frame a riveted machinery house
-with louvred sides and one stack; a pile hammer stowed vertical against
-the after leg, head down; deck plating scuffed bare in a ring around the
-gun. No baffle, no cowl, no cone: this navy does not hide and does not
-point. Sustained glow at rest — six deck floods, work floods along the
-frame's top beams, the roof gratings and the louvres of the raked hood
-hung under the eave down each side of the house, the stack lit at the
-throat, four bridge ports boxed out under and past the house's forward
-eave, and a hard lamp in the cradle throwing the lattice's shadow across
-the deck; the drums dark — and
+under construction, made to swim: one blunt riveted box pressure hull, its
+chines chamfered, a squared bow with a rubbing strake across it, parallel
+flanks, a square stern over two shrouded screws. Standing off both beams
+amidships and the widest thing on the hull, the derrick itself — an open
+riveted frame a third of the hull's length: two box girders laid across the
+crown and carried out over the water a third of the beam each side, a side
+girder joining their ends, and four legs down from its corners, each footed
+back to the hull's flank and braced in X under the girders. Inside the
+frame on each side, between the hull and the side girder, a window of open
+water, and slung in it from a cradle rail the listening array: a rank of
+four bare hydrophone drums hanging on cables in each window, eight in all,
+no fairing, no shroud, swaying. That frame is the hull's argument and must
+read at distance as the biggest thing on it, and the water inside it as
+water. The single gun forward of the frame in an open barbette on the
+crown, short and thick, no shield, the plating scuffed bare in a ring
+around it. Behind the frame the plant: a riveted machinery casing narrower
+than the hull, a raked louvred hood down each side and one stack, the sail
+standing out of its forward end; a pile hammer stowed vertical against the
+port after leg, head down. No baffle, no cowl, no cone: this navy does not
+hide and does not point. Sustained glow at rest — six floods on the crown,
+work floods along the frame's side girders, the casing's roof gratings and
+the louvres of its two hoods, the stack lit at the throat, four ports boxed
+out of the sail's walls under and past its cap, and a hard lamp in each
+cradle throwing the frame's shadow across the hull; the drums dark — and
 burning bright on the same lamps the moment the drive turns, because 66 is
 over the Klaxon's line and the loud state is the state this hull is bought
 to be in.
