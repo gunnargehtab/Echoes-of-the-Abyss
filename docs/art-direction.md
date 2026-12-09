@@ -2814,13 +2814,14 @@ The **1.5 texel** seam sits at **0.45** of the shell's light; **8 texels** of sh
 **0.14** strength lie under the overlap, with a clean lip on the other side. Five faint
 growth lines follow each segment's curve at **0.035** strength, fading at the lip;
 **0.04** segment tone variation and **0.01** grain sit under a **0.98** light ceiling.
-These are surface marks, not new geometry, rivets or biolights. The Light Scout is the
-first hull: its carapace and tail expose the sheet in the opening fleet, while its three
-photophore domes keep their approved resting light. Other Directorate models remain
-unlaid. The sheet has the same 512² sRGB, mipmapped RGBA8 upload and page-lifetime ownership
+These are surface marks, not new geometry, rivets or biolights. The Light Scout was the
+first hull, as that hull was drawn until
+[#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075): its carapace and
+tail exposed the sheet in the opening fleet, while its three photophore domes kept their
+approved resting light. Other Directorate models remained unlaid. The sheet has the same 512² sRGB, mipmapped RGBA8 upload and page-lifetime ownership
 as the Consortium's: **1.33 MiB** once per navy present, no extra draw or triangle.
-The Light Scout's GLB grows from **60,388 to 68,612 bytes** (+8,224; gzip 8,598 to 13,173),
-with **32 parts and 468 triangles** unchanged; its layout splits 73 vertices and tags
+That Light Scout's GLB grew from **60,388 to 68,612 bytes** (+8,224; gzip 8,598 to 13,173),
+with **32 parts and 468 triangles** unchanged; its layout split 73 vertices and tagged
 three cladding materials. The sheet is **37,757 bytes**, mean linear luminance **0.938**.
 Only the fallback albedo changes: normal, height and calibrated emissive intake maps
 remain byte-identical. [The hull comparison](screenshots/issue-1108/hull-review.png) shows

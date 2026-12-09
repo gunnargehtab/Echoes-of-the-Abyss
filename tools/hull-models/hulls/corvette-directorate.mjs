@@ -89,8 +89,10 @@
  * fifth join is shallower than the tenth of the widest beam the measure
  * counts from); forked reach 12 % of the length; four limbs a side
  * standing 6.5 to 7.1 m clear; nearest plan the Directorate's Light Scout
- * since #2075 redrew it, then the Cruiser; the command reads the nearest plan live. Three things the measure asks of the
- * shape, which a later edit can break without any part looking wrong:
+ * since #2075 redrew it, which is also its nearest kin and its nearest
+ * size class; the command reads all three live. Three things the measure
+ * asks of the shape, which a later edit can break without any part
+ * looking wrong:
  *
  * - A limb or a claw's arm 2.4 m thick or more (3 % of the length) is read
  *   as body. The limbs are 1.9 m across at the root and the arms 1.8 and
@@ -104,8 +106,8 @@
  * - The nearest plan was the Cruiser's, narrowly over the Consortium's
  *   Corvette, and as narrowly over the Knights' Cruiser until #2032
  *   redrew that hull. Since #2075 it is the Light Scout's, which is
- *   drawn to this hull's share of beam and stands its limbs where this
- *   hull's after three are. With the body read 16.8 and 18.8 m
+ *   drawn a little under this hull's share of beam and stands its limbs
+ *   where this hull's after three are. With the body read 16.8 and 18.8 m
  *   across, the same hull read nearest the Knights' Cruiser and the
  *   Commune's Drifter.
  *
