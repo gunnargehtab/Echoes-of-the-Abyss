@@ -717,8 +717,11 @@ a section by count and by part, the third of the three readings #919 put to the 
 `tooth`, a `mandible` and a `dog`, and `keeps` reads them as tokens of the node's name, so
 `dspike_p3` is a `dspike` and `tergite_spine_0` is no `spike`. Of the navy's 118 four-sided
 rings it keeps 59: the Corvette's and the Light Scout's rostra and the Cruiser's head
-shield, which the module's own `wedgeRostrum` cuts four-sided; the Submersible's rostrum,
-the Cruiser's sixteen dorsal spikes and the Submersible's nine, which `spikes` cuts; the
+shield, which the module's own `wedgeRostrum` cut four-sided (only the Corvette calls it
+since #2075: the Light Scout's rostrum is a five-sided pin, `rostrum`'s, and the Cruiser has
+no head shield); the Submersible's rostrum, the Cruiser's sixteen dorsal spikes and the
+Submersible's nine, which `spikes` cut (the Cruiser's sixteen, four-sided still, are
+`spineRank`'s since #2075 rebuilt it on the tergite vocabulary, and no hull calls `spikes`); the
 Harvester's six mill teeth and the Refinery's eight; the Submersible's two mandibles, the
 Bastion's four and the Foundry's two; and the Verger's eight hatch dogs (the Submersible's
 were its export's until #2027 rebuilt the hull on the tergite vocabulary: its rostrum and
@@ -732,7 +735,7 @@ square tubes on the Refinery's silo seams, the Foundry's tergite and stern seams
 Turret's barbs, skirt and flange — forty-seven to the floor, a five-sided point or pipe for
 a four-sided one, and twelve to seven, the finials, seven of the Foundry's seam tubes and
 the Turret's skirt. A square beak stays a square beak at any size — the Cruiser's head
-shield at 11.5 m of radius, where the rule says fifteen — which is what the reading was
+shield at 11.5 m of radius, as that hull was drawn until #2075, where the rule says fifteen — which is what the reading was
 chosen for; four on every part would have kept the tubes and cables with the beaks, and no
 section would have made the beaks near-round cones, the Corvette's rostrum a thirteen at
 the 4.0 m of radius it had until #2026, 3.5 m drawn 1.15 wide (a five at the 1.7 m it has
@@ -1131,6 +1134,22 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   as the Commune's trailing parts. "Nearly black, navigation marks only" is read as the glow
   band: three lamp domes are the only light, and the plates keep the navy's livery, violet
   and trench chitin by turns with red lips.
+  The owner set six readings of the Cruiser the same day, with its lit sheet and floor test
+  in hand ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)). Its
+  accent is the long starboard stern mast, `antenna_aft_s`, 18 m as built against the port
+  mast's 12 m. The combs stay a matched pair: one comb the larger was not taken. It carries
+  six limb pairs swept forward, and not six nearly square to the keel, five or four. "Large
+  layered hull" is eight plates, 27.15 m in beam as built, 0.21 of its length and not 0.18.
+  The "fixed hydrophone masts" are four, the two combs and the two after masts. The
+  "prominent sensor arrays" are the combs' spines and the nine whiskers, which stand on the
+  shoulders inside the plan. `light_organ_strip` stays under the keel, since the issue keeps
+  every lamp's name: as built it is 66 m long, and no map sees it. Accepted as built: no
+  rostrum, seven tail blades, no keel spurs, no band ribs, and comb masts 0.6 m unequal,
+  which is not the accent. A seventh reading followed its review: the light band down each
+  flank stays, the starboard one begun 4.3 m aft of the port's and ended 2.1 m ahead of it
+  as built. [factions.md](factions.md#silhouette-law) asks that the photophores be unpaired,
+  and a run that differs in length and in both ends is read as meeting it, since the issue
+  keeps both lamps' names. One band broken at a join, or ended a plate short, was not taken.
 - **The Knights' instrument says what the hull does with sound.** A bar is a baseline, two
   hydrophones a known distance apart, and the scout listens across it. A fork brackets the
   bearing a strike hull fires down. A ring has no bearing: the command hull is loud all round.
@@ -1148,14 +1167,14 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
 The four blocks were recorded before the redraws that owe them
 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December
 2026, with the Knights' three and the Consortium's three drawn, two of the twelve features
-were not yet in a model. The Directorate's Light Scout was drawn later that day, which
-leaves one:
+were not yet in a model. The Directorate's Light Scout was drawn later that day and its
+Cruiser on 9 December, which leaves none:
 
 | Navy | Drawn | Owed |
 | --- | --- | --- |
 | Consortium | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029): the head stands 4.5 m ahead of the hull on a 2.4 m boom, each sponson 4.95 m clear of the flank and each tunnel 4.4 m | none |
 | Commune | all three, by [#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028) | none |
-| Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026), and the Light Scout, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075): its whips reach 15.28 m and 12.28 m ahead of the head on 60 m | the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
+| Directorate | all three: the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026), and the Light Scout and the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075). The scout's whips reach 15.28 m and 12.28 m ahead of the head on 60 m, and the Cruiser's combs 17.92 m and 17.32 m on 130 m, seven spines to a mast | none |
 | Knights | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032): the bar is 4.40 m across where it crosses the blade, each tine 4.60 m at its root and the ring's band 4.44 m | none |
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
@@ -1167,7 +1186,8 @@ of the three, not by the navy: the Dredge carries a claw, the Verger a comb on i
 antenna, the Antiphon a ring and the Gantry two screw shrouds. Rule 3's 0.85 between kinds
 holds those apart. The Verger's comb is its accent, so with both antennae combed the
 Cruiser's accent is another part, which its redraw's header names
-([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)).
+([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)): as built, the longer of
+its two after masts, `antenna_aft_s`, to starboard.
 
 As built, the hull of the Knights' Light Scout is 6.4 m in beam on 60 m, the Corvette's 12.8 m
 on 80 m and the Cruiser's 21.0 m on 130 m, the instrument aside: 0.107, 0.160 and 0.162 of the

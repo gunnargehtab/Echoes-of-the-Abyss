@@ -2763,7 +2763,8 @@ end. The Harvester waited on
 four-facet taper, and unrolled by angle its seams zig-zagged where the facet's two triangles
 disagreed. Laid flat since, it went on the sheet, its four finishes tagged, its file from
 66,644 to 104,928 bytes and its sprite from 4,925 to 26,511. The rule re-laid nine more
-models' four-facet parts, the wedges on the Corvette, the Cruiser, the Spark and both Light
+models' four-facet parts, the wedges on the Corvette, the Cruiser as that hull was drawn until
+[#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075), the Spark and both Light
 Scouts, the Responsory's barrel, and the cables of the Gantry, the Bastion and the
 Slipway. Each shape reads unchanged under `diff.mjs`.
 
@@ -3488,7 +3489,7 @@ model.
 | --- | --- | --- |
 | [Bathyarch Consortium](concept-art/renders/cruiser-bathyarch.png) | Thermal Vein | Sodium work-lamps over basalt, ember at a vent mouth |
 | [Pelagia Commune](concept-art/renders/abyssal-submersible-pelagia.png) | Kelp Forest | Biolight seams in forty-metre kelp |
-| [Abyssal Directorate](concept-art/renders/cruiser-directorate.png) | Abyssal Trench | Rows of crimson points, and no world light at all |
+| [Abyssal Directorate](concept-art/renders/cruiser-directorate.png) | Abyssal Trench | A crimson band along the back over rows of crimson points, a crimson strip under the keel, and no world light at all |
 | [Hadron Knights](concept-art/renders/cruiser-hadron.png) | Resonance Field | Razor-thin violet on blade hulls, lit crystal underfoot |
 
 These are presentation artifacts, not evidence. A model is approved by the

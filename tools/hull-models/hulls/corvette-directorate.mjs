@@ -88,9 +88,10 @@
  * 29, 25 and 26 % in the middle 70 % of the length, stern to bow (the
  * fifth join is shallower than the tenth of the widest beam the measure
  * counts from); forked reach 12 % of the length; four limbs a side
- * standing 6.5 to 7.1 m clear; nearest plan the Directorate's Light Scout
- * since #2075 redrew it, which is also its nearest kin and its nearest
- * size class; the command reads all three live. Three things the measure
+ * standing 6.5 to 7.1 m clear; nearest plan the Directorate's Cruiser,
+ * which is also its nearest kin and its nearest size class, as the
+ * command reads all three live (#2075 redrew that hull and the Light
+ * Scout). Three things the measure
  * asks of the shape, which a later edit can break without any part
  * looking wrong:
  *
@@ -103,19 +104,21 @@
  *   body, so a limb rooted at a plate's widest station deepens the waists
  *   either side of it by a few points; with the roots drawn 2.2 m across
  *   they read 26 to 31 %.
- * - The nearest plan was the Cruiser's, narrowly over the Consortium's
+ * - The nearest plan was the Cruiser's as its export drew it, narrowly over the Consortium's
  *   Corvette, and as narrowly over the Knights' Cruiser until #2032
- *   redrew that hull. Since #2075 it is the Light Scout's, which is
- *   drawn a little under this hull's share of beam and stands its limbs
- *   where this hull's after three are. With the body read 16.8 and 18.8 m
+ *   redrew that hull. Since #2075 redrew the Light Scout and the Cruiser
+ *   it is one of those two, the Cruiser's as that change left them: the
+ *   Light Scout is drawn a little under this hull's share of beam and the
+ *   Cruiser a little over it, and both stand limb pairs where this hull's
+ *   are. With the body read 16.8 and 18.8 m
  *   across, the same hull read nearest the Knights' Cruiser and the
  *   Commune's Drifter.
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *
  * - **The reach is claws, not antennae.** The law allows either; a
- *   fast-attack hull carries the pair that strikes. The Light Scout's and
- *   the Cruiser's antennae stay their own, and the hands — 3.26 and
+ *   fast-attack hull carries the pair that strikes. The Light Scout's
+ *   whips and the Cruiser's combs stay their own, and the hands — 3.26 and
  *   4.75 m across — are the plan feature those two lack.
  * - **The crusher is to port.** The export drew its port limb a fifth
  *   larger than its starboard; the larger claw stays on that side.

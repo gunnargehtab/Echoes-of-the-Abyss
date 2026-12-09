@@ -188,7 +188,8 @@
  *   The draft pass baked this plan with the widest plate 10.2, 14.5 and
  *   16.5 m across, and each read a lead over the first plan of another
  *   navy, the widest by far the most. The first is the model before's beam, and its nearest
- *   plan was the Directorate's Cruiser, which is outside its own bands.
+ *   plan was the Directorate's Cruiser, which was outside its own bands
+ *   until #2075 redrew it.
  *   Those builds were not baked again for this header.
  * - **How slim the boom is, and how the rank lies**: the numbers above.
  *   The draft pass baked the rank upright on this boom, which read the
