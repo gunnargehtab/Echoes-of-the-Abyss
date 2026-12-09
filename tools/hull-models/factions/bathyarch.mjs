@@ -1305,11 +1305,14 @@ export function pumpHouse(root, { grey, rust }, { house, riser: up, cut: rule = 
 /* --------------------------------------------------------------------------
  * The Freighter's own (#783, off #540 Phase 4): the parts of "the armoured
  * hold" that neither the Bulwark nor the Tender had a word for — hold doors
- * along the flank, crane gantries at hull scale, a skeg with the screws in
+ * along the flank, crane gantries at hull scale, a skeg with the screws on
  * it — plus a plated bow and a cargo hatch, written the way the family
  * above is written: every number the hull's, none a default. Nothing here
- * is a lamp except the door seams, and those are the whole of what the
- * block lights at rest (docs/asset-prompts-3d.md, UNIT — Freighter).
+ * is a lamp except the door seams; the block lights the sail's ports and a
+ * bow mark beside them (docs/asset-prompts-3d.md, UNIT — Freighter). #2030
+ * redrew the hull as a submarine and kept the nouns: the doors stand in
+ * pockets in a hold gallery (`flankSlabs`) and the gantries on a pressure
+ * hull's shoulders.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -1324,27 +1327,33 @@ export function bowPlate(root, { grey, amber }, { plate, band }) {
 }
 
 /**
- * Hold doors along the flank, a side at a time (starboard first, as every
- * `bothSides` family here is written): each door a plate standing proud of
- * the flank in newer grey or older rust (`[x, length, old]`), a hazard
- * stripe painted across its face, the hinge rail along its bottom edge with
- * its knuckles, dogging wheels on the face — a rim and a hub each — and the
- * lit seams: one along the top edge, lying on the deck edge where the
- * straight-down bake can count it, and one up each end, standing the door's
- * own depth proud so its top shows from above (`hold_door_s0 ·
- * door_stripe_s0 · hinge_rail_s0 · hinge_knuckle_s0_0.. · dog_wheel_s0_0 ·
- * dog_hub_s0_0 .. · door_seam_s0_top · door_seam_s0_f · door_seam_s0_a ·
- * hold_door_s1 …`).
+ * Hold doors along a flank or a gallery's face, a side at a time (starboard
+ * first, as every `bothSides` family here is written): each door a plate in
+ * newer grey or older rust (`[x, length, old]`) at `z`, a hazard stripe
+ * painted across its face, the hinge rail along its bottom edge with its
+ * knuckles, dogging wheels on the face — a rim and a hub each — and the
+ * lit seams: one along the top edge at `seams.top`, laid where the
+ * straight-down bake can count it, and one up each end, a bar whose head
+ * shows from above (`hold_door_s0 · door_stripe_s0 · hinge_rail_s0 ·
+ * hinge_knuckle_s0_0.. · dog_wheel_s0_0 · dog_hub_s0_0 .. ·
+ * door_seam_s0_top · door_seam_s0_f · door_seam_s0_a · hold_door_s1 …`,
+ * with `door_sill_s0` after its door where a sill is asked).
  *
  * The door is hinged at the bottom — it drops as a ramp, which is what six
  * berths of hull drive off — so the three edges that open are the three
  * that leak light, and the hinge edge carries the rail and no lamp. A
- * hinge rail and its knuckles are the one kind of part here that stands
- * outside the door's plan; the seam bars stand inside it, in x, beyond the
- * door's ends.
+ * hinge rail and its knuckles stand outboard of the door's face; the seam
+ * bars stand beyond the door's ends, in x.
+ *
+ * `sill` lays the sill the door is hinged at under each one, in older plate:
+ * `door_sill_<tag>`, a box `sill.over` longer than the door at each end,
+ * `sill.h` high and `sill.t` across at `sill.y` and `sill.z`. A door let
+ * into a pocket (`flankSlabs`) wants one, since the pocket runs the slab's
+ * whole height and the rail needs something to lie on. Without it nothing
+ * is added.
  */
 export function holdDoors(root, { grey, rust, amber, lampM }, opts) {
-  const { doors, height, y, z, t, stripe, hinge, wheels, seams, cut: rule = METRE } = opts;
+  const { doors, height, y, z, t, stripe, hinge, wheels, seams, sill, cut: rule = METRE } = opts;
   const onX = [0, 0, Math.PI / 2];
   const onZ = [Math.PI / 2, 0, 0];
   const wheel = torus(wheels.r, wheels.rim, rule.round(wheels.rim), rule.round(wheels.r + wheels.rim));
@@ -1352,6 +1361,7 @@ export function holdDoors(root, { grey, rust, amber, lampM }, opts) {
     doors.forEach(([x, length, old], i) => {
       const tag = `${side}${i}`;
       add(root, `hold_door_${tag}`, box(length, height, t), old ? rust : grey, [x, y, sgn * z]);
+      if (sill) add(root, `door_sill_${tag}`, box(length + 2 * sill.over, sill.h, sill.t), rust, [x, sill.y, sgn * sill.z]);
       add(root, `door_stripe_${tag}`, box(length - stripe.inset, stripe.h, stripe.t), amber, [
         x,
         stripe.y,
@@ -1400,21 +1410,49 @@ export function holdDoors(root, { grey, rust, amber, lampM }, opts) {
 }
 
 /**
- * The skeg: a heavy block under the stern (`skeg`) and a rank of prop
- * tunnels through its after face, port to starboard, named `0..n` as the
- * Bulwark's three are (`propTunnel` above, shroud and hub each).
+ * The skeg under a pressure hull's stern, and the screws it carries: `skeg`,
+ * one block of older plate from `block.x[0]` to `block.x[1]`, `block.half`
+ * either side of the keel and from `block.y[0]` up to `block.y[1]`, which a
+ * script sets inside the hull's underside so the block hangs from it; then
+ * a shrouded screw abaft the block's after face at each of `screws.z`, port
+ * to starboard, tagged `0..n` (`shroudedScrew`: `prop_shroud_0 · prop_hub_0
+ * · prop_blade_0_0..`). Each hub runs from `hub.x[0]`, the stern, forward to
+ * `hub.x[1]` inside the block, which is what holds the screw; `rudders` hangs
+ * a plate abaft the screws at each of its `z`, `rudder_0..n`, from `y[0]` up
+ * to `y[1]` inside the hull. Until #2030 the noun was `skeg`, a block on
+ * a slab with its screws in tunnels through it (`propTunnel`), and the
+ * Freighter was its one caller; these stand in open shrouds, as every hull
+ * redrawn as a submarine carries its screws (#2023).
  */
-export function skeg(root, { rust, grey, black }, { block, tunnels }) {
-  add(root, 'skeg', box(...block.size), rust, block.at);
-  tunnels.z.forEach((z, i) =>
-    propTunnel(root, { grey, black }, {
-      name: `${i}`,
-      at: [tunnels.x, tunnels.y, z],
-      r: tunnels.r,
-      length: tunnels.length,
-      hub: tunnels.hub,
+export function skegScrews(root, { block: blockMat, ring, hub: hubMat, blade, rudder: rudderMat }, opts) {
+  const { block, screws, rudders, cut: rule = METRE } = opts;
+  const [aft, fore] = block.x;
+  const [foot, top] = block.y;
+  add(root, 'skeg', box(fore - aft, top - foot, 2 * block.half), blockMat, [(aft + fore) / 2, (foot + top) / 2, 0]);
+  if (screws.hub.x[1] <= aft) throw new Error(`skegScrews: the hubs end at ${screws.hub.x[1]}, abaft the block's face at ${aft}`);
+  screws.z.forEach((z, i) =>
+    shroudedScrew(root, { ring, hub: hubMat, blade }, {
+      tag: `${i}`,
+      x: screws.x,
+      y: screws.y,
+      z,
+      shroud: screws.shroud,
+      hub: screws.hub,
+      blades: screws.blades,
+      cut: rule,
     })
   );
+  if (rudders) {
+    const [rAft, rFore] = rudders.x;
+    const [rFoot, rTop] = rudders.y;
+    rudders.z.forEach((z, i) =>
+      add(root, `rudder_${i}`, box(rFore - rAft, rTop - rFoot, rudders.t), rudderMat, [
+        (rAft + rFore) / 2,
+        (rFoot + rTop) / 2,
+        z,
+      ])
+    );
+  }
 }
 
 /**
@@ -5744,20 +5782,36 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
  * outboard edge stands off `beside`: the half-beam of the widest frame,
  * band or sheath that lies along the slab, which is what the law's 4 m is
  * measured from (docs/factions.md, the Consortium's fourth rule).
+ *
+ * `pockets` lets doors into the outboard face: `{ depth, spans }`, each span
+ * `[x0, x1]` listed aft to fore along the face's straight run, cut `depth`
+ * back from it for the slab's whole height, square-cornered. A door stood in
+ * a pocket carries its hinge gear inside the slab's own outline (the
+ * Freighter's hold galleries, #2030: a hinge rail proud of the face widens
+ * the plan's rectangle and costs the fill band). Returns `floor` with them,
+ * the pocket's back wall off the keel. With none the slab is as it was.
  */
-export function flankSlabs(root, mat, { name, x: [aft, fore], z: [inner, outer], y: [foot, top], chamfer = {}, beside }) {
+export function flankSlabs(root, mat, opts) {
+  const { name, x: [aft, fore], z: [inner, outer], y: [foot, top], chamfer = {}, beside, pockets } = opts;
   const { fore: cf = 0, aft: ca = 0 } = chamfer;
+  const floor = pockets ? outer - pockets.depth : outer;
+  const cuts = (pockets?.spans ?? []).flatMap(([x0, x1]) => {
+    if (x0 < aft + ca || x1 > fore - cf || x0 >= x1)
+      throw new Error(`flankSlabs: ${name}'s pocket ${x0}..${x1} is off the face's straight run`);
+    return [[x0, outer], [x0, floor], [x1, floor], [x1, outer]];
+  });
   bothSides((side, sgn) => {
     const outline = [
       [aft, inner],
       ...(ca ? [[aft, outer - ca], [aft + ca, outer]] : [[aft, outer]]),
+      ...cuts,
       ...(cf ? [[fore - cf, outer], [fore, outer - cf]] : [[fore, outer]]),
       [fore, inner],
     ].map(([px, pz]) => [px, sgn * pz]);
     if (sgn < 0) outline.reverse();
     add(root, `${name}_${side}`, plan(outline, top - foot), mat, [0, (foot + top) / 2, 0]);
   });
-  return { clear: outer - beside, outer };
+  return pockets ? { clear: outer - beside, outer, floor } : { clear: outer - beside, outer };
 }
 
 /**

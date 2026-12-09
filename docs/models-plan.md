@@ -235,11 +235,11 @@ with a drive, sized to its berths. None carries a weapon.
 | Verger | Directorate | 100 m | 14 | `verger-directorate.glb` |
 | Antiphon | Knights | 110 m | 5.4 | `antiphon-hadron.glb` |
 
-- **Freighter.** From `bathyarch`: `hullSlab` with the Bulwark's `flankPlates`, a raised
-  `citadel` aft, `ballastBlisters`, `rivetRows`. New: hold doors along the flank with hinge
-  rails and dogging wheels, foredeck crane gantries at hull scale, a heavy skeg carrying
-  four `propTunnels`. Resting lamps: the hold-door seams and the bridge ports; the
-  doors-open floodlight is a transient.
+- **Freighter.** From `bathyarch`, as #2030 redrew it a submarine: `chinedHull`, a hold
+  gallery a side (`flankSlabs`) with two `holdDoors` in pockets in its face, a `casing` with
+  a `cargoHatch` under two `deckGantries`, a `sail` and two stacks aft, `keelTanks`, and four
+  shrouded screws abaft a skeg (`skegScrews`). Resting lamps: the hold-door seams, the
+  sail's ports and a bow mark; the doors-open floodlight is a transient.
 - **Drifter.** `podBody`, `growthRings`, `cargoLobes` as the two swelling bays under
   `bayValves` shut like a bivalve, the membrane showing at their lips (`bayLips`, #2028), one
   muscle-drive fluke, one pair of leaf trim vanes at one station (#2028). Resting lamps: one

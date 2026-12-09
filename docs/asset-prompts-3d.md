@@ -1402,13 +1402,24 @@ budget is for the hull running home empty. None carries a weapon.
 ```text
 UNIT — Freighter (pair with Consortium): the armoured hold, 160 m — six berths
 of hull moved slowly and loudly and very hard to sink (SIG 30 idle, 50 cruise,
-68 with a full hold; no weapon; 1,800 hull). A long slab-sided box hull with
-the Bulwark's riveted plate and a plated weather deck inside its rim, a raised
-bridge castle aft with two stacks, two great hold doors along each flank hinged
-at the sill with hinge rails and dogging wheels, crane gantries over a foredeck
-hatch, ballast blisters low on the hull, and four prop tunnels in a heavy skeg.
-Lit along the hold-door seams and the bridge ports, and floodlit when the doors
-open.
+68 with a full hold; no weapon; 1,800 hull). One long slab-sided box pressure
+hull in the Bulwark's riveted plate, its chines chamfered, blunt at the bow
+and square at the stern, with the hold carried outside it: a hold gallery
+bolted down each flank for half the hull's length, standing at least 4 m
+clear of the pressure hull, each end of it chamfered back to the flank, so
+the plan is a slab with one long shoulder a side and the shoulders are the
+hold. Two great hold doors let into each gallery's outboard face, hinged at
+the sill with hinge rails and dogging wheels, the forward door in newer plate
+and the after in older, and nothing on a door standing outboard of the face.
+A turtleback casing along the crown with a cargo hatch forward under two
+crane gantries that stand inside the hull's beam, a sail aft with a plane a
+side and two stacks abaft it, ballast tanks under the turn of the hull, and
+four shrouded screws abreast under the stern in a heavy skeg, two rudders
+abaft them. Nothing stands ahead of the bow or off the stern, and the flank
+ahead of the galleries and abaft them carries plate and nothing else. Dim:
+lit along the hold-door seams, the top seam of each door lying along its
+gallery's roof where it shows from above, and at the sail's ports, with one
+mark at the bow; floodlit when the doors open.
 ```
 
 ```text
