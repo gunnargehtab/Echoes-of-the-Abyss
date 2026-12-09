@@ -1454,29 +1454,39 @@ export function derrickRig(root, { grey, rust, amber, black, flood }, opts) {
  * station `[x, z]`, lying on the facet they land on, each `[[l, t, w],
  * old]` and narrower than the one under it, older plate between newer
  * (`spare_plate_0..n`). On a pressure hull's shoulder the stack leans with
- * the shoulder and every plate's downhill edge lies on the first one's, so
- * `stops` stands a post of older plate at each of
- * `stops.at`, `[x, z]` under the stack's downhill edge, `stops.size` and
- * `stops.sink` into the plate (`rack_stop_0..n`). Until #2030 the stack
- * stood level on an open deck, each plate at a height the script gave.
+ * the shoulder and every plate is slid downhill until its downhill end
+ * lies in the plane of the first one's, square to the facet, so the stack
+ * steps on its uphill side only. `stops` stands a post of older plate
+ * against that plane at each station of `stops.x`: `stops.size`, square to
+ * the facet as the plates are, `stops.sink` into the hull's plate, and its
+ * uphill face `stops.lean` inside the plates' ends, so every plate in the
+ * stack rests on every post by the same amount (`rack_stop_0..n`). The
+ * posts are placed off the stack and not by a `z` the script gives: #2030's
+ * first pass gave one, slid the plates uphill and stood the posts upright,
+ * and two plates of three stood off the stops. Until #2030 the stack stood
+ * level on an open deck, each plate at a height the script gave.
  */
 export function spareRack(root, { grey, rust }, { on, x, z, plates, stops }) {
   const { at, rot, normal } = seat(root, on, [x, 0, z], { drop: true });
-  // Up the facet, across the keel: the way a narrower plate is shifted so
-  // that every plate's downhill edge lies on the first one's.
-  const hill = [0, -normal[2], normal[1]].map((v) => (normal[2] > 0 ? -v : v));
+  // Down the facet, across the keel: the way a narrower plate is slid so
+  // that its downhill end lies in the plane of the first one's.
+  const down = [0, normal[2], -normal[1]].map((v) => (normal[2] > 0 ? -v : v));
   const [, , w0] = plates[0][0];
   let off = 0;
   plates.forEach(([[l, t, w], old], i) => {
-    const c = at.map((v, k) => v + normal[k] * (off + t / 2) + (hill[k] * (w0 - w)) / 2);
+    const c = at.map((v, k) => v + normal[k] * (off + t / 2) + (down[k] * (w0 - w)) / 2);
     add(root, `spare_plate_${i}`, box(l, t, w), old ? rust : grey, c, rot);
     off += t;
   });
   if (!stops) return;
+  // One facet carries the stack, so a post is the stack's own seat moved
+  // along the keel, down the facet to the plates' ends and out of the plate.
+  const [, h, d] = stops.size;
   const post = box(...stops.size);
-  stops.at.forEach(([sx, sz], i) => {
-    const { at: foot } = seat(root, on, [sx, 0, sz], { drop: true });
-    add(root, `rack_stop_${i}`, post, rust, [sx, foot[1] + stops.size[1] / 2 - stops.sink, sz]);
+  const run = w0 / 2 + d / 2 - stops.lean;
+  stops.x.forEach((sx, i) => {
+    const c = at.map((v, k) => v + down[k] * run + normal[k] * (h / 2 - stops.sink));
+    add(root, `rack_stop_${i}`, post, rust, [sx, c[1], c[2]], rot);
   });
 }
 

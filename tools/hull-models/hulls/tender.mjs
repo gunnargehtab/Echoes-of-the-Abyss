@@ -83,16 +83,25 @@
  * - **The stores**, along the port shoulder. `spare_plate_0..2`
  *   (`spareRack`): three plates 9 m long and 0.6 m thick, 5.6, 4.6 and
  *   3.6 m wide, grey, oxide, grey, lying on the shoulder from x = +19.5 to
- *   +28.5, their downhill edges in one line against two oxide stops.
- *   `gas_bottle_0..3` (`gasBottles`): four hazard bottles 1.6 m across
+ *   +28.5, their downhill ends in one plane square to the shoulder, 7.8 m
+ *   down it from the crown's edge, so the stack steps 1 m a plate on its
+ *   uphill side only. `rack_stop_0` and `_1`: two oxide posts 0.8 m
+ *   square at x = +21 and +27, square to the shoulder as the plates are,
+ *   2 m out of it and 0.2 m over the stack; every plate's end is let 0.1 m
+ *   into both. `gas_bottle_0..3` (`gasBottles`): four hazard bottles 1.6 m across
  *   and 4.2 m tall on `gas_rack`, an oxide block 9.4 m by 2.6 m levelled
  *   on the shoulder beside the trunk. `pump_house`: a grey box 6 m by
- *   5.6 m let into the shoulder from x = −18 to −12, its roof 1 m over the
- *   hull's crown, and `pump_riser`, 5 m of oxide pipe out of the roof.
- *   `pipe_run_0`, 51 m of oxide pipe from inside the house to x = +36,
- *   14.9 m off the keel, and `pipe_run_1`, 33 m, 13.5 m off it, ending in
- *   `pipe_manifold`, a grey block at x = +18. Both runs pass through the
- *   frames they cross, and the first passes 0.2 m outboard of the stops.
+ *   5.6 m let into the shoulder's outboard edge from x = −18 to −12, its
+ *   outboard wall 0.05 m inside the flank and its roof 1 m over the hull's
+ *   crown, and `pump_riser`, 5 m of oxide pipe out of the roof.
+ *   `pipe_run_0`, 51 m of oxide pipe 14.9 m off the keel, and
+ *   `pipe_run_1`, 33 m, 13.5 m off it: both start 3 m inside the house and
+ *   leave through its forward face, the first 0.12 m inside the outboard
+ *   wall, which leaves 48 m of it showing to x = +36 and 30 m of the
+ *   second to `pipe_manifold`, a grey block at x = +18. Both runs pass
+ *   through the frames they cross. The first passes 0.36 m clear of the
+ *   stops, down the shoulder from them, and their heads lean 0.37 m over
+ *   it in plan.
  * - **The sail** (`sail`): 8.5 m long and 4.6 m wide from x = +7 to +15.5,
  *   its grey wall 8.2 m from a foot let 0.2 m into the crown, its two
  *   fore corners chamfered 1.3 m, under a black cap 0.25 m proud; a plane
@@ -177,9 +186,10 @@
  * - **Four frames.** The block names none. One stands near each end of
  *   the parallel body and one off each end of the stage.
  * - **The stores are seated on the shoulder's slope.** The plates lean
- *   with it against stops; the bottles stand on a levelled rack; the
- *   pump house is let into it. The block's "rack" is the stack and its
- *   stops.
+ *   with it against two stops that stand square to it, so one face takes
+ *   all three ends; the bottles stand on a levelled rack; the pump house
+ *   is let into its outboard edge, over the after ends of both pipe runs.
+ *   The block's "rack" is the stack and its stops.
  * - **Two pipe runs, both to port.** The starboard shoulder is the
  *   derricks'.
  * - **The ports stand on the trunk's walls, not its shoulders**, where a
@@ -388,9 +398,9 @@ bathyarch.stackBand(root, amber, { name: 'stack_b_band', at: [STACK.x, TRUNK_TOP
 // "Spare-plate racks, gas bottles, a pump house and pipe runs along the
 // port shoulder": from the bow, three spare plates lashed on the shoulder
 // against two stops, opposite the stage; four bottles on a levelled rack
-// beside the trunk; the pump house let into the shoulder aft, its riser;
-// and two pipe runs out of the house's forward face along the shoulder's
-// outboard edge, the inboard one ending in a manifold short of the plates.
+// beside the trunk; the pump house let into the shoulder's outboard edge
+// aft, its riser; and two pipe runs out of the house's forward face along
+// that edge, the inboard one ending in a manifold short of the plates.
 bathyarch.spareRack(root, { grey, rust }, {
   on: 'pressure_hull',
   x: 24,
@@ -400,7 +410,7 @@ bathyarch.spareRack(root, { grey, rust }, {
     [[9, 0.6, 4.6], true],
     [[9, 0.6, 3.6], false],
   ],
-  stops: { at: [[21, -13.8], [27, -13.8]], size: [0.8, 2.6, 0.8], sink: 0.6 },
+  stops: { x: [21, 27], size: [0.8, 2.6, 0.8], sink: 0.6, lean: 0.1 },
 });
 const BOTTLES = { x: 0, z: -9.6, count: 4, pitch: 2.2, r: 0.8, h: 4.2 };
 const RACK_TOP = 6.5;
@@ -410,7 +420,12 @@ bathyarch.gasBottles(root, amber, {
   rack: { mat: rust, size: [9.4, 1.6, 2.6], y: RACK_TOP - 0.8 },
   cut,
 });
-const PUMP = { x: -15, z: -11.8, size: [6, 4.6, 5.6], top: 8.0 };
+// The house stands over the after ends of both runs. Its outboard wall is
+// 0.05 m inside the flank, which is as far out as a wall goes without lying
+// in the flank's own plane, and the outboard run is then 0.12 m inside it.
+// Its foot is 0.05 m under the chine: a foot at the shoulder's height under
+// the inboard wall would hang over the shoulder at the outboard one.
+const PUMP = { x: -15, z: -12.65, size: [6, 4.9, 5.6], top: 8.0 };
 bathyarch.pumpHouse(root, { grey, rust }, {
   house: { at: [PUMP.x, PUMP.top - PUMP.size[1] / 2, PUMP.z], size: PUMP.size },
   riser: { at: [PUMP.x - 1, PUMP.top + 2.3, PUMP.z + 1], r: 0.7, h: 5 },
@@ -418,13 +433,24 @@ bathyarch.pumpHouse(root, { grey, rust }, {
 });
 const PIPE = { r: 0.45, sink: 0.1 };
 const pipeAt = (x, z) => seat(root, 'pressure_hull', [x, 0, z], { stand: PIPE.r - PIPE.sink, drop: true }).at;
-bathyarch.keelPipes(root, rust, {
-  pipes: [
-    ['pipe_run_0', PIPE.r, 51, pipeAt(10.5, -14.75)],
-    ['pipe_run_1', PIPE.r, 33, pipeAt(1.5, -13.4)],
-  ],
-  cut,
-});
+const PIPES = [
+  ['pipe_run_0', PIPE.r, 51, pipeAt(10.5, -14.75)],
+  ['pipe_run_1', PIPE.r, 33, pipeAt(1.5, -13.4)],
+];
+// A run is the house's: its after end is inside the house and its whole
+// section inside the forward face, or it lies along a wall and the pump
+// feeds nothing. `seat` moves a run off its station along the shoulder's
+// normal, so the test is on where the run landed.
+for (const [name, r, length, [x, y, z]] of PIPES) {
+  const end = x - length / 2;
+  const inside =
+    Math.abs(end - PUMP.x) < PUMP.size[0] / 2 &&
+    Math.abs(z - PUMP.z) + r < PUMP.size[2] / 2 &&
+    y - r > PUMP.top - PUMP.size[1] &&
+    y + r < PUMP.top;
+  if (!inside) throw new Error(`tender: ${name} does not leave the pump house through its forward face`);
+}
+bathyarch.keelPipes(root, rust, { pipes: PIPES, cut });
 bathyarch.deckPlates(root, { grey }, {
   on: 'pressure_hull',
   t: 1.3,
