@@ -1179,8 +1179,9 @@ Cruiser on 9 December, which leaves none:
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
 met by proportion as well, where a navy's three are drawn to different beams for their
-length: the Commune's three are, and of the Knights' only the Light Scout is, as the
-paragraph below records. Each redraw names its feature in the hull script's header, as the
+length: the Commune's three are, and so are the Directorate's, at 0.17, 0.18 and 0.21 of the
+length as built. The Consortium's Cruiser is broader for its length than its other two, and
+of the Knights' only the Light Scout differs, as the paragraph below records. Each redraw names its feature in the hull script's header, as the
 Commune's three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
 of the three, not by the navy: the Dredge carries a claw, the Verger a comb on its port
 antenna, the Antiphon a ring and the Gantry two screw shrouds. Rule 3's 0.85 between kinds

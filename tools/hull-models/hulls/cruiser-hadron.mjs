@@ -116,8 +116,9 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs cruiser-hadron` read the
  * baked map on 8 December 2026: mirror 0.99; fill 0.35; one waist of
  * 30 %, the hull between its shoulder and the ring; no forked reach;
- * nearest plan the Corvette, its nearest kin and its nearest size class,
- * then the Light Scout. The same command reads the nearest plan live.
+ * nearest plan the Corvette, its nearest kin and its nearest size class.
+ * The same command reads those three live, and nothing reads a ranking
+ * past them.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
