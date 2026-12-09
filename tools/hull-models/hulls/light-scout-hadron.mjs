@@ -91,7 +91,8 @@
  *   tips of the Lance's guard blades** when the two are drawn to one
  *   length: the bar's reach 0.225 of the length off the keel, just past
  *   the guard blades'. The Lance's nearest plan was this hull, with the
- *   Directorate's Light Scout close behind it. A slimmer blade with the
+ *   Directorate's Light Scout close behind it as that hull was drawn
+ *   until #2075. A slimmer blade with the
  *   bar at x = −10 read far further from the Lance and left the
  *   Lance nearest another navy's. So the shoulder is 2 m abaft amidships
  *   at 6.4 m, the stern 3.8 m, and the bar as far forward as "abaft

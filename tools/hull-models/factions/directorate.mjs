@@ -3579,24 +3579,26 @@ export function primaryQuill(root, { skins, light }, opts) {
 
 /* --------------------------------------------------------------------------
  * Shared kinds. The Light Scout is the first of the six kinds every navy
- * models (#588, off #540 Phase 3), and the Directorate's is a carapace of
- * boxes rather than orbs: five butted plates each with a red trailing lip, a
- * squared wedge for a rostrum, two eyes of different sizes, two antennae
- * raked back off their sockets, two folded limbs, two dorsal ridges, a keel,
- * two tail plates, a four-bladed telson and its spike, and three photophore
- * domes that are its whole resting light — nothing on it mirrored. The
- * builders take the approved export's own numbers (kit.mjs `drawn`);
- * hulls/light-scout-pelagia.mjs states the scale decision the shared kinds
- * follow.
+ * models (#588, off #540 Phase 3), and until #2075 rebuilt it on the
+ * tergite vocabulary the Directorate's was a carapace of boxes rather than
+ * orbs: five butted plates each with a red trailing lip, a squared wedge
+ * for a rostrum, two eyes of different sizes, two antennae raked back off
+ * their sockets, two folded limbs, two dorsal ridges, a keel, two tail
+ * plates, a four-bladed telson and its spike, and three photophore domes
+ * that were its whole resting light — nothing on it mirrored. The builders
+ * here were written for that hull and stay for the Cruiser, which still
+ * uses them. They take the approved export's own numbers (kit.mjs
+ * `drawn`); hulls/light-scout-pelagia.mjs states the scale decision the
+ * shared kinds follow.
  * ------------------------------------------------------------------------ */
 
 /**
- * Plate segments: the scout's carapace, boxes butted along the keel, each
- * in its own `skin` and each trailed by a red lip — a thin box `lip.ratio`
+ * Plate segments: the scout's carapace until #2075, boxes butted along the
+ * keel, each in its own `skin` and each trailed by a red lip — a thin box `lip.ratio`
  * of the plate's width and height, `lip.thickness` thick, set `lip.inset`
  * inside the plate's forward face and `lip.lift` above its axis, leaned
  * with the plate it belongs to. One-based and interleaved, seg_1,
- * seg_1_edge, seg_2 …, as the export numbers them; `tergites` above is the
+ * seg_1_edge, seg_2 …, as the scout's export numbered them; `tergites` above is the
  * Dredge's orb series and this is not it.
  *
  * The same series is every plated back on the shared kinds (#649), under
@@ -3609,8 +3611,9 @@ export function primaryQuill(root, { skins, light }, opts) {
  * Cruiser's `plate_rim_0..7`. Those two carry the rim the other way: not a
  * fraction of the plate's height but a fixed `lip.height` (1 and 1.1),
  * seated `lip.seat` above the plate's *bottom* face rather than `lip.lift`
- * above its axis — a rim along the plate's lower edge where the scout's lip,
- * and the Corvette's until #2026, is a trailing face. Both rules are the files' own.
+ * above its axis — a rim along the plate's lower edge where the scout's lip
+ * until #2075, and the Corvette's until #2026, was a trailing face. Both
+ * rules are the files' own.
  */
 export function plateSegments(root, lipMat, { name = 'seg', first = 1, lip, segments }) {
   segments.forEach(({ skin, size, ...placement }, i) => {

@@ -1120,6 +1120,17 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   length, twice the law's least. The skirmisher carries the pair that strikes. The command
   hull, which hears for the fleet at HYD 65 ([units.md](units.md)), carries the Cruiser
   block's "prominent sensor arrays and fixed hydrophone masts" as its combs.
+  The owner set four readings of the Light Scout on 9 December 2026
+  ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)). Its accent is
+  the long port whip, `antenna_p`: as built its point is 3 m ahead of the starboard's, 15.28 m
+  and 12.28 m of reach. "Sleek" in the Light Scout block is read against the Corvette's share
+  of beam, not as a slim body. The hull is 10.28 m in beam as built, 0.17 of its length, since
+  a body 8.2 m across kept it in band but thinned the lead that keeps its nearest plan in its
+  own navy. It carries a long head plate and four plates behind it, and three limb pairs swept
+  forward: four pairs put the aft waist on the band's 35 % ceiling, and limbs swept aft read
+  as the Commune's trailing parts. "Nearly black, navigation marks only" is read as the glow
+  band: three lamp domes are the only light, and the plates keep the navy's livery, violet
+  and trench chitin by turns with red lips.
 - **The Knights' instrument says what the hull does with sound.** A bar is a baseline, two
   hydrophones a known distance apart, and the scout listens across it. A fork brackets the
   bearing a strike hull fires down. A ring has no bearing: the command hull is loud all round.
@@ -1137,13 +1148,14 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
 The four blocks were recorded before the redraws that owe them
 ([#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032)). On 8 December
 2026, with the Knights' three and the Consortium's three drawn, two of the twelve features
-were not yet in a model:
+were not yet in a model. The Directorate's Light Scout was drawn later that day, which
+leaves one:
 
 | Navy | Drawn | Owed |
 | --- | --- | --- |
 | Consortium | all three, by [#2029](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2029): the head stands 4.5 m ahead of the hull on a 2.4 m boom, each sponson 4.95 m clear of the flank and each tunnel 4.4 m | none |
 | Commune | all three, by [#2028](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2028) | none |
-| Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026) | the Light Scout and the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
+| Directorate | the Corvette, by [#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026), and the Light Scout, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075): its whips reach 15.28 m and 12.28 m ahead of the head on 60 m | the Cruiser, by [#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075) |
 | Knights | all three, by [#2032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2032): the bar is 4.40 m across where it crosses the blade, each tine 4.60 m at its root and the ring's band 4.44 m | none |
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
