@@ -1780,29 +1780,40 @@ the same tool that opens kelp, turned on plate at 320 m, on a hull that must
 stand still at a wall for half a minute while a Bulwark keeps the line off it
 (SIG 40 idle, 55 cruise, 75 cutting; cutters that do 100 to a structure and
 9 to a hull every two seconds at 320 m, so a Corvette out-trades it four to
-one; 900 hull; 32 m/s; 380 nodules). A riveted box hull — the Tender's
-workshop turned outward — with three cutter ladders run out ahead of the bow
-from a boxed gantry frame, one on the keel and one either side: each a
-lattice boom with a hooded burner head at its end and gas lines strapped
-along it back to the manifold, so the plan is a box with three prongs at the
-bow and the prongs are the count. Behind the frame the manifold house — the
-workshop itself, its forward face to the bow with the manifold header lying
-across it under the ladders' heels and a valve wheel to each — and behind
-that the gas plant, two ranks of banded gas cylinders in racks on the deck
-with lamp housings on the rack rails, a pump house and pipe runs between
-them; a bridge citadel aft; ballast blisters low on the hull; two prop
-tunnels in a square stern; plate patchworked older-under-newer. The flanks
-are bare — no casings, no tubes, no turret — because everything this hull
-does, it does ahead of itself at arm's length, and a burner head is a nozzle
-under a hood, not a muzzle. The model is the hull with its ladders run out,
-which is the state it is built for; under way they stow raised against the
-frame. Sustained amber glow from the gas plant's lamps — the lamp housings
-on the rack rails and the manifold house's skylight, its ports beside them
-— then the bridge ports and the stern vents, at rest and under way alike;
-cutting, burning bright — the three burner heads the brightest thing on the
-hull, the bow floodlit from the frame, the ladders and the manifold lit
-along their length, visible machinery light: a siege you can hear being
-prepared.
+one; 900 hull; 32 m/s; 380 nodules). One riveted box pressure hull, a fifth
+as broad as it is long, its chines chamfered, the stern drawn in a quarter of
+the beam, the bow cut square four fifths of the way along the length to carry
+the cutter gantry. Outside it, the gas plant, because gas under pressure is
+not kept in a hull with people: a gas bank bolted to each bow quarter, a
+riveted rack a fifth of the whole length standing the height of the flank,
+from the lower turn of the hull to the upper, at least 4 m clear of the
+pressure hull, square at both ends, on knees off the hull's lower shoulder,
+twelve banded gas flasks lying athwartships in it in two tiers of six with
+their dished heads at its outboard face, lamp housings along its top rail
+and a hazard band standing proud across its forward face — so the plan is a
+hammer with three prongs out of its face: the prongs are the count and the
+head is the plant. Across the crown between the banks the manifold header, a
+feed pipe in from each bank and a valve wheel to each ladder; ahead of it on
+the bow the cutter gantry, a boxed frame no wider than the hull; and run out
+through it ahead of the bow face, a fifth of the whole length, the three
+cutter ladders, one on the keel and one either side, all three inside the
+hull's own beam: each a lattice boom with a hooded burner head at its end
+and gas lines strapped along it back to the manifold. Abaft the banks a low
+pump casing on the crown with pipe runs forward to the header, a sail aft
+with a plane a side, ballast tanks under the turn of the hull inside its
+plan, and two shrouded screws abreast under the stern abaft a skeg, a rudder
+abaft each, inside the hull's length; plate patchworked older-under-newer.
+Abaft the banks the flanks carry plate and nothing else — no casing, no
+tube, no turret — and nothing stands off the stern; a burner head is a
+nozzle under a hood, not a muzzle. The model is the hull with its ladders
+run out, the state it is built for; under way they stow raised against the
+gantry. Sustained amber glow at rest and under way alike — the lamp housings
+along both banks' top rails, the light the chart reads, with the sail's
+ports boxed out of its walls and two raised vent gratings on the stern's
+lip, and one mark at the bow; cutting, burning bright — the three burner
+heads the brightest thing on the hull, the bow floodlit from the gantry, the
+ladders and the manifold lit along their length, visible machinery light: a
+siege you can hear being prepared.
 ```
 
 ```text

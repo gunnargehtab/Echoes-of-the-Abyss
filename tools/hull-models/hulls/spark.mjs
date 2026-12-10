@@ -13,16 +13,18 @@
  * rail down each side, a skid under each rail that sits the Gantry's ways,
  * a post at each corner with a hazard cap and a lifting eye on its head for
  * the gantry's lifting beam — so the plan is a rectangle round a cylinder,
- * and the rectangle is the berth's; a square wedge of a nose bolted to the
- * frame, a bumper plate across its tip with the hazard band on it; one
- * short thick gun on an open ring on the cell's crown forward, no shield; a
- * riveted drive box aft with the exhaust louvres laid on its roof and an
- * open four-bladed screw behind it, no shroud and no cowl. No dive planes
- * and no ballast, because nothing on it changes depth; no bridge, no hatch,
- * no port, because nobody rides it. Sustained glow from the exhaust
- * louvres, the brightest thing on it, and one mark on the nose; burning
- * bright under way on the same lamps; the muzzle flares for the instant of
- * a shot." (docs/asset-prompts-3d.md, UNIT — Spark)
+ * and the rectangle is the berth's; nothing on it stands 4 m clear of the
+ * cell, because the frame is as wide as the berth it sits and no wider; a
+ * square wedge of a nose bolted to the frame, a bumper plate across its tip
+ * with the hazard band on it; one short thick gun on an open ring on the
+ * cell's crown forward, no shield; a riveted drive box aft with the exhaust
+ * louvres laid on its roof and an open four-bladed screw behind it, no
+ * shroud and no cowl. No dive planes and no ballast, because nothing on it
+ * changes depth; no bridge, no hatch, no port, because nobody rides it.
+ * Sustained glow from the exhaust louvres, the brightest thing on it, and
+ * one mark on the nose; burning bright under way on the same lamps; the
+ * muzzle flares for the instant of a shot." (docs/asset-prompts-3d.md,
+ * UNIT — Spark)
  *
  * Built to that block and not ported from a binary (docs/models-plan.md
  * §3.1). Metre-true at 20 with no root scale: the bumper band is the bow at
@@ -42,10 +44,10 @@
  *
  * What the script decided that the block does not say:
  *
- * - **The cell is the Caisson's plant.** `plantCylinder` at a craft's
- *   scale: a sixteen-facet drum 7.6 m long and 4.2 across on the axis,
+ * - **The cell is the Caisson's plant until #2030.** `plantCylinder` at a
+ *   craft's scale: a sixteen-facet drum 7.6 m long and 4.2 across on the axis,
  *   three bands, a dished head each end, two saddles across the frame
- *   under it. Hull black under grey bands, as the Caisson's is and for its
+ *   under it. Hull black under grey bands, as the Caisson's was and for its
  *   reason: from above, a banded dark drum between two grey rails is the
  *   cylinder-in-a-rectangle the block asks for, and a grey drum would be
  *   the rails' colour.
@@ -135,7 +137,7 @@ const root = new THREE.Group();
 root.name = 'consortium_spark';
 
 // The cell: a banded pressure cylinder lying fore-and-aft on the axis, the
-// Caisson's plant at a craft's scale — the drum, three bands, a dished head
+// Caisson's plant until #2030 at a craft's scale — the drum, three bands, a dished head
 // each end, two saddles under it across the frame.
 bathyarch.plantCylinder(root, { black, grey, rust }, {
   at: [0.4, 0, 0], r: 2.1, length: 7.6,

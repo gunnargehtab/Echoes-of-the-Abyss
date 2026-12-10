@@ -367,20 +367,25 @@ the Blight's, and §3.2 says which one the model lights.
 | Lure | Directorate | 100 m | 14 | fan spread, plectrum raised | `lure-directorate.glb` |
 | Tocsin | Knights | 105 m | 9.9 | braced, blades locked | `tocsin-hadron.glb` |
 
-- **Furnace.** `boxHull` with the `workshop` the Tender first carried turned outward — the manifold house
-  abaft the frame, its forward face to the bow — then `gasRacks` (new: two ranks of banded
-  `gasBottles`, which took a rank tag and a band, each rank in a sill with a post at each
-  end, a rail across them and the plant's lamp housings on the rail), `pumpHouse` and
-  `pipeRuns` between the ranks, a `citadel` aft, `ballastBlisters`, two `propTunnel`s
-  notched into the stern; the flanks bare. New: `cutterGantry`, the boxed frame at the bow
-  with a guide sill at each station, a keeper over every ladder and the bow floods on the
-  forward beam; `cutterLadders`, the three lattice booms run out through it — four chords,
-  the kit's `strut` as lacing on each side face and across the top, a strip along the top,
-  a hood of top plate and two cheeks over a nozzle at each tip, two gas lines strapped
-  along each with feed drops at the heel — one on the keel and one either side, each drawn
-  at its own z; `gasManifold`, the header across the house's forward face with a valve
-  wheel to each ladder. Resting lamps: the bridge ports, the gas plant's lamps (the rack
-  housings, the house's ports and skylight), the stern vents. The burner nozzles, the bow
+- **Furnace.** From `bathyarch`, as #2030 redrew it a submarine: `chinedHull`, a box
+  pressure hull a fifth as broad as it is long, its bow cut square four fifths of the way
+  along the length. The gas plant is outside it: `gasBanks`, new, a rack on each bow
+  quarter standing the height of the flank and 5 m off it, an end plate at each end, twelve
+  banded flasks lying athwartships in two tiers of six with their dished heads outboard,
+  the plant's lamp housings on the outboard top rail and a hazard band proud of the forward
+  end plate, on `deckKnees` off the lower shoulder. `gasManifold` is the header across the
+  crown between the banks, on two posts, with a feed pipe from each end down to its bank
+  and a valve wheel to each ladder. `cutterGantry`, the boxed frame on the bow, its legs on
+  the shoulders inside the banks, with a guide sill at each station, a keeper over every
+  ladder and the bow floods on the forward beam; `cutterLadders`, the three lattice booms
+  run out through it — four chords, the kit's `strut` as lacing on each side face and
+  across the top, a strip along the top, a hood of top plate and two cheeks over a nozzle
+  at each tip, two gas lines strapped along each with feed drops onto the header at the
+  heel — one on the keel and one either side, each drawn at its own z and all three inside
+  the hull's beam. Abaft the banks a pump `casing` with a `riser` and two pipe runs forward
+  to the header (`keelPipes`), a `sail`, a ballast tank under each bilge (`keelTanks`) and
+  `skegScrews`; the flanks carry plate and nothing else. Resting lamps: the banks' rail
+  housings, the sail's ports, the stern vents, the bow lamp. The burner nozzles, the bow
   floods, the ladder strips and the manifold strip light only cutting and are clad in
   `amber_lamp_unlit` (§3.2 rule 2).
 - **Blight.** `podBody` with `growthRings`, widest a little forward of amidships and never

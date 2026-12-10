@@ -2068,9 +2068,10 @@ export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
  * frame_cross_a/f · frame_sill_a/f · ladder_keeper_a_<tag>.. ·
  * ladder_keeper_f_<tag>.. · frame_brace_s/p · bow_flood_s/p`). Legs are
  * numbered starboard aft, starboard forward, port aft, port forward, as the
- * Derrick's are. `deck` is the legs' foot and `foot` a block on it: on a
- * pressure hull a script sets `deck` inside the shoulder under the legs, so
- * each foot is a step let into the plate and no leg ends in the water.
+ * Derrick's are. `deck` is the legs' foot and `foot` a block on it,
+ * `foot.size` square or `[along, across]`: on a pressure hull a script sets
+ * `deck` inside the shoulder under the legs, so each foot is a step let into
+ * the plate and no leg ends in the water.
  */
 export function cutterGantry(root, { grey, rust, unlit }, opts) {
   const { fwd, aft, z, deck, top, leg, foot, beam, sill, keepers, brace, floods } = opts;
@@ -2078,6 +2079,7 @@ export function cutterGantry(root, { grey, rust, unlit }, opts) {
     [aft, 'a'],
     [fwd, 'f'],
   ];
+  const [footL, footW] = Array.isArray(foot.size) ? foot.size : [foot.size, foot.size];
   [
     [aft, z],
     [fwd, z],
@@ -2085,7 +2087,7 @@ export function cutterGantry(root, { grey, rust, unlit }, opts) {
     [fwd, -z],
   ].forEach(([x, lz], i) => {
     add(root, `frame_leg_${i}`, box(leg.t, top - deck, leg.t), grey, [x, (top + deck) / 2, lz]);
-    add(root, `frame_foot_${i}`, box(foot.size, foot.h, foot.size), rust, [x, deck + foot.h / 2, lz]);
+    add(root, `frame_foot_${i}`, box(footL, foot.h, footW), rust, [x, deck + foot.h / 2, lz]);
   });
   bothSides((side, sgn) =>
     add(root, `frame_beam_${side}`, box(fwd - aft + beam.t, beam.t, beam.t), grey, [
@@ -2117,12 +2119,11 @@ export function cutterGantry(root, { grey, rust, unlit }, opts) {
 }
 
 /**
- * The cutter ladders run out ahead of the bow — "three cutter ladders run
- * out ahead of the bow from a boxed gantry frame, one on the keel and one
- * either side: each a lattice boom with a hooded burner head at its end
- * and gas lines strapped along it back to the manifold, so the plan is a
- * box with three prongs at the bow and the prongs are the count" (UNIT —
- * Furnace). Each ladder is `[tag, z]`, written whole in the order given —
+ * The cutter ladders run out ahead of the bow — "run out through it ahead
+ * of the bow face, a fifth of the whole length, the three cutter ladders,
+ * one on the keel and one either side, all three inside the hull's own
+ * beam: each a lattice boom with a hooded burner head at its end and gas
+ * lines strapped along it back to the manifold" (UNIT — Furnace). Each ladder is `[tag, z]`, written whole in the order given —
  * starboard, keel, port — and the three are not a mirrored pair with one
  * between: the keel ladder is the count's middle term and is placed at its
  * own z like the others. A ladder is four chord rails along X; the lacing,
@@ -2231,7 +2232,9 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
  * crown at the feed drops' height, a valve on it under each ladder — a hub
  * standing forward off the header and the wheel on it facing the bow — and
  * the sight strip along its top in the unlit finish, lit only cutting with
- * the ladders (§3.2 rule 2). Two things carry it and say where the gas
+ * the ladders (§3.2 rule 2). A wheel is a ring, and a ring round a hub
+ * touches nothing, so each has one spoke, a bar up its diameter through the
+ * hub's end. Two things carry the header and say where the gas
  * comes from. `posts`, `{ on, r, z, sink }`: a post a side under the header
  * at `z`, from `sink` inside the plate of `on` straight under it up to the
  * header's axis, so its length is the hull's to decide. `feeds`,
@@ -2239,8 +2242,8 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
  * down and out to `to` (`[x, y, z]`, starboard's; port's is its mirror), a
  * point a script sets inside the gas bank's own rack, so the header starts
  * on a bank at each end (`manifold_header · manifold_post_s/p ·
- * valve_hub_<tag> · valve_wheel_<tag> .. · manifold_strip ·
- * manifold_feed_s/p`). Until #2030 the header lay across a deckhouse's
+ * valve_hub_<tag> · valve_wheel_<tag> · valve_spoke_<tag> .. ·
+ * manifold_strip · manifold_feed_s/p`). Until #2030 the header lay across a deckhouse's
  * face on two posts of a given height.
  */
 export function gasManifold(root, { rust, grey, unlit }, opts) {
@@ -2275,6 +2278,8 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
       [valves.wheel.x, hy, z],
       [0, Math.PI / 2, 0]
     );
+    // A ring round a hub meets nothing: the spoke is what the hub turns.
+    add(root, `valve_spoke_${tag}`, box(valves.wheel.t, 2 * valves.wheel.R, valves.wheel.t), grey, [valves.wheel.x, hy, z]);
   }
   add(root, 'manifold_strip', box(...strip.size), unlit, strip.at);
   if (feeds.sink <= 0) throw new Error('gasManifold: a feed has to start inside the header');
@@ -2291,9 +2296,10 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
 
 /**
  * The gas banks: "a gas bank bolted to each bow quarter, a riveted rack …
- * at least 4 m clear of the pressure hull, square at both ends, … banded gas
- * flasks lying athwartships in it with their dished heads at its outboard
- * face" (docs/asset-prompts-3d.md, UNIT — Furnace). The job's part that
+ * at least 4 m clear of the pressure hull, square at both ends, … twelve
+ * banded gas flasks lying athwartships in it in two tiers of six with their
+ * dished heads at its outboard face" (docs/asset-prompts-3d.md, UNIT —
+ * Furnace). The job's part that
  * stands clear of the pressure hull, and it is pressure vessels in a rack,
  * not a slab: `flankSlabs` draws the Freighter's galleries and the Gantry's
  * shops as one closed body a side, and this draws a frame with the flasks
