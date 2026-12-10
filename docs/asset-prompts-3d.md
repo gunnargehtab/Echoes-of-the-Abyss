@@ -1632,9 +1632,12 @@ and the after blade, the housing the widest at 12.1 m, with the dome sunk in a w
 its pole 0.5 m over the well's coaming. The array is two straight hydrophone bars across the
 keel, each drawn to a point at both ends: the fore one 3.2 m across and 24 m from point to
 point, 13 m ahead of amidships, and the after one 4 m across and 34 m, 9.5 m abaft. Four
-hydrophone spikes are planted point-down, one under each end of each bar, 2.8 m under the
-housing's belly, with a photophore on the bar's ridge over each: four lamps in two mirrored
-pairs. It builds no limb rank, no fork, no great ear and no waists
+hydrophone spikes are planted point-down, one under each bar 4 m in from each of its points,
+2.8 m under the housing's belly, with a photophore on the bar's ridge over each: four lamps
+in two mirrored pairs. Two bars at two stations with the housing between them, alloy to their
+points and the crystal planted under them, tell it from the Light Scout's one bar with a
+crystal on each end. It builds no limb rank, no fork, no great ear and no waist between its
+plates: the water between each bar and the housing is the only narrowing in its plan
 (`tools/hull-models/hulls/acolyte-hadron.mjs`).
 
 ```text

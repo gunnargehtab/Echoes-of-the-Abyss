@@ -3596,7 +3596,12 @@ export function domeHousing(root, { alloy, shadow }, opts) {
  *
  * `mark` is the lamp, one over each hydrophone: a `light` box `mark.size`
  * `[along, tall, across]` astride the bar's ridge `mark.z` off the keel,
- * its top `mark.proud` of the ridge. Left out for a bar that is dark.
+ * its top `mark.proud` of the ridge. Left out for a bar that is dark. The
+ * bar's skin falls `height / chord` for every metre off the ridge, so with
+ * `tall − proud` at least `height · along / (2 · chord)` the box's lower
+ * corners are under the skin, and with `mark.z + across / 2` inside `half`
+ * it is on the full chord. A mark that fails either throws, as a
+ * hydrophone does (#2031: a floating lamp is found here, not on a sheet).
  *
  * What tells these from the Light Scout's bar is the count, the ends and
  * the hydrophones: two bars at two stations where the scout carries one,
@@ -3614,6 +3619,11 @@ export function plantedBars(root, { alloy, crystal: stone, light }, { bars, y = 
     const scale = [1, height / chord, 1];
     if (spike.r >= r || spike.z + spike.r > half)
       throw new Error(`hydrophone_${tag}: its base stands out of the bar`);
+    if (mark) {
+      const [along, tall, across] = mark.size;
+      if (mark.z + across / 2 > half || tall - mark.proud < (height * along) / (2 * chord))
+        throw new Error(`bar_mark_${tag}: it stands off the bar`);
+    }
     prism(root, alloy, {
       name: `hydrophone_bar_${tag}`,
       fore: r,

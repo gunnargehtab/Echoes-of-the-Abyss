@@ -167,7 +167,7 @@
  *   spike planted point-down" is kept: four of them, one under each end of
  *   each bar. So the model is still shown down and planted, on four points
  *   where the block plants eight.
- * - **No tergites and no waists.** The block's three plates, "the middle
+ * - **Three bodies and no waists.** The block's three plates, "the middle
  *   one the widest", are the fore blade, the housing and the after blade:
  *   three bodies on one keel, the middle one the widest. A waist between
  *   plates is the Directorate's rule and none is drawn.
