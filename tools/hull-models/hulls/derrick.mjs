@@ -178,9 +178,10 @@
  *   runs 1 m into the block, 2.9 m under the block's top. Three blades
  *   pass through it, each a diameter 5.2 m long; the upright one's tip is
  *   0.3 m under the keel flat, and the builder refuses a blade that
- *   reaches it. `rudder_0` and `rudder_1`, two grey plates 2.6 m long,
- *   hang from the stern's underside 1.8 m abaft the rings and end at the
- *   stern. All of it is under the hull and none of it shows from above.
+ *   reaches it. `rudder_0` and `rudder_1`, two grey plates 2.4 m long,
+ *   hang from the stern's underside 1.8 m abaft the rings and end 0.2 m
+ *   inside the stern's face. All of it is under the hull and none of it
+ *   shows from above.
  * - **The patchwork**: three plates on each flank, grey and oxide on
  *   black, one behind each rank of drums; twenty-one rivets low on each
  *   flank; four plates on each shoulder, no two alike, and twenty-one
@@ -446,7 +447,11 @@ bathyarch.sail(root, { wall: grey, cap: black, plane: grey }, {
 // a screw each side of the keel abaft its face and under the stern's
 // overhang, and a rudder abaft each. A hub holds a screw and not its ring,
 // so each ring hangs from the keel flat, its crown let into the plate; the
-// builder refuses one that is not, and a blade that reaches the flat.
+// builder refuses one that is not, and a blade that reaches the flat. The
+// rudders' heads are in the stern's keel, so their after faces stop
+// RUDDER_IN inside its face: ending at it, grey and oxide were one plane
+// there (#2030 review), and the builder refuses that.
+const RUDDER_IN = 0.2;
 bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, rudder: grey }, {
   block: { x: [-54, -41], half: 7.5, y: [-13.9, -7] },
   screws: {
@@ -458,7 +463,7 @@ bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, 
     hub: { x: [-56.8, -53], r: [0.5, 1.1] },
     blades: { x: -55.5, count: 3, size: [0.5, 5.2, 0.3] },
   },
-  rudders: { x: [STERN, -57.4], y: [-13.8, -6.2], z: [-4.4, 4.4], t: 0.5 },
+  rudders: { x: [STERN + RUDDER_IN, -57.4], y: [-13.8, -6.2], z: [-4.4, 4.4], t: 0.5, stern: STERN },
   cut,
 });
 

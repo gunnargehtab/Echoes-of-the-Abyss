@@ -1287,6 +1287,33 @@ export function pumpHouse(root, { grey, rust }, { house, riser: up, cut: rule = 
 const BAND_PROUD = 0.05;
 
 /**
+ * Refuses two boxes in two finishes that share a face. `a` and `b` are
+ * `{ name, at, size }`, square to the axes, as a builder is about to add
+ * them. Two faces that look the same way within `BAND_PROUD` of one plane,
+ * and overlap in it, are one plane in two materials to a depth buffer, and
+ * which one shows changes with the camera: the Furnace's bank end plates
+ * enclosed their bed's ends, its gantry feet were as wide as their legs and
+ * its burner blocks as wide as their booms (#2030 review). A box that stands
+ * on another, or butts it, shares an edge and no face, and passes. The guard
+ * is arithmetic on the two boxes and reads no mesh.
+ */
+function refuseFlush(builder, a, b) {
+  const lo = (p, k) => p.at[k] - p.size[k] / 2;
+  const hi = (p, k) => p.at[k] + p.size[k] / 2;
+  for (let k = 0; k < 3; k++) {
+    const shared = [0, 1, 2].filter((j) => j !== k).every((j) => Math.min(hi(a, j), hi(b, j)) - Math.max(lo(a, j), lo(b, j)) > 1e-9);
+    if (!shared) continue;
+    for (const face of [lo, hi]) {
+      const off = Math.abs(face(a, k) - face(b, k));
+      if (off < BAND_PROUD - 1e-9)
+        throw new Error(
+          `${builder}: ${a.name} and ${b.name} share a face at ${'xyz'[k]} ${face(a, k).toFixed(3)}, ${off.toFixed(3)} m apart, under ${BAND_PROUD}`
+        );
+    }
+  }
+}
+
+/**
  * The plated bow: the plate across the bow face and the hazard band over
  * it (`bow_plate · bow_band`); a box hull with a bluff bow takes its own.
  * `names` renames either, and a call with no `plate` lays the band alone:
@@ -1408,7 +1435,11 @@ export function holdDoors(root, { grey, rust, amber, lampM }, opts) {
  * · prop_blade_0_0..`). Each hub runs from `hub.x[0]`, its after end, forward to
  * `hub.x[1]` inside the block, which is what holds the screw; `rudders` hangs
  * a plate abaft the screws at each of its `z`, `rudder_0..n`, from `y[0]` up
- * to `y[1]` inside the hull. Until #2030 the noun was `skeg`, a block on
+ * to `y[1]` inside the hull. `rudders.stern`, where a script gives it, is the
+ * stern's face: a rudder whose after face lies within `BAND_PROUD` of it is
+ * refused, since the two are one plane in two finishes where the rudder's
+ * head is in the stern (the Derrick's and the Freighter's ended at it, #2030
+ * review). Until #2030 the noun was `skeg`, a block on
  * a slab with its screws in tunnels through it (`propTunnel`, gone with
  * the Broadside's redraw), and the Freighter was its one caller; these stand in open shrouds, as every hull
  * redrawn as a submarine carries its screws (#2023).
@@ -1508,6 +1539,8 @@ export function skegScrews(root, { block: blockMat, ring, hub: hubMat, blade, ru
   if (rudders) {
     const [rAft, rFore] = rudders.x;
     const [rFoot, rTop] = rudders.y;
+    if (rudders.stern !== undefined && Math.abs(rAft - rudders.stern) < BAND_PROUD - 1e-9)
+      throw new Error(`skegScrews: the rudders end at ${rAft}, in the plane of the stern's face at ${rudders.stern}`);
     rudders.z.forEach((z, i) =>
       add(root, `rudder_${i}`, box(rFore - rAft, rTop - rFoot, rudders.t), rudderMat, [
         (rAft + rFore) / 2,
@@ -1941,7 +1974,11 @@ export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
  * Derrick's are. `deck` is the legs' foot and `foot` a block on it,
  * `foot.size` square or `[along, across]`: on a pressure hull a script sets
  * `deck` inside the shoulder under the legs, so each foot is a step let into
- * the plate and no leg ends in the water.
+ * the plate and no leg ends in the water. A leg passes through its foot, in
+ * another finish, so no face of the one may lie in a face of the other
+ * (`refuseFlush`): the foot's underside is `BAND_PROUD` under the leg's, and
+ * a foot within `BAND_PROUD` of its leg's width, along the keel or across
+ * it, is refused.
  */
 export function cutterGantry(root, { grey, rust, unlit }, opts) {
   const { fwd, aft, z, deck, top, leg, foot, beam, sill, keepers, brace, floods } = opts;
@@ -1956,8 +1993,11 @@ export function cutterGantry(root, { grey, rust, unlit }, opts) {
     [aft, -z],
     [fwd, -z],
   ].forEach(([x, lz], i) => {
-    add(root, `frame_leg_${i}`, box(leg.t, top - deck, leg.t), grey, [x, (top + deck) / 2, lz]);
-    add(root, `frame_foot_${i}`, box(footL, foot.h, footW), rust, [x, deck + foot.h / 2, lz]);
+    const post = { name: `frame_leg_${i}`, size: [leg.t, top - deck, leg.t], at: [x, (top + deck) / 2, lz] };
+    const step = { name: `frame_foot_${i}`, size: [footL, foot.h + BAND_PROUD, footW], at: [x, deck + (foot.h - BAND_PROUD) / 2, lz] };
+    refuseFlush('cutterGantry', post, step);
+    add(root, post.name, box(...post.size), grey, post.at);
+    add(root, step.name, box(...step.size), rust, step.at);
   });
   bothSides((side, sgn) =>
     add(root, `frame_beam_${side}`, box(fwd - aft + beam.t, beam.t, beam.t), grey, [
@@ -2016,6 +2056,10 @@ export function cutterGantry(root, { grey, rust, unlit }, opts) {
  * plate the prong's tip in plan and its lip proud of the nozzle's face, so
  * nothing on the ladder points the way a tube points. The prong's tip is
  * the hood's forward edge, and the hull script puts it on the bow.
+ *
+ * The four chords run into the coupling block and end inside it, so the
+ * block is not the boom's own section: a block within `BAND_PROUD` of the
+ * boom's width or height over its chords is refused (`refuseFlush`).
  */
 export function cutterLadders(root, { grey, rust, unlit }, opts) {
   const { ladders, aft, tip, y, half, chord, bays, lace, strip, head, lines, straps, feed } = opts;
@@ -2030,13 +2074,11 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
       [1, -1],
       [-1, 1],
       [-1, -1],
-    ].forEach(([sy, sz], j) =>
-      add(root, `ladder_chord_${tag}_${j}`, box(length, chord, chord), grey, [
-        xc,
-        y + sy * half,
-        z + sz * half,
-      ])
-    );
+    ].forEach(([sy, sz], j) => {
+      const rail = { name: `ladder_chord_${tag}_${j}`, size: [length, chord, chord], at: [xc, y + sy * half, z + sz * half] };
+      refuseFlush('cutterLadders', rail, { name: `burner_block_${tag}`, size: head.block.size, at: [tip + head.block.dx, y, z] });
+      add(root, rail.name, box(...rail.size), grey, rail.at);
+    });
     // Side faces lace up and down between the lower and upper chords;
     // the top face laces across between the two upper chords.
     for (const [face, fz] of [
@@ -2103,8 +2145,12 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
  * standing forward off the header and the wheel on it facing the bow — and
  * the sight strip along its top in the unlit finish, lit only cutting with
  * the ladders (§3.2 rule 2). A wheel is a ring, and a ring round a hub
- * touches nothing, so each has one spoke, a bar up its diameter through the
- * hub's end. Two things carry the header and say where the gas
+ * touches nothing, so each has one spoke, a bar up its diameter, and the hub
+ * runs from inside the header through the spoke's middle. The builder
+ * refuses a hub that begins ahead of the header's face or stops short of
+ * its spoke, and a spoke that stops short of its ring: the first cut's hubs
+ * ended 0.02 m abaft their spokes, so three wheels and three spokes hung on
+ * nothing (#2030 review). Two things carry the header and say where the gas
  * comes from. `posts`, `{ on, r, z, sink }`: a post a side under the header
  * at `z`, from `sink` inside the plate of `on` straight under it up to the
  * header's axis, so its length is the hull's to decide. `feeds`,
@@ -2126,6 +2172,21 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
     if (foot >= hy) throw new Error(`gasManifold: manifold_post_${side} has its foot at ${foot}, over the header's axis at ${hy}`);
     add(root, `manifold_post_${side}`, cyl(posts.r, posts.r, hy - foot, rule.round(posts.r)), rust, [hx, (hy + foot) / 2, z]);
   });
+  // The chain a valve hangs by: header, hub, spoke, ring. The header's
+  // forward face at its axis' height is a flat at any count that does not
+  // divide by four, its inradius off the axis; the spoke is a diameter of
+  // the ring's centre line, so each end of it is inside the tube.
+  const hubAft = valves.hub.x - valves.hub.length / 2;
+  const hubFore = valves.hub.x + valves.hub.length / 2;
+  const headerFace = hx + header.r * Math.cos(Math.PI / rule.round(header.r));
+  const spokeAft = valves.wheel.x - valves.wheel.t / 2;
+  const spokeHalf = valves.wheel.R;
+  if (hubAft >= headerFace)
+    throw new Error(`gasManifold: a valve hub begins at ${hubAft}, ahead of the header's forward face at ${headerFace}`);
+  if (hubFore <= spokeAft)
+    throw new Error(`gasManifold: a valve hub ends at ${hubFore}, short of its spoke's after face at ${spokeAft}`);
+  if (spokeHalf <= valves.wheel.R - valves.wheel.t)
+    throw new Error(`gasManifold: a valve spoke ${spokeHalf} m from the hub stops short of its ring's tube`);
   for (const [tag, z] of valves.at) {
     add(
       root,
@@ -2148,8 +2209,9 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
       [valves.wheel.x, hy, z],
       [0, Math.PI / 2, 0]
     );
-    // A ring round a hub meets nothing: the spoke is what the hub turns.
-    add(root, `valve_spoke_${tag}`, box(valves.wheel.t, 2 * valves.wheel.R, valves.wheel.t), grey, [valves.wheel.x, hy, z]);
+    // A ring round a hub meets nothing: the spoke is what the hub turns,
+    // and the hub runs through it.
+    add(root, `valve_spoke_${tag}`, box(valves.wheel.t, 2 * spokeHalf, valves.wheel.t), grey, [valves.wheel.x, hy, z]);
   }
   add(root, 'manifold_strip', box(...strip.size), unlit, strip.at);
   if (feeds.sink <= 0) throw new Error('gasManifold: a feed has to start inside the header');
@@ -2183,14 +2245,15 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
  *   the whole plan of the bank. It is what closes the plan: from above the
  *   flasks have water between them and the bed has none.
  * - `bank_end_<side>_a` and `_f`: a plate `ends.t` thick across each end,
- *   from the bed's foot to the rails' underside, so the bank is square at
- *   both ends. `bank_band_<side>`: the hazard band across the forward
- *   plate's face, `band.size` (`[t, h, l]`) at height `band.y`, `band.proud`
+ *   standing on the bed, from its top to the rails' underside, so the bank
+ *   is square at both ends. Until #2030's review each ran from the bed's
+ *   foot and enclosed the bed's end: three faces of grey in three of oxide.
+ *   `bank_band_<side>`: the hazard band across the forward plate's face, `band.size` (`[t, h, l]`) at height `band.y`, `band.proud`
  *   of the face and the rest let into it, `band.z` off the keel at its
  *   middle. Paint with a thickness, as `bowPlate`'s is: under `BAND_PROUD`
  *   it is refused.
  * - `bank_post_<side>_<i>`: a post `posts.size` (`[l, w]`) at the outboard
- *   face between each two flasks, from inside the bed to inside the rail.
+ *   face between each two flasks, from the bed's top to inside the rail.
  * - `bank_bearer_<side>_<tier>_i` and `_o`: for every tier over the first,
  *   two bars `bearers.size` (`[h, w]`) along the keel between the end
  *   plates at `bearers.z`, the inboard and the outboard, which the tier
@@ -2211,8 +2274,10 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
  * Every ring is turned half a plate about the flask's axis
  * (`transducerDrum`'s reason): a plate lies flat under it and over it, so a
  * flask lies `let` into the bed or the bearers under it, the next tier's
- * bearers `let` into its top, and the rails `let` into the top tier's. The
- * tiers' heights and the rack's are therefore the flasks' own, and the
+ * bearers `let` into its top, and the rails `let` into the top tier's. A
+ * band is a wider ring than its flask, so where one lies over the bed it is
+ * seated deeper than its flask, by the difference of the two rings' flats.
+ * The tiers' heights and the rack's are therefore the flasks' own, and the
  * builder returns them: `{ clear, top, tiers }`, how far the outboard face
  * stands off `beside`, the widest ring of the hull along the bank; the top
  * of the rails; and each tier's axis.
@@ -2222,7 +2287,8 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
  * flank's half-beam, since a rack that stops short of the flank hangs
  * beside it; a flask that begins inside `beside`, because gas under
  * pressure is not kept in the hull, or whose head passes the outboard face;
- * a tier that does not fit between the end plates, or whose bands touch.
+ * a tier that does not fit between the end plates, or whose bands touch; an
+ * end plate or a post that shares a face with the bed (`refuseFlush`).
  */
 export function gasBanks(root, { grey, rust, amber }, opts) {
   const { x: [aft, fore], z: [inner, outer], foot, hull, beside, sill, ends, band, posts, bearers, rails, tiers: count, flasks } = opts;
@@ -2263,21 +2329,31 @@ export function gasBanks(root, { grey, rust, amber }, opts) {
   const head = cyl(flasks.head.tipR, flasks.r, flasks.head.length, n, half(n));
   bothSides((side, sgn) => {
     const zc = (sgn * (inner + outer)) / 2;
-    add(root, `bank_sill_${side}`, box(length, sill, wide), rust, [mid, foot + sill / 2, zc]);
+    const bed = { name: `bank_sill_${side}`, size: [length, sill, wide], at: [mid, foot + sill / 2, zc] };
+    add(root, bed.name, box(...bed.size), rust, bed.at);
+    // Grey on oxide: an end plate and a post stand on the bed's top and
+    // share no face with it.
+    const bedTop = foot + sill;
     for (const [end, ex] of [
       ['a', aft + ends.t / 2],
       ['f', fore - ends.t / 2],
-    ])
-      add(root, `bank_end_${side}_${end}`, box(ends.t, railFoot - foot, wide), grey, [ex, (railFoot + foot) / 2, zc]);
+    ]) {
+      const plate = { name: `bank_end_${side}_${end}`, size: [ends.t, railFoot - bedTop, wide], at: [ex, (railFoot + bedTop) / 2, zc] };
+      refuseFlush('gasBanks', plate, bed);
+      add(root, plate.name, box(...plate.size), grey, plate.at);
+    }
     const [bt, bh, bl] = band.size;
     add(root, `bank_band_${side}`, box(bt, bh, bl), amber, [fore + band.proud - bt / 2, band.y, sgn * band.z]);
     const [pl, pw] = posts.size;
-    for (let i = 0; i + 1 < flasks.count; i++)
-      add(root, `bank_post_${side}_${i}`, box(pl, railFoot - foot - sill + 2 * sunk, pw), grey, [
-        (at(i) + at(i + 1)) / 2,
-        (railFoot + foot + sill) / 2,
-        sgn * (outer - pw / 2),
-      ]);
+    for (let i = 0; i + 1 < flasks.count; i++) {
+      const post = {
+        name: `bank_post_${side}_${i}`,
+        size: [pl, railFoot + sunk - bedTop, pw],
+        at: [(at(i) + at(i + 1)) / 2, (railFoot + sunk + bedTop) / 2, sgn * (outer - pw / 2)],
+      };
+      refuseFlush('gasBanks', post, bed);
+      add(root, post.name, box(...post.size), grey, post.at);
+    }
     const [rh, rw] = bearers.size;
     for (let t = 1; t < count; t++)
       for (const [tag, bz] of [

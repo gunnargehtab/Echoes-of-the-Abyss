@@ -107,51 +107,60 @@
  * - **The cutter ladders** (`cutterLadders`): three, in the file's order
  *   starboard, keel, port, 8.5 m apart. Each a lattice boom 33 m long from
  *   its heel at x = +20.5 to its tip at +53.5, 2.6 m square over its four
- *   grey chords, its axis 10.2 m over the hull's; six bays of lacing on
- *   each side face and across the top, none underneath. The bow face is at
- *   +34, so 23.5 m of each ladder with its hood stands ahead of it, 0.20
- *   of the length. `ladder_strip_<tag>` lies along the top, 31 m by 0.7 m.
- *   At the tip `burner_block_<tag>`, an oxide coupling 3.1 m tall that
- *   reaches the hood; `burner_hood_<tag>`, a grey top plate 4 m by 6 m
- *   from x = +53.5 to the bow over two cheeks 4 m deep; and under it
+ *   grey chords, its axis 10.2 m over the hull's; six bays of lacing on each
+ *   side face and across the top, none underneath. The bow face is at +34,
+ *   so 23.5 m of each ladder with its hood stands ahead of it, 0.20 of the
+ *   length. `ladder_strip_<tag>` lies along the top, 31 m by 0.7 m. At the
+ *   tip `burner_block_<tag>`, an oxide coupling 3.1 m tall that reaches the
+ *   hood and 2.7 m wide, 0.05 m proud of the boom's chords on each side: the
+ *   four chords end a metre inside it and the two gas lines' inboard edges
+ *   run 0.05 m into its sides. `burner_hood_<tag>`, a grey top plate 4 m by
+ *   6 m from x = +53.5 to the bow over two cheeks 4 m deep; and under it
  *   `burner_nozzle_<tag>`, 1.6 m across and 2.4 m long, wholly inside the
  *   hood. Two oxide gas lines lie outboard of each boom's lower chords,
- *   3.7 m across the pair, held by four straps, and a feed drop at the
- *   heel comes down from each line onto the header. The outer ladders'
- *   lines lie 1.6 m and their hoods 0.5 m inside the flank.
+ *   3.7 m across the pair, held by four straps, and a feed drop at the heel
+ *   comes down from each line onto the header. The outer ladders' lines lie
+ *   1.6 m and their hoods 0.5 m inside the flank.
  * - **The gantry** (`cutterGantry`): a boxed frame at two stations,
  *   x = +23.5 and +30.5, four grey legs 1.2 m square with their outboard
- *   faces 11.7 m off the keel, 0.3 m inside the flank, each on an oxide
- *   foot stepped into the shoulder's plate. A top beam a side and a cross
- *   beam at each station 15.3 m over the axis, a diagonal brace a side, an
- *   oxide guide sill at each station under the booms and a keeper over
- *   each boom at both. `bow_flood_s` and `_p` stand on the forward cross
- *   beam 6 m either side of the keel, their tops the top of the file at
- *   16.5 m. A leg stands in the 1.4 m between an outer ladder's straps and
- *   its bank's inboard rail, 0.1 m clear of each, and the script refuses a
- *   leg that stands in either.
+ *   faces 11.7 m off the keel, 0.3 m inside the flank, each through an
+ *   oxide foot 2.6 m by 1.3 m, 0.05 m proud of the leg on each side and
+ *   0.05 m deeper than it, stepped into the shoulder's plate. The forward pair land on the frame at +31.3: the ring
+ *   runs through each foot and through the forward 0.25 m of its leg. A top
+ *   beam a side and a cross beam at each station 15.3 m over the axis, a
+ *   diagonal brace a side, an oxide guide sill at each station under the
+ *   booms and a keeper over each boom at both, let 0.05 m into its upper
+ *   chords. `bow_flood_s` and `_p` stand on the forward cross beam 6 m
+ *   either side of the keel, their tops the top of the file at 16.5 m. A leg
+ *   stands in the 1.4 m between an outer ladder's straps and its bank's
+ *   inboard rail, 0.1 m clear of each, and the script refuses a leg that
+ *   stands in either. A foot stops 0.05 m short of the rail.
  * - **The manifold** (`gasManifold`): `manifold_header`, an oxide pipe 1 m
  *   across and 22.4 m long across the crown at x = +20.25, its axis 1 m
  *   over the crown, a quarter of a metre abaft the ladders' heels, on a
  *   post 4.2 m either side of the keel. `manifold_feed_s` and `_p` run
  *   from inside each end of it down and out to inside the bank's inboard
  *   top rail, so the line reads bank, header, ladder. A valve under each
- *   ladder's heel on the header's forward face: a hub, a wheel 1.3 m
- *   across facing the bow, a spoke up its diameter. `manifold_strip` lies
- *   along the header's crown, 20 m long.
+ *   ladder's heel on the header's forward face: a hub 1.3 m long from
+ *   0.13 m inside the header's forward plate, a wheel 1.3 m across facing
+ *   the bow 1.5 m ahead of the header's axis, and a spoke up the wheel's
+ *   diameter, which the hub runs through to end 0.05 m proud of it.
+ *   `manifold_strip` lies along the header's crown, 20 m long.
  * - **The banks** (`gasBanks`): on each bow quarter from x = +6 to +30,
  *   0.21 of the length, a rack 5.2 m wide whose bed and inboard rail run
  *   0.2 m into the flank. `bank_sill_<side>`, an oxide bed 0.7 m thick at
  *   the flank's foot, 3.15 m under the axis; a grey end plate 0.6 m thick
- *   across each end; five posts at the outboard face between the flasks;
- *   two grey top rails along the keel, their tops 3.55 m over the axis,
- *   0.4 m over the flank's head. The rack stands 6.7 m. In it twelve
- *   flasks in hazard paint in two tiers of six at a 3.7 m pitch, the upper
- *   tier on two oxide bearers: each 3 m across and 4.5 m long with its
- *   dished head, lying athwartships from 0.4 m outboard of the flank to
- *   0.1 m inside the outboard face, one grey band round its middle. From
- *   above the upper six show between the rails, and from the beam all
- *   twelve heads between the posts. `bank_band_<side>`, the hazard band,
+ *   standing on it across each end; five posts on it at the outboard face
+ *   between the flasks; two grey top rails along the keel, their tops
+ *   3.55 m over the axis, 0.4 m over the flank's head. The rack stands
+ *   6.7 m. In it twelve flasks in hazard paint in two tiers of six at a
+ *   3.7 m pitch, the upper tier on two oxide bearers: each 3 m across and
+ *   4.5 m long with its dished head, lying athwartships from 0.4 m
+ *   outboard of the flank to 0.1 m inside the outboard face, one grey band
+ *   round its middle. The lower tier is seated in the bed: a flask 0.05 m
+ *   into it and its band, the wider ring, 0.18 m. From above the upper six
+ *   show between the rails, and from the beam all twelve heads between the
+ *   posts. `bank_band_<side>`, the hazard band,
  *   4.2 m by 1.2 m, stands 0.1 m proud of the forward end plate, outboard
  *   of the hull's rings. Six lamp housings stand on the outboard rail,
  *   one over each flask. Three oxide knees (`deckKnees`) carry each bank,
@@ -171,7 +180,9 @@
  *   2.4 m over the crown; `pump_riser` out of it at x = −13, to 12.1 m
  *   over the axis. `pipe_run_s` and `_p` (`keelPipes`), 0.9 m across,
  *   lie along the crown 2.6 m either side of the keel from inside the
- *   casing's forward end to under the header, 21.5 m.
+ *   casing's forward end to under the header, 21.5 m. Each is let 0.04 m
+ *   into the crown and lies over the frame at +4.9, its saddle: the ring
+ *   stands 0.34 m into the pipe.
  * - **The sail** (`sail`): 11 m long and 5 m wide from x = −38 to −27,
  *   its grey wall 8.5 m from a foot let 0.2 m into the crown, its two
  *   fore corners chamfered 1.5 m, under a black cap flush with the wall
@@ -265,7 +276,8 @@
  *   steps let into the sloping plate, and its legs are 1.2 m square to
  *   stand between the outer ladders and the banks.
  * - **The header stands on two posts and the valves face the bow**, each
- *   wheel with a spoke, so the ring bears on its hub. The old file's
+ *   wheel with a spoke and each hub run through its spoke, so the ring
+ *   bears on its hub and the hub on the header. The old file's
  *   wheels met nothing, its feed drops stopped 0.09 m over the header and
  *   its burner blocks 0.2 m under their hoods; all three meet here.
  * - **A riser on the pump casing**, the old pump house's, and the pipe
@@ -415,7 +427,7 @@ if (LADDERS.some(([, z]) => Math.abs(z) + HOOD.width / 2 > FLANK)) throw new Err
 // the hull": its legs stand on the shoulders, each foot a step let into the
 // plate, the guide sills under the booms and a keeper over each at both
 // stations; the two bow floods on the forward cross beam, clad.
-const GANTRY = { fwd: 30.5, aft: 23.5, z: 11.1, top: CROWN + 7.6, leg: 1.2, foot: { size: [2.6, 1.2], h: 1.2 }, beam: 1.4, sill: 1.4 };
+const GANTRY = { fwd: 30.5, aft: 23.5, z: 11.1, top: CROWN + 7.6, leg: 1.2, foot: { size: [2.6, 1.3], h: 1.2 }, beam: 1.4, sill: 1.4 };
 const STRAP = [0.5, 1.4, 3.8];
 const LEG_OUT = GANTRY.z + GANTRY.leg / 2;
 const LEG_FOOT = shoulderAt(LEG_OUT) - 0.05;
@@ -425,13 +437,20 @@ if (GANTRY.fwd + GANTRY.foot.size[0] / 2 > HULL.x[1]) throw new Error("furnace: 
 // inboard rail, clear of both: the first cut's stood through a gas line.
 if (GANTRY.z - GANTRY.leg / 2 < LADDERS[0][1] + STRAP[2] / 2 + 0.05) throw new Error('furnace: a gantry leg stands in an outer ladder');
 if (LEG_OUT > BANK.z[0] - 0.05) throw new Error("furnace: a gantry leg stands in a bank's inboard rail");
+// A foot is 0.05 m proud of its leg on each side, oxide round grey: as wide
+// as the leg the two were one plane in two materials, and the builder
+// refuses that. It stops short of the rail, which is another part's.
+if (GANTRY.z + GANTRY.foot.size[1] / 2 > BANK.z[0] - 0.04) throw new Error("furnace: a gantry foot stands in a bank's inboard rail");
 const BOOM_FOOT = LADDER.y - LADDER.half - LADDER.chord / 2;
 const BOOM_TOP = LADDER.y + LADDER.half + LADDER.chord / 2;
+// A keeper is let into the upper chords' tops: laid on them, its underside
+// and the light strip's, which passes through it, were one plane.
+const KEEPER_LET = 0.05;
 bathyarch.cutterGantry(root, { grey, rust, unlit }, {
   fwd: GANTRY.fwd, aft: GANTRY.aft, z: GANTRY.z, deck: LEG_FOOT, top: GANTRY.top,
   leg: { t: GANTRY.leg }, foot: GANTRY.foot, beam: { t: GANTRY.beam },
   sill: { t: GANTRY.sill, y: BOOM_FOOT - GANTRY.sill / 2 },
-  keepers: { at: LADDERS, y: BOOM_TOP + 0.3, size: [1.4, 0.6, 3.4] },
+  keepers: { at: LADDERS, y: BOOM_TOP + 0.3 - KEEPER_LET, size: [1.4, 0.6, 3.4] },
   brace: { t: 0.6 },
   floods: { size: [1.4, 1.2, 2.4], y: GANTRY.top + GANTRY.beam / 2 + 0.6, z: 6 },
 });
@@ -444,18 +463,29 @@ bathyarch.cutterGantry(root, { grey, rust, unlit }, {
 // plates, so a line can be read from a bank to a burner head.
 const HEADER = { x: LADDER.aft - 0.25, y: CROWN + 1.0, r: 0.5, length: 22.4 };
 const FEED_X = HEADER.x + 0.45;
+// A valve, as offsets ahead of the header's axis: the hub from inside the
+// header's forward plate, 0.43 m off the axis, through the spoke in the
+// wheel's plane to 0.05 m proud of its forward face. The builder refuses a
+// hub that does not reach both: the first cut's stopped 0.02 m abaft its
+// spoke, and neither the spoke nor the wheel met anything else.
+const VALVE = { hub: [0.3, 1.6], wheel: 1.5 };
 const RAIL_Y = bank.top - 0.3;
 if (HEADER.x < BANK.x[0] || HEADER.x > BANK.x[1]) throw new Error('furnace: the header does not lie between the banks');
 if (HEADER.length / 2 < LADDERS[0][1] + LINE.dz) throw new Error("furnace: the header stops short of the outer ladders' feed drops");
 bathyarch.gasManifold(root, { rust, grey, unlit }, {
   header: { at: [HEADER.x, HEADER.y, 0], r: HEADER.r, length: HEADER.length },
   posts: { on: 'pressure_hull', r: 0.3, z: 4.2, sink: 0.2 },
-  valves: { at: LADDERS, hub: { r: 0.18, length: 1.0, x: HEADER.x + 0.93 }, wheel: { R: 0.55, t: 0.1, x: HEADER.x + 1.5 } },
+  valves: { at: LADDERS, hub: { r: 0.18, length: VALVE.hub[1] - VALVE.hub[0], x: HEADER.x + (VALVE.hub[0] + VALVE.hub[1]) / 2 }, wheel: { R: 0.55, t: 0.1, x: HEADER.x + VALVE.wheel } },
   strip: { size: [0.4, 0.25, 20], at: [HEADER.x, HEADER.y + HEADER.r + 0.1, 0] },
   feeds: { r: 0.32, sink: 0.3, to: [HEADER.x, RAIL_Y, BANK.z[0] + 0.45] },
   cut,
 });
-if (HEADER.x + 1.5 + 0.2 > GANTRY.aft - GANTRY.sill / 2) throw new Error("furnace: a valve wheel stands in the gantry's after sill");
+if (HEADER.x + VALVE.wheel + 0.2 > GANTRY.aft - GANTRY.sill / 2) throw new Error("furnace: a valve wheel stands in the gantry's after sill");
+
+// A burner block stands 0.05 m proud of its boom's chords on each side, so
+// the four run into it and end there: as wide as the boom, its sides and
+// theirs were one plane in two materials, and the builder refuses that.
+const BLOCK_HALF = LADDER.half + LADDER.chord / 2 + 0.05;
 
 // The three ladders: 33 m of lattice boom each from x 20.5 to 53.5 with the
 // hood to 57.5; four chords, six bays of lacing on each side face and
@@ -468,7 +498,7 @@ bathyarch.cutterLadders(root, { grey, rust, unlit }, {
   strip: { inset: 2, h: 0.25, w: 0.7 },
   head: {
     ...HOOD, plate: 0.5,
-    block: { size: [2.4, HOOD.height - 0.9, 2.6], dx: 0.2 },
+    block: { size: [2.4, HOOD.height - 0.9, 2 * BLOCK_HALF], dx: 0.2 },
     nozzle: { r: 0.8, length: 2.4, dx: 1.9, dy: -0.3 },
   },
   lines: LINE,
@@ -562,14 +592,16 @@ bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, 
     hub: { x: [-51.2, -47], r: [0.5, 1.1] },
     blades: { x: SCREW.x - 0.2, count: 3, size: [0.5, 5.2, 0.3] },
   },
-  rudders: { x: [-56.5, -52.2], y: [-CROWN - 5.3, -TAIL.half[1] - 0.15], z: [-SCREW.z, SCREW.z], t: 0.5 },
+  rudders: { x: [-56.5, -52.2], y: [-CROWN - 5.3, -TAIL.half[1] - 0.15], z: [-SCREW.z, SCREW.z], t: 0.5, stern: STERN },
   cut,
 });
 
-// The patchwork, in value, and all of it abaft the banks: "abaft the banks
-// the flanks carry plate and nothing else". On each flank plates over a
-// rivet row, no two alike port and starboard and none across a frame; on
-// each shoulder plates inboard of a rivet row down its outboard edge.
+// The patchwork, in value. On the flanks all of it is abaft the banks:
+// "abaft the banks the flanks carry plate and nothing else". On each flank
+// plates over a rivet row, no two alike port and starboard and none across
+// a frame; on each shoulder plates inboard of a rivet row down its outboard
+// edge. Three plates lie beside the banks: one on each shoulder inboard of
+// its bank, and one on the crown below.
 const clearOfFrames = (x) => !FRAME.x.some((f) => Math.abs(f - x) < 1.2);
 bathyarch.beamPlates(root, { grey, rust }, {
   on: 'pressure_hull',
@@ -612,10 +644,10 @@ bathyarch.deckPlates(root, { grey, rust }, {
   ],
 });
 
-// The crown's flat: two patches, four seams and a dogged crew hatch between
-// the sail and the pump casing and abaft the sail; a patch and a hatch
-// between the pipe runs ahead of the casing; a patch and a hatch on the
-// casing's own crown.
+// The crown's flat: two patches, four seams and the one dogged crew hatch
+// between the sail and the pump casing and abaft the sail; a third patch
+// between the pipe runs ahead of the casing; and a patch on the casing's
+// own crown.
 bathyarch.deckPlates(root, { grey, rust }, {
   on: 'pressure_hull',
   t: 0.25,

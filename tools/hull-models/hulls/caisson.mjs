@@ -301,8 +301,9 @@
  * `caissonBox` takes the flank's outline since #2030 and draws the top
  * face in by the chamfer (`insetPlan`). `plantDucts`, `ringFrames`,
  * `driveDrums` and `shoulderStays`, which this file was the last caller
- * of, went with the redraw, with `floodStrips`' `after` and
- * `ballastBlisters`' `straps`; `machineryCasing` takes no gratings where a
+ * of, went with the redraw, with `floodStrips`' `after` and the `straps`
+ * of `ballastBlisters`, a builder that itself went when the Broadside was
+ * redrawn later in #2030; `machineryCasing` takes no gratings where a
  * script hands it none. Coordinate tables below are laid out as tables on
  * purpose; `tools/**\/*.mjs` is outside the repo's Prettier scope
  * (package.json) precisely so they can be.
