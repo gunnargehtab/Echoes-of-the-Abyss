@@ -535,11 +535,12 @@ chart is what the panel bands answer to, and the floors sit where its smallest p
 ranks the Klaxon's curves third of four — rounder only than the Order's planes — so its
 edge is the third rung, two and a half metres, and its detail is on its boxes rather than
 in its curves. At the rim a Consortium drum is a rectangle bent round in a few flat plates,
-and that is what the approved Bulwark shows: its turret ring is sixteen-sided at 12 m of
-radius and its shrouds twelve at 5 m, and this edge keeps the shrouds, brings the ring to
-fourteen and its ballast from twelve to ten, and cuts its guns and stacks — ten-sided at
-1.7–2.6 m, the finest thing on the hull and a finer plate than the rest of it carries — to
-the six-plate drum a small vessel is. Six is the least a drum reads as a drum rather than a
+and that is what the approved Bulwark showed at the pass, before #2030 redrew it: its turret
+ring was sixteen-sided at 12 m of radius and its shrouds twelve at 5 m, and this edge kept
+the shrouds, brought the ring to fourteen and its ballast from twelve to ten, and cut its
+guns and stacks — ten-sided at 1.7–2.6 m, the finest thing on the hull and a finer plate
+than the rest of it carried — to the six-plate drum a small vessel is.
+Six is the least a drum reads as a drum rather than a
 box, and the Klaxon's boxes are boxes. Fourteen is the ceiling, the even step under the
 Directorate's fifteen so the ladder holds at the rim; it was sixteen, the turret ring's own
 count, until the Commune's ceiling came down for gate 6 ("What the rule costs", below). A

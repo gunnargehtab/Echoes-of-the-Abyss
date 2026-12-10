@@ -33,7 +33,7 @@
  * axis at y = 0: the teeth's tips are the bow at +75 and the pressure
  * hull's stern face the stern at −75, 68.0 m across the plates on the two
  * walls' outboard faces, and 45.3 m from the skeg's foot to the sail's
- * cap. 329 parts, 4,960 triangles, seven materials: `hull_black`,
+ * cap. 331 parts, 4,984 triangles, seven materials: `hull_black`,
  * `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_flood`, `amber_lamp`
  * and `amber_vent`. No accent is named: the hull, the skirts, the citadel
  * and the turret are drawn to both sides, port at −z (#642). What differs
@@ -158,9 +158,9 @@
  *   builder refuses a ring that is not seated. Each hub is 4 m long and
  *   runs 1 m into the block. Three blades pass through it, each a diameter
  *   6.2 m long; the upright one's tip is 0.27 m under the keel flat.
- *   `rudder_0`, one grey plate 4.7 m long on the keel, hangs from inside
+ *   `rudder_0`, one grey plate 4 m long on the keel, hangs from inside
  *   the stern's underside to 7.2 m under the keel flat, 1.2 m abaft the
- *   middle hub, and ends 0.1 m inside the stern's face. All of it is under
+ *   middle hub, and ends 0.8 m inside the stern's face. All of it is under
  *   the hull and none of it shows from above.
  * - **The patchwork**: four plates on each flank, one in each bay; four on
  *   each shoulder inboard of a rivet row down its outboard edge; grey and
@@ -175,30 +175,39 @@
  * "Burning bright: floodlit tier tops and a row of floods along the head of
  * each skirt, lit ports boxed out of the top tier's walls and the sail's,
  * six raised vent gratings lit along the stern's lip and a bow lamp on the
- * crown over the plough" is forty-eight lamps, and it is all the light:
- * the loud state is the resting state, so nothing is clad in
- * `amber_lamp_unlit` (docs/models-plan.md §3.2 rules 1–2). In the flood
- * finish: `flood_deck_fwd`, 7 m by 20 m on the lowest tier ahead of the
- * turret; `flood_deck_mid`, 14 m by 18 m on the middle tier ahead of the
- * top one; `flood_deck_aft`, 5 m by 15 m on the middle tier abaft it;
- * `flood_deck_ledge_s` and `_p`, 57 m by 2 m along the lowest tier's side
- * ledges; and `flood_strip_s` and `_p`, 104 m by 2.4 m along each wall's
- * head. Each is let 0.05 m into the plate under it. In the lamp finish:
+ * crown over the plough" is fifty lamps, and it is all the light: the loud
+ * state is the resting state, so nothing is clad in `amber_lamp_unlit`
+ * (docs/models-plan.md §3.2 rules 1–2). In the flood finish:
+ * `flood_deck_fwd`, `_fwd_s` and `_fwd_p`, three patches 7 m long on the
+ * lowest tier ahead of the turret, from x = +42 to +49: one 4.4 m wide on
+ * the keel between the barrels, and one 4.6 m wide outboard of each, from
+ * 6.2 to 10.8 m off the keel; `flood_deck_mid`, 14 m by 18 m on the middle
+ * tier ahead of the top one; `flood_deck_aft`, 5 m by 15 m on the middle
+ * tier abaft it; `flood_deck_ledge_s` and `_p`, 57 m by 2 m along the
+ * lowest tier's side ledges; and `flood_strip_s` and `_p`, 104 m by 2.4 m
+ * along each wall's head. Each is let 0.05 m into the plate under it. In
+ * the lamp finish:
  * `flood_lamp_s0..7` and `_p0..7`, a housing 2 m by 1.6 m every 14 m
  * outboard of each strip, let 0.1 m into the wall's head; `citadel_port_s0..4`
  * and `_p0..4`, 2.4 m long and 1.2 m high, 0.5 m proud of the top tier's
  * walls over the middle tier's ledge; `sail_port_s0..3` and `_p0..3`, 2 m
- * long, 0.5 m proud of the sail's walls and 0.35 m under its cap, which is
- * flush with the wall so that their tops show; and `bow_lamp` on the bow's
+ * long and 3.6 m apart, 0.5 m proud of the sail's walls and 0.35 m under
+ * its cap, which is flush with the wall so that their tops show; and
+ * `bow_lamp` on the bow's
  * crown at x = +66.6, on the keel, inboard of the two muzzle collars. In the vent finish:
  * `engine_vent_0..5`, six gratings 2.2 m by 2.6 m standing 0.9 m off the
- * stern's crown, port to starboard, 1.5 m inside its lip. The export's
- * audit counts 1,231.5 m² facing up, 1,118.3 of flood, 74.5 of lamp and
- * 38.8 of vent, no lamp hidden and none floating. The barrels cover 45 of
- * the forward patch's 140 m², and nothing else stands over a lamp. The
- * bake read raw E 167.10 and calibrated it to 66.77 against a target of
- * 66.79, a gain of ×0.398. Under way the same lamps burn brighter, which
- * is the conn view's live SIG and not a second model.
+ * stern's crown, port to starboard, 1.5 m inside its lip. Every port is
+ * boxed out of a wall's straight run, the top tier's from x = −46 to −10
+ * and the sail's from −28 to −14, where its fore corners' chamfer begins:
+ * the citadel's end ports keep 0.8 m and 2.8 m of wall past them, and the
+ * sail's 0.6 m each. The script refuses a port with under 0.2 m. The
+ * export's audit counts 1,230.8 m² facing up, 1,117.5 of flood, 74.5 of
+ * lamp and 38.8 of vent, no lamp hidden and none floating. Nothing stands
+ * over a lamp: the forward patches lie 0.3 m outside each barrel's plan at
+ * its breech, where it is widest. The bake read raw E 167.15 and
+ * calibrated it to 66.78 against a target of 66.79, a gain of ×0.398.
+ * Under way the same lamps burn brighter, which is the conn view's live
+ * SIG and not a second model.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs bulwark` read the baked
  * map on 10 December 2026: mirror 1.00; fill 0.73; no waist; its nearest
@@ -222,10 +231,10 @@
  * TRIM (#1005) and OCCLUSION (#1111). This was the first hull laid out on
  * a trim sheet and the first to carry a baked occlusion map, and it keeps
  * both: `exportGlb`'s `trim` takes the Klaxon's plate (factions/bathyarch.mjs
- * `TRIM`) and lays every part's UV0 in metres, 4,364 faces flat and 596
+ * `TRIM`) and lays every part's UV0 in metres, 4,388 faces flat and 596
  * unrolled, 216 vertices split, the four claddings tagged and no lamp;
- * `occlusion` then bakes 512² on uv1, 2,265 charts filling 63 % of the
- * atlas at 1.27 texels a metre, 64 rays to 37.5 m. The figures
+ * `occlusion` then bakes 512² on uv1, 2,277 charts filling 63 % of the
+ * atlas at 1.28 texels a metre, 64 rays to 37.5 m. The figures
  * docs/art-direction.md records for #1005 and #1111 are the old file's,
  * dated there.
  *
@@ -265,6 +274,13 @@
  * - **The sail replaces the bridge citadel**, and the citadel's ports are
  *   the top tier's and the sail's. Ten of the old fourteen ports were on
  *   the house's flanks and four across its bridge.
+ * - **The sail's cap is flush with its wall.** A cap proud of the wall
+ *   stands over the ports under it, and a port's top is all of it the
+ *   chart sees. The Derrick's, the Gantry's and the Freighter's sails carry
+ *   their ports under a flush cap too.
+ * - **The forward flood is three patches.** "Floodlit tier tops" names no
+ *   plan. One plate under the barrels lit 45 m² the chart never saw, so
+ *   the patch is cut to what shows between and outboard of them.
  * - **The stacks stand on the top tier abaft the sail, inside its beam.**
  *   The old file's stood on the second tier, a pair either side of the
  *   keel abaft its citadel.
@@ -471,13 +487,14 @@ const TURRET = { x: 29, ring: 11.5, drum: 10.5 };
 const RING_TOP = TOP1 - 0.3 + 1.8;
 const DRUM_TOP = RING_TOP - 0.2 + 6;
 const BORE = RING_TOP + 3.2;
+const BARREL = { x: 52.5, z: 4.2, length: 27, r: 1.7 };
 bathyarch.twinTurret(root, { black, grey, rust, amber }, {
   x: TURRET.x,
   ring: { r: TURRET.ring, h: 1.8, y: RING_TOP - 0.9 },
   drum: { r: TURRET.drum, rTop: 9.6, h: 6, y: DRUM_TOP - 3 },
   face: { at: [TURRET.x + TURRET.drum + 0.5 - 3.75, BORE, 0], size: [7.5, 5, 17] },
   hatch: { at: [TURRET.x - 2, DRUM_TOP + 0.15, 0], size: [3.6, 0.5, 4.4] },
-  barrel: { x: 52.5, y: BORE, z: 4.2, length: 27, r: 1.7, rMuzzle: 1.3, muzzle: { x: 64.6, length: 3.4, r: 1.8 } },
+  barrel: { ...BARREL, y: BORE, rMuzzle: 1.3, muzzle: { x: 64.6, length: 3.4, r: 1.8 } },
   cut,
 });
 
@@ -485,12 +502,13 @@ bathyarch.twinTurret(root, { black, grey, rust, amber }, {
 // foot let into the tier, a plane a side inside the tier's beam; the stacks
 // in two pairs abreast on the tier's after end, a hazard band round each.
 const SAIL = { x: [-28, -12], width: 7 };
+const SAIL_CHAMFER = 2;
 const SAIL_CAP = 0.6;
 const SAIL_TOP = bathyarch.sail(root, { wall: grey, cap: black, plane: grey }, {
   ...SAIL,
   foot: TOP3 - 0.2,
   height: 12,
-  chamfer: 2,
+  chamfer: SAIL_CHAMFER,
   cap: { t: SAIL_CAP, over: 0 },
   planes: { x: -20, y: TOP3 + 7, size: [4.5, 0.45, 3.2] },
 });
@@ -508,7 +526,8 @@ STACK.x.forEach((x, k) =>
 // run into its after face, and each ring hangs from the flat, the plate on
 // its crown let into the hull's; the builder refuses one that is not. The
 // rudder hangs from the stern's underside on the keel, abaft the middle
-// screw, and ends 0.1 m inside the stern's face.
+// screw, and ends 0.8 m inside the stern's face: at 0.1 m it read as flush
+// with the face from the stern quarter (#2030's review).
 const SCREW = { R: 3.2, tube: 0.4, x: -67.4, z: 7.4 };
 const RIM = SCREW.R + SCREW.tube;
 const RING_FACETS = cut.round(RIM);
@@ -526,7 +545,7 @@ bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, 
     hub: { x: [SKEG.x[0] - 3, SKEG.x[0] + 1], r: [0.6, 1.3] },
     blades: { x: SCREW.x - 0.2, count: 3, size: [0.6, 6.2, 0.35] },
   },
-  rudders: { x: [STERN + 0.1, -70.2], y: [-CROWN - 7.2, -6.5], z: [0], t: 0.7 },
+  rudders: { x: [STERN + 0.8, -70.2], y: [-CROWN - 7.2, -6.5], z: [0], t: 0.7 },
   cut,
 });
 
@@ -630,16 +649,32 @@ bathyarch.deckPlates(root, { amber }, {
   ],
 });
 
-// "Burning bright": the floodlit tier tops — a patch on the lowest tier
-// ahead of the turret, one on the middle tier ahead of the top tier and one
-// abaft it, and a strip along each of the lowest tier's side ledges — each
-// let 0.05 m into its tier; then the row of floods along the head of each
-// skirt, a lit strip and eight lamp housings outboard of it.
+// "Burning bright": the floodlit tier tops — three patches on the lowest
+// tier ahead of the turret, one between the barrels and one outboard of
+// each, one on the middle tier ahead of the top tier and one abaft it, and
+// a strip along each of the lowest tier's side ledges — each let 0.05 m
+// into its tier; then the row of floods along the head of each skirt, a
+// lit strip and eight lamp housings outboard of it.
+//
+// The forward patch was one plate 20 m across with the two barrels 3 m
+// over it, which covered 45 of its 140 m² from the chart (#2030's review).
+// It is cut to the three strips the chart saw, each `FWD.clear` outside a
+// barrel's plan at the breech, where the barrel is widest; the outboard two
+// run 0.8 m further out, so the area in sight is what it was.
 const LEDGE = { x: [-50, 7], z: 11.9, w: 2 };
+const FWD = { x: [42, 49], out: 10.8, clear: 0.3 };
+const FWD_IN = BARREL.z - BARREL.r - FWD.clear;
+const FWD_OUT = BARREL.z + BARREL.r + FWD.clear;
+if (FWD.x[0] < BARREL.x - BARREL.length / 2 || FWD.x[1] > BARREL.x + BARREL.length / 2)
+  throw new Error('bulwark: the forward flood patches run past the barrels, which their gaps are cut for');
+if (FWD.x[1] - T1.x[1] + T1.chamfer + FWD.out >= T1.half) throw new Error("bulwark: a forward flood patch overhangs the lowest tier's fore corner");
 const lay = (top) => top + 0.1;
+const fwd = (tag, [from, to]) => [tag, [(FWD.x[0] + FWD.x[1]) / 2, lay(TOP1), (from + to) / 2], [FWD.x[1] - FWD.x[0], 0.3, to - from]];
 bathyarch.floodDecks(root, flood, {
   patches: [
-    ['fwd', [45.5, lay(TOP1), 0], [7, 0.3, 20]],
+    fwd('fwd', [-FWD_IN, FWD_IN]),
+    fwd('fwd_s', [FWD_OUT, FWD.out]),
+    fwd('fwd_p', [-FWD.out, -FWD_OUT]),
     ['mid', [1, lay(TOP2), 0], [14, 0.3, 18]],
     ['aft', [-52, lay(TOP2), 0], [5, 0.3, 15]],
     ['ledge_s', [(LEDGE.x[0] + LEDGE.x[1]) / 2, lay(TOP1), LEDGE.z], [LEDGE.x[1] - LEDGE.x[0], 0.3, LEDGE.w]],
@@ -655,22 +690,40 @@ bathyarch.floodStrips(root, { flood, lampM }, {
 // side out of the top tier's walls, over the middle tier's ledge, and four
 // a side out of the sail's under its cap, which is flush with the walls so
 // their tops show.
+//
+// A port is boxed out of a wall's straight run. `beamPlates` seats one by
+// its middle, so a port whose end runs past the run onto a chamfered corner
+// hangs there with water behind it: the sail's foremost pair did, by 0.4 m
+// (#2030's review). `PORT_LAND` is the wall a port keeps past each end.
+const PORT_LAND = 0.2;
+const onRun = (what, stations, l, [aft, fore]) => {
+  for (const x of stations)
+    if (x - l / 2 < aft + PORT_LAND || x + l / 2 > fore - PORT_LAND)
+      throw new Error(`bulwark: a ${what} port from ${x - l / 2} to ${x + l / 2} runs past the wall's straight run, ${aft} to ${fore}`);
+};
 const CITADEL_PORTS = [-44, -36.5, -29, -21.5, -14];
+const CITADEL_PORT = [2.4, 1.2];
+onRun('citadel', CITADEL_PORTS, CITADEL_PORT[0], [T3.x[0] + T3.chamfer, T3.x[1] - T3.chamfer]);
 bathyarch.beamPlates(root, { lampM }, {
   on: 'armour_tier_3',
   t: 0.5,
   plates: [
-    ...CITADEL_PORTS.map((x, i) => [`citadel_port_s${i}`, 'lampM', [2.4, 1.2], [x, TOP3 - 1.1], 1]),
-    ...CITADEL_PORTS.map((x, i) => [`citadel_port_p${i}`, 'lampM', [2.4, 1.2], [x, TOP3 - 1.1], -1]),
+    ...CITADEL_PORTS.map((x, i) => [`citadel_port_s${i}`, 'lampM', CITADEL_PORT, [x, TOP3 - 1.1], 1]),
+    ...CITADEL_PORTS.map((x, i) => [`citadel_port_p${i}`, 'lampM', CITADEL_PORT, [x, TOP3 - 1.1], -1]),
   ],
 });
-const SAIL_PORTS = [-25.4, -21.8, -18.2, -14.6];
+// The sail's four stand 3.6 m apart, the rank centred on its straight run,
+// which ends where the fore corners' chamfer begins: 0.6 m of wall past
+// each end port. Only the fore corners are chamfered.
+const SAIL_PORTS = [-26.4, -22.8, -19.2, -15.6];
+const SAIL_PORT = [2, 1.2];
+onRun('sail', SAIL_PORTS, SAIL_PORT[0], [SAIL.x[0], SAIL.x[1] - SAIL_CHAMFER]);
 bathyarch.beamPlates(root, { lampM }, {
   on: 'sail',
   t: 0.5,
   plates: [
-    ...SAIL_PORTS.map((x, i) => [`sail_port_s${i}`, 'lampM', [2, 1.2], [x, SAIL_TOP - SAIL_CAP - 0.95], 1]),
-    ...SAIL_PORTS.map((x, i) => [`sail_port_p${i}`, 'lampM', [2, 1.2], [x, SAIL_TOP - SAIL_CAP - 0.95], -1]),
+    ...SAIL_PORTS.map((x, i) => [`sail_port_s${i}`, 'lampM', SAIL_PORT, [x, SAIL_TOP - SAIL_CAP - 0.95], 1]),
+    ...SAIL_PORTS.map((x, i) => [`sail_port_p${i}`, 'lampM', SAIL_PORT, [x, SAIL_TOP - SAIL_CAP - 0.95], -1]),
   ],
 });
 
