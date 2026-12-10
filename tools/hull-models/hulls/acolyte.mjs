@@ -123,7 +123,8 @@
  * and 8.67 m clear to port and 7.72, 8.50 and 8.60 m to starboard; nearest
  * plan the Directorate's Chorister, then the Lure, and the first plan of
  * another navy the Consortium's dormant Thurible since #2029 redrew it,
- * then its Beacon since #2030 redrew that, then the Knights' Harvester.
+ * then its Beacon since #2030 redrew that, then its Verger: the Knights'
+ * Harvester stood there until #2031 redrew it.
  * The same command reads the nearest plan live. What the
  * measure asks of the shape, which a later edit can break without any
  * part looking wrong:
@@ -162,8 +163,9 @@
  * - **The nearest plan is a Directorate hull.** The model before read
  *   the Consortium's Acolyte nearest and the Chorister after it. The draft
  *   pass read a body of four plates nearest the Chorister, which left the
- *   Chorister barely over the Knights' Harvester on its own row; that
- *   build was not baked again for this header.
+ *   Chorister barely over the Knights' Harvester on its own row, as
+ *   that hull was drawn until #2031; that build was not baked again for
+ *   this header.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
