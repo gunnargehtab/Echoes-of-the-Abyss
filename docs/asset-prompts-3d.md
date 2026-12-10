@@ -1628,7 +1628,7 @@ The four ordnance hulls of [units.md](units.md) "The ordnance hulls" (wave 3 of
 to say at RTS distance is *what it carries and how much of it*: four tubes are countable, a
 magazine of one reads as a single committed weapon, a decoy rack is not a gun, and a charge
 rack is not a tube. Two of the four are a cycle made into geometry — the Broadside is a box
-that four tubes are bolted to, so a spent one is four open doors on a bare deck, and the
+that four tubes are bolted to, so a spent one is four open doors on a bare hull, and the
 Lance is a rail for one weapon with the weapon's nose for a bow, so a spent one is a hilt
 with no blade. The lighting clause is the idle/cruise pair as ever: the Broadside's launches
 are its one transient, the Thurible's 85 belongs to the charge and not the hull, the Weaver's
@@ -1639,23 +1639,33 @@ a cone figure, lit ahead and dark astern like every Order hull.
 UNIT — Broadside (pair with Consortium): the alpha strike, 120 m — four tubes
 and a magazine of four, and no gun at all: twelve seconds of ordnance, then
 ninety of sailing home empty (SIG 42 idle, 58 cruise, +25 at each of the four
-launches; no gun; 700 hull; 40 m/s). A long riveted box hull, narrower than
-the Freighter's slab, carrying its four tubes outside the hull as four
-casings, two a side in tandem along each flank: each a banded pressure
-cylinder toed a few degrees outboard so the aft tube fires clear of the
-forward casing's tail, saddled to the flank, a hinged muzzle door on its
-forward face, a dogged breech door at its tail with a lit hoop round the
-casing ahead of it, so the plan is a box with two teeth a side and the teeth
-are the count. A chamfered ram bow, a square stern with two prop tunnels
-notched into it and two lit vents proud of the transom between them, a
-low bridge citadel aft, a dogged crew hatch on the foredeck, ballast
-blisters under the casings, plate patchworked older-under-newer. Between the
-casings the deck is bare plate — no turret, no crane, no mount: the hull is
-a box four tubes are bolted to, and once the four doors have opened there is
-nothing on it that points at anything. Sustained amber glow from the hoop at
-each breech door, the bridge ports and the stern vents, and one mark at the
-bow; each muzzle door floods for the instant of a launch, four times in
-twelve seconds, and is dark again after.
+launches; no gun; 700 hull; 40 m/s). One long riveted box pressure hull, a
+quarter as broad as it is long, its chines chamfered, the forward tenth
+drawn in to a blunt bow face over a third of the beam wide with a bow plate
+and a hazard band standing proud across it, the stern drawn in a fifth of
+the beam. Outside it, the four tubes as four casings, two a side in tandem
+along each flank: each a banded pressure cylinder over a quarter of the
+hull's length, toed a few degrees outboard so the after tube fires clear of
+the forward casing's tail, carried on two saddles off the flank with a band
+strapping it down over each and its outboard face at least 4 m clear of the
+pressure hull, a hinged muzzle door on its forward face, a dogged breech
+door at its tail with a lit hoop round the casing ahead of it — so the plan
+is a slab with two raked teeth a side, and the teeth are the count. Between
+each casing and the flank a wedge of open water widens from the breech to
+the muzzle, and nothing lies in it but the two saddles: no blister, no
+pipe, and the ballast tanks lie under the turn of the hull inside its plan.
+On the crown a short sail aft with a plane a side, a dogged crew hatch
+forward, and between them plate patchworked older-under-newer and nothing
+else — no turret, no crane, no mount: the hull is a box four tubes are
+bolted to, and once the four doors have opened there is nothing on it that
+points at anything. No ram and no teeth: the plough is the Bulwark's. Two
+shrouded screws abreast under the stern abaft a skeg, a rudder abaft each,
+inside the hull's length, so nothing stands ahead of the bow plate or off
+the stern. Sustained amber glow at rest and under way alike — the hoop at
+each breech door, the light the chart reads, with the sail's ports boxed
+out of its walls and two raised vent gratings on the stern's lip, and one
+mark at the bow; each muzzle door floods for the instant of a launch, four
+times in twelve seconds, and is dark again after.
 ```
 
 ```text

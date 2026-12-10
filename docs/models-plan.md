@@ -317,14 +317,16 @@ with a drive, sized to its berths. None carries a weapon.
 | Thurible | Directorate | 105 m | 16 | `thurible-directorate.glb` |
 | Lance | Knights | 95 m | 9 | `lance-hadron.glb` |
 
-- **Broadside.** `boxHull` narrower than the Freighter's pressure hull, a chamfered `ramBow`, a low
-  `citadel` aft, two `propTunnel`s notched into the stern, `ballastBlisters` under the
-  casings, patchwork plate, a `doggedHatch` on the foredeck. New: `tubeCasings` — four
-  casings outside the hull, two a side in tandem, each toed 7° outboard, saddled to the
-  flank, a hinged muzzle door forward and a dogged breech door aft with a lit hoop ahead
-  of it. Bare plate between them. Built loaded. Resting lamps: the hoop at each breech
-  door (the chart's light), the bridge ports, the stern `engineVents` proud of the
-  transom, a `bowLamp`; the muzzle floods are transients.
+- **Broadside.** A `chinedHull` 32 m in beam, a quarter of its length, its forward tenth
+  drawn in to a 12 m bow face under a `bowPlate`, and no ram: #2030 redrew it as a
+  submarine. A `sail` aft, a crew hatch forward (`deckHatches`), `keelTanks` inside the
+  plan, `skegScrews` with two shrouded screws, patchwork plate (`beamPlates`,
+  `deckPlates`). `tubeCasings`, written for this hull: four casings outside the hull,
+  two a side in tandem, each toed 7° outboard and carried on two saddles with open water
+  under the rest of it, a hinged muzzle door forward and a dogged breech door aft with a
+  lit hoop ahead of it. Built loaded. Resting lamps: the hoop at each breech door (the
+  chart's light), the sail's ports, two vent gratings on the stern's crown
+  (`seatedLamps`) and a bow lamp; the muzzle floods are transients.
 - **Weaver.** `nose`, `stem` with `growthRings`, three `decoyPods` in a row down the aft
   two thirds — the Sower's bladder orb at one size, centred on the stem so it threads
   them — the aftmost in an open `layPort` in the tail (new: the stem's skin flared into a

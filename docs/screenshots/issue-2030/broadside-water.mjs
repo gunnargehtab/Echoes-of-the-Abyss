@@ -251,5 +251,5 @@ for (const [side, sgn] of SIDES) {
       }
   console.log(`${side} water, ${n} lines, ${hidden} cut off before the casings' crowns:`);
   for (const [end, count] of [...ends].sort((a, b) => b[1] - a[1]))
-    console.log(`  ${((100 * count) / n).toFixed(0).padStart(3)} %  ${end}`);
+    console.log(`  ${((100 * count) / n).toFixed(1).padStart(5)} %  ${end} (${count})`);
 }

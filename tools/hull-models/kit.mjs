@@ -66,7 +66,8 @@
  * The scripts run three r169, the root package.json's exact pin, while the
  * client runs r187 (#1800). r187's `ExtrudeGeometry` merges near points, and
  * under it check.mjs reads plates in committed hulls with their normals
- * turned, up to 133° on broadside's `ram_plate`. Moving the scripts is a
+ * turned, up to 133° on the `ram_plate` the Broadside carried until #2030
+ * redrew it without a ram. Moving the scripts is a
  * re-export of the models, judged as shape work, not part of an upgrade.
  *
  * Nothing shims a canvas, so no image leaves GLTFExporter itself: it
