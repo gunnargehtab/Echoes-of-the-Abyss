@@ -25,7 +25,7 @@
  * the hull axis at y = 0: the bow band's face is the bow at +80 and the
  * pressure hull's stern face the stern at −80, 55.0 m across the
  * galleries' faces, and 41.8 m from the skeg's foot to the sail's cap.
- * 280 parts, 5,452 triangles, five materials: `hull_black`, `oxide_rust`,
+ * 280 parts, 5,472 triangles, five materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber` and `amber_lamp`. No accent is named: the
  * hull, the galleries and their doors are drawn to both sides, port at −z
  * (#642). What differs side to side is inside the outline: the plates,
@@ -54,11 +54,16 @@
  *
  * WHAT IT IS, from the bow:
  *
- * - **The bow**: `bow_plate`, a grey plate 24 m by 10 m let 0.2 m into
- *   the hull's bow face, its own face at +79.9, with `bow_band`, a
- *   hazard band 25 m long and 1.2 m high, across it: let 0.4 m into the
- *   plate and 0.1 m proud of it, its face the bow at +80. Nothing stands
- *   ahead of the band.
+ * - **The bow** (`bowPlate`): `bow_plate`, a grey plate cut to the hull's
+ *   bow face 2 m inside its every edge, so it is the face's own octagon,
+ *   24 m by 10 m over its flats with four chamfered corners, 197 m² of
+ *   the face's 327; let 0.2 m into the face, its own face at +79.9.
+ *   `bow_band`, a hazard band 25 m long and 1.2 m high, lies across it
+ *   from 1.9 m to 3.1 m over the axis: let 0.4 m into the plate and 0.1 m
+ *   proud of it, its face the bow at +80, its ends on the hull's face
+ *   past the plate's chamfers and 1.5 m inside the face's flanks. Every
+ *   corner of both lies on the face, and `bowPlate` refuses one that
+ *   does not. Nothing stands ahead of the band.
  * - **The pressure hull**, `pressure_hull` and its two ends
  *   (`chinedHull`): one black box 39 m in beam and 20 m deep from
  *   x = −75 to +73.6, its four chines chamfered, so that in section it
@@ -196,6 +201,11 @@
  *   newest, is the galleries, the casing, the sail and the gantries. From
  *   above grey stands a step over black and oxide on the chart's value
  *   scale.
+ * - **The bow plate is cut to the face, not a rectangle.** The face is
+ *   28 m by 14 m with its corners chamfered. The first cut's plate was a
+ *   rectangle 24 m by 10 m, and each corner hung 0.85 m off a chamfer,
+ *   3.8 m² of plate over open water (#2030 review). Drawn in 2 m from
+ *   every edge it keeps both measures and loses the corners.
  * - **Four amber marks at the bow, one of them lit.** `bow_band` across
  *   the bow plate, of which its ends and the 0.1 m it stands proud show
  *   from above, and the two stencils are hazard paint, the navy's asset
@@ -249,8 +259,13 @@ const CROWN = hull.crown;
 const FLANK = hull.half;
 const RING = FLANK + FRAME.proud;
 const FACE = HULL.x[1] + HEAD.length;
+// The plate is cut to the bow's face, 2 m inside its every edge, and the
+// band lies across it with its ends on the face. The builder refuses a
+// corner of either that hangs off the face: the first cut's plate was a
+// rectangle 24 m by 10 m, and its corners did (#2030 review).
 bathyarch.bowPlate(root, { grey, amber }, {
-  plate: { at: [FACE + (PLATE - BAND - 0.2) / 2, 0, 0], size: [PLATE - BAND + 0.2, 10, 24] },
+  face: hull.bow,
+  plate: { x: [FACE - 0.2, BOW - BAND], inset: 2 },
   band: { at: [BOW - 0.25, 2.5, 0], size: [0.5, 1.2, 25] },
 });
 

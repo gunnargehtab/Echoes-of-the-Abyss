@@ -161,9 +161,18 @@ bathyarch.liftFrame(root, { grey, rust, amber }, {
 });
 
 // The nose: a square wedge bolted to the fore bar, drawn in to a blunt tip,
-// the bumper plate across the tip and the hazard band on its face.
-bathyarch.squareWedge(root, grey, { name: 'nose_wedge', radii: [1.3, 2.8], length: 3.4, squash: [1.25, 0.8], at: [7.7, 0, 0] });
+// the bumper plate across the tip and the hazard band on its face. The
+// plate is a bumper and not a doubler: it caps the tip, 0.15 m wider than
+// it at each side and 0.06 m taller above and below, and `bowPlate`
+// refuses one that leaves a corner of the tip bare. The tip is the
+// wedge's fore end, a square of its smaller radius stood on its corners
+// and squashed with the rest.
+const NOSE = { radii: [1.3, 2.8], length: 3.4, squash: [1.25, 0.8], at: [7.7, 0, 0] };
+const TIP = [NOSE.radii[0] * Math.SQRT1_2 * NOSE.squash[0], NOSE.radii[0] * Math.SQRT1_2 * NOSE.squash[1]];
+bathyarch.squareWedge(root, grey, { name: 'nose_wedge', ...NOSE });
 bathyarch.bowPlate(root, { grey, amber }, {
+  face: { x: NOSE.at[0] + NOSE.length / 2, outline: [[-TIP[0], TIP[1]], [TIP[0], TIP[1]], [TIP[0], -TIP[1]], [-TIP[0], -TIP[1]]] },
+  bumper: true,
   plate: { at: [9.65, 0, 0], size: [0.5, 1.6, 2.6] },
   band: { at: [9.9, 0.2, 0], size: [0.2, 0.6, 2.8] },
 });

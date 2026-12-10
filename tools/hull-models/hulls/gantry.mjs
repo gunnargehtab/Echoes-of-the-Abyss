@@ -367,6 +367,7 @@ const FLANK = hull.half;
 const RING = FLANK + FRAME.proud;
 const FACE = HULL.x[1] + HEAD.length;
 bathyarch.bowPlate(root, { grey, amber }, {
+  face: hull.bow,
   plate: { at: [FACE + (PLATE - BAND - 0.2) / 2, 0, 0], size: [PLATE - BAND + 0.2, 4.4, 10] },
   band: { at: [BOW - 0.25, 1.3, 0], size: [0.5, 1.0, 11] },
 });

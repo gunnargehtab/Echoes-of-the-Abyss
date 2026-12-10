@@ -1332,11 +1332,66 @@ function refuseFlush(builder, a, b) {
 }
 
 /**
+ * How far `p` stands outside a convex `outline`, both `[z, y]` in one
+ * plane: the most it is past any edge, so zero or less is on the outline or
+ * inside it. Either way round.
+ */
+function offOutline(outline, [pz, py]) {
+  const n = outline.length;
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const [z0, y0] = outline[i];
+    const [z1, y1] = outline[(i + 1) % n];
+    area += z0 * y1 - z1 * y0;
+  }
+  const s = Math.sign(area);
+  let off = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const [z0, y0] = outline[i];
+    const [z1, y1] = outline[(i + 1) % n];
+    const len = Math.hypot(z1 - z0, y1 - y0);
+    off = Math.max(off, (-s * ((z1 - z0) * (py - y0) - (y1 - y0) * (pz - z0))) / len);
+  }
+  return off;
+}
+
+/** The four corners of a box square to the axes, as `[z, y]`: what it covers of a face across the keel. */
+const acrossKeel = ({ at, size }) =>
+  [
+    [-1, 1],
+    [1, 1],
+    [1, -1],
+    [-1, -1],
+  ].map(([sz, sy]) => [at[2] + (sz * size[2]) / 2, at[1] + (sy * size[1]) / 2]);
+
+/**
  * The plated bow: the plate across the bow face and the hazard band over
  * it (`bow_plate · bow_band`); a box hull with a bluff bow takes its own.
  * `names` renames either, and a call with no `plate` lays the band alone:
  * the Derrick's is `rubbing_strake`, one bar across a bow face that shows
  * its own plate (#2030).
+ *
+ * `face` is the face they lie on, `{ x, outline }`: its station and its
+ * outline as `[z, y]`, convex, which `chinedHull` returns for each end. The
+ * plate is one of two things. `{ at, size }` is a box, which a face tall
+ * enough for one takes (the Gantry's). `{ x: [aft, fore], inset }` is a
+ * plate cut to the face, its outline the face's drawn in by `inset` on
+ * every edge (`insetPlan`), so its corners are chamfered as the face's are:
+ * the Broadside's and the Freighter's faces are too squat for a box that is
+ * both as wide and as tall as the block's plate.
+ *
+ * Every corner of the plate and of the band has to lie on the face, and
+ * the builder refuses one that does not. A box hull's bow face is an
+ * octagon, and a rectangle drawn to its width and its height hangs its four
+ * corners off the chamfers, plate over open water: the Broadside's did by
+ * 0.56 m and the Freighter's by 0.85 m (#2030 review). It refuses a plate, or
+ * a band laid alone, that begins ahead of the face, since that one floats,
+ * and an `inset` so deep that an edge of the face is drawn in to nothing.
+ *
+ * `bumper` is the other relation, a craft's: the plate caps the tip of a
+ * wedge and is wider than the tip all round, so the guard is turned over
+ * and refuses a bumper that leaves a corner of the tip bare. Of its band
+ * only the guard below is asked. The Spark's is the one bumper.
  *
  * The band is paint with a thickness, so its forward face has to stand
  * ahead of the plate's and its back inside it. Laid flush the two are one
@@ -1345,19 +1400,75 @@ function refuseFlush(builder, a, b) {
  * stubs past the plate's ends (#2030 review). So a band under `BAND_PROUD`
  * of its plate is refused, and so is one that floats ahead of it.
  */
-export function bowPlate(root, { grey, amber }, { plate, band, names = {} }) {
+export function bowPlate(root, { grey, amber }, { face, plate, band, bumper = false, names = {} }) {
+  if (!face) throw new Error('bowPlate: no face to lie on');
+  const plateName = names.plate ?? 'bow_plate';
+  const bandName = names.band ?? 'bow_band';
+  const fore = (part) => part.at[0] + part.size[0] / 2;
+  const aft = (part) => part.at[0] - part.size[0] / 2;
+  const onFace = (name, corners) => {
+    for (const [z, y] of corners) {
+      const off = offOutline(face.outline, [z, y]);
+      if (off > 1e-9)
+        throw new Error(
+          `bowPlate: ${name} stands ${off.toFixed(3)} m off the bow face at z ${z.toFixed(3)}, y ${y.toFixed(3)}`
+        );
+    }
+  };
+  const begins = (name, x) => {
+    if (x > face.x + 1e-9)
+      throw new Error(`bowPlate: ${name} begins at ${x.toFixed(3)}, ahead of the bow face at ${face.x.toFixed(3)}`);
+  };
   if (plate) {
-    const fore = (part) => part.at[0] + part.size[0] / 2;
-    const proud = fore(band) - fore(plate);
+    const cutToFace = plate.inset !== undefined;
+    const outline = cutToFace ? insetPlan(face.outline, plate.inset) : acrossKeel(plate);
+    const [back, front] = cutToFace ? plate.x : [aft(plate), fore(plate)];
+    if (cutToFace)
+      outline.forEach(([z, y], i) => {
+        const j = (i + 1) % outline.length;
+        const run = (pts, k) => pts[j][k] - pts[i][k];
+        if (run(outline, 0) * run(face.outline, 0) + run(outline, 1) * run(face.outline, 1) <= 1e-9)
+          throw new Error(`bowPlate: an inset of ${plate.inset} draws an edge of the face in to nothing at z ${z.toFixed(3)}, y ${y.toFixed(3)}`);
+      });
+    begins(plateName, back);
+    if (bumper) {
+      for (const [z, y] of face.outline) {
+        const off = offOutline(outline, [z, y]);
+        if (off > 1e-9)
+          throw new Error(
+            `bowPlate: the bumper ${plateName} leaves the tip bare by ${off.toFixed(3)} m at z ${z.toFixed(3)}, y ${y.toFixed(3)}`
+          );
+      }
+    } else {
+      onFace(plateName, outline);
+      onFace(bandName, acrossKeel(band));
+    }
+    const proud = fore(band) - front;
     if (proud < BAND_PROUD - 1e-9)
       throw new Error(
         `bowPlate: the band's face stands ${proud.toFixed(3)} m proud of the plate's, under ${BAND_PROUD}`
       );
-    if (band.at[0] - band.size[0] / 2 > fore(plate))
-      throw new Error('bowPlate: the band floats ahead of the plate');
-    add(root, names.plate ?? 'bow_plate', box(...plate.size), grey, plate.at);
+    if (aft(band) > front) throw new Error('bowPlate: the band floats ahead of the plate');
+    if (cutToFace) {
+      // The outline is the face's own, crown first and on to starboard, so
+      // its sides face out with the stations bow first (kit.mjs `sweep`).
+      const mid = (k) => outline.reduce((sum, p) => sum + p[k], 0) / outline.length;
+      const [cz, cy] = [mid(0), mid(1)];
+      const half = (front - back) / 2;
+      const geo = sweep(
+        [
+          [half, 1, 1],
+          [-half, 1, 1],
+        ],
+        outline.map(([z, y]) => [z - cz, y - cy])
+      );
+      add(root, plateName, uvAlike(geo), grey, [(front + back) / 2, cy, cz]);
+    } else add(root, plateName, box(...plate.size), grey, plate.at);
+  } else {
+    begins(bandName, aft(band));
+    onFace(bandName, acrossKeel(band));
   }
-  add(root, names.band ?? 'bow_band', box(...band.size), amber, band.at);
+  add(root, bandName, box(...band.size), amber, band.at);
 }
 
 /**
@@ -1999,6 +2110,15 @@ export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
  * (`refuseFlush`): the foot's underside is `BAND_PROUD` under the leg's, and
  * a foot within `BAND_PROUD` of its leg's width, along the keel or across
  * it, is refused.
+ *
+ * A side beam runs into the two cross beams and ends inside them: it is
+ * `beam.inset` smaller than a cross beam on each of its four faces and ends
+ * that far inside each one's outer face. Drawn to the cross beams' own
+ * section and length, its top, its underside, its outboard face and each
+ * end lay in a face of theirs at all four corners, one finish in one plane
+ * twice over (#2030 review). An inset under `BAND_PROUD` is refused, and so
+ * is a side beam whose flanks come within `BAND_PROUD` of the legs' under
+ * it.
  */
 export function cutterGantry(root, { grey, rust, unlit }, opts) {
   const { fwd, aft, z, deck, top, leg, foot, beam, sill, keepers, brace, floods } = opts;
@@ -2019,12 +2139,13 @@ export function cutterGantry(root, { grey, rust, unlit }, opts) {
     add(root, post.name, box(...post.size), grey, post.at);
     add(root, step.name, box(...step.size), rust, step.at);
   });
-  bothSides((side, sgn) =>
-    add(root, `frame_beam_${side}`, box(fwd - aft + beam.t, beam.t, beam.t), grey, [
-      (fwd + aft) / 2,
-      top,
-      sgn * z,
-    ])
+  if (beam.inset < BAND_PROUD - 1e-9)
+    throw new Error(`cutterGantry: a side beam ends ${beam.inset} m inside the cross beams' faces, under ${BAND_PROUD}`);
+  const side = beam.t - 2 * beam.inset;
+  if (Math.abs(side - leg.t) / 2 < BAND_PROUD - 1e-9)
+    throw new Error(`cutterGantry: a side beam ${side} m wide over a leg ${leg.t} m wide shares its flanks, under ${BAND_PROUD} apart`);
+  bothSides((tag, sgn) =>
+    add(root, `frame_beam_${tag}`, box(fwd - aft + side, side, side), grey, [(fwd + aft) / 2, top, sgn * z])
   );
   for (const [x, tag] of stations)
     add(root, `frame_cross_${tag}`, box(beam.t, beam.t, 2 * z + beam.t), grey, [x, top, 0]);
@@ -2077,6 +2198,13 @@ export function cutterGantry(root, { grey, rust, unlit }, opts) {
  * nothing on the ladder points the way a tube points. The prong's tip is
  * the hood's forward edge, and the hull script puts it on the bow.
  *
+ * A cheek hangs from inside the top plate: its head ends half the plate's
+ * thickness inside it, and its outboard face and both its ends stand
+ * `head.lip` inside the plate's edges, so the plate is a lid with a lip all
+ * round. Drawn to the plate's own top, edge and ends, three faces of each
+ * cheek lay in three of the plate's (#2030 review). A lip under
+ * `BAND_PROUD` is refused.
+ *
  * The four chords run into the coupling block and end inside it, so the
  * block is not the boom's own section: a block within `BAND_PROUD` of the
  * boom's width or height over its chords is refused (`refuseFlush`).
@@ -2088,6 +2216,8 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
   const xc = (tip + aft) / 2;
   const onX = [0, 0, Math.PI / 2];
   const bay = length / bays;
+  if (head.lip < BAND_PROUD - 1e-9)
+    throw new Error(`cutterLadders: a burner cheek stands ${head.lip} m inside its hood's edges, under ${BAND_PROUD}`);
   for (const [tag, z] of ladders) {
     [
       [1, 1],
@@ -2125,10 +2255,10 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
       z,
     ]);
     bothSides((side, sgn) =>
-      add(root, `burner_cheek_${tag}_${side}`, box(head.length, head.height, head.plate), grey, [
+      add(root, `burner_cheek_${tag}_${side}`, box(head.length - 2 * head.lip, head.height - head.plate / 2, head.plate), grey, [
         tip + head.length / 2,
-        y,
-        z + sgn * (head.width / 2 - head.plate / 2),
+        y - head.plate / 4,
+        z + sgn * (head.width / 2 - head.lip - head.plate / 2),
       ])
     );
     add(
@@ -2166,9 +2296,12 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
  * the sight strip along its top in the unlit finish, lit only cutting with
  * the ladders (§3.2 rule 2). A wheel is a ring, and a ring round a hub
  * touches nothing, so each has one spoke, a bar up its diameter, and the hub
- * runs from inside the header through the spoke's middle. The builder
- * refuses a hub that begins ahead of the header's face or stops short of
- * its spoke, and a spoke that stops short of its ring: the first cut's hubs
+ * runs from inside the header through the spoke's middle. The spoke ends on
+ * the centre line of the ring's tube, top and bottom, where the ring as cut
+ * crosses it: a flat at six sides, nearer the hub than the ring's radius.
+ * Drawn to the radius, each end stood 0.012 m out through the tube (#2030
+ * review). The builder refuses a hub that begins ahead of the header's face
+ * or stops short of its spoke: the first cut's hubs
  * ended 0.02 m abaft their spokes, so three wheels and three spokes hung on
  * nothing (#2030 review). Two things carry the header and say where the gas
  * comes from. `posts`, `{ on, r, z, sink }`: a post a side under the header
@@ -2194,19 +2327,24 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
   });
   // The chain a valve hangs by: header, hub, spoke, ring. The header's
   // forward face at its axis' height is a flat at any count that does not
-  // divide by four, its inradius off the axis; the spoke is a diameter of
-  // the ring's centre line, so each end of it is inside the tube.
+  // divide by four, its inradius off the axis. The spoke stands up the
+  // wheel, a quarter-turn round from the ring's first corner, and ends
+  // where the tube's centre line crosses it: the ring's radius where a
+  // corner stands there and less between two, its inradius at the middle of
+  // a flat. The tube's centre is the thickest of it across the wheel, wider
+  // than the spoke at any count, so each end is inside the tube.
   const hubAft = valves.hub.x - valves.hub.length / 2;
   const hubFore = valves.hub.x + valves.hub.length / 2;
   const headerFace = hx + header.r * Math.cos(Math.PI / rule.round(header.r));
   const spokeAft = valves.wheel.x - valves.wheel.t / 2;
-  const spokeHalf = valves.wheel.R;
+  const ringSides = rule.round(valves.wheel.R + valves.wheel.t);
+  const ringStep = (2 * Math.PI) / ringSides;
+  const offFlat = (((Math.PI / 2) % ringStep) + ringStep) % ringStep - ringStep / 2;
+  const spokeHalf = (valves.wheel.R * Math.cos(ringStep / 2)) / Math.cos(offFlat);
   if (hubAft >= headerFace)
     throw new Error(`gasManifold: a valve hub begins at ${hubAft}, ahead of the header's forward face at ${headerFace}`);
   if (hubFore <= spokeAft)
     throw new Error(`gasManifold: a valve hub ends at ${hubFore}, short of its spoke's after face at ${spokeAft}`);
-  if (spokeHalf <= valves.wheel.R - valves.wheel.t)
-    throw new Error(`gasManifold: a valve spoke ${spokeHalf} m from the hub stops short of its ring's tube`);
   for (const [tag, z] of valves.at) {
     add(
       root,
@@ -5743,7 +5881,10 @@ export function quarterLegs(root, mat, { outline, y: [foot, top], name = 'drive_
  * and `stern.length`, so in plan each end is two straight chamfers and a
  * square face. `frames` are hoops of the same section `proud` of the
  * skin, `<name>_frame_<i>`. Returns the crown's height, the flat's and
- * the hull's half-beam, and the flank's half-height.
+ * the hull's half-beam, the flank's half-height, and each end's face as
+ * `bowPlate` takes one: `bow` and `stern`, `{ x, outline }`, the face's
+ * station and its eight corners as `[z, y]`, crown first and on to
+ * starboard.
  */
 export function chinedHull(root, { hull, end, frame }, opts) {
   const { name = 'pressure_hull', x: [aft, fore], half: [hb, hh], y = 0, flat = 0.4, flank = 0.45 } = opts;
@@ -5781,7 +5922,15 @@ export function chinedHull(root, { hull, end, frame }, opts) {
         [fx - frames.w / 2, hb + frames.proud, hh + frames.proud],
       ])
     );
-  return { crown: y + hh, flat: flat * hb, half: hb, sheer: flank * hh };
+  const face = (x, [b, h]) => ({ x, outline: section.map(([u, v]) => [u * b, y + v * h]) });
+  return {
+    crown: y + hh,
+    flat: flat * hb,
+    half: hb,
+    sheer: flank * hh,
+    bow: face(fore + bow.length, bow.half),
+    stern: face(aft - stern.length, stern.half),
+  };
 }
 
 /**

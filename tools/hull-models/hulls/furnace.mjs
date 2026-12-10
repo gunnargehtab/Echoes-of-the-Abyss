@@ -115,8 +115,11 @@
  *   hood and 2.7 m wide, 0.05 m proud of the boom's chords on each side: the
  *   four chords end a metre inside it and the two gas lines' inboard edges
  *   run 0.05 m into its sides. `burner_hood_<tag>`, a grey top plate 4 m by
- *   6 m from x = +53.5 to the bow over two cheeks 4 m deep; and under it
- *   `burner_nozzle_<tag>`, 1.6 m across and 2.4 m long, wholly inside the
+ *   6 m and 0.5 m thick from x = +53.5 to the bow, a lid over two cheeks
+ *   whose feet are 4 m under its top: each cheek's head ends 0.25 m inside
+ *   the plate, and its outboard face and both ends stand 0.1 m inside the
+ *   plate's edges, so no face of a cheek lies in a face of the plate. Under
+ *   it `burner_nozzle_<tag>`, 1.6 m across and 2.4 m long, wholly inside the
  *   hood. Two oxide gas lines lie outboard of each boom's lower chords,
  *   3.7 m across the pair, held by four straps, and a feed drop at the heel
  *   comes down from each line onto the header. The outer ladders' lines lie
@@ -126,8 +129,11 @@
  *   faces 11.7 m off the keel, 0.3 m inside the flank, each through an
  *   oxide foot 2.6 m by 1.3 m, 0.05 m proud of the leg on each side and
  *   0.05 m deeper than it, stepped into the shoulder's plate. The forward pair land on the frame at +31.3: the ring
- *   runs through each foot and through the forward 0.25 m of its leg. A top
- *   beam a side and a cross beam at each station 15.3 m over the axis, a
+ *   runs through each foot and through the forward 0.25 m of its leg. A
+ *   cross beam 1.4 m square at each station, its top 15.3 m over the axis,
+ *   and a top beam a side 1.3 m square run into both: 0.05 m inside the
+ *   cross beams' tops, undersides, ends and outer faces at each corner, and
+ *   0.05 m proud of the leg under it on each flank. A
  *   diagonal brace a side, an oxide guide sill at each station under the
  *   booms and a keeper over each boom at both, let 0.05 m into its upper
  *   chords. `bow_flood_s` and `_p` stand on the forward cross beam 6 m
@@ -143,8 +149,10 @@
  *   top rail, so the line reads bank, header, ladder. A valve under each
  *   ladder's heel on the header's forward face: a hub 1.3 m long from
  *   0.13 m inside the header's forward plate, a wheel 1.3 m across facing
- *   the bow 1.5 m ahead of the header's axis, and a spoke up the wheel's
- *   diameter, which the hub runs through to end 0.05 m proud of it.
+ *   the bow 1.5 m ahead of the header's axis, and a spoke 0.95 m long up
+ *   the wheel, each end on the centre line of the ring's tube where a flat
+ *   of its six crosses, inside the tube; the hub runs through the spoke to
+ *   end 0.05 m proud of it.
  *   `manifold_strip` lies along the header's crown, 20 m long.
  * - **The banks** (`gasBanks`): on each bow quarter from x = +6 to +30,
  *   0.21 of the length, a rack 5.2 m wide whose bed and inboard rail run
@@ -446,9 +454,15 @@ const BOOM_TOP = LADDER.y + LADDER.half + LADDER.chord / 2;
 // A keeper is let into the upper chords' tops: laid on them, its underside
 // and the light strip's, which passes through it, were one plane.
 const KEEPER_LET = 0.05;
+// A side beam is 0.05 m smaller than a cross beam on every face and ends
+// that far inside each: drawn to the cross beams' own section, four of its
+// faces lay in four of theirs at every corner (#2030 review). At 1.3 m it
+// still stands 0.05 m proud of the 1.2 m leg under it, and the builder
+// refuses a beam that does neither.
+const BEAM_INSET = 0.05;
 bathyarch.cutterGantry(root, { grey, rust, unlit }, {
   fwd: GANTRY.fwd, aft: GANTRY.aft, z: GANTRY.z, deck: LEG_FOOT, top: GANTRY.top,
-  leg: { t: GANTRY.leg }, foot: GANTRY.foot, beam: { t: GANTRY.beam },
+  leg: { t: GANTRY.leg }, foot: GANTRY.foot, beam: { t: GANTRY.beam, inset: BEAM_INSET },
   sill: { t: GANTRY.sill, y: BOOM_FOOT - GANTRY.sill / 2 },
   keepers: { at: LADDERS, y: BOOM_TOP + 0.3 - KEEPER_LET, size: [1.4, 0.6, 3.4] },
   brace: { t: 0.6 },
@@ -486,6 +500,11 @@ if (HEADER.x + VALVE.wheel + 0.2 > GANTRY.aft - GANTRY.sill / 2) throw new Error
 // the four run into it and end there: as wide as the boom, its sides and
 // theirs were one plane in two materials, and the builder refuses that.
 const BLOCK_HALF = LADDER.half + LADDER.chord / 2 + 0.05;
+// A hood's top plate is a lid with a lip: each cheek's outboard face and
+// both its ends stand HOOD_LIP inside the plate's edges and its head ends
+// inside the plate, where the first cut's lay in the plate's own top, edge
+// and ends (#2030 review).
+const HOOD_LIP = 0.1;
 
 // The three ladders: 33 m of lattice boom each from x 20.5 to 53.5 with the
 // hood to 57.5; four chords, six bays of lacing on each side face and
@@ -497,7 +516,7 @@ bathyarch.cutterLadders(root, { grey, rust, unlit }, {
   half: LADDER.half, chord: LADDER.chord, bays: 6, lace: 0.35,
   strip: { inset: 2, h: 0.25, w: 0.7 },
   head: {
-    ...HOOD, plate: 0.5,
+    ...HOOD, plate: 0.5, lip: HOOD_LIP,
     block: { size: [2.4, HOOD.height - 0.9, 2 * BLOCK_HALF], dx: 0.2 },
     nozzle: { r: 0.8, length: 2.4, dx: 1.9, dy: -0.3 },
   },

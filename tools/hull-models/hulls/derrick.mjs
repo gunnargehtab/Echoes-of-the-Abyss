@@ -339,6 +339,7 @@ const FACE = HULL.x[1] + HEAD.length;
 // "A squared bow with a rubbing strake across it": one hazard bar across
 // the bow's face, let 0.1 m into it, and its forward face is the bow.
 bathyarch.bowPlate(root, { grey, amber }, {
+  face: hull.bow,
   band: { at: [BOW - 0.25, 1.5, 0], size: [0.5, 1.4, 2 * HEAD.half[0]] },
   names: { band: 'rubbing_strake' },
 });

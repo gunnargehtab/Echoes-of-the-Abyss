@@ -44,7 +44,7 @@
  * Metre-true at 120 m along +X with no root scale, the hull's axis at
  * y = 0: the bow band's face is the bow at +60 and the stern's face the
  * stern at −60, 53.7 m across the muzzle flanges, and 28.2 m from the
- * shrouds' feet to the sail's cap. 192 parts, 3,888 triangles, six
+ * shrouds' feet to the sail's cap. 192 parts, 3,908 triangles, six
  * materials: `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`,
  * `amber_vent` and `amber_lamp`. No accent is named: the hull, the casings,
  * the tanks and the stern gear are drawn to both sides, port at −z (#642).
@@ -65,6 +65,10 @@
  * - Nothing else stands outboard of the flank's plates: the ballast tanks
  *   reach 12.8 m off the keel, the sail's planes 5.3 m, and the flank's
  *   plates and rivets 16.3 m.
+ * - The 4 m is the casing's outboard skin, not the water inboard of it.
+ *   The wedge of water between a casing and the flank is under 4 m wide
+ *   everywhere but the forward end of each mouth, where it opens to 4.5 m
+ *   (the next section).
  *
  * WHAT THE WATER SHOWS, as
  * `node docs/screenshots/issue-2030/broadside-water.mjs` read the baked map
@@ -93,11 +97,15 @@
  *
  * WHAT IT IS, from the bow:
  *
- * - **The bow** (`bowPlate`): `bow_plate`, a grey plate 10.4 m by 4.2 m on
- *   the bow's face, 0.3 m proud of it; `bow_band`, the hazard band, 11.2 m
- *   by 1 m across the plate, its face the bow at +60 and 0.1 m proud of the
- *   plate's, its ends on the hull's face past the plate's. No ram, no
- *   plough, no teeth.
+ * - **The bow** (`bowPlate`): `bow_plate`, a grey plate cut to the bow's
+ *   face 0.8 m inside its every edge, so it is the face's own octagon,
+ *   10.4 m by 3.65 m over its flats with four chamfered corners, 31.0 m² of
+ *   the face's 52.6, and 0.3 m proud of it. `bow_band`, the hazard band,
+ *   11.2 m by 1 m across the plate from 0.1 m to 1.1 m over the axis, under
+ *   the face's chamfers: its face the bow at +60 and 0.1 m proud of the
+ *   plate's, its ends on the hull's face, 0.4 m past the plate's flanks
+ *   and 0.4 m inside the face's. Every corner of both lies on the face,
+ *   and `bowPlate` refuses one that does not. No ram, no plough, no teeth.
  * - **The pressure hull**, `pressure_hull` and its two ends
  *   (`chinedHull`): a black box 32 m in beam and 14 m deep, 0.27 of the
  *   length, its four chines chamfered, so the crown's flat is 12.8 m wide
@@ -215,6 +223,12 @@
  *   aspect, so every facet of it is flat (the Tender's reason), and a face
  *   12 m wide is 5.25 m tall: the crown comes down 4.4 m over the forward
  *   12 m.
+ * - **The bow plate is cut to the face, not a rectangle.** The face is
+ *   12 m by 5.25 m with its corners chamfered, so a rectangle as wide as
+ *   the first cut's 10.4 m fits it only 3 m tall, a strip under its band.
+ *   The first cut's was 4.2 m tall, and each corner hung 0.56 m off a
+ *   chamfer, over open water; its band's upper corners missed the face by
+ *   0.05 m, and the band lies 0.3 m lower now (#2030 review).
  * - **The saddles' stations are the owner's mock's**, 3 m and 20 m ahead
  *   of the breech and 5 m long. They are blocks square to the keel, 4 m
  *   tall and set 0.4 m low on the casing's axis, so the drum sits down in
@@ -331,12 +345,16 @@ const flatAt = (x) =>
 const keelAt = (x) => -(x < HULL.x[0] ? HALF[1] + ((TAIL.half[1] - HALF[1]) * (HULL.x[0] - x)) / TAIL.length : HALF[1]);
 const clearOfFrames = (x0, x1, by = 0.2) => !FRAME.x.some((f) => x1 > f - FRAME.w / 2 - by && x0 < f + FRAME.w / 2 + by);
 
-// "A bow plate and a hazard band standing proud across it": the plate on
-// the bow's face inside its edges, the band across the plate with its ends
-// on the face past the plate's, its own face the bow at +60.
+// "A bow plate and a hazard band standing proud across it": the plate cut
+// to the bow's face, 0.8 m inside its every edge, the band across the plate
+// with its ends on the face past the plate's, its own face the bow at +60.
+// The band lies under the face's chamfers, where the face is its full 12 m
+// wide. The builder refuses a corner of either that hangs off the face: the
+// first cut's plate was a rectangle 10.4 m by 4.2 m, and its corners did.
 bathyarch.bowPlate(root, { grey, amber }, {
-  plate: { at: [FACE + (PLATE - BAND - 0.2) / 2, 0, 0], size: [PLATE - BAND + 0.2, 4.2, 10.4] },
-  band: { at: [BOW - 0.25, 0.9, 0], size: [0.5, 1.0, 11.2] },
+  face: hull.bow,
+  plate: { x: [FACE - 0.2, BOW - BAND], inset: 0.8 },
+  band: { at: [BOW - 0.25, 0.6, 0], size: [0.5, 1.0, 11.2] },
 });
 
 // THE CASINGS (the header): four tubes outside the pressure hull, two a
