@@ -1503,16 +1503,130 @@ function bone(root, name, mat, [rootR, tipR], a, b) {
 }
 
 /* --------------------------------------------------------------------------
- * The Thurible, the Order's (#1440, on the Chorister's rule): the censer
+ * The Thurible, the Order's (#1440, redrawn in #2031 off #2023): the censer
  * that bombs upward. What the kind adds and no Order hull had is a rack of
- * open wells let into a shield's back, and three ways of dressing a
- * shield's *rim* — blades off its edge, limbs folded under it, marks along
- * it — each drawn as the mirrored pair the faction block asks of this
- * navy. Every builder seats its parts by functions the hull supplies,
- * `crown(x, z)` and `flank(x)`, as the Directorate's Thurible builders do
- * (factions/directorate.mjs `chargeRack`), because the shield is the hull's
- * own spar and no builder here knows its profile.
+ * open wells let into a shield's back. Until #2031 the shield was shadow
+ * indigo over a tail of three indigo segments with a waist at each join,
+ * and its rim was dressed three ways: blades off its edge (`rimBlades`),
+ * limbs folded under it (`foldedLimbs`) and marks along it. That was the
+ * plan the kind's block gave every navy before #2027; a waist between
+ * plates and a limb rank are the Directorate's rule (docs/factions.md,
+ * "Silhouette law"), indigo is no body for this navy, and those two
+ * builders went with the plan. The owner's reading (10 December 2026,
+ * #2031): the shield and the tail in straight edges, with no limbs and no
+ * rim blades, keeping the block's plan, a shield tapering to a tail.
+ *
+ * So the kind is one blade drawn through its knuckles (`knuckleBlade`), the
+ * tail rooted in it (`tailBlade`), the rack (`chargeWells`), the gun
+ * (`spineGun`) and the marks (`rimMarkPairs`). The rack and the gun are
+ * seated by what `knuckleBlade` returns, `skin(x, z)` and `belly(x, z)`,
+ * and each throws on a mount that would stand out of the shield.
  * ------------------------------------------------------------------------ */
+
+/**
+ * A blade drawn through knuckles: `kiteBlade`'s prisms, one for each
+ * straight run of a plan that has more than a shoulder. `stations` is
+ * `[x, half]`, stern first, a station and half the beam there, and
+ * `names` one part name for each run between two of them. Every prism is
+ * four-sided, on its corner and pressed alike, `height` over the axis at
+ * the widest station. So the ridge and both chines run straight from each
+ * knuckle to the next, each run meets the next base to base, and from
+ * above every edge is straight. A last station of no beam is a true point.
+ * A first one with beam is cut square there, for the part that closes it
+ * or the blade it is rooted in.
+ *
+ * Returns what `kiteBlade` returns, for the builders that take one:
+ * `halfBeam(x)`, the chine's distance from the keel at a station, 0 off
+ * the blade's length; `crown(x)`, the ridge's height there; and `y`, the
+ * axis's. With them `skin(x, z)`, the upper skin's height at a point of
+ * the plan and NaN off it, `belly(x, z)`, the lower skin's, and `press`,
+ * the fall of a flank for every metre off the ridge.
+ */
+export function knuckleBlade(root, mat, { names, stations, height, y = 0 }) {
+  if (names.length !== stations.length - 1)
+    throw new Error(`knuckleBlade: ${names.length} names for ${stations.length} stations`);
+  const press = height / Math.max(...stations.map(([, half]) => half));
+  stations.slice(1).forEach(([x1, fore], i) => {
+    const [x0, aft] = stations[i];
+    prism(root, mat, {
+      name: names[i],
+      fore,
+      aft,
+      length: x1 - x0,
+      at: [(x0 + x1) / 2, y, 0],
+      scale: [1, press, 1],
+    });
+  });
+  const halfBeam = (x) => {
+    const k = stations.findIndex(([sx]) => sx >= x);
+    if (k < 0 || x < stations[0][0]) return 0;
+    if (k === 0) return stations[0][1];
+    const [x0, h0] = stations[k - 1];
+    const [x1, h1] = stations[k];
+    return h0 + ((h1 - h0) * (x - x0)) / (x1 - x0);
+  };
+  const over = (x, z) => {
+    const half = halfBeam(x);
+    return half > 0 && Math.abs(z) <= half ? (half - Math.abs(z)) * press : NaN;
+  };
+  return {
+    halfBeam,
+    crown: (x) => y + halfBeam(x) * press,
+    skin: (x, z) => y + over(x, z),
+    belly: (x, z) => y - over(x, z),
+    press,
+    y,
+  };
+}
+
+/**
+ * The Thurible's tail: "shell plates behind it … drawn down to a telson
+ * spike" (the Thurible block) said the Order's way is one tail blade and a
+ * crystal telson. The blade is `knuckleBlade`'s, `tail_blade` where
+ * `stations` gives one run and `tail_blade_<i>` stern first where it
+ * gives more, so a stepped tail narrows at a knuckle and never at a waist.
+ * Its foremost station is its root, inside `host`, the blade it trails
+ * from, as `knuckleBlade` returns it: the root's ridge, its keel edge and
+ * its two chines must all lie between the host's two skins, and a root
+ * that does not throws, since a tail rooted in water is one the conn view
+ * shows floating.
+ *
+ * `telson` is the stone on the end and the hull's drive: a four-sided
+ * crystal point `telson.length` long, pressed as the tail is, its base
+ * `telson.inset` narrower a side than the tail's after end and
+ * `telson.sink` forward of it, inside the tail. Its point is the stern.
+ * A base that is not narrower throws.
+ *
+ * The tail's runs stern first, then `telson`. Returns the tail as
+ * `knuckleBlade` does.
+ */
+export function tailBlade(root, { alloy, crystal }, opts) {
+  const { stations, height, host, telson, y = 0 } = opts;
+  const runs = stations.length - 1;
+  const names = stations.slice(1).map((_, i) => (runs === 1 ? 'tail_blade' : `tail_blade_${i}`));
+  const tail = knuckleBlade(root, alloy, { names, stations, height, y });
+  const [rootX, rootHalf] = stations[runs];
+  const inHost = (py, z) => py < host.skin(rootX, z) && py > host.belly(rootX, z);
+  if (
+    !inHost(tail.crown(rootX), 0) ||
+    !inHost(2 * y - tail.crown(rootX), 0) ||
+    !inHost(y, rootHalf) ||
+    !inHost(y, -rootHalf)
+  )
+    throw new Error(`tail_blade: its root stands out of its host at x = ${rootX}`);
+  const [endX, endHalf] = stations[0];
+  if (!(telson.inset > 0 && telson.inset < endHalf && telson.sink > 0))
+    throw new Error('telson: its base stands out of the tail');
+  prism(root, crystal, {
+    name: 'telson',
+    fore: endHalf - telson.inset,
+    aft: 0,
+    length: telson.length,
+    at: [endX + telson.sink - telson.length / 2, y, 0],
+    scale: [1, tail.press, 1],
+  });
+  return tail;
+}
 
 /**
  * The charge rack, the Order's: open-topped cells let into the shield's
@@ -1550,10 +1664,21 @@ function bone(root, name, mat, [rootR, tipR], a, b) {
  * charge's, above the hull — so the floor is the one dark cladding a hull
  * of this navy carries (`ink.darkSteel`, the Offertory's cradle floors),
  * never the seam's base.
+ *
+ * `crown(x, z)` is the shell's upper skin, the hull's own function of its
+ * blade, and `belly(x, z)` its lower one where a script gives it. Two
+ * mounts are tested at the six corners of each ring, since #2031: the
+ * collar's foot must lie under the skin at every corner of its outer ring,
+ * and over the belly where one is given, and the floor's underside must
+ * stand over the skin at every corner of the bore. A cell that fails
+ * either throws: a collar that shows water under its downhill side is one
+ * the conn view shows floating, and a floor the facet comes through is no
+ * floor.
  */
 export function chargeWells(root, { collar: collarMat, floor: floorMat, lid: lidMat }, opts) {
   const {
     crown,
+    belly = null,
     pairs,
     r = 2.8,
     wall = 0.55,
@@ -1580,12 +1705,27 @@ export function chargeWells(root, { collar: collarMat, floor: floorMat, lid: lid
   const lidGeo = cyl(r, r, lid.t, 6);
   const apothem = r * Math.cos(Math.PI / 6);
   const pinGeo = cyl(hinge.r, hinge.r, r + 2 * hinge.r, 6);
+  // A ring's six corners in plan, a vertex on ±z and a flat on ±x.
+  const corners = (radius) =>
+    [0, 1, 2, 3, 4, 5].map((k) => [
+      radius * Math.sin((k * Math.PI) / 3),
+      radius * Math.cos((k * Math.PI) / 3),
+    ]);
   pairs.forEach(({ x, z }, i) =>
     bothSides((side, sgn) => {
       const name = `cell_${i}_${side}`;
       const y = crown(x, sgn * z);
       if (!Number.isFinite(y)) throw new Error(`${name}: no shell at x = ${x}, z = ${sgn * z}`);
       const top = y + proud;
+      for (const [dx, dz] of corners(r)) {
+        const skin = crown(x + dx, sgn * z + dz);
+        const under = belly ? belly(x + dx, sgn * z + dz) : -Infinity;
+        if (!(y - sink < skin && y - sink > under))
+          throw new Error(`${name}_collar: its foot stands out of the shell`);
+      }
+      for (const [dx, dz] of corners(inner))
+        if (!(top - depth - floor > crown(x + dx, sgn * z + dz)))
+          throw new Error(`${name}_well: the shell comes through its floor`);
       add(
         root,
         `${name}_collar`,
@@ -1613,104 +1753,6 @@ export function chargeWells(root, { collar: collarMat, floor: floorMat, lid: lid
 }
 
 /**
- * Blades off a shield's rim, in mirrored pairs, `rim_blade_${i}_${side}`
- * each: the Directorate's rim spines said the Order's way — a thin alloy
- * plan (`plane`, the family's wing) rooted `sink` inside the vertical
- * flank facet at its station and reaching `reach` out past it to a point,
- * its `chord` along the flank and its tip `rake` metres ahead of the
- * root's middle, lying level at `y`, `t` thick. A spike lying out past the
- * rim reads as a spike in plan, which is why the Directorate puts its
- * spines on the rim and not the back; a blade is what the Order cuts a
- * spike as (the Clarion's wings, the Lance's guards). `flank(x)` is the
- * shell's half-beam at `x`, the hull's own function of its spar, read at
- * each root corner since a kite's rim is not parallel to the keel.
- * `stations` is `[x]`, one a pair; the Directorate's `rimSpines` refuses a
- * mirrored pair, and this draws nothing else.
- */
-export function rimBlades(root, alloy, opts) {
-  const { flank, stations, chord = 5, reach = 9, rake = 2.2, t = 0.9, y = 0, sink = 1.5 } = opts;
-  stations.forEach((x, i) => {
-    const aft = x - chord / 2;
-    const fore = x + chord / 2;
-    const rootAft = flank(aft) - sink;
-    const rootFore = flank(fore) - sink;
-    if (rootAft <= 0 || rootFore <= 0)
-      throw new Error(`rim_blade_${i}: no shell to root in at x = ${x}`);
-    const outline = [
-      [aft, rootAft],
-      [fore, rootFore],
-      [x + rake, flank(x) + reach],
-    ];
-    bothSides((side, sgn) => plane(root, `rim_blade_${i}_${side}`, alloy, { outline, t, y }, sgn));
-  });
-}
-
-/**
- * Walking limbs folded under a shield's rim, in mirrored pairs — the
- * Directorate's "folded walking limbs" said the Order's way, in the bones
- * the Order's Acolyte planted until #2031 redrew it (`plantedLimbs`, which
- * went with that plan), folded rather than planted. Each limb
- * is five parts, `limb_${i}_${side}_hip`, `_femur`, `_knee`, `_tibia` and
- * `_claw`: an alloy hip block (`hip.size`, `[along, tall, across]`) on
- * the vertical flank facet at `[x, y]`, its centre `hip.sink` inside the
- * skin; a four-facet alloy femur `femur.r` `[root, tip]` from the hip
- * `femur.reach` outboard and `femur.drop` down to the knee, an alloy block
- * (`knee.size`); a four-facet tibia from the knee `tibia.fold` forward
- * along the hull, `tibia.in` back inboard and `tibia.drop` down to the
- * ankle — the fold, which is what tucks the limb under the rim; and from
- * the ankle a crystal point `claw.r` by `claw.length` lying forward along
- * the hull, the Order's stone for a tip (`point`). The knee is the one
- * joint out past the rim, and from above a folded rank reads as a row of
- * knees along the edge, as the Directorate's reads as a row of tips.
- *
- * `pairs` is `[{ x, y }]`, the hip's station and height on the flank, and
- * every pair is drawn on both sides, starboard first (`bothSides`, port
- * −z, #642); the Directorate's `limbs` is the one pair that navy allows
- * and is mirrored too. `flank(x)` is the shell's half-beam at the hip's
- * station; a station with no flank is refused, because a limb rooted in
- * water is a limb the conn view shows floating. Returns the joints,
- * `[{ i, side, hip, knee, ankle }]`, for the record.
- */
-export function foldedLimbs(root, { alloy, crystal: clawMat }, opts) {
-  const {
-    flank,
-    pairs,
-    hip = { sink: 0.6, size: [2.0, 1.6, 1.8] },
-    femur = { r: [0.8, 0.6], reach: 3.2, drop: 2.6 },
-    knee = { size: [2.0, 1.6, 1.6] },
-    tibia = { r: [0.6, 0.45], fold: 5.5, in: 2.2, drop: 1.2 },
-    claw = { r: 0.6, length: 2.4 },
-  } = opts;
-  const joints = [];
-  pairs.forEach(({ x, y }, i) => {
-    const half = flank(x);
-    if (half <= hip.sink) throw new Error(`limb_${i}: no shell to root on at x = ${x}`);
-    bothSides((side, sgn) => {
-      const name = `limb_${i}_${side}`;
-      const hipAt = [x, y, sgn * (half - hip.sink)];
-      const kneeAt = [x, y - femur.drop, sgn * (half - hip.sink + femur.reach)];
-      const ankle = [x + tibia.fold, kneeAt[1] - tibia.drop, kneeAt[2] - sgn * tibia.in];
-      add(root, `${name}_hip`, box(...hip.size), alloy, hipAt);
-      bone(root, `${name}_femur`, alloy, femur.r, hipAt, kneeAt);
-      add(root, `${name}_knee`, box(...knee.size), alloy, kneeAt);
-      bone(root, `${name}_tibia`, alloy, tibia.r, kneeAt, ankle);
-      // A point is born apex +y; a quarter turn about z lays it forward,
-      // its base ring on the ankle (`point`, `tipUp`).
-      add(
-        root,
-        `${name}_claw`,
-        cyl(0, claw.r, claw.length, 4),
-        clawMat,
-        [ankle[0] + claw.length / 2, ankle[1], ankle[2]],
-        [0, 0, -Math.PI / 2]
-      );
-      joints.push({ i, side, hip: hipAt, knee: kneeAt, ankle });
-    });
-  });
-  return joints;
-}
-
-/**
  * Marks along a rim in mirrored pairs, `${name}_${i}_${side}` each: the
  * Directorate's photophore rows (`rimPhotophores`) said the Order's way —
  * `crystal_seam` boxes of `size` `[along, tall, across]`, each dropped
@@ -1735,23 +1777,37 @@ export function rimMarkPairs(root, light, { name, on, spots, size = [1.2, 0.3, 1
 /**
  * The spine-gun on the centreline, the Chorister's rail pair with a barrel
  * between (hulls/chorister-hadron.mjs, "a rail each side of the spine"):
- * an alloy `mount` block (`mount.size`) seated on the spine's top at the
- * breech station `x` with its centre `mount.sink` under `y`, the spine's
- * top there; a four-facet alloy `barrel` tapering `barrel.r` `[breech,
- * muzzle]` over `barrel.length` forward of the breech, horizontal, its
- * flat up (kit.mjs `cyl` at π/4), so over a nose that falls away the
- * muzzle stands clear, as the Directorate's does; and a `rail` each side
- * of the barrel, `rail_${side}`, boxes of `rail.size` at ±`rail.z` rooted
- * in the mount at their after end and lying along the barrel's flanks.
- * "Off the centreline" is the Directorate's clause, and the approved
- * Chorister puts the Order's on the keel line for the faction block's
- * symmetry; dark, every part, since the Thurible lights nothing on its gun.
+ * a `mount` block (`mount.size`) seated on the ridge at the breech station
+ * `x` with its centre `mount.sink` under `y`, the ridge's height there; a
+ * four-facet `barrel` tapering `barrel.r` `[breech, muzzle]` over
+ * `barrel.length` forward of the breech, horizontal, its flat up (kit.mjs
+ * `cyl` at π/4), so over a nose that falls away the muzzle stands clear,
+ * as the Directorate's does; and a `rail` each side of the barrel,
+ * `rail_${side}`, boxes of `rail.size` at ±`rail.z` rooted in the mount at
+ * their after end and lying along the barrel's flanks. "Off the
+ * centreline" is the Directorate's clause, and the approved Chorister puts
+ * the Order's on the keel line for the faction block's symmetry; dark,
+ * every part, since the Thurible lights nothing on its gun.
+ *
+ * One material, `mat`, for all four parts. It was the pale alloy while the
+ * shield under it was shadow indigo; since #2031 the shield is alloy and
+ * the gun is the indigo, so that it still steps in value from what it
+ * stands on (docs/factions.md, "Value separates parts, not hue").
+ *
+ * `host` is the blade the mount stands on, as `knuckleBlade` returns it.
+ * The mount's four lower corners must lie under its skin, and a mount
+ * that shows water under a corner throws. Left out, nothing is tested.
  */
-export function spineGun(root, alloy, opts) {
-  const { x, y, mount = { size: [2.4, 1.6, 2.4], sink: 0.6 } } = opts;
+export function spineGun(root, mat, opts) {
+  const { x, y, host = null, mount = { size: [2.4, 1.6, 2.4], sink: 0.6 } } = opts;
   const { barrel = { r: [0.6, 0.45], length: 10 }, rail = { z: 0.65, size: [8, 0.5, 0.5] } } = opts;
   const axis = y + mount.size[1] - mount.sink;
-  add(root, 'spine_gun_mount', box(...mount.size), alloy, [
+  if (host)
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        if (!(y - mount.sink < host.skin(x + (sx * mount.size[0]) / 2, (sz * mount.size[2]) / 2)))
+          throw new Error('spine_gun_mount: a corner stands out of the hull');
+  add(root, 'spine_gun_mount', box(...mount.size), mat, [
     x,
     y + mount.size[1] / 2 - mount.sink,
     0,
@@ -1761,12 +1817,12 @@ export function spineGun(root, alloy, opts) {
     root,
     'spine_gun',
     cyl(muzzle, breech, barrel.length, 4, Math.PI / 4),
-    alloy,
+    mat,
     [x + barrel.length / 2, axis, 0],
     [0, 0, -Math.PI / 2]
   );
   bothSides((side, sgn) =>
-    add(root, `rail_${side}`, box(...rail.size), alloy, [
+    add(root, `rail_${side}`, box(...rail.size), mat, [
       x + rail.size[0] / 2 - 0.5,
       axis - 0.2,
       sgn * rail.z,
