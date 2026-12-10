@@ -1309,15 +1309,29 @@ proud of each stern shoulder ahead of the screws; floodlit when it works.
 
 ```text
 UNIT — Bulwark (pair with Consortium): the heavy, 150 m — the loudest hull
-in the game (SIG 70 idle, 75 cruise) and the widest beam of the rung. A
-slab: blunt ram bow with a plough plate and teeth, blunt stern, three
-stepped armour tiers, flank plates patchworked older-under-newer, one
-enormous forward twin turret (an 800 m gun), a bridge citadel aft, four
-stacks and three prop shrouds. Burning bright: floodlit deck surfaces and
-rows of floods along both deck edges, lit ports down the citadel's flanks
-and across its bridge, six raised vent gratings lit along the transom's lip
-and a bow lamp on the foredeck over the plough — the loud state is the
-resting state.
+in the game (SIG 70 idle, 75 cruise) and the widest beam of the rung. One
+box pressure hull, a slab, its chines chamfered: a blunt ram bow drawn in
+to a plough plate with five teeth that stand inside the bow's own width,
+parallel flanks, a blunt stern drawn in a quarter of the beam. Standing off
+each flank for four fifths of the hull's length, the armour: a standoff
+skirt, one thick wall of riveted plate patchworked older-under-newer on its
+outboard face, its head lower than the hull's crown, carried on five box
+stays a side, with open water between the wall and the flank from end to
+end — at least 4 m clear of the pressure hull, the water wider than the
+wall is thick, and both ends of it open past the end stays — so the plan is
+a slab between two bars, and the bars are the plate a torpedo is meant to
+find. Nothing lies in that water but the stays: no blister, no pipe, no
+tank under the turn of the hull shows in it. On the crown a low citadel in
+three stepped armour tiers, each narrower than the one under it and the
+lowest narrower than the hull and let into its shoulders, so that no deck
+shows beside it; one enormous twin turret forward on the lowest tier (an
+800 m gun), a sail aft out of the top tier with four stacks abaft it, and
+three shrouded screws abreast under the stern abaft a heavy skeg, one
+rudder abaft them. Nothing stands ahead of the teeth or off the stern.
+Burning bright: floodlit tier tops and a row of floods along the head of
+each skirt, lit ports boxed out of the top tier's walls and the sail's, six
+raised vent gratings lit along the stern's lip and a bow lamp on the crown
+over the plough — the loud state is the resting state.
 ```
 
 ```text

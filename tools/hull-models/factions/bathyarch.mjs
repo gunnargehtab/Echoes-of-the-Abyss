@@ -15,6 +15,10 @@
  * The Tender's row is the model as it was first approved, and is `boxHull`'s
  * and `workshop`'s list still; #2030 redrew the hull itself as a submarine
  * (`chinedHull`, `casing`, a one-sided `flankSlabs` with `stageWork` on it).
+ * The Bulwark's row is its first approved model too: #2030 redrew it as a
+ * `chinedHull` under `armourTiers`, between two walls of plate
+ * (`flankSlabs`) standing off its flanks on stays (`deckKnees`), and its
+ * `flank_plate_p0..p3` are `beamPlates` now.
  *
  * Where the Order is a spar with wings, the Klaxon is a **slab with plate on
  * it** — a flat-sided box that carries its beam in the body, patched in tiers.
@@ -487,10 +491,10 @@ export function seamSpans(x0, x1, gaps) {
  *
  * The Derrick's flank is the default: 1.2 m plate, the seam a 0.5 × 1.4 m bar
  * at y 2.2 on the plates' own z, and a rivet row per `rivets` entry. The
- * Bulwark's is the same family in a heavier gauge — `plateT` 2.4 and the seam
- * given outright as `{ y, h, t, z }` — and carries no rivets *here*: its
- * sixty-four are `rivetRows` at the tail of the file, where the approved
- * export put them (#587). The seam is centred on x 0 unless `seam.x` says
+ * Bulwark's was the same family in a heavier gauge until #2030 redrew it —
+ * `plateT` 2.4 and the seam given outright as `{ y, h, t, z }` — and carried
+ * no rivets *here*: its sixty-four were `rivetRows` at the tail of the file,
+ * where the approved export put them (#587). The seam is centred on x 0 unless `seam.x` says
  * otherwise, and its rivets go with it: every hull before the Furnace had
  * its parallel flank about the origin, and the Furnace's runs from x 30
  * aft, so a seam centred on 0 stood 7 m past its bow corner with nothing
@@ -511,7 +515,10 @@ export function seamSpans(x0, x1, gaps) {
  * rivet sits on what is behind its station: the outermost of the plates,
  * the seam and `hull_slab` on its beam line (kit `seat` with `beam`), its
  * centre on that face as the files had it on a plate's. A station with
- * none of the three behind it gets no rivet. Before #1369 the whole rank
+ * none of the three behind it gets no rivet. (No hull lays a `hull_slab`
+ * since #2029 and #2030 redrew the hulls that did, the Bulwark last, so today
+ * it is the plates and the seam; the slab is still read for a hull that lays
+ * one.) Before #1369 the whole rank
  * lay on the plates' outer face, and the Derrick's plates back a third of
  * its seam: nineteen of its twenty-eight a side hung up to 1.6 m clear in
  * open water, and four more of the upper row were buried inside the slab's
@@ -940,30 +947,33 @@ export function barbette(root, { black, grey, rust, amber }, opts) {
  * ------------------------------------------------------------------------ */
 
 /**
- * The armoured body: the slab, then the tiers stepped up it (the Bulwark's
- * `hull_slab · armour_tier_1..3`). Each is a plan outline in absolute
- * metres, cut `depth` thick and centred on `y` (kit.mjs `plan`). The slab's
- * rim carries a chamfer, `bevel`, so the caps sit at the outline and the
- * waist a bevel proud of it; the tiers are square-edged. A tier is new
+ * The armour tiers stepped up a crown, lowest first (the Bulwark's
+ * `armour_tier_1..3`): a low citadel, which docs/factions.md lets stand on
+ * a pressure hull. Each is a plan outline in absolute metres, cut `depth`
+ * thick and centred on `y` (kit.mjs `plan`), square-edged. A tier is new
  * `grey` plate unless it names `'black'` — the hull's own, showing through
- * where an older tier was never replated.
+ * where an older tier was never replated. A script draws each narrower than
+ * the one under it and the lowest narrower than the hull, and lets each
+ * foot into what it stands on.
+ *
+ * Until #2030 this was `armouredSlab`, and laid `hull_slab` under the tiers:
+ * a chamfered plan 14 m thick that was the Bulwark's whole body, with the
+ * tiers as its weather decks. The body is `chinedHull`'s now.
  */
-export function armouredSlab(root, mats, { slab, tiers }) {
-  add(root, 'hull_slab', plan(slab.outline, slab.depth, slab.bevel ?? 0), mats.black, [
-    0,
-    slab.y,
-    0,
-  ]);
+export function armourTiers(root, mats, { tiers }) {
   tiers.forEach((t, i) =>
     add(root, `armour_tier_${i + 1}`, plan(t.outline, t.depth), mats[t.mat ?? 'grey'], [0, t.y, 0])
   );
 }
 
 /**
- * The ram: a plough plate driven out past the slab — a chamfered plan like
- * the slab, so it reads as one casting rather than a box on a box — a rank
- * of teeth across its face and the hazard band painted behind them (the
- * Bulwark's `ram_plate · ram_tooth_0..4 · bow_band`).
+ * The ram: a plough plate driven out past the bow — a chamfered plan, so
+ * it reads as one casting rather than a box on a box — a rank of teeth
+ * across its face and the hazard band painted behind them (the Bulwark's
+ * `ram_plate · ram_tooth_0..4 · bow_band`). Since #2030 the Bulwark's
+ * plough is a belt round a pressure hull's bow, carried ahead of the bow's
+ * face, and its band lies on the ledge that leaves; the Broadside's is
+ * still driven out past a box hull's.
  */
 export function ramBow(root, { grey, rust, amber }, { plough, teeth, band }) {
   add(root, 'ram_plate', plan(plough.outline, plough.depth, plough.bevel ?? 0), grey, [
@@ -1021,7 +1031,8 @@ export function twinTurret(root, { black, grey, rust, amber }, opts) {
  * The bridge citadel aft: the block, the top it carries, the visor plate on
  * its forward face, a rank of lit ports along each flank, and the bridge
  * ports across the top's forward face (the Bulwark's `citadel …
- * bridge_port_3`). The ports are lamps on vertical faces, which the top-down
+ * bridge_port_3` until #2030 stood a sail on its top tier; the Broadside,
+ * the Caisson and the Furnace call it still). The ports are lamps on vertical faces, which the top-down
  * bake barely sees — they are the citadel's resting light, not its floods.
  */
 export function citadel(root, { black, grey, rust, lampM }, opts) {
@@ -1049,8 +1060,9 @@ export function citadel(root, { black, grey, rust, lampM }, opts) {
  * its stack, the Tender both stacks and then both bands) and name them
  * differently (`stack_band_0` against `stack_a_band`); the hull script
  * spells both. A band a step wider than its stack can cut a step finer —
- * the Bulwark's 2.8 m bands are eight on 2.6 m stacks of six — which is
- * the chord rule read at two radii, and the way the Klaxon's plate steps.
+ * until #2030 the Bulwark's 2.8 m bands were eight on 2.6 m stacks of six —
+ * which is the chord rule read at two radii, and the way the Klaxon's plate
+ * steps.
  */
 export function stack(root, mat, { name, at, r, rTop, height, cut: rule = METRE }) {
   add(root, name, cyl(rTop, r, height, rule.round(Math.max(r, rTop))), mat, at);
@@ -1066,9 +1078,11 @@ export function stackBand(root, mat, { name, at, r, h, cut: rule = METRE }) {
  * lays them there through kit.mjs `drawn` and not in a rank (#649); no
  * caller passes one since #2029 redrew the Cruiser, whose four vents are
  * `seatedLamps` on its shoulders now. `vent` is the hull's vent lamp: the
- * Bulwark's six stand in the transom with their tops a metre
+ * Bulwark's six stood in its transom with their tops a metre
  * proud of the after deck, where the chart can see them — they sat buried
- * in the slab until #890 clad them, and #893 raised and relit them.
+ * in the slab until #890 clad them, and #893 raised and relit them — until
+ * #2030 stood them on its stern's crown, `seatedLamps` too. The Broadside
+ * and the Furnace call this still.
  */
 export function engineVents(root, vent, { x, y, z, size, at }) {
   if (at) {
@@ -1095,10 +1109,10 @@ export function floodDecks(root, flood, { patches }) {
 export function floodStrips(root, { flood, lampM }, { strip, lamps, after }) {
   // `lamps.on` names, by index, a housing dropped onto the part named at
   // its station rather than laid at the rank's height (kit.mjs `seat`):
-  // the Bulwark's last housing a side stands past its strip's end, 0.23 m
-  // over the armour tier the strip lies on, where the other seven sit into
-  // the strip (#907). The rank's numbers are the file's; only the housing
-  // named comes down.
+  // the Bulwark's last housing a side stood past its strip's end, 0.23 m
+  // over the armour tier the strip lay on, where the other seven sat into
+  // the strip (#907). No caller passes it since #2030 laid the Bulwark's
+  // strips along its skirts' heads, every housing let into the wall.
   const on = lamps.on ?? {};
   bothSides((side, sgn) => {
     add(root, `flood_strip_${side}`, box(...strip.size), flood, [strip.x, strip.y, sgn * strip.z]);
@@ -1119,7 +1133,8 @@ export function floodStrips(root, { flood, lampM }, { strip, lamps, after }) {
  * Ballast blisters low on both flanks — a twelve-facet drum along X a side
  * — with what the hull hangs on each: end caps (the Tender's
  * `ballast_cap_pf/pa` until #2030, fore then aft), a keel skid under it and a pipe run
- * above it (the Bulwark's `keel_skid_p · pipe_p`). Written as a whole
+ * above it (the Bulwark's `keel_skid_p · pipe_p` until #2030, and no
+ * caller's since). Written as a whole
  * starboard group then a whole port group — +z first, which is how both
  * approved files order them; the names turned round with #642.
  * The Derrick carried a lighter pair with one keel on the centreline
@@ -1186,7 +1201,8 @@ export function riser(root, rust, { name, at, r, h, cut: rule = METRE }) {
  * plates on the hub a half-turn apart between them, and the engine vent
  * beside it. Named by the caller: the Tender had one a side
  * (`prop_shroud_p`) until #2030 redrew it with its screws in open shrouds
- * (`shroudedScrew`), the Bulwark a rank of three (`prop_shroud_0..2`).
+ * (`shroudedScrew`), the Bulwark a rank of three (`prop_shroud_0..2`)
+ * until #2030 hung its three under its stern (`skegScrews`).
  * This is the single tunnel a hull composes; the Derrick's pair in one
  * call (`propTunnels`) went with #2030, which stood its screws in open
  * shrouds under the stern (`skegScrews`).
@@ -1216,20 +1232,16 @@ export function propTunnel(root, { grey, black, vent }, opts) {
   if (ev) add(root, `engine_vent_${name}`, box(...ev.size), vent, ev.at);
 }
 
-/** The rudder: one plate on the centreline astern of the screws. */
-export function rudder(root, grey, { at, size }) {
-  add(root, 'rudder', box(...size), grey, at);
-}
-
 /**
  * A row of rivet heads along each flank — `count` of them spread over
  * `[from, to]` at mid-cell, starboard row then port row, each a box.
  *
  * Numbered by their index in the file, not from zero: the approved exports
  * named each rivet by the running part count, so the Bulwark's run
- * `rivet_96 … rivet_159` and the Tender's `rivet_72 … rivet_99` (until
- * #2030 redrew it, its rivets `deckRivets` and `beamPlates` since), and
- * check.mjs holds those names. `numberFrom` is that count and defaults to
+ * `rivet_96 … rivet_159` and the Tender's `rivet_72 … rivet_99` (each until
+ * #2030 redrew it, its rivets `deckRivets` and `deckPlates` or `beamPlates`
+ * since), and check.mjs holds the names of the hulls that call this
+ * still. `numberFrom` is that count and defaults to
  * the root's own child count, which is exactly what the approved files did.
  */
 export function rivetRows(root, mat, opts) {
@@ -1826,9 +1838,10 @@ export function cargoHatch(root, { grey, rust }, { coaming, cover }) {
 /* --------------------------------------------------------------------------
  * The Beacon (#784, off #540 Phase 4): the picket that shouts. What the
  * Freighter's family above has no call for — the transducer drum lying
- * across the beam in its bolted cradle, and the dogged hatch the drum's
- * crown and the foredeck share. Built, not ported: the numbers are the
- * hull script's and nothing here transcribes a binary.
+ * across the beam in its bolted saddle, and the dogged hatch on the drum's
+ * crown, which `deckHatches` lays on a crown, a casing or a sail's cap for
+ * every hull since. Built, not ported: the numbers are the hull script's
+ * and nothing here transcribes a binary.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -2350,8 +2363,8 @@ export function gasRacks(root, { grey, rust, amber, lampM }, opts) {
 /* --------------------------------------------------------------------------
  * The Caisson (#787, off #540 Phase 4): the box of plate, the plant on its
  * back, and the two tubes in its bow face. Four families the navy had no
- * word for — the Bulwark's `armouredSlab` is a hull carrying its beam in
- * tiers, and this hull's plate is a *separate box bolted over the forward
+ * word for — the Bulwark's `armouredSlab` was a hull carrying its beam in
+ * tiers (`armourTiers` since #2030), and this hull's plate is a *separate box bolted over the forward
  * two thirds* whose after edge is the step in the plan; `bandedTank` is a
  * structure's tank lying where it was dropped, one torus round it and flat
  * ends, and this one lies fore-and-aft on a hull's spine with dished heads
@@ -4520,7 +4533,11 @@ export const sparkPlan = {
  * beam, that the part is carried on the hull rather than being the hull.
  * Written for the yard deck the Gantry carried until #2030; its shop
  * galleries stand on them now, as `shop_knee`, laid up the hull's lower
- * shoulder to its chine and from there out to each gallery's foot.
+ * shoulder to its chine and from there out to each gallery's foot. The
+ * Bulwark's `skirt_stay` is the same member laid level, `foot` and `head`
+ * at one height: a box `t` square from inside the flank to inside a wall
+ * that stands off it, faces square to the keel, since a level strut takes
+ * no roll.
  */
 export function deckKnees(root, mat, { name = 'deck_knee', x: stations, foot, head, t }) {
   bothSides((side, sgn) =>
@@ -6088,6 +6105,11 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
  * outboard edge stands off `beside`: the half-beam of the widest frame,
  * band or sheath that lies along the slab, which is what the law's 4 m is
  * measured from (docs/factions.md, the Consortium's fourth rule).
+ *
+ * With `z[0]` outboard of the flank the slab stands off the hull with open
+ * water between: the Bulwark's skirt, a wall of plate on stays
+ * (`deckKnees`). The builder lays no stay and checks no water; that hull's
+ * script does both.
  *
  * `pockets` lets doors into the outboard face: `{ depth, spans }`, each span
  * `[x0, x1]` listed aft to fore along the face's straight run, cut `depth`

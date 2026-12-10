@@ -443,8 +443,8 @@ the Blight's, and §3.2 says which one the model lights.
 - **Caisson.** The skirmisher's wedge in plate and no longer tapering: a blunt plough bow
   with a flat plate face and chamfered corners, flanks parallel from the shoulders for two
   thirds of the length, a step in to the bare drive hull, a square stern with a
-  `propTunnel` a side. The caisson is `armouredSlab` bolted over the forward two thirds, riveted
-  and patchworked, its after edge proud as a shoulder. On its back the plant: a `bandedTank`
+  `propTunnel` a side. The caisson is `armouredSlab` (`armourTiers` since #2030) bolted over
+  the forward two thirds, riveted and patchworked, its after edge proud as a shoulder. On its back the plant: a `bandedTank`
   pressure cylinder lying fore-and-aft with dished heads, two `stack`s abreast, a rank of
   the kit's `louvres` down each side with no shutters. The Corvette's two tubes let into the
   bow face either side of the plough plate with hinged muzzle doors (new), a low `citadel`

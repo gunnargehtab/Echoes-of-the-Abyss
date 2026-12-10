@@ -70,7 +70,7 @@
  *   fore corners chamfered 1.1 m, under a grey cap 0.2 m proud whose top is
  *   10.9 m over the axis, 1.4 m under the drum's crown. `crew_hatch`, a
  *   dogged hatch 1.8 m across, is on the cap at x = +15; `stencil_sail`, a
- *   hazard band 2.2 m long, is round the wall at x = +18.
+ *   hazard band 2.2 m long, is across both walls at x = +18.
  * - **The saddle**, `drum_chock_f` and `_a`: a cheek of oxide plate fore
  *   and aft of the drum, each one box 4 m along the keel, from 5.2 m to
  *   9.2 m off the drum's axis, and 10 m across. Its foot is 0.5 m inside
@@ -106,8 +106,9 @@
  *   face, one shroud 6.6 m across at x = −33.7, its ring 0.15 m over the
  *   four fins' after edges; the hub is 3.2 m long, from the stern to 0.6 m
  *   inside the head's face, with three blades through it, each a diameter
- *   4.6 m long and clear of the ring. The script refuses a ring the fins
- *   do not reach.
+ *   4.2 m long: a tip passes 0.3 m inside the fins' inner edges and 0.1 m
+ *   abaft their after edges, and clear of the ring. The script refuses a
+ *   ring the fins do not reach.
  * - **The patchwork**: on the shell, five patches on the plates two round
  *   from the crown's, two to starboard and three to port, and six small
  *   plates on the shoulders' plates, grey and oxide on black, no two alike
@@ -131,7 +132,7 @@
  * names no lamp of its own: `applyLiveGlow` scales these same lamps by
  * E(42) / E(30), so nothing is clad in `amber_lamp_unlit`
  * (docs/models-plan.md §3.2 rules 1–2), and the ping's flood is a transient
- * and not a lamp (rule 3). The bake read raw E 19.35 and calibrated it to
+ * and not a lamp (rule 3). The bake read raw E 19.36 and calibrated it to
  * 3.83 against a target of 3.84, a gain of ×0.196.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs beacon` read the baked
@@ -286,7 +287,7 @@ if (DRUM.r <= R) throw new Error('beacon: the drum is no bigger round than the h
 
 // "A short sail ahead of the drum with a dogged crew hatch in its top": one
 // plate on edge on the crown, its fore corners chamfered, its cap under the
-// drum's crown; the hatch on the cap, a hazard band round the wall.
+// drum's crown; the hatch on the cap, a hazard band across both walls.
 const SAIL = { x: [12, 21.5], width: 3.2, height: 4 };
 bathyarch.sail(root, { wall: black, cap: grey }, {
   ...SAIL,
@@ -341,7 +342,7 @@ bathyarch.shroudedScrew(root, { ring: grey, hub: black, blade: black }, {
   x: RING.x,
   shroud: { R: RING.R, tube: RING.tube },
   hub: { x: [STERN, FACE + 0.6], r: [0.6, 1.4] },
-  blades: { x: RING.x - 0.2, count: 3, size: [0.5, 4.6, 0.3] },
+  blades: { x: RING.x - 0.2, count: 3, size: [0.5, 4.2, 0.3] },
   cut,
 });
 
