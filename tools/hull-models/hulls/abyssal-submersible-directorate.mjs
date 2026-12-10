@@ -185,10 +185,11 @@
  * - **The nearest plan is a Directorate hull**, ahead of the Caisson
  *   until #2030 redrew it and of the Consortium's Thurible since,
  *   and the Lure's nearest was this hull, ahead of the Consortium's
- *   Gantry, until #2027 redrew the Chorister, which the Lure reads nearest
- *   now. The crusher is map the Lure does not have: drawing it took this
- *   hull further from the Lure and nearer the Caisson as it then stood, and a larger one,
- *   or one carried further outboard, costs more. Stouter tail segments
+ *   Gantry as it then stood, until #2027 redrew the Chorister, which the
+ *   Lure reads nearest now. The crusher is map the Lure does not have:
+ *   drawing it took this hull further from the Lure and nearer the Caisson
+ *   as it then stood, and a larger one, or one carried further outboard,
+ *   costs more. Stouter tail segments
  *   and the broad fan are what keep the two nearest each other: an
  *   earlier build's narrow tail put the Commune's Verger, as it stood
  *   before #2028, level with the Lure.

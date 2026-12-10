@@ -59,7 +59,8 @@
  *   corners on the chart — and the eye stands on the cap. The Gantry's
  *   lifting beam is as long as the posts are apart.
  * - **The nose is the navy's square wedge.** `squareWedge`, the Light
- *   Scout's and the Corvette's nose, squashed to 1.25 across and 0.8 tall,
+ *   Scout's and the Corvette's nose until #2029 redrew them and this
+ *   craft's alone since, squashed to 1.25 across and 0.8 tall,
  *   3.4 m from the fore bar; `bowPlate` is its bumper — a grey plate
  *   across the tip and the hazard band on its face — because a craft built
  *   to close to 350 m of what it shoots at has to be able to take the

@@ -22,10 +22,13 @@
  * (`flankSlabs`) standing off its flanks on stays (`deckKnees`), and its
  * `flank_plate_p0..p3` are `beamPlates` now.
  *
- * Where the Order is a spar with wings, the Klaxon is a **slab with plate on
- * it** — a flat-sided box that carries its beam in the body, patched in tiers.
- * That is the one place these two modules disagree by design, and it is why the
- * silhouette rule for one navy is the failure mode for the other.
+ * Where the Order is a spar with wings, the Klaxon is **plate on a pressure
+ * hull** — a flat-sided box or a cylinder that carries its beam in the body,
+ * patched in value, with its job's part standing clear of it
+ * (docs/factions.md, "The Consortium"; until #2030 the large hulls were a
+ * slab with plate on it, patched in tiers). That is the one place these two
+ * modules disagree by design, and it is why the silhouette rule for one navy
+ * is the failure mode for the other.
  *
  * Light is machinery light: louvres, stack throats, deck floods, lit gratings —
  * and it goes on *upward* faces, because the maps are top-down (see kit.mjs).
@@ -218,8 +221,9 @@ export const ink = {
  * ±5 % along its length, and 5 % of grime in two octaves from 8 m. Its
  * rivets are the lap's own, discs of 0.07 m radius at a 0.6 m pitch 0.45 m
  * in from each strake edge, and read close in only. The hero rivets stay
- * geometry, `rivetRows`' boxes 0.3 to 1 m across (the Bulwark's 0.9 and
- * 1 m), two to seven times the drawn ones. The sheet's mean holds above 0.85
+ * geometry, boxes 0.3 to 1 m across as `rivetRows` laid them when the
+ * sheet was drawn (the Bulwark's 0.9 and 1 m, until #2030 redrew it), two
+ * to seven times the drawn ones. The sheet's mean holds above 0.85
  * (trim.test.mjs), so the register the conn view puts a navy on moves by a
  * seventh. Hue is not here: the sheet multiplies the ink rosterModels.ts
  * recolours from the palette (gate 4). `untagged` keeps the sheet off
@@ -298,9 +302,12 @@ export const TRIM = {
  * Turret's mount drum, seven on the Refinery's crusher stack — and a few
  * five-sided wheel tubes and cables under 0.2 m of radius. The pass (#919)
  * re-cut every one of them through `cut` below, so those counts are the
- * files' history and the rule's are what the scripts draw. The one section
- * is four, a square: it keeps the wedge noses of the Spark and the shared
- * kinds (kit.mjs `cyl`, "the Klaxon's nose") and five cables on the Gantry,
+ * files' history and the rule's are what the scripts draw. The hulls are
+ * named as #919 found them: #2030 has since redrawn the Bulwark, the
+ * Tender, the Derrick and the Beacon, and each header's FACETS line gives
+ * the counts it is cut to. The one section is four, a square: it keeps the
+ * wedge nose of the Spark, and kept the shared kinds' until #2029 redrew
+ * them (kit.mjs `cyl`, "the Klaxon's nose"), and five cables on the Gantry,
  * the Bastion and the Slipway, which at 0.3–1 m of radius read the same at
  * four as at six.
  *
@@ -474,6 +481,7 @@ export function deckPosts(root, mat, { on, posts, r, h, cut: rule = METRE }) {
  * called by nothing since #2030: `flankPlates`, which broke a slab hull's
  * flank seam with it, went when the Broadside, its last caller, was redrawn
  * with its plates as `beamPlates`.
+ * No hull calls it since #2030; test/seamSpans.test.mjs still holds its rule.
  */
 export function seamSpans(x0, x1, gaps) {
   const spans = [];
@@ -876,7 +884,10 @@ export function barbette(root, { black, grey, rust, amber }, opts) {
  * were read off those two hulls and written down; these were built *against*
  * them, part for part, and every one takes the approved model's numbers as
  * parameters rather than carrying them as defaults, so the Freighter and
- * the Baffle Barge can call the same vocabulary with their own.
+ * the Baffle Barge can call the same vocabulary with their own. That is
+ * #587's account, kept: #2030 redrew both hulls on `chinedHull`, and the
+ * builders that drew the Bulwark's slab and the Tender's box hull and deck
+ * went with them.
  *
  * Positions are `at: [x, y, z]` in metres and boxes are `size: [x, y, z]`;
  * anything built a side takes scalar `x, y, z` and mirrors z. Facet counts
@@ -998,7 +1009,9 @@ export function floodDecks(root, flood, { patches }) {
 /**
  * The rows of floods along both deck edges: a lit strip the length of the
  * deck and a rank of lamp housings outboard of it, the starboard strip and
- * its lamps before port's (`flood_strip_s · flood_lamp_s0..7 · …`).
+ * its lamps before port's (`flood_strip_s · flood_lamp_s0..7 · …`). A
+ * deck's edges until #2030: the Bulwark lays its pair along its skirts'
+ * heads and the Caisson its pair on its box's back since.
  */
 export function floodStrips(root, { flood, lampM }, { strip, lamps }) {
   // `lamps.on` names, by index, a housing dropped onto the part named at
@@ -1031,8 +1044,8 @@ export function riser(root, rust, { name, at, r, h, cut: rule = METRE }) {
  * named each rivet by the running part count, so the Bulwark's run
  * `rivet_96 … rivet_159` and the Tender's `rivet_72 … rivet_99` (each until
  * #2030 redrew it, its rivets `deckRivets` and `deckPlates` or `beamPlates`
- * since), and check.mjs holds the names of the hulls that call this
- * still. `numberFrom` is that count and defaults to
+ * since), and check.mjs holds the names of the Spark, the one hull that
+ * calls this still. `numberFrom` is that count and defaults to
  * the root's own child count, which is exactly what the approved files did.
  */
 export function rivetRows(root, mat, opts) {
@@ -1070,6 +1083,11 @@ export function rivetRow(root, mat, opts) {
  * hull's bow lamp stands on the foredeck where the chart can see it; the
  * Bulwark's sat inside the bow under the plough until #890 clad it, and
  * #893 lifted it onto the deck over the plough and relit it.
+ *
+ * That is the two builders as #587 wrote them, for the Bulwark and the
+ * Tender. Since #2030 the Spark calls both and the Caisson `bowLamp`; the
+ * other redrawn hulls that carry a `bow_lamp` seat it on the bow's crown
+ * through `seatedLamps`, and their stencils are plates laid on the shell.
  */
 export function bowStencil(root, amber, { at, size }) {
   add(root, 'stencil_bow', box(...size), amber, at);
@@ -1446,7 +1464,8 @@ export function holdDoors(root, { grey, rust, amber, lampM }, opts) {
  *
  * A hub holds a screw and not its ring: the blades' tips are in the ring, so
  * a ring that meets nothing else turns with them (#1975, #1977, and #2030's
- * review of both callers). A ring is carried one of two ways, or both:
+ * review of the Derrick and the Freighter, its two callers then). A ring is
+ * carried one of two ways, or both:
  *
  * - `screws.under`, `{ y, half, x: [aft, fore] }`: a flat of the hull's
  *   underside at `y`, `half` either side of the keel over that run. A ring
@@ -1552,15 +1571,16 @@ export function skegScrews(root, { block: blockMat, ring, hub: hubMat, blade, ru
 }
 
 /**
- * Crane gantries over a deck at hull scale: a rail a side along the deck
- * edges, then each gantry — a leg a side standing on the deck, the beam
- * across them, the trolley under the beam run out to its own side, the
- * fall hanging plumb from it and the hook on the end (`crane_rail_s · _p ·
+ * Crane gantries at hull scale: a rail a side, then each gantry — a leg a
+ * side, the beam across them, the trolley under the beam run out to its
+ * own side, the fall hanging plumb from it and the hook on the end
+ * (`crane_rail_s · _p ·
  * gantry_0_leg_s · _p · gantry_0_beam · gantry_0_trolley · gantry_0_cable ·
  * gantry_0_hook · gantry_1_…`). A gantry is `[x, trolleyZ]`. The Derrick's
  * `outriggerFrame` is the same navy's frame carried out *over* both beams;
  * a gantry stays inside the hull's, so the plan outline is still the
- * hull's.
+ * hull's. Written for a weather deck's edges; since #2030 the Freighter,
+ * its one caller, lays the rails down a pressure hull's shoulders.
  */
 export function deckGantries(root, { grey, rust, black }, opts) {
   const { rails, gantries, legs, beam, trolley, cable, hook, cut: rule = METRE } = opts;
@@ -1579,9 +1599,9 @@ export function deckGantries(root, { grey, rust, black }, opts) {
 }
 
 /**
- * A cargo hatch in the deck: the coaming in older plate and the cover
- * plate on it (`hatch_coaming · hatch_cover`) — what the gantries lift
- * through.
+ * A cargo hatch: the coaming in older plate and the cover plate on it
+ * (`hatch_coaming · hatch_cover`) — what the gantries lift through. In a
+ * deck until #2030; a script stands it on a casing's or a hull's crown now.
  */
 export function cargoHatch(root, { grey, rust }, { coaming, cover }) {
   add(root, 'hatch_coaming', box(...coaming.size), rust, coaming.at);
@@ -2386,7 +2406,8 @@ export function gasBanks(root, { grey, rust, amber }, opts) {
  * The Caisson (#787, off #540 Phase 4; redrawn on a pressure cylinder in
  * #2030): the box of plate round its bow and the two tubes in the plough
  * face. Two families the navy had no word for — the Bulwark's `armourTiers`
- * is a hull carrying its beam in tiers, and this hull's plate is a
+ * is plate stepped up a hull's own crown (until #2030, a hull carrying its
+ * beam in tiers), and this hull's plate is a
  * *separate box bolted round the forward third* whose after face is the
  * step in the plan; `tubeCasings` bolts its tubes to the flank, and these
  * are let into the bow face. Built, not ported: every number is the hull
@@ -2594,8 +2615,8 @@ export function plantCylinder(root, { black, grey, rust }, opts) {
 
 /**
  * "A rank of exhaust louvres down each side that have no shutters, because
- * there is nothing aboard to throttle": the kit's `louvres` a side, laid on
- * the deck rather than hung on a wall, over a well of hull black that the
+ * there is nothing aboard to throttle": the kit's `louvres` a side, laid
+ * flat rather than hung on a wall, over a well of hull black that the
  * gaps between the slats show (`louvre_well_s · louvre_s_0..n ·
  * louvre_well_p · louvre_p_0..n`).
  *
@@ -3070,7 +3091,8 @@ export function whips(root, mat, { whips: list, cut: rule = METRE }) {
  * `rivet_<side><i>` in station order; `z` is the flank's beam in the kit's
  * frame, which for the export's `_p` rank is the -z its +x lands on. Not
  * `rivetRows` above: that one numbers a running rank the way the Bulwark and
- * the Tender count theirs (`rivet_96..159`), this one names a side.
+ * the Tender counted theirs until #2030 (`rivet_96..159`) and the Spark
+ * does still, this one names a side.
  *
  * `running` numbers one rank straight through instead — `rivet_0..39` the
  * Harvester's export's, which is how that file counted its own (#649), and
@@ -4621,7 +4643,7 @@ export function craneCab(root, { black, grey, lampM }, { at, size, roof, ports }
  * (`berth_rim_<tag>0.. · berth_way_<tag>_s · _p · berth_chock_<tag>_s0 ..
  * · berth_stop_<tag>`).
  *
- * The deck is built empty, because a craft aboard is counted and not drawn
+ * The berth is built empty, because a craft aboard is counted and not drawn
  * (docs/systems-combat.md §15) and a craft in the water is its own entity:
  * modelled into the berth, it would be drawn twice whenever the flight was
  * out. What the berth shows is where a craft goes and which way it leaves.
@@ -5012,7 +5034,8 @@ function girder(root, name, mat, a, b, [h, w], overlap = 0) {
  * two ranks, each a round well with a hinged lid, the lids standing open
  * upward … spines off the shield's rim … folded walking limbs, a ribbed
  * pressure keel" (docs/asset-prompts-3d.md, UNIT — Thurible, before
- * #2027) — on the Bulwark's armoured slab and the Chorister's cans. What
+ * #2027) — on the Bulwark's armoured slab, as that hull stood until #2030,
+ * and the Chorister's cans. What
  * no section has is
  * the rack, the rim's dressing, the limb folded rather than planted, and
  * the keel: a charge well as the Klaxon builds one — a steel can let into

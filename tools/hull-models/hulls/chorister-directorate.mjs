@@ -162,8 +162,9 @@
  *   still short of that lead. #2066 then redrew the Acolyte itself, and
  *   its nearest plan is this hull again.
  * - **The Lure's nearest plan is this hull**, where it was the Abyssal
- *   Submersible, and the Lure keeps a Directorate hull ahead of the
- *   Consortium's Gantry.
+ *   Submersible, and the Lure keeps a Directorate hull ahead of its first
+ *   plan of another navy: the Consortium's Gantry then, and its Furnace
+ *   since #2030 redrew both.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -178,8 +179,8 @@
  *   the dome, the spines, the limbs, the gun and the lamps are the size
  *   they were, each moved with its plate. A draft that kept the plates'
  *   lengths and moved the three 1.5 m aft left 2.5 m of telson astern of
- *   the last plate for 4.0 m, and read the Consortium's Gantry as the
- *   nearest plan, ahead of the Acolyte.
+ *   the last plate for 4.0 m, and read the Consortium's Gantry, as that
+ *   hull stood before #2030, as the nearest plan, ahead of the Acolyte.
  * - **The rostrum is slender**: five-sided and 1.63 m across at its base,
  *   where the model before drew a seven-sided cone 4.2 m across. The
  *   measure reads a rostrum as one only under 1.5 m where it stands clear.

@@ -59,8 +59,9 @@
  * the mirror reads 0.98 (`node tools/hull-models/plans.mjs`, off the
  * baked map). The nearest plan is the Bower's, a hull a player fields,
  * then the Harvester's (the dormant Commune Thurible's was second until
- * #2028 redrew it); of another navy's, the Consortium's Bulwark's (its
- * dormant Thurible's led that until #2029 redrew it as a submarine).
+ * #2028 redrew it); of another navy's, the Consortium's Tender's since
+ * #2030 redrew it (its Bulwark's before, and its dormant Thurible's led
+ * that until #2029 redrew it as a submarine).
  * `plans.mjs` reads the nearest plan live. `diff.mjs`
  * against `main`'s file lists `caudal_s` and nothing
  * else: 47 parts as before, 1,830 triangles where there were 1,814.

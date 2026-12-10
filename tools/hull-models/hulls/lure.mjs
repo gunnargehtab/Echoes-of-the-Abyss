@@ -142,7 +142,8 @@
  * four limbs a side standing 5.9 to 6.0 m clear and the plectrum's knee a
  * fifth to port at 5.5 m; nearest plan the Directorate's Abyssal
  * Submersible (since #2027 redrew the Chorister, that hull is the
- * nearest), and the first plan of another navy the Consortium's Gantry.
+ * nearest), and the first plan of another navy the Consortium's Gantry
+ * until #2030 redrew it, and its Furnace since.
  * The Commune's Lure, which this file's model used to match closely,
  * reads far under the band. `node tools/hull-models/plans.mjs lure` reads
  * the nearest plan live. Five things the measure asks of the shape,
@@ -162,8 +163,10 @@
  *   and the reach as forked.
  * - **The limbs are counted only from 4 m clear.** The marginal spines
  *   read 1.0 to 3.0 m, so the tail does not read as three more pairs.
- * - **The nearest plan is a Directorate hull**, ahead of the Gantry, a
- *   lead each later redraw of a neighbour has moved. An earlier build's
+ * - **The nearest plan is a Directorate hull**, ahead of the first plan
+ *   of another navy, the Consortium's Gantry as this hull was built and
+ *   its Furnace since #2030, a lead each later redraw of a neighbour has
+ *   moved. An earlier build's
  *   fan of broad paddles read as a bar across the stern and put the other
  *   navies' Lures and the Consortium's boxes nearest: the plates are slim
  *   and stand apart for it.

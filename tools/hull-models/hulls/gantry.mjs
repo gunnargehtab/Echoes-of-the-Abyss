@@ -212,7 +212,7 @@
  *
  * - **A box 14 m deep, its crown flat 0.55 of the beam.** The block gives
  *   the plan. The section is `chinedHull`'s own with a wider flat than
- *   the navy's other boxes, since the slip's bed lies on it; the script
+ *   the navy's default, since the slip's bed lies on it; the script
  *   refuses a bed wider than the flat.
  * - **The shops stand on the flank from the hull's axis up**, so half the
  *   hull's depth shows under them from the beam, with the knees, and a
