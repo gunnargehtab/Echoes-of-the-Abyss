@@ -87,3 +87,40 @@ test('the port side stands where the starboard does at x 6.5', () => {
   const profile = (pts, sign) => pts.map(([, y, z]) => key([0, y, sign * z])).sort();
   assert.deepEqual(profile(crossings.port, -1), profile(crossings.starboard, 1));
 });
+
+test('an edge across the keel is its own mirror and cut flat', () => {
+  // factions/bathyarch.mjs `chinedHull`'s shape: a flat crown and keel, each one
+  // edge from port to starboard. Its quad's corners mirror each other, so it is
+  // a flat trapezoid on either diagonal: a triangle with no mirror lies there.
+  const section = [
+    [-0.4, 1],
+    [0.4, 1],
+    [1, 0.45],
+    [1, -0.45],
+    [0.4, -1],
+    [-0.4, -1],
+    [-1, -0.45],
+    [-1, 0.45],
+  ];
+  const geo = sweep(
+    [
+      [10, 6, 5],
+      [0, 10, 3],
+    ],
+    section
+  );
+  const mirrored = new Set(triangles(geo, true));
+  const a = geo.attributes.position.array;
+  let unmatched = 0;
+  for (let t = 0; t < a.length; t += 9) {
+    const c = [0, 3, 6].map((o) => [a[t + o], a[t + o + 1], a[t + o + 2]]);
+    if (mirrored.has(c.map(key).sort().join(' | '))) continue;
+    unmatched++;
+    const u = c[1].map((n, k) => n - c[0][k]);
+    const v = c[2].map((n, k) => n - c[0][k]);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    assert.ok(Math.abs(n[2]) / Math.hypot(...n) < 1e-5, `triangle ${t / 9} leans athwartships`);
+  }
+  // Crown and keel, two triangles each, and the end caps are fans and mirror.
+  assert.equal(unmatched, 4);
+});
