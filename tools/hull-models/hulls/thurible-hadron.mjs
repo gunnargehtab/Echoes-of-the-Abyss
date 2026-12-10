@@ -56,12 +56,14 @@
  * law's four do not name a rack. It is read here as the ring, eight of
  * them in two ranks: a round appears in this navy's plan only as a crystal
  * ring, and each cell is one, a crystal collar cut six round a dark bore.
- * That reading is this script's; the owner's answer does not speak to it.
  * And the rack is not beside the blade. Every ring lies inside the
  * shield's outline, so the flat black plan the law tests is the shield and
  * the tail alone, and the rack reads from above in value only: crystal and
  * dark steel on pale alloy. The plan the owner picked draws no part beside
- * the blade. Measured off the model (`chargeWells`):
+ * the blade, and on 10 December 2026 the owner kept the rack as this
+ * hull's instrument, read as the ring, knowing the flat plan is blade
+ * alone; the law's Knights rule names the hull for it (#2031). Measured
+ * off the model (`chargeWells`):
  *
  * - **Eight cells**, four a side, 7.5 m off the keel at x = +25, +15, +5
  *   and −5: a 10 m pitch, and 34.8 m of the shield's back from the first
@@ -102,8 +104,8 @@
  *   `shield_fore` widens to the shoulder at x = +12, 42.0 m in beam and
  *   12.0 m deep, the widest and deepest station of the hull.
  *   `shield_aft` narrows to 30.0 m at x = −9. `shield_step` rakes in from
- *   there to 8.0 m at x = −11: the shield's trailing edge, 2 m long, which
- *   is the block's "steps down sharply". A beam of 0.40 of the length,
+ *   there to 8.0 m at x = −11: the shield's trailing edge, raked in over
+ *   2 m of the hull's length. A beam of 0.40 of the length,
  *   narrower than the Tocsin's bell, the navy's widest by order.
  * - **The gun**, `spine_gun_mount`, `spine_gun`, `rail_s` and `rail_p`
  *   (`spineGun`), shadow indigo, on the centreline ahead of the rack and
@@ -173,8 +175,9 @@
  * prints no warning: none hidden, none floating. `node
  * tools/hull-maps/build.mjs thurible-hadron` on 10 December 2026: raw E
  * 8.96, calibrated 1.40 against a target of 1.41, gain ×0.159. The plan
- * this replaces carried sixteen marks, 20.5 m² by the same audit on
- * 2,284 m², and baked a raw E of 9.28 the same day.
+ * this replaces carried sixteen marks, 20.5 m² by the same audit on a
+ * plan of 2,221 m² by the same measure, and baked a raw E of 9.28 the
+ * same day.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs thurible-hadron` read the
  * baked map on 10 December 2026: mirror 1.00; fill 0.44; no waist; no
@@ -202,9 +205,9 @@
  *   drawn in to rows 9 to 11, and row 10 alone runs on to column 51.
  * - Every inked pixel has its partner across the keel.
  * - At all 64 grid offsets the tail is two pixels thick or more at every
- *   column between x = −44 and −13, and three at 53 of them; the shield is
- *   20 or 21 pixels across; and the telson and the rostrum each ink at
- *   least one column beyond the tail's end and the shield's nose.
+ *   column between x = −44 and −13; the shield is 20 or 21 pixels across;
+ *   and the telson and the rostrum each ink at least one column beyond the
+ *   tail's end and the shield's nose.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

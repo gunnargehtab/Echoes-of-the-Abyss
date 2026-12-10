@@ -167,7 +167,7 @@
  * - Every inked pixel has its partner across the keel.
  * - With the grid begun at each of the eight map pixels along the hull in
  *   turn, the fore bar's stroke is two columns thick or more at all eight
- *   where the bar is at its full chord, rows 4 and 12, and three at one.
+ *   where the bar is at its full chord, rows 4 to 12, and three at one.
  *   Rows 3 and 13, where its ends taper, ink one column or two. At 3.2 m
  *   across the whole stroke was one column thick at two of the eight.
  *

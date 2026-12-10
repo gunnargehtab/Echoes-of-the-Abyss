@@ -1633,8 +1633,8 @@ its pole 0.5 m over the well's coaming. The array is two straight hydrophone bar
 keel, each 4 m across and drawn to a point at both ends: the fore one 24 m from point to
 point, 13 m ahead of amidships, and 1.0 m deep, and the after one 34 m, 9.5 m abaft, and 1.2 m
 deep. The fore bar was 3.2 m across until the owner's answer of the same day made it 4 m: at
-the chart's floor the narrower bar inked one pixel at two of the eight grid offsets, and it is
-the part that tells this hull from a Light Scout. Four
+the chart's floor the narrower bar was one column thick at two of the eight grid offsets, and
+it is the part that tells this hull from a Light Scout. Four
 hydrophone spikes are planted point-down, one under each bar 4 m in from each of its points,
 2.8 m under the housing's belly, with a photophore on the bar's ridge over each: four lamps
 in two mirrored pairs. Two bars at two stations with the housing between them, alloy to their
@@ -1793,10 +1793,11 @@ shadow-indigo lid standing 77° open on its after edge. The one spine-gun lies f
 centreline ahead of the rack, shadow indigo on the alloy, under a level barrel 10 m long. It
 keeps the ribbed keel, stands one upright fin on the tail for the spines, and lights twelve
 photophores in six mirrored pairs, four pairs on the shield's flanks and two on the tail's. It
-builds no claws, eyes, limbs, rim spines, segments or waists. The rack is read as its
-instrument, the law's ring eight times over: the law names no rack, that reading is the
-script's, and every ring lies inside the shield's outline, so the flat plan is the blade
-alone. That plan reads nearest the Commune's Runner, a 14 m craft that is itself outside its
+builds no claws, eyes, limbs, rim spines, segments or waists. The rack is its instrument,
+read as the law's ring eight times over. Every ring lies inside the shield's outline, so the
+flat plan is the blade alone: the owner kept that reading on 10 December 2026, and the law's
+Knights rule names the hull for it ([factions.md](factions.md), "The Knights"). That plan
+reads nearest the Commune's Runner, a 14 m craft that is itself outside its
 navy's bands; the owner picked it knowing so, and the Knights' Thurible stays outside the
 nearest-plan band until #2067 redraws the Runner
 (`tools/hull-models/hulls/thurible-hadron.mjs`).
