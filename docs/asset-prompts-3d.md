@@ -1186,8 +1186,8 @@ length as built. The Consortium's Cruiser is broader for its length than its oth
 of the Knights' only the Light Scout differs, as the paragraph below records. Each redraw names its feature in the hull script's header, as the
 Commune's three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
 of the three, not by the navy: the Dredge carries a claw, the Verger a comb on its port
-antenna, the Antiphon a ring and the Gantry two screw shrouds. Rule 3's 0.85 between kinds
-holds those apart. The Verger's comb is its accent, so with both antennae combed the
+antenna, the Antiphon a ring, the Knights' Harvester a bar and the Gantry two screw shrouds.
+Rule 3's 0.85 between kinds holds those apart. The Verger's comb is its accent, so with both antennae combed the
 Cruiser's accent is another part, which its redraw's header names
 ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)): as built, the longer of
 its two after masts, `antenna_aft_s`, to starboard.
@@ -1239,6 +1239,28 @@ external intake dredge gear; dim at rest — running lights or marks along
 the hull, the dredge gear dark or marked no brighter — floodlit when it
 mines, the same lamps brighter, which reads as its loud state.
 ```
+
+The Harvester carries no faction lock, so each navy fields the block's plan in its own shape
+language: the cargo, the external intake dredge gear and the light kept dim at rest,
+composed with its FACTION block ([factions.md](factions.md), "Silhouette law", rule 2). The
+Knights' was redrawn to that law by #2031, and "wide cargo body" is the one phrase of the
+block the law will not let that navy draw as written. The owner's reading, 10 December 2026
+([#2031](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2031)): every Knights'
+plan drawn with one wide solid cargo body measured nearest a Consortium hull, as the
+approved box did, so the Knights carry the cargo in two hold-blades. As built
+(`tools/hull-models/hulls/harvester-hadron.mjs`): a slim keel blade the whole length, 8.0 m
+in beam at its widest; a hold-blade each side of it amidships, exactly mirrored, swept 49°
+aft to a tip chord 15 m off the keel, 30 m across the two and 2.2 m deep, with one cargo bay
+on each, a dark well under an alloy coaming. The dredge gear is the navy's instrument, a
+bar: a cutter bar across the bow, 22 m from point to point and 4.0 m across, where the
+blade it crosses is 4.8 m in beam, with nine unlit crystal teeth ahead of it pitched down,
+an alloy brace each side and a dark intake throat each side from the bar into the blade.
+It is told from the Light Scout's hydrophone bar by its station and its comb: on the bow
+and not abaft amidships, its ends short and alloy, the teeth standing ahead of it. A
+control prism on the crown, a fin and the drive's crystal point complete it. The body is
+pale alloy; shadow indigo is the bay floors, the control prism, the spine's ridge and the
+intakes; crystal is the teeth and the drive. Three running lights: one along each
+hold-blade and one on the spine astern, the dredge gear dark.
 
 ```text
 UNIT — Chorister (pair with Directorate): the cohort hull, 50 m — the

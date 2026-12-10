@@ -116,8 +116,9 @@
  * bow; no limb counted either side; nearest plan the Directorate's
  * Acolyte, then the Thurible, the Succentor and the Lure, and the first
  * plan of another navy the Consortium's Thurible since #2029 redrew it,
- * then the Knights' Harvester and the Consortium's Verger, Beacon and Gantry,
- * its Caisson having stood among them until #2030 redrew it. `node tools/hull-models/plans.mjs chorister` reads
+ * then the Consortium's Verger, Beacon and Gantry, its Caisson having
+ * stood among them until #2030 redrew it and the Knights' Harvester ahead
+ * of them until #2031 redrew that. `node tools/hull-models/plans.mjs chorister` reads
  * the nearest plan live. Seven things the measure asks of the shape
  * or says of its neighbours, which a later edit can break without any
  * part looking wrong:
@@ -152,7 +153,8 @@
  *   2.0 m. Each antenna reads as one stripped piece 6.8 m clear, and its
  *   centre is ahead of the body's nose, so it is reach and no limb.
  * - **The nearest plan is a Directorate hull**, the Acolyte, ahead of
- *   the Consortium's Thurible and the Knights' Harvester.
+ *   the Consortium's Thurible and Verger. The Knights' Harvester stood
+ *   between those two until #2031 redrew it.
  * - **The Acolyte's nearest plan was not this hull for a time.** On the
  *   model before it was, by a hair over the Consortium's Acolyte. The
  *   redraw put the Consortium's variant, a dormant one

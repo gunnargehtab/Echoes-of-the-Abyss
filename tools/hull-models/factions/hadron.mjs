@@ -28,9 +28,22 @@
  * (`bell`, `emitterRail`). A wide body without a block ordering it is still
  * the silhouette above.
  *
+ * The Harvester's block does say "wide cargo body", and it is not a second
+ * such order. Its approved export drew the words as a box 20 m in beam, the
+ * slab itself, and the law's measure read that plan nearest a Consortium
+ * hull. Since #2031 the cargo rides in two hold-blades, one a side of a
+ * slim keel blade (`holdBlades`): the beam is blade again, 30 m of it.
+ *
  * Every Order hull's *listed* SIG is a cone figure (docs/systems-echo.md §8), so
  * light goes forward: the bow array is the bright thing, the spine at most a
  * thread to it, the flanks unlit at every posture.
+ *
+ * The Harvester is the exception, by its block (#2031). The Harvester block
+ * is written for any navy and names its own light: "running lights or marks
+ * along the hull, the dredge gear dark or marked no brighter". The Order's
+ * dredge gear is its bow, the cutter bar, so on that hull the bow is the
+ * dark thing and the three seams lie abaft it, one along each hold-blade
+ * and one on the spine (`holdBlades`, hulls/harvester-hadron.mjs).
  */
 import {
   THREE,
@@ -58,6 +71,7 @@ import {
   xLong,
   seat,
   mitredTube,
+  faceted,
 } from '../kit.mjs';
 import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
 
@@ -2884,11 +2898,12 @@ export function slipwayHall(hall, { shadow, alloy, crystal, seam }, opts) {
  * models (#588, off #540 Phase 3), and the Order's approved export was
  * blades: a fore blade and an aft one, four-sided crystal prisms drawn to
  * a point and edged in pale alloy, a canopy, guard wings, four fins and a
- * drive — the same prism fourteen times. The Harvester and the Abyssal
- * Submersible are still ports of theirs and take the export's own numbers
- * (kit.mjs `drawn`); hulls/light-scout-pelagia.mjs states the scale
- * decision those follow. The Light Scout, the Corvette and the Cruiser are
- * built since #2032, from the same prism: "The three size classes", below.
+ * drive — the same prism fourteen times. The Abyssal Submersible is still
+ * a port of its export and takes the export's own numbers (kit.mjs
+ * `drawn`); hulls/light-scout-pelagia.mjs states the scale decision it
+ * follows. The Light Scout, the Corvette and the Cruiser are built since
+ * #2032, from the same prism: "The three size classes", below. The
+ * Harvester is built since #2031: "The Harvester", below them.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -2989,12 +3004,19 @@ export function cage(root, alloy, { r, length, at, lean, x = 0 }) {
  * prisms, so the ridge and both chines run straight from the shoulder to
  * each end. `name` gives `<name>_fore` and `<name>_aft`.
  *
+ * `nose` is for a blade that carries an instrument across its end and not
+ * beside it (the Harvester's cutter bar, #2031): the fore prism is drawn in
+ * to `nose` of half-beam at `bow` and cut square there, inside the part
+ * that crosses it, where every other blade is drawn to its point. Left at
+ * 0 the blade is what it always was.
+ *
  * Returns the blade as a script needs it to place anything on it:
  * `halfBeam(x)`, the chine's distance from the keel at a station, and
  * `crown(x)`, the ridge's height over the root's y = 0 there. Both are the
  * prisms' own straight lines, so a part placed by them sits on the skin.
  */
-export function kiteBlade(root, mat, { name = 'blade', bow, shoulder, stern, y = 0 }) {
+export function kiteBlade(root, mat, opts) {
+  const { name = 'blade', bow, shoulder, stern, nose = 0, y = 0 } = opts;
   const scale = [1, shoulder.height / shoulder.half, 1];
   const run = (tag, from, to, aft, fore) =>
     prism(root, mat, {
@@ -3005,11 +3027,11 @@ export function kiteBlade(root, mat, { name = 'blade', bow, shoulder, stern, y =
       at: [(from + to) / 2, y, 0],
       scale,
     });
-  run('fore', shoulder.x, bow, shoulder.half, 0);
+  run('fore', shoulder.x, bow, shoulder.half, nose);
   run('aft', stern.x, shoulder.x, stern.half, shoulder.half);
   const halfBeam = (x) =>
     x >= shoulder.x
-      ? (shoulder.half * (bow - x)) / (bow - shoulder.x)
+      ? nose + ((shoulder.half - nose) * (bow - x)) / (bow - shoulder.x)
       : stern.half + ((shoulder.half - stern.half) * (x - stern.x)) / (shoulder.x - stern.x);
   return { halfBeam, crown: (x) => y + halfBeam(x) * scale[1], bow, shoulder, stern };
 }
@@ -3037,6 +3059,38 @@ export function ridgeRun(root, name, mat, blade, { from, to, size: [tall, wide],
     [(from + to) / 2, top - (tall / 2) * Math.cos(pitch), 0],
     [0, 0, pitch]
   );
+}
+
+/**
+ * A prism let into a blade's crown — a canopy, a control prism: a
+ * four-sided point lying on the keel line from its base at station `from`
+ * to its point at `to`, `2 · half` across at the base. `prism` laid level
+ * on a crown stands its side corners over the flank, since the flank falls
+ * away under them; this one is seated by the skin. The base's side corners
+ * lie `sink` under the flank's facets and the point `sink` under the
+ * ridge, and both the lateral edges and the flank are straight between
+ * those stations, so each edge is under the skin by `sink` its whole
+ * length and only the two upper facets show. The base's upper corner
+ * stands `proud` of the ridge, which is what there is of it to see from
+ * the side. A prism stays ahead of the shoulder or abaft it, where the
+ * flank is one facet. `blade` is what `kiteBlade` returned.
+ */
+export function crownPrism(root, name, mat, blade, { from, to, half, proud, sink = 0.05 }) {
+  const skin = blade.crown(from) * (1 - half / blade.halfBeam(from)) - sink;
+  const point = blade.crown(to) - sink;
+  const pitch = Math.atan2(point - skin, to - from);
+  // The base is square to the prism's own axis, so its upper corner leans
+  // aft by the pitch; `proud` is measured where that corner stands.
+  const tall = (blade.crown(from) + proud - skin) / Math.cos(pitch);
+  return prism(root, mat, {
+    name,
+    fore: 0,
+    aft: 1,
+    length: Math.hypot(to - from, point - skin),
+    at: [(from + to) / 2, (skin + point) / 2, 0],
+    rot: [0, 0, pitch],
+    scale: [1, tall, half],
+  });
 }
 
 /**
@@ -3320,6 +3374,245 @@ export function hydrophoneMasts(root, { alloy, crystal: head }, { x, y, z, r, he
       scale: [1, finial.tall, 1],
     });
   });
+}
+
+/* --------------------------------------------------------------------------
+ * The Harvester (#2031, off #2023) — built rather than ported, as the
+ * three size classes above are, and the one kind whose block asks for the
+ * thing this navy must never draw: "wide cargo body" (the Harvester
+ * block). The approved export was that body, a box 20 m in beam on 75 m
+ * with a wedge at each end, and the law's measure read it nearest a
+ * Consortium hull. The owner's reading
+ * (10 December 2026, #2031): every plan with one wide solid cargo body read
+ * so, and the Knights carry the cargo in two hold-blades, one a side of a
+ * slim keel blade, with the cutter bar across the bow as the instrument.
+ *
+ * So the kind is `kiteBlade` cut square at its `nose`, and the two
+ * builders below: the cargo (`holdBlades`) and the dredge gear
+ * (`cutterBar`). Both are in metres in the kit's frame, bow on +X, and
+ * every pair is `bothSides`, starboard first, port at −z (#642).
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A closed plan with each edge moved in by its own distance: `insets[i]` is
+ * for the edge from point `i` to the next, and each corner lands where its
+ * two neighbours' moved lines meet. `growPlan` moves every edge out by one
+ * distance and holds the mitre; this is the cut a table needs, where the
+ * leading edge's facet is broader than the tip's and the root's is none.
+ */
+function insetPlan(outline, insets) {
+  const n = outline.length;
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = outline[i];
+    const [x1, z1] = outline[(i + 1) % n];
+    area += x0 * z1 - x1 * z0;
+  }
+  const s = Math.sign(area);
+  const lines = outline.map(([x, z], i) => {
+    const [x1, z1] = outline[(i + 1) % n];
+    const len = Math.hypot(x1 - x, z1 - z);
+    const dir = [(x1 - x) / len, (z1 - z) / len];
+    return { at: [x - s * dir[1] * insets[i], z + s * dir[0] * insets[i]], dir };
+  });
+  return outline.map((_, i) => {
+    const a = lines[(i + n - 1) % n];
+    const b = lines[i];
+    const det = b.dir[0] * a.dir[1] - a.dir[0] * b.dir[1];
+    const t = (b.dir[0] * (b.at[1] - a.at[1]) - b.dir[1] * (b.at[0] - a.at[0])) / det;
+    return [a.at[0] + t * a.dir[0], a.at[1] + t * a.dir[1]];
+  });
+}
+
+/**
+ * A blade cut as a table: `outline` is its knife edge, in plan at y = 0,
+ * and `table` the flat it rises to `half` over that and falls to `half`
+ * under it, one point for each of the outline's — so every edge carries
+ * one flat facet up to the crown and one down to the keel, and the part is
+ * all straight edges from above and in the round. Where a table point
+ * stands over its outline point the facet is a wall, which is how a root
+ * is cut that ends inside another part. Either winding, so a mirrored
+ * outline builds the mirrored part. Flat-shaded, with the zero UV0 every
+ * part of a material's draw must share (kit.mjs `uvAlike`).
+ */
+function tableCut(outline, table, half) {
+  const n = outline.length;
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = outline[i];
+    const [x1, z1] = outline[(i + 1) % n];
+    area += x0 * z1 - x1 * z0;
+  }
+  // Listed so the crown's fan faces up, which in the kit's frame is the
+  // winding whose `[x, z]` area is negative.
+  const order = outline.map((_, i) => (area < 0 ? i : n - 1 - i));
+  const points = [
+    ...order.map((i) => [outline[i][0], 0, outline[i][1]]),
+    ...order.map((i) => [table[i][0], half, table[i][1]]),
+    ...order.map((i) => [table[i][0], -half, table[i][1]]),
+  ];
+  const triangles = [];
+  for (let i = 1; i < n - 1; i++) {
+    triangles.push([n, n + i, n + i + 1]);
+    triangles.push([2 * n, 2 * n + i + 1, 2 * n + i]);
+  }
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    triangles.push([i, j, n + j], [i, n + j, n + i]);
+    triangles.push([j, i, 2 * n + i], [j, 2 * n + i, 2 * n + j]);
+  }
+  return uvAlike(faceted(points, triangles));
+}
+
+/**
+ * The Harvester's cargo: "wide cargo body" said the Order's way is two
+ * hold-blades, one a side of the keel blade and exactly mirrored. Each is
+ * one alloy blade cut as a table (`tableCut`): `outline` its starboard
+ * plan, `[x, z]` with z positive, listed root first — the root's after end,
+ * its fore end, the tip's fore end, the tip's after end — and `chamfer`
+ * how far the table stands in from each of those four edges in turn, the
+ * root, the leading edge, the tip and the trailing edge. The knife edge
+ * rides at `y` and the table `half` over it. A root drawn on the keel with
+ * no chamfer ends inside the keel blade, and the two roots meet there.
+ *
+ * `bay` is the hold's mouth, one a blade: the outline moved in by
+ * `bay.inset`, edge by edge as `chamfer` is, so its fore edge lies along
+ * the leading edge and its after one along the trailing edge. A
+ * shadow-indigo floor `bay.floor` over the table, and round it an alloy
+ * coaming `bay.coaming` `[wide, tall]` standing on the table with the hole
+ * cut through it (`wellPlate`), so the mouth is a well as deep as the
+ * coaming stands over the floor. Dark inside pale on a pale blade: the
+ * body stays alloy and the indigo is the hold (the law, "The Knights", in
+ * value).
+ *
+ * `light` is the running light on each blade, a `seam` box `size` `[tall,
+ * wide]` lying fore and aft on the table at `light.z` off the keel over
+ * the stations `run` — the Harvester block's "running lights or marks
+ * along the hull". Left out for a blade that is dark.
+ *
+ * Starboard first: blade, coaming, floor, light. Returns `{ table, bay }`,
+ * the two starboard outlines as built, for a script's header to state.
+ */
+export function holdBlades(root, { alloy, shadow, seam }, opts) {
+  const { outline, chamfer, y = 0, half, bay, light = null } = opts;
+  const table = insetPlan(outline, chamfer);
+  const mouth = insetPlan(outline, bay.inset);
+  const [wide, tall] = bay.coaming;
+  const rim = insetPlan(
+    outline,
+    bay.inset.map((d) => d - wide)
+  );
+  const top = y + half;
+  bothSides((side, sgn) => {
+    const on = (pts) => pts.map(([x, z]) => [x, sgn * z]);
+    add(root, `hold_blade_${side}`, tableCut(on(outline), on(table), half), alloy, [0, y, 0]);
+    add(root, `bay_frame_${side}`, wellPlate(on(rim), [on(mouth)], tall), alloy, [
+      0,
+      top + tall / 2,
+      0,
+    ]);
+    add(root, `bay_cavity_${side}`, plan(on(mouth), bay.floor), shadow, [
+      0,
+      top + bay.floor / 2,
+      0,
+    ]);
+    if (light) {
+      const [from, to] = light.run;
+      const [high, across] = light.size;
+      add(root, `seam_${side}`, box(to - from, high, across), seam, [
+        (from + to) / 2,
+        top + high / 2,
+        sgn * light.z,
+      ]);
+    }
+  });
+  return { table, bay: mouth };
+}
+
+/**
+ * The Harvester's instrument, and its dredge gear: "external intake dredge
+ * gear" (the Harvester block) said the Order's way is a cutter bar — one
+ * straight alloy bar across the bow, at right angles to the keel and wider
+ * than the blade it crosses, with a rank of crystal teeth standing ahead of
+ * it. The bar is `hydrophoneBar`'s prism: `chord` across fore and aft and
+ * `height` deep on station `x`, at that full chord out to `half` each side
+ * of the keel, then an alloy point `tip` long on each end. What tells it
+ * from the Light Scout's bar is where it stands and what it carries: on the
+ * bow and not abaft amidships, its ends alloy and short where the scout's
+ * are crystal hydrophones, and the comb ahead of it.
+ *
+ * `teeth`: `count` crystal points `pitch` apart about the keel, each a
+ * four-sided pyramid `2 · r` across at its heel, pressed to `press` of that
+ * in depth and `length` long. Each falls `fall` radians from its heel, at
+ * `heel` over the bar's axis and inside the bar, to its point at station
+ * `bow` — the points are the hull's bow, and they are pitched at the
+ * seabed they cut. The fall is cut into the buffer and not put on the
+ * node: a model is sized by each part's own box carried through its node
+ * (kit.mjs `metreTrue`), and a pyramid pitched on its node carries a box
+ * that overhangs its point, as the approved export's nine did by 0.37 of
+ * its units. Numbered from starboard, tooth 0 at +z, as that export
+ * numbered them.
+ *
+ * `brace` and `intake` are a pair each, lying level at their own `y`
+ * between two plan points `from` and `to`, `[x, z]` on the starboard side:
+ * a four-sided prism `r` `[at from, at to]` in radius, pressed to `press`
+ * of its depth. A brace is alloy, from inside the blade's flank out to the
+ * bar; an intake is shadow indigo, a throat from its mouth inside the bar
+ * drawn aft to a point inside the blade, abaft the bar — what the teeth cut
+ * goes down it to the holds.
+ *
+ * The bar, its starboard end and its port one, the teeth, then the braces
+ * and the intakes, starboard first (`bothSides`, port −z, #642).
+ */
+export function cutterBar(root, { alloy, crystal, shadow }, opts) {
+  const { x, y = 0, half, tip, chord, height, teeth, brace, intake } = opts;
+  const r = chord / 2;
+  const scale = [1, height / chord, 1];
+  prism(root, alloy, {
+    name: 'cutter_bar',
+    fore: r,
+    aft: r,
+    length: 2 * half,
+    at: [x, y, 0],
+    rot: [0, -Math.PI / 2, 0],
+    scale,
+  });
+  bothSides((side, sgn) =>
+    prism(root, alloy, {
+      name: `cutter_bar_end_${side}`,
+      fore: 0,
+      aft: r,
+      length: tip,
+      at: [x, y, sgn * (half + tip / 2)],
+      rot: [0, (-sgn * Math.PI) / 2, 0],
+      scale,
+    })
+  );
+  const drop = teeth.length * Math.sin(teeth.fall);
+  for (let i = 0; i < teeth.count; i++) {
+    const geo = cyl(0, teeth.r, teeth.length, 4);
+    geo.rotateZ(-Math.PI / 2);
+    geo.scale(1, teeth.press, 1);
+    geo.translate(-teeth.length / 2, 0, 0);
+    geo.rotateZ(-teeth.fall);
+    add(root, `cutter_tooth_${i}`, geo, crystal, [
+      teeth.bow,
+      y + teeth.heel - drop,
+      ((teeth.count - 1) / 2 - i) * teeth.pitch,
+    ]);
+  }
+  const lay = (name, mat, { r: [aft, fore], from, to, y: level = y, press = 1 }, sgn) =>
+    prism(root, mat, {
+      name,
+      fore,
+      aft,
+      length: Math.hypot(to[0] - from[0], to[1] - from[1]),
+      at: [(from[0] + to[0]) / 2, level, (sgn * (from[1] + to[1])) / 2],
+      rot: [0, -sgn * Math.atan2(to[1] - from[1], to[0] - from[0]), 0],
+      scale: [1, press, 1],
+    });
+  bothSides((side, sgn) => lay(`cutter_brace_${side}`, alloy, brace, sgn));
+  bothSides((side, sgn) => lay(`intake_${side}`, shadow, intake, sgn));
 }
 
 /* --------------------------------------------------------------------------
