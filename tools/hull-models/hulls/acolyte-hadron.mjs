@@ -1,186 +1,238 @@
 /**
  * The Acolyte, the Order's — 58 m (docs/units.md, "The scouts"; the Acolyte
- * block of docs/asset-prompts-3d.md Block 3, read with the Hadron FACTION
- * block on the Chorister's rule — "a navy rendering for one fields the same
- * plan, the squat shell, the six planted limbs and the sunk dome, composed
- * with its own FACTION block, with the light kept nearly black").
- *
- * The block, and the line of the paragraph under it quoted above, stand here
- * as they did when this file was built, and "the Directorate's" throughout
- * is the model hulls/acolyte.mjs wrote then, as `directorate.plantedLimbs`
- * is the builder as it then was. #2066 redrew that block and that model to
- * docs/factions.md's silhouette law — hips paired across the keel, a fore
- * pair planted ahead of the head as the fork, the great ear and every
- * other knee lit are the Directorate's own rule — and this variant keeps
- * the plan it was given; `93413ab84` has both as they were.
+ * block of docs/asset-prompts-3d.md Block 3 and the paragraph under it,
+ * read with the Hadron FACTION block and docs/factions.md "Silhouette
+ * law").
  *
  * "The ears that sit still, 58 m — the Listening made a hull that holds a
  * chokepoint rather than driving past it (SIG 10 idle, 20 cruise; no
- * weapon; HYD 60 under way, 85 stationary). A squat three-tergite carapace,
- * wider in its limbs than in its shell, with six hydrophone limbs walked
- * out and planted — three a side, stout and jointed, the forward pair
- * raked ahead and the aft pair astern — a short rostrum, a telson, and a
- * listening dome sunk low into the middle tergite. The limbs are the array
- * and the model shows them down … Nearly black: a photophore on each
- * limb's knee."
+ * weapon; HYD 60 under way, 85 stationary …) … hydrophone limbs walked out
+ * and planted … each ending in a hydrophone spike planted point-down … a
+ * short rostrum on the keel … A telson, and a listening dome sunk low into
+ * the middle tergite. The limbs are the array and the model shows them
+ * down and planted, which is the posture it hears at 85 in … Nearly black"
+ * — said the Order's way: "in plan, mirrored about the keel and drawn in
+ * straight edges; pale alloy is the body and the crystal its accent; every
+ * hull carries an instrument (a fork, a horn, a ring or a bar) beside its
+ * blade."
  *
- * Built, not ported (#1439, on models-plan.md §3.4): the Order's variant of
- * a kind whose canonical model is the Directorate's (hulls/acolyte.mjs),
- * drawn from the module's vocabulary with no approved binary behind it, so
- * every number here is a decision, and this header says which ones the
- * block did not make. Built in its state (§3.5): the limbs are down and
- * planted. Metre-true at 58 with no root scale: the bow prism's tip is the
- * bow at x 29 and the drive prism's base ring the stern at −29. The bake's
- * SIG is the kind's 10 (tools/hull-maps/models.mjs), not a cone figure:
- * the Acolyte's row is the Directorate's, and the variant takes the
- * Chorister's rule — the plan kept, the light kept at the kind's band.
+ * Built, not ported (#2031, off #2023), and the Order's variant of a kind
+ * that is the Directorate's alone since #1582 (docs/models-plan.md §3.4):
+ * dormant, and redrawn all the same, since the law's measure reads every
+ * map. Until then this file drew the plan the block gave every navy before
+ * #2066: three shadow-indigo segments and six limbs walked out and
+ * planted, three a side. A rank of three limbs a side, each 4 m clear, is
+ * the Directorate's limb rule, indigo is no body for this navy, and the
+ * measure read the plan nearest a Consortium hull. The owner's reading, 10
+ * December 2026 (#2031): a blade body with the listening dome amidships,
+ * and the array as two straight hydrophone bars across the keel, each
+ * drawn to a point at both ends, the after one the longer; no limb rank,
+ * no fork and no great ear. Every number below is a shape decision, and
+ * "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true at 58 m along +X,
+ * the hull axis at y = 0: the blade's point is on the bow at +29 and the
+ * drive prism's on the stern at −29, 34.0 m across the after bar from
+ * point to point, and 7.0 m from the four hydrophones' points to the
+ * dome's pole. 24 parts, 330 triangles, four materials: `pale_alloy`,
+ * `shadow_indigo`, `resonance_crystal`, and `crystal_seam` at strength 1.
+ * No accent: the Knights' symmetry is the one nothing breaks, and every
+ * pair below is the kit's `bothSides`, starboard first, port at −z (#642).
  *
- * THE PLAN KEPT. Four decisions hulls/acolyte.mjs took for the kind stand
- * here, in the Order's shapes: the KNEE is the lit joint, the one joint
- * clear of the shell and facing up where the chart's straight-down bake
- * sees it (§3.2, rule 5); the fore pair is raked 0.6 rad ahead and the aft
- * pair 0.6 astern, the reach read along the raked line so the knees come
- * out widest amidships; the feet are hydrophones planted below the keel;
- * and the dome is sunk low in the middle segment and carries no lamp.
+ * THE INSTRUMENT (docs/factions.md, "The Knights": "a fork, a horn, a ring
+ * or a bar"): two bars, and they are the block's array (`plantedBars`).
+ * Measured off the model:
  *
- * THE STANCE IS NOT THE KIND'S. The Directorate's Acolyte plants a
- * hexapod's tripod — fore and hind together a side, the middle limb a
- * half-stride the other way — because its block forbids a knee pattern
- * that repeats across the keel, and `directorate.plantedLimbs` refuses a
- * mirrored hip. The Hadron FACTION block makes this navy "the only faction
- * with" precise bilateral symmetry, and both approved variants before this
- * one follow the faction block over the kind's asymmetry: the Chorister's
- * three lamps sit on the centreline where its block asks for photophores
- * repeating on neither side (hulls/chorister-hadron.mjs), and the Verger's
- * four hatches are two mirrored pairs where the Directorate alternates
- * them (hulls/verger-hadron.mjs). So the Order's Acolyte plants its six
- * limbs as THREE MIRRORED PAIRS, each pair at one station — fore at x 12
- * raked ahead, middle at −1 square, aft at −14 raked astern — and its six
- * knee lamps are three mirrored pairs (`hadron.plantedLimbs`, drawn
- * through `bothSides`, which cannot draw it otherwise). "Wider in limbs
- * than in shell" is kept: the shell is 13.1 m across and the feet plant
- * 31.5 m apart.
+ * - `hydrophone_bar_aft` lies square to the keel on x = −9.5. It is 4.00 m
+ *   across, fore and aft, and 1.2 m deep, from the keel out to 14 m on
+ *   each side. Each end is an alloy point 3.0 m long, `bar_end_aft_s` and
+ *   `bar_end_aft_p`, so the bar is 34.0 m from point to point. The blade
+ *   is 6.8 m in beam on the bar's axis, so each end stands 13.6 m clear of
+ *   it. The baked map reads the bar 4.00 m at 4 px/m.
+ * - `hydrophone_bar_fore` lies square to the keel on x = +13. It is 3.20 m
+ *   across and 1.0 m deep, out to 9 m on each side, with a 3.0 m alloy
+ *   point on each end, `bar_end_fore_s` and `bar_end_fore_p`: 24.0 m from
+ *   point to point. The blade is 5.0 m in beam on its axis, so each end
+ *   stands 9.5 m clear. The baked map reads the bar 3.25 m.
+ * - Both bars lie on the hull axis and pass through the blade. The blade's
+ *   ridge stands 0.27 m over the fore bar's where they cross and 0.45 m
+ *   over the after bar's, so from above each bar comes out of the blade's
+ *   flanks and the blade's ridge runs unbroken over it.
+ * - Four hydrophones, `hydrophone_fore_s`, `_p`, `hydrophone_aft_s` and
+ *   `_p`: each a four-sided crystal point 1.6 m across and 4.4 m long,
+ *   planted point-down. Each stands 1.0 m inboard of where its bar's end
+ *   begins to taper: 8.0 m off the keel on the fore bar and 13.0 m on the
+ *   after. Its base is on the bar's axis, inside the bar: the base's fore
+ *   and after corners lie under the bar's skin by 0.25 m on the fore bar
+ *   and 0.36 m on the after, read vertically, and its other two corners
+ *   lie on the axis itself. The bar covers each from above. The four
+ *   points are at y = −4.4, 2.8 m under the housing's lower table: the
+ *   hull stands on them.
+ * - Four marks, below (LIGHT), one on the bar's ridge over each hydrophone.
+ * - They are not the Light Scout's bar. That hull carries one, abaft
+ *   amidships, with a crystal hydrophone standing outboard on each end.
+ *   This hull carries two at two stations with the dome's housing between
+ *   them, their ends are alloy, and the hydrophones hang under them.
  *
- * THE SHAPES TRANSLATED. "Three-tergite carapace" is the Directorate's
- * language; the Order says the same plan as the Chorister's blade:
+ * WHAT IT IS, from the bow:
  *
- * - **Three segments on one axis** (`spar`), four-facet spars laid on a
- *   flat and pressed 0.6 tall by 1.4 wide — the Chorister's own section —
- *   each a double-ended wedge about its own middle: the outer two 17 m on
- *   4.8 m of radius (9.5 m in beam, 4.1 tall) at x −17 and 14, the middle
- *   21 m on 6.6 (13.1 in beam, 5.6 tall) at −1, overlapping by 3 and 4 m
- *   so each passes into the next through a waist. Height-to-beam 0.43:
- *   "squat" is the block's first word for
- *   the shell, and no approved Order body stands taller for its beam.
- * - **The spine in two runs** (`spar`, sheared), alloy four-facet ridges
- *   pressed 0.7 on 1 m, their axes 0.15 m under the crown at every station
- *   so they stand 0.34 m proud on the flats and dip with the waists: aft
- *   from x −24.5 to −4.5, the dome's skirt, and fore from 2.5 to 20.5, the
- *   bow prism's base. The family's spine (every Order block's), broken for
- *   the stone set in it; no inlay, since the hull is nearly black.
- * - **The listening dome** (`listeningDome`) is a crystal cut stone sunk
- *   low into the middle segment at x −1: 3.6 m pressed 0.8, drawn past its
- *   equator so its skirt is inside the shell, its pole at y 3.8, a metre
- *   proud of the segment's 2.8 m crown, and 5.4 m across where it breaks
- *   the crown. No boss (`boss: null`): the Verger's crown was the upward
- *   emitter its block lit, and this block lights the knees and nothing
- *   else.
- * - **The cage** (`cage`): four alloy struts over the middle segment at
- *   x −6 and 4, z ±3.5, leaned 0.6 rad in, 8 m long on 0.4 to 0.5 m — the
- *   Chorister's frame round its bladder, here round the stone. Each foot
- *   ring is inside the flank facet, section and not axis: the ring's
- *   outboard vertex at z 6.17, y −1.02, where the flank at x −6 is 6.53
- *   (0.36 m inside); its fore and aft vertices at x −6.5 and −5.5, z 5.76,
- *   y −1.30, where the flank is 6.24 and 6.53 (0.48 m inside at the
- *   narrower, 0.31 m normal to the taper facet); its lowest vertex at
- *   y −1.58, z 5.35, under a keel at
- *   −2.8. A first cut at z ±4 put the outboard vertex 0.14 m outside the
- *   hull, and review measured it. Each strut comes up through the crown
- *   flat at z ±2.95 on its axis (±2.4 to 3.5 across its section) and its
- *   head stands at y 5.3, z ±1.24, 1.5 m above the dome's pole; the
- *   nearest strut surface is 2.4 to 2.7 m from the stone's
- *   (`contacts.mjs --part cage_strut --near` names no dome pair at 2.4
- *   and all four at 2.7) — in x alone 1.1 m, dome ±3.42 against a strut
- *   5 m from its centre with r 0.4–0.5. Nothing touches the dome, and no
- *   alloy shows on
- *   the flank (the inspect sheet's `--view flank:90:8:0.35`).
- * - **The rostrum and the telson** are the Chorister's prisms (`point`):
- *   an alloy bow prism 9 m long on 2.2 m of half-diagonal, its tip the bow
- *   and its base inside the fore segment's nose; a crystal drive prism 6 m
- *   long on 1.8, born apex-up and laid with its point forward into the
- *   stern segment, its base ring the stern. Both dark.
- * - **The limbs** (`plantedLimbs`, written for this hull): hips are alloy
- *   blocks 2.0 by 1.6 by 1.8 on the flank facet 0.8 m under the axis, sunk
- *   0.6; a four-facet alloy femur 0.9 to 0.7 m in radius 5 m out and 3.2
- *   up to an alloy knee block 2.4 by 1.8 by 2.0 with its top level; a
- *   four-facet tibia 0.7 to 0.5 m 4 m out and 6 down to the ankle; and a
- *   crystal point 0.8 by 2.4 m planted point-down from it — the Order's
- *   hydrophone, the stone the Clarion's emitter and the Verger's boss are
- *   cut from. The Directorate's bones and reaches, translated. Knees stand
- *   at (14.8, 2.4, ±8.3), (−1, 2.4, ±10.9) and (−16.8, 2.4, ±8.3); feet
- *   plant at (17.1, ±11.6), (−1, ±14.9) and (−19.1, ±11.6), their tips at
- *   y −6.0, 3.2 m under the middle segment's keel at −2.8: the hull stands
- *   on them, which is what "planted" is.
+ * - **The blade**, `blade_fore` and `blade_aft` (`kiteBlade`): two
+ *   four-sided prisms on their corners, base to base. A true point on the
+ *   bow, which is the block's rostrum; widest amidships, 9.0 m in beam and
+ *   2.8 m deep; drawn in to 3.2 m at x = −24.6. Pale alloy, a ridge on the
+ *   crown and a knife edge at each chine.
+ * - **The spine's ridge**, in two runs, shadow indigo and 0.25 m proud of
+ *   the blade's ridge: `spine_ridge_fore`, 0.5 m wide, from x = +15.6 to
+ *   +23 on the rostrum, and `spine_ridge_aft`, 0.6 m wide, from x = −22.6
+ *   to −12.2. Neither crosses a bar.
+ * - **The fore bar**, above.
+ * - **The dome's housing**, `dome_housing` (`domeHousing`): one alloy part
+ *   cut as a table, a hexagon in plan about amidships. A point on the keel
+ *   7.0 m ahead of amidships and one 7.0 m abaft, and on each beam a flat
+ *   7.0 m long, parallel to the keel and 6.06 m off it: 12.1 m in beam.
+ *   Its knife edge is on the axis and its table 1.6 m over it and 1.6 m
+ *   under, 2.1 m in from every edge. The blade passes through it. The two
+ *   points on the keel are inside the blade, 1.06 m under its ridge ahead
+ *   and 1.14 m abaft. The blade's ridge, 1.40 m over the axis amidships,
+ *   passes 0.20 m under the table and comes out of the housing 5.3 m ahead
+ *   of amidships and 5.2 m abaft. From above the blade's chine meets the
+ *   housing's edge 4.8 m ahead of amidships and 4.7 m abaft.
+ * - **The well**: `dome_coaming`, an alloy coaming 0.5 m wide and 0.5 m
+ *   tall standing on the table, a hexagon 8.2 m from point to point, its
+ *   outer edge 0.43 m inside the table's; and inside it `dome_well`, a
+ *   shadow-indigo floor 0.12 m thick lying on the table, 7.0 m from point
+ *   to point. The well is 0.38 m deep. Nothing is cut into the housing.
+ * - **The listening dome**, `listening_dome` (`listeningDome`, no boss): a
+ *   crystal stone of 3.4 m pressed to half its height, cut six round by
+ *   two down (`cut`, Block 2c), a point fore and aft as the housing has.
+ *   Its pole is 2.60 m over the axis: 0.88 m over the well's floor and
+ *   0.50 m over the coaming. Where it comes through the floor it is a
+ *   hexagon 5.6 m from point to point, so 0.6 m of indigo floor shows
+ *   between stone and coaming. Its skirt is 1.2 m under the table, inside
+ *   the housing, where it also meets the blade. Unlit.
+ * - **The after bar**, above.
+ * - **The drive**: `drive_collar`, a square alloy collar 3.6 m across and
+ *   1.5 m deep that closes the blade from x = −24.6 to −26.0, and
+ *   `drive_prism`, crystal, 3.0 m across where it begins, 0.4 m inside the
+ *   collar, and drawn to a point on the stern: the block's telson.
  *
- * LIGHT. "Nearly black: a photophore on each limb's knee" — six, three
- * mirrored pairs, each a `crystal_seam` box 1.0 by 0.3 by 0.8 (the
- * Verger's bow mark's size) with its underside on its knee's level top, at
- * strength 1, the Chorister's (SIG 16) and the Verger's (SIG 14): the two
- * quietest Order hulls carry the lamp at 1 and this is quieter than both.
- * Every Order hull is lit from the bow back and dark astern; here the SIG
- * is the kind's omnidirectional 10 and not a cone figure, so there is no
- * loud quarter to put the light in, and the block lights every knee. An
- * aft pair clad `crystal_seam_unlit` was considered and refused: it would
- * draw a hull with four ears, and the block says six. What is honoured is
- * the stern: no lamp sits abaft the aft knees at x −16.8, and the after
- * 12 m — the stern segment's tail, the aft spine, the drive prism — is
- * dark, as is everything on the centreline. Figures measured
- * (`lightAudit`, printed by `exportGlb`; the intake bake): six lit parts,
- * 5.1 m² facing up, 0.8–0.9 m² each, every one resting on its knee, none
- * hidden, none floating. 5.1 m² on 570 m² of plan (2,280 mask px at
- * 2 px/m). The bake at E(10) = 0.92 reads raw E 8.35 (8.73 at the maps'
- * 4 px/m) and dims by ×0.105: nearly seven times clear of the ×1/64 floor
- * the quiet end must not touch (§3.2). 48 parts, 728 triangles, bounds x ±29, y −6.0..5.6,
- * z ±15.7.
+ * LIGHT. SIG 10 is the band "0–15, nearly black" (the bake's figure is the
+ * kind's, tools/hull-maps/models.mjs). The block lights "a photophore on
+ * every other limb's knee, alternating sides down the hull, so that no lit
+ * knee answers another across the keel"; that is the Directorate's rule,
+ * and this navy pairs its lights. So the whole resting light is four marks
+ * of `crystal_seam`, two mirrored pairs: `bar_mark_fore_s`, `_p`,
+ * `bar_mark_aft_s` and `_p`, each 0.5 m fore and aft by 1.6 m along the
+ * bar, astride the bar's ridge over a hydrophone. Each stands 0.15 m over
+ * the ridge and its lower corners lie 0.07 m under the bar's skin, read
+ * vertically. All four face up: 3.2 m² in all, on a plan of 472 m². The
+ * dome, the blade and the drive carry none. `node tools/hull-maps/build.mjs
+ * acolyte-hadron` on 10 December 2026: raw E 6.69, calibrated 0.92 against
+ * a target of 0.92, gain ×0.135, and no line from the light audit. The
+ * plan this replaces carried six marks, 5.1 m² in all, and baked a raw E
+ * of 8.73.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs acolyte-hadron` read the
+ * baked map on 10 December 2026: mirror 0.99; fill 0.24; no forked reach;
+ * no limb, since a bar crosses the keel and the measure reads it as body;
+ * two notches in the body's beam, which are the water between each bar and
+ * the housing, and no band of this navy's reads a notch; nearest plan the
+ * Versicle, its nearest kin. The command reads those live, and nothing
+ * reads a ranking past them.
+ *
+ * AT THE CHART'S FLOOR, half a pixel a metre (docs/factions.md, "The
+ * test"; docs/screenshots/issue-2031/acolyte-floor-test.png), the baked
+ * albedo map, 232 by 136, averaged eight pixels to one is 29 by 17. The
+ * grid begins at the map's stern edge and at its port edge; a grid begun
+ * elsewhere moves every figure here. A pixel is inked when half or more of
+ * its 64 map pixels have alpha over half. Rows are counted across the beam
+ * and columns from the stern, both from 0, so the keel runs down the
+ * middle of row 8.
+ *
+ * - **The blade** is row 8, inked in 27 columns, and the row either side
+ *   of it, inked in 19.
+ * - **The after bar** is a stroke two columns thick, columns 9 and 10,
+ *   through rows 1 to 15, and one pixel in column 9 in each of rows 0 and
+ *   16: all seventeen rows.
+ * - **The fore bar** is a stroke two columns thick, columns 20 and 21,
+ *   through rows 3 to 13.
+ * - **The housing** inks columns 12 to 16 in rows 6 and 10 and columns 13
+ *   to 15 in rows 5 and 11. Column 11 stays open in those four rows, so
+ *   one pixel of water shows between the housing and the after bar, and
+ *   columns 17 to 19 stay open between it and the fore bar.
+ * - Every inked pixel has its partner across the keel.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **No limbs.** The block's limbs, eight since #2066 and six before it,
+ *   are the two bars, by the owner's reading above, and their "hydrophone
+ *   spike planted point-down" is kept: four of them, one under each end of
+ *   each bar. So the model is still shown down and planted, on four points
+ *   where the block plants eight.
+ * - **No tergites and no waists.** The block's three plates, "the middle
+ *   one the widest", are the fore blade, the housing and the after blade:
+ *   three bodies on one keel, the middle one the widest. A waist between
+ *   plates is the Directorate's rule and none is drawn.
+ * - **No fork and no great ear.** The block's fore pair, planted ahead of
+ *   the head either side of the rostrum, is that navy's forked reach. Here
+ *   nothing stands ahead of the fore bar but the blade's own point.
+ * - **The body is pale alloy.** The plan this replaces was shadow indigo
+ *   under an alloy spine; the law's value rule makes alloy the body and
+ *   the lightest thing in the plan. The indigo is the two runs of the
+ *   spine's ridge and the well's floor. Crystal is the dome, the four
+ *   hydrophones and the drive.
+ * - **The plan is the owner's sketch**, and these moved from it. The after
+ *   bar is 4.0 m across where the sketch drew 3: a part under 4 m is under
+ *   2 px at the chart's floor, and the longer bar is the one the plan is
+ *   told by. The fore bar keeps the sketch's ratio to it, 0.8, and is
+ *   3.2 m where the sketch drew 2.4. The after bar's axis is 0.5 m further
+ *   aft, at x = −9.5, which leaves its leading edge where the sketch had
+ *   it, 0.5 m abaft the housing's after point. Each end's point is 3 m
+ *   long, not 2, so a bar's full chord ends 1 m further inboard and its
+ *   length from point to point is the sketch's. The blade is one kite: the
+ *   sketch's ran parallel under the housing and carried a knuckle 20 m
+ *   ahead of amidships, where it was 4 m in beam and this is 2.8 m. The
+ *   sketch's stern was a point; this is the navy's collar and drive prism,
+ *   and the prism's point is on the stern.
+ * - **The dome is a hexagon in plan.** A round appears in this navy's plan
+ *   only as a crystal ring. The dome is crystal, it is cut six round with
+ *   its edges parallel to the housing's, and it lies wholly inside the
+ *   housing's outline.
+ * - **The housing and its well.** The block sinks the dome "into the
+ *   middle tergite"; the housing is the hexagon the sketch drew, the well
+ *   is a floor under a coaming, and the stone stands 0.5 m over the
+ *   coaming.
+ * - **Squat.** The blade is 2.8 m deep on 9.0 m of beam and the housing
+ *   3.2 m on 12.1 m. No fin stands on the centreline, as one does on the
+ *   Light Scout and the Harvester.
+ * - **Four marks, mirrored.** The block lights every other knee and pairs
+ *   none. The marks are 0.5 by 1.6 m so that the raw E sits under what
+ *   this file baked before and over the Light Scout's, a quieter hull.
+ * - **What went.** The three segments, the two alloy spine runs, the bow
+ *   prism, the four struts of the cage over the dome, and the six limbs
+ *   with their hips, knees, feet and knee marks.
  *
  * FACETS and PANELS (Block 2c; `node tools/hull-models/facets.mjs hadron`):
- * every ring the Order cuts is on the rule — the segments, spines, prisms,
- * struts and bones the diamond, the dome eight round by two down at
- * 3.6 m (`cut`), whose local bounds are the drawn ±3.42 m (parts.mjs).
- * The median unlit
- * part from above is 1.9 m on a side over 38, under the hulls' floor of
- * 2, for the Versicle's reason (hulls/versicle.mjs): thirty of the
- * thirty-eight are limb parts of 1–3 m², and a median at the floor on a
- * shell of 95 m² would need the shell cut into more plates of 4 m² than
- * it has. The shell carries no seams; the waists and the dome divide it.
+ * every ring is on the rule, thirteen four-sided prisms and points and the
+ * dome's six. The median unlit part from above is 2.9 m on a side over 16,
+ * inside the hulls' band of 2 to 6 m; the plan this replaces read 1.9 m
+ * over 38 and stood under it.
  *
- * TRIM (#1109): none laid, as the Chorister's and the Verger's Order
- * variants lay none; the Responsory is the navy's one hull on the sheet.
- * A first export laid it, and facets.mjs then read the dome at "8 a turn
- * at r 6.77 m": the sphere's UV seams split by trim.mjs widen the chord
- * the reader takes, a reader fault and not the stone's.
- *
- * Contacts (`node tools/hull-models/contacts.mjs acolyte-hadron`): 63
- * pairs, every one a mount — each segment into the next, each spine run
- * sunk in its segments and into its prism, the dome and the struts in the
- * middle segment, each hip in its flank with its femur, each femur into
- * its knee, each tibia into its knee and foot, each mark on its knee. 33
- * parts reach under y 0, which on a hull is the axis and not the ground:
- * the shell's keel at −2.8, the hips, the struts' feet, and the limbs down
- * to the planted feet at −6.0, which is the stance. No lamp is hidden and
- * none floats (`exportGlb`, no warning).
+ * Contacts (`node tools/hull-models/contacts.mjs acolyte-hadron`): 28
+ * pairs, every one a mount. The two blade halves base to base; the housing
+ * on both, and the dome's skirt in both inside the housing; each bar
+ * through its half of the blade; each spine run on its half; the collar on
+ * the after half and the drive prism in the collar; the coaming and the
+ * floor on the housing's table and against each other; the dome in the
+ * housing and through the floor; and on each bar its two ends, its two
+ * hydrophones and its two marks. Fifteen parts reach under y = 0, which on
+ * a hull is the axis and not the ground: every part that lies on the axis,
+ * and the four hydrophones down to −4.4.
  */
-import { THREE, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, add, box, metreTrue, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
 
 const L = 58;
 const BOW = L / 2;
 const STERN = -L / 2;
-
-/** The shell's section: the Chorister's blade, four facets pressed 0.6 tall by 1.4 wide. */
-const SHELL = [0.6, 1.4];
-/** A four-facet spar's flat is at cos 45° of its radius (`spar`, "four facets sit on a flat"). */
-const FLAT = Math.SQRT1_2;
 
 const shadow = hadron.ink.shadowIndigo();
 const alloy = hadron.ink.paleAlloy();
@@ -190,114 +242,89 @@ const seam = hadron.ink.crystalSeam();
 const root = new THREE.Group();
 root.name = 'hadron_acolyte';
 
-/**
- * The three segments, stern first: `[name, x, half-length, radius]`, each a
- * four-facet spar drawn about its own middle as the Chorister's are, a
- * double-ended wedge tapering to 0.3 over the outer half of each end. The
- * middle is the broadest and the longest; the outer two match.
- */
-const SEGMENTS = [
-  ['segment_2', -17, 8.5, 4.8],
-  ['segment_1', -1, 10.5, 6.6],
-  ['segment_0', 14, 8.5, 4.8],
-];
-/** A segment's radius at `x`, 0 off its length. */
-const segmentRadius = ([, cx, half, r], x) => {
-  const u = Math.abs(x - cx);
-  if (u >= half) return 0;
-  return u <= half / 2 ? r : r - (r - 0.3) * ((u - half / 2) / (half / 2));
-};
-/** The shell's radius at `x`: the fullest segment there. */
-const radius = (x) => Math.max(...SEGMENTS.map((s) => segmentRadius(s, x)));
-/** The crown's height at `x`: the flat top under the press; the keel is its mirror. */
-const crown = (x) => radius(x) * FLAT * SHELL[0];
-/** The flank's half-beam at `x`: the vertical facet a flat-laid spar has. */
-const flank = (x) => radius(x) * FLAT * SHELL[1];
+// The blade: low for its beam, widest amidships under the housing, a true
+// point on the bow, which is the rostrum.
+const blade = hadron.kiteBlade(root, alloy, {
+  bow: BOW,
+  shoulder: { x: 0, half: 4.5, height: 1.4 },
+  stern: { x: -24.6, half: 1.6 },
+});
 
-// The shell: three segments, shadow indigo, drawn stern first as the
-// Chorister's are, each on its own middle.
-for (const [name, x, half, r] of SEGMENTS)
-  hadron.spar(root, name, shadow, {
-    profile: [
-      [-half, 0.3],
-      [-half / 2, r],
-      [half / 2, r],
-      [half, 0.3],
-    ],
-    x,
-    flat: SHELL,
-  });
+// The dome's housing amidships, the blade passing through it, and the
+// listening dome sunk in its well: a cut stone six round, a point fore and
+// aft as the housing has, dark.
+const HOUSING = { x: 0, half: [7, 6.06], height: 1.6, chamfer: 2.1 };
+const housing = hadron.domeHousing(
+  root,
+  { alloy, shadow },
+  { ...HOUSING, well: { inset: 3.03, coaming: [0.5, 0.5], floor: 0.12 } }
+);
+hadron.listeningDome(
+  root,
+  { crystal, seam },
+  { x: HOUSING.x, y: housing.top - 0.7, r: 3.4, press: 0.5, boss: null }
+);
 
-// The spine along the crown in two runs, aft and fore of the dome, each a
-// four-facet alloy ridge sheared to the crown's own rise and fall (a
-// station's third number), its axis 0.15 m under the crown so it stands
-// 0.34 m proud on the flats and dips with the seams between segments.
-const SPINE = [0.7, 1];
-const spineAxis = (x) => crown(x) - 0.15;
-const spineRun = (name, stations) =>
-  hadron.spar(root, name, alloy, {
-    profile: stations.map(([x, r]) => [x, r, spineAxis(x)]),
-    flat: SPINE,
-  });
-spineRun('spine_aft', [
-  [-24.5, 0.3],
-  [-21, 1.0],
-  [-17, 1.0],
-  [-13, 1.0],
-  [-10, 1.0],
-  [-7, 1.0],
-  [-4.5, 0.3],
-]);
-spineRun('spine_fore', [
-  [2.5, 0.3],
-  [5, 1.0],
-  [8, 1.0],
-  [11, 1.0],
-  [14, 1.0],
-  [18, 1.0],
-  [20.5, 0.3],
-]);
-
-// The rostrum and the telson: an alloy bow prism, its tip the bow at x 29
-// and its base inside the fore segment's nose; a crystal drive prism at the
-// stern, born apex-up and laid with its point forward into the shell as the
-// Chorister's is, its base ring the stern at −29. Both dark.
-hadron.point(root, 'bow_prism', alloy, { x: BOW - 4.5, r: 2.2, length: 9 });
-hadron.point(root, 'drive_prism', crystal, { x: STERN + 3, r: 1.8, length: 6, tipUp: true });
-
-// The listening dome sunk low into the middle segment: a crystal stone of
-// 3.6 m pressed 0.8, drawn past its equator so its skirt is inside the
-// shell, its pole a metre proud of the segment's 2.8 m crown. No boss: the
-// kind lights its knees and nothing else.
-hadron.listeningDome(root, { crystal, seam }, { x: -1, y: 0.92, r: 3.6, press: 0.8, boss: null });
-
-// The cage: four alloy struts over the middle segment leaned 0.6 rad in,
-// framing the dome — the Chorister's frame round its bladder — each foot
-// ring inside the shell's flank facet, each strut rising through the crown
-// flat beside the dome and its head standing clear above the pole (the
-// header has the measured section).
-hadron.cage(root, alloy, { r: [0.4, 0.5], length: 8, at: [5, 2.0, 3.5], lean: 0.6, x: -1 });
-
-// The six hydrophone limbs, walked out and planted as three mirrored pairs
-// (the header): hips 0.8 m under the axis on the flank facet, a femur 5 m
-// out and 3.2 up to the knee, a tibia 4 m out and 6 down to the ankle, and
-// a crystal point 2.4 m planted from it. The fore pair raked 0.6 rad ahead,
-// the aft pair 0.6 astern, the middle pair square.
-const RAKE = 0.6;
-hadron.plantedLimbs(
+// The array: two hydrophone bars across the keel, the after one the longer,
+// a hydrophone planted under each end and a mark over it (THE INSTRUMENT,
+// the header).
+const SPIKE = { r: 0.8, length: 4.4 };
+const MARK = { size: [0.5, 0.3, 1.6], proud: 0.15 };
+hadron.plantedBars(
   root,
   { alloy, crystal, light: seam },
   {
-    flank,
-    pairs: [
-      { x: 12, rake: RAKE },
-      { x: -1, rake: 0 },
-      { x: -14, rake: -RAKE },
+    bars: [
+      {
+        tag: 'fore',
+        x: 13,
+        half: 9,
+        tip: 3,
+        chord: 3.2,
+        height: 1.0,
+        spike: { ...SPIKE, z: 8 },
+        mark: { ...MARK, z: 8 },
+      },
+      {
+        tag: 'aft',
+        x: -9.5,
+        half: 14,
+        tip: 3,
+        chord: 4,
+        height: 1.2,
+        spike: { ...SPIKE, z: 13 },
+        mark: { ...MARK, z: 13 },
+      },
     ],
-    mark: [1.0, 0.3, 0.8],
   }
 );
 
-// Built in metres from the start; this guards the length and centres it.
+// The accents on the back: the spine's ridge in two runs, one on the
+// rostrum ahead of the fore bar and one abaft the after bar.
+hadron.ridgeRun(root, 'spine_ridge_fore', shadow, blade, {
+  from: 15.6,
+  to: 23,
+  size: [0.5, 0.5],
+  proud: 0.25,
+});
+hadron.ridgeRun(root, 'spine_ridge_aft', shadow, blade, {
+  from: -22.6,
+  to: -12.2,
+  size: [0.5, 0.6],
+  proud: 0.25,
+});
+
+// The drive: the square collar that closes the blade, and the crystal prism
+// drawn astern to a point, which is the stern and the telson.
+add(root, 'drive_collar', box(1.4, 1.5, 3.6), alloy, [-25.3, 0, 0]);
+hadron.prism(root, crystal, {
+  name: 'drive_prism',
+  fore: 1.5,
+  aft: 0,
+  length: 3.4,
+  at: [STERN + 1.7, 0, 0],
+  scale: [1, 0.45, 1],
+});
+
 metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'acolyte-hadron.glb');

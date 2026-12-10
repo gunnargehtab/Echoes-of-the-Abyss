@@ -1624,8 +1624,18 @@ hydrophone drum face down 2.2 m under the hull's belly. A side's three jacks sta
 pad and one on the other, opposite ways port and starboard, since three in a rank each 4 m
 clear is the Directorate's limb rule. It keeps the six jacks and six lamps its file carried
 from the block as it read before #2066, one lamp on each jack's house, and builds no fork, no
-great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). The Knights'
-Acolyte keeps the plan it was given.
+great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). #2031 redrew the
+Knights' to its own, on the owner's reading of 10 December 2026: one pale-alloy blade 9 m in
+beam on the 58 m length and 2.8 m deep, which is the squat, its point the rostrum and its
+drive prism the telson. The three tergites are the fore blade, a hexagonal housing amidships
+and the after blade, the housing the widest at 12.1 m, with the dome sunk in a well on it,
+its pole 0.5 m over the well's coaming. The array is two straight hydrophone bars across the
+keel, each drawn to a point at both ends: the fore one 3.2 m across and 24 m from point to
+point, 13 m ahead of amidships, and the after one 4 m across and 34 m, 9.5 m abaft. Four
+hydrophone spikes are planted point-down, one under each end of each bar, 2.8 m under the
+housing's belly, with a photophore on the bar's ridge over each: four lamps in two mirrored
+pairs. It builds no limb rank, no fork, no great ear and no waists
+(`tools/hull-models/hulls/acolyte-hadron.mjs`).
 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,

@@ -1394,7 +1394,8 @@ export function listeningDome(root, { crystal: domeMat, seam }, opts) {
     [1, press, 1]
   );
   // `boss: null` is a dome with no lamp — the Acolyte's, sunk low and dark,
-  // on a kind that lights its knees and nothing else (hulls/acolyte-hadron.mjs).
+  // on a kind that lights the marks on its bars and nothing else
+  // (hulls/acolyte-hadron.mjs).
   if (!boss) return;
   const pole = y + r * press;
   add(root, 'dome_crown', cyl(0, boss.r, boss.h, 4), seam, [x, pole - boss.sink + boss.h / 2, 0]);
@@ -1479,120 +1480,6 @@ export function ductedDrive(root, { duct: ductMat, crystal: hubMat, alloy }, opt
   );
 }
 
-/* --------------------------------------------------------------------------
- * The Acolyte, the Order's (#1439, on the Chorister's rule): the scout that
- * plants its ears. What the kind adds and no Order hull had is a *planted*
- * limb — a hexapod's leg walked out and set down — and the kind's whole
- * light sits on it. One builder, drawn as the pairs the faction block asks
- * of this navy, so the next Order hull that stands on the floor composes
- * from it rather than redrawing it.
- * ------------------------------------------------------------------------ */
-
-/**
- * Hydrophone limbs walked out and planted, in mirrored pairs: the Acolyte's
- * array in the stance it hears at 85 in (docs/models-plan.md §3.5), said
- * the Order's way. Each limb is six parts, `limb_${i}_${side}_hip`,
- * `_femur`, `_knee`, `_tibia`, `_foot` and `knee_mark_${i}_${side}`: an
- * alloy hip block (`hip.size`, `[along, tall, across]` in the limb's own
- * frame) rooted on the vertical flank facet a four-facet spar laid on a
- * flat has (`spar`), its centre `hip.sink` inside the skin at `hip.y` —
- * so a block `size[0]` long has its inboard face `size[0] / 2 + sink`
- * inside and stands `size[0] / 2 − sink` proud, 1.6 m in and 0.4 m out on
- * the defaults; an alloy femur, a four-facet spar tapering `femur.r` `[root,
- * tip]`, from the hip `femur.reach` outboard and `femur.rise` up to the
- * knee; an alloy knee block (`knee.size`) with its top face level, since
- * the lamp rides it; an alloy tibia from the knee `tibia.reach` further
- * out and `tibia.drop` down to the ankle; from the ankle a crystal point
- * of `foot.r` by `foot.length` planted point-down — the Order's point
- * (`point`), which is what a hydrophone is on this navy, the Clarion's
- * emitter and the Verger's boss being the same stone; and on the knee's
- * top the lamp, a `light` box of `mark` `[along, tall, across]`, its
- * underside on the block.
- *
- * The bones are the section the Order cuts at any size, four (Block 2c;
- * the cage's struts are the same frustum), and every part of a limb is
- * yawed by the limb's `rake` alone — radians ahead of athwartships in
- * plan, astern when negative — so the hip's and knee's faces stay plumb
- * and the knee's top stays level, which is what puts the lamp where the
- * chart reads it (models-plan.md §3.2, rule 5). The reach is read *along
- * the raked line*, as the Directorate's `plantedLimbs` reads it, so a
- * raked pair plants nearer the keel and further along the hull than the
- * square pair, and the knees come out widest amidships.
- *
- * `pairs` is `[{ x, rake }]`, one entry a pair, and every pair is drawn
- * on both sides at one station, starboard first (`bothSides`, port −z,
- * #642): when this was written the Directorate's stance was a tripod and
- * its builder refused a mirrored hip, because its knees carry light and
- * its block forbade a pattern that repeats across the keel (#2066 has
- * since paired that navy's hips to docs/factions.md's silhouette law and
- * left only its lit knees unpaired); this navy's block makes it "the
- * only faction with" precise bilateral symmetry, and the approved
- * Chorister and the Verger follow the faction block over the kind's
- * asymmetry (hulls/chorister-hadron.mjs, hulls/verger-hadron.mjs). So the
- * Order's Acolyte plants three mirrored pairs and lights six knees as
- * three mirrored pairs, and this builder cannot draw it otherwise.
- * `flank(x)` is the shell's half-beam at the hip's station, the caller's
- * own function of its segments; a station with no flank is refused,
- * because a limb rooted in water is a limb the conn view shows floating.
- * Returns the joints, `[{ i, side, hip, knee, ankle }]`, for the record.
- */
-export function plantedLimbs(root, { alloy, crystal: footMat, light }, opts) {
-  const {
-    flank,
-    pairs,
-    hip = { y: -0.8, sink: 0.6, size: [2.0, 1.6, 1.8] },
-    femur = { r: [0.9, 0.7], reach: 5, rise: 3.2 },
-    knee = { size: [2.4, 1.8, 2.0] },
-    tibia = { r: [0.7, 0.5], reach: 4, drop: 6 },
-    foot = { r: 0.8, length: 2.4 },
-    mark = [1.2, 0.3, 1.0],
-  } = opts;
-  const joints = [];
-  pairs.forEach(({ x, rake = 0 }, i) => {
-    const half = flank(x, hip.y);
-    if (half <= hip.sink) throw new Error(`limb_${i}: no shell to root on at x = ${x}`);
-    bothSides((side, sgn) => {
-      const name = `limb_${i}_${side}`;
-      // The limb's line in plan, and the yaw that lays a part's x along it:
-      // a box's +x turned onto (sin rake, 0, ±cos rake) about y.
-      const out = [Math.sin(rake), 0, sgn * Math.cos(rake)];
-      const yaw = [0, Math.atan2(-out[2], out[0]), 0];
-      const from = ([px, py, pz], reach, lift) => [
-        px + out[0] * reach,
-        py + lift,
-        pz + out[2] * reach,
-      ];
-      const hipAt = [x, hip.y, sgn * (half - hip.sink)];
-      const kneeAt = from(hipAt, femur.reach, femur.rise);
-      const ankle = from(kneeAt, tibia.reach, -tibia.drop);
-      add(root, `${name}_hip`, box(...hip.size), alloy, hipAt, yaw);
-      bone(root, `${name}_femur`, alloy, femur.r, hipAt, kneeAt);
-      add(root, `${name}_knee`, box(...knee.size), alloy, kneeAt, yaw);
-      bone(root, `${name}_tibia`, alloy, tibia.r, kneeAt, ankle);
-      // A point is born apex +y; a half turn about x plants it point-down,
-      // its base ring on the ankle.
-      add(
-        root,
-        `${name}_foot`,
-        cyl(0, foot.r, foot.length, 4),
-        footMat,
-        [ankle[0], ankle[1] - foot.length / 2, ankle[2]],
-        [Math.PI, 0, 0]
-      );
-      add(
-        root,
-        `knee_mark_${i}_${side}`,
-        box(...mark),
-        light,
-        [kneeAt[0], kneeAt[1] + knee.size[1] / 2 + mark[1] / 2, kneeAt[2]],
-        yaw
-      );
-      joints.push({ i, side, hip: hipAt, knee: kneeAt, ankle });
-    });
-  });
-  return joints;
-}
-
 /**
  * A bone: a four-facet alloy frustum `[root, tip]` in radius laid from `a`
  * to `b`, the rotation the minimal one taking +Y onto that line, so a
@@ -1653,7 +1540,7 @@ function bone(root, name, mat, [rootR, tipR], a, b) {
  * bilateral symmetry, and every approved Order variant takes the faction
  * block over the kind's asymmetry (hulls/chorister-hadron.mjs, the lamps
  * and the gun; hulls/verger-hadron.mjs, the hatches; hulls/acolyte-hadron.mjs,
- * the stance). So the Order's rack is pairs, an even count, and this
+ * the marks on its bars). So the Order's rack is pairs, an even count, and this
  * builder cannot draw it otherwise. A rack and not a tube: nothing here has
  * a muzzle, no face of it points along the hull, and the cells carry no
  * lamp (models-plan.md §3.2, rule 4) — the light of a charge is the
@@ -1757,8 +1644,9 @@ export function rimBlades(root, alloy, opts) {
 
 /**
  * Walking limbs folded under a shield's rim, in mirrored pairs — the
- * Directorate's "folded walking limbs" said the Order's way, with the
- * Acolyte's bones (`plantedLimbs`) folded rather than planted. Each limb
+ * Directorate's "folded walking limbs" said the Order's way, in the bones
+ * the Order's Acolyte planted until #2031 redrew it (`plantedLimbs`, which
+ * went with that plan), folded rather than planted. Each limb
  * is five parts, `limb_${i}_${side}_hip`, `_femur`, `_knee`, `_tibia` and
  * `_claw`: an alloy hip block (`hip.size`, `[along, tall, across]`) on
  * the vertical flank facet at `[x, y]`, its centre `hip.sink` inside the
@@ -2947,11 +2835,11 @@ export { flanks, flank } from '../kit.mjs';
  * it at height `at[1]`, leaned `lean` about x toward the centreline —
  * numbered aft first and the +z one of each pair first, which is how the
  * approved file counts them (chorister-hadron.glb, #649). An X-long export,
- * so nothing here is yawed. `x` is the cage's station along the hull, for
- * a frame round a segment that is not on the origin (the Acolyte's, at −1);
- * the Chorister's is at 0 and leaves it.
+ * so nothing here is yawed. The cage stands about the origin, where the
+ * Chorister's middle segment is; the station `x` it took for the Acolyte's
+ * frame went with that frame in #2031.
  */
-export function cage(root, alloy, { r, length, at, lean, x = 0 }) {
+export function cage(root, alloy, { r, length, at, lean }) {
   [
     [-1, 1],
     [-1, -1],
@@ -2963,7 +2851,7 @@ export function cage(root, alloy, { r, length, at, lean, x = 0 }) {
       `cage_strut_${i}`,
       cyl(r[0], r[1], length, 4),
       alloy,
-      [x + sx * at[0], at[1], sz * at[2]],
+      [sx * at[0], at[1], sz * at[2]],
       [-sz * lean, 0, 0]
     )
   );
@@ -3613,6 +3501,160 @@ export function cutterBar(root, { alloy, crystal, shadow }, opts) {
     });
   bothSides((side, sgn) => lay(`cutter_brace_${side}`, alloy, brace, sgn));
   bothSides((side, sgn) => lay(`intake_${side}`, shadow, intake, sgn));
+}
+
+/* --------------------------------------------------------------------------
+ * The Acolyte (#2031, off #2023) — built to the law as the Harvester above
+ * is. Until then the Order's Acolyte kept the plan the kind's block gave
+ * every navy before #2066: three shadow-indigo segments and six limbs
+ * walked out and planted, three a side (`plantedLimbs`, which went with
+ * that plan). Three limbs a side, each 4 m clear, is the Directorate's limb
+ * rule (docs/factions.md, "It is many-limbed"), indigo is no body for this
+ * navy, and the law's measure read the plan nearest a Consortium hull. The
+ * owner's reading (10 December 2026, #2031): a blade body with the
+ * listening dome amidships, and the array as two straight hydrophone bars
+ * across the keel, each drawn to a point at both ends, the after one the
+ * longer. No limb rank, no fork and no great ear: those are the
+ * Directorate's rule.
+ *
+ * So the kind is `kiteBlade` and `listeningDome`, and the two builders
+ * below: the dome's housing (`domeHousing`) and the array (`plantedBars`).
+ * Both are in metres in the kit's frame, bow on +X, and every pair is
+ * `bothSides`, starboard first, port at −z (#642).
+ * ------------------------------------------------------------------------ */
+
+/**
+ * The Acolyte's dome housing: "a listening dome sunk low into the middle
+ * tergite" (the Acolyte block) said the Order's way is a stone set in a
+ * well on a faceted housing. The housing is one alloy part cut as a table
+ * (`tableCut`), a hexagon in plan about station `x`: a point on the keel
+ * `half[0]` ahead of the station and one as far abaft it, and a flat
+ * parallel to the keel `half[1]` off it on each beam, running `half[0]`
+ * long. Its knife edge rides at `y`, and the table stands `height` over
+ * that and as far under it, `chamfer` in from every edge. A blade passes
+ * through it fore and aft, so the two points on the keel lie inside the
+ * blade and from above the housing is the two flats and the four edges
+ * that run in from them.
+ *
+ * `well` is where the dome sits: the outline moved in by `well.inset` all
+ * round. A shadow-indigo floor `well.floor` thick lies on the table, and
+ * round it an alloy coaming `well.coaming` `[wide, tall]` stands on the
+ * table with the hole cut through it (`wellPlate`), so the well is as deep
+ * as the coaming stands over the floor, and nothing is cut into the
+ * housing. From above it is a dark hexagon inside a pale one on a pale
+ * hull (the law, "The Knights", in value).
+ *
+ * Housing, coaming, floor. Returns what a script needs to seat the dome
+ * and to state its header: `table`, `rim` and `mouth`, the three hexagons
+ * as built, `top`, the table's height, and `floor`, the floor's upper face.
+ */
+export function domeHousing(root, { alloy, shadow }, opts) {
+  const { x, y = 0, half, height, chamfer, well } = opts;
+  const [along, across] = half;
+  const outline = [
+    [x - along, 0],
+    [x - along / 2, across],
+    [x + along / 2, across],
+    [x + along, 0],
+    [x + along / 2, -across],
+    [x - along / 2, -across],
+  ];
+  const inset = (d) =>
+    insetPlan(
+      outline,
+      outline.map(() => d)
+    );
+  const table = inset(chamfer);
+  const [wide, tall] = well.coaming;
+  const rim = inset(well.inset - wide);
+  const mouth = inset(well.inset);
+  if (well.inset - wide < chamfer) throw new Error('dome_coaming: wider than the table it is on');
+  const top = y + height;
+  add(root, 'dome_housing', tableCut(outline, table, height), alloy, [0, y, 0]);
+  add(root, 'dome_coaming', wellPlate(rim, [mouth], tall), alloy, [0, top + tall / 2, 0]);
+  add(root, 'dome_well', plan(mouth, well.floor), shadow, [0, top + well.floor / 2, 0]);
+  return { table, rim, mouth, top, floor: top + well.floor };
+}
+
+/**
+ * The Acolyte's array: "hydrophone limbs walked out and planted" (the
+ * Acolyte block) said the Order's way is hydrophone bars laid across the
+ * keel, each with a hydrophone planted point-down under either end. Each
+ * of `bars` is `{ tag, x, half, tip, chord, height, spike, mark }`. The
+ * bar is `hydrophoneBar`'s prism: `chord` across fore and aft and `height`
+ * deep on station `x`, its axis at `y`, at that full chord out to `half`
+ * each side of the keel, then an alloy point `tip` long on each end. So a
+ * bar is `2 · (half + tip)` from point to point.
+ *
+ * `spike` is the hydrophone, one under each end: a four-sided crystal
+ * point `2 · spike.r` across and `spike.length` long, `spike.z` off the
+ * keel, its base on the bar's axis and its point straight down — the
+ * Order's stone for a hydrophone, as the Light Scout's bar carries one on
+ * each end, here planted. With `spike.r` under half the chord and `spike.z
+ * + spike.r` inside `half`, the base is wholly inside the bar and the bar
+ * covers the spike from above.
+ *
+ * `mark` is the lamp, one over each hydrophone: a `light` box `mark.size`
+ * `[along, tall, across]` astride the bar's ridge `mark.z` off the keel,
+ * its top `mark.proud` of the ridge. Left out for a bar that is dark.
+ *
+ * What tells these from the Light Scout's bar is the count, the ends and
+ * the hydrophones: two bars at two stations where the scout carries one,
+ * their ends alloy where the scout's are crystal, and the crystal under
+ * the bar where the scout's stands outboard of it.
+ *
+ * A bar at a time, in the order given: `hydrophone_bar_<tag>`, its ends
+ * `bar_end_<tag>_<side>`, its hydrophones `hydrophone_<tag>_<side>` and its
+ * marks `bar_mark_<tag>_<side>`, each pair starboard first (`bothSides`,
+ * port −z, #642).
+ */
+export function plantedBars(root, { alloy, crystal: stone, light }, { bars, y = 0 }) {
+  for (const { tag, x, half, tip, chord, height, spike, mark = null } of bars) {
+    const r = chord / 2;
+    const scale = [1, height / chord, 1];
+    if (spike.r >= r || spike.z + spike.r > half)
+      throw new Error(`hydrophone_${tag}: its base stands out of the bar`);
+    prism(root, alloy, {
+      name: `hydrophone_bar_${tag}`,
+      fore: r,
+      aft: r,
+      length: 2 * half,
+      at: [x, y, 0],
+      rot: [0, -Math.PI / 2, 0],
+      scale,
+    });
+    bothSides((side, sgn) =>
+      prism(root, alloy, {
+        name: `bar_end_${tag}_${side}`,
+        fore: 0,
+        aft: r,
+        length: tip,
+        at: [x, y, sgn * (half + tip / 2)],
+        rot: [0, (-sgn * Math.PI) / 2, 0],
+        scale,
+      })
+    );
+    // A point is born apex +y; a half turn about x plants it point-down,
+    // its base ring on the bar's axis.
+    bothSides((side, sgn) =>
+      add(
+        root,
+        `hydrophone_${tag}_${side}`,
+        cyl(0, spike.r, spike.length, 4),
+        stone,
+        [x, y - spike.length / 2, sgn * spike.z],
+        [Math.PI, 0, 0]
+      )
+    );
+    if (mark)
+      bothSides((side, sgn) =>
+        add(root, `bar_mark_${tag}_${side}`, box(...mark.size), light, [
+          x,
+          y + height / 2 + mark.proud - mark.size[1] / 2,
+          sgn * mark.z,
+        ])
+      );
+  }
 }
 
 /* --------------------------------------------------------------------------
