@@ -710,6 +710,8 @@ export const items = {
   2086: 'Two security protections for the playtest server: capped logs and a pinned web-proxy image',
   2037: 'Making sure the distant glow at the Crater stays under the survey chart’s ink',
   2098: 'The ship-plan tool counting a mirrored hull’s limbs differently on each side, which can shift how a hull ranks',
+  2117: 'The two sides of a ship being cut slightly differently where its hull curves, so port and starboard do not match',
+  2119: 'The Harvester’s bow marking sitting a few centimetres off the hull on one corner',
   2103: 'A test of whether the automatic loop does as well with less thinking effort per step, at lower cost',
   2104: 'A test of whether the length limit on the loop’s change write-ups makes every one the same length',
   2023: 'Making each fleet recognisable from its outline alone, without colour',

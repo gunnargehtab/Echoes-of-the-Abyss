@@ -1109,6 +1109,8 @@ Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 | Rebuilding the Caisson to its block | [#1956](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1956) |
 | Epic — every navy told apart by its plan silhouette, without colour | [#2023](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2023) |
 | The plan tool counting limbs unevenly on a mirrored hull | [#2098](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2098) |
+| The hull sweep cutting a twisted quad on one diagonal, so the two sides differ | [#2117](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2117) |
+| The Harvester’s bow stencil hanging a corner off the hull | [#2119](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2119) |
 
 Shape work with no test it serves. It waits for a branch that wants the hull.
 
