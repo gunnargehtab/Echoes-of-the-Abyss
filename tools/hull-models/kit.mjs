@@ -5,7 +5,7 @@
  * output: a scene of named primitive parts, no sculpts, and no texture but
  * the occlusion map a script opts into (`exportGlb`'s `occlusion`, #1002);
  * a trim sheet (`trim`, #1005) leaves only a layout and a name in the file. The
- * Bulwark is `hull_slab` + `armour_tier_1..3` + `flank_plate_p0..p3`; the Dredge
+ * Bulwark is `pressure_hull` + `armour_tier_1..3` + `flank_plate_p0..p3`; the Dredge
  * is `tergite_0..n` + `tergite_ridge_0..n` + `tergite_spine_0..n`. Those repeating
  * series are loops, so the roster can be *built* rather than exported — which is
  * what makes a hull editable, diffable and restylable instead of an opaque binary.

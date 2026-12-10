@@ -22,7 +22,7 @@
  * outside it by the owner's answers of 9 December 2026; the nouns are
  * the old file's, every number below is a shape decision, and "WHAT THE
  * BLOCK DID NOT SAY" lists them. Metre-true at 160 m along +X,
- * the hull axis at y = 0: the bow plate's face is the bow at +80 and the
+ * the hull axis at y = 0: the bow band's face is the bow at +80 and the
  * pressure hull's stern face the stern at −80, 55.0 m across the
  * galleries' faces, and 41.8 m from the skeg's foot to the sail's cap.
  * 280 parts, 5,452 triangles, five materials: `hull_black`, `oxide_rust`,
@@ -55,8 +55,10 @@
  * WHAT IT IS, from the bow:
  *
  * - **The bow**: `bow_plate`, a grey plate 24 m by 10 m let 0.2 m into
- *   the hull's bow face, with `bow_band`, a hazard band 25 m long,
- *   across it; both end at +80. Nothing stands ahead of them.
+ *   the hull's bow face, its own face at +79.9, with `bow_band`, a
+ *   hazard band 25 m long and 1.2 m high, across it: let 0.4 m into the
+ *   plate and 0.1 m proud of it, its face the bow at +80. Nothing stands
+ *   ahead of the band.
  * - **The pressure hull**, `pressure_hull` and its two ends
  *   (`chinedHull`): one black box 39 m in beam and 20 m deep from
  *   x = −75 to +73.6, its four chines chamfered, so that in section it
@@ -191,9 +193,9 @@
  *   above grey stands a step over black and oxide on the chart's value
  *   scale.
  * - **Four amber marks at the bow, one of them lit.** `bow_band` across
- *   the bow plate, of which only the ends show from above, and the two
- *   stencils are hazard paint, the navy's asset number (Block 2); only
- *   `bow_lamp` is lit.
+ *   the bow plate, of which its ends and the 0.1 m it stands proud show
+ *   from above, and the two stencils are hazard paint, the navy's asset
+ *   number (Block 2); only `bow_lamp` is lit.
  * - **Not carried:** the old file's weather deck and its rivet rows,
  *   the bridge castle, the flank seam, the ballast blisters and keel
  *   skids, the prop tunnels and the bow stencil on the deck.
@@ -224,6 +226,10 @@ root.name = 'consortium_freighter';
 // galleries and one between the doors.
 const HALF = [19.5, 10];
 const PLATE = 0.4;
+// The bow plate stops BAND short of the bow, so the hazard band stands
+// proud of it: with both faces at +80 the two were one plane in two
+// materials and the band did not show across the plate (#2030 review).
+const BAND = 0.1;
 const HULL = { x: [STERN + 5, BOW - PLATE - 6] };
 const HEAD = { length: 6, half: [14, 7] };
 const TAIL = { length: 5, half: [16, 8] };
@@ -240,7 +246,7 @@ const FLANK = hull.half;
 const RING = FLANK + FRAME.proud;
 const FACE = HULL.x[1] + HEAD.length;
 bathyarch.bowPlate(root, { grey, amber }, {
-  plate: { at: [FACE + PLATE / 2 - 0.1, 0, 0], size: [PLATE + 0.2, 10, 24] },
+  plate: { at: [FACE + (PLATE - BAND - 0.2) / 2, 0, 0], size: [PLATE - BAND + 0.2, 10, 24] },
   band: { at: [BOW - 0.25, 2.5, 0], size: [0.5, 1.2, 25] },
 });
 

@@ -535,11 +535,12 @@ chart is what the panel bands answer to, and the floors sit where its smallest p
 ranks the Klaxon's curves third of four — rounder only than the Order's planes — so its
 edge is the third rung, two and a half metres, and its detail is on its boxes rather than
 in its curves. At the rim a Consortium drum is a rectangle bent round in a few flat plates,
-and that is what the approved Bulwark shows: its turret ring is sixteen-sided at 12 m of
-radius and its shrouds twelve at 5 m, and this edge keeps the shrouds, brings the ring to
-fourteen and its ballast from twelve to ten, and cuts its guns and stacks — ten-sided at
-1.7–2.6 m, the finest thing on the hull and a finer plate than the rest of it carries — to
-the six-plate drum a small vessel is. Six is the least a drum reads as a drum rather than a
+and that is what the approved Bulwark showed at the pass, before #2030 redrew it: its turret
+ring was sixteen-sided at 12 m of radius and its shrouds twelve at 5 m, and this edge kept
+the shrouds, brought the ring to fourteen and its ballast from twelve to ten, and cut its
+guns and stacks — ten-sided at 1.7–2.6 m, the finest thing on the hull and a finer plate
+than the rest of it carried — to the six-plate drum a small vessel is.
+Six is the least a drum reads as a drum rather than a
 box, and the Klaxon's boxes are boxes. Fourteen is the ceiling, the even step under the
 Directorate's fifteen so the ladder holds at the rim; it was sixteen, the turret ring's own
 count, until the Commune's ceiling came down for gate 6 ("What the rule costs", below). A
@@ -1309,15 +1310,29 @@ proud of each stern shoulder ahead of the screws; floodlit when it works.
 
 ```text
 UNIT — Bulwark (pair with Consortium): the heavy, 150 m — the loudest hull
-in the game (SIG 70 idle, 75 cruise) and the widest beam of the rung. A
-slab: blunt ram bow with a plough plate and teeth, blunt stern, three
-stepped armour tiers, flank plates patchworked older-under-newer, one
-enormous forward twin turret (an 800 m gun), a bridge citadel aft, four
-stacks and three prop shrouds. Burning bright: floodlit deck surfaces and
-rows of floods along both deck edges, lit ports down the citadel's flanks
-and across its bridge, six raised vent gratings lit along the transom's lip
-and a bow lamp on the foredeck over the plough — the loud state is the
-resting state.
+in the game (SIG 70 idle, 75 cruise) and the widest beam of the rung. One
+box pressure hull, a slab, its chines chamfered: a blunt ram bow drawn in
+to a plough plate with five teeth that stand inside the bow's own width,
+parallel flanks, a blunt stern drawn in a quarter of the beam. Standing off
+each flank for four fifths of the hull's length, the armour: a standoff
+skirt, one thick wall of riveted plate patchworked older-under-newer on its
+outboard face, its head lower than the hull's crown, carried on five box
+stays a side, with open water between the wall and the flank from end to
+end — at least 4 m clear of the pressure hull, the water wider than the
+wall is thick, and both ends of it open past the end stays — so the plan is
+a slab between two bars, and the bars are the plate a torpedo is meant to
+find. Nothing lies in that water but the stays: no blister, no pipe, no
+tank under the turn of the hull shows in it. On the crown a low citadel in
+three stepped armour tiers, each narrower than the one under it and the
+lowest narrower than the hull and let into its shoulders, so that no deck
+shows beside it; one enormous twin turret forward on the lowest tier (an
+800 m gun), a sail aft out of the top tier with four stacks abaft it, and
+three shrouded screws abreast under the stern abaft a heavy skeg, one
+rudder abaft them. Nothing stands ahead of the teeth or off the stern.
+Burning bright: floodlit tier tops and a row of floods along the head of
+each skirt, lit ports boxed out of the top tier's walls and the sail's, six
+raised vent gratings lit along the stern's lip and a bow lamp on the crown
+over the plough — the loud state is the resting state.
 ```
 
 ```text
@@ -1508,16 +1523,24 @@ ahead and dark astern like every Order hull.
 ```text
 UNIT — Beacon (pair with Consortium): the picket that shouts, 70 m — a cheap
 active sonar fired every 20 s at SIG 80, and nothing else (SIG 30 idle, 42
-cruise; no weapon; HYD 55). A riveted box hull over a pressure-cylinder body
-with the transducer drum standing athwartships amidships in a bolted
-cradle: a banded cylinder wider than the hull and proud of both flanks, hoop
-flanges, a dogged inspection hatch, a stub lamp mast over it; a dogged crew
-hatch on the foredeck, ballast blisters low on the hull, one prop tunnel in
-a square stern, plate patchworked older-under-newer. Dim amber running
-lights along the hull line and the drum's hoop lamps at rest, the hoops
-brightening to a sustained glow under way; the drum floods bright for the
-instant of a ping, once every twenty seconds, and is dim again between —
-the cadence is the light.
+cruise; no weapon; HYD 55). One riveted pressure cylinder, stout for its
+length, a fifth as broad as it is long, closed by a dished head at each
+end, with four stern fins, the planes' tips a little outboard of the
+flank, and one shrouded screw abaft the after head. Athwartships
+amidships, the transducer drum, carried high in a bolted saddle let into
+the crown, a cheek fore and aft of it: a banded cylinder bigger round than
+the hull that carries it, its two dished heads standing at least 4 m clear
+of the pressure hull, one off each flank, with hoop flanges, a dogged
+inspection hatch and a stub lamp mast over it — so the plan is a short bar
+crossed amidships by a shorter, thicker one, and the cross is the sonar. A
+short sail ahead of the drum, lower than its crown, with a dogged crew
+hatch in its top, a ballast tank under each bilge inside the hull's plan,
+plate patchworked older-under-newer. No hull frame stands abreast the
+drum, and nothing stands ahead of the bow head. Dim amber running lights
+along the crown's shoulders and a lit hoop round each end of the drum,
+outboard of the flank, at rest, the hoops brightening to a sustained glow
+under way; the drum floods bright for the instant of a ping, once every
+twenty seconds, and is dim again between — the cadence is the light.
 ```
 
 ```text
@@ -2035,38 +2058,47 @@ They are a series break like any built hull, and answer to their blocks and the 
 ```text
 UNIT — Gantry (pair with Consortium): the loud deck, 140 m — a yard's
 gantry crane with a drive under it, the Slipway's line carried to sea, and
-no gun at all: its deck builds two Sparks and launches them out of its
+no gun at all: its slip builds two Sparks and launches them out of its
 stern, louder than anything else in the water and meant to be (SIG 52
 idle, 66 cruise, +35 at every launch; no weapon; HYD 45; a flight of two
-Sparks, rebuilt one every 45 s; 1,500 hull; 38 m/s; PR 2). A riveted box
-hull, the drive, with a yard deck laid across its after three quarters
-and carried out 5 m past both flanks on knees, so the plan is a narrow
-chamfered bow and a broad square back. Down the middle of the deck runs
-the slip, open at the stern: two long riveted shops flank it — the
-Slipway's halls afloat, pilastered, ridged, a hazard stripe along each
-inner eave, one banded stack and a rank of louvres over each engine room
-aft — and a bridge house spans its head, with a stores hatch and a dogged
-crew hatch on the foredeck ahead of it. The two berths lie on the slip in
-tandem, both bow-aft to the mouth: each a rim of hazard paint cut to a
-Spark's plan, the craft's two ways and four corner chocks inside it, a
-stop across its stern end, and nothing on it, because a Spark aboard is
+Sparks, rebuilt one every 45 s; 1,500 hull; 38 m/s; PR 2). One riveted box
+pressure hull, the drive, its chines chamfered, the forward ninth drawn in
+to a blunt bow face half the beam wide, the stern cut square. Bolted down
+each flank over the after three fifths and run out to the stern, its after
+face the stern's own, a shop gallery: the Slipway's hall afloat, one long
+riveted box standing from the middle of the hull's flank to above the
+crown and at least 4 m clear of the pressure hull, carried on a knee under
+each pilaster, pilastered, ridged, its forward outboard corner chamfered, a
+hazard stripe along its inner eave, one banded stack and a rank of louvres
+on a plenum over its engine room aft — so the plan is a narrow chamfered
+bow and a broad square back, and the back is the yard. Between the two
+shops, on the crown and inside the hull's own beam, runs the slip, open at
+the stern: a riveted bed with a line light down each edge of its floor,
+the hull's shoulder showing between the bed and each shop. A sail stands
+on the crown at its head with a plane a side, and a stores hatch and a
+dogged crew hatch lie on the crown ahead of it. The two berths lie on the
+slip in tandem, both bow-aft to the mouth: each a rim of hazard paint cut
+to a Spark's plan, the craft's two ways and four corner chocks inside it,
+a stop across its stern end, and nothing on it, because a Spark aboard is
 counted and not drawn; the after berth's ways run on to a lit launch sill
 and a gate across the mouth hinged at its foot. Over the slip, parked
 between the berths and the tallest thing on the hull, the gantry: an
-A-frame leg a side on a bogie riding a rail along each deck edge, a box
-girder across the whole beam, the trolley under it with its fall and a
-lifting beam as long as a Spark's corner posts are apart, the operator's
-cab slung off its starboard end. Twin prop tunnels notched into the stern
-either side of the mouth, ballast blisters under the deck's overhang,
-plate patchworked older-under-newer. No turret, no tube, no mount, no
-hydrophone: nothing on this hull points at anything, and the deck is what
-it fires. Sustained glow at rest — the line lights down both edges of the
-slip, the girder's worklight, the launch sill and the engine-room louvres,
-the light the chart reads — with the stack throats, the bridge ports and
-the cab's ports for the eye that gets closer; burning bright under way on
-the same lamps, because 66 is over the Klaxon's line; the gate drops and
-the slip floods for the instant of a launch, and the deck is back to its
-glow after.
+A-frame leg a side on a bogie riding a rail along each shop's outer eave,
+a box girder across the whole beam over both ridges, the trolley under it
+with its fall and a lifting beam as long as a Spark's corner posts are
+apart, the operator's cab hung on the girder's after face at its starboard
+end, inside the beam. Two shrouded screws abreast under the stern abaft a
+heavy skeg, a rudder abaft each, all inside the hull's length, so nothing
+stands abaft the shops' after faces; plate patchworked older-under-newer.
+No turret, no tube, no mount, no hydrophone: nothing on this hull points at
+anything, and the slip is what it fires. Sustained glow at rest — the line
+lights down both edges of the slip, the girder's worklight, the launch sill
+and the engine-room louvres, the light the chart reads — with the stack
+throats, the sail's ports and the cab's ports for the eye that gets
+closer, and one mark at the bow; burning bright under way on the same
+lamps, because 66 is over the Klaxon's line; the gate drops and the slip
+floods for the instant of a launch, and the slip is back to its glow
+after.
 ```
 
 ```text

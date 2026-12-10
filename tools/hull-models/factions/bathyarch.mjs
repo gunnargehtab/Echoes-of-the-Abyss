@@ -15,6 +15,10 @@
  * The Tender's row is the model as it was first approved, and is `boxHull`'s
  * and `workshop`'s list still; #2030 redrew the hull itself as a submarine
  * (`chinedHull`, `casing`, a one-sided `flankSlabs` with `stageWork` on it).
+ * The Bulwark's row is its first approved model too: #2030 redrew it as a
+ * `chinedHull` under `armourTiers`, between two walls of plate
+ * (`flankSlabs`) standing off its flanks on stays (`deckKnees`), and its
+ * `flank_plate_p0..p3` are `beamPlates` now.
  *
  * Where the Order is a spar with wings, the Klaxon is a **slab with plate on
  * it** — a flat-sided box that carries its beam in the body, patched in tiers.
@@ -487,10 +491,10 @@ export function seamSpans(x0, x1, gaps) {
  *
  * The Derrick's flank is the default: 1.2 m plate, the seam a 0.5 × 1.4 m bar
  * at y 2.2 on the plates' own z, and a rivet row per `rivets` entry. The
- * Bulwark's is the same family in a heavier gauge — `plateT` 2.4 and the seam
- * given outright as `{ y, h, t, z }` — and carries no rivets *here*: its
- * sixty-four are `rivetRows` at the tail of the file, where the approved
- * export put them (#587). The seam is centred on x 0 unless `seam.x` says
+ * Bulwark's was the same family in a heavier gauge until #2030 redrew it —
+ * `plateT` 2.4 and the seam given outright as `{ y, h, t, z }` — and carried
+ * no rivets *here*: its sixty-four were `rivetRows` at the tail of the file,
+ * where the approved export put them (#587). The seam is centred on x 0 unless `seam.x` says
  * otherwise, and its rivets go with it: every hull before the Furnace had
  * its parallel flank about the origin, and the Furnace's runs from x 30
  * aft, so a seam centred on 0 stood 7 m past its bow corner with nothing
@@ -511,7 +515,10 @@ export function seamSpans(x0, x1, gaps) {
  * rivet sits on what is behind its station: the outermost of the plates,
  * the seam and `hull_slab` on its beam line (kit `seat` with `beam`), its
  * centre on that face as the files had it on a plate's. A station with
- * none of the three behind it gets no rivet. Before #1369 the whole rank
+ * none of the three behind it gets no rivet. (No hull lays a `hull_slab`
+ * since #2029 and #2030 redrew the hulls that did, the Bulwark last, so today
+ * it is the plates and the seam; the slab is still read for a hull that lays
+ * one.) Before #1369 the whole rank
  * lay on the plates' outer face, and the Derrick's plates back a third of
  * its seam: nineteen of its twenty-eight a side hung up to 1.6 m clear in
  * open water, and four more of the upper row were buried inside the slab's
@@ -940,30 +947,33 @@ export function barbette(root, { black, grey, rust, amber }, opts) {
  * ------------------------------------------------------------------------ */
 
 /**
- * The armoured body: the slab, then the tiers stepped up it (the Bulwark's
- * `hull_slab · armour_tier_1..3`). Each is a plan outline in absolute
- * metres, cut `depth` thick and centred on `y` (kit.mjs `plan`). The slab's
- * rim carries a chamfer, `bevel`, so the caps sit at the outline and the
- * waist a bevel proud of it; the tiers are square-edged. A tier is new
+ * The armour tiers stepped up a crown, lowest first (the Bulwark's
+ * `armour_tier_1..3`): a low citadel, which docs/factions.md lets stand on
+ * a pressure hull. Each is a plan outline in absolute metres, cut `depth`
+ * thick and centred on `y` (kit.mjs `plan`), square-edged. A tier is new
  * `grey` plate unless it names `'black'` — the hull's own, showing through
- * where an older tier was never replated.
+ * where an older tier was never replated. A script draws each narrower than
+ * the one under it and the lowest narrower than the hull, and lets each
+ * foot into what it stands on.
+ *
+ * Until #2030 this was `armouredSlab`, and laid `hull_slab` under the tiers:
+ * a chamfered plan 14 m thick that was the Bulwark's whole body, with the
+ * tiers as its weather decks. The body is `chinedHull`'s now.
  */
-export function armouredSlab(root, mats, { slab, tiers }) {
-  add(root, 'hull_slab', plan(slab.outline, slab.depth, slab.bevel ?? 0), mats.black, [
-    0,
-    slab.y,
-    0,
-  ]);
+export function armourTiers(root, mats, { tiers }) {
   tiers.forEach((t, i) =>
     add(root, `armour_tier_${i + 1}`, plan(t.outline, t.depth), mats[t.mat ?? 'grey'], [0, t.y, 0])
   );
 }
 
 /**
- * The ram: a plough plate driven out past the slab — a chamfered plan like
- * the slab, so it reads as one casting rather than a box on a box — a rank
- * of teeth across its face and the hazard band painted behind them (the
- * Bulwark's `ram_plate · ram_tooth_0..4 · bow_band`).
+ * The ram: a plough plate driven out past the bow — a chamfered plan, so
+ * it reads as one casting rather than a box on a box — a rank of teeth
+ * across its face and the hazard band painted behind them (the Bulwark's
+ * `ram_plate · ram_tooth_0..4 · bow_band`). Since #2030 the Bulwark's
+ * plough is a belt round a pressure hull's bow, carried ahead of the bow's
+ * face, and its band lies on the ledge that leaves; the Broadside's is
+ * still driven out past a box hull's.
  */
 export function ramBow(root, { grey, rust, amber }, { plough, teeth, band }) {
   add(root, 'ram_plate', plan(plough.outline, plough.depth, plough.bevel ?? 0), grey, [
@@ -1021,7 +1031,8 @@ export function twinTurret(root, { black, grey, rust, amber }, opts) {
  * The bridge citadel aft: the block, the top it carries, the visor plate on
  * its forward face, a rank of lit ports along each flank, and the bridge
  * ports across the top's forward face (the Bulwark's `citadel …
- * bridge_port_3`). The ports are lamps on vertical faces, which the top-down
+ * bridge_port_3` until #2030 stood a sail on its top tier; the Broadside,
+ * the Caisson and the Furnace call it still). The ports are lamps on vertical faces, which the top-down
  * bake barely sees — they are the citadel's resting light, not its floods.
  */
 export function citadel(root, { black, grey, rust, lampM }, opts) {
@@ -1049,8 +1060,9 @@ export function citadel(root, { black, grey, rust, lampM }, opts) {
  * its stack, the Tender both stacks and then both bands) and name them
  * differently (`stack_band_0` against `stack_a_band`); the hull script
  * spells both. A band a step wider than its stack can cut a step finer —
- * the Bulwark's 2.8 m bands are eight on 2.6 m stacks of six — which is
- * the chord rule read at two radii, and the way the Klaxon's plate steps.
+ * until #2030 the Bulwark's 2.8 m bands were eight on 2.6 m stacks of six —
+ * which is the chord rule read at two radii, and the way the Klaxon's plate
+ * steps.
  */
 export function stack(root, mat, { name, at, r, rTop, height, cut: rule = METRE }) {
   add(root, name, cyl(rTop, r, height, rule.round(Math.max(r, rTop))), mat, at);
@@ -1066,9 +1078,11 @@ export function stackBand(root, mat, { name, at, r, h, cut: rule = METRE }) {
  * lays them there through kit.mjs `drawn` and not in a rank (#649); no
  * caller passes one since #2029 redrew the Cruiser, whose four vents are
  * `seatedLamps` on its shoulders now. `vent` is the hull's vent lamp: the
- * Bulwark's six stand in the transom with their tops a metre
+ * Bulwark's six stood in its transom with their tops a metre
  * proud of the after deck, where the chart can see them — they sat buried
- * in the slab until #890 clad them, and #893 raised and relit them.
+ * in the slab until #890 clad them, and #893 raised and relit them — until
+ * #2030 stood them on its stern's crown, `seatedLamps` too. The Broadside
+ * and the Furnace call this still.
  */
 export function engineVents(root, vent, { x, y, z, size, at }) {
   if (at) {
@@ -1095,10 +1109,10 @@ export function floodDecks(root, flood, { patches }) {
 export function floodStrips(root, { flood, lampM }, { strip, lamps, after }) {
   // `lamps.on` names, by index, a housing dropped onto the part named at
   // its station rather than laid at the rank's height (kit.mjs `seat`):
-  // the Bulwark's last housing a side stands past its strip's end, 0.23 m
-  // over the armour tier the strip lies on, where the other seven sit into
-  // the strip (#907). The rank's numbers are the file's; only the housing
-  // named comes down.
+  // the Bulwark's last housing a side stood past its strip's end, 0.23 m
+  // over the armour tier the strip lay on, where the other seven sat into
+  // the strip (#907). No caller passes it since #2030 laid the Bulwark's
+  // strips along its skirts' heads, every housing let into the wall.
   const on = lamps.on ?? {};
   bothSides((side, sgn) => {
     add(root, `flood_strip_${side}`, box(...strip.size), flood, [strip.x, strip.y, sgn * strip.z]);
@@ -1119,7 +1133,8 @@ export function floodStrips(root, { flood, lampM }, { strip, lamps, after }) {
  * Ballast blisters low on both flanks — a twelve-facet drum along X a side
  * — with what the hull hangs on each: end caps (the Tender's
  * `ballast_cap_pf/pa` until #2030, fore then aft), a keel skid under it and a pipe run
- * above it (the Bulwark's `keel_skid_p · pipe_p`). Written as a whole
+ * above it (the Bulwark's `keel_skid_p · pipe_p` until #2030, and no
+ * caller's since). Written as a whole
  * starboard group then a whole port group — +z first, which is how both
  * approved files order them; the names turned round with #642.
  * The Derrick carried a lighter pair with one keel on the centreline
@@ -1186,7 +1201,8 @@ export function riser(root, rust, { name, at, r, h, cut: rule = METRE }) {
  * plates on the hub a half-turn apart between them, and the engine vent
  * beside it. Named by the caller: the Tender had one a side
  * (`prop_shroud_p`) until #2030 redrew it with its screws in open shrouds
- * (`shroudedScrew`), the Bulwark a rank of three (`prop_shroud_0..2`).
+ * (`shroudedScrew`), the Bulwark a rank of three (`prop_shroud_0..2`)
+ * until #2030 hung its three under its stern (`skegScrews`).
  * This is the single tunnel a hull composes; the Derrick's pair in one
  * call (`propTunnels`) went with #2030, which stood its screws in open
  * shrouds under the stern (`skegScrews`).
@@ -1216,20 +1232,16 @@ export function propTunnel(root, { grey, black, vent }, opts) {
   if (ev) add(root, `engine_vent_${name}`, box(...ev.size), vent, ev.at);
 }
 
-/** The rudder: one plate on the centreline astern of the screws. */
-export function rudder(root, grey, { at, size }) {
-  add(root, 'rudder', box(...size), grey, at);
-}
-
 /**
  * A row of rivet heads along each flank — `count` of them spread over
  * `[from, to]` at mid-cell, starboard row then port row, each a box.
  *
  * Numbered by their index in the file, not from zero: the approved exports
  * named each rivet by the running part count, so the Bulwark's run
- * `rivet_96 … rivet_159` and the Tender's `rivet_72 … rivet_99` (until
- * #2030 redrew it, its rivets `deckRivets` and `beamPlates` since), and
- * check.mjs holds those names. `numberFrom` is that count and defaults to
+ * `rivet_96 … rivet_159` and the Tender's `rivet_72 … rivet_99` (each until
+ * #2030 redrew it, its rivets `deckRivets` and `deckPlates` or `beamPlates`
+ * since), and check.mjs holds the names of the hulls that call this
+ * still. `numberFrom` is that count and defaults to
  * the root's own child count, which is exactly what the approved files did.
  */
 export function rivetRows(root, mat, opts) {
@@ -1551,15 +1563,35 @@ export function pumpHouse(root, { grey, rust }, { house, riser: up, cut: rule = 
  * hull's shoulders.
  * ------------------------------------------------------------------------ */
 
+/** The least a bow band stands proud of its plate: under it the two are one plane to a depth buffer. */
+const BAND_PROUD = 0.05;
+
 /**
  * The plated bow: the plate across the bow face and the hazard band over
  * it (`bow_plate · bow_band`); a box hull with a bluff bow takes its own.
  * `names` renames either, and a call with no `plate` lays the band alone:
  * the Derrick's is `rubbing_strake`, one bar across a bow face that shows
  * its own plate (#2030).
+ *
+ * The band is paint with a thickness, so its forward face has to stand
+ * ahead of the plate's and its back inside it. Laid flush the two are one
+ * plane in two materials and the band loses it: the Freighter's and the
+ * Gantry's both ended at the bow, and from ahead each band was two amber
+ * stubs past the plate's ends (#2030 review). So a band under `BAND_PROUD`
+ * of its plate is refused, and so is one that floats ahead of it.
  */
 export function bowPlate(root, { grey, amber }, { plate, band, names = {} }) {
-  if (plate) add(root, names.plate ?? 'bow_plate', box(...plate.size), grey, plate.at);
+  if (plate) {
+    const fore = (part) => part.at[0] + part.size[0] / 2;
+    const proud = fore(band) - fore(plate);
+    if (proud < BAND_PROUD - 1e-9)
+      throw new Error(
+        `bowPlate: the band's face stands ${proud.toFixed(3)} m proud of the plate's, under ${BAND_PROUD}`
+      );
+    if (band.at[0] - band.size[0] / 2 > fore(plate))
+      throw new Error('bowPlate: the band floats ahead of the plate');
+    add(root, names.plate ?? 'bow_plate', box(...plate.size), grey, plate.at);
+  }
   add(root, names.band ?? 'bow_band', box(...band.size), amber, band.at);
 }
 
@@ -1806,9 +1838,10 @@ export function cargoHatch(root, { grey, rust }, { coaming, cover }) {
 /* --------------------------------------------------------------------------
  * The Beacon (#784, off #540 Phase 4): the picket that shouts. What the
  * Freighter's family above has no call for — the transducer drum lying
- * across the beam in its bolted cradle, and the dogged hatch the drum's
- * crown and the foredeck share. Built, not ported: the numbers are the
- * hull script's and nothing here transcribes a binary.
+ * across the beam in its bolted saddle, and the dogged hatch on the drum's
+ * crown, which `deckHatches` lays on a crown, a casing or a sail's cap for
+ * every hull since. Built, not ported: the numbers are the hull script's
+ * and nothing here transcribes a binary.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -1840,99 +1873,123 @@ export function doggedHatch(root, { hatch: hatchMat, wheel: wheelMat }, opts) {
 }
 
 /**
- * The transducer drum, athwartships amidships in its bolted cradle — the
- * Beacon's whole argument, "a banded cylinder wider than the hull and proud
- * of both flanks, hoop flanges, a dogged inspection hatch, a stub lamp mast
- * over it" (docs/asset-prompts-3d.md, UNIT — Beacon).
+ * The transducer drum, athwartships amidships in a bolted saddle let into
+ * the crown — the Beacon's whole argument, "a banded cylinder bigger round
+ * than the hull that carries it, its two dished heads standing at least 4 m
+ * clear of the pressure hull, one off each flank, with hoop flanges, a
+ * dogged inspection hatch and a stub lamp mast over it"
+ * (docs/asset-prompts-3d.md, UNIT — Beacon). Until #2030 it stood in a
+ * cradle on a box hull's deck, a bed plate under it; a pressure hull has no
+ * deck to lay a bed on, so the saddle is two cheeks let into the crown.
  *
- * In the file's order: the cradle first — the bed plate on the deck, a
- * chock fore and aft of the drum, and the hex bolts along each chock's
- * outboard foot (`drum_bed · drum_chock_f · cradle_bolt_f0..n ·
- * drum_chock_a · cradle_bolt_a0..n`) — then the drum, then a starboard
- * group and a port group each of the dished head (a frustum drawn in to
- * `heads.tipR`, its small end outboard), the hoop flanges at `hoops.z`
- * and the one lit hoop at `hoopLamps.z` (`transducer_drum · drum_head_s ·
- * drum_hoop_s0..n · hoop_lamp_s · drum_head_p …`), then the hatch on the
- * crown with its wheel, and the mast standing on the crown with the lamp
- * on its head (`drum_hatch · drum_hatch_wheel · drum_mast · mast_lamp`).
+ * In the file's order: the saddle first — a cheek fore and aft of the
+ * drum, one box across the crown each, its foot inside the hull and its
+ * inboard face inside the drum, and the hex bolts along each cheek's top
+ * (`drum_chock_f · cradle_bolt_f0..n · drum_chock_a · cradle_bolt_a0..n`)
+ * — then the drum, then a starboard group and a port group each of the
+ * dished head (a frustum drawn in to `heads.tipR`, its small end
+ * outboard), the hoop flanges at `hoops.z` and the one lit hoop at
+ * `hoopLamps.z` (`transducer_drum · drum_head_s · drum_hoop_s0..n ·
+ * hoop_lamp_s · drum_head_p …`), then the hatch on the crown with its
+ * wheel, and the mast standing on the crown with the lamp on its head
+ * (`drum_hatch · drum_hatch_wheel · drum_mast · mast_lamp`).
  *
- * The heads are a dished pressure head, not a flat end: `outlines.mjs`
- * cuts the widest thing at every station, and a frustum gives the plan
- * bump the chamfered corners the hand-drawn outline drew, where a flat end
- * would give it square ones. The lit hoop is a raised band `hoopLamps.r`
+ * Every ring is turned half a plate about the drum's axis, so a plate lies
+ * flat on the crown, where the hatch and the mast stand, and a corner
+ * points fore and aft: the drum is `2 r` across in plan, as the hull's
+ * own corner on each beam makes it `2 r` in beam. The heads are a dished
+ * pressure head, not a flat end, which chamfers the corners of the bar the
+ * drum draws across the plan. The lit hoop is a raised band `hoopLamps.r`
  * round the drum, wider than the drum and narrower than the flange beside
  * it, so its whole width is on top where the maps read it and its rim
  * shows from the beam where the conn view does. The mast lamp is the one
  * emitter on the hull that nothing can occlude.
+ *
+ * `mats` is `{ drum, head, hoop, lamp, chock, bolt, hatch, wheel, mast,
+ * mastLamp }`. Returns `out`, how far off the keel a head's face stands,
+ * which a script measures the law's 4 m from; `across`, its width in plan
+ * over its flanges, which no frame may stand abreast; `crown`, the height
+ * of the plate on its crown; and `fore`, the forward face of the forward
+ * cheek, the after one its mirror.
  */
-export function transducerDrum(root, { black, grey, rust, lampM }, opts) {
-  const { at, r, length, cradle, heads, hoops, hoopLamps, hatch, mast, cut: rule = METRE } = opts;
+export function transducerDrum(root, mats, opts) {
+  const { at, r, length, saddle, heads, hoops, hoopLamps, hatch, mast, cut: rule = METRE } = opts;
   const [x, y, z] = at;
   // The drum's count at its radius; the heads are frusta of that radius at
   // the wide end and take it. The hoops and the lit hoop are each read at
-  // their own, a step out.
+  // their own, a step out. `half(n)` is the half plate each is turned by.
   const facets = rule.round(r);
-  const bolt = cyl(cradle.bolts.r, cradle.bolts.r, cradle.bolts.h, rule.round(cradle.bolts.r));
-  add(root, 'drum_bed', box(...cradle.bed.size), grey, [x, cradle.bed.y, z]);
+  const half = (n) => Math.PI / n;
+  const flat = (radius, n) => radius * Math.cos(Math.PI / n);
+  const { chock, bolts } = saddle;
+  const bolt = cyl(bolts.r, bolts.r, bolts.h, rule.round(bolts.r));
+  const top = chock.y + chock.size[1] / 2;
   for (const [tag, sgn] of [
     ['f', 1],
     ['a', -1],
   ]) {
-    add(root, `drum_chock_${tag}`, box(...cradle.chock.size), rust, [
-      x + sgn * cradle.chock.x,
-      cradle.chock.y,
-      z,
-    ]);
-    cradle.bolts.z.forEach((bz, i) =>
-      add(root, `cradle_bolt_${tag}${i}`, bolt, rust, [
-        x + sgn * cradle.bolts.x,
-        cradle.bolts.y,
+    add(root, `drum_chock_${tag}`, box(...chock.size), mats.chock, [x + sgn * chock.x, chock.y, z]);
+    bolts.z.forEach((bz, i) =>
+      add(root, `cradle_bolt_${tag}${i}`, bolt, mats.bolt, [
+        x + sgn * bolts.x,
+        top + bolts.h / 2 - bolts.sink,
         z + bz,
       ])
     );
   }
-  add(root, 'transducer_drum', cyl(r, r, length, facets), black, at, ATHWART);
-  const head = cyl(heads.tipR, r, heads.length, facets);
-  const hoop = cyl(hoops.r, hoops.r, hoops.width, rule.round(hoops.r));
-  const lit = cyl(hoopLamps.r, hoopLamps.r, hoopLamps.width, rule.round(hoopLamps.r));
+  add(root, 'transducer_drum', cyl(r, r, length, facets, half(facets)), mats.drum, at, ATHWART);
+  const head = cyl(heads.tipR, r, heads.length, facets, half(facets));
+  const nh = rule.round(hoops.r);
+  const nl = rule.round(hoopLamps.r);
+  const hoop = cyl(hoops.r, hoops.r, hoops.width, nh, half(nh));
+  const lit = cyl(hoopLamps.r, hoopLamps.r, hoopLamps.width, nl, half(nl));
   bothSides((side, sgn) => {
     // The frustum's small end is its top, and the turn carries the top to
     // +z on the starboard side and -z on the port: outboard both times.
+    // A ring turned half a plate is its own mirror, so both heads' corners
+    // meet the drum's.
     add(
       root,
       `drum_head_${side}`,
       head,
-      grey,
+      mats.head,
       [x, y, z + sgn * (length / 2 + heads.length / 2)],
       [(sgn * Math.PI) / 2, 0, 0]
     );
     hoops.z.forEach((hz, i) =>
-      add(root, `drum_hoop_${side}${i}`, hoop, grey, [x, y, z + sgn * hz], ATHWART)
+      add(root, `drum_hoop_${side}${i}`, hoop, mats.hoop, [x, y, z + sgn * hz], ATHWART)
     );
-    add(root, `hoop_lamp_${side}`, lit, lampM, [x, y, z + sgn * hoopLamps.z], ATHWART);
+    add(root, `hoop_lamp_${side}`, lit, mats.lamp, [x, y, z + sgn * hoopLamps.z], ATHWART);
   });
+  const crown = y + flat(r, facets);
   doggedHatch(
     root,
-    { hatch: rust, wheel: grey },
+    { hatch: mats.hatch, wheel: mats.wheel },
     {
       name: 'drum_hatch',
-      at: [x, y + r + hatch.h / 2 - hatch.sink, z + hatch.z],
+      at: [x, crown + hatch.h / 2 - hatch.sink, z + hatch.z],
       r: hatch.r,
       h: hatch.h,
       wheel: hatch.wheel,
       cut: rule,
     }
   );
-  add(root, 'drum_mast', cyl(mast.rTop, mast.r, mast.h, rule.round(mast.r)), grey, [
+  add(root, 'drum_mast', cyl(mast.rTop, mast.r, mast.h, rule.round(mast.r)), mats.mast, [
     x,
-    y + r + mast.h / 2 - mast.sink,
+    crown + mast.h / 2 - mast.sink,
     z,
   ]);
-  add(root, 'mast_lamp', new THREE.SphereGeometry(mast.lamp.r, ...rule.orb(mast.lamp.r)), lampM, [
+  add(root, 'mast_lamp', new THREE.SphereGeometry(mast.lamp.r, ...rule.orb(mast.lamp.r)), mats.mastLamp, [
     x,
-    y + r + mast.h - mast.sink + mast.lamp.dy,
+    crown + mast.h - mast.sink + mast.lamp.dy,
     z,
   ]);
+  return {
+    out: length / 2 + heads.length,
+    across: 2 * Math.max(r, hoops.r, hoopLamps.r),
+    crown,
+    fore: x + chock.x + chock.size[0] / 2,
+  };
 }
 
 /**
@@ -1943,10 +2000,10 @@ export function transducerDrum(root, { black, grey, rust, lampM }, opts) {
  * breech door at its tail, so the plan is a box with two teeth a side and
  * the teeth are the count" (docs/asset-prompts-3d.md, UNIT — Broadside).
  *
- * A casing is the Submersible's `bandedHull` family — a faceted drum with
- * flat reinforcement bands round it, not `bandedTank`'s torus, which is a
- * structure's tank lying where it was dropped — laid along its own toed
- * axis rather than the keel, and doored at both ends. Every part is placed
+ * A casing is a faceted drum with flat reinforcement bands round it, as
+ * the Submersible's first pressure body was, not `bandedTank`'s torus,
+ * which is a structure's tank lying where it was dropped — laid along its
+ * own toed axis rather than the keel, and doored at both ends. Every part is placed
  * by `t`, metres along that axis from the breech face, so a casing is one
  * number to move and one to lengthen. Starboard casings first, then port,
  * each written whole (`casing_s0 · casing_band_s0_0..n · tail_flange_s0 ·
@@ -2306,8 +2363,8 @@ export function gasRacks(root, { grey, rust, amber, lampM }, opts) {
 /* --------------------------------------------------------------------------
  * The Caisson (#787, off #540 Phase 4): the box of plate, the plant on its
  * back, and the two tubes in its bow face. Four families the navy had no
- * word for — the Bulwark's `armouredSlab` is a hull carrying its beam in
- * tiers, and this hull's plate is a *separate box bolted over the forward
+ * word for — the Bulwark's `armouredSlab` was a hull carrying its beam in
+ * tiers (`armourTiers` since #2030), and this hull's plate is a *separate box bolted over the forward
  * two thirds* whose after edge is the step in the plan; `bandedTank` is a
  * structure's tank lying where it was dropped, one torus round it and flat
  * ends, and this one lies fore-and-aft on a hull's spine with dished heads
@@ -2497,8 +2554,8 @@ export function plantCylinder(root, { black, grey, rust }, opts) {
  * Caisson's carries its stack on the fore end — and `cheeks` stands an end
  * plate across each end of the rank, after then fore
  * (`louvre_cheek_<side>a · louvre_cheek_<side>f`), which is what the blades
- * are hung between. Neither is asked for by the Gantry, whose well and
- * slats are as they were.
+ * are hung between. The Gantry asks for both since #2030: a plenum on each
+ * shop's roof, its stack let into the plenum's after end.
  */
 export function exhaustLouvres(root, { black, flood, rust }, opts) {
   const { x, y, z, length, well, slats, cheeks } = opts;
@@ -2608,7 +2665,7 @@ export function driveDrums(root, { black, grey, rust }, opts) {
  * The stays off a shoulder: a raking strut at each of `z`, from `head` on
  * the shoulder's after face down and aft to `foot` on the deck behind it,
  * starboard-most first (`shoulder_stay_0..n`). `deckKnees` above is the
- * same member in the other plane, under a deck wider than its hull; this
+ * same member in the other plane, under a gallery hung off a flank; this
  * one is what carries a box bolted over a hull onto the hull abaft it, and
  * is the first thing the eye follows across the Caisson's step (#1956).
  */
@@ -3120,21 +3177,6 @@ export const ALONG_KEEL = [Math.PI / 2, 0, 0];
  */
 
 /**
- * Running lights along the hull line — "dim accent running lights along the
- * hull line" (docs/asset-prompts-3d.md, UNIT — Corvette): the same rank as
- * `flankRivets`, one shared box a side at fixed stations, in a lamp. Named
- * `runlight_<side><i>` on the Beacon, its one caller since #2029: the
- * Corvette's twelve and the Harvester's six `marker_<side><i>` are
- * `seatedLamps` on their pressure hulls. Since #890 a rank is pads on the
- * deck edge rather than dots on the flank — the Beacon's on the rim of its
- * deck — so each shows its top face to the bake
- * (docs/models-plan.md §3.2 rule 5).
- */
-export function runningLights(root, lampM, { name = 'runlight', ...opts }) {
-  flankRivets(root, lampM, { name, ...opts });
-}
-
-/**
  * Torpedo racks: a frame plate a rack standing off the flank with the
  * tubes racked on it, one cylinder shared by every tube, each laid along
  * the keel by its node at
@@ -3249,8 +3291,9 @@ export function sensorTower(root, { grey, rust, lampM }, { tag, z, legs, braces,
  * and `shroudedScrew`, with `hullSheaths` for its end frames and `boltRing`
  * and `foldedManipulators` below. From
  * this section it keeps `ballastTanks`, `skids`, `hullLights` and
- * `glowLamps`, and every lamp keeps its hyphenated name. `bandedHull` is
- * the Beacon's alone now.
+ * `glowLamps`, and every lamp keeps its hyphenated name. `bandedHull`,
+ * the banded drum the section was first written round, went with #2030,
+ * which redrew the Beacon, its last caller, on `pressureHull`.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3258,48 +3301,6 @@ export function sensorTower(root, { grey, rust, lampM }, { tag, z, legs, braces,
  * quarter turn about Z on its node, top astern.
  */
 const LAID = [0, 0, Math.PI / 2];
-
-/**
- * The pressure hull: the drum, a reinforcement band at each of `bands.x`,
- * and at each end the cap, its core, and a ring of `bolts.count` bolts at
- * `bolts.radius`, numbered from the crown round through starboard
- * (`pressure-hull · reinforcement-band-1..5 · end-cap-fore ·
- * end-cap-fore-core · bolt-fore-1..12 · end-cap-aft …`). Every part is a
- * buffer of its own, as the export carries them.
- */
-export function bandedHull(root, { black, grey, brown }, { hull, bands, caps, bolts, cut: rule = METRE }) {
-  // Every ring at its own radius (#919): the drum's, the bands' and the
-  // caps' a step out from it, the cores' inside it, the bolts' their own.
-  add(root, 'pressure-hull', cyl(hull.r, hull.r, hull.length, rule.round(hull.r)), black, [0, 0, 0], LAID);
-  bands.x.forEach((x, i) =>
-    add(root, `reinforcement-band-${i + 1}`, cyl(bands.r, bands.r, bands.width, rule.round(bands.r)), grey, [x, 0, 0], LAID)
-  );
-  for (const [end, sgn] of [
-    ['fore', 1],
-    ['aft', -1],
-  ]) {
-    add(root, `end-cap-${end}`, cyl(caps.r, caps.r, caps.width, rule.round(caps.r)), grey, [sgn * caps.x, 0, 0], LAID);
-    add(
-      root,
-      `end-cap-${end}-core`,
-      cyl(caps.core.r, caps.core.r, caps.core.width, rule.round(caps.core.r)),
-      black,
-      [sgn * caps.core.x, 0, 0],
-      LAID
-    );
-    for (let k = 0; k < bolts.count; k++) {
-      const a = (k * 2 * Math.PI) / bolts.count;
-      add(
-        root,
-        `bolt-${end}-${k + 1}`,
-        cyl(bolts.r, bolts.r, bolts.h, rule.round(bolts.r)),
-        brown,
-        [sgn * bolts.x, bolts.radius * Math.cos(a), bolts.radius * Math.sin(a)],
-        LAID
-      );
-    }
-  }
-}
 
 /**
  * Ballast tanks: a drum a side laid along the keel at `z` either beam, each
@@ -4478,16 +4479,19 @@ export function reactorOutflow(root, { black, grey, rust, unlit }, opts) {
 
 /* --------------------------------------------------------------------------
  * The Gantry and the Spark (#840, off #838): the Consortium's carrier and
- * the craft its deck builds. The carrier is the Slipway's line carried to
+ * the craft its slip builds. The carrier is the Slipway's line carried to
  * sea, and it is built from the Slipway's own words — kit.mjs `slipwayBed`
- * for the slip and its line lights, `slipwayGantry` for the crane, and
- * `slipwayHall` above for the two shops that flank the slip — at a hull's
- * numbers. What is here is only what a yard on a drive needs that a yard on
- * the seabed does not: the knees under a deck laid wider than its hull, the
- * rails the gantry walks on, an A-frame leg and the bogie under it, the
- * lifting beam and the cab, the berths cut to the craft, and the gate across
- * the mouth. The craft is the navy's two shapes and nothing else: a banded
- * cell (`plantCylinder`, the Caisson's plant) in a riveted lifting frame, a
+ * for the slip and its line lights and `slipwayGantry` for the crane — at a
+ * hull's numbers. Until #2030 its two shops were `slipwayHall` above, on a
+ * yard deck laid over a box hull; redrawn as a submarine they are a shop
+ * gallery bolted down each flank (`flankSlabs`, the Freighter's hold
+ * gallery), and the Slipway's own yard is `slipwayHall`'s one caller. What
+ * is here is only what a yard on a drive needs that a yard on the seabed
+ * does not: the knees under a gallery hung off a flank, the rails the
+ * gantry walks on, an A-frame leg and the bogie under it, the lifting beam
+ * and the cab, the berths cut to the craft, and the gate across the mouth.
+ * The craft is the navy's two shapes and nothing else: a banded cell
+ * (`plantCylinder`, the Caisson's plant) in a riveted lifting frame, a
  * square wedge of a nose, a drive box with its louvres and an open screw,
  * and one gun on a ring. Built, not ported: every number is a hull script's
  * or the craft's plan below.
@@ -4522,25 +4526,32 @@ export const sparkPlan = {
 };
 
 /**
- * The knees under a deck laid wider than the hull it stands on: at each
- * station a strut up and out from the hull's flank to the deck's underside
- * at its edge, the starboard rank then the port (`deck_knee_s0.. ·
- * deck_knee_p0..`). They are what says, from the beam, that the deck is
- * carried on the hull rather than being the hull — the Gantry's yard, a
- * yard's worth of deck on a drive's worth of hull.
+ * The knees under a part carried wider than the hull it stands on: at each
+ * station a strut up and out from `foot` on the hull to `head` under the
+ * part's outboard edge, the starboard rank then the port (`<name>_s0.. ·
+ * <name>_p0..`, `deck_knee` unless named). They are what says, from the
+ * beam, that the part is carried on the hull rather than being the hull.
+ * Written for the yard deck the Gantry carried until #2030; its shop
+ * galleries stand on them now, as `shop_knee`, laid up the hull's lower
+ * shoulder to its chine and from there out to each gallery's foot. The
+ * Bulwark's `skirt_stay` is the same member laid level, `foot` and `head`
+ * at one height: a box `t` square from inside the flank to inside a wall
+ * that stands off it, faces square to the keel, since a level strut takes
+ * no roll.
  */
-export function deckKnees(root, mat, { x: stations, foot, head, t }) {
+export function deckKnees(root, mat, { name = 'deck_knee', x: stations, foot, head, t }) {
   bothSides((side, sgn) =>
     stations.forEach((x, i) =>
-      strut(root, `deck_knee_${side}${i}`, [x, foot.y, sgn * foot.z], [x, head.y, sgn * head.z], mat, t)
+      strut(root, `${name}_${side}${i}`, [x, foot.y, sgn * foot.z], [x, head.y, sgn * head.z], mat, t)
     )
   );
 }
 
 /**
- * The rails a gantry walks on, one along each deck edge, starboard first
- * (`crane_rail_s · crane_rail_p`) — the Freighter's `deckGantries` rails on
- * a deck whose crane straddles it rather than standing inside it.
+ * The rails a gantry walks on, one a side, starboard first (`crane_rail_s ·
+ * crane_rail_p`) — the Freighter's `deckGantries` rails for a crane that
+ * straddles the whole beam rather than standing inside it. The Gantry's lie
+ * along the outer eave of each shop's roof.
  */
 export function craneRails(root, rust, { x, y, z, size }) {
   bothSides((side, sgn) => add(root, `crane_rail_${side}`, box(...size), rust, [x, y, sgn * z]));
@@ -6094,6 +6105,11 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
  * outboard edge stands off `beside`: the half-beam of the widest frame,
  * band or sheath that lies along the slab, which is what the law's 4 m is
  * measured from (docs/factions.md, the Consortium's fourth rule).
+ *
+ * With `z[0]` outboard of the flank the slab stands off the hull with open
+ * water between: the Bulwark's skirt, a wall of plate on stays
+ * (`deckKnees`). The builder lays no stay and checks no water; that hull's
+ * script does both.
  *
  * `pockets` lets doors into the outboard face: `{ depth, spans }`, each span
  * `[x0, x1]` listed aft to fore along the face's straight run, cut `depth`
