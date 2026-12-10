@@ -1642,12 +1642,14 @@ export function tailBlade(root, { alloy, crystal }, opts) {
  * collar's top — `proud − depth` above the crown at the centre, because a
  * floor let into a facet that slopes is a floor the facet shows through on
  * the uphill side (the Directorate's header, the first run). The `lid` is
- * a six-sided alloy disc of the collar's radius hinged along the collar's
- * aft flat, `a = r cos 30°` abaft the centre, standing `lid.open` radians
- * up from shut — forward and upward, because up is the way the rack fires
- * — and the `hinge` an alloy pin along the hinge line, the flat's own
- * length. Collars vertical, not normal to the facet: a well bores straight
- * up whatever its deck does, as the Directorate's do on a 30° dome.
+ * a six-sided disc of the collar's radius hinged along the collar's aft
+ * flat, `a = r cos 30°` abaft the centre, standing `lid.open` radians up
+ * from shut — forward and upward, because up is the way the rack fires —
+ * and the `hinge` a pin along the hinge line, the flat's own length, both
+ * in the `lid` material: the pale alloy while the shield under them was
+ * shadow indigo, and the indigo since #2031 made the shield alloy.
+ * Collars vertical, not normal to the facet: a well bores straight up
+ * whatever its deck does, as the Directorate's do on a 30° dome.
  *
  * `pairs` is `[{ x, z }]`, `z` unsigned, and every pair is drawn on both
  * sides at one station, starboard first (`bothSides`, port −z, #642): the
@@ -1758,8 +1760,8 @@ export function chargeWells(root, { collar: collarMat, floor: floorMat, lid: lid
  * `crystal_seam` boxes of `size` `[along, tall, across]`, each dropped
  * from its station `[x, ±z]` onto the facet under it among the parts `on`
  * names, its underside on that facet and tilted with it (kit.mjs `seat`,
- * `drop`), so a mark on a shield's sloped facet lies on the slope and a
- * mark on a segment's flat lies flat. `spots` is `[[x, z]]`, `z` unsigned,
+ * `drop`), so a mark on a shield's flank lies on its slope and a mark on
+ * a tail's flank on that one's. `spots` is `[[x, z]]`, `z` unsigned,
  * and every spot is drawn on both sides, starboard first (`bothSides`,
  * port −z, #642): the Directorate's rows repeat on neither side by its
  * block, and this navy's repeat on both by its. `navMarkPair` is one such

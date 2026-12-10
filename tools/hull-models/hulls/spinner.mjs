@@ -76,10 +76,12 @@
  * THE PLAN, as `node tools/hull-models/plans.mjs spinner` read the baked
  * map on 3 December 2026: mirror 0.91; no waist; no forked reach; one part
  * a side standing 4 m clear, 7.4 m to port and 8.8 m to starboard;
- * nearest plan the Commune's Corvette, its nearest kin, then the Blight;
- * the nearest of another navy's was the Order's Cruiser, and since #2032
- * redrew that hull is the Order's Thurible. The same command reads the
- * nearest plan live. What the measure asks of the shape is in pelagia.mjs, over the
+ * nearest plan the Commune's Corvette, its nearest kin, then the Blight
+ * of its own navy's; the nearest of another navy's was the Order's
+ * Cruiser until #2032 redrew that hull, and is the Order's Thurible,
+ * which reads between the Corvette and the Blight since #2031 redrew it.
+ * The same command reads the nearest plan live. What the measure asks of
+ * the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.65 m here (3 % of the length), and a fluke
  * rooted in the last 15 % of the length, where the measure counts no
  * waist. The measure reads a waist only over the middle 70 % of the

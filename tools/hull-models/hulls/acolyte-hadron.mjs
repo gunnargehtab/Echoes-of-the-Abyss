@@ -47,11 +47,13 @@
  *   `bar_end_aft_p`, so the bar is 34.0 m from point to point. The blade
  *   is 6.8 m in beam on the bar's axis, so each end stands 13.6 m clear of
  *   it. The baked map reads the bar 4.00 m at 4 px/m.
- * - `hydrophone_bar_fore` lies square to the keel on x = +13. It is 3.20 m
- *   across and 1.0 m deep, out to 9 m on each side, with a 3.0 m alloy
- *   point on each end, `bar_end_fore_s` and `bar_end_fore_p`: 24.0 m from
- *   point to point. The blade is 5.0 m in beam on its axis, so each end
- *   stands 9.5 m clear. The baked map reads the bar 3.25 m.
+ * - `hydrophone_bar_fore` lies square to the keel on x = +13. It is 4.00 m
+ *   across, the after bar's chord, and 1.0 m deep, out to 9 m on each
+ *   side, with a 3.0 m alloy point on each end, `bar_end_fore_s` and
+ *   `bar_end_fore_p`: 24.0 m from point to point. The blade is 5.0 m in
+ *   beam on its axis, so each end stands 9.5 m clear. The baked map reads
+ *   the bar 4.00 m. It was 3.20 m until the owner's answer of 10 December
+ *   2026 (#2031); "WHAT THE BLOCK DID NOT SAY" has why.
  * - Both bars lie on the hull axis and pass through the blade. The blade's
  *   ridge stands 0.27 m over the fore bar's where they cross and 0.45 m
  *   over the after bar's, so from above each bar comes out of the blade's
@@ -61,7 +63,7 @@
  *   planted point-down. Each stands 1.0 m inboard of where its bar's end
  *   begins to taper: 8.0 m off the keel on the fore bar and 13.0 m on the
  *   after. Its base is on the bar's axis, inside the bar: the base's fore
- *   and after corners lie under the bar's skin by 0.25 m on the fore bar
+ *   and after corners lie under the bar's skin by 0.30 m on the fore bar
  *   and 0.36 m on the after, read vertically, and its other two corners
  *   lie on the axis itself. The bar covers each from above. The four
  *   points are at y = −4.4, 2.8 m under the housing's lower table: the
@@ -82,7 +84,9 @@
  * - **The spine's ridge**, in two runs, shadow indigo and 0.25 m proud of
  *   the blade's ridge: `spine_ridge_fore`, 0.5 m wide, from x = +15.6 to
  *   +23 on the rostrum, and `spine_ridge_aft`, 0.6 m wide, from x = −22.6
- *   to −12.2. Neither crosses a bar.
+ *   to −12.2. Neither crosses a bar: the fore run begins 0.6 m ahead of
+ *   the fore bar's leading edge, and the after run ends 0.7 m abaft the
+ *   after bar's trailing edge.
  * - **The fore bar**, above.
  * - **The dome's housing**, `dome_housing` (`domeHousing`): one alloy part
  *   cut as a table, a hexagon in plan about amidships. A point on the keel
@@ -122,16 +126,18 @@
  * of `crystal_seam`, two mirrored pairs: `bar_mark_fore_s`, `_p`,
  * `bar_mark_aft_s` and `_p`, each 0.5 m fore and aft by 1.6 m along the
  * bar, astride the bar's ridge over a hydrophone. Each stands 0.15 m over
- * the ridge and its lower corners lie 0.07 m under the bar's skin, read
- * vertically. All four face up: 3.2 m² in all, on a plan of 472 m². The
- * dome, the blade and the drive carry none. `node tools/hull-maps/build.mjs
- * acolyte-hadron` on 10 December 2026: raw E 6.69, calibrated 0.92 against
- * a target of 0.92, gain ×0.135, and no line from the light audit. The
- * plan this replaces carried six marks, 5.1 m² in all, and baked a raw E
- * of 8.73.
+ * the ridge and its lower corners lie under the bar's skin, read
+ * vertically, by 0.09 m on the fore bar and 0.07 m on the after. All four
+ * face up: 3.2 m² in all, on a plan of 484 m². The dome, the blade and the
+ * drive carry none. `node tools/hull-maps/build.mjs acolyte-hadron` on 10
+ * December 2026: raw E 6.57, calibrated 0.93 against a target of 0.92,
+ * gain ×0.139, and no line from the light audit. With the fore bar 3.2 m
+ * across the same four marks baked 6.69 on a plan of 472 m²: E is per
+ * pixel of plan. The plan this replaces carried six marks, 5.1 m² in all,
+ * and baked a raw E of 8.73.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs acolyte-hadron` read the
- * baked map on 10 December 2026: mirror 0.99; fill 0.24; no forked reach;
+ * baked map on 10 December 2026: mirror 0.99; fill 0.25; no forked reach;
  * no limb, since a bar crosses the keel and the measure reads it as body;
  * two notches in the body's beam, which are the water between each bar and
  * the housing, and no band of this navy's reads a notch; nearest plan the
@@ -159,6 +165,11 @@
  *   one pixel of water shows between the housing and the after bar, and
  *   columns 17 to 19 stay open between it and the fore bar.
  * - Every inked pixel has its partner across the keel.
+ * - With the grid begun at each of the eight map pixels along the hull in
+ *   turn, the fore bar's stroke is two columns thick or more at all eight
+ *   where the bar is at its full chord, rows 4 and 12, and three at one.
+ *   Rows 3 and 13, where its ends taper, ink one column or two. At 3.2 m
+ *   across the whole stroke was one column thick at two of the eight.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -182,16 +193,23 @@
  * - **The plan is the owner's sketch**, and these moved from it. The after
  *   bar is 4.0 m across where the sketch drew 3: a part under 4 m is under
  *   2 px at the chart's floor, and the longer bar is the one the plan is
- *   told by. The fore bar keeps the sketch's ratio to it, 0.8, and is
- *   3.2 m where the sketch drew 2.4. The after bar's axis is 0.5 m further
- *   aft, at x = −9.5, which leaves its leading edge where the sketch had
- *   it, 0.5 m abaft the housing's after point. Each end's point is 3 m
- *   long, not 2, so a bar's full chord ends 1 m further inboard and its
- *   length from point to point is the sketch's. The blade is one kite: the
- *   sketch's ran parallel under the housing and carried a knuckle 20 m
- *   ahead of amidships, where it was 4 m in beam and this is 2.8 m. The
- *   sketch's stern was a point; this is the navy's collar and drive prism,
- *   and the prism's point is on the stern.
+ *   told by. The fore bar is 4.0 m across too, where the sketch drew 2.4.
+ *   It was first built at the sketch's ratio to the after bar, 0.8, which
+ *   is 3.2 m, and at the chart's floor that inked one pixel at two of the
+ *   eight grid offsets; it is the part that tells this hull from a Light
+ *   Scout, and the owner's answer of 10 December 2026 (#2031) made it
+ *   4.0 m. Its depth stays 1.0 m, under the after bar's 1.2 m: the blade
+ *   it crosses is 1.5 m deep there, where the after bar's is 2.1 m, and at
+ *   1.0 m the blade's ridge keeps its 0.27 m over the bar's. So the two
+ *   bars differ in length and in depth. The after bar's axis is 0.5 m
+ *   further aft, at x = −9.5, which leaves its leading edge where the
+ *   sketch had it, 0.5 m abaft the housing's after point. Each end's
+ *   point is 3 m long, not 2, so a bar's full chord ends 1 m further
+ *   inboard and its length from point to point is the sketch's. The
+ *   blade is one kite: the sketch's ran parallel under the housing and
+ *   carried a knuckle 20 m ahead of amidships, where it was 4 m in beam
+ *   and this is 2.8 m. The sketch's stern was a point; this is the navy's
+ *   collar and drive prism, and the prism's point is on the stern.
  * - **The dome is a hexagon in plan.** A round appears in this navy's plan
  *   only as a crystal ring. The dome is crystal, it is cut six round with
  *   its edges parallel to the housing's, and it lies wholly inside the
@@ -280,7 +298,7 @@ hadron.plantedBars(
         x: 13,
         half: 9,
         tip: 3,
-        chord: 3.2,
+        chord: 4,
         height: 1.0,
         spike: { ...SPIKE, z: 8 },
         mark: { ...MARK, z: 8 },
