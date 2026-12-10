@@ -184,7 +184,8 @@
  *   so a skirt has 1.7 m to grow outboard under the same oar.
  * - **The nearest plan is a Directorate hull**, narrowly ahead of another
  *   navy's. A draft with the plates and the gut 6 % wider read nearer its
- *   nearest, with the Consortium's Beacon the nearest of another navy's,
+ *   nearest, with the Consortium's Beacon, as it stood before #2030, the
+ *   nearest of another navy's,
  *   and waists of 25, 21,
  *   26 and 20 %; the plates kept the model before's beams ("WHAT THE BLOCK DOES
  *   NOT SAY").

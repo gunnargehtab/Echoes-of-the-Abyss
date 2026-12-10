@@ -123,7 +123,8 @@
  * and 8.67 m clear to port and 7.72, 8.50 and 8.60 m to starboard; nearest
  * plan the Directorate's Chorister, then the Lure, and the first plan of
  * another navy the Consortium's dormant Thurible since #2029 redrew it,
- * then the Knights' Harvester. The same command reads the nearest plan live. What the
+ * then its Beacon since #2030 redrew that, then the Knights' Harvester.
+ * The same command reads the nearest plan live. What the
  * measure asks of the shape, which a later edit can break without any
  * part looking wrong:
  *

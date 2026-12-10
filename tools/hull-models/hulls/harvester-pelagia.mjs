@@ -88,18 +88,23 @@
  *
  * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
  * 0.90, fill 0.64, no waist, no limb. The nearest plan is the Bower's,
- * its own navy's and a hull a player fields; the Sower's is next. The
- * nearest of another navy's is the Consortium's Bulwark, then its Beacon,
- * both clear under the Bower. `node tools/hull-models/plans.mjs
- * harvester-pelagia` reads the nearest plan live.
+ * its own navy's and a hull a player fields; the Sower's is the next of
+ * its own navy's. The nearest of another navy's is the Consortium's
+ * Freighter, then its Derrick, since #2030 redrew them (its Bulwark, then
+ * its Beacon, before): both clear under the Bower, and over the Sower.
+ * `node tools/hull-models/plans.mjs harvester` reads the nearest plan
+ * live.
  *
  * THE 2D STUDY, read against the live roster before a part was built and
  * read again once the Bower's plan had settled (the nearest Commune plan,
  * then the nearest of another navy's). The Bower's lobes were closed up
- * after that, which moved the built hull's reading of it a little:
+ * after that, which moved the built hull's reading of it a little. The
+ * Consortium hulls it names are those hulls as they stood before #2030
+ * redrew them:
  *
  * - The pod alone, 26 m across, with a paddle, or with a fan head and no
- *   hold, read nearest the Caisson. A wide pod is a yard hull's plan
+ *   hold, read nearest the Caisson as it stood before #2030 redrew it. A
+ *   wide pod is a yard hull's plan
  *   whatever is put on its bow.
  * - With a hold lobe on each flank and no fan it read the Sower barely
  *   over the Beacon. The hold pair is what buys the Commune neighbour,

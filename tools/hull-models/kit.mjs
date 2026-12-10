@@ -66,7 +66,8 @@
  * The scripts run three r169, the root package.json's exact pin, while the
  * client runs r187 (#1800). r187's `ExtrudeGeometry` merges near points, and
  * under it check.mjs reads plates in committed hulls with their normals
- * turned, up to 133° on broadside's `ram_plate`. Moving the scripts is a
+ * turned, up to 133° on the `ram_plate` the Broadside carried until #2030
+ * redrew it without a ram. Moving the scripts is a
  * re-export of the models, judged as shape work, not part of an upgrade.
  *
  * Nothing shims a canvas, so no image leaves GLTFExporter itself: it
@@ -239,7 +240,8 @@ export function plate(points, thicknessM, bevelM = 0) {
  * origin, and the outline's second coordinate lands on **-z**. Neither shows
  * on a symmetric outline placed by eye, which is how the Derrick and the
  * Responsory were built, so `plate` keeps that frame rather than move two
- * approved models. The Commune's leaves and the Directorate's scoops are
+ * approved models (#2030 redrew the Derrick without it, and the Order's
+ * module is its one caller). The Commune's leaves and the Directorate's scoops are
  * asymmetric in plan on purpose, and an outline that comes out mirrored is
  * the kind of error nothing downstream can see — so they build from this.
  *
@@ -744,8 +746,9 @@ export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) 
  * - **`beam: ±1`** is `drop` turned on its side (glb.mjs `beamAt`): the
  *   seed keeps its station and its height and takes the outermost surface
  *   on its beam line, on the starboard (+1) or port (-1) side. A rivet rank
- *   along a flank wants it: on the Derrick the nearest facet of a waist
- *   that faces 20° off the beam slid one 0.6 m along its pitch (#919), and
+ *   along a flank wants it: on the Derrick, a slab with a waist until
+ *   #2030, the nearest facet of a waist that faces 20° off the beam slid
+ *   one 0.6 m along its pitch (#919), and
  *   a row's z is one number where the slab's flank is not (#1369).
  *
  * The named parts must already be in `root`; a seed that reaches none of
@@ -759,8 +762,9 @@ export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) 
  *
  * Everything is in `root`'s own frame — the seed, `stand`, `sink` and the
  * placement returned — so a script hands over the numbers it would have
- * handed `add`, on a root the Bulwark scales before it builds and a
- * Z-long port scales after, alike. `yaw` turns the part about its own
+ * handed `add`, on a root a script scales before it builds (the Bulwark
+ * did until #2030 redrew it metre-true) and a Z-long port scales after,
+ * alike. `yaw` turns the part about its own
  * axis before it is laid on the surface, for a slab whose long side runs
  * with a house that is not square to the frame. Returns `{ at, rot,
  * normal, gap }` — `rot` an XYZ Euler for `add`, `normal` and `gap` in
@@ -1485,7 +1489,8 @@ function shareAlike(root) {
  * buffer in corner order, so a reader that walks three's own vertex layout
  * (facets.mjs `ringsOf`, which takes rim vertex `i` of row `y` at
  * `y·(n + 1) + i`) read the buffers they leave across a cylinder's length
- * rather than round its rim: the Caisson's 2.3 m drive drum read at 22.12.
+ * rather than round its rim: the Caisson's 2.3 m drive drum, which it
+ * carried until #2030, read at 22.12.
  * check.mjs and a script run alone set none, so the file is written as
  * before. Returns the function that puts the previous tap back.
  */

@@ -147,10 +147,11 @@
  *   0.2 m let into it; `casing_roof`, a grey plate 1 m thick and 0.5 m
  *   proud all round, its top 12.6 m over the axis; six gratings 1.6 m by
  *   7 m across the roof from x = −48.4 to −37.4; seven black rivets down
- *   each edge of the roof. Down each side a raked hood 21.9 m long: a
- *   black well leaning from the wall out to a foot on the hull's shoulder
- *   7.8 m off the keel, and five blades stepped down its face, the top one
- *   under the roof's eave and the lowest reaching 7.9 m off the keel.
+ *   each edge of the roof. Down each side a raked hood: a black well
+ *   22.1 m long leaning from the wall out to a foot on the hull's shoulder
+ *   7.8 m off the keel, and five blades 21.9 m long stepped down its face,
+ *   their ends a tenth of a metre inside the well's, the top one under the
+ *   roof's eave and the lowest reaching 7.9 m off the keel.
  *   The box is a little over a quarter of the hull's beam and the two
  *   hoods' feet span under half of it: not a deck, and not a house on one.
  * - **The stack**: one oxide drum 6.5 m tall, 4 m across at the foot, on
@@ -177,9 +178,10 @@
  *   runs 1 m into the block, 2.9 m under the block's top. Three blades
  *   pass through it, each a diameter 5.2 m long; the upright one's tip is
  *   0.3 m under the keel flat, and the builder refuses a blade that
- *   reaches it. `rudder_0` and `rudder_1`, two grey plates 2.6 m long,
- *   hang from the stern's underside 1.8 m abaft the rings and end at the
- *   stern. All of it is under the hull and none of it shows from above.
+ *   reaches it. `rudder_0` and `rudder_1`, two grey plates 2.4 m long,
+ *   hang from the stern's underside 1.8 m abaft the rings and end 0.2 m
+ *   inside the stern's face. All of it is under the hull and none of it
+ *   shows from above.
  * - **The patchwork**: three plates on each flank, grey and oxide on
  *   black, one behind each rank of drums; twenty-one rivets low on each
  *   flank; four plates on each shoulder, no two alike, and twenty-one
@@ -337,6 +339,7 @@ const FACE = HULL.x[1] + HEAD.length;
 // "A squared bow with a rubbing strake across it": one hazard bar across
 // the bow's face, let 0.1 m into it, and its forward face is the bow.
 bathyarch.bowPlate(root, { grey, amber }, {
+  face: hull.bow,
   band: { at: [BOW - 0.25, 1.5, 0], size: [0.5, 1.4, 2 * HEAD.half[0]] },
   names: { band: 'rubbing_strake' },
 });
@@ -445,7 +448,11 @@ bathyarch.sail(root, { wall: grey, cap: black, plane: grey }, {
 // a screw each side of the keel abaft its face and under the stern's
 // overhang, and a rudder abaft each. A hub holds a screw and not its ring,
 // so each ring hangs from the keel flat, its crown let into the plate; the
-// builder refuses one that is not, and a blade that reaches the flat.
+// builder refuses one that is not, and a blade that reaches the flat. The
+// rudders' heads are in the stern's keel, so their after faces stop
+// RUDDER_IN inside its face: ending at it, grey and oxide were one plane
+// there (#2030 review), and the builder refuses that.
+const RUDDER_IN = 0.2;
 bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, rudder: grey }, {
   block: { x: [-54, -41], half: 7.5, y: [-13.9, -7] },
   screws: {
@@ -457,7 +464,7 @@ bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, 
     hub: { x: [-56.8, -53], r: [0.5, 1.1] },
     blades: { x: -55.5, count: 3, size: [0.5, 5.2, 0.3] },
   },
-  rudders: { x: [STERN, -57.4], y: [-13.8, -6.2], z: [-4.4, 4.4], t: 0.5 },
+  rudders: { x: [STERN + RUDDER_IN, -57.4], y: [-13.8, -6.2], z: [-4.4, 4.4], t: 0.5, stern: STERN },
   cut,
 });
 

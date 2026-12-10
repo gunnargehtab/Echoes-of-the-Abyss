@@ -175,7 +175,8 @@
  *   planes are inside the drum's width and do not widen the plan's
  *   rectangle.
  * - **The screw is a ring on the fins**, 2.6 m of the length abaft the
- *   after head, as the navy's other cylinders carry theirs.
+ *   after head, as the navy's other shrouded cylinders carry theirs. The
+ *   Caisson, which #2030 redrew after this hull, turns an open screw.
  * - **The tanks lie under the bilge**, where a tank's whole width is
  *   inside the hull's beam. On the plate above that one, a tank 3 m across
  *   would stand outboard of the flank and show in the plan.

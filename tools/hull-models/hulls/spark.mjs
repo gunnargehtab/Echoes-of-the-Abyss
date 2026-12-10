@@ -13,16 +13,18 @@
  * rail down each side, a skid under each rail that sits the Gantry's ways,
  * a post at each corner with a hazard cap and a lifting eye on its head for
  * the gantry's lifting beam — so the plan is a rectangle round a cylinder,
- * and the rectangle is the berth's; a square wedge of a nose bolted to the
- * frame, a bumper plate across its tip with the hazard band on it; one
- * short thick gun on an open ring on the cell's crown forward, no shield; a
- * riveted drive box aft with the exhaust louvres laid on its roof and an
- * open four-bladed screw behind it, no shroud and no cowl. No dive planes
- * and no ballast, because nothing on it changes depth; no bridge, no hatch,
- * no port, because nobody rides it. Sustained glow from the exhaust
- * louvres, the brightest thing on it, and one mark on the nose; burning
- * bright under way on the same lamps; the muzzle flares for the instant of
- * a shot." (docs/asset-prompts-3d.md, UNIT — Spark)
+ * and the rectangle is the berth's; nothing on it stands 4 m clear of the
+ * cell abeam, because the frame is as wide as the cradle it sits and no
+ * wider; a square wedge of a nose bolted to the frame, a bumper plate
+ * across its tip with the hazard band on it; one short thick gun on an open
+ * ring on the cell's crown forward, no shield; a riveted drive box aft with
+ * the exhaust louvres laid on its roof and an open four-bladed screw behind
+ * it, no shroud and no cowl. No dive planes and no ballast, because nothing
+ * on it changes depth; no bridge, no hatch, no port, because nobody rides
+ * it. Sustained glow from the exhaust louvres, the brightest thing on it,
+ * and one mark on the nose; burning bright under way on the same lamps; the
+ * muzzle flares for the instant of a shot." (docs/asset-prompts-3d.md,
+ * UNIT — Spark)
  *
  * Built to that block and not ported from a binary (docs/models-plan.md
  * §3.1). Metre-true at 20 with no root scale: the bumper band is the bow at
@@ -42,13 +44,13 @@
  *
  * What the script decided that the block does not say:
  *
- * - **The cell is the Caisson's plant.** `plantCylinder` at a craft's
- *   scale: a sixteen-facet drum 7.6 m long and 4.2 across on the axis,
- *   three bands, a dished head each end, two saddles across the frame
- *   under it. Hull black under grey bands, as the Caisson's is and for its
- *   reason: from above, a banded dark drum between two grey rails is the
- *   cylinder-in-a-rectangle the block asks for, and a grey drum would be
- *   the rails' colour.
+ * - **The cell is the Caisson's plant until #2030.** `plantCylinder` at a
+ *   craft's scale: a six-facet drum 7.6 m long and 4.2 across on the
+ *   axis, sixteen facets until #919, three bands, a dished head each end,
+ *   two saddles across the frame under it. Hull black under grey bands,
+ *   as the Caisson's was and for its reason: from above, a banded dark
+ *   drum between two grey rails is the cylinder-in-a-rectangle the block
+ *   asks for, and a grey drum would be the rails' colour.
  * - **The frame is low, and the posts carry the lift.** `liftFrame`, new:
  *   the rails run along the cell's lower flanks, 0.8 m by 1.2 from x −8.4
  *   to 6.0, so from above they show outboard of the drum as two grey
@@ -57,7 +59,8 @@
  *   corners on the chart — and the eye stands on the cap. The Gantry's
  *   lifting beam is as long as the posts are apart.
  * - **The nose is the navy's square wedge.** `squareWedge`, the Light
- *   Scout's and the Corvette's nose, squashed to 1.25 across and 0.8 tall,
+ *   Scout's and the Corvette's nose until #2029 redrew them and this
+ *   craft's alone since, squashed to 1.25 across and 0.8 tall,
  *   3.4 m from the fore bar; `bowPlate` is its bumper — a grey plate
  *   across the tip and the hazard band on its face — because a craft built
  *   to close to 350 m of what it shoots at has to be able to take the
@@ -98,8 +101,8 @@
  * lamps' own intensity in the conn view. Under way `applyLiveGlow` scales
  * them by E(62) / E(40), 4.8.
  *
- * 61 parts, 1,568 triangles, six materials; the file spans x −10 .. 10,
- * z −3.5 .. 3.5 and y −3 .. 4.3, so the bake neither rescales nor rotates,
+ * 61 parts, 1,120 triangles, six materials; the file spans x −10 .. 10,
+ * z −3.5 .. 3.5 and y −3 .. 4.02, so the bake neither rescales nor rotates,
  * and meta.json carries no warnings.
  *
  * Every part comes from `factions/bathyarch.mjs`; `sparkPlan`, `liftFrame`,
@@ -135,7 +138,7 @@ const root = new THREE.Group();
 root.name = 'consortium_spark';
 
 // The cell: a banded pressure cylinder lying fore-and-aft on the axis, the
-// Caisson's plant at a craft's scale — the drum, three bands, a dished head
+// Caisson's plant until #2030 at a craft's scale — the drum, three bands, a dished head
 // each end, two saddles under it across the frame.
 bathyarch.plantCylinder(root, { black, grey, rust }, {
   at: [0.4, 0, 0], r: 2.1, length: 7.6,
@@ -158,9 +161,18 @@ bathyarch.liftFrame(root, { grey, rust, amber }, {
 });
 
 // The nose: a square wedge bolted to the fore bar, drawn in to a blunt tip,
-// the bumper plate across the tip and the hazard band on its face.
-bathyarch.squareWedge(root, grey, { name: 'nose_wedge', radii: [1.3, 2.8], length: 3.4, squash: [1.25, 0.8], at: [7.7, 0, 0] });
+// the bumper plate across the tip and the hazard band on its face. The
+// plate is a bumper and not a doubler: it caps the tip, 0.15 m wider than
+// it at each side and 0.06 m taller above and below, and `bowPlate`
+// refuses one that leaves a corner of the tip bare. The tip is the
+// wedge's fore end, a square of its smaller radius stood on its corners
+// and squashed with the rest.
+const NOSE = { radii: [1.3, 2.8], length: 3.4, squash: [1.25, 0.8], at: [7.7, 0, 0] };
+const TIP = [NOSE.radii[0] * Math.SQRT1_2 * NOSE.squash[0], NOSE.radii[0] * Math.SQRT1_2 * NOSE.squash[1]];
+bathyarch.squareWedge(root, grey, { name: 'nose_wedge', ...NOSE });
 bathyarch.bowPlate(root, { grey, amber }, {
+  face: { x: NOSE.at[0] + NOSE.length / 2, outline: [[-TIP[0], TIP[1]], [TIP[0], TIP[1]], [TIP[0], -TIP[1]], [-TIP[0], -TIP[1]]] },
+  bumper: true,
   plate: { at: [9.65, 0, 0], size: [0.5, 1.6, 2.6] },
   band: { at: [9.9, 0.2, 0], size: [0.2, 0.6, 2.8] },
 });
