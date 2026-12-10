@@ -335,7 +335,17 @@ export function sweep(stations, section) {
       // with two coincident corners — the exporter rejects the zero normals.
       if (isPoint(stations[i + 1])) push(A[j], B[j], A[k]);
       else if (isPoint(stations[i])) push(A[j], B[j], B[k]);
-      else {
+      // A quad between stations whose beam and height change by different
+      // ratios is not flat, so its diagonal decides where its surface stands.
+      // The port side walks round the section the other way, so one diagonal
+      // everywhere cuts port's quads on the mirror of starboard's: 0.80 m
+      // apart in height on the CHINE pair test/sweep.test.mjs reads (#2117).
+      // An edge whose midpoint is port of the keel takes the other diagonal;
+      // one centred on it is its own mirror and flat, so either cut holds.
+      else if (section[j][0] + section[k][0] < 0) {
+        push(A[j], B[j], A[k]);
+        push(A[k], B[j], B[k]);
+      } else {
         push(A[j], B[j], B[k]);
         push(A[j], B[k], A[k]);
       }
