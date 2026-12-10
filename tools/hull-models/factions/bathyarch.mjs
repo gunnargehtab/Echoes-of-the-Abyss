@@ -15,7 +15,7 @@
  * The Tender's row is the model as it was first approved. `boxHull`, which
  * drew that list, went when #2030 redrew the Broadside, its last caller, and
  * `workshop`, the deckhouse, when it redrew the Furnace. #2030 redrew the
- * hull itself as a submarine
+ * Tender itself as a submarine
  * (`chinedHull`, `casing`, a one-sided `flankSlabs` with `stageWork` on it).
  * The Bulwark's row is its first approved model too: #2030 redrew it as a
  * `chinedHull` under `armourTiers`, between two walls of plate
@@ -480,8 +480,8 @@ export function deckPosts(root, mat, { on, posts, r, h, cut: rule = METRE }) {
  * leaves nothing and an empty span is dropped. Exported for its test, and
  * called by nothing since #2030: `flankPlates`, which broke a slab hull's
  * flank seam with it, went when the Broadside, its last caller, was redrawn
- * with its plates as `beamPlates`.
- * No hull calls it since #2030; test/seamSpans.test.mjs still holds its rule.
+ * with its plates as `beamPlates`. test/seamSpans.test.mjs still holds its
+ * rule, for the next hull that breaks a seam.
  */
 export function seamSpans(x0, x1, gaps) {
   const spans = [];
@@ -1387,8 +1387,9 @@ const acrossKeel = ({ at, size }) =>
  * 0.56 m and the Freighter's by 0.85 m (#2030 review). It refuses a plate, or
  * a band laid alone, that begins ahead of the face, since that one floats,
  * and an `inset` so deep that an edge of the face is drawn in to nothing.
- * A plate cut to the face has to end ahead of it too: one that ends at the
- * face or behind it is buried in the hull, and the band is laid on nothing.
+ * A plate has to end ahead of the face too, boxed or cut to it: one that
+ * ends at the face or behind it is buried in the hull, and the band is laid
+ * on nothing.
  *
  * `bumper` is the other relation, a craft's: the plate caps the tip of a
  * wedge and is wider than the tip all round, so the guard is turned over
@@ -1437,7 +1438,7 @@ export function bowPlate(root, { grey, amber }, { face, plate, band, bumper = fa
           throw new Error(`bowPlate: an inset of ${plate.inset} draws an edge of the face in to nothing at z ${z.toFixed(3)}, y ${y.toFixed(3)}`);
       });
     begins(plateName, back);
-    if (cutToFace && front <= face.x + 1e-9)
+    if (front <= face.x + 1e-9)
       throw new Error(
         `bowPlate: ${plateName} ends at ${front.toFixed(3)}, not ahead of the bow face at ${face.x.toFixed(3)}: buried`
       );
@@ -2336,8 +2337,8 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
  * the centre line of the ring's tube, top and bottom, where the ring as cut
  * crosses it (`spokeHalf`): a flat at six sides, nearer the hub than the
  * ring's radius. Drawn to the radius, each end stood 0.012 m out through
- * the tube (#2030 review). The builder refuses a hub that begins ahead of the header's face
- * or stops short of its spoke: the first cut's hubs
+ * the tube (#2030 review). The builder refuses a hub that begins ahead of
+ * the header's face or stops short of its spoke: the first cut's hubs
  * ended 0.02 m abaft their spokes, so three wheels and three spokes hung on
  * nothing (#2030 review). Two things carry the header and say where the gas
  * comes from. `posts`, `{ on, r, z, sink }`: a post a side under the header

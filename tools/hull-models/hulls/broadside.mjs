@@ -242,7 +242,11 @@
  *   the water is read off bare flank. A ring 0.3 m proud abreast a hoop
  *   0.26 m off the flank would graze it, and the script refuses one.
  * - **The hoop is 6.7 m across, not 6.9 m.** At the old radius its inboard
- *   corner stood 0.17 m off the flank, neither mounted nor clear.
+ *   corner stood 0.17 m off the flank. At 0.26 m it is still short of
+ *   clear water and still unmounted, and it stays: a hoop broad enough to
+ *   bear on the flank is a larger lamp and leaves a torpedo 1.07 m to pass,
+ *   against the script's 1 m floor, and a casing stood further off moves
+ *   the beam.
  * - **The flanges stand 0.1 m past the drum's ends.** In the old file a
  *   flange and its drum ended at one station, so the ring of drum round
  *   each door was the flange's plane in another finish.
