@@ -656,7 +656,7 @@ bathyarch.deckPlates(root, { amber }, {
 // into its tier; then the row of floods along the head of each skirt, a
 // lit strip and eight lamp housings outboard of it.
 //
-// The forward patch was one plate 20 m across with the two barrels 3 m
+// The forward patch was one plate 20 m across with the two barrels 2.75 m
 // over it, which covered 45 of its 140 m² from the chart (#2030's review).
 // It is cut to the three strips the chart saw, each `FWD.clear` outside a
 // barrel's plan at the breech, where the barrel is widest; the outboard two
@@ -667,7 +667,10 @@ const FWD_IN = BARREL.z - BARREL.r - FWD.clear;
 const FWD_OUT = BARREL.z + BARREL.r + FWD.clear;
 if (FWD.x[0] < BARREL.x - BARREL.length / 2 || FWD.x[1] > BARREL.x + BARREL.length / 2)
   throw new Error('bulwark: the forward flood patches run past the barrels, which their gaps are cut for');
-if (FWD.x[1] - T1.x[1] + T1.chamfer + FWD.out >= T1.half) throw new Error("bulwark: a forward flood patch overhangs the lowest tier's fore corner");
+// The tier's half-width at the patch's fore end: its full half abaft the
+// chamfer, and drawn in a metre a metre on it.
+if (FWD.out >= Math.min(T1.half, T1.half - T1.chamfer + (T1.x[1] - FWD.x[1])))
+  throw new Error("bulwark: a forward flood patch overhangs the lowest tier's side or fore corner");
 const lay = (top) => top + 0.1;
 const fwd = (tag, [from, to]) => [tag, [(FWD.x[0] + FWD.x[1]) / 2, lay(TOP1), (from + to) / 2], [FWD.x[1] - FWD.x[0], 0.3, to - from]];
 bathyarch.floodDecks(root, flood, {
