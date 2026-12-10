@@ -14,15 +14,15 @@
  * a post at each corner with a hazard cap and a lifting eye on its head for
  * the gantry's lifting beam — so the plan is a rectangle round a cylinder,
  * and the rectangle is the berth's; nothing on it stands 4 m clear of the
- * cell, because the frame is as wide as the berth it sits and no wider; a
- * square wedge of a nose bolted to the frame, a bumper plate across its tip
- * with the hazard band on it; one short thick gun on an open ring on the
- * cell's crown forward, no shield; a riveted drive box aft with the exhaust
- * louvres laid on its roof and an open four-bladed screw behind it, no
- * shroud and no cowl. No dive planes and no ballast, because nothing on it
- * changes depth; no bridge, no hatch, no port, because nobody rides it.
- * Sustained glow from the exhaust louvres, the brightest thing on it, and
- * one mark on the nose; burning bright under way on the same lamps; the
+ * cell abeam, because the frame is as wide as the cradle it sits and no
+ * wider; a square wedge of a nose bolted to the frame, a bumper plate
+ * across its tip with the hazard band on it; one short thick gun on an open
+ * ring on the cell's crown forward, no shield; a riveted drive box aft with
+ * the exhaust louvres laid on its roof and an open four-bladed screw behind
+ * it, no shroud and no cowl. No dive planes and no ballast, because nothing
+ * on it changes depth; no bridge, no hatch, no port, because nobody rides
+ * it. Sustained glow from the exhaust louvres, the brightest thing on it,
+ * and one mark on the nose; burning bright under way on the same lamps; the
  * muzzle flares for the instant of a shot." (docs/asset-prompts-3d.md,
  * UNIT — Spark)
  *
@@ -45,12 +45,12 @@
  * What the script decided that the block does not say:
  *
  * - **The cell is the Caisson's plant until #2030.** `plantCylinder` at a
- *   craft's scale: a sixteen-facet drum 7.6 m long and 4.2 across on the axis,
- *   three bands, a dished head each end, two saddles across the frame
- *   under it. Hull black under grey bands, as the Caisson's was and for its
- *   reason: from above, a banded dark drum between two grey rails is the
- *   cylinder-in-a-rectangle the block asks for, and a grey drum would be
- *   the rails' colour.
+ *   craft's scale: a six-facet drum 7.6 m long and 4.2 across on the
+ *   axis, sixteen facets until #919, three bands, a dished head each end,
+ *   two saddles across the frame under it. Hull black under grey bands,
+ *   as the Caisson's was and for its reason: from above, a banded dark
+ *   drum between two grey rails is the cylinder-in-a-rectangle the block
+ *   asks for, and a grey drum would be the rails' colour.
  * - **The frame is low, and the posts carry the lift.** `liftFrame`, new:
  *   the rails run along the cell's lower flanks, 0.8 m by 1.2 from x −8.4
  *   to 6.0, so from above they show outboard of the drum as two grey
@@ -100,8 +100,8 @@
  * lamps' own intensity in the conn view. Under way `applyLiveGlow` scales
  * them by E(62) / E(40), 4.8.
  *
- * 61 parts, 1,568 triangles, six materials; the file spans x −10 .. 10,
- * z −3.5 .. 3.5 and y −3 .. 4.3, so the bake neither rescales nor rotates,
+ * 61 parts, 1,120 triangles, six materials; the file spans x −10 .. 10,
+ * z −3.5 .. 3.5 and y −3 .. 4.02, so the bake neither rescales nor rotates,
  * and meta.json carries no warnings.
  *
  * Every part comes from `factions/bathyarch.mjs`; `sparkPlan`, `liftFrame`,

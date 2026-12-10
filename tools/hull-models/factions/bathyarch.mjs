@@ -598,7 +598,11 @@ export function flankPlates(root, { grey, rust }, opts) {
  * whose centre is `z`; the well's top face is the line through the blades'
  * inner edges, slope `pitch / step`, from where it meets its foot line
  * (`foot`, the height `deck` unless given) to where it meets the wall, and
- * the well is `well.t` thick under that face. Standing, its
+ * the well is `well.t` thick under that face. It runs `well.past` beyond
+ * the blades at each end, 0.1 m unless given and never under 0.05: at one
+ * length a blade's end face and the well's were one plane in two finishes
+ * at both ends of both hoods, on the Derrick and the Caisson alike (#2030
+ * review). Standing, its
  * ends are buried in what it stands on and the casing whatever the
  * thickness; its
  * underside is buried only if `well.t` reaches the corner where `deck`
@@ -674,6 +678,12 @@ export function machineryCasing(root, { black, grey, vent }, opts) {
         `end face reaches the wall at ${closes.toFixed(2)} m`
     );
   const ext = hung ? [0, 0.05] : [0.05, 0.05];
+  // The well's ends stand past the blades': at one length a blade's end
+  // face and the well's were one plane in two finishes at each end of each
+  // hood (#2030 review).
+  const past = well.past ?? 0.1;
+  if (!(past >= 0.05))
+    throw new Error(`machineryCasing: well.past ${past} leaves a blade's end in the plane of the well's`);
   const d = [(B[0] - A[0]) / face, (B[1] - A[1]) / face];
   const along = (ext[1] - ext[0]) / 2;
   const C = [
@@ -688,7 +698,7 @@ export function machineryCasing(root, { black, grey, vent }, opts) {
     add(
       root,
       `louvre_well_${side}`,
-      box(run, well.t, face + ext[0] + ext[1]),
+      box(run + 2 * past, well.t, face + ext[0] + ext[1]),
       black,
       [louvres.x ?? x, C[1], sgn * C[0]],
       [sgn * rake, 0, 0]
@@ -2506,7 +2516,12 @@ export function insetPlan(points, d) {
  * shoulder_bolt_p0..n · plough_plate · plough_band · caisson_bolt_s0..n ·
  * caisson_bolt_p0..n`). The pressure hull runs through the box and the
  * flange: the builder draws neither a hole nor a collar, and a script
- * stands a ring frame of the hull against the flange's after face.
+ * stands a ring frame of the hull against the flange's after face. A
+ * script also ends `slab.flank` inside the flange, short of its after
+ * face: drawn to one station, the box's after face and the flange's are
+ * one plane in two finishes, and which shows is the camera's choice (#2030
+ * review). hulls/caisson.mjs reads the two faces off the built parts and
+ * refuses them within a tenth of a metre.
  *
  * The step is the whole point and `outlines.mjs` has to keep it: the box is
  * the widest thing on the hull at every station it covers, and nothing on
@@ -5520,7 +5535,9 @@ export function sternFins(root, mat, { x: [aft, fore], y = 0, t, rudder, planes,
  * section on radius `R` across the keel at `x`; the hub, a drum from
  * `hub.x[0]` aft to `hub.x[1]` forward, `hub.r[0]` at its after end and
  * `hub.r[1]` at its forward; and `blades.count` flat blades through the hub
- * a `1 / count` of a half turn apart, `[chord, length, t]`, each a diameter.
+ * a `1 / count` of a half turn apart, `[chord, length, t]`, each a diameter,
+ * so the eye counts two blades to a plate: `count: 2` is a four-bladed
+ * screw and `count: 3` a six-bladed one, and a header says what is seen.
  * Every ring at the rule's count. `tag` names a side's (`_s`, `_p`); one on
  * the keel has none. `prop_shroud · prop_hub · prop_blade_<i>`.
  */

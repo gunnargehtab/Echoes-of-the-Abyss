@@ -147,10 +147,11 @@
  *   0.2 m let into it; `casing_roof`, a grey plate 1 m thick and 0.5 m
  *   proud all round, its top 12.6 m over the axis; six gratings 1.6 m by
  *   7 m across the roof from x = −48.4 to −37.4; seven black rivets down
- *   each edge of the roof. Down each side a raked hood 21.9 m long: a
- *   black well leaning from the wall out to a foot on the hull's shoulder
- *   7.8 m off the keel, and five blades stepped down its face, the top one
- *   under the roof's eave and the lowest reaching 7.9 m off the keel.
+ *   each edge of the roof. Down each side a raked hood: a black well
+ *   22.1 m long leaning from the wall out to a foot on the hull's shoulder
+ *   7.8 m off the keel, and five blades 21.9 m long stepped down its face,
+ *   their ends a tenth of a metre inside the well's, the top one under the
+ *   roof's eave and the lowest reaching 7.9 m off the keel.
  *   The box is a little over a quarter of the hull's beam and the two
  *   hoods' feet span under half of it: not a deck, and not a house on one.
  * - **The stack**: one oxide drum 6.5 m tall, 4 m across at the foot, on

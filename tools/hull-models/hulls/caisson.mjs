@@ -7,10 +7,10 @@
  * with a third more plate, a slower drive, and a plant that runs at one
  * volume whether or not it is moving … One riveted pressure cylinder, the
  * Corvette's hull a size up, about a sixth as broad as it is long, closed
- * aft by a stern cone with four stern fins and one open screw abaft it, no
- * ring round the blades; its ring frames stand bare along the after two
- * thirds, unclad and never replated. Bolted round the forward third, the
- * caisson: one box of heavier riveted plate, its chines chamfered,
+ * aft by a stern cone with four stern fins and one open six-bladed screw
+ * abaft it, no ring round the blades; its ring frames stand bare along the
+ * after two thirds, unclad and never replated. Bolted round the forward
+ * third, the caisson: one box of heavier riveted plate, its chines chamfered,
  * patchworked older-under-newer, standing at least 4 m clear of the
  * pressure hull on each flank, the cylinder's back standing through its
  * crown, a blunt plough bow drawn in to a flat plate face over half its
@@ -50,10 +50,11 @@
  * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
  * the armour, `caisson` (`caissonBox`). Measured off the model:
  *
- * - The box's flank is 11.5 m off the keel from the after face of its
- *   flange at x = +15, the forward third's station, to x = +40, where the
- *   plough's chamfer begins: 25 m of straight run. The skin is 7 m off the
- *   keel, so the flank stands 4.5 m off it.
+ * - The box's flank is 11.5 m off the keel from x = +15.2, inside its
+ *   flange, to x = +40, where the plough's chamfer begins. The flange's
+ *   after face is at x = +15, the forward third's station, so the head's
+ *   straight run is 25 m. The skin is 7 m off the keel, so the flank stands
+ *   4.5 m off it.
  * - Abaft the shoulder the frames stand bare, 7.25 m off the keel, and the
  *   4 m is read off them (#2101): 4.25 m. The script refuses a build under
  *   4 m off the frames.
@@ -92,9 +93,9 @@
  *   3.5 m long, closes it inside the caisson; a stern cone in the same
  *   plate, 7 m long, draws it in to a face 4 m across at −42. Nine oxide
  *   frames 0.7 m wide stand 0.25 m proud: the first at x = +14.75, a
- *   collar a tenth of a metre into the flange's after face, and eight at a
- *   6 m pitch from +11.5 to −30.5, every second station of the caisson's
- *   bolt rank carried aft.
+ *   collar a tenth of a metre into the flange's after face and a tenth
+ *   short of the box's, and eight at a 6 m pitch from +11.5 to −30.5,
+ *   every second station of the caisson's bolt rank carried aft.
  * - **The caisson**, `caisson` and what is bolted to it (`caissonBox`): a
  *   black box 23 m across its flanks and 9 m deep, 4.5 m above and below
  *   the axis, its rim chamfered 0.6 m; the bow drawn in over 4 m to a
@@ -106,8 +107,12 @@
  *   top face's edge, and a newer in grey 0.4 m thick from x = +16.8 to
  *   +33 and 8.25 m off the keel, so the older shows round and ahead of it.
  *   `caisson_shoulder`, the flange, is 1.2 m thick in oxide across the
- *   after face, with eight grey bolt heads on each wing; eight more stand
- *   down each flank at a 3 m pitch, x = +17.5 to +38.5.
+ *   after end, from x = +15 to +16.2, with eight grey bolt heads on each
+ *   wing. The box's own after face is at x = +15.2, 0.2 m inside it, so
+ *   the head's after face is the flange's alone, in oxide from every
+ *   camera; the script refuses the two within a tenth of a metre of flush.
+ *   Eight more bolt heads stand down each flank at a 3 m pitch, x = +17.5
+ *   to +38.5.
  * - **The plough**: `plough_plate`, a grey stem plate down the middle of
  *   the face, 3.2 m across at its root and 2 m at its face, 9.6 m tall,
  *   standing 1 m proud to x = +45, the bow. `plough_band`, a hazard band
@@ -121,10 +126,11 @@
  *   by 6 m from x = −11 to +11, its foot let into the shell at 5.8 m over
  *   the axis, under `casing_roof`, a grey plate half a metre proud whose
  *   top is 9.9 m over the axis, 3.1 m over the crown. A raked hood a side:
- *   a black well leaning from under the eave down to a foot on the hull's
- *   shoulder, 6.2 m off the keel, and six blades 17 m long stepped down
- *   it, each 0.9 m wide and 0.25 m thick, canted 35°, 0.7 m under and
- *   0.4 m outboard of the one above. The lowest blade's outboard edge is
+ *   a black well 17.2 m long leaning from under the eave down to a foot on
+ *   the hull's shoulder, 6.2 m off the keel, and six blades 17 m long
+ *   stepped down it, each 0.9 m wide and 0.25 m thick, canted 35°, 0.7 m
+ *   under and 0.4 m outboard of the one above, its ends a tenth of a metre
+ *   inside the well's. The lowest blade's outboard edge is
  *   5.9 m off the keel, inside the flank. Three frames run on under each
  *   hood; the script refuses a blade under 0.1 m over one. `stack_s` and
  *   `_p` stand abreast on the roof at x = +6, 1.7 m either side of the
@@ -133,21 +139,29 @@
  * - **The sail** (`sail`): 9 m long and 3.5 m wide from x = −23 to −14,
  *   3 m abaft the casing, its grey wall 5 m from a foot let 0.4 m into the
  *   crown, its two fore corners chamfered 1.1 m, under a black cap flush
- *   with the wall whose top is 11.8 m over the axis; a plane a side,
- *   `crew_hatch` on the cap and `stencil_sail` across both walls.
+ *   with the wall whose top is 11.8 m over the axis; a plane a side and
+ *   `crew_hatch` on the cap. `stencil_sail`, the asset number, is a hazard
+ *   stripe 1.6 m long across both walls at the sail's after end, a metre
+ *   abaft the planes and 1.1 m under the ports' feet.
  * - **The ballast tanks** (`keelTanks`): `ballast_s` and `_p`, a grey
  *   six-plate drum 3 m across and 36 m long under each bilge, from x = −27
- *   to +9, an oxide cap 2.4 m long on each end. Each is seated 0.5 m into
+ *   to +9, an oxide cap 2 m long on each end. Each is seated 0.5 m into
  *   the bilge plate with its outboard edge 6.2 m off the keel, inside the
- *   flank, so it does not show from above. The script refuses a tank that
- *   reaches the flank.
+ *   flank, so it does not show from above. The six frames from x = +5.5 to
+ *   −24.5 run through each drum's inboard side, 0.6 to 0.8 m past its
+ *   inboard corner: a tank is mounted on the frames it lies across. Its
+ *   caps are clear of the rest, the forward one ending 0.25 m short of the
+ *   frame at +11.5 and the after one 1.25 m ahead of the frame at −30.5.
+ *   The script refuses a tank that reaches the flank and a cap within
+ *   0.2 m of a frame.
  * - **The stern** (`sternFins`, `shroudedScrew` with no shroud): four grey
  *   fins 0.5 m thick and 5.5 m long from x = −41.5 to −36, their roots in
  *   the cone. The rudders reach from 1.6 m to 8.5 m above and below the
  *   axis and the planes to 9 m off the keel. Abaft the cone's face, the
  *   screw: `prop_hub`, 3.5 m long, from the stern to half a metre inside
- *   the cone's face, and three blades through it at x = −43.5, each a
- *   diameter 7 m long, 1.7 m abaft the fins' after edges. No ring.
+ *   the cone's face, and three plates through it at x = −43.5 a sixth of
+ *   a turn apart, each a diameter 7 m long, so the eye counts six blades,
+ *   1.7 m abaft the fins' after edges. No ring.
  * - **The patchwork**: on each flank of the caisson two plates beside each
  *   other under the bolt rank, older and newer, no two alike port and
  *   starboard, over a strake of older plate 22.8 m long; a newer patch on
@@ -186,10 +200,13 @@
  * - `bow_lamp`, the navigation mark the band table's floor row licenses at
  *   every band: 3.75 m².
  *
- * 139.3 m² facing up, no lamp hidden and none floating, and every edge of
- * every mirrored lamp on a quarter metre, so the bake's 4 px a metre
- * samples the two sides alike. The bake read raw E 88.92 and calibrated it
- * to 43.55 against a target of 43.51, a gain of ×0.488. There is no second
+ * 139.3 m² facing up, no lamp hidden and none floating. The flood strips,
+ * the housings and the sail ports have every plan edge on a quarter metre,
+ * a pixel edge of the bake's 4 px a metre, and the flange's strips their
+ * edges across the beam. The louvre blades do not, at z 5.06 to 5.94 on
+ * the lowest and 0.4 m inboard for each blade above it, nor the stacks'
+ * six-sided throats. The bake read raw E 88.92 and calibrated it to 43.55
+ * against a target of 43.51, a gain of ×0.488. There is no second
  * band to scale to: 64 idle and 64 cruise is one state, so `applyLiveGlow`
  * leaves these lamps where they are at rest and under way alike. The +25
  * of a launch still scales them.
@@ -223,9 +240,11 @@
  *   The old file's plough plate does: `plough_plate`, the name kept. The
  *   block's "a stem plate down its middle" is this.
  * - **The flange is the shoulder, and a frame is the collar.** One oxide
- *   plate across the after face, as the old file had it, with the hull
- *   through it and the first ring frame against its after face. No stays:
- *   the block puts nothing but frames outboard on the shank.
+ *   plate across the after end, as the old file had it, with the hull
+ *   through it and the first ring frame let a tenth of a metre into its
+ *   after face. The box ends 0.2 m inside the plate, so the shoulder's
+ *   face is one plate in one finish. No stays: the block puts nothing but
+ *   frames outboard on the shank.
  * - **The frames are 6 m apart**, every second station of the caisson's
  *   3 m bolt rank, so the rank that is bolts forward is frames aft.
  * - **The plant is the Derrick's casing with a hood a side**
@@ -241,9 +260,13 @@
  * - **The stacks stand on the casing's forward end**, abreast, and the
  *   sail abaft the casing, as the old file's citadel stood abaft its
  *   plant.
- * - **The screw is 7 m across on three blades**, wider than the cone's
- *   face and turning clear abaft the fins: "a slower drive" drawn as a
- *   bigger screw. Its hub bears on the cone; nothing else carries it.
+ * - **The screw is 7 m across**, its six blades three plates through the
+ *   hub, wider than the cone's face and turning clear abaft the fins: "a
+ *   slower drive" drawn as a bigger screw. Its hub bears on the cone;
+ *   nothing else carries it.
+ * - **The tanks hang on the frames.** Six frames run through each drum; a
+ *   frame cut away under a tank would be a shape the block does not ask
+ *   for, and the #2030 review read the six as the tank's mount.
  * - **The planes reach 2 m outboard of the flank**, as the owner's mock
  *   drew them, so they show from above; they are inside the caisson's
  *   beam and do not widen the plan's rectangle.
@@ -349,18 +372,23 @@ const TAPER = FACE - 4;
 const RIM = 0.6;
 const TOP = 4.5;
 const SKIRT = -4.5;
-const FLANGE = { t: 1.2, proud: 0.25 };
+// The flange's after face is the shoulder, and the box's own after face is
+// `FLANGE.back` inside it: flush, the two faces were one plane in two
+// finishes, 179 m² of it, and which showed was the camera's choice (#2030
+// review).
+const FLANGE = { t: 1.2, proud: 0.25, back: 0.2 };
 const OLDER = TOP + 0.5;
 const NEWER = OLDER + 0.4;
 const FLANK = [
   [FACE, NOSE], [TAPER, WIDE], [SHOULDER, WIDE],
   [SHOULDER, -WIDE], [TAPER, -WIDE], [FACE, -NOSE],
 ];
+const SLAB = FLANK.map(([x, z]) => [Math.max(x, SHOULDER + FLANGE.back), z]);
 const COURSE = { inset: 0.4, newer: { x: [SHOULDER + 1.8, 33], half: 8.25 } };
 const older = bathyarch.insetPlan(FLANK, RIM + COURSE.inset).map(([x, z]) => [Math.max(x, SHOULDER + FLANGE.t), z]);
 const BAND = { x: 42.3, size: [1.2, 0.5, 12] };
 const jacket = bathyarch.caissonBox(root, { black, grey, rust, amber }, {
-  slab: { flank: FLANK, depth: TOP - SKIRT - 2 * RIM, bevel: RIM, y: (TOP + SKIRT) / 2 },
+  slab: { flank: SLAB, depth: TOP - SKIRT - 2 * RIM, bevel: RIM, y: (TOP + SKIRT) / 2 },
   courses: [
     { outline: older, depth: OLDER - TOP, y: (OLDER + TOP) / 2, mat: 'rust' },
     {
@@ -399,6 +427,15 @@ const runEnd = (outline) => {
   const half = Math.max(...outline.map(([, z]) => z));
   return Math.max(...outline.filter(([, z]) => Math.abs(z - half) < 1e-9).map(([x]) => x));
 };
+// The shoulder, read off the built parts: the flange's after face a tenth
+// of a metre or more abaft the box's, and the collar's forward face between
+// the two and on neither, so no two of the three are one plane.
+const ends = (name) => new THREE.Box3().setFromObject(root.getObjectByName(name));
+const AFT = { flange: ends('caisson_shoulder').min.x, box: ends('caisson').min.x, collar: ends('pressure_hull_frame_0').max.x };
+if (AFT.box - AFT.flange < 0.1)
+  throw new Error(`caisson: the flange's after face stands ${AFT.box - AFT.flange} m abaft the box's, and flush is one plane in two finishes`);
+if (AFT.collar - AFT.flange < 0.05 || AFT.box - AFT.collar < 0.05)
+  throw new Error("caisson: the collar's forward face is not between the flange's after face and the box's");
 // The law's 4 m, off the frames that stand bare abaft the shoulder (#2101).
 const CLEAR = WIDE - (R + FRAME.proud);
 if (CLEAR < 4) throw new Error(`caisson: the caisson's flank stands ${CLEAR} m clear of the frames`);
@@ -427,7 +464,7 @@ bathyarch.bowTubes(root, { black, grey, rust }, {
 
 // "On the crown abaft the shoulder the plant": a casing 6 m across, its
 // foot let into the shell, under a roof half a metre proud; a raked hood a
-// side from under the eave down to the hull's shoulder, eight blades
+// side from under the eave down to the hull's shoulder, six blades
 // stepped down it with no shutters; and the two stacks abreast on the
 // roof's forward end.
 const PLANT = { x: 0, length: 22, beam: 6, height: 3.7, foot: 5.8 };
@@ -470,7 +507,7 @@ bothSides((side, sgn) => {
 // "A short sail abaft the casing with a plane a side": one plate on edge on
 // the crown, its fore corners chamfered, its cap flush with its walls so
 // the ports boxed out of them show their tops; a dogged hatch on the cap
-// and a hazard band across both walls.
+// and the asset number in hazard paint across both walls.
 const SAIL = { x: [-23, -14], width: 3.5, height: 5, chamfer: 1.1 };
 const sailTop = bathyarch.sail(root, { wall: grey, cap: black, plane: grey }, {
   x: SAIL.x,
@@ -484,13 +521,17 @@ const sailTop = bathyarch.sail(root, { wall: grey, cap: black, plane: grey }, {
 bathyarch.deckHatches(root, { hatch: rust, wheel: grey }, {
   on: 'sail_cap', r: 0.9, h: 0.35, wheel: { R: 0.5, t: 0.1 }, hatches: [['crew_hatch', [-20.5, 0]]], cut,
 });
-add(root, 'stencil_sail', box(1.6, 0.7, SAIL.width + 0.1), amber, [-18.8, CROWN + 3.5, 0]);
+// The asset number: paint across both walls at the sail's after end, abaft
+// the planes and under the port rank. Between the two ports and at their
+// height it read as a third port (#2030 review).
+const STENCIL = { x: -21.9, y: CROWN + 1.8, size: [1.6, 0.7] };
+add(root, 'stencil_sail', box(STENCIL.size[0], STENCIL.size[1], SAIL.width + 0.1), amber, [STENCIL.x, STENCIL.y, 0]);
 
 // "Ballast tanks under the turn of the hull inside its plan": one a side,
 // seated on the bilge plate half a metre into the shell, capped in older
 // plate. The seed is 145° round from the crown, on the plate under the
 // bilge's corner.
-const TANK = { r: 1.5, x: -9, length: 36 };
+const TANK = { r: 1.5, x: -9, length: 36, cap: { length: 2, tip: 0.55, sink: 0.1 } };
 const bilge = (sgn) => [9 * Math.cos((145 * Math.PI) / 180), sgn * 9 * Math.sin((145 * Math.PI) / 180)];
 bathyarch.keelTanks(root, { grey, rust }, {
   on: 'pressure_hull',
@@ -499,18 +540,29 @@ bathyarch.keelTanks(root, { grey, rust }, {
     ['p', TANK.x, TANK.length, bilge(-1)],
   ],
   r: TANK.r,
-  cap: { length: 2.4, tip: 0.55, sink: 0.1 },
+  cap: TANK.cap,
   sink: 0.5,
   cut,
 });
+// A tank is carried by the frames its drum lies across, each let into it; a
+// cap is clear of the frames ahead of and abaft it. A cap's tip inside a
+// frame's 0.7 m, a hand off its rim, is neither a mount nor clear water
+// (#2030 review).
+for (const name of ['ballast_cap_sf', 'ballast_cap_sa', 'ballast_cap_pf', 'ballast_cap_pa']) {
+  const { min, max } = ends(name);
+  for (const x of FRAME.x)
+    if (min.x < x + FRAME.w / 2 + 0.2 && max.x > x - FRAME.w / 2 - 0.2)
+      throw new Error(`caisson: ${name} ends within 0.2 m of the frame at x ${x}`);
+}
 for (const name of ['ballast_s', 'ballast_p'])
   if (Math.abs(root.getObjectByName(name).position.z) + TANK.r >= R)
     throw new Error(`caisson: ${name} reaches the flank, and a tank is inside the plan`);
 
 // The stern: four fins with their roots in the cone, and abaft the cone's
-// face one open screw, the slower drive: three blades 7 m across through a
-// hub that runs half a metre into the cone and ends at the stern. No ring
-// round the blades, and nothing abaft the hub.
+// face one open screw, the slower drive: three plates 7 m long through a
+// hub that runs half a metre into the cone and ends at the stern, which
+// the eye counts as six blades. No ring round them, and nothing abaft the
+// hub.
 const TAIL = HULL.from - CONE.length;
 const FIN = { x: [TAIL + 0.5, -36], inner: 1.6 };
 const SCREW = { x: -43.5, blade: [0.6, 7, 0.35], hub: [STERN, TAIL + 0.5] };
@@ -528,8 +580,8 @@ bathyarch.shroudedScrew(root, { hub: black, blade: black }, {
 // a lit strip a side on the older course, a quarter of a metre outboard of
 // the newer; four lamp housings a side outboard of it, let 0.1 m into the
 // course; and a strip on each wing of the flange's crown, outboard of the
-// hull. Every edge is on a quarter metre, so the bake samples the two
-// sides alike.
+// hull. The strips' and the housings' plan edges are on a quarter metre,
+// a pixel edge of the bake, and the flange's strips' edges across the beam.
 const STRIP = { x: [17, 34], z: [8.5, 9.25] };
 const HOUSING = { x: 19, pitch: 4.5, count: 4, size: [1.5, 1, 0.75], z: 9.875 };
 const WING = { z: [5.75, 11.25], l: 0.5 };
@@ -556,6 +608,8 @@ const PORTS = { x: [-21, -16.75], size: [1.5, 1.0], land: 0.2 };
 for (const x of PORTS.x)
   if (x - PORTS.size[0] / 2 < SAIL.x[0] + PORTS.land || x + PORTS.size[0] / 2 > SAIL.x[1] - SAIL.chamfer - PORTS.land)
     throw new Error("caisson: a sail port runs past the wall's straight run");
+if (STENCIL.y + STENCIL.size[1] / 2 >= sailTop - 0.4 - 0.85 - PORTS.size[1] / 2)
+  throw new Error("caisson: the sail's stencil stands in the port rank");
 bathyarch.beamPlates(root, { lampM }, {
   on: 'sail',
   t: 0.5,
