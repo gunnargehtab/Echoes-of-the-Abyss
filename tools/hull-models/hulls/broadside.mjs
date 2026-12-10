@@ -1,153 +1,10 @@
-/**
- * The Broadside — the Consortium's ordnance hull, 120 m (docs/units.md, "The
- * ordnance hulls"; #785, off #540 Phase 4).
- *
- * "The alpha strike, 120 m — four tubes and a magazine of four, and no gun at
- * all: twelve seconds of ordnance, then ninety of sailing home empty (SIG 42
- * idle, 58 cruise, +25 at each of the four launches; no gun; 700 hull;
- * 40 m/s). A long riveted box hull, narrower than the Freighter's slab,
- * carrying its four tubes outside the hull as four casings, two a side in
- * tandem along each flank: each a banded pressure cylinder toed a few
- * degrees outboard so the aft tube fires clear of the forward casing's tail,
- * a hinged muzzle door on its forward face, a dogged breech door at its
- * tail, so the plan is a box with two teeth a side and the teeth are the
- * count. A chamfered ram bow, a square stern with two prop tunnels, a low
- * bridge citadel aft, ballast blisters under the casings, plate patchworked
- * older-under-newer. Between the casings the deck is bare plate — no turret,
- * no crane, no mount: the hull is a box four tubes are bolted to, and once
- * the four doors have opened there is nothing on it that points at anything.
- * Sustained amber glow from the bridge ports, the hoop lamps at each breech
- * door and the stern vents; each muzzle door floods for the instant of a
- * launch, four times in twelve seconds, and is dark again after."
- * (docs/asset-prompts-3d.md, UNIT — Broadside)
- *
- * Built to that block and not ported from a binary, like the Freighter and
- * the Beacon before it (docs/models-plan.md §3.1), so every number here is a
- * decision and this header says which ones the block did not make. Built
- * loaded (§3.5): every door shut, every breech dogged. Metre-true at 120
- * with no root scale: the ram teeth are the bow at x 60 and the transom's
- * vents and the prop hubs are the stern at −60; port is −z (#642).
- *
- * The body is the Tender's `boxHull` at a warship's proportion: a 10 m box
- * 31.2 m across its parallel flanks — 0.26 of the length, far slimmer than
- * the Freighter — with a 7 m chamfer to a 15 m bow face, a square stern
- * notched twice for the tunnels, and the deck plate a metre and a half
- * inside its rim. Square-edged, as the Freighter is: a box,
- * not a casting. The ram is the Bulwark's `ramBow` at this scale — a
- * chamfered plough plate at mid-depth whose bevelled rim runs just proud of
- * the box's bow chamfer, five teeth across its tip and the hazard band on
- * its back — so the bow is one casting and the teeth are its point.
- *
- * The casings are the count, and `tubeCasings` was written for this hull in
- * `factions/bathyarch.mjs`: four 34 m drums 6 m across, three bands each,
- * doored both ends, two a side with the forward pair's breeches at x 12 and
- * the after pair's at −30, so 8 m of bare flank lie between a muzzle door
- * and the breech ahead of it. The toe is 7°, and it is arithmetic rather
- * than taste: the aft tube's path runs parallel to the forward casing's
- * axis 5.1 m outboard of it (42 m · sin 7°); the widest thing at that
- * casing's tail is its hoop lamp at r 3.45, so the aft torpedo, 0.8 m
- * across, passes it with 1.3 m to spare — a few degrees, and the fewest
- * that clear with a margin worth having on a tube that launches (6° clears
- * by half a metre; 5° does not). Each casing's
- * inboard face lies 0.5 m off the flank at its breech and 4.6 m off at its
- * muzzle, its axis 1 m above the waterline and its crown a metre under the
- * deck; the muzzle flanges reach z ±26.4, a 0.44 beam, on a 0.26 box.
- *
- * What the script decided that the block did not say:
- *
- * - **The hoop lamps are the chart's light, and they are wide.** The block
- *   lights three things at rest and two of them — the bridge ports and the
- *   stern vents — are vertical faces. The chart bakes straight down
- *   (docs/models-plan.md §3.2 rule 5), so the one named light with plan area
- *   is the hoop at each breech door, and it is built as the Beacon's
- *   `hoop_lamp`: a raised band round the casing just ahead of the tail
- *   flange, 1.6 m wide and 0.45 m proud, in `amber_vent` — the amber banked
- *   down, the navy's machinery light — so its whole 6.9 m width faces up.
- *   Four of them are 42 m² and two thirds of the resting light; a 0.6 m
- *   hoop like the Beacon's is a pixel wide at the maps' 2 px/m and loses a
- *   third of itself to coverage.
- * - **The stern vents stand proud of the transom.** "The stern vents" on the
- *   Tender and the Bulwark sit under the deck edge, where the bake cannot
- *   see them and the kit's audit warns. Here the two vents are lit
- *   boxes 1.2 m proud of the transom on the centre block between the
- *   tunnels, so the conn view reads their after faces and the chart their
- *   tops — the Freighter's "ports proud of their faces" applied to a vent.
- * - **The bridge ports are the citadel's ports.** Three a flank and four
- *   across the bridge face, as the Freighter counts its castle ports under
- *   "the bridge ports": the same citadel's ports, and the block's phrase
- *   covers them. All eleven are boxes proud of their faces in `amber_lamp`,
- *   the navigation fixture, so their tops show from above.
- * - **A bow lamp.** A navigation mark, licensed at every band by the glow
- *   table's floor row, and the one forward light on a hull whose lamps
- *   otherwise all sit aft of amidships — the Freighter's reason exactly.
- * - **No stacks.** The Freighter gave its castle two because the block
- *   named an exhaust nowhere; this block names the stern vents, and a low
- *   citadel with a stack on it is not low.
- * - **A crew hatch on the foredeck.** The block gives no way into the hull;
- *   a dogged hatch ahead of the casings, to port of the stencil, in the
- *   Beacon's `doggedHatch`. Forward of the muzzle doors, so the deck between
- *   the casings stays bare plate as the block insists.
- * - **The tunnels are notched into the stern.** The Tender's idiom, one
- *   notch a tunnel: 8 m notches in the box's stern at z ±9 with a shroud
- *   lying in each and the hub standing to −60, so the tunnels are *in* the
- *   square stern rather than under it, and the transom's quarters keep the
- *   outline's square corners.
- * - **The doors.** The block hinges the muzzle door and dogs the breech
- *   door and places neither hinge nor dog: the muzzle door's knuckle stands
- *   up its outboard edge, so the door swings out and clear of the hull; the
- *   breech door carries one dogging wheel on a hub, facing aft. Both doors
- *   are cladding — the muzzle flood is the launch transient (§3.2 rule 3)
- *   and nothing on this hull is a lamp only in a later band, so no part
- *   wears an unlit lamp finish.
- * - **The blisters run the casings' length.** One a side, 78 m between its
- *   caps, low on the flank under the box's lower edge with its outboard
- *   face 1.4 m proud of the flank: under both casings, and under nothing
- *   else.
- * - **Three patches and a stencil.** The navy's patchwork (Block 2): older
- *   plate on the deck to starboard abeam the forward casings — a flush
- *   patch is still bare plate, and nothing on it points at anything — and
- *   newer on the citadel's starboard flank and on the bare port flank
- *   between the casings; the asset number on the foredeck.
- *
- * The resting light, as the export's audit counts it from above: the four
- * hoop lamps at 10.5–10.6 m² each, the two vents at 4.4 and 4.7 m², the six
- * citadel ports at 0.5–1.0 m² and four bridge ports at 1.0–1.1 m² (the
- * starboard ports are a cell narrower than the port ones, a raster
- * alignment and not the model's), and the bow lamp at 3.0 m² — seventeen
- * lit parts, 63.2 m² facing up on a 4,689 m² plan, no part hidden. The
- * intake bake at 120 m reads raw E 10.32 against the target E(42) = 9.04
- * and dims by ×0.876 — inside the ×1/64 .. ×64 window and nearer unity than
- * the Freighter's gain or the Beacon's, so the conn view's lamps,
- * which take the model's own intensity and never the bake's gain
- * (rosterModels.ts), sit at the band the chart shows. 177 parts, 5,260
- * triangles, six materials; the file spans x −60 .. 60 and z −26.4 .. 26.4
- * to the centimetre, so the bake neither rescales nor rotates.
- *
- * Every part comes from `factions/bathyarch.mjs`; `tubeCasings` was written
- * for this hull there, beside the Beacon's `transducerDrum`. Coordinate
- * tables below are laid out as tables on purpose; `tools/**\/*.mjs` is
- * outside the repo's Prettier scope (package.json) precisely so they can be.
- *
- * FACETS (#919). The Klaxon's rule is one facet edge of 2.5 m (docs/asset-prompts-3d.md Block 2c; bathyarch.mjs `cut`),
- * and the pass re-cut what was off it: the casings, their bands, flanges
- * and hoop lamps eight at 3–3.45 m, where `tubeCasings` drew sixteen; the
- * breech and muzzle doors six at 2.75 m; the hubs, hinges and hatch six and
- * the wheels six on a ring of six, where they were eight and six by twelve;
- * the ballast blisters and caps six at 2.6 m and the prop shrouds eight at
- * 3.4 m, where both were twelve; the prop hubs six. 177 parts and 5,260
- * triangles become 177 and 3,420.
- */
-import { THREE, bothSides, exportGlb } from '../kit.mjs';
+import { THREE, add, bothSides, box, exportGlb, metreTrue } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
 
-/** The design length (HULL_LENGTH_M, silhouettes.ts). Drawn at it: ram teeth at +60, vents and prop hubs at −60. */
+/** The design length (UNIT_STATS.hullLengthM). Drawn at it: the bow band's face at +60, the pressure hull's stern face at −60. */
 const L = 120;
 const BOW = L / 2;
 const STERN = -L / 2;
-
-/** The box's half-beam, and the transom 1.2 m inside the stern so the vents can stand proud of it to −60. */
-const HALF = 15.6;
-const TRANSOM = STERN + 1.2;
 
 const black = bathyarch.ink.hullBlack();
 const grey = bathyarch.ink.ironGrey();
@@ -155,132 +12,284 @@ const rust = bathyarch.ink.oxideRust();
 const amber = bathyarch.ink.hazardAmber();
 const lampM = bathyarch.ink.amberLamp();
 const vent = bathyarch.ink.amberVent();
+const cut = bathyarch.cut();
 
 const root = new THREE.Group();
 root.name = 'consortium_broadside';
 
-// The box: a plan in absolute metres, bow first down the starboard side and
-// back up the port, 10 m deep and centred on the waterline. Flanks parallel
-// at ±15.6 from x 49 to the transom, a 7 m chamfer to the 15 m bow face,
-// and the two tunnel notches cut 4 m into the stern at z ±9 between the
-// quarters and the centre block. The deck plate lies on it a metre and a
-// half inside the rim, notched with it, and a rubbing strake runs each
-// flank along the box's lower edge.
-bathyarch.boxHull(root, { black, grey, rust }, {
-  hull: {
-    outline: [
-      [56, 7.5], [49, HALF], [TRANSOM, HALF], [TRANSOM, 13], [-54.8, 13], [-54.8, 5], [TRANSOM, 5],
-      [TRANSOM, -5], [-54.8, -5], [-54.8, -13], [TRANSOM, -13], [TRANSOM, -HALF], [49, -HALF], [56, -7.5],
-    ],
-    depth: 10, y: 0,
+// THE CASINGS' STATIONS, which the frames are set out from: each casing's
+// drum begins at its breech station and is carried on two saddles, and a
+// saddle foots on a frame, so between saddles the water is measured off
+// bare flank.
+const TOE = (7 * Math.PI) / 180;
+const CASING = { r: 3, length: 34, gap: 0.5, breech: [12, -30] };
+const SADDLE = { at: [[3, 5], [20, 5]], h: 4, dy: -0.4, sink: 0.4 };
+const SADDLE_X = CASING.breech.flatMap((b) => SADDLE.at.map(([u, len]) => b + u + len / 2)).sort((a, b) => a - b);
+
+// One box pressure hull, a slab: 32 m in beam and 14 m deep, its four
+// chines chamfered. The forward 12 m, a tenth of the length, is drawn in to
+// a blunt bow face 12 m wide under the bow plate; the after 5 m to a stern
+// face 26 m wide. Each end keeps the section's own aspect, so every facet
+// of it is flat (the Tender's reason). Five frames in older plate: one
+// under each pair of saddles and one at the after end of the parallel body.
+const HALF = [16, 7];
+const ASPECT = HALF[1] / HALF[0];
+const PLATE = 0.4;
+// The bow plate stops BAND short of the bow, so the hazard band stands
+// proud of it (the Freighter's reason, `bowPlate`).
+const BAND = 0.1;
+const FACE = BOW - PLATE;
+const HEAD = { length: 12, half: [6, 6 * ASPECT] };
+const TAIL = { length: 5, half: [13, 13 * ASPECT] };
+const HULL = { x: [STERN + TAIL.length, FACE - HEAD.length] };
+const FRAME = { x: [-53.5, ...SADDLE_X], w: 0.9, proud: 0.3 };
+const hull = bathyarch.chinedHull(root, { hull: black, end: rust, frame: rust }, {
+  x: HULL.x,
+  half: HALF,
+  bow: HEAD,
+  stern: TAIL,
+  frames: FRAME,
+});
+const CROWN = hull.crown;
+const FLANK = hull.half;
+const RING = FLANK + FRAME.proud;
+/** The crown's flat, half its width, at a station: the parallel body's, drawn in with each end. */
+const flatAt = (x) =>
+  hull.flat *
+  (x > HULL.x[1]
+    ? 1 + ((HEAD.half[0] / FLANK - 1) * (x - HULL.x[1])) / HEAD.length
+    : x < HULL.x[0]
+      ? 1 + ((TAIL.half[0] / FLANK - 1) * (HULL.x[0] - x)) / TAIL.length
+      : 1);
+/** The keel's flat under the stern: it rises with the taper. */
+const keelAt = (x) => -(x < HULL.x[0] ? HALF[1] + ((TAIL.half[1] - HALF[1]) * (HULL.x[0] - x)) / TAIL.length : HALF[1]);
+const clearOfFrames = (x0, x1, by = 0.2) => !FRAME.x.some((f) => x1 > f - FRAME.w / 2 - by && x0 < f + FRAME.w / 2 + by);
+
+// "A bow plate and a hazard band standing proud across it": the plate on
+// the bow's face inside its edges, the band across the plate with its ends
+// on the face past the plate's, its own face the bow at +60.
+bathyarch.bowPlate(root, { grey, amber }, {
+  plate: { at: [FACE + (PLATE - BAND - 0.2) / 2, 0, 0], size: [PLATE - BAND + 0.2, 4.2, 10.4] },
+  band: { at: [BOW - 0.25, 0.9, 0], size: [0.5, 1.0, 11.2] },
+});
+
+// THE CASINGS (the header): four tubes outside the pressure hull, two a
+// side in tandem, each toed 7° outboard and carried on two saddles with
+// water under the rest of it. The law's 4 m is measured off the frames.
+const HOOP = { t: 1.5, r: 3.35, width: 1.6 };
+const BANDS = { r: 3.25, width: 1.2, t: [...SADDLE.at.map(([u, len]) => (u + len / 2) / Math.cos(TOE)), 14.1, 29.3].sort((a, b) => a - b) };
+const TAIL_END = { flange: { r: 3.2, width: 0.8, proud: 0.1 }, door: { r: 2.75, h: 0.5 }, hub: { r: 0.25, length: 0.9, sink: 0.2 }, wheel: { R: 0.9, t: 0.14, stand: 0.6 } };
+const MUZZLE = { flange: { r: 3.2, width: 0.8, proud: 0.1 }, door: { r: 2.75, h: 0.5 }, hinge: { r: 0.35, h: 4.2, inset: 2.5 } };
+// The toe is arithmetic: the after tube's path runs parallel to the
+// forward casing's axis, the two breeches' spacing times sin(toe) outboard
+// of it, and has to pass the widest thing at that casing's tail, its hoop,
+// by a torpedo's half-width and a metre to spare.
+const TORPEDO = 0.8;
+const PASS = (CASING.breech[0] - CASING.breech[1]) * Math.sin(TOE) - HOOP.r - TORPEDO / 2;
+if (PASS < 1) throw new Error(`broadside: the after tube's path clears the forward casing's hoop by ${PASS} m, under 1`);
+if (SADDLE_X.some((x) => !FRAME.x.includes(x))) throw new Error('broadside: a saddle foots on no frame');
+if (SADDLE.dy + SADDLE.h / 2 > hull.sheer || SADDLE.dy - SADDLE.h / 2 < -hull.sheer) throw new Error('broadside: a saddle does not land on the vertical flank');
+if (CASING.r > hull.sheer) throw new Error("broadside: a casing stands taller than the flank's vertical face");
+const casings = bathyarch.tubeCasings(root, { black, grey, rust, lampM: vent }, {
+  r: CASING.r, y: 0, flank: FLANK, beside: RING, gap: CASING.gap, toe: TOE,
+  casings: CASING.breech.map((breech, i) => ({ tag: `${i}`, breech, length: CASING.length })),
+  bands: BANDS,
+  tail: TAIL_END,
+  hoopLamp: HOOP,
+  muzzle: MUZZLE,
+  saddles: SADDLE,
+  cut,
+});
+// What a casing covers along the keel, breech fittings to muzzle door, and
+// where the water under it is open: ahead of the after saddle's after end.
+const SPAN = CASING.breech.map((b, i) => [b - 2, casings.at(`${i}`, CASING.length + MUZZLE.flange.proud + MUZZLE.door.h, -MUZZLE.door.r)[0]]);
+const abreast = (x0, x1) => SPAN.some(([a, f]) => x1 > a && x0 < f);
+// No frame lies abreast a breech, where the hoop stands 0.27 m off bare
+// flank: a ring 0.3 m proud there would graze it.
+if (CASING.breech.some((b) => !clearOfFrames(b - 2, b + HOOP.t + HOOP.width / 2 + 1, 0))) throw new Error("broadside: a frame lies abreast a casing's breech");
+
+// "Ballast tanks inside the plan": a drum a side on the lower shoulder,
+// outboard of the skeg and inside the flank, so neither shows from above
+// and nothing of them lies in the water under a casing.
+const TANK = { x: -5, length: 66, r: 2.2, cap: 2.5 };
+bathyarch.keelTanks(root, { grey, rust }, {
+  on: 'pressure_hull',
+  r: TANK.r,
+  sink: 0.6,
+  cap: { length: TANK.cap, tip: 0.6, sink: 0.3 },
+  tanks: [
+    ['s', TANK.x, TANK.length, [-6.5, 12.5]],
+    ['p', TANK.x, TANK.length, [-6.5, -12.5]],
+  ],
+  cut,
+});
+// A cap ends in clear water, not against a frame: the drums run through
+// three frames, which are mounts, and each end stands off the next one.
+for (const end of [TANK.x - TANK.length / 2 - TANK.cap, TANK.x + TANK.length / 2 + TANK.cap])
+  if (!clearOfFrames(end - 0.1, end + 0.1)) throw new Error(`broadside: a ballast cap ends at ${end}, on a frame`);
+
+// "Two shrouded screws abreast under the stern abaft a skeg, a rudder abaft
+// each, inside the hull's length": the block hangs from the keel flat under
+// the parallel body's after end, the hubs run into its after face, and each
+// ring hangs from the flat, its crown let into the plate; the builder
+// refuses one that is not. The rudders end a metre inside the stern's face.
+const SCREW = { x: -52.1, z: 4, R: 2.6, tube: 0.35 };
+const RUDDER = { x: [STERN + 1, -54.7] };
+bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, rudder: grey }, {
+  block: { x: [-50.5, -38.5], half: 5.4, y: [-CROWN - 5.5, -CROWN + 0.5] },
+  screws: {
+    x: SCREW.x,
+    y: -CROWN + 0.05 - SCREW.R - SCREW.tube,
+    z: [-SCREW.z, SCREW.z],
+    under: { y: -CROWN, half: hull.flat, x: HULL.x },
+    shroud: { R: SCREW.R, tube: SCREW.tube },
+    hub: { x: [-53.7, -49.5], r: [0.5, 1.1] },
+    blades: { x: SCREW.x - 0.2, count: 3, size: [0.5, 5.2, 0.3] },
   },
-  deck: {
-    outline: [
-      [54.6, 6.4], [48.2, 14.1], [-57.3, 14.1], [-57.3, 12.5], [-54.3, 12.5], [-54.3, 5.5], [-57.3, 5.5],
-      [-57.3, -5.5], [-54.3, -5.5], [-54.3, -12.5], [-57.3, -12.5], [-57.3, -14.1], [48.2, -14.1], [54.6, -6.4],
-    ],
-    depth: 0.6, y: 5.3,
-  },
-  strakes: { x: -5, y: -4.4, z: HALF, size: [104, 0.6, 1.0] },
+  rudders: { x: RUDDER.x, y: [-CROWN - 5.3, keelAt(RUDDER.x[0]) + 0.2], z: [-SCREW.z, SCREW.z], t: 0.5 },
+  cut,
 });
 
-// The Bulwark's flank plate in the Derrick's gauge, 1.2 m: one plate a side
-// under the forward casing in newer grey, one aft under the citadel in older
-// rust riding higher, and the seam of older plate along the flank under the
-// deck edge, inboard of the casings' crowns.
-bathyarch.flankPlates(root, { grey, rust }, {
-  z: HALF, plateT: 1.2,
-  plates: [[29, 28, 2.6, -3.4, false], [-45, 12, 3.2, 0.4, true]],
-  seamLength: 96, seam: { y: 4.4, h: 0.5, t: 1.0, z: HALF },
+// "On the crown a short sail aft with a plane a side": between the stern
+// and the after casings' breeches, its cap flush with its walls so the
+// ports' tops show, and the asset number across both walls abaft the
+// planes, 0.05 m proud of each.
+const SAIL = { x: [-47, -36], width: 5, height: 8 };
+const SAIL_CHAMFER = 1.5;
+const SAIL_CAP = 0.5;
+const SAIL_TOP = bathyarch.sail(root, { wall: grey, cap: black, plane: grey }, {
+  ...SAIL,
+  foot: CROWN - 0.2,
+  chamfer: SAIL_CHAMFER,
+  cap: { t: SAIL_CAP, over: 0 },
+  planes: { x: -41, y: CROWN + 4.6, size: [3.4, 0.4, 3] },
 });
+const STENCIL = { x: -45.2, length: 2.2 };
+if (STENCIL.x - STENCIL.length / 2 < SAIL.x[0] + 0.2 || STENCIL.x + STENCIL.length / 2 > SAIL.x[1] - SAIL_CHAMFER - 0.2)
+  throw new Error("broadside: the sail's stencil runs past the wall's straight run");
+add(root, 'stencil_sail', box(STENCIL.length, 0.7, SAIL.width + 0.1), amber, [STENCIL.x, CROWN + 2.4, 0]);
 
-// Ballast blisters low on both flanks under the casings, capped fore and aft.
-bathyarch.ballastBlisters(root, { grey, rust }, {
-  x: 0, y: -4.8, z: 14.4, r: 2.6, length: 78,
-  caps: { length: 3, fore: 40.5, aft: -40.5, tipR: 1.5 },
-});
-
-// The 8.1 m shroud bears on both walls of the 8 m notch. The hub runs
-// from the stern at −60 to −54.5, 0.3 m into the notch's forward wall.
-bothSides((side, sgn) =>
-  bathyarch.propTunnel(root, { grey, black }, {
-    name: side, at: [-58.6, -1.2, sgn * 9], r: 4.05, length: 2.4,
-    hub: { r: 1, length: 5.5, x: STERN + 2.75 },
-  })
-);
-
-// The ram: the plough is a 9 m wedge plan with a 0.8 m chamfer at mid-depth,
-// its bevelled rim just proud of the box's bow chamfer and its waist at
-// 59.8; the five teeth stand across its tip to x 60 and the band lies on
-// its back ahead of the bow face.
-bathyarch.ramBow(root, { grey, rust, amber }, {
-  plough: { outline: [[59, 5], [50, 14], [50, -14], [59, -5]], depth: 4, bevel: 0.8, y: -0.5 },
-  teeth: { x: 58.25, y: -0.5, z: [-4.4, -2.2, 0, 2.2, 4.4], size: [3.5, 3, 1.6] },
-  band: { at: [57.3, 2.6, 0], size: [1.8, 0.8, 11] },
-});
-
-// The four casings — the header says why 7° and why the hoops are wide.
-// Forward pair breech at x 12, after pair at −30, 34 m each; axis 1 m over
-// the waterline, 0.5 m off the flank at the breech.
-bathyarch.tubeCasings(root, { black, grey, rust, lampM: vent }, {
-  r: 3, y: 1, flank: HALF, gap: 0.5, toe: (7 * Math.PI) / 180,
-  casings: [{ tag: '0', breech: 12, length: 34 }, { tag: '1', breech: -30, length: 34 }],
-  bands: { t: [9, 17.5, 26], r: 3.25, width: 1.2 },
-  tail: {
-    flange: { r: 3.2, width: 0.8 },
-    door: { r: 2.75, h: 0.5 },
-    hub: { r: 0.25, length: 0.9, sink: 0.2 },
-    wheel: { R: 0.9, t: 0.14, stand: 0.6 },
-  },
-  hoopLamp: { t: 1.6, r: 3.45, width: 1.6 },
-  muzzle: {
-    flange: { r: 3.2, width: 0.8 },
-    door: { r: 2.75, h: 0.5 },
-    hinge: { r: 0.35, h: 4.2, inset: 2.5 },
-  },
-  saddles: { t: [6, 27], size: [3, 3.4], dy: 0 },
-});
-
-// The low bridge citadel aft, on the deck between the after casings' tails
-// and the stern notches: the block, the bridge set back on it, the visor
-// across the block's forward face, three ports a flank and four across the
-// bridge face — the resting light the block names first.
-bathyarch.citadel(root, { black, grey, rust, lampM }, {
-  block: { at: [-44, 8.1, 0], size: [16, 5, 18] },
-  top: { at: [-43, 11.85, 0], size: [10, 2.5, 12] },
-  visor: { at: [-35.5, 9.8, 0], size: [1.5, 1.6, 18.4] },
-  ports: { count: 3, x: -49.5, pitch: 4.5, y: 8.3, z: 9.2, size: [2.2, 1.4, 0.5] },
-  bridgePorts: { x: -37.65, y: 12.1, z: [-4.2, -1.4, 1.4, 4.2], size: [0.5, 1.4, 2.2] },
-});
-
-// The stern vents: two lit boxes on the transom's centre block
-// between the tunnels, 1.2 m proud of it, their after faces to −60.
-bathyarch.engineVents(root, vent, { x: -59.4, y: 1, z: [-3.2, 3.2], size: [1.2, 3, 3.6] });
-
-// The crew hatch on the foredeck, to port of the stencil.
-bathyarch.doggedHatch(root, { hatch: rust, wheel: grey }, {
-  name: 'deck_hatch', at: [51.5, 5.85, -5], r: 1.3, h: 0.5, wheel: { R: 0.55, t: 0.1, dy: 0.35 },
-});
-
-// The patchwork: older plate on the deck abeam the forward casings to
-// starboard — flush, so still bare plate — newer on the
-// citadel's starboard flank under its ports — a plate over a lit port is a
-// port the chart loses — and on the bare port flank between the casings.
-bathyarch.repairPatches(root, bathyarch.inFrame, { rust, grey }, {
-  patches: [
-    ['patch_deck', 'rust', [5, 0.3, 4], [30, 5.7, 5]],
-    ['patch_citadel_s', 'grey', [4, 1.2, 0.4], [-47, 6.9, 9.1]],
-    ['patch_flank_p', 'grey', [3.5, 1.6, 0.4], [8, -3, -15.8]],
+// The patchwork, in value. The flanks carry plate only where no casing
+// lies abreast: abaft the after breeches and in the bare run between a
+// muzzle and the breech ahead of it. "Nothing lies in [the water under a
+// casing] but the two saddles", so a plate there is refused.
+const FLANK_PLATES = [
+  ['flank_plate_s0', 'grey', [15, 4.4], [-44.5, 0.3], 1],
+  ['flank_plate_s1', 'rust', [4, 3.6], [7.4, -0.2], 1],
+  ['flank_plate_p0', 'rust', [11, 4], [-47, -0.1], -1],
+  ['flank_plate_p1', 'grey', [7, 4.6], [-36.5, 0.4], -1],
+  ['flank_plate_p2', 'grey', [3.6, 3.2], [7.3, 0.3], -1],
+];
+for (const [name, , [l], [x]] of FLANK_PLATES) {
+  if (abreast(x - l / 2, x + l / 2)) throw new Error(`broadside: ${name} lies abreast a casing`);
+  if (!clearOfFrames(x - l / 2, x + l / 2)) throw new Error(`broadside: ${name} lies on a frame`);
+}
+bathyarch.beamPlates(root, { grey, rust }, { on: 'pressure_hull', t: 0.3, plates: FLANK_PLATES });
+const FLANK_RIVETS = [-50, -46, -42, -38, -34, 5.5, 9].filter((x) => !abreast(x - 0.4, x + 0.4) && clearOfFrames(x - 0.4, x + 0.4));
+bathyarch.beamPlates(root, { grey }, {
+  on: 'pressure_hull',
+  t: 0.3,
+  plates: [
+    ...FLANK_RIVETS.map((x, i) => [`rivet_s${i}`, 'grey', [0.7, 0.7], [x, -2.7], 1]),
+    ...FLANK_RIVETS.map((x, i) => [`rivet_p${i}`, 'grey', [0.7, 0.7], [x, -2.7], -1]),
   ],
 });
 
-// Rivets: twenty a side along the deck plate's edge in grey on the rim,
-// sixteen a side along the strake in black, numbered by their place in the
-// file as the Bulwark's and the Tender's are. Then the stencil and the bow
-// lamp on the foredeck.
-bathyarch.rivetRows(root, grey, { from: -56, to: 47, count: 20, y: 5.15, z: 14.6, size: [0.6, 0.3, 0.6] });
-bathyarch.rivetRows(root, black, { from: -56, to: 46, count: 16, y: -4.4, z: 16.2, size: [0.5, 0.5, 0.35] });
-bathyarch.bowStencil(root, amber, { at: [47, 5.75, 0], size: [6, 0.3, 1.3] });
-bathyarch.bowLamp(root, lampM, { at: [54, 5.85, 0], size: [1.2, 0.8, 3] });
+// On each shoulder four plates, no two alike port and starboard and none
+// across a frame, inboard of a rivet row down its outboard edge.
+const SHOULDER_PLATES = [
+  ['shoulder_plate_s0', 'grey', [12, 4], [-16, 11]],
+  ['shoulder_plate_s1', 'rust', [8, 3.6], [8, 11.4]],
+  ['shoulder_plate_s2', 'grey', [7, 3.4], [40, 10.8]],
+  ['shoulder_plate_s3', 'rust', [9, 3.8], [-44, 11.2]],
+  ['shoulder_plate_p0', 'rust', [10, 4], [-15.5, -11.2]],
+  ['shoulder_plate_p1', 'grey', [9, 3.6], [26, -11]],
+  ['shoulder_plate_p2', 'grey', [8, 3.8], [-33, -11.4]],
+  ['shoulder_plate_p3', 'rust', [6, 3.2], [3, -10.8]],
+];
+for (const [name, , [l], [x]] of SHOULDER_PLATES)
+  if (!clearOfFrames(x - l / 2, x + l / 2)) throw new Error(`broadside: ${name} lies on a frame`);
+bathyarch.deckPlates(root, { grey, rust }, { on: 'pressure_hull', t: 0.3, plates: SHOULDER_PLATES });
+const SHOULDER_RIVETS = Array.from({ length: 25 }, (_, i) => -52 + i * 4).filter((x) => clearOfFrames(x - 0.4, x + 0.4, 0.4));
+bathyarch.deckPlates(root, { grey }, {
+  on: 'pressure_hull',
+  t: 0.3,
+  plates: [
+    ...SHOULDER_RIVETS.map((x, i) => [`rivet_us${i}`, 'grey', [0.8, 0.8], [x, 15.2]]),
+    ...SHOULDER_RIVETS.map((x, i) => [`rivet_up${i}`, 'grey', [0.8, 0.8], [x, -15.2]]),
+  ],
+});
+
+// "A dogged crew hatch forward, and between them plate patchworked
+// older-under-newer and nothing else": on the crown's flat four patches
+// and six seams between the sail and the hatch and abaft the sail, none on
+// a frame and no seam across a patch.
+const CROWN_PATCHES = [
+  ['crown_patch_0', 'grey', [6, 4], [-18, 2.2]],
+  ['crown_patch_1', 'rust', [5, 3.4], [6, -2.4]],
+  ['crown_patch_2', 'grey', [4, 3], [26, 1.8]],
+  ['crown_patch_3', 'rust', [3.6, 2.6], [-31, -2.4]],
+];
+const SEAMS = { x: [-50.5, -33.5, -12.5, 12, 21.5, 44.5], length: 11, w: 0.4 };
+for (const [name, , [l, w], [x, z]] of CROWN_PATCHES) {
+  if (!clearOfFrames(x - l / 2, x + l / 2)) throw new Error(`broadside: ${name} lies on a frame`);
+  if (Math.abs(z) + w / 2 > hull.flat) throw new Error(`broadside: ${name} runs off the crown's flat`);
+  if (SEAMS.x.some((s) => s + SEAMS.w / 2 + 0.2 > x - l / 2 && s - SEAMS.w / 2 - 0.2 < x + l / 2)) throw new Error(`broadside: a seam crosses ${name}`);
+}
+for (const s of SEAMS.x) {
+  if (!clearOfFrames(s - SEAMS.w / 2, s + SEAMS.w / 2)) throw new Error(`broadside: the seam at ${s} lies on a frame`);
+  if (s + SEAMS.w / 2 > SAIL.x[0] - 0.2 && s - SEAMS.w / 2 < SAIL.x[1] + 0.2) throw new Error(`broadside: the seam at ${s} runs under the sail`);
+}
+bathyarch.deckPlates(root, { grey, rust }, { on: 'pressure_hull', t: 0.25, plates: CROWN_PATCHES });
+bathyarch.plateSeams(root, rust, { on: 'pressure_hull', name: 'crown_seam', stations: SEAMS.x, length: SEAMS.length, w: SEAMS.w, h: 0.25 });
+bathyarch.deckHatches(root, { hatch: grey, wheel: rust }, {
+  on: 'pressure_hull',
+  r: 1.1,
+  h: 0.4,
+  wheel: { R: 0.65, t: 0.1 },
+  hatches: [['crew_hatch', [41, -2.6]]],
+  cut,
+});
+
+// "The sail's ports boxed out of its walls": three a side under the cap. A
+// port is boxed out of a wall's straight run, which ends where the fore
+// corners' chamfer begins (the Bulwark's guard, #2030 review).
+const PORT_LAND = 0.2;
+const SAIL_PORTS = [-45.3, -42.25, -39.2];
+const SAIL_PORT = [1.8, 1.1];
+for (const x of SAIL_PORTS)
+  if (x - SAIL_PORT[0] / 2 < SAIL.x[0] + PORT_LAND || x + SAIL_PORT[0] / 2 > SAIL.x[1] - SAIL_CHAMFER - PORT_LAND)
+    throw new Error(`broadside: a sail port at ${x} runs past the wall's straight run`);
+bathyarch.beamPlates(root, { lampM }, {
+  on: 'sail',
+  t: 0.5,
+  plates: [
+    ...SAIL_PORTS.map((x, i) => [`sail_port_s${i}`, 'lampM', SAIL_PORT, [x, SAIL_TOP - SAIL_CAP - 0.9], 1]),
+    ...SAIL_PORTS.map((x, i) => [`sail_port_p${i}`, 'lampM', SAIL_PORT, [x, SAIL_TOP - SAIL_CAP - 0.9], -1]),
+  ],
+});
+
+// "Two raised vent gratings on the stern's lip, and one mark at the bow":
+// the gratings on the stern's crown inside its flat, the lamp on the bow's
+// crown on the keel, each wholly on the facet that carries it.
+const VENT = { size: [2.2, 0.9, 2.4], x: -58.3, z: 2.2 };
+if (VENT.z + VENT.size[2] / 2 > flatAt(VENT.x - VENT.size[0] / 2) || VENT.x - VENT.size[0] / 2 < STERN || VENT.x + VENT.size[0] / 2 > HULL.x[0])
+  throw new Error("broadside: a vent grating overhangs the stern's crown");
+bathyarch.seatedLamps(root, vent, {
+  on: 'pressure_hull_stern',
+  lamps: [
+    ['engine_vent_s', VENT.size, [VENT.x, VENT.z]],
+    ['engine_vent_p', VENT.size, [VENT.x, -VENT.z]],
+  ],
+});
+const BOW_LAMP = { size: [1.2, 0.4, 2.6], x: 55, z: 0 };
+if (BOW_LAMP.size[2] / 2 > flatAt(BOW_LAMP.x + BOW_LAMP.size[0] / 2) || BOW_LAMP.x - BOW_LAMP.size[0] / 2 < HULL.x[1] || BOW_LAMP.x + BOW_LAMP.size[0] / 2 > FACE)
+  throw new Error("broadside: the bow lamp overhangs the bow's crown");
+bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp', BOW_LAMP.size, [BOW_LAMP.x, BOW_LAMP.z]]] });
+
+// Metre-true as drawn: 120 from the stern's face to the bow band's, so the
+// scale this returns is 1 and the root carries nothing.
+const k = metreTrue(root, L, { drawn: L });
+if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_broadside: root scale ${k}, expected 1`);
 
 await exportGlb(root, 'broadside-bathyarch.glb', { trim: bathyarch.TRIM });

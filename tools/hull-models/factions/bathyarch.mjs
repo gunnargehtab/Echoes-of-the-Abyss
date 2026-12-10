@@ -12,9 +12,10 @@
  *   Tender    hull_lower · deck · strake_p/s · ballast_p · ballast_cap_pf/pa
  *             workshop · workshop_roof
  *
- * The Tender's row is the model as it was first approved, and is `boxHull`'s
- * list still; `workshop`, the deckhouse, went when #2030 redrew the Furnace,
- * its last caller. #2030 redrew the hull itself as a submarine
+ * The Tender's row is the model as it was first approved. `boxHull`, which
+ * drew that list, went when #2030 redrew the Broadside, its last caller, and
+ * `workshop`, the deckhouse, when it redrew the Furnace. #2030 redrew the
+ * hull itself as a submarine
  * (`chinedHull`, `casing`, a one-sided `flankSlabs` with `stageWork` on it).
  * The Bulwark's row is its first approved model too: #2030 redrew it as a
  * `chinedHull` under `armourTiers`, between two walls of plate
@@ -206,7 +207,7 @@ export const ink = {
  * over (trim.mjs, #1005): "riveted, over-engineered rectangles ... visibly
  * patchworked repairs, older armour showing through newer plate" (Block 2),
  * said in luminance alone. Strakes of 6 m and plates of 12 m: under the
- * Bulwark's own flank plates (`flankPlates`, 22 m at a 26 m pitch, 7 and
+ * Bulwark's first flank plates (22 m at a 26 m pitch, 7 and
  * 9 m deep), so a hung plate reads as several welded ones rather than one
  * seam per part.
  *
@@ -469,7 +470,10 @@ export function deckPosts(root, mat, { on, posts, r, h, cut: rule = METRE }) {
 /**
  * The spans of a run from `x0` to `x1` once each `[a, b]` of `gaps` is cut
  * out of it, in order along x; a gap off the run or already inside another
- * leaves nothing and an empty span is dropped. Exported for its test.
+ * leaves nothing and an empty span is dropped. Exported for its test, and
+ * called by nothing since #2030: `flankPlates`, which broke a slab hull's
+ * flank seam with it, went when the Broadside, its last caller, was redrawn
+ * with its plates as `beamPlates`.
  */
 export function seamSpans(x0, x1, gaps) {
   const spans = [];
@@ -907,8 +911,9 @@ export function armourTiers(root, mats, { tiers }) {
  * across its face and the hazard band painted behind them (the Bulwark's
  * `ram_plate · ram_tooth_0..4 · bow_band`). Since #2030 the Bulwark's
  * plough is a belt round a pressure hull's bow, carried ahead of the bow's
- * face, and its band lies on the ledge that leaves; the Broadside's is
- * still driven out past a box hull's.
+ * face, and its band lies on the ledge that leaves. The Broadside carried
+ * one past a box hull's bow until #2030 redrew it with a bow plate and no
+ * ram: the plough is the Bulwark's alone.
  */
 export function ramBow(root, { grey, rust, amber }, { plough, teeth, band }) {
   add(root, 'ram_plate', plan(plough.outline, plough.depth, plough.bevel ?? 0), grey, [
@@ -1404,8 +1409,8 @@ export function holdDoors(root, { grey, rust, amber, lampM }, opts) {
  * `hub.x[1]` inside the block, which is what holds the screw; `rudders` hangs
  * a plate abaft the screws at each of its `z`, `rudder_0..n`, from `y[0]` up
  * to `y[1]` inside the hull. Until #2030 the noun was `skeg`, a block on
- * a slab with its screws in tunnels through it (`propTunnel`), and the
- * Freighter was its one caller; these stand in open shrouds, as every hull
+ * a slab with its screws in tunnels through it (`propTunnel`, gone with
+ * the Broadside's redraw), and the Freighter was its one caller; these stand in open shrouds, as every hull
  * redrawn as a submarine carries its screws (#2023).
  *
  * A hub holds a screw and not its ring: the blades' tips are in the ring, so
@@ -1708,23 +1713,25 @@ export function transducerDrum(root, mats, opts) {
 }
 
 /**
- * The tube casings outside the hull — the Broadside's whole argument, "four
- * casings, two a side in tandem along each flank: each a banded pressure
- * cylinder toed a few degrees outboard so the aft tube fires clear of the
- * forward casing's tail, a hinged muzzle door on its forward face, a dogged
- * breech door at its tail, so the plan is a box with two teeth a side and
- * the teeth are the count" (docs/asset-prompts-3d.md, UNIT — Broadside).
+ * The tube casings outside the hull — the Broadside's whole argument, "the
+ * four tubes as four casings, two a side in tandem along each flank: each a
+ * banded pressure cylinder … toed a few degrees outboard so the after tube
+ * fires clear of the forward casing's tail, carried on two saddles off the
+ * flank … a hinged muzzle door on its forward face, a dogged breech door at
+ * its tail with a lit hoop round the casing ahead of it — so the plan is a
+ * slab with two raked teeth a side, and the teeth are the count"
+ * (docs/asset-prompts-3d.md, UNIT — Broadside).
  *
  * A casing is a faceted drum with flat reinforcement bands round it, as
  * the Submersible's first pressure body was, not `bandedTank`'s torus,
  * which is a structure's tank lying where it was dropped — laid along its
- * own toed axis rather than the keel, and doored at both ends. Every part is placed
- * by `t`, metres along that axis from the breech face, so a casing is one
- * number to move and one to lengthen. Starboard casings first, then port,
- * each written whole (`casing_s0 · casing_band_s0_0..n · tail_flange_s0 ·
- * breech_door_s0 · breech_hub_s0 · breech_wheel_s0 · hoop_lamp_s0 ·
- * muzzle_flange_s0 · muzzle_door_s0 · muzzle_hinge_s0 · casing_saddle_s0f ·
- * casing_saddle_s0a · casing_s1 …`).
+ * own toed axis rather than the keel, and doored at both ends. Every ring
+ * is placed by `t`, metres along that axis from the drum's breech end, so
+ * a casing is one number to move and one to lengthen. Starboard casings
+ * first, then port, each written whole (`casing_s0 · casing_band_s0_0..n ·
+ * tail_flange_s0 · breech_door_s0 · breech_hub_s0 · breech_wheel_s0 ·
+ * breech_spoke_s0 · hoop_lamp_s0 · muzzle_flange_s0 · muzzle_door_s0 ·
+ * muzzle_hinge_s0 · casing_saddle_s0f · casing_saddle_s0a · casing_s1 …`).
  *
  * The toe: a drum laid on X by a quarter turn about Z and then yawed about
  * Y — an XYZ Euler of `[0, −sgn·toe, π/2]` — carries its muzzle outboard on
@@ -1734,22 +1741,78 @@ export function transducerDrum(root, mats, opts) {
  * casing's axis at (length + gap) · tan(toe) outboard of it, so it clears
  * when that exceeds the casing's radius and the torpedo's together.
  *
+ * The ends. A flange closes each end of the drum and stands
+ * `flange.proud` past it, so the drum's own end face is inside the flange.
+ * Until #2030 both ended at one station, and the ring of drum that showed
+ * round each door lay in the flange's plane in another finish; under
+ * `BAND_PROUD` the builder refuses it. The door
+ * stands on the flange's face. The breech door is dogged: a hub through
+ * it, the wheel on the hub facing aft, and one spoke up the wheel's
+ * diameter through the hub, since a ring round a hub meets nothing
+ * (`gasManifold`'s valves). The muzzle door is hinged: a knuckle standing
+ * up its outboard edge, so the door swings out and clear of the hull. Both
+ * doors are cladding: the muzzle floods only for the instant of a launch,
+ * a transient, and a transient is not a lamp (docs/models-plan.md §3.2).
+ *
  * The breech door's hoop is the lit part: a raised band `hoopLamp.r` round
- * the casing just ahead of the tail flange, wider than the drum and as wide
- * as a reinforcement band, so its whole width is on top where the maps read
- * it and its rim shows from the beam — the Beacon's `hoop_lamp`, one a
- * casing. The muzzle door is cladding: it floods only for the instant of a
- * launch, a transient, and a transient is not a lamp (docs/models-plan.md
- * §3.2). The hinge is a knuckle standing up the door's outboard edge, so
- * the door swings out and clear of the hull; the breech wheel faces aft on
- * its hub. The saddles are the bolting: a block a quarter-length in from
- * each end, run from the flank to the casing's axis and buried in the drum
- * where the two meet, so the toe's widening gap is filled where it is
- * carried.
+ * the casing ahead of the tail flange, wider than the drum, so its whole
+ * width is on top where the maps read it and its rim shows from the beam —
+ * the Beacon's `hoop_lamp`, one a casing. It is refused within
+ * `BAND_PROUD` of the flange's radius or a band's, where two finishes
+ * would share a facet's plane, and within 0.2 m of `flank`, since a lamp
+ * that grazes the hull is neither mounted on it nor clear of it. That is
+ * read off bare flank: a script lays no frame and no plate abreast a
+ * breech, and checks that itself.
+ *
+ * The saddles are what carries a casing, and there are two to each, with
+ * water under the rest of it. `saddles.at` lists them breech first,
+ * `[u, length]` each: a block of older plate square to the keel from
+ * `u` metres ahead of the breech station, `saddles.sink` inside the
+ * flank at one end and on the casing's axis at the other, so both ends are
+ * buried, `saddles.h` tall about `y + saddles.dy`. Since the casing is
+ * toed and the flank is not, the forward saddle is the longer athwart and
+ * the water between the casing and the flank is a wedge, widest at the
+ * muzzle. The builder lays nothing else in it and a script keeps its own
+ * plate out. Refused: a saddle whose outboard end is not inside the drum,
+ * and saddles that overlap or run past the drum's ends.
+ *
+ * Returns what a script measures: `clear`, how far the casings' outboard
+ * faces stand off `beside` at the least, the breech (docs/factions.md, the
+ * Consortium's fourth rule, and under 4 m the builder refuses the build);
+ * `half`, the half-beam over the muzzle flanges; `water`, the wedge's
+ * width at the breech and at the muzzle, flank to the drum's inboard face;
+ * and `at(tag, t, d)`, the starboard point `t` along a casing's axis and
+ * `d` outboard across it, as `[x, z]`.
  */
 export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
-  const { r, y, flank, gap, toe, casings, bands, tail, hoopLamp, muzzle, saddles } = opts;
+  const { r, y, flank, beside = flank, gap, toe, casings, bands, tail, hoopLamp, muzzle, saddles } = opts;
   const { cut: rule = METRE } = opts;
+  const [cos, sin] = [Math.cos(toe), Math.sin(toe)];
+  const zb = flank + r + gap;
+  for (const [what, flange] of [
+    ['tail', tail.flange],
+    ['muzzle', muzzle.flange],
+  ])
+    if (flange.proud < BAND_PROUD - 1e-9)
+      throw new Error(`tubeCasings: the ${what} flange stands ${flange.proud} m past the drum's end, under ${BAND_PROUD}`);
+  for (const [what, other] of [
+    ['tail flange', tail.flange.r],
+    ['bands', bands.r],
+  ])
+    if (Math.abs(hoopLamp.r - other) < BAND_PROUD - 1e-9)
+      throw new Error(`tubeCasings: the hoop lamp at r ${hoopLamp.r} shares a facet's plane with the ${what} at ${other}`);
+  if (hoopLamp.t - hoopLamp.width / 2 < tail.flange.width - tail.flange.proud - 1e-9)
+    throw new Error('tubeCasings: the hoop lamp lies inside the tail flange');
+  // The law's 4 m, at the breech, where the toe has carried the casing out
+  // the least: the drum's outboard skin at its after end, off the widest
+  // ring abreast it.
+  const clear = zb + r * cos - beside;
+  if (clear < 4) throw new Error(`tubeCasings: the casings stand ${clear} m clear of the hull's rings, under the law's 4`);
+  // The hoop's inboard after corner is the casing's nearest approach to the
+  // hull but for the saddles.
+  const hoopIn = zb + (hoopLamp.t - hoopLamp.width / 2) * sin - hoopLamp.r * cos;
+  if (hoopIn - flank < 0.2)
+    throw new Error(`tubeCasings: a hoop lamp stands ${hoopIn - flank} m off the flank, a graze: 0.2 m of water or a mount`);
   // Each ring at its own radius: the casing's count, the bands' and the
   // flanges' a step out from it, the doors' a step in, the hoop lamp's.
   const facets = rule.round(r);
@@ -1763,50 +1826,82 @@ export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
     muzzleDoor: rule.round(muzzle.door.r),
     hinge: rule.round(muzzle.hinge.r),
   };
+  // The drum's flat is an apothem off its axis: a saddle's end is buried
+  // when every corner of it is inside that.
+  const apothem = r * Math.cos(Math.PI / facets);
   const wheel = torus(tail.wheel.R, tail.wheel.t, rule.round(tail.wheel.t), rule.round(tail.wheel.R + tail.wheel.t));
+  const longest = Math.max(...casings.map((c) => c.length));
+  saddles.at.forEach(([u, len], k) => {
+    if (u < 0 || (u + len) / cos > Math.min(...casings.map((c) => c.length)))
+      throw new Error(`tubeCasings: saddle ${k} runs past the drum's ends`);
+    if (k && u < saddles.at[k - 1][0] + saddles.at[k - 1][1]) throw new Error('tubeCasings: two saddles overlap, and no water lies between them');
+    if (Math.hypot((len / 2) * (sin / cos), saddles.h / 2 + Math.abs(saddles.dy ?? 0)) >= apothem)
+      throw new Error(`tubeCasings: saddle ${k}'s outboard end is not inside the drum`);
+  });
+  if (saddles.sink <= 0) throw new Error('tubeCasings: a saddle has to start inside the flank');
   bothSides((side, sgn) => {
-    // The axis runs from the breech face at `breech` outboard by `toe`; `at`
-    // is a point `t` metres along it, `out` the same point carried outboard
-    // across it.
-    const dir = [Math.cos(toe), 0, sgn * Math.sin(toe)];
-    const perp = [-Math.sin(toe), 0, sgn * Math.cos(toe)];
+    // The axis runs from the drum's breech end at `breech` outboard by
+    // `toe`; `at` is a point `t` metres along it, `out` the same point
+    // carried outboard across it.
+    const dir = [cos, 0, sgn * sin];
+    const perp = [-sin, 0, sgn * cos];
     const along = [0, -sgn * toe, Math.PI / 2];
     const facing = [0, -sgn * toe + Math.PI / 2, 0];
     casings.forEach(({ tag, breech, length }) => {
       const name = `${side}${tag}`;
-      const zb = sgn * (flank + r + gap);
-      const at = (t, dy = 0) => [breech + t * dir[0], y + dy, zb + t * dir[2]];
-      const out = (t, d) => [breech + t * dir[0] + d * perp[0], y, zb + t * dir[2] + d * perp[2]];
+      const at = (t, dy = 0) => [breech + t * dir[0], y + dy, sgn * zb + t * dir[2]];
+      const out = (t, d) => [breech + t * dir[0] + d * perp[0], y, sgn * zb + t * dir[2] + d * perp[2]];
       add(root, `casing_${name}`, cyl(r, r, length, facets), black, at(length / 2), along);
       bands.t.forEach((t, k) =>
         add(root, `casing_band_${name}_${k}`, cyl(bands.r, bands.r, bands.width, n.band), grey, at(t), along)
       );
-      // The tail: the flange the door dogs against, the door on it, the
-      // wheel's hub through the door and the wheel on the hub.
-      add(root, `tail_flange_${name}`, cyl(tail.flange.r, tail.flange.r, tail.flange.width, n.tailFlange), rust, at(tail.flange.width / 2), along);
-      add(root, `breech_door_${name}`, cyl(tail.door.r, tail.door.r, tail.door.h, n.tailDoor), grey, at(-tail.door.h / 2), along);
-      add(root, `breech_hub_${name}`, cyl(tail.hub.r, tail.hub.r, tail.hub.length, n.hub), black, at(-tail.door.h - tail.hub.length / 2 + tail.hub.sink), along);
-      add(root, `breech_wheel_${name}`, wheel, grey, at(-tail.door.h - tail.wheel.stand), facing);
+      // The tail: the flange the door dogs against, the door on its face,
+      // the wheel's hub through the door, the wheel on the hub and the
+      // spoke the hub turns it by.
+      const tf = tail.flange;
+      const face = -tf.proud;
+      add(root, `tail_flange_${name}`, cyl(tf.r, tf.r, tf.width, n.tailFlange), rust, at(face + tf.width / 2), along);
+      add(root, `breech_door_${name}`, cyl(tail.door.r, tail.door.r, tail.door.h, n.tailDoor), grey, at(face - tail.door.h / 2), along);
+      add(root, `breech_hub_${name}`, cyl(tail.hub.r, tail.hub.r, tail.hub.length, n.hub), black, at(face - tail.door.h - tail.hub.length / 2 + tail.hub.sink), along);
+      const wheelAt = at(face - tail.door.h - tail.wheel.stand);
+      add(root, `breech_wheel_${name}`, wheel, grey, wheelAt, facing);
+      add(root, `breech_spoke_${name}`, box(tail.wheel.t, 2 * tail.wheel.R, tail.wheel.t), grey, wheelAt, [0, -sgn * toe, 0]);
       add(root, `hoop_lamp_${name}`, cyl(hoopLamp.r, hoopLamp.r, hoopLamp.width, n.hoop), lampM, at(hoopLamp.t), along);
-      // The muzzle: its flange, the door on the forward face, the knuckle
+      // The muzzle: its flange, the door on the flange's face, the knuckle
       // up the door's outboard edge.
-      add(root, `muzzle_flange_${name}`, cyl(muzzle.flange.r, muzzle.flange.r, muzzle.flange.width, n.muzzleFlange), rust, at(length - muzzle.flange.width / 2), along);
-      add(root, `muzzle_door_${name}`, cyl(muzzle.door.r, muzzle.door.r, muzzle.door.h, n.muzzleDoor), grey, at(length + muzzle.door.h / 2), along);
-      add(root, `muzzle_hinge_${name}`, cyl(muzzle.hinge.r, muzzle.hinge.r, muzzle.hinge.h, n.hinge), rust, out(length + muzzle.door.h / 2, muzzle.hinge.inset));
-      for (const [end, t] of [
-        ['f', saddles.t[1]],
-        ['a', saddles.t[0]],
+      const mf = muzzle.flange;
+      const mouth = length + mf.proud;
+      add(root, `muzzle_flange_${name}`, cyl(mf.r, mf.r, mf.width, n.muzzleFlange), rust, at(mouth - mf.width / 2), along);
+      add(root, `muzzle_door_${name}`, cyl(muzzle.door.r, muzzle.door.r, muzzle.door.h, n.muzzleDoor), grey, at(mouth + muzzle.door.h / 2), along);
+      add(root, `muzzle_hinge_${name}`, cyl(muzzle.hinge.r, muzzle.hinge.r, muzzle.hinge.h, n.hinge), rust, out(mouth + muzzle.door.h / 2, muzzle.hinge.inset));
+      // The saddles, forward first as the file has always written them:
+      // from inside the flank out to the casing's axis at the saddle's
+      // middle, square to the keel.
+      const [aft, fore] = saddles.at;
+      for (const [end, [u, len]] of [
+        ['f', fore],
+        ['a', aft],
       ]) {
-        const [x, , z] = at(t);
-        const reach = Math.abs(z) - flank;
-        add(root, `casing_saddle_${name}${end}`, box(saddles.size[0], saddles.size[1], reach), rust, [
+        const x = breech + u + len / 2;
+        const axis = zb + ((u + len / 2) / cos) * sin;
+        const inner = flank - saddles.sink;
+        add(root, `casing_saddle_${name}${end}`, box(len, saddles.h, axis - inner), rust, [
           x,
-          y + saddles.dy,
-          sgn * (flank + reach / 2),
+          y + (saddles.dy ?? 0),
+          (sgn * (inner + axis)) / 2,
         ]);
       }
     });
   });
+  return {
+    clear,
+    half: zb + (longest + muzzle.flange.proud) * sin + muzzle.flange.r * cos,
+    water: [gap, zb + longest * sin - r / cos - flank],
+    at: (tag, t, d = 0) => {
+      const { breech } = casings.find((c) => c.tag === tag);
+      return [breech + t * cos - d * sin, zb + t * sin + d * cos];
+    },
+  };
 }
 
 /* --------------------------------------------------------------------------
@@ -2374,7 +2469,7 @@ export function bowTubes(root, { black, grey, rust }, opts) {
  *
  * The drum on the centreline, the reinforcement bands round it — flat
  * bands like `tubeCasings`', not `bandedTank`'s torus — a dished head at
- * each end, fore then aft as `ballastBlisters` orders its caps, and the
+ * each end, fore then aft as `keelTanks` orders its caps, and the
  * saddles it sits on (`plant_cylinder · plant_band_0..n · plant_head_f ·
  * plant_head_a · plant_saddle_0..n`). The drum is hull black under grey
  * bands and oxide heads, not plate grey: the Caisson's stood on a grey deck
@@ -3320,7 +3415,7 @@ export function pipeBetween(root, put, mat, { name, from, to, r, cut: rule = MET
  * the same turn, each at the rule's count (`cut`, #919; the files' nine and
  * five by ten) (`ballast · ballast_band` on the Refinery, `ballast_a ·
  * ballast_a_band` on the Bastion, whose `ballast_b` has none).
- * `ballastBlisters` above is a hull's pair along the keel; a structure's
+ * `keelTanks` below is a hull's pair along the keel; a structure's
  * tank lies where it was dropped.
  */
 export function bandedTank(root, put, { tank, band: bandMat }, opts) {
@@ -4743,9 +4838,11 @@ export function listeningTurret(root, { grey, black, rust, lampM }, opts) {
  * ballast_cap_sa · …`), the rule's count on all three at the drum's radius.
  * Each is seated from its seed on the nearest skin of `on`, stood its
  * radius off less `sink`, so the pair meets the can wherever its chine is.
- * Not `ballastBlisters`, which is a mirrored pair: the kind's two tanks are
- * of unequal length and station, the starboard the longer and further aft
+ * A list and not a mirrored pair: the kind's two tanks are of unequal
+ * length and station, the starboard the longer and further aft
  * (hulls/verger.mjs), and a list says so where a `bothSides` cannot.
+ * `ballastBlisters`, the mirrored pair proud of a box hull's flank, went
+ * with #2030, the Broadside its last caller.
  */
 export function keelTanks(root, { grey, rust }, { on, tanks, r, cap, sink, cut: rule = METRE }) {
   const n = rule.round(r);
