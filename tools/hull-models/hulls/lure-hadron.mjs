@@ -42,9 +42,10 @@
  *
  * THE INSTRUMENT (docs/factions.md, "The Knights": "a fork, a horn, a ring
  * or a bar"): the block's own, the sounding fan, with the file and the
- * plectrum that play it. The law's four do not name a fan; this file reads
- * it as the horn, a flare open astern, widest where the sound leaves it,
- * cut into five blades. Measured off the model:
+ * plectrum that play it. The law's four do not name a fan; it is read as
+ * the horn, a flare open astern, widest where the sound leaves it, cut
+ * into five blades, and the owner kept that reading on 10 December 2026
+ * (#2031). Measured off the model:
  *
  * - **The fan** (`soundingBlades`), five alloy blades 0.9 m thick, each a
  *   kite in plan with a squared end, rooted in the hub about x = −32. It is
@@ -122,8 +123,10 @@
  * - The pair does not reach the file and no part joins them. Each pick's
  *   tip edge stands 1.10 m higher than the tallest tooth and 18.0 m off the
  *   keel, and the file's first 5 m, x = −3 to −8, lie abeam the two tips.
- *   So the plectrum stands beside the file and over it in height, and not
- *   above it in plan as the block's one limb does.
+ *   So the plectrum stands beside the file, its tips over it in height,
+ *   and not above it in plan as the block's one limb does. The owner kept
+ *   it so on 10 December 2026, where the option picked had said "over the
+ *   file" (#2031).
  *
  * WHAT IT IS, from the bow:
  *

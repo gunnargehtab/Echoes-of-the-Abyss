@@ -1972,7 +1972,8 @@ tallest tooth, and reaches it nowhere; turned level about the same roots it lies
 is the wider by 4.1 m a side, so the plan is still widest at the stern. It keeps the ribbed
 keel, stands one upright fin for the spines, and lights six photophores in three mirrored
 pairs. It builds no antennae, eyes, limbs, marginal spines or edge rows. The fan is its
-instrument beside the blade, read as the law's horn: a flare open astern
+instrument beside the blade, read as the law's horn, a flare open astern: the law names no
+fan, and the owner kept that reading, and the pair beside the file, on 10 December 2026
 (`tools/hull-models/hulls/lure-hadron.mjs`).
 
 ```text
