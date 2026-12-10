@@ -52,12 +52,12 @@
  *   the axis, 1.4 m across at its root and 0.9 m at the bar. The root is
  *   inside the keel blade, at x = +19 and 1.4 m off the keel, where the
  *   blade is 5.8 m in beam: all four corners of its end are under the
- *   blade's skin, the nearest by 0.15 m. Its axis leaves the chine at
+ *   blade's skin, the nearest by 0.15 m vertically. Its axis leaves the chine at
  *   x = +21.7, 2.8 m off the keel, and its other end is inside the bar,
  *   7.5 m off the keel.
  * - `intake_s` and `intake_p`: a shadow-indigo throat a side. Its mouth,
  *   3.0 m across and 2.1 m deep, is on the bar's axis 3.3 m off the keel,
- *   all four corners inside the bar, the nearest by 0.20 m. It is drawn
+ *   all four corners inside the bar, the nearest by 0.20 m vertically. It is drawn
  *   aft along the blade's flank to a point inside the blade at x = +22.5.
  *   Its inboard side lies in the blade, so from above it is a dark gusset
  *   between blade and brace. Teeth, bar, throat, blade: what is cut goes
@@ -182,7 +182,9 @@
  *   them.
  * - **Three lamps where the export had two.** Its two seams lay either
  *   side of the control prism. Two lie on the hold-blades now and mark the
- *   beam, and the third marks the keel line astern.
+ *   beam, and the third marks the keel line astern. Each is 0.3 m wide,
+ *   narrower than the navy's other law-drawn hulls lay theirs: at 0.5 m
+ *   the three baked a raw E of 16.16, high for SIG 18, and at 0.3 m 10.15.
  * - **Crystal is the nine teeth and the drive**, and nothing else.
  * - **What went.** The cargo box, its rims, its deck and keel plates; the
  *   bow and stern wedges and their edges; the bay sills and the spine

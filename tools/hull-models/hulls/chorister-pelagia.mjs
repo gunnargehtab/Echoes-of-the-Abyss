@@ -177,8 +177,8 @@
  * from x = +11 forward fuller and its fins' root a metre forward, at
  * x = −7, which holds the Drifter. It predicted mirror 0.930 and the bake
  * reads 0.922, with the Verger nearest, then the Drifter, and the nearest
- * of another navy's the Knights' Harvester as it was drawn until #2031. No other row of the roster moved a band or a
- * nearest plan for it.
+ * of another navy's the Knights' Harvester as it was drawn until #2031.
+ * No other row of the roster moved a band or a nearest plan for it.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *

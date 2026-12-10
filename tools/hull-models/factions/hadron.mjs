@@ -3379,9 +3379,10 @@ export function hydrophoneMasts(root, { alloy, crystal: head }, { x, y, z, r, he
 /* --------------------------------------------------------------------------
  * The Harvester (#2031, off #2023) — built rather than ported, as the
  * three size classes above are, and the one kind whose block asks for the
- * thing this navy must never draw: "wide cargo body" (the Harvester block). The approved export
- * was that body, a box 20 m in beam on 75 m with a wedge at each end, and
- * the law's measure read it nearest a Consortium hull. The owner's reading
+ * thing this navy must never draw: "wide cargo body" (the Harvester
+ * block). The approved export was that body, a box 20 m in beam on 75 m
+ * with a wedge at each end, and the law's measure read it nearest a
+ * Consortium hull. The owner's reading
  * (10 December 2026, #2031): every plan with one wide solid cargo body read
  * so, and the Knights carry the cargo in two hold-blades, one a side of a
  * slim keel blade, with the cutter bar across the bow as the instrument.
@@ -3557,8 +3558,8 @@ export function holdBlades(root, { alloy, shadow, seam }, opts) {
  * a four-sided prism `r` `[at from, at to]` in radius, pressed to `press`
  * of its depth. A brace is alloy, from inside the blade's flank out to the
  * bar; an intake is shadow indigo, a throat from its mouth inside the bar
- * drawn aft to a point on the blade's chine — what the teeth cut goes down
- * it to the holds.
+ * drawn aft to a point inside the blade, abaft the bar — what the teeth cut
+ * goes down it to the holds.
  *
  * The bar, its starboard end and its port one, the teeth, then the braces
  * and the intakes, starboard first (`bothSides`, port −z, #642).
