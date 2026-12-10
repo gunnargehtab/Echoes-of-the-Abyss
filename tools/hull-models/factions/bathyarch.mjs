@@ -1874,9 +1874,10 @@ export function doggedHatch(root, { hatch: hatchMat, wheel: wheelMat }, opts) {
  *
  * `mats` is `{ drum, head, hoop, lamp, chock, bolt, hatch, wheel, mast,
  * mastLamp }`. Returns `out`, how far off the keel a head's face stands,
- * which a script measures the law's 4 m from; `across`, the drum's width
- * in plan; `crown`, the height of the plate on its crown; and `fore`,
- * the forward face of the forward cheek, the after one its mirror.
+ * which a script measures the law's 4 m from; `across`, its width in plan
+ * over its flanges, which no frame may stand abreast; `crown`, the height
+ * of the plate on its crown; and `fore`, the forward face of the forward
+ * cheek, the after one its mirror.
  */
 export function transducerDrum(root, mats, opts) {
   const { at, r, length, saddle, heads, hoops, hoopLamps, hatch, mast, cut: rule = METRE } = opts;
@@ -1953,7 +1954,6 @@ export function transducerDrum(root, mats, opts) {
   return {
     out: length / 2 + heads.length,
     across: 2 * Math.max(r, hoops.r, hoopLamps.r),
-    drum: 2 * r,
     crown,
     fore: x + chock.x + chock.size[0] / 2,
   };
