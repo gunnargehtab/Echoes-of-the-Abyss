@@ -212,7 +212,7 @@
  *
  * - **A box 14 m deep, its crown flat 0.55 of the beam.** The block gives
  *   the plan. The section is `chinedHull`'s own with a wider flat than
- *   the navy's other boxes, since the slip's bed lies on it; the script
+ *   the navy's default, since the slip's bed lies on it; the script
  *   refuses a bed wider than the flat.
  * - **The shops stand on the flank from the hull's axis up**, so half the
  *   hull's depth shows under them from the beam, with the knees, and a
@@ -367,6 +367,7 @@ const FLANK = hull.half;
 const RING = FLANK + FRAME.proud;
 const FACE = HULL.x[1] + HEAD.length;
 bathyarch.bowPlate(root, { grey, amber }, {
+  face: hull.bow,
   plate: { at: [FACE + (PLATE - BAND - 0.2) / 2, 0, 0], size: [PLATE - BAND + 0.2, 4.4, 10] },
   band: { at: [BOW - 0.25, 1.3, 0], size: [0.5, 1.0, 11] },
 });

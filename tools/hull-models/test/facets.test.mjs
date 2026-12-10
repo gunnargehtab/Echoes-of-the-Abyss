@@ -431,17 +431,18 @@ test('a section keyed by part keeps its count on the parts it names, read as tok
 // A script's scene is read as it was built, not as the export leaves it: the
 // trim layout and the occlusion bake re-index each buffer in corner order, and
 // a cylinder's rim read through three's own layout then spans its length
-// (#1978). The Caisson's drum is 2.3 m round and 22 m long, and its
-// hull lays the Bathyarch sheet.
-test('a script is read before its export re-indexes it: the Caisson drum is 2.3 m round', async () => {
+// (#1978). The Caisson's ballast tank is 1.5 m round and 36 m long, and its
+// hull lays the Bathyarch sheet. Until #2030 the part read was its drive
+// drum, 2.3 m round and 22 m long, which went with the redraw.
+test('a script is read before its export re-indexes it: the Caisson tank is 1.5 m round', async () => {
   const out = mkdtempSync(join(tmpdir(), 'facets-test-'));
   try {
     const here = dirname(fileURLToPath(import.meta.url));
     const { slug, root } = await sceneOf(join(here, '..', 'hulls', 'caisson.mjs'), out);
     assert.equal(slug, 'caisson-bathyarch');
-    const [drum] = ringsOf(root.getObjectByName('drive_drum_s'));
+    const [drum] = ringsOf(root.getObjectByName('ballast_s'));
     assert.equal(drum.n, 6);
-    near(drum.radiusM, 2.3, 1e-4);
+    near(drum.radiusM, 1.5, 1e-4);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

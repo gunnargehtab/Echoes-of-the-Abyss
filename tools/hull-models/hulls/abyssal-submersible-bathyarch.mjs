@@ -14,8 +14,9 @@
  *
  * Built, not ported (#2029, off #2023). Until then this file was a port of
  * the approved export, and the measure read its plan over the band of
- * 0.85 like the Bulwark's: a drum 26.4 m across on 95 m, its arms
- * folded under the bow where no plan shows them. The nouns are the
+ * 0.85 like the Bulwark's as that hull then stood: a drum 26.4 m across on
+ * 95 m, its arms folded under the bow where no plan shows them. The nouns
+ * are the
  * export's; every number below is a shape decision, and "WHAT THE BLOCK
  * DID NOT SAY" lists them. Metre-true at 95 m along +X, the hull axis at
  * y = 0: the viewport's face is the bow at +47.5 and the screw hub's
@@ -121,7 +122,8 @@
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
  * - **A drum 19 m across, not 26.4.** The export's plan was a slab with
- *   round ends, which is the Bulwark's. At a fifth of the length the drum
+ *   round ends, which was the Bulwark's until #2030 redrew it. At a fifth
+ *   of the length the drum
  *   reads as a submarine from the conn camera and leaves the plan room
  *   for a part to stand clear inside the fill band.
  * - **The segments are bands on one drum**, as the export had them. A

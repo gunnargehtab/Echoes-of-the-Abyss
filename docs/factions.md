@@ -410,7 +410,11 @@ rather than replaced:
   show as patch plate in value, not as a bent outline.
 - **The plan is full, but not a box.** The plan fills 0.65 to 0.90 of its bounding
   rectangle. Every hull's job breaks the body's outline: a crane arm, a tunnel or a drum
-  stands at least 4 m clear of the pressure hull.
+  stands at least 4 m clear of the pressure hull. The Spark is exempt from the 4 m by
+  name. It is a 20 m craft that rides the Gantry's slip, so a part 4 m clear would be a
+  fifth of its length, 2 px at the chart's floor, and one a side would make it wider than
+  its berth. Its pressure cell lies in a lifting frame cut to that berth instead, and the
+  fill band and every other rule here bind it.
 - **In value:** at least two plate values show from above, a step apart, older plate
   darker than newer.
 

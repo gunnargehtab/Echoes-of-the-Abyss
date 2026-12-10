@@ -317,14 +317,16 @@ with a drive, sized to its berths. None carries a weapon.
 | Thurible | Directorate | 105 m | 16 | `thurible-directorate.glb` |
 | Lance | Knights | 95 m | 9 | `lance-hadron.glb` |
 
-- **Broadside.** `boxHull` narrower than the Freighter's pressure hull, a chamfered `ramBow`, a low
-  `citadel` aft, two `propTunnel`s notched into the stern, `ballastBlisters` under the
-  casings, patchwork plate, a `doggedHatch` on the foredeck. New: `tubeCasings` — four
-  casings outside the hull, two a side in tandem, each toed 7° outboard, saddled to the
-  flank, a hinged muzzle door forward and a dogged breech door aft with a lit hoop ahead
-  of it. Bare plate between them. Built loaded. Resting lamps: the hoop at each breech
-  door (the chart's light), the bridge ports, the stern `engineVents` proud of the
-  transom, a `bowLamp`; the muzzle floods are transients.
+- **Broadside.** A `chinedHull` 32 m in beam, a quarter of its length, its forward tenth
+  drawn in to a 12 m bow face under a `bowPlate`, and no ram: #2030 redrew it as a
+  submarine. A `sail` aft, a crew hatch forward (`deckHatches`), `keelTanks` inside the
+  plan, `skegScrews` with two shrouded screws, patchwork plate (`beamPlates`,
+  `deckPlates`). `tubeCasings`, written for this hull: four casings outside the hull,
+  two a side in tandem, each toed 7° outboard and carried on two saddles with open water
+  under the rest of it, a hinged muzzle door forward and a dogged breech door aft with a
+  lit hoop ahead of it. Built loaded. Resting lamps: the hoop at each breech door (the
+  chart's light), the sail's ports, two vent gratings on the stern's crown
+  (`seatedLamps`) and a bow lamp; the muzzle floods are transients.
 - **Weaver.** `nose`, `stem` with `growthRings`, three `decoyPods` in a row down the aft
   two thirds — the Sower's bladder orb at one size, centred on the stem so it threads
   them — the aftmost in an open `layPort` in the tail (new: the stem's skin flared into a
@@ -367,20 +369,25 @@ the Blight's, and §3.2 says which one the model lights.
 | Lure | Directorate | 100 m | 14 | fan spread, plectrum raised | `lure-directorate.glb` |
 | Tocsin | Knights | 105 m | 9.9 | braced, blades locked | `tocsin-hadron.glb` |
 
-- **Furnace.** `boxHull` with the `workshop` the Tender first carried turned outward — the manifold house
-  abaft the frame, its forward face to the bow — then `gasRacks` (new: two ranks of banded
-  `gasBottles`, which took a rank tag and a band, each rank in a sill with a post at each
-  end, a rail across them and the plant's lamp housings on the rail), `pumpHouse` and
-  `pipeRuns` between the ranks, a `citadel` aft, `ballastBlisters`, two `propTunnel`s
-  notched into the stern; the flanks bare. New: `cutterGantry`, the boxed frame at the bow
-  with a guide sill at each station, a keeper over every ladder and the bow floods on the
-  forward beam; `cutterLadders`, the three lattice booms run out through it — four chords,
-  the kit's `strut` as lacing on each side face and across the top, a strip along the top,
-  a hood of top plate and two cheeks over a nozzle at each tip, two gas lines strapped
-  along each with feed drops at the heel — one on the keel and one either side, each drawn
-  at its own z; `gasManifold`, the header across the house's forward face with a valve
-  wheel to each ladder. Resting lamps: the bridge ports, the gas plant's lamps (the rack
-  housings, the house's ports and skylight), the stern vents. The burner nozzles, the bow
+- **Furnace.** From `bathyarch`, as #2030 redrew it a submarine: `chinedHull`, a box
+  pressure hull a fifth as broad as it is long, its bow cut square four fifths of the way
+  along the length. The gas plant is outside it: `gasBanks`, new, a rack on each bow
+  quarter standing the height of the flank and 5 m off it, an end plate at each end, twelve
+  banded flasks lying athwartships in two tiers of six with their dished heads outboard,
+  the plant's lamp housings on the outboard top rail and a hazard band proud of the forward
+  end plate, on `deckKnees` off the lower shoulder. `gasManifold` is the header across the
+  crown between the banks, on two posts, with a feed pipe from each end down to its bank
+  and a valve wheel to each ladder. `cutterGantry`, the boxed frame on the bow, its legs on
+  the shoulders inside the banks, with a guide sill at each station, a keeper over every
+  ladder and the bow floods on the forward beam; `cutterLadders`, the three lattice booms
+  run out through it — four chords, the kit's `strut` as lacing on each side face and
+  across the top, a strip along the top, a hood of top plate and two cheeks over a nozzle
+  at each tip, two gas lines strapped along each with feed drops onto the header at the
+  heel — one on the keel and one either side, each drawn at its own z and all three inside
+  the hull's beam. Abaft the banks a pump `casing` with a `riser` and two pipe runs forward
+  to the header (`keelPipes`), a `sail`, a ballast tank under each bilge (`keelTanks`) and
+  `skegScrews`; the flanks carry plate and nothing else. Resting lamps: the banks' rail
+  housings, the sail's ports, the stern vents, the bow lamp. The burner nozzles, the bow
   floods, the ladder strips and the manifold strip light only cutting and are clad in
   `amber_lamp_unlit` (§3.2 rule 2).
 - **Blight.** `podBody` with `growthRings`, widest a little forward of amidships and never
@@ -440,18 +447,21 @@ the Blight's, and §3.2 says which one the model lights.
 | Reed | Commune | 70 m | 12 | — | `reed-pelagia.glb` |
 | Bower | Commune | 105 m | 10 | grown out | `bower-pelagia.glb` |
 
-- **Caisson.** The skirmisher's wedge in plate and no longer tapering: a blunt plough bow
-  with a flat plate face and chamfered corners, flanks parallel from the shoulders for two
-  thirds of the length, a step in to the bare drive hull, a square stern with a
-  `propTunnel` a side. The caisson is `caissonBox` bolted over the forward two thirds, riveted
-  and patchworked, its after edge proud as a shoulder. On its back the plant: a `bandedTank`
-  pressure cylinder lying fore-and-aft with dished heads, two `stack`s abreast, a rank of
-  the kit's `louvres` down each side with no shutters. The Corvette's two tubes let into the
-  bow face either side of the plough plate with hinged muzzle doors (new), a low `citadel`
-  abaft the plant, `ballastBlisters`. No baffle, shroud or cowl. Resting lamps are the only
-  lamps: louvres brightest, stacks lit at the throat, floods along the caisson's edge, the
-  bridge ports; the muzzle doors flood only for a launch. Phase 4's brightest hull, and the
-  one whose lit upward area has to be large.
+- **Caisson.** From `bathyarch`, as #2030 redrew it a submarine: `pressureHull`, the
+  Corvette's cylinder a size up, closed aft by a stern cone, its ring frames bare along the
+  after two thirds; four `sternFins` and one open screw abaft the cone (`shroudedScrew` with
+  no shroud). The caisson is `caissonBox` bolted round the forward third, 4.5 m off the skin
+  a side: a chamfered box of plate with the cylinder's back standing through its crown, two
+  plate courses on it, a bolted flange across its after face as the shoulder, a blunt plough
+  bow with a stem plate down its face, and the Corvette's two tubes let into that face either
+  side of the stem with hinged muzzle doors (`bowTubes`). On the cylinder's crown abaft the
+  shoulder the plant: `machineryCasing`, narrower than the hull, with two `stack`s abreast
+  on its roof and a raked hood of louvres down each side with no shutters; a short `sail`
+  abaft it, a ballast tank under each bilge (`keelTanks`). No baffle, shroud or cowl.
+  Resting lamps are the only lamps: louvres brightest, stacks lit at the throat, floods
+  along the edges of the caisson's crown and across its shoulder, the sail's ports, the bow
+  lamp; the muzzle doors flood only for a launch. Phase 4's brightest hull, and the one
+  whose lit upward area has to be large.
 - **Reed.** `stem` with a fine `nose`, `growthRings` at two nodes where the stem swells, one
   narrow leaf blade off each node swept aft — starboard at the forward node, port at the
   after, through `flank` — and a narrow deep muscle-drive fluke. New: the Corvette's two
@@ -574,13 +584,14 @@ model of record by the owner's decision on #840.
   the launch sill and the engine-room louvres (the chart's light), the stack throats, the
   sail's and the cab's ports, the bow lamp. Nothing is clad unlit: the under-way clause
   brightens the same lamps. The gate's flood at a launch is a transient.
-- **Spark.** From `bathyarch`: the Caisson's `plantCylinder` as the cell, `squareWedge` for
-  the nose with `bowPlate` as its bumper, `repairPatches`, `rivetRows`, `bowStencil`,
-  `bowLamp`. New: `sparkPlan` (the craft's plan, which the Gantry's berths are cut to),
-  `liftFrame` (rails, end bars, skids, four corner posts with hazard caps and lifting eyes),
-  `craftDrive` (the drive box, the kit's `louvres` on its roof, an open screw on a hub drawn
-  in astern) and `craftGun` (the Derrick's barbette at a craft's scale). Resting lamps: the
-  two drive louvres and the nose mark. Nothing is clad unlit. The muzzle flare is a transient.
+- **Spark.** From `bathyarch`: `plantCylinder`, the Caisson's plant until #2030, as the cell,
+  `squareWedge` for the nose with `bowPlate` as its bumper, `repairPatches`, `rivetRows`,
+  `bowStencil`, `bowLamp`. New: `sparkPlan` (the craft's plan, which the Gantry's berths are cut
+  to), `liftFrame` (rails, end bars, skids, four corner posts with hazard caps and lifting
+  eyes), `craftDrive` (the drive box, the kit's `louvres` on its roof, an open screw on a hub
+  drawn in astern) and `craftGun` (the Derrick's barbette at a craft's scale). Resting lamps:
+  the two drive louvres and the nose mark. Nothing is clad unlit. The muzzle flare is a
+  transient.
 - **Rootstock.** `stem` on its own profile, swelling at four nodes and closed to a rounded
   growing tip at the bow, with no `nose`: a cone read as a ram on a hull that has nothing
   to ram with. Also `growthRings` at the four nodes plus a fifth behind the tip, a flat

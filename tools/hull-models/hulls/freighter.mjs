@@ -25,7 +25,7 @@
  * the hull axis at y = 0: the bow band's face is the bow at +80 and the
  * pressure hull's stern face the stern at −80, 55.0 m across the
  * galleries' faces, and 41.8 m from the skeg's foot to the sail's cap.
- * 280 parts, 5,452 triangles, five materials: `hull_black`, `oxide_rust`,
+ * 280 parts, 5,472 triangles, five materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber` and `amber_lamp`. No accent is named: the
  * hull, the galleries and their doors are drawn to both sides, port at −z
  * (#642). What differs side to side is inside the outline: the plates,
@@ -54,11 +54,16 @@
  *
  * WHAT IT IS, from the bow:
  *
- * - **The bow**: `bow_plate`, a grey plate 24 m by 10 m let 0.2 m into
- *   the hull's bow face, its own face at +79.9, with `bow_band`, a
- *   hazard band 25 m long and 1.2 m high, across it: let 0.4 m into the
- *   plate and 0.1 m proud of it, its face the bow at +80. Nothing stands
- *   ahead of the band.
+ * - **The bow** (`bowPlate`): `bow_plate`, a grey plate cut to the hull's
+ *   bow face 2 m inside its every edge, so it is the face's own octagon,
+ *   24 m by 10 m over its flats with four chamfered corners, 197 m² of
+ *   the face's 327; let 0.2 m into the face, its own face at +79.9.
+ *   `bow_band`, a hazard band 25 m long and 1.2 m high, lies across it
+ *   from 1.9 m to 3.1 m over the axis: let 0.4 m into the plate and 0.1 m
+ *   proud of it, its face the bow at +80, its ends on the hull's face
+ *   past the plate's chamfers and 1.5 m inside the face's flanks. Every
+ *   corner of both lies on the face, and `bowPlate` refuses one that
+ *   does not. Nothing stands ahead of the band.
  * - **The pressure hull**, `pressure_hull` and its two ends
  *   (`chinedHull`): one black box 39 m in beam and 20 m deep from
  *   x = −75 to +73.6, its four chines chamfered, so that in section it
@@ -68,8 +73,9 @@
  *   the same plate, over 5 m to a face 32 m by 16 m. Five oxide frames
  *   0.9 m wide stand 0.3 m proud, at x = −73.5, −42, +3, +48 and +71.
  * - **The galleries**, above, and in each face two doors (`holdDoors`):
- *   a plate 28 m by 9.5 m standing in its pocket, its face 0.9 m inside
- *   the gallery's, the forward door grey and the after oxide. Under each,
+ *   a plate 28 m by 9.45 m standing in its pocket, its face 0.9 m inside
+ *   the gallery's and its head 0.05 m under the gallery's roof, the
+ *   forward door grey and the after oxide. Under each,
  *   `door_sill_*`, 29 m of oxide plate 1.4 m high; the hinge rail lies
  *   along the sill with three knuckles; three dogging wheels 2.1 m
  *   across stand on the door's face, each on a hub, under a hazard
@@ -116,25 +122,27 @@
  *   seat, since its only other contact is the three blades' tips inside
  *   it. Each hub is 6 m long and runs 1 m into the block; three blades
  *   pass through it, each a diameter 6 m long. `rudder_0` and
- *   `rudder_1`, two grey plates 2.6 m long, hang from the stern's
- *   underside 8.6 m either side of the keel and end at the stern. All of
- *   it is under the hull and none of it shows from above.
+ *   `rudder_1`, two grey plates 2.4 m long, hang from the stern's
+ *   underside 8.6 m either side of the keel and end 0.2 m inside the
+ *   stern's face. All of it is under the hull and none of it shows from
+ *   above.
  * - **The patchwork**: three plates on the starboard flank and two on
  *   the port, ahead of the galleries and abaft them, grey and oxide on
  *   black; thirteen rivets low on each flank; three plates on the
  *   starboard shoulder and four on the port, and twenty rivets down each
  *   shoulder's outboard edge; a hazard stencil on each bow shoulder. On
  *   each gallery's roof two patches, oxide and black, three seams and
- *   twelve rivets down its inboard edge. On the casing five patches,
+ *   twelve rivets down its inboard edge, 0.1 m proud of the patches whose
+ *   edges they cross. On the casing five patches,
  *   five seams and three dogged hatches, and a patch on the hatch cover.
  *   No plate lies under a lamp.
  *
  * LIGHT (gate 3, the bake's SIG 30 from tools/hull-maps/models.mjs):
  * "lit along the hold-door seams … and at the sail's ports, with one
  * mark at the bow" is twenty-three lamps. `door_seam_*_top`, four strips
- * 28 m by 0.7 m, each lying on its door's head and on 0.2 m of the
- * gallery's roof behind it, 1 m inside the gallery's face: the light
- * the chart reads first. `door_seam_*_f` and `_a`, eight jambs, each
+ * 28 m by 0.7 m, each lying on its door's head and let 0.05 m into 0.2 m
+ * of the gallery's roof behind it, 1 m inside the gallery's face: the
+ * light the chart reads first. `door_seam_*_f` and `_a`, eight jambs, each
  * standing 0.2 m over the roof so its head shows from above.
  * `sail_port_s0..4` and `_p0..4`, five a side, each 1.8 m long and 0.5 m
  * proud of the sail's wall under the cap, which is flush with the wall
@@ -179,7 +187,8 @@
  *   abaft it.
  * - **"The Bulwark's riveted plate" is plate over rivet rows**, 0.3 m
  *   proud on the flanks and the shoulders, in two values. The old file
- *   hung `flankPlates` in the Bulwark's own gauge.
+ *   hung `flankPlates` in the Bulwark's own gauge, a builder that went
+ *   with the Broadside's redraw (#2030).
  * - **The screws stand in open shrouds abaft the skeg**, where the old
  *   file's were tunnels through it.
  * - **Two stays to a ring, crown and foot.** A hub holds a screw and not
@@ -192,6 +201,11 @@
  *   newest, is the galleries, the casing, the sail and the gantries. From
  *   above grey stands a step over black and oxide on the chart's value
  *   scale.
+ * - **The bow plate is cut to the face, not a rectangle.** The face is
+ *   28 m by 14 m with its corners chamfered. The first cut's plate was a
+ *   rectangle 24 m by 10 m, and each corner hung 0.85 m off a chamfer,
+ *   3.8 m² of plate over open water (#2030 review). Drawn in 2 m from
+ *   every edge it keeps both measures and loses the corners.
  * - **Four amber marks at the bow, one of them lit.** `bow_band` across
  *   the bow plate, of which its ends and the 0.1 m it stands proud show
  *   from above, and the two stencils are hazard paint, the navy's asset
@@ -245,8 +259,13 @@ const CROWN = hull.crown;
 const FLANK = hull.half;
 const RING = FLANK + FRAME.proud;
 const FACE = HULL.x[1] + HEAD.length;
+// The plate is cut to the bow's face, 2 m inside its every edge, and the
+// band lies across it with its ends on the face. The builder refuses a
+// corner of either that hangs off the face: the first cut's plate was a
+// rectangle 24 m by 10 m, and its corners did (#2030 review).
 bathyarch.bowPlate(root, { grey, amber }, {
-  plate: { at: [FACE + (PLATE - BAND - 0.2) / 2, 0, 0], size: [PLATE - BAND + 0.2, 10, 24] },
+  face: hull.bow,
+  plate: { x: [FACE - 0.2, BOW - BAND], inset: 2 },
   band: { at: [BOW - 0.25, 2.5, 0], size: [0.5, 1.2, 25] },
 });
 
@@ -280,14 +299,19 @@ const BACK = gallery.floor;
 const DOOR_T = 0.8;
 const DOOR_Z = BACK + DOOR_T / 2 - 0.2;
 const DOOR_FACE = DOOR_Z + DOOR_T / 2;
-const DOOR_H = TOP - DOOR.foot;
+// A door's head stands HEAD_UNDER below the gallery's roof, and the top seam
+// is let that far into the roof to lie on it: level with the roof, the
+// after doors' oxide and the roof's grey were one plane along each door's
+// head (#2030 review).
+const HEAD_UNDER = 0.05;
+const DOOR_H = TOP - HEAD_UNDER - DOOR.foot;
 bathyarch.holdDoors(root, { grey, rust, amber, lampM }, {
   doors: [
     [DOOR.at[0], DOOR.length, false],
     [DOOR.at[1], DOOR.length, true],
   ],
   height: DOOR_H,
-  y: (TOP + DOOR.foot) / 2,
+  y: (TOP - HEAD_UNDER + DOOR.foot) / 2,
   z: DOOR_Z,
   t: DOOR_T,
   sill: { over: DOOR.jamb, h: DOOR.foot - GALLERY.y[0] - 0.1, t: 1.6, y: (DOOR.foot + GALLERY.y[0] + 0.1) / 2, z: BACK + 0.6 },
@@ -295,8 +319,8 @@ bathyarch.holdDoors(root, { grey, rust, amber, lampM }, {
   hinge: { r: 0.4, y: DOOR.foot + 0.1, z: DOOR_FACE + 0.35, knuckles: [-11, 0, 11], knuckle: { r: 0.55, length: 1.6 } },
   wheels: { at: [-8.5, 0, 8.5], r: 0.9, rim: 0.16, y: -1.6, z: DOOR_FACE + 0.1, hub: { r: 0.3, length: 0.7, z: DOOR_FACE + 0.3 } },
   seams: {
-    top: { h: 0.3, w: 0.7, y: TOP + 0.15, z: DOOR_Z - 0.05 },
-    jamb: { w: DOOR.jamb, h: DOOR_H + 0.2, t: 1.0, y: (TOP + DOOR.foot) / 2 + 0.1, z: BACK + 0.4 },
+    top: { h: 0.3 + HEAD_UNDER, w: 0.7, y: TOP + (0.3 - HEAD_UNDER) / 2, z: DOOR_Z - 0.05 },
+    jamb: { w: DOOR.jamb, h: TOP - DOOR.foot + 0.2, t: 1.0, y: (TOP + DOOR.foot) / 2 + 0.1, z: BACK + 0.4 },
   },
   cut,
 });
@@ -321,7 +345,10 @@ bathyarch.keelTanks(root, { grey, rust }, {
 // holds a screw and not its ring, and the outer pair stand under the
 // hull's turn, clear of it: so each ring is carried by two stays, from its
 // crown and its foot forward into the block's after face, ahead of the
-// blades.
+// blades. The rudders' heads are in the stern's keel, so their after faces
+// stop RUDDER_IN inside its face: ending at it, grey and oxide were one
+// plane there (#2030 review), and the builder refuses that.
+const RUDDER_IN = 0.2;
 bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, rudder: grey, stay: rust }, {
   block: { x: [-72, -50], half: 17, y: [-17.4, -5.4] },
   screws: {
@@ -333,7 +360,7 @@ bathyarch.skegScrews(root, { block: rust, ring: grey, hub: black, blade: black, 
     hub: { x: [-77, -71], r: [0.6, 1.3] },
     blades: { x: -74.7, count: 3, size: [0.6, 6.0, 0.35] },
   },
-  rudders: { x: [STERN, -77.4], y: [-16.8, -6.4], z: [-8.6, 8.6], t: 0.6 },
+  rudders: { x: [STERN + RUDDER_IN, -77.4], y: [-16.8, -6.4], z: [-8.6, 8.6], t: 0.6, stern: STERN },
   cut,
 });
 
@@ -454,14 +481,19 @@ const ROOF = [
   ['hold_gallery_p', 'p', -1, [['rust', [9, 4], 12], ['black', [7, 3.8], -4]], [-17, 2, 27]],
 ];
 const ROOF_RIVETS = Array.from({ length: 12 }, (_, i) => -27 + i * 5.5);
+// The rivet row crosses two patches' inboard edges. A rivet is half sunk,
+// and it stands RIVET_PROUD over a patch: at the patch's own height four
+// rivets' tops and two patches' were one plane (#2030 review).
+const ROOF_PATCH = 0.25;
+const RIVET_PROUD = 0.1;
 for (const [on, tag, sgn, patches, seams] of ROOF) {
   bathyarch.deckPlates(root, { rust, black }, {
     on,
-    t: 0.25,
+    t: ROOF_PATCH,
     plates: patches.map(([finish, size, x], i) => [`gallery_patch_${tag}${i}`, finish, size, [x, sgn * 22.6]]),
   });
   bathyarch.plateSeams(root, rust, { on, name: `gallery_seam_${tag}`, stations: seams, z: sgn * 22.6, length: 5.4, w: 0.5, h: 0.25 });
-  bathyarch.deckRivets(root, black, { on, name: 'gallery_rivet', size: [0.8, 0.5, 0.8], rows: [{ tag, z: sgn * 20.4, stations: ROOF_RIVETS }] });
+  bathyarch.deckRivets(root, black, { on, name: 'gallery_rivet', size: [0.8, 2 * (ROOF_PATCH + RIVET_PROUD), 0.8], rows: [{ tag, z: sgn * 20.4, stations: ROOF_RIVETS }] });
 }
 
 // The casing's own plate abaft the hatch: patches, seams and dogged hatches

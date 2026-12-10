@@ -181,9 +181,10 @@
  * forked reach 13 % (12.9), the map forked from x = +43.6 to +58.9; five
  * limbs a side, the four legs and the claw to port standing 7.8 to 9.9 m
  * clear, the four legs and the boom to starboard 8.3 to 12.65 m; nearest
- * plan the Succentor, then the Verger, the Treble, the Thurible and the
- * Directorate Harvester, and the first plan of another navy the
- * Consortium's Furnace; the command reads the nearest plan live. The
+ * plan the Succentor, then the Verger, the Treble and the Thurible, and
+ * the first plan of another navy the Consortium's Freighter since #2030
+ * redrew it (its Furnace before), which stands ahead of the Directorate
+ * Harvester; the command reads the nearest plan live. The
  * Treble's nearest was this hull and is the Succentor. Six things the
  * measure asks of the shape, which a later edit can break without any
  * part looking wrong:
@@ -222,8 +223,10 @@
  *   the shorter tail plate, where they read 4.3 m and counted as a sixth
  *   limb a side.
  * - **The nearest plan is a Directorate hull**, but not by much: three
- *   Directorate plans stand over the Furnace's, the Succentor's, the
- *   Verger's and the Treble's, and the Thurible's barely over it. The
+ *   Directorate plans stand over the first of another navy's, the
+ *   Succentor's, the Verger's and the Treble's, and the Thurible's barely
+ *   over it. That plan is the Consortium's Freighter's since #2030 redrew
+ *   it, and was its Furnace's. The
  *   model before led the Order's Harvester by more, on the Treble's plan.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:

@@ -129,9 +129,10 @@
  * 17 and 14 % (16.7 and 13.6), stern to bow, at x = −1.9 and +2.4, one
  * at each join; forked reach 13 % (12.5), the map forked from x = +6.0
  * to the bow; no limb either side; nearest plan the Succentor, then the
- * Verger, the Dredge and the Thurible, and the first plans of another navy
- * the Consortium's Beacon and Furnace since #2029 redrew its Harvester; the
- * same command reads the nearest plan live. Eight
+ * Verger and the Dredge, and the first plan of another navy the
+ * Consortium's Freighter since #2030 redrew it, which stands ahead of the
+ * Thurible (its Beacon and Furnace before, since #2029 redrew its
+ * Harvester); the same command reads the nearest plan live. Eight
  * things the measure asks of the shape or says of its neighbours, which
  * a later edit can break without any part looking wrong:
  *
