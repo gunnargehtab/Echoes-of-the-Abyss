@@ -28,15 +28,16 @@
  * number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists
  * them. Built with the slip empty: both berths bare, the gate shut, the
  * gantry parked between the berths. Metre-true at 140 m along +X with no
- * root scale, the hull axis at y = 0: the bow plate's face is the bow at
- * +70 and the pressure hull's stern face the stern at −70, the shops and
- * the bed flush with it, 36.0 m across the shops' faces, and 42.75 m from
- * the skeg's foot to the worklight on the girder. 360 parts, 5,336 triangles,
- * seven materials: `hull_black`, `oxide_rust`, `iron_grey`,
- * `hazard_amber`, `amber_flood`, `amber_vent` and `amber_lamp`. No accent
- * is named: the hull, the shops and the gantry's frame are drawn to both
- * sides, port at −z (#642). What differs side to side is inside the
- * outline: the bay plates, the patches, the crew hatch and the cab.
+ * root scale, the hull axis at y = 0: the bow band's face is the bow at
+ * +70 and the shops' after faces the stern at −70, the bed and the rudders
+ * ending with them and the pressure hull's stern band 0.05 m inside,
+ * 36.0 m across the shops' faces, and 42.75 m from the skeg's foot to the
+ * worklight on the girder. 360 parts, 5,336 triangles, seven materials:
+ * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_flood`,
+ * `amber_vent` and `amber_lamp`. No accent is named: the hull, the shops
+ * and the gantry's frame are drawn to both sides, port at −z (#642). What
+ * differs side to side is inside the outline: the bay plates, the
+ * patches, the crew hatch and the cab.
  *
  * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
  * the yard, `shop_gallery_s` and `_p` under `shop_roof_s` and `_p`
@@ -50,8 +51,8 @@
  *   The script refuses a build under 4 off the frames, and one whose
  *   shops do not stand on the vertical flank.
  * - The forward outboard corner is chamfered 3 m at 45°, so the face is
- *   81 m long, from x = −70 to +11; the after end is square and flush
- *   with the stern face.
+ *   81 m long, from x = −70 to +11; the after end is square and is the
+ *   stern, 0.05 m abaft the hull's stern band.
  * - Seven bays are let 0.5 m into each face, 9.8 m long, between eight
  *   pilasters 1.55 m wide at 11.35 m. The roof plate is cut to the body's
  *   outline with no bays, so the plan's edge is the roof's and the bays
@@ -64,19 +65,23 @@
  * WHAT IT IS, from the bow:
  *
  * - **The bow**: `bow_plate`, a grey plate 10 m by 4.4 m let 0.2 m into
- *   the hull's bow face, with `bow_band`, a hazard band 11 m long, across
- *   it; both end at +70. Nothing stands ahead of them.
+ *   the hull's bow face, its own face at +69.9, with `bow_band`, a hazard
+ *   band 11 m long and 1 m high, across it: let 0.4 m into the plate and
+ *   0.1 m proud of it, its face the bow at +70. Nothing stands ahead of
+ *   the band.
  * - **The pressure hull**, `pressure_hull` and its two ends
  *   (`chinedHull`): one black box 24 m in beam and 14 m deep from
  *   x = −69.4 to +53.6, its four chines chamfered, so that in section it
  *   is a flat 13.2 m wide on the crown, a shoulder falling 3.85 m in
  *   5.4 m to a vertical flank 6.3 m high, and the same below. The bow, in
  *   oxide plate, draws in over 16 m to a face 12 m by 7 m; the stern is
- *   cut square, closed by a band of the same plate 0.6 m long. Eight
- *   oxide frames 0.9 m wide stand 0.3 m proud, at x = −57.9, −35.2,
- *   −12.5, +10.2, +21.6, +32.9, +44.3 and +52.9: under every other
- *   pilaster, on at the pilasters' pitch ahead of the shops, and one at
- *   the forward end of the parallel body.
+ *   cut square, closed by a band of the same plate 0.55 m long, to
+ *   x = −69.95. The shops, the bed and the rudders end 0.05 m abaft it,
+ *   so none has a face in the band's own plane. Eight oxide frames 0.9 m
+ *   wide stand 0.3 m proud, at x = −57.9, −35.2, −12.5, +10.2, +21.6,
+ *   +32.9, +44.3 and +52.9: under every other pilaster, on at the
+ *   pilasters' pitch ahead of the shops, and one at the forward end of
+ *   the parallel body.
  * - **The crown ahead of the sail**: `hatch_coaming`, an oxide coaming 9 m
  *   square at x = +38.6 with a grey cover 8 m square on it, between two
  *   frames; `crew_hatch`, a dogged hatch 2.6 m across at x = +48.6, 3 m to
@@ -94,9 +99,12 @@
  *   fifth from aft to starboard and the fourth to port; three rivets low
  *   in every bay; two patches on its inner wall over the slip. Under each,
  *   eight knees (`deckKnees`, `shop_knee_*`), one under every pilaster:
- *   an oxide strut 0.9 m square from the hull's lower chine, 5.2 m under
- *   the axis, up and out to 0.3 m inside the shop's foot, 16.6 m off the
- *   keel.
+ *   an oxide strut 0.9 m square and 9.4 m long, an edge down. It starts on
+ *   the hull's lower shoulder 5.2 m under the axis and 9 m off the keel
+ *   and lies up it to the lower chine, two fifths of its length, its axis
+ *   0.1 m inside the plate and its lower edge 0.5 m proud; from the chine
+ *   it crosses open water up and out to 0.3 m inside the shop's foot,
+ *   16.6 m off the keel.
  * - **Each roof**, from the slip outboard: `hazard_stripe_*`, 81 m of
  *   hazard paint 0.6 m wide along the inner eave; six `roof_vent_*`,
  *   0.9 m square, at the pilasters' stations clear of the plenum;
@@ -108,26 +116,30 @@
  * - **The engine rooms' exhaust** (`exhaustLouvres`, `stack`): on each
  *   roof aft a black plenum 12 m by 3.6 m and 1.2 m high from x = −59 to
  *   −47, let 0.1 m into the roof on the ridge's line; three slats 7 m
- *   long on its forward end between two oxide cheeks; and on its after
- *   end, let 0.3 m into it, a black stack 6 m tall with a hazard band and
- *   a lit throat collar, the collar's top 23.0 m over the axis.
+ *   long on its forward end between two oxide cheeks, each let 0.1 m into
+ *   its top and 0.1 m inside its sides, the forward one 0.1 m inside its
+ *   forward end; and on its after end, let 0.3 m into it, a black stack
+ *   6 m tall with a hazard band and a lit throat collar, the collar's top
+ *   23.0 m over the axis.
  * - **The slip** (kit.mjs `slipwayBed`, in the `yard` frame):
  *   `foundation_slab`, the bed, a grey plate 13 m wide and 1.2 m thick on
- *   the crown's flat from the stern face to the sail, let 0.3 m into the
+ *   the crown's flat from the stern to the sail, let 0.3 m into the
  *   crown, its forward corners chamfered; twenty rivets down each edge.
  *   On it `slip_floor`, oxide plate 11.8 m wide, its top 8.3 m over the
  *   axis, from x = −69.9 to +12.6; `line_light_s` and `_p`, 78 m by 0.6 m,
  *   along the floor's edges 5.45 m off the keel, from x = −67.65 to
  *   +10.35.
  * - **The berths** (`craftBerth`, cut to `sparkPlan`): the head berth
- *   centred on x = 0 and the launch berth on x = −43.8, both bow-aft, 22 m
- *   of bare slip between them. The launch berth's ways run 15.4 m on past
- *   its bow end to the forward face of `launch_sill`, a lit bar 1.2 m by
- *   10 m at x = −66.2, inboard of the line lights.
+ *   centred on x = 0 and the launch berth on x = −43.8, both bow-aft. The
+ *   outlines their rims are painted round are 22 m apart, and the paint
+ *   leaves 20.9 m of bare slip between them, from x = −32.34 to −11.44.
+ *   The launch berth's ways run 15.4 m on past its bow end to the forward
+ *   face of `launch_sill`, a lit bar 1.2 m by 10 m at x = −66.2, inboard
+ *   of the line lights.
  * - **The gate** (`launchGate`): a grey plate 11.4 m wide, 6 m tall and
  *   0.8 m thick standing on the floor at x = −68.6, a hazard stripe along
  *   its head; the hinge rail and three knuckles along its foot on the
- *   outboard face, the knuckles ending 0.18 m inside the stern face; two
+ *   outboard face, the knuckles ending 0.18 m inside the stern; two
  *   dogging wheels let into its inboard face, each round a hub.
  * - **The gantry** (kit.mjs `slipwayGantry`, in the `gantry_0` frame),
  *   parked at x = −21.9, midway between the berths: a bogie 9.5 m long on
@@ -136,7 +148,8 @@
  *   to 1.2 m either side under the girder, a tie across them halfway up;
  *   `gantry_beam`, a box girder 3.6 m by 3.4 m and 36 m long, flush with
  *   the shops' faces, its underside 26.0 m over the axis: 10 m over the
- *   roofs, 9.2 m over the ridges and 3 m over the stacks' throats;
+ *   roofs and 9.2 m over the ridges it crosses, and 3 m higher than the
+ *   stacks' throats, which stand 32 m abaft it;
  *   `gantry_worklight`, a strip 34 m long on the forward edge of its top;
  *   the trolley on the keel line, let 0.1 m into its underside, and the
  *   fall from it to `spreader_beam`, the lifting beam, 5.3 m over the
@@ -277,7 +290,7 @@
 import { THREE, bothSides, group, slipwayBed, slipwayGantry, exportGlb, metreTrue } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
 
-/** The design length (UNIT_STATS.hullLengthM). Drawn at it: the bow plate's face at +70, the stern's at −70. */
+/** The design length (UNIT_STATS.hullLengthM). Drawn at it: the bow band's face at +70, the shops' after faces at −70. */
 const L = 140;
 const BOW = L / 2;
 const STERN = -L / 2;
@@ -305,7 +318,7 @@ const BAYS = Array.from({ length: PILASTER.count - 1 }, (_, i) => [
 
 // One box pressure hull, the drive, its four chines chamfered: the forward
 // 16 m drawn in to a bow face half the beam wide, the stern cut square, a
-// band of older plate closing it. Its crown flat is 0.55 of the beam, since
+// band of older plate closing it 0.05 m inside the stern. Its crown flat is 0.55 of the beam, since
 // the slip's bed lies on it. Eight frames in older plate: one under every
 // other pilaster of the shops, three on at the pilasters' pitch ahead of
 // them, and one at the forward end of the parallel body. None stands at the
@@ -316,9 +329,15 @@ const HALF = [12, 7];
 // unalike (the Tender's header).
 const ASPECT = HALF[1] / HALF[0];
 const PLATE = 0.4;
+// The bow plate stops BAND short of the bow and the stern band LIP short of
+// the stern, so the hazard band stands proud of the plate and the shops,
+// the bed and the rudders proud of the stern band: two faces in one plane
+// in two materials flicker (#2030 review).
+const BAND = 0.1;
+const LIP = 0.05;
 const HEAD = { length: 16, half: [6, 6 * ASPECT] };
-const TAIL = { length: 0.6, half: HALF };
-const HULL = { x: [STERN + TAIL.length, BOW - PLATE - HEAD.length] };
+const TAIL = { length: 0.6 - LIP, half: HALF };
+const HULL = { x: [STERN + 0.6, BOW - PLATE - HEAD.length] };
 const FRAME = {
   x: [pilasterAt(1), pilasterAt(3), pilasterAt(5), pilasterAt(7), pilasterAt(8), pilasterAt(9), pilasterAt(10), 52.9],
   w: 0.9,
@@ -337,12 +356,12 @@ const FLANK = hull.half;
 const RING = FLANK + FRAME.proud;
 const FACE = HULL.x[1] + HEAD.length;
 bathyarch.bowPlate(root, { grey, amber }, {
-  plate: { at: [FACE + PLATE / 2 - 0.1, 0, 0], size: [PLATE + 0.2, 4.4, 10] },
+  plate: { at: [FACE + (PLATE - BAND - 0.2) / 2, 0, 0], size: [PLATE - BAND + 0.2, 4.4, 10] },
   band: { at: [BOW - 0.25, 1.3, 0], size: [0.5, 1.0, 11] },
 });
 
 // THE SHOP GALLERIES (the header): one a side over the after three fifths,
-// run out flush with the stern face, the forward outboard corner chamfered.
+// run out to the stern, the forward outboard corner chamfered.
 // Each is a body from the hull's axis, on the vertical flank, to above the
 // crown, its outboard face let back in seven bays between eight pilasters,
 // and a roof plate on it to the same outline, which covers the bays from
@@ -371,8 +390,9 @@ bathyarch.flankSlabs(root, grey, {
 });
 const EAVE = ROOF.y[1];
 
-// The knees each shop stands on, one under every pilaster: a strut from the
-// hull's lower chine up and out to the shop's foot inside its outboard face.
+// The knees each shop stands on, one under every pilaster: a strut laid up
+// the hull's lower shoulder, its axis in the plate as far as the lower
+// chine, then up and out to the shop's foot inside its outboard face.
 const KNEE = { foot: { y: -5.2, z: 9.0 }, head: { y: SHOP.foot + 0.3, z: GALLERY.z[1] - 1.4 }, t: 0.9 };
 bathyarch.deckKnees(root, rust, { name: 'shop_knee', x: Array.from({ length: PILASTER.count }, (_, i) => pilasterAt(i)), ...KNEE });
 
@@ -443,13 +463,15 @@ bathyarch.craneRails(root, rust, {
 // "One banded stack and a rank of louvres on a plenum over its engine room
 // aft": the plenum on each roof aft, three slats on it between two cheeks,
 // and the stack let into its after end, banded, its throat a lit collar.
+// The cheeks are let 0.1 m into the plenum's top and stand 0.1 m inside its
+// forward end and its sides, so no face of one lies in a face of the other.
 const PLENUM_TOP = EAVE - PLENUM.sink + PLENUM.h;
 const SLATS = { x: -51, length: 7 };
 bathyarch.exhaustLouvres(root, { black, flood: vent, rust }, {
   x: SLATS.x, y: PLENUM_TOP + 0.2, z: RIDGE_Z, length: SLATS.length,
   well: { x: (PLENUM.x[0] + PLENUM.x[1]) / 2, y: PLENUM_TOP - PLENUM.h / 2, size: [PLENUM.x[1] - PLENUM.x[0], PLENUM.h, PLENUM.w] },
   slats: { count: 3, pitch: 1, slat: 0.8, tilt: 0.5, t: 0.15 },
-  cheeks: { y: PLENUM_TOP + 0.25, size: [0.5, 0.7, PLENUM.w] },
+  cheeks: { y: PLENUM_TOP + 0.25, size: [0.4, 0.7, PLENUM.w - 0.2] },
 });
 const STACK = { x: -56.6, r: 1.3, rTop: 1.1, height: 6, sink: 0.3 };
 const STACK_TOP = PLENUM_TOP - STACK.sink + STACK.height;
@@ -461,7 +483,7 @@ bothSides((side, sgn) => {
 
 // THE SLIP, on the crown between the shops and inside the hull's own beam:
 // the Slipway's bed at a hull's numbers, in a frame at the slip's station.
-// The bed, a plate on the crown's flat from the sail to the stern face; the
+// The bed, a plate on the crown's flat from the sail to the stern; the
 // floor of older plate down it; a line light along each edge of the floor;
 // the two berths, empty, cut to the Spark, both bow-aft to the mouth, the
 // after one's ways run on to the sill; and the lit launch sill inboard of
@@ -524,8 +546,9 @@ bathyarch.launchGate(root, { grey, rust, amber }, {
 
 // THE GANTRY: the Slipway's frame at a hull's numbers, parked between the
 // berths — an A-frame leg a side on a bogie riding the rail on its shop's
-// roof, the girder across the whole beam over both ridges and both stacks,
-// the trolley under it and its fall, the worklight along the girder's top —
+// roof, the girder across the whole beam, over both ridges and higher than
+// both stacks, which stand 32 m abaft it, the trolley under it and its fall,
+// the worklight along the girder's top —
 // then the lifting beam on the fall and the cab against the girder's after
 // face at its starboard end.
 const GIRDER = { foot: EAVE + 10, h: 3.4, w: 3.6 };
@@ -697,8 +720,8 @@ bathyarch.deckPlates(root, { amber }, {
 });
 bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp', [1.2, 0.4, 3], [64, 0]]] });
 
-// Metre-true as drawn: 140 from the stern face to the bow plate's, so the
-// scale this returns is 1 and the root carries nothing.
+// Metre-true as drawn: 140 from the shops' after faces to the bow band's,
+// so the scale this returns is 1 and the root carries nothing.
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_gantry: root scale ${k}, expected 1`);
 

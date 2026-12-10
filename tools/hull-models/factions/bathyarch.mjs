@@ -1551,15 +1551,35 @@ export function pumpHouse(root, { grey, rust }, { house, riser: up, cut: rule = 
  * hull's shoulders.
  * ------------------------------------------------------------------------ */
 
+/** The least a bow band stands proud of its plate: under it the two are one plane to a depth buffer. */
+const BAND_PROUD = 0.05;
+
 /**
  * The plated bow: the plate across the bow face and the hazard band over
  * it (`bow_plate · bow_band`); a box hull with a bluff bow takes its own.
  * `names` renames either, and a call with no `plate` lays the band alone:
  * the Derrick's is `rubbing_strake`, one bar across a bow face that shows
  * its own plate (#2030).
+ *
+ * The band is paint with a thickness, so its forward face has to stand
+ * ahead of the plate's and its back inside it. Laid flush the two are one
+ * plane in two materials and the band loses it: the Freighter's and the
+ * Gantry's both ended at the bow, and from ahead each band was two amber
+ * stubs past the plate's ends (#2030 review). So a band under `BAND_PROUD`
+ * of its plate is refused, and so is one that floats ahead of it.
  */
 export function bowPlate(root, { grey, amber }, { plate, band, names = {} }) {
-  if (plate) add(root, names.plate ?? 'bow_plate', box(...plate.size), grey, plate.at);
+  if (plate) {
+    const fore = (part) => part.at[0] + part.size[0] / 2;
+    const proud = fore(band) - fore(plate);
+    if (proud < BAND_PROUD - 1e-9)
+      throw new Error(
+        `bowPlate: the band's face stands ${proud.toFixed(3)} m proud of the plate's, under ${BAND_PROUD}`
+      );
+    if (band.at[0] - band.size[0] / 2 > fore(plate))
+      throw new Error('bowPlate: the band floats ahead of the plate');
+    add(root, names.plate ?? 'bow_plate', box(...plate.size), grey, plate.at);
+  }
   add(root, names.band ?? 'bow_band', box(...band.size), amber, band.at);
 }
 
@@ -4456,8 +4476,9 @@ export function reactorOutflow(root, { black, grey, rust, unlit }, opts) {
  * is here is only what a yard on a drive needs that a yard on the seabed
  * does not: the knees under a gallery hung off a flank, the rails the
  * gantry walks on, an A-frame leg and the bogie under it, the lifting beam
- * and the cab, the berths cut to the craft, and the gate across the mouth. The craft is the navy's two shapes and nothing else: a banded
- * cell (`plantCylinder`, the Caisson's plant) in a riveted lifting frame, a
+ * and the cab, the berths cut to the craft, and the gate across the mouth.
+ * The craft is the navy's two shapes and nothing else: a banded cell
+ * (`plantCylinder`, the Caisson's plant) in a riveted lifting frame, a
  * square wedge of a nose, a drive box with its louvres and an open screw,
  * and one gun on a ring. Built, not ported: every number is a hull script's
  * or the craft's plan below.
@@ -4498,8 +4519,8 @@ export const sparkPlan = {
  * <name>_p0..`, `deck_knee` unless named). They are what says, from the
  * beam, that the part is carried on the hull rather than being the hull.
  * Written for the yard deck the Gantry carried until #2030; its shop
- * galleries stand on them now, as `shop_knee`, from the hull's lower chine
- * to each gallery's foot.
+ * galleries stand on them now, as `shop_knee`, laid up the hull's lower
+ * shoulder to its chine and from there out to each gallery's foot.
  */
 export function deckKnees(root, mat, { name = 'deck_knee', x: stations, foot, head, t }) {
   bothSides((side, sgn) =>
