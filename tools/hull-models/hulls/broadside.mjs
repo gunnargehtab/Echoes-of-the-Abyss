@@ -32,7 +32,7 @@
  * 31.2 m across its parallel flanks — 0.26 of the length, far slimmer than
  * the Freighter — with a 7 m chamfer to a 15 m bow face, a square stern
  * notched twice for the tunnels, and the deck plate a metre and a half
- * inside its rim. Square-edged, as the Freighter and the Beacon are: a box,
+ * inside its rim. Square-edged, as the Freighter is: a box,
  * not a casting. The ram is the Bulwark's `ramBow` at this scale — a
  * chamfered plough plate at mid-depth whose bevelled rim runs just proud of
  * the box's bow chamfer, five teeth across its tip and the hazard band on
