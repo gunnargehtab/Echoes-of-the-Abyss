@@ -116,7 +116,8 @@
  * bow; no limb counted either side; nearest plan the Directorate's
  * Acolyte, then the Thurible, the Succentor and the Lure, and the first
  * plan of another navy the Consortium's Thurible since #2029 redrew it,
- * then the Knights' Harvester and the Consortium's Caisson and Gantry. `node tools/hull-models/plans.mjs chorister` reads
+ * then the Knights' Harvester and the Consortium's Verger, Beacon and Gantry,
+ * its Caisson having stood among them until #2030 redrew it. `node tools/hull-models/plans.mjs chorister` reads
  * the nearest plan live. Seven things the measure asks of the shape
  * or says of its neighbours, which a later edit can break without any
  * part looking wrong:

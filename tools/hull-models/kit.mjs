@@ -1474,7 +1474,8 @@ function shareAlike(root) {
  * buffer in corner order, so a reader that walks three's own vertex layout
  * (facets.mjs `ringsOf`, which takes rim vertex `i` of row `y` at
  * `y·(n + 1) + i`) read the buffers they leave across a cylinder's length
- * rather than round its rim: the Caisson's 2.3 m drive drum read at 22.12.
+ * rather than round its rim: the Caisson's 2.3 m drive drum, which it
+ * carried until #2030, read at 22.12.
  * check.mjs and a script run alone set none, so the file is written as
  * before. Returns the function that puts the previous tap back.
  */

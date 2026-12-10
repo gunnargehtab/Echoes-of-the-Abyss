@@ -92,7 +92,8 @@
  * (hulls/thurible-pelagia.mjs argues the pair apart), then the Harvester
  * and the Sower. The nearest of another navy's is the Knights' Thurible, a
  * dormant variant; the nearest a player fields was the Directorate's
- * Harvester until #2027 redrew it, and is the Consortium's Caisson. The
+ * Harvester until #2027 redrew it, then the Consortium's Caisson until
+ * #2030 redrew that, and is the Consortium's Freighter. The
  * measure reads the nearest plan live: `node tools/hull-models/plans.mjs
  * abyssal-submersible-pelagia`.
  *

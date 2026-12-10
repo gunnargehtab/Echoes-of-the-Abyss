@@ -99,7 +99,8 @@
  * after that, which moved the built hull's reading of it a little:
  *
  * - The pod alone, 26 m across, with a paddle, or with a fan head and no
- *   hold, read nearest the Caisson. A wide pod is a yard hull's plan
+ *   hold, read nearest the Caisson as it stood before #2030 redrew it. A
+ *   wide pod is a yard hull's plan
  *   whatever is put on its bow.
  * - With a hold lobe on each flank and no fan it read the Sower barely
  *   over the Beacon. The hold pair is what buys the Commune neighbour,

@@ -440,18 +440,21 @@ the Blight's, and §3.2 says which one the model lights.
 | Reed | Commune | 70 m | 12 | — | `reed-pelagia.glb` |
 | Bower | Commune | 105 m | 10 | grown out | `bower-pelagia.glb` |
 
-- **Caisson.** The skirmisher's wedge in plate and no longer tapering: a blunt plough bow
-  with a flat plate face and chamfered corners, flanks parallel from the shoulders for two
-  thirds of the length, a step in to the bare drive hull, a square stern with a
-  `propTunnel` a side. The caisson is `caissonBox` bolted over the forward two thirds, riveted
-  and patchworked, its after edge proud as a shoulder. On its back the plant: a `bandedTank`
-  pressure cylinder lying fore-and-aft with dished heads, two `stack`s abreast, a rank of
-  the kit's `louvres` down each side with no shutters. The Corvette's two tubes let into the
-  bow face either side of the plough plate with hinged muzzle doors (new), a low `citadel`
-  abaft the plant, `ballastBlisters`. No baffle, shroud or cowl. Resting lamps are the only
-  lamps: louvres brightest, stacks lit at the throat, floods along the caisson's edge, the
-  bridge ports; the muzzle doors flood only for a launch. Phase 4's brightest hull, and the
-  one whose lit upward area has to be large.
+- **Caisson.** From `bathyarch`, as #2030 redrew it a submarine: `pressureHull`, the
+  Corvette's cylinder a size up, closed aft by a stern cone, its ring frames bare along the
+  after two thirds; four `sternFins` and one open screw abaft the cone (`shroudedScrew` with
+  no shroud). The caisson is `caissonBox` bolted round the forward third, 4.5 m off the skin
+  a side: a chamfered box of plate with the cylinder's back standing through its crown, two
+  plate courses on it, a bolted flange across its after face as the shoulder, a blunt plough
+  bow with a stem plate down its face, and the Corvette's two tubes let into that face either
+  side of the stem with hinged muzzle doors (`bowTubes`). On the cylinder's crown abaft the
+  shoulder the plant: `machineryCasing`, narrower than the hull, with two `stack`s abreast
+  on its roof and a raked hood of louvres down each side with no shutters; a short `sail`
+  abaft it, a ballast tank under each bilge (`keelTanks`). No baffle, shroud or cowl.
+  Resting lamps are the only lamps: louvres brightest, stacks lit at the throat, floods
+  along the edges of the caisson's crown and across its shoulder, the sail's ports, the bow
+  lamp; the muzzle doors flood only for a launch. Phase 4's brightest hull, and the one
+  whose lit upward area has to be large.
 - **Reed.** `stem` with a fine `nose`, `growthRings` at two nodes where the stem swells, one
   narrow leaf blade off each node swept aft — starboard at the forward node, port at the
   after, through `flank` — and a narrow deep muscle-drive fluke. New: the Corvette's two
@@ -574,13 +577,14 @@ model of record by the owner's decision on #840.
   the launch sill and the engine-room louvres (the chart's light), the stack throats, the
   sail's and the cab's ports, the bow lamp. Nothing is clad unlit: the under-way clause
   brightens the same lamps. The gate's flood at a launch is a transient.
-- **Spark.** From `bathyarch`: the Caisson's `plantCylinder` as the cell, `squareWedge` for
-  the nose with `bowPlate` as its bumper, `repairPatches`, `rivetRows`, `bowStencil`,
-  `bowLamp`. New: `sparkPlan` (the craft's plan, which the Gantry's berths are cut to),
-  `liftFrame` (rails, end bars, skids, four corner posts with hazard caps and lifting eyes),
-  `craftDrive` (the drive box, the kit's `louvres` on its roof, an open screw on a hub drawn
-  in astern) and `craftGun` (the Derrick's barbette at a craft's scale). Resting lamps: the
-  two drive louvres and the nose mark. Nothing is clad unlit. The muzzle flare is a transient.
+- **Spark.** From `bathyarch`: `plantCylinder`, the Caisson's plant until #2030, as the cell,
+  `squareWedge` for the nose with `bowPlate` as its bumper, `repairPatches`, `rivetRows`,
+  `bowStencil`, `bowLamp`. New: `sparkPlan` (the craft's plan, which the Gantry's berths are cut
+  to), `liftFrame` (rails, end bars, skids, four corner posts with hazard caps and lifting
+  eyes), `craftDrive` (the drive box, the kit's `louvres` on its roof, an open screw on a hub
+  drawn in astern) and `craftGun` (the Derrick's barbette at a craft's scale). Resting lamps:
+  the two drive louvres and the nose mark. Nothing is clad unlit. The muzzle flare is a
+  transient.
 - **Rootstock.** `stem` on its own profile, swelling at four nodes and closed to a rounded
   growing tip at the bow, with no `nose`: a cone read as a ram on a hull that has nothing
   to ram with. Also `growthRings` at the four nodes plus a fifth behind the tip, a flat

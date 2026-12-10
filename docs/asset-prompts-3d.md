@@ -1942,8 +1942,9 @@ dying in a hull nobody owns get their own line hull, and the Commune's heavy, wh
 heavy. What a line hull's silhouette has to say at RTS distance is *whose Corvette this is*,
 because the duel is the Corvette's duel — both carry its two hardpoints and its 50 — and
 everything that differs is what the doctrine did to the hull around them: the Caisson is the
-skirmisher's wedge made in plate and no longer tapering, the Reed the same wedge drawn out to
-a stem. The Bower is the third and a state made into geometry, as the Glider was with its
+Consortium Corvette's pressure cylinder a size up with a box of plate bolted round its
+forward third, the Reed the skirmisher's wedge drawn out to a stem. The Bower is the third
+and a state made into geometry, as the Glider was with its
 drive cut and the Lure with its fan spread: the model is the hull grown out, because the
 anchor is the thing it is for. The lighting clauses are what the numbers give. The Caisson's
 is one band at every posture, as the Bulwark's is, because 64 idle and 64 cruise is a plant
@@ -1960,31 +1961,34 @@ has stopped trying, 90 m — a Corvette with a third more plate, a slower
 drive, and a plant that runs at one volume whether or not it is moving,
 four above the Klaxon's line at every posture (SIG 64 idle, 64 cruise, +25
 firing; the Corvette's gun, 50 at 550 m; 560 hull; 70 m/s; PR 2; 170
-nodules). A pressure box: the skirmisher's wedge made in riveted plate and
-no longer tapering — a blunt plough bow, a flat plate face with chamfered
-corners, flanks parallel from the shoulders aft to the step at two thirds
-of the length, then a step in to the bare drive hull and a square stern
-with two prop tunnels. The drive hull is bare of plate, not of drive: its
-ring frames stand unclad at the pitch the caisson is bolted to, and the
-drive lies along its back in the open, a banded pressure drum a side from
-the shoulder aft to a drive leg down into its prop tunnel.
-The caisson is the step: a box of heavier plate bolted over the
-forward two thirds, riveted, patchworked older-under-newer, its after edge
-standing proud of the drive hull as a shoulder — the third more plate,
-visible in the plan. On its back the plant: a riveted pressure cylinder
-lying fore-and-aft along the spine with dished heads, two stacks abreast
-of it, and a rank of exhaust louvres down each side that have no shutters,
-because there is nothing aboard to throttle. The Corvette's two torpedo
-tubes let into the bow face either side of the plough plate, with hinged
-muzzle doors; a low bridge citadel abaft the plant; ballast blisters low
-on the hull. Nothing aboard is there to quiet it: no baffle, no acoustic
-shroud, no cowl on anything. Burning bright at
-rest and under way alike — the louvres the brightest thing on the hull,
-the stacks lit at the throat, floods along the caisson's edge and the
-bridge ports — because the loud state is the only state; the muzzle doors
-flood for the instant of a launch. No dim state is drawn: the one quiet
-this hull has is Silent Running, and that is the trade stated once — the
-quiet or the 12%, never both.
+nodules). One riveted pressure cylinder, the Corvette's hull a size up,
+about a sixth as broad as it is long, closed aft by a stern cone with four
+stern fins and one open screw abaft it, no ring round the blades; its ring
+frames stand bare along the after two thirds, unclad and never replated.
+Bolted round the forward third, the caisson: one box of heavier riveted
+plate, its chines chamfered, patchworked older-under-newer, standing at
+least 4 m clear of the pressure hull on each flank, the cylinder's back
+standing through its crown, a blunt plough bow drawn in to a flat plate
+face over half its beam wide with a stem plate down its middle, its after
+face a square shoulder under a bolted flange — so the plan is a bolt, a
+square head a third of the length on a round shank, and the head is the
+third more plate. The Corvette's two torpedo tubes let into the plough
+face, one each side of the stem plate, with hinged muzzle doors. On the
+cylinder's crown abaft the shoulder the plant: a riveted machinery casing
+narrower than the hull, two stacks abreast on it, and a raked hood of
+exhaust louvres down each side that have no shutters, because there is
+nothing aboard to throttle; a short sail abaft the casing with a plane a
+side; ballast tanks under the turn of the hull inside its plan. Nothing
+aboard is there to quiet it: no baffle, no acoustic shroud, no cowl on
+anything. Nothing stands ahead of the stem plate or abaft the screw, and
+between the shoulder and the stern planes the shank carries its frames and
+nothing else outboard. Burning bright at rest and under way alike — the
+louvres the brightest thing on the hull, the stacks lit at the throat,
+floods along the edges of the caisson's crown and across its shoulder, the
+sail's ports, and one mark at the bow — because the loud state is the only
+state; the muzzle doors flood for the instant of a launch. No dim state is
+drawn: the one quiet this hull has is Silent Running, and that is the
+trade stated once — the quiet or the 12%, never both.
 ```
 
 ```text
@@ -2049,8 +2053,10 @@ so a craft modelled aboard would be drawn twice whenever the flight is out. Each
 cut to its craft instead, and the craft is drawn by the space it leaves. Three navies' modules
 hold the craft's plan once, read by both scripts; the Commune's sheaths are sized to a Runner
 with its leaves folded. A craft is a hull nobody crews: no bridge, no hatch, no port. The
-lighting clauses are the idle/cruise pair as ever. The +35 of a launch is the one transient
-every carrier shares, and the Order's two are cone figures, lit ahead and dark astern.
+Spark stands nothing 4 m clear of its cell: [factions.md](factions.md) exempts it by name,
+and its block says what it carries instead. The lighting clauses are the idle/cruise pair as
+ever. The +35 of a launch is the one transient every carrier shares, and the Order's two are
+cone figures, lit ahead and dark astern.
 
 These eight were authored outside rule 3's model of record, by the owner's decision on #840.
 They are a series break like any built hull, and answer to their blocks and the round trip.
@@ -2113,16 +2119,17 @@ else: a banded pressure cell lying fore-and-aft, dished at both heads, in
 a riveted lifting frame — a rail down each side, a skid under each rail
 that sits the Gantry's ways, a post at each corner with a hazard cap and a
 lifting eye on its head for the gantry's lifting beam — so the plan is a
-rectangle round a cylinder, and the rectangle is the berth's; a square
-wedge of a nose bolted to the frame, a bumper plate across its tip with
-the hazard band on it; one short thick gun on an open ring on the cell's
-crown forward, no shield; a riveted drive box aft with the exhaust louvres
-laid on its roof and an open four-bladed screw behind it, no shroud and no
-cowl. No dive planes and no ballast, because nothing on it changes depth;
-no bridge, no hatch, no port, because nobody rides it. Sustained glow from
-the exhaust louvres, the brightest thing on it, and one mark on the nose;
-burning bright under way on the same lamps; the muzzle flares for the
-instant of a shot.
+rectangle round a cylinder, and the rectangle is the berth's; nothing on
+it stands 4 m clear of the cell, because the frame is as wide as the berth
+it sits and no wider; a square wedge of a nose bolted to the frame, a
+bumper plate across its tip with the hazard band on it; one short thick
+gun on an open ring on the cell's crown forward, no shield; a riveted
+drive box aft with the exhaust louvres laid on its roof and an open
+four-bladed screw behind it, no shroud and no cowl. No dive planes and no
+ballast, because nothing on it changes depth; no bridge, no hatch, no
+port, because nobody rides it. Sustained glow from the exhaust louvres,
+the brightest thing on it, and one mark on the nose; burning bright under
+way on the same lamps; the muzzle flares for the instant of a shot.
 ```
 
 ```text
