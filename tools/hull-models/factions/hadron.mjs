@@ -1418,9 +1418,10 @@ export function listeningDome(root, { crystal: domeMat, seam }, opts) {
  * axis height there, as a `spar` station does: the Thurible's keel is
  * sheared under its belly and its hoops follow it (hulls/thurible-hadron.mjs);
  * the Verger's ride its body on the axis and leave it off. `name` is the
- * rank's, `pressure_rib` on every hull with one rank; the Lure carries two,
- * the keel's and the bladder's, and a second rank under one name is two
- * parts `seat` and `contacts.mjs` cannot tell apart (hulls/lure-hadron.mjs).
+ * rank's, `pressure_rib` on every hull with one rank. Until #2031 the Lure
+ * carried two, the keel's and the bladder's, and a second rank under one
+ * name is two parts `seat` and `contacts.mjs` cannot tell apart; it keeps
+ * the keel's alone now (hulls/lure-hadron.mjs).
  */
 export function pressureRibs(root, alloy, opts) {
   const { stations, tube = 0.35, lift = 0.1, flat, facets = 4, name = 'pressure_rib' } = opts;
@@ -1975,9 +1976,11 @@ export function fileRail(root, { alloy, crystal }, opts) {
  * `half` over it.
  *
  * `host` is the blade the root stands in, as `kiteBlade` returns it. The
- * root wall's four corners must lie under its skin, and a root that does
- * not throws: a plectrum rooted in water is one the conn view shows
- * floating (#2031: found here, not on a sheet).
+ * root wall is tested by the rectangle round it, `half` either side of
+ * the knife edge at each end of the root: all four of its corners must
+ * lie under the host's skin, and a root that fails throws, since a
+ * plectrum rooted in water is one the conn view shows floating (#2031:
+ * found here, not on a sheet).
  *
  * `pick` is the stone on the tip, the part that would strike: a crystal
  * cap cut as a table on the blade's own outline, from the tip `pick.width`
@@ -2009,8 +2012,8 @@ export function plectrumBlades(root, { alloy, crystal: pickMat }, opts) {
   if (pick.half <= half) throw new Error('plectrum_pick: no thicker than its blade');
   const cos = Math.cos(raise);
   const sin = Math.sin(raise);
-  // The root wall's corners once raised: `half` either side of the knife
-  // edge, square to the blade's face.
+  // The rectangle round the root wall once raised: `half` either side of
+  // the knife edge, square to the blade's face.
   for (const [x] of outline.slice(0, 2))
     for (const s of [-1, 1]) {
       const cy = y + s * half * cos;

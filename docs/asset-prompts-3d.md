@@ -1958,8 +1958,22 @@ square corners. The screw turns under the boards. It keeps the rostrum as a ram,
 rack on the after body's crown, the bladder as a black dome on a grey plate, and the plectrum
 as one girder crane on the port flank, its knee 2.4 m outboard of the drum, the hull's one
 part with no partner. It builds no antennae, eyes, limbs or spines
-(`tools/hull-models/hulls/lure-bathyarch.mjs`). The Knights' Lure keeps the rostrum and the
-fan as they were given.
+(`tools/hull-models/hulls/lure-bathyarch.mjs`). #2031 redrew the Knights' to its own, on the
+owner's reading of 10 December 2026: one pale-alloy blade 13 m in beam on the 100 m length,
+drawn to a point on the bow that is the rostrum, with no segment and no waist. The fan is kept
+as it was given: five straight-edged alloy blades, two a side about a telson, 44.2 m across,
+each with an unlit rib. They are rooted in a hexagonal hub 11.4 m in beam, which stands for the
+abdomen's last plate and carries the bladder as a cut crystal stone in a well, 5.9 m ahead of
+where the telson comes out of it. The file is one crystal crest of twelve teeth on the after
+blade's ridge, 18 m long. The plectrum is a mirrored pair, one swept blade a side amidships:
+each 15.5 m in span, its tip a chord 8 m long 18 m off the keel under a crystal pick, raised 17°
+about its root. The pair stands beside the file and 1.1 m higher than its tallest tooth, and
+reaches it nowhere; turned level about the same roots it lies flat. The fan is the wider by
+4.1 m a side, so the plan is still widest at the stern. It keeps the ribbed keel, stands one
+upright fin for the spines, and lights six photophores in three mirrored pairs. It builds no
+antennae, eyes, limbs, marginal spines or edge rows. The fan is its instrument beside the
+blade, read as the law's horn: a flare open astern
+(`tools/hull-models/hulls/lure-hadron.mjs`).
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun
