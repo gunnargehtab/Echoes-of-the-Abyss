@@ -1387,6 +1387,8 @@ const acrossKeel = ({ at, size }) =>
  * 0.56 m and the Freighter's by 0.85 m (#2030 review). It refuses a plate, or
  * a band laid alone, that begins ahead of the face, since that one floats,
  * and an `inset` so deep that an edge of the face is drawn in to nothing.
+ * A plate cut to the face has to end ahead of it too: one that ends at the
+ * face or behind it is buried in the hull, and the band is laid on nothing.
  *
  * `bumper` is the other relation, a craft's: the plate caps the tip of a
  * wedge and is wider than the tip all round, so the guard is turned over
@@ -1398,7 +1400,11 @@ const acrossKeel = ({ at, size }) =>
  * plane in two materials and the band loses it: the Freighter's and the
  * Gantry's both ended at the bow, and from ahead each band was two amber
  * stubs past the plate's ends (#2030 review). So a band under `BAND_PROUD`
- * of its plate is refused, and so is one that floats ahead of it.
+ * of its plate is refused, and so is one that floats ahead of it. Where
+ * the band runs past the plate's outline it lies on the hull's own face, as
+ * a band laid alone does, so there its back has to be at the face or behind
+ * it: a band whose back was only inside the plate hung its ends ahead of
+ * the face over water, past the plate's flanks.
  */
 export function bowPlate(root, { grey, amber }, { face, plate, band, bumper = false, names = {} }) {
   if (!face) throw new Error('bowPlate: no face to lie on');
@@ -1431,6 +1437,10 @@ export function bowPlate(root, { grey, amber }, { face, plate, band, bumper = fa
           throw new Error(`bowPlate: an inset of ${plate.inset} draws an edge of the face in to nothing at z ${z.toFixed(3)}, y ${y.toFixed(3)}`);
       });
     begins(plateName, back);
+    if (cutToFace && front <= face.x + 1e-9)
+      throw new Error(
+        `bowPlate: ${plateName} ends at ${front.toFixed(3)}, not ahead of the bow face at ${face.x.toFixed(3)}: buried`
+      );
     if (bumper) {
       for (const [z, y] of face.outline) {
         const off = offOutline(outline, [z, y]);
@@ -1442,6 +1452,7 @@ export function bowPlate(root, { grey, amber }, { face, plate, band, bumper = fa
     } else {
       onFace(plateName, outline);
       onFace(bandName, acrossKeel(band));
+      if (acrossKeel(band).some((corner) => offOutline(outline, corner) > 1e-9)) begins(bandName, aft(band));
     }
     const proud = fore(band) - front;
     if (proud < BAND_PROUD - 1e-9)
@@ -1877,6 +1888,25 @@ export function transducerDrum(root, mats, opts) {
 }
 
 /**
+ * Half the length of a hand wheel's spoke: the bar a hub turns its ring by,
+ * stood up the wheel a quarter-turn round from the ring's first corner,
+ * which is where a `torus` yawed about Y to face along the keel or along a
+ * toed axis has it. `R` is the ring's radius and `sides` the count it is
+ * cut to. The spoke ends where the tube's centre line crosses it: the
+ * ring's radius where a corner stands there and less between two, its
+ * inradius at the middle of a flat. The tube's centre is the thickest of it
+ * across the wheel, wider than a spoke as thick as the tube's radius at any
+ * count, so each end is inside the tube. Drawn to the radius a spoke stands
+ * out through a flat: a Furnace valve's did by 0.012 m and a Broadside
+ * breech wheel's by 0.034 m, both at six sides (#2030 review).
+ */
+function spokeHalf(R, sides) {
+  const step = (2 * Math.PI) / sides;
+  const offFlat = (((Math.PI / 2) % step) + step) % step - step / 2;
+  return (R * Math.cos(step / 2)) / Math.cos(offFlat);
+}
+
+/**
  * The tube casings outside the hull — the Broadside's whole argument, "the
  * four tubes as four casings, two a side in tandem along each flank: each a
  * banded pressure cylinder … toed a few degrees outboard so the after tube
@@ -1911,9 +1941,13 @@ export function transducerDrum(root, mats, opts) {
  * round each door lay in the flange's plane in another finish; under
  * `BAND_PROUD` the builder refuses it. The door
  * stands on the flange's face. The breech door is dogged: a hub through
- * it, the wheel on the hub facing aft, and one spoke up the wheel's
- * diameter through the hub, since a ring round a hub meets nothing
- * (`gasManifold`'s valves). The muzzle door is hinged: a knuckle standing
+ * it, the wheel on the hub facing aft, and one spoke up the wheel through
+ * the hub, since a ring round a hub meets nothing (`gasManifold`'s valves).
+ * The spoke ends inside the ring's tube, top and bottom, on its centre
+ * line (`spokeHalf`): the ring is cut to flats, and a spoke as long as the
+ * wheel's diameter stood out through one at each end. The toe turns wheel
+ * and spoke together about Y, so the spoke stays a quarter-turn round from
+ * the ring's first corner. The muzzle door is hinged: a knuckle standing
  * up its outboard edge, so the door swings out and clear of the hull. Both
  * doors are cladding: the muzzle floods only for the instant of a launch,
  * a transient, and a transient is not a lamp (docs/models-plan.md §3.2).
@@ -1993,7 +2027,9 @@ export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
   // The drum's flat is an apothem off its axis: a saddle's end is buried
   // when every corner of it is inside that.
   const apothem = r * Math.cos(Math.PI / facets);
-  const wheel = torus(tail.wheel.R, tail.wheel.t, rule.round(tail.wheel.t), rule.round(tail.wheel.R + tail.wheel.t));
+  const ringSides = rule.round(tail.wheel.R + tail.wheel.t);
+  const wheel = torus(tail.wheel.R, tail.wheel.t, rule.round(tail.wheel.t), ringSides);
+  const spoke = 2 * spokeHalf(tail.wheel.R, ringSides);
   const longest = Math.max(...casings.map((c) => c.length));
   saddles.at.forEach(([u, len], k) => {
     if (u < 0 || (u + len) / cos > Math.min(...casings.map((c) => c.length)))
@@ -2029,7 +2065,7 @@ export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
       add(root, `breech_hub_${name}`, cyl(tail.hub.r, tail.hub.r, tail.hub.length, n.hub), black, at(face - tail.door.h - tail.hub.length / 2 + tail.hub.sink), along);
       const wheelAt = at(face - tail.door.h - tail.wheel.stand);
       add(root, `breech_wheel_${name}`, wheel, grey, wheelAt, facing);
-      add(root, `breech_spoke_${name}`, box(tail.wheel.t, 2 * tail.wheel.R, tail.wheel.t), grey, wheelAt, [0, -sgn * toe, 0]);
+      add(root, `breech_spoke_${name}`, box(tail.wheel.t, spoke, tail.wheel.t), grey, wheelAt, [0, -sgn * toe, 0]);
       add(root, `hoop_lamp_${name}`, cyl(hoopLamp.r, hoopLamp.r, hoopLamp.width, n.hoop), lampM, at(hoopLamp.t), along);
       // The muzzle: its flange, the door on the flange's face, the knuckle
       // up the door's outboard edge.
@@ -2295,12 +2331,12 @@ export function cutterLadders(root, { grey, rust, unlit }, opts) {
  * standing forward off the header and the wheel on it facing the bow — and
  * the sight strip along its top in the unlit finish, lit only cutting with
  * the ladders (§3.2 rule 2). A wheel is a ring, and a ring round a hub
- * touches nothing, so each has one spoke, a bar up its diameter, and the hub
+ * touches nothing, so each has one spoke, a bar up the wheel, and the hub
  * runs from inside the header through the spoke's middle. The spoke ends on
  * the centre line of the ring's tube, top and bottom, where the ring as cut
- * crosses it: a flat at six sides, nearer the hub than the ring's radius.
- * Drawn to the radius, each end stood 0.012 m out through the tube (#2030
- * review). The builder refuses a hub that begins ahead of the header's face
+ * crosses it (`spokeHalf`): a flat at six sides, nearer the hub than the
+ * ring's radius. Drawn to the radius, each end stood 0.012 m out through
+ * the tube (#2030 review). The builder refuses a hub that begins ahead of the header's face
  * or stops short of its spoke: the first cut's hubs
  * ended 0.02 m abaft their spokes, so three wheels and three spokes hung on
  * nothing (#2030 review). Two things carry the header and say where the gas
@@ -2328,19 +2364,12 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
   // The chain a valve hangs by: header, hub, spoke, ring. The header's
   // forward face at its axis' height is a flat at any count that does not
   // divide by four, its inradius off the axis. The spoke stands up the
-  // wheel, a quarter-turn round from the ring's first corner, and ends
-  // where the tube's centre line crosses it: the ring's radius where a
-  // corner stands there and less between two, its inradius at the middle of
-  // a flat. The tube's centre is the thickest of it across the wheel, wider
-  // than the spoke at any count, so each end is inside the tube.
+  // wheel and ends inside the ring's tube (`spokeHalf`).
   const hubAft = valves.hub.x - valves.hub.length / 2;
   const hubFore = valves.hub.x + valves.hub.length / 2;
   const headerFace = hx + header.r * Math.cos(Math.PI / rule.round(header.r));
   const spokeAft = valves.wheel.x - valves.wheel.t / 2;
-  const ringSides = rule.round(valves.wheel.R + valves.wheel.t);
-  const ringStep = (2 * Math.PI) / ringSides;
-  const offFlat = (((Math.PI / 2) % ringStep) + ringStep) % ringStep - ringStep / 2;
-  const spokeHalf = (valves.wheel.R * Math.cos(ringStep / 2)) / Math.cos(offFlat);
+  const spoke = 2 * spokeHalf(valves.wheel.R, rule.round(valves.wheel.R + valves.wheel.t));
   if (hubAft >= headerFace)
     throw new Error(`gasManifold: a valve hub begins at ${hubAft}, ahead of the header's forward face at ${headerFace}`);
   if (hubFore <= spokeAft)
@@ -2369,7 +2398,7 @@ export function gasManifold(root, { rust, grey, unlit }, opts) {
     );
     // A ring round a hub meets nothing: the spoke is what the hub turns,
     // and the hub runs through it.
-    add(root, `valve_spoke_${tag}`, box(valves.wheel.t, 2 * spokeHalf, valves.wheel.t), grey, [valves.wheel.x, hy, z]);
+    add(root, `valve_spoke_${tag}`, box(valves.wheel.t, spoke, valves.wheel.t), grey, [valves.wheel.x, hy, z]);
   }
   add(root, 'manifold_strip', box(...strip.size), unlit, strip.at);
   if (feeds.sink <= 0) throw new Error('gasManifold: a feed has to start inside the header');

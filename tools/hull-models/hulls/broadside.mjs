@@ -124,7 +124,8 @@
  *   over its saddles. At the tail `tail_flange_<n>` in oxide, 6.4 m across,
  *   stands 0.1 m past the drum's end; `breech_door_<n>` on its face, a hub
  *   through the door, and the dogging wheel on the hub facing aft with one
- *   spoke up its diameter. `hoop_lamp_<n>`, 6.7 m across and 1.6 m wide,
+ *   spoke up it, 1.56 m long, its ends inside the ring's tube on the
+ *   tube's centre line. `hoop_lamp_<n>`, 6.7 m across and 1.6 m wide,
  *   lies round the drum from the flange forward, 0.26 m off the flank at
  *   its nearest. At the muzzle `muzzle_flange_<n>` stands 0.1 m past the
  *   drum's end, `muzzle_door_<n>` on its face, and `muzzle_hinge_<n>`, a
