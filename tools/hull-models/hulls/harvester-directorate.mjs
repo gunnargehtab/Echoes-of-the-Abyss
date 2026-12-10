@@ -149,7 +149,7 @@
  * a side, the oars, standing 5.8 to 6.5 m clear to port and 5.7 to 6.5 m
  * to starboard; nearest plan the Succentor, then the Treble, the Dredge
  * and the Thurible, and the first plan of another navy the Consortium's
- * Freighter since #2031 redrew the Knights' Harvester, which had been.
+ * Freighter. The Knights' Harvester stood there until #2031 redrew it.
  * `node tools/hull-models/plans.mjs harvester-directorate` reads the
  * nearest plan live.
  * Six things the measure asks of the shape, which a later edit can break

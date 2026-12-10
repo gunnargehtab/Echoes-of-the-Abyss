@@ -129,9 +129,9 @@
  * hand over all of it, rays down on the body every 0.25 m, the beam only
  * rises from the stern to x = +3 and only falls from there to the bow:
  * no station of 200 reverses by a centimetre. The nearest of another
- * navy's is the Consortium's Thurible, well under the Verger, since #2031
- * redrew the Knights' Harvester, which had been; the same
- * command reads the nearest plan live. What the measure asks of the shape is in pelagia.mjs, over the
+ * navy's is the Consortium's Thurible, well under the Verger. The Knights'
+ * Harvester stood there until #2031 redrew it. The same command reads the
+ * nearest plan live. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.5 m here (3 % of the length).
  *
  * THE DRIFTER'S FIELDED SIBLING. The Verger's is a dormant variant,

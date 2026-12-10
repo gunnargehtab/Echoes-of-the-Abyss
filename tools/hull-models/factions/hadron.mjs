@@ -37,6 +37,13 @@
  * Every Order hull's *listed* SIG is a cone figure (docs/systems-echo.md §8), so
  * light goes forward: the bow array is the bright thing, the spine at most a
  * thread to it, the flanks unlit at every posture.
+ *
+ * The Harvester is the exception, by its block (#2031). The Harvester block
+ * is written for any navy and names its own light: "running lights or marks
+ * along the hull, the dredge gear dark or marked no brighter". The Order's
+ * dredge gear is its bow, the cutter bar, so on that hull the bow is the
+ * dark thing and the three seams lie abaft it, one along each hold-blade
+ * and one on the spine (`holdBlades`, hulls/harvester-hadron.mjs).
  */
 import {
   THREE,
@@ -3055,6 +3062,38 @@ export function ridgeRun(root, name, mat, blade, { from, to, size: [tall, wide],
 }
 
 /**
+ * A prism let into a blade's crown — a canopy, a control prism: a
+ * four-sided point lying on the keel line from its base at station `from`
+ * to its point at `to`, `2 · half` across at the base. `prism` laid level
+ * on a crown stands its side corners over the flank, since the flank falls
+ * away under them; this one is seated by the skin. The base's side corners
+ * lie `sink` under the flank's facets and the point `sink` under the
+ * ridge, and both the lateral edges and the flank are straight between
+ * those stations, so each edge is under the skin by `sink` its whole
+ * length and only the two upper facets show. The base's upper corner
+ * stands `proud` of the ridge, which is what there is of it to see from
+ * the side. A prism stays ahead of the shoulder or abaft it, where the
+ * flank is one facet. `blade` is what `kiteBlade` returned.
+ */
+export function crownPrism(root, name, mat, blade, { from, to, half, proud, sink = 0.05 }) {
+  const skin = blade.crown(from) * (1 - half / blade.halfBeam(from)) - sink;
+  const point = blade.crown(to) - sink;
+  const pitch = Math.atan2(point - skin, to - from);
+  // The base is square to the prism's own axis, so its upper corner leans
+  // aft by the pitch; `proud` is measured where that corner stands.
+  const tall = (blade.crown(from) + proud - skin) / Math.cos(pitch);
+  return prism(root, mat, {
+    name,
+    fore: 0,
+    aft: 1,
+    length: Math.hypot(to - from, point - skin),
+    at: [(from + to) / 2, (skin + point) / 2, 0],
+    rot: [0, 0, pitch],
+    scale: [1, tall, half],
+  });
+}
+
+/**
  * The Light Scout's instrument: "a bar, one straight hydrophone bar at
  * right angles to the keel abaft amidships, standing clear of the blade on
  * both sides and drawn to a point at each end". One alloy prism laid
@@ -3338,9 +3377,9 @@ export function hydrophoneMasts(root, { alloy, crystal: head }, { x, y, z, r, he
 }
 
 /* --------------------------------------------------------------------------
- * The Harvester (#2031, off #2023) — the fourth shared kind built rather
- * than ported, and the one whose block asks for the thing this navy must
- * never draw: "wide cargo body" (the Harvester block). The approved export
+ * The Harvester (#2031, off #2023) — built rather than ported, as the
+ * three size classes above are, and the one kind whose block asks for the
+ * thing this navy must never draw: "wide cargo body" (the Harvester block). The approved export
  * was that body, a box 20 m in beam on 75 m with a wedge at each end, and
  * the law's measure read it nearest a Consortium hull. The owner's reading
  * (10 December 2026, #2031): every plan with one wide solid cargo body read

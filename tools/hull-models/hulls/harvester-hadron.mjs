@@ -24,7 +24,7 @@
  * DID NOT SAY" lists them. Metre-true at 75 m along +X, the hull axis at
  * y = 0: the nine teeth's points are on the bow at +37.5 and the drive
  * prism's on the stern at −37.5, 30.0 m across the hold-blades' tips and
- * 6.7 m from the keel blade's foot to the fin's head. 32 parts, 408
+ * 6.7 m from the keel blade's foot to the fin's head. 32 parts, 400
  * triangles, four materials: `pale_alloy`, `shadow_indigo`,
  * `resonance_crystal`, and `crystal_seam` at the 1.6 the export burned at.
  * No accent: the Knights' symmetry is the one nothing breaks, and every
@@ -49,14 +49,19 @@
  *   axis. Each comes out from under the bar's leading edge and shows 4.0 m
  *   ahead of it from above. The teeth are unlit crystal.
  * - `cutter_brace_s` and `cutter_brace_p`: an alloy brace a side, level on
- *   the axis, from inside the blade's flank at x = +19 out to the bar
- *   7.5 m off the keel, 1.4 m across at the blade and 0.9 m at the bar.
- * - `intake_s` and `intake_p`: a shadow-indigo throat a side, its mouth
- *   3.0 m across and 2.1 m deep inside the bar 3.3 m off the keel, drawn
- *   aft along the blade's flank to a point at x = +22.5. Its inboard side
- *   lies in the blade, so from above it is a dark gusset between blade and
- *   brace. Teeth, bar, throat, blade: what is cut goes aft to the holds
- *   inside the keel blade.
+ *   the axis, 1.4 m across at its root and 0.9 m at the bar. The root is
+ *   inside the keel blade, at x = +19 and 1.4 m off the keel, where the
+ *   blade is 5.8 m in beam: all four corners of its end are under the
+ *   blade's skin, the nearest by 0.15 m. Its axis leaves the chine at
+ *   x = +21.7, 2.8 m off the keel, and its other end is inside the bar,
+ *   7.5 m off the keel.
+ * - `intake_s` and `intake_p`: a shadow-indigo throat a side. Its mouth,
+ *   3.0 m across and 2.1 m deep, is on the bar's axis 3.3 m off the keel,
+ *   all four corners inside the bar, the nearest by 0.20 m. It is drawn
+ *   aft along the blade's flank to a point inside the blade at x = +22.5.
+ *   Its inboard side lies in the blade, so from above it is a dark gusset
+ *   between blade and brace. Teeth, bar, throat, blade: what is cut goes
+ *   aft to the holds inside the keel blade.
  * - It is not the Light Scout's bar. That one stands abaft amidships with
  *   a crystal hydrophone on each end and nothing ahead of it; this one is
  *   the bow, its ends are short and alloy, and the comb stands ahead of it.
@@ -70,9 +75,12 @@
  *   x = −33.5, and forward to 4.8 m at x = +31.5, where it is cut square
  *   inside the bar (`nose`) and comes to no point. Pale alloy, a ridge on
  *   the crown and a knife edge at each chine.
- * - **The control prism**, `control_prism`: a shadow-indigo prism let into
- *   the crown from x = +11 to +20, 3.6 m across at its after end, where it
- *   stands 0.50 m over the ridge, and drawn in to 0.6 m forward.
+ * - **The control prism**, `control_prism` (`crownPrism`): a shadow-indigo
+ *   prism let into the crown from x = +10.9 to +20. Its after end is
+ *   3.0 m across: the corner on the keel stands 0.45 m over the ridge and
+ *   the corner on each side lies 0.05 m under the blade's skin. It is
+ *   drawn forward to a point 0.05 m under the ridge at x = +20, so from
+ *   above it is a triangle, its point toward the bow.
  * - **The two hold-blades**, `hold_blade_s` and `hold_blade_p`
  *   (`holdBlades`), the cargo: each one alloy blade cut as a table, its
  *   knife edge 0.6 m under the axis and 2.2 m deep at the table. Its root
@@ -103,17 +111,17 @@
  * LIGHT. SIG 18 is the band "16–35, dim running lights" and the block's
  * clause is "running lights or marks along the hull, the dredge gear dark
  * or marked no brighter", so the resting light is three runs of
- * `crystal_seam`, each 0.5 m wide: `seam_s` and `seam_p`, 14 m on each
+ * `crystal_seam`, each 0.3 m wide: `seam_s` and `seam_p`, 14 m on each
  * hold-blade's table from x = −17 to −3, 5.0 m off the keel and inboard of
  * the bay; and `seam_aft`, 8 m on the spine's ridge from x = −21 to −13.
  * All three face up and run parallel to the keel. The dredge gear carries
  * none. The loud state is the same three, brighter. `node
  * tools/hull-maps/build.mjs harvester-hadron` on 10 December 2026: raw E
- * 16.16, calibrated 1.62 against a target of 1.63, gain ×0.102, and no
+ * 10.15, calibrated 1.62 against a target of 1.63, gain ×0.163, and no
  * line from the light audit.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs harvester-hadron` read
- * the baked map on 10 December 2026: mirror 0.99; fill 0.49; no waist; a
+ * the baked map on 10 December 2026: mirror 1.00; fill 0.49; no waist; a
  * forked reach of 5 % of the length, which is the comb; nearest plan the
  * Antiphon, its nearest kin. The command reads those live, and nothing
  * reads a ranking past them.
@@ -133,15 +141,16 @@
  *   where it is 6 m in beam or more.
  * - **The bar** is a stroke ten rows across at the bow end, two columns
  *   thick in its end rows and three in the rows inboard of them.
- * - **The braces** ink two pixels each, in the third row out from the
- *   keel.
+ * - **The braces** ink one pixel each in the third row out from the keel,
+ *   one pixel clear of the bar. In the second row out the blade, the brace
+ *   and the intake together ink the four columns abaft the bar.
  * - **The teeth** ink nothing: nine points on a 2.15 m pitch cover under
  *   half of any pixel ahead of the bar.
  * - One pixel is inked on one side of the keel alone: the second row out
- *   at 16.5 to 18.5 m ahead of amidships, where the blade and the brace's
- *   root cover 0.500 of the pixel to starboard and 0.484 to port. The
- *   model is mirrored there; the bake's outline differs from its own
- *   reflection by a map pixel.
+ *   at 16.5 to 18.5 m ahead of amidships, abaft the braces' roots, where
+ *   the keel blade covers 0.500 of the pixel to starboard and 0.484 to
+ *   port. The model is mirrored there; the bake's outline differs from
+ *   its own reflection by a map pixel.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -228,7 +237,7 @@ hadron.holdBlades(
     y: -0.6,
     half: 1.1,
     bay: { inset: [6.6, 4.1, 3.4, 3.45], coaming: [0.6, 0.35], floor: 0.12 },
-    light: { z: 5, run: [-17, -3], size: [0.3, 0.5] },
+    light: { z: 5, run: [-17, -3], size: [0.3, 0.3] },
   }
 );
 
@@ -250,20 +259,18 @@ hadron.cutterBar(
       fall: 0.3,
       heel: -0.2,
     },
-    brace: { r: [0.7, 0.45], from: [19, 2.4], to: [30.8, 7.5] },
-    intake: { r: [0, 1.5], from: [22.5, 2.2], to: [31, 3.3], y: -0.15, press: 0.7 },
+    brace: { r: [0.7, 0.45], from: [19, 1.4], to: [30.8, 7.5] },
+    intake: { r: [0, 1.5], from: [22.5, 2.2], to: [31.5, 3.3], y: -0.15, press: 0.7 },
   }
 );
 
 // The accents on the back: the control prism ahead of the holds and the
 // spine's ridge between and abaft them.
-hadron.prism(root, shadow, {
-  name: 'control_prism',
-  fore: 0.2,
-  aft: 1.2,
-  length: 9,
-  at: [15.5, blade.crown(11) - 0.4, 0],
-  scale: [1, 0.75, 1.5],
+hadron.crownPrism(root, 'control_prism', shadow, blade, {
+  from: 11,
+  to: 20,
+  half: 1.5,
+  proud: 0.45,
 });
 hadron.ridgeRun(root, 'spine_ridge', shadow, blade, {
   from: -30.5,
@@ -296,7 +303,7 @@ hadron.prism(root, crystal, {
 hadron.ridgeRun(root, 'seam_aft', seam, blade, {
   from: -21,
   to: -13,
-  size: [0.3, 0.5],
+  size: [0.3, 0.3],
   proud: 0.5,
 });
 
