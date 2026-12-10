@@ -77,7 +77,7 @@
  * bilateral symmetry, and every approved Order variant takes the faction
  * block over the kind's asymmetry (hulls/chorister-hadron.mjs, the lamps
  * and the gun on the centreline; hulls/verger-hadron.mjs, the hatches;
- * hulls/acolyte-hadron.mjs, the tripod as three mirrored pairs;
+ * hulls/acolyte-hadron.mjs, the lit knees as mirrored pairs of marks;
  * hulls/thurible-hadron.mjs, seven cells as eight). So the Order's Lure
  * is bilaterally symmetric, every pair drawn through `bothSides` (port
  * −z, #642):
@@ -88,8 +88,7 @@
  *   a limb on the centreline would stand over the file it strikes and
  *   read as a spine, and the Order's instruments are played in pairs —
  *   the Tocsin's brace blades, the Lance's guard wings. The kind's one
- *   limb becomes two as the Acolyte's tripod became three pairs and the
- *   Thurible's seven cells eight.
+ *   limb becomes two as the Thurible's seven cells became eight.
  * - **The file on the centreline** (`fileRail`), where the Directorate's
  *   is a metre to starboard: a toothed rail down the tail's spine, which
  *   is what the spine is between the two runs.
@@ -321,7 +320,7 @@ root.name = 'hadron_lure';
 /**
  * The seven segments, stern first: `[name, x, half-length, radius, material]`,
  * each a four-facet spar about its own middle, a double-ended wedge tapering
- * to 0.3 over the outer half of each end (the Acolyte's, the Thurible's).
+ * to 0.3 over the outer half of each end (the Thurible's).
  * Four abdomen segments growing toward the bow, segment_1 the bladder in
  * crystal; three carapace segments, the middle one the widest.
  */

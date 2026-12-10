@@ -68,8 +68,9 @@
  * variant takes the faction block over the kind's asymmetry: the
  * Chorister's lamps and gun went on the centreline (hulls/chorister-hadron.mjs,
  * the spine-gun as a rail each side of the spine), the Verger's hatches
- * into two mirrored pairs (hulls/verger-hadron.mjs), the Acolyte's tripod
- * into three mirrored pairs (hulls/acolyte-hadron.mjs). So the Order's
+ * into two mirrored pairs (hulls/verger-hadron.mjs), the Acolyte's lit
+ * knees into mirrored pairs, which since #2031 are two pairs of marks on
+ * its bars (hulls/acolyte-hadron.mjs). So the Order's
  * Thurible is bilaterally symmetric, every pair drawn through `bothSides`
  * (port −z, #642), and a mirrored rack is an even count:
  *
@@ -128,7 +129,8 @@
  *   a cliff three metres long with the tail's first segment emerging
  *   through it; its lower corners are the kite's trailing corners.
  * - **The tail** is the family's three segments on one axis (`spar`, four
- *   facets, the Chorister's and the Acolyte's), shadow indigo, each a
+ *   facets, the Chorister's, and the Acolyte's until #2031 redrew it as a
+ *   blade), shadow indigo, each a
  *   double-ended wedge about its own middle pressed 0.6 tall by 1.4 wide:
  *   segment_2 at x −38, 16 m on 4.4 of radius (8.7 in beam, 3.7 tall);
  *   segment_1 at −25, 18 m on 5.2 (10.3 by 4.4); segment_0 at −11, 19 m on
@@ -291,7 +293,8 @@ const shieldBelly = (x) => -ridge(x);
 /**
  * The tail's three segments, stern first: `[name, x, half-length, radius]`,
  * each a four-facet spar about its own middle, a double-ended wedge
- * tapering to 0.3 over the outer half of each end (the Acolyte's).
+ * tapering to 0.3 over the outer half of each end (the Order's Acolyte's,
+ * until #2031 redrew it as a blade).
  */
 const SEGMENTS = [
   ['segment_2', -38, 8, 4.4],
