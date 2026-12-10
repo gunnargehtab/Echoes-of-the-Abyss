@@ -338,8 +338,9 @@ export function sweep(stations, section) {
       // A quad between stations whose beam and height change by different
       // ratios is not flat, so its diagonal decides where its surface stands.
       // The port side walks round the section the other way, so one diagonal
-      // everywhere cuts port's quads on the mirror of starboard's: 0.80 m
-      // apart in height on the CHINE pair test/sweep.test.mjs reads (#2117).
+      // everywhere cut port's quads on the other diagonal from starboard's
+      // mirror: 0.80 m apart in height on the CHINE pair
+      // test/sweep.test.mjs reads (#2117).
       // An edge whose midpoint is port of the keel takes the other diagonal;
       // one centred on it is its own mirror and flat, so either cut holds.
       else if (section[j][0] + section[k][0] < 0) {
