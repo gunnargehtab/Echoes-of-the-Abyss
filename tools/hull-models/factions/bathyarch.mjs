@@ -2011,7 +2011,7 @@ export function tubeCasings(root, { black, grey, rust, lampM }, opts) {
   // hull but for the saddles.
   const hoopIn = zb + (hoopLamp.t - hoopLamp.width / 2) * sin - hoopLamp.r * cos;
   if (hoopIn - flank < 0.2)
-    throw new Error(`tubeCasings: a hoop lamp stands ${hoopIn - flank} m off the flank, a graze: 0.2 m of water or a mount`);
+    throw new Error(`tubeCasings: a hoop lamp stands ${hoopIn - flank} m off the flank, a graze: under the 0.2 m of water a hoop needs`);
   // Each ring at its own radius: the casing's count, the bands' and the
   // flanges' a step out from it, the doors' a step in, the hoop lamp's.
   const facets = rule.round(r);
