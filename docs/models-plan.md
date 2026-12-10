@@ -272,12 +272,16 @@ with a drive, sized to its berths. None carries a weapon.
 | Acolyte | Directorate | 58 m | 10 | limbs planted | `acolyte-directorate.glb` |
 | Herald | Knights | 65 m | 6.3 | mouth open | `herald-hadron.glb` |
 
-- **Beacon.** `boxHull` over a `bandedHull` pressure body, `ballastBlisters`, one
-  `propTunnel` in a square stern, `rivetRows` patchworked older-under-newer. New: the
-  transducer drum athwartships in a bolted cradle — a banded cylinder wider than the hull
-  and proud of both flanks, hoop flanges, a dogged inspection hatch, a stub lamp mast over
-  it. Resting lamps: dim amber running lights along the hull line and the drum's hoop
-  lamps; the ping flood is a transient.
+- **Beacon.** From `bathyarch`, as #2030 redrew it a submarine: `pressureHull`, a stout
+  cylinder closed by a dished head at each end, a short `sail`, a ballast tank under each
+  bilge (`keelTanks`), four `sternFins` and one `shroudedScrew` abaft the after head,
+  `shellPlates` and `shellRivets` patchworked older-under-newer. New with the first model
+  (#784), and rebuilt round a saddle in #2030: `transducerDrum`, the drum athwartships
+  amidships, carried high between two bolted cheeks let into the crown — a banded cylinder
+  bigger round than the hull, its dished heads 4 m clear of each flank, hoop flanges, a
+  dogged inspection hatch, a stub lamp mast over it. Resting lamps: dim amber running
+  lights along the crown's shoulders and a lit hoop round each end of the drum; the ping
+  flood is a transient.
 - **Glider.** `podBody` on the centreline; two broad wings swept aft from one station, one off
   each flank on a narrow stalk, the starboard the longer by a tip drawn out aft (`finPair`
   `drawn`, #2028) — each a
@@ -439,7 +443,7 @@ the Blight's, and §3.2 says which one the model lights.
 - **Caisson.** The skirmisher's wedge in plate and no longer tapering: a blunt plough bow
   with a flat plate face and chamfered corners, flanks parallel from the shoulders for two
   thirds of the length, a step in to the bare drive hull, a square stern with a
-  `propTunnel` a side. The caisson is `armouredSlab` bolted over the forward two thirds, riveted
+  `propTunnel` a side. The caisson is `caissonBox` bolted over the forward two thirds, riveted
   and patchworked, its after edge proud as a shoulder. On its back the plant: a `bandedTank`
   pressure cylinder lying fore-and-aft with dished heads, two `stack`s abreast, a rank of
   the kit's `louvres` down each side with no shutters. The Corvette's two tubes let into the
@@ -554,20 +558,22 @@ model of record by the owner's decision on #840.
 | Treble | Directorate | 16 m | 8 | — | `treble-directorate.glb` |
 | Versicle | Knights | 22 m | 9 | — | `versicle-hadron.glb` |
 
-- **Gantry.** From `bathyarch`: the `boxHull` the Tender first carried for the drive with `bowPlate`, a
-  `citadel` as the bridge house across the slip's head, two `propTunnel`s notched into the
-  stern either side of the mouth, `ballastBlisters` under the yard's overhang,
-  `exhaustLouvres` in the vent, a `stackBand` throat on each shop's stack, `cargoHatch`,
-  `doggedHatch`, `repairPatches`, `rivetRows`, `bowStencil`, `bowLamp`; and the Slipway's own
-  words at a hull's numbers — kit.mjs `slipwayBed` for the yard deck, the slip floor, its two
-  line lights and the launch sill, kit.mjs `slipwayGantry` for the crane, `slipwayHall` for
-  the two shops. New: `deckKnees` under the yard, `craneRails`, `craneLeg` (an A-frame a side)
-  and `craneBogie` handed to `slipwayGantry`, `liftingBeam`, `craneCab`, `craftBerth` (a
-  berth cut to `sparkPlan`, built empty) and `launchGate`. Built with the deck empty, the gate
-  shut and the gantry parked between the berths. Resting lamps: the slip's line lights, the
-  girder's worklight, the launch sill and the engine-room louvres (the chart's light), the
-  stack throats, the citadel, bridge and cab ports, the bow lamp. Nothing is clad unlit: the
-  under-way clause brightens the same lamps. The gate's flood at a launch is a transient.
+- **Gantry.** From `bathyarch`, as #2030 redrew it a submarine: `chinedHull` for the drive
+  with `bowPlate`; a shop gallery a side over the after three fifths (`flankSlabs`, a body
+  with seven bays let into its face and a roof plate to the same outline), each on eight
+  `deckKnees` named `shop_knee`; `craneRails` along the roofs' outer eaves; `exhaustLouvres`
+  on a plenum with a `stack`, its band and a `stackBand` throat on each roof aft; a `sail` at
+  the slip's head, `cargoHatch`, `deckHatches`; and two shrouded screws abaft a skeg, each
+  ring let into the keel flat (`skegScrews`). The Slipway's own words at a hull's numbers are
+  kit.mjs `slipwayBed`, for the bed on the crown, the slip floor, its two line lights and the
+  launch sill, and kit.mjs `slipwayGantry` for the crane; the shops are no longer
+  `slipwayHall`. `craneLeg` (an A-frame a side) and `craneBogie` are handed to
+  `slipwayGantry`, with `liftingBeam`, `craneCab`, `craftBerth` (a berth cut to `sparkPlan`,
+  built empty) and `launchGate`. Built with the slip empty, the gate shut and the gantry
+  parked between the berths. Resting lamps: the slip's line lights, the girder's worklight,
+  the launch sill and the engine-room louvres (the chart's light), the stack throats, the
+  sail's and the cab's ports, the bow lamp. Nothing is clad unlit: the under-way clause
+  brightens the same lamps. The gate's flood at a launch is a transient.
 - **Spark.** From `bathyarch`: the Caisson's `plantCylinder` as the cell, `squareWedge` for
   the nose with `bowPlate` as its bumper, `repairPatches`, `rivetRows`, `bowStencil`,
   `bowLamp`. New: `sparkPlan` (the craft's plan, which the Gantry's berths are cut to),
