@@ -2063,11 +2063,11 @@ idle, 66 cruise, +35 at every launch; no weapon; HYD 45; a flight of two
 Sparks, rebuilt one every 45 s; 1,500 hull; 38 m/s; PR 2). One riveted box
 pressure hull, the drive, its chines chamfered, the forward ninth drawn in
 to a blunt bow face half the beam wide, the stern cut square. Bolted down
-each flank over the after three fifths and run out flush with the stern
-face, a shop gallery: the Slipway's hall afloat, one long riveted box
-standing from the middle of the hull's flank to above the crown and at
-least 4 m clear of the pressure hull, carried on a knee under each
-pilaster, pilastered, ridged, its forward outboard corner chamfered, a
+each flank over the after three fifths and run out to the stern, its after
+face the stern's own, a shop gallery: the Slipway's hall afloat, one long
+riveted box standing from the middle of the hull's flank to above the
+crown and at least 4 m clear of the pressure hull, carried on a knee under
+each pilaster, pilastered, ridged, its forward outboard corner chamfered, a
 hazard stripe along its inner eave, one banded stack and a rank of louvres
 on a plenum over its engine room aft — so the plan is a narrow chamfered
 bow and a broad square back, and the back is the yard. Between the two
@@ -2088,11 +2088,11 @@ with its fall and a lifting beam as long as a Spark's corner posts are
 apart, the operator's cab hung on the girder's after face at its starboard
 end, inside the beam. Two shrouded screws abreast under the stern abaft a
 heavy skeg, a rudder abaft each, all inside the hull's length, so nothing
-stands off the stern face; plate patchworked older-under-newer. No turret,
-no tube, no mount, no hydrophone: nothing on this hull points at anything,
-and the slip is what it fires. Sustained glow at rest — the line lights
-down both edges of the slip, the girder's worklight, the launch sill and
-the engine-room louvres, the light the chart reads — with the stack
+stands abaft the shops' after faces; plate patchworked older-under-newer.
+No turret, no tube, no mount, no hydrophone: nothing on this hull points at
+anything, and the slip is what it fires. Sustained glow at rest — the line
+lights down both edges of the slip, the girder's worklight, the launch sill
+and the engine-room louvres, the light the chart reads — with the stack
 throats, the sail's ports and the cab's ports for the eye that gets
 closer, and one mark at the bow; burning bright under way on the same
 lamps, because 66 is over the Klaxon's line; the gate drops and the slip

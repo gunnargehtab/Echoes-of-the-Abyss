@@ -9,14 +9,14 @@
  * at every launch; no weapon; HYD 45). One riveted box pressure hull, the
  * drive, its chines chamfered, the forward ninth drawn in to a blunt bow
  * face half the beam wide, the stern cut square. Bolted down each flank
- * over the after three fifths and run out flush with the stern face, a
- * shop gallery … Between the two shops, on the crown and inside the hull's
- * own beam, runs the slip, open at the stern … A sail stands on the crown
- * at its head … The two berths lie on the slip in tandem, both bow-aft to
- * the mouth … Over the slip, parked between the berths and the tallest
- * thing on the hull, the gantry … Two shrouded screws abreast under the
- * stern abaft a heavy skeg, a rudder abaft each, all inside the hull's
- * length."
+ * over the after three fifths and run out to the stern, its after face the
+ * stern's own, a shop gallery … Between the two shops, on the crown and
+ * inside the hull's own beam, runs the slip, open at the stern … A sail
+ * stands on the crown at its head … The two berths lie on the slip in
+ * tandem, both bow-aft to the mouth … Over the slip, parked between the
+ * berths and the tallest thing on the hull, the gantry … Two shrouded
+ * screws abreast under the stern abaft a heavy skeg, a rudder abaft each,
+ * all inside the hull's length."
  *
  * Built, not ported (#2030, off #2023; first built in #840). Until then
  * this file drew a box hull with a yard deck laid across its after three
@@ -31,7 +31,7 @@
  * root scale, the hull axis at y = 0: the bow band's face is the bow at
  * +70 and the shops' after faces the stern at −70, the bed and the rudders
  * ending with them and the pressure hull's stern band 0.05 m inside,
- * 36.0 m across the shops' faces, and 42.75 m from the skeg's foot to the
+ * 36.0 m across the shops' faces, and 42.8 m from the skeg's foot to the
  * worklight on the girder. 360 parts, 5,336 triangles, seven materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_flood`,
  * `amber_vent` and `amber_lamp`. No accent is named: the hull, the shops
@@ -150,7 +150,9 @@
  *   the shops' faces, its underside 26.0 m over the axis: 10 m over the
  *   roofs and 9.2 m over the ridges it crosses, and 3 m higher than the
  *   stacks' throats, which stand 32 m abaft it;
- *   `gantry_worklight`, a strip 34 m long on the forward edge of its top;
+ *   `gantry_worklight`, a strip 34 m long, 0.9 m wide and 0.4 m high
+ *   seated on the forward edge of its top, its foot the girder's top at
+ *   29.4 m over the axis and its own top at 29.8;
  *   the trolley on the keel line, let 0.1 m into its underside, and the
  *   fall from it to `spreader_beam`, the lifting beam, 5.3 m over the
  *   floor: a bar with a cross-head at each end, the two 13.6 m apart as
@@ -268,6 +270,15 @@
  *   the ridges and the rails; grey, the newest, is the shops, the bed,
  *   the sail and the gantry. From above the two roofs and the bed are
  *   three grey bars on black, a step apart on the chart's value scale.
+ * - **A 0.05 m lip at the stern.** The block cuts the stern square and
+ *   makes the shops' after faces the stern; it does not say where the
+ *   hull's own plate ends. Two faces in one plane in two materials
+ *   flicker (#2030 review), so the hull's stern band ends at x = −69.95
+ *   and the shops, the bed and the rudders at −70, 0.05 m abaft it: the
+ *   stern is closed and square, and nothing is past 140 m. For the same
+ *   reason the worklight is seated on the girder's top rather than let
+ *   into it: its forward face stands over the girder's and shares only
+ *   an edge with it.
  * - **Four amber marks at the bow, one of them lit.** `bow_band` and the
  *   two stencils are hazard paint, the navy's asset number (Block 2);
  *   only `bow_lamp` is lit, the navigation mark the glow table's floor
@@ -548,7 +559,10 @@ bathyarch.launchGate(root, { grey, rust, amber }, {
 // berths — an A-frame leg a side on a bogie riding the rail on its shop's
 // roof, the girder across the whole beam, over both ridges and higher than
 // both stacks, which stand 32 m abaft it, the trolley under it and its fall,
-// the worklight along the girder's top —
+// the worklight seated on the forward edge of the girder's top, its foot
+// the top's own plane: let into the top, its forward face lay in the
+// girder's for the depth it was let in, one plane in two materials (#2030
+// review); seated, the two faces share an edge —
 // then the lifting beam on the fall and the cab against the girder's after
 // face at its starboard end.
 const GIRDER = { foot: EAVE + 10, h: 3.4, w: 3.6 };
@@ -559,6 +573,7 @@ const TROLLEY = { size: [4.8, 2, 4.8], sink: 0.1 };
 const TROLLEY_FOOT = GIRDER.foot + TROLLEY.sink - TROLLEY.size[1];
 const BEAM = { y: FLOOR.top + 5.3, t: 0.6 };
 const FALL = { top: TROLLEY_FOOT + 0.1, foot: BEAM.y + BEAM.t / 2 - 0.1 };
+const WORKLIGHT = [0.9, 0.4, 34];
 const gantry = slipwayGantry(root, { beam: grey, trolley: amber, cable: black, worklight: lampM }, {
   index: 0, x: CX,
   leg: bathyarch.craneLeg({
@@ -569,7 +584,7 @@ const gantry = slipwayGantry(root, { beam: grey, trolley: amber, cable: black, w
   beam: { size: [GIRDER.w, GIRDER.h, 2 * GALLERY.z[1]], y: GIRDER.foot + GIRDER.h / 2 },
   trolley: { size: TROLLEY.size, y: TROLLEY_FOOT + TROLLEY.size[1] / 2, z: 0 },
   cable: { r: 0.25, h: FALL.top - FALL.foot, y: (FALL.top + FALL.foot) / 2 },
-  worklight: { size: [0.9, 0.4, 34], y: GIRDER_TOP + 0.15, clear: -0.45 },
+  worklight: { size: WORKLIGHT, y: GIRDER_TOP + WORKLIGHT[1] / 2, clear: -WORKLIGHT[0] / 2 },
 });
 bathyarch.liftingBeam(gantry, { grey, rust }, {
   x: CX, y: BEAM.y, craft: bathyarch.sparkPlan, bar: { t: BEAM.t }, hook: { size: [0.6, 0.9, 0.6] },
