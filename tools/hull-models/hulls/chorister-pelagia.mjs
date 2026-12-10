@@ -129,7 +129,8 @@
  * hand over all of it, rays down on the body every 0.25 m, the beam only
  * rises from the stern to x = +3 and only falls from there to the bow:
  * no station of 200 reverses by a centimetre. The nearest of another
- * navy's is the Knights' Harvester, well under the Verger; the same
+ * navy's is the Consortium's Thurible, well under the Verger, since #2031
+ * redrew the Knights' Harvester, which had been; the same
  * command reads the nearest plan live. What the measure asks of the shape is in pelagia.mjs, over the
  * builders: a stalk under 1.5 m here (3 % of the length).
  *
@@ -176,7 +177,7 @@
  * from x = +11 forward fuller and its fins' root a metre forward, at
  * x = −7, which holds the Drifter. It predicted mirror 0.930 and the bake
  * reads 0.922, with the Verger nearest, then the Drifter, and the nearest
- * of another navy's the Knights' Harvester. No other row of the roster moved a band or a
+ * of another navy's the Knights' Harvester as it was drawn until #2031. No other row of the roster moved a band or a
  * nearest plan for it.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
