@@ -81,12 +81,13 @@
  *   no boss), a crystal stone of 3.0 m pressed to half its height and cut
  *   six round (`cut`, Block 2c), a point fore and aft as the hub has. Its
  *   pole is 3.00 m over the axis: 0.78 m over the floor and 0.40 m over the
- *   coaming. Where it comes through the floor it is a hexagon 5.3 m from
+ *   coaming. Where it comes through the floor it is a hexagon 5.0 m from
  *   point to point, so 0.7 m of indigo floor shows between stone and
- *   coaming. Its skirt is 1.06 m under the table, inside the hub, where it
- *   also meets the blade's after end and the telson's root. The stone's
- *   centre is 2.0 m ahead of the fan's root and 5.9 m ahead of where the
- *   telson comes out of the hub. Unlit.
+ *   coaming at the flats and 0.8 m at the points. Its skirt is 1.06 m
+ *   under the table, inside the hub, where it also meets the blade's after
+ *   end and the telson's root. The stone's centre is 2.0 m ahead of the
+ *   fan's root and 5.9 m ahead of where the telson comes out of the hub.
+ *   Unlit.
  * - **The file** (`fileRail`): `file_rail`, a four-sided alloy spar astride
  *   the after blade's ridge from x = −1.5 to −24.5, 2.0 m wide and 1.0 m
  *   deep. Its top stands 0.35 m over the ridge and its lower corners lie
@@ -265,7 +266,7 @@
  * - **What went.** The seven segments, the two alloy spine runs, the bow
  *   prism, the two hoops round the bladder, the six folded limbs with
  *   their hips, knees and claws, the two jointed plectrum limbs, the six
- *   edge strips, and four of the ten marks.
+ *   edge strips, and the ten marks, for six at new stations.
  *
  * FACETS and PANELS (Block 2c; `node tools/hull-models/facets.mjs hadron`):
  * every ring is on the rule: the blade's two prisms, the keel, the rail

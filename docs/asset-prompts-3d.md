@@ -1967,12 +1967,12 @@ abdomen's last plate and carries the bladder as a cut crystal stone in a well, 5
 where the telson comes out of it. The file is one crystal crest of twelve teeth on the after
 blade's ridge, 18 m long. The plectrum is a mirrored pair, one swept blade a side amidships:
 each 15.5 m in span, its tip a chord 8 m long 18 m off the keel under a crystal pick, raised 17°
-about its root. The pair stands beside the file and 1.1 m higher than its tallest tooth, and
-reaches it nowhere; turned level about the same roots it lies flat. The fan is the wider by
-4.1 m a side, so the plan is still widest at the stern. It keeps the ribbed keel, stands one
-upright fin for the spines, and lights six photophores in three mirrored pairs. It builds no
-antennae, eyes, limbs, marginal spines or edge rows. The fan is its instrument beside the
-blade, read as the law's horn: a flare open astern
+about its root. The pair stands beside the file, its picks' tip edges 1.1 m higher than the
+tallest tooth, and reaches it nowhere; turned level about the same roots it lies flat. The fan
+is the wider by 4.1 m a side, so the plan is still widest at the stern. It keeps the ribbed
+keel, stands one upright fin for the spines, and lights six photophores in three mirrored
+pairs. It builds no antennae, eyes, limbs, marginal spines or edge rows. The fan is its
+instrument beside the blade, read as the law's horn: a flare open astern
 (`tools/hull-models/hulls/lure-hadron.mjs`).
 
 ```text
