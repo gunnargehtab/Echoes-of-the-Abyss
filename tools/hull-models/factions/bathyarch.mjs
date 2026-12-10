@@ -483,89 +483,6 @@ export function seamSpans(x0, x1, gaps) {
 }
 
 /**
- * Patchworked flank plate, older under newer, with its seam and rivet rows.
- *
- * The Derrick below is the slab hull this was first written on. #2030
- * redrew it as a submarine whose plates are `beamPlates`, so what follows
- * about it is the builder's history: `seam.gaps` and the slab-backed rivet
- * rows have had no caller since, and `seamSpans` keeps its test.
- *
- * The Derrick's flank is the default: 1.2 m plate, the seam a 0.5 × 1.4 m bar
- * at y 2.2 on the plates' own z, and a rivet row per `rivets` entry. The
- * Bulwark's was the same family in a heavier gauge until #2030 redrew it —
- * `plateT` 2.4 and the seam given outright as `{ y, h, t, z }` — and carried
- * no rivets *here*: its sixty-four were `rivetRows` at the tail of the file,
- * where the approved export put them (#587). The seam is centred on x 0 unless `seam.x` says
- * otherwise, and its rivets go with it: every hull before the Furnace had
- * its parallel flank about the origin, and the Furnace's runs from x 30
- * aft, so a seam centred on 0 stood 7 m past its bow corner with nothing
- * behind it (#786 review).
- *
- * `seam.gaps` breaks the run where the flank leaves it: each `[x0, x1]` is
- * left out, and the bar is laid as `flank_seam_<side>0..n`, one box per
- * remaining span, rather than the one `flank_seam_<side>` an unbroken run
- * is. The Derrick's slab swells to a waist 13.2 m proud of its flank from
- * x -12 to 24, and the one bar ran through it, 36 m of its 112 inside the
- * slab (#1433). The rivet rank still takes its pitch from `seamLength`
- * and `seam.x`, the whole run, so a break moves no rivet. A gap that
- * reaches past the run's end clips the bar at the gap's inner edge, which
- * the Derrick puts at its taper corners (#1481), and the rivet pitch is
- * unmoved by that too.
- *
- * A rivet row is fourteen stations along the seam at one height, and each
- * rivet sits on what is behind its station: the outermost of the plates,
- * the seam and `hull_slab` on its beam line (kit `seat` with `beam`), its
- * centre on that face as the files had it on a plate's. A station with
- * none of the three behind it gets no rivet. (No hull lays a `hull_slab`
- * since #2029 and #2030 redrew the hulls that did, the Bulwark last, so today
- * it is the plates and the seam; the slab is still read for a hull that lays
- * one.) Before #1369 the whole rank
- * lay on the plates' outer face, and the Derrick's plates back a third of
- * its seam: nineteen of its twenty-eight a side hung up to 1.6 m clear in
- * open water, and four more of the upper row were buried inside the slab's
- * waist. The upper row at y 3.6 is above every plate and the seam, so it
- * seats on the slab the length of the seam, out onto the waist and in on
- * the bow's taper; the lower row at y -3.2 is under the slab, and keeps
- * the five a side the two deeper plates back. Each rivet keeps its station
- * on the pitch: #919 found that seating the fifth upper rivet by the
- * nearest facet slid it 0.6 m along the waist's 20° shoulder, which the
- * beam line does not do.
- */
-export function flankPlates(root, { grey, rust }, opts) {
-  const { z, plates, plateT = 1.2, seamLength, seam = {}, rivets = [], cut: rule = METRE } = opts;
-  // The rule's orb (#919; the files' six by four).
-  const rivet = new THREE.SphereGeometry(0.45, ...rule.orb(0.45));
-  const {
-    x: seamX = 0,
-    y: seamY = 2.2,
-    h: seamH = 0.5,
-    t: seamT = 1.4,
-    z: seamZ = z,
-    gaps = [],
-  } = seam;
-  const spans = seamSpans(seamX - seamLength / 2, seamX + seamLength / 2, gaps);
-  const slab = root.children.some((p) => p.name === 'hull_slab') ? ['hull_slab'] : [];
-  bothSides((side, sgn) => {
-    plates.forEach(([x, len, h, y, old], i) =>
-      add(root, `flank_plate_${side}${i}`, box(len, h, plateT), old ? rust : grey, [x, y, sgn * z])
-    );
-    const seams = spans.map(([x0, x1], i) => {
-      const name = gaps.length ? `flank_seam_${side}${i}` : `flank_seam_${side}`;
-      add(root, name, box(x1 - x0, seamH, seamT), rust, [(x0 + x1) / 2, seamY, sgn * seamZ]);
-      return name;
-    });
-    const backing = [...slab, ...plates.map((_, i) => `flank_plate_${side}${i}`), ...seams];
-    for (const [tag, y] of rivets) {
-      for (let i = 0; i < 14; i++) {
-        const x = seamX - seamLength / 2 + 4 + ((seamLength - 8) * i) / 13;
-        const hit = seat(root, backing, [x, y, sgn * (z + 0.6)], { beam: sgn, optional: true });
-        if (hit) add(root, `rivet_${side}${tag}_${i}`, rivet, grey, hit.at);
-      }
-    }
-  });
-}
-
-/**
  * A riveted machinery casing on a pressure hull's crown — the plant, which
  * docs/factions.md lets stand on the pressure hull, in the Derrick's form: a
  * box narrower than the crown's flat under a roof plate `roof.over` proud of
@@ -1046,32 +963,6 @@ export function twinTurret(root, { black, grey, rust, amber }, opts) {
 }
 
 /**
- * The bridge citadel aft: the block, the top it carries, the visor plate on
- * its forward face, a rank of lit ports along each flank, and the bridge
- * ports across the top's forward face (the Bulwark's `citadel …
- * bridge_port_3` until #2030 stood a sail on its top tier; the Broadside
- * and the Furnace call it still). The ports are lamps on vertical faces, which the top-down
- * bake barely sees — they are the citadel's resting light, not its floods.
- */
-export function citadel(root, { black, grey, rust, lampM }, opts) {
-  const { block, top, visor, ports, bridgePorts } = opts;
-  add(root, 'citadel', box(...block.size), black, block.at);
-  add(root, 'citadel_top', box(...top.size), grey, top.at);
-  add(root, 'citadel_visor', box(...visor.size), rust, visor.at);
-  bothSides((side, sgn) => {
-    for (let i = 0; i < ports.count; i++)
-      add(root, `citadel_port_${side}${i}`, box(...ports.size), lampM, [
-        ports.x + i * ports.pitch,
-        ports.y,
-        sgn * ports.z,
-      ]);
-  });
-  bridgePorts.z.forEach((z, i) =>
-    add(root, `bridge_port_${i}`, box(...bridgePorts.size), lampM, [bridgePorts.x, bridgePorts.y, z])
-  );
-}
-
-/**
  * A stack — a drum standing on Y, drawn in toward the top, the rule's count
  * at its foot — and, separately, the hazard band ringed round it. Separate
  * because the two hulls order them differently (the Bulwark each band after
@@ -1088,26 +979,6 @@ export function stack(root, mat, { name, at, r, rTop, height, cut: rule = METRE 
 
 export function stackBand(root, mat, { name, at, r, h, cut: rule = METRE }) {
   add(root, name, cyl(r, r, h, rule.round(r)), mat, at);
-}
-
-/**
- * A rank of engine vents across the transom: boxes in `vent`, numbered
- * (`engine_vent_0..n`). Given `at`, a list of an export's own positions, it
- * lays them there through kit.mjs `drawn` and not in a rank (#649); no
- * caller passes one since #2029 redrew the Cruiser, whose four vents are
- * `seatedLamps` on its shoulders now. `vent` is the hull's vent lamp: the
- * Bulwark's six stood in its transom with their tops a metre
- * proud of the after deck, where the chart can see them — they sat buried
- * in the slab until #890 clad them, and #893 raised and relit them — until
- * #2030 stood them on its stern's crown, `seatedLamps` too. The Broadside
- * and the Furnace call this still.
- */
-export function engineVents(root, vent, { x, y, z, size, at }) {
-  if (at) {
-    at.forEach((p, i) => part(root, `engine_vent_${i}`, box(...size), vent, drawn(p)));
-    return;
-  }
-  z.forEach((vz, i) => add(root, `engine_vent_${i}`, box(...size), vent, [x, y, vz]));
 }
 
 /**
@@ -1142,98 +1013,9 @@ export function floodStrips(root, { flood, lampM }, { strip, lamps }) {
   });
 }
 
-/**
- * Ballast blisters low on both flanks — a twelve-facet drum along X a side
- * — with what the hull hangs on each: end caps (the Tender's
- * `ballast_cap_pf/pa` until #2030, fore then aft), a keel skid under it and a pipe run
- * above it (the Bulwark's `keel_skid_p · pipe_p` until #2030, and no
- * caller's since). Written as a whole
- * starboard group then a whole port group — +z first, which is how both
- * approved files order them; the names turned round with #642.
- * The Derrick carried a lighter pair with one keel on the centreline
- * (`ballastAndKeel`) until #2030 redrew it with neither.
- */
-export function ballastBlisters(root, { grey, rust }, opts) {
-  const { x, y, z, r, length, caps, skid, pipe, cut: rule = METRE } = opts;
-  const onX = [0, 0, Math.PI / 2];
-  // The drum's count, and its caps' with it: a cap is a frustum of the
-  // drum's radius at its wide end, so the rule reads both at `r`.
-  const sides = rule.round(r);
-  bothSides((side, sgn) => {
-    add(root, `ballast_${side}`, cyl(r, r, length, sides), grey, [x, y, sgn * z], onX);
-    // The caps are nose cones, not drums: each tapers from the blister's radius
-    // to `caps.tipR` away from the hull, so the fore cap's small end faces +X
-    // and the aft cap's -X. A drum has the same bounds and the same triangle
-    // count as the frustum, which is how the first port shipped one past
-    // every gate (#587 review, F1); diff.mjs now compares surface area too.
-    if (caps) {
-      const tipR = caps.tipR ?? r;
-      for (const [end, cx, rTop, rBottom] of [
-        ['f', caps.fore, r, tipR],
-        ['a', caps.aft, tipR, r],
-      ])
-        add(
-          root,
-          `ballast_cap_${side}${end}`,
-          cyl(rTop, rBottom, caps.length, sides),
-          rust,
-          [cx, y, sgn * z],
-          onX
-        );
-    }
-    if (skid) add(root, `keel_skid_${side}`, box(...skid.size), rust, [skid.x, skid.y, sgn * skid.z]);
-    if (pipe)
-      add(
-        root,
-        `pipe_${side}`,
-        cyl(pipe.r, pipe.r, pipe.length, rule.round(pipe.r)),
-        rust,
-        [pipe.x, pipe.y, sgn * pipe.z],
-        onX
-      );
-  });
-}
-
 /** A riser: a pipe standing on Y at the rule's count, named by the caller (`pipe_riser_a`, `pump_riser`). */
 export function riser(root, rust, { name, at, r, h, cut: rule = METRE }) {
   add(root, name, cyl(r, r, h, rule.round(r)), rust, at);
-}
-
-/**
- * One prop tunnel in the transom: a shroud ring on X with the hub through
- * it, each at the rule's count, and — where the hull shows its screw — blade
- * plates on the hub a half-turn apart between them, and the engine vent
- * beside it. Named by the caller: the Tender had one a side
- * (`prop_shroud_p`) until #2030 redrew it with its screws in open shrouds
- * (`shroudedScrew`), the Bulwark a rank of three (`prop_shroud_0..2`)
- * until #2030 hung its three under its stern (`skegScrews`).
- * This is the single tunnel a hull composes; the Derrick's pair in one
- * call (`propTunnels`) went with #2030, which stood its screws in open
- * shrouds under the stern (`skegScrews`).
- */
-export function propTunnel(root, { grey, black, vent }, opts) {
-  const { name, at, r, length, hub, blades, vent: ev, cut: rule = METRE } = opts;
-  const onX = [0, 0, Math.PI / 2];
-  add(root, `prop_shroud_${name}`, cyl(r, r, length, rule.round(r)), grey, at, onX);
-  // `hub.x` sets the hub at a station of its own along the keel, for a
-  // shaft that runs on forward of its ring to what turns it (#1956, for the
-  // Caisson's drive legs, gone with #2030). A station and not an offset,
-  // so a script can make the hub's after end a number a float holds
-  // exactly. Unset, the hub is centred in the shroud as every other
-  // hull's is.
-  const hubAt = hub.x === undefined ? at : [hub.x, at[1], at[2]];
-  add(root, `prop_hub_${name}`, cyl(hub.r, hub.r, hub.length, rule.round(hub.r)), black, hubAt, onX);
-  if (blades)
-    for (let i = 0; i < blades.count; i++)
-      add(
-        root,
-        `prop_blade_${name}${i}`,
-        box(...blades.size),
-        grey,
-        [at[0] + blades.dx, at[1], at[2]],
-        [(i * Math.PI) / blades.count, 0, 0]
-      );
-  if (ev) add(root, `engine_vent_${name}`, box(...ev.size), vent, ev.at);
 }
 
 /**
@@ -1290,23 +1072,6 @@ export function bowStencil(root, amber, { at, size }) {
 
 export function bowLamp(root, lampM, { at, size }) {
   add(root, 'bow_lamp', box(...size), lampM, at);
-}
-
-/**
- * The Tender's body until #2030 redrew it, and the Broadside's still
- * (`hull_lower · deck · strake_p/s`): a chamfered plan
- * with the stern notched between the prop tunnels, the deck plate laid on
- * it a metre or two inside its rim, and a rubbing strake along each flank.
- * The working box hull the prompt describes. The Derrick's own slab
- * (`hullSlab`, square-edged, with a bow plate and a transom) went with
- * #2030, which redrew it on `chinedHull`.
- */
-export function boxHull(root, { black, grey, rust }, { hull, deck, strakes }) {
-  add(root, 'hull_lower', plan(hull.outline, hull.depth, hull.bevel ?? 0), black, [0, hull.y, 0]);
-  add(root, 'deck', plan(deck.outline, deck.depth), grey, [0, deck.y, 0]);
-  bothSides((side, sgn) =>
-    add(root, `strake_${side}`, box(...strakes.size), rust, [strakes.x, strakes.y, sgn * strakes.z])
-  );
 }
 
 /**
