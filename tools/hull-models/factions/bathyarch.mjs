@@ -1840,99 +1840,123 @@ export function doggedHatch(root, { hatch: hatchMat, wheel: wheelMat }, opts) {
 }
 
 /**
- * The transducer drum, athwartships amidships in its bolted cradle — the
- * Beacon's whole argument, "a banded cylinder wider than the hull and proud
- * of both flanks, hoop flanges, a dogged inspection hatch, a stub lamp mast
- * over it" (docs/asset-prompts-3d.md, UNIT — Beacon).
+ * The transducer drum, athwartships amidships in a bolted saddle let into
+ * the crown — the Beacon's whole argument, "a banded cylinder bigger round
+ * than the hull that carries it, its two dished heads standing at least 4 m
+ * clear of the pressure hull, one off each flank, with hoop flanges, a
+ * dogged inspection hatch and a stub lamp mast over it"
+ * (docs/asset-prompts-3d.md, UNIT — Beacon). Until #2030 it stood in a
+ * cradle on a box hull's deck, a bed plate under it; a pressure hull has no
+ * deck to lay a bed on, so the saddle is two cheeks let into the crown.
  *
- * In the file's order: the cradle first — the bed plate on the deck, a
- * chock fore and aft of the drum, and the hex bolts along each chock's
- * outboard foot (`drum_bed · drum_chock_f · cradle_bolt_f0..n ·
- * drum_chock_a · cradle_bolt_a0..n`) — then the drum, then a starboard
- * group and a port group each of the dished head (a frustum drawn in to
- * `heads.tipR`, its small end outboard), the hoop flanges at `hoops.z`
- * and the one lit hoop at `hoopLamps.z` (`transducer_drum · drum_head_s ·
- * drum_hoop_s0..n · hoop_lamp_s · drum_head_p …`), then the hatch on the
- * crown with its wheel, and the mast standing on the crown with the lamp
- * on its head (`drum_hatch · drum_hatch_wheel · drum_mast · mast_lamp`).
+ * In the file's order: the saddle first — a cheek fore and aft of the
+ * drum, one box across the crown each, its foot inside the hull and its
+ * inboard face inside the drum, and the hex bolts along each cheek's top
+ * (`drum_chock_f · cradle_bolt_f0..n · drum_chock_a · cradle_bolt_a0..n`)
+ * — then the drum, then a starboard group and a port group each of the
+ * dished head (a frustum drawn in to `heads.tipR`, its small end
+ * outboard), the hoop flanges at `hoops.z` and the one lit hoop at
+ * `hoopLamps.z` (`transducer_drum · drum_head_s · drum_hoop_s0..n ·
+ * hoop_lamp_s · drum_head_p …`), then the hatch on the crown with its
+ * wheel, and the mast standing on the crown with the lamp on its head
+ * (`drum_hatch · drum_hatch_wheel · drum_mast · mast_lamp`).
  *
- * The heads are a dished pressure head, not a flat end: `outlines.mjs`
- * cuts the widest thing at every station, and a frustum gives the plan
- * bump the chamfered corners the hand-drawn outline drew, where a flat end
- * would give it square ones. The lit hoop is a raised band `hoopLamps.r`
+ * Every ring is turned half a plate about the drum's axis, so a plate lies
+ * flat on the crown, where the hatch and the mast stand, and a corner
+ * points fore and aft: the drum is `2 r` across in plan, as the hull's
+ * own corner on each beam makes it `2 r` in beam. The heads are a dished
+ * pressure head, not a flat end, which chamfers the corners of the bar the
+ * drum draws across the plan. The lit hoop is a raised band `hoopLamps.r`
  * round the drum, wider than the drum and narrower than the flange beside
  * it, so its whole width is on top where the maps read it and its rim
  * shows from the beam where the conn view does. The mast lamp is the one
  * emitter on the hull that nothing can occlude.
+ *
+ * `mats` is `{ drum, head, hoop, lamp, chock, bolt, hatch, wheel, mast,
+ * mastLamp }`. Returns `out`, how far off the keel a head's face stands,
+ * which a script measures the law's 4 m from; `across`, the drum's width
+ * in plan; `crown`, the height of the plate on its crown; and `fore`,
+ * the forward face of the forward cheek, the after one its mirror.
  */
-export function transducerDrum(root, { black, grey, rust, lampM }, opts) {
-  const { at, r, length, cradle, heads, hoops, hoopLamps, hatch, mast, cut: rule = METRE } = opts;
+export function transducerDrum(root, mats, opts) {
+  const { at, r, length, saddle, heads, hoops, hoopLamps, hatch, mast, cut: rule = METRE } = opts;
   const [x, y, z] = at;
   // The drum's count at its radius; the heads are frusta of that radius at
   // the wide end and take it. The hoops and the lit hoop are each read at
-  // their own, a step out.
+  // their own, a step out. `half(n)` is the half plate each is turned by.
   const facets = rule.round(r);
-  const bolt = cyl(cradle.bolts.r, cradle.bolts.r, cradle.bolts.h, rule.round(cradle.bolts.r));
-  add(root, 'drum_bed', box(...cradle.bed.size), grey, [x, cradle.bed.y, z]);
+  const half = (n) => Math.PI / n;
+  const flat = (radius, n) => radius * Math.cos(Math.PI / n);
+  const { chock, bolts } = saddle;
+  const bolt = cyl(bolts.r, bolts.r, bolts.h, rule.round(bolts.r));
+  const top = chock.y + chock.size[1] / 2;
   for (const [tag, sgn] of [
     ['f', 1],
     ['a', -1],
   ]) {
-    add(root, `drum_chock_${tag}`, box(...cradle.chock.size), rust, [
-      x + sgn * cradle.chock.x,
-      cradle.chock.y,
-      z,
-    ]);
-    cradle.bolts.z.forEach((bz, i) =>
-      add(root, `cradle_bolt_${tag}${i}`, bolt, rust, [
-        x + sgn * cradle.bolts.x,
-        cradle.bolts.y,
+    add(root, `drum_chock_${tag}`, box(...chock.size), mats.chock, [x + sgn * chock.x, chock.y, z]);
+    bolts.z.forEach((bz, i) =>
+      add(root, `cradle_bolt_${tag}${i}`, bolt, mats.bolt, [
+        x + sgn * bolts.x,
+        top + bolts.h / 2 - bolts.sink,
         z + bz,
       ])
     );
   }
-  add(root, 'transducer_drum', cyl(r, r, length, facets), black, at, ATHWART);
-  const head = cyl(heads.tipR, r, heads.length, facets);
-  const hoop = cyl(hoops.r, hoops.r, hoops.width, rule.round(hoops.r));
-  const lit = cyl(hoopLamps.r, hoopLamps.r, hoopLamps.width, rule.round(hoopLamps.r));
+  add(root, 'transducer_drum', cyl(r, r, length, facets, half(facets)), mats.drum, at, ATHWART);
+  const head = cyl(heads.tipR, r, heads.length, facets, half(facets));
+  const nh = rule.round(hoops.r);
+  const nl = rule.round(hoopLamps.r);
+  const hoop = cyl(hoops.r, hoops.r, hoops.width, nh, half(nh));
+  const lit = cyl(hoopLamps.r, hoopLamps.r, hoopLamps.width, nl, half(nl));
   bothSides((side, sgn) => {
     // The frustum's small end is its top, and the turn carries the top to
     // +z on the starboard side and -z on the port: outboard both times.
+    // A ring turned half a plate is its own mirror, so both heads' corners
+    // meet the drum's.
     add(
       root,
       `drum_head_${side}`,
       head,
-      grey,
+      mats.head,
       [x, y, z + sgn * (length / 2 + heads.length / 2)],
       [(sgn * Math.PI) / 2, 0, 0]
     );
     hoops.z.forEach((hz, i) =>
-      add(root, `drum_hoop_${side}${i}`, hoop, grey, [x, y, z + sgn * hz], ATHWART)
+      add(root, `drum_hoop_${side}${i}`, hoop, mats.hoop, [x, y, z + sgn * hz], ATHWART)
     );
-    add(root, `hoop_lamp_${side}`, lit, lampM, [x, y, z + sgn * hoopLamps.z], ATHWART);
+    add(root, `hoop_lamp_${side}`, lit, mats.lamp, [x, y, z + sgn * hoopLamps.z], ATHWART);
   });
+  const crown = y + flat(r, facets);
   doggedHatch(
     root,
-    { hatch: rust, wheel: grey },
+    { hatch: mats.hatch, wheel: mats.wheel },
     {
       name: 'drum_hatch',
-      at: [x, y + r + hatch.h / 2 - hatch.sink, z + hatch.z],
+      at: [x, crown + hatch.h / 2 - hatch.sink, z + hatch.z],
       r: hatch.r,
       h: hatch.h,
       wheel: hatch.wheel,
       cut: rule,
     }
   );
-  add(root, 'drum_mast', cyl(mast.rTop, mast.r, mast.h, rule.round(mast.r)), grey, [
+  add(root, 'drum_mast', cyl(mast.rTop, mast.r, mast.h, rule.round(mast.r)), mats.mast, [
     x,
-    y + r + mast.h / 2 - mast.sink,
+    crown + mast.h / 2 - mast.sink,
     z,
   ]);
-  add(root, 'mast_lamp', new THREE.SphereGeometry(mast.lamp.r, ...rule.orb(mast.lamp.r)), lampM, [
+  add(root, 'mast_lamp', new THREE.SphereGeometry(mast.lamp.r, ...rule.orb(mast.lamp.r)), mats.mastLamp, [
     x,
-    y + r + mast.h - mast.sink + mast.lamp.dy,
+    crown + mast.h - mast.sink + mast.lamp.dy,
     z,
   ]);
+  return {
+    out: length / 2 + heads.length,
+    across: 2 * Math.max(r, hoops.r, hoopLamps.r),
+    drum: 2 * r,
+    crown,
+    fore: x + chock.x + chock.size[0] / 2,
+  };
 }
 
 /**
@@ -1943,10 +1967,10 @@ export function transducerDrum(root, { black, grey, rust, lampM }, opts) {
  * breech door at its tail, so the plan is a box with two teeth a side and
  * the teeth are the count" (docs/asset-prompts-3d.md, UNIT — Broadside).
  *
- * A casing is the Submersible's `bandedHull` family — a faceted drum with
- * flat reinforcement bands round it, not `bandedTank`'s torus, which is a
- * structure's tank lying where it was dropped — laid along its own toed
- * axis rather than the keel, and doored at both ends. Every part is placed
+ * A casing is a faceted drum with flat reinforcement bands round it, as
+ * the Submersible's first pressure body was, not `bandedTank`'s torus,
+ * which is a structure's tank lying where it was dropped — laid along its
+ * own toed axis rather than the keel, and doored at both ends. Every part is placed
  * by `t`, metres along that axis from the breech face, so a casing is one
  * number to move and one to lengthen. Starboard casings first, then port,
  * each written whole (`casing_s0 · casing_band_s0_0..n · tail_flange_s0 ·
@@ -3120,21 +3144,6 @@ export const ALONG_KEEL = [Math.PI / 2, 0, 0];
  */
 
 /**
- * Running lights along the hull line — "dim accent running lights along the
- * hull line" (docs/asset-prompts-3d.md, UNIT — Corvette): the same rank as
- * `flankRivets`, one shared box a side at fixed stations, in a lamp. Named
- * `runlight_<side><i>` on the Beacon, its one caller since #2029: the
- * Corvette's twelve and the Harvester's six `marker_<side><i>` are
- * `seatedLamps` on their pressure hulls. Since #890 a rank is pads on the
- * deck edge rather than dots on the flank — the Beacon's on the rim of its
- * deck — so each shows its top face to the bake
- * (docs/models-plan.md §3.2 rule 5).
- */
-export function runningLights(root, lampM, { name = 'runlight', ...opts }) {
-  flankRivets(root, lampM, { name, ...opts });
-}
-
-/**
  * Torpedo racks: a frame plate a rack standing off the flank with the
  * tubes racked on it, one cylinder shared by every tube, each laid along
  * the keel by its node at
@@ -3249,8 +3258,9 @@ export function sensorTower(root, { grey, rust, lampM }, { tag, z, legs, braces,
  * and `shroudedScrew`, with `hullSheaths` for its end frames and `boltRing`
  * and `foldedManipulators` below. From
  * this section it keeps `ballastTanks`, `skids`, `hullLights` and
- * `glowLamps`, and every lamp keeps its hyphenated name. `bandedHull` is
- * the Beacon's alone now.
+ * `glowLamps`, and every lamp keeps its hyphenated name. `bandedHull`,
+ * the banded drum the section was first written round, went with #2030,
+ * which redrew the Beacon, its last caller, on `pressureHull`.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3258,48 +3268,6 @@ export function sensorTower(root, { grey, rust, lampM }, { tag, z, legs, braces,
  * quarter turn about Z on its node, top astern.
  */
 const LAID = [0, 0, Math.PI / 2];
-
-/**
- * The pressure hull: the drum, a reinforcement band at each of `bands.x`,
- * and at each end the cap, its core, and a ring of `bolts.count` bolts at
- * `bolts.radius`, numbered from the crown round through starboard
- * (`pressure-hull · reinforcement-band-1..5 · end-cap-fore ·
- * end-cap-fore-core · bolt-fore-1..12 · end-cap-aft …`). Every part is a
- * buffer of its own, as the export carries them.
- */
-export function bandedHull(root, { black, grey, brown }, { hull, bands, caps, bolts, cut: rule = METRE }) {
-  // Every ring at its own radius (#919): the drum's, the bands' and the
-  // caps' a step out from it, the cores' inside it, the bolts' their own.
-  add(root, 'pressure-hull', cyl(hull.r, hull.r, hull.length, rule.round(hull.r)), black, [0, 0, 0], LAID);
-  bands.x.forEach((x, i) =>
-    add(root, `reinforcement-band-${i + 1}`, cyl(bands.r, bands.r, bands.width, rule.round(bands.r)), grey, [x, 0, 0], LAID)
-  );
-  for (const [end, sgn] of [
-    ['fore', 1],
-    ['aft', -1],
-  ]) {
-    add(root, `end-cap-${end}`, cyl(caps.r, caps.r, caps.width, rule.round(caps.r)), grey, [sgn * caps.x, 0, 0], LAID);
-    add(
-      root,
-      `end-cap-${end}-core`,
-      cyl(caps.core.r, caps.core.r, caps.core.width, rule.round(caps.core.r)),
-      black,
-      [sgn * caps.core.x, 0, 0],
-      LAID
-    );
-    for (let k = 0; k < bolts.count; k++) {
-      const a = (k * 2 * Math.PI) / bolts.count;
-      add(
-        root,
-        `bolt-${end}-${k + 1}`,
-        cyl(bolts.r, bolts.r, bolts.h, rule.round(bolts.r)),
-        brown,
-        [sgn * bolts.x, bolts.radius * Math.cos(a), bolts.radius * Math.sin(a)],
-        LAID
-      );
-    }
-  }
-}
 
 /**
  * Ballast tanks: a drum a side laid along the keel at `z` either beam, each

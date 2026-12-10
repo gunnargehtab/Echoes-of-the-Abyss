@@ -272,12 +272,16 @@ with a drive, sized to its berths. None carries a weapon.
 | Acolyte | Directorate | 58 m | 10 | limbs planted | `acolyte-directorate.glb` |
 | Herald | Knights | 65 m | 6.3 | mouth open | `herald-hadron.glb` |
 
-- **Beacon.** `boxHull` over a `bandedHull` pressure body, `ballastBlisters`, one
-  `propTunnel` in a square stern, `rivetRows` patchworked older-under-newer. New: the
-  transducer drum athwartships in a bolted cradle — a banded cylinder wider than the hull
-  and proud of both flanks, hoop flanges, a dogged inspection hatch, a stub lamp mast over
-  it. Resting lamps: dim amber running lights along the hull line and the drum's hoop
-  lamps; the ping flood is a transient.
+- **Beacon.** From `bathyarch`, as #2030 redrew it a submarine: `pressureHull`, a stout
+  cylinder closed by a dished head at each end, a short `sail`, a ballast tank under each
+  bilge (`keelTanks`), four `sternFins` and one `shroudedScrew` abaft the after head,
+  `shellPlates` and `shellRivets` patchworked older-under-newer. New with the first model
+  (#784), and rebuilt round a saddle in #2030: `transducerDrum`, the drum athwartships
+  amidships, carried high between two bolted cheeks let into the crown — a banded cylinder
+  bigger round than the hull, its dished heads 4 m clear of each flank, hoop flanges, a
+  dogged inspection hatch, a stub lamp mast over it. Resting lamps: dim amber running
+  lights along the crown's shoulders and a lit hoop round each end of the drum; the ping
+  flood is a transient.
 - **Glider.** `podBody` on the centreline; two broad wings swept aft from one station, one off
   each flank on a narrow stalk, the starboard the longer by a tip drawn out aft (`finPair`
   `drawn`, #2028) — each a

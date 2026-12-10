@@ -1508,16 +1508,24 @@ ahead and dark astern like every Order hull.
 ```text
 UNIT — Beacon (pair with Consortium): the picket that shouts, 70 m — a cheap
 active sonar fired every 20 s at SIG 80, and nothing else (SIG 30 idle, 42
-cruise; no weapon; HYD 55). A riveted box hull over a pressure-cylinder body
-with the transducer drum standing athwartships amidships in a bolted
-cradle: a banded cylinder wider than the hull and proud of both flanks, hoop
-flanges, a dogged inspection hatch, a stub lamp mast over it; a dogged crew
-hatch on the foredeck, ballast blisters low on the hull, one prop tunnel in
-a square stern, plate patchworked older-under-newer. Dim amber running
-lights along the hull line and the drum's hoop lamps at rest, the hoops
-brightening to a sustained glow under way; the drum floods bright for the
-instant of a ping, once every twenty seconds, and is dim again between —
-the cadence is the light.
+cruise; no weapon; HYD 55). One riveted pressure cylinder, stout for its
+length, a fifth as broad as it is long, closed by a dished head at each
+end, with four stern fins, the planes' tips a little outboard of the
+flank, and one shrouded screw abaft the after head. Athwartships
+amidships, the transducer drum, carried high in a bolted saddle let into
+the crown, a cheek fore and aft of it: a banded cylinder bigger round than
+the hull that carries it, its two dished heads standing at least 4 m clear
+of the pressure hull, one off each flank, with hoop flanges, a dogged
+inspection hatch and a stub lamp mast over it — so the plan is a short bar
+crossed amidships by a shorter, thicker one, and the cross is the sonar. A
+short sail ahead of the drum, lower than its crown, with a dogged crew
+hatch in its top, a ballast tank under each bilge inside the hull's plan,
+plate patchworked older-under-newer. No hull frame stands abreast the
+drum, and nothing stands ahead of the bow head. Dim amber running lights
+along the crown's shoulders and a lit hoop round each end of the drum,
+outboard of the flank, at rest, the hoops brightening to a sustained glow
+under way; the drum floods bright for the instant of a ping, once every
+twenty seconds, and is dim again between — the cadence is the light.
 ```
 
 ```text
