@@ -487,8 +487,7 @@ export const SURFACE = {
  * the same counts on a bigger body, at two to three and a half, which is the
  * count language the rule replaces. Any count — no jig closes a grown ring
  * in pairs: the Bower's and the Blight's stalks were seven-sided before
- * the rule and are cut to its count now, the Blight's two arm stems to
- * five. Five is the floor, the living number: five petals, five arms, the
+ * the rule and are cut to its count now, five on both. Five is the floor, the living number: five petals, five arms, the
  * Harvester's tendrils — the count a stalk shares with a Directorate spine
  * under a metre and a third of radius, the lattice above it being where the
  * two part. Sixteen is the ceiling, the roundest rim in the roster — under
@@ -3578,8 +3577,8 @@ export function huskLobes(root, chitin, opts) {
  * back on itself with the spore head at its tip, a pale sac under a
  * membrane, reaching no further than the husk's own lips". Six parts, in
  * this order: `seed_arm_root`, a squashed orb of ridge half-sunk in the
- * nose's crown at `joints[0]`; `seed_arm_stem_0`, a seven-sided tapered
- * spar from it to the elbow; `seed_arm_knuckle`, the elbow's orb at
+ * nose's crown at `joints[0]`; `seed_arm_stem_0`, a tapered spar cut by
+ * the rule (`cut`) from it to the elbow; `seed_arm_knuckle`, the elbow's orb at
  * `joints[1]`; `seed_arm_stem_1`, folded back from the elbow to the wrist
  * at `joints[2]`; `seed_arm_head`, the sac, a squashed orb in the caller's
  * pale finish centred at `head.at`; and `seed_arm_hood` over it, a
