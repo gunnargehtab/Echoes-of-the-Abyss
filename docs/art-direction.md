@@ -466,11 +466,11 @@ margin, half a tile from the midrib: the laterals that came down off the back me
 ones that came up off the keel there, each at its thinnest, and both trail aft as the
 back's do. `growth_ridge` is a grain of rings square to the
 keel, `spore_pod` a pored skin, and `algae_membrane` a fin's rays. Its blade is at most a
-quarter as thick as it is deep and at least 2.35 times as long: 30 of the navy's 132
+quarter as thick as it is deep and at least 2.35 times as long: 32 of the navy's 132
 membrane parts, the Corvette's two pectorals and its dorsal blade among them. A part's
 length is root to tip when it
 is rooted at one end, and 2.35 stands in the widest gap the roster's thin parts leave, between the
-Drifter's drive fluke at 2.03 and the Corvette's pectorals at 2.45. A trim vane rooted along its length,
+Drifter's drive fluke at 2.03 and the Corvette's pectorals at 2.45. A broad paddle leaf, as the Verger's,
 a fluke as wide as it is long, a pod and a ring are not blades, and square to the keel is
 already root to tip on each. Both numbers are the table's own, as the heights are, and
 the frames the owner accepted for #1844 were taken with them. The navy's block asks

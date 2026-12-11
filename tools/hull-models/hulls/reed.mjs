@@ -41,8 +41,9 @@
  *
  * - **How thin a reed is.** 4.96 m across the forward node, 4.60 across the
  *   after one and 2.62 along the bare stem between them — 0.071 and 0.037
- *   of the length, about the Weaver's thread at its fullest and under the
- *   Glider's stem and the Blight's pod. That is the block's
+ *   of the length, a little over the Weaver's thread between its beads at
+ *   the forward node, and under the Weaver's seed body, the Glider's stem
+ *   and the Blight's pod. That is the block's
  *   "thinnest gun hull in the roster" measured, and it is measured on the
  *   stem: the 18.4 m of beam the intake reports is the two leaves, which
  *   are membrane. The nodes stand 24 m apart at x 13 and −11, 0.19 and
@@ -118,8 +119,8 @@
  *   is lit: the leaves are membrane, the lips are a transient, the seeds
  *   are cladding, the vein is clad.
  * - **The nose.** 7 m of five-sided cone at r 1.0 where the stem's lathe
- *   ends, skin to skin — a shade finer than the Weaver's nose, on a hull
- *   of the same length.
+ *   ends, skin to skin — far finer than the Weaver's nose, which is as
+ *   wide as the seed body it closes, on a hull of the same length.
  *
  * The light, measured (`lightAudit`, printed on export): nav_bow 0.75 m²,
  * nav_tail 0.75 — 1.5 m² facing up on a 390 m² plan, nothing hidden, which
@@ -203,9 +204,10 @@ const SQUASH = 0.78;
 /**
  * The stem's stations, [x, r] in metres: a reed. 2.6 m across between the
  * nodes and 4.96 at the forward one — 0.071 of the length at its fullest,
- * about the Weaver's thread and under the Glider's stem and the Blight's
- * pod. Open at the nose root, where the cone covers it, and
- * drawn out to the peduncle the fluke stands on.
+ * a little over the Weaver's thread between its beads and under its seed
+ * body, the Glider's stem and the Blight's pod. Open at the nose root,
+ * where the cone covers it, and drawn out to the peduncle the fluke
+ * stands on.
  */
 const PROFILE = [
   [-32.5, 0.3],

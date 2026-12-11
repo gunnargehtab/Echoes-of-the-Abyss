@@ -17,6 +17,8 @@
  * dark, because a decoy is dark until it is laid and loud after — the
  * light this hull makes is behind it in the water, never on it."
  *
+ * Accent: the starboard trim vane, `trim_vane_s` — the larger of the pair.
+ *
  * Built to that block and not ported from a binary, as the Drifter and
  * the Glider were (#783, #784): the nose, the stem and its rings, the
  * vanes, the fluke, the vein and the marks are the module's existing
@@ -27,7 +29,8 @@
  * apex is the bow at x 35 and the fluke's bevel the stern at −35, and
  * `metreTrue` returns 1. Port is −z (#642); every part that has a side is
  * placed at its own signed z, one at a time, never through `bothSides`
- * (docs/models-plan.md §3.6).
+ * (docs/models-plan.md §3.6), except the two vanes, which `finPair`
+ * builds a side at a time from one station since #2067.
  *
  * What the script decided that the block does not say — the block stands
  * unamended, because none of these departs from it:
@@ -82,51 +85,118 @@
  *   strength 1, as the Spinner's two, the Drifter's one and the Glider's
  *   two are — and nothing else on the hull is lit: the pods carry no lamp
  *   (§3.2 rule 4), the sepals are membrane, the vein is clad.
- * - **Two vanes, not a pair.** "A pair of leaf trim vanes forward" read as
- *   the Drifter's were until #2028: one a side, each its own size and rake.
- *   The port one is the larger, rooted at x 19.5 and dipped 17°; the
- *   starboard at 16.5, dipped 24°. `trimVanes` would refuse them matched.
- *   The port vane's tip reaches z −5.59, 0.19 m outboard of a bead's ±5.4,
- *   and stays: the two vanes are 3 m apart in x, so they make no symmetric
- *   lobe, and the generated outline reads them at ±0.078 and ±0.066 against
- *   the beads' ±0.075..0.085.
+ * - **One pair of vanes at one station, starboard the larger.** "A pair
+ *   of leaf trim vanes forward" was two vanes that were not a pair until
+ *   #2067, plates rooted along their chords at x 19.5 and 16.5, the port
+ *   one the larger, and the silhouette law asks the other thing
+ *   (docs/factions.md, "The Commune": "paired fins sit at one station, one
+ *   a side, and one of the pair is the larger"). They are `finPair` leaves
+ *   now, as the Drifter's and the Blight's vanes are: both rooted at x 16,
+ *   between the second and third rings, at y −0.3 and z ±2.75, which is
+ *   0.6 m inside the stem's 3.35 m of radius there, each a leaf on a
+ *   stalk, dipped 0.1 rad and trailing aft, with a ridge midrib. The
+ *   script refuses the pair unless every vertex of each plate's two root
+ *   corners lies 0.2 or more under the stem's flats (`leafFin` `rooted`);
+ *   as built the least is 0.46 to starboard and 0.47 to port in that
+ *   check's own measure, which divides y by the stem's squash and so is
+ *   not quite a depth in metres. From above, measured from the stem's
+ *   outline at the root station (z ±3.35) to the tip: the starboard vane
+ *   runs 7.0 m, its tip 5.1 m aft and 4.8 m outboard at (10.9, 8.2), and
+ *   is 3.0 m across at its fullest; the port vane is the same leaf at
+ *   0.72 of it about its root, 4.9 m to a tip 3.7 m aft and 3.3 m
+ *   outboard at (12.3, −6.7), and 2.15 m across. Each leaf bows outboard
+ *   of its tip, so the plates' boxes end at z +8.48 and −6.88. Each stalk
+ *   is 1.1 and 0.8 m along the keel where it leaves the outline, under
+ *   the 2.1 m the plan measure strips, so neither vane is read as body
+ *   and neither fills the pinch between the seed body and the first bead.
+ *   Open water stands between each vane and the hull from x 15 aft, cut
+ *   every half metre of station against every other part: 1.1 m wide at
+ *   x 15 and 5.2 m at x 11 to starboard, 0.95 m at x 15 and 3.9 m at
+ *   12.5 to port. At x 15.5 and forward of it the stalk and the blade's
+ *   root lie over the stem. Neither meets a ring: the ring at x 14 reaches
+ *   z +3.21 and −3.14, and the vanes pass 1.2 m and more outboard of it.
+ *   Each plate is 0.38 m through, 0.2 between its faces and a bevel of
+ *   0.09 either side: thinner than the Blight's, because at 0.54 the port
+ *   vane was over a quarter of its own 2.15 m depth through and the
+ *   client's blade rule (pelagia.mjs `SURFACE`) took one of the pair for a
+ *   leaf and not the other.
  * - **Three rings, all forward.** At x 26, 21 and 14, on the seed body
- *   where the block puts them, each a 0.6 m ridge cresting 0.4 m proud of
- *   the skin and leaned its own way. None on the bead run: a ring in a
- *   3 m waist would fill it, and the waists are what make the beads count.
- * - **How slim the thread is.** 5 m across at its fullest (x 17), 4.2–4.4
- *   along the run — 0.07 of the length, slimmer than the Glider's stem
- *   and the Drifter's body. The beads are the hull's volume; the
- *   thread is what is left when they are gone, and the block says so.
+ *   where the block puts them, each a ridge 0.6 m either side of its
+ *   crest, lathed 0.4 m over the stem's radius and leaned its own way. As
+ *   cut, each on its own count, a crest stands 0.30 to 0.32 m proud of
+ *   the stem on the crown and 0.18 to 0.31 m on the beam; the ring at
+ *   x 21 is on the seed body's fullest station and is 8.8 m across. None
+ *   on the bead run: a ring in a 3 m waist would fill it, and the waists
+ *   are what make the beads count.
+ * - **How full the seed body is, and how slim the thread.** The seed body
+ *   is 8.4 m across and 6.7 tall at its fullest, x 21 — 0.12 of the
+ *   length, and 2.4 m under a bead's 10.8, so "slim" holds against the
+ *   beads it carries (the owner's reading, #2067). It was a 5 m thread
+ *   fullest at x 17 until then, and the plan's nearest neighbour was
+ *   another navy's hull. From x 21 it draws in forward to 5.1 m at the
+ *   nose's root and aft to 4.5 m at x 11.4, where the first bead's skin
+ *   takes the outline over: a pinch 0.47 of the seed body deep, measured
+ *   on the built parts, which is the law's stem between two buds. The
+ *   thread is 4.2–4.4 m along the bead run — 0.06 of the length,
+ *   slimmer than the Glider's stem and the Drifter's body. The beads are
+ *   the hull's volume; the thread is what is left when they are gone, and
+ *   the block says so.
+ * - **The nose, pressed.** A cone of twelve sides from the bow to x 28,
+ *   5.6 m across at its root and 4.5 tall, pressed to the stem's own 0.8
+ *   (`nose` `squash`, added for this hull): round, a cone that wide
+ *   would be 5.6 m tall too, 0.56 m over the pressed one's crown. The
+ *   stem's lathe ends inside it at x 28.2, 5.1 m across where the cone
+ *   is 5.4. It was 2.2 m across before #2067, on the 2 m end of the
+ *   thread.
  *
- * The light, measured (`lightAudit`, printed on export): nav_bow 0.75 m²,
- * nav_tail 0.75 — 1.5 m² facing up on a 507 m² plan, nothing hidden. The
- * bake at E(12) = 1.06 reads raw E 1.65 → calibrated 1.06 at a gain of
- * ×0.640: 41× above the ×1/64 floor docs/models-plan.md §3.2 warns the
- * quiet end about and a hundredfold under the ×64 ceiling, with no lamp
- * but the two marks — the Glider and the Drifter both carry a vein or a
- * seam this hull does not light.
- * 20 parts, 1,954 triangles, bounds x ±35, y −6.0..5.3, z ±6.3; the
- * 12.7 m beam is the lip, and the 11.3 m of height is the fluke under the
- * cup against the tail mark on the lip's crest over it (the intake's box
- * reads 11.7, three's bounding box overstating the rotated sepals).
+ * The light, measured on 11 December 2026, after #2067's last change to
+ * the geometry: nav_bow shows 0.5 m² from above and nav_tail 0.75, on the
+ * maps' four cells a metre, which the export prints as 1.3 m² facing up,
+ * nothing hidden, on a plan of 518 m² by glb.mjs `topDown` (462
+ * before). The bake at E(12) = 1.06 reads raw E 1.71 → calibrated 1.06 at a gain of ×0.623,
+ * over a mask of 8,631 px at 4 px a metre: 40× above the ×1/64 floor
+ * docs/models-plan.md §3.2 warns the quiet end about and 103× under the
+ * ×64 ceiling, with no lamp but the two marks — the Glider and the
+ * Drifter both carry a vein or a seam this hull does not light. Before
+ * #2067 the same bake read raw E 1.89 at ×0.562 over 7,676 px: the lamps
+ * are the same two boxes, the plan is 12 % larger, and the map is centred
+ * on a wider box.
+ * 22 parts, 2,852 triangles; by its vertices the model spans x ±35,
+ * y −6.00..5.33 and z −6.88..8.48. The 15.4 m beam is the two vanes'
+ * outer margins, the lip is 12.7 m across, and the 11.3 m of height is
+ * the fluke under the cup against the tail mark on the lip's crest over
+ * it (the export prints y to 5.7 and the intake's box reads 11.7, three's
+ * bounding box overstating the rotated sepals).
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
- * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres,
- * and the pass re-cut what was off it: the nose to five at 1.1 m of
- * radius, where it was six; the stem to ten at 2.5 m, where it was
- * fourteen; its three rings to eight, eleven and twelve at 1.8–2.8 m,
- * where all were fourteen; the lay port's cup and lip to sixteen at 5.9
- * and 6.3 m, where both were fourteen; the tail knuckle to five by three,
- * where it was ten by six. The three beads were sixteen by eight and stay
- * so, and the stem vein stays five, the floor. The sixteen-facet lip
- * reaches the fluke's top face under it where the fourteen-facet one
- * stood 0.17 m off, and sepal 1 stands 0.05 m off the cup's wall where it
- * touched. 20 parts and 2,104 triangles become 20 and 1,954.
+ * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres.
+ * As built: the nose twelve at 2.8 m of radius; the stem sixteen, the
+ * rule's ceiling, at 4.2 m; its three rings fifteen, sixteen and thirteen
+ * at 3.6, 4.6 and 3.2 m; the lay port's cup and lip sixteen at 5.9 and
+ * 6.3 m; the tail knuckle five by three; the three beads sixteen by
+ * eight; the stem vein and the two midribs five, the floor. The stem and
+ * the cup are both sixteen now, so the two lathes meet at the throat
+ * vertex on vertex. Before #2067 the nose was five at 1.1 m, the stem
+ * ten at 2.5 m and the rings eight, eleven and twelve at 1.8–2.8 m, as
+ * #919's pass had cut them. The sixteen-facet lip reaches the fluke's
+ * top face under it, and sepal 1 stands 0.05 m off the cup's wall. 20
+ * parts and 1,954 triangles became 22 and 2,852 with #2067: the two
+ * midribs are 200, the two leaves 344 more than the two plates they
+ * replace, the stem 288 more, the rings 52 and the nose 14.
  *
- * The hand-drawn entry in silhouettes.ts stays until the kind is wired
- * (docs/models-plan.md §2); the generated outline will read the beads at
- * ±0.077 and the thread at ±0.03 of the length.
+ * THE PLAN, as `node tools/hull-models/plans.mjs weaver` read the baked
+ * map on 11 December 2026: mirror 0.92; three waists, 58, 60 and 46 % of
+ * the smaller bulge beside each, stern first — the thread between the
+ * third bead and the second, between the second and the first, and the
+ * pinch between the first bead and the seed body — each a pinch to the
+ * stem and none a segment join; nearest plan the Commune's Blight, its
+ * nearest kin, and the nearest of another navy's the Knights' Versicle.
+ * The command reads the nearest plan live. The outline `outlines.mjs`
+ * cuts from this model (hullOutlines.generated.ts) is thirty-two points
+ * about the box's middle, which the larger vane puts 0.8 m to starboard
+ * of the keel: the vanes at +0.109 and −0.109, the beads to +0.064 and
+ * −0.087, the seed body to +0.047 and −0.064, the thread at +0.019 and
+ * −0.042, and the bow closed at one point, −0.009.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -146,58 +216,64 @@ const root = new THREE.Group();
 root.name = 'pelagia_weaver';
 
 const SQUASH = 0.8;
+/** The nose: a cone from the bow to the seed body's forward end, pressed as the stem is. */
+const NOSE_R = 2.8;
+const NOSE_L = 7;
 
 /**
- * The stem's stations, [x, r] in metres: the thread. Open at the nose root
- * where the cone covers it, swelling to 5 m across at x 17 — the seed body
- * the rings and vanes sit on — then held at 4.2–4.4 m down the bead run
- * and open again at the throat where the lay port's cup takes over.
+ * The stem's stations, [x, r] in metres: the thread and the seed body.
+ * Held at 4.2–4.4 m across down the bead run from the throat, where the
+ * lay port's cup takes over; drawn to 4.5 m at x 11.5, just forward of
+ * where the first bead's skin leaves the stem's, so the pinch between
+ * bead and seed body stays a stem; then swelling to 8.4 m at x 21, the
+ * seed body the rings and vanes sit on, and drawn in to 5.1 m at x 28.2,
+ * open inside the nose's root where the cone covers it.
  */
 const PROFILE = [
   [-16.5, 2.2],
   [-8, 2.1],
   [0, 2.15],
   [6, 2.2],
-  [12, 2.35],
-  [17, 2.5],
-  [21, 2.3],
-  [25, 1.7],
-  [28.2, 1.0],
+  [9, 2.15],
+  [11.5, 2.25],
+  [13, 2.55],
+  [14.5, 2.95],
+  [16, 3.35],
+  [18.5, 3.9],
+  [21, 4.2],
+  [23, 4.05],
+  [25, 3.45],
+  [26.7, 3.0],
+  [28.2, 2.55],
 ];
 
-const rAt = (x) => {
-  for (let i = 1; i < PROFILE.length; i++) {
-    const [x0, r0] = PROFILE[i - 1];
-    const [x1, r1] = PROFILE[i];
-    if (x <= x1) return r0 + ((r1 - r0) * (x - x0)) / (x1 - x0);
-  }
-  return PROFILE[PROFILE.length - 1][1];
-};
+const rAt = (x) => pelagia.radiusAt(PROFILE, x);
 // The Commune's facet rule, a chord of 1.5 m (docs/asset-prompts-3d.md Block
 // 2c; pelagia.mjs `cut`, #919), asked in metres since the file is drawn in them.
 const cut = pelagia.cut();
 const PRESSED = { scale: [1, SQUASH, 1] };
-/** The stem's count under the rule, as squashed: what the crown's flat is cut on. */
+/** The stem's count under the rule, as squashed: what its back is cut on. */
 const FACETS = cut.lathe(PROFILE, PRESSED);
+/** The stem's back at `x`, `z` off the keel: the height of the facet there, as cut. */
+const backAt = (x, z = 0) => pelagia.latheBack(rAt(x), SQUASH, FACETS, z);
+/** How far under the stem's skin a point lies, taken off its flats: never over. */
 const FLAT = Math.cos(Math.PI / FACETS);
-/** The crown's height at `x`: the squashed radius, on the flat the loft turns up. */
-const crownAt = (x) => rAt(x) * SQUASH * FLAT;
+const underSkin = (x, y, z) => rAt(x) * FLAT - Math.hypot(y / SQUASH, z);
 
 /** Where the stem's rings sit, and how far proud of the skin their crests ride. */
 const RING_X = [26, 21, 14];
 const RING_TUBE = 0.6;
 const RING_SINK = 0.2;
-/** A ring's own count under the rule — a ridge of this crown, as squashed — and the flat it turns up. */
-const ringFlatAt = (x) => {
+/** A ring's crest at `z` off the keel, on its own count under the rule: a ridge as squashed. */
+const ringBackAt = (x, z = 0) => {
   const crown = rAt(x) - RING_SINK + RING_TUBE;
   const profile = [
     [-RING_TUBE, crown - 0.6],
     [0, crown],
     [RING_TUBE, crown - 0.6],
   ];
-  return Math.cos(Math.PI / cut.lathe(profile, PRESSED));
+  return pelagia.latheBack(crown, SQUASH, cut.lathe(profile, PRESSED), z);
 };
-const ringCrestAt = (x) => (rAt(x) - RING_SINK + RING_TUBE) * SQUASH * ringFlatAt(x);
 
 /** The beads: three, one size, centred on the stem's axis. */
 const POD_R = 5.4;
@@ -232,7 +308,7 @@ const LIP_FLAT = Math.cos(
 );
 const lipCrest = (MOUTH_R + LIP.tube) * SQUASH * LIP_FLAT;
 
-pelagia.nose(root, ridge, { tip: BOW, r: 1.1, length: 7, cut });
+pelagia.nose(root, ridge, { tip: BOW, r: NOSE_R, length: NOSE_L, squash: SQUASH, cut });
 pelagia.stem(root, { chitin, ridge }, { profile: PROFILE, squash: SQUASH, cut });
 pelagia.growthRings(root, ridge, {
   name: 'stem_ring',
@@ -268,39 +344,30 @@ pelagia.layPort(
   }
 );
 
-// Trim vanes forward, one a side and not a pair: the port one the larger.
-pelagia.trimVanes(root, membrane, {
-  vanes: [
-    {
-      side: 'p',
-      root: [19.5, -0.3, -2.0],
-      corners: [
-        [1.6, 0],
-        [2.6, 1.4],
-        [1.9, 3.0],
-        [0.2, 3.7],
-        [-1.6, 3.2],
-        [-2.4, 1.6],
-        [-2.4, 0],
-      ],
-      roll: 0.3,
-    },
-    {
-      side: 's',
-      root: [16.5, -0.2, 2.1],
-      corners: [
-        [1.2, 0],
-        [2.0, 1.1],
-        [1.4, 2.3],
-        [0.1, 2.9],
-        [-1.2, 2.5],
-        [-1.9, 1.2],
-        [-1.9, 0],
-      ],
-      roll: 0.42,
-    },
-  ],
-});
+// "A pair of leaf trim vanes forward": one pair of leaves at one station, each
+// on a narrow stalk and trailing aft, starboard the larger (the header's accent).
+const VANE = { x: 16, y: -0.3, in: 0.6, ratio: 0.72 };
+pelagia.finPair(
+  root,
+  { membrane, ridge },
+  {
+    name: 'trim_vane',
+    larger: 's',
+    ratio: VANE.ratio,
+    root: [VANE.x, VANE.y, rAt(VANE.x) - VANE.in],
+    tip: [10.7, 8.5],
+    width: 2.9,
+    at: 0.45,
+    sweep: 0.3,
+    stalk: { width: 1.1, length: 0.28 },
+    t: 0.2,
+    bevel: 0.09,
+    dip: 0.1,
+    midrib: { r: 0.14 },
+    rooted: { inside: underSkin, by: 0.2 },
+    cut,
+  }
+);
 
 // The muscle-drive fluke, hinged on a knuckle under the lip.
 const FLUKE_Y = -5.4;
@@ -329,7 +396,10 @@ pelagia.driveFluke(root, membrane, {
 // The stem vein, dark: under way only, so clad in the vein's unlit finish.
 const VEIN_R = 0.14;
 const VEIN_SINK = 0.05;
-const veinY = (x) => (RING_X.includes(x) ? ringCrestAt(x) : crownAt(x)) + VEIN_R - VEIN_SINK;
+const veinY = (x, z) =>
+  (RING_X.includes(x) ? Math.max(ringBackAt(x, z), backAt(x, z)) : backAt(x, z)) +
+  VEIN_R -
+  VEIN_SINK;
 pelagia.sweptVein(root, veinUnlit, {
   name: 'stem_vein',
   through: [
@@ -340,21 +410,29 @@ pelagia.sweptVein(root, veinUnlit, {
     [18, 0.42],
     [14, 0.36],
     [12.2, 0.3],
-  ].map(([x, z]) => [x, veinY(x), z]),
+  ].map(([x, z]) => [x, veinY(x, z), z]),
   steps: 40,
   r: VEIN_R,
   cut,
 });
 
 // "Nearly black at rest, navigation marks only": two marks.
+const MARK = { w: 0.8, h: 0.4, d: 0.6, sink: 0.05 };
+/** A mark's centre height on the stem: its foot `sink` under the lowest skin at its corners. */
+const seatOn = (x, z) => {
+  const corners = [-1, 1].flatMap((i) =>
+    [-1, 1].map((j) => backAt(x + (i * MARK.w) / 2, z + (j * MARK.d) / 2))
+  );
+  return Math.min(...corners) - MARK.sink + MARK.h / 2;
+};
 pelagia.navMarks(root, light, {
   marks: [
-    ['nav_bow', 23.5, crownAt(23.5) + 0.15, -0.2],
+    ['nav_bow', 23.5, seatOn(23.5, -0.2), -0.2],
     ['nav_tail', MOUTH_X, lipCrest + 0.15, 0.5],
   ],
-  w: 0.8,
-  h: 0.4,
-  d: 0.6,
+  w: MARK.w,
+  h: MARK.h,
+  d: MARK.d,
 });
 
 metreTrue(root, L, { drawn: L });

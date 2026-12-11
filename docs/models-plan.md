@@ -331,8 +331,8 @@ with a drive, sized to its berths. None carries a weapon.
   two thirds — the Sower's bladder orb at one size, centred on the stem so it threads
   them — the aftmost in an open `layPort` in the tail (new: the stem's skin flared into a
   cup, a ridge lip, the sheath peeled back in sepals), a muscle-drive `driveFluke` hinged
-  on a `tailKnuckle` under the lip so the mouth astern stays clear, leaf `trimVanes`
-  forward. Not `mineSacs` and not tubes: each pod is a whole bladder that leaves the
+  on a `tailKnuckle` under the lip so the mouth astern stays clear, one pair of leaf trim
+  vanes at one station forward, starboard the larger (`finPair`, #2067). Not `mineSacs` and not tubes: each pod is a whole bladder that leaves the
   hull. Resting lamps: navigation marks; the stem vein is under way only and clad; the
   pods carry no lamp.
 - **Thurible.** `rostrum` on the keel with a `claw` either side of it, the port one the
