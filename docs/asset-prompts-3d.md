@@ -613,8 +613,9 @@ so this is the navy where the rule is most literally the law, and the roundest n
 the finest edge, a metre and a half: the Sower's ribs, bud, stem and seed pods and the
 Spinner's sacs are cut between one and two metres a facet, and its bladder and pod carry
 the same counts on a bigger body at two to three and a half, which is the count language
-the rule replaces. Any count, so the step is one: no jig closes a grown ring in pairs, and
-the Bower's and the Blight's stalks are seven-sided on purpose. Five is the floor, the
+the rule replaces. Any count, so the step is one: no jig closes a grown ring in pairs. The
+Bower's and the Blight's stalks were seven-sided before the rule and are cut to its count
+now, the Blight's two arm stems to five. Five is the floor, the
 living number — five petals, five arms, the Harvester's tendrils — the count a stalk shares
 with a Directorate spine under a metre and a third of radius, the lattice above it being
 where the two part. Sixteen is the ceiling, the roundest rim in the roster, and it is
