@@ -26,6 +26,8 @@
  * a wall down announces itself, and this one is a Refinery whose hull is
  * falling with nothing to hear."
  *
+ * Accent: the starboard trim vane, `trim_vane_s` — the larger of the pair.
+ *
  * Built to that block and not ported from a binary, as the Weaver, the
  * Glider and the Drifter were (#785, #784, #783): the pod, its rings, the
  * sac, the vanes, the fluke, the vein and the marks are the module's
@@ -37,10 +39,11 @@
  * with no root scale — the starboard lobe's tip is the bow at x 40 and
  * the fluke's bevel the stern at −40, and `metreTrue` returns 1. Port is
  * −z (#642); every part that has a side is placed at its own signed z,
- * one at a time, never through `bothSides` (§3.6) — the two lobes are a
- * pair only because the block counts two, and each is its own lathe at
- * its own z, curl and roll, as the Weaver's beads are each leaned their
- * own way.
+ * one at a time, never through `bothSides` (§3.6), except the two vanes,
+ * which `finPair` builds a side at a time from one station since #2067;
+ * the two lobes are a pair only because the block counts two, and each is
+ * its own lathe at its own z, curl and roll, as the Weaver's beads are
+ * each leaned their own way.
  *
  * What the script decided that the block does not say — the block stands
  * unamended, because none of these departs from it:
@@ -73,7 +76,7 @@
  *   mask does not open until 33.1 — 0.086 of the length in plan.
  *   `outlines.mjs` closes every bow at the mean of the first station's
  *   extremes, as it does the Herald's, so the track a scope resolves is a
- *   blunt bow closing at one point, +0.056, and the cleft is the maps'
+ *   blunt bow closing at one point, +0.044, and the cleft is the maps'
  *   and the conn view's to show.
  * - **Where the arm stands, and how it folds.** The root is a knuckle of
  *   ridge r 1.0 at (28.4, 1.9, 0.3), half-sunk in the nose's crown where
@@ -87,8 +90,8 @@
  *   and up (`seedingArm`). The elbow's front at x 36.05 is the arm's
  *   foremost point, 4 m inside the lips at 40; the head lies in the
  *   cleft's after half, over the slit. "Presented" is why it stands: the
- *   hood's crown at 8.5 m is the hull's highest point, 3.7 above the
- *   body's 4.8, and in plan the head is a pale dot between the lobes'
+ *   hood's top at 8.37 m is the hull's highest point, 3.5 m above the
+ *   pod's 4.90, and in plan the head is a pale dot between the lobes'
  *   shoulders with the elbow's dark orb ahead of it.
  * - **What a sunk sac is.** The Sower's `bladder` orb in `spore_pod`
  *   rather than chitin, r 3.9 and squashed 0.6 — 7.8 m across, 4.7 tall —
@@ -120,22 +123,39 @@
  *   Weaver's, the Glider's and the Drifter's — and nothing else on the
  *   hull is lit: the sac, the head and the hood carry no lamp, the vein
  *   is clad.
- * - **Two vanes, not a pair, and under the waist.** "Leaf trim vanes
- *   forward" read as the Weaver's, and the Drifter's until #2028: one a side, each its
- *   own size and rake, the starboard the larger this time — 4.9 m of chord
- *   and 2.6 out, rooted at (17, −1.7, 4.5) and dipped 0.5 rad; the port
- *   3.9 by 2.2 at (16, −1.6, −5.0), dipped 0.6. Their tips reach z +6.88
- *   and −6.93 — the rolled plates' lower corners, a tenth of a metre proud
- *   of the waist's 6.8, which the outline's running median drops: the
- *   first cut reached 7.1, and a vane proud of the waist forward of it is
- *   a second swelling on a pod the hand-drawn outline says is swollen
- *   once.
+ * - **One pair of vanes at one station, starboard the larger.** "Leaf
+ *   trim vanes forward" was two vanes that were not a pair until #2067,
+ *   rooted along their chords under the waist at x 17 and 16, and the
+ *   silhouette law's measure read the body's outline between them and the
+ *   waist as a notch (docs/factions.md, "The Commune": "paired fins sit at
+ *   one station, one a side, and one of the pair is the larger"). They are
+ *   `finPair` leaves now, as the Drifter's vanes are: both rooted at x 18,
+ *   between the two forward rings, at y −1 and z ±4.3, which is 1.2 m
+ *   inside the pod's 5.5 m of radius there, each a leaf on a stalk, dipped
+ *   0.1 rad and trailing aft, with a ridge midrib. The script refuses the
+ *   pair unless every vertex of each plate's two root corners lies 0.2 m
+ *   or more under the pod's flats (`leafFin` `rooted`); as built the least
+ *   is 0.53 to starboard and 0.61 to port in that check's own measure,
+ *   which divides y by the pod's squash and so reads a little over the
+ *   radial depth in metres. From above, measured from
+ *   the pod's outline at the root station (z ±5.5) to the tip: the
+ *   starboard vane runs 8.9 m, its tip 7.2 m aft and 5.3 m outboard at
+ *   (10.8, 10.8), and is 3.9 m across at its fullest; the port vane is the
+ *   same leaf at 0.74 of it about its root, 6.4 m to a tip 5.3 m aft and
+ *   3.6 m outboard at (12.7, −9.1), and 2.8 m across. Each leaf bows
+ *   outboard of its tip, so the plates' boxes end at z +11.39 and −9.52.
+ *   Open water stands between each vane and the hull from x 16.5 aft, cut
+ *   every half metre of station against every other part: 0.3 to 0.9 m
+ *   wide from x 16.5 to 14.5 and 3.95 m at x 11 to starboard, 0.1 to
+ *   0.9 m from 16.5 to 14.5 and 2.2 m at x 13 to port. At x 17 and forward of it
+ *   the stalk and the blade's root lie over the pod. Neither meets a ring:
+ *   the ring at x 20 ends at 19.13 and the plates at 18.64 and 18.48, and
+ *   the vanes pass 1.1 m and more outboard of the ring at x 13.
  * - **Four rings, none over the sac.** At x 20, 13, −9 and −17, each a
  *   0.75 m ridge cresting 0.5 m proud of the skin and leaned its own way:
- *   the forward pair either side of the bow mark and clear of the lobes'
- *   buried roots at 21 and the vanes' chords, the after pair on the long
- *   taper astern. None between 5 and −8, where a ring would run through
- *   the dome.
+ *   the forward pair either side of the bow mark and of the vanes' root
+ *   station, the after pair on the long taper astern. None between 5 and
+ *   −8, where a ring would run through the dome.
  * - **The fluke, off the peduncle.** One paddle at y 0, from x −30 inside
  *   the body's tail (r 0.8 at −31) to the stern, 10.3 m across at −36 and
  *   10 long, its port lobe the shorter and both drawn round on fourteen
@@ -146,16 +166,21 @@
  *   drawn out 37 m astern of the waist against 25 forward of it, so the
  *   swelling favours the bow as the block says without the bow being it.
  *
- * The light, measured (`lightAudit`, printed on export): nav_bow 0.5 m²,
- * nav_tail 0.75 — 1.3 m² facing up on an 842 m² plan, nothing hidden. The
- * bake at E(10) = 0.92 reads raw E 1.00 → calibrated 0.92 at a gain of
- * ×0.921: 59× above the ×1/64 floor docs/models-plan.md §3.2 warns the
- * quiet end about and 69× under the ×64 ceiling, with no lamp but the two
- * marks — the Weaver carries the same two marks on a smaller hull. 20
- * parts, 2,114 triangles, bounds x ±40, y −4.9..8.6,
- * z ±6.9; the waist is 13.6 m and the intake's 13.8 m beam is the vanes'
- * rolled lower corners at z +6.88 and −6.93, and the 13.5 m of height is
- * the hood over the head against the keel under the waist.
+ * The light, measured on 11 December 2026, after #2067's last change to
+ * the geometry: nav_bow shows 0.5 m² from above and nav_tail 0.75, which
+ * the export prints as 1.3 m² facing up, nothing hidden. The bake at
+ * E(10) = 0.92 reads raw E 1.02 → calibrated 0.92 at a gain of ×0.899,
+ * over a mask of 13,532 px at 4 px a metre: 58× above the ×1/64 floor
+ * docs/models-plan.md §3.2 warns the quiet end about and 71× under the
+ * ×64 ceiling, with no lamp but the two marks. Before #2067 the same bake
+ * read raw E 1.10 at ×0.835 over 13,176 px: the lamps are untouched, the
+ * plan is 2.7 % larger, and the map is centred on a wider box, so the two
+ * marks land elsewhere on the pixel grid. 22 parts, 2,658 triangles; by
+ * its vertices the model spans x ±40, y −4.90..8.37 and z −9.52..11.39.
+ * The pod is 13.6 m across; the 20.9 m beam is the two vanes' outer
+ * margins, and the 13.3 m of height is the hood over the head against the
+ * keel under the waist. (The export prints y to 8.6: its box takes each
+ * node's own box turned, and the hood is turned.)
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres,
@@ -169,13 +194,21 @@
  * and 108°, under three's floor of three round and two down, so the floor
  * — where it was twelve by six. The spore sac was sixteen by eight and
  * stays so; the vein stays five, the floor. 20 parts and 2,468 triangles
- * become 20 and 2,114.
+ * became 20 and 2,114; #2067's two leaves and their two midribs make it 22
+ * and 2,658.
  *
- * The hand-drawn entry in silhouettes.ts stays until the kind is wired
- * (docs/models-plan.md §2); the generated outline will read the waist at
- * ±0.085 and the fluke at ±0.07, and close the bow at one point, +0.056,
- * off the keel line because the starboard lobe is the 0.6 m longer — as
- * the Glider's closed off the keel for the same reason before #2028.
+ * THE PLAN, as `node tools/hull-models/plans.mjs blight` read the baked
+ * map on 11 December 2026: mirror 0.93; no waist, where the two unpaired
+ * vanes read one of 11 %; a forked reach of 7 % of the length, which is
+ * the cleft; nearest plan the Commune's Corvette, its nearest kin, and the
+ * nearest of another navy's the Consortium's Light Scout. The command
+ * reads the nearest plan live. The outline `outlines.mjs` cuts from this
+ * model (hullOutlines.generated.ts) is nineteen points about the box's
+ * middle, which the larger vane puts 0.9 m to starboard of the keel: the
+ * vanes at +0.13 and −0.13, the pod to +0.071 and −0.094, the fluke at
+ * +0.058 and −0.074, and the bow closed at one point, +0.044, as
+ * `outlines.mjs` closes every bow at the mean of the first station's
+ * extremes.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -327,39 +360,32 @@ pelagia.bladder(
   }
 );
 
-// Leaf trim vanes forward, one a side and not a pair: the starboard the larger.
-pelagia.trimVanes(root, membrane, {
-  vanes: [
-    {
-      side: 's',
-      root: [17, -1.7, 4.5],
-      corners: [
-        [1.9, 0],
-        [2.5, 1.0],
-        [1.9, 2.1],
-        [0.3, 2.6],
-        [-1.3, 2.3],
-        [-2.3, 1.2],
-        [-2.4, 0],
-      ],
-      roll: 0.5,
-    },
-    {
-      side: 'p',
-      root: [16, -1.6, -5.0],
-      corners: [
-        [1.5, 0],
-        [2.0, 0.85],
-        [1.5, 1.75],
-        [0.2, 2.2],
-        [-1.1, 1.95],
-        [-1.8, 0.95],
-        [-1.9, 0],
-      ],
-      roll: 0.6,
-    },
-  ],
-});
+// "Leaf trim vanes forward": one pair of leaves at one station, each on a
+// narrow stalk and trailing aft, starboard the larger (the header's accent).
+const VANE = { x: 18, y: -1, in: 1.2, t: 0.3, bevel: 0.12, ratio: 0.74 };
+/** How far under the pod's skin a point lies, taken off its flats: never over. */
+const underSkin = (x, y, z) => rAt(x) * FLAT - Math.hypot(y / SQUASH, z);
+pelagia.finPair(
+  root,
+  { membrane, ridge },
+  {
+    name: 'trim_vane',
+    larger: 's',
+    ratio: VANE.ratio,
+    root: [VANE.x, VANE.y, rAt(VANE.x) - VANE.in],
+    tip: [10.8, 10.9],
+    width: 3.6,
+    at: 0.45,
+    sweep: 0.3,
+    stalk: { width: 1.3, length: 0.28 },
+    t: VANE.t,
+    bevel: VANE.bevel,
+    dip: 0.1,
+    midrib: { r: 0.16 },
+    rooted: { inside: underSkin, by: 0.2 },
+    cut,
+  }
+);
 
 // The muscle-drive fluke, one paddle off the peduncle, its port lobe the shorter.
 const BEVEL = 0.2;

@@ -627,7 +627,8 @@ function aligned(plan) {
  * reflection along its outline: the raster's phase lands an anti-aliased
  * edge pixel above half alpha on one flank and below it on the other. A
  * part's reach then crosses the 4 m line on one flank alone, as the
- * Knights' Lure read 3.95 m to port and 4.03 m to starboard (#2098). Every reading
+ * Knights' Lure read 3.95 m to port and 4.03 m to starboard (#2098), on the
+ * folded limbs it carried until #2031 redrew it. Every reading
  * at a threshold flips on such a pixel; only an even plan reads both flanks
  * alike. So a plan is mirrored when each pixel its reflection disagrees with
  * touches, among its eight neighbours, both a pixel the two share as solid

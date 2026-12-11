@@ -1,195 +1,313 @@
 /**
  * The Harvester, the Order's — 75 m (docs/units.md; the Harvester block of
- * docs/asset-prompts-3d.md Block 3, read with the Hadron FACTION block).
+ * docs/asset-prompts-3d.md Block 3, read with the Hadron FACTION block and
+ * docs/factions.md "Silhouette law").
  *
  * "Industrial nodule-mining vessel (SIG 18 idle; mining follows the
  * throttle, up to 68 at Overdrive). Wide cargo body, external intake dredge
  * gear; dim at rest — running lights or marks along the hull, the dredge
  * gear dark or marked no brighter — floodlit when it mines, the same lamps
- * brighter, which reads as its loud state" (as #893 amended it) — said the
- * Order's way: "precise bilateral symmetry; blade-like,
- * crystalline silhouettes". A cargo body of shadow indigo, a box 22 wide on
- * 52 long, rimmed in alloy down each flank, decked over and plated under; a
- * bow wedge and a stern wedge, four-sided prisms pressed wide and flat and
- * edged in alloy; two cargo bays let into the deck, each an alloy frame
- * round a cavity with a crystal sill inboard, and an alloy spine between
- * them; the dredge gear — a cutter bar across the bow on a brace each side,
- * nine crystal teeth pitched down off it, and an intake under the bow each
- * side; a control prism in its frame on the deck with a lit seam each side
- * of it, which are the resting light; a dorsal fin and two lateral fins
- * astern; and the drive prism in its square collar.
+ * brighter, which reads as its loud state" — said the Order's way: "in
+ * plan, mirrored about the keel and drawn in straight edges; pale alloy is
+ * the body and the crystal its accent; every hull carries an instrument (a
+ * fork, a horn, a ring or a bar) beside its blade."
  *
- * A port of the approved export
- * (docs/concept-art/models/harvester-hadron.glb at 3e15409), part for part
- * in its order, every number the export's own. Every part is
- * `factions/hadron.mjs`'s `prism` — nineteen of them — or a kit box; every
- * pair goes through `flanks`, `_p` first at the export's +x, which is how
- * the file writes them and where -z is port once the file is turned onto
- * its length (#642). Nothing here is a shape decision; where the export is
- * odd the script is odd with it:
+ * Built, not ported (#2031, off #2023). Until then this file reproduced
+ * the approved export: a shadow-indigo cargo box 20 m in beam under an
+ * alloy deck, a wedge at each end and the dredge gear on the bow. That box
+ * was the body the navy's module says an Order hull must never have, and
+ * the law's measure read its nearest plan in the Consortium. The owner's
+ * reading, 10 December 2026 (#2031): every plan with one wide solid cargo
+ * body read so, and the Knights carry the cargo in two hold-blades, one a
+ * side of a slim keel blade, with the cutter bar across the bow as the
+ * instrument. Every number below is a shape decision, and "WHAT THE BLOCK
+ * DID NOT SAY" lists them. Metre-true at 75 m along +X, the hull axis at
+ * y = 0: the nine teeth's points are on the bow at +37.5 and the drive
+ * prism's on the stern at −37.5, 30.0 m across the hold-blades' tips and
+ * 6.7 m from the keel blade's foot to the fin's head. 32 parts, 400
+ * triangles, four materials: `pale_alloy`, `shadow_indigo`,
+ * `resonance_crystal`, and `crystal_seam` at the 1.6 the export burned at.
+ * No accent: the Knights' symmetry is the one nothing breaks, and every
+ * pair below is the kit's `bothSides`, starboard first, port at −z (#642).
  *
- * - The body is a box 22 units in beam on 83 of length, and the beam is
- *   body, not wing: from above it is the slab `factions/hadron.mjs`'s header
- *   says an Order hull must never be. That is the approved model's argument
- *   with the navy's law, not this script's to settle, and it is reproduced.
- * - The stern wedge and its edge are the bow wedge's prism turned about by
- *   a reflection — a scale of -2.3 in x beside a half turn about x and
- *   another about z, which is the z-flip the export applied — and both are
- *   written as the file decomposes them. The drive prism carries the other
- *   reflection every Z-long Order hull has (#588 review, F1).
- * - The nine teeth are one prism at nine stations 2.05 apart, each its own
- *   buffer, as the file has them.
- * - The seams beside the control prism are the only lamps — the "marks
- *   along the hull" of the resting clause, the dredge gear "dark" — and
- *   the loud state is those two, "the same lamps brighter"; the teeth are
- *   unlit crystal.
+ * THE INSTRUMENT (docs/factions.md, "The Knights": "a fork, a horn, a ring
+ * or a bar"): a bar, the cutter bar, and it is the block's "external
+ * intake dredge gear". Measured off the model:
  *
- * THE SCALE is the one hulls/light-scout-pelagia.mjs states for all six
- * shared kinds: drawn along Z, hull axis at y = 5.2; built here metre-true
- * at 75 m along +X, centred on its length, the axis at y = 0. `DRAWN` is the
- * length as intake measures it — the parts' boxes: the nine teeth are
- * pitched 0.45 down at the bow, and each one's box overhangs its point by
- * the base's half-width turned, 0.37 units, so the measure is 83.3407 where
- * the vertices span 82.9710 from the drive prism's base to the teeth's
- * points. Every number below is the export's, through kit.mjs `drawn`.
+ * - `cutter_bar` lies square to the keel on x = +31.5, across the keel
+ *   blade's end. It is 4.00 m across, fore and aft, and 2.8 m deep, from
+ *   the keel out to 9.4 m on each side. The baked map reads it 4.0 m at
+ *   4 px/m.
+ * - Each end is an alloy point 1.6 m long, `cutter_bar_end_s` and
+ *   `cutter_bar_end_p`, so the bar is 22.0 m from point to point. The keel
+ *   blade is 4.8 m in beam where the bar crosses it, so each end stands
+ *   8.6 m clear of the blade.
+ * - Nine crystal teeth, `cutter_tooth_0` to `_8`, tooth 0 to starboard and
+ *   tooth 4 on the keel, 2.15 m apart. Each is a four-sided point 1.40 m
+ *   across and 0.98 m deep at its heel and 5.2 m long, falling 0.3 rad
+ *   from its heel inside the bar to its point on the bow, 1.74 m under the
+ *   axis. Each comes out from under the bar's leading edge and shows 4.0 m
+ *   ahead of it from above. The teeth are unlit crystal.
+ * - `cutter_brace_s` and `cutter_brace_p`: an alloy brace a side, level on
+ *   the axis, 1.4 m across at its root and 0.9 m at the bar. The root is
+ *   inside the keel blade, at x = +19 and 1.4 m off the keel, where the
+ *   blade is 5.8 m in beam: all four corners of its end are under the
+ *   blade's skin, the nearest by 0.15 m vertically. Its axis leaves the chine at
+ *   x = +21.7, 2.8 m off the keel, and its other end is inside the bar,
+ *   7.5 m off the keel.
+ * - `intake_s` and `intake_p`: a shadow-indigo throat a side. Its mouth,
+ *   3.0 m across and 2.1 m deep, is on the bar's axis 3.3 m off the keel,
+ *   all four corners inside the bar, the nearest by 0.20 m vertically. It is drawn
+ *   aft along the blade's flank to a point inside the blade at x = +22.5.
+ *   Its inboard side lies in the blade, so from above it is a dark gusset
+ *   between blade and brace. Teeth, bar, throat, blade: what is cut goes
+ *   aft to the holds inside the keel blade.
+ * - It is not the Light Scout's bar. That one stands abaft amidships with
+ *   a crystal hydrophone on each end and nothing ahead of it; this one is
+ *   the bow, its ends are short and alloy, and the comb stands ahead of it.
+ *
+ * WHAT IT IS, from the bow:
+ *
+ * - **The cutter bar**, above. The teeth's points are the bow.
+ * - **The keel blade**, `blade_fore` and `blade_aft` (`kiteBlade`): two
+ *   four-sided prisms on their corners, base to base. Widest 10 m abaft
+ *   amidships, 8.0 m in beam and 4.6 m deep; drawn in to 4.0 m at
+ *   x = −33.5, and forward to 4.8 m at x = +31.5, where it is cut square
+ *   inside the bar (`nose`) and comes to no point. Pale alloy, a ridge on
+ *   the crown and a knife edge at each chine.
+ * - **The control prism**, `control_prism` (`crownPrism`): a shadow-indigo
+ *   prism let into the crown from x = +10.9 to +20. Its after end is
+ *   3.0 m across: the corner on the keel stands 0.45 m over the ridge and
+ *   the corner on each side lies 0.05 m under the blade's skin. It is
+ *   drawn forward to a point 0.05 m under the ridge at x = +20, so from
+ *   above it is a triangle, its point toward the bow.
+ * - **The two hold-blades**, `hold_blade_s` and `hold_blade_p`
+ *   (`holdBlades`), the cargo: each one alloy blade cut as a table, its
+ *   knife edge 0.6 m under the axis and 2.2 m deep at the table. Its root
+ *   is on the keel, inside the keel blade, and the two roots meet there.
+ *   It leaves the blade's chine from x = −22.0 to +7.6. The leading edge
+ *   sweeps 49° aft to the tip, a chord 18 m long parallel to the keel and
+ *   15.0 m off it, from x = −6 to −24; the trailing edge runs 2.5 m aft in
+ *   its 15 m of span. The table stands in 3.0 m from the leading edge,
+ *   1.5 m from the tip and 2.0 m from the trailing edge, 0.5 m over the
+ *   axis, so the keel blade's ridge stands 1.8 m over it at the shoulder.
+ * - **Two cargo bays**, one on each hold-blade's table: `bay_cavity_*`, a
+ *   shadow-indigo floor 5.0 m across, 6.6 to 11.6 m off the keel, 16.6 m
+ *   long inboard and 11.6 m outboard, its fore edge along the leading edge
+ *   and its after one along the trailing edge; and round it `bay_frame_*`,
+ *   an alloy coaming 0.6 m wide. The floor lies 0.12 m over the table and
+ *   the coaming stands 0.35 m, so the mouth is a well 0.23 m deep. Nothing
+ *   is cut into the blade.
+ * - **The spine's ridge**, `spine_ridge`: shadow indigo, 0.7 m wide, on
+ *   the blade's ridge from x = −30.5 to −11 and 0.3 m proud of it.
+ * - **The fin**, `dorsal_fin` (`finAndKeel`): a 0.5 m alloy plate on the
+ *   centreline over x = −30.5 to −23.5, its head 4.4 m over the axis and
+ *   its foot in the spine's ridge. It is a line on the keel from above.
+ * - **The drive**: `drive_collar`, a square alloy collar 4.6 m across that
+ *   closes the blade from x = −33.5 to −35.1, and `drive_prism`, crystal,
+ *   3.4 m across at the collar and drawn to a point on the stern.
+ * - **Three running lights**, below.
+ *
+ * LIGHT. SIG 18 is the band "16–35, dim running lights" and the block's
+ * clause is "running lights or marks along the hull, the dredge gear dark
+ * or marked no brighter", so the resting light is three runs of
+ * `crystal_seam`, each 0.3 m wide: `seam_s` and `seam_p`, 14 m on each
+ * hold-blade's table from x = −17 to −3, 5.0 m off the keel and inboard of
+ * the bay; and `seam_aft`, 8 m on the spine's ridge from x = −21 to −13.
+ * All three face up and run parallel to the keel. The dredge gear carries
+ * none. The loud state is the same three, brighter. `node
+ * tools/hull-maps/build.mjs harvester-hadron` on 10 December 2026: raw E
+ * 10.15, calibrated 1.62 against a target of 1.63, gain ×0.163, and no
+ * line from the light audit.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs harvester-hadron` read
+ * the baked map on 10 December 2026: mirror 1.00; fill 0.49; no waist; a
+ * forked reach of 5 % of the length, which is the comb; nearest plan the
+ * Antiphon, its nearest kin. The command reads those live, and nothing
+ * reads a ranking past them.
+ *
+ * AT THE CHART'S FLOOR, half a pixel a metre (docs/factions.md, "The
+ * test"; docs/screenshots/issue-2031/harvester-floor-test.png), the baked
+ * albedo map, 300 by 121, averaged eight pixels to one is 38 by 16. The
+ * grid begins at the map's stern edge and is centred on the keel to the
+ * half map pixel; a grid begun elsewhere moves every figure here. A pixel
+ * is inked when half or more of its 64 map pixels have alpha over half.
+ * Rows are counted across the beam and columns from the stern.
+ *
+ * - **The hold-blades** ink all sixteen rows: nine columns in each tip's
+ *   row, and fourteen in the third row out from the keel.
+ * - **The keel blade** is the two rows on the keel, 35 columns from the
+ *   stern to the bar's leading edge, and the row either side of them
+ *   where it is 6 m in beam or more.
+ * - **The bar** is a stroke ten rows across at the bow end, two columns
+ *   thick in its end rows and three in the rows inboard of them.
+ * - **The braces** ink one pixel each in the third row out from the keel,
+ *   one pixel clear of the bar. In the second row out the blade, the brace
+ *   and the intake together ink the four columns abaft the bar.
+ * - **The teeth** ink nothing: nine points on a 2.15 m pitch cover under
+ *   half of any pixel ahead of the bar.
+ * - One pixel is inked on one side of the keel alone: the second row out
+ *   at 16.5 to 18.5 m ahead of amidships, abaft the braces' roots, where
+ *   the keel blade covers 0.500 of the pixel to starboard and 0.484 to
+ *   port. The model is mirrored there; the bake's outline differs from
+ *   its own reflection by a map pixel.
+ *
+ * WHAT THE BLOCK DID NOT SAY, and the script decided:
+ *
+ * - **No wide cargo body.** The block's "wide cargo body" is drawn as the
+ *   two hold-blades, by the owner's reading above. The beam is 30 m where
+ *   the box's was 20, and it is blade: 2.2 m deep, swept, a knife edge
+ *   all round.
+ * - **The body is pale alloy.** The export's cargo box was shadow indigo
+ *   under an alloy deck and rim; the law's value rule makes alloy the body
+ *   and the lightest thing in the plan. The indigo is the two bay floors,
+ *   the control prism, the spine's ridge and the two intakes.
+ * - **The plan is the owner's sketch**, and four things moved from it. The
+ *   bar is 4.0 m across where the sketch drew 3: a part under 4 m is under
+ *   2 px at the chart's floor. The keel blade is one kite, so its flanks
+ *   run straight from the shoulder to the bar and it is 4.8 m in beam
+ *   there, not 5. The hold-blade's root runs in to the keel, so nothing
+ *   shows between it and the blade. The braces and the intakes, which the
+ *   sketch did not draw, stand in the water between the bar and the blade.
+ * - **The teeth are pitched down and the bar is level on the axis.** The
+ *   teeth's points are 1.74 m under it, toward the seabed they cut.
+ * - **The holds ride low**, their knife edge 0.6 m under the axis, so the
+ *   keel blade stands over them as a spine and the tables are a deck each
+ *   side of it.
+ * - **One bay a hold-blade**, a well under a coaming. The export's two
+ *   were let into one deck side by side.
+ * - **The fins.** The dorsal fin stays, a line on the keel from above. The
+ *   two lateral fins went: abaft the hold-blades they were a second pair
+ *   of surfaces a third the size, and the plan is the sketch's without
+ *   them.
+ * - **Three lamps where the export had two.** Its two seams lay either
+ *   side of the control prism. Two lie on the hold-blades now and mark the
+ *   beam, and the third marks the keel line astern. Each is 0.3 m wide,
+ *   narrower than the navy's other law-drawn hulls lay theirs: at 0.5 m
+ *   the three baked a raw E of 16.16, high for SIG 18, and at 0.3 m 10.15.
+ * - **Crystal is the nine teeth and the drive**, and nothing else.
+ * - **What went.** The cargo box, its rims, its deck and keel plates; the
+ *   bow and stern wedges and their edges; the bay sills and the spine
+ *   between the bays; the control prism's frame; the two lateral fins.
  */
-import { THREE, box, part, drawn, metreTrue, exportGlb } from '../kit.mjs';
+import { THREE, add, box, metreTrue, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
 
 const L = 75;
-const DRAWN = 83.3407;
-const DATUM = 5.2;
+const BOW = L / 2;
+const STERN = -L / 2;
 
 const shadow = hadron.ink.shadowIndigo();
 const alloy = hadron.ink.paleAlloy();
 const crystal = hadron.ink.resonanceCrystal();
-// The seams at the file's 1.6, on the navy's near-black base since #888:
-// the approved export had them as the crystal-glow token through and
-// through (#C9A6FF under #C9A6FF at roughness 0.3), one name at two values
-// across the navy. The emissive did not move, so the strength is the file's.
+// The running lights at the 1.6 the approved export's seams burned at: the
+// bake caps a lamp at 1 and calibrates the map, so the figure is the conn
+// view's alone.
 const seam = hadron.ink.crystalSeam(1.6);
 
 const root = new THREE.Group();
 root.name = 'hadron_harvester';
-const bar = (name, mat, size, placement) => part(root, name, box(...size), mat, placement);
 
-// The cargo body: the box, an alloy rim down each flank a little proud of
-// it, the deck plate over and the keel plate under.
-bar('hull_main', shadow, [22, 6.5, 52], drawn([0, 5.2, -6]));
-hadron.flanks((tag, sgn) =>
-  bar(`hull_rim_${tag}`, alloy, [1.6, 7.1, 52.6], hadron.flank(sgn, [10.6, 5.2, -6]))
-);
-bar('deck_plate', alloy, [22.6, 0.7, 52.6], drawn([0, 8.8, -6]));
-bar('keel_plate', alloy, [18, 0.9, 46], drawn([0, 1.75, -6]));
+// The cutter bar's station and section (THE INSTRUMENT, the header). The
+// keel blade ends on its axis, inside it.
+const BAR = { x: 31.5, half: 9.4, tip: 1.6, chord: 4, height: 2.8 };
 
-// The wedges: a bow wedge pressed 2.3 wide and 0.68 tall, edged, and the
-// stern wedge the same prism turned about by the reflection the header
-// describes, edged the same.
-hadron.prism(root, shadow, {
-  name: 'bow_wedge',
-  fore: 1.2,
-  aft: 5,
-  length: 12,
-  ...drawn([0, 5.2, 26], [0, 0, 0], [2.3, 0.68, 1]),
-});
-hadron.prism(root, alloy, {
-  name: 'bow_wedge_edge',
-  fore: 1.1,
-  aft: 5.12,
-  length: 12.2,
-  ...drawn([0, 5.2, 26], [0, 0, 0], [2.44, 0.15, 1]),
-});
-hadron.prism(root, shadow, {
-  name: 'stern_wedge',
-  fore: 3.4,
-  aft: 1,
-  length: 8,
-  ...drawn([0, 5.2, -36], [-Math.PI, 0, -Math.PI], [-2.3, 0.68, 1]),
-});
-hadron.prism(root, alloy, {
-  name: 'stern_wedge_edge',
-  fore: 3.5,
-  aft: 0.9,
-  length: 8.2,
-  ...drawn([0, 5.2, -36], [-Math.PI, 0, -Math.PI], [-2.44, 0.15, 1]),
+// The keel blade: slim the whole length, cut square inside the bar. Its
+// half-depth at the nose, 1.38 m, is under the bar's 1.4 m, so the bar
+// covers the cut.
+const blade = hadron.kiteBlade(root, alloy, {
+  bow: BAR.x,
+  nose: 2.4,
+  shoulder: { x: -10, half: 4, height: 2.3 },
+  stern: { x: -33.5, half: 2 },
 });
 
-// The cargo bays: an alloy frame each side, the cavity let into it a hair
-// deeper, and a crystal sill along the inboard edge — the three of a side
-// before the other side — and the alloy spine between the two.
-hadron.flanks((tag, sgn) => {
-  bar(`bay_frame_${tag}`, alloy, [8.4, 1.6, 30], hadron.flank(sgn, [5.1, 9.3, -7]));
-  bar(`bay_cavity_${tag}`, shadow, [7, 1.7, 28.4], hadron.flank(sgn, [5.1, 9.15, -7]));
-  bar(`bay_sill_${tag}`, crystal, [0.7, 2, 30], hadron.flank(sgn, [1.35, 9.4, -7]));
-});
-bar('bay_spine', alloy, [1.4, 2.2, 30], drawn([0, 9.5, -7]));
-
-// The dredge gear: the cutter bar across the bow on a brace each side, nine
-// crystal teeth off it pitched 0.45 down, 2.05 apart from the starboard end
-// (tooth 0 is at the export's -x, the kit's +z), and
-// an intake under the bow each side pitched 0.18 up.
-bar('cutter_bar', alloy, [19, 2.6, 2.6], drawn([0, 4.4, 32.5]));
-hadron.flanks((tag, sgn) =>
-  bar(`cutter_brace_${tag}`, alloy, [1.4, 1.8, 6], hadron.flank(sgn, [7.2, 4.6, 29]))
-);
-for (let i = 0; i < 9; i++)
-  hadron.prism(root, crystal, {
-    name: `cutter_tooth_${i}`,
-    fore: 0.12,
-    aft: 0.85,
-    length: 4.6,
-    ...drawn([(i - 4) * 2.05, 3.6, 35.4], [-0.45, 0, 0]),
-  });
-hadron.flanks((tag, sgn) =>
-  bar(`intake_${tag}`, shadow, [4.4, 2.8, 5], hadron.flank(sgn, [4.6, 3.9, 24], [0.18, 0, 0]))
+// The cargo: a hold-blade a side, a bay on each table and a running light
+// inboard of the bay. The root is on the keel: the leading and trailing
+// edges are the owner's sketch's, run in from 3 m off the keel.
+hadron.holdBlades(
+  root,
+  { alloy, shadow, seam },
+  {
+    outline: [
+      [-21.5, 0],
+      [11.5, 0],
+      [-6, 15],
+      [-24, 15],
+    ],
+    chamfer: [0, 3, 1.5, 2],
+    y: -0.6,
+    half: 1.1,
+    bay: { inset: [6.6, 4.1, 3.4, 3.45], coaming: [0.6, 0.35], floor: 0.12 },
+    light: { z: 5, run: [-17, -3], size: [0.3, 0.3] },
+  }
 );
 
-// The control prism on the deck in its frame, and the lit seam each side of
-// it — the whole resting light, and both face up.
-hadron.prism(root, shadow, {
-  name: 'control_prism',
-  fore: 0.8,
-  aft: 2.2,
-  length: 9,
-  ...drawn([0, 11.2, 12], [0, 0, 0], [1.7, 0.8, 1]),
-});
-hadron.prism(root, alloy, {
-  name: 'control_frame',
-  fore: 0.74,
-  aft: 2.3,
-  length: 9.2,
-  ...drawn([0, 11.2, 12], [0, 0, 0], [1.84, 0.2, 1]),
-});
-hadron.flanks((tag, sgn) =>
-  bar(`seam_${tag}`, seam, [0.22, 0.3, 16], hadron.flank(sgn, [3.2, 9.62, 10]))
+// The dredge gear: the bar, its ends, the nine teeth, the braces and the
+// intakes. A tooth's heel is 0.2 m under the bar's axis, so its ridge is
+// under the leading edge where it comes out.
+hadron.cutterBar(
+  root,
+  { alloy, crystal, shadow },
+  {
+    ...BAR,
+    teeth: {
+      count: 9,
+      pitch: 2.15,
+      r: 0.7,
+      press: 0.7,
+      length: 5.2,
+      bow: BOW,
+      fall: 0.3,
+      heel: -0.2,
+    },
+    brace: { r: [0.7, 0.45], from: [19, 1.4], to: [30.8, 7.5] },
+    intake: { r: [0, 1.5], from: [22.5, 2.2], to: [31.5, 3.3], y: -0.15, press: 0.7 },
+  }
 );
 
-// The fins astern: a dorsal pitched half a radian, and a lateral pair yawed
-// 0.42 and pressed to half height; then the drive in its collar.
-hadron.prism(root, alloy, {
-  name: 'fin_dorsal',
-  fore: 0.1,
-  aft: 2.2,
-  length: 9,
-  ...drawn([0, 10.4, -34], [-0.5, 0, 0]),
+// The accents on the back: the control prism ahead of the holds and the
+// spine's ridge between and abaft them.
+hadron.crownPrism(root, 'control_prism', shadow, blade, {
+  from: 11,
+  to: 20,
+  half: 1.5,
+  proud: 0.45,
 });
-hadron.flanks((tag, sgn) =>
-  hadron.prism(root, shadow, {
-    name: `fin_lateral_${tag}`,
-    fore: 0.1,
-    aft: 2,
-    length: 8,
-    ...hadron.flank(sgn, [11.8, 5.2, -33], [0, -0.42, 0], [1, 0.5, 1]),
-  })
-);
+hadron.ridgeRun(root, 'spine_ridge', shadow, blade, {
+  from: -30.5,
+  to: -11,
+  size: [0.6, 0.7],
+  proud: 0.3,
+});
+
+// The fin, on the centreline. No keel blade under: the holds and the
+// dredge gear are the underside.
+hadron.finAndKeel(root, alloy, {
+  fin: { x: -27, y: 2.8, length: 7, height: 3.2 },
+  t: 0.5,
+});
+
+// The drive: the square collar that closes the blade, and the crystal prism
+// drawn astern to a point, which is the stern.
+add(root, 'drive_collar', box(1.6, 2.8, 4.6), alloy, [-34.3, 0, 0]);
 hadron.prism(root, crystal, {
   name: 'drive_prism',
-  fore: 0.5,
-  aft: 1.5,
-  length: 6,
-  ...drawn([0, 5.2, -42.5], [-Math.PI, 0, (3 * Math.PI) / 4], [-1, 1, 1]),
+  fore: 1.7,
+  aft: 0,
+  length: 3.6,
+  at: [STERN + 1.8, 0, 0],
+  scale: [1, 0.6, 1],
 });
-bar('drive_collar', alloy, [4.2, 4.2, 1.8], drawn([0, 5.2, -39.6]));
 
-metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+// The third running light, on the spine's ridge astern. The hold-blades
+// carry the other two.
+hadron.ridgeRun(root, 'seam_aft', seam, blade, {
+  from: -21,
+  to: -13,
+  size: [0.3, 0.3],
+  proud: 0.5,
+});
+
+metreTrue(root, L, { drawn: L });
 await exportGlb(root, 'harvester-hadron.glb');

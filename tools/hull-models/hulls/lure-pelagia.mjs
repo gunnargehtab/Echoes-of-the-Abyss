@@ -235,8 +235,10 @@
  * one, then the Drifter and the Commune's Verger. The nearest of another
  * navy's is the Consortium's Lure, since #2029 redrew it with its fan
  * racked astern, under the Chorister by more than the 0.03 asked; then
- * the Knights' Lure. The Directorate's Lure, the hull this block pairs with, and
- * the Glider, the first build's nearest, read further off. The command
+ * the Consortium's Cruiser. The Directorate's Lure, the hull this block
+ * pairs with, the Knights' Lure, which #2031 redrew as a blade with a
+ * swept pair, and the Glider, the first build's nearest, read further off
+ * than those two. The command
  * reads the nearest plan live. What the measure asks of the shape is in
  * pelagia.mjs, over the builders: a stalk under 3.0 m here (3 % of the
  * length), and the four read 1.99, 2.00, 1.95 and 1.95 m square to their
@@ -381,7 +383,7 @@
  * at 0.72 of their run. The plan built is that one with the outer stalks
  * bowed 0.14 and rooted at 0.6 of the half-beam. It predicted mirror
  * 0.918 and widest at 87.3 %; the bake of the hull as it is now reads
- * 0.930 and 87.0 %, the Chorister nearest and the Knights' Lure the
+ * 0.930 and 87.0 %, the Chorister nearest and the Consortium's Lure the
  * nearest of another navy's.
  *
  * WHAT THE BLOCK SAYS THAT THIS HULL DOES NOT BUILD AS WRITTEN, each a

@@ -410,7 +410,11 @@ rather than replaced:
   show as patch plate in value, not as a bent outline.
 - **The plan is full, but not a box.** The plan fills 0.65 to 0.90 of its bounding
   rectangle. Every hull's job breaks the body's outline: a crane arm, a tunnel or a drum
-  stands at least 4 m clear of the pressure hull.
+  stands at least 4 m clear of the pressure hull. The Spark is exempt from the 4 m by
+  name. It is a 20 m craft that rides the Gantry's slip, so a part 4 m clear would be a
+  fifth of its length, 2 px at the chart's floor, and one a side would make it wider than
+  its berth. Its pressure cell lies in a lifting frame cut to that berth instead, and the
+  fill band and every other rule here bind it.
 - **In value:** at least two plate values show from above, a step apart, older plate
   darker than newer.
 
@@ -475,6 +479,10 @@ rather than replaced:
   appears in plan only as a crystal ring.
 - **Blade and instrument.** Every hull carries an instrument in plan beside its blade: a
   fork, a horn, a ring or a bar. A hull that is blade alone has dropped half its brief.
+  The Thurible is the one exception, by name. Its instrument is its charge rack, the ring
+  eight times over, and the rack lies on the shield's back, inside the outline, where up is
+  the way the hull fires. So it reads from above in value and not in the flat plan, and
+  every other rule here binds it.
 - **In value:** pale alloy is the body and the lightest value in the plan. Shadow indigo
   and resonance crystal are accents on it, never the body under alloy edging.
 

@@ -39,7 +39,8 @@
  * this block was a superellipse table with nine lobes half buried in its
  * rim in an even rank, a nose standing out of its bow and a fluke on its
  * stern: a filled plan whose nearest was another navy's, the Consortium's
- * Bulwark. The lobes are the hull's brief and stay lobes; what
+ * Bulwark as that hull then stood. The lobes are the hull's brief and stay
+ * lobes; what
  * changed is their rhythm and the stern. The block moved in two clauses,
  * which "THE BLOCK CHANGED" gives; every number below is a shape
  * decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true at
@@ -133,13 +134,16 @@
  * THE PLAN (`node tools/hull-models/plans.mjs`, off the baked map): mirror
  * 0.94, fill 0.64, no waist. The nearest plans are the Sower's and the
  * Harvester's, both its own navy's and hulls a player fields. The nearest
- * of another navy's is the Consortium's Bulwark, then its Derrick and its
- * Tender (its dormant Thurible stood second until #2029 redrew it), where
- * the Bulwark was the nearest of all.
+ * of another navy's is the Consortium's Tender since #2030 redrew that
+ * navy's large hulls. Before it was the Consortium's Bulwark, then its
+ * Derrick and its Tender (its dormant Thurible stood second until #2029
+ * redrew it), and for the hull #787 built the Bulwark was the nearest of
+ * all.
  * `node tools/hull-models/plans.mjs bower` reads the nearest plan live.
  *
  * THE 2D STUDY, read against the live roster before a part was built
- * (Sower, then the nearest of another navy's):
+ * (Sower, then the nearest of another navy's). The Consortium hulls it
+ * names are those hulls as they stood before #2030 redrew them:
  *
  * - Ten graded lobes on a bed carried to the fluke with no stock read
  *   the Bulwark over the Sower. These eleven on a bed 16 m across at the

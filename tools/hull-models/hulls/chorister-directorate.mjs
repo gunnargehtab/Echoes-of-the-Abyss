@@ -116,7 +116,9 @@
  * bow; no limb counted either side; nearest plan the Directorate's
  * Acolyte, then the Thurible, the Succentor and the Lure, and the first
  * plan of another navy the Consortium's Thurible since #2029 redrew it,
- * then the Knights' Harvester and the Consortium's Caisson and Gantry. `node tools/hull-models/plans.mjs chorister` reads
+ * then the Consortium's Verger, Beacon and Gantry, its Caisson having
+ * stood among them until #2030 redrew it and the Knights' Harvester ahead
+ * of them until #2031 redrew that. `node tools/hull-models/plans.mjs chorister` reads
  * the nearest plan live. Seven things the measure asks of the shape
  * or says of its neighbours, which a later edit can break without any
  * part looking wrong:
@@ -151,7 +153,8 @@
  *   2.0 m. Each antenna reads as one stripped piece 6.8 m clear, and its
  *   centre is ahead of the body's nose, so it is reach and no limb.
  * - **The nearest plan is a Directorate hull**, the Acolyte, ahead of
- *   the Consortium's Thurible and the Knights' Harvester.
+ *   the Consortium's Thurible and Verger. The Knights' Harvester stood
+ *   between those two until #2031 redrew it.
  * - **The Acolyte's nearest plan was not this hull for a time.** On the
  *   model before it was, by a hair over the Consortium's Acolyte. The
  *   redraw put the Consortium's variant, a dormant one
@@ -161,8 +164,9 @@
  *   still short of that lead. #2066 then redrew the Acolyte itself, and
  *   its nearest plan is this hull again.
  * - **The Lure's nearest plan is this hull**, where it was the Abyssal
- *   Submersible, and the Lure keeps a Directorate hull ahead of the
- *   Consortium's Gantry.
+ *   Submersible, and the Lure keeps a Directorate hull ahead of its first
+ *   plan of another navy: the Consortium's Gantry then, and its Furnace
+ *   since #2030 redrew both.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
@@ -177,8 +181,8 @@
  *   the dome, the spines, the limbs, the gun and the lamps are the size
  *   they were, each moved with its plate. A draft that kept the plates'
  *   lengths and moved the three 1.5 m aft left 2.5 m of telson astern of
- *   the last plate for 4.0 m, and read the Consortium's Gantry as the
- *   nearest plan, ahead of the Acolyte.
+ *   the last plate for 4.0 m, and read the Consortium's Gantry, as that
+ *   hull stood before #2030, as the nearest plan, ahead of the Acolyte.
  * - **The rostrum is slender**: five-sided and 1.63 m across at its base,
  *   where the model before drew a seven-sided cone 4.2 m across. The
  *   measure reads a rostrum as one only under 1.5 m where it stands clear.

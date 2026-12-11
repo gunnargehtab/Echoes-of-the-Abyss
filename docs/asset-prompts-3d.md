@@ -1186,8 +1186,8 @@ length as built. The Consortium's Cruiser is broader for its length than its oth
 of the Knights' only the Light Scout differs, as the paragraph below records. Each redraw names its feature in the hull script's header, as the
 Commune's three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
 of the three, not by the navy: the Dredge carries a claw, the Verger a comb on its port
-antenna, the Antiphon a ring and the Gantry two screw shrouds. Rule 3's 0.85 between kinds
-holds those apart. The Verger's comb is its accent, so with both antennae combed the
+antenna, the Antiphon a ring, the Knights' Harvester a bar and the Gantry two screw shrouds.
+Rule 3's 0.85 between kinds holds those apart. The Verger's comb is its accent, so with both antennae combed the
 Cruiser's accent is another part, which its redraw's header names
 ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)): as built, the longer of
 its two after masts, `antenna_aft_s`, to starboard.
@@ -1239,6 +1239,28 @@ external intake dredge gear; dim at rest — running lights or marks along
 the hull, the dredge gear dark or marked no brighter — floodlit when it
 mines, the same lamps brighter, which reads as its loud state.
 ```
+
+The Harvester carries no faction lock, so each navy fields the block's plan in its own shape
+language: the cargo, the external intake dredge gear and the light kept dim at rest,
+composed with its FACTION block ([factions.md](factions.md), "Silhouette law", rule 2). The
+Knights' was redrawn to that law by #2031, and "wide cargo body" is the one phrase of the
+block the law will not let that navy draw as written. The owner's reading, 10 December 2026
+([#2031](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2031)): every Knights'
+plan drawn with one wide solid cargo body measured nearest a Consortium hull, as the
+approved box did, so the Knights carry the cargo in two hold-blades. As built
+(`tools/hull-models/hulls/harvester-hadron.mjs`): a slim keel blade the whole length, 8.0 m
+in beam at its widest; a hold-blade each side of it amidships, exactly mirrored, swept 49°
+aft to a tip chord 15 m off the keel, 30 m across the two and 2.2 m deep, with one cargo bay
+on each, a dark well under an alloy coaming. The dredge gear is the navy's instrument, a
+bar: a cutter bar across the bow, 22 m from point to point and 4.0 m across, where the
+blade it crosses is 4.8 m in beam, with nine unlit crystal teeth ahead of it pitched down,
+an alloy brace each side and a dark intake throat each side from the bar into the blade.
+It is told from the Light Scout's hydrophone bar by its station and its comb: on the bow
+and not abaft amidships, its ends short and alloy, the teeth standing ahead of it. A
+control prism on the crown, a fin and the drive's crystal point complete it. The body is
+pale alloy; shadow indigo is the bay floors, the control prism, the spine's ridge and the
+intakes; crystal is the teeth and the drive. Three running lights: one along each
+hold-blade and one on the spine astern, the dredge gear dark.
 
 ```text
 UNIT — Chorister (pair with Directorate): the cohort hull, 50 m — the
@@ -1602,8 +1624,24 @@ hydrophone drum face down 2.2 m under the hull's belly. A side's three jacks sta
 pad and one on the other, opposite ways port and starboard, since three in a rank each 4 m
 clear is the Directorate's limb rule. It keeps the six jacks and six lamps its file carried
 from the block as it read before #2066, one lamp on each jack's house, and builds no fork, no
-great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). The Knights'
-Acolyte keeps the plan it was given.
+great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). #2031 redrew the
+Knights' to its own, on the owner's reading of 10 December 2026: one pale-alloy blade 9 m in
+beam on the 58 m length and 2.8 m deep, which is the squat, its point the rostrum and its
+drive prism the telson. The three tergites are the fore blade, a hexagonal housing amidships
+and the after blade, the housing the widest at 12.1 m, with the dome sunk in a well on it,
+its pole 0.5 m over the well's coaming. The array is two straight hydrophone bars across the
+keel, each 4 m across and drawn to a point at both ends: the fore one 24 m from point to
+point, 13 m ahead of amidships, and 1.0 m deep, and the after one 34 m, 9.5 m abaft, and 1.2 m
+deep. The fore bar was 3.2 m across until the owner's answer of the same day made it 4 m: at
+the chart's floor the narrower bar was one column thick at two of the eight grid offsets, and
+it is the part that tells this hull from a Light Scout. Four
+hydrophone spikes are planted point-down, one under each bar 4 m in from each of its points,
+2.8 m under the housing's belly, with a photophore on the bar's ridge over each: four lamps
+in two mirrored pairs. Two bars at two stations with the housing between them, alloy to their
+points and the crystal planted under them, tell it from the Light Scout's one bar with a
+crystal on each end. It builds no limb rank, no fork, no great ear and no waist between its
+plates: the water between each bar and the housing is the only narrowing in its plan
+(`tools/hull-models/hulls/acolyte-hadron.mjs`).
 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,
@@ -1628,7 +1666,7 @@ The four ordnance hulls of [units.md](units.md) "The ordnance hulls" (wave 3 of
 to say at RTS distance is *what it carries and how much of it*: four tubes are countable, a
 magazine of one reads as a single committed weapon, a decoy rack is not a gun, and a charge
 rack is not a tube. Two of the four are a cycle made into geometry — the Broadside is a box
-that four tubes are bolted to, so a spent one is four open doors on a bare deck, and the
+that four tubes are bolted to, so a spent one is four open doors on a bare hull, and the
 Lance is a rail for one weapon with the weapon's nose for a bow, so a spent one is a hilt
 with no blade. The lighting clause is the idle/cruise pair as ever: the Broadside's launches
 are its one transient, the Thurible's 85 belongs to the charge and not the hull, the Weaver's
@@ -1639,23 +1677,33 @@ a cone figure, lit ahead and dark astern like every Order hull.
 UNIT — Broadside (pair with Consortium): the alpha strike, 120 m — four tubes
 and a magazine of four, and no gun at all: twelve seconds of ordnance, then
 ninety of sailing home empty (SIG 42 idle, 58 cruise, +25 at each of the four
-launches; no gun; 700 hull; 40 m/s). A long riveted box hull, narrower than
-the Freighter's slab, carrying its four tubes outside the hull as four
-casings, two a side in tandem along each flank: each a banded pressure
-cylinder toed a few degrees outboard so the aft tube fires clear of the
-forward casing's tail, saddled to the flank, a hinged muzzle door on its
-forward face, a dogged breech door at its tail with a lit hoop round the
-casing ahead of it, so the plan is a box with two teeth a side and the teeth
-are the count. A chamfered ram bow, a square stern with two prop tunnels
-notched into it and two lit vents proud of the transom between them, a
-low bridge citadel aft, a dogged crew hatch on the foredeck, ballast
-blisters under the casings, plate patchworked older-under-newer. Between the
-casings the deck is bare plate — no turret, no crane, no mount: the hull is
-a box four tubes are bolted to, and once the four doors have opened there is
-nothing on it that points at anything. Sustained amber glow from the hoop at
-each breech door, the bridge ports and the stern vents, and one mark at the
-bow; each muzzle door floods for the instant of a launch, four times in
-twelve seconds, and is dark again after.
+launches; no gun; 700 hull; 40 m/s). One long riveted box pressure hull, a
+quarter as broad as it is long, its chines chamfered, the forward tenth
+drawn in to a blunt bow face over a third of the beam wide with a bow plate
+and a hazard band standing proud across it, the stern drawn in a fifth of
+the beam. Outside it, the four tubes as four casings, two a side in tandem
+along each flank: each a banded pressure cylinder over a quarter of the
+hull's length, toed a few degrees outboard so the after tube fires clear of
+the forward casing's tail, carried on two saddles off the flank with a band
+strapping it down over each and its outboard face at least 4 m clear of the
+pressure hull, a hinged muzzle door on its forward face, a dogged breech
+door at its tail with a lit hoop round the casing ahead of it — so the plan
+is a slab with two raked teeth a side, and the teeth are the count. Between
+each casing and the flank a wedge of open water widens from the breech to
+the muzzle, and nothing lies in it but the two saddles: no blister, no
+pipe, and the ballast tanks lie under the turn of the hull inside its plan.
+On the crown a short sail aft with a plane a side, a dogged crew hatch
+forward, and between them plate patchworked older-under-newer and nothing
+else — no turret, no crane, no mount: the hull is a box four tubes are
+bolted to, and once the four doors have opened there is nothing on it that
+points at anything. No ram and no teeth: the plough is the Bulwark's. Two
+shrouded screws abreast under the stern abaft a skeg, a rudder abaft each,
+inside the hull's length, so nothing stands ahead of the bow plate or off
+the stern. Sustained amber glow at rest and under way alike — the hoop at
+each breech door, the light the chart reads, with the sail's ports boxed
+out of its walls and two raised vent gratings on the stern's lip, and one
+mark at the bow; each muzzle door floods for the instant of a launch, four
+times in twelve seconds, and is dark again after.
 ```
 
 ```text
@@ -1731,8 +1779,28 @@ a six-plate collar with a dark well and a lid standing 77° open. The five shell
 ring frames down the after body, and the taper is three square steps, bank, saddle tank and bare
 drum, drawn down to a 9 m stern cone whose screw hub runs out to a point for the telson spike.
 It keeps the one spine-gun, to port, and the ribbed pressure keel, and builds no claws, eyes,
-spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). The Knights' Thurible keeps
-the shield over the tail.
+spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). #2031 redrew the Knights'
+to its own, on the owner's reading of 10 December 2026, "Straight shield, wait on #2067": the
+shield and the tail in straight edges, with the block's plan kept, a shield tapering to a tail.
+The head shield is one pale-alloy blade laid flat, a kite 42 m in beam and 12 m deep at its
+shoulder with a ridge on its crown and a knife edge at its rim, drawn forward through a nose to
+a rostrum whose point is the bow. Its trailing edge rakes in over 2 m to one straight-edged tail
+blade, 9 m in beam where it leaves the shield and 5 m at its end, which stands for the five
+shell plates and carries no step and no waist; a crystal telson 7 m long ends it, and its point
+is the stern. The rack is eight cells in two mirrored ranks of four, 7.5 m off the keel on a
+10 m pitch: each a six-sided crystal collar 5.6 m across round a dark-steel floor, with a
+shadow-indigo lid standing 77° open on its after edge. The one spine-gun lies forward on the
+centreline ahead of the rack, shadow indigo on the alloy, under a level barrel 10 m long. It
+keeps the ribbed keel, stands one upright fin on the tail for the spines, and lights twelve
+photophores in six mirrored pairs, four pairs on the shield's flanks and two on the tail's. It
+builds no claws, eyes, limbs, rim spines, segments or waists. The rack is its instrument,
+read as the law's ring eight times over. Every ring lies inside the shield's outline, so the
+flat plan is the blade alone: the owner kept that reading on 10 December 2026, and the law's
+Knights rule names the hull for it ([factions.md](factions.md), "The Knights"). That plan
+reads nearest the Commune's Runner, a 14 m craft that is itself outside its
+navy's bands; the owner picked it knowing so, and the Knights' Thurible stays outside the
+nearest-plan band until #2067 redraws the Runner
+(`tools/hull-models/hulls/thurible-hadron.mjs`).
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
@@ -1780,29 +1848,40 @@ the same tool that opens kelp, turned on plate at 320 m, on a hull that must
 stand still at a wall for half a minute while a Bulwark keeps the line off it
 (SIG 40 idle, 55 cruise, 75 cutting; cutters that do 100 to a structure and
 9 to a hull every two seconds at 320 m, so a Corvette out-trades it four to
-one; 900 hull; 32 m/s; 380 nodules). A riveted box hull — the Tender's
-workshop turned outward — with three cutter ladders run out ahead of the bow
-from a boxed gantry frame, one on the keel and one either side: each a
-lattice boom with a hooded burner head at its end and gas lines strapped
-along it back to the manifold, so the plan is a box with three prongs at the
-bow and the prongs are the count. Behind the frame the manifold house — the
-workshop itself, its forward face to the bow with the manifold header lying
-across it under the ladders' heels and a valve wheel to each — and behind
-that the gas plant, two ranks of banded gas cylinders in racks on the deck
-with lamp housings on the rack rails, a pump house and pipe runs between
-them; a bridge citadel aft; ballast blisters low on the hull; two prop
-tunnels in a square stern; plate patchworked older-under-newer. The flanks
-are bare — no casings, no tubes, no turret — because everything this hull
-does, it does ahead of itself at arm's length, and a burner head is a nozzle
-under a hood, not a muzzle. The model is the hull with its ladders run out,
-which is the state it is built for; under way they stow raised against the
-frame. Sustained amber glow from the gas plant's lamps — the lamp housings
-on the rack rails and the manifold house's skylight, its ports beside them
-— then the bridge ports and the stern vents, at rest and under way alike;
-cutting, burning bright — the three burner heads the brightest thing on the
-hull, the bow floodlit from the frame, the ladders and the manifold lit
-along their length, visible machinery light: a siege you can hear being
-prepared.
+one; 900 hull; 32 m/s; 380 nodules). One riveted box pressure hull, a fifth
+as broad as it is long, its chines chamfered, the stern drawn in a quarter of
+the beam, the bow cut square four fifths of the way along the length to carry
+the cutter gantry. Outside it, the gas plant, because gas under pressure is
+not kept in a hull with people: a gas bank bolted to each bow quarter, a
+riveted rack a fifth of the whole length standing the height of the flank,
+from the lower turn of the hull to the upper, at least 4 m clear of the
+pressure hull, square at both ends, on knees off the hull's lower shoulder,
+twelve banded gas flasks lying athwartships in it in two tiers of six with
+their dished heads at its outboard face, lamp housings along its top rail
+and a hazard band standing proud across its forward face — so the plan is a
+hammer with three prongs out of its face: the prongs are the count and the
+head is the plant. Across the crown between the banks the manifold header, a
+feed pipe in from each bank and a valve wheel to each ladder; ahead of it on
+the bow the cutter gantry, a boxed frame no wider than the hull; and run out
+through it ahead of the bow face, a fifth of the whole length, the three
+cutter ladders, one on the keel and one either side, all three inside the
+hull's own beam: each a lattice boom with a hooded burner head at its end
+and gas lines strapped along it back to the manifold. Abaft the banks a low
+pump casing on the crown with pipe runs forward to the header, a sail aft
+with a plane a side, ballast tanks under the turn of the hull inside its
+plan, and two shrouded screws abreast under the stern abaft a skeg, a rudder
+abaft each, inside the hull's length; plate patchworked older-under-newer.
+Abaft the banks the flanks carry plate and nothing else — no casing, no
+tube, no turret — and nothing stands off the stern; a burner head is a
+nozzle under a hood, not a muzzle. The model is the hull with its ladders
+run out, the state it is built for; under way they stow raised against the
+gantry. Sustained amber glow at rest and under way alike — the lamp housings
+along both banks' top rails, the light the chart reads, with the sail's
+ports boxed out of its walls and two raised vent gratings on the stern's
+lip, and one mark at the bow; cutting, burning bright — the three burner
+heads the brightest thing on the hull, the bow floodlit from the gantry, the
+ladders and the manifold lit along their length, visible machinery light: a
+siege you can hear being prepared.
 ```
 
 ```text
@@ -1902,8 +1981,23 @@ square corners. The screw turns under the boards. It keeps the rostrum as a ram,
 rack on the after body's crown, the bladder as a black dome on a grey plate, and the plectrum
 as one girder crane on the port flank, its knee 2.4 m outboard of the drum, the hull's one
 part with no partner. It builds no antennae, eyes, limbs or spines
-(`tools/hull-models/hulls/lure-bathyarch.mjs`). The Knights' Lure keeps the rostrum and the
-fan as they were given.
+(`tools/hull-models/hulls/lure-bathyarch.mjs`). #2031 redrew the Knights' to its own, on the
+owner's reading of 10 December 2026: one pale-alloy blade 13 m in beam on the 100 m length,
+drawn to a point on the bow that is the rostrum, with no segment and no waist. The fan is kept
+as it was given: five straight-edged alloy blades, two a side about a telson, 44.2 m across,
+each with an unlit rib. They are rooted in a hexagonal hub 11.4 m in beam, which stands for the
+abdomen's last plate and carries the bladder as a cut crystal stone in a well, 5.9 m ahead of
+where the telson comes out of it. The file is one crystal crest of twelve teeth on the after
+blade's ridge, 18 m long. The plectrum is a mirrored pair, one swept blade a side amidships:
+each 15.5 m in span, its tip a chord 8 m long 18 m off the keel under a crystal pick, raised 17°
+about its root. The pair stands beside the file, its picks' tip edges 1.1 m higher than the
+tallest tooth, and reaches it nowhere; turned level about the same roots it lies flat. The fan
+is the wider by 4.1 m a side, so the plan is still widest at the stern. It keeps the ribbed
+keel, stands one upright fin for the spines, and lights six photophores in three mirrored
+pairs. It builds no antennae, eyes, limbs, marginal spines or edge rows. The fan is its
+instrument beside the blade, read as the law's horn, a flare open astern: the law names no
+fan, and the owner kept that reading, and the pair beside the file, on 10 December 2026
+(`tools/hull-models/hulls/lure-hadron.mjs`).
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun
@@ -1942,8 +2036,9 @@ dying in a hull nobody owns get their own line hull, and the Commune's heavy, wh
 heavy. What a line hull's silhouette has to say at RTS distance is *whose Corvette this is*,
 because the duel is the Corvette's duel — both carry its two hardpoints and its 50 — and
 everything that differs is what the doctrine did to the hull around them: the Caisson is the
-skirmisher's wedge made in plate and no longer tapering, the Reed the same wedge drawn out to
-a stem. The Bower is the third and a state made into geometry, as the Glider was with its
+Consortium Corvette's pressure cylinder a size up with a box of plate bolted round its
+forward third, the Reed the skirmisher's wedge drawn out to a stem. The Bower is the third
+and a state made into geometry, as the Glider was with its
 drive cut and the Lure with its fan spread: the model is the hull grown out, because the
 anchor is the thing it is for. The lighting clauses are what the numbers give. The Caisson's
 is one band at every posture, as the Bulwark's is, because 64 idle and 64 cruise is a plant
@@ -1960,31 +2055,35 @@ has stopped trying, 90 m — a Corvette with a third more plate, a slower
 drive, and a plant that runs at one volume whether or not it is moving,
 four above the Klaxon's line at every posture (SIG 64 idle, 64 cruise, +25
 firing; the Corvette's gun, 50 at 550 m; 560 hull; 70 m/s; PR 2; 170
-nodules). A pressure box: the skirmisher's wedge made in riveted plate and
-no longer tapering — a blunt plough bow, a flat plate face with chamfered
-corners, flanks parallel from the shoulders aft to the step at two thirds
-of the length, then a step in to the bare drive hull and a square stern
-with two prop tunnels. The drive hull is bare of plate, not of drive: its
-ring frames stand unclad at the pitch the caisson is bolted to, and the
-drive lies along its back in the open, a banded pressure drum a side from
-the shoulder aft to a drive leg down into its prop tunnel.
-The caisson is the step: a box of heavier plate bolted over the
-forward two thirds, riveted, patchworked older-under-newer, its after edge
-standing proud of the drive hull as a shoulder — the third more plate,
-visible in the plan. On its back the plant: a riveted pressure cylinder
-lying fore-and-aft along the spine with dished heads, two stacks abreast
-of it, and a rank of exhaust louvres down each side that have no shutters,
-because there is nothing aboard to throttle. The Corvette's two torpedo
-tubes let into the bow face either side of the plough plate, with hinged
-muzzle doors; a low bridge citadel abaft the plant; ballast blisters low
-on the hull. Nothing aboard is there to quiet it: no baffle, no acoustic
-shroud, no cowl on anything. Burning bright at
+nodules). One riveted pressure cylinder, the Corvette's hull a size up,
+about a sixth as broad as it is long, closed aft by a stern cone with four
+stern fins and one open six-bladed screw abaft it, no ring round the
+blades; its ring frames stand bare along the after two thirds, unclad and
+never replated. Bolted round the forward third, the caisson: one box of
+heavier riveted plate, its chines chamfered, patchworked
+older-under-newer, standing at least 4 m clear of the pressure hull on
+each flank, the cylinder's back standing through its crown, a blunt plough
+bow drawn in to a flat plate face over half its beam wide with a stem
+plate down its middle, its after face a square shoulder under a bolted
+flange — so the plan is a bolt, a square head a third of the length on a
+round shank, and the head is the third more plate. The Corvette's two
+torpedo tubes let into the plough face, one each side of the stem plate,
+with hinged muzzle doors. On the cylinder's crown abaft the shoulder the
+plant: a riveted machinery casing narrower than the hull, two stacks
+abreast on it, and a raked hood of exhaust louvres down each side that
+have no shutters, because there is nothing aboard to throttle; a short
+sail abaft the casing with a plane a side; ballast tanks under the turn of
+the hull inside its plan. Nothing aboard is there to quiet it: no baffle,
+no acoustic shroud, no cowl on anything. Nothing stands ahead of the stem
+plate or abaft the screw, and between the shoulder and the stern planes
+the shank carries its frames and nothing else outboard. Burning bright at
 rest and under way alike — the louvres the brightest thing on the hull,
-the stacks lit at the throat, floods along the caisson's edge and the
-bridge ports — because the loud state is the only state; the muzzle doors
-flood for the instant of a launch. No dim state is drawn: the one quiet
-this hull has is Silent Running, and that is the trade stated once — the
-quiet or the 12%, never both.
+the stacks lit at the throat, floods along the edges of the caisson's
+crown and across its shoulder, the sail's ports, and one mark at the bow —
+because the loud state is the only state; the muzzle doors flood for the
+instant of a launch. No dim state is drawn: the one quiet this hull has is
+Silent Running, and that is the trade stated once — the quiet or the 12%,
+never both.
 ```
 
 ```text
@@ -2049,8 +2148,10 @@ so a craft modelled aboard would be drawn twice whenever the flight is out. Each
 cut to its craft instead, and the craft is drawn by the space it leaves. Three navies' modules
 hold the craft's plan once, read by both scripts; the Commune's sheaths are sized to a Runner
 with its leaves folded. A craft is a hull nobody crews: no bridge, no hatch, no port. The
-lighting clauses are the idle/cruise pair as ever. The +35 of a launch is the one transient
-every carrier shares, and the Order's two are cone figures, lit ahead and dark astern.
+Spark stands nothing 4 m clear of its cell abeam: [factions.md](factions.md) exempts it by name,
+and its block says what it carries instead. The lighting clauses are the idle/cruise pair as
+ever. The +35 of a launch is the one transient every carrier shares, and the Order's two are
+cone figures, lit ahead and dark astern.
 
 These eight were authored outside rule 3's model of record, by the owner's decision on #840.
 They are a series break like any built hull, and answer to their blocks and the round trip.
@@ -2113,16 +2214,17 @@ else: a banded pressure cell lying fore-and-aft, dished at both heads, in
 a riveted lifting frame — a rail down each side, a skid under each rail
 that sits the Gantry's ways, a post at each corner with a hazard cap and a
 lifting eye on its head for the gantry's lifting beam — so the plan is a
-rectangle round a cylinder, and the rectangle is the berth's; a square
-wedge of a nose bolted to the frame, a bumper plate across its tip with
-the hazard band on it; one short thick gun on an open ring on the cell's
-crown forward, no shield; a riveted drive box aft with the exhaust louvres
-laid on its roof and an open four-bladed screw behind it, no shroud and no
-cowl. No dive planes and no ballast, because nothing on it changes depth;
-no bridge, no hatch, no port, because nobody rides it. Sustained glow from
-the exhaust louvres, the brightest thing on it, and one mark on the nose;
-burning bright under way on the same lamps; the muzzle flares for the
-instant of a shot.
+rectangle round a cylinder, and the rectangle is the berth's; nothing on
+it stands 4 m clear of the cell abeam, because the frame is as wide as the
+cradle it sits and no wider; a square wedge of a nose bolted to the frame,
+a bumper plate across its tip with the hazard band on it; one short thick
+gun on an open ring on the cell's crown forward, no shield; a riveted
+drive box aft with the exhaust louvres laid on its roof and an open
+four-bladed screw behind it, no shroud and no cowl. No dive planes and no
+ballast, because nothing on it changes depth; no bridge, no hatch, no
+port, because nobody rides it. Sustained glow from the exhaust louvres,
+the brightest thing on it, and one mark on the nose; burning bright under
+way on the same lamps; the muzzle flares for the instant of a shot.
 ```
 
 ```text
