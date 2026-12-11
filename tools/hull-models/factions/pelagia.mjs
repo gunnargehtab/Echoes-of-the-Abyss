@@ -384,8 +384,10 @@ export const TRIM = {
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
  * widest gap the roster's thin parts leave between the two, from the
  * Drifter's drive fluke at 2.03 to the Corvette's pectorals, so no part
- * sits on it: 28 of the navy's 132 membrane parts are blades, counted off
- * the committed models on 4 December 2026 (#2028; 28 of 139 before the
+ * sits on it: 30 of the navy's 132 membrane parts are blades, counted off
+ * the committed models on 11 December 2026 (28 of 132 before #2067 made
+ * the Blight's two vanes a `finPair`, blades at 2.62 and 2.66; 28 of 139
+ * before the
  * Thurible's seven lids, none of them a blade, lay back on their pods in
  * ridge; 28 of 161 before its third instalment rebuilt the Harvester, the
  * Submersible and the Bower:
@@ -2972,9 +2974,10 @@ export function sweptVein(root, mat, opts) {
  * docs/concept-art/models/. All are X-long in the kit's frame and yaw
  * nothing. hulls/drifter.mjs is the consumer of the valves, the seams and,
  * since #2028, the lips.
- * Its vanes and fluke are `finPair`'s and `tailFluke`'s since #2028, and
- * `trimVanes` and `driveFluke` are the Weaver's and the Blight's, the
- * fluke the Bower's and the Rootstock's too, and the Harvester's dredge
+ * Its vanes and fluke are `finPair`'s and `tailFluke`'s since #2028.
+ * `trimVanes` is the Weaver's alone since #2067 gave the Blight a pair,
+ * and `driveFluke` is the Weaver's and the Blight's, the Bower's and the
+ * Rootstock's too, and the Harvester's dredge
  * fan and its paddle are each one, a plan outline under another name.
  * ------------------------------------------------------------------------ */
 
@@ -5233,9 +5236,9 @@ export function backThorns(root, ridge, opts) {
  * Chorister and the Acolyte the two after those
  * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs), and the Lure and the
  * Thurible the last two (hulls/lure-pelagia.mjs, thurible-pelagia.mjs):
- * fifteen of the navy's twenty hulls read in the law's bands, and the
- * measure still names the Weaver, the Blight, the Reed, the Rootstock and
- * the Runner, which #2028 did not redraw. X-long in the kit's frame,
+ * fifteen of the navy's twenty hulls read in the law's bands then, and
+ * the Blight since #2067 gave it a pair; the measure still names the
+ * Weaver, the Reed, the Rootstock and the Runner. X-long in the kit's frame,
  * metres, yawing nothing: nothing here answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
  *
@@ -5442,6 +5445,14 @@ export function stalkedLeaf(opts) {
  * partner carry their rings at the same stations (`finPair` says which
  * hull's mirror to re-measure after a change here).
  *
+ * `rooted` is `{ inside, by }`, the host asked whether the fin is mounted:
+ * `inside(x, y, z)` is how far under the host's skin a point of the hull's
+ * frame lies, in metres, negative outside it, and the plate's two root
+ * corners, every vertex of them as built, fitted and dipped, must lie `by`
+ * or more inside (0.1 m unless given) or the fin is refused. A header that
+ * says a fin roots in its body is a measurement a reviewer takes, and a
+ * root station moved an inch along a tapering body is how it goes false.
+ *
  * `<name>`, then `<name>_rib`, `<name>_ring_<i>` and `<name>_vein`.
  */
 export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
@@ -5461,6 +5472,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
     rings = [],
     segments = 12,
     drawn,
+    rooted,
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
@@ -5489,6 +5501,29 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
   const fit = leaf.tip[along ? 0 : 1] / far;
   blade.scale(fit, 1, fit);
   const rot = [sgn * dip, 0, 0];
+  if (rooted) {
+    // The root corners are the outline's first point and its last. A bevel
+    // stands a corner's vertices up to its miter off the point, so every
+    // vertex within two bevels of either is one of them.
+    const { inside, by = 0.1 } = rooted;
+    const ends = [leaf.outline[0], leaf.outline[leaf.outline.length - 1]];
+    const at = blade.getAttribute('position');
+    const turn = new THREE.Euler(...rot);
+    const v = new THREE.Vector3();
+    let [least, found] = [Infinity, 0];
+    for (let i = 0; i < at.count; i++) {
+      v.fromBufferAttribute(at, i);
+      const near = ([ex, ez]) => Math.hypot(v.x - ex * fit, v.z - ez * fit) <= 2 * bevel + 1e-6;
+      if (!ends.some(near)) continue;
+      v.applyEuler(turn);
+      least = Math.min(least, inside(x0 + v.x, y0 + v.y, z0 + v.z));
+      found++;
+    }
+    if (!found) throw new Error(`${name}: no root corner found to ask the host about`);
+    const sunk = least.toFixed(2);
+    if (!(least >= by))
+      throw new Error(`${name}: a root corner is ${sunk} m inside its host, under ${by}`);
+  }
   add(root, name, blade, membrane, [x0, y0, z0], rot);
   if (midrib) {
     const { r = 0.25, to = 0.86, sink = 0.08, steps = 10 } = midrib;
@@ -5599,14 +5634,15 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * (hulls/chorister-pelagia.mjs).
  *
  * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
- * `stalkedLeaf`: the mirror of all ten hulls that draw a leaf, on
+ * `stalkedLeaf`: the mirror of all eleven hulls that draw a leaf, on
  * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
  * 0.85. As #2028 left them on 4 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
  * Spinner at 0.909, the Verger at 0.915, the Chorister at 0.922, the Lure
  * at 0.930, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
  * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
- * read 0.966.
+ * read 0.966. The Blight is the eleventh, since #2067: 0.931 on
+ * 11 December 2026.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {

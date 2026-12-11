@@ -1624,8 +1624,24 @@ hydrophone drum face down 2.2 m under the hull's belly. A side's three jacks sta
 pad and one on the other, opposite ways port and starboard, since three in a rank each 4 m
 clear is the Directorate's limb rule. It keeps the six jacks and six lamps its file carried
 from the block as it read before #2066, one lamp on each jack's house, and builds no fork, no
-great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). The Knights'
-Acolyte keeps the plan it was given.
+great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). #2031 redrew the
+Knights' to its own, on the owner's reading of 10 December 2026: one pale-alloy blade 9 m in
+beam on the 58 m length and 2.8 m deep, which is the squat, its point the rostrum and its
+drive prism the telson. The three tergites are the fore blade, a hexagonal housing amidships
+and the after blade, the housing the widest at 12.1 m, with the dome sunk in a well on it,
+its pole 0.5 m over the well's coaming. The array is two straight hydrophone bars across the
+keel, each 4 m across and drawn to a point at both ends: the fore one 24 m from point to
+point, 13 m ahead of amidships, and 1.0 m deep, and the after one 34 m, 9.5 m abaft, and 1.2 m
+deep. The fore bar was 3.2 m across until the owner's answer of the same day made it 4 m: at
+the chart's floor the narrower bar was one column thick at two of the eight grid offsets, and
+it is the part that tells this hull from a Light Scout. Four
+hydrophone spikes are planted point-down, one under each bar 4 m in from each of its points,
+2.8 m under the housing's belly, with a photophore on the bar's ridge over each: four lamps
+in two mirrored pairs. Two bars at two stations with the housing between them, alloy to their
+points and the crystal planted under them, tell it from the Light Scout's one bar with a
+crystal on each end. It builds no limb rank, no fork, no great ear and no waist between its
+plates: the water between each bar and the housing is the only narrowing in its plan
+(`tools/hull-models/hulls/acolyte-hadron.mjs`).
 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,
@@ -1763,8 +1779,28 @@ a six-plate collar with a dark well and a lid standing 77° open. The five shell
 ring frames down the after body, and the taper is three square steps, bank, saddle tank and bare
 drum, drawn down to a 9 m stern cone whose screw hub runs out to a point for the telson spike.
 It keeps the one spine-gun, to port, and the ribbed pressure keel, and builds no claws, eyes,
-spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). The Knights' Thurible keeps
-the shield over the tail.
+spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). #2031 redrew the Knights'
+to its own, on the owner's reading of 10 December 2026, "Straight shield, wait on #2067": the
+shield and the tail in straight edges, with the block's plan kept, a shield tapering to a tail.
+The head shield is one pale-alloy blade laid flat, a kite 42 m in beam and 12 m deep at its
+shoulder with a ridge on its crown and a knife edge at its rim, drawn forward through a nose to
+a rostrum whose point is the bow. Its trailing edge rakes in over 2 m to one straight-edged tail
+blade, 9 m in beam where it leaves the shield and 5 m at its end, which stands for the five
+shell plates and carries no step and no waist; a crystal telson 7 m long ends it, and its point
+is the stern. The rack is eight cells in two mirrored ranks of four, 7.5 m off the keel on a
+10 m pitch: each a six-sided crystal collar 5.6 m across round a dark-steel floor, with a
+shadow-indigo lid standing 77° open on its after edge. The one spine-gun lies forward on the
+centreline ahead of the rack, shadow indigo on the alloy, under a level barrel 10 m long. It
+keeps the ribbed keel, stands one upright fin on the tail for the spines, and lights twelve
+photophores in six mirrored pairs, four pairs on the shield's flanks and two on the tail's. It
+builds no claws, eyes, limbs, rim spines, segments or waists. The rack is its instrument,
+read as the law's ring eight times over. Every ring lies inside the shield's outline, so the
+flat plan is the blade alone: the owner kept that reading on 10 December 2026, and the law's
+Knights rule names the hull for it ([factions.md](factions.md), "The Knights"). That plan
+reads nearest the Commune's Runner, a 14 m craft that is itself outside its
+navy's bands; the owner picked it knowing so, and the Knights' Thurible stays outside the
+nearest-plan band until #2067 redraws the Runner
+(`tools/hull-models/hulls/thurible-hadron.mjs`).
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
@@ -1945,8 +1981,23 @@ square corners. The screw turns under the boards. It keeps the rostrum as a ram,
 rack on the after body's crown, the bladder as a black dome on a grey plate, and the plectrum
 as one girder crane on the port flank, its knee 2.4 m outboard of the drum, the hull's one
 part with no partner. It builds no antennae, eyes, limbs or spines
-(`tools/hull-models/hulls/lure-bathyarch.mjs`). The Knights' Lure keeps the rostrum and the
-fan as they were given.
+(`tools/hull-models/hulls/lure-bathyarch.mjs`). #2031 redrew the Knights' to its own, on the
+owner's reading of 10 December 2026: one pale-alloy blade 13 m in beam on the 100 m length,
+drawn to a point on the bow that is the rostrum, with no segment and no waist. The fan is kept
+as it was given: five straight-edged alloy blades, two a side about a telson, 44.2 m across,
+each with an unlit rib. They are rooted in a hexagonal hub 11.4 m in beam, which stands for the
+abdomen's last plate and carries the bladder as a cut crystal stone in a well, 5.9 m ahead of
+where the telson comes out of it. The file is one crystal crest of twelve teeth on the after
+blade's ridge, 18 m long. The plectrum is a mirrored pair, one swept blade a side amidships:
+each 15.5 m in span, its tip a chord 8 m long 18 m off the keel under a crystal pick, raised 17°
+about its root. The pair stands beside the file, its picks' tip edges 1.1 m higher than the
+tallest tooth, and reaches it nowhere; turned level about the same roots it lies flat. The fan
+is the wider by 4.1 m a side, so the plan is still widest at the stern. It keeps the ribbed
+keel, stands one upright fin for the spines, and lights six photophores in three mirrored
+pairs. It builds no antennae, eyes, limbs, marginal spines or edge rows. The fan is its
+instrument beside the blade, read as the law's horn, a flare open astern: the law names no
+fan, and the owner kept that reading, and the pair beside the file, on 10 December 2026
+(`tools/hull-models/hulls/lure-hadron.mjs`).
 
 ```text
 UNIT — Tocsin (pair with Hadron Knights): the bell, 105 m — an energy gun
