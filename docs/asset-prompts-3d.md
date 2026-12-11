@@ -2098,7 +2098,7 @@ aft — one to starboard at the forward node, one to port at the after node,
 alternate as a reed's leaves are, so the plan is not mirrored across its
 keel and is still balanced. The Corvette's two hardpoints grown into the
 stem below the nose as a pair of hollow nodes with lips, one a side, the
-seed torpedoes inside them; a narrow deep muscle-drive fluke astern, the
+seed torpedoes inside them; a flat forked muscle-drive fluke astern, the
 drive of a 100 m/s hull. No wing, no bulbs, no sac, no bloom: a reed is
 hollow, and this stem is tubes and drive and nothing else. Nearly black at
 rest, navigation marks only; under way a dim vein along the stem from node
