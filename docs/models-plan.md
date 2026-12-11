@@ -327,14 +327,15 @@ with a drive, sized to its berths. None carries a weapon.
   lit hoop ahead of it. Built loaded. Resting lamps: the hoop at each breech door (the
   chart's light), the sail's ports, two vent gratings on the stern's crown
   (`seatedLamps`) and a bow lamp; the muzzle floods are transients.
-- **Weaver.** `nose`, `stem` with `growthRings`, three `decoyPods` in a row down the aft
+- **Weaver.** `stem` with `growthRings`, its ridge tip a `podBody` lathed on from the stem's
+  last station to the bow, three `decoyPods` in a row down the aft
   two thirds — the Sower's bladder orb at one size, centred on the stem so it threads
   them — the aftmost in an open `layPort` in the tail (new: the stem's skin flared into a
   cup, a ridge lip, the sheath peeled back in sepals), a muscle-drive `driveFluke` hinged
-  on a `tailKnuckle` under the lip so the mouth astern stays clear, leaf `trimVanes`
-  forward. Not `mineSacs` and not tubes: each pod is a whole bladder that leaves the
-  hull. Resting lamps: navigation marks; the stem vein is under way only and clad; the
-  pods carry no lamp.
+  on a `tailKnuckle` under the lip so the mouth astern stays clear, one pair of leaf trim
+  vanes at one station forward, starboard the larger (`finPair`, #2067). Not `mineSacs`
+  and not tubes: each pod is a whole bladder that leaves the hull. Resting lamps:
+  navigation marks; the stem vein is under way only and clad; the pods carry no lamp.
 - **Thurible.** `rostrum` on the keel with a `claw` either side of it, the port one the
   crusher (`clawReach`); a broad domed head shield and five plates behind it, each narrower
   than the one ahead, a waist at every join (`tergites` in one call, each plate trailing

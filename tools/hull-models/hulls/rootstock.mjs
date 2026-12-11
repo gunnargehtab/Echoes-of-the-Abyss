@@ -87,9 +87,9 @@
  *   29.0 m by the box measure the intake frames.
  * - **A growing tip, not a nose.** The stem's own lathe closes to a
  *   rounded point at the bow, with `node_ring_4` 7.5 m behind it — the next
- *   node forming, where the next site would bud. The cone every other
- *   Commune stem carries forward (`nose`) read as a ram at the conn view's
- *   tilt, on a hull with nothing to ram with.
+ *   node forming, where the next site would bud. The cone the Reed's
+ *   stem carries forward (`nose`) read as a ram at the conn view's tilt,
+ *   on a hull with nothing to ram with.
  * - **The fluke lies flat.** 13.4 m across and 13.5 long, its notch off
  *   the keel line and its port lobe the shorter. Flat because the Reed's
  *   standing fluke is the drive of a 100 m/s hull and this one makes 55;

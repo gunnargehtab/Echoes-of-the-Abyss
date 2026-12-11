@@ -380,7 +380,7 @@ describe("a navy's surface on a roster model", () => {
     // The Verger's are a pair of broad trim vanes, the larger 1.80 depths
     // long, and a listening dome: square to the keel is right for each. (The
     // Drifter stood here until #2028 put its vanes on stalks, which made them
-    // leaves, and the Blight until #2067 did the same.)
+    // leaves, and the Blight until #2067 did the same, as it did the Weaver's.)
     const verger = buildTemplate(
       await committed(UnitKind.Verger),
       { unit: UnitKind.Verger, faction: Faction.Pelagia },
@@ -407,6 +407,7 @@ describe("a navy's surface on a roster model", () => {
     assert.equal(await blades(UnitKind.Chorister), 2);
     assert.equal(await blades(UnitKind.Drifter), 2);
     assert.equal(await blades(UnitKind.Blight), 2);
+    assert.equal(await blades(UnitKind.Weaver), 2);
     assert.equal(await blades(UnitKind.Spinner), 2);
   });
 
