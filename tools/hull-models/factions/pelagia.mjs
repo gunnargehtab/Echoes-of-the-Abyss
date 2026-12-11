@@ -376,17 +376,20 @@ export const TRIM = {
  * Glider's wings, the tails, the Lure's four fan blades at 2.78 and up,
  * and the leaves `leafFin` draws from the Corvette's pectorals at 2.45
  * (the Chorister's flukes, swept `fins` at 2.49, were the next until
- * #2028 grew it two `leafFin` leaves, 2.64 and 3.70). What is rooted
- * along its length is short: the trim vanes `trimVanes` cuts, 1.8 and
- * under, where square to the keel is
- * right already. So is a fluke as wide as it is long, the Drifter's at
+ * #2028 grew it two `leafFin` leaves, 2.64 and 3.70). What was rooted
+ * along its length was short: the trim vanes cut as flank plates, 1.8 and
+ * under, where square to the keel was right already, until #2067 grew
+ * the Blight and the Weaver, the last two hulls to carry them, a
+ * `finPair` each. Short too, and square to the keel still, is a fluke as
+ * wide as it is long, the Drifter's at
  * 2.0, and so read the Verger's two paddle leaves at 1.8, which are rooted
  * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
  * widest gap the roster's thin parts leave between the two, from the
  * Drifter's drive fluke at 2.03 to the Corvette's pectorals, so no part
- * sits on it: 30 of the navy's 132 membrane parts are blades, counted off
- * the committed models on 11 December 2026 (28 of 132 before #2067 made
- * the Blight's two vanes a `finPair`, blades at 2.62 and 2.66; 28 of 139
+ * sits on it: 32 of the navy's 132 membrane parts are blades, counted off
+ * the committed models on 11 December 2026 (30 of 132 before #2067 made
+ * the Weaver's two vanes a `finPair`, blades at 2.59 and 2.63, and 28
+ * before it did the same for the Blight's, at 2.62 and 2.66; 28 of 139
  * before the
  * Thurible's seven lids, none of them a blade, lay back on their pods in
  * ridge; 28 of 161 before its third instalment rebuilt the Harvester, the
@@ -2975,10 +2978,12 @@ export function sweptVein(root, mat, opts) {
  * nothing. hulls/drifter.mjs is the consumer of the valves, the seams and,
  * since #2028, the lips.
  * Its vanes and fluke are `finPair`'s and `tailFluke`'s since #2028.
- * `trimVanes` is the Weaver's alone since #2067 gave the Blight a pair,
- * and `driveFluke` is the Weaver's and the Blight's, the Bower's and the
- * Rootstock's too, and the Harvester's dredge
- * fan and its paddle are each one, a plan outline under another name.
+ * The builder that cut the Weaver's and the Blight's vanes as plates
+ * rooted along their length went with #2067: both hulls carry a
+ * `finPair` now, and nothing called it. `driveFluke` is the Weaver's and
+ * the Blight's, the Bower's and the Rootstock's too, and the Harvester's
+ * dredge fan and its paddle are each one, a plan outline under another
+ * name.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3143,36 +3148,6 @@ export function bayLips(root, membrane, opts) {
       return roll;
     });
     add(root, `bay_lips_${side}`, mergeGeometries(rolls), membrane);
-  });
-}
-
-/**
- * Trim vanes rather than planes: small membrane leaves off the hull, each
- * its own size and its own rake — a matched pair would be a submarine's
- * bow planes, and this navy grows each side its own way, so a pair is
- * refused. A vane is `{ side, root: [x, y, z], corners, roll?, t? }`: its
- * plan outline in its own frame as `[x, out]` corners, `x` along the keel
- * from the root and `out` running outboard from it, laid flat, `t` thick,
- * and rolled `roll` radians about the root's own keel-wise axis in the
- * sense that dips a flank vane's tip; which side is outboard is the sign
- * of the root's `z`, and a vane rooted on the crown (`z` 0) at −π/2 stands
- * up as a dorsal. `trim_vane_<side>`.
- */
-export function trimVanes(root, membrane, { vanes, t = 0.4 }) {
-  refuseMirror('trim_vane', vanes, (v) => v.corners.map((c) => c.join()).join('|'));
-  vanes.forEach(({ side, root: [x, y, z], corners, roll = 0, t: vt = t }) => {
-    const sgn = Math.sign(z) || 1;
-    add(
-      root,
-      `trim_vane_${side}`,
-      plan(
-        corners.map(([cx, out]) => [cx, sgn * out]),
-        vt
-      ),
-      membrane,
-      [x, y, z],
-      [sgn * roll, 0, 0]
-    );
   });
 }
 
@@ -5237,8 +5212,8 @@ export function backThorns(root, ridge, opts) {
  * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs), and the Lure and the
  * Thurible the last two (hulls/lure-pelagia.mjs, thurible-pelagia.mjs):
  * fifteen of the navy's twenty hulls read in the law's bands then, and
- * the Blight since #2067 gave it a pair; the measure still names the
- * Weaver, the Reed, the Rootstock and the Runner. X-long in the kit's frame,
+ * the Blight and the Weaver since #2067 gave each a pair; the measure
+ * still names the Reed, the Rootstock and the Runner. X-long in the kit's frame,
  * metres, yawing nothing: nothing here answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
  *
@@ -5634,15 +5609,15 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * (hulls/chorister-pelagia.mjs).
  *
  * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
- * `stalkedLeaf`: the mirror of all eleven hulls that draw a leaf, on
+ * `stalkedLeaf`: the mirror of all twelve hulls that draw a leaf, on
  * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
  * 0.85. As #2028 left them on 4 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
  * Spinner at 0.909, the Verger at 0.915, the Chorister at 0.922, the Lure
  * at 0.930, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
  * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
- * read 0.966. The Blight is the eleventh, since #2067: 0.931 on
- * 11 December 2026.
+ * read 0.966. The Blight is the eleventh and the Weaver the twelfth,
+ * since #2067: 0.931 and 0.921 on 11 December 2026.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {
