@@ -39,11 +39,11 @@
  * with no root scale — the starboard lobe's tip is the bow at x 40 and
  * the fluke's bevel the stern at −40, and `metreTrue` returns 1. Port is
  * −z (#642); every part that has a side is placed at its own signed z,
- * one at a time, never through `bothSides` (§3.6), but the two vanes,
- * which `finPair` lays across the keel from one station since #2067 — the
- * two lobes are a pair only because the block counts two, and each is its
- * own lathe at its own z, curl and roll, as the Weaver's beads are each
- * leaned their own way.
+ * one at a time, never through `bothSides` (§3.6), except the two vanes,
+ * which `finPair` builds a side at a time from one station since #2067;
+ * the two lobes are a pair only because the block counts two, and each is
+ * its own lathe at its own z, curl and roll, as the Weaver's beads are
+ * each leaned their own way.
  *
  * What the script decided that the block does not say — the block stands
  * unamended, because none of these departs from it:
@@ -76,7 +76,7 @@
  *   mask does not open until 33.1 — 0.086 of the length in plan.
  *   `outlines.mjs` closes every bow at the mean of the first station's
  *   extremes, as it does the Herald's, so the track a scope resolves is a
- *   blunt bow closing at one point, +0.056, and the cleft is the maps'
+ *   blunt bow closing at one point, +0.044, and the cleft is the maps'
  *   and the conn view's to show.
  * - **Where the arm stands, and how it folds.** The root is a knuckle of
  *   ridge r 1.0 at (28.4, 1.9, 0.3), half-sunk in the nose's crown where
@@ -135,7 +135,9 @@
  *   0.1 rad and trailing aft, with a ridge midrib. The script refuses the
  *   pair unless every vertex of each plate's two root corners lies 0.2 m
  *   or more under the pod's flats (`leafFin` `rooted`); as built the least
- *   is 0.53 m to starboard and 0.61 m to port. From above, measured from
+ *   is 0.53 to starboard and 0.61 to port in that check's own measure,
+ *   which divides y by the pod's squash and so reads a little over the
+ *   radial depth in metres. From above, measured from
  *   the pod's outline at the root station (z ±5.5) to the tip: the
  *   starboard vane runs 8.9 m, its tip 7.2 m aft and 5.3 m outboard at
  *   (10.8, 10.8), and is 3.9 m across at its fullest; the port vane is the
@@ -171,7 +173,7 @@
  * over a mask of 13,532 px at 4 px a metre: 58× above the ×1/64 floor
  * docs/models-plan.md §3.2 warns the quiet end about and 71× under the
  * ×64 ceiling, with no lamp but the two marks. Before #2067 the same bake
- * read raw E 1.10 at ×0.838 over 13,176 px: the lamps are untouched, the
+ * read raw E 1.10 at ×0.835 over 13,176 px: the lamps are untouched, the
  * plan is 2.7 % larger, and the map is centred on a wider box, so the two
  * marks land elsewhere on the pixel grid. 22 parts, 2,658 triangles; by
  * its vertices the model spans x ±40, y −4.90..8.37 and z −9.52..11.39.
