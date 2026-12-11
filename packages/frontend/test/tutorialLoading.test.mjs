@@ -16,6 +16,7 @@ let roster;
 let palette;
 let EnvironmentLayer;
 let placeProps;
+let freeWaterPlacements;
 let surfaceTexture;
 let pending;
 
@@ -80,6 +81,7 @@ before(async () => {
   palette = await vite.ssrLoadModule('/src/game/palette.ts');
   ({ EnvironmentLayer } = await vite.ssrLoadModule('/src/game/environmentLayer.ts'));
   ({ placeProps } = await vite.ssrLoadModule('/src/game/environment.ts'));
+  ({ freeWaterPlacements } = await vite.ssrLoadModule('/src/game/freeWaterDecoration.ts'));
   ({ surfaceTexture } = await vite.ssrLoadModule('/src/game/tutorialLook.ts'));
 });
 
@@ -394,7 +396,10 @@ describe('a vent at work at High (#1837)', () => {
     const layer = new EnvironmentLayer('free-water');
     try {
       layer.rebuild(rim, () => -132);
-      await settle(() => layer.stats().fixtureAssets['env-shoal-fry'] !== undefined);
+      // Every slug Low stands, not one: a fixture whose load lands after
+      // `low` is read would count in the last line and not here (#2132).
+      const lowSlugs = new Set(freeWaterPlacements(rim, true, false).map((p) => p.slug));
+      await settle(() => [...lowSlugs].every((slug) => slug in layer.stats().fixtureAssets));
       const low = layer.stats().props;
       assert.equal(stacks(), 0, 'Low stands no vent');
       assert.equal(layer.stats().ventPlumes, 0);
