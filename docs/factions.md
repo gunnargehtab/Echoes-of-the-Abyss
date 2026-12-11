@@ -479,6 +479,10 @@ rather than replaced:
   appears in plan only as a crystal ring.
 - **Blade and instrument.** Every hull carries an instrument in plan beside its blade: a
   fork, a horn, a ring or a bar. A hull that is blade alone has dropped half its brief.
+  The Thurible is the one exception, by name. Its instrument is its charge rack, the ring
+  eight times over, and the rack lies on the shield's back, inside the outline, where up is
+  the way the hull fires. So it reads from above in value and not in the flat plan, and
+  every other rule here binds it.
 - **In value:** pale alloy is the body and the lightest value in the plan. Shadow indigo
   and resonance crystal are accents on it, never the body under alloy edging.
 

@@ -1630,8 +1630,11 @@ beam on the 58 m length and 2.8 m deep, which is the squat, its point the rostru
 drive prism the telson. The three tergites are the fore blade, a hexagonal housing amidships
 and the after blade, the housing the widest at 12.1 m, with the dome sunk in a well on it,
 its pole 0.5 m over the well's coaming. The array is two straight hydrophone bars across the
-keel, each drawn to a point at both ends: the fore one 3.2 m across and 24 m from point to
-point, 13 m ahead of amidships, and the after one 4 m across and 34 m, 9.5 m abaft. Four
+keel, each 4 m across and drawn to a point at both ends: the fore one 24 m from point to
+point, 13 m ahead of amidships, and 1.0 m deep, and the after one 34 m, 9.5 m abaft, and 1.2 m
+deep. The fore bar was 3.2 m across until the owner's answer of the same day made it 4 m: at
+the chart's floor the narrower bar was one column thick at two of the eight grid offsets, and
+it is the part that tells this hull from a Light Scout. Four
 hydrophone spikes are planted point-down, one under each bar 4 m in from each of its points,
 2.8 m under the housing's belly, with a photophore on the bar's ridge over each: four lamps
 in two mirrored pairs. Two bars at two stations with the housing between them, alloy to their
@@ -1776,8 +1779,28 @@ a six-plate collar with a dark well and a lid standing 77° open. The five shell
 ring frames down the after body, and the taper is three square steps, bank, saddle tank and bare
 drum, drawn down to a 9 m stern cone whose screw hub runs out to a point for the telson spike.
 It keeps the one spine-gun, to port, and the ribbed pressure keel, and builds no claws, eyes,
-spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). The Knights' Thurible keeps
-the shield over the tail.
+spines or limbs (`tools/hull-models/hulls/thurible-bathyarch.mjs`). #2031 redrew the Knights'
+to its own, on the owner's reading of 10 December 2026, "Straight shield, wait on #2067": the
+shield and the tail in straight edges, with the block's plan kept, a shield tapering to a tail.
+The head shield is one pale-alloy blade laid flat, a kite 42 m in beam and 12 m deep at its
+shoulder with a ridge on its crown and a knife edge at its rim, drawn forward through a nose to
+a rostrum whose point is the bow. Its trailing edge rakes in over 2 m to one straight-edged tail
+blade, 9 m in beam where it leaves the shield and 5 m at its end, which stands for the five
+shell plates and carries no step and no waist; a crystal telson 7 m long ends it, and its point
+is the stern. The rack is eight cells in two mirrored ranks of four, 7.5 m off the keel on a
+10 m pitch: each a six-sided crystal collar 5.6 m across round a dark-steel floor, with a
+shadow-indigo lid standing 77° open on its after edge. The one spine-gun lies forward on the
+centreline ahead of the rack, shadow indigo on the alloy, under a level barrel 10 m long. It
+keeps the ribbed keel, stands one upright fin on the tail for the spines, and lights twelve
+photophores in six mirrored pairs, four pairs on the shield's flanks and two on the tail's. It
+builds no claws, eyes, limbs, rim spines, segments or waists. The rack is its instrument,
+read as the law's ring eight times over. Every ring lies inside the shield's outline, so the
+flat plan is the blade alone: the owner kept that reading on 10 December 2026, and the law's
+Knights rule names the hull for it ([factions.md](factions.md), "The Knights"). That plan
+reads nearest the Commune's Runner, a 14 m craft that is itself outside its
+navy's bands; the owner picked it knowing so, and the Knights' Thurible stays outside the
+nearest-plan band until #2067 redraws the Runner
+(`tools/hull-models/hulls/thurible-hadron.mjs`).
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one
