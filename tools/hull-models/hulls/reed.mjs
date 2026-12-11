@@ -119,8 +119,9 @@
  *   is lit: the leaves are membrane, the lips are a transient, the seeds
  *   are cladding, the vein is clad.
  * - **The nose.** 7 m of five-sided cone at r 1.0 where the stem's lathe
- *   ends, skin to skin — far finer than the Weaver's nose, which is as
- *   wide as the seed body it closes, on a hull of the same length.
+ *   ends, skin to skin — far finer than the Weaver's, a lathed tip that
+ *   carries its seed body's curve on to the bow, on a hull of the same
+ *   length.
  *
  * The light, measured (`lightAudit`, printed on export): nav_bow 0.75 m²,
  * nav_tail 0.75 — 1.5 m² facing up on a 390 m² plan, nothing hidden, which

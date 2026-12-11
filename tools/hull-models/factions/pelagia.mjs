@@ -1120,26 +1120,13 @@ export function fins(root, membrane, { y = 0, pairs, bySide = false }) {
  * and lying along the back, its butt under the skin
  * (hulls/chorister-pelagia.mjs). The count is the rule's at the base
  * (`cut`).
- *
- * `squash` presses the cone to that share of its height, as the body
- * behind it is pressed, so a nose as wide as its stem's end is as tall as
- * it too: round on a pressed stem, a cone stands over the crown it grows
- * from by the stem's whole squash, which shows once the nose is metres
- * across (hulls/weaver.mjs, #2067). The count is then the rule's for the
- * cone as pressed. Unset, the cone is round and the node carries no scale.
  */
 export function nose(root, mat, opts) {
-  const { name = 'leaf_tip', tip, y = 0, z = 0, r, length, squash, cut: rule = METRE } = opts;
+  const { name = 'leaf_tip', tip, y = 0, z = 0, r, length, cut: rule = METRE } = opts;
   noCount(name, opts, 'facets');
-  // A cone's apex is +Y; −π/2 about Z lays it on +X, and its own x is the
-  // hull's height.
-  const rot = [0, 0, -Math.PI / 2];
-  const at = [tip - length / 2, y, z];
-  if (squash === undefined)
-    return add(root, name, cyl(0, r, length, rule.cyl(0, r, length)), mat, at, rot);
-  const scale = [squash, 1, 1];
-  const facets = rule.cyl(0, r, length, { scale, rot });
-  return add(root, name, cyl(0, r, length, facets), mat, at, rot, scale);
+  const cone = cyl(0, r, length, rule.cyl(0, r, length));
+  // A cone's apex is +Y; −π/2 about Z lays it on +X.
+  add(root, name, cone, mat, [tip - length / 2, y, z], [0, 0, -Math.PI / 2]);
 }
 
 /**
@@ -5630,7 +5617,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * at 0.930, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
  * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
  * read 0.966. The Blight is the eleventh and the Weaver the twelfth,
- * since #2067: 0.931 and 0.922 on 11 December 2026.
+ * since #2067: 0.931 and 0.921 on 11 December 2026.
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {

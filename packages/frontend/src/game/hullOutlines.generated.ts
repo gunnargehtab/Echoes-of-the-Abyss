@@ -708,8 +708,8 @@ export const GENERATED_HULL_OUTLINE = {
   ],
   // weaver-pelagia.glb
   [UnitKind.Weaver]: [
-    [0.5, -0.009],
-    [0.325, 0.047],
+    [0.5, -0.01],
+    [0.313, 0.046],
     [0.238, 0.041],
     [0.188, 0.109],
     [0.162, 0.107],
@@ -739,7 +739,7 @@ export const GENERATED_HULL_OUTLINE = {
     [0.175, -0.046],
     [0.188, -0.109],
     [0.238, -0.064],
-    [0.375, -0.059],
+    [0.313, -0.069],
   ],
   // thurible-directorate.glb
   [UnitKind.Thurible]: [
