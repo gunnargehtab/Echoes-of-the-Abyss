@@ -5624,7 +5624,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
  * read 0.966. The Blight is the eleventh, the Weaver the twelfth and the
  * Runner the thirteenth, since #2067: 0.931, 0.921 and 0.911 on
- * 11 December 2026. The Runner's map is 36 px across, and its reading
+ * 11 December 2026. The Runner's map is 36 px across as built, and its reading
  * moved by 0.02 to 0.04 for each hundredth of its pair's ratio between
  * 0.92 and 0.96, up and down (hulls/runner.mjs).
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.

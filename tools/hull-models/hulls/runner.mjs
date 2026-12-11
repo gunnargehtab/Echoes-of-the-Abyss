@@ -44,8 +44,8 @@
  * swept aft, starboard the larger. The body, the gun's node, the fluke
  * and the mark are as they were. `node tools/hull-models/plans.mjs runner`
  * reads the baked map in band: mirror 0.91, no waist, and the nearest
- * plan a Commune hull, the Verger's, with the Drifter's next. The command
- * reads the nearest plan live.
+ * plan a Commune hull, the Verger's. The command reads the nearest plan
+ * live.
  *
  * What the script decided that the block does not say:
  *
@@ -57,8 +57,8 @@
  *   stands on it, 0.5 m long from x −1.25 to −0.75: at its mid-station it
  *   is 2.60 m across over a body 2.32 m across, 0.14 m proud of the skin
  *   on the beam, the crown and the keel. Both leaves root at x −0.7 and
- *   z ±0.66, half a metre inside the body's 1.16 m of radius at the node,
- *   and run aft from there, so each stalk leaves the body's outline
+ *   z ±0.66, half a metre inside the body's 1.18 m of radius there, and
+ *   run aft from there, so each stalk leaves the body's outline
  *   between x −0.8 and x −1.35, under the ring but for its last 0.1 m.
  *   The script refuses the pair unless every vertex of each plate's two
  *   root corners lies 0.2 m or more under the body's flats (`leafFin`
@@ -82,7 +82,8 @@
  *   the reading does not fall steadily with the ratio. Built and baked at
  *   0.90, 0.92, 0.93, 0.95, 0.96 and 0.97 the same pair read 0.825, 0.853,
  *   0.893, 0.878, 0.857 and 0.860 against 0.911 at 0.94, the keel landing
- *   at a different place between two pixel rows each time.
+ *   at a different place between two pixel rows each time; the map is a
+ *   row narrower, 35 px, below 0.94.
  * - **Sized to the sheath it came from.** The body is 2.64 m across and
  *   1.65 m tall on 14 m, 0.19 of the length across, and fullest at x 2.4.
  *   Folded aft about the point where its stalk's middle leaves the body's
@@ -115,9 +116,9 @@
  *   (docs/models-plan.md §3.2 rule 3); the seed is cladding.
  *
  * The light, measured: `lightAudit`, printed on export, reads one lit part
- * and 0.4 m² facing up, and cut four cells to the metre from above
- * (glb.mjs `topDown`) nav_crown shows 0.38 m² on a 35.7 m² plan, nothing
- * hidden. The bake at E(4) = 0.599 reads raw E 6.78 → calibrated 0.60 at
+ * and 0.4 m² facing up. Cut four cells to the metre from above (glb.mjs
+ * `topDown`), nav_crown shows 0.38 m² on a 35.7 m² plan, nothing hidden.
+ * The bake at E(4) = 0.599 reads raw E 6.78 → calibrated 0.60 at
  * a gain of ×0.090 at the maps' 4 px/m (raw 6.04 and ×0.096 at intake's
  * default 2): 5.8× above the ×1/64 floor and 710× under the ceiling. With
  * the leaves along the flanks the plan was 31.3 m² and the same mark
@@ -141,7 +142,9 @@
  *
  * The outline is cut from the model (`hullOutlines.generated.ts`), and
  * silhouettes.ts carries no hand-drawn entry for the kind. It is seventeen
- * vertices, in shares of the length: a body at +0.086 and −0.094 forward
+ * vertices, in shares of the length from the middle of the plan's box,
+ * which the larger leaf puts 0.12 m to starboard of the keel: a body at
+ * +0.086 and −0.094 forward
  * of the leaves, the two leaves out to +0.313 and −0.313 between 0.33 and
  * 0.38 of the length abaft amidships, and a stern from +0.008 to −0.025 —
  * the fluke on edge.
