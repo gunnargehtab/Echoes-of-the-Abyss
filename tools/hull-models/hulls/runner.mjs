@@ -23,8 +23,8 @@
  * Built to that block from the module's existing vocabulary alone — no
  * builder was added for it: `podBody` on its own profile, `growthRings`,
  * the Glider's `leafWing` twice as `seed_leaf` (the Reed's precedent for a
- * leaf that is not a wing), the Reed's `seedNodes` with one node and its
- * `standingFluke`, and `navMarks`. Metre-true at 14 with no root scale —
+ * leaf that is not a wing), the Reed's `seedNodes` with one node, the
+ * `standingFluke` written for the Reed, and `navMarks`. Metre-true at 14 with no root scale —
  * the body's last station is the bow at x 7 and the fluke's bevel the
  * stern at −7, and `metreTrue` returns 1. Port is −z (#642); the two
  * leaves and the node are each placed at their own signed z, never through
@@ -52,10 +52,11 @@
  *   because a grown thing is not centred on what it grew from. At 4 px/m
  *   the seed is under the lip and the node is a knot at the bow; the conn
  *   view's tilt is where it reads, as the Reed's do.
- * - **The fluke on edge.** The Reed's `standingFluke`, because the block's
- *   95 m/s is the Reed's argument for a narrow deep tail: 3.4 m deep and
- *   0.46 m across, its upper lobe the longer, rooted on the peduncle so the
- *   blade grows out of the muscle. The track keeps a thin stern where a
+ * - **The fluke on edge.** `standingFluke`, the builder written for the
+ *   Reed, whose own fluke stood on edge until #2067 laid it flat; this
+ *   block asks for the tail "on edge" in its own words. Built 3.4 m deep
+ *   and 0.46 m across, its upper lobe the longer, rooted on the peduncle so
+ *   the blade grows out of the muscle. The track keeps a thin stern where a
  *   flat fluke would give a second width.
  * - **One mark.** The band table's floor row at both figures, and the
  *   fewest lamps there can be: 0.6 by 0.5 on the crown at x 1.4, 0.2 m to

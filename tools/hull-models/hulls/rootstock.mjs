@@ -91,9 +91,10 @@
  *   stem carries forward (`nose`) read as a ram at the conn view's tilt,
  *   on a hull with nothing to ram with.
  * - **The fluke lies flat.** 13.4 m across and 13.5 long, its notch off
- *   the keel line and its port lobe the shorter. Flat because the Reed's
- *   standing fluke is the drive of a 100 m/s hull and this one makes 55;
- *   the Drifter's, the Weaver's and the Bower's lie flat at 40–90.
+ *   the keel line and its port lobe the shorter. Flat as the block says.
+ *   The Reed's lies flat too since #2067, its notch off the keel line as
+ *   this one's is and its starboard lobe the shorter; so do the
+ *   Drifter's, the Weaver's and the Bower's.
  * - **No roots.** A stolon roots at its nodes, and the name asks for it;
  *   tufts hung under the nodes read at the conn view's distance as the
  *   Directorate's folded limbs, so the name is carried by the nodes and
