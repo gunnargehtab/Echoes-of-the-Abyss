@@ -393,8 +393,8 @@ the Blight's, and §3.2 says which one the model lights.
 - **Blight.** `podBody` with `growthRings`, widest a little forward of amidships and never
   wider at the bow than at the waist, the nose shut blunt inside the cleft; the spore sac is
   `bladder` in the `spore_pod` finish, given a `name` and a `z` for it, sunk into the back
-  amidships as a paler dome, ringless; `trimVanes`, one a side and not a pair, their tips at
-  the waist's half-beam and not over it; `driveFluke` off the peduncle. New: `huskLobes`, the
+  amidships as a paler dome, ringless; one pair of leaf trim vanes at one station forward,
+  starboard the larger (`finPair`, #2067); `driveFluke` off the peduncle. New: `huskLobes`, the
   husk parted at the bow into two rounded lobes, each its own lathe at its own signed z with
   its aft stations buried in the nose and curled outboard in the geometry rather than yawed
   (`curlOutboard` — bent, not splayed, which is what keeps it from a fork); and `seedingArm`
