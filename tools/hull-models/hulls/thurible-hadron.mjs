@@ -42,14 +42,14 @@
  * one nothing breaks, and every pair below is the kit's `bothSides`,
  * starboard first, port at −z (#642).
  *
- * THE PLAN STAYS NEAREST THE COMMUNE'S RUNNER, and that is known. The
- * law's measure reads this plan nearest the Runner, the Commune's 14 m
- * craft, which is itself outside its navy's bands and is redrawn by #2067.
- * The owner was told that a shield over a tail reads so and picked the
- * plan all the same. So this hull stays outside the one band "nearest
- * plan: own navy" until #2067 redraws that craft, and nothing here is bent
- * to move it. Its nearest kin is the Offertory. `node
- * tools/hull-models/plans.mjs thurible-hadron` reads both live.
+ * THE PLAN'S NEAREST IS A KNIGHTS HULL SINCE #2067. Until then the law's
+ * measure read this plan nearest the Runner, the Commune's 14 m craft,
+ * which was itself outside its navy's bands. The owner was told that a
+ * shield over a tail reads so and picked the plan all the same, and
+ * nothing here was bent to move it. #2067 redrew that craft with its two
+ * leaves on stalks clear of its body, and this hull's nearest plan is its
+ * nearest kin, the Offertory. `node tools/hull-models/plans.mjs
+ * thurible-hadron` reads both live.
  *
  * THE INSTRUMENT (docs/factions.md, "The Knights": "a fork, a horn, a ring
  * or a bar"): the block's own, the charge rack, which is the censer. The
@@ -181,11 +181,12 @@
  * same day.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs thurible-hadron` read the
- * baked map on 10 December 2026: mirror 1.00; fill 0.44; no waist; no
+ * baked map on 11 December 2026: mirror 1.00; fill 0.44; no waist; no
  * forked reach; no limb, since nothing stands clear of the body; nearest
- * plan the Commune's Runner, another navy's, which is the one band it is
- * outside; nearest kin the Offertory. The command reads those live, and
- * nothing reads a ranking past them.
+ * plan and nearest kin the Offertory, so it is outside no band. On
+ * 10 December the nearest plan was the Commune's Runner, another navy's,
+ * as #2067 found that craft. The command reads those live, and nothing
+ * reads a ranking past them.
  *
  * AT THE CHART'S FLOOR, half a pixel a metre (docs/factions.md, "The
  * test"; docs/screenshots/issue-2031/thurible-floor-test.png), the baked

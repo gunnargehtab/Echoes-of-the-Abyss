@@ -1797,10 +1797,9 @@ builds no claws, eyes, limbs, rim spines, segments or waists. The rack is its in
 read as the law's ring eight times over. Every ring lies inside the shield's outline, so the
 flat plan is the blade alone: the owner kept that reading on 10 December 2026, and the law's
 Knights rule names the hull for it ([factions.md](factions.md), "The Knights"). That plan
-reads nearest the Commune's Runner, a 14 m craft that is itself outside its
-navy's bands; the owner picked it knowing so, and the Knights' Thurible stays outside the
-nearest-plan band until #2067 redraws the Runner
-(`tools/hull-models/hulls/thurible-hadron.mjs`).
+read nearest the Commune's Runner, a 14 m craft then outside its own navy's bands, and the
+owner picked it knowing so. #2067 redrew the Runner, and the Knights' Thurible's nearest plan
+is the Offertory's (`tools/hull-models/hulls/thurible-hadron.mjs`).
 
 ```text
 UNIT — Lance (pair with Hadron Knights): the committed shot, 95 m — one

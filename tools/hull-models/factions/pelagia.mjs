@@ -3179,7 +3179,7 @@ export function driveFluke(root, membrane, opts) {
  * §3.6's rule for a plan not mirrored across its keel. The Glider was the
  * first such plan and is a pair of `leafFin` wings since #2028:
  * hulls/glider.mjs is the consumer of `foldedTail`, and `leafWing` is the
- * Reed's and the Runner's.
+ * Reed's alone, since #2067 drew the Runner's two seed leaves as a `finPair`.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -5218,8 +5218,8 @@ export function backThorns(root, ridge, opts) {
  * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs), and the Lure and the
  * Thurible the last two (hulls/lure-pelagia.mjs, thurible-pelagia.mjs):
  * fifteen of the navy's twenty hulls read in the law's bands then, and
- * the Blight, the Weaver and the Reed since #2067; the measure still
- * names the Rootstock and the Runner. X-long in the kit's frame,
+ * the Blight, the Weaver, the Reed and the Runner since #2067; the
+ * measure still names the Rootstock. X-long in the kit's frame,
  * metres, yawing nothing: nothing here answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
  *
@@ -5615,15 +5615,18 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * (hulls/chorister-pelagia.mjs).
  *
  * WHAT TO RE-MEASURE after a change to this, to `leafFin` or to
- * `stalkedLeaf`: the mirror of all twelve hulls that draw a leaf, on
+ * `stalkedLeaf`: the mirror of all thirteen hulls that draw a leaf, on
  * `node tools/hull-models/plans.mjs` after a bake. The band's floor is
  * 0.85. As #2028 left them on 4 December 2026 the nearest to it is the
  * Light Scout at 0.881, 0.031 clear, then the Glider at 0.905, the
  * Spinner at 0.909, the Verger at 0.915, the Chorister at 0.922, the Lure
  * at 0.930, the Corvette at 0.939, the Drifter at 0.943, the Cruiser at
  * 0.955 and the Abyssal Submersible at 0.974. The Acolyte's pads are `padPair`'s and
- * read 0.966. The Blight is the eleventh and the Weaver the twelfth,
- * since #2067: 0.931 and 0.921 on 11 December 2026.
+ * read 0.966. The Blight is the eleventh, the Weaver the twelfth and the
+ * Runner the thirteenth, since #2067: 0.931, 0.921 and 0.911 on
+ * 11 December 2026. The Runner's map is 36 px across as built, and its reading
+ * moved by 0.02 to 0.04 for each hundredth of its pair's ratio between
+ * 0.92 and 0.96, up and down (hulls/runner.mjs).
  * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
  */
 export function finPair(root, mats, opts) {
