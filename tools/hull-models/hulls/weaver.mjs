@@ -157,8 +157,9 @@
  *   long, twelve sides, 5.72 m across and 4.58 tall at its root, which
  *   is what the stem measures where it ends. They meet under the forward
  *   ring's crest, because sixteen sides cannot meet twelve corner to
- *   corner: the tip's flats lie up to 0.1 m inside the stem's corners at
- *   that station, and the ring stands 0.27 m and more over both. Before
+ *   corner: at that station the tip's outline runs from 0.09 m inside
+ *   the stem's to 0.04 m outside it, and the ring stands 0.22 m and more
+ *   over both. Before
  *   #2067 the nose was a cone of five sides, 7 m long and 2.2 m across
  *   at its root, on the 2 m end of the thread.
  *
@@ -177,8 +178,8 @@
  * 22 parts, 2,920 triangles; by its vertices the model spans x ±35,
  * y −6.00..5.33 and z −6.88..8.48. The 15.4 m beam is the two vanes'
  * outer margins, the lip is 12.7 m across, and the 11.3 m of height is
- * the fluke under the cup against the tail mark on the lip's crest over
- * it (the export prints y to 5.7 and the intake's box reads 11.7, three's
+ * the tail knuckle under the cup against the tail mark on the lip's crest
+ * over it (the export prints y to 5.7 and the intake's box reads 11.7, three's
  * bounding box overstating the rotated sepals).
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m

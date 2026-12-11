@@ -41,8 +41,8 @@
  *
  * - **How thin a reed is.** 4.96 m across the forward node, 4.60 across the
  *   after one and 2.62 along the bare stem between them — 0.071 and 0.037
- *   of the length, a little over the Weaver's thread between its beads at
- *   the forward node, and under the Weaver's seed body, the Glider's stem
+ *   of the length. The forward node is a little over the Weaver's thread
+ *   between its beads, and under the Weaver's seed body, the Glider's stem
  *   and the Blight's pod. That is the block's
  *   "thinnest gun hull in the roster" measured, and it is measured on the
  *   stem: the 18.4 m of beam the intake reports is the two leaves, which
