@@ -466,7 +466,7 @@ the Blight's, and §3.2 says which one the model lights.
 - **Reed.** `stem` with a fine `nose`, `growthRings` at two nodes where the stem swells, one
   narrow leaf blade off each node swept aft — starboard at the forward node, port at the
   after, through `flank` — and a muscle-drive fluke, narrow and deep on `standingFluke` as
-  built and flat and forked on `driveFluke` since #2067 amended the block. New: the Corvette's two
+  first built (#787) and flat and forked on `driveFluke` since #2067 amended the block. New: the Corvette's two
   hardpoints grown into the stem below the nose as hollow lipped nodes, one a side, the
   seed torpedoes inside. No wing, bulbs, sac or bloom. Resting lamps: navigation marks; the
   node-to-node vein is under way only and clad; the lips flare only for a launch.

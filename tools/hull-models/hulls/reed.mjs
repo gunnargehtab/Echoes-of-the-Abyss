@@ -50,8 +50,8 @@
  * between the leaves read 44 %, two map pixels of beam from failing the
  * band's 40. The stem is as thin as it was. `plans.mjs` now reads the
  * Rootstock as the nearest plan, where it read a Knights hull; one body
- * waist, the pinch between the two leaves, at 49 % of the smaller bulge,
- * where it read 58; and a mirror of 0.33, which a stem hull is exempt
+ * waist, the pinch between the two leaves, 49 % deep, where it read 58;
+ * and a mirror of 0.33, which a stem hull is exempt
  * from by name.
  *
  * What the script decided that the block does not say:
@@ -66,8 +66,9 @@
  *   are membrane. The nodes stand 22 m apart at x 16 and −6, 0.23 and
  *   −0.09 of the length, which is what puts one leaf's root forward of
  *   amidships and the other's aft without either being at an end. The
- *   after leaf's foremost point is 0.1 m forward of the forward leaf's
- *   aftmost, so the plan pinches there, to 5.0 m on the map.
+ *   forward leaf ends at x −5.98, over the after node, where the after
+ *   leaf is still inside the node's skin, so the plan pinches over the
+ *   after ring, to 5.0 m on the map.
  * - **Two rings, at the nodes and nowhere else.** `stem_ring_0` and `_1`,
  *   the name the Glider's and the Weaver's stems carry, each a ridge on a
  *   0.5 m tube, 1.1 and 1.2 m along the keel, standing 0.34 and 0.29 m
@@ -160,13 +161,16 @@
  *   hull of the same length.
  *
  * The light, measured (`lightAudit`, printed on export): nav_bow 0.75 m²,
- * nav_tail 0.75 — 1.5 m² facing up on a 408 m² plan, nothing hidden. The
+ * nav_tail 0.75 — 1.5 m² facing up, nothing hidden, on a plan of 408 m²
+ * by glb.mjs `topDown`. The
  * bake at E(12) = 1.06 reads raw E 2.59 → calibrated 1.06 at a gain of
  * ×0.408: 26× above the ×1/64 floor docs/models-plan.md §3.2 warns the
  * quiet end about and 157× under the ×64 ceiling, with no lamp but the two
  * marks. Before #2067 the same bake read raw E 2.85 at ×0.372 on a 388 m²
- * plan: E is per pixel of plan, and the flat fluke shows 31 m² from above
- * where the one on edge showed 13.
+ * plan. E is per pixel of plan, and the flat fluke shows 31 m² from above
+ * where the one on edge showed 13, which is about half the fall: the
+ * bake's mask grew 4.9 %, from 6,571 to 6,890 px. The rest is the tail
+ * mark, which lights 15 map pixels at its new seat where it lit 16.
  * 16 parts, 2,058 triangles, six materials, bounds by the vertices x ±35,
  * y −2.2..2.3, z −8.4..10.0; the 18.4 m of beam is the two leaves and the
  * 4.5 m of height is the forward ring, with the vein over its crest.

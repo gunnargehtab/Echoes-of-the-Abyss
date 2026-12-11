@@ -2981,7 +2981,8 @@ export function sweptVein(root, mat, opts) {
  * The builder that cut the Weaver's and the Blight's vanes as plates
  * rooted along their length went with #2067: both hulls carry a
  * `finPair` now, and nothing called it. `driveFluke` is the Weaver's and
- * the Blight's, the Bower's and the Rootstock's too, and the Harvester's
+ * the Blight's, the Bower's, the Rootstock's and since #2067 the Reed's
+ * too, and the Harvester's
  * dredge fan and its paddle are each one, a plan outline under another
  * name.
  * ------------------------------------------------------------------------ */
@@ -5217,8 +5218,8 @@ export function backThorns(root, ridge, opts) {
  * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs), and the Lure and the
  * Thurible the last two (hulls/lure-pelagia.mjs, thurible-pelagia.mjs):
  * fifteen of the navy's twenty hulls read in the law's bands then, and
- * the Blight and the Weaver since #2067 gave each a pair; the measure
- * still names the Reed, the Rootstock and the Runner. X-long in the kit's frame,
+ * the Blight, the Weaver and the Reed since #2067; the measure still
+ * names the Rootstock and the Runner. X-long in the kit's frame,
  * metres, yawing nothing: nothing here answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
  *

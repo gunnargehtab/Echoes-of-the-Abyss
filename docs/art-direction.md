@@ -2986,7 +2986,8 @@ bare, and the lamps are never tagged. `reed-pelagia.glb` goes from **122,148 to 
 (zlib's default gzip 37,407 to 42,633) with its 16 parts, 2,046 triangles and outline unchanged,
 so the sprite rebake changes the albedo alone (`reed-albedo.png`, 3,623 to 8,815 bytes), the
 height and emissive maps byte for byte what they were and the glow on its gate-3 target of 1.06.
-Those are the figures #1110 landed. Since #2067 laid the Reed's fluke flat, its 16 parts lay
+Those are the figures #1110 landed; before #2067 the file had already come to 127,580 bytes and
+260 split vertices. Since #2067 laid the Reed's fluke flat, its 16 parts lay
 **1,141** faces flat and **917** unrolled (1,578 on the one-strake band, none on two or four, 480
 on eight) and split **261** vertices, in 2,058 triangles and 127,348 bytes; the 90 faces on the
 two-strake band were the fluke's while it stood on edge.
