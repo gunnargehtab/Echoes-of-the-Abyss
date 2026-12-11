@@ -195,9 +195,9 @@
  *   2 px at the chart's floor, and the longer bar is the one the plan is
  *   told by. The fore bar is 4.0 m across too, where the sketch drew 2.4.
  *   It was first built at the sketch's ratio to the after bar, 0.8, which
- *   is 3.2 m, and at the chart's floor that inked one pixel at two of the
- *   eight grid offsets; it is the part that tells this hull from a Light
- *   Scout, and the owner's answer of 10 December 2026 (#2031) made it
+ *   is 3.2 m, and at the chart's floor that was one column thick at two
+ *   of the eight grid offsets; it is the part that tells this hull from a
+ *   Light Scout, and the owner's answer of 10 December 2026 (#2031) made it
  *   4.0 m. Its depth stays 1.0 m, under the after bar's 1.2 m: the blade
  *   it crosses is 1.5 m deep there, where the after bar's is 2.1 m, and at
  *   1.0 m the blade's ridge keeps its 0.27 m over the bar's. So the two

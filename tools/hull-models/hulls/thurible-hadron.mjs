@@ -171,8 +171,9 @@
  * shoulder and 17.5° ahead of it, and a tail flank 26.8°. Nothing else is
  * lit: not the cells, the gun, the spine or the telson, nothing on the
  * centreline, and nothing abaft x = −35. The light audit (`exportGlb`)
- * reads twelve lit parts and 16.4 m² facing up, on a plan of 1,946 m², and
- * prints no warning: none hidden, none floating. `node
+ * reads twelve lit parts and 16.4 m² facing up, and prints no warning:
+ * none hidden, none floating. The plan is 1,946 m², the baked albedo's
+ * area at alpha half or more, at 4 px/m. `node
  * tools/hull-maps/build.mjs thurible-hadron` on 10 December 2026: raw E
  * 8.96, calibrated 1.40 against a target of 1.41, gain ×0.159. The plan
  * this replaces carried sixteen marks, 20.5 m² by the same audit on a
