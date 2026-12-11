@@ -124,8 +124,8 @@
  *   length.
  *
  * The light, measured (`lightAudit`, printed on export): nav_bow 0.75 m²,
- * nav_tail 0.75 — 1.5 m² facing up on a 390 m² plan, nothing hidden, which
- * is the Weaver's own lit area on a smaller plan. The bake at
+ * nav_tail 0.75 — 1.5 m² facing up on a 390 m² plan, nothing hidden. The
+ * bake at
  * E(12) = 1.06 reads raw E 2.84 → calibrated 1.06 at a gain of ×0.373: 24×
  * above the ×1/64 floor docs/models-plan.md §3.2 warns the quiet end about
  * and 172× under the ×64 ceiling, with no lamp but the two marks — the
