@@ -607,12 +607,12 @@ model of record by the owner's decision on #840.
   navigation marks, one on the crown behind the tip and one on the fluke. The
   node-to-node vein lights only under way, so it is clad in `bio_vein_unlit`. The lips'
   flare is the launch's +35 and carries no lamp.
-- **Runner.** `podBody` closed at the bow, one `growthRings` ring at the leaf node, and two
-  `leafWing` blades named `seed_leaf` off that one node, opposite and unequal, with no ring
-  and no vein. Also one `seedNodes` node under the chin to starboard, a `standingFluke`
-  astern, and `navMarks`. No new builder. It is built in the water with its leaves spread,
-  the only state in which it is drawn. Resting lamp: one mark on the crown. The lip's
-  flare is the firing transient and carries no lamp.
+- **Runner.** `podBody` closed at the bow, one `growthRings` ring at the leaf node, and one
+  `finPair` of leaves named `seed_leaf` off that one node, on stalks and swept aft, opposite
+  and unequal, with no ring, rib or vein. Also one `seedNodes` node under the chin to
+  starboard, a `standingFluke` astern, and `navMarks`. No new builder. It is built in the
+  water with its leaves spread, the only state in which it is drawn. Resting lamp: one mark
+  on the crown. The lip's flare is the firing transient and carries no lamp.
 - **Succentor.** `tergites` in three calls through `first`. The tail is two plates with the
   Dredge's `ridge` and a `spines` spine each. The deck is five lipless plates on a 13.5 m
   pitch, 0.3 as tall as they are wide and 25 m long each, so each join is a waist in the rim
