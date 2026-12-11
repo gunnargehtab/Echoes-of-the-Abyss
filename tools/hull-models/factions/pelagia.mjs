@@ -2981,7 +2981,8 @@ export function sweptVein(root, mat, opts) {
  * The builder that cut the Weaver's and the Blight's vanes as plates
  * rooted along their length went with #2067: both hulls carry a
  * `finPair` now, and nothing called it. `driveFluke` is the Weaver's and
- * the Blight's, the Bower's and the Rootstock's too, and the Harvester's
+ * the Blight's, the Bower's, the Rootstock's and since #2067 the Reed's
+ * too, and the Harvester's
  * dredge fan and its paddle are each one, a plan outline under another
  * name.
  * ------------------------------------------------------------------------ */
@@ -3653,14 +3654,16 @@ export function seedingArm(root, { ridge, chitin, sac, membrane }, opts) {
 
 /* --------------------------------------------------------------------------
  * The line hulls, and the anchor (#787, off #540 Phase 4): the Reed's two
- * hardpoints and its standing drive, and the Bower's nursery.
+ * hardpoints, the drive on edge written for it, and the Bower's nursery.
  *
  * Built to their blocks, as the siege hulls' builders above were: nothing
  * here answers to a binary in docs/concept-art/models/. X-long in the kit's
  * frame, yawing nothing. Every one composes a side at a time — a node, a
  * row of nubs, a blade is on the flank its `z` names and is placed there by
  * itself, never through `bothSides` (docs/models-plan.md §3.6).
- * hulls/reed.mjs and hulls/bower.mjs are the consumers.
+ * hulls/reed.mjs and hulls/bower.mjs are the consumers, and of
+ * `standingFluke` hulls/runner.mjs and hulls/corvette-pelagia.mjs: the
+ * Reed's own fluke lies flat on `driveFluke` since #2067.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -3747,18 +3750,21 @@ export function seedNodes(root, { chitin, ridge, seed: seedMat }, opts) {
 
 /**
  * The muscle-drive fluke stood on edge — "a narrow deep muscle-drive fluke
- * astern": `driveFluke`'s membrane paddle turned a quarter about the keel,
- * so its span is in height and its thickness across the beam. `outline` is
- * `[x, y]` in metres, the blade's own plan in elevation; `t` between its
- * faces, `bevel` as `plan` takes it, and the whole laid at `z` — the keel
- * line unless a hull wants it off.
+ * on edge astern", the Runner's block: `driveFluke`'s membrane paddle
+ * turned a quarter about the keel, so its span is in height and its
+ * thickness across the beam. `outline` is `[x, y]` in metres, the blade's
+ * own plan in elevation; `t` between its faces, `bevel` as `plan` takes
+ * it, and the whole laid at `z` — the keel line unless a hull wants it off.
  *
  * Its own builder because the two flukes are two different drives and the
- * plan is where the difference reads: every Commune tail until now lies
- * flat and is broad — the Drifter's, the Weaver's, the Blight's, the
- * Bower's — and a hull that is 0.07 of its length across cannot carry a
- * broad one and stay a reed. On edge the same muscle is deep instead, and
- * the track keeps a thin stern where the flat flukes give a wide one.
+ * plan is where the difference reads: a flat fluke is broad from above —
+ * the Drifter's, the Weaver's, the Blight's, the Bower's — and on edge the
+ * same muscle is deep instead, so the track keeps a thin stern where the
+ * flat flukes give a wide one. Written for the Reed, whose block read "a
+ * narrow deep muscle-drive fluke astern" until #2067 laid its fluke flat
+ * and forked so that its plan reads as the Commune's (docs/factions.md
+ * "Silhouette law"); the Runner's fluke and the Commune Corvette's dorsal
+ * blade are what stand on it now.
  * kit.mjs `plan`'s bevel stands the paddle proud of the outline all round,
  * so a caller that wants the file metre-true draws its aftmost edge to the
  * design stern less the bevel, and draws it as two points at one x: the
@@ -5212,8 +5218,8 @@ export function backThorns(root, ridge, opts) {
  * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs), and the Lure and the
  * Thurible the last two (hulls/lure-pelagia.mjs, thurible-pelagia.mjs):
  * fifteen of the navy's twenty hulls read in the law's bands then, and
- * the Blight and the Weaver since #2067 gave each a pair; the measure
- * still names the Reed, the Rootstock and the Runner. X-long in the kit's frame,
+ * the Blight, the Weaver and the Reed since #2067; the measure still
+ * names the Rootstock and the Runner. X-long in the kit's frame,
  * metres, yawing nothing: nothing here answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
  *
@@ -6060,7 +6066,7 @@ export function flukeOutline(opts) {
 
 /**
  * The tail, lying flat — a swimming thing's fluke where `standingFluke`
- * is a reed's: one membrane plate spanning the keel on `flukeOutline`,
+ * is a blade on edge: one membrane plate spanning the keel on `flukeOutline`,
  * `t` between its faces and bevelled `bevel`, centred at `y`. One plate,
  * since a drive is one muscle (`driveFluke`). `span` and `stock` are the
  * part as cut, and it ends on the `tip` or the `cleft` a caller names,
