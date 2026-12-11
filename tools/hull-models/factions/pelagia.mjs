@@ -5218,8 +5218,8 @@ export function backThorns(root, ridge, opts) {
  * (hulls/chorister-pelagia.mjs, acolyte-pelagia.mjs), and the Lure and the
  * Thurible the last two (hulls/lure-pelagia.mjs, thurible-pelagia.mjs):
  * fifteen of the navy's twenty hulls read in the law's bands then, and
- * the Blight, the Weaver, the Reed and the Runner since #2067; the
- * measure still names the Rootstock. X-long in the kit's frame,
+ * the Blight, the Weaver, the Reed, the Runner and the Rootstock since
+ * #2067, which is all twenty. X-long in the kit's frame,
  * metres, yawing nothing: nothing here answers to a binary. Three things the measure asks of a part built here,
  * which a number passed in can break with nothing looking wrong:
  *
