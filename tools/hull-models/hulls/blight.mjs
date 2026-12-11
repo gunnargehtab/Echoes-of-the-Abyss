@@ -327,39 +327,32 @@ pelagia.bladder(
   }
 );
 
-// Leaf trim vanes forward, one a side and not a pair: the starboard the larger.
-pelagia.trimVanes(root, membrane, {
-  vanes: [
-    {
-      side: 's',
-      root: [17, -1.7, 4.5],
-      corners: [
-        [1.9, 0],
-        [2.5, 1.0],
-        [1.9, 2.1],
-        [0.3, 2.6],
-        [-1.3, 2.3],
-        [-2.3, 1.2],
-        [-2.4, 0],
-      ],
-      roll: 0.5,
-    },
-    {
-      side: 'p',
-      root: [16, -1.6, -5.0],
-      corners: [
-        [1.5, 0],
-        [2.0, 0.85],
-        [1.5, 1.75],
-        [0.2, 2.2],
-        [-1.1, 1.95],
-        [-1.8, 0.95],
-        [-1.9, 0],
-      ],
-      roll: 0.6,
-    },
-  ],
-});
+// "Leaf trim vanes forward": one pair of leaves at one station, each on a
+// narrow stalk and trailing aft, starboard the larger (the header's accent).
+const VANE = { x: 18, y: -1, in: 1.2, t: 0.3, bevel: 0.12, ratio: 0.74 };
+/** How far under the pod's skin a point lies, taken off its flats: never over. */
+const underSkin = (x, y, z) => rAt(x) * FLAT - Math.hypot(y / SQUASH, z);
+pelagia.finPair(
+  root,
+  { membrane, ridge },
+  {
+    name: 'trim_vane',
+    larger: 's',
+    ratio: VANE.ratio,
+    root: [VANE.x, VANE.y, rAt(VANE.x) - VANE.in],
+    tip: [10.8, 10.9],
+    width: 3.6,
+    at: 0.45,
+    sweep: 0.3,
+    stalk: { width: 1.3, length: 0.16 },
+    t: VANE.t,
+    bevel: VANE.bevel,
+    dip: 0.1,
+    midrib: { r: 0.16 },
+    rooted: { inside: underSkin, by: 0.2 },
+    cut,
+  }
+);
 
 // The muscle-drive fluke, one paddle off the peduncle, its port lobe the shorter.
 const BEVEL = 0.2;

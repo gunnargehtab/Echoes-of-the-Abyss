@@ -5442,6 +5442,14 @@ export function stalkedLeaf(opts) {
  * partner carry their rings at the same stations (`finPair` says which
  * hull's mirror to re-measure after a change here).
  *
+ * `rooted` is `{ inside, by }`, the host asked whether the fin is mounted:
+ * `inside(x, y, z)` is how far under the host's skin a point of the hull's
+ * frame lies, in metres, negative outside it, and the plate's two root
+ * corners, every vertex of them as built, fitted and dipped, must lie `by`
+ * or more inside (0.1 m unless given) or the fin is refused. A header that
+ * says a fin roots in its body is a measurement a reviewer takes, and a
+ * root station moved an inch along a tapering body is how it goes false.
+ *
  * `<name>`, then `<name>_rib`, `<name>_ring_<i>` and `<name>_vein`.
  */
 export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
@@ -5461,6 +5469,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
     rings = [],
     segments = 12,
     drawn,
+    rooted,
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
@@ -5489,6 +5498,28 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
   const fit = leaf.tip[along ? 0 : 1] / far;
   blade.scale(fit, 1, fit);
   const rot = [sgn * dip, 0, 0];
+  if (rooted) {
+    // The root corners are the outline's first point and its last. A bevel
+    // stands a corner's vertices up to its miter off the point, so every
+    // vertex within two bevels of either is one of them.
+    const { inside, by = 0.1 } = rooted;
+    const ends = [leaf.outline[0], leaf.outline[leaf.outline.length - 1]];
+    const at = blade.getAttribute('position');
+    const turn = new THREE.Euler(...rot);
+    const v = new THREE.Vector3();
+    let [least, found] = [Infinity, 0];
+    for (let i = 0; i < at.count; i++) {
+      v.fromBufferAttribute(at, i);
+      const near = ([ex, ez]) => Math.hypot(v.x - ex * fit, v.z - ez * fit) <= 2 * bevel + 1e-6;
+      if (!ends.some(near)) continue;
+      v.applyEuler(turn);
+      least = Math.min(least, inside(x0 + v.x, y0 + v.y, z0 + v.z));
+      found++;
+    }
+    if (!found) throw new Error(`${name}: no root corner found to ask the host about`);
+    if (!(least >= by))
+      throw new Error(`${name}: a root corner is ${least.toFixed(2)} m inside its host, under ${by}`);
+  }
   add(root, name, blade, membrane, [x0, y0, z0], rot);
   if (midrib) {
     const { r = 0.25, to = 0.86, sink = 0.08, steps = 10 } = midrib;
