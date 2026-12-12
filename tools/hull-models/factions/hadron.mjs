@@ -502,8 +502,8 @@ export function bladeBody(root, mat, { bow, stern, maxR, facets, profile = null,
  * `ridge` is the ridge's finish where it is not the hull's alloy. On a
  * hull whose blade is pale alloy the ridge is shadow indigo, the accent
  * that reads against the body in value (docs/factions.md, the Knights'
- * value rule; #2033): the Clarion's family and the two decked hulls hand
- * it over. Left unset the ridge is `alloy`, as the Responsory's is.
+ * value rule; #2033): every hull that calls this hands it over. Left unset
+ * the ridge is `alloy`, as every one was until then.
  */
 export function spine(root, { alloy, ridge = alloy, crystal, seam }, opts) {
   const { from, to, y, thread = false, profile = null, flat, inlay = null } = opts;
@@ -701,10 +701,8 @@ export function canards(root, alloy, { from, to, inner, outer, t = 0.7 }) {
  * read the same way (the Chorister's 0.66 m fin on a 1.0 m spine; the
  * Responsory's runs 4.5 m past its box spine, the one stretch of fin an
  * albedo shows). Since #2033 the ridge under it is shadow indigo on every
- * such hull but the Responsory, and on the Chorister's spar, so the fin
- * shows on it as a pale line in the albedo map too. On the Responsory it
- * still reads only in relief, which is that hull's finish and not a
- * finding.
+ * such hull, and on the Chorister's spar, so the fin shows on it as a pale
+ * line in the albedo map too.
  */
 export function finAndKeel(root, alloy, { fin, keel = null, t = 0.6 }) {
   if (fin.outline) {
@@ -827,12 +825,16 @@ export function resonatorRing(root, { shadow, alloy, crystal }, { x, y, z, r, ca
   });
 }
 
-/** Tight ceramic panel seams — "the Order builds nothing bare". */
-export function panelSeams(root, alloy, { from, to, count, halfBeam }) {
+/**
+ * Tight ceramic panel seams — "the Order builds nothing bare". `mat` is the
+ * finish the body under them is not: shadow indigo on the Responsory's
+ * alloy blade since #2033, alloy on an indigo one until then.
+ */
+export function panelSeams(root, mat, { from, to, count, halfBeam }) {
   bothSides((side, sgn) => {
     for (let i = 0; i < count; i++) {
       const t = i / (count - 1);
-      add(root, `panel_seam_${side}${i}`, box(0.3, 2.2, 0.3), alloy, [
+      add(root, `panel_seam_${side}${i}`, box(0.3, 2.2, 0.3), mat, [
         from + (to - from) * t,
         0,
         sgn * halfBeam * (1 - t * 0.35),

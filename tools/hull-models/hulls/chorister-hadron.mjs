@@ -77,8 +77,11 @@
  * Knights' value rule). The approved export had the two the other way
  * round, indigo outer segments under an alloy spine: `segment_0` and
  * `segment_2` are pale alloy and `spine` shadow indigo, the swap the owner
- * picked on the Clarion. That is the one finish decision in a file that is
- * otherwise a port. No part moved and no lamp changed;
+ * picked on the Clarion. The block's "paler dome" is then said the other
+ * way round, by the owner's second call: the crystal middle segment is the
+ * dome, set off darker against pale segments, since nothing on an Order
+ * hull is paler than its alloy (the note under the block). Those are the
+ * finish decisions in a file that is otherwise a port. No part moved and no lamp changed;
  * `diff.mjs chorister-hadron` lists those three finishes and nothing else.
  */
 import { THREE, add, box, bothSides, metreTrue, exportGlb } from '../kit.mjs';

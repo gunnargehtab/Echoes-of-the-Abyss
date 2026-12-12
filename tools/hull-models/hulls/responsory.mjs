@@ -158,6 +158,17 @@
  * tagged plate: a lamp is never tagged, so nothing samples the UVs that
  * moved. The counts and the raw bytes above are unchanged, and zlib's
  * gzip goes from 15,676 to 15,477.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade was shadow indigo under an
+ * alloy ridge and eight alloy panel seams: `blade_hull` is pale alloy, and
+ * `blade_spine` and the eight `panel_seam` strips shadow indigo, the swap
+ * the owner picked on the Clarion carried to the seams that crossed the
+ * blade. The alloy emitter barrel lies on an indigo ridge now and reads
+ * against it. No part moved, no lamp changed and the trim layout's counts
+ * are what they were; `diff.mjs responsory-hadron` lists those ten finishes
+ * and nothing else.
  */
 import { THREE, bothSides, add, box, seat, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -176,10 +187,10 @@ const root = new THREE.Group();
 root.name = 'hadron_responsory';
 
 // The body: a spar 9 m in section on 95 m, not a slab. The Clarion's rule.
-hadron.bladeBody(root, shadow, { bow: 30, stern: STERN, maxR: 4.6 });
+hadron.bladeBody(root, alloy, { bow: 30, stern: STERN, maxR: 4.6 });
 // The spine and its inlay, and no thread: the block lights one under way, and
 // a lamp dark at rest is a lamp this pipeline never shows (the header).
-hadron.spine(root, { alloy, crystal, seam }, { from: -34, to: 28, y: 4.4 });
+hadron.spine(root, { ridge: shadow, crystal, seam }, { from: -34, to: 28, y: 4.4 });
 
 // The bow array, and the hull's whole resting light budget with it. The
 // crystal's tip is at 47.3; the core's leads it by 0.2 m, onto the bow at
@@ -212,7 +223,7 @@ hadron.finAndKeel(root, alloy, {
 });
 // The drive, and its mark on the prism's top flat (the header).
 hadron.drive(root, { shadow, crystal, node }, { x: -43.6, r: 2.3, mark: { on: 'drive_prism' } });
-hadron.panelSeams(root, alloy, { from: -26, to: 22, count: 4, halfBeam: 4.2 });
+hadron.panelSeams(root, shadow, { from: -26, to: 22, count: 4, halfBeam: 4.2 });
 
 // Two navigation marks abaft the rings — with the drive's stern mark, the
 // only light that is not forward — each on the hull's shoulder facet,

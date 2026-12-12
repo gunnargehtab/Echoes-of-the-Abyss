@@ -1288,7 +1288,10 @@ its own two points, and the limbs as one pair of fins abaft the bladder. #2029 r
 Consortium's to its own: one pressure hull, the three segments as two sheaths of older plate
 with the bare hull showing between them, the rostrum a ram, the telson its stern planes, and
 the limbs as one jack-leg stowed on each stub wing, 4.05 m clear of the two frames that pass
-it. The Knights' Chorister keeps the plan it was given.
+it. The Knights' Chorister keeps the plan it was given. In value its dome is said the other
+way round since #2033: the outer segments are pale alloy, the lightest value an Order plan
+carries ([factions.md](factions.md), the Knights' value rule), so the crystal middle segment
+is the dome and reads darker than they do, not paler.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone

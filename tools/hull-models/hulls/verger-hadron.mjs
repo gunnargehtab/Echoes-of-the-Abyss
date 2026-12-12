@@ -154,10 +154,12 @@
  * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
  * in the plan", and shadow indigo an accent on it (docs/factions.md, the
  * Knights' value rule). Until then the blade was shadow indigo under
- * an alloy ridge and alloy ribs. `blade_hull` is pale alloy, and what lay
- * on it in alloy to read against it took the indigo: `blade_spine` and the
- * three `pressure_rib` hoops, the swap the owner picked on the Clarion.
- * The duct stays indigo and the collars alloy. No part moved and no lamp
+ * an alloy ridge and alloy ribs. `blade_hull` is pale alloy and
+ * `blade_spine` shadow indigo, the swap the owner picked on the Clarion.
+ * The three `pressure_rib` hoops took the indigo with the ridge, which is
+ * this script's reading of that pick and not the owner's own: alloy hoops
+ * on an alloy blade would read in relief only, and the bays are to "read
+ * as held between frames" from above. The duct stays indigo and the collars alloy. No part moved and no lamp
  * changed; `diff.mjs verger-hadron` lists those five finishes and nothing
  * else.
  */

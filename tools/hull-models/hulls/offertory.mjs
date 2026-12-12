@@ -33,7 +33,7 @@
  *   the water is drawn as its own, so a Versicle modelled here would be
  *   drawn twice whenever the flight is out. What the
  *   cradle carries is the craft's outline instead — a dark dagger-shaped
- *   void in a pale frame — which from straight above is the one thing on
+ *   void in the pale deck — which from straight above is the one thing on
  *   the hull that says what it launches. The floor is darker than the deck
  *   and the craft both, so an empty cradle reads as empty by value and not
  *   as a craft sitting in it (Block 2b, rule 2).
@@ -90,8 +90,8 @@
  * the idle 18 (models-plan.md §3.3) — reads raw E 4.28 at the shipped
  * 4 px/m and dims by ×0.186 onto it (3.61 and ×0.223 at intake's 2 px/m),
  * with room either way. At 1 px/m, the squint the carriers are judged at,
- * the deck is 45 px of the 120 and each cradle a dark dart 24 px long in a
- * pale frame. 21 parts, 1,076 triangles, bounds x ±60, y −5.1..5.3, z ±22.
+ * the deck is 45 px of the 120 and each cradle a dark dart 24 px long in
+ * the pale deck. 21 parts, 1,076 triangles, bounds x ±60, y −5.1..5.3, z ±22.
  *
  * PANELS (#919). The median unlit part from above read 7.22 m on a side
  * over sixteen, a cradle coaming, against the hulls' band of 2–6

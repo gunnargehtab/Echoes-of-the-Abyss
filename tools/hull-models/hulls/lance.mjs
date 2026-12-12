@@ -101,7 +101,7 @@
  * - **The torpedo is alloy and finned.** The block says "the one torpedo"
  *   and no more. It is cut in the hull's `pale_alloy` rather than the
  *   turrets' dark steel so that from above the spike is the bright thing
- *   the guard and spine are, in a dark rail — "the weapon is the point of
+ *   the guard and blade are, in a dark rail — "the weapon is the point of
  *   the ship" — and it carries a cross of tail fins because a capsule with
  *   no fins is the turrets' ammo pod, and this one has to read as a weapon
  *   lying in a rail and not a tank strapped to a bow.
