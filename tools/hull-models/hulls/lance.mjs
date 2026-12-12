@@ -177,7 +177,7 @@ root.name = 'hadron_lance';
 // fullest at x 0 under the guard, keeping its section to the stern where
 // the transom closes it and drawn in fast ahead of the guard so the nose
 // closes inside the torpedo's tail (the header).
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-47, 2.4],
     [-40, 2.9],
@@ -194,14 +194,14 @@ hadron.bladeBody(root, shadow, {
 });
 // The flat transom: the section at the last station, r 2.4 → 0.93 by 2.55,
 // with a hand's breadth over, its face the stern at −47.5.
-hadron.transom(root, shadow, { x: STERN, t: 0.8, halfHeight: 1.0, halfBeam: 2.7 });
+hadron.transom(root, alloy, { x: STERN, t: 0.8, halfHeight: 1.0, halfBeam: 2.7 });
 
 // The spine and its inlay, from inside the drive's base forward to where
 // the crown falls away ahead of the guard; the inlay is crystal clad and
 // unlit, as the Clarion's is.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-46, 0.3],

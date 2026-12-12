@@ -499,17 +499,17 @@ export function bladeBody(root, mat, { bow, stern, maxR, facets, profile = null,
  * a hull whose spine is interrupted — the Antiphon's landing deck cuts its
  * back in two, and the after ridge cannot be a second `blade_spine`.
  */
-export function spine(root, { alloy, crystal, seam }, opts) {
+export function spine(root, { alloy, ridge = alloy, crystal, seam }, opts) {
   const { from, to, y, thread = false, profile = null, flat, inlay = null } = opts;
   const { name = 'blade_spine' } = opts;
   if (profile) {
-    spar(root, name, alloy, { profile, y, flat });
+    spar(root, name, ridge, { profile, y, flat });
     if (inlay) spineInlay(root, crystal, inlay);
     return;
   }
   const L = to - from;
   const c = (from + to) / 2;
-  add(root, 'blade_spine', box(L, 1.6, 2.4), alloy, [c, y, 0]);
+  add(root, 'blade_spine', box(L, 1.6, 2.4), ridge, [c, y, 0]);
   add(root, 'spine_inlay', box(L * 0.94, 0.5, 0.9), crystal, [c, y + 0.9, 0]);
   if (thread)
     add(root, 'spine_thread', box(L * 0.7, 0.25, 0.35), seam, [c - L * 0.05, y + 1.22, 0]);
@@ -862,23 +862,27 @@ function wellPlate(outline, holes, t) {
  * over the blade's crown so the crown vanishes under it; each of `bays` is a
  * rectangle `[length, width]` about `[x, z]` cut clean through the plate,
  * with a `floor` plate of its own `t` under the hole at `floor.y`, so the
- * bay is a well `y - floor.y` deep. The deck is the navy's shadow indigo and
- * the floors its pale alloy, because a well has to read at sprite scale by
- * value (Block 2b rule 2) and a lit pad is a state the resting bake never
- * shows (models-plan.md §3.2). A bay named `p` or `s` is placed on that side
- * by its own `z`, and its floor is drawn in `bothSides` order like every
- * other Order pair: starboard first.
+ * bay is a well `y - floor.y` deep. The deck is `deck` and the floors
+ * `floor`, two finishes a step apart, because a well has to read at sprite
+ * scale by value (Block 2b rule 2) and a lit pad is a state the resting bake
+ * never shows (models-plan.md §3.2). The Antiphon hands over pale alloy for
+ * the deck and shadow indigo for the floors: a deck is body, and "pale
+ * alloy is the body" (docs/factions.md, the Knights' value rule; #2033).
+ * Until then the two were the other way round, a shadow deck over pale
+ * floors. A bay named `p` or `s` is placed on that side by its own `z`, and
+ * its floor is drawn in `bothSides` order like every other Order pair:
+ * starboard first.
  */
-export function landingDeck(root, { shadow, alloy }, { outline, y, t, bays, floor }) {
+export function landingDeck(root, { deck, floor: floorMat }, { outline, y, t, bays, floor }) {
   const rect = ({ x, z, size: [l, w] }) => [
     [x + l / 2, z - w / 2],
     [x + l / 2, z + w / 2],
     [x - l / 2, z + w / 2],
     [x - l / 2, z - w / 2],
   ];
-  add(root, 'landing_deck', wellPlate(outline, bays.map(rect), t), shadow, [0, y - t / 2, 0]);
+  add(root, 'landing_deck', wellPlate(outline, bays.map(rect), t), deck, [0, y - t / 2, 0]);
   for (const bay of bays)
-    add(root, `bay_floor_${bay.name}`, plan(rect(bay), floor.t), alloy, [0, floor.y, 0]);
+    add(root, `bay_floor_${bay.name}`, plan(rect(bay), floor.t), floorMat, [0, floor.y, 0]);
 }
 
 /**
@@ -2604,7 +2608,8 @@ function growPlan(outline, d, mitre = 2) {
  * is the shape of the thing it holds.
  *
  * `outline` is the deck's whole plan, `[x, z]`, `t` thick with its top at
- * `y`, in the navy's shadow indigo. `plan` is the craft's starboard
+ * `y`, in `deck` — pale alloy since #2033, a deck being body (docs/factions.md,
+ * the Knights' value rule), and shadow indigo until then. `plan` is the craft's starboard
  * half-outline (`VERSICLE_PLAN`), and each cradle is that plan mirrored,
  * grown by `clearance` and set at `cradle.x`, `±cradle.z`, bow forward — a
  * well cut through the deck to a `floor` plate `floor.t` thick whose top is
@@ -2612,9 +2617,9 @@ function growPlan(outline, d, mitre = 2) {
  * because an empty well has to read as empty by value from straight above
  * (Block 2b, rule 2): a floor the value of the craft would draw a craft on
  * the deck whenever the flight is out. Round each well a coaming `rim.width`
- * wide and `rim.t` tall stands on the deck in pale alloy — the cradle's
- * frame, the craft's outline drawn in the one value on the hull that reads
- * at a pixel a metre.
+ * wide and `rim.t` tall stands on the deck in `rim` — the cradle's frame.
+ * On the Offertory it is pale alloy on a pale-alloy deck, so it reads in
+ * relief and the floor alone draws the craft's outline in value.
  *
  * `sill` is the launch sill ahead of each cradle: a strip `sill.width` wide
  * hugging the deck's edge from `sill.a` to `sill.b` (the starboard one,
@@ -2626,21 +2631,21 @@ function growPlan(outline, d, mitre = 2) {
  *
  * The deck, then each side starboard first: floor, coaming, sill.
  */
-export function cradleDeck(root, { shadow, alloy, floor: floorMat, seam }, opts) {
+export function cradleDeck(root, { deck, rim: rimMat, floor: floorMat, seam }, opts) {
   const { outline, y, t, plan: half, cradle, clearance, depth, floor, rim, sill } = opts;
   const craft = mirrorPlan(half);
   const at = (pts, sgn) => pts.map(([x, z]) => [cradle.x + x, sgn * cradle.z + z]);
   const well = growPlan(craft, clearance);
   const coaming = growPlan(craft, clearance + rim.width);
   const wells = { s: at(well, 1), p: at(well, -1) };
-  add(root, 'flight_deck', wellPlate(outline, [wells.s, wells.p], t), shadow, [0, y - t / 2, 0]);
+  add(root, 'flight_deck', wellPlate(outline, [wells.s, wells.p], t), deck, [0, y - t / 2, 0]);
   const toward = [cradle.x, cradle.z];
   const sillOutline = strip(sill.a, sill.b, sill.width, toward);
   bothSides((side, sgn) => {
     const floorY = y - depth - floor.t / 2;
     add(root, `cradle_floor_${side}`, plan(wells[side], floor.t), floorMat, [0, floorY, 0]);
     const frame = wellPlate(at(coaming, sgn), [wells[side]], rim.t);
-    add(root, `cradle_rim_${side}`, frame, alloy, [0, y + rim.t / 2, 0]);
+    add(root, `cradle_rim_${side}`, frame, rimMat, [0, y + rim.t / 2, 0]);
     plane(root, `launch_sill_${side}`, seam, { outline: sillOutline, t: sill.t, y }, sgn);
   });
 }

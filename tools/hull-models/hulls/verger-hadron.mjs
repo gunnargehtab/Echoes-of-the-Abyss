@@ -201,7 +201,7 @@ const radius = (x) => {
 /** The crown's height at `x`: the blade's top flat under the press; the belly is its mirror. */
 const crown = (x) => radius(x) * FLAT * HOLD[0];
 
-hadron.bladeBody(root, shadow, { profile: BODY, facets: 4, flat: HOLD });
+hadron.bladeBody(root, alloy, { profile: BODY, facets: 4, flat: HOLD });
 
 // The spine and its inlay along the crown, each a four-facet ridge sheared
 // to the crown's own rise and fall (a station's third number): the spine's
@@ -212,7 +212,7 @@ const SPINE_X = [-40, -32, -20, -4, 12, 24, 34];
 const spineAxis = (x) => crown(x) - 0.2;
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-41, 0.3, spineAxis(-41)],
@@ -261,7 +261,7 @@ hadron.listeningDome(
 );
 
 // Three pressure ribs hugging the blade (the header).
-hadron.pressureRibs(root, alloy, {
+hadron.pressureRibs(root, shadow, {
   stations: [-6, 9, 23].map((x) => [x, radius(x)]),
   tube: 0.35,
   lift: 0.1,

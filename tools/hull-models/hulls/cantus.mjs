@@ -77,7 +77,7 @@ root.scale.setScalar(L / DRAWN);
 
 // The body: 80 m of spar, symmetric about the node, 12.7 m in beam and 4.4 m
 // in section — a shade wider than the Clarion's blade, for the node it carries.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-40, 0.2],
     [-34, 2.4],
@@ -94,7 +94,7 @@ hadron.bladeBody(root, shadow, {
 // No inlay: the back of this hull belongs to the node.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-36, 0.2],

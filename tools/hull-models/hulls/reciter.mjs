@@ -85,7 +85,7 @@ root.scale.setScalar(L / DRAWN);
 
 // The body: 80 m of spar carrying 26 m of lance, the Clarion's section to the
 // centimetre — this hull is longer, not fatter.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-50, 0.2],
     [-42, 2.2],
@@ -101,7 +101,7 @@ hadron.bladeBody(root, shadow, {
 // The spine alone; its inlay follows the lance, as it does in the file.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-44, 0.2],

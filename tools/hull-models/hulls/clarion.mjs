@@ -100,7 +100,7 @@ root.scale.setScalar(L / DRAWN);
 
 // The body: 75 m of spar from x −45 to 30, 11.9 m in beam and 4.4 m in
 // section, widest at x −16 — a blade laid flat, and the beam is still wing.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-45, 0.2],
     [-38, 2.6],
@@ -115,7 +115,7 @@ hadron.bladeBody(root, shadow, {
 // The spine and its inlay, each a smaller four-facet ridge on its own stations.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-40, 0.2],

@@ -159,7 +159,7 @@ root.name = 'hadron_antiphon';
 // The body: 96 m of spar from x −49 to 47, fullest at x −6 under the deck,
 // closed to a small radius at both ends so each open end of the lathe sits
 // inside the prism that takes over — the drive astern, the bow point ahead.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-49, 1.2],
     [-44, 2.4],
@@ -181,7 +181,7 @@ hadron.bladeBody(root, shadow, {
 // as the Clarion's is.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [10, 0.3],
@@ -212,7 +212,7 @@ hadron.spine(
 // ridge into it 6 m short of the deck (#897, the header).
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     name: 'blade_spine_aft',
     profile: [
@@ -242,7 +242,7 @@ hadron.bowPrism(root, { alloy, seam }, {
 const DECK_X = -6;
 hadron.landingDeck(
   root,
-  { shadow, alloy },
+  { deck: alloy, floor: shadow },
   {
     outline: [
       [12, 0],
@@ -338,7 +338,7 @@ hadron.navMarkPair(root, seam, { x: 2, y: 3.75, z: 15.2 });
 // across the shadow deck inside the crystal ring and between the bays,
 // shadow across the pale wings athwart from the spine or the body to
 // short of the edge strip.
-hadron.ceramicSeams(root, alloy, {
+hadron.ceramicSeams(root, shadow, {
   name: 'deck_seam',
   on: 'landing_deck',
   singles: [

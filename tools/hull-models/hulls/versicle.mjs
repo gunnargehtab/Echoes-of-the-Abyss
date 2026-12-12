@@ -123,7 +123,7 @@ root.name = 'hadron_versicle';
 // The blade: a straight taper from the guard to the nose inside the
 // emitter's base, fullest at x −1.5 where the guard leaves it, and the grip
 // drawn in behind the guard to the drive's point at x −10.2.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-10.2, 0.75],
     [-8.5, 1.0],
@@ -143,7 +143,7 @@ hadron.bladeBody(root, shadow, {
 // inlay is crystal clad and cold, as the Clarion's is.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-9.5, 0.15],

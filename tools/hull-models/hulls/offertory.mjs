@@ -135,7 +135,7 @@ root.name = 'hadron_offertory';
 // drive at x −53 to inside the bow prism at 51, fullest from x 16 to 32
 // under the cradles, where its flat crown is 2.57 m up and the deck sits
 // on it.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-53, 1.2],
     [-46, 2.6],
@@ -157,7 +157,7 @@ hadron.bladeBody(root, shadow, {
 const DECK_TOP = 3.8;
 hadron.cradleDeck(
   root,
-  { shadow, alloy, floor, seam },
+  { deck: alloy, rim: alloy, floor, seam },
   {
     outline: [
       [53, 5],
@@ -183,7 +183,7 @@ hadron.cradleDeck(
 // unlit finish — it lights under way, up the ridge to the prow.
 hadron.spine(
   root,
-  { alloy, crystal: unlit, seam },
+  { ridge: shadow, crystal: unlit, seam },
   {
     profile: [
       [9, 0.3],
@@ -209,7 +209,7 @@ hadron.spine(
 // drive's back.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     name: 'blade_spine_aft',
     profile: [
@@ -298,7 +298,7 @@ metreTrue(root, L, { drawn: L });
 // Seams across the flight deck and the guard (PANELS, the header): alloy
 // across the shadow deck abaft and ahead of the coamings and along their
 // outboard side, shadow across the pale guard blades athwart.
-hadron.ceramicSeams(root, alloy, {
+hadron.ceramicSeams(root, shadow, {
   name: 'deck_seam',
   on: 'flight_deck',
   pairs: [

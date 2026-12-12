@@ -97,7 +97,7 @@ const OUTER = [
   [4, 4.5],
   [8, 0.3],
 ];
-hadron.spar(root, 'segment_0', shadow, { profile: OUTER, x: 15, flat: [0.6, 1.4] });
+hadron.spar(root, 'segment_0', alloy, { profile: OUTER, x: 15, flat: [0.6, 1.4] });
 hadron.spar(root, 'segment_1', crystal, {
   profile: [
     [-9.5, 0.3],
@@ -107,8 +107,8 @@ hadron.spar(root, 'segment_1', crystal, {
   ],
   flat: [0.6, 1.4],
 });
-hadron.spar(root, 'segment_2', shadow, { profile: OUTER, x: -16, flat: [0.6, 1.4] });
-hadron.spar(root, 'spine', alloy, {
+hadron.spar(root, 'segment_2', alloy, { profile: OUTER, x: -16, flat: [0.6, 1.4] });
+hadron.spar(root, 'spine', shadow, {
   profile: [
     [-26, 0.2],
     [-20, 1.2],
