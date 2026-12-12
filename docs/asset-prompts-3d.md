@@ -2008,23 +2008,28 @@ that does 200 to a structure at 1,400 m; 340 hull; 55 m/s; 340 nodules and
 40 Resonance Crystal). A bell in plan, bilaterally symmetric, laid on its
 side with the crown forward and the mouth astern. The barrel stands out of
 the crown: a faceted emitter rail on the centreline, a third of the length,
-ending in a crystal muzzle collar. Behind it the whole hull is the bell — a
-faceted skirt of pale alloy widening in one unbroken flare from the crown's
-shoulders to a lip astern that is the widest beam on any Order hull, a
-violet crystal spine down its back from breech to lip, and at the lip's two
-corners brace blades that swing out and down when the hull stops, and lock;
-in the mouth of the bell, the drive prism, dark, because a hull that is
-firing is a hull that is not moving. No guard wings, no crossguard, no
-canards — nothing of the Lance's chevron or the Reciter's needle: the barrel
-is thin and the hull is wide, and neither is anything without the other. The
-model is the hull braced and firing, which is the only state it fires in;
-under way the blades fold flat along the skirt and the prism is lit. Dim at
-rest but for the crystal in the collar and the one mark astern; under way,
-sustained glow up the rail and along the crown's ridge seams, thrown
-forward, faint on the beam and dark astern but for that mark; firing,
-burning bright — the rail lit from breech to muzzle, the crystal spine lit
-down the skirt, heat-shimmer about the collar — with the mouth of the bell
-still dark, because the quarter it is loud in is the quarter it fires into.
+ending in a crystal muzzle collar. Behind it the whole hull is the bell,
+drawn in straight runs that meet at points — a faceted skirt of pale alloy
+that runs slender from the crown's shoulders, opens at a knee into the
+sound-bow, and opens wider again down a rim band to a lip astern that is
+the widest beam on any Order hull, each run steeper than the one before it.
+The lip is cut back in a shallow V between its two corners, so the mouth
+stands open from above; a violet crystal spine runs down the back from the
+breech to the V's point, and at the lip's two corners brace blades swing
+out and down when the hull stops, and lock; in the mouth of the bell, the
+drive prism, dark, because a hull that is firing is a hull that is not
+moving, and seen from above between the lip's corners. No guard wings, no
+crossguard, no canards — nothing of the Lance's chevron or the Reciter's
+needle: the barrel is thin and the hull is wide, and neither is anything
+without the other. The model is the hull braced and firing, which is the
+only state it fires in; under way the blades fold flat along the skirt and
+the prism is lit. Dim at rest but for the crystal in the collar and the one
+mark astern; under way, sustained glow up the rail and along the crown's
+ridge seams, thrown forward, faint on the beam and dark astern but for that
+mark; firing, burning bright — the rail lit from breech to muzzle, the
+crystal spine lit down the skirt, heat-shimmer about the collar — with the
+mouth of the bell still dark, because the quarter it is loud in is the
+quarter it fires into.
 ```
 
 ### The line hulls, and the anchor — the Corvette twice, and a bed with a drive
