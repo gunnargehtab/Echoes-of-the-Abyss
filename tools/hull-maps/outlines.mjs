@@ -28,6 +28,12 @@
  * polygon is simplified to `TOLERANCE` of the length so a track stays a
  * couple of dozen vertices.
  *
+ * A model that mirrors gets an outline that mirrors (#2136): the median, the
+ * simplifier and the rounding each treat port as starboard's reflection, as
+ * the comments at each say. All three once did not, and the ten shipped
+ * hulls whose vertices mirror all carried a lopsided outline.
+ * tools/hull-models/test/outlines.test.mjs holds it.
+ *
  * tools/hull-models/check.mjs regenerates this in memory and fails when the
  * committed file disagrees, so a re-approved model cannot leave a stale
  * outline behind.
@@ -121,28 +127,44 @@ export function planOutline(parts, lengthM, opts = {}) {
 
   const unit = (x, z) => [((x - cx) * scale) / lengthM, ((z - cz) * scale) / lengthM];
   const keep = [...stbd.keys()].filter((i) => Number.isFinite(stbd[i]));
-  const smoothed = (side) => {
+  // The window is cut short at a side's two ends, to two stations where
+  // `smooth` is 3, and of two the median is one or the other: the outboard
+  // one, on both sides. Taking the greater z for both gave starboard its
+  // wider station and port its narrower, so a mirrored hull's lip read two
+  // beams (#2136). Outboard is the greater z to starboard and the lesser to
+  // port, and starboard keeps the reading it always had.
+  const smoothed = (side, outboard) => {
     const half = Math.floor(smooth / 2);
     return keep.map((_, k) => {
       const win = keep.slice(Math.max(0, k - half), k + half + 1).map((i) => side[i]);
-      win.sort((a, b) => a - b);
+      win.sort((a, b) => (a - b) * outboard);
       return win[Math.floor(win.length / 2)];
     });
   };
-  const ss = smoothed(stbd);
-  const sp = smoothed(port);
+  const ss = smoothed(stbd, 1);
+  const sp = smoothed(port, -1);
   const chainS = keep.map((i, k) => unit(xs[i], ss[k]));
   const chainP = keep.map((i, k) => unit(xs[i], sp[k]));
   const bow = [0.5, (chainS[0][1] + chainP[0][1]) / 2];
   const stern = [-0.5, (chainS.at(-1)[1] + chainP.at(-1)[1]) / 2];
+  // Both sides are simplified bow to stern, and port's result turned round
+  // to close the polygon. Along a run parallel to the keel every station is
+  // as far from the chord as the next, and the simplifier keeps the first it
+  // meets — the forward end walking aft, the after end walking forward — so
+  // a port side walked from the stern kept different points (#2136).
   const pts = [
     ...simplify([bow, ...chainS, stern], tolerance),
-    ...simplify([stern, ...chainP.reverse(), bow], tolerance).slice(1, -1),
+    ...simplify([bow, ...chainP, stern], tolerance)
+      .reverse()
+      .slice(1, -1),
   ];
-  return pts.map(([x, y]) => [round(x), round(y)]);
+  return pts.map(([x, y]) => [round(x), Math.sign(y) * round(Math.abs(y)) + 0]);
 }
 
-const round = (v) => Math.round(v * 1000) / 1000 + 0; // +0 turns -0 into 0
+// `Math.round` takes a half toward +∞, so it is applied to a beam's size and
+// not to its signed value: 0.2075 to starboard and −0.2075 to port both
+// round away from the keel (#2136). `+0` turns −0 into 0.
+const round = (v) => Math.round(v * 1000) / 1000 + 0;
 
 /** Douglas–Peucker on an open chain; the endpoints always survive. */
 function simplify(chain, tol) {

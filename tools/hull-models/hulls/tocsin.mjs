@@ -212,19 +212,17 @@
  *   every station, so the V between the lip's corners is not a shape it
  *   can write, as the Herald's slot was not; the baked maps do carry it,
  *   and they are what the chart's sprite and the law's measure read. The
- *   generated outline is: the collar about ±0.03 of the length across at
- *   the bow, the barrel drawn straight at ±0.024 to x 0.188, the crown's
+ *   generated outline is: the collar ±0.032 of the length across at the
+ *   bow, the barrel drawn straight at ±0.024 to x 0.188, the crown's
  *   shoulders at ±0.057 at x 0.088, the waist out to ±0.065 at x −0.162,
  *   the sound-bow as one edge to ±0.156 at x −0.400, out to the blades'
- *   ±0.287 about x −0.43, and back in to the lip's corners at the stern.
- *   The file's two sides are not written alike at the ends, on a skirt
- *   that mirrors to the vertex: its running median takes the upper of two
- *   stations at each end of a side, which is the wider to starboard and
- *   the narrower to port, so the bow reads +0.032 and −0.030 and the lip's
- *   corners +0.237 and −0.228, and the simplifier then keeps different
- *   points a side between the blades and the stern. Still a bell on its
- *   side, thinnest at the bow and widest astern, at the blades hung from
- *   its lip, and the pointed end still leads.
+ *   ±0.287 at x −0.425, and back in to ±0.237 at the stern, the outboard
+ *   of the last two stations where the lip's own corners stand at ±0.229.
+ *   The file's two sides mirror, as the skirt does to the vertex; until
+ *   #2136 its running median and its simplifier each treated port unlike
+ *   starboard, and the ends read two beams. Still a bell on its side,
+ *   thinnest at the bow and widest astern, at the blades hung from its
+ *   lip, and the pointed end still leads.
  *
  * LAMPS THAT FLOAT (#907, from #894's measure). The collar stood 0.59 m
  * off the barrel: #786 gave it the Lance's bore of 2.8 round a barrel

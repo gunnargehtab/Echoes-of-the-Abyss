@@ -226,7 +226,7 @@
  * centres on the bounding box as the bake does, which puts the keel at
  * −0.011 — the stem between +0.026 and −0.045, the starboard hardpoint as
  * the one vertex at x 0.388, and the fluke astern as a fan to +0.040 and
- * −0.071 with no vertex in its notch.
+ * −0.076 with no vertex in its notch.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';

@@ -89,7 +89,7 @@
  *   station, so a slot between two tines is not a shape it can write: the
  *   generated outline is the hand-drawn one without its notch — a lip
  *   ±0.082 of the length across at the bow, the shoulders at ±0.151 at
- *   x 0.125, a knee at x −0.05 where the barbs meet the flank, and the
+ *   x 0.138, a knee at x −0.05 where the barbs meet the flank, and the
  *   body's taper to ±0.039 at the transom, against the hand-drawn ±0.12,
  *   ±0.2 and ±0.06 with its notch to x 0.16. The fork is the model's and
  *   the conn view's; the track is a clipped dart, and it reads bow-forward

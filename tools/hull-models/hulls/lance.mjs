@@ -124,7 +124,7 @@
  *   thinner and with the guard's after edge as a step: the lip ±0.026 of
  *   the length across at the bow, the rail drawn straight to the guard's
  *   root at ±0.034 at x 0.138, the leading edge at 45° to the tip at
- *   ±0.198 at x −0.05, the bevel and then a cliff down to the flank at
+ *   ±0.198 at x −0.037, the bevel and then a cliff down to the flank at
  *   ±0.049 at x −0.075 — a bar swept aft has no trailing edge a per-station
  *   cut can see — and the grip's taper to ±0.028 at the transom, against
  *   the hand-drawn ±0.04, ±0.05, ±0.23 at x −0.02, ±0.09 at −0.12 and

@@ -236,7 +236,8 @@
  *   where they were 48; the organs, the stalks, the mats and the fluke
  *   are as they were, 1,280, 480, 1,380 and 116. It is 58.7 m across
  *   where it was 58.2 m, 0.56 of its length where it was 0.55. The
- *   generated outline is 26 vertices where it was 29. The baked map is
+ *   generated outline was 26 vertices where it was 29, and is 25 since
+ *   #2136 mirrored the tool's two sides. The baked map is
  *   420 by 243 px where it was 420 by 246, and the plan 3,993 m² where
  *   it was 4,461. The bed is 9.5 m from keel to crown where the table
  *   was 9.1 m, and the mean of the rim wash term, 0.55 (1 − h)³

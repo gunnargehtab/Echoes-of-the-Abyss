@@ -88,10 +88,11 @@
  * THE OUTLINE in hullOutlines.generated.ts is cut from the GLB, not from
  * the bake (tools/hull-maps/outlines.mjs), and its two sides are
  * simplified apart, about the box's centre 0.69 m to starboard of the
- * keel. So it carries a vertex on the fluke's port leading edge, at
- * [−0.425, −0.091], and none on the starboard one: the port edge stands
- * just over the simplifier's tolerance off its chord and the starboard
- * just under. The stations under it are the same on both sides.
+ * keel. It carries no vertex on either of the fluke's leading edges: each
+ * is one chord from x −0.363 to the stern station, +0.006 to +0.105 to
+ * starboard and −0.029 to −0.128 to port. Until #2136 the port chord
+ * ended on the inboard of the stern's two stations and kept a vertex at
+ * [−0.425, −0.091] that starboard's did not.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
