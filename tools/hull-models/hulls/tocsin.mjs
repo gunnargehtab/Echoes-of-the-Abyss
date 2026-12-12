@@ -11,25 +11,29 @@
  * Crystal). A bell in plan, bilaterally symmetric, laid on its side with
  * the crown forward and the mouth astern. The barrel stands out of the
  * crown: a faceted emitter rail on the centreline, a third of the length,
- * ending in a crystal muzzle collar. Behind it the whole hull is the bell —
- * a faceted skirt of pale alloy widening in one unbroken flare from the
- * crown's shoulders to a lip astern that is the widest beam on any Order
- * hull, a violet crystal spine down its back from breech to lip, and at
- * the lip's two corners brace blades that swing out and down when the hull
- * stops, and lock; in the mouth of the bell, the drive prism, dark, because
- * a hull that is firing is a hull that is not moving. No guard wings, no
- * crossguard, no canards — nothing of the Lance's chevron or the Reciter's
- * needle: the barrel is thin and the hull is wide, and neither is anything
- * without the other. The model is the hull braced and firing, which is the
- * only state it fires in; under way the blades fold flat along the skirt
- * and the prism is lit. Dim at rest but for the crystal in the collar and
- * the one mark astern; under way, sustained glow up the rail and along the
- * crown's ridge seams, thrown forward, faint on the beam and dark astern
- * but for that mark; firing, burning bright — the rail lit from breech to
- * muzzle, the crystal spine lit down the skirt, heat-shimmer about the
- * collar — with the mouth of the bell still dark, because the quarter it
- * is loud in is the quarter it fires into." (docs/asset-prompts-3d.md,
- * Block 3, the siege hulls, as #786 amended it)
+ * ending in a crystal muzzle collar. Behind it the whole hull is the bell,
+ * drawn in straight runs that meet at points — a faceted skirt of pale
+ * alloy that runs slender from the crown's shoulders, opens at a knee into
+ * the sound-bow, and ends in a rim band at a lip astern that is the widest
+ * beam on any Order hull. The lip is cut back in a V between its two
+ * corners, so the mouth stands open from above; a violet crystal spine runs
+ * down the back from the breech to the V's point, and at the lip's two
+ * corners brace blades swing out and down when the hull stops, and lock; in
+ * the mouth of the bell, the drive prism, dark, because a hull that is
+ * firing is a hull that is not moving, and seen from above between the
+ * lip's corners. No guard wings, no crossguard, no canards — nothing of the
+ * Lance's chevron or the Reciter's needle: the barrel is thin and the hull
+ * is wide, and neither is anything without the other. The model is the
+ * hull braced and firing, which is the only state it fires in; under way
+ * the blades fold flat along the skirt and the prism is lit. Dim at rest
+ * but for the crystal in the collar and the one mark astern; under way,
+ * sustained glow up the rail and along the crown's ridge seams, thrown
+ * forward, faint on the beam and dark astern but for that mark; firing,
+ * burning bright — the rail lit from breech to muzzle, the crystal spine
+ * lit down the skirt, heat-shimmer about the collar — with the mouth of the
+ * bell still dark, because the quarter it is loud in is the quarter it
+ * fires into." (docs/asset-prompts-3d.md, Block 3, the siege hulls, as #786
+ * and #2068 amended it)
  *
  * Built, not ported (#786, off #540 Phase 4): drawn from the module's
  * vocabulary with no approved binary behind it, so every number here is a
@@ -39,6 +43,18 @@
  * Built in a state (models-plan.md §3.5): braced and firing — the blades
  * swung out and locked, the prism dark — because that is the only state it
  * fires in and the track an enemy sees while it does.
+ *
+ * REDRAWN TO THE SILHOUETTE LAW (#2068, off #2023). The law draws the Order
+ * "in straight edges … straight lines meeting at points" (docs/factions.md,
+ * "The Knights: blade and instrument, mirrored"). #786's skirt widened on
+ * eight stations at an accelerating rate, a curve in plan from shoulders
+ * to lip and 14.7 to 48 m of body the whole way, and the law's measure read
+ * that plan nearest another navy's hull. The skirt is three straight runs
+ * now and the lip a V, both below. What is kept: the length, the barrel
+ * and both collars to the millimetre, the lip's 48.0 m, the pressing, the
+ * blades' outline and anhedral, every finish and both resting lamps.
+ * `node tools/hull-models/plans.mjs tocsin` reads the plan's nearest live,
+ * and its nearest is the Order's own.
  *
  * Three things in the block's order, and the plan reads as all three:
  *
@@ -65,49 +81,68 @@
  *   at the Lance's 2.8, round a barrel it never met).
  * - **The bell** (`bell`, new) is two six-facet lathes pressed to 0.3 by 1
  *   that share a ring at the shoulders, x 10, so the skin is unbroken
- *   across it. The skirt runs 62.5 m from the lip at r 27.7 — 48.0 m in
- *   beam, 16.6 m tall — forward to the shoulders at r 8.5, 14.7 by 5.1 m,
- *   on eight stations, and the widening accelerates the whole way: the
- *   half-beam grows 6.1 m over the 34 m from the shoulders to x −24, 4.5 m
- *   over the next 18, and 6.0 m over the last 10.5 — a bell's sound-bow,
- *   not a cone. The crown is the last 7.5 m, one straight faceted cone from
- *   the shoulders to the apex at r 3.8, 6.6 m across, and its four shoulder
- *   ridges each carry a seam 6.7 m long, 0.4 by 0.3 in section, laid along
- *   the ridge and half proud of it (`alongFrame`): the two upper ones show
- *   from above at the crown's plan edge and the two lower ones only from
- *   the conn view, as three of the Clarion's six horn seams show from
- *   nowhere. The mouth is a mouth: the skirt's profile turns in at the lip
- *   and runs a bore 14.5 m forward to a bulkhead at x −38, the wall about
- *   1.3 m thick, drawn in the order that makes a lathe's inside face in —
- *   from astern the conn view sees a hollow with a floor, not through a
- *   shell. The drive prism sits in it: a four-facet point 10 m long, r 4.5,
- *   its apex on the bulkhead and its base 4.5 m inside the lip. The crystal
- *   spine is the Order's diamond section swept down the crown ridge
- *   (kit.mjs `sweep`) from inside the breech collar at x 17.2 to the lip,
- *   69.7 m, 0.8 m wide at the breech and 1.2 at the lip, 0.8 tall, bedded
- *   0.25 m into the ridge — `spineInlay` is a lathe at one height and this
- *   back rises 7.2 m from breech to lip. At 48.0 m, ±0.229 of the length,
- *   the lip is the widest beam on any Order hull by either measure, wider
- *   than the Antiphon's; since #2032 the Order's Light Scout comes close
- *   as a share of its length.
+ *   across it. The skirt runs 62.5 m from the lip forward to the shoulders
+ *   in three straight runs, which meet at two points a flank. The waist is
+ *   the forward 30 m, from the shoulders at r 6.9 — 12.0 m in beam, 4.1 m
+ *   tall — aft to the knee at x −20, r 8.1, 14.0 by 4.9 m: its half-beam
+ *   grows 1.0 m, 2° off the keel. The sound-bow is the next 22 m, from the
+ *   knee to the rim station at x −42, r 26.0 — 45.0 m in beam and 15.6 m
+ *   tall, the hull's tallest section: its half-beam grows 15.5 m, 35° off
+ *   the keel. The rim band is the last 10.5 m, out to the lip at r 27.7,
+ *   48.0 m between its corners, 8° off the keel. The crown is 7.5 m, one
+ *   straight faceted cone from the shoulders to the apex at r 3.8, 6.6 m
+ *   across, and its four shoulder ridges each carry a seam 6.3 m long, 0.4
+ *   by 0.3 in section, laid along the ridge and half proud of it
+ *   (`alongFrame`): the two upper ones show from above at the crown's plan
+ *   edge and the two lower ones only from the conn view, as three of the
+ *   Clarion's six horn seams show from nowhere.
+ *
+ *   The lip is a V (`bell`'s `notch`). Its crown and keel points are drawn
+ *   forward along their own ridges to the rim station, so from above the
+ *   lip runs straight from each corner, at x −52.5 and z ±24.0, to a point
+ *   on the keel at x −42: 10.5 m deep, 48.0 m across, each edge 26.2 m in
+ *   plan. Each corner is the flank's own facet, 8.3 m tall, and the two
+ *   tails between it and the point are the rim band's upper and lower
+ *   facets, each cut to a triangle. The mouth is a mouth: the skirt's
+ *   profile turns in at the lip and runs a bore 14.5 m forward to a
+ *   bulkhead at x −38, 4 m ahead of the V's point, the wall 1.5 m of radius
+ *   and about 1.3 m thick at the flank, drawn in the order that makes a
+ *   lathe's inside face in. The bore's own crown point stands at x −42.6,
+ *   where the cut's plane meets its ridge, so the lip's face is one plane
+ *   a flank. The drive prism sits in the mouth: a four-facet point 10 m
+ *   long, r 4.5, its apex on the bulkhead and its base 4.5 m inside the
+ *   lip's corners. Its after 6 m stand in the V, 9.0 m across at the base
+ *   where the V is 27.4, so from above the mouth shows the prism dark
+ *   between two pale tails with water either side of it.
+ *
+ *   The crystal spine is the Order's diamond section swept down the crown
+ *   ridge (kit.mjs `sweep`) from inside the breech collar at x 17.2 to the
+ *   V's point, 59.2 m, 0.8 m wide at the breech and 1.1 at x −40, 0.8
+ *   tall, bedded 0.25 m into the ridge and drawn to a point on the skin at
+ *   x −42, where the ridge it rides ends — `spineInlay` is a lathe at one
+ *   height and this back rises 6.6 m from the breech to the mouth. At
+ *   48.0 m, ±0.229 of the length, the lip is the widest beam on any Order
+ *   hull by either measure, wider than the Antiphon's; since #2032 the
+ *   Order's Light Scout comes close as a share of its length.
  * - **The brace blades** (`braceBlades`, new) hang from the lip's two
  *   corners. Each is one plane of the Order's wing thickness, 0.9 m, hinged
- *   along the flank's last segment — the 5.5 m of skin from x −48 to the
- *   lip, which runs 35.5° off the keel in plan — so the hinge is the skin's
- *   own edge and a blade folded flat would lie against it, span up the
- *   flat. Root chord 6 m along the hinge about x −49.7, span 14 m to a
+ *   along the rim band's flank — the 10.6 m of skin from the rim station
+ *   to the lip, which runs 8° off the keel in plan — so the hinge is the
+ *   skin's own edge and a blade folded flat would lie against it, span up
+ *   the flat. Root chord 6 m along the hinge about x −49.2, span 14 m to a
  *   point with the bevel at 11.5, and the whole plane turned 40° down about
  *   the hinge: out and down in one motion, which is what one hinge gives.
- *   The tips stand at z ±31.0 and y −9.0, 0.7 m below the keel of the lip,
- *   and 9 m forward of it — the span is perpendicular to a hinge that is
- *   not fore-and-aft, so a swung blade points out and a little forward, and
- *   nothing on the hull stands aft of the lip. A six-facet pin 5 m long,
- *   r 0.6, lies in each hinge line half in the skin, and a crystal strip
- *   0.6 m wide rides each blade's forward edge from the root to 1.4 m short
- *   of the tip, clad and cold. No wing, no canard, no fin: the two blades
- *   are the hull's vertical blades, and a dorsal fin on a back that carries
- *   the spine and is already 8.9 m tall at the lip would stand on the one
- *   ridge the block gives to something else.
+ *   The tips reach z ±34.4 and y −9.3, 1.5 m below the skirt's keel at the
+ *   rim station, and stand 4.8 m forward of the lip — the span is
+ *   perpendicular to a hinge that is not fore-and-aft, so a swung blade
+ *   points out and a little forward, and nothing on the hull stands aft of
+ *   the lip. A six-facet pin 5 m long, r 0.6, lies in each hinge line half
+ *   in the skin, and a crystal strip 0.6 m wide rides each blade's forward
+ *   edge from the root to 1.4 m short of the tip, clad and cold. No wing,
+ *   no canard, no fin: the two blades are the hull's vertical blades, and
+ *   a dorsal fin on a back that carries the spine and already stands 7.9 m
+ *   over the axis at the rim would stand on the one ridge the block gives
+ *   to something else.
  *
  * WHAT THE BLOCK, AS FIRST WRITTEN, DID NOT SAY — decided here, and the
  * first written into it in #786:
@@ -118,11 +153,12 @@
  *   row is "navigation marks only", which licenses a mark at every band,
  *   and the plan's §4 bullet names "navigation marks as the band table
  *   licenses at every band" among the resting lamps. The block now says so
- *   in both clauses, as theirs do. It sits on the spine's ridge at
- *   x −46, 1.0 by 0.4 by 0.8, pitched 9° to the ridge's own slope
- *   (`drive`'s `mark.pitch`, new for this hull) so it lies on the crystal
- *   rather than floating off one end of it, and the drive prism's base
- *   is 2 m astern of it and 7.5 m under.
+ *   in both clauses, as theirs do. It sits on the spine's ridge at x −38,
+ *   over the bulkhead and 4 m ahead of the V's point, 1.0 by 0.4 by 0.8,
+ *   pitched 14° to the sound-bow's own slope (`drive`'s `mark.pitch`, new
+ *   for this hull) so it lies on the crystal rather than floating off one
+ *   end of it. Until #2068 it lay at x −46, on a ridge the V has since cut
+ *   away, and the drive prism's apex is 7.4 m under it now.
  * - **What is unlit, and in what finish.** The rail, the crown's ridge
  *   seams and the crystal spine are lamps the block lights under way or
  *   firing, and never at rest; the prism is lit under way and the block
@@ -148,19 +184,29 @@
  * - **The bell is pressed like a blade.** The block says faceted and says
  *   nothing of height. Six facets with a vertex on the crown is the Order's
  *   horn cut, and the pressing is what keeps a 48 m mouth from reading as
- *   a drum: 0.3 tall by 1 wide makes the lip 16.6 m tall, which the
+ *   a drum: 0.3 tall by 1 wide makes the rim 15.6 m tall, which the
  *   Responsory's rings and the Order's Cruiser (since #2032) both stand
  *   over.
+ * - **Which runs, and how deep a V** (#2068). The block names a waist, a
+ *   knee, a sound-bow, a rim band and a V, and no station. The knee is at
+ *   x −20 and the rim station at −42 because a knee further aft draws a
+ *   chevron on a stalk, which the block refuses by name, and one further
+ *   forward fills the waist back out to the body #786 drew. The V is as
+ *   deep as the rim band is long: its point may lie anywhere on the band's
+ *   crown ridge and leave every facet a plane, and at the band's forward
+ *   station the two facets it crosses close to triangles, so the tails are
+ *   the band and nothing of the sound-bow. The shoulders came in from
+ *   r 8.5 to 6.9, so the waist is a waist from its first metre.
  * - **What the track shows.** `outlines.mjs` cuts the widest thing at
- *   every station, so the mouth's recess between the lip's corners — the
- *   hand-drawn outline's notch — is not a shape it can write, as the
- *   Herald's slot was not. The generated outline is: the collar ±0.032 of
- *   the length across at the bow, the barrel drawn straight at ±0.024 to
- *   x 0.188, the crown's shoulders at ±0.072 at x 0.088, the flare as one
- *   edge out to ±0.172 at x −0.400, a step out to the blades' ±0.291 at
- *   x −0.412, and back to the lip's ±0.236 at the stern — against the
- *   hand-drawn ±0.07, ±0.045, ±0.09 at x 0.1, ±0.15 at −0.2, ±0.24 at −0.42
- *   and ±0.3 at −0.5 with its notch to ±0.14. Still a bell on its side,
+ *   every station, so the V between the lip's corners is not a shape it
+ *   can write, as the Herald's slot was not; the baked maps do carry it,
+ *   and they are what the chart's sprite and the law's measure read. The
+ *   generated outline is: the collar ±0.032 of the length across at the
+ *   bow, the barrel drawn straight at ±0.024 to x 0.188, the crown's
+ *   shoulders at ±0.057 at x 0.088, the waist out to ±0.067 at x −0.187,
+ *   the sound-bow as one edge to ±0.214 at x −0.400, the rim band to
+ *   ±0.220 at x −0.437, a step out to the blades' ±0.320 at x −0.45, and
+ *   back to the lip's corners at the stern. Still a bell on its side,
  *   thinnest at the bow and widest at the very stern, and the pointed end
  *   still leads.
  *
@@ -173,25 +219,22 @@
  * flanks, tapering in from 2.05 at the collar's after face, pass through
  * the bore's flats and the collar grows from the barrel's end. Same
  * stations, same outer radii, same forward face at the bow: nothing on
- * the collar's outside moves, `DRAWN` holds, and the bake reads the same
- * crown; only the bore, seen from dead ahead, closes onto the barrel.
- * `diff.mjs tocsin-hadron` lists the collar and no other part — the same
- * bounds, its surface 7.6 % larger for the deeper flats of the bore and
- * its centroid 7 mm forward.
+ * the collar's outside moved, `DRAWN` held, and the bake read the same
+ * crown; only the bore, seen from dead ahead, closed onto the barrel.
  *
  * Resting light, on the axis and forward, and the kit's audit clean: the
  * muzzle collar, 14.2 m² facing up, and the stern mark on the spine,
  * 0.75 m² — nothing on the flanks, nothing on the skirt, nothing on the
- * blades. 14.9 m² on 2,117 m² of plan (the bake's 8,468 mask px at 2 px/m).
- * On the shipped emissive at 4 px/m the collar is a patch of about 9 by 27
- * pixels at the bow and the mark one of 4 by 3 astern. The bake at
+ * blades. 14.9 m² on 1,699 m² of plan (the shipped albedo's 27,183 solid
+ * px at 4 px/m). On the shipped emissive the collar is a patch of about 9
+ * by 27 pixels at the bow and the mark one of 4 by 3 astern. The bake at
  * E(9.9) = 0.913 — the compass average of the idle 22, as every Order row
- * bakes (models-plan.md §3.3) — reads raw E 7.12 and dims by ×0.128 onto
- * 0.913, eight times above the ×1/64 floor the quiet end has to stay clear
+ * bakes (models-plan.md §3.3) — reads raw E 8.59 and dims by ×0.108 onto
+ * 0.913, seven times above the ×1/64 floor the quiet end has to stay clear
  * of (the Lance and the Herald are dimmed further) and nowhere near the ×64
- * ceiling. 19 parts, 528 triangles, bounds x ±52.5, y −9.3..8.9, z ±32.7
+ * ceiling. 19 parts, 424 triangles, bounds x ±52.5, y −9.3..7.9, z ±34.9
  * as three's boxes measure a turned plate (the blades' vertices reach
- * ±31.0).
+ * ±34.4).
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -220,32 +263,32 @@ const node = hadron.ink.resonanceNode();
 const root = new THREE.Group();
 root.name = 'hadron_tocsin';
 
-// The skin's stations, lip forward to the apex the barrel stands out of,
-// and the mouth's, from the bulkhead's centre aft to the lip's inner edge
-// (the header). The lip is the stern at x −52.5.
+// The skin's stations, lip forward to the apex the barrel stands out of:
+// the rim band, the sound-bow, the waist and the crown, four straight runs
+// (the header). The mouth's run from the bulkhead's centre aft to the
+// lip's inner edge, the wall 1.5 m of radius throughout. The lip is the
+// stern at x −52.5 and its V's point the rim band's forward station.
+const RIM = -42;
+const KNEE = -20;
 const OUTER = [
   [STERN, 27.7],
-  [-48, 24.0],
-  [-42, 20.8],
-  [-34, 18.0],
-  [-24, 15.6],
-  [-12, 13.2],
-  [0, 10.8],
-  [10, 8.5],
+  [RIM, 26.0],
+  [KNEE, 8.1],
+  [10, 6.9],
   [17.5, 3.8],
 ];
 const BORE = [
   [-38, 0.001],
-  [-38, 17.9],
-  [-42, 19.3],
-  [-48, 22.5],
+  [-38, 21.2],
+  [RIM, 24.5],
   [STERN, 26.2],
 ];
 
-// The bell: skirt and crown sharing the shoulder ring at x 10, four seams
-// on the crown's shoulder ridges, and the crystal spine swept down the
-// crown ridge from inside the breech collar to the lip — the seams and the
-// spine in the unlit finish (the header).
+// The bell: skirt and crown sharing the shoulder ring at x 10, the lip cut
+// to its V, four seams on the crown's shoulder ridges, and the crystal
+// spine swept down the crown ridge from inside the breech collar to a
+// point on the V's — the seams and the spine in the unlit finish (the
+// header).
 hadron.bell(
   root,
   { alloy, unlit },
@@ -254,9 +297,10 @@ hadron.bell(
     bore: BORE,
     shoulder: 10,
     flat: BELL,
+    notch: RIM,
     seams: { from: 10.8, to: 16.7, section: [0.4, 0.3] },
     spine: {
-      stations: [17.2, 10, 0, -12, -24, -34, -42, -48, STERN],
+      stations: [17.2, 10, KNEE, -40, RIM],
       halfBeam: [0.4, 0.6],
       halfHeight: 0.4,
       lift: 0.15,
@@ -315,16 +359,22 @@ hadron.emitterRail(
   }
 );
 
-// The brace blades, swung out and locked: hinged along the flank's last
-// segment, whose plan runs from (−52.5, 24.0) to (−48, 20.8) — the hinge
-// centre at x −49.7 is on that line — and turned 40° down about it. The
-// root's after corner stays 0.2 m forward of the lip so nothing stands aft
-// of the stern (the header).
+// The brace blades, swung out and locked: hinged along the rim band's
+// flank, whose plan runs from the lip's corner to the rim station, the
+// hinge centre 3.3 m up that edge from the corner, and turned 40° down
+// about it. The root's after corner stays 0.3 m forward of the lip so
+// nothing stands aft of the stern (the header).
+const S60 = Math.sin(Math.PI / 3);
+const FLANK = [RIM - STERN, (OUTER[1][1] - OUTER[0][1]) * S60];
+const FLANK_M = Math.hypot(...FLANK);
 hadron.braceBlades(
   root,
   { alloy, crystal, shadow },
   {
-    hinge: { at: [-49.7, 21.99], along: [4.5, -3.21] },
+    hinge: {
+      at: [STERN + (3.3 * FLANK[0]) / FLANK_M, OUTER[0][1] * S60 + (3.3 * FLANK[1]) / FLANK_M],
+      along: FLANK,
+    },
     anhedral: (40 * Math.PI) / 180,
     outline: [
       [3, 0],
@@ -355,7 +405,7 @@ hadron.drive(
     length: 10,
     mat: unlit,
     ring: false,
-    mark: { mat: seam, size: [1.0, 0.4, 0.8], x: -46, y: 7.5, pitch: -0.16 },
+    mark: { mat: seam, size: [1.0, 0.4, 0.8], x: -38, y: 7.44, pitch: -0.24 },
   }
 );
 

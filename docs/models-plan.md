@@ -423,20 +423,21 @@ the Blight's, and §3.2 says which one the model lights.
   rows (`rimPhotophores` in `biolight_unlit`, a row a carapace plate along its rim) and
   the fan ribs are clad. Redrawn to the silhouette law in #2027; no lock when written.
 - **Tocsin.** A bell on its side, crown forward (`bell`, new): two six-facet lathes pressed
-  flat and sharing a ring at the shoulders — the skirt widening in one unbroken flare from
-  the shoulders to a lip astern that is the widest beam on any Order hull, its mouth a bore
-  to a bulkhead, the crown a faceted cone — four seams on the crown's shoulder ridges, and
-  the crystal spine swept down the crown ridge from breech to lip (kit.mjs `sweep`;
-  `spineInlay` is a lathe at one height and this back rises 7 m). The barrel
+  flat and sharing a ring at the shoulders — the skirt in three straight runs since #2068,
+  a slender waist, a sound-bow and a rim band out to a lip astern that is the widest beam
+  on any Order hull, the lip cut to a V between its corners (`notch`), its mouth a bore to
+  a bulkhead, the crown a faceted cone — four seams on the crown's shoulder ridges, and the
+  crystal spine swept down the crown ridge from the breech to a point on the V's (kit.mjs
+  `sweep`; `spineInlay` is a lathe at one height and this back rises 6.6 m). The barrel
   (`emitterRail`, new — `railGun`'s register, not its frame): a flat four-facet spar on the
   centreline for a third of the length, the rail let into its top, a breech collar where it
   leaves the crown, and the Lance's crystal muzzle collar as the bow. Brace blades at the
   lip's two corners (`braceBlades`, new), each hinged along the flank's last segment and
   turned down about it, a pin in the hinge and a cold crystal strip on the forward edge; the
-  `drive` prism dark in the mouth, its mark laid to the ridge's slope (`mark.pitch`). No
-  `wings`, no `canards`, no fin. Built braced. Resting lamps: the collar crystal and one
-  stern mark; the rail, the crown seams, the spine and the prism light in later bands and
-  are clad.
+  `drive` prism dark in the mouth, its after 6 m showing in the V from above, its mark laid
+  to the ridge's slope (`mark.pitch`). No `wings`, no `canards`, no fin. Built braced.
+  Resting lamps: the collar crystal and one stern mark; the rail, the crown seams, the spine
+  and the prism light in later bands and are clad.
 
 ### The line hulls, and the anchor — #787
 

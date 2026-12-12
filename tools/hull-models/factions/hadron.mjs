@@ -22,8 +22,8 @@
  * One body is wide by order (#786): the Tocsin's bell, 48 m across at its lip
  * on 105 m of length — 0.457, the widest body in the navy — because its block
  * says "a lip astern that is the widest beam on any Order hull". What keeps
- * it off the slab is not its width but its construction: a six-facet flare
- * that widens to its very stern and opens there, a bell and not an
+ * it off the slab is not its width but its construction: a six-facet bell
+ * that widens run by run to its very stern and opens there in a V, not an
  * extrusion, and the barrel a fifth of it in beam standing thin ahead of it
  * (`bell`, `emitterRail`). A wide body without a block ordering it is still
  * the silhouette above.
@@ -716,10 +716,11 @@ export function finAndKeel(root, alloy, { fin, keel = null, t = 0.6 }) {
  * the Cantus, not at all (`mark: null`). `y` lifts the prism off the hull
  * axis, for a drive that sits in the spine rather than in the tail (the
  * Antiphon); every other Order hull leaves it on the axis. `mark.pitch` lays
- * the mark on a crown that slopes — the Tocsin's bell rises 9° toward its
- * lip where the mark sits, and a level box there is buried at one end and
- * floating at the other; every other Order hull's crown is level under its
- * mark and leaves it at 0, which writes the rotation it always had.
+ * the mark on a crown that slopes — the Tocsin's bell rises 14° up its
+ * sound-bow where the mark sits, and a level box there is buried at one
+ * end and floating at the other; every other Order hull's crown is level
+ * under its mark and leaves it at 0, which writes the rotation it always
+ * had.
  *
  * `mark.on` names the part the mark lies on — the drive prism, the hull's
  * back — and the mark is dropped onto it from its own station, its
@@ -2189,12 +2190,82 @@ function alongFrame(mesh, X, Z) {
 }
 
 /**
+ * The bell's lip cut to a V (#2068): on a six-facet lathe with a vertex on
+ * the crown, the outer lip ring's crown and keel vertices go forward along
+ * their ridges to `to`, and the inner ring's to where the cut's own plane
+ * meets the bore's ridge. That plane is the one through the outer point and
+ * the lip face's edge at the corner, so the face between the two rings is
+ * flat on each side of the keel, and so is every facet the cut crosses,
+ * since a vertex moved along its ridge stays in both facets the ridge
+ * bounds. Flat quads are what make the two flanks mirror: a lathe cuts its
+ * quads on diagonals that turn with the bearing, not ones that mirror
+ * across the keel (#2117 found the same in kit.mjs `sweep`).
+ *
+ * `to` on the skin's last station but one closes a triangle of each crown
+ * and keel quad to nothing. Those go, and the one left on each flank is
+ * welded to the ring's own vertex there, so port and starboard shade from
+ * the same normal. `bore` and `aft` are the skirt's profile as `bell` lays
+ * it, the bore's last station the lip's inner edge and `aft`'s first its
+ * outer; the geometry is the lathe before its pressing, which keeps a plane
+ * a plane. The lathe's normals stay as three computed them.
+ */
+function cutLip(geo, bore, aft, to) {
+  const n = bore.length + aft.length;
+  const jIn = bore.length - 1;
+  const jOut = bore.length;
+  const [lipX, lipR] = aft[0];
+  const [runX] = aft[1];
+  const [inX, inR] = bore[jIn];
+  const [boreX, boreR] = bore[jIn - 1];
+  if (!(to > lipX && to <= runX))
+    throw new Error(`bell: a notch at ${to} is off the skin's last run, ${lipX} to ${runX}`);
+  const outR = radiusAt(aft, to);
+  // The cut's plane through the outer point and the corner's lip edge, and
+  // the bore's crown ridge r = boreR + k (x − boreX) through it.
+  const s60 = Math.sin(Math.PI / 3);
+  const O = new THREE.Vector3(to, outR, 0);
+  const normal = new THREE.Vector3(lipX, lipR / 2, lipR * s60)
+    .sub(O)
+    .cross(new THREE.Vector3(inX, inR / 2, inR * s60).sub(O));
+  const k = (inR - boreR) / (inX - boreX);
+  const x = (normal.x * to - normal.y * (boreR - k * boreX - outR)) / (normal.x + normal.y * k);
+  if (!(x > inX && x <= boreX))
+    throw new Error(`bell: the notch meets the bore at ${x}, off its last run`);
+  const r = boreR + k * (x - boreX);
+
+  const pos = geo.getAttribute('position');
+  const columns = pos.count / n;
+  const moved = [];
+  for (let i = 0; i < columns; i++) {
+    const lip = i * n + jOut;
+    if (Math.abs(pos.getZ(lip)) > 1e-4) continue;
+    const up = Math.sign(pos.getY(lip));
+    pos.setXYZ(lip, to, up * outR, 0);
+    pos.setXYZ(i * n + jIn, x, up * r, 0);
+    if (to === runX) moved.push(lip);
+  }
+  pos.needsUpdate = true;
+  // The skin's triangles are those whose every vertex is on the skin:
+  // there a moved vertex gives way to the ring's, one station on.
+  const index = geo.getIndex();
+  const kept = [];
+  for (let t = 0; t < index.count; t += 3) {
+    let tri = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
+    if (tri.every((v) => v % n >= jOut)) tri = tri.map((v) => (moved.includes(v) ? v + 1 : v));
+    if (new Set(tri).size === 3) kept.push(...tri);
+  }
+  geo.setIndex(kept);
+}
+
+/**
  * The bell — the Tocsin's hull (#786): "a bell in plan, bilaterally
  * symmetric, laid on its side with the crown forward and the mouth astern
- * … a faceted skirt of pale alloy widening in one unbroken flare from the
- * crown's shoulders to a lip astern that is the widest beam on any Order
- * hull, a violet crystal spine down its back from breech to lip"
- * (docs/asset-prompts-3d.md, Block 3, the siege hulls). Not `bladeBody`: a
+ * … a faceted skirt of pale alloy that runs slender from the crown's
+ * shoulders, opens at a knee into the sound-bow, and ends in a rim band at
+ * a lip astern that is the widest beam on any Order hull. The lip is cut
+ * back in a V between its two corners … a violet crystal spine runs down
+ * the back from the breech to the V's point" (docs/asset-prompts-3d.md,
+ * Block 3, the siege hulls, as #2068 amended it). Not `bladeBody`: a
  * blade is fullest amidships and drawn to both ends, and this widens to its
  * very stern and is open there.
  *
@@ -2227,21 +2298,33 @@ function alongFrame(mesh, X, Z) {
  * swept along the ridge (kit.mjs `sweep`) at every x in `spine.stations`,
  * its centre `spine.lift` over the skin so its lower vertex is bedded and
  * its upper stands clear. `spineInlay` is a lathe at one height and cannot
- * follow a back that rises 7 m from breech to lip. `halfBeam` may be a pair
+ * follow a back that rises 6.6 m from the breech to the mouth. `halfBeam` may be a pair
  * `[at the first station, at the last]` for a run that widens as the bell
  * does. It is `unlit` for the reason the seams are: the block lights it
  * firing and nowhere earlier.
+ *
+ * `notch` cuts the mouth open from above (#2068): the lip's crown and keel
+ * points are drawn forward along their own ridges to the station `notch`,
+ * which lies on the skin's last run, so the lip is a V in plan between its
+ * two corners and each facet it crosses is still a plane (`cutLip`). The
+ * silhouette law draws the Order "in straight edges … straight lines
+ * meeting at points" (docs/factions.md, "The Knights: blade and instrument,
+ * mirrored"), and a lathe's flat stern showed no mouth to the plan at all.
+ * With a notch, a spine whose last station is the notch's is drawn to a
+ * point there, on the skin, since the ridge it rides ends at that point.
  *
  * Skirt, crown, the seams in bearing order, then the spine.
  */
 export function bell(root, { alloy, unlit }, opts) {
   const { outer, bore, shoulder, flat = [0.3, 1], seams = null, spine = null } = opts;
+  const { notch = null } = opts;
   const [h, w] = flat;
   const forward = outer.filter(([x]) => x > shoulder);
   const aft = outer.filter(([x]) => x <= shoulder);
   // The bore's last station is the lip's inner edge and `aft`'s first its
   // outer, so the segment between them is the lip's own face.
-  spar(root, 'bell_skirt', alloy, { profile: [...bore, ...aft], facets: 6, flat });
+  const skirt = spar(root, 'bell_skirt', alloy, { profile: [...bore, ...aft], facets: 6, flat });
+  if (notch !== null) cutLip(skirt.geometry, bore, aft, notch);
   spar(root, 'bell_crown', alloy, {
     profile: [aft[aft.length - 1], ...forward],
     facets: 6,
@@ -2276,12 +2359,11 @@ export function bell(root, { alloy, unlit }, opts) {
       'crystal_spine',
       uvAlike(
         sweep(
-          stations.map((x, i) => [
-            x,
-            b0 + ((b1 - b0) * i) / n,
-            halfHeight,
-            onRidge(x, 0)[1] + lift,
-          ]),
+          stations.map((x, i) =>
+            notch !== null && i === n && x === notch
+              ? [x, 0, 0, onRidge(x, 0)[1]]
+              : [x, b0 + ((b1 - b0) * i) / n, halfHeight, onRidge(x, 0)[1] + lift]
+          ),
           [
             [0, 1],
             [1, 0],
