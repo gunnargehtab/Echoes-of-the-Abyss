@@ -312,8 +312,9 @@ const crownAt = (x) => rAt(x) * SQUASH * FLAT;
 /**
  * Whether a point is inside the stem's skin at its station: inside the
  * ellipse the squashed section's flats are tangent to, so inside the facets
- * wherever round the section it lies. What a leaf's stalk and the fluke's
- * root are held to, since a mount that stands out of its host floats.
+ * wherever round the section it lies. What a leaf's stalk is held to,
+ * since a mount that stands out of its host floats; the fluke's root
+ * answers to `underStem` below.
  */
 const inStem = (x, y, z) => Math.hypot(z / rAt(x), y / (rAt(x) * SQUASH)) < FLAT;
 /**

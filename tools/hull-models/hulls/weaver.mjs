@@ -89,10 +89,11 @@
  *   skin at any of the four, as measured on the built parts: the bow
  *   mark's corners lie 0.05 to 0.30 m under the stem's skin, and the tail
  *   mark's 0.05 m under the lip at its two outboard corners and 0.145 at
- *   its two inboard ones. The lip is a ridge and falls away either side of
- *   its crest, so the tail mark straddles it: the crest runs through the
- *   box, whose top face stands 0.04 m over the crest's highest point under
- *   it and is all in view from above. Until #2133 the tail mark's height
+ *   its two inboard ones, where its foot also sinks up to 0.04 m into
+ *   the cup's shell under the lip. The lip is a ridge and falls away
+ *   either side of its crest, so the tail mark straddles it: the crest
+ *   runs through the box, whose top face stands 0.04 m over the crest's
+ *   highest point under it and is all in view from above. Until #2133 the tail mark's height
  *   was read off the crest alone, and its foot stood 0.10 to 0.19 m over
  *   the lip at its corners; it came down 0.24 m, the same box at the same
  *   station, and it shows the 0.75 m² from above it showed.
@@ -179,7 +180,7 @@
  *   at its root, on the 2 m end of the thread.
  *
  * The light, measured on 11 December 2026, after #2067's last change to
- * the geometry: nav_bow shows 0.5 m² from above and nav_tail 0.75, on the
+ * the plan: nav_bow shows 0.5 m² from above and nav_tail 0.75, on the
  * maps' four cells a metre, which the export prints as 1.3 m² facing up,
  * nothing hidden, on a plan of 510 m² by glb.mjs `topDown` (462
  * before). The bake at E(12) = 1.06 reads raw E 1.73 → calibrated 1.06
