@@ -312,12 +312,17 @@ bathyarch.deckPlates(root, { grey, rust, amber }, {
     ['patch_up3', 'rust', [2.4, 1.6], [6.5, -6.2]],
   ],
 });
+// deckPlates lays a plate flat on the one facet under its station, so a
+// station near a fold of the bow cap's twisted quads hangs a corner off: at
+// [12.6, 6.4] one hung 72 mm clear (#2119). At [12.0, 5.8] all four corners
+// of the 2.6 m by 1.2 m plate rest on the hull, as do those of a station
+// 0.2 m off it either way along each axis.
 bathyarch.deckPlates(root, { amber }, {
   on: 'pressure_hull_bow',
   t: 0.15,
   plates: [
-    ['stencil_bow_s', 'amber', [2.6, 1.2], [12.6, 6.4]],
-    ['stencil_bow_p', 'amber', [2.6, 1.2], [12.6, -6.4]],
+    ['stencil_bow_s', 'amber', [2.6, 1.2], [12.0, 5.8]],
+    ['stencil_bow_p', 'amber', [2.6, 1.2], [12.0, -5.8]],
   ],
 });
 
