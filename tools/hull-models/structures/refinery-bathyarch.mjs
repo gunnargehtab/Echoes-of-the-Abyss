@@ -338,6 +338,7 @@ bathyarch.deckPosts(root, grey, {
 // The runs: a 0.11 pitch for a 0.105 plate along the north side, the seam
 // 0.12 past the last plate; the east run the same on z.
 bathyarch.deckPlates(root, { grey, rust }, {
+  metre: DRAWN / L,
   on: 'platform',
   t: 0.013,
   plates: [
@@ -354,6 +355,7 @@ bathyarch.deckPlates(root, { grey, rust }, {
   ],
 });
 bathyarch.deckPlates(root, { rust }, {
+  metre: DRAWN / L,
   on: 'platform',
   t: 0.01,
   plates: [
@@ -366,6 +368,7 @@ bathyarch.deckPlates(root, { rust }, {
 // The apron is grey and its pad black, so the plates on each are the other
 // two finishes; the apron's two stand east of the second lit stripe.
 bathyarch.deckPlates(root, { rust, black }, {
+  metre: DRAWN / L,
   on: 'apron',
   t: 0.013,
   plates: [
@@ -374,6 +377,7 @@ bathyarch.deckPlates(root, { rust, black }, {
   ],
 });
 bathyarch.deckPlates(root, { grey, rust }, {
+  metre: DRAWN / L,
   on: 'apron_pad',
   t: 0.013,
   plates: [

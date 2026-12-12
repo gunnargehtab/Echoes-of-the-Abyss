@@ -825,6 +825,12 @@ export function seat(
  * hull reads proud by the sign of its offset along the nearest facet's
  * outward normal, the one `closestPoint` turns out of a closed part; a
  * corner sunk into the hull, which is how a plate is mounted, reads negative.
+ * A corner past a fold of 90° or more is the exception: its nearest point is
+ * the shared edge, and when the facet it was laid on wins that tie the
+ * offset is square to that facet's normal, 0 give or take rounding of either
+ * sign. A plate hanging off a slab's edge read flush so (#2141), so an offset
+ * within a micron of 0 counts as off the hull, and only a sunk corner, which
+ * reads well under it, counts as on.
  */
 export function proudCorner(root, on, plate, [w, t, d]) {
   const names = Array.isArray(on) ? on : [on];
@@ -838,7 +844,7 @@ export function proudCorner(root, on, plate, [w, t, d]) {
         .toArray();
       const hit = closestPoint(surfaces, c);
       const out = hit.normal.reduce((s, n, k) => s + n * (c[k] - hit.point[k]), 0);
-      worst = Math.max(worst, out >= 0 ? hit.distance : -hit.distance);
+      worst = Math.max(worst, out > -1e-6 ? hit.distance : -hit.distance);
     }
   return worst;
 }
