@@ -107,6 +107,14 @@
  * above the ×1/64 floor the quiet end has to stay clear of and nowhere
  * near the ×64 ceiling. 15 parts, 256 triangles, bounds x ±32.5,
  * y −3.8..4.9, z ±10.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade was shadow indigo under an
+ * alloy ridge: `blade_hull` and the `transom` that closes it are pale
+ * alloy and `blade_spine` shadow indigo, the swap the owner picked on the
+ * Clarion. No part moved and no lamp changed; `diff.mjs herald-hadron`
+ * lists those three finishes and nothing else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';

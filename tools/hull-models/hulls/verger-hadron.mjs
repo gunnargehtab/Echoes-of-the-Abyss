@@ -69,7 +69,7 @@
  *   flanks": the collar's centre is 0.5 m under the axis on a flank 5.2 m
  *   tall there, its foot 0.2 m over the chine — the same two fifths up
  *   from the keel as the Directorate's.
- * - **Three pressure ribs** (`pressureRibs`): square alloy hoops hugging
+ * - **Three pressure ribs** (`pressureRibs`): square shadow-indigo hoops hugging
  *   the blade at x −6, 9 and 23 — one abaft the after pair, one between
  *   the pairs, one ahead of the forward pair — so the bays read as held
  *   between frames. Each passes through the spine's base at the crown,
@@ -150,6 +150,16 @@
  * inside its rim's tube; the hub, the vanes and the duct's forward face on
  * the body's tail; the boss on the dome's pole. No lamp is hidden and none
  * floats (`exportGlb`, no warning).
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade was shadow indigo under
+ * an alloy ridge and alloy ribs. `blade_hull` is pale alloy, and what lay
+ * on it in alloy to read against it took the indigo: `blade_spine` and the
+ * three `pressure_rib` hoops, the swap the owner picked on the Clarion.
+ * The duct stays indigo and the collars alloy. No part moved and no lamp
+ * changed; `diff.mjs verger-hadron` lists those five finishes and nothing
+ * else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';

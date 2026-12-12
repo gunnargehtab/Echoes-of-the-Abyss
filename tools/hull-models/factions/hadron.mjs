@@ -498,6 +498,12 @@ export function bladeBody(root, mat, { bow, stern, maxR, facets, profile = null,
  * the two in the approved order, as the Reciter's lance does. `name` is for
  * a hull whose spine is interrupted — the Antiphon's landing deck cuts its
  * back in two, and the after ridge cannot be a second `blade_spine`.
+ *
+ * `ridge` is the ridge's finish where it is not the hull's alloy. On a
+ * hull whose blade is pale alloy the ridge is shadow indigo, the accent
+ * that reads against the body in value (docs/factions.md, the Knights'
+ * value rule; #2033): the Clarion's family and the two decked hulls hand
+ * it over. Left unset the ridge is `alloy`, as the Responsory's is.
  */
 export function spine(root, { alloy, ridge = alloy, crystal, seam }, opts) {
   const { from, to, y, thread = false, profile = null, flat, inlay = null } = opts;
@@ -687,16 +693,18 @@ export function canards(root, alloy, { from, to, inner, outer, t = 0.7 }) {
  * twelve unshared triangles where a box has twelve indexed, and a port keeps
  * the buffer (chorister-hadron.glb, #649).
  *
- * The fin takes the spine's alloy, and on every Order hull it stands inside
- * the spine's pale plan — 0.5 to 2.5 m wide through the fin's stations,
- * under a fin 0.25 to 0.8 m wide — so the albedo map shows it as spine and
- * the height map alone shows it as a fin, 46 to 100 levels of 255 above the
- * spine a metre beside it. The approved exports read the same way (the
- * Chorister's 0.66 m fin on a 1.0 m spine; the Responsory's runs 4.5 m past
- * its box spine, the one stretch of fin an albedo shows), so a fin that
- * reads only in relief is the family and not a finding. The Antiphon's read
- * by value only while its after ridge was culled (#871), and keeps the
- * family's finish (#898).
+ * The fin is pale alloy, and on every hull built with `spine` it stands
+ * inside the spine's plan — 0.5 to 2.5 m wide through the fin's stations,
+ * under a fin 0.25 to 0.8 m wide. While those spines were alloy the albedo
+ * map showed it as spine and the height map alone as a fin, 46 to 100
+ * levels of 255 above the spine a metre beside it, and the approved exports
+ * read the same way (the Chorister's 0.66 m fin on a 1.0 m spine; the
+ * Responsory's runs 4.5 m past its box spine, the one stretch of fin an
+ * albedo shows). Since #2033 the ridge under it is shadow indigo on every
+ * such hull but the Responsory, and on the Chorister's spar, so the fin
+ * shows on it as a pale line in the albedo map too. On the Responsory it
+ * still reads only in relief, which is that hull's finish and not a
+ * finding.
  */
 export function finAndKeel(root, alloy, { fin, keel = null, t = 0.6 }) {
   if (fin.outline) {
@@ -1426,9 +1434,12 @@ export function listeningDome(root, { crystal: domeMat, seam }, opts) {
  * rank's, `pressure_rib` on every hull with one rank. Until #2031 the Lure
  * carried two, the keel's and the bladder's, and a second rank under one
  * name is two parts `seat` and `contacts.mjs` cannot tell apart; it keeps
- * the keel's alone now (hulls/lure-hadron.mjs).
+ * the keel's alone now (hulls/lure-hadron.mjs). `mat` is the hoops' finish:
+ * alloy on the Lure's and the Thurible's keels, under the hull, and shadow
+ * indigo on the Verger since #2033, whose hoops show from above on an
+ * alloy blade and step from it in value.
  */
-export function pressureRibs(root, alloy, opts) {
+export function pressureRibs(root, mat, opts) {
   const { stations, tube = 0.35, lift = 0.1, flat, facets = 4, name = 'pressure_rib' } = opts;
   stations.forEach(([x, r, y = 0], i) =>
     add(
@@ -1437,7 +1448,7 @@ export function pressureRibs(root, alloy, opts) {
       torus(r + lift, tube, 4, facets)
         .rotateZ(Math.PI / facets)
         .rotateY(Math.PI / 2),
-      alloy,
+      mat,
       [x, y, 0],
       [0, 0, 0],
       [1, flat[0], flat[1]]
@@ -4934,7 +4945,8 @@ export function mawBlades(root, shadow, { frame = xLong, r, length, at: [x, y, z
  * the Order builds nothing bare" (the Responsory's block), the Clarion's
  * own `panel_seam` parts and `panelSeams` above. A seam here is a strip of
  * the finish the plate under it is not — pale alloy across a shadow-indigo
- * deck or crown, shadow indigo across a pale-alloy wing — standing a little
+ * hall or crown, shadow indigo across a pale-alloy wing or deck (a hull's
+ * deck was shadow under alloy seams until #2033) — standing a little
  * proud and laid on the plate under its own station (kit.mjs `seat`,
  * `drop`), so a script hands over the two ends in plan and the plate settles
  * the height and the lie. Every seam is straight, and a pair mirrors port to

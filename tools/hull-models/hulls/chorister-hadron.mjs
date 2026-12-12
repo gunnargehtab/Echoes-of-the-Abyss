@@ -11,9 +11,9 @@
  * spine-gun off the centreline. Dim" — said the Order's way: "precise
  * bilateral symmetry; blade-like, crystalline silhouettes". Three segments
  * on one axis, four-facet spars laid flat and pressed wide, the outer two
- * of shadow indigo and the middle one of resonance crystal, which is the
- * bladder showing through; a spine of alloy the length of the hull over
- * them; a cage of four alloy struts leaned in over the segments; a bow
+ * of pale alloy and the middle one of resonance crystal, which is the
+ * bladder showing through; a spine of shadow indigo the length of the hull
+ * over them; a cage of four alloy struts leaned in over the segments; a bow
  * prism for a rostrum and a drive prism for a telson, four-sided points
  * both; a guard plate and a canard each side, thin alloy plans, for the
  * limbs; a dorsal fin; and the spine-gun — a rail each side of the spine
@@ -71,6 +71,15 @@
  * from the drive prism's base to the bow prism's point, hull axis at y = 0;
  * built here metre-true at 50 m along +X, centred on its length. No part's
  * box overhangs either end, so `DRAWN` is the vertex extent.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). The approved export had the two the other way
+ * round, indigo outer segments under an alloy spine: `segment_0` and
+ * `segment_2` are pale alloy and `spine` shadow indigo, the swap the owner
+ * picked on the Clarion. That is the one finish decision in a file that is
+ * otherwise a port. No part moved and no lamp changed;
+ * `diff.mjs chorister-hadron` lists those three finishes and nothing else.
  */
 import { THREE, add, box, bothSides, metreTrue, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';

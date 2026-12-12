@@ -152,6 +152,14 @@
  * the keel and the two beams, so it lies on the ribs along its lower ridge
  * and between the runners by its side ridges, as the round one did. 21
  * parts and 484 triangles become 21 and 396.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade was shadow indigo under an
+ * alloy ridge: `blade_hull` and the `transom` that closes it are pale
+ * alloy and `blade_spine` shadow indigo, the swap the owner picked on the
+ * Clarion. No part moved and no lamp changed; `diff.mjs lance-hadron`
+ * lists those three finishes and nothing else.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';

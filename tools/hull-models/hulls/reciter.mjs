@@ -53,6 +53,15 @@
  * changed, and the outline is what it was. 19 parts and 288 triangles
  * become 23 and 336; `diff.mjs reciter-hadron` lists the four added and
  * the seam above.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). The approved export had the two the other way
+ * round, an indigo blade under an alloy ridge: `blade_hull` is pale alloy
+ * and `blade_spine` shadow indigo, the swap the owner picked on the
+ * Clarion. The lance's needle stays alloy, the blade's own value carried
+ * forward. No part moved and no lamp changed; `diff.mjs reciter-hadron`
+ * lists those two finishes and nothing else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';

@@ -47,6 +47,15 @@
  * carry; and "abaft it" is the block's word for where the mark is. Same
  * names, sizes and material; `diff.mjs cantus-hadron` lists the two and no
  * other part.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). The approved export had the two the other way
+ * round, an indigo blade under an alloy ridge: `blade_hull` is pale alloy
+ * and `blade_spine` shadow indigo, the swap the owner picked on the
+ * Clarion. The cradle's struts stay alloy and its feet indigo. No part
+ * moved and no lamp changed; `diff.mjs cantus-hadron` lists those two
+ * finishes and nothing else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
