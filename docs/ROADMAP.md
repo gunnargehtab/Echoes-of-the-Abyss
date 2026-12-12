@@ -941,6 +941,7 @@ and no row below is open.
 | The Verger’s header citing a stale nearest-plan figure | [#2083](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2083) |
 | Hull headers quoting figures read against other hulls | [#2088](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2088) |
 | A camera jump stalling a frame, and High’s CPU cost | [#2087](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2087) |
+| The crater tutorial test counting its Low props before they all loaded | [#2132](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2132) |
 
 **How the project runs**
 

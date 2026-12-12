@@ -714,6 +714,7 @@ export const items = {
   2119: 'The Harvester’s bow marking sitting a few centimetres off the hull on one corner',
   2103: 'A test of whether the automatic loop does as well with less thinking effort per step, at lower cost',
   2104: 'A test of whether the length limit on the loop’s change write-ups makes every one the same length',
+  2132: 'A tutorial loading check that failed once in a while because it counted scenery before all of it had loaded',
   2023: 'Making each fleet recognisable from its outline alone, without colour',
   1956: 'The Consortium’s line ship, the Caisson, being rebuilt so its hull reads as one piece',
   1919: 'A test of whether the borrowed bug-finding guidance changes how a fix gets made',
