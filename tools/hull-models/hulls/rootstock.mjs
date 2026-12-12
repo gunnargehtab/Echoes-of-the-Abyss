@@ -93,7 +93,7 @@
  *   node forming, where the next site would bud. The cone the Reed's
  *   stem carries forward (`nose`) read as a ram at the conn view's tilt,
  *   on a hull with nothing to ram with.
- * - **The fluke lies flat.** 13.4 m across and 13.5 long, its notch off
+ * - **The fluke lies flat.** 13.9 m across and 13.75 long as built, its notch off
  *   the keel line and its port lobe the shorter: the starboard lobe ends
  *   1.0 m further aft and 1.0 m further off the keel as built, and is the
  *   accent the header names (#2067). Flat as the block says.
