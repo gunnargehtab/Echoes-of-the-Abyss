@@ -813,6 +813,36 @@ export function seat(
   return { at: at.toArray(), rot, normal: n.toArray(), gap };
 }
 
+/**
+ * How far the most proud corner of a plate's under face stands off `on`:
+ * `plate` is a `box(w, t, d)` that `seat` laid, and the answer is in world
+ * units at the time of the call, negative when every corner is sunk. `seat`
+ * lays a plate on the one facet under its station, so a plate that runs
+ * past a fold, or is wider than a round hull's facet, lifts a corner clear
+ * of the hull: 72 mm on the Harvester's bow stencil (#2119), 51 mm on the
+ * Bulwark's and 37 mm on two corners of four of the Abyssal Submersible's
+ * flank pads (#2141), and no reading caught any of them. A corner off the
+ * hull reads proud by the sign of its offset along the nearest facet's
+ * outward normal, the one `closestPoint` turns out of a closed part; a
+ * corner sunk into the hull, which is how a plate is mounted, reads negative.
+ */
+export function proudCorner(root, on, plate, [w, t, d]) {
+  const names = Array.isArray(on) ? on : [on];
+  const surfaces = sceneParts(root).parts.filter((p) => names.includes(p.name));
+  plate.updateMatrixWorld(true);
+  let worst = -Infinity;
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      const c = new THREE.Vector3((sx * w) / 2, -t / 2, (sz * d) / 2)
+        .applyMatrix4(plate.matrixWorld)
+        .toArray();
+      const hit = closestPoint(surfaces, c);
+      const out = hit.normal.reduce((s, n, k) => s + n * (c[k] - hit.point[k]), 0);
+      worst = Math.max(worst, out >= 0 ? hit.distance : -hit.distance);
+    }
+  return worst;
+}
+
 /* --------------------------------------------------------------------------
  * Radial placement, and the Vent Tap's faction-neutral skeleton.
  *

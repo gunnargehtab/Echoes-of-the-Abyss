@@ -57,6 +57,7 @@ import {
   sidedPost,
   strut,
   seat,
+  proudCorner,
   zLong,
   xLong,
 } from '../kit.mjs';
@@ -418,8 +419,25 @@ export function deckPlates(root, mats, { on, t, plates }) {
     if (!mats[finish]) throw new Error(`deckPlates: ${name} asks for '${finish}', not among ${Object.keys(mats)}`);
     const [x, z] = planOf(station);
     const { at, rot } = seat(root, on, [x, 0, z], { stand: t / 2, drop: true, yaw });
-    add(root, name, box(w, t, d), mats[finish], at, rot);
+    layPlate(root, 'deckPlates', on, name, [w, t, d], mats[finish], at, rot);
   }
+}
+
+// A corner may sink into the plate under it, which is how a patch is
+// mounted, and the deepest of the 656 the two builders laid sank 14.6 mm;
+// it may not stand off it. Every plate laid flush read under 0.05 mm, so a
+// millimetre is room for rounding and nothing else (#2141).
+const PROUD = 0.001;
+
+/** One plate, `add`ed where `seat` put it and refused if a corner stands off `on`. */
+function layPlate(root, builder, on, name, size, mat, at, rot) {
+  const plate = add(root, name, box(...size), mat, at, rot);
+  const proud = proudCorner(root, on, plate, size);
+  if (proud > PROUD)
+    throw new Error(
+      `${builder}: ${name} stands a corner ${(proud * 1000).toFixed(1)} mm off ${on}; ` +
+        'move its station so the whole plate lies on one facet (#2141)'
+    );
 }
 
 /**
@@ -5553,7 +5571,7 @@ export function shellPlates(root, mats, { on, r, axis = [0, 0], t, plates }) {
     if (!mats[finish]) throw new Error(`shellPlates: ${name} asks for '${finish}', not among ${Object.keys(mats)}`);
     const [sy, sz] = roundShell(axis, r + 1, deg);
     const { at, rot } = seat(root, on, [x, sy, sz], { stand: t / 2 });
-    add(root, name, box(w, t, d), mats[finish], at, rot);
+    layPlate(root, 'shellPlates', on, name, [w, t, d], mats[finish], at, rot);
   }
 }
 
