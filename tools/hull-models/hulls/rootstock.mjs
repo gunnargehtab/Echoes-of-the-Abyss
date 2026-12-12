@@ -25,6 +25,8 @@
  * to node; a sheath's lips flare for the instant a Runner clears them, and
  * the deck is dark again."
  *
+ * Accent: the fluke's starboard lobe, on `drive_fluke` — the longer of the two, 1.0 m further aft.
+ *
  * Built to that block and not ported from a binary, as every Phase 4
  * Commune hull was: the stem, its rings, the fluke, the vein and the marks
  * are the module's existing vocabulary, and the deck is one builder added
@@ -65,8 +67,9 @@
  *   way round is load-bearing), and the albedo never showed it: only a
  *   height probe with the rim reading *under* its floor did.
  * - **Sized to the Runner.** Each hollow opens 15.2–15.9 m long, 4.2–4.4 m
- *   across at the lip and 2.2–2.3 m deep, a little longer and deeper
- *   than the Runner and well wider — so the craft that fits a
+ *   across at the lip and 2.2–2.3 m deep, a little longer than the
+ *   Runner, well wider, and deeper than its 1.65 m body though not than
+ *   its 3.58 m fluke on edge — so the craft that fits a
  *   sheath is legible from it, its seed leaves folded along it as a bud's
  *   are. The pointed end of each hollow is forward, where a Runner's nose
  *   lies, and the scar is at the root, where its peduncle grew from the
@@ -87,13 +90,16 @@
  *   29.0 m by the box measure the intake frames.
  * - **A growing tip, not a nose.** The stem's own lathe closes to a
  *   rounded point at the bow, with `node_ring_4` 7.5 m behind it — the next
- *   node forming, where the next site would bud. The cone every other
- *   Commune stem carries forward (`nose`) read as a ram at the conn view's
- *   tilt, on a hull with nothing to ram with.
+ *   node forming, where the next site would bud. The cone the Reed's
+ *   stem carries forward (`nose`) read as a ram at the conn view's tilt,
+ *   on a hull with nothing to ram with.
  * - **The fluke lies flat.** 13.4 m across and 13.5 long, its notch off
- *   the keel line and its port lobe the shorter. Flat because the Reed's
- *   standing fluke is the drive of a 100 m/s hull and this one makes 55;
- *   the Drifter's, the Weaver's and the Bower's lie flat at 40–90.
+ *   the keel line and its port lobe the shorter: the starboard lobe ends
+ *   1.0 m further aft and 1.0 m further off the keel as built, and is the
+ *   accent the header names (#2067). Flat as the block says.
+ *   The Reed's lies flat too since #2067, its notch off the keel line as
+ *   this one's is and its starboard lobe the shorter; so do the
+ *   Drifter's, the Weaver's and the Bower's.
  * - **No roots.** A stolon roots at its nodes, and the name asks for it;
  *   tufts hung under the nodes read at the conn view's distance as the
  *   Directorate's folded limbs, so the name is carried by the nodes and

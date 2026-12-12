@@ -327,14 +327,15 @@ with a drive, sized to its berths. None carries a weapon.
   lit hoop ahead of it. Built loaded. Resting lamps: the hoop at each breech door (the
   chart's light), the sail's ports, two vent gratings on the stern's crown
   (`seatedLamps`) and a bow lamp; the muzzle floods are transients.
-- **Weaver.** `nose`, `stem` with `growthRings`, three `decoyPods` in a row down the aft
+- **Weaver.** `stem` with `growthRings`, its ridge tip a `podBody` lathed on from the stem's
+  last station to the bow, three `decoyPods` in a row down the aft
   two thirds — the Sower's bladder orb at one size, centred on the stem so it threads
   them — the aftmost in an open `layPort` in the tail (new: the stem's skin flared into a
   cup, a ridge lip, the sheath peeled back in sepals), a muscle-drive `driveFluke` hinged
-  on a `tailKnuckle` under the lip so the mouth astern stays clear, leaf `trimVanes`
-  forward. Not `mineSacs` and not tubes: each pod is a whole bladder that leaves the
-  hull. Resting lamps: navigation marks; the stem vein is under way only and clad; the
-  pods carry no lamp.
+  on a `tailKnuckle` under the lip so the mouth astern stays clear, one pair of leaf trim
+  vanes at one station forward, starboard the larger (`finPair`, #2067). Not `mineSacs`
+  and not tubes: each pod is a whole bladder that leaves the hull. Resting lamps:
+  navigation marks; the stem vein is under way only and clad; the pods carry no lamp.
 - **Thurible.** `rostrum` on the keel with a `claw` either side of it, the port one the
   crusher (`clawReach`); a broad domed head shield and five plates behind it, each narrower
   than the one ahead, a waist at every join (`tergites` in one call, each plate trailing
@@ -464,7 +465,8 @@ the Blight's, and §3.2 says which one the model lights.
   whose lit upward area has to be large.
 - **Reed.** `stem` with a fine `nose`, `growthRings` at two nodes where the stem swells, one
   narrow leaf blade off each node swept aft — starboard at the forward node, port at the
-  after, through `flank` — and a narrow deep muscle-drive fluke. New: the Corvette's two
+  after, through `flank` — and a muscle-drive fluke, narrow and deep on `standingFluke` as
+  first built (#787) and flat and forked on `driveFluke` since #2067 amended the block. New: the Corvette's two
   hardpoints grown into the stem below the nose as hollow lipped nodes, one a side, the
   seed torpedoes inside. No wing, bulbs, sac or bloom. Resting lamps: navigation marks; the
   node-to-node vein is under way only and clad; the lips flare only for a launch.
@@ -605,12 +607,12 @@ model of record by the owner's decision on #840.
   navigation marks, one on the crown behind the tip and one on the fluke. The
   node-to-node vein lights only under way, so it is clad in `bio_vein_unlit`. The lips'
   flare is the launch's +35 and carries no lamp.
-- **Runner.** `podBody` closed at the bow, one `growthRings` ring at the leaf node, and two
-  `leafWing` blades named `seed_leaf` off that one node, opposite and unequal, with no ring
-  and no vein. Also one `seedNodes` node under the chin to starboard, a `standingFluke`
-  astern, and `navMarks`. No new builder. It is built in the water with its leaves spread,
-  the only state in which it is drawn. Resting lamp: one mark on the crown. The lip's
-  flare is the firing transient and carries no lamp.
+- **Runner.** `podBody` closed at the bow, one `growthRings` ring at the leaf node, and one
+  `finPair` of leaves named `seed_leaf` off that one node, on stalks and swept aft, opposite
+  and unequal, with no ring, rib or vein. Also one `seedNodes` node under the chin to
+  starboard, a `standingFluke` astern, and `navMarks`. No new builder. It is built in the
+  water with its leaves spread, the only state in which it is drawn. Resting lamp: one mark
+  on the crown. The lip's flare is the firing transient and carries no lamp.
 - **Succentor.** `tergites` in three calls through `first`. The tail is two plates with the
   Dredge's `ridge` and a `spines` spine each. The deck is five lipless plates on a 13.5 m
   pitch, 0.3 as tall as they are wide and 25 m long each, so each join is a waist in the rim

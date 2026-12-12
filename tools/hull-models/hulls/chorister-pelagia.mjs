@@ -136,8 +136,8 @@
  *
  * THE DRIFTER'S FIELDED SIBLING. The Verger's is a dormant variant,
  * which nothing loads (docs/models-plan.md §3.4). Of the plans a player
- * can field the nearest to this one is the Drifter's, then the Cruiser's
- * and the Runner's. Until this hull the Drifter's nearest fielded plan was
+ * can field the nearest to this one is the Drifter's, then the
+ * Cruiser's. Until this hull the Drifter's nearest fielded plan was
  * another navy's, the Consortium's Cruiser (hulls/drifter.mjs); it is this
  * one now. The two are one skeleton, a seed pod with one pair of leaves
  * abaft amidships, and three things in the outline tell them apart.
