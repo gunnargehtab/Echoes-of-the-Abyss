@@ -41,9 +41,9 @@
  * move and the two removals, and nothing else. The generated outline's bow
  * lost one vertex of its port side with the tip's move: the model is
  * mirror-true part for part, and the asymmetry was `outlines.mjs`'s
- * simplifier, run once round a closed polygon, which was already leaving
- * eight unmatched points on this hull before the pass. Since #2136 the
- * tool walks both sides from the bow and the outline mirrors, 32 points.
+ * median and simplifier, each treating port unlike starboard, which were
+ * already leaving eight unmatched points on this hull before the pass.
+ * Since #2136 both mirror and so does the outline, 32 points.
  *
  * A third light went in #775, and it was never sealed: it was the one lit part
  * the block names and puts under way, so a lamp on it at rest contradicted the

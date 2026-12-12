@@ -1,12 +1,12 @@
 /**
  * tools/hull-maps/outlines.mjs writes a model that mirrors an outline that
- * mirrors (#2136). It did not: 30 of 44 committed outlines differed port
- * from starboard at their end stations, the Knights' mirrored hulls among
- * them, and three steps each broke it alone — the running median at a
- * side's two-station ends, the simplifier walking the two sides in opposite
- * directions, and the rounding of a half. Each plate below is drawn to trip
- * one of them and is mirrored by construction, so the answer is known on
- * paper; the last test holds the same property on every shipped hull whose
+ * mirrors (#2136). It did not: all ten shipped hulls whose vertices mirror
+ * carried a lopsided outline, and three steps each broke it alone — the
+ * running median at a side's two-station ends, the simplifier walking the
+ * two sides in opposite directions, and the rounding of a half. The first
+ * three plates below each trip one of them and the fourth two at once, and
+ * every plate is mirrored by construction, so the answer is known on paper;
+ * the last test holds the same property on every shipped hull whose
  * vertices mirror.
  *
  * It lives here and not beside the tool because `npm run test:hull-models`
@@ -96,8 +96,9 @@ test('a beam that rounds on a half rounds the same way a side', () => {
 });
 
 test('a bell with blades at its lip mirrors, bow to stern', () => {
-  // The Tocsin's plan in six spans: a collar wider than its barrel, a flare
-  // that steepens, blades wider than the lip. It trips all three at once.
+  // The Tocsin's plan in seven spans: a collar wider than its barrel, a
+  // flare that steepens, blades wider than the lip. It trips the median and
+  // the simplifier at once.
   const outline = outlineOf(
     plate([
       [50, 3],
