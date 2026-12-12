@@ -26,15 +26,15 @@
  * or the Reciter's needle: the barrel is thin and the hull is wide, and
  * neither is anything without the other. The model is the hull braced and
  * firing, which is the only state it fires in; under way the blades fold
- * flat along the skirt and the prism is lit. Dim at rest but for the
- * crystal in the collar and the one mark astern; under way,
- * sustained glow up the rail and along the crown's ridge seams, thrown
- * forward, faint on the beam and dark astern but for that mark; firing,
- * burning bright — the rail lit from breech to muzzle, the crystal spine
- * lit down the skirt, heat-shimmer about the collar — with the mouth of the
- * bell still dark, because the quarter it is loud in is the quarter it
- * fires into." (docs/asset-prompts-3d.md, Block 3, the siege hulls, as #786
- * and #2068 amended it)
+ * flat along the skirt and the prism is lit. Dim at rest but for the crystal
+ * in the collar and the one mark astern; under way, sustained glow up the
+ * rail and along the crown's ridge seams, thrown forward, faint on the beam
+ * and dark astern but for that mark; firing, burning bright — the rail lit
+ * from breech to muzzle, the crystal spine lit down the skirt, heat-shimmer
+ * about the collar — with the mouth of the bell still dark, because the
+ * quarter it is loud in is the quarter it fires into."
+ * (docs/asset-prompts-3d.md, Block 3, the siege hulls, as #786 and #2068
+ * amended it)
  *
  * Built, not ported (#786, off #540 Phase 4): drawn from the module's
  * vocabulary with no approved binary behind it, so every number here is a
@@ -189,9 +189,9 @@
  * - **The bell is pressed like a blade.** The block says faceted and says
  *   nothing of height. Six facets with a vertex on the crown is the Order's
  *   horn cut, and the pressing is what keeps a 48 m mouth from reading as
- *   a drum: 0.3 tall by 1 wide makes the rim 15.6 m tall, which the
- *   Responsory's rings and the Order's Cruiser (since #2032) both stand
- *   over.
+ *   a drum: 0.3 tall by 1 wide makes the bell 12.6 m tall at its tallest,
+ *   which the Responsory's rings and the Order's Cruiser (since #2032)
+ *   both stand over.
  * - **Which runs, and how deep a V** (#2068). The block names a waist, a
  *   knee, a sound-bow, a rim band and a shallow V, says each run is
  *   steeper than the one before it, and gives no station. The knee is at
@@ -223,8 +223,8 @@
  *   the narrower to port, so the bow reads +0.032 and −0.030 and the lip's
  *   corners +0.237 and −0.228, and the simplifier then keeps different
  *   points a side between the blades and the stern. Still a bell on its
- *   side, thinnest at the bow and widest at the very stern, and the
- *   pointed end still leads.
+ *   side, thinnest at the bow and widest astern, at the blades hung from
+ *   its lip, and the pointed end still leads.
  *
  * LAMPS THAT FLOAT (#907, from #894's measure). The collar stood 0.59 m
  * off the barrel: #786 gave it the Lance's bore of 2.8 round a barrel
@@ -304,9 +304,8 @@ const BORE = [
 
 // The bell: skirt and crown sharing the shoulder ring at x 10, the lip cut
 // to its V, four seams on the crown's shoulder ridges, and the crystal
-// spine swept down the crown ridge from inside the breech collar to a
-// point on the V's — the seams and the spine in the unlit finish (the
-// header).
+// spine swept down the crown ridge from inside the breech collar to the
+// V's point — the seams and the spine in the unlit finish (the header).
 hadron.bell(
   root,
   { alloy, unlit },

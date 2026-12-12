@@ -2024,12 +2024,12 @@ needle: the barrel is thin and the hull is wide, and neither is anything
 without the other. The model is the hull braced and firing, which is the
 only state it fires in; under way the blades fold flat along the skirt and
 the prism is lit. Dim at rest but for the crystal in the collar and the one
-mark astern; under way,
-sustained glow up the rail and along the crown's ridge seams, thrown
-forward, faint on the beam and dark astern but for that mark; firing,
-burning bright — the rail lit from breech to muzzle, the crystal spine lit
-down the skirt, heat-shimmer about the collar — with the mouth of the bell
-still dark, because the quarter it is loud in is the quarter it fires into.
+mark astern; under way, sustained glow up the rail and along the crown's
+ridge seams, thrown forward, faint on the beam and dark astern but for that
+mark; firing, burning bright — the rail lit from breech to muzzle, the
+crystal spine lit down the skirt, heat-shimmer about the collar — with the
+mouth of the bell still dark, because the quarter it is loud in is the
+quarter it fires into.
 ```
 
 ### The line hulls, and the anchor — the Corvette twice, and a bed with a drive
