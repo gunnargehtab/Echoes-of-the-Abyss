@@ -84,7 +84,19 @@
  *   to starboard, so the tail says which way the hull is facing. Both at
  *   strength 1, as the Spinner's two, the Drifter's one and the Glider's
  *   two are — and nothing else on the hull is lit: the pods carry no lamp
- *   (§3.2 rule 4), the sepals are membrane, the vein is clad.
+ *   (§3.2 rule 4), the sepals are membrane, the vein is clad. Each is
+ *   seated at its corners (`seatOn`), its foot 0.05 m under the lowest
+ *   skin at any of the four, as measured on the built parts: the bow
+ *   mark's corners lie 0.05 to 0.30 m under the stem's skin, and the tail
+ *   mark's 0.05 m under the lip at its two outboard corners and 0.145 at
+ *   its two inboard ones, where its foot also sinks up to 0.04 m into
+ *   the cup's shell under the lip. The lip is a ridge and falls away
+ *   either side of its crest, so the tail mark straddles it: the crest
+ *   runs through the box, whose top face stands 0.04 m over the crest's
+ *   highest point under it and is all in view from above. Until #2133 the tail mark's height
+ *   was read off the crest alone, and its foot stood 0.10 to 0.19 m over
+ *   the lip at its corners; it came down 0.24 m, the same box at the same
+ *   station, and it shows the 0.75 m² from above it showed.
  * - **One pair of vanes at one station, starboard the larger.** "A pair
  *   of leaf trim vanes forward" was two vanes that were not a pair until
  *   #2067, plates rooted along their chords at x 19.5 and 16.5, the port
@@ -151,11 +163,15 @@
  *   station, 0.27 to x 23.5, then 0.30 to 0.32 over the last 11.5 m,
  *   which are close to straight. Two parts draw the one curve. The
  *   stem's lathe carries it to x 26 and ends open there; `leaf_tip`, the
- *   ridge point every stem of this navy ends in, is lathed from the same
+ *   name the point of a stem carries in this navy, is lathed from the same
  *   station to the bow (`podBody` on the tip's stations, the module's
  *   builder for a lathed body) and pressed to the stem's own 0.8: 9 m
  *   long, twelve sides, 5.72 m across and 4.58 tall at its root, which
- *   is what the stem measures where it ends. They meet under the forward
+ *   is what the stem measures where it ends. Both are `chitin_hull`, the
+ *   owner's choice of #2133 on the lit sheet, so the one curve is one
+ *   value too: the tip was `growth_ridge`, and from the conn view the
+ *   last 9 m read as a lighter cone set behind the forward ring. They
+ *   meet under the forward
  *   ring's crest, because sixteen sides cannot meet twelve corner to
  *   corner: at that station the tip's outline runs from 0.09 m inside
  *   the stem's to 0.04 m outside it, and the ring stands 0.22 m and more
@@ -164,7 +180,7 @@
  *   at its root, on the 2 m end of the thread.
  *
  * The light, measured on 11 December 2026, after #2067's last change to
- * the geometry: nav_bow shows 0.5 m² from above and nav_tail 0.75, on the
+ * the plan: nav_bow shows 0.5 m² from above and nav_tail 0.75, on the
  * maps' four cells a metre, which the export prints as 1.3 m² facing up,
  * nothing hidden, on a plan of 510 m² by glb.mjs `topDown` (462
  * before). The bake at E(12) = 1.06 reads raw E 1.73 → calibrated 1.06
@@ -174,13 +190,18 @@
  * the Glider and the Drifter both carry a vein or a seam this hull does
  * not light. Before #2067 the same bake read raw E 1.89 at ×0.562 over
  * 7,676 px: the lamps are the same two boxes, the plan is 10 % larger,
- * and the map is centred on a wider box.
+ * and the map is centred on a wider box. #2133 re-clad the tip and
+ * lowered the tail mark, neither of which the bake reads from above: on
+ * 12 December 2026 the export and the bake printed the same figures, and
+ * the emissive map is the same file.
  * 22 parts, 2,920 triangles; by its vertices the model spans x ±35,
- * y −6.00..5.33 and z −6.88..8.48. The 15.4 m beam is the two vanes'
- * outer margins, the lip is 12.7 m across, and the 11.3 m of height is
- * the tail knuckle under the cup against the tail mark on the lip's crest
- * over it (the export prints y to 5.7 and the intake's box reads 11.7, three's
- * bounding box overstating the rotated sepals).
+ * y −6.00..5.21 and z −6.88..8.48. The 15.4 m beam is the two vanes'
+ * outer margins, the lip is 12.7 m across, and the 11.2 m of height is
+ * the tail knuckle under the cup against the tip of the sepal at 50°,
+ * which stands 0.12 m over the tail mark; the mark carried the height at
+ * 5.33 until #2133 seated it (the export prints y to 5.7 and the
+ * intake's box reads 11.7, three's bounding box overstating the rotated
+ * sepals).
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres.
@@ -322,21 +343,22 @@ const CUP = [
 ];
 const LIP = { tube: 0.4, rise: 0.4, halfWidth: 0.6 };
 const [MOUTH_X, MOUTH_R] = CUP[0];
-/** The lip's own count under the rule, and the flat its crest turns up. */
-const LIP_FLAT = Math.cos(
-  Math.PI /
-    cut.lathe(
-      [
-        [-LIP.halfWidth, MOUTH_R + LIP.tube - LIP.rise],
-        [0, MOUTH_R + LIP.tube],
-        [LIP.halfWidth, MOUTH_R + LIP.tube - LIP.rise],
-      ],
-      PRESSED
-    )
+/** The lip's own count under the rule. */
+const LIP_FACETS = cut.lathe(
+  [
+    [-LIP.halfWidth, MOUTH_R + LIP.tube - LIP.rise],
+    [0, MOUTH_R + LIP.tube],
+    [LIP.halfWidth, MOUTH_R + LIP.tube - LIP.rise],
+  ],
+  PRESSED
 );
-const lipCrest = (MOUTH_R + LIP.tube) * SQUASH * LIP_FLAT;
+/** The lip's back `dx` along the keel from its crest and `z` off it: a ridge, as squashed. */
+const lipBackAt = (dx, z) => {
+  const r = MOUTH_R + LIP.tube - (LIP.rise * Math.abs(dx)) / LIP.halfWidth;
+  return pelagia.latheBack(r, SQUASH, LIP_FACETS, z);
+};
 
-pelagia.podBody(root, ridge, { name: 'leaf_tip', profile: TIP, squash: SQUASH, cut });
+pelagia.podBody(root, chitin, { name: 'leaf_tip', profile: TIP, squash: SQUASH, cut });
 pelagia.stem(root, { chitin, ridge }, { profile: PROFILE, squash: SQUASH, cut });
 pelagia.growthRings(root, ridge, {
   name: 'stem_ring',
@@ -446,17 +468,21 @@ pelagia.sweptVein(root, veinUnlit, {
 
 // "Nearly black at rest, navigation marks only": two marks.
 const MARK = { w: 0.8, h: 0.4, d: 0.6, sink: 0.05 };
-/** A mark's centre height on the stem: its foot `sink` under the lowest skin at its corners. */
-const seatOn = (x, z) => {
+/**
+ * A mark's centre height on a back: its foot `sink` under the lowest skin
+ * at its four corners, so no corner stands off what it lies on. `back` is
+ * the surface's height at a station and an offset from the keel.
+ */
+const seatOn = (back, x, z) => {
   const corners = [-1, 1].flatMap((i) =>
-    [-1, 1].map((j) => backAt(x + (i * MARK.w) / 2, z + (j * MARK.d) / 2))
+    [-1, 1].map((j) => back(x + (i * MARK.w) / 2, z + (j * MARK.d) / 2))
   );
   return Math.min(...corners) - MARK.sink + MARK.h / 2;
 };
 pelagia.navMarks(root, light, {
   marks: [
-    ['nav_bow', 23.5, seatOn(23.5, -0.2), -0.2],
-    ['nav_tail', MOUTH_X, lipCrest + 0.15, 0.5],
+    ['nav_bow', 23.5, seatOn(backAt, 23.5, -0.2), -0.2],
+    ['nav_tail', MOUTH_X, seatOn((x, z) => lipBackAt(x - MOUTH_X, z), MOUTH_X, 0.5), 0.5],
   ],
   w: MARK.w,
   h: MARK.h,

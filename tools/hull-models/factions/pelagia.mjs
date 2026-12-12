@@ -3163,10 +3163,38 @@ export function bayLips(root, membrane, opts) {
  * so an outline drawn to the stern lands the hull's aftmost point a bevel
  * further aft — a caller that wants the file metre-true draws to the
  * design stern less the bevel.
+ *
+ * `rooted` is `leafFin`'s `{ inside, by }`, the host asked whether the
+ * paddle is mounted. The root's two corners are the outline's first point
+ * and its last, and every vertex of them as built must lie `by` or more
+ * inside (0.1 m unless given) or the fluke is refused: both faces' corners
+ * and the waist's, which the bevel stands off them. A face's corner is the
+ * one that leaves a peduncle first, since the skin is lower over it than
+ * on the crown, and the Reed's stood 5 mm out of its own while only the
+ * mid-plane was asked (#2133).
  */
 export function driveFluke(root, membrane, opts) {
-  const { outline, y = 0, t = 0.4, bevel = 0, name = 'drive_fluke' } = opts;
-  add(root, name, plan(outline, t, bevel), membrane, [0, y, 0]);
+  const { outline, y = 0, t = 0.4, bevel = 0, name = 'drive_fluke', rooted } = opts;
+  const paddle = plan(outline, t, bevel);
+  if (rooted) {
+    const { inside, by = 0.1 } = rooted;
+    const ends = [outline[0], outline[outline.length - 1]];
+    const at = paddle.getAttribute('position');
+    let [least, found] = [Infinity, 0];
+    for (let i = 0; i < at.count; i++) {
+      const [vx, vy, vz] = [at.getX(i), at.getY(i), at.getZ(i)];
+      // A bevel stands a corner's vertices up to its miter off the point.
+      if (!ends.some(([ex, ez]) => Math.hypot(vx - ex, vz - ez) <= 2 * bevel + 1e-6)) continue;
+      least = Math.min(least, inside(vx, y + vy, vz));
+      found++;
+    }
+    if (!found) throw new Error(`${name}: no root corner found to ask the host about`);
+    if (!(least >= by))
+      throw new Error(
+        `${name}: a root corner is ${least.toFixed(3)} m inside its host, under ${by}`
+      );
+  }
+  add(root, name, paddle, membrane, [0, y, 0]);
 }
 
 /* --------------------------------------------------------------------------

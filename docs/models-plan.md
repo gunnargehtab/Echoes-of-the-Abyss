@@ -327,8 +327,8 @@ with a drive, sized to its berths. None carries a weapon.
   lit hoop ahead of it. Built loaded. Resting lamps: the hoop at each breech door (the
   chart's light), the sail's ports, two vent gratings on the stern's crown
   (`seatedLamps`) and a bow lamp; the muzzle floods are transients.
-- **Weaver.** `stem` with `growthRings`, its ridge tip a `podBody` lathed on from the stem's
-  last station to the bow, three `decoyPods` in a row down the aft
+- **Weaver.** `stem` with `growthRings`, its tip a `podBody` in the stem's chitin (#2133),
+  lathed on from the stem's last station to the bow, three `decoyPods` in a row down the aft
   two thirds — the Sower's bladder orb at one size, centred on the stem so it threads
   them — the aftmost in an open `layPort` in the tail (new: the stem's skin flared into a
   cup, a ridge lip, the sheath peeled back in sepals), a muscle-drive `driveFluke` hinged
