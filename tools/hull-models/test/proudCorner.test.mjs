@@ -64,8 +64,8 @@ test('a plate hanging off a slab edge is refused, on every side', () => {
 });
 
 test('a millimetre is a metre’s thousandth on a root scaled after its plates', () => {
-  // 0.4 mm over the edge in units of a metre each, and 20 mm in units of a
-  // fiftieth of a metre, the Bastion's drawn scale.
+  // 0.4 mm over the edge in units of a metre each, and 20 mm in units of
+  // fifty metres each, about the Bastion's drawn scale.
   lay(slab(), 'slab', [4.5004, 0], [1, 1]);
   assert.throws(() => lay(slab(), 'slab', [4.5004, 0], [1, 1], { metre: 1 / 50 }), refused('slab'));
   lay(slab(), 'slab', [4.4996, 0], [1, 1], { metre: 1 / 50 });
