@@ -12,10 +12,10 @@
  * the Order's escort is two Clarions already), waits for all three to leave
  * the yard and shoots home, close and survey with the HUD on at
  * tools/render-stack/capture.mjs's distances, centred on the three new
- * hulls. A 95 m hull is a few pixels at 1,800 m, so a fourth camera,
- * `hulls`, stands 450 m off them. The clip is the camera dollied from home
- * to that one, a screenshot a step, so a software rasteriser's three frames
- * a second do not set its pace.
+ * hulls. A 95 m hull is about 60 px long at 1,800 m, too few to read a
+ * finish, so a fourth camera, `hulls`, stands 450 m off them. The clip is
+ * the camera dollied from home to that one, a screenshot a step, so a
+ * software rasteriser's three frames a second do not set its pace.
  *
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed
  * browser, as run-game's drive does; readings.json says which rasteriser
