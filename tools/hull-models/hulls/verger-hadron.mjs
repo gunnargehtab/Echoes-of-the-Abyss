@@ -159,9 +159,9 @@
  * The three `pressure_rib` hoops took the indigo with the ridge, which is
  * this script's reading of that pick and not the owner's own: alloy hoops
  * on an alloy blade would read in relief only, and the bays are to "read
- * as held between frames" from above. The duct stays indigo and the collars alloy. No part moved and no lamp
- * changed; `diff.mjs verger-hadron` lists those five finishes and nothing
- * else.
+ * as held between frames" from above. The duct stays indigo and the
+ * collars alloy. No part moved and no lamp changed; `diff.mjs
+ * verger-hadron` lists those five finishes and nothing else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
