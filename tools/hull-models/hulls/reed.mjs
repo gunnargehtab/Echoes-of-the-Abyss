@@ -126,8 +126,14 @@
  *   The port lobe is the wider and ends on the stern; the starboard lobe
  *   is the shorter, ending 0.27 m forward of it. The notch between them
  *   closes at x −32.98, 2.0 m in from the stern and 0.38 m to starboard of
- *   the keel. At x −28 the paddle is 1.19 m across on a peduncle 1.29 m
- *   wide, inside the stem's skin or the script throws, and the stem runs
+ *   the keel. At x −28 the paddle is 1.00 m across on a peduncle 1.29 m
+ *   wide, and its root is buried: every vertex of the root's two corners
+ *   lies under the peduncle's facets, the four on the paddle's two faces
+ *   by 0.045 m and the four on its waist by 0.18 to 0.19, or the script throws
+ *   under 0.03 (`driveFluke` `rooted`). The faces are 0.50 m across at
+ *   the root. They were 0.70 until #2133, and their corners stood 5 mm
+ *   out of the skin, which falls away from the crown faster than the
+ *   mid-plane the script then asked about. The stem runs
  *   on into the blade: its crown stands over the paddle's top face for
  *   the first 1.7 m, as a midrib, its last 3 m are under the face, and it
  *   ends 0.5 m forward of the notch. 4.9 m of bare stem lie between the
@@ -310,6 +316,28 @@ const crownAt = (x) => rAt(x) * SQUASH * FLAT;
  * root are held to, since a mount that stands out of its host floats.
  */
 const inStem = (x, y, z) => Math.hypot(z / rAt(x), y / (rAt(x) * SQUASH)) < FLAT;
+/**
+ * How far under the stem's facets a point lies, in metres across its
+ * station and negative outside them: the least of its distances inside
+ * the section's flats, the section being the polygon `loft` cuts, a
+ * vertex on the beam, pressed to `SQUASH`. `inStem`'s ellipse cannot say
+ * by how much, and a margin wants a length.
+ */
+const underStem = (x, y, z) => {
+  const r = rAt(x);
+  const corner = (k) => {
+    const a = (2 * Math.PI * k) / FACETS;
+    return [r * Math.cos(a), r * SQUASH * Math.sin(a)];
+  };
+  let least = Infinity;
+  for (let k = 0; k < FACETS; k++) {
+    const [z0, y0] = corner(k);
+    const [z1, y1] = corner(k + 1);
+    const [ez, ey] = [z1 - z0, y1 - y0];
+    least = Math.min(least, ((y - y0) * ez - (z - z0) * ey) / Math.hypot(ez, ey));
+  }
+  return least;
+};
 
 /** The two nodes: where the stem swells, where a leaf springs, where the vein ends. */
 const FORE_NODE = 16;
@@ -467,7 +495,7 @@ pelagia.leafWing(
 const BEVEL = 0.2;
 const FLUKE_T = 0.4;
 const FLUKE = [
-  [-28.0, 0.35],
+  [-28.0, 0.25],
   [-29.6, 1.3],
   [-31.3, 2.35],
   [-33.0, 3.15],
@@ -482,18 +510,20 @@ const FLUKE = [
   [-32.2, -3.5],
   [-30.4, -2.3],
   [-29.2, -1.3],
-  [-28.0, -0.35],
+  [-28.0, -0.25],
 ];
-// Mounted, not bolted on: the root's two corners, once the bevel has carried
-// them out, stand inside the peduncle (`inStem`), or the paddle starts in
-// open water beside the stem.
-for (const [x, z] of [FLUKE[0], FLUKE.at(-1)])
-  if (!inStem(x, 0, Math.abs(z) + BEVEL))
-    throw new Error(
-      `drive_fluke: its root at x ${x} stands ${Math.abs(z) + BEVEL} m off the keel, ` +
-        `outside the peduncle's ${(rAt(x) * FLAT).toFixed(2)}`
-    );
-pelagia.driveFluke(root, membrane, { y: 0, t: FLUKE_T, bevel: BEVEL, outline: FLUKE });
+// Mounted, not bolted on: every vertex of the root's two corners, on both
+// faces and on the waist the bevel carries out, lies `ROOT_UNDER` or more
+// under the peduncle's skin, or the script throws (`driveFluke` `rooted`).
+// The faces' corners are the ones to ask: the skin is lowest over them.
+const ROOT_UNDER = 0.03;
+pelagia.driveFluke(root, membrane, {
+  y: 0,
+  t: FLUKE_T,
+  bevel: BEVEL,
+  outline: FLUKE,
+  rooted: { inside: underStem, by: ROOT_UNDER },
+});
 
 // The node-to-node vein, dark: under way only, so clad in the vein's unlit
 // finish. It runs crest to crest and leaves the crown line to the bow mark.
