@@ -131,9 +131,9 @@
  *   lies under the peduncle's facets, the four on the paddle's two faces
  *   by 0.045 m and the four on its waist by 0.18 to 0.19, or the script throws
  *   under 0.03 (`driveFluke` `rooted`). The faces are 0.50 m across at
- *   the root. They were 0.70 until #2133, and their corners stood 5 mm
- *   out of the skin, which falls away from the crown faster than the
- *   mid-plane the script then asked about. The stem runs
+ *   the root. They were 0.70 until #2133, and their corners, on the
+ *   faces where the skin has fallen away from the crown, stood 5 mm out
+ *   of it; the script then asked only about the mid-plane. The stem runs
  *   on into the blade: its crown stands over the paddle's top face for
  *   the first 1.7 m, as a midrib, its last 3 m are under the face, and it
  *   ends 0.5 m forward of the notch. 4.9 m of bare stem lie between the
