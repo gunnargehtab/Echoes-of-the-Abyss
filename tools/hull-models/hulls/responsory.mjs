@@ -39,10 +39,11 @@
  *
  * `node tools/hull-models/diff.mjs responsory-hadron 2059d57` lists the core's
  * move and the two removals, and nothing else. The generated outline's bow
- * loses one vertex of its port side with the tip's move: the model is
- * mirror-true part for part, and the asymmetry is `outlines.mjs`'s
- * simplifier, run once round a closed polygon, which was already leaving
- * eight unmatched points on this hull before the pass.
+ * lost one vertex of its port side with the tip's move: the model is
+ * mirror-true part for part, and the asymmetry was `outlines.mjs`'s
+ * median and simplifier, each treating port unlike starboard, which were
+ * already leaving eight unmatched points on this hull before the pass.
+ * Since #2136 both mirror and so does the outline, 32 points.
  *
  * A third light went in #775, and it was never sealed: it was the one lit part
  * the block names and puts under way, so a lamp on it at rest contradicted the

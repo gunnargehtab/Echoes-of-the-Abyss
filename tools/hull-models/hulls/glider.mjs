@@ -165,8 +165,9 @@
  *   three, the port wing's vein being the fourth; `nav_bow` is at
  *   x = +20.4 where it was at +22, and `nav_wing` at x = −9.7 and 13.0 m
  *   off the keel where it was at −15.5 and 9.2 m, and both are buds
- *   where they were boxes. The generated outline has 12 vertices where it
- *   had 15. The baked map is 220 by 147 px where it was 220 by 99, and
+ *   where they were boxes. The generated outline had 12 vertices where it
+ *   had 15, and has 13 since #2136 mirrored the tool's two sides. The
+ *   baked map is 220 by 147 px where it was 220 by 99, and
  *   the plan 730 m² where it was 612 m². The model is 5.0 m from keel to
  *   top where it was 5.4 m; the mean height on the baked map is 0.53
  *   where it was 0.63, two wings lying low where one did, and the mean

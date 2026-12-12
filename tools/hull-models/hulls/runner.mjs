@@ -141,7 +141,7 @@
  * blade was 284.
  *
  * The outline is cut from the model (`hullOutlines.generated.ts`), and
- * silhouettes.ts carries no hand-drawn entry for the kind. It is seventeen
+ * silhouettes.ts carries no hand-drawn entry for the kind. It is eighteen
  * vertices, in shares of the length from the middle of the plan's box,
  * which the larger leaf puts 0.12 m to starboard of the keel: a body at
  * +0.086 and −0.094 forward

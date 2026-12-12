@@ -74,10 +74,11 @@
  *   mouth is deeper still. The maps show 7 m of it rather than 9, because
  *   the head and its hood lie over the slit from x 30.3 to 33.8 and the
  *   mask does not open until 33.1 — 0.086 of the length in plan.
- *   `outlines.mjs` closes every bow at the mean of the first station's
- *   extremes, as it does the Herald's, so the track a scope resolves is a
- *   blunt bow closing at one point, +0.044, and the cleft is the maps'
- *   and the conn view's to show.
+ *   `outlines.mjs` closes every bow at the mean of the smoothed first
+ *   station's extremes, as it does the Herald's, and smoothed that
+ *   station reads the outboard of the first two, +0.052 and −0.068. So the
+ *   track a scope resolves is a blunt bow closed at one point, −0.008, and
+ *   the cleft is the maps' and the conn view's to show.
  * - **Where the arm stands, and how it folds.** The root is a knuckle of
  *   ridge r 1.0 at (28.4, 1.9, 0.3), half-sunk in the nose's crown where
  *   the lobes' inner faces are 4 m apart at that height; the first stem,
@@ -206,9 +207,11 @@
  * model (hullOutlines.generated.ts) is nineteen points about the box's
  * middle, which the larger vane puts 0.9 m to starboard of the keel: the
  * vanes at +0.13 and −0.13, the pod to +0.071 and −0.094, the fluke at
- * +0.058 and −0.074, and the bow closed at one point, +0.044, as
- * `outlines.mjs` closes every bow at the mean of the first station's
- * extremes.
+ * +0.058 and −0.074, and the bow closed at one point, −0.008, as
+ * `outlines.mjs` closes every bow at the mean of the smoothed first
+ * station's extremes: the outboard of the first two stations a side,
+ * +0.052 and −0.068 (+0.044 until #2136 gave port's end the outboard of
+ * its two, as starboard's had).
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';

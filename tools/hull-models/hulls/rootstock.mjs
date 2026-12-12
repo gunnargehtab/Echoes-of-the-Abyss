@@ -136,9 +136,9 @@
  * 5,172.
  *
  * The hand-drawn entry in silhouettes.ts stays until the kind is wired
- * (docs/models-plan.md §2). The generated outline is twenty-seven vertices:
- * a stem at ±0.02–0.047 carrying four lobes that alternate — starboard to
- * +0.107 at x 0.31 and 0.0, port to −0.107 at x 0.15 and −0.175 — each
+ * (docs/models-plan.md §2). The generated outline is twenty-eight vertices:
+ * a stem at ±0.02–0.042 carrying four lobes that alternate — starboard to
+ * +0.107 at x 0.31 and −0.025, port to −0.107 at x 0.15 and −0.175 — each
  * leaning forward from its node, and a fluke of +0.060 and −0.053 astern.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';

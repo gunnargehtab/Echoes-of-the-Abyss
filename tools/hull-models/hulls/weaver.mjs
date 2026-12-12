@@ -207,12 +207,12 @@
  * stem and none a segment join; nearest plan the Commune's Blight, its
  * nearest kin, and the nearest of another navy's the Knights' Versicle.
  * The command reads the nearest plan live. The outline `outlines.mjs`
- * cuts from this model (hullOutlines.generated.ts) is thirty-two points
+ * cuts from this model (hullOutlines.generated.ts) is thirty-three points
  * about the box's middle, which the larger vane puts 0.8 m to starboard
  * of the keel: the vanes at +0.109 and −0.109, the beads' beams at
  * +0.062 to +0.066 and −0.086 to −0.088, the seed body's at +0.046 and
  * −0.069, the thread at +0.019 to +0.020 and −0.042 to −0.043, and the
- * bow closed at one point, −0.010.
+ * bow closed at one point, −0.011.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';

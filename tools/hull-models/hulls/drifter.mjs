@@ -179,7 +179,8 @@
  *   triangles where there were 1,752. The three lamps keep their names;
  *   `nav_bow` is at x = +24.8 where it was at +27, and the seams are on
  *   the back, 3.4 and 3.5 m off the keel, where they were 4.1 and 4.2 m.
- *   The generated outline keeps its 19 vertices. The baked map is 248 by
+ *   The generated outline kept its 19 vertices, and is 18 since #2136
+ *   mirrored the tool's two sides. The baked map is 248 by
  *   121 px where it was 248 by 66, and the plan 720 m² where it was
  *   586 m². The model is 9.94 m from keel to top where it was 8.9 m, so
  *   the sprite's relief is spread over a taller range
