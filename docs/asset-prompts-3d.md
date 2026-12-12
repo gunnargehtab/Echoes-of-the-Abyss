@@ -2011,12 +2011,13 @@ the crown: a faceted emitter rail on the centreline, a third of the length,
 ending in a crystal muzzle collar. Behind it the whole hull is the bell,
 drawn in straight runs that meet at points — a faceted skirt of pale alloy
 that runs slender from the crown's shoulders, opens at a knee into the
-sound-bow, and ends in a rim band at a lip astern that is the widest beam
-on any Order hull. The lip is cut back in a V between its two corners, so
-the mouth stands open from above; a violet crystal spine runs down the back
-from the breech to the V's point, and at the lip's two corners brace blades
-swing out and down when the hull stops, and lock; in the mouth of the bell,
-the drive prism, dark, because a hull that is firing is a hull that is not
+sound-bow, and opens wider again down a rim band to a lip astern that is
+the widest beam on any Order hull, each run steeper than the one before it.
+The lip is cut back in a shallow V between its two corners, so the mouth
+stands open from above; a violet crystal spine runs down the back from the
+breech to the V's point, and at the lip's two corners brace blades swing
+out and down when the hull stops, and lock; in the mouth of the bell, the
+drive prism, dark, because a hull that is firing is a hull that is not
 moving, and seen from above between the lip's corners. No guard wings, no
 crossguard, no canards — nothing of the Lance's chevron or the Reciter's
 needle: the barrel is thin and the hull is wide, and neither is anything

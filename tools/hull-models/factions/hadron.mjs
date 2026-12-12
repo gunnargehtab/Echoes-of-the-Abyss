@@ -23,10 +23,10 @@
  * on 105 m of length — 0.457, the widest body in the navy — because its block
  * says "a lip astern that is the widest beam on any Order hull". What keeps
  * it off the slab is not its width but its construction: a six-facet bell
- * that widens run by run to its very stern and opens there in a V, not an
- * extrusion, and the barrel a fifth of it in beam standing thin ahead of it
- * (`bell`, `emitterRail`). A wide body without a block ordering it is still
- * the silhouette above.
+ * that widens run by run to its very stern, each run steeper than the one
+ * ahead of it, and opens there in a V, not an extrusion, and the barrel a
+ * fifth of it in beam standing thin ahead of it (`bell`, `emitterRail`). A
+ * wide body without a block ordering it is still the silhouette above.
  *
  * The Harvester's block does say "wide cargo body", and it is not a second
  * such order. Its approved export drew the words as a box 20 m in beam, the
@@ -717,7 +717,7 @@ export function finAndKeel(root, alloy, { fin, keel = null, t = 0.6 }) {
  * axis, for a drive that sits in the spine rather than in the tail (the
  * Antiphon); every other Order hull leaves it on the axis. `mark.pitch` lays
  * the mark on a crown that slopes — the Tocsin's bell rises 14° up its
- * sound-bow where the mark sits, and a level box there is buried at one
+ * rim band where the mark sits, and a level box there is buried at one
  * end and floating at the other; every other Order hull's crown is level
  * under its mark and leaves it at 0, which writes the rotation it always
  * had.
@@ -2201,13 +2201,20 @@ function alongFrame(mesh, X, Z) {
  * quads on diagonals that turn with the bearing, not ones that mirror
  * across the keel (#2117 found the same in kit.mjs `sweep`).
  *
- * `to` on the skin's last station but one closes a triangle of each crown
- * and keel quad to nothing. Those go, and the one left on each flank is
- * welded to the ring's own vertex there, so port and starboard shade from
- * the same normal. `bore` and `aft` are the skirt's profile as `bell` lays
- * it, the bore's last station the lip's inner edge and `aft`'s first its
- * outer; the geometry is the lathe before its pressing, which keeps a plane
- * a plane. The lathe's normals stay as three computed them.
+ * The lip's face then takes vertices of its own, each with its face's
+ * normal. A lathe blends a lip vertex's normal from the skin and the face,
+ * which passes while the face looks dead astern; cut to a V it tilts up
+ * into the conn view, and at review its inner edge was shading from the
+ * bore's normal, turned 138° from the face. The skin and the bore keep the
+ * lathe's normals as three computed them.
+ *
+ * `to` may lie anywhere on the skin's last run. On that run's forward
+ * station it closes a triangle of each crown and keel quad to nothing;
+ * those go, and the one left on each flank is welded to the ring's own
+ * vertex there, so port and starboard shade from the same normal. `bore`
+ * and `aft` are the skirt's profile as `bell` lays it, the bore's last
+ * station the lip's inner edge and `aft`'s first its outer; the geometry
+ * is the lathe before its pressing, which keeps a plane a plane.
  */
 function cutLip(geo, bore, aft, to) {
   const n = bore.length + aft.length;
@@ -2244,16 +2251,38 @@ function cutLip(geo, bore, aft, to) {
     pos.setXYZ(i * n + jIn, x, up * r, 0);
     if (to === runX) moved.push(lip);
   }
-  pos.needsUpdate = true;
   // The skin's triangles are those whose every vertex is on the skin:
-  // there a moved vertex gives way to the ring's, one station on.
+  // there a moved vertex gives way to the ring's, one station on. The lip
+  // face's are those wholly on the two lip rings.
   const index = geo.getIndex();
   const kept = [];
+  const face = [];
   for (let t = 0; t < index.count; t += 3) {
     let tri = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
     if (tri.every((v) => v % n >= jOut)) tri = tri.map((v) => (moved.includes(v) ? v + 1 : v));
-    if (new Set(tri).size === 3) kept.push(...tri);
+    if (new Set(tri).size !== 3) continue;
+    if (tri.every((v) => v % n === jIn || v % n === jOut)) face.push(tri);
+    else kept.push(...tri);
   }
+  const nor = geo.getAttribute('normal');
+  const uv = geo.getAttribute('uv');
+  const P = Array.from(pos.array);
+  const N = Array.from(nor.array);
+  const U = Array.from(uv.array);
+  const at = (v) => new THREE.Vector3().fromBufferAttribute(pos, v);
+  for (const tri of face) {
+    const [a, b, c] = tri.map(at);
+    const flat = b.sub(a).cross(c.sub(a)).normalize();
+    for (const v of tri) {
+      kept.push(P.length / 3);
+      P.push(pos.getX(v), pos.getY(v), pos.getZ(v));
+      N.push(flat.x, flat.y, flat.z);
+      U.push(uv.getX(v), uv.getY(v));
+    }
+  }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   geo.setIndex(kept);
 }
 
@@ -2261,9 +2290,10 @@ function cutLip(geo, bore, aft, to) {
  * The bell — the Tocsin's hull (#786): "a bell in plan, bilaterally
  * symmetric, laid on its side with the crown forward and the mouth astern
  * … a faceted skirt of pale alloy that runs slender from the crown's
- * shoulders, opens at a knee into the sound-bow, and ends in a rim band at
- * a lip astern that is the widest beam on any Order hull. The lip is cut
- * back in a V between its two corners … a violet crystal spine runs down
+ * shoulders, opens at a knee into the sound-bow, and opens wider again
+ * down a rim band to a lip astern that is the widest beam on any Order
+ * hull, each run steeper than the one before it. The lip is cut back in a
+ * shallow V between its two corners … a violet crystal spine runs down
  * the back from the breech to the V's point" (docs/asset-prompts-3d.md,
  * Block 3, the siege hulls, as #2068 amended it). Not `bladeBody`: a
  * blade is fullest amidships and drawn to both ends, and this widens to its
@@ -2298,10 +2328,10 @@ function cutLip(geo, bore, aft, to) {
  * swept along the ridge (kit.mjs `sweep`) at every x in `spine.stations`,
  * its centre `spine.lift` over the skin so its lower vertex is bedded and
  * its upper stands clear. `spineInlay` is a lathe at one height and cannot
- * follow a back that rises 6.6 m from the breech to the mouth. `halfBeam` may be a pair
- * `[at the first station, at the last]` for a run that widens as the bell
- * does. It is `unlit` for the reason the seams are: the block lights it
- * firing and nowhere earlier.
+ * follow a back that rises 5.1 m from the breech to the mouth's V.
+ * `halfBeam` may be a pair `[at the first station, at the last]` for a run
+ * that widens as the bell does. It is `unlit` for the reason the seams
+ * are: the block lights it firing and nowhere earlier.
  *
  * `notch` cuts the mouth open from above (#2068): the lip's crown and keel
  * points are drawn forward along their own ridges to the station `notch`,
