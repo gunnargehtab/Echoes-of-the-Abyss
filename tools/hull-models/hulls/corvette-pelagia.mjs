@@ -112,8 +112,12 @@
  *   sheet. The chart's bake takes a cladding in at 0.22 + 0.3 of its luma
  *   (bake.ts) before it shades it and adds the lamps: 0.49 for spore pale
  *   over a body at 0.25, where membrane is 0.36, the fins' value and
- *   still a step over the sheath's 0.27. So the hardpoints read as pods
- *   and not as lamps. The Cruiser's stay pale: it is the loud ship.
+ *   still a step over the sheath's 0.27. The conn view sets a hull's
+ *   cladding by its brightest finish (rosterModels.ts `recolor`), and
+ *   with no spore pod on the hull that is the membrane now, as on the
+ *   Light Scout and the Harvester: there the seeds keep the 0.160 they
+ *   had and the fins rise from 0.100 to it. The owner kept the pick
+ *   knowing that. The Cruiser's stay pale: it is the loud ship.
  * - **The round fluke**, where the Scout forks.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image (`finPair`).
