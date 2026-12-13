@@ -102,7 +102,8 @@ describe('frame parts: where the worst frame went', () => {
     parts.begin(0);
     parts.end('world', 300, none);
     parts.reset();
-    assert.equal(parts.worst, null, 'a new station inherits no worst frame');
+    const inherited = parts.worst;
+    assert.equal(inherited, null, 'a new station inherits no worst frame');
     parts.begin(400);
     parts.end('world', 404, none);
     assert.equal(parts.worst?.ms, 4, 'the next station reports its own');
