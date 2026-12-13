@@ -640,12 +640,14 @@ bathyarch.deckHatches(root, { hatch: rust, wheel: grey }, {
   ],
   cut,
 });
+// Inboard of the fold in the bow cap: at z 8.6 a corner stood 51 mm clear
+// of the hull (#2141).
 bathyarch.deckPlates(root, { amber }, {
   on: 'pressure_hull_bow',
   t: 0.15,
   plates: [
-    ['stencil_bow_s', 'amber', [1.2, 4], [59.5, 8.6]],
-    ['stencil_bow_p', 'amber', [1.2, 4], [59.5, -8.6]],
+    ['stencil_bow_s', 'amber', [1.2, 4], [59.5, 8.2]],
+    ['stencil_bow_p', 'amber', [1.2, 4], [59.5, -8.2]],
   ],
 });
 

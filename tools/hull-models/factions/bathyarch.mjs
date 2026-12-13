@@ -57,6 +57,7 @@ import {
   sidedPost,
   strut,
   seat,
+  proudCorner,
   zLong,
   xLong,
 } from '../kit.mjs';
@@ -410,7 +411,7 @@ const planOf = (s) => (s.length === 3 ? [s[0], s[2]] : s);
  * finish a key of `mats`. The plate is dropped onto `on` straight under its
  * station and lies on the facet it lands on, `w` along x before the yaw.
  */
-export function deckPlates(root, mats, { on, t, plates }) {
+export function deckPlates(root, mats, { on, t, plates, metre = 1 }) {
   for (const [name, finish, [w, d], station, yaw = 0] of plates) {
     // A finish the call did not hand over would go in as three's default —
     // unnamed, white and unlit — which is what two of the pass's plates did
@@ -418,8 +419,31 @@ export function deckPlates(root, mats, { on, t, plates }) {
     if (!mats[finish]) throw new Error(`deckPlates: ${name} asks for '${finish}', not among ${Object.keys(mats)}`);
     const [x, z] = planOf(station);
     const { at, rot } = seat(root, on, [x, 0, z], { stand: t / 2, drop: true, yaw });
-    add(root, name, box(w, t, d), mats[finish], at, rot);
+    layPlate(root, 'deckPlates', on, name, [w, t, d], mats[finish], at, rot, metre);
   }
+}
+
+// A corner may sink into the plate under it, which is how a patch is
+// mounted, and the deepest of the 656 the two builders laid sank 14.6 mm;
+// it may not stand off it. Every plate laid flush read under 0.05 mm, so a
+// millimetre is room for rounding and nothing else (#2141). It is a metre's
+// thousandth, and every script lays its plates before `metreTrue` or
+// `fitFootprint` scales its root to metres. A hull drawn at its length in
+// metres needs nothing; a structure drawn at another scale hands both
+// builders `metre`, the units it draws in to the metre, `DRAWN / L`, or the
+// Bastion's millimetre would be 51 mm, loose enough to pass the
+// Submersible's 37.
+const PROUD = 0.001;
+
+/** One plate, `add`ed where `seat` put it and refused if a corner stands off `on`. */
+function layPlate(root, builder, on, name, size, mat, at, rot, metre) {
+  const plate = add(root, name, box(...size), mat, at, rot);
+  const proud = proudCorner(root, on, plate, size) / metre;
+  if (proud > PROUD)
+    throw new Error(
+      `${builder}: ${name} stands a corner ${(proud * 1000).toFixed(1)} mm off ${on}; ` +
+        'move its station so the whole plate lies on one facet (#2141)'
+    );
 }
 
 /**
@@ -5548,12 +5572,12 @@ const roundShell = ([y, z], reach, deg) => {
  * onto a deck from above, and cannot reach a flank. `axis` is the drum's
  * `[y, z]` and `r` its radius.
  */
-export function shellPlates(root, mats, { on, r, axis = [0, 0], t, plates }) {
+export function shellPlates(root, mats, { on, r, axis = [0, 0], t, plates, metre = 1 }) {
   for (const [name, finish, [w, d], [x, deg]] of plates) {
     if (!mats[finish]) throw new Error(`shellPlates: ${name} asks for '${finish}', not among ${Object.keys(mats)}`);
     const [sy, sz] = roundShell(axis, r + 1, deg);
     const { at, rot } = seat(root, on, [x, sy, sz], { stand: t / 2 });
-    add(root, name, box(w, t, d), mats[finish], at, rot);
+    layPlate(root, 'shellPlates', on, name, [w, t, d], mats[finish], at, rot, metre);
   }
 }
 

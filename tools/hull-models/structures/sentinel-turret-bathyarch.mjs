@@ -215,6 +215,7 @@ bathyarch.baseLamp(
     cut,
   });
   bathyarch.deckPlates(root, { grey, rust }, {
+    metre: DRAWN / L,
     on: 'base_raft',
     t: 0.012,
     plates: [

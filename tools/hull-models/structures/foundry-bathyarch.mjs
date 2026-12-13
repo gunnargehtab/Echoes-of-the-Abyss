@@ -311,6 +311,7 @@ bathyarch.deckPosts(root, black, {
 // the two-unit margins past the slab's ends, three each — "patchworked",
 // alternating, as the hall's own patches alternate rust and black.
 bathyarch.deckPlates(root, { grey, black }, {
+  metre: DRAWN / L,
   on: 'foundation_step',
   t: 0.12,
   plates: [
@@ -345,6 +346,7 @@ bathyarch.deckHatches(root, { hatch: grey, wheel: rust }, {
   ],
 });
 bathyarch.deckPlates(root, { grey, rust }, {
+  metre: DRAWN / L,
   on: 'hall_roof',
   t: 0.12,
   plates: [
