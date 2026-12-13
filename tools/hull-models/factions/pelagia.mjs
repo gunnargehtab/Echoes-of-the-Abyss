@@ -119,9 +119,9 @@ const TAU = 2 * Math.PI;
  *   `algae_membrane`, so the two match every model with membrane and no
  *   spore pod exactly. The Sentinel Turret and the Thurible carry neither,
  *   and anchor on `algae_hull` and `growth_ridge` in turn. The rule, not a
- *   roll call, is kept here: a count went stale when #2144 moved the
- *   Corvette (#2146). The light is untouched: same emissive, each model's own
- *   strength. Since #891 it is the token's lamp on every model but for
+ *   roll call, is kept here: the counts went stale as hulls were added and
+ *   changed finish (#2146). The light is untouched: same emissive, each
+ *   model's own strength. Since #891 it is the token's lamp on every model but for
  *   the Cruiser's frill: the structures' `biolight_green` (#14351A at
  *   0.35), the Submersible's `biolum-vein` (#14301A), the Veil's
  *   `bio-vein` and `bio-vein-dim` (#0F2A12 at 0.45 and 0.5) and the
