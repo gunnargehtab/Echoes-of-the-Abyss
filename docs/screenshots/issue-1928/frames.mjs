@@ -237,6 +237,9 @@ export default async ({ page, shot, recordingStartedMs }) => {
         // OPEN=1 pair prices against the same page without them (#1637).
         connMs: probe.avgConnMs ?? null,
         worstConnMs: probe.worstConnMs ?? null,
+        // That worst frame by section, and what it linked or uploaded: what
+        // names a stall after a jump (#2087, #2150).
+        worstConn: probe.worstConn ?? null,
         queued,
         // High's budget, read queued and unpaced on the named GPU (gate 6).
         insideBudget:

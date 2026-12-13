@@ -79,3 +79,69 @@ export class FrameCost {
 export function ms(value: number): number {
   return Number(value.toFixed(2));
 }
+
+/** What a frame added to the renderer: three's own counts, read at its start and end. */
+export interface FrameAdds {
+  readonly programs: number;
+  readonly textures: number;
+  readonly geometries: number;
+}
+
+/** The station's worst frame, split: milliseconds a section, and what it added. */
+export interface WorstFrame {
+  readonly ms: number;
+  readonly parts: Readonly<Record<string, number>>;
+  readonly added: FrameAdds;
+}
+
+/**
+ * The station's worst conn frame, split by the sections the frame names.
+ *
+ * `FrameCost.worst` says how long the worst frame took and nothing of why.
+ * The stalls after a camera jump on the named GPU (#2087, #2150) read 50 to
+ * 650 ms there and do not reproduce on a software rasteriser, so the run that
+ * sees one has to bring back where the time went: a section that holds it
+ * names the work, a program the frame added names a link, and time spread
+ * over every section names something outside them, a collection or a wait.
+ * Like `FrameCost`, it never reads a clock: the caller hands it each time.
+ */
+export class FrameParts {
+  private readonly frame = new Map<string, number>();
+  private startedAt = 0;
+  private lastAt = 0;
+  private worstFrame: WorstFrame | null = null;
+
+  /** The frame starts at `t`. */
+  begin(t: number): void {
+    this.frame.clear();
+    this.startedAt = t;
+    this.lastAt = t;
+  }
+
+  /** The section `name` ends at `t`: the time since the last mark is its. A
+   * name marked twice in a frame sums. */
+  mark(name: string, t: number): void {
+    this.frame.set(name, (this.frame.get(name) ?? 0) + (t - this.lastAt));
+    this.lastAt = t;
+  }
+
+  /** The frame ends at `t`, its last section named `name`; kept if the station's worst. */
+  end(name: string, t: number, added: FrameAdds): void {
+    this.mark(name, t);
+    const total = t - this.startedAt;
+    if (this.worstFrame !== null && total <= this.worstFrame.ms) return;
+    const parts: Record<string, number> = {};
+    for (const [section, spent] of this.frame) parts[section] = ms(spent);
+    this.worstFrame = { ms: ms(total), parts, added };
+  }
+
+  /** A station boundary, as `FrameCost.reset`. */
+  reset(): void {
+    this.worstFrame = null;
+  }
+
+  /** This station's worst frame, or null before its first. */
+  get worst(): WorstFrame | null {
+    return this.worstFrame;
+  }
+}

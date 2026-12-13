@@ -2359,6 +2359,23 @@ describe('renderer smoke test: the conn view', () => {
       for (const key of ['avgConnMs', 'worstConnMs', 'avgOverlayMs', 'worstOverlayMs', 'fps']) {
         assert.equal(typeof held[key], 'number', `${key} is reported`);
       }
+      // The worst frame comes back split (#2150): its sections are the
+      // frame's, from the first to the last, and sum to the frame.
+      const worst = held.worstConn as {
+        ms: number;
+        parts: Record<string, number>;
+        added: Record<string, number>;
+      };
+      assert.equal(worst.ms, held.worstConnMs, 'the split is of the worst frame');
+      assert.deepEqual(
+        Object.keys(worst.parts),
+        ['setup', 'decor', 'scene', 'prep', 'world', 'halo', 'split'],
+        'every section of a Low frame, in order'
+      );
+      const sum = Object.values(worst.parts).reduce((a, b) => a + b, 0);
+      assert.ok(Math.abs(sum - worst.ms) < 0.05, `its sections sum to it: ${sum} of ${worst.ms}`);
+      assert.deepEqual(Object.keys(worst.added), ['programs', 'textures', 'geometries']);
+      assert.equal(opened.worstConn, null, 'and a new station inherits none');
     } finally {
       world.teardown();
     }

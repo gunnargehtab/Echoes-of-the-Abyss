@@ -626,6 +626,7 @@ So the probe reports the frame three ways, per **station**:
 | --- | --- |
 | `avgFrameMs` / `worstFrameMs` | The interval between shipped frames — what a player feels |
 | `avgConnMs` / `worstConnMs` | Time inside the conn view's `renderFrame`: entity sync and the GL submit |
+| `worstConn` | That worst frame split by section, from `setup` to `split`, and the programs, textures and geometries it added (#2150) |
 | `avgOverlayMs` / `worstOverlayMs` | Time inside the overlay's `draw`: the projection and re-issue of every mark |
 
 The two halves do not sum to the interval and are not meant to — the gap is Pixi's own
