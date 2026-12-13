@@ -115,9 +115,9 @@
  *   still a step over the sheath's 0.27. The conn view sets a hull's
  *   cladding by its brightest finish (rosterModels.ts `recolor`), and
  *   with no spore pod on the hull that is the membrane now, as on the
- *   Light Scout and the Harvester: there the seeds keep the 0.160 they
- *   had and the fins rise from 0.100 to it. The owner kept the pick
- *   knowing that. The Cruiser's stay pale: it is the loud ship.
+ *   Light Scout and the Harvester. In the conn view the seeds keep the
+ *   0.160 they had and the fins rise from 0.100 to it. The owner kept
+ *   the pick knowing that. The Cruiser's stay pale: it is the loud ship.
  * - **The round fluke**, where the Scout forks.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image (`finPair`).
