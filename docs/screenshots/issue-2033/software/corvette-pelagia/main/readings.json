@@ -1,0 +1,50 @@
+{
+  "renderer": "software",
+  "centre": {
+    "x": 1786.0686645507812,
+    "z": 1341.8684692382812
+  },
+  "built": [
+    {
+      "name": "Corvette",
+      "xM": 1815.3577880859375,
+      "zM": 1314.626220703125,
+      "depthM": 600,
+      "sig": 28
+    },
+    {
+      "name": "Corvette",
+      "xM": 1756.779541015625,
+      "zM": 1369.1107177734375,
+      "depthM": 600,
+      "sig": 28
+    }
+  ],
+  "cameras": {
+    "home": {
+      "distance": 6000,
+      "pitchDeg": 55,
+      "units": 6,
+      "modelBacked": 8
+    },
+    "close": {
+      "distance": 1800,
+      "pitchDeg": 55,
+      "units": 6,
+      "modelBacked": 8
+    },
+    "survey": {
+      "distance": 18000,
+      "pitchDeg": 88,
+      "units": 6,
+      "modelBacked": 8
+    },
+    "hulls": {
+      "distance": 450,
+      "pitchDeg": 55,
+      "units": 6,
+      "modelBacked": 8
+    }
+  },
+  "errors": []
+}
