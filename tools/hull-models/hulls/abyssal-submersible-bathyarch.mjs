@@ -333,7 +333,9 @@ add(root, 'tower-dome-light', cyl(1.3, 1.6, 1.1, cut.round(1.6)), lampM, [6.8, t
 // The carapace's own division (docs/asset-prompts-3d.md Block 2c): pads of
 // the other finishes on the shell between the bands, on the nose housing,
 // the tower's cap and the stern planes, and a dogged hatch on the crown fore
-// and aft of the tower — none under a lamp, a patch, a pipe or a plane.
+// and aft of the tower — none under a lamp, a patch, a pipe or a plane. The
+// inner pads at the ends sit at z 1.3, not 1.6, where two corners stood
+// 37 mm clear of a facet that falls away under them (#2141).
 const PAD = [1.6, 1.2];
 bathyarch.deckPlates(root, { grey, rust }, {
   on: 'pressure_hull',
@@ -345,17 +347,17 @@ bathyarch.deckPlates(root, { grey, rust }, {
     ['flank-pad-stb-2', 'rust', PAD, [-17.5, 4.2]],
     ['flank-pad-stb-3', 'rust', PAD, [3, 4.9]],
     ['flank-pad-stb-4', 'grey', PAD, [10.4, 4.9]],
-    ['flank-pad-stb-5', 'grey', PAD, [28.9, 1.6]],
+    ['flank-pad-stb-5', 'grey', PAD, [28.9, 1.3]],
     ['flank-pad-stb-6', 'rust', PAD, [28.9, 4.6]],
-    ['flank-pad-stb-7', 'rust', PAD, [-28.9, 1.6]],
+    ['flank-pad-stb-7', 'rust', PAD, [-28.9, 1.3]],
     ['flank-pad-stb-8', 'grey', PAD, [-28.9, 4.6]],
     ['flank-pad-port-1', 'rust', PAD, [-8.5, -4.4]],
     ['flank-pad-port-2', 'grey', PAD, [-4.5, -4.2]],
     ['flank-pad-port-3', 'grey', PAD, [3, -4.9]],
     ['flank-pad-port-4', 'rust', PAD, [10.4, -4.9]],
-    ['flank-pad-port-5', 'rust', PAD, [28.9, -1.6]],
+    ['flank-pad-port-5', 'rust', PAD, [28.9, -1.3]],
     ['flank-pad-port-6', 'grey', PAD, [28.9, -4.6]],
-    ['flank-pad-port-7', 'grey', PAD, [-28.9, -1.6]],
+    ['flank-pad-port-7', 'grey', PAD, [-28.9, -1.3]],
     ['flank-pad-port-8', 'rust', PAD, [-28.9, -4.6]],
   ],
 });

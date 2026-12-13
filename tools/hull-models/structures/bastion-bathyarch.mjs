@@ -400,6 +400,7 @@ const HATCHES = [1.38, 3.275, 6.075];
 // along the ring: a 0.0024 gap at mid-depth, 0.0013 at the inner edge.
 const PITCH = 0.028;
 bathyarch.deckPlates(root, { rust }, {
+  metre: DRAWN / L,
   on: 'foundation',
   t: 0.012,
   plates: SEAMS.map((a, i) => [`slab_seam_${i + 1}`, 'rust', [0.36, 0.016], onSlab(a, RING), Math.PI / 2 - a]),
@@ -409,6 +410,7 @@ bathyarch.deckPlates(root, { rust }, {
 // the runs start on opposite finishes, so the patchwork reads as repairs.
 let plateN = 0;
 bathyarch.deckPlates(root, { grey, rust }, {
+  metre: DRAWN / L,
   on: 'foundation',
   t: 0.01,
   plates: RUNS.flatMap(([centre, n], run) =>
