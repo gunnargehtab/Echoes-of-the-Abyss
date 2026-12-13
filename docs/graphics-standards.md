@@ -316,7 +316,10 @@ in [art-direction.md](art-direction.md) (and the identity sheets in
 [style-neon-noir.md](style-neon-noir.md). Models are dressed in one faction's palette for
 generation, so their hue is **not shippable** — the bake takes the albedo's *luminance*
 (this hull's panel, ridge and frill shading) and recolours it in the owning faction's
-primary at load time. Never bake a faction hue into a shared shape asset, and never
+primary at load time. A finish authored pale wears less of that ink and neutral for the
+rest, so a navy's alloy reads as metal: "Chroma falls as value rises" in
+[asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--in-development-2151),
+in development since #2151. Never bake a faction hue into a shared shape asset, and never
 introduce an unlisted hex value to make one sprite pop.
 
 "Unlisted hex" means one that reaches a **pixel**, which a model's own material colours
