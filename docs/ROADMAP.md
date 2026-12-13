@@ -942,6 +942,7 @@ and no row below is open.
 | Hull headers quoting figures read against other hulls | [#2088](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2088) |
 | A camera jump stalling a frame, and High’s CPU cost | [#2087](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2087) |
 | The crater tutorial test counting its Low props before they all loaded | [#2132](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2132) |
+| A hull outline drawn differently port and starboard at the bow and stern | [#2136](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2136) |
 
 **How the project runs**
 
@@ -1112,6 +1113,7 @@ Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 | The plan tool counting limbs unevenly on a mirrored hull | [#2098](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2098) |
 | The hull sweep cutting a twisted quad on one diagonal, so the two sides differ | [#2117](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2117) |
 | The Harvester’s bow stencil hanging a corner off the hull | [#2119](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2119) |
+| Six hull plates standing a corner off the hull on the Bulwark and the Submersible | [#2141](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2141) |
 
 Shape work with no test it serves. It waits for a branch that wants the hull.
 
