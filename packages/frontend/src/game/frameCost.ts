@@ -80,7 +80,7 @@ export function ms(value: number): number {
   return Number(value.toFixed(2));
 }
 
-/** What a frame added to the renderer: three's own counts, read at its start and end. */
+/** What a frame added to the renderer: three's own counts since the last frame ended. */
 export interface FrameAdds {
   readonly programs: number;
   readonly textures: number;
@@ -101,8 +101,9 @@ export interface WorstFrame {
  * The stalls after a camera jump on the named GPU (#2087, #2150) read 50 to
  * 650 ms there and do not reproduce on a software rasteriser, so the run that
  * sees one has to bring back where the time went: a section that holds it
- * names the work, a program the frame added names a link, and time spread
- * over every section names something outside them, a collection or a wait.
+ * names the work, a program added since the last frame names a link (one
+ * `precompile` began between frames included), and time spread over every
+ * section names something outside them, a collection or a wait.
  * Like `FrameCost`, it never reads a clock: the caller hands it each time.
  */
 export class FrameParts {

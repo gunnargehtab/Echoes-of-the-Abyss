@@ -626,7 +626,7 @@ So the probe reports the frame three ways, per **station**:
 | --- | --- |
 | `avgFrameMs` / `worstFrameMs` | The interval between shipped frames — what a player feels |
 | `avgConnMs` / `worstConnMs` | Time inside the conn view's `renderFrame`: entity sync and the GL submit |
-| `worstConn` | That worst frame split by section, from `setup` to `split`, and the programs, textures and geometries it added (#2150) |
+| `worstConn` | That worst frame by section, and the programs, textures and geometries added since the frame before it (#2150). `setup` is the camera, the water's reach and the embers; `decor` the environment's tick, High's lights included; `scene` the entities, water, detail and the wait on linking programs, where a held frame ends; `prep` the lamp marks, High's lanterns and beams, and a queued load; `cast` the beams' shadow tiles; `world` the scene's render, at High the world layer, composite and canvas pass; then `halo` and `split` |
 | `avgOverlayMs` / `worstOverlayMs` | Time inside the overlay's `draw`: the projection and re-issue of every mark |
 
 The two halves do not sum to the interval and are not meant to — the gap is Pixi's own

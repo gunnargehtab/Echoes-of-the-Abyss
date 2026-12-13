@@ -1189,7 +1189,10 @@ export class PerspectiveView {
   private readonly connCost = new FrameCost();
   /** The station's worst conn frame, split by section (#2150). */
   private readonly connParts = new FrameParts();
-  /** Three's counts at the frame's start, for what the frame added. */
+  /**
+   * Three's counts at the last frame's end, so what a frame added includes a
+   * program `precompile` began between frames and this frame then waited on.
+   */
   private connCounts: FrameAdds = { programs: 0, textures: 0, geometries: 0 };
   /** Time inside the overlay painter's `draw`, reported by `EchoRenderer`. */
   private readonly overlayCost = new FrameCost();
@@ -6223,7 +6226,6 @@ export class PerspectiveView {
     const passes: string[] = [];
     const now = performance.now();
     this.connParts.begin(now);
-    this.connCounts = rendererCounts(renderer);
     const frameMs = now - this.lastFrameAt;
     this.lastFrameAt = now;
     // Ignore tab-hidden gaps; a 4-second "frame" is not a frame. The guard
@@ -6506,6 +6508,7 @@ export class PerspectiveView {
       textures: counts.textures - this.connCounts.textures,
       geometries: counts.geometries - this.connCounts.geometries,
     });
+    this.connCounts = counts;
   }
 
   /**
