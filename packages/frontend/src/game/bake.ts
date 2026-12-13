@@ -7,6 +7,7 @@
  */
 
 import type { Faction } from '@echoes/shared';
+import { byteLuminance, inkShare } from './claddingInk.ts';
 import { FACTION_PALETTE } from './palette.ts';
 
 /**
@@ -156,7 +157,8 @@ export interface ModelMaps {
  * Mask and relief are the designed geometry's own. The cladding is the model
  * albedo's *luminance* recoloured in the faction primary: models are dressed
  * in one faction's palette, so their hue is not shareable, but their value is
- * the panel/ridge shading of this specific shape. Lights come from the
+ * the panel/ridge shading of this specific shape, and where it is pale the
+ * ink fades toward neutral as it does on the mesh. Lights come from the
  * emissive map, recoloured to the faction glow and bloomed, so each design's
  * approved light budget survives into the sprite (glow encodes loudness).
  *
@@ -214,16 +216,23 @@ export function bakeModelSprite(
   const primaryR = channel(palette.primary, 16);
   const primaryG = channel(palette.primary, 8);
   const primaryB = channel(palette.primary, 0);
+  // A finish authored pale wears less of the ink (claddingInk.ts, #2151): the
+  // conn view's curve, read off the pixel's own value. Neutral is the ink's
+  // own luma in this space, so the fade leaves `v` the pixel's brightness.
+  const neutral = 0.299 * primaryR + 0.587 * primaryG + 0.114 * primaryB;
   const albedo = new Uint8ClampedArray(w * h * 4);
   for (let i = 0; i < mask.length; i++) {
     if (mask[i] === 0) continue;
     const j = i * 4;
-    const luma =
-      (0.299 * modelAlbedo[j]! + 0.587 * modelAlbedo[j + 1]! + 0.114 * modelAlbedo[j + 2]!) / 255;
-    const v = 0.22 + 0.3 * luma;
-    albedo[j] = v * primaryR;
-    albedo[j + 1] = v * primaryG;
-    albedo[j + 2] = v * primaryB;
+    const r = modelAlbedo[j]!;
+    const g = modelAlbedo[j + 1]!;
+    const b = modelAlbedo[j + 2]!;
+    const v = 0.22 + 0.3 * ((0.299 * r + 0.587 * g + 0.114 * b) / 255);
+    const share = inkShare(byteLuminance(r, g, b));
+    const grey = (1 - share) * neutral;
+    albedo[j] = v * (share * primaryR + grey);
+    albedo[j + 1] = v * (share * primaryG + grey);
+    albedo[j + 2] = v * (share * primaryB + grey);
     albedo[j + 3] = 255;
   }
 

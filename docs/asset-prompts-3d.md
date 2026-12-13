@@ -263,17 +263,19 @@ decides what a model author owes the palette and what they do not.
 **A model's hue never reaches a pixel.** Gate 4 says so itself: dressing a model in a
 faction's palette is a generation convenience, so its hue is "not shippable". Both
 renderers act on that, and both discard it completely. The chart's sprite bake takes each
-material's luminance and multiplies it into the owning faction's primary
+material's luminance and inks it in the owning faction's primary
 (`bake.ts`), then flattens the emissive map to one alpha channel and paints the faction's
 glow through it. The conn view does the same to the mesh (`rosterModels.ts`): every
-material's colour is replaced by the faction primary's chromaticity, every emissive by the
+material's colour is replaced by the faction primary's hue, every emissive by the
 glow ink's. A Commune corvette authored in teal and a Directorate one authored in crimson
 render through the same two lines of code.
 
 So what an author picks for `algae_hull` is an authoring value, like a placeholder name in
-code. What survives into the game is the **ratio** between one material and the next — the
-panel against the ridge, the ridge against the lamp base — because that ratio is what the
-recolour preserves and what a player reads as form.
+code. What survives into the game is its **value**, twice over. The **ratio** between one
+material and the next — the panel against the ridge, the ridge against the lamp base — is
+what the recolour preserves and what a player reads as form. And a finish authored pale
+wears less of the ink, which is what a player reads as metal:
+[Chroma falls as value rises](#chroma-falls-as-value-rises--in-development-2151) below.
 
 That is the rule, and it is the whole rule:
 
@@ -282,13 +284,54 @@ That is the rule, and it is the whole rule:
    of them ships as itself.
 2. **Never rely on a derived hue being seen.** A part that only reads because it is a
    different colour from its neighbour will read as one flat colour in both renderers. If
-   it must be distinguishable, separate it in *value*, not in hue.
+   it must be distinguishable, separate it in *value*, not in hue. Value is also the one
+   way a part says it is bare metal or pale growth: see the fade below.
 3. **One name, one value, across a navy.** This is the one that bites, and the only one the
    render can tell you got wrong. Two parts called `weld_steel` at two different values are
    two different greys after the recolour, on two hulls that a player sees side by side.
 
 The registry below exists for rule 3 — so the next author copies rather than re-derives —
 and for nothing else. It is not a palette table and nothing in it is a token.
+
+### Chroma falls as value rises — in development (#2151)
+
+Until #2151 every cladding wore its navy's ink whole, so a navy was one hue at several
+values and nothing on it could read as metal. The owner sent the Knights' pale-alloy pass
+(#2033) back for it on 13 December 2026: an alloy body drawn in `#8B5CF6` at the top of
+the register is the most violet thing on the hull, where Block 2 has it the least. The
+owner's decision that day holds for every navy: **a navy's brightest parts fade toward
+neutral.** Both renderers transcribe it from one curve (`claddingInk.ts`).
+
+- **A finish wears a share of the ink, and neutral for the rest**, mixed at one luminance,
+  so the fade moves chroma and never the register the recolour sets.
+- **The share falls as the finish's authored value rises.** At a base colour of 0.55
+  linear luminance or under it is **0.70**. At 0.80 or over it is **0.20**. Between the
+  two it eases from one to the other.
+- **The value is the finish's own, not its rank on the hull.** The Directorate's
+  brightest finish is its red, `chitin_red` at 0.051, and a fade by rank would grey every
+  shell it has. By its own value a name fades alike on every hull, which is rule 3 again.
+- **No strong colour is whole.** The owner's second remark, the same day: every navy's
+  strong colours read too strong and somewhat artificial. The recolour lifts every navy to
+  one register, and a dark ink lifted there is a colour its palette never held: the
+  Directorate's wine `#7A1B2E` came out a signal red. So the share stops at 0.70.
+
+What that does to the finishes the approved models carry:
+
+| Share of ink | Finishes |
+| --- | --- |
+| 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) · the Commune's `spore_pod` (0.821) |
+| 0.70 | Every other cladding. The palest are the Consortium's `hazard_amber` (0.510), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+
+0.55 sits just over `hazard_amber`, the palest finish that is its navy's own colour, so no
+navy's ink fades; 0.80 sits just under the two palest finishes any navy carries. A lamp is
+not cladding: its light is the glow ink's at its approved strength, and nothing here
+touches it. Its base is recoloured as cladding is, and one base sits between the two
+numbers: the Veil's `spore_haze` at 0.618, a haze at 0.16 opacity with nothing under it,
+wears 0.61.
+
+The four numbers are TUNABLE (`claddingInk.ts`) and the look is in development: the owner
+has accepted no frame of it. They are written into this section as SPEC by the pull
+request that promotes it, from the frame the owner takes.
 
 ### What the approved models derived
 
