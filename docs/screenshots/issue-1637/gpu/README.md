@@ -46,7 +46,41 @@ High camera twice on one page, `OPEN=1`: with the cast drawn and handed to no re
 The six passes cost at most 0.22 ms queued, and their CPU difference is inside the run
 noise. High's frame costs the page 7.5 to 8.8 ms of CPU against Low's 0.5 to 1.3 ms, and
 that cost is not the cast's. Low also read single frames of 390 to 555 ms of CPU at Close,
-Survey and Shadow, right after the tripod jumped the camera. Neither is filed yet.
+Survey and Shadow, right after the tripod jumped the camera. #2087 filed both.
+
+## The fleet6 rerun, 13 December
+
+Pull request #2099 owed it for #2087. `fleet6-r3` and `fleet6-r4` are the same drive at
+`b844851b`, on the same GPU and Edge. Only `readings.json` is kept.
+
+| Camera | Queued ms, cast and open, r3 / r4 | CPU ms, cast and open, r3 / r4 |
+| --- | --- | --- |
+| Home | 4.06, 3.95 / 4.03, 4.03 | 4.51, 4.41 / 4.69, 4.17 |
+| Close | 4.24, 4.21 / 4.30, 4.21 | 4.45, 4.29 / 4.48, 4.39 |
+| Low | 3.01, 2.99 / 3.01, 2.99 | 3.63, 3.57 / 3.67, 3.60 |
+| Survey | 3.19, 3.15 / 3.16, 3.18 | 4.55, 4.27 / 4.49, 4.16 |
+| Shadow | 4.58, 4.49 / 4.58, 4.51 | 4.19, 4.01 / 4.31, 4.03 |
+
+- **High's CPU halved.** It reads 3.6 to 4.7 ms a frame, against 7.5 to 8.8 on 3 December.
+- **Gate 6 still holds.** The worst queued High camera is 4.58 ms.
+- **Low's stall after a jump is unchanged.** Its worst frame at Close, Survey and Shadow is
+  323 to 648 ms. Home and the low camera read at most 2 ms.
+- **High now stalls after a jump too.** Its worst frame reads 51 to 205 ms at Close and
+  Shadow in both runs, and 104 ms once at Home. On 3 December no High frame passed 35.1 ms.
+
+Three control drives, the same module on today's desktop, place the High stall at #2099:
+
+| Tree | High CPU ms | Worst High frame, ms |
+| --- | --- | --- |
+| [`1429ebf0`](fleet6-at-1429ebf0/readings.json), the first run's | 7.8 to 8.9 | 23.8 |
+| [`71f741ab`](fleet6-at-71f741ab/readings.json), `main` before #2099 | 7.8 to 9.0 | 19.0 |
+| [`bdd29088`](fleet6-at-bdd29088/readings.json), #2099's merge | 3.5 to 4.5 | 156.6 |
+
+The first control reproduces 3 December's readings, so the desktop has not moved.
+
+The two #2033 frame sets below were taken the same day at `b844851b`, headed Edge at
+1440 × 900. Their `readings.json` says `timing` where the software set says `software`:
+the GPU drew them.
 
 ## The two-seat study and the cap
 
@@ -73,6 +107,8 @@ match the 150 m arch's readings of 31 October, so the tall arch adds no measurab
 | #1925 | [Corvette](blades-corvette/04-near-port.png), [Spinner](blades-spinner/04-near-port.png), [Lure](blades-lure/04-near-port.png), [Submersible](blades-abyssal-submersible/04-near-port.png), each with `05-near-bow.png` | Whether each of the three wants a blade row, beside the accepted Corvette |
 | #1683 | [H](arch-H/gpu-H-on-H-030s.png), [C](arch-C/gpu-C-on-C-030s.png), [L](arch-L/gpu-L-on-L-030s.png), [S](arch-S/gpu-S-on-S-030s.png) | The tall arch's look at §9's stations, T+00:30 |
 | #1928 | [Shadow](turret/01-high-turret-shadow.png), [open](turret/02-high-turret-open.png), [what it removes](turret/03-cast-removes-light.png) | A hull and lit ground in a structure's shadow |
+| #2033, #2142 | [Home](../../issue-2033/gpu/branch/home.png), [close](../../issue-2033/gpu/branch/close.png), [survey](../../issue-2033/gpu/branch/survey.png), [hulls](../../issue-2033/gpu/branch/hulls.png), [clip](../../issue-2033/gpu/branch/clip-home-to-hulls.mp4) | The Knights' pale-alloy body on a Clarion, a Herald and a Responsory, at Ventfront Divide |
+| #2033, #2144 | [Home](../../issue-2033/gpu/corvette-pelagia/home.png), [close](../../issue-2033/gpu/corvette-pelagia/close.png), [survey](../../issue-2033/gpu/corvette-pelagia/survey.png), [hulls](../../issue-2033/gpu/corvette-pelagia/hulls.png), [clip](../../issue-2033/gpu/corvette-pelagia/clip-home-to-hulls.mp4) | The Commune Corvette's seeds in membrane, two hulls from 450 m |
 
 The blade frames stage the three hulls with [their patch](../../issue-1925/staging.patch) and
 take them with `HULL=<name>` on `tools/hull-models/blender/frames.mjs`. The structure's
