@@ -2834,7 +2834,9 @@ export function glow(root, { name, color = hex('#8FE36B'), intensity, range, at 
 /**
  * A seed launcher — "visible torpedo hardpoints", grown: a frame of its own
  * (the export's `launcher_*` group, rolled out from the flank by its node),
- * a sheath of ridge in it, and a row of pale seeds along the sheath's back.
+ * a sheath of ridge in it, and a row of seeds along the sheath's back, in
+ * the finish its hull hands it: spore pale on the Cruiser, membrane on the
+ * Corvette since #2033.
  * Three on the Corvette, three on the Cruiser, each its own `length` and
  * its own count of `seeds`, and the rest is the export's one rule, which
  * reproduces every node matrix in both files to the double: the sheath is

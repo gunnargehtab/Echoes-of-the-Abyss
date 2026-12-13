@@ -20,9 +20,9 @@
  * them. Metre-true at 80 m along +X, the hull axis at y = 0: the body's
  * nose is on the bow at +40 and the fluke's trailing round on the stern at
  * −40, 34.5 m across the pectorals' margins and 12.8 m from the keel to
- * the dorsal blade's point. 31 parts, 3,468 triangles, five materials:
- * `chitin_hull`, `growth_ridge`, `spore_pod`, `algae_membrane`, and
- * `bio_light` at the 1.3 the export burned at.
+ * the dorsal blade's point. 31 parts, 3,468 triangles, four materials:
+ * `chitin_hull`, `growth_ridge`, `algae_membrane`, and `bio_light` at the
+ * 1.3 the export burned at.
  *
  * THE PLAN FEATURE THE OTHER TWO LACK (docs/factions.md, rule 3): the
  * round fan fluke — a closed stern, one round across the keel. The Light
@@ -63,7 +63,7 @@
  *   the port one is the same leaf at 0.9 of it — 18.8 m, 7.6 m and 1.7 m,
  *   to 16.6 m off the keel and x = −0.1. Each carries a ridge midrib.
  * - **The three torpedo hardpoints on the back**, seed launchers in the
- *   export's count — a ridge sheath with a row of pale seeds along it
+ *   export's count — a ridge sheath with a row of membrane seeds along it
  *   (`seedLauncher`): `launcher_port_fwd` at x = +9, its sheath 10.3 m
  *   long, with four seeds; `launcher_starboard` at −3, 9.8 m and four;
  *   `launcher_port_aft` at −12.5, 8.4 m and three. Each lies along the
@@ -105,6 +105,19 @@
  *   length, clear of the skin by more than half their depth, with the
  *   dorsal blade between them. The export's were about 11.0, 10.6 and
  *   9.6 m long. Their names and the seven marks' are the export's.
+ * - **The seeds are membrane, not spore pale** (#2033, the owner's pick
+ *   from a sheet of three). "Dim accent running lights" makes the seven
+ *   marks the brightest things on the hull, and eleven seeds in
+ *   `spore_pod`, the navy's palest cladding, outshone them on a lit
+ *   sheet. The chart's bake takes a cladding in at 0.22 + 0.3 of its luma
+ *   (bake.ts) before it shades it and adds the lamps: 0.49 for spore pale
+ *   over a body at 0.25, where membrane is 0.36, the fins' value and
+ *   still a step over the sheath's 0.27. The conn view sets a hull's
+ *   cladding by its brightest finish (rosterModels.ts `recolor`), and
+ *   with no spore pod on the hull that is the membrane now, as on the
+ *   Light Scout and the Harvester. In the conn view the seeds keep the
+ *   0.160 they had and the fins rise from 0.100 to it. The owner kept
+ *   the pick knowing that. The Cruiser's stay pale: it is the loud ship.
  * - **The round fluke**, where the Scout forks.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image (`finPair`).
@@ -148,7 +161,6 @@ const cut = pelagia.cut();
 
 const chitin = pelagia.ink.chitinHull();
 const ridge = pelagia.ink.growthRidge();
-const spore = pelagia.ink.sporePod();
 const membrane = pelagia.ink.algaeMembrane();
 const light = pelagia.ink.bioLight(1.3);
 
@@ -196,12 +208,13 @@ pelagia.growthRings(root, ridge, {
 
 // "Visible torpedo hardpoints": three seed launchers on the back, two to
 // port and one to starboard, each lying along the skin under it, rolled
-// outboard with it and standing most of its depth clear.
+// outboard with it and standing most of its depth clear. The seeds wear
+// the fins' membrane: pale, they outshone the running lights on a lit sheet.
 const launcher = (name, x, z, length, seeds, roll) => {
   const pitch = Math.atan((backAt(x + 2, z) - backAt(x - 2, z)) / 4);
   return pelagia.seedLauncher(
     root,
-    { sheath: ridge, seed: spore },
+    { sheath: ridge, seed: membrane },
     { name, length, seeds, cut, at: [x, backAt(x, z) + 0.06 * length, z], rot: [roll, 0, pitch] }
   );
 };
