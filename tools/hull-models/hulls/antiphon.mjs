@@ -28,7 +28,7 @@
  *   hexagon 36 m long and 34 m across, 1.2 m thick, laid over the crown
  *   from x 12 to −24 so the blade's back disappears under it; and the three
  *   bays are wells cut through it, 7.5 by 6.5 m each and 0.8 m deep to a
- *   pale-alloy floor. "Let into its back" is what the wells do; the deck
+ *   shadow-indigo floor. "Let into its back" is what the wells do; the deck
  *   itself is *on* the back, because a lathe cannot be cut, and the ring's
  *   rim is what makes the deck read as sunk between things taller than it.
  *   The three bays sit one forward on the centreline and two abeam aft
@@ -125,10 +125,11 @@
  * (docs/asset-prompts-3d.md Block 2c; hadron.mjs `ceramicSeams`, "Panels"),
  * and the deck and the guard wings were the barest things on the hull. Ten
  * seams, each 0.4 m wide standing 0.2 proud and laid on the plate under
- * it: four of alloy across the shadow deck — athwart at x 5, −5.5 and
- * −16.5 inside the crystal ring and clear of the bays by a metre and a
- * quarter, and one along the keel between the two after bays — and three
- * of shadow across each pale wing, athwart at x −22, −28 and −34 from the
+ * it, shadow indigo across pale plate: four across the deck — athwart at
+ * x 5, −5.5 and −16.5 inside the crystal ring and clear of the bays by a
+ * metre and a quarter, and one along the keel between the two after bays,
+ * alloy across a shadow deck until #2033 (VALUE, below) — and three
+ * across each wing, athwart at x −22, −28 and −34 from the
  * spine or the body's flank outboard — to 1.35 m short of the edge strip
  * at −22, 0.4 short of it at −28, and at −34, where no strip runs, to a
  * metre short of the swept trailing edge on the seam's centreline, its
@@ -136,6 +137,20 @@
  * lands on the fore spine at 4.27 m
  * over twenty-seven; no part moved, no lamp's plan changed, and the
  * outline is what it was. 21 parts and 576 triangles become 31 and 696.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade and the deck were shadow
+ * indigo under alloy ridges, alloy bay floors and alloy deck seams. The
+ * owner picked both swaps from sheets of options: the blade alloy under an
+ * indigo ridge, on the Clarion, and a deck alloy over dark wells, here and
+ * on the Offertory, since a deck is body. So `blade_hull` and
+ * `landing_deck` are pale alloy, and `blade_spine`, `blade_spine_aft`, the
+ * three `bay_floor` plates and the four `deck_seam` strips shadow indigo.
+ * The resonator's alloy ring lies on an alloy deck now and reads in relief;
+ * the crystal ring inside it still reads in value. No part moved and no
+ * lamp changed; `diff.mjs antiphon-hadron` lists those eleven finishes and
+ * nothing else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -159,7 +174,7 @@ root.name = 'hadron_antiphon';
 // The body: 96 m of spar from x −49 to 47, fullest at x −6 under the deck,
 // closed to a small radius at both ends so each open end of the lathe sits
 // inside the prism that takes over — the drive astern, the bow point ahead.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-49, 1.2],
     [-44, 2.4],
@@ -181,7 +196,7 @@ hadron.bladeBody(root, shadow, {
 // as the Clarion's is.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [10, 0.3],
@@ -212,7 +227,7 @@ hadron.spine(
 // ridge into it 6 m short of the deck (#897, the header).
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     name: 'blade_spine_aft',
     profile: [
@@ -242,7 +257,7 @@ hadron.bowPrism(root, { alloy, seam }, {
 const DECK_X = -6;
 hadron.landingDeck(
   root,
-  { shadow, alloy },
+  { deck: alloy, floor: shadow },
   {
     outline: [
       [12, 0],
@@ -297,15 +312,14 @@ hadron.wings(
     },
   }
 );
-// The fin and the keel, alloy like the ridge the fin stands on. The fin
-// stands inside the ridge's pale plan — 2.0 to 2.5 m wide through its
-// stations against its own 0.8 — so the albedo map shows it as ridge, and
-// the height map alone shows it as a fin, 235 against 167 a metre beside
-// it. That is the family's read and not this hull's: every Order fin stands
-// inside its spine's pale plan (`finAndKeel`), the Offertory's on an after
-// ridge like this one. Until #896 the albedo showed a pale fin line on the
-// indigo blade because the ridge under it was culled (#871) — an artefact,
-// never the design — and the fin keeps the family's finish (#898).
+// The fin and the keel, alloy. The fin stands inside the after ridge's
+// plan — 2.0 to 2.5 m wide through its stations against its own 0.8 — and
+// the ridge is shadow indigo since #2033, so the albedo map shows the fin
+// as a pale line on it. Until then the ridge was alloy too and the fin
+// read in the height map alone, the family's read while its spines were
+// pale (`finAndKeel`). Before #896 the albedo showed a pale fin line on an
+// indigo blade because the ridge under it was culled (#871), an artefact
+// and never the design, and the fin kept the family's finish (#898).
 hadron.finAndKeel(root, alloy, {
   fin: { x: -39, y: 3.0, length: 12, height: 5 },
   keel: { x: -12, y: -3.7, length: 24, height: 3 },
@@ -334,11 +348,11 @@ hadron.drive(
 // ring — with the bow mark, the whole of the resting light.
 hadron.navMarkPair(root, seam, { x: 2, y: 3.75, z: 15.2 });
 
-// Seams across the deck and the guard wings (PANELS, the header): alloy
-// across the shadow deck inside the crystal ring and between the bays,
-// shadow across the pale wings athwart from the spine or the body to
-// short of the edge strip.
-hadron.ceramicSeams(root, alloy, {
+// Seams across the deck and the guard wings (PANELS, the header), shadow
+// across pale plate: on the deck inside the crystal ring and between the
+// bays, and across the wings athwart from the spine or the body to short
+// of the edge strip.
+hadron.ceramicSeams(root, shadow, {
   name: 'deck_seam',
   on: 'landing_deck',
   singles: [

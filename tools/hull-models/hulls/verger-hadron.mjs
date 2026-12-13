@@ -69,7 +69,7 @@
  *   flanks": the collar's centre is 0.5 m under the axis on a flank 5.2 m
  *   tall there, its foot 0.2 m over the chine — the same two fifths up
  *   from the keel as the Directorate's.
- * - **Three pressure ribs** (`pressureRibs`): square alloy hoops hugging
+ * - **Three pressure ribs** (`pressureRibs`): square shadow-indigo hoops hugging
  *   the blade at x −6, 9 and 23 — one abaft the after pair, one between
  *   the pairs, one ahead of the forward pair — so the bays read as held
  *   between frames. Each passes through the spine's base at the crown,
@@ -150,6 +150,18 @@
  * inside its rim's tube; the hub, the vanes and the duct's forward face on
  * the body's tail; the boss on the dome's pole. No lamp is hidden and none
  * floats (`exportGlb`, no warning).
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade was shadow indigo under
+ * an alloy ridge and alloy ribs. `blade_hull` is pale alloy and
+ * `blade_spine` shadow indigo, the swap the owner picked on the Clarion.
+ * The three `pressure_rib` hoops took the indigo with the ridge, which is
+ * this script's reading of that pick and not the owner's own: alloy hoops
+ * on an alloy blade would read in relief only, and the bays are to "read
+ * as held between frames" from above. The duct stays indigo and the
+ * collars alloy. No part moved and no lamp changed; `diff.mjs
+ * verger-hadron` lists those five finishes and nothing else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -201,7 +213,7 @@ const radius = (x) => {
 /** The crown's height at `x`: the blade's top flat under the press; the belly is its mirror. */
 const crown = (x) => radius(x) * FLAT * HOLD[0];
 
-hadron.bladeBody(root, shadow, { profile: BODY, facets: 4, flat: HOLD });
+hadron.bladeBody(root, alloy, { profile: BODY, facets: 4, flat: HOLD });
 
 // The spine and its inlay along the crown, each a four-facet ridge sheared
 // to the crown's own rise and fall (a station's third number): the spine's
@@ -212,7 +224,7 @@ const SPINE_X = [-40, -32, -20, -4, 12, 24, 34];
 const spineAxis = (x) => crown(x) - 0.2;
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-41, 0.3, spineAxis(-41)],
@@ -261,7 +273,7 @@ hadron.listeningDome(
 );
 
 // Three pressure ribs hugging the blade (the header).
-hadron.pressureRibs(root, alloy, {
+hadron.pressureRibs(root, shadow, {
   stations: [-6, 9, 23].map((x) => [x, radius(x)]),
   tube: 0.35,
   lift: 0.1,

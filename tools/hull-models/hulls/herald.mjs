@@ -107,6 +107,14 @@
  * above the ×1/64 floor the quiet end has to stay clear of and nowhere
  * near the ×64 ceiling. 15 parts, 256 triangles, bounds x ±32.5,
  * y −3.8..4.9, z ±10.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade was shadow indigo under an
+ * alloy ridge: `blade_hull` and the `transom` that closes it are pale
+ * alloy and `blade_spine` shadow indigo, the swap the owner picked on the
+ * Clarion. No part moved and no lamp changed; `diff.mjs herald-hadron`
+ * lists those three finishes and nothing else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -132,7 +140,7 @@ root.name = 'hadron_herald';
 // 14, fullest at x 6 just abaft the throat, keeping its section to the stern
 // where the transom closes it and drawn in fast ahead of the throat so the
 // nose sits under the emitter's base.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-32.0, 2.3],
     [-26, 2.8],
@@ -148,14 +156,14 @@ hadron.bladeBody(root, shadow, {
 });
 // The flat transom: the section at the last station, r 2.3 → 0.9 by 2.44,
 // with a hand's breadth over, its face the stern at −32.5.
-hadron.transom(root, shadow, { x: STERN, t: 0.8, halfHeight: 1.0, halfBeam: 2.55 });
+hadron.transom(root, alloy, { x: STERN, t: 0.8, halfHeight: 1.0, halfBeam: 2.55 });
 
 // The spine and its inlay, from inside the drive's base forward to where the
 // crown falls away at the throat; the inlay is crystal clad and unlit, as
 // the Clarion's is.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-31, 0.3],
