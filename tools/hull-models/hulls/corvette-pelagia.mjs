@@ -108,12 +108,14 @@
  * - **The seeds are membrane, not spore pale** (#2033, the owner's pick
  *   from a sheet of three). "Dim accent running lights" makes the seven
  *   marks the brightest things on the hull, and eleven seeds in
- *   `spore_pod`, the navy's palest cladding, outshone them on a lit sheet
- *   and on the chart, whose bake draws a finish at 0.22 + 0.3 of its luma
- *   (bake.ts): 0.49 for spore pale over a body at 0.25. Membrane is 0.36,
- *   the fins' value, still a step over the sheath's 0.27, so the
- *   hardpoints read as pods and not as lamps. The Cruiser's stay pale: it
- *   is the loud ship.
+ *   `spore_pod`, the navy's palest cladding, outshone them on a lit
+ *   sheet. The chart's bake takes a cladding in at 0.22 + 0.3 of its luma
+ *   (bake.ts) before it shades it and adds the lamps: 0.49 for spore pale
+ *   over a body at 0.25, where membrane is 0.36, the fins' value and
+ *   still a step over the sheath's 0.27. So the hardpoints read as pods
+ *   and not as lamps. On the chart the brightest pixels were the
+ *   lights' before and are after. The Cruiser's stay pale: it is the
+ *   loud ship.
  * - **The round fluke**, where the Scout forks.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image (`finPair`).
@@ -205,7 +207,7 @@ pelagia.growthRings(root, ridge, {
 // "Visible torpedo hardpoints": three seed launchers on the back, two to
 // port and one to starboard, each lying along the skin under it, rolled
 // outboard with it and standing most of its depth clear. The seeds wear
-// the fins' membrane: pale, they were brighter than the running lights.
+// the fins' membrane: pale, they outshone the running lights on a lit sheet.
 const launcher = (name, x, z, length, seeds, roll) => {
   const pitch = Math.atan((backAt(x + 2, z) - backAt(x - 2, z)) / 4);
   return pelagia.seedLauncher(
