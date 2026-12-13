@@ -99,6 +99,15 @@
  * open, in the pull request's Options (#1053) — and the band is read as
  * what it is: the median of a hull whose fittings are a tenth of its
  * plan, on a craft whose every fitting is.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade was shadow indigo under an
+ * alloy ridge: `blade_hull` is pale alloy and `blade_spine` shadow indigo,
+ * the swap the owner picked on the Clarion, and the block's "a shadow
+ * indigo ridge down its back" since the same change. No part moved and no
+ * lamp changed; `diff.mjs versicle-hadron` lists those two finishes and
+ * nothing else.
  */
 import { THREE, exportGlb, metreTrue, bounds } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -123,7 +132,7 @@ root.name = 'hadron_versicle';
 // The blade: a straight taper from the guard to the nose inside the
 // emitter's base, fullest at x −1.5 where the guard leaves it, and the grip
 // drawn in behind the guard to the drive's point at x −10.2.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-10.2, 0.75],
     [-8.5, 1.0],
@@ -143,7 +152,7 @@ hadron.bladeBody(root, shadow, {
 // inlay is crystal clad and cold, as the Clarion's is.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-9.5, 0.15],

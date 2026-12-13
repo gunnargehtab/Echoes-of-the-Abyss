@@ -484,7 +484,9 @@ rather than replaced:
   the way the hull fires. So it reads from above in value and not in the flat plan, and
   every other rule here binds it.
 - **In value:** pale alloy is the body and the lightest value in the plan. Shadow indigo
-  and resonance crystal are accents on it, never the body under alloy edging.
+  and resonance crystal are accents on it, never the body under alloy edging. A hull's
+  deck is body. The spine's ridge, a canopy, a well's floor and a seam across pale plate are
+  accents.
 
 ### The bands, and how each is read
 

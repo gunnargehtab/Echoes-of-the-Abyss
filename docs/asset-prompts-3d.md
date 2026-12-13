@@ -854,7 +854,7 @@ fin, a spar — and the seams "the Order builds nothing bare" adds, centred on t
 3.9. The panel pass (#919, the eighth instalment) brought six of the seven Order models
 outside the bands inside them with the one division the Order has — "fine ceramic panelling
 over the whole hull, seams tight" (the Responsory's block): a straight seam of the finish the
-plate under it is not, pale alloy across a shadow deck or hall and shadow across a pale wing,
+plate under it is not, pale alloy across a shadow hall and shadow across a pale wing or deck,
 0.4–0.5 m wide and 0.2 m proud on a hull, 2.6 m and 0.8 on the Slipway's halls, every one
 laid on the plate under its own station and every pair mirrored to the digit
 (`factions/hadron.mjs` `ceramicSeams`); and on the Sentinel Turret, whose flank is facets
@@ -1288,7 +1288,10 @@ its own two points, and the limbs as one pair of fins abaft the bladder. #2029 r
 Consortium's to its own: one pressure hull, the three segments as two sheaths of older plate
 with the bare hull showing between them, the rostrum a ram, the telson its stern planes, and
 the limbs as one jack-leg stowed on each stub wing, 4.05 m clear of the two frames that pass
-it. The Knights' Chorister keeps the plan it was given.
+it. The Knights' Chorister keeps the plan it was given. In value its dome is said the other
+way round since #2033: the outer segments are pale alloy, the lightest value an Order plan
+carries ([factions.md](factions.md), the Knights' value rule), so the crystal middle segment
+is the dome and reads darker than they do, not paler.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone
@@ -2382,7 +2385,7 @@ class's +10 discharge; 45 at 500 m on a 2.6 s cycle; 150 hull; 80 m/s; PR 2
 and no depth drive). A dagger in plan, bilaterally symmetric: a point, a
 blade, a guard and a grip. The point is the emitter crystal, standing on
 the blade's nose as the bow. The blade is a faceted spar drawn to it along
-straight flanks from the guard, a pale alloy ridge down its back with a
+straight flanks from the guard, a shadow indigo ridge down its back with a
 crystal fuller let into the ridge. The guard is two swept alloy bars,
 crystal-edged, their leading edges at 45° to the keel — the Lance's
 crossguard at a fifth of its span — each drawn to a point, and the widest

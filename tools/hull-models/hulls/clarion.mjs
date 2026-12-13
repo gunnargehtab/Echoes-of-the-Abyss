@@ -65,6 +65,14 @@
  * (tools/hull-maps/models.mjs), not `sigIdle` — and every lit part but the
  * stern mark is forward of the waist: the lip, the emitter's core and the six
  * horn seams.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). The approved export had the two the other way
+ * round, an indigo blade under an alloy ridge, and the owner picked the
+ * swap from a lit sheet of three options: `blade_hull` is pale alloy and
+ * `blade_spine` shadow indigo. No part moved and no lamp changed;
+ * `diff.mjs clarion-hadron` lists those two finishes and nothing else.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -100,7 +108,7 @@ root.scale.setScalar(L / DRAWN);
 
 // The body: 75 m of spar from x −45 to 30, 11.9 m in beam and 4.4 m in
 // section, widest at x −16 — a blade laid flat, and the beam is still wing.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-45, 0.2],
     [-38, 2.6],
@@ -115,7 +123,7 @@ hadron.bladeBody(root, shadow, {
 // The spine and its inlay, each a smaller four-facet ridge on its own stations.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-40, 0.2],

@@ -33,7 +33,7 @@
  *   the water is drawn as its own, so a Versicle modelled here would be
  *   drawn twice whenever the flight is out. What the
  *   cradle carries is the craft's outline instead — a dark dagger-shaped
- *   void in a pale frame — which from straight above is the one thing on
+ *   void in the pale deck — which from straight above is the one thing on
  *   the hull that says what it launches. The floor is darker than the deck
  *   and the craft both, so an empty cradle reads as empty by value and not
  *   as a craft sitting in it (Block 2b, rule 2).
@@ -90,22 +90,37 @@
  * the idle 18 (models-plan.md §3.3) — reads raw E 4.28 at the shipped
  * 4 px/m and dims by ×0.186 onto it (3.61 and ×0.223 at intake's 2 px/m),
  * with room either way. At 1 px/m, the squint the carriers are judged at,
- * the deck is 45 px of the 120 and each cradle a dark dart 24 px long in a
- * pale frame. 21 parts, 1,076 triangles, bounds x ±60, y −5.1..5.3, z ±22.
+ * the deck is 45 px of the 120 and each cradle a dark dart 24 px long in
+ * the pale deck. 21 parts, 1,076 triangles, bounds x ±60, y −5.1..5.3, z ±22.
  *
  * PANELS (#919). The median unlit part from above read 7.22 m on a side
  * over sixteen, a cradle coaming, against the hulls' band of 2–6
  * (docs/asset-prompts-3d.md Block 2c; hadron.mjs `ceramicSeams`, "Panels"),
  * on a deck of 942 m² that was bare outside its cradles. Ten seams, each
  * 0.4 m wide standing 0.2 proud and laid on the plate under it, in
- * mirrored pairs: alloy across the shadow deck athwart at x 12 abaft the
- * coamings and at 44 ahead of them, from clear of the fore spine to the
- * deck's edge, and along the keel at z ±14.7 outboard of each coaming
- * from x 16 to 40; shadow across each pale guard blade athwart at x 4 and
- * 6.5, from the trailing edge to short of the edge strip. They show
+ * mirrored pairs, shadow indigo across pale plate: across the deck athwart
+ * at x 12 abaft the coamings and at 44 ahead of them, from clear of the
+ * fore spine to the deck's edge, and along the keel at z ±14.7 outboard of
+ * each coaming from x 16 to 40; across each guard blade athwart at x 4 and
+ * 6.5, from the trailing edge to short of the edge strip. The deck's six
+ * were alloy across a shadow deck until #2033 (VALUE, below). They show
  * 3.3–12 m² each, so the median lands on a deck seam at 3.46 m over
  * twenty-six; no part moved, no lamp's plan changed, and the outline is
  * what it was. 21 parts and 1,076 triangles become 31 and 1,196.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade and the deck were shadow
+ * indigo, most of the plan from above, under alloy ridges and alloy deck
+ * seams. The owner picked both swaps from sheets of
+ * options: the blade alloy under an indigo ridge, on the Clarion, and a
+ * deck alloy over dark wells, here and on the Antiphon, since a deck is
+ * body. So `blade_hull` and `flight_deck` are pale alloy, and
+ * `blade_spine`, `blade_spine_aft` and the six `deck_seam` strips shadow
+ * indigo. The coamings stay alloy, on an alloy deck now, so each reads in
+ * relief and its dark-steel floor draws the craft. No part moved and no
+ * lamp changed; `diff.mjs offertory-hadron` lists those ten finishes and
+ * nothing else.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -124,8 +139,9 @@ const seam = hadron.ink.crystalSeam();
 const unlit = hadron.ink.crystalSeamUnlit();
 const node = hadron.ink.resonanceNode();
 // The cradle floor: the navy's dark steel (Block 2b's registry, the
-// structures' `dark_steel` to the value), darker than the shadow-indigo deck
-// so an empty cradle reads as a void from straight above.
+// structures' `dark_steel` to the value), the darkest cladding on the hull
+// under a pale-alloy deck, so an empty cradle reads as a void from straight
+// above.
 const floor = hadron.ink.darkSteel();
 
 const root = new THREE.Group();
@@ -135,7 +151,7 @@ root.name = 'hadron_offertory';
 // drive at x −53 to inside the bow prism at 51, fullest from x 16 to 32
 // under the cradles, where its flat crown is 2.57 m up and the deck sits
 // on it.
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-53, 1.2],
     [-46, 2.6],
@@ -157,7 +173,7 @@ hadron.bladeBody(root, shadow, {
 const DECK_TOP = 3.8;
 hadron.cradleDeck(
   root,
-  { shadow, alloy, floor, seam },
+  { deck: alloy, rim: alloy, floor, seam },
   {
     outline: [
       [53, 5],
@@ -183,7 +199,7 @@ hadron.cradleDeck(
 // unlit finish — it lights under way, up the ridge to the prow.
 hadron.spine(
   root,
-  { alloy, crystal: unlit, seam },
+  { ridge: shadow, crystal: unlit, seam },
   {
     profile: [
       [9, 0.3],
@@ -209,7 +225,7 @@ hadron.spine(
 // drive's back.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     name: 'blade_spine_aft',
     profile: [
@@ -295,10 +311,10 @@ hadron.drive(
 // Metre-true as drawn: 120 from the drive's base to the bow prism's point.
 metreTrue(root, L, { drawn: L });
 
-// Seams across the flight deck and the guard (PANELS, the header): alloy
-// across the shadow deck abaft and ahead of the coamings and along their
-// outboard side, shadow across the pale guard blades athwart.
-hadron.ceramicSeams(root, alloy, {
+// Seams across the flight deck and the guard (PANELS, the header), shadow
+// across pale plate: on the deck abaft and ahead of the coamings and along
+// their outboard side, and across the guard blades athwart.
+hadron.ceramicSeams(root, shadow, {
   name: 'deck_seam',
   on: 'flight_deck',
   pairs: [

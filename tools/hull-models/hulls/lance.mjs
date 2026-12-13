@@ -101,7 +101,7 @@
  * - **The torpedo is alloy and finned.** The block says "the one torpedo"
  *   and no more. It is cut in the hull's `pale_alloy` rather than the
  *   turrets' dark steel so that from above the spike is the bright thing
- *   the guard and spine are, in a dark rail — "the weapon is the point of
+ *   the guard and blade are, in a dark rail — "the weapon is the point of
  *   the ship" — and it carries a cross of tail fins because a capsule with
  *   no fins is the turrets' ammo pod, and this one has to read as a weapon
  *   lying in a rail and not a tank strapped to a bow.
@@ -152,6 +152,14 @@
  * the keel and the two beams, so it lies on the ribs along its lower ridge
  * and between the runners by its side ridges, as the round one did. 21
  * parts and 484 triangles become 21 and 396.
+ *
+ * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
+ * in the plan", and shadow indigo an accent on it (docs/factions.md, the
+ * Knights' value rule). Until then the blade was shadow indigo under an
+ * alloy ridge: `blade_hull` and the `transom` that closes it are pale
+ * alloy and `blade_spine` shadow indigo, the swap the owner picked on the
+ * Clarion. No part moved and no lamp changed; `diff.mjs lance-hadron`
+ * lists those three finishes and nothing else.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -177,7 +185,7 @@ root.name = 'hadron_lance';
 // fullest at x 0 under the guard, keeping its section to the stern where
 // the transom closes it and drawn in fast ahead of the guard so the nose
 // closes inside the torpedo's tail (the header).
-hadron.bladeBody(root, shadow, {
+hadron.bladeBody(root, alloy, {
   profile: [
     [-47, 2.4],
     [-40, 2.9],
@@ -194,14 +202,14 @@ hadron.bladeBody(root, shadow, {
 });
 // The flat transom: the section at the last station, r 2.4 → 0.93 by 2.55,
 // with a hand's breadth over, its face the stern at −47.5.
-hadron.transom(root, shadow, { x: STERN, t: 0.8, halfHeight: 1.0, halfBeam: 2.7 });
+hadron.transom(root, alloy, { x: STERN, t: 0.8, halfHeight: 1.0, halfBeam: 2.7 });
 
 // The spine and its inlay, from inside the drive's base forward to where
 // the crown falls away ahead of the guard; the inlay is crystal clad and
 // unlit, as the Clarion's is.
 hadron.spine(
   root,
-  { alloy, crystal, seam },
+  { ridge: shadow, crystal, seam },
   {
     profile: [
       [-46, 0.3],
