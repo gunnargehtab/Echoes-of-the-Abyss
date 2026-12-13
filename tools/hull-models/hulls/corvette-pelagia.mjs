@@ -113,9 +113,7 @@
  *   (bake.ts) before it shades it and adds the lamps: 0.49 for spore pale
  *   over a body at 0.25, where membrane is 0.36, the fins' value and
  *   still a step over the sheath's 0.27. So the hardpoints read as pods
- *   and not as lamps. On the chart the brightest pixels were the
- *   lights' before and are after. The Cruiser's stay pale: it is the
- *   loud ship.
+ *   and not as lamps. The Cruiser's stay pale: it is the loud ship.
  * - **The round fluke**, where the Scout forks.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image (`finPair`).
