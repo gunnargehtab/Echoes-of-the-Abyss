@@ -10,9 +10,10 @@
  * the hull, where the brief has it the least. The rule is the owner's, and
  * holds for every navy: the brightest parts fade toward neutral.
  *
- * One curve for both renderers, the conn view's `recolor` (rosterModels.ts)
- * and the chart's sprite (bake.ts), so a hull does not change colour when its
- * model replaces its sprite.
+ * One curve for both renderers: the conn view's `recolor` (rosterModels.ts)
+ * and the chart's sprite (bake.ts), which stands in for a model until it has
+ * decoded. The mesh reads a finish's value; the sprite reads each pixel's,
+ * trim sheet included, and bake.ts says where that parts the two.
  */
 import type { Color } from 'three';
 
@@ -38,8 +39,8 @@ export const INK_SHARE_PALE = 0.2;
 /**
  * TUNABLE — where pale starts and where it is complete, as the linear
  * luminance of the finish's authored base colour. 0.55 sits just over the
- * Consortium's `hazard_amber` (0.510), the palest finish that is its navy's
- * own colour, so no navy's ink fades. 0.80 sits just under the two palest any
+ * Consortium's `hazard_amber` (0.510), the palest finish authored in its
+ * navy's primary, so no navy's primary fades. 0.80 sits just under the two palest any
  * navy carries: the Knights' alloy (0.815) and the Commune's `spore_pod`
  * (0.821). claddingInk.test.ts holds both sentences to the approved models.
  *

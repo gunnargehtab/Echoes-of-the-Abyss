@@ -67,6 +67,12 @@ export function cssColor(color: number): string {
  * and rim light in the faction accent where the surface falls away from the
  * camera. `height` is 0..1; `zScalePx` converts it back to pixels so the
  * curvature is physically proportioned to the shape's size.
+ *
+ * `livery` is what each pixel is pulled toward so its navy reads at RTS zoom:
+ * the faction primary when none is given, which is the procedural bakes'
+ * case. A model's sprite hands in its own, the ink at each pixel's share
+ * (claddingInk.ts): a pull toward the whole primary gave a pale finish back
+ * half the ink the fade had taken.
  */
 export function lightAndCompose(
   ctx: CanvasRenderingContext2D,
@@ -76,7 +82,8 @@ export function lightAndCompose(
   albedo: Uint8ClampedArray,
   height: Float32Array,
   faction: Faction,
-  zScalePx: number
+  zScalePx: number,
+  livery?: Uint8ClampedArray
 ): void {
   const palette = FACTION_PALETTE[faction];
   const tintR = channel(palette.primary, 16);
@@ -123,10 +130,13 @@ export function lightAndCompose(
 
       const j = i * 4;
       // The plate crops run dark (night scene): lift them, then pull ~22%
-      // toward the faction primary so livery reads at RTS zoom.
-      const baseR = Math.min(255, albedo[j]! * 1.5 + 14) * 0.78 + tintR * 0.22;
-      const baseG = Math.min(255, albedo[j + 1]! * 1.5 + 14) * 0.78 + tintG * 0.22;
-      const baseB = Math.min(255, albedo[j + 2]! * 1.5 + 14) * 0.78 + tintB * 0.22;
+      // toward the livery so it reads at RTS zoom.
+      const toR = livery ? livery[j]! : tintR;
+      const toG = livery ? livery[j + 1]! : tintG;
+      const toB = livery ? livery[j + 2]! : tintB;
+      const baseR = Math.min(255, albedo[j]! * 1.5 + 14) * 0.78 + toR * 0.22;
+      const baseG = Math.min(255, albedo[j + 1]! * 1.5 + 14) * 0.78 + toG * 0.22;
+      const baseB = Math.min(255, albedo[j + 2]! * 1.5 + 14) * 0.78 + toB * 0.22;
 
       out.data[j] = Math.min(255, baseR * lit + specular * 235 + rim * rimR);
       out.data[j + 1] = Math.min(255, baseG * lit + specular * 240 + rim * rimG);
@@ -158,7 +168,8 @@ export interface ModelMaps {
  * albedo's *luminance* recoloured in the faction primary: models are dressed
  * in one faction's palette, so their hue is not shareable, but their value is
  * the panel/ridge shading of this specific shape, and where it is pale the
- * ink fades toward neutral as it does on the mesh. Lights come from the
+ * ink fades toward neutral by the mesh's curve (step 3 says where the two
+ * still part). Lights come from the
  * emissive map, recoloured to the faction glow and bloomed, so each design's
  * approved light budget survives into the sprite (glow encodes loudness).
  *
@@ -219,8 +230,16 @@ export function bakeModelSprite(
   // A finish authored pale wears less of the ink (claddingInk.ts, #2151): the
   // conn view's curve, read off the pixel's own value. Neutral is the ink's
   // own luma in this space, so the fade leaves `v` the pixel's brightness.
+  // `livery` is the same mix unscaled, for lightAndCompose's pull.
+  //
+  // The pixel's value is finish × trim sheet where a model wears one, since
+  // the albedo pass draws the sheet, and the mesh takes its share off the
+  // finish alone. So pale alloy under a sheet reads under `PALE_TO` here:
+  // the Responsory's wears 0.24 at the Knights' sheet's median texel, where
+  // the mesh's wears 0.20, and 0.70 at its 10th-percentile one, a seam.
   const neutral = 0.299 * primaryR + 0.587 * primaryG + 0.114 * primaryB;
   const albedo = new Uint8ClampedArray(w * h * 4);
+  const livery = new Uint8ClampedArray(w * h * 4);
   for (let i = 0; i < mask.length; i++) {
     if (mask[i] === 0) continue;
     const j = i * 4;
@@ -230,15 +249,18 @@ export function bakeModelSprite(
     const v = 0.22 + 0.3 * ((0.299 * r + 0.587 * g + 0.114 * b) / 255);
     const share = inkShare(byteLuminance(r, g, b));
     const grey = (1 - share) * neutral;
-    albedo[j] = v * (share * primaryR + grey);
-    albedo[j + 1] = v * (share * primaryG + grey);
-    albedo[j + 2] = v * (share * primaryB + grey);
+    livery[j] = share * primaryR + grey;
+    livery[j + 1] = share * primaryG + grey;
+    livery[j + 2] = share * primaryB + grey;
+    albedo[j] = v * livery[j]!;
+    albedo[j + 1] = v * livery[j + 1]!;
+    albedo[j + 2] = v * livery[j + 2]!;
     albedo[j + 3] = 255;
   }
 
   // Half the minor extent keeps relief curvature proportional to the shape's
   // size, matching what the procedural bakes use.
-  lightAndCompose(ctx, w, h, mask, albedo, height, faction, Math.min(mw, mh) / 2);
+  lightAndCompose(ctx, w, h, mask, albedo, height, faction, Math.min(mw, mh) / 2, livery);
 
   drawModelLights(ctx, map, faction, marginPx);
 

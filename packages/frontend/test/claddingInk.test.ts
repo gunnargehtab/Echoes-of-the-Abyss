@@ -6,8 +6,10 @@
  * that the fade never moves the register in any palette,
  * that a real recolour gives alloy less ink than crystal and the same name
  * the same share whatever else is on the hull, and the doc's table against
- * every approved model, so a new finish between the two numbers is a call
- * made in the open rather than a colour nobody chose.
+ * every approved navy model: its pale row, its six palest inked finishes and
+ * the empty band between, so a new finish between the two numbers is a call
+ * made in the open rather than a colour nobody chose. And the sprite's pull
+ * toward its livery goes to the faded ink, not back to the whole primary.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -24,6 +26,7 @@ import {
   inkShare,
   linearLuminance,
 } from '../src/game/claddingInk.ts';
+import { lightAndCompose } from '../src/game/bake.ts';
 import { CLADDING_CEILING, buildTemplate } from '../src/game/rosterModels.ts';
 import { ACTIVE_PALETTE, PALETTES } from '../src/game/palette.ts';
 
@@ -156,6 +159,37 @@ describe('the recolour of a navy', () => {
   });
 });
 
+describe("the chart's sprite", () => {
+  /** The two calls lightAndCompose makes of a 2D context, kept rather than swallowed. */
+  function context(): { ctx: CanvasRenderingContext2D; drawn: () => Uint8ClampedArray } {
+    let drawn: Uint8ClampedArray = new Uint8ClampedArray(0);
+    const ctx = {
+      createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      putImageData: (image: { data: Uint8ClampedArray }) => void (drawn = image.data),
+    } as unknown as CanvasRenderingContext2D;
+    return { ctx, drawn: () => drawn };
+  }
+
+  it('pulls a pixel toward its own livery, not the whole primary, when it is handed one', () => {
+    // One flat pixel at the top of the relief, so no rim light and one `lit`.
+    const mask = Uint8Array.of(255);
+    const albedo = Uint8ClampedArray.of(100, 100, 100, 255);
+    const height = Float32Array.of(1);
+    const bake = (livery?: Uint8ClampedArray): Uint8ClampedArray => {
+      const { ctx, drawn } = context();
+      lightAndCompose(ctx, 1, 1, mask, albedo, height, Faction.Hadron, 1, livery);
+      return drawn();
+    };
+    const grey = bake(Uint8ClampedArray.of(120, 120, 120, 255));
+    const whole = bake();
+    // The albedo is neutral, so what chroma there is came from the pull. The
+    // specular term is 235:240:245, three counts of blue over red at most.
+    assert.ok(grey[2]! - grey[0]! <= 3, `a grey livery left ${grey[2]! - grey[0]!} of blue`);
+    // The Knights' primary is #8B5CF6: the old pull put its blue on every pixel.
+    assert.ok(whole[2]! - whole[1]! > 20, 'no livery should still pull toward the primary');
+  });
+});
+
 describe('the approved models against Block 2b', () => {
   const finishes = approvedFinishes();
 
@@ -173,11 +207,26 @@ describe('the approved models against Block 2b', () => {
     );
   });
 
-  it("leaves every navy's own colour whole: hazard amber is the palest, under 0.55", () => {
-    const inked = finishes.filter((f) => !f.lamp && f.authored < PALE_TO);
-    const palest = inked.reduce((a, b) => (b.authored > a.authored ? b : a));
-    assert.equal(palest.name, 'hazard_amber');
-    assert.ok(Math.abs(palest.authored - 0.51) < 1e-3 && palest.authored < PALE_FROM);
+  it("fades no navy's primary: hazard amber is the palest inked finish, under 0.55", () => {
+    // Block 2b's 0.70 row, palest first, each name at one value (rule 3).
+    const inked = new Map<string, number>();
+    for (const f of finishes) if (!f.lamp && f.authored < PALE_TO) inked.set(f.name, f.authored);
+    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
+    assert.deepEqual(
+      palest.map(([name, authored]) => `${name} ${authored.toFixed(3)}`),
+      [
+        'hazard_amber 0.510',
+        'algae_hull 0.290',
+        'algae_membrane 0.290',
+        'alloy_dim 0.277',
+        'iron_grey 0.232',
+        'resonance_crystal 0.198',
+      ]
+    );
+    assert.ok(palest[0]![1] < PALE_FROM);
+    // The four primaries, as Block 2 gives them: none is pale.
+    for (const hex of [0xf2b233, 0x1fa67a, 0x8b5cf6, 0x7a1b2e])
+      assert.equal(inkShare(byteLuminance(hex >> 16, (hex >> 8) & 0xff, hex & 0xff)), INK_SHARE);
   });
 
   it("puts one lamp's base on the fade, the Veil's haze at 0.61", () => {

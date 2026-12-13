@@ -322,12 +322,20 @@ What that does to the finishes the approved models carry:
 | 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) · the Commune's `spore_pod` (0.821) |
 | 0.70 | Every other cladding. The palest are the Consortium's `hazard_amber` (0.510), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
 
-0.55 sits just over `hazard_amber`, the palest finish that is its navy's own colour, so no
-navy's ink fades; 0.80 sits just under the two palest finishes any navy carries. A lamp is
+0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
+four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
+just under the two palest finishes any navy carries. A lamp is
 not cladding: its light is the glow ink's at its approved strength, and nothing here
 touches it. Its base is recoloured as cladding is, and one base sits between the two
 numbers: the Veil's `spore_haze` at 0.618, a haze at 0.16 opacity with nothing under it,
 wears 0.61.
+
+The two renderers part in one place. The mesh takes a finish's share off the finish; the
+chart's sprite takes each pixel's off the albedo map, where a trim sheet is already
+multiplied in. So pale alloy under a sheet wears a little more ink on the sprite, and its
+seams a lot more: under the Knights' sheet the Responsory's alloy wears 0.24 at the median
+texel and is back at 0.70 at the 10th-percentile one. The sprite stands only until its
+model has decoded.
 
 The four numbers are TUNABLE (`claddingInk.ts`) and the look is in development: the owner
 has accepted no frame of it. They are written into this section as SPEC by the pull
