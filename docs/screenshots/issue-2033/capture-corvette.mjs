@@ -23,7 +23,15 @@ import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require(`${execSync('npm root -g', { encoding: 'utf8' }).trim()}/playwright`);
+// A desktop may hold playwright-core alone, as run-game's drive.mjs allows.
+const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
+let playwright;
+try {
+  playwright = require(`${root}/playwright`);
+} catch {
+  playwright = require(`${root}/playwright-core`);
+}
+const { chromium } = playwright;
 
 const OUT = process.argv[2];
 if (!OUT) throw new Error('usage: capture-corvette.mjs <out-dir>');
