@@ -160,6 +160,54 @@ export interface ModelMaps {
 }
 
 /**
+ * A model sprite's two ink buffers, from the albedo its model was authored in:
+ * `albedo` for the relief to light, and `livery`, the same mix unscaled, for
+ * lightAndCompose's pull. Its own function so a test reads the share a finish
+ * wears on the chart without a canvas.
+ *
+ * A finish authored pale wears less of the ink (claddingInk.ts, #2151): the
+ * conn view's curve, read off the pixel's own value. Neutral is the ink's own
+ * luma in this space, so the fade leaves `v` the pixel's brightness.
+ *
+ * The pixel's value is finish × trim sheet where a model wears one, since the
+ * albedo pass draws the sheet, and the mesh takes its share off the finish
+ * alone. So pale alloy under a sheet reads under `PALE_TO` here: the
+ * Responsory's wears 0.24 at the Knights' sheet's median texel, where the
+ * mesh's wears 0.20, and 0.70 at its 10th-percentile one, a seam.
+ */
+export function inkModelAlbedo(
+  modelAlbedo: Uint8ClampedArray,
+  mask: Uint8Array,
+  faction: Faction
+): { albedo: Uint8ClampedArray; livery: Uint8ClampedArray } {
+  const palette = FACTION_PALETTE[faction];
+  const primaryR = channel(palette.primary, 16);
+  const primaryG = channel(palette.primary, 8);
+  const primaryB = channel(palette.primary, 0);
+  const neutral = 0.299 * primaryR + 0.587 * primaryG + 0.114 * primaryB;
+  const albedo = new Uint8ClampedArray(mask.length * 4);
+  const livery = new Uint8ClampedArray(mask.length * 4);
+  for (let i = 0; i < mask.length; i++) {
+    if (mask[i] === 0) continue;
+    const j = i * 4;
+    const r = modelAlbedo[j]!;
+    const g = modelAlbedo[j + 1]!;
+    const b = modelAlbedo[j + 2]!;
+    const v = 0.22 + 0.3 * ((0.299 * r + 0.587 * g + 0.114 * b) / 255);
+    const share = inkShare(byteLuminance(r, g, b));
+    const grey = (1 - share) * neutral;
+    livery[j] = share * primaryR + grey;
+    livery[j + 1] = share * primaryG + grey;
+    livery[j + 2] = share * primaryB + grey;
+    albedo[j] = v * livery[j]!;
+    albedo[j + 1] = v * livery[j + 1]!;
+    albedo[j + 2] = v * livery[j + 2]!;
+    albedo[j + 3] = 255;
+  }
+  return { albedo, livery };
+}
+
+/**
  * Bake a sprite from a model's offline maps — the shared model-backed path for
  * units (hullTextures.ts) and structures (structureTextures.ts), kept here for
  * the same reason as the lighting model: one implementation, one look.
@@ -223,40 +271,7 @@ export function bakeModelSprite(
   //    floor (dark liveries would otherwise bury the faction colour) but kept
   //    low overall — lightAndCompose lifts by ×1.5, and a mid-grey base here
   //    clips to white the moment specular lands.
-  const palette = FACTION_PALETTE[faction];
-  const primaryR = channel(palette.primary, 16);
-  const primaryG = channel(palette.primary, 8);
-  const primaryB = channel(palette.primary, 0);
-  // A finish authored pale wears less of the ink (claddingInk.ts, #2151): the
-  // conn view's curve, read off the pixel's own value. Neutral is the ink's
-  // own luma in this space, so the fade leaves `v` the pixel's brightness.
-  // `livery` is the same mix unscaled, for lightAndCompose's pull.
-  //
-  // The pixel's value is finish × trim sheet where a model wears one, since
-  // the albedo pass draws the sheet, and the mesh takes its share off the
-  // finish alone. So pale alloy under a sheet reads under `PALE_TO` here:
-  // the Responsory's wears 0.24 at the Knights' sheet's median texel, where
-  // the mesh's wears 0.20, and 0.70 at its 10th-percentile one, a seam.
-  const neutral = 0.299 * primaryR + 0.587 * primaryG + 0.114 * primaryB;
-  const albedo = new Uint8ClampedArray(w * h * 4);
-  const livery = new Uint8ClampedArray(w * h * 4);
-  for (let i = 0; i < mask.length; i++) {
-    if (mask[i] === 0) continue;
-    const j = i * 4;
-    const r = modelAlbedo[j]!;
-    const g = modelAlbedo[j + 1]!;
-    const b = modelAlbedo[j + 2]!;
-    const v = 0.22 + 0.3 * ((0.299 * r + 0.587 * g + 0.114 * b) / 255);
-    const share = inkShare(byteLuminance(r, g, b));
-    const grey = (1 - share) * neutral;
-    livery[j] = share * primaryR + grey;
-    livery[j + 1] = share * primaryG + grey;
-    livery[j + 2] = share * primaryB + grey;
-    albedo[j] = v * livery[j]!;
-    albedo[j + 1] = v * livery[j + 1]!;
-    albedo[j + 2] = v * livery[j + 2]!;
-    albedo[j + 3] = 255;
-  }
+  const { albedo, livery } = inkModelAlbedo(modelAlbedo, mask, faction);
 
   // Half the minor extent keeps relief curvature proportional to the shape's
   // size, matching what the procedural bakes use.

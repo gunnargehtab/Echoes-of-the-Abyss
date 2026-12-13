@@ -8,8 +8,9 @@
  * the same share whatever else is on the hull, and the doc's table against
  * every approved navy model: its pale row, its six palest inked finishes and
  * the empty band between, so a new finish between the two numbers is a call
- * made in the open rather than a colour nobody chose. And the sprite's pull
- * toward its livery goes to the faded ink, not back to the whole primary.
+ * made in the open rather than a colour nobody chose. And on the chart: the
+ * livery a model sprite's pixel is inked in wears the same two shares, and
+ * lightAndCompose pulls toward the livery it is handed, not the whole primary.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -26,7 +27,7 @@ import {
   inkShare,
   linearLuminance,
 } from '../src/game/claddingInk.ts';
-import { lightAndCompose } from '../src/game/bake.ts';
+import { inkModelAlbedo, lightAndCompose } from '../src/game/bake.ts';
 import { CLADDING_CEILING, buildTemplate } from '../src/game/rosterModels.ts';
 import { ACTIVE_PALETTE, PALETTES } from '../src/game/palette.ts';
 
@@ -169,6 +170,18 @@ describe("the chart's sprite", () => {
     } as unknown as CanvasRenderingContext2D;
     return { ctx, drawn: () => drawn };
   }
+
+  it("inks a model sprite's alloy and crystal pixels at the two shares", () => {
+    // The Knights' two finishes as authored, and their primary, #8B5CF6: the
+    // mix is the primary and a grey, so blue over red is the share of the ink.
+    const model = Uint8ClampedArray.of(0xe6, 0xe9, 0xf2, 255, 0x8b, 0x5c, 0xf6, 255);
+    const { albedo, livery } = inkModelAlbedo(model, Uint8Array.of(255, 255), Faction.Hadron);
+    const share = (j: number): number => (livery[j + 2]! - livery[j]!) / (0xf6 - 0x8b);
+    assert.ok(Math.abs(share(0) - INK_SHARE_PALE) < 0.02, `alloy wears ${share(0)}`);
+    assert.ok(Math.abs(share(4) - INK_SHARE) < 0.02, `crystal wears ${share(4)}`);
+    // The relief's albedo is the same livery, scaled by the pixel's own value.
+    assert.ok(albedo[0]! < livery[0]! && albedo[4]! < albedo[0]!);
+  });
 
   it('pulls a pixel toward its own livery, not the whole primary, when it is handed one', () => {
     // One flat pixel at the top of the relief, so no rim light and one `lit`.

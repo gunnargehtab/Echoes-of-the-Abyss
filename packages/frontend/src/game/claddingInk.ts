@@ -12,8 +12,9 @@
  *
  * One curve for both renderers: the conn view's `recolor` (rosterModels.ts)
  * and the chart's sprite (bake.ts), which stands in for a model until it has
- * decoded. The mesh reads a finish's value; the sprite reads each pixel's,
- * trim sheet included, and bake.ts says where that parts the two.
+ * decoded and for a structure through its construction. The mesh reads a
+ * finish's value; the sprite reads each pixel's, trim sheet included, and
+ * bake.ts says where that parts the two.
  */
 import type { Color } from 'three';
 

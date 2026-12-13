@@ -334,8 +334,8 @@ The two renderers part in one place. The mesh takes a finish's share off the fin
 chart's sprite takes each pixel's off the albedo map, where a trim sheet is already
 multiplied in. So pale alloy under a sheet wears a little more ink on the sprite, and its
 seams a lot more: under the Knights' sheet the Responsory's alloy wears 0.24 at the median
-texel and is back at 0.70 at the 10th-percentile one. The sprite stands only until its
-model has decoded.
+texel and is back at 0.70 at the 10th-percentile one. The sprite stands until its model
+has decoded, and through a structure's construction.
 
 The four numbers are TUNABLE (`claddingInk.ts`) and the look is in development: the owner
 has accepted no frame of it. They are written into this section as SPEC by the pull
