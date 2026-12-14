@@ -2273,8 +2273,8 @@ export class PerspectiveView {
     const mesh = this.terrainMesh;
     if (mesh === null) return undefined;
     // The terrain by its grid, not by three's test of every triangle: the ear
-    // asks once a snapshot, and the whole-mesh test was a 44–49 ms task in a
-    // container drive (#2156). Same hit, to the float (groundRay.ts).
+    // asks once a snapshot, and the whole-mesh test was most of a 44–49 ms
+    // task in #2156's container drive. Three's own hit (groundRay.ts).
     const walked =
       this.terrainGrid === null ? null : intersectGroundGrid(RAY_TMP.ray, mesh, this.terrainGrid);
     const targets: Mesh[] = walked === null ? [mesh] : [];

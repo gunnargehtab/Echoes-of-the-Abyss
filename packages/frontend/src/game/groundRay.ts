@@ -5,8 +5,8 @@
  * three's `Mesh.raycast` has no bounds tree, so asked of the terrain it tests
  * every triangle: a 64-cell map at four vertices a cell is 131k of them, and
  * the free-water study's eight a cell four times that. The ear asks once a
- * snapshot (`EchoRenderer.earPosition`), and in a container drive each ask was
- * a 44–49 ms task off the frame. The ground is a regular grid in x and z
+ * snapshot (`EchoRenderer.earPosition`), and in #2156's container drive the
+ * raycast was most of a 44–49 ms task off the frame. The ground is a regular grid in x and z
  * (`buildHeightGrid`, the index loop in `PerspectiveView.rebuildTerrain`), so
  * the triangles a ray can meet are the ones in the squares its shadow on the
  * grid crosses — a few hundred, not a hundred thousand.
@@ -17,7 +17,7 @@
  * the material's side, and the distance is measured the same way. So a click
  * on a ridge face still lands on the ridge, and the ear still lands on the
  * ground the player is looking at, not on a placed mission's exterior (#1461).
- * The test holds the two equal over seeded rays.
+ * The test holds the two equal over seeded rays, to a millionth of the distance.
  */
 
 import { BackSide, DoubleSide, Matrix4, Vector3 } from 'three';
@@ -148,7 +148,8 @@ export function intersectGroundGrid(
     // square can only be beaten by a hit before it, so the walk stops once
     // the squares start past it.
     if (best !== undefined && bestT <= exit) break;
-    if (exit > t1) break;
+    // A plumb ray's shadow is one square, and it never steps out of it.
+    if (exit > t1 || (stepX === 0 && stepZ === 0)) break;
     if (nextX < nextZ) {
       ix += stepX;
       nextX += deltaX;

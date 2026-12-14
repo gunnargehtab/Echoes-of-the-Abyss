@@ -116,6 +116,29 @@ describe('the ground ray walks the grid, not the mesh (#2156)', () => {
     });
   }
 
+  it("never runs three's whole-mesh test on the terrain for a ground pick", () => {
+    // The shipped path, not the module: `resolveGround` is what the ear asks
+    // once a snapshot. On main every ask ran `Mesh.raycast` over every triangle.
+    for (const make of [() => new PerspectiveView(), () => new PerspectiveView('free-water')]) {
+      const view = make();
+      const { mesh, grid } = mountGround(view);
+      let wholeMesh = 0;
+      const raycast = mesh.raycast.bind(mesh);
+      mesh.raycast = (raycaster, intersects) => {
+        wholeMesh++;
+        raycast(raycaster, intersects);
+      };
+      let ground = 0;
+      for (let i = 0; i < 9; i++) {
+        const at = view.projectPoint(((i % 3) + 0.5) * (grid.widthM / 3), 0.5 * grid.heightM, null);
+        const picked = view.resolveGround(at.x, at.y);
+        if (picked.x > 0 || picked.y > 0) ground++;
+      }
+      assert.equal(ground, 9, 'every pick answered on the map');
+      assert.equal(wholeMesh, 0, "the terrain's whole-mesh raycast ran");
+    }
+  });
+
   it('declines a mesh moved off the grid, so the caller falls back to three', () => {
     const { mesh, grid } = mountGround(new PerspectiveView());
     mesh.position.x = 10;
