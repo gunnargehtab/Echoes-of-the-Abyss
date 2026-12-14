@@ -62,16 +62,26 @@ export default async ({ page }) => {
   let run = 0;
   const snaps = [];
   let snap = 0;
+  // Self time by function inside the current run, kept for the worst one.
+  let self = new Map();
+  let worst = { ms: 0, self: new Map() };
   let rayMs = 0;
   const totalMs = profile.timeDeltas.reduce((a, b) => a + b, 0) / 1000;
   for (let i = 0; i < profile.samples.length; i++) {
     const dt = (profile.timeDeltas[i + 1] ?? 0) / 1000;
     const id = profile.samples[i];
     if (has(id, 'raycast') || has(id, 'intersectGroundGrid')) rayMs += dt;
-    if (has(id, 'applySnapshot')) snap += dt;
-    else if (snap > 0) {
+    if (has(id, 'applySnapshot')) {
+      snap += dt;
+      const frame = byId.get(id).callFrame;
+      const name = `${frame.functionName || '(anonymous)'} ${frame.url.split('/').pop()}`;
+      const was = self.get(name) ?? [0, 0];
+      self.set(name, [was[0] + dt, was[1] + 1]);
+    } else if (snap > 0) {
       snaps.push(snap);
+      if (snap > worst.ms) worst = { ms: snap, self };
       snap = 0;
+      self = new Map();
     }
     if (has(id, 'earPosition')) run += dt;
     else if (run > 0) {
@@ -92,6 +102,13 @@ export default async ({ page }) => {
     snapshots: snaps.length,
     worstSnapshotMs: snaps.slice(0, 5).map((r) => +r.toFixed(2)),
     groundRayMs: +rayMs.toFixed(1),
+    // What fills the worst snapshot run: its top self time by function, as
+    // [name, ms, samples]. One sample holding milliseconds at a 200 µs interval
+    // is the sampler starved, not a function that long.
+    worstSnapshotSelf: [...worst.self]
+      .sort((a, b) => b[1][0] - a[1][0])
+      .slice(0, 8)
+      .map(([name, [ms, n]]) => [name, +ms.toFixed(2), n]),
   };
   console.log(JSON.stringify(out));
   writeFileSync(process.env.PROFILE_OUT ?? 'profile.json', JSON.stringify(out, null, 2));
