@@ -63,7 +63,6 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-  type Intersection,
   type Material,
   type Object3D,
   type Texture,
@@ -313,6 +312,7 @@ import { swayAt, type SwayOffset } from './cameraSway.ts';
 import { installDisplayVeil, VEIL_SHADE_ATTRIBUTE } from './veilShading.ts';
 import { flightInterval, rotateFlight, sweepFlight, type FlightReading } from './flightCamera.ts';
 import { glideShare, OrbitFeel, type OrbitPart, type OrbitPose } from './cameraFeel.ts';
+import { intersectGroundGrid, type GroundHit } from './groundRay.ts';
 
 /**
  * SPEC — docs/art-direction.md "Camera & Projection": 55° below horizontal,
@@ -2269,11 +2269,19 @@ export class PerspectiveView {
    * closed roof is what the pointer is on, so it answers first; an open one
    * is glass, and the click means the water it shows.
    */
-  private groundHit(): Intersection | undefined {
-    if (this.terrainMesh === null) return undefined;
-    const targets: Mesh[] = [this.terrainMesh];
+  private groundHit(): GroundHit | undefined {
+    const mesh = this.terrainMesh;
+    if (mesh === null) return undefined;
+    // The terrain by its grid, not by three's test of every triangle: the ear
+    // asks once a snapshot, and the whole-mesh test was a 44–49 ms task in a
+    // container drive (#2156). Same hit, to the float (groundRay.ts).
+    const walked =
+      this.terrainGrid === null ? null : intersectGroundGrid(RAY_TMP.ray, mesh, this.terrainGrid);
+    const targets: Mesh[] = walked === null ? [mesh] : [];
     for (const roof of this.roofs) if (roof.material.opacity === 1) targets.push(roof.mesh);
-    return RAY_TMP.intersectObjects(targets, false)[0];
+    const other = targets.length === 0 ? undefined : RAY_TMP.intersectObjects(targets, false)[0];
+    if (walked === null || walked === undefined) return other;
+    return other !== undefined && other.distance < walked.distance ? other : walked;
   }
 
   /**
