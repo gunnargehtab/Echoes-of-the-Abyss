@@ -944,6 +944,9 @@ and no row below is open.
 | A camera jump stalling a frame, and High’s CPU cost | [#2087](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2087) |
 | The crater tutorial test counting its Low props before they all loaded | [#2132](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2132) |
 | A hull outline drawn differently port and starboard at the bow and stern | [#2136](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2136) |
+| The Commune module header miscounting which models anchor on membrane | [#2146](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2146) |
+| High stalling for 51–205 ms after a camera jump | [#2150](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2150) |
+| The listener’s ground lookup raycasting the whole terrain each snapshot | [#2156](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2156) |
 
 **How the project runs**
 
@@ -986,6 +989,9 @@ and no row below is open.
 | The far bloom standing over the survey ink at Survey | [#2015](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2015) |
 | The ground past the crater’s edge ending a step under the water | [#2017](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2017) |
 | Which ink the far bloom stays under at Survey | [#2037](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2037) |
+| The Knights’ hulls reading violet, not pale alloy, on the GPU | [#2151](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2151) |
+| Promoting the looks the owner accepted on 13 December | [#2154](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2154) |
+| Three findings left open by the pale-finish fade | [#2158](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2158) |
 
 **Store art**
 

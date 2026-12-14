@@ -729,6 +729,12 @@ export const items = {
   1927: 'Kelp and vent stacks casting a shadow in a searchlight beam',
   1928: 'A ship in another ship’s searchlight casting a shadow on the ship behind it',
   1929: 'Your own bases throwing work lights and floodlights',
+  2146: 'A note in the Commune ship-building code miscounting which ships take their colour from the membrane finish',
+  2150: 'The High look freezing the game for up to a fifth of a second after the camera jumps',
+  2156: 'The game re-checking every triangle of the sea floor to place the listener, causing half-second hitches about once a second',
+  2151: 'The Knights’ ships looking purple instead of pale metal on a real graphics card',
+  2154: 'Making the looks the owner accepted on 13 December permanent, and recording their checks',
+  2158: 'Three small leftovers from the pale-metal fix, each waiting for the owner’s call on the look',
   1574: 'The game online, played by people who did not build it, and its first tagged version',
 };
 
