@@ -1,28 +1,34 @@
 {
-  "seconds": 51.6,
-  "profiledMs": 51622,
-  "longTasks": 161,
-  "earRuns": 71,
+  "seconds": 51.823,
+  "profiledMs": 51842,
+  "longTasks": 160,
+  "earRuns": 57,
   "worstEarMs": [
+    1.97,
     1.24,
-    0.62,
-    0.45,
-    0.41,
-    0.4
+    1.11,
+    0.91,
+    0.88
   ],
-  "snapshots": 241,
+  "snapshots": 246,
   "worstSnapshotMs": [
-    5.33,
-    4.65,
-    4.11,
-    2.88,
-    2.53
+    4.68,
+    3.94,
+    3.1,
+    2.85,
+    2.72
   ],
-  "groundRayMs": 8.6,
-  "worstSnapshotSelfMs": [
+  "groundRayMs": 8,
+  "worstSnapshotSelf": [
     [
-      "multiplyMatrices chunk-S3X4HIOH.js?v=bbce850c",
-      5.33
+      "build acousticVeil.ts",
+      4.4,
+      1
+    ],
+    [
+      "set chunk-S3X4HIOH.js?v=e3b9c35c",
+      0.28,
+      1
     ]
   ]
 }
