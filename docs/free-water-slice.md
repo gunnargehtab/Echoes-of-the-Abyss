@@ -864,10 +864,16 @@ requires the following, in a real authoritative match with the HUD present.
 | Input and projection tests | Continuous yaw/pitch/roll through 90/180/360 degrees; no order from navigation, blur or release; Home recovery; parallel/behind picks refused; no mirrored offscreen contacts |
 | Moving fleet | Scout stays shallow while Corvette dives/rises on an existing course; a mixed selection and queued leg retain their documented intent; camera moves independently |
 | Refused and costly actions | Invalid column cannot confirm; roof holds ascent; PR warning is visible before a deliberate deep order; incurred crush remains unhealable |
-| Close / home / survey / low / rolled frames | Close wildlife and kelp resolve at canonical scale; home prioritises own hulls and earned contacts; survey reduces decoration below tactical ink; a low moving view and 180-degree roll keep HUD, scope and depth readable |
+| Close / home / survey / low / rolled frames | Close wildlife and kelp resolve at canonical scale; home prioritises own hulls and earned contacts; survey reduces decoration below tactical ink, which means marks (below); a low moving view and 180-degree roll keep HUD, scope and depth readable |
 | Information controls | Same public decorative placement/motion with and without hidden opponents/fauna; no new wire exposure; public bestiary tells and Tier-1/2 ambiguity unchanged |
 | Lifecycle and accessibility | Real asset arrival counts; pending-load rebuild, local ground delta, palette switch, leave/rejoin and teardown; NAV latch, keyboard-only preview, one-handed fleet layout and reduced motion |
 | Non-target | Same camera/match on Kelp Labyrinth with the study off; orbit gestures, ordinary orders, original prop placement, mission holds and fauna presentation unchanged |
+
+**Tactical ink at Survey means marks.** The owner decided this on 13 December 2026 (#2037).
+Survey's decoration stays below a mark's stroke: own hulls, contacts and their rings, read
+at 184 of 255 by #1859. It may read over the survey ink's coastlines, isobaths and biome
+borders. At High the far bloom does: its points read 16 to 128, median 41, against the
+bowl's borders at 11 to 36 ([issue-2015](screenshots/issue-2015/README.md)), and that stands.
 
 Baseline evidence is the actual pre-flight client in
 [02-depth-controls.png](screenshots/issue-1694/02-depth-controls.png),

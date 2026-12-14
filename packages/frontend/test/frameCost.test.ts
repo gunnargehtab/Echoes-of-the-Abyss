@@ -16,7 +16,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FrameCost, ms } from '../src/game/frameCost.ts';
+import { FrameCost, FrameParts, ms } from '../src/game/frameCost.ts';
 
 /** The window the class documents, restated here so a change to it fails. */
 const WINDOW = 240;
@@ -58,5 +58,54 @@ describe('frame cost: the station', () => {
     for (let i = 0; i < WINDOW * 7; i++) cost.add(16);
     assert.equal(ms(cost.avg), 16, 'a constant frame time averages to itself, however long');
     assert.equal(cost.frames, WINDOW, 'and the window never grows past itself');
+  });
+});
+
+describe('frame parts: where the worst frame went', () => {
+  const none = { programs: 0, textures: 0, geometries: 0 };
+
+  it('splits the worst frame by its sections and keeps what it added', () => {
+    const parts = new FrameParts();
+    // A quick frame, then a stall in the world pass that linked a program.
+    parts.begin(0);
+    parts.mark('setup', 1);
+    parts.end('world', 5, none);
+    parts.begin(20);
+    parts.mark('setup', 21);
+    parts.mark('decor', 22.5);
+    parts.end('world', 180, { programs: 1, textures: 0, geometries: 0 });
+    // A slower frame than the first and quicker than the stall is not kept.
+    parts.begin(200);
+    parts.end('world', 230, none);
+    assert.deepEqual(parts.worst, {
+      ms: 160,
+      parts: { setup: 1, decor: 1.5, world: 157.5 },
+      added: { programs: 1, textures: 0, geometries: 0 },
+    });
+  });
+
+  it('sums a section marked twice, so the parts add up to the frame', () => {
+    const parts = new FrameParts();
+    parts.begin(0);
+    parts.mark('scene', 2);
+    parts.mark('world', 3);
+    parts.mark('scene', 7);
+    parts.end('split', 8, none);
+    const worst = parts.worst!;
+    assert.deepEqual(worst.parts, { scene: 6, world: 1, split: 1 });
+    const sum = Object.values(worst.parts).reduce((a, b) => a + b, 0);
+    assert.equal(sum, worst.ms, 'every millisecond of the frame is in a section');
+  });
+
+  it('starts over at a station boundary', () => {
+    const parts = new FrameParts();
+    parts.begin(0);
+    parts.end('world', 300, none);
+    parts.reset();
+    const inherited = parts.worst;
+    assert.equal(inherited, null, 'a new station inherits no worst frame');
+    parts.begin(400);
+    parts.end('world', 404, none);
+    assert.equal(parts.worst?.ms, 4, 'the next station reports its own');
   });
 });

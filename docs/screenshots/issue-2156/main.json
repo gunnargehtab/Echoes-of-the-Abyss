@@ -1,0 +1,64 @@
+{
+  "seconds": 52.765,
+  "profiledMs": 52764,
+  "longTasks": 161,
+  "earRuns": 293,
+  "worstEarMs": [
+    6.71,
+    5.23,
+    5.07,
+    4.89,
+    4.35
+  ],
+  "snapshots": 286,
+  "worstSnapshotMs": [
+    9.13,
+    8.94,
+    8.76,
+    7.75,
+    7.53
+  ],
+  "groundRayMs": 770.5,
+  "worstSnapshotSelf": [
+    [
+      "checkGeometryIntersection chunk-S3X4HIOH.js?v=bbce850c",
+      2.03,
+      7
+    ],
+    [
+      "intersectTriangle chunk-S3X4HIOH.js?v=bbce850c",
+      1.99,
+      7
+    ],
+    [
+      "_computeIntersections chunk-S3X4HIOH.js?v=bbce850c",
+      1.44,
+      5
+    ],
+    [
+      "colorSpaceToWorking chunk-S3X4HIOH.js?v=bbce850c",
+      1.41,
+      5
+    ],
+    [
+      "getVertexPosition chunk-S3X4HIOH.js?v=bbce850c",
+      1.26,
+      4
+    ],
+    [
+      "veilFloor PerspectiveView.ts?t=1797209397462",
+      0.37,
+      1
+    ],
+    [
+      "convert chunk-S3X4HIOH.js?v=bbce850c",
+      0.34,
+      1
+    ],
+    [
+      "setLife faunaStipple.ts",
+      0.29,
+      1
+    ]
+  ]
+}

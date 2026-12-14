@@ -100,6 +100,18 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
   the collective GPU issue when they take its runs, #1637's while that is open. A merge
   is not acceptance. Unattended, a session may build a look increment; it never accepts
   or promotes one.
+- **Every call goes to the owner on one page.** The owner set this in session on
+  13 December 2026. A look to accept, a frame sent back, a pick between options, a grant
+  of rounds: every art and visual-design call is put on *Look Calls*, a private claude.ai
+  artifact only the owner opens (<https://claude.ai/artifact/1DeBPjrFopEx11hZkk4EQf>,
+  slug `01c3d674-cab8-44d2-b62e-03fabb481238`). Each call carries the frame it is judged
+  on, tagged GPU or software, at most four options with a lean, and the model that builds
+  each answer. The owner picks there and pastes the answers into a session. That session
+  records each answer on its issue and on the collective GPU issue, then moves the call to
+  the page's Settled log with its date and frames. The session that puts or settles a call
+  updates the page with the artifact tools (`read_artifact`, then `edit_version`, or
+  `publish_files` to add a frame). One without them says so on the collective issue, and
+  the next session that has them brings the page up to date.
 - **A look runs on the model it needs.** The owner set this in session on 25 November
   2026 (#1946), in place of routing every look to Fable on 11 November. Fable takes a look
   that has to be invented: a new rule in `docs/art-direction.md`, or a frame the owner

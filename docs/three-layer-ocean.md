@@ -327,7 +327,8 @@ What the phase settled:
   that rule exactly, which is why the conn view and the chart's sprites agree about every
   hull without a single model being re-exported.
 - **Gate 4 moved to material level.** Each material keeps its luminance and wears the owning
-  faction's primary; lamps are recoloured to the faction glow. Templates cache per palette,
+  faction's primary, less of it where its finish was authored pale (#2151,
+  [asset-prompts-3d.md](asset-prompts-3d.md) Block 2b); lamps are recoloured to the faction glow. Templates cache per palette,
   so the colour-vision palettes (ui-ux.md §11) recolour the meshes the way they re-bake the
   sprites.
 - **Gate 3 went live.** Lamps carry their intake-approved resting strength and swing with the

@@ -16,7 +16,8 @@
  *   faction's palette for generation, so their hue is not shippable. Each
  *   material keeps only the *ratio* it holds to the model's brightest one
  *   (this hull's panel against its ridge) and is recoloured in the owning
- *   faction's primary; lamps keep their placement and their approved strength
+ *   faction's primary, less of it where its finish was authored pale
+ *   (claddingInk.ts); lamps keep their placement and their approved strength
  *   and are recoloured to the faction glow — the same law bake.ts applies to
  *   the 2D maps, so the chart and the conn view cannot drift into
  *   different-looking navies. Recolouring reads the active palette, so the
@@ -56,6 +57,7 @@ import { Faction, StructureKind, structureStatsFor, UnitKind } from '@echoes/sha
 import { ACTIVE_PALETTE, type Palette } from './palette.ts';
 import { HULL_LENGTH_M } from './silhouettes.ts';
 import { glowFactor } from './glow.ts';
+import { claddingInk } from './claddingInk.ts';
 import { inkLamp } from './lampInk.ts';
 import { DREAM_LOOP, installDreamLamp, installDreamSteel } from './dreamLoop.ts';
 import { installHullSurface, type WorldLook } from './tutorialLook.ts';
@@ -362,7 +364,9 @@ function luminance(color: Color): number {
  *
  * Both passes divide the ink out by its own luminance before scaling to the
  * target, so what the ink contributes is its chromaticity and nothing else. A
- * dark ink no longer darkens a navy — see `CLADDING_CEILING`.
+ * dark ink no longer darkens a navy — see `CLADDING_CEILING`. How much of
+ * that chromaticity a cladding wears is `claddingInk`'s, by the value the
+ * finish was authored at: a navy's pale finishes fade toward neutral (#2151).
  *
  * Emissive is treated differently from cladding on purpose. A lamp's resting
  * strength was approved at intake against the hull's SIG band (gate 3), so it
@@ -381,7 +385,6 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
   const ink = palette.faction[faction];
   const primary = new Color(ink.primary);
   const glow = new Color(ink.glow);
-  const primaryLum = luminance(primary);
 
   // Deduplicated: parts that shared a glTF material share one clone, and a
   // per-mesh walk would otherwise recolour that clone once per part — each
@@ -396,13 +399,13 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
 
   const brightest = Math.max(0, ...[...materials].map((material) => luminance(material.color)));
   for (const material of materials) {
-    if (primaryLum > 0) {
-      // A flat-coloured export has no ratios to keep, so every material takes
-      // the ceiling rather than collapsing onto the floor.
-      const ratio = brightest > 0 ? luminance(material.color) / brightest : 1;
-      const target = CLADDING_CEILING * (CLADDING_FLOOR + (1 - CLADDING_FLOOR) * ratio);
-      material.color.copy(primary).multiplyScalar(target / primaryLum);
-    }
+    // A flat-coloured export has no ratios to keep, so every material takes
+    // the ceiling rather than collapsing onto the floor. The register is by
+    // rank on this model; the fade is by the finish's own value.
+    const authored = luminance(material.color);
+    const ratio = brightest > 0 ? authored / brightest : 1;
+    const target = CLADDING_CEILING * (CLADDING_FLOOR + (1 - CLADDING_FLOOR) * ratio);
+    claddingInk(material.color, primary, authored, target);
     inkLamp(material, glow);
     // A material the script laid out for its navy's trim sheet takes the
     // sheet here, under the ink: grey, so hue stays the palette's (#1005).

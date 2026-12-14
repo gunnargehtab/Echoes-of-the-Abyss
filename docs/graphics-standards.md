@@ -316,7 +316,10 @@ in [art-direction.md](art-direction.md) (and the identity sheets in
 [style-neon-noir.md](style-neon-noir.md). Models are dressed in one faction's palette for
 generation, so their hue is **not shippable** — the bake takes the albedo's *luminance*
 (this hull's panel, ridge and frill shading) and recolours it in the owning faction's
-primary at load time. Never bake a faction hue into a shared shape asset, and never
+primary at load time. A finish authored pale wears less of that ink and neutral for the
+rest, so a navy's alloy reads as metal: "Chroma falls as value rises" in
+[asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--in-development-2151),
+in development since #2151. Never bake a faction hue into a shared shape asset, and never
 introduce an unlisted hex value to make one sprite pop.
 
 "Unlisted hex" means one that reaches a **pixel**, which a model's own material colours
@@ -626,6 +629,7 @@ So the probe reports the frame three ways, per **station**:
 | --- | --- |
 | `avgFrameMs` / `worstFrameMs` | The interval between shipped frames — what a player feels |
 | `avgConnMs` / `worstConnMs` | Time inside the conn view's `renderFrame`: entity sync and the GL submit |
+| `worstConn` | That worst frame by section, and the programs, textures and geometries added since the frame before it (#2150). `setup` is the camera, the water's reach and the embers; `decor` the environment's tick, High's lights included; `scene` the entities, water, detail and the wait on linking programs, where a held frame ends; `prep` the lamp marks, High's lanterns and beams, and a queued load; `cast` the beams' shadow tiles; `world` the scene's render, at High the world layer, composite and canvas pass; then `halo` and `split` |
 | `avgOverlayMs` / `worstOverlayMs` | Time inside the overlay's `draw`: the projection and re-issue of every mark |
 
 The two halves do not sum to the interval and are not meant to — the gap is Pixi's own

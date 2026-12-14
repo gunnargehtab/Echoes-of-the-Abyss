@@ -63,7 +63,6 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-  type Intersection,
   type Material,
   type Object3D,
   type Texture,
@@ -236,7 +235,7 @@ import {
   waterTransmittance,
   blendSwimByCoverage,
 } from './water.ts';
-import { FrameCost, ms } from './frameCost.ts';
+import { FrameCost, FrameParts, ms, type FrameAdds } from './frameCost.ts';
 import { GpuTimer } from './gpuTimer.ts';
 import { GpuQueueLoad } from './gpuQueueLoad.ts';
 import { lampScreen } from './lampScreen.ts';
@@ -313,6 +312,7 @@ import { swayAt, type SwayOffset } from './cameraSway.ts';
 import { installDisplayVeil, VEIL_SHADE_ATTRIBUTE } from './veilShading.ts';
 import { flightInterval, rotateFlight, sweepFlight, type FlightReading } from './flightCamera.ts';
 import { glideShare, OrbitFeel, type OrbitPart, type OrbitPose } from './cameraFeel.ts';
+import { intersectGroundGrid, type GroundHit } from './groundRay.ts';
 
 /**
  * SPEC — docs/art-direction.md "Camera & Projection": 55° below horizontal,
@@ -525,6 +525,16 @@ interface SplitFramePixels {
   before: Uint8Array;
   /** After the split. */
   after: Uint8Array;
+}
+
+/** Three's live programs, textures and geometries: a frame that adds one linked or uploaded it. */
+function rendererCounts(renderer: WebGLRenderer): FrameAdds {
+  const { info } = renderer;
+  return {
+    programs: info.programs?.length ?? 0,
+    textures: info.memory.textures,
+    geometries: info.memory.geometries,
+  };
 }
 
 /** The canvas's drawing buffer as RGBA bytes, rows bottom-up. */
@@ -1177,6 +1187,13 @@ export class PerspectiveView {
   private readonly frameCost = new FrameCost();
   /** Time inside `renderFrame`: entity sync plus the GL submit. */
   private readonly connCost = new FrameCost();
+  /** The station's worst conn frame, split by section (#2150). */
+  private readonly connParts = new FrameParts();
+  /**
+   * Three's counts at the last frame's end, so what a frame added includes a
+   * program `precompile` began between frames and this frame then waited on.
+   */
+  private connCounts: FrameAdds = { programs: 0, textures: 0, geometries: 0 };
   /** Time inside the overlay painter's `draw`, reported by `EchoRenderer`. */
   private readonly overlayCost = new FrameCost();
   /** The lamp halo, drawn after the canvas pass while on (lampHaloPass.ts). */
@@ -2252,11 +2269,19 @@ export class PerspectiveView {
    * closed roof is what the pointer is on, so it answers first; an open one
    * is glass, and the click means the water it shows.
    */
-  private groundHit(): Intersection | undefined {
-    if (this.terrainMesh === null) return undefined;
-    const targets: Mesh[] = [this.terrainMesh];
+  private groundHit(): GroundHit | undefined {
+    const mesh = this.terrainMesh;
+    if (mesh === null) return undefined;
+    // The terrain by its grid, not by three's test of every triangle: the ear
+    // asks once a snapshot, and the whole-mesh test was most of a 44–49 ms
+    // task in #2156's container drive. Three's own hit (groundRay.ts).
+    const walked =
+      this.terrainGrid === null ? null : intersectGroundGrid(RAY_TMP.ray, mesh, this.terrainGrid);
+    const targets: Mesh[] = walked === null ? [mesh] : [];
     for (const roof of this.roofs) if (roof.material.opacity === 1) targets.push(roof.mesh);
-    return RAY_TMP.intersectObjects(targets, false)[0];
+    const other = targets.length === 0 ? undefined : RAY_TMP.intersectObjects(targets, false)[0];
+    if (walked === null || walked === undefined) return other;
+    return other !== undefined && other.distance < walked.distance ? other : walked;
   }
 
   /**
@@ -6208,6 +6233,7 @@ export class PerspectiveView {
     renderer.info.reset();
     const passes: string[] = [];
     const now = performance.now();
+    this.connParts.begin(now);
     const frameMs = now - this.lastFrameAt;
     this.lastFrameAt = now;
     // Ignore tab-hidden gaps; a 4-second "frame" is not a frame. The guard
@@ -6297,6 +6323,7 @@ export class PerspectiveView {
       }
     }
 
+    this.connParts.mark('setup', performance.now());
     // The kelp current: one uniform per bending template, nothing per prop.
     // The chimneys' steam rides the same tick, with the water's reach so a
     // far column swims out as the embers do (ventPlume.ts).
@@ -6307,6 +6334,7 @@ export class PerspectiveView {
         Math.min(1000 / SIM.ECHO_HZ, Math.max(0, now - this.decorationArrivedMs))
     );
     for (const detail of this.drawnDetails()) detail.props.tick(now, this.waterReach);
+    this.connParts.mark('decor', performance.now());
 
     this.swayClockMs = now;
     this.applyCamera();
@@ -6364,12 +6392,13 @@ export class PerspectiveView {
     if (this.linkingPrograms(now)) {
       this.heldFrames++;
       this.framePasses = [];
-      this.connCost.add(performance.now() - now);
+      this.endConnFrame(renderer, now, 'scene');
       return;
     }
     // Every pass of the frame goes inside this bracket, so a pass added later
     // is timed with the rest (gate 6). Ended even if a pass throws: a query
     // left open would stop every later frame from starting its own.
+    this.connParts.mark('scene', performance.now());
     if (this.halo.on) this.markLamps(true);
     if (this.queueLoad.steps > 0) {
       // Outside the bracket, and the ledger starts again after it, since
@@ -6401,6 +6430,7 @@ export class PerspectiveView {
       casting = this.searchCastShadow && searchlightCount() > 0;
       if (!casting) this.cast.release();
     }
+    this.connParts.mark('prep', performance.now());
     this.gpuTimer?.begin(!this.high.on ? 'canvas' : casting ? 'high-cast' : 'high-world');
     try {
       if (this.high.on) {
@@ -6411,6 +6441,7 @@ export class PerspectiveView {
             this.castersFor(light)
           );
           this.models.casting(null);
+          this.connParts.mark('cast', performance.now());
           passes.push('high-cast');
           this.gpuTimer?.mark('high-world');
         }
@@ -6429,6 +6460,7 @@ export class PerspectiveView {
         renderer.render(this.scene, this.camera);
         passes.push('canvas');
       }
+      this.connParts.mark('world', performance.now());
       // A capture reads the canvas before the halo, inside this frame.
       const captured =
         this.haloFrameWaiters.length > 0 && this.halo.on ? readCanvasPixels(renderer) : null;
@@ -6459,6 +6491,7 @@ export class PerspectiveView {
         };
       }
       if (this.haloFrameWaiters.length > 0) this.resolveHaloFrame(renderer, captured);
+      this.connParts.mark('halo', performance.now());
       // Last, over the frame as drawn, halo included (art-direction.md,
       // "Atmosphere rides on top"). After the halo capture too, which reads
       // the frame without it and then overwrites it with the lamp mask.
@@ -6470,7 +6503,20 @@ export class PerspectiveView {
       this.gpuTimer?.end();
     }
     this.framePasses = passes;
-    this.connCost.add(performance.now() - now);
+    this.endConnFrame(renderer, now, 'split');
+  }
+
+  /** The frame's CPU time, and its split if it is the station's worst. */
+  private endConnFrame(renderer: WebGLRenderer, startedAt: number, last: string): void {
+    const end = performance.now();
+    this.connCost.add(end - startedAt);
+    const counts = rendererCounts(renderer);
+    this.connParts.end(last, end, {
+      programs: counts.programs - this.connCounts.programs,
+      textures: counts.textures - this.connCounts.textures,
+      geometries: counts.geometries - this.connCounts.geometries,
+    });
+    this.connCounts = counts;
   }
 
   /**
@@ -6503,6 +6549,7 @@ export class PerspectiveView {
     this.stationStartedAt = performance.now();
     this.frameCost.reset();
     this.connCost.reset();
+    this.connParts.reset();
     this.overlayCost.reset();
     this.gpuTimer?.reset();
     this.queueTimer?.reset();
@@ -6875,6 +6922,9 @@ export class PerspectiveView {
       worstFrameMs: ms(this.frameCost.worst),
       avgConnMs: ms(this.connCost.avg),
       worstConnMs: ms(this.connCost.worst),
+      // Where the worst conn frame went, by section, and the programs,
+      // textures and geometries it added (frameCost.ts `FrameParts`, #2150).
+      worstConn: this.connParts.worst,
       avgOverlayMs: ms(this.overlayCost.avg),
       worstOverlayMs: ms(this.overlayCost.worst),
       // Zero here means the overlay never reported, not that it was free —

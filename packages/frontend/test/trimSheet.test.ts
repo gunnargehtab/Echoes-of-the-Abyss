@@ -23,6 +23,7 @@ import {
 import { Faction, TRIM_SHEET, UnitKind } from '@echoes/shared';
 import { buildTemplate } from '../src/game/rosterModels.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
+import { INK_SHARE, linearLuminance } from '../src/game/claddingInk.ts';
 import { TRIM_SHEET_NAMES, trimSheet } from '../src/game/trimSheets.ts';
 
 /** Two plates and a lamp, the plates on one material tagged as a laid-out GLB's is. */
@@ -102,13 +103,16 @@ describe('the trim sheet on a roster model', () => {
     assert.ok(plate && lamp);
     assert.equal(plate.map, trimSheet('bathyarch'), 'the plate did not take the sheet');
     assert.equal(lamp.map, null, 'the lamp took one');
-    // Hue is the palette's: the recoloured ink and the primary share a chromaticity.
+    // Hue is the palette's: what the plate holds over its neutral share
+    // (claddingInk.ts) has the primary's chromaticity.
     const ink = ACTIVE_PALETTE.faction[Faction.Bathyarch].primary;
     const primary = new MeshStandardMaterial({ color: ink }).color;
     const sum = primary.r + primary.g + primary.b;
-    const got = plate.color.r + plate.color.g + plate.color.b;
+    const { r, g, b } = plate.color;
+    const neutral = (1 - INK_SHARE) * linearLuminance(r, g, b);
+    const got = r + g + b - 3 * neutral;
     for (const c of ['r', 'g', 'b'] as const)
-      assert.ok(Math.abs(plate.color[c] / got - primary[c] / sum) < 1e-6, `hue ${c}`);
+      assert.ok(Math.abs((plate.color[c] - neutral) / got - primary[c] / sum) < 1e-6, `hue ${c}`);
     assert.ok(lamp.emissiveIntensity > 0);
   });
 

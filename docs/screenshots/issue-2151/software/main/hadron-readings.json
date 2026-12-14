@@ -1,0 +1,83 @@
+{
+  "navy": "hadron",
+  "renderer": "software",
+  "centre": {
+    "x": 1353.99560546875,
+    "z": 1525.2250061035156
+  },
+  "own": [
+    {
+      "name": "Light Scout",
+      "sig": 6,
+      "restSig": 6,
+      "lamps": [
+        {
+          "hex": "#c9a6ff",
+          "exportIntensity": 1.6,
+          "restIntensity": 1
+        }
+      ]
+    },
+    {
+      "name": "Clarion",
+      "sig": 62,
+      "restSig": 62,
+      "lamps": [
+        {
+          "hex": "#c9a6ff",
+          "exportIntensity": 1,
+          "restIntensity": 1
+        },
+        {
+          "hex": "#c9a6ff",
+          "exportIntensity": 0.6363425492509822,
+          "restIntensity": 0.6363425492509822
+        }
+      ]
+    },
+    {
+      "name": "Clarion",
+      "sig": 62,
+      "restSig": 62,
+      "lamps": [
+        {
+          "hex": "#c9a6ff",
+          "exportIntensity": 1,
+          "restIntensity": 1
+        },
+        {
+          "hex": "#c9a6ff",
+          "exportIntensity": 0.6363425492509822,
+          "restIntensity": 0.6363425492509822
+        }
+      ]
+    },
+    {
+      "name": "Harvester",
+      "sig": 40,
+      "restSig": 18,
+      "lamps": [
+        {
+          "hex": "#c9a6ff",
+          "exportIntensity": 1.6,
+          "restIntensity": 1
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "hulls": {
+      "distance": 450,
+      "pitchDeg": 55,
+      "units": 4,
+      "modelBacked": 6
+    },
+    "close": {
+      "distance": 1800,
+      "pitchDeg": 55,
+      "units": 4,
+      "modelBacked": 6
+    }
+  },
+  "errors": []
+}

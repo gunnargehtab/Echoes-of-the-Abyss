@@ -1,0 +1,34 @@
+{
+  "seconds": 51.823,
+  "profiledMs": 51842,
+  "longTasks": 160,
+  "earRuns": 57,
+  "worstEarMs": [
+    1.97,
+    1.24,
+    1.11,
+    0.91,
+    0.88
+  ],
+  "snapshots": 246,
+  "worstSnapshotMs": [
+    4.68,
+    3.94,
+    3.1,
+    2.85,
+    2.72
+  ],
+  "groundRayMs": 8,
+  "worstSnapshotSelf": [
+    [
+      "build acousticVeil.ts",
+      4.4,
+      1
+    ],
+    [
+      "set chunk-S3X4HIOH.js?v=e3b9c35c",
+      0.28,
+      1
+    ]
+  ]
+}

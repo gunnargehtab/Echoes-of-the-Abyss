@@ -114,12 +114,14 @@ const TAU = 2 * Math.PI;
  *   (kit.mjs `lamp`). Those four carried the token as its own base,
  *   #8FE36B at 0.35, which made a lamp's *base* the brightest colour on the
  *   Harvester and the Scout and so the anchor the conn view set their
- *   whole cladding register by; the membrane is now, as on the Spinner,
- *   the Glider, the Drifter and the Weaver, the other four hulls with no
- *   spore pod, whose register the two now match exactly (the Sower and
- *   eight more hulls anchor on `spore_pod`, and the Submersible with them
- *   since #891). The light is untouched: same emissive, each model's own
- *   strength. Since #891 it is the token's lamp on every model but for
+ *   whole cladding register by. A Commune model now anchors on its
+ *   brightest finish by one rule: `spore_pod` where it carries one, else
+ *   `algae_membrane`, so the two match every model with membrane and no
+ *   spore pod exactly. The Sentinel Turret and the Thurible carry neither,
+ *   and anchor on `algae_hull` and `growth_ridge` in turn. The rule, not a
+ *   roll call, is kept here: the counts went stale as hulls were added and
+ *   changed finish (#2146). The light is untouched: same emissive, each
+ *   model's own strength. Since #891 it is the token's lamp on every model but for
  *   the Cruiser's frill: the structures' `biolight_green` (#14351A at
  *   0.35), the Submersible's `biolum-vein` (#14301A), the Veil's
  *   `bio-vein` and `bio-vein-dim` (#0F2A12 at 0.45 and 0.5) and the
@@ -2834,7 +2836,9 @@ export function glow(root, { name, color = hex('#8FE36B'), intensity, range, at 
 /**
  * A seed launcher — "visible torpedo hardpoints", grown: a frame of its own
  * (the export's `launcher_*` group, rolled out from the flank by its node),
- * a sheath of ridge in it, and a row of pale seeds along the sheath's back.
+ * a sheath of ridge in it, and a row of seeds along the sheath's back, in
+ * the finish its hull hands it: spore pale on the Cruiser, membrane on the
+ * Corvette since #2033.
  * Three on the Corvette, three on the Cruiser, each its own `length` and
  * its own count of `seeds`, and the rest is the export's one rule, which
  * reproduces every node matrix in both files to the double: the sheath is

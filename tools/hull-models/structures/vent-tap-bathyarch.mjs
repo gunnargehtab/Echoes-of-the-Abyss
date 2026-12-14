@@ -201,6 +201,7 @@ bathyarch.deckPosts(root, black, {
   ]),
 });
 bathyarch.deckPlates(root, { grey, black }, {
+  metre: DRAWN / L,
   on: 'apron',
   t: 3,
   plates: RANKS.flatMap((a, i) => [
@@ -221,6 +222,7 @@ bathyarch.plateSeams(root, grey, {
   h: 2.6,
 });
 bathyarch.deckPlates(root, { grey }, {
+  metre: DRAWN / L,
   on: 'apron',
   t: 2.6,
   plates: RANKS.slice(1).flatMap((a, i) => [
