@@ -82,6 +82,39 @@ The two #2033 frame sets below were taken the same day at `b844851b`, headed Edg
 1440 × 900. Their `readings.json` says `timing` where the software set says `software`:
 the GPU drew them.
 
+## The held run, 15 December
+
+Pull request #2165 owed it for #2087 and #2150. [`fleet6-hold`](fleet6-hold/readings.json) is
+the fleet drive at `fc87d781` with `HOLD=1 OPEN=1`: besides each camera's jump, it reads two
+still windows, one around the screenshot and one around the queued load going off, kept as
+`held`. [`fleet6-noqueue-r1`](fleet6-noqueue-r1/readings.json) and
+[`r2`](fleet6-noqueue-r2/readings.json) take Low's five cameras again with `HOLD=1 QUEUE=0`,
+with no queued load at all. [`fleet6-trace-low`](fleet6-trace-low/readings.json) and
+[`fleet6-trace-high`](fleet6-trace-high/readings.json) add Chrome traces, which slow the page,
+so their times are not readings. Same GPU and Edge. Only `readings.json` is kept.
+
+| Window, worst frame ms | Low, queued | Low, no load, r1 / r2 | High, queued |
+| --- | --- | --- | --- |
+| The jump | 3.6 to 5.9; 99.8 at Close, 358.1 at Low | 3.8 to 10.6 / 4.1 to 7.1 | 6.7 to 13.6 |
+| The screenshot | 4.5 to 7.6; 113.4 at Close, 121.6 at Shadow | 3.9 to 4.5 / 3.6 to 5.9 | 7.6 to 11.9 |
+| The queued load going off | 372.0 to 613.0 | none drawn | 27.5 to 106.0 |
+
+- **Every stall #2087 and #2150 read was the queued load going off.** Low reads 372 to
+  613 ms there, where #2087 read 323 to 648 ms after a jump; High reads 27.5 to 106 ms, where
+  #2150 read 51 to 205 ms. The drive aimed the next camera straight after it, so the next
+  jump carried it.
+- **Without the load nothing stalls.** Low's ten jumps read at most 10.6 ms and its ten
+  screenshots at most 5.9 ms, so the four Low stalls in the queued run were the load's too.
+  High's ten jumps read at most 13.6 ms even with it.
+- **No player draws that load.** It is gate 6's measuring aid, in development builds only
+  (`packages/frontend/src/game/gpuQueueLoad.ts`).
+- **The GPU falls behind the page while the load is drawn.** A held window waits for 240 GPU
+  timer readings. With the load in the run, Low's windows took up to 9,295 frames to collect
+  them; without it, at most 662. That backlog is what drains when the load goes off. It fits
+  #2150's date: #2099 halved High's CPU, so the page began to outrun the GPU there too.
+- **The drive now lets the backlog drain** on a station of its own before it aims the next
+  camera, so a run without `HOLD` no longer reads the drain as a jump's stall.
+
 ## The two-seat study and the cap
 
 [`two-seat.mjs`](../two-seat.mjs) seats two clients in `?seats=2` and reads seat A on the GPU
