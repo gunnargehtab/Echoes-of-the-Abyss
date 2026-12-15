@@ -82,6 +82,33 @@ The two #2033 frame sets below were taken the same day at `b844851b`, headed Edg
 1440 × 900. Their `readings.json` says `timing` where the software set says `software`:
 the GPU drew them.
 
+## The held run, 15 December
+
+Pull request #2165 owed it for #2087 and #2150. [`fleet6-hold`](fleet6-hold/readings.json) is
+the fleet drive at `fc87d781` with `HOLD=1 OPEN=1`: besides each camera's jump, it reads two
+still windows, one around the screenshot and one around the queued load going off, kept as
+`held`. [`fleet6-trace-low`](fleet6-trace-low/readings.json) and
+[`fleet6-trace-high`](fleet6-trace-high/readings.json) add Chrome traces, which slow the page,
+so their times are not readings. Same GPU and Edge. Only `readings.json` is kept.
+
+| Window, worst frame ms | Low, five cameras | High, ten cameras |
+| --- | --- | --- |
+| The jump | 3.6 to 5.9; 99.8 at Close, 358.1 at Low | 6.7 to 13.6 |
+| The screenshot | 4.5 to 7.6; 113.4 at Close, 121.6 at Shadow | 7.6 to 11.9 |
+| The queued load going off | 372.0 to 613.0 | 27.5 to 106.0 |
+
+- **The queued load going off stalls the page at every camera.** Low reads 372 to 613 ms
+  there, where #2087 read 323 to 648 ms after a jump; High reads 27.5 to 106 ms, where #2150
+  read 51 to 205 ms. The drive without `HOLD` aims the next camera straight after it.
+- **No player draws that load.** It is gate 6's measuring aid, in development builds only
+  (`packages/frontend/src/game/gpuQueueLoad.ts`).
+- **High does not stall after a jump.** Its ten jumps read at most 13.6 ms.
+- **Low stalled after two of its five jumps**: 99.8 ms at Close and 358.1 ms at the low
+  camera, in the conn view's world section. Each followed a load going off, and the traced
+  run's Close jump read 5.3 ms, so this run cannot say whether the jump or the load's tail
+  caused them.
+- **The two screenshot stalls are the drive's own** as well: nothing in play captures the page.
+
 ## The two-seat study and the cap
 
 [`two-seat.mjs`](../two-seat.mjs) seats two clients in `?seats=2` and reads seat A on the GPU
