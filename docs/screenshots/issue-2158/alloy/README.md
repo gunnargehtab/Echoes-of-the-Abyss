@@ -29,9 +29,11 @@ ffmpeg -framerate 12 -i <out-dir>/clip/%03d.png -pix_fmt yuv420p <out-dir>/clip-
 
 - `software/main`, `software/main-take2`, `software/branch`: each navy with a pale finish
   at 450 m (`hulls`) and Close, with its lamp readings.
-- `software/knights`: a Clarion, a Herald and a Responsory on the branch at Home, Close,
-  Survey and 450 m, and the clip from Home to 450 m. `software/knights-main` is `main` at
-  450 m and Close.
+- `software/knights`: a Clarion, a Herald and a Responsory on the branch at
+  [Home](software/knights/home.png), [Close](software/knights/close.png),
+  [Survey](software/knights/survey.png) and [450 m](software/knights/hulls.png), and
+  [the clip](software/knights/clip-home-to-hulls.mp4) from Home to 450 m.
+  `software/knights-main` is `main` at 450 m and Close.
 - [clarion-main-branch-target.png](clarion-main-branch-target.png): the right-hand
   Clarion of `hadron-hulls.png` at four times size, `main` over the branch over the pick.
 - [close-main-branch.png](close-main-branch.png): the Knights and the Commune at Close.
