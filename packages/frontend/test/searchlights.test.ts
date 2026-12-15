@@ -27,6 +27,7 @@ import { FACTION_PALETTE } from '../src/game/palette.ts';
 import { depthToWorldY } from '../src/game/perspectiveTerrain.ts';
 import {
   beamIrradiance,
+  GROUND_HEIGHT_PX_PER_CELL,
   groundHeightTexture,
   groundShade,
   hullLamps,
@@ -304,15 +305,17 @@ describe("an own hull's searchlight", () => {
       y: 0,
       z: along.z * s + into.z * d,
     });
-    const ranges = Array.from({ length: 39 }, (_, i) => 50 + 25 * i);
+    // From 100 m along it: nearer the corner the sliver reaches into the
+    // thirteenth of the line beside the point, which no read ever reached.
+    const ranges = Array.from({ length: 37 }, (_, i) => 100 + 25 * i);
     // Deep in it, dark; outside it, lit; whatever the offset.
     for (const first of [0, 0.25, 0.5, 0.75, 0.999]) {
       assert.equal(groundShade(mesa, at(200, 60), lamp, first), 0);
       assert.equal(groundShade(mesa, at(200, -5), lamp, first), 1);
     }
     for (const d of [5, 10, 20, 40]) {
-      // Reads a thirteenth of the line apart step over the sliver in runs,
-      // so a line beside the edge is cut and then lit and then cut: teeth.
+      // The same reads at every point step over the sliver in runs, so a
+      // line beside the edge is cut and then lit and then cut: teeth.
       const fixed = ranges.map((s) => groundShade(mesa, at(s, d), lamp));
       const flips = fixed.filter((v, i) => i > 0 && v !== fixed[i - 1]).length;
       assert.ok(flips >= 4, `${d} m in, the fixed reads flip ${flips} times`);
@@ -329,6 +332,44 @@ describe("an own hull's searchlight", () => {
       }
       assert.ok(mean.at(-1)! - mean[0]! > 0.05, `${d} m in, the edge does not fade`);
     }
+  });
+
+  it('never reads nearer the point or the lamp than the fixed reads did (#1888)', () => {
+    // Beside a steep face the heights are filtered up the wall across a
+    // texel, so a read nearer a point on the face than the old first stands
+    // in rock that is not there, and the face shadows itself. A mesa's face,
+    // sampled and filtered as the texture is, and a lamp out in the water
+    // that the fixed reads let light it: it stays lit at every offset.
+    const texel = 250 / GROUND_HEIGHT_PX_PER_CELL;
+    const sample = (i: number) => ((i + 0.5) * texel < 0 ? 1250 : 0);
+    const face = (x: number) => {
+      const u = x / texel - 0.5;
+      const i = Math.floor(u);
+      return sample(i) + (sample(i + 1) - sample(i)) * (u - i);
+    };
+    const lamp = { x: 60, y: 500, z: 0 };
+    for (let k = 0; k < 64; k++) {
+      const first = k / 64;
+      assert.equal(groundShade(face, { x: 0.01, y: 300, z: 0 }, lamp, first), 1, `${first}`);
+    }
+    // So whatever a pixel's offset, each read stays between the first and
+    // the last of the line's thirteen parts, where they stood until the
+    // offset, a step apart, and together the offsets cover that stretch.
+    const steps = SPEC.SHADOW.STEPS;
+    const step = (steps - 1) / steps / (steps + 1);
+    let nearest = 1;
+    let farthest = 0;
+    for (let k = 0; k < 64; k++) {
+      const reads: number[] = [];
+      const ruler = (x: number) => (reads.push(x), -1e6);
+      groundShade(ruler, { x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, k / 64);
+      assert.equal(reads.length, steps);
+      reads.slice(1).forEach((t, i) => assert.ok(Math.abs(t - reads[i]! - step) < 1e-9));
+      nearest = Math.min(nearest, reads[0]!);
+      farthest = Math.max(farthest, reads.at(-1)!);
+    }
+    assert.ok(Math.abs(nearest - 1 / (steps + 1)) < 1e-9, `the nearest read is ${nearest}`);
+    assert.ok(farthest < steps / (steps + 1) && farthest > steps / (steps + 1) - step / 32);
   });
 
   it('spreads the first reads of the pixels round any one across the step', () => {
@@ -352,12 +393,12 @@ describe("an own hull's searchlight", () => {
   });
 
   it('offsets the surfaces’ reads by the pixel, and leaves the water’s as they were', () => {
-    // The shader's walk is the JS copy's: a read at its step's middle plus
-    // the offset, never at the point nor at the lamp.
+    // The shader's walk is the JS copy's: the old first read's place, then
+    // the offset and a step a read, never nearer the point nor the lamp.
     const steps = SPEC.SHADOW.STEPS;
     assert.ok(
       SEARCHLIGHT_GLSL.includes(
-        `float t = ( float( i ) - 0.5 + first ) / ${(steps + 1).toFixed(6)};`
+        `float t = ( 1.0 + ( float( i ) - 1.0 + first ) * ${((steps - 1) / steps).toFixed(6)} ) / ${(steps + 1).toFixed(6)};`
       )
     );
     assert.ok(

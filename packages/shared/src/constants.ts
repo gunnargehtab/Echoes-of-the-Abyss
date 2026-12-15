@@ -465,8 +465,8 @@ export const HIGH_GRAPHICS = {
    * light a metre of water scatters to the eye, and `VOLUME_STEPS` the steps
    * a sight line takes through the cone. `SHADOW`: `STEPS` and `VOLUME_STEPS`
    * are the reads of the ground's heights between a point and the lamp, on a
-   * surface and in the water, a surface's moved along the line by its pixel's
-   * share of a step (searchlights.ts `searchFirst`, #1888, in development);
+   * surface and in the water, a surface's started at its pixel's own place in
+   * the first step (searchlights.ts `searchFirst`, #1888, in development);
    * `LIFT_M` carries the line that far over the
    * ground, so level ground never shadows itself; and `SOFT_M` is the
    * half-width of a shadow's soft edge, in metres of clearance. As accepted

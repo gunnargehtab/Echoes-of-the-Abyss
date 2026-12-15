@@ -463,9 +463,13 @@ const smoothstep = (a: number, b: number, x: number): number => {
  * of clearance to distance, which dimmed every beam whose lamp skims the
  * floor: the ground beside the lamp is near the line and casts nothing.
  *
- * The reads are a step apart, a step being the line over `steps + 1`, and
- * `first` is where in its step the first falls: 0.5, the middle, reads where
- * every pixel read until #1888. The rest follow at the same spacing.
+ * Until #1888 the reads stood at the line's `steps + 1` parts, the same for
+ * every point. Now they span the same stretch, from the first of those to the
+ * last, cut in `steps` steps, and `first` is where in the first step the first
+ * read falls, 0 to under 1: 0.5, the middle, when a test names none. The rest
+ * follow a step apart, so no read stands nearer the point or the lamp than one
+ * did before. Beside a steep face the heights are filtered up the wall, and a
+ * read nearer the point than the old first shadowed the face itself.
  */
 export function groundShade(
   groundY: (x: number, z: number) => number,
@@ -477,7 +481,7 @@ export function groundShade(
   const { LIFT_M, SOFT_M } = SPEC.SHADOW;
   let open = 1;
   for (let i = 1; i <= steps; i++) {
-    const t = (i - 0.5 + first) / (steps + 1);
+    const t = (1 + (i - 1 + first) * ((steps - 1) / steps)) / (steps + 1);
     const y = at.y + (lamp.y - at.y) * t;
     const ground = groundY(at.x + (lamp.x - at.x) * t, at.z + (lamp.z - at.z) * t);
     open = Math.min(open, smoothstep(-SOFT_M, SOFT_M, y - ground + LIFT_M));
@@ -495,7 +499,7 @@ export const SEARCH_FIRST_NOISE = [52.9829189, 0.06711056, 0.00583715] as const;
 const fract = (value: number): number => value - Math.floor(value);
 
 /**
- * Where in its step a pixel's first read of the ground falls, 0 to under 1,
+ * Where in the first step a pixel's first read of the ground falls, 0 to under 1,
  * from its centre in the target's pixels: the shader's `echoesSearchFirst`.
  * A line to the lamp from ground beside a corner's shadow crosses a sliver of
  * the rock, and reads a step apart caught it in runs of pixels together, so
@@ -527,9 +531,9 @@ export function castShare(open: number): number {
 
 /**
  * The ground's shadow on the line from `at` to a lamp, in `steps` reads of
- * its heights. With `offset` the function takes `first`, where in its step
- * the first read falls (`searchFirst`); without, every read stands at its
- * step's middle, as each did before #1888.
+ * its heights. With `offset` the function takes `first`, where in the first
+ * step the first read falls (`searchFirst`), as `groundShade` does; without,
+ * the reads stand at the line's `steps + 1` parts, as each did before #1888.
  */
 const groundShadowGlsl = (name: string, steps: number, offset: boolean): string =>
   [
@@ -537,10 +541,10 @@ const groundShadowGlsl = (name: string, steps: number, offset: boolean): string 
     '  vec3 span = lamp - at;',
     '  float open = 1.0;',
     `  for ( int i = 1; i <= ${steps}; i ++ ) {`,
-    // Never at the point itself, nor at the lamp, which hangs in open water:
-    // an offset moves a read half a step either way, and no further.
+    // Never at the point itself, nor at the lamp, which hangs in open water,
+    // and with an offset never nearer either than the fixed reads stand.
     offset
-      ? `    float t = ( float( i ) - 0.5 + first ) / ${glsl(steps + 1)};`
+      ? `    float t = ( 1.0 + ( float( i ) - 1.0 + first ) * ${glsl((steps - 1) / steps)} ) / ${glsl(steps + 1)};`
       : `    float t = float( i ) / ${glsl(steps + 1)};`,
     '    vec3 p = at + span * t;',
     '    float ground = textureLod( tSearchGround, p.xz / uSearchMap, 0.0 ).r;',
@@ -584,7 +588,7 @@ export const SEARCHLIGHT_GLSL = [
   `  float window = max( 0.0, 1.0 - d2 / ${glsl(SPEC.REACH_M * SPEC.REACH_M)} );`,
   `  return uSearchGlow[ i ].rgb * ( cone * window * window * ${glsl(SPEC.REF_M * SPEC.REF_M)} / ( d2 + ${glsl(SPEC.CORE_M * SPEC.CORE_M)} ) );`,
   '}',
-  // Where in its step a pixel's first read falls, from its centre: the JS
+  // Where in the first step a pixel's first read falls, from its centre: the JS
   // copy's `searchFirst`, which says why.
   'float echoesSearchFirst( vec2 pixel ) {',
   `  return fract( ${SEARCH_FIRST_NOISE[0]} * fract( dot( pixel, vec2( ${SEARCH_FIRST_NOISE[1]}, ${SEARCH_FIRST_NOISE[2]} ) ) ) );`,
