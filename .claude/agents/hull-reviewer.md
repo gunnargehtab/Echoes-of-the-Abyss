@@ -88,7 +88,7 @@ Judge what it prints:
   port is -z. The one allowed exception is a relabel that keeps every buffer in the
   file's order and turns only the names round, which the PR must say it did.
 
-**2. The whole model, lit, beside what it replaces.** The four maps look straight down,
+**2. The whole model, lit, beside what it replaces.** The five maps look straight down,
 and the beauty rig (`tools/hull-renders/render.mjs`) is noir by design: neither shows a
 shape whole. Put the model on the lit table and read the sheet before the maps:
 
@@ -137,7 +137,7 @@ length, length on +X, triangle and material counts, and the emissive channel. A 
 rotation warning means verify the bow actually points where the block says.
 
 **5. The four consistency questions**, from `asset-prompts-3d.md`, answered row by row
-against the four maps and never skipped as obvious:
+against the five maps and never skipped as obvious:
 
 - Faction readable from silhouette alone, at RTS camera distance?
 - Glow intensity matched to the SIG band, in the faction accent colour?

@@ -29,12 +29,13 @@ node .claude/skills/hull-intake/scripts/bake.mjs <model.glb> \
 `packages/frontend/src/game/silhouettes.ts` (Light Scout 60, Corvette 80,
 Cruiser 130, Abyssal Submersible 95, Harvester 75). The harness rescales the
 export to it, auto-rotates if the exporter put length on Z instead of X, and
-renders four top-down orthographic passes in headless Chromium
+renders five top-down orthographic passes in headless Chromium
 (three.js is fetched once into a temp prefix; nothing is added to the repo):
 
 | Map | What it is | Why it exists |
 | --- | --- | --- |
 | `albedo.png` | Unlit base colour, transparent ground | Hull cladding + free sprite mask |
+| `finish.png` | The albedo without the navy's trim sheet | What the sprite reads a finish's share of ink from, as the mesh reads its material (#2158). The albedo again where no sheet is laid |
 | `normal.png` | World-space normals | Review only: smooth or faceted shading shows here. Nothing ships it; the sprite relights from `height.png` |
 | `emissive.png` | Emissive channel only, black ground | The glow layer — bright = loud |
 | `height.png` | Depth from above, bright = high | Replaces the distance-transform guess |
@@ -60,7 +61,7 @@ so none of it reaches a map, and gate 3 still sums glow over the untoned
 emissive pass. The albedo pass keeps colour and base map only: an export's
 occlusion map or vertex colours reach no map, and #1002 decided the baked
 occlusion map stays the conn view's (`docs/art-direction.md` "Bevels and baked
-occlusion — SPEC"), so a baked model's four maps are the bare model's, byte for byte.
+occlusion — SPEC"), so a baked model's five maps are the bare model's, byte for byte.
 
 **The bake fails if no material is emissive** — that almost always means the
 export dropped the channel, and a glow-less hull is a style bug, not a
@@ -69,7 +70,7 @@ deliberately dark hull earns the override).
 
 ## 2. Look at the maps — this is the review, not a formality
 
-Open the four PNGs (the Read tool renders them). Check against the
+Open the five PNGs (the Read tool renders them). Check against the
 consistency checklist in `docs/asset-prompts-3d.md`, and specifically:
 
 - **emissive**: are the lights where the design says, and does the reported
@@ -164,7 +165,7 @@ node .claude/skills/hull-intake/scripts/prep-env-glb.mjs <export.glb> <out.glb> 
 Run intake on the result; the raw export is what the prompt produced, the
 prepared file is what ships.
 
-Review reads the same four maps (the height and albedo passes are the
+Review reads the same five maps (the height and albedo passes are the
 silhouette check from the 55° camera's point of view), but they are **review
 artifacts only** — props ship as the GLB itself, instanced at runtime, and
 never appear in the sprite bake or on the sonar scope. File approved props as
@@ -182,5 +183,5 @@ node .claude/skills/hull-intake/scripts/bake.mjs /tmp/test-hull.glb \
 ```
 
 The fixture is an elongated hull with one emissive nav light: a correct run
-prints four map paths, reports `1 emissive`, warns about the ×15 rescale, and
+prints five map paths, reports `1 emissive`, warns about the ×15 rescale, and
 the emissive map shows exactly one green dot on black.

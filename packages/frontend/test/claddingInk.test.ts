@@ -336,18 +336,24 @@ describe("the chart's sprite", () => {
 
   it("inks a sprite's iron grey pixel at 0.45, bare and under a trim sheet's multiply", () => {
     // The Consortium's primary is #F2B233: red over blue is the share of the ink.
-    const share = (r: number, g: number, b: number): number => {
-      const model = Uint8ClampedArray.of(r, g, b, 255);
-      const { livery } = inkModelAlbedo(model, model, Uint8Array.of(255), Faction.Bathyarch);
+    const share = (albedo: readonly number[], finish: readonly number[]): number => {
+      const { livery } = inkModelAlbedo(
+        Uint8ClampedArray.of(...albedo, 255),
+        Uint8ClampedArray.of(...finish, 255),
+        Uint8Array.of(255),
+        Faction.Bathyarch
+      );
       return (livery[0]! - livery[2]!) / (0xf2 - 0x33);
     };
-    const [r, g, b] = [IRON_GREY >> 16, (IRON_GREY >> 8) & 0xff, IRON_GREY & 0xff] as const;
-    assert.ok(Math.abs(share(r, g, b) - INK_SHARE_GREY) < 0.02, `plate wears ${share(r, g, b)}`);
-    // A sheet at 0.7 in linear light, which is where the albedo pass multiplies.
-    const under = [r, g, b].map((c) => Math.round(255 * linearToSrgb(0.7 * srgbToLinear(c / 255))));
-    const sheeted = share(under[0]!, under[1]!, under[2]!);
-    assert.ok(Math.abs(sheeted - INK_SHARE_GREY) < 0.02, `under a sheet it wears ${sheeted}`);
-    assert.ok(Math.abs(share(0xf2, 0xb2, 0x33) - INK_SHARE) < 0.02);
+    const plate = [IRON_GREY >> 16, (IRON_GREY >> 8) & 0xff, IRON_GREY & 0xff];
+    const bare = share(plate, plate);
+    assert.ok(Math.abs(bare - INK_SHARE_GREY) < 0.02, `plate wears ${bare}`);
+    // A sheet at 0.7 in linear light, which is where the albedo pass
+    // multiplies; the finish map beside it is the plate bare.
+    const under = plate.map((c) => Math.round(255 * linearToSrgb(0.7 * srgbToLinear(c / 255))));
+    assert.equal(share(under, plate), bare);
+    const amber = [0xf2, 0xb2, 0x33];
+    assert.ok(Math.abs(share(amber, amber) - INK_SHARE) < 0.02);
   });
 
   it("reads a pixel's share off its finish and its value off its albedo, sheet and all", () => {

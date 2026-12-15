@@ -2573,7 +2573,7 @@ the ambient and the environment of the shared rig, never the key or the rim, and
 emissive. So gate 3 holds unaltered, a lamp in a crevice as loud as its SIG; gates 6 and 8
 are untouched, no pass, call, triangle or second projection; and the chart never sees it,
 because intake's albedo pass copies colour and base map into an unlit material and nothing
-else (`hull-intake` page.html), so the four maps of a baked model are byte for byte the maps
+else (`hull-intake` page.html), so the five maps of a baked model are byte for byte the maps
 of the bare one. That is the non-target control of [Shared model
 lighting](#shared-model-lighting--abyss-render-stack), kept.
 
@@ -2718,7 +2718,11 @@ pass the navy's sheet (`hull-intake` `bake.mjs --trim`, which `tools/hull-maps/b
 passes for a model named for a navy with one), so the Bulwark's baked sprite carries the
 same luminance detail at 4 px/m, which is gate 4 applied — the bake takes the albedo's
 luminance and recolours it — and its height and emissive maps are byte for byte what they
-were. The lit table (`tools/hull-renders/inspect.mjs`) and the portraits
+were. The sheet reaches the sprite's value and not its ink: the bake also writes a finish
+pass, the albedo without the sheet, and the sprite reads each pixel's share of ink from it,
+as the mesh reads its material
+([asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--in-development-2151),
+Block 2b, #2158). The lit table (`tools/hull-renders/inspect.mjs`) and the portraits
 (`tools/hull-renders/render.mjs`) attach the sheet too, by the name each material carries, as
 `trimSheets.ts` does ([#1112](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1112),
 `tools/hull-renders/trimSheets.mjs`), so a reviewer judges the plates the conn view draws; an

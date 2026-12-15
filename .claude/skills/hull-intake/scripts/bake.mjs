@@ -197,7 +197,7 @@ const server = createServer((req, res) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const port = server.address().port;
 
-// --- render the four passes ------------------------------------------------
+// --- render the five passes ------------------------------------------------
 const { chromium } = loadPlaywright();
 const browser = await chromium.launch({
   args: ['--no-sandbox'],
