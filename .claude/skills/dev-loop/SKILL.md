@@ -54,7 +54,8 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
 - **The frame comes before the SPEC.** Build to a frame the owner accepts, then write the
   look's numbers into `docs/` from it, in the pull request that promotes it. Until then
   they are TUNABLE, live behind the High graphics quality (`docs/graphics-standards.md`
-  gate 6), and the doc says the look is in development. This does not reach the laws:
+  gate 6) unless the look changes gate 4's recolour ("Low does not move", below), and
+  the doc says the look is in development. This does not reach the laws:
   what no look may do is in `docs/art-direction.md`, "Two layers, two laws", and changing
   that is still a doc first and the owner's call.
 - **Look at your own frames.** A session that cannot open an image does no look work. It
@@ -82,7 +83,9 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
   design work is finished. A timing run is a reading, not acceptance, and placement
   alone owes none.
 - **Low does not move.** Each increment shows the Low quality's frame unchanged at the
-  same cameras, as its non-target control.
+  same cameras, as its non-target control. One look is excepted: a change to gate 4's
+  recolour, which Low, High and the chart's sprites share, moves both qualities, says so
+  in its pull request and owes no unchanged Low frame (the owner, 15 December 2026, #2161).
 - **A claim a script can measure carries the script.** Low's frame unchanged is a pixel
   difference from `main` at the same camera, beside two takes of `main` for the noise. A
   cost is gate 6's reading, and an edge is a profile across it. The difference and the
@@ -185,7 +188,7 @@ doc; a passing critic says nothing about the build.
 | Echo Layer, detection, propagation | A `tools/echo-sim` scenario, committed beside its `.expected.json` |
 | Simulation, missions, combat | The backend test file, run alone: `npm -w packages/backend exec -- node --import tsx --test test/<file>.test.ts` |
 | Anything rendered, HUD or world | A screenshot through [`run-game`](../run-game/SKILL.md), against a real match |
-| A look | "Look work" above: three frames beside the target frame, one clip, and Low's frame unchanged |
+| A look | "Look work" above: three frames beside the target frame, one clip, and Low's frame unchanged, which a change to gate 4's recolour does not owe |
 | A shader on a material already drawn | Frames at `tools/render-stack/capture.mjs`' four cameras, on and off, and gate 6's queued `avgGpuMs` from an unpaced run on the named GPU, owed on the collective GPU issue ("Look work") |
 | A screen, a panel, a control | Its frontend test, plus the accessibility path (`docs/ui-ux.md` §11) |
 | A hull, structure or prop | [`hull-intake`](../hull-intake/SKILL.md)'s bake and report; for an existing model, `node tools/hull-models/diff.mjs <slug>`, the lit sheet `node tools/hull-renders/inspect.mjs <slug> --before <base-sha>` and the sweep `node tools/hull-models/contacts.mjs <slug>` |
