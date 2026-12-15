@@ -195,6 +195,13 @@ export default async ({ page, shot }) => {
     await switches(SWITCH.on);
     await page.evaluate(() => window.__perspectiveGpuQueue(0));
     await page.waitForTimeout(1000);
+    // The backlog the load built stalls frames as it drains (#2168). The
+    // stations run against the mission clock, so no pass of their own takes
+    // the queued readings last. A window of its own takes the worst stall;
+    // what follows it can only raise the next unqueued frame interval, which
+    // makes the load's assert stricter, never looser.
+    await page.evaluate((label) => window.__perspectiveStation(label), `${name}-queue-off`);
+    await windowful();
     const file = await shot(`${TAG}-${name}`);
     const by = Object.fromEntries(
       SETTINGS.map((s) => [s, mean(readings.filter((r) => r.setting === s).map((r) => r.gpuMs))])

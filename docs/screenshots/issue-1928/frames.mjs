@@ -33,19 +33,21 @@
 // differs by what the own models cast and by nothing else. POSE adds a camera
 // of a run's own, as "name,x,z,dolly,yaw,pitch,focusDepth".
 //
+// The queued readings come last, every camera's after every unqueued one
+// (#2168). On the named GPU the stall every camera after the first read was
+// the last camera's queued load going off: while it is drawn the GPU falls
+// behind the page, and the backlog stalls frames as it drains, 372 to 613 ms
+// at Low and up to 106 ms at High. A 240-frame window after the load did not
+// absorb it, and without the load no jump passed 10.6 ms (#2167).
+//
 // HOLD=1 tells a stall after a jump from the drive's own steps (#2087, #2150).
-// On the named GPU the stall every camera after the first read was the last
-// camera's queued load going off: while it is drawn the GPU falls behind the
-// page, and the backlog drains as it goes, 372 to 613 ms at Low and up to
-// 106 ms at High. Without the load no jump passed 10.6 ms (#2167), and the
-// drive now lets the backlog drain on a station of its own. Under HOLD each
-// reading opens before its act rather than after it, so no frame the act
-// causes falls to the reading before. Each camera gains two readings standing
-// still: one opened before its screenshot, one before its queued load goes
-// off. They go to readings.json's `held`. The next jump then follows a still
-// reading's frames, so it lands on a quiet page. Every reading also gains the
-// worst frame interval, `worstFrameMs`: a stall can fall between two conn
-// frames rather than in one, as #1800's did at its close and survey cameras.
+// Each reading opens before its act rather than after it, so no frame the act
+// causes falls to the reading before. Each camera gains a reading standing
+// still, opened before its screenshot, and the run one more, opened before
+// the load goes off at its end. They go to readings.json's `held`. Every
+// reading also gains the worst frame interval, `worstFrameMs`: a stall can
+// fall between two conn frames rather than in one, as #1800's did at its
+// close and survey cameras.
 //
 // TRACE_DIR=<dir> also records a Chrome trace of each of those windows, the
 // GPU process included, as trace-<label>.json (it implies HOLD). A wait of the
@@ -54,7 +56,7 @@
 // run is its own. A traced window holds TRACE_FRAMES frames, 60 unless set,
 // since a stall comes in the first frames after its act and the file grows
 // with every frame; a trace run names few cameras, and QUALITY=low
-// FRAMES=home,close takes six windows.
+// FRAMES=home,close takes five windows.
 //
 // Reduced motion holds the camera's sway, every body at its loop's start and
 // the snow where it hangs, so two runs frame alike. A pair read for its pixels
@@ -283,6 +285,8 @@ export default async ({ page, shot, recordingStartedMs }) => {
         2
       ) + '\n'
     );
+  // Each unqueued reading by its label, for the queued pass to complete.
+  const later = new Map();
   const take = async (quality, open = false) => {
     for (const pose of POSES) {
       const name = pose[0];
@@ -299,26 +303,7 @@ export default async ({ page, shot, recordingStartedMs }) => {
         probe = await settle(label);
         dir = dirname(await shot(label));
       }
-      // Gate 6 reads GPU time queued as well (tools/render-stack/capture.mjs).
-      let queued = null;
-      if (probe.gpuTimer === 'timing' && process.env.QUEUE !== '0') {
-        await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), QUEUE_STEPS);
-        await page.waitForTimeout(400);
-        const q = await settle(`${label}-queued`);
-        const off = () => page.evaluate(() => window.__perspectiveGpuQueue(0));
-        if (HOLD) {
-          const { probe: quiet } = await around(`${label}-queue-off`, off);
-          keepStill(`${label}-queue-off`, quality, 'queue-off', quiet);
-        } else {
-          // The backlog the load built drains here, on a station of its own,
-          // so the next camera's reading does not carry it as a jump's stall.
-          await off();
-          await settle(`${label}-queue-off`);
-        }
-        queued = { gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs };
-      }
-      const budgetMs = probe.graphicsQuality?.frameGpuBudgetMs ?? null;
-      readings.push({
+      const reading = {
         name,
         quality,
         // Whether the readers were handed what the own models cast.
@@ -350,25 +335,67 @@ export default async ({ page, shot, recordingStartedMs }) => {
         // That worst frame by section, and what it linked or uploaded: what
         // names a stall after a jump (#2087, #2150).
         worstConn: probe.worstConn ?? null,
-        queued,
-        // High's budget, read queued and unpaced on the named GPU (gate 6).
-        insideBudget:
-          quality === 'high' && queued !== null && budgetMs !== null && unpaced
-            ? queued.gpuMs <= budgetMs
-            : null,
-      });
+        // The queued pass fills these in.
+        queued: null,
+        insideBudget: null,
+      };
+      readings.push(reading);
+      later.set(label, { reading, budgetMs: probe.graphicsQuality?.frameGpuBudgetMs ?? null });
+      write();
+    }
+  };
+  // Gate 6 reads GPU time queued as well (tools/render-stack/capture.mjs), at
+  // the same cameras on the same page, after every unqueued reading (#2168).
+  const takeQueued = async (quality, open = false) => {
+    for (const pose of POSES) {
+      const name = pose[0];
+      if (only && !only.includes(name)) continue;
+      const label = `${quality}-${name}${open ? '-open' : ''}`;
+      const { reading, budgetMs } = later.get(label);
+      if (reading.gpuTimer !== 'timing') continue;
+      await aim(page, pose);
+      // The view's first frames land before the window opens, as they did
+      // when this reading followed the unqueued one at the same camera.
+      await page.waitForTimeout(400);
+      const q = await settle(`${label}-queued`);
+      reading.queued = { gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs };
+      // High's budget, read queued and unpaced on the named GPU (gate 6).
+      reading.insideBudget =
+        quality === 'high' && budgetMs !== null && unpaced
+          ? reading.queued.gpuMs <= budgetMs
+          : null;
       write();
     }
   };
 
-  for (const quality of (process.env.QUALITY ?? 'low,high').split(',')) {
-    await setQuality(quality);
-    await take(quality);
-    if (quality === 'high' && process.env.OPEN === '1') {
-      // The control: every beam as it is, and no reader handed a tile.
-      assert.equal(await page.evaluate(() => window.__perspectiveCastShadow(false)), false);
-      await take(quality, true);
-      await page.evaluate(() => window.__perspectiveCastShadow(true));
+  const qualities = (process.env.QUALITY ?? 'low,high').split(',');
+  const pass = async (each) => {
+    for (const quality of qualities) {
+      await setQuality(quality);
+      await each(quality);
+      if (quality === 'high' && process.env.OPEN === '1') {
+        // The control: every beam as it is, and no reader handed a tile.
+        assert.equal(await page.evaluate(() => window.__perspectiveCastShadow(false)), false);
+        await each(quality, true);
+        await page.evaluate(() => window.__perspectiveCastShadow(true));
+      }
+    }
+  };
+  await pass(take);
+  // The queued pass comes last: while the load is drawn the GPU falls behind
+  // the page, and the backlog stalls frames well after the load goes off.
+  // At Low on the named GPU a 240-frame window after it did not absorb it:
+  // the next jump still read 99.8 and 358.1 ms (#2167, #2168).
+  if (process.env.QUEUE !== '0' && readings.some((reading) => reading.gpuTimer === 'timing')) {
+    await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), QUEUE_STEPS);
+    await pass(takeQueued);
+    const off = () => page.evaluate(() => window.__perspectiveGpuQueue(0));
+    if (HOLD) {
+      const { probe: quiet } = await around('queue-off', off);
+      keepStill('queue-off', qualities.at(-1), 'queue-off', quiet);
+      write();
+    } else {
+      await off();
     }
   }
   // Low throws no beam, at any camera (docs/art-direction.md, "Two layers, two laws").

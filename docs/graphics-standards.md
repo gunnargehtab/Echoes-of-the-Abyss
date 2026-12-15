@@ -747,6 +747,10 @@ unqueued bracket to have queued it, which `capture.mjs` and `halo-cost.mjs` asse
 single frame whose handover outlasts the load reads high, never low. The unqueued bracket
 is still reported beside it, and `stations.mjs` reads it alone. What it adds is the handover, CPU time in the
 browser's GPU process that no line here bounds.
+A drive takes its queued readings after every unqueued one. While the load is drawn the GPU
+falls behind the page, and the backlog stalls frames after the load goes off, up to 613 ms
+at Low on the named GPU, which the next unqueued reading would carry as its own
+([issue-1637](screenshots/issue-1637/gpu/README.md), #2168).
 `__perspectiveProbe` reports it as `avgGpuMs` and `worstGpuMs` in a development build,
 with `gpuTimer` saying why a reading is absent, and `pixelRatio` and `drawingBuffer`
 saying what was shaded ([#1001](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1001)).

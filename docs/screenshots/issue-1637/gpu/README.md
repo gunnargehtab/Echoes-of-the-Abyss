@@ -112,8 +112,15 @@ so their times are not readings. Same GPU and Edge. Only `readings.json` is kept
   timer readings. With the load in the run, Low's windows took up to 9,295 frames to collect
   them; without it, at most 662. That backlog is what drains when the load goes off. It fits
   #2150's date: #2099 halved High's CPU, so the page began to outrun the GPU there too.
-- **The drive now lets the backlog drain** on a station of its own before it aims the next
-  camera, so a run without `HOLD` no longer reads the drain as a jump's stall.
+- **A window after the load goes off does not absorb the backlog.** Each queue-off window
+  above held 240 timed frames, and 2 of Low's 4 later jumps and 2 of its 4 later screenshots
+  still stalled, 99.8 to 358.1 ms. So the drives take every queued reading after every
+  unqueued one (#2168), which replaced #2167's window.
+- **The capture drive's committed readings carry the drain too.** In the 59 GPU runs of
+  `tools/render-stack/capture.mjs` under #1027, #1083, #1103, #1459, #1463 and #1800, 161 of
+  177 stations after the first read a worst frame over 50 ms, up to 1,018 ms, against 1 of 59
+  first stations. Their GPU times do not show it: a later station's worst GPU frame reads at
+  most 19.1 ms, a first station's 24.9 ms.
 
 ## The two-seat study and the cap
 

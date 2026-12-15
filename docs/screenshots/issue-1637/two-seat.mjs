@@ -11,7 +11,9 @@
 // summed (the probe resets `renderer.info` once a frame), and gate 6's GPU
 // time unqueued and queued behind 12,000 steps of load, as
 // docs/screenshots/issue-1928/frames.mjs reads it. Low first, as the
-// control, then High. readings.json lands beside the frames.
+// control, then High, and the queued readings after every unqueued one: the
+// backlog the load builds stalls frames after it goes off (#2168).
+// readings.json lands beside the frames.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -120,27 +122,29 @@ const setQuality = async (quality) => {
 
 let n = 0;
 const readings = [];
+const aim = ([, x, z, distance, yawDeg, pitchDeg, focusDepthM]) =>
+  a.evaluate(
+    ([x, z, d, view]) => window.__perspectiveCamera(x, z, d, view),
+    [x, z, distance, { yawDeg, pitchDeg, focusDepthM }]
+  );
+const write = () =>
+  writeFileSync(
+    join(out, 'readings.json'),
+    JSON.stringify({ renderer, cap: CAP, readings, errors }, null, 2) + '\n'
+  );
+
+// Each unqueued reading, its pose and whether the GPU timed it, for the queued pass.
+const later = [];
 for (const quality of ['low', 'high']) {
   await setQuality(quality);
-  for (const [name, x, z, distance, yawDeg, pitchDeg, focusDepthM] of POSES) {
-    await a.evaluate(
-      ([x, z, d, aim]) => window.__perspectiveCamera(x, z, d, aim),
-      [x, z, distance, { yawDeg, pitchDeg, focusDepthM }]
-    );
-    const label = `${quality}-${name}`;
+  for (const pose of POSES) {
+    await aim(pose);
+    const label = `${quality}-${pose[0]}`;
     const probe = await settle(label);
     const path = join(out, `${String(++n).padStart(2, '0')}-${label}.png`);
     await a.screenshot({ path });
-    let queued = null;
-    if (probe.gpuTimer === 'timing') {
-      await a.evaluate((steps) => window.__perspectiveGpuQueue(steps), QUEUE_STEPS);
-      await a.waitForTimeout(400);
-      const q = await settle(`${label}-queued`);
-      await a.evaluate(() => window.__perspectiveGpuQueue(0));
-      queued = { gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs };
-    }
     const reading = {
-      name,
+      name: pose[0],
       quality,
       triangles: probe.triangles,
       underCap: quality === 'high' ? probe.triangles <= CAP : null,
@@ -151,18 +155,34 @@ for (const quality of ['low', 'high']) {
       avgGpuMs: probe.avgGpuMs,
       worstGpuMs: probe.worstGpuMs ?? null,
       connMs: probe.avgConnMs ?? null,
-      queued,
+      // The queued pass fills it in.
+      queued: null,
     };
     readings.push(reading);
+    later.push({ reading, pose, label, timed: probe.gpuTimer === 'timing' });
     console.log(
       `${label}: ${reading.triangles} triangles, ${reading.calls} calls, ` +
-        `${reading.searchlights} beams, queued ${queued?.gpuMs ?? '-'} ms`
+        `${reading.searchlights} beams`
     );
-    writeFileSync(
-      join(out, 'readings.json'),
-      JSON.stringify({ renderer, cap: CAP, readings, errors }, null, 2) + '\n'
-    );
+    write();
   }
+}
+if (later.some(({ timed }) => timed)) {
+  await a.evaluate((steps) => window.__perspectiveGpuQueue(steps), QUEUE_STEPS);
+  for (const quality of ['low', 'high']) {
+    await setQuality(quality);
+    for (const { reading, pose, label, timed } of later) {
+      if (reading.quality !== quality || !timed) continue;
+      await aim(pose);
+      // The view's first frames land before the window opens.
+      await a.waitForTimeout(400);
+      const q = await settle(`${label}-queued`);
+      reading.queued = { gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs };
+      console.log(`${label}: queued ${reading.queued.gpuMs} ms`);
+      write();
+    }
+  }
+  await a.evaluate(() => window.__perspectiveGpuQueue(0));
 }
 console.log(`renderer: ${renderer}`);
 console.log(`console errors: ${errors.length === 0 ? 'none' : errors.join(' | ')}`);

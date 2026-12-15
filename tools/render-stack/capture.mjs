@@ -21,7 +21,10 @@
  * turn are not; `unpaced` records which run this was. Gate 6 reads them
  * queued as well: on a client that has the load (gpuQueueLoad.ts), each
  * station is read a second time behind it, as `queued`, and the load must
- * outlast the unqueued frame or the capture fails. A station's worst
+ * outlast the unqueued frame or the capture fails. The queued readings come
+ * after every unqueued one: the GPU falls behind the page while the load is
+ * drawn, and the backlog stalls frames after it goes off, which every station
+ * after the first carried as its worst frame until #2168. A station's worst
  * frame includes the one that first draws its view. No pixel is read here: the
  * saturation table in docs/screenshots/issue-974/README.md was read from the
  * frames separately. Not a gate; the asserts stop a capture that could not be
@@ -85,18 +88,21 @@ export default async ({ page, shot }) => {
   assert.ok(centre, 'match must contain an own force');
   const readings = [];
   let dir;
-  for (const [name, distance, pitchDeg] of [
+  const STATIONS = [
     ['home', 6000, 55],
     ['close', 1800, 55],
     ['low', 3500, 12],
     ['survey', 18000, 88],
-  ]) {
-    await page.evaluate(({ centre, distance, pitchDeg, name }) => {
+  ];
+  const look = (distance, pitchDeg) =>
+    page.evaluate(({ centre, distance, pitchDeg }) => {
       window.__perspectiveCamera(centre.x, centre.z, distance, {
         yawDeg: 0, pitchDeg, focusDepthM: null,
       });
-      window.__perspectiveStation(name);
-    }, { centre, distance, pitchDeg, name });
+    }, { centre, distance, pitchDeg });
+  for (const [name, distance, pitchDeg] of STATIONS) {
+    await look(distance, pitchDeg);
+    await page.evaluate((name) => window.__perspectiveStation(name), name);
     // GPU results land a few frames late, so a timing probe waits for its own
     // windowful too.
     await page.waitForFunction(() => {
@@ -127,9 +133,15 @@ export default async ({ page, shot }) => {
     // Absent before #974, so a baseline capture of 1df288a still runs.
     assert.ok((probe.environmentBytes ?? 0) < 2 ** 20, `${name}: environment over 1 MiB (gate 6)`);
     dir = dirname(await shot(name));
-    let queued = null;
-    if (queueable && probe.gpuTimer === 'timing') {
-      await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), QUEUE_STEPS);
+    readings.push({ name, probe, queued: null, onScreen, breaches });
+  }
+  if (queueable && readings.some(({ probe }) => probe.gpuTimer === 'timing')) {
+    await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), QUEUE_STEPS);
+    for (const [i, [name, distance, pitchDeg]] of STATIONS.entries()) {
+      const { probe } = readings[i];
+      if (probe.gpuTimer !== 'timing') continue;
+      await look(distance, pitchDeg);
+      // The view's first frames land before the window opens.
       await page.waitForTimeout(400);
       await page.evaluate((name) => window.__perspectiveStation(name), name);
       await page.waitForFunction(
@@ -141,20 +153,20 @@ export default async ({ page, shot }) => {
         { timeout: 120000 }
       );
       const q = await page.evaluate(() => window.__perspectiveProbe());
-      await page.evaluate(() => window.__perspectiveGpuQueue(0));
-      queued = {
+      const queued = {
         gpuMs: q.avgGpuMs,
         worstGpuMs: q.worstGpuMs,
         loadMs: q.gpuQueue.avgMs,
         gpuDropped: q.gpuDropped,
         loadDropped: q.gpuQueue.dropped,
       };
+      readings[i].queued = queued;
       assert.ok(
         queued.loadMs > probe.avgGpuMs,
         `${name}: the load (${queued.loadMs} ms) ran out before the unqueued frame (${probe.avgGpuMs} ms)`
       );
     }
-    readings.push({ name, probe, queued, onScreen, breaches });
+    await page.evaluate(() => window.__perspectiveGpuQueue(0));
   }
   const record = { renderer, software, unpaced, halo, viewport, overBudget: OVER_BUDGET, readings };
   writeFileSync(join(dir, 'readings.json'), JSON.stringify(record, null, 2) + '\n');
