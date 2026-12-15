@@ -429,7 +429,7 @@ browser's compositor and a weaker card.
   ([Block 2b](asset-prompts-3d.md#block-2b--the-derived-palette-and-why-it-is-not-a-palette)),
   so it moves both qualities, says so in its pull request and owes no unchanged Low frame
   (the owner, 15 December 2026,
-  [#2160](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2160)).
+  [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)).
 - **High is production code behind the setting**, not behind a development URL flag. The
   arch study and the free-water study each stayed behind one, and neither has reached a
   player.
