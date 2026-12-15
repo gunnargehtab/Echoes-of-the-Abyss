@@ -49,7 +49,13 @@ const MAP_PPM = 4;
  * as its procedural bake. Contract with STRUCT_MAP_PPM in structureMaps.ts.
  */
 const STRUCT_PPM = 1.5;
-const PASSES = ['albedo', 'height', 'emissive'];
+/**
+ * `finish` is the albedo without the navy's trim sheet: the colour a model's
+ * sprite reads its share of ink from, as the mesh reads it off the material
+ * (bake.ts `inkModelAlbedo`, #2158). Where a model wears no sheet it is the
+ * albedo's pixels again.
+ */
+const PASSES = ['albedo', 'height', 'emissive', 'finish'];
 
 /**
  * Glow is spec'd, not inherited: every emissive map is calibrated onto the
@@ -92,7 +98,7 @@ const usage = () => {
     [
       'usage: node tools/hull-maps/build.mjs [--help] [<slug>...]',
       '',
-      'Bakes the albedo, height and emissive maps of every model in models.mjs,',
+      'Bakes the albedo, height, emissive and finish maps of every model in models.mjs,',
       'or only the named ones, then rewrites the plan outlines. A slug is a',
       'table slug or a model file name without .glb.',
       '',
