@@ -593,7 +593,17 @@ first light with a direction, so it is the first to cast a shadow.
 - **The ground's shadow is read, not rendered.** The ground is a height field, so a lit
   point asks the ground's own heights whether the line to the lamp clears them. Rock is
   ground here, so rock shadows ground, hull and water. Its edge is 2 m of clearance
-  either way, soft and of one width. As accepted, a hull was read the same way, as its
+  either way, soft and of one width. Each pixel of a surface moves its twelve reads
+  along the line by its own share of a step, and the pixels round any one spread
+  their shares across the whole step. A line from ground beside a corner's shadow
+  crosses only a sliver of rock. Reads a step apart caught it in runs of pixels, so
+  the edge drew teeth; now the sliver's share of a step is the share of the pixels
+  round it that catch it, and the edge is grain. The owner took the
+  offset on 13 December 2026, on the named GPU's frames, over more reads and over
+  keeping the teeth. It adds no read and no number, and is in development until a
+  frame of it is accepted
+  ([#1888](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1888)). A point
+  in the water keeps its reads. As accepted, a hull was read the same way, as its
   keel line and half its beam, and shadowed ground and water. The other reading was a
   shadow map a beam: a second camera and a pass a beam, which gate 8 refused a lighting
   change, for the silhouette of a hull where the read had its length and beam. On
