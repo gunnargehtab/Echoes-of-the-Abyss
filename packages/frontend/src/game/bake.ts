@@ -155,33 +155,36 @@ export interface ModelMaps {
   height: HTMLImageElement;
   /** Where the model's lights are; black means unlit. */
   emissive: HTMLImageElement;
+  /**
+   * The albedo without the navy's trim sheet: each material's authored base
+   * colour, the same pixels as the albedo where the model wears no sheet.
+   */
+  finish: HTMLImageElement;
   widthPx: number;
   heightPx: number;
 }
 
 /**
- * A model sprite's two ink buffers, from the albedo its model was authored in:
+ * A model sprite's two ink buffers, from the maps its model was baked to:
  * `albedo` for the relief to light, and `livery`, the same mix unscaled, for
  * lightAndCompose's pull. Its own function so a test reads the share a finish
  * wears on the chart without a canvas.
  *
- * A finish authored pale wears less of the ink (claddingInk.ts, #2151): the
- * conn view's curve, read off the pixel's own value. Neutral is the ink's own
- * luma in this space, so the fade leaves `v` the pixel's brightness.
+ * A finish authored pale wears less of the ink (claddingInk.ts, #2151), and so
+ * does one authored grey (#2158): the conn view's curve, read off the finish
+ * map's pixel. That is the material's authored colour without the navy's trim
+ * sheet, so the sprite reads a finish where the mesh reads it, off the
+ * material, and a sheet moves neither's ink. The pixel's brightness is the
+ * albedo's, sheet and all, so the plates still read; neutral is the ink's own
+ * luma in this space, so the fade leaves `v` that brightness.
  *
- * The pixel's value is finish × trim sheet where a model wears one, since the
- * albedo pass draws the sheet, and the mesh takes its share off the finish
- * alone. So pale alloy under a sheet reads under `PALE_TO` here: the
- * Responsory's wears 0.24 at the Knights' sheet's median texel, where the
- * mesh's wears 0.20, and 0.45 at its 10th-percentile one, a seam: too dark
- * there to be pale, and still grey.
- *
- * A grey finish wears less of the ink too (#2158), by the pixel's saturation.
- * That is a ratio of channels, which a grey sheet's multiply does not move,
- * so a sheet does not part the two renderers on it.
+ * Until #2158's third build the share was read off the albedo, where the sheet
+ * is multiplied in: pale alloy under a sheet read under `PALE_TO`, and a seam
+ * on it too dark to be pale, so the sprite inked it where the mesh does not.
  */
 export function inkModelAlbedo(
   modelAlbedo: Uint8ClampedArray,
+  finish: Uint8ClampedArray,
   mask: Uint8Array,
   faction: Faction
 ): { albedo: Uint8ClampedArray; livery: Uint8ClampedArray } {
@@ -199,7 +202,10 @@ export function inkModelAlbedo(
     const g = modelAlbedo[j + 1]!;
     const b = modelAlbedo[j + 2]!;
     const v = 0.22 + 0.3 * ((0.299 * r + 0.587 * g + 0.114 * b) / 255);
-    const share = inkShare(byteLuminance(r, g, b), byteSaturation(r, g, b));
+    const fr = finish[j]!;
+    const fg = finish[j + 1]!;
+    const fb = finish[j + 2]!;
+    const share = inkShare(byteLuminance(fr, fg, fb), byteSaturation(fr, fg, fb));
     const grey = (1 - share) * neutral;
     livery[j] = share * primaryR + grey;
     livery[j + 1] = share * primaryG + grey;
@@ -220,9 +226,8 @@ export function inkModelAlbedo(
  * Mask and relief are the designed geometry's own. The cladding is the model
  * albedo's *luminance* recoloured in the faction primary: models are dressed
  * in one faction's palette, so their hue is not shareable, but their value is
- * the panel/ridge shading of this specific shape, and where it is pale or
- * grey the ink fades toward neutral by the mesh's curve (step 3 says where the two
- * still part). Lights come from the
+ * the panel/ridge shading of this specific shape, and where its finish is pale
+ * or grey the ink fades toward neutral by the mesh's curve. Lights come from the
  * emissive map, recoloured to the faction glow and bloomed, so each design's
  * approved light budget survives into the sprite (glow encodes loudness).
  *
@@ -244,11 +249,15 @@ export function bakeModelSprite(
   canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
 
-  // 1. Mask from the albedo pass's alpha.
+  // 1. Mask from the albedo pass's alpha, and the finish each pixel's share
+  //    of ink is read from: the same geometry drawn without the trim sheet.
   ctx.drawImage(map.albedo, marginPx, marginPx);
   const modelAlbedo = ctx.getImageData(0, 0, w, h).data;
   const mask = new Uint8Array(w * h);
   for (let i = 0; i < mask.length; i++) mask[i] = modelAlbedo[i * 4 + 3]!;
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(map.finish, marginPx, marginPx);
+  const finish = ctx.getImageData(0, 0, w, h).data;
 
   // 2. Heightfield, renormalised across the shape's own range: the map stores
   //    absolute camera depth, but the lighting model wants 0 at the silhouette
@@ -276,7 +285,7 @@ export function bakeModelSprite(
   //    floor (dark liveries would otherwise bury the faction colour) but kept
   //    low overall — lightAndCompose lifts by ×1.5, and a mid-grey base here
   //    clips to white the moment specular lands.
-  const { albedo, livery } = inkModelAlbedo(modelAlbedo, mask, faction);
+  const { albedo, livery } = inkModelAlbedo(modelAlbedo, finish, mask, faction);
 
   // Half the minor extent keeps relief curvature proportional to the shape's
   // size, matching what the procedural bakes use.

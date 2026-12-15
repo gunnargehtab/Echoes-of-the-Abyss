@@ -13,8 +13,9 @@
  * One curve for both renderers: the conn view's `recolor` (rosterModels.ts)
  * and the chart's sprite (bake.ts), which stands in for a model until it has
  * decoded and for a structure through its construction. The mesh reads a
- * finish's value; the sprite reads each pixel's, trim sheet included, and
- * bake.ts says where that parts the two.
+ * finish off its material; the sprite reads each pixel's off the finish map,
+ * the albedo drawn without the navy's trim sheet, so a sheet moves neither's
+ * share (bake.ts `inkModelAlbedo`, #2158).
  *
  * And how far over the register a pale finish is drawn (#2158, "A pale
  * finish stands over the register"): the conn view's alone, by the same
@@ -114,8 +115,10 @@ export function byteLuminance(r: number, g: number, b: number): number {
 /**
  * How far linear channels stand off grey: (max − min) / max, 0 for a grey
  * and for black, which has no hue to keep. A ratio, so a grey trim sheet
- * multiplied over a finish leaves it where it was: the chart's sprite reads
- * a finish's saturation through its sheet, which it cannot do for its value.
+ * multiplied over a finish leaves it where it was, as it does not leave the
+ * value, until the product is rounded to a byte: on a dark finish that moves
+ * it. So the chart's sprite reads both off the finish map, where no sheet is
+ * drawn (bake.ts).
  */
 export function linearSaturation(r: number, g: number, b: number): number {
   const max = Math.max(r, g, b);

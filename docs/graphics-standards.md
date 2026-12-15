@@ -30,7 +30,7 @@ Approved model committed          docs/concept-art/models/*.glb
         │
         ▼
 Offline map render                node tools/hull-maps/build.mjs
-        │                         (albedo · height · emissive PNGs, 4 px/m units, 1.5 px/m structures)
+        │                         (albedo · height · emissive · finish PNGs, 4 px/m units, 1.5 px/m structures)
         ▼
 Load-time sprite bake             packages/frontend/src/game/hullTextures.ts
                                   (lit per pixel, recoloured per faction)

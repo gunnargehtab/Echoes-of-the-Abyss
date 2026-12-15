@@ -2,15 +2,15 @@
  * hull-intake driver: validate a GLB model export and bake its review maps.
  *
  * Takes one exported GLB (from Claude Design or anywhere else) and produces
- * the four orthographic maps — albedo, normal, emissive, height — plus a
- * meta.json describing what the export actually contains. For units and
- * structures albedo, emissive and height are also the shipped sprite inputs
- * (tools/hull-maps/build.mjs) and normal is for review; for environment props
- * all four are review artifacts, because props ship as instanced meshes
- * (packages/frontend/src/game/environmentModels.ts). Rendering happens in
- * headless Chromium via three.js because that is the only real glTF renderer
- * available in this container (no Blender), and it is the same Playwright
- * setup the run-game skill already relies on.
+ * the five orthographic maps — albedo, finish, normal, emissive, height —
+ * plus a meta.json describing what the export actually contains. For units
+ * and structures albedo, finish, emissive and height are also the shipped
+ * sprite inputs (tools/hull-maps/build.mjs) and normal is for review; for
+ * environment props all five are review artifacts, because props ship as
+ * instanced meshes (packages/frontend/src/game/environmentModels.ts).
+ * Rendering happens in headless Chromium via three.js because that is the
+ * only real glTF renderer available in this container (no Blender), and it
+ * is the same Playwright setup the run-game skill already relies on.
  *
  * Usage:
  *   node bake.mjs <model.glb> --length-m <metres> [--out <dir>] [--ppm <px>]
@@ -197,7 +197,7 @@ const server = createServer((req, res) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const port = server.address().port;
 
-// --- render the four passes ------------------------------------------------
+// --- render the five passes ------------------------------------------------
 const { chromium } = loadPlaywright();
 const browser = await chromium.launch({
   args: ['--no-sandbox'],
@@ -225,7 +225,7 @@ try {
 
   mkdirSync(outDir, { recursive: true });
   let glow;
-  for (const pass of ['albedo', 'normal', 'emissive', 'height']) {
+  for (const pass of ['albedo', 'finish', 'normal', 'emissive', 'height']) {
     let dataUrl;
     if (pass === 'emissive' && glowE > 0) {
       glow = await page.evaluate((t) => window.__glow(t), glowE);

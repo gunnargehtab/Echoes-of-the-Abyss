@@ -339,13 +339,14 @@ touches it. Its base is recoloured as cladding is, and one base sits between the
 numbers: the Veil's `spore_haze` at 0.618, a haze at 0.16 opacity with nothing under it,
 wears 0.61.
 
-The two renderers part in one place. The mesh takes a finish's share off the finish; the
-chart's sprite takes each pixel's off the albedo map, where a trim sheet is already
-multiplied in. So pale alloy under a sheet wears a little more ink on the sprite, and its
-seams a lot more: under the Knights' sheet the Responsory's alloy wears 0.24 at the median
-texel and 0.45 at the 10th-percentile one, too dark there to be pale and still grey. The
-sprite stands until its model
-has decoded, and through a structure's construction.
+Both renderers read the share off the finish. The mesh takes it off the material. The
+chart's sprite takes each pixel's off the **finish map**, which the map bake draws beside the
+albedo: every material's base colour, without the navy's trim sheet. The sprite's value is
+still the albedo's, so a sheet's plates and seams read on it and leave its ink where the
+mesh's is (#2158). Until that map the sprite read its share off the albedo, where the sheet is
+multiplied in: the Responsory's alloy wore 0.29 of the ink there on average, against 0.20 on
+its mesh. The sprite stands until its model has decoded, and through a structure's
+construction.
 
 The four numbers are TUNABLE (`claddingInk.ts`) and the look is in development: the owner
 has accepted no frame of it. They are written into this section as SPEC by the pull
@@ -393,8 +394,10 @@ with. The owner's call of 15 December 2026: **grey plate wears 0.45 of the ink.*
 - **Saturation is the finish's own, as its value is**, so a name greys alike on every
   hull: rule 3 again. A lamp's base is read the same way, and none is under 0.699.
 - **Both renderers.** The mesh reads its material; the chart's sprite reads each pixel
-  of the albedo map (`bake.ts`). A trim sheet is grey and multiplies every channel alike,
-  so a pixel's saturation comes through it, as its value does not.
+  of the finish map (`bake.ts`), where no trim sheet is drawn. A sheet is grey and
+  multiplies every channel alike, but on the albedo its multiply is rounded to a byte,
+  and on a dark finish that moves saturation: off the albedo, nearly half the Caisson's
+  `hull_black` pixels stood more than 0.02 off its mesh's 0.57.
 
 What that does to the claddings the approved models carry:
 

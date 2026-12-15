@@ -325,7 +325,8 @@ describe("the chart's sprite", () => {
     // The Knights' two finishes as authored, and their primary, #8B5CF6: the
     // mix is the primary and a grey, so blue over red is the share of the ink.
     const model = Uint8ClampedArray.of(0xe6, 0xe9, 0xf2, 255, 0x8b, 0x5c, 0xf6, 255);
-    const { albedo, livery } = inkModelAlbedo(model, Uint8Array.of(255, 255), Faction.Hadron);
+    const mask = Uint8Array.of(255, 255);
+    const { albedo, livery } = inkModelAlbedo(model, model, mask, Faction.Hadron);
     const share = (j: number): number => (livery[j + 2]! - livery[j]!) / (0xf6 - 0x8b);
     assert.ok(Math.abs(share(0) - INK_SHARE_PALE) < 0.02, `alloy wears ${share(0)}`);
     assert.ok(Math.abs(share(4) - INK_SHARE) < 0.02, `crystal wears ${share(4)}`);
@@ -335,18 +336,45 @@ describe("the chart's sprite", () => {
 
   it("inks a sprite's iron grey pixel at 0.45, bare and under a trim sheet's multiply", () => {
     // The Consortium's primary is #F2B233: red over blue is the share of the ink.
-    const share = (r: number, g: number, b: number): number => {
-      const model = Uint8ClampedArray.of(r, g, b, 255);
-      const { livery } = inkModelAlbedo(model, Uint8Array.of(255), Faction.Bathyarch);
+    const share = (albedo: readonly number[], finish: readonly number[]): number => {
+      const { livery } = inkModelAlbedo(
+        Uint8ClampedArray.of(...albedo, 255),
+        Uint8ClampedArray.of(...finish, 255),
+        Uint8Array.of(255),
+        Faction.Bathyarch
+      );
       return (livery[0]! - livery[2]!) / (0xf2 - 0x33);
     };
-    const [r, g, b] = [IRON_GREY >> 16, (IRON_GREY >> 8) & 0xff, IRON_GREY & 0xff] as const;
-    assert.ok(Math.abs(share(r, g, b) - INK_SHARE_GREY) < 0.02, `plate wears ${share(r, g, b)}`);
-    // A sheet at 0.7 in linear light, which is where the albedo pass multiplies.
-    const under = [r, g, b].map((c) => Math.round(255 * linearToSrgb(0.7 * srgbToLinear(c / 255))));
-    const sheeted = share(under[0]!, under[1]!, under[2]!);
-    assert.ok(Math.abs(sheeted - INK_SHARE_GREY) < 0.02, `under a sheet it wears ${sheeted}`);
-    assert.ok(Math.abs(share(0xf2, 0xb2, 0x33) - INK_SHARE) < 0.02);
+    const plate = [IRON_GREY >> 16, (IRON_GREY >> 8) & 0xff, IRON_GREY & 0xff];
+    const bare = share(plate, plate);
+    assert.ok(Math.abs(bare - INK_SHARE_GREY) < 0.02, `plate wears ${bare}`);
+    // A sheet at 0.7 in linear light, which is where the albedo pass
+    // multiplies; the finish map beside it is the plate bare.
+    const under = plate.map((c) => Math.round(255 * linearToSrgb(0.7 * srgbToLinear(c / 255))));
+    assert.equal(share(under, plate), bare);
+    const amber = [0xf2, 0xb2, 0x33];
+    assert.ok(Math.abs(share(amber, amber) - INK_SHARE) < 0.02);
+  });
+
+  it("reads a pixel's share off its finish and its value off its albedo, sheet and all", () => {
+    // The Knights' alloy, and a seam of their sheet over it at 0.45 in linear
+    // light, where the albedo pass multiplies: too dark there to read as pale.
+    const alloy = [0xe6, 0xe9, 0xf2] as const;
+    const seam = alloy.map((c) => Math.round(255 * linearToSrgb(0.45 * srgbToLinear(c / 255))));
+    const finish = Uint8ClampedArray.of(...alloy, 255);
+    const albedo = Uint8ClampedArray.of(seam[0]!, seam[1]!, seam[2]!, 255);
+    const mask = Uint8Array.of(255);
+    const share = (ink: { livery: Uint8ClampedArray }): number =>
+      (ink.livery[2]! - ink.livery[0]!) / (0xf6 - 0x8b);
+    const read = inkModelAlbedo(albedo, finish, mask, Faction.Hadron);
+    assert.ok(Math.abs(share(read) - INK_SHARE_PALE) < 0.02, `the seam wears ${share(read)}`);
+    // Read off the albedo, as the sprite did before the finish map, the seam
+    // wears the ink a mid-grey steel does.
+    const off = inkModelAlbedo(albedo, albedo, mask, Faction.Hadron);
+    assert.ok(share(off) > 0.4, `off the albedo the seam wears ${share(off)}`);
+    // The seam is still drawn darker than bare alloy: the plates read.
+    const bare = inkModelAlbedo(finish, finish, mask, Faction.Hadron);
+    assert.ok(read.albedo[2]! / read.livery[2]! < bare.albedo[2]! / bare.livery[2]! - 0.05);
   });
 
   it("draws a pixel by its own albedo's value, alloy at 0.49 and the Directorate's red at 0.29", () => {
@@ -354,7 +382,7 @@ describe("the chart's sprite", () => {
     // times over a dark navy's brightest finish and takes no lift (#2158).
     const value = (hex: number, faction: Faction): number => {
       const model = Uint8ClampedArray.of(hex >> 16, (hex >> 8) & 0xff, hex & 0xff, 255);
-      const { albedo, livery } = inkModelAlbedo(model, Uint8Array.of(255), faction);
+      const { albedo, livery } = inkModelAlbedo(model, model, Uint8Array.of(255), faction);
       return albedo[2]! / livery[2]!;
     };
     const alloy = value(0xe6e9f2, Faction.Hadron);
