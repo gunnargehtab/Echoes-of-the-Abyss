@@ -10,10 +10,10 @@ cloud container that built the step. They guide a round and are not offered for
 acceptance.
 
 **This step adds per-fragment work, and its GPU frames and timing run are owed at
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s one run.** A
-lit fragment of ground, cladding, a standing prop or life now works out its offset once,
-a dot product, a multiply and two `fract`s, and each of its walk's 12 reads takes two
-more operations to find its place. No read, pass, call or triangle is added. The commands
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s one run.**
+Every fragment of ground, cladding, a standing prop or life now works out its offset, a
+dot product, a multiply and two `fract`s, lit or not, and each of its walk's 12 reads
+takes two more operations to find its place. No read, pass, call or triangle is added. The commands
 are under [Who captures](#who-captures).
 
 The walk asks the ground's heights whether a lit point sees its lamp, at 12 places on the
