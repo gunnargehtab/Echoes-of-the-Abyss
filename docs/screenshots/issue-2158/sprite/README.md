@@ -1,7 +1,7 @@
 # The chart's sprite reads the finish (#2158)
 
-The sprite is a canvas 2D bake of the committed maps, so its strips here are exact and the
-same on any machine: two takes of `main` are byte-identical. The meshes beside them are
+The sprite is a canvas 2D bake of the committed maps, drawn here in headless Chromium, and
+two takes of `main` are byte-identical. The meshes beside them are
 SwiftShader's, drawn in headless Chromium at the default graphics quality and 1440 × 900.
 They guide a round and are not for acceptance.
 The rule is in [asset-prompts-3d.md](../../../asset-prompts-3d.md), Block 2b, "Both
