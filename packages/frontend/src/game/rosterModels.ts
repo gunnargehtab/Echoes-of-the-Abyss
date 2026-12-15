@@ -58,7 +58,7 @@ import { Faction, StructureKind, structureStatsFor, UnitKind } from '@echoes/sha
 import { ACTIVE_PALETTE, type Palette } from './palette.ts';
 import { HULL_LENGTH_M } from './silhouettes.ts';
 import { glowFactor } from './glow.ts';
-import { claddingInk, paleLift } from './claddingInk.ts';
+import { claddingInk, linearSaturation, paleLift } from './claddingInk.ts';
 import { inkLamp } from './lampInk.ts';
 import { DREAM_LOOP, installDreamLamp, installDreamSteel } from './dreamLoop.ts';
 import { installHullSurface, type WorldLook } from './tutorialLook.ts';
@@ -371,9 +371,10 @@ function luminance(color: Color): number {
  * Both passes divide the ink out by its own luminance before scaling to the
  * target, so what the ink contributes is its chromaticity and nothing else. A
  * dark ink no longer darkens a navy — see `CLADDING_CEILING`. How much of
- * that chromaticity a cladding wears is `claddingInk`'s, by the value the
- * finish was authored at: a navy's pale finishes fade toward neutral (#2151),
- * and stand over the register by `paleLift` (#2158).
+ * that chromaticity a cladding wears is `claddingInk`'s, by the value and
+ * the saturation the finish was authored at: a navy's pale finishes fade
+ * toward neutral (#2151) and stand over the register by `paleLift`, and its
+ * grey plate wears less of the ink than its coloured plate (#2158).
  *
  * Emissive is treated differently from cladding on purpose. A lamp's resting
  * strength was approved at intake against the hull's SIG band (gate 3), so it
@@ -409,11 +410,18 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
     // A flat-coloured export has no ratios to keep, so every material takes
     // the ceiling rather than collapsing onto the floor. The register is by
     // rank on this model; the fade and the pale lift are by the finish's own
-    // value.
+    // value, and grey plate's share by its own saturation.
     const authored = luminance(material.color);
+    const { r, g, b } = material.color;
     const ratio = brightest > 0 ? authored / brightest : 1;
     const register = CLADDING_CEILING * (CLADDING_FLOOR + (1 - CLADDING_FLOOR) * ratio);
-    claddingInk(material.color, primary, authored, register * paleLift(authored));
+    claddingInk(
+      material.color,
+      primary,
+      authored,
+      linearSaturation(r, g, b),
+      register * paleLift(authored)
+    );
     inkLamp(material, glow);
     // A material the script laid out for its navy's trim sheet takes the
     // sheet here, under the ink: grey, so hue stays the palette's (#1005).

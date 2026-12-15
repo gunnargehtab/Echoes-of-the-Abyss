@@ -10,7 +10,8 @@
  * issue-2151/capture.mjs with two cameras more, so one script takes the
  * evidence look work owes: `hulls` from 450 m, then close, home and survey at
  * tools/render-stack/capture.mjs's distances, all centred on the opening
- * force. Two navies a server start, as there. The Consortium is the navy the
+ * force's three hulls on station: its Harvester is under way, and a centre
+ * that counts it differs between takes. Two navies a server start, as there. The Consortium is the navy the
  * owner judged grey plate on, so its page also dollies from home to the
  * hulls, a screenshot a step, for the clip.
  *
@@ -78,9 +79,13 @@ for (const navy of navies) {
   await page.waitForTimeout(12000);
 
   const own = (await page.evaluate(() => window.__perspectiveLamps())).units;
+  // The Harvester is already under way, so a centre that counts it lands a
+  // few pixels off from one take to the next and no two frames can be
+  // differenced. The three hulls holding station give the same centre twice.
+  const still = own.filter((u) => u.name !== 'Harvester');
   const centre = {
-    x: own.reduce((sum, u) => sum + u.xM, 0) / own.length,
-    z: own.reduce((sum, u) => sum + u.zM, 0) / own.length,
+    x: still.reduce((sum, u) => sum + u.xM, 0) / still.length,
+    z: still.reduce((sum, u) => sum + u.zM, 0) / still.length,
   };
   const readings = {
     navy,
