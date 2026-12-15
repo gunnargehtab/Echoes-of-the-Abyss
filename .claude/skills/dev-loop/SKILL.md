@@ -82,7 +82,9 @@ panel, a mark or a readout is not look work, and `docs/ui-ux.md` still targets t
   design work is finished. A timing run is a reading, not acceptance, and placement
   alone owes none.
 - **Low does not move.** Each increment shows the Low quality's frame unchanged at the
-  same cameras, as its non-target control.
+  same cameras, as its non-target control. One look is excepted: a change to gate 4's
+  recolour, which Low, High and the chart's sprites share, moves both qualities, says so
+  in its pull request and owes no unchanged Low frame (the owner, 15 December 2026, #2160).
 - **A claim a script can measure carries the script.** Low's frame unchanged is a pixel
   difference from `main` at the same camera, beside two takes of `main` for the noise. A
   cost is gate 6's reading, and an edge is a profile across it. The difference and the

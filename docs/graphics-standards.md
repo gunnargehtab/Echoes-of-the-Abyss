@@ -424,7 +424,12 @@ browser's compositor and a weaker card.
   the decision. Counts are what Low's tests already hold, and the next line holds its
   cost.
 - **Low does not move.** A High change shows Low's frames and readings unchanged at the
-  same cameras, as its non-target control.
+  same cameras, as its non-target control. A change to gate 4's recolour is the one
+  exception: Low, High and the chart's sprites share it
+  ([Block 2b](asset-prompts-3d.md#block-2b--the-derived-palette-and-why-it-is-not-a-palette)),
+  so it moves both qualities, says so in its pull request and owes no unchanged Low frame
+  (the owner, 15 December 2026,
+  [#2160](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2160)).
 - **High is production code behind the setting**, not behind a development URL flag. The
   arch study and the free-water study each stayed behind one, and neither has reached a
   player.
