@@ -16,8 +16,8 @@
  *   faction's palette for generation, so their hue is not shippable. Each
  *   material keeps only the *ratio* it holds to the model's brightest one
  *   (this hull's panel against its ridge) and is recoloured in the owning
- *   faction's primary, less of it where its finish was authored pale
- *   (claddingInk.ts); lamps keep their placement and their approved strength
+ *   faction's primary, less of it where its finish was authored pale or
+ *   grey (claddingInk.ts); lamps keep their placement and their approved strength
  *   and are recoloured to the faction glow — the same law bake.ts applies to
  *   the 2D maps, so the chart and the conn view cannot drift into
  *   different-looking navies. Recolouring reads the active palette, so the

@@ -471,11 +471,18 @@ describe('the approved models against Block 2b', () => {
       assert.ok(f.authored <= 0.0265, `${f.name} at ${f.authored}`);
   });
 
-  it("greys no lamp's base and no finish authored as a colour: none is under 0.699", () => {
+  it("greys no lamp's base, and no colour but a pale one: the rest start at 0.699", () => {
+    // Every lamp base and every cladding off the table above: none is under
+    // 0.699, so 0.65 sits under them all.
     const rest = finishes.filter((f) => f.lamp || f.saturation >= GREY_FROM);
     const least = rest.reduce((a, b) => (b.saturation < a.saturation ? b : a));
     assert.ok(Math.abs(least.saturation - 0.699) < 5e-4, `${least.name} ${least.saturation}`);
     assert.ok(finishes.filter((f) => f.lamp).every((f) => f.saturation >= GREY_FROM));
+    // The one colour under 0.65 is the Commune's pod, a pale yellow: it is on
+    // the table, and its value holds it at 0.20.
+    const pod = finishes.find((f) => f.name === 'spore_pod')!;
+    assert.ok(pod.saturation < GREY_FROM && pod.authored >= PALE_TO);
+    assert.ok(Math.abs(inkShare(pod.authored, pod.saturation) - 0.2) < 1e-12);
   });
 
   it('carries every pale cladding as the brightest finish on its model, so each stands at 0.24', () => {

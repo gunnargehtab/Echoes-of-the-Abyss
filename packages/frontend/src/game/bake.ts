@@ -220,8 +220,8 @@ export function inkModelAlbedo(
  * Mask and relief are the designed geometry's own. The cladding is the model
  * albedo's *luminance* recoloured in the faction primary: models are dressed
  * in one faction's palette, so their hue is not shareable, but their value is
- * the panel/ridge shading of this specific shape, and where it is pale the
- * ink fades toward neutral by the mesh's curve (step 3 says where the two
+ * the panel/ridge shading of this specific shape, and where it is pale or
+ * grey the ink fades toward neutral by the mesh's curve (step 3 says where the two
  * still part). Lights come from the
  * emissive map, recoloured to the faction glow and bloomed, so each design's
  * approved light budget survives into the sprite (glow encodes loudness).

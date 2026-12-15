@@ -75,9 +75,11 @@ export const INK_SHARE_GREY = 0.45;
  * the finish's authored base colour, (max − min) / max of its linear
  * channels. 0.40 sits just over every finish authored as a grey, the
  * Directorate's `weld_steel` (0.382) the most saturated of them. 0.65 sits
- * under every finish authored as a colour, the Commune's `bio_vein_unlit`
- * (0.699) the least saturated. claddingInk.test.ts holds both sentences to
- * the approved models, and the steels and near-blacks between the two.
+ * under every finish authored as a colour that is not pale, the Commune's
+ * `bio_vein_unlit` (0.699) the least saturated; its `spore_pod` (0.580) is
+ * a colour under it, pale, and held at 0.20 by `inkShare`'s lesser share.
+ * claddingInk.test.ts holds both sentences to the approved models, and the
+ * steels and near-blacks between the two.
  */
 export const GREY_FROM = 0.65;
 export const GREY_TO = 0.4;

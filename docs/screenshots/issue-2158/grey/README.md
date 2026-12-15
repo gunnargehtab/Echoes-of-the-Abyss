@@ -15,6 +15,10 @@ grey plate at 0.70 of the ink as built, at 0.45 and at 0.20.
 - [target-hadron-close.png](target-hadron-close.png): the Knights', where nothing is to
   move. It was drawn before the pale lift, so its alloy is darker than the branch's.
 
+The targets stand on another camera centre than the frames below: all four hulls of the
+opening force, where the frames centre on three. So a sheet sets a crop of the pick beside
+crops of the frames matched by eye, and no reading here differences a target.
+
 ## The frames
 
 The base is a4936a3e, this branch before the grey build and with the pale lift, taken
@@ -53,6 +57,10 @@ side, and on its second it does not, so the sheets and the Close reading below u
 second.
 
 Low has no unchanged frame: both qualities move, as the fade and the pale lift do.
+[high-base-branch.png](high-base-branch.png) is the Consortium at Close with the Graphics
+quality set to High (`QUALITY=high` before the capture command), the base beside the
+branch, one take of each, so it has no floor. The teal patch lies on the branch's dome
+there as well.
 
 ## What a script reads
 
@@ -97,10 +105,13 @@ With `--box=escort:590,340,870,460` on `hadron-hulls.png` the Clarion reads 0.01
 a floor of 0.02, and with `--box=bastion:560,70,880,350` on `hadron-close.png` their
 Bastion reads 0.06, nothing moved over 2, against a floor of 0.37.
 
-The Commune and the Directorate carry their greys as fittings and near-blacks, and no
-reading of theirs clears its floor at these cameras save the Directorate's Foundry at
-Close: 5.28 and 17.03% against a floor of 2.11 and 3.70%
-(`--box=foundry:890,110,1130,330`). The Reed at 450 m reads 0.01 against 0.03.
+The Directorate and the Commune moved a little, as Block 2b's table has them: the
+Directorate's `weld_steel` now wears 0.45 and its trench blacks 0.66, and the Commune's
+`grown_steel` 0.48. At Close the Directorate's Foundry reads 3.73 and 12.32% against a
+floor of 1.71 and 2.73% (`--box=foundry:890,110,1100,330`, which stops short of the
+contact log), and the Commune's reads 2.73 and 10.17% against 1.82 and 3.87%
+(`--box=foundry:890,220,1130,330`). The Reed at 450 m reads 0.01 against 0.03, and each
+navy's Bastion reads at its floor: 0.70 against 0.58, and 0.39 against 0.32.
 
 The lamps did not move: each own hull's glow ink and resting strength in
 `software/base/*-readings.json` equal the branch's, which is gate 3. A Harvester's live

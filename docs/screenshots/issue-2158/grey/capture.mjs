@@ -15,6 +15,7 @@
  * owner judged grey plate on, so its page also dollies from home to the
  * hulls, a screenshot a step, for the clip.
  *
+ * `QUALITY=high` sets the Graphics quality to High; the default is Low.
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed
  * browser; readings.json says which rasteriser drew, and holds each own
  * hull's lamps so two runs' glow can be compared with `diff`. The before set
@@ -64,6 +65,14 @@ for (const navy of navies) {
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
+  // The default quality is Low. High is seeded as the settings panel stores it.
+  if (process.env.QUALITY === 'high')
+    await context.addInitScript(() => {
+      window.localStorage.setItem(
+        'echoes.settings',
+        JSON.stringify({ version: 1, graphicsQuality: 'high' })
+      );
+    });
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

@@ -292,7 +292,8 @@ That is the rule, and it is the whole rule:
    different colour from its neighbour will read as one flat colour in both renderers. If
    it must be distinguishable, separate it in *value*, not in hue. Value is also the one
    way a part says it is bare metal or pale growth: see the fade below. Grey is how it
-   says plate: authored grey, it stays greyer than its neighbour in every navy's ink.
+   says plate: authored grey, it stays greyer than a neighbour authored in a colour, in
+   every navy's ink.
 3. **One name, one value, across a navy.** This is the one that bites, and the only one the
    render can tell you got wrong. Two parts called `weld_steel` at two different values are
    two different greys after the recolour, on two hulls that a player sees side by side.
@@ -407,9 +408,10 @@ What that does to the claddings the approved models carry:
 | 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) · the Commune's `spore_pod` (0.580) |
 
 0.40 sits just over `weld_steel`, the most saturated finish authored as a grey; 0.65 sits
-under `bio_vein_unlit`, the least saturated authored as a colour. The four rows between are
-steels and near-blacks, at 0.026 linear luminance or under: dark enough that the share
-they wear moves little on screen.
+under `bio_vein_unlit`, the least saturated finish authored as a colour that is not pale.
+One colour sits under it: the Commune's `spore_pod`, a pale yellow at 0.580, which the
+lesser share holds at 0.20. The four rows between are steels and near-blacks, at 0.026
+linear luminance or under: dark enough that the share they wear moves little on screen.
 
 The three numbers are TUNABLE (`claddingInk.ts`) and the look is in development. The owner
 picked 0.45 on software frames, beside 0.70 and 0.20, and has accepted no frame of it.
