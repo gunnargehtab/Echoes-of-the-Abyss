@@ -15,6 +15,14 @@
  * decoded and for a structure through its construction. The mesh reads a
  * finish's value; the sprite reads each pixel's, trim sheet included, and
  * bake.ts says where that parts the two.
+ *
+ * And how far over the register a pale finish is drawn (#2158, "A pale
+ * finish stands over the register"): the conn view's alone, by the same
+ * measure of pale.
+ *
+ * Value cannot tell grey plate from plate in its navy's colour, so a finish's
+ * authored saturation is read too (#2158, "Grey plate wears less of the
+ * ink"): the second thing of a model's colour that survives the recolour.
  */
 import type { Color } from 'three';
 
@@ -53,6 +61,40 @@ export const INK_SHARE_PALE = 0.2;
 export const PALE_FROM = 0.55;
 export const PALE_TO = 0.8;
 
+/**
+ * TUNABLE — the share a *grey* finish wears. The Consortium's `iron_grey` is
+ * plate, and at `INK_SHARE` it drew as amber as `hazard_amber` beside it: the
+ * finding #2157 merged with. The owner picked 0.45 on 15 December 2026, on
+ * software frames, beside 0.70 and 0.20; at 0.20 the Consortium's dome went
+ * blue-grey, near the Knights' alloy. In development with #2158's look.
+ */
+export const INK_SHARE_GREY = 0.45;
+
+/**
+ * TUNABLE — where grey starts and where it is complete, as the saturation of
+ * the finish's authored base colour, (max − min) / max of its linear
+ * channels. 0.40 sits just over every finish authored as a grey, the
+ * Directorate's `weld_steel` (0.382) the most saturated of them. 0.65 sits
+ * under every finish authored as a colour that is not pale, the Commune's
+ * `bio_vein_unlit` (0.699) the least saturated; its `spore_pod` (0.580) is
+ * a colour under it, pale, and held at 0.20 by `inkShare`'s lesser share.
+ * claddingInk.test.ts holds both sentences to the approved models, and the
+ * steels and near-blacks between the two.
+ */
+export const GREY_FROM = 0.65;
+export const GREY_TO = 0.4;
+
+/**
+ * TUNABLE — how far over the register a pale finish is drawn. The recolour
+ * puts each model's brightest finish on `CLADDING_CEILING` whatever value it
+ * was authored at, so alloy authored at 0.815 drew as bright as the
+ * Directorate's red authored at 0.051: mid-grey steel, where the brief has it
+ * pale. The owner picked 1.5 on 15 December 2026, on software frames, beside
+ * 1 and 2. In development with #2158's look: the owner has accepted no frame
+ * of it.
+ */
+export const PALE_LIFT = 1.5;
+
 /** Rec. 709 luminance of linear channels, the measure every number here is in. */
 export function linearLuminance(r: number, g: number, b: number): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -70,28 +112,80 @@ export function byteLuminance(r: number, g: number, b: number): number {
 }
 
 /**
- * The share of ink a finish wears, by the linear luminance it was authored
- * at: `INK_SHARE` up to `PALE_FROM`, `INK_SHARE_PALE` from `PALE_TO`, and a
- * smoothstep between so no finish sits on a kink.
+ * How far linear channels stand off grey: (max − min) / max, 0 for a grey
+ * and for black, which has no hue to keep. A ratio, so a grey trim sheet
+ * multiplied over a finish leaves it where it was: the chart's sprite reads
+ * a finish's saturation through its sheet, which it cannot do for its value.
  */
-export function inkShare(authored: number): number {
+export function linearSaturation(r: number, g: number, b: number): number {
+  const max = Math.max(r, g, b);
+  return max > 0 ? (max - Math.min(r, g, b)) / max : 0;
+}
+
+/** The saturation of an sRGB pixel in linear light, as the mesh reads its material's. */
+export function byteSaturation(r: number, g: number, b: number): number {
+  return linearSaturation(LINEAR_OF_BYTE[r]!, LINEAR_OF_BYTE[g]!, LINEAR_OF_BYTE[b]!);
+}
+
+/**
+ * How pale a finish is, by the linear luminance it was authored at: 0 up to
+ * `PALE_FROM`, 1 from `PALE_TO`, and a smoothstep between so no finish sits
+ * on a kink. One measure for the ink a finish gives up and the value it
+ * gains, so the two cannot part.
+ */
+function paleness(authored: number): number {
   const t = Math.min(1, Math.max(0, (authored - PALE_FROM) / (PALE_TO - PALE_FROM)));
-  return INK_SHARE + (INK_SHARE_PALE - INK_SHARE) * t * t * (3 - 2 * t);
+  return t * t * (3 - 2 * t);
+}
+
+/** How grey a finish is, by its authored saturation: 0 from `GREY_FROM`, 1 up to `GREY_TO`. */
+function greyness(saturation: number): number {
+  const t = Math.min(1, Math.max(0, (GREY_FROM - saturation) / (GREY_FROM - GREY_TO)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * The share of ink a finish wears, by the linear luminance and the
+ * saturation it was authored at: `INK_SHARE`, falling to `INK_SHARE_PALE` as
+ * it pales and to `INK_SHARE_GREY` as it greys, and the lesser of the two
+ * where it is both. The lesser and not their product: pale alloy is a grey
+ * too, and the product would take it under the 0.20 the owner picked for it.
+ */
+export function inkShare(authored: number, saturation: number): number {
+  const pale = INK_SHARE + (INK_SHARE_PALE - INK_SHARE) * paleness(authored);
+  const grey = INK_SHARE + (INK_SHARE_GREY - INK_SHARE) * greyness(saturation);
+  return Math.min(pale, grey);
+}
+
+/**
+ * What a finish's place on the register is multiplied by: 1, rising to
+ * `PALE_LIFT` as it pales. By the finish's own value, as its share is, so a
+ * name is lifted alike on every hull of its navy; where the register puts it
+ * is still its rank on the model (rosterModels.ts `recolor`).
+ */
+export function paleLift(authored: number): number {
+  return 1 + (PALE_LIFT - 1) * paleness(authored);
 }
 
 /**
  * Write a cladding colour into `out`: `ink`'s chromaticity for
- * `inkShare(authored)` of it and neutral for the rest, at linear luminance
- * `target`. Both halves are scaled to the target before they mix, and
+ * `inkShare(authored, saturation)` of it and neutral for the rest, at linear
+ * luminance `target`. Both halves are scaled to the target before they mix, and
  * luminance is linear, so the fade moves chroma and leaves the register where
  * the caller put it. Dividing the ink out by its own luminance is what keeps a
  * dark ink from darkening a navy (rosterModels.ts `recolor`). An ink with no
  * luminance has no chromaticity to give, and the cladding is neutral.
  */
-export function claddingInk(out: Color, ink: Color, authored: number, target: number): Color {
+export function claddingInk(
+  out: Color,
+  ink: Color,
+  authored: number,
+  saturation: number,
+  target: number
+): Color {
   const lum = linearLuminance(ink.r, ink.g, ink.b);
   if (lum <= 0) return out.setScalar(target);
-  const share = inkShare(authored);
+  const share = inkShare(authored, saturation);
   const k = (share * target) / lum;
   const grey = (1 - share) * target;
   return out.setRGB(ink.r * k + grey, ink.g * k + grey, ink.b * k + grey);

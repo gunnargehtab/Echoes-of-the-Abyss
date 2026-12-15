@@ -319,7 +319,10 @@ generation, so their hue is **not shippable** — the bake takes the albedo's *l
 primary at load time. A finish authored pale wears less of that ink and neutral for the
 rest, so a navy's alloy reads as metal: "Chroma falls as value rises" in
 [asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--in-development-2151),
-in development since #2151. Never bake a faction hue into a shared shape asset, and never
+in development since #2151. A finish authored grey wears less of it again, by its
+saturation, so plate reads as plate beside paint: "Grey plate wears less of the ink" in
+[asset-prompts-3d.md](asset-prompts-3d.md#grey-plate-wears-less-of-the-ink--in-development-2158),
+in development since #2158. Never bake a faction hue into a shared shape asset, and never
 introduce an unlisted hex value to make one sprite pop.
 
 "Unlisted hex" means one that reaches a **pixel**, which a model's own material colours

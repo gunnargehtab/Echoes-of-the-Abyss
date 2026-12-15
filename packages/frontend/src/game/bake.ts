@@ -7,7 +7,7 @@
  */
 
 import type { Faction } from '@echoes/shared';
-import { byteLuminance, inkShare } from './claddingInk.ts';
+import { byteLuminance, byteSaturation, inkShare } from './claddingInk.ts';
 import { FACTION_PALETTE } from './palette.ts';
 
 /**
@@ -173,7 +173,12 @@ export interface ModelMaps {
  * albedo pass draws the sheet, and the mesh takes its share off the finish
  * alone. So pale alloy under a sheet reads under `PALE_TO` here: the
  * Responsory's wears 0.24 at the Knights' sheet's median texel, where the
- * mesh's wears 0.20, and 0.70 at its 10th-percentile one, a seam.
+ * mesh's wears 0.20, and 0.45 at its 10th-percentile one, a seam: too dark
+ * there to be pale, and still grey.
+ *
+ * A grey finish wears less of the ink too (#2158), by the pixel's saturation.
+ * That is a ratio of channels, which a grey sheet's multiply does not move,
+ * so a sheet does not part the two renderers on it.
  */
 export function inkModelAlbedo(
   modelAlbedo: Uint8ClampedArray,
@@ -194,7 +199,7 @@ export function inkModelAlbedo(
     const g = modelAlbedo[j + 1]!;
     const b = modelAlbedo[j + 2]!;
     const v = 0.22 + 0.3 * ((0.299 * r + 0.587 * g + 0.114 * b) / 255);
-    const share = inkShare(byteLuminance(r, g, b));
+    const share = inkShare(byteLuminance(r, g, b), byteSaturation(r, g, b));
     const grey = (1 - share) * neutral;
     livery[j] = share * primaryR + grey;
     livery[j + 1] = share * primaryG + grey;
@@ -215,8 +220,8 @@ export function inkModelAlbedo(
  * Mask and relief are the designed geometry's own. The cladding is the model
  * albedo's *luminance* recoloured in the faction primary: models are dressed
  * in one faction's palette, so their hue is not shareable, but their value is
- * the panel/ridge shading of this specific shape, and where it is pale the
- * ink fades toward neutral by the mesh's curve (step 3 says where the two
+ * the panel/ridge shading of this specific shape, and where it is pale or
+ * grey the ink fades toward neutral by the mesh's curve (step 3 says where the two
  * still part). Lights come from the
  * emissive map, recoloured to the faction glow and bloomed, so each design's
  * approved light budget survives into the sprite (glow encodes loudness).

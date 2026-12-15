@@ -1,0 +1,85 @@
+{
+  "navy": "directorate",
+  "renderer": "software",
+  "centre": {
+    "x": 1200,
+    "z": 1550
+  },
+  "own": [
+    {
+      "name": "Light Scout",
+      "sig": 6,
+      "restSig": 6,
+      "lamps": [
+        {
+          "hex": "#c2465e",
+          "exportIntensity": 2.6,
+          "restIntensity": 1.8536385912416853
+        }
+      ]
+    },
+    {
+      "name": "Chorister",
+      "sig": 16,
+      "restSig": 16,
+      "lamps": [
+        {
+          "hex": "#c2465e",
+          "exportIntensity": 1,
+          "restIntensity": 1
+        }
+      ]
+    },
+    {
+      "name": "Chorister",
+      "sig": 16,
+      "restSig": 16,
+      "lamps": [
+        {
+          "hex": "#c2465e",
+          "exportIntensity": 1,
+          "restIntensity": 1
+        }
+      ]
+    },
+    {
+      "name": "Harvester",
+      "sig": 45,
+      "restSig": 18,
+      "lamps": [
+        {
+          "hex": "#c2465e",
+          "exportIntensity": 2.4,
+          "restIntensity": 1.8536385912416853
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "hulls": {
+      "distance": 450,
+      "pitchDeg": 55,
+      "units": 4,
+      "modelBacked": 6
+    },
+    "close": {
+      "distance": 1800,
+      "pitchDeg": 55,
+      "units": 4,
+      "modelBacked": 6
+    },
+    "home": {
+      "distance": 6000,
+      "pitchDeg": 55,
+      "units": 4,
+      "modelBacked": 6
+    },
+    "survey": {
+      "distance": 18000,
+      "pitchDeg": 88,
+      "units": 4,
+      "modelBacked": 6
+    }
+  },
+  "errors": []
+}

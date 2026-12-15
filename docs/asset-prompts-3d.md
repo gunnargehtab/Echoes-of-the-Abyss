@@ -274,8 +274,15 @@ So what an author picks for `algae_hull` is an authoring value, like a placehold
 code. What survives into the game is its **value**, twice over. The **ratio** between one
 material and the next — the panel against the ridge, the ridge against the lamp base — is
 what the recolour preserves and what a player reads as form. And a finish authored pale
-wears less of the ink, which is what a player reads as metal:
-[Chroma falls as value rises](#chroma-falls-as-value-rises--in-development-2151) below.
+wears less of the ink, which is what a player reads as metal, and is drawn brighter than
+the rest, which is what a player reads as pale:
+[Chroma falls as value rises](#chroma-falls-as-value-rises--in-development-2151) and
+[A pale finish stands over the register](#a-pale-finish-stands-over-the-register--in-development-2158)
+below. Its **saturation** survives too, since #2158: a finish authored grey wears less of
+the ink than one of its value authored in a colour, which is what a player reads as plate
+beside paint
+([Grey plate wears less of the ink](#grey-plate-wears-less-of-the-ink--in-development-2158)).
+Its hue still does not.
 
 That is the rule, and it is the whole rule:
 
@@ -285,7 +292,9 @@ That is the rule, and it is the whole rule:
 2. **Never rely on a derived hue being seen.** A part that only reads because it is a
    different colour from its neighbour will read as one flat colour in both renderers. If
    it must be distinguishable, separate it in *value*, not in hue. Value is also the one
-   way a part says it is bare metal or pale growth: see the fade below.
+   way a part says it is bare metal or pale growth: see the fade below. Grey is how it
+   says plate: authored grey, it stays greyer than a neighbour authored in a colour that
+   is not pale, in every navy's ink.
 3. **One name, one value, across a navy.** This is the one that bites, and the only one the
    render can tell you got wrong. Two parts called `weld_steel` at two different values are
    two different greys after the recolour, on two hulls that a player sees side by side.
@@ -320,7 +329,7 @@ What that does to the finishes the approved models carry:
 | Share of ink | Finishes |
 | --- | --- |
 | 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) · the Commune's `spore_pod` (0.821) |
-| 0.70 | Every other cladding. The palest are the Consortium's `hazard_amber` (0.510), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--in-development-2158)). The palest are the Consortium's `hazard_amber` (0.510), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
 
 0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
 four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
@@ -334,12 +343,79 @@ The two renderers part in one place. The mesh takes a finish's share off the fin
 chart's sprite takes each pixel's off the albedo map, where a trim sheet is already
 multiplied in. So pale alloy under a sheet wears a little more ink on the sprite, and its
 seams a lot more: under the Knights' sheet the Responsory's alloy wears 0.24 at the median
-texel and is back at 0.70 at the 10th-percentile one. The sprite stands until its model
+texel and 0.45 at the 10th-percentile one, too dark there to be pale and still grey. The
+sprite stands until its model
 has decoded, and through a structure's construction.
 
 The four numbers are TUNABLE (`claddingInk.ts`) and the look is in development: the owner
 has accepted no frame of it. They are written into this section as SPEC by the pull
 request that promotes it, from the frame the owner takes.
+
+### A pale finish stands over the register — in development (#2158)
+
+The fade gave the Knights' alloy the right colour at the wrong value. The recolour puts
+each model's brightest finish on one register, 0.16 linear (`CLADDING_CEILING`), whatever
+value it was authored at. So alloy authored at 0.815 drew as bright as the Directorate's
+red authored at 0.051: mid-grey steel, where Block 2 has it pale. The owner's call of
+15 December 2026: **pale alloy is drawn at 1.5 times the register.**
+
+- **A finish authored at 0.80 linear luminance or over is drawn at 1.5 times where the
+  register puts it.** At 0.55 or under it stands where it stood. Between the two it eases
+  on the fade's own curve, so a finish gives up ink and gains value by one measure.
+- **The lift is by the finish's own value, as the fade is; the register is still by
+  rank.** Every pale cladding the approved models carry is the brightest finish on its
+  model, so each is drawn at 0.24.
+- **No other cladding moves.** Under the Clarion's alloy at 0.24 its `resonance_crystal`
+  stays at 0.090, so the alloy stands 2.7 times over the crystal where it stood 1.8. The
+  one lamp base on the fade, the Veil's `spore_haze`, is drawn 1.09 times as bright.
+- **The conn view alone.** The chart's sprite puts no model on a register: each pixel is
+  drawn by its own albedo's value (`bake.ts`), normalised per model nowhere. So a sprite's
+  pale alloy already stands 1.7 times over a dark navy's brightest finish, 0.49 against
+  the Directorate's red at 0.29, and no sprite moves.
+
+The 1.5 is TUNABLE (`claddingInk.ts`) and the look is in development, as the fade is. The
+owner picked it on software frames, beside the alloy as built and at twice the register,
+and has accepted no frame of it.
+
+### Grey plate wears less of the ink — in development (#2158)
+
+The fade reads a finish's value, and value cannot tell grey plate from plate in the
+navy's colour. The Consortium's `iron_grey` (0.232) sits under `hazard_amber` (0.510), so
+both wore 0.70 and a Caisson's plate drew as amber as its paint: the finding #2157 merged
+with. The owner's call of 15 December 2026: **grey plate wears 0.45 of the ink.**
+
+- **A finish authored under 0.40 saturation wears 0.45.** Saturation is (max − min) / max
+  of the base colour's channels in linear light. At 0.65 or over the finish wears what its
+  value gives it. Between the two it eases, on the fade's curve.
+- **A finish that is pale and grey wears the lesser share, not the product.** Pale alloy
+  is the greyest finish any navy carries, at 0.109, and stays at 0.20. So no finish moves
+  but an unpale grey.
+- **Saturation is the finish's own, as its value is**, so a name greys alike on every
+  hull: rule 3 again. A lamp's base is read the same way, and none is under 0.699.
+- **Both renderers.** The mesh reads its material; the chart's sprite reads each pixel
+  of the albedo map (`bake.ts`). A trim sheet is grey and multiplies every channel alike,
+  so a pixel's saturation comes through it, as its value does not.
+
+What that does to the claddings the approved models carry:
+
+| Share of ink | Finishes, with authored saturation |
+| --- | --- |
+| 0.45 | The Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Directorate's `weld_steel` (0.382) |
+| 0.48 | The Commune's `grown_steel` (0.459) |
+| 0.57 | The Consortium's `hull_black` (0.519) |
+| 0.66 | The Directorate's `trench_black`, `trench_chitin` and `chitin_trench` (0.590) |
+| 0.68 | The Knights' `dark_steel` (0.607) |
+| 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
+| 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) · the Commune's `spore_pod` (0.580) |
+
+0.40 sits just over `weld_steel`, the most saturated finish authored as a grey; 0.65 sits
+under `bio_vein_unlit`, the least saturated finish authored as a colour that is not pale.
+One colour sits under it: the Commune's `spore_pod`, a pale yellow at 0.580, which the
+lesser share holds at 0.20. The four rows between are steels and near-blacks, at 0.026
+linear luminance or under: dark enough that the share they wear moves little on screen.
+
+The three numbers are TUNABLE (`claddingInk.ts`) and the look is in development. The owner
+picked 0.45 on software frames, beside 0.70 and 0.20, and has accepted no frame of it.
 
 ### What the approved models derived
 
