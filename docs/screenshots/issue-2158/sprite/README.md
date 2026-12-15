@@ -117,10 +117,11 @@ are byte-identical, so its sprite cannot move.
 | 28 Consortium models | 1,533 to 265,175 | 0.001 to 0.015 | 1.3% to 34.2% | 0.05 to 0.17 |
 
 The Responsory's pale alloy wore 0.29 of the ink off its albedo on average, and wears 0.20
-off its finish, its mesh's share. The Reed's finishes are all strong colours, which keep
-0.70 under the Commune's sheet too. A Consortium model's dark hull is where the rounding fell: off its
-albedo, 4,114 of the Caisson's 8,487 `hull_black` pixels stood more than 0.02 off the mesh's
-0.57, with the mean unchanged.
+off its finish, its mesh's share. Every finish the Reed shows from above is a strong colour,
+which keeps 0.70 under the Commune's sheet; its pale `spore_pod` draws no pixel of the map.
+A Consortium model's dark hull is where the rounding fell: off its albedo, 4,114 of the
+Caisson's 8,487 `hull_black` pixels stood more than 0.02 off the mesh's 0.57, with the mean
+unchanged.
 
 ## Red
 

@@ -157,7 +157,7 @@ describe("the chart's sprite inks a finish as its mesh does", () => {
     assert.ok(Math.abs(off - 0.29) < 0.01, `off the albedo it wore ${off}`);
   });
 
-  it("inks every pixel of the Caisson's dark hull at its mesh's 0.57, where off its albedo half moved", () => {
+  it("inks every pixel of the Caisson's dark hull at its mesh's 0.57, where off its albedo most moved", () => {
     // hull_black is dark and grey enough to sit on the grey curve's ease, so
     // a sheet's multiply, rounded to a byte, moved each pixel's saturation.
     const hull = finishOf('caisson', 'hull_black', Faction.Bathyarch);
