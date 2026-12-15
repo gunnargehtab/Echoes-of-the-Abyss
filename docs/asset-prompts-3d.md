@@ -279,7 +279,8 @@ the rest, which is what a player reads as pale:
 [Chroma falls as value rises](#chroma-falls-as-value-rises--in-development-2151) and
 [A pale finish stands over the register](#a-pale-finish-stands-over-the-register--in-development-2158)
 below. Its **saturation** survives too, since #2158: a finish authored grey wears less of
-the ink than one authored in a colour, which is what a player reads as plate beside paint
+the ink than one of its value authored in a colour, which is what a player reads as plate
+beside paint
 ([Grey plate wears less of the ink](#grey-plate-wears-less-of-the-ink--in-development-2158)).
 Its hue still does not.
 
@@ -292,8 +293,8 @@ That is the rule, and it is the whole rule:
    different colour from its neighbour will read as one flat colour in both renderers. If
    it must be distinguishable, separate it in *value*, not in hue. Value is also the one
    way a part says it is bare metal or pale growth: see the fade below. Grey is how it
-   says plate: authored grey, it stays greyer than a neighbour authored in a colour, in
-   every navy's ink.
+   says plate: authored grey, it stays greyer than a neighbour authored in a colour that
+   is not pale, in every navy's ink.
 3. **One name, one value, across a navy.** This is the one that bites, and the only one the
    render can tell you got wrong. Two parts called `weld_steel` at two different values are
    two different greys after the recolour, on two hulls that a player sees side by side.

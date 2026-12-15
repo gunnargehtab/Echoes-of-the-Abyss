@@ -1,7 +1,7 @@
 # Grey plate in 0.45 of the ink: software frames (#2158)
 
-SwiftShader drew every frame here in headless Chromium, at the default graphics quality,
-1440 × 900. They guide a round and are not for acceptance: #1637 is owed the GPU frames.
+SwiftShader drew every frame here in headless Chromium, at the default graphics quality
+save `high-base-branch.png`, at High, and at 1440 × 900. They guide a round and are not for acceptance: #1637 is owed the GPU frames.
 The rule is in [asset-prompts-3d.md](../../../asset-prompts-3d.md), Block 2b,
 "Grey plate wears less of the ink".
 
@@ -100,8 +100,10 @@ node tools/render-stack/framediff.mjs $S/base/bathyarch-hulls.png $S/base-take2/
   $S/branch/bathyarch-hulls.png --profile=830,365,830,445
 ```
 
-The Knights did not move: pale alloy wears the lesser share, 0.20, and not the product.
-With `--box=escort:590,340,870,460` on `hadron-hulls.png` the Clarion reads 0.01 against
+The Knights' alloy did not move: pale alloy wears the lesser share, 0.20, and not the
+product. Two of their finishes did, and neither is in these frames: `alloy_dim`, on the
+Sentinel turret alone, now wears 0.45, and `dark_steel`, on seven models, 0.68. On the
+chart's sprite their alloy's seams under a sheet wear 0.45 where they wore 0.70. With `--box=escort:590,340,870,460` on `hadron-hulls.png` the Clarion reads 0.01 against
 a floor of 0.02, and with `--box=bastion:560,70,880,350` on `hadron-close.png` their
 Bastion reads 0.06, nothing moved over 2, against a floor of 0.37.
 
@@ -110,8 +112,10 @@ Directorate's `weld_steel` now wears 0.45 and its trench blacks 0.66, and the Co
 `grown_steel` 0.48. At Close the Directorate's Foundry reads 3.73 and 12.32% against a
 floor of 1.71 and 2.73% (`--box=foundry:890,110,1100,330`, which stops short of the
 contact log), and the Commune's reads 2.73 and 10.17% against 1.82 and 3.87%
-(`--box=foundry:890,220,1130,330`). The Reed at 450 m reads 0.01 against 0.03, and each
-navy's Bastion reads at its floor: 0.70 against 0.58, and 0.39 against 0.32.
+(`--box=foundry:890,220,1130,330`). The Reed at 450 m reads 0.01 against 0.03
+(`--box=reed:590,340,870,460` on `pelagia-hulls.png`), and each navy's Bastion reads at
+its floor, 0.70 against 0.58 and 0.39 against 0.32 (`--box=bastion:560,70,880,350` on
+`directorate-close.png` and `pelagia-close.png`).
 
 The lamps did not move: each own hull's glow ink and resting strength in
 `software/base/*-readings.json` equal the branch's, which is gate 3. A Harvester's live
