@@ -25,7 +25,8 @@
  *
  *   What the ink does *not* set is how bright a navy is. Hue is the faction's
  *   and brightness is the renderer's, and the register every model is put on
- *   is `CLADDING_CEILING` — without which a navy inked dark rendered dark.
+ *   is `CLADDING_CEILING` — without which a navy inked dark rendered dark. A
+ *   finish authored pale stands over it (claddingInk.ts `paleLift`).
  * - **Gate 3 — glow encodes loudness.** A model's resting light budget was
  *   approved at intake against its SIG band; at runtime that resting strength
  *   is modulated by the hull's *live* SIG along the spec curve's exponent
@@ -57,7 +58,7 @@ import { Faction, StructureKind, structureStatsFor, UnitKind } from '@echoes/sha
 import { ACTIVE_PALETTE, type Palette } from './palette.ts';
 import { HULL_LENGTH_M } from './silhouettes.ts';
 import { glowFactor } from './glow.ts';
-import { claddingInk } from './claddingInk.ts';
+import { claddingInk, paleLift } from './claddingInk.ts';
 import { inkLamp } from './lampInk.ts';
 import { DREAM_LOOP, installDreamLamp, installDreamSteel } from './dreamLoop.ts';
 import { installHullSurface, type WorldLook } from './tutorialLook.ts';
@@ -102,6 +103,11 @@ import { structureLamp } from './structureLamp.ts';
  * The value sits above `ENV_LUMINANCE_CEILING` by exactly the floor below —
  * 0.16 × 0.42 = 0.067 against the props' 0.06 — which is the ordering
  * environmentModels.ts documents and could not previously satisfy.
+ *
+ * One kind of finish is drawn over it: one authored pale, by `paleLift`
+ * (#2158). A register that lands every model's brightest finish on one number
+ * cannot tell alloy from a dark navy's best red, and the Knights' alloy drew
+ * as mid-grey steel.
  */
 export const CLADDING_CEILING = 0.16;
 
@@ -366,7 +372,8 @@ function luminance(color: Color): number {
  * target, so what the ink contributes is its chromaticity and nothing else. A
  * dark ink no longer darkens a navy — see `CLADDING_CEILING`. How much of
  * that chromaticity a cladding wears is `claddingInk`'s, by the value the
- * finish was authored at: a navy's pale finishes fade toward neutral (#2151).
+ * finish was authored at: a navy's pale finishes fade toward neutral (#2151),
+ * and stand over the register by `paleLift` (#2158).
  *
  * Emissive is treated differently from cladding on purpose. A lamp's resting
  * strength was approved at intake against the hull's SIG band (gate 3), so it
@@ -401,11 +408,12 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
   for (const material of materials) {
     // A flat-coloured export has no ratios to keep, so every material takes
     // the ceiling rather than collapsing onto the floor. The register is by
-    // rank on this model; the fade is by the finish's own value.
+    // rank on this model; the fade and the pale lift are by the finish's own
+    // value.
     const authored = luminance(material.color);
     const ratio = brightest > 0 ? authored / brightest : 1;
-    const target = CLADDING_CEILING * (CLADDING_FLOOR + (1 - CLADDING_FLOOR) * ratio);
-    claddingInk(material.color, primary, authored, target);
+    const register = CLADDING_CEILING * (CLADDING_FLOOR + (1 - CLADDING_FLOOR) * ratio);
+    claddingInk(material.color, primary, authored, register * paleLift(authored));
     inkLamp(material, glow);
     // A material the script laid out for its navy's trim sheet takes the
     // sheet here, under the ink: grey, so hue stays the palette's (#1005).

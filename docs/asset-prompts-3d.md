@@ -274,8 +274,11 @@ So what an author picks for `algae_hull` is an authoring value, like a placehold
 code. What survives into the game is its **value**, twice over. The **ratio** between one
 material and the next — the panel against the ridge, the ridge against the lamp base — is
 what the recolour preserves and what a player reads as form. And a finish authored pale
-wears less of the ink, which is what a player reads as metal:
-[Chroma falls as value rises](#chroma-falls-as-value-rises--in-development-2151) below.
+wears less of the ink, which is what a player reads as metal, and is drawn brighter than
+the rest, which is what a player reads as pale:
+[Chroma falls as value rises](#chroma-falls-as-value-rises--in-development-2151) and
+[A pale finish stands over the register](#a-pale-finish-stands-over-the-register--in-development-2158)
+below.
 
 That is the rule, and it is the whole rule:
 
@@ -340,6 +343,31 @@ has decoded, and through a structure's construction.
 The four numbers are TUNABLE (`claddingInk.ts`) and the look is in development: the owner
 has accepted no frame of it. They are written into this section as SPEC by the pull
 request that promotes it, from the frame the owner takes.
+
+### A pale finish stands over the register — in development (#2158)
+
+The fade gave the Knights' alloy the right colour at the wrong value. The recolour puts
+each model's brightest finish on one register, 0.16 linear (`CLADDING_CEILING`), whatever
+value it was authored at. So alloy authored at 0.815 drew as bright as the Directorate's
+red authored at 0.051: mid-grey steel, where Block 2 has it pale. The owner's call of
+15 December 2026: **pale alloy is drawn at 1.5 times the register.**
+
+- **A finish authored at 0.80 linear luminance or over is drawn at 1.5 times where the
+  register puts it.** At 0.55 or under it stands where it stood. Between the two it eases
+  on the fade's own curve, so a finish gives up ink and gains value by one measure.
+- **The lift is by the finish's own value, as the fade is; the register is still by
+  rank.** Every pale cladding the approved models carry is the brightest finish on its
+  model, so each is drawn at 0.24.
+- **No other finish moves.** Under the Clarion's alloy at 0.24 its `resonance_crystal`
+  stays at 0.090, so the alloy stands 2.7 times over the crystal where it stood 1.8. The
+  one lamp base on the fade, the Veil's `spore_haze`, is drawn 1.09 times as bright.
+- **The conn view alone.** The chart's sprite puts no model on a register: each pixel is
+  drawn at its albedo's own value (`bake.ts`), so a sprite's pale alloy is already its
+  palest pixel, and no sprite moves.
+
+The 1.5 is TUNABLE (`claddingInk.ts`) and the look is in development, as the fade is. The
+owner picked it on software frames, beside the alloy as built and at twice the register,
+and has accepted no frame of it.
 
 ### What the approved models derived
 

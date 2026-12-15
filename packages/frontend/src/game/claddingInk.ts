@@ -15,6 +15,10 @@
  * decoded and for a structure through its construction. The mesh reads a
  * finish's value; the sprite reads each pixel's, trim sheet included, and
  * bake.ts says where that parts the two.
+ *
+ * And how far over the register a pale finish is drawn (#2158, "A pale
+ * finish stands over the register"): the conn view's alone, by the same
+ * measure of pale.
  */
 import type { Color } from 'three';
 
@@ -53,6 +57,17 @@ export const INK_SHARE_PALE = 0.2;
 export const PALE_FROM = 0.55;
 export const PALE_TO = 0.8;
 
+/**
+ * TUNABLE — how far over the register a pale finish is drawn. The recolour
+ * puts each model's brightest finish on `CLADDING_CEILING` whatever value it
+ * was authored at, so alloy authored at 0.815 drew as bright as the
+ * Directorate's red authored at 0.051: mid-grey steel, where the brief has it
+ * pale. The owner picked 1.5 on 15 December 2026, on software frames, beside
+ * 1 and 2. In development with #2158's look: the owner has accepted no frame
+ * of it.
+ */
+export const PALE_LIFT = 1.5;
+
 /** Rec. 709 luminance of linear channels, the measure every number here is in. */
 export function linearLuminance(r: number, g: number, b: number): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -70,13 +85,29 @@ export function byteLuminance(r: number, g: number, b: number): number {
 }
 
 /**
- * The share of ink a finish wears, by the linear luminance it was authored
- * at: `INK_SHARE` up to `PALE_FROM`, `INK_SHARE_PALE` from `PALE_TO`, and a
- * smoothstep between so no finish sits on a kink.
+ * How pale a finish is, by the linear luminance it was authored at: 0 up to
+ * `PALE_FROM`, 1 from `PALE_TO`, and a smoothstep between so no finish sits
+ * on a kink. One measure for the ink a finish gives up and the value it
+ * gains, so the two cannot part.
  */
-export function inkShare(authored: number): number {
+function paleness(authored: number): number {
   const t = Math.min(1, Math.max(0, (authored - PALE_FROM) / (PALE_TO - PALE_FROM)));
-  return INK_SHARE + (INK_SHARE_PALE - INK_SHARE) * t * t * (3 - 2 * t);
+  return t * t * (3 - 2 * t);
+}
+
+/** The share of ink a finish wears: `INK_SHARE`, falling to `INK_SHARE_PALE` as it pales. */
+export function inkShare(authored: number): number {
+  return INK_SHARE + (INK_SHARE_PALE - INK_SHARE) * paleness(authored);
+}
+
+/**
+ * What a finish's place on the register is multiplied by: 1, rising to
+ * `PALE_LIFT` as it pales. By the finish's own value, as its share is, so a
+ * name is lifted alike on every hull of its navy; where the register puts it
+ * is still its rank on the model (rosterModels.ts `recolor`).
+ */
+export function paleLift(authored: number): number {
+  return 1 + (PALE_LIFT - 1) * paleness(authored);
 }
 
 /**

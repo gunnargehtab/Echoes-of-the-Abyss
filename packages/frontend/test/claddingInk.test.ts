@@ -11,6 +11,11 @@
  * made in the open rather than a colour nobody chose. And on the chart: the
  * livery a model sprite's pixel is inked in wears the same two shares, and
  * lightAndCompose pulls toward the livery it is handed, not the whole primary.
+ *
+ * And "A pale finish stands over the register" (#2158): a pale finish is
+ * drawn at 1.5 times where the register puts it, by the fade's own measure of
+ * pale, no other finish moves, and every pale cladding the approved models
+ * carry is its model's brightest, so each stands at 1.5 times the ceiling.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -21,11 +26,13 @@ import {
   INK_SHARE,
   INK_SHARE_PALE,
   PALE_FROM,
+  PALE_LIFT,
   PALE_TO,
   byteLuminance,
   claddingInk,
   inkShare,
   linearLuminance,
+  paleLift,
 } from '../src/game/claddingInk.ts';
 import { inkModelAlbedo, lightAndCompose } from '../src/game/bake.ts';
 import { CLADDING_CEILING, buildTemplate } from '../src/game/rosterModels.ts';
@@ -62,22 +69,35 @@ function recoloured(finishes: Record<string, number>, faction: Faction): Map<str
   return out;
 }
 
+interface Finish {
+  file: string;
+  name: string;
+  lamp: boolean;
+  authored: number;
+  /** The authored luminance of the brightest material on its model, which is what the register ranks by. */
+  brightest: number;
+}
+
 /** Every material of every approved navy model: name, lamp or cladding, authored luminance. */
-function approvedFinishes(): { file: string; name: string; lamp: boolean; authored: number }[] {
-  const out = [];
+function approvedFinishes(): Finish[] {
+  const out: Finish[] = [];
   for (const file of readdirSync(MODELS)) {
     if (!NAVIES.some((navy) => file.endsWith(`-${navy}.glb`))) continue;
     const bytes = readFileSync(new URL(file, MODELS));
     const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+    const model: Finish[] = [];
     for (const m of json.materials ?? []) {
       const [r, g, b] = m.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1];
-      out.push({
+      model.push({
         file,
         name: m.name as string,
         lamp: m.emissiveFactor !== undefined,
         authored: linearLuminance(r, g, b),
+        brightest: 0,
       });
     }
+    const brightest = Math.max(...model.map((f) => f.authored));
+    for (const f of model) out.push({ ...f, brightest });
   }
   return out;
 }
@@ -125,6 +145,23 @@ describe('the share of ink a cladding wears', () => {
   });
 });
 
+describe('the lift of a pale finish', () => {
+  it('is 1 up to 0.55 of authored luminance and 1.5 from 0.80, as Block 2b states', () => {
+    assert.equal(PALE_LIFT, 1.5);
+    for (const authored of [0, 0.051, 0.51, PALE_FROM]) assert.equal(paleLift(authored), 1);
+    for (const authored of [PALE_TO, 0.815, 1])
+      assert.ok(Math.abs(paleLift(authored) - 1.5) < 1e-12);
+  });
+
+  it('rises by the measure the share falls by, so a finish cannot gain value and keep its ink', () => {
+    for (let authored = 0; authored <= 1; authored += 0.01) {
+      const lifted = (paleLift(authored) - 1) / (PALE_LIFT - 1);
+      const faded = (INK_SHARE - inkShare(authored)) / (INK_SHARE - INK_SHARE_PALE);
+      assert.ok(Math.abs(lifted - faded) < 1e-12, `the two part at ${authored.toFixed(2)}`);
+    }
+  });
+});
+
 describe('the recolour of a navy', () => {
   const ink = new Color(ACTIVE_PALETTE.faction[Faction.Hadron].primary);
 
@@ -138,8 +175,26 @@ describe('the recolour of a navy', () => {
     assert.ok(Math.abs(alloy - 0.2 * chroma(ink)) < 1e-6, `alloy wears ${alloy / chroma(ink)}`);
     assert.ok(Math.abs(crystal - 0.7 * chroma(ink)) < 1e-6);
     assert.ok(Math.abs(chroma(got.get('shadow_indigo')!) - crystal) < 1e-6);
-    // The register is still the rank's: the alloy is the model's brightest.
-    assert.ok(Math.abs(lum(got.get('pale_alloy')!) - CLADDING_CEILING) < 1e-6);
+  });
+
+  it("draws the Clarion's alloy at 1.5 times the register and moves nothing else on it", () => {
+    // The Clarion's three claddings as authored. Block 2b: alloy at 0.24, its
+    // crystal still at 0.090, so 2.7 times over it where it stood 1.8.
+    const clarion = { pale_alloy: 0xe6e9f2, resonance_crystal: 0x8b5cf6, shadow_indigo: 0x3b2e5a };
+    const got = recoloured(clarion, Faction.Hadron);
+    const alloy = lum(got.get('pale_alloy')!);
+    const crystal = lum(got.get('resonance_crystal')!);
+    assert.ok(Math.abs(alloy - 1.5 * CLADDING_CEILING) < 1e-6, `alloy at ${alloy}`);
+    assert.ok(Math.abs(alloy - 0.24) < 1e-6);
+    assert.ok(Math.abs(crystal - 0.09) < 5e-4, `crystal at ${crystal}`);
+    assert.ok(Math.abs(alloy / crystal - 2.7) < 0.05);
+    assert.ok(Math.abs(alloy / PALE_LIFT / crystal - 1.8) < 0.05);
+    assert.ok(lum(got.get('shadow_indigo')!) < crystal);
+  });
+
+  it("leaves a navy with no pale finish on the ceiling: the Directorate's red", () => {
+    const got = recoloured({ chitin_red: 0x7a1b2e, trench_black: 0x0a0710 }, Faction.Directorate);
+    assert.ok(Math.abs(lum(got.get('chitin_red')!) - CLADDING_CEILING) < 1e-6);
   });
 
   it("keeps a hull's brightest finish in its ink when that finish is not pale", () => {
@@ -242,11 +297,19 @@ describe('the approved models against Block 2b', () => {
       assert.equal(inkShare(byteLuminance(hex >> 16, (hex >> 8) & 0xff, hex & 0xff)), INK_SHARE);
   });
 
-  it("puts one lamp's base on the fade, the Veil's haze at 0.61", () => {
+  it("puts one lamp's base on the fade, the Veil's haze at 0.61 and 1.09 times as bright", () => {
     const between = finishes.filter(
       (f) => f.lamp && f.authored > PALE_FROM && f.authored < PALE_TO
     );
     assert.deepEqual([...new Set(between.map((f) => f.name))], ['spore_haze']);
     assert.ok(Math.abs(inkShare(between[0]!.authored) - 0.61) < 5e-3);
+    assert.ok(Math.abs(paleLift(between[0]!.authored) - 1.09) < 5e-3);
+  });
+
+  it('carries every pale cladding as the brightest finish on its model, so each stands at 0.24', () => {
+    const pale = finishes.filter((f) => !f.lamp && f.authored >= PALE_TO);
+    assert.ok(pale.length > 40, `${pale.length}`);
+    for (const f of pale) assert.equal(f.authored, f.brightest, `${f.file} ${f.name}`);
+    assert.ok(Math.abs(CLADDING_CEILING * PALE_LIFT - 0.24) < 1e-12);
   });
 });
