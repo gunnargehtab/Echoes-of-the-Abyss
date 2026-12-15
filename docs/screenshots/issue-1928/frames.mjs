@@ -34,16 +34,18 @@
 // of a run's own, as "name,x,z,dolly,yaw,pitch,focusDepth".
 //
 // HOLD=1 tells a stall after a jump from the drive's own steps (#2087, #2150).
-// On the named GPU every camera after the first reads one, and every one of
-// them follows the last camera's screenshot and its queued load going off, so
-// the jump alone is not yet shown to be the cause. Under HOLD each reading
-// opens before its act rather than after it, so no frame the act causes falls
-// to the reading before. Each camera gains two readings standing still: one
-// opened before its screenshot, one before its queued load goes off. They go
-// to readings.json's `held`. The next jump then follows a still reading's
-// frames, so it lands on a quiet page. Every reading also gains the worst
-// frame interval, `worstFrameMs`: a stall can fall between two conn frames
-// rather than in one, as #1800's did at its close and survey cameras.
+// On the named GPU the stall every camera after the first read was the last
+// camera's queued load going off: while it is drawn the GPU falls behind the
+// page, and the backlog drains as it goes, 372 to 613 ms at Low and up to
+// 106 ms at High. Without the load no jump passed 10.6 ms (#2167), and the
+// drive now lets the backlog drain on a station of its own. Under HOLD each
+// reading opens before its act rather than after it, so no frame the act
+// causes falls to the reading before. Each camera gains two readings standing
+// still: one opened before its screenshot, one before its queued load goes
+// off. They go to readings.json's `held`. The next jump then follows a still
+// reading's frames, so it lands on a quiet page. Every reading also gains the
+// worst frame interval, `worstFrameMs`: a stall can fall between two conn
+// frames rather than in one, as #1800's did at its close and survey cameras.
 //
 // TRACE_DIR=<dir> also records a Chrome trace of each of those windows, the
 // GPU process included, as trace-<label>.json (it implies HOLD). A wait of the
@@ -308,7 +310,10 @@ export default async ({ page, shot, recordingStartedMs }) => {
           const { probe: quiet } = await around(`${label}-queue-off`, off);
           keepStill(`${label}-queue-off`, quality, 'queue-off', quiet);
         } else {
+          // The backlog the load built drains here, on a station of its own,
+          // so the next camera's reading does not carry it as a jump's stall.
           await off();
+          await settle(`${label}-queue-off`);
         }
         queued = { gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs };
       }
