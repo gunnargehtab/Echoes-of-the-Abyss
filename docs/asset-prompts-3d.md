@@ -358,12 +358,13 @@ red authored at 0.051: mid-grey steel, where Block 2 has it pale. The owner's ca
 - **The lift is by the finish's own value, as the fade is; the register is still by
   rank.** Every pale cladding the approved models carry is the brightest finish on its
   model, so each is drawn at 0.24.
-- **No other finish moves.** Under the Clarion's alloy at 0.24 its `resonance_crystal`
+- **No other cladding moves.** Under the Clarion's alloy at 0.24 its `resonance_crystal`
   stays at 0.090, so the alloy stands 2.7 times over the crystal where it stood 1.8. The
   one lamp base on the fade, the Veil's `spore_haze`, is drawn 1.09 times as bright.
 - **The conn view alone.** The chart's sprite puts no model on a register: each pixel is
-  drawn at its albedo's own value (`bake.ts`), so a sprite's pale alloy is already its
-  palest pixel, and no sprite moves.
+  drawn by its own albedo's value (`bake.ts`), normalised per model nowhere. So a sprite's
+  pale alloy already stands 1.7 times over a dark navy's brightest finish, 0.49 against
+  the Directorate's red at 0.29, and no sprite moves.
 
 The 1.5 is TUNABLE (`claddingInk.ts`) and the look is in development, as the fade is. The
 owner picked it on software frames, beside the alloy as built and at twice the register,

@@ -14,8 +14,9 @@
  *
  * And "A pale finish stands over the register" (#2158): a pale finish is
  * drawn at 1.5 times where the register puts it, by the fade's own measure of
- * pale, no other finish moves, and every pale cladding the approved models
- * carry is its model's brightest, so each stands at 1.5 times the ceiling.
+ * pale, no other cladding moves, and every pale cladding the approved models
+ * carry is its model's brightest, so each stands at 1.5 times the ceiling. The
+ * chart's sprite has no register: a pixel's value is its own albedo's.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -236,6 +237,21 @@ describe("the chart's sprite", () => {
     assert.ok(Math.abs(share(4) - INK_SHARE) < 0.02, `crystal wears ${share(4)}`);
     // The relief's albedo is the same livery, scaled by the pixel's own value.
     assert.ok(albedo[0]! < livery[0]! && albedo[4]! < albedo[0]!);
+  });
+
+  it("draws a pixel by its own albedo's value, alloy at 0.49 and the Directorate's red at 0.29", () => {
+    // No model is put on a register here, so pale alloy already stands 1.7
+    // times over a dark navy's brightest finish and takes no lift (#2158).
+    const value = (hex: number, faction: Faction): number => {
+      const model = Uint8ClampedArray.of(hex >> 16, (hex >> 8) & 0xff, hex & 0xff, 255);
+      const { albedo, livery } = inkModelAlbedo(model, Uint8Array.of(255), faction);
+      return albedo[2]! / livery[2]!;
+    };
+    const alloy = value(0xe6e9f2, Faction.Hadron);
+    const red = value(0x7a1b2e, Faction.Directorate);
+    assert.ok(Math.abs(alloy - 0.49) < 0.01, `alloy at ${alloy}`);
+    assert.ok(Math.abs(red - 0.29) < 0.01, `red at ${red}`);
+    assert.ok(Math.abs(alloy / red - 1.7) < 0.05);
   });
 
   it('pulls a pixel toward its own livery, not the whole primary, when it is handed one', () => {

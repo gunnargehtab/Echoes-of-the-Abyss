@@ -40,6 +40,11 @@ ffmpeg -framerate 12 -i <out-dir>/clip/%03d.png -pix_fmt yuv420p <out-dir>/clip-
 A teal patch of lit water lies on the Knights' Bastion on `main` and on the Commune's on
 the branch. It comes and goes between takes of one build, as #2157's frames found.
 
+Low has no unchanged frame: both qualities move, by the option the pull request takes,
+as the fade does. [high-main-branch.png](high-main-branch.png) is the same capture with
+the Graphics quality set to High, one take of each, so it has no floor: the Knights'
+escorts at 450 m, then the Knights and the Commune at Close.
+
 ## What a script reads
 
 The alloy moved, and nothing beside it. Each pixel's largest channel difference, out of
@@ -74,6 +79,25 @@ node tools/render-stack/framediff.mjs $S/main/hadron-hulls.png $S/main-take2/had
 | 11 to 16 | Alloy, in shade | 35 to 32 | 35 to 32 | 48 to 44 |
 | 17 to 23 | Crystal and indigo | 52, 47, 62, 148, 61, 27, 4 | the same | the same |
 | 25 to 28 | Alloy, lit | 151, 168, 169, 155 | the same | 174, 188, 190, 178 |
+
+At Close the same two readings hold on a structure of each navy. The Knights' Foundry,
+whose shells are alloy:
+
+```bash
+node tools/render-stack/framediff.mjs $S/main/hadron-close.png $S/branch/hadron-close.png \
+  --floor=$S/main-take2/hadron-close.png --box=foundry:800,190,1040,330
+```
+
+| Region | Pair | Mean of 255 | Moved over 2 |
+| --- | --- | --- | --- |
+| Foundry | floor | 0.57 | 0.90% |
+| Foundry | `main` against the branch | 4.57 | 22.66% |
+
+And a line down through the pod on the Commune's Bastion
+(`--profile=643,188,643,222` on the three `pelagia-close.png`). Across the pod, steps 6
+to 23, the two takes of `main` lie within 3 of each other and the branch reads 14 to 19
+over the first. On the shell under it, steps 29 to 34, all three read within 1, so the
+lit patch is not on this line.
 
 The lamps did not move: each own hull's glow ink and resting strength in
 `software/main/*-readings.json` equal the branch's, which is gate 3.
