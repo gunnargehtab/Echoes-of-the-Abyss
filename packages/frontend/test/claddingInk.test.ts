@@ -16,7 +16,8 @@
  * drawn at 1.5 times where the register puts it, by the fade's own measure of
  * pale, no other cladding moves, and every pale cladding the approved models
  * carry is its model's brightest, so each stands at 1.5 times the ceiling. The
- * chart's sprite has no register: a pixel's value is its own albedo's.
+ * chart's sprite has no register: a pixel is drawn by its own albedo's value,
+ * normalised per model nowhere.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
