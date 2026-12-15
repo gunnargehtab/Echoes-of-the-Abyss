@@ -67,8 +67,9 @@ round with no target frame, or frames you cannot open, is `evidence-missing`. Ch
 frame is unchanged, unless the look changes gate 4's recolour: that one moves both
 qualities, so check instead that its pull request says so (#2161). Where the evidence
 measures a claim with a script — Low's pixel difference from `main`, a timing, a profile
-across an edge — re-run it, and read the number before the picture. A claim of one of those three kinds that came with only a
-frame is a finding. You never accept a look: **pass** says the round did what it claimed.
+across an edge — re-run it, and read the number before the picture. A claim of one of
+those three kinds that came with only a frame is a finding. You never accept a look:
+**pass** says the round did what it claimed.
 
 **3. What did it fail to do?** The clause with no code, the second call site, a
 `CLIENT_MSG` entry with no `CLIENT_SHAPE`, a constant moved without its doc, a
