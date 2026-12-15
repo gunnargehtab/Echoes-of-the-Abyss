@@ -484,6 +484,31 @@ export default async ({ page, shot }) => {
     return [pose[0], x, z, pose[3], pose[4], pose[5], now.depthM];
   };
 
+  if (process.env.CLIP === 'cast') {
+    // The cast edge's clip (#1888): the Corvette parked past the mesa's
+    // corner, and the camera swung 20 degrees about the pool's middle, so the
+    // edge crosses the frame. Each pixel offsets its reads by its own share
+    // of a step, fixed to the screen, and this is where a moving camera
+    // shows whether that grain crawls along the edge.
+    await setQuality('high');
+    const pose = await parkAtCastEdge();
+    const [name, x, z, distance, yawDeg, pitchDeg, floorM] = pose;
+    const swing = 10;
+    await aim(page, [name, x, z, distance, yawDeg - swing, pitchDeg, floorM]);
+    await page.waitForTimeout(2000);
+    const steps = Number(process.env.CLIP_STEPS ?? 120);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const ease = t * t * (3 - 2 * t);
+      const yaw = yawDeg - swing + 2 * swing * ease;
+      await aim(page, ['clip', x, z, distance, yaw, pitchDeg, floorM]);
+      await page.waitForTimeout(Number(process.env.CLIP_STEP_MS ?? 50));
+    }
+    await page.waitForTimeout(2000);
+    await shot('clip-cast-end');
+    return;
+  }
+
   if (process.env.CLIP === '1') {
     // The clip: Home to Close at High, the camera moved a step a frame, over
     // the fleet at rest: the Corvette's beam and its pool, and the Harvester's.
