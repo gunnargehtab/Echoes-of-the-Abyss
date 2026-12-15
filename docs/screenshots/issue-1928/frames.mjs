@@ -33,11 +33,32 @@
 // differs by what the own models cast and by nothing else. POSE adds a camera
 // of a run's own, as "name,x,z,dolly,yaw,pitch,focusDepth".
 //
+// HOLD=1 tells a stall after a jump from the drive's own steps (#2087, #2150).
+// On the named GPU every camera after the first reads one, and every one of
+// them follows the last camera's screenshot and its queued load going off, so
+// the jump alone is not yet shown to be the cause. Under HOLD each reading
+// opens before its act rather than after it, so no frame the act causes falls
+// to the reading before. Each camera gains two readings standing still: one
+// opened before its screenshot, one before its queued load goes off. They go
+// to readings.json's `held`. The next jump then follows a still reading's
+// frames, so it lands on a quiet page. Every reading also gains the worst
+// frame interval, `worstFrameMs`: a stall can fall between two conn frames
+// rather than in one, as #1800's did at its close and survey cameras.
+//
+// TRACE_DIR=<dir> also records a Chrome trace of each of those windows, the
+// GPU process included, as trace-<label>.json (it implies HOLD). A wait of the
+// page's on the GPU process names the call it sat in, and the GPU process
+// says what it was doing meanwhile. Tracing costs the page time, so the timing
+// run is its own. A traced window holds TRACE_FRAMES frames, 60 unless set,
+// since a stall comes in the first frames after its act and the file grows
+// with every frame; a trace run names few cameras, and QUALITY=low
+// FRAMES=home,close takes six windows.
+//
 // Reduced motion holds the camera's sway, every body at its loop's start and
 // the snow where it hangs, so two runs frame alike. A pair read for its pixels
 // also sets "waterDensity":0, which draws no snow at all.
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 // name, plan x, plan z, dolly, yaw, pitch, focus depth: the poses of
@@ -56,6 +77,32 @@ const POSES = [
 
 /** halo-cost.mjs's load: about 3.6 ms on the named GPU (gpuQueueLoad.ts). */
 const QUEUE_STEPS = Number(process.env.QUEUE_STEPS ?? 12000);
+
+const TRACE_DIR = process.env.TRACE_DIR || null;
+const HOLD = process.env.HOLD === '1' || TRACE_DIR !== null;
+const TRACE_FRAMES = Number(process.env.TRACE_FRAMES ?? 60);
+/**
+ * What a trace records: the page's main thread, its collections and its waits
+ * on the GPU process, and that process's own work, ANGLE's included. A wait
+ * names a synchronous call; the GPU process says what it was doing meanwhile.
+ */
+const TRACE_CATEGORIES = [
+  'devtools.timeline',
+  'disabled-by-default-devtools.timeline',
+  'disabled-by-default-devtools.timeline.frame',
+  'blink.user_timing',
+  'toplevel',
+  'v8',
+  'disabled-by-default-v8.gc',
+  'gpu',
+  'gpu.service',
+  'disabled-by-default-gpu.service',
+  'disabled-by-default-gpu.decoder',
+  'gpu.angle',
+  'cc',
+  'viz',
+  'ipc',
+];
 
 const aim = (page, [, x, z, distance, yawDeg, pitchDeg, focusDepthM]) =>
   page.evaluate(
@@ -95,18 +142,55 @@ export default async ({ page, shot, recordingStartedMs }) => {
   }
   const unpaced = process.env.UNPACED === '1';
   const hold = software ? 6 : 240;
-  const settle = async (label) => {
-    await page.evaluate((label) => window.__perspectiveStation(label), label);
-    await page.waitForFunction(
+  const held = (frames = hold) =>
+    page.waitForFunction(
       (hold) => {
         const p = window.__perspectiveProbe();
         return p.stationFrames >= hold && (p.gpuTimer !== 'timing' || p.gpuFrames >= hold);
       },
-      hold,
+      frames,
       { timeout: 600000 }
     );
+  const settle = async (label) => {
+    await page.evaluate((label) => window.__perspectiveStation(label), label);
+    await held();
     return page.evaluate(() => window.__perspectiveProbe());
   };
+  // HOLD's reading: opened before `act` runs, where `settle` opens after it,
+  // so every frame the act causes is this reading's. The mark finds the act in
+  // a trace.
+  if (TRACE_DIR !== null) mkdirSync(TRACE_DIR, { recursive: true });
+  const browser = page.context().browser();
+  const around = async (label, act) => {
+    if (TRACE_DIR !== null) {
+      await browser.startTracing(page, {
+        path: join(TRACE_DIR, `trace-${label}.json`),
+        categories: TRACE_CATEGORIES,
+      });
+    }
+    try {
+      await page.evaluate((label) => window.__perspectiveStation(label), label);
+      await page.evaluate((label) => performance.mark(`drive:${label}`), label);
+      const done = await act();
+      await held(TRACE_DIR === null ? hold : Math.min(hold, TRACE_FRAMES));
+      return { probe: await page.evaluate(() => window.__perspectiveProbe()), done };
+    } finally {
+      if (TRACE_DIR !== null) await browser.stopTracing();
+    }
+  };
+  // A still reading: what the drive's own step cost the page, at one camera.
+  const still = [];
+  const keepStill = (label, quality, after, probe) =>
+    still.push({
+      name: label,
+      quality,
+      after,
+      stationFrames: probe.stationFrames,
+      worstConnMs: probe.worstConnMs ?? null,
+      worstConn: probe.worstConn ?? null,
+      avgFrameMs: probe.avgFrameMs ?? null,
+      worstFrameMs: probe.worstFrameMs ?? null,
+    });
   // High's own bodies decode after the switch: a template a quality.
   const setQuality = async (quality) => {
     const drawn = await page.evaluate((q) => window.__perspectiveQuality(q), quality);
@@ -191,23 +275,41 @@ export default async ({ page, shot, recordingStartedMs }) => {
   const write = () =>
     writeFileSync(
       join(dir, 'readings.json'),
-      JSON.stringify({ renderer, software, unpaced, viewport, readings }, null, 2) + '\n'
+      JSON.stringify(
+        { renderer, software, unpaced, viewport, readings, ...(HOLD ? { held: still } : {}) },
+        null,
+        2
+      ) + '\n'
     );
   const take = async (quality, open = false) => {
     for (const pose of POSES) {
       const name = pose[0];
       if (only && !only.includes(name)) continue;
-      await aim(page, pose);
       const label = `${quality}-${name}${open ? '-open' : ''}`;
-      const probe = await settle(label);
-      dir = dirname(await shot(label));
+      let probe;
+      if (HOLD) {
+        ({ probe } = await around(label, () => aim(page, pose)));
+        const shotTaken = await around(`${label}-shot`, () => shot(label));
+        keepStill(`${label}-shot`, quality, 'shot', shotTaken.probe);
+        dir = dirname(shotTaken.done);
+      } else {
+        await aim(page, pose);
+        probe = await settle(label);
+        dir = dirname(await shot(label));
+      }
       // Gate 6 reads GPU time queued as well (tools/render-stack/capture.mjs).
       let queued = null;
       if (probe.gpuTimer === 'timing' && process.env.QUEUE !== '0') {
         await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), QUEUE_STEPS);
         await page.waitForTimeout(400);
         const q = await settle(`${label}-queued`);
-        await page.evaluate(() => window.__perspectiveGpuQueue(0));
+        const off = () => page.evaluate(() => window.__perspectiveGpuQueue(0));
+        if (HOLD) {
+          const { probe: quiet } = await around(`${label}-queue-off`, off);
+          keepStill(`${label}-queue-off`, quality, 'queue-off', quiet);
+        } else {
+          await off();
+        }
         queued = { gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs };
       }
       const budgetMs = probe.graphicsQuality?.frameGpuBudgetMs ?? null;
@@ -237,6 +339,9 @@ export default async ({ page, shot, recordingStartedMs }) => {
         // OPEN=1 pair prices against the same page without them (#1637).
         connMs: probe.avgConnMs ?? null,
         worstConnMs: probe.worstConnMs ?? null,
+        // The worst interval between two frames: a stall the GPU process holds
+        // can land there and in no conn frame (#2087).
+        worstFrameMs: probe.worstFrameMs ?? null,
         // That worst frame by section, and what it linked or uploaded: what
         // names a stall after a jump (#2087, #2150).
         worstConn: probe.worstConn ?? null,
