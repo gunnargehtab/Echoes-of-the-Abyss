@@ -151,7 +151,9 @@ const FRAGMENT_LIGHT = `
   // A sky of one radiance lights a face by pi times it.
   radiance += echoesHullLight( hullMirror, vHullWorld ) * RECIPROCAL_PI;
   // The beams that cross this hull, each as three lights a face directly:
-  // the surface's own response to a light from one quarter.
+  // the surface's own response to a light from one quarter. Its first read
+  // of the ground is its pixel's (searchlights.ts; #1888).
+  float hullFirst = echoesSearchFirst( gl_FragCoord.xy );
   for ( int i = 0; i < ECHOES_SEARCHLIGHTS; i ++ ) {
     if ( i >= uSearchCount ) break;
     vec3 toLamp;
@@ -161,7 +163,7 @@ const FRAGMENT_LIGHT = `
     // (\`cast\` is a word GLSL keeps for itself.)
     float castOpen = echoesSearchCast( i, vHullWorld, vHullSelf );
     IncidentLight searchLight;
-    searchLight.color = beam * ( ${glsl(BEAM)} * castOpen * echoesSearchGround( vHullWorld, uSearchAt[ i ].xyz ) );
+    searchLight.color = beam * ( ${glsl(BEAM)} * castOpen * echoesSearchGround( vHullWorld, uSearchAt[ i ].xyz, hullFirst ) );
     searchLight.direction = normalize( ( viewMatrix * vec4( toLamp, 0.0 ) ).xyz );
     searchLight.visible = true;
     RE_Direct( searchLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );

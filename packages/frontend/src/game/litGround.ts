@@ -154,8 +154,9 @@ export const LIT_GROUND_GLSL = [
   // cameras under the knee draw the bytes they drew before the shade (#1950).
   '  vec3 irradiance = echoesLitIrradiance( normal, world.y ) * mix( 1.0, relief.a, uLidShade ) + texture2D( uLitPools, uv ).rgb;',
   // And an own hull's searchlight, which the same slope shades by where the
-  // beam comes from: a dune's lit face and its lee (searchlights.ts).
-  '  irradiance += echoesSearchlight( world, normal );',
+  // beam comes from: a dune's lit face and its lee (searchlights.ts). Ground
+  // is on no model, and its first read of the heights is its pixel's (#1888).
+  '  irradiance += echoesSearchlight( world, normal, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );',
   // A hollow hides both from the ground in it, as the bake's occlusion does,
   // and under an own entity's ground shadow as anywhere else: the relief
   // runs under each shadow (#1801, D3).

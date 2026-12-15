@@ -156,7 +156,9 @@ describe('the crater’s life in the world’s light (#1837)', () => {
     assert.match(shader.fragmentShader, /at\.y - pool\.a/);
     // A beam, shadowed by the ground and by a hull: a body is outside every
     // hull's capsule, where a hull's own cladding is inside its own.
-    assert.match(shader.fragmentShader, /echoesSearchShade\( i, vLifeWorld \)/);
+    // Its first read of the ground falls where its pixel puts it (#1888).
+    assert.match(shader.fragmentShader, /lifeFirst = echoesSearchFirst\( gl_FragCoord\.xy \)/);
+    assert.match(shader.fragmentShader, /echoesSearchShade\( i, vLifeWorld, lifeFirst \)/);
     // A lantern the body passes lights it too, off the one table every
     // client reads, and a body is no bell, so it skips none (#1861).
     assert.match(shader.fragmentShader, /echoesSpillNear\( g, vLifeWorld \)/);

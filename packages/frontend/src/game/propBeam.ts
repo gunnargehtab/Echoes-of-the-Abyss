@@ -36,7 +36,7 @@ export function installPropBeam(material: MeshStandardMaterial): void {
         `#include <lights_fragment_begin>
         vec3 propFacing = inverseTransformDirection( geometryNormal, viewMatrix );
         reflectedLight.directDiffuse += BRDF_Lambert( material.diffuseColor )
-          * echoesSearchlight( vPropBeamWorld, propFacing, vPropSelf );`
+          * echoesSearchlight( vPropBeamWorld, propFacing, vPropSelf, echoesSearchFirst( gl_FragCoord.xy ) );`
       );
   };
   material.customProgramCacheKey = () => `${key}:prop-beam`;

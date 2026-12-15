@@ -19,12 +19,15 @@
 //
 // QUALITY=low takes the control alone, which is how `main`'s Low is taken.
 // CLIP=1 with drive.mjs's RECORD_VIDEO=<dir> moves the camera from Home to
-// Close at High instead, over the fleet at rest, for the clip. TRAVEL_S is
+// Close at High instead, over the fleet at rest, for the clip; CLIP=cast
+// swings it across the cast edge (#1888), and CLIP_FRAMES=<dir> writes that
+// swing's steps as PNGs for ffmpeg, since the recording's VP8 smears a
+// pixel's grain (#1811). TRAVEL_S is
 // how long the hulls run before an under-way frame. A software
 // rasteriser's frames are labelled so in readings.json and are never offered
 // for acceptance; its millisecond fields measure the rasteriser.
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 // name, plan x, plan z, dolly, yaw, pitch, focus depth: the poses of
@@ -98,7 +101,7 @@ const aim = (page, [, x, z, distance, yawDeg, pitchDeg, focusDepthM]) =>
     { x, z, distance, yawDeg, pitchDeg, focusDepthM }
   );
 
-export default async ({ page, shot }) => {
+export default async ({ page, shot, recordingStartedMs }) => {
   await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked >= 3, null, {
     timeout: 120000,
   });
@@ -483,6 +486,41 @@ export default async ({ page, shot }) => {
         : [pose[1] + at.x + lead.x - 542, pose[2] + at.z + lead.z - 1958];
     return [pose[0], x, z, pose[3], pose[4], pose[5], now.depthM];
   };
+
+  if (process.env.CLIP === 'cast') {
+    // The cast edge's clip (#1888): the Corvette parked past the mesa's
+    // corner, and the camera swung 20 degrees about the pool's middle, so the
+    // edge crosses the frame. Each pixel offsets its reads by its own share
+    // of a step, fixed to the screen, and this is where a moving camera
+    // shows whether that grain crawls along the edge.
+    await setQuality('high');
+    const pose = await parkAtCastEdge();
+    const [name, x, z, distance, yawDeg, pitchDeg, floorM] = pose;
+    const swing = 10;
+    await aim(page, [name, x, z, distance, yawDeg - swing, pitchDeg, floorM]);
+    await page.waitForTimeout(2000);
+    // Where the swing lies in a RECORD_VIDEO recording, which runs from the
+    // page's first frame: the clip is cut from it there.
+    const at = () => ((Date.now() - recordingStartedMs) / 1000).toFixed(1);
+    const start = recordingStartedMs ? at() : null;
+    const frames = process.env.CLIP_FRAMES;
+    if (frames) mkdirSync(frames, { recursive: true });
+    const steps = Number(process.env.CLIP_STEPS ?? 120);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const ease = t * t * (3 - 2 * t);
+      const yaw = yawDeg - swing + 2 * swing * ease;
+      await aim(page, ['clip', x, z, distance, yaw, pitchDeg, floorM]);
+      await page.waitForTimeout(Number(process.env.CLIP_STEP_MS ?? 50));
+      if (frames) {
+        await page.screenshot({ path: join(frames, `f${String(i).padStart(4, '0')}.png`) });
+      }
+    }
+    if (start !== null) console.log(`clip: the swing runs ${start} to ${at()} s into the recording`);
+    await page.waitForTimeout(2000);
+    await shot('clip-cast-end');
+    return;
+  }
 
   if (process.env.CLIP === '1') {
     // The clip: Home to Close at High, the camera moved a step a frame, over
