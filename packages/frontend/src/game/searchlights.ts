@@ -462,22 +462,51 @@ const smoothstep = (a: number, b: number, x: number): number => {
  * it, gone `SOFT_M` under it. The edge is a width in metres and not a ratio
  * of clearance to distance, which dimmed every beam whose lamp skims the
  * floor: the ground beside the lamp is near the line and casts nothing.
+ *
+ * The reads are a step apart, a step being the line over `steps + 1`, and
+ * `first` is where in its step the first falls: 0.5, the middle, reads where
+ * every pixel read until #1888. The rest follow at the same spacing.
  */
 export function groundShade(
   groundY: (x: number, z: number) => number,
   at: Point,
   lamp: Point,
+  first = 0.5,
   steps: number = SPEC.SHADOW.STEPS
 ): number {
   const { LIFT_M, SOFT_M } = SPEC.SHADOW;
   let open = 1;
   for (let i = 1; i <= steps; i++) {
-    const t = i / (steps + 1);
+    const t = (i - 0.5 + first) / (steps + 1);
     const y = at.y + (lamp.y - at.y) * t;
     const ground = groundY(at.x + (lamp.x - at.x) * t, at.z + (lamp.z - at.z) * t);
     open = Math.min(open, smoothstep(-SOFT_M, SOFT_M, y - ground + LIFT_M));
   }
   return open;
+}
+
+/**
+ * Interleaved gradient noise's three constants (Jimenez, "Next Generation
+ * Post Processing in Call of Duty: Advanced Warfare", 2014): a scale, then
+ * the weights of a pixel's x and y.
+ */
+export const SEARCH_FIRST_NOISE = [52.9829189, 0.06711056, 0.00583715] as const;
+
+const fract = (value: number): number => value - Math.floor(value);
+
+/**
+ * Where in its step a pixel's first read of the ground falls, 0 to under 1,
+ * from its centre in the target's pixels: the shader's `echoesSearchFirst`.
+ * A line to the lamp from ground beside a corner's shadow crosses a sliver of
+ * the rock, and reads a step apart caught it in runs of pixels together, so
+ * the edge drew teeth (#1888). Each pixel's own offset catches it by its
+ * share of a step, so the edge is grain, at the same twelve reads. This noise
+ * spreads the pixels round any one across the whole step, which white noise
+ * would clump, so they average to the share where an eye sees them together.
+ */
+export function searchFirst(px: number, py: number): number {
+  const [scale, wx, wy] = SEARCH_FIRST_NOISE;
+  return fract(scale * fract(wx * px + wy * py));
 }
 
 /**
@@ -496,15 +525,23 @@ export function castShare(open: number): number {
   return CAST.SHARE + (1 - CAST.SHARE) * open;
 }
 
-/** The ground's shadow on the line from `at` to a lamp, in `steps` reads of its heights. */
-const groundShadowGlsl = (name: string, steps: number): string =>
+/**
+ * The ground's shadow on the line from `at` to a lamp, in `steps` reads of
+ * its heights. With `offset` the function takes `first`, where in its step
+ * the first read falls (`searchFirst`); without, every read stands at its
+ * step's middle, as each did before #1888.
+ */
+const groundShadowGlsl = (name: string, steps: number, offset: boolean): string =>
   [
-    `float ${name}( vec3 at, vec3 lamp ) {`,
+    `float ${name}( vec3 at, vec3 lamp${offset ? ', float first' : ''} ) {`,
     '  vec3 span = lamp - at;',
     '  float open = 1.0;',
     `  for ( int i = 1; i <= ${steps}; i ++ ) {`,
-    // Never at the point itself, nor at the lamp, which hangs in open water.
-    `    float t = float( i ) / ${glsl(steps + 1)};`,
+    // Never at the point itself, nor at the lamp, which hangs in open water:
+    // an offset moves a read half a step either way, and no further.
+    offset
+      ? `    float t = ( float( i ) - 0.5 + first ) / ${glsl(steps + 1)};`
+      : `    float t = float( i ) / ${glsl(steps + 1)};`,
     '    vec3 p = at + span * t;',
     '    float ground = textureLod( tSearchGround, p.xz / uSearchMap, 0.0 ).r;',
     // How far the line clears the ground: whole a soft edge over it, gone
@@ -523,6 +560,11 @@ const groundShadowGlsl = (name: string, steps: number): string =>
  * leaves behind own models and standing props; the coarse version takes fewer
  * reads for the cone pass. `echoesSearchlight` sums the beams on a face using
  * the same two shares, reading the map with the face's own id.
+ *
+ * The surfaces' walk takes `first`, where its first read falls, and a
+ * fragment program hands it `echoesSearchFirst( gl_FragCoord.xy )` (#1888).
+ * The chunk never names the pixel itself: it compiles into vertex programs
+ * too (beamMotes.ts), which have none, and the coarse walk keeps its reads.
  */
 export const SEARCHLIGHT_GLSL = [
   `#define ECHOES_SEARCHLIGHTS ${SPEC.MAX}`,
@@ -542,8 +584,13 @@ export const SEARCHLIGHT_GLSL = [
   `  float window = max( 0.0, 1.0 - d2 / ${glsl(SPEC.REACH_M * SPEC.REACH_M)} );`,
   `  return uSearchGlow[ i ].rgb * ( cone * window * window * ${glsl(SPEC.REF_M * SPEC.REF_M)} / ( d2 + ${glsl(SPEC.CORE_M * SPEC.CORE_M)} ) );`,
   '}',
-  groundShadowGlsl('echoesSearchGround', SPEC.SHADOW.STEPS),
-  groundShadowGlsl('echoesSearchGroundCoarse', SPEC.SHADOW.VOLUME_STEPS),
+  // Where in its step a pixel's first read falls, from its centre: the JS
+  // copy's `searchFirst`, which says why.
+  'float echoesSearchFirst( vec2 pixel ) {',
+  `  return fract( ${SEARCH_FIRST_NOISE[0]} * fract( dot( pixel, vec2( ${SEARCH_FIRST_NOISE[1]}, ${SEARCH_FIRST_NOISE[2]} ) ) ) );`,
+  '}',
+  groundShadowGlsl('echoesSearchGround', SPEC.SHADOW.STEPS, true),
+  groundShadowGlsl('echoesSearchGroundCoarse', SPEC.SHADOW.VOLUME_STEPS, false),
   // What an own model casts (#1928): one read of beam `i`'s tile at `uv` in
   // it. Open when nothing stands nearer the lamp than `reach`, or when what
   // does is the model the point is on. An id is a whole number a varying may
@@ -577,24 +624,24 @@ export const SEARCHLIGHT_GLSL = [
   '  vec3 p = echoesSearchCastAt( i, at );',
   `  return mix( ${glsl(CAST.SHARE)}, 1.0, echoesSearchCastTap( i, p.xy, p.z, ${glsl(NO_CASTER)} ) );`,
   '}',
-  'float echoesSearchShade( int i, vec3 at ) {',
-  `  return echoesSearchGround( at, uSearchAt[ i ].xyz ) * echoesSearchCast( i, at, ${glsl(NO_CASTER)} );`,
+  'float echoesSearchShade( int i, vec3 at, float first ) {',
+  `  return echoesSearchGround( at, uSearchAt[ i ].xyz, first ) * echoesSearchCast( i, at, ${glsl(NO_CASTER)} );`,
   '}',
   'float echoesSearchShadeCoarse( int i, vec3 at ) {',
   '  return echoesSearchGroundCoarse( at, uSearchAt[ i ].xyz ) * echoesSearchCastCoarse( i, at );',
   '}',
   // Every beam's light on a face at `at` looking along `normal`, both in the
   // world's frame. A face in no beam reads nothing past the cone's test.
-  'vec3 echoesSearchlight( vec3 at, vec3 normal, float self ) {',
+  // `self` is the face's model's id, `NO_CASTER` on none; `first` its pixel's.
+  'vec3 echoesSearchlight( vec3 at, vec3 normal, float self, float first ) {',
   '  vec3 sum = vec3( 0.0 );',
   '  for ( int i = 0; i < ECHOES_SEARCHLIGHTS; i ++ ) {',
   '    if ( i >= uSearchCount ) break;',
   '    vec3 toLamp;',
   '    vec3 beam = echoesSearchBeam( i, at, toLamp ) * max( 0.0, dot( normal, toLamp ) );',
   '    if ( beam.r + beam.g + beam.b <= 0.0 ) continue;',
-  '    sum += beam * echoesSearchGround( at, uSearchAt[ i ].xyz ) * echoesSearchCast( i, at, self );',
+  '    sum += beam * echoesSearchGround( at, uSearchAt[ i ].xyz, first ) * echoesSearchCast( i, at, self );',
   '  }',
   '  return sum;',
   '}',
-  'vec3 echoesSearchlight( vec3 at, vec3 normal ) { return echoesSearchlight( at, normal, 0.0 ); }',
 ].join('\n');

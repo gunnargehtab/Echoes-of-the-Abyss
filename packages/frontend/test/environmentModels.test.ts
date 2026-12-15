@@ -277,7 +277,7 @@ describe('standing props in an own hull’s beam (#1926)', () => {
             assert.equal(shader.uniforms.uSearchCount, SEARCHLIGHT_UNIFORMS.uSearchCount);
             assert.match(
               shader.fragmentShader,
-              /echoesSearchlight\( vPropBeamWorld, propFacing, vPropSelf \)/
+              /echoesSearchlight\( vPropBeamWorld, propFacing, vPropSelf, echoesSearchFirst\( gl_FragCoord\.xy \) \)/
             );
             assert.doesNotMatch(shader.fragmentShader, /uHullPools|uSpillAt/);
             if (spec.swayM > 0) {

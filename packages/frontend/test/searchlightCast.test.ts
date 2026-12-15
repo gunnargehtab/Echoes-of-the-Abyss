@@ -200,7 +200,7 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     const none = NO_CASTER.toFixed(6);
     assert.ok(
       SEARCHLIGHT_GLSL.includes(
-        `return echoesSearchGround( at, uSearchAt[ i ].xyz ) * echoesSearchCast( i, at, ${none} );`
+        `return echoesSearchGround( at, uSearchAt[ i ].xyz, first ) * echoesSearchCast( i, at, ${none} );`
       )
     );
     assert.ok(

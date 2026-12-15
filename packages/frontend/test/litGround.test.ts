@@ -345,7 +345,9 @@ describe('the lit ground’s material (#1801)', () => {
         .split('\n')
         .filter((line) => line.includes('irradiance'))
         .slice(1),
-      ['  irradiance += echoesSearchlight( world, normal );'],
+      [
+        '  irradiance += echoesSearchlight( world, normal, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );',
+      ],
       'the sum, and the beams, are what the albedo takes'
     );
   });

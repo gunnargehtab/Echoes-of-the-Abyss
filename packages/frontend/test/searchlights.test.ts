@@ -31,6 +31,8 @@ import {
   groundShade,
   hullLamps,
   NO_GROUND,
+  SEARCH_FIRST_NOISE,
+  searchFirst,
   SEARCHLIGHT_GLSL,
   SEARCHLIGHT_UNIFORMS,
   searchlightCount,
@@ -277,6 +279,101 @@ describe("an own hull's searchlight", () => {
     const skimming = { x: 0, y: -128, z: 0 };
     assert.equal(groundShade(level, { x: 200, y: -100, z: 0 }, skimming), 1);
     assert.ok(groundShade(level, { x: 60, y: -132, z: 0 }, skimming) > 0.9);
+    // Wherever in its step a pixel's first read falls (#1888), level ground
+    // still never shadows itself, nor does the skimming lamp's.
+    for (let k = 0; k < 16; k++) {
+      const first = k / 16;
+      for (const x of [60, 124, 250, 400]) {
+        assert.equal(groundShade(level, { x, y: -132, z: 0 }, lamp, first), 1, `${x} m, ${first}`);
+      }
+      assert.ok(groundShade(level, { x: 60, y: -132, z: 0 }, skimming, first) > 0.9, `${first}`);
+    }
+  });
+
+  it('draws a corner’s shadow edge as grain, not teeth (#1888)', () => {
+    // A mesa over the quarter x, z <= 0, 1,250 m tall, and a lamp 450 m over
+    // the floor beyond its corner: the pose of #1887's cast edge. The true
+    // edge is the ray from the lamp through the corner. A line to the lamp
+    // from ground just inside it crosses only a sliver of the mesa.
+    const mesa = (x: number, z: number) => (x <= 0 && z <= 0 ? 1250 : 0);
+    const lamp = { x: -400, y: 450, z: 300 };
+    const along = { x: 0.8, z: -0.6 };
+    const into = { x: -0.6, z: -0.8 };
+    const at = (s: number, d: number) => ({
+      x: along.x * s + into.x * d,
+      y: 0,
+      z: along.z * s + into.z * d,
+    });
+    const ranges = Array.from({ length: 39 }, (_, i) => 50 + 25 * i);
+    // Deep in it, dark; outside it, lit; whatever the offset.
+    for (const first of [0, 0.25, 0.5, 0.75, 0.999]) {
+      assert.equal(groundShade(mesa, at(200, 60), lamp, first), 0);
+      assert.equal(groundShade(mesa, at(200, -5), lamp, first), 1);
+    }
+    for (const d of [5, 10, 20, 40]) {
+      // Reads a thirteenth of the line apart step over the sliver in runs,
+      // so a line beside the edge is cut and then lit and then cut: teeth.
+      const fixed = ranges.map((s) => groundShade(mesa, at(s, d), lamp));
+      const flips = fixed.filter((v, i) => i > 0 && v !== fixed[i - 1]).length;
+      assert.ok(flips >= 4, `${d} m in, the fixed reads flip ${flips} times`);
+      // Each pixel's own offset catches the sliver by its share of a step,
+      // so the pixels round one average to a shade that only climbs as the
+      // sliver thins away from the corner, with no tooth in it.
+      const mean = ranges.map((s) => {
+        let sum = 0;
+        for (let k = 0; k < 256; k++) sum += groundShade(mesa, at(s, d), lamp, (k + 0.5) / 256);
+        return sum / 256;
+      });
+      for (let i = 1; i < mean.length; i++) {
+        assert.ok(mean[i]! >= mean[i - 1]! - 0.01, `${d} m in, a tooth at ${ranges[i]} m`);
+      }
+      assert.ok(mean.at(-1)! - mean[0]! > 0.05, `${d} m in, the edge does not fade`);
+    }
+  });
+
+  it('spreads the first reads of the pixels round any one across the step', () => {
+    // A pixel's offset is its own (interleaved gradient noise), so a frame
+    // shows grain where the reads used to step over a sliver together. Its
+    // neighbours spread across the whole step: no 3 × 3 block leaves a gap
+    // wider than 0.14 of it, where nine evenly spaced would leave 0.11.
+    for (let y = 0; y < 64; y++) {
+      for (let x = 0; x < 64; x++) {
+        const block: number[] = [];
+        for (let j = 0; j < 3; j++) {
+          for (let i = 0; i < 3; i++) block.push(searchFirst(x + i + 0.5, y + j + 0.5));
+        }
+        block.sort((a, b) => a - b);
+        assert.ok(block.every((v) => v >= 0 && v < 1));
+        let gap = block[0]! + 1 - block[8]!;
+        for (let i = 1; i < 9; i++) gap = Math.max(gap, block[i]! - block[i - 1]!);
+        assert.ok(gap < 0.14, `the block at ${x}, ${y} leaves a gap of ${gap.toFixed(3)}`);
+      }
+    }
+  });
+
+  it('offsets the surfaces’ reads by the pixel, and leaves the water’s as they were', () => {
+    // The shader's walk is the JS copy's: a read at its step's middle plus
+    // the offset, never at the point nor at the lamp.
+    const steps = SPEC.SHADOW.STEPS;
+    assert.ok(
+      SEARCHLIGHT_GLSL.includes(
+        `float t = ( float( i ) - 0.5 + first ) / ${(steps + 1).toFixed(6)};`
+      )
+    );
+    assert.ok(
+      SEARCHLIGHT_GLSL.includes('float echoesSearchGround( vec3 at, vec3 lamp, float first )')
+    );
+    // The noise is the JS copy's, constant for constant.
+    for (const n of SEARCH_FIRST_NOISE) assert.ok(SEARCHLIGHT_GLSL.includes(String(n)), `${n}`);
+    // A point in the water and a mote keep their four reads where they were:
+    // a vertex program has no pixel, and the cone sums sixteen of them.
+    const coarse = SPEC.SHADOW.VOLUME_STEPS;
+    assert.ok(SEARCHLIGHT_GLSL.includes('float echoesSearchGroundCoarse( vec3 at, vec3 lamp )'));
+    assert.ok(SEARCHLIGHT_GLSL.includes(`float t = float( i ) / ${(coarse + 1).toFixed(6)};`));
+    // And nothing in the chunk names the pixel: it compiles into vertex
+    // programs too (beamMotes.ts), which have none. Each surface hands its own.
+    assert.equal(SEARCHLIGHT_GLSL.includes('gl_FragCoord'), false);
+    assert.ok(LIT_GROUND_GLSL.includes('echoesSearchFirst( gl_FragCoord.xy )'));
   });
 
   it('lights the ground and the cladding through one chunk', () => {
@@ -297,7 +394,11 @@ describe("an own hull's searchlight", () => {
     // casts: the cladding asks its beam's tile with its own id, which the
     // other readers have none of (searchlightCast.test.ts).
     const direct = shader.fragmentShader.slice(shader.fragmentShader.indexOf('IncidentLight'));
-    assert.ok(direct.includes('echoesSearchGround( vHullWorld'));
+    assert.ok(direct.includes('echoesSearchGround( vHullWorld, uSearchAt[ i ].xyz, hullFirst )'));
+    // Its first read of the ground falls where its pixel puts it (#1888).
+    assert.ok(
+      shader.fragmentShader.includes('float hullFirst = echoesSearchFirst( gl_FragCoord.xy );')
+    );
     assert.equal(direct.includes('echoesSearchShade'), false);
   });
 });

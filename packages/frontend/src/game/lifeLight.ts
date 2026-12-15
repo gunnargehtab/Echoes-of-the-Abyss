@@ -86,13 +86,15 @@ const FRAGMENT_LIGHT = `
   // A sky of one radiance lights a face by pi times it.
   radiance += echoesLifeLight( lifeMirror, vLifeWorld ) * RECIPROCAL_PI;
   // The beams this body swims through, each as three lights a face directly.
+  // Its first read of the ground is its pixel's (searchlights.ts; #1888).
+  float lifeFirst = echoesSearchFirst( gl_FragCoord.xy );
   for ( int i = 0; i < ECHOES_SEARCHLIGHTS; i ++ ) {
     if ( i >= uSearchCount ) break;
     vec3 toLamp;
     vec3 beam = echoesSearchBeam( i, vLifeWorld, toLamp );
     if ( beam.r + beam.g + beam.b <= 0.0 ) continue;
     IncidentLight searchLight;
-    searchLight.color = beam * ( ${glsl(BEAM)} * echoesSearchShade( i, vLifeWorld ) );
+    searchLight.color = beam * ( ${glsl(BEAM)} * echoesSearchShade( i, vLifeWorld, lifeFirst ) );
     searchLight.direction = normalize( ( viewMatrix * vec4( toLamp, 0.0 ) ).xyz );
     searchLight.visible = true;
     RE_Direct( searchLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
