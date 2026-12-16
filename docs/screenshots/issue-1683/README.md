@@ -404,11 +404,19 @@ no target to grade against, and the owner let the round be graded again outside 
 
 ![L, the preview the owner picked beside the arch as built, twice size](L-target-built-x2.png)
 
-The ring is the preview's: one arc a side, the same lean, point and top. What the build adds
-is the fit the preview left undone and the call named, "round 9 re-fits them": in the preview
-the abutment steps, the ribs in the ring's stretches, the soffit's hangs and a drift stand
-where the plumb ring was. The steps' inner ends no longer lie inside the ring, `silt_7` has
-no top under it, and the script's checks on both fail.
+The ring is the preview's: one arc a side, the same lean, point and top, and five ribs a side
+in its two stretches, since the lean itself takes the east stretch's sixth. What the build
+adds is the fit the preview left undone, which the call on Look Calls named beside its
+frames: "Round 9 re-fits them, their wear and the drifts on them." In the preview the
+abutment steps and one drift stand where the plumb ring was, and the soffit's hangs keep the
+plumb ring's X on the leaning soffit, about 23 m lower. Four of the script's checks fail on
+it: the steps' inner ends no longer lie inside the ring, `silt_7` has no top under it,
+`hang_0` and `hang_2` end at 54.55 and 57.34 m, under §11's +60, and the outline falls
+toward the point at X ±140.
+
+The lit sheet's two labels are the session's figures for where the arcs cross, not where the
+facets meet: 151° for the plumb arch, which is 150.5°, and 134° for the preview, which is a
+slip for 135.7°. The facets meet at 144.2° and 130.7°, the figures the call's text carried.
 
 Each side is now one arc of 301 m radius struck from 113 m past the centreline and 39 m under
 the springing line. The facets meet at 130.7°, which H draws as about 150°, the first facet
@@ -416,7 +424,8 @@ stands 9.9° off plumb against §11's 10°, and the top is 298.95 m. To fit the 
 
 - kept each abutment step's outer end and moved its inner end in, by 10, 12 and 14 m from the
   lowest step up, so the treads are longer and the top one is the longest;
-- dropped one of the east ring's six ribs, leaving five a side;
+- kept five ribs a side in the ring's stretches: the east stretch's sixth went with the
+  lean, in the preview too, so it is not a call;
 - moved four of the soffit's hangs in with the ring, by 9 to 13 m, and two sift sources, by
   6 m and about 9 m;
 - cut the ring's foot level on the springing line;
