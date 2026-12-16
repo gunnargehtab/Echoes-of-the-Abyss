@@ -69,7 +69,7 @@
  * part for part. Round 9 leaned the arch's sides (§11, the decision of 16
  * December) and moved what stood against the ring in with it: the steps'
  * inner ends, the ribs in its two stretches, the four fittings on its
- * soffit and one silt fall. The figures here are the ones the script
+ * soffit and two silt falls. The figures here are the ones the script
  * measures after the build:
  * - Two piers, `pier_e_*` and `pier_w_*`, 100 m wide (X ±185 to ±285) and
  *   160 m deep at the plinth. Each is a plinth (y 0–12), three drums
@@ -875,10 +875,10 @@ for (const [tag, side] of [
 // Over each capital the pier's mass carries on as three steps that climb to
 // the ring and stop at +210, where the ring goes on alone: the drums'
 // language, a setback a course. Each step's outer corner lies on a rake of
-// about 41° from the capital's outer edge to the extrados, so the outline
-// rises from the pier's shoulder to the point without a level deck, and the
-// steps stay under the ring: at its top a step reaches 69.5, 52.6 and 41.3 m
-// outside the extrados. A step's south face stands 11, 16.5 and 22 m behind
+// about 41° rising from the capital's outer edge, so the outline climbs from
+// the pier's shoulder toward the ring without a level deck. The rake does
+// not reach the extrados at these heights: at its top a step stands 69.5,
+// 52.6 and 41.3 m outside it. A step's south face stands 11, 16.5 and 22 m behind
 // the ring's and its north face 10, 15.5 and 21 m inside it, so the ring's
 // two faces and a strip of its back stand proud of the abutment from the
 // capital up, and it reads as a ring where it passes through. A step's
@@ -1779,7 +1779,8 @@ drift(intact, [-185, -183], [-30, 50], -10, 3, 'west');
 // ledges fall from the east abutment's first step, from the west recess's
 // ledge and from the east recess's pocket, each at a lip silt lies behind.
 // The west one moved 6 m in with its ledge when the sides leaned, to where
-// the strip behind it is as deep as it was, about a metre.
+// the strip behind it is as deep as it was, about a metre, and the east
+// pocket's follows its pocket, 9 m in and 6 m down.
 [
   [226, TIERS[0].y[1], TIERS[0].z[1]],
   [230, RAIL_Y[1], 74],
