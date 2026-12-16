@@ -386,7 +386,8 @@ hoop.
 The call went to the owner with a preview: the same script with each side leaning 7.4° at its
 impost, on the lit table and at H and L. On 16 December they chose it, and left rounds 10 and
 11 until this round's frames. On seeing those the same day they held both rounds until the
-frames are taken on the named GPU.
+frames are taken on the named GPU. They were taken on 16 December
+([issue-1637/gpu](../issue-1637/gpu/README.md#the-runs-of-16-december)).
 
 ### The target: the preview the owner picked
 

@@ -1,7 +1,10 @@
 # Grey plate in 0.45 of the ink: software frames (#2158)
 
-SwiftShader drew every frame here in headless Chromium, at the default graphics quality
-save `high-base-branch.png`, at High, and at 1440 × 900. They guide a round and are not for acceptance: #1637 is owed the GPU frames.
+Every frame under `software/` and in the sheets here is SwiftShader's, in headless Chromium,
+at the default graphics quality save `high-base-branch.png`, at High, and at 1440 × 900. They
+guide a round and are not for acceptance. The GTX 1070's are in [`gpu/`](gpu), each navy at
+Low, and [`gpu-high/`](gpu-high), the Consortium and the Knights at High, taken on
+16 December 2026 at `394aa4ed`.
 The rule is in [asset-prompts-3d.md](../../../asset-prompts-3d.md), Block 2b,
 "Grey plate wears less of the ink".
 

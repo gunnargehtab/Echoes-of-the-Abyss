@@ -124,6 +124,44 @@ so their times are not readings. Same GPU and Edge. Only `readings.json` is kept
   first stations. Their GPU times do not show it: a later station's worst GPU frame reads at
   most 19.1 ms, a first station's 24.9 ms.
 
+## The runs of 16 December
+
+Every run owed since the held run, at `394aa4ed`: the same GPU, headed Edge, no console
+error. The arch's command names Chrome; Edge drew the earlier arch frames, so it drew these.
+
+**The stall is gone (#2169).** [`fleet6-last`](fleet6-last/readings.json) is the held fleet
+drive with every queued reading taken last.
+
+| Window, worst frame ms | Low | High |
+| --- | --- | --- |
+| The jump | 4.2 to 6.2 | 8.0 to 14.8 |
+| The screenshot | 3.5 to 7.4 | 8.5 to 12.5 |
+| The queued load going off, once, at the end | not taken | 47.4 |
+
+No window passes 50 ms. On 15 December four of Low's read 99.8 to 358.1 ms.
+
+**Gate 6 holds with the offset reads (#2166).** With six beams, High reads 4.05, 4.25, 2.97,
+3.16 and 4.55 ms queued at Home, Close, Low, Survey and Shadow. With four beams it reads
+3.71, 3.80, 2.93 and 3.08 at the first four ([readings](../../issue-1888/gpu/readings.json)),
+and 3.15 at the cast edge against 3.13 with the cast off. #2050 read 3.14 and 3.12 there, so
+the offset adds no measurable time.
+
+**The leaning arch (#2170).** [`arch-lean`](arch-lean) holds H, C, L and S, each read at
+tick 1,800. `node docs/screenshots/issue-1683/criteria.mjs
+docs/screenshots/issue-1637/gpu/arch-lean gpu-lean` prints §11's criteria: every one holds,
+as on round 9's software frames. C's two masks hold by 0.64.
+
+| For the owner's eye | Frames | What to judge |
+| --- | --- | --- |
+| #2151, #2157 and #2160: the Knights | [Before and after](../../issue-2158/alloy/gpu/knights/hulls-before-after-x2.png), [450 m](../../issue-2158/alloy/gpu/knights/hulls.png), [Close](../../issue-2158/alloy/gpu/knights/close.png), [clip](../../issue-2158/alloy/gpu/knights/clip-home-to-hulls.mp4) | Whether the hulls read as pale alloy. A Harvester works beside the Responsory, and its violet work light falls on that hull |
+| #2158 and #2160: every navy | [Consortium](../../issue-2158/grey/gpu/bathyarch-close.png), [Knights](../../issue-2158/grey/gpu/hadron-close.png), [Directorate](../../issue-2158/grey/gpu/directorate-close.png), [Commune](../../issue-2158/grey/gpu/pelagia-close.png), and [High](../../issue-2158/grey/gpu-high/bathyarch-close.png) | Grey plate in 0.45 of the ink, pale finishes at 1.5 times the register |
+| #1888, #2166 | [Edge](../../issue-1888/gpu/16-high-cast-edge.png), [before and after](../../issue-1888/gpu/edge-before-after-x2.png), [the face](../../issue-1888/gpu/face-before-after-x3.png), [swing](../../issue-1888/gpu/clip-cast-swing.mp4) | The grain at the edge and on the mesa's face, and whether it crawls |
+| #1683, #2170 | [H](arch-lean/gpu-lean-H-on-H-030s.png), [C](arch-lean/gpu-lean-C-on-C-030s.png), [L](arch-lean/gpu-lean-L-on-L-030s.png), [S](arch-lean/gpu-lean-S-on-S-030s.png), [before and after at H](arch-lean/H-tall-lean-x3.png) | Whether H reads as a point. Rounds 10 and 11 wait on this |
+
+#2157 and #2160 asked for eight captures of one tree between them. Four were taken:
+`issue-2158/grey/capture.mjs` takes `issue-2151/capture.mjs`'s cameras and two more, so its
+four navies answer for both, and one Knights capture serves both.
+
 ## The two-seat study and the cap
 
 [`two-seat.mjs`](../two-seat.mjs) seats two clients in `?seats=2` and reads seat A on the GPU

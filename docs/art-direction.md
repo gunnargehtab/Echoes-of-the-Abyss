@@ -2045,8 +2045,8 @@ Built, in the free-water study alone:
   on the outer ground as relief, as on the lit ground, and a point past the edge reads
   the strengths of the edge cell nearest it, as its fill does. Its dunes run on with the
   same current, and it fades with the pixel's size as the map's does. It is per-fragment
-  work on one more draw, and its timing run is owed at #1637's one run on the named GPU,
-  where the owner moved it on 2 December 2026. Its lit bake is 1,024 px a side at the
+  work on one more draw. Its timing run was #1637's of 3 December 2026 on the named GPU:
+  at most 3.99 ms queued ([issue-1637](screenshots/issue-1637/gpu/README.md)). Its lit bake is 1,024 px a side at the
   map's own 7.8125 m a pixel, 11.2 MB with its mips. Its veil starts from the edge's and
   drains to the veil's floor across the fall
   ([#1949](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1949);
@@ -2075,8 +2075,7 @@ Built, in the free-water study alone:
   from the rim, 11 east to 19 west, to the water's 7 and never stands under it, 1 to 3
   over `main` between. **Leaving the step**, one luma at Survey on ground nobody hears,
   was a third. The step adds one varying and one multiply a fragment on a draw that
-  already stood, and its timing run is owed at #1637's one run on the named GPU, where
-  the owner moved it on 2 December 2026, as they moved the silt's. The
+  already stood, and its timing run was the silt's, at #1637 on 3 December 2026. The
   skirt hangs from its far boundary. Nothing is asked of it by the
   simulation: no cell lies under it, and a click on it is clamped onto the map as before.
   Two readings of the chart out there were written. **The chart ends at the rim** is

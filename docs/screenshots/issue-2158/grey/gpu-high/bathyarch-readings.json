@@ -1,0 +1,105 @@
+{
+  "navy": "bathyarch",
+  "renderer": "timing",
+  "centre": {
+    "x": 1200,
+    "z": 1550
+  },
+  "own": [
+    {
+      "name": "Light Scout",
+      "sig": 6,
+      "restSig": 6,
+      "lamps": [
+        {
+          "hex": "#f2b233",
+          "exportIntensity": 3.5,
+          "restIntensity": 1.1262236334021603
+        }
+      ]
+    },
+    {
+      "name": "Caisson",
+      "sig": 64,
+      "restSig": 64,
+      "lamps": [
+        {
+          "hex": "#f2b233",
+          "exportIntensity": 1.325461358491563,
+          "restIntensity": 1.1262236334021603
+        },
+        {
+          "hex": "#f2b233",
+          "exportIntensity": 0.4561274725146121,
+          "restIntensity": 0.4561274725146121
+        },
+        {
+          "hex": "#f2b233",
+          "exportIntensity": 1,
+          "restIntensity": 1
+        }
+      ]
+    },
+    {
+      "name": "Caisson",
+      "sig": 64,
+      "restSig": 64,
+      "lamps": [
+        {
+          "hex": "#f2b233",
+          "exportIntensity": 1.325461358491563,
+          "restIntensity": 1.1262236334021603
+        },
+        {
+          "hex": "#f2b233",
+          "exportIntensity": 0.4561274725146121,
+          "restIntensity": 0.4561274725146121
+        },
+        {
+          "hex": "#f2b233",
+          "exportIntensity": 1,
+          "restIntensity": 1
+        }
+      ]
+    },
+    {
+      "name": "Harvester",
+      "sig": 40,
+      "restSig": 18,
+      "lamps": [
+        {
+          "hex": "#f2b233",
+          "exportIntensity": 3.5,
+          "restIntensity": 1.1262236334021603
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "hulls": {
+      "distance": 450,
+      "pitchDeg": 55,
+      "units": 4,
+      "modelBacked": 6
+    },
+    "close": {
+      "distance": 1800,
+      "pitchDeg": 55,
+      "units": 4,
+      "modelBacked": 6
+    },
+    "home": {
+      "distance": 6000,
+      "pitchDeg": 55,
+      "units": 4,
+      "modelBacked": 6
+    },
+    "survey": {
+      "distance": 18000,
+      "pitchDeg": 88,
+      "units": 4,
+      "modelBacked": 6
+    }
+  },
+  "errors": []
+}
