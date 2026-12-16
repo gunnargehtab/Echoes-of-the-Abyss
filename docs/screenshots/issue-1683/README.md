@@ -372,6 +372,95 @@ What the table does not settle:
 
 The escorts' pixels were not re-read in these rounds.
 
+## The leaning sides, round 9
+
+On 13 December the owner looked at the GPU frames of the tall arch at H, C, L and S, which
+\#2050 posted on #1637, did not accept them, and granted rounds 9 to 11 to refine the arch,
+naming no clause ([§11](../../sorrowgate-arch-study.md), "Decision of 16 December"). The
+frames show one cause.
+H looks down at 55°, so it draws the arch's south face at 0.57 of its height and the ring's lit
+back in full: the back is about 50 px deep at the crown and the pointed face about 9 px. The
+point's facets met at 144.2°, which that pose draws as about 159°, so the opening read as a
+hoop.
+
+The call went to the owner with a preview: the same script with each side leaning 7.4° at its
+impost, on the lit table and at H and L. On 16 December they chose it, and left rounds 10 and
+11 until this round's frames. The preview was never committed; its six frames are on Look
+Calls, in the settled log's entry for 16 December.
+
+Each side is now one arc of 301 m radius struck from 113 m past the centreline and 39 m under
+the springing line. The facets meet at 130.7°, which H draws as about 150°, the first facet
+stands 9.9° off plumb against §11's 10°, and the top is 298.95 m. To fit the ring, the author:
+
+- kept each abutment step's outer end and moved its inner end in, by 10, 12 and 14 m from the
+  lowest step up, so the treads are longer and the top one is the longest;
+- dropped one of the east ring's six ribs, leaving five a side;
+- moved four of the soffit's hangs in with the ring, by 9 to 13 m, and one sift source by 6 m;
+- cut the ring's foot level on the springing line;
+- let the west bottom step's break run to the ring's back, so it loses 5,913 m³ against 4,614;
+- moved one silt drift, `silt_7`, 13.8 m in. The eight fallen blocks did not move.
+
+The model is 2,630 triangles intact, from 2,642, and 732 ruined as before.
+
+![The arch at H, the tall arch beside the leaning sides, three times size](H-lean-before-after-x3.png)
+
+![The arch at L, the tall arch beside the leaning sides, twice size](L-lean-before-after-x2.png)
+
+![C, the tall arch beside the leaning sides](C-lean-before-after.png)
+
+![The model on the lit table, the tall arch beside the leaning sides, seven views](lean-inspect.png)
+
+The frames are SwiftShader's, so they guide and are not offered for acceptance. Both sets were
+taken on 16 December over this round's tree, whose renderer is `main`'s at `d3891d76`: `y-*`
+with the model of `8fb39906` checked out over it and `SPAN_Y=289.83`, and `z-*` with the
+leaning arch at `2a2f9f26` and `SPAN_Y=290.95`, which keeps the crown window 8 m under the
+top. One fresh session a station at T+00:30, no console error, and the dev servers restarted
+after every second session, since a third fails to join a match.
+`z-H-on-H-030s-windows.png` and `z-L-on-L-030s-windows.png` draw each window where it fell.
+The lit sheet is the tall arch's command with `--before 8fb39906`.
+
+`clip-lean-H-to-L.mp4` is the camera moving from H's pose down to L's
+([`clip.mjs`](clip.mjs), its marks in `clip-lean-H-to-L.json`). SwiftShader drew the 120 poses
+in 75 s, so the clip plays the recording at eight times its speed, the mission clock runs fast
+in it, and its last frame is held 1.5 s.
+
+No Low control exists to take, as before: with `?arch-study=1` off this round draws nothing.
+
+`node docs/screenshots/issue-1683/criteria.mjs docs/screenshots/issue-1683 y` and `… z` print:
+
+| §11 criterion | Tall arch, `y-*` | Leaning sides, `z-*` |
+| --- | --- | --- |
+| H, each pier window at least 5 over its floor window | +8.17 W, +9.32 E | +8.35, +8.66: holds |
+| H, the opening at least 5 under both piers | 8.91 under | 9.06 under: holds |
+| H, no arch pixel outside a pool over the escorts' brightest lamp pixel | 61.10 against 178.20 | 59.30 against 178.20: holds |
+| H, no arch window over the escorts' laminate mean | 28.80 against 34.59 | 28.14 against 34.46: holds |
+| H, each capital's south face over its floor window | 20.61 against 17.19 W, 22.13 against 17.13 E | 19.14 against 17.17, 20.34 against 17.16: holds |
+| H, the capital, drum 1 and drum 0 at least 2 px tall over the floor, ten columns | 21–63, 10–17 and 13–18 rows | 21–63, 12–16 and 13–18 rows: holds |
+| H, near-black at most 0.1 point over 98.9 % | 98.91 % | 98.91 %: holds |
+| C, `structure_rib` and `stone_dark` masks at least 5 apart | 5.43 | 5.63: holds by 0.63 |
+| C, near-black inside 95–97 % | 96.48 % | 96.45 %: holds |
+| L, crown face and Descent wall windows at least 5 apart | 8.25 | 8.17: holds |
+
+Calls are 54, 34, 52 and 54 at H, C, L and S in both sets, and each frame's triangles fall by
+the landmark's 12. Reading ticks run 1,800 to 1,836. `criteria.mjs` prints the masses' line
+since this round; earlier rounds read it by hand.
+
+What the table does not settle:
+
+- **Whether H now reads as a point is the owner's call, on a GPU.** The crop shows the facets
+  meeting where the hoop was. The lean changes the outline and not the pose, so H still sees
+  the ring's lit back in full.
+- **The capitals' south faces read about 1.5 lower at H**, 19.14 and 20.34 from 20.61 and
+  22.13, with the same floors. They clear their floors by 1.97 and 3.18.
+- **C's masks still hold thinly**, 5.63 apart from 5.43, for the reason the tall arch's
+  section gives.
+- **The laminate reads 34.5 here and 29.7 in round 8's session.** `main`'s renderer moved
+  between the two, and both of this round's sets are on one tree; the criterion holds by 5.8
+  and 6.3 in them.
+- **H's near-black sits on its limit's anchor**, 98.91 % in both sets.
+
+The escorts' pixels were not re-read in this round.
+
 ## Not taken here
 
 §11 asks for §9's whole set. These are left:
@@ -389,8 +478,8 @@ The escorts' pixels were not re-read in these rounds.
 - §9's motion clips on the tall arch: C's two clips at its pose of 3 December, H's from 10:38
   to 10:56, the reload after 10:40, and each with reduced motion.
   [#1674's clips](../issue-1674/README.md#clips) were filmed at `710ba338` on 30 October and
-  show the 150 m arch; `clip-tall-H-to-L.mp4` is the loop's one moving-camera clip, not one of
-  §9's.
+  show the 150 m arch; `clip-tall-H-to-L.mp4` and `clip-lean-H-to-L.mp4` are the loop's
+  moving-camera clips, not §9's.
 - C's pool and lamp readings at its new pose, and the pair with the study off there.
 
 ## Related
