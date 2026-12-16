@@ -23,8 +23,9 @@
  * station is read a second time behind it, as `queued`, and the load must
  * outlast the unqueued frame or the capture fails. The queued readings come
  * after every unqueued one: the GPU falls behind the page while the load is
- * drawn, and the backlog stalls frames after it goes off, which every station
- * after the first carried as its worst frame until #2168. A station's worst
+ * drawn, and the backlog stalls frames after it goes off, which most stations
+ * after the first carried as their worst frame until #2168 (161 of 177 in the
+ * committed GPU runs). A station's worst
  * frame includes the one that first draws its view. No pixel is read here: the
  * saturation table in docs/screenshots/issue-974/README.md was read from the
  * frames separately. Not a gate; the asserts stop a capture that could not be
@@ -159,6 +160,10 @@ export default async ({ page, shot }) => {
         loadMs: q.gpuQueue.avgMs,
         gpuDropped: q.gpuDropped,
         loadDropped: q.gpuQueue.dropped,
+        // A whole pass after the unqueued reading: a scene that changed between
+        // them shows here.
+        triangles: q.triangles,
+        drawCalls: q.drawCalls,
       };
       readings[i].queued = queued;
       assert.ok(

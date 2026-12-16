@@ -114,8 +114,10 @@ so their times are not readings. Same GPU and Edge. Only `readings.json` is kept
   #2150's date: #2099 halved High's CPU, so the page began to outrun the GPU there too.
 - **A window after the load goes off does not absorb the backlog.** Each queue-off window
   above held 240 timed frames, and 2 of Low's 4 later jumps and 2 of its 4 later screenshots
-  still stalled, 99.8 to 358.1 ms. So the drives take every queued reading after every
-  unqueued one (#2168), which replaced #2167's window.
+  still stalled, 99.8 to 358.1 ms. So `frames.mjs`, `capture.mjs` and `two-seat.mjs` take
+  every queued reading after every unqueued one (#2168), which replaced #2167's window. The
+  arch drives under issue-1683 and issue-1674 run against the mission clock and keep a
+  window after the load goes off.
 - **The capture drive's committed readings carry the drain too.** In the 59 GPU runs of
   `tools/render-stack/capture.mjs` under #1027, #1083, #1103, #1459, #1463 and #1800, 161 of
   177 stations after the first read a worst frame over 50 ms, up to 1,018 ms, against 1 of 59

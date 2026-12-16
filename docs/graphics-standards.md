@@ -747,15 +747,18 @@ unqueued bracket to have queued it, which `capture.mjs` and `halo-cost.mjs` asse
 single frame whose handover outlasts the load reads high, never low. The unqueued bracket
 is still reported beside it, and `stations.mjs` reads it alone. What it adds is the handover, CPU time in the
 browser's GPU process that no line here bounds.
-A drive takes its queued readings after every unqueued one. While the load is drawn the GPU
-falls behind the page, and the backlog stalls frames after the load goes off, up to 613 ms
-at Low on the named GPU, which the next unqueued reading would carry as its own
-([issue-1637](screenshots/issue-1637/gpu/README.md), #2168).
 `__perspectiveProbe` reports it as `avgGpuMs` and `worstGpuMs` in a development build,
 with `gpuTimer` saying why a reading is absent, and `pixelRatio` and `drawingBuffer`
 saying what was shaded ([#1001](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1001)).
 `__perspectiveGpuQueue(steps)` sets the load, and `gpuQueue` reports what it took.
 `__perspectiveGpuSplit(true)` times each pass in a query of its own as well, as `gpuParts`.
+While the load is drawn the GPU falls behind the page, and the backlog stalls frames after
+the load goes off: 372–613 ms at Low on the named GPU in #2167's held run, and up to
+1,018 ms in `capture.mjs`'s committed runs. The stall lands in frame and CPU time, not GPU
+time ([issue-1637](screenshots/issue-1637/gpu/README.md), #2168). So a drive that reads
+frame or CPU time takes its queued readings after every unqueued one, as `capture.mjs`,
+`two-seat.mjs` and the fleet drive do. `issue-1683/gpu.mjs` and `issue-1674/gpu.mjs` run
+against the mission clock instead, so each holds a window of its own after the load goes off.
 
 Gate 3's lamp core is allocated nothing: no pass, draw call, triangle or render-target byte.
 A baked occlusion map ([art-direction.md](art-direction.md#bevels-and-baked-occlusion--spec)) is allocated no pass, call or

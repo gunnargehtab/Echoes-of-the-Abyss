@@ -177,7 +177,15 @@ if (later.some(({ timed }) => timed)) {
       // The view's first frames land before the window opens.
       await a.waitForTimeout(400);
       const q = await settle(`${label}-queued`);
-      reading.queued = { gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs };
+      // Its scene's size too: the queued window opens a whole pass after the
+      // unqueued one, so a scene that changed between them shows here.
+      reading.queued = {
+        gpuMs: q.avgGpuMs,
+        worstGpuMs: q.worstGpuMs,
+        loadMs: q.gpuQueue.avgMs,
+        triangles: q.triangles,
+        calls: q.drawCalls,
+      };
       console.log(`${label}: queued ${reading.queued.gpuMs} ms`);
       write();
     }

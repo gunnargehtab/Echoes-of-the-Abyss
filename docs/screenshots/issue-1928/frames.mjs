@@ -358,7 +358,15 @@ export default async ({ page, shot, recordingStartedMs }) => {
       // when this reading followed the unqueued one at the same camera.
       await page.waitForTimeout(400);
       const q = await settle(`${label}-queued`);
-      reading.queued = { gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs };
+      // Its scene's size too: the queued window opens a whole pass after the
+      // unqueued one, so a scene that changed between them shows here.
+      reading.queued = {
+        gpuMs: q.avgGpuMs,
+        worstGpuMs: q.worstGpuMs,
+        loadMs: q.gpuQueue.avgMs,
+        triangles: q.triangles,
+        calls: q.drawCalls,
+      };
       // High's budget, read queued and unpaced on the named GPU (gate 6).
       reading.insideBudget =
         quality === 'high' && budgetMs !== null && unpaced
