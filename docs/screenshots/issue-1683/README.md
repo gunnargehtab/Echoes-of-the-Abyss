@@ -385,8 +385,27 @@ hoop.
 
 The call went to the owner with a preview: the same script with each side leaning 7.4° at its
 impost, on the lit table and at H and L. On 16 December they chose it, and left rounds 10 and
-11 until this round's frames. The preview was never committed; its six frames are on Look
-Calls, in the settled log's entry for 16 December.
+11 until this round's frames.
+
+### The target: the preview the owner picked
+
+"Lean the sides, as previewed" names a frame, so the preview is this round's target. It is
+the script at `8fb39906` with [`target-lean-preview.patch`](target-lean-preview.patch) and
+`ARCH_LEAN=7.4 ARCH_PREVIEW=1`, which leans the arc and turns the script's own failures into
+warnings; its GLB was never committed. `target-lean-H.png` and `target-lean-L.png` are the
+real client at H and L at T+00:30 with that GLB swapped in, SwiftShader, with their readings
+beside them, and `target-lean-table.png` is its lit sheet. Look Calls shows the same frames
+in its settled log for 16 December.
+
+![H, the preview the owner picked beside the arch as built, three times size](H-target-built-x3.png)
+
+![L, the preview the owner picked beside the arch as built, twice size](L-target-built-x2.png)
+
+The ring is the preview's: one arc a side, the same lean, point and top. What the build adds
+is the fit the preview left undone and the call named, "round 9 re-fits them": in the preview
+the abutment steps, the ribs in the ring's stretches, the soffit's hangs and a drift stand
+where the plumb ring was. The steps' inner ends no longer lie inside the ring, `silt_7` has
+no top under it, and the script's checks on both fail.
 
 Each side is now one arc of 301 m radius struck from 113 m past the centreline and 39 m under
 the springing line. The facets meet at 130.7°, which H draws as about 150°, the first facet
@@ -395,7 +414,8 @@ stands 9.9° off plumb against §11's 10°, and the top is 298.95 m. To fit the 
 - kept each abutment step's outer end and moved its inner end in, by 10, 12 and 14 m from the
   lowest step up, so the treads are longer and the top one is the longest;
 - dropped one of the east ring's six ribs, leaving five a side;
-- moved four of the soffit's hangs in with the ring, by 9 to 13 m, and one sift source by 6 m;
+- moved four of the soffit's hangs in with the ring, by 9 to 13 m, and two sift sources, by
+  6 m and about 9 m;
 - cut the ring's foot level on the springing line;
 - let the west bottom step's break run to the ring's back, so it loses 5,913 m³ against 4,614;
 - moved one silt drift, `silt_7`, 13.8 m in. The eight fallen blocks did not move.
@@ -417,7 +437,8 @@ leaning arch at `2a2f9f26` and `SPAN_Y=290.95`, which keeps the crown window 8 m
 top. One fresh session a station at T+00:30, no console error, and the dev servers restarted
 after every second session, since a third fails to join a match.
 `z-H-on-H-030s-windows.png` and `z-L-on-L-030s-windows.png` draw each window where it fell.
-The lit sheet is the tall arch's command with `--before 8fb39906`.
+`lean-inspect.png` is the tall arch's command with `--before HEAD`, taken with the tree at
+`8fb39906` and the shape not yet committed, so it is titled "HEAD → working tree".
 
 `clip-lean-H-to-L.mp4` is the camera moving from H's pose down to L's
 ([`clip.mjs`](clip.mjs), its marks in `clip-lean-H-to-L.json`). SwiftShader drew the 120 poses
@@ -450,8 +471,10 @@ What the table does not settle:
 - **Whether H now reads as a point is the owner's call, on a GPU.** The crop shows the facets
   meeting where the hoop was. The lean changes the outline and not the pose, so H still sees
   the ring's lit back in full.
-- **The capitals' south faces read about 1.5 lower at H**, 19.14 and 20.34 from 20.61 and
-  22.13, with the same floors. They clear their floors by 1.97 and 3.18.
+- **The capitals' south faces read 1.5 and 1.8 lower at H**, 19.14 and 20.34 from 20.61 and
+  22.13, with the same floors. They clear their floors by 1.97 and 3.18. The capitals did not
+  move, and the same model read up to 1.13 apart across two sessions: round 8's `x` set has
+  the tall arch's east face at 21.00, and `y` has it at 22.13.
 - **C's masks still hold thinly**, 5.63 apart from 5.43, for the reason the tall arch's
   section gives.
 - **The laminate reads 34.5 here and 29.7 in round 8's session.** `main`'s renderer moved

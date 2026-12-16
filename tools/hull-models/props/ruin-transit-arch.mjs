@@ -101,8 +101,8 @@
  *   +298.95, the top, 28.95 m over the soffit's. Nothing else reaches it,
  *   and the outline climbs to it from the piers' shoulders with no level
  *   deck. The ring's foot is cut level on the springing line, not along
- *   its leaning first radius, so it lies on the impost's top from X ±185
- *   to ±212.2. Until round 9 the centres lay on the springing line and a
+ *   its leaning first radius, so it lies on the impost's top to X ±191
+ *   and inside drum 0 from there to ±212.2. Until round 9 the centres lay on the springing line and a
  *   side left its impost plumb; the facets met at 144.2° then.
  * - The imposts, `impost_e` and `impost_w`: a course under each springing,
  *   y 22–30, its face on the opening's line at X ±185 — the plinth's, 2 m
