@@ -25,7 +25,7 @@
  * `stand` fit moves it: the landmark "stands at its anchor's yaw and at
  * scale 1. Its origin, not its box's base, stands at its anchor cell's
  * floor" (Block 4b). So y 0 is the anchor floor in both states, the
- * foundations go to y −30 and the top to +297.83, and the model is *not*
+ * foundations go to y −30 and the top to +298.95, and the model is *not*
  * lifted so its box sits on y 0 — seabed.mjs `stand` lifts only when asked
  * (`ground`), and the runtime's origin is the contract. Intake's page.html
  * centres the model on its box for the camera frame alone and holds the
@@ -66,8 +66,11 @@
  * owner's reference of 2 December). Round 7 of #1683 rebuilt everything
  * over the capitals' rail shelves and the soffit from the springing; under
  * +113 the piers, the transit line on them and the lamps are round 6's,
- * part for part. The figures here are the ones the script measures after
- * the build:
+ * part for part. Round 9 leaned the arch's sides (§11, the decision of 16
+ * December) and moved what stood against the ring in with it: the steps'
+ * inner ends, the ribs in its two stretches, the four fittings on its
+ * soffit and one silt fall. The figures here are the ones the script
+ * measures after the build:
  * - Two piers, `pier_e_*` and `pier_w_*`, 100 m wide (X ±185 to ±285) and
  *   160 m deep at the plinth. Each is a plinth (y 0–12), three drums
  *   (12–45, 45–80, 80–100) and a capital (100–110, Z ±75). A drum's north
@@ -85,48 +88,55 @@
  * - The arch, `arch_ring`: one loft over the point, a ring 27 m through
  *   and 107 m deep, Z −62 to +45, so every pier face stands 20 m and more
  *   south of its own. Two-centred: each side of the soffit is one arc of
- *   248.18 m, (185² + 240²) / 370, struck from the springing line 63.18 m
- *   past the centreline (X ∓63.18, y 30), so it leaves its impost plumb
- *   and the two cross at 150.5° at the point. It springs at +30 on X ±185
- *   and rises 240 m, every facet a climb, to the point at +270 on X 0. The
- *   loft is a polyline on the arcs, twelve facets a side at equal turns of
- *   6.27°, 25 corners: the first facet leaves the impost 3.14° from plumb,
- *   the two at the point meet at 144.2°, and no other corner turns more
- *   than 6.27°. The outer line is struck from the same centres at 275.18
- *   m, so it follows the inner one to a point of its own at +297.83, the
- *   top, 27.83 m over the soffit's. Nothing else reaches it, and the
- *   outline climbs to it from the piers' shoulders with no level deck.
+ *   300.97 m, (185² + 240²) / 2(185 cos 7.4° − 240 sin 7.4°), struck from
+ *   113.46 m past the centreline and 38.76 m under the springing line
+ *   (X ∓113.46, y −8.76), so it leaves its impost leaning 7.4° toward the
+ *   opening and the two cross at 135.7° at the point. It springs at +30 on
+ *   X ±185 and rises 240 m, every facet a climb, to the point at +270 on
+ *   X 0. The loft is a polyline on the arcs, twelve facets a side at equal
+ *   turns of 5.04°, 25 corners: the first facet leaves the impost 9.92°
+ *   from plumb, the two at the point meet at 130.7°, and no other corner
+ *   turns more than 5.04°. The outer line is struck from the same centres
+ *   at 327.97 m, so it follows the inner one to a point of its own at
+ *   +298.95, the top, 28.95 m over the soffit's. Nothing else reaches it,
+ *   and the outline climbs to it from the piers' shoulders with no level
+ *   deck. The ring's foot is cut level on the springing line, not along
+ *   its leaning first radius, so it lies on the impost's top from X ±185
+ *   to ±212.2. Until round 9 the centres lay on the springing line and a
+ *   side left its impost plumb; the facets met at 144.2° then.
  * - The imposts, `impost_e` and `impost_w`: a course under each springing,
  *   y 22–30, its face on the opening's line at X ±185 — the plinth's, 2 m
  *   proud of drum 0's — so the opening is 370.00 m clear at the springing
  *   and everywhere below. It runs 2 m past the ring's two faces (Z −64 to
  *   +47) and 4 m into drum 0. Over it the haunch stands against the pier's
  *   inner side: between the soffit and the drum's face the ring shows
- *   2.0 m at the springing, 8.8 m at drum 1's top and 15.4 m under the
+ *   2.0 m at the springing, 14.5 m at drum 1's top and 23.1 m under the
  *   capital, and past that face it is inside the drum.
  * - Where the ring meets a pier it is inside it. Each drum's north inner
  *   corner is cut back 10 m, so its inner face runs north only to Z −66,
  *   −64.5 and −63; the ring's north face is at −62 for that, 10 m south of
  *   the old span's, and enters every drum through its inner face, 1.00 m
- *   from the face's end at the least (drum 2's, north) and 25.0, 22.7 and
- *   17.0 m deep. The script throws if any of that plan leaves a core.
+ *   from the face's end at the least (drum 2's, north) and 25.2, 21.2 and
+ *   12.0 m deep. The script throws if any of that plan leaves a core.
  * - The cladding. The ring's inner 11 m keeps its facing on both sides at
  *   every height, so the opening's edge is one clean pointed line of
  *   dressed stone. The outer 16 m has fallen along two stretches, the face
  *   stepping back 12 m to Z 33 and open to the extrados: on the east from
- *   station 5 to 9, the haunch from +165 to +246 on the band's ledge (X
- *   158 to 80), and on the west from station 7 to 10, +210 to +260 (X −124
- *   to −56). Both stop 55 m and more short of the point, so the crown's
+ *   station 5 to 9, the haunch from +159 to +240 on the band's ledge (X
+ *   149 to 75), and on the west from station 7 to 10, +203 to +255 (X −116
+ *   to −53). Both stop 52 m and more short of the point, so the crown's
  *   face is whole, and the acceptance's L window, 8 m under the top on the
- *   centreline, is at (0, 289.83, 45) on it.
+ *   centreline, is at (0, 290.95, 45) on it.
  * - The abutments, `abut_e_N` and `abut_w_N`: over each capital three
- *   steps climb to the ring and stop at +210, 88 m under the top. As
+ *   steps climb to the ring and stop at +210, 89 m under the top. As
  *   built, before they wore: tops at 146, 180 and 210; outer ends at X
  *   ±245, ±207 and ±172, on a rake of about 41° from the capital's outer
- *   edge, 58.7, 39.9 and 27.6 m past the extrados at each top; south faces
- *   at Z 34, 28.5 and 23 and north at −52, −46.5 and −41, behind the
- *   ring's on both sides, so the ring's faces and a strip of its back
- *   stand proud from the capital up. The capital's top is a 41 m platform
+ *   edge, 69.5, 52.6 and 41.3 m past the extrados at each top; inner ends
+ *   at X ±170, ±150 and ±126, inside the ring at every height, 10, 12 and
+ *   14 m in from where they met the plumb ring; south faces at Z 34, 28.5
+ *   and 23 and north at −52, −46.5 and −41, behind the ring's on both
+ *   sides, so the ring's faces and a strip of its back stand proud from
+ *   the capital up. The capital's top is a 41 m platform
  *   in front of the first step and a 40 m shoulder outside it. The east
  *   abutment's first step has lost its cladding over the pier's recess,
  *   10 m deep, X 201.5 to 234.5, from the capital to a course at 140; the
@@ -138,26 +148,30 @@
  *   top corner sheared off, 22 m along the face, 18 down the arris and 32
  *   back, and broken again down the arris to +116, with the north top
  *   arris gone from X −222 inward, to 10 m back and 12 m down at X −190
- *   (4,614 m³ gone, 2.3 %); step 1, the top 10 m course gone from the
- *   south riser for 22 m, a rebate 10 m deep, and from its north end on a
- *   skew, 18.5 m of it at the outer face and 6.5 at X −185, the outer top
- *   arris chipped for 30 m and the standing corner knocked off (5,251 m³,
- *   4.6 %); step 2, the outer end fallen to a ragged stump through the
+ *   and on into the ring's back, which it now meets at X −175.5, 14.5 m
+ *   back and 17.4 down (5,913 m³ gone, 2.5 %, 1,299 of it since the inner
+ *   end moved in); step 1, the top 10 m course gone from the south riser
+ *   for 22 m, a rebate 10 m deep, and from its north end on a skew, 18.5 m
+ *   of it at the outer face and 6.5 at X −185, the outer top arris chipped
+ *   for 30 m and the standing corner knocked off (5,251 m³, 3.6 %); step
+ *   2, the outer end fallen to a ragged stump through the
  *   whole depth, its top now out to X −159.9 and its outer face broken at
- *   +196 at the south and +190 at the north (7,765 m³, 12.6 %). East:
+ *   +196 at the south and +190 at the north (7,765 m³, 8.8 %). East:
  *   step 0, 31 m of the south top arris spalled over the recess, from
  *   X 214 to the outer corner, 6 m down and 16 m back there, a long
  *   shallow break where the west's is a deep shear, and the outer north
  *   top corner sheared off, 17 by 12 by 22 m, and broken again down to
- *   +122 (1,503 m³, 0.8 %); step 1, the upper outer end gone on a rake
+ *   +122 (1,503 m³, 0.7 %); step 1, the upper outer end gone on a rake
  *   through the whole depth, the top now out to X 191.4 and the outer face
  *   broken on a rake that meets it at +160 at the south and +169 at the
  *   north, its north foot broken lower, to +152, and its south corner
- *   knocked off down to +155.3 (16,127 m³,
- *   14.1 %); step 2, the top outer arris sheared on a skew, 9 by 11 m at
- *   the south and 3 by 4 at the north (1,525 m³, 2.5 %).
- * - Its bearing: none. Of the 36,785 m³ the six steps have lost, 54.6 %
- *   lay south of each step's own middle (69, 49 and 43 % up the west
+ *   knocked off down to +155.3 (16,127 m³, 11.1 %); step 2, the top outer
+ *   arris sheared on a skew, 9 by 11 m at the south and 3 by 4 at the
+ *   north (1,525 m³, 1.7 %). A share is of the step's whole box, the part
+ *   inside the ring included, so each fell when the inner ends moved in;
+ *   every break but the west step 0's north arris is the solid it was.
+ * - Its bearing: none. Of the 38,085 m³ the six steps have lost, 52.7 %
+ *   lay south of each step's own middle (54, 49 and 43 % up the west
  *   shoulder, 33, 58 and 73 % up the east), and the two deep ends rake
  *   opposite ways, the west's deeper to the north and the east's to the
  *   south.
@@ -175,12 +189,14 @@
  *   the ring's 12, the abutment's 10 and the drums' 11, 10.5 and 10: no
  *   rib is proud of the face around it (the script checks every rib
  *   vertex against that face). On the east they stand on one 11 m grid,
- *   pier, abutment and ring alike: six in the ring's east stretch, X 97
- *   to 152, each from the clad band's ledge to the extrados, 22 m at the
- *   crown end and 31 m down the haunch, and the pier's six (X 207 to
- *   262), stepped columns of one segment a drum from y 20 to 100, the
+ *   pier, abutment and ring alike: five in the ring's east stretch, X 97
+ *   to 141, each from the clad band's ledge to the extrados, 24 m at the
+ *   crown end and 30 m down the haunch (six to X 152 until the sides
+ *   leaned and the stretch's foot came inside that line; `rib_5` is an
+ *   unused number, so no other rib was renamed), and the pier's six (X 207
+ *   to 262), stepped columns of one segment a drum from y 20 to 100, the
  *   three under the abutment's recess going on from the capital's top to
- *   140. On the west the ring's five, X −75 to −119, are on the same grid
+ *   140. On the west the ring's five, X −64 to −108, are on the same grid
  *   mirrored, and the pier's five (45–100) keep round 6's 10 m pitch, X
  *   −250 to −210, off that grid: they are held where they stood. Girts
  *   behind them at each recess's back, the ring's two following the arc.
@@ -203,10 +219,12 @@
  * - The hung fittings. Two hang from the shelves' overhang at Z 75.75,
  *   over the piers, to 62.0 and 61.8, as they did. Four hang from the
  *   soffit at the haunches, two a side, inside Z −62..45: pivots at X
- *   −170, −152, 163 and 146, 114.4, 153.1, 131.7 and 163.1 m up, on
- *   cables of 32, 60, 44 and 68 m, ending at 77.3, 89.9, 79.2 and 89.7.
+ *   −161, −140, 153 and 133, 114.1, 153.5, 131.1 and 163.5 m up, on
+ *   cables of 32, 60, 44 and 68 m, ending at 77.1, 90.3, 78.6 and 90.0.
  *   All six end over +60, each hangs 37 m or more below its pivot, and
- *   nothing hangs between X ±140.
+ *   nothing hangs between X ±130. The four moved in 9 to 13 m with the
+ *   soffit in round 9, each to where it is as high as it was, on the
+ *   cable it had.
  * - Silt (`silt_*`), 22 parts, each its own size, every one where a text
  *   gives silt. §11's "Drifts" row gives the shoulders' ledges five or six
  *   crested drifts and says silt otherwise "stays banked in recesses and
@@ -284,7 +302,7 @@
  *   crown face under 12 m or not whole on the centreline; a fallen stretch
  *   named at a station the ring does not have (0 to 11), or one within
  *   20 m of the centreline, which twelve facets cannot give (station 11's
- *   is 29.8 m out) and a finer loft could;
+ *   is 29.1 m out) and a finer loft could;
  * - an edge of the ring that two of its triangles do not share: the loft
  *   is closed, with no T-junction where a fallen stretch ends;
  * - a pier part, a part of the transit line, a lamp, a rail hang or the
@@ -519,18 +537,35 @@ function sift(parent, name, at) {
 // INTACT
 // ---------------------------------------------------------------------------
 // The arch is one ring (§11 "Tall pointed arch", the reference of 2
-// December): "each side one arc that leaves its pier vertically, the two
-// meeting in a point". Two-centred: each side is one arc struck from the
-// springing line, so it leaves its impost plumb, and the centres lie past
-// the centreline, so the arcs cross at the point instead of running into
-// each other. A half-span of 185 and a rise of 240 fix the radius,
-// (185² + 240²) / 370, and the centres, R − 185 across the centreline.
+// December): each side one arc, "the two meeting in a point". Two-centred,
+// and each centre lies past the centreline, so the arcs cross at the point
+// instead of running into each other.
+//
+// Each side leans at its impost (§11, the decision of 16 December). Struck
+// from the springing line a side left its impost plumb and its facets met
+// at 144.2° at the point, which the 55° camera, looking down on the ring's
+// back, drew as a hoop. §11 lets a side leave its impost within 10° of
+// vertical, so each arc's centre drops under the springing line and the
+// arc starts LEAN off plumb. 7.4° is the most the clause leaves room for,
+// to a tenth of a degree: the loft's first facet stands half a facet's
+// turn further off plumb than the arc does, 9.92° here against the 10° the
+// check below allows, and at 7.5° it reads 10.01°.
+//
+// A half-span s of 185, a rise h of 240 and the lean L fix the radius,
+// (s² + h²) / 2(s cos L − h sin L), and the centre: R cos L − s past the
+// centreline and R sin L under the springing line. At L = 0 that is the
+// plumb arch round 8 merged, (185² + 240²) / 370 on the springing line.
 const HALF_OPENING = 185;
 const SPRING_Y = 30;
 const APEX_Y = 270;
 const TOP_LIMIT = 300;
-const ARC_R = (HALF_OPENING ** 2 + (APEX_Y - SPRING_Y) ** 2) / (2 * HALF_OPENING);
-const ARC_C = ARC_R - HALF_OPENING;
+const LEAN_DEG = 7.4;
+const LEAN = (LEAN_DEG * Math.PI) / 180;
+const ARC_R =
+  (HALF_OPENING ** 2 + (APEX_Y - SPRING_Y) ** 2) /
+  (2 * (HALF_OPENING * Math.cos(LEAN) - (APEX_Y - SPRING_Y) * Math.sin(LEAN)));
+const ARC_C = ARC_R * Math.cos(LEAN) - HALF_OPENING;
+const ARC_CY = SPRING_Y - ARC_R * Math.sin(LEAN);
 // The ring is 27 m through, measured along a radius, and its outer line is
 // struck from the same two centres, so it follows the inner one to a point
 // of its own. Its inner 11 m keeps its cladding on both sides and at every
@@ -542,16 +577,29 @@ const BAND = 11;
 const R_BAND = ARC_R + BAND;
 const R_OUT = ARC_R + RING_T;
 // Twelve facets a side. A station is a turn of the arc about its centre,
-// equal steps from the springing; the last station is the centreline,
-// where each radius crosses at its own height.
+// equal steps from the springing, where the radius already stands LEAN
+// over level; the last station is the centreline, where each radius
+// crosses at its own height.
+//
+// The foot is not cut along that first radius. A leaning radius rises
+// outward, so a foot cut along it would touch the impost along the
+// opening's edge alone and stand off its top behind that, 26 cm at drum
+// 0's face. Station 0 is where each arc crosses the springing line
+// instead: the soffit's foot is where the turn puts it, on X ±185, and the
+// band's and the extrados's start 1.4 and 3.5 m lower on their own arcs,
+// inside drum 0. So the foot is level on the impost's top, as it was while
+// the centres lay on that line.
 const FACETS = 12;
 const APEX_T = Math.acos(ARC_C / ARC_R);
-const THETA = Array.from({ length: FACETS }, (_, k) => (k * APEX_T) / FACETS);
+const THETA = Array.from({ length: FACETS }, (_, k) => LEAN + (k * (APEX_T - LEAN)) / FACETS);
+const CENTRE_DROP = SPRING_Y - ARC_CY;
 /** Station `k` of the arc of radius `r` on `side` (+1 east): `[x, y]`. */
 const arcAt = (side, r, k) =>
   k >= FACETS
-    ? [0, SPRING_Y + Math.sqrt(r * r - ARC_C * ARC_C)]
-    : [side * (-ARC_C + r * Math.cos(THETA[k])), SPRING_Y + r * Math.sin(THETA[k])];
+    ? [0, ARC_CY + Math.sqrt(r * r - ARC_C * ARC_C)]
+    : k === 0
+      ? [side * (-ARC_C + Math.sqrt(r * r - CENTRE_DROP * CENTRE_DROP)), SPRING_Y]
+      : [side * (-ARC_C + r * Math.cos(THETA[k])), ARC_CY + r * Math.sin(THETA[k])];
 const arcLines = new Map();
 /** The east arc of radius `r` as the loft builds it: its stations, springing to centreline. */
 function arcLine(r) {
@@ -763,7 +811,7 @@ pier('w', -1, (i, d) => {
 //
 // Where the cladding has fallen, by station: on the east from 5 to 9, the
 // haunch over the abutment's steps, and on the west from 7 to 10, a
-// shorter stretch higher up. Both stop 55 m and more short of the point,
+// shorter stretch higher up. Both stop 52 m and more short of the point,
 // so the crown's face is whole on both sides of the centreline. A stretch
 // runs between two of a side's twelve stations, 0 to 11: the centreline
 // is the thirteenth and takes no recess, so a stretch named past 11 would
@@ -829,7 +877,7 @@ for (const [tag, side] of [
 // language, a setback a course. Each step's outer corner lies on a rake of
 // about 41° from the capital's outer edge to the extrados, so the outline
 // rises from the pier's shoulder to the point without a level deck, and the
-// steps stay under the ring: at its top a step reaches 58.7, 39.9 and 27.6 m
+// steps stay under the ring: at its top a step reaches 69.5, 52.6 and 41.3 m
 // outside the extrados. A step's south face stands 11, 16.5 and 22 m behind
 // the ring's and its north face 10, 15.5 and 21 m inside it, so the ring's
 // two faces and a strip of its back stand proud of the abutment from the
@@ -837,10 +885,20 @@ for (const [tag, side] of [
 // inner end is inside the ring at every height (the script checks it).
 // These are the steps as they were built; `WORN` below is what each has
 // lost since, and the report gives each top's reach as it stands.
+//
+// The leaning sides (16 December) stand the ring 8 to 14 m further in at
+// these heights, so a step that ended where the plumb ring was would stand
+// through the ring's back, a riser facing the point. Each inner end moved
+// in with the ring, from X 180, 162 and 140, and keeps its place in it: a
+// little past half way out from where the soffit passes its foot's height
+// to where the extrados passes its top's. The outer ends, the heights and
+// the Z are the plumb arch's, so the shoulders are the masses they were
+// and the ring leaves them further in: the reaches above were 58.7, 39.9
+// and 27.6 m.
 const TIERS = [
-  { y: [CAPITAL_TOP, 146], x: [180, 245], z: [-52, 34] },
-  { y: [146, 180], x: [162, 207], z: [-46.5, 28.5] },
-  { y: [180, 210], x: [140, 172], z: [-41, 23] },
+  { y: [CAPITAL_TOP, 146], x: [170, 245], z: [-52, 34] },
+  { y: [146, 180], x: [150, 207], z: [-46.5, 28.5] },
+  { y: [180, 210], x: [126, 172], z: [-41, 23] },
 ];
 // The east abutment's first step has lost its cladding over the pier's own
 // recess: 10 m deep, X 201.5 to 234.5, from the capital to a 6 m course
@@ -1044,7 +1102,7 @@ const WORN = {
         W1_NORTH
       ),
       course(
-        [-185, -162],
+        [-185, -T1.x[0]],
         [170, 180],
         T1.z,
         [
@@ -1308,15 +1366,21 @@ function bandGrid(tag) {
     (x) => x - RIB_W / 2 >= lo && x + RIB_W / 2 <= hi
   );
 }
-// East: six in the ring (X 97 to 152), then the pier's six (207 to 262),
-// the three under the abutment's recess carried on above the capital.
+// East: five in the ring (X 97 to 141), then the pier's six (207 to 262),
+// the three under the abutment's recess carried on above the capital. The
+// ring's rank was six until the sides leaned: the stretch's foot came in
+// from X 158 to 149 with station 5, inside the grid's line at 152, and that
+// rib went with it. `rib_5` is left unused, as the silt's numbers are, so
+// the pier's ribs and the west's keep their names.
 for (const x of bandGrid('e')) ribAt(x, bandRib(x));
+ribN = 6;
 for (const x of [207, 218, 229, 240, 251, 262])
   ribAt(x, [
     ...drumSegments(20),
     ...(x < TIER_FALLEN.x[1] ? [[CAPITAL_TOP, TIER_FALLEN.top, TIER_BACK]] : []),
   ]);
-// West: five in the ring (X −75 to −119), and the pier's five as they were.
+// West: five in the ring (X −64 to −108, one grid line in from where the
+// plumb arch had them), and the pier's five as they were.
 for (const x of bandGrid('w')) ribAt(-x, bandRib(-x));
 for (const x of [-250, -240, -230, -220, -210]) ribAt(x, drumSegments(45));
 const girtZ = (back) => [back, back + RIB_OFF];
@@ -1452,24 +1516,28 @@ solid(intact, 'wire_e', rib, tube(wireE, 0.3));
 // rail pivot is on the shelf's overhanging underside at Z 75.75, clear of
 // the capital's face at 75 and of every drum's face below it; those two
 // are as they were. The other four hung from the old soffit across the
-// opening. The tall arch's soffit is 197 to 260 m up over where they hung,
+// opening. The tall arch's soffit is 181 to 256 m up over where they hung,
 // so a fitting there would hang out of every frame that reads the court or
 // on a cable of 120 m and more down the middle of the opening. They hang
 // from the haunches instead, two a side, where the soffit is 114 to 163 m
 // up: each pivot on `yOn`, the loft's own soffit, inside the ring's Z, and
-// each fitting at least 3 m clear of the ring beside it (checked). Nothing
-// hangs between X ±140. Lowest points are measured and reported after the
-// build.
+// each fitting at least 3 m clear of the ring beside it (checked). With
+// the sides leaning the soffit is 20 to 23 m lower over where round 7 hung
+// them (X −170, −152, 163, 146), and on their cables two would end under
+// +60. Each pivot moved in with the soffit to the whole metre where it is
+// as high as it was, so every cable is the length it was and every fitting
+// ends within a metre of where it did. Nothing hangs between X ±130.
+// Lowest points are measured and reported after the build.
 const SINK = 0.4;
 const RAIL_HANG_Z = (CAPITAL_FACE + RAIL_Z[1]) / 2;
 const onSoffit = (x, z) => [x, yOn(ARC_R, x), z];
 const HANGS = [
   // [name, pivot, cable length, fitting]
-  ['hang_0', onSoffit(-170, 22), 32, 'frame'],
-  ['hang_1', onSoffit(-152, -18), 60, 'rail'],
-  ['hang_2', onSoffit(163, 30), 44, 'standard'],
+  ['hang_0', onSoffit(-161, 22), 32, 'frame'],
+  ['hang_1', onSoffit(-140, -18), 60, 'rail'],
+  ['hang_2', onSoffit(153, 30), 44, 'standard'],
   ['hang_3', [-230, RAIL_Y[0], RAIL_HANG_Z], 43, 'frame'],
-  ['hang_4', onSoffit(146, 2), 68, 'drum'],
+  ['hang_4', onSoffit(133, 2), 68, 'drum'],
   ['hang_5', [230, RAIL_Y[0], RAIL_HANG_Z], 45, 'rail'],
 ];
 const FITTINGS = {
@@ -1631,7 +1699,7 @@ drift(intact, [203, 233], [TIER_BACK, TIER_BACK + 7], CAPITAL_TOP, 1.5, 'north')
 siltN = 11;
 // In the ring's recesses, where a ledge is flat enough to hold it. The east
 // stretch's foot is a pocket: its end lies along a radius and rises
-// outward at 31°, the clad band's ledge rises inward from the same corner,
+// outward at 33°, the clad band's ledge rises inward from the same corner,
 // and silt fills the V between them, level, 4.5 m deep at the recess's
 // back and 1.5 at its lip.
 function pocket(parent, side, k, hBack, hFront) {
@@ -1665,8 +1733,8 @@ function pocket(parent, side, k, hBack, hFront) {
   );
 }
 pocket(intact, 1, FALLEN.e[0], 4.5, 1.5);
-// The west stretch's upper ledge, where the clad band's back lies 37° and
-// 30° from level: a strip banked against the recess's back, deepest at its
+// The west stretch's upper ledge, where the clad band's back lies 40° and
+// 35° from level: a strip banked against the recess's back, deepest at its
 // middle station.
 function ledgeSilt(parent, side, ks, hs) {
   solid(
@@ -1710,6 +1778,8 @@ drift(intact, [-185, -183], [-30, 50], -10, 3, 'west');
 // Five as they were, on the piers. The three that fell from the old top's
 // ledges fall from the east abutment's first step, from the west recess's
 // ledge and from the east recess's pocket, each at a lip silt lies behind.
+// The west one moved 6 m in with its ledge when the sides leaned, to where
+// the strip behind it is as deep as it was, about a metre.
 [
   [226, TIERS[0].y[1], TIERS[0].z[1]],
   [230, RAIL_Y[1], 74],
@@ -1717,7 +1787,7 @@ drift(intact, [-185, -183], [-30, 50], -10, 3, 'west');
   [205, 20, 70],
   [-186, 110, 77],
   [255, 12, 78.5],
-  [-92, yOn(R_BAND, -92), RING_S],
+  [-86, yOn(R_BAND, -86), RING_S],
   [arcAt(1, R_BAND, FALLEN.e[0])[0] + 2, arcAt(1, R_BAND, FALLEN.e[0])[1] + 2, RING_S],
 ].forEach((at, i) => sift(intact, `sift_${i}`, at));
 
@@ -2180,15 +2250,16 @@ if (apexTurn < 20 || haunchTurn > 10)
   );
 const apexAngle = 180 - apexTurn;
 // Each side is one arc: every corner of it stands at one radius from one
-// centre on the springing line, past the centreline.
+// centre, past the centreline and, since the sides lean, under the
+// springing line.
 const radii = [Infinity, -Infinity];
 intrados.forEach(([x, y], i) => {
   if (i === apexAt) return;
-  const r = Math.hypot(x + Math.sign(x) * ARC_C, y - springY);
+  const r = Math.hypot(x + Math.sign(x) * ARC_C, y - ARC_CY);
   radii[0] = Math.min(radii[0], r);
   radii[1] = Math.max(radii[1], r);
 });
-const apexR = Math.hypot(ARC_C, apex - springY);
+const apexR = Math.hypot(ARC_C, apex - ARC_CY);
 if (radii[1] - radii[0] > 1e-3 || Math.abs(apexR - radii[0]) > 1e-3)
   fail(`a side is not one arc: its corners stand ${radii[0]} to ${radii[1]} m from its centre`);
 const arcAngle = (2 * Math.acos(ARC_C / apexR) * 180) / Math.PI;
@@ -2290,7 +2361,7 @@ const steps = outline
 // its recess's floor: a ring vertex between the two faces and inside the
 // ring's section in elevation (the extrados carries a corner at Z 33 at
 // every station, on the outline, and is not one). With twelve facets the
-// nearest a stretch can end is station 11, 29.8 m out, so this bites only
+// nearest a stretch can end is station 11, 29.1 m out, so this bites only
 // on a finer loft; `ringStations` is what refuses a stretch named past it.
 const crownThick = top - apex;
 let ringFace = -Infinity;
@@ -2542,7 +2613,7 @@ for (const mesh of crested) seated(mesh, 0.3);
 // The wear is on no one bearing (§11: "wear that points one way states a
 // current"). Two readings, both off what was built. Of all the masonry
 // the six steps have lost, the share that lay south of each step's own
-// middle stays between 40 and 60 %: the build stands at 54.6, and the
+// middle stays between 40 and 60 %: the build stands at 52.7, and the
 // window was 35–65 until a review took most of the rebalance back out and
 // still passed at 64.5. And no more than five of the blocks
 // lean one way, north or south, east or west: a block's lean is its top's
@@ -2935,7 +3006,7 @@ if (process.argv.includes('--report')) {
   );
   console.log(
     `  profile: two arcs of ${radii[0].toFixed(2)} m, centres ${ARC_C.toFixed(2)} m across the centreline ` +
-      `on the springing line, crossing at ${arcAngle.toFixed(1)}°; ${intrados.length} corners, ` +
+      `and ${(springY - ARC_CY).toFixed(2)} m under the springing line, crossing at ${arcAngle.toFixed(1)}°; ${intrados.length} corners, ` +
       `${apexAt} facets a side; the facets leave the imposts ${leave.map((d) => d.toFixed(2)).join('° and ')}° from plumb, ` +
       `meet at ${apexAngle.toFixed(1)}° at the point and turn at most ${haunchTurn.toFixed(2)}° at any other corner`
   );
