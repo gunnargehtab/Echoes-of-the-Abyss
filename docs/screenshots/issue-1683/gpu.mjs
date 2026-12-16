@@ -44,8 +44,9 @@ const STATIONS = {
 };
 /**
  * The stations this session reads, `STATIONS=L` for one. On the named GPU a
- * queued window took about 30 s, so a station's nine took about 4.7 minutes,
- * and a session reading all four reached the 10:40 change before S. One
+ * queued window took about 30 s, so a station's nine took about 4.7 minutes
+ * (a tenth, after the load goes off, is unqueued), and a session reading all
+ * four reached the 10:40 change before S. One
  * session a station also reads each at the same mission time in every run.
  */
 const STATION_NAMES = (process.env.STATIONS ?? 'H,L,S,C').split(',');

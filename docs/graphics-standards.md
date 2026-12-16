@@ -757,8 +757,11 @@ the load goes off: 372–613 ms at Low on the named GPU in #2167's held run, and
 1,018 ms in `capture.mjs`'s committed runs. The stall lands in frame and CPU time, not GPU
 time ([issue-1637](screenshots/issue-1637/gpu/README.md), #2168). So a drive that reads
 frame or CPU time takes its queued readings after every unqueued one, as `capture.mjs`,
-`two-seat.mjs` and the fleet drive do. `issue-1683/gpu.mjs` and `issue-1674/gpu.mjs` run
-against the mission clock instead, so each holds a window of its own after the load goes off.
+`two-seat.mjs` and `issue-1928/frames.mjs` do. `issue-1683/gpu.mjs` and `issue-1674/gpu.mjs`
+run against the mission clock instead, so each holds a window of its own after the load goes
+off. `halo-cost.mjs`, `split-cost.mjs`, `issue-1083/fight.mjs` and `issue-1463/world.mjs`
+still read conn or frame time 0.4 to about 2 s after it, so their GPU time is the reading to
+trust (#2168).
 
 Gate 3's lamp core is allocated nothing: no pass, draw call, triangle or render-target byte.
 A baked occlusion map ([art-direction.md](art-direction.md#bevels-and-baked-occlusion--spec)) is allocated no pass, call or
