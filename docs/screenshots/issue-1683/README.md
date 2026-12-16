@@ -385,7 +385,8 @@ hoop.
 
 The call went to the owner with a preview: the same script with each side leaning 7.4° at its
 impost, on the lit table and at H and L. On 16 December they chose it, and left rounds 10 and
-11 until this round's frames.
+11 until this round's frames. On seeing those the same day they held both rounds until the
+frames are taken on the named GPU.
 
 ### The target: the preview the owner picked
 
@@ -395,7 +396,9 @@ the script at `8fb39906` with [`target-lean-preview.patch`](target-lean-preview.
 warnings; its GLB was never committed. `target-lean-H.png` and `target-lean-L.png` are the
 real client at H and L at T+00:30 with that GLB swapped in, SwiftShader, with their readings
 beside them, and `target-lean-table.png` is its lit sheet. Look Calls shows the same frames
-in its settled log for 16 December.
+in its settled log for 16 December. They were committed after the round's first critic found
+no target to grade against, and the owner let the round be graded again outside the count
+([§11](../../sorrowgate-arch-study.md), "The cap").
 
 ![H, the preview the owner picked beside the arch as built, three times size](H-target-built-x3.png)
 

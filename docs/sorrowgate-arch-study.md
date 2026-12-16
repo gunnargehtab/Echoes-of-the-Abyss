@@ -623,6 +623,13 @@ Both were picked on a software rasteriser's frames of an uncommitted preview, at
 on the lit table. "Tall pointed arch" below carries the lean, and acceptance stays the
 owner's, on the named GPU.
 
+Round 9 was built and its frames put to the owner the same day, with two more calls:
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| Rounds 10 and 11, after round 9's frames | Hold both until round 9's frames are taken on the named GPU: the software frames show the point, and what is left at H is the ring's plain lit back, which is the owner's to judge there before a round is spent on it; the alternatives were to open the ring's back in round 10, a cause the owner names, or no further round | **Hold both until the GPU frames** |
+| Round 9's regrade | Round 9's critic said evidence-missing, since the preview the owner picked from was not committed. Regrade against the committed target outside the count, as nothing in the look changes between the two gradings; the alternatives were to count the regrade as round 10, or not to regrade | **Regrade now, outside the count** |
+
 ### Permitted changes and their bounds
 
 Every change holds behind the study's flag, on the prologue's look (§7, "Isolation").
@@ -729,7 +736,10 @@ Round 6 was the pointed opening. Rounds 7 and 8 are the tall arch, and round 8 i
 the grant.
 
 On 13 December the owner granted rounds 9 to 11, again with no clause named (the decision of
-16 December). Round 9 is the leaning sides. Reaching round 11 is a stall as above.
+16 December). Round 9 is the leaning sides. Reaching round 11 is a stall as above. On 16
+December the owner let round 9 be graded a second time outside the count, its first critic
+having found no committed target, and held rounds 10 and 11 until round 9's frames are taken
+on the named GPU: neither is spent.
 
 ## Related
 
