@@ -601,6 +601,28 @@ recommendation in each.
 | "H, darkness": near-black reads 98.94 % against round 6's 98.80 % on the same renderer, 0.14 point where the criterion allows 0.1. The ring shows less lit top than the deck it replaced | Accept it as the tall arch's cost and re-anchor the criterion at 98.9 % (recommended); look for a change inside the bounds that shows more lit top; or leave it failing | **Accept it and re-anchor at 98.9 %** |
 | Silt on a ledge outside any recess or foundation: eight wedges, which "Drifts" does not give and Block 4b's "along the ledges" does. Five lie on the rail shelves and the plinths' ledges, older than the tall arch. Three lay on the capitals' tops, two of them in place of round 6's wedges there; round 8 took those three off, on the reading that "Drifts" binds the shoulders' ledges, and left the five | Keep the five and leave the three off, as built (recommended): the five are parts the bound freezes below +113 m, and one lies 12 m over the west pier window's point; hold all eight to "Drifts" and remove the five too; or keep all eight on Block 4b's phrase and put the three back | **Keep the five and leave the three off, as built** |
 
+### Decision of 16 December
+
+On 13 December the owner looked at the tall arch on the named GPU, H, C, L and S of
+[#2050](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2050)'s run, and granted
+three more rounds, 9 to 11, over accepting the look. The grant names no clause, so round 9's
+session read one cause off those frames and put it to the owner before building anything
+([issue-1683](screenshots/issue-1683/README.md), "The leaning sides, round 9"). At H the
+camera looks down on the ring's back. The lit back draws about 50 px deep at the crown and the
+pointed south face about 9, at 0.57 of its height. Each side left its impost plumb, so the
+facets met at 144.2° at the point, which H draws as about 159°: a hoop. "Tall pointed arch"
+has let a side leave its impost within 10° of vertical since 2 December, and the merged arch
+used none of it.
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| The point | Lean each side 7.4° at its impost, the most at which its first facet stays within 10° of plumb: the facets meet at 130.7°, with the springing, the point's height and the opening where they are; the alternatives were about 4°, near 137°, or plumb as merged. A leaning side turns where it leaves the impost course, and the reference of 2 December showed sides that leave vertically | **Lean the sides, as previewed** |
+| Rounds 10 and 11 | Decide after round 9's frames, one change a round; the alternatives were to open the ring's back in round 10, cladding fallen in one or two stretches so the ribs show from above, which amends "the ring and the opening's edge stay whole", or a cause the owner names | **After round 9's frames** |
+
+Both were picked on a software rasteriser's frames of an uncommitted preview, at H and L and
+on the lit table. "Tall pointed arch" below carries the lean, and acceptance stays the
+owner's, on the named GPU.
+
 ### Permitted changes and their bounds
 
 Every change holds behind the study's flag, on the prologue's look (§7, "Isolation").
@@ -615,7 +637,7 @@ Every change holds behind the study's flag, on the prologue's look (§7, "Isolat
 | Drum setbacks | On the piers' south faces only: drum 0 stays at Z +76, so the lamps on it do not move; drums 1 and 2 each step back 5–6 m from the one below, from 1.5 m, and the capital stands proud again at about Z +75. Each drum's core steps back with it, so the cladding stays 8–11 m thick, the fallen-cladding recesses keep their depth and the ribs follow the core. The east and west faces stay, so §6's 370 m opening holds |
 | Ribs | At most 8 m deep, from 3.5 m, inside a recess at most 12 m deep, from 7 m, whose back moves with the span face. A rib is never proud of the face around its recess: its depth and its stand-off together are at most that recess's depth |
 | Drifts | Five or six, from twelve, on ridged plans, on the shoulders' ledges since the tall arch took the deck they lay on (2 December); silt stays banked in recesses and at foundations |
-| Tall pointed arch | Replaces "Pointed opening" (the reference of 2 December). The intact state is rebuilt above the capitals' rail shelves, +113 m, and its soffit from the springing. The soffit springs from an impost on each pier's inner side, between +25 and +45 m; from the floor up to the springing the opening is at least 370 m clear; under y 0 the footings' steps and the silt on them stand 2 to 4 m inside that line, as they did before. Each side is one arc that leaves its impost within 10° of vertical and rises all the way, with no level run and no dip, to a point at X 0 between +265 and +285 m, 230 m or more over the springing, where the two sides meet at an angle and not a tangent. The top is at most +300 m and is not one level deck: the outline of the masonry that stands rises toward the point, a fallen block on a ledge not counted, so the silhouette is the arch's own. Below +113 m the piers' south faces do not move: plinths, drums, capitals, rail shelves and lamps, so §8 and the pier, capital and floor windows below hold. The plan, the foundations, the four materials, the 12,000 triangles a state and the ruined state do not move. The ruin's vocabulary carries up the new height: fallen cladding, the frame's ribs behind it, silt on its ledges. The abutments' steps are worn and partly broken (2 December): corners gone, edges chipped, a step's end fallen away, no two alike, at no regular spacing and on no one bearing, since wear that points one way states a current. What has fallen lies on the ledge below it or is gone; none lies in the opening or on a capital's south edge, and none hangs. The ring and the opening's edge stay whole. No lamp is added and no fitting beyond the six hung, each still ending at least +60 m up |
+| Tall pointed arch | Replaces "Pointed opening" (the reference of 2 December). The intact state is rebuilt above the capitals' rail shelves, +113 m, and its soffit from the springing. The soffit springs from an impost on each pier's inner side, between +25 and +45 m; from the floor up to the springing the opening is at least 370 m clear; under y 0 the footings' steps and the silt on them stand 2 to 4 m inside that line, as they did before. Each side is one arc that leaves its impost within 10° of vertical (since 16 December it leans 7.4°, its first facet 9.9° off plumb) and rises all the way, with no level run and no dip, to a point at X 0 between +265 and +285 m, 230 m or more over the springing, where the two sides meet at an angle and not a tangent. The top is at most +300 m and is not one level deck: the outline of the masonry that stands rises toward the point, a fallen block on a ledge not counted, so the silhouette is the arch's own. Below +113 m the piers' south faces do not move: plinths, drums, capitals, rail shelves and lamps, so §8 and the pier, capital and floor windows below hold. The plan, the foundations, the four materials, the 12,000 triangles a state and the ruined state do not move. The ruin's vocabulary carries up the new height: fallen cladding, the frame's ribs behind it, silt on its ledges. The abutments' steps are worn and partly broken (2 December): corners gone, edges chipped, a step's end fallen away, no two alike, at no regular spacing and on no one bearing, since wear that points one way states a current. What has fallen lies on the ledge below it or is gone; none lies in the opening or on a capital's south edge, and none hangs. The ring and the opening's edge stay whole. No lamp is added and no fitting beyond the six hung, each still ending at least +60 m up |
 
 The 29 October shape changes sit inside §6's plan and levels and
 [Block 4b](asset-prompts-3d.md#block-4b--public-landmarks-authored-no-faction-no-sig)'s
@@ -705,6 +727,9 @@ Round 4 closed that clause, and the fifth was not run. On 2 December the owner g
 three more rounds, with no clause named. Reaching the third of them is a stall as above.
 Round 6 was the pointed opening. Rounds 7 and 8 are the tall arch, and round 8 is the last of
 the grant.
+
+On 13 December the owner granted rounds 9 to 11, again with no clause named (the decision of
+16 December). Round 9 is the leaning sides. Reaching round 11 is a stall as above.
 
 ## Related
 
