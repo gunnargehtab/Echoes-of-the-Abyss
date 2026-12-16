@@ -181,6 +181,14 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
         await windowful();
         const q = await probe();
         await page.evaluate(() => window.__perspectiveGpuQueue(0));
+        // The backlog the load built stalls frames as it drains (#2168). The
+        // stations run against the mission clock, so no pass of their own takes
+        // the queued readings last. A window of its own takes the worst stall.
+        // What is left of it raises the next station's frame and conn times:
+        // the frame-interval assert grows stricter, and the stall shows in that
+        // station's worstFrameMs.
+        await page.evaluate((label) => window.__perspectiveStation(label), `${name}-queue-off`);
+        await windowful();
         queued = { steps, gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs, gpuDropped: q.gpuDropped, loadDropped: q.gpuQueue.dropped };
         assert.ok(queued.loadMs > p.avgGpuMs, `${name}: the load (${queued.loadMs} ms) ran out before the unqueued frame (${p.avgGpuMs} ms)`);
         // A load shorter than the interval between frames lets the GPU idle

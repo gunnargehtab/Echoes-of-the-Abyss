@@ -44,8 +44,9 @@ const STATIONS = {
 };
 /**
  * The stations this session reads, `STATIONS=L` for one. On the named GPU a
- * queued window took about 30 s, so a station's nine took about 4.7 minutes,
- * and a session reading all four reached the 10:40 change before S. One
+ * queued window took about 30 s, so a station's nine took about 4.7 minutes
+ * (a tenth, after the load goes off, is unqueued), and a session reading all
+ * four reached the 10:40 change before S. One
  * session a station also reads each at the same mission time in every run.
  */
 const STATION_NAMES = (process.env.STATIONS ?? 'H,L,S,C').split(',');
@@ -196,6 +197,13 @@ export default async ({ page, shot }) => {
     await switches(SWITCH.on);
     await page.evaluate(() => window.__perspectiveGpuQueue(0));
     await page.waitForTimeout(1000);
+    // The backlog the load built stalls frames as it drains (#2168). The
+    // stations run against the mission clock, so no pass of their own takes
+    // the queued readings last. A window of its own takes the worst stall;
+    // what follows it can only raise the next unqueued frame interval, which
+    // makes the load's assert stricter, never looser.
+    await page.evaluate((label) => window.__perspectiveStation(label), `${name}-queue-off`);
+    await windowful();
     const file = await shot(`${TAG}-${name}`);
     const by = Object.fromEntries(
       SETTINGS.map((s) => [s, mean(readings.filter((r) => r.setting === s).map((r) => r.gpuMs))])
