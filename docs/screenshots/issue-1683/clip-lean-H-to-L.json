@@ -1,0 +1,35 @@
+{
+  "from": {
+    "x": 2550,
+    "z": 2553,
+    "distance": 2600,
+    "pitchDeg": 55
+  },
+  "marks": {
+    "modelsMs": 20338.90000000014,
+    "tickAtModels": 864,
+    "moveStartMs": 23210.699999999953,
+    "moveStartWall": 1797383899761,
+    "tickAtMoveStart": 1008,
+    "moveEndMs": 98193.00000000023,
+    "moveEndWall": 1797383974743,
+    "tickAtMoveEnd": 5532,
+    "endMs": 101416.00000000023
+  },
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "landmarkTris": 2630,
+  "steps": 120,
+  "holdMs": 2000,
+  "to": {
+    "x": 2550,
+    "z": 2750,
+    "distance": 650,
+    "pitchDeg": 12
+  },
+  "stepsStartedAt": "2026-12-16T01:18:16.650Z",
+  "stepsEndedAt": "2026-12-16T01:19:37.969Z",
+  "moveStartedAt": "2026-12-16T01:18:19.761Z",
+  "moveEndedAt": "2026-12-16T01:19:34.743Z",
+  "moveSeconds": 74.98,
+  "heldFromSeconds": 81.08
+}
