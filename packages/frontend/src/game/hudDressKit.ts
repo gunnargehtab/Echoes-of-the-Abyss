@@ -156,6 +156,11 @@ export const PLATE_VI = {
 function plateKit(): DressKit {
   const dress = HUD_DRESS.plate;
   const ink = dress.ink;
+  /** A key's face over its panel: glass when lit, a dark well when not. */
+  const face = (state: KeyState): { color: number; alpha: number } => ({
+    color: state.active ? ink.ground : 0x000000,
+    alpha: (state.enabled ? 1 : 0.35) * (state.active ? 0.9 : 0.45),
+  });
   /**
    * Glass, one bevel with one halo, corner registration ticks, and the thin
    * cyan rule under a header band. The halo is drawn before the bevel so the
@@ -211,10 +216,7 @@ function plateKit(): DressKit {
       const alpha = state.enabled ? 1 : 0.35;
       // Neon is edges, never fills (docs/style-neon-noir.md): activeness lives
       // in the bevel's brightness; inactive bevels dim to 40 %.
-      g.roundRect(b.x, b.y, b.w, b.h, 6).fill({
-        color: state.active ? ink.ground : 0x000000,
-        alpha: alpha * (state.active ? 0.9 : 0.45),
-      });
+      g.roundRect(b.x, b.y, b.w, b.h, 6).fill(face(state));
       g.roundRect(b.x, b.y, b.w, b.h, 6).stroke({
         width: 1,
         color: ink.frame,
@@ -224,8 +226,7 @@ function plateKit(): DressKit {
     keyInk: (state) => (state.enabled ? ink.text : ink.textDim),
     // An armed key needs no ink of its own here: the card's bevel is already
     // what asks, and a lit key's bevel is at full strength.
-    keyFace: (state) =>
-      state.active ? ink.ground : laid(ink.ground, 0x000000, (state.enabled ? 1 : 0.35) * 0.45),
+    keyFace: (state) => laid(ink.ground, face(state).color, face(state).alpha),
     chip(g, b, on, hurt) {
       g.rect(b.x, b.y, b.w, b.h).fill({ color: ink.ground, alpha: on ? 0.85 : 0.4 });
       g.rect(b.x, b.y, b.w, b.h).stroke({
@@ -285,6 +286,11 @@ const BRASS = {
 function brassKit(): DressKit {
   const dress = HUD_DRESS.brass;
   const ink = dress.ink;
+  /** A key's face: bakelite, or pewter when dead. */
+  const face = (state: KeyState): number => (state.enabled ? ink.well : BRASS.offLow);
+  /** What lights a key from within: verdigris toggled, rose armed, nothing idle. */
+  const light = (state: KeyState): number | null =>
+    !state.active || !state.enabled ? null : state.armed ? ink.asks : BRASS.verdigris;
   /** A horizontal rail, five pixels of the ramp over an engraved line. */
   const rail = (g: Graphics, x: number, y: number, w: number): void => {
     fill(g, x, y, w, 1, BRASS.specCap);
@@ -374,8 +380,8 @@ function brassKit(): DressKit {
       // Black bakelite in a brass collar. Toggled, the collar goes to
       // verdigris and the face is lit from within; armed, both are rose;
       // greyed, it is pewter.
-      const lit = state.armed ? ink.asks : BRASS.verdigris;
-      const collar = !state.enabled ? ink.off : state.active ? lit : BRASS.brass;
+      const lit = light(state);
+      const collar = !state.enabled ? ink.off : (lit ?? BRASS.brass);
       const r = state.tab ? 4 : 7;
       g.roundRect(b.x, b.y, b.w, b.h, r).fill({ color: BRASS.engraving });
       g.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, r - 1).fill({ color: collar });
@@ -389,9 +395,9 @@ function brassKit(): DressKit {
         state.enabled ? 0.8 : 0.4
       );
       g.roundRect(b.x + 3, b.y + 3, b.w - 6, b.h - 6, Math.max(2, r - 3)).fill({
-        color: state.enabled ? ink.well : BRASS.offLow,
+        color: face(state),
       });
-      if (state.active && state.enabled) {
+      if (lit !== null) {
         g.roundRect(b.x + 3, b.y + 3, b.w - 6, b.h - 6, Math.max(2, r - 3)).fill({
           color: lit,
           alpha: BRASS.LIT_ALPHA,
@@ -404,12 +410,10 @@ function brassKit(): DressKit {
         : state.active && state.armed !== true
           ? BRASS.litLabel
           : ink.text,
-    keyFace: (state) =>
-      !state.enabled
-        ? BRASS.offLow
-        : state.active
-          ? laid(ink.well, state.armed ? ink.asks : BRASS.verdigris, BRASS.LIT_ALPHA)
-          : ink.well,
+    keyFace: (state) => {
+      const lit = light(state);
+      return lit === null ? face(state) : laid(face(state), lit, BRASS.LIT_ALPHA);
+    },
     chip(g, b, on, hurt) {
       fill(g, b.x, b.y, b.w, b.h, on ? ink.well : BRASS.glassDeep, on ? 0.95 : 0.6);
       outline(g, b, 0, BRASS.engraving);
@@ -472,6 +476,11 @@ const REEF_KEY = { FACE: 0.78, FACE_OFF: 0.4 } as const;
 function reefKit(): DressKit {
   const dress = HUD_DRESS.reef;
   const ink = dress.ink;
+  /** A key's membrane over its shell. */
+  const face = (state: KeyState): { color: number; alpha: number } => ({
+    color: ink.well,
+    alpha: state.enabled ? REEF_KEY.FACE : REEF_KEY.FACE_OFF,
+  });
   /**
    * A band's free edge, lobed: points along a row of half-ellipses bulging
    * toward the water, so the shell is one polygon and its alpha never stacks.
@@ -559,10 +568,7 @@ function reefKit(): DressKit {
     },
     key(g, b, state) {
       const r = state.tab ? 8 : Math.min(b.h / 2, 18);
-      g.roundRect(b.x, b.y, b.w, b.h, r).fill({
-        color: ink.well,
-        alpha: state.enabled ? REEF_KEY.FACE : REEF_KEY.FACE_OFF,
-      });
+      g.roundRect(b.x, b.y, b.w, b.h, r).fill(face(state));
       if (state.active && state.enabled) {
         // A toggled key is information, so it is the one thing here that
         // glows: in what tells, or in what asks while it waits on a click.
@@ -587,8 +593,7 @@ function reefKit(): DressKit {
     },
     keyInk: (state) =>
       !state.enabled ? ink.off : !state.active ? ink.text : state.armed ? ink.asks : ink.tells,
-    keyFace: (state) =>
-      laid(ink.ground, ink.well, state.enabled ? REEF_KEY.FACE : REEF_KEY.FACE_OFF),
+    keyFace: (state) => laid(ink.ground, face(state).color, face(state).alpha),
     chip(g, b, on, hurt) {
       const r = Math.min(b.h / 2, 14);
       g.roundRect(b.x, b.y, b.w, b.h, r).fill({ color: ink.well, alpha: on ? 0.85 : 0.45 });
@@ -844,6 +849,11 @@ const ATLAS = {
 function atlasKit(): DressKit {
   const dress = HUD_DRESS.atlas;
   const ink = dress.ink;
+  /** A key's card over its sheet: lit when on, mostly filed away when greyed. */
+  const face = (state: KeyState): { color: number; alpha: number } => ({
+    color: state.active ? ATLAS.cardLit : ATLAS.card,
+    alpha: state.enabled ? 1 : ATLAS.CARD_OFF,
+  });
   /** A brass pin holding a sheet's corner. */
   const pin = (g: Graphics, x: number, y: number): void => {
     g.circle(x, y, 2.6).fill({ color: ink.frameLo });
@@ -902,10 +912,7 @@ function atlasKit(): DressKit {
         b.x + inset,
         b.y + b.h - inset,
       ];
-      (ear > 0 ? g.poly(cut(0)) : g.rect(b.x, b.y, b.w, b.h)).fill({
-        color: state.active ? ATLAS.cardLit : ATLAS.card,
-        alpha: state.enabled ? 1 : ATLAS.CARD_OFF,
-      });
+      (ear > 0 ? g.poly(cut(0)) : g.rect(b.x, b.y, b.w, b.h)).fill(face(state));
       // What a lit card is ruled in: the paper's tells ink, or what asks
       // while the order waits on a click.
       const lit = state.armed ? ink.asks : ink.tells;
@@ -932,12 +939,7 @@ function atlasKit(): DressKit {
     // A filed card keeps its label in the label ink: the unlit-lamp blue was
     // 3.36:1 on the faded card.
     keyInk: (state) => (state.enabled ? ink.text : ink.textDim),
-    keyFace: (state) =>
-      laid(
-        ink.ground,
-        state.active ? ATLAS.cardLit : ATLAS.card,
-        state.enabled ? 1 : ATLAS.CARD_OFF
-      ),
+    keyFace: (state) => laid(ink.ground, face(state).color, face(state).alpha),
     chip(g, b, on, hurt) {
       fill(g, b.x, b.y, b.w, b.h, on ? ATLAS.card : ink.well, on ? 1 : 0.7);
       outline(g, b, 0, hurt ?? ink.frame, on ? 0.7 : 0.25);

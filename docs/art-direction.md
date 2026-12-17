@@ -3674,9 +3674,9 @@ of every chrome colour in the frontend.
 ### Style
 
 - Transparent glass panels in the port and the lobby. In a match a panel is made of its
-  navy's material, and how far each is seen through is that dress's: brass glass 92 %,
-  nacre 84 %, gunmetal 95 %, paper 97 % ([style-neon-noir.md](style-neon-noir.md),
-  "Navy dress").
+  navy's material, and how opaque each is belongs to that dress: brass glass 92 %, nacre
+  84 %, gunmetal 95 %, paper 97 % ([style-neon-noir.md](style-neon-noir.md), "Navy
+  dress").
 - Soft blue holographic overlays
 - Pressure gauge motifs
 - Sonar-inspired minimap
@@ -3704,9 +3704,9 @@ A navy's faces are its dress's ([ui-ux.md](ui-ux.md) §12.5). This list was the 
 before the four material directions were drawn, and the directions' own pairings replaced
 it in December 2026 (#2178). Two answers kept the brief and two did not:
 
-- Bathyarch: Federo, an engraver's Art Deco face, for *angular industrial*. The Brass
-  Bathysphere is an instrument maker's console, and its brass plates are engraved.
-- Pelagia: Fraunces, a soft serif, for *soft rounded*. Soft stayed; the serif is the
+- Bathyarch: Federo, an engraver's Art Deco face, replaces *angular industrial*. The
+  Brass Bathysphere is an instrument maker's console, and its brass plates are engraved.
+- Pelagia: Fraunces, a soft serif, replaces *soft rounded*. Soft stayed; the serif is the
   Living Reef's.
 - Hadron: IM Fell English SC, the *sharp serif* asked for.
 - Abyssal: Big Shoulders Stencil, the *blocky military* face asked for.

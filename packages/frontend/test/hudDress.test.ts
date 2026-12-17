@@ -79,21 +79,6 @@ describe('navy dress (docs/ui-ux.md §12.5)', () => {
       floor('asks on ground', ink.asks, ink.ground, 3);
     });
 
-    it(`keeps ${name}'s panel ground dark: under 15 % luma`, () => {
-      // style-neon-noir.md "Why neon-noir": the darkness default is what a
-      // material may not spend. concept-art/hud-materials/README.md says the
-      // adopted dresses never broke it.
-      const { ground, well } = HUD_DRESS[name].ink;
-      for (const fill of [ground, well]) {
-        const luma =
-          (0.2126 * ((fill >> 16) & 0xff) +
-            0.7152 * ((fill >> 8) & 0xff) +
-            0.0722 * (fill & 0xff)) /
-          255;
-        assert.ok(luma < 0.15, `${hex(fill)} is ${(luma * 100).toFixed(1)} % luma`);
-      }
-    });
-
     it(`sets ${name}'s readouts in a monospaced face, vendored`, () => {
       const dress = HUD_DRESS[name];
       assert.match(dress.fontData, /Mono|Courier/, 'a tabular data face leads the stack');

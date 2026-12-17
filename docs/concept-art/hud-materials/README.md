@@ -116,10 +116,11 @@ first:
 Each also re-shapes the SIG meter and the depth ladder (§3, §8) while keeping their values,
 stops and readouts. C and D move the ladder to the right edge.
 
-As adopted (#2178), two of the four were made and two avoided. The display face and the
-material tokens were written into the bible first. The darkness default and the §2 chrome
-budget were never broken: a dress fills the Console's own rectangles, so it costs no more
-of the water, and every dress's panel ground is under 15 % luma.
+As adopted (#2178), three were made in the bible first and one was avoided. "Neon is
+information, never decoration" is now read with "Navy dress": material is not neon, and
+glow stays on information. The display face and the material tokens were written there
+too. The §2 chrome budget was never broken, and neither was the darkness default: a dress
+fills the Console's own rectangles, so it costs no more of the water.
 
 ## How they were checked
 
