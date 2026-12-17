@@ -5,12 +5,12 @@ Frames for a look step of the High graphics quality
 [#1836's](../issue-1836/README.md) cast edge and at [the target frame's](../issue-1799/README.md)
 cameras, in the free-water crater with the HUD on.
 
-**A software rasteriser drew every frame here**: SwiftShader, in headless Chromium, in the
-cloud container that built the step. They guide a round and are not offered for
-acceptance.
+**A software rasteriser drew every frame under `software/`**: SwiftShader, in headless
+Chromium, in the cloud container that built the step. They guide a round and are not
+offered for acceptance. The GTX 1070's are under [On the GPU](#on-the-gpu).
 
-**This step adds per-fragment work, and its GPU frames and timing run are owed at
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s one run.**
+**This step adds per-fragment work.** Its timing run is taken: gate 6 holds, at 3.15 ms
+queued at the cast edge, where `main` read 3.14 before it.
 Every fragment of ground, cladding, a standing prop or life now works out its offset, a
 dot product, a multiply and two `fract`s, lit or not, and each of its walk's 12 reads
 takes two more operations to find its place. No read, pass, call or triangle is added. The commands
@@ -230,6 +230,31 @@ ffmpeg -framerate 20 -i <dir>/f%04d.png -vf crop=1280:720:300:160 -c:v libx264 -
 The offset is fixed to the screen, so as the camera turns the edge moves through a still
 pattern, and its grain can crawl along the edge. Whether it does at a frame rate is the
 GPU clip's to show: this rasteriser draws a step in seconds.
+
+## On the GPU
+
+Taken on 16 December 2026 at `394aa4ed` with the two commands under
+[Who captures](#who-captures), on the GTX 1070 in headed Edge at 1920 × 1080. The before
+frames are #2050's, in [issue-1637/gpu/cast](../issue-1637/gpu/cast).
+
+![The cast edge on the GPU, doubled and brightened three times, before above and after below](gpu/edge-before-after-x2.png)
+
+- **The teeth are gone.** The edge is a straight line with a fringe of grain that widens to
+  the right, as on software.
+- **The mesa's face beside the lamp is grain too**
+  ([before and after](gpu/face-before-after-x3.png)), where `main` had one
+  clean edge. `offsets.py` reads 28.8 of 255 taken at the nearest offset and 10.0 at the
+  farthest, against 26.6 and 8.9 on software.
+- **The grain is a regular dot screen, fixed to the display.** In
+  [the swing](gpu/clip-cast-swing.mp4) the edge slides through it. Whether that reads as
+  crawling is the owner's call.
+
+| Camera, High at rest | Home | Close | Low | Survey | Rim's foot | Cast edge | Cast off |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Queued ms | 3.71 | 3.80 | 2.93 | 3.08 | 3.15 | 3.15 | 3.13 |
+
+The sway was on, as the commands leave it, so the snow moved between the pair's two frames
+and a whole-frame difference here is not the shadow's alone.
 
 ## Who captures
 

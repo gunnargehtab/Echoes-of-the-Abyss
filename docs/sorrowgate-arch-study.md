@@ -15,7 +15,8 @@ owner loosened the ruined skirt's ceiling from 5 m to 15 m (§6). The study has 
 built behind its flag (#1669). On 29 October the owner approved its normal-view refinement
 target and a new round cap (§11). On 30 October, with its first round measured, the owner
 restated the court bounce's bound in display terms, and after its second round set the
-bounce's gain and amended two of the opening's criteria (§11).
+bounce's gain and amended two of the opening's criteria (§11). On 17 December, on the named
+GPU's frames, the owner accepted the arch as round 9 leaned it, with no further round (§11).
 
 On 26 October the owner selected **monumental civic infrastructure: heavy masonry,
 exposed structural ribs and damaged transit fittings**, with four priorities: layered
@@ -630,6 +631,18 @@ Round 9 was built and its frames put to the owner the same day, with two more ca
 | Rounds 10 and 11, after round 9's frames | Hold both until round 9's frames are taken on the named GPU: the software frames show the point, and what is left at H is the ring's plain lit back, which is the owner's to judge there before a round is spent on it; the alternatives were to open the ring's back in round 10, a cause the owner names, or no further round | **Hold both until the GPU frames** |
 | Round 9's regrade | Round 9's critic said evidence-missing, since the preview the owner picked from was not committed. Regrade against the committed target outside the count, as nothing in the look changes between the two gradings; the alternatives were to count the regrade as round 10, or not to regrade | **Regrade now, outside the count** |
 
+Round 9's frames were taken on the named GPU on 16 December
+([issue-1637/gpu](screenshots/issue-1637/gpu/README.md#the-runs-of-16-december)), and every
+criterion a window or mask answers held. The owner put the last call on them on 17 December:
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| The lean, and rounds 10 and 11 | Keep the lean, and open the ring's back in round 10, since at H the plain lit back is still most of what the arch shows; the alternatives were a cause the owner names, sending the lean back, or accepting the look as it stands with no further round | **Accept the look as it stands; no further round** |
+
+The leaning arch is the accepted look of the opening, behind the study's flag. What #1683
+still owes is §9's set on it
+([issue-1683](screenshots/issue-1683/README.md#not-taken-here), "Not taken here").
+
 ### Permitted changes and their bounds
 
 Every change holds behind the study's flag, on the prologue's look (§7, "Isolation").
@@ -739,7 +752,8 @@ On 13 December the owner granted rounds 9 to 11, again with no clause named (the
 16 December). Round 9 is the leaning sides. Reaching round 11 is a stall as above. On 16
 December the owner let round 9 be graded a second time outside the count, its first critic
 having found no committed target, and held rounds 10 and 11 until round 9's frames are taken
-on the named GPU: neither is spent.
+on the named GPU: neither is spent. On 17 December, on those frames, the owner accepted the
+look and took no further round, so the grant ends at round 9 with two rounds unspent.
 
 ## Related
 
