@@ -158,6 +158,11 @@ as on round 9's software frames. C's two masks hold by 0.64.
 | #1888, #2166 | [Edge](../../issue-1888/gpu/16-high-cast-edge.png), [before and after](../../issue-1888/gpu/edge-before-after-x2.png), [the face](../../issue-1888/gpu/face-before-after-x3.png), [swing](../../issue-1888/gpu/clip-cast-swing.mp4) | The grain at the edge and on the mesa's face, and whether it crawls |
 | #1683, #2170 | [H](arch-lean/gpu-lean-H-on-H-030s.png), [C](arch-lean/gpu-lean-C-on-C-030s.png), [L](arch-lean/gpu-lean-L-on-L-030s.png), [S](arch-lean/gpu-lean-S-on-S-030s.png), [before and after at H](arch-lean/H-tall-lean-x3.png) | Whether H reads as a point. Rounds 10 and 11 wait on this |
 
+**Called on 17 December.** On Look Calls the owner accepted all four: the Knights as pale
+alloy, the recolour in every navy at both qualities, the cast edge as grain, and the leaning
+arch as it stands, with no further round. Moving their numbers to SPEC is
+[#2154](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2154)'s.
+
 Pull requests #2157 and #2160 asked for eight captures of one tree. Four were taken:
 `issue-2158/grey/capture.mjs` takes `issue-2151/capture.mjs`'s cameras and two more, so its
 four navies answer for both, and one Knights capture serves both.

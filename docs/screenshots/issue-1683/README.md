@@ -387,7 +387,9 @@ The call went to the owner with a preview: the same script with each side leanin
 impost, on the lit table and at H and L. On 16 December they chose it, and left rounds 10 and
 11 until this round's frames. On seeing those the same day they held both rounds until the
 frames are taken on the named GPU. They were taken on 16 December
-([issue-1637/gpu](../issue-1637/gpu/README.md#the-runs-of-16-december)).
+([issue-1637/gpu](../issue-1637/gpu/README.md#the-runs-of-16-december)). On 17 December
+the owner accepted the look on them, as it stands, and took no further round
+([§11](../../sorrowgate-arch-study.md), "Decision of 16 December").
 
 ### The target: the preview the owner picked
 
@@ -499,7 +501,7 @@ The escorts' pixels were not re-read in this round.
 
 ## Not taken here
 
-§11 asks for §9's whole set. These are left:
+§11 asks for §9's whole set on the accepted arch. These are left:
 
 - An escort's pixels unchanged with the study on. At C's matched tick 1800 (`r-C-*` at
   `8b774ba3`) the escorts' laminate mean reads 31.12 on and 31.10 off, but pixels differ
