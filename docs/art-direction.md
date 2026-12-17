@@ -771,8 +771,9 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   the rule holds by a test in the cladding's program
   ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)).
 - **Where the mast lamp stands was taken twice, and then retired.** The highest lamp the
-  model draws is where the beam starts now, and on 15 models of the 38 that is not its
-  back ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)). What follows
+  model draws is where the beam starts now, and on 15 models of the 38 that is under
+  half way up from the model's middle
+  ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)). What follows
   is the record of the two takes. The first frames measured its height
   as 0.9 of the hull's beam. A Commune Cruiser's beam is its fins' span, then 72 drawn metres
   at the Close camera, and its lamp hung 65 m over its keel line, in open water. The
@@ -860,8 +861,8 @@ cone, its shadow and its share of the frame's six are as they were.
 - **Which lamp is written, a model at a time.**
   [asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at) names the lit
   part each beam of each model starts at, and the owner asked for that list first. The
-  bow beam takes the foremost lamp the model draws, the mast beam the highest of the
-  rest, and each flood one on its flank; an engine's vent, a stack's throat and an
+  bow beam takes the foremost lamp the model draws, save two rows the list names, the
+  mast beam the highest of the rest, and each flood one on its flank; an engine's vent, a stack's throat and an
   antenna's tip are no lamp. The other reading was **the lit part nearest each old point**,
   which needs no list. Nothing lit stood near those points, so nearest cannot tell a
   lamp from an engine vent or a drive's glow, and a rebuilt model would move a beam with
@@ -877,9 +878,8 @@ cone, its shadow and its share of the frame's six are as they were.
   from the model's middle to its top: the Directorate's and the Knights' hulls draw
   their light low. [lit-parts.md](screenshots/issue-2177/lit-parts.md) lists every lit
   part of every model beside its row, and counts both. The other reading holds the mast
-  lamp **over the hull's middle and on its back, or none**, where the accepted step hung
-  it, and takes the mast beam from those 15 at least. This call is the owner's, on Look
-  Calls.
+  lamp to **at least half way from the model's middle to its top, or none**, and takes
+  the mast beam from those 15. This call is the owner's, on Look Calls.
 - **A beam with no lamp is not thrown.** A class's count is the most its hulls throw.
   Five beams have no lamp, on four classes, all the Knights': the Light Scout's and the
   Harvester's bow beams, the Abyssal Submersible's mast beam and the Clarion's two

@@ -116,16 +116,27 @@ git checkout -- packages/backend/src/sim/maps/freeWaterSlice.ts
 each beam starts at, and counts where the rows stand on their hulls.
 [lit-parts.mjs](lit-parts.mjs) writes it from the committed models.
 
+Two sheets photograph the models the open calls are about on
+`tools/hull-renders/inspect.mjs`' lit table, which is not the game:
+[three low mast lamps](table/mast-low.png), the Directorate's Corvette and Thurible and
+the Knights' Responsory, and [the four Knights models with a beam and no lamp for
+it](table/no-lamp.png), the Light Scout and the Harvester over the Abyssal Submersible
+and the Clarion. Each is `node tools/hull-renders/inspect.mjs <slug> --view
+lamps:345:42:0.8`, or `lamps:35:30:0.8` for the Responsory and `lamps:35:35:0.8` for the
+four, cropped to its view and joined.
+
 ## What the frames do not show
 
 - **The Knights' five beams with no lamp**, on four classes. Their Light Scout and
   Harvester throw no bow beam, their Abyssal Submersible no mast beam and their Clarion
   neither flood. The study fields the Commune, so no frame here shows one. The call is
   on Look Calls.
-- **A mast lamp low on its hull.** The mast beam starts at the highest lamp a model
-  draws, and on 15 of the 38 that is under half way up from its middle. The Commune
-  Cruiser's is its mast's tip, so no frame here shows a low one either. That call is on
-  Look Calls too.
+- **Most mast lamps low on their hulls.** The mast beam starts at the highest lamp a
+  model draws, and on 15 of the 38 that is under half way up from its middle. One is in
+  a frame: at [Home](software/rest/01-high-home.png) and
+  [Close](software/rest/02-high-close.png) the Commune Corvette's mast beam leaves
+  `hullline_port_1`, 0.30 of the way up. The Directorate's seven and the Knights'
+  seven are in none. That call is on Look Calls too.
 - **A sister ship in a beam.** A thrower is left out of its own beam's shadow map by its
   id; `searchlightCast.test.ts` holds that, and no frame stages it.
 

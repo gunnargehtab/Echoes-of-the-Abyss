@@ -234,7 +234,7 @@ export function searchlightsOf(
     const pitch = Math.min(steepest!, Math.max(shallowest!, Math.atan2(fall, throwM)));
     return beam(source, lamp, at, ax, az, -pitch, share);
   };
-  // From the lamp its model draws nearest the stem, at the ground ahead.
+  // From the bow lamp `HULL_LAMP_PARTS` names, at the ground ahead.
   const bow = (hull: SearchlightHull, seat: At): Searchlight =>
     atGround(
       hull,
