@@ -1,0 +1,676 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "unpaced": true,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "readings": [
+    {
+      "name": "home",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 43,
+      "triangles": 595168,
+      "camera": [
+        709,
+        1710,
+        1200,
+        -34,
+        15,
+        300
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-stand": 56,
+          "env-kelp-cluster": 16,
+          "env-rim-crab": 32,
+          "env-shoal-fry": 144,
+          "env-outer-fish": 16,
+          "env-deep-fish": 26,
+          "env-rim-ray": 1
+        },
+        "glints": 0,
+        "jellyLights": 0
+      },
+      "vents": {
+        "plumes": 0,
+        "worldLights": 0
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 1.63,
+      "queued": {
+        "gpuMs": 1.57,
+        "worstGpuMs": 3.69,
+        "loadMs": 3.77
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "close",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 43,
+      "triangles": 595168,
+      "camera": [
+        542,
+        1958,
+        420,
+        -60,
+        2,
+        300
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-stand": 56,
+          "env-kelp-cluster": 16,
+          "env-rim-crab": 32,
+          "env-shoal-fry": 144,
+          "env-outer-fish": 16,
+          "env-deep-fish": 26,
+          "env-rim-ray": 1
+        },
+        "glints": 0,
+        "jellyLights": 0
+      },
+      "vents": {
+        "plumes": 0,
+        "worldLights": 0
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 1.64,
+      "queued": {
+        "gpuMs": 1.56,
+        "worstGpuMs": 2.6,
+        "loadMs": 3.78
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "low",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "split-copy",
+        "split"
+      ],
+      "calls": 26,
+      "triangles": 587001,
+      "camera": [
+        2000,
+        2000,
+        1600,
+        0,
+        12,
+        850
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-stand": 56,
+          "env-kelp-cluster": 16,
+          "env-rim-crab": 32,
+          "env-shoal-fry": 144,
+          "env-outer-fish": 16,
+          "env-deep-fish": 26,
+          "env-rim-ray": 1
+        },
+        "glints": 0,
+        "jellyLights": 0
+      },
+      "vents": {
+        "plumes": 0,
+        "worldLights": 0
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 1.22,
+      "queued": {
+        "gpuMs": 1.25,
+        "worstGpuMs": 1.96,
+        "loadMs": 3.72
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "survey",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 44,
+      "triangles": 596454,
+      "camera": [
+        2000,
+        2000,
+        10000,
+        0,
+        88,
+        null
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-stand": 56,
+          "env-kelp-cluster": 16,
+          "env-rim-crab": 32,
+          "env-shoal-fry": 144,
+          "env-outer-fish": 16,
+          "env-deep-fish": 26,
+          "env-rim-ray": 1
+        },
+        "glints": 0,
+        "jellyLights": 0
+      },
+      "vents": {
+        "plumes": 0,
+        "worldLights": 0
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 1.27,
+      "queued": {
+        "gpuMs": 1.22,
+        "worstGpuMs": 2.48,
+        "loadMs": 3.84
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "garden",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "split-copy",
+        "split"
+      ],
+      "calls": 31,
+      "triangles": 591669,
+      "camera": [
+        1875,
+        1125,
+        250,
+        90,
+        12,
+        275
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-stand": 56,
+          "env-kelp-cluster": 16,
+          "env-rim-crab": 32,
+          "env-shoal-fry": 144,
+          "env-outer-fish": 16,
+          "env-deep-fish": 26,
+          "env-rim-ray": 1
+        },
+        "glints": 0,
+        "jellyLights": 0
+      },
+      "vents": {
+        "plumes": 0,
+        "worldLights": 0
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 1.31,
+      "queued": {
+        "gpuMs": 1.24,
+        "worstGpuMs": 2.56,
+        "loadMs": 3.76
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "home",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 72,
+      "triangles": 859421,
+      "camera": [
+        709,
+        1710,
+        1200,
+        -34,
+        15,
+        300
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-cluster": 16,
+          "env-kelp-stand": 56,
+          "env-shoal-fry": 624,
+          "env-rim-crab": 32,
+          "env-deep-fish": 26,
+          "env-outer-fish": 184,
+          "env-rim-ray": 1,
+          "env-rim-manta": 1,
+          "env-vent-basalt": 3,
+          "env-vent-chimney": 2,
+          "env-comb-jelly": 6,
+          "env-drift-jelly": 125
+        },
+        "glints": 624,
+        "jellyLights": 41375
+      },
+      "vents": {
+        "plumes": 2,
+        "worldLights": 72
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 2796203,
+        "outerGround": {
+          "triangles": 15904,
+          "bytes": 11184811
+        },
+        "worldLights": 72,
+        "searchlights": 4,
+        "castBytes": 12582912,
+        "beamMotes": 144000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 4.28,
+      "queued": {
+        "gpuMs": 3.58,
+        "worstGpuMs": 4.81,
+        "loadMs": 3.93
+      },
+      "insideBudget": true
+    },
+    {
+      "name": "close",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 72,
+      "triangles": 859421,
+      "camera": [
+        542,
+        1958,
+        420,
+        -60,
+        2,
+        300
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-cluster": 16,
+          "env-kelp-stand": 56,
+          "env-shoal-fry": 624,
+          "env-rim-crab": 32,
+          "env-deep-fish": 26,
+          "env-outer-fish": 184,
+          "env-rim-ray": 1,
+          "env-rim-manta": 1,
+          "env-vent-basalt": 3,
+          "env-vent-chimney": 2,
+          "env-comb-jelly": 6,
+          "env-drift-jelly": 125
+        },
+        "glints": 624,
+        "jellyLights": 41375
+      },
+      "vents": {
+        "plumes": 2,
+        "worldLights": 72
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 2796203,
+        "outerGround": {
+          "triangles": 15904,
+          "bytes": 11184811
+        },
+        "worldLights": 72,
+        "searchlights": 4,
+        "castBytes": 12582912,
+        "beamMotes": 144000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 4.05,
+      "queued": {
+        "gpuMs": 3.69,
+        "worstGpuMs": 4.5,
+        "loadMs": 3.94
+      },
+      "insideBudget": true
+    },
+    {
+      "name": "low",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "split-copy",
+        "split"
+      ],
+      "calls": 54,
+      "triangles": 850606,
+      "camera": [
+        2000,
+        2000,
+        1600,
+        0,
+        12,
+        850
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-cluster": 16,
+          "env-kelp-stand": 56,
+          "env-shoal-fry": 624,
+          "env-rim-crab": 32,
+          "env-deep-fish": 26,
+          "env-outer-fish": 184,
+          "env-rim-ray": 1,
+          "env-rim-manta": 1,
+          "env-vent-basalt": 3,
+          "env-vent-chimney": 2,
+          "env-comb-jelly": 6,
+          "env-drift-jelly": 125
+        },
+        "glints": 624,
+        "jellyLights": 41375
+      },
+      "vents": {
+        "plumes": 2,
+        "worldLights": 72
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 2796203,
+        "outerGround": {
+          "triangles": 15904,
+          "bytes": 11184811
+        },
+        "worldLights": 72,
+        "searchlights": 4,
+        "castBytes": 12582912,
+        "beamMotes": 144000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 3.09,
+      "queued": {
+        "gpuMs": 2.8,
+        "worstGpuMs": 3.58,
+        "loadMs": 3.94
+      },
+      "insideBudget": true
+    },
+    {
+      "name": "survey",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 74,
+      "triangles": 860983,
+      "camera": [
+        2000,
+        2000,
+        10000,
+        0,
+        88,
+        null
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-cluster": 16,
+          "env-kelp-stand": 56,
+          "env-shoal-fry": 624,
+          "env-rim-crab": 32,
+          "env-deep-fish": 26,
+          "env-outer-fish": 184,
+          "env-rim-ray": 1,
+          "env-rim-manta": 1,
+          "env-vent-basalt": 3,
+          "env-vent-chimney": 2,
+          "env-comb-jelly": 6,
+          "env-drift-jelly": 125
+        },
+        "glints": 624,
+        "jellyLights": 41375
+      },
+      "vents": {
+        "plumes": 2,
+        "worldLights": 72
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 2796203,
+        "outerGround": {
+          "triangles": 15904,
+          "bytes": 11184811
+        },
+        "worldLights": 72,
+        "searchlights": 4,
+        "castBytes": 12582912,
+        "beamMotes": 144000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 3.51,
+      "queued": {
+        "gpuMs": 2.93,
+        "worstGpuMs": 3.68,
+        "loadMs": 3.96
+      },
+      "insideBudget": true
+    },
+    {
+      "name": "garden",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "split-copy",
+        "split"
+      ],
+      "calls": 60,
+      "triangles": 855922,
+      "camera": [
+        1875,
+        1125,
+        250,
+        90,
+        12,
+        275
+      ],
+      "sway": "held",
+      "life": {
+        "bodies": {
+          "env-kelp-cluster": 16,
+          "env-kelp-stand": 56,
+          "env-shoal-fry": 624,
+          "env-rim-crab": 32,
+          "env-deep-fish": 26,
+          "env-outer-fish": 184,
+          "env-rim-ray": 1,
+          "env-rim-manta": 1,
+          "env-vent-basalt": 3,
+          "env-vent-chimney": 2,
+          "env-comb-jelly": 6,
+          "env-drift-jelly": 125
+        },
+        "glints": 624,
+        "jellyLights": 41375
+      },
+      "vents": {
+        "plumes": 2,
+        "worldLights": 72
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 2796203,
+        "outerGround": {
+          "triangles": 15904,
+          "bytes": 11184811
+        },
+        "worldLights": 72,
+        "searchlights": 4,
+        "castBytes": 12582912,
+        "beamMotes": 144000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 3.37,
+      "queued": {
+        "gpuMs": 2.84,
+        "worstGpuMs": 3.62,
+        "loadMs": 3.96
+      },
+      "insideBudget": true
+    }
+  ]
+}
