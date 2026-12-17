@@ -27,7 +27,7 @@
  * A body is a High template's alone (environmentModels.ts `buildTemplate`), so
  * nothing Low draws is built, patched or keyed differently.
  *
- * TUNABLE until a frame of this step is accepted: `HIGH_GRAPHICS.LIFE` in
+ * SPEC since the owner accepted this step on 17 December 2026 (#2175): `HIGH_GRAPHICS.LIFE` in
  * packages/shared/src/constants.ts holds each share.
  */
 import type { MeshStandardMaterial } from 'three';

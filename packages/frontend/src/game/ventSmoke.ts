@@ -32,7 +32,7 @@
  * releases for the world (docs/art-direction.md, "What the world layer may do
  * at High"). Reduced motion holds the clock, so each column stands still.
  *
- * TUNABLE until a frame of this step is accepted: `HIGH_GRAPHICS.VENT` in
+ * SPEC since the owner accepted this step on 17 December 2026 (#2175): `HIGH_GRAPHICS.VENT` in
  * packages/shared/src/constants.ts.
  */
 
