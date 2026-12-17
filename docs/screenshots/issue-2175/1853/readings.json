@@ -1,0 +1,388 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "unpaced": true,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "readings": [
+    {
+      "name": "home",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 68,
+      "triangles": 169402,
+      "camera": [
+        1332,
+        1417,
+        6000,
+        0,
+        55
+      ],
+      "sway": "held",
+      "vents": {
+        "plumes": 34
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 3.06,
+      "queued": {
+        "gpuMs": 1.08,
+        "worstGpuMs": 1.63,
+        "loadMs": 3.71
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "field",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "split-copy",
+        "split"
+      ],
+      "calls": 32,
+      "triangles": 149717,
+      "camera": [
+        3950,
+        3400,
+        1100,
+        0,
+        35
+      ],
+      "sway": "held",
+      "vents": {
+        "plumes": 34
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 0.83,
+      "queued": {
+        "gpuMs": 0.78,
+        "worstGpuMs": 1.4,
+        "loadMs": 3.71
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "close",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "split-copy",
+        "split"
+      ],
+      "calls": 33,
+      "triangles": 149717,
+      "camera": [
+        3950,
+        3400,
+        900,
+        -30,
+        12
+      ],
+      "sway": "held",
+      "vents": {
+        "plumes": 34
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 0.9,
+      "queued": {
+        "gpuMs": 0.76,
+        "worstGpuMs": 1.25,
+        "loadMs": 3.81
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "survey",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 70,
+      "triangles": 169970,
+      "camera": [
+        4000,
+        4000,
+        18000,
+        0,
+        88
+      ],
+      "sway": "held",
+      "vents": {
+        "plumes": 34
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 3.26,
+      "queued": {
+        "gpuMs": 1.12,
+        "worstGpuMs": 4.41,
+        "loadMs": 3.7
+      },
+      "insideBudget": null
+    },
+    {
+      "name": "home",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 141,
+      "triangles": 248202,
+      "camera": [
+        1332,
+        1417,
+        6000,
+        0,
+        55
+      ],
+      "sway": "held",
+      "vents": {
+        "plumes": 34
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 11184811,
+        "outerGround": null,
+        "worldLights": 192,
+        "searchlights": 6,
+        "castBytes": 12582912,
+        "beamMotes": 216000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 6.63,
+      "queued": {
+        "gpuMs": 2.85,
+        "worstGpuMs": 7.7,
+        "loadMs": 3.6
+      },
+      "insideBudget": true
+    },
+    {
+      "name": "field",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "split-copy",
+        "split"
+      ],
+      "calls": 74,
+      "triangles": 202563,
+      "camera": [
+        3950,
+        3400,
+        1100,
+        0,
+        35
+      ],
+      "sway": "held",
+      "vents": {
+        "plumes": 34
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 11184811,
+        "outerGround": null,
+        "worldLights": 192,
+        "searchlights": 6,
+        "castBytes": 12582912,
+        "beamMotes": 216000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 4.77,
+      "queued": {
+        "gpuMs": 2.11,
+        "worstGpuMs": 2.61,
+        "loadMs": 3.72
+      },
+      "insideBudget": true
+    },
+    {
+      "name": "close",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "split-copy",
+        "split"
+      ],
+      "calls": 82,
+      "triangles": 212077,
+      "camera": [
+        3950,
+        3400,
+        900,
+        -30,
+        12
+      ],
+      "sway": "held",
+      "vents": {
+        "plumes": 34
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 11184811,
+        "outerGround": null,
+        "worldLights": 192,
+        "searchlights": 6,
+        "castBytes": 12582912,
+        "beamMotes": 216000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 5.5,
+      "queued": {
+        "gpuMs": 2.27,
+        "worstGpuMs": 6.39,
+        "loadMs": 3.73
+      },
+      "insideBudget": true
+    },
+    {
+      "name": "survey",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "depth-copy",
+        "halo-source",
+        "halo-spread",
+        "halo-composite",
+        "split-copy",
+        "split"
+      ],
+      "calls": 133,
+      "triangles": 247968,
+      "camera": [
+        4000,
+        4000,
+        18000,
+        0,
+        88
+      ],
+      "sway": "held",
+      "vents": {
+        "plumes": 34
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 11184811,
+        "outerGround": null,
+        "worldLights": 192,
+        "searchlights": 6,
+        "castBytes": 12582912,
+        "beamMotes": 216000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 6.02,
+      "queued": {
+        "gpuMs": 2.65,
+        "worstGpuMs": 6.36,
+        "loadMs": 3.6
+      },
+      "insideBudget": true
+    }
+  ]
+}
