@@ -60,6 +60,7 @@ import {
 } from '../net/GameClient.ts';
 import type { JoinFailure } from '../net/failure.ts';
 import { resolveBindings } from '../input/bindings.ts';
+import { FACTION_DRESS } from './hudDress.ts';
 import type { Application } from 'pixi.js';
 import type { WebGLRenderer } from 'three';
 import type { createWaterEnvironment } from './modelLighting.ts';
@@ -245,6 +246,12 @@ export function GameCanvas({
    * says changes, for `boundSig`'s reason: the snapshot arrives at 5 Hz.
    */
   const [harvest, setHarvest] = useState<HarvestRow>(null);
+  /**
+   * The navy this client is seated as, for the DOM panels' dress (docs/ui-ux.md
+   * §12.5). The canvas HUD is told by `setIdentity`; the panels over the water
+   * are DOM and read `data-dress` on the wrapper below.
+   */
+  const [seatFaction, setSeatFaction] = useState<Faction | null>(null);
   /**
    * The match clock for a hold's countdown (docs/ui-ux.md §10.5, #1611), set
    * on the whole second and only while the mission has a hold to count down —
@@ -665,6 +672,7 @@ export function GameCanvas({
             if (cancelled) return;
             activeRenderer.setIdentity(slot, faction);
             perspective.setIdentity(slot, faction);
+            setSeatFaction(faction);
           },
           onEcho: (snapshot: EchoSnapshot) => {
             if (cancelled) return;
@@ -1079,7 +1087,13 @@ export function GameCanvas({
           silence the lot of it while the menu is up (§9.5). The wrapper is
           unpositioned, so the absolute panels inside keep .game-root as
           their containing block. */}
-      <div ref={underRef} className="game-under">
+      <div
+        ref={underRef}
+        className="game-under"
+        // The match's panels wear the seat's navy (§12.5). The lobby, the menu
+        // and a result are the shell's and name no panel App.css dresses.
+        data-dress={seatFaction === null ? undefined : FACTION_DRESS[seatFaction]}
+      >
         {/* The world, then the glass: the conn view renders the water and the
             player's own force; the Pixi canvas over it is transparent and
             draws the HUD and every chart mark through the conn's camera. All

@@ -38,7 +38,15 @@
  * `inverseScale = 1 / pxPerM`.
  */
 
-import { Application, Container, Graphics, Sprite, Text, type GraphicsContext } from 'pixi.js';
+import {
+  Application,
+  CanvasTextMetrics,
+  Container,
+  Graphics,
+  Sprite,
+  Text,
+  type GraphicsContext,
+} from 'pixi.js';
 import {
   FREE_WATER_OPENING,
   ACTIVE_SONAR,
@@ -137,8 +145,6 @@ import {
   BIOME_COLOR,
   FACTION_PALETTE,
   FAUNA_COLOR,
-  FONT_DATA,
-  FONT_DISPLAY,
   RESOURCE_COLOR,
   setActivePalette,
   TIER_STYLE,
@@ -146,6 +152,8 @@ import {
   sigColor,
   type PaletteName,
 } from './palette.ts';
+import { CHROME, DRESS, FACTION_DRESS, HUD_DRESS, setHudDress, type HudDress } from './hudDress.ts';
+import { kitFor, type DressKit } from './hudDressKit.ts';
 import {
   AGENT_OUTLINE_ALPHA,
   FURNITURE_OUTLINE_ALPHA,
@@ -1091,6 +1099,8 @@ interface BarButton {
   price?: string;
   /** Wear the player's doctrine mark beside `price` (§12.5) — the Knights' shot. */
   priceMark?: boolean;
+  /** A tab on the console's top row, which a dress draws apart from a command cell. */
+  tab?: boolean;
 }
 
 /**
@@ -1159,6 +1169,26 @@ const TARGET_PAD_PX = 6;
  * toggle, and it had been drawn as a 40-120 px offcut squeezed between the
  * stockpiles and whatever width was left.
  */
+/**
+ * The two stops the SIG scale snaps at, as fractions of the bar: what a
+ * dress's housing marks (docs/ui-ux.md §12.5, rule 4). From the bands
+ * `sigColor` reads, so a mark and a colour change cannot disagree.
+ */
+const SIG_STOPS: readonly number[] = [SIG_BANDS.AMBER / 100, SIG_BANDS.RED / 100];
+
+/**
+ * Ask the page for a dress's vendored faces. Never rejects and never waits on
+ * a runner with no font set: the dress's fallback stack carries a miss.
+ */
+async function loadDressFaces(dress: HudDress): Promise<void> {
+  if (typeof document === 'undefined' || document.fonts === undefined) return;
+  try {
+    await Promise.all(dress.fontFaces.map((face) => document.fonts.load(face)));
+  } catch {
+    /* the fallback stack in the dress's font tokens carries it */
+  }
+}
+
 const SIG_METER = {
   W: 240,
   H: 12,
@@ -1518,36 +1548,6 @@ function drawLoudnessCollar(
 }
 
 /**
- * The plate VI card, as numbers — docs/style-neon-noir.md "UI chrome".
- *
- * The section is an anatomy and the match HUD had never implemented it: panels
- * were a hairline box on near-black, which is most of what "the HUD looks
- * underwhelming" turned out to mean (docs/concept-art/hud-mockups/). These are
- * that anatomy's six rules with the numbers the section gives.
- */
-const PLATE = {
-  /** Rule 1 — glass, not opaque. The section's band is 82-90%. */
-  FILL_ALPHA: 0.86,
-  /** An inactive panel keeps its glass and loses its halo (rule 2). */
-  QUIET_FILL_ALPHA: 0.8,
-  /** Rule 2 — a 1px bevel in the chrome voice, dimmed to 40% when inactive. */
-  BEVEL_ALPHA: 0.62,
-  QUIET_BEVEL_ALPHA: 0.35,
-  /**
-   * The halo of the glow recipe: the same colour, low alpha, greater width.
-   * Exactly one per plate — the recipe's budget is two halo layers per element
-   * and forbids them stacking on neighbours, and a console of touching blocks
-   * is precisely where bloom-everything would happen.
-   */
-  HALO_WIDTH: 3,
-  HALO_ALPHA: 0.18,
-  /** Rule 4 — corner registration ticks, the survey marks, instead of a radius. */
-  TICK: 7,
-  /** Rule 3 — the thin cyan rule under a header band. */
-  HEADER_RULE_ALPHA: 0.45,
-} as const;
-
-/**
  * Rule 5 — one diagonal texture across the HUD's plates, never per-panel, at
  * no more than 4%. Spacing and angle are chosen to read as a scanline at
  * 1080p rather than as moiré. It covers the strip and the console and stops
@@ -1555,7 +1555,7 @@ const PLATE = {
  * pattern against the dunes and the survey ink, the same slope as the hazard
  * hatch #1554 took out.
  */
-const GRAIN = { SPACING_PX: 5, ALPHA: 0.035 } as const;
+const GRAIN = { SPACING_PX: 5 } as const;
 
 /**
  * TUNABLE — an inert hazard site's fill. A soft fill under the site's rim,
@@ -2105,6 +2105,15 @@ export class EchoRenderer {
   private status = 'connecting';
   private slot = 0;
   private faction: Faction = Faction.Bathyarch;
+  /**
+   * The navy's dress — docs/ui-ux.md §12.5. `wearDress` decides each frame
+   * whether the HUD draws in it yet.
+   */
+  private navyKit: DressKit = kitFor('plate');
+  /** The dress this frame draws in: the plate VI card until a match is heard. */
+  private kit: DressKit = kitFor('plate');
+  /** The dress the HUD's labels were last inked and set in; see `wearDress`. */
+  private wornDress: HudDress = HUD_DRESS.plate;
   private gameOver: GameOverPayload | null = null;
 
   /**
@@ -2480,11 +2489,7 @@ export class EchoRenderer {
     // Pixi label rasterized against the fallback keeps the fallback until its
     // text next changes. Ask for it before building the labels; on failure the
     // condensed fallback stack simply stands.
-    try {
-      await document.fonts.load('700 32px "Big Shoulders Display"');
-    } catch {
-      /* the fallback stack in FONT_DISPLAY carries it */
-    }
+    await loadDressFaces(HUD_DRESS.plate);
     if (this.destroyed) {
       this.app.destroy(true, { children: true });
       return;
@@ -2511,11 +2516,15 @@ export class EchoRenderer {
   }
 
   private buildHudText(): void {
-    const mono = { fontFamily: FONT_DATA, fill: UI.text };
+    const mono = { fontFamily: DRESS.fontData, fill: CHROME.text };
     // The display voice, for the two title-weight elements this HUD owns: the
     // verdict banner and the inspector's name line. Everything else stays in
     // the data voice — docs/style-neon-noir.md "Typography".
-    const display = { fontFamily: FONT_DISPLAY, fontWeight: '600' as const, fill: UI.text };
+    const display = {
+      fontFamily: DRESS.fontDisplay,
+      fontWeight: DRESS.displayWeight,
+      fill: CHROME.text,
+    };
 
     // Top strip, left to right: nodules, SIG meter + value, contacts/status.
     this.resourceLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
@@ -2528,12 +2537,12 @@ export class EchoRenderer {
 
     this.loudLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 11, fill: UI.textDim },
+      style: { ...mono, fontSize: 11, fill: CHROME.textDim },
     });
 
     this.bandLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 11, fill: UI.textDim },
+      style: { ...mono, fontSize: 11, fill: CHROME.textDim },
     });
 
     this.exposureLabel = new Text({
@@ -2544,7 +2553,7 @@ export class EchoRenderer {
 
     this.mapLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 11, fill: UI.textDim },
+      style: { ...mono, fontSize: 11, fill: CHROME.textDim },
     });
     this.mapLabel.visible = false;
 
@@ -2552,7 +2561,7 @@ export class EchoRenderer {
     // readouts — see the ordering in `drawHud`.
     this.clockLabel = new Text({
       text: 'T+00:00',
-      style: { ...mono, fontSize: 11, fill: UI.textDim },
+      style: { ...mono, fontSize: 11, fill: CHROME.textDim },
     });
 
     this.drawLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
@@ -2563,13 +2572,13 @@ export class EchoRenderer {
 
     this.statusLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 12, fill: UI.textDim },
+      style: { ...mono, fontSize: 12, fill: CHROME.textDim },
     });
 
     // Hint line sits just above the command panel.
     this.selectionLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 12, fill: UI.textDim },
+      style: { ...mono, fontSize: 12, fill: CHROME.textDim },
     });
 
     this.bannerLabel = new Text({
@@ -2581,12 +2590,12 @@ export class EchoRenderer {
     // The card's header takes the cyan "interface voice" (docs/style-neon-noir.md).
     this.infoName = new Text({
       text: '',
-      style: { ...display, fontSize: 15, letterSpacing: 1, fill: UI.accent },
+      style: { ...display, fontSize: 15, letterSpacing: 1, fill: CHROME.title },
     });
-    this.infoLine1 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: UI.textDim } });
-    this.infoLine2 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: UI.textDim } });
-    this.infoLine3 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: UI.textDim } });
-    this.infoBadge = new Text({ text: '', style: { ...mono, fontSize: 10, fill: UI.textDim } });
+    this.infoLine1 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: CHROME.textDim } });
+    this.infoLine2 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: CHROME.textDim } });
+    this.infoLine3 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: CHROME.textDim } });
+    this.infoBadge = new Text({ text: '', style: { ...mono, fontSize: 10, fill: CHROME.textDim } });
     this.infoBadge.anchor.set(0.5);
 
     // One label per band, plus a readout under the strip for the selection's
@@ -2594,11 +2603,14 @@ export class EchoRenderer {
     for (const band of [DepthBand.Shelf, DepthBand.MidWater, DepthBand.Abyssal]) {
       const label = new Text({
         text: BAND_LABEL[band],
-        style: { ...mono, fontSize: 9, fill: UI.textDim },
+        style: { ...mono, fontSize: 9, fill: CHROME.textDim },
       });
       this.ribbonLabels.push(label);
     }
-    this.ribbonReadout = new Text({ text: '', style: { ...mono, fontSize: 10, fill: UI.accent } });
+    this.ribbonReadout = new Text({
+      text: '',
+      style: { ...mono, fontSize: 10, fill: CHROME.tells },
+    });
 
     // Cyan, like every passive readout — docs/style-neon-noir.md: "cyan tells
     // you, magenta asks you, red warns you". The band hairlines are the
@@ -2606,7 +2618,7 @@ export class EchoRenderer {
     // fourth band boundary: a different rule wearing the same ink.
     this.ductLabel = new Text({
       text: 'DUCT',
-      style: { ...mono, fontSize: 8, fill: UI.accent },
+      style: { ...mono, fontSize: 8, fill: CHROME.tells },
     });
     this.ductLabel.visible = false;
 
@@ -2618,7 +2630,12 @@ export class EchoRenderer {
       (metres) => {
         const label = new Text({
           text: `${metres}m`,
-          style: { ...mono, fontSize: RING_LABEL_FONT_PX, letterSpacing: 0.6, fill: UI.textDim },
+          style: {
+            ...mono,
+            fontSize: RING_LABEL_FONT_PX,
+            letterSpacing: 0.6,
+            fill: CHROME.textDim,
+          },
         });
         label.visible = false;
         return label;
@@ -2652,6 +2669,7 @@ export class EchoRenderer {
       this.ductLabel,
       ...this.ribbonLabels
     );
+    this.wornDress = DRESS;
   }
 
   // --- The conn camera -------------------------------------------------------
@@ -4633,11 +4651,11 @@ export class EchoRenderer {
       text = new Text({
         text: '',
         style: {
-          fontFamily: FONT_DISPLAY,
-          fontWeight: '600',
+          fontFamily: DRESS.fontDisplay,
+          fontWeight: DRESS.displayWeight,
           fontSize: 13,
-          letterSpacing: 2,
-          fill: UI.accent,
+          letterSpacing: this.kit.titleSpacing,
+          fill: CHROME.title,
         },
       });
       this.blockTitles.push(text);
@@ -4669,21 +4687,42 @@ export class EchoRenderer {
     let shown = 0;
     for (const [slot, title] of slots) {
       if (slot === undefined) continue;
-      this.plate(g, slot.x, blocks.y, slot.w, blocks.h, {
-        headerH: BLOCK_HEAD_H,
-        quiet: true,
-        // docs/ui-ux.md §12.5: the selection and command cards' rules take the
-        // navy's console accent, the legend for the doctrine marks drawn in
-        // the same ink. Every other block keeps the interface's own rule.
-        rule:
-          title === 'SELECTION' || title === 'COMMANDS'
-            ? FACTION_PALETTE[this.faction].consoleAccent
-            : undefined,
-      });
+      // The title first, since a dress may shape its header round the word:
+      // the Consortium's cartouche and the Directorate's title plate are cut
+      // to its drawn width.
       const label = this.blockTitle(shown++);
       label.visible = true;
       label.text = title;
-      label.position.set(slot.x + 8, blocks.y + 4);
+      label.style.fill = CHROME.title;
+      label.position.set(slot.x + this.kit.titleAt.x, blocks.y + this.kit.titleAt.y);
+      this.kit.panel(
+        g,
+        { x: slot.x, y: blocks.y, w: slot.w, h: blocks.h },
+        {
+          headerH: BLOCK_HEAD_H,
+          quiet: true,
+          titleW: label.width,
+          // docs/ui-ux.md §12.5: the selection and command cards' rules take the
+          // navy's console accent, the legend for the doctrine marks drawn in
+          // the same ink. Every other block keeps its dress's own rule.
+          rule:
+            title === 'SELECTION' || title === 'COMMANDS'
+              ? FACTION_PALETTE[this.faction].consoleAccent
+              : undefined,
+        }
+      );
+      // An instrument's frame is its dress's (§12.5): the scope and the
+      // section stand in a bezel drawn round the square they already hold.
+      if (title === 'SCOPE') {
+        const scope = this.minimapRect();
+        this.kit.bezel(g, { x: scope.x, y: scope.y, w: scope.size, h: scope.size });
+      }
+      if (title === 'SECTION') {
+        const section = this.sectionRect();
+        if (section !== null) {
+          this.kit.bezel(g, { x: section.x, y: section.y, w: section.size, h: section.size });
+        }
+      }
       if (title === 'PRODUCTION') this.paintProduction(g, slot, blocks.y, blocks.h);
       if (title === 'FLEET') this.paintFleet(g, slot, blocks.y, blocks.h);
     }
@@ -4731,7 +4770,7 @@ export class EchoRenderer {
       const label = this.productionText(shown * 2);
       label.visible = true;
       label.text = running && kind !== undefined ? `${name}  ${UNIT_SHORT[kind]}` : `${name}  idle`;
-      label.style.fill = running ? UI.text : UI.textDim;
+      label.style.fill = running ? CHROME.text : CHROME.textDim;
       label.position.set(slot.x + pad, rowY + 4);
 
       const eta = this.productionText(shown * 2 + 1);
@@ -4742,10 +4781,10 @@ export class EchoRenderer {
         const left = Math.ceil(((1 - yard.queueProgress) * total) / rate);
         const behind = yard.queue.length - 1;
         eta.text = behind > 0 ? `${left}s  +${behind}` : `${left}s`;
-        eta.style.fill = rate < 1 ? UI.threat : UI.accent;
+        eta.style.fill = rate < 1 ? UI.threat : CHROME.tells;
       } else {
         eta.text = '\u2014';
-        eta.style.fill = UI.textDim;
+        eta.style.fill = CHROME.textDim;
       }
       eta.position.set(slot.x + slot.w - pad - eta.width, rowY + 4);
 
@@ -4753,19 +4792,14 @@ export class EchoRenderer {
       // as a line rather than as a gap.
       const trackY = rowY + 24;
       const trackW = slot.w - pad * 2;
-      g.rect(slot.x + pad, trackY, trackW, 5).fill({ color: 0x000000, alpha: 0.5 });
+      this.kit.track(g, { x: slot.x + pad, y: trackY, w: trackW, h: 5 });
       if (running) {
         g.rect(slot.x + pad, trackY, trackW * Math.max(0, Math.min(1, yard.queueProgress)), 5).fill(
           {
-            color: UI.accent,
+            color: CHROME.tells,
           }
         );
       }
-      g.rect(slot.x + pad, trackY, trackW, 5).stroke({
-        width: 1,
-        color: UI.glassStroke,
-        alpha: 0.35,
-      });
 
       rowY += rowH;
       shown++;
@@ -4799,12 +4833,7 @@ export class EchoRenderer {
     const inner = slot.w - pad * 2;
 
     const chip = (cx: number, cy: number, cw: number, on: boolean, hurt: boolean): void => {
-      g.rect(cx, cy, cw, ROW).fill({ color: UI.glass, alpha: on ? 0.85 : 0.4 });
-      g.rect(cx, cy, cw, ROW).stroke({
-        width: 1,
-        color: hurt ? UI.threat : UI.accent,
-        alpha: on ? 0.55 : 0.16,
-      });
+      this.kit.chip(g, { x: cx, y: cy, w: cw, h: ROW }, on, hurt ? UI.threat : null);
     };
 
     let band = y + BLOCK_HEAD_H + 4;
@@ -4828,7 +4857,7 @@ export class EchoRenderer {
         const cx = slot.x + pad + i * (cw + 4);
         const hurt = unit.hp < unit.maxHp * 0.5;
         chip(cx, band, cw, true, hurt);
-        text(UNIT_SHORT[unit.kind], cx + 4, band + 14, hurt ? UI.threat : UI.text, 10);
+        text(UNIT_SHORT[unit.kind], cx + 4, band + 14, hurt ? UI.threat : CHROME.text, 10);
       });
       band += ROW + 4;
     }
@@ -4840,12 +4869,12 @@ export class EchoRenderer {
       const members = this.controlGroups.get(key)?.length ?? 0;
       const cx = slot.x + pad + i * (cw + 4);
       chip(cx, band, cw, members > 0, false);
-      text(String(key), cx + 6, band + 6, members > 0 ? UI.accent : UI.textDim, 12);
+      text(String(key), cx + 6, band + 6, members > 0 ? CHROME.tells : CHROME.textDim, 12);
       text(
         members > 0 ? `\u00d7${members}` : '\u2014',
         cx + 6,
         band + 24,
-        members > 0 ? UI.text : UI.textDim,
+        members > 0 ? CHROME.text : CHROME.textDim,
         10
       );
     }
@@ -4860,7 +4889,7 @@ export class EchoRenderer {
         `${hulls} HULL${hulls === 1 ? '' : 'S'} \u00b7 ${built} STRUCTURE${built === 1 ? '' : 'S'}`,
         slot.x + pad,
         Math.min(band, y + h - 18),
-        UI.text,
+        CHROME.text,
         10
       );
     }
@@ -4874,7 +4903,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 11, letterSpacing: 1, fill: UI.text },
+        style: { fontFamily: DRESS.fontData, fontSize: 11, letterSpacing: 1, fill: CHROME.text },
       });
       this.fleetTexts.push(text);
       this.hud.addChild(text);
@@ -4888,7 +4917,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 12, letterSpacing: 1, fill: UI.text },
+        style: { fontFamily: DRESS.fontData, fontSize: 12, letterSpacing: 1, fill: CHROME.text },
       });
       this.productionTexts.push(text);
       this.hud.addChild(text);
@@ -4901,7 +4930,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 12, fill: UI.text },
+        style: { fontFamily: DRESS.fontData, fontSize: 12, fill: CHROME.text },
       });
       text.anchor.set(0.5);
       this.barTexts.push(text);
@@ -4915,7 +4944,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 10, fill: UI.textDim },
+        style: { fontFamily: DRESS.fontData, fontSize: 10, fill: CHROME.textDim },
       });
       text.anchor.set(0.5);
       this.barPriceTexts.push(text);
@@ -4930,7 +4959,11 @@ export class EchoRenderer {
 
     const screenWidth = this.hudWidth();
     const barY = this.hudHeight() - CONSOLE_HEIGHT;
-    this.plate(this.hudGraphics, -1, barY, screenWidth + 2, CONSOLE_HEIGHT + 1);
+    this.kit.band(
+      this.hudGraphics,
+      { x: -1, y: barY, w: screenWidth + 2, h: CONSOLE_HEIGHT },
+      'top'
+    );
     this.paintConsoleBlocks(this.hudGraphics);
 
     // Everything the model and its layout read, as one string. Same string,
@@ -5024,6 +5057,7 @@ export class EchoRenderer {
         enabled: true,
         active: tab.active,
         action: tab.open,
+        tab: true,
       });
       tabX += w + 4;
     }
@@ -5040,6 +5074,7 @@ export class EchoRenderer {
       label: 'MENU',
       enabled: true,
       active: false,
+      tab: true,
       action: () => {
         this.leaveNavigation();
         this.callbacks.onOpenMenu();
@@ -5095,21 +5130,14 @@ export class EchoRenderer {
   private paintCommandBar(g: Graphics): void {
     this.barButtons.forEach((button, i) => {
       const alpha = button.enabled ? 1 : 0.35;
-      // Neon is edges, never fills (docs/style-neon-noir.md): activeness lives
-      // in the bevel's brightness; inactive bevels dim to 40 %.
-      g.roundRect(button.x, button.y, button.w, button.h, 6).fill({
-        color: button.active ? UI.glass : 0x000000,
-        alpha: alpha * (button.active ? 0.9 : 0.45),
-      });
-      g.roundRect(button.x, button.y, button.w, button.h, 6).stroke({
-        width: 1,
-        color: UI.glassStroke,
-        alpha: alpha * (button.active ? 1 : 0.4),
-      });
+      // A key is its dress's (docs/ui-ux.md §12.5): what does not change is
+      // that one stands where the Console's grid put it, and says the same.
+      const state = { active: button.active, enabled: button.enabled, tab: button.tab === true };
+      this.kit.key(g, button, state);
       const text = this.barText(i);
       text.visible = true;
       text.text = button.label;
-      text.style.fill = button.enabled ? UI.text : UI.textDim;
+      text.style.fill = this.kit.keyInk(state);
       // A priced cell shares its height between the label and the price.
       const lift = button.price === undefined ? 0 : 8;
       text.position.set(button.x + button.w / 2, button.y + button.h / 2 - lift);
@@ -5825,6 +5853,69 @@ export class EchoRenderer {
     this.worldRev++;
     this.slot = slot;
     this.faction = faction;
+    // docs/ui-ux.md §12.5, rule 5: a seat wears its own navy's dress, and only
+    // in a match. Until `wearDress` puts it on, the HUD stands in plate VI.
+    this.navyKit = kitFor(FACTION_DRESS[faction]);
+  }
+
+  /**
+   * Put this HUD's dress in force and bring its labels into it.
+   *
+   * The active dress is a module binding, as the palette's `UI` is, so the
+   * first line makes this renderer's dress the one every draw below reads. The
+   * rest runs once per change of dress, which is once a match: a label keeps
+   * the face and the ink it was built with until told otherwise, so each is
+   * walked and moved role for role. Only a chrome ink moves. A label inked for
+   * what it reports (a SIG band, a resource, a threat) matches no chrome ink
+   * and is left as it is.
+   *
+   * A canvas label demands no font of the page, so the dress's two files are
+   * asked for here, and the labels are re-set when they land: one rasterised
+   * against the fallback stack keeps the fallback until its style next changes.
+   */
+  private wearDress(): void {
+    // §12.5 rule 5: a navy's dress is worn in a match. A seat is assigned in
+    // the lobby, and re-assigned on every card a commander tries there, so the
+    // dress waits for the room's first snapshot, which no lobby sends.
+    this.kit = this.heard ? this.navyKit : kitFor('plate');
+    const dress = setHudDress(this.kit.dress.name);
+    if (dress === this.wornDress) return;
+    const from = this.wornDress;
+    this.wornDress = dress;
+    // The scope's cached ground carries its frame, in the dress's ink.
+    this.minimapCachedSize = 0;
+    const roles = ['text', 'textDim', 'tells'] as const;
+    const visit = (node: Container, chrome: boolean): void => {
+      if (node instanceof Text) {
+        const style = node.style;
+        if (style.fontFamily === from.fontDisplay) {
+          style.fontFamily = dress.fontDisplay;
+          style.fontWeight = dress.displayWeight;
+        } else if (style.fontFamily === from.fontData) {
+          style.fontFamily = dress.fontData;
+        }
+        const role = chrome ? roles.find((r) => style.fill === from.ink[r]) : undefined;
+        if (role !== undefined) style.fill = dress.ink[role];
+      }
+      for (const child of node.children) visit(child as Container, chrome);
+    };
+    visit(this.hud, true);
+    visit(this.overlay, false);
+    for (const title of this.blockTitles) title.style.letterSpacing = this.kit.titleSpacing;
+    void loadDressFaces(dress).then(() => {
+      if (this.destroyed || this.wornDress !== dress) return;
+      // Pixi caches a font's ascent and descent the first time it measures in
+      // it, which here was before the file arrived, so against the fallback.
+      // Drop those and nudge every label: one laid out on the fallback's
+      // metrics and drawn in the real face is cut along its foot.
+      CanvasTextMetrics.clearMetrics();
+      const reset = (node: Container): void => {
+        if (node instanceof Text) node.style.update();
+        for (const child of node.children) reset(child as Container);
+      };
+      reset(this.hud);
+      reset(this.overlay);
+    });
   }
 
   setMap(map: MapPayload): void {
@@ -7035,6 +7126,7 @@ export class EchoRenderer {
     // The map ends here. Every pass below paints screen space — panels, the
     // edge flash, the drag box — and sits outside the loudness ladder, which
     // ranks marks on the map (docs/map-visuals.md §5).
+    this.wearDress();
     this.drawHud();
     // After the HUD, so the flash sits over the panels it warns through.
     this.drawExposureFlashes();
@@ -8600,63 +8692,6 @@ export class EchoRenderer {
   }
 
   /**
-   * Draw one plate VI card: glass, one bevel with one halo, corner registration
-   * ticks, and the thin cyan rule under a header band where a panel has one.
-   *
-   * Every HUD panel goes through here so the anatomy exists in exactly one
-   * place. The halo is drawn before the bevel so the 1px core sits on top of
-   * its own bloom rather than under it; `quiet` is the section's inactive
-   * state, which keeps the glass and drops the halo rather than greying out.
-   *
-   * Ticks are eight short rects rather than a rounded rect, because the survey
-   * marks are the point: docs/style-neon-noir.md caps a radius at 4px and asks
-   * for registration marks instead, and a rounded panel reads as a web card
-   * rather than as an instrument.
-   */
-  private plate(
-    g: Graphics,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    opts: { headerH?: number; quiet?: boolean; rule?: number } = {}
-  ): void {
-    const quiet = opts.quiet === true;
-    g.rect(x, y, w, h).fill({
-      color: UI.glass,
-      alpha: quiet ? PLATE.QUIET_FILL_ALPHA : PLATE.FILL_ALPHA,
-    });
-    if (!quiet) {
-      g.rect(x, y, w, h).stroke({
-        width: PLATE.HALO_WIDTH,
-        color: UI.glassStroke,
-        alpha: PLATE.HALO_ALPHA,
-      });
-    }
-    g.rect(x, y, w, h).stroke({
-      width: 1,
-      color: UI.glassStroke,
-      alpha: quiet ? PLATE.QUIET_BEVEL_ALPHA : PLATE.BEVEL_ALPHA,
-    });
-    if (opts.headerH !== undefined) {
-      g.rect(x, y + opts.headerH, w, 1).fill({
-        color: opts.rule ?? UI.accent,
-        alpha: PLATE.HEADER_RULE_ALPHA,
-      });
-    }
-    const t = PLATE.TICK;
-    for (const [cx, cy, sx, sy] of [
-      [x, y, 1, 1],
-      [x + w, y, -1, 1],
-      [x, y + h, 1, -1],
-      [x + w, y + h, -1, -1],
-    ] as const) {
-      g.rect(sx > 0 ? cx : cx - t, sy > 0 ? cy : cy - 1, t, 1).fill({ color: UI.glassStroke });
-      g.rect(sx > 0 ? cx : cx - 1, sy > 0 ? cy : cy - t, 1, t).fill({ color: UI.glassStroke });
-    }
-  }
-
-  /**
    * Rule 5's one texture, rebuilt only when the viewport changes.
    *
    * It is its own layer and its own Graphics because it is drawn once per
@@ -8674,18 +8709,21 @@ export class EchoRenderer {
   private buildGrain(): void {
     const w = Math.ceil(this.hudWidth());
     const h = Math.ceil(this.hudHeight());
-    const key = `${w}x${h}:${ACTIVE_PALETTE.name}`;
+    const key = `${w}x${h}:${ACTIVE_PALETTE.name}:${DRESS.name}`;
     if (key === this.grainKey) return;
     this.grainKey = key;
     const g = this.grainGraphics;
     g.clear();
+    // The texture is the plate VI card's rule 5 and the Directorate's brushed
+    // gunmetal. Brass, nacre and paper carry none.
+    if (this.kit.grainAlpha === 0) return;
     const consoleTop = h - CONSOLE_HEIGHT;
     // 135°, so the stroke runs the same way as the plates' own bevel light.
     for (let c = -h; c < w; c += GRAIN.SPACING_PX) {
       g.moveTo(c, 0).lineTo(c + TOP_BAR_HEIGHT, TOP_BAR_HEIGHT);
       g.moveTo(c + consoleTop, consoleTop).lineTo(c + h, h);
     }
-    g.stroke({ width: 1, color: UI.text, alpha: GRAIN.ALPHA });
+    g.stroke({ width: 1, color: CHROME.text, alpha: this.kit.grainAlpha });
   }
 
   /**
@@ -8714,11 +8752,12 @@ export class EchoRenderer {
     const y = 8;
     this.loudLabel.visible = this.heard;
     if (!this.heard) {
-      g.rect(x, y, SIG_METER.W, SIG_METER.H)
-        .fill({ color: 0x000000, alpha: 0.5 })
-        .stroke({ width: 1, color: UI.glassStroke });
+      const empty = { x, y, w: SIG_METER.W, h: SIG_METER.H };
+      this.kit.housing(g, empty, SIG_STOPS);
+      this.kit.housingOver(g, empty, SIG_STOPS);
+      g.rect(x, y, SIG_METER.W, SIG_METER.H).stroke({ width: 1, color: CHROME.frame });
       this.sigLabel.text = 'SIG --- / 100';
-      this.sigLabel.style.fill = UI.textDim;
+      this.sigLabel.style.fill = CHROME.textDim;
       this.sigLabel.position.set(x, y + SIG_METER.H + 4);
       return SIG_METER.W;
     }
@@ -8742,7 +8781,11 @@ export class EchoRenderer {
 
     const w = SIG_METER.W;
     const h = SIG_METER.H;
-    g.rect(x, y, w, h).fill({ color: 0x000000, alpha: 0.5 });
+    // §12.5 rule 4: the housing is the dress's, and the scale it houses is
+    // not. The bar is the same straight 0 to 100 in every navy, and the two
+    // stops the housing marks are the two `sigColor` snaps at.
+    const bar = { x, y, w, h };
+    this.kit.housing(g, bar, SIG_STOPS);
 
     // The transient first, so the baseline sits on top of it rather than under.
     if (this.sigHold > peak) {
@@ -8759,9 +8802,10 @@ export class EchoRenderer {
     // the flash, so the frame states the crossing in ink that simply stays.
     const flashing =
       !this.reducedMotion && this.sigFlashAt > 0 && now - this.sigFlashAt < SIG_METER.FLASH_MS;
+    this.kit.housingOver(g, bar, SIG_STOPS);
     g.rect(x, y, w, h).stroke({
       width: flashing ? 2 : 1,
-      color: flashing || (this.reducedMotion && red) ? UI.threat : UI.glassStroke,
+      color: flashing || (this.reducedMotion && red) ? UI.threat : CHROME.frame,
     });
 
     this.sigLabel.text = `SIG ${Math.round(Math.max(0, peak)).toString().padStart(3, '0')} / 100`;
@@ -8779,7 +8823,7 @@ export class EchoRenderer {
     // set the order binds, and the word says this figure is every hull.
     const all = this.boundSig === null ? '' : 'all ';
     this.loudLabel.text = `${all}${n} unit${n === 1 ? '' : 's'} \u00b7 ${loud} loud`;
-    this.loudLabel.style.fill = loud > 0 ? UI.sigMid : UI.textDim;
+    this.loudLabel.style.fill = loud > 0 ? UI.sigMid : CHROME.textDim;
     this.loudLabel.position.set(x, y + h + 20);
 
     return w;
@@ -9161,12 +9205,12 @@ export class EchoRenderer {
     // Overhung left and right by a pixel so the bevel's vertical edges fall
     // outside the viewport: a full-width band has no left or right side to
     // show, and drawing them would put two bright hairlines down the screen.
-    this.plate(g, -1, -TOP_BAR_HEIGHT, screenWidth + 2, TOP_BAR_HEIGHT * 2);
+    this.kit.band(g, { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT }, 'bottom');
 
     const meterW = this.drawSigMeter(g, 12, performance.now());
     const stockX = 12 + meterW + 22;
     g.rect(stockX - 11, 10, 1, TOP_BAR_HEIGHT - 20).fill({
-      color: UI.glassStroke,
+      color: CHROME.frame,
       alpha: 0.35,
     });
 
@@ -9228,7 +9272,7 @@ export class EchoRenderer {
     if (this.berthsLabel.visible) {
       const full = this.berths.used >= this.berths.granted;
       this.berthsLabel.text = `BERTHS ${this.berths.used}/${this.berths.granted}`;
-      this.berthsLabel.style.fill = full ? UI.threat : UI.text;
+      this.berthsLabel.style.fill = full ? UI.threat : CHROME.text;
       this.berthsLabel.position.set(nextX, 10);
       nextX += this.berthsLabel.width + 16;
     }
@@ -9245,7 +9289,7 @@ export class EchoRenderer {
       const drawX = nextX;
       const deficit = this.drawReport.satisfaction < 1;
       this.drawLabel.text = `DRAW ${this.drawReport.capacity.toFixed(0)}/${this.drawReport.demand.toFixed(0)}`;
-      this.drawLabel.style.fill = deficit ? UI.threat : UI.accent;
+      this.drawLabel.style.fill = deficit ? UI.threat : CHROME.tells;
       this.drawLabel.position.set(drawX, 10);
 
       // Segments, one per unit of demand, filled up to what capacity covers.
@@ -9264,7 +9308,7 @@ export class EchoRenderer {
       const segHeight = 9;
       for (let i = 0; i < segments; i++) {
         g.rect(segX + i * segStep, segTop, segWidth, segHeight).fill({
-          color: i < covered ? (deficit ? UI.threat : UI.accent) : UI.glassStroke,
+          color: i < covered ? (deficit ? UI.threat : CHROME.tells) : CHROME.frame,
           alpha: i < covered ? 0.9 : 0.35,
         });
       }
@@ -9290,7 +9334,7 @@ export class EchoRenderer {
     this.bandLabel.text = `${mix.label.toUpperCase()}${deaf}`;
     // The word is read off the peak SIG, so it waits for the meter (`heard`).
     this.bandLabel.visible = heard;
-    this.bandLabel.style.fill = this.fleetSilent ? UI.accent : UI.textDim;
+    this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
     this.bandLabel.position.set(12 + meterW + 22, 30);
 
     // The continuous half of the exposure report. Deliberately says only how
@@ -9613,7 +9657,7 @@ export class EchoRenderer {
       if (name === undefined) {
         name = new Text({
           text: '',
-          style: { fontFamily: FONT_DATA, fontSize: 12, letterSpacing: 1, fill: UI.textDim },
+          style: { fontFamily: DRESS.fontData, fontSize: 12, letterSpacing: 1, fill: UI.textDim },
         });
         name.anchor.set(0.5, 1);
         this.markNames.addChild(name);
@@ -10177,7 +10221,8 @@ export class EchoRenderer {
       return;
     }
 
-    g.rect(RIBBON_X, top, RIBBON_WIDTH, height).fill({ color: UI.glass, alpha: 0.85 });
+    const tube = { x: RIBBON_X, y: top, w: RIBBON_WIDTH, h: height };
+    this.kit.tube(g, tube);
 
     // Band bodies, darkening with depth: the strip should read as a descent
     // before any label is parsed.
@@ -10199,7 +10244,7 @@ export class EchoRenderer {
     // Boundaries at 400 m and 1,800 m — the two numbers §8 asks for by name.
     for (const band of [DepthBand.MidWater, DepthBand.Abyssal]) {
       const y = this.ribbonY(DEPTH_BANDS[band].min, top, height);
-      g.rect(RIBBON_X, y, RIBBON_WIDTH, 1).fill({ color: UI.glassStroke, alpha: 0.7 });
+      g.rect(RIBBON_X, y, RIBBON_WIDTH, 1).fill({ color: CHROME.frame, alpha: 0.7 });
     }
 
     // The Lid — the sour top 150 m (docs/systems-depth.md §2, docs/world.md).
@@ -10227,27 +10272,18 @@ export class EchoRenderer {
     // dropped rather than drawn as a smear that means something it does not.
     if (ductHeight >= RIBBON_DUCT_MIN_PX) {
       g.rect(RIBBON_X, ductTop, RIBBON_WIDTH, ductHeight).fill({
-        color: UI.accent,
+        color: CHROME.tells,
         alpha: 0.16,
       });
     }
     // The boundary itself is always drawn. §3 calls it "a wall rather than a
     // gradient, like the depth bands themselves", and a wall gets a line.
     g.rect(RIBBON_X, this.ribbonY(THERMOCLINE.DEPTH_M, top, height), RIBBON_WIDTH, 1).fill({
-      color: UI.accent,
+      color: CHROME.tells,
       alpha: 0.85,
     });
 
-    g.rect(RIBBON_X, top, RIBBON_WIDTH, height).stroke({
-      width: PLATE.HALO_WIDTH,
-      color: UI.glassStroke,
-      alpha: PLATE.HALO_ALPHA,
-    });
-    g.rect(RIBBON_X, top, RIBBON_WIDTH, height).stroke({
-      width: 1,
-      color: UI.glassStroke,
-      alpha: PLATE.BEVEL_ALPHA,
-    });
+    this.kit.tubeOver(g, tube);
 
     // Right of the strip, like the band labels — the ribbon sits 12 px from the
     // window edge, so there is no room on its left and a label placed there is
@@ -10413,7 +10449,7 @@ export class EchoRenderer {
         for (const point of rest) tg.lineTo(point.xM * k, point.yM * k);
         tg.stroke({ width: 1.5, color: UI.accent, alpha: FURNITURE_OUTLINE_ALPHA.tunnelRoute });
       }
-      tg.rect(0, 0, size, size).stroke({ width: 1, color: UI.glassStroke });
+      tg.rect(0, 0, size, size).stroke({ width: 1, color: CHROME.frame });
     }
     this.minimapTerrainG.position.set(x, y);
 
@@ -10701,7 +10737,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 11, letterSpacing: 1, fill: UI.text },
+        style: { fontFamily: DRESS.fontData, fontSize: 11, letterSpacing: 1, fill: UI.text },
       });
       this.edgeTexts.push(text);
       this.hud.addChild(text);
@@ -10946,7 +10982,7 @@ export class EchoRenderer {
         g.rect(tx, 0, 1, 6).fill({ color, alpha: Math.min(1, alpha * 2) });
       }
     }
-    g.rect(0, 0, size, size).stroke({ width: 1, color: UI.glassStroke });
+    g.rect(0, 0, size, size).stroke({ width: 1, color: CHROME.frame });
   }
 
   /** Where the two ring numbers stand on the section's scale, when inside it. */
@@ -10968,7 +11004,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 9, letterSpacing: 1, fill: UI.textDim },
+        style: { fontFamily: DRESS.fontData, fontSize: 9, letterSpacing: 1, fill: UI.textDim },
       });
       this.sectionTexts.push(text);
       this.hud.addChild(text);
@@ -11171,17 +11207,17 @@ export class EchoRenderer {
       } else {
         g.roundRect(badgeX, badgeY, badgeW, badgeH, 3).stroke({
           width: 1,
-          color: unit.pressureBonus > 0 ? UI.accent : UI.textDim,
+          color: unit.pressureBonus > 0 ? CHROME.tells : CHROME.textDim,
         });
       }
       this.infoBadge.visible = true;
       this.infoBadge.text =
         unit.pressureBonus > 0 ? `PR${base}+${unit.pressureBonus}` : `PR${base}`;
       this.infoBadge.style.fill = crushing
-        ? UI.text
+        ? CHROME.text
         : unit.pressureBonus > 0
-          ? UI.accent
-          : UI.textDim;
+          ? CHROME.tells
+          : CHROME.textDim;
       this.infoBadge.position.set(badgeX + badgeW / 2, badgeY + badgeH / 2);
     } else {
       this.infoBadge.visible = false;

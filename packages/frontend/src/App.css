@@ -3859,3 +3859,120 @@ button.objectives-row .objectives-text {
 .move-preview p {
   margin: 8px 0;
 }
+
+/* --- Navy dress: the match's DOM panels ---------------------------------- */
+
+/*
+ * docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy dress". The canvas HUD is
+ * dressed by hudDressKit.ts; the three panels that float over the water are
+ * DOM, and take the same dress from `data-dress` on .game-under. Every colour
+ * below is a role ink from hudDress.ts or a ramp step from the kit, and
+ * hudDress.test.ts holds the two tables together.
+ *
+ * Only chrome tokens are re-pointed, and only inside the three panels: the
+ * tier, threat and resource inks a row is coloured by are information and
+ * stay the palette's. Each frame is drawn with a 1px border and an inset
+ * outline, never a wider border: .objectives' height cap counts on a border
+ * that spends two pixels (see its rule), and an outline spends none.
+ */
+[data-dress] :is(.contact-log, .objectives, .mission-log) {
+  --abyss-glass: var(--dress-ground);
+  --text-bright: var(--dress-text);
+  --text-dim: var(--dress-text-dim);
+  --text-cyan: var(--dress-title);
+  --font-display: var(--dress-font-display);
+  --font-data: var(--dress-font-data);
+  border: 1px solid var(--dress-frame);
+  border-radius: var(--dress-radius);
+  outline: var(--dress-inset);
+  outline-offset: var(--dress-inset-offset);
+  clip-path: var(--dress-cut, none);
+}
+
+[data-dress] :is(.contact-log-title, .objectives-title, .mission-log-title) {
+  font-weight: var(--dress-display-weight);
+  letter-spacing: var(--dress-title-spacing);
+  background: var(--dress-head);
+  border-bottom: var(--dress-rule);
+}
+
+/* Consortium: brass round teal glass, the title on an oxblood enamel strip. */
+[data-dress='brass'] {
+  --dress-ground: rgba(14, 42, 46, 0.92);
+  --dress-text: #e9dec4;
+  --dress-text-dim: #a89e88;
+  --dress-title: #e9dec4;
+  --dress-font-display: 'Federo', 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --dress-font-data: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --dress-display-weight: 400;
+  --dress-title-spacing: 0.14em;
+  --dress-frame: #2a1f10;
+  --dress-radius: 2px;
+  --dress-inset: 2px solid #b08d57;
+  --dress-inset-offset: -3px;
+  --dress-head: linear-gradient(#8a2d33 0 1px, #6b1f24 1px);
+  --dress-rule: 2px solid #b08d57;
+}
+
+/* Commune: a nacre shell, pearl-rimmed, with the violet sheen inside it. */
+[data-dress='reef'] {
+  --dress-ground: rgba(12, 20, 51, 0.84);
+  --dress-text: #d6e6f0;
+  --dress-text-dim: #8798b4;
+  --dress-title: #d6e6f0;
+  --dress-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --dress-font-data: 'DM Mono', ui-monospace, Consolas, monospace;
+  --dress-display-weight: 600;
+  --dress-title-spacing: 0.08em;
+  --dress-frame: rgba(232, 238, 245, 0.5);
+  --dress-radius: 14px;
+  --dress-inset: 1px solid rgba(155, 123, 255, 0.3);
+  --dress-inset-offset: -4px;
+  --dress-head: transparent;
+  --dress-rule: 1px solid rgba(232, 238, 245, 0.2);
+}
+
+/* Directorate: chamfered gunmetal, an engraved title plate. */
+[data-dress='cic'] {
+  --dress-ground: rgba(27, 34, 43, 0.95);
+  --dress-text: #d6e6f0;
+  --dress-text-dim: #8e9fad;
+  --dress-title: #d6e6f0;
+  --dress-font-display:
+    'Big Shoulders Stencil Display', 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --dress-font-data: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --dress-display-weight: 700;
+  --dress-title-spacing: 0.16em;
+  --dress-frame: #3a4552;
+  --dress-radius: 0;
+  --dress-inset: 1px solid rgba(201, 211, 220, 0.22);
+  --dress-inset-offset: -2px;
+  --dress-cut: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+  --dress-head: #2a333e;
+  --dress-rule: 1px solid #0a0e12;
+}
+
+/* Knights: a pinned cyanotype sheet, ruled twice in the paper's own ink. */
+[data-dress='atlas'] {
+  --dress-ground: rgba(16, 40, 67, 0.97);
+  --dress-text: #d6e6f0;
+  --dress-text-dim: #a8c2dc;
+  --dress-title: #d6e6f0;
+  --dress-font-display: 'IM Fell English SC', Georgia, 'Times New Roman', serif;
+  --dress-font-data: 'Courier Prime', 'Courier New', ui-monospace, Consolas, monospace;
+  --dress-display-weight: 400;
+  --dress-title-spacing: 0.1em;
+  --dress-frame: rgba(214, 230, 240, 0.62);
+  --dress-radius: 0;
+  --dress-inset: 1px solid rgba(214, 230, 240, 0.26);
+  --dress-inset-offset: -4px;
+  --dress-head: transparent;
+  --dress-rule: 1px solid rgba(214, 230, 240, 0.5);
+}
