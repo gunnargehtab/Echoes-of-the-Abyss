@@ -161,8 +161,14 @@ on 24 November 2026, on the named GPU's Close frame, and its numbers are SPEC to
 a lantern, the far bloom and the comb jelly) were accepted on 13 December 2026, on the
 named GPU's frames of [#2050](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2050), and their numbers are SPEC too. So is the
 offset that turned a rock's cast edge to grain ([#1888](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1888)), accepted on 17 December 2026,
-which adds no number. Every other step is not accepted, and its numbers stay TUNABLE in
-`HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) until a frame of it is.*
+which adds no number. **Seven more steps** were accepted on 17 December 2026, on the
+named GPU's frames of [#2176](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2176)
+([issue-2175](screenshots/issue-2175/README.md)): a searchlight on a standing prop, a
+structure's light on its approach, a lantern's light on what passes it, life in the
+world's light, the vents at work on every map, snow in a beam and the crater from above.
+Their numbers are SPEC too, each printed by the section that owns it. Every other step is
+not accepted, and its numbers stay TUNABLE in `HIGH_GRAPHICS`
+(`packages/shared/src/constants.ts`) until a frame of it is.*
 
 High draws the one scene as two layers
 (`packages/frontend/src/game/highFrame.ts`):
@@ -236,7 +242,7 @@ Built so far:
   chroma back.
 - **The props** draw in the world pass under the shared rig. Their additive clouds, the
   haze and the sift, stay in the tactical pass. A chimney's steam does not: at High it is
-  lit smoke in the world pass, in development ([The vents at work](#the-vents-at-work)).
+  lit smoke in the world pass ([The vents at work](#the-vents-at-work)).
 - **A navy's cladding wears a surface**
   ([#1811](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1811)), the
   Commune's four materials first. Below.
@@ -246,23 +252,24 @@ Built so far:
   ([#1836](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1836)). Below.
 - **An own hull throws a beam from each lamp its class carries**
   ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). In
-  development and not accepted. Below.
+  development and not accepted: the owner sent it back on 17 December 2026, since a beam
+  starts at no lamp the model draws
+  ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). Below.
 - **An own dock or yard throws one light from a working fixture**
-  ([A structure lights its approach](#a-structure-lights-its-approach)). In
-  development and not accepted.
+  ([A structure lights its approach](#a-structure-lights-its-approach)). Accepted on
+  17 December 2026.
 - **A hull or a structure in a beam casts a shadow, drawn from the lamp**
   ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928)). Accepted on
   13 December 2026. Below.
 - **The crater's life stands in the world's light, its fry carry their own, and its
   jellies are lanterns**
-  ([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837)). In
-  development and not accepted, but for the jellies as lanterns, accepted on 13 December
-  2026 (#1939). Below.
-- **The crater stands one vent stand, and its chimneys breathe lit smoke** (#1837). In
-  development and not accepted. Below.
+  ([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837)). Accepted on
+  17 December 2026, the jellies as lanterns on 13 December 2026 (#1939). Below.
+- **The crater stands one vent stand, and its chimneys breathe lit smoke** (#1837).
+  Accepted on 17 December 2026. Below.
 - **Every map's chimneys breathe that smoke**
-  ([#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853)). In
-  development and not accepted. Below.
+  ([#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853)). Accepted
+  on 17 December 2026. Below.
 - **A river of 120 lanterns drifts far out over the crater's bowl**
   ([#1859](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1859)). Accepted on
   13 December 2026 (#1939). Below.
@@ -271,17 +278,19 @@ Built so far:
   13 December 2026 (#1939). Below.
 - **A lantern lights what passes it: an own hull's cladding, a body of the crater's
   life, and a neighbouring lantern's skin**
-  ([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). In
-  development and not accepted. Below.
+  ([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). Accepted
+  on 17 December 2026. Below.
 - **The fine snow inside an own hull's beam is lit**
-  ([#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855)). In
-  development and not accepted. Below.
+  ([#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855)). Accepted
+  on 17 December 2026. Below.
 - **From the survey dolly the free-water crater stands under its own water and its own
   walls' shade, on ground that runs on past the map's edge** ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)).
-  In development and not accepted. Below.
+  Accepted on 17 December 2026. Below.
 
-Standing props receive and shadow an own hull's beam at High
-([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), in development.
+Standing props receive an own hull's beam at High
+([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), accepted on
+17 December 2026, and shadow it, in development
+([#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1927)).
 
 #### Step 1's numbers — SPEC
 
@@ -526,9 +535,12 @@ the flank's laterals meet at the leaf's margin.
 
 #### A searchlight on a standing prop
 
-*In development at High, not accepted
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of a Cruiser's
+beam across the vent stand
 ([#1926](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1926);
-[frames and GPU readings](screenshots/issue-1926/README.md)).*
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[frames and GPU readings](screenshots/issue-1926/README.md)). It adds no number of its
+own: the stand takes the beam the way the ground does.*
 
 In the [target frame](screenshots/issue-1799/README.md) a pool picks out the sides of
 things standing on the rock. An own hull sweeping its beam over kelp or a vent stack
@@ -596,7 +608,7 @@ first light with a direction, so it is the first to cast a shadow.
   straight down. The lamp stands at least 4 m over the ground, since a hull is drawn
   larger than life at the far dollies and its keel line with it.
 - **Own hulls only in the accepted step.** A contact throws no beam and shadows none
-  (limit 2). An own structure's work light is a later step in development
+  (limit 2). An own structure's work light is a later step, accepted on 17 December 2026
   ([A structure lights its approach](#a-structure-lights-its-approach)).
 - **The ground's shadow is read, not rendered.** The ground is a height field, so a lit
   point asks the ground's own heights whether the line to the lamp clears them. Rock is
@@ -818,8 +830,12 @@ at High.
 
 #### A structure lights its approach
 
-*High only, in development and not accepted
-([#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929)). The
+*High only. Accepted on 17 December 2026, by the owner, on the named GPU's frames of
+the Commune Bastion's dock
+([#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929);
+[issue-2175](screenshots/issue-2175/README.md)). Its one number is SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.STRUCTURE_BEAM_SHARE` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. The
 [target frame](screenshots/issue-1799/README.md) shows where a beam leaves a lamp and
 where it meets the ground. On a standing structure that ground is the dock approach or
 the working apron, not a circle of light under the entire building.*
@@ -838,7 +854,7 @@ the working apron, not a circle of light under the entire building.*
   relief throws nothing; no lamp is hoisted into open water to clear it. The building's
   cladding can stand between the lamp and its pool, as another own model can.
 - **The navy's light, not a second instrument.** The beam has a quarter of the bow
-  lamp's power at the same **live** SIG (TUNABLE). It wears the active navy glow, stays
+  lamp's power at the same **live** SIG. It wears the active navy glow, stays
   dark through SIG 15, and stops brightening at 45. A fixed fire independent of SIG
   would light the ground even when the structure's own lamps went quiet (limit 5).
   Full bow power would put a hull's headlight right beside the ground. No fixture,
@@ -850,6 +866,14 @@ the working apron, not a circle of light under the entire building.*
   dark behind two well-lit ships; reserving a slot for a dock would take away a bow.
   Pools, cones, snow and shadows use the existing beam and caster paths, not a second
   kind of spotlight.
+
+Its throw and its pitch limits are a hull flood's (`HIGH_GRAPHICS.LAMPS.FLOOD`), which
+stay TUNABLE with [A beam from each lamp](#a-beam-from-each-lamp) while that step is
+sent back (#2177).
+
+| What | Constant | Value |
+| --- | --- | --- |
+| A fixture's share of a bow beam at the same live SIG | `STRUCTURE_BEAM_SHARE` | 0.25 |
 
 #### A hull's shadow on a hull
 
@@ -958,17 +982,23 @@ id, and that Low's template carries none.
 
 #### Life in the world's light
 
-*In development with the rest of High, and not accepted
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of the crater's
+life at Home, Close and the garden
 ([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837);
-[issue-1837](screenshots/issue-1837/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.LIFE` and `FREE_WATER_HIGH_LIFE` (`packages/shared/src/constants.ts`) until
-a frame of it is accepted. The owner took three calls in session on 20 November 2026,
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[issue-1837](screenshots/issue-1837/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.LIFE` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. Two are not: a deep
+fish's seat light (`LIFE.GLOW.SEAT`, #1857), a step of its own that was not put to the
+owner, stays TUNABLE, and where each body stands (`FREE_WATER_HIGH_LIFE`) stays TUNABLE, as the
+manta's loop has, since [free-water-slice.md](free-water-slice.md) §5 writes bands and
+not slots. The owner took three calls in session on 20 November 2026,
 before any frame: the bodies are the crater's decorative life, the drifting bodies are a
 new jelly model, and the vents are an authored stand on the rim. The schools were the
 step's first instalment and the jelly its third. Its own light is the section after this,
 on a fourth call of the owner's, and the vents the one after that. Three more calls were
-taken in the open with the frames, and wait on the owner: a body's register, a fry's own
-light, and where High's life stands.*
+taken in the open with the frames, and the acceptance took them: a body's register, a
+fry's own light, and where High's life stands.*
 
 The crater's decorative bodies
 ([free-water-slice.md](free-water-slice.md) §5) were props in the world pass under the
@@ -1090,7 +1120,7 @@ does, and nothing Low draws is built, patched or keyed differently.
   [issue-1856](screenshots/issue-1856/README.md)). *The owner accepted its look on
   24 November 2026, on the named GPU's Close frame
   ([issue-1891](screenshots/issue-1891/README.md#on-the-named-gpu)). Its slot stays
-  TUNABLE with the rest of this section until step 3 is accepted.*
+  TUNABLE with the rest of `FREE_WATER_HIGH_LIFE`, though step 3 is accepted.*
   The target's schools are dark masses against lit water. No model, material or light
   is new to get one. A source's volume stops at what the world pass draws, a body as
   the ground ([What is built at High](#what-is-built-at-high)), so a body before a
@@ -1125,9 +1155,9 @@ holds Low's list unmoved under High's.
 | Width of a fry's light, metres | `LIFE.GLOW.SIZE_M` | 0.22 |
 | The least a light is drawn, pixels | `LIFE.GLOW.MIN_PX` | 1.6 |
 | How far toward the eye a light is drawn from its body's axis, metres | `LIFE.GLOW.LIFT_M` | 0.15 |
-| A deep fish's seat light at its centre, in the renderer's linear units | `LIFE.GLOW.SEAT.LEVEL` | 0.6 |
-| Width of a deep fish's seat light, metres | `LIFE.GLOW.SEAT.SIZE_M` | 0.22 |
-| Cosines between a seat's facing and the sight line at which its light is dark, and whole | `LIFE.GLOW.SEAT.FACE` | 0, 0.5 |
+| A deep fish's seat light at its centre, in the renderer's linear units (TUNABLE, #1857) | `LIFE.GLOW.SEAT.LEVEL` | 0.6 |
+| Width of a deep fish's seat light, metres (TUNABLE, #1857) | `LIFE.GLOW.SEAT.SIZE_M` | 0.22 |
+| Cosines between a seat's facing and the sight line at which its light is dark, and whole (TUNABLE, #1857) | `LIFE.GLOW.SEAT.FACE` | 0, 0.5 |
 | A jelly's seat light at its centre, in the renderer's linear units | `LIFE.GLOW.LANTERN.LEVEL` | 0.3 |
 | Width of a jelly's seat light, metres | `LIFE.GLOW.LANTERN.SIZE_M` | 0.55 |
 
@@ -1138,8 +1168,9 @@ over the fry ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues
 numbers are SPEC: the table at this section's foot and `HIGH_GRAPHICS.LIFE.JELLY`
 (`packages/shared/src/constants.ts`) say the same thing, and
 `packages/frontend/test/highSpec.test.ts` holds them together. `JELLY.FAR` is the far
-bloom's, below, and `JELLY.SPILL` stays TUNABLE with
-[A lantern lights what passes it](#a-lantern-lights-what-passes-it). The owner called it in session on 20 November 2026, with a crop of the target
+bloom's, below, and `JELLY.SPILL` is
+[A lantern lights what passes it](#a-lantern-lights-what-passes-it)'s, SPEC since
+17 December 2026. The owner called it in session on 20 November 2026, with a crop of the target
 ([target-jelly.jpg](screenshots/issue-1837/target-jelly.jpg)): bring the jellies closer to
 the target's and develop their bioluminescence, in as many rounds as it takes. Four
 calls were taken in the open on the way, and the owner kept them with the frame: its
@@ -1440,13 +1471,16 @@ Where the river runs, its count and its pace are
 
 #### A lantern lights what passes it
 
-*In development with the rest of High, and not accepted
-([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). The owner
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of a Light Scout
+ordered under a lantern and the manta's pass
+([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861);
+[issue-2175](screenshots/issue-2175/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.LIFE.JELLY.SPILL` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. The owner
 chose the receivers in the issue's thread on 24 November 2026: own hulls' cladding and
 the decorative bodies, the manta included, reopening what
 [#1814](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1814) left closed for
-a hull. Every number is TUNABLE in `HIGH_GRAPHICS.LIFE.JELLY.SPILL`
-(`packages/shared/src/constants.ts`) until a frame of it is accepted.*
+a hull.*
 
 A lantern reads as light, and until this step it lit nothing: a fish could cross a
 bell's glow and stay dark, and a keel could pass under one with no trace of it on the
@@ -1746,14 +1780,19 @@ holds its glide and what the Close eye sees of it.
 
 #### The vents at work
 
-*In development with the rest of High, and not accepted
-([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837);
-[issue-1837](screenshots/issue-1837/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.VENT` and `FREE_WATER_HIGH_VENTS` (`packages/shared/src/constants.ts`)
-until a frame of it is accepted. This is the step's second instalment. The owner's call
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of the crater's
+stand and of Ventfront Divide's field
+([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837),
+[#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853);
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[issue-1837](screenshots/issue-1837/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.VENT` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. Where the stand stands
+(`FREE_WATER_HIGH_VENTS`) stays TUNABLE, as High's life's slots do. This is the step's
+second instalment. The owner's call
 of 20 November 2026 put an authored vent stand on the crater's rim. Three more calls were
-taken in the open with the first frames, and wait on the owner: what a chimney breathes
-at High, which chimneys breathe it, and where the crater's stand is. The second was
+taken in the open with the first frames, and the acceptance took them: what a chimney
+breathes at High, which chimneys breathe it, and where the crater's stand is. The second was
 overturned by the round's critic, and the owner then took it on a frame of a vent field
 ([#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853);
 [issue-1853](screenshots/issue-1853/README.md)), as written under it.*
@@ -1829,8 +1868,8 @@ another way.
   holds a mark over a volume by construction, and the limit refuses only a light a mark
   cannot be read over. The stand is the frame's brightest light, 231 to 234 of 255 at its
   core over four takes.
-  Two of its numbers are this step's and TUNABLE: both chimneys in one cell, which makes
-  one source of √2 where two cells would make two, and the slot. The third is not: the
+  Two of its numbers are this step's: both chimneys in one cell, which makes
+  one source of √2 where two cells would make two, and the slot, which stays TUNABLE. The third is not: the
   `vent` family's strength is step 1's SPEC, accepted on frames that held no vent, and
   this is the first frame of one. If a ring cannot be read over it, that is what turns
   down, by this doc first.
@@ -1839,8 +1878,9 @@ another way.
   software rasteriser's frame; from 1,100 m at pitch 35 each keeps its own. The owner kept
   the `vent` family's strength on 29 November 2026, as the crater's stand was kept
   (#1863), until a frame on the named GPU says otherwise
-  ([#1908](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1908)). A change
-  turns the family down over a field, by this doc first.
+  ([#1908](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1908)). It kept it
+  again on the named GPU's frame of the field on 17 December 2026, accepting the step
+  (#1853). A change turns the family down over a field, by this doc first.
 - **A chimney stays a prop.** Beside the rig, its stone can catch an own hull's beam
   ([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)). Its emissive
   mouth is still the file's.
@@ -1865,16 +1905,17 @@ both columns, beside the same hull silent
 
 #### Snow in a beam
 
-*In development with the rest of High, and not accepted
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of a beam across
+the vent stand's plume, beside the same hull silent
 ([#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855);
-[issue-1855](screenshots/issue-1855/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.MOTES` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. Three calls were taken in the open with the first frames: which snow a beam
-lights, how bright a mote may stand, and how a beam is put across the vent stand's
-plume. **The owner kept all three** in session on 20 November 2026, on the software
-rasteriser's frames. That is not the look's acceptance, which waits on the named GPU's
-frames, gate 6's 8 ms and gate 7's glance. The readings not taken stay written under
-each.*
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[issue-1855](screenshots/issue-1855/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.MOTES` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. Three calls were taken
+in the open with the first frames: which snow a beam lights, how bright a mote may
+stand, and how a beam is put across the vent stand's plume. **The owner kept all three**
+in session on 20 November 2026, on the software rasteriser's frames, and accepted the
+look on the named GPU's. The readings not taken stay written under each.*
 
 The target frame's searchlight cones are full of lit particles
 ([issue-1799](screenshots/issue-1799/README.md)). A beam lit the ground, the cladding,
@@ -1971,16 +2012,19 @@ loud hull and none at Low or on Silent Running.
 
 #### The crater from above
 
-*In development with the rest of High, and not accepted
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of the crater at
+Survey and Home
 ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891);
-[issue-1891](screenshots/issue-1891/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.CRATER` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. **The owner took three calls.** Two were in session on 22 November 2026, on a
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[issue-1891](screenshots/issue-1891/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.CRATER` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. **The owner took three
+calls.** Two were in session on 22 November 2026, on a
 software rasteriser's frames of four prototypes: what the step builds, and that the
 survey ink takes the water. The third, on 29 November 2026, brings the walls' shade in
 with the column's knee
-([#1950](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1950)). None is the
-look's acceptance, which waits on the named GPU's frames. The readings not taken stay
+([#1950](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1950)). None was the
+look's acceptance, which came on the named GPU's frames. The readings not taken stay
 written under each.*
 
 From the survey dolly the free-water crater read as built: flat panels with dark

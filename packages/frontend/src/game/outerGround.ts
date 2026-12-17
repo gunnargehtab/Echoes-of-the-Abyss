@@ -22,8 +22,8 @@
  * is clamped onto the map as it always was (`PerspectiveView.resolveGround`),
  * and the survey draws no ink on it, since the chart ends at the rim. Pure
  * data and one shader patch's text, with no three.js at run time, so it runs
- * under node. Every number is TUNABLE in `HIGH_GRAPHICS.CRATER.OUTER` until a
- * frame of it is accepted.
+ * under node. Every number is SPEC in `HIGH_GRAPHICS.CRATER.OUTER`, accepted
+ * by the owner on 17 December 2026 (#2175).
  */
 
 import { DEPTH, HIGH_GRAPHICS } from '@echoes/shared';

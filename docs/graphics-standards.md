@@ -409,7 +409,7 @@ browser's compositor and a weaker card.
   what is wired. The default stays Low until the owner accepts the High slice whole
   ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)) and says the
   default moves. A step's frame accepted on the way does not move it: four were on
-  19 November 2026, one on 24 November and two on 13 December
+  19 November 2026, one on 24 November, two on 13 December and seven on 17 December
   ([art-direction.md](art-direction.md#what-is-built-at-high)), and the other steps are
   not accepted. A player can therefore choose High before it is
   accepted, and until then the control names it as in development. The hosted playtest

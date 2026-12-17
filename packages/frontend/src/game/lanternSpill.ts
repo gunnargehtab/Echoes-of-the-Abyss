@@ -39,7 +39,7 @@
  * and every group closed, so no stale spill outlives the free-water view
  * that collected it.
  *
- * TUNABLE until a frame of this step is accepted:
+ * SPEC since the owner accepted this step on 17 December 2026 (#2175):
  * `HIGH_GRAPHICS.LIFE.JELLY.SPILL` in packages/shared/src/constants.ts.
  */
 import { Color, Vector3, Vector4 } from 'three';
