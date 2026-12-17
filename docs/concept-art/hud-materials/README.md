@@ -7,6 +7,14 @@ specification. [ui-ux.md](../../ui-ux.md) and [style-neon-noir.md](../../style-n
 stay the source of every rule cited below, and nothing here changes one until a direction
 is chosen and those documents are edited to say so.
 
+**All four were chosen, one per navy** (December 2026, #2178): A for the Consortium, B for
+the Commune, C for the Directorate and D for the Knights. What was taken is each
+direction's material, ornament, type and control shapes, as a dress on the Console's own
+layout: [ui-ux.md](../../ui-ux.md) §12.5 has the rules and
+[style-neon-noir.md](../../style-neon-noir.md), "Navy dress", the tokens. What was not
+taken is anything a frame moves or bends: the fan gauge and the coil for SIG, the round
+scope over the water, the ladder on the right edge. Those stay concept art.
+
 This is the second round. The [first](../hud-mockups/README.md) compared layouts and chose
 the Console; this one keeps that moment and that content and asks what the chrome is
 *made of*.
@@ -107,6 +115,12 @@ first:
 
 Each also re-shapes the SIG meter and the depth ladder (§3, §8) while keeping their values,
 stops and readouts. C and D move the ladder to the right edge.
+
+As adopted (#2178), three were made in the bible first and one was avoided. "Neon is
+information, never decoration" is now read with "Navy dress": material is not neon, and
+glow stays on information. The display face and the material tokens were written there
+too. The §2 chrome budget was never broken, and neither was the darkness default: a dress
+fills the Console's own rectangles, so it costs no more of the water.
 
 ## How they were checked
 

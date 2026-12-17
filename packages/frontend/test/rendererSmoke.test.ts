@@ -150,6 +150,8 @@ import {
   TIER_STYLE,
   UI,
 } from '../src/game/palette.ts';
+import { CHROME, DRESS, HUD_DRESS } from '../src/game/hudDress.ts';
+import { kitFor } from '../src/game/hudDressKit.ts';
 import { RING_FAR_ALPHA, RING_NEAR_ALPHA } from '../src/game/scopeSweep.ts';
 import {
   BufferAttribute,
@@ -292,7 +294,9 @@ function barGrey(app: HeadlessApplication, label: string): boolean {
   };
   walk(app.stage as unknown as Container);
   assert.equal(found.length, 1, `${label} is not on the command card exactly once`);
-  return found[0]!.style.fill === UI.textDim;
+  // A greyed key's label is its dress's (docs/ui-ux.md §12.5), so the ink is
+  // asked of the dress in force rather than restated here.
+  return found[0]!.style.fill === kitFor(DRESS.name).keyInk({ active: false, enabled: false });
 }
 
 /** `TOP_BAR_HEIGHT` in EchoRenderer, restated so a change to it fails here. */
@@ -9434,11 +9438,72 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     return world;
   }
 
+  it("wears the seat's navy from the first snapshot, and plate VI before it", async () => {
+    // docs/ui-ux.md §12.5, rule 5. A seat is assigned in the lobby and changes
+    // with every card tried there, so an identity alone dresses nothing.
+    type Dressed = { blockTitles: Text[]; sigLabel: Text };
+    const world = await boot();
+    try {
+      // `boot` seats the Consortium and applies a snapshot: a match under way.
+      world.frame(2);
+      assert.equal(DRESS.name, 'brass', 'the Consortium\u2019s dress, in its match');
+      const hud = world.chart as unknown as Dressed;
+      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.brass.fontDisplay);
+
+      // A rematch is a lobby again: seated, and nothing heard yet.
+      world.chart.resetForNewMatch();
+      world.chart.setIdentity(0, Faction.Hadron);
+      world.frame(2);
+      assert.equal(DRESS.name, 'plate', 'seated and unheard: the port\u2019s card');
+      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.plate.fontDisplay);
+
+      world.chart.applySnapshot(cannedSnapshot(301));
+      world.frame(2);
+      assert.equal(DRESS.name, 'atlas', 'the Knights\u2019 dress, once the room has spoken');
+      assert.equal(CHROME, HUD_DRESS.atlas.ink);
+      // Every label built in the port's faces is moved, not only the new ones.
+      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.atlas.fontDisplay);
+      assert.equal(hud.sigLabel.style.fontFamily, HUD_DRESS.atlas.fontData);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lights ENGAGE in what asks while it waits on a target, and not before', async () => {
+    // §12.5, "Two chrome inks". A toggle tells; a key waiting on the next
+    // click asks. Read off the command bar's own draw, in the Directorate's
+    // dress, whose asks ink no other part of a key is drawn in.
+    type Bar = { barGraphics: Graphics; pendingAttackMove: boolean; activeTab: string };
+    const world = await selected(Faction.Directorate, {});
+    try {
+      const bar = world.chart as unknown as Bar;
+      const asks = HUD_DRESS.cic.ink.asks;
+      // ENGAGE stands on the squad card.
+      bar.activeTab = 'squad';
+      world.frame(2);
+      const asking = () =>
+        bar.barGraphics.context.instructions.filter(
+          (instruction) => (instruction.data.style as { color?: number }).color === asks
+        ).length;
+      assert.equal(asking(), 0, 'nothing on the bar asks while no order is armed');
+      bar.pendingAttackMove = true;
+      world.frame(2);
+      assert.ok(asking() > 0, 'an armed ENGAGE is lit in the asks ink');
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('inks the selection and command rules, and only those two', async () => {
     const world = await selected(Faction.Bathyarch, {});
     try {
       assert.equal(rulesIn(world, accentOf(Faction.Bathyarch)).length, 2);
-      assert.ok(rulesIn(world, UI.accent).length > 0, 'the other blocks keep the cyan rule');
+      // The Consortium's dress engraves its other rules in the brass's shadow
+      // ink, which is no navy's accent (docs/ui-ux.md §12.5).
+      assert.ok(
+        rulesIn(world, HUD_DRESS.brass.ink.frameLo).length > 0,
+        "the other blocks keep their dress's own rule"
+      );
     } finally {
       world.teardown();
     }

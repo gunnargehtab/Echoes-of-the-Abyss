@@ -118,6 +118,11 @@ instead of Solo game. Pair it with a tutorial `--steps` module: Sorrowgate is an
 unarmed listening/escort mission, so the default ping smoke is not its acceptance
 test. A `?mission=` deep link skips the briefing and does not prove that door.
 
+`--faction 0-3` takes a navy in the lobby before readying: 0 Consortium, 1 Commune,
+2 Directorate, 3 Knights. The match HUD wears the seat's navy (`docs/ui-ux.md` §12.5), so
+a HUD change is captured once per navy. A card a computer commander holds is freed by
+standing every computer commander down, which leaves the match with no opponent.
+
 Pass `--steps` with an ES module that default-exports an async function. It
 receives the connected `page` (a Playwright page, already in a live match) and
 a `shot(name)` helper that numbers screenshots in call order:
@@ -406,9 +411,9 @@ timing out opaquely.
 is drawn by Pixi, so selectors match nothing — but `.lobby-ready`,
 `.lobby-faction`, `.lobby-roster-row` and `.result-rematch` are ordinary
 buttons, and Playwright can read and click them normally. If you need a
-specific navy, click its `.lobby-faction` card before readying; a card another
-commander already holds is disabled, because uniqueness is enforced on the
-server.
+specific navy, pass `--faction`, which clicks its `.lobby-faction` card before
+readying; a card another commander already holds is disabled, because uniqueness
+is enforced on the server.
 
 **A dropped connection is not the end of the run.** The client keeps its seat
 for 90 s and re-takes it automatically, and it parks its reconnection token in

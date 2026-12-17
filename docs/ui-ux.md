@@ -502,7 +502,7 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
 
 - Silent units render at **0.45 alpha** — quiet is a visible state.
 - Weapon, shield, repair, mine and build actions grey out **with a reason attached** (`disabled — silent running`, or `disabled — silence order` where a mission rule is what withholds them), never silently.
-- The selection panel shows the live speed penalty as a number — `SPEED −45%` on a line of its own under the card's state line, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `SPEED −20%` — no faction reads a different UI. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
+- The selection panel shows the live speed penalty as a number — `SPEED −45%` on a line of its own under the card's state line, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `SPEED −20%` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
 - Issuing an attack order to a silent unit raises a **break-silence confirmation** the first three times per match, showing the +40 SIG spike it will produce. After that it is trusted and the confirmation stops.
 
 ---
@@ -1526,21 +1526,99 @@ they understand it, and a player at −18 dB of master has to be able to *read* 
 
 ## 12.5 Faction Dress
 
-The interface epic (#187) asks for individual design for each faction, and most of the
-answer is already law scattered through this document; this section gathers it so nobody
-re-answers it faction by faction.
+The interface epic (#187) asked for individual design for each faction. Until December 2026
+this section answered with one sentence, *the instrument does not change, the hand holding
+it does*, and gave a navy its ink, its silhouette, its timbre and its register and nothing
+on the chrome. The owner then asked for four interfaces, one per navy, drawn from the four
+material directions of [concept-art/hud-materials/](concept-art/hud-materials/README.md)
+(#2178). The old sentence was two rules in one, and only one of them was about reading the
+water. This section keeps that one and drops the other.
 
-**The instrument does not change. The hand holding it does.** Layout, meter geometry, tier
-encoding, binding defaults and the chrome grammar — cyan tells you, magenta asks you, red
-warns you ([style-neon-noir.md](style-neon-noir.md)) — are identical across the four
-navies. §7 already says it for one case: no faction reads a different UI. It generalises
-because it must. The tier scale survives colour vision deficiency by shape and alpha
-before hue (§11), and it survives faction choice the same way — a player who has learned
-to read the water on one navy has learned it for all four. Asymmetry belongs in the
-simulation, where every faction trait argues sound or depth
-([game-identity.md](game-identity.md)); an amber-riveted SIG meter argues neither.
+**The reading does not change. What the instrument is made of does.** A player who has
+learned to read the water on one navy has learned it for all four: that promise stands, and
+it is what the first list below protects. What a console is built from, what its keys look
+like and what face its titles are set in say whose console it is, and the second list hands
+those to the navy.
 
-Where faction identity *does* reach the interface, it already has its places:
+**What no navy changes.** These are identical across the four, and a dress that moved one
+would be a different interface rather than a different dress:
+
+- **Layout** (§2). Every panel, block, cell and readout stands where the Console puts it,
+  at the size the Console gives it. A command cell never moves, which is the one thing
+  muscle memory can hold, and §11's 44 px floor is measured on that shared geometry.
+- **Every value, stop and word.** `SIG 042 / 100` and its stops at 30 and 65 (§3), the
+  band depths on the ladder (§8), the tier scale and its shapes (§4, §11), the binding
+  defaults (§9), every label and every refusal.
+- **The information inks.** The SIG bands, the threat red, the friendly teal, the tier
+  inks, the resource inks and the price ink are the active colour-vision palette's
+  ([style-neon-noir.md](style-neon-noir.md)), never a dress's. Red warns on every console.
+- **The laws.** §1's five principles, no hostile total anywhere, the clear centre of the
+  water, the fold and scroll rules of §2, reduced motion (§11).
+
+**What a navy's dress owns.** Everything a panel is drawn *with*:
+
+- **Material**: the panel's fill and how opaque it is, its frame, its header band.
+- **Ornament**: rivets, lobes, pressure ports, pins. Ornament carries no light.
+- **Type**: one display face for titles and one tabular data face for everything else.
+- **The shape of a control**: a command cell, a tab, a fleet chip, a production track.
+- **The frame of an instrument**: the SIG meter's housing, the scope's bezel, the ladder's
+  tube. The scale inside the frame is the first list's.
+- **Two chrome inks**: what *tells* and what *asks*, the roles `neon-cyan` and
+  `neon-magenta` play on the port's chrome. Each dress inks them from its own material. A
+  toggled key is lit in what tells. A key that waits on the next click is lit in what
+  asks: ENGAGE with its target still to pick, a structure still to place.
+
+| Navy | Dress | Made of | Titles | Data |
+| --- | --- | --- | --- | --- |
+| Consortium | Brass Bathysphere | Brass rails, verdigris, porthole glass, bakelite keys, oxblood enamel | Federo | IBM Plex Mono |
+| Commune | Living Reef | Nacre shell with a lobed free edge, pearl rim, lit membrane | Fraunces | DM Mono |
+| Directorate | Abyssal CIC | Powder-coated gunmetal, one titanium edge, water glass, bolted ports | Big Shoulders Stencil | JetBrains Mono |
+| Knights | Cyanotype Atlas | Prussian-blue paper, ruled ice ink, brass pins, index cards | IM Fell English SC | Courier Prime |
+
+The pairing follows each navy's *Visual Identity* ([factions.md](factions.md)). The
+Consortium's hulls are riveted and repaired, and brass already sat beside its amber. The
+Commune's technology is grown, not built. The Directorate is a military command that
+regiments what it grows. The Knights descend from a surveyor, keep a Score and seal what
+their technicians write. The tokens and each dress's anatomy are in
+[style-neon-noir.md](style-neon-noir.md), "Navy dress".
+
+Six rules bind every dress:
+
+1. **A dress draws inside the Console's rectangles.** A frame, a lobe or a rail is cut from
+   the panel's own box, so no dress costs more of the water than §2's budget and no
+   ornament reaches the centre of the view. An instrument's frame (the SIG housing, the
+   scope's bezel, the ladder's tube) stands round its instrument instead, at most 7 px
+   outside it, in the margin the Console already keeps there.
+2. **Ornament carries no light.** Glow is spent on information only: a toggled key, an
+   armed order, a live value. This is "neon is information, never decoration"
+   ([style-neon-noir.md](style-neon-noir.md)) held by all four, and it is what lets a
+   console be made of something without competing with the contacts.
+3. **Text holds its contrast on its own material.** Body and title ink are at least 7:1
+   against the dress's panel fill, label ink at least 4.5:1, and the tells and asks inks at
+   least 3:1. A key's label holds the same on its own face, 7:1 live and 4.5:1 greyed: a
+   refused order is dim, and still read (§7). An information ink is not the dress's to
+   move, so the fill is held to it
+   instead: each keeps at least four fifths of the contrast it has on the plate VI card,
+   in every colour-vision palette. `hudDress.test.ts` measures all four dresses.
+4. **A frame keeps the scale it houses.** The SIG meter is a straight 0 to 100 bar of
+   §3's size in every dress, with its two stops marked on the housing, and the ladder
+   keeps §8's depths. A dress may engrave, segment or bead a bar. It may not bend one.
+5. **Own navy only, and only in a match.** The dress is the navy the player commands. A
+   contact is never dressed: it wears its tier and, from Tier 3, its navy's ink and glyph
+   (below). The port (§14), the lobby and a match until the room's first snapshot wear
+   the plate VI card, because the port belongs to no navy and a lobby's seat changes with
+   every card a commander tries. The menu (§9.5) and a result are the shell's dialogs
+   over a match, and keep the plate VI card too.
+6. **A dress adds no motion** and no sound. Nothing in a frame animates, so reduced motion
+   (§11) has nothing to hold still.
+
+**Not adopted: moving an instrument.** The concept frames also re-seat four instruments.
+Brass hangs SIG as a fan gauge from the top centre, the Reef coils it, and the CIC and the
+Atlas stand the ladder on the right edge. None of that is taken. A fan gauge breaks rule 4,
+and a ladder on the other edge breaks the first list. Each is a layout call about a
+permanent instrument, argued in §2 and §8 before it is drawn.
+
+Where faction identity reached the interface before the dress, it still does:
 
 - **Ink** — each navy's primary, accent and glow ([factions.md](factions.md), transcribed
   into `palette.ts` and re-derived per colour-vision palette), carried by hulls,
@@ -1578,7 +1656,8 @@ loud, go silent, go shallow, fire.
 
 A **doctrine mark** is the navy's glyph, drawn in its console accent at the size of the
 line's own type ([style-neon-noir.md](style-neon-noir.md), "Console accent"), half a
-character clear of the bent value and never in place of its ink. The SIG bands, the depth ladder and the price ink keep their
+character clear of the bent value and never in place of its ink. The accent is the navy's
+ink and not its dress's material, so it stays the colour-vision palette's. The SIG bands, the depth ladder and the price ink keep their
 own colours, because the accent is identity and those are information. The two rule lines
 take the same ink and are the marks' legend: they say which ink means *yours*.
 
@@ -1589,8 +1668,8 @@ Three rules bound it:
 - **Live only.** A mark shows while its bend is in effect and is gone when it is not. The
   Consortium's mark lit is the Klaxon paying for the noise, which is the point of reading
   it at the moment of the trade (§7).
-- **Dress, not layout.** No panel moves and no meter changes shape. A mark sits in the
-  space beside a value the console already prints, or it waits.
+- **A mark, not a layout.** No panel moves for one. A mark sits in the space beside a
+  value the console already prints, or it waits.
 
 `ENGAGE` prints a shot's price in loudness (§9, "What a shot costs"), and the Knights' mark
 stands beside it.
@@ -1638,6 +1717,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Attention on the scope | Implemented (§5, #206, #209) — exposure wedge, under-fire pulse, idle marker, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
+| Navy dress (§12.5) | Implemented (#2178) — `hudDress.ts` holds the four dresses' role inks, opacities and faces, `hudDressKit.ts` draws each one's band, panel, key, chip, track, SIG housing, scope bezel and ladder tube inside the Console's rectangles, and `App.css` dresses the orders panel and the two logs from `data-dress`. `EchoRenderer` wears the seat's navy from the room's first snapshot and the plate VI card before it. `hudDress.test.ts` holds rule 3's contrast floors, rule 1's boxes, the two SIG stops on every housing, and the style guide's token table against the code. Not adopted: an instrument that moves or bends (the fan gauge, the round scope, the ladder on the right edge) |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside SIG over 60 and the Directorate's beside a depth above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads; on the SOUR line the Directorate's waits, because the `·` after the depth leaves it no room. The card prints §7's speed penalty while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, on a third line of its own, and the Commune's `SPEED −20%` wears its mark. `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`). `rendererSmoke.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623) — `you were pinged`, `under fire`, `idle — mined out`, `went loud` |
@@ -2318,5 +2398,5 @@ renderer work rather than mixer work, so each names what it moves:
 - **[free-camera.md](free-camera.md)** — the freed camera §9's three new verbs drive, and why §5's scope box became the compass
 - **[campaign.md](campaign.md)** — the twenty-nine missions §14's board is a rendering of
 - **[concept-art/hud-mockups/](concept-art/hud-mockups/README.md)** — three directions for the in-match interface, each measured against the rules above: what it keeps, what it breaks, and what the break buys
-- **[concept-art/hud-materials/](concept-art/hud-materials/README.md)** — the second round: four materials for the chosen Console moment (brass, nacre, gunmetal, cyanotype), each keeping every information law and breaking the same four style rules
+- **[concept-art/hud-materials/](concept-art/hud-materials/README.md)** — the second round: four materials for the chosen Console moment (brass, nacre, gunmetal, cyanotype), each keeping every information law and breaking the same four style rules; adopted one per navy as §12.5's dress
 - **[tech-stack.md](tech-stack.md)** — why the client is allowed so little
