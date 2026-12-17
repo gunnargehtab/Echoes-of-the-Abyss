@@ -696,9 +696,9 @@ faction and no interface token wears. The owner accepted them with High's first 
 | `water-resonance` | `#443961` | Resonance Fields |
 | `water-coral` | `#334148` | Coral Ruins |
 
-**Life's own light at High.** *In development with
-[#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837), and not accepted, but for `jelly-lantern`, accepted with the
-lanterns on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)).* Three more world-owned sources at the High graphics quality, each the light a
+**Life's own light at High.** *Accepted with
+[#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837) on 17 December 2026, and `jelly-lantern` with the
+lanterns on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)), but for a deep fish's seats (#1857), still in development.* Three more world-owned sources at the High graphics quality, each the light a
 body of the free-water crater's decorative life carries of its own
 ([art-direction.md](art-direction.md#life-in-the-worlds-light)).
 
@@ -818,7 +818,7 @@ All three are placed by the fixture's authored loops and answer nothing a match 
 (rule 4). `LIFE_GLINT` and each palette's `lantern` and `comb` in
 `packages/frontend/src/game/palette.ts` transcribe them.
 
-**A vent's breath at High.** *In development with #1837 and #1853, and not accepted.*
+**A vent's breath at High.** *Accepted with #1837 and #1853 on 17 December 2026.*
 The steam over a chimney's mouth is world light in `vent-ember`, as the table says, at
 Low. Wherever High draws, over every chimney standing, it is drawn as matter
 and takes no token of its own: a column shows by the light that falls on
@@ -827,9 +827,9 @@ searchlight in its navy's glow where one crosses
 ([art-direction.md](art-direction.md#the-vents-at-work)). Rules 4 and 5 hold: it is
 placed by the map's chimneys, and wears no hue but those lights'.
 
-**Snow in a beam at High.** *In development with
-[#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855), and not
-accepted.* Marine snow is the water's, in the water's one blue, at both qualities. At
+**Snow in a beam at High.** *Accepted with
+[#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855) on
+17 December 2026.* Marine snow is the water's, in the water's one blue, at both qualities. At
 High the fine snow inside an own hull's searchlight is drawn as matter too, and takes no
 token of its own: a mote shows by the beam that falls on it, in that navy's glow, and by
 nothing else ([art-direction.md](art-direction.md#snow-in-a-beam)). It is agent light on

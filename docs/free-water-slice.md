@@ -359,8 +359,8 @@ than moved from it, by the owner's calls of that day:
 Life may cross the clearing row although plants may not: a crab, a fry or a fish is
 neither a tall prop nor a blocker (§3).
 
-**High's own life (#1837).** *In development with the High graphics quality's third
-look step, and not accepted. The owner chose the crater's decorative life as that step's
+**High's own life (#1837).** *Accepted with the High graphics quality's third look step
+on 17 December 2026; the slots below stay TUNABLE, as placement. The owner chose the crater's decorative life as that step's
 bodies in session on 20 November 2026.* The list above is Low's, and High draws all of it.
 Behind the Graphics quality setting the fixture stands more, where
 [the target's](screenshots/issue-1799/README.md) Home and Close cameras read a body:
@@ -628,8 +628,8 @@ every rule of this section: no reaction, no collision, no tell, the same river f
 client, held still under reduced motion. The numbers stay TUNABLE in
 `FREE_WATER_HIGH_LIFE.BLOOM`, accepted with the band (#1939).
 
-**High's own vents (#1837).** *In development with the same look step, and not accepted.
-The owner chose an authored stand on the rim in session on 20 November 2026, against
+**High's own vents (#1837).** *Accepted with the same look step on 17 December 2026; the
+slots stay TUNABLE, as placement. The owner chose an authored stand on the rim in session on 20 November 2026, against
 frames from another map and against leaving the vents out.* At High the fixture stands
 one vent stand, by authored slots as its plants are: two `env-vent-chimney` and three
 `env-vent-basalt`, the Thermal Veins' retained kit, each at scale 1. Low stands none of
@@ -1123,7 +1123,7 @@ its ink with them:
 
 **At the High graphics quality** the crater is judged again from the survey dolly (#1891),
 where it still read as built: panels with outlines, a black pocket and a square edge. That
-look is in development and moves no ground. The water over each floor takes its light,
+look was accepted on 17 December 2026, and it moves no ground. The water over each floor takes its light,
 each wall hides the Lid's glow from the floor under it, and the survey ink fades with the
 ground it lies on ([art-direction.md](art-direction.md#the-crater-from-above)). The
 ground also runs on 2,000 m past the map's edge and falls away to the map's floor: the

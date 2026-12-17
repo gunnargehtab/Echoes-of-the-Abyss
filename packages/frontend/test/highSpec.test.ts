@@ -18,7 +18,13 @@
  * and life by depth band (#1939): the jelly as a lantern, the far bloom and
  * the comb jelly. The lantern's block holds two that are not its own: the
  * far bloom's, which its own section prints, and the spill a lantern throws
- * (#1861), which stays TUNABLE. A block names those as `except`.
+ * (#1861). A block names those as `except`.
+ *
+ * On 17 December 2026 the owner accepted seven more on the named GPU's frames
+ * (#2175, #2176): a structure's light, life in the world's light, the spill,
+ * the vents, snow in a beam and the crater from above, and a searchlight on a
+ * standing prop, which adds no number. `LIFE`'s own table prints a deep fish's
+ * seat light too (#1857), still TUNABLE, so moving it moves the doc's cell.
  */
 
 import assert from 'node:assert/strict';
@@ -34,18 +40,21 @@ const HEADINGS = {
   HULL_LIGHT: "#### A model in the world's light",
   HULL_SURFACE: "#### A navy's surface",
   SEARCHLIGHT: "#### An own hull's searchlight",
-  // In development (#1845): its numbers are TUNABLE, and searchlights.test.ts holds its table.
+  // In development (#1845, sent back as #2177): its numbers are TUNABLE, and
+  // searchlights.test.ts holds its table.
   LAMPS: '#### A beam from each lamp',
+  STRUCTURE: '#### A structure lights its approach',
   CAST: "#### A hull's shadow on a hull",
-  // In development (#1837): its numbers are TUNABLE, and no table here holds them.
   LIFE: "#### Life in the world's light",
   JELLY: '#### A jelly is a lantern',
   FAR: '#### A far bloom of lanterns',
-  // In development (#1861): `LIFE.JELLY.SPILL` is TUNABLE.
   SPILL: '#### A lantern lights what passes it',
   COMB: '#### A comb jelly is eight seams of light',
   MANTA: '#### A manta shows its belly',
   VENTS: '#### The vents at work',
+  MOTES: '#### Snow in a beam',
+  CRATER: '#### The crater from above',
+  MARK: '#### A mark on the lit world',
 } as const;
 
 /** A section's text, from its heading to the next one this file names. */
@@ -111,7 +120,7 @@ const STEP_1 = ['SAMPLES', 'EXPOSURE', 'LID', 'GROUND', 'WATER', 'AO', 'BLOOM', 
 const FAMILIES = ['vent', 'flora', 'crystal', 'ore', 'civic'] as const;
 
 /**
- * The steps accepted after step 1 (#1814, #1811, #1836, #1867, #1928, #1939): a
+ * The steps accepted after step 1 (#1814, #1811, #1836, #1867, #1928, #1939, #2175): a
  * block each, printed by the section that owns it, which ends where the next of
  * the doc's begins. `except` names the blocks inside one that it does not print.
  */
@@ -120,7 +129,14 @@ const LATER_STEPS: readonly { block: string; heading: string; next: string; exce
     { block: 'HULL_LIGHT', heading: HEADINGS.HULL_LIGHT, next: HEADINGS.HULL_SURFACE },
     { block: 'HULL_SURFACE', heading: HEADINGS.HULL_SURFACE, next: HEADINGS.SEARCHLIGHT },
     { block: 'SEARCHLIGHT', heading: HEADINGS.SEARCHLIGHT, next: HEADINGS.LAMPS },
+    { block: 'STRUCTURE_BEAM_SHARE', heading: HEADINGS.STRUCTURE, next: HEADINGS.CAST },
     { block: 'CAST', heading: HEADINGS.CAST, next: HEADINGS.LIFE },
+    {
+      block: 'LIFE',
+      heading: HEADINGS.LIFE,
+      next: HEADINGS.JELLY,
+      except: ['LIFE.JELLY', 'LIFE.COMB', 'LIFE.MANTA'],
+    },
     {
       block: 'LIFE.JELLY',
       heading: HEADINGS.JELLY,
@@ -128,8 +144,12 @@ const LATER_STEPS: readonly { block: string; heading: string; next: string; exce
       except: ['LIFE.JELLY.FAR', 'LIFE.JELLY.SPILL'],
     },
     { block: 'LIFE.JELLY.FAR', heading: HEADINGS.FAR, next: HEADINGS.SPILL },
+    { block: 'LIFE.JELLY.SPILL', heading: HEADINGS.SPILL, next: HEADINGS.COMB },
     { block: 'LIFE.COMB', heading: HEADINGS.COMB, next: HEADINGS.MANTA },
     { block: 'LIFE.MANTA', heading: HEADINGS.MANTA, next: HEADINGS.VENTS },
+    { block: 'VENT', heading: HEADINGS.VENTS, next: HEADINGS.MOTES },
+    { block: 'MOTES', heading: HEADINGS.MOTES, next: HEADINGS.CRATER },
+    { block: 'CRATER', heading: HEADINGS.CRATER, next: HEADINGS.MARK },
   ];
 
 describe("High's step 1, as SPEC", () => {
