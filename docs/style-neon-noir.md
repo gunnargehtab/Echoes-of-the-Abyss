@@ -333,7 +333,8 @@ None of these is re-derived per colour-vision palette. A dress owns no informati
 the chrome tokens they replace were already shared by all three palettes
 ([Colour-vision palettes](#colour-vision-palettes)). What a dress must hold instead is
 contrast on its own material: `text` and `title` at least 7:1 on `ground` and `head`,
-`textDim` at least 4.5:1, `tells` and `asks` at least 3:1. `hudDress.test.ts` measures it.
+`textDim` at least 4.5:1, `tells` and `asks` at least 3:1. A key's label holds the same
+on the key's own face: 7:1 live, 4.5:1 greyed. `hudDress.test.ts` measures it.
 
 ### Material ramps
 
@@ -344,7 +345,7 @@ one pixel each, and never a gradient or a texture on the canvas HUD.
 | --- | --- | --- |
 | `brass` | Spec cap, brass shadow, recess | `#F6E2AE`, `#5A4527`, `#1A130A` |
 | `brass` | Verdigris, enamel highlight, deep glass | `#3E8E7E`, `#8A2D33`, `#061517` |
-| `brass` | A lit key's label, a dead key's face | `#C4EDE2`, `#3E3B35` |
+| `brass` | A lit key's label, a dead key's face | `#C4EDE2`, `#37342F` |
 | `cic` | Gunmetal 950, 900, 700, 600 | `#0A0E12`, `#12171D`, `#2A333E`, `#3A4552` |
 | `cic` | The water glass's port edge | `#2F7E78` |
 | `atlas` | An index card, and one lit | `#163454`, `#1E4268` |
@@ -375,14 +376,15 @@ Console hands them.
 | Band (strip, console) | Deep glass under a brass rail | A shell whose free edge is lobed, the lobes cut from its own depth | Gunmetal under one titanium edge | Paper, ruled along its free edge |
 | Panel | Teal glass in a brass frame over a verdigris hairline, a rivet in each corner | A 16 px shell, pearl rim, violet sheen, a radiolarian lattice | A plate chamfered at two corners over a water-glass well, two cap screws | A ruled sheet held by two brass pins |
 | Header | A brass rail with an oxblood cartouche cut to the title | A hairline under the title | An engraved title plate | A rule closed by an engraver's diamond |
-| Key | Bakelite in a brass collar, verdigris when on | A pill, its rim biolume when on | A recessed cap over a backlight bar when on | An index card with a dog-ear |
+| Key | Bakelite in a brass collar, verdigris when on | A pill, its rim biolume when on | A recessed cap over a backlight bar when on | An index card with a dog-ear, ruled in ink when on |
+| Key, armed | Collar and face in `asks` | Rim and label in `asks` | Edge and bar in `asks` | Ruled in `asks` |
 | Chip | A brass-edged well | A small shell | A cap over a status bar | A card |
 | SIG housing | A sight glass, the stops notched in the brass | A membrane tube, a pearl bead over each stop | A pod of twenty segments, the stops cut full height | An engraved scale, a division every 10 and the stops cut longer |
 | Scope bezel | A brass ring, riveted | A pearl rim, a bead at each bearing | A bolted bezel, a tick at each bearing | A compass card's ticks |
 | Ladder tube | Glass between brass caps | A membrane tube | A gunmetal slot | A ruled column |
 
-Only a toggled key takes a halo, and only in the Reef, where the rim is the whole of the
-key's state. Ornament never does (ui-ux.md §12.5, rule 2).
+Only a lit key takes a halo, toggled or armed, and only in the Reef, where the rim is the
+whole of the key's state. Ornament never does (ui-ux.md §12.5, rule 2).
 
 The strip's second row of readouts stands on the row above its last pixel, so a band's
 edge is thinner there than on the console: one line of brass, of titanium or of ink, and a

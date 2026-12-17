@@ -1070,6 +1070,12 @@ interface BarButton {
   enabled: boolean;
   /** Rendered highlighted (e.g. Silent Running currently on). */
   active: boolean;
+  /**
+   * Highlighted because it waits on the player's next click: ENGAGE with a
+   * target still to pick, a structure still to place. Lit in the dress's
+   * *asks* ink, where a toggle is lit in what *tells* (docs/ui-ux.md §12.5).
+   */
+  armed?: boolean;
   action: () => void;
   /**
    * What the hint bar says when the button is pressed while disabled — the
@@ -2587,10 +2593,11 @@ export class EchoRenderer {
     });
     this.bannerLabel.anchor.set(0.5);
 
-    // The card's header takes the cyan "interface voice" (docs/style-neon-noir.md).
+    // The card's header takes the "interface voice" (docs/style-neon-noir.md):
+    // what tells, cyan on the plate VI card and each dress's own ink in a match.
     this.infoName = new Text({
       text: '',
-      style: { ...display, fontSize: 15, letterSpacing: 1, fill: CHROME.title },
+      style: { ...display, fontSize: 15, letterSpacing: 1, fill: CHROME.tells },
     });
     this.infoLine1 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: CHROME.textDim } });
     this.infoLine2 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: CHROME.textDim } });
@@ -4263,6 +4270,7 @@ export class EchoRenderer {
         label: `CANCEL ${STRUCTURE_SHORT[this.pendingBuild]} ${priceTag(priceOf(stats))}`,
         enabled: true,
         active: true,
+        armed: true,
         action: () => {
           this.pendingBuild = null;
         },
@@ -4439,6 +4447,7 @@ export class EchoRenderer {
         priceMark: fighters && firesEnergy(this.faction),
         enabled: fighters && heldAll === null && this.missionLock('weapons') === null,
         active: this.pendingAttackMove,
+        armed: this.pendingAttackMove,
         // Greyed too for a selection with no hull that fights (`fights`): only
         // Harvester hulls, or none at all.
         refusal:
@@ -5132,7 +5141,12 @@ export class EchoRenderer {
       const alpha = button.enabled ? 1 : 0.35;
       // A key is its dress's (docs/ui-ux.md §12.5): what does not change is
       // that one stands where the Console's grid put it, and says the same.
-      const state = { active: button.active, enabled: button.enabled, tab: button.tab === true };
+      const state = {
+        active: button.active,
+        enabled: button.enabled,
+        tab: button.tab === true,
+        armed: button.armed === true,
+      };
       this.kit.key(g, button, state);
       const text = this.barText(i);
       text.visible = true;
@@ -5885,8 +5899,10 @@ export class EchoRenderer {
     if (dress === this.wornDress) return;
     const from = this.wornDress;
     this.wornDress = dress;
-    // The scope's cached ground carries its frame, in the dress's ink.
+    // The scope's cached ground carries its frame, in the dress's ink, and
+    // the section's carries the ribbon's two rules.
     this.minimapCachedSize = 0;
+    this.sectionProfileKey = '';
     const roles = ['text', 'textDim', 'tells'] as const;
     const visit = (node: Container, chrome: boolean): void => {
       if (node instanceof Text) {
@@ -10966,10 +10982,13 @@ export class EchoRenderer {
     // the thermocline, which is a different rule and so a different ink.
     for (const band of [DepthBand.MidWater, DepthBand.Abyssal]) {
       const by = sectionY(size, DEPTH_BANDS[band].min);
-      g.rect(0, by, size, 1).fill({ color: UI.glassStroke, alpha: 0.7 });
+      g.rect(0, by, size, 1).fill({ color: CHROME.frame, alpha: 0.7 });
     }
     g.rect(0, sectionY(size, LID.DEPTH_M), size, 1).fill({ color: UI.threat, alpha: 0.5 });
-    g.rect(0, sectionY(size, THERMOCLINE.DEPTH_M), size, 1).fill({ color: UI.accent, alpha: 0.85 });
+    g.rect(0, sectionY(size, THERMOCLINE.DEPTH_M), size, 1).fill({
+      color: CHROME.tells,
+      alpha: 0.85,
+    });
 
     // Range along the heading, on the top edge: a tick every 500 m from the
     // focus, and the ping's two radii in the rings' inks, so the section
@@ -11013,7 +11032,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: DRESS.fontData, fontSize: 9, letterSpacing: 1, fill: UI.textDim },
+        style: { fontFamily: DRESS.fontData, fontSize: 9, letterSpacing: 1, fill: CHROME.textDim },
       });
       this.sectionTexts.push(text);
       this.hud.addChild(text);
@@ -11141,7 +11160,7 @@ export class EchoRenderer {
     const barX = x + 12;
     const barY = y + 34;
     const barW = w - 24;
-    g.rect(barX, barY, barW, 8).fill({ color: 0x000000, alpha: 0.5 });
+    this.kit.track(g, { x: barX, y: barY, w: barW, h: 8 });
     g.rect(barX, barY, barW * Math.max(0, Math.min(1, any.hp / any.maxHp)), 8).fill({
       color: UI.friendly,
     });

@@ -121,7 +121,7 @@ test. A `?mission=` deep link skips the briefing and does not prove that door.
 `--faction 0-3` takes a navy in the lobby before readying: 0 Consortium, 1 Commune,
 2 Directorate, 3 Knights. The match HUD wears the seat's navy (`docs/ui-ux.md` §12.5), so
 a HUD change is captured once per navy. A card a computer commander holds is freed by
-standing that commander down, which leaves the match with no opponent.
+standing every computer commander down, which leaves the match with no opponent.
 
 Pass `--steps` with an ES module that default-exports an async function. It
 receives the connected `page` (a Playwright page, already in a live match) and

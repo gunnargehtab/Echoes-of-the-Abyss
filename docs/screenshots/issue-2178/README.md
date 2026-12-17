@@ -17,6 +17,9 @@ group 1, in Silent Running, with the SQUAD page up.
   keys, an engraved SIG scale with a division every 10.
 - [beside-concept.jpg](beside-concept.jpg): the four concept frames on the left, the four
   live frames on the right.
+- [armed-engage.png](armed-engage.png): each navy's command card with ENGAGE armed, top
+  to bottom in the order above. SILENT is a toggle, lit in what tells. ENGAGE waits on a
+  target, lit in what asks. CHARGE is greyed in three of them, its label still read.
 
 What the pairs show is the limit §12.5 sets. Material, ornament, type and control shapes
 follow the concept. Layout does not: the concept's fan gauge, round scope and right-hand

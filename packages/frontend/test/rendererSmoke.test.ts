@@ -9469,6 +9469,31 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
+  it('lights ENGAGE in what asks while it waits on a target, and not before', async () => {
+    // §12.5, "Two chrome inks". A toggle tells; a key waiting on the next
+    // click asks. Read off the command bar's own draw, in the Directorate's
+    // dress, whose asks ink no other part of a key is drawn in.
+    type Bar = { barGraphics: Graphics; pendingAttackMove: boolean; activeTab: string };
+    const world = await selected(Faction.Directorate, {});
+    try {
+      const bar = world.chart as unknown as Bar;
+      const asks = HUD_DRESS.cic.ink.asks;
+      // ENGAGE stands on the squad card.
+      bar.activeTab = 'squad';
+      world.frame(2);
+      const asking = () =>
+        bar.barGraphics.context.instructions.filter(
+          (instruction) => (instruction.data.style as { color?: number }).color === asks
+        ).length;
+      assert.equal(asking(), 0, 'nothing on the bar asks while no order is armed');
+      bar.pendingAttackMove = true;
+      world.frame(2);
+      assert.ok(asking() > 0, 'an armed ENGAGE is lit in the asks ink');
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('inks the selection and command rules, and only those two', async () => {
     const world = await selected(Faction.Bathyarch, {});
     try {

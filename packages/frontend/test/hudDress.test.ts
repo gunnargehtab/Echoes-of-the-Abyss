@@ -34,7 +34,7 @@ import {
   TIER_STYLE,
   UI,
 } from '../src/game/palette.ts';
-import { kitFor, type Box } from '../src/game/hudDressKit.ts';
+import { kitFor, type Box, type KeyState } from '../src/game/hudDressKit.ts';
 
 const NAVY_DRESSES = ['brass', 'reef', 'cic', 'atlas'] as const;
 const FACTIONS = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
@@ -77,6 +77,21 @@ describe('navy dress (docs/ui-ux.md §12.5)', () => {
       floor('label on ground', ink.textDim, ink.ground, 4.5);
       floor('tells on ground', ink.tells, ink.ground, 3);
       floor('asks on ground', ink.asks, ink.ground, 3);
+    });
+
+    it(`keeps ${name}'s panel ground dark: under 15 % luma`, () => {
+      // style-neon-noir.md "Why neon-noir": the darkness default is what a
+      // material may not spend. concept-art/hud-materials/README.md says the
+      // adopted dresses never broke it.
+      const { ground, well } = HUD_DRESS[name].ink;
+      for (const fill of [ground, well]) {
+        const luma =
+          (0.2126 * ((fill >> 16) & 0xff) +
+            0.7152 * ((fill >> 8) & 0xff) +
+            0.0722 * (fill & 0xff)) /
+          255;
+        assert.ok(luma < 0.15, `${hex(fill)} is ${(luma * 100).toFixed(1)} % luma`);
+      }
     });
 
     it(`sets ${name}'s readouts in a monospaced face, vendored`, () => {
@@ -190,6 +205,19 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
     return { box: { x: b.minX, y: b.minY, w: b.maxX - b.minX, h: b.maxY - b.minY }, steps };
   };
 
+  /** Every colour `draw` fills or strokes with. */
+  const inks = (draw: (g: Graphics) => void): Set<number> => {
+    const g = new Graphics();
+    draw(g);
+    const out = new Set<number>();
+    for (const step of g.context.instructions) {
+      const color = (step.data as { style?: { color?: number } }).style?.color;
+      if (color !== undefined) out.add(color);
+    }
+    g.destroy();
+    return out;
+  };
+
   /** `inner` lies within `outer`, to half a pixel of stroke. */
   const within = (inner: Box, outer: Box, what: string): void => {
     const slack = 0.51;
@@ -296,6 +324,39 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
       const dead = kit.keyInk({ active: false, enabled: false });
       assert.notEqual(live, dead, 'a refusal reads before it is pressed (§7)');
     });
+
+    it(`lights ${name}'s armed key in what asks, and a toggled one in what does not`, () => {
+      // §12.5, "Two chrome inks": a key that waits on the next click (ENGAGE
+      // with a target to pick, a structure to place) is not a toggle.
+      const asks = HUD_DRESS[name].ink.asks;
+      const lit = (state: KeyState): Set<number> =>
+        inks((g) => kitFor(name).key(g, { x: 0, y: 0, w: 90, h: 44 }, state));
+      assert.ok(lit({ active: true, enabled: true, armed: true }).has(asks), 'armed asks');
+      assert.ok(!lit({ active: true, enabled: true }).has(asks), 'a toggle does not ask');
+      assert.ok(!lit({ active: false, enabled: true }).has(asks), 'nor does an idle key');
+    });
+  }
+
+  for (const name of ['plate', ...NAVY_DRESSES] as const) {
+    it(`holds rule 3 on ${name}'s key faces: 7:1 live, 4.5:1 greyed`, () => {
+      const kit = kitFor(name);
+      const states: KeyState[] = [
+        { active: false, enabled: true },
+        { active: true, enabled: true },
+        { active: true, enabled: true, armed: true },
+        { active: false, enabled: false },
+        // A fitted refit: bought, so lit and no longer for sale.
+        { active: true, enabled: false },
+      ];
+      for (const state of states) {
+        const got = contrast(kit.keyInk(state), kit.keyFace(state));
+        const least = state.enabled ? 7 : 4.5;
+        assert.ok(
+          got >= least,
+          `${name} ${JSON.stringify(state)}: ${got.toFixed(2)}:1 is under ${least}:1`
+        );
+      }
+    });
   }
 
   it('keeps the plate VI card for the port: glass, a bevel, a rule, eight ticks', () => {
@@ -362,6 +423,7 @@ describe('the three places a dress is written agree', () => {
       assert.equal(value('--dress-text'), hex(dress.ink.text));
       assert.equal(value('--dress-text-dim'), hex(dress.ink.textDim));
       assert.equal(value('--dress-title'), hex(dress.ink.title));
+      assert.equal(value('--dress-tells'), hex(dress.ink.tells));
       assert.equal(value('--dress-font-display'), dress.fontDisplay);
       assert.equal(value('--dress-font-data'), dress.fontData);
       assert.equal(value('--dress-display-weight'), dress.displayWeight);

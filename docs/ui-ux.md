@@ -1564,7 +1564,9 @@ would be a different interface rather than a different dress:
 - **The frame of an instrument**: the SIG meter's housing, the scope's bezel, the ladder's
   tube. The scale inside the frame is the first list's.
 - **Two chrome inks**: what *tells* and what *asks*, the roles `neon-cyan` and
-  `neon-magenta` play on the port's chrome. Each dress inks them from its own material.
+  `neon-magenta` play on the port's chrome. Each dress inks them from its own material. A
+  toggled key is lit in what tells. A key that waits on the next click is lit in what
+  asks: ENGAGE with its target still to pick, a structure still to place.
 
 | Navy | Dress | Made of | Titles | Data |
 | --- | --- | --- | --- | --- |
@@ -1593,7 +1595,9 @@ Six rules bind every dress:
    console be made of something without competing with the contacts.
 3. **Text holds its contrast on its own material.** Body and title ink are at least 7:1
    against the dress's panel fill, label ink at least 4.5:1, and the tells and asks inks at
-   least 3:1. An information ink is not the dress's to move, so the fill is held to it
+   least 3:1. A key's label holds the same on its own face, 7:1 live and 4.5:1 greyed: a
+   refused order is dim, and still read (§7). An information ink is not the dress's to
+   move, so the fill is held to it
    instead: each keeps at least four fifths of the contrast it has on the plate VI card,
    in every colour-vision palette. `hudDress.test.ts` measures all four dresses.
 4. **A frame keeps the scale it houses.** The SIG meter is a straight 0 to 100 bar of

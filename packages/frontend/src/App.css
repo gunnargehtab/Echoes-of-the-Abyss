@@ -3871,7 +3871,9 @@ button.objectives-row .objectives-text {
  *
  * Only chrome tokens are re-pointed, and only inside the three panels: the
  * tier, threat and resource inks a row is coloured by are information and
- * stay the palette's.
+ * stay the palette's. `--text-cyan` is the port's *tells* role, so it takes
+ * the dress's tells ink (a status word, a focus ring, an underline), and a
+ * title is inked by name.
  *
  * No rule here sets a box property. Each panel keeps the 1px border its own
  * rule gives it and is re-inked, with an inset outline for the frame's second
@@ -3885,7 +3887,7 @@ button.objectives-row .objectives-text {
   --abyss-glass: var(--dress-ground);
   --text-bright: var(--dress-text);
   --text-dim: var(--dress-text-dim);
-  --text-cyan: var(--dress-title);
+  --text-cyan: var(--dress-tells);
   --font-display: var(--dress-font-display);
   --font-data: var(--dress-font-data);
   border-color: var(--dress-frame);
@@ -3898,6 +3900,7 @@ button.objectives-row .objectives-text {
 [data-dress] .contact-log-title,
 [data-dress] .objectives-title,
 [data-dress] .mission-log-title {
+  color: var(--dress-title);
   font-weight: var(--dress-display-weight);
   letter-spacing: var(--dress-title-spacing);
   background: var(--dress-head);
@@ -3910,6 +3913,7 @@ button.objectives-row .objectives-text {
   --dress-text: #e9dec4;
   --dress-text-dim: #a89e88;
   --dress-title: #e9dec4;
+  --dress-tells: #a8d0e0;
   --dress-font-display: 'Federo', 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --dress-font-data: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --dress-display-weight: 400;
@@ -3928,6 +3932,7 @@ button.objectives-row .objectives-text {
   --dress-text: #d6e6f0;
   --dress-text-dim: #8798b4;
   --dress-title: #d6e6f0;
+  --dress-tells: #4ff0e0;
   --dress-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --dress-font-data: 'DM Mono', ui-monospace, Consolas, monospace;
   --dress-display-weight: 600;
@@ -3946,6 +3951,7 @@ button.objectives-row .objectives-text {
   --dress-text: #d6e6f0;
   --dress-text-dim: #8e9fad;
   --dress-title: #d6e6f0;
+  --dress-tells: #35e0ff;
   --dress-font-display:
     'Big Shoulders Stencil Display', 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --dress-font-data: 'JetBrains Mono', ui-monospace, Consolas, monospace;
@@ -3973,6 +3979,7 @@ button.objectives-row .objectives-text {
   --dress-text: #d6e6f0;
   --dress-text-dim: #a8c2dc;
   --dress-title: #d6e6f0;
+  --dress-tells: #7fb8d8;
   --dress-font-display: 'IM Fell English SC', Georgia, 'Times New Roman', serif;
   --dress-font-data: 'Courier Prime', 'Courier New', ui-monospace, Consolas, monospace;
   --dress-display-weight: 400;

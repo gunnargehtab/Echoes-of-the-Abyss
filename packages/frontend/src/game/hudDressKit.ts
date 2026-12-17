@@ -50,6 +50,12 @@ export interface KeyState {
   enabled: boolean;
   /** A tab on the console's top row, rather than a command cell. */
   tab?: boolean;
+  /**
+   * Lit because it waits on the player's next click: an order to aim, a
+   * structure to place. Set with `active`; it is lit in what asks, where a
+   * toggle is lit in what tells.
+   */
+  armed?: boolean;
 }
 
 export interface DressKit {
@@ -71,6 +77,11 @@ export interface DressKit {
   key(g: Graphics, box: Box, state: KeyState): void;
   /** The ink a key's label takes in `state`. */
   keyInk(state: KeyState): number;
+  /**
+   * The colour that label stands on: the key's face in `state`, composited
+   * over the panel where the face is seen through. Rule 3 is measured on it.
+   */
+  keyFace(state: KeyState): number;
   /** A fleet chip: a hull in hand or a control group. */
   chip(g: Graphics, box: Box, on: boolean, hurt: number | null): void;
   /** An empty track: a production line, a hull bar. The caller fills it. */
@@ -88,6 +99,13 @@ export interface DressKit {
   /** Rule 5's diagonal texture, at this alpha; 0 for a dress with none. */
   grainAlpha: number;
 }
+
+/** `over` laid on `under` at `alpha`, as one flat colour. */
+const laid = (under: number, over: number, alpha: number): number => {
+  const channel = (shift: number): number =>
+    Math.round(((under >> shift) & 0xff) * (1 - alpha) + ((over >> shift) & 0xff) * alpha);
+  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+};
 
 const fill = (g: Graphics, x: number, y: number, w: number, h: number, color: number, alpha = 1) =>
   g.rect(x, y, w, h).fill({ color, alpha });
@@ -204,6 +222,10 @@ function plateKit(): DressKit {
       });
     },
     keyInk: (state) => (state.enabled ? ink.text : ink.textDim),
+    // An armed key needs no ink of its own here: the card's bevel is already
+    // what asks, and a lit key's bevel is at full strength.
+    keyFace: (state) =>
+      state.active ? ink.ground : laid(ink.ground, 0x000000, (state.enabled ? 1 : 0.35) * 0.45),
     chip(g, b, on, hurt) {
       g.rect(b.x, b.y, b.w, b.h).fill({ color: ink.ground, alpha: on ? 0.85 : 0.4 });
       g.rect(b.x, b.y, b.w, b.h).stroke({
@@ -254,7 +276,10 @@ const BRASS = {
   enamelHi: 0x8a2d33,
   glassDeep: 0x061517,
   litLabel: 0xc4ede2,
-  offLow: 0x3e3b35,
+  /** A dead key's face: pewter, dark enough to hold the label ink at 4.5:1. */
+  offLow: 0x37342f,
+  /** How strongly a lit key's face takes its light. */
+  LIT_ALPHA: 0.28,
 } as const;
 
 function brassKit(): DressKit {
@@ -347,8 +372,10 @@ function brassKit(): DressKit {
     },
     key(g, b, state) {
       // Black bakelite in a brass collar. Toggled, the collar goes to
-      // verdigris and the face is lit from within; greyed, it is pewter.
-      const collar = !state.enabled ? ink.off : state.active ? BRASS.verdigris : BRASS.brass;
+      // verdigris and the face is lit from within; armed, both are rose;
+      // greyed, it is pewter.
+      const lit = state.armed ? ink.asks : BRASS.verdigris;
+      const collar = !state.enabled ? ink.off : state.active ? lit : BRASS.brass;
       const r = state.tab ? 4 : 7;
       g.roundRect(b.x, b.y, b.w, b.h, r).fill({ color: BRASS.engraving });
       g.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, r - 1).fill({ color: collar });
@@ -366,12 +393,23 @@ function brassKit(): DressKit {
       });
       if (state.active && state.enabled) {
         g.roundRect(b.x + 3, b.y + 3, b.w - 6, b.h - 6, Math.max(2, r - 3)).fill({
-          color: BRASS.verdigris,
-          alpha: 0.28,
+          color: lit,
+          alpha: BRASS.LIT_ALPHA,
         });
       }
     },
-    keyInk: (state) => (!state.enabled ? ink.textDim : state.active ? BRASS.litLabel : ink.text),
+    keyInk: (state) =>
+      !state.enabled
+        ? ink.textDim
+        : state.active && state.armed !== true
+          ? BRASS.litLabel
+          : ink.text,
+    keyFace: (state) =>
+      !state.enabled
+        ? BRASS.offLow
+        : state.active
+          ? laid(ink.well, state.armed ? ink.asks : BRASS.verdigris, BRASS.LIT_ALPHA)
+          : ink.well,
     chip(g, b, on, hurt) {
       fill(g, b.x, b.y, b.w, b.h, on ? ink.well : BRASS.glassDeep, on ? 0.95 : 0.6);
       outline(g, b, 0, BRASS.engraving);
@@ -427,6 +465,9 @@ function brassKit(): DressKit {
  * twelve pixels, and a deep valley would run its rim through them.
  */
 const REEF_LOBE = { DEPTH: 7, STRIP_DEPTH: 3, PITCH: 46 } as const;
+
+/** How opaque a key's membrane is over its shell, live and greyed. */
+const REEF_KEY = { FACE: 0.78, FACE_OFF: 0.4 } as const;
 
 function reefKit(): DressKit {
   const dress = HUD_DRESS.reef;
@@ -520,18 +561,20 @@ function reefKit(): DressKit {
       const r = state.tab ? 8 : Math.min(b.h / 2, 18);
       g.roundRect(b.x, b.y, b.w, b.h, r).fill({
         color: ink.well,
-        alpha: state.enabled ? 0.78 : 0.4,
+        alpha: state.enabled ? REEF_KEY.FACE : REEF_KEY.FACE_OFF,
       });
       if (state.active && state.enabled) {
-        // A toggled key is information, so it is the one thing here that glows.
+        // A toggled key is information, so it is the one thing here that
+        // glows: in what tells, or in what asks while it waits on a click.
+        const lit = state.armed ? ink.asks : ink.tells;
         g.roundRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4, Math.max(2, r - 2)).stroke({
           width: 4,
-          color: ink.tells,
+          color: lit,
           alpha: 0.16,
         });
         g.roundRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, r).stroke({
           width: 1.5,
-          color: ink.tells,
+          color: lit,
           alpha: 0.9,
         });
       } else {
@@ -542,7 +585,10 @@ function reefKit(): DressKit {
         });
       }
     },
-    keyInk: (state) => (!state.enabled ? ink.off : state.active ? ink.tells : ink.text),
+    keyInk: (state) =>
+      !state.enabled ? ink.off : !state.active ? ink.text : state.armed ? ink.asks : ink.tells,
+    keyFace: (state) =>
+      laid(ink.ground, ink.well, state.enabled ? REEF_KEY.FACE : REEF_KEY.FACE_OFF),
     chip(g, b, on, hurt) {
       const r = Math.min(b.h / 2, 14);
       g.roundRect(b.x, b.y, b.w, b.h, r).fill({ color: ink.well, alpha: on ? 0.85 : 0.45 });
@@ -634,6 +680,9 @@ const CIC = {
 function cicKit(): DressKit {
   const dress = HUD_DRESS.cic;
   const ink = dress.ink;
+  /** A key's cap: dead gunmetal, live gunmetal, or the glass over its backlight. */
+  const cap = (state: KeyState): number =>
+    !state.enabled ? CIC.gun900 : state.active ? ink.well : CIC.gun700;
   /** A box with its top-right and bottom-left corners cut. */
   const chamfered = (b: Box, c: number, inset = 0): number[] => [
     b.x + inset,
@@ -712,23 +761,27 @@ function cicKit(): DressKit {
       screw(g, b.x + 7, b.y + b.h - 7 - (b.h > 60 ? 0 : 2));
     },
     key(g, b, state) {
-      // A recessed cap. Toggled, it sits lit over its own backlight.
-      const cap = !state.enabled ? CIC.gun900 : state.active ? ink.well : CIC.gun700;
+      // A recessed cap. Toggled, it sits lit over its own backlight: cyan
+      // tells, and magenta asks while the order waits on a click.
       g.roundRect(b.x, b.y, b.w, b.h, 2).fill({ color: CIC.gun950 });
-      g.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, 2).fill({ color: cap });
+      g.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, 2).fill({ color: cap(state) });
       if (!state.enabled) return;
       fill(g, b.x + 2, b.y + 1, b.w - 4, 1, ink.frameHi, state.active ? 0.2 : 0.38);
       fill(g, b.x + 1, b.y + 2, 1, b.h - 4, ink.frameHi, 0.18);
       if (state.active) {
+        const lit = state.armed ? ink.asks : ink.tells;
         g.roundRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, 2).stroke({
           width: 1,
-          color: ink.tells,
+          color: lit,
           alpha: 0.75,
         });
-        fill(g, b.x + 3, b.y + b.h - 4, b.w - 6, 2, ink.tells, 0.9);
+        fill(g, b.x + 3, b.y + b.h - 4, b.w - 6, 2, lit, 0.9);
       }
     },
-    keyInk: (state) => (state.enabled ? ink.text : CIC.gun600),
+    // A dead cap keeps its label in the label ink: gunmetal on gunmetal was
+    // 1.85:1, and a greyed order still has to be read to be asked about.
+    keyInk: (state) => (state.enabled ? ink.text : ink.textDim),
+    keyFace: cap,
     chip(g, b, on, hurt) {
       fill(g, b.x, b.y, b.w, b.h, on ? CIC.gun700 : CIC.gun900);
       outline(g, b, 0, hurt ?? (on ? ink.frame : CIC.gun600), on ? 0.9 : 0.7);
@@ -782,6 +835,8 @@ function cicKit(): DressKit {
 const ATLAS = {
   card: 0x163454,
   cardLit: 0x1e4268,
+  /** How much of a filed (greyed) card shows over its sheet. */
+  CARD_OFF: 0.45,
   /** The SIG scale's minor divisions: one every ten. */
   DIVISIONS: 10,
 } as const;
@@ -849,13 +904,16 @@ function atlasKit(): DressKit {
       ];
       (ear > 0 ? g.poly(cut(0)) : g.rect(b.x, b.y, b.w, b.h)).fill({
         color: state.active ? ATLAS.cardLit : ATLAS.card,
-        alpha: state.enabled ? 1 : 0.45,
+        alpha: state.enabled ? 1 : ATLAS.CARD_OFF,
       });
+      // What a lit card is ruled in: the paper's tells ink, or what asks
+      // while the order waits on a click.
+      const lit = state.armed ? ink.asks : ink.tells;
       // Inset, so a mitred corner's stroke stays inside the cell. A tab has no
       // ear, and a cut of nothing would be two points on one corner.
       const edge = {
         width: 1,
-        color: state.active && state.enabled ? ink.tells : ink.frame,
+        color: state.active && state.enabled ? lit : ink.frame,
         alpha: !state.enabled ? 0.22 : state.active ? 1 : 0.5,
       };
       if (ear > 0) g.poly(cut(0.75)).stroke(edge);
@@ -868,10 +926,18 @@ function atlasKit(): DressKit {
       }
       // The card's head rule, as on a filed index card.
       if (state.enabled) {
-        fill(g, b.x + 4, b.y + 4, b.w - 8 - ear, 1, state.active ? ink.tells : ink.frame, 0.3);
+        fill(g, b.x + 4, b.y + 4, b.w - 8 - ear, 1, state.active ? lit : ink.frame, 0.3);
       }
     },
-    keyInk: (state) => (state.enabled ? ink.text : ink.off),
+    // A filed card keeps its label in the label ink: the unlit-lamp blue was
+    // 3.36:1 on the faded card.
+    keyInk: (state) => (state.enabled ? ink.text : ink.textDim),
+    keyFace: (state) =>
+      laid(
+        ink.ground,
+        state.active ? ATLAS.cardLit : ATLAS.card,
+        state.enabled ? 1 : ATLAS.CARD_OFF
+      ),
     chip(g, b, on, hurt) {
       fill(g, b.x, b.y, b.w, b.h, on ? ATLAS.card : ink.well, on ? 1 : 0.7);
       outline(g, b, 0, hurt ?? ink.frame, on ? 0.7 : 0.25);
