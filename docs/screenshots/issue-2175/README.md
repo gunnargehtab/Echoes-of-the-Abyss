@@ -25,6 +25,12 @@ looks are put to the owner on Look Calls, one call a step, and none is accepted 
 | Snow in a beam ([#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855)) | [1855](1855) | none | The four stations, and the plume with the beam and on Silent Running |
 | The crater from above ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)) | [1891](1891) | none | Low and High at the four stations |
 
+On 17 December 2026 the owner accepted seven of the steps on these frames: those of
+issues #1926, #1929, #1861, #1837, #1853, #1855 and #1891. They sent back the step of
+issue #1845, asking where a searchlight comes from: each beam starts at a point worked
+out beside the model, at no lamp on it
+([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)).
+
 Five of the modules queue their frames as they take them. Their High readings run from
 2.11 to 4.04 ms of GPU time, inside gate 6's 8 ms. The set is not a timing run: gate 6's
 station table on this code is the one of 16 December
