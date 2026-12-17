@@ -12,8 +12,8 @@
 # checkout of `main` takes the Low control's two takes, `low main-a` and
 # `low main-b`. OUT is where the frames go, under this checkout either way.
 # Headless here, so a software rasteriser draws them: readings.json says so, and
-# such frames are never offered for acceptance. On the named GPU, add
-# DRIVE_FLAGS='--headed --channel msedge' and UNPACED=1.
+# such frames are never offered for acceptance. The README has the named GPU's
+# commands, which drive the module directly: dev.sh needs lsof.
 #
 # Starts and stops its own dev servers, and the trap hands the staged map back.
 set -u
