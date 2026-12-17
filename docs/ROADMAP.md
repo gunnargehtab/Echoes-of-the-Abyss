@@ -947,6 +947,7 @@ and no row below is open.
 | The Commune module header miscounting which models anchor on membrane | [#2146](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2146) |
 | High stalling for 51–205 ms after a camera jump | [#2150](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2150) |
 | The listener’s ground lookup raycasting the whole terrain each snapshot | [#2156](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2156) |
+| Four GPU drives reading a camera jump's load drain as a stall | [#2168](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2168) |
 
 **How the project runs**
 
@@ -992,6 +993,7 @@ and no row below is open.
 | The Knights’ hulls reading violet, not pale alloy, on the GPU | [#2151](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2151) |
 | Promoting the looks the owner accepted on 13 December | [#2154](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2154) |
 | Three findings left open by the pale-finish fade | [#2158](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2158) |
+| A recolour look moving both graphics qualities, in the look-work rules | [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161) |
 
 **Store art**
 
