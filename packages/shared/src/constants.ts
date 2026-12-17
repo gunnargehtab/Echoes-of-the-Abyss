@@ -459,8 +459,10 @@ export const HIGH_GRAPHICS = {
    * so its pool leads the hull at any height, between the two angles under
    * the level `DEPRESSION_DEG` holds it to: a hull skimming the floor still
    * rakes it, and one high over the bowl does not look straight down.
-   * `CLEAR_M` is how far off the bow the lamp hangs, `KEEL` how far under
-   * the keel line, in beams, and `LAMP_CLEAR_M` the least it stands over the
+   * The beam starts at a lamp the hull's model draws (hullLampSeats.ts): as
+   * accepted it hung `CLEAR_M` off the bow and `KEEL` beams under the keel
+   * line, in open water, and the owner retired both on 17 December 2026
+   * (#2177). `LAMP_CLEAR_M` is the least a beam starts over the
    * ground, since a hull is drawn larger than life at the far dollies. `HULL`
    * is how much of a beam another own hull's cladding takes of what ground
    * would. `VOLUME` is the share of a beam's
@@ -487,8 +489,6 @@ export const HIGH_GRAPHICS = {
     OUTER_DEG: 17,
     THROW_M: 130,
     DEPRESSION_DEG: [8, 50],
-    CLEAR_M: 3,
-    KEEL: 0.25,
     LAMP_CLEAR_M: 4,
     HULL: 0.5,
     VOLUME: 0.0001,
@@ -521,17 +521,21 @@ export const HIGH_GRAPHICS = {
    * both a class at a time, and that table moves first. The second lamp is
    * the mast's and the third and fourth are a flood to port and to starboard.
    *
-   * `MAST`: the lamp stands on the hull's back, `AHEAD` of amidships in
-   * lengths, and looks along the heading `RISE_DEG` over the level. It stands
-   * over the hull's top by what its cone's lower edge needs to pass over the
-   * bow, which the cone's own angles give, and `CLEAR_M` more. The rise is
-   * in the world's drawn metres, where depth is drawn at 0.22 of plan: 10
-   * degrees climbs from a hull at 300 m to the manta's 165 m in 170 m of
-   * plan. `FLOOD`: the lamp hangs `OUT_M` off the beam end, under the keel
-   * line as the bow's does, and looks abeam at the ground `THROW_M` out,
-   * between the two angles under the level `DEPRESSION_DEG` holds it to.
-   * So no point of a hull's box is in a cone of its own, and no hull is lit
-   * by a lamp of its own (gate 3). `SHARE` is a lamp's light of
+   * Each beam starts at a lamp the hull's model draws, named a class and a
+   * navy in docs/asset-prompts-3d.md, "The lamp each beam starts at"
+   * (hullLampSeats.ts; the owner's call of 17 December 2026, #2177). Until
+   * then each hung at a point beside the model, and that call retired the
+   * three numbers that placed them: `MAST.AHEAD`, `MAST.CLEAR_M` and
+   * `FLOOD.OUT_M`.
+   *
+   * `MAST`: the beam looks along the heading `RISE_DEG` over the level. The
+   * rise is in the world's drawn metres, where depth is drawn at 0.22 of
+   * plan: 10 degrees climbs from a hull at 300 m to the manta's 165 m in
+   * 170 m of plan. `FLOOD`: the beam looks abeam at the ground `THROW_M`
+   * out, between the two angles under the level `DEPRESSION_DEG` holds it
+   * to. A lamp stands on its hull, so the hull's cladding passes over its
+   * own beams by its id (hullLight.ts), and no hull is lit by a lamp of its
+   * own (gate 3). `SHARE` is a lamp's light of
    * what the bow's is at the same live SIG: 1 is the lamp halo's gain, whole
    * (docs/art-direction.md, limit 5).
    */
@@ -542,8 +546,8 @@ export const HIGH_GRAPHICS = {
       [100, 4],
     ],
     CRAFT: 1,
-    MAST: { AHEAD: 0.3, CLEAR_M: 0.5, RISE_DEG: 10, SHARE: 1 },
-    FLOOD: { OUT_M: 3, THROW_M: 80, DEPRESSION_DEG: [15, 60], SHARE: 1 },
+    MAST: { RISE_DEG: 10, SHARE: 1 },
+    FLOOD: { THROW_M: 80, DEPRESSION_DEG: [15, 60], SHARE: 1 },
   },
   /** SPEC: a structure fixture's share of a bow beam at the same live SIG
    * (docs/art-direction.md, "A structure lights its approach"; #1929),

@@ -253,7 +253,7 @@ Built so far:
 - **An own hull throws a beam from each lamp its class carries**
   ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). In
   development and not accepted: the owner sent it back on 17 December 2026, since a beam
-  starts at no lamp the model draws
+  started at no lamp the model draws. Each now starts at one, also in development
   ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). Below.
 - **An own dock or yard throws one light from a working fixture**
   ([A structure lights its approach](#a-structure-lights-its-approach)). Accepted on
@@ -583,7 +583,9 @@ taken yet.*
 Each of the player's own hulls throws one beam from its bow, along its heading, in its
 navy's glow ([style-neon-noir.md](style-neon-noir.md) "World light"). A class's other
 lamps are a step in development ([A beam from each lamp](#a-beam-from-each-lamp)), and
-this section is the bow lamp's.
+this section is the bow lamp's. Where the beam starts moved on 17 December 2026, by the
+owner's call: at a lamp the model draws, and no longer at a point off the bow
+([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)).
 It is agent light, the first at High: it pools on the ground and the stone, lights the
 cladding of another own hull it crosses, and scatters in the water as a cone. It is the
 first light with a direction, so it is the first to cast a shadow.
@@ -605,7 +607,7 @@ first light with a direction, so it is the first to cast a shadow.
   beam at one angle under the level put the first one's pool under its own keel. So a
   beam looks at the ground 130 m ahead of its lamp, between 8 and 50 degrees under the
   level: a hull skimming the floor rakes it, and one over the bowl does not look
-  straight down. The lamp stands at least 4 m over the ground, since a hull is drawn
+  straight down. A beam starts at least 4 m over the ground, since a hull is drawn
   larger than life at the far dollies and its keel line with it.
 - **Own hulls only in the accepted step.** A contact throws no beam and shadows none
   (limit 2). An own structure's work light is a later step, accepted on 17 December 2026
@@ -691,9 +693,7 @@ gives 1.8 face on.
 | Half-angle the cone is gone outside, degrees | `SEARCHLIGHT.OUTER_DEG` | 17 |
 | How far ahead of its lamp a beam looks at the ground, metres | `SEARCHLIGHT.THROW_M` | 130 |
 | The least and the most a beam looks under the level, degrees | `SEARCHLIGHT.DEPRESSION_DEG` | 8, 50 |
-| How far off the bow the lamp hangs, metres | `SEARCHLIGHT.CLEAR_M` | 3 |
-| How far under the keel line the lamp hangs, in beams | `SEARCHLIGHT.KEEL` | 0.25 |
-| The least the lamp stands over the ground, metres | `SEARCHLIGHT.LAMP_CLEAR_M` | 4 |
+| The least a beam starts over the ground, metres | `SEARCHLIGHT.LAMP_CLEAR_M` | 4 |
 | Share of a beam another own hull's cladding takes, of what ground would | `SEARCHLIGHT.HULL` | 0.5 |
 | Share of a beam's light a metre of water scatters to the eye | `SEARCHLIGHT.VOLUME` | 0.0001 |
 | Steps a sight line takes through the cone | `SEARCHLIGHT.VOLUME_STEPS` | 16 |
@@ -701,6 +701,12 @@ gives 1.8 face on.
 | The same, from a point in the water | `SEARCHLIGHT.SHADOW.VOLUME_STEPS` | 4 |
 | Height the shadow's line is carried over the ground, so level ground never shadows itself, metres | `SEARCHLIGHT.SHADOW.LIFT_M` | 1.5 |
 | Half-width of a shadow's soft edge, in metres of clearance | `SEARCHLIGHT.SHADOW.SOFT_M` | 2 |
+
+Two accepted numbers left this table on 17 December 2026: `SEARCHLIGHT.CLEAR_M`, 3 m off
+the bow, and `SEARCHLIGHT.KEEL`, 0.25 of a beam under the keel line. They said where the
+lamp hung. The owner retired both with the call that a beam starts at a drawn lamp
+([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)), and no
+constant holds either now.
 
 #### A beam from each lamp
 
@@ -714,22 +720,26 @@ cap. In session on 28 November 2026: where the lamps look, how a class's count i
 and how the frame's six are shared. Three more came with frames the same day: a mast
 beam on the manta stays as built, the mast lamp stands on the hull's back, and a hull lit
 by another's mast beam stays as the accepted step lights one. The readings not taken stay
-written under each.*
+written under each. **The owner sent the step back on 17 December 2026**, on where its
+beams start: each began in open water beside its hull. Where a beam starts is now
+[A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp), and this section keeps
+the count, where each lamp looks and how the frame's six are shared.*
 
 The target frame shows several lamps a hull, each with a beam
 ([issue-1799](screenshots/issue-1799/README.md)). The accepted step throws one, off the
 bow. An own hull now throws a beam from each lamp its class carries. The first is the bow
-lamp's, the accepted beam, and no number of it moves.
+lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
 
 - **Three kinds of lamp, and each looks at a depth.** The **bow lamp** looks at the floor
-  a throw ahead, as accepted. The **mast lamp** stands on the hull's back, 0.3 of its
-  length ahead of amidships, and looks along the heading 10 degrees over the level. Over
+  a throw ahead, as accepted. The **mast lamp** stands on the hull's back and looks along
+  the heading 10 degrees over the level. Over
   level ground it meets none and throws no pool:
   its cone runs its whole reach in open water, and it lights what swims over the hull's
   own depth when the hull heads that way. Under a wall or a rim it lights the rock that
-  stands over the hull. A **flood** hangs under the keel line 3 m off each beam
-  end and looks abeam at the ground 80 m out, between 15 and 60 degrees under the level:
-  a pool to port and one to starboard. So a hull's lamps read the floor ahead, the water
+  stands over the hull. A **flood** stands on each flank and looks abeam at the ground
+  80 m out, between 15 and 60 degrees under the level:
+  a pool to port and one to starboard. Each starts at a lamp the model draws
+  ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)). So a hull's lamps read the floor ahead, the water
   above and the ground beside. The angles are in the world's drawn metres, where depth is
   drawn at 0.22 of plan: 10 degrees climbs from a hull at 300 m to the manta's 165 m in
   170 m of plan. Three readings were written. **Bow, mast and a flood pair** is taken.
@@ -755,13 +765,14 @@ lamp's, the accepted beam, and no number of it moves.
   over its count, and a class built loud would then throw four dim beams.
 - **No hull is lit by a lamp of its own.** A hull's cladding takes half of a beam that
   crosses it, and #1861's lanterns already light a hull, so gate 3 has little room near
-  the fleet. The bow lamp hangs off the bow and a flood off the beam end, and each looks
-  away from the hull. The mast lamp stands over the hull's top by what its cone needs:
-  the cone's lower edge falls 7 degrees under the level, so the lamp stands that fall
-  over the hull ahead of it, 2 m on a hull 80 m long, and 0.5 m more. So every point of
-  the hull is outside every cone of its own, by where a lamp hangs and by no test in a
-  shader.
-- **Where the mast lamp stands was taken twice.** The first frames measured its height
+  the fleet. Through 17 December 2026 this held by where a lamp hung: off the bow, off a
+  beam end, and over the hull's top by what the mast cone's lower edge needed, so every
+  point of a hull stood outside every cone of its own. A lamp now stands on its hull, and
+  the rule holds by a test in the cladding's program
+  ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)).
+- **Where the mast lamp stands was taken twice, and then retired.** The lamp the model
+  draws on its back is where the beam starts now. What follows is the record of the two
+  takes. The first frames measured its height
   as 0.9 of the hull's beam. A Commune Cruiser's beam is its fins' span, then 72 drawn metres
   at the Close camera, and its lamp hung 65 m over its keel line, in open water. The
   second frames stood it over the bow, off it as the bow lamp hangs, which the owner had
@@ -775,8 +786,8 @@ lamp's, the accepted beam, and no number of it moves.
   level where a bow beam passed under. With the lamp over the bow, a staged Cruiser's lit
   the Light Scout 250 m ahead of it at its own depth. The owner was shown that pair in
   session on 28 November 2026 and kept the rule, on the record, and the reading under
-  gate 3 waits for #1637's run. On the hull's back the lamp stands higher and that beam
-  passes over the Scout. A hull ahead and over the lamp's level still stands in it. Two
+  gate 3 waits for #1637's run. On the hull's back the lamp stood higher and that beam
+  passed over the Scout. A hull ahead and over the lamp's level still stands in it. Two
   other readings were written: **cladding takes no mast beam**, and **a mast beam at half
   on cladding**, each a flag a beam in the cladding's program.
 - **A mast beam reaches the manta.** A hull at rest that heads toward the manta's loop
@@ -804,29 +815,97 @@ lamp's, the accepted beam, and no number of it moves.
 - **Every reader of a beam reads them all.** The ground, a hull's cladding, the cone, the
   snow, the crater's bodies and a chimney's smoke read the one set of uniforms, so a new
   lamp lights and is shadowed as the bow's is. A hull never shadows its own lamps.
-- **No lamp is drawn, and no model changes.** A searchlight is a beam the world pass
-  throws. The lamps a model carries stay the tactical pass's at the strength gate 3
-  sets, and no mark is touched (limit 6). A loud class now stands its ring over four
+- **No lamp is drawn for a beam, and no model changes.** A searchlight is a beam the
+  world pass throws, from a lamp the model already draws. The lamps a model carries stay
+  the tactical pass's at the strength gate 3 sets, and no mark is touched (limit 6). A loud class now stands its ring over four
   pools and cones, so gate 7's glance is asked again on the named GPU's frames.
 
 `packages/frontend/test/searchlights.test.ts` holds the count a class to
-[asset-prompts-3d.md](asset-prompts-3d.md)'s table, the bow beam unmoved, where the mast
-and the floods hang and look, no hull's box in a cone of its own, every lamp dark on
-Silent Running, the rounds and this table. `packages/frontend/test/rendererSmoke.test.ts` counts a loud Corvette's two beams
+[asset-prompts-3d.md](asset-prompts-3d.md)'s table, the bow beam's aim unmoved, where
+the mast and the floods look, every lamp dark on Silent Running, the rounds and this
+table. `packages/frontend/test/rendererSmoke.test.ts` counts a loud Corvette's two beams
 at High.
 
 | What | Constant | Value |
 | --- | --- | --- |
 | A glow band's top idle SIG and the lamps a class in it carries, a pair a band | `LAMPS.BANDS` | 15, 1, 35, 2, 100, 4 |
 | Lamps a carrier's craft carries | `LAMPS.CRAFT` | 1 |
-| How far ahead of amidships the mast lamp stands, in lengths | `LAMPS.MAST.AHEAD` | 0.3 |
-| How far it stands over the height its cone needs to pass over the bow, metres | `LAMPS.MAST.CLEAR_M` | 0.5 |
-| How far over the level it looks, degrees | `LAMPS.MAST.RISE_DEG` | 10 |
+| How far over the level the mast lamp looks, degrees | `LAMPS.MAST.RISE_DEG` | 10 |
 | Its light, of the bow lamp's at the same live SIG | `LAMPS.MAST.SHARE` | 1 |
-| How far off the beam end a flood hangs, metres | `LAMPS.FLOOD.OUT_M` | 3 |
 | How far abeam a flood looks at the ground, metres | `LAMPS.FLOOD.THROW_M` | 80 |
 | The least and the most a flood looks under the level, degrees | `LAMPS.FLOOD.DEPRESSION_DEG` | 15, 60 |
 | A flood's light, of the bow lamp's at the same live SIG | `LAMPS.FLOOD.SHARE` | 1 |
+
+#### A beam starts at a drawn lamp
+
+*High only, in development and not accepted
+([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). The owner
+sent [A beam from each lamp](#a-beam-from-each-lamp) back on 17 December 2026, on the
+staged Commune Cruiser's frame ([issue-2175](screenshots/issue-2175/README.md)): each
+cone began in open water beside the hull, at no lamp. Three answers were written on the
+issue, and the owner took the first the same day. **Each searchlight starts at a lamp
+the model already draws**, as a yard's work light starts at its fixture
+([A structure lights its approach](#a-structure-lights-its-approach)). **A new fitting
+on each class** is shape-work over every hull script, and **a lamp head drawn at the old
+points** keeps a light in open water with a prop under it. Both were declined. A
+software rasteriser's frames are in [issue-2177](screenshots/issue-2177/README.md), and
+the named GPU's are owed on #1637.*
+
+On all 62 hull models no lit part stood within 4 m of any point a beam started at, and
+most stood 10 to 30 m off. So this step moves every beam's start, the accepted bow
+beam's with them, and moves nothing else of a beam: its strength, where it looks, its
+cone, its shadow and its share of the frame's six are as they were.
+
+- **Which lamp is written, a model at a time.**
+  [asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at) names the lit
+  part each beam of each model starts at, and the owner asked for that list first. The
+  bow beam takes a lamp at the stem, the mast beam one high on the hull's back, and each
+  flood one on its flank. The other reading was **the lit part nearest each old point**,
+  which needs no list. Nothing lit stood near those points, so nearest cannot tell a
+  lamp from an engine vent or a drive's glow, and a rebuilt model would move a beam with
+  nothing on a page saying so.
+- **A beam leaves the face of its lamp.** The view measures each named part once, on the
+  template High draws from: the point where a line from outside the part, back through
+  its middle, first meets it. That line runs from ahead for the bow lamp, from above for
+  the mast lamp and from abeam for a flood. So a cone starts on the lamp's own glass and
+  moves with the *drawn* model at every dolly, as a yard's does.
+- **A beam with no lamp is not thrown.** A class's count is the most its hulls throw.
+  Four beams have no lamp, all on the Knights: the Light Scout's and the Harvester's bow
+  beams, the Abyssal Submersible's mast beam and the Clarion's flood pair. Those hulls
+  throw the beams they have a lamp for and no other, and the Knights' Light Scout throws
+  none. Two other readings were written. **The nearest lit part** starts the Light
+  Scout's bow beam at a navigation mark aft of amidships, and two beams of the Abyssal
+  Submersible at its one seam. **A lamp added to those four models** is shape-work, and
+  the owner declined a new fitting as the general answer. This call is the owner's, on
+  Look Calls with the frames.
+- **A flood pair is whole.** A model with a lamp on one flank alone throws neither
+  flood, since a hull lit to one side would read as a turn. No row of the list is so.
+- **No hull is lit by a lamp of its own, now by a test.** A lamp is softened inside 45 m
+  and no nearer, so plate a metre from its own lamp would take 197 units of light to a
+  pool's 17 to 21, and gate 3 reads a brighter hull as a louder one. Each beam carries
+  the id its thrower has among the casters, and that hull's cladding passes over it.
+  Another own hull in the beam is lit as before. The reading not taken, **a hull takes
+  its own lamps at a share**, needs a number that no frame has asked for.
+- **No hull shadows a beam of its own.** A lamp on a hull has plate of that hull in its
+  cone. The casters' pass is told the same id and draws none of the thrower into its
+  beam's tile ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)). So a bow lamp
+  set back from the stem still lights the ground ahead.
+- **A beam still starts over the ground.** A start nearer the ground than
+  `SEARCHLIGHT.LAMP_CLEAR_M` is lifted to it, as before.
+- **Five numbers are retired, and none is added.** The accepted beam's
+  `SEARCHLIGHT.CLEAR_M` and `SEARCHLIGHT.KEEL`, and `LAMPS.MAST.AHEAD`,
+  `LAMPS.MAST.CLEAR_M` and `LAMPS.FLOOD.OUT_M`, each said where a lamp hung beside the
+  model. The model says it now.
+- **No model changes, and Low does not move.** Only the template High draws from is
+  measured, and Low throws no beam.
+
+`HULL_LAMP_PARTS` and the measure are `packages/frontend/src/game/hullLampSeats.ts`.
+`packages/frontend/test/hullLampSeats.test.mjs` holds the list to the prompt kit's table
+and every name to a lit part of its committed model, with each beam's start on the side
+of the hull it looks from. `packages/frontend/test/searchlights.test.ts` holds a beam to
+its lamp, no beam without one, a flood pair whole and the thrower's id to the cladding's
+test, and `packages/frontend/test/searchlightCast.test.ts` holds it to the casters'
+pass.
 
 #### A structure lights its approach
 
@@ -869,7 +948,7 @@ the working apron, not a circle of light under the entire building.*
 
 Its throw and its pitch limits are a hull flood's (`HIGH_GRAPHICS.LAMPS.FLOOD`), which
 stay TUNABLE with [A beam from each lamp](#a-beam-from-each-lamp) while that step is
-sent back (#2177).
+sent back ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)).
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -946,9 +1025,10 @@ casts a shadow, and every surface the beam lights reads it.
   from the lamp it falls. The owner kept it. The other reading holds an edge to a width
   in metres, as the ground's shadow has: more taps near the lamp, where a metre is many
   texels. The accepted step's hull edge was a share of the hull's beam.
-- **No hull is shadowed by its own lamp.** A lamp hangs where its hull stands outside its
-  cone ([A beam from each lamp](#a-beam-from-each-lamp)), so the thrower is in no part of
-  its own map a beam lights. No test in a shader passes it over, as the capsule's did.
+- **No hull is shadowed by its own lamp.** As accepted, a lamp hung where its hull stood
+  outside its cone, and no test in a shader passed the thrower over. A lamp now stands on
+  its hull ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)), so the
+  casters' pass is told whose beam it draws and leaves that hull out of the beam's map.
 - **A lamp draws what stands in its cone.** Before a beam's pass the view leaves out
   every kind of model with none in that beam's cone, by a sphere about each model, and
   never counts the thrower. A kind is drawn whole or not at all, so a second hull of the

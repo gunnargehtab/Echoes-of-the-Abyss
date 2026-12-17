@@ -27,7 +27,10 @@
  *   other own model the beam's lamp sees (#1928; docs/art-direction.md, "A
  *   hull's shadow on a hull"). Its own never does: each instance carries its
  *   id among the casters (`CASTER_ATTRIBUTE`, written by rosterBatches.ts),
- *   and a point whose own model is the nearest the lamp is lit.
+ *   and a point whose own model is the nearest the lamp is lit. A hull takes
+ *   no beam of its own by the same id: a beam starts at a lamp on its hull
+ *   (#2177; "A beam starts at a drawn lamp"), and plate lit from a metre
+ *   off would read as a louder hull (gate 3).
  * - **A drifting lantern's glow** (lanternSpill.ts; #1861), where the hull
  *   passes within its true-metre reach: wrapped past the terminator through
  *   the surface's own response, with the water's own scatter at the skin, at
@@ -156,6 +159,12 @@ const FRAGMENT_LIGHT = `
   float hullFirst = echoesSearchFirst( gl_FragCoord.xy );
   for ( int i = 0; i < ECHOES_SEARCHLIGHTS; i ++ ) {
     if ( i >= uSearchCount ) break;
+    // No hull is lit by a lamp of its own (gate 3). A lamp stands on its
+    // hull (#2177), so the plate beside it is in its cone, a few metres
+    // from a light that pools at 130: the beam names its thrower, and the
+    // thrower's cladding passes over it. A yard's beam names none.
+    float hullThrower = uSearchAt[ i ].w;
+    if ( hullThrower > 0.5 && abs( hullThrower - vHullSelf ) < 0.5 ) continue;
     vec3 toLamp;
     vec3 beam = echoesSearchBeam( i, vHullWorld, toLamp );
     if ( beam.r + beam.g + beam.b <= 0.0 ) continue;

@@ -47,7 +47,8 @@ into a distance-and-id tile (#1927, #1928, `searchlightCast.ts`). Gate 8 license
 camera to a light. Every reader asks its tile; an instance knows its own id, so no model shadows
 itself. A hull throws a beam from each lamp
 its class carries (#1845, `hullLamps`): bow, mast, then a flood pair, six a frame with
-every bow beam first. The fine snow inside a beam
+every bow beam first. Each starts at a lit part its model draws (#2177,
+`hullLampSeats.ts`), or is not thrown, and its thrower neither takes nor shadows it. The fine snow inside a beam
 is lit by the same uniforms (#1855, `beamMotes.ts`): one instanced cloud of the world
 pass over a lattice fixed in the world, and never the canvas's snow. The crater's decorative
 bodies draw from a High template too (#1837, `lifeLight.ts`), in the light a hull takes,
