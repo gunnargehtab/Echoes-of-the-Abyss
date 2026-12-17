@@ -210,6 +210,7 @@ import {
   type SearchlightStructure,
 } from './searchlights.ts';
 import { castSees, SearchlightCast } from './searchlightCast.ts';
+import { HULL_LAMPS } from './hullLampSeats.ts';
 import { GLOW_FACTOR_MAX, GLOW_FACTOR_MIN, SIG_GLOW_EFOLD } from './glow.ts';
 import { VeilField, VEIL_FLOOR_RGB, veilShade, type VeilListener } from './acousticVeil.ts';
 import {
@@ -5493,23 +5494,30 @@ export class PerspectiveView {
       setSearchlights([], null);
       return;
     }
-    const draw = this.drawScale;
     for (const unit of this.units) {
       const handle = this.unitHandles.get(unit.id);
       const model = handle?.model ?? null;
-      // A hull still drawn as its sprite has no bow to hang a lamp off yet.
+      // A hull still drawn as its sprite has no lamp to throw a beam from
+      // yet, and neither has one on the template Low draws.
       if (handle === undefined || model === null || handle.mesh.visible) continue;
+      const drawn = model.template.hullLamps;
+      if (drawn === null) continue;
+      // Each lamp where its instance draws it: the root holds the model's
+      // canonical scale, the dolly's readability scale and its heading.
+      const seats: SearchlightHull['seats'] = {};
+      for (const lamp of HULL_LAMPS) {
+        const seat = drawn[lamp];
+        if (seat !== undefined) seats[lamp] = model.root.localToWorld(seat.clone());
+      }
       hulls.push({
         id: unit.id,
         x: model.root.position.x,
-        y: model.root.position.y,
         z: model.root.position.z,
         heading: this.headings.get(unit.id) ?? 0,
-        lengthM: model.lengthM * draw,
-        beamM: model.beamM * draw,
-        heightM: model.heightM * draw,
         sig: unit.sig,
         lamps: hullLamps(unit.kind),
+        seats,
+        caster: model.caster,
       });
     }
     for (const structure of this.structures) {
@@ -5548,9 +5556,10 @@ export class PerspectiveView {
   /**
    * Leave on the casters' layer what one beam's lamp can see: every own
    * model with a part in its cone, by a sphere about the model as it is
-   * drawn, and never the hull that throws the beam, which stands outside its
-   * own cone (searchlightCast.ts). A lamp's pass then costs the triangles of
-   * what can shadow something, and nothing of the rest of the fleet.
+   * drawn, and never for the sake of the hull that throws the beam, which
+   * its tile holds no part of (searchlightCast.ts `CAST_THROWER`). A lamp's
+   * pass then costs the triangles of what can shadow something, and nothing
+   * of the rest of the fleet.
    */
   private castersFor(light: Searchlight): void {
     this.environment.casters.aim(light);

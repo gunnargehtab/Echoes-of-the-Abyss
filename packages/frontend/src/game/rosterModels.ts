@@ -76,6 +76,7 @@ import { installHullLight } from './hullLight.ts';
 import { NO_CASTER } from './searchlights.ts';
 import { bakeTransform } from './bakeTransform.ts';
 import { structureLamp } from './structureLamp.ts';
+import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
 
 /**
  * TUNABLE — the linear diffuse luminance a model's *brightest* cladding
@@ -314,6 +315,12 @@ export interface Template {
   world: ReadonlySet<Material>;
   /** Outboard lip of a named approach light, in root-local space, on High only. */
   structureLamp: Vector3 | null;
+  /**
+   * Where each searchlight of a hull leaves the lamp its model draws for it,
+   * in root-local space, on High only (hullLampSeats.ts; #2177). Null on a
+   * structure and on the template Low draws, which throws no beam.
+   */
+  hullLamps: HullLampSeats | null;
   lengthM: number;
   beamM: number;
   heightM: number;
@@ -537,6 +544,7 @@ function normalise(
   const centre = parts.getCenter(new Vector3());
   const lamp =
     high && 'structure' in key ? structureLamp(yawed, centre, key.structure, key.faction) : null;
+  const hullLamps = high && 'unit' in key ? hullLampSeats(yawed, centre, slugFor(key)) : null;
 
   const merged = mergeByMaterial(yawed, eachPart);
   const drawn = new Box3().setFromObject(merged, true).getSize(new Vector3());
@@ -548,6 +556,7 @@ function normalise(
   return {
     root,
     structureLamp: lamp,
+    hullLamps,
     lengthM: drawn.x * scale,
     beamM: drawn.z * scale,
     heightM: drawn.y * scale,

@@ -8,8 +8,12 @@
  *
  * The second describe is a beam from each lamp a class carries (#1845; "A
  * beam from each lamp"): the count a class, which docs/asset-prompts-3d.md
- * writes first, where each lamp hangs and looks, and how a frame's six are
- * shared.
+ * writes first, where each lamp looks, and how a frame's six are shared.
+ *
+ * Where a beam starts is a lamp its hull's model draws (#2177; "A beam
+ * starts at a drawn lamp"). These hold what `searchlightsOf` does with the
+ * seats a view hands it; test/hullLampSeats.test.mjs holds the seats to the
+ * committed models.
  *
  * What an own model casts in a beam is drawn (#1928; "A hull's shadow on a
  * hull"), and test/searchlightCast.test.ts holds it.
@@ -40,6 +44,7 @@ import {
   searchlightGain,
   searchlightsOf,
   setSearchlights,
+  type HullLamp,
   type Searchlight,
   type SearchlightHull,
 } from '../src/game/searchlights.ts';
@@ -51,21 +56,71 @@ const GLOW = FACTION_PALETTE[Faction.Pelagia].glow;
 /** A level floor at 600 m, as the crater's rim is drawn: 66 m under a hull at 300 m. */
 const FLOOR = (): number => -132;
 
-const hull = (over: Partial<SearchlightHull> = {}): SearchlightHull => ({
-  id: 1,
-  x: 1000,
-  y: -66,
-  z: 1000,
-  heading: 0,
-  lengthM: 80,
-  beamM: 12,
-  heightM: 10,
-  sig: HALO_SIG_FULL,
-  // One lamp, the bow's: the accepted step, which every test above the
-  // second describe holds as it was.
-  lamps: 1,
-  ...over,
-});
+/**
+ * A hull as a view hands it over, from a model as it is drawn: its centre,
+ * its heading and its box, and the lamps it `draws`. This model draws one a
+ * metre under its stem, one on its back a fifth of its length ahead of
+ * amidships, and one on each flank, which is every beam a class can carry.
+ */
+interface Drawn {
+  id: number;
+  x: number;
+  y: number;
+  z: number;
+  heading: number;
+  lengthM: number;
+  beamM: number;
+  heightM: number;
+  sig: number;
+  lamps: number;
+  caster: number;
+  draws: readonly HullLamp[];
+}
+
+const hull = (over: Partial<Drawn> = {}): SearchlightHull => {
+  const drawn: Drawn = {
+    id: 1,
+    x: 1000,
+    y: -66,
+    z: 1000,
+    heading: 0,
+    lengthM: 80,
+    beamM: 12,
+    heightM: 10,
+    sig: HALO_SIG_FULL,
+    // One lamp, the bow's: the accepted step, which every test above the
+    // second describe holds.
+    lamps: 1,
+    caster: 0,
+    draws: ['bow', 'mast', 'port', 'starboard'],
+    ...over,
+  };
+  const { x, y, z, heading, lengthM, beamM, heightM } = drawn;
+  const fx = Math.cos(heading);
+  const fz = Math.sin(heading);
+  // Ahead along the heading, up, and to starboard: the heading turned a quarter toward +z.
+  const at = (ahead: number, up: number, starboard: number) => ({
+    x: x + fx * ahead - fz * starboard,
+    y: y + up,
+    z: z + fz * ahead + fx * starboard,
+  });
+  const lamps: Record<HullLamp, { x: number; y: number; z: number }> = {
+    bow: at(lengthM / 2, -1, 0),
+    mast: at(lengthM / 5, heightM / 2, 0),
+    port: at(0, 0, -beamM / 2),
+    starboard: at(0, 0, beamM / 2),
+  };
+  return {
+    id: drawn.id,
+    x,
+    z,
+    heading,
+    sig: drawn.sig,
+    lamps: drawn.lamps,
+    caster: drawn.caster,
+    seats: Object.fromEntries(drawn.draws.map((lamp) => [lamp, lamps[lamp]])),
+  };
+};
 
 describe("an own hull's searchlight", () => {
   it('lights the yard outward from its fixture, in the navy glow at its live SIG', () => {
@@ -142,7 +197,7 @@ describe("an own hull's searchlight", () => {
     }
   });
 
-  it("throws one beam a loud hull, off its bow, in its navy's glow", () => {
+  it("throws one beam a loud hull, from the lamp at its stem, in its navy's glow", () => {
     const { lights } = searchlightsOf(
       [hull({ heading: Math.PI / 2 })],
       GLOW,
@@ -152,9 +207,11 @@ describe("an own hull's searchlight", () => {
     assert.equal(lights.length, 1);
     const [beam] = lights;
     // Heading a quarter turn from +x looks along +z: plan y is the world's z.
+    // The beam starts at the lamp the model draws at its stem (#2177), and
+    // not 3 m off the bow in open water, where the accepted step hung it.
     assert.ok(Math.abs(beam!.x - 1000) < 1e-9);
-    assert.ok(Math.abs(beam!.z - (1000 + 40 + SPEC.CLEAR_M)) < 1e-9);
-    assert.ok(beam!.y < -66, 'the lamp hangs under the keel line');
+    assert.ok(Math.abs(beam!.z - (1000 + 40)) < 1e-9);
+    assert.equal(beam!.y, -66 - 1);
     assert.ok(Math.abs(Math.hypot(beam!.dx, beam!.dy, beam!.dz) - 1) < 1e-9);
     assert.ok(beam!.dz > 0 && Math.abs(beam!.dx) < 1e-9);
     // It looks at the ground a throw ahead of the lamp.
@@ -167,7 +224,7 @@ describe("an own hull's searchlight", () => {
     assert.ok(Math.abs(beam!.b / beam!.r - glow.b / glow.r) < 1e-9);
   });
 
-  it('leads the hull with its pool at any height, and never hangs its lamp in the ground', () => {
+  it('leads the hull with its pool at any height, and never starts a beam in the ground', () => {
     const [shallowest, steepest] = SPEC.DEPRESSION_DEG.map((deg) => (deg * Math.PI) / 180);
     const beamOf = (y: number, lengthM = 80, beamM = 12) =>
       searchlightsOf([hull({ y, lengthM, beamM })], GLOW, { x: 0, z: 0 }, FLOOR).lights[0]!;
@@ -176,9 +233,10 @@ describe("an own hull's searchlight", () => {
     assert.ok(Math.abs(Math.asin(-skimming.dy) - shallowest!) < 1e-9);
     // One high over the floor does not look straight down.
     assert.ok(Math.abs(Math.asin(-beamOf(200).dy) - steepest!) < 1e-9);
-    // A hull drawn several times its size at a far dolly: its keel line is
-    // under the ground, and the lamp is not.
-    const large = beamOf(-128, 280, 42);
+    // A hull drawn several times its size at a far dolly, skimming the
+    // floor: a lamp under its keel line is in the ground, and its beam
+    // starts over it.
+    const large = beamOf(-134, 280, 42);
     assert.equal(large.y, FLOOR() + SPEC.LAMP_CLEAR_M);
     assert.ok(skimming.y >= FLOOR() + SPEC.LAMP_CLEAR_M);
   });
@@ -459,8 +517,10 @@ describe('a beam from each lamp a class carries (#1845)', () => {
     const doc = readFileSync(new URL('../../../docs/asset-prompts-3d.md', import.meta.url), 'utf8');
     const from = doc.indexOf('### Searchlights a hull class throws');
     assert.ok(from >= 0, 'docs/asset-prompts-3d.md lost "Searchlights a hull class throws"');
+    // To the next heading of any depth: the lamp each beam starts at has a
+    // table of its own under this one (test/hullLampSeats.test.mjs).
     const table = doc
-      .slice(from, doc.indexOf('\n## ', from))
+      .slice(from, doc.indexOf('\n#### ', from))
       .split('\n')
       .filter((line) => line.startsWith('| ') && !line.startsWith('| ---'))
       .slice(1)
@@ -513,7 +573,7 @@ describe('a beam from each lamp a class carries (#1845)', () => {
     }
   });
 
-  it('leaves the bow beam as it was accepted, whatever else the class carries', () => {
+  it('throws the bow beam the same, whatever else the class carries', () => {
     const [alone] = beamsOf([hull()]);
     for (const lamps of [2, 4]) {
       const lights = beamsOf([hull({ lamps })]);
@@ -523,74 +583,87 @@ describe('a beam from each lamp a class carries (#1845)', () => {
     }
   });
 
-  it('stands the mast lamp on the hull’s back, looking ahead and up, over level ground', () => {
+  it('starts the mast beam at the lamp on the hull’s back, looking ahead and up', () => {
     const [bow, mast] = beamsOf([hull({ lamps: 2, heading: Math.PI / 2 })]);
     assert.equal(mast!.lamp, 'mast');
-    // Forward of amidships and inside the hull's length, where the bow's lamp hangs off it.
+    // At the lamp the model draws there, a fifth of this model's length
+    // ahead of amidships and on its top, and the bow's at its stem.
     assert.ok(Math.abs(mast!.x - 1000) < 1e-9);
-    assert.ok(Math.abs(mast!.z - (1000 + 80 * LAMPS.MAST.AHEAD)) < 1e-9);
-    assert.ok(mast!.z > 1000 && mast!.z < 1000 + 40 && bow!.z > 1000 + 40);
-    // Over the hull's top by what the cone's lower edge needs to pass over
-    // the bow, and a clearance: 16 m of hull ahead of it, 7 degrees under.
-    const under = ((SPEC.OUTER_DEG - LAMPS.MAST.RISE_DEG) * Math.PI) / 180;
-    const over = 80 * (0.5 - LAMPS.MAST.AHEAD) * Math.tan(under) + LAMPS.MAST.CLEAR_M;
-    assert.ok(Math.abs(mast!.y - (-66 + 10 / 2 + over)) < 1e-9);
-    assert.ok(over > LAMPS.MAST.CLEAR_M && over < 3, `the lamp stands ${over} m over the top`);
-    // From the hull's height and never its beam: a beam is a fin's span, and
-    // 0.9 of a Cruiser's stood this lamp 65 drawn metres over its keel line.
-    const finned = beamsOf([hull({ lamps: 2, beamM: 72 })])[1]!;
-    assert.ok(Math.abs(finned.y - mast!.y) < 1e-9);
+    assert.ok(Math.abs(mast!.z - (1000 + 80 / 5)) < 1e-9);
+    assert.equal(mast!.y, -66 + 10 / 2);
+    assert.ok(Math.abs(bow!.z - (1000 + 40)) < 1e-9);
     // Along the heading, over the level: it meets no level ground at any reach.
     assert.ok(Math.abs(Math.hypot(mast!.dx, mast!.dy, mast!.dz) - 1) < 1e-9);
     assert.ok(mast!.dz > 0 && Math.abs(mast!.dx) < 1e-9);
     assert.ok(Math.abs(Math.asin(mast!.dy) - (LAMPS.MAST.RISE_DEG * Math.PI) / 180) < 1e-9);
   });
 
-  it('lights no hull by a lamp of its own, whatever its shape', () => {
+  it('throws no beam its model draws no lamp for (#2177)', () => {
+    // A class's count is the most it throws. A beam starts at a lamp the
+    // model draws, and none is hung in open water where a model draws none.
+    assert.deepEqual(named(beamsOf([hull({ lamps: 4, draws: ['bow', 'mast'] })])), [
+      '1:bow',
+      '1:mast',
+    ]);
+    // One flood of a pair is no pair.
+    assert.deepEqual(named(beamsOf([hull({ lamps: 4, draws: ['bow', 'mast', 'port'] })])), [
+      '1:bow',
+      '1:mast',
+    ]);
+    // No lamp ahead of amidships, as the Knights' Harvester draws none: its
+    // mast lamp still throws.
+    assert.deepEqual(named(beamsOf([hull({ lamps: 2, draws: ['mast'] })])), ['1:mast']);
+    // And a lamp past the class's count throws nothing either.
+    assert.deepEqual(
+      named(beamsOf([hull({ lamps: 1, draws: ['mast', 'port', 'starboard'] })])),
+      []
+    );
+    // A loud hull with nothing to throw takes none of the frame's six places.
+    const fleet = Array.from({ length: SPEC.MAX + 1 }, (_, i) =>
+      hull({ id: 10 + i, x: 1000 + 100 * i, draws: i === 0 ? [] : ['bow'] })
+    );
+    assert.deepEqual(
+      named(beamsOf(fleet)),
+      fleet.slice(1).map((h) => `${h.id}:bow`)
+    );
+  });
+
+  it('lights no hull by a lamp of its own, by the id its beams carry', () => {
     // Gate 3: a hull's cladding brighter by its own lamps would read as a
-    // louder hull. The bow's lamp and the floods hang off the hull's box and
-    // look away from it, and the mast's stands over it by what its cone needs
-    // to pass over the bow. So every point of the box is outside every cone,
-    // by where a lamp is and not by a test in a shader. Corners, and points along every
-    // edge, of a slim hull, a finned one and one taller than it is wide.
-    const cosOuter = Math.cos((SPEC.OUTER_DEG * Math.PI) / 180);
-    const shapes = [
-      { lengthM: 80, beamM: 12, heightM: 10 },
-      { lengthM: 140, beamM: 72, heightM: 30 },
-      { lengthM: 60, beamM: 10, heightM: 14 },
-      { lengthM: 280, beamM: 42, heightM: 35 },
-    ];
-    const steps = [-1, -0.5, 0, 0.5, 1];
-    for (const shape of shapes) {
-      for (const heading of [0, 0.7, Math.PI / 2, -2.1]) {
-        for (const y of [-66, 200]) {
-          const own = hull({ lamps: 4, heading, y, ...shape });
-          const fx = Math.cos(heading);
-          const fz = Math.sin(heading);
-          for (const light of beamsOf([own])) {
-            let nearest = -1;
-            for (const a of steps) {
-              for (const b of steps) {
-                for (const c of steps) {
-                  // A point of the box: along the keel, abeam and up.
-                  const px = own.x + (fx * a * shape.lengthM - fz * b * shape.beamM) / 2;
-                  const pz = own.z + (fz * a * shape.lengthM + fx * b * shape.beamM) / 2;
-                  const py = own.y + (c * shape.heightM) / 2;
-                  const d = [px - light.x, py - light.y, pz - light.z];
-                  const cos =
-                    (d[0]! * light.dx + d[1]! * light.dy + d[2]! * light.dz) / Math.hypot(...d);
-                  nearest = Math.max(nearest, cos);
-                }
-              }
-            }
-            assert.ok(
-              nearest < cosOuter,
-              `the ${light.lamp} lamp of a ${shape.lengthM} by ${shape.beamM} by ${shape.heightM} m hull lights it`
-            );
-          }
-        }
-      }
-    }
+    // louder hull. Through #1845 a lamp hung where its hull stood outside its
+    // cone. A lamp now stands on its hull (#2177), and the plate beside it is
+    // metres from a light that pools at 130. So every beam names its
+    // thrower among the casters, and that hull's cladding passes over it.
+    const lights = beamsOf([hull({ lamps: 4, caster: 37 }), hull({ id: 2, x: 1300, caster: 4 })]);
+    assert.deepEqual(
+      lights.map((light) => `${light.hull}:${light.caster}`),
+      ['1:37', '2:4', '1:37', '1:37', '1:37']
+    );
+    const ground = groundHeightTexture({ cols: 2, rows: 2, cellM: 250 } as never, FLOOR);
+    setSearchlights(lights, ground, 500, 500);
+    assert.deepEqual(
+      SEARCHLIGHT_UNIFORMS.uSearchAt.value.slice(0, lights.length).map((at) => at.w),
+      [37, 4, 37, 37, 37]
+    );
+    setSearchlights([], null);
+    ground.dispose();
+    // A yard's own machinery stands in its work light and takes it (#1929):
+    // its beam names no caster, and an id of none skips nothing.
+    const yard = { id: 8, sig: 35, x: 90, z: 80, at: { x: 90, y: -102, z: 120 } };
+    assert.equal(searchlightsOf([], GLOW, yard, FLOOR, [yard]).lights[0]!.caster, 0);
+    // The cladding's program asks before it reads the beam at all.
+    const shader = {
+      vertexShader: HULL_LIGHT_ANCHORS.vertex.join('\n'),
+      fragmentShader: HULL_LIGHT_ANCHORS.fragment.join('\n'),
+    };
+    patchHullLight(shader);
+    const loop = shader.fragmentShader.slice(shader.fragmentShader.indexOf('float hullFirst'));
+    const skip = loop.indexOf(
+      'if ( hullThrower > 0.5 && abs( hullThrower - vHullSelf ) < 0.5 ) continue;'
+    );
+    assert.ok(skip >= 0, 'the cladding takes its own beams');
+    assert.ok(loop.includes('float hullThrower = uSearchAt[ i ].w;'));
+    assert.ok(skip < loop.indexOf('echoesSearchBeam( i, vHullWorld'));
   });
 
   it('throws a flood to port and to starboard, at the ground beside the hull', () => {
@@ -598,12 +671,13 @@ describe('a beam from each lamp a class carries (#1845)', () => {
     assert.deepEqual(named(lights), ['1:bow', '1:mast', '1:port', '1:starboard']);
     const [, , port, starboard] = lights;
     // Heading +x: starboard is +z, the heading turned a quarter toward it.
-    const out = 12 / 2 + LAMPS.FLOOD.OUT_M;
-    assert.ok(Math.abs(starboard!.z - (1000 + out)) < 1e-9);
-    assert.ok(Math.abs(port!.z - (1000 - out)) < 1e-9);
+    // Each starts at the lamp the model draws on that flank, and not 3 m
+    // off the beam end.
+    assert.ok(Math.abs(starboard!.z - (1000 + 12 / 2)) < 1e-9);
+    assert.ok(Math.abs(port!.z - (1000 - 12 / 2)) < 1e-9);
     for (const flood of [port!, starboard!]) {
       assert.ok(Math.abs(flood.x - 1000) < 1e-9, 'amidships');
-      assert.ok(flood.y < -66, 'under the keel line');
+      assert.equal(flood.y, -66);
       assert.ok(Math.abs(flood.dx) < 1e-9, 'square to the heading');
       // At the ground a throw abeam.
       const fall = flood.y - FLOOR();
@@ -710,13 +784,16 @@ describe('a beam from each lamp a class carries (#1845)', () => {
     assert.deepEqual([...printed].sort(), leaves(LAMPS, 'LAMPS').sort());
   });
 
-  it('never hangs a lamp in the ground, whatever the dolly draws its hull at', () => {
+  it('never starts a beam in the ground, whatever the dolly draws its hull at', () => {
     // A hull drawn several times its size at a far dolly, skimming the floor.
     const large = hull({ id: 7, lamps: 4, y: -128, lengthM: 280, beamM: 42 });
     const { lights } = searchlightsOf([large], GLOW, { x: 1000, z: 1000 }, FLOOR);
     assert.equal(lights.length, 4);
     for (const light of lights) {
-      assert.ok(light.y >= FLOOR() + SPEC.LAMP_CLEAR_M, `the ${light.lamp} lamp is in the ground`);
+      assert.ok(
+        light.y >= FLOOR() + SPEC.LAMP_CLEAR_M,
+        `the ${light.lamp} beam starts in the ground`
+      );
     }
     const ground = groundHeightTexture({ cols: 2, rows: 2, cellM: 250 } as never, FLOOR);
     setSearchlights(lights, ground, 500, 500);

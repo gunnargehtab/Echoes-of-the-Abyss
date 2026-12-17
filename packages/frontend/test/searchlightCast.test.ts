@@ -36,6 +36,7 @@ import {
   castCamera,
   CASTER_FRAGMENT,
   CASTER_VERTEX,
+  CAST_THROWER,
   castTile,
   SearchlightCast,
 } from '../src/game/searchlightCast.ts';
@@ -62,18 +63,24 @@ const CAST = HIGH_GRAPHICS.CAST;
 const GLOW = FACTION_PALETTE[Faction.Pelagia].glow;
 const FLOOR = (): number => -132;
 
-/** A loud four-lamp hull heading +x, 66 m over a level floor. */
+/**
+ * A loud four-lamp hull heading +x, 66 m over a level floor, with the lamps
+ * its model draws: at its stem, on its back and on each flank.
+ */
 const thrower: SearchlightHull = {
   id: 1,
   x: 1000,
-  y: -66,
   z: 1000,
   heading: 0,
-  lengthM: 80,
-  beamM: 12,
-  heightM: 10,
   sig: 55,
   lamps: 4,
+  caster: 1,
+  seats: {
+    bow: { x: 1040, y: -67, z: 1000 },
+    mast: { x: 1016, y: -61, z: 1000 },
+    port: { x: 1000, y: -66, z: 994 },
+    starboard: { x: 1000, y: -66, z: 1006 },
+  },
 };
 const beams = (): Searchlight[] =>
   searchlightsOf([thrower], GLOW, { x: 1000, z: 1000 }, FLOOR).lights;
@@ -256,11 +263,26 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     assert.equal(cast.bytes, 0);
 
     const asked: string[] = [];
+    // A beam starts at a lamp on its hull (#2177), so plate of that hull is
+    // in its cone, and a sister ship there draws the thrower's batch whole.
+    // Each pass is told whose beam it is, and its program drops that hull.
+    const told: number[] = [];
     assert.equal(
-      cast.render(renderer.asRenderer(), scene, lights, (light) => asked.push(light.lamp)),
+      cast.render(renderer.asRenderer(), scene, lights, (light) => {
+        asked.push(light.lamp);
+        told.push(CAST_THROWER.value);
+      }),
       lights.length
     );
     assert.deepEqual(asked, ['bow', 'mast', 'port', 'starboard'], 'the view is asked before each');
+    assert.deepEqual(told, [1, 1, 1, 1], 'each pass knows its thrower');
+    assert.equal(CAST_THROWER.value, NO_CASTER, 'and no pass after the last does');
+    assert.ok(
+      CASTER_FRAGMENT.includes(
+        'if ( uCastThrower > 0.5 && abs( id - uCastThrower ) < 0.5 ) discard;'
+      ),
+      'a tile holds no part of the hull that throws its beam'
+    );
     assert.equal(renderer.frameDraws.length, lights.length, 'a pass a beam');
     for (const drawn of renderer.frameDraws) {
       assert.deepEqual(

@@ -168,12 +168,139 @@ none on Silent Running.
 | 36 and over, sustained glow and brighter | 4 | Those two, and a flood to port and to starboard | Cruiser, Clarion, Tender, Bulwark, Dredge, Reciter, Broadside, Furnace, Caisson, Derrick, Responsory, Gantry |
 | A carrier's craft, whatever its SIG | 1 | The bow lamp | Spark, Runner, Treble, Versicle |
 
-A searchlight is a beam the world pass throws and no part of a model. No UNIT block
+A searchlight is a beam the world pass throws, and it starts at a lamp the model already
+draws ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). No UNIT block
 gains a lamp for it and no script builds one: the lamps a block names are the tactical
 pass's, drawn at the strength gate 3 sets, and the light audit above reads those alone.
 A new class takes its row by its idle SIG. `HIGH_GRAPHICS.LAMPS`
 (`packages/shared/src/constants.ts`) holds the bands, and
 `packages/frontend/test/searchlights.test.ts` holds this table to them, a class a cell.
+
+#### The lamp each beam starts at
+
+*In development with the High graphics quality, and not accepted
+([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). The owner
+sent #1845's frames back on 17 December 2026, since every cone began in open water
+beside its hull, and decided the same day: each searchlight starts at a lamp the model
+already draws, as a yard's work light starts at its fixture. A new fitting on each class
+and a lamp head drawn at the old points were declined. The owner asked for this list
+first.*
+
+Each row names, for one committed model, the lit part each of its class's beams starts
+at, by the name the model's script gives that part. A dash is a beam the class does not
+carry. **`none` is a beam the class carries and this model draws no lamp for: that hull
+throws no beam of that kind**
+([art-direction.md](art-direction.md#a-beam-starts-at-a-drawn-lamp)).
+
+The rows were chosen by eye from each model's lit parts and then counted, and the rules
+below are what the rows do. [lit-parts.md](screenshots/issue-2177/lit-parts.md) lists
+every lit part of every model beside its row, and counts each rule over the 62.
+
+- **Exhaust is not a lamp.** An engine vent, a stack's throat, a drive's glow, a hopper's
+  throat and an antenna's tip start no beam, and one lamp starts one beam. A lamp, in
+  the rules below, is a lit part that is none of those.
+- **The bow lamp is the foremost lamp the model draws**, with its forward face ahead of
+  amidships. Two rows of the 60 take another: the Consortium's Light Scout the dome on
+  its keel line and not the pair 7 m ahead of it, and the Directorate's Succentor a rim
+  photophore 1 m behind the sill its mast beam takes. Foremost is not the stem. On 27 of
+  the 60 the beam leaves 10 m or more abaft it, 40 m on the Succentor, and on 13 it
+  leaves 2 m or more off the keel line.
+- **The mast lamp is the highest lamp the model draws** once the bow's is taken, to
+  within a metre, and the foremost of those that stand that high. One row breaks that
+  tie the other way: the Directorate's Cruiser takes a dome and not the whisker's tip
+  ahead of it. Highest is not the hull's back. On 15 of the 38 it stands under half way
+  from the model's middle to its top, where a hull draws its light low: the Knights'
+  Responsory's is the ridge of its array at mid-height. Sixteen stand abaft amidships,
+  and the Directorate's Thurible's is a photophore 15 m to port.
+- **A flood** is a lit part on each flank, a mirrored pair where the model draws one;
+  four of the 14 pairs are not mirrors. A model names both or neither: a hull lit to one
+  side alone would read as a turn.
+
+Two readings of the mast lamp were written, and the call is the owner's, on Look Calls.
+**The highest lamp the model draws** is taken: every class of two lamps or more that
+draws one throws its mast beam, and 15 of them from under half way up. **The lamp its
+row names, held to at least half way from the model's middle to its top, or none** holds
+the mast lamp high on the hull. It takes the mast beam from those 15: seven the
+Directorate's, seven the Knights' and the Commune's Corvette.
+
+Five beams have no lamp, on four classes, all the Knights', whose hulls are lit by seams
+and an emitter more than by lamps. The Light Scout and the Harvester draw no lit part
+ahead of amidships. The Abyssal Submersible draws one lit part, its core seam, which the
+bow beam takes. The Clarion's lit parts stand on its centreline and its horn, and none
+on a flank, so its pair is two of the five. Giving any of them a lamp is a change to its
+shape, which is `shape-work` and a call of the owner's.
+
+A model that is rebuilt keeps the names its row uses, or moves its row in the same
+change. `HULL_LAMP_PARTS` (`packages/frontend/src/game/hullLampSeats.ts`) holds the list.
+`packages/frontend/test/hullLampSeats.test.mjs` holds it to this table, a cell a beam,
+and every name to a lit part of its committed file that is no exhaust. It holds each bow
+lamp ahead of amidships, each flood on its own flank, and each mast lamp to within a
+metre of the highest its model draws.
+
+| Navy | Class | Bow lamp | Mast lamp | Port flood | Starboard flood |
+| --- | --- | --- | --- | --- | --- |
+| Consortium | Light Scout | `nav_dome_mast` | — | — | — |
+| Consortium | Corvette | `bowlight` | `mast_lamp` | — | — |
+| Consortium | Cruiser | `tower_fwd_floodlight` | `mast_lamp` | `lightline_low_p` | `lightline_low_s` |
+| Consortium | Abyssal Submersible | `nose-viewport` | `tower-dome-light` | — | — |
+| Consortium | Harvester | `marker_bow` | `mast_lamp` | — | — |
+| Consortium | Chorister | `bow_lamp` | `port_b` | — | — |
+| Consortium | Tender | `weld_bay_f` | `roof_skylight` | `port_p4` | `weld_bay_a` |
+| Consortium | Bulwark | `bow_lamp` | `sail_port_s3` | `flood_lamp_p4` | `flood_lamp_s4` |
+| Consortium | Freighter | `bow_lamp` | `sail_port_s4` | — | — |
+| Consortium | Beacon | `runlight_s0` | `mast_lamp` | — | — |
+| Consortium | Broadside | `bow_lamp` | `sail_port_s2` | `hoop_lamp_p0` | `hoop_lamp_s0` |
+| Consortium | Furnace | `bow_lamp` | `sail_port_s2` | `bank_lamp_p0` | `bank_lamp_s0` |
+| Consortium | Caisson | `bow_lamp` | `sail_port_s1` | `flood_lamp_p0` | `flood_lamp_s0` |
+| Consortium | Derrick | `crown_flood_0` | `sail_port_s1` | `work_flood_p1` | `work_flood_s1` |
+| Consortium | Gantry | `bow_lamp` | `gantry_worklight` | `line_light_p` | `line_light_s` |
+| Consortium | Spark | `bow_lamp` | — | — | — |
+| Commune | Light Scout | `nav_bow` | — | — | — |
+| Commune | Corvette | `bow_light` | `hullline_port_1` | — | — |
+| Commune | Cruiser | `bow_light` | `hydrophone_mast_main_tip` | `lit_port_p1` | `lit_port_s1` |
+| Commune | Abyssal Submersible | `rostrum_mark` | `photophore_1` | — | — |
+| Commune | Harvester | `brow_light` | `cargo_light` | — | — |
+| Commune | Chorister | `photophore_p0` | `photophore_p1` | — | — |
+| Commune | Spinner | `nav_bow` | — | — | — |
+| Commune | Sower | `rib_vein_0` | `bud` | — | — |
+| Commune | Drifter | `nav_bow` | — | — | — |
+| Commune | Glider | `nav_bow` | — | — | — |
+| Commune | Weaver | `nav_bow` | — | — | — |
+| Commune | Blight | `nav_bow` | — | — | — |
+| Commune | Reed | `nav_bow` | — | — | — |
+| Commune | Bower | `nav_bow` | — | — | — |
+| Commune | Rootstock | `nav_bow` | — | — | — |
+| Commune | Runner | `nav_crown` | — | — | — |
+| Directorate | Light Scout | `photophore_dome_head` | — | — | — |
+| Directorate | Corvette | `photophore_s0` | `photophore_p0` | — | — |
+| Directorate | Cruiser | `photophore_head` | `dome_s0` | `light_band_p` | `light_band_s` |
+| Directorate | Abyssal Submersible | `rostrum` | `photophore_head` | — | — |
+| Directorate | Harvester | `maw_ring` | `dome_bow` | — | — |
+| Directorate | Chorister | `photophore_s3` | `photophore_s2` | — | — |
+| Directorate | Precentor | `photophore_0` | — | — | — |
+| Directorate | Dredge | `gullet` | `photophore_dorsal_3` | `photophore_p_21` | `photophore_s_22` |
+| Directorate | Verger | `photophore_3` | — | — | — |
+| Directorate | Acolyte | `photophore_s0` | — | — | — |
+| Directorate | Thurible | `photophore_s0` | `photophore_p0` | — | — |
+| Directorate | Lure | `photophore_s0` | — | — | — |
+| Directorate | Succentor | `photophore_rim_s0` | `cradle_s0_sill` | — | — |
+| Directorate | Treble | `photophore_p0` | — | — | — |
+| Knights | Light Scout | none | — | — | — |
+| Knights | Corvette | `seam_fore` | `seam_aft` | — | — |
+| Knights | Cruiser | `crystal_spine_bow` | `mast_finial_s` | `port_2_p` | `port_2_s` |
+| Knights | Abyssal Submersible | `core_seam` | none | — | — |
+| Knights | Harvester | none | `seam_aft` | — | — |
+| Knights | Chorister | `nav_bow` | `rail_seam` | — | — |
+| Knights | Clarion | `emitter_core` | `horn_seam_1` | none | none |
+| Knights | Cantus | `nav_bow` | — | — | — |
+| Knights | Reciter | `muzzle` | `lance_rail` | `wing_lamp_p` | `wing_lamp_s` |
+| Knights | Antiphon | `nav_bow` | — | — | — |
+| Knights | Herald | `emitter_crystal` | — | — | — |
+| Knights | Lance | `muzzle_collar` | `stern_mark` | — | — |
+| Knights | Tocsin | `muzzle_collar` | `stern_mark` | — | — |
+| Knights | Responsory | `emitter_core` | `array_ridge` | `nav_mark_p` | `nav_mark_s` |
+| Knights | Offertory | `nav_bow` | `launch_sill_s` | — | — |
+| Knights | Versicle | `emitter_crystal` | — | — | — |
 
 ## Block 1 — STYLE (every prompt starts with this)
 

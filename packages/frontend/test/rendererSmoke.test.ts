@@ -8777,10 +8777,15 @@ describe("where a marker's name stands (#1662)", () => {
     // docs/art-direction.md, "An own hull's searchlight", and limit 5: "A
     // hull on Silent Running does not floodlight the seabed." Counted here as
     // beams and draws; the pixels are docs/screenshots/issue-1836.
-    const template = buildTemplate(await parsedModel('corvette-pelagia'), {
-      unit: UnitKind.Corvette,
-      faction: Faction.Pelagia,
-    });
+    // The template High draws an own hull from: it alone holds where the
+    // model's lamps stand, and a beam starts at one (#2177).
+    const template = buildTemplate(
+      await parsedModel('corvette-pelagia'),
+      { unit: UnitKind.Corvette, faction: Faction.Pelagia },
+      'standard',
+      undefined,
+      true
+    );
     const world = await boot();
     try {
       const probes = (
@@ -8825,7 +8830,8 @@ describe("where a marker's name stands (#1662)", () => {
       assert.equal(probes.__perspectiveQuality('high'), 'high');
       apply(48, false);
       // A Corvette's class carries two lamps, the bow's and the mast's (#1845;
-      // docs/asset-prompts-3d.md, "Searchlights a hull class throws").
+      // docs/asset-prompts-3d.md, "Searchlights a hull class throws"), and
+      // the Commune's draws a lit part for each ("The lamp each beam starts at").
       assert.equal(beams(), 2, 'the loud Corvette throws one from each lamp');
       // Each beam's lamp first draws what stands in its cone: the cladding of
       // the own models, a pass a beam, into the one target of the casters.

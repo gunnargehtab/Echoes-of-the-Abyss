@@ -23,9 +23,11 @@
  *   its distance, and each instance's cladding carries its own
  *   (`CASTER_ATTRIBUTE`), so a point whose own model is the nearest is lit
  *   and no face needs a bias against its own skin.
- * - **No hull is shadowed by its own lamp.** A lamp hangs where its hull
- *   stands outside its cone (searchlights.ts `searchlightsOf`), so the
- *   thrower is in no part of its own tile a beam lights.
+ * - **No hull is shadowed by its own lamp.** A beam starts at a lamp its
+ *   hull's model draws (#2177; hullLampSeats.ts), so plate of that hull
+ *   stands in its cone. A tile holds no part of the hull that throws its
+ *   beam: the pass is told the thrower's id (`CAST_THROWER`) and drops its
+ *   fragments, and the view leaves the thrower out where it can.
  * - **A lamp draws what stands in its cone.** Before each pass the view
  *   keeps the own model kinds in the cone, a hull thrower aside (`RosterBatches.casting`),
  *   and only the individual props in reach (`StandCasters.aim`, `castSees`).
@@ -151,13 +153,28 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * at;
 }`;
 
-/** r: how far from the lamp, which is the camera, of the beam's reach. g: whose it is. */
+/**
+ * The caster id of the hull whose beam the pass is drawing, or `NO_CASTER`
+ * for a yard's. One uniform for every caster's program: a kind is drawn
+ * whole, so a sister ship in a hull's cone draws that hull with it, and a
+ * hull must not shadow a beam that starts on its own plate.
+ */
+export const CAST_THROWER = { value: NO_CASTER };
+
+/**
+ * r: how far from the lamp, which is the camera, of the beam's reach. g: whose
+ * it is. The thrower's own fragments are dropped. A stand's id is negative and
+ * a yard throws as no caster, so neither is ever dropped.
+ */
 export const CASTER_FRAGMENT = `
+uniform float uCastThrower;
 varying vec3 vCastAt;
 varying float vCastId;
 void main() {
+  float id = floor( vCastId + 0.5 );
+  if ( uCastThrower > 0.5 && abs( id - uCastThrower ) < 0.5 ) discard;
   gl_FragColor = vec4(
-    distance( vCastAt, cameraPosition ) / ${glsl(SPEC.REACH_M)}, floor( vCastId + 0.5 ), 0.0, 1.0 );
+    distance( vCastAt, cameraPosition ) / ${glsl(SPEC.REACH_M)}, id, 0.0, 1.0 );
 }`;
 
 /**
@@ -169,6 +186,7 @@ export class SearchlightCast {
   private readonly camera = castCamera();
   private readonly material = new ShaderMaterial({
     name: 'searchlight-cast',
+    uniforms: { uCastThrower: CAST_THROWER },
     vertexShader: CASTER_VERTEX,
     fragmentShader: CASTER_FRAGMENT,
     // The nearest face, whichever way it looks: an id tells a model's own.
@@ -227,6 +245,7 @@ export class SearchlightCast {
       target.scissorTest = true;
       for (let i = 0; i < count; i++) {
         aimCast(this.camera, lights[i]!);
+        CAST_THROWER.value = lights[i]!.caster;
         each?.(lights[i]!);
         const { x, y } = castTile(i);
         target.viewport.set(x, y, CAST.SIZE, CAST.SIZE);
@@ -240,6 +259,7 @@ export class SearchlightCast {
         );
       }
     } finally {
+      CAST_THROWER.value = NO_CASTER;
       scene.overrideMaterial = before.override;
       scene.background = before.background;
       renderer.setRenderTarget(before.target);
