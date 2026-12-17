@@ -218,10 +218,10 @@ every lit part of every model beside its row, and counts each rule over the 62.
 
 Two readings of the mast lamp were written, and the call is the owner's, on Look Calls.
 **The highest lamp the model draws** is taken: every class of two lamps or more that
-draws one throws its mast beam, and 15 of them from under half way up. **A lamp at least
-half way from the model's middle to its top, or none** holds the mast lamp high on the
-hull. It takes the mast beam from those 15: seven the Directorate's, seven the Knights'
-and the Commune's Corvette.
+draws one throws its mast beam, and 15 of them from under half way up. **The lamp its
+row names, held to at least half way from the model's middle to its top, or none** holds
+the mast lamp high on the hull. It takes the mast beam from those 15: seven the
+Directorate's, seven the Knights' and the Commune's Corvette.
 
 Five beams have no lamp, on four classes, all the Knights', whose hulls are lit by seams
 and an emitter more than by lamps. The Light Scout and the Harvester draw no lit part

@@ -92,22 +92,23 @@ a beam the class does not carry, and `none` is one this model draws no lamp for
 ## Where the rows stand
 
 Counted from the tables above by the same script. A seat is the point a beam leaves its
-lamp, and a height is the middle of a part.
+lamp, and where a row stands is read at its seat. A row is compared with the other parts
+of its model by the middle of each part, or by its forward face for the bow.
 
 - **Bow, 60 rows.** A seat that is not ahead of amidships: none.
   With exhaust set aside, a row that is not the foremost lit part its model draws, to 1 m:
   Consortium Light Scout, 7.4 m behind `nav_dome_p` · Directorate Succentor, 1.0 m behind `cradle_s0_sill`.
-  27 stand 10 m or more abaft the stem:
+  27 seats stand 10 m or more abaft the stem:
   Directorate Succentor 40 m · Knights Abyssal Submersible 25 m · Directorate Thurible 24 m · Consortium Light Scout 24 m · Consortium Furnace 24 m · Directorate Lure 22 m · Commune Blight 22 m · Directorate Cruiser 20 m · Consortium Cruiser 20 m · Directorate Dredge 19 m · Directorate Light Scout 19 m · Knights Corvette 19 m · Commune Chorister 17 m · Directorate Verger 16 m · Directorate Corvette 16 m · Commune Rootstock 16 m · Directorate Chorister 15 m · Directorate Precentor 15 m · Commune Spinner 14 m · Commune Reed 14 m · Knights Herald 13 m · Knights Antiphon 13 m · Consortium Tender 12 m · Commune Harvester 11 m · Commune Weaver 11 m · Directorate Harvester 11 m · Consortium Harvester 10 m.
-  13 stand 2 m or more off the keel line:
+  13 seats stand 2 m or more off the keel line:
   Consortium Tender 16 m · Consortium Beacon 3 m · Consortium Furnace 3 m · Consortium Derrick 5 m · Commune Chorister 5 m · Directorate Corvette 5 m · Directorate Chorister 5 m · Directorate Precentor 3 m · Directorate Verger 6 m · Directorate Acolyte 8 m · Directorate Thurible 14 m · Directorate Lure 9 m · Directorate Succentor 20 m.
 - **Mast, 38 rows.** With the bow's lamp and exhaust set aside, a row that is
   not within 1 m of the highest lit part its model draws: none.
   A row that is not the foremost of the parts that high: Directorate Cruiser.
-  15 stand under half the model's half height over its middle:
+  15 seats stand under half way from the model's middle to its top:
   Knights Responsory 0.00 · Directorate Corvette 0.20 · Directorate Thurible 0.23 · Knights Reciter 0.25 · Directorate Chorister 0.27 · Directorate Abyssal Submersible 0.27 · Commune Corvette 0.30 · Knights Chorister 0.37 · Knights Clarion 0.37 · Knights Lance 0.38 · Knights Harvester 0.42 · Directorate Succentor 0.42 · Knights Corvette 0.44 · Directorate Cruiser 0.48 · Directorate Dredge 0.49.
-  16 stand abaft amidships: Consortium Harvester · Consortium Tender · Consortium Bulwark · Consortium Freighter · Consortium Broadside · Consortium Furnace · Consortium Caisson · Consortium Derrick · Consortium Gantry · Commune Cruiser · Commune Chorister · Commune Sower · Knights Corvette · Knights Harvester · Knights Lance · Knights Tocsin.
-  18 stand 2 m or more off the centreline:
+  16 seats stand abaft amidships: Consortium Harvester · Consortium Tender · Consortium Bulwark · Consortium Freighter · Consortium Broadside · Consortium Furnace · Consortium Caisson · Consortium Derrick · Consortium Gantry · Commune Cruiser · Commune Chorister · Commune Sower · Knights Corvette · Knights Harvester · Knights Lance · Knights Tocsin.
+  18 seats stand 2 m or more off the centreline:
   Consortium Tender 4 m · Consortium Bulwark 4 m · Consortium Freighter 4 m · Consortium Broadside 3 m · Consortium Furnace 3 m · Consortium Caisson 2 m · Consortium Derrick 3 m · Commune Corvette 6 m · Commune Abyssal Submersible 5 m · Commune Chorister 5 m · Directorate Corvette 5 m · Directorate Cruiser 5 m · Directorate Chorister 5 m · Directorate Dredge 8 m · Directorate Thurible 15 m · Directorate Succentor 13 m · Knights Cruiser 4 m · Knights Offertory 8 m.
 - **Floods, 14 pairs.** Each lamp is on its own flank. A pair that is no mirror of
   itself to 1 m: Consortium Tender · Commune Cruiser · Directorate Cruiser · Directorate Dredge.
