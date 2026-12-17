@@ -1,0 +1,57 @@
+diff --git a/tools/hull-models/props/ruin-transit-arch.mjs b/tools/hull-models/props/ruin-transit-arch.mjs
+index 6d1084eb..dc1478ec 100644
+--- a/tools/hull-models/props/ruin-transit-arch.mjs
++++ b/tools/hull-models/props/ruin-transit-arch.mjs
+@@ -529,8 +529,12 @@ const HALF_OPENING = 185;
+ const SPRING_Y = 30;
+ const APEX_Y = 270;
+ const TOP_LIMIT = 300;
+-const ARC_R = (HALF_OPENING ** 2 + (APEX_Y - SPRING_Y) ** 2) / (2 * HALF_OPENING);
+-const ARC_C = ARC_R - HALF_OPENING;
++const LEAN = ((Number(process.env.ARCH_LEAN) || 0) * Math.PI) / 180;
++const ARC_R =
++  (HALF_OPENING ** 2 + (APEX_Y - SPRING_Y) ** 2) /
++  (2 * (HALF_OPENING * Math.cos(LEAN) - (APEX_Y - SPRING_Y) * Math.sin(LEAN)));
++const ARC_C = ARC_R * Math.cos(LEAN) - HALF_OPENING;
++const ARC_CY = SPRING_Y - ARC_R * Math.sin(LEAN);
+ // The ring is 27 m through, measured along a radius, and its outer line is
+ // struck from the same two centres, so it follows the inner one to a point
+ // of its own. Its inner 11 m keeps its cladding on both sides and at every
+@@ -546,12 +550,12 @@ const R_OUT = ARC_R + RING_T;
+ // where each radius crosses at its own height.
+ const FACETS = 12;
+ const APEX_T = Math.acos(ARC_C / ARC_R);
+-const THETA = Array.from({ length: FACETS }, (_, k) => (k * APEX_T) / FACETS);
++const THETA = Array.from({ length: FACETS }, (_, k) => LEAN + (k * (APEX_T - LEAN)) / FACETS);
+ /** Station `k` of the arc of radius `r` on `side` (+1 east): `[x, y]`. */
+ const arcAt = (side, r, k) =>
+   k >= FACETS
+-    ? [0, SPRING_Y + Math.sqrt(r * r - ARC_C * ARC_C)]
+-    : [side * (-ARC_C + r * Math.cos(THETA[k])), SPRING_Y + r * Math.sin(THETA[k])];
++    ? [0, ARC_CY + Math.sqrt(r * r - ARC_C * ARC_C)]
++    : [side * (-ARC_C + r * Math.cos(THETA[k])), ARC_CY + r * Math.sin(THETA[k])];
+ const arcLines = new Map();
+ /** The east arc of radius `r` as the loft builds it: its stations, springing to centreline. */
+ function arcLine(r) {
+@@ -2073,6 +2077,7 @@ const count = (state) => {
+   return { total, byMat };
+ };
+ const fail = (msg) => {
++  if (process.env.ARCH_PREVIEW) return console.warn(`PREVIEW, would fail: ${msg}`);
+   throw new Error(`env_ruin_transit_arch: ${msg}`);
+ };
+ const meshesOf = (state, keep = () => true) => {
+@@ -2184,11 +2189,11 @@ const apexAngle = 180 - apexTurn;
+ const radii = [Infinity, -Infinity];
+ intrados.forEach(([x, y], i) => {
+   if (i === apexAt) return;
+-  const r = Math.hypot(x + Math.sign(x) * ARC_C, y - springY);
++  const r = Math.hypot(x + Math.sign(x) * ARC_C, y - ARC_CY);
+   radii[0] = Math.min(radii[0], r);
+   radii[1] = Math.max(radii[1], r);
+ });
+-const apexR = Math.hypot(ARC_C, apex - springY);
++const apexR = Math.hypot(ARC_C, apex - ARC_CY);
+ if (radii[1] - radii[0] > 1e-3 || Math.abs(apexR - radii[0]) > 1e-3)
+   fail(`a side is not one arc: its corners stand ${radii[0]} to ${radii[1]} m from its centre`);
+ const arcAngle = (2 * Math.acos(ARC_C / apexR) * 180) / Math.PI;

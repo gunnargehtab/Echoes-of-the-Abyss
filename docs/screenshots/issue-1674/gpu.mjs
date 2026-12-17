@@ -164,10 +164,10 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       // §9's stations are the intact arch with its lamps. A GPU run holds
       // all four inside a minute; SwiftShader's took sixteen and reached
       // the 10:40 change, so a software run warns where a GPU one fails.
-      // The intact model is 2,642 triangles since #1683's tall arch took its wear
-      // (2,412 before the refinement, 2,626 when this file's readings were
-      // taken); environment.ts's triBudget holds the count.
-      if (study && p.landmarkTris !== 2642) {
+      // The intact model is 2,630 triangles since #1683 leaned the tall arch's
+      // sides (2,412 before the refinement, 2,626 when this file's readings
+      // were taken, 2,642 on 3 December); environment.ts's triBudget holds it.
+      if (study && p.landmarkTris !== 2630) {
         const past = `${name}: the ruin stands (${p.landmarkTris} triangles), so the run reached the 10:40 change`;
         if (software) console.log(`WARNING: ${past}`);
         else assert.fail(past);
@@ -181,6 +181,14 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
         await windowful();
         const q = await probe();
         await page.evaluate(() => window.__perspectiveGpuQueue(0));
+        // The backlog the load built stalls frames as it drains (#2168). The
+        // stations run against the mission clock, so no pass of their own takes
+        // the queued readings last. A window of its own takes the worst stall.
+        // What is left of it raises the next station's frame and conn times:
+        // the frame-interval assert grows stricter, and the stall shows in that
+        // station's worstFrameMs.
+        await page.evaluate((label) => window.__perspectiveStation(label), `${name}-queue-off`);
+        await windowful();
         queued = { steps, gpuMs: q.avgGpuMs, worstGpuMs: q.worstGpuMs, loadMs: q.gpuQueue.avgMs, gpuDropped: q.gpuDropped, loadDropped: q.gpuQueue.dropped };
         assert.ok(queued.loadMs > p.avgGpuMs, `${name}: the load (${queued.loadMs} ms) ran out before the unqueued frame (${p.avgGpuMs} ms)`);
         // A load shorter than the interval between frames lets the GPU idle

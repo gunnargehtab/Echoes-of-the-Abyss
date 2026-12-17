@@ -3396,7 +3396,7 @@ detail; low-poly with crisp facets; at most four materials.
 
 | Map | Slug | Footprint | Height | Tris | Materials | Light |
 | --- | --- | --- | --- | --- | --- | --- |
-| Sorrowgate | `env-ruin-transit-arch` | 570 m | 327.8 m: 297.8 m above its origin, 30 m of foundations below | ≤ 12,000 a state | `stone_dark`, `structure_rib`, `silt_drift`, `civic_lamp` | `civic-lamp`, four lamps, intact state only |
+| Sorrowgate | `env-ruin-transit-arch` | 570 m | 328.95 m: 298.95 m above its origin, 30 m of foundations below | ≤ 12,000 a state | `stone_dark`, `structure_rib`, `silt_drift`, `civic_lamp` | `civic-lamp`, four lamps, intact state only |
 
 The footprint is the span along X, the larger axis, held as every prop's is. Unlike a
 scattered prop the landmark stands at its anchor's yaw and at scale 1. Its origin, not its
@@ -3415,12 +3415,13 @@ plinth, three drums stepping back and a capital 110 m up. The arch is a
 ring, not a wall with a pointed hole: 27 m through and 107 m deep, its
 outer line following its inner one to a point of its own. It springs
 30 m up from an impost course on each pier's inner side. Each side of
-the soffit is one arc of 248 m radius struck from the springing line,
-63 m past the centreline, so it leaves its impost plumb and rises all
-the way, with no level run and no dip, to a point 270 m up on the
-centreline, 240 m over the springing, where the two sides cross at about
-150 degrees, not a tangent. From the floor up to the springing the opening
-is 370 m clear. The top is the ring's own point, 298 m up: no deck. Over each
+the soffit is one arc of 301 m radius struck from 113 m past the
+centreline and 39 m under the springing line, so it leaves its impost
+leaning 7.4 degrees toward the opening and rises all the way, with no
+level run and no dip, to a point 270 m up on the centreline, 240 m over
+the springing, where the two sides cross at about 136 degrees, not a
+tangent. From the floor up to the springing the opening is 370 m clear.
+The top is the ring's own point, 299 m up: no deck. Over each
 capital three steps of masonry climb against the ring, to 146, 180 and
 210 m, each set back from the one below as the drums are, and above them
 the ring goes on alone. The steps are worn and partly broken, no two

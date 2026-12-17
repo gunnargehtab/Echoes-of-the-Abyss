@@ -125,7 +125,7 @@ const POSE = process.env.POSE ? JSON.parse(process.env.POSE) : null;
 const SIDE = Number(process.env.SIDE ?? 16);
 const POINTS = {
   // The crown face, 8 m under the tall arch's top (§11); the span's at 136 before it.
-  span: [0, 289.83, 45],
+  span: [0, 290.95, 45],
   wall: [0, 60, -375],
   capW: [-235, 105, 75],
   capE: [235, 105, 75],
