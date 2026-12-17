@@ -16,6 +16,7 @@
  * hulls, a screenshot a step, for the clip.
  *
  * `QUALITY=high` sets the Graphics quality to High; the default is Low.
+ * `PALETTE=<name>` seeds a colour-vision palette (palette.ts `PaletteName`).
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed
  * browser; readings.json says which rasteriser drew, and holds each own
  * hull's lamps so two runs' glow can be compared with `diff`. The before set
@@ -65,14 +66,16 @@ for (const navy of navies) {
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
-  // The default quality is Low. High is seeded as the settings panel stores it.
-  if (process.env.QUALITY === 'high')
-    await context.addInitScript(() => {
-      window.localStorage.setItem(
-        'echoes.settings',
-        JSON.stringify({ version: 1, graphicsQuality: 'high' })
-      );
-    });
+  // The default quality is Low. High is seeded as the settings panel stores it,
+  // and so is a colour-vision palette (`PALETTE=tritanopia`; #2154).
+  const seed = {
+    ...(process.env.QUALITY === 'high' ? { graphicsQuality: 'high' } : {}),
+    ...(process.env.PALETTE ? { palette: process.env.PALETTE } : {}),
+  };
+  if (Object.keys(seed).length)
+    await context.addInitScript((settings) => {
+      window.localStorage.setItem('echoes.settings', JSON.stringify({ version: 1, ...settings }));
+    }, seed);
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

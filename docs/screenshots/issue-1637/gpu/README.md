@@ -124,6 +124,49 @@ so their times are not readings. Same GPU and Edge. Only `readings.json` is kept
   first stations. Their GPU times do not show it: a later station's worst GPU frame reads at
   most 19.1 ms, a first station's 24.9 ms.
 
+## The runs of 16 December
+
+Every run owed since the held run, at `394aa4ed`: the same GPU, headed Edge, no console
+error. The arch's command names Chrome; Edge drew the earlier arch frames, so it drew these.
+
+**The stall is gone (#2169).** [`fleet6-last`](fleet6-last/readings.json) is the held fleet
+drive with every queued reading taken last.
+
+| Window, worst frame ms | Low | High |
+| --- | --- | --- |
+| The jump | 4.2 to 6.2 | 8.0 to 14.8 |
+| The screenshot | 3.5 to 7.4 | 8.5 to 12.5 |
+| The queued load going off, once, at the end | not taken | 47.4 |
+
+No window passes 50 ms. On 15 December four of Low's read 99.8 to 358.1 ms.
+
+**Gate 6 holds with the offset reads (#2166).** With six beams, High reads 4.05, 4.25, 2.97,
+3.16 and 4.55 ms queued at Home, Close, Low, Survey and Shadow. With four beams it reads
+3.71, 3.80, 2.93 and 3.08 at the first four ([readings](../../issue-1888/gpu/readings.json)),
+and 3.15 at the cast edge against 3.13 with the cast off. #2050 read 3.14 and 3.12 there, so
+the offset adds no measurable time.
+
+**The leaning arch (#2170).** [`arch-lean`](arch-lean) holds H, C, L and S, each read at
+tick 1,800. `node docs/screenshots/issue-1683/criteria.mjs
+docs/screenshots/issue-1637/gpu/arch-lean gpu-lean` prints §11's criteria: every one holds,
+as on round 9's software frames. C's two masks hold by 0.64.
+
+| Called on 17 December | Frames | What was judged |
+| --- | --- | --- |
+| #2151, #2157 and #2160: the Knights | [Before and after](../../issue-2158/alloy/gpu/knights/hulls-before-after-x2.png), [450 m](../../issue-2158/alloy/gpu/knights/hulls.png), [Close](../../issue-2158/alloy/gpu/knights/close.png), [clip](../../issue-2158/alloy/gpu/knights/clip-home-to-hulls.mp4) | Whether the hulls read as pale alloy. A Harvester works beside the Responsory, and its violet work light falls on that hull |
+| #2158 and #2160: every navy | [Consortium](../../issue-2158/grey/gpu/bathyarch-close.png), [Knights](../../issue-2158/grey/gpu/hadron-close.png), [Directorate](../../issue-2158/grey/gpu/directorate-close.png), [Commune](../../issue-2158/grey/gpu/pelagia-close.png), and [High](../../issue-2158/grey/gpu-high/bathyarch-close.png) | Grey plate in 0.45 of the ink, pale finishes at 1.5 times the register |
+| #1888, #2166 | [Edge](../../issue-1888/gpu/16-high-cast-edge.png), [before and after](../../issue-1888/gpu/edge-before-after-x2.png), [the face](../../issue-1888/gpu/face-before-after-x3.png), [swing](../../issue-1888/gpu/clip-cast-swing.mp4) | The grain at the edge and on the mesa's face, and whether it crawls |
+| #1683, #2170 | [H](arch-lean/gpu-lean-H-on-H-030s.png), [C](arch-lean/gpu-lean-C-on-C-030s.png), [L](arch-lean/gpu-lean-L-on-L-030s.png), [S](arch-lean/gpu-lean-S-on-S-030s.png), [before and after at H](arch-lean/H-tall-lean-x3.png) | Whether H reads as a point. Rounds 10 and 11 wait on this |
+
+**Called on 17 December.** On Look Calls the owner accepted all four: the Knights as pale
+alloy, the recolour in every navy at both qualities, the cast edge as grain, and the leaning
+arch as it stands, with no further round. Moving their numbers to SPEC is
+[#2154](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2154)'s.
+
+Pull requests #2157 and #2160 asked for eight captures of one tree. Four were taken:
+`issue-2158/grey/capture.mjs` takes `issue-2151/capture.mjs`'s cameras and two more, so its
+four navies answer for both, and one Knights capture serves both.
+
 ## The two-seat study and the cap
 
 [`two-seat.mjs`](../two-seat.mjs) seats two clients in `?seats=2` and reads seat A on the GPU
@@ -138,19 +181,19 @@ L 1.11 and 1.08, S 0.75 and 0.77, C 0.94 and 0.94
 ([r1](arch-gpu-r1/gpu-dpr1-r1.json), [r2](arch-gpu-r2/gpu-dpr1-r2.json)). H and L
 match the 150 m arch's readings of 31 October, so the tall arch adds no measurable time.
 
-## For the owner's eye
+## The owner's calls of 13 December
 
-| Owed by | Frames | What to judge |
+| Owed by | Frames | Called |
 | --- | --- | --- |
-| #1856 | [Close](school/07-high-close.png), [clip](school/clip.mp4) | Whether a body of the school reads as a silhouette against the vent |
-| #1908 | [Low camera](vent/08-high-close.png), [field](vent/07-high-field.png) | Keep the `vent` family's strength, or turn it down. The near stacks merge into one bank; the far ones keep their pools |
-| #1888 | [Edge](cast/16-high-cast-edge.png), [open](cast/17-high-cast-open.png), [crop](cast/16-high-cast-edge-crop.png) | The teeth hold on the GPU: about five across the pool. The cast cuts 73,672 pixels by 8 or more of 255, at most 170, and brightens none |
-| #1939 | [Close](life/01-close.png), [Home](life/02-home.png), [deep Close](deep-body/01-high-close.png), [deep Home](deep-body/02-high-home.png), [clip](life/clip-home-to-close.mp4) | The lanterns over the fry, the far bloom, and whether the six comb jellies tell depth from Home |
-| #1925 | [Corvette](blades-corvette/04-near-port.png), [Spinner](blades-spinner/04-near-port.png), [Lure](blades-lure/04-near-port.png), [Submersible](blades-abyssal-submersible/04-near-port.png), each with `05-near-bow.png` | Whether each of the three wants a blade row, beside the accepted Corvette |
-| #1683 | [H](arch-H/gpu-H-on-H-030s.png), [C](arch-C/gpu-C-on-C-030s.png), [L](arch-L/gpu-L-on-L-030s.png), [S](arch-S/gpu-S-on-S-030s.png) | The tall arch's look at §9's stations, T+00:30 |
-| #1928 | [Shadow](turret/01-high-turret-shadow.png), [open](turret/02-high-turret-open.png), [what it removes](turret/03-cast-removes-light.png) | A hull and lit ground in a structure's shadow |
-| #2033, #2142 | [Home](../../issue-2033/gpu/branch/home.png), [close](../../issue-2033/gpu/branch/close.png), [survey](../../issue-2033/gpu/branch/survey.png), [hulls](../../issue-2033/gpu/branch/hulls.png), [clip](../../issue-2033/gpu/branch/clip-home-to-hulls.mp4) | The Knights' pale-alloy body on a Clarion, a Herald and a Responsory, at Ventfront Divide |
-| #2033, #2144 | [Home](../../issue-2033/gpu/corvette-pelagia/home.png), [close](../../issue-2033/gpu/corvette-pelagia/close.png), [survey](../../issue-2033/gpu/corvette-pelagia/survey.png), [hulls](../../issue-2033/gpu/corvette-pelagia/hulls.png), [clip](../../issue-2033/gpu/corvette-pelagia/clip-home-to-hulls.mp4) | The Commune Corvette's seeds in membrane, two hulls from 450 m |
+| #1856 | [Close](school/07-high-close.png), [clip](school/clip.mp4) | Accepted: a body of the school reads as a silhouette against the vent |
+| #1908 | [Low camera](vent/08-high-close.png), [field](vent/07-high-field.png) | Kept: the `vent` family's strength as built |
+| #1888 | [Edge](cast/16-high-cast-edge.png), [open](cast/17-high-cast-open.png), [crop](cast/16-high-cast-edge-crop.png) | The offset over more reads; its grain accepted on 17 December |
+| #1939 | [Close](life/01-close.png), [Home](life/02-home.png), [deep Close](deep-body/01-high-close.png), [deep Home](deep-body/02-high-home.png), [clip](life/clip-home-to-close.mp4) | Accepted: the lanterns over the fry, the far bloom and the comb jellies |
+| #1925 | [Corvette](blades-corvette/04-near-port.png), [Spinner](blades-spinner/04-near-port.png), [Lure](blades-lure/04-near-port.png), [Submersible](blades-abyssal-submersible/04-near-port.png), each with `05-near-bow.png` | No blade row on any of the three |
+| #1683 | [H](arch-H/gpu-H-on-H-030s.png), [C](arch-C/gpu-C-on-C-030s.png), [L](arch-L/gpu-L-on-L-030s.png), [S](arch-S/gpu-S-on-S-030s.png) | Rounds 9 to 11 granted, over accepting the look |
+| #1928 | [Shadow](turret/01-high-turret-shadow.png), [open](turret/02-high-turret-open.png), [what it removes](turret/03-cast-removes-light.png) | Accepted: a hull and lit ground in a structure's shadow |
+| #2033, #2142 | [Home](../../issue-2033/gpu/branch/home.png), [close](../../issue-2033/gpu/branch/close.png), [survey](../../issue-2033/gpu/branch/survey.png), [hulls](../../issue-2033/gpu/branch/hulls.png), [clip](../../issue-2033/gpu/branch/clip-home-to-hulls.mp4) | Sent back: the bodies read violet, filed as #2151, accepted on 17 December |
+| #2033, #2144 | [Home](../../issue-2033/gpu/corvette-pelagia/home.png), [close](../../issue-2033/gpu/corvette-pelagia/close.png), [survey](../../issue-2033/gpu/corvette-pelagia/survey.png), [hulls](../../issue-2033/gpu/corvette-pelagia/hulls.png), [clip](../../issue-2033/gpu/corvette-pelagia/clip-home-to-hulls.mp4) | Accepted: the seeds in membrane |
 
 The blade frames stage the three hulls with [their patch](../../issue-1925/staging.patch) and
 take them with `HULL=<name>` on `tools/hull-models/blender/frames.mjs`. The structure's
@@ -161,8 +204,8 @@ pair is `issue-1928/frames.mjs` with `OPEN=1`, `QUEUE=0`, `"waterDensity":0` and
 `POSE=behind,560,1890,300,-110,14,540`. The cast takes light from 108,151 pixels by 8 or
 more of 255, the Corvette and the ground round it, and adds it to 485.
 
-Not taken: the colour-vision palettes, which wait for promotion (#1939), and §9's tall-arch
-evidence, which waits on a grant (#2047).
+The colour-vision palettes were taken at promotion, in
+[issue-2154](../../issue-2154/README.md). §9's tall-arch evidence is #1683's to take.
 
 ## Reproduce
 

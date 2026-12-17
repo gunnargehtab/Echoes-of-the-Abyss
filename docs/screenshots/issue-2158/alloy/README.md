@@ -1,7 +1,13 @@
 # Pale alloy at 1.5 times the register: software frames (#2158)
 
-SwiftShader drew every frame here in headless Chromium, at the default graphics quality,
-1440 × 900. They guide a round and are not for acceptance: #1637 is owed the GPU frames.
+Every frame under `software/` and in the sheets here is SwiftShader's, in headless Chromium,
+at the default graphics quality, 1440 × 900. They guide a round and are not for acceptance.
+The GTX 1070's are under `gpu/`, taken on 16 December 2026 at `394aa4ed`: the Knights'
+[hulls beside the frame sent back](gpu/knights/hulls-before-after-x2.png),
+[Home](gpu/knights/home.png), [Close](gpu/knights/close.png),
+[Survey](gpu/knights/survey.png), [450 m](gpu/knights/hulls.png) and
+[the clip](gpu/knights/clip-home-to-hulls.mp4). The Commune's are in
+[the grey set](../grey/gpu), the same tree.
 The rule is in [asset-prompts-3d.md](../../../asset-prompts-3d.md), Block 2b,
 "A pale finish stands over the register".
 

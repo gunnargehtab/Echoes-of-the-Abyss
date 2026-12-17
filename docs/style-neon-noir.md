@@ -697,8 +697,8 @@ faction and no interface token wears. The owner accepted them with High's first 
 | `water-coral` | `#334148` | Coral Ruins |
 
 **Life's own light at High.** *In development with
-[#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837), and not
-accepted.* Three more world-owned sources at the High graphics quality, each the light a
+[#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837), and not accepted, but for `jelly-lantern`, accepted with the
+lanterns on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)).* Three more world-owned sources at the High graphics quality, each the light a
 body of the free-water crater's decorative life carries of its own
 ([art-direction.md](art-direction.md#life-in-the-worlds-light)).
 
@@ -772,9 +772,10 @@ families above keep a floor of their own, 15 dE:
 `comb-light` is a comb jelly: its skin and its eight comb rows
 ([art-direction.md](art-direction.md#a-comb-jelly-is-eight-seams-of-light)), the deep
 body that lives under the Shelf's 400 m line where the lantern lives over it
-([free-water-slice.md](free-water-slice.md) §5, "Life by depth band"). *In development
-with [#1858](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1858), and not
-accepted.* It is the second hue of the crater's life, so a hue tells depth, by the
+([free-water-slice.md](free-water-slice.md) §5, "Life by depth band"). *Accepted with
+the comb jellies on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939); #1858), and taken in
+all four palettes on the named GPU at promotion
+([issue-2154](screenshots/issue-2154/README.md)).* It is the second hue of the crater's life, so a hue tells depth, by the
 owner's calls of 24 and 27 November 2026: a token a palette owns, held to the lantern's
 floor, in a sulphur lime. It keeps that floor from the same inks, and from its own
 palette's lantern as well, since a second hue that an eye cannot tell from the first

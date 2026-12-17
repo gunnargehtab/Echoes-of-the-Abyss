@@ -1,0 +1,57 @@
+{
+  "renderer": "timing",
+  "centre": {
+    "x": 1813.6611735026042,
+    "z": 1344.3494873046875
+  },
+  "built": [
+    {
+      "name": "Clarion",
+      "xM": 1851.264404296875,
+      "zM": 1288.3497314453125,
+      "depthM": 600,
+      "sig": 62
+    },
+    {
+      "name": "Herald",
+      "xM": 1749.884521484375,
+      "zM": 1364.5579833984375,
+      "depthM": 600,
+      "sig": 14
+    },
+    {
+      "name": "Responsory",
+      "xM": 1839.8345947265625,
+      "zM": 1380.1407470703125,
+      "depthM": 600,
+      "sig": 60
+    }
+  ],
+  "cameras": {
+    "home": {
+      "distance": 6000,
+      "pitchDeg": 55,
+      "units": 7,
+      "modelBacked": 9
+    },
+    "close": {
+      "distance": 1800,
+      "pitchDeg": 55,
+      "units": 7,
+      "modelBacked": 9
+    },
+    "survey": {
+      "distance": 18000,
+      "pitchDeg": 88,
+      "units": 7,
+      "modelBacked": 9
+    },
+    "hulls": {
+      "distance": 450,
+      "pitchDeg": 55,
+      "units": 7,
+      "modelBacked": 9
+    }
+  },
+  "errors": []
+}

@@ -318,11 +318,11 @@ generation, so their hue is **not shippable** — the bake takes the albedo's *l
 (this hull's panel, ridge and frill shading) and recolours it in the owning faction's
 primary at load time. A finish authored pale wears less of that ink and neutral for the
 rest, so a navy's alloy reads as metal: "Chroma falls as value rises" in
-[asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--in-development-2151),
-in development since #2151. A finish authored grey wears less of it again, by its
+[asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--spec-2151),
+accepted on 17 December 2026 (#2151). A finish authored grey wears less of it again, by its
 saturation, so plate reads as plate beside paint: "Grey plate wears less of the ink" in
-[asset-prompts-3d.md](asset-prompts-3d.md#grey-plate-wears-less-of-the-ink--in-development-2158),
-in development since #2158. Never bake a faction hue into a shared shape asset, and never
+[asset-prompts-3d.md](asset-prompts-3d.md#grey-plate-wears-less-of-the-ink--spec-2158),
+accepted on 17 December 2026 (#2158). Never bake a faction hue into a shared shape asset, and never
 introduce an unlisted hex value to make one sprite pop.
 
 "Unlisted hex" means one that reaches a **pixel**, which a model's own material colours
@@ -408,9 +408,10 @@ browser's compositor and a weaker card.
   [ui-ux.md](ui-ux.md)'s Settings with High's first increment, since that list holds only
   what is wired. The default stays Low until the owner accepts the High slice whole
   ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)) and says the
-  default moves. A step's frame accepted on the way does not move it: three were on
-  19 November 2026 ([art-direction.md](art-direction.md#what-is-built-at-high)), and the
-  steps after them are not accepted. A player can therefore choose High before it is
+  default moves. A step's frame accepted on the way does not move it: four were on
+  19 November 2026, one on 24 November and two on 13 December
+  ([art-direction.md](art-direction.md#what-is-built-at-high)), and the other steps are
+  not accepted. A player can therefore choose High before it is
   accepted, and until then the control names it as in development. The hosted playtest
   build hides the control until then.
 - **High reaches a match drawn alone, on the standard surface.** That is every skirmish
