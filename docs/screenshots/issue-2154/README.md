@@ -19,7 +19,8 @@ stay apart in every palette. Under tritanopia the comb jellies are the dark umbe
 `comb-light` token was chosen as (`style-neon-noir.md`, "Rule 5 in the colour-vision
 palettes"): a ninth as bright as the standard lime, told from the lantern by lightness and
 form. At the game's own brightness they are hard to find; [`sheet-combs.png`](sheet-combs.png)
-shows them doubled and brightened 2.5 times.
+shows them doubled and brightened 2.5 times. The owner kept the umber as designed on
+17 December 2026, on these frames.
 
 **A hull's shadow on a hull.** [`sheet-cast.png`](sheet-cast.png) puts each palette's
 shadow beside its open frame, the same page with the cast handed to no reader
@@ -40,7 +41,8 @@ hull of each navy, standard first. The Knights' alloy reads as metal in all four
 blue drive under the red-green palettes and a cyan one under tritanopia. The Consortium's
 plate stays grey and its amber stays on the lamps. Under the red-green palettes the
 Directorate's shells read dark olive, and the Knights and the Commune both read blue at
-Close, apart by lightness and form. The palettes' navy inks are `style-neon-noir.md`'s and
+Close, apart by saturation, lightness and form; the owner kept both as designed on
+17 December 2026, on these frames. The palettes' navy inks are `style-neon-noir.md`'s and
 this change moves none.
 
 ## Reduced motion
