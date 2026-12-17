@@ -84,9 +84,11 @@ export const FREE_WATER_LIFE = {
 /**
  * TUNABLE — docs/free-water-slice.md §5, "High's own life" (#1837): the life
  * the crater stands at the High graphics quality alone, where the target's
- * three cameras read a body. A look step in development, so nothing here is
- * SPEC until the owner accepts a frame of it (the `dev-loop` skill, "Look
- * work"); Low's list is `FREE_WATER_LIFE` and does not move.
+ * three cameras read a body. Placement, and TUNABLE even where the owner has
+ * accepted the look it places: the manta (#1867), the backlit mill (#1856),
+ * and the lanterns, the far bloom and the comb jellies (#1939). §5 writes the
+ * bands a body keeps, not its slot, and a look's own numbers are SPEC in
+ * `HIGH_GRAPHICS`. Low's list is `FREE_WATER_LIFE` and does not move.
  *
  * A stream is schools sharing one loop, `SCHOOLS` of them evenly round it, so
  * a still camera beside the loop sees fish pass at any match time rather than
@@ -494,9 +496,10 @@ export const HIGH_GRAPHICS = {
     SHADOW: { STEPS: 12, VOLUME_STEPS: 4, LIFT_M: 1.5, SOFT_M: 2 },
   },
   /**
-   * TUNABLE: a hull's and a structure's shadow in a beam, drawn
-   * (docs/art-direction.md, "A hull's shadow on a hull"; #1928), until a
-   * frame of it is accepted. Each beam's lamp looks down its own cone and
+   * SPEC: a hull's and a structure's shadow in a beam, drawn
+   * (docs/art-direction.md, "A hull's shadow on a hull"; #1928), accepted by
+   * the owner on 13 December 2026 on the named GPU's frames, so the doc's
+   * table moves first and highSpec.test.ts holds the two together. Each beam's lamp looks down its own cone and
    * draws the nearest own model's distance and id into a tile `SIZE` pixels
    * square (searchlightCast.ts), and every reader of a beam asks its tile.
    * `SHARE` is what a shadow leaves of the beam, on every reader. A caster
@@ -547,7 +550,8 @@ export const HIGH_GRAPHICS = {
   STRUCTURE_BEAM_SHARE: 0.25,
   /**
    * TUNABLE: life in the world's light (docs/art-direction.md, "Life in the
-   * world's light"; #1837), until a frame of it is accepted. The world's
+   * world's light"; #1837), until a frame of it is accepted; the blocks the
+   * owner has accepted inside it say so. The world's
    * light on a decorative body (lifeLight.ts), added to the rig's as a hull's
    * is. `LID` is how much of the Lid's glow a face takes of what level ground
    * takes at its depth, `POOL` how much of a pool a face looking straight
@@ -605,9 +609,13 @@ export const HIGH_GRAPHICS = {
       LANTERN: { LEVEL: 0.3, SIZE_M: 0.55 },
     },
     /**
-     * A drifting jelly as a lantern (jellyLight.ts; docs/art-direction.md, "A
-     * jelly is a lantern"), in `jelly-lantern`: the owner's target shows a
-     * translucent bell lit from within over long strands of beads of light.
+     * SPEC: a drifting jelly as a lantern (jellyLight.ts; docs/art-direction.md,
+     * "A jelly is a lantern"), in `jelly-lantern`, accepted by the owner on
+     * 13 December 2026 on the named GPU's frames (#1939), so the doc's table
+     * moves first and highSpec.test.ts holds the two together. `FAR` is the far
+     * bloom's, SPEC by its own section, and `SPILL` stays TUNABLE. The owner's
+     * target shows a translucent bell lit from within over long strands of
+     * beads of light.
      *
      * `BELL` is the membrane: `LEVEL` the light a face square to the eye
      * gives, in the renderer's linear units, `RIM` what a face edge-on adds
@@ -664,8 +672,9 @@ export const HIGH_GRAPHICS = {
       PULSE: { PERIOD_S: 9, SPEED_MPS: 5, WIDTH_M: 3.5, LEAD: 2, GAIN: 0.6 },
       STAGGER_S: 19.75,
       /**
-       * A lantern of the far bloom (docs/art-direction.md, "A far bloom of
-       * lanterns"; #1859): a whole lantern, with one thing its own.
+       * SPEC: a lantern of the far bloom (docs/art-direction.md, "A far bloom
+       * of lanterns"; #1859), accepted on 13 December 2026 (#1939): a whole
+       * lantern, with one thing its own.
        * `PULSE_GAIN` is what the wave of light adds as it passes one, in
        * place of `PULSE.GAIN`: a third of it, by the owner's call in session
        * on 22 November 2026, since 120 whole waves out of step are about 13
@@ -702,9 +711,12 @@ export const HIGH_GRAPHICS = {
       },
     },
     /**
-     * A comb jelly as eight seams of light (combLight.ts;
+     * SPEC: a comb jelly as eight seams of light (combLight.ts;
      * docs/art-direction.md, "A comb jelly is eight seams of light"; #1858),
-     * in `comb-light`: the deep body, and a dimmer one than a lantern.
+     * in `comb-light`, accepted by the owner on 13 December 2026 on the named
+     * GPU's frames (#1939), so the doc's table moves first and
+     * highSpec.test.ts holds the two together: the deep body, and a dimmer
+     * one than a lantern.
      *
      * `SKIN` is the membrane of its body: `LEVEL` the light a face square to
      * the eye gives, in the renderer's linear units, `RIM` what a face
@@ -732,7 +744,8 @@ export const HIGH_GRAPHICS = {
      * SPEC: the manta (mantaWing.ts; docs/art-direction.md, "A manta shows its
      * belly"; #1867), accepted by the owner on 24 November 2026 on the named
      * GPU's Close frame, so the doc's table moves first and highSpec.test.ts
-     * holds the two together. The rest of `LIFE` stays TUNABLE. The owner's
+     * holds the two together. `JELLY` but its `SPILL` and `COMB` are SPEC too
+     * (#1939); the rest of `LIFE` stays TUNABLE. The owner's
      * target is one seen from below, a smooth
      * pale belly on wings at work. `STROKE` is the wings' beat about the
      * file's still pose: one a `PERIOD_S`, a wave from the body's edge,

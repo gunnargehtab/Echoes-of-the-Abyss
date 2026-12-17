@@ -13,6 +13,12 @@
  * On 24 November 2026 the owner accepted the manta (#1867), whose block sits
  * inside `LIFE` while the rest of `LIFE` stays TUNABLE, so a block is named
  * by its dotted path.
+ *
+ * On 13 December 2026 the owner accepted a hull's shadow on a hull (#1928)
+ * and life by depth band (#1939): the jelly as a lantern, the far bloom and
+ * the comb jelly. The lantern's block holds two that are not its own: the
+ * far bloom's, which its own section prints, and the spill a lantern throws
+ * (#1861), which stays TUNABLE. A block names those as `except`.
  */
 
 import assert from 'node:assert/strict';
@@ -30,8 +36,14 @@ const HEADINGS = {
   SEARCHLIGHT: "#### An own hull's searchlight",
   // In development (#1845): its numbers are TUNABLE, and searchlights.test.ts holds its table.
   LAMPS: '#### A beam from each lamp',
+  CAST: "#### A hull's shadow on a hull",
   // In development (#1837): its numbers are TUNABLE, and no table here holds them.
   LIFE: "#### Life in the world's light",
+  JELLY: '#### A jelly is a lantern',
+  FAR: '#### A far bloom of lanterns',
+  // In development (#1861): `LIFE.JELLY.SPILL` is TUNABLE.
+  SPILL: '#### A lantern lights what passes it',
+  COMB: '#### A comb jelly is eight seams of light',
   MANTA: '#### A manta shows its belly',
   VENTS: '#### The vents at work',
 } as const;
@@ -99,16 +111,26 @@ const STEP_1 = ['SAMPLES', 'EXPOSURE', 'LID', 'GROUND', 'WATER', 'AO', 'BLOOM', 
 const FAMILIES = ['vent', 'flora', 'crystal', 'ore', 'civic'] as const;
 
 /**
- * The steps accepted after step 1 (#1814, #1811, #1836, #1867): a block each,
- * printed by the section that owns it, which ends where the next of the doc's
- * begins.
+ * The steps accepted after step 1 (#1814, #1811, #1836, #1867, #1928, #1939): a
+ * block each, printed by the section that owns it, which ends where the next of
+ * the doc's begins. `except` names the blocks inside one that it does not print.
  */
-const LATER_STEPS = [
-  { block: 'HULL_LIGHT', heading: HEADINGS.HULL_LIGHT, next: HEADINGS.HULL_SURFACE },
-  { block: 'HULL_SURFACE', heading: HEADINGS.HULL_SURFACE, next: HEADINGS.SEARCHLIGHT },
-  { block: 'SEARCHLIGHT', heading: HEADINGS.SEARCHLIGHT, next: HEADINGS.LAMPS },
-  { block: 'LIFE.MANTA', heading: HEADINGS.MANTA, next: HEADINGS.VENTS },
-] as const;
+const LATER_STEPS: readonly { block: string; heading: string; next: string; except?: string[] }[] =
+  [
+    { block: 'HULL_LIGHT', heading: HEADINGS.HULL_LIGHT, next: HEADINGS.HULL_SURFACE },
+    { block: 'HULL_SURFACE', heading: HEADINGS.HULL_SURFACE, next: HEADINGS.SEARCHLIGHT },
+    { block: 'SEARCHLIGHT', heading: HEADINGS.SEARCHLIGHT, next: HEADINGS.LAMPS },
+    { block: 'CAST', heading: HEADINGS.CAST, next: HEADINGS.LIFE },
+    {
+      block: 'LIFE.JELLY',
+      heading: HEADINGS.JELLY,
+      next: HEADINGS.FAR,
+      except: ['LIFE.JELLY.FAR', 'LIFE.JELLY.SPILL'],
+    },
+    { block: 'LIFE.JELLY.FAR', heading: HEADINGS.FAR, next: HEADINGS.SPILL },
+    { block: 'LIFE.COMB', heading: HEADINGS.COMB, next: HEADINGS.MANTA },
+    { block: 'LIFE.MANTA', heading: HEADINGS.MANTA, next: HEADINGS.VENTS },
+  ];
 
 describe("High's step 1, as SPEC", () => {
   it('has its section', () => {
@@ -148,7 +170,7 @@ describe("High's step 1, as SPEC", () => {
   });
 });
 
-for (const { block, heading, next } of LATER_STEPS) {
+for (const { block, heading, next, except = [] } of LATER_STEPS) {
   describe(`High's ${block}, as SPEC`, () => {
     it('prints every value the constant holds', () => {
       assertPrinted(rows('What', sectionOf(heading, next)));
@@ -158,7 +180,10 @@ for (const { block, heading, next } of LATER_STEPS) {
       const printed = rows('What', sectionOf(heading, next)).map(([, cell]) =>
         cell!.replace(/`/g, '')
       );
-      assert.deepEqual([...printed].sort(), leaves(constant(block), block).sort());
+      const owned = leaves(constant(block), block).filter(
+        (path) => !except.some((inner) => path === inner || path.startsWith(`${inner}.`))
+      );
+      assert.deepEqual([...printed].sort(), owned.sort());
     });
   });
 }

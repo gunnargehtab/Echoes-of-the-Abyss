@@ -169,17 +169,14 @@ with `packages/frontend/src` and `packages/shared/src` at 462647b1, shared rebui
 `COMBS=0` so the High drive does not wait for a body `main` does not stand. Home's pair is
 `02-low-home.png`. The moving frame is the first command without `SETTINGS_JSON`.
 
-### Owed on the deep body
+### Taken on the named GPU
 
-All of it waits on the named GPU, and is listed on
-[#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939):
-
-- **Close and Home frames at High**, for the owner's glance at the six and their hue.
-- **One clip**, the camera moving from Home to Close, with the waves running.
-- **One unpaced, queued timing run**: the comb jellies' points are one more draw of the
-  world pass, and their membranes two more.
-- **The colour-vision palettes**, at promotion: tritanopia's token is a ninth as bright
-  as the standard lime.
+All of it was owed to [#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)
+and is taken. The frames, the clip and the timing run are in
+[issue-1637/gpu](../issue-1637/gpu/README.md), from the run of 3 December 2026, and the owner
+accepted the six on them on 13 December. The colour-vision palettes were taken at promotion,
+in [issue-2154](../issue-2154/README.md): under tritanopia the six are the dark umber this
+README's token was chosen as, a ninth as bright as the standard lime.
 
 ## Related
 

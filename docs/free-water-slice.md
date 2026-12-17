@@ -197,7 +197,7 @@ lamp, vent chimney, glowing sky or overhead light is licensed here. That is Low,
 stands. At the High graphics quality the owner licensed one vent stand on the outside rim
 on 20 November 2026 (High's own vents, below). The bowl remains mostly empty, so the
 forest ends rather than dissolving into props at every depth. At High a river of
-lanterns drifts over its north half, in development (#1859, below).
+lanterns drifts over its north half, accepted on 13 December 2026 (#1859, below).
 
 | Place / purpose | Retained or commissioned kit | Boundary |
 | --- | --- | --- |
@@ -369,7 +369,9 @@ stand a kilometre off in the garden. High's slots follow Low's in the list and n
 stand among them, so Low's counts, order and frame do not move.
 
 **Life by depth band (#1858).** *The owner's calls of 24 and 25 November 2026 in #1858.
-The placements below keep it, and no frame of it is accepted.* At High each decorative
+The placements below keep it, and the owner accepted it on 13 December 2026, on the named
+GPU's Close and Home frames (#1939). Where each body hangs stays TUNABLE: this section
+writes the band, not the slot.* At High each decorative
 body keeps its axis inside one of [systems-depth.md](systems-depth.md) §1's bands all lap
 long, its swing and station included, so what lives beside a hull says how deep it is,
 with no HUD. Water depth is public map data, so the rule tells nothing a match hides.
@@ -458,7 +460,8 @@ frame's water under the rings, between the Harvester's ring and the vent stand, 
 that many 140 px apart and more. They are decoration under every rule of this section,
 as the lanterns are. How one is drawn is
 [art-direction.md](art-direction.md#a-comb-jelly-is-eight-seams-of-light)'s. The numbers
-are TUNABLE in `FREE_WATER_HIGH_LIFE.COMBS` until the owner accepts a frame.
+stay TUNABLE in `FREE_WATER_HIGH_LIFE.COMBS`, accepted with the band on 13 December 2026
+(#1939).
 
 The fry's loop passes 50 m in front of the Close eye, 233 m deep at `(178, 2,168)`, where
 a 0.5 m body draws 15 px. A fry school is a ribbon, 14 m long, 3 m across and 2 m deep as
@@ -475,7 +478,8 @@ The numbers are TUNABLE in `FREE_WATER_HIGH_LIFE` (`packages/shared/src/constant
 until the owner accepts a frame. How a body is lit there, and the one light a fry
 carries, are [art-direction.md](art-direction.md#life-in-the-worlds-light)'s.
 
-**A school before the vent's light (#1856).** *In development, and not accepted.*
+**A school before the vent's light (#1856).** *Accepted on 24 November 2026, on the named
+GPU's Close frame of #1924, and again on 13 December 2026 on #2050's.*
 [The target's](screenshots/issue-1799/README.md) schools are dark masses against lit
 water, and the two streams above read by a light of their own or barely. The third stream
 is a mill of outer fish, which carry no light, between the Close eye and the vent stand
@@ -502,9 +506,10 @@ frame. Its first school starts at 161 degrees, the loop's nearest point to the C
 broadside across the stand. In that frame the mill stands between the Light Scout's ring
 and the Corvette's, and reaches neither. From Home's eye it is 760 to 825 m off, and a
 body draws 7 to 8 px. Placement only: no model, material or light is new. The numbers are
-TUNABLE in `FREE_WATER_HIGH_LIFE.BACKLIT_STREAM` until the owner accepts a frame.
+TUNABLE in `FREE_WATER_HIGH_LIFE.BACKLIT_STREAM`: placement, which no table here pins.
 
-**A manta before the Close eye (#1867).** *In development, and not accepted. The owner
+**A manta before the Close eye (#1867).** *Accepted on 24 November 2026, on the named
+GPU's Close frame ([art-direction.md](art-direction.md#a-manta-shows-its-belly)). The owner
 named [its target](screenshots/issue-1867/README.md) in session on 21 November 2026, a
 manta seen from below, and took three calls the same day: the manta is a new model that
 High alone stands, it keeps the rim ray's 18 m, and the photograph is committed.* The rim
@@ -538,12 +543,13 @@ passes 32 m and more from every jelly's loop centre, 18 m clear of a jelly's own
 loop, and 63 m of depth over the fry. It is decoration under
 every rule of this section: no reaction, no collision, no tell, the same loop for every
 client, held still under reduced motion. Its slot is the last in High's list, so every
-slot before it keeps its index. The numbers are TUNABLE in `FREE_WATER_HIGH_LIFE.MANTA`
-until the owner accepts a frame, and [glide.mjs](screenshots/issue-1867/glide.mjs)
+slot before it keeps its index. The numbers stay TUNABLE in `FREE_WATER_HIGH_LIFE.MANTA`,
+since the look's numbers are art-direction.md's and these are placement, and [glide.mjs](screenshots/issue-1867/glide.mjs)
 prints every figure here from them. How it is lit, its skin and its stroke are
 [art-direction.md](art-direction.md#a-manta-shows-its-belly)'s.
 
-**A far bloom over the bowl (#1859).** *In development, and not accepted.
+**A far bloom over the bowl (#1859).** *Accepted on 13 December 2026, on the named GPU's
+Home frame (#1939).
 [issue-1837](screenshots/issue-1837/README.md) offered it with its frames and did not
 build it. The owner took its count, its loop and its procession in session on
 22 November 2026, on the frames of a first cut.* From Home's eye the bowl beyond the
@@ -619,8 +625,8 @@ It drifts and Home's eye does not: after 10 minutes that eye holds 98 of them, a
 minutes 98, and after an hour 55, the river's middle by then far along the loop's north
 side and the lanterns that eye holds 1,924 m off at the median. It is decoration under
 every rule of this section: no reaction, no collision, no tell, the same river for every
-client, held still under reduced motion. The numbers are TUNABLE in
-`FREE_WATER_HIGH_LIFE.BLOOM` until the owner accepts a frame.
+client, held still under reduced motion. The numbers stay TUNABLE in
+`FREE_WATER_HIGH_LIFE.BLOOM`, accepted with the band (#1939).
 
 **High's own vents (#1837).** *In development with the same look step, and not accepted.
 The owner chose an authored stand on the rim in session on 20 November 2026, against

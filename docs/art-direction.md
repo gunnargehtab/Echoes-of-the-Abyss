@@ -156,8 +156,12 @@ hull's searchlight** ([#1836](https://github.com/gunnargehtab/Echoes-of-the-Abys
 are the other three. The numbers of all four are SPEC, each printed by the section that
 owns it. **A manta**
 ([#1867](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1867)) was accepted
-on 24 November 2026, on the named GPU's Close frame, and its numbers are SPEC too. Every
-later step is not accepted, and its numbers stay TUNABLE in
+on 24 November 2026, on the named GPU's Close frame, and its numbers are SPEC too.
+**A hull's shadow on a hull** ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928)) and **life by depth band** ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939): a jelly as
+a lantern, the far bloom and the comb jelly) were accepted on 13 December 2026, on the
+named GPU's frames of [#2050](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2050), and their numbers are SPEC too. So is the
+offset that turned a rock's cast edge to grain ([#1888](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1888)), accepted on 17 December 2026,
+which adds no number. Every other step is not accepted, and its numbers stay TUNABLE in
 `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) until a frame of it is.*
 
 High draws the one scene as two layers
@@ -247,20 +251,24 @@ Built so far:
   ([A structure lights its approach](#a-structure-lights-its-approach)). In
   development and not accepted.
 - **A hull or a structure in a beam casts a shadow, drawn from the lamp**
-  ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928)). In
-  development and not accepted. Below.
+  ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928)). Accepted on
+  13 December 2026. Below.
 - **The crater's life stands in the world's light, its fry carry their own, and its
   jellies are lanterns**
   ([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837)). In
-  development and not accepted. Below.
+  development and not accepted, but for the jellies as lanterns, accepted on 13 December
+  2026 (#1939). Below.
 - **The crater stands one vent stand, and its chimneys breathe lit smoke** (#1837). In
   development and not accepted. Below.
 - **Every map's chimneys breathe that smoke**
   ([#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853)). In
   development and not accepted. Below.
 - **A river of 120 lanterns drifts far out over the crater's bowl**
-  ([#1859](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1859)). In
-  development and not accepted. Below.
+  ([#1859](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1859)). Accepted on
+  13 December 2026 (#1939). Below.
+- **Six comb jellies glow under the Shelf's 400 m line, the deep body**
+  ([#1858](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1858)). Accepted on
+  13 December 2026 (#1939). Below.
 - **A lantern lights what passes it: an own hull's cladding, a body of the crater's
   life, and a neighbouring lantern's skin**
   ([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). In
@@ -603,7 +611,8 @@ first light with a direction, so it is the first to cast a shadow.
   steep face the heights are filtered up the wall, and a read nearer the point
   shadowed the face itself. The owner took the offset on 13 December 2026, on the
   named GPU's frames, over more reads and over keeping the teeth. It adds no read and
-  no number, and is in development until a frame of it is accepted
+  no number, and the owner accepted it on 17 December 2026, on the named GPU's frames,
+  the grain on a mesa's face beside a lamp with it
   ([#1888](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1888)). A point
   in the water keeps its reads. As accepted, a hull was read the same way, as its
   keel line and half its beam, and shadowed ground and water. The other reading was a
@@ -844,11 +853,13 @@ the working apron, not a circle of light under the entire building.*
 
 #### A hull's shadow on a hull
 
-*In development with the rest of High, and not accepted
-([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928);
-[issue-1928](screenshots/issue-1928/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.CAST` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. The owner took five calls in session on 29 November 2026, from options written
+*Accepted on 13 December 2026, by the owner, on the named GPU's frames of a hull and lit
+ground in a Sentinel Turret's shadow ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928);
+[issue-1928](screenshots/issue-1928/README.md),
+[issue-1637/gpu](screenshots/issue-1637/gpu/README.md)). Its numbers are SPEC: the table
+at this section's foot and `HIGH_GRAPHICS.CAST` (`packages/shared/src/constants.ts`) say
+the same thing, and `packages/frontend/test/highSpec.test.ts` holds them together. The
+owner took five calls in session on 29 November 2026, from options written
 with the frames of a first build, which read a hull as its keel line and half its beam
 ([issue-1928](screenshots/issue-1928/README.md#the-first-build)). The readings not taken
 stay written under each. Three more came the same day: the edge's width as built, gate
@@ -1122,15 +1133,17 @@ holds Low's list unmoved under High's.
 
 #### A jelly is a lantern
 
-*In development with the rest of High, and not accepted
-([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837);
-[issue-1837](screenshots/issue-1837/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.LIFE.JELLY` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. The owner called it in session on 20 November 2026, with a crop of the target
+*Accepted on 13 December 2026, by the owner, on the named GPU's frames of the lanterns
+over the fry ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939), #1837; [issue-1837](screenshots/issue-1837/README.md)). Its
+numbers are SPEC: the table at this section's foot and `HIGH_GRAPHICS.LIFE.JELLY`
+(`packages/shared/src/constants.ts`) say the same thing, and
+`packages/frontend/test/highSpec.test.ts` holds them together. `JELLY.FAR` is the far
+bloom's, below, and `JELLY.SPILL` stays TUNABLE with
+[A lantern lights what passes it](#a-lantern-lights-what-passes-it). The owner called it in session on 20 November 2026, with a crop of the target
 ([target-jelly.jpg](screenshots/issue-1837/target-jelly.jpg)): bring the jellies closer to
 the target's and develop their bioluminescence, in as many rounds as it takes. Four
-calls were taken in the open on the way, and wait on the owner: its hue, how bright it
-stands, what moves, and its strands beside the Tetherjelly's figure. The round's critic
+calls were taken in the open on the way, and the owner kept them with the frame: its
+hue, how bright it stands, what moves, and its strands beside the Tetherjelly's figure. The round's critic
 overturned the first hue, which is now a palette's own.*
 
 The target's jelly is light and not a lit body: a translucent bell glowing from within,
@@ -1247,11 +1260,13 @@ holds, and `packages/frontend/test/tutorialLoading.test.mjs` counts them in the 
 
 #### A far bloom of lanterns
 
-*In development with the rest of High, and not accepted
-([#1859](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1859);
-[issue-1859](screenshots/issue-1859/README.md)). Every number is TUNABLE in
-`FREE_WATER_HIGH_LIFE.BLOOM` and `HIGH_GRAPHICS.LIFE.JELLY.FAR`
-(`packages/shared/src/constants.ts`) until a frame of it is accepted.
+*Accepted on 13 December 2026, by the owner, on the named GPU's Home frame
+([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939), #1859; [issue-1859](screenshots/issue-1859/README.md)). Its one number is
+SPEC: the table at this section's foot and `HIGH_GRAPHICS.LIFE.JELLY.FAR`
+(`packages/shared/src/constants.ts`) say the same thing, and
+`packages/frontend/test/highSpec.test.ts` holds them together. Where the river runs,
+`FREE_WATER_HIGH_LIFE.BLOOM`, stays TUNABLE, as the manta's loop has since its acceptance
+([free-water-slice.md](free-water-slice.md) §5).
 [issue-1837](screenshots/issue-1837/README.md) offered it with its frames and did not
 build it. Its first cut drew a lantern as two points and no body. The owner saw that
 cut's software frames and took six calls in session on 22 November 2026: whole lanterns,
@@ -1260,7 +1275,7 @@ Tetherjelly field staged beside the river before it merges. The same day, on the
 cut's software frames, the owner left the river from Home and from Survey as they
 stood, left a lantern keeping its depth and leaning its own way, found a mark readable
 among the lanterns, ruled that the bloom may go on a map that has fields, and asked that
-its movement be thought through as the ocean's currents and turbulence. None of that is acceptance, which waits on the named
+its movement be thought through as the ocean's currents and turbulence. None of that was acceptance, which came on the named
 GPU's frames. Three calls were the author's, taken in the open here: the eddy, with its
 numbers and its loop closing, where the staged field stands, and that the page carries
 no timing run. The owner saw the third cut's clip the same day and left all three as
@@ -1510,12 +1525,14 @@ hold each receiver's program.
 
 #### A comb jelly is eight seams of light
 
-*In development with the rest of High, and not accepted
-([#1858](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1858);
-[issue-1858](screenshots/issue-1858/README.md#the-deep-body)). The owner commissioned the
-body and its hue in session on 27 November 2026. Every number is TUNABLE in
-`FREE_WATER_HIGH_LIFE.COMBS` and `HIGH_GRAPHICS.LIFE.COMB`
-(`packages/shared/src/constants.ts`) until a frame of it is accepted.*
+*Accepted on 13 December 2026, by the owner, on the named GPU's Close and Home frames
+([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939), #1858; [issue-1858](screenshots/issue-1858/README.md#the-deep-body)). The
+owner commissioned the body and its hue in session on 27 November 2026. Its numbers are
+SPEC: the table at this section's foot and `HIGH_GRAPHICS.LIFE.COMB`
+(`packages/shared/src/constants.ts`) say the same thing, and
+`packages/frontend/test/highSpec.test.ts` holds them together. Where the six glide,
+`FREE_WATER_HIGH_LIFE.COMBS`, stays TUNABLE
+([free-water-slice.md](free-water-slice.md) §5).*
 
 The crater's life tells depth by band
 ([free-water-slice.md](free-water-slice.md) §5, "Life by depth band"), and a band is told
@@ -2732,7 +2749,7 @@ luminance and recolours it — and its height and emissive maps are byte for byt
 were. The sheet reaches the sprite's value and not its ink: the bake also writes a finish
 pass, the albedo without the sheet, and the sprite reads each pixel's share of ink from it,
 as the mesh reads its material
-([asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--in-development-2151),
+([asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--spec-2151),
 Block 2b, #2158). The lit table (`tools/hull-renders/inspect.mjs`) and the portraits
 (`tools/hull-renders/render.mjs`) attach the sheet too, by the name each material carries, as
 `trimSheets.ts` does ([#1112](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1112),

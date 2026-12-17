@@ -276,12 +276,12 @@ material and the next — the panel against the ridge, the ridge against the lam
 what the recolour preserves and what a player reads as form. And a finish authored pale
 wears less of the ink, which is what a player reads as metal, and is drawn brighter than
 the rest, which is what a player reads as pale:
-[Chroma falls as value rises](#chroma-falls-as-value-rises--in-development-2151) and
-[A pale finish stands over the register](#a-pale-finish-stands-over-the-register--in-development-2158)
+[Chroma falls as value rises](#chroma-falls-as-value-rises--spec-2151) and
+[A pale finish stands over the register](#a-pale-finish-stands-over-the-register--spec-2158)
 below. Its **saturation** survives too, since #2158: a finish authored grey wears less of
 the ink than one of its value authored in a colour, which is what a player reads as plate
 beside paint
-([Grey plate wears less of the ink](#grey-plate-wears-less-of-the-ink--in-development-2158)).
+([Grey plate wears less of the ink](#grey-plate-wears-less-of-the-ink--spec-2158)).
 Its hue still does not.
 
 That is the rule, and it is the whole rule:
@@ -302,7 +302,7 @@ That is the rule, and it is the whole rule:
 The registry below exists for rule 3 — so the next author copies rather than re-derives —
 and for nothing else. It is not a palette table and nothing in it is a token.
 
-### Chroma falls as value rises — in development (#2151)
+### Chroma falls as value rises — SPEC (#2151)
 
 Until #2151 every cladding wore its navy's ink whole, so a navy was one hue at several
 values and nothing on it could read as metal. The owner sent the Knights' pale-alloy pass
@@ -329,7 +329,7 @@ What that does to the finishes the approved models carry:
 | Share of ink | Finishes |
 | --- | --- |
 | 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) · the Commune's `spore_pod` (0.821) |
-| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--in-development-2158)). The palest are the Consortium's `hazard_amber` (0.510), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Consortium's `hazard_amber` (0.510), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
 
 0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
 four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
@@ -348,11 +348,23 @@ multiplied in: the Responsory's alloy wore 0.29 of the ink there on average, aga
 its mesh. The sprite stands until its model has decoded, and through a structure's
 construction.
 
-The four numbers are TUNABLE (`claddingInk.ts`) and the look is in development: the owner
-has accepted no frame of it. They are written into this section as SPEC by the pull
-request that promotes it, from the frame the owner takes.
+The owner accepted the look on 17 December 2026, at both qualities, on the named GPU's
+frames of the Knights and of every navy
+([#2151](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2151), [#2158](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2158);
+[issue-2158/alloy](screenshots/issue-2158/alloy/README.md),
+[issue-2158/grey](screenshots/issue-2158/grey/README.md)). Its four numbers are SPEC:
+this table and `claddingInk.ts` say the same thing, and
+`packages/frontend/test/claddingInk.test.ts` holds them together, as it holds the two
+sections below.
 
-### A pale finish stands over the register — in development (#2158)
+| What | Constant | Value |
+| --- | --- | --- |
+| Share of its navy's ink a finish wears, at a value of `PALE_FROM` or under | `INK_SHARE` | 0.7 |
+| Share a pale finish wears, at `PALE_TO` or over | `INK_SHARE_PALE` | 0.2 |
+| Linear luminance of the authored base colour where pale starts | `PALE_FROM` | 0.55 |
+| Linear luminance where pale is complete | `PALE_TO` | 0.8 |
+
+### A pale finish stands over the register — SPEC (#2158)
 
 The fade gave the Knights' alloy the right colour at the wrong value. The recolour puts
 each model's brightest finish on one register, 0.16 linear (`CLADDING_CEILING`), whatever
@@ -374,11 +386,16 @@ red authored at 0.051: mid-grey steel, where Block 2 has it pale. The owner's ca
   pale alloy already stands 1.7 times over a dark navy's brightest finish, 0.49 against
   the Directorate's red at 0.29, and no sprite moves.
 
-The 1.5 is TUNABLE (`claddingInk.ts`) and the look is in development, as the fade is. The
-owner picked it on software frames, beside the alloy as built and at twice the register,
-and has accepted no frame of it.
+The owner picked 1.5 on software frames, beside the alloy as built and at twice the
+register, and accepted it on 17 December 2026 with the fade, on the named GPU's frames at
+both qualities, the middle Clarion's blue-white bloom at High with it. Its number is SPEC,
+held to `claddingInk.ts` as the fade's are.
 
-### Grey plate wears less of the ink — in development (#2158)
+| What | Constant | Value |
+| --- | --- | --- |
+| How far over the register a pale finish is drawn, as a multiple of it | `PALE_LIFT` | 1.5 |
+
+### Grey plate wears less of the ink — SPEC (#2158)
 
 The fade reads a finish's value, and value cannot tell grey plate from plate in the
 navy's colour. The Consortium's `iron_grey` (0.232) sits under `hazard_amber` (0.510), so
@@ -417,8 +434,15 @@ One colour sits under it: the Commune's `spore_pod`, a pale yellow at 0.580, whi
 lesser share holds at 0.20. The four rows between are steels and near-blacks, at 0.026
 linear luminance or under: dark enough that the share they wear moves little on screen.
 
-The three numbers are TUNABLE (`claddingInk.ts`) and the look is in development. The owner
-picked 0.45 on software frames, beside 0.70 and 0.20, and has accepted no frame of it.
+The owner picked 0.45 on software frames, beside 0.70 and 0.20, and accepted it on
+17 December 2026 with the fade, on the named GPU's frames of every navy at both qualities.
+Its three numbers are SPEC, held to `claddingInk.ts` as the fade's are.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| Share of its navy's ink a grey finish wears | `INK_SHARE_GREY` | 0.45 |
+| Saturation of the authored base colour where grey starts | `GREY_FROM` | 0.65 |
+| Saturation where grey is complete | `GREY_TO` | 0.4 |
 
 ### What the approved models derived
 
@@ -1148,6 +1172,16 @@ UNIT — Corvette (any faction): small fast-attack skirmisher (SIG 28
 cruise). Compact aggressive silhouette, visible torpedo hardpoints; dim
 accent running lights along the hull line.
 ```
+
+The Commune's Corvette carries its hardpoints in membrane
+([#2033](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2033)). Its eleven torpedo seeds wore `spore_pod`, the navy's palest
+cladding, and on a lit sheet they outshone the seven running lights this block asks to be
+dim. Since [#2144](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2144) they wear `algae_membrane`, the fins' value: 0.36 in
+the chart's bake, a step over the sheath's 0.27, and in the conn view the hull's brightest
+finish, so the fins rise to the seeds' register. The Cruiser's seeds stay pale. The owner
+picked membrane on built sheets on 13 December 2026, over dark seeds and one pale seed a
+launcher, and accepted the pass the same day on the named GPU's frames, two hulls from
+450 m ([issue-1637/gpu](screenshots/issue-1637/gpu/README.md#the-owners-calls-of-13-december)).
 
 ```text
 UNIT — Cruiser (any faction): heavy fleet anchor and command vessel (SIG 55
