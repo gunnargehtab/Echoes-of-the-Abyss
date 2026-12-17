@@ -23,6 +23,10 @@
  * wears 0.45, by its own saturation, in both renderers; a finish that is pale
  * and grey wears the lesser share; and the doc's table against the approved
  * models, so a new finish between the two numbers shows up here.
+ *
+ * The owner accepted all three on 17 December 2026, on the named GPU's frames
+ * (#2154), so their numbers are SPEC: each section prints its own as a table,
+ * and the tables and this file's constants say the same thing both ways.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -519,4 +523,59 @@ describe('the approved models against Block 2b', () => {
     for (const f of pale) assert.equal(f.authored, f.brightest, `${f.file} ${f.name}`);
     assert.ok(Math.abs(CLADDING_CEILING * PALE_LIFT - 0.24) < 1e-12);
   });
+});
+
+describe("Block 2b's numbers, as SPEC", () => {
+  const doc = readFileSync(new URL('../../../docs/asset-prompts-3d.md', import.meta.url), 'utf8');
+  const HELD: Record<string, number> = {
+    INK_SHARE,
+    INK_SHARE_PALE,
+    PALE_FROM,
+    PALE_TO,
+    PALE_LIFT,
+    INK_SHARE_GREY,
+    GREY_FROM,
+    GREY_TO,
+  };
+  // Each section's heading, and the constants its table prints.
+  const SECTIONS = [
+    [
+      '### Chroma falls as value rises — SPEC (#2151)',
+      ['INK_SHARE', 'INK_SHARE_PALE', 'PALE_FROM', 'PALE_TO'],
+    ],
+    ['### A pale finish stands over the register — SPEC (#2158)', ['PALE_LIFT']],
+    [
+      '### Grey plate wears less of the ink — SPEC (#2158)',
+      ['INK_SHARE_GREY', 'GREY_FROM', 'GREY_TO'],
+    ],
+  ] as const;
+
+  /** The `What | Constant | Value` rows of the section under one heading. */
+  function printed(heading: string): [string, number][] {
+    const from = doc.indexOf(heading);
+    assert.ok(from >= 0, `asset-prompts-3d.md lost "${heading}"`);
+    const to = doc.indexOf('\n### ', from + heading.length);
+    const lines = doc.slice(from, to).split('\n');
+    const at = lines.findIndex((line) => line.startsWith('| What | Constant | Value |'));
+    assert.ok(at >= 0, `"${heading}" prints no table`);
+    const rows: [string, number][] = [];
+    for (const line of lines.slice(at + 2)) {
+      if (!line.startsWith('|')) break;
+      const [, constant, value] = line
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.trim());
+      rows.push([constant!.replace(/`/g, ''), Number(value)]);
+    }
+    return rows;
+  }
+
+  for (const [heading, owned] of SECTIONS) {
+    it(`prints ${owned.join(', ')} as the constants hold them`, () => {
+      const rows = printed(heading);
+      assert.deepEqual(rows.map(([name]) => name).sort(), [...owned].sort());
+      for (const [name, value] of rows)
+        assert.equal(value, HELD[name], `${name}: the doc and the constant disagree`);
+    });
+  }
 });

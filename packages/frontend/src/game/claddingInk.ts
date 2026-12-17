@@ -24,30 +24,34 @@
  * Value cannot tell grey plate from plate in its navy's colour, so a finish's
  * authored saturation is read too (#2158, "Grey plate wears less of the
  * ink"): the second thing of a model's colour that survives the recolour.
+ *
+ * The owner accepted all three on 17 December 2026, at both qualities, on the
+ * named GPU's frames (#2154), so the eight numbers below are SPEC: each
+ * section of Block 2b prints its own as a table, and claddingInk.test.ts
+ * holds the tables and these constants together.
  */
 import type { Color } from 'three';
 
 /**
- * TUNABLE — the share of its navy's ink a cladding wears, neutral at the same
+ * SPEC — the share of its navy's ink a cladding wears, neutral at the same
  * luminance being the rest. Under 1 because the ink at full chroma is not a
  * surface: the recolour lifts every navy to one register (rosterModels.ts
  * `CLADDING_CEILING`), and a dark ink lifted there is a colour its palette
  * never held. The Directorate's wine `#7A1B2E` came out a signal red, which is
  * the owner's second remark of 13 December: every navy's strong colours read
- * too strong and somewhat artificial. In development with #2151's look, as
- * the three numbers below are: the owner has accepted no frame of it.
+ * too strong and somewhat artificial.
  */
 export const INK_SHARE = 0.7;
 
 /**
- * TUNABLE — the share a *pale* finish wears. Above 0 so a hull clad in alloy
+ * SPEC — the share a *pale* finish wears. Above 0 so a hull clad in alloy
  * alone still names its navy, and low enough that the Knights' alloy reads as
  * metal beside its crystal.
  */
 export const INK_SHARE_PALE = 0.2;
 
 /**
- * TUNABLE — where pale starts and where it is complete, as the linear
+ * SPEC — where pale starts and where it is complete, as the linear
  * luminance of the finish's authored base colour. 0.55 sits just over the
  * Consortium's `hazard_amber` (0.510), the palest finish authored in its
  * navy's primary, so no navy's primary fades. 0.80 sits just under the two palest any
@@ -63,16 +67,16 @@ export const PALE_FROM = 0.55;
 export const PALE_TO = 0.8;
 
 /**
- * TUNABLE — the share a *grey* finish wears. The Consortium's `iron_grey` is
+ * SPEC — the share a *grey* finish wears. The Consortium's `iron_grey` is
  * plate, and at `INK_SHARE` it drew as amber as `hazard_amber` beside it: the
  * finding #2157 merged with. The owner picked 0.45 on 15 December 2026, on
  * software frames, beside 0.70 and 0.20; at 0.20 the Consortium's dome went
- * blue-grey, near the Knights' alloy. In development with #2158's look.
+ * blue-grey, near the Knights' alloy.
  */
 export const INK_SHARE_GREY = 0.45;
 
 /**
- * TUNABLE — where grey starts and where it is complete, as the saturation of
+ * SPEC — where grey starts and where it is complete, as the saturation of
  * the finish's authored base colour, (max − min) / max of its linear
  * channels. 0.40 sits just over every finish authored as a grey, the
  * Directorate's `weld_steel` (0.382) the most saturated of them. 0.65 sits
@@ -86,13 +90,12 @@ export const GREY_FROM = 0.65;
 export const GREY_TO = 0.4;
 
 /**
- * TUNABLE — how far over the register a pale finish is drawn. The recolour
+ * SPEC — how far over the register a pale finish is drawn. The recolour
  * puts each model's brightest finish on `CLADDING_CEILING` whatever value it
  * was authored at, so alloy authored at 0.815 drew as bright as the
  * Directorate's red authored at 0.051: mid-grey steel, where the brief has it
  * pale. The owner picked 1.5 on 15 December 2026, on software frames, beside
- * 1 and 2. In development with #2158's look: the owner has accepted no frame
- * of it.
+ * 1 and 2.
  */
 export const PALE_LIFT = 1.5;
 
