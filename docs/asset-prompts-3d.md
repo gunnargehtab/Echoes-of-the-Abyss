@@ -192,29 +192,50 @@ carry. **`none` is a beam the class carries and this model draws no lamp for: th
 throws no beam of that kind**
 ([art-direction.md](art-direction.md#a-beam-starts-at-a-drawn-lamp)).
 
-The rows were chosen by eye from each model's lit parts, on four leanings. The row is the
-rule, and a model that fits a leaning badly is not a fault in its row.
+The rows were chosen by eye from each model's lit parts and then counted, and the rules
+below are what the rows do. [lit-parts.md](screenshots/issue-2177/lit-parts.md) lists
+every lit part of every model beside its row, and counts each rule over the 62.
 
-- **The bow lamp** is a lit part at or near the stem that faces ahead, on the keel line
-  or beside it, with its forward face ahead of amidships.
-- **The mast lamp** is a lit part high on the hull's back, on a sail, a mast or a crown,
-  and never the bow's.
-- **A flood** is a lit part on each flank, a mirrored pair where the model draws one.
-  A model names both or neither: a hull lit to one side alone would read as a turn.
 - **Exhaust is not a lamp.** An engine vent, a stack's throat, a drive's glow, a hopper's
-  throat and an antenna's tip start no beam, and one lamp starts one beam.
+  throat and an antenna's tip start no beam, and one lamp starts one beam. A lamp, in
+  the rules below, is a lit part that is none of those.
+- **The bow lamp is the foremost lamp the model draws**, with its forward face ahead of
+  amidships. Two rows of the 60 take another: the Consortium's Light Scout the dome on
+  its keel line and not the pair 7 m ahead of it, and the Directorate's Succentor a rim
+  photophore 1 m behind the sill its mast beam takes. Foremost is not the stem. On 27 of
+  the 60 the beam leaves 10 m or more abaft it, 40 m on the Succentor, and on 13 it
+  leaves 2 m or more off the keel line.
+- **The mast lamp is the highest lamp the model draws** once the bow's is taken, to
+  within a metre, and the foremost of those that stand that high. One row breaks that
+  tie the other way: the Directorate's Cruiser takes a dome and not the whisker's tip
+  ahead of it. Highest is not the hull's back. On 15 of the 38 it stands under half way
+  from the model's middle to its top, where a hull draws its light low: the Knights'
+  Responsory's is the ridge of its array at mid-height. Sixteen stand abaft amidships,
+  and the Directorate's Thurible's is a photophore 15 m to port.
+- **A flood** is a lit part on each flank, a mirrored pair where the model draws one;
+  four of the 14 pairs are not mirrors. A model names both or neither: a hull lit to one
+  side alone would read as a turn.
 
-Four beams have no lamp, all on the Knights, whose hulls are lit by seams and an emitter
-more than by lamps. The Light Scout and the Harvester draw no lit part ahead of
-amidships. The Abyssal Submersible draws one lit part, its core seam, which the bow beam
-takes. The Clarion's lit parts stand on its centreline and its horn, and none on a flank.
-Giving any of them a lamp is a change to its shape, which is `shape-work` and a call of
-the owner's.
+Two readings of the mast lamp were written, and the call is the owner's, on Look Calls.
+**The highest lamp the model draws** is taken: every class of two lamps or more that
+draws one throws its mast beam, and 15 of them from low on the hull. **A lamp over the
+hull's middle and on its back, or none** holds the mast to where the accepted step hung
+it. It takes the mast beam from those 15 at least, seven of them the Directorate's and
+seven the Knights'.
+
+Five beams have no lamp, on four classes, all the Knights', whose hulls are lit by seams
+and an emitter more than by lamps. The Light Scout and the Harvester draw no lit part
+ahead of amidships. The Abyssal Submersible draws one lit part, its core seam, which the
+bow beam takes. The Clarion's lit parts stand on its centreline and its horn, and none
+on a flank, so its pair is two of the five. Giving any of them a lamp is a change to its
+shape, which is `shape-work` and a call of the owner's.
 
 A model that is rebuilt keeps the names its row uses, or moves its row in the same
-change. `HULL_LAMP_PARTS` (`packages/frontend/src/game/hullLampSeats.ts`) holds the list,
-and `packages/frontend/test/hullLampSeats.test.mjs` holds it to this table, a cell a
-beam, and every name to a lit part of its committed file.
+change. `HULL_LAMP_PARTS` (`packages/frontend/src/game/hullLampSeats.ts`) holds the list.
+`packages/frontend/test/hullLampSeats.test.mjs` holds it to this table, a cell a beam,
+and every name to a lit part of its committed file that is no exhaust. It holds each bow
+lamp ahead of amidships, each flood on its own flank, and each mast lamp to within a
+metre of the highest its model draws.
 
 | Navy | Class | Bow lamp | Mast lamp | Port flood | Starboard flood |
 | --- | --- | --- | --- | --- | --- |

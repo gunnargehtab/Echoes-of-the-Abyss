@@ -19,9 +19,11 @@ below, on one rasteriser. Above, the four cones begin beside the hull. Below, th
 beam leaves `hydrophone_mast_main_tip`, the bow beam `bow_light`, and the floods
 `lit_port_p1` and `lit_port_s1`, as
 [asset-prompts-3d.md](../../asset-prompts-3d.md#the-lamp-each-beam-starts-at) lists them.
-The deck under the mast lamp does not move, by
-`framediff.mjs <main> <branch> --box=deck:240,542,350,568` over the two Close frames:
-0.02 of 255 in the box, and no pixel by more than 2. A hull takes none of its own beams.
+A hull takes none of its own beams, and shadows none: `searchlights.test.ts`, "lights no
+hull by a lamp of its own, by the id its beams carry", and `searchlightCast.test.ts` hold
+that, and no box of these frames measures it. What it costs is in the lower frame: the
+top of the fore mast stands in the soft edge of the mast cone, 13 degrees off the beam,
+unlit, and leaves no shaft in it.
 
 | Camera | `main` | Branch |
 | --- | --- | --- |
@@ -108,11 +110,22 @@ QUALITY=high node .claude/skills/run-game/scripts/drive.mjs --headed --channel m
 git checkout -- packages/backend/src/sim/maps/freeWaterSlice.ts
 ```
 
+## Every model's lamps
+
+[lit-parts.md](lit-parts.md) lists every lit part of all 62 hull models beside the part
+each beam starts at, and counts where the rows stand on their hulls.
+[lit-parts.mjs](lit-parts.mjs) writes it from the committed models.
+
 ## What the frames do not show
 
-- **The Knights' four beams with no lamp.** Their Light Scout and Harvester throw no bow
-  beam, their Abyssal Submersible no mast beam and their Clarion no floods. The study
-  fields the Commune, so no frame here shows one. The call is on Look Calls.
+- **The Knights' five beams with no lamp**, on four classes. Their Light Scout and
+  Harvester throw no bow beam, their Abyssal Submersible no mast beam and their Clarion
+  neither flood. The study fields the Commune, so no frame here shows one. The call is
+  on Look Calls.
+- **A mast lamp low on its hull.** The mast beam starts at the highest lamp a model
+  draws, and on 15 of the 38 that is under half way up from its middle. The Commune
+  Cruiser's is its mast's tip, so no frame here shows a low one either. That call is on
+  Look Calls too.
 - **A sister ship in a beam.** A thrower is left out of its own beam's shadow map by its
   id; `searchlightCast.test.ts` holds that, and no frame stages it.
 

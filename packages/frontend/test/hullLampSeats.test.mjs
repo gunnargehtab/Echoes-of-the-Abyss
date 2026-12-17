@@ -18,14 +18,14 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { Mesh, Vector3 } from 'three';
+import { Box3, Mesh, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 // A baked model's occlusion map (#1002) is an image three's loader can decode
 // only in a browser; nothing here measures it, so the parse goes without it.
 import { stripImages } from '../../../tools/hull-models/images.mjs';
 import { Faction, statsFor, StructureKind, UnitKind, unitAvailableTo } from '@echoes/shared';
 
-import { HULL_LAMP_PARTS, HULL_LAMPS } from '../src/game/hullLampSeats.ts';
+import { HULL_LAMP_PARTS, HULL_LAMPS, NOT_A_LAMP } from '../src/game/hullLampSeats.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { buildTemplate, slugFor } from '../src/game/rosterModels.ts';
 import { hullLamps } from '../src/game/searchlights.ts';
@@ -49,6 +49,9 @@ const NAVY = new Map([
   ['Directorate', Faction.Directorate],
   ['Knights', Faction.Hadron],
 ]);
+
+/** How far under its model's highest lamp a mast lamp may stand, in metres: a tie's width. */
+const MAST_UNDER_M = 1;
 
 /** A beam's place in a class's count: the bow's is the first, a flood's the fourth. */
 const NEEDS = { bow: 1, mast: 2, port: 4, starboard: 4 };
@@ -130,13 +133,20 @@ describe('the lamp each searchlight starts at (#2177)', () => {
     }
   });
 
-  it('seats every beam on a lit part of its committed model, where that beam looks from', async () => {
+  it('seats every beam on a lamp of its committed model, where that beam looks from', async () => {
     for (const key of FIELDED) {
       const slug = slugFor(key);
       const scene = await parse(slug);
       const lit = new Set();
+      // How high each lit part stands, by the middle of its box, in the file's
+      // own units: read before the template merges the parts away.
+      const heights = [];
+      scene.updateMatrixWorld(true);
       scene.traverse((part) => {
-        if (part instanceof Mesh && part.material.emissive?.getHex() > 0) lit.add(part.name);
+        if (!(part instanceof Mesh) || !(part.material.emissive?.getHex() > 0)) return;
+        lit.add(part.name);
+        const y = new Box3().setFromObject(part, true).getCenter(new Vector3()).y;
+        heights.push({ name: part.name, y });
       });
       const template = buildTemplate(scene, key, 'standard', ACTIVE_PALETTE, true);
       const seats = template.hullLamps;
@@ -151,12 +161,26 @@ describe('the lamp each searchlight starts at (#2177)', () => {
           continue;
         }
         assert.ok(lit.has(name), `${slug}: "${name}" is no lit part of the file`);
+        assert.ok(!NOT_A_LAMP.test(name), `${slug}: "${name}" is exhaust, and no lamp`);
         const seat = seats[lamp];
         assert.ok(seat !== undefined, `${slug}: "${name}" seats no ${lamp} beam`);
         // On the model: inside the box its own vertices fill, about its centre.
         assert.ok(
           Math.abs(seat.x) <= half.x && Math.abs(seat.y) <= half.y && Math.abs(seat.z) <= half.z,
           `${slug}: the ${lamp} seat stands off the model`
+        );
+      }
+      // The mast lamp is the highest lamp the model draws: no lit part that is
+      // neither the bow's nor exhaust stands a metre over it, at the class's
+      // design length. Where that is on the hull is the model's to say.
+      const { bow, mast } = HULL_LAMP_PARTS[slug];
+      if (mast !== undefined) {
+        const lamps = heights.filter((part) => part.name !== bow && !NOT_A_LAMP.test(part.name));
+        const top = lamps.reduce((a, b) => (b.y > a.y ? b : a));
+        const own = Math.max(...lamps.filter((part) => part.name === mast).map((part) => part.y));
+        assert.ok(
+          (top.y - own) * template.baseScale <= MAST_UNDER_M,
+          `${slug}: "${top.name}" stands over the mast lamp "${mast}"`
         );
       }
       // The bow lamp is ahead of amidships and each flood is on its own flank

@@ -13,8 +13,9 @@
  * So this file is a list and a measure. The list names, a navy's class at a
  * time, the lit part of the committed model each beam starts at:
  * docs/asset-prompts-3d.md, "The lamp each beam starts at", writes it first
- * and test/hullLampSeats.test.mjs holds the two together, a cell a beam, and
- * every name to a lit part of its file. A beam the list leaves out is one
+ * and test/hullLampSeats.test.mjs holds the two together, a cell a beam,
+ * every name to a lit part of its file, and each mast lamp to the highest
+ * its model draws. A beam the list leaves out is one
  * the model draws no lamp for, and the hull throws none of that kind. The
  * measure finds where on that part the beam leaves it, once a High template.
  */
@@ -174,6 +175,16 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
 
 /** The beams a hull can throw, in the order a frame shares them out. */
 export const HULL_LAMPS: readonly HullLamp[] = ['bow', 'mast', 'port', 'starboard'];
+
+/**
+ * A lit part that is no lamp, by a word of its name: an engine's vent, a
+ * stack's throat, a drive's glow, a hopper's throat, an antenna's tip. No
+ * beam starts at one, and a mast lamp is the highest lit part of its model
+ * once these and the bow's are set aside. Nothing drawn reads this: the list
+ * above is written by hand, and test/hullLampSeats.test.mjs holds it to this
+ * rule over every committed model.
+ */
+export const NOT_A_LAMP = /engine|vent|stack|throat|drive|hopper|antenna/;
 
 /** Where each named beam leaves its lamp, in a template's centred root-local frame. */
 export type HullLampSeats = Readonly<Partial<Record<HullLamp, Vector3>>>;

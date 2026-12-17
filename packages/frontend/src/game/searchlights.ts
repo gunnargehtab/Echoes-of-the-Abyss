@@ -246,7 +246,7 @@ export function searchlightsOf(
       SPEC.DEPRESSION_DEG,
       1
     );
-  // From the lamp highest on the hull's back, looking ahead and up: over
+  // From the highest lamp the model draws, looking ahead and up: over
   // level ground it meets none, so it throws a cone and no pool, and under a
   // wall it lights the rock that stands over the hull.
   const mast = (hull: SearchlightHull, seat: At): Searchlight =>
