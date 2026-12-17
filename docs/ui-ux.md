@@ -1584,14 +1584,18 @@ Six rules bind every dress:
 
 1. **A dress draws inside the Console's rectangles.** A frame, a lobe or a rail is cut from
    the panel's own box, so no dress costs more of the water than §2's budget and no
-   ornament reaches the centre of the view.
+   ornament reaches the centre of the view. An instrument's frame (the SIG housing, the
+   scope's bezel, the ladder's tube) stands round its instrument instead, at most 7 px
+   outside it, in the margin the Console already keeps there.
 2. **Ornament carries no light.** Glow is spent on information only: a toggled key, an
    armed order, a live value. This is "neon is information, never decoration"
    ([style-neon-noir.md](style-neon-noir.md)) held by all four, and it is what lets a
    console be made of something without competing with the contacts.
 3. **Text holds its contrast on its own material.** Body and title ink are at least 7:1
    against the dress's panel fill, label ink at least 4.5:1, and the tells and asks inks at
-   least 3:1. `hudDress.test.ts` measures all four dresses.
+   least 3:1. An information ink is not the dress's to move, so the fill is held to it
+   instead: each keeps at least four fifths of the contrast it has on the plate VI card,
+   in every colour-vision palette. `hudDress.test.ts` measures all four dresses.
 4. **A frame keeps the scale it houses.** The SIG meter is a straight 0 to 100 bar of
    §3's size in every dress, with its two stops marked on the housing, and the ladder
    keeps §8's depths. A dress may engrave, segment or bead a bar. It may not bend one.

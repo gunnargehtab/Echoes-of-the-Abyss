@@ -5856,6 +5856,9 @@ export class EchoRenderer {
     // docs/ui-ux.md §12.5, rule 5: a seat wears its own navy's dress, and only
     // in a match. Until `wearDress` puts it on, the HUD stands in plate VI.
     this.navyKit = kitFor(FACTION_DRESS[faction]);
+    // Ask for its faces now: a lobby lasts seconds and a font file arrives in
+    // one, so the first frame of the match is usually set in the real face.
+    void loadDressFaces(this.navyKit.dress);
   }
 
   /**
@@ -9205,7 +9208,13 @@ export class EchoRenderer {
     // Overhung left and right by a pixel so the bevel's vertical edges fall
     // outside the viewport: a full-width band has no left or right side to
     // show, and drawing them would put two bright hairlines down the screen.
-    this.kit.band(g, { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT }, 'bottom');
+    this.kit.band(
+      g,
+      { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT },
+      'bottom',
+      // Where the separator after the meter column stands, below.
+      12 + SIG_METER.W + 11
+    );
 
     const meterW = this.drawSigMeter(g, 12, performance.now());
     const stockX = 12 + meterW + 22;

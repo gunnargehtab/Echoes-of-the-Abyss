@@ -58,8 +58,13 @@ export interface DressKit {
   titleAt: { x: number; y: number };
   /** Title letter-spacing, px. */
   titleSpacing: number;
-  /** A full-width band: the top strip or the console. `edge` faces the water. */
-  band(g: Graphics, box: Box, edge: 'top' | 'bottom'): void;
+  /**
+   * A full-width band: the top strip or the console. `edge` faces the water.
+   * `plainTo` is the x the strip's meter column ends at: a dress whose free
+   * edge is shaped keeps it plain that far, under the readouts that stand on
+   * the band's last pixels.
+   */
+  band(g: Graphics, box: Box, edge: 'top' | 'bottom', plainTo?: number): void;
   /** A panel with an optional header. */
   panel(g: Graphics, box: Box, opts?: PanelOpts): void;
   /** A command cell or a tab. */
@@ -284,11 +289,11 @@ function brassKit(): DressKit {
     band(g, b, edge) {
       fill(g, b.x, b.y, b.w, b.h, BRASS.glassDeep, 0.94);
       if (edge === 'bottom') {
-        // The strip's second row of readouts runs to its last pixels (the
-        // loud count's baseline is two above the edge), so its rail is the
-        // ramp at its thinnest: one line of light over one of brass.
-        fill(g, b.x, b.y + b.h - 2, b.w, 1, BRASS.brassHi);
-        fill(g, b.x, b.y + b.h - 1, b.w, 1, BRASS.brass);
+        // The strip's second row of readouts runs to its last pixels: the
+        // loud count's feet stand on the row above the edge. So the rail is
+        // one line here. A second would run through those feet, and brass is
+        // close enough to the label's ink to swallow them.
+        fill(g, b.x, b.y + b.h - 1, b.w, 1, BRASS.brassHi);
         return;
       }
       rail(g, b.x, b.y, b.w);
@@ -447,7 +452,7 @@ function reefKit(): DressKit {
     dress,
     titleAt: { x: 14, y: 4 },
     titleSpacing: 1,
-    band(g, b, edge) {
+    band(g, b, edge, plainTo = b.x) {
       // The lobes are cut from the band's own depth: the edge it is handed is
       // the lobes' crest, and the shell's body starts a lobe below it.
       const toward = edge === 'bottom' ? -1 : 1;
@@ -457,7 +462,17 @@ function reefKit(): DressKit {
       const lip = 1.25;
       const base = edge === 'bottom' ? b.y + b.h - depth - lip : b.y + depth + lip;
       const far = edge === 'bottom' ? b.y : b.y + b.h;
-      const rim = lobes(b.x + lip, base, b.w - lip * 2, toward, depth);
+      // A plain lip first, under the SIG column: a lobe's valley there would
+      // run the rim through the loud count that stands on the strip's foot.
+      const crest = base - toward * depth;
+      const from = Math.max(b.x + lip, plainTo);
+      const rim = [
+        b.x + lip,
+        crest,
+        ...lobes(from, base, b.x + b.w - lip - from, toward, depth).map((v, i) =>
+          i === 1 ? crest : v
+        ),
+      ];
       g.poly([...rim, b.x + b.w - lip, far, b.x + lip, far]).fill({ color: ink.well, alpha: 0.72 });
       g.moveTo(rim[0]!, rim[1]!);
       for (let i = 2; i < rim.length; i += 2) g.lineTo(rim[i]!, rim[i + 1]!);
@@ -646,12 +661,11 @@ function cicKit(): DressKit {
     titleSpacing: 2,
     band(g, b, edge) {
       fill(g, b.x, b.y, b.w, b.h, CIC.gun900, 0.96);
-      // The one titanium edge that runs the whole console. Two pixels on the
-      // strip, whose readouts stand in its last twelve; three and a shadow
-      // line on the console, which has the room.
+      // The one titanium edge that runs the whole console. One line on the
+      // strip, whose loud count stands on the row above it and is inked close
+      // to titanium; three and a shadow line on the console, which has the room.
       if (edge === 'bottom') {
-        fill(g, b.x, b.y + b.h - 2, b.w, 1, ink.frameHi, 0.85);
-        fill(g, b.x, b.y + b.h - 1, b.w, 1, ink.frame, 0.55);
+        fill(g, b.x, b.y + b.h - 1, b.w, 1, ink.frameHi, 0.85);
         return;
       }
       fill(g, b.x, b.y, b.w, 1, ink.frameHi, 0.85);
@@ -897,7 +911,8 @@ function atlasKit(): DressKit {
       outline(g, o, 2, ink.frame, 0.26);
       // A compass card's ticks: eight to a side, the cardinal one longer.
       for (let i = 1; i < 8; i++) {
-        const long = i === 4 ? 5 : 2;
+        // The cardinal tick reaches 7 px from the scope, the margin rule 1 gives.
+        const long = i === 4 ? 4 : 2;
         const t = i / 8;
         fill(g, b.x + b.w * t, o.y - long + 1, 1, long, ink.frame, 0.6);
         fill(g, b.x + b.w * t, o.y + o.h - 1, 1, long, ink.frame, 0.6);

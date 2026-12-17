@@ -372,8 +372,8 @@ Console hands them.
 
 | Part | `brass` | `reef` | `cic` | `atlas` |
 | --- | --- | --- | --- | --- |
-| Band (strip, console) | Deep glass under a brass rail | A shell whose free edge is lobed, the lobes cut from its own depth | Gunmetal under one titanium edge | Paper, ruled twice along its free edge |
-| Panel | Teal glass in a four-line brass frame, a rivet in each corner | A 16 px shell, pearl rim, violet sheen, a radiolarian lattice | A plate chamfered at two corners over a water-glass well, two cap screws | A ruled sheet held by two brass pins |
+| Band (strip, console) | Deep glass under a brass rail | A shell whose free edge is lobed, the lobes cut from its own depth | Gunmetal under one titanium edge | Paper, ruled along its free edge |
+| Panel | Teal glass in a brass frame over a verdigris hairline, a rivet in each corner | A 16 px shell, pearl rim, violet sheen, a radiolarian lattice | A plate chamfered at two corners over a water-glass well, two cap screws | A ruled sheet held by two brass pins |
 | Header | A brass rail with an oxblood cartouche cut to the title | A hairline under the title | An engraved title plate | A rule closed by an engraver's diamond |
 | Key | Bakelite in a brass collar, verdigris when on | A pill, its rim biolume when on | A recessed cap over a backlight bar when on | An index card with a dog-ear |
 | Chip | A brass-edged well | A small shell | A cap over a status bar | A card |
@@ -383,6 +383,10 @@ Console hands them.
 
 Only a toggled key takes a halo, and only in the Reef, where the rim is the whole of the
 key's state. Ornament never does (ui-ux.md §12.5, rule 2).
+
+The strip's second row of readouts stands on the row above its last pixel, so a band's
+edge is thinner there than on the console: one line of brass, of titanium or of ink, and a
+plain lip under the Reef's SIG column with the lobes starting after it.
 
 The DOM panels over the water (the orders panel and the two logs) take the same role inks
 and faces. Their frames are the dress in CSS: a 1 px border and an inset outline, and for

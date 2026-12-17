@@ -3871,29 +3871,37 @@ button.objectives-row .objectives-text {
  *
  * Only chrome tokens are re-pointed, and only inside the three panels: the
  * tier, threat and resource inks a row is coloured by are information and
- * stay the palette's. Each frame is drawn with a 1px border and an inset
- * outline, never a wider border: .objectives' height cap counts on a border
- * that spends two pixels (see its rule), and an outline spends none.
+ * stay the palette's.
+ *
+ * No rule here sets a box property. Each panel keeps the 1px border its own
+ * rule gives it and is re-inked, with an inset outline for the frame's second
+ * line: .objectives' height cap counts on a border that spends two pixels
+ * (see its rule), an outline spends none, and test/support/cssBox.ts reads
+ * these panels' boxes from the rules above this block.
  */
-[data-dress] :is(.contact-log, .objectives, .mission-log) {
+[data-dress] .contact-log,
+[data-dress] .objectives,
+[data-dress] .mission-log {
   --abyss-glass: var(--dress-ground);
   --text-bright: var(--dress-text);
   --text-dim: var(--dress-text-dim);
   --text-cyan: var(--dress-title);
   --font-display: var(--dress-font-display);
   --font-data: var(--dress-font-data);
-  border: 1px solid var(--dress-frame);
+  border-color: var(--dress-frame);
   border-radius: var(--dress-radius);
   outline: var(--dress-inset);
   outline-offset: var(--dress-inset-offset);
   clip-path: var(--dress-cut, none);
 }
 
-[data-dress] :is(.contact-log-title, .objectives-title, .mission-log-title) {
+[data-dress] .contact-log-title,
+[data-dress] .objectives-title,
+[data-dress] .mission-log-title {
   font-weight: var(--dress-display-weight);
   letter-spacing: var(--dress-title-spacing);
   background: var(--dress-head);
-  border-bottom: var(--dress-rule);
+  border-bottom-color: var(--dress-rule);
 }
 
 /* Consortium: brass round teal glass, the title on an oxblood enamel strip. */
@@ -3911,7 +3919,7 @@ button.objectives-row .objectives-text {
   --dress-inset: 2px solid #b08d57;
   --dress-inset-offset: -3px;
   --dress-head: linear-gradient(#8a2d33 0 1px, #6b1f24 1px);
-  --dress-rule: 2px solid #b08d57;
+  --dress-rule: #b08d57;
 }
 
 /* Commune: a nacre shell, pearl-rimmed, with the violet sheen inside it. */
@@ -3929,7 +3937,7 @@ button.objectives-row .objectives-text {
   --dress-inset: 1px solid rgba(155, 123, 255, 0.3);
   --dress-inset-offset: -4px;
   --dress-head: transparent;
-  --dress-rule: 1px solid rgba(232, 238, 245, 0.2);
+  --dress-rule: rgba(232, 238, 245, 0.2);
 }
 
 /* Directorate: chamfered gunmetal, an engraved title plate. */
@@ -3956,7 +3964,7 @@ button.objectives-row .objectives-text {
     0 calc(100% - 10px)
   );
   --dress-head: #2a333e;
-  --dress-rule: 1px solid #0a0e12;
+  --dress-rule: #0a0e12;
 }
 
 /* Knights: a pinned cyanotype sheet, ruled twice in the paper's own ink. */
@@ -3974,5 +3982,5 @@ button.objectives-row .objectives-text {
   --dress-inset: 1px solid rgba(214, 230, 240, 0.26);
   --dress-inset-offset: -4px;
   --dress-head: transparent;
-  --dress-rule: 1px solid rgba(214, 230, 240, 0.5);
+  --dress-rule: rgba(214, 230, 240, 0.5);
 }

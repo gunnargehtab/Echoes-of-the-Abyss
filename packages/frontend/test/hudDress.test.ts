@@ -2,8 +2,8 @@
  * Navy dress — docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy dress".
  *
  * What the section promises and a screenshot cannot hold: that every navy has
- * a dress of its own, that text keeps its contrast on each dress's material
- * (rule 3), that a dress draws inside the box the Console hands it (rule 1),
+ * a dress of its own, that text and the information inks keep their contrast
+ * on each dress's material (rule 3), that a dress draws inside the box the Console hands it (rule 1),
  * that the SIG housing marks the scale's two stops in every dress (rule 4),
  * and that the three places the tokens are written — the style guide's table,
  * `hudDress.ts`, and App.css — say the same hexes.
@@ -17,13 +17,23 @@ import { describe, it } from 'node:test';
 import { Graphics } from 'pixi.js';
 import { Faction, SIG_BANDS } from '@echoes/shared';
 import {
+  CHROME,
   contrast,
   dressFor,
   FACTION_DRESS,
   HUD_DRESS,
+  setHudDress,
   type DressInk,
   type HudDressName,
 } from '../src/game/hudDress.ts';
+import {
+  FACTION_PALETTE,
+  PALETTE_NAMES,
+  RESOURCE_COLOR,
+  setActivePalette,
+  TIER_STYLE,
+  UI,
+} from '../src/game/palette.ts';
 import { kitFor, type Box } from '../src/game/hudDressKit.ts';
 
 const NAVY_DRESSES = ['brass', 'reef', 'cic', 'atlas'] as const;
@@ -84,6 +94,89 @@ describe('navy dress (docs/ui-ux.md §12.5)', () => {
       }
     });
   }
+});
+
+describe('a dress owns no information ink (docs/ui-ux.md §12.5)', () => {
+  it('leaves every colour-vision palette as it found it', () => {
+    // "What no navy changes": the SIG bands, threat, friendly and tier inks are
+    // the active palette's. Wearing a dress may not move one, in any palette.
+    const before = PALETTE_NAMES.map((name) => {
+      setActivePalette(name);
+      return JSON.stringify(UI);
+    });
+    try {
+      for (const dress of NAVY_DRESSES) {
+        setHudDress(dress);
+        PALETTE_NAMES.forEach((name, i) => {
+          setActivePalette(name);
+          assert.equal(JSON.stringify(UI), before[i], `${dress} moved an ink of ${name}`);
+          assert.equal(CHROME, HUD_DRESS[dress].ink, `${name} moved ${dress}'s chrome`);
+        });
+      }
+    } finally {
+      setHudDress('plate');
+      setActivePalette(PALETTE_NAMES[0]!);
+    }
+  });
+
+  it('keeps four fifths of the contrast each information ink has on the plate VI card', () => {
+    // Rule 3's last sentence. A dress may not move an information ink, so the
+    // way one could still lose it is a fill pale enough to drown it: the faint
+    // Tier-1 ink is the first to go. Measured in every colour-vision palette.
+    const plate = HUD_DRESS.plate.ink.ground;
+    try {
+      for (const name of PALETTE_NAMES) {
+        setActivePalette(name);
+        const inks: Record<string, number> = {
+          friendly: UI.friendly,
+          sigLow: UI.sigLow,
+          sigMid: UI.sigMid,
+          sigHigh: UI.sigHigh,
+          threat: UI.threat,
+        };
+        for (const [tier, style] of Object.entries(TIER_STYLE)) inks[`tier ${tier}`] = style.color;
+        for (const [kind, color] of Object.entries(RESOURCE_COLOR))
+          inks[`resource ${kind}`] = color;
+        for (const dress of NAVY_DRESSES) {
+          const ground = HUD_DRESS[dress].ink.ground;
+          for (const [label, ink] of Object.entries(inks)) {
+            const kept = contrast(ink, ground) / contrast(ink, plate);
+            assert.ok(
+              kept >= 0.8,
+              `${name} ${label} keeps ${kept.toFixed(2)} of its contrast on ${dress}`
+            );
+          }
+        }
+      }
+    } finally {
+      setActivePalette(PALETTE_NAMES[0]!);
+    }
+  });
+
+  it("never spends a navy's signal colour or a warning ink on a frame", () => {
+    // style-neon-noir.md "Don'ts": no dress on information, and no dress's
+    // material is a navy's signal colour. Red warns on every console.
+    try {
+      for (const name of PALETTE_NAMES) {
+        setActivePalette(name);
+        const reserved = new Set<number>([
+          UI.threat,
+          UI.friendly,
+          UI.sigLow,
+          UI.sigMid,
+          UI.sigHigh,
+        ]);
+        for (const faction of FACTIONS) reserved.add(FACTION_PALETTE[faction].primary);
+        for (const dress of NAVY_DRESSES) {
+          for (const [role, color] of Object.entries(HUD_DRESS[dress].ink)) {
+            assert.ok(!reserved.has(color), `${dress}.${role} is an information ink of ${name}`);
+          }
+        }
+      }
+    } finally {
+      setActivePalette(PALETTE_NAMES[0]!);
+    }
+  });
 });
 
 describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
@@ -167,6 +260,37 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
       );
     });
 
+    it(`${name} frames each instrument within 7 px of it`, () => {
+      // Rule 1's second half: a housing, a bezel and a tube stand round their
+      // instrument, in the margin the Console already keeps there.
+      const near = (drew: Box, instrument: Box, what: string): void =>
+        within(
+          drew,
+          { x: instrument.x - 7, y: instrument.y - 7, w: instrument.w + 14, h: instrument.h + 14 },
+          what
+        );
+      const bar: Box = { x: 12, y: 8, w: 240, h: 12 };
+      near(
+        drawn((g) => {
+          kit.housing(g, bar, STOPS);
+          kit.housingOver(g, bar, STOPS);
+        }).box,
+        bar,
+        'the SIG housing'
+      );
+      const scope: Box = { x: 24, y: 928, w: 140, h: 140 };
+      near(drawn((g) => kit.bezel(g, scope)).box, scope, "the scope's bezel");
+      const ladder: Box = { x: 10, y: 68, w: 18, h: 790 };
+      near(
+        drawn((g) => {
+          kit.tube(g, ladder);
+          kit.tubeOver(g, ladder);
+        }).box,
+        ladder,
+        "the ladder's tube"
+      );
+    });
+
     it(`${name} inks a greyed key's label apart from a live one`, () => {
       const live = kit.keyInk({ active: false, enabled: true });
       const dead = kit.keyInk({ active: false, enabled: false });
@@ -212,6 +336,18 @@ describe('the three places a dress is written agree', () => {
         COLUMNS.map((name) => hex(HUD_DRESS[name].ink[role])),
         `the ${role} row`
       );
+    }
+  });
+
+  it('hudDressKit.ts draws no hex the style guide does not list (gate 4)', () => {
+    // docs/graphics-standards.md gate 4: a hex a dress draws that is not in the
+    // style guide's tables is unlisted. Black is the well of plate VI.
+    const doc = read('docs/style-neon-noir.md').toLowerCase();
+    const kit = read('packages/frontend/src/game/hudDressKit.ts');
+    const drawnHexes = new Set([...kit.matchAll(/0x([0-9a-f]{6})\b/g)].map((m) => m[1]!));
+    assert.ok(drawnHexes.size >= 16, 'the kit names its ramps as hex literals');
+    for (const value of drawnHexes) {
+      assert.ok(doc.includes(`#${value}`), `#${value} is drawn by a kit and listed nowhere`);
     }
   });
 
