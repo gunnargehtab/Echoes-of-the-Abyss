@@ -995,6 +995,8 @@ and no row below is open.
 | Three findings left open by the pale-finish fade | [#2158](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2158) |
 | A recolour look moving both graphics qualities, in the look-work rules | [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161) |
 | Searchlight beams starting in open water, at no lamp on the hull | [#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177) |
+| A hull shadowing, and lit by, its own searchlight beams | [#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185) |
+| One searchlight a hull, thrown from the front | [#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186) |
 
 **Store art**
 

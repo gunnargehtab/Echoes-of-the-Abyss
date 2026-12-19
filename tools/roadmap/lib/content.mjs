@@ -739,6 +739,8 @@ export const items = {
   2158: 'Three small leftovers from the pale-metal fix, each waiting for the owner’s call on the look',
   2175: 'Checking the eight finished steps of the richer look on a real graphics card, then deciding whether the whole richer look becomes the default',
   2177: 'A ship’s searchlight beams starting in open water beside the hull instead of at a lamp on it',
+  2185: 'A ship’s own searchlight beams lighting its bow and casting its shadow, as another ship’s beams would',
+  2186: 'Each ship throwing a single searchlight from its front, with the owner still to say which ships get a mast beam instead',
   2178: 'Giving each navy its own look for the in-match control panel, in the material of its concept art',
   2181: 'The cost line on a greyed-out order button being too faint to read',
   2182: 'Whether a navy’s control panel may move its gauges to new places, or only change how they look',
