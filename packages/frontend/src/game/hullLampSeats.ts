@@ -17,16 +17,22 @@
  * every name to a lit part of its file, and each mast lamp to the highest
  * its model draws. A beam the list leaves out is one
  * the model draws no lamp for, and the hull throws none of that kind. A hull
- * throws one beam for now, from its bow lamp, so every mast lamp here but the
- * Knights' Harvester's, which looks at the floor ahead as a bow lamp does, and every flood, is listed and not thrown (#2186;
- * searchlights.ts). The
- * measure finds where on that part the beam leaves it, once a High template.
+ * throws one beam for now, from its bow lamp, so every mast lamp and flood
+ * here is listed and not thrown (#2186; searchlights.ts). The measure finds
+ * where on that part the beam leaves it, once a High template.
+ *
+ * One class did gain a lamp. A Harvester's beam works the floor under its bow,
+ * so each navy's draws a `work_lamp` there, facing down ("A Harvester's work
+ * light"; #2197).
  */
 import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
 import type { HullLamp } from './searchlights.ts';
 
 /** The lit part a beam starts at, by the name its model's file gives it. */
 export type HullLampParts = Readonly<Partial<Record<HullLamp, string>>>;
+
+/** The lamp under a Harvester's bow, by the one name all four models give it (#2197). */
+export const WORK_LAMP = 'work_lamp';
 
 /**
  * Every hull model a navy fields, by its file's slug, in the order of
@@ -44,7 +50,7 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
     starboard: 'lightline_low_s',
   },
   'abyssal-submersible-bathyarch': { bow: 'nose-viewport', mast: 'tower-dome-light' },
-  'harvester-bathyarch': { bow: 'marker_bow', mast: 'mast_lamp' },
+  'harvester-bathyarch': { bow: WORK_LAMP, mast: 'mast_lamp' },
   'chorister-bathyarch': { bow: 'bow_lamp', mast: 'port_b' },
   'tender-bathyarch': {
     bow: 'weld_bay_f',
@@ -101,7 +107,7 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
     starboard: 'lit_port_s1',
   },
   'abyssal-submersible-pelagia': { bow: 'rostrum_mark', mast: 'photophore_1' },
-  'harvester-pelagia': { bow: 'brow_light', mast: 'cargo_light' },
+  'harvester-pelagia': { bow: WORK_LAMP, mast: 'cargo_light' },
   'chorister-pelagia': { bow: 'photophore_p0', mast: 'photophore_p1' },
   'spinner-pelagia': { bow: 'nav_bow' },
   'sower-pelagia': { bow: 'rib_vein_0', mast: 'bud' },
@@ -123,7 +129,7 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
     starboard: 'light_band_s',
   },
   'abyssal-submersible-directorate': { bow: 'rostrum', mast: 'photophore_head' },
-  'harvester-directorate': { bow: 'maw_ring', mast: 'dome_bow' },
+  'harvester-directorate': { bow: WORK_LAMP, mast: 'dome_bow' },
   'chorister-directorate': { bow: 'photophore_s3', mast: 'photophore_s2' },
   'precentor-directorate': { bow: 'photophore_0' },
   'dredge-directorate': {
@@ -150,8 +156,7 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
   },
   // One lit part, the seam down its back: a lamp throws one beam.
   'abyssal-submersible-hadron': { bow: 'core_seam' },
-  // Three seams, all abaft amidships: no bow lamp, and the highest is its mast's.
-  'harvester-hadron': { mast: 'seam_aft' },
+  'harvester-hadron': { bow: WORK_LAMP, mast: 'seam_aft' },
   'chorister-hadron': { bow: 'nav_bow', mast: 'rail_seam' },
   // Its lit parts are the horn at its stem and a stern mark: none on a flank.
   'clarion-hadron': { bow: 'emitter_core', mast: 'horn_seam_1' },
@@ -197,8 +202,8 @@ export type HullLampSeats = Readonly<Partial<Record<HullLamp, Vector3>>>;
  * starboard +z. The bow lamp's face ahead and a flood's face outboard are
  * where each looks. The mast lamp's is its top: a second beam would look ahead
  * and up from it, a player looks down on it, and the top of a lamp is the face
- * the light audit holds open (tools/hull-models/kit.mjs `lightAudit`). One
- * that stands in for a bow lamp looks at the floor from there (searchlights.ts).
+ * the light audit holds open (tools/hull-models/kit.mjs `lightAudit`). A work
+ * lamp's is its underside, since it looks at the floor below it.
  */
 const FACES: Readonly<Record<HullLamp, Vector3>> = {
   bow: new Vector3(1, 0, 0),
@@ -206,6 +211,7 @@ const FACES: Readonly<Record<HullLamp, Vector3>> = {
   port: new Vector3(0, 0, -1),
   starboard: new Vector3(0, 0, 1),
 };
+const UNDERSIDE = new Vector3(0, -1, 0);
 
 /**
  * The point of `mesh` a beam leaves along `face`: where a line from outside,
@@ -261,7 +267,7 @@ export function hullLampSeats(scene: Group, centre: Vector3, slug: string): Hull
     ) {
       continue;
     }
-    seats[lamp] = faceOf(mesh, FACES[lamp]).sub(centre);
+    seats[lamp] = faceOf(mesh, name === WORK_LAMP ? UNDERSIDE : FACES[lamp]).sub(centre);
   }
   return seats;
 }

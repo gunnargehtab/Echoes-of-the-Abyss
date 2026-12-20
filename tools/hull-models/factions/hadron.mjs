@@ -43,7 +43,8 @@
  * along the hull, the dredge gear dark or marked no brighter". The Order's
  * dredge gear is its bow, the cutter bar, so on that hull the bow is the
  * dark thing and the three seams lie abaft it, one along each hold-blade
- * and one on the spine (`holdBlades`, hulls/harvester-hadron.mjs).
+ * and one on the spine (`holdBlades`, hulls/harvester-hadron.mjs). A work
+ * lamp under the bow faces the floor, unseen from above (#2197).
  */
 import {
   THREE,

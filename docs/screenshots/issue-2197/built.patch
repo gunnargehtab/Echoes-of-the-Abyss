@@ -1,0 +1,37 @@
+diff --git a/packages/backend/src/rooms/MatchRoom.ts b/packages/backend/src/rooms/MatchRoom.ts
+index 28c1b112..5811d85d 100644
+--- a/packages/backend/src/rooms/MatchRoom.ts
++++ b/packages/backend/src/rooms/MatchRoom.ts
+@@ -789,7 +789,7 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
+       // A mission pins the navy and seats no commanders, so there is nothing
+       // to negotiate and no readiness question worth asking. The faction cards
+       // never appear; this room goes straight from joined to playing.
+-      player.faction = this.mission?.playerFaction ?? Faction.Pelagia;
++      player.faction = this.mission?.playerFaction ?? (Number(process.getBuiltinModule('node:fs').readFileSync('../../.dev-loop/harv/faction', 'utf8')) as Faction);
+       player.ready = true;
+     }
+ 
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index 9dc6225d..45d5762c 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -1967,6 +1968,19 @@ export class PerspectiveView {
+     // Which harvesters' cargo rose since the last tick, read before the
+     // arrays are replaced: that rise is the dredge biting (siltPlume.ts).
+     this.markDredging(snapshot.units);
++    const staged = (window as any).__harv;
++    if (staged) {
++      for (const unit of snapshot.units as any[]) {
++        if (unit.kind !== (4 as UnitKind)) continue;
++        unit.sig = staged.sig;
++        if (staged.work) {
++          staged.n = (staged.n ?? 0) + 1;
++          unit.cargo = staged.n;
++          unit.throttle = 2;
++          this.dredging.set(unit.id, plumeStrength(staged.n - 1, unit));
++        }
++      }
++    }
+     this.units = snapshot.units;
+     this.structures = snapshot.structures;
+     this.ordnance = snapshot.ordnance;

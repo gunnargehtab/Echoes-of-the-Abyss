@@ -5,8 +5,10 @@
  *
  * "Industrial nodule-mining vessel (SIG 18 idle; mining follows the
  * throttle, up to 68 at Overdrive). Wide cargo body, external intake
- * dredge gear; dim at rest — running lights or marks along the hull, the
- * dredge gear dark or marked no brighter" — said the Consortium's way: a
+ * dredge gear, one work lamp hung under the bow on a short mount, its
+ * face down at the floor the gear works; dim at rest — running lights or
+ * marks along the hull, the dredge gear dark or marked no brighter, the
+ * work lamp as the running lights" — said the Consortium's way: a
  * submarine that has been repaired rather than replaced, the pressure
  * hull the hull.
  *
@@ -20,7 +22,7 @@
  * at 75 m along +X, the hull axis at y = 0: the foremost bucket's face is
  * the bow at +37.5 and the screw hub's after face the stern at −37.5,
  * 23.0 m across the hull and 23.6 m over the patches on its flanks, and
- * 24.5 m from the keel skids' feet to the mast lamp. 131 parts, 2,268
+ * 24.5 m from the keel skids' feet to the mast lamp. 133 parts, 2,292
  * triangles, five materials: `hull_black`, `iron_grey`, `oxide_rust`,
  * `hazard_amber` and `amber_lamp` at the 3.5 the export burned at. No
  * accent is named: the stack to port and the mast to starboard are
@@ -93,14 +95,44 @@
  *
  * LIGHT (gate 3, the bake's SIG 18 from tools/hull-maps/models.mjs):
  * "running lights or marks along the hull, the dredge gear dark or
- * marked no brighter" is nine lamps. Three markers down each shoulder,
+ * marked no brighter" is nine lamps, and the work lamp is the tenth lit
+ * part (THE WORK LAMP, below). Three markers down each shoulder,
  * `marker_p0..2` and `marker_s0..2`, 8.6 m off the keel at the same
  * stations port and starboard. `marker_bow`, one strip 4.4 m across the
  * hopper's rim: the dredge's mark, in the markers' own lamp. The belt's
  * foot lies inside the bin under it and does not cover it.
  * `marker_stern` on the tail's crown. `mast_lamp`. Each meets only the
  * part it lies on (`contacts.mjs`). The bake read raw E 8.25 and
- * calibrated it to 1.63 against a target of 1.63, a gain of ×0.196.
+ * calibrated it to 1.63 against a target of 1.63, a gain of ×0.196, and
+ * read the same on 20 December 2026 with the work lamp built: the four
+ * maps came out byte for byte what they were.
+ *
+ * THE WORK LAMP (#2197, the owner's pick of 20 December 2026;
+ * docs/art-direction.md "A Harvester's work light"). Measured off the
+ * model:
+ *
+ * - `work_lamp`: one box in the markers' own `amber_lamp` at their 3.5,
+ *   1.3 m square and 0.5 m deep, on the keel line at x = +15, its
+ *   forward face 0.35 m abaft the bow face. Its underside is level at
+ *   y = −5.15: 0.85 m over the hull's flat keel and 1.95 m over the
+ *   skids' feet, the model's lowest point, so the model is no deeper.
+ * - `work_lamp_bracket`: an `iron_grey` box 1.1 m long, 1.6 m across and
+ *   0.95 m deep, over the lamp. Its head is let into the bow plate's
+ *   underside, which rises toward the bow face: 0.67 m in at its after
+ *   face and 0.27 m at its forward one. It touches the bow plate and the
+ *   lamp and nothing else (`contacts.mjs`).
+ * - Both lie under the bow plate's plan, so nothing of either shows from
+ *   above: the bounds, the outline and the maps did not move.
+ * - The beam's cone, from the middle of the lamp's underside, 78° under
+ *   the level toward the bow, 17° of half-angle: 1,153 rays met no unlit
+ *   part of the hull, and none out to 42°. The arms stand over the
+ *   lamp's level; the wheel's lowest bucket reaches 0.35 m under it,
+ *   16 m ahead; the skids end 8 m abaft it.
+ *
+ * RESIDUAL AUDIT LINE: `work_lamp` shows nothing from above and the
+ * export warns on it. It cannot face up: it is the lamp a Harvester's
+ * beam leaves by its underside, at the floor under the bow. No map reads
+ * it and gate 3 does not count it. The audit names nothing floating.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs harvester-bathyarch` read
  * the baked map on 8 December 2026: mirror 1.00; fill 0.77; no waist; no
@@ -135,6 +167,12 @@
  * - **One shrouded screw.** The export drew none.
  * - **Eight markers for the export's eight**, moved from the gunwales to
  *   the shoulders, the bow and the tail.
+ * - **Where the work lamp hangs, and on what.** The block says under the
+ *   bow, on a short mount, face down. Decided here: under the bow plate
+ *   and not on the dredge, since the arms and the wheel would stand in a
+ *   beam thrown from among them; a box, as the mast lamp and the markers
+ *   are boxes; a plain grey bracket and no hood, since a hood's rim
+ *   under the lamp would cut the cone.
  */
 import { THREE, add, bothSides, box, metreTrue, exportGlb } from '../kit.mjs';
 import * as bathyarch from '../factions/bathyarch.mjs';
@@ -403,6 +441,14 @@ bathyarch.seatedLamps(root, lamp, {
   on: 'pressure_hull_stern',
   lamps: [['marker_stern', [0.9, 0.3, 1.8], [-28.8, 0]]],
 });
+
+// "One work lamp hung under the bow on a short mount, its face down at the
+// floor the gear works" (#2197): a lamp box under a bracket let into the bow
+// plate's underside, on the keel line. Nothing of either shows from above,
+// and the lamp's foot is 1.95 m over the skids' (THE WORK LAMP, the header).
+const WORK = { x: 15, foot: -4.65, bracket: [1.1, 0.95, 1.6], lamp: [1.3, 0.5, 1.3] };
+add(root, 'work_lamp_bracket', box(...WORK.bracket), grey, [WORK.x, WORK.foot + WORK.bracket[1] / 2, 0]);
+add(root, 'work_lamp', box(...WORK.lamp), lamp, [WORK.x, WORK.foot - WORK.lamp[1] / 2, 0]);
 
 if (Math.abs(dredge.bow - BOW) > 1e-6) throw new Error(`harvester: the wheel's foremost bucket is at ${dredge.bow}`);
 metreTrue(root, L, { drawn: L });
