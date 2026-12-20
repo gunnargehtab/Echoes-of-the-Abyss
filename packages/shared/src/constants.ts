@@ -464,8 +464,8 @@ export const HIGH_GRAPHICS = {
    * line, in open water, and the owner retired both on 17 December 2026
    * (#2177). `LAMP_CLEAR_M` is the least a beam starts over the
    * ground, since a hull is drawn larger than life at the far dollies. `HULL`
-   * is how much of a beam another own hull's cladding takes of what ground
-   * would. `VOLUME` is the share of a beam's
+   * is how much of a beam an own hull's cladding takes of what ground would,
+   * the thrower's included (#2185). `VOLUME` is the share of a beam's
    * light a metre of water scatters to the eye, and `VOLUME_STEPS` the steps
    * a sight line takes through the cone. `SHADOW`: `STEPS` and `VOLUME_STEPS`
    * are the reads of the ground's heights between a point and the lamp, on a

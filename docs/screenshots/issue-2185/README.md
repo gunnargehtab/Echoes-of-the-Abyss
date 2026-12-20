@@ -28,8 +28,9 @@ it. Each shows before, at `73599196`, then 2 m, then 8 m, both at `b23656a9`.
 
 - **At 2 m a foredeck cuts the beam.** The Commune Corvette's deck takes 59% of its light
   and the Knights' Corvette's 86%. The floor behind keeps a quarter.
-- **The lit bow is a thin line.** A lamp low on its deck grazes the plate, so little of
-  its light lands there. No bow burns out, so no frame here asks for a share of its own.
+- **The lit bow is a broken thin line**, a few bright pixels long at these cameras, and the
+  Knights' Corvette shows none. A lamp low on its deck grazes the plate, so little of its
+  light lands there. No bow burns out, so no frame here asks for a share of its own.
 
 [own-plate.md](own-plate.md) has every model. Of 61, 24 lose nine tenths or more at 2 m.
 

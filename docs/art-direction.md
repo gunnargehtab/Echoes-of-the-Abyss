@@ -695,7 +695,7 @@ gives 1.8 face on.
 | How far ahead of its lamp a beam looks at the ground, metres | `SEARCHLIGHT.THROW_M` | 130 |
 | The least and the most a beam looks under the level, degrees | `SEARCHLIGHT.DEPRESSION_DEG` | 8, 50 |
 | The least a beam starts over the ground, metres | `SEARCHLIGHT.LAMP_CLEAR_M` | 4 |
-| Share of a beam another own hull's cladding takes, of what ground would | `SEARCHLIGHT.HULL` | 0.5 |
+| Share of a beam an own hull's cladding takes, the thrower's included, of what ground would | `SEARCHLIGHT.HULL` | 0.5 |
 | Share of a beam's light a metre of water scatters to the eye | `SEARCHLIGHT.VOLUME` | 0.0001 |
 | Steps a sight line takes through the cone | `SEARCHLIGHT.VOLUME_STEPS` | 16 |
 | Reads of the ground's heights between a lit surface and the lamp | `SEARCHLIGHT.SHADOW.STEPS` | 12 |
@@ -810,8 +810,8 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   another own hull it crosses, as the accepted step has it, and a mast beam runs near the
   level where a bow beam passed under. With the lamp over the bow, a staged Cruiser's lit
   the Light Scout 250 m ahead of it at its own depth. The owner was shown that pair in
-  session on 28 November 2026 and kept the rule, on the record, and the reading under
-  gate 3 waits for #1637's run. On the hull's back the lamp stood higher and that beam
+  session on 28 November 2026 and kept the rule, on the record. The reading under
+  gate 3, owed to #1637's run, falls away until a second beam is thrown. On the hull's back the lamp stood higher and that beam
   passed over the Scout. A hull ahead and over the lamp's level still stands in it. Two
   other readings were written: **cladding takes no mast beam**, and **a mast beam at half
   on cladding**, each a flag a beam in the cladding's program.
@@ -820,8 +820,8 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   ([A manta shows its belly](#a-manta-shows-its-belly)). The owner named this on the
   issue. [issue-1845](screenshots/issue-1845/README.md#the-manta-in-a-mast-beam) has the
   frames: a loud Cruiser's mast beam whitens the belly from 234 m. The owner was shown
-  them in session on 28 November 2026 and kept the lamp as built, and the reading of a
-  belly at 0.7 in a beam waits for #1637's run. Two other readings were written. **Half
+  them in session on 28 November 2026 and kept the lamp as built. The reading of a
+  belly at 0.7 in a beam, owed to #1637's run, falls away until a second beam is thrown. Two other readings were written. **Half
   the mast lamp's light** halves the belly's gain and dims the Corvette's cone at rest.
   **A rise of 25 degrees** climbs past the manta's depth within 65 m of the lamp, and
   the cone reads as a column over the bow.
@@ -1045,8 +1045,8 @@ stay written under each. Three more came the same day: the edge's width as built
 A beam lights the cladding of another own hull it crosses
 ([An own hull's searchlight](#an-own-hulls-searchlight)). Until this step only the ground
 stood in its way there. A hull behind another, as the lamp sees them, stood fully lit, in
-the dark shaft the nearer hull cut through the cone. A mast beam runs near the level,
-where a bow beam passed under, so it finds a second hull more often
+the dark shaft the nearer hull cut through the cone. A mast beam ran near the level,
+where a bow beam passes under, so it found a second hull more often
 ([A beam from each lamp](#a-beam-from-each-lamp)). Now a hull or a structure in a beam
 casts a shadow, and every surface the beam lights reads it.
 
