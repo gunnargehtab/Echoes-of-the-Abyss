@@ -7,8 +7,10 @@
  */
 import { CONSOLE_HEIGHT } from './uiScale.ts';
 
-/** The tab row's height along the console's top. */
-export const TAB_HEIGHT = 24;
+/** The tab row's height along the console's top: capsules at §11's 44 px floor. */
+export const TAB_HEIGHT = 44;
+/** Between the tab row and the blocks under it. */
+export const TAB_GAP = 6;
 /** Breathing room between the console's own edge and its blocks. */
 export const CONSOLE_PAD = 8;
 /** Between two blocks. Tight: the blocks are the instrument, the gaps are not. */
@@ -52,8 +54,8 @@ export interface ConsoleBlocks {
  * never goes, so at a given width it costs the blocks that do.
  */
 export function consoleBlocks(width: number, height: number, section = false): ConsoleBlocks {
-  const y = height - CONSOLE_HEIGHT + TAB_HEIGHT + 4;
-  const h = CONSOLE_HEIGHT - TAB_HEIGHT - 4 - CONSOLE_PAD;
+  const y = height - CONSOLE_HEIGHT + TAB_HEIGHT + TAB_GAP;
+  const h = CONSOLE_HEIGHT - TAB_HEIGHT - TAB_GAP - CONSOLE_PAD;
   const left = CONSOLE_PAD + 2;
   const right = width - CONSOLE_PAD - 2;
 

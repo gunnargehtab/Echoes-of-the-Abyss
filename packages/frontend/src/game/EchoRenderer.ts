@@ -152,8 +152,17 @@ import {
   sigColor,
   type PaletteName,
 } from './palette.ts';
-import { CHROME, DRESS, FACTION_DRESS, HUD_DRESS, setHudDress, type HudDress } from './hudDress.ts';
+import {
+  CHROME,
+  DRESS,
+  FACTION_DRESS,
+  HUD_DRESS,
+  setHudDress,
+  TAG_WELL,
+  type HudDress,
+} from './hudDress.ts';
 import { kitFor, type DressKit } from './hudDressKit.ts';
+import { floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
 import {
   AGENT_OUTLINE_ALPHA,
   FURNITURE_OUTLINE_ALPHA,
@@ -1155,9 +1164,9 @@ export function yieldToCells<T extends { yieldRank?: number }>(
 // The console's block geometry — the tab row, the pad, the gap and each
 // block's width — lives in consoleLayout.ts, which the shell reads too to
 // stand the free-water camera panel beside the command block.
-/** A block's cyan header band — the plate VI card's rule 3. */
-const BLOCK_HEAD_H = 22;
 const BAR_BUTTON_HEIGHT = 40;
+/** §11's 44 px target floor, which a console cell clears on its short side. */
+const TARGET_FLOOR = 44;
 
 /**
  * How far a readout's control reaches past its glyphs, each side (#724).
@@ -1710,6 +1719,17 @@ export class EchoRenderer {
   /** What the grain was last built for: viewport and palette, its two inputs. */
   private grainKey = '';
   private readonly barGraphics = new Graphics();
+  /**
+   * The glass under this canvas (§12.5), and what hides a chart mark under a
+   * pane: the panes are DOM below this canvas, so a mark would otherwise lie
+   * on the glass, crisp over the water the lens has moved. An opaque console
+   * hid it the same way.
+   */
+  private glass: GlassLayer | null = null;
+  private readonly glassMask = new Graphics();
+  private glassMaskKey = '';
+  /** The tab row's extent at its last layout, for its capsule of glass. */
+  private tabRow = { left: 0, right: 0, menuX: 0, menuW: 0, y: 0 };
   /** Pooled Text objects for bar labels — button count varies per context. */
   private readonly barTexts: Text[] = [];
   /** The cells' second lines, pooled like `barTexts`. */
@@ -2422,7 +2442,12 @@ export class EchoRenderer {
     return this.app.screen.height / this.uiScale;
   }
 
-  async init(host: HTMLElement): Promise<void> {
+  /**
+   * `glassHost` is the layer between the world's canvas and this one, where
+   * the panes are laid (§12.5). Without it the HUD draws its content with no
+   * glass under it, which only a test harness does.
+   */
+  async init(host: HTMLElement, glassHost?: HTMLElement): Promise<void> {
     await this.app.init({
       // Transparent: the conn view's canvas below this one is the world, and
       // this canvas is the glass the marks are drawn on.
@@ -2489,6 +2514,10 @@ export class EchoRenderer {
       this.grainGraphics
     );
     this.app.stage.addChild(this.overlay, this.hud);
+    if (glassHost !== undefined) {
+      this.glass = new GlassLayer(glassHost);
+      this.hud.addChild(this.glassMask);
+    }
 
     // The display face is vendored and declared in index.css, but a `?map=`
     // boot reaches this canvas without any DOM text having demanded it, and a
@@ -4123,12 +4152,14 @@ export class EchoRenderer {
    */
   private minimapRect(): { x: number; y: number; size: number } {
     const blocks = this.consoleBlocks();
-    // Square, and inset inside its block under the header band.
-    const inner = 6;
-    const size = Math.min(blocks.scope.w - inner * 2, blocks.h - BLOCK_HEAD_H - inner * 2);
+    // Square, and inset inside its block under the header band, off the
+    // glass's rim (§12.5 rule 4: the lens never bends an instrument).
+    const inner = Math.max(6, this.kit.inset);
+    const head = this.kit.headH;
+    const size = Math.min(blocks.scope.w - inner * 2, blocks.h - head - inner * 2);
     return {
       x: blocks.scope.x + (blocks.scope.w - size) / 2,
-      y: blocks.y + BLOCK_HEAD_H + (blocks.h - BLOCK_HEAD_H - size) / 2,
+      y: blocks.y + head + (blocks.h - head - size) / 2,
       size,
     };
   }
@@ -4708,7 +4739,7 @@ export class EchoRenderer {
         g,
         { x: slot.x, y: blocks.y, w: slot.w, h: blocks.h },
         {
-          headerH: BLOCK_HEAD_H,
+          headerH: this.kit.headH,
           quiet: true,
           titleW: label.width,
           // docs/ui-ux.md §12.5: the selection and command cards' rules take the
@@ -4768,11 +4799,11 @@ export class EchoRenderer {
       .sort((a, b) => a.id - b.id);
 
     const rowH = 44;
-    const pad = 8;
-    let rowY = y + BLOCK_HEAD_H + 4;
+    const pad = Math.max(8, this.kit.inset);
+    let rowY = y + this.kit.headH + 4;
     let shown = 0;
     for (const yard of yards) {
-      if (rowY + rowH > y + h - 4) break;
+      if (rowY + rowH > y + h - Math.max(4, this.kit.inset)) break;
       const name = structureStatsFor(yard.kind).name.toUpperCase();
       const running = yard.queue.length > 0;
       const kind = yard.queue[0];
@@ -4837,7 +4868,7 @@ export class EchoRenderer {
    */
   private paintFleet(g: Graphics, slot: { x: number; w: number }, y: number, h: number): void {
     const ROW = 44;
-    const pad = 6;
+    const pad = Math.max(6, this.kit.inset);
     const held = this.selectedUnits();
     const inner = slot.w - pad * 2;
 
@@ -4845,7 +4876,7 @@ export class EchoRenderer {
       this.kit.chip(g, { x: cx, y: cy, w: cw, h: ROW }, on, hurt ? UI.threat : null);
     };
 
-    let band = y + BLOCK_HEAD_H + 4;
+    let band = y + this.kit.headH + 4;
     let label = 0;
     const text = (t: string, tx: number, ty: number, ink: number, size = 11): void => {
       const node = this.fleetText(label++);
@@ -4897,7 +4928,7 @@ export class EchoRenderer {
       text(
         `${hulls} HULL${hulls === 1 ? '' : 'S'} \u00b7 ${built} STRUCTURE${built === 1 ? '' : 'S'}`,
         slot.x + pad,
-        Math.min(band, y + h - 18),
+        Math.min(band, y + h - Math.max(4, this.kit.inset) - 14),
         CHROME.text,
         10
       );
@@ -5070,11 +5101,16 @@ export class EchoRenderer {
       });
       tabX += w + 4;
     }
+    this.tabRow.left = 10;
+    this.tabRow.right = tabX - 4;
+    this.tabRow.y = barY;
 
     // §9.5's menu, reachable by the pointer. Esc is the keyboard's door, and a
     // hand on the mouse should not have to go looking for a key to leave the
     // water, so the way out sits on the bar like every other order does.
     const menuW = 'MENU'.length * 7.5 + 22;
+    this.tabRow.menuX = screenWidth - 10 - menuW;
+    this.tabRow.menuW = menuW;
     tabButtons.push({
       x: screenWidth - 10 - menuW,
       y: barY,
@@ -5105,12 +5141,16 @@ export class EchoRenderer {
     const ROWS = 3;
     const gap = 4;
     const pad = 4;
-    const gridX = card.x + pad;
-    const gridY = blocks.y + BLOCK_HEAD_H + pad;
-    const gridW = card.w - pad * 2;
-    const gridH = blocks.h - BLOCK_HEAD_H - pad * 2;
+    // On glass the grid keeps off the rim band, and its rows close up to as
+    // little as 2 px so three of them still clear the floor inside the field.
+    const side = Math.max(pad, this.kit.inset);
+    const gridX = card.x + side;
+    const gridY = blocks.y + this.kit.headH + pad;
+    const gridW = card.w - side * 2;
+    const gridH = blocks.y + blocks.h - side - gridY;
+    const rowGap = Math.max(2, Math.min(gap, (gridH - TARGET_FLOOR * ROWS) / (ROWS - 1)));
     const cellW = (gridW - gap * (COLS - 1)) / COLS;
-    const cellH = Math.max(BAR_BUTTON_HEIGHT, (gridH - gap * (ROWS - 1)) / ROWS);
+    const cellH = Math.max(BAR_BUTTON_HEIGHT, (gridH - rowGap * (ROWS - 1)) / ROWS);
 
     // More than twelve offers is a roster the card cannot hold. Rather than
     // shrink the cells under the floor, entries yield — and *which* is written
@@ -5128,7 +5168,7 @@ export class EchoRenderer {
       return {
         ...entry,
         x: gridX + col * (cellW + gap),
-        y: gridY + row * (cellH + gap),
+        y: gridY + row * (cellH + rowGap),
         w: cellW,
         h: cellH,
       } satisfies BarButton;
@@ -7155,6 +7195,79 @@ export class EchoRenderer {
     this.drawMinimap();
     this.drawSection();
     this.drawInfoPanel();
+    this.syncGlass();
+  }
+
+  /**
+   * Lay the glass under the HUD's panes (§12.5, rule 1): each a rectangle the
+   * Console already draws, the strip, the tab row and MENU, the ribbon and
+   * the console's blocks. The console's band is no pane: the water stands
+   * between its blocks, as it does in the frames the glass was taken from.
+   */
+  private syncGlass(): void {
+    if (this.glass === null) return;
+    const panes: PaneRect[] = [];
+    // Where the DOM panels stand, read before this frame writes a pane, so
+    // the read costs no second layout. Their marks are cut out with the rest.
+    const holes: Array<{ x: number; y: number; w: number; h: number }> = [];
+    if (DRESS.glass !== null && floatingPanels.size > 0) {
+      const origin = this.glass.host.getBoundingClientRect();
+      for (const panel of floatingPanels) {
+        const r = panel.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        holes.push({
+          x: (r.left - origin.left) / this.uiScale,
+          y: (r.top - origin.top) / this.uiScale,
+          w: r.width / this.uiScale,
+          h: r.height / this.uiScale,
+        });
+      }
+    }
+    if (DRESS.glass !== null) {
+      const width = this.hudWidth();
+      panes.push({ key: 'strip', x: 2, y: 2, w: width - 4, h: TOP_BAR_HEIGHT - 4, small: true });
+      const top = TOP_BAR_HEIGHT + RIBBON_TOP_PAD;
+      const height = this.hudHeight() - CONSOLE_HEIGHT - RIBBON_BOTTOM_PAD - top;
+      if (height >= 60) {
+        const r = { x: RIBBON_X - 6, y: top - 6, w: RIBBON_WIDTH + 12, h: height + 12 };
+        panes.push({ key: 'ribbon', ...r, round: true, small: true, plain: true });
+      }
+      // The tab row's capsules are as tall as a tab, so their rim narrows to
+      // leave a tab's words a field (glassPane.ts, `type`).
+      const tabs = this.tabRow;
+      if (tabs.right > tabs.left) {
+        const row = { y: tabs.y, h: TAB_HEIGHT, round: true, small: true, plain: true, type: 12 };
+        panes.push({ key: 'tabs', x: tabs.left - 4, w: tabs.right - tabs.left + 8, ...row });
+        panes.push({ key: 'menu', x: tabs.menuX - 4, w: tabs.menuW + 8, ...row });
+      }
+      const blocks = this.consoleBlocks();
+      for (const [key, slot] of [
+        ['scope', blocks.scope],
+        ['section', blocks.section],
+        ['selection', blocks.selection],
+        ['fleet', blocks.fleet],
+        ['commands', blocks.commands],
+        ['production', blocks.production],
+      ] as const) {
+        if (slot === undefined) continue;
+        panes.push({ key, x: slot.x, y: blocks.y, w: slot.w, h: blocks.h });
+      }
+    }
+    this.glass.sync(DRESS, panes, this.uiScale);
+    holes.push(...panes);
+    const maskKey = holes.map((p) => `${p.x},${p.y},${p.w},${p.h}`).join('|');
+    if (maskKey !== this.glassMaskKey) {
+      this.glassMaskKey = maskKey;
+      const m = this.glassMask.clear();
+      for (const p of holes) m.rect(p.x, p.y, p.w, p.h);
+      if (holes.length > 0) {
+        m.fill({ color: 0xffffff });
+        this.overlay.setMask({ mask: m, inverse: true });
+      } else {
+        this.overlay.mask = null;
+        m.visible = false;
+      }
+    }
   }
 
   /** True — and the stamp is taken — when a layer's inputs have changed. */
@@ -10775,11 +10888,12 @@ export class EchoRenderer {
     const blocks = this.consoleBlocks();
     const slot = blocks.section;
     if (slot === undefined) return null;
-    const inner = 6;
-    const size = Math.min(slot.w - inner * 2, blocks.h - BLOCK_HEAD_H - inner * 2);
+    const inner = Math.max(6, this.kit.inset);
+    const head = this.kit.headH;
+    const size = Math.min(slot.w - inner * 2, blocks.h - head - inner * 2);
     return {
       x: slot.x + (slot.w - size) / 2,
-      y: blocks.y + BLOCK_HEAD_H + (blocks.h - BLOCK_HEAD_H - size) / 2,
+      y: blocks.y + head + (blocks.h - head - size) / 2,
       size,
     };
   }
@@ -11140,9 +11254,10 @@ export class EchoRenderer {
       this.infoBadge.visible = false;
       return;
     }
-    const x = slot.x + 10;
-    const w = slot.w - 20;
-    const y = blocks.y + BLOCK_HEAD_H + 8;
+    const side = Math.max(10, this.kit.inset + 3);
+    const x = slot.x + side;
+    const w = slot.w - side * 2;
+    const y = blocks.y + this.kit.headH + 8;
 
     const name =
       structure !== undefined ? structureStatsFor(structure.kind).name : statsFor(unit!.kind).name;
@@ -11233,6 +11348,8 @@ export class EchoRenderer {
           g.roundRect(badgeX, badgeY, badgeW, badgeH, 3).fill({ color: UI.threat, alpha: pulse });
         }
       } else {
+        // On glass a tag is a dark well its words stand on (§12.5's frames).
+        if (DRESS.glass !== null) g.roundRect(badgeX, badgeY, badgeW, badgeH, 3).fill(TAG_WELL);
         g.roundRect(badgeX, badgeY, badgeW, badgeH, 3).stroke({
           width: 1,
           color: unit.pressureBonus > 0 ? CHROME.tells : CHROME.textDim,
@@ -11245,7 +11362,7 @@ export class EchoRenderer {
         ? CHROME.text
         : unit.pressureBonus > 0
           ? CHROME.tells
-          : CHROME.textDim;
+          : CHROME.chip;
       this.infoBadge.position.set(badgeX + badgeW / 2, badgeY + badgeH / 2);
     } else {
       this.infoBadge.visible = false;
@@ -11536,6 +11653,8 @@ export class EchoRenderer {
 
   destroy(): void {
     delete (window as unknown as { __echoClock?: unknown }).__echoClock;
+    this.glass?.dispose();
+    this.glass = null;
     this.destroyed = true;
     this.detachInput?.();
     this.detachInput = null;

@@ -109,9 +109,11 @@ feature.
 
 ## The HUD wears its navy
 
-In a match the HUD is made of the seat's navy's material (`docs/ui-ux.md` §12.5, #2178):
-four dresses and the port's plate VI card. `hudDress.ts` holds each one's role inks and
-faces, `hudDressKit.ts` draws them, and `App.css` dresses the DOM panels from `data-dress`.
+In a match the HUD is one glass tinted for the seat's navy (`docs/ui-ux.md` §12.5, #2182),
+and the port wears the plate VI card. `hudDress.ts` holds the tokens, inks and faces,
+`glassLayer.ts` lays each pane under the HUD's canvas (a DOM panel carries its own,
+`GlassBacking.tsx`), `hudDressKit.ts` draws what stands on the glass, and `App.css` dresses
+the DOM panels from `data-dress`.
 A chrome draw names a role (`CHROME.text`, `this.kit.panel`) and never a material or a
 `UI` chrome ink. An information ink stays `UI`'s: a dress owns no SIG band, tier or threat.
 A recipe draws inside the box it is handed, which `hudDress.test.ts` measures.

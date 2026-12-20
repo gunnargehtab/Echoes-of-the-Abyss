@@ -81,8 +81,9 @@ Sorrowgate's withheld list under the panel's foot from 13:40 at 1440 × 900 (#15
 **The console is a deliberate break with this section's old 22% chrome budget, and the
 argument is written down rather than assumed.** The budget was set against a HUD of
 floating panels and an 80 px command bar, where everything not on screen was one tab away.
-The console spends more — about 19% of a 1080p frame for itself, and close to 30% once the
-strip, the log, the objectives panel and the ribbon are counted — and buys permanence with
+The console spends more — about 23% of a 1080p frame for itself, and about 37% once the
+strip, the logs, the orders panel and the ribbon are counted, in the frames the glass was
+taken from (#2182) — and buys permanence with
 it: nothing sits behind a tab, so production is a fact the screen carries rather than
 something a commander goes looking for, and a command cell never moves, which is the one
 thing muscle memory can hold. The three directions this was chosen from, and what each of
@@ -145,7 +146,10 @@ rather than taste: a command cell is four columns wide and three rows deep so th
 clears the floor at any width the console itself fits on, and a production row is 44 px for
 the same reason. That is why the command card is a grid rather than the row it replaced —
 a row gave each button as much width as its label wanted and 40 px of height, so a long
-roster ran off a narrow screen and the fix was to truncate the labels.
+roster ran off a narrow screen and the fix was to truncate the labels. The tabs are a row of
+44 px capsules over the blocks for the same reason, and a block is 188 px tall: its glass's
+rim band, its title and three rows of cells, none of them on the band (§12.5, rule 3). So
+the console is 246 px, where it was 208 px with 24 px tabs before the glass (#2182).
 
 ---
 
@@ -506,7 +510,7 @@ The one interaction the UI is allowed to be pushy about.
 Silent Running trades away most of what a unit can do ([systems-echo.md](systems-echo.md) §6), so its state must be unmissable and its cost must be legible at the moment of the trade.
 
 - Silent units render at **0.45 alpha** — quiet is a visible state.
-- Weapon, shield, repair, mine and build actions grey out **with a reason attached**, never silently. The reason is the key's own line, `silent running`, or `silence order` where a mission rule is what withholds them: the grey already says disabled, and the mode's name stays whole on a key of the Console's grid, where `disabled — silent running` would not fit (#2182). A press on a greyed key puts the whole sentence in the hint bar: `disabled — silent running`, or a mission lock's own authored reason.
+- Weapon, shield, repair, mine and build actions grey out **with a reason attached**, never silently. The reason is the key's own line: `silent running` where the player's own silent running withholds them, and `withheld` where a mission's rule does, the word §10.5's list uses. The grey already says disabled, and the mode's name stays whole on a key of the Console's grid, where `disabled — silent running` would not fit (#2182). A press on a greyed key puts the whole sentence in the hint bar: `disabled — silent running`, or the mission lock's own authored reason.
 - The selection panel shows the live speed penalty as a number — `SPEED −45%` on a line of its own under the card's state line, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `SPEED −20%` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
 - Issuing an attack order to a silent unit raises a **break-silence confirmation** the first three times per match, showing the +40 SIG spike it will produce. After that it is trusted and the confirmation stops.
 
@@ -1264,8 +1268,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   long cannot tell holding from waiting for something they missed (#1611). A row's status
   word stands on a line of its own over its reading, so the figure beside the word adds no
   line, and §2's rule holds for it as for the underline. A row's status icon, 14 px in its
-  status ink, stands at the row's left, and its word, reading and gloss stand beside it, 22 px
-  past the icon: the only column the row keeps. Until December 2026 the word stood in a 3.2rem column
+  status ink, stands at the row's left, and its word, reading and gloss stand 22 px from the icon's left
+  edge, 8 px clear of its right: the only column the row keeps. Until December 2026 the word stood in a 3.2rem column
   beside the reading with the figure under it, which the 288 px orders panel could not
   spare (#2182). It reads without "left" because the figure is seen counting down, and the
   screen reader is told the end. The countdown first took the counter's
@@ -1364,8 +1368,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   for, which is why the two cannot share a field or a form. The reading sits in the header
   rather than in the status region, because it moves on the Echo
   tick and a live region would announce it over every objective.
-- **A locked ability shows its reason**, in the §7 form: `silence order` on the affordance,
-  and the whole sentence, `disabled — silence order`, in the panel and in the hint bar. The lock is continuous state, not a reply to a
+- **A locked ability shows its reason**, in the §7 form: `withheld` on the affordance, and
+  the lock's whole authored reason, such as the Sorrowgate's `disabled — silence order`, in
+  the panel and in the hint bar. The lock is continuous state, not a reply to a
   click — the player learns the rule before pressing, because a refusal delivered afterwards
   teaches nothing and §1.5 forbids finding out what something cost by paying it.
 - **The withheld list may fold to its count, and it opens on its own whenever there is
@@ -1454,13 +1459,14 @@ Audio carries primary information, so accessibility here is a correctness requir
   of rows, so CONFIRM is a scroll away, and Enter confirms a pinned destination without it
   (#1969).
   **And the scale the HUD draws at is held to what the window can carry.** The strip above
-  the water and the console, hint line and breath below it take 292 units of height, and at
-  200% on a 1366 × 768 screen they left 92 for the water, where no legible type fits the
-  orders panel. So the chrome takes at most half the window's height: the HUD draws the
-  setting where that holds and the largest scale that keeps it where it does not. 200% needs
-  a window 1,168 px tall, so a 1080 px one draws at most 185%, a 900 px one 154% and a 768 px
-  one 132%. The setting is kept rather than rewritten, a taller window draws what was asked
-  for, and the settings screen shows both — `200% → 132%`. One held factor moves the
+  the water and the console, hint line and breath below it take 330 units of height (292
+  before the glass's console, #2182), and at 200% on a 1366 × 768 screen the 292 left 92 for
+  the water, where no legible type fits the orders panel. So the chrome takes at most half
+  the window's height: the HUD draws the setting where that holds and the largest scale that
+  keeps it where it does not. 200% needs a window 1,320 px tall, so a 1080 px one draws at
+  most 163%, a 900 px one 136% and a 768 px one 116%. The setting is kept rather than
+  rewritten, a taller window draws what was asked for, and the settings screen shows both —
+  `200% → 116%`. One held factor moves the
   Pixi HUD, the pointer hits and every DOM panel together; holding the console alone was
   refused, because the panels are anchored to it and would no longer line up (#1634).
 - **Full rebinding**, including a one-handed layout, and no timing-critical chords. The left + right camera drag (§9) is a chord of buttons rather than of keys, and not a timing-critical one: either button may land first, at any interval. `Shift` + wheel moves the same focus with one button, for a player who cannot hold two.
@@ -1603,11 +1609,12 @@ Seven rules bind the glass:
    ([style-neon-noir.md](style-neon-noir.md)), held by all four.
 3. **Text holds its contrast whatever lies behind the glass.** Body and title ink at least
    7:1, labels 4.5:1, the tells and asks inks 3:1, a key's label 7:1 live and 4.5:1
-   greyed, and every information ink 3:1, or four fifths of its contrast on the plate VI
-   card where that card gives it less, in every colour-vision palette. The floors hold
-   over the brightest water the game draws behind that pane, a lamp's core or a
-   searchlight's pool: the field caps how bright the water shows through it, so the
-   floors hold over any of it. No text stands on the rim's bent band.
+   greyed, and every information ink the lesser of 3:1 and four fifths of its contrast on
+   the plate VI card, in every colour-vision palette. The floors hold over the brightest
+   water the game draws behind that pane, a lamp's core or a searchlight's pool: the field
+   caps how bright the water shows through it, so the floors hold over any of it below the
+   rim's sheen, which is laid over the field after the cap (style-neon-noir.md, "The
+   pane"). No text stands on the rim's bent band.
 4. **A pane keeps the scale it houses.** The SIG meter is a straight 0 to 100 bar of §3's
    240 by 12 px, and the ladder keeps §8's depths. The lens bends the water behind a meter
    and never the meter.
@@ -1742,13 +1749,13 @@ What the current client implements against this spec, so nobody re-implements wh
 | Attention on the scope | Implemented (§5, #206, #209) — exposure wedge, under-fire pulse, idle marker, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
-| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built in `hudDress.ts`, `hudDressKit.ts` and `App.css` and not accepted. Until it lands, those files draw the material dresses. Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge). The round scope the glass frames draw is the owner's call on Look Calls (#2182); until it is taken the scope stays §5's square |
+| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes, their lens, field, cap and rim (`glassLayer.ts`), the inks and faces (`hudDress.ts`), what stands on the glass (`hudDressKit.ts`), the DOM panels' panes, and §2's 246 px console. Two gaps wait on the owner's calls on Look Calls. The rim's sheen lies over the field after the cap, and where it is 2 % or more the dimmest information inks of the colour-vision palettes fall under rule 3's floor over the brightest water. And the browser's backdrop filter bends whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane. Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge). The round scope the glass frames draw is the owner's call on Look Calls (#2182); until it is taken the scope stays §5's square |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside SIG over 60 and the Directorate's beside a depth above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads; on the SOUR line the Directorate's waits, because the `·` after the depth leaves it no room. The card prints §7's speed penalty while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, on a third line of its own, and the Commune's `SPEED −20%` wears its mark. `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`). `rendererSmoke.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623) — `you were pinged`, `under fire`, `idle — mined out`, `went loud` |
 | The passive exposure record (§10) | Implemented (#623) — an edge detector on the server-sent `ExposureReport` writes a row each time the best tier anyone holds on the player settles on a new value, in both directions: `you were heard`, `they have your bearing`, `they have you classified`, `they have you tracked`, `they lost you`. Under the `---` tier and carrying no bearing, range or focus, because the report is a tier and a count and a row that pointed anywhere would be inventing a listener. A tier has to hold for `PERSISTENCE.EXPOSURE_SETTLE_S` before the log claims it — the pass recomputes it at 5 Hz, and a hull parked on a detection threshold would otherwise write ten rows a second saying nothing |
 | The log's `MARK` row | Implemented (§10, #214) — residue derived by diffing the mark set by id, once per mark per match |
-| The console (§2) | Implemented — the 80 px bar is a 208 px console of four blocks: scope, selection, a 4 × 3 command card, and production. Production is no longer behind a tab at all; the block reads the player's own yards, one row per yard because a yard is one build line, and its estimate is divided by the Thermal Draw's satisfaction so a starved line's slip is visible rather than silent. The selection card moved inside its block, which is what ends its collision with the hint line |
+| The console (§2) | Implemented — the 80 px bar is a 246 px console of four blocks, 208 px until the glass (#2182): scope, selection, a 4 × 3 command card, and production. Production is no longer behind a tab at all; the block reads the player's own yards, one row per yard because a yard is one build line, and its estimate is divided by the Thermal Draw's satisfaction so a starved line's slip is visible rather than silent. The selection card moved inside its block, which is what ends its collision with the hint line |
 | The strip's readouts, explained (§2, §7) | Implemented (#724) — each readout on the permanent strip carries a line in §7's register: the quantity, what it is measured against, and what moves it. DOM rather than Pixi, for §10 and §11's reason — canvas text reaches no screen reader — so the renderer reports where each readout ended up and one transparent control is laid over each, reached by hover, by Tab and by a click. The lines quote no figure of their own: the grants are `BERTHS`, the stops are `SIG_BANDS`, the deficit is the draw report's own satisfaction, and the spoken name is the string the strip drew. Reported only when the strip changes, so the surface costs the frame nothing. A control takes its whole row band rather than the height of its glyphs — §11's 44 px floor is not reachable inside a 52 px strip holding two rows, and half of it is what is. A readout the strip has laid out off the canvas, or on top of another, is given no control at all — so the surface is silent about a number rather than wrong about it. Until #743 that happened well inside §11's range for a reason that was not the layout's: the rule dropping the map name and the clock measured the *second* row's right edge while the row that collided was the stockpile row, so the two readouts the strip permits to yield — an order authored in `EchoRenderer.drawHud` rather than here, §2 having a drop order for the console's blocks and none for this strip — were printed over the stockpile row rather than yielding. Since #743 the rule measures the row it governs — the first row's own right edge, the last draw segment included. Re-swept in a live match on the Ventfront Divide, on the 1,440 px canvas the browser drive opens, where nine readouts are on the strip: all nine are explained from 75% to **135%**, the map name goes at **150%** and the clock goes at **200%**. One residual the refusal could not see, because it was not a readout, is closed since #757: the draw meter's segments are `Graphics` rather than a recorded number, nothing recorded them, and so `acceptStrip` could refuse nothing for them — at 200% they print through the contact count, which kept a control over glyphs reading `███ontacts`, in the committed frame's 200% pair, before and after alike. The bar is part of the `DRAW` readout's own box now, the way §3's meter is part of the SIG readout's and for the same reason — [economy.md](economy.md) §2 makes the draw a rate that is never banked and the bar is how it says so — so the existing comparison sees it. Two consequences, both the rule this surface already had rather than a new one: a hover anywhere on the bar answers for the rate it belongs to, and where the bar and another readout are laid over each other **both** are refused, so the sweep's earlier clause — every readout still on the strip keeping its control at every scale — no longer holds at the scales where the strip overruns itself. On the 1,280 px canned strip of `rendererSmoke.test.ts`, where `DRAW 40/34` carries twelve segments, that is 150%; which scale it starts at is a fact about the fixture rather than about the product, as below. The same sweep before the change kept both readouts to 150% and then lost the explanations instead — six readouts at 175% and four at 200%, the rest drawn on top of one another. Which readouts are present at all is a fact about the fixture rather than about the product — `BIOMASS`, `CRYSTAL` and `TRACKED` each render only conditionally — so a fuller strip is wider than this one, and on an eleven-readout fixture the first row still overruns a 1,280 px canvas at 200%. **What a strip that cannot fit its own first row should give up, once the map name and the clock are both gone, is still a design call about a permanent instrument.** It is recorded and left, with frames under `docs/screenshots/issue-724/` and `docs/screenshots/issue-743/` |
 | The plate VI card, in match | Implemented — one `plate()` draws glass, one bevel, one halo, the header rule and corner registration ticks, and the top strip, console, blocks, selection card and ribbon all go through it. Rule 5's diagonal texture is one layer over the strip and the console, off the playfield (#1559), rebuilt only when the viewport or the palette changes |
 | The fleet block (§2) | Implemented — the console's fifth block. Two bands of 44 px chips over a census line: the hulls in hand when there are any and the control groups when there are not, so the block is never a grid of empty squares. Groups are chips rather than a list because four 44 px rows do not fit the block, and the floor is what matters — the chips are the pointer's route to a group, beside the digits §9 keeps fixed. The census counts own hulls and structures and nothing else |

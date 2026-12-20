@@ -332,13 +332,17 @@ A pane is four layers in its panel's outline, drawn in this order:
 The **cap** is what holds rule 3 of §12.5 over a lamp's core or a searchlight's pool: the
 field never shows the water brighter than the level at which every ink the pane carries
 keeps its own floor on the field as finally seen, its veil and its tint included. The
-glass's inks and a key's words take the floors rule 3 names, and every information ink 3:1,
-or four fifths of its contrast on the plate VI card where that card gives it less. Solved
+glass's inks and a key's words take the floors rule 3 names, and every information ink the
+lesser of 3:1 and four fifths of its contrast on the plate VI card. Solved
 that way the level is 26 to 36 of 255 by navy, and the contact log's, on its deeper veil,
 41 to 47. It is a darken blend, the lesser of the water and that grey, laid after the frost
 and before the veil, so the tint still lies over it. Over the four frames' console it moves
 0.4 to 5.8 % of pixels by more than 2 levels and under 0.1 % by more than 12. Under a lamp
-behind a pane, it is what keeps every word.
+behind a pane, it is what keeps every word, below the rim's sheen. The sheen is laid after
+it, over the whole outline, and the solve leaves it out: where the sheen is 2 % or more,
+the dimmest information inks of the colour-vision palettes fall under their floor over the
+brightest water, and at its corner's 13 % no level holds. Where the sheen ends is the
+owner's call on Look Calls (#2182).
 
 Every pane is cut from its panel's box. The strip, the orders, the ribbon and its readout,
 the tab capsule, MENU and the hint line take three quarters of their navy's rim band: a
@@ -348,10 +352,14 @@ tenths: Tier 1's ink, the dimmest of the four, is read on it, and a tint lifts t
 lies on.
 
 What stands on a field is drawn on it, not cut from it. A key is a well in its block's
-field: white at 6 % live and 2 % greyed, the tells ink at 11 % when on and the asks ink at
-7 % when armed, rimmed 1 px in its navy's rim colour, or in that ink, and its navy's corners
-up to 14 px. A chip is the same well at 4 %. The SIG tube is dark glass, `rgba(2, 6, 10,
-0.55)`, with a white streak at 22 % along its top; its liquid is the band's ink.
+field: live, white from 8 % at its top to 2.5 % at its foot; greyed, 2 %; the tells ink at
+11 % when on and the asks ink at 7 % when armed; rimmed 1 px in its navy's rim colour, or in
+that ink, and its navy's corners up to 14 px. The HUD's canvas draws a live key flat at 6 %,
+since it rebuilds its shapes every frame and a gradient there is a texture a frame. A fleet
+chip is a key, live while it holds a hull or a group and greyed while it is empty. A tag,
+such as the selection card's `PR2`, is black at 20 % under the `chip` ink. The SIG tube is
+dark glass, `rgba(2, 6, 10, 0.55)`, with a white streak at 22 % along its top; its liquid is
+the band's ink.
 
 | Navy | Tint | Tint alpha | Rim colour | Corners | Rim band | Bend | Magnified | Frost |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -382,11 +390,15 @@ colour-vision palette's ([Colour-vision palettes](#colour-vision-palettes)).
 | `tells` | A toggled key, a passive readout | `#40E0FF` |
 | `asks` | Anything interactive and armed | `#FF4FD8` |
 
+Three colours more are drawn in the frames and are no ink: the rim of the depth readout's
+capsule, `#8CF0E1`, the rim of the hint's, `#FFA0E6`, and the SIG scale's ticks, `#C8D6E0`.
+
 `tells` stands 26 ΔE from the friendly teal and Tier 2 and Tier 3's inks, its three
 nearest, and `asks` 43 ΔE from crystal's violet, its nearest, so neither reads as
 information.
 
-Three ramps are drawn in the glass beside the inks, each a gradient from the top left:
+Three ramps are drawn in the glass beside the inks: the bolt and the pin radial, lit from a
+point four tenths across and a third down, and the SIG liquid from top to foot:
 
 | Ramp | Stops |
 | --- | --- |

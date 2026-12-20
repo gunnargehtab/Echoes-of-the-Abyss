@@ -92,7 +92,7 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
   const highUnavailable = graphicsQualityUnavailableReason(qualityState);
   // The same for the UI scale: a window too short for the setting draws less
   // of it and keeps the setting (docs/ui-ux.md §11), and a value that read
-  // 200% over a HUD drawn at 132% would hide the difference rather than say it.
+  // 200% over a HUD drawn at 116% would hide the difference rather than say it.
   const drawnScale = heldUiScale(
     settings.uiScale,
     useSyncExternalStore(subscribeResize, windowHeight, windowHeight)

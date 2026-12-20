@@ -1,14 +1,15 @@
 /**
- * Navy dress — docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy dress".
+ * The glass — docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy dress".
  *
  * What the section promises and a screenshot cannot hold: that every navy has
- * a dress of its own, that text and the information inks keep their contrast
- * on each dress's material (rule 3), that a dress draws inside the box the Console hands it (rule 1),
- * that the SIG housing marks the scale's two stops in every dress (rule 4),
- * and that the three places the tokens are written — the style guide's table,
- * `hudDress.ts`, and App.css — say the same hexes.
+ * a glass of its own; that the field holds rule 3's floors over any water,
+ * because its cap is solved from them; that a dress draws inside the box the
+ * Console hands it and keeps a block's words off the rim band (rules 1, 3 and
+ * 4); and that the places the glass is written — the style guide's tables,
+ * `hudDress.ts`, the kit, the glass layer and App.css — say the same values.
  *
- * How a dress looks is the screenshots' (docs/screenshots/issue-2178/).
+ * How the glass looks is the frames' (docs/concept-art/hud-liquid-glass/), and
+ * the owner's to accept.
  */
 
 import assert from 'node:assert/strict';
@@ -17,95 +18,311 @@ import { describe, it } from 'node:test';
 import { Graphics } from 'pixi.js';
 import { Faction, SIG_BANDS } from '@echoes/shared';
 import {
+  capped,
   CHROME,
   contrast,
   dressFor,
   FACTION_DRESS,
+  fieldOver,
+  floorsOn,
+  GLASS_INK,
   HUD_DRESS,
+  informationFloor,
+  informationInks,
+  LOG_FIELD,
   setHudDress,
-  type DressInk,
-  type HudDressName,
+  TINT_STOPS,
+  type GlassSpec,
 } from '../src/game/hudDress.ts';
-import {
-  FACTION_PALETTE,
-  PALETTE_NAMES,
-  RESOURCE_COLOR,
-  setActivePalette,
-  TIER_STYLE,
-  UI,
-} from '../src/game/palette.ts';
+import { FACTION_PALETTE, PALETTE_NAMES, setActivePalette, UI } from '../src/game/palette.ts';
 import { kitFor, type Box, type KeyState } from '../src/game/hudDressKit.ts';
+import { consoleBlocks } from '../src/game/consoleLayout.ts';
+import { shapeFor } from '../src/game/glassPane.ts';
 
-const NAVY_DRESSES = ['brass', 'reef', 'cic', 'atlas'] as const;
+const GLASSES = ['bronze', 'seaglass', 'slate', 'cyanotype'] as const;
 const FACTIONS = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+/** The navy's name in the docs' tables, by glass. */
+const NAVY = {
+  bronze: 'Consortium',
+  seaglass: 'Commune',
+  slate: 'Directorate',
+  cyanotype: 'Knights',
+} as const;
 const STOPS = [SIG_BANDS.AMBER / 100, SIG_BANDS.RED / 100];
+/** §12.5's table of the four glasses follows this line. */
+const GLASS_OWNS = "**What a navy's glass owns.**";
 
 const read = (path: string): string =>
   readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 
 const hex = (color: number): string => `#${color.toString(16).padStart(6, '0')}`;
+const spec = (name: (typeof GLASSES)[number]): GlassSpec => HUD_DRESS[name].glass!;
+const rgb = (c: number): [number, number, number] => [(c >> 16) & 0xff, (c >> 8) & 0xff, c & 0xff];
 
-describe('navy dress (docs/ui-ux.md §12.5)', () => {
-  it('gives every navy a dress of its own, and the port none of them', () => {
+/** The cells of the first table row after `from` whose first cell is `first`, in `doc`. */
+const row = (doc: string, first: string, from: string): string[] => {
+  const at = doc.indexOf(from);
+  assert.ok(at >= 0, `the doc has ${from}`);
+  const line = doc
+    .slice(at)
+    .split('\n')
+    .find((l) => l.startsWith(`| ${first} |`));
+  assert.ok(line !== undefined, `a row for ${first} after ${from}`);
+  return line
+    .split('|')
+    .slice(1, -1)
+    .map((cell) => cell.trim());
+};
+
+describe('the glass (docs/ui-ux.md §12.5)', () => {
+  it('gives every navy a glass of its own, and the port none', () => {
     const worn = FACTIONS.map((faction) => FACTION_DRESS[faction]);
-    assert.equal(new Set(worn).size, FACTIONS.length, 'four navies, four dresses');
+    assert.equal(new Set(worn).size, FACTIONS.length, 'four navies, four glasses');
     assert.ok(!(worn as string[]).includes('plate'), 'no navy wears the port');
     assert.equal(dressFor(null).name, 'plate', 'an unseated HUD wears plate VI');
+    assert.equal(HUD_DRESS.plate.glass, null, 'the plate VI card is opaque');
     for (const faction of FACTIONS) {
       assert.equal(dressFor(faction).name, FACTION_DRESS[faction]);
+      assert.notEqual(dressFor(faction).glass, null);
     }
   });
 
-  it('pairs each navy with the dress the section names', () => {
+  it('pairs each navy with the glass the section names', () => {
     // §12.5's table, row for row: a re-pairing is a design call, not a refactor.
-    assert.deepEqual(
-      FACTIONS.map((faction) => HUD_DRESS[FACTION_DRESS[faction]].label),
-      ['Brass Bathysphere', 'Living Reef', 'Abyssal CIC', 'Cyanotype Atlas']
-    );
+    const doc = read('docs/ui-ux.md');
+    for (const faction of FACTIONS) {
+      const name = FACTION_DRESS[faction];
+      const glass = row(doc, NAVY[name], GLASS_OWNS)[1]!;
+      assert.ok(
+        glass.startsWith(HUD_DRESS[name].label),
+        `§12.5 names ${NAVY[name]}'s glass "${glass}", not ${HUD_DRESS[name].label}`
+      );
+    }
   });
-
-  for (const name of NAVY_DRESSES) {
-    it(`holds rule 3's contrast on ${name}'s own material`, () => {
-      const ink = HUD_DRESS[name].ink;
-      const floor = (label: string, a: number, b: number, least: number): void => {
-        const got = contrast(a, b);
-        assert.ok(got >= least, `${name} ${label}: ${got.toFixed(2)}:1 is under ${least}:1`);
-      };
-      floor('text on ground', ink.text, ink.ground, 7);
-      floor('text on well', ink.text, ink.well, 7);
-      floor('title on head', ink.title, ink.head, 7);
-      floor('label on ground', ink.textDim, ink.ground, 4.5);
-      floor('tells on ground', ink.tells, ink.ground, 3);
-      floor('asks on ground', ink.asks, ink.ground, 3);
-    });
-
-    it(`sets ${name}'s readouts in a monospaced face, vendored`, () => {
-      const dress = HUD_DRESS[name];
-      assert.match(dress.fontData, /Mono|Courier/, 'a tabular data face leads the stack');
-      assert.match(dress.fontData, /monospace$/, 'and falls back to one');
-      const css = read('packages/frontend/src/index.css');
-      for (const face of dress.fontFaces) {
-        const family = /"([^"]+)"/.exec(face)?.[1];
-        assert.ok(family !== undefined, `${face} names a family`);
-        assert.ok(
-          css.includes(`font-family: '${family}';`),
-          `${family} is declared in index.css, so it is served from this build`
-        );
-      }
-    });
-  }
 });
 
-describe('a dress owns no information ink (docs/ui-ux.md §12.5)', () => {
+describe('the places the glass is written agree', () => {
+  it("style-neon-noir.md's pane table is hudDress.ts's", () => {
+    const doc = read('docs/style-neon-noir.md');
+    for (const name of GLASSES) {
+      const s = spec(name);
+      const [, tint, alpha, rim, corners, band, bend, mag, frost] = row(
+        doc,
+        NAVY[name],
+        '### The pane'
+      );
+      assert.equal(tint!.replace(/`/g, '').toLowerCase(), hex(s.tint), `${name} tint`);
+      assert.equal(Number(alpha), s.tintAlpha, `${name} tint alpha`);
+      assert.equal(rim!.replace(/`/g, '').toLowerCase(), hex(s.rim), `${name} rim`);
+      for (const r of new Set([...s.radius, ...s.chamfer].filter((v) => v > 0))) {
+        assert.match(corners!, new RegExp(`\\b${r} px`), `${name}'s corners name ${r} px`);
+      }
+      assert.equal(band, `${s.band} px`, `${name} rim band`);
+      assert.equal(Number(bend), s.bend, `${name} bend`);
+      assert.equal(Number(mag), s.mag, `${name} magnified`);
+      assert.equal(frost, `${s.frost} px`, `${name} frost`);
+    }
+  });
+
+  it("§12.5's table gives the same rim, magnification and frost", () => {
+    const doc = read('docs/ui-ux.md');
+    for (const name of GLASSES) {
+      const s = spec(name);
+      const [, , , band, mag, frost] = row(doc, NAVY[name], GLASS_OWNS);
+      assert.equal(band, `${s.band} px`, `${name} rim`);
+      assert.equal(mag, `${s.mag} times`, `${name} magnified`);
+      assert.equal(frost, `${s.frost} px`, `${name} frost`);
+    }
+  });
+
+  it("its inks table is the glass's seven", () => {
+    const doc = read('docs/style-neon-noir.md');
+    for (const [role, color] of Object.entries(GLASS_INK)) {
+      const cells = row(doc, `\`${role}\``, '### Inks');
+      assert.equal(cells[2]!.replace(/`/g, '').toLowerCase(), hex(color), `the ${role} row`);
+    }
+    assert.equal(Object.keys(GLASS_INK).length, 7);
+  });
+
+  it('both type tables name the faces hudDress.ts loads, each vendored', () => {
+    const style = read('docs/style-neon-noir.md');
+    const spec125 = read('docs/ui-ux.md');
+    const css = read('packages/frontend/src/index.css');
+    const first = (stack: string): string => /'([^']+)'/.exec(stack)![1]!;
+    for (const name of GLASSES) {
+      const dress = HUD_DRESS[name];
+      const display = first(dress.fontDisplay);
+      const data = first(dress.fontData);
+      const [, styleDisplay, styleData] = row(style, NAVY[name], '### Type');
+      const titles = row(spec125, NAVY[name], GLASS_OWNS).at(-2)!;
+      const dataCol = row(spec125, NAVY[name], GLASS_OWNS).at(-1)!;
+      for (const cell of [styleDisplay!, titles]) {
+        assert.ok(cell.startsWith(display), `${name}'s titles are ${display}, not ${cell}`);
+      }
+      assert.equal(styleData, data);
+      assert.equal(dataCol, data);
+      if (dress.displayWeight !== '400') assert.ok(titles.endsWith(dress.displayWeight));
+      assert.match(dress.fontData, /monospace$/, 'a data face falls back to a monospace');
+      for (const face of [...dress.fontFaces]) {
+        const family = /"([^"]+)"/.exec(face)![1]!;
+        const weight = face.split(' ')[0]!;
+        assert.ok(
+          css.includes(
+            `font-family: '${family}';\n  font-style: normal;\n  font-weight: ${weight};`
+          ),
+          `${family} ${weight} is declared in index.css, so it is served from this build`
+        );
+      }
+    }
+  });
+
+  it("App.css's panels wear the same inks and faces", () => {
+    const css = read('packages/frontend/src/App.css');
+    const value = (block: string, property: string): string =>
+      new RegExp(`${property}:\\s*([^;]+);`).exec(block)?.[1]?.replace(/\s+/g, ' ').trim() ?? '';
+    const shared = /\[data-dress\] \.mission-log \{([^}]*)\}/.exec(css)?.[1];
+    assert.ok(shared !== undefined, 'App.css dresses the panels');
+    assert.equal(value(shared, '--text-bright'), hex(GLASS_INK.text));
+    assert.equal(value(shared, '--text-dim'), hex(GLASS_INK.label));
+    assert.equal(value(shared, '--text-cyan'), hex(GLASS_INK.tells));
+    const titles = /\[data-dress\] \.mission-log-title \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    assert.equal(value(titles, 'color'), hex(GLASS_INK.title));
+    const body = /\[data-dress\] \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    for (const name of GLASSES) {
+      const dress = HUD_DRESS[name];
+      assert.equal(value(body, '--dress-font-body'), dress.fontBody);
+      const block = new RegExp(`\\[data-dress='${name}'\\] \\{([^}]*)\\}`).exec(css)?.[1];
+      assert.ok(block !== undefined, `App.css dresses ${name}`);
+      assert.equal(value(block, '--dress-font-display'), dress.fontDisplay);
+      assert.equal(value(block, '--dress-font-data'), dress.fontData);
+      assert.equal(value(block, '--dress-display-weight'), dress.displayWeight);
+      // Rule 3: a panel's words keep off its rim band, the orders' a short pane's.
+      assert.equal(value(block, '--dress-band'), `${spec(name).band}px`);
+      assert.equal(
+        value(block, '--dress-band-small'),
+        `${shapeFor(spec(name), 288, 300, 1, { small: true }).band}px`
+      );
+      assert.equal(value(block, '--dress-rule'), `rgba(${rgb(spec(name).rim).join(', ')}, 0.35)`);
+    }
+  });
+
+  it('draws no colour the style guide does not list (gate 4)', () => {
+    // docs/graphics-standards.md gate 4: a colour the glass draws that is not
+    // in the style guide is unlisted. Black and white are a well's and a
+    // reflection's, never an ink.
+    const doc = read('docs/style-neon-noir.md').toLowerCase();
+    const listed = (c: number): boolean =>
+      c === 0x000000 ||
+      c === 0xffffff ||
+      doc.includes(hex(c)) ||
+      doc.includes(`rgba(${rgb(c).join(', ')},`);
+    const drawn = new Set<number>();
+    const kit = read('packages/frontend/src/game/hudDressKit.ts');
+    const layer = read('packages/frontend/src/game/glassLayer.ts');
+    for (const m of kit.matchAll(/0x([0-9a-f]{6})\b/gi)) drawn.add(parseInt(m[1]!, 16));
+    for (const m of layer.matchAll(/#([0-9a-f]{6})\b/gi)) drawn.add(parseInt(m[1]!, 16));
+    for (const m of layer.matchAll(/rgba\((\d+),(\d+),(\d+),/g)) {
+      drawn.add((Number(m[1]) << 16) | (Number(m[2]) << 8) | Number(m[3]));
+    }
+    for (const name of GLASSES) {
+      const s = spec(name);
+      drawn.add(s.tint).add(s.rim);
+      for (const ink of Object.values(HUD_DRESS[name].ink)) drawn.add(ink);
+    }
+    assert.ok(drawn.size >= 20, 'the scan finds the glass layer and the tokens');
+    for (const c of drawn) assert.ok(listed(c), `${hex(c)} is drawn and listed nowhere`);
+  });
+});
+
+describe('rule 3: the field holds every floor over any water', () => {
+  const field = (log: boolean) => (log ? LOG_FIELD : undefined);
+  const waters = [
+    0xffffff, 0x000000, 0x808080, 0xffd98a, 0x40e0ff, 0xff3b30, 0x8fe36b, 0xf2b233, 0x35e0ff,
+  ];
+
+  for (const name of GLASSES) {
+    for (const log of [false, true]) {
+      const where = log ? `${name}'s contact log` : name;
+      const cap = log ? HUD_DRESS[name].logCap : HUD_DRESS[name].cap;
+
+      it(`holds on ${where} over a lamp, the dark and the inks`, () => {
+        const info = informationInks();
+        for (const water of waters) {
+          for (const stop of TINT_STOPS) {
+            const ground = fieldOver(spec(name), cap, water, stop, field(log));
+            for (const [what, ink, on, floor] of floorsOn(ground)) {
+              const got = contrast(ink, on);
+              assert.ok(got >= floor, `${where} ${what} over ${hex(water)}: ${got.toFixed(2)}:1`);
+            }
+            for (const ink of info) {
+              const got = contrast(ink, ground);
+              assert.ok(
+                got >= informationFloor(ink),
+                `${where} ${hex(ink)} over ${hex(water)}: ${got.toFixed(2)}:1`
+              );
+            }
+          }
+        }
+      });
+
+      it(`caps ${where} at the brightest grey that holds, and no brighter`, () => {
+        const level = Math.round(cap * 255);
+        assert.ok(level > 0 && level < 255, `${where}'s cap is ${level}`);
+        const over = (level + 1) * 0x010101;
+        const info = informationInks();
+        const breaks = TINT_STOPS.some((stop) => {
+          const ground = fieldOver(spec(name), 1, over, stop, field(log));
+          return (
+            floorsOn(ground).some(([, ink, on, floor]) => contrast(ink, on) < floor) ||
+            info.some((ink) => contrast(ink, ground) < informationFloor(ink))
+          );
+        });
+        assert.ok(breaks, `a grey of ${level + 1} breaks a floor, so ${level} is solved`);
+      });
+    }
+
+    it(`leaves water darker than ${name}'s cap as it is`, () => {
+      const level = Math.round(HUD_DRESS[name].cap * 255);
+      const dark = level * 0x010000 + (level >> 1) * 0x0100 + 3;
+      assert.equal(capped(dark, HUD_DRESS[name].cap), dark);
+      assert.equal(capped(0xffffff, HUD_DRESS[name].cap), level * 0x010101);
+    });
+  }
+
+  it('states the levels the solve gives', () => {
+    const doc = read('docs/style-neon-noir.md').replace(/\s+/g, ' ');
+    const m =
+      /the level is (\d+) to (\d+) of 255 by navy, and the contact log's, on its deeper veil, (\d+) to (\d+)/.exec(
+        doc
+      );
+    assert.ok(m !== null, 'the style guide states the levels');
+    const levels = (key: 'cap' | 'logCap') =>
+      GLASSES.map((n) => Math.round(HUD_DRESS[n][key] * 255));
+    assert.deepEqual(m.slice(1).map(Number), [
+      Math.min(...levels('cap')),
+      Math.max(...levels('cap')),
+      Math.min(...levels('logCap')),
+      Math.max(...levels('logCap')),
+    ]);
+  });
+
+  it('gives an information ink 3:1, or four fifths of the plate card', () => {
+    for (const ink of informationInks()) {
+      const floor = informationFloor(ink);
+      assert.ok(floor <= 3);
+      assert.ok(floor >= Math.min(3, 0.8 * contrast(ink, HUD_DRESS.plate.ink.ground)) - 1e-9);
+    }
+  });
+});
+
+describe('a glass owns no information ink (docs/ui-ux.md §12.5)', () => {
   it('leaves every colour-vision palette as it found it', () => {
-    // "What no navy changes": the SIG bands, threat, friendly and tier inks are
-    // the active palette's. Wearing a dress may not move one, in any palette.
     const before = PALETTE_NAMES.map((name) => {
       setActivePalette(name);
       return JSON.stringify(UI);
     });
     try {
-      for (const dress of NAVY_DRESSES) {
+      for (const dress of GLASSES) {
         setHudDress(dress);
         PALETTE_NAMES.forEach((name, i) => {
           setActivePalette(name);
@@ -119,43 +336,7 @@ describe('a dress owns no information ink (docs/ui-ux.md §12.5)', () => {
     }
   });
 
-  it('keeps four fifths of the contrast each information ink has on the plate VI card', () => {
-    // Rule 3's last sentence. A dress may not move an information ink, so the
-    // way one could still lose it is a fill pale enough to drown it: the faint
-    // Tier-1 ink is the first to go. Measured in every colour-vision palette.
-    const plate = HUD_DRESS.plate.ink.ground;
-    try {
-      for (const name of PALETTE_NAMES) {
-        setActivePalette(name);
-        const inks: Record<string, number> = {
-          friendly: UI.friendly,
-          sigLow: UI.sigLow,
-          sigMid: UI.sigMid,
-          sigHigh: UI.sigHigh,
-          threat: UI.threat,
-        };
-        for (const [tier, style] of Object.entries(TIER_STYLE)) inks[`tier ${tier}`] = style.color;
-        for (const [kind, color] of Object.entries(RESOURCE_COLOR))
-          inks[`resource ${kind}`] = color;
-        for (const dress of NAVY_DRESSES) {
-          const ground = HUD_DRESS[dress].ink.ground;
-          for (const [label, ink] of Object.entries(inks)) {
-            const kept = contrast(ink, ground) / contrast(ink, plate);
-            assert.ok(
-              kept >= 0.8,
-              `${name} ${label} keeps ${kept.toFixed(2)} of its contrast on ${dress}`
-            );
-          }
-        }
-      }
-    } finally {
-      setActivePalette(PALETTE_NAMES[0]!);
-    }
-  });
-
-  it("never spends a navy's signal colour or a warning ink on a frame", () => {
-    // style-neon-noir.md "Don'ts": no dress on information, and no dress's
-    // material is a navy's signal colour. Red warns on every console.
+  it("never spends a navy's signal colour or a warning ink on the glass", () => {
     try {
       for (const name of PALETTE_NAMES) {
         setActivePalette(name);
@@ -167,8 +348,13 @@ describe('a dress owns no information ink (docs/ui-ux.md §12.5)', () => {
           UI.sigHigh,
         ]);
         for (const faction of FACTIONS) reserved.add(FACTION_PALETTE[faction].primary);
-        for (const dress of NAVY_DRESSES) {
-          for (const [role, color] of Object.entries(HUD_DRESS[dress].ink)) {
+        for (const dress of GLASSES) {
+          const s = spec(dress);
+          for (const [role, color] of [
+            ...Object.entries(HUD_DRESS[dress].ink),
+            ['tint', s.tint] as const,
+            ['rim', s.rim] as const,
+          ]) {
             assert.ok(!reserved.has(color), `${dress}.${role} is an information ink of ${name}`);
           }
         }
@@ -179,7 +365,7 @@ describe('a dress owns no information ink (docs/ui-ux.md §12.5)', () => {
   });
 });
 
-describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
+describe("the kit's drawing (docs/ui-ux.md §12.5, rules 1, 3 and 4)", () => {
   /** The bounds of what `draw` puts on a fresh Graphics. */
   const drawn = (draw: (g: Graphics) => void): { box: Box; steps: number } => {
     const g = new Graphics();
@@ -215,34 +401,34 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
     );
   };
 
-  for (const name of NAVY_DRESSES) {
+  const blocks = consoleBlocks(1920, 1080);
+
+  // The plate VI card's halo has always overhung its box by its own width, as
+  // the glow recipe draws it; the glass draws inside.
+  for (const name of GLASSES) {
     const kit = kitFor(name);
 
     it(`${name} draws every panel, band, key and chip inside its box`, () => {
-      // The Console's own sizes: a block, the strip, a command cell, a tab, a chip.
-      const block: Box = { x: 190, y: 902, w: 296, h: 168 };
+      const block: Box = { x: 190, y: blocks.y, w: 296, h: blocks.h };
       within(
-        drawn((g) => kit.panel(g, block, { headerH: 22, quiet: true, titleW: 78 })).box,
+        drawn((g) => kit.panel(g, block, { headerH: kit.headH, quiet: true, titleW: 78 })).box,
         block,
         'a console block'
       );
       within(
-        drawn((g) => kit.panel(g, block, { headerH: 22, quiet: true, titleW: 78, rule: 0xf2b233 }))
-          .box,
+        drawn((g) => kit.panel(g, block, { headerH: kit.headH, quiet: true, rule: 0xf2b233 })).box,
         block,
         'a block under a doctrine rule'
       );
       const strip: Box = { x: -1, y: 0, w: 1922, h: 52 };
       within(drawn((g) => kit.band(g, strip, 'bottom')).box, strip, 'the top strip');
-      const console_: Box = { x: -1, y: 872, w: 1922, h: 208 };
-      within(drawn((g) => kit.band(g, console_, 'top')).box, console_, 'the console');
       const cell: Box = { x: 740, y: 928, w: 86, h: 44 };
       for (const active of [false, true]) {
         for (const enabled of [false, true]) {
           within(drawn((g) => kit.key(g, cell, { active, enabled })).box, cell, 'a command cell');
         }
       }
-      const tab: Box = { x: 10, y: 874, w: 60, h: 20 };
+      const tab: Box = { x: 10, y: 840, w: 60, h: 44 };
       within(
         drawn((g) => kit.key(g, tab, { active: true, enabled: true, tab: true })).box,
         tab,
@@ -253,8 +439,7 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
     });
 
     it(`${name} keeps the SIG housing on the strip and marks both stops`, () => {
-      // §3's meter where `drawSigMeter` stands it: 240 by 12 at (12, 8), on a
-      // strip 52 px tall. The housing is the dress's; it may not leave the strip.
+      // §3's meter, 240 by 12 at (12, 8), on a strip 52 px tall.
       const bar: Box = { x: 12, y: 8, w: 240, h: 12 };
       const housing = (stops: readonly number[]) =>
         drawn((g) => {
@@ -267,15 +452,10 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
         marked.box.w >= bar.w && marked.box.h >= bar.h,
         'the housing surrounds the whole 0 to 100 bar, never a part of it'
       );
-      assert.ok(
-        marked.steps > housing([]).steps,
-        'the two stops are drawn on the housing, beyond what a housing with none draws'
-      );
+      assert.ok(marked.steps > housing([]).steps, 'the two stops are drawn on the housing');
     });
 
     it(`${name} frames each instrument within 7 px of it`, () => {
-      // Rule 1's second half: a housing, a bezel and a tube stand round their
-      // instrument, in the margin the Console already keeps there.
       const near = (drew: Box, instrument: Box, what: string): void =>
         within(
           drew,
@@ -303,6 +483,10 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
         "the ladder's tube"
       );
     });
+  }
+
+  for (const name of ['plate', ...GLASSES] as const) {
+    const kit = kitFor(name);
 
     it(`${name} inks a greyed key's label apart from a live one`, () => {
       const live = kit.keyInk({ active: false, enabled: true });
@@ -310,21 +494,7 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
       assert.notEqual(live, dead, 'a refusal reads before it is pressed (§7)');
     });
 
-    it(`lights ${name}'s armed key in what asks, and a toggled one in what does not`, () => {
-      // §12.5, "Two chrome inks": a key that waits on the next click (ENGAGE
-      // with a target to pick, a structure to place) is not a toggle.
-      const asks = HUD_DRESS[name].ink.asks;
-      const lit = (state: KeyState): Set<number> =>
-        inks((g) => kitFor(name).key(g, { x: 0, y: 0, w: 90, h: 44 }, state));
-      assert.ok(lit({ active: true, enabled: true, armed: true }).has(asks), 'armed asks');
-      assert.ok(!lit({ active: true, enabled: true }).has(asks), 'a toggle does not ask');
-      assert.ok(!lit({ active: false, enabled: true }).has(asks), 'nor does an idle key');
-    });
-  }
-
-  for (const name of ['plate', ...NAVY_DRESSES] as const) {
-    it(`holds rule 3 on ${name}'s key faces: 7:1 live, 4.5:1 greyed`, () => {
-      const kit = kitFor(name);
+    it(`holds rule 3 on ${name}'s key faces`, () => {
       const states: KeyState[] = [
         { active: false, enabled: true },
         { active: true, enabled: true },
@@ -333,14 +503,45 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
         // A fitted refit: bought, so lit and no longer for sale.
         { active: true, enabled: false },
       ];
+      const glass = HUD_DRESS[name].glass !== null;
       for (const state of states) {
         const got = contrast(kit.keyInk(state), kit.keyFace(state));
-        const least = state.enabled ? 7 : 4.5;
+        // On glass a lit or armed key's words are in tells or asks, which rule
+        // 3 holds at 3:1; the plate card's are its text.
+        const least = !state.enabled ? 4.5 : glass && state.active ? 3 : 7;
         assert.ok(
           got >= least,
           `${name} ${JSON.stringify(state)}: ${got.toFixed(2)}:1 is under ${least}:1`
         );
       }
+    });
+  }
+
+  for (const name of GLASSES) {
+    const kit = kitFor(name);
+
+    it(`lights ${name}'s armed key in what asks, and a toggled one in what does not`, () => {
+      const asks = HUD_DRESS[name].ink.asks;
+      const lit = (state: KeyState): Set<number> =>
+        inks((g) => kit.key(g, { x: 0, y: 0, w: 90, h: 44 }, state));
+      assert.ok(lit({ active: true, enabled: true, armed: true }).has(asks), 'armed asks');
+      assert.ok(!lit({ active: true, enabled: true }).has(asks), 'a toggle does not ask');
+      assert.ok(!lit({ active: false, enabled: true }).has(asks), 'nor does an idle key');
+    });
+
+    it(`keeps ${name}'s block words off its rim band`, () => {
+      // Rule 3: no text stands on the rim's bent band. A title is 13 px type.
+      const band = spec(name).band;
+      assert.ok(kit.inset >= band, 'content keeps the band clear');
+      assert.ok(kit.titleAt.x >= band && kit.titleAt.y >= band, 'the title stands on the field');
+      assert.ok(kit.headH >= kit.titleAt.y + 16, 'and its rule under it');
+    });
+
+    it(`fits ${name}'s three rows of command cells inside the field, at 44 px`, () => {
+      // §2: a block holds its rim band, its title and three rows of cells.
+      const gridY = kit.headH + 4;
+      const gridH = blocks.h - kit.inset - gridY;
+      assert.ok((gridH - 2 * 2) / 3 >= 44, `${name}: ${gridH} px for three rows`);
     });
   }
 
@@ -351,73 +552,5 @@ describe("a dress's drawing (docs/ui-ux.md §12.5, rules 1 and 4)", () => {
     // Fill, halo, bevel and eight corner ticks; a header adds its one rule.
     assert.equal(plain.steps, 11);
     assert.equal(headed.steps, 12);
-  });
-});
-
-describe('the three places a dress is written agree', () => {
-  const ROLES: ReadonlyArray<keyof DressInk> = [
-    'ground',
-    'well',
-    'frame',
-    'frameHi',
-    'frameLo',
-    'head',
-    'title',
-    'text',
-    'textDim',
-    'tells',
-    'asks',
-    'off',
-  ];
-  const COLUMNS: readonly HudDressName[] = ['plate', 'brass', 'reef', 'cic', 'atlas'];
-
-  it("docs/style-neon-noir.md's role table is hudDress.ts's", () => {
-    const doc = read('docs/style-neon-noir.md');
-    for (const role of ROLES) {
-      const row = new RegExp(`^\\| \`${role}\` \\|[^|]*\\|(.*)\\|$`, 'm').exec(doc);
-      assert.ok(row !== null, `the style guide has a row for ${role}`);
-      const cells = row[1]!.split('|').map((cell) => cell.trim().replace(/`/g, '').toLowerCase());
-      assert.deepEqual(
-        cells,
-        COLUMNS.map((name) => hex(HUD_DRESS[name].ink[role])),
-        `the ${role} row`
-      );
-    }
-  });
-
-  it('hudDressKit.ts draws no hex the style guide does not list (gate 4)', () => {
-    // docs/graphics-standards.md gate 4: a hex a dress draws that is not in the
-    // style guide's tables is unlisted. Black is the well of plate VI.
-    const doc = read('docs/style-neon-noir.md').toLowerCase();
-    const kit = read('packages/frontend/src/game/hudDressKit.ts');
-    const drawnHexes = new Set([...kit.matchAll(/0x([0-9a-f]{6})\b/g)].map((m) => m[1]!));
-    assert.ok(drawnHexes.size >= 16, 'the kit names its ramps as hex literals');
-    for (const value of drawnHexes) {
-      assert.ok(doc.includes(`#${value}`), `#${value} is drawn by a kit and listed nowhere`);
-    }
-  });
-
-  it("App.css's panel dress reads the same inks and faces", () => {
-    const css = read('packages/frontend/src/App.css');
-    for (const name of NAVY_DRESSES) {
-      const block = new RegExp(`\\[data-dress='${name}'\\] \\{([^}]*)\\}`).exec(css)?.[1];
-      assert.ok(block !== undefined, `App.css dresses ${name}`);
-      const value = (property: string): string =>
-        new RegExp(`${property}:\\s*([^;]+);`).exec(block)?.[1]?.replace(/\s+/g, ' ').trim() ?? '';
-      const dress = HUD_DRESS[name];
-      assert.equal(value('--dress-text'), hex(dress.ink.text));
-      assert.equal(value('--dress-text-dim'), hex(dress.ink.textDim));
-      assert.equal(value('--dress-title'), hex(dress.ink.title));
-      assert.equal(value('--dress-tells'), hex(dress.ink.tells));
-      assert.equal(value('--dress-font-display'), dress.fontDisplay);
-      assert.equal(value('--dress-font-data'), dress.fontData);
-      assert.equal(value('--dress-display-weight'), dress.displayWeight);
-      const ground = dress.ink.ground;
-      assert.equal(
-        value('--dress-ground'),
-        `rgba(${(ground >> 16) & 0xff}, ${(ground >> 8) & 0xff}, ${ground & 0xff}, ${dress.fillAlpha})`,
-        'the panel fill, at the dress\u2019s own opacity'
-      );
-    }
   });
 });

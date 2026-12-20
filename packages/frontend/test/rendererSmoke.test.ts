@@ -9446,9 +9446,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     try {
       // `boot` seats the Consortium and applies a snapshot: a match under way.
       world.frame(2);
-      assert.equal(DRESS.name, 'brass', 'the Consortium\u2019s dress, in its match');
+      assert.equal(DRESS.name, 'bronze', 'the Consortium\u2019s glass, in its match');
       const hud = world.chart as unknown as Dressed;
-      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.brass.fontDisplay);
+      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.bronze.fontDisplay);
 
       // A rematch is a lobby again: seated, and nothing heard yet.
       world.chart.resetForNewMatch();
@@ -9459,25 +9459,25 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
 
       world.chart.applySnapshot(cannedSnapshot(301));
       world.frame(2);
-      assert.equal(DRESS.name, 'atlas', 'the Knights\u2019 dress, once the room has spoken');
-      assert.equal(CHROME, HUD_DRESS.atlas.ink);
+      assert.equal(DRESS.name, 'cyanotype', 'the Knights\u2019 glass, once the room has spoken');
+      assert.equal(CHROME, HUD_DRESS.cyanotype.ink);
       // Every label built in the port's faces is moved, not only the new ones.
-      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.atlas.fontDisplay);
-      assert.equal(hud.sigLabel.style.fontFamily, HUD_DRESS.atlas.fontData);
+      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.cyanotype.fontDisplay);
+      assert.equal(hud.sigLabel.style.fontFamily, HUD_DRESS.cyanotype.fontData);
     } finally {
       world.teardown();
     }
   });
 
   it('lights ENGAGE in what asks while it waits on a target, and not before', async () => {
-    // §12.5, "Two chrome inks". A toggle tells; a key waiting on the next
-    // click asks. Read off the command bar's own draw, in the Directorate's
-    // dress, whose asks ink no other part of a key is drawn in.
+    // §12.5: a toggle tells; a key waiting on the next click asks. Read off
+    // the command bar's own draw, in the Directorate's glass, where no other
+    // part of a key is drawn in the asks ink.
     type Bar = { barGraphics: Graphics; pendingAttackMove: boolean; activeTab: string };
     const world = await selected(Faction.Directorate, {});
     try {
       const bar = world.chart as unknown as Bar;
-      const asks = HUD_DRESS.cic.ink.asks;
+      const asks = HUD_DRESS.slate.ink.asks;
       // ENGAGE stands on the squad card.
       bar.activeTab = 'squad';
       world.frame(2);
@@ -9498,10 +9498,10 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     const world = await selected(Faction.Bathyarch, {});
     try {
       assert.equal(rulesIn(world, accentOf(Faction.Bathyarch)).length, 2);
-      // The Consortium's dress engraves its other rules in the brass's shadow
-      // ink, which is no navy's accent (docs/ui-ux.md §12.5).
+      // The other blocks' rules are in the glass's rim colour, which is no
+      // navy's accent (docs/ui-ux.md §12.5).
       assert.ok(
-        rulesIn(world, HUD_DRESS.brass.ink.frameLo).length > 0,
+        rulesIn(world, HUD_DRESS.bronze.ink.frame).length > 0,
         "the other blocks keep their dress's own rule"
       );
     } finally {

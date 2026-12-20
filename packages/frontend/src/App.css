@@ -134,6 +134,46 @@
   touch-action: none;
 }
 
+/* The glass (docs/ui-ux.md §12.5): the canvas HUD's panes, laid between the
+   world's canvas and the HUD's so each pane's backdrop is the water. Built by
+   glassLayer.ts; a DOM panel carries its own pane as its first child. Nothing
+   here takes a pointer. */
+.glass-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.glass-pane {
+  position: absolute;
+  pointer-events: none;
+}
+
+.glass-pane > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glass-shadow {
+  overflow: visible;
+}
+
+/* The field's cap: the minimum of the water and a grey (hudDress.ts
+   `solveCap`), under the veil. A blend rather than a filter, so it holds in
+   a browser that cannot bend (rule 7). It is the field's sibling: inside a
+   backdrop-filtered node a blend sees nothing beneath it. */
+.glass-cap {
+  mix-blend-mode: darken;
+}
+
+.glass-rim {
+  overflow: visible;
+}
+
 .game-overlay {
   position: absolute;
   inset: 0;
@@ -154,7 +194,8 @@
 /* A travelled entry's wait for its room (GameCanvas): the frame the travel
    ended on stays in view, the HUD stays off until the first state brings it,
    and the wait is said at the foot. */
-.game-root-held .game-host {
+.game-root-held .game-host,
+.game-root-held .glass-host {
   visibility: hidden;
 }
 
@@ -1562,7 +1603,7 @@
   accent-color: var(--neon-magenta);
 }
 
-/* UI scale held to a short window (§11) reads `200% → 132%`, which the 3.5rem
+/* UI scale held to a short window (§11) reads `200% → 116%`, which the 3.5rem
    column would wrap; only that row widens, and only while it is held. */
 .menu-slider-row.held {
   grid-template-columns: 8.5rem 1fr 5.6rem;
@@ -1855,18 +1896,18 @@
   width: min(340px, calc(32vw / var(--ui-scale, 1) / var(--panel-type, 1)));
   /* One cap: the room that actually exists between the top strip and what
      stands over the console — 60 panel units of strip above, and below the
-     console's 208, the ribbon's depth readout 30 above it (taller than the
+     console's 246, the ribbon's depth readout 30 above it (taller than the
      hint's 20) and 4 of breath, all Pixi-drawn and all scaling with the HUD.
      The border sits outside the max-height and spends 2 of the breath.
      `--panel-cap-units` is that sum, set by GameCanvas from uiScale.ts;
-     302px is today's value. A panel allowed past it would cover the selected
+     340px is today's value. A panel allowed past it would cover the selected
      hull's depth (#1668), the line that says why a press did nothing, or the
      console, rather than the water. There was a second cap, a
      38vh share of the screen like the logs' 30% and 18%, and it is gone because
      §2 gives this panel no share: every objective has to be on screen at once
      (§10.5). At 1440x900 it held the body to 313 px while Sorrowgate's rows and
      withheld list wanted 471 from 13:40, so the list sat under the foot (#1593). */
-  max-height: calc(100vh / var(--ui-scale, 1) - var(--panel-cap-units, 302px));
+  max-height: calc(100vh / var(--ui-scale, 1) - var(--panel-cap-units, 340px));
   display: flex;
   flex-direction: column;
   border: 1px solid color-mix(in srgb, var(--neon-magenta) 45%, transparent);
@@ -3863,131 +3904,113 @@ button.objectives-row .objectives-text {
 /* --- Navy dress: the match's DOM panels ---------------------------------- */
 
 /*
- * docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy dress". The canvas HUD is
- * dressed by hudDressKit.ts; the three panels that float over the water are
- * DOM, and take the same dress from `data-dress` on .game-under. Every colour
- * below is a role ink from hudDress.ts or a ramp step from the kit, and
- * hudDress.test.ts holds the two tables together.
+ * docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy dress". In a match the
+ * console is one glass, tinted for the seat's navy. The canvas HUD's panes
+ * are laid by glassLayer.ts under its canvas; the three panels that float
+ * over the water are DOM, and each carries its own pane as its first child
+ * (GlassBacking.tsx). So a panel here gives up its ground, its border's ink
+ * and any effect that would cut its pane's backdrop off from the water: a
+ * clip-path, a filter or an opacity under 1 each make the panel the pane's
+ * backdrop root, and the glass would bend nothing but the panel.
  *
- * Only chrome tokens are re-pointed, and only inside the three panels: the
- * tier, threat and resource inks a row is coloured by are information and
- * stay the palette's. `--text-cyan` is the port's *tells* role, so it takes
- * the dress's tells ink (a status word, a focus ring, an underline), and a
- * title is inked by name.
+ * Only chrome tokens are re-pointed, and only inside the panels: the tier,
+ * threat and resource inks a row is coloured by are information and stay the
+ * palette's. The inks are the glass's own, one set for all four
+ * (hudDress.ts `GLASS_INK`), and hudDress.test.ts holds the two together.
  *
- * No rule here sets a box property. Each panel keeps the 1px border its own
- * rule gives it and is re-inked, with an inset outline for the frame's second
- * line: .objectives' height cap counts on a border that spends two pixels
- * (see its rule), an outline spends none, and test/support/cssBox.ts reads
- * these panels' boxes from the rules above this block.
+ * The one box property set here is the padding below, by the rim band, which
+ * a border-box panel takes out of what it holds. Each panel keeps the 1px
+ * border its own rule gives it, inked clear: .objectives' height cap counts on
+ * a border that spends two pixels (see its rule), and test/support/cssBox.ts
+ * reads these panels' boxes from the rules above this block.
  */
 [data-dress] .contact-log,
 [data-dress] .objectives,
 [data-dress] .mission-log {
-  --abyss-glass: var(--dress-ground);
-  --text-bright: var(--dress-text);
-  --text-dim: var(--dress-text-dim);
-  --text-cyan: var(--dress-tells);
+  --abyss-glass: transparent;
+  --text-bright: #eef4f7;
+  --text-dim: #b4c4cf;
+  --text-cyan: #40e0ff;
   --font-display: var(--dress-font-display);
   --font-data: var(--dress-font-data);
-  border-color: var(--dress-frame);
-  border-radius: var(--dress-radius);
-  outline: var(--dress-inset);
-  outline-offset: var(--dress-inset-offset);
-  clip-path: var(--dress-cut, none);
+  border-color: transparent;
+  /* Over the pane, which stands at -1 in the panel's own stacking context. */
+  z-index: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* No word stands on a pane's rim band (§12.5 rule 3): each panel is padded by
+   its band, the logs by their navy's full band and the orders, a short pane,
+   by three quarters of it (style-neon-noir.md "The pane"). The panels are
+   border-box, so the padding comes out of what they hold and not the water. */
+[data-dress] .contact-log,
+[data-dress] .mission-log {
+  padding: var(--dress-band);
+}
+
+/* The orders' rows are prose and its words are read: the body face. */
+[data-dress] .objectives {
+  padding: var(--dress-band-small);
+  font-family: var(--dress-font-body);
+}
+
+[data-dress] .glass-backing {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
 
 [data-dress] .contact-log-title,
 [data-dress] .objectives-title,
 [data-dress] .mission-log-title {
-  color: var(--dress-title);
+  color: #dce6ec;
   font-weight: var(--dress-display-weight);
-  letter-spacing: var(--dress-title-spacing);
-  background: var(--dress-head);
+  letter-spacing: 0.08em;
+  background: transparent;
   border-bottom-color: var(--dress-rule);
 }
 
-/* Consortium: brass round teal glass, the title on an oxblood enamel strip. */
-[data-dress='brass'] {
-  --dress-ground: rgba(14, 42, 46, 0.92);
-  --dress-text: #e9dec4;
-  --dress-text-dim: #a89e88;
-  --dress-title: #e9dec4;
-  --dress-tells: #a8d0e0;
-  --dress-font-display: 'Federo', 'Big Shoulders Display', 'Arial Narrow', sans-serif;
-  --dress-font-data: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
-  --dress-display-weight: 400;
-  --dress-title-spacing: 0.14em;
-  --dress-frame: #2a1f10;
-  --dress-radius: 2px;
-  --dress-inset: 2px solid #b08d57;
-  --dress-inset-offset: -3px;
-  --dress-head: linear-gradient(#8a2d33 0 1px, #6b1f24 1px);
-  --dress-rule: #b08d57;
+[data-dress] {
+  --dress-font-body: 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
 }
 
-/* Commune: a nacre shell, pearl-rimmed, with the violet sheen inside it. */
-[data-dress='reef'] {
-  --dress-ground: rgba(12, 20, 51, 0.84);
-  --dress-text: #d6e6f0;
-  --dress-text-dim: #8798b4;
-  --dress-title: #d6e6f0;
-  --dress-tells: #4ff0e0;
-  --dress-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --dress-font-data: 'DM Mono', ui-monospace, Consolas, monospace;
-  --dress-display-weight: 600;
-  --dress-title-spacing: 0.08em;
-  --dress-frame: rgba(232, 238, 245, 0.5);
-  --dress-radius: 14px;
-  --dress-inset: 1px solid rgba(155, 123, 255, 0.3);
-  --dress-inset-offset: -4px;
-  --dress-head: transparent;
-  --dress-rule: rgba(232, 238, 245, 0.2);
-}
-
-/* Directorate: chamfered gunmetal, an engraved title plate. */
-[data-dress='cic'] {
-  --dress-ground: rgba(27, 34, 43, 0.95);
-  --dress-text: #d6e6f0;
-  --dress-text-dim: #8e9fad;
-  --dress-title: #d6e6f0;
-  --dress-tells: #35e0ff;
-  --dress-font-display:
-    'Big Shoulders Stencil Display', 'Big Shoulders Display', 'Arial Narrow', sans-serif;
-  --dress-font-data: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+/* Consortium: smoked bronze. */
+[data-dress='bronze'] {
+  --dress-band: 12px;
+  --dress-band-small: 9px;
+  --dress-font-display: 'Oxanium', 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --dress-font-data: 'Share Tech Mono', ui-monospace, Consolas, monospace;
   --dress-display-weight: 700;
-  --dress-title-spacing: 0.16em;
-  --dress-frame: #3a4552;
-  --dress-radius: 0;
-  --dress-inset: 1px solid rgba(201, 211, 220, 0.22);
-  --dress-inset-offset: -2px;
-  --dress-cut: polygon(
-    0 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% 100%,
-    10px 100%,
-    0 calc(100% - 10px)
-  );
-  --dress-head: #2a333e;
-  --dress-rule: #0a0e12;
+  --dress-rule: rgba(255, 228, 190, 0.35);
 }
 
-/* Knights: a pinned cyanotype sheet, ruled twice in the paper's own ink. */
-[data-dress='atlas'] {
-  --dress-ground: rgba(16, 40, 67, 0.97);
-  --dress-text: #d6e6f0;
-  --dress-text-dim: #a8c2dc;
-  --dress-title: #d6e6f0;
-  --dress-tells: #7fb8d8;
-  --dress-font-display: 'IM Fell English SC', Georgia, 'Times New Roman', serif;
-  --dress-font-data: 'Courier Prime', 'Courier New', ui-monospace, Consolas, monospace;
+/* Commune: sea glass. */
+[data-dress='seaglass'] {
+  --dress-band: 13px;
+  --dress-band-small: 10px;
+  --dress-font-display: 'Audiowide', 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --dress-font-data: 'Space Mono', ui-monospace, Consolas, monospace;
   --dress-display-weight: 400;
-  --dress-title-spacing: 0.1em;
-  --dress-frame: rgba(214, 230, 240, 0.62);
-  --dress-radius: 0;
-  --dress-inset: 1px solid rgba(214, 230, 240, 0.26);
-  --dress-inset-offset: -4px;
-  --dress-head: transparent;
-  --dress-rule: rgba(214, 230, 240, 0.5);
+  --dress-rule: rgba(214, 255, 236, 0.35);
+}
+
+/* Directorate: slate water glass. */
+[data-dress='slate'] {
+  --dress-band: 11px;
+  --dress-band-small: 8px;
+  --dress-font-display: 'Saira Stencil One', 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --dress-font-data: 'Kode Mono', ui-monospace, Consolas, monospace;
+  --dress-display-weight: 400;
+  --dress-rule: rgba(226, 228, 255, 0.35);
+}
+
+/* Knights: cyanotype. */
+[data-dress='cyanotype'] {
+  --dress-band: 10px;
+  --dress-band-small: 8px;
+  --dress-font-display: 'Bruno Ace SC', 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --dress-font-data: 'Geist Mono', ui-monospace, Consolas, monospace;
+  --dress-display-weight: 400;
+  --dress-rule: rgba(232, 240, 255, 0.35);
 }

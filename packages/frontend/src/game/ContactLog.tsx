@@ -19,6 +19,7 @@ import { ResolutionTier } from '@echoes/shared';
 import { stamp } from './clock.ts';
 import type { ContactLogEntry } from './EchoRenderer.ts';
 import { PanelFoldButton, foldedOut, usePanelFold } from './panelFold.tsx';
+import { GlassBacking } from './GlassBacking.tsx';
 
 /**
  * What the player holds, in the words the rest of the screen already uses
@@ -126,6 +127,7 @@ export function ContactLog({ entries, onFocus }: ContactLogProps) {
 
   return (
     <section className={folded ? 'contact-log folded' : 'contact-log'} aria-label="Contact log">
+      <GlassBacking log />
       <header className="contact-log-title">
         <PanelFoldButton
           title="CONTACT LOG"

@@ -15,66 +15,108 @@
 }
 
 /*
- * The navy dresses' faces — docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy
- * dress". A display and a data face per navy, each one weight, vendored like
- * the face above. A browser fetches a file only when a dress that names it is
- * worn, so a seat pays for its own navy's two and no other's.
+ * The glass's faces — docs/ui-ux.md §12.5, docs/style-neon-noir.md "Type". A
+ * display and a data face per navy, and Saira, the body face all four share,
+ * vendored like the face above. A browser fetches a file only when a dress
+ * that names it is worn, so a seat pays for its own navy's faces and no other's.
  */
 @font-face {
-  font-family: 'Federo';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./assets/fonts/federo-latin-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('./assets/fonts/ibm-plex-mono-latin-500.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('./assets/fonts/fraunces-latin-600.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'DM Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('./assets/fonts/dm-mono-latin-500.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Big Shoulders Stencil Display';
+  font-family: 'Oxanium';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('./assets/fonts/big-shoulders-stencil-display-latin-700.woff2') format('woff2');
+  src: url('./assets/fonts/oxanium-latin-700.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'JetBrains Mono';
+  font-family: 'Share Tech Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/share-tech-mono-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Audiowide';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/audiowide-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/space-mono-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/space-mono-latin-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Saira Stencil One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/saira-stencil-one-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Kode Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/kode-mono-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Kode Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/kode-mono-latin-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Bruno Ace SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/bruno-ace-sc-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/geist-mono-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/geist-mono-latin-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Saira';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/saira-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Saira';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('./assets/fonts/jetbrains-mono-latin-500.woff2') format('woff2');
+  src: url('./assets/fonts/saira-latin-500.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'IM Fell English SC';
+  font-family: 'Saira';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 600;
   font-display: swap;
-  src: url('./assets/fonts/im-fell-english-sc-latin-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Courier Prime';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./assets/fonts/courier-prime-latin-400.woff2') format('woff2');
+  src: url('./assets/fonts/saira-latin-600.woff2') format('woff2');
 }
 
 :root {

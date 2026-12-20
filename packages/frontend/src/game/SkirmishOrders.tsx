@@ -22,6 +22,7 @@
  */
 
 import type { OwnUnit } from '@echoes/shared';
+import { GlassBacking } from './GlassBacking.tsx';
 
 /**
  * What the harvester row says, when it says anything.
@@ -95,6 +96,7 @@ export function SkirmishOrders({ seated, harvest = null }: SkirmishOrdersProps) 
   const alone = seated < 2;
   return (
     <section className="objectives" aria-label="Orders">
+      <GlassBacking small noDrop />
       <header className="objectives-title">
         <span>ORDERS</span>
       </header>

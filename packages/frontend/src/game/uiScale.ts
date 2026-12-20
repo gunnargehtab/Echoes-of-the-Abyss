@@ -40,13 +40,15 @@ export const panelType = (uiScale: number) => (uiScale <= 1 ? 1 : Math.sqrt(uiSc
  * what the blocks hold: nothing sits behind a tab, so production stops being
  * something a commander has to go and look for.
  *
- * 208 is a *pixel* height rather than a fraction, like the bar it replaces, so
- * a short window gives up proportionally more of itself — 19% of a 1080p frame
- * and 23% of a 900px one. That is inherent to a console whose rows have a
+ * 246 is a *pixel* height rather than a fraction, like the bar it replaces, so
+ * a short window gives up proportionally more of itself — 23% of a 1080p frame
+ * and 27% of a 900px one. That is inherent to a console whose rows have a
  * minimum size (§11's 44 px target floor is what sets it), and `uiScale` is the
- * knob for wanting it bigger rather than the window height.
+ * knob for wanting it bigger rather than the window height. It was 208 until
+ * the glass (§2, #2182): a block holds its rim band, its title and three rows
+ * of 44 px cells, none of them on the band, and the tabs over it are 44 px.
  */
-export const CONSOLE_HEIGHT = 208;
+export const CONSOLE_HEIGHT = 246;
 
 /** Top resource strip. */
 export const TOP_BAR_HEIGHT = 52;
@@ -108,7 +110,7 @@ export const RIBBON_BOTTOM_PAD = 16;
 export const RIBBON_READOUT_RISE = 14;
 
 /**
- * The chrome above and below the water, in HUD units: 292 today. The held
+ * The chrome above and below the water, in HUD units: 330 today. The held
  * scale reads it, so the strip, console, hint line and breath take at most
  * §11's share of the window.
  */
@@ -116,7 +118,7 @@ export const CHROME_UNITS =
   TOP_BAR_HEIGHT + PANEL_GAP + CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
 
 /**
- * The height the orders panel's cap takes off the screen, in HUD units: 302
+ * The height the orders panel's cap takes off the screen, in HUD units: 340
  * today. GameCanvas hands it to CSS as `--panel-cap-units`, which
  * `.objectives`' max-height takes.
  *
@@ -145,7 +147,7 @@ const CHROME_SHARE_MAX = 0.5;
  * The strip and the console grow with the scale while the window does not, so
  * at 200% on a 1366x768 screen they left 92 units of water between them, and
  * no legible type fits the orders panel in that. Held so the chrome takes at
- * most half the height, the scale reaches 200% only in a window 1,168 px tall.
+ * most half the height, the scale reaches 200% only in a window 1,320 px tall.
  * The setting itself is kept, so a taller window draws what was asked for.
  * Never below the setting's own minimum, which the renderer clamps to anyway.
  *

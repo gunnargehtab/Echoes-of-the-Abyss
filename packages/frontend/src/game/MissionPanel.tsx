@@ -32,6 +32,7 @@ import {
   type MissionView,
   type ObjectiveView,
 } from '@echoes/shared';
+import { GlassBacking } from './GlassBacking.tsx';
 
 /**
  * A SIG figure in §3's form — three digits, zero-padded, "so the digit count
@@ -193,6 +194,7 @@ export function MissionPanel({
 
   return (
     <section ref={panelRef} className="objectives" aria-label="Objectives">
+      <GlassBacking small noDrop />
       <header className="objectives-title">
         <span>ORDERS</span>
         {/* Two different numbers can stand here, and which one depends on

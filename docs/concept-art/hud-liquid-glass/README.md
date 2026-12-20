@@ -248,8 +248,12 @@ set this round's.
 
 ## What the docs took
 
-The seats are §2's own, so §2's layout did not change. On 20 December 2026 the owner took
-these frames as drawn, and the documents were amended from them (#2182):
+The seats are §2's own. On 20 December 2026 the owner took these frames as drawn, and the
+documents were amended from them (#2182):
+
+- **§2's console** is 246 px: 44 px tab capsules over 188 px blocks, where the client's was
+  208 px with 24 px tabs. A block holds its rim band, its title and three rows of 44 px
+  cells, none of them on the band, which 172 px cannot.
 
 - **§2's orders panel** is 288 px wide, where the contact log and the mission log stay 340.
   At 340 its foot reached about 5,000 px into the centre box, since §2 makes it as tall as
@@ -261,7 +265,8 @@ these frames as drawn, and the documents were amended from them (#2182):
   `disabled — silent running`, which needs 149 px at 12 px on a key 111 px wide. The grey
   already says disabled, and a press puts the whole sentence in the hint bar. `disabled —
   silent`, which cuts the mode's name, and no reason on the key, as the client does today,
-  were the other two ways.
+  were the other two ways. A mission's lock reads `withheld` on its key, the word §10.5's
+  list uses, and its own authored reason in the hint bar.
 - **§10.5's status word** stands on a line of its own over the reading, with a countdown
   beside it, where §10.5 set the word in a 3.2rem column beside the reading and the
   countdown under it.
@@ -270,8 +275,10 @@ these frames as drawn, and the documents were amended from them (#2182):
   [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" give up the material
   dresses' opacities, 84 to 97 %, for a lens over a field veiled at 18 %. §12.5 adds a cap
   on the field that these frames do not draw. It holds the floors over a lamp's core behind
-  a pane, and over this water it moves under 0.1 % of the console's pixels by more than 12
-  levels.
+  a pane, below the rim's sheen, and over this water it moves under 0.1 % of the console's
+  pixels by more than 12 levels. Where the sheen ends is the owner's call on Look Calls.
+- **Not amended: §5's scope.** The frames draw a round bearing scope; §5's is the square of
+  the whole map, and which the glass holds is the owner's call on Look Calls.
 - **The faces**: [style-neon-noir.md](../../style-neon-noir.md) "Type" and "Navy dress",
   §12.5's table and [art-direction.md](../../art-direction.md) "Fonts" take the four
   pairings above, the Hadron serif dropped, and Saira for labels, keys and prose.

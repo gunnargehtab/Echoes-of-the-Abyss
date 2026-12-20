@@ -1,66 +1,115 @@
 /**
  * Navy dress — docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy dress".
  *
- * What a navy's console is made of: its material inks, its two type faces and
- * how opaque its panels are. Nothing here is information. The SIG bands, the
- * threat red, the friendly teal, the tier and resource inks stay `palette.ts`'s
- * and follow the colour-vision palette; a dress owns only the chrome those
- * are drawn on, which is why none of these tokens is re-derived per palette.
+ * A match's console is one glass, tinted for the navy the player commands
+ * (#2182): this file holds the glass's tokens, its five inks and each navy's
+ * two faces. Nothing here is information. The SIG bands, the threat red, the
+ * friendly teal, the tier and resource inks stay `palette.ts`'s and follow the
+ * colour-vision palette; a dress owns only the glass those are read on, which
+ * is why none of these tokens is re-derived per palette.
  *
- * Pure data, so the DOM panels (App.css, through `data-dress`) and the canvas
- * HUD (`hudDressKit.ts`) read one table. The drawing lives in the kit, since
- * that half needs Pixi and this half is what `hudDress.test.ts` measures.
+ * Pure data and arithmetic, so the glass layer (`glassLayer.ts`), the canvas
+ * HUD (`hudDressKit.ts`) and the DOM panels (App.css, through `data-dress`)
+ * read one table, and `hudDress.test.ts` can measure it without a browser.
  */
 
 import { Faction } from '@echoes/shared';
+import { PALETTES } from './palette.ts';
 
-/** The four dresses, and the plate VI card the port and an unseated match wear. */
-export type HudDressName = 'plate' | 'brass' | 'reef' | 'cic' | 'atlas';
+/** The four glasses, and the plate VI card the port and an unseated match wear. */
+export type HudDressName = 'plate' | 'bronze' | 'seaglass' | 'slate' | 'cyanotype';
 
 /**
  * A dress's role inks. Every dress fills every role, so a draw site names the
  * role and never the material.
  */
 export interface DressInk {
-  /** A panel's body, before its alpha. */
+  /** A panel's body, before its alpha. On glass, the field's veil. */
   ground: number;
-  /** Inset wells: a key's face, a meter's groove, the band behind the blocks. */
+  /** Inset wells: a key's face, a meter's groove. */
   well: number;
-  /** The frame's own material. */
+  /** The frame's own colour: the glass's rim. */
   frame: number;
   /** The frame where light catches it. */
   frameHi: number;
   /** The frame in shadow, and anything engraved into it. */
   frameLo: number;
-  /** A header's ground: the enamel, the title plate, the slip. */
+  /** A header's ground. */
   head: number;
   /** Title type, on `head`. */
   title: number;
   /** Body type and values. */
   text: number;
-  /** Labels and captions. */
+  /** A tag's words: the selection card's pressure rating. */
+  chip: number;
+  /** Labels and captions: the style guide's `label`. */
   textDim: number;
-  /** Passive readouts: the role `neon-cyan` plays on the port's chrome. */
+  /** Passive readouts and a toggle that is on. */
   tells: number;
-  /** Anything interactive and armed: the role `neon-magenta` plays there. */
+  /** Anything interactive and armed. */
   asks: number;
-  /** A greyed control's material. */
+  /** A greyed control's words. */
   off: number;
+}
+
+/** Four corners, clockwise from the top left, as the style guide lists them. */
+export type Corners = readonly [number, number, number, number];
+
+/**
+ * One navy's glass: docs/style-neon-noir.md, "The pane", its table and its
+ * ornament. Lengths are px at a UI scale of 100 %.
+ */
+export interface GlassSpec {
+  /** The stain. */
+  tint: number;
+  tintAlpha: number;
+  /** The rim's colour, and the ornament's where it has one. */
+  rim: number;
+  /** Corner radii; a chamfered corner takes its radius from `chamfer`. */
+  radius: Corners;
+  /** A 45° cut at a corner, or 0 for none. */
+  chamfer: Corners;
+  /** The rim band: the clear edge the water bends across. */
+  band: number;
+  /** The displacement's scale: an offset of half this at full swing. */
+  bend: number;
+  /** How much the pane magnifies the water about its centre. */
+  mag: number;
+  /** The field's blur, px. */
+  frost: number;
+  /** The veil's alpha over the field. */
+  veil: number;
+  /** Two bolts (Consortium) or two pins (Knights) at a pane's top corners. */
+  studs: 'bolts' | 'pins' | null;
+  /** The Directorate's titanium edge along each pane's top. */
+  titanium: boolean;
+  /** The Knights' ruled staff at a tall pane's foot. */
+  staff: boolean;
+  /** The rule line under a title is doubled (Knights). */
+  doubleRule: boolean;
 }
 
 export interface HudDress {
   name: HudDressName;
-  /** The direction's name in docs/concept-art/hud-materials/. */
+  /** The glass's name in docs/concept-art/hud-liquid-glass/. */
   label: string;
   ink: DressInk;
-  /** Panel opacity: glass is seen through, paper is not. */
+  /** The glass, or null for the plate VI card, which is opaque. */
+  glass: GlassSpec | null;
+  /** The field's cap, 0 to 1 per sRGB channel: see `solveCap`. */
+  cap: number;
+  /** The contact log's, on its deeper veil. */
+  logCap: number;
+  /** Panel opacity on the plate VI card; 0 on glass, whose field is the glass layer's. */
   fillAlpha: number;
-  /** A block inside the console, which sits on the console's own band. */
+  /** A block inside the console. */
   quietFillAlpha: number;
   /** Title face, with the fallback stack an unloaded file falls to. */
   fontDisplay: string;
   /** The tabular data face: every digit the same width (§3). */
   fontData: string;
+  /** Labels, a key's words and prose. */
+  fontBody: string;
   /** The weight the display file was vendored at. */
   displayWeight: '400' | '600' | '700';
   /** What `document.fonts.load` asks for, since a canvas label demands no face. */
@@ -68,6 +117,209 @@ export interface HudDress {
 }
 
 const MONO_FALLBACK = 'ui-monospace, Consolas, monospace';
+const BODY = "'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif";
+
+/**
+ * The glass's own seven inks, one set for all four navies (style-neon-noir.md,
+ * "Inks").
+ */
+export const GLASS_INK = {
+  text: 0xeef4f7,
+  title: 0xdce6ec,
+  chip: 0xf7fafc,
+  label: 0xb4c4cf,
+  off: 0x9aa8b2,
+  tells: 0x40e0ff,
+  asks: 0xff4fd8,
+} as const;
+
+/** The field's veil, under the tint: `rgba(4, 9, 14, veil)`. */
+export const VEIL_INK = 0x04090e;
+
+/**
+ * The tint's vertical gradient over the field, as multiples of its alpha:
+ * strongest at the top, thinnest at six tenths, then back to the tint.
+ */
+export const TINT_STOPS = [1.25, 0.7, 1] as const;
+
+/**
+ * What a key's face lays over the field, white or an ink at this alpha. Flat,
+ * since the canvas HUD draws no gradient (`hudDressKit.ts`). The cap is solved
+ * against these, so a key's words hold their floor over the brightest water.
+ */
+export const KEY_FACE = {
+  /** A live key: a breath of white. */
+  live: 0.06,
+  /** A greyed key: less. */
+  off: 0.02,
+  /** A toggle that is on, in tells. */
+  lit: 0.11,
+  /** An armed key, in asks. */
+  armed: 0.07,
+} as const;
+
+/** A tag, such as the selection card's `PR2`: a dark well its words stand on. */
+export const TAG_WELL = { color: 0x000000, alpha: 0.2 } as const;
+
+/** The SIG tube and the ladder's: dark glass, `rgba(2, 6, 10, 0.55)`. */
+export const TUBE = { color: 0x02060a, alpha: 0.55 } as const;
+
+/** The contact log's field (style-neon-noir.md "The pane"): a deeper veil, a thinner tint. */
+export const LOG_FIELD = { veil: 0.26, tintScale: 0.6 } as const;
+
+/** `over` laid on `under` at `alpha`, as one flat colour. */
+export function laid(under: number, over: number, alpha: number): number {
+  const channel = (shift: number): number =>
+    Math.round(((under >> shift) & 0xff) * (1 - alpha) + ((over >> shift) & 0xff) * alpha);
+  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}
+
+/** `water` with each channel held at or under `cap` (0 to 1): the field's darken layer. */
+export function capped(water: number, cap: number): number {
+  const top = Math.round(cap * 255);
+  const channel = (shift: number): number => Math.min((water >> shift) & 0xff, top);
+  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}
+
+/**
+ * What a pane's field shows over `water` (already frosted and dimmed): held
+ * under the cap, veiled, then tinted at the gradient stop `stop`.
+ */
+export function fieldOver(
+  spec: GlassSpec,
+  cap: number,
+  water: number,
+  stop: number,
+  field: { veil: number; tintScale: number } = { veil: spec.veil, tintScale: 1 }
+): number {
+  const veiled = laid(capped(water, cap), VEIL_INK, field.veil);
+  return laid(veiled, spec.tint, spec.tintAlpha * field.tintScale * stop);
+}
+
+/**
+ * The floors §12.5 rule 3 sets, as the ground each ink is read on: every
+ * pair the glass puts on its field. A key's words are read on the key's face.
+ */
+export function floorsOn(ground: number): Array<[string, number, number, number]> {
+  const face = (over: number, alpha: number) => laid(ground, over, alpha);
+  return [
+    ['text', GLASS_INK.text, ground, 7],
+    ['a title', GLASS_INK.title, ground, 7],
+    ['label', GLASS_INK.label, ground, 4.5],
+    ['tells', GLASS_INK.tells, ground, 3],
+    ['asks', GLASS_INK.asks, ground, 3],
+    ['a live key', GLASS_INK.text, face(0xffffff, KEY_FACE.live), 7],
+    ["a live key's line", GLASS_INK.label, face(0xffffff, KEY_FACE.live), 4.5],
+    ['a greyed key', GLASS_INK.off, face(0xffffff, KEY_FACE.off), 4.5],
+    ['a toggled key', GLASS_INK.tells, face(GLASS_INK.tells, KEY_FACE.lit), 3],
+    ['an armed key', GLASS_INK.asks, face(GLASS_INK.asks, KEY_FACE.armed), 3],
+    ["a tag's words", GLASS_INK.chip, face(TAG_WELL.color, TAG_WELL.alpha), 7],
+  ];
+}
+
+/** The plate VI card's panel ground, which the information floor is measured against. */
+const PLATE_GROUND = 0x0d1c28;
+
+/**
+ * Every information ink the glass may carry, in every colour-vision palette:
+ * the SIG bands, threat, friendly, the tiers and the resources. A dress owns
+ * none of them (§12.5); the field still has to leave each one legible.
+ */
+export function informationInks(): number[] {
+  const inks = new Set<number>();
+  for (const p of Object.values(PALETTES)) {
+    for (const c of [p.ui.friendly, p.ui.sigLow, p.ui.sigMid, p.ui.sigHigh, p.ui.threat])
+      inks.add(c);
+    for (const t of Object.values(p.tier)) inks.add(t.color);
+    for (const c of Object.values(p.resource)) inks.add(c);
+  }
+  return [...inks];
+}
+
+/**
+ * Rule 3's floor for an information ink: 3:1, or four fifths of the contrast
+ * the plate VI card gives it where that card gives it less than 3.75:1. A
+ * colour-vision palette's darkest band ink cannot reach 3:1 on any glass, and
+ * the card it was chosen on is the floor it never sank under.
+ */
+export function informationFloor(ink: number): number {
+  return Math.min(3, 0.8 * contrast(ink, PLATE_GROUND));
+}
+
+/**
+ * The field's cap: the brightest grey the field may show the water as and
+ * still hold every floor of rule 3 on the field as it is finally seen, its
+ * veil and its tint's gradient included: the glass's inks and a key's words
+ * (`floorsOn`), and every information ink (`informationFloor`).
+ *
+ * Derived rather than chosen, as `BASE_THRESHOLD` is: rule 3 asks the floors
+ * to hold over the brightest water the game draws, a lamp's core included,
+ * and a grey water at this level is the worst the field can then show.
+ */
+export function solveCap(spec: GlassSpec, log = false): number {
+  const field = log ? LOG_FIELD : { veil: spec.veil, tintScale: 1 };
+  const info = informationInks();
+  const holds = (level: number): boolean => {
+    const grey = level * 0x010101;
+    return TINT_STOPS.every((stop) => {
+      const ground = fieldOver(spec, 1, grey, stop, field);
+      return (
+        floorsOn(ground).every(([, ink, on, floor]) => contrast(ink, on) >= floor) &&
+        info.every((ink) => contrast(ink, ground) >= informationFloor(ink))
+      );
+    });
+  };
+  let level = 0;
+  while (level < 255 && holds(level + 1)) level++;
+  return level / 255;
+}
+
+/** The ink set every glass shares, with its rim for the frame roles. */
+function glassInk(rim: number): DressInk {
+  return {
+    ground: VEIL_INK,
+    well: 0x000000,
+    frame: rim,
+    frameHi: rim,
+    frameLo: 0x000000,
+    head: VEIL_INK,
+    title: GLASS_INK.title,
+    text: GLASS_INK.text,
+    chip: GLASS_INK.chip,
+    textDim: GLASS_INK.label,
+    tells: GLASS_INK.tells,
+    asks: GLASS_INK.asks,
+    off: GLASS_INK.off,
+  };
+}
+
+function glassDress(
+  name: Exclude<HudDressName, 'plate'>,
+  label: string,
+  glass: GlassSpec,
+  faces: { display: string; displayWeight: '400' | '700'; data: string; dataWeights: string[] }
+): HudDress {
+  return {
+    name,
+    label,
+    ink: glassInk(glass.rim),
+    glass,
+    cap: solveCap(glass),
+    logCap: solveCap(glass, true),
+    fillAlpha: 0,
+    quietFillAlpha: 0,
+    fontDisplay: `'${faces.display}', ${BODY}`,
+    fontData: `'${faces.data}', ${MONO_FALLBACK}`,
+    fontBody: BODY,
+    displayWeight: faces.displayWeight,
+    fontFaces: [
+      `${faces.displayWeight} 16px "${faces.display}"`,
+      ...faces.dataWeights.map((w) => `${w} 12px "${faces.data}"`),
+      '400 12px "Saira"',
+      '600 12px "Saira"',
+    ],
+  };
+}
 
 /**
  * The port's chrome, and a match's before its seat is assigned: the plate VI
@@ -85,142 +337,137 @@ const PLATE: HudDress = {
     head: 0x0d1c28,
     title: 0x35e0ff,
     text: 0xd6e6f0,
+    chip: 0x6f8a9c,
     textDim: 0x6f8a9c,
     tells: 0x35e0ff,
     asks: 0xff3da6,
     off: 0x6f8a9c,
   },
+  glass: null,
+  cap: 1,
+  logCap: 1,
   fillAlpha: 0.86,
   quietFillAlpha: 0.8,
   fontDisplay: "'Big Shoulders Display', 'Arial Narrow', 'Helvetica Neue', Impact, sans-serif",
   fontData: MONO_FALLBACK,
+  fontBody: MONO_FALLBACK,
   displayWeight: '600',
   fontFaces: ['700 32px "Big Shoulders Display"'],
 };
 
-/** Consortium: a riveted bathysphere's instrument panel. */
-const BRASS: HudDress = {
-  name: 'brass',
-  label: 'Brass Bathysphere',
-  ink: {
-    ground: 0x0e2a2e,
-    well: 0x141819,
-    frame: 0xb08d57,
-    frameHi: 0xe8c98a,
-    frameLo: 0x2a1f10,
-    head: 0x6b1f24,
-    title: 0xe9dec4,
-    text: 0xe9dec4,
-    textDim: 0xa89e88,
-    tells: 0xa8d0e0,
-    asks: 0xe0609a,
-    off: 0x8a857a,
-  },
-  fillAlpha: 0.92,
-  quietFillAlpha: 0.9,
-  fontDisplay: "'Federo', 'Big Shoulders Display', 'Arial Narrow', sans-serif",
-  fontData: `'IBM Plex Mono', ${MONO_FALLBACK}`,
-  displayWeight: '400',
-  fontFaces: ['400 16px "Federo"', '500 12px "IBM Plex Mono"'],
-};
+const NO_CHAMFER: Corners = [0, 0, 0, 0];
 
-/** Commune: nacre shells grown on the screen's edge. */
-const REEF: HudDress = {
-  name: 'reef',
-  label: 'Living Reef',
-  ink: {
-    ground: 0x0c1433,
-    well: 0x070b1f,
-    frame: 0xe8eef5,
-    frameHi: 0x9b7bff,
-    frameLo: 0xf4a9d6,
-    head: 0x0c1433,
-    title: 0xd6e6f0,
-    text: 0xd6e6f0,
-    textDim: 0x8798b4,
-    tells: 0x4ff0e0,
-    asks: 0xff6fc0,
-    off: 0x7e8aa4,
+/** Consortium: smoked bronze, a bolt in each top corner. */
+const BRONZE = glassDress(
+  'bronze',
+  'Smoked bronze',
+  {
+    tint: 0x967042,
+    tintAlpha: 0.16,
+    rim: 0xffe4be,
+    radius: [12, 12, 12, 12],
+    chamfer: NO_CHAMFER,
+    band: 12,
+    bend: 210,
+    mag: 1.16,
+    frost: 1.2,
+    veil: 0.18,
+    studs: 'bolts',
+    titanium: false,
+    staff: false,
+    doubleRule: false,
   },
-  fillAlpha: 0.84,
-  quietFillAlpha: 0.82,
-  fontDisplay: "'Fraunces', Georgia, 'Times New Roman', serif",
-  fontData: `'DM Mono', ${MONO_FALLBACK}`,
-  displayWeight: '600',
-  fontFaces: ['600 16px "Fraunces"', '500 12px "DM Mono"'],
-};
+  { display: 'Oxanium', displayWeight: '700', data: 'Share Tech Mono', dataWeights: ['400'] }
+);
 
-/** Directorate: a deep-strike fleet's combat information centre. */
-const CIC: HudDress = {
-  name: 'cic',
-  label: 'Abyssal CIC',
-  ink: {
-    ground: 0x1b222b,
-    well: 0x0b1b20,
-    frame: 0x8a96a3,
-    frameHi: 0xc9d3dc,
-    frameLo: 0x0a0e12,
-    head: 0x2a333e,
-    title: 0xd6e6f0,
-    text: 0xd6e6f0,
-    textDim: 0x8e9fad,
-    tells: 0x35e0ff,
-    asks: 0xff3da6,
-    off: 0x3a4552,
+/** Commune: sea glass, the most liquid, lobed at the bottom right. */
+const SEAGLASS = glassDress(
+  'seaglass',
+  'Sea glass',
+  {
+    tint: 0x409e80,
+    tintAlpha: 0.15,
+    rim: 0xd6ffec,
+    radius: [24, 24, 40, 24],
+    chamfer: NO_CHAMFER,
+    band: 13,
+    bend: 300,
+    mag: 1.22,
+    frost: 1.5,
+    veil: 0.18,
+    studs: null,
+    titanium: false,
+    staff: false,
+    doubleRule: false,
   },
-  fillAlpha: 0.95,
-  quietFillAlpha: 0.94,
-  fontDisplay:
-    "'Big Shoulders Stencil Display', 'Big Shoulders Display', 'Arial Narrow', sans-serif",
-  fontData: `'JetBrains Mono', ${MONO_FALLBACK}`,
-  displayWeight: '700',
-  fontFaces: ['700 16px "Big Shoulders Stencil Display"', '500 12px "JetBrains Mono"'],
-};
+  { display: 'Audiowide', displayWeight: '400', data: 'Space Mono', dataWeights: ['400', '700'] }
+);
 
-/** Knights: a surveyor's cyanotype sheets, pinned round the chart. */
-const ATLAS: HudDress = {
-  name: 'atlas',
-  label: 'Cyanotype Atlas',
-  ink: {
-    ground: 0x102843,
-    well: 0x0c1f36,
-    frame: 0xd6e6f0,
-    frameHi: 0xc9a45c,
-    frameLo: 0x163f6e,
-    head: 0x102843,
-    title: 0xd6e6f0,
-    text: 0xd6e6f0,
-    textDim: 0xa8c2dc,
-    tells: 0x7fb8d8,
-    asks: 0xe04bb0,
-    off: 0x5e7fa6,
+/** Directorate: slate water glass, chamfered, one titanium edge. */
+const SLATE = glassDress(
+  'slate',
+  'Slate water glass',
+  {
+    tint: 0x606284,
+    tintAlpha: 0.17,
+    rim: 0xe2e4ff,
+    radius: [5, 5, 5, 5],
+    chamfer: [14, 0, 14, 0],
+    band: 11,
+    bend: 180,
+    mag: 1.14,
+    frost: 1,
+    veil: 0.18,
+    studs: null,
+    titanium: true,
+    staff: false,
+    doubleRule: false,
   },
-  fillAlpha: 0.97,
-  quietFillAlpha: 0.97,
-  fontDisplay: "'IM Fell English SC', Georgia, 'Times New Roman', serif",
-  fontData: `'Courier Prime', 'Courier New', ${MONO_FALLBACK}`,
-  displayWeight: '400',
-  fontFaces: ['400 16px "IM Fell English SC"', '400 12px "Courier Prime"'],
-};
+  {
+    display: 'Saira Stencil One',
+    displayWeight: '400',
+    data: 'Kode Mono',
+    dataWeights: ['400', '600'],
+  }
+);
+
+/** Knights: cyanotype, a ruled staff and two pins. */
+const CYANOTYPE = glassDress(
+  'cyanotype',
+  'Cyanotype',
+  {
+    tint: 0x3460aa,
+    tintAlpha: 0.17,
+    rim: 0xe8f0ff,
+    radius: [8, 8, 8, 8],
+    chamfer: NO_CHAMFER,
+    band: 10,
+    bend: 160,
+    mag: 1.12,
+    frost: 0.6,
+    veil: 0.18,
+    studs: 'pins',
+    titanium: false,
+    staff: true,
+    doubleRule: true,
+  },
+  { display: 'Bruno Ace SC', displayWeight: '400', data: 'Geist Mono', dataWeights: ['400', '600'] }
+);
 
 export const HUD_DRESS: Record<HudDressName, HudDress> = {
   plate: PLATE,
-  brass: BRASS,
-  reef: REEF,
-  cic: CIC,
-  atlas: ATLAS,
+  bronze: BRONZE,
+  seaglass: SEAGLASS,
+  slate: SLATE,
+  cyanotype: CYANOTYPE,
 };
 
-/**
- * Which dress a navy wears — docs/ui-ux.md §12.5's table. Each follows the
- * navy's own Visual Identity (docs/factions.md): riveted and repaired, grown
- * rather than built, a regimented command, a surveyor's order.
- */
+/** Which glass a navy's console is: docs/ui-ux.md §12.5's table. */
 export const FACTION_DRESS: Record<Faction, Exclude<HudDressName, 'plate'>> = {
-  [Faction.Bathyarch]: 'brass',
-  [Faction.Pelagia]: 'reef',
-  [Faction.Directorate]: 'cic',
-  [Faction.Hadron]: 'atlas',
+  [Faction.Bathyarch]: 'bronze',
+  [Faction.Pelagia]: 'seaglass',
+  [Faction.Directorate]: 'slate',
+  [Faction.Hadron]: 'cyanotype',
 };
 
 /** The dress for a seat: the navy's, or the plate VI card before one is assigned. */
