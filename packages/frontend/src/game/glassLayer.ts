@@ -18,7 +18,7 @@
  * neither touches no node (§12.5 rule 6: the glass adds no motion).
  */
 
-import { LOG_FIELD, type GlassSpec, type HudDress } from './hudDress.ts';
+import { GLASS_INK, LOG_FIELD, type GlassSpec, type HudDress } from './hudDress.ts';
 import { lensMap, outlinePath, shapeFor, type PaneShape, type ShapeOpts } from './glassPane.ts';
 
 /** What a pane needs besides its box. */
@@ -29,7 +29,28 @@ export interface PaneOpts extends ShapeOpts {
   noDrop?: boolean;
   /** No ornament: a capsule. */
   plain?: boolean;
+  /**
+   * The rim's colour, where it is not the navy's: a capsule's
+   * (`CAPSULE_RIM`). Every line the rim draws takes it.
+   */
+  rimInk?: number;
+  /**
+   * Lit in the asks ink, faintly, as a pane that holds a passing prompt is
+   * (docs/ui-ux.md §2): the outline filled at `LIT_ALPHA` and its rim line
+   * haloed.
+   */
+  lit?: boolean;
 }
+
+/**
+ * The capsules' rims (docs/ui-ux.md §2, style-neon-noir.md "Inks"): the depth
+ * readout's and the hint's. Colours of the frames', and no ink: neither says
+ * anything a word in the capsule does not.
+ */
+export const CAPSULE_RIM = { readout: 0x8cf0e1, hint: 0xffa0e6 } as const;
+
+/** How strongly a lit pane's outline is filled in the asks ink. */
+export const LIT_ALPHA = 0.1;
 
 export interface PaneRect extends PaneOpts {
   /** Stable across frames, so a pane is moved rather than rebuilt. */
@@ -77,11 +98,19 @@ export function bends(): boolean {
   return typeof CSS !== 'undefined' && CSS.supports('backdrop-filter', 'url(#a)');
 }
 
-/** The rim and its ornament, as SVG markup over a pane `s` in `spec`. */
-function rimMarkup(id: string, s: PaneShape, spec: GlassSpec, opts: PaneOpts): string {
+/**
+ * The rim and its ornament, as SVG markup over a pane `s` in `spec`.
+ *
+ * The sheen lies on the rim band and stops at the field's edge: an even-odd
+ * fill of the outline less the field. Laid over the field, as the frames drew
+ * it, no level of the cap held rule 3's floors under it, and the owner ended
+ * it at the rim on 20 December 2026 (style-neon-noir.md "The pane", #2182).
+ */
+export function rimMarkup(id: string, s: PaneShape, spec: GlassSpec, opts: PaneOpts): string {
   const { w, h } = s;
-  const rim = spec.rim;
+  const rim = opts.rimInk ?? spec.rim;
   const d = outlinePath(s);
+  const field = outlinePath(s, s.band);
   const run = Math.min(w, h * 2.2);
   const staff =
     spec.staff && !opts.plain && h > 80
@@ -126,14 +155,22 @@ function rimMarkup(id: string, s: PaneShape, spec: GlassSpec, opts: PaneOpts): s
     `<stop offset="0" stop-color="rgba(255,255,255,.13)"/><stop offset=".28" stop-color="rgba(255,255,255,.03)"/><stop offset=".5" stop-color="rgba(255,255,255,0)"/></linearGradient>` +
     `<linearGradient id="${id}-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(0,0,0,.5)"/><stop offset=".5" stop-color="rgba(0,0,0,.12)"/><stop offset="1" stop-color="${rgba(rim, 0.28)}"/></linearGradient>` +
     `<radialGradient id="${id}-stud" cx=".4" cy=".35" r=".7">${stud}</radialGradient>` +
-    `<clipPath id="${id}-c"><path d="${d}"/></clipPath></defs>` +
-    `<g clip-path="url(#${id}-c)"><path d="${d}" fill="url(#${id}-sheen)"/>${staff}` +
+    `<clipPath id="${id}-c"><path d="${d}"/></clipPath>` +
+    (opts.lit
+      ? `<filter id="${id}-halo" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>`
+      : '') +
+    `</defs>` +
+    (opts.lit ? `<path d="${d}" fill="${rgba(GLASS_INK.asks, LIT_ALPHA)}"/>` : '') +
+    `<g clip-path="url(#${id}-c)"><path d="${d} ${field}" fill-rule="evenodd" fill="url(#${id}-sheen)"/>${staff}` +
     // The bevel's underside: a dark line one and a half pixels inside the rim.
     `<path d="${outlinePath(s, 1.5)}" fill="none" stroke="rgba(0,0,0,.42)" stroke-width="1.6"/>` +
     `<path d="${outlinePath(s, 1.5)}" fill="none" stroke="${rgba(rim, 0.07)}" stroke-width="5" transform="translate(0,1.5)"/>` +
-    `<path d="${outlinePath(s, s.band)}" fill="none" stroke="url(#${id}-in)" stroke-width="1"/></g>` +
+    `<path d="${field}" fill="none" stroke="url(#${id}-in)" stroke-width="1"/></g>` +
     `<path d="${line}" fill="none" stroke="url(#${id}-rim)" stroke-width="1.2"/>` +
     `<path d="${line}" fill="none" stroke="url(#${id}-rim2)" stroke-width="1.2"/>` +
+    (opts.lit
+      ? `<path d="${line}" fill="none" stroke="${rgba(GLASS_INK.asks, 0.85)}" stroke-width="1.4" filter="url(#${id}-halo)"/>`
+      : '') +
     titanium +
     studs
   );
@@ -297,7 +334,7 @@ export class GlassLayer {
           pane = new GlassPane(this.host);
           this.panes.set(r.key, pane);
         }
-        const { small, round, type, log, noDrop, plain } = r;
+        const { small, round, type, log, noDrop, plain, rimInk, lit } = r;
         pane.set(dress, r.x * scale, r.y * scale, r.w * scale, r.h * scale, scale, {
           small,
           round,
@@ -305,6 +342,8 @@ export class GlassLayer {
           log,
           noDrop,
           plain,
+          rimInk,
+          lit,
         });
       }
     }

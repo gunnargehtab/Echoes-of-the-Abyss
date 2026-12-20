@@ -29,6 +29,7 @@ import {
   HUD_DRESS,
   informationFloor,
   informationInks,
+  laid,
   LOG_FIELD,
   setHudDress,
   TINT_STOPS,
@@ -38,6 +39,7 @@ import { FACTION_PALETTE, PALETTE_NAMES, setActivePalette, UI } from '../src/gam
 import { kitFor, type Box, type KeyState } from '../src/game/hudDressKit.ts';
 import { consoleBlocks } from '../src/game/consoleLayout.ts';
 import { shapeFor } from '../src/game/glassPane.ts';
+import { LIT_ALPHA } from '../src/game/glassLayer.ts';
 
 const GLASSES = ['bronze', 'seaglass', 'slate', 'cyanotype'] as const;
 const FACTIONS = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
@@ -221,6 +223,8 @@ describe('the places the glass is written agree', () => {
     const layer = read('packages/frontend/src/game/glassLayer.ts');
     for (const m of kit.matchAll(/0x([0-9a-f]{6})\b/gi)) drawn.add(parseInt(m[1]!, 16));
     for (const m of layer.matchAll(/#([0-9a-f]{6})\b/gi)) drawn.add(parseInt(m[1]!, 16));
+    // The capsules' rims are numbers (`CAPSULE_RIM`), as the kit's inks are.
+    for (const m of layer.matchAll(/0x([0-9a-f]{6})\b/gi)) drawn.add(parseInt(m[1]!, 16));
     for (const m of layer.matchAll(/rgba\((\d+),(\d+),(\d+),/g)) {
       drawn.add((Number(m[1]) << 16) | (Number(m[2]) << 8) | Number(m[3]));
     }
@@ -288,6 +292,26 @@ describe('rule 3: the field holds every floor over any water', () => {
       assert.equal(capped(0xffffff, HUD_DRESS[name].cap), level * 0x010101);
     });
   }
+
+  it("holds the hint's words on its capsule, lit faintly in asks (§2, #2182)", () => {
+    // The hint's capsule fills its outline in asks at `LIT_ALPHA` over the
+    // field; its words are the label ink (`CHROME.textDim`), and the solve
+    // did not count the light, so the floor is held here over the same water.
+    for (const name of GLASSES) {
+      assert.equal(HUD_DRESS[name].ink.textDim, GLASS_INK.label, `${name}'s hint is the label ink`);
+      for (const water of [0xffffff, 0xffd98a, 0x40e0ff, 0x808080, 0x000000]) {
+        for (const stop of TINT_STOPS) {
+          const lit = laid(
+            fieldOver(spec(name), HUD_DRESS[name].cap, water, stop),
+            GLASS_INK.asks,
+            LIT_ALPHA
+          );
+          const got = contrast(GLASS_INK.label, lit);
+          assert.ok(got >= 4.5, `${name}'s hint over ${hex(water)}: ${got.toFixed(2)}:1`);
+        }
+      }
+    }
+  });
 
   it('states the levels the solve gives', () => {
     const doc = read('docs/style-neon-noir.md').replace(/\s+/g, ' ');

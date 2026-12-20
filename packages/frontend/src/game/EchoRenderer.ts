@@ -162,7 +162,8 @@ import {
   type HudDress,
 } from './hudDress.ts';
 import { kitFor, type DressKit } from './hudDressKit.ts';
-import { floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
+import { CAPSULE_RIM, floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
+import { shapeFor } from './glassPane.ts';
 import {
   AGENT_OUTLINE_ALPHA,
   FURNITURE_OUTLINE_ALPHA,
@@ -284,11 +285,15 @@ import {
 import { clipPolygon, clipSegment } from './rimClip.ts';
 import { scopeBox } from './scopeBox.ts';
 import {
+  CAPSULE_HEIGHT,
+  CAPSULE_RISE,
   CONSOLE_HEIGHT,
+  HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
+  READOUT_MIN_WIDTH,
+  READOUT_X,
   RIBBON_BOTTOM_PAD,
   RIBBON_LABEL_GAP,
-  RIBBON_READOUT_RISE,
   RIBBON_UNITS,
   RIBBON_WIDTH,
   RIBBON_X,
@@ -867,6 +872,12 @@ const AIM_FLOOR_PX = 18;
 const REFUSAL_MS = 4000;
 
 /**
+ * A live key's second line where its press would end a selected hull's
+ * silence (docs/ui-ux.md §7, #2182): the mode's name, whole, as a warning.
+ */
+export const SILENT_WARN = 'silent running';
+
+/**
  * The banner a mission ends under — docs/mission-sorrowgate.md §8.
  *
  * Not a victory and not a defeat: nobody was beaten, so nothing here reads
@@ -1121,6 +1132,14 @@ interface BarButton {
    * bar, through `refusal`; the grey already says disabled.
    */
   reason?: string;
+  /**
+   * A live key's warning, said in place of `price` in the asks ink:
+   * `silent running` where the press would end a selected hull's silence
+   * (docs/ui-ux.md §7, #2182). The server serves the order and ends the
+   * silence rather than refusing it, so the key stays live and says so, and
+   * its `hover` says what the press costs.
+   */
+  warn?: string;
   /** A tab on the console's top row, which a dress draws apart from a command cell. */
   tab?: boolean;
 }
@@ -1800,6 +1819,13 @@ export class EchoRenderer {
   private readonly ribbonGraphics = new Graphics();
   private readonly ribbonLabels: Text[] = [];
   private ribbonReadout!: Text;
+  /** The depth readout's capsule this frame, in HUD px; null while it is not drawn. */
+  private readoutCapsule: { x: number; y: number; w: number; h: number } | null = null;
+  /**
+   * The hint's capsule this frame, in HUD px: only while the hint carries a
+   * refusal or the placement prompt (docs/ui-ux.md §2, #2182).
+   */
+  private hintCapsule: { x: number; y: number; w: number; h: number } | null = null;
   /**
    * The duct's own label, deliberately *not* a fourth entry in `ribbonLabels`.
    *
@@ -4166,6 +4192,15 @@ export class EchoRenderer {
    */
   private minimapRect(): { x: number; y: number; size: number } {
     const blocks = this.consoleBlocks();
+    // Under the glass the block is a disc, and the whole map's square is
+    // inscribed in its field, about 29 % smaller than a square that fills it
+    // (docs/ui-ux.md §5, #2182): a disc cut to the map would drop its corners.
+    const disc = this.scopeDisc();
+    if (disc !== null) {
+      const field = disc.d - 2 * disc.band;
+      const size = Math.floor(field / Math.SQRT2);
+      return { x: disc.cx - size / 2, y: disc.cy - size / 2, size };
+    }
     // Square, and inset inside its block under the header band, off the
     // glass's rim (§12.5 rule 4: the lens never bends an instrument).
     const inner = Math.max(6, this.kit.inset);
@@ -4175,6 +4210,27 @@ export class EchoRenderer {
       x: blocks.scope.x + (blocks.scope.w - size) / 2,
       y: blocks.y + head + (blocks.h - head - size) / 2,
       size,
+    };
+  }
+
+  /**
+   * The scope's round glass, in HUD px: a disc as wide as its block, centred
+   * in it, with no title (docs/ui-ux.md §5, #2182). Null on the plate VI card,
+   * which keeps the square block and its title.
+   */
+  private scopeDisc(): { cx: number; cy: number; d: number; band: number } | null {
+    const spec = DRESS.glass;
+    if (spec === null) return null;
+    const blocks = this.consoleBlocks();
+    const d = Math.min(blocks.scope.w, blocks.h);
+    // The band at the HUD's own scale: the pane is laid at the UI scale over
+    // a box the same factor larger, so its band in HUD px is this one.
+    const band = shapeFor(spec, d, d, 1, { round: true }).band;
+    return {
+      cx: blocks.scope.x + blocks.scope.w / 2,
+      cy: blocks.y + blocks.h / 2,
+      d,
+      band,
     };
   }
 
@@ -4417,6 +4473,12 @@ export class EchoRenderer {
       // §7's word on a key a mission's rule greys, the word §10.5's list uses.
       const withheld = (ability: MissionAbility): string | undefined =>
         this.missionLock(ability) === null ? undefined : 'withheld';
+      // §7's warning on a key whose press ends a selected hull's silence
+      // (#2182): the server serves it rather than refusing, so the key stays
+      // live and says so. Only for the hulls the press sends.
+      const silent = units.filter((u) => u.silentRunning === true);
+      const breaks = (sends: (u: OwnUnit) => boolean): boolean => silent.some(sends);
+      const spike = `+${SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE} SIG`;
       buttons.push({
         label: 'SILENT',
         enabled: units.length > 0,
@@ -4446,6 +4508,13 @@ export class EchoRenderer {
         // with none, so a press said nothing (#1721).
         refusal: this.missionLock('activeSonar') ?? unselected('PING'),
         reason: withheld('activeSonar'),
+        // The one hull P pings (`pinger`).
+        ...(first?.silentRunning === true
+          ? {
+              warn: SILENT_WARN,
+              hover: 'PING breaks silent running',
+            }
+          : {}),
       });
       const heldAll = this.heldSelection(units);
       for (const direction of [-1, 1] as const) {
@@ -4453,16 +4522,21 @@ export class EchoRenderer {
         // Nothing selected first: `depthOffsetRefusal` of no hulls reads as
         // every hull already at its limit, which would be a false reason.
         const refusal = unselected(label) ?? heldAll ?? this.depthOffsetRefusal(units, direction);
+        // A dive ends every silent hull's silence; a climb keeps it.
+        const loud = direction > 0 && breaks(() => true);
         buttons.push({
           label,
           yieldRank: YIELD.DEPTH_SHORTCUT,
           enabled: units.length > 0 && refusal === null,
           active: false,
           refusal: refusal ?? undefined,
+          warn: loud ? SILENT_WARN : undefined,
           hover:
             direction < 0
               ? `Rise ${DEPTH.CONTROL_STEP_M} m: slow and silent; the surface is sour`
-              : `Dive ${DEPTH.CONTROL_STEP_M} m: loud; pressure beyond your rating costs hull`,
+              : loud
+                ? `Dive ${DEPTH.CONTROL_STEP_M} m: breaks silent running; pressure beyond your rating costs hull`
+                : `Dive ${DEPTH.CONTROL_STEP_M} m: loud; pressure beyond your rating costs hull`,
           action: () => this.commandDepthOffset(direction * DEPTH.CONTROL_STEP_M),
         });
       }
@@ -4500,6 +4574,13 @@ export class EchoRenderer {
         // Greyed too for a selection with no hull that fights (`fights`): only
         // Harvester hulls, or none at all.
         reason: withheld('weapons'),
+        // The first shot of a silent hull with a gun ends its silence.
+        ...(breaks(carriesDecoy)
+          ? {
+              warn: SILENT_WARN,
+              hover: `ENGAGE: the first shot breaks silent running, ${spike} on the hull that shoots`,
+            }
+          : {}),
         refusal:
           heldAll ??
           this.missionLock('weapons') ??
@@ -4580,6 +4661,11 @@ export class EchoRenderer {
           action: () => this.commandLayMine(),
           refusal: this.missionLock('mines') ?? undefined,
           reason: withheld('mines'),
+          // A hull with a gun lays from its rack and ends its silence; a grown
+          // magazine lays silently (`layMine`).
+          ...(breaks((u) => carriesDecoy(u) && u.mines === undefined)
+            ? { warn: SILENT_WARN, hover: 'MINE: laying a mine breaks silent running' }
+            : {}),
           yieldRank: YIELD.SITUATIONAL,
         });
         // Where the charge is set, read before the press: the band it must
@@ -4601,6 +4687,13 @@ export class EchoRenderer {
           refusal:
             this.missionLock('depthCharges') ?? this.chargeRefusal(units, aimed) ?? undefined,
           reason: withheld('depthCharges'),
+          // Dropped from a gun's rack, as a shot is fired (`dropDepthCharge`).
+          ...(breaks(carriesDecoy)
+            ? {
+                warn: SILENT_WARN,
+                hover: `CHARGE breaks silent running, ${spike} on the hull that drops it`,
+              }
+            : {}),
           yieldRank: YIELD.SITUATIONAL,
         });
       }
@@ -4750,6 +4843,13 @@ export class EchoRenderer {
     let shown = 0;
     for (const [slot, title] of slots) {
       if (slot === undefined) continue;
+      // Under the glass the scope is a round glass of its own with no title
+      // (docs/ui-ux.md §5, #2182): its bezel round the map is all it draws.
+      if (title === 'SCOPE' && this.scopeDisc() !== null) {
+        const scope = this.minimapRect();
+        this.kit.bezel(g, { x: scope.x, y: scope.y, w: scope.size, h: scope.size });
+        continue;
+      }
       // The title first, since a dress may shape its header round the word:
       // the Consortium's cartouche and the Directorate's title plate are cut
       // to its drawn width.
@@ -5218,7 +5318,10 @@ export class EchoRenderer {
       // A greyed key says why on its own line (§7), in the label's ink: a
       // reason is read, where a price on a greyed key is only the price.
       const reason = button.enabled ? undefined : button.reason;
-      const line = reason ?? button.price;
+      // A live key's warning stands where its price would, in the asks ink:
+      // the press costs the silence (§7, #2182).
+      const warn = button.enabled ? button.warn : undefined;
+      const line = reason ?? warn ?? button.price;
       // A priced cell shares its height between the label and the price.
       const lift = line === undefined ? 0 : 8;
       text.position.set(button.x + button.w / 2, button.y + button.h / 2 - lift);
@@ -5227,10 +5330,15 @@ export class EchoRenderer {
       if (line !== undefined) {
         price.text = line;
         price.alpha = reason === undefined ? alpha : 1;
-        const fill = reason === undefined ? CHROME.textDim : this.kit.keyInk(state);
+        const fill =
+          reason !== undefined
+            ? this.kit.keyInk(state)
+            : warn !== undefined
+              ? CHROME.asks
+              : CHROME.textDim;
         if (price.style.fill !== fill) price.style.fill = fill;
         price.position.set(button.x + button.w / 2, button.y + button.h / 2 + lift);
-        if (reason === undefined && button.priceMark === true) {
+        if (line === button.price && button.priceMark === true) {
           this.drawDoctrineMark(g, price, line);
         }
       }
@@ -7222,6 +7330,8 @@ export class EchoRenderer {
     this.drawExposureFlashes();
     this.drawMarquee();
     this.drawDepthRibbon();
+    // After the ribbon: the bare hint starts past the readout's capsule.
+    this.drawHintLine();
     this.drawCommandBar();
     this.drawMinimap();
     this.drawSection();
@@ -7272,9 +7382,45 @@ export class EchoRenderer {
         panes.push({ key: 'tabs', x: tabs.left - 4, w: tabs.right - tabs.left + 8, ...row });
         panes.push({ key: 'menu', x: tabs.menuX - 4, w: tabs.menuW + 8, ...row });
       }
+      // The two capsules over the console (docs/ui-ux.md §2, #2182): the depth
+      // readout's while it is drawn, and the hint's while it carries a
+      // refusal or the placement prompt. Each in its frame's rim, the hint's
+      // lit faintly in asks.
+      const capsule = { round: true, small: true, plain: true } as const;
+      if (this.readoutCapsule !== null) {
+        panes.push({
+          key: 'readout',
+          ...this.readoutCapsule,
+          ...capsule,
+          rimInk: CAPSULE_RIM.readout,
+        });
+      }
+      if (this.hintCapsule !== null) {
+        panes.push({
+          key: 'hint',
+          ...this.hintCapsule,
+          ...capsule,
+          rimInk: CAPSULE_RIM.hint,
+          lit: true,
+        });
+      }
       const blocks = this.consoleBlocks();
+      // The scope is a round glass of its own, the map inscribed in its field
+      // (docs/ui-ux.md §5, #2182).
+      const disc = this.scopeDisc();
+      if (disc !== null) {
+        const r = disc.d / 2;
+        panes.push({
+          key: 'scope',
+          x: disc.cx - r,
+          y: disc.cy - r,
+          w: disc.d,
+          h: disc.d,
+          round: true,
+          plain: true,
+        });
+      }
       for (const [key, slot] of [
-        ['scope', blocks.scope],
         ['section', blocks.section],
         ['selection', blocks.selection],
         ['fleet', blocks.fleet],
@@ -9657,44 +9803,6 @@ export class EchoRenderer {
     // put an explanation on each number (§7, #724).
     this.recordStrip();
 
-    // Hint line rides just above the command panel, clear of the scope.
-    //
-    // Trimmed to the room it has, a whole clause at a time. The line is built
-    // from `  \u00b7  `-separated clauses in falling order of usefulness, and at
-    // 200% UI scale on a 1440 px window the full one is wider than the strip it
-    // sits in — a hint running off the screen edge reads as a broken HUD rather
-    // than as a long hint, and the clause that would be cut is always the least
-    // load-bearing one. A refusal carries no separators, so it is never what
-    // gets shortened.
-    const scope = this.minimapRect();
-    const hintX = scope.x + scope.size + 12;
-    // The hint yields to a panel standing on its row: the free-water study's
-    // legend takes the row's right end (App.css `.decorative-life`), and at a
-    // raised UI scale a hint run under it reads as covered rather than as
-    // long. Only the panels handed over for this row (`setHintRowPanels`): the
-    // floating panels over the water stand clear of the row (docs/ui-ux.md §2;
-    // the mission log's foot is on `HINT_ROW_UNITS`, #1762), so they are not
-    // read here. The rects arrive in canvas px, so the HUD's are those over
-    // the scale.
-    const rowTop = this.hudHeight() - CONSOLE_HEIGHT - HINT_LINE_HEIGHT;
-    let hintEnd = this.hudWidth() - 12;
-    for (const panel of this.hintRowPanels) {
-      const left = panel.x / this.uiScale;
-      const top = panel.y / this.uiScale;
-      const bottom = top + panel.height / this.uiScale;
-      if (bottom > rowTop && top < rowTop + HINT_LINE_HEIGHT && left > hintX) {
-        hintEnd = Math.min(hintEnd, left - 12);
-      }
-    }
-    const hintRoom = hintEnd - hintX;
-    this.selectionLabel.text = this.hintLine();
-    while (this.selectionLabel.width > hintRoom) {
-      const cut = this.selectionLabel.text.lastIndexOf('  \u00b7  ');
-      if (cut < 0) break;
-      this.selectionLabel.text = this.selectionLabel.text.slice(0, cut);
-    }
-    this.selectionLabel.position.set(hintX, this.hudHeight() - CONSOLE_HEIGHT - HINT_LINE_HEIGHT);
-
     if (this.missionOver !== null) {
       // Checked first, and never falling through to the match banner below:
       // an evacuation announced as "THE RIFT FALLS SILENT — VICTORY" would be
@@ -10422,6 +10530,7 @@ export class EchoRenderer {
   private drawDepthRibbon(): void {
     const g = this.ribbonGraphics;
     g.clear();
+    this.readoutCapsule = null;
 
     const selected = this.selectedUnits();
     // Nothing selected: the ribbon would be decoration, and screen space in
@@ -10622,7 +10731,23 @@ export class EchoRenderer {
           : preview.dives
             ? sigColor(DEPTH.DESCENT_SIG)
             : UI.accent;
-    this.ribbonReadout.position.set(RIBBON_X + RIBBON_WIDTH + 6, bottom - RIBBON_READOUT_RISE);
+    // The readout stands in its capsule at the ribbon's foot (docs/ui-ux.md
+    // §2, #2182), keyed by the lead hull's marker as the ribbon draws it, and
+    // as wide as its line. The ribbon ends a gap above the capsule's top.
+    const capTop = this.hudHeight() - CONSOLE_HEIGHT - CAPSULE_RISE;
+    const midY = capTop + CAPSULE_HEIGHT / 2;
+    const keyX = READOUT_X + 14;
+    g.rect(keyX, midY - 1.5, RIBBON_WIDTH + 6, 3).fill({
+      color: this.isCrushing(lead) ? UI.threat : UI.friendly,
+    });
+    const textX = keyX + RIBBON_WIDTH + 6 + 8;
+    this.ribbonReadout.position.set(textX, midY - this.ribbonReadout.height / 2);
+    this.readoutCapsule = {
+      x: READOUT_X,
+      y: capTop,
+      w: Math.max(READOUT_MIN_WIDTH, Math.ceil(textX - READOUT_X + this.ribbonReadout.width + 22)),
+      h: CAPSULE_HEIGHT,
+    };
   }
 
   /**
@@ -11603,6 +11728,107 @@ export class EchoRenderer {
     );
   }
 
+  /**
+   * The hint line, over the console.
+   *
+   * Trimmed to the room it has, a whole clause at a time. The line is built
+   * from `  \u00b7  `-separated clauses in falling order of usefulness, and at
+   * 200% UI scale on a 1440 px window the full one is wider than the strip it
+   * sits in — a hint running off the screen edge reads as a broken HUD rather
+   * than as a long hint, and the clause that would be cut is always the least
+   * load-bearing one. A refusal carries no separators, so it is never what
+   * gets shortened.
+   *
+   * While it carries a refusal or the placement prompt it stands in a capsule
+   * of its own, centred over the console and lit faintly in asks
+   * (docs/ui-ux.md §2, #2182): the player just pressed something, or is
+   * placing a structure. The rest of the time it stands bare on its row,
+   * since it stands all match and a capsule there would too.
+   */
+  private drawHintLine(): void {
+    const label = this.selectionLabel;
+    const width = this.hudWidth();
+    const consoleTop = this.hudHeight() - CONSOLE_HEIGHT;
+    const { text, passing } = this.hintEntry();
+    label.text = text;
+    this.hintCapsule = null;
+    const trim = (room: number): void => {
+      while (label.width > room) {
+        const cut = label.text.lastIndexOf('  \u00b7  ');
+        if (cut < 0) break;
+        label.text = label.text.slice(0, cut);
+      }
+    };
+    // The hint yields to a panel standing on its row: the free-water study's
+    // legend takes the row's right end (App.css `.decorative-life`), and at a
+    // raised UI scale a hint run under it reads as covered rather than as
+    // long. Only the panels handed over for this row (`setHintRowPanels`): the
+    // floating panels over the water stand clear of the row (docs/ui-ux.md §2;
+    // the mission log's foot is on `HINT_ROW_UNITS`, #1762), so they are not
+    // read here. The rects arrive in canvas px, so the HUD's are those over
+    // the scale.
+    const rowEnd = (rowTop: number, from: number): number => {
+      let end = width - 12;
+      for (const panel of this.hintRowPanels) {
+        const left = panel.x / this.uiScale;
+        const top = panel.y / this.uiScale;
+        const bottom = top + panel.height / this.uiScale;
+        if (bottom > rowTop && top < consoleTop && left > from) end = Math.min(end, left - 12);
+      }
+      return end;
+    };
+
+    if (passing && DRESS.glass !== null) {
+      // Centred, and never wider than keeps it clear of the mission log's
+      // foot on the right and the readout's capsule on the left. Where the
+      // screen leaves no such room the hint stands bare, as below.
+      const mid = width / 2;
+      const y = consoleTop - CAPSULE_RISE;
+      const half = Math.min(mid - HINT_CAPSULE_EDGE, rowEnd(y, mid) - mid);
+      const pad = 22;
+      if (half >= 2 * pad) {
+        trim(2 * half - 2 * pad);
+        const w = Math.min(2 * half, Math.ceil(label.width) + 2 * pad);
+        this.hintCapsule = { x: mid - w / 2, y, w, h: CAPSULE_HEIGHT };
+        label.position.set(mid - label.width / 2, y + (CAPSULE_HEIGHT - label.height) / 2);
+        return;
+      }
+    }
+
+    // Bare on its row, clear of the scope and of the readout's capsule, which
+    // reaches down past the row's top.
+    let hintX: number;
+    if (DRESS.glass === null) {
+      const scope = this.minimapRect();
+      hintX = scope.x + scope.size + 12;
+    } else {
+      const scope = this.consoleBlocks().scope;
+      hintX = scope.x + scope.w + 12;
+      if (this.readoutCapsule !== null) {
+        hintX = Math.max(hintX, this.readoutCapsule.x + this.readoutCapsule.w + 12);
+      }
+    }
+    trim(rowEnd(consoleTop - HINT_LINE_HEIGHT, hintX) - hintX);
+    label.position.set(hintX, consoleTop - HINT_LINE_HEIGHT);
+  }
+
+  /** The hint line's words, and whether it carries a refusal or a prompt. */
+  private hintEntry(): { text: string; passing: boolean } {
+    if (this.refusal !== null && performance.now() - this.refusal.atMs < REFUSAL_MS) {
+      return { text: this.refusal.reason, passing: true };
+    }
+    const text = this.hintLine();
+    return { text, passing: text === this.placementPrompt() };
+  }
+
+  /** The placement prompt while a structure is armed, or null. */
+  private placementPrompt(): string | null {
+    if (this.pendingBuild === null) return null;
+    const stats = structureStatsFor(this.pendingBuild);
+    const price = priceWords(priceOf(stats));
+    return `placing ${stats.name} (${price})  \u00b7  LMB place  \u00b7  ESC cancel`;
+  }
+
   private hintLine(): string {
     // A key that did nothing answers for itself first, ahead of every other
     // hint: the player just pressed something and is owed the reason
@@ -11619,11 +11845,8 @@ export class EchoRenderer {
       const hovered = this.barButtonAt(this.pointerClient.x, this.pointerClient.y);
       if (hovered?.hover !== undefined) return hovered.hover;
     }
-    if (this.pendingBuild !== null) {
-      const stats = structureStatsFor(this.pendingBuild);
-      const price = priceWords(priceOf(stats));
-      return `placing ${stats.name} (${price})  ·  LMB place  ·  ESC cancel`;
-    }
+    const prompt = this.placementPrompt();
+    if (prompt !== null) return prompt;
     // The build keys are not advertised where they will not work. A hint bar
     // naming a binding the mission refuses is the same silent lie as a dead
     // button (§7) — worse, because a hint reads as instruction.

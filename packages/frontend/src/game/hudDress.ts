@@ -210,6 +210,8 @@ export function floorsOn(ground: number): Array<[string, number, number, number]
     ['asks', GLASS_INK.asks, ground, 3],
     ['a live key', GLASS_INK.text, face(0xffffff, KEY_FACE.live), 7],
     ["a live key's line", GLASS_INK.label, face(0xffffff, KEY_FACE.live), 4.5],
+    // §7's warning on a live key whose press ends the silence (#2182).
+    ["a live key's warning", GLASS_INK.asks, face(0xffffff, KEY_FACE.live), 3],
     ['a greyed key', GLASS_INK.off, face(0xffffff, KEY_FACE.off), 4.5],
     ['a toggled key', GLASS_INK.tells, face(GLASS_INK.tells, KEY_FACE.lit), 3],
     ['an armed key', GLASS_INK.asks, face(GLASS_INK.asks, KEY_FACE.armed), 3],

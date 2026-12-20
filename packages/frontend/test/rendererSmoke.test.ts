@@ -105,6 +105,7 @@ import {
   collarRadius,
   EchoRenderer,
   SELECTION_GAP_M,
+  SILENT_WARN,
   UNIT_SHORT,
   YIELD,
   yieldToCells,
@@ -125,10 +126,14 @@ import { FURNITURE_OUTLINE_ALPHA } from '../src/game/ladder.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import { NO_DECOY_TEXT } from '../src/game/dredge.ts';
 import {
+  CAPSULE_HEIGHT,
+  CAPSULE_RISE,
   CHROME_UNITS,
   CONSOLE_HEIGHT,
+  HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
   PANEL_CAP_UNITS,
+  READOUT_MIN_WIDTH,
   RIBBON_LABEL_GAP,
   RIBBON_LABEL_ROOM,
   RIBBON_UNITS,
@@ -4637,7 +4642,9 @@ describe('renderer smoke test: input and teardown', () => {
    * and is capped at the screen less `PANEL_CAP_UNITS`, so at its cap its foot
    * has to stay above the ribbon's depth readout, whose previews run under the
    * panel's left edge. Capped off the hint line alone, the foot covered the
-   * readout's top 8 units (#1668). Measured from the readout the ribbon drew.
+   * readout's top 8 units (#1668). Since the glass the readout stands in a
+   * capsule 44 units tall (docs/ui-ux.md §2, #2182), so the foot clears the
+   * capsule's top, measured from the readout the ribbon drew inside it.
    */
   it("keeps the orders panel's cap clear of the ribbon's depth readout (#1668)", async () => {
     const world = await boot();
@@ -4669,6 +4676,18 @@ describe('renderer smoke test: input and teardown', () => {
       walk(world.app.stage);
       assert.equal(readouts.length, 1, 'the premise: a selection draws the depth readout');
       const readout = readouts[0]!;
+      // The capsule the readout stands in, read off the renderer: its words
+      // inside it, and its top what the panel's foot has to clear.
+      const capsule = (
+        world.chart as unknown as {
+          readoutCapsule: { x: number; y: number; w: number; h: number } | null;
+        }
+      ).readoutCapsule;
+      assert.ok(capsule !== null, 'the readout stands in its capsule');
+      assert.ok(
+        readout.y >= capsule.y && readout.y + readout.height <= capsule.y + capsule.h,
+        `the readout at ${readout.y} stands outside its capsule at ${capsule.y}`
+      );
 
       // App.css's `top: 60px`, the strip and its gap, then the content-box
       // max-height as App.css writes it, with the glass's padding and the 1 px
@@ -4708,12 +4727,12 @@ describe('renderer smoke test: input and teardown', () => {
       };
       for (const pad of pads) {
         assert.ok(
-          footAt(PANEL_CAP_UNITS, pad) < readout.y,
-          `padded by ${pad}, the panel's foot at ${footAt(PANEL_CAP_UNITS, pad)} covers the readout at ${readout.y}`
+          footAt(PANEL_CAP_UNITS, pad) < capsule.y,
+          `padded by ${pad}, the panel's foot at ${footAt(PANEL_CAP_UNITS, pad)} covers the readout's capsule at ${capsule.y}`
         );
         assert.ok(
-          footAt(CHROME_UNITS, pad) > readout.y,
-          "the control: a cap off the hint line alone reaches past the readout's top"
+          footAt(CHROME_UNITS, pad) > capsule.y,
+          "the control: a cap off the hint line alone reaches past the capsule's top"
         );
       }
     } finally {
@@ -5939,6 +5958,14 @@ describe('the console drops its blocks in §2’s order', () => {
         world.app.resize(width, 720);
         world.frame(1);
         const shown = new Set(textContents(world.app.stage).filter((line) => TITLES.has(line)));
+        // Under the glass the scope is a round glass with no title (§5,
+        // #2182): it is on the console while its map's square is on screen.
+        const scope = (
+          world.chart as unknown as { minimapRect(): { x: number; size: number } }
+        ).minimapRect();
+        if (DRESS.glass !== null && scope.size > 0 && scope.x + scope.size <= width) {
+          shown.add('SCOPE');
+        }
 
         for (const kept of ['SCOPE', 'COMMANDS']) {
           assert.ok(shown.has(kept), `at ${width} px the console dropped ${kept}`);
@@ -9513,6 +9540,188 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
+  /**
+   * docs/ui-ux.md §5 (#2182): under the glass the scope's block is a disc, and
+   * the whole map's square is inscribed in its field, about 29 % smaller than
+   * a square that fills it; the plate VI card keeps the square and its title.
+   */
+  it("inscribes the whole map in the scope's round glass, and keeps the plate's square", async () => {
+    type Scope = {
+      minimapRect(): { x: number; y: number; size: number };
+      scopeDisc(): { cx: number; cy: number; d: number; band: number } | null;
+      consoleBlocks(): { y: number; h: number; scope: { x: number; w: number } };
+      blockTitles: Text[];
+    };
+    const world = await selected(Faction.Bathyarch, {});
+    try {
+      const chart = world.chart as unknown as Scope;
+      const titled = (): boolean => chart.blockTitles.some((t) => t.visible && t.text === 'SCOPE');
+      const blocks = chart.consoleBlocks();
+      const disc = chart.scopeDisc();
+      assert.ok(disc !== null, "the Consortium's glass draws the round scope");
+      assert.equal(disc.d, Math.min(blocks.scope.w, blocks.h), 'as wide as its block');
+      assert.equal(disc.band, HUD_DRESS.bronze.glass!.band, "the navy's full band");
+      assert.equal(disc.cx, blocks.scope.x + blocks.scope.w / 2);
+      assert.equal(disc.cy, blocks.y + blocks.h / 2);
+      const square = chart.minimapRect();
+      const field = disc.d / 2 - disc.band;
+      const corner = (square.size * Math.SQRT2) / 2;
+      assert.ok(
+        corner <= field && corner > field - 1,
+        `inscribed: corners ${corner.toFixed(2)} from the centre, the field's edge ${field}`
+      );
+      assert.equal(square.x + square.size / 2, disc.cx, 'centred on the disc');
+      assert.equal(square.y + square.size / 2, disc.cy, 'centred on the disc');
+      const smaller = 1 - square.size / (2 * field);
+      assert.ok(
+        Math.abs(smaller - 0.29) < 0.01,
+        `about 29 % smaller: ${(smaller * 100).toFixed(1)} %`
+      );
+      assert.ok(!titled(), 'the round glass carries no title');
+
+      // The plate VI card: no disc, the square under its title.
+      world.chart.resetForNewMatch();
+      world.chart.setIdentity(0, Faction.Bathyarch);
+      world.frame(2);
+      assert.equal(DRESS.name, 'plate');
+      assert.equal(chart.scopeDisc(), null);
+      assert.ok(chart.minimapRect().size > square.size, 'the square block holds a larger map');
+      assert.ok(titled(), 'the plate keeps the SCOPE title');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  /**
+   * docs/ui-ux.md §2 (#2182): the depth readout stands in a capsule 44 units
+   * tall, 8 clear of the console, and the hint takes a capsule of its own only
+   * while it carries a refusal or the placement prompt, centred and clear of
+   * the mission log's foot. The rest of the time it stands bare on its row,
+   * past the readout's capsule.
+   */
+  it('stands the readout in its capsule, and the hint in one only while it refuses or prompts', async () => {
+    type Box = { x: number; y: number; w: number; h: number };
+    type Capsules = {
+      readoutCapsule: Box | null;
+      hintCapsule: Box | null;
+      ribbonReadout: Text;
+      selectionLabel: Text;
+      pendingBuild: StructureKind | null;
+      refuse(reason: string): void;
+      hudWidth(): number;
+      hudHeight(): number;
+    };
+    const inside = (t: Text, b: Box): boolean =>
+      t.x >= b.x && t.x + t.width <= b.x + b.w && t.y >= b.y && t.y + t.height <= b.y + b.h;
+    const world = await selected(Faction.Bathyarch, {});
+    try {
+      const chart = world.chart as unknown as Capsules;
+      const consoleTop = chart.hudHeight() - CONSOLE_HEIGHT;
+      const mid = chart.hudWidth() / 2;
+      const readout = chart.readoutCapsule;
+      assert.ok(readout !== null, 'a selection draws the readout in its capsule');
+      assert.equal(readout.h, CAPSULE_HEIGHT);
+      assert.equal(readout.y + readout.h, consoleTop - (CAPSULE_RISE - CAPSULE_HEIGHT));
+      assert.ok(readout.w >= READOUT_MIN_WIDTH);
+      assert.ok(inside(chart.ribbonReadout, readout), 'its words inside it');
+
+      // The hint, bare: no capsule, on its row, past the readout's capsule.
+      assert.equal(chart.hintCapsule, null, 'a selection line is no refusal and no prompt');
+      assert.equal(chart.selectionLabel.y, consoleTop - HINT_LINE_HEIGHT);
+      assert.ok(chart.selectionLabel.x >= readout.x + readout.w);
+
+      // A refusal: its capsule, centred over the console and 8 clear of it.
+      chart.refuse('Abyssal Submersible: 80 crystal short');
+      world.frame(1);
+      // Read through a call: the assertion above narrowed the field to null.
+      const hintOf = (): Box | null => chart.hintCapsule;
+      const refused = hintOf();
+      assert.ok(refused !== null, 'a refusal stands in the capsule');
+      assert.equal(refused.h, CAPSULE_HEIGHT);
+      assert.equal(refused.y + refused.h, readout.y + readout.h, "on the readout capsule's row");
+      assert.ok(Math.abs(refused.x + refused.w / 2 - mid) < 1e-6, 'centred');
+      assert.ok(refused.x >= HINT_CAPSULE_EDGE, 'clear of the left edge');
+      assert.ok(
+        refused.x + refused.w <= chart.hudWidth() - HINT_CAPSULE_EDGE,
+        "clear of the log's foot"
+      );
+      assert.ok(inside(chart.selectionLabel, refused), 'the refusal inside it');
+    } finally {
+      world.teardown();
+    }
+
+    // The placement prompt takes it too, and nothing selected draws no readout.
+    const placing = await boot();
+    try {
+      const chart = placing.chart as unknown as Capsules;
+      placing.frame(2);
+      assert.equal(chart.readoutCapsule, null, 'no selection, no readout');
+      assert.equal(chart.hintCapsule, null);
+      chart.pendingBuild = StructureKind.Foundry;
+      placing.frame(1);
+      assert.ok(chart.hintCapsule !== null, 'the placement prompt stands in the capsule');
+      assert.ok(chart.selectionLabel.text.startsWith('placing '));
+      assert.ok(inside(chart.selectionLabel, chart.hintCapsule));
+    } finally {
+      placing.teardown();
+    }
+  });
+
+  /**
+   * docs/ui-ux.md §7 (#2182): the server serves a silent hull's ping, shot,
+   * dive, mine and charge and ends the silence, so those keys stay live and
+   * warn, and only for the hulls the press sends. A grown magazine lays
+   * silently; a climb, a decoy and a screen keep the silence.
+   */
+  it('keeps the keys that end silent running live, each warning, and only those', async () => {
+    type Cell = { label: string; enabled: boolean; warn?: string; hover?: string };
+    const cells = (world: Booted): Map<string, Cell> => {
+      (world.chart as unknown as { activeTab: string }).activeTab = 'squad';
+      world.frame(1);
+      const model = (world.chart as unknown as { buildBarModel(): Cell[] }).buildBarModel();
+      return new Map(model.map((cell) => [cell.label.split(' ')[0]!, cell]));
+    };
+    const rack = { pressureRating: 3, decoys: 3 };
+    const quiet = await selected(Faction.Bathyarch, rack);
+    const loud = await selected(Faction.Bathyarch, { ...rack, silentRunning: true });
+    const grown = await selected(Faction.Bathyarch, { ...rack, silentRunning: true, mines: 4 });
+    try {
+      const calm = cells(quiet);
+      const silent = cells(loud);
+      assert.deepEqual(
+        [...calm.values()].filter((cell) => cell.warn !== undefined),
+        [],
+        'a hull not running silent warns on nothing'
+      );
+      const warned = [...silent.values()].filter((cell) => cell.warn !== undefined);
+      assert.deepEqual(warned.map((cell) => cell.label.split(' ')[0]).sort(), [
+        'CHARGE',
+        'DIVE',
+        'ENGAGE',
+        'MINE',
+        'PING',
+      ]);
+      for (const cell of warned) {
+        const label = cell.label.split(' ')[0]!;
+        assert.equal(cell.warn, 'silent running');
+        assert.equal(cell.enabled, calm.get(label)!.enabled, `${label}: silence greys nothing`);
+        assert.match(cell.hover ?? '', /breaks silent running/, `${label}'s hint says the cost`);
+      }
+      for (const label of ['ENGAGE', 'CHARGE']) {
+        assert.match(silent.get(label)!.hover!, /\+40 SIG/, `${label} names the spike`);
+      }
+      assert.ok(
+        textSaying(loud.app.stage, 'silent running') !== null,
+        'a warned key draws its line'
+      );
+      assert.equal(cells(grown).get('MINE')!.warn, undefined, 'a grown mine keeps the silence');
+    } finally {
+      quiet.teardown();
+      loud.teardown();
+      grown.teardown();
+    }
+  });
+
   it('lights ENGAGE in what asks while it waits on a target, and not before', async () => {
     // §12.5: a toggle tells; a key waiting on the next click asks. Read off
     // the command bar's own draw, in the Directorate's glass, where no other
@@ -9724,9 +9933,18 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         const shown = barOf(world)
           .barPriceTexts.filter((t) => t.visible)
           .map((t) => t.text)
-          // CHARGE's line is where it sets a charge (#1754): a depth, not a price.
-          .filter((text) => !/ m (SHELF|MID|ABYSS)$/.test(text));
-        assert.deepEqual(shown, price === undefined ? [] : [price], 'only ENGAGE prints a price');
+          // CHARGE's line is where it sets a charge (#1754): a depth, not a price;
+          // and §7's warning stands in a price's place while a hull the press
+          // sends runs silent (#2182). The canned Light Scout, 12, does.
+          .filter((text) => !/ m (SHELF|MID|ABYSS)$/.test(text) && text !== SILENT_WARN);
+        const silent = ids.some(
+          (id) => cannedSnapshot().units.find((u) => u.id === id)!.silentRunning === true
+        );
+        assert.deepEqual(
+          shown,
+          price === undefined || silent ? [] : [price],
+          'only ENGAGE prints a price, and not over a silent hull it fires'
+        );
       } finally {
         world.teardown();
       }

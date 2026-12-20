@@ -4,12 +4,14 @@
  * What the lens and the field are cut from, measured without a browser: the
  * rim band a pane takes (three quarters on a short pane, narrowed so a line of
  * type keeps a field), the outline, its signed distance, and the lens's map,
- * which magnifies about the centre and bends the water outward at the rim.
+ * which magnifies about the centre and bends the water outward at the rim;
+ * and the rim's markup, whose sheen lies on the band alone.
  */
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HUD_DRESS } from '../src/game/hudDress.ts';
+import { GLASS_INK, HUD_DRESS } from '../src/game/hudDress.ts';
+import { CAPSULE_RIM, LIT_ALPHA, rimMarkup } from '../src/game/glassLayer.ts';
 import {
   lensMap,
   outlinePath,
@@ -109,5 +111,31 @@ describe("the lens's map", () => {
     assert.ok(at(197, 59)[0] > 128 + 64);
     assert.ok(at(2, 59)[0] < 128 - 64);
     assert.ok(at(99, 2)[1] < 128 - 64, 'the top rim reaches up');
+  });
+});
+
+describe('the rim (style-neon-noir.md "The pane")', () => {
+  const rgb = (c: number): string => `rgba(${(c >> 16) & 0xff},${(c >> 8) & 0xff},${c & 0xff},`;
+  const s = shapeFor(SEAGLASS, 300, 188, 1);
+
+  it('lays the sheen on the band and never over the field (#2182)', () => {
+    const markup = rimMarkup('g', s, SEAGLASS, {});
+    const sheen = [...markup.matchAll(/<path d="([^"]*)"([^>]*)fill="url\(#g-sheen\)"/g)];
+    assert.equal(sheen.length, 1, 'one sheen');
+    const [, d, attrs] = sheen[0]!;
+    // The outline less the field, filled even-odd: the band's ring alone.
+    assert.equal(d, `${outlinePath(s)} ${outlinePath(s, s.band)}`);
+    assert.match(attrs!, /fill-rule="evenodd"/);
+  });
+
+  it('rims a capsule in its own colour, and lights only a lit one in asks', () => {
+    const plain = rimMarkup('g', s, SEAGLASS, { round: true });
+    assert.ok(plain.includes(rgb(SEAGLASS.rim)), "the navy's rim by default");
+    assert.ok(!plain.includes(rgb(GLASS_INK.asks)), 'an unlit pane is not lit');
+    const hint = rimMarkup('g', s, SEAGLASS, { round: true, rimInk: CAPSULE_RIM.hint, lit: true });
+    assert.ok(hint.includes(rgb(CAPSULE_RIM.hint)), "the capsule's rim");
+    assert.ok(!hint.includes(rgb(SEAGLASS.rim)), "and none of the navy's");
+    assert.ok(hint.includes(`${rgb(GLASS_INK.asks)}${LIT_ALPHA})`), 'filled faintly in asks');
+    assert.match(hint, /filter="url\(#g-halo\)"/, 'its line haloed');
   });
 });

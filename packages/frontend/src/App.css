@@ -1902,13 +1902,14 @@
   width: min(288px, calc(32vw / var(--ui-scale, 1) / var(--panel-type, 1)));
   /* One cap: the room that actually exists between the top strip and what
      stands over the console — 60 panel units of strip above, and below the
-     console's 246, the ribbon's depth readout 30 above it (taller than the
-     hint's 20) and 4 of breath, all Pixi-drawn and all scaling with the HUD.
+     console's 246, the capsules 52 above it, the depth readout's and a passing
+     hint's (taller than the bare hint's 20), and 4 of breath, all drawn by the
+     HUD and all scaling with it.
      The border sits outside the max-height and spends 2 of the breath. The
      panel is content-box, so the glass's padding (`--dress-pad`, below) is
      taken out of the cap and the foot stays where the border alone puts it.
      `--panel-cap-units` is that sum, set by GameCanvas from uiScale.ts;
-     340px is today's value. A panel allowed past it would cover the selected
+     362px is today's value. A panel allowed past it would cover the selected
      hull's depth (#1668), the line that says why a press did nothing, or the
      console, rather than the water. There was a second cap, a
      38vh share of the screen like the logs' 30% and 18%, and it is gone because
@@ -1916,7 +1917,7 @@
      (§10.5). At 1440x900 it held the body to 313 px while Sorrowgate's rows and
      withheld list wanted 471 from 13:40, so the list sat under the foot (#1593). */
   max-height: calc(
-    100vh / var(--ui-scale, 1) - var(--panel-cap-units, 340px) - 2 * var(--dress-pad, 0px)
+    100vh / var(--ui-scale, 1) - var(--panel-cap-units, 362px) - 2 * var(--dress-pad, 0px)
   );
   display: flex;
   flex-direction: column;
