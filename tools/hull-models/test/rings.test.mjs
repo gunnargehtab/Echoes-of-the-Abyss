@@ -14,7 +14,7 @@ import { readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
-import { loft } from '../kit.mjs';
+import { loft, ventWellhead } from '../kit.mjs';
 import { growthRings } from '../factions/pelagia.mjs';
 import { isClosed, readGlb, sceneParts, windingFault } from '../glb.mjs';
 
@@ -112,5 +112,90 @@ test('no committed model carries an open growth ring', () => {
   for (const file of readdirSync(MODELS).filter((f) => f.endsWith('.glb')))
     for (const part of readGlb(join(MODELS, file)).parts)
       if (/^growth_ring_/.test(part.name) && !isClosed(part)) open.push(`${file} ${part.name}`);
+  assert.deepEqual(open, []);
+});
+
+/*
+ * kit.mjs `ventWellhead` lathes the Vent Tap's clamp and manifold the same
+ * way, and lathed them open the same way: every navy's `clamp_ring` and
+ * `manifold_ring` was a band with no underside. From above the manifold
+ * hides the clamp and the band's face hides its own inside, so no hull map
+ * showed it; from 35° up a ray-cast found about 200 m² of the clamp's
+ * inside and 95 m² of the manifold's in each view, culled (#2193).
+ */
+const WELLHEAD = {
+  clamp: { r: 16, crown: 19, halfWidth: 3 },
+  manifold: { r: 14.5, crown: 19.5, halfWidth: 1.2 },
+};
+
+function wellhead(facets) {
+  const root = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial();
+  ventWellhead(
+    root,
+    { rock: mat, mouth: mat, steel: mat },
+    { clamp: { ...WELLHEAD.clamp, facets }, manifold: { ...WELLHEAD.manifold, facets } }
+  );
+  root.updateMatrixWorld(true);
+  const { parts } = sceneParts(root);
+  return ['clamp', 'manifold'].map((ring) => {
+    const mesh = root.getObjectByName(`${ring}_ring`);
+    const { r, crown, halfWidth } = WELLHEAD[ring];
+    const twin = new THREE.Mesh(
+      loft(
+        [
+          [-halfWidth, r],
+          [0, crown],
+          [halfWidth, r],
+        ],
+        mesh.geometry.parameters.segments,
+        mesh.geometry.parameters.phiStart
+      )
+    );
+    twin.applyMatrix4(mesh.matrixWorld);
+    return {
+      ring,
+      part: parts.find((p) => p.name === `${ring}_ring`),
+      band: sceneParts(new THREE.Group().add(twin)).parts[0],
+    };
+  });
+}
+
+// The counts the four navies' rule cuts, odd and even; 16 is also the kit's own.
+const WELLHEAD_COUNTS = [16, 15, 14, 12];
+
+test("a Vent Tap's clamp and manifold are closed solids that face out", () => {
+  for (const facets of WELLHEAD_COUNTS)
+    for (const { ring, part } of wellhead(facets)) {
+      assert.ok(isClosed(part), `${ring}_ring at ${facets} is open`);
+      assert.equal(windingFault(part), null, `${ring}_ring at ${facets} faces in`);
+    }
+});
+
+test("a Vent Tap ring's face keeps the open band's corners and normals", () => {
+  for (const facets of WELLHEAD_COUNTS)
+    for (const { ring, part, band } of wellhead(facets)) {
+      assert.deepEqual(
+        [...corners(part)].sort(),
+        [...corners(band)].sort(),
+        `${ring}_ring at ${facets}: corners moved`
+      );
+      const is = corners(part, true);
+      const lost = [...corners(band, true)].filter((c) => !is.has(c));
+      assert.deepEqual(lost, [], `${ring}_ring at ${facets}: corners lost the band's normal`);
+    }
+});
+
+test('no committed Vent Tap carries an open clamp or manifold ring', () => {
+  const open = [];
+  const seen = [];
+  for (const file of readdirSync(MODELS).filter((f) => /^vent-tap-.*\.glb$/.test(f)))
+    for (const part of readGlb(join(MODELS, file)).parts)
+      if (/^(clamp|manifold)_ring$/.test(part.name)) {
+        seen.push(part.name);
+        if (!isClosed(part)) open.push(`${file} ${part.name}`);
+      }
+  // Four navies, two rings each: a rename must not pass this by finding none.
+  assert.equal(seen.length, 8);
   assert.deepEqual(open, []);
 });
