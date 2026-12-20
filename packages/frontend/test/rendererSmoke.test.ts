@@ -5225,12 +5225,12 @@ describe('renderer smoke test: the strip explains itself', () => {
     // through, which is the surface wrong about a number rather than silent
     // about it: the one thing ui-ux.md §13 promises it will not be.
     //
-    // 150%, because the scale this bites at is a fact about the fixture rather
+    // 120%, because the scale this bites at is a fact about the fixture rather
     // than about the product — §13 records it at 200% on the 1,440 px canvas
-    // the browser drive opens, and this strip is 1,280 px wide with a
-    // twelve-segment `DRAW 40/34`. The premise is asserted below rather than
-    // taken from either number.
-    const scale = 1.5;
+    // the browser drive opens before #2182, and this strip is 1,280 px wide
+    // with a twelve-segment `DRAW 40/34` after §3's instrument took one row.
+    // The premise is asserted below rather than taken from either number.
+    const scale = 1.2;
     booted.chart.setUiScale(scale);
     booted.frame(3);
 
@@ -5274,28 +5274,27 @@ describe('renderer smoke test: the strip explains itself', () => {
     );
     assert.ok(collided.length > 0, 'while the rest of the strip is still explained');
 
-    // The positive control, twice over. At 135% the bar clears the count, and
-    // §13's sweep says every readout on the strip is explained there — so a
-    // fix that went quiet earlier than it had to would fail here rather than
-    // read as caution.
-    booted.chart.setUiScale(1.35);
+    // The positive control, twice over. At 110% the bar clears the count and
+    // both stand on the canvas — so a fix that went quiet earlier than it had
+    // to would fail here rather than read as caution.
+    booted.chart.setUiScale(1.1);
     booted.frame(3);
-    const clear = drawSegments(booted.app, 1.35);
-    const clearCount = firstRowGlyphs(booted.app, 1.35).find((glyph) =>
+    const clear = drawSegments(booted.app, 1.1);
+    const clearCount = firstRowGlyphs(booted.app, 1.1).find((glyph) =>
       / contacts?$/.test(glyph.text)
     )!;
     assert.ok(
       !clear.some(
         (seg) => seg.x < clearCount.x + clearCount.width && clearCount.x < seg.x + seg.width
       ),
-      'the bar is clear of the contact count at 135%'
+      'the bar is clear of the contact count at 110%'
     );
     const quiet = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
       .args[0] as ReadoutBox[];
     for (const key of ['draw', 'contacts']) {
       assert.ok(
         quiet.some((box) => box.key === key),
-        `${key} keeps its control at 135%`
+        `${key} keeps its control at 110%`
       );
     }
 
@@ -5652,15 +5651,15 @@ describe('renderer smoke test: the strip explains itself', () => {
     const booted = await boot();
     booted.chart.setStatus('connected');
 
-    // 135%, inside §11's range, and the scale #724 measured the strip starting
-    // to go quiet at. The rows disagree here and that disagreement is the bug:
+    // 110%, inside §11's range: #724 measured the strip starting to go quiet
+    // at 135%, and §3's instrument taking one row (#2182) brought it here. The rows disagree here and that disagreement is the bug:
     // the stockpile row is full while the second row — the band label and
     // `TRACKED ×2` — ends hundreds of pixels left of where the clock would
     // sit. The drop rule used to measure that second row, so it concluded
     // there was room on the strength of a row the clock cannot collide with.
-    booted.chart.setUiScale(1.35);
+    booted.chart.setUiScale(1.1);
     booted.frame(3);
-    const full = firstRowGlyphs(booted.app, 1.35).map((glyph) => glyph.text);
+    const full = firstRowGlyphs(booted.app, 1.1).map((glyph) => glyph.text);
     assert.ok(
       !full.some((text) => text.startsWith('T+')),
       `the clock was printed onto a full first row: ${full.join(' | ')}`
@@ -5684,7 +5683,7 @@ describe('renderer smoke test: the strip explains itself', () => {
       draw: { capacity: 4, demand: 3, satisfaction: 1 },
     });
     booted.frame(3);
-    const light = firstRowGlyphs(booted.app, 1.35).map((glyph) => glyph.text);
+    const light = firstRowGlyphs(booted.app, 1.1).map((glyph) => glyph.text);
     assert.ok(
       light.some((text) => text.startsWith('T+')),
       `the clock stayed dropped on a row with room for it: ${light.join(' | ')}`
@@ -5719,9 +5718,9 @@ describe('renderer smoke test: the strip explains itself', () => {
       assert.ok(clockMeasures() - before >= 10, 'a drawn clock moved ten times unmeasured');
       assert.equal(textSaying(booted.app.stage, 'T+'), 'T+00:19', 'the drawn clock stopped');
 
-      // Dropped, as the test above drops it: 135% on a full first row. A
+      // Dropped, as the test above drops it: 110% on a full first row. A
       // minute of match time on, nothing has been measured for it.
-      booted.chart.setUiScale(1.35);
+      booted.chart.setUiScale(1.1);
       booted.frame(3);
       assert.equal(textSaying(booted.app.stage, 'T+'), null, 'the clock was not dropped');
       before = clockMeasures();

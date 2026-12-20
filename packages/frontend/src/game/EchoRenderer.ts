@@ -1218,6 +1218,11 @@ const SIG_METER = {
   FLASH_MS: 320,
 } as const;
 
+/** Between §3's value and its tube, and between the tube and its second line. */
+const SIG_ROW_GAP = 10;
+/** The second line at its widest common form, the slot `sigRowWidth` holds. */
+const SIG_CENSUS_SLOT = 'all 00 units \u00b7 00 loud';
+
 /**
  * The loudness collar — docs/ui-ux.md §3.5.
  *
@@ -2063,8 +2068,10 @@ export class EchoRenderer {
   private driftHealth: number[] = [];
   private nodules = 0;
   private crystal = 0;
-  /** Hulls over `SIG_BANDS.LOUD`, as `drawSigMeter` counted them this frame. */
+  /** Hulls over `SIG_BANDS.LOUD`, as `wordSig` counted them this frame. */
   private loudCount = 0;
+  /** Where `drawSigMeter` stood the tube this frame, for `recordStrip`. */
+  private readonly sigTube = { x: 0, y: 0 };
   /**
    * The strip's readouts, flat and reused (#724).
    *
@@ -8875,23 +8882,84 @@ export class EchoRenderer {
    *
    * Returns the width it occupied, so the strip can lay out after it.
    */
-  private drawSigMeter(g: Graphics, x: number, now: number): number {
-    // Before the room's first snapshot (`heard`) the meter states no figure
-    // and still stands, because §1.4 keeps own loudness always on screen: an
-    // empty frame over `SIG --- / 100` in dim ink, the pre-snapshot form §3 defines.
-    // `---` keeps the readout's three digits, so nothing shifts when the first
-    // snapshot lands, and the count line waits with the figure it explains.
-    const y = 8;
+  /**
+   * §3's two lines, worded before anything of the strip is drawn. The
+   * instrument stands in one row since #2182 — the value, the tube, then the
+   * second line — so the band under it and every readout after it need the
+   * row's width, and the width is the words'.
+   *
+   * Before the room's first snapshot (`heard`) the meter states no figure and
+   * still stands, because §1.4 keeps own loudness always on screen: an empty
+   * frame beside `SIG --- / 100` in dim ink, the pre-snapshot form §3 defines.
+   * `---` keeps the readout's three digits, so nothing shifts when the first
+   * snapshot lands, and the count line waits with the figure it explains.
+   */
+  private wordSig(): void {
     this.loudLabel.visible = this.heard;
     if (!this.heard) {
-      const empty = { x, y, w: SIG_METER.W, h: SIG_METER.H };
-      this.kit.housing(g, empty, SIG_STOPS);
-      this.kit.housingOver(g, empty, SIG_STOPS);
-      g.rect(x, y, SIG_METER.W, SIG_METER.H).stroke({ width: 1, color: CHROME.frame });
       this.sigLabel.text = 'SIG --- / 100';
       this.sigLabel.style.fill = CHROME.textDim;
-      this.sigLabel.position.set(x, y + SIG_METER.H + 4);
-      return SIG_METER.W;
+      return;
+    }
+    const peak = this.peakSig;
+    this.sigLabel.text = `SIG ${Math.round(Math.max(0, peak)).toString().padStart(3, '0')} / 100`;
+    this.sigLabel.style.fill = sigColor(peak);
+
+    const loud = this.units.filter((u) => u.sig > SIG_BANDS.LOUD).length;
+    // Kept, because the line explaining this label quotes the same count and a
+    // second `filter` over the same set is the "written twice" rule broken in
+    // the one place it would be hardest to notice: the explanation sits
+    // directly beside the label it would disagree with.
+    this.loudCount = loud;
+    const n = this.units.length;
+    // `all` while a mission's order is in force: the orders panel reads the
+    // set the order binds, and the word says this figure is every hull.
+    const all = this.boundSig === null ? '' : 'all ';
+    this.loudLabel.text = `${all}${n} unit${n === 1 ? '' : 's'} \u00b7 ${loud} loud`;
+    this.loudLabel.style.fill = loud > 0 ? UI.sigMid : CHROME.textDim;
+  }
+
+  /**
+   * How wide §3's row is from `x`: the value, a gap, the tube, a gap and the
+   * second line's slot.
+   *
+   * The slot is held at the line's widest common form, `all 00 units · 00
+   * loud`, the way the readout's zero padding holds its own digits: a fleet
+   * growing from 9 hulls to 10, or a mission's order adding `all`, would
+   * otherwise shift every readout after it. A wider line still widens it.
+   */
+  private sigRowWidth(): number {
+    const slot = Math.max(
+      CanvasTextMetrics.measureText(SIG_CENSUS_SLOT, this.loudLabel.style).width,
+      this.loudLabel.visible ? this.loudLabel.width : 0
+    );
+    return this.sigLabel.width + SIG_ROW_GAP + SIG_METER.W + SIG_ROW_GAP + Math.ceil(slot);
+  }
+
+  /** Draws §3's instrument from `x`, worded by `wordSig`, centred on the strip. */
+  private drawSigMeter(g: Graphics, x: number, now: number): void {
+    // Centred on the strip, so on the glass nothing of it stands on the rim
+    // band (§12.5 rule 3): the tube's stop marks clear the top band by 2 px
+    // and the value's descenders the bottom one by 7.
+    const mid = TOP_BAR_HEIGHT / 2;
+    const w = SIG_METER.W;
+    const h = SIG_METER.H;
+    const tubeX = x + this.sigLabel.width + SIG_ROW_GAP;
+    const y = mid - h / 2;
+    this.sigTube.x = tubeX;
+    this.sigTube.y = y;
+    this.sigLabel.position.set(x, Math.round(mid - this.sigLabel.height / 2));
+    this.loudLabel.position.set(
+      tubeX + w + SIG_ROW_GAP,
+      Math.round(mid - this.loudLabel.height / 2)
+    );
+
+    const bar = { x: tubeX, y, w, h };
+    if (!this.heard) {
+      this.kit.housing(g, bar, SIG_STOPS);
+      this.kit.housingOver(g, bar, SIG_STOPS);
+      g.rect(tubeX, y, w, h).stroke({ width: 1, color: CHROME.frame });
+      return;
     }
 
     const peak = this.peakSig;
@@ -8911,12 +8979,9 @@ export class EchoRenderer {
     if (red && !this.sigBandWasRed) this.sigFlashAt = now;
     this.sigBandWasRed = red;
 
-    const w = SIG_METER.W;
-    const h = SIG_METER.H;
     // §12.5 rule 4: the housing is the dress's, and the scale it houses is
     // not. The bar is the same straight 0 to 100 in every navy, and the two
     // stops the housing marks are the two `sigColor` snaps at.
-    const bar = { x, y, w, h };
     this.kit.housing(g, bar, SIG_STOPS);
 
     // The transient first, so the baseline sits on top of it rather than under.
@@ -8926,39 +8991,19 @@ export class EchoRenderer {
       // Inked for where it *was*, not where the bar is now: a ping peaks at 95
       // and the transient's whole job is to say the red band was entered. In
       // the live ink it would have said the burst was amber.
-      g.rect(x + from, y, to - from, h).fill({ color: sigColor(this.sigHold), alpha: 0.5 });
+      g.rect(tubeX + from, y, to - from, h).fill({ color: sigColor(this.sigHold), alpha: 0.5 });
     }
-    g.rect(x, y, (w * Math.max(0, Math.min(100, peak))) / 100, h).fill({ color: ink });
+    g.rect(tubeX, y, (w * Math.max(0, Math.min(100, peak))) / 100, h).fill({ color: ink });
 
     // §11 wants the reduced-motion path to carry the same information without
     // the flash, so the frame states the crossing in ink that simply stays.
     const flashing =
       !this.reducedMotion && this.sigFlashAt > 0 && now - this.sigFlashAt < SIG_METER.FLASH_MS;
     this.kit.housingOver(g, bar, SIG_STOPS);
-    g.rect(x, y, w, h).stroke({
+    g.rect(tubeX, y, w, h).stroke({
       width: flashing ? 2 : 1,
       color: flashing || (this.reducedMotion && red) ? UI.threat : CHROME.frame,
     });
-
-    this.sigLabel.text = `SIG ${Math.round(Math.max(0, peak)).toString().padStart(3, '0')} / 100`;
-    this.sigLabel.style.fill = ink;
-    this.sigLabel.position.set(x, y + h + 4);
-
-    const loud = this.units.filter((u) => u.sig > SIG_BANDS.LOUD).length;
-    // Kept, because the line explaining this label quotes the same count and a
-    // second `filter` over the same set is the "written twice" rule broken in
-    // the one place it would be hardest to notice: the explanation sits
-    // directly under the label it would disagree with.
-    this.loudCount = loud;
-    const n = this.units.length;
-    // `all` while a mission's order is in force: the orders panel reads the
-    // set the order binds, and the word says this figure is every hull.
-    const all = this.boundSig === null ? '' : 'all ';
-    this.loudLabel.text = `${all}${n} unit${n === 1 ? '' : 's'} \u00b7 ${loud} loud`;
-    this.loudLabel.style.fill = loud > 0 ? UI.sigMid : CHROME.textDim;
-    this.loudLabel.position.set(x, y + h + 20);
-
-    return w;
   }
 
   /**
@@ -9005,8 +9050,8 @@ export class EchoRenderer {
    * the whole of a readout's own row band, plus the gaps either side. That is a
    * little over half the floor rather than a fifth of it. Raising the strip
    * itself is a layout call about a permanent instrument and is not this
-   * change's to make. A readout already taller than its band — the SIG
-   * instrument, which is a meter and two lines — keeps the box it earned.
+   * change's to make. The SIG instrument stands across both rows in one row
+   * of its own (§3, #2182), so its control takes the whole strip.
    *
    * Then two refusals, and both are about the strip having put a number where
    * it cannot be pointed at:
@@ -9015,10 +9060,11 @@ export class EchoRenderer {
    *   `DRAW` out past the right-hand edge, so a control there would be a tab
    *   stop with nothing behind it and a line that can never be shown, `.app`
    *   clipping it. The bound is the canvas and deliberately not
-   *   TOP_BAR_HEIGHT: the SIG instrument's second line sits a couple of pixels
-   *   below the strip's own bevel, so a strip-height bound dropped the one
-   *   readout §3 calls permanent, at every scale — in Chromium, and not in the
-   *   headless suite, whose fonts are not the same ones.
+   *   TOP_BAR_HEIGHT: until #2182 the SIG instrument's second line sat a
+   *   couple of pixels below the strip's own bevel, so a strip-height bound
+   *   dropped the one readout §3 calls permanent, at every scale — in
+   *   Chromium, and not in the headless suite, whose fonts are not the same
+   *   ones. A label's box still overhangs its glyphs, so the bound stays.
    * - **Over somebody else's number.** A control laid over two numbers answers
    *   for the wrong one. The collision this was written against is gone —
    *   until #743 the rule dropping `map · T+` measured the *second* row's
@@ -9054,7 +9100,13 @@ export class EchoRenderer {
       let width = this.drawnNums[i * 4 + 2]!;
       let height = this.drawnNums[i * 4 + 3]!;
 
-      if (height < band) {
+      if (this.drawnStrs[i * 3] === 'sig') {
+        // §3's instrument stands across the strip's middle in one row (#2182),
+        // in both rows' bands, so its control takes the whole strip: 52 px, the
+        // one readout here that clears §11's 44.
+        y = 0;
+        height = TOP_BAR_HEIGHT;
+      } else if (height < band) {
         const middle = y + height / 2;
         y = middle < band ? 0 : band;
         height = band;
@@ -9115,19 +9167,23 @@ export class EchoRenderer {
     // room's first snapshot the instrument states no figure and its band word
     // is held back (`heard`), so neither has a control to explain one.
     if (this.loudLabel.visible) {
-      const meterW = Math.max(SIG_METER.W, this.sigLabel.width, this.loudLabel.width);
-      // Origin from the readout's own `Text` rather than from the two literals
-      // `drawHud` hands `drawSigMeter`: this method's whole rule is that it reads
-      // what the strip just laid out instead of keeping a second copy of the
-      // layout, and `12, 8` was a second copy. `drawSigMeter` puts the label at
-      // `y + SIG_METER.H + 4`, so the bar's top is that much back up.
-      const meterTop = this.sigLabel.y - SIG_METER.H - 4;
+      // From the value's left edge to the second line's right, and from the
+      // highest of the three to the lowest: read off what `drawSigMeter` laid
+      // out this frame, the tube included, rather than from a second copy of
+      // its arithmetic. This method's whole rule is that it reads what the
+      // strip just laid out.
+      const top = Math.min(this.sigLabel.y, this.sigTube.y, this.loudLabel.y);
+      const bottom = Math.max(
+        this.sigLabel.y + this.sigLabel.height,
+        this.sigTube.y + SIG_METER.H,
+        this.loudLabel.y + this.loudLabel.height
+      );
       this.recordDrawn(
         'sig',
         this.sigLabel.x,
-        meterTop,
-        meterW,
-        this.loudLabel.y + this.loudLabel.height - meterTop,
+        top,
+        this.loudLabel.x + this.loudLabel.width - this.sigLabel.x,
+        bottom - top,
         this.sigLabel.text,
         // §3's second line is the other half of this instrument and the line
         // quotes both of its figures, but the box is named by the first — so
@@ -9337,15 +9393,19 @@ export class EchoRenderer {
     // Overhung left and right by a pixel so the bevel's vertical edges fall
     // outside the viewport: a full-width band has no left or right side to
     // show, and drawing them would put two bright hairlines down the screen.
+    // §3's words first: the instrument is one row, and the row is as wide as
+    // they are, so the band and the separator after it wait on them.
+    this.wordSig();
+    const meterW = this.sigRowWidth();
     this.kit.band(
       g,
       { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT },
       'bottom',
       // Where the separator after the meter column stands, below.
-      12 + SIG_METER.W + 11
+      12 + meterW + 11
     );
 
-    const meterW = this.drawSigMeter(g, 12, performance.now());
+    this.drawSigMeter(g, 12, performance.now());
     const stockX = 12 + meterW + 22;
     g.rect(stockX - 11, 10, 1, TOP_BAR_HEIGHT - 20).fill({
       color: CHROME.frame,
