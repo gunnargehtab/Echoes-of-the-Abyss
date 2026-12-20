@@ -69,5 +69,5 @@ column leaves out plate nearer the lamp than its metres, at the class's design l
 | tocsin-hadron | bow, `muzzle_collar` | 0% | 0% | 0% | 0% | 0% |
 | responsory-hadron | bow, `emitter_core` | 0% | 0% | 0% | 0% | 0% |
 | versicle-hadron | bow, `emitter_crystal` | 0% | 0% | 0% | 0% | 0% |
-| **61 models**, shut: 90% and over |  | 31 | 24 | 17 | 5 | 1 |
-| Open: under 10% |  | 16 | 20 | 27 | 45 | 54 |
+| **61 models**, shut: 90% and over | any | 31 | 24 | 17 | 5 | 1 |
+| Open: under 10% | any | 16 | 20 | 27 | 45 | 54 |

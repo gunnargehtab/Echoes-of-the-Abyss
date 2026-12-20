@@ -111,5 +111,5 @@ console.log(line(['Model', 'Lamp', ...HOUSING.map((m) => `Past ${m} m`)]));
 console.log(line(['---', '---', ...HOUSING.map(() => '---')]));
 for (const { slug, lamp, part, cells } of rows)
   console.log(line([slug, `${lamp}, \`${part}\``, ...cells.map((c) => `${(100 * c).toFixed(0)}%`)]));
-console.log(line([`**${rows.length} models**, shut: 90% and over`, '', ...shut]));
-console.log(line(['Open: under 10%', '', ...open]));
+console.log(line([`**${rows.length} models**, shut: 90% and over`, 'any', ...shut]));
+console.log(line(['Open: under 10%', 'any', ...open]));
