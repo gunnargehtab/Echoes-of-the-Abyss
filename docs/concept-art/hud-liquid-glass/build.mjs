@@ -651,7 +651,14 @@ function page(name, N) {
         (clock
           ? `<span class="t m12 tl" data-role="signal" style="left:86px;top:${yy + 1}px">${clock}</span>`
           : '') +
-        T(38, yy + 16, esc(reading), 'u13 ink') +
+        // Neither row is a keystone or terminal, so the result does not count it and it
+        // carries OPTIONAL at its reading's foot (§10.5), as the client's weight word.
+        T(
+          38,
+          yy + 16,
+          `${esc(reading)} <span class="u12 lb" data-role="label" style="letter-spacing:.08em">OPTIONAL</span>`,
+          'u13 ink'
+        ) +
         `<span class="t lb gloss" data-role="label" style="left:38px;top:${yy + 33}px;width:${w - 38 - 16}px">${esc(gloss)}</span>`;
       yy += 33 + lines * 15 + 9;
     });

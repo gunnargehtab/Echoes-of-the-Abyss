@@ -59,8 +59,9 @@ the room the Console's seats leave:
   lands at T+06:20, is in.
 - The orders are the mission's, where round two's three rows were not: at T+06:24 the
   panel holds the station, `OPEN` with its countdown `04:16` to the arch's fall at T+10:40,
-  and the silence order, `KEPT`. Each row is the court's reading over its plain gloss, word
-  for word from the literal, and the withheld list is folded to `7 actions withheld`. The
+  and the silence order, `KEPT`. Each row is the court's reading, marked `OPTIONAL` as
+  neither decides the result, over its plain gloss, word for word from the literal, and
+  the withheld list is folded to `7 actions withheld`. The
   status words are the client's (`objectiveWords.ts`), where round two printed `MET`,
   `LIVE` and `PENDING`, and the panel's title is the client's `ORDERS`.
 - The mission log is drawn, titled `IN THE WATER` and scrolled to its newest line: Voice
@@ -195,10 +196,10 @@ were not set again on this round's seats.
 
 | Navy | Chrome | Centre box | Controls under 44 px | Type under 12 px | Texts under floor | Frame |
 | --- | --- | --- | --- | --- | --- | --- |
-| Consortium | 36.9 % | 5,142 px | 0 of 34 | 0 | 0 of 211 | [render](renders/Consortium.jpg) |
-| Commune | 36.7 % | 4,908 px | 0 of 34 | 0 | 0 of 206 | [render](renders/Commune.jpg) |
-| Directorate | 36.9 % | 4,955 px | 0 of 34 | 0 | 0 of 213 | [render](renders/Directorate.jpg) |
-| Knights | 36.8 % | 5,056 px | 0 of 34 | 0 | 0 of 206 | [render](renders/Knights.jpg) |
+| Consortium | 36.9 % | 5,142 px | 0 of 34 | 0 | 0 of 213 | [render](renders/Consortium.jpg) |
+| Commune | 36.7 % | 4,908 px | 0 of 34 | 0 | 0 of 208 | [render](renders/Commune.jpg) |
+| Directorate | 36.9 % | 4,955 px | 0 of 34 | 0 | 0 of 215 | [render](renders/Directorate.jpg) |
+| Knights | 36.8 % | 5,056 px | 0 of 34 | 0 | 0 of 208 | [render](renders/Knights.jpg) |
 
 Chrome counts every pixel the HUD changes, glass and shadow included, though the water
 shows through all of it. Of the Commune's 36.7 % and the Knights' 36.8 %, the shadows are
@@ -240,12 +241,15 @@ need, or would have to say:
   5,000 px. The panel is 340 px wide from x 96, so its right edge stands past x 384, and
   §2 makes it as tall as what it holds: two rows, their glosses and the withheld count come
   to 235 to 239 px, so its foot reaches y 307 to 311. Nothing was trimmed to stop it. The
-  client sets glosses at 0.6 rem, under these frames' 12 px floor, so its panel is shorter;
-  at 12 px this is what §2's seat costs, and the same type is why the chrome by §2's count
-  reads 32 % rather than close to 30 %.
-- **§3's readout** stands beside the meter, not above it: `042` at 30 px to the tube's left
+  panel is also why the chrome by §2's count reads 32 % rather than close to 30 %: it grew
+  from about 138 px, three bare rows, to hold two glossed rows and the 44 px withheld
+  control. The client's panel is shorter, mostly because its status word shares the
+  reading's line and its fold is a 15 px line, not a 44 px control.
+- **§10.5's status column.** Each row stacks its status word over its reading, where §10.5
+  sets the word in a column beside it, so the countdown stands beside `OPEN` rather than
+  under it.
+- **§3's readout** stands beside the meter, not under it: `042` at 30 px to the tube's left
   and the census to its right, in a 60 px strip. The meter itself is §3's 240 by 12 px.
-
 - **§12.5's dress.** The four materials of round two become four tints of one glass, and
   [art-direction.md](../../art-direction.md) "UI Direction" and
   [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" give up their opacities, 84
