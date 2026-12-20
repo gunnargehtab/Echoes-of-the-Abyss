@@ -684,14 +684,14 @@ const ridgeProfile = ({ crown, shoulder, halfWidth }) => [
  *
  * The ridge is a solid (#2189). Lathed from its three stations alone it was
  * a band with no thickness and no underside in a single-sided material:
- * forty-four `growth_ring_*` parts on twelve hulls left 1,465 m of open edge
- * more than 2 cm off any other part, a ring round a skin that is not its
- * ellipse stood up to 1.23 m off it (#1802), and `contacts.mjs` tests a clip
- * only inside a closed part (#1373). So the profile runs back under itself
- * at the shoulder radius, shoulder to shoulder, and the underside faces the
- * axis, which is out of the solid. A double-sided material would have shown
- * the band's inside and left it as thin; shoulders sunk in the skin bury no
- * edge of an ellipse round a hull that is not one.
+ * forty-four `growth_ring_*` parts on twelve hulls were open, a ring round a
+ * skin that is not its ellipse stood up to 1.23 m off it (#1802), and
+ * `contacts.mjs` tests a clip only inside a closed part (#1373). So the
+ * profile runs back under itself at the shoulder radius, shoulder to
+ * shoulder, and the underside faces the axis, which is out of the solid. A
+ * double-sided material would have shown the band's inside and left it as
+ * thin; shoulders sunk in the skin bury no edge of an ellipse round a hull
+ * that is not one.
  *
  * The face above does not move, and three r169's lathe is why the far
  * shoulder is listed twice. It takes a station's normal from the segments
