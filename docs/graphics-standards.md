@@ -796,7 +796,9 @@ camera. It adds one instanced draw to the scatter pass, a quad a beam and six at
 and one texture, the ground's heights at 16 pixels a cell in half-floats: 131,072 bytes
 for the crater's 16 × 16 cells. Its cost is fragments: a lit ground fragment inside a
 cone reads those heights twelve times a beam, and a sight line through a cone sixteen
-steps of four reads. That is read against the 8 ms on the named GPU and is not yet.
+steps of four reads. On the named GPU, at the searchlight look's promotion, five High
+cameras with three beams read 2.75 to 3.85 ms queued, against the 8 ms
+([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)).
 
 A hull throws one beam ([art-direction.md](art-direction.md#a-beam-from-each-lamp)), so
 the crater's fleet at rest draws two. From #1845 to 18 December 2026 a class threw up to

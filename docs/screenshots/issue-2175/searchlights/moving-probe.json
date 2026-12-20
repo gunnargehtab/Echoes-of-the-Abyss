@@ -1,0 +1,62 @@
+[
+  {
+    "name": "close",
+    "holdS": 20,
+    "pose": [
+      542,
+      1958,
+      420,
+      -60,
+      2,
+      300
+    ],
+    "probe": {
+      "eye": {
+        "xM": 179,
+        "zM": 2168,
+        "depthM": 231
+      },
+      "focus": {
+        "xM": 542,
+        "zM": 1958,
+        "depthM": 300
+      },
+      "life": {
+        "combs": 6,
+        "combLights": 390,
+        "jellyLights": 41375,
+        "farLanterns": 120
+      }
+    }
+  },
+  {
+    "name": "home",
+    "holdS": 20,
+    "pose": [
+      709,
+      1710,
+      1200,
+      -34,
+      15,
+      300
+    ],
+    "probe": {
+      "eye": {
+        "xM": 62,
+        "zM": 2672,
+        "depthM": -1115
+      },
+      "focus": {
+        "xM": 709,
+        "zM": 1710,
+        "depthM": 300
+      },
+      "life": {
+        "combs": 6,
+        "combLights": 390,
+        "jellyLights": 41375,
+        "farLanterns": 120
+      }
+    }
+  }
+]

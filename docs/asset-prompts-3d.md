@@ -150,11 +150,11 @@ under half opacity neither hides a lamp from the chart nor holds one up.
 
 ### Searchlights a hull class throws
 
-*In development with the High graphics quality, and not accepted
-([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). The owner
+*Accepted with the High graphics quality's searchlight look on 20 December 2026, by the
+owner, on the named GPU's frames
+([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)). The owner
 decided on 24 November 2026 that a class's count is written here first, and on
-18 December 2026 that every count is one for now
-([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)).*
+18 December 2026 that every count is one for now. The counts are SPEC.*
 
 At High an own hull throws one beam, from its bow lamp
 ([art-direction.md](art-direction.md#a-beam-from-each-lamp)). The count is written by the
@@ -186,7 +186,8 @@ A new class takes its row by its idle SIG. `HIGH_GRAPHICS.LAMPS`
 
 #### The lamp each beam starts at
 
-*In development with the High graphics quality, and not accepted
+*Accepted with the High graphics quality's searchlight look on 20 December 2026, by the
+owner, on the named GPU's frames
 ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). The owner
 sent #1845's frames back on 17 December 2026, since every cone began in open water
 beside its hull, and decided the same day: each searchlight starts at a lamp the model

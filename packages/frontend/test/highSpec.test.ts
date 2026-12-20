@@ -25,6 +25,10 @@
  * the vents, snow in a beam and the crater from above, and a searchlight on a
  * standing prop, which adds no number. `LIFE`'s own table prints a deep fish's
  * seat light too (#1857), still TUNABLE, so moving it moves the doc's cell.
+ *
+ * On 20 December 2026 the owner accepted the searchlight look (#2177, #2186,
+ * #2185, #2197): `LAMPS`, whose table prints the whole block. Three of its
+ * cells stay TUNABLE, lamps no hull throws, so moving one moves the doc's cell.
  */
 
 import assert from 'node:assert/strict';
@@ -40,9 +44,9 @@ const HEADINGS = {
   HULL_LIGHT: "#### A model in the world's light",
   HULL_SURFACE: "#### A navy's surface",
   SEARCHLIGHT: "#### An own hull's searchlight",
-  // In development (#1845, sent back as #2177): its numbers are TUNABLE, and
-  // searchlights.test.ts holds its table.
+  // searchlights.test.ts also holds its count to asset-prompts-3d.md's table.
   LAMPS: '#### A beam from each lamp',
+  DRAWN_LAMP: '#### A beam starts at a drawn lamp',
   STRUCTURE: '#### A structure lights its approach',
   CAST: "#### A hull's shadow on a hull",
   LIFE: "#### Life in the world's light",
@@ -107,9 +111,10 @@ function assertPrinted(table: string[][]): void {
     const path = cell!.replace(/`/g, '');
     const held = constant(path);
     const printed = value!.split(',').map((part) => Number(part.trim()));
+    // A table of pairs (`LAMPS.BANDS`) is printed flat, a pair after a pair.
     assert.deepEqual(
       printed,
-      Array.isArray(held) ? [...held] : [held],
+      Array.isArray(held) ? held.flat() : [held],
       `${path}: the doc and the constant disagree`
     );
   }
@@ -120,7 +125,8 @@ const STEP_1 = ['SAMPLES', 'EXPOSURE', 'LID', 'GROUND', 'WATER', 'AO', 'BLOOM', 
 const FAMILIES = ['vent', 'flora', 'crystal', 'ore', 'civic'] as const;
 
 /**
- * The steps accepted after step 1 (#1814, #1811, #1836, #1867, #1928, #1939, #2175): a
+ * The steps accepted after step 1 (#1814, #1811, #1836, #1867, #1928, #1939, #2175, and
+ * the searchlight look's): a
  * block each, printed by the section that owns it, which ends where the next of
  * the doc's begins. `except` names the blocks inside one that it does not print.
  */
@@ -129,6 +135,7 @@ const LATER_STEPS: readonly { block: string; heading: string; next: string; exce
     { block: 'HULL_LIGHT', heading: HEADINGS.HULL_LIGHT, next: HEADINGS.HULL_SURFACE },
     { block: 'HULL_SURFACE', heading: HEADINGS.HULL_SURFACE, next: HEADINGS.SEARCHLIGHT },
     { block: 'SEARCHLIGHT', heading: HEADINGS.SEARCHLIGHT, next: HEADINGS.LAMPS },
+    { block: 'LAMPS', heading: HEADINGS.LAMPS, next: HEADINGS.DRAWN_LAMP },
     { block: 'STRUCTURE_BEAM_SHARE', heading: HEADINGS.STRUCTURE, next: HEADINGS.CAST },
     { block: 'CAST', heading: HEADINGS.CAST, next: HEADINGS.LIFE },
     {
