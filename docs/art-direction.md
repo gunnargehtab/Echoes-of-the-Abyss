@@ -168,9 +168,8 @@ structure's light on its approach, a lantern's light on what passes it, life in 
 world's light, the vents at work on every map, snow in a beam and the crater from above.
 Their numbers are SPEC too, each printed by the section that owns it. **The searchlight
 look** was accepted on 20 December 2026, on the named GPU's frames of
-[issue-2177](screenshots/issue-2177/README.md),
-[issue-2185](screenshots/issue-2185/README.md) and
-[issue-2197](screenshots/issue-2197/README.md): a beam starts at a lamp the model draws
+[issue-2185](screenshots/issue-2185/README.md), which draw #2177's lamps and #2186's one
+beam a hull, and of [issue-2197](screenshots/issue-2197/README.md): a beam starts at a lamp the model draws
 ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)), a hull throws
 one ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)), a hull
 stands in its own beam ([#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185))
@@ -590,8 +589,9 @@ lamp halo's gain, the read shadow, and one beam a hull. The readings not taken s
 written under each. High at rest reads 2.05 to 2.72 ms queued on those frames, inside
 gate 6's 8 ms. **Gate 7 reads in the standard palette:** the owner read the Corvette's
 ring over its own pool on those frames the same day. The other three palettes were drawn
-at the searchlight look's promotion on 20 December 2026, a Cruiser's ring over its own pool
-in each ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)).*
+at the searchlight look's promotion on 20 and 21 December 2026, a Cruiser's ring over its
+own pool in each, for the owner's glance
+([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)).*
 
 Each of the player's own hulls throws one beam from its bow, along its heading, in its
 navy's glow ([style-neon-noir.md](style-neon-noir.md) "World light"). A class's other
@@ -646,7 +646,7 @@ first light with a direction, so it is the first to cast a shadow.
   shadow map a beam: a second camera and a pass a beam, which gate 8 refused a lighting
   change, for the silhouette of a hull where the read had its length and beam. On
   29 November 2026 the owner took the map for a hull's and a structure's shadow, on
-  every reader, a step in development
+  every reader, a step accepted on 13 December 2026
   ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)). It retires the accepted
   capsule and its two numbers, and rock's shadow stays the read. The map now includes
   standing props (#1927); neither draws a roof over a passage.
@@ -724,8 +724,9 @@ constant holds either now.
 #### A beam from each lamp
 
 *Accepted at one beam a hull on 20 December 2026, by the owner, on the named GPU's frames
+of [issue-2185](screenshots/issue-2185/README.md), with the rest of the searchlight look
 ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186);
-[issue-2186](screenshots/issue-2186/README.md)), with the rest of the searchlight look.
+[issue-2186](screenshots/issue-2186/README.md) has the count's own frames).
 Its numbers are SPEC: the table at this section's foot and `HIGH_GRAPHICS.LAMPS`
 (`packages/shared/src/constants.ts`) say the same, and
 `packages/frontend/test/highSpec.test.ts` holds the two together. Three rows stay TUNABLE:
@@ -2461,7 +2462,10 @@ changed for it. What that leaves standing, and what it does not:
 Gate 7's glance at an own hull's ring over its own searchlight's pool
 ([An own hull's searchlight](#an-own-hulls-searchlight)), the brightest light a mark
 stands over, reads in the standard palette: the owner read it on 19 November 2026, on the
-named GPU's frames. Still open: the other three palettes, which no frame shows yet.
+named GPU's frames. The other three palettes were drawn at the searchlight look's
+promotion, a Cruiser's ring over its own pool in each
+([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)), and
+the glance at them is the owner's.
 
 ## World Aesthetic
 

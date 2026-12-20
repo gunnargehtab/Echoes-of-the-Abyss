@@ -46,7 +46,8 @@
  * are kept here and no class throws them. The count is the class's, written
  * a class at a time in docs/asset-prompts-3d.md, and a beam's strength is
  * the hull's live SIG whatever the count, so limit 5 holds. Those numbers
- * are TUNABLE and in development (`HIGH_GRAPHICS.LAMPS`).
+ * are SPEC since 20 December 2026 (`HIGH_GRAPHICS.LAMPS`), but `MAST` and
+ * `FLOOD.SHARE`, which no hull throws.
  *
  * Each beam starts at a lamp the hull's model draws (hullLampSeats.ts; "A
  * beam starts at a drawn lamp"; #2177). Through #1845 each started at a

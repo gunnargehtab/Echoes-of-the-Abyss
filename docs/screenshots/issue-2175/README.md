@@ -83,8 +83,8 @@ first try, each on fresh servers, with no console error
 
 **The palettes.** Each beam, its pool, its snow and its lamp took the navy's glow in the
 palette's token: the Commune's pale blue under the red-green palettes and green under
-tritanopia, and the Consortium's amber going white. The Cruiser's ring crosses its own
-pool in each, the reading gate 7 owed in the three since 19 November
+tritanopia, and the Consortium's amber, white under tritanopia. The Cruiser's ring crosses its own
+pool in each: the frames gate 7's glance owed in the three since 19 November, for the owner
 ([art-direction.md](../../art-direction.md#an-own-hulls-searchlight)). The standard frames
 are the steps' own.
 
@@ -95,8 +95,9 @@ are the steps' own.
 | The study's fleet at rest, at Close | [deut](searchlights/rest-close-deuteranopia.jpg) | [prot](searchlights/rest-close-protanopia.jpg) | [trit](searchlights/rest-close-tritanopia.jpg) | [issue-2186](../issue-2186/README.md) |
 
 **Reduced motion.** [held.mjs](../issue-2154/held.mjs) took Close and Home twice on one
-page, 20 s apart, with the snow on. `node tools/render-stack/framediff.mjs
-searchlights/held-close-a.png searchlights/held-close-b.png --over=8`, and the same for each
+page, 20 s apart, with the snow on. From the repository's root, `node tools/render-stack/framediff.mjs
+docs/screenshots/issue-2175/searchlights/held-close-a.png
+docs/screenshots/issue-2175/searchlights/held-close-b.png --over=8`, and the same for each
 pair:
 
 | Pair | Close, mean of 255 | Close, moved | Home, mean | Home, moved |
@@ -122,7 +123,7 @@ the Corvette's and the Harvester's, with the Light Scout too quiet to throw one.
 
 Every camera is inside gate 6's 8 ms ([r1](searchlights/stations-r1.json),
 [r2](searchlights/stations-r2.json)). On 16 December, with a class throwing up to four
-beams, the same cameras read 4.05 to 4.55 ms with six
+beams, the same cameras read 2.97 to 4.55 ms with six
 ([issue-1637/gpu](../issue-1637/gpu/README.md#the-runs-of-16-december)).
 
 ## Reproduce

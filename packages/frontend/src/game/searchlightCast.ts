@@ -37,7 +37,7 @@
  *   pass costs the triangles of what can shadow something, and the study's
  *   frame has a cap on those (docs/free-water-slice.md §7).
  *
- * Every number is TUNABLE (`HIGH_GRAPHICS.CAST`) until a frame is accepted.
+ * Every number is SPEC (`HIGH_GRAPHICS.CAST`), accepted on 13 December 2026.
  */
 
 import {

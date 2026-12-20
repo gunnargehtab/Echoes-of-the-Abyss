@@ -151,7 +151,7 @@ under half opacity neither hides a lamp from the chart nor holds one up.
 ### Searchlights a hull class throws
 
 *Accepted with the High graphics quality's searchlight look on 20 December 2026, by the
-owner, on the named GPU's frames
+owner, on the named GPU's frames of [issue-2185](screenshots/issue-2185/README.md)
 ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)). The owner
 decided on 24 November 2026 that a class's count is written here first, and on
 18 December 2026 that every count is one for now. The counts are SPEC.*
@@ -187,7 +187,7 @@ A new class takes its row by its idle SIG. `HIGH_GRAPHICS.LAMPS`
 #### The lamp each beam starts at
 
 *Accepted with the High graphics quality's searchlight look on 20 December 2026, by the
-owner, on the named GPU's frames
+owner, on the named GPU's frames of [issue-2185](screenshots/issue-2185/README.md)
 ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). The owner
 sent #1845's frames back on 17 December 2026, since every cone began in open water
 beside its hull, and decided the same day: each searchlight starts at a lamp the model
