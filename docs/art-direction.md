@@ -3673,10 +3673,10 @@ of every chrome colour in the frontend.
 
 ### Style
 
-- Transparent glass panels in the port and the lobby. In a match a panel is made of its
-  navy's material, and how opaque each is belongs to that dress: brass glass 92 %, nacre
-  84 %, gunmetal 95 %, paper 97 % ([style-neon-noir.md](style-neon-noir.md), "Navy
-  dress").
+- Transparent glass panels. In the port and the lobby a panel is plate VI's card. In a
+  match it is liquid glass tinted for its navy: a lens that magnifies the water behind it
+  and bends it across a clear rim, over a field frosted 0.6 to 1.5 px and veiled at 18 %
+  ([style-neon-noir.md](style-neon-noir.md), "Navy dress").
 - Soft blue holographic overlays
 - Pressure gauge motifs
 - Sonar-inspired minimap
@@ -3700,18 +3700,19 @@ status line, and the command panel keeps its full-size targets ([ui-ux.md](ui-ux
 
 ### Fonts
 
-A navy's faces are its dress's ([ui-ux.md](ui-ux.md) §12.5). This list was the brief
-before the four material directions were drawn, and the directions' own pairings replaced
-it in December 2026 (#2178). Two answers kept the brief and two did not:
+A navy's faces are its glass's ([ui-ux.md](ui-ux.md) §12.5). This list was the brief before
+the HUD was drawn. A first set of faces, from the four material directions, was built and
+not accepted (#2178), and the owner took the glass's faces on 20 December 2026 (#2182):
 
-- Bathyarch: Federo, an engraver's Art Deco face, replaces *angular industrial*. The
-  Brass Bathysphere is an instrument maker's console, and its brass plates are engraved.
-- Pelagia: Fraunces, a soft serif, replaces *soft rounded*. Soft stayed; the serif is the
-  Living Reef's.
-- Hadron: IM Fell English SC, the *sharp serif* asked for.
-- Abyssal: Big Shoulders Stencil, the *blocky military* face asked for.
+- Bathyarch: Oxanium, the *angular industrial* face asked for.
+- Pelagia: Audiowide, wide and round, for *soft rounded*.
+- Hadron: Bruno Ace SC, sharp small capitals with blade-cut joins. The brief asked for a
+  sharp *serif*, and the serif was dropped: Cinzel, the sharp serif tried, read as old
+  beside the other three.
+- Abyssal: Saira Stencil One, a stencil for *blocky military*.
 
-Every readout is in a tabular mono face in all four.
+Every readout is in a tabular mono face in all four, and labels, a key's words and prose
+in one body face for all four, Saira.
 
 ### UI FX
 

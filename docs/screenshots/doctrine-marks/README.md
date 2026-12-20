@@ -21,4 +21,4 @@ the first free navy.
 
 The Commune's, the Directorate's and the Knights' marks are not pictured: when these were
 taken a drive could not choose a navy before it readied (`drive.mjs --faction` now does).
-The frames also predate the navy dress (#2178), so the chrome in them is plate VI's. Both are held by `rendererSmoke.test.ts`, "doctrine marks".
+The frames also predate the glass (#2182), so the chrome in them is plate VI's. Both are held by `rendererSmoke.test.ts`, "doctrine marks".

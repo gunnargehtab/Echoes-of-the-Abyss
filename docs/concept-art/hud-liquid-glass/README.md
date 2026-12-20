@@ -1,10 +1,11 @@
 # In-match interface — liquid glass on the Console
 
 One HUD drawn as liquid glass on the Console's own seats, with each navy a slight tint and a
-few small changes on top. It is concept art and a decision aid, not a specification.
-[ui-ux.md](../../ui-ux.md) and [style-neon-noir.md](../../style-neon-noir.md) stay the
-source of every rule cited below, and nothing here changes one until the owner takes a
-frame and those documents are edited to say so.
+few small changes on top. The owner took it as drawn on 20 December 2026, with the orders
+panel narrowed to 288 px, and [ui-ux.md](../../ui-ux.md) §12.5 and
+[style-neon-noir.md](../../style-neon-noir.md) "Navy dress" are written from these frames.
+Those documents stay the source of every rule cited below: where a frame and one of them
+disagree, the document is right and the frame is redrawn.
 
 This is the fifth round, and the second in glass. The [first](../hud-mockups/README.md)
 chose the Console layout. The [second](../hud-materials/README.md) gave it four materials,
@@ -17,7 +18,17 @@ column and the command keys without a card.
 
 ## What the owner answered
 
-The owner answered the fourth round on 20 December 2026:
+The owner answered this round on 20 December 2026:
+
+- **The glass on the Console's seats:** taken as drawn. The documents are amended from
+  these frames, then the client is built.
+- **A greyed key's reason:** as drawn, `silent running` on the key and the whole sentence
+  in the hint bar.
+- **The orders panel's foot:** keep the centre box clear. The panel narrows to 288 px,
+  under §2's 340, and its lines wrap to more of them. The frames are redrawn so.
+
+"What the docs took", below, lists every amendment. They answered the fourth round the same
+day:
 
 - **The glass:** taken, with *"one more round of mockups (With lens on)"*.
 - **The tints:** as drawn, slight.
@@ -36,7 +47,7 @@ The owner answered the fourth round on 20 December 2026:
 
 A is taken because it is the only reading under which the note asks for something. What
 it bought over this plate is small, and "One glass" says how small. The reading goes to the
-owner on Look Calls with the frames, so it can be refused.
+owner on Look Calls with the frames, and the owner took the frames as drawn.
 
 ## What is held still
 
@@ -71,7 +82,7 @@ the room the Console's seats leave:
 - `IDLE — 1 WAITING · I TO GO` loses round two's `TAP OR`.
 - MINE and CHARGE are named as the client names them, without round two's `40` and `60`,
   and their greyed keys read `silent running` where round two printed `disabled — silent
-  running` ("What this breaks" has the options).
+  running` ("What the docs took" has the three ways).
 - `DRAW 6/4` stands on the strip with its segmented bar, as §2 keeps it while draw is made
   or asked for, and the contact log has its fold button.
 - `PING` prints `2,400 m` without round two's `cost`, and MENU loses `the water runs`.
@@ -129,8 +140,9 @@ The seats are §2's, and the same in all four:
   the Lid hatched in threat ink, the duct in the tells ink, a bead at 1,140 m and the
   ordered 1,200 m as a dashed ghost. The band names stand on the water beside it, and its
   readout, `1,140 m`, is a small glass at its foot.
-- **The orders** top left, 340 px wide from x 96, clear of the ribbon and its band names,
-  and as tall as what they hold, 235 to 239 px by navy.
+- **The orders** top left, 288 px wide from x 96, so their edge stops at x 384, clear of
+  the ribbon and its band names, and as tall as what they hold, 266 to 270 px by navy. At
+  that width the silence row's reading takes two lines and its gloss three.
 - **The contact log** top right, 340 px wide and 227 to 233 px tall by navy, about 21 % of
   the height against §2's cap of 30 %, with its fold button.
 - **The mission log** bottom right, 150 px tall, 14 % against a cap of 18 %, with its fold
@@ -196,16 +208,18 @@ were not set again on this round's seats.
 
 | Navy | Chrome | Centre box | Controls under 44 px | Type under 12 px | Texts under floor | Frame |
 | --- | --- | --- | --- | --- | --- | --- |
-| Consortium | 36.9 % | 5,142 px | 0 of 34 | 0 | 0 of 213 | [render](renders/Consortium.jpg) |
-| Commune | 36.7 % | 4,908 px | 0 of 34 | 0 | 0 of 208 | [render](renders/Commune.jpg) |
-| Directorate | 36.9 % | 4,955 px | 0 of 34 | 0 | 0 of 215 | [render](renders/Directorate.jpg) |
-| Knights | 36.8 % | 5,056 px | 0 of 34 | 0 | 0 of 208 | [render](renders/Knights.jpg) |
+| Consortium | 36.7 % | 0 px | 0 of 34 | 0 | 0 of 213 | [render](renders/Consortium.jpg) |
+| Commune | 36.5 % | 0 px | 0 of 34 | 0 | 0 of 208 | [render](renders/Commune.jpg) |
+| Directorate | 36.7 % | 0 px | 0 of 34 | 0 | 0 of 215 | [render](renders/Directorate.jpg) |
+| Knights | 36.6 % | 0 px | 0 of 34 | 0 | 0 of 208 | [render](renders/Knights.jpg) |
 
 Chrome counts every pixel the HUD changes, glass and shadow included, though the water
-shows through all of it. Of the Commune's 36.7 % and the Knights' 36.8 %, the shadows are
-2.2 and 2.3 points and the mission log 2.5 and 2.4. §2's count, "close to 30 %", has
-neither, since the mission log mounts only while a mission has lines; counted so, they read
-32.0 and 32.1 %. Every pixel in the centre box is the orders panel's foot (below).
+shows through all of it. Of the Commune's 36.5 % and the Knights' 36.6 %, the shadows are
+2.2 points each and the mission log 2.4 and 2.5. §2's count, "close to 30 %", has neither,
+since the mission log mounts only while a mission has lines; counted so, both read 31.9 %.
+Nothing is in the centre box: the orders panel ends at x 384, and its shadow is kept on its
+own side of that edge. The `006` in its header is SIG's band ink, so it is held at 3:1 as
+an information ink, with the words around it at 4.5:1.
 
 ## How they are made and checked
 
@@ -232,49 +246,38 @@ removes only the displacement from every glass layer, so frost, tint and veil st
 are hidden. `faces.mjs` sets whatever artboards stand in `artboards/`, so run now it would
 set this round's.
 
-## What this breaks
+## What the docs took
 
-The seats are §2's own, so taking a frame needs no amendment to §2's layout. What it does
-need, or would have to say:
+The seats are §2's own, so §2's layout did not change. On 20 December 2026 the owner took
+these frames as drawn, and the documents were amended from them (#2182):
 
-- **The orders panel's foot enters the centre box**, x 384–1536 by y 216–864, by about
-  5,000 px. The panel is 340 px wide from x 96, so its right edge stands past x 384, and
-  §2 makes it as tall as what it holds: two rows, their glosses and the withheld count come
-  to 235 to 239 px, so its foot reaches y 307 to 311. Nothing was trimmed to stop it. The
-  panel is also why the chrome by §2's count reads 32 % rather than close to 30 %: it grew
-  from about 138 px, three bare rows, to hold two glossed rows and the 44 px withheld
-  control. The client's panel is shorter, mostly because its status word shares the
-  reading's line and its fold is a 15 px line, not a 44 px control.
-- **§10.5's status column.** Each row stacks its status word over its reading, where §10.5
-  sets the word in a column beside it, so the countdown stands beside `OPEN` rather than
-  under it.
-- **§3's readout** stands beside the meter, not under it: `042` at 30 px to the tube's left
-  and the census to its right, in a 60 px strip. The meter itself is §3's 240 by 12 px.
-- **§12.5's dress.** The four materials of round two become four tints of one glass, and
+- **§2's orders panel** is 288 px wide, where the contact log and the mission log stay 340.
+  At 340 its foot reached about 5,000 px into the centre box, since §2 makes it as tall as
+  what it holds; at 288 its edge stops at x 384 and nothing of it is in the box. The owner
+  chose this over letting it reach in.
+- **§3's readout** stands beside the meter, not under it: `042` to the tube's left and the
+  census to its right, in the strip's one row. The meter itself is §3's 240 by 12 px.
+- **§7's reason** on a greyed key is `silent running`, 86 px, where §7 attached
+  `disabled — silent running`, which needs 149 px at 12 px on a key 111 px wide. The grey
+  already says disabled, and a press puts the whole sentence in the hint bar. `disabled —
+  silent`, which cuts the mode's name, and no reason on the key, as the client does today,
+  were the other two ways.
+- **§10.5's status word** stands on a line of its own over the reading, with a countdown
+  beside it, where §10.5 set the word in a 3.2rem column beside the reading and the
+  countdown under it.
+- **§12.5's dress** is four tints of one glass, and
   [art-direction.md](../../art-direction.md) "UI Direction" and
-  [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" give up their opacities, 84
-  to 97 %, for a lens veiled at 18 %. The doctrine marks and their rules stand as §12.5
-  writes them.
-- **§7's reason** on a greyed key. §7 attaches `disabled — silent running`, which needs
-  149 px at 12 px, and a key on the Console's grid is 111 px wide. Three ways:
-  - **A:** `disabled — silent`, which fits but cuts the mode's name in two.
-  - **B, taken:** `silent running`, 86 px. The grey already says disabled, so the key keeps
-    §7's reason whole, and the hint bar says the full sentence on a press.
-  - **C:** as the client does today, no reason on the key, the whole sentence in the hint
-    bar on a press.
-
-  B is taken because it keeps the reason a player reads beside the key without cutting a
-  word. §7 would say that a greyed key may carry its reason without the word `disabled`.
-- **The faces.** [style-neon-noir.md](../../style-neon-noir.md) "Type", §12.5's table and
-  [art-direction.md](../../art-direction.md) "Fonts" would take the four pairings above,
-  and "Fonts" would say the Hadron serif was dropped. "Typography" gives labels and
-  everything else to the data face, where these frames add a third voice, the shared Saira,
-  and set the percent sign and the ribbon's band names in it. Each new face would be
-  vendored as the eight are today.
-- **Two engraved legends** that are not on today's HUD: the Consortium's at SIG 60 and the
-  Directorate's at 400 m. Each is unlit, states a doctrine's threshold in plain words, and
-  stands whether or not the bend is live; the mark beside the value still shows only while
-  it is.
+  [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" give up the material
+  dresses' opacities, 84 to 97 %, for a lens over a field veiled at 18 %. §12.5 adds a cap
+  on the field that these frames do not draw: their water is dark, and a lamp's core
+  behind a pane in the game is not.
+- **The faces**: [style-neon-noir.md](../../style-neon-noir.md) "Type" and "Navy dress",
+  §12.5's table and [art-direction.md](../../art-direction.md) "Fonts" take the four
+  pairings above, the Hadron serif dropped, and Saira for labels, keys and prose.
+- **Two engraved legends**, the Consortium's at SIG 60 and the Directorate's at 400 m, in
+  §12.5's "Doctrine marks". Each is unlit, states a doctrine's threshold in plain words,
+  and stands whether or not the bend is live; the mark beside the value still shows only
+  while it is.
 
 ## Related
 

@@ -31,10 +31,11 @@ are the Low graphics quality's, and the chart's at both. Principle 3 is the tact
 layer's at both: loudness is read from an agent's lamps, halo and collar, in its
 faction's hue. At High the world's own light is not loudness and wears no faction hue.
 
-Since 17 December 2026 principles 2 and 4 are read with [Navy dress](#navy-dress) (#2178).
-A match's console is made of its navy's material, and material is not neon: a dress may
-ornament a frame and may not light one, so every glow on the HUD is still information.
-Principle 4's pressure hull is then one navy's of four. The port keeps plate VI's glass.
+Since 20 December 2026 principles 2 and 4 are read with [Navy dress](#navy-dress) (#2182).
+A match's console is glass tinted for its navy, and glass is not neon: its rim may catch a
+sheen and may not glow, so every glow on the HUD is still information. Principle 4's
+rain-on-glass is then the lens itself, which bends the water behind every pane. The port
+keeps plate VI's card.
 
 The reference plates: the four Pressure Cartography survey plates
 (I–IV) establish the dark-paper / neon-linework language, and the two
@@ -269,17 +270,17 @@ no information, which is bloom-everything by another route.
   and `1300` in amber-to-red (red when unaffordable — plate VI renders all
   costs hot red; in the live UI red is reserved for *can't afford*, amber for
   *can*, because red must keep meaning threat).
-- In a match each navy sets these two voices in its own two faces
-  ([Navy dress](#navy-dress)). The roles, the sizes and the rule that every readout is
-  tabular do not change, and the port keeps the faces above.
+- In a match each navy sets these two voices in its own two faces, and labels, a key's
+  words and prose in Saira, one face for all four ([Navy dress](#navy-dress)). The roles
+  and the rule that every readout is tabular do not change, and the port keeps the faces
+  above.
 
 ## UI chrome — the plate VI card
 
 The port's chrome: the title, the lobby, the menu, a result, and a match until the room's
-first snapshot. In a match the same panels wear the seat's navy
-([Navy dress](#navy-dress)), and this anatomy is the fifth dress, `plate`, that every
-other is measured against. Anatomy of any such panel or build button, transcribed from
-the build-menu plate:
+first snapshot. In a match the same panels are the seat's navy's glass
+([Navy dress](#navy-dress)), and this card is what the glass replaces there. Anatomy of
+any such panel or build button, transcribed from the build-menu plate:
 
 1. `abyss-panel` fill at 82–90 % opacity over the scene (glass, not opaque).
 2. 1 px `neon-magenta` bevel, outer halo per the glow recipe. Inactive panels
@@ -299,100 +300,91 @@ magenta halo; committing flashes the core white for one frame (a cavitation
 
 ## Navy dress
 
-[ui-ux.md](ui-ux.md) §12.5 gives each navy the material of its own console in a match, and
-keeps the layout, every value and every information ink the same for all four. These are
-the four dresses' tokens. They are developed from the four material directions in
-[concept-art/hud-materials/](concept-art/hud-materials/README.md), each onto the Console's
-own rectangles.
+[ui-ux.md](ui-ux.md) §12.5 makes a match's console one glass, tinted for the navy the player
+commands, and keeps the layout, every value and every ink the same for all four. These are
+the glass's tokens, taken from the frames the owner accepted on 20 December 2026
+([concept-art/hud-liquid-glass/](concept-art/hud-liquid-glass/README.md), #2182). Until then
+this section held four material dresses, brass, nacre, gunmetal and paper (#2178), which
+were built and not accepted.
 
-### Role inks
+### The pane
 
-Every dress fills the same twelve roles, so a draw site names a role and never a material.
-`plate` is the plate VI card above, listed so the roles can be read against the tokens
-they replace.
+A pane is four layers in its panel's outline, drawn in this order:
 
-| Role | What it inks | `plate` | `brass` | `reef` | `cic` | `atlas` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `ground` | A panel's body | `#0D1C28` | `#0E2A2E` | `#0C1433` | `#1B222B` | `#102843` |
-| `well` | A key's face, a meter's groove | `#000000` | `#141819` | `#070B1F` | `#0B1B20` | `#0C1F36` |
-| `frame` | The frame's own material | `#FF3DA6` | `#B08D57` | `#E8EEF5` | `#8A96A3` | `#D6E6F0` |
-| `frameHi` | The frame where light catches it | `#FF3DA6` | `#E8C98A` | `#9B7BFF` | `#C9D3DC` | `#C9A45C` |
-| `frameLo` | The frame in shadow, and engraving | `#FF3DA6` | `#2A1F10` | `#F4A9D6` | `#0A0E12` | `#163F6E` |
-| `head` | A header's ground | `#0D1C28` | `#6B1F24` | `#0C1433` | `#2A333E` | `#102843` |
-| `title` | Title type, on `head` | `#35E0FF` | `#E9DEC4` | `#D6E6F0` | `#D6E6F0` | `#D6E6F0` |
-| `text` | Body type and values | `#D6E6F0` | `#E9DEC4` | `#D6E6F0` | `#D6E6F0` | `#D6E6F0` |
-| `textDim` | Labels and captions | `#6F8A9C` | `#A89E88` | `#8798B4` | `#8E9FAD` | `#A8C2DC` |
-| `tells` | Passive readouts, a toggled key | `#35E0FF` | `#A8D0E0` | `#4FF0E0` | `#35E0FF` | `#7FB8D8` |
-| `asks` | Anything interactive and armed | `#FF3DA6` | `#E0609A` | `#FF6FC0` | `#FF3DA6` | `#E04BB0` |
-| `off` | A greyed control's material | `#6F8A9C` | `#8A857A` | `#7E8AA4` | `#3A4552` | `#5E7FA6` |
+1. **Two shadows**, below the pane and never above it: a contact line 1.5 px down at 45 %,
+   and a soft drop 8 px down at 34 %, inset 6 px. Both are cut away under the pane's own
+   outline, since the glass shows what lies behind it and not its own shadow.
+2. **The lens**, the whole outline. The water behind the pane is magnified about its
+   centre, and bent outward across the rim band by a displacement map computed from the
+   outline's signed distance. The map is run three times, at 1, 1.03 and 1.06 times the
+   bend, and each run keeps one channel, red, green and blue, so a bright thing seen
+   through the rim fringes the way a real lens does. Then a 0.6 px blur, saturation 1.7 and
+   brightness 1.08, over the tint at seven tenths of its alpha.
+3. **The field**, the outline inset by the rim band: the lens's output frosted by the
+   navy's blur, saturation 1.5 and brightness 0.8, then capped (below), then veiled by
+   `rgba(4, 9, 14, 0.18)` under the tint as a vertical gradient, 1.25, 0.7 and 1 times its
+   alpha. Every text in the pane stands on the field.
+4. **The rim**: a 1.2 px line on the outline in the navy's rim colour, strongest at the top
+   left and the bottom right, a white sheen at 13 % fading to nothing halfway down, and a
+   dark inner line 1.5 px in at 42 %. Ornament (bolts, pins, a titanium edge, a staff) is
+   drawn here, inside the outline.
 
-Panel opacity is the dress's too: glass is seen through and paper is not. `plate` 86 %,
-`brass` 92 %, `reef` 84 %, `cic` 95 %, `atlas` 97 %.
+The **cap** is what holds rule 3 of §12.5 over a lamp's core or a searchlight's pool: the
+field never shows the water brighter than the level at which the glass's label ink keeps
+4.5:1 over it. The frames' water is dark and never reaches it, so the cap changes nothing
+in them; the build sets the level and its test measures the floors over white.
 
-None of these is re-derived per colour-vision palette. A dress owns no information ink, and
-the chrome tokens they replace were already shared by all three palettes
-([Colour-vision palettes](#colour-vision-palettes)). What a dress must hold instead is
-contrast on its own material: `text` and `title` at least 7:1 on `ground` and `head`,
-`textDim` at least 4.5:1, `tells` and `asks` at least 3:1. A key's label holds the same
-on the key's own face: 7:1 live, 4.5:1 greyed. `hudDress.test.ts` measures it.
+A small pane, a key or a chip, takes three quarters of its navy's rim band. The contact
+log's field is veiled at 0.26 and tinted at six tenths: Tier 1's ink, the dimmest of the
+four, is read on it, and a tint lifts the ground it lies on.
 
-### Material ramps
+| Navy | Tint | Tint alpha | Rim colour | Corners | Rim band | Bend | Magnified | Frost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Consortium | `#967042` | 0.16 | `#FFE4BE` | 12 px | 12 px | 210 | 1.16 | 1.2 px |
+| Commune | `#409E80` | 0.15 | `#D6FFEC` | 24 px, 40 px at the bottom right | 13 px | 300 | 1.22 | 1.5 px |
+| Directorate | `#606284` | 0.17 | `#E2E4FF` | 5 px, 14 px chamfers at top left and bottom right | 11 px | 180 | 1.14 | 1 px |
+| Knights | `#3460AA` | 0.17 | `#E8F0FF` | 8 px | 10 px | 160 | 1.12 | 0.6 px |
 
-What a frame is shaded with, beyond its three role inks. A rail is flat bands of its ramp,
-one pixel each, and never a gradient or a texture on the canvas HUD.
+*Bend* is the displacement's scale: an offset of half that many pixels where the map
+swings fully. Ornament by navy: the Consortium's two bolts and the Knights' two pins, 2.6
+px, at the top corners of a pane over 120 by 60 px; the Directorate's titanium edge along
+each pane's top, `#ECF0FF` at 85 %; and the Knights' staff, five rules 3 px apart at the
+foot of a pane over 80 px tall, in their rim colour at 10 %. The Knights' two rule lines
+are doubled.
 
-| Dress | Ramp | Hex |
+### Inks
+
+The glass's own inks are one set for all four navies, and every information ink stays the
+colour-vision palette's ([Colour-vision palettes](#colour-vision-palettes)).
+
+| Role | What it inks | Hex |
 | --- | --- | --- |
-| `brass` | Spec cap, brass shadow, recess | `#F6E2AE`, `#5A4527`, `#1A130A` |
-| `brass` | Verdigris, enamel highlight, deep glass | `#3E8E7E`, `#8A2D33`, `#061517` |
-| `brass` | A lit key's label, a dead key's face | `#C4EDE2`, `#37342F` |
-| `cic` | Gunmetal 950, 900, 700, 600 | `#0A0E12`, `#12171D`, `#2A333E`, `#3A4552` |
-| `cic` | The water glass's port edge | `#2F7E78` |
-| `atlas` | An index card, and one lit | `#163454`, `#1E4268` |
+| `text` | Body type, titles and values | `#EEF4F7` |
+| `label` | Labels, glosses, captions, a legend | `#B4C4CF` |
+| `off` | A greyed control's words | `#9AA8B2` |
+| `tells` | A toggled key, a passive readout | `#40E0FF` |
+| `asks` | Anything interactive and armed | `#FF4FD8` |
 
-The Reef has no ramp: nacre is its three frame inks at low alpha.
+`tells` stands 26 ΔE from the friendly teal and Tier 2 and Tier 3's inks, its three
+nearest, and `asks` 43 ΔE from crystal's violet, its nearest, so neither reads as
+information.
 
 ### Type
 
-| Dress | Display | Data |
+| Navy | Display | Data |
 | --- | --- | --- |
 | `plate` | Big Shoulders Display 600 | the system monospace |
-| `brass` | Federo 400 | IBM Plex Mono 500 |
-| `reef` | Fraunces 600 | DM Mono 500 |
-| `cic` | Big Shoulders Stencil Display 700 | JetBrains Mono 500 |
-| `atlas` | IM Fell English SC 400 | Courier Prime 400 |
+| Consortium | Oxanium 700 | Share Tech Mono |
+| Commune | Audiowide | Space Mono |
+| Directorate | Saira Stencil One | Kode Mono |
+| Knights | Bruno Ace SC | Geist Mono |
 
-All eight are under the SIL Open Font License 1.1 and vendored beside the display face
+Labels, a key's words and prose are Saira 400 to 600 in all four, 12 px at the least.
+Every face is under the SIL Open Font License 1.1 and is vendored beside the display face
 (`packages/frontend/src/assets/fonts/`), so the client still works offline. Every data
-face is monospaced, which is what keeps a readout's digits from shifting.
-
-### Anatomy
-
-Each dress answers the same eight questions, and the answers are drawn inside the box the
-Console hands them.
-
-| Part | `brass` | `reef` | `cic` | `atlas` |
-| --- | --- | --- | --- | --- |
-| Band (strip, console) | Deep glass under a brass rail | A shell whose free edge is lobed, the lobes cut from its own depth | Gunmetal under one titanium edge | Paper, ruled along its free edge |
-| Panel | Teal glass in a brass frame over a verdigris hairline, a rivet in each corner | A 16 px shell, pearl rim, violet sheen, a radiolarian lattice | A plate chamfered at two corners over a water-glass well, two cap screws | A ruled sheet held by two brass pins |
-| Header | A brass rail with an oxblood cartouche cut to the title | A hairline under the title | An engraved title plate | A rule closed by an engraver's diamond |
-| Key | Bakelite in a brass collar, verdigris when on | A pill, its rim biolume when on | A recessed cap over a backlight bar when on | An index card with a dog-ear, ruled in ink when on |
-| Key, armed | Collar and face in `asks` | Rim and label in `asks` | Edge and bar in `asks` | Ruled in `asks` |
-| Chip | A brass-edged well | A small shell | A cap over a status bar | A card |
-| SIG housing | A sight glass, the stops notched in the brass | A membrane tube, a pearl bead over each stop | A pod of twenty segments, the stops cut full height | An engraved scale, a division every 10 and the stops cut longer |
-| Scope bezel | A brass ring, riveted | A pearl rim, a bead at each bearing | A bolted bezel, a tick at each bearing | A compass card's ticks |
-| Ladder tube | Glass between brass caps | A membrane tube | A gunmetal slot | A ruled column |
-
-Only a lit key takes a halo, toggled or armed, and only in the Reef, where the rim is the
-whole of the key's state. Ornament never does (ui-ux.md §12.5, rule 2).
-
-The strip's second row of readouts stands on the row above its last pixel, so a band's
-edge is thinner there than on the console: one line of brass, of titanium or of ink, and a
-plain lip under the Reef's SIG column with the lobes starting after it.
-
-The DOM panels over the water (the orders panel and the two logs) take the same role inks
-and faces. Their frames are the dress in CSS: a 1 px border and an inset outline, and for
-the Consortium a full-width enamel strip in place of the cartouche.
+face is monospaced, which is what keeps a readout's digits from shifting. A large numeral
+is set in its data face's bold, except the Consortium's: Share Tech Mono has one weight,
+and it is never synthesised bold.
 
 ## Faction accents on a neon-noir ground
 
@@ -400,8 +392,8 @@ Faction identity (see [factions.md](factions.md) and the palette table in
 [art-direction.md](art-direction.md)) rides *on top of* the chrome. The faction
 colour appears in unit running lights, wireframe silhouettes, and the
 player-colour trim only: a frame never wears it. The port's frame is always
-cyan/magenta, and a match's is its navy's material ([Navy dress](#navy-dress)),
-which is brass, nacre, gunmetal or paper and is no navy's signal colour.
+cyan/magenta, and a match's is its navy's glass ([Navy dress](#navy-dress)), tinted
+bronze, sea green, slate or cyanotype, which is no navy's signal colour.
 
 | Faction | Neon signal | Noir treatment |
 | --- | --- | --- |
@@ -1222,10 +1214,10 @@ off the ground.
   reserved for one-frame cores (ping front, commit flash).
 - No stacking halos on interface elements, no bloom slider: the lamp halo is one toggle.
   Two glow layers per interface element, hard cap.
-- No dress on information. A dress token never inks a SIG band, a tier, a threat, a
-  resource or a price, and no dress's material is a navy's signal colour.
-- No lit ornament. A rivet, a lobe, a bolt or a pin is a flat fill; a frame's highlight is
-  a 1 px line of its ramp and never a glow.
+- No tint on information. The glass's tint or rim never inks a SIG band, a tier, a
+  threat, a resource or a price, and no tint is a navy's signal colour.
+- No lit ornament. A bolt or a pin is a small fill with one white point on it, a rim is a
+  1.2 px line, and the glass's sheen is white at 13 % at most: none of them ever glows.
 
 ## Transcription targets
 
@@ -1244,10 +1236,9 @@ off the ground.
   elements only — the verdict banner, the inspector's name line, panel title
   strips — and every readout stays in the data voice.
 
-- `packages/frontend/src/game/hudDress.ts` — the navy dresses' role inks, opacities and
-  faces, one table for the canvas HUD and the DOM panels. `hudDressKit.ts` beside it holds
-  the material ramps and each dress's anatomy as drawing, and `App.css` (`[data-dress]`)
-  the DOM panels' frames.
+- `packages/frontend/src/game/hudDress.ts` — the glass's inks and the four navies' tints,
+  rims, corners, bends and faces, one table for the canvas HUD and the DOM panels. Until
+  the glass is built (#2182) it holds the four material dresses of #2178.
 
 When this doc and the code disagree, one of them is wrong — say which one you
 are changing and why.

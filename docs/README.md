@@ -94,8 +94,8 @@ The design bible for **Echoes of the Abyss**. Start with the two system docs —
 | **[naming.md](naming.md)** | Title, taglines, logo direction |
 | **[concept-art/](concept-art/)** | Five survey plates in the Pressure Cartography language, plus two neon-noir presentation plates |
 | **[concept-art/hud-mockups/](concept-art/hud-mockups/)** | Three directions for the in-match HUD — ring menus, a classical console, and today's interface done properly — as ten frames of one moment, with what each keeps of [ui-ux.md](ui-ux.md) and what it breaks |
-| **[concept-art/hud-materials/](concept-art/hud-materials/)** | Four material directions for the same HUD moment — Brass Bathysphere, Living Reef, Abyssal CIC, Cyanotype Atlas — each as a frame and a component kit, with the style rules each breaks. Each is now one navy's dress in a match (ui-ux.md §12.5) |
-| **[concept-art/hud-liquid-glass/](concept-art/hud-liquid-glass/)** | The same HUD moment as liquid glass: one layout of glass lenses that bend the water at their rims, and each navy a tint, a corner, its faces and its doctrine's mark. Proposed, not adopted |
+| **[concept-art/hud-materials/](concept-art/hud-materials/)** | Four material directions for the same HUD moment — Brass Bathysphere, Living Reef, Abyssal CIC, Cyanotype Atlas — each as a frame and a component kit, with the style rules each breaks. Each was built as one navy's dress in a match and not accepted (#2178) |
+| **[concept-art/hud-liquid-glass/](concept-art/hud-liquid-glass/)** | The same HUD moment as liquid glass: one layout of glass lenses that bend the water at their rims, and each navy a tint, a corner, its faces and its doctrine's mark. Taken as the match HUD on 20 December 2026 (ui-ux.md §12.5) |
 
 ## Technical
 

@@ -225,7 +225,8 @@ function page(name, N) {
     shadows.push(
       `<svg class="sh" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" viewBox="0 0 ${w} ${h}">` +
         `<defs><mask id="${id}-sm" maskUnits="userSpaceOnUse" x="-40" y="-40" width="${w + 80}" height="${h + 80}">` +
-        `<rect x="-40" y="-40" width="${w + 80}" height="${h + 80}" fill="#fff"/><path d="${d}" fill="#000"/></mask></defs>` +
+        // A pane whose edge is the centre box's edge keeps its shadow on its own side.
+        `<rect x="-40" y="-40" width="${w + (opts.clearRight ? 40 : 80)}" height="${h + 80}" fill="#fff"/><path d="${d}" fill="#000"/></mask></defs>` +
         `<g mask="url(#${id}-sm)">` +
         (opts.drop === false
           ? ''
@@ -615,9 +616,11 @@ function page(name, N) {
     // The orders as the Sorrowgate's panel holds them at T+06:24: two rows, each the
     // court's reading over its plain gloss, word for word from the mission's literal; the
     // station's countdown to the arch's fall at T+10:40; and the withheld list folded to
-    // its count. The tender rows are not revealed until T+11:20.
+    // its count. The tender rows are not revealed until T+11:20. The panel is 288 px wide,
+    // not §2's other 340, so its edge stops at x 384 and it stays out of the centre box
+    // whatever it holds: the owner's call of 20 Dec (#2182). Its lines wrap to that width.
     const x = 96;
-    const w = 340;
+    const w = 288;
     const b = small;
     const p = b + 4;
     const rows = [
@@ -627,6 +630,7 @@ function page(name, N) {
         INK.label,
         'The flight holds at the arch.',
         'Hold under the arch until it falls, then go to the two Harvester hulls: the tenders.',
+        1,
         2,
         '04:16',
       ],
@@ -637,14 +641,17 @@ function page(name, N) {
         'The flight stays under twenty.',
         'Keep every escort under SIG 20 — the reading in the orders panel’s header. Diving goes over.',
         2,
+        3,
       ],
     ];
     let inner =
       title(16, p, 'ORDERS') +
-      `<span class="t u12 lb" data-role="label" style="right:16px;top:${p + 2}px">flight SIG <span class="mono" style="color:${INK.sigLow}">006</span> <span class="mono">/ 020</span></span>` +
+      // 006 is SIG's band ink, an information ink, so it owes 3:1 and its words 4.5:1.
+      `<span class="t u12 lb" data-role="label" style="right:16px;top:${p + 2}px">flight SIG <span class="mono" data-role="signal" style="color:${INK.sigLow}">006</span> <span class="mono">/ 020</span></span>` +
       `<i class="hair" style="left:16px;right:16px;top:${p + 20}px"></i>`;
     let yy = p + 27;
-    rows.forEach(([word, icon, ink, reading, gloss, lines, clock]) => {
+    // Each row's line counts are what its words wrap to at 234 px (glossh.mjs checks them).
+    rows.forEach(([word, icon, ink, reading, gloss, readLines, lines, clock]) => {
       inner +=
         `<span class="t" style="left:16px;top:${yy}px;color:${ink}">${ico(icon, 14)}</span>` +
         `<span class="t u12 b" data-role="${ink === INK.label ? 'label' : 'signal'}" style="left:38px;top:${yy + 1}px;color:${ink};letter-spacing:.08em">${word}</span>` +
@@ -653,14 +660,9 @@ function page(name, N) {
           : '') +
         // Neither row is a keystone or terminal, so the result does not count it and it
         // carries OPTIONAL at its reading's foot (§10.5), as the client's weight word.
-        T(
-          38,
-          yy + 16,
-          `${esc(reading)} <span class="u12 lb" data-role="label" style="letter-spacing:.08em">OPTIONAL</span>`,
-          'u13 ink'
-        ) +
-        `<span class="t lb gloss" data-role="label" style="left:38px;top:${yy + 33}px;width:${w - 38 - 16}px">${esc(gloss)}</span>`;
-      yy += 33 + lines * 15 + 9;
+        `<span class="t u13 ink reading" style="left:38px;top:${yy + 16}px;width:${w - 38 - 16}px">${esc(reading)} <span class="u12 lb" data-role="label" style="letter-spacing:.08em">OPTIONAL</span></span>` +
+        `<span class="t lb gloss" data-role="label" style="left:38px;top:${yy + 17 + readLines * 16}px;width:${w - 38 - 16}px">${esc(gloss)}</span>`;
+      yy += 17 + readLines * 16 + lines * 15 + 9;
     });
     // The withheld list, folded by the player to its count: a control, so 44 px.
     inner +=
@@ -668,12 +670,12 @@ function page(name, N) {
       `<i class="ctl" data-ctl="fold-withheld" style="left:12px;top:${yy}px;width:${w - 24}px;height:44px"></i>` +
       `<span class="t u12 lb" data-role="label" style="left:38px;top:${yy + 14}px"><span class="mono">7</span> actions withheld <span class="chev">▸</span></span>`;
     const h = yy + 44 + b;
-    // Its right edge stands past x 384, so its foot enters the centre box (y 216 down):
-    // what the panel holds sets its height (ui-ux.md §2), and nothing is trimmed to stop
-    // it. It casts its contact line and no drop, so its shadow adds nothing more there.
+    // What the panel holds sets its height (ui-ux.md §2). It casts its contact line and no
+    // drop, as it did when its foot reached into the centre box.
     glass(x, TOP, w, h, inner.replace(/class="t u13 lb"/g, 'class="t u13 lb" data-role="label"'), {
       band: b,
       drop: false,
+      clearRight: true,
     });
   }
   {
@@ -1110,7 +1112,7 @@ body{margin:0;background:#06101a}
 .big{font-size:64px;font-weight:${N.bigWeight};letter-spacing:-.02em}
 .sig{font-size:30px;font-weight:${N.bigWeight};letter-spacing:-.01em}
 .prose{white-space:normal;font-size:12.5px;line-height:15px}
-.gloss{white-space:normal;font-size:12px;line-height:15px}
+.gloss{white-space:normal;font-size:12px;line-height:15px}.reading{white-space:normal;line-height:16px}
 .b{font-weight:600}
 .ink{color:${INK.text}}.tt{color:#DCE6EC}.lb{color:${INK.label}}.of{color:${INK.off}}
 .am{color:${INK.sigMid}}.rd{color:${INK.threat}}.tl{color:${INK.tells}}.ak{color:${INK.asks}}

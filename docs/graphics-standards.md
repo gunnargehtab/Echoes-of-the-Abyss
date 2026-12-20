@@ -331,10 +331,10 @@ conveniences rather than palette entries. What they owe each other instead is co
 see "Block 2b — the derived palette" in [asset-prompts-3d.md](asset-prompts-3d.md), which
 carries the registry and the one-name-one-value rule.
 
-A navy's dress in a match ([ui-ux.md](ui-ux.md) §12.5) is chrome and obeys the same
-rule: its role inks and material ramps are the tables in
-[style-neon-noir.md](style-neon-noir.md#navy-dress), and a hex a dress draws that is not
-in them is unlisted. A dress never takes its navy's primary, which stays the hull's.
+The glass in a match ([ui-ux.md](ui-ux.md) §12.5) is chrome and obeys the same rule: its
+inks, tints and rim colours are the tables in
+[style-neon-noir.md](style-neon-noir.md#navy-dress), and a hex the glass draws that is not
+in them is unlisted. A tint never takes its navy's primary, which stays the hull's.
 
 A texture on a model obeys the same rule. A navy's trim sheet
 ([art-direction.md](art-direction.md#uv-layout-and-trim-sheets--spec)) is one grey channel
