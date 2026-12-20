@@ -734,6 +734,7 @@ export const items = {
   2150: 'The High look freezing the game for up to a fifth of a second after the camera jumps',
   2156: 'The game re-checking every triangle of the sea floor to place the listener, causing half-second hitches about once a second',
   2168: 'Four test drives that could mistake the graphics load clearing after a camera jump for a freeze, so their readings get a pause first',
+  2187: 'Fourteen parts on a few ships and seabed props drawn with their inside faces out, and no check that would have caught it',
   2151: 'The Knights’ ships looking purple instead of pale metal on a real graphics card',
   2154: 'Making the looks the owner accepted on 13 December permanent, and recording their checks',
   2158: 'Three small leftovers from the pale-metal fix, each waiting for the owner’s call on the look',

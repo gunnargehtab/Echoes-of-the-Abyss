@@ -948,6 +948,7 @@ and no row below is open.
 | High stalling for 51–205 ms after a camera jump | [#2150](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2150) |
 | The listener’s ground lookup raycasting the whole terrain each snapshot | [#2156](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2156) |
 | Four GPU drives reading a camera jump's load drain as a stall | [#2168](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2168) |
+| Fourteen closed hull parts facing inward, with no gate on a solid's winding | [#2187](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2187) |
 
 **How the project runs**
 
