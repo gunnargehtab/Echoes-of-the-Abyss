@@ -82,6 +82,11 @@ LOW="QUALITY=low FRAMES=home,close,survey"
 want low-main-a && run low-main-a "$MAIN" - $LOW
 want low-main-b && run low-main-b "$MAIN" - $LOW
 want low && run low "$HOME_REF" - $LOW
+# A boot of main settles in one of two states at Low, 1.4% of Home's pixels apart, so
+# more takes of each tree show both.
+want low-main-c && run low-main-c "$MAIN" - $LOW
+want low-main-d && run low-main-d "$MAIN" - $LOW
+want low-b && run low-b "$HOME_REF" - $LOW
 want time-main-a && run time-main-a "$MAIN" "$C" QUALITY=high
 want time-a && run time-a "$HOME_REF" "$C" QUALITY=high
 want time-main-b && run time-main-b "$MAIN" "$C" QUALITY=high
