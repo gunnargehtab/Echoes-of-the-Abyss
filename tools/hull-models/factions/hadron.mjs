@@ -850,6 +850,18 @@ export function panelSeams(root, mat, { from, to, count, halfBeam }) {
  * deck is three of them; a raised coaming would say "landing pad", and the
  * block says "let into". The geometry is `plan`'s own extrude-then-turn, so
  * a hole's outline lands on the same side its points name.
+ *
+ * A hole is handed to three counter-clockwise whichever way its points were
+ * listed. `ExtrudeGeometry` wants the outline clockwise and its holes the
+ * other way, and turns a clockwise hole round only inside the branch that
+ * turns a counter-clockwise outline, so a clockwise hole in an outline
+ * already clockwise is extruded as given and its walls face into the plate.
+ * The material is single-sided, so a well's far wall was culled and the
+ * well read as a hole with no side: the Offertory's flight deck and both
+ * cradle rims, the Antiphon's landing deck and the Harvester's starboard
+ * bay frame (#2187). A port and a starboard copy differed because mirroring
+ * z turns a loop the other way. Only the order of a hole's points changes,
+ * and only for a hole that was wrong, so no corner moves.
  */
 function wellPlate(outline, holes, t) {
   const path = (pts, into) => {
@@ -858,7 +870,10 @@ function wellPlate(outline, holes, t) {
     return into;
   };
   const shape = path(outline, new THREE.Shape());
-  for (const h of holes) shape.holes.push(path(h, new THREE.Path()));
+  for (const h of holes) {
+    const clockwise = THREE.ShapeUtils.isClockWise(h.map(([x, z]) => new THREE.Vector2(x, -z)));
+    shape.holes.push(path(clockwise ? [...h].reverse() : h, new THREE.Path()));
+  }
   const geo = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, steps: 1 });
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, -t / 2, 0);

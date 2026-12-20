@@ -318,6 +318,19 @@ export function loft(profile, facets = 10, phase = 0) {
  * face, and `check.mjs` cannot see, since a flipped face keeps its name,
  * count and bounds. Close both ends to a point, a zero station, and there
  * is no cap at all.
+ *
+ * So the wind is taken from the result, as seabed.mjs `shaft` `wound` takes
+ * it: every sweep is closed, each end capped or drawn to a point, so the
+ * volume its triangles enclose has a sign, and a negative one means the
+ * section ran against the stations and every face is in. Two corners of
+ * every triangle are swapped then. Which way a sweep faces turns on the
+ * stations' order as much as the section's: `grownKeel` passes the same
+ * section to three hulls, and the Verger alone lists its keel stern first,
+ * x rising, so its keel shipped inside out whole (#2187). Reversing the
+ * section or the stations there instead would have moved the surface: the
+ * port and starboard rule below picks each quad's diagonal by the section's
+ * own order. Swapping corners moves nothing, and a sweep already facing out
+ * is left exactly as it was pushed.
  */
 export function sweep(stations, section) {
   const ring = (st) => {
@@ -367,6 +380,16 @@ export function sweep(stations, section) {
   // against it, which puts each end's face on the same side as the sides.
   cap(rings[0], stations[0], false);
   cap(rings[rings.length - 1], stations[stations.length - 1], true);
+  // Six times the enclosed volume, signed; inside out if negative (#2187).
+  let six = 0;
+  for (let i = 0; i < v.length; i += 9)
+    six +=
+      v[i] * (v[i + 4] * v[i + 8] - v[i + 5] * v[i + 7]) +
+      v[i + 1] * (v[i + 5] * v[i + 6] - v[i + 3] * v[i + 8]) +
+      v[i + 2] * (v[i + 3] * v[i + 7] - v[i + 4] * v[i + 6]);
+  if (six < 0)
+    for (let i = 0; i < v.length; i += 9)
+      for (let c = 0; c < 3; c++) [v[i + 3 + c], v[i + 6 + c]] = [v[i + 6 + c], v[i + 3 + c]];
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
   geo.computeVertexNormals();
