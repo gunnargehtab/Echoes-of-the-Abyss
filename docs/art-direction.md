@@ -965,7 +965,10 @@ and less ground.*
 - **The lamp's housing casts nothing.** A seat is on the glass of its lamp, with the plate
   that carries it a hand away. Plate within `LAMPS.FITTING_M` of the lamp, at the scale
   the hull is drawn, is left out of the map. The lamp itself is no caster, since the map
-  holds cladding alone.
+  holds cladding alone. **It is 2 m, by the owner's call** of 20 December 2026, on the
+  named GPU's frames of 2 m and 8 m: the deck cuts the beam wherever it stands in it. The
+  two not taken: **8 m**, where only a long deck cuts a beam and most pools stay whole, and
+  **no cut**, where a hull takes its beam and never shadows it.
 - **What a beam loses is its model's.** [own-plate.md](screenshots/issue-2185/own-plate.md)
   measures all 61 models that throw a beam, at 28 degrees under the level, about where a
   hull on station looks. A lamp on the stem loses nothing. A lamp on a long foredeck is

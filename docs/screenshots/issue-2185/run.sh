@@ -75,5 +75,19 @@ want knights-before && run knights-before "$BASE" "$K" QUALITY=high
 want knights && run knights "$HOME_REF" "$K" QUALITY=high
 want cruiser-8 && FITTING=8 run cruiser-8 "$HOME_REF" "$C" QUALITY=high
 want knights-8 && FITTING=8 run knights-8 "$HOME_REF" "$K" QUALITY=high
+# On the owner's 2 m: Low against main with main twice for the noise, the timing run's
+# two drives of each tree in turn, the Knights on this branch, and a clip.
+MAIN=${MAIN:-456b886e}
+LOW="QUALITY=low FRAMES=home,close,survey"
+want low-main-a && run low-main-a "$MAIN" - $LOW
+want low-main-b && run low-main-b "$MAIN" - $LOW
+want low && run low "$HOME_REF" - $LOW
+want time-main-a && run time-main-a "$MAIN" "$C" QUALITY=high
+want time-a && run time-a "$HOME_REF" "$C" QUALITY=high
+want time-main-b && run time-main-b "$MAIN" "$C" QUALITY=high
+want time-b && run time-b "$HOME_REF" "$C" QUALITY=high
+want time-knights && run time-knights "$HOME_REF" "$K" QUALITY=high
+want rest && run rest "$HOME_REF" - QUALITY=high
+want clip && run clip "$HOME_REF" "$C" UNPACED=0 CLIP=1 RECORD_VIDEO="$OUT/clip"
 echo "=== done $(date +%T)" >> "$LOG"
 exit $FAILED
