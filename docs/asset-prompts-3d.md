@@ -152,21 +152,27 @@ under half opacity neither hides a lamp from the chart nor holds one up.
 
 *In development with the High graphics quality, and not accepted
 ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). The owner
-decided on 24 November 2026 that a class's count is written here first, and took this
-rule in session on 28 November 2026.*
+decided on 24 November 2026 that a class's count is written here first, and on
+18 December 2026 that every count is one for now
+([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)).*
 
-At High an own hull throws a beam from each searchlight its class carries
-([art-direction.md](art-direction.md#a-beam-from-each-lamp)). The count is the class's
-glow band above, by its idle SIG in [units.md](units.md): a class built loud carries more
-lamps. A hull's live SIG still sets how bright each burns, so a class with four throws
-none on Silent Running.
+At High an own hull throws one beam, from its bow lamp
+([art-direction.md](art-direction.md#a-beam-from-each-lamp)). The count is written by the
+glow band above, by idle SIG in [units.md](units.md), and is one in every band. A hull's
+live SIG still sets how bright its beam burns, so no class throws one on Silent Running.
 
-| Glow band, by idle SIG | Lamps | Which | Classes |
+| Glow band, by idle SIG | Beams | Which | Classes |
 | --- | --- | --- | --- |
 | 0–15, nearly black | 1 | The bow lamp | Light Scout, Spinner, Precentor, Cantus, Drifter, Verger, Antiphon, Glider, Acolyte, Herald, Weaver, Blight, Lure, Reed, Bower, Rootstock |
-| 16–35, dim running lights | 2 | The bow lamp and the mast lamp | Corvette, Abyssal Submersible, Harvester, Chorister, Sower, Freighter, Beacon, Thurible, Lance, Tocsin, Succentor, Offertory |
-| 36 and over, sustained glow and brighter | 4 | Those two, and a flood to port and to starboard | Cruiser, Clarion, Tender, Bulwark, Dredge, Reciter, Broadside, Furnace, Caisson, Derrick, Responsory, Gantry |
+| 16–35, dim running lights | 1 | The bow lamp | Corvette, Abyssal Submersible, Harvester, Chorister, Sower, Freighter, Beacon, Thurible, Lance, Tocsin, Succentor, Offertory |
+| 36 and over, sustained glow and brighter | 1 | The bow lamp | Cruiser, Clarion, Tender, Bulwark, Dredge, Reciter, Broadside, Furnace, Caisson, Derrick, Responsory, Gantry |
 | A carrier's craft, whatever its SIG | 1 | The bow lamp | Spark, Runner, Treble, Versicle |
+
+Through 18 December 2026 the second band threw two beams, its bow lamp's and its mast
+lamp's, and the third four, with a flood to port and to starboard. Those lamps stay in
+the list below and are not thrown. One hull throws its mast lamp's beam in place of a bow
+beam, since its model draws no bow lamp: the Knights' Harvester. Which others do is open
+with the owner, on Look Calls.
 
 A searchlight is a beam the world pass throws, and it starts at a lamp the model already
 draws ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). No UNIT block
@@ -186,11 +192,14 @@ already draws, as a yard's work light starts at its fixture. A new fitting on ea
 and a lamp head drawn at the old points were declined. The owner asked for this list
 first.*
 
-Each row names, for one committed model, the lit part each of its class's beams starts
-at, by the name the model's script gives that part. A dash is a beam the class does not
-carry. **`none` is a beam the class carries and this model draws no lamp for: that hull
-throws no beam of that kind**
-([art-direction.md](art-direction.md#a-beam-starts-at-a-drawn-lamp)).
+Each row names, for one committed model, the lit part a beam of each kind starts at, by
+the name the model's script gives that part. **A hull throws from its bow lamp alone.** The
+mast lamps and the floods are written and not thrown, since the owner's one beam a hull
+is for now ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)), save
+the one mast lamp of a model with no bow lamp. A dash is a lamp the class was never given:
+the counts this list was written to were one, two and four, by the bands above. `none` is
+a lamp it was given and this model does not draw, and no beam of that kind could start
+there ([art-direction.md](art-direction.md#a-beam-starts-at-a-drawn-lamp)).
 
 The rows were chosen by eye from each model's lit parts and then counted, and the rules
 below are what the rows do. [lit-parts.md](screenshots/issue-2177/lit-parts.md) lists
@@ -216,15 +225,18 @@ every lit part of every model beside its row, and counts each rule over the 62.
   four of the 14 pairs are not mirrors. A model names both or neither: a hull lit to one
   side alone would read as a turn.
 
-Two readings of the mast lamp were written, and the call is the owner's, on Look Calls.
-**The highest lamp the model draws** is taken: every class of two lamps or more that
-draws one throws its mast beam, and 15 of them from under half way up. **The lamp its
+Two readings of the mast lamp were written. The call between them fell away on
+18 December 2026, with the second beam: one mast lamp is thrown from, the Knights'
+Harvester's.
+**The highest lamp the model draws** is what the list holds: 15 of them stand under half
+way up. **The lamp its
 row names, held to at least half way from the model's middle to its top, or none** holds
-the mast lamp high on the hull. It takes the mast beam from those 15: seven the
+the mast lamp high on the hull. It takes the lamp from those 15: seven the
 Directorate's, seven the Knights' and the Commune's Corvette.
 
-Five beams have no lamp, on four classes, all the Knights', whose hulls are lit by seams
-and an emitter more than by lamps. The Light Scout and the Harvester draw no lit part
+Five cells read `none`, on four classes, all the Knights', whose hulls are lit by seams
+and an emitter more than by lamps. One of the four throws no beam for it: the Light
+Scout, which draws no bow lamp and whose class was given no mast lamp. The Light Scout and the Harvester draw no lit part
 ahead of amidships. The Abyssal Submersible draws one lit part, its core seam, which the
 bow beam takes. The Clarion's lit parts stand on its centreline and its horn, and none
 on a flank, so its pair is two of the five. Giving any of them a lamp is a change to its

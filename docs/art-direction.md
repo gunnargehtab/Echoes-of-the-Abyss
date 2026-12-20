@@ -250,11 +250,12 @@ Built so far:
   ([#1814](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1814)). Below.
 - **An own hull throws a searchlight, and it casts a shadow**
   ([#1836](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1836)). Below.
-- **An own hull throws a beam from each lamp its class carries**
-  ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). In
-  development and not accepted: the owner sent it back on 17 December 2026, since a beam
-  started at no lamp the model draws. Each now starts at one, also in development
-  ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). Below.
+- **An own hull's beam starts at a lamp its model draws**
+  ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)), and it throws
+  one, from its bow ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)).
+  In development and not accepted. The owner sent back a beam from each lamp
+  ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)) on
+  17 December 2026 and decided one a hull for now on 18 December. Below.
 - **An own dock or yard throws one light from a working fixture**
   ([A structure lights its approach](#a-structure-lights-its-approach)). Accepted on
   17 December 2026.
@@ -582,7 +583,7 @@ taken yet.*
 
 Each of the player's own hulls throws one beam from its bow, along its heading, in its
 navy's glow ([style-neon-noir.md](style-neon-noir.md) "World light"). A class's other
-lamps are a step in development ([A beam from each lamp](#a-beam-from-each-lamp)), and
+lamps are written and not thrown ([A beam from each lamp](#a-beam-from-each-lamp)), and
 this section is the bow lamp's. Where the beam starts moved on 17 December 2026, by the
 owner's call: at a lamp the model draws, and no longer at a point off the bow
 ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)).
@@ -651,8 +652,8 @@ first light with a direction, so it is the first to cast a shadow.
   step of its own ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)).
   **A count a hull class**, written in
   [asset-prompts-3d.md](asset-prompts-3d.md), needs that doc's blocks first. That step
-  is in development, on a count a class
-  ([A beam from each lamp](#a-beam-from-each-lamp)), and this beam is its bow lamp. Past six,
+  was built on a count a class, sent back, and stands at one beam a hull again
+  ([A beam from each lamp](#a-beam-from-each-lamp)). Past six,
   the hulls nearest the camera's focus throw theirs and the rest throw none: a beam off
   the frame lights nothing a player sees. The work lights keep the loudest instead
   (`workLight.ts`), which here would spend a beam on a loud hull across the map. As
@@ -725,9 +726,29 @@ beams start: each began in open water beside its hull. Where a beam starts is no
 [A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp), and this section keeps
 the count, where each lamp looks and how the frame's six are shared.*
 
+**One beam a hull for now, thrown from the front of the hull.** The owner decided this in
+session on 18 December 2026, on the frames of a Cruiser throwing four
+([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186);
+[issue-2186](screenshots/issue-2186/README.md)), and for some hulls a mast beam instead.
+Every class's count is one, and the beam is its bow lamp's: the accepted beam, in its
+strength and its aim. The **mast** and **flood** lamps below are
+written and not thrown, since the call is for now: their numbers, their list and the
+rounds that share them stay, and a count past one throws them again.
+
+- **A hull with no bow lamp throws its mast beam in its place.** One does: the Knights'
+  Harvester, which threw that beam alone before. It looks where a mast beam looks. It
+  takes the bow beam's place in the frame's six too, ahead of a yard, since it is that
+  hull's one beam. The other reading leaves it after the yards, where it stood as a
+  second lamp, and a working base could then darken it. Which hulls throw a mast beam
+  instead, and where it looks, is open with the owner on Look Calls.
+- **A hull listed with neither throws none.** One is: the Knights' Light Scout, which
+  draws no bow lamp and whose class was given no mast lamp. That call is open there too.
+
+What follows is the step as it was built, with a beam from each lamp.
+
 The target frame shows several lamps a hull, each with a beam
 ([issue-1799](screenshots/issue-1799/README.md)). The accepted step throws one, off the
-bow. An own hull now throws a beam from each lamp its class carries. The first is the bow
+bow. #1845 threw a beam from each lamp a class was given. The first is the bow
 lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
 
 - **Three kinds of lamp, and each looks at a depth.** The **bow lamp** looks at the floor
@@ -749,17 +770,18 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   headlight and not as a lit vessel.
 - **A class's count is its glow band's.**
   [asset-prompts-3d.md](asset-prompts-3d.md#searchlights-a-hull-class-throws) writes it
-  for every class: one lamp through an idle SIG of 15, two through 35 and four past it,
+  for every class, and it is one in every band since 18 December 2026. #1845 gave one lamp
+  through an idle SIG of 15, two through 35 and four past it,
   and one for a carrier's craft. The second lamp is the mast's, and the third and fourth
-  are the flood pair. A class built loud carries more lamps, and a refit that moves a
-  hull's SIG moves no count. Two other readings were written. **The band, held to
+  are the flood pair. So under #1845 a class built loud threw more beams. A refit that
+  moves a hull's SIG moves no count. Two other readings were written. **The band, held to
   three**, gives a loud class the bow and the floods and no mast: one loud hull then
   takes half the frame's six, not two thirds. **A count authored a class**, from the
   lamps each UNIT block names, is the most specific, and nothing would derive a new
   hull's.
 - **Each lamp burns at the lamp halo's gain** (limit 5), as the bow's does: nothing
-  through SIG 15. The count says how a class was built, and the live SIG alone says how
-  bright. A Cruiser on Silent Running carries four lamps and throws no beam. `SHARE` is
+  through SIG 15. The count is the class's, and the live SIG alone says how
+  bright. A Cruiser on Silent Running throws no beam, whatever its count. `SHARE` is
   a lamp's light of what the bow's is, 1 for both kinds: the issue's own words, read a
   lamp. The reading not taken holds a hull's whole light to one beam's, a share of one
   over its count, and a class built loud would then throw four dim beams.
@@ -802,14 +824,15 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   the mast lamp's light** halves the belly's gain and dims the Corvette's cone at rest.
   **A rise of 25 degrees** climbs past the manta's depth within 65 m of the lamp, and
   the cone reads as a column over the bow.
-- **Six a frame, the bow beams first.** `SEARCHLIGHT.MAX` stays 6, and the six nearest
+- **Six a frame, the bow beams first.** At one beam a hull this is six hulls a frame and
+  then the yards, and the rounds after them stand empty. `SEARCHLIGHT.MAX` stays 6, and the six nearest
   loud hulls to the camera's focus still throw. Each takes its bow beam before any takes
   a second lamp. Among hulls, next come the mast lamps, nearest first. A working
   structure takes its one after the bows and before the masts
   ([A structure lights its approach](#a-structure-lights-its-approach)). Then the flood pairs, a pair whole
   or not at all, since a hull lit to one side alone would read as a turn. So six loud
-  hulls draw exactly what the accepted step drew, and a small fleet shows the target's
-  count. Two other readings were written. **Whole hulls first** is the issue's own
+  hulls draw exactly what the accepted step drew. Under #1845 a small fleet showed the
+  target's count; at one beam a hull none does. Two other readings were written. **Whole hulls first** is the issue's own
   words: six beams light as few as two hulls, and a loud hull third from the focus
   throws none. **A cap of 12** makes every lit fragment in a cone, and 36,000 motes a
   beam, pay for it. What the rounds cost: at the cap's edge two equal hulls differ by a
@@ -819,19 +842,21 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   lamp lights and is shadowed as the bow's is. A hull never shadows its own lamps.
 - **No lamp is drawn for a beam, and no model changes.** A searchlight is a beam the
   world pass throws, from a lamp the model already draws. The lamps a model carries stay
-  the tactical pass's at the strength gate 3 sets, and no mark is touched (limit 6). A loud class now stands its ring over four
-  pools and cones, so gate 7's glance is asked again on the named GPU's frames.
+  the tactical pass's at the strength gate 3 sets, and no mark is touched (limit 6). Under #1845 a loud
+  class stood its ring over four pools and cones, and gate 7's glance was to be asked again.
+  At one beam a hull the ring stands over one, as it did when the accepted step was read.
 
 `packages/frontend/test/searchlights.test.ts` holds the count a class to
 [asset-prompts-3d.md](asset-prompts-3d.md)'s table, the bow beam's aim unmoved, where
 the mast and the floods look, every lamp dark on Silent Running, the rounds and this
-table. `packages/frontend/test/rendererSmoke.test.ts` counts a loud Corvette's two beams
-at High.
+table. `packages/frontend/test/hullLampSeats.test.mjs` holds all 62 models to the one beam
+each throws, and `packages/frontend/test/rendererSmoke.test.ts` counts a loud Corvette's
+one at High.
 
 | What | Constant | Value |
 | --- | --- | --- |
-| A glow band's top idle SIG and the lamps a class in it carries, a pair a band | `LAMPS.BANDS` | 15, 1, 35, 2, 100, 4 |
-| Lamps a carrier's craft carries | `LAMPS.CRAFT` | 1 |
+| A glow band's top idle SIG and the beams a class in it throws, a pair a band | `LAMPS.BANDS` | 15, 1, 35, 1, 100, 1 |
+| Beams a carrier's craft throws | `LAMPS.CRAFT` | 1 |
 | How far over the level the mast lamp looks, degrees | `LAMPS.MAST.RISE_DEG` | 10 |
 | Its light, of the bow lamp's at the same live SIG | `LAMPS.MAST.SHARE` | 1 |
 | How far abeam a flood looks at the ground, metres | `LAMPS.FLOOD.THROW_M` | 80 |
@@ -862,7 +887,8 @@ cone, its shadow and its share of the frame's six are as they were.
   [asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at) names the lit
   part each beam of each model starts at, and the owner asked for that list first. The
   bow beam takes the foremost lamp the model draws, save two rows the list names, the
-  mast beam the highest of the rest, and each flood one on its flank; an engine's vent, a stack's throat and an
+  mast beam the highest of the rest, and each flood one on its flank, where a hull throws
+  them ([A beam from each lamp](#a-beam-from-each-lamp)); an engine's vent, a stack's throat and an
   antenna's tip are no lamp. The other reading was **the lit part nearest each old point**,
   which needs no list. Nothing lit stood near those points, so nearest cannot tell a
   lamp from an engine vent or a drive's glow, and a rebuilt model would move a beam with
@@ -879,13 +905,14 @@ cone, its shadow and its share of the frame's six are as they were.
   their light low. [lit-parts.md](screenshots/issue-2177/lit-parts.md) lists every lit
   part of every model beside its row, and counts both. The other reading holds the mast
   lamp to **at least half way from the model's middle to its top, or none**, and takes
-  the mast beam from those 15. This call is the owner's, on Look Calls.
-- **A beam with no lamp is not thrown.** A class's count is the most its hulls throw.
-  Five beams have no lamp, on four classes, all the Knights': the Light Scout's and the
+  the mast beam from those 15. The call fell away on 18 December 2026 with the second
+  beam. One hull still throws from one of the 15, the Knights' Harvester at 0.42 of the
+  way up, and its beam is in the call on mast beams.
+- **A beam with no lamp is not thrown.** A class's count is the most its hulls throw. At
+  one beam a hull, one class is dark for it, the Knights' Light Scout.
+  Of the lamps #1845 gave, five are not drawn, on four classes, all the Knights': the Light Scout's and the
   Harvester's bow beams, the Abyssal Submersible's mast beam and the Clarion's two
-  floods. Those hulls
-  throw the beams they have a lamp for and no other, and the Knights' Light Scout throws
-  none. Two other readings were written. **The nearest lit part** starts the Light
+  floods. Two other readings were written. **The nearest lit part** starts the Light
   Scout's bow beam at a navigation mark aft of amidships, and two beams of the Abyssal
   Submersible at its one seam. **A lamp added to those four models** is shape-work, and
   the owner declined a new fitting as the general answer. This call is the owner's, on
@@ -956,9 +983,11 @@ the working apron, not a circle of light under the entire building.*
   would light the ground even when the structure's own lamps went quiet (limit 5).
   Full bow power would put a hull's headlight right beside the ground. No fixture,
   halo, collar or HUD ink is redrawn.
-- **Six beams between fleet and base.** Keep every hull's first claim as before: nearest
-  loud bows first, then one working fixture per eligible structure nearest the focus
-  (ties by id), then the hulls' mast lamps and whole flood pairs. A yard gets no
+- **Six beams between fleet and base.** Keep every hull's first claim as before: the
+  nearest loud hulls' first beams, each its bow lamp's, or its mast lamp's where the model
+  draws no bow lamp. Then one working fixture per eligible structure nearest the focus
+  (ties by id). Then any second lamp, the masts' and whole flood pairs, which no hull
+  throws at a count of one. A yard gets no
   seventh beam. Serving all of a hull's lamps first would leave a nearby working dock
   dark behind two well-lit ships; reserving a slot for a dock would take away a bow.
   Pools, cones, snow and shadows use the existing beam and caster paths, not a second
@@ -1793,7 +1822,7 @@ things a fish has not. Where it glides is
   white in a beam. A bow beam is thrown down and the manta swims 131 to
   199 m deep, over the hulls' 300 m, so at rest no bow beam reaches it. A hull ordered
   above it can put it in one, where a belly at 0.7 takes half the beam, and no frame of
-  that is taken. A mast lamp looks up, a step in development
+  that is taken. A mast lamp looks up, and the Knights' Harvester alone throws from one
   ([A beam from each lamp](#a-beam-from-each-lamp)): a hull at rest that heads toward
   the loop puts the manta in that beam. The owner kept the lamp on the frames of
   28 November 2026, and the reading of a belly at 0.7 in it waits for #1637's run.

@@ -16,7 +16,10 @@
  * and test/hullLampSeats.test.mjs holds the two together, a cell a beam,
  * every name to a lit part of its file, and each mast lamp to the highest
  * its model draws. A beam the list leaves out is one
- * the model draws no lamp for, and the hull throws none of that kind. The
+ * the model draws no lamp for, and the hull throws none of that kind. A hull
+ * throws one beam for now, from its bow lamp, so every mast lamp here but the
+ * Knights' Harvester's, and every flood, is listed and not thrown (#2186;
+ * searchlights.ts). The
  * measure finds where on that part the beam leaves it, once a High template.
  */
 import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
@@ -27,9 +30,9 @@ export type HullLampParts = Readonly<Partial<Record<HullLamp, string>>>;
 
 /**
  * Every hull model a navy fields, by its file's slug, in the order of
- * docs/asset-prompts-3d.md's table. A class's count is its glow band's
- * (`hullLamps`), so a row never names more beams than that: one names the
- * bow lamp, two the mast lamp too, four the flood pair.
+ * docs/asset-prompts-3d.md's table. The list was written to #1845's counts,
+ * by glow band: one names the bow lamp, two the mast lamp too, four the flood
+ * pair. How many of them a hull throws is `hullLamps`.
  */
 export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
   'light-scout-bathyarch': { bow: 'nav_dome_mast' },

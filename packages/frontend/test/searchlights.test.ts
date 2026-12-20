@@ -6,9 +6,10 @@
  * only an own hull throws or shadows, is held by what the view hands
  * `searchlightsOf`: its own units, typed `OwnUnit`, and never a track.
  *
- * The second describe is a beam from each lamp a class carries (#1845; "A
- * beam from each lamp"): the count a class, which docs/asset-prompts-3d.md
- * writes first, where each lamp looks, and how a frame's six are shared.
+ * The second describe is "A beam from each lamp" (#1845): the count a class,
+ * which docs/asset-prompts-3d.md writes first and which is one for now
+ * (#2186), where each lamp looks, and how a frame's six are shared. A hull
+ * of two or four there is the kept step: no class has that count today.
  *
  * Where a beam starts is a lamp its hull's model draws (#2177; "A beam
  * starts at a drawn lamp"). These hold what `searchlightsOf` does with the
@@ -88,8 +89,7 @@ const hull = (over: Partial<Drawn> = {}): SearchlightHull => {
     beamM: 12,
     heightM: 10,
     sig: HALO_SIG_FULL,
-    // One lamp, the bow's: the accepted step, which every test above the
-    // second describe holds.
+    // One beam, the bow's, as every class throws.
     lamps: 1,
     caster: 0,
     draws: ['bow', 'mast', 'port', 'starboard'],
@@ -168,6 +168,13 @@ describe("an own hull's searchlight", () => {
     assert.deepEqual(
       beams(Array.from({ length: 6 }, (_, id) => hull({ id }))).map((b) => b.lamp),
       Array(6).fill('bow')
+    );
+    // A mast beam in a bow beam's place is that hull's one beam, so it has
+    // the bow's claim and no yard darkens it (#2186).
+    const mastOnly = [1, 2, 3].map((id) => hull({ id, draws: ['mast'] }));
+    assert.deepEqual(
+      beams(mastOnly).map((b) => b.lamp),
+      ['mast', 'mast', 'mast', 'work', 'work', 'work']
     );
   });
 
@@ -502,7 +509,7 @@ describe("an own hull's searchlight", () => {
   });
 });
 
-describe('a beam from each lamp a class carries (#1845)', () => {
+describe('how many beams a class throws, and where each lamp looks (#1845, #2186)', () => {
   const kinds = Object.values(UnitKind).filter(
     (kind): kind is UnitKind => typeof kind === 'number'
   );
@@ -556,20 +563,15 @@ describe('a beam from each lamp a class carries (#1845)', () => {
     assert.equal(Number(table.at(-1)![1]), LAMPS.CRAFT);
   });
 
-  it('carries more lamps the louder a class is built, and never by a hull\u2019s live state', () => {
-    assert.equal(hullLamps(UnitKind.LightScout), 1);
-    assert.equal(hullLamps(UnitKind.Corvette), 2);
-    assert.equal(hullLamps(UnitKind.Harvester), 2);
-    assert.equal(hullLamps(UnitKind.Cruiser), 4);
-    assert.equal(hullLamps(UnitKind.Bulwark), 4);
-    // A craft is a cell of its carrier, whatever its SIG: the Spark idles at 40.
-    assert.ok(statsFor(UnitKind.Spark).sigIdle > LAMPS.BANDS[1][0]);
-    assert.equal(hullLamps(UnitKind.Spark), LAMPS.CRAFT);
-    const byIdle = [...kinds]
-      .filter((kind) => statsFor(kind).launchedFrom === undefined)
-      .sort((a, b) => statsFor(a).sigIdle - statsFor(b).sigIdle);
-    for (let i = 1; i < byIdle.length; i++) {
-      assert.ok(hullLamps(byIdle[i]!) >= hullLamps(byIdle[i - 1]!));
+  it('throws one beam a hull, from its bow, whatever its class (#2186)', () => {
+    // The owner's call of 18 December 2026: one beam a hull for now, thrown
+    // from the front of the hull. This model draws every lamp there is.
+    for (const kind of kinds) {
+      assert.deepEqual(
+        named(beamsOf([hull({ lamps: hullLamps(kind) })])),
+        ['1:bow'],
+        statsFor(kind).name
+      );
     }
   });
 
@@ -611,13 +613,16 @@ describe('a beam from each lamp a class carries (#1845)', () => {
       '1:mast',
     ]);
     // No lamp ahead of amidships, as the Knights' Harvester draws none: its
-    // mast lamp still throws.
-    assert.deepEqual(named(beamsOf([hull({ lamps: 2, draws: ['mast'] })])), ['1:mast']);
-    // And a lamp past the class's count throws nothing either.
-    assert.deepEqual(
-      named(beamsOf([hull({ lamps: 1, draws: ['mast', 'port', 'starboard'] })])),
-      []
-    );
+    // mast lamp throws in the bow's place, once, whatever the count (#2186).
+    for (const lamps of [1, 2]) {
+      assert.deepEqual(
+        named(beamsOf([hull({ lamps, draws: ['mast', 'port', 'starboard'] })])),
+        ['1:mast'],
+        `a count of ${lamps}`
+      );
+    }
+    // And a flood past the class's count throws nothing, with no lamp before it.
+    assert.deepEqual(named(beamsOf([hull({ lamps: 1, draws: ['port', 'starboard'] })])), []);
     // A loud hull with nothing to throw takes none of the frame's six places.
     const fleet = Array.from({ length: SPEC.MAX + 1 }, (_, i) =>
       hull({ id: 10 + i, x: 1000 + 100 * i, draws: i === 0 ? [] : ['bow'] })
@@ -720,7 +725,7 @@ describe('a beam from each lamp a class carries (#1845)', () => {
     const one = loud.map((h) => ({ ...h, lamps: 1 }));
     assert.deepEqual(beamsOf(loud), beamsOf(one));
     assert.equal(beamsOf(loud).length, SPEC.MAX);
-    // A small fleet shows the count: every bow beam first, nearest first.
+    // A small fleet past one shows the count: every bow beam first, nearest first.
     assert.deepEqual(named(beamsOf(fleet(2, 2, 2))), [
       '10:bow',
       '11:bow',

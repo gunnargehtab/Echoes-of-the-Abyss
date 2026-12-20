@@ -8829,40 +8829,34 @@ describe("where a marker's name stands (#1662)", () => {
 
       assert.equal(probes.__perspectiveQuality('high'), 'high');
       apply(48, false);
-      // A Corvette's class carries two lamps, the bow's and the mast's (#1845;
-      // docs/asset-prompts-3d.md, "Searchlights a hull class throws"), and
-      // the Commune's draws a lit part for each ("The lamp each beam starts at").
-      assert.equal(beams(), 2, 'the loud Corvette throws one from each lamp');
-      // Each beam's lamp first draws what stands in its cone: the cladding of
-      // the own models, a pass a beam, into the one target of the casters.
+      // Every class throws one beam (#2186; docs/asset-prompts-3d.md,
+      // "Searchlights a hull class throws"), though the Commune's Corvette
+      // draws a mast lamp too ("The lamp each beam starts at").
+      assert.equal(beams(), 1, 'the loud Corvette throws one beam');
+      // The beam's lamp first draws what stands in its cone: the cladding of
+      // the own models, a pass a beam, into the target of the casters.
       assert.deepEqual(probes.__perspectiveProbe().passes.slice(0, 2), ['high-cast', 'high-world']);
-      const casts = world.gl.frameDraws.slice(0, 2);
       // This fixture's model is handed to its handle and is in no batch, so
       // a lamp here sees nothing: none of the ground, the props or the marks
       // (searchlightCast.test.ts holds what a batch's cladding draws).
-      for (const drawn of casts) assert.equal(drawn.length, 0, 'a lamp sees no part of the world');
-      assert.equal(
-        world.gl.frameTargets[0],
-        world.gl.frameTargets[1],
-        'a tile a beam of one target'
-      );
-      assert.notEqual(world.gl.frameTargets[1], world.gl.frameTargets[2]);
+      assert.equal(world.gl.frameDraws[0]!.length, 0, 'a lamp sees no part of the world');
+      assert.notEqual(world.gl.frameTargets[0], world.gl.frameTargets[1]);
       assert.ok(probes.__perspectiveProbe().graphicsQuality.castBytes > 0);
       // The cones have no pass of their own: one more instanced draw, into
       // the scatter pass's target and over the sources' volumes.
       assert.ok(probes.__perspectiveProbe().passes.includes('high-scatter'));
       const lit = world.gl.frameDraws.length;
-      assert.equal(world.gl.frameDraws[4]!.length, 1, 'every beam is one instanced draw');
-      assert.equal(world.gl.frameTargets[4], world.gl.frameTargets[3], 'into the one target');
+      assert.equal(world.gl.frameDraws[3]!.length, 1, 'every beam is one instanced draw');
+      assert.equal(world.gl.frameTargets[3], world.gl.frameTargets[2], 'into the one target');
       // Its snow is one more draw of the world pass, and no pass.
-      assert.equal(motes(), 2 * HIGH_GRAPHICS.MOTES.COUNT, 'each beam shows a cell of the snow');
+      assert.equal(motes(), HIGH_GRAPHICS.MOTES.COUNT, 'the beam shows a cell of the snow');
       const litWorld = worldDraws();
 
       apply(5, true);
       assert.equal(beams(), 0, 'and none on Silent Running');
       assert.equal(
         world.gl.frameDraws.length,
-        lit - 3,
+        lit - 2,
         'the sources alone again, and no lamp looks'
       );
       assert.equal(probes.__perspectiveProbe().passes[0], 'high-world');
