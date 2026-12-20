@@ -23,6 +23,19 @@ Still to build: the Consortium's and the Directorate's legends (§12.5, "Two leg
 Saira at 12 px for labels, a key's words and prose
 ([style-neon-noir.md](../../style-neon-noir.md), "Navy dress").
 
+Where these frames stand apart from the target, and why:
+
+- **The strip** draws one row of mono text. The frames' labelled cells, icons, large SIG
+  figure and scale ticks are in no section of [ui-ux.md](../../ui-ux.md), so nothing builds
+  them yet. The one row costs room on a narrow window: on a 1,280 px strip the map name goes
+  at 100% and the clock at 110% (§13).
+- **The depth readout and the hint line** stand bare. The frames' capsules are 44 px tall,
+  where §2 gives them 30 and 20, and the frames' hint is a passing prompt while the client's
+  line stands all match. Both are the owner's call on Look Calls.
+- **No key greys for silent running.** The server lays a mine or fires and ends the silence
+  rather than refusing, so a greyed key would refuse an order it serves. That too is the
+  owner's call; a mission's lock reads `withheld`.
+
 ## Related
 
 [ui-ux.md](../../ui-ux.md) §2, §3, §7, §10.5, §12.5 ·

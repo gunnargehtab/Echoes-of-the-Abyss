@@ -35,7 +35,8 @@ export interface ShapeOpts {
   /**
    * The tallest line of type the pane must hold, px at 100 %. The band narrows
    * until the field has room for it, so no text stands on the bent band
-   * (§12.5 rule 3): the tab row's 24 px capsule is the one pane it binds.
+   * (§12.5 rule 3). The tab row passes it, but at 44 px it binds no navy's
+   * band: it guards a capsule shorter than its type and two bands.
    */
   type?: number;
 }

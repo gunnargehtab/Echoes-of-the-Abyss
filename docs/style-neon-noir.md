@@ -339,8 +339,8 @@ that way the level is 26 to 36 of 255 by navy, and the contact log's, on its dee
 and before the veil, so the tint still lies over it. Over the four frames' console it moves
 0.4 to 5.8 % of pixels by more than 2 levels and under 0.1 % by more than 12. Under a lamp
 behind a pane, it is what keeps every word, below the rim's sheen. The sheen is laid after
-it, over the whole outline, and the solve leaves it out: where the sheen is 2 % or more,
-the dimmest information inks of the colour-vision palettes fall under their floor over the
+it, over the whole outline, and the solve leaves it out: wherever the sheen lies, the
+dimmest information inks of the colour-vision palettes fall under their floor over the
 brightest water, and at its corner's 13 % no level holds. Where the sheen ends is the
 owner's call on Look Calls (#2182).
 

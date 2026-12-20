@@ -373,8 +373,10 @@
   width: min(340px, calc(32vw / var(--ui-scale, 1)));
   /* 30vh rather than 40: docs/ui-ux.md §2 caps the log's claim on the water,
      and at 1440 × 900 the three panels together covered a third of it (#1532).
-     A player who wants more of it folds the log instead (§10). */
-  max-height: calc(30vh / var(--ui-scale, 1));
+     A player who wants more of it folds the log instead (§10). The glass's
+     padding (`--dress-pad`, below) comes out of the cap, since the panel is
+     content-box and would otherwise grow by it. */
+  max-height: calc(30vh / var(--ui-scale, 1) - 2 * var(--dress-pad, 0px));
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(255, 61, 166, 0.45);
@@ -1901,7 +1903,9 @@
      stands over the console — 60 panel units of strip above, and below the
      console's 246, the ribbon's depth readout 30 above it (taller than the
      hint's 20) and 4 of breath, all Pixi-drawn and all scaling with the HUD.
-     The border sits outside the max-height and spends 2 of the breath.
+     The border sits outside the max-height and spends 2 of the breath. The
+     panel is content-box, so the glass's padding (`--dress-pad`, below) is
+     taken out of the cap and the foot stays where the border alone puts it.
      `--panel-cap-units` is that sum, set by GameCanvas from uiScale.ts;
      340px is today's value. A panel allowed past it would cover the selected
      hull's depth (#1668), the line that says why a press did nothing, or the
@@ -1910,7 +1914,9 @@
      §2 gives this panel no share: every objective has to be on screen at once
      (§10.5). At 1440x900 it held the body to 313 px while Sorrowgate's rows and
      withheld list wanted 471 from 13:40, so the list sat under the foot (#1593). */
-  max-height: calc(100vh / var(--ui-scale, 1) - var(--panel-cap-units, 340px));
+  max-height: calc(
+    100vh / var(--ui-scale, 1) - var(--panel-cap-units, 340px) - 2 * var(--dress-pad, 0px)
+  );
   display: flex;
   flex-direction: column;
   border: 1px solid color-mix(in srgb, var(--neon-magenta) 45%, transparent);
@@ -2399,7 +2405,7 @@ button.objectives-row .objectives-text {
      on `SHELF` here as it did at 40 everywhere else (#1650). */
   .objectives {
     width: 46vw;
-    max-height: 26vh;
+    max-height: calc(26vh - 2 * var(--dress-pad, 0px));
   }
 }
 
@@ -2427,7 +2433,7 @@ button.objectives-row .objectives-text {
      made this the widest thing over it (#1532). Prose wraps to the narrower
      measure; a player who wants the water back folds the log (§10). */
   width: min(340px, calc(32vw / var(--ui-scale, 1)));
-  max-height: calc(18vh / var(--ui-scale, 1));
+  max-height: calc(18vh / var(--ui-scale, 1) - 2 * var(--dress-pad, 0px));
   display: flex;
   flex-direction: column;
   border: 1px solid color-mix(in srgb, var(--neon-cyan) 35%, transparent);
@@ -2487,7 +2493,7 @@ button.objectives-row .objectives-text {
 @media (max-width: 900px) {
   .mission-log {
     width: calc(100vw - 20px);
-    max-height: 18vh;
+    max-height: calc(18vh - 2 * var(--dress-pad, 0px));
   }
 }
 
@@ -3932,11 +3938,13 @@ button.objectives-row .objectives-text {
  * palette's. The inks are the glass's own, one set for all four
  * (hudDress.ts `GLASS_INK`), and hudDress.test.ts holds the two together.
  *
- * The one box property set here is the padding below, by the rim band, which
- * a border-box panel takes out of what it holds. Each panel keeps the 1px
- * border its own rule gives it, inked clear: .objectives' height cap counts on
- * a border that spends two pixels (see its rule), and test/support/cssBox.ts
- * reads these panels' boxes from the rules above this block.
+ * The one box property set here is the padding below, by the rim band. The
+ * panels are content-box, so each one's own max-height subtracts it through
+ * `--dress-pad` and the box at its cap is the size it was before the glass.
+ * Each panel keeps the 1px border its own rule gives it, inked clear:
+ * .objectives' height cap counts on a border that spends two pixels (see its
+ * rule), and test/support/cssBox.ts reads these panels' boxes from the rules
+ * above this block.
  */
 [data-dress] .contact-log,
 [data-dress] .objectives,
@@ -3956,15 +3964,18 @@ button.objectives-row .objectives-text {
 /* No word stands on a pane's rim band (§12.5 rule 3): each panel is padded by
    its band, the logs by their navy's full band and the orders, a short pane,
    by three quarters of it (style-neon-noir.md "The pane"). The panels are
-   border-box, so the padding comes out of what they hold and not the water. */
+   content-box, so each one's max-height takes `--dress-pad` back out: the
+   padding comes out of what they hold and not the water (#1668, §2). */
 [data-dress] .contact-log,
 [data-dress] .mission-log {
-  padding: var(--dress-band);
+  --dress-pad: var(--dress-band);
+  padding: var(--dress-pad);
 }
 
 /* The orders' rows are prose and its words are read: the body face. */
 [data-dress] .objectives {
-  padding: var(--dress-band-small);
+  --dress-pad: var(--dress-band-small);
+  padding: var(--dress-pad);
   font-family: var(--dress-font-body);
 }
 

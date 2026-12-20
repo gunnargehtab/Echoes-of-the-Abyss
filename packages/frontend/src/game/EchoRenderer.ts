@@ -7263,8 +7263,9 @@ export class EchoRenderer {
         const r = { x: RIBBON_X - 6, y: top - 6, w: RIBBON_WIDTH + 12, h: height + 12 };
         panes.push({ key: 'ribbon', ...r, round: true, small: true, plain: true });
       }
-      // The tab row's capsules are as tall as a tab, so their rim narrows to
-      // leave a tab's words a field (glassPane.ts, `type`).
+      // The tab row's capsules are as tall as a tab. At 44 px the small band
+      // leaves a tab's words a field; `type` (glassPane.ts) narrows the band
+      // only for a capsule shorter than that.
       const tabs = this.tabRow;
       if (tabs.right > tabs.left) {
         const row = { y: tabs.y, h: TAB_HEIGHT, round: true, small: true, plain: true, type: 12 };

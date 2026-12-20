@@ -100,6 +100,7 @@ import {
   ROWS,
 } from './support/cannedMatch.ts';
 import { blendOverOpaque } from './support/worldBlend.ts';
+import { APP_CSS, parseCss } from './support/cssBox.ts';
 import {
   collarRadius,
   EchoRenderer,
@@ -4669,17 +4670,52 @@ describe('renderer smoke test: input and teardown', () => {
       assert.equal(readouts.length, 1, 'the premise: a selection draws the depth readout');
       const readout = readouts[0]!;
 
-      // App.css's `top: 60px`, the strip and its gap, and the 1 px border top
-      // and bottom outside the content-box max-height; the scale is 100%.
-      const footAt = (capUnits: number) => 60 + (world.app.screen.height - capUnits) + 2;
-      assert.ok(
-        footAt(PANEL_CAP_UNITS) < readout.y,
-        `the panel's foot at ${footAt(PANEL_CAP_UNITS)} covers the readout at ${readout.y}`
-      );
-      assert.ok(
-        footAt(CHROME_UNITS) > readout.y,
-        "the control: a cap off the hint line alone reaches past the readout's top"
-      );
+      // App.css's `top: 60px`, the strip and its gap, then the content-box
+      // max-height as App.css writes it, with the glass's padding and the 1 px
+      // border top and bottom outside it; the scale is 100%. Read rather than
+      // assumed: each navy's glass pads the panel by its small band (#2182),
+      // and a cap that did not take the padding back stood on the readout.
+      const rules = parseCss(APP_CSS);
+      const declared = (selector: string, property: string): string => {
+        const found = rules
+          .filter((rule) => rule.condition === null && rule.selector === selector)
+          .flatMap((rule) => rule.declarations)
+          .filter(([name]) => name === property);
+        assert.ok(found.length > 0, `App.css gives ${selector} a ${property}`);
+        return found[found.length - 1]![1];
+      };
+      const cap = declared('.objectives', 'max-height');
+      assert.equal(declared('[data-dress] .objectives', 'padding'), 'var(--dress-pad)');
+      assert.equal(declared('[data-dress] .objectives', '--dress-pad'), 'var(--dress-band-small)');
+      const pads = [
+        0,
+        ...['bronze', 'seaglass', 'slate', 'cyanotype'].map((dress) =>
+          Number.parseFloat(declared(`[data-dress='${dress}']`, '--dress-band-small'))
+        ),
+      ];
+      const footAt = (capUnits: number, pad: number): number => {
+        const sum = cap
+          .replace(/var\(--ui-scale(?:,\s*[^)]*)?\)/g, '1')
+          .replace(/var\(--panel-cap-units(?:,\s*[^)]*)?\)/g, String(capUnits))
+          .replace(/var\(--dress-pad(?:,\s*[^)]*)?\)/g, String(pad))
+          .replace(/(\d+(?:\.\d+)?)vh/g, (_, n: string) =>
+            String((Number(n) / 100) * world.app.screen.height)
+          )
+          .replace(/(\d+(?:\.\d+)?)px/g, '$1')
+          .replace(/^calc\(([\s\S]*)\)$/, '$1');
+        assert.match(sum, /^[\d.\s+\-*/()]+$/, `\`${cap}\` reads as arithmetic`);
+        return 60 + (Function(`return (${sum});`)() as number) + 2 * pad + 2;
+      };
+      for (const pad of pads) {
+        assert.ok(
+          footAt(PANEL_CAP_UNITS, pad) < readout.y,
+          `padded by ${pad}, the panel's foot at ${footAt(PANEL_CAP_UNITS, pad)} covers the readout at ${readout.y}`
+        );
+        assert.ok(
+          footAt(CHROME_UNITS, pad) > readout.y,
+          "the control: a cap off the hint line alone reaches past the readout's top"
+        );
+      }
     } finally {
       world.teardown();
     }
