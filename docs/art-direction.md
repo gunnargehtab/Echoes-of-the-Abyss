@@ -1001,7 +1001,8 @@ the cutters work.
   ([asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at)). It is a small
   fitting and no new outline: nothing of it shows from above, so the chart's maps and
   the gate-3 measure do not move. At Low the lamp is there and throws nothing, as every
-  other is.
+  other is. A hull's halo is one amount for its SIG, so its other lamps give the new one
+  its share and glow a little less.
 - **It looks nearly straight down.** It looks at the ground 12 m ahead of itself, and is
   held to 78 degrees under the level, so a hull on station lights the floor below its bow.
   The bow beam's throw and its limits stay every other hull's.

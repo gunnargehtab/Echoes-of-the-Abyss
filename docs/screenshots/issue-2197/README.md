@@ -1,9 +1,82 @@
-# What a Harvester's searchlight should show (#2197)
+# A Harvester's work light (#2197)
 
 The owner accepted one beam a hull, cut by its own deck, on 20 December 2026, **all but the
-Harvesters**. These are four options for them. None is built: the pick comes first, on Look
-Calls, and [art-direction.md](../../art-direction.md#a-hull-stands-in-its-own-beam) moves before
-any code.
+Harvesters**, and picked **D** of the four options below the same day: a work light, from a new
+lamp under the bow at the floor below it
+([art-direction.md](../../art-direction.md#a-harvesters-work-light)). The owner alone accepts it
+as built.
+
+**The named GPU drew every frame on this page**, on 20 December 2026: the GTX 1070 of
+[graphics-standards.md](../../graphics-standards.md) gate 6, in headed Edge at 1920 × 1080,
+reduced motion on. No drive logged a console error.
+
+## As built
+
+Each sheet has before over built, at rest on the left and at work on the right. Before is option
+A. The navy, the Harvester's SIG and its cargo are staged ([built.patch](built.patch)); the lamp
+and the beam are the game's.
+
+![The Consortium's Harvester: before, a dim cone ahead at work; built, a cone and a pool under the bow, faint at rest](gpu/built/consortium-near.jpg)
+
+![The Commune's Harvester, the same](gpu/built/commune-near.jpg)
+
+![The Directorate's Harvester, the same](gpu/built/directorate-near.jpg)
+
+![The Knights' Harvester, the same: the beam leaves the bow and no longer the mast](gpu/built/knights-near.jpg)
+
+- **The pool under the bow shows at rest**, at SIG 18, in all four navies. Before, the beam ahead
+  showed almost nothing there.
+- **Built reads as the picked frames did.** At work the Commune's and the Knights' pools are near
+  white, as option D's were.
+- **The beam looks 77 to 78 degrees down** at Home and Close. At Survey the hulls are drawn larger
+  than life and nearer the floor, and it looks 66 to 77.
+- **The dark wedge in a pool** is the hull's ground shadow, which the chart draws over the floor.
+
+At Close: [Consortium](gpu/built/consortium-close.jpg) · [Commune](gpu/built/commune-close.jpg) ·
+[Directorate](gpu/built/directorate-close.jpg) · [Knights](gpu/built/knights-close.jpg). Whole
+frames, the Commune: at rest [Home](gpu/frames/commune-rest-home.png),
+[Close](gpu/frames/commune-rest-close.png) and [Survey](gpu/frames/commune-rest-survey.png); at
+work [Home](gpu/frames/commune-work-home.png), [Close](gpu/frames/commune-work-close.png) and
+[Survey](gpu/frames/commune-work-survey.png). [The clip](gpu/built/clip.mp4) is the Consortium's at
+work, Home to the sheets' camera.
+
+### Low moves by one lamp
+
+The lamp is part of the model, so Low draws it and throws no beam. `main` is `41bda930`, taken
+twice for the noise, with the fog and the snow off ([why](../issue-2185/README.md#low-does-not-move)).
+
+```sh
+node tools/render-stack/framediff.mjs docs/screenshots/issue-2197/gpu/low-main-a/02-low-close.png \
+  docs/screenshots/issue-2197/gpu/low/02-low-close.png \
+  --floor=docs/screenshots/issue-2197/gpu/low-main-b/02-low-close.png
+```
+
+| Camera | `main` twice, moved over 2 | `main` and the branch, moved over 2 | Where |
+| --- | --- | --- | --- |
+| Home | 0.00% | 0.00% | x 655 to 695, y 662 to 681 |
+| Close | 0.00% | 0.05% | x 116 to 349, y 516 to 583 |
+| Survey | 0.00% | 0.00% | nowhere |
+
+At Close the new lamp moves 282 pixels round it. The other 437 are the halos of the hull's four
+lamps, at most 6 of 255 dimmer: a hull's halo is one amount for its SIG, shared out among its lamps
+(`lampHalo.ts`).
+
+### What a frame costs
+
+Queued GPU milliseconds at High, the Commune's fleet at rest, one drive of each tree. Gate 6's
+budget is 8 ms.
+
+| Camera | `main` | Built |
+| --- | --- | --- |
+| Home | 3.19 | 3.19 |
+| Close | 3.24 | 3.20 |
+| Low | 2.54 | 2.56 |
+| Survey | 2.73 | 2.73 |
+
+A hull throws one beam before and after, so nothing the timer can tell was added. The readings:
+[`main`](gpu/rest-main/readings.json), [built](gpu/rest/readings.json).
+
+## The four options
 
 **The named GPU drew every frame**, on 20 December 2026: the GTX 1070 of
 [graphics-standards.md](../../graphics-standards.md) gate 6, in headed Edge at 1920 × 1080, High,
@@ -24,7 +97,7 @@ three quarters of their size.
 | Directorate | [sheet](gpu/directorate-near.jpg) | [sheet](gpu/directorate-close.jpg) |
 | Knights | [sheet](gpu/knights-near.jpg) | [sheet](gpu/knights-close.jpg) |
 
-## What they show
+### What they show
 
 - **At rest every beam ahead is faint, whatever cuts it.** A beam follows live SIG (gate 3). The
   same lamp gives 28 to 46 times as much at work as at rest, so B and C add a faint pool and
@@ -36,13 +109,12 @@ three quarters of their size.
 - **The dark wedge in D's pool** is the hull's own ground shadow, which the chart draws over the
   floor.
 
-## What is staged, and not the game
+### What is staged, and not the game
 
 - The navy, the Harvester's SIG and its rising cargo. At work is SIG 45, Standard throttle on
   nodules ([economy.md](../../economy.md) §3). A Commune Harvester on nodules emits 18 and looks
   as it does at rest, so its sheet shows crystal, at 38.
-- The lamp in C and D, a plain ball 1.4 m across on the keel. No model draws one there. Each
-  would need a lamp built into four models, which is `shape-work`.
+- The lamp in C and D, a plain ball 1.4 m across on the keel. No model drew one there yet.
 
 ## Taking them again
 
@@ -56,6 +128,13 @@ for navy in 0 1 2 3; do bash docs/screenshots/issue-2197/drive.sh $navy; done
 python docs/screenshots/issue-2197/sheet.py
 git checkout -- packages
 ```
+
+The options' patch applies at `a5d36645`, before the lamps were built. The built frames are the same
+with [built.patch](built.patch), and the environment `OUT=built STEPS=built` on
+[drive.sh](drive.sh); `CLIP=1` and `RECORD_VIDEO=<dir>` beside them film the clip. Then
+[built_sheet.py](built_sheet.py) makes the sheets. The Low and timing drives are
+[issue-2185's run.sh](../issue-2185/run.sh), `clear-main-a clear-main-b clear rest`, with
+`MAIN=41bda930`; its `rest` drive was run on `main` too.
 
 Related: [issue-2185](../issue-2185/README.md) ·
 [art-direction.md](../../art-direction.md#a-hull-stands-in-its-own-beam)
