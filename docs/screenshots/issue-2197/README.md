@@ -17,7 +17,7 @@ Each sheet has before over built, at rest on the left and at work on the right. 
 A. The navy, the Harvester's SIG and its cargo are staged ([built.patch](built.patch)); the lamp
 and the beam are the game's.
 
-![The Consortium's Harvester: before, a dim cone ahead at work; built, a cone and a pool under the bow, faint at rest](gpu/built/consortium-near.jpg)
+![The Consortium's Harvester: before, a dim cone ahead at work; built, a cone from the lamp beside the bow and a pool, faint at rest](gpu/built/consortium-near.jpg)
 
 ![The Commune's Harvester, the same](gpu/built/commune-near.jpg)
 
@@ -29,8 +29,8 @@ and the beam are the game's.
   showed almost nothing there.
 - **Built reads as the picked frames did.** At work the Commune's and the Knights' pools are near
   white, as option D's were.
-- **The beam looks 77 to 78 degrees down** at Home and Close. At Survey the hulls are drawn larger
-  than life and nearer the floor, and it looks 66 to 77. Each beam, a navy:
+- **The beam looks 78 degrees down** at Home and Close. At Survey the hulls are drawn larger
+  than life and nearer the floor, and it looks 74 to 77. Each beam, a navy:
   [Consortium](gpu/built/consortium.json), [Commune](gpu/built/commune.json),
   [Directorate](gpu/built/directorate.json), [Knights](gpu/built/knights.json).
 - **The dark wedge in a pool** is the hull's ground shadow, which the chart draws over the floor.
@@ -46,9 +46,12 @@ work, Home to the sheets' camera.
 ### The Consortium's lamp, moved
 
 The owner accepted the look on 20 December 2026 with one change: "hang the Consortium's lamp
-where it shows from above". Under the bow plate the beam left the keel and the lamp did not
-show. It now hangs on a boom out of the bow plate's starboard flank, and its pool lands that
-far to starboard of the keel. The sheets above and the Consortium's readings are retaken with
+where it shows from above". Under the bow plate the lamp showed nothing from straight above,
+and 0.4 m² at most at the Home camera's pitch. It now hangs on a boom out of the bow plate's
+starboard flank, 9.6 m off the keel, and its pool lands as far to starboard. At 78 degrees the
+pool is about 17 m across its middle, so it still lights the wheel's track. From every bearing
+at the Home pitch the lamp shows 0.47 m² or more:
+`node docs/screenshots/issue-2197/lamp-seen.mjs docs/concept-art/models/harvester-bathyarch.glb`. The sheets above and the Consortium's readings are retaken with
 it. [The clip](gpu/built/clip.mp4) still shows it under the plate.
 
 ![The Consortium's Harvester close up: the lamp under the bow at work, then on its boom at rest and at work, lit at the bow's corner](gpu/built/consortium-boom.jpg)
@@ -58,7 +61,8 @@ it. [The clip](gpu/built/clip.mp4) still shows it under the plate.
 **This departs from a held condition**: the issue and `dev-loop`'s look-work rule both say Low
 does not move. The lamp is part of the model, so Low draws it and throws no beam. The other
 reading leaves it off the template Low draws, and the two qualities then draw two hulls. The owner
-confirms the exception, or not, with the look. `main` is `41bda930`, taken
+kept the exception on 20 December 2026: "Low shows the lamp, as built". These Low frames field the
+Commune; the Consortium's Low also draws the boom. `main` is `41bda930`, taken
 twice for the noise, with the fog and the snow off ([why](../issue-2185/README.md#low-does-not-move)).
 
 ```sh

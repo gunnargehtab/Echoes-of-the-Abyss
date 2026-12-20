@@ -1578,7 +1578,8 @@ lights' strength, its underside faces the floor, and its mount is unlit. On thre
 on the keel line under the bow. The Consortium's hangs beside the bow, by the owner's call
 of 20 December 2026: "hang the Consortium's lamp where it shows from above". That hull's
 bow plate is 13.8 m across at the lamp's station, and its belt and arms lie over the keel
-line ahead of it, so a lamp under its bow showed from no camera over the hull. "Under the
+line ahead of it, so a lamp under its bow showed nothing from straight above and 0.4 m² at
+most at the Home camera's pitch. "Under the
 bow" is the one phrase of the block this navy does not draw as written. Each navy hangs it
 its own way:
 

@@ -281,7 +281,17 @@ describe('the lamp each searchlight starts at (#2177)', () => {
         assert.ok(Math.abs(seat.z) > 4 && Math.abs(seat.z) < half, `${slug}: beside the bow`);
       else assert.ok(Math.abs(seat.z) < 0.1, `${slug}: under the bow, on the keel line`);
       const above = new Raycaster(seat, new Vector3(0, 1, 0)).intersectObjects(plate, false);
-      assert.ok(above.length > 0, `${slug}: the hull is over its work lamp`);
+      if (slug === 'harvester-bathyarch') {
+        // "Where it shows from above": the outboard strip of its top sees open water.
+        const lamp = new Box3().setFromObject(bare.getObjectByName(WORK_LAMP), true);
+        const top = new Vector3(
+          (lamp.min.x + lamp.max.x) / 2,
+          lamp.max.y + 1e-3,
+          seat.z > 0 ? lamp.max.z - 0.2 : lamp.min.z + 0.2
+        );
+        const over = new Raycaster(top, new Vector3(0, 1, 0)).intersectObjects(plate, false);
+        assert.equal(over.length, 0, `${slug}: its lamp shows from above`);
+      } else assert.ok(above.length > 0, `${slug}: the hull is over its work lamp`);
       for (const off of [0, edge / 2, edge]) {
         for (let turn = 0; turn < 16; turn++) {
           const at = (turn / 8) * Math.PI;

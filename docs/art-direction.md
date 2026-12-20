@@ -1003,14 +1003,18 @@ the cutters work.
   shows from above, so the chart's maps and the gate-3 measure do not move.
 - **The Consortium's shows from above.** The owner's call of 20 December 2026, with the
   look: "hang the Consortium's lamp where it shows from above". Under that hull's bow
-  plate a camera over the hull saw the beam leave the keel and never the lamp. It hangs
+  plate nothing of the lamp showed from straight above, and at the Home camera's pitch
+  0.4 m² at most, from four bearings ahead. It hangs
   on a boom out of the bow plate's starboard flank, and an eye at the Home camera's pitch
   sees its lit face from each of 24 bearings round the hull. An eye 15 degrees lower loses
-  it behind the hull from five bearings to port. Its maps carry the boom and the lamp, and
-  gate 3 counts the lamp with its running lights.
+  it behind the hull from five bearings to port
+  ([lamp-seen.mjs](screenshots/issue-2197/lamp-seen.mjs)). Its maps carry the boom and
+  the lamp, and gate 3 counts the lamp with its running lights.
 - **At Low the lamp is there** and throws nothing, as every
-  other is, so this step moves Low by one lamp. The other reading leaves it off the
-  template Low draws: Low would stand still, and the two qualities would draw two hulls.
+  other is, so this step moves Low by one lamp, and on the Consortium's by its boom too.
+  **The owner kept it so** on 20 December 2026, with the look: "Low shows the lamp, as
+  built". The other reading left it off the template Low draws: Low would stand still,
+  and the two qualities would draw two hulls.
   A hull's halo is one amount for its SIG, so its other lamps give the new one
   its share and glow a little less.
 - **It looks nearly straight down.** It looks at the ground 12 m ahead of itself, and is
