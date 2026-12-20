@@ -210,10 +210,10 @@ every lit part of every model beside its row, and counts each rule over the 62.
   throat and an antenna's tip start no beam, and one lamp starts one beam. A lamp, in
   the rules below, is a lit part that is none of those.
 - **The bow lamp is the foremost lamp the model draws**, with its forward face ahead of
-  amidships. Two rows of the 61 take another: the Consortium's Light Scout the dome on
-  its keel line and not the pair 7 m ahead of it, and the Directorate's Succentor a rim
-  photophore 1 m behind the sill its mast beam takes. The four Harvesters take their
-  work lamp, whether or not another stands ahead of it. Foremost is not the stem. On 27 of
+  amidships. Four rows of the 61 take another: the Consortium's Light Scout the dome on
+  its keel line and not the pair 7 m ahead of it, the Directorate's Succentor a rim
+  photophore 1 m behind the sill its mast beam takes, and the Consortium's and the
+  Directorate's Harvesters their work lamp, as all four do. Foremost is not the stem. On 27 of
   the 61 the beam leaves 10 m or more abaft it, 40 m on the Succentor, and on 13 it
   leaves 2 m or more off the keel line.
 - **The mast lamp is the highest lamp the model draws** once the bow's is taken, to

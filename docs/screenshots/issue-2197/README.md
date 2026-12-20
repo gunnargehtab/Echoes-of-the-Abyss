@@ -4,7 +4,8 @@ The owner accepted one beam a hull, cut by its own deck, on 20 December 2026, **
 Harvesters**, and picked **D** of the four options below the same day: a work light, from a new
 lamp under the bow at the floor below it
 ([art-direction.md](../../art-direction.md#a-harvesters-work-light)). The owner alone accepts it
-as built.
+as built. The [target frame](../issue-1799/target.png) and its cameras stay locked; it shows no
+working hull.
 
 **The named GPU drew every frame on this page**, on 20 December 2026: the GTX 1070 of
 [graphics-standards.md](../../graphics-standards.md) gate 6, in headed Edge at 1920 × 1080,
@@ -42,7 +43,10 @@ work, Home to the sheets' camera.
 
 ### Low moves by one lamp
 
-The lamp is part of the model, so Low draws it and throws no beam. `main` is `41bda930`, taken
+**This departs from a held condition**: the issue and `dev-loop`'s look-work rule both say Low
+does not move. The lamp is part of the model, so Low draws it and throws no beam. The other
+reading leaves it off the template Low draws, and the two qualities then draw two hulls. The owner
+confirms the exception, or not, with the look. `main` is `41bda930`, taken
 twice for the noise, with the fog and the snow off ([why](../issue-2185/README.md#low-does-not-move)).
 
 ```sh
@@ -57,8 +61,8 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-2197/gpu/low-main-a
 | Close | 0.00% | 0.05% | x 116 to 349, y 516 to 583 |
 | Survey | 0.00% | 0.00% | nowhere |
 
-At Close the new lamp moves 282 pixels round it. The other 437 are the halos of the hull's four
-lamps, at most 6 of 255 dimmer: a hull's halo is one amount for its SIG, shared out among its lamps
+At Close 719 pixels move. The new lamp is 167 of them. The other 552 are the halos of the hull's
+four older lamps, at most 6 of 255 dimmer: a hull's halo is one amount for its SIG, shared out among its lamps
 (`lampHalo.ts`).
 
 ### What a frame costs

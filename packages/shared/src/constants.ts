@@ -514,7 +514,8 @@ export const HIGH_GRAPHICS = {
    * TUNABLE: how many beams an own hull throws, and where each lamp looks
    * (docs/art-direction.md, "A beam from each lamp"; #1845), until a frame of
    * it is accepted. The first beam is the bow lamp's, which is `SEARCHLIGHT`
-   * above and SPEC, and nothing here moves it. `BANDS` is how many a class
+   * above and SPEC, and nothing here moves it but `WORK`, a Harvester's.
+   * `BANDS` is how many a class
    * throws by its idle SIG, each pair a glow band's top SIG and its count,
    * and `CRAFT` is a carrier's craft's, whatever its SIG:
    * docs/asset-prompts-3d.md, "Searchlights a hull class throws", writes

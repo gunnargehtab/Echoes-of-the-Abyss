@@ -76,7 +76,8 @@ the same day.
 - **The Knights' Harvester and Light Scout.** The study fields the Commune. The Harvester
   draws no bow lamp and keeps its mast beam, and the Light Scout throws none.
   `packages/frontend/test/hullLampSeats.test.mjs` holds both, and every other model to a
-  bow beam. Both calls are open on Look Calls.
+  bow beam. Both calls were open on Look Calls then. The Harvester throws
+  [a work light](../issue-2197/README.md) since 20 December 2026.
 - **A hull lit by its own beam.** The bow still hides the beam's first 3 m or so and takes
   no light from it, until
   [#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185).

@@ -890,7 +890,7 @@ cone, its shadow and its share of the frame's six are as they were.
 - **Which lamp is written, a model at a time.**
   [asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at) names the lit
   part each beam of each model starts at, and the owner asked for that list first. The
-  bow beam takes the foremost lamp the model draws, save two rows the list names, the
+  bow beam takes the foremost lamp the model draws, save four rows the list names, the
   mast beam the highest of the rest, and each flood one on its flank, where a hull throws
   them ([A beam from each lamp](#a-beam-from-each-lamp)); an engine's vent, a stack's throat and an
   antenna's tip are no lamp. The other reading was **the lit part nearest each old point**,
@@ -974,7 +974,7 @@ and less ground.*
   **no cut**, where a hull takes its beam and never shadows it.
 - **What a beam loses is its model's.** [own-plate.md](screenshots/issue-2185/own-plate.md)
   measures all 61 models that throw a beam, at 28 degrees under the level, about where a
-  hull on station looks. A lamp on the stem loses nothing. A lamp on a long foredeck is
+  hull on station looks, and the Harvesters' work lights at their 78. A lamp on the stem loses nothing. A lamp on a long foredeck is
   shut by that deck, and its pool on the floor falls to the quarter a shadow leaves.
 
 `packages/frontend/test/searchlights.test.ts` holds the thrower's id and its housing to
@@ -1000,15 +1000,17 @@ the cutters work.
   mount under the bow, in its navy's own fittings
   ([asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at)). It is a small
   fitting and no new outline: nothing of it shows from above, so the chart's maps and
-  the gate-3 measure do not move. At Low the lamp is there and throws nothing, as every
-  other is. A hull's halo is one amount for its SIG, so its other lamps give the new one
+  the gate-3 measure do not move. **At Low the lamp is there** and throws nothing, as every
+  other is, so this step moves Low by one lamp. The other reading leaves it off the
+  template Low draws: Low would stand still, and the two qualities would draw two hulls.
+  A hull's halo is one amount for its SIG, so its other lamps give the new one
   its share and glow a little less.
 - **It looks nearly straight down.** It looks at the ground 12 m ahead of itself, and is
   held to 78 degrees under the level, so a hull on station lights the floor below its bow.
   The bow beam's throw and its limits stay every other hull's.
 - **The beam leaves the underside of the lamp**, and the hull takes and shadows it by the
   rule every beam has ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
-  The lamp hangs below the dredge gear's reach of its cone, so the hull cuts none of it.
+  The hull and its dredge gear stand clear of its cone, so they cut none of it.
 - **It stops brightening at SIG 28.** The floor it lights is a third as far as a bow
   beam's, so the same lamp lights it several times as hard. At full strength the pool
   burned white and hid the ore. Below 28 it burns by the live SIG as every beam does, and
@@ -1059,8 +1061,8 @@ the working apron, not a circle of light under the entire building.*
   Full bow power would put a hull's headlight right beside the ground. No fixture,
   halo, collar or HUD ink is redrawn.
 - **Six beams between fleet and base.** Keep every hull's first claim as before: the
-  nearest loud hulls' first beams, each its bow lamp's, or its mast lamp's where the model
-  draws no bow lamp. Then one working fixture per eligible structure nearest the focus
+  nearest loud hulls' first beams, each its bow lamp's, a Harvester's work light among
+  them. Then one working fixture per eligible structure nearest the focus
   (ties by id). Then any second lamp, the masts' and whole flood pairs, which no hull
   throws at a count of one. A yard gets no
   seventh beam. Serving all of a hull's lamps first would leave a nearby working dock

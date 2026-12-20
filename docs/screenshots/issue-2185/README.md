@@ -32,7 +32,8 @@ it. Each shows before, at `73599196`, then 2 m, then 8 m, both at `b23656a9`.
   Knights' Corvette shows none. A lamp low on its deck grazes the plate, so little of its
   light lands there. No bow burns out, so no frame here asks for a share of its own.
 
-[own-plate.md](own-plate.md) has every model. Of 61, 24 lose nine tenths or more at 2 m.
+[own-plate.md](own-plate.md) has every model. Of 61, 22 lose nine tenths or more at 2 m.
+It was 24 on these frames, before two Harvesters' lamps moved ([#2197](../issue-2197/README.md)).
 
 ## The look as built
 
@@ -51,7 +52,8 @@ built, at the match's own speed.
 
 ![Two Harvesters at Close, each before and built: the Commune's faint pool gone, the Knights' beam now under its bow and barely seen](gpu/harvesters.png)
 
-Both rest at SIG 18, where a beam is faint before anything cuts it.
+Both rest at SIG 18, where a beam is faint before anything cuts it. This is how they stood on
+20 December 2026, before [their work light](../issue-2197/README.md) took the beam's place.
 
 - **The Commune's** lamp is set back on its deck. Its faint pool on the floor is gone, and
   a few lit specks of snow are left.

@@ -5,7 +5,8 @@
 //     ../../docs/screenshots/issue-2185/own-plate.mjs > ../../docs/screenshots/issue-2185/own-plate.md
 //
 // Rays leave the seat the client measures, down the beam's cone, 28 degrees under
-// the level, about where a hull on station looks. Metres at the class's design
+// the level, about where a hull on station looks, and a Harvester's work light at its
+// own steepest (#2197). Metres at the class's design
 // length. A lamp is no caster, so only parts that emit nothing are asked. Each
 // column leaves out plate nearer the lamp than it says, as the lamp's housing.
 import { readFileSync } from 'node:fs';
@@ -14,6 +15,7 @@ import { Faction, HIGH_GRAPHICS, statsFor, UnitKind, unitAvailableTo } from '@ec
 import { HULL_LAMP_PARTS } from '../../../packages/frontend/src/game/hullLampSeats.ts';
 import { ACTIVE_PALETTE } from '../../../packages/frontend/src/game/palette.ts';
 import { buildTemplate, slugFor } from '../../../packages/frontend/src/game/rosterModels.ts';
+import { isWorkLit } from '../../../packages/frontend/src/game/searchlights.ts';
 
 const THREE = new URL('../../../packages/frontend/node_modules/three/', import.meta.url);
 const { Box3, DoubleSide, Group, Mesh, MeshBasicMaterial, Raycaster, Vector3 } = await import(
@@ -23,6 +25,7 @@ const { GLTFLoader } = await import(new URL('examples/jsm/loaders/GLTFLoader.js'
 const MODELS = new URL('../../concept-art/models/', import.meta.url);
 const { INNER_DEG, OUTER_DEG } = HIGH_GRAPHICS.SEARCHLIGHT;
 const DOWN = 28;
+const WORK_DOWN = HIGH_GRAPHICS.LAMPS.WORK.DEPRESSION_DEG[1];
 const HOUSING = [HIGH_GRAPHICS.CAST.NEAR_M, HIGH_GRAPHICS.LAMPS.FITTING_M, 4, 8, 12];
 const rad = (deg) => (deg * Math.PI) / 180;
 const smooth = (a, b, x) => {
@@ -53,8 +56,7 @@ for (const faction of [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, 
     const slug = slugFor(key);
     if (HULL_LAMP_PARTS[slug] === undefined) continue;
     const template = buildTemplate(await parse(slug), key, 'standard', ACTIVE_PALETTE, true);
-    const lamp = template.hullLamps.bow !== undefined ? 'bow' : 'mast';
-    const local = template.hullLamps[lamp];
+    const local = template.hullLamps.bow;
     if (local === undefined) continue;
     const scale = template.baseScale;
     const seat = local.clone().multiplyScalar(scale);
@@ -75,8 +77,9 @@ for (const faction of [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, 
       part.material = new MeshBasicMaterial({ side: DoubleSide });
       plate.push(part);
     });
+    const down = rad(isWorkLit(unit) ? WORK_DOWN : DOWN);
     const cells = HOUSING.map((near) => {
-      const aim = new Vector3(Math.cos(rad(DOWN)), -Math.sin(rad(DOWN)), 0);
+      const aim = new Vector3(Math.cos(down), -Math.sin(down), 0);
       const side = new Vector3(0, 0, 1);
       const up = new Vector3().crossVectors(side, aim);
       let lost = 0;
@@ -92,7 +95,7 @@ for (const faction of [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, 
       }
       return lost / WHOLE;
     });
-    rows.push({ slug, lamp, part: HULL_LAMP_PARTS[slug][lamp], cells });
+    rows.push({ slug, part: HULL_LAMP_PARTS[slug].bow, cells });
   }
 }
 rows.sort((a, b) => b.cells[1] - a.cells[1] || b.cells[0] - a.cells[0]);
@@ -102,14 +105,14 @@ const line = (cells) => `| ${cells.join(' | ')} |`;
 console.log(`# What each hull's own plate takes of its beam (#2185)
 
 Written by [own-plate.mjs](own-plate.mjs) from the committed models; do not edit it by
-hand. Each share is of the beam's light, ${DOWN} degrees under the level, that meets the hull's own
-cladding before open water. The ground behind it keeps a quarter of that light. Each
+hand. Each share is of the beam's light that meets the hull's own cladding before open
+water: ${DOWN} degrees under the level, and ${WORK_DOWN} for a Harvester's work light (#2197). The ground behind it keeps a quarter of that light. Each
 column leaves out plate nearer the lamp than its metres, at the class's design length:
 \`LAMPS.FITTING_M\` is ${HIGH_GRAPHICS.LAMPS.FITTING_M}.
 `);
 console.log(line(['Model', 'Lamp', ...HOUSING.map((m) => `Past ${m} m`)]));
 console.log(line(['---', '---', ...HOUSING.map(() => '---')]));
-for (const { slug, lamp, part, cells } of rows)
-  console.log(line([slug, `${lamp}, \`${part}\``, ...cells.map((c) => `${(100 * c).toFixed(0)}%`)]));
+for (const { slug, part, cells } of rows)
+  console.log(line([slug, `bow, \`${part}\``, ...cells.map((c) => `${(100 * c).toFixed(0)}%`)]));
 console.log(line([`**${rows.length} models**, shut: 90% and over`, 'any', ...shut]));
 console.log(line(['Open: under 10%', 'any', ...open]));
