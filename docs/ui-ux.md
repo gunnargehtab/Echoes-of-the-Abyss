@@ -89,12 +89,12 @@ asked for the next click. The rest of the time the hint stands bare on its row b
 scope, since it stands all match and a capsule there would stand over the water all match.
 The capsule is as wide as its line and keeps 358 units from each edge of the screen, clear
 of the mission log's foot, and the line drops its last clause until it fits, as the bare
-line does, so a prompt leads with what the next click does and ends with the hulls it moves;
-a line that still does not fit, a long refusal having no clause to drop, stands
-bare rather than on the capsule's band. The owner took both capsules from the glass frames
-on 20 December 2026: "a refusal or a prompt", which is read here as every prompt a key
-armed in the asks ink, since the capsule is lit in that ink and the frames' own capsule held
-a prompt to fire (#2182).
+line does, so a prompt leads with what the next click does, and the attack-move's ends
+with the count of hulls it moves; a line that still does not fit, a long refusal having
+no clause to drop, stands bare rather than on the capsule's band. The owner took both
+capsules from the glass frames on 20 December 2026: "a refusal or a prompt", which is read
+here as every prompt a key armed in the asks ink, since the capsule is lit in that ink and
+the frames' own capsule held a prompt to fire (#2182).
 
 **The console is a deliberate break with this section's old 22% chrome budget, and the
 argument is written down rather than assumed.** The budget was set against a HUD of

@@ -1,8 +1,8 @@
 // The owner's five calls of 20 December 2026, built: a hull selected, so the
 // depth readout stands in its capsule beside the round scope; silent running,
-// so the five keys that end it warn; then a Foundry armed, and then an
-// attack-move, so the hint takes its capsule for each prompt. Each frame also
-// writes a crop of the console's foot.
+// so the keys that end it warn (CHARGE only inside its band); then a Foundry
+// armed, and then an attack-move, so the hint takes its capsule for each
+// prompt. Each frame also writes a crop of the console's foot.
 export default async ({ page, shot }) => {
   await page.waitForTimeout(6000);
   const w = page.viewportSize().width;
