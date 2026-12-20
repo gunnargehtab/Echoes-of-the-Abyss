@@ -107,7 +107,7 @@ export const RIBBON_UNITS =
  * The depth readout's capsule and the hint's (docs/ui-ux.md §2, #2182): 44
  * units tall, the console's tab height, and 8 clear of the console. The two
  * stand on one row, the readout's at the ribbon's foot always and the hint's,
- * centred, only while the hint carries a refusal or the placement prompt.
+ * centred, only while the hint carries a refusal or an armed key's prompt.
  */
 export const CAPSULE_HEIGHT = 44;
 
@@ -126,14 +126,25 @@ export const READOUT_X = RIBBON_X - 4;
 /** The readout capsule's least width, the frames' (docs/ui-ux.md §2). */
 export const READOUT_MIN_WIDTH = 144;
 
+/** Between a capsule's rim and its words, each side: the frames' 22. */
+export const CAPSULE_PAD = 22;
+
+/**
+ * The mission log's widest and its offset from the window's right edge, in
+ * HUD units: App.css's `.mission-log` `width` and `right`, which
+ * `rendererSmoke.test.ts` reads back so the two cannot drift apart.
+ */
+export const MISSION_LOG_WIDTH = 340;
+export const MISSION_LOG_RIGHT = 10;
+
 /**
  * How far the hint's capsule keeps from each edge of the screen: the mission
- * log's 340 and its 10 off the right edge, and a gap of 8. The log's foot
- * stands on the hint row (`HINT_ROW_UNITS`), 24 over the console, and the
- * capsule rises to 52, so a capsule wider than this would run under the log.
- * Centred, it keeps the same from the left, where the readout's capsule is.
+ * log's width and its offset, and a capsule's gap. The log's foot stands on
+ * the hint row (`HINT_ROW_UNITS`), 24 over the console, and the capsule rises
+ * to 52, so a capsule wider than this would run under the log. Centred, it
+ * keeps the same from the left, where the readout's capsule is.
  */
-export const HINT_CAPSULE_EDGE = 340 + 10 + 8;
+export const HINT_CAPSULE_EDGE = MISSION_LOG_WIDTH + MISSION_LOG_RIGHT + CAPSULE_GAP;
 
 /**
  * The chrome above and below the water, in HUD units: 330 today. The held

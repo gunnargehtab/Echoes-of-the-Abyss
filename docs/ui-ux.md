@@ -83,13 +83,17 @@ capsule 44 units tall at the ribbon's foot, 8 clear of the console, as wide as i
 144 at the least, rimmed `#8CF0E1`, with the lead hull's marker before its words, as the
 ribbon draws it; the ribbon ends 8 above the capsule. The hint line takes a capsule of its own, 44 tall and 8 clear of the
 console, centred over it and rimmed `#FFA0E6` over a field lit faintly in the asks ink,
-only while it carries a refusal or the placement prompt: the player just pressed
-something, or is placing a structure. The rest of the time the hint stands bare on its row
-beside the scope, since it stands all match and a capsule there would stand over the water
-all match. The capsule is as wide as its line and keeps 358 units from each edge of the
-screen, clear of the mission log's foot, and the line drops its last clause until it fits,
-as the bare line does. The owner took both capsules from the glass frames on 20 December
-2026.
+only while it carries a refusal or a prompt an armed key puts there, a structure being
+placed or an attack-move waiting on its click: the player just pressed something, or is
+asked for the next click. The rest of the time the hint stands bare on its row beside the
+scope, since it stands all match and a capsule there would stand over the water all match.
+The capsule is as wide as its line and keeps 358 units from each edge of the screen, clear
+of the mission log's foot, and the line drops its last clause until it fits, as the bare
+line does; a line that still does not fit, a long refusal having no clause to drop, stands
+bare rather than on the capsule's band. The owner took both capsules from the glass frames
+on 20 December 2026: "a refusal or a prompt", which is read here as every prompt a key
+armed in the asks ink, since the capsule is lit in that ink and the frames' own capsule held
+a prompt to fire (#2182).
 
 **The console is a deliberate break with this section's old 22% chrome budget, and the
 argument is written down rather than assumed.** The budget was set against a HUD of
@@ -720,7 +724,8 @@ is refused. So is one its dropper's rating cannot carry there, and CHARGE greys 
 when no selected hull's charge would be taken. CHARGE prints the set depth and its band as a
 second line, `1,000 m MID` or `2,400 m ABYSS`, where ENGAGE prints its price ("What a shot
 costs"), so the band a charge must cross is read before the press. From the Abyssal it prints
-none. The owner chose it on 28 November 2026 (#1754).
+none, and while a hull with a rack runs silent §7's `silent running` stands there instead.
+The owner chose it on 28 November 2026 (#1754).
 
 `C` with the pointer on a classified hull or structure, a Tier 3 or 4 contact whose depth the
 listener has earned, sets the charge to that contact's depth instead: a Bastion on a 1,500 m
@@ -960,7 +965,8 @@ routes is preferable to dropping throttle or ordnance to make room for the new s
 ### What a shot costs
 
 `ENGAGE` carries its price as a second line, as a production button carries its own: not in
-nodules but in loudness, `+25 SIG`. Firing is a trade of sound for damage, and §7's rule is that
+nodules but in loudness, `+25 SIG`, save while a hull it would fire runs silent, when §7's
+`silent running` stands in its place. Firing is a trade of sound for damage, and §7's rule is that
 a trade's cost is legible at the moment it is made. The figure is the selection's loudest shot,
 because the meter reads the loudest hull (§3), and it is read through the same `firingSigFor`
 combat charges, so the cell and the burst cannot disagree. A selection with nothing that fights
@@ -1773,8 +1779,8 @@ What the current client implements against this spec, so nobody re-implements wh
 | Attention on the scope | Implemented (§5, #206, #209) — exposure wedge, under-fire pulse, idle marker, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
-| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, the tab row, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or the placement prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's 246 px console. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Not built: the strip's labelled cells, icons, large SIG figure and scale ticks, which no section here specifies. Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
-| Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside SIG over 60 and the Directorate's beside a depth above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads; on the SOUR line the Directorate's waits, because the `·` after the depth leaves it no room. The card prints §7's speed penalty while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, on a third line of its own, and the Commune's `SPEED −20%` wears its mark. The two legends §12.5 adds, the Consortium's in the strip and the Directorate's beside the depth readout, are not built yet (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`). `rendererSmoke.test.ts` ("doctrine marks") holds all four |
+| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, the tab row, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's 246 px console. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Not built: the strip's labelled cells, icons, large SIG figure and scale ticks, which no section here specifies. Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
+| Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside SIG over 60 and the Directorate's beside a depth above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads; on the SOUR line the Directorate's waits, because the `·` after the depth leaves it no room. The card prints §7's speed penalty while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, on a third line of its own, and the Commune's `SPEED −20%` wears its mark. The two legends §12.5 adds, the Consortium's in the strip and the Directorate's beside the depth readout, are not built yet (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererSmoke.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623) — `you were pinged`, `under fire`, `idle — mined out`, `went loud` |
 | The passive exposure record (§10) | Implemented (#623) — an edge detector on the server-sent `ExposureReport` writes a row each time the best tier anyone holds on the player settles on a new value, in both directions: `you were heard`, `they have your bearing`, `they have you classified`, `they have you tracked`, `they lost you`. Under the `---` tier and carrying no bearing, range or focus, because the report is a tier and a count and a row that pointed anywhere would be inventing a listener. A tier has to hold for `PERSISTENCE.EXPOSURE_SETTLE_S` before the log claims it — the pass recomputes it at 5 Hz, and a hull parked on a detection threshold would otherwise write ten rows a second saying nothing |

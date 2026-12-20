@@ -20,7 +20,7 @@ CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.m
 | `built-four.jpg` | `match.mjs`'s `selected` frame for each navy, half size: Consortium and Commune on top, Directorate and Knights below, a Bastion selected |
 | `strip-x2.png` | The Consortium strip at twice size: §3's value, tube and census in one row, clear of the rim band |
 | `orders-x2.png` | The tutorial's orders panel at twice size, 288 px: a status icon and word on their own line, the countdown beside the word |
-| `calls-four.jpg` | `calls.mjs`'s `silent` frame for each navy, half size, in the same order: an escort selected and running silent, so the scope's round glass, the depth readout's capsule and the five warned keys show |
+| `calls-four.jpg` | `calls.mjs`'s `silent` frame for each navy, half size, in the same order: an escort selected and running silent, so the scope's round glass, the depth readout's capsule and four or five warned keys show (CHARGE greys outside its band, and a greyed key warns of nothing) |
 | `calls-foot.png` | The Consortium's foot of the screen, `calls.mjs`'s `silent` crop over its `placing` crop: `silent running` on PING, DIVE, ENGAGE and MINE, CHARGE greyed by its own rule, then a Foundry armed and the prompt in the hint's lit capsule |
 
 Still to build: the Consortium's and the Directorate's legends (§12.5, "Two legends"), and
@@ -37,12 +37,18 @@ Where these frames stand apart from the target, and why:
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the
   only view of the whole map. The map is about 29 % smaller than a square filling the disc.
-- **The hint's capsule** stands only while the hint carries a refusal or the placement
-  prompt, the owner's call; the rest of the time the hint is bare, since it stands all match.
+- **The hint's capsule** stands only while the hint carries a refusal or an armed key's
+  prompt (a placement, an attack-move), the owner's call; the rest of the time the hint is
+  bare, since it stands all match.
 - **No key greys for silent running.** The server lays a mine or fires and ends the silence
   rather than refusing, so the owner kept the keys live with `silent running` as a warning
   line. A mission's lock reads `withheld`.
-- **The depth readout** keeps its 10 px type in a capsule the frames fill with 20 px.
+- **The depth readout** keeps its 10 px type in a capsule the frames fill with 20 px, and is
+  keyed by the ribbon's marker bar where the frames draw a ring round a dot.
+- **Both capsules stand on one row**, 8 px above the console, where the frames stand the
+  readout's 18 px above the tabs; the hint's words keep the label ink where the frames set
+  them in asks; and the scope's disc takes its navy's rim band and bend, where the frames'
+  is 4 px wider and bends 1.2 times as hard. Each was taken in the build, unasked.
 
 ## Related
 

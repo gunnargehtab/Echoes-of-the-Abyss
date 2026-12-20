@@ -5,7 +5,8 @@ few small changes on top. The owner took it as drawn on 20 December 2026, with t
 panel narrowed to 288 px, and [ui-ux.md](../../ui-ux.md) §12.5 and
 [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" are written from these frames.
 Those documents stay the source of every rule cited below: where a frame and one of them
-disagree, the document is right and the frame is redrawn.
+disagree, the document is right, and "What the docs took" below records each place the build
+departs from these frames, the owner's later calls among them.
 
 This is the fifth round, and the second in glass. The [first](../hud-mockups/README.md)
 chose the Console layout. The [second](../hud-materials/README.md) gave it four materials,
@@ -300,9 +301,15 @@ documents were amended from them (#2182):
   December 2026: the map's square is inscribed in the disc's field, about 29 % smaller
   than a square that fills it.
 - **§2's two capsules**, taken the same day: the depth readout always stands in its
-  capsule, and the hint line in its own only while it carries a refusal or the placement
-  prompt. The rest of the time the hint stands bare on its row, since it stands all match
-  where the frames' hint is a passing prompt.
+  capsule, and the hint line in its own only while it carries a refusal or an armed key's
+  prompt, a structure being placed or an attack-move waiting on its click. The rest of the
+  time the hint stands bare on its row, since it stands all match where the frames' hint is
+  a passing prompt. The build sets both capsules on one row 8 px above the console, where
+  the frames stand the readout's 18 above the tabs; keys the readout with the ribbon's
+  marker bar, not a ring round a dot; keeps its 10 px type; and keeps the hint's words in the
+  label ink, not asks.
+- **§5's disc** takes its navy's own rim band and bend, where the frames' scope disc has a
+  band 4 px wider and a bend 1.2 times the navy's.
 - **The faces**: [style-neon-noir.md](../../style-neon-noir.md) "Type" and "Navy dress",
   §12.5's table and [art-direction.md](../../art-direction.md) "Fonts" take the four
   pairings above, the Hadron serif dropped, and Saira for labels, keys and prose.

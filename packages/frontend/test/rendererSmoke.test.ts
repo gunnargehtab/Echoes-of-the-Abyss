@@ -127,11 +127,14 @@ import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import { NO_DECOY_TEXT } from '../src/game/dredge.ts';
 import {
   CAPSULE_HEIGHT,
+  CAPSULE_PAD,
   CAPSULE_RISE,
   CHROME_UNITS,
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
+  MISSION_LOG_RIGHT,
+  MISSION_LOG_WIDTH,
   PANEL_CAP_UNITS,
   READOUT_MIN_WIDTH,
   RIBBON_LABEL_GAP,
@@ -9607,7 +9610,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       ribbonReadout: Text;
       selectionLabel: Text;
       pendingBuild: StructureKind | null;
+      pendingAttackMove: boolean;
       refuse(reason: string): void;
+      refusal: { reason: string; atMs: number } | null;
       hudWidth(): number;
       hudHeight(): number;
     };
@@ -9646,6 +9651,41 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         "clear of the log's foot"
       );
       assert.ok(inside(chart.selectionLabel, refused), 'the refusal inside it');
+
+      // A refusal has no clause to drop. One too long for the capsule's room
+      // (1,280 wide: 2 × (640 − 358) − 2 × 22 = 520) stands bare, never on the
+      // band or past the capsule (§12.5 rule 3).
+      const long =
+        'closed water under a standing claim \u2014 the writ moves one plant and builds nothing';
+      chart.refuse(long);
+      world.frame(1);
+      assert.equal(chart.selectionLabel.text, long, 'the whole refusal');
+      assert.ok(
+        chart.selectionLabel.width > 2 * (mid - HINT_CAPSULE_EDGE - CAPSULE_PAD),
+        'the premise'
+      );
+      assert.equal(hintOf(), null, 'too long for the capsule: bare');
+      assert.equal(chart.selectionLabel.y, consoleTop - HINT_LINE_HEIGHT, 'on its row');
+
+      // An attack-move armed is a prompt too: the key that armed it is lit in asks.
+      chart.refusal = null;
+      chart.pendingAttackMove = true;
+      world.frame(1);
+      const armed = hintOf();
+      assert.ok(armed !== null, 'an armed attack-move stands in the capsule');
+      assert.match(chart.selectionLabel.text, /ATTACK-MOVE armed/);
+      assert.ok(inside(chart.selectionLabel, armed));
+      chart.pendingAttackMove = false;
+      world.frame(1);
+      assert.equal(hintOf(), null, 'and leaves it once disarmed');
+
+      // The edge the capsule keeps is the mission log's, read off App.css.
+      const log = parseCss(APP_CSS)
+        .filter((rule) => rule.condition === null && rule.selector === '.mission-log')
+        .flatMap((rule) => rule.declarations);
+      const said = (name: string) => log.filter(([n]) => n === name).at(-1)?.[1] ?? '';
+      assert.match(said('width'), new RegExp(`^min\\(${MISSION_LOG_WIDTH}px,`));
+      assert.match(said('right'), new RegExp(`^calc\\(${MISSION_LOG_RIGHT}px \\*`));
     } finally {
       world.teardown();
     }
@@ -9715,6 +9755,20 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         'a warned key draws its line'
       );
       assert.equal(cells(grown).get('MINE')!.warn, undefined, 'a grown mine keeps the silence');
+
+      // A key greyed by its own rule sends nothing, so it warns of nothing:
+      // its line is its own and so is its hint.
+      loud.chart.setMissionLocks([
+        { ability: 'activeSonar', reason: 'the array is struck' },
+        { ability: 'depthCharges', reason: 'no charges here' },
+      ]);
+      const locked = cells(loud);
+      for (const label of ['PING', 'CHARGE']) {
+        const cell = locked.get(label)!;
+        assert.equal(cell.enabled, false, `${label} is greyed, the premise`);
+        assert.equal(cell.warn, undefined, `${label} greyed carries no warning`);
+        assert.doesNotMatch(cell.hover ?? '', /breaks silent running/, `${label}'s hint`);
+      }
     } finally {
       quiet.teardown();
       loud.teardown();

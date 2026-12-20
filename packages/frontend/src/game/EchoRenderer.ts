@@ -286,6 +286,7 @@ import { clipPolygon, clipSegment } from './rimClip.ts';
 import { scopeBox } from './scopeBox.ts';
 import {
   CAPSULE_HEIGHT,
+  CAPSULE_PAD,
   CAPSULE_RISE,
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
@@ -1823,7 +1824,7 @@ export class EchoRenderer {
   private readoutCapsule: { x: number; y: number; w: number; h: number } | null = null;
   /**
    * The hint's capsule this frame, in HUD px: only while the hint carries a
-   * refusal or the placement prompt (docs/ui-ux.md §2, #2182).
+   * refusal or an armed key's prompt (docs/ui-ux.md §2, #2182).
    */
   private hintCapsule: { x: number; y: number; w: number; h: number } | null = null;
   /**
@@ -4476,9 +4477,17 @@ export class EchoRenderer {
       // §7's warning on a key whose press ends a selected hull's silence
       // (#2182): the server serves it rather than refusing, so the key stays
       // live and says so. Only for the hulls the press sends.
+      // A key greyed by its own rule keeps its own line and hint: its press
+      // sends nothing, so it breaks nothing.
       const silent = units.filter((u) => u.silentRunning === true);
       const breaks = (sends: (u: OwnUnit) => boolean): boolean => silent.some(sends);
       const spike = `+${SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE} SIG`;
+      const warned = <T extends { enabled: boolean; hover?: string }>(
+        button: T,
+        loud: boolean,
+        hover: string
+      ): T & { warn?: string } =>
+        loud && button.enabled ? { ...button, warn: SILENT_WARN, hover } : button;
       buttons.push({
         label: 'SILENT',
         enabled: units.length > 0,
@@ -4499,23 +4508,23 @@ export class EchoRenderer {
         action: () => this.commandToggleEngineOff(),
         refusal: unselected('DRIVE OFF'),
       });
-      buttons.push({
-        label: 'PING',
-        enabled: units.length > 0 && this.missionLock('activeSonar') === null,
-        active: false,
-        action: () => this.commandPing(),
-        // The `P` key refuses with the mission's words; the button greyed
-        // with none, so a press said nothing (#1721).
-        refusal: this.missionLock('activeSonar') ?? unselected('PING'),
-        reason: withheld('activeSonar'),
-        // The one hull P pings (`pinger`).
-        ...(first?.silentRunning === true
-          ? {
-              warn: SILENT_WARN,
-              hover: 'PING breaks silent running',
-            }
-          : {}),
-      });
+      buttons.push(
+        warned(
+          {
+            label: 'PING',
+            enabled: units.length > 0 && this.missionLock('activeSonar') === null,
+            active: false,
+            action: () => this.commandPing(),
+            // The `P` key refuses with the mission's words; the button greyed
+            // with none, so a press said nothing (#1721).
+            refusal: this.missionLock('activeSonar') ?? unselected('PING'),
+            reason: withheld('activeSonar'),
+          },
+          // The one hull P pings (`pinger`).
+          first?.silentRunning === true,
+          'PING breaks silent running'
+        )
+      );
       const heldAll = this.heldSelection(units);
       for (const direction of [-1, 1] as const) {
         const label = direction < 0 ? 'RISE' : 'DIVE';
@@ -4524,26 +4533,30 @@ export class EchoRenderer {
         const refusal = unselected(label) ?? heldAll ?? this.depthOffsetRefusal(units, direction);
         // A dive ends every silent hull's silence; a climb keeps it.
         const loud = direction > 0 && breaks(() => true);
-        buttons.push({
-          label,
-          yieldRank: YIELD.DEPTH_SHORTCUT,
-          enabled: units.length > 0 && refusal === null,
-          active: false,
-          refusal: refusal ?? undefined,
-          warn: loud ? SILENT_WARN : undefined,
-          hover:
-            direction < 0
-              ? `Rise ${DEPTH.CONTROL_STEP_M} m: slow and silent; the surface is sour`
-              : loud
-                ? `Dive ${DEPTH.CONTROL_STEP_M} m: breaks silent running; pressure beyond your rating costs hull`
-                : `Dive ${DEPTH.CONTROL_STEP_M} m: loud; pressure beyond your rating costs hull`,
-          action: () => this.commandDepthOffset(direction * DEPTH.CONTROL_STEP_M),
-        });
+        buttons.push(
+          warned(
+            {
+              label,
+              yieldRank: YIELD.DEPTH_SHORTCUT,
+              enabled: units.length > 0 && refusal === null,
+              active: false,
+              refusal: refusal ?? undefined,
+              hover:
+                direction < 0
+                  ? `Rise ${DEPTH.CONTROL_STEP_M} m: slow and silent; the surface is sour`
+                  : `Dive ${DEPTH.CONTROL_STEP_M} m: loud; pressure beyond your rating costs hull`,
+              action: () => this.commandDepthOffset(direction * DEPTH.CONTROL_STEP_M),
+            },
+            loud,
+            `Dive ${DEPTH.CONTROL_STEP_M} m: breaks silent running; pressure beyond your rating costs hull`
+          )
+        );
       }
       // The three standing orders (§9, #435). ENGAGE arms an attack-move the
       // way a build button arms a placement, and it is the pointer's way to
       // give one. HOLD is lit while the selection holds.
       const fighters = units.some(fights);
+      const engageLive = fighters && heldAll === null && this.missionLock('weapons') === null;
       buttons.push({
         // Refused while the mission holds the selection: ENGAGE arms an
         // attack-move, `Match.orderAttackMove` refuses a held hull, and
@@ -4568,14 +4581,14 @@ export class EchoRenderer {
             )} SIG`
           : undefined,
         priceMark: fighters && firesEnergy(this.faction),
-        enabled: fighters && heldAll === null && this.missionLock('weapons') === null,
+        enabled: engageLive,
         active: this.pendingAttackMove,
         armed: this.pendingAttackMove,
         // Greyed too for a selection with no hull that fights (`fights`): only
         // Harvester hulls, or none at all.
         reason: withheld('weapons'),
         // The first shot of a silent hull with a gun ends its silence.
-        ...(breaks(carriesDecoy)
+        ...(engageLive && breaks(carriesDecoy)
           ? {
               warn: SILENT_WARN,
               hover: `ENGAGE: the first shot breaks silent running, ${spike} on the hull that shoots`,
@@ -4654,16 +4667,17 @@ export class EchoRenderer {
             yieldRank: YIELD.ONLY_ROUTE,
           });
         }
+        const mineLive = this.missionLock('mines') === null;
         buttons.push({
           label: 'MINE',
-          enabled: this.missionLock('mines') === null,
+          enabled: mineLive,
           active: false,
           action: () => this.commandLayMine(),
           refusal: this.missionLock('mines') ?? undefined,
           reason: withheld('mines'),
           // A hull with a gun lays from its rack and ends its silence; a grown
           // magazine lays silently (`layMine`).
-          ...(breaks((u) => carriesDecoy(u) && u.mines === undefined)
+          ...(mineLive && breaks((u) => carriesDecoy(u) && u.mines === undefined)
             ? { warn: SILENT_WARN, hover: 'MINE: laying a mine breaks silent running' }
             : {}),
           yieldRank: YIELD.SITUATIONAL,
@@ -4673,14 +4687,15 @@ export class EchoRenderer {
         // contact, the depth `C` would set there (#1994).
         const aimed = this.chargeContact();
         const chargeAt = this.chargeDepth(units, aimed);
+        const chargeLive =
+          this.missionLock('depthCharges') === null && this.chargeRefusal(units, aimed) === null;
         buttons.push({
           label: 'CHARGE',
           price:
             chargeAt === null
               ? undefined
               : `${chargeAt.toLocaleString('en-US')} m ${BAND_LABEL[depthBandFor(chargeAt)]}`,
-          enabled:
-            this.missionLock('depthCharges') === null && this.chargeRefusal(units, aimed) === null,
+          enabled: chargeLive,
           active: false,
           // The press is on the card, where no contact is under the pointer.
           action: () => this.commandDepthCharge(),
@@ -4688,7 +4703,7 @@ export class EchoRenderer {
             this.missionLock('depthCharges') ?? this.chargeRefusal(units, aimed) ?? undefined,
           reason: withheld('depthCharges'),
           // Dropped from a gun's rack, as a shot is fired (`dropDepthCharge`).
-          ...(breaks(carriesDecoy)
+          ...(chargeLive && breaks(carriesDecoy)
             ? {
                 warn: SILENT_WARN,
                 hover: `CHARGE breaks silent running, ${spike} on the hull that drops it`,
@@ -7384,7 +7399,7 @@ export class EchoRenderer {
       }
       // The two capsules over the console (docs/ui-ux.md §2, #2182): the depth
       // readout's while it is drawn, and the hint's while it carries a
-      // refusal or the placement prompt. Each in its frame's rim, the hint's
+      // refusal or an armed key's prompt. Each in its frame's rim, the hint's
       // lit faintly in asks.
       const capsule = { round: true, small: true, plain: true } as const;
       if (this.readoutCapsule !== null) {
@@ -10745,7 +10760,10 @@ export class EchoRenderer {
     this.readoutCapsule = {
       x: READOUT_X,
       y: capTop,
-      w: Math.max(READOUT_MIN_WIDTH, Math.ceil(textX - READOUT_X + this.ribbonReadout.width + 22)),
+      w: Math.max(
+        READOUT_MIN_WIDTH,
+        Math.ceil(textX - READOUT_X + this.ribbonReadout.width + CAPSULE_PAD)
+      ),
       h: CAPSULE_HEIGHT,
     };
   }
@@ -11739,11 +11757,11 @@ export class EchoRenderer {
    * load-bearing one. A refusal carries no separators, so it is never what
    * gets shortened.
    *
-   * While it carries a refusal or the placement prompt it stands in a capsule
-   * of its own, centred over the console and lit faintly in asks
+   * While it carries a refusal or an armed key's prompt it stands in a
+   * capsule of its own, centred over the console and lit faintly in asks
    * (docs/ui-ux.md §2, #2182): the player just pressed something, or is
-   * placing a structure. The rest of the time it stands bare on its row,
-   * since it stands all match and a capsule there would too.
+   * asked for the next click. The rest of the time it stands bare on its
+   * row, since it stands all match and a capsule there would too.
    */
   private drawHintLine(): void {
     const label = this.selectionLabel;
@@ -11781,17 +11799,22 @@ export class EchoRenderer {
     if (passing && DRESS.glass !== null) {
       // Centred, and never wider than keeps it clear of the mission log's
       // foot on the right and the readout's capsule on the left. Where the
-      // screen leaves no such room the hint stands bare, as below.
+      // line will not fit there, a refusal having no clause to drop, the hint
+      // stands bare, as below: a word on the bent band, or past the capsule,
+      // is what rule 3 forbids (§12.5).
       const mid = width / 2;
       const y = consoleTop - CAPSULE_RISE;
       const half = Math.min(mid - HINT_CAPSULE_EDGE, rowEnd(y, mid) - mid);
-      const pad = 22;
-      if (half >= 2 * pad) {
-        trim(2 * half - 2 * pad);
-        const w = Math.min(2 * half, Math.ceil(label.width) + 2 * pad);
-        this.hintCapsule = { x: mid - w / 2, y, w, h: CAPSULE_HEIGHT };
-        label.position.set(mid - label.width / 2, y + (CAPSULE_HEIGHT - label.height) / 2);
-        return;
+      const room = 2 * half - 2 * CAPSULE_PAD;
+      if (room > 0) {
+        trim(room);
+        if (label.width <= room) {
+          const w = Math.ceil(label.width) + 2 * CAPSULE_PAD;
+          this.hintCapsule = { x: mid - w / 2, y, w, h: CAPSULE_HEIGHT };
+          label.position.set(mid - label.width / 2, y + (CAPSULE_HEIGHT - label.height) / 2);
+          return;
+        }
+        label.text = text;
       }
     }
 
@@ -11817,8 +11840,19 @@ export class EchoRenderer {
     if (this.refusal !== null && performance.now() - this.refusal.atMs < REFUSAL_MS) {
       return { text: this.refusal.reason, passing: true };
     }
+    // A prompt is the line an armed key puts on the hint: a structure being
+    // placed, or an attack-move waiting on its click. Each is armed in asks.
     const text = this.hintLine();
-    return { text, passing: text === this.placementPrompt() };
+    return {
+      text,
+      passing: text === this.placementPrompt() || text === this.attackMovePrompt(),
+    };
+  }
+
+  /** The attack-move prompt while ENGAGE or `W` has armed one, or null. */
+  private attackMovePrompt(): string | null {
+    if (!this.pendingAttackMove) return null;
+    return `${this.selected.size} selected  \u00b7  ATTACK-MOVE armed: click the water (SHIFT queues, ESC cancels)`;
   }
 
   /** The placement prompt while a structure is armed, or null. */
@@ -11936,16 +11970,17 @@ export class EchoRenderer {
     }
     // No `D dive · A rise` any more: a right click carries its depth, and the
     // left + right drag is how the depth it carries is chosen (§9, #1132).
-    return this.pendingAttackMove
-      ? `${this.selected.size} selected  ·  ATTACK-MOVE armed: click the water (SHIFT queues, ESC cancels)`
-      : `${this.selected.size} selected  ·  ` +
-          this.unlockedHints([
-            'RMB move (SHIFT queue)',
-            'L+R drag depth',
-            // The `W` handler refuses on `weapons`, so the bar asks the same.
-            ['weapons', `${this.keyHint('attackMove')} attack-move`],
-            standing,
-          ]);
+    return (
+      this.attackMovePrompt() ??
+      `${this.selected.size} selected  ·  ` +
+        this.unlockedHints([
+          'RMB move (SHIFT queue)',
+          'L+R drag depth',
+          // The `W` handler refuses on `weapons`, so the bar asks the same.
+          ['weapons', `${this.keyHint('attackMove')} attack-move`],
+          standing,
+        ])
+    );
   }
 
   /**

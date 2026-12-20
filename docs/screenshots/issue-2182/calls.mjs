@@ -20,7 +20,7 @@ export default async ({ page, shot }) => {
   await page.waitForTimeout(1500);
   await shot('silent');
   await crop('silent');
-  // A Foundry armed: the placement prompt stands in the hint's capsule.
+  // A Foundry armed: its placement prompt stands in the hint's capsule.
   await page.keyboard.press('KeyF');
   await page.waitForTimeout(800);
   await shot('placing');
