@@ -28,7 +28,8 @@ Where these frames stand apart from the target, and why:
 - **The strip** draws one row of mono text. The frames' labelled cells, icons, large SIG
   figure and scale ticks are in no section of [ui-ux.md](../../ui-ux.md), so nothing builds
   them yet. The one row costs room on a narrow window: on a 1,280 px strip the map name goes
-  at 100% and the clock at 110% (§13).
+  at 100%, the clock at 110%, and from 115% to 125% the draw bar prints through the contact
+  count (§13).
 - **The depth readout and the hint line** stand bare. The frames' capsules are 44 px tall,
   where §2 gives them 30 and 20, and the frames' hint is a passing prompt while the client's
   line stands all match. Both are the owner's call on Look Calls.

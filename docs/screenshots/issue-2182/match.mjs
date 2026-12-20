@@ -17,6 +17,17 @@ export default async ({ page, shot }) => {
       return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
     }),
     dress: document.querySelector('[data-dress]')?.getAttribute('data-dress') ?? null,
+    // The orders panel's border box and its status icons (§2's 288, §10.5).
+    orders: (() => {
+      const p = document.querySelector('.objectives');
+      if (!p) return null;
+      const r = p.getBoundingClientRect();
+      return {
+        w: Math.round(r.width),
+        icons: p.querySelectorAll('.objectives-icon').length,
+        rows: p.querySelectorAll('.objectives-row').length,
+      };
+    })(),
   }));
   console.log('GLASS', JSON.stringify(info));
 };
