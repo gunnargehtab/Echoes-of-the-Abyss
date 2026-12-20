@@ -325,8 +325,9 @@ A pane is four layers in its panel's outline, drawn in this order:
    `rgba(4, 9, 14, 0.18)` under the tint as a vertical gradient, 1.25, 0.7 and 1 times its
    alpha. Every text in the pane stands on the field.
 4. **The rim**: a 1.2 px line on the outline in the navy's rim colour, strongest at the top
-   left and the bottom right, a white sheen at 13 % fading to nothing halfway down, and a
-   dark inner line 1.5 px in at 42 %. Ornament (bolts, pins, a titanium edge, a staff) is
+   left and the bottom right, a white sheen on the rim band alone, 13 % at the top left
+   fading to nothing halfway down and stopping at the field's edge, and a dark inner line
+   1.5 px in at 42 %. Ornament (bolts, pins, a titanium edge, a staff) is
    drawn here, inside the outline.
 
 The **cap** is what holds rule 3 of §12.5 over a lamp's core or a searchlight's pool: the
@@ -338,11 +339,12 @@ that way the level is 26 to 36 of 255 by navy, and the contact log's, on its dee
 41 to 47. It is a darken blend, the lesser of the water and that grey, laid after the frost
 and before the veil, so the tint still lies over it. Over the four frames' console it moves
 0.4 to 5.8 % of pixels by more than 2 levels and under 0.1 % by more than 12. Under a lamp
-behind a pane, it is what keeps every word, below the rim's sheen. The sheen is laid after
-it, over the whole outline, and the solve leaves it out: wherever the sheen lies, the
-dimmest information inks of the colour-vision palettes fall under their floor over the
-brightest water, and at its corner's 13 % no level holds. Where the sheen ends is the
-owner's call on Look Calls (#2182).
+behind a pane, it is what keeps every word. The rim's sheen lies on the band and never over
+the field, so the solve, which leaves it out, holds wherever a word stands. Laid over the
+field, as the frames drew it, the sheen put the dimmest information inks of the
+colour-vision palettes under their floor over the brightest water at any strength, and at
+its corner's 13 % no level held. The owner ended it at the rim on 20 December 2026
+(#2182).
 
 Every pane is cut from its panel's box. The strip, the orders, the ribbon and its readout,
 the tab capsule, MENU and the hint line take three quarters of their navy's rim band: a

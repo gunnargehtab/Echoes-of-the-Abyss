@@ -27,6 +27,19 @@ The owner answered this round on 20 December 2026:
 - **The orders panel's foot:** keep the centre box clear. The panel narrows to 288 px,
   under §2's 340, and its lines wrap to more of them. The frames are redrawn so.
 
+Five more calls came the same day, on the software build's frames:
+
+- **The scope:** a round glass round the whole map, inscribed in the disc, about 29 %
+  smaller.
+- **The lens's reach:** the browser's filter. Chrome and Edge bend; the rest stand on the
+  field.
+- **The sheen:** it ends at the rim, on the band and off the field.
+- **The capsules:** the depth readout's, and the hint's while it carries a refusal or a
+  prompt.
+- **A key under silent running:** live, with `silent running` as a warning line, and the
+  hint saying a press breaks the silence. This replaces the greyed key above for silent
+  running; a mission's lock still greys its key.
+
 "What the docs took", below, lists every amendment. They answered the fourth round the same
 day:
 
@@ -261,12 +274,12 @@ documents were amended from them (#2182):
   chose this over letting it reach in.
 - **§3's readout** stands beside the meter, not under it: `042` to the tube's left and the
   census to its right, in the strip's one row. The meter itself is §3's 240 by 12 px.
-- **§7's reason** on a greyed key is `silent running`, 86 px, where §7 attached
-  `disabled — silent running`, which needs 149 px at 12 px on a key 111 px wide. The grey
-  already says disabled, and a press puts the whole sentence in the hint bar. `disabled —
-  silent`, which cuts the mode's name, and no reason on the key, as the client does today,
-  were the other two ways. A mission's lock reads `withheld` on its key, the word §10.5's
-  list uses, and its own authored reason in the hint bar.
+- **§7's keys under silent running** stay live. The frames grey MINE and CHARGE with
+  `silent running` on their second line, but the server lays the mine or fires and ends
+  the silence rather than refusing, so on 20 December 2026 the owner kept the keys live
+  with `silent running` as a warning line in the asks ink, and the hint saying that a
+  press breaks the silence. A mission's lock still greys its key, which reads `withheld`,
+  the word §10.5's list uses, with its own authored reason in the hint bar.
 - **§10.5's status word** stands on a line of its own over the reading, with a countdown
   beside it, where §10.5 set the word in a 3.2rem column beside the reading and the
   countdown under it.
@@ -275,10 +288,21 @@ documents were amended from them (#2182):
   [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" give up the material
   dresses' opacities, 84 to 97 %, for a lens over a field veiled at 18 %. §12.5 adds a cap
   on the field that these frames do not draw. It holds the floors over a lamp's core behind
-  a pane, below the rim's sheen, and over this water it moves under 0.1 % of the console's
-  pixels by more than 12 levels. Where the sheen ends is the owner's call on Look Calls.
-- **Not amended: §5's scope.** The frames draw a round bearing scope; §5's is the square of
-  the whole map, and which the glass holds is the owner's call on Look Calls.
+  a pane, and over this water it moves under 0.1 % of the console's pixels by more than 12
+  levels. The frames lay the rim's sheen over the field, where no level of the cap held the
+  floors under it; the owner ended it at the rim on 20 December 2026, and §12.5 and
+  [style-neon-noir.md](../../style-neon-noir.md) "The pane" lay it on the band alone. The
+  owner took the browser's backdrop filter for the lens the same day: Chrome and Edge bend,
+  and the rest draw the field alone.
+- **§5's scope** is a round glass round the whole map. The frames draw a bearing scope,
+  2,800 m from its centre to its rim; §5's is the square of the whole map, and §2 calls it
+  the only view of it. The owner kept the whole map and took the round glass on 20
+  December 2026: the map's square is inscribed in the disc's field, about 29 % smaller
+  than a square that fills it.
+- **§2's two capsules**, taken the same day: the depth readout always stands in its
+  capsule, and the hint line in its own only while it carries a refusal or the placement
+  prompt. The rest of the time the hint stands bare on its row, since it stands all match
+  where the frames' hint is a passing prompt.
 - **The faces**: [style-neon-noir.md](../../style-neon-noir.md) "Type" and "Navy dress",
   §12.5's table and [art-direction.md](../../art-direction.md) "Fonts" take the four
   pairings above, the Hadron serif dropped, and Saira for labels, keys and prose.

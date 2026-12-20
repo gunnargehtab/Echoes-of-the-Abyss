@@ -73,10 +73,23 @@ whole claim on the water, and they were cut from 40% and 24% (#1532) because at 
 the three together covered a third of what the console leaves. The orders panel has no
 share of its own: it is as tall as what it holds, up to the room between the strip and the
 hint line, because every objective in it has to be on screen at once (§10.5). Its foot also
-stops above the depth ribbon's readout, which stands 10 units taller over the console than
+stops above the depth ribbon's readout, which stands 32 units taller over the console than
 the hint line does: a preview such as `DIVE · BREAKS SILENCE` runs under the panel, and a cap
 read off the hint line alone covered its top (#1668). A 38% share hid
 Sorrowgate's withheld list under the panel's foot from 13:40 at 1440 × 900 (#1593).
+
+**The depth readout and a passing hint stand on glass** (§12.5, #2182). The readout is a
+capsule 44 units tall at the ribbon's foot, 8 clear of the console, as wide as its line and
+144 at the least, rimmed `#8CF0E1`, with the selection's bead before its words; the ribbon
+ends 8 above it. The hint line takes a capsule of its own, 44 tall and 8 clear of the
+console, centred over it and rimmed `#FFA0E6` over a field lit faintly in the asks ink,
+only while it carries a refusal or the placement prompt: the player just pressed
+something, or is placing a structure. The rest of the time the hint stands bare on its row
+beside the scope, since it stands all match and a capsule there would stand over the water
+all match. The capsule is as wide as its line and keeps 358 units from each edge of the
+screen, clear of the mission log's foot, and the line drops its last clause until it fits,
+as the bare line does. The owner took both capsules from the glass frames on 20 December
+2026.
 
 **The console is a deliberate break with this section's old 22% chrome budget, and the
 argument is written down rather than assumed.** The budget was set against a HUD of
@@ -421,6 +434,7 @@ Not a map with markers on it. A scope.
 
 - **Sweep** — a slow rotating sweep line, one revolution per 4 s, purely cosmetic and clearly out of phase with the 5 Hz detection tick so no player ever believes the sweep is what finds things. The line is inked at 42% and trails a wedge of phosphor 12° wide at 9%, as the committed scope mockup draws it (`docs/concept-art/hud-mockups/chrome.mjs`), and it sits with the rings under everything the player earned, so it never tints a hull or a return it passes. Line, wedge and rings all stop at the scope's edge: they are centred on the Bastion, which is rarely mid-map, and an instrument that draws past its own glass reads as a broken one (#1086).
 - **Range rings** — concentric, labelled at 900 m and 2,400 m, the ping's two radii. The two numbers that matter are permanently drawn. The 900 m ring is the interface cyan at 30%; the 2,400 m ring is threat-red at 32%, because every enemy listener inside it resolves the pinger ([style-neon-noir.md](style-neon-noir.md) gives neon-red the ping's reveal radius). Each number is text-dim at 7.5 px beside its ring's top, as the committed mockup sets them. A ring the frame cuts keeps its number inside the frame, beside where the ring comes in (#1096).
+- **The glass is round; the map is not.** Under the glass (§12.5) the scope's block is a disc of its own, 170 units across, the block's width, with no title, and the map's square is inscribed in the disc's field, about 29 % smaller than a square that fills it. The square is the whole map still: a disc cut to it would drop the map's corners, and §2 makes this the only view of the whole map. Sweep, rings, returns and the camera box stop at the square as they stopped at the block, the exposure wedge keeps to its edge, and a press anywhere on it is a press on the map; the field between the square and the rim is glass and nothing else. The owner took this on 20 December 2026 over the glass frames' bearing scope, which shows 2,800 m round its centre and not the map (#2182). The plate VI card keeps the square block and its title.
 - **Terrain** — biome wash only, at the desaturated fills in `palette.ts`. No structures, no roads, no detail that competes with returns.
 - **Returns** — same tier fidelity as the world view, scaled down. A Tier-1 haze on the scope is a large soft smear, and a player must not be able to click one to select it.
 - **Echo Marks** — a separate dimmer layer, drawn beneath returns, in a colder hue. Past and present must never share an ink.
@@ -510,7 +524,8 @@ The one interaction the UI is allowed to be pushy about.
 Silent Running trades away most of what a unit can do ([systems-echo.md](systems-echo.md) §6), so its state must be unmissable and its cost must be legible at the moment of the trade.
 
 - Silent units render at **0.45 alpha** — quiet is a visible state.
-- Weapon, shield, repair, mine and build actions grey out **with a reason attached**, never silently. The reason is the key's own line: `silent running` where the player's own silent running withholds them, and `withheld` where a mission's rule does, the word §10.5's list uses. The grey already says disabled, and the mode's name stays whole on a key of the Console's grid, where `disabled — silent running` would not fit (#2182). A press on a greyed key puts the whole sentence in the hint bar: `disabled — silent running`, or the mission lock's own authored reason.
+- An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls with a gun for `ENGAGE` and `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull with a gun and no grown magazine, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a shot or a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
+- A key a mission's rule withholds greys out **with a reason attached**, never silently: `withheld` on its own line, the word §10.5's list uses, and a press puts the lock's own authored reason in the hint bar.
 - The selection panel shows the live speed penalty as a number — `SPEED −45%` on a line of its own under the card's state line, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `SPEED −20%` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
 - Issuing an attack order to a silent unit raises a **break-silence confirmation** the first three times per match, showing the +40 SIG spike it will produce. After that it is trusted and the confirmation stops.
 
@@ -1617,9 +1632,10 @@ Seven rules bind the glass:
    greyed, and every information ink the lesser of 3:1 and four fifths of its contrast on
    the plate VI card, in every colour-vision palette. The floors hold over the brightest
    water the game draws behind that pane, a lamp's core or a searchlight's pool: the field
-   caps how bright the water shows through it, so the floors hold over any of it below the
-   rim's sheen, which is laid over the field after the cap (style-neon-noir.md, "The
-   pane"). No text stands on the rim's bent band.
+   caps how bright the water shows through it, so the floors hold over any of it. The rim's
+   sheen lies on the band and stops at the field's edge, since laid over the field it
+   broke the floors at any strength (style-neon-noir.md, "The pane", #2182). No text
+   stands on the rim's bent band.
 4. **A pane keeps the scale it houses.** The SIG meter is a straight 0 to 100 bar of §3's
    240 by 12 px, and the ladder keeps §8's depths. The lens bends the water behind a meter
    and never the meter.
@@ -1635,8 +1651,11 @@ Seven rules bind the glass:
 7. **Where the lens cannot run, the field stands alone.** The lens bends the world under
    a pane and never a tactical mark, and nothing a player reads is in the bend. Wherever a
    browser or a graphics quality cannot run the lens, the field, frosted and tinted,
-   stands under the same rim. Which mechanism bends the water is the build's call, with
-   its options in its pull request.
+   stands under the same rim. The browser's backdrop filter bends the water, the owner's
+   call of 20 December 2026 (#2182): Chrome and Edge bend it, and Firefox and Safari draw
+   the field alone. The filter takes whatever the world's canvas draws under a pane, a
+   contact's model and its lamps among them; the HUD's own chart marks are cut out under
+   every pane, so none is bent.
 
 **Not adopted: moving an instrument.** The material directions also re-seat four
 instruments. Brass hangs SIG as a fan gauge from the top centre, the Reef coils it, and the
