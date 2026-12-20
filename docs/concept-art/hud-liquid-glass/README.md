@@ -1,91 +1,151 @@
-# In-match interface — liquid glass, four tints
+# In-match interface — liquid glass on the Console
 
-One HUD drawn as liquid glass, with each navy a tint and a few small changes on top. The
-owner asked for it on 20 December 2026: *"Reiterate on a liquid glass style inspired HUD,
-with slight adoptions and tints for the four factions."* It is concept art and a decision
-aid, not a specification. [ui-ux.md](../../ui-ux.md) and
-[style-neon-noir.md](../../style-neon-noir.md) stay the source of every rule cited below,
-and nothing here changes one until the owner takes a frame and those documents are edited
-to say so.
+One HUD drawn as liquid glass on the Console's own seats, with each navy a slight tint and a
+few small changes on top. It is concept art and a decision aid, not a specification.
+[ui-ux.md](../../ui-ux.md) and [style-neon-noir.md](../../style-neon-noir.md) stay the
+source of every rule cited below, and nothing here changes one until the owner takes a
+frame and those documents are edited to say so.
 
-This is the fourth round. The [first](../hud-mockups/README.md) chose the Console layout.
-The [second](../hud-materials/README.md) gave it four materials, one per navy, which #2180
-built and the owner did not accept. A third, one layout per navy, was drawn on 18 December
-and set aside unreviewed when this direction was asked for.
+This is the fifth round, and the second in glass. The [first](../hud-mockups/README.md)
+chose the Console layout. The [second](../hud-materials/README.md) gave it four materials,
+one per navy, which #2180 built and the owner did not accept. A third, one layout per navy,
+was drawn on 18 December and set aside unreviewed. The fourth, on 20 December, drew the
+glass over seats of its own: SIG as a tube in the top-left corner, production in the right
+column and the command keys without a card.
 
 ![The four tints side by side, over the same world](renders/four-tints.jpg)
+
+## What the owner answered
+
+The owner answered the fourth round on 20 December 2026:
+
+- **The glass:** taken, with *"one more round of mockups (With lens on)"*.
+- **The tints:** as drawn, slight.
+- **The faces:** as drawn, so the Knights keep Bruno Ace SC (option A below).
+- **The layout:** *"The Console's layout, in glass"*. Round four's own seats are set
+  aside, and every seat here is §2's.
+
+"With lens on" is read here as: the bend shows at full size over the game's own world, not
+only over stripes. Round four's showed only over stripes. That reading was not put back to
+the owner; it is written here so that it can be refused.
 
 ## What is held still
 
 The moment, the world plate and the words are round two's: two Corvettes in Silent
-Running, control group 1, ordered to the nodule field, 6 min 12 s into a mission on The
-Ventfront Divide, with the break-silence hint up. The world behind each frame is
-[hud-materials/world/world.png](../hud-materials/world/world.png). What differs from round
-two is each a rule round two did not draw:
+Running, control group 1, ordered to the nodule field on The Ventfront Divide, with the
+break-silence hint up. The world behind each frame is
+[hud-materials/world/world.png](../hud-materials/world/world.png). The orders and the
+mission log carry the Sorrowgate's words, a mission with nothing to build
+([mission-sorrowgate.md](../../mission-sorrowgate.md) §11), and the frame pairs them with
+an economy so that every block of the console is drawn full, as round two's did.
 
-- The Commune's `SPEED −20% silent`, where round two printed `−45%` for all four: §12.5's
-  doctrine table halves the Commune's penalty.
-- `ENGAGE` prints its price on its second line, `+25 SIG`, and the Knights' reads `+10 SIG`
-  (§9, "What a shot costs").
-- The Consortium's legend at SIG 60, `KLAXON · over 60: +12% damage`.
-- The Directorate's legend at 400 m, `above 400 m: −20% speed` and `hull bleeds to 85%`.
+Round four's four doctrine rules stand: the Commune's `SPEED −20%`, `ENGAGE`'s price
+(`+25 SIG`, the Knights' `+10 SIG`), the Consortium's legend at SIG 60 and the
+Directorate's at 400 m. These words differ from round two's, each to match the client or
+the room the Console's seats leave:
+
+- The clock reads `T+06:24`, not `T+06:12`, so that the mission log's fifth line, which
+  lands at T+06:20, is in.
+- The objectives' status words are the client's (`objectiveWords.ts`): `MET`, `KEPT` and
+  `OPEN`, where round two printed `MET`, `LIVE` and `PENDING`. A met task's line is dimmed,
+  as the client dims it.
+- The mission log is drawn, titled `IN THE WATER` and scrolled to its newest line: Voice
+  Ren Kalliso's at T+06:20, word for word from the mission's literal. Round two drew none.
+- The fleet's census heads its block, `3 HULLS · 2 STRUCTURES`, where round two put
+  `2 SELECTED` there and a census by class at its foot.
+- `IDLE — 1 WAITING · I TO GO` loses round two's `TAP OR`.
+- MINE and CHARGE read `disabled — silent`, where round two printed `disabled — silent
+  running`. A key on the Console's grid is 111 px wide, and the whole reason is what the
+  hint bar says on a press, as the client's `refusal` does.
+- `PING` prints `2,400 m` without round two's `cost`, and MENU loses `the water runs`.
 
 ## One glass
 
-Every panel is two layers of glass. The rim, 7 to 10 px wide by navy on the panels and 16
-px on the round scope, is a clear lens: the world plate behind it is pushed through a
-displacement map cut from the panel's own outline, so the water bends there, and a bright
-thing seen through it fringes, blue a little further than red. It is barely blurred and
-carries no veil. The field inside the rim, where all the type sits, is frosted: the water
-is blurred, lifted in saturation and dimmed under a dark veil, so type holds its floor
-over the lit crater. A fine line marks where the two meet, shadowed at the top and lit at
-the foot. One light falls from the top left: each rim is lit at that corner and the
-opposite one, and every panel casts a shadow downward only. The map is computed in the
-page from the same radii and chamfers that cut both clip paths and draw the rim, so they
-cannot disagree. On this plate the water under most rims is near-black, so at full size
-the bend shows only where something bright lies behind a rim. Over black and white stripes
-it shows plainly: [lens on](renders/lens-on.png) and [lens off](renders/lens-off.png), the
-Commune's selection and fleet, differ by the displacement alone.
+Every panel is one lens in two layers, and both show the world bent.
 
-The layout is the same in all four:
+- **The lens** takes the world plate through a displacement map cut from the pane's own
+  outline. Across the pane it magnifies the water about the centre, 1.12 to 1.22 times by
+  navy. In the rim, 10 to 13 px wide by navy and three quarters of that on the small
+  panes, it pulls in water from beyond the edge, hardest at the edge, so a line crossing a
+  pane kinks at the rim. A bright thing seen through it fringes, blue a little further
+  than red. It is barely blurred.
+- **The field** inside the rim, where all the type sits, is frosted 0.6 to 1.5 px by navy,
+  lifted in saturation and veiled at 18 %. Its backdrop is the lens's output, so the
+  magnification shows through it.
+- **One light** falls from the top left: each rim is lit at that corner and the opposite
+  one, a fine line marks where rim and field meet, and every panel casts a shadow downward
+  only.
 
-- **SIG** is a glass tube, top left, 412 px long: `042` at 64 px, the liquid amber to 42,
-  both stops cut through the glass at 30 and 65. The other two bands are an unlit legend
-  under the tube, and the amber band is the liquid itself, so the instrument wears one band
-  ink at a time.
-- **Depth** is a glass column down the left edge, 0 to 3,000 m over 520 px, with the
-  four bands, the Lid hatched in threat red, the duct hatched in the tells ink, a bead at
-  1,140 m with its own readout lens, and the ordered 1,200 m as a dashed ghost.
-- **The scope** is a round lens bottom left. Tier 1 has no bearing, so it is not drawn.
-- **The right column** holds the contact log, then production, then open water, then the
-  orders. The open water is where the heard Tier 3 contact sits on the plate, at about
-  x 1600–1650 by y 600–672. Its first draft put production over it.
-- **The command keys** have no card behind them: the four tabs are one capsule with the
-  page that is up lifted out of it, and the ten keys are glass of their own under the
-  navy's rule. The fleet's census sits on a small glass beside the tabs.
+The map is computed in the page from the same radii and chamfers that cut both clip paths
+and draw the rim, so they cannot disagree.
+
+Round four's lens did not show over the world, for two causes. Each pane's shadow was drawn
+under its own glass, and the glass sees what lies behind it, so the water under every pane
+was dimmed to about a third before the lens could bend it: each shadow is now cut away
+under its glass. And the field was frosted 6 to 11 px under a 36 % veil, which drowned
+whatever the rim had bent. This round frosts 0.6 to 1.5 px, veils 18 %, bends about three
+and a half times as hard (a map scale of 160 to 300 against 46 to 90), and adds the
+magnification. Type still holds every floor. The contact log, which stands over the
+plate's light shaft, is the one pane veiled deeper, at 26 %, with its tint at 60 %.
+
+At full size the lens shows where something lit lies behind a pane: the corvettes' dashed
+route kinks and fringes inside the hint's capsule, and the plate's dashed ring and the
+vent lights bend and swell under the fleet and the commands
+([on](renders/lens-world-on.png), [off](renders/lens-world-off.png), the Commune at 1x,
+every word in place). Over the plate's near-black floor it bends nothing a reader can see,
+because there is nothing there to bend; magnifying the Commune 1.45 times was tried and
+changed nothing there either. Over black and white stripes it shows plainly
+([on](renders/lens-on.png), [off](renders/lens-off.png), the selection and fleet at 2x).
+Each pair differs by the displacement alone.
+
+## The Console's seats, in glass
+
+The seats are §2's, and the same in all four:
+
+- **The strip** across the top, 60 px tall: SIG `042` beside its glass tube, the stops cut
+  at 30 and 65 with the bands as an unlit legend under it; the unit census; NODULES,
+  CRYSTAL, BIOMASS and BERTHS; `TRACKED ×1` on a threat-lit well; the map and the clock;
+  and the contact count.
+- **The depth ribbon** down the left edge, a glass column 30 px wide from 0 to 3,000 m:
+  the Lid hatched in threat ink, the duct in the tells ink, a bead at 1,140 m and the
+  ordered 1,200 m as a dashed ghost. The band names stand on the water beside it, and its
+  readout, `1,140 m`, is a small glass at its foot.
+- **The orders** top left, 340 px wide from x 96, clear of the ribbon and its band names.
+- **The contact log** top right, 340 px wide and 227 to 233 px tall by navy, about 21 % of
+  the height against §2's cap of 30 %.
+- **The mission log** bottom right, 150 px tall, 14 % against a cap of 18 %, with its fold
+  button and a scroll thumb. It stands clear of the heard Tier 3 contact the plate draws
+  at about x 1600–1650 by y 600–674.
+- **The hint line**, transient, centred above the console.
+- **The tabs** as one capsule above the scope, SQUAD up, and **MENU** as a capsule at the
+  right.
+- **The console**, five panes 188 px tall: the round scope; SELECTION; FLEET with its
+  five group keys; COMMANDS, a grid of four by three 44 px keys, MINE and CHARGE greyed and
+  two cells empty; and PRODUCTION, two 44 px yard rows and a column of BERTHS, DRAW,
+  CRYSTAL and RALLY.
 
 ## Four tints
 
 | Navy | Glass | Corner | Faces | Its doctrine, in this frame |
 | --- | --- | --- | --- | --- |
-| Consortium | Smoked bronze, bolts at the top corners, a 9 px rim | 12 px round | Oxanium, Share Tech Mono | `KLAXON · over 60: +12% damage` at 60 on the SIG tube, unlit. The mark is not drawn: the selection's SIG 8 is not over 60 |
-| Commune | Sea glass, the most liquid: the widest rim, 10 px, and the hardest bend | 24 px, one lobe of 40 px | Audiowide, Space Mono | The leaf mark beside `SPEED −20%` |
-| Directorate | Slate water glass, one titanium edge, an 8 px rim | Chamfered top left and bottom right | Saira Stencil One, Kode Mono | The 400 m line run out of the depth column with its two lines of cost, unlit. The mark is not drawn: 1,140 m is below 400 m |
-| Knights | Cyanotype blue with the least blur, a ruled staff in the glass and two pins, a 7 px rim | 8 px round | Bruno Ace SC, Geist Mono | The blade mark beside `ENGAGE`'s `+10 SIG`; the two rule lines are doubled |
+| Consortium | Smoked bronze, bolts at the top corners, a 12 px rim, magnified 1.16 times | 12 px round | Oxanium, Share Tech Mono | `KLAXON · over 60: +12% damage` under the census in the strip, and a dashed line at 60 on the tube, both unlit. The mark is not drawn: the selection's SIG 8 is not over 60 |
+| Commune | Sea glass, the most liquid: a 13 px rim, the hardest bend and the most magnification, 1.22 times | 24 px, one lobe of 40 px | Audiowide, Space Mono | The leaf mark beside `SPEED −20%` |
+| Directorate | Slate water glass, one titanium edge, an 11 px rim, 1.14 times | Chamfered top left and bottom right | Saira Stencil One, Kode Mono | A dashed 400 m line out of the ribbon, and `above 400 m: −20% speed` and `hull bleeds to 85%` beside the depth readout, unlit. The mark is not drawn: 1,140 m is below 400 m |
+| Knights | Cyanotype blue with the least frost, a ruled staff in the glass and two pins, a 10 px rim, 1.12 times | 8 px round | Bruno Ace SC, Geist Mono | The blade mark beside `ENGAGE`'s `+10 SIG`; the two rule lines are doubled |
 
-The information inks are one set in all four (`palette.ts`, standard): SIG bands `#3FA86A` / `#F2B233` / `#E0452F`, friendly `#5FD0C0`, threat
-`#FF3B30`, tiers `#4A7A8C` / `#6FA8BF` / `#A8D0E0` / `#FF6B5B`. Tells is `#40E0FF`, 26 dE
-from friendly teal, Tier 2 and Tier 3, its three nearest; asks is `#FF4FD8`, 43 dE from
-Resonance Crystal, its nearest. A navy's console accent draws its mark and its two rule
-lines and nothing else.
+The information inks are one set in all four (`palette.ts`, standard): SIG bands
+`#3FA86A` / `#F2B233` / `#E0452F`, friendly `#5FD0C0`, threat `#FF3B30`, tiers
+`#4A7A8C` / `#6FA8BF` / `#A8D0E0` / `#FF6B5B`. Tells is `#40E0FF`, 26 dE from friendly
+teal, Tier 2 and Tier 3, its three nearest; asks is `#FF4FD8`, 43 dE from Resonance
+Crystal, its nearest. A navy's console accent draws its mark and its two rule lines and
+nothing else.
 
 ## Faces
 
-On 20 December the owner asked for more futuristic faces. Each navy's two were set again
-against the brief its first faces were picked to ([art-direction.md](../../art-direction.md),
-"Fonts"): angular industrial, soft rounded, blocky military and sharp serif. Every data face
-stays monospaced and near the width the columns were set for: Martian Mono and Azeret
-Mono were tried and dropped, since the contact log's columns collide in them.
+The owner took the faces as drawn. Each navy's two were set in round four against the
+brief its first faces were picked to ([art-direction.md](../../art-direction.md), "Fonts"):
+angular industrial, soft rounded, blocky military and sharp serif. Every data face is
+monospaced and near the width the columns were set for.
 
 | Navy | Titles | Data | Round two's |
 | --- | --- | --- | --- |
@@ -94,44 +154,37 @@ Mono were tried and dropped, since the contact log's columns collide in them.
 | Directorate | Saira Stencil One | Kode Mono | Big Shoulders Stencil, JetBrains Mono |
 | Knights | Bruno Ace SC | Geist Mono | IM Fell English SC, Courier Prime |
 
-Three keep their brief's word. The Knights' titles do not, and that took a call:
+The Knights' titles drop the serif their brief asked for. Round four put three options:
+**A**, Bruno Ace SC, sharp and wide, of a kind with the other three; **B**, Cinzel, a sharp
+serif that reads as old beside them; **C**, IM Fell English SC, round two's face. The
+owner's "as drawn" takes A.
 
-- **A, taken: Bruno Ace SC.** Sharp and wide, of a kind with the other three faces.
-  It drops the serif the brief asked for.
-- **B: Cinzel.** A sharp serif cut from Roman capitals, which keeps the brief's word. It
-  reads as old rather than futuristic beside the other three.
-- **C: IM Fell English SC, round two's face, for the Knights' titles only.** It keeps the
-  face the owner has already seen, and the frames lose one futuristic seat.
+Labels, key names and the objectives' lines share one body face in all four: Saira, whose
+square shoulders read as engineered at 12 px. A percent sign takes the body face too, since
+Kode Mono's reads as "/." at 12 to 14 px. This round also sets the ribbon's band names in
+it: in the Commune's title face SHELF ran into the orders, and at its title scale the names
+fell under 12 px.
 
-A is taken because the owner asked for futuristic faces; B is set on the Knights' sheet
-beside it, so the brief's word can be weighed in its seat.
-
-The other words, labels, key names and the objectives' lines, share one body face in all
-four: Saira, whose square shoulders read as engineered at 12 px. This round's first frames
-set them in Inter, the client shell's face. A percent sign anywhere on the HUD, readouts
-included, takes the body face too, since Kode Mono's reads as "/." at 12 to 14 px. Labels
-stay out of the data face for width: "disabled — silent running", in capitals at 12 px
-and .12em, needs 198 to 220 px in the four data faces, and a key 174 px wide holds 146 px
-of text. Saira sets it in 139 px.
-
-Each sheet sets one navy's frame in round two's faces and body, the faces drawn and two
-more pairings, in their seats: [Consortium](faces/Consortium.jpg),
-[Commune](faces/Commune.jpg), [Directorate](faces/Directorate.jpg) and
-[Knights](faces/Knights.jpg); and one sets [the body face](faces/body.jpg). Every face on
-the sheets is under the SIL Open Font License 1.1, as the faces they would replace are.
+Each sheet sets one navy's round-four frame in round two's faces and body, the faces drawn
+and two more pairings: [Consortium](faces/Consortium.jpg), [Commune](faces/Commune.jpg),
+[Directorate](faces/Directorate.jpg) and [Knights](faces/Knights.jpg); and one sets
+[the body face](faces/body.jpg). Every face on the sheets is under the SIL Open Font
+License 1.1, as the faces they would replace are. The faces are settled, so the sheets
+were not set again on this round's seats.
 
 ## The four frames
 
 | Navy | Chrome | Centre box | Controls under 44 px | Type under 12 px | Texts under floor | Frame |
 | --- | --- | --- | --- | --- | --- | --- |
-| Consortium | 37.3 % | 0 px | 0 of 30 | 0 | 0 of 205 | [render](renders/Consortium.jpg) |
-| Commune | 37.1 % | 0 px | 0 of 30 | 0 | 0 of 200 | [render](renders/Commune.jpg) |
-| Directorate | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 207 | [render](renders/Directorate.jpg) |
-| Knights | 37.5 % | 0 px | 0 of 30 | 0 | 0 of 200 | [render](renders/Knights.jpg) |
+| Consortium | 35.2 % | 0 px | 0 of 31 | 0 | 0 of 206 | [render](renders/Consortium.jpg) |
+| Commune | 35.0 % | 0 px | 0 of 31 | 0 | 0 of 201 | [render](renders/Commune.jpg) |
+| Directorate | 35.2 % | 0 px | 0 of 31 | 0 | 0 of 208 | [render](renders/Directorate.jpg) |
+| Knights | 35.2 % | 0 px | 0 of 31 | 0 | 0 of 201 | [render](renders/Knights.jpg) |
 
-Chrome counts every pixel the HUD changes, glass and shadow included: the clear rim and
-the frosted field both count, though the water shows through each. About 2.6 points of it
-are shadow.
+Chrome counts every pixel the HUD changes, glass and shadow included, though the water
+shows through all of it. Of the Commune's 35.0 % and the Knights' 35.2 %, the shadows are
+2.2 and 2.3 points and the mission log 2.4 and 2.5. §2's count, about 30 %, has neither,
+since the mission log mounts only while a mission has lines; counted so, both read 30.4 %.
 
 ## How they are made and checked
 
@@ -143,7 +196,8 @@ node build.mjs                                       writes artboards/<Navy>.dc.
 node render.mjs artboards/Commune.dc.html renders/Commune.jpg
 node render.mjs artboards/Commune.dc.html crop.png --crop 0,760,340,320 --scale 2
 node measure.mjs artboards/Commune.dc.html           the five readings in the table
-node lens.mjs artboards/Commune.dc.html renders/lens --crop 320,860,420,220 --scale 2
+node lens.mjs artboards/Commune.dc.html renders/lens --crop 180,820,640,260 --scale 2
+node lens.mjs artboards/Commune.dc.html renders/lens-world --crop 540,740,800,340 --world
 node faces.mjs                                       writes faces/<Navy>.jpg and faces/body.jpg
 ```
 
@@ -151,31 +205,30 @@ node faces.mjs                                       writes faces/<Navy>.jpg and
 falls in the centre box, x 384–1536 by y 216–864); reads every control marked `data-ctl`
 and every text's computed size; and holds each text's ink against the ground behind it with
 the glyphs hidden: 7:1 for text and titles, 4.5:1 for labels and greyed keys, 3:1 for an
-information ink. It does not measure a glyph drawn as a path, and none is.
+information ink. It does not measure a glyph drawn as a path, and none is. `lens.mjs`
+removes only the displacement from every glass layer, so frost, tint and veil stay; with
+`--world` it hides nothing, and without it the world is swapped for stripes and the words
+are hidden. `faces.mjs` sets whatever artboards stand in `artboards/`, so run now it would
+set this round's.
 
 ## What this breaks
 
-Taking any frame means amending the bible first:
+The seats are §2's own, so taking a frame needs no amendment to §2's layout, and the
+chrome, about 30 % by §2's count, is §2's figure. What it does need:
 
-- **§2's layout.** SIG becomes an instrument of its own in the top-left corner, the
-  orders panel moves to the foot of the right column, production leaves the console for the
-  right column under the log, and the command card loses its card. The other way is the
-  Console's own rectangles in glass, which needs no §2 amendment but keeps SIG in the strip
-  and the depth ribbon as it is. A third keeps the SIG instrument and the bare keys but
-  returns orders to the top left and production to the console. The frames take the new
-  seats because SIG and depth are the game's two instruments and get the best seats; the
-  third would set the orders beside SIG where the eye lands first, and narrow the keys by
-  production's width. The call is the owner's.
-- **§2's chrome.** 37.1–37.5 % against about 30 %.
-- **§12.5's dress.** The four materials of round two become four tints of one glass.
-  The doctrine marks and their rules stand as §12.5 writes them.
-- **The faces.** [style-neon-noir.md](../../style-neon-noir.md) "Type",
-  [ui-ux.md](../../ui-ux.md) §12.5's table and [art-direction.md](../../art-direction.md)
-  "Fonts" would take the four pairings above. Taking A rewrites the Hadron line in
-  "Fonts" to say the serif was dropped. "Typography" gives labels and everything else to
-  the data face, where these frames add a third voice, the shared Saira, and set the
-  percent sign in it, readouts included. Each new face would be vendored as the eight are
-  today.
+- **§12.5's dress.** The four materials of round two become four tints of one glass, and
+  [art-direction.md](../../art-direction.md) "UI Direction" and
+  [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" give up their opacities, 84
+  to 97 %, for a lens veiled at 18 %. The doctrine marks and their rules stand as §12.5
+  writes them.
+- **§7's reason**, `disabled — silent running`, is cut on the key to `disabled — silent`.
+  The whole sentence stays the hint bar's.
+- **The faces.** [style-neon-noir.md](../../style-neon-noir.md) "Type", §12.5's table and
+  [art-direction.md](../../art-direction.md) "Fonts" would take the four pairings above,
+  and "Fonts" would say the Hadron serif was dropped. "Typography" gives labels and
+  everything else to the data face, where these frames add a third voice, the shared Saira,
+  and set the percent sign and the ribbon's band names in it. Each new face would be
+  vendored as the eight are today.
 - **Two engraved legends** that are not on today's HUD: the Consortium's at SIG 60 and the
   Directorate's at 400 m. Each is unlit, states a doctrine's threshold in plain words, and
   stands whether or not the bend is live; the mark beside the value still shows only while
@@ -185,5 +238,6 @@ Taking any frame means amending the bible first:
 
 [hud-mockups/](../hud-mockups/README.md) (round one) ·
 [hud-materials/](../hud-materials/README.md) (round two) · [ui-ux.md](../../ui-ux.md)
-§2, §3, §8, §12.5 · [style-neon-noir.md](../../style-neon-noir.md) "Console accent" ·
+§2, §3, §7, §8, §12.5 · [style-neon-noir.md](../../style-neon-noir.md) "Console accent" ·
+[art-direction.md](../../art-direction.md) "UI Direction" ·
 [factions.md](../../factions.md) (each navy's doctrine)
