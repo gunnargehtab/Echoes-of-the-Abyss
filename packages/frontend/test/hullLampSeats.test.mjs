@@ -28,7 +28,7 @@ import { Faction, statsFor, StructureKind, UnitKind, unitAvailableTo } from '@ec
 import { HULL_LAMP_PARTS, HULL_LAMPS, NOT_A_LAMP } from '../src/game/hullLampSeats.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { buildTemplate, slugFor } from '../src/game/rosterModels.ts';
-import { hullLamps } from '../src/game/searchlights.ts';
+import { hullLamps, searchlightsOf } from '../src/game/searchlights.ts';
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 const DOC = new URL('../../../docs/asset-prompts-3d.md', import.meta.url);
@@ -52,9 +52,6 @@ const NAVY = new Map([
 
 /** How far under its model's highest lamp a mast lamp may stand, in metres: a tie's width. */
 const MAST_UNDER_M = 1;
-
-/** A beam's place in a class's count: the bow's is the first, a flood's the fourth. */
-const NEEDS = { bow: 1, mast: 2, port: 4, starboard: 4 };
 
 async function parse(slug) {
   const bytes = readFileSync(new URL(`${slug}.glb`, MODELS));
@@ -97,32 +94,57 @@ describe('the lamp each searchlight starts at (#2177)', () => {
   it('names what the prompt kit writes, a cell a beam', () => {
     const rows = written();
     assert.deepEqual(rows.map((row) => row.slug).sort(), Object.keys(HULL_LAMP_PARTS).sort());
+    const given = new Map();
     for (const { slug, cells } of rows) {
-      const unit = FIELDED.find((key) => slugFor(key) === slug).unit;
+      const { unit } = FIELDED.find((key) => slugFor(key) === slug);
       HULL_LAMPS.forEach((lamp, i) => {
         const part = HULL_LAMP_PARTS[slug][lamp];
-        // A beam past the class's count is a dash; one inside it that the
-        // model draws no lamp for is written out, so the gap is on the page.
-        const expected =
-          hullLamps(unit) < NEEDS[lamp] ? '—' : part === undefined ? 'none' : `\`${part}\``;
-        assert.equal(cells[i], expected, `${slug}, the ${lamp} beam`);
+        // A lamp the class was never given is a dash; one it was given that
+        // the model does not draw is written out, so the gap is on the page.
+        if (part !== undefined) assert.equal(cells[i], `\`${part}\``, `${slug}, the ${lamp} beam`);
+        else assert.ok(['—', 'none'].includes(cells[i]), `${slug}, the ${lamp} beam: ${cells[i]}`);
       });
+      // What a class was given is the class's, so every navy's row of it agrees.
+      const dashes = cells.map((cell) => cell === '—').join();
+      assert.equal(dashes, given.get(unit) ?? dashes, `${slug}: its class is given other lamps`);
+      given.set(unit, dashes);
     }
   });
 
-  it('names no more beams than a class carries, a lamp a beam, a flood pair whole', () => {
+  it('throws one beam a model, its bow lamp\u2019s, and a mast lamp\u2019s only with no bow lamp (#2186)', () => {
+    // docs/art-direction.md, "A beam from each lamp": the owner's call of
+    // 18 December 2026, over every model a navy fields. The two that throw no
+    // bow beam are the two the prompt kit names.
+    const thrown = new Map();
+    for (const key of FIELDED) {
+      const slug = slugFor(key);
+      const hull = {
+        id: 1,
+        x: 0,
+        z: 0,
+        heading: 0,
+        sig: 45,
+        lamps: hullLamps(key.unit),
+        caster: 1,
+        seats: Object.fromEntries(
+          Object.keys(HULL_LAMP_PARTS[slug]).map((lamp) => [lamp, { x: 0, y: 0, z: 0 }])
+        ),
+      };
+      const { lights } = searchlightsOf([hull], 0xffffff, { x: 0, z: 0 }, () => -100);
+      assert.ok(lights.length <= 1, `${slug} throws ${lights.length} beams`);
+      thrown.set(slug, lights[0]?.lamp ?? 'none');
+    }
+    const others = [...thrown].filter(([, lamp]) => lamp !== 'bow');
+    assert.deepEqual(others.sort(), [
+      ['harvester-hadron', 'mast'],
+      ['light-scout-hadron', 'none'],
+    ]);
+  });
+
+  it('names a lamp a beam, and a flood pair whole', () => {
     for (const key of FIELDED) {
       const slug = slugFor(key);
       const parts = HULL_LAMP_PARTS[slug];
-      const count = hullLamps(key.unit);
-      for (const lamp of HULL_LAMPS) {
-        if (parts[lamp] !== undefined) {
-          assert.ok(
-            count >= NEEDS[lamp],
-            `${slug} names a ${lamp} lamp past its count of ${count}`
-          );
-        }
-      }
       const names = HULL_LAMPS.map((lamp) => parts[lamp]).filter((name) => name !== undefined);
       assert.equal(new Set(names).size, names.length, `${slug} throws two beams from one lamp`);
       assert.equal(

@@ -37,14 +37,15 @@
  * 19 November 2026 (`HIGH_GRAPHICS.SEARCHLIGHT`, packages/shared/src/constants.ts;
  * docs/art-direction.md, "An own hull's searchlight", prints each).
  *
- * That step threw one beam a hull, off the bow. A hull now throws one from
- * each lamp its class carries (docs/art-direction.md, "A beam from each
- * lamp"; #1845): the bow's, which is the accepted beam in its light and its
- * aim, then a mast lamp that looks ahead and up, then a flood to port and to
- * starboard. The count is the class's, written a class at a time in
- * docs/asset-prompts-3d.md, and the strength of each is still the hull's
- * live SIG, so limit 5 holds for four lamps as it held for one. Those
- * numbers are TUNABLE and in development (`HIGH_GRAPHICS.LAMPS`).
+ * That step threw one beam a hull, off the bow, and a hull throws one
+ * (docs/art-direction.md, "A beam from each lamp"): the owner decided it for
+ * now on 18 December 2026 (#2186), on a class's one, two or four (#1845).
+ * A hull whose model draws no bow lamp throws its mast lamp's, which looks
+ * ahead and up. The second mast beam and the flood to port and to starboard
+ * are kept here and no class throws them. The count is the class's, written
+ * a class at a time in docs/asset-prompts-3d.md, and a beam's strength is
+ * the hull's live SIG whatever the count, so limit 5 holds. Those numbers
+ * are TUNABLE and in development (`HIGH_GRAPHICS.LAMPS`).
  *
  * Each beam starts at a lamp the hull's model draws (hullLampSeats.ts; "A
  * beam starts at a drawn lamp"; #2177). Through #1845 each started at a
@@ -93,7 +94,7 @@ export type HullLamp = Exclude<SearchlightLamp, 'work'>;
 export interface SearchlightHull extends Source {
   /** Plan heading, radians: 0 looks along +x. */
   heading: number;
-  /** Lamps its class carries (`hullLamps`): the bow's, the mast's, then the flood pair. */
+  /** Beams its class throws (`hullLamps`): the bow's, the mast's, then the flood pair. */
   lamps: number;
   /**
    * Where the lamp each beam starts at stands as its model is drawn now, the
@@ -141,10 +142,10 @@ export function searchlightGain(sig: number): number {
 }
 
 /**
- * Lamps a hull class carries: its glow band's, by its idle SIG, and one for
- * a carrier's craft (docs/asset-prompts-3d.md, "Searchlights a hull class
- * throws"). The class's own stats, so a refit that moves a hull's SIG moves
- * how bright its lamps burn and never how many it has.
+ * Beams a hull class throws: its glow band's, by its idle SIG, and a
+ * carrier's craft's (docs/asset-prompts-3d.md, "Searchlights a hull class
+ * throws"), each of them one for now (#2186). The class's own stats, so a
+ * refit that moves a hull's SIG moves how bright it burns and never how many.
  */
 export function hullLamps(kind: UnitKind): number {
   const stats = statsFor(kind);
@@ -168,11 +169,12 @@ const radians = (deg: number): number => (deg * Math.PI) / 180;
  * hull with no such lamp for a beam throws none of that kind.
  *
  * The frame's `MAX` is shared in rounds. Every one of those hulls takes its
- * bow beam, the accepted one, before a yard takes its working lamp (#1929);
- * then the mast lamps, nearest first; then the flood pairs, a pair whole or not at all. So
- * `MAX` loud hulls draw exactly what one beam a hull drew, and the bow beams
- * come first in the list, which a capture finding a hull's beam relies on
- * (docs/screenshots/issue-1836/frames.mjs).
+ * first beam before a yard takes its working lamp (#1929): the bow's, the
+ * accepted one, or the mast's where the model draws no bow lamp. Past a count
+ * of one, which no class has now (#2186), come the mast lamps, nearest first;
+ * then the flood pairs, a pair whole or not at all. So `MAX` loud hulls draw
+ * exactly what one beam a hull draws, and a hull's first beam leads the list,
+ * which a capture finding it relies on (docs/screenshots/issue-1836/frames.mjs).
  */
 export function searchlightsOf(
   hulls: readonly SearchlightHull[],
@@ -273,10 +275,16 @@ export function searchlightsOf(
       LAMPS.FLOOD.DEPRESSION_DEG,
       LAMPS.FLOOD.SHARE
     );
-  // The lamps a hull has both the count and a drawn lamp for. A pair or
-  // neither: a hull lit to one side alone would read as a turn.
+  // A hull's first beam: its bow lamp's, or its mast lamp's where the model
+  // draws no bow lamp (the Knights' Harvester).
+  const firstOf = (hull: SearchlightHull): Searchlight | undefined => {
+    if (hull.seats.bow !== undefined) return bow(hull, hull.seats.bow);
+    return hull.seats.mast === undefined ? undefined : mast(hull, hull.seats.mast);
+  };
+  // The lamps past it that a hull has both the count and a drawn lamp for. A
+  // pair or neither: a hull lit to one side alone would read as a turn.
   const mastOf = (hull: SearchlightHull): At | undefined =>
-    hull.lamps >= 2 ? hull.seats.mast : undefined;
+    hull.lamps >= 2 && hull.seats.bow !== undefined ? hull.seats.mast : undefined;
   const floodsOf = (hull: SearchlightHull): [At, At] | undefined => {
     const { port, starboard } = hull.seats;
     return hull.lamps >= 4 && port !== undefined && starboard !== undefined
@@ -287,11 +295,12 @@ export function searchlightsOf(
   // nothing, and takes no place among the frame's throwers.
   const throws = (hull: SearchlightHull): boolean =>
     searchlightGain(hull.sig) > 0 &&
-    (hull.seats.bow !== undefined || mastOf(hull) !== undefined || floodsOf(hull) !== undefined);
+    (hull.seats.bow !== undefined || hull.seats.mast !== undefined || floodsOf(hull) !== undefined);
   const lit = nearest.filter(throws).slice(0, SPEC.MAX);
   const lights: Searchlight[] = [];
   for (const hull of lit) {
-    if (hull.seats.bow !== undefined) lights.push(bow(hull, hull.seats.bow));
+    const first = firstOf(hull);
+    if (first !== undefined) lights.push(first);
   }
   if (structures.length > 0 && lights.length < SPEC.MAX) {
     for (const structure of [...structures].sort(nearer)) {

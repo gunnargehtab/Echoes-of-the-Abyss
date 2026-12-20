@@ -511,15 +511,19 @@ export const HIGH_GRAPHICS = {
    */
   CAST: { SIZE: 512, SHARE: 0.25, BIAS_M: 0.75, SOFT_TEXELS: 1.5, NEAR_M: 0.5, MARGIN_DEG: 1 },
   /**
-   * TUNABLE: a beam from each lamp an own hull's class carries
+   * TUNABLE: how many beams an own hull throws, and where each lamp looks
    * (docs/art-direction.md, "A beam from each lamp"; #1845), until a frame of
-   * it is accepted. The first lamp is the bow's, which is `SEARCHLIGHT` above
-   * and SPEC, and nothing here moves it. `BANDS` is how many lamps a class
-   * carries by its idle SIG, each pair a glow band's top SIG and its count,
+   * it is accepted. The first beam is the bow lamp's, which is `SEARCHLIGHT`
+   * above and SPEC, and nothing here moves it. `BANDS` is how many a class
+   * throws by its idle SIG, each pair a glow band's top SIG and its count,
    * and `CRAFT` is a carrier's craft's, whatever its SIG:
    * docs/asset-prompts-3d.md, "Searchlights a hull class throws", writes
-   * both a class at a time, and that table moves first. The second lamp is
-   * the mast's and the third and fourth are a flood to port and to starboard.
+   * both a class at a time, and that table moves first. Every count is one by
+   * the owner's call of 18 December 2026, for now (#2186): the bands stay so
+   * one can take its lamps back. They were 1, 2 and 4, the second the mast
+   * lamp's and the third and fourth a flood's to port and to starboard. A
+   * hull whose model draws no bow lamp throws its mast beam instead, so
+   * `MAST` is still read, and `FLOOD` is still a yard's throw.
    *
    * Each beam starts at a lamp the hull's model draws, named a class and a
    * navy in docs/asset-prompts-3d.md, "The lamp each beam starts at"
@@ -542,8 +546,8 @@ export const HIGH_GRAPHICS = {
   LAMPS: {
     BANDS: [
       [15, 1],
-      [35, 2],
-      [100, 4],
+      [35, 1],
+      [100, 1],
     ],
     CRAFT: 1,
     MAST: { RISE_DEG: 10, SHARE: 1 },

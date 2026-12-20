@@ -798,13 +798,12 @@ for the crater's 16 × 16 cells. Its cost is fragments: a lit ground fragment in
 cone reads those heights twelve times a beam, and a sight line through a cone sixteen
 steps of four reads. That is read against the 8 ms on the named GPU and is not yet.
 
-A beam from each lamp ([art-direction.md](art-direction.md#a-beam-from-each-lamp)) adds
-no pass, target, texture or draw: the same quad a beam, and still six at most. It adds
-beams to a frame that drew fewer than six. The crater's fleet at rest throws four where
-it threw two, and a class with four lamps beside a class with two fills the six. Every
-added beam costs its cone's fragments and 36,000 vertices of snow.
-[issue-1845](screenshots/issue-1845/README.md) reads both frames against the 8 ms on the
-named GPU.
+A hull throws one beam ([art-direction.md](art-direction.md#a-beam-from-each-lamp)), so
+the crater's fleet at rest draws two. From #1845 to 18 December 2026 a class threw up to
+four, and that fleet four: no pass, target, texture or draw more, and still six at most.
+Every beam costs its cone's fragments and 36,000 vertices of snow.
+[issue-1845](screenshots/issue-1845/README.md) reads those fuller frames against the 8 ms
+on the named GPU, and one beam a hull draws no more than they did.
 
 A hull's shadow on a hull ([art-direction.md](art-direction.md#a-hulls-shadow-on-a-hull))
 adds a pass a beam, six at most, before the world pass, and one target: six tiles 512

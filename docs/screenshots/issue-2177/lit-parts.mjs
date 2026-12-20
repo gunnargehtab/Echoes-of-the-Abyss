@@ -19,7 +19,6 @@ import {
 } from '../../../packages/frontend/src/game/hullLampSeats.ts';
 import { ACTIVE_PALETTE } from '../../../packages/frontend/src/game/palette.ts';
 import { buildTemplate, slugFor } from '../../../packages/frontend/src/game/rosterModels.ts';
-import { hullLamps } from '../../../packages/frontend/src/game/searchlights.ts';
 
 // The client's own copy of three, by its path: the repository root holds an
 // older one, and a part parsed by one copy is no `Mesh` of the other's.
@@ -35,6 +34,12 @@ const NAVY = [
   [Faction.Hadron, 'Knights'],
 ];
 const NEEDS = { bow: 1, mast: 2, port: 4, starboard: 4 };
+// The lamps a class was given when the list was written, by idle SIG (#1845).
+// The client throws one beam a hull since #2186, and the list keeps the rest.
+const hullLamps = (unit) => {
+  const { sigIdle, launchedFrom } = statsFor(unit);
+  return launchedFrom !== undefined || sigIdle <= 15 ? 1 : sigIdle <= 35 ? 2 : 4;
+};
 const kinds = (e) => Object.values(e).filter((v) => typeof v === 'number');
 const at = (v) => `${v.x.toFixed(1)}, ${v.y.toFixed(1)}, ${v.z.toFixed(1)}`;
 
