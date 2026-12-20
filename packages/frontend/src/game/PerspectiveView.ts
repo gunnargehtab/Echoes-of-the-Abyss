@@ -201,6 +201,7 @@ import { poolTexture, volumeInstances, worldLightsOf, type WorldLightSite } from
 import {
   groundHeightTexture,
   hullLamps,
+  isWorkLit,
   NO_GROUND,
   searchlightCount,
   searchlightsOf,
@@ -5516,6 +5517,7 @@ export class PerspectiveView {
         heading: this.headings.get(unit.id) ?? 0,
         sig: unit.sig,
         lamps: hullLamps(unit.kind),
+        work: isWorkLit(unit.kind),
         seats,
         caster: model.caster,
         // The housing is drawn at the model's scale, so it is measured there.

@@ -5,9 +5,11 @@
  *
  * "Industrial nodule-mining vessel (SIG 18 idle; mining follows the
  * throttle, up to 68 at Overdrive). Wide cargo body, external intake dredge
- * gear; dim at rest — running lights or marks along the hull, the dredge
- * gear dark or marked no brighter — floodlit when it mines, the same lamps
- * brighter, which reads as its loud state" — said the Order's way: "in
+ * gear, one work lamp hung under the bow on a short mount, its face down at
+ * the floor the gear works; dim at rest — running lights or marks along the
+ * hull, the dredge gear dark or marked no brighter, the work lamp as the
+ * running lights — floodlit when it mines, the same lamps brighter, which
+ * reads as its loud state" — said the Order's way: "in
  * plan, mirrored about the keel and drawn in straight edges; pale alloy is
  * the body and the crystal its accent; every hull carries an instrument (a
  * fork, a horn, a ring or a bar) beside its blade."
@@ -24,7 +26,7 @@
  * DID NOT SAY" lists them. Metre-true at 75 m along +X, the hull axis at
  * y = 0: the nine teeth's points are on the bow at +37.5 and the drive
  * prism's on the stern at −37.5, 30.0 m across the hold-blades' tips and
- * 6.7 m from the keel blade's foot to the fin's head. 32 parts, 400
+ * 6.7 m from the keel blade's foot to the fin's head. 34 parts, 432
  * triangles, four materials: `pale_alloy`, `shadow_indigo`,
  * `resonance_crystal`, and `crystal_seam` at the 1.6 the export burned at.
  * No accent: the Knights' symmetry is the one nothing breaks, and every
@@ -107,6 +109,8 @@
  *   closes the blade from x = −33.5 to −35.1, and `drive_prism`, crystal,
  *   3.4 m across at the collar and drawn to a point on the stern.
  * - **Three running lights**, below.
+ * - **The work lamp**, under the keel blade abaft the bar: THE WORK LAMP,
+ *   below.
  *
  * LIGHT. SIG 18 is the band "16–35, dim running lights" and the block's
  * clause is "running lights or marks along the hull, the dredge gear dark
@@ -118,7 +122,40 @@
  * none. The loud state is the same three, brighter. `node
  * tools/hull-maps/build.mjs harvester-hadron` on 10 December 2026: raw E
  * 10.15, calibrated 1.62 against a target of 1.63, gain ×0.163, and no
- * line from the light audit.
+ * line from the light audit. On 20 December 2026, with the work lamp
+ * built, it read the same three figures and the four maps came out byte
+ * for byte what they were; the audit reads 18 m² facing up from four lit
+ * parts and has one line, below.
+ *
+ * THE WORK LAMP (#2197, the owner's pick of 20 December 2026;
+ * docs/art-direction.md "A Harvester's work light"). Measured off the
+ * model:
+ *
+ * - `work_lamp`: one crystal in the running lights' `crystal_seam` at
+ *   their 1.6, the navy's four-sided prism stood on end with a corner to
+ *   the bow: 1.4 m from corner to corner at its head, drawn down over
+ *   0.4 m to a level table 0.8 m from corner to corner. It hangs on the
+ *   keel line at x = +29, 2.5 m abaft the bar's axis. The table is at
+ *   y = −2.2, 0.1 m over the keel blade's foot, the model's lowest point,
+ *   so the model is no deeper.
+ * - `work_lamp_yoke`: the same prism in `pale_alloy`, 1.0 m tall, 1.8 m
+ *   from corner to corner at its head and 1.4 m at its foot, which is the
+ *   lamp's head. The blade's lower edge at that station is 1.44 m under
+ *   the axis: the yoke's head is 0.63 m over it, inside the blade, its
+ *   side corners 0.12 m inside the flank's skin, and 0.37 m of the yoke
+ *   shows under the edge. It touches `blade_fore` and the lamp and
+ *   nothing else (`contacts.mjs`).
+ * - The blade is 5.0 m in beam at that station, so nothing of either
+ *   shows from above: the bounds, the outline and the maps did not move.
+ * - The beam's cone, from the middle of the table, 78° under the level
+ *   toward the bow, 17° of half-angle: 1,153 rays met no unlit part of
+ *   the hull, and none out to 42°. The teeth's points, the lowest of the
+ *   dredge gear, are 0.46 m over the table.
+ *
+ * RESIDUAL AUDIT LINE: `work_lamp` shows nothing from above and the
+ * export warns on it. It cannot face up: it is the lamp a Harvester's
+ * beam leaves by its underside, at the floor under the bow. No map reads
+ * it and gate 3 does not count it. The audit names nothing floating.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs harvester-hadron` read
  * the baked map on 10 December 2026: mirror 1.00; fill 0.49; no waist; a
@@ -185,7 +222,16 @@
  *   beam, and the third marks the keel line astern. Each is 0.3 m wide,
  *   narrower than the navy's other law-drawn hulls lay theirs: at 0.5 m
  *   the three baked a raw E of 16.16, high for SIG 18, and at 0.3 m 10.15.
- * - **Crystal is the nine teeth and the drive**, and nothing else.
+ * - **Crystal is the nine teeth and the drive**, and nothing else. The
+ *   work lamp is `crystal_seam`, the lamps' ink.
+ * - **How the work lamp hangs** (#2197). The block says under the bow, on
+ *   a short mount, face down. Decided here: on the keel blade's lower
+ *   edge and not on the bar, whose teeth would stand in a beam thrown
+ *   from among them; on the keel, since nothing off it could be unpaired;
+ *   a crystal cut to a table, as the hold-blades are cut, so its face is
+ *   level; an alloy yoke, since alloy is the body. Its underside is
+ *   0.55 m higher than that of the stand-in the owner saw, whose foot
+ *   was 0.45 m under the blade's.
  * - **What went.** The cargo box, its rims, its deck and keel plates; the
  *   bow and stern wedges and their edges; the bay sills and the spine
  *   between the bays; the control prism's frame; the two lateral fins.
@@ -307,6 +353,32 @@ hadron.ridgeRun(root, 'seam_aft', seam, blade, {
   to: -13,
   size: [0.3, 0.3],
   proud: 0.5,
+});
+
+// "One work lamp hung under the bow on a short mount, its face down at the
+// floor the gear works" (#2197): a crystal cut to a table under a four-sided
+// alloy yoke on the keel blade's lower edge, abaft the bar. Both are the
+// navy's prism stood on end, a corner to the bow, the yoke's head inside the
+// blade and the lamp's table 0.1 m over the blade's foot, the hull's lowest
+// point. Nothing of either shows from above (THE WORK LAMP, the header).
+const WORK = { x: 29, table: -2.2, lamp: { r: [0.4, 0.7], h: 0.4 }, yoke: { r: [0.7, 0.9], h: 1 } };
+const ON_END = [0, 0, -Math.PI / 2];
+const YOKE_FOOT = WORK.table + WORK.lamp.h;
+hadron.prism(root, alloy, {
+  name: 'work_lamp_yoke',
+  fore: WORK.yoke.r[0],
+  aft: WORK.yoke.r[1],
+  length: WORK.yoke.h,
+  at: [WORK.x, YOKE_FOOT + WORK.yoke.h / 2, 0],
+  rot: ON_END,
+});
+hadron.prism(root, seam, {
+  name: 'work_lamp',
+  fore: WORK.lamp.r[0],
+  aft: WORK.lamp.r[1],
+  length: WORK.lamp.h,
+  at: [WORK.x, WORK.table + WORK.lamp.h / 2, 0],
+  rot: ON_END,
 });
 
 metreTrue(root, L, { drawn: L });

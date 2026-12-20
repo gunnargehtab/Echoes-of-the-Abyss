@@ -514,7 +514,8 @@ export const HIGH_GRAPHICS = {
    * TUNABLE: how many beams an own hull throws, and where each lamp looks
    * (docs/art-direction.md, "A beam from each lamp"; #1845), until a frame of
    * it is accepted. The first beam is the bow lamp's, which is `SEARCHLIGHT`
-   * above and SPEC, and nothing here moves it. `BANDS` is how many a class
+   * above and SPEC, and nothing here moves it but `WORK`, a Harvester's.
+   * `BANDS` is how many a class
    * throws by its idle SIG, each pair a glow band's top SIG and its count,
    * and `CRAFT` is a carrier's craft's, whatever its SIG:
    * docs/asset-prompts-3d.md, "Searchlights a hull class throws", writes
@@ -522,9 +523,8 @@ export const HIGH_GRAPHICS = {
    * the owner's call of 18 December 2026, for now (#2186): the bands stay so
    * one can take its lamps back. They were 1, 2 and 4, the second the mast
    * lamp's and the third and fourth a flood's to port and to starboard. A
-   * hull whose model draws no bow lamp throws its one beam from its mast
-   * lamp, at the floor ahead as a bow beam looks (the owner, 20 December
-   * 2026), so `MAST` waits for a second beam. `FLOOD` is still a yard's throw.
+   * hull whose model draws no bow lamp throws none, and `MAST` waits for a
+   * second beam. `FLOOD` is still a yard's throw.
    *
    * Each beam starts at a lamp the hull's model draws, named a class and a
    * navy in docs/asset-prompts-3d.md, "The lamp each beam starts at"
@@ -546,6 +546,13 @@ export const HIGH_GRAPHICS = {
    * its own beams ("A hull stands in its own beam"; #2185). Its plate this
    * near the lamp, metres at the class's design length, is the lamp's own
    * housing, and shadows nothing: it would shut the whole cone.
+   *
+   * `WORK`: a Harvester's one beam leaves the work lamp at its bow and
+   * looks at the floor below it ("A Harvester's work light"; the owner's pick
+   * of 20 December 2026, #2197): the ground `THROW_M` ahead of the lamp,
+   * between the two angles of `DEPRESSION_DEG`, so a hull on station looks at
+   * the steeper. It stops brightening at `GAIN_SIG_CAP`, under the bow beam's
+   * own, since that floor is near enough to burn white.
    */
   LAMPS: {
     BANDS: [
@@ -557,6 +564,7 @@ export const HIGH_GRAPHICS = {
     FITTING_M: 2,
     MAST: { RISE_DEG: 10, SHARE: 1 },
     FLOOD: { THROW_M: 80, DEPRESSION_DEG: [15, 60], SHARE: 1 },
+    WORK: { THROW_M: 12, DEPRESSION_DEG: [8, 78], GAIN_SIG_CAP: 28 },
   },
   /** SPEC: a structure fixture's share of a bow beam at the same live SIG
    * (docs/art-direction.md, "A structure lights its approach"; #1929),

@@ -170,13 +170,15 @@ live SIG still sets how bright its beam burns, so no class throws one on Silent 
 
 Through 18 December 2026 the second band threw two beams, its bow lamp's and its mast
 lamp's, and the third four, with a flood to port and to starboard. Those lamps stay in
-the list below and are not thrown. One hull throws its mast lamp's beam in place of a bow
-beam, since its model draws no bow lamp: the Knights' Harvester. The owner held it to that
-one on 20 December 2026, and its beam looks at the floor ahead as a bow beam does.
+the list below and are not thrown. A Harvester's bow lamp is its work lamp, and that beam
+looks at the floor under the bow
+([art-direction.md](art-direction.md#a-harvesters-work-light);
+[#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197)).
 
 A searchlight is a beam the world pass throws, and it starts at a lamp the model already
 draws ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). No UNIT block
-gains a lamp for it and no script builds one: the lamps a block names are the tactical
+gains a lamp for it and no script builds one, but for the Harvester's work lamp, by the
+owner's pick of 20 December 2026. The lamps a block names are the tactical
 pass's, drawn at the strength gate 3 sets, and the light audit above reads those alone.
 A new class takes its row by its idle SIG. `HIGH_GRAPHICS.LAMPS`
 (`packages/shared/src/constants.ts`) holds the bands, and
@@ -195,8 +197,7 @@ first.*
 Each row names, for one committed model, the lit part a beam of each kind starts at, by
 the name the model's script gives that part. **A hull throws from its bow lamp alone.** The
 mast lamps and the floods are written and not thrown, since the owner's one beam a hull
-is for now ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)), save
-the one mast lamp of a model with no bow lamp. A dash is a lamp the class was never given:
+is for now ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)). A dash is a lamp the class was never given:
 the counts this list was written to were one, two and four, by the bands above. `none` is
 a lamp it was given and this model does not draw, and no beam of that kind could start
 there ([art-direction.md](art-direction.md#a-beam-starts-at-a-drawn-lamp)).
@@ -209,10 +210,11 @@ every lit part of every model beside its row, and counts each rule over the 62.
   throat and an antenna's tip start no beam, and one lamp starts one beam. A lamp, in
   the rules below, is a lit part that is none of those.
 - **The bow lamp is the foremost lamp the model draws**, with its forward face ahead of
-  amidships. Two rows of the 60 take another: the Consortium's Light Scout the dome on
-  its keel line and not the pair 7 m ahead of it, and the Directorate's Succentor a rim
-  photophore 1 m behind the sill its mast beam takes. Foremost is not the stem. On 27 of
-  the 60 the beam leaves 10 m or more abaft it, 40 m on the Succentor, and on 13 it
+  amidships. Four rows of the 61 take another: the Consortium's Light Scout the dome on
+  its keel line and not the pair 7 m ahead of it, the Directorate's Succentor a rim
+  photophore 1 m behind the sill its mast beam takes, and the Consortium's and the
+  Directorate's Harvesters their work lamp, as all four do. Foremost is not the stem. On 27 of
+  the 61 the beam leaves 10 m or more abaft it, 40 m on the Succentor, and on 14 it
   leaves 2 m or more off the keel line.
 - **The mast lamp is the highest lamp the model draws** once the bow's is taken, to
   within a metre, and the foremost of those that stand that high. One row breaks that
@@ -226,21 +228,20 @@ every lit part of every model beside its row, and counts each rule over the 62.
   side alone would read as a turn.
 
 Two readings of the mast lamp were written. The call between them fell away on
-18 December 2026, with the second beam: one mast lamp is thrown from, the Knights'
-Harvester's.
+18 December 2026, with the second beam: no mast lamp is thrown from now.
 **The highest lamp the model draws** is what the list holds: 15 of them stand under half
 way up. **The lamp its
 row names, held to at least half way from the model's middle to its top, or none** holds
 the mast lamp high on the hull. It takes the lamp from those 15: seven the
 Directorate's, seven the Knights' and the Commune's Corvette.
 
-Five cells read `none`, on four classes, all the Knights', whose hulls are lit by seams
-and an emitter more than by lamps. One of the four throws no beam for it: the Light
+Four cells read `none`, on three classes, all the Knights', whose hulls are lit by seams
+and an emitter more than by lamps. One of the three throws no beam for it: the Light
 Scout, which draws no bow lamp and whose class was given no mast lamp. The owner kept it
-dark on 20 December 2026. The Light Scout and the Harvester draw no lit part
+dark on 20 December 2026. The Light Scout draws no lit part
 ahead of amidships. The Abyssal Submersible draws one lit part, its core seam, which the
 bow beam takes. The Clarion's lit parts stand on its centreline and its horn, and none
-on a flank, so its pair is two of the five. Giving any of them a lamp is a change to its
+on a flank, so its pair is two of the four. Giving any of them a lamp is a change to its
 shape, which is `shape-work` and a call of the owner's.
 
 A model that is rebuilt keeps the names its row uses, or moves its row in the same
@@ -256,7 +257,7 @@ metre of the highest its model draws.
 | Consortium | Corvette | `bowlight` | `mast_lamp` | — | — |
 | Consortium | Cruiser | `tower_fwd_floodlight` | `mast_lamp` | `lightline_low_p` | `lightline_low_s` |
 | Consortium | Abyssal Submersible | `nose-viewport` | `tower-dome-light` | — | — |
-| Consortium | Harvester | `marker_bow` | `mast_lamp` | — | — |
+| Consortium | Harvester | `work_lamp` | `mast_lamp` | — | — |
 | Consortium | Chorister | `bow_lamp` | `port_b` | — | — |
 | Consortium | Tender | `weld_bay_f` | `roof_skylight` | `port_p4` | `weld_bay_a` |
 | Consortium | Bulwark | `bow_lamp` | `sail_port_s3` | `flood_lamp_p4` | `flood_lamp_s4` |
@@ -272,7 +273,7 @@ metre of the highest its model draws.
 | Commune | Corvette | `bow_light` | `hullline_port_1` | — | — |
 | Commune | Cruiser | `bow_light` | `hydrophone_mast_main_tip` | `lit_port_p1` | `lit_port_s1` |
 | Commune | Abyssal Submersible | `rostrum_mark` | `photophore_1` | — | — |
-| Commune | Harvester | `brow_light` | `cargo_light` | — | — |
+| Commune | Harvester | `work_lamp` | `cargo_light` | — | — |
 | Commune | Chorister | `photophore_p0` | `photophore_p1` | — | — |
 | Commune | Spinner | `nav_bow` | — | — | — |
 | Commune | Sower | `rib_vein_0` | `bud` | — | — |
@@ -288,7 +289,7 @@ metre of the highest its model draws.
 | Directorate | Corvette | `photophore_s0` | `photophore_p0` | — | — |
 | Directorate | Cruiser | `photophore_head` | `dome_s0` | `light_band_p` | `light_band_s` |
 | Directorate | Abyssal Submersible | `rostrum` | `photophore_head` | — | — |
-| Directorate | Harvester | `maw_ring` | `dome_bow` | — | — |
+| Directorate | Harvester | `work_lamp` | `dome_bow` | — | — |
 | Directorate | Chorister | `photophore_s3` | `photophore_s2` | — | — |
 | Directorate | Precentor | `photophore_0` | — | — | — |
 | Directorate | Dredge | `gullet` | `photophore_dorsal_3` | `photophore_p_21` | `photophore_s_22` |
@@ -302,7 +303,7 @@ metre of the highest its model draws.
 | Knights | Corvette | `seam_fore` | `seam_aft` | — | — |
 | Knights | Cruiser | `crystal_spine_bow` | `mast_finial_s` | `port_2_p` | `port_2_s` |
 | Knights | Abyssal Submersible | `core_seam` | none | — | — |
-| Knights | Harvester | none | `seam_aft` | — | — |
+| Knights | Harvester | `work_lamp` | `seam_aft` | — | — |
 | Knights | Chorister | `nav_bow` | `rail_seam` | — | — |
 | Knights | Clarion | `emitter_core` | `horn_seam_1` | none | none |
 | Knights | Cantus | `nav_bow` | — | — | — |
@@ -1540,9 +1541,11 @@ the folded manipulator limbs, said its own way.
 ```text
 UNIT — Harvester (any faction): industrial nodule-mining vessel (SIG 18
 idle; mining follows the throttle, up to 68 at Overdrive). Wide cargo body,
-external intake dredge gear; dim at rest — running lights or marks along
-the hull, the dredge gear dark or marked no brighter — floodlit when it
-mines, the same lamps brighter, which reads as its loud state.
+external intake dredge gear, one work lamp hung under the bow on a short
+mount, its face down at the floor the gear works; dim at rest — running
+lights or marks along the hull, the dredge gear dark or marked no brighter,
+the work lamp as the running lights — floodlit when it mines, the same
+lamps brighter, which reads as its loud state.
 ```
 
 The Harvester carries no faction lock, so each navy fields the block's plan in its own shape
@@ -1566,6 +1569,35 @@ control prism on the crown, a fin and the drive's crystal point complete it. The
 pale alloy; shadow indigo is the bay floors, the control prism, the spine's ridge and the
 intakes; crystal is the teeth and the drive. Three running lights: one along each
 hold-blade and one on the spine astern, the dredge gear dark.
+
+The work lamp is the owner's pick of 20 December 2026
+([#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197);
+[art-direction.md](art-direction.md#a-harvesters-work-light)). On all four it is one lit
+part, `work_lamp`, 1.2 to 1.4 m across. It burns in the hull's own lamp ink at its running
+lights' strength, its underside faces the floor, and its mount is unlit. On three it hangs
+on the keel line under the bow. The Consortium's hangs beside the bow, by the owner's call
+of 20 December 2026: "hang the Consortium's lamp where it shows from above". That hull's
+bow plate is 13.8 m across at the lamp's station, and its belt and arms lie over the keel
+line ahead of it, so a lamp under its bow showed nothing from straight above and 0.4 m² at
+most at the Home camera's pitch. "Under the
+bow" is the one phrase of the block this navy does not draw as written. Each navy hangs it
+its own way:
+
+- **Consortium**: an amber lamp box on a grey bracket under the head of a grey box-girder
+  boom, which stands 2.9 m out of the bow plate's starboard flank, 1 m abaft the bow face,
+  just above the hull's axis. The boom is the hull's one accent.
+- **Commune**: a bulb on a short stalk grown from the pod's skin under the nose, 2 m below
+  the dredge fan's back edge.
+- **Directorate**: a photophore dome seated in a chitin socket under the mill's housing.
+- **Knights**: a crystal cut to a table under a four-sided alloy yoke on the keel blade's
+  lower edge, abaft the cutter bar.
+
+On the Commune's, the Directorate's and the Knights' nothing of it shows from above, so no
+map and no outline moves, and each script's header records it as a residual audit line
+([Glow encodes loudness](#glow-encodes-loudness)). The Consortium's shows 1.15 m² of its
+top from above: its four maps carry the boom and the lamp, gate 3 counts the lamp with the
+running lights, and its header carries no audit line. On all four it hangs above the
+hull's lowest point and inside its beam, so no model is deeper or wider.
 
 ```text
 UNIT — Chorister (pair with Directorate): the cohort hull, 50 m — the

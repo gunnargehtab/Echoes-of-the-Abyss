@@ -75,6 +75,7 @@ const thrower: SearchlightHull = {
   heading: 0,
   sig: 55,
   lamps: 4,
+  work: false,
   caster: 1,
   fittingM: 3,
   seats: {

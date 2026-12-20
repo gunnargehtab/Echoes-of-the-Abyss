@@ -171,7 +171,8 @@ four, cropped to its view and joined.
 - **The Knights' five beams with no lamp**, on four classes. Their Light Scout and
   Harvester throw no bow beam, their Abyssal Submersible no mast beam and their Clarion
   neither flood. The study fields the Commune, so no frame here shows one. The call is
-  on Look Calls.
+  on Look Calls. The Harvester draws [a work lamp](../issue-2197/README.md) since
+  20 December 2026.
 - **Most mast lamps low on their hulls.** The mast beam starts at the highest lamp a
   model draws, and on 15 of the 38 that is under half way up from its middle. One is in
   a frame: at [Home](software/rest/01-high-home.png) and

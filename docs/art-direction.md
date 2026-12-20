@@ -735,15 +735,13 @@ strength and its aim. The **mast** and **flood** lamps below are
 written and not thrown, since the call is for now: their numbers, their list and the
 rounds that share them stay, and a count past one throws them again.
 
-- **A hull with no bow lamp throws its mast beam in its place.** One does: the Knights'
-  Harvester, which threw that beam alone before. The owner held it to that hull on
-  20 December 2026, and turned the beam: it looks at the floor a throw ahead, as a bow
-  beam does, and not ahead and up. It takes the bow beam's place in the frame's six too,
-  ahead of a yard, since it is that hull's one beam. The other reading leaves it after the
-  yards, where it stood as a second lamp, and a working base could then darken it.
-- **A hull listed with neither throws none.** One is: the Knights' Light Scout, which
-  draws no bow lamp and whose class was given no mast lamp. The owner kept it dark on
-  20 December 2026, and its model gains no lamp.
+- **A Harvester throws a work light.** Its one beam leaves a lamp hung at its bow and looks
+  at the floor below it, not ahead ([A Harvester's work light](#a-harvesters-work-light)).
+  It is the hull's first beam, so it takes a bow beam's place in the frame's six, ahead of
+  a yard. The Knights' threw its mast lamp's beam ahead before, the one hull that did,
+  and no hull throws a mast beam now.
+- **A hull listed with no bow lamp throws none.** One is: the Knights' Light Scout. The
+  owner kept it dark on 20 December 2026, and its model gains no lamp.
 
 What follows is the step as it was built, with a beam from each lamp.
 
@@ -841,7 +839,8 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
 - **Every reader of a beam reads them all.** The ground, a hull's cladding, the cone, the
   snow, the crater's bodies and a chimney's smoke read the one set of uniforms, so a new
   lamp lights and is shadowed as the bow's is.
-- **No lamp is drawn for a beam, and no model changes.** A searchlight is a beam the
+- **No lamp is drawn for a beam, and no model changes**, but for the Harvesters' work
+  light ([A Harvester's work light](#a-harvesters-work-light)). A searchlight is a beam the
   world pass throws, from a lamp the model already draws. The lamps a model carries stay
   the tactical pass's at the strength gate 3 sets, and no mark is touched (limit 6). Under #1845 a loud
   class stood its ring over four pools and cones, and gate 7's glance was to be asked again.
@@ -864,6 +863,9 @@ one at High.
 | How far abeam a flood looks at the ground, metres | `LAMPS.FLOOD.THROW_M` | 80 |
 | The least and the most a flood looks under the level, degrees | `LAMPS.FLOOD.DEPRESSION_DEG` | 15, 60 |
 | A flood's light, of the bow lamp's at the same live SIG | `LAMPS.FLOOD.SHARE` | 1 |
+| How far ahead of its lamp a Harvester's work light looks at the ground, metres | `LAMPS.WORK.THROW_M` | 12 |
+| The least and the most it looks under the level, degrees | `LAMPS.WORK.DEPRESSION_DEG` | 8, 78 |
+| Live SIG past which it no longer brightens | `LAMPS.WORK.GAIN_SIG_CAP` | 28 |
 
 #### A beam starts at a drawn lamp
 
@@ -888,7 +890,7 @@ cone, its shadow and its share of the frame's six are as they were.
 - **Which lamp is written, a model at a time.**
   [asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at) names the lit
   part each beam of each model starts at, and the owner asked for that list first. The
-  bow beam takes the foremost lamp the model draws, save two rows the list names, the
+  bow beam takes the foremost lamp the model draws, save four rows the list names, the
   mast beam the highest of the rest, and each flood one on its flank, where a hull throws
   them ([A beam from each lamp](#a-beam-from-each-lamp)); an engine's vent, a stack's throat and an
   antenna's tip are no lamp. The other reading was **the lit part nearest each old point**,
@@ -901,20 +903,20 @@ cone, its shadow and its share of the frame's six are as they were.
   the mast lamp and from abeam for a flood. So a cone starts on the lamp's own glass and
   moves with the *drawn* model at every dolly, as a yard's does.
 - **A lamp stands where its model draws it.** Foremost is not the stem, and highest is
-  not the hull's back. On 27 of the 60 models with a bow lamp the beam leaves 10 m or
+  not the hull's back. On 27 of the 61 models with a bow lamp the beam leaves 10 m or
   more abaft the stem, and on 15 of the 38 with a mast lamp it leaves under half way
   from the model's middle to its top: the Directorate's and the Knights' hulls draw
   their light low. [lit-parts.md](screenshots/issue-2177/lit-parts.md) lists every lit
   part of every model beside its row, and counts both. The other reading holds the mast
   lamp to **at least half way from the model's middle to its top, or none**, and takes
   the mast beam from those 15. The call fell away on 18 December 2026 with the second
-  beam. One hull still throws from one of the 15, the Knights' Harvester at 0.42 of the
-  way up, and that beam looks at the floor ahead.
+  beam, and no hull throws from any of the 15 now.
 - **A beam with no lamp is not thrown.** A class's count is the most its hulls throw. At
   one beam a hull, one class is dark for it, the Knights' Light Scout.
-  Of the lamps #1845 gave, five are not drawn, on four classes, all the Knights': the Light Scout's and the
-  Harvester's bow beams, the Abyssal Submersible's mast beam and the Clarion's two
-  floods. Two other readings were written. **The nearest lit part** starts the Light
+  Of the lamps #1845 gave, four are not drawn, on three classes, all the Knights': the
+  Light Scout's bow beam, the Abyssal Submersible's mast beam and the Clarion's two
+  floods. The Harvester's bow beam was a fifth until its work light was drawn. Two other
+  readings were written. **The nearest lit part** starts the Light
   Scout's bow beam at a navigation mark aft of amidships, and two beams of the Abyssal
   Submersible at its one seam. **A lamp added to those four models** is shape-work, and
   the owner declined a new fitting as the general answer. The owner took the rule as
@@ -931,7 +933,8 @@ cone, its shadow and its share of the frame's six are as they were.
   `LAMPS.MAST.CLEAR_M` and `LAMPS.FLOOD.OUT_M`, each said where a lamp hung beside the
   model. The model says it now.
 - **No model changes, and Low does not move.** Only the template High draws from is
-  measured, and Low throws no beam.
+  measured, and Low throws no beam. The Harvesters' models gained one lamp three days
+  later ([A Harvester's work light](#a-harvesters-work-light)).
 
 `HULL_LAMP_PARTS` and the measure are `packages/frontend/src/game/hullLampSeats.ts`.
 `packages/frontend/test/hullLampSeats.test.mjs` holds the list to the prompt kit's table
@@ -971,13 +974,72 @@ and less ground.*
   **no cut**, where a hull takes its beam and never shadows it.
 - **What a beam loses is its model's.** [own-plate.md](screenshots/issue-2185/own-plate.md)
   measures all 61 models that throw a beam, at 28 degrees under the level, about where a
-  hull on station looks. A lamp on the stem loses nothing. A lamp on a long foredeck is
+  hull on station looks, and the Harvesters' work lights at their 78. A lamp on the stem loses nothing. A lamp on a long foredeck is
   shut by that deck, and its pool on the floor falls to the quarter a shadow leaves.
 
 `packages/frontend/test/searchlights.test.ts` holds the thrower's id and its housing to
 each beam, and the cladding's program to this rule.
 `packages/frontend/test/searchlightCast.test.ts` holds the casters' pass to it, and
 `packages/frontend/test/rendererSmoke.test.ts` holds the view to drawing the thrower there.
+
+#### A Harvester's work light
+
+*In development with the rest of High, and not accepted
+([#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197);
+[issue-2197](screenshots/issue-2197/README.md)). Its numbers are TUNABLE in
+`HIGH_GRAPHICS.LAMPS.WORK`, and [A beam from each lamp](#a-beam-from-each-lamp) prints
+them. The owner accepted every hull's beam but the Harvesters' on 20 December 2026, and
+picked this from four options drawn on the named GPU the same day.*
+
+A Harvester works the floor under its bow, and its beam looked past that floor. At rest
+the pool was dim and 130 m ahead; on three of the four models the hull's own plate cut it.
+So its one beam is now a **work light**: a lamp hung at the bow, looking at the ground
+the cutters work.
+
+- **Each navy's Harvester draws the lamp.** It is one lit part, `work_lamp`, on a short
+  mount at the bow, in its navy's own fittings
+  ([asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at)). It is a small
+  fitting and no new outline. On three navies it hangs under the bow and nothing of it
+  shows from above, so the chart's maps and the gate-3 measure do not move.
+- **The Consortium's shows from above.** The owner's call of 20 December 2026, with the
+  look: "hang the Consortium's lamp where it shows from above". Under that hull's bow
+  plate nothing of the lamp showed from straight above, and at the Home camera's pitch
+  0.4 m² at most, from four bearings ahead. It hangs
+  on a boom out of the bow plate's starboard flank, and an eye at the Home camera's pitch
+  sees its lit face from each of 24 bearings round the hull. An eye 15 degrees lower loses
+  it behind the hull from five bearings to port
+  ([lamp-seen.mjs](screenshots/issue-2197/lamp-seen.mjs)). Its maps carry the boom and
+  the lamp, and gate 3 counts the lamp with its running lights.
+- **At Low the lamp is there** and throws nothing, as every
+  other is, so this step moves Low by one lamp, and on the Consortium's by its boom too.
+  **The owner kept it so** on 20 December 2026, with the look: "Low shows the lamp, as
+  built". The other reading left it off the template Low draws: Low would stand still,
+  and the two qualities would draw two hulls.
+  A hull's halo is one amount for its SIG, so its other lamps give the new one
+  its share and glow a little less.
+- **It looks nearly straight down.** It looks at the ground 12 m ahead of itself, and is
+  held to 78 degrees under the level, so a hull on station lights the floor below its bow.
+  The bow beam's throw and its limits stay every other hull's.
+- **The beam leaves the underside of the lamp**, and the hull takes and shadows it by the
+  rule every beam has ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
+  The hull and its dredge gear stand clear of its cone, so they cut none of it.
+- **It stops brightening at SIG 28.** The floor it lights is a third as far as a bow
+  beam's, so the same lamp lights it several times as hard. At full strength the pool
+  burned white and hid the ore. Below 28 it burns by the live SIG as every beam does, and
+  nothing through 15. Past 28 a louder dredge is read on the hull's halo, its plume and
+  its sparks, and not on this pool.
+- **The dredge's own light stays.** A harvester that cuts also lights the ore beds round
+  it, at both qualities (`workLight.ts`, #1555). That light is the work's: it is out when
+  the hull only carries. This beam is the lamp's, and High's alone.
+
+Three options were not picked. **A**, the beam as it was, shorter: its pool still stood
+ahead of the work. **B**, the same beam with no shadow of the hull's own: it lit through
+the plate. **C**, the new lamp looking ahead: the floor under the cutters stayed dark.
+
+`packages/frontend/test/hullLampSeats.test.mjs` holds the lamp to the four Harvesters and
+no other model, and its cone clear of its hull.
+`packages/frontend/test/searchlights.test.ts` holds where the beam looks and where it
+stops brightening.
 
 #### A structure lights its approach
 
@@ -1011,8 +1073,8 @@ the working apron, not a circle of light under the entire building.*
   Full bow power would put a hull's headlight right beside the ground. No fixture,
   halo, collar or HUD ink is redrawn.
 - **Six beams between fleet and base.** Keep every hull's first claim as before: the
-  nearest loud hulls' first beams, each its bow lamp's, or its mast lamp's where the model
-  draws no bow lamp. Then one working fixture per eligible structure nearest the focus
+  nearest loud hulls' first beams, each its bow lamp's, a Harvester's work light among
+  them. Then one working fixture per eligible structure nearest the focus
   (ties by id). Then any second lamp, the masts' and whole flood pairs, which no hull
   throws at a count of one. A yard gets no
   seventh beam. Serving all of a hull's lamps first would leave a nearby working dock
@@ -1848,8 +1910,7 @@ things a fish has not. Where it glides is
   white in a beam. A bow beam is thrown down and the manta swims 131 to
   199 m deep, over the hulls' 300 m, so at rest no bow beam reaches it. A hull ordered
   above it can put it in one, where a belly at 0.7 takes half the beam, and no frame of
-  that is taken. No beam looks up now: the Knights' Harvester, the one hull that throws
-  from its mast lamp, looks at the floor ahead since 20 December 2026
+  that is taken. No beam looks up now: every beam a hull throws looks at the floor
   ([A beam from each lamp](#a-beam-from-each-lamp)). The reading of a belly at 0.7 in a
   mast beam, owed to #1637's run since 28 November, falls away until a second beam is
   thrown.

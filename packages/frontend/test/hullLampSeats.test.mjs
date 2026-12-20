@@ -18,17 +18,24 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { Box3, Mesh, Vector3 } from 'three';
+import { Box3, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 // A baked model's occlusion map (#1002) is an image three's loader can decode
 // only in a browser; nothing here measures it, so the parse goes without it.
 import { stripImages } from '../../../tools/hull-models/images.mjs';
-import { Faction, statsFor, StructureKind, UnitKind, unitAvailableTo } from '@echoes/shared';
+import {
+  Faction,
+  HIGH_GRAPHICS,
+  statsFor,
+  StructureKind,
+  UnitKind,
+  unitAvailableTo,
+} from '@echoes/shared';
 
-import { HULL_LAMP_PARTS, HULL_LAMPS, NOT_A_LAMP } from '../src/game/hullLampSeats.ts';
+import { HULL_LAMP_PARTS, HULL_LAMPS, NOT_A_LAMP, WORK_LAMP } from '../src/game/hullLampSeats.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { buildTemplate, slugFor } from '../src/game/rosterModels.ts';
-import { hullLamps, searchlightsOf } from '../src/game/searchlights.ts';
+import { hullLamps, isWorkLit, searchlightsOf } from '../src/game/searchlights.ts';
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 const DOC = new URL('../../../docs/asset-prompts-3d.md', import.meta.url);
@@ -120,10 +127,10 @@ describe('the lamp each searchlight starts at (#2177)', () => {
     }
   });
 
-  it('throws one beam a model, its bow lamp\u2019s, and a mast lamp\u2019s only with no bow lamp (#2186)', () => {
+  it('throws one beam a model, its bow lamp\u2019s, and none with no bow lamp (#2186)', () => {
     // docs/art-direction.md, "A beam from each lamp": the owner's call of
-    // 18 December 2026, over every model a navy fields. The two that throw no
-    // bow beam are the two the prompt kit names.
+    // 18 December 2026, over every model a navy fields. The one that throws
+    // none is the one the prompt kit names.
     const thrown = new Map();
     for (const key of FIELDED) {
       const slug = slugFor(key);
@@ -134,6 +141,7 @@ describe('the lamp each searchlight starts at (#2177)', () => {
         heading: 0,
         sig: 45,
         lamps: hullLamps(key.unit),
+        work: isWorkLit(key.unit),
         caster: 1,
         seats: Object.fromEntries(
           Object.keys(HULL_LAMP_PARTS[slug]).map((lamp) => [lamp, { x: 0, y: 0, z: 0 }])
@@ -144,10 +152,14 @@ describe('the lamp each searchlight starts at (#2177)', () => {
       thrown.set(slug, lights[0]?.lamp ?? 'none');
     }
     const others = [...thrown].filter(([, lamp]) => lamp !== 'bow');
-    assert.deepEqual(others.sort(), [
-      ['harvester-hadron', 'mast'],
-      ['light-scout-hadron', 'none'],
-    ]);
+    assert.deepEqual(others, [['light-scout-hadron', 'none']]);
+  });
+
+  it('hangs a work lamp on every Harvester and on nothing else (#2197)', () => {
+    for (const key of FIELDED) {
+      const slug = slugFor(key);
+      assert.equal(HULL_LAMP_PARTS[slug].bow === WORK_LAMP, isWorkLit(key.unit), slug);
+    }
   });
 
   it('names no more lamps than a class was given, a lamp a beam, a flood pair whole', () => {
@@ -229,6 +241,68 @@ describe('the lamp each searchlight starts at (#2177)', () => {
       if (seats.port !== undefined) assert.ok(seats.port.z < 0, `${slug}: port flood to starboard`);
       if (seats.starboard !== undefined) {
         assert.ok(seats.starboard.z > 0, `${slug}: starboard flood to port`);
+      }
+    }
+  });
+
+  it('hangs each work lamp clear of its hull, whole cone over the floor (#2197)', async () => {
+    // docs/art-direction.md, "A Harvester's work light": the beam leaves the
+    // underside of the lamp and the hull cuts none of it. Rays down the beam's
+    // axis and round its outer edge, as a hull on station aims it, past the
+    // lamp's housing.
+    const { DEPRESSION_DEG } = HIGH_GRAPHICS.LAMPS.WORK;
+    const down = (DEPRESSION_DEG[1] * Math.PI) / 180;
+    const edge = (HIGH_GRAPHICS.SEARCHLIGHT.OUTER_DEG * Math.PI) / 180;
+    const aim = new Vector3(Math.cos(down), -Math.sin(down), 0);
+    const side = new Vector3(0, 0, 1);
+    const up = new Vector3().crossVectors(side, aim);
+    for (const key of FIELDED.filter(({ unit }) => isWorkLit(unit))) {
+      const slug = slugFor(key);
+      const scene = await parse(slug);
+      const template = buildTemplate(scene, key, 'standard', ACTIVE_PALETTE, true);
+      const seat = template.hullLamps.bow;
+      // The kit writes its files in metres, bow on +x: the template turned nothing.
+      const bare = await parse(slug);
+      bare.position.sub(new Box3().setFromObject(bare).getCenter(new Vector3()));
+      bare.updateMatrixWorld(true);
+      const plate = [];
+      bare.traverse((part) => {
+        if (!(part instanceof Mesh) || part.material.emissive?.getHex() > 0) return;
+        part.material = new MeshBasicMaterial({ side: DoubleSide });
+        plate.push(part);
+      });
+      const housing = HIGH_GRAPHICS.LAMPS.FITTING_M / template.baseScale;
+      // Three hang on the keel line; the Consortium's on a boom beside its bow,
+      // where it shows from above (the owner's call of 20 December 2026), and
+      // still inside the hull's beam.
+      assert.ok(seat.x > 0, `${slug}: at the bow`);
+      const half = new Box3().setFromObject(bare).getSize(new Vector3()).z / 2;
+      if (slug === 'harvester-bathyarch')
+        assert.ok(Math.abs(seat.z) > 4 && Math.abs(seat.z) < half, `${slug}: beside the bow`);
+      else assert.ok(Math.abs(seat.z) < 0.1, `${slug}: under the bow, on the keel line`);
+      const above = new Raycaster(seat, new Vector3(0, 1, 0)).intersectObjects(plate, false);
+      if (slug === 'harvester-bathyarch') {
+        // "Where it shows from above": the outboard strip of its top sees open water.
+        const lamp = new Box3().setFromObject(bare.getObjectByName(WORK_LAMP), true);
+        const top = new Vector3(
+          (lamp.min.x + lamp.max.x) / 2,
+          lamp.max.y + 1e-3,
+          seat.z > 0 ? lamp.max.z - 0.2 : lamp.min.z + 0.2
+        );
+        const over = new Raycaster(top, new Vector3(0, 1, 0)).intersectObjects(plate, false);
+        assert.equal(over.length, 0, `${slug}: its lamp shows from above`);
+      } else assert.ok(above.length > 0, `${slug}: the hull is over its work lamp`);
+      for (const off of [0, edge / 2, edge]) {
+        for (let turn = 0; turn < 16; turn++) {
+          const at = (turn / 8) * Math.PI;
+          const ray = aim
+            .clone()
+            .multiplyScalar(Math.cos(off))
+            .addScaledVector(side, Math.sin(off) * Math.cos(at))
+            .addScaledVector(up, Math.sin(off) * Math.sin(at));
+          const [hit] = new Raycaster(seat, ray, housing).intersectObjects(plate, false);
+          assert.equal(hit?.object.name, undefined, `${slug}: the hull stands in its work light`);
+        }
       }
     }
   });

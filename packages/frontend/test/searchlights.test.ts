@@ -36,6 +36,7 @@ import {
   groundHeightTexture,
   groundShade,
   hullLamps,
+  isWorkLit,
   NO_GROUND,
   SEARCH_FIRST_NOISE,
   searchFirst,
@@ -74,6 +75,7 @@ interface Drawn {
   heightM: number;
   sig: number;
   lamps: number;
+  work: boolean;
   caster: number;
   fittingM: number;
   draws: readonly HullLamp[];
@@ -92,6 +94,7 @@ const hull = (over: Partial<Drawn> = {}): SearchlightHull => {
     sig: HALO_SIG_FULL,
     // One beam, the bow's, as every class throws.
     lamps: 1,
+    work: false,
     caster: 0,
     fittingM: LAMPS.FITTING_M,
     draws: ['bow', 'mast', 'port', 'starboard'],
@@ -119,6 +122,7 @@ const hull = (over: Partial<Drawn> = {}): SearchlightHull => {
     heading,
     sig: drawn.sig,
     lamps: drawn.lamps,
+    work: drawn.work,
     caster: drawn.caster,
     fittingM: drawn.fittingM,
     seats: Object.fromEntries(drawn.draws.map((lamp) => [lamp, lamps[lamp]])),
@@ -172,12 +176,12 @@ describe("an own hull's searchlight", () => {
       beams(Array.from({ length: 6 }, (_, id) => hull({ id }))).map((b) => b.lamp),
       Array(6).fill('bow')
     );
-    // A mast beam in a bow beam's place is that hull's one beam, so it has
-    // the bow's claim and no yard darkens it (#2186).
-    const mastOnly = [1, 2, 3].map((id) => hull({ id, draws: ['mast'] }));
+    // A Harvester's work light is that hull's one beam, so it has the bow's
+    // claim and no yard darkens it (#2197).
+    const harvesters = [1, 2, 3].map((id) => hull({ id, work: true }));
     assert.deepEqual(
-      beams(mastOnly).map((b) => b.lamp),
-      ['mast', 'mast', 'mast', 'work', 'work', 'work']
+      beams(harvesters).map((b) => b.hull ?? b.structure),
+      [1, 2, 3, 6, 8, 7]
     );
   });
 
@@ -603,17 +607,30 @@ describe('how many beams a class throws, and where each lamp looks (#1845, #2186
     assert.ok(Math.abs(Math.asin(mast!.dy) - (LAMPS.MAST.RISE_DEG * Math.PI) / 180) < 1e-9);
   });
 
-  it('looks at the floor ahead from a mast lamp that stands in for the bow’s', () => {
-    // The owner's call of 20 December 2026: only a hull that draws no bow
-    // lamp throws from its mast, and that beam looks as a bow beam does.
-    for (const y of [-120, -66, 40]) {
-      const [mast] = beamsOf([hull({ y, draws: ['mast'], caster: 5 })]);
-      assert.equal(mast!.lamp, 'mast');
-      const seat = hull({ y }).seats.mast!;
-      const [bow] = beamsOf([{ ...hull({ y, caster: 5 }), seats: { bow: seat } }]);
-      assert.deepEqual({ ...mast, lamp: 'bow' }, bow);
-      assert.ok(mast!.dy < 0, 'under the level at every height');
+  it('looks at the floor under its bow from a Harvester’s work lamp (#2197)', () => {
+    // docs/art-direction.md, "A Harvester's work light": the ground 12 m
+    // ahead of the lamp, and never steeper than 78 degrees.
+    const { THROW_M, DEPRESSION_DEG, GAIN_SIG_CAP } = LAMPS.WORK;
+    const steepest = (DEPRESSION_DEG[1] * Math.PI) / 180;
+    for (const heading of [0, Math.PI / 2, -2]) {
+      const [light, ...rest] = beamsOf([hull({ work: true, heading })]);
+      assert.deepEqual([light!.lamp, rest.length], ['bow', 0], 'the hull’s one beam');
+      assert.ok(Math.abs(Math.asin(-light!.dy) - steepest) < 1e-9, 'on station, the steepest');
+      assert.ok(light!.dx * Math.cos(heading) + light!.dz * Math.sin(heading) > 0, 'and ahead');
     }
+    // Skimming the floor it still looks at the ground that far ahead.
+    const [low] = beamsOf([hull({ work: true, y: FLOOR() + 21 })]);
+    assert.ok(Math.abs(Math.tan(Math.asin(-low!.dy)) - 20 / THROW_M) < 1e-9);
+    // Dark through 15, the bow beam's light to the cap, and no brighter past it.
+    const green = (sig: number, work: boolean) => beamsOf([hull({ sig, work })])[0]?.g;
+    assert.equal(green(15, true), undefined);
+    for (const sig of [18, GAIN_SIG_CAP]) assert.equal(green(sig, true), green(sig, false));
+    for (const sig of [45, 68]) assert.equal(green(sig, true), green(GAIN_SIG_CAP, false));
+    assert.ok(GAIN_SIG_CAP < SPEC.GAIN_SIG_CAP);
+    assert.deepEqual(
+      kinds.filter(isWorkLit).map((kind) => statsFor(kind).name),
+      ['Harvester']
+    );
   });
 
   it('throws no beam its model draws no lamp for (#2177)', () => {
@@ -628,15 +645,8 @@ describe('how many beams a class throws, and where each lamp looks (#1845, #2186
       '1:bow',
       '1:mast',
     ]);
-    // No lamp ahead of amidships, as the Knights' Harvester draws none: its
-    // mast lamp throws in the bow's place, once, whatever the count (#2186).
-    for (const lamps of [1, 2]) {
-      assert.deepEqual(
-        named(beamsOf([hull({ lamps, draws: ['mast', 'port', 'starboard'] })])),
-        ['1:mast'],
-        `a count of ${lamps}`
-      );
-    }
+    // No bow lamp: no other lamp throws in its place.
+    assert.deepEqual(named(beamsOf([hull({ draws: ['mast', 'port', 'starboard'] })])), []);
     // And a flood past the class's count throws nothing, with no lamp before it.
     assert.deepEqual(named(beamsOf([hull({ lamps: 1, draws: ['port', 'starboard'] })])), []);
     // A loud hull with nothing to throw takes none of the frame's six places.
