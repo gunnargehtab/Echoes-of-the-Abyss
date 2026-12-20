@@ -53,6 +53,19 @@ const NAVY = new Map([
 /** How far under its model's highest lamp a mast lamp may stand, in metres: a tie's width. */
 const MAST_UNDER_M = 1;
 
+/** A beam's place in the count a class was given: the bow's is the first, a flood's the fourth. */
+const NEEDS = { bow: 1, mast: 2, port: 4, starboard: 4 };
+
+/**
+ * The lamps #1845 gave a class, by its idle SIG, which the list is written to.
+ * A hull throws one beam since #2186 (`hullLamps`) and the list keeps the rest,
+ * so the counts are held here, and the list to them.
+ */
+const given = (unit) => {
+  const { sigIdle, launchedFrom } = statsFor(unit);
+  return launchedFrom !== undefined || sigIdle <= 15 ? 1 : sigIdle <= 35 ? 2 : 4;
+};
+
 async function parse(slug) {
   const bytes = readFileSync(new URL(`${slug}.glb`, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
@@ -94,20 +107,16 @@ describe('the lamp each searchlight starts at (#2177)', () => {
   it('names what the prompt kit writes, a cell a beam', () => {
     const rows = written();
     assert.deepEqual(rows.map((row) => row.slug).sort(), Object.keys(HULL_LAMP_PARTS).sort());
-    const given = new Map();
     for (const { slug, cells } of rows) {
       const { unit } = FIELDED.find((key) => slugFor(key) === slug);
       HULL_LAMPS.forEach((lamp, i) => {
         const part = HULL_LAMP_PARTS[slug][lamp];
         // A lamp the class was never given is a dash; one it was given that
         // the model does not draw is written out, so the gap is on the page.
-        if (part !== undefined) assert.equal(cells[i], `\`${part}\``, `${slug}, the ${lamp} beam`);
-        else assert.ok(['—', 'none'].includes(cells[i]), `${slug}, the ${lamp} beam: ${cells[i]}`);
+        const expected =
+          given(unit) < NEEDS[lamp] ? '—' : part === undefined ? 'none' : `\`${part}\``;
+        assert.equal(cells[i], expected, `${slug}, the ${lamp} beam`);
       });
-      // What a class was given is the class's, so every navy's row of it agrees.
-      const dashes = cells.map((cell) => cell === '—').join();
-      assert.equal(dashes, given.get(unit) ?? dashes, `${slug}: its class is given other lamps`);
-      given.set(unit, dashes);
     }
   });
 
@@ -141,10 +150,19 @@ describe('the lamp each searchlight starts at (#2177)', () => {
     ]);
   });
 
-  it('names a lamp a beam, and a flood pair whole', () => {
+  it('names no more lamps than a class was given, a lamp a beam, a flood pair whole', () => {
     for (const key of FIELDED) {
       const slug = slugFor(key);
       const parts = HULL_LAMP_PARTS[slug];
+      const count = given(key.unit);
+      for (const lamp of HULL_LAMPS) {
+        if (parts[lamp] !== undefined) {
+          assert.ok(
+            count >= NEEDS[lamp],
+            `${slug} names a ${lamp} lamp past its count of ${count}`
+          );
+        }
+      }
       const names = HULL_LAMPS.map((lamp) => parts[lamp]).filter((name) => name !== undefined);
       assert.equal(new Set(names).size, names.length, `${slug} throws two beams from one lamp`);
       assert.equal(

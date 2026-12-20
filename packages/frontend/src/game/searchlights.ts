@@ -291,8 +291,9 @@ export function searchlightsOf(
       ? [port, starboard]
       : undefined;
   };
-  // A loud hull whose model draws no lamp for any beam of its count throws
-  // nothing, and takes no place among the frame's throwers.
+  // A loud hull whose model draws neither a bow nor a mast lamp, nor a flood
+  // pair its count reaches, throws nothing, and takes no place among the
+  // frame's throwers.
   const throws = (hull: SearchlightHull): boolean =>
     searchlightGain(hull.sig) > 0 &&
     (hull.seats.bow !== undefined || hull.seats.mast !== undefined || floodsOf(hull) !== undefined);

@@ -84,8 +84,9 @@ the same day.
 ## Taking them again
 
 [run.sh](run.sh) takes the set in about twelve minutes, with the Cruiser
-[staged](../issue-1845/staging.patch) on the server and never committed. The clip is cut
-from the recording by the marks the drive prints, 21.1 s to 35.8 s in:
+[staged](../issue-1845/staging.patch) on the server and never committed. The drive
+prints where the move starts in the recording, 21.1 s in, and ends, 30.8 s in. The clip
+is cut round it, from 20 s to 35.5 s:
 
 ```sh
 ffmpeg -ss 20 -t 15.5 -i <the recording>.webm -vf "fps=25,scale=1280:-2" \

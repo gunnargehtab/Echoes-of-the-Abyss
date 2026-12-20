@@ -773,14 +773,14 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   for every class, and it is one in every band since 18 December 2026. #1845 gave one lamp
   through an idle SIG of 15, two through 35 and four past it,
   and one for a carrier's craft. The second lamp is the mast's, and the third and fourth
-  are the flood pair. A class built loud carries more lamps, and a refit that moves a
-  hull's SIG moves no count. Two other readings were written. **The band, held to
+  are the flood pair. So under #1845 a class built loud threw more beams. A refit that
+  moves a hull's SIG moves no count. Two other readings were written. **The band, held to
   three**, gives a loud class the bow and the floods and no mast: one loud hull then
   takes half the frame's six, not two thirds. **A count authored a class**, from the
   lamps each UNIT block names, is the most specific, and nothing would derive a new
   hull's.
 - **Each lamp burns at the lamp halo's gain** (limit 5), as the bow's does: nothing
-  through SIG 15. The count says how a class was built, and the live SIG alone says how
+  through SIG 15. The count is the class's, and the live SIG alone says how
   bright. A Cruiser on Silent Running throws no beam, whatever its count. `SHARE` is
   a lamp's light of what the bow's is, 1 for both kinds: the issue's own words, read a
   lamp. The reading not taken holds a hull's whole light to one beam's, a share of one
@@ -831,8 +831,8 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   structure takes its one after the bows and before the masts
   ([A structure lights its approach](#a-structure-lights-its-approach)). Then the flood pairs, a pair whole
   or not at all, since a hull lit to one side alone would read as a turn. So six loud
-  hulls draw exactly what the accepted step drew, and a small fleet shows the target's
-  count. Two other readings were written. **Whole hulls first** is the issue's own
+  hulls draw exactly what the accepted step drew. Under #1845 a small fleet showed the
+  target's count; at one beam a hull none does. Two other readings were written. **Whole hulls first** is the issue's own
   words: six beams light as few as two hulls, and a loud hull third from the focus
   throws none. **A cap of 12** makes every lit fragment in a cone, and 36,000 motes a
   beam, pay for it. What the rounds cost: at the cap's edge two equal hulls differ by a
@@ -842,8 +842,9 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
   lamp lights and is shadowed as the bow's is. A hull never shadows its own lamps.
 - **No lamp is drawn for a beam, and no model changes.** A searchlight is a beam the
   world pass throws, from a lamp the model already draws. The lamps a model carries stay
-  the tactical pass's at the strength gate 3 sets, and no mark is touched (limit 6). A loud class now stands its ring over four
-  pools and cones, so gate 7's glance is asked again on the named GPU's frames.
+  the tactical pass's at the strength gate 3 sets, and no mark is touched (limit 6). Under #1845 a loud
+  class stood its ring over four pools and cones, and gate 7's glance was to be asked again.
+  At one beam a hull the ring stands over one, as it did when the accepted step was read.
 
 `packages/frontend/test/searchlights.test.ts` holds the count a class to
 [asset-prompts-3d.md](asset-prompts-3d.md)'s table, the bow beam's aim unmoved, where
@@ -982,10 +983,11 @@ the working apron, not a circle of light under the entire building.*
   would light the ground even when the structure's own lamps went quiet (limit 5).
   Full bow power would put a hull's headlight right beside the ground. No fixture,
   halo, collar or HUD ink is redrawn.
-- **Six beams between fleet and base.** Keep every hull's first claim as before: nearest
-  loud bows first, then one working fixture per eligible structure nearest the focus
-  (ties by id), then the hulls' mast lamps and whole flood pairs, which no hull throws
-  while it throws one beam. A yard gets no
+- **Six beams between fleet and base.** Keep every hull's first claim as before: the
+  nearest loud hulls' first beams, each its bow lamp's, or its mast lamp's where the model
+  draws no bow lamp. Then one working fixture per eligible structure nearest the focus
+  (ties by id). Then any second lamp, the masts' and whole flood pairs, which no hull
+  throws at a count of one. A yard gets no
   seventh beam. Serving all of a hull's lamps first would leave a nearby working dock
   dark behind two well-lit ships; reserving a slot for a dock would take away a bow.
   Pools, cones, snow and shadows use the existing beam and caster paths, not a second
