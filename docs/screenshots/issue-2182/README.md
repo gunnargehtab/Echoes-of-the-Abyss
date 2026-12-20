@@ -11,6 +11,8 @@ VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs --faction
   --out <dir> --steps docs/screenshots/issue-2182/match.mjs
 VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs --entry tutorial \
   --faction 0 --out <dir> --steps docs/screenshots/issue-2182/orders.mjs
+CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
+  --faction <0-3> --out <dir> --steps docs/screenshots/issue-2182/calls.mjs
 ```
 
 | Frame | What it shows |
@@ -18,6 +20,8 @@ VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs --entry t
 | `built-four.jpg` | `match.mjs`'s `selected` frame for each navy, half size: Consortium and Commune on top, Directorate and Knights below, a Bastion selected |
 | `strip-x2.png` | The Consortium strip at twice size: §3's value, tube and census in one row, clear of the rim band |
 | `orders-x2.png` | The tutorial's orders panel at twice size, 288 px: a status icon and word on their own line, the countdown beside the word |
+| `calls-four.jpg` | `calls.mjs`'s `silent` frame for each navy, half size, in the same order: an escort selected and running silent, so the scope's round glass, the depth readout's capsule and the five warned keys show |
+| `calls-foot.png` | The Consortium's foot of the screen, `calls.mjs`'s `silent` crop over its `placing` crop: `silent running` on PING, DIVE, ENGAGE and MINE, CHARGE greyed by its own rule, then a Foundry armed and the prompt in the hint's lit capsule |
 
 Still to build: the Consortium's and the Directorate's legends (§12.5, "Two legends"), and
 Saira at 12 px for labels, a key's words and prose
@@ -30,12 +34,15 @@ Where these frames stand apart from the target, and why:
   them yet. The one row costs room on a narrow window: on a 1,280 px strip the map name goes
   at 100%, the clock at 110%, and from 115% to 125% the draw bar prints through the contact
   count (§13).
-- **The depth readout and the hint line** stand bare. The frames' capsules are 44 px tall,
-  where §2 gives them 30 and 20, and the frames' hint is a passing prompt while the client's
-  line stands all match. Both are the owner's call on Look Calls.
+- **The scope** is a round glass round the whole map, where the frames draw a bearing scope
+  2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the
+  only view of the whole map. The map is about 29 % smaller than a square filling the disc.
+- **The hint's capsule** stands only while the hint carries a refusal or the placement
+  prompt, the owner's call; the rest of the time the hint is bare, since it stands all match.
 - **No key greys for silent running.** The server lays a mine or fires and ends the silence
-  rather than refusing, so a greyed key would refuse an order it serves. That too is the
-  owner's call; a mission's lock reads `withheld`.
+  rather than refusing, so the owner kept the keys live with `silent running` as a warning
+  line. A mission's lock reads `withheld`.
+- **The depth readout** keeps its 10 px type in a capsule the frames fill with 20 px.
 
 ## Related
 
