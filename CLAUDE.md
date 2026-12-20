@@ -77,14 +77,6 @@ after editing `packages/shared`, run it yourself before calling a workspace scri
 
 ## Architecture
 
-```text
-packages/shared    @echoes/shared — types, tuning constants, Echo Layer math.
-packages/backend   Colyseus server. Owns the simulation. Node + esbuild bundle.
-packages/frontend  React shell, three.js under PixiJS. A terminal, not a sim.
-tools/             Every harness and gate; tools/CLAUDE.md gives each its line.
-docs/              The design bible, and the source of every SPEC number.
-```
-
 `tools/`, `packages/backend/`, `packages/frontend/` and `docs/` each have a `CLAUDE.md` for what
 binds that directory only, loaded for a session working under it. What stays here binds two or more.
 
@@ -136,10 +128,8 @@ and why Colyseus *schema* state is a different channel.
 
 ## Style
 
-Prettier: 100 columns, single quotes, ES5 trailing commas, semicolons. It covers
-`packages/**`, `tools/**/*.{js,json}` and root JSON — deliberately **not** `docs/`, which
-is authored prose linted by markdownlint instead. Comments explain *why*, not *what*, and
-several encode hard-won gotchas: match that register; don't strip them when refactoring.
+`npm run format` applies `.prettierrc`, and `format:check` blocks. Comments explain *why*, not
+*what*, and several encode hard-won gotchas: match that register; don't strip them when refactoring.
 
 ## Design constraints worth knowing before you touch gameplay
 
