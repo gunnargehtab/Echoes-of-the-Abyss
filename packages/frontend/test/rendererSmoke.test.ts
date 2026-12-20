@@ -6642,7 +6642,7 @@ describe('the command card when it is offered more than it holds', () => {
       activeSonar: true,
       construction: true,
     } satisfies Record<MissionAbility, true>) as MissionAbility[];
-    type Cell = { label: string; enabled: boolean; refusal?: string };
+    type Cell = { label: string; enabled: boolean; refusal?: string; reason?: string };
     const model = (world: Booted): Cell[] =>
       (world.chart as unknown as { buildBarModel(): Cell[] }).buildBarModel();
 
@@ -6674,6 +6674,15 @@ describe('the command card when it is offered more than it holds', () => {
               cell.refusal,
               reason,
               `${cell.label} greys under ${ability} with no reason`
+            );
+            // §7's key line (#2182): the key says `withheld`, the word the
+            // panel's list uses, and the press says the lock's own words.
+            assert.equal(cell.reason, 'withheld', `${cell.label} greys under ${ability} unsaid`);
+          }
+          if (dead.length > 0) {
+            assert.ok(
+              textSaying(world.app.stage, 'withheld') !== null,
+              `no greyed key under ${ability} draws its line`
             );
           }
 

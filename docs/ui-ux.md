@@ -1267,9 +1267,14 @@ something new, and a log role would re-announce the whole panel every time a cou
   word, `OPEN 10:10`, until the row is met. A player told to hold and not told for how
   long cannot tell holding from waiting for something they missed (#1611). A row's status
   word stands on a line of its own over its reading, so the figure beside the word adds no
-  line, and §2's rule holds for it as for the underline. A row's status icon, 14 px in its
+  line, and §2's rule holds for it as for the underline. A counter's `n of m` stands on the
+  same line, between the word and the figure, where it took a column of its own at the
+  row's right until the panel narrowed to 288 px (#2182). A row's status icon, 14 px in its
   status ink, stands at the row's left, and its word, reading and gloss stand 22 px from the icon's left
-  edge, 8 px clear of its right: the only column the row keeps. Until December 2026 the word stood in a 3.2rem column
+  edge, 8 px clear of its right: the only column the row keeps. The icon is a dashed ring
+  while the row is in play, a ring round a dot once it is met or kept, and a crossed ring
+  once it has failed, is broken or is spent, so a row's state is a shape as well as a word
+  and an ink (§11). Until December 2026 the word stood in a 3.2rem column
   beside the reading with the figure under it, which the 288 px orders panel could not
   spare (#2182). It reads without "left" because the figure is seen counting down, and the
   screen reader is told the end. The countdown first took the counter's
@@ -1741,7 +1746,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | The shell — title, browse, setup, briefing, settings, credits | Implemented (§14) |
 | Mission runtime and the prologue | Implemented (#190) — one mission when it shipped, thirteen now; the campaign entry is a live door onto the board (#374) rather than the disabled placeholder it was |
 | The campaign board | Implemented (#374) — twenty-nine slots in three states, the prologue lane spanning four columns of seven, one tab stop with a roving `tabindex`, and every unbuilt slot `aria-disabled` and announced with its teaching target. The slot titles and teaching lines are transcribed from [campaign.md](campaign.md) §1 and §4–§7; which slots open is read off the shipped mission catalogue rather than written down, so a mission lights its own slot. `played` reads the progression record (#371, [campaign.md](campaign.md) §11) through a lookup the board is handed |
-| Objectives panel | Implemented (§10.5) as it stood before #2182; §2's 288 px width, the status word on its own line and §7's key line wait on the glass build (#2182) — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
+| Objectives panel | Implemented (§10.5) — 288 px wide since #2182, its content's width with the glass's band outside it as the logs' is, each row a status icon and its word on a line of their own, with the counter and the countdown beside the word, over the reading and its gloss — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
 | Settings persistence and per-bus volume | Implemented (§14) — `localStorage`, applied at match mount |
 | Match browser, private rooms, join by code | Implemented (#193) — a listing names the water and the seat count and nothing else; solo and missions are private |
 | Menu music | Implemented (#194) — the port's own bed on the `music` bus, a different piece from the score |
@@ -1761,7 +1766,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | The fleet block (§2) | Implemented — the console's fifth block. Two bands of 44 px chips over a census line: the hulls in hand when there are any and the control groups when there are not, so the block is never a grid of empty squares. Groups are chips rather than a list because four 44 px rows do not fit the block, and the floor is what matters — the chips are the pointer's route to a group, beside the digits §9 keeps fixed. The census counts own hulls and structures and nothing else |
 | The acoustic veil | Implemented (§4.5, #472) — a min-audible-SIG field over the player's own hulls and structures, shading the seabed, its props and its embers per vertex or instance on the mesh that was already there, so the effect spends no draw call and no triangle. World view only; the scope keeps §5's promise. A slider in Settings (§14) |
 | The scatter envelope on a contact reported from crystal (§4) | Not implemented — the rule it draws shipped server-side with #438 (two ears at 30° tell the truth); the wedge and its collapse are the client's half and are owed |
-| Priced buttons, and the reason a greyed one gives | Implemented (#351) — a button carries its whole price from the sum the server charges (`SUB 260+80c`), greys when any account falls short, and a press on it says which — *Abyssal Submersible: 80 crystal short* — on the hint bar, the way a locked key does (§7). Biomass is the third column ([economy.md](economy.md) §8), and it is spent like the other two now — seven hulls carry a `biomassCost` and `Match.produce` refuses a hull short in Biomass alone exactly as it refuses one short in Nodules |
+| Priced buttons, and the reason a greyed one gives | Implemented (#351) — a button carries its whole price from the sum the server charges (`SUB 260+80c`), greys when any account falls short, and a press on it says which — *Abyssal Submersible: 80 crystal short* — on the hint bar, the way a locked key does (§7). A key a mission's rule greys also says `withheld` on its own line, in its label's ink, in place of a price or a charge's depth (#2182); no key greys for the player's own silent running yet, so `silent running` has no key to stand on. Biomass is the third column ([economy.md](economy.md) §8), and it is spent like the other two now — seven hulls carry a `biomassCost` and `Match.produce` refuses a hull short in Biomass alone exactly as it refuses one short in Nodules |
 
 ---
 

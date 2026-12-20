@@ -1892,8 +1892,11 @@
   transform-origin: top left;
   /* Divided by `--panel-type` as well as by the scale, so the panel keeps its
      width in panel units as it magnifies instead of narrowing to a column that
-     wraps every row twice. At 100% both are 1 and this is the old rule. */
-  width: min(340px, calc(32vw / var(--ui-scale, 1) / var(--panel-type, 1)));
+     wraps every row twice. At 100% both are 1 and this is the old rule. 288
+     rather than the logs' 340, because this is the tall panel: at 340 its foot
+     reached into the centre of the water, and at 288 its edge stops at x 384
+     of 1,920 (§2, #2182). */
+  width: min(288px, calc(32vw / var(--ui-scale, 1) / var(--panel-type, 1)));
   /* One cap: the room that actually exists between the top strip and what
      stands over the console — 60 panel units of strip above, and below the
      console's 246, the ribbon's depth readout 30 above it (taller than the
@@ -1962,9 +1965,16 @@
   opacity: 0.6;
 }
 
+/* The row (§10.5, #2182): the status icon, 14 px, at the left; the status word
+   on a line of its own with the counter and the countdown beside it; the
+   reading under it and the gloss under that, both from the word's left edge,
+   22 px from the icon's. The reading has the panel's whole width but the
+   icon's, which a 288 px panel cannot spare a word column from. Items that
+   span the `minmax(0, 1fr)` track are left out of the `auto` tracks' sizing,
+   so a long reading widens neither the word's track nor the counter's. */
 .objectives-row {
   display: grid;
-  grid-template-columns: calc(3.2rem * var(--panel-type, 1)) minmax(0, 1fr) auto;
+  grid-template-columns: 14px auto auto minmax(0, 1fr);
   /* Between columns only. A gloss is the row's second grid row, and a row gap
      put 8 px between a reading and its own gloss, on top of the gloss's 2 px
      margin: 32 px of Sorrowgate's panel at 13:40 spent on nothing (#1593). */
@@ -2044,7 +2054,7 @@
    **Scoped to the two cells a mission authors into, not to `> *`**, and that
    is the correction rather than the tidiness. On `> *` this also reached
    `.objectives-status`, whose `font-size` is a flat `0.58rem` while its track
-   is `calc(3.2rem * var(--panel-type, 1))` and *shrinks* above 100% — so from
+   was then `calc(3.2rem * var(--panel-type, 1))` and *shrank* above 100% — so from
    about 119% the word stopped fitting, and where it used to overflow its track
    intact it broke instead: `PENDIN` / `G` at 120%, `FAILE` / `D` at 165%, on
    shipping content with no token in it, across a range §11 makes a correctness
@@ -2062,11 +2072,13 @@
    `break-word` rather than `anywhere`. Measured here they are
    indistinguishable — identical line counts, row heights and scroll at 75%,
    100% and 200% — and the reason is narrower than "no track is content-sized",
-   which would be false: the third track *is* `auto`, whose automatic minimum
-   is min-content. It is that the two cells this rule reaches both sit in the
-   `minmax(0, …)` track, whose minimum is a length rather than its contents, so
-   the min-content contribution the two values differ in cannot reach a track
-   from here. So the narrower declaration, on the rule that nothing yet needs
+   which would be false: the word's and the counter's tracks *are* `auto`,
+   whose automatic minimum is min-content. It is that the two cells this rule
+   reaches both span the `minmax(0, …)` track, and an item spanning a flexible
+   track is left out of the other tracks' sizing, so the min-content
+   contribution the two values differ in cannot reach a track from here. Since
+   #2182 the word has an `auto` track on a line of its own and keeps its
+   `nowrap`, so it no longer overflows into the sentence at any scale. So the narrower declaration, on the rule that nothing yet needs
    the wider one. `.contact-log-row`'s comment
    records `anywhere` giving a bearing as a vertical stack of digits in a
    fifteen-pixel column; that is why the wider one is not reached for, not a
@@ -2109,24 +2121,32 @@ button.objectives-row .objectives-text {
 /* Status is carried by a word, a weight and a colour at once — never by hue
    alone (§11) — because the whole scale has to survive a colour-vision
    difference and a screen reader both. */
+.objectives-icon {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+
 .objectives-status {
   /* Placed rather than left to auto-flow, `.objectives-text`'s reason below:
-     a placed item is laid first, so once the countdown is placed in this cell
-     an auto-flowed status word found it taken and fell into the counter's
-     track at the row's right, which an endure row leaves empty, narrowing the
-     reading by a line (#1622). */
-  grid-column: 1;
+     a placed item is laid first, so an auto-flowed word can find its cell
+     taken and fall into another track, which narrowed Convocation's reading
+     by a line (#1622). */
+  grid-column: 2;
   grid-row: 1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-size: 0.58rem;
+  white-space: nowrap;
 }
 
-.objectives-row.pending .objectives-status {
+.objectives-row.pending .objectives-status,
+.objectives-row.pending .objectives-icon {
   color: var(--text-dim);
 }
 
-.objectives-row.met .objectives-status {
+.objectives-row.met .objectives-status,
+.objectives-row.met .objectives-icon {
   color: var(--neon-teal);
   font-weight: 700;
 }
@@ -2135,14 +2155,16 @@ button.objectives-row .objectives-text {
   color: var(--text-dim);
 }
 
-.objectives-row.failed .objectives-status {
+.objectives-row.failed .objectives-status,
+.objectives-row.failed .objectives-icon {
   color: var(--neon-red);
   font-weight: 700;
 }
 
 /* A rule that holds right now (#1883): the tick of a met task, without the
    dimming, because the rule is still in force and can still be broken. */
-.objectives-row.kept .objectives-status {
+.objectives-row.kept .objectives-status,
+.objectives-row.kept .objectives-icon {
   color: var(--neon-teal);
   font-weight: 700;
 }
@@ -2150,17 +2172,20 @@ button.objectives-row .objectives-text {
 /* A budget the player is spending: a figure to watch, not a box to fill. Spent,
    it warns in amber — the mission goes on, but what the budget protected is
    gone (#1883). */
-.objectives-row.budget .objectives-status {
+.objectives-row.budget .objectives-status,
+.objectives-row.budget .objectives-icon {
   color: var(--text-cyan);
 }
 
 /* A record the document grades in neither direction (#1883): named in the
    status column's own dim ink, never teal and never amber. */
-.objectives-row.record .objectives-status {
+.objectives-row.record .objectives-status,
+.objectives-row.record .objectives-icon {
   color: var(--text-dim);
 }
 
-.objectives-row.spent .objectives-status {
+.objectives-row.spent .objectives-status,
+.objectives-row.spent .objectives-icon {
   color: var(--neon-amber);
   font-weight: 700;
 }
@@ -2180,53 +2205,34 @@ button.objectives-row .objectives-text {
   color: var(--neon-magenta);
 }
 
-/* The reading and its gloss share the middle column, one above the other —
-   §10.5's gloss rule. Placed explicitly rather than left to auto-flow, because
-   the row is a three-column grid and a fourth child would otherwise take the
-   progress counter's slot and push the counter onto a second line.
+/* The reading and its gloss stand under the status word's line, one above the
+   other, from the word's left edge to the row's right — §10.5's gloss rule.
+   Placed explicitly rather than left to auto-flow, because an auto-flowed one
+   would take the first free cell on the word's line.
 
    Secondary in the visual hierarchy, as §10.5 asks: smaller and dimmer than
    the sentence it explains, so the authored line still reads first. In `rem`
    like everything else here, so §11's 75–200% scale carries it. */
 .objectives-text {
-  grid-column: 2;
-  grid-row: 1;
+  grid-column: 2 / -1;
+  grid-row: 2;
 }
 
 .objectives-gloss {
-  grid-column: 2;
-  grid-row: 2;
+  grid-column: 2 / -1;
+  grid-row: 3;
   margin-top: 2px;
   font-size: calc(0.6rem * var(--panel-type, 1));
   line-height: 1.45;
   color: var(--text-dim);
 }
 
+/* Beside the status word, on its line and at its size, where it stood at the
+   row's right beside the reading until #2182: there it took a column the
+   288 px panel cannot spare. */
 .objectives-progress {
   grid-column: 3;
   grid-row: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-cyan);
-  opacity: 0.85;
-  white-space: nowrap;
-}
-
-/* A hold's countdown, in the status column (ui-ux.md §10.5, #1622). Its own
-   grid item rather than a line inside the status word's cell, because a cell
-   two lines tall would push a one-line reading's gloss down a line — the cost
-   this placement exists to avoid. Without a gloss it shares the reading's row
-   and sits at its foot, its top margin one status line tall: a reading of two
-   lines or more already holds both, and a one-line reading — as Tend's hold
-   may be at 200% scale, where the panel fits a third more to the line — grows
-   the row rather than printing the figure over the word. With a gloss it takes the
-   gloss's row, which a gloss-less row lacks and would gain a gap and a line
-   for. Sized as the status word is, so a figure narrower than `FAILED` fits
-   wherever that word does. */
-.objectives-clock {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: end;
-  margin-top: calc(0.58rem * 1.5);
   font-size: 0.58rem;
   font-variant-numeric: tabular-nums;
   color: var(--text-cyan);
@@ -2234,10 +2240,18 @@ button.objectives-row .objectives-text {
   white-space: nowrap;
 }
 
-.objectives-clock.glossed {
-  grid-row: 2;
-  align-self: start;
-  margin-top: 0;
+/* A hold's countdown, on the status word's line after the counter (ui-ux.md
+   §10.5, #1622, #2182), so it adds no line: under the word it cost one where
+   the reading was a line long, and in the counter's slot it narrowed the
+   reading and overflowed Sorrowgate's panel by 10 px. Sized as the word is. */
+.objectives-clock {
+  grid-column: 4;
+  grid-row: 1;
+  font-size: 0.58rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-cyan);
+  opacity: 0.85;
+  white-space: nowrap;
 }
 
 /* A hold's end, said once to a screen reader in place of the countdown beside

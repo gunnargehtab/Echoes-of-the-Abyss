@@ -1114,6 +1114,13 @@ interface BarButton {
   price?: string;
   /** Wear the player's doctrine mark beside `price` (§12.5) — the Knights' shot. */
   priceMark?: boolean;
+  /**
+   * The greyed key's own line, said in place of `price` while the key is
+   * disabled: `withheld` where a mission's rule holds it (docs/ui-ux.md §7,
+   * #2182). The press still puts the lock's whole authored reason in the hint
+   * bar, through `refusal`; the grey already says disabled.
+   */
+  reason?: string;
   /** A tab on the console's top row, which a dress draws apart from a command cell. */
   tab?: boolean;
 }
@@ -4407,6 +4414,9 @@ export class EchoRenderer {
       // the reason on each, not a row of cells a press cannot explain (#1732).
       const unselected = (label: string): string | undefined =>
         units.length === 0 ? `${label}: no hull selected` : undefined;
+      // §7's word on a key a mission's rule greys, the word §10.5's list uses.
+      const withheld = (ability: MissionAbility): string | undefined =>
+        this.missionLock(ability) === null ? undefined : 'withheld';
       buttons.push({
         label: 'SILENT',
         enabled: units.length > 0,
@@ -4435,6 +4445,7 @@ export class EchoRenderer {
         // The `P` key refuses with the mission's words; the button greyed
         // with none, so a press said nothing (#1721).
         refusal: this.missionLock('activeSonar') ?? unselected('PING'),
+        reason: withheld('activeSonar'),
       });
       const heldAll = this.heldSelection(units);
       for (const direction of [-1, 1] as const) {
@@ -4488,6 +4499,7 @@ export class EchoRenderer {
         armed: this.pendingAttackMove,
         // Greyed too for a selection with no hull that fights (`fights`): only
         // Harvester hulls, or none at all.
+        reason: withheld('weapons'),
         refusal:
           heldAll ??
           this.missionLock('weapons') ??
@@ -4538,6 +4550,7 @@ export class EchoRenderer {
           // The label counts the recharge down; a press while it does says so
           // rather than nothing (#1732).
           refusal: this.missionLock('noisemakers') ?? decoy.refusal ?? undefined,
+          reason: withheld('noisemakers'),
           yieldRank: YIELD.SITUATIONAL,
         });
         // The screen, for the one hull that carries a magazine of decoys
@@ -4555,6 +4568,7 @@ export class EchoRenderer {
             // The label shows the magazine and never the spacing, so a press
             // between decoys has to say what the grey is waiting on (#1732).
             refusal: this.missionLock('noisemakers') ?? screen.refusal ?? undefined,
+            reason: withheld('noisemakers'),
             // Button only, no key — so it outlasts every entry that has one.
             yieldRank: YIELD.ONLY_ROUTE,
           });
@@ -4565,6 +4579,7 @@ export class EchoRenderer {
           active: false,
           action: () => this.commandLayMine(),
           refusal: this.missionLock('mines') ?? undefined,
+          reason: withheld('mines'),
           yieldRank: YIELD.SITUATIONAL,
         });
         // Where the charge is set, read before the press: the band it must
@@ -4585,6 +4600,7 @@ export class EchoRenderer {
           action: () => this.commandDepthCharge(),
           refusal:
             this.missionLock('depthCharges') ?? this.chargeRefusal(units, aimed) ?? undefined,
+          reason: withheld('depthCharges'),
           yieldRank: YIELD.SITUATIONAL,
         });
       }
@@ -5199,16 +5215,24 @@ export class EchoRenderer {
       text.visible = true;
       text.text = button.label;
       text.style.fill = this.kit.keyInk(state);
+      // A greyed key says why on its own line (§7), in the label's ink: a
+      // reason is read, where a price on a greyed key is only the price.
+      const reason = button.enabled ? undefined : button.reason;
+      const line = reason ?? button.price;
       // A priced cell shares its height between the label and the price.
-      const lift = button.price === undefined ? 0 : 8;
+      const lift = line === undefined ? 0 : 8;
       text.position.set(button.x + button.w / 2, button.y + button.h / 2 - lift);
       const price = this.barPriceText(i);
-      price.visible = button.price !== undefined;
-      if (button.price !== undefined) {
-        price.text = button.price;
-        price.alpha = alpha;
+      price.visible = line !== undefined;
+      if (line !== undefined) {
+        price.text = line;
+        price.alpha = reason === undefined ? alpha : 1;
+        const fill = reason === undefined ? CHROME.textDim : this.kit.keyInk(state);
+        if (price.style.fill !== fill) price.style.fill = fill;
         price.position.set(button.x + button.w / 2, button.y + button.h / 2 + lift);
-        if (button.priceMark === true) this.drawDoctrineMark(g, price, button.price);
+        if (reason === undefined && button.priceMark === true) {
+          this.drawDoctrineMark(g, price, line);
+        }
       }
     });
     for (let i = this.barButtons.length; i < this.barTexts.length; i++) {
