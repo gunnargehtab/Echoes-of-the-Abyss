@@ -1,0 +1,13 @@
+diff --git a/packages/backend/src/rooms/MatchRoom.ts b/packages/backend/src/rooms/MatchRoom.ts
+index 28c1b112..cd75264a 100644
+--- a/packages/backend/src/rooms/MatchRoom.ts
++++ b/packages/backend/src/rooms/MatchRoom.ts
+@@ -789,7 +789,7 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
+       // A mission pins the navy and seats no commanders, so there is nothing
+       // to negotiate and no readiness question worth asking. The faction cards
+       // never appear; this room goes straight from joined to playing.
+-      player.faction = this.mission?.playerFaction ?? Faction.Pelagia;
++      player.faction = this.mission?.playerFaction ?? Faction.Hadron;
+       player.ready = true;
+     }
+ 

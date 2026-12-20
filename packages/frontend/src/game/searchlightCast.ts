@@ -23,13 +23,15 @@
  *   its distance, and each instance's cladding carries its own
  *   (`CASTER_ATTRIBUTE`), so a point whose own model is the nearest is lit
  *   and no face needs a bias against its own skin.
- * - **No hull is shadowed by its own lamp.** A beam starts at a lamp its
- *   hull's model draws (#2177; hullLampSeats.ts), so plate of that hull
- *   stands in its cone. A tile holds no part of the hull that throws its
- *   beam: the pass is told the thrower's id (`CAST_THROWER`) and drops its
- *   fragments, and the view leaves the thrower out where it can.
+ * - **A hull shadows its own beams.** A beam starts at a lamp its hull's
+ *   model draws (#2177; hullLampSeats.ts), so plate of that hull stands in
+ *   its cone, and casts as any other (docs/art-direction.md, "A hull stands
+ *   in its own beam"; #2185). The pass is told the thrower's id and how near
+ *   the lamp its plate is the lamp's own housing (`CAST_THROWER`,
+ *   `CAST_FITTING`), and drops that plate alone, which would shut the cone.
+ *   Its cladding reads its own beam's tile by distance (hullLight.ts).
  * - **A lamp draws what stands in its cone.** Before each pass the view
- *   keeps the own model kinds in the cone, a hull thrower aside (`RosterBatches.casting`),
+ *   keeps the own model kinds in the cone (`RosterBatches.casting`),
  *   and only the individual props in reach (`StandCasters.aim`, `castSees`).
  *   A yard's own machinery can stand in its work light, so it casts too. A
  *   pass costs the triangles of what can shadow something, and the study's
@@ -155,26 +157,31 @@ void main() {
 
 /**
  * The caster id of the hull whose beam the pass is drawing, or `NO_CASTER`
- * for a yard's. One uniform for every caster's program: a kind is drawn
- * whole, so a sister ship in a hull's cone draws that hull with it, and a
- * hull must not shadow a beam that starts on its own plate.
+ * for a yard's. One uniform for every caster's program.
  */
 export const CAST_THROWER = { value: NO_CASTER };
 
 /**
+ * How near the lamp the thrower's plate is the lamp's housing, in the scene's
+ * drawn metres: `LAMPS.FITTING_M` at the scale the hull is drawn.
+ */
+export const CAST_FITTING = { value: 0 };
+
+/**
  * r: how far from the lamp, which is the camera, of the beam's reach. g: whose
- * it is. The thrower's own fragments are dropped. A stand's id is negative and
- * a yard throws as no caster, so neither is ever dropped.
+ * it is. The thrower's own housing round the lamp is dropped. A stand's id is
+ * negative and a yard throws as no caster, so neither is ever dropped.
  */
 export const CASTER_FRAGMENT = `
 uniform float uCastThrower;
+uniform float uCastFitting;
 varying vec3 vCastAt;
 varying float vCastId;
 void main() {
   float id = floor( vCastId + 0.5 );
-  if ( uCastThrower > 0.5 && abs( id - uCastThrower ) < 0.5 ) discard;
-  gl_FragColor = vec4(
-    distance( vCastAt, cameraPosition ) / ${glsl(SPEC.REACH_M)}, id, 0.0, 1.0 );
+  float off = distance( vCastAt, cameraPosition );
+  if ( uCastThrower > 0.5 && abs( id - uCastThrower ) < 0.5 && off < uCastFitting ) discard;
+  gl_FragColor = vec4( off / ${glsl(SPEC.REACH_M)}, id, 0.0, 1.0 );
 }`;
 
 /**
@@ -186,7 +193,7 @@ export class SearchlightCast {
   private readonly camera = castCamera();
   private readonly material = new ShaderMaterial({
     name: 'searchlight-cast',
-    uniforms: { uCastThrower: CAST_THROWER },
+    uniforms: { uCastThrower: CAST_THROWER, uCastFitting: CAST_FITTING },
     vertexShader: CASTER_VERTEX,
     fragmentShader: CASTER_FRAGMENT,
     // The nearest face, whichever way it looks: an id tells a model's own.
@@ -246,6 +253,7 @@ export class SearchlightCast {
       for (let i = 0; i < count; i++) {
         aimCast(this.camera, lights[i]!);
         CAST_THROWER.value = lights[i]!.caster;
+        CAST_FITTING.value = lights[i]!.fittingM;
         each?.(lights[i]!);
         const { x, y } = castTile(i);
         target.viewport.set(x, y, CAST.SIZE, CAST.SIZE);
@@ -260,6 +268,7 @@ export class SearchlightCast {
       }
     } finally {
       CAST_THROWER.value = NO_CASTER;
+      CAST_FITTING.value = 0;
       scene.overrideMaterial = before.override;
       scene.background = before.background;
       renderer.setRenderTarget(before.target);

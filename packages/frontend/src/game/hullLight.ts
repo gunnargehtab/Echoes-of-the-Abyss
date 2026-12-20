@@ -20,17 +20,17 @@
  * Both are added to the rig's indirect light, where three sums an ambient,
  * and again as what a face mirrors, so a metalled plate answers them too.
  *
- * - **Another own hull's searchlight** (searchlights.ts), where a beam
+ * - **An own hull's searchlight** (searchlights.ts), where a beam
  *   crosses the hull: a light with a direction, so it goes through three's
  *   own direct term and a face takes it by where the beam comes from, glint
  *   and all. The ground's shadow falls on it, and so does that of every
  *   other own model the beam's lamp sees (#1928; docs/art-direction.md, "A
- *   hull's shadow on a hull"). Its own never does: each instance carries its
- *   id among the casters (`CASTER_ATTRIBUTE`, written by rosterBatches.ts),
- *   and a point whose own model is the nearest the lamp is lit. A hull takes
- *   no beam of its own by the same id: a beam starts at a lamp on its hull
- *   (#2177; "A beam starts at a drawn lamp"), and plate lit from a metre
- *   off would read as a louder hull (gate 3).
+ *   hull's shadow on a hull"). In another hull's beam its own never does:
+ *   each instance carries its id among the casters (`CASTER_ATTRIBUTE`,
+ *   written by rosterBatches.ts), and a point whose own model is the nearest
+ *   the lamp is lit. In a beam of its own it does: a beam starts at a lamp on
+ *   its hull (#2177), which lights the plate ahead of it and no plate behind
+ *   that (#2185; "A hull stands in its own beam").
  * - **A drifting lantern's glow** (lanternSpill.ts; #1861), where the hull
  *   passes within its true-metre reach: wrapped past the terminator through
  *   the surface's own response, with the water's own scatter at the skin, at
@@ -159,18 +159,15 @@ const FRAGMENT_LIGHT = `
   float hullFirst = echoesSearchFirst( gl_FragCoord.xy );
   for ( int i = 0; i < ECHOES_SEARCHLIGHTS; i ++ ) {
     if ( i >= uSearchCount ) break;
-    // No hull is lit by a lamp of its own (gate 3). A lamp stands on its
-    // hull (#2177), so the plate beside it is in its cone, a few metres
-    // from a light that pools at 130: the beam names its thrower, and the
-    // thrower's cladding passes over it. A yard's beam names none.
-    float hullThrower = uSearchAt[ i ].w;
-    if ( hullThrower > 0.5 && abs( hullThrower - vHullSelf ) < 0.5 ) continue;
     vec3 toLamp;
     vec3 beam = echoesSearchBeam( i, vHullWorld, toLamp );
     if ( beam.r + beam.g + beam.b <= 0.0 ) continue;
-    // What another own model casts on this one, and never this one's own.
+    // What another own model casts on this one, and never this one's own,
+    // but in the beam this one throws (#2185): there it asks as a point on no
+    // model, by distance alone, so its plate shadows the plate behind.
     // (\`cast\` is a word GLSL keeps for itself.)
-    float castOpen = echoesSearchCast( i, vHullWorld, vHullSelf );
+    float hullAsks = abs( uSearchAt[ i ].w - vHullSelf ) < 0.5 ? ${glsl(NO_CASTER)} : vHullSelf;
+    float castOpen = echoesSearchCast( i, vHullWorld, hullAsks );
     IncidentLight searchLight;
     searchLight.color = beam * ( ${glsl(BEAM)} * castOpen * echoesSearchGround( vHullWorld, uSearchAt[ i ].xyz, hullFirst ) );
     searchLight.direction = normalize( ( viewMatrix * vec4( toLamp, 0.0 ) ).xyz );
@@ -223,7 +220,7 @@ export function patchHullLight(shader: { vertexShader: string; fragmentShader: s
   );
 }
 
-const HULL_LIGHT_KEY = ':hull-light-5';
+const HULL_LIGHT_KEY = ':hull-light-6';
 
 /**
  * Light one cladding material by the world. A lamp is left as it is. Chained

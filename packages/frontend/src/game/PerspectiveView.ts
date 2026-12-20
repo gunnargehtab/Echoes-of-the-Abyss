@@ -5518,6 +5518,8 @@ export class PerspectiveView {
         lamps: hullLamps(unit.kind),
         seats,
         caster: model.caster,
+        // The housing is drawn at the model's scale, so it is measured there.
+        fittingM: (HIGH_GRAPHICS.LAMPS.FITTING_M * model.root.scale.x) / model.baseScale,
       });
     }
     for (const structure of this.structures) {
@@ -5556,18 +5558,14 @@ export class PerspectiveView {
   /**
    * Leave on the casters' layer what one beam's lamp can see: every own
    * model with a part in its cone, by a sphere about the model as it is
-   * drawn, and never for the sake of the hull that throws the beam, which
-   * its tile holds no part of (searchlightCast.ts `CAST_THROWER`). A lamp's
-   * pass then costs the triangles of what can shadow something, and nothing
-   * of the rest of the fleet.
+   * drawn. The hull that throws the beam is one, since its lamp stands on it
+   * (#2185), and so is a yard whose gantry or dock lip stands before its
+   * lamp. A pass then costs the triangles of what can shadow something, and
+   * nothing of the rest of the fleet.
    */
   private castersFor(light: Searchlight): void {
     this.environment.casters.aim(light);
-    // A dock lights outward from its fitting, not from beyond the hull's box.
-    // Its own gantry or dock lip may genuinely stand between lamp and ground.
-    const thrower = light.lamp === 'work' ? null : this.unitHandles.get(light.hull)?.model;
     this.models.casting((instance) => {
-      if (instance === thrower) return false;
       // A model is centred on its box, a structure too, and its template
       // holds the sphere about its root that box fits in (`Template.boundM`).
       const scale = instance.root.scale.x / instance.baseScale;

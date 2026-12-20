@@ -75,6 +75,7 @@ interface Drawn {
   sig: number;
   lamps: number;
   caster: number;
+  fittingM: number;
   draws: readonly HullLamp[];
 }
 
@@ -92,6 +93,7 @@ const hull = (over: Partial<Drawn> = {}): SearchlightHull => {
     // One beam, the bow's, as every class throws.
     lamps: 1,
     caster: 0,
+    fittingM: LAMPS.FITTING_M,
     draws: ['bow', 'mast', 'port', 'starboard'],
     ...over,
   };
@@ -118,6 +120,7 @@ const hull = (over: Partial<Drawn> = {}): SearchlightHull => {
     sig: drawn.sig,
     lamps: drawn.lamps,
     caster: drawn.caster,
+    fittingM: drawn.fittingM,
     seats: Object.fromEntries(drawn.draws.map((lamp) => [lamp, lamps[lamp]])),
   };
 };
@@ -600,6 +603,19 @@ describe('how many beams a class throws, and where each lamp looks (#1845, #2186
     assert.ok(Math.abs(Math.asin(mast!.dy) - (LAMPS.MAST.RISE_DEG * Math.PI) / 180) < 1e-9);
   });
 
+  it('looks at the floor ahead from a mast lamp that stands in for the bow’s', () => {
+    // The owner's call of 20 December 2026: only a hull that draws no bow
+    // lamp throws from its mast, and that beam looks as a bow beam does.
+    for (const y of [-120, -66, 40]) {
+      const [mast] = beamsOf([hull({ y, draws: ['mast'], caster: 5 })]);
+      assert.equal(mast!.lamp, 'mast');
+      const seat = hull({ y }).seats.mast!;
+      const [bow] = beamsOf([{ ...hull({ y, caster: 5 }), seats: { bow: seat } }]);
+      assert.deepEqual({ ...mast, lamp: 'bow' }, bow);
+      assert.ok(mast!.dy < 0, 'under the level at every height');
+    }
+  });
+
   it('throws no beam its model draws no lamp for (#2177)', () => {
     // A class's count is the most it throws. A beam starts at a lamp the
     // model draws, and none is hung in open water where a model draws none.
@@ -633,13 +649,19 @@ describe('how many beams a class throws, and where each lamp looks (#1845, #2186
     );
   });
 
-  it('lights no hull by a lamp of its own, by the id its beams carry', () => {
-    // Gate 3: a hull's cladding brighter by its own lamps would read as a
-    // louder hull. Through #1845 a lamp hung where its hull stood outside its
-    // cone. A lamp now stands on its hull (#2177), and the plate beside it is
-    // metres from a light that pools at 130. So every beam names its
-    // thrower among the casters, and that hull's cladding passes over it.
-    const lights = beamsOf([hull({ lamps: 4, caster: 37 }), hull({ id: 2, x: 1300, caster: 4 })]);
+  it('lights and shadows a hull by a lamp of its own, by the id its beams carry (#2185)', () => {
+    // The owner's call of 18 December 2026. A lamp stands on its hull
+    // (#2177), so the plate ahead of it takes the beam, and no plate behind
+    // that. Every beam names its thrower among the casters, and how near the
+    // lamp that hull's plate is the lamp's housing.
+    const lights = beamsOf([
+      hull({ lamps: 4, caster: 37, fittingM: 3 }),
+      hull({ id: 2, x: 1300, caster: 4 }),
+    ]);
+    assert.deepEqual(
+      lights.map((light) => light.fittingM),
+      [3, LAMPS.FITTING_M, 3, 3, 3]
+    );
     assert.deepEqual(
       lights.map((light) => `${light.hull}:${light.caster}`),
       ['1:37', '2:4', '1:37', '1:37', '1:37']
@@ -653,22 +675,26 @@ describe('how many beams a class throws, and where each lamp looks (#1845, #2186
     setSearchlights([], null);
     ground.dispose();
     // A yard's own machinery stands in its work light and takes it (#1929):
-    // its beam names no caster, and an id of none skips nothing.
+    // its beam names no caster and has no housing.
     const yard = { id: 8, sig: 35, x: 90, z: 80, at: { x: 90, y: -102, z: 120 } };
-    assert.equal(searchlightsOf([], GLOW, yard, FLOOR, [yard]).lights[0]!.caster, 0);
-    // The cladding's program asks before it reads the beam at all.
+    const [work] = searchlightsOf([], GLOW, yard, FLOOR, [yard]).lights;
+    assert.deepEqual([work!.caster, work!.fittingM], [0, 0]);
+    // The cladding's program passes over no beam, and asks its own beam's
+    // tile as a point on no model, so its nearer plate shadows it.
     const shader = {
       vertexShader: HULL_LIGHT_ANCHORS.vertex.join('\n'),
       fragmentShader: HULL_LIGHT_ANCHORS.fragment.join('\n'),
     };
     patchHullLight(shader);
     const loop = shader.fragmentShader.slice(shader.fragmentShader.indexOf('float hullFirst'));
-    const skip = loop.indexOf(
-      'if ( hullThrower > 0.5 && abs( hullThrower - vHullSelf ) < 0.5 ) continue;'
+    assert.ok(
+      loop.includes(
+        'float hullAsks = abs( uSearchAt[ i ].w - vHullSelf ) < 0.5 ? 0.000000 : vHullSelf;'
+      )
     );
-    assert.ok(skip >= 0, 'the cladding takes its own beams');
-    assert.ok(loop.includes('float hullThrower = uSearchAt[ i ].w;'));
-    assert.ok(skip < loop.indexOf('echoesSearchBeam( i, vHullWorld'));
+    assert.ok(loop.includes('echoesSearchCast( i, vHullWorld, hullAsks )'));
+    const before = loop.slice(0, loop.indexOf('echoesSearchBeam( i, vHullWorld'));
+    assert.equal(before.match(/continue/g), null, 'the cladding skips a beam unread');
   });
 
   it('throws a flood to port and to starboard, at the ground beside the hull', () => {

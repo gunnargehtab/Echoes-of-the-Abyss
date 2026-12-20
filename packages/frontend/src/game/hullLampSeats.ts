@@ -18,7 +18,7 @@
  * its model draws. A beam the list leaves out is one
  * the model draws no lamp for, and the hull throws none of that kind. A hull
  * throws one beam for now, from its bow lamp, so every mast lamp here but the
- * Knights' Harvester's, and every flood, is listed and not thrown (#2186;
+ * Knights' Harvester's, which looks at the floor ahead as a bow lamp does, and every flood, is listed and not thrown (#2186;
  * searchlights.ts). The
  * measure finds where on that part the beam leaves it, once a High template.
  */
@@ -195,9 +195,10 @@ export type HullLampSeats = Readonly<Partial<Record<HullLamp, Vector3>>>;
 /**
  * The way each beam leaves its lamp, in the kit's frame: bow on +x, up +y,
  * starboard +z. The bow lamp's face ahead and a flood's face outboard are
- * where each looks. The mast lamp's is its top: it looks ahead and up, a
- * player looks down on it, and the top of a lamp is the face the light audit
- * holds open (tools/hull-models/kit.mjs `lightAudit`).
+ * where each looks. The mast lamp's is its top: a second beam would look ahead
+ * and up from it, a player looks down on it, and the top of a lamp is the face
+ * the light audit holds open (tools/hull-models/kit.mjs `lightAudit`). One
+ * that stands in for a bow lamp looks at the floor from there (searchlights.ts).
  */
 const FACES: Readonly<Record<HullLamp, Vector3>> = {
   bow: new Vector3(1, 0, 0),

@@ -464,8 +464,8 @@ export const HIGH_GRAPHICS = {
    * line, in open water, and the owner retired both on 17 December 2026
    * (#2177). `LAMP_CLEAR_M` is the least a beam starts over the
    * ground, since a hull is drawn larger than life at the far dollies. `HULL`
-   * is how much of a beam another own hull's cladding takes of what ground
-   * would. `VOLUME` is the share of a beam's
+   * is how much of a beam an own hull's cladding takes of what ground would,
+   * the thrower's included (#2185). `VOLUME` is the share of a beam's
    * light a metre of water scatters to the eye, and `VOLUME_STEPS` the steps
    * a sight line takes through the cone. `SHADOW`: `STEPS` and `VOLUME_STEPS`
    * are the reads of the ground's heights between a point and the lamp, on a
@@ -522,8 +522,9 @@ export const HIGH_GRAPHICS = {
    * the owner's call of 18 December 2026, for now (#2186): the bands stay so
    * one can take its lamps back. They were 1, 2 and 4, the second the mast
    * lamp's and the third and fourth a flood's to port and to starboard. A
-   * hull whose model draws no bow lamp throws its mast beam instead, so
-   * `MAST` is still read, and `FLOOD` is still a yard's throw.
+   * hull whose model draws no bow lamp throws its one beam from its mast
+   * lamp, at the floor ahead as a bow beam looks (the owner, 20 December
+   * 2026), so `MAST` waits for a second beam. `FLOOD` is still a yard's throw.
    *
    * Each beam starts at a lamp the hull's model draws, named a class and a
    * navy in docs/asset-prompts-3d.md, "The lamp each beam starts at"
@@ -537,11 +538,14 @@ export const HIGH_GRAPHICS = {
    * plan: 10 degrees climbs from a hull at 300 m to the manta's 165 m in
    * 170 m of plan. `FLOOD`: the beam looks abeam at the ground `THROW_M`
    * out, between the two angles under the level `DEPRESSION_DEG` holds it
-   * to. A lamp stands on its hull, so the hull's cladding passes over its
-   * own beams by its id (hullLight.ts), and no hull is lit by a lamp of its
-   * own (gate 3). `SHARE` is a lamp's light of
+   * to. `SHARE` is a lamp's light of
    * what the bow's is at the same live SIG: 1 is the lamp halo's gain, whole
    * (docs/art-direction.md, limit 5).
+   *
+   * `FITTING_M`: a lamp stands on its hull, and the hull takes and shadows
+   * its own beams ("A hull stands in its own beam"; #2185). Its plate this
+   * near the lamp, metres at the class's design length, is the lamp's own
+   * housing, and shadows nothing: it would shut the whole cone.
    */
   LAMPS: {
     BANDS: [
@@ -550,6 +554,7 @@ export const HIGH_GRAPHICS = {
       [100, 1],
     ],
     CRAFT: 1,
+    FITTING_M: 2,
     MAST: { RISE_DEG: 10, SHARE: 1 },
     FLOOD: { THROW_M: 80, DEPRESSION_DEG: [15, 60], SHARE: 1 },
   },

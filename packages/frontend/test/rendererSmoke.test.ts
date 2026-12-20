@@ -137,6 +137,7 @@ import {
 } from '../src/game/uiScale.ts';
 import { clipSegment } from '../src/game/rimClip.ts';
 import { HULL_LENGTH_M } from '../src/game/silhouettes.ts';
+import type { RosterBatches } from '../src/game/rosterBatches.ts';
 import { buildTemplate, instantiate } from '../src/game/rosterModels.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { lampHaloStatus } from '../src/game/lampHaloStatus.ts';
@@ -8872,6 +8873,57 @@ describe("where a marker's name stands (#1662)", () => {
       );
       assert.equal(beams(), 0, 'Low again throws none');
       assert.equal(motes(), 0, 'and shows none');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it("draws a hull into its own beam's map, and measures the lamp's housing as the hull is drawn (#2185)", async () => {
+    // docs/art-direction.md, "A hull stands in its own beam": the casters' pass
+    // "draws the thrower as it draws any model in the cone", and plate within
+    // `LAMPS.FITTING_M` of the lamp, "at the scale the hull is drawn", is its housing.
+    const template = buildTemplate(
+      await parsedModel('corvette-pelagia'),
+      { unit: UnitKind.Corvette, faction: Faction.Pelagia },
+      'standard',
+      undefined,
+      true
+    );
+    const world = await boot();
+    try {
+      const view = window as unknown as {
+        __perspectiveProbe: () => { passes: string[] };
+        __perspectiveQuality: (quality: 'low' | 'high') => string;
+        __perspectiveSearchlights: () => { lights: { caster: number; fittingM: number }[] };
+      };
+      const { unitHandles, models } = world.conn as unknown as {
+        unitHandles: Map<number, { model: unknown; modelKey: string }>;
+        models: RosterBatches;
+      };
+      assert.equal(view.__perspectiveQuality('high'), 'high');
+      // The one model in a batch, so whatever a lamp draws is the thrower.
+      const model = instantiate(template);
+      Object.assign(unitHandles.get(11)!, { model, modelKey: 'test' });
+      models.attach(model);
+      const beamAt = (dollyM: number) => {
+        const snapshot = cannedSnapshot();
+        const { x, y } = Object.assign(snapshot.units[0]!, { sig: 48, silentRunning: false });
+        world.conn.focusWorld(x, y, dollyM);
+        world.conn.applySnapshot(snapshot);
+        world.frame(3);
+        const { lights } = view.__perspectiveSearchlights();
+        assert.equal(lights.length, 1, 'the premise: the Corvette alone throws');
+        assert.equal(lights[0]!.caster, model.caster, 'and the beam knows its hull');
+        assert.equal(view.__perspectiveProbe().passes[0], 'high-cast');
+        assert.ok(world.gl.frameDraws[0]!.length > 0, "its cladding is in its own beam's map");
+        const drawn = model.root.scale.x / model.baseScale;
+        assert.ok(
+          Math.abs(lights[0]!.fittingM - HIGH_GRAPHICS.LAMPS.FITTING_M * drawn) < 1e-9,
+          `the housing is ${HIGH_GRAPHICS.LAMPS.FITTING_M} m of the hull as drawn`
+        );
+        return drawn;
+      };
+      assert.notEqual(beamAt(400), beamAt(6000), 'the premise: the dolly redraws the hull larger');
     } finally {
       world.teardown();
     }
