@@ -235,10 +235,10 @@
     "packages/frontend/src/assets/hulls/maps/reciter-emissive.png": "b3df56e4730934102db23531cae58fcceb86d21fe0894c59ea8098ae688e7fc0",
     "packages/frontend/src/assets/hulls/maps/reciter-finish.png": "2fb98853b39050817e085a8446f1794e824fbffb080c097d7d358d2a6e5da3e6",
     "packages/frontend/src/assets/hulls/maps/reciter-height.png": "b03a62ffd32a6363a67b4bcaf07c404877332fb386eabf7626d449715af8bd02",
-    "packages/frontend/src/assets/hulls/maps/reed-albedo.png": "ae2fb1ce016a16c558edd47a40787277ca0aac5c8988ed2ae4a7ae44d14f944c",
+    "packages/frontend/src/assets/hulls/maps/reed-albedo.png": "29c9229da2b33f47ca272e242c909bb53059bfb1c362e82fe05a95b6efcab194",
     "packages/frontend/src/assets/hulls/maps/reed-emissive.png": "6e9b0264e949df7d945d7bcfa92d443d0a39c049b67dbe4bb42fcaf3abf2394b",
-    "packages/frontend/src/assets/hulls/maps/reed-finish.png": "d2b5a52c5fe65b0f7c198e02272b54b814d279d1997851cd5bb57db51bef4139",
-    "packages/frontend/src/assets/hulls/maps/reed-height.png": "290d26413c1ee2f19717fbdb94d513a4ccc03593ed42e7b3c741904fdf5f9df6",
+    "packages/frontend/src/assets/hulls/maps/reed-finish.png": "dd34dce8b0e6c6a583a2609e28816452d5f00d1248da2298aaaacf820cf8ee4a",
+    "packages/frontend/src/assets/hulls/maps/reed-height.png": "9bbe57bb50d8ef84fff924fd8fe998366a88f7ef6fcc8f6d4a0d3ca36c16852c",
     "packages/frontend/src/assets/hulls/maps/responsory-albedo.png": "a41a72c617eb7de431af38ac791b7d6e4af4bc871c72a6a0ef4cbcbbcc326d57",
     "packages/frontend/src/assets/hulls/maps/responsory-emissive.png": "f2f8cfb03ca9cdaa0453aa5d38f9e596107c6f92429112e7ce07f6b2bd5e5c70",
     "packages/frontend/src/assets/hulls/maps/responsory-finish.png": "eb80ca784d8c18e46f32a0d097aed8407949487b4ca1ac06a30d5403a00593d3",
@@ -318,7 +318,7 @@
     "packages/frontend/src/assets/hulls/maps/weaver-albedo.png": "60cfae3ce2181fde4699d8e3c455b9c7d663f2e808657f7c32f954628d4e3bd4",
     "packages/frontend/src/assets/hulls/maps/weaver-emissive.png": "8885c8c822cef2e1937cff6c64ffe03fe57c369843fd51f9ffb7becda3ac8724",
     "packages/frontend/src/assets/hulls/maps/weaver-finish.png": "60cfae3ce2181fde4699d8e3c455b9c7d663f2e808657f7c32f954628d4e3bd4",
-    "packages/frontend/src/assets/hulls/maps/weaver-height.png": "9fe7eb5a1eabeaefb0c47357bdca54e31b708755625dd2c8765269fba4acd4d2",
+    "packages/frontend/src/assets/hulls/maps/weaver-height.png": "7333a852fc93a8ceb2f7b44eba5451795c60bb1f224a787d7619f50f5ae2ef20",
     "packages/frontend/src/assets/structures/maps/baffle-barge-albedo.png": "9a49300b27c23cd24c7b185baf04de6dc34a3dea90c80e33a688ddc964f53576",
     "packages/frontend/src/assets/structures/maps/baffle-barge-emissive.png": "99d2afa403fc485f7c908ef34ff9c2a60e9ff3e32661918700a6ee13ea7d58a9",
     "packages/frontend/src/assets/structures/maps/baffle-barge-finish.png": "b1db13162618e74cef3b3e302257775a9f280d67e1224c438719334e2137d7e8",
@@ -443,9 +443,9 @@
     "packages/frontend/src/assets/structures/maps/vent-tap-hadron-finish.png": "ac4aa3e81ada540448526d0ef6b00a0024fbe422a05fbb60909b9f9eb69aa2f5",
     "packages/frontend/src/assets/structures/maps/vent-tap-hadron-height.png": "5c9b1daf16fa1d0a008bf328c6107cfb01ef7cfe98927d187bb832cdd224b844",
     "packages/frontend/src/assets/structures/maps/vent-tap-height.png": "1510afef5743dad33fdc47476cf9d7101134be1e4f35637c9598d739357e27f7",
-    "packages/frontend/src/assets/structures/maps/vent-tap-pelagia-albedo.png": "b24f7686f2020dd999ae147414d23536e72d0507474c67a2451de62db5778277",
+    "packages/frontend/src/assets/structures/maps/vent-tap-pelagia-albedo.png": "0abbed73938882c9efbd95a5b8e291bbc485d64aed7f00f94be285a09df788b3",
     "packages/frontend/src/assets/structures/maps/vent-tap-pelagia-emissive.png": "bd7d4176ba3b197f7d197ac9ee9e3519b9e53b0d072077c1f8b34ac3c9923f75",
-    "packages/frontend/src/assets/structures/maps/vent-tap-pelagia-finish.png": "b24f7686f2020dd999ae147414d23536e72d0507474c67a2451de62db5778277",
-    "packages/frontend/src/assets/structures/maps/vent-tap-pelagia-height.png": "0560aceac2811a27af23da6006bcea21cb74a6eabc941abbfc68eb56d0b9ff71"
+    "packages/frontend/src/assets/structures/maps/vent-tap-pelagia-finish.png": "0abbed73938882c9efbd95a5b8e291bbc485d64aed7f00f94be285a09df788b3",
+    "packages/frontend/src/assets/structures/maps/vent-tap-pelagia-height.png": "22a6a3c6719da49cc3e920aef0b131f63dc380cf3a3253344c0b1869ef84240a"
   }
 }
