@@ -948,6 +948,7 @@ and no row below is open.
 | High stalling for 51–205 ms after a camera jump | [#2150](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2150) |
 | The listener’s ground lookup raycasting the whole terrain each snapshot | [#2156](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2156) |
 | Four GPU drives reading a camera jump's load drain as a stall | [#2168](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2168) |
+| Fourteen closed hull parts facing inward, with no gate on a solid's winding | [#2187](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2187) |
 
 **How the project runs**
 
@@ -994,6 +995,9 @@ and no row below is open.
 | Promoting the looks the owner accepted on 13 December | [#2154](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2154) |
 | Three findings left open by the pale-finish fade | [#2158](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2158) |
 | A recolour look moving both graphics qualities, in the look-work rules | [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161) |
+| Searchlight beams starting in open water, at no lamp on the hull | [#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177) |
+| A hull shadowing, and lit by, its own searchlight beams | [#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185) |
+| One searchlight a hull, thrown from the front | [#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186) |
 
 **Store art**
 
@@ -1072,6 +1076,8 @@ recorded and left.
 | Three biomes' High water reading paler than Low's, so a plate's disc still shows | [#1823](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1823) |
 | Searchlights: the GPU frame time, a beam on rock, and the lights not yet built | [#1842](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1842) |
 | A fin's rays and a flank's midrib: the named GPU's frames and the owner's acceptance | [#1849](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1849) |
+| Accepting the eight built High steps, then the High slice whole | [#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175) |
+| Whether a navy’s HUD dress may move an instrument, not only restyle it | [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182) |
 
 A reading of the world is worth less done by the hands that wrote it, so no unattended run
 takes this one.
@@ -1112,6 +1118,13 @@ A development-only slice ([free-water-slice.md](free-water-slice.md)), not a shi
 | Work lights and floodlights on the player's own structures | [#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929) |
 
 Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) at High. Most wait on a target frame or an owner call.
+
+**The navy dress on the HUD**
+
+| Work | Issue |
+| --- | --- |
+| The match HUD dressed per navy from the four material directions | [#2178](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2178) |
+| A greyed key’s price line unreadable at 35 % alpha | [#2181](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2181) |
 
 **Hulls to rebuild**
 
