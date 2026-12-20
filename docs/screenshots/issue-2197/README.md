@@ -30,7 +30,9 @@ and the beam are the game's.
 - **Built reads as the picked frames did.** At work the Commune's and the Knights' pools are near
   white, as option D's were.
 - **The beam looks 77 to 78 degrees down** at Home and Close. At Survey the hulls are drawn larger
-  than life and nearer the floor, and it looks 66 to 77.
+  than life and nearer the floor, and it looks 66 to 77. Each beam, a navy:
+  [Consortium](gpu/built/consortium.json), [Commune](gpu/built/commune.json),
+  [Directorate](gpu/built/directorate.json), [Knights](gpu/built/knights.json).
 - **The dark wedge in a pool** is the hull's ground shadow, which the chart draws over the floor.
 
 At Close: [Consortium](gpu/built/consortium-close.jpg) · [Commune](gpu/built/commune-close.jpg) ·
@@ -61,8 +63,8 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-2197/gpu/low-main-a
 | Close | 0.00% | 0.05% | x 116 to 349, y 516 to 583 |
 | Survey | 0.00% | 0.00% | nowhere |
 
-At Close 719 pixels move. The new lamp is 167 of them. The other 552 are the halos of the hull's
-four older lamps, at most 6 of 255 dimmer: a hull's halo is one amount for its SIG, shared out among its lamps
+At Close 719 pixels move. The new lamp is 167 of them. The other 552 are the halos of the four
+older lamps this camera sees, of the hull's five, at most 6 of 255 dimmer: a hull's halo is one amount for its SIG, shared out among its lamps
 (`lampHalo.ts`).
 
 ### What a frame costs

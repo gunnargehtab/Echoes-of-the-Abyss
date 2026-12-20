@@ -992,7 +992,7 @@ them. The owner accepted every hull's beam but the Harvesters' on 20 December 20
 picked this from four options drawn on the named GPU the same day.*
 
 A Harvester works the floor under its bow, and its beam looked past that floor. At rest
-the pool was dim and 130 m ahead; on three of the four models the bow's own plate cut it.
+the pool was dim and 130 m ahead; on three of the four models the hull's own plate cut it.
 So its one beam is now a **work light**: a lamp hung under the bow, looking at the ground
 the cutters work.
 
@@ -1898,7 +1898,7 @@ things a fish has not. Where it glides is
   white in a beam. A bow beam is thrown down and the manta swims 131 to
   199 m deep, over the hulls' 300 m, so at rest no bow beam reaches it. A hull ordered
   above it can put it in one, where a belly at 0.7 takes half the beam, and no frame of
-  that is taken. No beam looks up now: every hull throws one, at the floor
+  that is taken. No beam looks up now: every beam a hull throws looks at the floor
   ([A beam from each lamp](#a-beam-from-each-lamp)). The reading of a belly at 0.7 in a
   mast beam, owed to #1637's run since 28 November, falls away until a second beam is
   thrown.
