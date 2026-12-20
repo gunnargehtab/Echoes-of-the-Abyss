@@ -17,45 +17,57 @@ and set aside unreviewed when this direction was asked for.
 
 ## What is held still
 
-The moment, the world plate and every word are round two's: two Corvettes in Silent
+The moment, the world plate and the words are round two's: two Corvettes in Silent
 Running, control group 1, ordered to the nodule field, 6 min 12 s into a mission on The
 Ventfront Divide, with the break-silence hint up. The world behind each frame is
-[hud-materials/world/world.png](../hud-materials/world/world.png). Only the chrome changes.
+[hud-materials/world/world.png](../hud-materials/world/world.png). What differs from round
+two is each a rule round two did not draw:
+
+- The Commune's `SPEED −20% silent`, where round two printed `−45%` for all four: §12.5's
+  doctrine table halves the Commune's penalty.
+- `ENGAGE` prints its price on its second line, `+25 SIG`, and the Knights' reads `+10 SIG`
+  (§9, "What a shot costs").
+- The Consortium's legend at SIG 60, `KLAXON · over 60: +12% damage`.
+- The Directorate's legend at 400 m, `above 400 m: −20% speed` and `hull bleeds to 85%`.
 
 ## One glass
 
-Every panel is a lens. Its backdrop is the world plate pushed through a displacement map
-cut from the panel's own outline, so the water bends at the rim and a bright thing seen
-through the edge fringes, blue a little further than red. Inside the rim the water is
-blurred, lifted in saturation and dimmed to 74 % so type holds its floor over the lit
-crater. One light falls from the top left: each panel's rim is lit at that corner and the
-opposite one, a dark line under the rim gives the glass its thickness, and every panel
-casts a shadow downward only. The map is computed in the page from the same radii and
-chamfers that cut the clip path and draw the rim, so the three cannot disagree.
+Every panel is two layers of glass. The rim, 7 to 10 px wide by navy, is a clear lens:
+the world plate behind it is pushed through a displacement map cut from the panel's own
+outline, so the water bends there, and a bright thing seen through it fringes, blue a
+little further than red. It is barely blurred and carries no veil. The field inside the
+rim, where all the type sits, is frosted: the water is blurred, lifted in saturation and
+dimmed under a dark veil, so type holds its floor over the lit crater. A fine line marks
+where the two meet, shadowed at the top and lit at the foot. One light falls from the top
+left: each rim is lit at that corner and the opposite one, and every panel casts a
+shadow downward only. The map is computed in the page from the same radii and chamfers
+that cut both clip paths and draw the rim, so they cannot disagree.
 
 The layout is the same in all four:
 
 - **SIG** is a glass tube, top left, 412 px long: `042` at 64 px, the liquid amber to 42,
   both stops cut through the glass at 30 and 65. The other two bands are an unlit legend
-  under the tube, so the instrument wears one band ink at a time.
+  under the tube, and the amber band is the liquid itself, so the instrument wears one band
+  ink at a time.
 - **Depth** is a glass column down the left edge, 0 to 3,000 m over 520 px, with the
   four bands, the Lid hatched in threat red, the duct hatched in the tells ink, a bead at
   1,140 m with its own readout lens, and the ordered 1,200 m as a dashed ghost.
 - **The scope** is a round lens bottom left. Tier 1 has no bearing, so it is not drawn.
-- **The contact log, the orders and production** stand in the right column, clear of
-  the centre box.
+- **The right column** holds the contact log, then production, then open water, then the
+  orders. The open water is where the heard Tier 3 contact sits on the plate, at about
+  x 1600–1650 by y 600–672. Its first draft put production over it.
 - **The command keys** have no card behind them: the four tabs are one capsule with the
   page that is up lifted out of it, and the ten keys are glass of their own under the
-  navy's rule.
+  navy's rule. The fleet's census sits on a small glass beside the tabs.
 
 ## Four tints
 
 | Navy | Glass | Corner | Faces | Its doctrine, in this frame |
 | --- | --- | --- | --- | --- |
-| Consortium | Smoked bronze, bolts at the top corners | 12 px round | Federo, IBM Plex Mono | `KLAXON` engraved at 60 on the SIG tube. The mark is not drawn: SIG 8 is not over 60 |
-| Commune | Sea glass, the most liquid: 24 px bezel, the hardest bend | 24 px, one lobe of 40 px | Fraunces, DM Mono | The leaf mark beside `SPEED −20%` |
-| Directorate | Slate water glass, one titanium edge | Chamfered top left and bottom right | Big Shoulders Stencil, JetBrains Mono | The 400 m line run out of the depth column, `above 400 m: −20% speed`. The mark is not drawn: 1,140 m is below it |
-| Knights | Cyanotype blue, the clearest, a ruled staff in the glass and two pins | 8 px round | IM Fell English SC, Courier Prime | The blade mark beside `ENGAGE`'s `+10 SIG`; the two rule lines are doubled |
+| Consortium | Smoked bronze, bolts at the top corners, a 9 px rim | 12 px round | Federo, IBM Plex Mono | `KLAXON · over 60: +12% damage` at 60 on the SIG tube, unlit. The mark is not drawn: the selection's SIG 8 is not over 60 |
+| Commune | Sea glass, the most liquid: the widest rim, 10 px, and the hardest bend | 24 px, one lobe of 40 px | Fraunces, DM Mono | The leaf mark beside `SPEED −20%` |
+| Directorate | Slate water glass, one titanium edge, an 8 px rim | Chamfered top left and bottom right | Big Shoulders Stencil, JetBrains Mono | The 400 m line run out of the depth column with its two lines of cost, unlit. The mark is not drawn: 1,140 m is below 400 m |
+| Knights | Cyanotype blue with the least blur, a ruled staff in the glass and two pins, a 7 px rim | 8 px round | IM Fell English SC, Courier Prime | The blade mark beside `ENGAGE`'s `+10 SIG`; the two rule lines are doubled |
 
 The information inks are one set in all four (`palette.ts`, standard): SIG bands `#3FA86A` / `#F2B233` / `#E0452F`, friendly `#5FD0C0`, threat
 `#FF3B30`, tiers `#4A7A8C` / `#6FA8BF` / `#A8D0E0` / `#FF6B5B`. Tells is `#40E0FF`, 26 dE
@@ -67,13 +79,14 @@ lines and nothing else.
 
 | Navy | Chrome | Centre box | Controls under 44 px | Type under 12 px | Texts under floor | Frame |
 | --- | --- | --- | --- | --- | --- | --- |
-| Consortium | 37.5 % | 0 px | 0 of 31 | 0 | 0 of 198 | [render](renders/Consortium.jpg) |
-| Commune | 37.2 % | 0 px | 0 of 31 | 0 | 0 of 197 | [render](renders/Commune.jpg) |
-| Directorate | 37.5 % | 0 px | 0 of 31 | 0 | 0 of 200 | [render](renders/Directorate.jpg) |
-| Knights | 37.6 % | 0 px | 0 of 31 | 0 | 0 of 199 | [render](renders/Knights.jpg) |
+| Consortium | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 203 | [render](renders/Consortium.jpg) |
+| Commune | 37.1 % | 0 px | 0 of 30 | 0 | 0 of 199 | [render](renders/Commune.jpg) |
+| Directorate | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 204 | [render](renders/Directorate.jpg) |
+| Knights | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 199 | [render](renders/Knights.jpg) |
 
-Chrome counts every pixel the HUD changes, glass and shadow included, though the water
-shows through the glass. About 2.5 points of it are shadow.
+Chrome counts every pixel the HUD changes, glass and shadow included: the clear rim and
+the frosted field both count, though the water shows through each. About 2.6 points of it
+are shadow.
 
 ## How they are made and checked
 
@@ -98,14 +111,18 @@ information ink. It does not measure a glyph drawn as a path, and none is.
 Taking any frame means amending the bible first:
 
 - **§2's layout.** SIG becomes an instrument of its own in the top-left corner, the
-  orders panel moves to the right column under the log, production leaves the console for
-  the right column, and the command card loses its card.
-- **§2's chrome.** 37.2–37.6 % against about 30 %. The glass is see-through, which the
-  number does not credit.
+  orders panel moves to the foot of the right column, production leaves the console for the
+  right column under the log, and the command card loses its card. The other way is the
+  Console's own rectangles in glass, which needs no §2 amendment but keeps SIG in the strip
+  and the depth ribbon as it is. The frames take the new seats because SIG and depth are
+  the game's two instruments and get the best seats; the call is the owner's.
+- **§2's chrome.** 37.1–37.4 % against about 30 %.
 - **§12.5's dress.** The four materials of round two become four tints of one glass.
   The doctrine marks and their rules stand as §12.5 writes them.
-- **Two engraved legends** that are not on today's HUD: the Consortium's `KLAXON` at
-  SIG 60 and the Directorate's 400 m line. Each is unlit and states a doctrine's threshold.
+- **Two engraved legends** that are not on today's HUD: the Consortium's at SIG 60 and the
+  Directorate's at 400 m. Each is unlit, states a doctrine's threshold in plain words, and
+  stands whether or not the bend is live; the mark beside the value still shows only while
+  it is.
 
 ## Related
 

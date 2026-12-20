@@ -3,12 +3,13 @@
 //
 // One HUD, four tints. Everything a player reads sits where it sits in every navy; a
 // navy changes the glass (tint, corner, rim, how hard it bends the water behind it), its
-// title and data faces, its doctrine mark, and one engraved legend on the instrument its
-// doctrine bends. The glass itself is real: each panel's backdrop is the world plate,
-// pushed through a displacement map cut from the panel's own outline, so the water bends
-// at the rim the way it does under a lens. The map is computed in the page at load, from
-// the same corner radii and chamfers that cut the clip path and the rim, so the three
-// never disagree.
+// title and data faces and its doctrine mark, and two navies engrave an unlit legend on
+// the instrument their doctrine bends. Each glass is two layers. The rim is a clear lens:
+// its backdrop is the world plate pushed through a displacement map cut from the panel's
+// own outline, so the water bends there, with almost no blur and no veil. The field
+// inside it, where type sits, is frosted and dimmed so type holds its floor. The map is
+// computed in the page at load from the same radii and chamfers that cut both clip paths
+// and draw the rim, so they never disagree.
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,8 +56,8 @@ const NAVIES = {
     rim: [255, 228, 190],
     radius: [12, 12, 12, 12],
     chamfer: [0, 0, 0, 0],
-    bezel: 16,
-    bend: 34,
+    band: 9,
+    bend: 60,
     blur: 9,
     rivets: true,
     rule: 'single',
@@ -77,8 +78,8 @@ const NAVIES = {
     rim: [214, 255, 236],
     radius: [24, 24, 40, 24],
     chamfer: [0, 0, 0, 0],
-    bezel: 24,
-    bend: 52,
+    band: 10,
+    bend: 90,
     blur: 11,
     rule: 'single',
   },
@@ -98,8 +99,8 @@ const NAVIES = {
     rim: [226, 228, 255],
     radius: [5, 5, 5, 5],
     chamfer: [14, 0, 14, 0],
-    bezel: 12,
-    bend: 26,
+    band: 8,
+    bend: 52,
     blur: 8,
     titanium: true,
     rule: 'single',
@@ -120,8 +121,8 @@ const NAVIES = {
     rim: [232, 240, 255],
     radius: [8, 8, 8, 8],
     chamfer: [0, 0, 0, 0],
-    bezel: 10,
-    bend: 22,
+    band: 7,
+    bend: 46,
     blur: 6,
     staff: true,
     pins: true,
@@ -176,7 +177,9 @@ function page(name, N) {
     const rr = opts.round ? r.map(() => Math.min(w, h) / 2) : r;
     const d = outline(w, h, rr, ch);
     const din = outline(w, h, rr, ch, 1.5);
-    const bezel = opts.bezel ?? (circle ? 30 : N.bezel);
+    const band = opts.band ?? (circle ? 16 : N.band);
+    const bezel = band + 3;
+    const df = outline(w, h, rr, ch, band);
     const bend = opts.bend ?? N.bend;
     const blur = opts.blur ?? N.blur;
     const tint = opts.tint ?? N.tint;
@@ -243,7 +246,11 @@ function page(name, N) {
     panels.push(
       `<div class="g" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${opts.ctl ? `data-ctl="${opts.ctl}"` : ''}>` +
         `<div class="gb" data-glass="${id}" data-w="${w}" data-h="${h}" data-r="${rr.join(',')}" data-ch="${ch.join(',')}" data-bezel="${bezel}" ` +
-        `style="clip-path:path('${d}');backdrop-filter:url(#${id}-f) blur(${blur}px) saturate(1.7) brightness(.74);` +
+        `style="clip-path:path('${d}');backdrop-filter:url(#${id}-f) blur(.6px) saturate(1.7) brightness(1.08);` +
+        `background:${rgba(tint, tintA * 0.7)}"></div>` +
+        // The field: frosted, dimmed and veiled so type holds its floor. Its backdrop is
+        // the rim's output, so the bend carries a little way into it before the blur.
+        `<div class="gb" style="clip-path:path('${df}');backdrop-filter:blur(${blur}px) saturate(1.5) brightness(.8);` +
         `background:linear-gradient(180deg,${rgba(tint, tintA * 1.25)},${rgba(tint, tintA * 0.7)} 60%,${rgba(tint, tintA)}),rgba(4,9,14,${dark})"></div>` +
         `<svg class="gr" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">` +
         `<defs><linearGradient id="${id}-rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${Math.min(w, h * 2.2)}" y2="${h}" spreadMethod="pad">` +
@@ -253,12 +260,14 @@ function page(name, N) {
         `<stop offset="0" stop-color="${rgba(rim, 0.6 * rimA)}"/><stop offset=".25" stop-color="${rgba(rim, 0.12 * rimA)}"/><stop offset=".5" stop-color="${rgba(rim, 0)}"/></linearGradient>` +
         `<linearGradient id="${id}-sheen" x1="0" y1="0" x2=".35" y2="1">` +
         `<stop offset="0" stop-color="rgba(255,255,255,.13)"/><stop offset=".28" stop-color="rgba(255,255,255,.03)"/><stop offset=".5" stop-color="rgba(255,255,255,0)"/></linearGradient>` +
+        `<linearGradient id="${id}-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(0,0,0,.5)"/><stop offset=".5" stop-color="rgba(0,0,0,.12)"/><stop offset="1" stop-color="${rgba(rim, 0.28 * rimA)}"/></linearGradient>` +
         `<clipPath id="${id}-c"><path d="${d}"/></clipPath></defs>` +
         litLayer +
         `<g clip-path="url(#${id}-c)"><path d="${d}" fill="url(#${id}-sheen)"/>${staff}` +
         // The bevel's underside: a dark line one and a half pixels inside the rim.
         `<path d="${din}" fill="none" stroke="rgba(0,0,0,.42)" stroke-width="1.6"/>` +
-        `<path d="${din}" fill="none" stroke="${rgba(rim, 0.07 * rimA)}" stroke-width="5" transform="translate(0,1.5)"/></g>` +
+        `<path d="${din}" fill="none" stroke="${rgba(rim, 0.07 * rimA)}" stroke-width="5" transform="translate(0,1.5)"/>` +
+        `<path d="${df}" fill="none" stroke="url(#${id}-in)" stroke-width="1"/></g>` +
         `<path d="${outline(w, h, rr, ch, 0.6)}" fill="none" stroke="url(#${id}-rim)" stroke-width="1.2"/>` +
         `<path d="${outline(w, h, rr, ch, 0.6)}" fill="none" stroke="url(#${id}-rim2)" stroke-width="1.2"/>` +
         (lit
@@ -363,7 +372,7 @@ function page(name, N) {
       name === 'Consortium'
         ? // The Klaxon's line, engraved and unlit: a legend of where the bend starts. The
           // mark itself stands beside the selection's SIG only while it reads over 60.
-          `<line x1="${at(60)}" x2="${at(60)}" y1="${ty - 22}" y2="${ty + th + 4}" stroke="${rgba(N.rim, 0.6)}" stroke-width="1" stroke-dasharray="2 2"/>`
+          `<line x1="${at(60)}" x2="${at(60)}" y1="${ty - 12}" y2="${ty + th + 4}" stroke="${rgba(N.rim, 0.6)}" stroke-width="1" stroke-dasharray="2 2"/>`
         : '';
     const svg =
       `<svg class="abs" style="left:0;top:0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
@@ -396,8 +405,7 @@ function page(name, N) {
         .join('') +
       // The band legend under the tube: unlit enamel, one bead per band.
       `<rect x="${tx}" y="${ty + th + 6}" width="${at(30) - tx - 3}" height="3" rx="1.5" fill="${INK.sigLow}" opacity=".3"/>` +
-      `<rect x="${at(30) + 3}" y="${ty + th + 6}" width="${at(65) - at(30) - 6}" height="3" rx="1.5" fill="${INK.sigMid}" opacity=".45"/>` +
-      `<rect x="${at(65) + 3}" y="${ty + th + 6}" width="${tx + tw - at(65) - 3}" height="3" rx="1.5" fill="${INK.sigHigh}" opacity=".3"/>` +
+            `<rect x="${at(65) + 3}" y="${ty + th + 6}" width="${tx + tw - at(65) - 3}" height="3" rx="1.5" fill="${INK.sigHigh}" opacity=".3"/>` +
       klaxon +
       `</svg>`;
     const inner =
@@ -411,7 +419,7 @@ function page(name, N) {
       T(at(65) - 7, ty + th + 14, '65', 'm12 lb', '') +
       T(tx + tw - 22, ty + th + 14, '100', 'm12 lb', '') +
       (name === 'Consortium'
-        ? T(at(60) - 58, ty - 24, 'KLAXON', 'u12 lb', 'letter-spacing:.06em')
+        ? `<span class="t u12 lb" data-role="label" style="right:20px;top:72px;text-align:right"><span style="letter-spacing:.06em">KLAXON</span> · over <span class="mono">60</span>: <span class="mono">+12%</span> damage</span>`
         : '');
     glass(x, y, w, h, inner.replace(/class="t (m12|u12|m20) lb"/g, 'class="t $1 lb" data-role="label"'));
   }
@@ -541,7 +549,7 @@ function page(name, N) {
     }
 
     const inner = `<svg class="abs" style="left:0;top:0;overflow:visible" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${col}</svg>`;
-    glass(x, y, w, h, inner, { radius: [w / 2, w / 2, w / 2, w / 2], chamfer: [0, 0, 0, 0], bezel: 14, noBolts: true, noStaff: true });
+    glass(x, y, w, h, inner, { radius: [w / 2, w / 2, w / 2, w / 2], chamfer: [0, 0, 0, 0], band: 9, noBolts: true, noStaff: true });
 
     // Labels on the water, left (metres) and right (bands). Each holds its floor on the
     // dark water of the left edge, which the contrast pass reads behind it.
@@ -565,11 +573,12 @@ function page(name, N) {
       );
     band(60, 'LID', `color:${INK.threat}`);
     band(265, 'SHELF');
-    band(640, 'MID');
+    band(820, 'MID');
     band(2350, 'ABYSS');
     if (name === 'Directorate') {
       L.push(
-        `<span class="t u12 lb water" data-role="label" style="left:${x + w + 12}px;top:${y + at(400) + 6}px">above <span class="mono">400 m</span>: <span class="mono">−20%</span> speed</span>`
+        `<span class="t u12 lb water" data-role="label" style="left:${x + w + 12}px;top:${y + at(400) + 6}px">above <span class="mono">400 m</span>: <span class="mono">−20%</span> speed</span>` +
+        `<span class="t u12 lb water" data-role="label" style="left:${x + w + 12}px;top:${y + at(400) + 22}px">hull bleeds to <span class="mono">85%</span></span>`
       );
     }
     // The ordered depth, beside its ghost.
@@ -656,7 +665,7 @@ function page(name, N) {
       `<span class="t m12 lb" data-role="label" style="left:${c + 900 * pxm * 0.72 + 3}px;top:${c - 900 * pxm * 0.72 - 13}px">900 m</span>` +
       `<span class="t m12 ak sg" data-role="signal" style="left:${c - 2400 * pxm * 0.5}px;top:${c + 2400 * pxm * 0.86 - 19}px;transform:translateX(-50%)">2,400 m</span>` +
       `<span class="t m12" data-role="signal" style="left:${lx3 - 8}px;top:${ly3 + 9}px;color:${INK.t3}">~3</span>`;
-    glass(x, y, 2 * R, 2 * R, inner, { shape: 'circle', bezel: 34, bend: N.bend * 1.4 });
+    glass(x, y, 2 * R, 2 * R, inner, { shape: 'circle', band: 16, bend: N.bend * 1.3 });
   }
 
   // =================================================================================
@@ -691,7 +700,9 @@ function page(name, N) {
     glass(RX, y, RW, h, inner.replace(/class="t m12 lb"/g, 'class="t m12 lb" data-role="label"'));
   }
   {
-    const y = 330;
+    // The orders stand low, under the water where the heard Tier 3 contact sits
+    // (about x 1600-1650, y 600-672): no chrome covers a contact.
+    const y = 690;
     const rows = [
       ['MET', IC.check, INK.friendly, 'Bring both tenders through the service lock.'],
       ['LIVE', IC.live, INK.tells, 'The flight stays under twenty.'],
@@ -712,8 +723,8 @@ function page(name, N) {
     glass(RX, y, RW, h, inner.replace(/class="t u13 lb"/g, 'class="t u13 lb" data-role="label"'));
   }
   {
-    const h = 286;
-    const y = 858 - h;
+    const h = 254;
+    const y = 330;
     const yards = [
       ['BASTION', IC.yard, 'HARVESTER', 0.62, '14s', ['CORVETTE']],
       ['FOUNDRY', IC.foundry, 'CORVETTE', 0.31, '38s', ['CORVETTE', 'MINE ×2']],
@@ -723,32 +734,30 @@ function page(name, N) {
       `<span class="t u12 lb" data-role="label" style="right:16px;top:18px;letter-spacing:.06em"><span class="mono">2</span> YARDS RUNNING</span>` +
       `<i class="hair" style="left:16px;right:16px;top:39px"></i>`;
     yards.forEach(([yd, icon, building, p, eta, queue], i) => {
-      const yy = 46 + i * 58;
+      const yy = 46 + i * 52;
       inner +=
-        `<i class="ctl well" data-ctl="yard-${yd.toLowerCase()}" style="left:10px;top:${yy}px;width:${RW - 20}px;height:54px"></i>` +
-        `<span class="t lb" style="left:22px;top:${yy + 9}px">${ico(icon, 16)}</span>` +
-        T(46, yy + 8, yd, 'u13 b ink', 'letter-spacing:.06em') +
-        T(122, yy + 9, `building <span style="color:${INK.text}">${building}</span>`, 'u12 lb') +
-        `<span class="t m18 ink" style="right:22px;top:${yy + 6}px">${eta}</span>` +
-        `<i class="bar" style="left:46px;top:${yy + 27}px;width:${RW - 90}px"><b style="width:${p * 100}%;background:${INK.friendly}"></b></i>` +
-        T(46, yy + 37, 'queue', 'u12 lb', 'font-style:italic') +
+        `<i class="ctl well" data-ctl="yard-${yd.toLowerCase()}" style="left:10px;top:${yy}px;width:${RW - 20}px;height:48px"></i>` +
+        `<span class="t lb" style="left:22px;top:${yy + 7}px">${ico(icon, 16)}</span>` +
+        T(46, yy + 7, yd, 'u13 b ink', 'letter-spacing:.06em') +
+        T(122, yy + 8, `building <span style="color:${INK.text}">${building}</span>`, 'u12 lb') +
+        `<span class="t m18 ink" style="right:22px;top:${yy + 5}px">${eta}</span>` +
+        `<i class="bar" style="left:46px;top:${yy + 30}px;width:96px"><b style="width:${p * 100}%;background:${INK.friendly}"></b></i>` +
+        T(152, yy + 27, 'queue', 'u12 lb', 'font-style:italic') +
         queue
           .map(
             (q, k) =>
-              `<span class="t chip" style="left:${92 + k * 86}px;top:${yy + 34}px">${q.replace('×', '<span class="mono">×</span>')}</span>`
+              `<span class="t chip" style="left:${192 + k * 84}px;top:${yy + 24}px">${q.replace('×', '<span class="mono">×</span>')}</span>`
           )
           .join('');
     });
     {
-      const yy = 46 + 2 * 58;
+      const yy = 46 + 2 * 52 + 4;
       inner +=
-        `<i class="ctl" data-ctl="yard-slipway" style="left:10px;top:${yy}px;width:${RW - 20}px;height:44px"></i>` +
-        `<span class="t of" style="left:22px;top:${yy + 14}px">${ico(IC.slip, 16)}</span>` +
-        T(46, yy + 14, 'SLIPWAY', 'u13 b of', 'letter-spacing:.06em') +
-        T(122, yy + 15, 'not built', 'u12 of', 'font-style:italic');
+        `<span class="t of" style="left:22px;top:${yy}px">${ico(IC.slip, 16)}</span>` +
+        T(46, yy + 1, 'SLIPWAY', 'u13 b of', 'letter-spacing:.06em') +
+        T(122, yy + 2, 'not built', 'u12 of', 'font-style:italic');
     }
-    // The yards' account, two lines: what they hold and what feeds them.
-    const gy = 46 + 2 * 58 + 50;
+    const gy = 46 + 2 * 52 + 30;
     inner += `<i class="hair" style="left:16px;right:16px;top:${gy - 4}px"></i>`;
     [
       ['BERTHS', IC.berths, '<span class="mono">6 / 24</span> — <span class="mono">2</span> queued'],
@@ -757,7 +766,7 @@ function page(name, N) {
       ['RALLY', IC.rally, 'the vent shelf'],
     ].forEach(([k, icon, v], i) => {
       const gx = 16 + (i % 2) * 186;
-      const yy = gy + 6 + Math.floor(i / 2) * 36;
+      const yy = gy + 4 + Math.floor(i / 2) * 33;
       inner +=
         `<span class="t lb" style="left:${gx}px;top:${yy + 2}px">${ico(icon, 14)}</span>` +
         T(gx + 22, yy, k, 'u12 lb', 'letter-spacing:.08em') +
@@ -815,7 +824,7 @@ function page(name, N) {
     inner += cell(cols[2], 128, 'QUEUE', 'move → field');
     inner += T(
       16,
-      164,
+      161,
       `<span style="color:${INK.tells}" data-role="signal">SILENT RUNNING</span> — open · the world got louder`,
       'u12 lb'
     );
@@ -834,11 +843,11 @@ function page(name, N) {
     ].forEach(([p, ink], k) => {
       const cx = 12 + k * 132;
       inner +=
-        `<i class="ctl pill" data-ctl="hull-${k + 1}" style="left:${cx}px;top:32px;width:126px;height:44px"></i>` +
-        `<span class="t lb" style="left:${cx + 12}px;top:41px">${ico(IC.sub, 16)}</span>` +
-        T(cx + 34, 40, 'CORV', 'u13 b ink', 'letter-spacing:.06em') +
-        `<span class="t s-badge" data-role="signal" style="left:${cx + 94}px;top:40px">S</span>` +
-        `<i class="bar" style="left:${cx + 34}px;top:61px;width:84px"><b style="width:${p * 100}%;background:${ink}"></b></i>`;
+        `<i class="ctl pill" data-ctl="hull-${k + 1}" style="left:${cx}px;top:30px;width:126px;height:44px"></i>` +
+        `<span class="t lb" style="left:${cx + 12}px;top:39px">${ico(IC.sub, 16)}</span>` +
+        T(cx + 34, 38, 'CORV', 'u13 b ink', 'letter-spacing:.06em') +
+        `<span class="t s-badge" data-role="signal" style="left:${cx + 94}px;top:38px">S</span>` +
+        `<i class="bar" style="left:${cx + 34}px;top:59px;width:84px"><b style="width:${p * 100}%;background:${ink}"></b></i>`;
     });
     // Control groups: five keys.
     [
@@ -851,13 +860,13 @@ function page(name, N) {
       const cx = 12 + k * 52;
       const has = c !== '–';
       inner +=
-        `<i class="ctl pill${has ? '' : ' empty'}" data-ctl="group-${n}" style="left:${cx}px;top:82px;width:46px;height:44px"></i>` +
-        T(cx + 10, 94, n, `m18 ${has ? 'ink' : 'lb'}`) +
-        `<span class="t m12 lb" data-role="label" style="left:${cx + 25}px;top:99px">${c}</span>`;
+        `<i class="ctl pill${has ? '' : ' empty'}" data-ctl="group-${n}" style="left:${cx}px;top:79px;width:46px;height:44px"></i>` +
+        T(cx + 10, 91, n, `m18 ${has ? 'ink' : 'lb'}`) +
+        `<span class="t m12 lb" data-role="label" style="left:${cx + 25}px;top:96px">${c}</span>`;
     });
     inner +=
-      `<i class="ctl pill ask" data-ctl="idle" style="left:12px;top:132px;width:${w - 24}px;height:44px"></i>` +
-      T(22, 147, `IDLE — <span class="mono">1</span> WAITING · TAP OR <span class="key2">I</span> TO GO`, 'u12 b ak sg', 'letter-spacing:.01em');
+      `<i class="ctl pill ask" data-ctl="idle" style="left:12px;top:128px;width:${w - 24}px;height:44px"></i>` +
+      T(22, 143, `IDLE — <span class="mono">1</span> WAITING · TAP OR <span class="key2">I</span> TO GO`, 'u12 b ak sg', 'letter-spacing:.01em');
     glass(x, BY, w, BH, inner.replace(/class="t m18 lb"/g, 'class="t m18 lb" data-role="label"').replace(/class="t u12 b ak sg"/, 'class="t u12 b ak sg" data-role="signal"'));
     // The census, on the water under nothing: it is the fleet's footnote.
   }
@@ -883,7 +892,7 @@ function page(name, N) {
     const keys = [
       ['SILENT', 'SPC', 'ON — open', IC.silent, 'on'],
       ['DRIVE OFF', 'Q', 'cut the drive', IC.drive],
-      ['PING', 'P', `<span class="mono" style="color:${INK.asks}">2,400 m</span> cost`, IC.ping],
+      ['PING', 'P', `<span class="mono" data-role="signal" style="color:${INK.asks}">2,400 m</span> cost`, IC.ping],
       ['ENGAGE', 'W', 'fight en route', IC.engage, 'engage'],
       ['STOP', 'X', 'drop the plan', IC.stop],
       ['HOLD', 'H', 'fire, go nowhere', IC.hold],
@@ -914,8 +923,9 @@ function page(name, N) {
           `<span class="t u15 b ${ink}" ${role} style="left:38px;top:10px;letter-spacing:.04em">${k}</span>` +
           (hot ? `<span class="t key${off ? ' key-off' : ''}" ${off ? 'data-role="off"' : 'data-role="label"'} style="right:12px;top:8px">${hot}</span>` : '') +
           `<span class="t u12 ${on ? 'tl sg' : off ? 'of' : 'lb'}" ${on ? 'data-role="signal"' : off ? 'data-role="off"' : 'data-role="label"'} style="left:14px;top:32px">${sub}</span>`;
-        if (mode === 'engage' && name === 'Knights') {
-          inner += `<span class="t u12 b" data-role="signal" style="right:10px;top:32px;color:${INK.nodule}"><span class="mono">+10</span> SIG${glyph(7)}</span>`;
+        if (mode === 'engage') {
+          const knights = name === 'Knights';
+          inner += `<span class="t u12 b" data-role="signal" style="right:${knights ? 10 : 12}px;top:32px;color:${INK.nodule}"><span class="mono">${knights ? '+10' : '+25'}</span> SIG${knights ? glyph(7) : ''}</span>`;
         }
       }
       glass(x, y, kw, kh, inner, {
@@ -931,10 +941,15 @@ function page(name, N) {
     });
   }
 
-  // The fleet's census: one line on the water under the fleet glass would cross the box,
-  // so it sits in the selection's free corner of the tabs row instead.
-  panels.push(
-    `<span class="t u12 lb water" data-role="label" style="left:${CX + 4 * 110 + 24}px;top:${BY + 19}px">${'<span class="mono">2</span> CORVETTE · <span class="mono">1</span> HARVESTER · <span class="mono">2</span> STRUCTURES'}</span>`
+  // The fleet's census, on a small glass of its own beside the tabs: on bare water its
+  // contrast would hold for this plate only.
+  glass(
+    CX + 4 * 110 + 20,
+    BY + 8,
+    288,
+    34,
+    `<span class="t u12 lb" data-role="label" style="left:16px;top:11px"><span class="mono">2</span> CORVETTE · <span class="mono">1</span> HARVESTER · <span class="mono">2</span> STRUCTURES</span>`,
+    { round: true, band: 6 }
   );
 
   // The hint: transient, in asks, close to the keys, on its own small glass.
