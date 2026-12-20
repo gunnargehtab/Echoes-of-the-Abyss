@@ -68,10 +68,10 @@ The layout is the same in all four:
 
 | Navy | Glass | Corner | Faces | Its doctrine, in this frame |
 | --- | --- | --- | --- | --- |
-| Consortium | Smoked bronze, bolts at the top corners, a 9 px rim | 12 px round | Federo, IBM Plex Mono | `KLAXON · over 60: +12% damage` at 60 on the SIG tube, unlit. The mark is not drawn: the selection's SIG 8 is not over 60 |
-| Commune | Sea glass, the most liquid: the widest rim, 10 px, and the hardest bend | 24 px, one lobe of 40 px | Fraunces, DM Mono | The leaf mark beside `SPEED −20%` |
-| Directorate | Slate water glass, one titanium edge, an 8 px rim | Chamfered top left and bottom right | Big Shoulders Stencil, JetBrains Mono | The 400 m line run out of the depth column with its two lines of cost, unlit. The mark is not drawn: 1,140 m is below 400 m |
-| Knights | Cyanotype blue with the least blur, a ruled staff in the glass and two pins, a 7 px rim | 8 px round | IM Fell English SC, Courier Prime | The blade mark beside `ENGAGE`'s `+10 SIG`; the two rule lines are doubled |
+| Consortium | Smoked bronze, bolts at the top corners, a 9 px rim | 12 px round | Oxanium, Share Tech Mono | `KLAXON · over 60: +12% damage` at 60 on the SIG tube, unlit. The mark is not drawn: the selection's SIG 8 is not over 60 |
+| Commune | Sea glass, the most liquid: the widest rim, 10 px, and the hardest bend | 24 px, one lobe of 40 px | Audiowide, Space Mono | The leaf mark beside `SPEED −20%` |
+| Directorate | Slate water glass, one titanium edge, an 8 px rim | Chamfered top left and bottom right | Saira Stencil One, Kode Mono | The 400 m line run out of the depth column with its two lines of cost, unlit. The mark is not drawn: 1,140 m is below 400 m |
+| Knights | Cyanotype blue with the least blur, a ruled staff in the glass and two pins, a 7 px rim | 8 px round | Bruno Ace SC, Geist Mono | The blade mark beside `ENGAGE`'s `+10 SIG`; the two rule lines are doubled |
 
 The information inks are one set in all four (`palette.ts`, standard): SIG bands `#3FA86A` / `#F2B233` / `#E0452F`, friendly `#5FD0C0`, threat
 `#FF3B30`, tiers `#4A7A8C` / `#6FA8BF` / `#A8D0E0` / `#FF6B5B`. Tells is `#40E0FF`, 26 dE
@@ -79,14 +79,39 @@ from friendly teal, Tier 2 and Tier 3, its three nearest; asks is `#FF4FD8`, 43 
 Resonance Crystal, its nearest. A navy's console accent draws its mark and its two rule
 lines and nothing else.
 
+## Faces
+
+On 20 December the owner asked for more futuristic faces. Each navy's two were set again
+to the brief its first faces were picked to ([art-direction.md](../../art-direction.md),
+"Fonts"): angular industrial, soft rounded, blocky military and sharp. Every data face
+stays monospaced and near the width the columns were set for: Martian Mono and Azeret
+Mono were tried and dropped, since the contact log's columns collide in them.
+
+| Navy | Titles | Data | Round two's |
+| --- | --- | --- | --- |
+| Consortium | Oxanium 700 | Share Tech Mono | Federo, IBM Plex Mono |
+| Commune | Audiowide | Space Mono | Fraunces, DM Mono |
+| Directorate | Saira Stencil One | Kode Mono | Big Shoulders Stencil, JetBrains Mono |
+| Knights | Bruno Ace SC | Geist Mono | IM Fell English SC, Courier Prime |
+
+The other words, labels, key names and the objectives' lines, share one body face in all
+four: Saira, whose square shoulders read as engineered at 12 px. This round's first frames
+set them in Inter, the client shell's face. Each sheet sets one navy's frame in round two's
+faces, the faces drawn and two more pairings, in their seats:
+[Consortium](faces/Consortium.jpg), [Commune](faces/Commune.jpg),
+[Directorate](faces/Directorate.jpg), [Knights](faces/Knights.jpg); and one sets
+[the body face](faces/body.jpg). The faces drawn, and every other face on the sheets but
+Syncopate (Apache 2.0), are under the SIL Open Font License 1.1, as the faces they would
+replace are.
+
 ## The four frames
 
 | Navy | Chrome | Centre box | Controls under 44 px | Type under 12 px | Texts under floor | Frame |
 | --- | --- | --- | --- | --- | --- | --- |
-| Consortium | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 203 | [render](renders/Consortium.jpg) |
+| Consortium | 37.3 % | 0 px | 0 of 30 | 0 | 0 of 203 | [render](renders/Consortium.jpg) |
 | Commune | 37.1 % | 0 px | 0 of 30 | 0 | 0 of 199 | [render](renders/Commune.jpg) |
 | Directorate | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 204 | [render](renders/Directorate.jpg) |
-| Knights | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 199 | [render](renders/Knights.jpg) |
+| Knights | 37.5 % | 0 px | 0 of 30 | 0 | 0 of 199 | [render](renders/Knights.jpg) |
 
 Chrome counts every pixel the HUD changes, glass and shadow included: the clear rim and
 the frosted field both count, though the water shows through each. About 2.6 points of it
@@ -103,6 +128,7 @@ node render.mjs artboards/Commune.dc.html renders/Commune.jpg
 node render.mjs artboards/Commune.dc.html crop.png --crop 0,760,340,320 --scale 2
 node measure.mjs artboards/Commune.dc.html           the five readings in the table
 node lens.mjs artboards/Commune.dc.html renders/lens --crop 320,860,420,220 --scale 2
+node faces.mjs                                       writes faces/<Navy>.jpg and faces/body.jpg
 ```
 
 `measure.mjs` hides the world and the hint and counts what is left (chrome, and what of it
@@ -124,9 +150,13 @@ Taking any frame means amending the bible first:
   seats because SIG and depth are the game's two instruments and get the best seats; the
   third would set the orders beside SIG where the eye lands first, and narrow the keys by
   production's width. The call is the owner's.
-- **§2's chrome.** 37.1–37.4 % against about 30 %.
+- **§2's chrome.** 37.1–37.5 % against about 30 %.
 - **§12.5's dress.** The four materials of round two become four tints of one glass.
   The doctrine marks and their rules stand as §12.5 writes them.
+- **The faces.** [style-neon-noir.md](../../style-neon-noir.md) "Type" would take the four
+  pairings above, and its "Typography" gives labels and everything else to the data face,
+  where these frames add a third voice, the shared Saira. Each new face is vendored as the
+  eight are today.
 - **Two engraved legends** that are not on today's HUD: the Consortium's at SIG 60 and the
   Directorate's at 400 m. Each is unlit, states a doctrine's threshold in plain words, and
   stands whether or not the bend is live; the mark beside the value still shows only while

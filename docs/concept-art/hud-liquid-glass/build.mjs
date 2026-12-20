@@ -38,16 +38,23 @@ const INK = {
   asks: '#FF4FD8',
 };
 
+// The body voice, one for all four: labels, key words and lines of prose. Saira's square
+// shoulders read as engineered at 12 px, where a display face would not.
+const BODY = "'Saira'";
+const BODY_FONTS = 'family=Saira:wght@400;500;600;700';
+
 // ---- the four navies: what each changes, and nothing else ----
 const NAVIES = {
   Consortium: {
     title: 'The Klaxon — Bathyarch Consortium, liquid glass',
     fonts:
-      'family=Federo&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700',
-    titleFace: "'Federo', 'Inter', sans-serif",
-    titleSpacing: '.08em',
+      'family=Oxanium:wght@600;700&family=Share+Tech+Mono',
+    // Angular industrial, the brief this navy's face was first chosen to.
+    titleFace: "'Oxanium', 'Saira', sans-serif",
+    titleWeight: 700,
+    titleSpacing: '.06em',
     titleScale: 1,
-    mono: "'IBM Plex Mono', ui-monospace, monospace",
+    mono: "'Share Tech Mono', ui-monospace, monospace",
     accent: '#8C8378',
     glyph: 'plate',
     // Smoked bronze: the brass of the dress, as a tint in the glass.
@@ -65,11 +72,13 @@ const NAVIES = {
   Commune: {
     title: 'The Veil — Pelagia Commune, liquid glass',
     fonts:
-      'family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700',
-    titleFace: "'Fraunces', Georgia, serif",
+      'family=Audiowide&family=Space+Mono:wght@400;700',
+    // Soft rounded: wide round counters, one weight.
+    titleFace: "'Audiowide', 'Saira', sans-serif",
+    titleWeight: 400,
     titleSpacing: '.04em',
-    titleScale: 1.04,
-    mono: "'DM Mono', ui-monospace, monospace",
+    titleScale: 0.94,
+    mono: "'Space Mono', ui-monospace, monospace",
     accent: '#8FE36B',
     glyph: 'leaf',
     // Sea glass: the most liquid of the four, rounder and bending harder.
@@ -86,11 +95,13 @@ const NAVIES = {
   Directorate: {
     title: 'The Listening — Abyssal Directorate, liquid glass',
     fonts:
-      'family=Big+Shoulders+Stencil+Display:wght@700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700',
-    titleFace: "'Big Shoulders Stencil Display', 'Inter', sans-serif",
-    titleSpacing: '.1em',
-    titleScale: 1.12,
-    mono: "'JetBrains Mono', ui-monospace, monospace",
+      'family=Saira+Stencil+One&family=Kode+Mono:wght@400;600',
+    // Blocky military, still a stencil: the body face's own stencil cut.
+    titleFace: "'Saira Stencil One', 'Saira', sans-serif",
+    titleWeight: 400,
+    titleSpacing: '.07em',
+    titleScale: 1.03,
+    mono: "'Kode Mono', ui-monospace, monospace",
     accent: '#7A5A9E',
     glyph: 'chevrons',
     // Water glass in a gunmetal cut: two chamfered corners, one titanium edge.
@@ -108,14 +119,16 @@ const NAVIES = {
   Knights: {
     title: 'The Score — Hadron Knights, liquid glass',
     fonts:
-      'family=IM+Fell+English+SC&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700',
-    titleFace: "'IM Fell English SC', Georgia, serif",
-    titleSpacing: '.07em',
-    titleScale: 1.08,
-    mono: "'Courier Prime', ui-monospace, monospace",
+      'family=Bruno+Ace+SC&family=Geist+Mono:wght@400;600',
+    // Sharp, as the brief asked, in small capitals with blade-cut joins.
+    titleFace: "'Bruno Ace SC', 'Saira', sans-serif",
+    titleWeight: 400,
+    titleSpacing: '.04em',
+    titleScale: 0.93,
+    mono: "'Geist Mono', ui-monospace, monospace",
     accent: '#C9A6FF',
     glyph: 'blade',
-    // Cyanotype glass: clearest of the four, mirror rim, a ruled staff in the glass.
+    // Cyanotype glass: the least frosted of the four, a ruled staff in the glass.
     tint: [52, 96, 170],
     tintA: 0.17,
     rim: [232, 240, 255],
@@ -817,7 +830,7 @@ function page(name, N) {
       T(
         cols[0],
         143,
-        `${speed}${commune ? glyph(10) : ''} <span class="u12" style="font-family:Inter">silent</span>`,
+        `${speed}${commune ? glyph(10) : ''} <span class="u12" style="font-family:${BODY}">silent</span>`,
         'm14 ink'
       );
     inner += cell(cols[1], 128, 'ORDERED', '1,200 m');
@@ -972,7 +985,7 @@ function page(name, N) {
     })() +
     `</div>`;
 
-  const fontsHref = `https://fonts.googleapis.com/css2?${N.fonts}&display=swap`.replace(/&/g, '&amp;');
+  const fontsHref = `https://fonts.googleapis.com/css2?${N.fonts}&${BODY_FONTS}&display=swap`.replace(/&/g, '&amp;');
 
   return `<!doctype html>
 <html lang="en">
@@ -986,7 +999,7 @@ function page(name, N) {
 <link rel="stylesheet" href="${fontsHref}">
 <style>
 body{margin:0;background:#06101a}
-.frame{font-family:'Inter',system-ui,sans-serif;color:${INK.text};-webkit-font-smoothing:antialiased}
+.frame{font-family:${BODY},system-ui,sans-serif;color:${INK.text};-webkit-font-smoothing:antialiased}
 .frame *{box-sizing:border-box}
 .world{display:block}
 .sh{position:absolute;overflow:visible;pointer-events:none}
@@ -995,7 +1008,7 @@ body{margin:0;background:#06101a}
 .gr{position:absolute;left:0;top:0;overflow:visible}
 .abs{position:absolute;overflow:visible}
 .t{position:absolute;white-space:nowrap;line-height:1}
-.ti{font-family:${N.titleFace};letter-spacing:${N.titleSpacing};font-weight:700}
+.ti{font-family:${N.titleFace};letter-spacing:${N.titleSpacing};font-weight:${N.titleWeight}}
 .u12{font-size:12px}.u13{font-size:13px}.u14{font-size:14px}.u15{font-size:15px}.u20{font-size:20px}
 .m12,.m14,.m18,.m20,.big,.mono,.key,.key2{font-family:${N.mono};font-variant-numeric:tabular-nums}
 .m12{font-size:12.5px}.m14{font-size:14px}.m18{font-size:18px}.m20{font-size:21px}
