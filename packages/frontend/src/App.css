@@ -1895,9 +1895,10 @@
   /* Divided by `--panel-type` as well as by the scale, so the panel keeps its
      width in panel units as it magnifies instead of narrowing to a column that
      wraps every row twice. At 100% both are 1 and this is the old rule. 288
-     rather than the logs' 340, because this is the tall panel: at 340 its foot
-     reached into the centre of the water, and at 288 its edge stops at x 384
-     of 1,920 (§2, #2182). */
+     rather than the logs' 340, because this is the tall panel: in the frames the
+     glass was taken from, at 340 its foot reached into the centre of the water,
+     and at 288 its edge stops at x 384 of 1,920. Here it starts at x 67, so the
+     border box, band padding and border included, ends at 373 to 377 (§2, #2182). */
   width: min(288px, calc(32vw / var(--ui-scale, 1) / var(--panel-type, 1)));
   /* One cap: the room that actually exists between the top strip and what
      stands over the console — 60 panel units of strip above, and below the
