@@ -36,6 +36,7 @@ import {
   castCamera,
   CASTER_FRAGMENT,
   CASTER_VERTEX,
+  CAST_FITTING,
   CAST_THROWER,
   castTile,
   SearchlightCast,
@@ -75,6 +76,7 @@ const thrower: SearchlightHull = {
   sig: 55,
   lamps: 4,
   caster: 1,
+  fittingM: 3,
   seats: {
     bow: { x: 1040, y: -67, z: 1000 },
     mast: { x: 1016, y: -61, z: 1000 },
@@ -223,12 +225,13 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
       fragmentShader: HULL_LIGHT_ANCHORS.fragment.join('\n'),
     };
     patchHullLight(shader);
-    assert.ok(shader.fragmentShader.includes('echoesSearchCast( i, vHullWorld, vHullSelf )'));
+    assert.ok(shader.fragmentShader.includes('echoesSearchCast( i, vHullWorld, hullAsks )'));
     assert.match(shader.vertexShader, /vHullSelf = instanceCaster;/);
     // And a caster writes that id into its lamp's tile, beside its distance.
     assert.match(CASTER_VERTEX, /vCastId = instanceCaster;/);
     assert.ok(
-      CASTER_FRAGMENT.includes(`distance( vCastAt, cameraPosition ) / ${SPEC.REACH_M.toFixed(6)}`)
+      CASTER_FRAGMENT.includes('float off = distance( vCastAt, cameraPosition );') &&
+        CASTER_FRAGMENT.includes(`vec4( off / ${SPEC.REACH_M.toFixed(6)}, id, 0.0, 1.0 )`)
     );
   });
 
@@ -264,24 +267,24 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
 
     const asked: string[] = [];
     // A beam starts at a lamp on its hull (#2177), so plate of that hull is
-    // in its cone, and a sister ship there draws the thrower's batch whole.
-    // Each pass is told whose beam it is, and its program drops that hull.
-    const told: number[] = [];
+    // in its cone and casts there (#2185). Each pass is told whose beam it is
+    // and how near the lamp that hull's plate is the housing it drops.
+    const told: number[][] = [];
     assert.equal(
       cast.render(renderer.asRenderer(), scene, lights, (light) => {
         asked.push(light.lamp);
-        told.push(CAST_THROWER.value);
+        told.push([CAST_THROWER.value, CAST_FITTING.value]);
       }),
       lights.length
     );
     assert.deepEqual(asked, ['bow', 'mast', 'port', 'starboard'], 'the view is asked before each');
-    assert.deepEqual(told, [1, 1, 1, 1], 'each pass knows its thrower');
-    assert.equal(CAST_THROWER.value, NO_CASTER, 'and no pass after the last does');
+    assert.deepEqual(told, Array(4).fill([1, 3]), 'each pass knows its thrower');
+    assert.deepEqual([CAST_THROWER.value, CAST_FITTING.value], [NO_CASTER, 0], 'and no later one');
     assert.ok(
       CASTER_FRAGMENT.includes(
-        'if ( uCastThrower > 0.5 && abs( id - uCastThrower ) < 0.5 ) discard;'
+        'if ( uCastThrower > 0.5 && abs( id - uCastThrower ) < 0.5 && off < uCastFitting ) discard;'
       ),
-      'a tile holds no part of the hull that throws its beam'
+      'a tile holds its thrower, past the housing of the lamp'
     );
     assert.equal(renderer.frameDraws.length, lights.length, 'a pass a beam');
     for (const drawn of renderer.frameDraws) {

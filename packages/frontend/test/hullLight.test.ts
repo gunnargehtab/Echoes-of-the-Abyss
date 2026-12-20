@@ -232,7 +232,7 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     };
     skin.customProgramCacheKey = () => 'earlier';
     assert.equal(installHullLight(skin), true);
-    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-5');
+    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-6');
     const shader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: ShaderLib.physical.vertexShader,

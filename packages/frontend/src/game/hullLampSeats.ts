@@ -18,7 +18,7 @@
  * its model draws. A beam the list leaves out is one
  * the model draws no lamp for, and the hull throws none of that kind. A hull
  * throws one beam for now, from its bow lamp, so every mast lamp here but the
- * Knights' Harvester's, and every flood, is listed and not thrown (#2186;
+ * Knights' Harvester's, which looks at the floor ahead as a bow lamp does, and every flood, is listed and not thrown (#2186;
  * searchlights.ts). The
  * measure finds where on that part the beam leaves it, once a High template.
  */

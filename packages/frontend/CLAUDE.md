@@ -45,10 +45,10 @@ the ground's shadow read from its heights rather than rendered. Before the world
 lamp draws own cladding (`rosterBatches.ts`) and the solid stands in reach (`StandCasters.aim`)
 into a distance-and-id tile (#1927, #1928, `searchlightCast.ts`). Gate 8 licenses this one
 camera to a light. Every reader asks its tile; an instance knows its own id, so no model shadows
-itself. A hull throws one beam, its bow lamp's, or its mast lamp's where the model draws no
+itself but in the beam it throws (#2185). A hull throws one beam, its bow lamp's, or its mast lamp's where the model draws no
 bow lamp (#2186, `hullLamps`), six a frame. The mast and flood lamps #1845 added are kept
 and not thrown. A beam starts at a lit part its model draws (#2177,
-`hullLampSeats.ts`), or is not thrown, and its thrower neither takes nor shadows it. The fine snow inside a beam
+`hullLampSeats.ts`), or is not thrown, and its thrower takes and shadows it past the lamp's housing. The fine snow inside a beam
 is lit by the same uniforms (#1855, `beamMotes.ts`): one instanced cloud of the world
 pass over a lattice fixed in the world, and never the canvas's snow. The crater's decorative
 bodies draw from a High template too (#1837, `lifeLight.ts`), in the light a hull takes,

@@ -171,8 +171,8 @@ live SIG still sets how bright its beam burns, so no class throws one on Silent 
 Through 18 December 2026 the second band threw two beams, its bow lamp's and its mast
 lamp's, and the third four, with a flood to port and to starboard. Those lamps stay in
 the list below and are not thrown. One hull throws its mast lamp's beam in place of a bow
-beam, since its model draws no bow lamp: the Knights' Harvester. Which others do is open
-with the owner, on Look Calls.
+beam, since its model draws no bow lamp: the Knights' Harvester. The owner held it to that
+one on 20 December 2026, and its beam looks at the floor ahead as a bow beam does.
 
 A searchlight is a beam the world pass throws, and it starts at a lamp the model already
 draws ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). No UNIT block
@@ -236,7 +236,8 @@ Directorate's, seven the Knights' and the Commune's Corvette.
 
 Five cells read `none`, on four classes, all the Knights', whose hulls are lit by seams
 and an emitter more than by lamps. One of the four throws no beam for it: the Light
-Scout, which draws no bow lamp and whose class was given no mast lamp. The Light Scout and the Harvester draw no lit part
+Scout, which draws no bow lamp and whose class was given no mast lamp. The owner kept it
+dark on 20 December 2026. The Light Scout and the Harvester draw no lit part
 ahead of amidships. The Abyssal Submersible draws one lit part, its core seam, which the
 bow beam takes. The Clarion's lit parts stand on its centreline and its horn, and none
 on a flank, so its pair is two of the five. Giving any of them a lamp is a change to its

@@ -40,8 +40,9 @@
  * That step threw one beam a hull, off the bow, and a hull throws one
  * (docs/art-direction.md, "A beam from each lamp"): the owner decided it for
  * now on 18 December 2026 (#2186), on a class's one, two or four (#1845).
- * A hull whose model draws no bow lamp throws its mast lamp's, which looks
- * ahead and up. The second mast beam and the flood to port and to starboard
+ * A hull whose model draws no bow lamp throws its one beam from its mast
+ * lamp, at the floor ahead as a bow beam looks. The second beam, a mast
+ * lamp's that looks ahead and up, and the flood to port and to starboard
  * are kept here and no class throws them. The count is the class's, written
  * a class at a time in docs/asset-prompts-3d.md, and a beam's strength is
  * the hull's live SIG whatever the count, so limit 5 holds. Those numbers
@@ -51,7 +52,9 @@
  * beam starts at a drawn lamp"; #2177). Through #1845 each started at a
  * point this file worked out beside the model, 3 m off the bow or a beam
  * end, where no lamp stood, and the owner sent that step back on
- * 17 December 2026. A model that draws no lamp for a beam throws none.
+ * 17 December 2026. A model that draws no lamp for a beam throws none. The
+ * hull it stands on takes the beam and shadows it, past the lamp's own
+ * housing ("A hull stands in its own beam"; #2185; searchlightCast.ts).
  */
 
 import {
@@ -104,6 +107,8 @@ export interface SearchlightHull extends Source {
   seats: Partial<Record<HullLamp, At>>;
   /** Its id among the casters (rosterBatches.ts), or `NO_CASTER`: its own cladding's. */
   caster: number;
+  /** How near a lamp its plate is the lamp's housing, drawn metres (`LAMPS.FITTING_M`). */
+  fittingM: number;
 }
 
 /** A commissioned own building and the actual lip of its drawn fixture. */
@@ -126,6 +131,8 @@ export type Searchlight = Thrower & {
   dz: number;
   /** The thrower's id among the casters, or `NO_CASTER`: a hull's, never a yard's. */
   caster: number;
+  /** How near the lamp the thrower's plate casts nothing, drawn metres; 0 for a yard's. */
+  fittingM: number;
   /** Linear RGB of the navy's glow, times the beam's power at this SIG. */
   r: number;
   g: number;
@@ -210,6 +217,7 @@ export function searchlightsOf(
     return {
       ...(lamp === 'work' ? { structure: source.id, lamp } : { hull: source.id, lamp }),
       caster: 'caster' in source ? (source as SearchlightHull).caster : NO_CASTER,
+      fittingM: 'fittingM' in source ? (source as SearchlightHull).fittingM : 0,
       ...at,
       dx: ax * Math.cos(rise),
       dy: Math.sin(rise),
@@ -236,11 +244,12 @@ export function searchlightsOf(
     const pitch = Math.min(steepest!, Math.max(shallowest!, Math.atan2(fall, throwM)));
     return beam(source, lamp, at, ax, az, -pitch, share);
   };
-  // From the bow lamp `HULL_LAMP_PARTS` names, at the ground ahead.
-  const bow = (hull: SearchlightHull, seat: At): Searchlight =>
+  // A hull's first beam, at the ground ahead, from the lamp `HULL_LAMP_PARTS`
+  // names: the bow's, or the mast's where the model draws no bow lamp.
+  const ahead = (hull: SearchlightHull, lamp: 'bow' | 'mast', seat: At): Searchlight =>
     atGround(
       hull,
-      'bow',
+      lamp,
       hangAt(seat),
       Math.cos(hull.heading),
       Math.sin(hull.heading),
@@ -248,7 +257,7 @@ export function searchlightsOf(
       SPEC.DEPRESSION_DEG,
       1
     );
-  // From the highest lamp the model draws, looking ahead and up: over
+  // A second beam, from the highest lamp the model draws, looking ahead and up: over
   // level ground it meets none, so it throws a cone and no pool, and under a
   // wall it lights the rock that stands over the hull.
   const mast = (hull: SearchlightHull, seat: At): Searchlight =>
@@ -275,11 +284,10 @@ export function searchlightsOf(
       LAMPS.FLOOD.DEPRESSION_DEG,
       LAMPS.FLOOD.SHARE
     );
-  // A hull's first beam: its bow lamp's, or its mast lamp's where the model
-  // draws no bow lamp (the Knights' Harvester).
+  // One hull draws no bow lamp and throws from its mast: the Knights' Harvester.
   const firstOf = (hull: SearchlightHull): Searchlight | undefined => {
-    if (hull.seats.bow !== undefined) return bow(hull, hull.seats.bow);
-    return hull.seats.mast === undefined ? undefined : mast(hull, hull.seats.mast);
+    if (hull.seats.bow !== undefined) return ahead(hull, 'bow', hull.seats.bow);
+    return hull.seats.mast === undefined ? undefined : ahead(hull, 'mast', hull.seats.mast);
   };
   // The lamps past it that a hull has both the count and a drawn lamp for. A
   // pair or neither: a hull lit to one side alone would read as a turn.
@@ -425,7 +433,7 @@ export const SEARCHLIGHT_UNIFORMS = {
   uSearchCount: { value: 0 },
   /**
    * xyz where the beam leaves the hull; w its thrower's id among the casters,
-   * `NO_CASTER` for a yard's, so a hull's cladding passes over its own beams.
+   * `NO_CASTER` for a yard's, so a hull's cladding knows its own beams.
    */
   uSearchAt: { value: vectors(SPEC.MAX) },
   /** xyz the beam's direction; w unused. */

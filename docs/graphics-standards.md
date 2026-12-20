@@ -809,7 +809,7 @@ A hull's shadow on a hull ([art-direction.md](art-direction.md#a-hulls-shadow-on
 adds a pass a beam, six at most, before the world pass, and one target: six tiles 512
 pixels square, 1,536 × 1,024 in two half-floats a pixel, with a depth buffer. A pass
 draws the cladding of each kind of own model with one in its lamp's cone, a call per
-material per kind. Skip a hull thrower; a yard's own cladding can stand in its work light.
+material per kind. A thrower stands in its own beam, hull or yard, so its kind is drawn too.
 So a frame's calls and triangles climb with the hulls
 and structures that stand in its beams. Standing props use these same passes (#1927):
 only instances touching a beam's view are submitted, not their whole forest.
