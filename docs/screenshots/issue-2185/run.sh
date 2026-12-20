@@ -17,8 +17,8 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "tree not clean"; exit 1; }
 # The module and the patch, copied out of the tree: a checkout cannot move them.
 mkdir -p "$OUT" && cp docs/screenshots/issue-1845/staging.patch docs/screenshots/issue-2185/knights.patch "$OUT/"
-# issue-1845's module, with two cameras on a bow before its four.
-sed "s/^const POSES = \\[/&\n  ['bow', 470, 1875, 230, -60, 14, 300],\n  ['bow-two', 700, 2125, 230, -60, 14, 300],/" \
+# issue-1845's module, with two cameras on a bow before its four, and the clip still Home to Close.
+sed "s/^const POSES = \\[/&\n  ['bow', 470, 1875, 230, -60, 14, 300],\n  ['bow-two', 700, 2125, 230, -60, 14, 300],/; s/\[POSES\[0\], POSES\[1\]\]/[POSES[2], POSES[3]]/" \
   docs/screenshots/issue-1845/frames.mjs > "$OUT/frames.mjs"
 : > "$LOG"
 stop() { # only the servers this script started: both ports were free before it
