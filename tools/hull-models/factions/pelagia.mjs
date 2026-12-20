@@ -56,6 +56,7 @@ import {
   torus,
   plan,
   loft,
+  closedRidge,
   sweep,
   uvAlike,
   bothSides,
@@ -658,7 +659,7 @@ const orb = (w = 12, h = 6) => new THREE.SphereGeometry(1, w, h);
 /**
  * The three stations of a ridge's visible face: shoulder, crown, shoulder.
  * It is what the `cut` rule is asked with (`ruledRidge`), so a count never
- * hears of the underside `ridgeRing` lathes beneath it (#2189).
+ * hears of the underside `closedRidge` lathes beneath it (#2189).
  */
 const ridgeProfile = ({ crown, shoulder, halfWidth }) => [
   [-halfWidth, shoulder],
@@ -682,48 +683,21 @@ const ridgeProfile = ({ crown, shoulder, halfWidth }) => [
  * and every gate downstream counts it as a part that agrees (#646). So it
  * refuses rather than lathing it.
  *
- * The ridge is a solid (#2189). Lathed from its three stations alone it was
- * a band with no thickness and no underside in a single-sided material:
- * forty-four `growth_ring_*` parts on twelve hulls were open, a ring round a
- * skin that is not its ellipse stood up to 1.23 m off it (#1802), and
- * `contacts.mjs` tests a clip only inside a closed part (#1373). So the
- * profile runs back under itself at the shoulder radius, shoulder to
- * shoulder, and the underside faces the axis, which is out of the solid. A
- * double-sided material would have shown the band's inside and left it as
- * thin; shoulders sunk in the skin bury no edge of an ellipse round a hull
- * that is not one.
- *
- * The face above does not move, and three r169's lathe is why the far
- * shoulder is listed twice. It takes a station's normal from the segments
- * either side of it, weighted by length, and gives the first and the last
- * station one segment each: the repeat is a segment of no length, so each
- * shoulder keeps the hard normal of its own slope and the crown the smooth
- * one, where a profile closed on four stations would have rounded the far
- * shoulder into the underside. The two triangles a facet cuts across the
- * repeat have no area and are dropped from the index. The lathe's own `v`
- * is put back to 0, ½, 1 over the face, since five stations would have
- * spread it 0, ¼, ½, and runs back 1 to 0 underneath. It is a
- * `LatheGeometry` still, with its `parameters`: `facets.mjs` `ringsOf`
- * reads the station count and the `i * len + j` layout, which hold.
+ * The ridge is a solid (#2189, kit `closedRidge`, which says how the face
+ * stays the band's). Lathed from its three stations alone it was a band with
+ * no thickness and no underside in a single-sided material: forty-four
+ * `growth_ring_*` parts on twelve hulls were open, a ring round a skin that
+ * is not its ellipse stood up to 1.23 m off it (#1802), and `contacts.mjs`
+ * tests a clip only inside a closed part (#1373). Shoulders sunk in the skin
+ * bury no edge of an ellipse round a hull that is not one. The closing is
+ * the kit's since #2193, which found the Vent Tap's wellhead rings open the
+ * same way.
  */
 const ridgeRing = ({ crown, shoulder, halfWidth, facets, phase = 0 }) => {
   for (const [k, v] of Object.entries({ crown, shoulder, halfWidth, facets }))
     if (!Number.isFinite(v))
       throw new Error(`ridgeRing: ${k} is ${v} — a ridge is crown, shoulder, halfWidth, facets`);
-  const face = ridgeProfile({ crown, shoulder, halfWidth });
-  const repeat = face.length - 1;
-  const geo = loft([...face, face[repeat], face[0]], facets, phase);
-  const len = face.length + 2;
-  // Two triangles to a quad, `len - 1` quads to a facet, in station order.
-  const index = geo.getIndex().array;
-  const kept = [];
-  for (let q = 0; q < index.length / 6; q++)
-    if (q % (len - 1) !== repeat) kept.push(...index.slice(q * 6, q * 6 + 6));
-  geo.setIndex(kept);
-  const v = [...face.map((_, j) => j / repeat), 1, 0];
-  const uv = geo.attributes.uv;
-  for (let k = 0; k < uv.count; k++) uv.setY(k, v[k % len]);
-  return geo;
+  return closedRidge(ridgeProfile({ crown, shoulder, halfWidth }), facets, phase);
 };
 
 /**
