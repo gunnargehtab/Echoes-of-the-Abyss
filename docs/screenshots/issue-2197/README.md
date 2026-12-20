@@ -43,6 +43,16 @@ work [Home](gpu/frames/commune-work-home.png), [Close](gpu/frames/commune-work-c
 [Survey](gpu/frames/commune-work-survey.png). [The clip](gpu/built/clip.mp4) is the Consortium's at
 work, Home to the sheets' camera.
 
+### The Consortium's lamp, moved
+
+The owner accepted the look on 20 December 2026 with one change: "hang the Consortium's lamp
+where it shows from above". Under the bow plate the beam left the keel and the lamp did not
+show. It now hangs on a boom out of the bow plate's starboard flank, and its pool lands that
+far to starboard of the keel. The sheets above and the Consortium's readings are retaken with
+it. [The clip](gpu/built/clip.mp4) still shows it under the plate.
+
+![The Consortium's Harvester close up: the lamp under the bow at work, then on its boom at rest and at work, lit at the bow's corner](gpu/built/consortium-boom.jpg)
+
 ### Low moves by one lamp
 
 **This departs from a held condition**: the issue and `dev-loop`'s look-work rule both say Low
