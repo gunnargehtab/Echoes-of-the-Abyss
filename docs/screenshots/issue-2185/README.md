@@ -8,7 +8,8 @@ The [target frame](../issue-1799/README.md) and its cameras stay locked.
 **The named GPU drew every frame here**, on 20 December 2026: the GTX 1070 of
 [graphics-standards.md](../../graphics-standards.md) gate 6, in headed Edge at
 1920 × 1080 and pixel ratio 1, with reduced motion on. Every drive exited 0 with no
-console error, and each `readings.json` names the card. The owner alone accepts the look.
+console error, and each `readings.json` names the card. The owner alone accepts the look,
+and takes [#2186](../issue-2186/README.md)'s one beam a hull on these frames too.
 
 ## The number, decided
 
@@ -60,7 +61,8 @@ Both rest at SIG 18, where a beam is faint before anything cuts it.
 ## Low does not move
 
 Low throws no beam, at `main` or on the branch, and the two draw the same pixels. `main` is
-`456b886e`, taken twice for the noise, and the marine snow is off:
+`456b886e`, taken twice for the noise. The marine snow is off, and the fog with it, since
+one setting holds both:
 
 ```sh
 node tools/render-stack/framediff.mjs docs/screenshots/issue-2185/gpu/low-main-a/01-low-home.png \
@@ -80,13 +82,18 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-2185/gpu/low-main-a
 The other two cameras are the same command over `02-low-close.png` and
 `03-low-survey.png`.
 
-**Why the snow is off.** With it on, six takes split in two. Four of `main` stood together,
-two of the branch stood together, and 1.4% of Home's pixels lay between the two sets, all
-of them snow. The specks are [the same cloud a pixel or two lower](gpu/snow-heights.png).
-It sinks until reduced motion reaches it, and how long that takes is the page load's
-(`water.ts`, `MarineSnow.update`). This change touches no line of that file.
-[issue-2186](../issue-2186/README.md#low-does-not-move)'s two takes of `main` stand the
-same 1.38% apart.
+**Why the snow is off.** With it on, a page load leaves the snow at one of two heights,
+[a pixel or two apart](gpu/snow-heights.png). It sinks until reduced motion reaches it, and
+how long that takes is the load's (`water.ts`, `MarineSnow.update`). This change touches no
+line of that file. Four takes of `main` stood at one height and two of the branch at the
+other, 1.4% of Home's pixels apart. That is the load and not the branch, since
+[issue-2186](../issue-2186/README.md#low-does-not-move)'s two takes of `main` stand at both.
+Read against those two, with the fog and the snow on:
+
+| Home | Against | Mean of 255 | Moved over 2 |
+| --- | --- | --- | --- |
+| [The branch](gpu/low-snow/01-low-home.png) | `main`, [issue-2186's second take](../issue-2186/gpu/low-main-b/01-low-home.png) | 0.01 | 0.01% |
+| [`main`](gpu/low-snow/main-01-low-home.png) | `main`, [issue-2186's first take](../issue-2186/gpu/low-main-a/01-low-home.png) | 0.00 | 0.00% |
 
 ## What a frame costs
 
@@ -100,13 +107,14 @@ tree taken in turn. Gate 6's budget is 8 ms.
 | Low | 2.53, 2.55 | 2.55, 2.54 | 2.71 |
 | Survey | 2.73, 2.73 | 2.73, 2.74 | 2.87 |
 
-**The change costs nothing the timer can tell from its own spread**, 0.06 ms at most. The
+**The change costs about 0.04 ms at Home and nothing the timer can tell at the other
+three**: two runs of one tree differ by up to 0.03. The
 thrower's own kind is drawn into its beam's map, so Home goes from 72 calls to 76 and from
 866,021 triangles to 876,435, under the crater's 950,000.
 
 One frame of one built run read 21.2 ms unqueued, at the first camera of the drive, over
-the display's 16.7. The second built run's worst there was 5.8 ms, and no other frame of
-the six drives passed 6.5.
+the display's 16.7. The second built run's worst there was 5.8 ms. No other frame passed
+6.5 in those four drives, the Knights' one or [the fleet at rest](gpu/rest/readings.json).
 
 ## Taking them again
 

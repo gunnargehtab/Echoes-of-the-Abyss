@@ -567,7 +567,8 @@ export function searchFirst(px: number, py: number): number {
  * from the lamp, of the beam's reach and less the bias, is open. `held` is
  * what the tile holds there: how far the nearest caster stands, and its id.
  * A point is open when nothing stands nearer, or when what does is the model
- * the point is on (`self`): a model never shadows itself.
+ * the point is on (`self`): a model shadows itself in no beam but the one it
+ * throws, where its cladding asks as the ground does (hullLight.ts).
  */
 export function castTap(held: { reach: number; id: number }, reach: number, self: number): number {
   return held.reach >= reach || Math.abs(held.id - self) < 0.5 ? 1 : 0;

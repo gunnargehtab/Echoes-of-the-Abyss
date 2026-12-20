@@ -738,9 +738,9 @@ rounds that share them stay, and a count past one throws them again.
 - **A hull with no bow lamp throws its mast beam in its place.** One does: the Knights'
   Harvester, which threw that beam alone before. The owner held it to that hull on
   20 December 2026, and turned the beam: it looks at the floor a throw ahead, as a bow
-  beam does, and not ahead and up. It takes the bow beam's place in the frame's six too, ahead of a yard, since it is that
-  hull's one beam. The other reading leaves it after the yards, where it stood as a
-  second lamp, and a working base could then darken it.
+  beam does, and not ahead and up. It takes the bow beam's place in the frame's six too,
+  ahead of a yard, since it is that hull's one beam. The other reading leaves it after the
+  yards, where it stood as a second lamp, and a working base could then darken it.
 - **A hull listed with neither throws none.** One is: the Knights' Light Scout, which
   draws no bow lamp and whose class was given no mast lamp. The owner kept it dark on
   20 December 2026, and its model gains no lamp.
@@ -909,7 +909,7 @@ cone, its shadow and its share of the frame's six are as they were.
   lamp to **at least half way from the model's middle to its top, or none**, and takes
   the mast beam from those 15. The call fell away on 18 December 2026 with the second
   beam. One hull still throws from one of the 15, the Knights' Harvester at 0.42 of the
-  way up, and its beam is in the call on mast beams.
+  way up, and that beam looks at the floor ahead.
 - **A beam with no lamp is not thrown.** A class's count is the most its hulls throw. At
   one beam a hull, one class is dark for it, the Knights' Light Scout.
   Of the lamps #1845 gave, five are not drawn, on four classes, all the Knights': the Light Scout's and the
@@ -917,8 +917,8 @@ cone, its shadow and its share of the frame's six are as they were.
   floods. Two other readings were written. **The nearest lit part** starts the Light
   Scout's bow beam at a navigation mark aft of amidships, and two beams of the Abyssal
   Submersible at its one seam. **A lamp added to those four models** is shape-work, and
-  the owner declined a new fitting as the general answer. This call is the owner's, on
-  Look Calls with the frames.
+  the owner declined a new fitting as the general answer. The owner took the rule as
+  built on 20 December 2026: the Light Scout stays dark.
 - **A flood pair is whole.** A model with a lamp on one flank alone throws neither
   flood, since a hull lit to one side would read as a turn. No row of the list is so.
 - **A hull takes and shadows its own beams.** As first built it did neither, and a
@@ -976,7 +976,8 @@ and less ground.*
 
 `packages/frontend/test/searchlights.test.ts` holds the thrower's id and its housing to
 each beam, and the cladding's program to this rule.
-`packages/frontend/test/searchlightCast.test.ts` holds the casters' pass to it.
+`packages/frontend/test/searchlightCast.test.ts` holds the casters' pass to it, and
+`packages/frontend/test/rendererSmoke.test.ts` holds the view to drawing the thrower there.
 
 #### A structure lights its approach
 
@@ -1847,10 +1848,11 @@ things a fish has not. Where it glides is
   white in a beam. A bow beam is thrown down and the manta swims 131 to
   199 m deep, over the hulls' 300 m, so at rest no bow beam reaches it. A hull ordered
   above it can put it in one, where a belly at 0.7 takes half the beam, and no frame of
-  that is taken. A mast lamp looks up, and the Knights' Harvester alone throws from one
-  ([A beam from each lamp](#a-beam-from-each-lamp)): a hull at rest that heads toward
-  the loop puts the manta in that beam. The owner kept the lamp on the frames of
-  28 November 2026, and the reading of a belly at 0.7 in it waits for #1637's run.
+  that is taken. No beam looks up now: the Knights' Harvester, the one hull that throws
+  from its mast lamp, looks at the floor ahead since 20 December 2026
+  ([A beam from each lamp](#a-beam-from-each-lamp)). The reading of a belly at 0.7 in a
+  mast beam, owed to #1637's run since 28 November, falls away until a second beam is
+  thrown.
 - **The Lid's glow comes through its wings.** A wing is centimetres thick at its margin
   and the body 1.5 m at its centre. A face that looks down takes, beside the rest, the
   Lid's glow that stands on the back over it, less what the body between keeps: all of

@@ -1,6 +1,5 @@
 // How much of its own beam each hull's cladding stands in (#2185), over every
-// committed model: what a beam loses to its own hull once the hull shadows it,
-// and how near the lamp the first lit plate stands.
+// committed model: what a beam loses to its own hull once the hull shadows it.
 //
 //   cd packages/frontend && node --import tsx --import ./test/support/viteAssets.mjs \
 //     ../../docs/screenshots/issue-2185/own-plate.mjs > ../../docs/screenshots/issue-2185/own-plate.md
