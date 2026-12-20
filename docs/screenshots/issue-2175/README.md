@@ -92,7 +92,7 @@ are the steps' own.
 | --- | --- | --- | --- | --- |
 | A staged Cruiser's beam from its bow lamp, its deck in the beam | [deut](searchlights/bow-deuteranopia.jpg) | [prot](searchlights/bow-protanopia.jpg) | [trit](searchlights/bow-tritanopia.jpg) | [issue-2185](../issue-2185/gpu/commune-cruiser.png) |
 | The Consortium's Harvester at work under its lamp | [deut](searchlights/work-near-deuteranopia.jpg) | [prot](searchlights/work-near-protanopia.jpg) | [trit](searchlights/work-near-tritanopia.jpg) | [issue-2197](../issue-2197/README.md#as-built) |
-| The study's fleet at rest, at Close | [deut](searchlights/rest-close-deuteranopia.jpg) | [prot](searchlights/rest-close-protanopia.jpg) | [trit](searchlights/rest-close-tritanopia.jpg) | [issue-2186](../issue-2186/README.md) |
+| The study's fleet at rest, at Close | [deut](searchlights/rest-close-deuteranopia.jpg) | [prot](searchlights/rest-close-protanopia.jpg) | [trit](searchlights/rest-close-tritanopia.jpg) | [held-close-a](searchlights/held-close-a.png), the same pose and tree |
 
 **Reduced motion.** [held.mjs](../issue-2154/held.mjs) took Close and Home twice on one
 page, 20 s apart, with the snow on. From the repository's root, `node tools/render-stack/framediff.mjs

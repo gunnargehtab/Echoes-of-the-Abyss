@@ -888,8 +888,8 @@ one at High.
 
 #### A beam starts at a drawn lamp
 
-*High only. Accepted on 20 December 2026, by the owner, on the named GPU's frames, with
-the rest of the searchlight look
+*High only. Accepted on 20 December 2026, by the owner, on the named GPU's frames of
+[issue-2185](screenshots/issue-2185/README.md), with the rest of the searchlight look
 ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). It adds no
 number. The owner sent [A beam from each lamp](#a-beam-from-each-lamp) back on 17 December 2026, on the
 staged Commune Cruiser's frame ([issue-2175](screenshots/issue-2175/README.md)): each
