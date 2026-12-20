@@ -82,11 +82,15 @@ LOW="QUALITY=low FRAMES=home,close,survey"
 want low-main-a && run low-main-a "$MAIN" - $LOW
 want low-main-b && run low-main-b "$MAIN" - $LOW
 want low && run low "$HOME_REF" - $LOW
-# A boot of main settles in one of two states at Low, 1.4% of Home's pixels apart, so
-# more takes of each tree show both.
 want low-main-c && run low-main-c "$MAIN" - $LOW
 want low-main-d && run low-main-d "$MAIN" - $LOW
 want low-b && run low-b "$HOME_REF" - $LOW
+# The snow sinks for the frame or two before reduced motion reaches it, so its specks
+# stand at one of two heights from boot to boot. With the snow off nothing is left to.
+CLEAR='SETTINGS_JSON={"reducedMotion":true,"reducedMotionChosen":true,"waterDensity":0}'
+want clear-main-a && run clear-main-a "$MAIN" - $LOW "$CLEAR"
+want clear-main-b && run clear-main-b "$MAIN" - $LOW "$CLEAR"
+want clear && run clear "$HOME_REF" - $LOW "$CLEAR"
 want time-main-a && run time-main-a "$MAIN" "$C" QUALITY=high
 want time-a && run time-a "$HOME_REF" "$C" QUALITY=high
 want time-main-b && run time-main-b "$MAIN" "$C" QUALITY=high
