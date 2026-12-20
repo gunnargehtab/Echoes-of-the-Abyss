@@ -82,8 +82,8 @@ lines and nothing else.
 ## Faces
 
 On 20 December the owner asked for more futuristic faces. Each navy's two were set again
-to the brief its first faces were picked to ([art-direction.md](../../art-direction.md),
-"Fonts"): angular industrial, soft rounded, blocky military and sharp. Every data face
+against the brief its first faces were picked to ([art-direction.md](../../art-direction.md),
+"Fonts"): angular industrial, soft rounded, blocky military and sharp serif. Every data face
 stays monospaced and near the width the columns were set for: Martian Mono and Azeret
 Mono were tried and dropped, since the contact log's columns collide in them.
 
@@ -94,24 +94,39 @@ Mono were tried and dropped, since the contact log's columns collide in them.
 | Directorate | Saira Stencil One | Kode Mono | Big Shoulders Stencil, JetBrains Mono |
 | Knights | Bruno Ace SC | Geist Mono | IM Fell English SC, Courier Prime |
 
+Three keep their brief's word. The Knights' titles do not, and that took a call:
+
+- **A, taken: Bruno Ace SC.** Sharp and wide, of one family with the other three faces.
+  It drops the serif the brief asked for.
+- **B: Cinzel.** A sharp serif cut from Roman capitals, which keeps the brief's word. It
+  reads as old rather than futuristic beside the other three.
+- **C: IM Fell English SC, round two's face, for the Knights' titles only.** It keeps the
+  face the owner has already seen, and the frames lose one futuristic seat.
+
+A is taken because the owner asked for futuristic faces; B is set on the Knights' sheet
+beside it, so the brief's word can be weighed in its seat.
+
 The other words, labels, key names and the objectives' lines, share one body face in all
 four: Saira, whose square shoulders read as engineered at 12 px. This round's first frames
-set them in Inter, the client shell's face. Each sheet sets one navy's frame in round two's
-faces, the faces drawn and two more pairings, in their seats:
-[Consortium](faces/Consortium.jpg), [Commune](faces/Commune.jpg),
-[Directorate](faces/Directorate.jpg), [Knights](faces/Knights.jpg); and one sets
-[the body face](faces/body.jpg). The faces drawn, and every other face on the sheets but
-Syncopate (Apache 2.0), are under the SIL Open Font License 1.1, as the faces they would
-replace are.
+set them in Inter, the client shell's face. A percent sign in running text takes the body
+face too, since Kode Mono's reads as "/." at 12 to 14 px. Labels stay out of the data face
+for width: "disabled — silent running", in capitals at 12 px and .12em, needs 198 to 220 px
+in the four data faces, and a key 174 px wide holds 146 px of text. Saira sets it in 139 px.
+
+Each sheet sets one navy's frame in round two's faces and body, the faces drawn and two
+more pairings, in their seats: [Consortium](faces/Consortium.jpg),
+[Commune](faces/Commune.jpg), [Directorate](faces/Directorate.jpg) and
+[Knights](faces/Knights.jpg); and one sets [the body face](faces/body.jpg). Every face on
+the sheets is under the SIL Open Font License 1.1, as the faces they would replace are.
 
 ## The four frames
 
 | Navy | Chrome | Centre box | Controls under 44 px | Type under 12 px | Texts under floor | Frame |
 | --- | --- | --- | --- | --- | --- | --- |
-| Consortium | 37.3 % | 0 px | 0 of 30 | 0 | 0 of 203 | [render](renders/Consortium.jpg) |
-| Commune | 37.1 % | 0 px | 0 of 30 | 0 | 0 of 199 | [render](renders/Commune.jpg) |
-| Directorate | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 204 | [render](renders/Directorate.jpg) |
-| Knights | 37.5 % | 0 px | 0 of 30 | 0 | 0 of 199 | [render](renders/Knights.jpg) |
+| Consortium | 37.3 % | 0 px | 0 of 30 | 0 | 0 of 205 | [render](renders/Consortium.jpg) |
+| Commune | 37.1 % | 0 px | 0 of 30 | 0 | 0 of 200 | [render](renders/Commune.jpg) |
+| Directorate | 37.4 % | 0 px | 0 of 30 | 0 | 0 of 207 | [render](renders/Directorate.jpg) |
+| Knights | 37.5 % | 0 px | 0 of 30 | 0 | 0 of 200 | [render](renders/Knights.jpg) |
 
 Chrome counts every pixel the HUD changes, glass and shadow included: the clear rim and
 the frosted field both count, though the water shows through each. About 2.6 points of it
@@ -155,8 +170,8 @@ Taking any frame means amending the bible first:
   The doctrine marks and their rules stand as §12.5 writes them.
 - **The faces.** [style-neon-noir.md](../../style-neon-noir.md) "Type" would take the four
   pairings above, and its "Typography" gives labels and everything else to the data face,
-  where these frames add a third voice, the shared Saira. Each new face is vendored as the
-  eight are today.
+  where these frames add a third voice, the shared Saira. Each new face would be vendored
+  as the eight are today.
 - **Two engraved legends** that are not on today's HUD: the Consortium's at SIG 60 and the
   Directorate's at 400 m. Each is unlit, states a doctrine's threshold in plain words, and
   stands whether or not the bend is live; the mark beside the value still shows only while

@@ -1,6 +1,8 @@
 // Sets each navy's frame in other faces and renders the four side by side, so faces are
-// judged in their seats and not in a type specimen. Per navy: round two's faces, the faces
-// the frames carry, and two more futuristic pairings; then one sheet of body faces.
+// judged in their seats and not in a type specimen. Per navy: round two's faces (its
+// display and data faces at style-neon-noir.md "Type"'s weights, and the body its Hero
+// artboard set), the faces the frames carry, and two more futuristic pairings; then one
+// sheet of body faces. The Knights' B keeps the sharp serif their brief asked for.
 //   node faces.mjs               writes faces/<Navy>.jpg and faces/body.jpg
 // Each pairing keeps its data face monospaced (style-neon-noir.md "Typography"). Wide
 // monos, Martian Mono and Azeret Mono, were tried and dropped: the log's columns collide.
@@ -18,31 +20,33 @@ mkdirSync(TMP, { recursive: true });
 
 const INTER = { body: "'Inter'", bq: 'family=Inter:wght@400;500;600;700' };
 const SAIRA = { body: "'Saira'", bq: 'family=Saira:wght@400;500;600;700' };
-// scale: the title scale, as build.mjs's titleScale; wide faces run smaller.
-const face = (label, q, title, w, sp, scale, mono, body = SAIRA) => ({ label, q, title, w, sp, scale, mono, ...body });
+// scale: the title scale, as build.mjs's titleScale; wide faces run smaller. bw: the
+// SIG numeral's weight, 400 where the data face has one weight, so it is never faux bold.
+const face = (label, q, title, w, sp, scale, mono, body = SAIRA, bw = 600) => ({ label, q, title, w, sp, scale, mono, bw, ...body });
+const body = (name, q) => ({ body: `'${name}'`, bq: q });
 const SETS = {
   Consortium: [
-    face('Round two: Federo + IBM Plex Mono, body Inter', 'family=Federo&family=IBM+Plex+Mono:wght@400;500;600', "'Federo'", 700, '.08em', 1, "'IBM Plex Mono'", INTER),
-    face('As drawn: Oxanium + Share Tech Mono', 'family=Oxanium:wght@600;700&family=Share+Tech+Mono', "'Oxanium'", 700, '.06em', 1, "'Share Tech Mono'"),
+    face("Round two's: Federo + IBM Plex Mono, body IBM Plex Sans Condensed", 'family=Federo&family=IBM+Plex+Mono:wght@400;500;600', "'Federo'", 400, '.08em', 1, "'IBM Plex Mono'", body('IBM Plex Sans Condensed', 'family=IBM+Plex+Sans+Condensed:wght@400;500;600;700')),
+    face('As drawn: Oxanium + Share Tech Mono', 'family=Oxanium:wght@600;700&family=Share+Tech+Mono', "'Oxanium'", 700, '.06em', 1, "'Share Tech Mono'", SAIRA, 400),
     face('B: Chakra Petch + Kode Mono', 'family=Chakra+Petch:wght@600;700&family=Kode+Mono:wght@400;600', "'Chakra Petch'", 700, '.06em', 1, "'Kode Mono'"),
-    face('C: Michroma + Share Tech Mono', 'family=Michroma&family=Share+Tech+Mono', "'Michroma'", 400, '.04em', 0.8, "'Share Tech Mono'"),
+    face('C: Michroma + Share Tech Mono', 'family=Michroma&family=Share+Tech+Mono', "'Michroma'", 400, '.04em', 0.8, "'Share Tech Mono'", SAIRA, 400),
   ],
   Commune: [
-    face('Round two: Fraunces + DM Mono, body Inter', 'family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Mono:wght@400;500', "'Fraunces'", 700, '.04em', 1.04, "'DM Mono'", INTER),
+    face("Round two's: Fraunces + DM Mono, body Quicksand", 'family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Mono:wght@400;500', "'Fraunces'", 600, '.04em', 1.04, "'DM Mono'", body('Quicksand', 'family=Quicksand:wght@400;500;600;700'), 500),
     face('As drawn: Audiowide + Space Mono', 'family=Audiowide&family=Space+Mono:wght@400;700', "'Audiowide'", 400, '.04em', 0.94, "'Space Mono'"),
     face('B: Jura + Red Hat Mono', 'family=Jura:wght@600;700&family=Red+Hat+Mono:wght@400;600', "'Jura'", 700, '.06em', 1.1, "'Red Hat Mono'"),
     face('C: Exo 2 + Geist Mono', 'family=Exo+2:wght@600;700&family=Geist+Mono:wght@400;600', "'Exo 2'", 700, '.04em', 1.04, "'Geist Mono'"),
   ],
   Directorate: [
-    face('Round two: Big Shoulders Stencil + JetBrains Mono, body Inter', 'family=Big+Shoulders+Stencil+Display:wght@700;800&family=JetBrains+Mono:wght@400;500;700', "'Big Shoulders Stencil Display'", 700, '.1em', 1.12, "'JetBrains Mono'", INTER),
+    face("Round two's: Big Shoulders Stencil + JetBrains Mono, body Saira Semi Condensed", 'family=Big+Shoulders+Stencil+Display:wght@700;800&family=JetBrains+Mono:wght@400;500;700', "'Big Shoulders Stencil Display'", 700, '.1em', 1.12, "'JetBrains Mono'", body('Saira Semi Condensed', 'family=Saira+Semi+Condensed:wght@400;500;600;700')),
     face('As drawn: Saira Stencil One + Kode Mono', 'family=Saira+Stencil+One&family=Kode+Mono:wght@400;600', "'Saira Stencil One'", 400, '.07em', 1.03, "'Kode Mono'"),
-    face('B: Orbitron + Share Tech Mono', 'family=Orbitron:wght@700;800&family=Share+Tech+Mono', "'Orbitron'", 800, '.07em', 0.94, "'Share Tech Mono'"),
+    face('B: Orbitron + Share Tech Mono', 'family=Orbitron:wght@700;800&family=Share+Tech+Mono', "'Orbitron'", 800, '.07em', 0.94, "'Share Tech Mono'", SAIRA, 400),
     face('C: Teko + JetBrains Mono', 'family=Teko:wght@500;600&family=JetBrains+Mono:wght@400;500;700', "'Teko'", 600, '.08em', 1.37, "'JetBrains Mono'"),
   ],
   Knights: [
-    face('Round two: IM Fell English SC + Courier Prime, body Inter', 'family=IM+Fell+English+SC&family=Courier+Prime:wght@400;700', "'IM Fell English SC'", 700, '.07em', 1.08, "'Courier Prime'", INTER),
-    face('As drawn: Bruno Ace SC + Geist Mono', 'family=Bruno+Ace+SC&family=Geist+Mono:wght@400;600', "'Bruno Ace SC'", 400, '.04em', 0.93, "'Geist Mono'"),
-    face('B: Syncopate + Red Hat Mono', 'family=Syncopate:wght@400;700&family=Red+Hat+Mono:wght@400;600', "'Syncopate'", 700, '.04em', 0.84, "'Red Hat Mono'"),
+    face("Round two's: IM Fell English SC + Courier Prime, body IM Fell English", 'family=IM+Fell+English+SC&family=Courier+Prime:wght@400;700', "'IM Fell English SC'", 400, '.07em', 1.08, "'Courier Prime'", body('IM Fell English', 'family=IM+Fell+English')),
+    face('As drawn: Bruno Ace SC + Geist Mono, sharp with no serif', 'family=Bruno+Ace+SC&family=Geist+Mono:wght@400;600', "'Bruno Ace SC'", 400, '.04em', 0.93, "'Geist Mono'"),
+    face('B: Cinzel + Red Hat Mono, a sharp serif', 'family=Cinzel:wght@600;700&family=Red+Hat+Mono:wght@400;600', "'Cinzel'", 700, '.06em', 1, "'Red Hat Mono'"),
     face('C: Tektur + Kode Mono', 'family=Tektur:wght@600;700&family=Kode+Mono:wght@400;600', "'Tektur'", 700, '.05em', 1.08, "'Kode Mono'"),
   ],
 };
@@ -72,6 +76,8 @@ function swap(html, c, drawn) {
   html = html.replace(/(\.s-badge\{font-family:)[^;]*;/, `$1${c.mono},ui-monospace,monospace;`);
   html = html.replace(/(\.frame\{font-family:)[^,]*,/, `$1${c.body},`);
   html = html.replace(/style="font-family:'Saira'"/g, `style="font-family:${c.body.replace(/'/g, '')}"`);
+  html = html.replace(/\.pct\{font-family:[^,]*,/, `.pct{font-family:${c.body},`);
+  html = html.replace(/(\.big\{font-size:64px;font-weight:)\d+/, `$1${c.bw}`);
   const k = c.scale / drawn;
   return html.replace(/(class="t ti[^"]*"[^>]*?font-size:)([\d.]+)px/g, (m, a, s) => `${a}${(Number(s) * k).toFixed(1)}px`);
 }

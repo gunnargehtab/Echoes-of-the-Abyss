@@ -55,6 +55,8 @@ const NAVIES = {
     titleSpacing: '.06em',
     titleScale: 1,
     mono: "'Share Tech Mono', ui-monospace, monospace",
+    // Share Tech Mono has one weight: the numeral is drawn in it, never synthesised bold.
+    bigWeight: 400,
     accent: '#8C8378',
     glyph: 'plate',
     // Smoked bronze: the brass of the dress, as a tint in the glass.
@@ -79,6 +81,7 @@ const NAVIES = {
     titleSpacing: '.04em',
     titleScale: 0.94,
     mono: "'Space Mono', ui-monospace, monospace",
+    bigWeight: 600,
     accent: '#8FE36B',
     glyph: 'leaf',
     // Sea glass: the most liquid of the four, rounder and bending harder.
@@ -102,6 +105,7 @@ const NAVIES = {
     titleSpacing: '.07em',
     titleScale: 1.03,
     mono: "'Kode Mono', ui-monospace, monospace",
+    bigWeight: 600,
     accent: '#7A5A9E',
     glyph: 'chevrons',
     // Water glass in a gunmetal cut: two chamfered corners, one titanium edge.
@@ -126,6 +130,7 @@ const NAVIES = {
     titleSpacing: '.04em',
     titleScale: 0.93,
     mono: "'Geist Mono', ui-monospace, monospace",
+    bigWeight: 600,
     accent: '#C9A6FF',
     glyph: 'blade',
     // Cyanotype glass: the least frosted of the four, a ruled staff in the glass.
@@ -424,8 +429,10 @@ function page(name, N) {
     const inner =
       svg +
       title(20, 18, 'SIG', 16) +
-      T(20, 34, '042', 'big am sg', 'text-shadow:0 0 18px rgba(242,178,51,.35)') +
-      T(150, 64, '/ 100', 'm20 lb') +
+      // One line, so `/ 100` follows the numeral's own width in every navy's data face.
+      // Inline blocks, so each box is its line and not the face's taller content area,
+      // which reaches over the rim and is what measure.mjs reads the water behind.
+      `<span class="t" style="left:20px;top:30px"><span class="big am sg ib" style="text-shadow:0 0 18px rgba(242,178,51,.35)">042</span><span class="m20 lb ib" style="margin-left:16px">/ 100</span></span>` +
       `<span class="t u12 lb" data-role="label" style="right:20px;top:22px;text-align:right">3 UNITS · 0 LOUD · DRIVE HUM</span>` +
       T(tx - 3, ty + th + 14, '0', 'm12 lb', '') +
       T(at(30) - 7, ty + th + 14, '30', 'm12 lb', '') +
@@ -987,6 +994,9 @@ function page(name, N) {
 
   const fontsHref = `https://fonts.googleapis.com/css2?${N.fonts}&${BODY_FONTS}&display=swap`.replace(/&/g, '&amp;');
 
+  // A percent sign in running text is set in the body face in all four: Kode Mono's reads
+  // as "/." at 12 to 14 px, on the very numbers a doctrine is stated in.
+  const pct = (html) => html.replace(/%(?=[ <])/g, '<span class="pct">%</span>');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -1012,7 +1022,8 @@ body{margin:0;background:#06101a}
 .u12{font-size:12px}.u13{font-size:13px}.u14{font-size:14px}.u15{font-size:15px}.u20{font-size:20px}
 .m12,.m14,.m18,.m20,.big,.mono,.key,.key2{font-family:${N.mono};font-variant-numeric:tabular-nums}
 .m12{font-size:12.5px}.m14{font-size:14px}.m18{font-size:18px}.m20{font-size:21px}
-.big{font-size:64px;font-weight:600;letter-spacing:-.02em}
+.ib{display:inline-block}
+.big{font-size:64px;font-weight:${N.bigWeight};letter-spacing:-.02em}
 .b{font-weight:600}
 .ink{color:${INK.text}}.tt{color:#DCE6EC}.lb{color:${INK.label}}.of{color:${INK.off}}
 .am{color:${INK.sigMid}}.rd{color:${INK.threat}}.tl{color:${INK.tells}}.ak{color:${INK.asks}}
@@ -1035,6 +1046,7 @@ body{margin:0;background:#06101a}
 .pill.ask{background:rgba(255,79,216,.07);box-shadow:inset 0 0 0 1px rgba(255,79,216,.45),inset 0 1px 0 rgba(255,255,255,.14)}
 .tab-on{border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.35),0 3px 10px rgba(0,0,0,.45)}
 .ic{display:block}
+.pct{font-family:${BODY},sans-serif}
 </style>
 </helmet>
 <div class="frame" style="width:1920px;height:1080px;position:relative;overflow:hidden">
@@ -1050,8 +1062,8 @@ ${filters.join('\n')}
 </defs>
 </svg>
 ${shadows.join('\n')}
-${panels.join('\n')}
-${hint}
+${pct(panels.join('\n'))}
+${pct(hint)}
 </div>
 </x-dc>
 <script>
