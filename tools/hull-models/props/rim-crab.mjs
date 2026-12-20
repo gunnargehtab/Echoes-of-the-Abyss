@@ -140,7 +140,14 @@ function limb(joints, bearing, sides, tip = null) {
       ];
     })
   );
-  return seabed.shaft(rings, { end: tip });
+  // Wound by the rings' own order, not against a point taken for inside
+  // (seabed.mjs `shaft` `wound`, the drift jelly's since #1837). A band's
+  // inside is guessed as the midpoint of its two rings' middles, and a leg
+  // bends at the knee: one facet of the band there passed the wrong side of
+  // that point on every leg and faced in, three edges run twice the same
+  // way (#2187). Every ring here runs the same way round, so the order is
+  // enough, and only a facet's corner order changes.
+  return seabed.shaft(rings, { end: tip, wound: true });
 }
 
 // --- the legs ---------------------------------------------------------------------
