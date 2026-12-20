@@ -12,7 +12,16 @@
     "deny": [
       "mcp__github__enable_pr_auto_merge",
       "mcp__claude_ai_github__enable_pr_auto_merge",
-      "mcp__plugin_github_github__enable_pr_auto_merge"
+      "mcp__plugin_github_github__enable_pr_auto_merge",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)"
     ]
   },
   "hooks": {
