@@ -1,7 +1,7 @@
 // Sets each navy's frame in other faces and renders the four side by side, so faces are
 // judged in their seats and not in a type specimen. Per navy: round two's faces (its
-// display and data faces at style-neon-noir.md "Type"'s weights, and the body its Hero
-// artboard set), the faces the frames carry, and two more futuristic pairings; then one
+// display face at style-neon-noir.md "Type"'s weight, and the body its Hero artboard
+// set), the faces the frames carry, and two more futuristic pairings; then one
 // sheet of body faces. The Knights' B keeps the sharp serif their brief asked for.
 //   node faces.mjs               writes faces/<Navy>.jpg and faces/body.jpg
 // Each pairing keeps its data face monospaced (style-neon-noir.md "Typography"). Wide
@@ -26,7 +26,7 @@ const face = (label, q, title, w, sp, scale, mono, body = SAIRA, bw = 600) => ({
 const body = (name, q) => ({ body: `'${name}'`, bq: q });
 const SETS = {
   Consortium: [
-    face("Round two's: Federo + IBM Plex Mono, body IBM Plex Sans Condensed", 'family=Federo&family=IBM+Plex+Mono:wght@400;500;600', "'Federo'", 400, '.08em', 1, "'IBM Plex Mono'", body('IBM Plex Sans Condensed', 'family=IBM+Plex+Sans+Condensed:wght@400;500;600;700')),
+    face("Round two's: Federo + IBM Plex Mono, body Jost", 'family=Federo&family=IBM+Plex+Mono:wght@400;500;600', "'Federo'", 400, '.08em', 1, "'IBM Plex Mono'", body('Jost', 'family=Jost:wght@400;500;600;700')),
     face('As drawn: Oxanium + Share Tech Mono', 'family=Oxanium:wght@600;700&family=Share+Tech+Mono', "'Oxanium'", 700, '.06em', 1, "'Share Tech Mono'", SAIRA, 400),
     face('B: Chakra Petch + Kode Mono', 'family=Chakra+Petch:wght@600;700&family=Kode+Mono:wght@400;600', "'Chakra Petch'", 700, '.06em', 1, "'Kode Mono'"),
     face('C: Michroma + Share Tech Mono', 'family=Michroma&family=Share+Tech+Mono', "'Michroma'", 400, '.04em', 0.8, "'Share Tech Mono'", SAIRA, 400),

@@ -96,7 +96,7 @@ Mono were tried and dropped, since the contact log's columns collide in them.
 
 Three keep their brief's word. The Knights' titles do not, and that took a call:
 
-- **A, taken: Bruno Ace SC.** Sharp and wide, of one family with the other three faces.
+- **A, taken: Bruno Ace SC.** Sharp and wide, of a kind with the other three faces.
   It drops the serif the brief asked for.
 - **B: Cinzel.** A sharp serif cut from Roman capitals, which keeps the brief's word. It
   reads as old rather than futuristic beside the other three.
@@ -108,10 +108,11 @@ beside it, so the brief's word can be weighed in its seat.
 
 The other words, labels, key names and the objectives' lines, share one body face in all
 four: Saira, whose square shoulders read as engineered at 12 px. This round's first frames
-set them in Inter, the client shell's face. A percent sign in running text takes the body
-face too, since Kode Mono's reads as "/." at 12 to 14 px. Labels stay out of the data face
-for width: "disabled — silent running", in capitals at 12 px and .12em, needs 198 to 220 px
-in the four data faces, and a key 174 px wide holds 146 px of text. Saira sets it in 139 px.
+set them in Inter, the client shell's face. A percent sign anywhere on the HUD, readouts
+included, takes the body face too, since Kode Mono's reads as "/." at 12 to 14 px. Labels
+stay out of the data face for width: "disabled — silent running", in capitals at 12 px
+and .12em, needs 198 to 220 px in the four data faces, and a key 174 px wide holds 146 px
+of text. Saira sets it in 139 px.
 
 Each sheet sets one navy's frame in round two's faces and body, the faces drawn and two
 more pairings, in their seats: [Consortium](faces/Consortium.jpg),
@@ -168,10 +169,13 @@ Taking any frame means amending the bible first:
 - **§2's chrome.** 37.1–37.5 % against about 30 %.
 - **§12.5's dress.** The four materials of round two become four tints of one glass.
   The doctrine marks and their rules stand as §12.5 writes them.
-- **The faces.** [style-neon-noir.md](../../style-neon-noir.md) "Type" would take the four
-  pairings above, and its "Typography" gives labels and everything else to the data face,
-  where these frames add a third voice, the shared Saira. Each new face would be vendored
-  as the eight are today.
+- **The faces.** [style-neon-noir.md](../../style-neon-noir.md) "Type",
+  [ui-ux.md](../../ui-ux.md) §12.5's table and [art-direction.md](../../art-direction.md)
+  "Fonts" would take the four pairings above. Taking A rewrites the Hadron line in
+  "Fonts" to say the serif was dropped. "Typography" gives labels and everything else to
+  the data face, where these frames add a third voice, the shared Saira, and set the
+  percent sign in it, readouts included. Each new face would be vendored as the eight are
+  today.
 - **Two engraved legends** that are not on today's HUD: the Consortium's at SIG 60 and the
   Directorate's at 400 m. Each is unlit, states a doctrine's threshold in plain words, and
   stands whether or not the bend is live; the mark beside the value still shows only while

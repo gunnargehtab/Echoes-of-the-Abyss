@@ -431,7 +431,7 @@ function page(name, N) {
       title(20, 18, 'SIG', 16) +
       // One line, so `/ 100` follows the numeral's own width in every navy's data face.
       // Inline blocks, so each box is its line and not the face's taller content area,
-      // which reaches over the rim and is what measure.mjs reads the water behind.
+      // which reaches down over the lit tube; measure.mjs reads the ground in that box.
       `<span class="t" style="left:20px;top:30px"><span class="big am sg ib" style="text-shadow:0 0 18px rgba(242,178,51,.35)">042</span><span class="m20 lb ib" style="margin-left:16px">/ 100</span></span>` +
       `<span class="t u12 lb" data-role="label" style="right:20px;top:22px;text-align:right">3 UNITS · 0 LOUD · DRIVE HUM</span>` +
       T(tx - 3, ty + th + 14, '0', 'm12 lb', '') +
@@ -994,8 +994,9 @@ function page(name, N) {
 
   const fontsHref = `https://fonts.googleapis.com/css2?${N.fonts}&${BODY_FONTS}&display=swap`.replace(/&/g, '&amp;');
 
-  // A percent sign in running text is set in the body face in all four: Kode Mono's reads
-  // as "/." at 12 to 14 px, on the very numbers a doctrine is stated in.
+  // A percent sign anywhere on the HUD, readouts included, is set in the body face in all
+  // four: Kode Mono's reads as "/." at 12 to 14 px, on the very numbers a doctrine is
+  // stated in.
   const pct = (html) => html.replace(/%(?=[ <])/g, '<span class="pct">%</span>');
   return `<!doctype html>
 <html lang="en">
