@@ -850,8 +850,8 @@ the model already draws**, as a yard's work light starts at its fixture
 ([A structure lights its approach](#a-structure-lights-its-approach)). **A new fitting
 on each class** is shape-work over every hull script, and **a lamp head drawn at the old
 points** keeps a light in open water with a prop under it. Both were declined. A
-software rasteriser's frames are in [issue-2177](screenshots/issue-2177/README.md), and
-the named GPU's are owed on #1637.*
+software rasteriser's frames and the named GPU's of 20 December 2026 are in
+[issue-2177](screenshots/issue-2177/README.md).*
 
 On the 62 hull models the nearest lit part to a point a beam started at stood 3.6 m off,
 on the Knights' Versicle, and most stood 10 to 30 m off. So this step moves every beam's start, the accepted bow
