@@ -6,9 +6,49 @@ each started at a point worked out beside the model, in open water, and the owne
 that step, #1845, back on 17 December 2026. The [target frame](../issue-1799/README.md) and
 its cameras stay locked.
 
-**A software rasteriser drew every frame here** (SwiftShader; each `readings.json` names
-it). They guide the round and are not offered for acceptance. The named GPU's frames are
-owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**The named GPU's frames are in [gpu](gpu/run.sh)**, taken on 20 December 2026 and read
+below. A software rasteriser drew every other game frame here (SwiftShader; each
+`readings.json` names it): those guided the round and are not offered for acceptance.
+
+## The named GPU's run
+
+The GTX 1070 of [graphics-standards.md](../../graphics-standards.md) gate 6, in headed
+Edge at 1920 × 1080 and pixel ratio 1, unpaced, on `main` at `7bff6ff5`. Five drives
+exited 0 with no console error. Reduced motion held the sway and every body.
+
+![The Cruiser at Close on the GTX 1070, three times size: before the change above, main below](gpu/cruiser-origin-x3.png)
+
+| Frame | Before, `b49a4301` | `main` |
+| --- | --- | --- |
+| The staged Cruiser, Home | [Before](gpu/main-before/cruiser/01-high-home.png) | [After](gpu/cruiser/01-high-home.png) |
+| The staged Cruiser, Close | [Before](gpu/main-before/cruiser/02-high-close.png) | [After](gpu/cruiser/02-high-close.png) |
+| The staged Cruiser, Survey | not kept | [After](gpu/cruiser/04-high-survey.png) |
+| The fleet at rest | not taken | [Home](gpu/rest/05-high-home.png), [Close](gpu/rest/06-high-close.png), [Survey](gpu/rest/08-high-survey.png) |
+
+Three of the Cruiser's four cones show leaving the hull; the port flood's lamp is on the
+far side. The bow cone shows from the stem, about 3 m ahead of its lamp: the bow hides the
+cone's first metres and takes no light from it, which is what
+[#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185) changes.
+
+**Gate 6 holds, and the casters' `discard` costs nothing the timer can see.** Queued GPU
+milliseconds at High, the Cruiser staged and six beams drawn, two runs of each tree taken
+in turn. The budget is 8 ms.
+
+| Camera | Before, two runs | `main`, two runs |
+| --- | --- | --- |
+| Home | 3.81, 3.79 | 3.79, 3.80 |
+| Close | 4.02, 3.98 | 3.99, 4.01 |
+| Low | 2.97, 2.98 | 2.94, 2.95 |
+| Survey | 3.10, 3.13 | 3.11, 3.11 |
+
+The worst single frame on `main` read 6.90 ms unqueued, against the display's 16.7. At
+rest, with four beams, High reads 2.82 to 3.72 ms queued and Low 1.22 to 1.60.
+[run.sh](gpu/run.sh) takes the set in about ten minutes.
+
+**No acceptance is asked on these frames.** On 18 December the owner picked that a hull
+shadows its own beams (#2185) and throws one beam
+([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)), and both
+change what they show. They are the before set for those two builds.
 
 ## The staged Cruiser, before and after
 
@@ -93,8 +133,9 @@ ffmpeg -ss 49 -t 106 -i <the recording>.webm -vf "setpts=PTS/10,fps=24,scale=128
   -an -c:v libx264 -crf 26 -pix_fmt yuv420p home-to-close.mp4
 ```
 
-On the named GPU the frames module is driven directly, headed and unpaced, with the
-servers started by hand, as [issue-2175's run](../issue-2175/run.sh) drives it. Unstaged
+On the named GPU, [gpu/run.sh](gpu/run.sh) takes the whole run above. By hand, the frames
+module is driven directly, headed and unpaced, as
+[issue-2175's run](../issue-2175/run.sh) drives it. Unstaged
 first, then with the staging patch applied to the server:
 
 ```sh
