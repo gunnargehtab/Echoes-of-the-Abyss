@@ -11849,10 +11849,21 @@ export class EchoRenderer {
     };
   }
 
-  /** The attack-move prompt while ENGAGE or `W` has armed one, or null. */
+  /**
+   * The attack-move prompt while ENGAGE or `W` has armed one, or null.
+   *
+   * The instruction leads and the count trails: the hint is trimmed from its
+   * end a clause at a time, and in the capsule's narrower room the clause it
+   * keeps has to be the one that says what the next click does (§2, #2182).
+   */
   private attackMovePrompt(): string | null {
     if (!this.pendingAttackMove) return null;
-    return `${this.selected.size} selected  \u00b7  ATTACK-MOVE armed: click the water (SHIFT queues, ESC cancels)`;
+    return [
+      'ATTACK-MOVE armed: click the water',
+      'SHIFT queues',
+      'ESC cancels',
+      `${this.selected.size} selected`,
+    ].join('  \u00b7  ');
   }
 
   /** The placement prompt while a structure is armed, or null. */

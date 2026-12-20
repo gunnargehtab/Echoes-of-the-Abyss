@@ -9598,7 +9598,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   /**
    * docs/ui-ux.md §2 (#2182): the depth readout stands in a capsule 44 units
    * tall, 8 clear of the console, and the hint takes a capsule of its own only
-   * while it carries a refusal or the placement prompt, centred and clear of
+   * while it carries a refusal or an armed key's prompt, centred and clear of
    * the mission log's foot. The rest of the time it stands bare on its row,
    * past the readout's capsule.
    */
@@ -9613,6 +9613,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       pendingAttackMove: boolean;
       refuse(reason: string): void;
       refusal: { reason: string; atMs: number } | null;
+      attackMovePrompt(): string | null;
       hudWidth(): number;
       hudHeight(): number;
     };
@@ -9675,6 +9676,23 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.ok(armed !== null, 'an armed attack-move stands in the capsule');
       assert.match(chart.selectionLabel.text, /ATTACK-MOVE armed/);
       assert.ok(inside(chart.selectionLabel, armed));
+      // The capsule's room is narrower than the bare row's, so the prompt is
+      // trimmed there, and what it keeps is what the next click does: at
+      // 1,024 wide the room is 2 × (512 − 358) − 2 × 22 = 264.
+      for (const width of [1280, 1024]) {
+        world.app.resize(width, 720);
+        world.frame(1);
+        const capsule = hintOf();
+        assert.ok(capsule !== null, `${width}: in the capsule`);
+        assert.match(
+          chart.selectionLabel.text,
+          /^ATTACK-MOVE armed: click the water/,
+          `${width}: the instruction kept`
+        );
+        assert.notEqual(chart.selectionLabel.text, chart.attackMovePrompt(), `${width}: trimmed`);
+        assert.ok(inside(chart.selectionLabel, capsule), `${width}: inside it`);
+      }
+      world.app.resize(1280, 720);
       chart.pendingAttackMove = false;
       world.frame(1);
       assert.equal(hintOf(), null, 'and leaves it once disarmed');
@@ -9714,7 +9732,13 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
    * silently; a climb, a decoy and a screen keep the silence.
    */
   it('keeps the keys that end silent running live, each warning, and only those', async () => {
-    type Cell = { label: string; enabled: boolean; warn?: string; hover?: string };
+    type Cell = {
+      label: string;
+      enabled: boolean;
+      warn?: string;
+      hover?: string;
+      refusal?: string;
+    };
     const cells = (world: Booted): Map<string, Cell> => {
       (world.chart as unknown as { activeTab: string }).activeTab = 'squad';
       world.frame(1);
@@ -9725,6 +9749,12 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     const quiet = await selected(Faction.Bathyarch, rack);
     const loud = await selected(Faction.Bathyarch, { ...rack, silentRunning: true });
     const grown = await selected(Faction.Bathyarch, { ...rack, silentRunning: true, mines: 4 });
+    // Rated for no band below its own, so its charge implodes on the way.
+    const shallow = await selected(Faction.Bathyarch, {
+      ...rack,
+      silentRunning: true,
+      pressureRating: 0,
+    });
     try {
       const calm = cells(quiet);
       const silent = cells(loud);
@@ -9758,21 +9788,32 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
 
       // A key greyed by its own rule sends nothing, so it warns of nothing:
       // its line is its own and so is its hint.
-      loud.chart.setMissionLocks([
-        { ability: 'activeSonar', reason: 'the array is struck' },
-        { ability: 'depthCharges', reason: 'no charges here' },
-      ]);
-      const locked = cells(loud);
-      for (const label of ['PING', 'CHARGE']) {
-        const cell = locked.get(label)!;
+      const greyed = (cell: Cell | undefined, label: string): void => {
+        assert.ok(cell !== undefined, `${label} is on the card`);
         assert.equal(cell.enabled, false, `${label} is greyed, the premise`);
         assert.equal(cell.warn, undefined, `${label} greyed carries no warning`);
         assert.doesNotMatch(cell.hover ?? '', /breaks silent running/, `${label}'s hint`);
-      }
+      };
+      loud.chart.setMissionLocks([
+        { ability: 'activeSonar', reason: 'the array is struck' },
+        { ability: 'weapons', reason: 'hold fire' },
+        { ability: 'mines', reason: 'no mines here' },
+        { ability: 'depthCharges', reason: 'no charges here' },
+      ]);
+      const locked = cells(loud);
+      for (const label of ['PING', 'ENGAGE', 'MINE', 'CHARGE']) greyed(locked.get(label), label);
+      // DIVE greys on a hull the mission holds.
+      loud.chart.setMissionHolds([{ unitId: 11, reason: MovementHoldReason.Unreleased }]);
+      greyed(cells(loud).get('DIVE'), 'DIVE');
+      // CHARGE greyed by its band, as the frames show it, warns of nothing either.
+      const imploding = cells(shallow).get('CHARGE');
+      greyed(imploding, 'CHARGE out of its band');
+      assert.match(imploding!.refusal ?? '', /implodes/, 'greyed by the band, the premise');
     } finally {
       quiet.teardown();
       loud.teardown();
       grown.teardown();
+      shallow.teardown();
     }
   });
 

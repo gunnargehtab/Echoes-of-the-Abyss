@@ -1,7 +1,8 @@
 # The glass HUD, built
 
 Evidence for [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182): the
-liquid-glass HUD in a live match, at 1,920 × 1,080 on the software rasteriser. These frames
+liquid-glass HUD in a live match, at 1,920 × 1,080 (one crop at 1,440 × 900) on the
+software rasteriser. These frames
 guide the build and are not offered for acceptance, which waits for the GPU run owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). The target is
 the round-five frames in [hud-liquid-glass](../../concept-art/hud-liquid-glass/README.md).
@@ -13,6 +14,9 @@ VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs --entry t
   --faction 0 --out <dir> --steps docs/screenshots/issue-2182/orders.mjs
 CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
   --faction <0-3> --out <dir> --steps docs/screenshots/issue-2182/calls.mjs
+CROPS=<dir> SETTINGS_JSON='{"uiScale":1.25}' VIEW_W=1440 VIEW_H=900 \
+  node .claude/skills/run-game/scripts/drive.mjs --faction 0 --out <dir> \
+  --steps docs/screenshots/issue-2182/calls.mjs
 ```
 
 | Frame | What it shows |
@@ -22,6 +26,7 @@ CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.m
 | `orders-x2.png` | The tutorial's orders panel at twice size, 288 px: a status icon and word on their own line, the countdown beside the word |
 | `calls-four.jpg` | `calls.mjs`'s `silent` frame for each navy, half size, in the same order: an escort selected and running silent, so the scope's round glass, the depth readout's capsule and four or five warned keys show (CHARGE greys outside its band, and a greyed key warns of nothing) |
 | `calls-foot.png` | The Consortium's foot of the screen, `calls.mjs`'s `silent` crop over its `placing` crop: `silent running` on PING, DIVE, ENGAGE and MINE, CHARGE greyed by its own rule, then a Foundry armed and the prompt in the hint's lit capsule |
+| `armed-foot.png` | The Consortium's foot at 1,440 × 900 and 125% UI scale, `calls.mjs`'s `armed` crop: an attack-move armed, its prompt trimmed to the capsule's room and keeping `ATTACK-MOVE armed: click the water` and `SHIFT queues`, while the count and `ESC cancels` drop |
 
 Still to build: the Consortium's and the Directorate's legends (§12.5, "Two legends"), and
 Saira at 12 px for labels, a key's words and prose
