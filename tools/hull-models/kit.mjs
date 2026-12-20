@@ -1051,9 +1051,10 @@ export function holdCrown(root, crownM, { tall = null, tolerance = 0.01 } = {}) 
  * Both rings are solids (#2193, `closedRidge`). The files carried each as
  * its three stations, an open band: nothing showed from straight above,
  * which is all the bake sees, but from 35° up a ray-cast saw the inside of
- * both culled, about 200 m² of clamp and 95 m² of manifold in each view. The face is the files' own, so the upper facet is still the
- * top and `wellheadFloods` rests where it did; the count is asked of the
- * face, as before.
+ * both culled, about 200 m² of clamp and 95 m² of manifold in each view.
+ * The face is the files' own, so the upper facet is still the top and
+ * `wellheadFloods` rests where it did; the count is asked of the face, as
+ * before.
  */
 export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock }, opts = {}) {
   // Each group is the files' numbers with a caller's laid over them, key by

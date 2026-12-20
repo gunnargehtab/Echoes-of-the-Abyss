@@ -161,8 +161,8 @@ function wellhead(facets) {
   });
 }
 
-// The kit's sixteen, and two counts the navies' rule cuts instead.
-const WELLHEAD_COUNTS = [16, 15, 11];
+// The counts the four navies' rule cuts, odd and even; 16 is also the kit's own.
+const WELLHEAD_COUNTS = [16, 15, 14, 12];
 
 test("a Vent Tap's clamp and manifold are closed solids that face out", () => {
   for (const facets of WELLHEAD_COUNTS)
