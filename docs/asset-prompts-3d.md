@@ -214,7 +214,7 @@ every lit part of every model beside its row, and counts each rule over the 62.
   its keel line and not the pair 7 m ahead of it, the Directorate's Succentor a rim
   photophore 1 m behind the sill its mast beam takes, and the Consortium's and the
   Directorate's Harvesters their work lamp, as all four do. Foremost is not the stem. On 27 of
-  the 61 the beam leaves 10 m or more abaft it, 40 m on the Succentor, and on 13 it
+  the 61 the beam leaves 10 m or more abaft it, 40 m on the Succentor, and on 14 it
   leaves 2 m or more off the keel line.
 - **The mast lamp is the highest lamp the model draws** once the bow's is taken, to
   within a metre, and the foremost of those that stand that high. One row breaks that
@@ -1573,21 +1573,30 @@ hold-blade and one on the spine astern, the dredge gear dark.
 The work lamp is the owner's pick of 20 December 2026
 ([#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197);
 [art-direction.md](art-direction.md#a-harvesters-work-light)). On all four it is one lit
-part, `work_lamp`, 1.2 to 1.4 m across, on the keel line under the bow. It burns in the
-hull's own lamp ink at its running lights' strength, its underside faces the floor, and its
-mount is unlit. Each navy hangs it its own way:
+part, `work_lamp`, 1.2 to 1.4 m across. It burns in the hull's own lamp ink at its running
+lights' strength, its underside faces the floor, and its mount is unlit. On three it hangs
+on the keel line under the bow. The Consortium's hangs beside the bow, by the owner's call
+of 20 December 2026: "hang the Consortium's lamp where it shows from above". That hull's
+bow plate is 13.8 m across at the lamp's station, and its belt and arms lie over the keel
+line ahead of it, so a lamp under its bow showed from no camera over the hull. "Under the
+bow" is the one phrase of the block this navy does not draw as written. Each navy hangs it
+its own way:
 
-- **Consortium**: an amber lamp box under a grey bracket let into the bow plate's
-  underside, 1 m abaft the bow face.
+- **Consortium**: an amber lamp box on a grey bracket under the head of a grey box-girder
+  boom, which stands 2.9 m out of the bow plate's starboard flank, 1 m abaft the bow face,
+  at the level of the hull's axis. The boom is the hull's one accent.
 - **Commune**: a bulb on a short stalk grown from the pod's skin under the nose, 2 m below
   the dredge fan's back edge.
 - **Directorate**: a photophore dome seated in a chitin socket under the mill's housing.
 - **Knights**: a crystal cut to a table under a four-sided alloy yoke on the keel blade's
   lower edge, abaft the cutter bar.
 
-Nothing of it shows from above, so no map and no outline moves, and each script's header
-records it as a residual audit line ([Glow encodes loudness](#glow-encodes-loudness)). It
-hangs above the hull's lowest point, so the model is no deeper.
+On the Commune's, the Directorate's and the Knights' nothing of it shows from above, so no
+map and no outline moves, and each script's header records it as a residual audit line
+([Glow encodes loudness](#glow-encodes-loudness)). The Consortium's shows 1.15 m² of its
+top from above: its four maps carry the boom and the lamp, gate 3 counts the lamp with the
+running lights, and its header carries no audit line. On all four it hangs above the
+hull's lowest point and inside its beam, so no model is deeper or wider.
 
 ```text
 UNIT — Chorister (pair with Directorate): the cohort hull, 50 m — the

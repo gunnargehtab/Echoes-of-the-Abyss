@@ -40,7 +40,7 @@
  * That step threw one beam a hull, off the bow, and a hull throws one
  * (docs/art-direction.md, "A beam from each lamp"): the owner decided it for
  * now on 18 December 2026 (#2186), on a class's one, two or four (#1845).
- * A Harvester's is a work light, from a lamp under its bow at the floor below
+ * A Harvester's is a work light, from a lamp at its bow at the floor below
  * it ("A Harvester's work light"; #2197). The second beam, a mast
  * lamp's that looks ahead and up, and the flood to port and to starboard
  * are kept here and no class throws them. The count is the class's, written

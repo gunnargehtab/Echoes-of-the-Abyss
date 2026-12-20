@@ -547,7 +547,7 @@ export const HIGH_GRAPHICS = {
    * near the lamp, metres at the class's design length, is the lamp's own
    * housing, and shadows nothing: it would shut the whole cone.
    *
-   * `WORK`: a Harvester's one beam leaves the work lamp under its bow and
+   * `WORK`: a Harvester's one beam leaves the work lamp at its bow and
    * looks at the floor below it ("A Harvester's work light"; the owner's pick
    * of 20 December 2026, #2197): the ground `THROW_M` ahead of the lamp,
    * between the two angles of `DEPRESSION_DEG`, so a hull on station looks at

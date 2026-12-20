@@ -272,7 +272,9 @@ describe('the lamp each searchlight starts at (#2177)', () => {
         plate.push(part);
       });
       const housing = HIGH_GRAPHICS.LAMPS.FITTING_M / template.baseScale;
-      assert.ok(seat.x > 0 && Math.abs(seat.z) < 0.1, `${slug}: under the bow, on the keel line`);
+      // Three hang on the keel line; the Consortium's on a boom beside its bow,
+      // where it shows from above (the owner's call of 20 December 2026).
+      assert.ok(seat.x > 0, `${slug}: at the bow`);
       const above = new Raycaster(seat, new Vector3(0, 1, 0)).intersectObjects(plate, false);
       assert.ok(above.length > 0, `${slug}: the hull is over its work lamp`);
       for (const off of [0, edge / 2, edge]) {

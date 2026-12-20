@@ -735,7 +735,7 @@ strength and its aim. The **mast** and **flood** lamps below are
 written and not thrown, since the call is for now: their numbers, their list and the
 rounds that share them stay, and a count past one throws them again.
 
-- **A Harvester throws a work light.** Its one beam leaves a lamp under its bow and looks
+- **A Harvester throws a work light.** Its one beam leaves a lamp hung at its bow and looks
   at the floor below it, not ahead ([A Harvester's work light](#a-harvesters-work-light)).
   It is the hull's first beam, so it takes a bow beam's place in the frame's six, ahead of
   a yard. The Knights' threw its mast lamp's beam ahead before, the one hull that did,
@@ -993,14 +993,22 @@ picked this from four options drawn on the named GPU the same day.*
 
 A Harvester works the floor under its bow, and its beam looked past that floor. At rest
 the pool was dim and 130 m ahead; on three of the four models the hull's own plate cut it.
-So its one beam is now a **work light**: a lamp hung under the bow, looking at the ground
+So its one beam is now a **work light**: a lamp hung at the bow, looking at the ground
 the cutters work.
 
 - **Each navy's Harvester draws the lamp.** It is one lit part, `work_lamp`, on a short
-  mount under the bow, in its navy's own fittings
+  mount at the bow, in its navy's own fittings
   ([asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at)). It is a small
-  fitting and no new outline: nothing of it shows from above, so the chart's maps and
-  the gate-3 measure do not move. **At Low the lamp is there** and throws nothing, as every
+  fitting and no new outline. On three navies it hangs under the bow and nothing of it
+  shows from above, so the chart's maps and the gate-3 measure do not move.
+- **The Consortium's shows from above.** The owner's call of 20 December 2026, with the
+  look: "hang the Consortium's lamp where it shows from above". Under that hull's bow
+  plate a camera over the hull saw the beam leave the keel and never the lamp. It hangs
+  on a boom out of the bow plate's starboard flank, and an eye at the Home camera's pitch
+  sees its lit face from each of 24 bearings round the hull. An eye 15 degrees lower loses
+  it behind the hull from five bearings to port. Its maps carry the boom and the lamp, and
+  gate 3 counts the lamp with its running lights.
+- **At Low the lamp is there** and throws nothing, as every
   other is, so this step moves Low by one lamp. The other reading leaves it off the
   template Low draws: Low would stand still, and the two qualities would draw two hulls.
   A hull's halo is one amount for its SIG, so its other lamps give the new one

@@ -22,7 +22,7 @@
  * where on that part the beam leaves it, once a High template.
  *
  * One class did gain a lamp. A Harvester's beam works the floor under its bow,
- * so each navy's draws a `work_lamp` there, facing down ("A Harvester's work
+ * so each navy's draws a `work_lamp` at its bow, facing down ("A Harvester's work
  * light"; #2197).
  */
 import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
