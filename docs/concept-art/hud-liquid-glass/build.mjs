@@ -868,7 +868,6 @@ function page(name, N) {
       `<i class="ctl pill ask" data-ctl="idle" style="left:12px;top:128px;width:${w - 24}px;height:44px"></i>` +
       T(22, 143, `IDLE — <span class="mono">1</span> WAITING · TAP OR <span class="key2">I</span> TO GO`, 'u12 b ak sg', 'letter-spacing:.01em');
     glass(x, BY, w, BH, inner.replace(/class="t m18 lb"/g, 'class="t m18 lb" data-role="label"').replace(/class="t u12 b ak sg"/, 'class="t u12 b ak sg" data-role="signal"'));
-    // The census, on the water under nothing: it is the fleet's footnote.
   }
 
   // The command keys: no backing card. Tabs as one segmented capsule, the rule in the
@@ -925,7 +924,9 @@ function page(name, N) {
           `<span class="t u12 ${on ? 'tl sg' : off ? 'of' : 'lb'}" ${on ? 'data-role="signal"' : off ? 'data-role="off"' : 'data-role="label"'} style="left:14px;top:32px">${sub}</span>`;
         if (mode === 'engage') {
           const knights = name === 'Knights';
-          inner += `<span class="t u12 b" data-role="signal" style="right:${knights ? 10 : 12}px;top:32px;color:${INK.nodule}"><span class="mono">${knights ? '+10' : '+25'}</span> SIG${knights ? glyph(7) : ''}</span>`;
+          // The price is a cost in loudness, not in nodules (§9), so it is plain key
+          // text, as the live client draws it: never the nodule amber.
+          inner += `<span class="t u12 b ink" style="right:${knights ? 10 : 12}px;top:32px"><span class="mono">${knights ? '+10' : '+25'}</span> SIG${knights ? glyph(7) : ''}</span>`;
         }
       }
       glass(x, y, kw, kh, inner, {

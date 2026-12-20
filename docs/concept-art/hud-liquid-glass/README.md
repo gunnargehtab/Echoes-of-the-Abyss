@@ -32,16 +32,20 @@ two is each a rule round two did not draw:
 
 ## One glass
 
-Every panel is two layers of glass. The rim, 7 to 10 px wide by navy, is a clear lens:
-the world plate behind it is pushed through a displacement map cut from the panel's own
-outline, so the water bends there, and a bright thing seen through it fringes, blue a
-little further than red. It is barely blurred and carries no veil. The field inside the
-rim, where all the type sits, is frosted: the water is blurred, lifted in saturation and
-dimmed under a dark veil, so type holds its floor over the lit crater. A fine line marks
-where the two meet, shadowed at the top and lit at the foot. One light falls from the top
-left: each rim is lit at that corner and the opposite one, and every panel casts a
-shadow downward only. The map is computed in the page from the same radii and chamfers
-that cut both clip paths and draw the rim, so they cannot disagree.
+Every panel is two layers of glass. The rim, 7 to 10 px wide by navy on the panels and 16
+px on the round scope, is a clear lens: the world plate behind it is pushed through a
+displacement map cut from the panel's own outline, so the water bends there, and a bright
+thing seen through it fringes, blue a little further than red. It is barely blurred and
+carries no veil. The field inside the rim, where all the type sits, is frosted: the water
+is blurred, lifted in saturation and dimmed under a dark veil, so type holds its floor
+over the lit crater. A fine line marks where the two meet, shadowed at the top and lit at
+the foot. One light falls from the top left: each rim is lit at that corner and the
+opposite one, and every panel casts a shadow downward only. The map is computed in the
+page from the same radii and chamfers that cut both clip paths and draw the rim, so they
+cannot disagree. On this plate the water under most rims is near-black, so at full size
+the bend shows only where something bright lies behind a rim. Over black and white stripes
+it shows plainly: [lens on](renders/lens-on.png) and [lens off](renders/lens-off.png), the
+Commune's selection and fleet, differ by the displacement alone.
 
 The layout is the same in all four:
 
@@ -98,6 +102,7 @@ node build.mjs                                       writes artboards/<Navy>.dc.
 node render.mjs artboards/Commune.dc.html renders/Commune.jpg
 node render.mjs artboards/Commune.dc.html crop.png --crop 0,760,340,320 --scale 2
 node measure.mjs artboards/Commune.dc.html           the five readings in the table
+node lens.mjs artboards/Commune.dc.html renders/lens --crop 320,860,420,220 --scale 2
 ```
 
 `measure.mjs` hides the world and the hint and counts what is left (chrome, and what of it
@@ -114,8 +119,11 @@ Taking any frame means amending the bible first:
   orders panel moves to the foot of the right column, production leaves the console for the
   right column under the log, and the command card loses its card. The other way is the
   Console's own rectangles in glass, which needs no §2 amendment but keeps SIG in the strip
-  and the depth ribbon as it is. The frames take the new seats because SIG and depth are
-  the game's two instruments and get the best seats; the call is the owner's.
+  and the depth ribbon as it is. A third keeps the SIG instrument and the bare keys but
+  returns orders to the top left and production to the console. The frames take the new
+  seats because SIG and depth are the game's two instruments and get the best seats; the
+  third would set the orders beside SIG where the eye lands first, and narrow the keys by
+  production's width. The call is the owner's.
 - **§2's chrome.** 37.1–37.4 % against about 30 %.
 - **§12.5's dress.** The four materials of round two become four tints of one glass.
   The doctrine marks and their rules stand as §12.5 writes them.
