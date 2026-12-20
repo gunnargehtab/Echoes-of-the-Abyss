@@ -15,11 +15,11 @@ tools/hull-models  Model GLBs authored as three.js scenes: kit.mjs (buildability
                    belongs to no navy) and props/*.mjs (one env-*.glb each, #869). Not an
                    npm workspace; run a script directly and it writes into
                    docs/concept-art/models/, which then goes through hull-intake like any
-                   other export. check.mjs rebuilds every script in all three directories
-                   in a scratch directory and fails on any drift from the committed GLB, a
-                   material's values and a part's normals included (#911), on any name
-                   finishes.mjs finds at two values inside one navy, and on a model file
-                   that is neither an env- prop nor named -<navy>.glb (#888); CI runs it in
+                   other export. check.mjs rebuilds every script in scratch and fails on any
+                   drift from the committed GLB, a material's values and a part's normals
+                   included (#911), on a name finishes.mjs finds at two values in one navy,
+                   on a file neither an env- prop nor named -<navy>.glb (#888), and on a
+                   closed part that faces in (glb.mjs windingFault, #2187); CI runs it in
                    the models job. It reads uv1 and the occlusion map a script bakes
                    (#1002), UV0 and the trim tag one lays (trim.mjs, #1005), each navy's
                    sheet (sheets.mjs) and each navy material's High surface (surface.mjs,

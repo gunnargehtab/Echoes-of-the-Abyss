@@ -8,7 +8,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { windingFault } from '../glb.mjs';
+import { readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readGlb, windingFault } from '../glb.mjs';
+
+const MODELS = resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/concept-art/models');
 
 /** A part as `readGlb` gives one: world-space corner triples, flat. */
 const part = (tris, { mirrored = false, at = [0, 0, 0] } = {}) => ({
@@ -62,4 +67,19 @@ test('an open part is not judged, and a pole collapsed to a line is skipped', ()
   // A capsule's or a lathe's pole fan leaves zero-area triangles over a real
   // edge; counted, they would read every such part open or misrun.
   assert.equal(windingFault(part([...TETRA, [A, A, B]])), null);
+});
+
+test('every closed part of every committed model faces out', () => {
+  // check.mjs prints these to the author; this holds the property for
+  // docs/invariants.md, over the files the game loads, so a model is held
+  // the day it lands.
+  const faults = readdirSync(MODELS)
+    .filter((f) => f.endsWith('.glb'))
+    .flatMap((file) =>
+      readGlb(join(MODELS, file))
+        .parts.map((p) => [p.name, windingFault(p)])
+        .filter(([, fault]) => fault)
+        .map(([name, fault]) => `${file} ${name}: ${fault}`)
+    );
+  assert.deepEqual(faults, []);
 });
