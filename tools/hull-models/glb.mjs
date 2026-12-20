@@ -752,6 +752,52 @@ export function isClosed(part) {
   return yes;
 }
 
+/**
+ * What is wrong with a closed part's winding, or null when it faces out:
+ * every edge run once each way, and the volume it encloses positive once a
+ * mirrored node's flip is counted, as three counts it (a world matrix with
+ * a negative determinant culls the other face). seabed.mjs `closedOutward`
+ * is the same rule on a live geometry, run by the drift jelly on its own
+ * parts (#1837); this runs it on every committed file (#2187).
+ *
+ * `isClosed` counts an edge's triangles and not their direction, so a facet
+ * turned inward still reads closed, and so does a part wound inside out
+ * whole. Both cost a single-sided material its outer face: the wells of
+ * `factions/hadron.mjs` `wellPlate` lost their far walls to three's
+ * `ExtrudeGeometry`, which rights a hole's winding only when it reverses the
+ * outline, and the Verger's swept keel faced in from end to end. An open
+ * part has no inside to face away from, so it is not judged: null.
+ */
+export function windingFault(part) {
+  if (!isClosed(part)) return null;
+  const a = part.positions;
+  const key = (i) =>
+    `${Math.round(a[i] * 1e5)},${Math.round(a[i + 1] * 1e5)},${Math.round(a[i + 2] * 1e5)}`;
+  const runs = new Map();
+  let six = 0;
+  for (let t = 0; t < a.length; t += 9) {
+    const ks = [key(t), key(t + 3), key(t + 6)];
+    // A pole's collapsed triangle, skipped as `isClosed` skips it.
+    if (ks[0] === ks[1] || ks[1] === ks[2] || ks[2] === ks[0]) continue;
+    for (let e = 0; e < 3; e++) {
+      const run = `${ks[e]}|${ks[(e + 1) % 3]}`;
+      runs.set(run, (runs.get(run) ?? 0) + 1);
+    }
+    six +=
+      a[t] * (a[t + 4] * a[t + 8] - a[t + 5] * a[t + 7]) -
+      a[t + 1] * (a[t + 3] * a[t + 8] - a[t + 5] * a[t + 6]) +
+      a[t + 2] * (a[t + 3] * a[t + 7] - a[t + 4] * a[t + 6]);
+  }
+  // Closed means two triangles an edge, so an edge run twice one way is run
+  // no times the other: one entry here per edge two facets disagree on.
+  let twice = 0;
+  for (const n of runs.values()) if (n !== 1) twice++;
+  if (twice) return `${twice} edge${twice > 1 ? 's' : ''} run twice the same way: a facet faces in`;
+  const volume = ((part.mirrored ? -1 : 1) * six) / 6;
+  if (!(volume > 0)) return `wound inside out, enclosing ${volume.toFixed(3)} m³`;
+  return null;
+}
+
 /** Ray parity straight up from (x, y, z) through the triangles of `b`. */
 function inside(b, x, y, z) {
   let crossings = 0;
