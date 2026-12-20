@@ -127,7 +127,7 @@ describe('the lamp each searchlight starts at (#2177)', () => {
     }
   });
 
-  it('throws one beam a model, its bow lamp\u2019s, and and none with no bow lamp (#2186)', () => {
+  it('throws one beam a model, its bow lamp\u2019s, and none with no bow lamp (#2186)', () => {
     // docs/art-direction.md, "A beam from each lamp": the owner's call of
     // 18 December 2026, over every model a navy fields. The one that throws
     // none is the one the prompt kit names.

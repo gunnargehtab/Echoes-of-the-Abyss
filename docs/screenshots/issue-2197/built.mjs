@@ -17,7 +17,7 @@ const CAMERAS = [
   ['lamp', 400, 1876, 130, -40, 10, 320],
 ];
 
-export default async ({ page, shot }) => {
+export default async ({ page, shot, recordingStartedMs }) => {
   page.setDefaultTimeout(240000);
   writeFileSync(join('.dev-loop/harv', `started-${navy}`), '');
   await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked >= 3);
@@ -42,13 +42,34 @@ export default async ({ page, shot }) => {
       });
     }
   };
-  await take('low', 'rest', 18, false, CAMERAS);
+  if (process.env.CLIP !== '1') await take('low', 'rest', 18, false, CAMERAS);
   await page.evaluate(() => window.__perspectiveQuality('high'));
   await page.waitForFunction(() => !window.__perspectiveProbe().programHold.holding);
   await page.waitForFunction(
     () => (window.__perspectiveProbe().fixtureAssets['env-rim-manta'] ?? 0) > 0
   );
   await page.waitForTimeout(2500);
+  if (process.env.CLIP === '1') {
+    // At work, Home to the near camera, a step a frame.
+    const [from, to] = [CAMERAS[0], CAMERAS[3]];
+    await take('clip', 'work', WORK_SIG, true, [from]);
+    const mark = (what) =>
+      console.log(`clip: ${what} ${((Date.now() - recordingStartedMs) / 1000).toFixed(1)} s in`);
+    mark('the move starts');
+    for (let i = 0; i <= 160; i++) {
+      const t = i / 160;
+      const at = from.map((v, k) => (k ? v + (to[k] - v) * t * t * (3 - 2 * t) : v));
+      await page.evaluate(
+        ([, x, z, distance, yawDeg, pitchDeg, focusDepthM]) =>
+          window.__perspectiveCamera(x, z, distance, { yawDeg, pitchDeg, focusDepthM }),
+        at
+      );
+      await page.waitForTimeout(50);
+    }
+    await page.waitForTimeout(5000);
+    mark('the hold ends');
+    return;
+  }
   await take('high', 'rest', 18, false, CAMERAS);
   await take('high', 'work', WORK_SIG, true, CAMERAS);
   writeFileSync(join(dir, 'built.json'), JSON.stringify(readings, null, 1));
