@@ -754,27 +754,42 @@ export function isClosed(part) {
 
 /**
  * What is wrong with a closed part's winding, or null when it faces out:
- * every edge run once each way, and the volume it encloses positive once a
- * mirrored node's flip is counted, as three counts it (a world matrix with
- * a negative determinant culls the other face). seabed.mjs `closedOutward`
- * is the same rule on a live geometry, run by the drift jelly on its own
- * parts (#1837); this runs it on every committed file (#2187).
+ * every edge run once each way, and the volume each of its shells encloses
+ * positive once a mirrored node's flip is counted, as three counts it (a
+ * world matrix with a negative determinant culls the other face).
+ * seabed.mjs `closedOutward` is the same rule on a live geometry, run by
+ * the drift jelly on its own parts (#1837); this runs it on every committed
+ * file (#2187).
  *
  * `isClosed` counts an edge's triangles and not their direction, so a facet
  * turned inward still reads closed, and so does a part wound inside out
  * whole. Both cost a single-sided material its outer face: the wells of
  * `factions/hadron.mjs` `wellPlate` lost their far walls to three's
  * `ExtrudeGeometry`, which rights a hole's winding only when it reverses the
- * outline, and the Verger's swept keel faced in from end to end. An open
- * part has no inside to face away from, so it is not judged: null.
+ * outline, and the Verger's swept keel faced in from end to end. The sign is
+ * taken shell by shell, since one part can hold several (a comb jelly's
+ * twelve combs), and a small shell inside out beside a large one facing out
+ * would leave the part's sum positive. A shell facing in is a fault even as
+ * a cavity, which nothing ever sees from inside. An open part has no inside
+ * to face away from, so it is not judged: null.
  */
 export function windingFault(part) {
   if (!isClosed(part)) return null;
   const a = part.positions;
   const key = (i) =>
     `${Math.round(a[i] * 1e5)},${Math.round(a[i + 1] * 1e5)},${Math.round(a[i + 2] * 1e5)}`;
+  const ids = new Map();
+  const id = (k) => {
+    if (!ids.has(k)) ids.set(k, ids.size);
+    return ids.get(k);
+  };
   const runs = new Map();
-  let six = 0;
+  const parent = [];
+  const root = (v) => {
+    while (parent[v] !== v) v = parent[v] = parent[parent[v]];
+    return v;
+  };
+  const kept = [];
   for (let t = 0; t < a.length; t += 9) {
     const ks = [key(t), key(t + 3), key(t + 6)];
     // A pole's collapsed triangle, skipped as `isClosed` skips it.
@@ -783,19 +798,38 @@ export function windingFault(part) {
       const run = `${ks[e]}|${ks[(e + 1) % 3]}`;
       runs.set(run, (runs.get(run) ?? 0) + 1);
     }
-    six +=
-      a[t] * (a[t + 4] * a[t + 8] - a[t + 5] * a[t + 7]) -
-      a[t + 1] * (a[t + 3] * a[t + 8] - a[t + 5] * a[t + 6]) +
-      a[t + 2] * (a[t + 3] * a[t + 7] - a[t + 4] * a[t + 6]);
+    const [u, v, w] = ks.map(id);
+    for (const x of [u, v, w]) if (parent[x] === undefined) parent[x] = x;
+    parent[root(u)] = root(v);
+    parent[root(v)] = root(w);
+    kept.push([t, u]);
   }
   // Closed means two triangles an edge, so an edge run twice one way is run
   // no times the other: one entry here per edge two facets disagree on.
   let twice = 0;
   for (const n of runs.values()) if (n !== 1) twice++;
   if (twice) return `${twice} edge${twice > 1 ? 's' : ''} run twice the same way: a facet faces in`;
-  const volume = ((part.mirrored ? -1 : 1) * six) / 6;
-  if (!(volume > 0)) return `wound inside out, enclosing ${volume.toFixed(3)} m³`;
-  return null;
+  const shells = new Map();
+  for (const [t, u] of kept) {
+    const shell = root(u);
+    const six =
+      a[t] * (a[t + 4] * a[t + 8] - a[t + 5] * a[t + 7]) -
+      a[t + 1] * (a[t + 3] * a[t + 8] - a[t + 5] * a[t + 6]) +
+      a[t + 2] * (a[t + 3] * a[t + 7] - a[t + 4] * a[t + 6]);
+    const s = shells.get(shell) ?? { six: 0, tris: 0 };
+    s.six += six;
+    s.tris++;
+    shells.set(shell, s);
+  }
+  const sign = part.mirrored ? -1 : 1;
+  const inward = [...shells.values()].filter(({ six }) => !(sign * six > 0));
+  if (!inward.length) return null;
+  const volume = (sign * inward[0].six) / 6;
+  if (shells.size === 1) return `wound inside out, enclosing ${volume.toFixed(3)} m³`;
+  return (
+    `${inward.length} of ${shells.size} shells wound inside out, the first of ` +
+    `${inward[0].tris} triangles enclosing ${volume.toFixed(3)} m³`
+  );
 }
 
 /** Ray parity straight up from (x, y, z) through the triangles of `b`. */

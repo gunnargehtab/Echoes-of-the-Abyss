@@ -55,6 +55,19 @@ test('one facet turned inward is named by the edges it runs the wrong way', () =
   );
 });
 
+test('a shell inside out beside a larger one facing out is named', () => {
+  // The part's whole sum is positive here (8/6 − 1/6), so only a shell-by-
+  // shell sign sees the small one.
+  const big = TETRA.map((t) => t.map((p) => p.map((v) => 2 * v)));
+  const small = TETRA.map(flip).map((t) => t.map(([x, y, z]) => [x + 5, y, z]));
+  assert.match(
+    windingFault(part([...big, ...small])),
+    /^1 of 2 shells wound inside out, the first of 4 triangles enclosing -0\.167 m³$/
+  );
+  const apart = TETRA.map((t) => t.map(([x, y, z]) => [x + 5, y, z]));
+  assert.equal(windingFault(part([...big, ...apart])), null);
+});
+
 test('a mirrored node is judged as three draws it', () => {
   // A negative determinant makes three cull the other face, so the winding
   // a mirrored part carries faces out when it encloses negative volume.

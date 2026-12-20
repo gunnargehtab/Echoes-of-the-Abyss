@@ -323,13 +323,14 @@ export function loft(profile, facets = 10, phase = 0) {
  * it: every sweep is closed, each end capped or drawn to a point, so the
  * volume its triangles enclose has a sign, and a negative one means the
  * section ran against the stations and every face is in. Two corners of
- * every triangle are swapped then. factions/pelagia.mjs `grownKeel` lists
- * its section crown to starboard, the other way round from `CHINE`'s
- * callers, and the Verger's keel shipped inside out whole (#2187). Turning
- * the section there instead would have moved the surface: the port and
- * starboard rule below picks each quad's diagonal by the section's own
- * order. Swapping corners moves nothing, and a sweep already facing out is
- * left exactly as it was pushed.
+ * every triangle are swapped then. Which way a sweep faces turns on the
+ * stations' order as much as the section's: `grownKeel` passes the same
+ * section to three hulls, and the Verger alone lists its keel stern first,
+ * x rising, so its keel shipped inside out whole (#2187). Reversing the
+ * section or the stations there instead would have moved the surface: the
+ * port and starboard rule below picks each quad's diagonal by the section's
+ * own order. Swapping corners moves nothing, and a sweep already facing out
+ * is left exactly as it was pushed.
  */
 export function sweep(stations, section) {
   const ring = (st) => {
