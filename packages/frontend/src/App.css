@@ -2077,8 +2077,9 @@
    reaches both span the `minmax(0, …)` track, and an item spanning a flexible
    track is left out of the other tracks' sizing, so the min-content
    contribution the two values differ in cannot reach a track from here. Since
-   #2182 the word has an `auto` track on a line of its own and keeps its
-   `nowrap`, so it no longer overflows into the sentence at any scale. So the narrower declaration, on the rule that nothing yet needs
+   #2182 the word has an `auto` track on a line of its own, at least as wide
+   as its longest word, so it no longer overflows into the sentence at any
+   scale. So the narrower declaration, on the rule that nothing yet needs
    the wider one. `.contact-log-row`'s comment
    records `anywhere` giving a bearing as a vertical stack of digits in a
    fifteen-pixel column; that is why the wider one is not reached for, not a
@@ -2137,7 +2138,6 @@ button.objectives-row .objectives-text {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-size: 0.58rem;
-  white-space: nowrap;
 }
 
 .objectives-row.pending .objectives-status,
