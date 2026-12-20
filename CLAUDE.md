@@ -195,5 +195,5 @@ The critic has no `Edit` and no `Write`: **a generator that also grades itself i
 gate** (#540). And **a change gets five rounds, a cap a person sets**: reaching it is a
 stall, and the pull request stays open with its findings listed in the body.
 
-Related: `README.md` · `CONTRIBUTING.md` · `SETUP.md` · `docs/README.md` ·
+Related: `README.md` · `CONTRIBUTING.md` · `REVIEW.md` · `SETUP.md` · `docs/README.md` ·
 `docs/DEVELOPER_QUICKSTART.md` · `.github/copilot-instructions.md`
