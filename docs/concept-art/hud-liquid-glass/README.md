@@ -25,9 +25,18 @@ The owner answered the fourth round on 20 December 2026:
 - **The layout:** *"The Console's layout, in glass"*. Round four's own seats are set
   aside, and every seat here is §2's.
 
-"With lens on" is read here as: the bend shows at full size over the game's own world, not
-only over stripes. Round four's showed only over stripes. That reading was not put back to
-the owner; it is written here so that it can be refused.
+"With lens on" reads three ways, and the owner was not asked which:
+
+- **A, taken:** the bend shows at full size over the game's own world, not only over
+  stripes, so the glass itself changes. Round four's bend showed only over stripes.
+- **B:** the lens stays on as round four drew it, and only the seats change. That reads the
+  note as "keep the lens", which asks for nothing new.
+- **C:** round four's glass, with the note answered by evidence: an on and off pair over
+  the world for each navy.
+
+A is taken because it is the only reading under which the note asks for something. What
+it bought over this plate is small, and "One glass" says how small. The reading goes to the
+owner on Look Calls with the frames, so it can be refused.
 
 ## What is held still
 
@@ -35,9 +44,11 @@ The moment, the world plate and the words are round two's: two Corvettes in Sile
 Running, control group 1, ordered to the nodule field on The Ventfront Divide, with the
 break-silence hint up. The world behind each frame is
 [hud-materials/world/world.png](../hud-materials/world/world.png). The orders and the
-mission log carry the Sorrowgate's words, a mission with nothing to build
-([mission-sorrowgate.md](../../mission-sorrowgate.md) §11), and the frame pairs them with
-an economy so that every block of the console is drawn full, as round two's did.
+mission log carry the Sorrowgate's words as its panels hold them at T+06:24. That mission
+has nothing to build and withholds seven of the player's actions
+([mission-sorrowgate.md](../../mission-sorrowgate.md) §11), and the frame pairs its words
+with an economy and a full command card, so that every block of the console is drawn full,
+as round two's did.
 
 Round four's four doctrine rules stand: the Commune's `SPEED −20%`, `ENGAGE`'s price
 (`+25 SIG`, the Knights' `+10 SIG`), the Consortium's legend at SIG 60 and the
@@ -46,17 +57,22 @@ the room the Console's seats leave:
 
 - The clock reads `T+06:24`, not `T+06:12`, so that the mission log's fifth line, which
   lands at T+06:20, is in.
-- The objectives' status words are the client's (`objectiveWords.ts`): `MET`, `KEPT` and
-  `OPEN`, where round two printed `MET`, `LIVE` and `PENDING`. A met task's line is dimmed,
-  as the client dims it.
+- The orders are the mission's, where round two's three rows were not: at T+06:24 the
+  panel holds the station, `OPEN` with its countdown `04:16` to the arch's fall at T+10:40,
+  and the silence order, `KEPT`. Each row is the court's reading over its plain gloss, word
+  for word from the literal, and the withheld list is folded to `7 actions withheld`. The
+  status words are the client's (`objectiveWords.ts`), where round two printed `MET`,
+  `LIVE` and `PENDING`, and the panel's title is the client's `ORDERS`.
 - The mission log is drawn, titled `IN THE WATER` and scrolled to its newest line: Voice
   Ren Kalliso's at T+06:20, word for word from the mission's literal. Round two drew none.
 - The fleet's census heads its block, `3 HULLS · 2 STRUCTURES`, where round two put
   `2 SELECTED` there and a census by class at its foot.
 - `IDLE — 1 WAITING · I TO GO` loses round two's `TAP OR`.
-- MINE and CHARGE read `disabled — silent`, where round two printed `disabled — silent
-  running`. A key on the Console's grid is 111 px wide, and the whole reason is what the
-  hint bar says on a press, as the client's `refusal` does.
+- MINE and CHARGE are named as the client names them, without round two's `40` and `60`,
+  and their greyed keys read `silent running` where round two printed `disabled — silent
+  running` ("What this breaks" has the options).
+- `DRAW 6/4` stands on the strip with its segmented bar, as §2 keeps it while draw is made
+  or asked for, and the contact log has its fold button.
 - `PING` prints `2,400 m` without round two's `cost`, and MENU loses `the water runs`.
 
 ## One glass
@@ -88,13 +104,15 @@ and a half times as hard (a map scale of 160 to 300 against 46 to 90), and adds 
 magnification. Type still holds every floor. The contact log, which stands over the
 plate's light shaft, is the one pane veiled deeper, at 26 %, with its tint at 60 %.
 
-At full size the lens shows where something lit lies behind a pane: the corvettes' dashed
-route kinks and fringes inside the hint's capsule, and the plate's dashed ring and the
-vent lights bend and swell under the fleet and the commands
-([on](renders/lens-world-on.png), [off](renders/lens-world-off.png), the Commune at 1x,
-every word in place). Over the plate's near-black floor it bends nothing a reader can see,
-because there is nothing there to bend; magnifying the Commune 1.45 times was tried and
-changed nothing there either. Over black and white stripes it shows plainly
+At full size the bend shows plainly in one place: inside the hint's capsule, where the
+corvettes' dashed route kinks and fringes ([on](renders/lens-world-on.png),
+[off](renders/lens-world-off.png), the Commune at 1x, every word in place). Under the fleet
+and the commands the plate's dashed ring and the vent lights move as well, but only a
+difference map of the pair shows it; to the eye the two panes are the same. Over the
+plate's near-black floor there is nothing for the lens to bend, and magnifying the Commune
+1.45 times was tried and showed no more. Drawn on these seats with round four's glass and
+its shadows cut away, the frame is hard to tell from this round's except in the hint's
+capsule and a slightly lighter veil. Over black and white stripes the bend shows plainly
 ([on](renders/lens-on.png), [off](renders/lens-off.png), the selection and fleet at 2x).
 Each pair differs by the displacement alone.
 
@@ -102,17 +120,18 @@ Each pair differs by the displacement alone.
 
 The seats are §2's, and the same in all four:
 
-- **The strip** across the top, 60 px tall: SIG `042` beside its glass tube, the stops cut
-  at 30 and 65 with the bands as an unlit legend under it; the unit census; NODULES,
-  CRYSTAL, BIOMASS and BERTHS; `TRACKED ×1` on a threat-lit well; the map and the clock;
-  and the contact count.
+- **The strip** across the top, 60 px tall: SIG `042` beside its glass tube, §3's 240 by
+  12 px, the stops cut at 30 and 65 with the bands as an unlit legend under it; the unit
+  census; NODULES, CRYSTAL, BIOMASS, BERTHS and DRAW; `TRACKED ×1` on a threat-lit well;
+  the map and the clock; and the contact count.
 - **The depth ribbon** down the left edge, a glass column 30 px wide from 0 to 3,000 m:
   the Lid hatched in threat ink, the duct in the tells ink, a bead at 1,140 m and the
   ordered 1,200 m as a dashed ghost. The band names stand on the water beside it, and its
   readout, `1,140 m`, is a small glass at its foot.
-- **The orders** top left, 340 px wide from x 96, clear of the ribbon and its band names.
+- **The orders** top left, 340 px wide from x 96, clear of the ribbon and its band names,
+  and as tall as what they hold, 235 to 239 px by navy.
 - **The contact log** top right, 340 px wide and 227 to 233 px tall by navy, about 21 % of
-  the height against §2's cap of 30 %.
+  the height against §2's cap of 30 %, with its fold button.
 - **The mission log** bottom right, 150 px tall, 14 % against a cap of 18 %, with its fold
   button and a scroll thumb. It stands clear of the heard Tier 3 contact the plate draws
   at about x 1600–1650 by y 600–674.
@@ -120,8 +139,8 @@ The seats are §2's, and the same in all four:
 - **The tabs** as one capsule above the scope, SQUAD up, and **MENU** as a capsule at the
   right.
 - **The console**, five panes 188 px tall: the round scope; SELECTION; FLEET with its
-  five group keys; COMMANDS, a grid of four by three 44 px keys, MINE and CHARGE greyed and
-  two cells empty; and PRODUCTION, two 44 px yard rows and a column of BERTHS, DRAW,
+  five group keys; COMMANDS, under its rule line, a grid of four by three 44 px keys,
+  MINE and CHARGE greyed and two cells empty; and PRODUCTION, two 44 px yard rows and a column of BERTHS, DRAW,
   CRYSTAL and RALLY.
 
 ## Four tints
@@ -176,15 +195,16 @@ were not set again on this round's seats.
 
 | Navy | Chrome | Centre box | Controls under 44 px | Type under 12 px | Texts under floor | Frame |
 | --- | --- | --- | --- | --- | --- | --- |
-| Consortium | 35.2 % | 0 px | 0 of 31 | 0 | 0 of 206 | [render](renders/Consortium.jpg) |
-| Commune | 35.0 % | 0 px | 0 of 31 | 0 | 0 of 201 | [render](renders/Commune.jpg) |
-| Directorate | 35.2 % | 0 px | 0 of 31 | 0 | 0 of 208 | [render](renders/Directorate.jpg) |
-| Knights | 35.2 % | 0 px | 0 of 31 | 0 | 0 of 201 | [render](renders/Knights.jpg) |
+| Consortium | 36.9 % | 5,142 px | 0 of 34 | 0 | 0 of 211 | [render](renders/Consortium.jpg) |
+| Commune | 36.7 % | 4,908 px | 0 of 34 | 0 | 0 of 206 | [render](renders/Commune.jpg) |
+| Directorate | 36.9 % | 4,955 px | 0 of 34 | 0 | 0 of 213 | [render](renders/Directorate.jpg) |
+| Knights | 36.8 % | 5,056 px | 0 of 34 | 0 | 0 of 206 | [render](renders/Knights.jpg) |
 
 Chrome counts every pixel the HUD changes, glass and shadow included, though the water
-shows through all of it. Of the Commune's 35.0 % and the Knights' 35.2 %, the shadows are
-2.2 and 2.3 points and the mission log 2.4 and 2.5. §2's count, about 30 %, has neither,
-since the mission log mounts only while a mission has lines; counted so, both read 30.4 %.
+shows through all of it. Of the Commune's 36.7 % and the Knights' 36.8 %, the shadows are
+2.2 and 2.3 points and the mission log 2.5 and 2.4. §2's count, "close to 30 %", has
+neither, since the mission log mounts only while a mission has lines; counted so, they read
+32.0 and 32.1 %. Every pixel in the centre box is the orders panel's foot (below).
 
 ## How they are made and checked
 
@@ -213,16 +233,34 @@ set this round's.
 
 ## What this breaks
 
-The seats are §2's own, so taking a frame needs no amendment to §2's layout, and the
-chrome, about 30 % by §2's count, is §2's figure. What it does need:
+The seats are §2's own, so taking a frame needs no amendment to §2's layout. What it does
+need, or would have to say:
+
+- **The orders panel's foot enters the centre box**, x 384–1536 by y 216–864, by about
+  5,000 px. The panel is 340 px wide from x 96, so its right edge stands past x 384, and
+  §2 makes it as tall as what it holds: two rows, their glosses and the withheld count come
+  to 235 to 239 px, so its foot reaches y 307 to 311. Nothing was trimmed to stop it. The
+  client sets glosses at 0.6 rem, under these frames' 12 px floor, so its panel is shorter;
+  at 12 px this is what §2's seat costs, and the same type is why the chrome by §2's count
+  reads 32 % rather than close to 30 %.
+- **§3's readout** stands beside the meter, not above it: `042` at 30 px to the tube's left
+  and the census to its right, in a 60 px strip. The meter itself is §3's 240 by 12 px.
 
 - **§12.5's dress.** The four materials of round two become four tints of one glass, and
   [art-direction.md](../../art-direction.md) "UI Direction" and
   [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" give up their opacities, 84
   to 97 %, for a lens veiled at 18 %. The doctrine marks and their rules stand as §12.5
   writes them.
-- **§7's reason**, `disabled — silent running`, is cut on the key to `disabled — silent`.
-  The whole sentence stays the hint bar's.
+- **§7's reason** on a greyed key. §7 attaches `disabled — silent running`, which needs
+  149 px at 12 px, and a key on the Console's grid is 111 px wide. Three ways:
+  - **A:** `disabled — silent`, which fits but cuts the mode's name in two.
+  - **B, taken:** `silent running`, 86 px. The grey already says disabled, so the key keeps
+    §7's reason whole, and the hint bar says the full sentence on a press.
+  - **C:** as the client does today, no reason on the key, the whole sentence in the hint
+    bar on a press.
+
+  B is taken because it keeps the reason a player reads beside the key without cutting a
+  word. §7 would say that a greyed key may carry its reason without the word `disabled`.
 - **The faces.** [style-neon-noir.md](../../style-neon-noir.md) "Type", §12.5's table and
   [art-direction.md](../../art-direction.md) "Fonts" would take the four pairings above,
   and "Fonts" would say the Hadron serif was dropped. "Typography" gives labels and

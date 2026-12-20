@@ -403,8 +403,8 @@ function page(name, N) {
     const y = 6;
     const w = W - 2 * M;
     const h = 60;
-    const tx = 178; // the SIG tube, 280 px long
-    const tw = 280;
+    const tx = 178; // the SIG tube, §3's 240 px
+    const tw = 240;
     const ty = 18;
     const th = 12;
     const at = (v) => tx + (tw * v) / 100;
@@ -464,19 +464,21 @@ function page(name, N) {
       T(at(30) - 7, ty + th + 7, '30', 'm12 lb') +
       T(at(65) - 7, ty + th + 7, '65', 'm12 lb') +
       T(tx + tw - 22, ty + th + 7, '100', 'm12 lb') +
-      T(478, 15, '<span class="mono">3</span> UNITS · <span class="mono">0</span> LOUD · DRIVE HUM', 'u12 lb', 'letter-spacing:.06em') +
+      T(438, 15, '<span class="mono">3</span> UNITS · <span class="mono">0</span> LOUD · DRIVE HUM', 'u12 lb', 'letter-spacing:.06em') +
       (name === 'Consortium'
-        ? T(478, 33, '<span style="letter-spacing:.06em">KLAXON</span> · over <span class="mono">60</span>: <span class="mono">+12%</span> damage', 'u12 lb')
+        ? T(438, 33, '<span style="letter-spacing:.06em">KLAXON</span> · over <span class="mono">60</span>: <span class="mono">+12%</span> damage', 'u12 lb')
         : '');
-    // The stockpiles: four readouts, each a control.
+    // The stockpiles, then DRAW while draw is made or asked for (§2): five readouts,
+    // each a control.
     const cells = [
       ['NODULES', '600', IC.nodule, INK.nodule],
       ['CRYSTAL', '0', IC.crystal, INK.crystal],
       ['BIOMASS', '—', IC.biomass, INK.label],
       ['BERTHS', '6/24', IC.berths, INK.label],
+      ['DRAW', '6/4', IC.draw, INK.label],
     ];
-    const cx0 = 716;
-    const cw = 132;
+    const cx0 = 664;
+    const cw = 124;
     inner += `<i class="sep" style="left:${cx0 - 12}px;top:16px;height:28px"></i>`;
     cells.forEach(([k, v, icon, ink], i) => {
       const cx = cx0 + i * cw;
@@ -485,6 +487,16 @@ function page(name, N) {
         `<span class="t" style="left:${cx + 6}px;top:22px;color:${ink}">${ico(icon, 17)}</span>` +
         T(cx + 32, 14, k, 'u12 lb', 'letter-spacing:.08em') +
         T(cx + 32, 30, v, 'm18 ink');
+      // DRAW's segmented bar, as the client draws it beside the rate: four segments asked
+      // for, all four covered, so all four in the friendly ink.
+      if (k === 'DRAW') {
+        inner += [0, 1, 2, 3]
+          .map(
+            (j) =>
+              `<i class="abs" style="left:${cx + 74 + j * 10}px;top:37px;width:8px;height:6px;border-radius:1.5px;background:${INK.friendly}"></i>`
+          )
+          .join('');
+      }
       if (i) inner += `<i class="sep" style="left:${cx - 6}px;top:16px;height:28px"></i>`;
     });
     // The alert: threat ink owns it, so its well is lit.
@@ -600,30 +612,58 @@ function page(name, N) {
   // TOP LEFT: the orders. TOP RIGHT: the contact log. LOW RIGHT: the mission log.
   // =================================================================================
   {
+    // The orders as the Sorrowgate's panel holds them at T+06:24: two rows, each the
+    // court's reading over its plain gloss, word for word from the mission's literal; the
+    // station's countdown to the arch's fall at T+10:40; and the withheld list folded to
+    // its count. The tender rows are not revealed until T+11:20.
     const x = 96;
     const w = 340;
     const b = small;
     const p = b + 4;
     const rows = [
-      ['MET', IC.check, INK.friendly, 'Bring both tenders through the service lock.', true],
-      ['KEPT', IC.live, INK.tells, 'The flight stays under twenty.'],
-      ['OPEN', IC.pend, INK.label, 'Leave the Concourse standing when you go.'],
+      [
+        'OPEN',
+        IC.pend,
+        INK.label,
+        'The flight holds at the arch.',
+        'Hold under the arch until it falls, then go to the two Harvester hulls: the tenders.',
+        2,
+        '04:16',
+      ],
+      [
+        'KEPT',
+        IC.live,
+        INK.tells,
+        'The flight stays under twenty.',
+        'Keep every escort under SIG 20 — the reading in the orders panel’s header. Diving goes over.',
+        2,
+      ],
     ];
     let inner =
-      title(16, p, 'THE SORROWGATE') +
+      title(16, p, 'ORDERS') +
       `<span class="t u12 lb" data-role="label" style="right:16px;top:${p + 2}px">flight SIG <span class="mono" style="color:${INK.sigLow}">006</span> <span class="mono">/ 020</span></span>` +
       `<i class="hair" style="left:16px;right:16px;top:${p + 20}px"></i>`;
-    rows.forEach(([word, icon, ink, s, met], i) => {
-      const yy = p + 26 + i * 29;
+    let yy = p + 27;
+    rows.forEach(([word, icon, ink, reading, gloss, lines, clock]) => {
       inner +=
         `<span class="t" style="left:16px;top:${yy}px;color:${ink}">${ico(icon, 14)}</span>` +
         `<span class="t u12 b" data-role="${ink === INK.label ? 'label' : 'signal'}" style="left:38px;top:${yy + 1}px;color:${ink};letter-spacing:.08em">${word}</span>` +
-        // A met task dims, so it can be skimmed past; a kept rule does not.
-        T(38, yy + 14, esc(s), `u13 ${met ? 'lb' : 'ink'}`);
+        (clock
+          ? `<span class="t m12 tl" data-role="signal" style="left:86px;top:${yy + 1}px">${clock}</span>`
+          : '') +
+        T(38, yy + 16, esc(reading), 'u13 ink') +
+        `<span class="t lb gloss" data-role="label" style="left:38px;top:${yy + 33}px;width:${w - 38 - 16}px">${esc(gloss)}</span>`;
+      yy += 33 + lines * 15 + 9;
     });
-    const h = p + 26 + 2 * 29 + 14 + 13 + b + 3;
-    // Its right edge stands past x 384, so its foot and its shadow stop above y 216, the
-    // centre box's top: it casts its contact line and no drop.
+    // The withheld list, folded by the player to its count: a control, so 44 px.
+    inner +=
+      `<i class="hair" style="left:16px;right:16px;top:${yy - 3}px"></i>` +
+      `<i class="ctl" data-ctl="fold-withheld" style="left:12px;top:${yy}px;width:${w - 24}px;height:44px"></i>` +
+      `<span class="t u12 lb" data-role="label" style="left:38px;top:${yy + 14}px"><span class="mono">7</span> actions withheld <span class="chev">▸</span></span>`;
+    const h = yy + 44 + b;
+    // Its right edge stands past x 384, so its foot enters the centre box (y 216 down):
+    // what the panel holds sets its height (ui-ux.md §2), and nothing is trimmed to stop
+    // it. It casts its contact line and no drop, so its shadow adds nothing more there.
     glass(x, TOP, w, h, inner.replace(/class="t u13 lb"/g, 'class="t u13 lb" data-role="label"'), {
       band: b,
       drop: false,
@@ -646,7 +686,9 @@ function page(name, N) {
     const h = top + rows.length * pitch + b;
     let inner =
       title(16, p, 'CONTACT LOG') +
-      `<span class="t u12 lb" data-role="label" style="right:16px;top:${p + 2}px;letter-spacing:.08em"><span class="mono">4</span> HEARD</span>` +
+      `<span class="t u12 lb" data-role="label" style="right:16px;top:${p + 2}px;letter-spacing:.08em"><span class="mono">4</span> HEARD <span class="chev">▾</span></span>` +
+      // The fold: a real button in the title strip (§2, "A panel may fold").
+      `<i class="ctl" data-ctl="fold-contact-log" style="right:${b}px;top:${b - 4}px;width:96px;height:44px"></i>` +
       `<i class="hair" style="left:16px;right:16px;top:${top - 7}px"></i>`;
     rows.forEach(([t, tier, tink, nm, right, soft], i) => {
       const yy = top + i * pitch + 2;
@@ -891,21 +933,27 @@ function page(name, N) {
       ['HOLD', 'H', 'fire, go nowhere'],
       ['DECOY', 'N', `<span class="mono" style="color:${INK.nodule}">25</span>`],
       ['deselect', '', '', 'x'],
-      ['MINE <span class="mono">40</span>', 'M', 'disabled — silent', 'off'],
-      ['CHARGE <span class="mono">60</span>', 'C', 'disabled — silent', 'off'],
+      // Greyed, with §7's reason in the words that fit a key: the grey says disabled.
+      ['MINE', 'M', 'silent running', 'off'],
+      ['CHARGE', 'C', 'silent running', 'off'],
     ];
     const gap = 5;
     const kw = (w - 24 - 3 * gap) / 4;
     const kh = 44;
-    const ky = p + 18;
+    // The card's rule line, under its title as the selection's is: the two are the
+    // legend the doctrine marks are read against (§12.5). Rows sit 2 px apart so the
+    // grid still stands inside the field.
+    const ky = p + 23;
+    const rowGap = 2;
     let inner =
       title(16, p, 'COMMANDS', 14) +
-      `<span class="t u12 lb" data-role="label" style="right:16px;top:${p + 1}px;letter-spacing:.06em">SQUAD · <span class="mono">2</span> CORVETTE</span>`;
+      `<span class="t u12 lb" data-role="label" style="right:16px;top:${p + 1}px;letter-spacing:.06em">SQUAD · <span class="mono">2</span> CORVETTE</span>` +
+      rule(16, p + 18, w - 32);
     for (let i = 0; i < 12; i++) {
       const col = i % 4;
       const row = Math.floor(i / 4);
       const kx = 12 + col * (kw + gap);
-      const yy = ky + row * (kh + 4);
+      const yy = ky + row * (kh + rowGap);
       const key = keys[i];
       if (!key) {
         inner += `<i class="well empty" style="left:${kx}px;top:${yy}px;width:${kw}px;height:${kh}px"></i>`;
@@ -1055,6 +1103,7 @@ body{margin:0;background:#06101a}
 .big{font-size:64px;font-weight:${N.bigWeight};letter-spacing:-.02em}
 .sig{font-size:30px;font-weight:${N.bigWeight};letter-spacing:-.01em}
 .prose{white-space:normal;font-size:12.5px;line-height:15px}
+.gloss{white-space:normal;font-size:12px;line-height:15px}
 .b{font-weight:600}
 .ink{color:${INK.text}}.tt{color:#DCE6EC}.lb{color:${INK.label}}.of{color:${INK.off}}
 .am{color:${INK.sigMid}}.rd{color:${INK.threat}}.tl{color:${INK.tells}}.ak{color:${INK.asks}}
