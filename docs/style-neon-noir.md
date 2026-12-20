@@ -330,13 +330,28 @@ A pane is four layers in its panel's outline, drawn in this order:
    drawn here, inside the outline.
 
 The **cap** is what holds rule 3 of §12.5 over a lamp's core or a searchlight's pool: the
-field never shows the water brighter than the level at which the glass's label ink keeps
-4.5:1 over it. The frames' water is dark and never reaches it, so the cap changes nothing
-in them; the build sets the level and its test measures the floors over white.
+field never shows the water brighter than the level at which every ink the pane carries
+keeps its own floor on the field as finally seen, its veil and its tint included. The
+glass's inks and a key's words take the floors rule 3 names, and every information ink 3:1,
+or four fifths of its contrast on the plate VI card where that card gives it less. Solved
+that way the level is 26 to 36 of 255 by navy, and the contact log's, on its deeper veil,
+41 to 47. It is a darken blend, the lesser of the water and that grey, laid after the frost
+and before the veil, so the tint still lies over it. Over the four frames' console it moves
+0.4 to 5.8 % of pixels by more than 2 levels and under 0.1 % by more than 12. Under a lamp
+behind a pane, it is what keeps every word.
 
-A small pane, a key or a chip, takes three quarters of its navy's rim band. The contact
-log's field is veiled at 0.26 and tinted at six tenths: Tier 1's ink, the dimmest of the
-four, is read on it, and a tint lifts the ground it lies on.
+Every pane is cut from its panel's box. The strip, the orders, the ribbon and its readout,
+the tab capsule, MENU and the hint line take three quarters of their navy's rim band: a
+short pane with a full rim has no field left for its type. The console's blocks and the two
+logs take the full band. The contact log's field is veiled at 0.26 and tinted at six
+tenths: Tier 1's ink, the dimmest of the four, is read on it, and a tint lifts the ground it
+lies on.
+
+What stands on a field is drawn on it, not cut from it. A key is a well in its block's
+field: white at 6 % live and 2 % greyed, the tells ink at 11 % when on and the asks ink at
+7 % when armed, rimmed 1 px in its navy's rim colour, or in that ink, and its navy's corners
+up to 14 px. A chip is the same well at 4 %. The SIG tube is dark glass, `rgba(2, 6, 10,
+0.55)`, with a white streak at 22 % along its top; its liquid is the band's ink.
 
 | Navy | Tint | Tint alpha | Rim colour | Corners | Rim band | Bend | Magnified | Frost |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -354,12 +369,14 @@ are doubled.
 
 ### Inks
 
-The glass's own inks are one set for all four navies, and every information ink stays the
+The glass's own seven inks are one set for all four navies, and every information ink stays the
 colour-vision palette's ([Colour-vision palettes](#colour-vision-palettes)).
 
 | Role | What it inks | Hex |
 | --- | --- | --- |
-| `text` | Body type, titles and values | `#EEF4F7` |
+| `text` | Body type and values | `#EEF4F7` |
+| `title` | A panel's title | `#DCE6EC` |
+| `chip` | A chip's words | `#F7FAFC` |
 | `label` | Labels, glosses, captions, a legend | `#B4C4CF` |
 | `off` | A greyed control's words | `#9AA8B2` |
 | `tells` | A toggled key, a passive readout | `#40E0FF` |
@@ -368,6 +385,17 @@ colour-vision palette's ([Colour-vision palettes](#colour-vision-palettes)).
 `tells` stands 26 ΔE from the friendly teal and Tier 2 and Tier 3's inks, its three
 nearest, and `asks` 43 ΔE from crystal's violet, its nearest, so neither reads as
 information.
+
+Three ramps are drawn in the glass beside the inks, each a gradient from the top left:
+
+| Ramp | Stops |
+| --- | --- |
+| A Consortium bolt | `#F3D9A4`, `#9C7440`, `#3A2A16` |
+| A Knights pin | `#FFFFFF`, `#9DB3D6`, `#2A3A5A` |
+| The SIG liquid, mid band | `#FFD98A`, the band's ink, `#B9800F`, top to foot |
+
+The frames draw only the mid band's liquid, in the standard palette. No ramp is written for
+the other two bands or the other palettes, so until one is, a band's liquid is its ink, flat.
 
 ### Type
 

@@ -269,8 +269,9 @@ these frames as drawn, and the documents were amended from them (#2182):
   [art-direction.md](../../art-direction.md) "UI Direction" and
   [style-neon-noir.md](../../style-neon-noir.md) "Navy dress" give up the material
   dresses' opacities, 84 to 97 %, for a lens over a field veiled at 18 %. §12.5 adds a cap
-  on the field that these frames do not draw: their water is dark, and a lamp's core
-  behind a pane in the game is not.
+  on the field that these frames do not draw. It holds the floors over a lamp's core behind
+  a pane, and over this water it moves under 0.1 % of the console's pixels by more than 12
+  levels.
 - **The faces**: [style-neon-noir.md](../../style-neon-noir.md) "Type" and "Navy dress",
   §12.5's table and [art-direction.md](../../art-direction.md) "Fonts" take the four
   pairings above, the Hadron serif dropped, and Saira for labels, keys and prose.

@@ -10,8 +10,10 @@ is chosen and those documents are edited to say so.
 **All four were chosen, one per navy** (December 2026, #2178): A for the Consortium, B for
 the Commune, C for the Directorate and D for the Knights. What was taken is each
 direction's material, ornament, type and control shapes, as a dress on the Console's own
-layout: [ui-ux.md](../../ui-ux.md) §12.5 has the rules and
-[style-neon-noir.md](../../style-neon-noir.md), "Navy dress", the tokens. What was not
+layout. The four were built and not accepted, and on 20 December 2026 the owner took one
+liquid glass in their place ([hud-liquid-glass](../hud-liquid-glass/README.md), #2182):
+[ui-ux.md](../../ui-ux.md) §12.5 and [style-neon-noir.md](../../style-neon-noir.md),
+"Navy dress", now describe the glass. What was not
 taken is anything a frame moves or bends: the fan gauge and the coil for SIG, the round
 scope over the water, the ladder on the right edge. Those stay concept art.
 

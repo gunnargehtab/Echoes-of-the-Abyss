@@ -1,6 +1,7 @@
 # Navy dress
 
-Frames for [ui-ux.md](../../ui-ux.md) §12.5's navy dress (#2178): one match HUD per navy,
+Frames of the four material dresses (#2178), built for [ui-ux.md](../../ui-ux.md) §12.5
+and not accepted; §12.5 is now the glass (#2182): one match HUD per navy,
 each beside the concept frame it was developed from
 ([concept-art/hud-materials/](../../concept-art/hud-materials/README.md)). A solo match on
 The Ventfront Divide at 1920 × 1080 with reduced motion on, taken on a software rasteriser
@@ -21,6 +22,6 @@ group 1, in Silent Running, with the SQUAD page up.
   to bottom in the order above. SILENT is a toggle, lit in what tells. ENGAGE waits on a
   target, lit in what asks. CHARGE is greyed in three of them, its label still read.
 
-What the pairs show is the limit §12.5 sets. Material, ornament, type and control shapes
+What the pairs show is the limit §12.5 set for the dresses. Material, ornament, type and control shapes
 follow the concept. Layout does not: the concept's fan gauge, round scope and right-hand
 ladder are not adopted, so every instrument stands where the Console puts it in all four.

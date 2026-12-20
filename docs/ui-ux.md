@@ -506,7 +506,7 @@ The one interaction the UI is allowed to be pushy about.
 Silent Running trades away most of what a unit can do ([systems-echo.md](systems-echo.md) §6), so its state must be unmissable and its cost must be legible at the moment of the trade.
 
 - Silent units render at **0.45 alpha** — quiet is a visible state.
-- Weapon, shield, repair, mine and build actions grey out **with a reason attached**, never silently. The reason is the key's own line, `silent running`, or `silence order` where a mission rule is what withholds them: the grey already says disabled, and the mode's name stays whole on a key of the Console's grid, where `disabled — silent running` would not fit (#2182). A press on a greyed key puts the whole sentence in the hint bar.
+- Weapon, shield, repair, mine and build actions grey out **with a reason attached**, never silently. The reason is the key's own line, `silent running`, or `silence order` where a mission rule is what withholds them: the grey already says disabled, and the mode's name stays whole on a key of the Console's grid, where `disabled — silent running` would not fit (#2182). A press on a greyed key puts the whole sentence in the hint bar: `disabled — silent running`, or a mission lock's own authored reason.
 - The selection panel shows the live speed penalty as a number — `SPEED −45%` on a line of its own under the card's state line, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `SPEED −20%` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
 - Issuing an attack order to a silent unit raises a **break-silence confirmation** the first three times per match, showing the +40 SIG spike it will produce. After that it is trusted and the confirmation stops.
 
@@ -1263,8 +1263,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   word, `OPEN 10:10`, until the row is met. A player told to hold and not told for how
   long cannot tell holding from waiting for something they missed (#1611). A row's status
   word stands on a line of its own over its reading, so the figure beside the word adds no
-  line and no column, and the reading and its gloss take the panel's whole width: §2's rule
-  holds for it as for the underline. Until December 2026 the word stood in a 3.2rem column
+  line, and §2's rule holds for it as for the underline. A row's status icon, 14 px in its
+  status ink, stands at the row's left, and its word, reading and gloss stand beside it, 22 px
+  past the icon: the only column the row keeps. Until December 2026 the word stood in a 3.2rem column
   beside the reading with the figure under it, which the 288 px orders panel could not
   spare (#2182). It reads without "left" because the figure is seen counting down, and the
   screen reader is told the end. The countdown first took the counter's
@@ -1363,8 +1364,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   for, which is why the two cannot share a field or a form. The reading sits in the header
   rather than in the status region, because it moves on the Echo
   tick and a live region would announce it over every objective.
-- **A locked ability shows its reason**, in the §7 form and in the panel as well as on the
-  affordance: `disabled — silence order`. The lock is continuous state, not a reply to a
+- **A locked ability shows its reason**, in the §7 form: `silence order` on the affordance,
+  and the whole sentence, `disabled — silence order`, in the panel and in the hint bar. The lock is continuous state, not a reply to a
   click — the player learns the rule before pressing, because a refusal delivered afterwards
   teaches nothing and §1.5 forbids finding out what something cost by paying it.
 - **The withheld list may fold to its count, and it opens on its own whenever there is
@@ -1555,8 +1556,9 @@ would be a different interface rather than a different tint:
   defaults (§9), every label and every refusal.
 - **The inks.** The SIG bands, the threat red, the friendly teal, the tier inks, the
   resource inks and the price ink are the active colour-vision palette's
-  ([style-neon-noir.md](style-neon-noir.md)). The glass's own five, for text, labels, a
-  greyed control, what tells and what asks, are one set for all four. Red warns on every
+  ([style-neon-noir.md](style-neon-noir.md)). The glass's own seven, for text, titles,
+  labels, a chip's words, a greyed control, what tells and what asks, are one set for all
+  four. Red warns on every
   console.
 - **The glass.** One material: a lens that magnifies the water behind a pane and bends it
   outward across a clear rim, over a frosted field that every text in the pane stands on.
@@ -1601,9 +1603,11 @@ Seven rules bind the glass:
    ([style-neon-noir.md](style-neon-noir.md)), held by all four.
 3. **Text holds its contrast whatever lies behind the glass.** Body and title ink at least
    7:1, labels 4.5:1, the tells and asks inks 3:1, a key's label 7:1 live and 4.5:1
-   greyed, over the brightest water the game draws behind that pane: a lamp's core, a
-   searchlight's pool. The field caps how bright the water shows through it, so the
-   floors hold over any of it, and no text stands on the rim's bent band.
+   greyed, and every information ink 3:1, or four fifths of its contrast on the plate VI
+   card where that card gives it less, in every colour-vision palette. The floors hold
+   over the brightest water the game draws behind that pane, a lamp's core or a
+   searchlight's pool: the field caps how bright the water shows through it, so the
+   floors hold over any of it. No text stands on the rim's bent band.
 4. **A pane keeps the scale it houses.** The SIG meter is a straight 0 to 100 bar of §3's
    240 by 12 px, and the ladder keeps §8's depths. The lens bends the water behind a meter
    and never the meter.
@@ -1616,9 +1620,11 @@ Seven rules bind the glass:
 6. **The glass adds no motion** and no sound. A pane's bend is fixed to the pane: what
    moves in it is the water, which moves behind it anyway, so reduced motion (§11) has
    nothing to hold still.
-7. **Where a browser cannot bend, the field stands alone.** The lens is the browser's
-   backdrop filter. A browser that cannot run one with a displacement draws the field,
-   frosted and tinted, under the same rim, and nothing a player reads is in the bend.
+7. **Where the lens cannot run, the field stands alone.** The lens bends the world under
+   a pane and never a tactical mark, and nothing a player reads is in the bend. Wherever a
+   browser or a graphics quality cannot run the lens, the field, frosted and tinted,
+   stands under the same rim. Which mechanism bends the water is the build's call, with
+   its options in its pull request.
 
 **Not adopted: moving an instrument.** The material directions also re-seat four
 instruments. Brass hangs SIG as a fan gauge from the top centre, the Reef coils it, and the
@@ -1666,7 +1672,7 @@ loud, go silent, go shallow, fire.
 A **doctrine mark** is the navy's glyph, drawn in its console accent at the size of the
 line's own type ([style-neon-noir.md](style-neon-noir.md), "Console accent"), half a
 character clear of the bent value and never in place of its ink. The accent is the navy's
-ink and not its dress's material, so it stays the colour-vision palette's. The SIG bands, the depth ladder and the price ink keep their
+ink and not its glass's tint, so it stays the colour-vision palette's. The SIG bands, the depth ladder and the price ink keep their
 own colours, because the accent is identity and those are information. The two rule lines
 take the same ink and are the marks' legend: they say which ink means *yours*.
 
@@ -1701,7 +1707,7 @@ What the current client implements against this spec, so nobody re-implements wh
 
 | Requirement | Status |
 | --- | --- |
-| SIG meter, peak value, colour stops | Implemented to §3 — 240 × 12 at 1080p above its two-line readout, `SIG 042 / 100` zero-padded so the digit count never shifts, and the stops snapping at 30 and 65 rather than blending. The strip is 52 px to hold it, and the meter leads the strip: §3 puts it top-left and §1.4 makes it the one permanent element, so the stockpiles follow it. The value is the peak across the player's **units**: structures were folded in until #623, which pinned the meter at the loudest building a base owned, and the self-noise bed refused that figure and recomputed its own |
+| SIG meter, peak value, colour stops | Implemented to §3 as it stood before #2182 — 240 × 12 at 1080p above its two-line readout; §3 now stands the readout beside the meter, which waits on the glass build (#2182). The readout is `SIG 042 / 100`, zero-padded so the digit count never shifts, and the stops snap at 30 and 65 rather than blending. The strip is 52 px to hold it, and the meter leads the strip: §3 puts it top-left and §1.4 makes it the one permanent element, so the stockpiles follow it. The value is the peak across the player's **units**: structures were folded in until #623, which pinned the meter at the loudest building a base owned, and the self-noise bed refused that figure and recomputed its own |
 | The meter's transient (§3) | Implemented — peak SIG is drawn solid and the burst it just came off as a lighter overlay that decays over 2.2 s, inked for the level it represents rather than the live one, so a ping's 95 reads as having entered the red band even once the bar has fallen back to amber |
 | `n units · m loud` (§3) | Implemented — *loud* is SIG over 60, counted from the player's own hulls |
 | §3's red-band crossing | Implemented (#623) — the meter flashes once on entry, with a static equivalent under reduced motion (§11), and the log records it: a `WentLoud` self-event, raised on the crossing edge by the loop that computes every hull's SIG and latched so a hull idling above the stop raises nothing after the first tick. Server-sent rather than derived on the client, because `peakSig` is a max and a second hull going loud under a louder one never moves it — the row names the hull that crossed, which the bar cannot |
@@ -1728,7 +1734,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | The shell — title, browse, setup, briefing, settings, credits | Implemented (§14) |
 | Mission runtime and the prologue | Implemented (#190) — one mission when it shipped, thirteen now; the campaign entry is a live door onto the board (#374) rather than the disabled placeholder it was |
 | The campaign board | Implemented (#374) — twenty-nine slots in three states, the prologue lane spanning four columns of seven, one tab stop with a roving `tabindex`, and every unbuilt slot `aria-disabled` and announced with its teaching target. The slot titles and teaching lines are transcribed from [campaign.md](campaign.md) §1 and §4–§7; which slots open is read off the shipped mission catalogue rather than written down, so a mission lights its own slot. `played` reads the progression record (#371, [campaign.md](campaign.md) §11) through a lookup the board is handed |
-| Objectives panel | Implemented (§10.5) — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
+| Objectives panel | Implemented (§10.5) as it stood before #2182; §2's 288 px width, the status word on its own line and §7's key line wait on the glass build (#2182) — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
 | Settings persistence and per-bus volume | Implemented (§14) — `localStorage`, applied at match mount |
 | Match browser, private rooms, join by code | Implemented (#193) — a listing names the water and the seat count and nothing else; solo and missions are private |
 | Menu music | Implemented (#194) — the port's own bed on the `music` bus, a different piece from the score |
@@ -1736,7 +1742,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Attention on the scope | Implemented (§5, #206, #209) — exposure wedge, under-fire pulse, idle marker, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
-| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built in `hudDress.ts`, `hudDressKit.ts` and `App.css` and not accepted. Until it lands, those files draw the material dresses. Not adopted: an instrument that moves or bends (the fan gauge, the round scope, the ladder on the right edge) |
+| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built in `hudDress.ts`, `hudDressKit.ts` and `App.css` and not accepted. Until it lands, those files draw the material dresses. Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge). The round scope the glass frames draw is the owner's call on Look Calls (#2182); until it is taken the scope stays §5's square |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside SIG over 60 and the Directorate's beside a depth above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads; on the SOUR line the Directorate's waits, because the `·` after the depth leaves it no room. The card prints §7's speed penalty while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, on a third line of its own, and the Commune's `SPEED −20%` wears its mark. `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`). `rendererSmoke.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623) — `you were pinged`, `under fire`, `idle — mined out`, `went loud` |
@@ -2418,5 +2424,5 @@ renderer work rather than mixer work, so each names what it moves:
 - **[campaign.md](campaign.md)** — the twenty-nine missions §14's board is a rendering of
 - **[concept-art/hud-mockups/](concept-art/hud-mockups/README.md)** — three directions for the in-match interface, each measured against the rules above: what it keeps, what it breaks, and what the break buys
 - **[concept-art/hud-materials/](concept-art/hud-materials/README.md)** — the second round: four materials for the chosen Console moment (brass, nacre, gunmetal, cyanotype), each keeping every information law and breaking the same four style rules; built one per navy as §12.5's dress (#2178) and not accepted
-- **[concept-art/hud-liquid-glass/](concept-art/hud-liquid-glass/README.md)** — the third round: one glass on the Console's seats, each navy a tint; taken as §12.5's dress on 20 December 2026 (#2182)
+- **[concept-art/hud-liquid-glass/](concept-art/hud-liquid-glass/README.md)** — the third direction, drawn over five rounds: one glass on the Console's seats, each navy a tint; taken as §12.5's dress on 20 December 2026 (#2182)
 - **[tech-stack.md](tech-stack.md)** — why the client is allowed so little
