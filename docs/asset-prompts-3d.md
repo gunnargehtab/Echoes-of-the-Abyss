@@ -1584,7 +1584,7 @@ its own way:
 
 - **Consortium**: an amber lamp box on a grey bracket under the head of a grey box-girder
   boom, which stands 2.9 m out of the bow plate's starboard flank, 1 m abaft the bow face,
-  at the level of the hull's axis. The boom is the hull's one accent.
+  just above the hull's axis. The boom is the hull's one accent.
 - **Commune**: a bulb on a short stalk grown from the pod's skin under the nose, 2 m below
   the dredge fan's back edge.
 - **Directorate**: a photophore dome seated in a chitin socket under the mill's housing.
