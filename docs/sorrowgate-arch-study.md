@@ -649,10 +649,10 @@ read on it on 21 December, on a software rasteriser
 Two readings came back short of §8's and §9's words and are put to the owner unfixed. The rim
 of lamp 1's housing and a rib's lit end beside it read over that lamp's glass at C. And with
 the study on, edge pixels of the escorts change, which "H, order" and §9 say they must not:
-140 at C and 32 at H by up to 2 levels of 255, and 240 at L by up to 27, one of those in a
-hull's interior. Left besides are §9's clips in real time and with the camera moving, on
+140 at C and 20 at H by up to 2 levels of 255, and 240 at L by up to 27. One more at L, by one
+level, is in a hull's interior, and at H 12 pixels of three contacts' hulls change by one. Left besides are §9's clips in real time and with the camera moving, on
 the named GPU; the owner's eye on "S"; and the ember at the West Approach's chimney nearest
-the arch, since #1637's chimney is the one read
+the arch, since the chimney read is the one #1637 read (#2211)
 ([issue-1683](screenshots/issue-1683/README.md#not-taken-here), "Not taken here").
 
 ### Permitted changes and their bounds

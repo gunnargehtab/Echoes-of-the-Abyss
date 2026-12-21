@@ -5,7 +5,8 @@
  *   node docs/screenshots/issue-1683/escort-diff.mjs <dir> q-E-on q-E-off [q-E-off2 [q-E-on2]]
  *
  * It compares the conn canvas of the two takes over the pixels the mask gives
- * an own hull in both (archMask.ts: 5 its laminate, 6 its lamp glass), whole
+ * a hull in both (archMask.ts: 5 its laminate, 6 its lamp glass; a contact's
+ * roster model takes the same codes as an own hull's), whole
  * and inside each escort's screen box, and prints each pixel's largest channel
  * difference out of 255, with the same figure for the box's other pixels, the
  * ground behind the hull, as tools/render-stack/framediff.mjs reads a pair. A
@@ -88,7 +89,9 @@ const line = (name, r) =>
 
 function pair(a, b) {
   console.log(`\n${a.tag} against ${b.tag}: ticks ${a.json.tick} / ${b.json.tick}, particles ${a.json.particles} / ${b.json.particles}`);
-  line('every own hull', read(a, b));
+  const whole = read(a, b);
+  line('every hull the mask codes', whole);
+  const listed = { pixels: 0, moved: 0 };
   for (const u of a.json.units) {
     if (u.screen === null) continue;
     // An entity's id is its session's, so the same hull is the nearest of its name.
@@ -100,9 +103,17 @@ function pair(a, b) {
     if (x1 < 0 || y1 < 0 || x0 > a.conn.width || y0 > a.conn.height) continue;
     const r = read(a, b, [x0, y0, x1, y1]);
     if (r.pixels + r.onlyA + r.onlyB === 0) continue;
+    listed.pixels += r.pixels;
+    listed.moved += r.moved;
     const moved = other ? metres(other) : NaN;
     line(`${u.name} ${u.id}, SIG ${u.sig} / ${other?.sig}, ${moved.toFixed(2)} m`, r);
   }
+  // The mask gives a contact's roster model the hull codes too, so what is
+  // left outside every own unit's box is the contacts' (boxes that overlap
+  // would count a pixel twice; none does at C, H or L).
+  console.log(
+    `outside every own unit's box   hull pixels ${whole.pixels - listed.pixels}, changed ${whole.moved - listed.moved}: contacts' hulls`
+  );
 }
 
 /** The first take dimmed to half, red where one of its hull pixels changed in the second. */

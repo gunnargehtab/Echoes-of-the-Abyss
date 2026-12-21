@@ -21,7 +21,8 @@
  * `STATION=L` takes it, and the escort pair, at L; `STATION=H` takes the
  * escort pair at the opening camera.
  *
- * MODE=escort, either half, with REDUCED_MOTION=1: C at T+00:30 with every
+ * MODE=escort, either half, with REDUCED_MOTION=1: a station at T+00:30
+ * (`STATION`, C by default) with every
  * `Points` cloud off (`__perspectiveParticles`), so the snow and the sift lie
  * over no hull. It writes the conn canvas and the mask as PNGs for
  * escort-diff.mjs, which compares an escort's pixels between the halves.

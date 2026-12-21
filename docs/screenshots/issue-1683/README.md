@@ -660,7 +660,10 @@ reading stands is on Look Calls.
 reads no arch pixel inside a pool over the glass: 0 of 5,409. The glass reads 70.0 to 73.9 in
 its windows and the stone under the dark glass 33.1 to 59.7; a pool adds at most 7.8, and the
 brightest hull lamp pixel is 185.7. L's lit stone stays under its lamps, the ember's mean and
-the escorts.
+the escorts. §9 also holds the pair to the 85–90 % darkness budget, and L reads 97.95 % on and
+98.24 % off. That is not counted as a reading gone short: the baseline is over the band
+before the study adds anything, as #1674 found, and §11 has read 85 % as a floor at every
+station since 30 October.
 
 ### The escorts' pixels
 
@@ -674,10 +677,14 @@ off (`q-E-on`, `q-E-on2`, `q-E-off`, `q-E-off2`, each a `-conn.png`, a `-mask.pn
 asks it, and L, §9's other pair, have theirs as `q-E-H-*` and `q-E-L-*`.
 
 `node docs/screenshots/issue-1683/escort-diff.mjs docs/screenshots/issue-1683 q-E-on q-E-off
-q-E-off2 q-E-on2` compares the pixels the mask gives an own hull in both takes, and the same
-line with `q-E-H-…` or `q-E-L-…` reads the other stations. Every hull is at the same SIG in
-both halves, a Light Scout at 6 and a Harvester at 18, and 0.00 m from itself. Each pair's
-halves read tick 1812.
+q-E-off2 q-E-on2` compares the pixels the mask gives a hull in both takes, and the same line
+with `q-E-H-…` or `q-E-L-…` reads the other stations. The mask codes a contact's model as it
+does an own hull's, so the hull pixels below count the contacts in the frame too: none at C,
+2,631 at H and 12,700 at L. Every own hull is at the same SIG in both halves, a Light Scout
+at 6 and a Harvester at 18, and 0.00 m from itself; a contact's SIG is not the client's to
+read. Each pair's halves read tick 1812. `q-E-L-on2` is the first L take, at tick 1824,
+renamed when the retake landed on 1812: its JSON's tag and file names were rewritten to
+match, and nothing else.
 
 | Pair | Hull pixels | Changed | By more than 2 | Largest change, of 255 | Inner pixels changed |
 | --- | --- | --- | --- | --- | --- |
@@ -699,12 +706,13 @@ next's by 0.52 and 2, and in the nearest's by 0.12 and 1, the order the changed 
 in (4.7 %, 1.8 % and 0.06 % of each hull). So the reading is consistent with an edge pixel
 mixing the hull with the ground behind it.
 
-At H all 32 are on the four scouts under the arch, each by one level, and the two Harvesters
-do not change. L is the larger reading. Its 240 are on the four scouts, and the Harvesters
-again do not change. The two scouts that stand in front of the piers carry the 38 pixels
+At H 20 are on the four scouts under the arch, each by one level, and 12 more, also by one,
+are on the three contacts' hulls at the frame's right (`q-E-H-changed.png`); the two
+Harvesters do not change. L is the larger reading. Its 240 are on the four scouts, and neither the
+Harvesters nor the contact at the frame's centre changes. The two scouts that stand in front of the piers carry the 38 pixels
 over 2 levels, 22 on the west one up to 27 and 16 on the east one up to 8, where the pier's
-lit stone stands behind a hull 13 px tall (`q-E-L-changed.png`). One pixel there counts as
-inner. By §9's and §11's words the pixels changed at all three stations;
+lit stone stands behind a hull 13 px tall (`q-E-L-changed.png`). One pixel counts as inner:
+on the middle scout, by one level. By §9's and §11's words the pixels changed at all three stations;
 whether an edge's blend counts is on Look Calls.
 
 ### The ember
@@ -803,13 +811,15 @@ Still owed:
   [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637#issuecomment-7912638322):
   §9's eight with the camera held, and two with it moving, H to L and H to S.
 - **The ember at §9's own chimney.** §9 names the West Approach's chimney nearest the arch.
-  The probe names only its first, #1637's, so the nearest is unread.
+  The probe names only its first, #1637's, so the nearest is unread;
+  [#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211) carries it.
 - **The owner's eye, on Look Calls.** No drift line reading as a chart mark at S, and no
   surface shimmering in motion: §11 leaves both to the owner. `q-S-on-S-030s.png`,
   [the GPU's S](../issue-1637/gpu/arch-lean/gpu-lean-S-on-S-030s.png) and
   `clip-lean-H-to-S.mp4` are the frames; the shimmer wants the GPU clips.
-- **Two readings, on Look Calls.** Lamp 1's window at C, and the escorts' edge pixels: 140
-  at C, 32 at H and 240 at L. Neither is fixed here: the look is frozen.
+- **Two readings, on Look Calls.** Lamp 1's window at C, and the hulls' edge pixels: 140 on
+  the escorts at C, 20 at H with 12 more on contacts, and 240 at L. Neither is fixed here: the
+  look is frozen.
 
 ## Related
 

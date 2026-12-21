@@ -269,9 +269,10 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
     } else if (CLIP === 'C-move') {
       // C's focus stands at 1,300 m since 3 December, 150 m over the escorts,
       // and an order given with the focus raised lands on the focus plane
-      // (#1132): at C as §9 poses it the escort rose 115 m on the order
-      // (#1683's software run), which §9's "no dive" does not allow. So the
-      // move is filmed from C's pose with its focus at the escorts' depth.
+      // (#1132): at C as §9 poses it the escort rose 118.8 m on the order
+      // (issue-1683's q-clip-C-move-1300.json), which §9's "no dive" does not
+      // allow. So the move is filmed from C's pose with its focus at the
+      // escorts' depth.
       const [x, z, distance, aim] = STATIONS.C;
       const moveAt = [x, z, distance, { ...aim, focusDepthM: MOVE_FOCUS_DEPTH_M }];
       await page.evaluate((args) => window.__perspectiveCamera(...args), moveAt);
