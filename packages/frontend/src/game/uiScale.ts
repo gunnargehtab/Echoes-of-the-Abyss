@@ -105,20 +105,27 @@ export const RIBBON_UNITS =
 
 /**
  * The depth readout's capsule and the hint's (docs/ui-ux.md §2, #2182): 44
- * units tall, the console's tab height, and 8 clear of the console. The two
- * stand on one row, the readout's at the ribbon's foot always and the hint's,
- * centred, only while the hint carries a refusal or an armed key's prompt.
+ * units tall, the console's tab height. The readout's stands at the ribbon's
+ * foot always, 18 clear of the console; the hint's, centred, 8 clear of it,
+ * only while the hint carries a refusal or an armed key's prompt. The frames
+ * draw them on those two rows, which the owner took on 21 December 2026.
  */
 export const CAPSULE_HEIGHT = 44;
 
-/** Between a capsule's foot and the console, and between the ribbon's foot and the readout's. */
+/** Between the hint capsule's foot and the console, and between the ribbon's foot and the readout's. */
 export const CAPSULE_GAP = 8;
 
-/** A capsule's top above the console's: 52. */
+/** The hint capsule's top above the console's: 52. */
 export const CAPSULE_RISE = CAPSULE_GAP + CAPSULE_HEIGHT;
 
-/** Between the depth ribbon's foot and the console's top: its readout's capsule and a gap each side. */
-export const RIBBON_BOTTOM_PAD = CAPSULE_RISE + CAPSULE_GAP;
+/** Between the readout capsule's foot and the console: the frames' 18. */
+export const READOUT_GAP = 18;
+
+/** The readout capsule's top above the console's: 62. */
+export const READOUT_RISE = READOUT_GAP + CAPSULE_HEIGHT;
+
+/** Between the depth ribbon's foot and the console's top: its readout's capsule, its gap and one more. */
+export const RIBBON_BOTTOM_PAD = READOUT_RISE + CAPSULE_GAP;
 
 /** The readout capsule's left edge, 4 out from the ribbon's strip. */
 export const READOUT_X = RIBBON_X - 4;
@@ -155,14 +162,14 @@ export const CHROME_UNITS =
   TOP_BAR_HEIGHT + PANEL_GAP + CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
 
 /**
- * The height the orders panel's cap takes off the screen, in HUD units: 362
+ * The height the orders panel's cap takes off the screen, in HUD units: 372
  * today. GameCanvas hands it to CSS as `--panel-cap-units`, which
  * `.objectives`' max-height takes.
  *
  * It is the chrome less the hint line, plus whichever stands taller over the
  * console: the hint line, or the capsules, the depth readout's at the ribbon's
- * foot and the hint's while it carries a refusal or a prompt. A capsule's top
- * is 52 units above the console and the hint line's 20, and a preview such as
+ * foot and the hint's while it carries a refusal or a prompt. The readout's top
+ * is 62 units above the console, the hint capsule's 52 and the hint line's 20, and a preview such as
  * `DIVE · BREAKS SILENCE` runs right under the panel, so a cap read off the
  * hint line alone let the panel's foot, border and all, cover the readout's top
  * (#1668). Not folded into `CHROME_UNITS`: the capsules are drawn over the
@@ -172,7 +179,7 @@ export const PANEL_CAP_UNITS =
   TOP_BAR_HEIGHT +
   PANEL_GAP +
   CONSOLE_HEIGHT +
-  Math.max(HINT_LINE_HEIGHT, CAPSULE_RISE) +
+  Math.max(HINT_LINE_HEIGHT, CAPSULE_RISE, READOUT_RISE) +
   HINT_BREATH;
 
 /** SPEC — docs/ui-ux.md §11: the most of the window's height chrome may take. */

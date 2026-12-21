@@ -295,10 +295,12 @@ describe('rule 3: the field holds every floor over any water', () => {
 
   it("holds the hint's words on its capsule, lit faintly in asks (§2, #2182)", () => {
     // The hint's capsule fills its outline in asks at `LIT_ALPHA` over the
-    // field; its words are the label ink (`CHROME.textDim`), and the solve
-    // did not count the light, so the floor is held here over the same water.
+    // field; its words are the asks ink (`CHROME.asks`), as the frames draw
+    // them and the owner took on 21 December 2026, so their floor is §12.5
+    // rule 3's for that ink, 3:1. The solve did not count the light, so the
+    // floor is held here over the same water.
     for (const name of GLASSES) {
-      assert.equal(HUD_DRESS[name].ink.textDim, GLASS_INK.label, `${name}'s hint is the label ink`);
+      assert.equal(HUD_DRESS[name].ink.asks, GLASS_INK.asks, `${name}'s hint is the asks ink`);
       for (const water of [0xffffff, 0xffd98a, 0x40e0ff, 0x808080, 0x000000]) {
         for (const stop of TINT_STOPS) {
           const lit = laid(
@@ -306,8 +308,8 @@ describe('rule 3: the field holds every floor over any water', () => {
             GLASS_INK.asks,
             LIT_ALPHA
           );
-          const got = contrast(GLASS_INK.label, lit);
-          assert.ok(got >= 4.5, `${name}'s hint over ${hex(water)}: ${got.toFixed(2)}:1`);
+          const got = contrast(GLASS_INK.asks, lit);
+          assert.ok(got >= 3, `${name}'s hint over ${hex(water)}: ${got.toFixed(2)}:1`);
         }
       }
     }

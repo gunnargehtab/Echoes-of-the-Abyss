@@ -39,10 +39,23 @@ export interface ShapeOpts {
    * band: it guards a capsule shorter than its type and two bands.
    */
   type?: number;
+  /**
+   * The scope's disc: its band `SCOPE_RIM.band` px wider than the navy's and
+   * its bend `SCOPE_RIM.bend` times as hard (docs/ui-ux.md §5).
+   */
+  scope?: boolean;
 }
 
 /** The fraction of a navy's rim band a short pane takes. */
 export const SMALL_BAND = 0.75;
+
+/**
+ * The scope disc's heavier glass, as the frames draw it: 4 px more band and
+ * 1.2 times the bend. The owner took it on 21 December 2026 over each navy's
+ * own, which left the map 6 px wider on the Consortium (#2182). In
+ * development, with the rest of the glass.
+ */
+export const SCOPE_RIM = { band: 4, bend: 1.2 } as const;
 
 /** A pane of `w` by `h` CSS px in `spec`'s glass, at UI scale `scale`. */
 export function shapeFor(
@@ -60,8 +73,10 @@ export function shapeFor(
     ? [0, 0, 0, 0]
     : (spec.chamfer.map((c) => Math.min(c * scale, short / 2)) as unknown as Corners);
   let band = (opts.small ? Math.round(spec.band * SMALL_BAND) : spec.band) * scale;
+  if (opts.scope) band += SCOPE_RIM.band * scale;
   if (opts.type !== undefined) band = Math.min(band, Math.max(2, (h - opts.type * scale) / 2));
-  return { w, h, radius, chamfer, band, bend: spec.bend * scale, mag: spec.mag };
+  const bend = spec.bend * (opts.scope ? SCOPE_RIM.bend : 1) * scale;
+  return { w, h, radius, chamfer, band, bend, mag: spec.mag };
 }
 
 const f = (n: number): number => +n.toFixed(2);

@@ -70,6 +70,7 @@ import { VEIL_FLOOR_RGB } from '../src/game/acousticVeil.ts';
 import { HIT_PARTICLES_MIN } from '../src/game/hullHit.ts';
 import { LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
 import { priceWords } from '../src/game/price.ts';
+import { SCOPE_RIM } from '../src/game/glassPane.ts';
 import {
   createHost,
   dispatchWindow,
@@ -4671,7 +4672,7 @@ describe('renderer smoke test: input and teardown', () => {
       const walk = (node: Container): void => {
         if (!node.visible) return;
         // The ribbon's own column: the scope's range rings read in metres too.
-        if (node instanceof Text && /^\d+m/.test(node.text) && node.x < RIBBON_UNITS) {
+        if (node instanceof Text && /^[\d,]+ m/.test(node.text) && node.x < RIBBON_UNITS) {
           readouts.push(node);
         }
         for (const child of node.children) walk(child as Container);
@@ -9547,6 +9548,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
    * docs/ui-ux.md §5 (#2182): under the glass the scope's block is a disc, and
    * the whole map's square is inscribed in its field, about 29 % smaller than
    * a square that fills it; the plate VI card keeps the square and its title.
+   * The disc's band is its navy's and 4 more, as the frames draw it.
    */
   it("inscribes the whole map in the scope's round glass, and keeps the plate's square", async () => {
     type Scope = {
@@ -9563,7 +9565,11 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       const disc = chart.scopeDisc();
       assert.ok(disc !== null, "the Consortium's glass draws the round scope");
       assert.equal(disc.d, Math.min(blocks.scope.w, blocks.h), 'as wide as its block');
-      assert.equal(disc.band, HUD_DRESS.bronze.glass!.band, "the navy's full band");
+      assert.equal(
+        disc.band,
+        HUD_DRESS.bronze.glass!.band + SCOPE_RIM.band,
+        "the navy's full band and the frames' 4 more"
+      );
       assert.equal(disc.cx, blocks.scope.x + blocks.scope.w / 2);
       assert.equal(disc.cy, blocks.y + blocks.h / 2);
       const square = chart.minimapRect();
@@ -9597,10 +9603,12 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
 
   /**
    * docs/ui-ux.md §2 (#2182): the depth readout stands in a capsule 44 units
-   * tall, 8 clear of the console, and the hint takes a capsule of its own only
-   * while it carries a refusal or an armed key's prompt, centred and clear of
-   * the mission log's foot. The rest of the time it stands bare on its row,
-   * past the readout's capsule.
+   * tall, 18 clear of the console, its depth at 20 px in the text ink, and the
+   * hint takes a capsule of its own, 8 clear of the console, only while it
+   * carries a refusal or an armed key's prompt, centred and clear of the
+   * mission log's foot and of the readout's capsule, its words in the asks
+   * ink. The rest of the time it stands bare on its row, past the readout's
+   * capsule, in the label's ink.
    */
   it('stands the readout in its capsule, and the hint in one only while it refuses or prompts', async () => {
     type Box = { x: number; y: number; w: number; h: number };
@@ -9627,24 +9635,30 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       const readout = chart.readoutCapsule;
       assert.ok(readout !== null, 'a selection draws the readout in its capsule');
       assert.equal(readout.h, CAPSULE_HEIGHT);
-      assert.equal(readout.y + readout.h, consoleTop - (CAPSULE_RISE - CAPSULE_HEIGHT));
+      assert.equal(readout.y + readout.h, consoleTop - 18, '18 clear of the console');
       assert.ok(readout.w >= READOUT_MIN_WIDTH);
       assert.ok(inside(chart.ribbonReadout, readout), 'its words inside it');
+      assert.equal(chart.ribbonReadout.style.fontSize, 20);
+      assert.equal(chart.ribbonReadout.style.fill, HUD_DRESS.bronze.ink.text);
+      assert.match(chart.ribbonReadout.text, /^[\d,]+ m/, 'the depth and its unit, spaced');
 
       // The hint, bare: no capsule, on its row, past the readout's capsule.
       assert.equal(chart.hintCapsule, null, 'a selection line is no refusal and no prompt');
       assert.equal(chart.selectionLabel.y, consoleTop - HINT_LINE_HEIGHT);
       assert.ok(chart.selectionLabel.x >= readout.x + readout.w);
+      assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.textDim, 'bare: label');
 
       // A refusal: its capsule, centred over the console and 8 clear of it.
       chart.refuse('Abyssal Submersible: 80 crystal short');
       world.frame(1);
       // Read through a call: the assertion above narrowed the field to null.
       const hintOf = (): Box | null => chart.hintCapsule;
+      const readoutOf = (): Box => chart.readoutCapsule!;
       const refused = hintOf();
       assert.ok(refused !== null, 'a refusal stands in the capsule');
       assert.equal(refused.h, CAPSULE_HEIGHT);
-      assert.equal(refused.y + refused.h, readout.y + readout.h, "on the readout capsule's row");
+      assert.equal(refused.y + refused.h, consoleTop - (CAPSULE_RISE - CAPSULE_HEIGHT), '8 clear');
+      assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.asks, 'a refusal: asks');
       assert.ok(Math.abs(refused.x + refused.w / 2 - mid) < 1e-6, 'centred');
       assert.ok(refused.x >= HINT_CAPSULE_EDGE, 'clear of the left edge');
       assert.ok(
@@ -9667,6 +9681,44 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       );
       assert.equal(hintOf(), null, 'too long for the capsule: bare');
       assert.equal(chart.selectionLabel.y, consoleTop - HINT_LINE_HEIGHT, 'on its row');
+      assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.textDim, 'bare again');
+
+      // A preview at 20 px runs the readout's capsule past the log's width,
+      // and the hint's keeps 8 clear of it: a refusal that would fit inside
+      // 358 of each edge, centred over the readout's capsule, stands bare.
+      const previewing = chart as unknown as { previewPing: boolean; pointerOverWater: boolean };
+      const preview = mock.method(
+        chart as unknown as { clickPreview(): unknown },
+        'clickPreview',
+        () => ({
+          depthM: 2600,
+          seconds: 0,
+          dives: false,
+          breaksSilence: true,
+          level: false,
+          crushes: true,
+          follows: false,
+          stopsShort: false,
+        })
+      );
+      previewing.previewPing = true;
+      previewing.pointerOverWater = true;
+      const between = 'Abyssal Submersible: 80 crystal and 120 nodules short, and no berth free';
+      chart.refuse(between);
+      world.frame(1);
+      try {
+        assert.match(chart.ribbonReadout.text, /BREAKS SILENCE · CRUSH/, 'the premise: a preview');
+        const reach = readoutOf().x + readoutOf().w;
+        const edge = mid - HINT_CAPSULE_EDGE;
+        const wide = chart.selectionLabel.width + 2 * CAPSULE_PAD;
+        assert.ok(reach > HINT_CAPSULE_EDGE, `the premise: the readout reaches ${reach}`);
+        assert.ok(wide <= 2 * edge, 'the premise: it would fit by the edges alone');
+        assert.ok(mid - wide / 2 < reach + 8, 'the premise: centred, it would reach the readout');
+        assert.equal(hintOf(), null, "clear of the readout's capsule: bare");
+      } finally {
+        preview.mock.restore();
+        previewing.previewPing = false;
+      }
 
       // An attack-move armed is a prompt too: the key that armed it is lit in asks.
       chart.refusal = null;

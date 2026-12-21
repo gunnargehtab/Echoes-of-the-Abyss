@@ -334,11 +334,12 @@ export class GlassLayer {
           pane = new GlassPane(this.host);
           this.panes.set(r.key, pane);
         }
-        const { small, round, type, log, noDrop, plain, rimInk, lit } = r;
+        const { small, round, type, scope, log, noDrop, plain, rimInk, lit } = r;
         pane.set(dress, r.x * scale, r.y * scale, r.w * scale, r.h * scale, scale, {
           small,
           round,
           type,
+          scope,
           log,
           noDrop,
           plain,

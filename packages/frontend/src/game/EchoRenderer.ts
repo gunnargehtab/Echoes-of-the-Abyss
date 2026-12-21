@@ -287,11 +287,13 @@ import { scopeBox } from './scopeBox.ts';
 import {
   CAPSULE_HEIGHT,
   CAPSULE_PAD,
+  CAPSULE_GAP,
   CAPSULE_RISE,
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
   READOUT_MIN_WIDTH,
+  READOUT_RISE,
   READOUT_X,
   RIBBON_BOTTOM_PAD,
   RIBBON_LABEL_GAP,
@@ -1667,6 +1669,22 @@ const EDGE_MARK_PX = 7;
  * laid out clear of them (§2).
  */
 const RIBBON_TOP_PAD = 18;
+
+/**
+ * The depth readout's capsule as the frames draw it (docs/ui-ux.md §2, #2182):
+ * the lead hull's bead, a ring round a dot centred `x` in from the capsule's
+ * left, over a dark well, then the depth at `textPx` from `textX`. The owner
+ * took it wholly as drawn on 21 December 2026. In development, with the glass.
+ */
+const READOUT_BEAD = {
+  x: 21,
+  ring: 5.5,
+  stroke: 1.6,
+  dot: 2.2,
+  well: 0x061418,
+  textX: 36,
+  textPx: 20,
+} as const;
 /**
  * Below this, the duct is drawn as its centre line alone.
  *
@@ -2706,7 +2724,7 @@ export class EchoRenderer {
     }
     this.ribbonReadout = new Text({
       text: '',
-      style: { ...mono, fontSize: 10, fill: CHROME.tells },
+      style: { ...mono, fontSize: READOUT_BEAD.textPx, fill: CHROME.text },
     });
 
     // Cyan, like every passive readout — docs/style-neon-noir.md: "cyan tells
@@ -4246,7 +4264,7 @@ export class EchoRenderer {
     const d = Math.min(blocks.scope.w, blocks.h);
     // The band at the HUD's own scale: the pane is laid at the UI scale over
     // a box the same factor larger, so its band in HUD px is this one.
-    const band = shapeFor(spec, d, d, 1, { round: true }).band;
+    const band = shapeFor(spec, d, d, 1, { round: true, scope: true }).band;
     return {
       cx: blocks.scope.x + blocks.scope.w / 2,
       cy: blocks.y + blocks.h / 2,
@@ -7480,6 +7498,7 @@ export class EchoRenderer {
           h: disc.d,
           round: true,
           plain: true,
+          scope: true,
         });
       }
       for (const [key, slot] of [
@@ -10770,7 +10789,7 @@ export class EchoRenderer {
       zone === ThermoclineZone.Duct ? ' · DUCT' : zone === ThermoclineZone.Below ? ' · UNDER' : '';
     this.ribbonReadout.text =
       preview === null
-        ? `${lead.depth.toFixed(0)}m${zoneTag}`
+        ? `${Math.round(lead.depth).toLocaleString('en-US')} m${zoneTag}`
         : (preview.dives
             ? `DIVE ${DEPTH.DESCENT_SIG} SIG`
             : preview.breaksSilence
@@ -10787,22 +10806,25 @@ export class EchoRenderer {
       preview === null
         ? this.isCrushing(lead)
           ? UI.threat
-          : UI.accent
+          : CHROME.text
         : preview.crushes
           ? UI.threat
           : preview.dives
             ? sigColor(DEPTH.DESCENT_SIG)
             : UI.accent;
-    // The readout stands in its capsule at the ribbon's foot (docs/ui-ux.md
-    // §2, #2182), keyed by the lead hull's marker as the ribbon draws it, and
-    // as wide as its line. The ribbon ends a gap above the capsule's top.
-    const capTop = this.hudHeight() - CONSOLE_HEIGHT - CAPSULE_RISE;
+    // The readout stands in its capsule at the ribbon's foot, 18 over the
+    // console, as wide as its line, its words after the lead hull's bead: a
+    // ring round a dot, as the frames draw it (docs/ui-ux.md §2, #2182). The
+    // ribbon ends a gap above the capsule's top.
+    const capTop = this.hudHeight() - CONSOLE_HEIGHT - READOUT_RISE;
     const midY = capTop + CAPSULE_HEIGHT / 2;
-    const keyX = READOUT_X + 14;
-    g.rect(keyX, midY - 1.5, RIBBON_WIDTH + 6, 3).fill({
-      color: this.isCrushing(lead) ? UI.threat : UI.friendly,
-    });
-    const textX = keyX + RIBBON_WIDTH + 6 + 8;
+    const bead = this.isCrushing(lead) ? UI.threat : UI.friendly;
+    const beadX = READOUT_X + READOUT_BEAD.x;
+    g.circle(beadX, midY, READOUT_BEAD.ring)
+      .fill({ color: READOUT_BEAD.well, alpha: 0.6 })
+      .stroke({ width: READOUT_BEAD.stroke, color: bead });
+    g.circle(beadX, midY, READOUT_BEAD.dot).fill({ color: bead });
+    const textX = READOUT_X + READOUT_BEAD.textX;
     this.ribbonReadout.position.set(textX, midY - this.ribbonReadout.height / 2);
     this.readoutCapsule = {
       x: READOUT_X,
@@ -11817,6 +11839,12 @@ export class EchoRenderer {
     const { text, passing } = this.hintEntry();
     label.text = text;
     this.hintCapsule = null;
+    // Every line in the capsule is in the asks ink, as the frames draw it, a
+    // refusal's too (docs/ui-ux.md §2, the owner, 21 December 2026); a bare
+    // line keeps the label's.
+    const ink = (fill: number): void => {
+      if (label.style.fill !== fill) label.style.fill = fill;
+    };
     const trim = (room: number): void => {
       while (label.width > room) {
         const cut = label.text.lastIndexOf('  \u00b7  ');
@@ -11845,25 +11873,33 @@ export class EchoRenderer {
 
     if (passing && DRESS.glass !== null) {
       // Centred, and never wider than keeps it clear of the mission log's
-      // foot on the right and the readout's capsule on the left. Where the
-      // line will not fit there, a refusal having no clause to drop, the hint
-      // stands bare, as below: a word on the bent band, or past the capsule,
-      // is what rule 3 forbids (§12.5).
+      // foot on the right and the readout's capsule on the left, which a
+      // preview at 20 px runs past the log's width. Where the line will not
+      // fit there, a refusal having no clause to drop, the hint stands bare,
+      // as below: a word on the bent band, or past the capsule, is what rule 3
+      // forbids (§12.5).
       const mid = width / 2;
       const y = consoleTop - CAPSULE_RISE;
-      const half = Math.min(mid - HINT_CAPSULE_EDGE, rowEnd(y, mid) - mid);
+      const readout = this.readoutCapsule;
+      const left = Math.max(
+        HINT_CAPSULE_EDGE,
+        readout === null ? 0 : readout.x + readout.w + CAPSULE_GAP
+      );
+      const half = Math.min(mid - left, rowEnd(y, mid) - mid);
       const room = 2 * half - 2 * CAPSULE_PAD;
       if (room > 0) {
         trim(room);
         if (label.width <= room) {
           const w = Math.ceil(label.width) + 2 * CAPSULE_PAD;
           this.hintCapsule = { x: mid - w / 2, y, w, h: CAPSULE_HEIGHT };
+          ink(CHROME.asks);
           label.position.set(mid - label.width / 2, y + (CAPSULE_HEIGHT - label.height) / 2);
           return;
         }
         label.text = text;
       }
     }
+    ink(CHROME.textDim);
 
     // Bare on its row, clear of the scope and of the readout's capsule, which
     // reaches down past the row's top.

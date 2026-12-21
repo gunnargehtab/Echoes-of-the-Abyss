@@ -15,6 +15,7 @@ import { CAPSULE_RIM, LIT_ALPHA, rimMarkup } from '../src/game/glassLayer.ts';
 import {
   lensMap,
   outlinePath,
+  SCOPE_RIM,
   shapeFor,
   signedDistance,
   SMALL_BAND,
@@ -42,6 +43,19 @@ describe('a pane takes its rim band (style-neon-noir.md "The pane")', () => {
   it('narrows the band until a line of type has a field (§12.5 rule 3)', () => {
     const s = shapeFor(SEAGLASS, 120, 24, 1, { small: true, round: true, type: 12 });
     assert.ok(s.h - 2 * s.band >= 12, `a 24 px capsule leaves ${s.h - 2 * s.band} px`);
+  });
+
+  it("gives the scope's disc 4 px more band and 1.2 times the bend, as drawn (#2182)", () => {
+    // docs/ui-ux.md §5: the owner took the frames' heavier disc on 21 December
+    // 2026, at every UI scale.
+    for (const scale of [1, 1.5]) {
+      const disc = shapeFor(SEAGLASS, 170, 170, scale, { round: true, scope: true });
+      const plain = shapeFor(SEAGLASS, 170, 170, scale, { round: true });
+      assert.equal(SCOPE_RIM.band, 4);
+      assert.equal(SCOPE_RIM.bend, 1.2);
+      assert.equal(disc.band, plain.band + 4 * scale);
+      assert.ok(Math.abs(disc.bend - plain.bend * 1.2) < 1e-9);
+    }
   });
 
   it('rounds a capsule whole and cuts no chamfer', () => {

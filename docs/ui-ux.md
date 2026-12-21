@@ -73,28 +73,36 @@ whole claim on the water, and they were cut from 40% and 24% (#1532) because at 
 the three together covered a third of what the console leaves. The orders panel has no
 share of its own: it is as tall as what it holds, up to the room between the strip and the
 hint line, because every objective in it has to be on screen at once (§10.5). Its foot also
-stops above the depth ribbon's readout, which stands 32 units taller over the console than
+stops above the depth ribbon's readout, which stands 42 units taller over the console than
 the hint line does: a preview such as `DIVE · BREAKS SILENCE` runs under the panel, and a cap
 read off the hint line alone covered its top (#1668). A 38% share hid
 Sorrowgate's withheld list under the panel's foot from 13:40 at 1440 × 900 (#1593).
 
 **The depth readout and a passing hint stand on glass** (§12.5, #2182). The readout is a
-capsule 44 units tall at the ribbon's foot, 8 clear of the console, as wide as its line and
-144 at the least, rimmed `#8CF0E1`, with the lead hull's marker before its words, as the
-ribbon draws it; the ribbon ends 8 above the capsule. The hint line takes a capsule of its own, 44 tall and 8 clear of the
-console, centred over it and rimmed `#FFA0E6` over a field lit faintly in the asks ink,
-only while it carries a refusal or a prompt an armed key puts there, a structure being
+capsule 44 units tall at the ribbon's foot, 18 clear of the console, as wide as its line and
+144 at the least, rimmed `#8CF0E1`. Its words are set at 20 px in the glass's text ink,
+`1,140 m`, after the lead hull's bead, a ring round a dot in the friendly ink, red while the
+hull is crushing; a preview while Alt is held (§8) keeps its own inks. The ribbon ends 8
+above the capsule. The hint line takes a capsule of its own, 44 tall and 8 clear of the
+console, centred over it and rimmed `#FFA0E6` over a field lit faintly in the asks ink, its
+words in the asks ink, only while it carries a refusal or a prompt an armed key puts there, a structure being
 placed or an attack-move waiting on its click: the player just pressed something, or is
 asked for the next click. The rest of the time the hint stands bare on its row beside the
 scope, since it stands all match and a capsule there would stand over the water all match.
-The capsule is as wide as its line and keeps 358 units from each edge of the screen, clear
-of the mission log's foot, and the line drops its last clause until it fits, as the bare
+The capsule is as wide as its line, centred, and keeps 358 units from each edge of the
+screen, clear of the mission log's foot, or 8 from the readout's capsule where that reaches
+further, since a preview at 20 px runs it past 400. The line drops its last clause until it
+fits, as the bare
 line does, so a prompt leads with what the next click does, and the attack-move's ends
 with the count of hulls it moves; a line that still does not fit, a long refusal having
 no clause to drop, stands bare rather than on the capsule's band. The owner took both
 capsules from the glass frames on 20 December 2026: "a refusal or a prompt", which is read
 here as every prompt a key armed in the asks ink, since the capsule is lit in that ink and
-the frames' own capsule held a prompt to fire (#2182).
+the frames' own capsule held a prompt to fire (#2182). On 21 December 2026 the owner took the
+rest of both as the frames draw them: the readout wholly, at 20 px after a ring round a dot,
+in the frames' row 18 over the console, and the asks ink for every line in the hint's
+capsule, a refusal's too, over the asks ink for a prompt and the label ink for a refusal
+(#2182).
 
 **The console is a deliberate break with this section's old 22% chrome budget, and the
 argument is written down rather than assumed.** The budget was set against a HUD of
@@ -439,7 +447,7 @@ Not a map with markers on it. A scope.
 
 - **Sweep** — a slow rotating sweep line, one revolution per 4 s, purely cosmetic and clearly out of phase with the 5 Hz detection tick so no player ever believes the sweep is what finds things. The line is inked at 42% and trails a wedge of phosphor 12° wide at 9%, as the committed scope mockup draws it (`docs/concept-art/hud-mockups/chrome.mjs`), and it sits with the rings under everything the player earned, so it never tints a hull or a return it passes. Line, wedge and rings all stop at the scope's edge: they are centred on the Bastion, which is rarely mid-map, and an instrument that draws past its own glass reads as a broken one (#1086).
 - **Range rings** — concentric, labelled at 900 m and 2,400 m, the ping's two radii. The two numbers that matter are permanently drawn. The 900 m ring is the interface cyan at 30%; the 2,400 m ring is threat-red at 32%, because every enemy listener inside it resolves the pinger ([style-neon-noir.md](style-neon-noir.md) gives neon-red the ping's reveal radius). Each number is text-dim at 7.5 px beside its ring's top, as the committed mockup sets them. A ring the frame cuts keeps its number inside the frame, beside where the ring comes in (#1096).
-- **The glass is round; the map is not.** Under the glass (§12.5) the scope's block is a disc of its own, 170 units across, the block's width, with no title, and the map's square is inscribed in the disc's field, about 29 % smaller than a square that fills it. The square is the whole map still: a disc cut to it would drop the map's corners, and §2 makes this the only view of the whole map. Sweep, rings, returns and the camera box stop at the square as they stopped at the block, the exposure wedge keeps to its edge, and a press anywhere on it is a press on the map; the field between the square and the rim is glass and nothing else. The owner took this on 20 December 2026 over the glass frames' bearing scope, which shows 2,800 m round its centre and not the map (#2182). The plate VI card keeps the square block and its title.
+- **The glass is round; the map is not.** Under the glass (§12.5) the scope's block is a disc of its own, 170 units across, the block's width, with no title, and the map's square is inscribed in the disc's field, about 29 % smaller than a square that fills it. The square is the whole map still: a disc cut to it would drop the map's corners, and §2 makes this the only view of the whole map. Sweep, rings, returns and the camera box stop at the square as they stopped at the block, the exposure wedge keeps to its edge, and a press anywhere on it is a press on the map; the field between the square and the rim is glass and nothing else. The owner took this on 20 December 2026 over the glass frames' bearing scope, which shows 2,800 m round its centre and not the map (#2182). The disc's rim band is 4 units wider than its navy's and bends 1.2 times as hard, as the frames draw it, which the owner took on 21 December 2026 over each navy's own (#2182). The plate VI card keeps the square block and its title.
 - **Terrain** — biome wash only, at the desaturated fills in `palette.ts`. No structures, no roads, no detail that competes with returns.
 - **Returns** — same tier fidelity as the world view, scaled down. A Tier-1 haze on the scope is a large soft smear, and a player must not be able to click one to select it.
 - **Echo Marks** — a separate dimmer layer, drawn beneath returns, in a colder hue. Past and present must never share an ink.

@@ -349,7 +349,8 @@ its corner's 13 % no level held. The owner ended it at the rim on 20 December 20
 Every pane is cut from its panel's box. The strip, the orders, the ribbon and its readout,
 the tab capsule, MENU and the hint line take three quarters of their navy's rim band: a
 short pane with a full rim has no field left for its type. The console's blocks and the two
-logs take the full band. The contact log's field is veiled at 0.26 and tinted at six
+logs take the full band, and the scope's disc 4 px more, bending 1.2 times as hard, as the
+frames draw it (the owner, 21 December 2026, #2182). The contact log's field is veiled at 0.26 and tinted at six
 tenths: Tier 1's ink, the dimmest of the four, is read on it, and a tint lifts the ground it
 lies on.
 
