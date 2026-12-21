@@ -171,7 +171,7 @@ import { EnvironmentLayer, type StudySwitches } from './environmentLayer.ts';
 import { createWaterEnvironment, keepsGlowOutsideToneMapping } from './modelLighting.ts';
 import { BeamMotes } from './beamMotes.ts';
 import { HighFrame, WORLD_LAYER } from './highFrame.ts';
-import { setHullPools } from './hullLight.ts';
+import { setHullPools, setHullSources } from './hullLight.ts';
 import { writeLanternSpill } from './lanternSpill.ts';
 import {
   installLitGround,
@@ -197,7 +197,14 @@ import {
   type GraphicsQualityState,
 } from './graphicsQuality.ts';
 import { repaintWaterHue, waterHueTexture } from './waterMedium.ts';
-import { poolTexture, volumeInstances, worldLightsOf, type WorldLightSite } from './worldLights.ts';
+import {
+  poolTexture,
+  sourceCells,
+  volumeInstances,
+  worldLightsOf,
+  type SourceCells,
+  type WorldLightSite,
+} from './worldLights.ts';
 import {
   groundHeightTexture,
   hullLamps,
@@ -1251,6 +1258,8 @@ export class PerspectiveView {
    */
   private waterHue: DataTexture | null = null;
   private pools: DataTexture | null = null;
+  /** The same sources as an own hull reads them, each from where it stands (#2216). */
+  private sources: SourceCells | null = null;
   private readonly litPools: { value: Texture } = { value: NO_POOLS };
   private worldLightCount = 0;
   /**
@@ -1808,6 +1817,9 @@ export class PerspectiveView {
       // ready. Its cladding must not read the previous frame's yard lights.
       this.searchReading = { lights: [] };
       setSearchlights([], null);
+      // Nor the sources of a ground about to be let go.
+      setHullPools(null);
+      setHullSources(null);
       // Low holds nothing of High's: the casters' target goes with it.
       this.cast.free();
     }
@@ -3518,6 +3530,8 @@ export class PerspectiveView {
       this.high.setWater(null);
       this.pools?.dispose();
       this.pools = null;
+      this.sources?.texture.dispose();
+      this.sources = null;
       this.litPools.value = NO_POOLS;
       this.searchGround?.dispose();
       this.searchGround = null;
@@ -3850,6 +3864,8 @@ export class PerspectiveView {
   private standWorldLights(terrain: TerrainPayload): void {
     this.worldLightPalette = ACTIVE_PALETTE.name;
     this.pools?.dispose();
+    this.sources?.texture.dispose();
+    this.sources = null;
     this.pools = null;
     this.litPools.value = NO_POOLS;
     this.worldLightCount = 0;
@@ -3881,6 +3897,7 @@ export class PerspectiveView {
     if (lights.length === 0) return;
     this.pools = poolTexture(terrain, lights, (xM, yM) => this.groundYAt(xM, yM));
     this.litPools.value = this.pools;
+    this.sources = sourceCells(terrain, lights);
   }
 
   /**
@@ -6445,6 +6462,7 @@ export class PerspectiveView {
       const terrain = this.terrain;
       if (this.pools === null || terrain === null) setHullPools(null);
       else setHullPools(this.pools, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
+      setHullSources(this.sources);
       // The lanterns the layer offered this frame, every one in its slot
       // (lanternSpill.ts; #1861), for the cladding, the bodies and the
       // membranes the world pass is about to draw. The write consumes the

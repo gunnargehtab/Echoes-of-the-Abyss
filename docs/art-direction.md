@@ -428,6 +428,53 @@ Read on those frames: a mark that crosses a hull's body reads over a hull a pool
 the bloom reads as loudness (gate 3, limit 5), and a second navy, since the crater seats
 the Commune's three hulls alone.
 
+#### A hull beside a source
+
+*In development
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)). The owner sent
+a frame on 21 December 2026 in which the light "seems off on and around the hull"
+([issue-2216](screenshots/issue-2216/README.md)). No frame is accepted yet, and every number
+here is TUNABLE.*
+
+A pool is the light on the ground straight under a hull. A hull off to one side of a vent
+hangs over ground the pool hardly reaches, so it stood in its own colour beside a glow that
+filled the water. So an own model's cladding also takes each of the world's own sources
+from where the source stands.
+
+- **The light is the glow's, not a point's.** What lights the hull is the lit water round
+  the source, so the light is level inside a share of the family's radius and falls by the
+  square of the distance past it. A metalled plate mirrors it as a sheen that wide, with no
+  glint for the bloom to spread.
+- **It reaches further than the pool.** A pool ends where level ground shows no more of it.
+  A flank square to the glow still does: in the owner's frame a Light Scout hangs 164 m from
+  a vent whose pool ends at 160.
+- **It lands twice**, as a lantern's does
+  ([A lantern lights what passes it](#a-lantern-lights-what-passes-it)). A navy's ink is dark,
+  and a teal plate returns almost nothing of an amber light. So a share is the water's own
+  scatter at the skin, never multiplied by the ink. It gathers where the skin is seen edge
+  on. Spread evenly, it turned a whole flank the vent's colour and took the navy's (gate 4).
+- **The pool stays**, as what the lit ground throws back up.
+- **It says nothing of loudness.** The sources are the map's and the term reads no SIG, so a
+  silent hull and a loud one take the same light (limit 5). A contact takes none, since its
+  model is not in this pass.
+- **It casts no shadow yet.** A source lights a hull through a thin wall, as its pool does.
+
+Three ways to find a hull's sources were written. **The nearest few, picked a hull a frame**,
+lost up to 95% of the light where sources crowd, and dropped one that still lit a long
+hull's bow. **All of them in every fragment** needs more uniforms than a phone has.
+**A list a plan cell**, baked once beside the pools, is taken: the sources never move, and a
+fragment reads the few that can reach it.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| Share of a source's power a face square to it takes, inside its glow | `HULL_SOURCE.SHARE` | 0.5 |
+| The glow's width, of the family's radius | `HULL_SOURCE.GLOW` | 0.375 |
+| How far the light reaches, in the family's radii | `HULL_SOURCE.REACH` | 2 |
+| How far the scatter wraps past the terminator | `HULL_SOURCE.WRAP` | 0.8 |
+| Share scattered at the skin, on a face turned to the eye | `HULL_SOURCE.THROUGH` | 0.02 |
+| The same, on a face seen edge on | `HULL_SOURCE.EDGE` | 0.2 |
+| Cells of the list along one cell of terrain | `HULL_SOURCE.CELLS` | 4 |
+
 #### A navy's surface
 
 *Accepted. The owner accepted this step's look in session on 19 November 2026, on the

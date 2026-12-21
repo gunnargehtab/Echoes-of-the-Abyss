@@ -6,7 +6,7 @@
  * cladding is the world layer's: the world pass draws it (rosterBatches.ts),
  * so the water takes its light as it takes the ground's, and the occlusion,
  * the bloom and the grade reach it. This patch adds the two lights the ground
- * takes and a hull did not:
+ * takes and a hull did not, then the lights that reach a hull from beside it:
  *
  * - **The Lid's glow**, the ground's own function of it (litGround.ts): by
  *   how far a face looks up and by the water over it, so a hull that dives
@@ -20,6 +20,14 @@
  * Both are added to the rig's indirect light, where three sums an ambient,
  * and again as what a face mirrors, so a metalled plate answers them too.
  *
+ * - **The world's own sources**, each from where it stands (worldLights.ts
+ *   `sourceCells`; #2216; docs/art-direction.md, "A hull beside a source").
+ *   A pool is the light on the ground under a hull, which for a hull off to
+ *   one side of a vent is next to none, so it stood dark beside the glow. A
+ *   source is a body of lit water, not a point, so its light is level inside
+ *   its glow and a metalled plate answers it with a sheen and no glint. The
+ *   pool stays, as what the lit ground throws back up. Read by the fragment's
+ *   own place, never by the hull's: a Bastion is longer than a vent reaches.
  * - **An own hull's searchlight** (searchlights.ts), where a beam
  *   crosses the hull: a light with a direction, so it goes through three's
  *   own direct term and a face takes it by where the beam comes from, glint
@@ -51,12 +59,21 @@
  * packages/shared/src/constants.ts; docs/art-direction.md, "A model in the
  * world's light"). A beam's share is the searchlight's, and SPEC with it.
  */
-import { DataTexture, Vector2, type MeshStandardMaterial, type Texture } from 'three';
+import {
+  DataTexture,
+  FloatType,
+  RGBAFormat,
+  Vector2,
+  Vector3,
+  type MeshStandardMaterial,
+  type Texture,
+} from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { LANTERN_SPILL_GLSL, LANTERN_SPILL_UNIFORMS, NO_LANTERN } from './lanternSpill.ts';
 import { LIT_IRRADIANCE_GLSL } from './litGround.ts';
 import { CASTER_ATTRIBUTE } from './searchlightCast.ts';
 import { NO_CASTER, SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
+import { SOURCE_TEXELS_WIDE, type SourceCells } from './worldLights.ts';
 
 const glsl = (value: number): string => {
   const text = value.toFixed(6);
@@ -94,6 +111,31 @@ export function hullPools(): Texture {
   return UNIFORMS.uHullPools.value;
 }
 
+/** One cell with no source in it: what a hull reads until a view hands its own over. */
+const NO_SOURCES = new DataTexture(new Float32Array(4), 1, 1, RGBAFormat, FloatType);
+NO_SOURCES.needsUpdate = true;
+
+/**
+ * The sources a hull reads. Apart from `UNIFORMS`, which a decorative body
+ * takes whole (lifeLight.ts): it takes the pools and not these.
+ */
+const SOURCE_UNIFORMS = {
+  uHullSources: { value: NO_SOURCES as Texture },
+  /** Cells east, cells south, and metres a cell. */
+  uHullSourceGrid: { value: new Vector3(1, 1, 1) },
+};
+
+/** Hand the world pass the sources of the ground it is about to draw over, or none. */
+export function setHullSources(cells: SourceCells | null): void {
+  SOURCE_UNIFORMS.uHullSources.value = cells?.texture ?? NO_SOURCES;
+  SOURCE_UNIFORMS.uHullSourceGrid.value.set(cells?.cols ?? 1, cells?.rows ?? 1, cells?.cellM ?? 1);
+}
+
+/** The texture a hull reads its sources from now, for the test that holds the handover. */
+export function hullSources(): Texture {
+  return SOURCE_UNIFORMS.uHullSources.value;
+}
+
 const VERTEX_HEAD = `
 #ifdef USE_INSTANCING
 attribute float ${CASTER_ATTRIBUTE};
@@ -120,6 +162,7 @@ const VERTEX_BODY = `
 const { LID, POOL, POOL_REACH_M } = HIGH_GRAPHICS.HULL_LIGHT;
 const BEAM = HIGH_GRAPHICS.SEARCHLIGHT.HULL;
 const { SPILL } = HIGH_GRAPHICS.LIFE.JELLY;
+const SOURCE = HIGH_GRAPHICS.HULL_SOURCE;
 
 const FRAGMENT_HEAD = `
 uniform sampler2D uHullPools;
@@ -129,6 +172,17 @@ varying float vHullSelf;
 ${LIT_IRRADIANCE_GLSL}
 ${SEARCHLIGHT_GLSL}
 ${LANTERN_SPILL_GLSL}
+uniform highp sampler2D uHullSources;
+uniform vec3 uHullSourceGrid;
+vec4 echoesSourceTexel( int i ) {
+  return texelFetch( uHullSources, ivec2( i % ${SOURCE_TEXELS_WIDE}, i / ${SOURCE_TEXELS_WIDE} ), 0 );
+}
+// Where the run of sources that can light this plan cell starts, and its length.
+ivec2 echoesSourceRun( vec3 at ) {
+  ivec2 size = ivec2( uHullSourceGrid.xy + 0.5 );
+  ivec2 cell = clamp( ivec2( floor( at.xz / uHullSourceGrid.z ) ), ivec2( 0 ), size - 1 );
+  return ivec2( echoesSourceTexel( cell.y * size.x + cell.x ).rg + 0.5 );
+}
 // The world's light a face looking along \`facing\` takes at \`at\`, both in
 // the world's frame.
 vec3 echoesHullLight( vec3 facing, vec3 at ) {
@@ -173,6 +227,33 @@ const FRAGMENT_LIGHT = `
     searchLight.direction = normalize( ( viewMatrix * vec4( toLamp, 0.0 ) ).xyz );
     searchLight.visible = true;
     RE_Direct( searchLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+  }
+  // The world's own sources, each from where it stands (#2216). Its glow is a
+  // body of lit water: level inside its own width, the inverse square past it.
+  ivec2 sourceRun = echoesSourceRun( vHullWorld );
+  for ( int n = 0; n < sourceRun.y; n ++ ) {
+    vec4 sourceAt = echoesSourceTexel( sourceRun.x + 2 * n );
+    vec3 toSource = sourceAt.xyz - vHullWorld;
+    float away2 = dot( toSource, toSource );
+    float window = max( 0.0, 1.0 - away2 / ( sourceAt.w * sourceAt.w ) );
+    if ( window <= 0.0 ) continue;
+    vec4 sourceGlow = echoesSourceTexel( sourceRun.x + 2 * n + 1 );
+    IncidentLight sourceLight;
+    sourceLight.color = sourceGlow.rgb * ( window * window * sourceGlow.a * inversesqrt( away2 * away2 + sourceGlow.a * sourceGlow.a ) );
+    sourceLight.direction = normalize( ( viewMatrix * vec4( toSource, 0.0 ) ).xyz );
+    sourceLight.visible = true;
+    // Mirrored as wide as it stands from here, or a metalled plate would
+    // answer it with a glint the bloom spreads.
+    PhysicalMaterial sourceSkin = material;
+    float spread = 0.5 * sqrt( sourceGlow.a / max( away2, sourceGlow.a ) );
+    sourceSkin.roughness = sqrt( min( 1.0, material.roughness * material.roughness + spread ) );
+    RE_Direct( sourceLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, sourceSkin, reflectedLight );
+    // And the lit water's own scatter at the skin, as a lantern's below.
+    float sourceFacing = clamp( ( dot( geometryNormal, sourceLight.direction ) + ${glsl(SOURCE.WRAP)} ) / ${glsl(1 + SOURCE.WRAP)}, 0.0, 1.0 );
+    // Most of it where the skin is seen edge on, so a flank keeps its ink.
+    float sourceEdge = 1.0 - clamp( dot( geometryNormal, geometryViewDir ), 0.0, 1.0 );
+    float sourceThrough = mix( ${glsl(SOURCE.THROUGH)}, ${glsl(SOURCE.EDGE)}, sourceEdge * sourceEdge );
+    reflectedLight.indirectDiffuse += sourceLight.color * ( sourceThrough * sourceFacing );
   }
   // The lanterns this hull passes (lanternSpill.ts; #1861): the same table
   // every client reads, in runs of slots a sphere test opens, so a fragment
@@ -220,7 +301,7 @@ export function patchHullLight(shader: { vertexShader: string; fragmentShader: s
   );
 }
 
-const HULL_LIGHT_KEY = ':hull-light-6';
+const HULL_LIGHT_KEY = ':hull-light-7';
 
 /**
  * Light one cladding material by the world. A lamp is left as it is. Chained
@@ -235,7 +316,13 @@ export function installHullLight(material: MeshStandardMaterial): boolean {
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
-    Object.assign(shader.uniforms, UNIFORMS, SEARCHLIGHT_UNIFORMS, LANTERN_SPILL_UNIFORMS);
+    Object.assign(
+      shader.uniforms,
+      UNIFORMS,
+      SOURCE_UNIFORMS,
+      SEARCHLIGHT_UNIFORMS,
+      LANTERN_SPILL_UNIFORMS
+    );
     patchHullLight(shader);
   };
   material.customProgramCacheKey = () => `${key}${HULL_LIGHT_KEY}`;

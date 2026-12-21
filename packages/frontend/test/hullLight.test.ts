@@ -22,6 +22,7 @@ import {
   Scene,
   ShaderLib,
   Texture,
+  type Vector3,
   type Object3D,
 } from 'three';
 import { Faction, HIGH_GRAPHICS, UnitKind } from '@echoes/shared';
@@ -30,9 +31,11 @@ import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import {
   HULL_LIGHT_ANCHORS,
   hullPools,
+  hullSources,
   installHullLight,
   patchHullLight,
   setHullPools,
+  setHullSources,
   takesHullLight,
 } from '../src/game/hullLight.ts';
 import { LANTERN_SPILL_UNIFORMS } from '../src/game/lanternSpill.ts';
@@ -41,7 +44,7 @@ import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { buildTemplate, instantiate, type Template } from '../src/game/rosterModels.ts';
 import { CAST_LAYER, CASTER_ATTRIBUTE } from '../src/game/searchlightCast.ts';
 import { NO_CASTER } from '../src/game/searchlights.ts';
-import { poolTexture, worldLightsOf } from '../src/game/worldLights.ts';
+import { poolTexture, sourceCells, worldLightsOf } from '../src/game/worldLights.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
 
 /** A hull of two clad materials, a lamp, and a blended haze. */
@@ -232,7 +235,7 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     };
     skin.customProgramCacheKey = () => 'earlier';
     assert.equal(installHullLight(skin), true);
-    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-6');
+    assert.equal(skin.customProgramCacheKey(), 'earlier:hull-light-7');
     const shader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: ShaderLib.physical.vertexShader,
@@ -251,6 +254,17 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     assert.deepEqual((shader.uniforms.uHullPoolMap!.value as { x: number; y: number }).x, 4000);
     setHullPools(null);
     assert.notEqual(shader.uniforms.uHullPools!.value, pools, 'no ground, no pool');
+    // The sources are handed over the same way, their grid with them (#2216).
+    const terrain = { cols: 4, rows: 6, cellM: 250 } as TerrainPayload;
+    const lights = worldLightsOf([{ family: 'vent', xM: 300, yM: 300 }], () => 0);
+    const cells = sourceCells(terrain, lights);
+    setHullSources(cells);
+    assert.equal(shader.uniforms.uHullSources!.value, cells.texture);
+    const grid = shader.uniforms.uHullSourceGrid!.value as Vector3;
+    assert.deepEqual(grid.toArray(), [cells.cols, cells.rows, cells.cellM]);
+    setHullSources(null);
+    assert.notEqual(hullSources(), cells.texture, 'no ground, no source');
+    assert.deepEqual(grid.toArray(), [1, 1, 1]);
   });
 
   it("finds every anchor it patches in three's own standard program", () => {
@@ -277,6 +291,17 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     );
     assert.ok(shader.fragmentShader.includes('#define ECHOES_LANTERN_SPILL'));
     assert.match(shader.fragmentShader, /reflectedLight\.indirectDiffuse \+= spillWash \*/);
+    // Each of the world's sources lights a face from where it stands, through
+    // the surface's own response to a light, spread as wide as its glow
+    // (#2216). It asks nothing of whose hull it is, or how loud.
+    const sources = shader.fragmentShader.slice(
+      shader.fragmentShader.indexOf('ivec2 sourceRun ='),
+      shader.fragmentShader.indexOf('for ( int g = 0;')
+    );
+    assert.match(sources, /echoesSourceRun\( vHullWorld \)/);
+    assert.match(sources, /toSource = sourceAt\.xyz - vHullWorld/);
+    assert.match(sources, /RE_Direct\( sourceLight,[^;]*sourceSkin, reflectedLight \)/);
+    assert.doesNotMatch(sources, /vHullSelf|instanceGlow|uSearch/);
     // The Lid's glow is the ground's own function of it, and the pools are
     // taken by the height over the ground the texture holds beside them.
     assert.match(shader.fragmentShader, /echoesLitIrradiance\( facing, at\.y \)/);
