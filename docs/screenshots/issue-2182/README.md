@@ -40,7 +40,8 @@ Where these frames stand apart from the target, and why:
   its cells. The cells are built since 21 December, with what the strip gives up in a short
   window (§13); these frames are not retaken.
 - **The selection card** reads the live hull: one hull where the frames select two
-  Corvettes, at 600 m with no order, so no `GROUP 1`, `DUCT`, ORDERED or QUEUE shows.
+  Corvettes, at 300 m or 600 m with no order, so no `GROUP 1`, `DUCT`, ORDERED or QUEUE
+  shows.
   `rendererSmoke.test.ts`, "the selection card on the glass", holds each of those.
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the

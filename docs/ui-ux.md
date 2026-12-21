@@ -554,7 +554,7 @@ The vertical axis needs permanent, glanceable representation ([systems-depth.md]
 - **PR badge** — each unit carries its Pressure Rating; when it is under-rated for its current depth the badge inverts and pulses.
 - **Hull the deep keeps must not look like damage.** Crush attrition below a unit's Pressure Rating, and the shallow-water poisoning that costs the Directorate 15% above 400 m, both ignore repair, so they render differently: the lost portion of the health bar is hatched and does not refill, making the permanence visible rather than discovered later. One hatch for both, because the player asks one question of it — how much of this bar is gone for good.
 - **Descent and ascent** — descending shows the SIG cost as a live spike on the meter; ascending shows a time-to-surface estimate, because the ascent is the part players underestimate.
-- **The Lid is drawn as what it is** — the ribbon's top 150 m carries a threat-red hatch ([systems-depth.md](systems-depth.md) §2, [world.md](world.md)): sour water, priced for everyone. A selected hull inside it shows its sour state on the card — `SOUR 12s` counting down the grace in amber, then `SOUR — BLEEDING` in threat red once the water starts keeping the hull. The countdown is the player's own timer on their own hull; it reveals nothing about anyone else.
+- **The Lid is drawn as what it is** — the ribbon's top 150 m carries a threat-red hatch ([systems-depth.md](systems-depth.md) §2, [world.md](world.md)): sour water, priced for everyone. A selected hull inside it shows its sour state on the card's state line (§12.5) — `SOUR — 12 s of grace` counting down, its word in amber, then `SOUR — bleeding · dive below 150 m` in threat red once the water starts keeping the hull. The countdown is the player's own timer on their own hull; it reveals nothing about anyone else.
 - **Floor-following reads as a mode, not a depth** — a hull following the floor (§9: any move onto the ground) shows `FOLLOWING FLOOR` on its card and keeps its ribbon marker, because the marker reports where the hull *is* while the mode explains why that keeps changing. Disengaging at the PR edge (§2's rule) flips the card to the PR badge's warning register, so a hull that stopped following says why it stopped.
 - **The next order's depth is on the ribbon before it is given** — a tick at the camera's focus depth, which is where a click into open water lands once the focus is raised (§9); on the seabed it marks the seabed under the screen's centre, and a click there is on the ground. Depth is ordered with the click now, so the depth a click would give has to be readable without giving it.
 
@@ -1761,7 +1761,9 @@ ink, and its dashed line in the navy's rim colour.
 The glass frames draw more on each pane than the client did when they were taken. The owner
 took that on 21 December 2026: each card is written here from the frames, then built, one
 card at a time, the strip first (#2182). A card not yet written here keeps the client's own
-lines until it is built, and the plate VI card keeps its lines.
+lines until it is built, and the plate VI card keeps its lines. Plate VI is worn only before a
+match's first snapshot, when nothing can be selected, so the selection card is the frames' in
+every match.
 
 **The strip** is one pane 60 units tall, 6 under the screen's top and 8 in from each side, so
 it takes 66 units and a floating panel opens 8 under it. Its readouts are cells read left to
@@ -1830,33 +1832,34 @@ row, a hull bar, six cells in two rows and a state line:
 | Part | What stands |
 | --- | --- |
 | Group | `GROUP 1` at the title's right, in the body face at 12 px in the label ink, spaced, while the selection is the whole of a control group (§9), the lowest such group |
-| Name | an icon 20 units square in the label ink, a hull's or a structure's, then the name (§9) in the body face at 20 px, weight 600, in the text ink. A name too long for its room is set smaller, down to 14 px |
+| Name | an icon 20 units square in the label ink, a hull's or a structure's, then the name (§9) in the body face at 20 px, weight 600, in the text ink. A name too long for its room is set smaller, down to 14 px, and past that cut short from its end with an ellipsis, so a count goes, then the class, before a mission's name |
 | Chips | at the name row's right, the rating as §8 has it, `PR2`, and before it `TORP 2` on a hull that carries torpedoes. Each is a capsule, its words in the body face at 12 px, weight 600 |
 | Hull bar | the card's width inside its margins, 8 units tall with round ends: friendly up to the hull's share in a dark well, and the share the deep keeps hatched at its far end in the label ink (§8) |
-| Cells | two rows of three, each a label over a value: the label in the body face at 12 px in the label ink, spaced, and the value in the data face at 14 px in the text ink |
+| Cells | two rows of three, each a label over a value: the label in the body face at 12 px in the label ink, spaced, and the value in the data face at 14 px in the text ink. A value too long for its cell is set smaller, down to 12 px |
 | State | one line under the cells: the state's words in capitals, then ` — ` and what they mean, in the label ink |
 
 | Cell | Value |
 | --- | --- |
-| HULL | the hull left over the hull whole, `742 / 840` |
+| HULL | the hull left over the hull whole, `742 / 840`; past 9,999 in thousands to one place, `12.6k / 13.4k`, so a sum fits its cell at 12 px |
 | SIG | the value, `8` |
 | DEPTH | `1,140 m`, then `DUCT` or `UNDER` after a dot in the tells ink while the hull is in the layer or under it, as the depth readout says it (§8): `1,140 m · DUCT` |
 | SPEED | what silence costs while the hull runs silent with its drive on, `−45% silent` (§7); `drive off` with its drive off; otherwise `—` |
 | ORDERED | the depth it is diving or rising to, `1,200 m`; otherwise `—` |
-| QUEUE | the plan the chart draws for it (§9), each leg by its kind, `move`, `engage`, `attack` or `field`, joined by arrows, two legs and then a count: `move → field +2`. A structure's is its production queue by short name. Otherwise `—` |
+| QUEUE | the plan the chart draws for it (§9), each leg by its kind, `move`, `engage`, `attack` or `field`, joined by arrows: two legs and a count of the rest while they fit 15 characters, `move → field +2`, or else one leg and the count, `engage +2`. A budget in characters, so every navy reads the same words. A structure's is its production queue by short name. Otherwise `—` |
 
 The doctrine marks stand where the table above puts them: the Consortium's beside SIG, the
 Commune's beside SPEED's penalty and the Directorate's beside DEPTH. A structure has no
 speed, order or rating, so its SPEED and ORDERED read `—` and it has no chips.
 
-The state line says the first of these that is true, in the tells ink unless it says threat:
+The state line says the first of these that is true, its words in the tells ink unless they
+warn, in amber, or threaten, in threat red:
 
 | State | The line |
 | --- | --- |
 | A structure | `CONSTRUCTING — 64% built`, `PRODUCING — 3 queued` or `ONLINE` |
 | A dive or a rise | `DIVING — to 1,200 m · 4 s · loud` in threat, or `RISING — to 600 m · 12 s` |
 | Under its rating | `CRUSHING — rise or lose the hull`, in threat |
-| In the Lid | `SOUR — 12 s of grace`, then `SOUR — bleeding · dive below 150 m` in threat |
+| In the Lid | `SOUR — 12 s of grace` in amber, then `SOUR — bleeding · dive below 150 m` in threat |
 | Held by a mission | its words, as §10.5 has the mission give them |
 | Landed below its rating | `LANDED — +1 PR for 8 s` |
 | A tender | `HOLD 2/4 — empty`, or what is aboard |
@@ -1913,7 +1916,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
 | Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, the tab row, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's 246 px console. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, and the selection card (§12.5, "What stands on the glass" and "The selection card"). Not built: the cards that section has yet to write. Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
-| Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, on the SOUR line too, and never on the state line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Of the two legends §12.5 adds, the Consortium's in the strip is built and the Directorate's beside the depth readout is not yet (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererSmoke.test.ts` ("doctrine marks") holds all four |
+| Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, also while the state line says SOUR, and never on that line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Of the two legends §12.5 adds, the Consortium's in the strip is built and the Directorate's beside the depth readout is not yet (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererSmoke.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623) — `you were pinged`, `under fire`, `idle — mined out`, `went loud` |
 | The passive exposure record (§10) | Implemented (#623) — an edge detector on the server-sent `ExposureReport` writes a row each time the best tier anyone holds on the player settles on a new value, in both directions: `you were heard`, `they have your bearing`, `they have you classified`, `they have you tracked`, `they lost you`. Under the `---` tier and carrying no bearing, range or focus, because the report is a tier and a count and a row that pointed anywhere would be inventing a listener. A tier has to hold for `PERSISTENCE.EXPOSURE_SETTLE_S` before the log claims it — the pass recomputes it at 5 Hz, and a hull parked on a detection threshold would otherwise write ten rows a second saying nothing |

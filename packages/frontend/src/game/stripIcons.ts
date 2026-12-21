@@ -6,8 +6,8 @@
  * so the HUD draws them into its one Graphics every frame with no texture, no
  * parse and no allocation beyond the path itself. A smooth curve in the frames
  * (`S`) is written here as the cubic it expands to. Seven are the strip's, and
- * two the selection card's name row: the frames' hull, and a structure's, which
- * the frames never drew, in the same stroke.
+ * two the selection card's name row: the frames' hull (`IC.sub`), and their
+ * yard (`IC.yard`) for a structure, as their production rows draw it.
  */
 import type { Graphics } from 'pixi.js';
 
@@ -98,14 +98,17 @@ export function drawStripIcon(
         .stroke(line);
       return;
     case 'structure':
-      // A dome on the floor with its mast, the Bastion's outline at this size.
       g.moveTo(X(2), Y(13))
         .lineTo(X(14), Y(13))
-        .moveTo(X(3.5), Y(13))
-        .bezierCurveTo(X(3.5), Y(8.5), X(5.5), Y(6.5), X(8), Y(6.5))
-        .bezierCurveTo(X(10.5), Y(6.5), X(12.5), Y(8.5), X(12.5), Y(13))
-        .moveTo(X(8), Y(6.5))
+        .moveTo(X(3), Y(13))
+        .lineTo(X(3), Y(6))
         .lineTo(X(8), Y(3))
+        .lineTo(X(13), Y(6))
+        .lineTo(X(13), Y(13))
+        .moveTo(X(6), Y(13))
+        .lineTo(X(6), Y(9))
+        .lineTo(X(10), Y(9))
+        .lineTo(X(10), Y(13))
         .stroke(line);
       return;
   }

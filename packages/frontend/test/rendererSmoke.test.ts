@@ -10336,7 +10336,14 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     const named = await selected(Faction.Hadron, { callsign: 'Tender Three' });
     try {
       const { cardName, cardPr, cardTorp } = glassOf(named);
-      assert.equal(cardName.text, `TENDER THREE · ${className}`);
+      // Whole where it fits; past 14 px the class is cut before the name.
+      const whole = `TENDER THREE · ${className}`;
+      assert.ok(
+        cardName.text === whole ||
+          (cardName.text.endsWith('…') && whole.startsWith(cardName.text.slice(0, -1))),
+        `the name, then the class: ${cardName.text}`
+      );
+      assert.ok(cardName.text.startsWith('TENDER THREE · '), 'the mission name keeps its place');
       assert.ok(cardPr.visible && cardTorp.visible, 'the premise: PR and TORP chips');
       // A capsule's words stand in from its edge by the frames' 8-unit padding.
       const chipsLeft = Math.min(cardPr.x, cardTorp.x) - 8;
@@ -10690,9 +10697,16 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
   type Chart = {
     selected: Set<number>;
     controlGroups: Map<number, number[]>;
+    pendingOrders: Map<number, Array<{ kind: string; x: number; y: number; queued: boolean }>>;
     consoleBlocks(): { selection?: { x: number; w: number } };
+    kit: { titleAt: { x: number } };
   };
   const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  /** The card's right margin: what stands in it stands on the field, not the rim. */
+  const marginOf = (world: Booted): number => {
+    const slot = chartOf(world).consoleBlocks().selection!;
+    return slot.x + slot.w - chartOf(world).kit.titleAt.x;
+  };
 
   /** The canned match as the Knights, `ids` selected, with `patch` on each. */
   async function card(
@@ -10736,6 +10750,58 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
     }
   });
 
+  it('fits a sum of four or five digits in HULL, clear of SIG', async () => {
+    // Decision 1's sums make a big number the common case: three Corvettes
+    // are four digits a side, a fleet five, which reads in thousands.
+    const fleet = (n: number, maxHp: number): OwnUnit[] =>
+      Array.from({ length: n }, (_, i) => ({ ...corvette(), id: 70 + i, hp: maxHp, maxHp }));
+    for (const [extra, words] of [
+      [
+        fleet(2, 420),
+        (hp: number, max: number) =>
+          `${hp.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}`,
+      ],
+      [
+        fleet(30, 420),
+        (hp: number, max: number) => `${(hp / 1000).toFixed(1)}k / ${(max / 1000).toFixed(1)}k`,
+      ],
+    ] as const) {
+      const ids = [11, ...extra.map((unit) => unit.id)];
+      const world = await card(ids, (unit) => unit, [...extra]);
+      try {
+        const first = corvette();
+        const hp = first.hp + extra.reduce((sum, unit) => sum + unit.hp, 0);
+        const max = first.maxHp + extra.reduce((sum, unit) => sum + unit.maxHp, 0);
+        const value = cellOf(world, 'HULL');
+        assert.equal(value.text, words(hp, max));
+        assert.ok(Number(value.style.fontSize) >= 12, 'set no smaller than 12 px');
+        const sig = cellOf(world, 'SIG');
+        assert.ok(
+          value.x + value.width <= sig.x - 8,
+          `${value.text} runs into SIG (${value.x + value.width} > ${sig.x - 8})`
+        );
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('cuts a name too long for its room at 14 px, short of the chips', async () => {
+    const world = await card([11], (unit) =>
+      unit.id === 11 ? { ...unit, callsign: 'The Long Patient Listener' } : unit
+    );
+    try {
+      const { cardName, cardPr, cardTorp } = glassOf(world);
+      assert.equal(Number(cardName.style.fontSize), 14, 'set at the floor');
+      assert.ok(cardName.text.endsWith('…'), `cut short: ${cardName.text}`);
+      assert.ok(cardName.text.startsWith('THE LONG'), 'from its end');
+      const chipsLeft = Math.min(cardPr.x, cardTorp.x) - 8;
+      assert.ok(cardName.x + cardName.width <= chipsLeft, 'and clear of the chips');
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('says GROUP n while the selection is the whole of a control group, the lowest', async () => {
     const world = await card([11]);
     try {
@@ -10745,8 +10811,7 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
       chartOf(world).controlGroups.set(2, [11]);
       world.frame(1);
       assert.ok(cardGroup.visible && cardGroup.text === 'GROUP 2', `the lowest: ${cardGroup.text}`);
-      const slot = chartOf(world).consoleBlocks().selection!;
-      assert.ok(cardGroup.x + cardGroup.width <= slot.x + slot.w, 'inside its block');
+      assert.ok(cardGroup.x + cardGroup.width <= marginOf(world), 'inside its margin');
       chartOf(world).selected.add(12);
       world.frame(1);
       assert.equal(cardGroup.visible, false, 'a group and one more is not the group');
@@ -10763,6 +10828,8 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
       [false, ['move'], 'move'],
       [false, ['move', 'harvest', 'attack', 'move'], 'move → field +2'],
       [true, ['attack'], 'engage → attack'],
+      // 18 characters: past the budget every navy shares, one leg and a count.
+      [true, ['attack', 'move'], 'engage +2'],
     ] as const) {
       const world = await card([11], (unit) => {
         if (unit.id !== 11) return unit;
@@ -10774,11 +10841,27 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
       try {
         const queue = cellOf(world, 'QUEUE');
         assert.equal(queue.text, words);
-        const slot = chartOf(world).consoleBlocks().selection!;
-        assert.ok(queue.x + queue.width <= slot.x + slot.w, `${words} runs out of its block`);
+        assert.ok(queue.x + queue.width <= marginOf(world), `${words} runs past its margin`);
       } finally {
         world.teardown();
       }
+    }
+    // The plan the chart draws includes an order given and not yet echoed.
+    const given = await card([11], (unit) => {
+      if (unit.id !== 11) return unit;
+      const next: OwnUnit = { ...unit, queuedOrders: legs(['move']) };
+      delete next.engaging;
+      return next;
+    });
+    try {
+      chartOf(given).pendingOrders.set(11, [{ kind: 'harvest', x: 900, y: 900, queued: true }]);
+      given.frame(1);
+      assert.equal(cellOf(given, 'QUEUE').text, 'move → field', 'the queued order after the plan');
+      chartOf(given).pendingOrders.set(11, [{ kind: 'attack', x: 900, y: 900, queued: false }]);
+      given.frame(1);
+      assert.equal(cellOf(given, 'QUEUE').text, 'attack', 'an unqueued one in its place');
+    } finally {
+      given.teardown();
     }
     // The Bastion builds a Corvette, then a Light Scout.
     const yard = await card([21]);
@@ -10822,6 +10905,23 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
     } finally {
       rising.teardown();
     }
+    // §8: the grace counts down in amber, and bleeding is threat.
+    for (const [sourS, fill, gloss] of [
+      [LID.GRACE_S - 12, UI.sigMid, ' — 12 s of grace'],
+      [LID.GRACE_S + 5, UI.threat, ` — bleeding · dive below ${LID.DEPTH_M} m`],
+    ] as const) {
+      const sour = await card([11], (unit) =>
+        unit.id === 11 ? { ...unit, depth: 60, sourS, pressureRating: 3 } : unit
+      );
+      try {
+        const { cardStateWords, cardStateGloss } = glassOf(sour);
+        assert.equal(cardStateWords.text, 'SOUR');
+        assert.equal(cardStateWords.style.fill, fill, `SOUR at ${sourS} s`);
+        assert.equal(cardStateGloss.text, gloss);
+      } finally {
+        sour.teardown();
+      }
+    }
     const level = await at(1200);
     try {
       assert.equal(glassOf(level).cardStateWords.text, 'SYSTEMS LIVE');
@@ -10848,8 +10948,7 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
         assert.ok(cardDepthTag.visible && cardDepthTag.text === tag, `${depth} m: ${tag}`);
         assert.equal(cardDepthTag.style.fill, CHROME.tells);
         assert.ok(cardDepthTag.x >= value.x + value.width, 'after the depth');
-        const slot = chartOf(world).consoleBlocks().selection!;
-        assert.ok(cardDepthTag.x + cardDepthTag.width <= slot.x + slot.w, 'inside its block');
+        assert.ok(cardDepthTag.x + cardDepthTag.width <= marginOf(world), 'inside its margin');
         assert.equal(cardDepthTag.y, value.y, 'on its line');
       } finally {
         world.teardown();
