@@ -1,9 +1,10 @@
 /**
  * §8's lamp pools read pixel by pixel, on section9.mjs's MODE=pools take
- * (#1683): one held view of C with the particles off, as it stands, with the
- * pools off and with the glass dark.
+ * (#1683): one held view of C or L (`STATION`) with the particles off, as it
+ * stands, with the pools off and with the glass dark.
  *
  *   node docs/screenshots/issue-1683/pools-read.mjs <dir> q-C-pools
+ *   node docs/screenshots/issue-1683/pools-read.mjs <dir> q-L-pools
  *
  * A pixel is a pool's when the mask's green says so on the take with the pools
  * on (archMask.ts). For each material it prints the brightest such pixel as it
