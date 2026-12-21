@@ -935,11 +935,12 @@ hand on it is the one asking.
 
 **A key's words stay inside the key.** The price is the key's second line, as a shot's is
 (below): on the code's 12 px line, `DRG 450+40c+60b` ran 108 px in the Directorate's face, and
-90 even at 10 px, past the edge of its 86.5 px key (#2182). A structure armed for placement
-turns its key to `CANCEL` over the same code and price, `FND 400`. A word still wider than the
-key less 4 px each side steps down a pixel at a time, to 10 px at the least for a label and 9
-for its line: the four navies' data faces run 0.54 to 0.61 em, so `silent running` fits one
-navy's key at 10 px and not the next one's.
+90 even at 10 px, past the edge of the 86.5 px key it then had (#2182). A structure armed for
+placement turns its key to `CANCEL` over the same code and price, `FND 400`. A word still wider
+than the key's room steps down a pixel at a time, to 10 px at the least for a name and 9 for its
+line: the four navies' data faces run 0.54 to 0.61 em, so `2,400 m ABYSS` fits a narrow key at
+one size in one navy and at another in the next. What stands on a key, and what a narrow one
+gives up, is §12.5's ("The command card").
 
 **A code names one thing.** Every hull, structure and refit code, and the throttle's `THR`,
 is unique across all of them (#1886). A code sits beside any other its navy can field, and
@@ -966,7 +967,7 @@ Lowest yields first:
 
 | Rank | What it holds | What it costs to lose |
 | --- | --- | --- |
-| Deselect | `✕` | Nothing: a click on empty water clears the selection |
+| Deselect | `deselect` | Nothing: a click on empty water clears the selection |
 | Depth shortcut | `RISE`, `DIVE` | The direct shortcut; its key and the existing depth-bearing click remain |
 | Situational | `DECOY`, `MINE`, `CHARGE`, the harvest throttle | An order reached for occasionally, never in the same breath as a move |
 | Core | Every other order on the page | An order given all match |
@@ -1899,6 +1900,59 @@ The frames draw two Corvettes in hand and one waiting hull. The rest is read her
 
 Every control here says what a press does in the hint line while the pointer rests on it,
 as a command cell does (§7).
+
+**The command card** stands in the console's command block at one of two widths: 484 units,
+as the frames draw it, wherever every block of the console stands beside it, which at 100%
+is a window of 1,544 px, and 380 under that, where 484 would cost the fleet block. It never
+stands between the two, so a key has two forms and not a range of them. The open page stands
+at the title's right. Under the rule are twelve cells, four across and three down, 44 units
+tall, 5 apart across and 2 down, inside 12-unit margins in every navy, so a cell stands in
+one place in all four. A cell with no order in it is a faint well.
+
+| Part | What stands |
+| --- | --- |
+| Page | `SQUAD · 2 CORVETTE` at the title's right, in the body face at 12 px in the label ink, spaced: the page the tab row shows, and on the squad page what the orders go to, a class where it is one and `3 HULLS` where it is several |
+| Name | the order at the key's upper left, in the body face at 13 px, weight 600, spaced, in the text ink; in the tells ink while the order is on, in the asks ink while it waits on a click, and in the off ink greyed. A hull, a structure or a refit is its code (§9) |
+| Key cap | the bound key at the upper right, in the data face at 12 px in the label ink, in a small dark well: the live binding (§9), so a rebound key says its new one, `SPC` for the space bar. An order with no key has no cap, and neither has a name that leaves it no room, nor any key while the study's NAV flies on the keyboard (§9) |
+| Line | one line under the name, 12 px, the first of these that is so: why the key is greyed (§7), what the press breaks (§7), what it costs or where it sends what it drops, the state it is in, or what the press does |
+| Deselect | a cross and `deselect`, in the body face at 14 px |
+
+Words stand in the body face and figures in the data face. A key that is on, or waits on a
+click, is lit by the glow recipe, its words 10 px soft in its ink, as rule 2 lets a toggled
+key and an armed order be.
+
+| Order | Its line |
+| --- | --- |
+| `SILENT` | `quiet, slower`; on, `ON — open` or `ON — masking`, the mix's word as the selection card's state line has it |
+| `DRIVE OFF` | `cut the drive`; on, `ON — stopped` |
+| `PING` | `2,400 m`, how far off a ping is heard in open water, in the asks ink: what the press costs |
+| `RISE`, `DIVE` | `up 150 m`, `down 150 m` |
+| `ENGAGE` | its shot's `+25 SIG` (§9), weight 600 in the text ink, with the Knights' mark |
+| `STOP`, `HOLD` | `drop the plan`; `fire, go nowhere`, and on, `ON — in place` |
+| `DECOY` | `SIG 70 for 8 s`; recharging, `ready in 12 s` |
+| `SCREEN 3` | `lay a decoy` |
+| `MINE` | `laid at the hull` |
+| `CHARGE` | the depth it is set to and its band, `1,000 m MID` (§9) |
+| `THR` | the throttle's setting, `standard` |
+| `LAND 2/4` | `unload here`; empty, `hold is empty` |
+| A hull, a structure, a refit | its price, `450+40c+60b`, or `FITTED` |
+| `CANCEL` | what is armed and its price, `FND 400` |
+
+**The narrow key**, 85 units wide, gives up what the hint line can say instead. It has no key
+cap, and no line that only says what the press does: with those gone the name stands on the
+key's middle. A reason, a warning, a price, a depth and a state all stay. A line too long for
+the key is set smaller, down to 9 px, as §9 has it. The hint line reads every order out while
+the pointer rests on its key, with the key it is bound to, at either width.
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| The frames' `25` under `DECOY` | not a price: a decoy costs no nodules, only the wait for the next one. The line says how loud the decoy is and for how long |
+| `MINE` and `CHARGE` greyed in silence | live, with the warning, as the owner took it on 20 December 2026 (§7) |
+| `RISE`, `DIVE`, `SCREEN`, `LAND` and `THR` | orders the frames' two Corvettes do not show, each with a line in the frames' words |
+| The build page and the yards' pages | the same keys: a code, its cap where it has one, and its price in the data face in the label ink |
+| A greyed key with no reason on its line | its name alone: a line that says what a press does would be untrue, and a press puts the reason in the hint line (§7) |
 
 ---
 
