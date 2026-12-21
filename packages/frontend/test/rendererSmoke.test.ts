@@ -5265,8 +5265,9 @@ describe('renderer smoke test: the strip explains itself', () => {
     const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     // §11's ceiling, which is where the strip collides with itself: at 200% on
-    // the frames' 1,920 px the cells overrun the count once the map name and
-    // the clock are gone, and nothing further may yield (§13). What is held
+    // the frames' 1,920 px the cells overrun the count once the strip has
+    // given up all it may, the clock last, and nothing further yields (§12.5,
+    // "What stands on the glass"; §13). What is held
     // here is that the explanation surface refuses to point at the wreckage.
     const scale = 2;
     booted.chart.setUiScale(scale);
@@ -5318,11 +5319,12 @@ describe('renderer smoke test: the strip explains itself', () => {
     // through, which is the surface wrong about a number rather than silent
     // about it: the one thing ui-ux.md §13 promises it will not be.
     //
-    // 130%, because the scale this bites at is a fact about the fixture rather
+    // 140%, because the scale this bites at is a fact about the fixture rather
     // than about the product: the canned strip's twelve-segment `DRAW 40/34`,
-    // on the frames' 1,920 px. The premise is asserted below rather than taken
-    // from the number.
-    const scale = 1.3;
+    // on the frames' 1,920 px, once the strip has given up all it may — the
+    // map's name, the cells' words and the clock (`stripStage`). The premise
+    // is asserted below rather than taken from the number.
+    const scale = 1.4;
     booted.chart.setUiScale(scale);
     booted.frame(3);
 
@@ -5330,18 +5332,24 @@ describe('renderer smoke test: the strip explains itself', () => {
     assert.ok(bar.length > 0, 'the draw meter drew its bar');
     // The rects are the bar and not some other ink of the same size: they are
     // a run that starts just right of the draw's value, checked before
-    // anything is concluded from them.
-    const value = cellValue(booted.app, scale, 'DRAW');
-    assert.ok(value !== null, 'the draw cell is on the strip');
+    // anything is concluded from them. The value is found by its figure, since
+    // the strip has given up the word over it here.
+    const { capacity, demand } = cannedSnapshot().draw;
+    const value = stripGlyphs(booted.app, scale).find(
+      (glyph) => glyph.text === `${capacity}/${demand}`
+    );
+    assert.ok(value !== undefined, 'the draw cell is on the strip');
     assert.ok(
       bar[0]!.x > value.x + value.width && bar[0]!.x - (value.x + value.width) < 10 * scale,
       'the bar starts just right of the draw’s value'
     );
 
-    // The count's cell, its word over its figure, as one column of ink.
+    // The count's cell as one column of ink: its figure at the strip's right
+    // end, and its word over it where the strip still draws one.
     const countCell = (at: number): { x: number; width: number } => {
-      const word = stripGlyphs(booted.app, at).find((glyph) => glyph.text === 'CONTACTS')!;
-      const figure = cellValue(booted.app, at, 'CONTACTS')!;
+      const glyphs = stripGlyphs(booted.app, at);
+      const figure = glyphs.reduce((a, b) => (b.x + b.width > a.x + a.width ? b : a));
+      const word = glyphs.find((glyph) => glyph.text === 'CONTACTS') ?? figure;
       const left = Math.min(word.x, figure.x);
       return { x: left, width: Math.max(word.x + word.width, figure.x + figure.width) - left };
     };
@@ -5369,25 +5377,25 @@ describe('renderer smoke test: the strip explains itself', () => {
     );
     assert.ok(collided.length > 0, 'while the rest of the strip is still explained');
 
-    // The positive control, twice over. At 120% the bar clears the count and
+    // The positive control, twice over. At 135% the bar clears the count and
     // both stand on the canvas — so a fix that went quiet earlier than it had
     // to would fail here rather than read as caution.
-    booted.chart.setUiScale(1.2);
+    booted.chart.setUiScale(1.35);
     booted.frame(3);
-    const clear = drawSegments(booted.app, 1.2);
-    const clearCount = countCell(1.2);
+    const clear = drawSegments(booted.app, 1.35);
+    const clearCount = countCell(1.35);
     assert.ok(
       !clear.some(
         (seg) => seg.x < clearCount.x + clearCount.width && clearCount.x < seg.x + seg.width
       ),
-      'the bar is clear of the contact count at 120%'
+      'the bar is clear of the contact count at 135%'
     );
     const quiet = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
       .args[0] as ReadoutBox[];
     for (const key of ['draw', 'contacts']) {
       assert.ok(
         quiet.some((box) => box.key === key),
-        `${key} keeps its control at 120%`
+        `${key} keeps its control at 135%`
       );
     }
 
@@ -5498,7 +5506,9 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('holds the economy back until a mission room’s first view lands (#1693)', async () => {
-    const booted = await boot();
+    // At the frames' width, where the cells keep their words: the words are
+    // what is read for below.
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     const stage = booted.app.stage as unknown as Container;
     const shown = (): string[] => textContents(stage).map((line) => line.trim());
@@ -5764,26 +5774,25 @@ describe('renderer smoke test: the strip explains itself', () => {
     const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
 
-    // 110% on the frames' 1,920 px, inside §11's range, with `TRACKED ×2` in
-    // its well: the cells run up to where the clock would sit. The rule once
-    // measured a row the clock could not collide with (#743), and since the
-    // glass `TRACKED` stands on the row itself, the last thing before the
-    // clock, where it once stood on a second row nothing here measured.
-    booted.chart.setUiScale(1.1);
+    // 120% on the frames' 1,920 px, inside §11's range, with `TRACKED ×2` in
+    // its well: the cells run up to where the clock would sit, once the strip
+    // has given up the cells' words before it. The rule once measured a row
+    // the clock could not collide with (#743), and since the glass `TRACKED`
+    // stands on the row itself, the last thing before the clock, where it once
+    // stood on a second row nothing here measured.
+    booted.chart.setUiScale(1.2);
     booted.frame(3);
-    const full = stripGlyphs(booted.app, 1.1).map((glyph) => glyph.text);
+    const full = stripGlyphs(booted.app, 1.2).map((glyph) => glyph.text);
     assert.ok(full.includes('TRACKED \u00d72'), `the well is on the strip: ${full.join(' | ')}`);
     assert.ok(
       !full.some((text) => text.startsWith('T+')),
       `the clock was printed onto a full row: ${full.join(' | ')}`
     );
-    // The authored yield order, which this change does not touch. It lives in
-    // `EchoRenderer.drawHud`'s own comment rather than in §2, which states a
-    // drop order for the console's *blocks* and none for the strip: the map
-    // name is the first thing to give way and is gone before the clock is.
+    // The owner's order (docs/ui-ux.md §12.5, "What stands on the glass"):
+    // the map's name and the cells' words are gone before the clock is.
     assert.ok(
-      !full.includes('SMOKE BASIN'),
-      `the map name was printed onto a full row: ${full.join(' | ')}`
+      !full.includes('SMOKE BASIN') && !full.includes('NODULES'),
+      `the clock went before the name or the words: ${full.join(' | ')}`
     );
 
     // The same scale and every other cell, unseen: the well is gone, and so
@@ -5795,7 +5804,7 @@ describe('renderer smoke test: the strip explains itself', () => {
       exposure: { tier: ResolutionTier.Silent, trackedCount: 0 },
     });
     booted.frame(3);
-    const light = stripGlyphs(booted.app, 1.1).map((glyph) => glyph.text);
+    const light = stripGlyphs(booted.app, 1.2).map((glyph) => glyph.text);
     assert.ok(
       light.some((text) => text.startsWith('T+')),
       `the clock stayed dropped on a row with room for it: ${light.join(' | ')}`
@@ -5827,9 +5836,9 @@ describe('renderer smoke test: the strip explains itself', () => {
       assert.ok(clockMeasures() - before >= 10, 'a drawn clock moved ten times unmeasured');
       assert.equal(textSaying(booted.app.stage, 'T+'), 'T+00:19', 'the drawn clock stopped');
 
-      // Dropped, as the test above drops it: 110% on a full row. A minute of
+      // Dropped, as the test above drops it: 120% on a full row. A minute of
       // match time on, nothing has been measured for it.
-      booted.chart.setUiScale(1.1);
+      booted.chart.setUiScale(1.2);
       booted.frame(3);
       assert.equal(textSaying(booted.app.stage, 'T+'), null, 'the clock was not dropped');
       before = clockMeasures();
@@ -5858,16 +5867,108 @@ describe('renderer smoke test: the strip explains itself', () => {
     }
   });
 
+  it('gives up the held room, the name, the words and the clock, in that order', async () => {
+    const booted = await boot({ width: STRIP_WIDTH_PX });
+    booted.chart.setStatus('connected');
+    const { nodules } = cannedSnapshot();
+
+    // The owner's order of 21 December 2026 (docs/ui-ux.md §12.5, "What
+    // stands on the glass"): each step keeps what the one before gave up, so
+    // walking up §11's range none comes back and none goes before the one
+    // ahead of it. Steps of 1%, since on the canned strip the first three come
+    // a point apart: the fixture's mix word is near its slot's width, so the
+    // held room is 14 units.
+    //
+    // The held room is read off the glass, as the doc states it: it is the
+    // empty run between the mix's word and the first cell, in HUD units.
+    type Step = { scale: number; gap: number; name: boolean; words: boolean; clock: boolean };
+    const steps: Step[] = [];
+    for (let i = 0; i <= 55; i++) {
+      const scale = Math.round((0.95 + i * 0.01) * 100) / 100;
+      booted.chart.setUiScale(scale);
+      booted.frame(3);
+      const glyphs = stripGlyphs(booted.app, scale);
+      const band = glyphs.find((glyph) => glyph.text.startsWith('MACHINERY'))!;
+      const after = glyphs
+        .filter((glyph) => glyph.x > band.x + band.width)
+        .sort((a, b) => a.x - b.x)[0]!;
+      const words = glyphs.some((glyph) => glyph.text === 'NODULES');
+      steps.push({
+        scale,
+        gap: (after.x - (band.x + band.width)) / scale,
+        name: glyphs.some((glyph) => glyph.text === 'SMOKE BASIN'),
+        words,
+        clock: glyphs.some((glyph) => glyph.text.startsWith('T+')),
+      });
+      // The count's word goes with the cells'.
+      assert.equal(
+        glyphs.some((glyph) => glyph.text === 'CONTACTS'),
+        words,
+        `at ${scale * 100}% CONTACTS and the cells' words part company`
+      );
+    }
+    const held = steps[0]!.gap;
+    const given = steps.map((step) => [step.gap < held - 1, !step.name, !step.words, !step.clock]);
+    // The premise: the walk starts with nothing given up and ends with all
+    // four, or the order below is a property of an empty walk.
+    assert.deepEqual(given[0], [false, false, false, false], 'the walk starts short of room');
+    assert.deepEqual(given.at(-1), [true, true, true, true], 'the walk never reaches the clock');
+    for (let i = 0; i < given.length; i++) {
+      const at = `${steps[i]!.scale * 100}%`;
+      for (let k = 1; k < 4; k++) {
+        assert.ok(!given[i]![k] || given[i]![k - 1], `at ${at} step ${k + 1} came before ${k}`);
+      }
+      for (let k = 0; i > 0 && k < 4; k++) {
+        assert.ok(!given[i - 1]![k] || given[i]![k], `at ${at} step ${k + 1} came back`);
+      }
+    }
+    // Each step is a stage of its own: a scale gave up it and none after it.
+    for (let k = 0; k < 4; k++) {
+      assert.ok(
+        given.some((step) => step.filter(Boolean).length === k + 1),
+        `no scale stops at step ${k + 1}`
+      );
+    }
+
+    // A cell without its word: its icon and its value, the value on the
+    // field's middle. Its control still speaks the word, and still stands
+    // across the strip, since nothing else shares its column.
+    const bare = steps.find((step) => !step.words && step.clock)!.scale;
+    booted.chart.setUiScale(bare);
+    booted.frame(3);
+    const figure = stripGlyphs(booted.app, bare).find((glyph) => glyph.text === `${nodules}`)!;
+    assert.ok(figure !== undefined, `the nodules figure is on the strip at ${bare * 100}%`);
+    const middle = (figure.y + figure.height / 2) / bare;
+    assert.ok(Math.abs(middle - 36) <= 1, `the bare value stands at ${middle}, off the middle`);
+    const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
+      .args[0] as ReadoutBox[];
+    const cell = boxes.find((box) => box.key === 'nodules')!;
+    assert.equal(cell.value, `NODULES ${nodules}`, 'the spoken name lost its word');
+    assert.equal(cell.height, TOP_BAR_HEIGHT_PX * bare, 'a bare cell takes a line, not the strip');
+    // The clock, alone in its column once the name is gone, stands with the
+    // values and has the column to itself.
+    const clock = stripGlyphs(booted.app, bare).find((glyph) => glyph.text.startsWith('T+'))!;
+    const clockMiddle = (clock.y + clock.height / 2) / bare;
+    assert.ok(Math.abs(clockMiddle - middle) <= 1, `the bare clock stands at ${clockMiddle}`);
+    const lone = boxes.find((box) => box.key === 'clock')!;
+    assert.equal(lone.height, TOP_BAR_HEIGHT_PX * bare, 'a lone clock takes a line, not the strip');
+    const count = boxes.find((box) => box.key === 'contacts')!;
+    assert.match(count.value, /^CONTACTS \d+$/, 'the count’s spoken name lost its word');
+
+    booted.teardown();
+  });
+
   it('never prints the two droppable readouts over another number, across §11’s range', async () => {
     const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
 
     // §11's ends and middle, and the scales between where the canned strip on
-    // the frames' 1,920 px goes quiet. The property is the one the authored
-    // yield order promises (`EchoRenderer.drawHud`, not §2): the map name and
-    // the clock give way rather than being printed over another cell. The
-    // strip is one row of cells, so an overlap in x is a collision, save the
-    // name and the clock's own, which stand one over the other by design.
+    // the frames' 1,920 px goes quiet. The property is the one the owner's
+    // order promises (docs/ui-ux.md §12.5, "What stands on the glass"): the
+    // map name and the clock give way rather than being printed over another
+    // cell. The strip is one row of cells, so an overlap in x is a collision,
+    // save the name and the clock's own, which stand one over the other by
+    // design.
     //
     // What this pass can see is glyph against glyph. The draw meter's segments
     // are Graphics rather than Text and are not in the walk; the yield counts

@@ -9323,14 +9323,19 @@ export class EchoRenderer {
    * adding `ALL` or the plant spinning up would otherwise shift every cell
    * after it. A wider line still widens it, and so does the Consortium's
    * legend under it where that is the longer.
+   *
+   * The mix's word gives up its slot first when the strip runs short, and
+   * `held` false asks for the column without it (docs/ui-ux.md §12.5, "What
+   * stands on the glass"): the owner's order, 21 December 2026.
    */
-  private sigRowWidth(): number {
+  private sigRowWidth(held: boolean): number {
     const census = Math.max(
       CanvasTextMetrics.measureText(SIG_CENSUS_SLOT, this.loudLabel.style).width,
       this.loudLabel.visible ? this.loudLabel.width : 0
     );
     let band = this.bandLabel.visible ? this.bandLabel.width : 0;
-    for (const slot of SIG_BAND_SLOTS) {
+    for (let i = 0; held && i < SIG_BAND_SLOTS.length; i++) {
+      const slot = SIG_BAND_SLOTS[i]!;
       band = Math.max(band, CanvasTextMetrics.measureText(slot, this.bandLabel.style).width);
     }
     const line = census + STRIP.dot * 2 + band;
@@ -9485,6 +9490,8 @@ export class EchoRenderer {
    * `ink`, then `word` over `value` (docs/ui-ux.md §12.5, "What stands on the
    * glass"). Returns the cell's right edge, the end of its longer line, where
    * `tail` is what stands after the value on its line: the draw's segments.
+   * A strip short of room gives up the word (`stripStage`), and the value
+   * then stands on the field's middle, as the icon does.
    */
   private placeCell(
     g: Graphics,
@@ -9493,13 +9500,81 @@ export class EchoRenderer {
     value: Text,
     icon: StripIcon,
     ink: number,
+    worded: boolean,
     tail = 0
   ): number {
     this.stripRule(g, x);
     drawStripIcon(g, icon, x + STRIP.iconX, STRIP.icon, STRIP.iconSize, ink);
+    word.visible = worded;
     word.position.set(x + STRIP.textX, STRIP.label);
-    value.position.set(x + STRIP.textX, STRIP.value);
-    return x + STRIP.textX + Math.max(word.width, value.width + tail);
+    value.position.set(
+      x + STRIP.textX,
+      worded ? STRIP.value : Math.round(STRIP.mid - value.height / 2)
+    );
+    return x + this.cellSpan(word, value, tail, worded);
+  }
+
+  /**
+   * How far a cell reaches from its rule: its icon's room and its longer
+   * line. What `placeCell` lays out, asked before it does so `stripStage` can
+   * measure the strip at each step without laying it out.
+   */
+  private cellSpan(word: Text, value: Text, tail: number, worded: boolean): number {
+    return STRIP.textX + Math.max(worded ? word.width : 0, value.width + tail);
+  }
+
+  /**
+   * What the strip gives up this frame, measured before anything is laid
+   * out: 0 nothing, 1 the room held for the mix's word, 2 the map's name,
+   * 3 every cell's word, `CONTACTS` among them, and 4 the clock. Each keeps
+   * what the one before gave up, the order the owner set on 21 December 2026
+   * (docs/ui-ux.md §12.5, "What stands on the glass"). The first stage that
+   * fits is the one taken. Nothing after the clock is chrome, so 4 is taken
+   * whether it fits or not, and `acceptStrip` refuses a control over a number
+   * that is not its own.
+   *
+   * Measured through `cellSpan` and the column widths `drawHud` lays out by,
+   * so the stage picked is the layout drawn. The name and the clock are one
+   * cell, as wide as the longer, against the count's rule; with neither, the
+   * last cell keeps a gap to that rule.
+   */
+  private stripStage(
+    sigX: number,
+    sigHeld: number,
+    sigBare: number,
+    countRight: number,
+    drawTail: number,
+    wellW: number,
+    counting: boolean,
+    clocked: boolean
+  ): number {
+    const w = this.cellWords;
+    for (let stage = 0; stage < 4; stage++) {
+      const worded = stage < 3;
+      const edge =
+        sigX +
+        (stage < 1 ? sigHeld : sigBare) +
+        this.stripRoom(w.nodules, this.resourceLabel, 0, worded) +
+        this.stripRoom(w.crystal, this.crystalLabel, 0, worded) +
+        this.stripRoom(w.biomass, this.biomassLabel, 0, worded) +
+        this.stripRoom(w.berths, this.berthsLabel, 0, worded) +
+        this.stripRoom(w.draw, this.drawLabel, drawTail, worded) +
+        (this.exposureLabel.visible ? STRIP.gap + wellW : 0);
+      const count = Math.max(this.statusLabel.width, counting && worded ? w.contacts.width : 0);
+      const countRule = countRight - count - STRIP.gap;
+      const longer = Math.max(
+        stage < 2 && this.mapNamed ? this.mapLabel.width : 0,
+        clocked ? this.clockLabel.width : 0
+      );
+      const cell = longer > 0 ? STRIP.gap + STRIP.textX + longer : 0;
+      if (edge + cell + STRIP.gap <= countRule) return stage;
+    }
+    return 4;
+  }
+
+  /** A cell's room with the gap before it, or none while the strip drops it. */
+  private stripRoom(word: Text, value: Text, tail: number, worded: boolean): number {
+    return value.visible ? STRIP.gap + this.cellSpan(word, value, tail, worded) : 0;
   }
 
   /** The thin rule a cell stands after, centred on the pane. */
@@ -9544,8 +9619,10 @@ export class EchoRenderer {
 
   /**
    * Record one cell: from its icon to its longer line's end, and from its
-   * word's top to its value's foot. `right` and `bottom` reach past both, for
-   * what the value has after it on its line: the draw's segments.
+   * word's top to its value's foot, or from the value's top where the strip
+   * gave the word up. `right` and `bottom` reach past both, for what the
+   * value has after it on its line: the draw's segments. `spoken` keeps the
+   * word either way, so a screen reader is told what the number counts.
    */
   private recordCell(
     key: ReadoutKey,
@@ -9556,12 +9633,13 @@ export class EchoRenderer {
     bottom = 0
   ): void {
     const left = value.x - STRIP.textX + STRIP.iconX;
+    const top = word.visible ? word.y : value.y;
     this.recordDrawn(
       key,
       left,
-      word.y,
-      Math.max(word.x + word.width, value.x + value.width, right) - left,
-      Math.max(value.y + value.height, bottom) - word.y,
+      top,
+      Math.max(word.visible ? word.x + word.width : 0, value.x + value.width, right) - left,
+      Math.max(value.y + value.height, bottom) - top,
       spoken
     );
   }
@@ -9575,10 +9653,13 @@ export class EchoRenderer {
    * are 12-30 px tall, which is not one. Since the glass every readout is a
    * cell standing across the strip, its word over its value (§12.5, "What
    * stands on the glass", #2182), so its control takes the whole strip: 66 px,
-   * over §11's 44. The SIG instrument's is the whole strip too. Two readouts
-   * share a cell, the map's name over the clock, and a readout under half the
-   * strip's height takes the line it is on: down to the value line's top, or
-   * from it, which is where the name's box is cut (`recordStrip`).
+   * over §11's 44. The SIG instrument's is the whole strip too, and so is a
+   * cell whose word the strip has given up (`stripStage`), which still stands
+   * alone across it. A readout that shares its column with another line takes
+   * the line it stands on: the mix's word on the census's line, and the map's
+   * name and the clock while both stand, one over the other. That is down to
+   * the value line's top, or from it, which is where the name's box is cut
+   * (`recordStrip`). Either of the two alone has the column to itself.
    *
    * Then two refusals, and both are about the strip having put a number where
    * it cannot be pointed at:
@@ -9609,14 +9690,13 @@ export class EchoRenderer {
    * `BERTHS 6/24` was refused for overrunning the edge by two pixels, and the
    * contact count's control was then laid straight over it.
    *
-   * What a strip that cannot fit its own first row gives up, once the map name
-   * and the clock are both gone, is still a design call about a permanent
-   * instrument and is nobody's to settle in a pull request (#743, ui-ux.md
-   * §13). Refusing to lie about it is this surface's job.
+   * What a strip short of room gives up is the owner's order since 21
+   * December 2026 (`stripStage`, ui-ux.md §12.5), and nothing after the clock
+   * is chrome. A strip that overruns once it has given up all four is left to
+   * these refusals: refusing to lie about it is this surface's job.
    */
   private acceptStrip(): void {
     this.stripN = 0;
-    const half = TOP_BAR_HEIGHT / 2;
     const s = this.uiScale;
     const canvasW = this.hudWidth();
     const canvasH = this.hudHeight();
@@ -9627,7 +9707,9 @@ export class EchoRenderer {
       let width = this.drawnNums[i * 4 + 2]!;
       let height = this.drawnNums[i * 4 + 3]!;
 
-      if (this.drawnStrs[i * 3] === 'sig' || height >= half) {
+      const key = this.drawnStrs[i * 3];
+      const paired = this.mapLabel.visible && this.clockLabel.visible;
+      if (key !== 'band' && !(paired && (key === 'map' || key === 'clock'))) {
         y = 0;
         height = TOP_BAR_HEIGHT;
       } else {
@@ -9797,15 +9879,18 @@ export class EchoRenderer {
     // carries the connection state instead, and a line about what your ears
     // hold would be a lie over the word `connecting`. Nor before the room's
     // first snapshot (`heard`), when it carries the status too.
+    // Its word may be given up (`stripStage`); its spoken name keeps it.
     if (this.status === 'connected' && this.heard) {
       const word = this.cellWords.contacts;
-      const left = Math.min(word.x, this.statusLabel.x);
+      const count = this.statusLabel;
+      const left = word.visible ? Math.min(word.x, count.x) : count.x;
+      const top = word.visible ? word.y : count.y;
       this.recordDrawn(
         'contacts',
         left,
-        word.y,
-        Math.max(word.x + word.width, this.statusLabel.x + this.statusLabel.width) - left,
-        this.statusLabel.y + this.statusLabel.height - word.y,
+        top,
+        Math.max(word.visible ? word.x + word.width : 0, count.x + count.width) - left,
+        count.y + count.height - top,
         this.spoken.contacts
       );
     }
@@ -9899,19 +9984,13 @@ export class EchoRenderer {
     // — then a cell per readout, each its icon and its word over its value
     // (docs/ui-ux.md §12.5, "What stands on the glass", #2182). On the plate
     // VI card the band runs a pixel past either side, so its bevel's vertical
-    // edges fall outside the viewport rather than down the screen. §3's words
-    // come first: the column is as wide as they are, and the cells wait on it.
+    // edges fall outside the viewport rather than down the screen.
+    //
+    // Worded first and laid out after: what the strip gives up when it is
+    // short (`stripStage`) is measured off every cell's words before any of
+    // them is placed, since a cell that loses its word moves every one after it.
     this.wordSig();
-    const meterW = this.sigRowWidth();
     const sigX = STRIP_PANE.side + STRIP.lead;
-    this.kit.band(
-      g,
-      { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT },
-      'bottom',
-      // Where the first cell's rule stands, below.
-      sigX + meterW + STRIP.gap
-    );
-    this.drawSigMeter(g, sigX, performance.now());
 
     // A mission that has locked construction has nothing to build, and the
     // strip drops each economy readout that cannot move there (docs/ui-ux.md
@@ -9925,9 +10004,6 @@ export class EchoRenderer {
     // skirmish's economy would otherwise print the zeros nobody sent (#1719).
     const heard = this.heard;
     const economy = heard && this.economyShown();
-    // The right edge of the last cell laid out, so a dropped one leaves no
-    // gap: the map name and the clock are measured against it below.
-    let edge = sigX + meterW;
     const words = this.cellWords;
 
     this.resourceLabel.visible =
@@ -9937,14 +10013,6 @@ export class EchoRenderer {
     if (this.resourceLabel.visible) {
       this.resourceLabel.text = this.nodules.toFixed(0);
       this.spoken.nodules = `${words.nodules.text} ${this.resourceLabel.text}`;
-      edge = this.placeCell(
-        g,
-        edge + STRIP.gap,
-        words.nodules,
-        this.resourceLabel,
-        'nodule',
-        RESOURCE_COLOR[ResourceKind.Nodule]
-      );
     }
 
     // Crystal appears only once a player has some or has seen a field: an
@@ -9957,14 +10025,6 @@ export class EchoRenderer {
     if (showCrystal) {
       this.crystalLabel.text = this.crystal.toFixed(0);
       this.spoken.crystal = `${words.crystal.text} ${this.crystalLabel.text}`;
-      edge = this.placeCell(
-        g,
-        edge + STRIP.gap,
-        words.crystal,
-        this.crystalLabel,
-        'crystal',
-        RESOURCE_COLOR[ResourceKind.ResonanceCrystal]
-      );
     }
 
     // Biomass appears only once a player has killed something. An always-on
@@ -9974,14 +10034,6 @@ export class EchoRenderer {
     if (this.biomassLabel.visible) {
       this.biomassLabel.text = this.biomass.toFixed(0);
       this.spoken.biomass = `${words.biomass.text} ${this.biomassLabel.text}`;
-      edge = this.placeCell(
-        g,
-        edge + STRIP.gap,
-        words.biomass,
-        this.biomassLabel,
-        'biomass',
-        FAUNA_COLOR
-      );
     }
 
     // Berths (docs/economy.md §10): what is afloat and queued over what the
@@ -9996,14 +10048,6 @@ export class EchoRenderer {
       this.berthsLabel.text = `${this.berths.used}/${this.berths.granted}`;
       this.berthsLabel.style.fill = full ? UI.threat : CHROME.text;
       this.spoken.berths = `${words.berths.text} ${this.berthsLabel.text}`;
-      edge = this.placeCell(
-        g,
-        edge + STRIP.gap,
-        words.berths,
-        this.berthsLabel,
-        'berths',
-        CHROME.textDim
-      );
     }
 
     // Thermal Draw, drawn as a *rate* and deliberately not like the stockpiles
@@ -10014,39 +10058,19 @@ export class EchoRenderer {
     this.drawLabel.visible =
       heard && (economy || this.drawReport.capacity > 0 || this.drawReport.demand > 0);
     words.draw.visible = this.drawLabel.visible;
+    const deficit = this.drawReport.satisfaction < 1;
     if (this.drawLabel.visible) {
-      const deficit = this.drawReport.satisfaction < 1;
       this.drawLabel.text = `${this.drawReport.capacity.toFixed(0)}/${this.drawReport.demand.toFixed(0)}`;
       this.drawLabel.style.fill = deficit ? UI.threat : CHROME.text;
       this.spoken.draw = `${words.draw.text} ${this.drawLabel.text}`;
-
-      // Segments, one per unit of demand, filled up to what capacity covers.
-      // Discrete because draw is discrete: you have four taps or you do not.
-      const segments = Math.max(1, Math.min(12, Math.ceil(this.drawReport.demand)));
-      const covered = Math.round(segments * this.drawReport.satisfaction);
-      const seg = STRIP.seg;
-      // The bar runs on the value's line, after it: the cell is as wide as
-      // its value and the bar, so `placeCell` hears of the bar's length.
-      const tail = STRIP.ofGap + (segments - 1) * seg.step + seg.w;
-      const cellX = edge + STRIP.gap;
-      edge = this.placeCell(g, cellX, words.draw, this.drawLabel, 'draw', CHROME.textDim, tail);
-      const segX = this.drawLabel.x + this.drawLabel.width + STRIP.ofGap;
-      // On the digits' middle, which stands a little over the box's.
-      const segTop = Math.round(this.drawLabel.y + (this.drawLabel.height - seg.h) / 2 - 1);
-      for (let i = 0; i < segments; i++) {
-        g.rect(segX + i * seg.step, segTop, seg.w, seg.h).fill({
-          color: i < covered ? (deficit ? UI.threat : CHROME.tells) : CHROME.frame,
-          alpha: i < covered ? 0.9 : 0.35,
-        });
-      }
-      // The bar's own extent, kept for `recordStrip` (#757): read here, where
-      // the segments are drawn, rather than recomputed there, since a box
-      // taken from anywhere else is a second copy of a layout. Two numbers on
-      // the instance rather than a rect, because this is the draw path and
-      // the strip's scratch exists to allocate nothing on it.
-      this.drawMeterRight = segX + (segments - 1) * seg.step + seg.w;
-      this.drawMeterBottom = segTop + seg.h;
     }
+    // Segments, one per unit of demand, filled up to what capacity covers.
+    // Discrete because draw is discrete: you have four taps or you do not.
+    const segments = Math.max(1, Math.min(12, Math.ceil(this.drawReport.demand)));
+    const seg = STRIP.seg;
+    // The bar runs on the value's line, after it: the cell is as wide as its
+    // value and the bar, so `placeCell` and `stripStage` hear of its length.
+    const drawTail = STRIP.ofGap + (segments - 1) * seg.step + seg.w;
 
     // The continuous half of the exposure report. Deliberately says only how
     // well you are seen, never by whom or from where — that is all the server
@@ -10058,30 +10082,9 @@ export class EchoRenderer {
     // the inks a colour-vision palette moves (§11), and a style set once in
     // `buildHudText` would keep the palette the player just left.
     this.exposureLabel.style.fill = UI.threat;
-    if (tracked) {
-      this.exposureLabel.text = `TRACKED \u00d7${this.exposure.trackedCount}`;
-      const well = STRIP.well;
-      const wellX = edge + STRIP.gap;
-      const wellW = well.textX + this.exposureLabel.width + well.padR;
-      g.roundRect(wellX, well.top, wellW, well.h, well.h / 2)
-        .fill({ color: UI.threat, alpha: 0.12 })
-        .stroke({ width: 1, color: UI.threat, alpha: 0.7 });
-      drawStripIcon(
-        g,
-        'eye',
-        wellX + well.padL,
-        STRIP.mid - STRIP.iconSize / 2,
-        STRIP.iconSize,
-        UI.threat
-      );
-      this.exposureLabel.position.set(
-        wellX + well.textX,
-        Math.round(STRIP.mid - this.exposureLabel.height / 2)
-      );
-      this.trackedWellX = wellX;
-      this.trackedWellW = wellW;
-      edge = wellX + wellW;
-    }
+    if (tracked) this.exposureLabel.text = `TRACKED \u00d7${this.exposure.trackedCount}`;
+    const well = STRIP.well;
+    const wellW = tracked ? well.textX + this.exposureLabel.width + well.padR : 0;
 
     // The count, at the right edge: the connection status stands in for it
     // until the room has sent a snapshot (`heard`), since `0` before one is a
@@ -10089,20 +10092,8 @@ export class EchoRenderer {
     const contactCount = this.tracked.size;
     const counting = this.status === 'connected' && heard;
     this.statusLabel.text = counting ? `${contactCount}` : this.status;
-    words.contacts.visible = counting;
+    if (counting) this.spoken.contacts = `${words.contacts.text} ${this.statusLabel.text}`;
     const countRight = screenWidth - STRIP_PANE.side - STRIP.countRight;
-    this.statusLabel.position.set(
-      countRight - this.statusLabel.width,
-      counting ? STRIP.value : Math.round(STRIP.mid - this.statusLabel.height / 2)
-    );
-    let countLeft = this.statusLabel.x;
-    if (counting) {
-      words.contacts.position.set(countRight - words.contacts.width, STRIP.label);
-      countLeft = Math.min(countLeft, words.contacts.x);
-      this.spoken.contacts = `${words.contacts.text} ${this.statusLabel.text}`;
-    }
-    const countRule = countLeft - STRIP.gap;
-    this.stripRule(g, countRule);
 
     // The map's name over the clock, left of the count: the ground you are on
     // is context, not a live number. On the strip rather than over the world,
@@ -10110,19 +10101,6 @@ export class EchoRenderer {
     //
     // The clock is the log's T+ axis made live (#208) — the same stamp() the
     // log's rows use, so the two agree to the second by construction.
-    //
-    // Two things yield when the strip runs out of room, in this order: the
-    // map name, which is context rather than a number, and then the clock
-    // itself. Nothing further down gives way, because everything to the left
-    // is either a live number or one of §11's audio-parity readouts. A
-    // missing clock is a smaller loss than an unreadable one.
-    //
-    // Measured against the row the two of them are *on* (#743): `edge`, the
-    // last cell's right, the draw meter's segments or `TRACKED`'s well
-    // included. Until #743 this read a second row the two could never collide
-    // with, and printed them over the stockpiles rather than yielding. Which
-    // UI scale the yield starts at is a fact about how wide the cells happen
-    // to be, so it lives in docs/ui-ux.md §13 with the fixture it was swept on.
     //
     // A dropped clock is not re-stamped every second (#857). Reading `width`
     // after a new stamp costs a `CanvasTextMetrics.measureText`, drawn or
@@ -10143,20 +10121,176 @@ export class EchoRenderer {
     if (this.clockLabel.visible || clock.length !== this.clockLabel.text.length) {
       this.clockLabel.text = clock;
     }
-    // The room for one cell between the last one and the count's rule: its
-    // own rule, its icon, and its longer line.
-    const room = countRule - STRIP.gap - (edge + STRIP.gap) - STRIP.textX;
-    this.clockLabel.visible = heard && room >= this.clockLabel.width;
+
+    // What the strip gives up when it runs out of room, in the owner's order
+    // of 21 December 2026 (docs/ui-ux.md §12.5, "What stands on the glass"):
+    // the room held for the mix's word, the map's name, every cell's word,
+    // and the clock, each step keeping what the one before gave up. Words go
+    // before numbers. Nothing after the clock gives way: everything left is a
+    // live number or one of §11's audio-parity readouts, and a missing clock
+    // is a smaller loss than an unreadable one.
+    //
+    // Measured against the row the name and the clock are *on* (#743): the
+    // last cell's right edge, the draw meter's segments or `TRACKED`'s well
+    // included. Until #743 this read a second row the two could never collide
+    // with, and printed them over the stockpiles rather than yielding. Which
+    // UI scale each step starts at is a fact about how wide the cells happen
+    // to be, so it lives in docs/ui-ux.md §13 with the fixture it was swept on.
+    const sigHeld = this.sigRowWidth(true);
+    const sigBare = this.sigRowWidth(false);
+    const stage = this.stripStage(
+      sigX,
+      sigHeld,
+      sigBare,
+      countRight,
+      drawTail,
+      wellW,
+      counting,
+      heard
+    );
+    const worded = stage < 3;
+    this.clockLabel.visible = heard && stage < 4;
     if (this.clockLabel.visible) this.clockLabel.text = clock;
+    this.mapLabel.visible = this.mapNamed && stage < 2;
+
+    const meterW = stage < 1 ? sigHeld : sigBare;
+    this.kit.band(
+      g,
+      { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT },
+      'bottom',
+      // Where the first cell's rule stands, below.
+      sigX + meterW + STRIP.gap
+    );
+    this.drawSigMeter(g, sigX, performance.now());
+
+    // The right edge of the last cell laid out, so a dropped one leaves no
+    // gap.
+    let edge = sigX + meterW;
+    if (this.resourceLabel.visible) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.nodules,
+        this.resourceLabel,
+        'nodule',
+        RESOURCE_COLOR[ResourceKind.Nodule],
+        worded
+      );
+    }
+    if (showCrystal) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.crystal,
+        this.crystalLabel,
+        'crystal',
+        RESOURCE_COLOR[ResourceKind.ResonanceCrystal],
+        worded
+      );
+    }
+    if (this.biomassLabel.visible) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.biomass,
+        this.biomassLabel,
+        'biomass',
+        FAUNA_COLOR,
+        worded
+      );
+    }
+    if (this.berthsLabel.visible) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.berths,
+        this.berthsLabel,
+        'berths',
+        CHROME.textDim,
+        worded
+      );
+    }
+    if (this.drawLabel.visible) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.draw,
+        this.drawLabel,
+        'draw',
+        CHROME.textDim,
+        worded,
+        drawTail
+      );
+      const covered = Math.round(segments * this.drawReport.satisfaction);
+      const segX = this.drawLabel.x + this.drawLabel.width + STRIP.ofGap;
+      // On the digits' middle, which stands a little over the box's.
+      const segTop = Math.round(this.drawLabel.y + (this.drawLabel.height - seg.h) / 2 - 1);
+      for (let i = 0; i < segments; i++) {
+        g.rect(segX + i * seg.step, segTop, seg.w, seg.h).fill({
+          color: i < covered ? (deficit ? UI.threat : CHROME.tells) : CHROME.frame,
+          alpha: i < covered ? 0.9 : 0.35,
+        });
+      }
+      // The bar's own extent, kept for `recordStrip` (#757): read here, where
+      // the segments are drawn, rather than recomputed there, since a box
+      // taken from anywhere else is a second copy of a layout. Two numbers on
+      // the instance rather than a rect, because this is the draw path and
+      // the strip's scratch exists to allocate nothing on it.
+      this.drawMeterRight = segX + (segments - 1) * seg.step + seg.w;
+      this.drawMeterBottom = segTop + seg.h;
+    }
+    if (tracked) {
+      const wellX = edge + STRIP.gap;
+      g.roundRect(wellX, well.top, wellW, well.h, well.h / 2)
+        .fill({ color: UI.threat, alpha: 0.12 })
+        .stroke({ width: 1, color: UI.threat, alpha: 0.7 });
+      drawStripIcon(
+        g,
+        'eye',
+        wellX + well.padL,
+        STRIP.mid - STRIP.iconSize / 2,
+        STRIP.iconSize,
+        UI.threat
+      );
+      this.exposureLabel.position.set(
+        wellX + well.textX,
+        Math.round(STRIP.mid - this.exposureLabel.height / 2)
+      );
+      this.trackedWellX = wellX;
+      this.trackedWellW = wellW;
+      edge = wellX + wellW;
+    }
+
+    // The count's word goes with the cells' and the count stands on the
+    // field's middle, as the connection's state does before it.
+    const countWorded = counting && worded;
+    words.contacts.visible = countWorded;
+    this.statusLabel.position.set(
+      countRight - this.statusLabel.width,
+      countWorded ? STRIP.value : Math.round(STRIP.mid - this.statusLabel.height / 2)
+    );
+    let countLeft = this.statusLabel.x;
+    if (countWorded) {
+      words.contacts.position.set(countRight - words.contacts.width, STRIP.label);
+      countLeft = Math.min(countLeft, words.contacts.x);
+    }
+    const countRule = countLeft - STRIP.gap;
+    this.stripRule(g, countRule);
+
+    // The name and the clock's cell stands against the count's rule.
     const clockW = this.clockLabel.visible ? this.clockLabel.width : 0;
-    this.mapLabel.visible = this.mapNamed && room >= Math.max(this.mapLabel.width, clockW);
     if (this.clockLabel.visible || this.mapLabel.visible) {
       const longer = Math.max(clockW, this.mapLabel.visible ? this.mapLabel.width : 0);
       const cellX = countRule - STRIP.gap - STRIP.textX - longer;
       this.stripRule(g, cellX);
       if (this.clockLabel.visible) {
         drawStripIcon(g, 'clock', cellX + STRIP.iconX, STRIP.icon, STRIP.iconSize, CHROME.textDim);
-        this.clockLabel.position.set(cellX + STRIP.textX, STRIP.value);
+        // On the value line beside cells that keep their words, and on the
+        // field's middle with the values once they have given them up.
+        this.clockLabel.position.set(
+          cellX + STRIP.textX,
+          worded ? STRIP.value : Math.round(STRIP.mid - this.clockLabel.height / 2)
+        );
       }
       this.mapLabel.position.set(cellX + STRIP.textX, STRIP.label);
     }
