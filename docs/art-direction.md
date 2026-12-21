@@ -48,7 +48,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is in development: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)) |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
 
 ### What the world layer may do at High
@@ -474,6 +474,44 @@ fragment reads the few that can reach it.
 | Share scattered at the skin, on a face turned to the eye | `HULL_SOURCE.THROUGH` | 0.02 |
 | The same, on a face seen edge on | `HULL_SOURCE.EDGE` | 0.2 |
 | Cells of the list along one cell of terrain | `HULL_SOURCE.CELLS` | 4 |
+
+#### A hull's shadow on the ground
+
+*In development
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)), from the same
+frame. Every number here is TUNABLE.*
+
+A hull's height over its own shadow is its depth ("Depth is drawn, not implied", below).
+That shadow was a flat black disc, and over High's lit water it painted a hard grey ellipse
+across a vent's glow. At High an own hull and an own structure now shade the ground in
+their own shape.
+
+- **It stands straight under the hull** and leans from no light, so the depth still reads.
+- **Its shape is the model's plan**, seen from straight above, at the size and heading the
+  hull is drawn.
+- **It softens and pales with height**, and never goes: the highest hull is the one whose
+  depth most needs reading.
+- **It multiplies what the canvas shows**, so ground, pool and glow darken in their own
+  hue. It fades with distance as every mark does.
+- **It is a mark and not a cast shadow.** The Lid's glow still has no direction. The
+  shadow dims a glow standing in the water in front of the ground, which no hull overhead
+  would, because the depth it draws has to read there too.
+- **A contact keeps its disc**, and so does a shot. A shape under a contact would say what
+  it is (limit 2). Low keeps every disc.
+
+Two ways to draw it were built. **In the world pass**, taking light from the ground alone,
+is the truer one. The shadow then could not show over a vent: with the ground under a scout
+wholly black, the brightest of the glow moved 1 of 255, and the scout lost its depth.
+**On the canvas, over the lit world**, is taken.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| Share of the canvas's colour left, on the ground and high over it | `HULL_SHADOW.LEFT` | 0.45, 0.6 |
+| Height half way between the two, drawn metres | `HULL_SHADOW.HALF_M` | 120 |
+| How far the edge spreads each side of the outline, the same two ways, metres | `HULL_SHADOW.SOFT_M` | 2, 24 |
+| How much of the plan's half-width the edge may eat | `HULL_SHADOW.CORE` | 0.6 |
+| Half-width it is held to at the far dollies, pixels | `HULL_SHADOW.MIN_HALF_PX` | 3 |
+| Side of the field a plan is read into, pixels | `HULL_SHADOW.PLAN_PX` | 128 |
 
 #### A navy's surface
 
@@ -4135,7 +4173,9 @@ The projection change moved the old plan-view protections; it did not drop them:
   about the interface. Rings, hazard sites, residue stains and blocked ground lie on the
   terrain — they are statements about the water. The split is deliberate and load-bearing.
 - **Depth is drawn, not implied.** Own hulls render at true depth with a plumb line and
-  ground shadow; a hull's height above its own shadow *is* its depth. Verticality keeps
+  ground shadow; a hull's height above its own shadow *is* its depth. At High an own
+  hull's shadow has its shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)).
+  Verticality keeps
   its luminance-and-fog language ("Reading the Sea Floor" above); the tilt supports it
   rather than competing with it. One look is the exception, at the owner's call (#1772):
   the development-only free-water study hangs no hull, structure, shot or track on a

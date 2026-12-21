@@ -2644,6 +2644,80 @@ describe('renderer smoke test: the conn view', () => {
     }
   });
 
+  it('shades the ground under an own hull in its own shape at High, and no contact’s (#2216)', async () => {
+    // docs/art-direction.md, "A hull's shadow on the ground": High draws an
+    // own entity's shadow as one call of the canvas pass, a contact keeps its
+    // disc (limit 2), and Low keeps every disc it had.
+    type Handle = { own: boolean; cue: number; widthM: number };
+    type Inner = {
+      unitHandles: Map<number, Handle>;
+      structureHandles: Map<number, Handle>;
+      trackHandles: Map<number, Handle>;
+      cues: { shadowAt: (slot: number) => { radius: number } };
+    };
+    type Probes = {
+      __perspectiveProbe: () => { graphicsQuality: { groundShadowTiles: number } };
+      __perspectiveQuality?: (quality: 'low' | 'high') => string;
+    };
+    const world = await boot();
+    // Held still, or the track would age into a ghost and leave the view.
+    const clock = mock.method(performance, 'now', () => 100_000);
+    try {
+      world.chart.applySnapshot(cannedSnapshot(2000));
+      const probes = (globalThis as unknown as { window: Probes }).window;
+      const inner = world.conn as unknown as Inner;
+      const look = (quality: 'low' | 'high') => {
+        assert.equal(probes.__perspectiveQuality!(quality), quality);
+        // A track is stood on the frame that draws it, and again at a new
+        // quality, so the handles are read here.
+        world.frame(1);
+        const own = [...inner.unitHandles.values(), ...inner.structureHandles.values()];
+        const contacts = [...inner.trackHandles.values()];
+        // No sprite loads here, so each is given the width its outline would.
+        for (const handle of [...own, ...contacts]) handle.widthM = 60;
+        world.conn.applySnapshot(cannedSnapshot());
+        world.frame(3);
+        const discs = (handles: Handle[]) =>
+          handles.filter((handle) => inner.cues.shadowAt(handle.cue).radius > 0).length;
+        return {
+          held: own.length,
+          own: discs(own),
+          contacts: discs(contacts),
+          tiles: probes.__perspectiveProbe().graphicsQuality.groundShadowTiles,
+          calls: world.gl.frameDraws.map(
+            (pass) => [...pass].filter((o) => o.name === 'own_ground_shadows').length
+          ),
+        };
+      };
+      const low = look('low');
+      assert.ok(low.held > 0);
+      assert.equal(low.own, low.held, 'Low draws a disc under every own entity');
+      assert.ok(low.contacts > 0, 'and under a contact');
+      assert.ok(low.tiles === 0 && low.calls.every((n) => n === 0));
+
+      const high = look('high');
+      assert.equal(high.held, low.held);
+      assert.equal(high.own, 0, 'no disc under an own entity at High');
+      assert.equal(high.contacts, low.contacts, 'a contact keeps its disc');
+      assert.ok(high.tiles > 0, 'High lays ground tiles');
+      assert.equal(
+        high.calls.reduce((a, b) => a + b, 0),
+        1,
+        'in one call'
+      );
+      assert.equal(
+        world.gl.frameTargets[high.calls.indexOf(1)],
+        null,
+        'to the canvas, over the lit world'
+      );
+
+      assert.deepEqual(look('low'), low, 'and Low again is what it was');
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('keeps one ember cloud however often the dressing is rebuilt (#1906)', async () => {
     // docs/style-neon-noir.md "World light": an ember draws `vent-ember` at
     // 0.55 times its flicker. A cloud a rebuild leaves behind adds on top of
@@ -2709,6 +2783,8 @@ describe('renderer smoke test: the conn view', () => {
           searchlights: 0,
           castBytes: 0,
           beamMotes: 0,
+          groundShadowTiles: 0,
+          groundShadowBytes: 0,
           frameGpuBudgetMs: 8,
         },
         'Low holds nothing of High’s'

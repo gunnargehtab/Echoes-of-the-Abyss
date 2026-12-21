@@ -467,6 +467,28 @@ export const HIGH_GRAPHICS = {
    */
   HULL_SOURCE: { SHARE: 0.5, GLOW: 0.375, REACH: 2, WRAP: 0.8, THROUGH: 0.02, EDGE: 0.2, CELLS: 4 },
   /**
+   * TUNABLE until the owner accepts a frame (docs/art-direction.md, "A hull's
+   * shadow on the ground"; #2216). An own hull's and structure's shadow on
+   * the ground under it (groundShadows.ts). `LEFT` is the share of the
+   * canvas's colour left in the middle of it, on the ground and high over
+   * it: the disc it stands in for left 0.67 at every height.
+   * `HALF_M` is the height, in drawn metres, at which it is half way from the
+   * one to the other. `SOFT_M` is how far its edge spreads each side of the
+   * outline, the same two ways, in the hull's own metres. `CORE` is how much
+   * of the plan's half-width that edge may eat, so a slim hull keeps a
+   * shadow. `MIN_HALF_PX` is the half-width in pixels it is held to at the
+   * far dollies, and `PLAN_PX` the side of the field each model's plan is
+   * read into.
+   */
+  HULL_SHADOW: {
+    LEFT: [0.45, 0.6],
+    HALF_M: 120,
+    SOFT_M: [2, 14],
+    CORE: 0.6,
+    MIN_HALF_PX: 3,
+    PLAN_PX: 128,
+  },
+  /**
    * SPEC — docs/art-direction.md, "An own hull's searchlight" (#1836, accepted
    * on 19 November 2026). An own hull's searchlight (searchlights.ts).
    * `MAX` is how many beams a frame draws, nearest the camera's focus first.
