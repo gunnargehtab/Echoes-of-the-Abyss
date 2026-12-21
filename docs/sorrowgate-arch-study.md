@@ -671,9 +671,9 @@ West Approach's nearest to the arch
 the same day, at (703, 2288, 1,472 m), on a software rasteriser
 ([issue-1683](screenshots/issue-1683/README.md#the-ember-at-9s-chimney), "The ember at §9's
 chimney"): a mean of 91 to 102 with the stack's own lit mouth left out of the read, against
-74 to 84 at the first read the same way, and 103 to 108 as #1637 took it, against 79 to 86.
-Every reading §8 and this section hold under the ember's mean stays under each of those, so
-nothing went to the owner.
+74 to 84 at the first read the same way, the 74 a low bound, and 103 to 108 as #1637 took
+it, against 79 to 86. Every reading §8 and this section hold under the ember's mean stays
+under each of those, so nothing went to the owner.
 
 ### Permitted changes and their bounds
 

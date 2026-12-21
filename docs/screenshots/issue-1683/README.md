@@ -626,8 +626,8 @@ pools and the glass move it by under 0.1 point. The frame's brightest pixel is a
 green navigation mark in both halves, luma 211.5 and RGB (151, 239, 117).
 
 At lamps 0, 2 and 3 the stone under the dark glass reads 51 to 66, under the glass beside it
-(80 to 90), under the ember's mean (79 to 82 at the first chimney and 91 to 102 at §9's,
-below) and under the escorts' mark. #1637 read 36 to 48 there, before the refinement's
+(80 to 90), under the ember's mean (79 to 82 at the first chimney as #1637 took it, and
+a breath of 91 to 102 at §9's, below) and under the escorts' mark. #1637 read 36 to 48 there, before the refinement's
 ceiling and bounce.
 
 **Lamp 1 does not read that way, and it goes to the owner.** The pose of 3 December brings the
@@ -749,7 +749,8 @@ Sorrowgate, all in the West Approach:
 | (703, 2288, 1,472 m) | 1,854 m | §9's, below |
 
 Taken on 21 December on this change's tree, which draws nothing differently: the same
-windows and twelve buckets from T+00:30, two sessions a station, on SwiftShader.
+windows, a still frame at T+00:30 and then twelve buckets, two sessions a station, on
+SwiftShader.
 `EMBER_SITE=first` re-reads the first chimney as the control.
 
 ```sh
@@ -761,10 +762,12 @@ VIEW_W=1920 VIEW_H=1080 MODE=ember TAG=q-ember-nearest \
 ```
 
 Each take holds two means. "As #1637 took it" is the brightest warm pixel in the window,
-whatever it is. The stack lights a few pixels of its own at its mouth, which do not breathe:
-with every `Points` cloud off, one to six warm pixels in the window read 51 to 99, 98.9 at
-§9's chimney, and the ground round them under 40. "The breath" leaves those pixels and the
-two round each out of the read (`still` in each JSON lists them).
+whatever it is. The stack lights a few pixels of its own at its mouth, and that light does
+not breathe, though an ember can pass over it: with every `Points` cloud off, one to six
+warm pixels in the window read 51 to 99, 98.9 at §9's chimney, and the ground round them
+under 40. "The breath" leaves those pixels and the two round each out of the read (`still`
+in each JSON lists them). The lit spot shifts by up to 2 px between the still frame and the
+reads, which is what the two cover.
 
 | Take | Window | As #1637 took it: reads, mean | The breath: reads, mean |
 | --- | --- | --- | --- |
@@ -776,9 +779,12 @@ two round each out of the read (`still` in each JSON lists them).
 | The first chimney, 35° (`q-ember-first-35-2.json`) | 60 px | 55.3 to 111.7, 85.5 | 35.0 to 109.4, 74.3 |
 
 Which mean is §9's is a choice of method, taken here as the breath: §9 says "mean breath",
-and a pixel that holds one value is not breathing. The other column is kept beside it, since
+and the stack's own light holds one value. The other column is kept beside it, since
 it is how the three readings on record were taken. At §9's chimney the breath reads 91 to
-102, against 74 to 84 at the first. The first chimney's means as #1637 took them, 85.3 and
+102, against 74 to 84 at the first. The first chimney's 74.3 at 35° is a low bound: the
+patch left out also hides an ember crossing the mouth, where the warm read runs 55.3 to
+111.7, and two of its reads, 35.0 and 37.0, are ground. Every breath read at §9's chimney
+is 17 px or more from a still pixel. The first chimney's means as #1637 took them, 85.3 and
 85.5, sit 4 to 6 over the 79.4 and 81.9 recorded on this day; a control pair taken before the
 still frame was added, and not kept, read 86.4 and 80.7.
 
