@@ -11087,6 +11087,7 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         assert.equal(controls.length, 8);
         for (const control of controls) {
           assert.ok(Math.min(control.w, control.h) >= 44, `${control.label} keeps §11's 44`);
+          assert.ok(control.hover, `${control.label} says what a press does`);
           assert.ok(control.x >= slot.x + 11 - 1e-6, `${control.label} inside the left margin`);
           assert.ok(
             control.x + control.w <= slot.x + slot.w - 11 + 1e-6,
@@ -11185,6 +11186,64 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       assert.ok(words(quiet).includes('S'), 'every one of the rest runs silent');
     } finally {
       quiet.teardown();
+    }
+  });
+
+  it('fills a chip’s bar to the hull’s share, in threat ink under half of it', async () => {
+    // The rounded boxes filled on the HUD, by where they stand and their ink.
+    const fills = (world: Booted) =>
+      (
+        world.chart as unknown as { hudGraphics: Graphics }
+      ).hudGraphics.context.instructions.flatMap((instruction) => {
+        if (instruction.action !== 'fill') return [];
+        const { style, path } = instruction.data as {
+          style: { color: number; alpha: number };
+          path?: GraphicsPath;
+        };
+        return (path?.instructions ?? [])
+          .filter((step) => (step.action as string) === 'roundRect')
+          .map((step) => {
+            const [x, y, w, h] = step.data as number[];
+            return { x: x!, y: y!, w: w!, h: h!, color: style.color, alpha: style.alpha };
+          });
+      });
+    const patch = (unit: OwnUnit): OwnUnit =>
+      unit.id === 11
+        ? { ...unit, hp: unit.maxHp * 0.49 }
+        : unit.id === 12
+          ? { ...unit, hp: unit.maxHp * 0.5 }
+          : unit;
+    const world = await fleet([11, 12], patch);
+    try {
+      const short = (id: number) =>
+        UNIT_SHORT[cannedSnapshot().units.find((u) => u.id === id)!.kind];
+      for (const [id, share, ink] of [
+        [11, 0.49, UI.threat],
+        [12, 0.5, UI.friendly],
+      ] as const) {
+        const chip = button(world, short(id));
+        const bars = fills(world).filter(
+          (box) => box.h === 6 && box.x > chip.x && box.x + box.w < chip.x + chip.w
+        );
+        const [well, fill] = bars;
+        assert.equal(bars.length, 2, 'a well and the share in it');
+        assert.equal(fill!.color, ink, `hull ${id} at ${share}`);
+        assert.ok(Math.abs(fill!.w / well!.w - share) < 1e-6);
+      }
+    } finally {
+      world.teardown();
+    }
+    // A chip that is no control is drawn as an empty key is, not as a live one.
+    const three = await fleet([11, 12, 14]);
+    try {
+      const face = (x: number, y: number) =>
+        fills(three).find((box) => Math.abs(box.x - x) < 0.5 && box.y === y && box.h === 44)!.alpha;
+      const lead = button(three, UNIT_SHORT[UnitKind.Corvette]);
+      const empty = button(three, '3');
+      assert.equal(face(lead.x + lead.w + 6, lead.y), face(empty.x, empty.y));
+      assert.notEqual(face(lead.x, lead.y), face(empty.x, empty.y));
+    } finally {
+      three.teardown();
     }
   });
 

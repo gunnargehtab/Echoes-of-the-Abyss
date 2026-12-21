@@ -4513,7 +4513,10 @@ export class EchoRenderer {
     return true;
   }
 
-  /** The command-card button under a client point, or null. One hit test for press and hover. */
+  /**
+   * The command card's or the fleet card's control under a client point, or
+   * null. One hit test for press and hover.
+   */
   private barButtonAt(clientX: number, clientY: number): BarButton | null {
     const rect = this.app.canvas.getBoundingClientRect();
     const x = (clientX - rect.left) / this.uiScale;
@@ -5267,7 +5270,7 @@ export class EchoRenderer {
         }
       }
       if (title === 'PRODUCTION') this.paintProduction(g, slot, blocks.y, blocks.h);
-      if (title === 'FLEET') this.paintFleet(g, slot, blocks.y, blocks.h);
+      if (title === 'FLEET') this.paintFleet(g, slot, blocks.y);
     }
     if (blocks.production === undefined) {
       for (const text of this.productionTexts) text.visible = false;
@@ -5372,7 +5375,7 @@ export class EchoRenderer {
    * withhold, handed over in a friendlier font — so the card never reads
    * `this.tracked` and never will.
    */
-  private paintFleet(g: Graphics, slot: { x: number; w: number }, y: number, _h: number): void {
+  private paintFleet(g: Graphics, slot: { x: number; w: number }, y: number): void {
     const left = slot.x + FLEET.margin;
     const inner = slot.w - FLEET.margin * 2;
     const p = y + this.kit.titleAt.y;
@@ -5435,8 +5438,8 @@ export class EchoRenderer {
     // The hulls in hand: the lead, then the next, or the rest counted.
     const rowHulls = p + FLEET.rows.hulls;
     const cw = (inner - FLEET.chip.gap) / 2;
-    const hullChip = (cx: number, hulls: readonly OwnUnit[], words: string): void => {
-      this.kit.chip(g, { x: cx, y: rowHulls, w: cw, h: H }, true, null);
+    const hullChip = (cx: number, hulls: readonly OwnUnit[], words: string, live = true): void => {
+      this.kit.chip(g, { x: cx, y: rowHulls, w: cw, h: H }, live, null);
       const c = FLEET.chip;
       drawStripIcon(g, 'hull', cx + c.icon.x, rowHulls + c.icon.top, c.icon.size, CHROME.textDim);
       word(words, cx + c.word.x, rowHulls + c.word.mid, {
@@ -5492,7 +5495,8 @@ export class EchoRenderer {
       } else if (held.length === 2) {
         hullChip(second, [held[1]!], UNIT_SHORT[held[1]!.kind]);
       } else {
-        hullChip(second, held.slice(1), `+${held.length - 1}`);
+        // No control, so it is drawn as the wells are and not as a key.
+        hullChip(second, held.slice(1), `+${held.length - 1}`, false);
       }
     }
 
@@ -5592,6 +5596,11 @@ export class EchoRenderer {
     }
     groupSizes.forEach((members, i) => {
       const key = i + 1;
+      // The hint line says how to fill an empty key at rest and on a press.
+      const says =
+        members > 0
+          ? `Group ${key}: press to select its ${members}, press again to go to them`
+          : `Group ${key} is empty: Ctrl and ${key} put the selection in it`;
       buttons.push({
         x: left + i * (kw + FLEET.key.gap),
         y: rowGroups,
@@ -5600,14 +5609,8 @@ export class EchoRenderer {
         label: String(key),
         enabled: members > 0,
         active: false,
-        hover:
-          members > 0
-            ? `Group ${key}: press to select its ${members}, press again to go to them`
-            : undefined,
-        refusal:
-          members > 0
-            ? undefined
-            : `Group ${key} is empty: Ctrl and ${key} put the selection in it`,
+        hover: says,
+        refusal: members > 0 ? undefined : says,
         action: () => this.controlGroup(key, false),
       });
     });
@@ -5618,7 +5621,7 @@ export class EchoRenderer {
         enabled: true,
         active: true,
         armed: true,
-        hover: `Press to select the next waiting Harvester and go to it`,
+        hover: 'Press to select the next waiting Harvester and go to it',
         action: () => this.takeNextIdle(),
       });
     }
@@ -7077,6 +7080,7 @@ export class EchoRenderer {
     this.lastTrackHitAt = null;
     this.selected.clear();
     this.controlGroups.clear();
+    this.lastIdleTaken = -1;
     this.marks = [];
     this.loggedMarks.clear();
     this.hazards = [];
