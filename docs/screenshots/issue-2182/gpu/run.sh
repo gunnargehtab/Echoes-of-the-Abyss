@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# The selection card's frames on a real GPU, owed on #1637 by #2182: card.mjs for each
+# One HUD card's frames on a real GPU, owed on #1637 by #2182: its steps module for each
 # navy at Low and at High, headed in Edge, on fresh servers, one drive at a time. Run it
 # from the tree to be judged, with both ports free (Windows, Git Bash):
 #   bash docs/screenshots/issue-2182/gpu/run.sh
-# ONLY="high-1" takes one drive: a quality, then a navy's `Faction` value.
+# ONLY="high-1" takes one drive: a quality, then a navy's `Faction` value. CARD names the
+# steps module, the selection card's by default. The fleet card's two:
+#   CARD=fleet.mjs OUT=.dev-loop/2182/fleet bash docs/screenshots/issue-2182/gpu/run.sh
+#   CARD=fleet-lit.mjs ONLY="low-0 high-0" OUT=.dev-loop/2182/lit bash .../gpu/run.sh
 cd "$(git rev-parse --show-toplevel)" || exit 1
+export CARD=${CARD:-card.mjs}
 OUT=${OUT:-.dev-loop/2182/run}
 ONLY=${ONLY:-low-0 low-1 low-2 low-3 high-0 high-1 high-2 high-3}
 LOG=$OUT/run.log

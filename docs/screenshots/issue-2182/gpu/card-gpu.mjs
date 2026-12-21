@@ -1,7 +1,9 @@
-// `../card.mjs` on a real GPU: it names the rasteriser, refuses a software one, and
-// keeps the reading beside the crops, so a frame says what drew it and at which quality.
+// A card's steps module, `CARD` (`card.mjs` by default), on a real GPU: it names the
+// rasteriser, refuses a software one, and keeps the reading beside the crops, so a frame
+// says what drew it and at which quality.
 import { writeFileSync } from 'node:fs';
-import card from '../card.mjs';
+
+const { default: card } = await import(`../${process.env.CARD ?? 'card.mjs'}`);
 
 export default async (ctx) => {
   const { page } = ctx;

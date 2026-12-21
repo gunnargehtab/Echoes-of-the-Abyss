@@ -5,8 +5,9 @@ liquid-glass HUD in a live match, at 1,920 × 1,080 (one crop at 1,440 × 900) o
 software rasteriser. These frames guide the build and are not offered for acceptance, which
 waits for the GPU run owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). Of that run,
-[the selection card's frames](#the-selection-card-on-the-gtx-1070) are taken. The target is
-the round-five frames in [hud-liquid-glass](../../concept-art/hud-liquid-glass/README.md).
+[the selection card's frames](#the-selection-card-on-the-gtx-1070) and
+[the fleet card's](#the-fleet-card-on-the-gtx-1070) are taken. The target is the round-five
+frames in [hud-liquid-glass](../../concept-art/hud-liquid-glass/README.md).
 
 ```bash
 VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs --faction <0-3> \
@@ -94,6 +95,31 @@ bash docs/screenshots/issue-2182/gpu/run.sh
   state are the first hull's, so they read `—` and `SYSTEMS LIVE` though one of the three
   runs silent.
 - **Not staged:** damage, DUCT, ORDERED and QUEUE, which `rendererSmoke.test.ts` holds.
+
+## The fleet card, on the GTX 1070
+
+Taken 22 December 2026 on `5d74f5bf`, at 1,440 × 900 in Edge, at Low and at High:
+`fleet.mjs` for each navy and `fleet-lit.mjs` once, ten drives, each exiting 0 with no
+console error.
+
+```bash
+CARD=fleet.mjs OUT=.dev-loop/2182/fleet bash docs/screenshots/issue-2182/gpu/run.sh
+CARD=fleet-lit.mjs ONLY="low-0 high-0" OUT=.dev-loop/2182/lit \
+  bash docs/screenshots/issue-2182/gpu/run.sh
+```
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/fleet-card-gpu.jpg`](gpu/fleet-card-gpu.jpg) | The card at full size, Consortium, Commune, Directorate and Knights. The first two rows are `fleet-lit.mjs`'s staged state at Low and at High, one match worn in each navy's dress; the rest are live: three hulls running silent at Low and at High, then at High group 1 with nothing in hand, and its key pressed |
+
+- **The card reads as the software crops do.** The census, chips, keys and rows stand in the
+  same places, and the hull under half reads in threat red in all four navies.
+- **The idle row's words are lit.** `IDLE — 1 WAITING` glows softly in the asks ink at both
+  qualities, and the row stays the one pink thing on the card.
+- **High shows in the glass,** at the rim and faintly through the field, as on the selection
+  card.
+- **The key works in a live match.** A press on `1` takes the three hulls in hand again, and
+  the selection card's title reads `GROUP 1`.
 
 ## Related
 
