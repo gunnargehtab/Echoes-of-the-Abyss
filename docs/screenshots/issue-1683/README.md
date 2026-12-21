@@ -696,7 +696,7 @@ chimney, not §9's nearest to the arch, which the probe does not name.
 | #1637's: C's pitch of that day, 35° (`q-ember-35.png`) | 60 px | 63.8 to 111.7 | 81.9 |
 | C's pitch since 3 December, 15° (`q-ember.png`) | 120 px | 64.7 to 109.7 | 79.4 |
 
-#1637 read 83.2 at the first station. At 15° the embers climb the frame from the mouth, the
+At the first station #1637 read 83.2. At 15° the embers climb the frame from the mouth, the
 first about 50 px over it, so that pose is read in a wider window. At H the brightest arch
 pixel outside a pool is 61.10, under both.
 
