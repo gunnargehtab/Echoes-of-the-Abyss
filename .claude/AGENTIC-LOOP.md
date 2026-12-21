@@ -255,16 +255,18 @@ it is allowed to select.
   reason the paragraph below gives. **It is five rounds since 21 November** (#1782):
   the owner made the free-water pass's five-round exception the cap for every change.
 
-  **It runs `claude-opus-5-5` at high effort since 22 October**, set by the
-  repository owner; it ran at medium from 22 September, and on `claude-opus-5`
-  before that. The two live in different places. The model is the trigger's, the
-  one field its form carries. The effort is `.claude/settings.json`'s
-  `modelSettings`, because a trigger has no effort field and a firing reads the
-  settings from its clone of `main`. An environment variable could carry it too,
-  but nobody can diff one, so the file is the only place it is set. That file is
-  every session's, so an interactive `claude-opus-5-5` session here also starts
-  at high, and `/effort` still moves it for that session. Both are a person's
-  settings, like the round cap.
+  **It runs `claude-opus-5-6` at high effort since 21 December**, set by the
+  repository owner; it ran `claude-opus-5-5` at high from 22 October and at medium
+  from 22 September, and `claude-opus-5` before that. The roadmap sync below and the
+  daily roadmap republish moved to the same pair that day, from `claude-sonnet-5-5`.
+  The two live in different places. The model is the trigger's, the one field its form
+  carries. The effort is `.claude/settings.json`'s `modelSettings`, because a trigger
+  has no effort field and a firing reads the settings from its clone of `main`. An
+  environment variable could carry it too, but nobody can diff one, so the file is the
+  only place it is set. It is keyed by model, so a trigger moved to a model without an
+  entry there drops to that model's default. That file is every session's, so an
+  interactive session here on a model it lists also starts at high, and `/effort`
+  still moves it for that session. Both are a person's settings, like the round cap.
 
   Its prompt is 54 words since 26 September (`wc -w` on the trigger's prompt): it
   names the interval, invokes `/work-issue`, says the file wins any
