@@ -470,7 +470,7 @@ export const HIGH_GRAPHICS = {
    * a sight line takes through the cone. `SHADOW`: `STEPS` and `VOLUME_STEPS`
    * are the reads of the ground's heights between a point and the lamp, on a
    * surface and in the water, a surface's started at its pixel's own place in
-   * the first step (searchlights.ts `searchFirst`, #1888, in development);
+   * the first step (searchlights.ts `searchFirst`, #1888, accepted on 17 December 2026);
    * `LIFT_M` carries the line that far over the
    * ground, so level ground never shadows itself; and `SOFT_M` is the
    * half-width of a shadow's soft edge, in metres of clearance. As accepted
@@ -511,10 +511,15 @@ export const HIGH_GRAPHICS = {
    */
   CAST: { SIZE: 512, SHARE: 0.25, BIAS_M: 0.75, SOFT_TEXELS: 1.5, NEAR_M: 0.5, MARGIN_DEG: 1 },
   /**
-   * TUNABLE: how many beams an own hull throws, and where each lamp looks
-   * (docs/art-direction.md, "A beam from each lamp"; #1845), until a frame of
-   * it is accepted. The first beam is the bow lamp's, which is `SEARCHLIGHT`
-   * above and SPEC, and nothing here moves it but `WORK`, a Harvester's.
+   * SPEC: how many beams an own hull throws, and where each lamp looks
+   * (docs/art-direction.md, "A beam from each lamp"; #1845), accepted at one
+   * beam a hull by the owner on 20 December 2026 on the named GPU's frames,
+   * with the rest of the searchlight look (#2177, #2186, #2185, #2197), so the
+   * doc's table moves first and highSpec.test.ts holds the two together.
+   * `MAST` and `FLOOD.SHARE` stay TUNABLE: no hull throws those lamps, so no
+   * frame has shown them. `FLOOD`'s throw and pitch are a yard's too (#1929).
+   * The first beam is the bow lamp's, which is `SEARCHLIGHT`
+   * above, and nothing here moves it but `WORK`, a Harvester's.
    * `BANDS` is how many a class
    * throws by its idle SIG, each pair a glow band's top SIG and its count,
    * and `CRAFT` is a carrier's craft's, whatever its SIG:
@@ -569,7 +574,8 @@ export const HIGH_GRAPHICS = {
   /** SPEC: a structure fixture's share of a bow beam at the same live SIG
    * (docs/art-direction.md, "A structure lights its approach"; #1929),
    * accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176).
-   * Its throw and pitch are `LAMPS.FLOOD`'s, TUNABLE with #1845 (#2177). */
+   * Its throw and pitch are `LAMPS.FLOOD`'s, SPEC with the searchlight look
+   * since 20 December 2026. */
   STRUCTURE_BEAM_SHARE: 0.25,
   /**
    * SPEC: life in the world's light (docs/art-direction.md, "Life in the

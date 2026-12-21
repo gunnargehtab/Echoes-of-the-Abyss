@@ -803,8 +803,8 @@ describe('how many beams a class throws, and where each lamp looks (#1845, #2186
   });
 
   it('prints every number of the lamps in the section that owns them', () => {
-    // TUNABLE and in development, so no SPEC test holds it (highSpec.test.ts);
-    // a doc table that drifts from its constant is still a false sentence.
+    // SPEC since 20 December 2026, and highSpec.test.ts holds the table to the
+    // whole block too; this reads it beside the count it prints.
     const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
     const from = doc.indexOf('#### A beam from each lamp');
     assert.ok(from >= 0, 'docs/art-direction.md lost "A beam from each lamp"');

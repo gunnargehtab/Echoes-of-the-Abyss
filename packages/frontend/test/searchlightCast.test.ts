@@ -339,8 +339,8 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
   });
 
   it('prints every number of the shadow in the section that owns them', () => {
-    // TUNABLE and in development, so no SPEC test holds it (highSpec.test.ts);
-    // a doc table that drifts from its constant is still a false sentence.
+    // SPEC since 13 December 2026, and highSpec.test.ts holds the table to the
+    // whole block too; this reads it beside the shadow's own tests.
     const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
     const from = doc.indexOf("#### A hull's shadow on a hull");
     assert.ok(from >= 0, 'docs/art-direction.md lost "A hull\'s shadow on a hull"');

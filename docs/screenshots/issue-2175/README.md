@@ -71,6 +71,61 @@ smoke, the motes, the life and the lanterns' wave all hold
 of 16 December, at `394aa4ed` ([issue-1637/gpu](../issue-1637/gpu/README.md)), so that table stands for
 the promotion.
 
+## The searchlight look's promotion run
+
+The owner accepted the eighth step's answer on 20 December 2026, on Look Calls: every
+hull's beam from a lamp its model draws (#2177), one a hull (#2186), a hull in its own
+beam (#2185) and a Harvester's work light (#2197). Its numbers became SPEC with the same
+checks, run once on the GTX 1070 in headed Edge at 1920 × 1080, on `main` at `23afb020`,
+between 23:55 on 20 December and 00:09 on 21 December. Thirteen drives exited 0 on their
+first try, each on fresh servers, with no console error
+([searchlights/run.sh](searchlights/run.sh)).
+
+**The palettes.** Each beam, its pool, its snow and its lamp took the navy's glow in the
+palette's token: the Commune's pale blue under the red-green palettes and green under
+tritanopia, and the Consortium's amber, white under tritanopia. The Cruiser's ring crosses its own
+pool in each: the frames gate 7's glance owed in the three since 19 November, for the owner
+([art-direction.md](../../art-direction.md#an-own-hulls-searchlight)). The standard frames
+are the steps' own.
+
+| Frame | Deuteranopia | Protanopia | Tritanopia | Standard |
+| --- | --- | --- | --- | --- |
+| A staged Cruiser's beam from its bow lamp, its deck in the beam | [deut](searchlights/bow-deuteranopia.jpg) | [prot](searchlights/bow-protanopia.jpg) | [trit](searchlights/bow-tritanopia.jpg) | [issue-2185](../issue-2185/gpu/commune-cruiser.png) |
+| The Consortium's Harvester at work under its lamp | [deut](searchlights/work-near-deuteranopia.jpg) | [prot](searchlights/work-near-protanopia.jpg) | [trit](searchlights/work-near-tritanopia.jpg) | [issue-2197](../issue-2197/README.md#as-built) |
+| The study's fleet at rest, at Close | [deut](searchlights/rest-close-deuteranopia.jpg) | [prot](searchlights/rest-close-protanopia.jpg) | [trit](searchlights/rest-close-tritanopia.jpg) | [held-close-a](searchlights/held-close-a.png), the same pose and tree |
+
+**Reduced motion.** [held.mjs](../issue-2154/held.mjs) took Close and Home twice on one
+page, 20 s apart, with the snow on. From the repository's root, `node tools/render-stack/framediff.mjs
+docs/screenshots/issue-2175/searchlights/held-close-a.png
+docs/screenshots/issue-2175/searchlights/held-close-b.png --over=8`, and the same for each
+pair:
+
+| Pair | Close, mean of 255 | Close, moved | Home, mean | Home, moved |
+| --- | --- | --- | --- | --- |
+| Reduced motion, `held-*` | 0.00 | 0.00 % | 0.00 | 0.00 % |
+| Motion on, `moving-*` | 3.73 | 7.42 % | 2.65 | 5.77 % |
+
+So the work light's snow and the beams hold under reduced motion, with the rest.
+
+**The station table.** The client's beams changed after 16 December's table, so gate 6's
+five High cameras were taken again, twice, over [#1928's staged
+fleet](../issue-1928/staging.patch) through its
+[frames.mjs](../issue-1928/frames.mjs), unpaced and queued: three beams, the Cruiser's,
+the Corvette's and the Harvester's, with the Light Scout too quiet to throw one.
+
+| Camera | Queued ms, r1 / r2 | Worst queued frame, r1 / r2 | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 3.49 / 3.47 | 4.36 / 4.41 | 86 | 884,947 |
+| Close | 3.59 / 3.60 | 4.55 / 4.70 | 86 | 884,943 |
+| Low | 2.75 / 2.77 | 3.70 / 3.75 | 61 | 863,412 |
+| Survey | 2.93 / 2.98 | 3.85 / 3.74 | 90 | 897,551 |
+| Shadow | 3.84 / 3.85 | 4.95 / 4.77 | 80 | 882,103 |
+
+Every camera is inside gate 6's 8 ms ([r1](searchlights/stations-r1.json),
+[r2](searchlights/stations-r2.json)). On 16 December, with a class throwing up to four
+beams, the same cameras read 2.97 to 4.55 ms with six
+([issue-1637/gpu](../issue-1637/gpu/README.md#the-runs-of-16-december)).
+
 ## Reproduce
 
 [run.sh](run.sh) takes the whole set in one pass, about 37 minutes. It starts and stops
@@ -86,6 +141,13 @@ to `OUT`:
 
 ```bash
 bash docs/screenshots/issue-2175/promotion/run.sh
+```
+
+The searchlight look's run took 14 minutes, a fresh server a drive, writing to
+`.dev-loop/2175s` or to `OUT`. Name drives to take only those, as its header lists them:
+
+```bash
+bash docs/screenshots/issue-2175/searchlights/run.sh
 ```
 
 ## Related
