@@ -1294,7 +1294,7 @@ const SIG_BAND_SLOTS = [...SELF_BANDS, selfMixFor(0, true)].map(mixWord);
  *
  * In HUD units from the screen's top-left; the pane is `STRIP_PANE`, 60 tall
  * from 6. `label` and `value` are the tops of a cell's two lines, `icon` the
- * top of its 16-unit mark, which a cell sets `iconX` after its rule and its
+ * top of its 17-unit mark, which a cell sets `iconX` after its rule and its
  * lines `textX` after it, as the frames do. A cell is as wide as its longer
  * line, never the frames' 124: they were drawn at 1,920 px, and a fixed cell
  * runs a 1,440 px window off its edge at 100%.
@@ -1328,6 +1328,16 @@ const STRIP = {
   seg: { step: 10, w: 8, h: 8 },
   /** The lit well `TRACKED` stands in. */
   well: { top: 16, h: 40, padL: 14, textX: 40, padR: 16 },
+  /**
+   * The two lit things, by the glow recipe: the peak 14 soft at 35% and the
+   * alert's words 10 soft in full ink, as the frames light them, and the
+   * alert's well the recipe's second stroke, since a drawn shape has no blur.
+   */
+  glow: {
+    peak: { blur: 14, alpha: 0.35 },
+    alert: { blur: 10, alpha: 1 },
+    well: { width: 3, alpha: 0.18 },
+  },
   /** The count's right edge, in from the pane's. */
   countRight: 22,
 } as const;
@@ -2314,6 +2324,8 @@ export class EchoRenderer {
    * cannot say which of the two it was built in.
    */
   private readonly bodyFaced: Text[] = [];
+  /** The glow each lit text wears now, as its colour; -1 for none. */
+  private readonly textGlow = new Map<Text, number>();
   private readonly stripNums: number[] = [];
   private readonly stripStrs: string[] = [];
   private stripN = 0;
@@ -9321,12 +9333,16 @@ export class EchoRenderer {
     if (!this.heard) {
       this.sigLabel.text = '---';
       this.sigLabel.style.fill = CHROME.textDim;
+      this.glowText(this.sigLabel, null, STRIP.glow.peak);
       return;
     }
     const peak = this.peakSig;
     const figure = Math.round(Math.max(0, peak)).toString().padStart(3, '0');
     this.sigLabel.text = figure;
     this.sigLabel.style.fill = sigColor(peak);
+    // Lit on the glass alone: the plate VI card keeps its unlit strip.
+    const lit = DRESS.glass !== null;
+    this.glowText(this.sigLabel, lit ? sigColor(peak) : null, STRIP.glow.peak);
     // §3's readout whole, as the control speaks it: `SIG`, the value, `/ 100`.
     this.spoken.sig = `${this.sigWord.text} ${figure} ${this.sigOf.text}`;
 
@@ -9449,14 +9465,6 @@ export class EchoRenderer {
         i === 0 ? at : i === SIG_NUMERALS.length - 1 ? at - numeral.width : at - numeral.width / 2;
       numeral.position.set(Math.round(left), STRIP.numerals);
     }
-    // The Consortium's line at 60, dashed in the rim's colour and unlit.
-    if (this.klaxonLegend.visible) {
-      const kx = Math.round(tubeX + (w * FACTION_COMBAT.KLAXON.SIG_THRESHOLD) / 100);
-      for (let dy = y - 6; dy < y + h + 3; dy += 4) {
-        g.rect(kx, dy, 1, 2).fill({ color: CHROME.frame, alpha: 0.6 });
-      }
-    }
-
     const lineX = tubeX + w + SIG_ROW_GAP;
     this.loudLabel.position.set(lineX, STRIP.label);
     this.bandLabel.position.set(
@@ -9536,6 +9544,32 @@ export class EchoRenderer {
       width: flashing ? 2 : 1,
       color: flashing || (this.reducedMotion && red) ? UI.threat : CHROME.frame,
     });
+
+    // The Consortium's line at 60, dashed in the rim's colour and unlit, over
+    // the tube as the frames draw it: under the fill it went out inside the
+    // tube once the peak passed 60.
+    if (this.klaxonLegend.visible) {
+      const kx = Math.round(tubeX + (w * FACTION_COMBAT.KLAXON.SIG_THRESHOLD) / 100);
+      for (let dy = y - 6; dy < y + h + 3; dy += 4) {
+        g.rect(kx, dy, 1, 2).fill({ color: CHROME.frame, alpha: 0.6 });
+      }
+    }
+  }
+
+  /**
+   * Lights `text` with a glow in `color`, or puts it out with `null`
+   * (docs/ui-ux.md §12.5, "What stands on the glass"). A shadow at no offset,
+   * which Pixi adds to no width, so nothing laid out after the text moves; the
+   * padding gives the blur room in the text's texture. Set on a change alone:
+   * a new shadow re-renders the text, and the strip asks every frame.
+   */
+  private glowText(text: Text, color: number | null, soft: { blur: number; alpha: number }): void {
+    const key = color ?? -1;
+    if ((this.textGlow.get(text) ?? -1) === key) return;
+    this.textGlow.set(text, key);
+    text.style.dropShadow =
+      color === null ? false : { color, alpha: soft.alpha, blur: soft.blur, distance: 0, angle: 0 };
+    text.style.padding = color === null ? 0 : soft.blur;
   }
 
   /**
@@ -10136,6 +10170,8 @@ export class EchoRenderer {
     // `buildHudText` would keep the palette the player just left.
     this.exposureLabel.style.fill = UI.threat;
     if (tracked) this.exposureLabel.text = `TRACKED \u00d7${this.exposure.trackedCount}`;
+    const lit = tracked && DRESS.glass !== null;
+    this.glowText(this.exposureLabel, lit ? UI.threat : null, STRIP.glow.alert);
     const well = STRIP.well;
     const wellW = tracked ? well.textX + this.exposureLabel.width + well.padR : 0;
 
@@ -10294,6 +10330,14 @@ export class EchoRenderer {
     }
     if (tracked) {
       const wellX = edge + STRIP.gap;
+      if (DRESS.glass !== null) {
+        // The recipe's second stroke, drawn first so the rim sits on its glow.
+        g.roundRect(wellX, well.top, wellW, well.h, well.h / 2).stroke({
+          width: STRIP.glow.well.width,
+          color: UI.threat,
+          alpha: STRIP.glow.well.alpha,
+        });
+      }
       g.roundRect(wellX, well.top, wellW, well.h, well.h / 2)
         .fill({ color: UI.threat, alpha: 0.12 })
         .stroke({ width: 1, color: UI.threat, alpha: 0.7 });

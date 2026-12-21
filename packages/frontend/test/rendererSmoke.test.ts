@@ -157,6 +157,7 @@ import {
   FAUNA_COLOR,
   PALETTES,
   setActivePalette,
+  sigColor,
   TIER_STYLE,
   UI,
 } from '../src/game/palette.ts';
@@ -9745,6 +9746,85 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
           `the legend, heard as ${faction}`
         );
       }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lights the peak and the alert on the glass, and nothing before the first snapshot', async () => {
+    // docs/ui-ux.md §12.5, "What stands on the glass": the peak glows in its
+    // band's ink, 14 soft at 35%, the alert's words in threat, 10 soft, and the
+    // well takes the recipe's second stroke, 3 wide at 18%. A shadow at no
+    // offset, so the strip's widths are the unlit ones.
+    type Strip = { sigLabel: Text; exposureLabel: Text };
+    const world = await boot();
+    const strip = world.chart as unknown as Strip;
+    const stage = world.app.stage as unknown as Container;
+    const glow = (text: Text) => {
+      const shadow = text.style.dropShadow;
+      return shadow ? { ...shadow, padding: text.style.padding } : null;
+    };
+    const halos = (): number => {
+      let found = 0;
+      const walk = (node: Container): void => {
+        for (const child of node.children) {
+          if (!child.visible) continue;
+          if (child instanceof Graphics) {
+            for (const instruction of child.context.instructions) {
+              if (instruction.action !== 'stroke') continue;
+              const style = (
+                instruction.data as { style: { width: number; color: number; alpha: number } }
+              ).style;
+              if (
+                style.width === 3 &&
+                style.color === UI.threat &&
+                Math.abs(style.alpha - 0.18) < 1e-9
+              )
+                found++;
+            }
+          }
+          walk(child as Container);
+        }
+      };
+      walk(stage);
+      return found;
+    };
+    try {
+      world.chart.resetForNewMatch();
+      world.chart.setIdentity(0, Faction.Directorate);
+      world.frame(2);
+      assert.equal(glow(strip.sigLabel), null, 'no peak, no glow');
+      assert.equal(glow(strip.exposureLabel), null, 'no alert, no glow');
+      assert.equal(halos(), 0, 'no well, no halo');
+
+      world.chart.applySnapshot({ ...cannedSnapshot(301), peakSig: 42 });
+      world.frame(2);
+      const peak = glow(strip.sigLabel);
+      assert.ok(peak, 'the peak glows');
+      assert.deepEqual(
+        [peak.color, peak.alpha, peak.blur, peak.distance, peak.padding],
+        [sigColor(42), 0.35, 14, 0, 14],
+        'the peak: its band, 14 soft at 35%, no offset'
+      );
+      const alert = glow(strip.exposureLabel);
+      assert.ok(strip.exposureLabel.visible && alert, 'the premise: tracked, and lit');
+      assert.deepEqual(
+        [alert.color, alert.alpha, alert.blur, alert.distance],
+        [UI.threat, 1, 10, 0],
+        "the alert's words: threat, 10 soft"
+      );
+      assert.equal(halos(), 1, "the well's one halo");
+
+      // The peak changes band and the glow follows it; the alert goes out.
+      world.chart.applySnapshot({
+        ...cannedSnapshot(302),
+        peakSig: 72,
+        exposure: { tier: ResolutionTier.Silent, trackedCount: 0 },
+      });
+      world.frame(2);
+      assert.equal(glow(strip.sigLabel)?.color, sigColor(72), 'the peak in its new band');
+      assert.equal(glow(strip.exposureLabel), null, 'untracked, the words go out');
+      assert.equal(halos(), 0, 'and the well with them');
     } finally {
       world.teardown();
     }
