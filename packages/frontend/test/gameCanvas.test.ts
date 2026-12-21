@@ -1543,24 +1543,24 @@ describe('the shell: what a panel’s own type does under §11’s UI scale', ()
 });
 
 describe('the shell: the scale the HUD draws at (#1634)', () => {
-  // docs/ui-ux.md §11. The strip and the console take 330 HUD units of height,
+  // docs/ui-ux.md §11. The strip and the console take 344 HUD units of height,
   // and the scale is held so they never take more than half the window.
   it('draws the setting where the window carries it', () => {
-    assert.equal(heldUiScale(2, 1320), 2, '200% from a 1,320 px window');
+    assert.equal(heldUiScale(2, 1376), 2, '200% from a 1,376 px window');
     assert.equal(heldUiScale(1.25, 900), 1.25);
     assert.equal(heldUiScale(1, 768), 1);
   });
 
   it('holds it where the chrome would take more than half the height', () => {
     for (const [height, held] of [
-      [1080, 1.64],
-      [900, 1.36],
-      [768, 1.16],
-      [720, 1.09],
+      [1080, 1.57],
+      [900, 1.31],
+      [768, 1.12],
+      [720, 1.05],
     ] as const) {
       const scale = heldUiScale(2, height);
       assert.equal(scale.toFixed(2), held.toFixed(2), `${height} px`);
-      assert.ok(330 * scale <= height / 2 + 1e-9, `${height} px keeps half for the water`);
+      assert.ok(344 * scale <= height / 2 + 1e-9, `${height} px keeps half for the water`);
     }
   });
 

@@ -366,7 +366,7 @@
      clear are Pixi-drawn and scale too, so a fixed 38px would slide under the
      strip at 200%. Extents divide by it instead, so a panel still occupies at
      most its share of the viewport — larger rows, fewer of them. */
-  top: calc(60px * var(--ui-scale, 1));
+  top: calc(74px * var(--ui-scale, 1));
   right: calc(10px * var(--ui-scale, 1));
   transform: scale(var(--ui-scale, 1));
   transform-origin: top right;
@@ -1605,7 +1605,7 @@
   accent-color: var(--neon-magenta);
 }
 
-/* UI scale held to a short window (§11) reads `200% → 116%`, which the 3.5rem
+/* UI scale held to a short window (§11) reads `200% → 112%`, which the 3.5rem
    column would wrap; only that row widens, and only while it is held. */
 .menu-slider-row.held {
   grid-template-columns: 8.5rem 1fr 5.6rem;
@@ -1884,7 +1884,7 @@
  */
 .objectives {
   position: absolute;
-  top: calc(60px * var(--ui-scale, 1));
+  top: calc(74px * var(--ui-scale, 1));
   /* Clear of the depth ribbon, its labels included (§2, #1650): the strip and
      the label column right of it. `--ribbon-units` is that edge plus a panel's
      gap, set by GameCanvas from uiScale.ts, where the renderer reads the same

@@ -50,15 +50,23 @@ export const panelType = (uiScale: number) => (uiScale <= 1 ? 1 : Math.sqrt(uiSc
  */
 export const CONSOLE_HEIGHT = 246;
 
-/** Top resource strip. */
-export const TOP_BAR_HEIGHT = 52;
+/**
+ * The strip's pane: 60 units tall, 6 under the screen's top and 8 in from
+ * each side, as the glass frames draw it (docs/ui-ux.md §12.5, "What stands on
+ * the glass", #2182). Each readout is an icon and a label over its value, and
+ * the two lines need the 60.
+ */
+export const STRIP_PANE = { top: 6, side: 8, height: 60 } as const;
+
+/** The strip's whole claim on the screen's top: its pane and the gap above it. */
+export const TOP_BAR_HEIGHT = STRIP_PANE.top + STRIP_PANE.height;
 
 /** The hint line over the console — why a press did nothing (§2). */
 export const HINT_LINE_HEIGHT = 20;
 
 /**
  * Between the strip's foot and a floating panel's head. App.css restates the
- * strip and this as the `60px` in `.objectives`' and the contact log's `top`.
+ * strip and this as the `74px` in `.objectives`' and the contact log's `top`.
  * Also the gap between the ribbon's label column and the orders panel.
  */
 const PANEL_GAP = 8;
@@ -154,7 +162,7 @@ export const MISSION_LOG_RIGHT = 10;
 export const HINT_CAPSULE_EDGE = MISSION_LOG_WIDTH + MISSION_LOG_RIGHT + CAPSULE_GAP;
 
 /**
- * The chrome above and below the water, in HUD units: 330 today. The held
+ * The chrome above and below the water, in HUD units: 344 today. The held
  * scale reads it, so the strip, console, hint line and breath take at most
  * §11's share of the window.
  */
@@ -162,7 +170,7 @@ export const CHROME_UNITS =
   TOP_BAR_HEIGHT + PANEL_GAP + CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
 
 /**
- * The height the orders panel's cap takes off the screen, in HUD units: 372
+ * The height the orders panel's cap takes off the screen, in HUD units: 386
  * today. GameCanvas hands it to CSS as `--panel-cap-units`, which
  * `.objectives`' max-height takes.
  *
@@ -192,7 +200,7 @@ const CHROME_SHARE_MAX = 0.5;
  * The strip and the console grow with the scale while the window does not, so
  * at 200% on a 1366x768 screen they left 92 units of water between them, and
  * no legible type fits the orders panel in that. Held so the chrome takes at
- * most half the height, the scale reaches 200% only in a window 1,320 px tall.
+ * most half the height, the scale reaches 200% only in a window 1,376 px tall.
  * The setting itself is kept, so a taller window draws what was asked for.
  * Never below the setting's own minimum, which the renderer clamps to anyway.
  *

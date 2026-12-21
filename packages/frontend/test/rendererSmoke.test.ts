@@ -310,7 +310,15 @@ function barGrey(app: HeadlessApplication, label: string): boolean {
 }
 
 /** `TOP_BAR_HEIGHT` in EchoRenderer, restated so a change to it fails here. */
-const TOP_BAR_HEIGHT_PX = 52;
+const TOP_BAR_HEIGHT_PX = 66;
+
+/**
+ * The width the glass frames draw the strip at, and the one its whole row of
+ * cells is written for (docs/ui-ux.md §12.5, "What stands on the glass"). The
+ * canned strip's eleven readouts run past 1,280 px at 100% since its cells took
+ * their words (#2182), which the suite below holds at the scales that do it.
+ */
+const STRIP_WIDTH_PX = 1920;
 
 /**
  * The draw meter's segments, in the CSS pixels the readout boxes are reported
@@ -327,7 +335,7 @@ const TOP_BAR_HEIGHT_PX = 52;
  * of a run immediately right of the `DRAW` label before anything is concluded
  * from it, so a stray match cannot pass for the bar.
  */
-const SEG = { width: 4, height: 9 };
+const SEG = { width: 8, height: 8 };
 
 function drawSegments(
   app: HeadlessApplication,
@@ -348,7 +356,7 @@ function drawSegments(
             if (width !== SEG.width || height !== SEG.height) continue;
             // Scoped by where the rect *is*, the way `stripGlyphs` scopes its
             // glyphs. A local y is a number inside whatever container drew it,
-            // so ink far down the HUD has one under 52 as readily as the strip
+            // so ink far down the HUD has one under 66 as readily as the strip
             // does, and the shape filter above is then the only thing keeping
             // a stray rect out of the collision premise below.
             if (at.y + y! * scale >= TOP_BAR_HEIGHT_PX * scale) continue;
@@ -369,23 +377,43 @@ function drawSegments(
 }
 
 /**
- * The strip's **first** row, as drawn (#743).
- *
- * §2 names the readouts the strip carries and §13 gives it 52 px holding two
- * rows; the y that split happens at is `drawHud`'s own — the stockpile cluster
- * and the right-hand `map · T+ · n` at y = 10, the SIG band and `TRACKED` at
- * y = 30. §2's own diagram draws all of them on one line, `band` included, so
- * it is not the authority for the split.
- *
- * Which row a glyph is on is the whole subject of the two tests below, so it
- * is read off the glyph's own y rather than assumed — and the SIG instrument's
- * two lines, which sit lower still, fall out on the same test.
+ * A cell's value as drawn: the glyph under its word, in the same column
+ * (docs/ui-ux.md §12.5, "What stands on the glass"). `CONTACTS` over `4`
+ * stands right-aligned, so the column is read off whichever edge the two
+ * share. Null when the word is not on the strip.
  */
-function firstRowGlyphs(
+function cellValue(
   app: HeadlessApplication,
-  scale: number
-): Array<{ text: string; x: number; y: number; width: number; height: number }> {
-  return stripGlyphs(app, scale).filter((glyph) => glyph.y < 14 * scale);
+  scale: number,
+  word: string
+): { text: string; x: number; y: number; width: number; height: number } | null {
+  const glyphs = stripGlyphs(app, scale);
+  const label = glyphs.find((glyph) => glyph.text === word);
+  if (label === undefined) return null;
+  const near = (a: number, b: number): boolean => Math.abs(a - b) < 1;
+  return (
+    glyphs.find(
+      (glyph) =>
+        glyph !== label &&
+        glyph.y > label.y &&
+        (near(glyph.x, label.x) || near(glyph.x + glyph.width, label.x + label.width))
+    ) ?? null
+  );
+}
+
+/**
+ * Is `text` one of the glyphs `box` answers for? A cell's word and its value,
+ * which its spoken name joins (`NODULES 1750`), and for §3's instrument its
+ * scale, its second line and the Consortium's legend under that, which §3 and
+ * §12.5 make parts of one instrument rather than readouts of their own.
+ */
+function ownGlyph(box: ReadoutBox, text: string): boolean {
+  if (text === box.value) return true;
+  if (` ${box.value} `.includes(` ${text} `)) return true;
+  return (
+    box.key === 'sig' &&
+    (/ UNIT/.test(text) || text.startsWith('KLAXON') || ['0', '30', '65'].includes(text))
+  );
 }
 
 interface Booted {
@@ -415,13 +443,15 @@ async function boot(
     studySlice?: boolean;
     look?: WorldLook;
     gpu?: Partial<Pick<HeadlessGL, 'timer' | 'rendererName'>>;
+    /** The hosts' width; the strip's own suite boots at `STRIP_WIDTH_PX`. */
+    width?: number;
   } = {}
 ): Promise<Booted> {
   const gl = new HeadlessWebGLRenderer();
   Object.assign(gl.context, options.gpu);
   const app = new HeadlessApplication();
-  const connHost = createHost(1280, 720);
-  const chartHost = createHost(1280, 720);
+  const connHost = createHost(options.width ?? 1280, 720);
+  const chartHost = createHost(options.width ?? 1280, 720);
   const { callbacks, log } = recordingShell();
 
   const conn = new PerspectiveView(options.look);
@@ -5173,7 +5203,7 @@ describe('the interface cues the renderer reports (#1600)', () => {
  */
 describe('renderer smoke test: the strip explains itself', () => {
   it('reports every readout the strip drew, with the strip’s own text', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     booted.frame();
 
@@ -5199,13 +5229,16 @@ describe('renderer smoke test: the strip explains itself', () => {
       assert.ok(keys.includes(key as ReadoutBox['key']), `${key} is explained`);
     }
 
-    // The name a screen reader speaks is the string on the glass, not a second
-    // composition of the same numbers — so the two cannot drift apart.
+    // The name a screen reader speaks is the cell's word and value as they
+    // stand on the glass, not a second composition of the same numbers — so
+    // the two cannot drift apart.
     const nodules = boxes.find((box) => box.key === 'nodules')!;
+    const figure = cellValue(booted.app, 1, 'NODULES');
+    assert.ok(figure !== null, 'the nodules cell has a value under its word');
     assert.equal(
       nodules.value,
-      textSaying(booted.app.stage as unknown as Container, 'NODULES'),
-      'the reported value is the Text the player is looking at'
+      `NODULES ${figure.text}`,
+      'the reported value is the cell the player is looking at'
     );
     assert.ok(nodules.width > 0 && nodules.height > 0, 'and it has a box to be hovered in');
 
@@ -5229,14 +5262,12 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('never lays a control over a number that is not its own', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
-    // §11's ceiling, which is where the strip collides with itself. At 200% on
-    // a 1280-wide viewport the first row overruns `map · T+ · n`: the rule that
-    // drops those measures the *second* row's right edge, and the row that
-    // collides is the stockpile row. That is the strip's own defect and this
-    // change does not fix it — what is held here is that the explanation
-    // surface refuses to point at the wreckage.
+    // §11's ceiling, which is where the strip collides with itself: at 200% on
+    // the frames' 1,920 px the cells overrun the count once the map name and
+    // the clock are gone, and nothing further may yield (§13). What is held
+    // here is that the explanation surface refuses to point at the wreckage.
     const scale = 2;
     booted.chart.setUiScale(scale);
     booted.frame(3);
@@ -5256,10 +5287,7 @@ describe('renderer smoke test: the strip explains itself', () => {
 
     for (const box of boxes) {
       for (const glyph of glyphs) {
-        // A readout's own number, and the SIG instrument's second line, which
-        // §3 makes part of the same instrument rather than a readout of its own.
-        if (glyph.text === box.value) continue;
-        if (box.key === 'sig' && / unit/.test(glyph.text)) continue;
+        if (ownGlyph(box, glyph.text)) continue;
         const hits =
           box.x < glyph.x + glyph.width &&
           glyph.x < box.x + box.width &&
@@ -5273,42 +5301,51 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('refuses a control to a readout the draw meter’s bar prints through', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
+    // Unseen, so the draw is the last cell on the strip and its bar the ink
+    // that reaches the count: `TRACKED`'s well stands after it otherwise.
+    booted.chart.applySnapshot({
+      ...cannedSnapshot(),
+      exposure: { tier: ResolutionTier.Silent, trackedCount: 0 },
+    });
 
     // The blind spot #757 was filed for. `recordStrip` reads the `Text`
     // objects the strip laid out, so the draw meter's bar — `Graphics`, and
-    // the last thing on the first row — was in no box at all, and a refusal
-    // that compares readouts against readouts can refuse nothing for ink that
+    // the last thing on the row — was in no box at all, and a refusal that
+    // compares readouts against readouts can refuse nothing for ink that
     // nothing recorded. The control was published over glyphs the bar prints
     // through, which is the surface wrong about a number rather than silent
     // about it: the one thing ui-ux.md §13 promises it will not be.
     //
-    // 120%, because the scale this bites at is a fact about the fixture rather
-    // than about the product — §13 records it at 200% on the 1,440 px canvas
-    // the browser drive opens before #2182, and this strip is 1,280 px wide
-    // with a twelve-segment `DRAW 40/34` after §3's instrument took one row.
-    // The premise is asserted below rather than taken from either number.
-    const scale = 1.2;
+    // 130%, because the scale this bites at is a fact about the fixture rather
+    // than about the product: the canned strip's twelve-segment `DRAW 40/34`,
+    // on the frames' 1,920 px. The premise is asserted below rather than taken
+    // from the number.
+    const scale = 1.3;
     booted.chart.setUiScale(scale);
     booted.frame(3);
 
     const bar = drawSegments(booted.app, scale);
     assert.ok(bar.length > 0, 'the draw meter drew its bar');
     // The rects are the bar and not some other ink of the same size: they are
-    // a run that starts just right of the `DRAW` label, checked before
+    // a run that starts just right of the draw's value, checked before
     // anything is concluded from them.
-    const label = firstRowGlyphs(booted.app, scale).find((glyph) => glyph.text.startsWith('DRAW'))!;
-    assert.ok(label !== undefined, 'the DRAW label is on the strip');
+    const value = cellValue(booted.app, scale, 'DRAW');
+    assert.ok(value !== null, 'the draw cell is on the strip');
     assert.ok(
-      bar[0]!.x > label.x + label.width && bar[0]!.x - (label.x + label.width) < 10 * scale,
-      'the bar starts just right of the DRAW label'
+      bar[0]!.x > value.x + value.width && bar[0]!.x - (value.x + value.width) < 10 * scale,
+      'the bar starts just right of the draw’s value'
     );
 
-    const count = firstRowGlyphs(booted.app, scale).find((glyph) =>
-      / contacts?$/.test(glyph.text)
-    )!;
-    assert.ok(count !== undefined, 'the contact count is on the strip');
+    // The count's cell, its word over its figure, as one column of ink.
+    const countCell = (at: number): { x: number; width: number } => {
+      const word = stripGlyphs(booted.app, at).find((glyph) => glyph.text === 'CONTACTS')!;
+      const figure = cellValue(booted.app, at, 'CONTACTS')!;
+      const left = Math.min(word.x, figure.x);
+      return { x: left, width: Math.max(word.x + word.width, figure.x + figure.width) - left };
+    };
+    const count = countCell(scale);
     // The premise, asserted rather than assumed. Without it every assertion
     // below is green on a strip where nothing collides at all — which is how
     // this defect survived the sweep that found the rest of them.
@@ -5321,8 +5358,7 @@ describe('renderer smoke test: the strip explains itself', () => {
       .args[0] as ReadoutBox[];
     // Both of them, and that is the existing rule rather than a new one: the
     // bar is the draw meter's own half of one instrument, so a strip that has
-    // laid the two over each other has no control to offer for either. On
-    // `main` the count kept one — box x 1154 w 117 over a bar ending at 1203.
+    // laid the two over each other has no control to offer for either.
     assert.ok(
       !collided.some((box) => box.key === 'contacts'),
       'the contact count is refused a control where the bar prints through it'
@@ -5333,32 +5369,30 @@ describe('renderer smoke test: the strip explains itself', () => {
     );
     assert.ok(collided.length > 0, 'while the rest of the strip is still explained');
 
-    // The positive control, twice over. At 110% the bar clears the count and
+    // The positive control, twice over. At 120% the bar clears the count and
     // both stand on the canvas — so a fix that went quiet earlier than it had
     // to would fail here rather than read as caution.
-    booted.chart.setUiScale(1.1);
+    booted.chart.setUiScale(1.2);
     booted.frame(3);
-    const clear = drawSegments(booted.app, 1.1);
-    const clearCount = firstRowGlyphs(booted.app, 1.1).find((glyph) =>
-      / contacts?$/.test(glyph.text)
-    )!;
+    const clear = drawSegments(booted.app, 1.2);
+    const clearCount = countCell(1.2);
     assert.ok(
       !clear.some(
         (seg) => seg.x < clearCount.x + clearCount.width && clearCount.x < seg.x + seg.width
       ),
-      'the bar is clear of the contact count at 110%'
+      'the bar is clear of the contact count at 120%'
     );
     const quiet = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
       .args[0] as ReadoutBox[];
     for (const key of ['draw', 'contacts']) {
       assert.ok(
         quiet.some((box) => box.key === key),
-        `${key} keeps its control at 110%`
+        `${key} keeps its control at 120%`
       );
     }
 
     // And the other half of the fix, at a scale with room to see it: the draw
-    // meter's control covers its bar rather than stopping at the label,
+    // meter's control covers its bar rather than stopping at the value,
     // because economy.md §2's rate and the segments that say how much of it is
     // covered are one instrument — the rule §3's meter and its two lines are
     // already under.
@@ -5371,7 +5405,7 @@ describe('renderer smoke test: the strip explains itself', () => {
     const barEnd = drawSegments(booted.app, 1).at(-1)!;
     assert.ok(
       draw.x + draw.width >= barEnd.x + barEnd.width,
-      'and its control covers the bar, not just the label'
+      'and its control covers the bar, not just the value'
     );
 
     booted.teardown();
@@ -5389,10 +5423,10 @@ describe('renderer smoke test: the strip explains itself', () => {
     // second time. The two sit one above the other on screen, so a second
     // filter is the "written twice" rule broken where it would be hardest to
     // notice — and nothing catches it unless the two are compared.
-    const second = textSaying(booted.app.stage as unknown as Container, ' loud');
+    const second = textSaying(booted.app.stage as unknown as Container, ' LOUD');
     assert.ok(second !== null, '§3’s second line is on the strip');
-    const [, drawnLoud] = /(\d+) loud/.exec(second)!;
-    const [, drawnUnits] = /(\d+) unit/.exec(second)!;
+    const [, drawnLoud] = /(\d+) LOUD/.exec(second)!;
+    const [, drawnUnits] = /(\d+) UNIT/.exec(second)!;
     const detail = boxes.find((box) => box.key === 'sig')!.detail;
     assert.match(
       detail,
@@ -5404,7 +5438,7 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('drops the economy a mission with nothing to build cannot move (#1586)', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     const keys = (): string[] =>
       (
@@ -5526,19 +5560,36 @@ describe('renderer smoke test: the strip explains itself', () => {
     const bands = [...SELF_BANDS.map((b) => b.label), selfMixFor(0, true).label].map((label) =>
       label.toUpperCase()
     );
-    const figures: Array<[string, (line: string) => boolean]> = [
-      ['the SIG figure', (line) => /^SIG \d+ \/ 100$/.test(line)],
-      ['the band word', (line) => bands.some((band) => line.startsWith(band))],
-      ['a stockpile', (line) => /^(NODULES|CRYSTAL|BIOMASS) \d/.test(line)],
-      ['BERTHS', (line) => /^BERTHS \d+\/\d+$/.test(line)],
-      ['DRAW', (line) => /^DRAW \d+\/\d+$/.test(line)],
-      ['the contact count', (line) => /^\d+ contacts?$/.test(line)],
-      ['the clock', (line) => /^T\+\d/.test(line)],
-      ['the unit count', (line) => / units? \u00b7 \d+ loud$/.test(line)],
-      ['the fleet count', (line) => /^\d+ HULLS? \u00b7 \d+ STRUCTURES?$/.test(line)],
+    // A cell's figure is the glyph under its word (§12.5, "What stands on the
+    // glass"), and §3's is the one after `SIG` on its line.
+    const under = (word: string): string => cellValue(booted.app, 1, word)?.text ?? '';
+    const afterSig = (): string => {
+      const glyphs = stripGlyphs(booted.app, 1);
+      const sig = glyphs.find((glyph) => glyph.text === 'SIG');
+      if (sig === undefined) return '';
+      const mid = sig.y + sig.height / 2;
+      return (
+        glyphs
+          .filter((glyph) => glyph.x > sig.x && Math.abs(glyph.y + glyph.height / 2 - mid) < 12)
+          .sort((a, b) => a.x - b.x)[0]?.text ?? ''
+      );
+    };
+    const lines = (test: (line: string) => boolean): string[] => textContents(stage).filter(test);
+    const figures: Array<[string, () => string[]]> = [
+      ['the SIG figure', () => [afterSig()].filter((line) => /^\d+$/.test(line))],
+      ['the band word', () => lines((line) => bands.some((band) => line.startsWith(band)))],
+      [
+        'a stockpile',
+        () => ['NODULES', 'CRYSTAL', 'BIOMASS'].map(under).filter((line) => /^\d/.test(line)),
+      ],
+      ['BERTHS', () => [under('BERTHS')].filter((line) => /^\d+\/\d+$/.test(line))],
+      ['DRAW', () => [under('DRAW')].filter((line) => /^\d+\/\d+$/.test(line))],
+      ['the contact count', () => [under('CONTACTS')].filter((line) => /^\d+$/.test(line))],
+      ['the clock', () => lines((line) => /^T\+\d/.test(line))],
+      ['the unit count', () => lines((line) => / UNITS? \u00b7 \d+ LOUD$/.test(line))],
+      ['the fleet count', () => lines((line) => /^\d+ HULLS? \u00b7 \d+ STRUCTURES?$/.test(line))],
     ];
-    const drawn = (name: string): string[] =>
-      textContents(stage).filter((line) => figures.find(([n]) => n === name)![1](line));
+    const drawn = (name: string): string[] => figures.find(([n]) => n === name)![1]();
     const keys = (): string[] =>
       (
         booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
@@ -5567,7 +5618,7 @@ describe('renderer smoke test: the strip explains itself', () => {
     // the room sent with the map rather than with a snapshot.
     assert.deepEqual(keys(), ['map'], 'a readout control answers for a figure nobody sent');
     // §1.4 keeps the meter itself on screen, in §3's pre-snapshot form.
-    assert.ok(textSaying(stage, 'SIG --- / 100'), 'the SIG meter left the screen');
+    assert.equal(afterSig(), '---', 'the SIG meter left the screen');
     assert.ok(textSaying(stage, 'connected'), 'the status stands in for the contact count');
 
     // The first snapshot hands them back, at the time it says.
@@ -5595,7 +5646,7 @@ describe('renderer smoke test: the strip explains itself', () => {
           .args[0] as ReadoutBox[]
       ).find((box) => box.key === 'sig')!;
 
-    assert.doesNotMatch(textSaying(stage, ' loud')!, /^all /, 'no order, no second reading');
+    assert.doesNotMatch(textSaying(stage, ' LOUD')!, /^ALL /, 'no order, no second reading');
     assert.doesNotMatch(sigBox().detail, /orders panel/);
 
     // The orders panel's header reads `flight SIG 006 / 020` off this; the
@@ -5605,8 +5656,8 @@ describe('renderer smoke test: the strip explains itself', () => {
       boundSig: { peak: 6, ceiling: 20, setName: 'flight' },
     });
     booted.frame(2);
-    const second = textSaying(stage, ' loud')!;
-    assert.match(second, /^all \d+ units · \d+ loud$/, `§3's second line reads "${second}"`);
+    const second = textSaying(stage, ' LOUD')!;
+    assert.match(second, /^ALL \d+ UNITS · \d+ LOUD$/, `§3's second line reads "${second}"`);
     assert.match(sigBox().detail, /the orders panel's figure reads only the flight$/);
 
     booted.teardown();
@@ -5620,19 +5671,22 @@ describe('renderer smoke test: the strip explains itself', () => {
       .args[0] as ReadoutBox[];
 
     // §2 sets the console's height by §11's 44 px target floor — "a console row
-    // is a pointer target" — and the strip's drawn glyphs are 11-13 px tall. The
-    // strip holds two rows in 52 px, so 44 apiece cannot be had without the
-    // rows overlapping; half the floor is what is reachable, and it is what is
-    // asserted. The bar is in CSS pixels, which is what a pointer target is measured in.
+    // is a pointer target" — and the strip's drawn glyphs are 12-30 px tall.
+    // Since the glass a cell stands across the strip, so its control takes all
+    // 66 px; the mix's word, the map's name and the clock share their column
+    // with another line and take their own, 32 px at the least. The bar is in
+    // CSS pixels, which is what a pointer target is measured in.
+    const lines = ['band', 'map', 'clock'];
     for (const box of boxes) {
-      assert.ok(box.height >= 26, `${box.key} is ${box.height} px tall — not a pointer target`);
+      const floor = lines.includes(box.key) ? 32 : 44;
+      assert.ok(box.height >= floor, `${box.key} is ${box.height} px tall — not a pointer target`);
     }
 
     booted.teardown();
   });
 
   it('keeps the permanent element at every scale, and every box on the canvas', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     const latest = () =>
       booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!.args[0] as ReadoutBox[];
@@ -5644,7 +5698,7 @@ describe('renderer smoke test: the strip explains itself', () => {
     // taken on TOP_BAR_HEIGHT rather than on the canvas drops it.
     //
     // This is the half of that a headless runner can hold. The half it cannot
-    // is the trigger: the box clears 52 px here and does not in Chromium,
+    // is the trigger: the box cleared 52 px here and did not in Chromium,
     // because the fonts are not the same ones. A browser drive is what found
     // it (docs/screenshots/issue-724), and nothing in this file would have.
     for (const scale of [0.75, 1, 2]) {
@@ -5658,7 +5712,7 @@ describe('renderer smoke test: the strip explains itself', () => {
       for (const box of boxes) {
         assert.ok(box.x >= 0 && box.y >= 0, `${box.key} starts off the canvas at ${scale * 100}%`);
         assert.ok(
-          box.x + box.width <= 1280 && box.y + box.height <= 720,
+          box.x + box.width <= STRIP_WIDTH_PX && box.y + box.height <= 720,
           `${box.key} runs off the canvas at ${scale * 100}% — a tab stop nobody can see`
         );
       }
@@ -5678,7 +5732,7 @@ describe('renderer smoke test: the strip explains itself', () => {
           .args[0] as ReadoutBox[]
       ).find((box) => box.key === 'sig')!.detail;
     const secondLine = (): string =>
-      textSaying(booted.app.stage as unknown as Container, ' loud') ?? '';
+      textSaying(booted.app.stage as unknown as Container, ' LOUD') ?? '';
     const before = secondLine();
 
     // One more hull, quieter than the loudest: `n units · m loud` moves and the
@@ -5695,8 +5749,8 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.frame(2);
 
     assert.notEqual(secondLine(), before, 'the strip’s own second line moved');
-    const [, loud] = /(\d+) loud/.exec(secondLine())!;
-    const [, units] = /(\d+) unit/.exec(secondLine())!;
+    const [, loud] = /(\d+) LOUD/.exec(secondLine())!;
+    const [, units] = /(\d+) UNIT/.exec(secondLine())!;
     assert.match(
       sigDetail(),
       new RegExp(`\\b${loud} of ${units} over `),
@@ -5706,22 +5760,22 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.teardown();
   });
 
-  it('drops the clock on the row it is on, not the row below it', async () => {
-    const booted = await boot();
+  it('drops the clock against the last cell, a lit well included', async () => {
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
 
-    // 110%, inside §11's range: #724 measured the strip starting to go quiet
-    // at 135%, and §3's instrument taking one row (#2182) brought it here. The rows disagree here and that disagreement is the bug:
-    // the stockpile row is full while the second row — the band label and
-    // `TRACKED ×2` — ends hundreds of pixels left of where the clock would
-    // sit. The drop rule used to measure that second row, so it concluded
-    // there was room on the strength of a row the clock cannot collide with.
+    // 110% on the frames' 1,920 px, inside §11's range, with `TRACKED ×2` in
+    // its well: the cells run up to where the clock would sit. The rule once
+    // measured a row the clock could not collide with (#743), and since the
+    // glass `TRACKED` stands on the row itself, the last thing before the
+    // clock, where it once stood on a second row nothing here measured.
     booted.chart.setUiScale(1.1);
     booted.frame(3);
-    const full = firstRowGlyphs(booted.app, 1.1).map((glyph) => glyph.text);
+    const full = stripGlyphs(booted.app, 1.1).map((glyph) => glyph.text);
+    assert.ok(full.includes('TRACKED \u00d72'), `the well is on the strip: ${full.join(' | ')}`);
     assert.ok(
       !full.some((text) => text.startsWith('T+')),
-      `the clock was printed onto a full first row: ${full.join(' | ')}`
+      `the clock was printed onto a full row: ${full.join(' | ')}`
     );
     // The authored yield order, which this change does not touch. It lives in
     // `EchoRenderer.drawHud`'s own comment rather than in §2, which states a
@@ -5729,33 +5783,29 @@ describe('renderer smoke test: the strip explains itself', () => {
     // name is the first thing to give way and is gone before the clock is.
     assert.ok(
       !full.includes('SMOKE BASIN'),
-      `the map name was printed onto a full first row: ${full.join(' | ')}`
+      `the map name was printed onto a full row: ${full.join(' | ')}`
     );
 
-    // The same scale and the same second row, with a first row that fits:
-    // `DRAW 4/3` is a shorter label and three segments rather than twelve.
-    // Nothing the old rule measured has moved, so a rule reading the second
-    // row cannot tell these two frames apart — and the clock coming back is
-    // what says the first row is what decides.
+    // The same scale and every other cell, unseen: the well is gone, and so
+    // is the only thing between the draw's bar and the clock. Nothing else has
+    // moved, so a rule that did not count the well could not tell these two
+    // frames apart — and the clock coming back is what says it does.
     booted.chart.applySnapshot({
       ...cannedSnapshot(),
-      draw: { capacity: 4, demand: 3, satisfaction: 1 },
+      exposure: { tier: ResolutionTier.Silent, trackedCount: 0 },
     });
     booted.frame(3);
-    const light = firstRowGlyphs(booted.app, 1.1).map((glyph) => glyph.text);
+    const light = stripGlyphs(booted.app, 1.1).map((glyph) => glyph.text);
     assert.ok(
       light.some((text) => text.startsWith('T+')),
       `the clock stayed dropped on a row with room for it: ${light.join(' | ')}`
     );
-    // The map name does *not* come back here, and that is the yield order
-    // rather than a second fault: it is the first to go and the last to
-    // return, and this row has found room for one of the two.
 
     booted.teardown();
   });
 
   it('stops measuring the clock while the strip has dropped it (#857)', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     // Counted at the call a label's size costs: `Text.updateBounds` asks
     // `CanvasTextMetrics.measureText` once for every changed string, and the
@@ -5777,8 +5827,8 @@ describe('renderer smoke test: the strip explains itself', () => {
       assert.ok(clockMeasures() - before >= 10, 'a drawn clock moved ten times unmeasured');
       assert.equal(textSaying(booted.app.stage, 'T+'), 'T+00:19', 'the drawn clock stopped');
 
-      // Dropped, as the test above drops it: 110% on a full first row. A
-      // minute of match time on, nothing has been measured for it.
+      // Dropped, as the test above drops it: 110% on a full row. A minute of
+      // match time on, nothing has been measured for it.
       booted.chart.setUiScale(1.1);
       booted.frame(3);
       assert.equal(textSaying(booted.app.stage, 'T+'), null, 'the clock was not dropped');
@@ -5795,8 +5845,8 @@ describe('renderer smoke test: the strip explains itself', () => {
       // And back, when the row it is on has room again: it returns saying the
       // current second rather than the last one it was stamped with — on the
       // frame it returns, since the frame after would re-stamp it regardless.
-      const light = { capacity: 4, demand: 3, satisfaction: 1 };
-      at(6010, { ...cannedSnapshot(6010 * SIM.TICK_HZ), draw: light });
+      const unseen = { tier: ResolutionTier.Silent, trackedCount: 0 };
+      at(6010, { ...cannedSnapshot(6010 * SIM.TICK_HZ), exposure: unseen });
       assert.equal(
         textSaying(booted.app.stage, 'T+'),
         'T+100:10',
@@ -5809,30 +5859,29 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('never prints the two droppable readouts over another number, across §11’s range', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
 
-    // §11's ends and middle, plus the two scales §13 records the strip going
-    // quiet at. The property is the one the authored yield order promises
-    // (`EchoRenderer.drawHud`, not §2): the map name and the clock give way
-    // rather than being printed over the stockpile row. Every glyph here is on
-    // one row by construction, so an overlap in x is a collision and the y
-    // test would be noise.
+    // §11's ends and middle, and the scales between where the canned strip on
+    // the frames' 1,920 px goes quiet. The property is the one the authored
+    // yield order promises (`EchoRenderer.drawHud`, not §2): the map name and
+    // the clock give way rather than being printed over another cell. The
+    // strip is one row of cells, so an overlap in x is a collision, save the
+    // name and the clock's own, which stand one over the other by design.
     //
     // What this pass can see is glyph against glyph. The draw meter's segments
-    // are Graphics rather than Text and are not in the walk, so the 135% case
-    // — where the map name lands on the segments rather than on `DRAW` itself
-    // — is not the one that fails here. 150% is, where it lands on the label.
-    for (const scale of [0.75, 1, 1.35, 1.5, 2]) {
+    // are Graphics rather than Text and are not in the walk; the yield counts
+    // them (`drops the clock against the last cell`).
+    for (const scale of [0.75, 1, 1.05, 1.1, 1.25, 1.5, 2]) {
       booted.chart.setUiScale(scale);
       booted.frame(3);
-      const row = firstRowGlyphs(booted.app, scale);
+      const row = stripGlyphs(booted.app, scale);
       const droppable = row.filter(
         (glyph) => glyph.text.startsWith('T+') || glyph.text === 'SMOKE BASIN'
       );
       for (const one of droppable) {
         for (const other of row) {
-          if (other === one) continue;
+          if (other === one || droppable.includes(other)) continue;
           assert.ok(
             !(one.x < other.x + other.width && other.x < one.x + one.width),
             `at ${scale * 100}% "${one.text}" is printed over "${other.text}"`

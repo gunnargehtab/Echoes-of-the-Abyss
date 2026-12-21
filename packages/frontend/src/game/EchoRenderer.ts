@@ -62,6 +62,7 @@ import {
   DRIFT,
   EchoMarkKind,
   Faction,
+  FACTION_COMBAT,
   FACTION_STRUCTURE,
   firesEnergy,
   firingSigFor,
@@ -250,6 +251,7 @@ import {
   type ReadoutKey,
 } from './readouts.ts';
 import { stamp } from './clock.ts';
+import { drawStripIcon, type StripIcon } from './stripIcons.ts';
 import { drawFactionGlyph, drawStructureSilhouette, HULL_LENGTH_M } from './silhouettes.ts';
 import { destroyHullTextures, hullSpriteSizeM, hullTexture, loadHullArt } from './hullTextures.ts';
 import {
@@ -301,6 +303,7 @@ import {
   RIBBON_UNITS,
   RIBBON_WIDTH,
   RIBBON_X,
+  STRIP_PANE,
   TOP_BAR_HEIGHT,
 } from './uiScale.ts';
 
@@ -1264,10 +1267,67 @@ const SIG_METER = {
   FLASH_MS: 320,
 } as const;
 
-/** Between §3's value and its tube, and between the tube and its second line. */
-const SIG_ROW_GAP = 10;
+/** Between `/ 100` and §3's tube, and between the tube and its second line. */
+const SIG_ROW_GAP = 20;
 /** The second line at its widest common form, the slot `sigRowWidth` holds. */
-const SIG_CENSUS_SLOT = 'all 00 units \u00b7 00 loud';
+const SIG_CENSUS_SLOT = 'ALL 00 UNITS \u00b7 00 LOUD';
+/**
+ * The mix's word at its widest forms, the slot after the census: a word that
+ * changes with the plant would otherwise move every cell after it.
+ */
+const SIG_BAND_SLOTS = ['FULL PLANT  \u2013 masking', 'SILENT RUNNING  \u2013 open'] as const;
+
+/**
+ * The strip's cells — docs/ui-ux.md §12.5, "What stands on the glass" (#2182).
+ *
+ * In HUD units from the screen's top-left; the pane is `STRIP_PANE`, 60 tall
+ * from 6. `label` and `value` are the tops of a cell's two lines, `icon` the
+ * top of its 16-unit mark, which a cell sets `iconX` after its rule and its
+ * lines `textX` after it, as the frames do. A cell is as wide as its longer
+ * line, never the frames' 132: they were drawn at 1,920 px, and a fixed cell
+ * runs a 1,440 px window off its edge at 100%.
+ */
+const STRIP = {
+  /** From the pane's left edge to `SIG`. */
+  lead: 20,
+  label: 19,
+  value: 34,
+  /** Where §3's value, `SIG` and the tube centre: the field's middle. */
+  mid: 36,
+  icon: 28,
+  iconSize: 17,
+  iconX: 12,
+  textX: 38,
+  /** From a cell's longer line to the next cell's rule. */
+  gap: 20,
+  /** The rules between cells: 28 tall, centred on the pane. */
+  ruleH: 28,
+  /** The tube's top, under the scale's ticks and over its numerals. */
+  tube: 24,
+  /** `0`, `30`, `65` and `100`: their boxes' top, under the band legend. */
+  numerals: 41,
+  /** Between `SIG` and the value, and the value and `/ 100`. */
+  ofGap: 8,
+  /** Either side of the dot between the census and the mix's word. */
+  dot: 7,
+  /** From the second line's top to the Consortium's legend's. */
+  legendDrop: 18,
+  /** The draw's segments: one per unit asked, at most 12. */
+  seg: { step: 10, w: 8, h: 8 },
+  /** The lit well `TRACKED` stands in. */
+  well: { top: 16, h: 40, padL: 14, textX: 40, padR: 16 },
+  /** The count's right edge, in from the pane's. */
+  countRight: 22,
+} as const;
+
+/**
+ * How far down a box in one face its baseline sits, as a share of the box:
+ * near enough for every data face here to set `/ 100` on §3's value's line.
+ */
+const BASELINE_SHARE = 0.8;
+
+/** §3's scale under the glass tube: the stops and its two ends. */
+const SIG_NUMERALS = [0, SIG_BANDS.AMBER, SIG_BANDS.RED, 100] as const;
 
 /**
  * The loudness collar — docs/ui-ux.md §3.5.
@@ -1882,8 +1942,36 @@ export class EchoRenderer {
   private infoLine3!: Text;
   private infoBadge!: Text;
 
+  /** §3's value alone, `042`: the strip's largest figure (§12.5, #2182). */
   private sigLabel!: Text;
-  /** §3's second line: `n units · m loud`, the count that predicts trouble. */
+  /** `SIG` before the value, in the title face. */
+  private sigWord!: Text;
+  /** `/ 100` after it, in the label ink. */
+  private sigOf!: Text;
+  /** `0`, `30`, `65` and `100` under the tube, in `SIG_NUMERALS`' order. */
+  private sigNumerals: Text[] = [];
+  /** The Consortium's legend under the second line (§12.5, "Two legends"). */
+  private klaxonLegend!: Text;
+  /** Each cell's word over its value: `NODULES` over `600`. */
+  private cellWords!: Record<
+    'nodules' | 'crystal' | 'biomass' | 'berths' | 'draw' | 'contacts',
+    Text
+  >;
+  /**
+   * What each cell's control speaks: its word and its value, `NODULES 600`, as
+   * the strip drew them. Composed where the value is set, so the name is read
+   * off the same strings the player sees.
+   */
+  private readonly spoken = {
+    sig: '',
+    nodules: '',
+    crystal: '',
+    biomass: '',
+    berths: '',
+    draw: '',
+    contacts: '',
+  };
+  /** §3's second line: `n UNITS · m LOUD`, the count that predicts trouble. */
   private loudLabel!: Text;
   /**
    * §4's band, in words.
@@ -2201,6 +2289,9 @@ export class EchoRenderer {
    */
   private drawMeterRight = 0;
   private drawMeterBottom = 0;
+  /** `TRACKED`'s lit well, kept for `recordStrip` as the draw meter's is. */
+  private trackedWellX = 0;
+  private trackedWellW = 0;
   private readonly stripNums: number[] = [];
   private readonly stripStrs: string[] = [];
   private stripN = 0;
@@ -2641,54 +2732,77 @@ export class EchoRenderer {
       fill: CHROME.text,
     };
 
-    // Top strip, left to right: nodules, SIG meter + value, contacts/status.
-    this.resourceLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
-    this.resourceLabel.position.set(12, 8);
+    // The strip, left to right: §3's instrument, the stockpiles, the alert,
+    // the map and the clock, the count. Each readout is a cell, its word in
+    // the body face over its value in the data face (docs/ui-ux.md §12.5,
+    // "What stands on the glass", #2182).
+    const word = {
+      fontFamily: DRESS.fontBody,
+      fontSize: 12,
+      letterSpacing: 1,
+      fill: CHROME.textDim,
+    };
+    const value = { ...mono, fontSize: 18 };
+    const cellWord = (text: string): Text => new Text({ text, style: { ...word } });
+    this.cellWords = {
+      nodules: cellWord('NODULES'),
+      crystal: cellWord('CRYSTAL'),
+      biomass: cellWord('BIOMASS'),
+      berths: cellWord('BERTHS'),
+      draw: cellWord('DRAW'),
+      contacts: cellWord('CONTACTS'),
+    };
 
-    this.crystalLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
+    this.resourceLabel = new Text({ text: '', style: { ...value } });
+
+    this.crystalLabel = new Text({ text: '', style: { ...value } });
     this.crystalLabel.visible = false;
 
-    this.sigLabel = new Text({ text: 'SIG --- / 100', style: { ...mono, fontSize: 13 } });
-
-    this.loudLabel = new Text({
-      text: '',
-      style: { ...mono, fontSize: 11, fill: CHROME.textDim },
+    this.sigWord = new Text({ text: 'SIG', style: { ...display, fontSize: 15 } });
+    this.sigLabel = new Text({ text: '---', style: { ...mono, fontSize: 30 } });
+    this.sigOf = new Text({
+      text: '/ 100',
+      style: { ...mono, fontSize: 14, fill: CHROME.textDim },
     });
-
-    this.bandLabel = new Text({
-      text: '',
-      style: { ...mono, fontSize: 11, fill: CHROME.textDim },
+    this.sigNumerals = SIG_NUMERALS.map(
+      (n) => new Text({ text: String(n), style: { ...mono, fontSize: 12, fill: CHROME.textDim } })
+    );
+    const klaxon = FACTION_COMBAT.KLAXON;
+    this.klaxonLegend = new Text({
+      text:
+        `KLAXON \u00b7 over ${klaxon.SIG_THRESHOLD}: ` +
+        `+${Math.round((klaxon.DAMAGE_MULTIPLIER - 1) * 100)}% damage`,
+      style: { ...word, letterSpacing: 0.5 },
     });
+    this.klaxonLegend.visible = false;
+
+    this.loudLabel = new Text({ text: '', style: { ...word, letterSpacing: 0.7 } });
+
+    this.bandLabel = new Text({ text: '', style: { ...word, letterSpacing: 0.7 } });
 
     this.exposureLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 11, fill: UI.threat },
+      style: { fontFamily: DRESS.fontBody, fontSize: 15, fontWeight: '700', fill: UI.threat },
     });
     this.exposureLabel.visible = false;
 
     this.mapLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 11, fill: CHROME.textDim },
+      style: { ...display, fontSize: 13, letterSpacing: 1, fill: CHROME.textDim },
     });
     this.mapLabel.visible = false;
 
     // Yields only after the map name has, and only to keep off §11's parity
     // readouts — see the ordering in `drawHud`.
-    this.clockLabel = new Text({
-      text: 'T+00:00',
-      style: { ...mono, fontSize: 11, fill: CHROME.textDim },
-    });
+    this.clockLabel = new Text({ text: 'T+00:00', style: { ...value } });
 
-    this.drawLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
+    this.drawLabel = new Text({ text: '', style: { ...value } });
 
-    this.biomassLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
+    this.biomassLabel = new Text({ text: '', style: { ...value } });
     this.biomassLabel.visible = false;
-    this.berthsLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
+    this.berthsLabel = new Text({ text: '', style: { ...value } });
 
-    this.statusLabel = new Text({
-      text: '',
-      style: { ...mono, fontSize: 12, fill: CHROME.textDim },
-    });
+    this.statusLabel = new Text({ text: '', style: { ...value } });
 
     // Hint line sits just above the command panel.
     this.selectionLabel = new Text({
@@ -2762,7 +2876,12 @@ export class EchoRenderer {
     }
 
     this.hud.addChild(
+      this.sigWord,
       this.sigLabel,
+      this.sigOf,
+      ...this.sigNumerals,
+      this.klaxonLegend,
+      ...Object.values(this.cellWords),
       this.loudLabel,
       this.bandLabel,
       this.exposureLabel,
@@ -7447,7 +7566,14 @@ export class EchoRenderer {
     }
     if (DRESS.glass !== null) {
       const width = this.hudWidth();
-      panes.push({ key: 'strip', x: 2, y: 2, w: width - 4, h: TOP_BAR_HEIGHT - 4, small: true });
+      panes.push({
+        key: 'strip',
+        x: STRIP_PANE.side,
+        y: STRIP_PANE.top,
+        w: width - STRIP_PANE.side * 2,
+        h: STRIP_PANE.height,
+        small: true,
+      });
       const top = TOP_BAR_HEIGHT + RIBBON_TOP_PAD;
       const height = this.hudHeight() - CONSOLE_HEIGHT - RIBBON_BOTTOM_PAD - top;
       if (height >= 60) {
@@ -9149,14 +9275,24 @@ export class EchoRenderer {
    */
   private wordSig(): void {
     this.loudLabel.visible = this.heard;
+    // The Consortium's legend stands whether or not its bend is live (§12.5,
+    // "Two legends"), so it waits on nothing the snapshot carries.
+    this.klaxonLegend.visible = this.faction === FACTION_COMBAT.KLAXON.FACTION;
+    // What your own noise is doing to your hearing, in words, on §3's second
+    // line. The bed makes this audible; §11 requires it also be readable. The
+    // word is read off the peak SIG, so it waits for the meter (`heard`).
+    this.bandLabel.visible = this.heard;
     if (!this.heard) {
-      this.sigLabel.text = 'SIG --- / 100';
+      this.sigLabel.text = '---';
       this.sigLabel.style.fill = CHROME.textDim;
       return;
     }
     const peak = this.peakSig;
-    this.sigLabel.text = `SIG ${Math.round(Math.max(0, peak)).toString().padStart(3, '0')} / 100`;
+    const figure = Math.round(Math.max(0, peak)).toString().padStart(3, '0');
+    this.sigLabel.text = figure;
     this.sigLabel.style.fill = sigColor(peak);
+    // §3's readout whole, as the control speaks it: `SIG`, the value, `/ 100`.
+    this.spoken.sig = `${this.sigWord.text} ${figure} ${this.sigOf.text}`;
 
     const loud = this.units.filter((u) => u.sig > SIG_BANDS.LOUD).length;
     // Kept, because the line explaining this label quotes the same count and a
@@ -9165,47 +9301,118 @@ export class EchoRenderer {
     // directly beside the label it would disagree with.
     this.loudCount = loud;
     const n = this.units.length;
-    // `all` while a mission's order is in force: the orders panel reads the
+    // `ALL` while a mission's order is in force: the orders panel reads the
     // set the order binds, and the word says this figure is every hull.
-    const all = this.boundSig === null ? '' : 'all ';
-    this.loudLabel.text = `${all}${n} unit${n === 1 ? '' : 's'} \u00b7 ${loud} loud`;
+    const all = this.boundSig === null ? '' : 'ALL ';
+    this.loudLabel.text = `${all}${n} UNIT${n === 1 ? '' : 'S'} \u00b7 ${loud} LOUD`;
     this.loudLabel.style.fill = loud > 0 ? UI.sigMid : CHROME.textDim;
+
+    const mix = selfMixFor(peak, this.fleetSilent);
+    const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
+    this.bandLabel.text = `${mix.label.toUpperCase()}${deaf}`;
+    this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
   }
 
   /**
-   * How wide §3's row is from `x`: the value, a gap, the tube, a gap and the
-   * second line's slot.
+   * How wide §3's column is from `SIG`: the value and `/ 100`, a gap, the
+   * tube, a gap and the second line's slot.
    *
-   * The slot is held at the line's widest common form, `all 00 units · 00
-   * loud`, the way the readout's zero padding holds its own digits: a fleet
-   * growing from 9 hulls to 10, or a mission's order adding `all`, would
-   * otherwise shift every readout after it. A wider line still widens it.
+   * The slot is held at the line's widest common forms, `ALL 00 UNITS · 00
+   * LOUD` and the mix's longest word, the way the readout's zero padding holds
+   * its own digits: a fleet growing from 9 hulls to 10, a mission's order
+   * adding `ALL` or the plant spinning up would otherwise shift every cell
+   * after it. A wider line still widens it, and so does the Consortium's
+   * legend under it where that is the longer.
    */
   private sigRowWidth(): number {
-    const slot = Math.max(
+    const census = Math.max(
       CanvasTextMetrics.measureText(SIG_CENSUS_SLOT, this.loudLabel.style).width,
       this.loudLabel.visible ? this.loudLabel.width : 0
     );
-    return this.sigLabel.width + SIG_ROW_GAP + SIG_METER.W + SIG_ROW_GAP + Math.ceil(slot);
+    let band = this.bandLabel.visible ? this.bandLabel.width : 0;
+    for (const slot of SIG_BAND_SLOTS) {
+      band = Math.max(band, CanvasTextMetrics.measureText(slot, this.bandLabel.style).width);
+    }
+    const line = census + STRIP.dot * 2 + band;
+    const legend = this.klaxonLegend.visible ? this.klaxonLegend.width : 0;
+    return (
+      this.sigWord.width +
+      STRIP.ofGap +
+      this.sigLabel.width +
+      STRIP.ofGap +
+      this.sigOf.width +
+      SIG_ROW_GAP +
+      SIG_METER.W +
+      SIG_ROW_GAP +
+      Math.ceil(Math.max(line, legend))
+    );
   }
 
-  /** Draws §3's instrument from `x`, worded by `wordSig`, centred on the strip. */
+  /**
+   * Draws §3's instrument from `x`, worded by `wordSig`: `SIG`, the value and
+   * `/ 100`, the tube with its scale, then the second line and, for the
+   * Consortium, its legend under it (docs/ui-ux.md §12.5, "What stands on the
+   * glass"). Every piece stands inside the pane's field, off its rim band
+   * (§12.5 rule 3): the stop marks from 17, the numerals' feet by 55.
+   */
   private drawSigMeter(g: Graphics, x: number, now: number): void {
-    // Centred on the strip, so on the glass nothing of it stands on the rim
-    // band (§12.5 rule 3): the tube's stop marks clear the top band by 2 px
-    // and the value's descenders the bottom one by 7.
-    const mid = TOP_BAR_HEIGHT / 2;
     const w = SIG_METER.W;
     const h = SIG_METER.H;
-    const tubeX = x + this.sigLabel.width + SIG_ROW_GAP;
-    const y = mid - h / 2;
+    this.sigWord.position.set(x, Math.round(STRIP.mid - this.sigWord.height / 2));
+    const valueX = x + this.sigWord.width + STRIP.ofGap;
+    this.sigLabel.position.set(valueX, Math.round(STRIP.mid - this.sigLabel.height / 2));
+    // `/ 100` on the value's baseline. One face, so a box's baseline sits the
+    // same fraction down it at any size, and the larger box's foot is the
+    // longer by that fraction of the difference.
+    this.sigOf.position.set(
+      valueX + this.sigLabel.width + STRIP.ofGap,
+      Math.round(this.sigLabel.y + BASELINE_SHARE * (this.sigLabel.height - this.sigOf.height))
+    );
+    const tubeX = this.sigOf.x + this.sigOf.width + SIG_ROW_GAP;
+    const y = STRIP.tube;
     this.sigTube.x = tubeX;
     this.sigTube.y = y;
-    this.sigLabel.position.set(x, Math.round(mid - this.sigLabel.height / 2));
-    this.loudLabel.position.set(
-      tubeX + w + SIG_ROW_GAP,
-      Math.round(mid - this.loudLabel.height / 2)
+
+    // The scale is the tube's, and a pane keeps the scale it houses (rule 4):
+    // a tick every 5, longer every 10, and the four numerals under it.
+    for (let v = 0; v <= 100; v += 5) {
+      const major = v % 10 === 0;
+      const tx = Math.round(tubeX + (w * v) / 100);
+      g.rect(tx, y - (major ? 6 : 3), 1, major ? 5 : 2).fill({
+        color: CHROME.textDim,
+        alpha: major ? 0.55 : 0.3,
+      });
+    }
+    for (let i = 0; i < SIG_NUMERALS.length; i++) {
+      const numeral = this.sigNumerals[i]!;
+      const at = tubeX + (w * SIG_NUMERALS[i]!) / 100;
+      // The ends align to the tube's ends, the stops centre on their marks.
+      const left =
+        i === 0 ? at : i === SIG_NUMERALS.length - 1 ? at - numeral.width : at - numeral.width / 2;
+      numeral.position.set(Math.round(left), STRIP.numerals);
+    }
+    // The Consortium's line at 60, dashed in the rim's colour and unlit.
+    if (this.klaxonLegend.visible) {
+      const kx = Math.round(tubeX + (w * FACTION_COMBAT.KLAXON.SIG_THRESHOLD) / 100);
+      for (let dy = y - 6; dy < y + h + 3; dy += 4) {
+        g.rect(kx, dy, 1, 2).fill({ color: CHROME.frame, alpha: 0.6 });
+      }
+    }
+
+    const lineX = tubeX + w + SIG_ROW_GAP;
+    this.loudLabel.position.set(lineX, STRIP.label);
+    this.bandLabel.position.set(
+      this.loudLabel.x + this.loudLabel.width + STRIP.dot * 2,
+      STRIP.label
     );
+    if (this.bandLabel.visible) {
+      g.circle(
+        this.loudLabel.x + this.loudLabel.width + STRIP.dot,
+        STRIP.label + this.loudLabel.height / 2,
+        1.2
+      ).fill({ color: CHROME.textDim });
+    }
+    this.klaxonLegend.position.set(lineX, STRIP.label + STRIP.legendDrop);
 
     const bar = { x: tubeX, y, w, h };
     if (!this.heard) {
@@ -9217,6 +9424,20 @@ export class EchoRenderer {
 
     const peak = this.peakSig;
     const ink = sigColor(peak);
+
+    // The band legend under the tube: the two bands the peak is not in, as
+    // unlit enamel in their own inks, so the stops say what they divide.
+    for (let i = 0; i < SIG_NUMERALS.length - 1; i++) {
+      const from = SIG_NUMERALS[i]!;
+      const to = SIG_NUMERALS[i + 1]!;
+      if (peak >= from && (peak < to || to === 100)) continue;
+      const left = tubeX + (w * from) / 100 + (i === 0 ? 0 : 3);
+      const right = tubeX + (w * to) / 100 - (i === 2 ? 0 : 3);
+      g.roundRect(left, y + h + 3, right - left, 2.5, 1.2).fill({
+        color: sigColor(from),
+        alpha: 0.35,
+      });
+    }
 
     // The hold decays toward the live value; it never drags it up.
     const elapsed = now - this.sigHoldAt;
@@ -9260,6 +9481,36 @@ export class EchoRenderer {
   }
 
   /**
+   * Lays one of the strip's cells from its rule at `x`: the rule, the icon in
+   * `ink`, then `word` over `value` (docs/ui-ux.md §12.5, "What stands on the
+   * glass"). Returns the cell's right edge, the end of its longer line, where
+   * `tail` is what stands after the value on its line: the draw's segments.
+   */
+  private placeCell(
+    g: Graphics,
+    x: number,
+    word: Text,
+    value: Text,
+    icon: StripIcon,
+    ink: number,
+    tail = 0
+  ): number {
+    this.stripRule(g, x);
+    drawStripIcon(g, icon, x + STRIP.iconX, STRIP.icon, STRIP.iconSize, ink);
+    word.position.set(x + STRIP.textX, STRIP.label);
+    value.position.set(x + STRIP.textX, STRIP.value);
+    return x + STRIP.textX + Math.max(word.width, value.width + tail);
+  }
+
+  /** The thin rule a cell stands after, centred on the pane. */
+  private stripRule(g: Graphics, x: number): void {
+    g.rect(x, STRIP_PANE.top + (STRIP_PANE.height - STRIP.ruleH) / 2, 1, STRIP.ruleH).fill({
+      color: CHROME.frame,
+      alpha: 0.35,
+    });
+  }
+
+  /**
    * Record one readout's *drawn* glyphs — where the number actually is.
    *
    * Pass one of two. Nothing is judged here: the box is the `Text`'s own, with
@@ -9292,19 +9543,42 @@ export class EchoRenderer {
   }
 
   /**
+   * Record one cell: from its icon to its longer line's end, and from its
+   * word's top to its value's foot. `right` and `bottom` reach past both, for
+   * what the value has after it on its line: the draw's segments.
+   */
+  private recordCell(
+    key: ReadoutKey,
+    word: Text,
+    value: Text,
+    spoken: string,
+    right = 0,
+    bottom = 0
+  ): void {
+    const left = value.x - STRIP.textX + STRIP.iconX;
+    this.recordDrawn(
+      key,
+      left,
+      word.y,
+      Math.max(word.x + word.width, value.x + value.width, right) - left,
+      Math.max(value.y + value.height, bottom) - word.y,
+      spoken
+    );
+  }
+
+  /**
    * Pass two: turn the drawn readouts into controls, and refuse the ones that
    * would answer for the wrong number.
    *
-   * Each control is grown to §11's target floor as far as a 52 px strip can
-   * carry it. §2 sets the console's height by that floor — "a console row is a
-   * pointer target" — and the drawn glyphs are 11-13 px tall, which is not one.
-   * The strip holds two rows in TOP_BAR_HEIGHT, so 44 apiece is arithmetically
-   * impossible without the rows overlapping each other; what is reachable is
-   * the whole of a readout's own row band, plus the gaps either side. That is a
-   * little over half the floor rather than a fifth of it. Raising the strip
-   * itself is a layout call about a permanent instrument and is not this
-   * change's to make. The SIG instrument stands across both rows in one row
-   * of its own (§3, #2182), so its control takes the whole strip.
+   * Each control is grown to §11's target floor. §2 sets the console's height
+   * by that floor — "a console row is a pointer target" — and the drawn glyphs
+   * are 12-30 px tall, which is not one. Since the glass every readout is a
+   * cell standing across the strip, its word over its value (§12.5, "What
+   * stands on the glass", #2182), so its control takes the whole strip: 66 px,
+   * over §11's 44. The SIG instrument's is the whole strip too. Two readouts
+   * share a cell, the map's name over the clock, and a readout under half the
+   * strip's height takes the line it is on: down to the value line's top, or
+   * from it, which is where the name's box is cut (`recordStrip`).
    *
    * Then two refusals, and both are about the strip having put a number where
    * it cannot be pointed at:
@@ -9342,7 +9616,7 @@ export class EchoRenderer {
    */
   private acceptStrip(): void {
     this.stripN = 0;
-    const band = TOP_BAR_HEIGHT / 2;
+    const half = TOP_BAR_HEIGHT / 2;
     const s = this.uiScale;
     const canvasW = this.hudWidth();
     const canvasH = this.hudHeight();
@@ -9353,16 +9627,13 @@ export class EchoRenderer {
       let width = this.drawnNums[i * 4 + 2]!;
       let height = this.drawnNums[i * 4 + 3]!;
 
-      if (this.drawnStrs[i * 3] === 'sig') {
-        // §3's instrument stands across the strip's middle in one row (#2182),
-        // in both rows' bands, so its control takes the whole strip: 52 px, the
-        // one readout here that clears §11's 44.
+      if (this.drawnStrs[i * 3] === 'sig' || height >= half) {
         y = 0;
         height = TOP_BAR_HEIGHT;
-      } else if (height < band) {
-        const middle = y + height / 2;
-        y = middle < band ? 0 : band;
-        height = band;
+      } else {
+        const upper = y + height / 2 < STRIP.value;
+        y = upper ? 0 : STRIP.value;
+        height = upper ? STRIP.value : TOP_BAR_HEIGHT - STRIP.value;
       }
       x = Math.max(0, x - TARGET_PAD_PX);
       width += TARGET_PAD_PX * 2;
@@ -9415,32 +9686,34 @@ export class EchoRenderer {
   private recordStrip(): void {
     this.drawnN = 0;
 
-    // §3 makes the bar, `SIG 042 / 100` and `n units · m loud` one instrument,
-    // so they are one readout: the second line explains the first. Before a
-    // room's first snapshot the instrument states no figure and its band word
-    // is held back (`heard`), so neither has a control to explain one.
+    // §3 makes the bar, `SIG 042 / 100` and `n UNITS · m LOUD` one
+    // instrument, so they are one readout: the second line explains the first.
+    // Before a room's first snapshot the instrument states no figure and its
+    // band word is held back (`heard`), so neither has a control to explain one.
     if (this.loudLabel.visible) {
-      // From the value's left edge to the second line's right, and from the
-      // highest of the three to the lowest: read off what `drawSigMeter` laid
-      // out this frame, the tube included, rather than from a second copy of
-      // its arithmetic. This method's whole rule is that it reads what the
-      // strip just laid out.
+      // From `SIG` to the census's right, and from the highest of its pieces
+      // to the lowest: read off what `drawSigMeter` laid out this frame, the
+      // tube and its numerals included, rather than from a second copy of its
+      // arithmetic. This method's whole rule is that it reads what the strip
+      // just laid out. The Consortium's legend is not in it: it explains no
+      // figure, and under the mix's word it would cover that readout's.
+      const numerals = this.sigNumerals[0]!;
       const top = Math.min(this.sigLabel.y, this.sigTube.y, this.loudLabel.y);
       const bottom = Math.max(
         this.sigLabel.y + this.sigLabel.height,
-        this.sigTube.y + SIG_METER.H,
+        numerals.y + numerals.height,
         this.loudLabel.y + this.loudLabel.height
       );
       this.recordDrawn(
         'sig',
-        this.sigLabel.x,
+        this.sigWord.x,
         top,
-        this.loudLabel.x + this.loudLabel.width - this.sigLabel.x,
+        this.loudLabel.x + this.loudLabel.width - this.sigWord.x,
         bottom - top,
-        this.sigLabel.text,
+        this.spoken.sig,
         // §3's second line is the other half of this instrument and the line
         // quotes both of its figures, but the box is named by the first — so
-        // without watching it, `4 units · 2 loud` becoming `5 units · 2 loud`
+        // without watching it, `4 UNITS · 2 LOUD` becoming `5 UNITS · 2 LOUD`
         // republishes nothing and the explanation keeps the old count.
         this.loudLabel.text
       );
@@ -9455,79 +9728,58 @@ export class EchoRenderer {
         this.bandLabel.text
       );
     }
+    // The well is the readout: `TRACKED ×n` is lit by it, and a control that
+    // stopped at the words would leave its own light unexplained.
     if (this.exposureLabel.visible) {
       this.recordDrawn(
         'tracked',
-        this.exposureLabel.x,
-        this.exposureLabel.y,
-        this.exposureLabel.width,
-        this.exposureLabel.height,
+        this.trackedWellX,
+        STRIP.well.top,
+        this.trackedWellW,
+        STRIP.well.h,
         this.exposureLabel.text
       );
     }
     if (this.resourceLabel.visible) {
-      this.recordDrawn(
-        'nodules',
-        this.resourceLabel.x,
-        this.resourceLabel.y,
-        this.resourceLabel.width,
-        this.resourceLabel.height,
-        this.resourceLabel.text
-      );
+      this.recordCell('nodules', this.cellWords.nodules, this.resourceLabel, this.spoken.nodules);
     }
     if (this.crystalLabel.visible) {
-      this.recordDrawn(
-        'crystal',
-        this.crystalLabel.x,
-        this.crystalLabel.y,
-        this.crystalLabel.width,
-        this.crystalLabel.height,
-        this.crystalLabel.text
-      );
+      this.recordCell('crystal', this.cellWords.crystal, this.crystalLabel, this.spoken.crystal);
     }
     if (this.biomassLabel.visible) {
-      this.recordDrawn(
-        'biomass',
-        this.biomassLabel.x,
-        this.biomassLabel.y,
-        this.biomassLabel.width,
-        this.biomassLabel.height,
-        this.biomassLabel.text
-      );
+      this.recordCell('biomass', this.cellWords.biomass, this.biomassLabel, this.spoken.biomass);
     }
     if (this.berthsLabel.visible) {
-      this.recordDrawn(
-        'berths',
-        this.berthsLabel.x,
-        this.berthsLabel.y,
-        this.berthsLabel.width,
-        this.berthsLabel.height,
-        this.berthsLabel.text
-      );
+      this.recordCell('berths', this.cellWords.berths, this.berthsLabel, this.spoken.berths);
     }
-    // The label and the segmented bar beside it are one instrument, so they
+    // The value and the segmented bar after it are one instrument, so they
     // are one readout — the same rule §3 puts the SIG bar and its two lines
     // under. economy.md §2 makes the draw a rate that is never banked and the
-    // bar is how it says so; a control that stopped at `DRAW 6/4` would leave
-    // the half of the instrument that carries the meaning unexplained, and
-    // leave it unseen by the refusal below (#757).
+    // bar is how it says so; a control that stopped at `6/4` would leave the
+    // half of the instrument that carries the meaning unexplained, and leave
+    // it unseen by the refusal below (#757).
     if (this.drawLabel.visible) {
-      this.recordDrawn(
+      this.recordCell(
         'draw',
-        this.drawLabel.x,
-        this.drawLabel.y,
-        Math.max(this.drawLabel.width, this.drawMeterRight - this.drawLabel.x),
-        Math.max(this.drawLabel.height, this.drawMeterBottom - this.drawLabel.y),
-        this.drawLabel.text
+        this.cellWords.draw,
+        this.drawLabel,
+        this.spoken.draw,
+        this.drawMeterRight,
+        this.drawMeterBottom
       );
     }
     if (this.mapLabel.visible) {
+      // Its box stops at the clock's line under it. The name is set in
+      // capitals, so nothing it draws hangs below that line, and the box's
+      // descent would otherwise lay the name over the clock it names the
+      // ground of, and refuse both.
+      const foot = this.clockLabel.visible ? this.clockLabel.y : Infinity;
       this.recordDrawn(
         'map',
         this.mapLabel.x,
         this.mapLabel.y,
         this.mapLabel.width,
-        this.mapLabel.height,
+        Math.min(this.mapLabel.height, foot - this.mapLabel.y),
         this.mapLabel.text
       );
     }
@@ -9541,21 +9793,22 @@ export class EchoRenderer {
         this.clockLabel.text
       );
     }
-    // The status label is the contact count only while it *is* one: before the
-    // room is live it carries the connection state instead, and a line about
-    // what your ears hold would be a lie over the word `connecting`. Nor before
-    // the room's first snapshot (`heard`), when it carries the status too.
+    // The count is a cell only while it *is* one: before the room is live it
+    // carries the connection state instead, and a line about what your ears
+    // hold would be a lie over the word `connecting`. Nor before the room's
+    // first snapshot (`heard`), when it carries the status too.
     if (this.status === 'connected' && this.heard) {
+      const word = this.cellWords.contacts;
+      const left = Math.min(word.x, this.statusLabel.x);
       this.recordDrawn(
         'contacts',
-        this.statusLabel.x,
-        this.statusLabel.y,
-        this.statusLabel.width,
-        this.statusLabel.height,
-        this.statusLabel.text
+        left,
+        word.y,
+        Math.max(word.x + word.width, this.statusLabel.x + this.statusLabel.width) - left,
+        this.statusLabel.y + this.statusLabel.height - word.y,
+        this.spoken.contacts
       );
     }
-
     this.acceptStrip();
     if (!this.stripMoved()) return;
     this.lastStripN = this.stripN;
@@ -9641,29 +9894,24 @@ export class EchoRenderer {
 
     const screenWidth = this.hudWidth();
 
-    // Top strip: stockpile, then the SIG meter — the player's own loudness is
-    // a first-class resource and sits beside the others (docs/art-direction.md).
-    // Overhung left and right by a pixel so the bevel's vertical edges fall
-    // outside the viewport: a full-width band has no left or right side to
-    // show, and drawing them would put two bright hairlines down the screen.
-    // §3's words first: the instrument is one row, and the row is as wide as
-    // they are, so the band and the separator after it wait on them.
+    // The strip: §3's instrument first — the player's own loudness is a
+    // first-class resource and sits beside the others (docs/art-direction.md)
+    // — then a cell per readout, each its icon and its word over its value
+    // (docs/ui-ux.md §12.5, "What stands on the glass", #2182). On the plate
+    // VI card the band runs a pixel past either side, so its bevel's vertical
+    // edges fall outside the viewport rather than down the screen. §3's words
+    // come first: the column is as wide as they are, and the cells wait on it.
     this.wordSig();
     const meterW = this.sigRowWidth();
+    const sigX = STRIP_PANE.side + STRIP.lead;
     this.kit.band(
       g,
       { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT },
       'bottom',
-      // Where the separator after the meter column stands, below.
-      12 + meterW + 11
+      // Where the first cell's rule stands, below.
+      sigX + meterW + STRIP.gap
     );
-
-    this.drawSigMeter(g, 12, performance.now());
-    const stockX = 12 + meterW + 22;
-    g.rect(stockX - 11, 10, 1, TOP_BAR_HEIGHT - 20).fill({
-      color: CHROME.frame,
-      alpha: 0.35,
-    });
+    this.drawSigMeter(g, sigX, performance.now());
 
     // A mission that has locked construction has nothing to build, and the
     // strip drops each economy readout that cannot move there (docs/ui-ux.md
@@ -9677,18 +9925,26 @@ export class EchoRenderer {
     // skirmish's economy would otherwise print the zeros nobody sent (#1719).
     const heard = this.heard;
     const economy = heard && this.economyShown();
-    // Where the next readout on the first row starts, so a dropped one leaves
-    // no gap; `firstRowEdge` is this, less the gap, if the draw meter is gone.
-    let nextX = stockX;
+    // The right edge of the last cell laid out, so a dropped one leaves no
+    // gap: the map name and the clock are measured against it below.
+    let edge = sigX + meterW;
+    const words = this.cellWords;
 
     this.resourceLabel.visible =
       heard &&
       (economy || this.nodules > 0 || this.nodes.some((n) => n.kind === ResourceKind.Nodule));
+    words.nodules.visible = this.resourceLabel.visible;
     if (this.resourceLabel.visible) {
-      this.resourceLabel.text = `NODULES ${this.nodules.toFixed(0)}`;
-      this.resourceLabel.style.fill = RESOURCE_COLOR[ResourceKind.Nodule];
-      this.resourceLabel.position.set(nextX, 10);
-      nextX += this.resourceLabel.width + 16;
+      this.resourceLabel.text = this.nodules.toFixed(0);
+      this.spoken.nodules = `${words.nodules.text} ${this.resourceLabel.text}`;
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.nodules,
+        this.resourceLabel,
+        'nodule',
+        RESOURCE_COLOR[ResourceKind.Nodule]
+      );
     }
 
     // Crystal appears only once a player has some or has seen a field: an
@@ -9697,21 +9953,35 @@ export class EchoRenderer {
       heard &&
       (this.crystal > 0 || this.nodes.some((n) => n.kind === ResourceKind.ResonanceCrystal));
     this.crystalLabel.visible = showCrystal;
+    words.crystal.visible = showCrystal;
     if (showCrystal) {
-      this.crystalLabel.text = `CRYSTAL ${this.crystal.toFixed(0)}`;
-      this.crystalLabel.style.fill = RESOURCE_COLOR[ResourceKind.ResonanceCrystal];
-      this.crystalLabel.position.set(nextX, 10);
-      nextX += this.crystalLabel.width + 16;
+      this.crystalLabel.text = this.crystal.toFixed(0);
+      this.spoken.crystal = `${words.crystal.text} ${this.crystalLabel.text}`;
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.crystal,
+        this.crystalLabel,
+        'crystal',
+        RESOURCE_COLOR[ResourceKind.ResonanceCrystal]
+      );
     }
 
     // Biomass appears only once a player has killed something. An always-on
     // zero would be chrome, and this HUD spends its space on decisions.
     this.biomassLabel.visible = heard && this.biomass > 0;
+    words.biomass.visible = this.biomassLabel.visible;
     if (this.biomassLabel.visible) {
-      this.biomassLabel.text = `BIOMASS ${this.biomass.toFixed(0)}`;
-      this.biomassLabel.style.fill = FAUNA_COLOR;
-      this.biomassLabel.position.set(nextX, 10);
-      nextX += this.biomassLabel.width + 16;
+      this.biomassLabel.text = this.biomass.toFixed(0);
+      this.spoken.biomass = `${words.biomass.text} ${this.biomassLabel.text}`;
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.biomass,
+        this.biomassLabel,
+        'biomass',
+        FAUNA_COLOR
+      );
     }
 
     // Berths (docs/economy.md §10): what is afloat and queued over what the
@@ -9720,12 +9990,20 @@ export class EchoRenderer {
     // decision about Foundries. Threat ink at the ceiling, where the next hull
     // is refused.
     this.berthsLabel.visible = heard && (economy || this.berths.granted > 0);
+    words.berths.visible = this.berthsLabel.visible;
     if (this.berthsLabel.visible) {
       const full = this.berths.used >= this.berths.granted;
-      this.berthsLabel.text = `BERTHS ${this.berths.used}/${this.berths.granted}`;
+      this.berthsLabel.text = `${this.berths.used}/${this.berths.granted}`;
       this.berthsLabel.style.fill = full ? UI.threat : CHROME.text;
-      this.berthsLabel.position.set(nextX, 10);
-      nextX += this.berthsLabel.width + 16;
+      this.spoken.berths = `${words.berths.text} ${this.berthsLabel.text}`;
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.berths,
+        this.berthsLabel,
+        'berths',
+        CHROME.textDim
+      );
     }
 
     // Thermal Draw, drawn as a *rate* and deliberately not like the stockpiles
@@ -9735,62 +10013,45 @@ export class EchoRenderer {
     // for a balance would be teaching the player the wrong thing about it.
     this.drawLabel.visible =
       heard && (economy || this.drawReport.capacity > 0 || this.drawReport.demand > 0);
-    let firstRowEdge = nextX - 16;
+    words.draw.visible = this.drawLabel.visible;
     if (this.drawLabel.visible) {
-      const drawX = nextX;
       const deficit = this.drawReport.satisfaction < 1;
-      this.drawLabel.text = `DRAW ${this.drawReport.capacity.toFixed(0)}/${this.drawReport.demand.toFixed(0)}`;
-      this.drawLabel.style.fill = deficit ? UI.threat : CHROME.tells;
-      this.drawLabel.position.set(drawX, 10);
+      this.drawLabel.text = `${this.drawReport.capacity.toFixed(0)}/${this.drawReport.demand.toFixed(0)}`;
+      this.drawLabel.style.fill = deficit ? UI.threat : CHROME.text;
+      this.spoken.draw = `${words.draw.text} ${this.drawLabel.text}`;
 
       // Segments, one per unit of demand, filled up to what capacity covers.
       // Discrete because draw is discrete: you have four taps or you do not.
       const segments = Math.max(1, Math.min(12, Math.ceil(this.drawReport.demand)));
       const covered = Math.round(segments * this.drawReport.satisfaction);
-      const segX = drawX + this.drawLabel.width + 8;
-      // The step, the segment's own width and where the bar sits in the row,
-      // named rather than inline because `firstRowEdge` below and the box
-      // `recordStrip` records are both measured from them (#743, #757). A
-      // second copy of any of them is a second thing to keep right, and the
-      // number that goes stale is the one nothing draws.
-      const segStep = 6;
-      const segWidth = 4;
-      const segTop = 13;
-      const segHeight = 9;
+      const seg = STRIP.seg;
+      // The bar runs on the value's line, after it: the cell is as wide as
+      // its value and the bar, so `placeCell` hears of the bar's length.
+      const tail = STRIP.ofGap + (segments - 1) * seg.step + seg.w;
+      const cellX = edge + STRIP.gap;
+      edge = this.placeCell(g, cellX, words.draw, this.drawLabel, 'draw', CHROME.textDim, tail);
+      const segX = this.drawLabel.x + this.drawLabel.width + STRIP.ofGap;
+      // On the digits' middle, which stands a little over the box's.
+      const segTop = Math.round(this.drawLabel.y + (this.drawLabel.height - seg.h) / 2 - 1);
       for (let i = 0; i < segments; i++) {
-        g.rect(segX + i * segStep, segTop, segWidth, segHeight).fill({
+        g.rect(segX + i * seg.step, segTop, seg.w, seg.h).fill({
           color: i < covered ? (deficit ? UI.threat : CHROME.tells) : CHROME.frame,
           alpha: i < covered ? 0.9 : 0.35,
         });
       }
-      // Where the strip's first row actually ends. The draw meter is the last
-      // thing on it and its segments run past `drawLabel`, so the label's own
-      // right edge is not the row's — which is the distinction #743 turned on.
-      firstRowEdge = segX + (segments - 1) * segStep + segWidth;
-      // The bar's own extent, kept for `recordStrip` (#757). It is read here
-      // rather than recomputed there for the same reason `firstRowEdge` is
-      // measured from `segStep` and `segWidth` rather than from 6 and 4: this
-      // is where the segments are drawn, so a box taken from anywhere else is
-      // a second copy of a layout. Two numbers on the instance rather than a
-      // rect, because this is the draw path and the strip's scratch exists to
-      // allocate nothing on it.
-      this.drawMeterRight = firstRowEdge;
-      this.drawMeterBottom = segTop + segHeight;
+      // The bar's own extent, kept for `recordStrip` (#757): read here, where
+      // the segments are drawn, rather than recomputed there, since a box
+      // taken from anywhere else is a second copy of a layout. Two numbers on
+      // the instance rather than a rect, because this is the draw path and
+      // the strip's scratch exists to allocate nothing on it.
+      this.drawMeterRight = segX + (segments - 1) * seg.step + seg.w;
+      this.drawMeterBottom = segTop + seg.h;
     }
-
-    // What your own noise is doing to your hearing, in words. The bed makes
-    // this audible; §11 requires it also be readable.
-    const mix = selfMixFor(this.peakSig, this.fleetSilent);
-    const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
-    this.bandLabel.text = `${mix.label.toUpperCase()}${deaf}`;
-    // The word is read off the peak SIG, so it waits for the meter (`heard`).
-    this.bandLabel.visible = heard;
-    this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
-    this.bandLabel.position.set(12 + meterW + 22, 30);
 
     // The continuous half of the exposure report. Deliberately says only how
     // well you are seen, never by whom or from where — that is all the server
-    // sends, and the HUD must not imply otherwise.
+    // sends, and the HUD must not imply otherwise. A cell of its own since the
+    // glass, in a well lit in threat, the one cell whose ink owns its glass.
     const tracked = this.exposure.tier >= ResolutionTier.Bearing;
     this.exposureLabel.visible = tracked;
     // Re-inked per frame rather than at build time: the threat colour is one of
@@ -9799,30 +10060,56 @@ export class EchoRenderer {
     this.exposureLabel.style.fill = UI.threat;
     if (tracked) {
       this.exposureLabel.text = `TRACKED \u00d7${this.exposure.trackedCount}`;
-      this.exposureLabel.position.set(this.bandLabel.x + this.bandLabel.width + 14, 30);
+      const well = STRIP.well;
+      const wellX = edge + STRIP.gap;
+      const wellW = well.textX + this.exposureLabel.width + well.padR;
+      g.roundRect(wellX, well.top, wellW, well.h, well.h / 2)
+        .fill({ color: UI.threat, alpha: 0.12 })
+        .stroke({ width: 1, color: UI.threat, alpha: 0.7 });
+      drawStripIcon(
+        g,
+        'eye',
+        wellX + well.padL,
+        STRIP.mid - STRIP.iconSize / 2,
+        STRIP.iconSize,
+        UI.threat
+      );
+      this.exposureLabel.position.set(
+        wellX + well.textX,
+        Math.round(STRIP.mid - this.exposureLabel.height / 2)
+      );
+      this.trackedWellX = wellX;
+      this.trackedWellW = wellW;
+      edge = wellX + wellW;
     }
 
+    // The count, at the right edge: the connection status stands in for it
+    // until the room has sent a snapshot (`heard`), since `0` before one is a
+    // count nobody made, and its word waits for a count to name.
     const contactCount = this.tracked.size;
-    // The connection status stands in for the count until the room has sent a
-    // snapshot (`heard`): `0 contacts` before one is a count nobody made.
-    this.statusLabel.text =
-      this.status === 'connected' && heard
-        ? `${contactCount} contact${contactCount === 1 ? '' : 's'}`
-        : this.status;
-    this.statusLabel.position.set(screenWidth - this.statusLabel.width - 12, 9);
+    const counting = this.status === 'connected' && heard;
+    this.statusLabel.text = counting ? `${contactCount}` : this.status;
+    words.contacts.visible = counting;
+    const countRight = screenWidth - STRIP_PANE.side - STRIP.countRight;
+    this.statusLabel.position.set(
+      countRight - this.statusLabel.width,
+      counting ? STRIP.value : Math.round(STRIP.mid - this.statusLabel.height / 2)
+    );
+    let countLeft = this.statusLabel.x;
+    if (counting) {
+      words.contacts.position.set(countRight - words.contacts.width, STRIP.label);
+      countLeft = Math.min(countLeft, words.contacts.x);
+      this.spoken.contacts = `${words.contacts.text} ${this.statusLabel.text}`;
+    }
+    const countRule = countLeft - STRIP.gap;
+    this.stripRule(g, countRule);
 
-    // Left of the contact count, on the same line: the ground you are on is
-    // context, not a live number. On the top bar rather than over the world,
+    // The map's name over the clock, left of the count: the ground you are on
+    // is context, not a live number. On the strip rather than over the world,
     // because everything drawn over the world is information about the match.
     //
-    // It is also the only thing on this strip that may be dropped when the
-    // strip runs out of room, and at 200% UI scale on a 1440 px window it has
-    // to be: everything to its left is either a live number or one of §11's
-    // audio-parity readouts, and the ground you are standing on does not change.
-    //
-    // The clock sits between them (#208): it is the log's T+ axis made live —
-    // the same stamp() the log's rows use, so the two agree to the second by
-    // construction.
+    // The clock is the log's T+ axis made live (#208) — the same stamp() the
+    // log's rows use, so the two agree to the second by construction.
     //
     // Two things yield when the strip runs out of room, in this order: the
     // map name, which is context rather than a number, and then the clock
@@ -9830,24 +10117,12 @@ export class EchoRenderer {
     // is either a live number or one of §11's audio-parity readouts. A
     // missing clock is a smaller loss than an unreadable one.
     //
-    // This once argued from a clock printed *over* `TRACKED ×n`, and that
-    // reading is dead: `TRACKED` is on the second row and no drop decided
-    // here can reach it. It is worth recording as gone, because believing it
-    // is what put the measurement below on the wrong row for as long as it
-    // was there.
-    //
-    // Measured against the row the two of them are *on* (#743). This used to
-    // read the second row — `exposureLabel` when tracked and `bandLabel` when
-    // not — and both of those sit at y = 30 while everything gated here is at
-    // y = 10, so its answer carried no information about the row that could
-    // actually collide — and across §13's sweep it found room at every scale
-    // right through 200%. The two readouts were
-    // then printed over the stockpile row's own right-hand end rather than
-    // yielding — the draw meter, whose segments run past the `DRAW` label,
-    // and the map name reaches it first. Which UI scale that starts at is a
-    // fact about how wide the stockpiles happen to be, so it lives in
-    // docs/ui-ux.md §13 with the fixture it was swept on. The yield order
-    // above is unchanged; only the measurement was wrong.
+    // Measured against the row the two of them are *on* (#743): `edge`, the
+    // last cell's right, the draw meter's segments or `TRACKED`'s well
+    // included. Until #743 this read a second row the two could never collide
+    // with, and printed them over the stockpiles rather than yielding. Which
+    // UI scale the yield starts at is a fact about how wide the cells happen
+    // to be, so it lives in docs/ui-ux.md §13 with the fixture it was swept on.
     //
     // A dropped clock is not re-stamped every second (#857). Reading `width`
     // after a new stamp costs a `CanvasTextMetrics.measureText`, drawn or
@@ -9868,17 +10143,22 @@ export class EchoRenderer {
     if (this.clockLabel.visible || clock.length !== this.clockLabel.text.length) {
       this.clockLabel.text = clock;
     }
-    this.clockLabel.visible =
-      heard && this.statusLabel.x - 16 - firstRowEdge >= this.clockLabel.width + 16;
+    // The room for one cell between the last one and the count's rule: its
+    // own rule, its icon, and its longer line.
+    const room = countRule - STRIP.gap - (edge + STRIP.gap) - STRIP.textX;
+    this.clockLabel.visible = heard && room >= this.clockLabel.width;
     if (this.clockLabel.visible) this.clockLabel.text = clock;
-    const rightEdge = this.clockLabel.visible
-      ? this.statusLabel.x - this.clockLabel.width - 16
-      : this.statusLabel.x;
-    if (this.clockLabel.visible) this.clockLabel.position.set(rightEdge, 10);
-    this.mapLabel.visible =
-      this.mapNamed && rightEdge - 16 - firstRowEdge >= this.mapLabel.width + 16;
-    if (this.mapLabel.visible) {
-      this.mapLabel.position.set(rightEdge - this.mapLabel.width - 16, 10);
+    const clockW = this.clockLabel.visible ? this.clockLabel.width : 0;
+    this.mapLabel.visible = this.mapNamed && room >= Math.max(this.mapLabel.width, clockW);
+    if (this.clockLabel.visible || this.mapLabel.visible) {
+      const longer = Math.max(clockW, this.mapLabel.visible ? this.mapLabel.width : 0);
+      const cellX = countRule - STRIP.gap - STRIP.textX - longer;
+      this.stripRule(g, cellX);
+      if (this.clockLabel.visible) {
+        drawStripIcon(g, 'clock', cellX + STRIP.iconX, STRIP.icon, STRIP.iconSize, CHROME.textDim);
+        this.clockLabel.position.set(cellX + STRIP.textX, STRIP.value);
+      }
+      this.mapLabel.position.set(cellX + STRIP.textX, STRIP.label);
     }
 
     // The strip is laid out; say where it ended up, so the DOM overlay can
