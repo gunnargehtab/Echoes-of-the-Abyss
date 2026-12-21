@@ -33,10 +33,10 @@
 │                      hint line — why a press did nothing               │
 │ ┌BUILD┬FOUNDRY┬SLIPWAY┬SQUAD┐                                  ┌MENU┐  │
 │ ┌───────┬───────────┬──────────┬───────────────┬─────────────────────┐ │
-│ │ SCOPE │ SELECTION │ FLEET    │ COMMANDS      │ PRODUCTION          │ │
-│ │       │ name  PR2 │ ▢▢▢▢▢    │ ┌──┬──┬──┬──┐ │ BASTION HARVEST 14s │ │
+│ │ SCOPE │ SELECTION │ FLEET  n │ COMMANDS      │ PRODUCTION          │ │
+│ │       │ name  PR2 │ ▢▢   ▢▢  │ ┌──┬──┬──┬──┐ │ BASTION HARVEST 14s │ │
 │ │(scope)│ hull ▓▓▓▓ │ 1 2 3 4 5│ ├──┼──┼──┼──┤ │ ▓▓▓▓▓▓▓░░░░░░░░░░░░ │ │
-│ │       │ six stats │ n hulls  │ └──┴──┴──┴──┘ │ FOUNDRY idle      — │ │
+│ │       │ six stats │ IDLE     │ └──┴──┴──┴──┘ │ FOUNDRY idle      — │ │
 │ └───────┴───────────┴──────────┴───────────────┴─────────────────────┘ │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -1870,6 +1870,33 @@ With several selected, HULL and its bar are the whole selection's, as the frames
 Corvettes into `742 / 840`, and SIG is its loudest. The rest is the first selected's, the
 hull the depth readout reads (§8). The client's card printed three lines in the data face;
 the frames' cells replaced them, and the speed penalty left its line for SPEED (§7).
+
+**The fleet card** stands in the console's fleet block, 258 units wide, where the frames
+draw 260 and the client's block was 230. The frames' five group keys need 260 at their
+12-unit margins. At 258 they are still 44 units wide, §11's floor, inside 11-unit margins,
+and the block still stands on a 1,440 px window, which 260 would cost it by 2 units (§2's
+order). The census stands in the title row. Under it are three rows 44 units tall and 4
+apart, each the card's width inside its margins:
+
+| Part | What stands |
+| --- | --- |
+| Census | `3 HULLS · 2 STRUCTURES` at the title's right, in the body face at 12 px in the label ink, spaced. It counts the player's own hulls and structures and nothing else |
+| Hulls in hand | two chips side by side, 6 apart. Each holds a hull's icon 16 units square in the label ink, then its short class as the production rows print it, `CRV`, in the body face at 13 px, weight 600, spaced, in the text ink. Under the class is a bar 6 units tall with round ends: friendly up to the hull's share, in threat ink while the hull is under half. While the hull runs silent, an `S` stands at the chip's right, in the data face at 12 px in the tells ink, in a capsule of its own. A press selects that hull alone |
+| Groups | five keys, `1` to `5`, 44 units square and 4 apart: the digit in the data face at 18 px, and under it the count, `×2`, in the data face at 12 px in the label ink. A key holding a group is live, with its digit in the text ink. A press recalls the group as its digit does, and a second press centres on it (§9). An empty key is a dim well, its digit in the label ink and `–` under it, and a press says in the hint line how to fill it |
+| Idle | one row across the card. While an own hull waits on the player, it is a control lit in the asks ink, `IDLE — 1 WAITING`, and a press selects the next waiting hull and centres on it, round them all in turn. With none waiting it is a dim well reading `IDLE — NONE` in the label ink |
+
+The frames draw two Corvettes in hand and one waiting hull. The rest is read here:
+
+| Case | Reading |
+| --- | --- |
+| More than two hulls in hand | the first chip is the lead, the first selected, which the selection card reads. The second stands for the rest: `+4`, its bar their summed hull, its `S` while every one of them runs silent. That chip is a well, not a control |
+| No hull in hand | one dim well across the row, `NO HULL SELECTED` in the label ink |
+| What waits | a Harvester the server reports idle, mined out or without a yard: §5's idle notice. Its mark breathes on the scope and its row stands in the log, and this row is the press that goes to it |
+| The frames' `I` key | not bound. A key is a §9 change, which a card does not make, so the press is the row's route. Its hover line says what the press does |
+| Before the first snapshot | the census and the idle row's words are held back, as §2 holds every figure a snapshot carries |
+
+Every control here says what a press does in the hint line while the pointer rests on it,
+as a command cell does (§7).
 
 ---
 
