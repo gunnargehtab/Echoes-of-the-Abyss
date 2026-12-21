@@ -126,6 +126,52 @@ Every camera is inside gate 6's 8 ms ([r1](searchlights/stations-r1.json),
 beams, the same cameras read 2.97 to 4.55 ms with six
 ([issue-1637/gpu](../issue-1637/gpu/README.md#the-runs-of-16-december)).
 
+## The two steps never called
+
+Two built High steps were never put to the owner, and their frames predate #2177, #2186, #2185
+and #2197. Before the call on accepting High whole they were taken again on `main`
+`3de0bb5c`, on 21 December 2026, from 02:08 to 02:10: three drives on fresh servers,
+headed Edge on the GTX 1070 (ANGLE, D3D11, `software: false`), 1920 × 1080, reduced
+motion on, each exiting 0 with no console error.
+
+**A deep fish's photophores as world light** (#1857;
+[issue-1857](../issue-1857/README.md)). [pocket.mjs](../issue-1857/pocket.mjs) unchanged:
+the ring of six from the pocket eye at [Low](uncalled/1857-pocket/01-low-pocket.png) and
+[High](uncalled/1857-pocket/02-high-pocket.png), and
+[the flight eye](uncalled/1857-pocket/03-high-flight.png) at High, 40 m from the ring.
+High reports 156 seat lights and no stipple dot; Low, 156 dots and no seat light
+([readings](uncalled/1857-pocket/readings.json)). Read with
+[seats.py](../issue-1857/seats.py):
+
+| What | Six fish's peaks, of 255 | The water between |
+| --- | --- | --- |
+| Low: the stipple's dots | 127, 145, 168, 180, 186, 237 | 6 |
+| High: the seat lights | 61, 67, 85, 92, 102, 107 | 1 |
+| High, the flight eye: one fish (`--near 440,405,520,450`) | 183, 22 px over the Corvette lamp's 165 | |
+
+![The ring from the pocket eye at four times size: Low, then High](uncalled/1857-pocket/beside.png)
+
+At 40 m a flank's three seats read as [one pale patch](uncalled/1857-pocket/near.png).
+
+**A standing prop's shadow in a beam** (#1927; [issue-1927](../issue-1927/README.md)).
+It is #2175's 1926 drive, the Cruiser staged west of the vent stand by
+[the staging patch](../issue-1926/staging.patch), at High, with its one bow beam since #2186.
+The control is the same tree with no stand aimed into a beam's tile, so none casts
+and hulls still do. The run script applies it with `sed` and restores the file.
+
+| Camera | Stands cast | Control |
+| --- | --- | --- |
+| Home | [on](uncalled/1927-on/01-high-home.png) | [off](uncalled/1927-off/01-high-home.png) |
+| Close | [on](uncalled/1927-on/02-high-close.png) | [off](uncalled/1927-off/02-high-close.png) |
+| Vent | [on](uncalled/1927-on/03-high-vent.png) | [off](uncalled/1927-off/03-high-vent.png) |
+
+![The vent stand at twice size: the control on the left, the stands casting on the right](uncalled/1927-pair-x2.jpg)
+
+`framediff.mjs` on the Vent pair, #1927's own boxes ([map](uncalled/1927-diff.png)): the
+lee behind the near chimney moves by 12.67 of 255, 74.69 % of it by more than 2, where #1927
+read 13.03 and 78.41 %; the frame's world area by 0.48. The stands add three calls
+a camera. Gate 6's reading of this tree is the station table above.
+
 ## Reproduce
 
 [run.sh](run.sh) takes the whole set in one pass, about 37 minutes. It starts and stops
@@ -148,6 +194,12 @@ The searchlight look's run took 14 minutes, a fresh server a drive, writing to
 
 ```bash
 bash docs/screenshots/issue-2175/searchlights/run.sh
+```
+
+The two uncalled steps' run took two minutes, writing to `.dev-loop/2175u` or to `OUT`:
+
+```bash
+bash docs/screenshots/issue-2175/uncalled/run.sh
 ```
 
 ## Related
