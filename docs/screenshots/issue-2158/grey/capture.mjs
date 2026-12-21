@@ -15,8 +15,8 @@
  * owner judged grey plate on, so its page also dollies from home to the
  * hulls, a screenshot a step, for the clip.
  *
- * `QUALITY=high` sets the Graphics quality to High; the default was Low when this ran,
- * and is High since #2175.
+ * `QUALITY=high` or `QUALITY=low` sets the Graphics quality; unset, the default draws,
+ * which was Low when this ran and is High since #2175.
  * `PALETTE=<name>` seeds a colour-vision palette (palette.ts `PaletteName`).
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed
  * browser; readings.json says which rasteriser drew, and holds each own
@@ -67,10 +67,13 @@ for (const navy of navies) {
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
-  // The default quality is Low. High is seeded as the settings panel stores it,
-  // and so is a colour-vision palette (`PALETTE=tritanopia`; #2154).
+  // The default quality was Low when this ran and is High since #2175. A quality
+  // is seeded as the settings panel stores it, a pick, and so is a colour-vision
+  // palette (`PALETTE=tritanopia`; #2154).
   const seed = {
-    ...(process.env.QUALITY === 'high' ? { graphicsQuality: 'high' } : {}),
+    ...(process.env.QUALITY === 'high' || process.env.QUALITY === 'low'
+      ? { graphicsQuality: process.env.QUALITY, graphicsQualityChosen: true }
+      : {}),
     ...(process.env.PALETTE ? { palette: process.env.PALETTE } : {}),
   };
   if (Object.keys(seed).length)

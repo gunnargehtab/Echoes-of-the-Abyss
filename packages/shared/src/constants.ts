@@ -777,7 +777,7 @@ export const HIGH_GRAPHICS = {
      * belly"; #1867), accepted by the owner on 24 November 2026 on the named
      * GPU's Close frame, so the doc's table moves first and highSpec.test.ts
      * holds the two together. `JELLY` but its `SPILL` and `COMB` are SPEC too
-     * (#1939); the rest of `LIFE` stays TUNABLE. The owner's
+     * (#1939), and the rest of `LIFE` since 17 and 21 December 2026 (#2175). The owner's
      * target is one seen from below, a smooth
      * pale belly on wings at work. `STROKE` is the wings' beat about the
      * file's still pose: one a `PERIOD_S`, a wave from the body's edge,

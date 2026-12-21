@@ -44,7 +44,7 @@ export function highRefusal(view: {
 
 /**
  * What the view is drawing. `high` is the lit world layer; `low` is the
- * shipped renderer, asked for or not; `unavailable: <reason>` is High asked
+ * renderer on counted budgets, asked for or not; `unavailable: <reason>` is High asked
  * for and refused, by the display or by a view High does not reach yet.
  */
 export type GraphicsQualityState = 'low' | 'high' | `unavailable: ${string}`;
