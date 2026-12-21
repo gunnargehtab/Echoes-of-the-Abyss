@@ -2,33 +2,20 @@
  * The selection card's first line — docs/ui-ux.md §9, "The card names a
  * mission's hull".
  *
- * Its own module so a test can hold the line to the section without booting a
- * renderer: the class alone in a skirmish, the mission's name for the hull
- * before the class in a mission that names it, and the rest of a selection
- * counted after either, or the whole of it before a class it shares.
- * Uppercase here, because the card's name is set in capitals (§12.5) and
- * canvas text has no text-transform.
+ * The class alone in a skirmish, the mission's name for the hull before the
+ * class in a mission that names it, and the rest of a selection counted after
+ * either, or the whole of it before a class it shares. Uppercase here, because
+ * §9 writes the card's name in capitals and canvas text has no text-transform.
  *
  * The name comes from the server's own-force list (`OwnUnit.callsign`) and is
  * never looked up here: a mission's literal is the server's, and the client
  * names only what it was told is its own.
- */
-export function cardTitle(
-  className: string,
-  callsign: string | undefined,
-  selected: number,
-  oneClass = false
-): string {
-  const { name, cls, count } = cardTitleParts(className, callsign, selected, oneClass);
-  return name + cls + count;
-}
-
-/**
- * The same line in its three parts, so the card can cut the class where the
+ *
+ * The line comes in its three parts, so the card can cut the class where the
  * whole will not fit and keep what the line is for (§12.5): `name` is a
  * mission's name with its dot, or a count of one class (`2 × `), `cls` the
  * class, and `count` the rest of a selection (` +2`). Any may be empty but
- * the class.
+ * the class, and the three joined are §9's line.
  */
 export function cardTitleParts(
   className: string,

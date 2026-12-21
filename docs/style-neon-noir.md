@@ -1276,8 +1276,9 @@ off the ground.
   `abyss-glass`, `UI.threat` = `neon-red`, …). It also carries the two type
   voices for canvas text (`FONT_DISPLAY`, `FONT_DATA`), because Pixi cannot
   read CSS custom properties: the display voice belongs to title-weight
-  elements only — the verdict banner and panel title strips — and every
-  readout stays in the data voice. The selection card's name is in the body
+  elements only — the verdict banner, panel title strips, and the strip's
+  `SIG` and map name ([ui-ux.md](ui-ux.md) §12.5) — and every readout stays
+  in the data voice. The selection card's name is in the body
   face ([ui-ux.md](ui-ux.md) §12.5).
 
 - `packages/frontend/src/game/hudDress.ts` — the glass's inks and the four navies' tints,

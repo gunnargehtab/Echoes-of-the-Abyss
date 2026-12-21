@@ -2827,9 +2827,10 @@ export class EchoRenderer {
 
   private buildHudText(): void {
     const mono = { fontFamily: DRESS.fontData, fill: CHROME.text };
-    // The display voice, for the title-weight elements this HUD owns: the
-    // verdict banner and the blocks' titles. Readouts stay in the data voice
-    // and words in the body face — docs/style-neon-noir.md "Typography".
+    // The display voice, for the title-weight words built here: the strip's
+    // `SIG` and the map's name, and the verdict banner. The blocks' titles take
+    // the same face in `blockTitle`. Readouts stay in the data voice and words
+    // in the body face — docs/style-neon-noir.md "Typography".
     const display = {
       fontFamily: DRESS.fontDisplay,
       fontWeight: DRESS.displayWeight,

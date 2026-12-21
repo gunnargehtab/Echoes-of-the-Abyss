@@ -10791,34 +10791,44 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
     // §9's own example beside two chips: `THE FIRST · CORVETTE +2` is wider
     // than the room at 14 px, and HULL's sum reads as one hull's without the
     // count. The words are fitted to the narrowest navy's room, so the four
-    // read one name where their rooms differ by their rims.
+    // read one name where their rooms differ by their rims. The second case
+    // is the one that tells: beside the rating alone, the four rooms straddle
+    // a letter at 14 px, so fitting each navy to its own room would cut the
+    // Directorate's and the Knights' a letter later than the others'.
     const escorts = [62, 63].map((id) => ({ ...corvette(), id }));
-    const first = (unit: OwnUnit): OwnUnit =>
-      unit.id === 11 ? { ...unit, callsign: 'The First' } : unit;
-    const names = new Set<string>();
-    for (const faction of [
-      Faction.Bathyarch,
-      Faction.Pelagia,
-      Faction.Directorate,
-      Faction.Hadron,
-    ]) {
-      const world = await card([11, 62, 63], first, escorts, faction);
-      try {
-        const { cardName, cardPr, cardTorp } = glassOf(world);
-        assert.ok(
-          cardName.text.startsWith('THE FIRST · '),
-          `the name keeps its place: ${cardName.text}`
-        );
-        assert.ok(cardName.text.endsWith(' +2'), `and the count: ${cardName.text}`);
-        assert.ok(Number(cardName.style.fontSize) >= 14, 'set no smaller than 14 px');
-        const chipsLeft = Math.min(cardPr.x, cardTorp.x) - 8;
-        assert.ok(cardName.x + cardName.width <= chipsLeft, 'clear of the chips');
-        names.add(cardName.text);
-      } finally {
-        world.teardown();
+    for (const [callsign, torpedoes] of [
+      ['The First', corvette().torpedoes],
+      ['The Patient Listener', undefined],
+    ] as const) {
+      const first = (unit: OwnUnit): OwnUnit =>
+        unit.id === 11 ? { ...unit, callsign, torpedoes } : unit;
+      const names = new Set<string>();
+      for (const faction of [
+        Faction.Bathyarch,
+        Faction.Pelagia,
+        Faction.Directorate,
+        Faction.Hadron,
+      ]) {
+        const world = await card([11, 62, 63], first, escorts, faction);
+        try {
+          const { cardName, cardPr, cardTorp } = glassOf(world);
+          assert.equal(cardTorp.visible, torpedoes !== undefined, 'TORP as the case has it');
+          assert.ok(
+            cardName.text.startsWith(`${callsign.toUpperCase()} · `),
+            `the name keeps its place: ${cardName.text}`
+          );
+          assert.ok(cardName.text.includes('…'), `cut short: ${cardName.text}`);
+          assert.ok(cardName.text.endsWith(' +2'), `and the count: ${cardName.text}`);
+          assert.ok(Number(cardName.style.fontSize) >= 14, 'set no smaller than 14 px');
+          const chipsLeft = Math.min(cardPr.x, cardTorp.visible ? cardTorp.x : Infinity) - 8;
+          assert.ok(cardName.x + cardName.width <= chipsLeft, 'clear of the chips');
+          names.add(cardName.text);
+        } finally {
+          world.teardown();
+        }
       }
+      assert.equal(names.size, 1, `one name in every navy: ${[...names].join(' | ')}`);
     }
-    assert.equal(names.size, 1, `one name in every navy: ${[...names].join(' | ')}`);
   });
 
   it("cuts a mission's name too long even so, keeping its count", async () => {
