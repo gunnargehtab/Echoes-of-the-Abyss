@@ -6474,7 +6474,7 @@ describe('a hull cell says what the hull does under the pointer (#1886)', () => 
  */
 describe('the command card when it is offered more than it holds', () => {
   /** Click a hull on the conn view, the way the attack-move tests do. */
-  it('keeps every order a torpedo hull can give, and moves the count to the stat line', async () => {
+  it('keeps every order a torpedo hull can give, and the count on the selection card', async () => {
     const world = await boot();
     try {
       const corvette = cannedSnapshot().units.find((unit) => unit.torpedoes !== undefined);
@@ -6505,13 +6505,13 @@ describe('the command card when it is offered more than it holds', () => {
       }
 
       // The count is still readable, on the block that already carries this
-      // hull's numbers rather than on one of twelve order cells.
+      // hull's numbers rather than on one of twelve order cells: a chip
+      // beside its rating on the glass card (docs/ui-ux.md §12.5).
+      const torp = (world.chart as unknown as { cardTorp: Text }).cardTorp;
+      assert.ok(torp.visible && torp.text === 'TORP 2', 'the count is not on the selection card');
+      const cells = (world.chart as unknown as { barButtons: Array<{ label: string }> }).barButtons;
       assert.ok(
-        lines.some((line) => /HULL .*SIG .*TORP 2/.test(line)),
-        'the torpedo count is not on the selection block’s stat line'
-      );
-      assert.ok(
-        !lines.some((line) => line.trim().startsWith('TORP ')),
+        !cells.some((cell) => cell.label.startsWith('TORP')),
         'TORP is still holding a command cell'
       );
     } finally {
@@ -9623,6 +9623,31 @@ describe('a hull with its dredge struck (#1283)', () => {
  * Read off the draw instructions: a mark is a stroke in the accent on the
  * selection card, and a rule is a 1 px fill in the accent across a block.
  */
+/** The selection card's texts on the glass (docs/ui-ux.md §12.5, "The selection card"). */
+type GlassCard = {
+  cardGroup: Text;
+  cardName: Text;
+  cardPr: Text;
+  cardTorp: Text;
+  cardLabels: Text[];
+  cardValues: Text[];
+  cardDepthTag: Text;
+  cardSpeedWord: Text;
+  cardStateWords: Text;
+  cardStateGloss: Text;
+};
+const glassOf = (world: Booted) => world.chart as unknown as GlassCard;
+/** The value under `label`, one of the card's six cells. */
+function cellOf(world: Booted, label: string): Text {
+  const card = glassOf(world);
+  const i = card.cardLabels.findIndex((text) => text.text === label);
+  assert.ok(i >= 0, `the card has no ${label} cell`);
+  return card.cardValues[i]!;
+}
+/** Whether a box spans some of `text`'s line. */
+const onLineOf = (box: { minY: number; maxY: number }, text: Text): boolean =>
+  box.maxY >= text.y && box.minY <= text.y + text.height;
+
 describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   type Chart = { selected: Set<number>; infoGraphics: Graphics; hudGraphics: Graphics };
   const chartOf = (world: Booted) => world.chart as unknown as Chart;
@@ -10295,15 +10320,14 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
-  it("leads the card with a mission's name for the hull, and keeps it off the PR badge", async () => {
+  it("leads the card with a mission's name for the hull, and keeps it off the chips", async () => {
     // docs/ui-ux.md §9, "The card names a mission's hull" (#1886): the name the
     // own-force list carries, before the class, and nothing added without one.
-    type Card = { infoName: Text; infoBadge: Text };
-    const card = (world: Booted) => world.chart as unknown as Card;
+    // On the glass the chips stand at the name row's right (§12.5).
     const plain = await selected(Faction.Hadron, {});
     let className: string;
     try {
-      className = card(plain).infoName.text;
+      className = glassOf(plain).cardName.text;
       assert.ok(!className.includes('·'), `a skirmish hull reads its class alone: ${className}`);
     } finally {
       plain.teardown();
@@ -10311,14 +10335,16 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     // The longest name a mission authors, on purpose.
     const named = await selected(Faction.Hadron, { callsign: 'Tender Three' });
     try {
-      const { infoName, infoBadge } = card(named);
-      assert.equal(infoName.text, `TENDER THREE · ${className}`);
-      assert.ok(infoBadge.visible, 'the premise: a PR badge');
-      const badgeLeft = infoBadge.x - infoBadge.width / 2;
+      const { cardName, cardPr, cardTorp } = glassOf(named);
+      assert.equal(cardName.text, `TENDER THREE · ${className}`);
+      assert.ok(cardPr.visible && cardTorp.visible, 'the premise: PR and TORP chips');
+      // A capsule's words stand in from its edge by the frames' 8-unit padding.
+      const chipsLeft = Math.min(cardPr.x, cardTorp.x) - 8;
       assert.ok(
-        infoName.x + infoName.width < badgeLeft,
-        `the name runs into the badge (${infoName.x + infoName.width} >= ${badgeLeft})`
+        cardName.x + cardName.width < chipsLeft,
+        `the name runs into the chips (${cardName.x + cardName.width} >= ${chipsLeft})`
       );
+      assert.ok(Number(cardName.style.fontSize) >= 14, 'and is set no smaller than 14 px');
     } finally {
       named.teardown();
     }
@@ -10340,62 +10366,64 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
-  it('stands the Klaxon mark between the SIG it marks and the next word', async () => {
+  it('stands the Klaxon mark between the SIG it marks and the next cell', async () => {
     const world = await selected(Faction.Bathyarch, { sig: 72 });
     try {
-      const line = (world.chart as unknown as { infoLine1: Text }).infoLine1;
-      const cell = line.width / line.text.length;
-      const sigEnd = line.x + cell * (line.text.indexOf('SIG 72') + 'SIG 72'.length);
-      const torp = line.x + cell * line.text.indexOf('TORP');
+      const sig = cellOf(world, 'SIG');
+      const next = cellOf(world, 'DEPTH');
+      assert.equal(sig.text, '72', 'the premise');
       // The mark's own strokes, not the card's bounds: the hull bar alone
       // spans most of the card and would pass any test of the whole.
       const marks = marksIn(world, accentOf(Faction.Bathyarch));
       assert.ok(marks.length > 0, 'the premise: a mark');
       for (const mark of marks) {
         const box = (mark.data as { path: GraphicsPath }).path.bounds;
+        const sigEnd = sig.x + sig.width;
         assert.ok(box.minX >= sigEnd, `the mark starts past SIG 72 (${box.minX} < ${sigEnd})`);
-        assert.ok(box.maxX <= torp, `the mark ends before TORP (${box.maxX} > ${torp})`);
-        assert.ok(
-          box.maxY >= line.y && box.minY <= line.y + line.height,
-          'the mark shares the line it marks'
-        );
+        assert.ok(box.maxX <= next.x, `the mark ends before DEPTH (${box.maxX} > ${next.x})`);
+        assert.ok(onLineOf(box, sig), 'the mark shares the line it marks');
       }
     } finally {
       world.teardown();
     }
   });
 
-  it("prints Silent Running's speed penalty, and marks the Commune's alone", async () => {
-    // docs/ui-ux.md §7: the live penalty as a number on a line of its own, the
-    // Commune's the same number with its mark. SIG 8 keeps the Klaxon out.
-    type Card = { infoLine1: Text; infoLine3: Text };
-    const card = (world: Booted) => world.chart as unknown as Card;
+  it("prints Silent Running's speed penalty in SPEED, and marks the Commune's alone", async () => {
+    // docs/ui-ux.md §7: the live penalty as a number in the card's SPEED cell,
+    // then its word, and the Commune's the same number with its mark between
+    // the two. SIG 8 keeps the Klaxon out.
     const commune = await selected(Faction.Pelagia, { silentRunning: true, sig: 8 });
     try {
-      const line = card(commune).infoLine3;
-      assert.ok(line.visible && line.text === 'SPEED −20%', `the Commune pays −20%: ${line.text}`);
-      assert.ok(!card(commune).infoLine1.text.includes('SPEED'), 'the first line keeps its room');
-      const end = line.x + line.width;
+      const speed = cellOf(commune, 'SPEED');
+      const word = glassOf(commune).cardSpeedWord;
+      assert.equal(speed.text, '−20%', 'the Commune pays −20%');
+      assert.ok(word.visible && word.text === 'silent', 'then the word');
       const marks = marksIn(commune, accentOf(Faction.Pelagia));
       assert.ok(marks.length > 0, 'the Commune penalty wears its mark');
       for (const mark of marks) {
         const box = (mark.data as { path: GraphicsPath }).path.bounds;
+        const end = speed.x + speed.width;
         assert.ok(box.minX >= end, `the mark stands past the penalty (${box.minX} < ${end})`);
-        assert.ok(box.maxY >= line.y && box.minY <= line.y + line.height, 'on the line it marks');
+        assert.ok(box.maxX <= word.x, `and before its word (${box.maxX} > ${word.x})`);
+        assert.ok(onLineOf(box, speed), 'on the line it marks');
       }
     } finally {
       commune.teardown();
     }
     const consortium = await selected(Faction.Bathyarch, { silentRunning: true, sig: 8 });
     try {
-      assert.equal(card(consortium).infoLine3.text, 'SPEED −45%', 'everybody else pays −45%');
+      const speed = cellOf(consortium, 'SPEED');
+      assert.equal(speed.text, '−45%', 'everybody else pays −45%');
+      const word = glassOf(consortium).cardSpeedWord;
+      assert.ok(word.visible && word.x >= speed.x + speed.width, 'its word after it');
       assert.equal(marksIn(consortium, accentOf(Faction.Bathyarch)).length, 0, 'unbent: no mark');
     } finally {
       consortium.teardown();
     }
     const loud = await selected(Faction.Pelagia, { silentRunning: false, sig: 30 });
     try {
-      assert.equal(card(loud).infoLine3.visible, false, 'no penalty while not silent');
+      assert.equal(cellOf(loud, 'SPEED').text, '—', 'no penalty while not silent');
+      assert.equal(glassOf(loud).cardSpeedWord.visible, false);
       assert.equal(marksIn(loud, accentOf(Faction.Pelagia)).length, 0);
     } finally {
       loud.teardown();
@@ -10405,8 +10433,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   it('prints no speed penalty for a hull with its engine off', async () => {
     const world = await selected(Faction.Pelagia, { silentRunning: true, engineOff: true, sig: 4 });
     try {
-      const line = (world.chart as unknown as { infoLine3: Text }).infoLine3;
-      assert.equal(line.visible, false, `an engine-off hull is not moving: ${line.text}`);
+      const speed = cellOf(world, 'SPEED');
+      assert.equal(speed.text, 'drive off', `an engine-off hull is not moving: ${speed.text}`);
+      assert.equal(glassOf(world).cardSpeedWord.visible, false);
       assert.equal(marksIn(world, accentOf(Faction.Pelagia)).length, 0);
     } finally {
       world.teardown();
@@ -10526,8 +10555,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       world.chart.setIdentity(0, Faction.Bathyarch);
       chartOf(world).selected.add(13);
       world.frame(2);
-      const line = (world.chart as unknown as { infoLine1: Text }).infoLine1;
-      assert.ok(line.text.includes('SIG 62'), `the premise: the card reads ${line.text}`);
+      const sig = cellOf(world, 'SIG');
+      assert.equal(sig.text, '62', 'the premise: the card reads SIG 62');
       assert.equal(marksIn(world, accentOf(Faction.Bathyarch)).length, 0);
     } finally {
       world.teardown();
@@ -10554,8 +10583,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     ] as const) {
       const world = await structureAt(kind);
       try {
-        const line = (world.chart as unknown as { infoLine1: Text }).infoLine1;
-        assert.ok(line.text.includes('SIG 70'), `the premise: the card reads ${line.text}`);
+        const sig = cellOf(world, 'SIG');
+        assert.equal(sig.text, '70', 'the premise: the card reads SIG 70');
         assert.equal(marksIn(world, ink).length > 0, lit, `${kind} at SIG 70`);
       } finally {
         world.teardown();
@@ -10563,19 +10592,28 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
-  it("waits on the SOUR line, rather than marking the Lid's depth or the separator", async () => {
-    // `SOUR — BLEEDING at 50m · dive below 150m`: the hull's `50m` has a `·`
-    // a cell after it, so there is no room, and the `50m` at the tail of the
-    // Lid's `150m` is not the hull's depth.
+  it("marks the hull's depth on the SOUR line, never the Lid's depth in its words", async () => {
+    // `SOUR — bleeding · dive below 150 m` names the Lid's depth, which is not
+    // where the hull is: the mark stands beside DEPTH's `50 m` alone (§12.5).
     const world = await selected(Faction.Directorate, {
       depth: 50,
       sourS: LID.GRACE_S + 5,
       pressureRating: 3,
     });
     try {
-      const line = (world.chart as unknown as { infoLine2: Text }).infoLine2;
-      assert.ok(line.text.startsWith('SOUR'), `the premise: the SOUR line, not ${line.text}`);
-      assert.equal(marksIn(world, accentOf(Faction.Directorate)).length, 0);
+      const { cardStateWords, cardStateGloss } = glassOf(world);
+      assert.equal(cardStateWords.text, 'SOUR', 'the premise: the SOUR line');
+      assert.ok(cardStateGloss.text.includes('150 m'), `the premise: ${cardStateGloss.text}`);
+      const depth = cellOf(world, 'DEPTH');
+      assert.equal(depth.text, '50 m');
+      const marks = marksIn(world, accentOf(Faction.Directorate));
+      assert.ok(marks.length > 0, 'the premise: a mark');
+      for (const mark of marks) {
+        const box = (mark.data as { path: GraphicsPath }).path.bounds;
+        assert.ok(box.minX >= depth.x + depth.width, 'past the depth it marks');
+        assert.ok(onLineOf(box, depth), 'on its line');
+        assert.ok(!onLineOf(box, cardStateWords), 'and nowhere on the state line');
+      }
     } finally {
       world.teardown();
     }
@@ -10596,20 +10634,42 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
-  it('marks no depth the card does not print as where the hull is', async () => {
-    // Diving from the shallows prints where the hull is going, not where it
-    // is, so there is no depth on the card for the mark to stand beside. A
-    // target of 1,300 m carries the current `300m` inside its own text, which
-    // is the case a search for the token alone would mark.
-    const world = await selected(Faction.Directorate, {
+  it('marks the depth the hull is at, never the one it is ordered to', async () => {
+    // Diving out of the shallows, DEPTH prints where the hull is and ORDERED
+    // where it is going (§12.5), and the mark stands beside the first. Rising
+    // into them, nothing is marked until the hull is there. A target of
+    // 1,300 m carries `300 m` inside its own text, the case a search for the
+    // token alone would mark.
+    const diving = await selected(Faction.Directorate, {
       depth: 300,
       depthOrder: 1300,
       pressureRating: 3,
     });
     try {
-      assert.equal(marksIn(world, accentOf(Faction.Directorate)).length, 0);
+      const depth = cellOf(diving, 'DEPTH');
+      const ordered = cellOf(diving, 'ORDERED');
+      assert.equal(depth.text, '300 m', 'the premise');
+      assert.equal(ordered.text, '1,300 m', 'the premise');
+      const marks = marksIn(diving, accentOf(Faction.Directorate));
+      assert.ok(marks.length > 0, 'the depth the hull is at is marked');
+      for (const mark of marks) {
+        const box = (mark.data as { path: GraphicsPath }).path.bounds;
+        assert.ok(onLineOf(box, depth) && box.minX >= depth.x + depth.width, 'beside DEPTH');
+        assert.ok(!onLineOf(box, ordered), 'and not on the order');
+      }
     } finally {
-      world.teardown();
+      diving.teardown();
+    }
+    const rising = await selected(Faction.Directorate, {
+      depth: 1300,
+      depthOrder: 300,
+      pressureRating: 3,
+    });
+    try {
+      assert.equal(cellOf(rising, 'ORDERED').text, '300 m', 'the premise');
+      assert.equal(marksIn(rising, accentOf(Faction.Directorate)).length, 0);
+    } finally {
+      rising.teardown();
     }
   });
 
@@ -10622,6 +10682,178 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.equal(marksIn(world, accentOf(Faction.Bathyarch)).length, 0);
     } finally {
       world.teardown();
+    }
+  });
+});
+
+describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Chart = {
+    selected: Set<number>;
+    controlGroups: Map<number, number[]>;
+    consoleBlocks(): { selection?: { x: number; w: number } };
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+
+  /** The canned match as the Knights, `ids` selected, with `patch` on each. */
+  async function card(
+    ids: number[],
+    patch: (unit: OwnUnit) => OwnUnit = (unit) => unit,
+    extra: OwnUnit[] = []
+  ): Promise<Booted> {
+    const world = await boot();
+    world.chart.setIdentity(0, Faction.Hadron);
+    const base = cannedSnapshot(301);
+    world.chart.applySnapshot({ ...base, units: [...base.units, ...extra].map(patch) });
+    for (const id of ids) chartOf(world).selected.add(id);
+    world.frame(2);
+    return world;
+  }
+  const corvette = (): OwnUnit => cannedSnapshot().units.find((unit) => unit.id === 11)!;
+
+  it('counts one class as a number of it, sums HULL and reads the loudest SIG', async () => {
+    // The frames' `2 × CORVETTE` over `742 / 840`: two Corvettes summed.
+    const second: OwnUnit = { ...corvette(), id: 61, hp: 300, sig: 55, depth: 600 };
+    const world = await card([11, 61], (unit) => unit, [second]);
+    try {
+      const first = corvette();
+      const className = UNIT_STATS[UnitKind.Corvette].name.toUpperCase();
+      assert.equal(glassOf(world).cardName.text, `2 × ${className}`);
+      const sum = (n: number) => n.toLocaleString('en-US');
+      assert.equal(
+        cellOf(world, 'HULL').text,
+        `${sum(first.hp + second.hp)} / ${sum(first.maxHp + second.maxHp)}`
+      );
+      assert.equal(cellOf(world, 'SIG').text, '55', 'the loudest of the two');
+      assert.equal(cellOf(world, 'DEPTH').text, '1,200 m', "the rest is the first's");
+    } finally {
+      world.teardown();
+    }
+    const mixed = await card([11, 12]);
+    try {
+      assert.ok(!glassOf(mixed).cardName.text.includes('×'), 'two classes are not a count');
+    } finally {
+      mixed.teardown();
+    }
+  });
+
+  it('says GROUP n while the selection is the whole of a control group, the lowest', async () => {
+    const world = await card([11]);
+    try {
+      const { cardGroup } = glassOf(world);
+      assert.equal(cardGroup.visible, false, 'no group, no word');
+      chartOf(world).controlGroups.set(4, [11]);
+      chartOf(world).controlGroups.set(2, [11]);
+      world.frame(1);
+      assert.ok(cardGroup.visible && cardGroup.text === 'GROUP 2', `the lowest: ${cardGroup.text}`);
+      const slot = chartOf(world).consoleBlocks().selection!;
+      assert.ok(cardGroup.x + cardGroup.width <= slot.x + slot.w, 'inside its block');
+      chartOf(world).selected.add(12);
+      world.frame(1);
+      assert.equal(cardGroup.visible, false, 'a group and one more is not the group');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('reads the plan in QUEUE, two legs and a count, and a yard’s line by short name', async () => {
+    const legs = (kinds: Array<'move' | 'attackMove' | 'attack' | 'harvest'>) =>
+      kinds.map((kind, i) => ({ kind, x: 1000 + i * 100, y: 1000 }));
+    for (const [engaging, queued, words] of [
+      [false, [], '—'],
+      [false, ['move'], 'move'],
+      [false, ['move', 'harvest', 'attack', 'move'], 'move → field +2'],
+      [true, ['attack'], 'engage → attack'],
+    ] as const) {
+      const world = await card([11], (unit) => {
+        if (unit.id !== 11) return unit;
+        const next: OwnUnit = { ...unit, queuedOrders: legs([...queued]) };
+        if (engaging) next.engaging = { x: 3000, y: 3000 };
+        else delete next.engaging;
+        return next;
+      });
+      try {
+        const queue = cellOf(world, 'QUEUE');
+        assert.equal(queue.text, words);
+        const slot = chartOf(world).consoleBlocks().selection!;
+        assert.ok(queue.x + queue.width <= slot.x + slot.w, `${words} runs out of its block`);
+      } finally {
+        world.teardown();
+      }
+    }
+    // The Bastion builds a Corvette, then a Light Scout.
+    const yard = await card([21]);
+    try {
+      assert.equal(
+        cellOf(yard, 'QUEUE').text,
+        `${UNIT_SHORT[UnitKind.Corvette]} → ${UNIT_SHORT[UnitKind.LightScout]}`
+      );
+      // A structure has no speed, order or rating (§12.5).
+      assert.equal(cellOf(yard, 'SPEED').text, '—');
+      assert.equal(cellOf(yard, 'ORDERED').text, '—');
+      assert.equal(glassOf(yard).cardPr.visible, false, 'no chips');
+      assert.equal(glassOf(yard).cardTorp.visible, false, 'no chips');
+      assert.equal(glassOf(yard).cardStateWords.text, 'PRODUCING');
+      assert.equal(glassOf(yard).cardStateGloss.text, ' — 2 queued');
+    } finally {
+      yard.teardown();
+    }
+  });
+
+  it('says the first true state, a dive in threat with its clock', async () => {
+    const at = (depth: number, depthOrder?: number) =>
+      card([11], (unit) => (unit.id === 11 ? { ...unit, depth, depthOrder } : unit));
+    const diving = await at(600, 1200);
+    try {
+      const { cardStateWords, cardStateGloss } = glassOf(diving);
+      assert.equal(cardStateWords.text, 'DIVING');
+      assert.equal(cardStateWords.style.fill, UI.threat, 'a dive is loud');
+      assert.match(cardStateGloss.text, /^ — to 1,200 m · \d+ s · loud$/);
+      assert.equal(cellOf(diving, 'ORDERED').text, '1,200 m');
+      assert.ok(cardStateWords.y > cellOf(diving, 'QUEUE').y, 'under the cells');
+    } finally {
+      diving.teardown();
+    }
+    const rising = await at(1200, 600);
+    try {
+      const { cardStateWords, cardStateGloss } = glassOf(rising);
+      assert.equal(cardStateWords.text, 'RISING');
+      assert.equal(cardStateWords.style.fill, CHROME.tells);
+      assert.match(cardStateGloss.text, /^ — to 600 m · \d+ s$/);
+    } finally {
+      rising.teardown();
+    }
+    const level = await at(1200);
+    try {
+      assert.equal(glassOf(level).cardStateWords.text, 'SYSTEMS LIVE');
+      assert.equal(cellOf(level, 'ORDERED').text, '—');
+    } finally {
+      level.teardown();
+    }
+  });
+
+  it('tags DEPTH with DUCT or UNDER after a dot, as the depth readout says it', async () => {
+    for (const [depth, tag] of [
+      [600, null],
+      [1200, '· DUCT'],
+      [2000, '· UNDER'],
+    ] as const) {
+      const world = await card([11], (unit) => (unit.id === 11 ? { ...unit, depth } : unit));
+      try {
+        const value = cellOf(world, 'DEPTH');
+        const { cardDepthTag } = glassOf(world);
+        if (tag === null) {
+          assert.equal(cardDepthTag.visible, false, `${depth} m is over the layer`);
+          continue;
+        }
+        assert.ok(cardDepthTag.visible && cardDepthTag.text === tag, `${depth} m: ${tag}`);
+        assert.equal(cardDepthTag.style.fill, CHROME.tells);
+        assert.ok(cardDepthTag.x >= value.x + value.width, 'after the depth');
+        const slot = chartOf(world).consoleBlocks().selection!;
+        assert.ok(cardDepthTag.x + cardDepthTag.width <= slot.x + slot.w, 'inside its block');
+        assert.equal(cardDepthTag.y, value.y, 'on its line');
+      } finally {
+        world.teardown();
+      }
     }
   });
 });

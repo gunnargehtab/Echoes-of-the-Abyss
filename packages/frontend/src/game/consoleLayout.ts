@@ -29,7 +29,8 @@ export const BLOCK_W = {
   scope: 170,
   /** The free-water study's section scope, a square beside the plan scope. */
   section: 170,
-  selection: 300,
+  /** The glass frames' card: six cells in three columns (docs/ui-ux.md §12.5). */
+  selection: 340,
   fleet: 230,
   commands: 380,
   productionMin: 240,

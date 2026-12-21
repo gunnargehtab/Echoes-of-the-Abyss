@@ -1343,6 +1343,37 @@ const STRIP = {
 } as const;
 
 /**
+ * The selection card on the glass — docs/ui-ux.md §12.5, "The selection card"
+ * (#2182). In HUD units, down from the block's title, which the kit sets
+ * where the frames set theirs, and across from the title's left edge: the
+ * frames' columns at 16, 124 and 204 less the 16 the title stands in by.
+ * A `mid` is where a line's middle stands, the frames' top plus half its
+ * size: their boxes are one line tall, and a canvas text's is taller.
+ */
+const CARD = {
+  group: 8,
+  icon: { top: 31, size: 20 },
+  name: { x: 28, mid: 38, size: 20, least: 14 },
+  chip: { top: 29, h: 19, padX: 8, gap: 6 },
+  bar: { top: 56, h: 8 },
+  /** Each row's label and value middles. */
+  rows: [
+    { label: 77, value: 93 },
+    { label: 109, value: 125 },
+  ],
+  cols: [0, 108, 188],
+  state: 146,
+} as const;
+
+/** What a leg of a hull's plan is called in its QUEUE cell. */
+const LEG_WORD: Record<QueuedOrderView['kind'], string> = {
+  move: 'move',
+  attackMove: 'engage',
+  attack: 'attack',
+  harvest: 'field',
+};
+
+/**
  * How far down a box in one face its baseline sits, as a share of the box:
  * near enough for every data face here to set `/ 100` on §3's value's line.
  */
@@ -1963,6 +1994,26 @@ export class EchoRenderer {
   /** §7's speed penalty while silent: a line of its own, see `drawInfoPanel`. */
   private infoLine3!: Text;
   private infoBadge!: Text;
+  // The lines above are the plate VI card's. On the glass the card is the
+  // frames' (docs/ui-ux.md §12.5, "The selection card"): these, drawn by
+  // `drawGlassCard`.
+  private cardGroup!: Text;
+  private cardName!: Text;
+  private cardPr!: Text;
+  private cardTorp!: Text;
+  /** HULL, SIG and DEPTH, then SPEED, ORDERED and QUEUE: the frames' six cells. */
+  private readonly cardLabels: Text[] = [];
+  private readonly cardValues: Text[] = [];
+  /** `· DUCT` or `· UNDER` after DEPTH's value, in the tells ink. */
+  private cardDepthTag!: Text;
+  /** `silent` after SPEED's penalty, in the body face as the frames set it. */
+  private cardSpeedWord!: Text;
+  private cardStateWords!: Text;
+  private cardStateGloss!: Text;
+  /** Every text above, to hide the card in one pass. */
+  private readonly cardTexts: Text[] = [];
+  /** The name's size at its room, kept until either changes (`drawGlassCard`). */
+  private cardNameFit = { text: '', room: 0, epoch: -1, size: 20 };
 
   /** §3's value alone, `042`: the strip's largest figure (§12.5, #2182). */
   private sigLabel!: Text;
@@ -2871,6 +2922,65 @@ export class EchoRenderer {
     this.infoBadge = new Text({ text: '', style: { ...mono, fontSize: 10, fill: CHROME.textDim } });
     this.infoBadge.anchor.set(0.5);
 
+    // The glass card's: the words in the body face and the values in the data
+    // face, as the strip's cells (docs/ui-ux.md §12.5, "The selection card").
+    const chipWord = {
+      fontFamily: DRESS.fontBody,
+      fontSize: 12,
+      fontWeight: '600' as const,
+      letterSpacing: 0.6,
+    };
+    this.cardGroup = new Text({ text: '', style: { ...word } });
+    this.cardName = new Text({
+      text: '',
+      style: { fontFamily: DRESS.fontBody, fontSize: 20, fontWeight: '600', fill: CHROME.text },
+    });
+    this.cardPr = new Text({ text: '', style: { ...chipWord, fill: CHROME.chip } });
+    this.cardTorp = new Text({ text: '', style: { ...chipWord, fill: CHROME.chip } });
+    for (const label of ['HULL', 'SIG', 'DEPTH', 'SPEED', 'ORDERED', 'QUEUE']) {
+      this.cardLabels.push(new Text({ text: label, style: { ...word } }));
+      this.cardValues.push(new Text({ text: '', style: { ...mono, fontSize: 14 } }));
+    }
+    this.cardDepthTag = new Text({
+      text: '',
+      style: { ...mono, fontSize: 14, fill: CHROME.tells },
+    });
+    this.cardSpeedWord = new Text({
+      text: 'silent',
+      style: { fontFamily: DRESS.fontBody, fontSize: 12, fill: CHROME.text },
+    });
+    this.cardStateWords = new Text({
+      text: '',
+      style: { fontFamily: DRESS.fontBody, fontSize: 12, fill: CHROME.tells },
+    });
+    this.cardStateGloss = new Text({
+      text: '',
+      style: { fontFamily: DRESS.fontBody, fontSize: 12, fill: CHROME.textDim },
+    });
+    this.cardTexts.push(
+      this.cardGroup,
+      this.cardName,
+      this.cardPr,
+      this.cardTorp,
+      ...this.cardLabels,
+      ...this.cardValues,
+      this.cardDepthTag,
+      this.cardSpeedWord,
+      this.cardStateWords,
+      this.cardStateGloss
+    );
+    for (const text of this.cardTexts) text.visible = false;
+    this.bodyFaced.push(
+      this.cardGroup,
+      this.cardName,
+      this.cardPr,
+      this.cardTorp,
+      ...this.cardLabels,
+      this.cardSpeedWord,
+      this.cardStateWords,
+      this.cardStateGloss
+    );
+
     // One label per band, plus a readout under the strip for the selection's
     // actual depth — the bands are for reasoning, the number is for confirming.
     for (const band of [DepthBand.Shelf, DepthBand.MidWater, DepthBand.Abyssal]) {
@@ -2943,6 +3053,7 @@ export class EchoRenderer {
       this.infoLine2,
       this.infoLine3,
       this.infoBadge,
+      ...this.cardTexts,
       this.ribbonReadout,
       this.ductLabel,
       ...this.ribbonLabels
@@ -12042,11 +12153,8 @@ export class EchoRenderer {
     const unit = this.units.find((u) => this.selected.has(u.id));
     const any = structure ?? unit;
     if (!wide || any === undefined) {
-      this.infoName.visible = false;
-      this.infoLine1.visible = false;
-      this.infoLine2.visible = false;
-      this.infoLine3.visible = false;
-      this.infoBadge.visible = false;
+      this.hidePlateCard();
+      this.hideGlassCard();
       return;
     }
 
@@ -12056,13 +12164,18 @@ export class EchoRenderer {
     // it rather than floating somewhere else: a card with nowhere to live is
     // the collision this console exists to fix, arriving by another route.
     if (slot === undefined) {
-      this.infoName.visible = false;
-      this.infoLine1.visible = false;
-      this.infoLine2.visible = false;
-      this.infoLine3.visible = false;
-      this.infoBadge.visible = false;
+      this.hidePlateCard();
+      this.hideGlassCard();
       return;
     }
+    // On the glass the card is the frames' (docs/ui-ux.md §12.5, "The
+    // selection card"); the plate VI card keeps its three lines.
+    if (DRESS.glass !== null) {
+      this.hidePlateCard();
+      this.drawGlassCard(g, slot, blocks.y, structure, unit);
+      return;
+    }
+    this.hideGlassCard();
     const side = Math.max(10, this.kit.inset + 3);
     const x = slot.x + side;
     const w = slot.w - side * 2;
@@ -12278,6 +12391,394 @@ export class EchoRenderer {
         this.drawDoctrineMark(g, this.infoLine3, this.infoLine3.text);
       }
     }
+  }
+
+  private hidePlateCard(): void {
+    this.infoName.visible = false;
+    this.infoLine1.visible = false;
+    this.infoLine2.visible = false;
+    this.infoLine3.visible = false;
+    this.infoBadge.visible = false;
+  }
+
+  private hideGlassCard(): void {
+    for (const text of this.cardTexts) text.visible = false;
+  }
+
+  /**
+   * The selection card as the glass frames draw it — docs/ui-ux.md §12.5,
+   * "The selection card" (#2182). Under the block's title: `GROUP n` at its
+   * right, an icon, the name and the chips, the hull bar, six cells and the
+   * state line. HULL and its bar sum the selection, as the frames sum two
+   * Corvettes into `742 / 840`, and SIG is its loudest; the rest is the
+   * lead's, the first selected, which the depth readout reads too.
+   */
+  private drawGlassCard(
+    g: Graphics,
+    slot: { x: number; w: number },
+    top: number,
+    structure: OwnStructure | undefined,
+    unit: OwnUnit | undefined
+  ): void {
+    const lead: OwnUnit | OwnStructure = structure ?? unit!;
+    const left = slot.x + this.kit.titleAt.x;
+    const right = slot.x + slot.w - this.kit.titleAt.x;
+    const p = top + this.kit.titleAt.y;
+    /** Stands `text` at `x` with its middle at `mid`, the frames' line middle. */
+    const at = (text: Text, x: number, mid: number): void => {
+      text.visible = true;
+      text.position.set(Math.round(x), Math.round(p + mid - text.height / 2));
+    };
+    const ink = (text: Text, fill: number): void => {
+      if (text.style.fill !== fill) text.style.fill = fill;
+    };
+
+    // The sums, over every own hull and structure in the selection.
+    let hp = 0;
+    let maxHp = 0;
+    let kept = 0;
+    let count = 0;
+    let oneClass = true;
+    let loudest: OwnUnit | OwnStructure = lead;
+    for (const each of this.units) {
+      if (!this.selected.has(each.id)) continue;
+      count++;
+      hp += each.hp;
+      maxHp += each.maxHp;
+      kept += each.unhealableDamage;
+      if (each.sig > loudest.sig) loudest = each;
+      if (structure !== undefined || each.kind !== unit!.kind) oneClass = false;
+    }
+    for (const each of this.structures) {
+      if (!this.selected.has(each.id)) continue;
+      count++;
+      hp += each.hp;
+      maxHp += each.maxHp;
+      if (each.sig > loudest.sig) loudest = each;
+      if (structure === undefined || each.kind !== structure.kind) oneClass = false;
+    }
+
+    // The title row: the group the selection is, at the title's right.
+    const group = this.groupOfSelection();
+    if (group === null) this.cardGroup.visible = false;
+    else {
+      this.cardGroup.text = `GROUP ${group}`;
+      at(this.cardGroup, right - this.cardGroup.width, CARD.group);
+    }
+
+    // The name row: the icon, then the chips from the right, then the name in
+    // the room between.
+    drawStripIcon(
+      g,
+      structure !== undefined ? 'structure' : 'hull',
+      left,
+      p + CARD.icon.top,
+      CARD.icon.size,
+      CHROME.textDim
+    );
+    let chipsLeft = right;
+    const chipY = p + CARD.chip.top;
+    const chipH = CARD.chip.h;
+    const chip = (text: Text, words: string, fill: number): { x: number; w: number } => {
+      text.text = words;
+      ink(text, fill);
+      const w = Math.ceil(text.width) + CARD.chip.padX * 2;
+      const x = chipsLeft - w;
+      at(text, x + CARD.chip.padX, CARD.chip.top + chipH / 2);
+      chipsLeft = x - CARD.chip.gap;
+      return { x, w };
+    };
+    /** The frames' capsule: a dark well, a hairline rim and a glint along its top. */
+    const well = (box: { x: number; w: number }, rim: number, rimAlpha: number): void => {
+      const r = chipH / 2;
+      g.roundRect(box.x, chipY, box.w, chipH, r).fill(TAG_WELL);
+      g.roundRect(box.x + 0.5, chipY + 0.5, box.w - 1, chipH - 1, r).stroke({
+        width: 1,
+        color: rim,
+        alpha: rimAlpha,
+      });
+      g.rect(box.x + r, chipY + 1, Math.max(0, box.w - 2 * r), 1).fill({
+        color: 0xffffff,
+        alpha: 0.14,
+      });
+    };
+    const hull = structure === undefined ? unit : undefined;
+    if (hull !== undefined) {
+      // A rented rating reads as rented, a refit in the base (§8).
+      const crushing = this.isCrushing(hull);
+      const rented = hull.pressureBonus > 0;
+      const box = chip(
+        this.cardPr,
+        rented ? `PR${hull.pressureRating}+${hull.pressureBonus}` : `PR${hull.pressureRating}`,
+        crushing ? CHROME.text : rented ? CHROME.tells : CHROME.chip
+      );
+      if (crushing) {
+        // Under-rated inverts and breathes, or under reduced motion keeps the
+        // inversion and a still rule beneath it (§8, §11), as the plate's did.
+        const r = chipH / 2;
+        if (this.reducedMotion) {
+          g.roundRect(box.x, chipY, box.w, chipH, r).fill({ color: UI.threat, alpha: 0.92 });
+          g.rect(box.x + r, chipY + chipH + 2, box.w - 2 * r, 1).fill({
+            color: UI.threat,
+            alpha: 0.92,
+          });
+        } else {
+          const pulse = 0.62 + 0.3 * (0.5 + 0.5 * Math.sin(performance.now() / 260));
+          g.roundRect(box.x, chipY, box.w, chipH, r).fill({ color: UI.threat, alpha: pulse });
+        }
+      } else {
+        well(box, rented ? CHROME.tells : CHROME.frame, rented ? 0.6 : 0.2);
+      }
+      // The torpedoes aboard, a number about this hull (#815), before it.
+      if (hull.torpedoes !== undefined) {
+        well(
+          chip(this.cardTorp, `TORP ${hull.torpedoes.toFixed(0)}`, CHROME.chip),
+          CHROME.frame,
+          0.2
+        );
+      } else this.cardTorp.visible = false;
+    } else {
+      this.cardPr.visible = false;
+      this.cardTorp.visible = false;
+    }
+    const name = cardTitle(
+      structure !== undefined ? structureStatsFor(structure.kind).name : statsFor(unit!.kind).name,
+      structure === undefined ? unit!.callsign : undefined,
+      count,
+      oneClass
+    );
+    const nameX = left + CARD.name.x;
+    const room = chipsLeft - nameX;
+    const fit = this.cardNameFit;
+    if (fit.text !== name || fit.room !== room || fit.epoch !== this.faceEpoch) {
+      // Set smaller, down to 14 px, where the name will not fit at 20 (§12.5):
+      // measured once per name and room, since a size is a re-render.
+      this.cardName.text = name;
+      this.cardName.style.fontSize = CARD.name.size;
+      const w = this.cardName.width;
+      fit.size =
+        w <= room
+          ? CARD.name.size
+          : Math.max(CARD.name.least, Math.floor((CARD.name.size * room) / w));
+      if (fit.size !== CARD.name.size) this.cardName.style.fontSize = fit.size;
+      fit.text = name;
+      fit.room = room;
+      fit.epoch = this.faceEpoch;
+    }
+    at(this.cardName, nameX, CARD.name.mid);
+
+    // The hull bar: friendly to the share left in a dark well, the share the
+    // deep keeps hatched at its far end, its texture and not its hue the
+    // tell (§8), so in the label ink as the frames draw it.
+    const barY = p + CARD.bar.top;
+    const barW = right - left;
+    const barH = CARD.bar.h;
+    g.roundRect(left, barY, barW, barH, barH / 2).fill({ color: 0x000000, alpha: 0.45 });
+    const share = maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0;
+    const filled = barW * share;
+    if (filled > 0) {
+      g.roundRect(left, barY, filled, barH, Math.min(barH, filled) / 2).fill({
+        color: UI.friendly,
+      });
+      if (filled > 6) {
+        g.roundRect(left + 2, barY + 1.2, filled - 4, 2, 1).fill({ color: 0xffffff, alpha: 0.4 });
+      }
+    }
+    if (kept > 0 && maxHp > 0) {
+      const gone = barW * Math.min(1, kept / maxHp);
+      this.hatch(g, left + barW - gone, barY, gone, barH, CHROME.textDim);
+    }
+
+    // The six cells.
+    const [hullV, sigV, depthV, speedV, orderedV, queueV] = this.cardValues as [
+      Text,
+      Text,
+      Text,
+      Text,
+      Text,
+      Text,
+    ];
+    hullV.text = `${Math.round(hp).toLocaleString('en-US')} / ${Math.round(maxHp).toLocaleString('en-US')}`;
+    sigV.text = loudest.sig.toFixed(0);
+    depthV.text = `${Math.round(lead.depth).toLocaleString('en-US')} m`;
+    const silentKeeps =
+      hull?.silentRunning === true && hull.engineOff !== true
+        ? silentSpeedMultiplierFor(this.faction)
+        : undefined;
+    speedV.text =
+      silentKeeps !== undefined
+        ? `\u2212${Math.round((1 - silentKeeps) * 100)}%`
+        : hull?.engineOff === true
+          ? 'drive off'
+          : '\u2014';
+    orderedV.text =
+      hull?.depthOrder !== undefined
+        ? `${Math.round(hull.depthOrder).toLocaleString('en-US')} m`
+        : '\u2014';
+    for (let i = 0; i < 6; i++) {
+      const row = CARD.rows[i < 3 ? 0 : 1];
+      const x = left + CARD.cols[i % 3]!;
+      at(this.cardLabels[i]!, x, row.label);
+      at(this.cardValues[i]!, x, row.value);
+    }
+    // A data face is monospace, so one cell's advance is any other's.
+    const charW = hullV.width / Math.max(1, hullV.text.length);
+    queueV.text = this.queueWords(structure, hull, (right - queueV.x) / charW);
+
+    // The marks where §12.5's table puts them, each half a character clear of
+    // its value, and what follows the value after the mark's room.
+    const fires =
+      'buildProgress' in loudest
+        ? (structureStatsFor(loudest.kind).attackDamage ?? 0) > 0
+        : statsFor(loudest.kind).attackDamage > 0;
+    if (fires && damageMultiplierFor(this.faction, loudest.sig) > 1) {
+      this.drawDoctrineMark(g, sigV, sigV.text);
+    }
+    const after = (value: Text, marked: boolean): number =>
+      value.x + value.width + charW * (marked ? 2.4 : 1);
+    const zone = thermoclineZone(lead.depth);
+    const shallows = hull !== undefined && inDirectorateShallows(this.faction, hull.depth);
+    if (shallows) this.drawDoctrineMark(g, depthV, depthV.text);
+    if (zone === ThermoclineZone.Duct || zone === ThermoclineZone.Below) {
+      this.cardDepthTag.text = zone === ThermoclineZone.Duct ? '\u00b7 DUCT' : '\u00b7 UNDER';
+      at(this.cardDepthTag, after(depthV, shallows), CARD.rows[0].value);
+    } else this.cardDepthTag.visible = false;
+    if (silentKeeps !== undefined) {
+      const commune = silentKeeps !== SILENT_RUNNING.SPEED_MULTIPLIER;
+      if (commune) this.drawDoctrineMark(g, speedV, speedV.text);
+      at(this.cardSpeedWord, after(speedV, commune), CARD.rows[1].value);
+    } else this.cardSpeedWord.visible = false;
+
+    this.wordState(structure, hull);
+    at(this.cardStateWords, left, CARD.state);
+    at(this.cardStateGloss, left + this.cardStateWords.width, CARD.state);
+    if (this.cardStateGloss.text === '') this.cardStateGloss.visible = false;
+  }
+
+  /** The lowest control group the selection is the whole of (§9), or null. */
+  private groupOfSelection(): number | null {
+    let found: number | null = null;
+    for (const [group, members] of this.controlGroups) {
+      if (members.length === 0 || members.length !== this.selected.size) continue;
+      if (found !== null && group > found) continue;
+      let whole = true;
+      for (const id of members) if (!this.selected.has(id)) whole = false;
+      if (whole) found = group;
+    }
+    return found;
+  }
+
+  /**
+   * The QUEUE cell (§12.5): the plan the chart draws for a hull, each leg by
+   * its kind, or a structure's production queue by short name: two legs and
+   * a count of the rest, or one where two outrun `cells` characters.
+   */
+  private queueWords(
+    structure: OwnStructure | undefined,
+    hull: OwnUnit | undefined,
+    cells: number
+  ): string {
+    const legs: string[] = [];
+    if (structure !== undefined) {
+      for (const kind of structure.queue) legs.push(UNIT_SHORT[kind]);
+    } else if (hull !== undefined) {
+      // The plan `drawOrderPlans` draws: an attack-move under way at its head.
+      if (hull.engaging !== undefined) legs.push(LEG_WORD.attackMove);
+      for (const order of hull.queuedOrders ?? []) legs.push(LEG_WORD[order.kind]);
+    }
+    if (legs.length === 0) return '\u2014';
+    // Two legs and then a count, or one where two will not fit.
+    let shown = '';
+    for (let k = Math.min(2, legs.length); k >= 1; k--) {
+      shown = legs.slice(0, k).join(' \u2192 ') + (k < legs.length ? ` +${legs.length - k}` : '');
+      if (shown.length <= cells) break;
+    }
+    return shown;
+  }
+
+  /**
+   * The state line (§12.5): the first state that is true, its words in the
+   * tells ink or threat, then what they mean in the label ink. The client's
+   * card printed the same ladder on one line in the data face.
+   */
+  private wordState(structure: OwnStructure | undefined, hull: OwnUnit | undefined): void {
+    let words: string;
+    let gloss = '';
+    let threat = false;
+    const metres = (m: number): string => `${Math.round(m).toLocaleString('en-US')} m`;
+    if (structure !== undefined) {
+      if (structure.buildProgress < 1) {
+        words = 'CONSTRUCTING';
+        gloss = `${(structure.buildProgress * 100).toFixed(0)}% built`;
+      } else if (structure.queue.length > 0) {
+        words = 'PRODUCING';
+        gloss = `${structure.queue.length} queued`;
+      } else words = 'ONLINE';
+    } else {
+      const unit = hull!;
+      const hold = this.movementHold(unit.id);
+      if (unit.depthOrder !== undefined) {
+        // Ascent is the leg players underestimate, so both get a clock (§8).
+        const descending = unit.depthOrder > unit.depth;
+        const seconds =
+          Math.abs(unit.depthOrder - unit.depth) /
+          ((descending ? DEPTH.DESCENT_RATE_MPS : DEPTH.ASCENT_RATE_MPS) *
+            refitSpeedFactor(this.refits));
+        words = descending ? 'DIVING' : 'RISING';
+        gloss = `to ${metres(unit.depthOrder)} \u00b7 ${seconds.toFixed(0)} s${descending ? ' \u00b7 loud' : ''}`;
+        threat = descending;
+      } else if (this.isCrushing(unit)) {
+        words = 'CRUSHING';
+        gloss = 'rise or lose the hull';
+        threat = true;
+      } else if ((unit.sourS ?? 0) >= LID.GRACE_S) {
+        words = 'SOUR';
+        gloss = `bleeding \u00b7 dive below ${metres(LID.DEPTH_M)}`;
+        threat = true;
+      } else if ((unit.sourS ?? 0) > 0 && inLid(unit.depth)) {
+        words = 'SOUR';
+        gloss = `${Math.max(0, LID.GRACE_S - (unit.sourS ?? 0)).toFixed(0)} s of grace`;
+      } else if (hold !== null) {
+        // The mission's own words (§10.5): what leads a dash names the hold.
+        const cut = hold.indexOf(' \u2014 ');
+        words = (cut < 0 ? hold : hold.slice(0, cut)).toUpperCase();
+        gloss = cut < 0 ? '' : hold.slice(cut + 3);
+      } else if (unit.landingGrantS !== undefined) {
+        words = 'LANDED';
+        gloss = `+1 PR for ${Math.ceil(unit.landingGrantS)} s`;
+      } else if (unit.hold !== undefined) {
+        const aboard = this.cargo.filter((c) => c.aboard === unit.id);
+        words = `HOLD ${unit.hold.used}/${unit.hold.berths}`;
+        gloss = aboard.length === 0 ? 'empty' : aboard.map((c) => UNIT_SHORT[c.kind]).join(' ');
+      } else if (dredgeStruck(unit)) {
+        words = DREDGE_STRUCK_TEXT.toUpperCase();
+      } else if (unit.followFloor === true && unit.throttle === undefined) {
+        words = 'FOLLOWING FLOOR';
+      } else if (unit.throttle !== undefined) {
+        const held =
+          unit.cargoKind === ResourceKind.ResonanceCrystal && (unit.cargo ?? 0) > 0
+            ? ' crystal'
+            : '';
+        words = `THROTTLE ${THROTTLE_LABEL[unit.throttle].toUpperCase()}`;
+        gloss = `cargo ${unit.cargo?.toFixed(0) ?? 0}${held}`;
+      } else {
+        // What the player's own noise does to their hearing, as the strip's
+        // mix word says it (§3): the same mix, so the two cannot disagree.
+        words = unit.silentRunning ? 'SILENT RUNNING' : 'SYSTEMS LIVE';
+        const gain = selfMixFor(this.peakSig, this.fleetSilent).worldGain;
+        gloss =
+          gain > 1
+            ? 'open \u00b7 the world got louder'
+            : gain < 1
+              ? 'masking \u00b7 your noise covers theirs'
+              : '';
+      }
+    }
+    this.cardStateWords.text = words;
+    if (this.cardStateWords.style.fill !== (threat ? UI.threat : CHROME.tells)) {
+      this.cardStateWords.style.fill = threat ? UI.threat : CHROME.tells;
+    }
+    this.cardStateGloss.text = gloss === '' ? '' : ` \u2014 ${gloss}`;
   }
 
   /**

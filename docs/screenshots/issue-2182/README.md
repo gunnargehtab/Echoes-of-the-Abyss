@@ -17,6 +17,8 @@ CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.m
 CROPS=<dir> SETTINGS_JSON='{"uiScale":1.25}' VIEW_W=1440 VIEW_H=900 \
   node .claude/skills/run-game/scripts/drive.mjs --faction 0 --out <dir> \
   --steps docs/screenshots/issue-2182/calls.mjs
+CROPS=<dir> node .claude/skills/run-game/scripts/drive.mjs --faction <0-3> --out <dir> \
+  --steps docs/screenshots/issue-2182/card.mjs
 ```
 
 | Frame | What it shows |
@@ -27,18 +29,19 @@ CROPS=<dir> SETTINGS_JSON='{"uiScale":1.25}' VIEW_W=1440 VIEW_H=900 \
 | `calls-four.jpg` | `calls.mjs`'s `silent` frame for each navy, half size, in the same order: an escort selected and running silent, so the scope's round glass, the depth readout's capsule and four or five warned keys show (CHARGE greys outside its band, and a greyed key warns of nothing) |
 | `calls-foot.png` | The Consortium's foot of the screen, `calls.mjs`'s `silent` crop over its `placing` crop: `silent running` on PING, DIVE, ENGAGE and MINE, CHARGE greyed by its own rule, then a Foundry armed and the prompt in the hint's lit capsule |
 | `armed-foot.png` | The Consortium's foot at 1,440 × 900 and 125% UI scale, `calls.mjs`'s `armed` crop: an attack-move armed, its prompt trimmed to the capsule's room and keeping `ATTACK-MOVE armed: click the water` and `SHIFT queues`, while the count and `ESC cancels` drop |
+| `selection-card.jpg` | The selection card (§12.5, "The selection card"): the round-five frames' four cards over `card.mjs`'s `silent` crop for each navy at 1,440 × 900, in the frames' order, Consortium, Commune, Directorate and Knights. One hull runs silent, so SPEED reads `−45% silent`, and the Commune's `−20%` wears its mark |
 
-Still to build: the Consortium's and the Directorate's legends (§12.5, "Two legends"), and
-Saira at 12 px for labels, a key's words and prose
-([style-neon-noir.md](../../style-neon-noir.md), "Navy dress").
+Still to build: the cards after the selection card, and the Directorate's legend (§12.5,
+"Two legends").
 
 Where these frames stand apart from the target, and why:
 
-- **The strip** draws one row of mono text. The frames' labelled cells, icons, large SIG
-  figure and scale ticks are in no section of [ui-ux.md](../../ui-ux.md), so nothing builds
-  them yet. The one row costs room on a narrow window: on a 1,280 px strip the map name goes
-  at 100%, the clock at 110%, and from 115% to 125% the draw bar prints through the contact
-  count (§13).
+- **The strip** in the frames above draws one row of mono text, taken before §12.5 wrote
+  its cells. The cells are built since 21 December, with what the strip gives up in a short
+  window (§13); these frames are not retaken.
+- **The selection card** reads the live hull: one hull where the frames select two
+  Corvettes, at 600 m with no order, so no `GROUP 1`, `DUCT`, ORDERED or QUEUE shows.
+  `rendererSmoke.test.ts`, "the selection card on the glass", holds each of those.
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the
   only view of the whole map. The map is about 29 % smaller than a square filling the disc.

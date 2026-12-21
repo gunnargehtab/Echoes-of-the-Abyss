@@ -1,15 +1,18 @@
 /**
  * The strip's icons (docs/ui-ux.md §12.5, "What stands on the glass", #2182).
  *
- * Seven marks on a 16-unit square, transcribed from the glass frames' own SVG
- * paths (`docs/concept-art/hud-liquid-glass/build.mjs`, `IC`) into Graphics
- * calls, so the strip draws them into the HUD's one Graphics every frame with
- * no texture, no parse and no allocation beyond the path itself. A smooth
- * curve in the frames (`S`) is written here as the cubic it expands to.
+ * Marks on a 16-unit square, transcribed from the glass frames' own SVG paths
+ * (`docs/concept-art/hud-liquid-glass/build.mjs`, `IC`) into Graphics calls,
+ * so the HUD draws them into its one Graphics every frame with no texture, no
+ * parse and no allocation beyond the path itself. A smooth curve in the frames
+ * (`S`) is written here as the cubic it expands to. Seven are the strip's, and
+ * two the selection card's name row: the frames' hull, and a structure's, which
+ * the frames never drew, in the same stroke.
  */
 import type { Graphics } from 'pixi.js';
 
-export type StripIcon = 'nodule' | 'crystal' | 'biomass' | 'berths' | 'draw' | 'eye' | 'clock';
+export type StripIcon =
+  'nodule' | 'crystal' | 'biomass' | 'berths' | 'draw' | 'eye' | 'clock' | 'hull' | 'structure';
 
 /** The frames' stroke on the 16-unit square. */
 const STROKE = 1.5;
@@ -79,6 +82,31 @@ export function drawStripIcon(
     case 'clock':
       g.circle(X(8), Y(8), 6 * k).stroke(line);
       g.moveTo(X(8), Y(4.5)).lineTo(X(8), Y(8)).lineTo(X(10.5), Y(9.5)).stroke(line);
+      return;
+    case 'hull':
+      g.moveTo(X(2), Y(9.5))
+        .bezierCurveTo(X(3.5), Y(7), X(6), Y(6), X(9), Y(6))
+        .lineTo(X(11), Y(6))
+        .lineTo(X(14), Y(8))
+        .lineTo(X(11), Y(10))
+        .lineTo(X(5), Y(10))
+        .bezierCurveTo(X(3.5), Y(10), X(2.5), Y(9.8), X(2), Y(9.5))
+        .closePath()
+        .moveTo(X(8), Y(6))
+        .lineTo(X(8), Y(4))
+        .lineTo(X(10), Y(4))
+        .stroke(line);
+      return;
+    case 'structure':
+      // A dome on the floor with its mast, the Bastion's outline at this size.
+      g.moveTo(X(2), Y(13))
+        .lineTo(X(14), Y(13))
+        .moveTo(X(3.5), Y(13))
+        .bezierCurveTo(X(3.5), Y(8.5), X(5.5), Y(6.5), X(8), Y(6.5))
+        .bezierCurveTo(X(10.5), Y(6.5), X(12.5), Y(8.5), X(12.5), Y(13))
+        .moveTo(X(8), Y(6.5))
+        .lineTo(X(8), Y(3))
+        .stroke(line);
       return;
   }
 }
