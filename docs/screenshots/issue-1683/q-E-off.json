@@ -1,0 +1,302 @@
+{
+  "tag": "q-E-off",
+  "mode": "escort",
+  "url": "http://localhost:5173/",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "dpr": 1,
+  "settings": null,
+  "reducedMotion": true,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "modelsTick": 816,
+  "modelBacked": 6,
+  "requested": [
+    2700,
+    2200,
+    420,
+    {
+      "pitchDeg": 15,
+      "yawDeg": 25,
+      "focusDepthM": 1300
+    }
+  ],
+  "particles": false,
+  "units": [
+    {
+      "id": 1,
+      "name": "Light Scout",
+      "sig": 6,
+      "xM": 2400,
+      "zM": 2280,
+      "depthM": 1450,
+      "screen": {
+        "x0": -93,
+        "y0": 563,
+        "x1": 126,
+        "y1": 630
+      },
+      "lamps": [
+        {
+          "hex": "#8fe36b",
+          "intensity": 1.3018271255464278
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Light Scout",
+      "sig": 6,
+      "xM": 2550,
+      "zM": 2430,
+      "depthM": 1450,
+      "screen": {
+        "x0": -424,
+        "y0": 822,
+        "x1": -57,
+        "y1": 987
+      },
+      "lamps": [
+        {
+          "hex": "#8fe36b",
+          "intensity": 1.3018271255464278
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Light Scout",
+      "sig": 6,
+      "xM": 2700,
+      "zM": 2280,
+      "depthM": 1450,
+      "screen": {
+        "x0": 678,
+        "y0": 698,
+        "x1": 961,
+        "y1": 809
+      },
+      "lamps": [
+        {
+          "hex": "#8fe36b",
+          "intensity": 1.3018271255464278
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Light Scout",
+      "sig": 6,
+      "xM": 2550,
+      "zM": 2330,
+      "depthM": 1450,
+      "screen": {
+        "x0": 67,
+        "y0": 674,
+        "x1": 344,
+        "y1": 776
+      },
+      "lamps": [
+        {
+          "hex": "#8fe36b",
+          "intensity": 1.3018271255464278
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Harvester",
+      "sig": 18,
+      "xM": 2420,
+      "zM": 2900,
+      "depthM": 1470,
+      "screen": {
+        "x0": 8579,
+        "y0": -6464,
+        "x1": 24857,
+        "y1": -1943
+      },
+      "lamps": [
+        {
+          "hex": "#8fe36b",
+          "intensity": 0.9
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Harvester",
+      "sig": 18,
+      "xM": 2680,
+      "zM": 2900,
+      "depthM": 1470,
+      "screen": {
+        "x0": 3011,
+        "y0": -1523,
+        "x1": 4519,
+        "y1": -879
+      },
+      "lamps": [
+        {
+          "hex": "#8fe36b",
+          "intensity": 0.9
+        }
+      ]
+    }
+  ],
+  "file": "q-E-off.png",
+  "conn": "q-E-off-conn.png",
+  "mask": "q-E-off-mask.png",
+  "tick": 1812,
+  "actual": {
+    "focus": {
+      "xM": 2700,
+      "zM": 2200,
+      "depthM": 1300
+    },
+    "distance": 420,
+    "pitchDeg": 15,
+    "yawDeg": 25
+  },
+  "under10": 0.9924,
+  "masks": {
+    "stone_dark": {
+      "outside": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      },
+      "inPools": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      }
+    },
+    "structure_rib": {
+      "outside": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      },
+      "inPools": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      }
+    },
+    "silt_drift": {
+      "outside": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      },
+      "inPools": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      }
+    },
+    "civic_lamp": {
+      "outside": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      },
+      "inPools": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      }
+    },
+    "laminate": {
+      "outside": {
+        "pixels": 10206,
+        "meanLuma": 39.74,
+        "maxLuma": 146.6,
+        "brightest": {
+          "x": 151,
+          "y": 737,
+          "rgb": [
+            100,
+            165,
+            101
+          ]
+        }
+      },
+      "inPools": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      }
+    },
+    "hullLamp": {
+      "outside": {
+        "pixels": 66,
+        "meanLuma": 184.51,
+        "maxLuma": 211.8,
+        "brightest": {
+          "x": 775,
+          "y": 764,
+          "rgb": [
+            151,
+            239,
+            122
+          ]
+        }
+      },
+      "inPools": {
+        "pixels": 0,
+        "meanLuma": null,
+        "maxLuma": null,
+        "brightest": null
+      }
+    }
+  },
+  "snow": {
+    "far": 7000,
+    "near": 0,
+    "nearAnchor": null,
+    "nearSpreadM": null
+  },
+  "sway": "held",
+  "counts": {
+    "look": "sorrowgate",
+    "drawCalls": 26,
+    "triangles": 104643,
+    "passes": [
+      "canvas",
+      "split-copy",
+      "split"
+    ],
+    "textures": 19,
+    "props": 186,
+    "propTris": 49244,
+    "landmarks": 0,
+    "landmarkTris": 0,
+    "siftMotes": 0,
+    "cloudMotes": 0,
+    "graphicsQuality": {
+      "asked": "high",
+      "drawn": "unavailable: the world map is not lit yet",
+      "targetBytes": 0,
+      "groundBytes": 0,
+      "outerGround": null,
+      "worldLights": 0,
+      "searchlights": 0,
+      "castBytes": 0,
+      "beamMotes": 0,
+      "frameGpuBudgetMs": 8
+    },
+    "modelBacked": 6
+  }
+}

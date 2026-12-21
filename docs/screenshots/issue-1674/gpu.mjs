@@ -86,9 +86,27 @@ const QUEUE_STEPS_C = Number(process.env.QUEUE_STEPS_C ?? 40000);
  * C-move's run before Stop, about a second of a Light Scout at 105–120 m/s.
  * Its wake sheds a bubble every 44 m at that speed (hullWake.ts); a scratch
  * probe at C saw the first about 0.55 s and 55 m after the order, and a 48 m
- * take, not kept, shed none.
+ * take, not kept, shed none. It was 120 m of an order of about 200; the
+ * order at C's pose since 3 December runs 109 m (#1683's software run), so
+ * Stop is pressed at 70 m, past the first bubble and short of the order.
  */
-const RUN_M = Number(process.env.RUN_M ?? 120);
+const RUN_M = Number(process.env.RUN_M ?? 70);
+/**
+ * The depth C-move's camera focuses at: the escorts' own, 1,450 m, so its
+ * order lands on the court floor and not on C's focus plane 150 m over them.
+ * The software run's escort followed the floor to 1,470 m, inside the 50 m
+ * the no-dive assert allows.
+ */
+const MOVE_FOCUS_DEPTH_M = Number(process.env.MOVE_FOCUS_DEPTH_M ?? 1450);
+/**
+ * C-move's order, in pixels from the escort's centre. It was 800 px east and
+ * 20 down at C's pose before 3 December 2026; at the pose since, that point is
+ * under the "In the water" panel, the click never reaches the court, and the
+ * escort does not move (#1683's software run). The default is open court floor
+ * west of the escort at 1920 × 1080.
+ */
+const ORDER_DX = Number(process.env.ORDER_DX ?? -420);
+const ORDER_DY = Number(process.env.ORDER_DY ?? -40);
 const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
 
 /** §9's stations; H is the opening camera, re-applied so a half matches. */
@@ -249,7 +267,17 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       await page.waitForTimeout(2500);
       record.hold = await hold(12000);
     } else if (CLIP === 'C-move') {
-      await poseAt('C');
+      // C's focus stands at 1,300 m since 3 December, 150 m over the escorts,
+      // and an order given with the focus raised lands on the focus plane
+      // (#1132): at C as §9 poses it the escort rose 118.8 m on the order
+      // (issue-1683's q-clip-C-move-1300.json), which §9's "no dive" does not
+      // allow. So the move is filmed from C's pose with its focus at the
+      // escorts' depth.
+      const [x, z, distance, aim] = STATIONS.C;
+      const moveAt = [x, z, distance, { ...aim, focusDepthM: MOVE_FOCUS_DEPTH_M }];
+      await page.evaluate((args) => window.__perspectiveCamera(...args), moveAt);
+      record.pose = moveAt;
+      record.order = { dxPx: ORDER_DX, dyPx: ORDER_DY, runM: RUN_M };
       await page.waitForTimeout(2500);
       const heldAt = Date.now();
       record.held = await hold(4000);
@@ -270,7 +298,8 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       await page.mouse.click(unit.x, unit.y);
       await page.waitForTimeout(800);
       record.selected = { unit, ...(await mark()) };
-      // A long order, about 200 m east at C's dolly, with Stop pressed once
+      // An order of about 109 m west at C's dolly (200 m east before 3
+      // December; ORDER_DX above), with Stop pressed once
       // the hull has run RUN_M, or for a second and a half: an ordinary short
       // move with a wake behind it, as §9 asks, where Stop on the first
       // reading under way showed a 4 m twitch and no wake. The order's round
@@ -278,7 +307,7 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       // and a frame there can take seconds, so the page polls for the
       // reading rather than a timer, and the proof of Stop is where the
       // hull settles: metres from where it was and well short of the order.
-      await page.mouse.click(unit.x + 800, unit.y + 20, { button: 'right' });
+      await page.mouse.click(unit.x + ORDER_DX, unit.y + ORDER_DY, { button: 'right' });
       record.moved = { from: await mark() };
       const run = await page.evaluate(
         ({ id, start, runM }) =>
@@ -322,7 +351,7 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
         before,
         underWay,
         settled,
-        orderM: 200,
+        orderM: 109,
         atStop: run.atStop,
         movedAtStopM: run.atStop === null ? null : Number(metres(before, run.atStop).toFixed(1)),
         wakePeakWhileMoving: run.wakePeak,
@@ -341,8 +370,8 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       // SwiftShader, whose frames take seconds, the key lands after the
       // order has arrived: a software run records that and warns, a GPU run
       // fails.
-      const short = `Stop cut the order short (${record.escort.settledM} m of about 200)`;
-      if (record.escort.settledM >= 180) {
+      const short = `Stop cut the order short (${record.escort.settledM} m of about 109)`;
+      if (record.escort.settledM >= 100) {
         if (software) console.log(`WARNING: not ${short}: the hull arrived before the key landed`);
         else assert.fail(short);
       }
