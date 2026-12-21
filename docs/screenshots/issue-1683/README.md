@@ -626,7 +626,8 @@ pools and the glass move it by under 0.1 point. The frame's brightest pixel is a
 green navigation mark in both halves, luma 211.5 and RGB (151, 239, 117).
 
 At lamps 0, 2 and 3 the stone under the dark glass reads 51 to 66, under the glass beside it
-(80 to 90), under the ember's mean (79 to 82, below) and under the escorts' mark. #1637 read
+(80 to 90), under the ember's mean (79 to 82 at the first chimney and 99 to 108 at §9's,
+below) and under the escorts' mark. #1637 read
 36 to 48 there, before the refinement's ceiling and bounce.
 
 **Lamp 1 does not read that way, and it goes to the owner.** The pose of 3 December brings the
@@ -722,7 +723,7 @@ A vent ember's mean breath, as #1637 read it: C's dolly and yaw over the mouth o
 first standing chimney, the West Approach vent at (208, 2184, 1,415 m), the brightest warm
 pixel round the mouth on twelve sonar buckets from T+00:30, and their mean. It is #1637's
 chimney, kept so the mean compares with its 83.2. §9's is the West Approach's nearest to the
-arch, which the probe does not name: that one is unread ("Not taken here").
+arch, which the probe did not name on that day: "The ember at §9's chimney" below reads it.
 
 | Station | Window | Twelve reads | Mean |
 | --- | --- | --- | --- |
@@ -732,6 +733,50 @@ arch, which the probe does not name: that one is unread ("Not taken here").
 At the first station #1637 read 83.2. At 15° the embers climb the frame from the mouth, the
 first about 50 px over it, so that pose is read in a wider window. At H the brightest arch
 pixel outside a pool is 61.10, under both.
+
+### The ember at §9's chimney
+
+§9 reads the ember "on the West Approach's nearest chimney"
+([#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211)). The probe now
+lists every standing chimney's mouth (`ventPlumeSites`), and `MODE=ember` picks the one
+inside the West Approach's outline nearest the arch's anchor, (2550, 2125). Three stand on
+Sorrowgate, all in the West Approach:
+
+| Chimney's mouth | To the arch's anchor | Read |
+| --- | --- | --- |
+| (208, 2184, 1,415 m) | 2,343 m | The probe's first: #1637's and the table above |
+| (399, 2293, 1,395 m) | 2,158 m | Not read |
+| (703, 2288, 1,472 m) | 1,854 m | §9's, below |
+
+Taken on 21 December on this change's first commit, `242046ff`, which draws nothing
+differently: the same method, windows and twelve buckets from T+00:30, two sessions a
+station, on SwiftShader. `EMBER_SITE=first` re-reads the first chimney as the control.
+
+```sh
+VIEW_W=1920 VIEW_H=1080 MODE=ember TAG=q-ember-nearest \
+  node .claude/skills/run-game/scripts/drive.mjs --entry tutorial \
+  --url 'http://localhost:5173/?arch-study=1' --out <dir> \
+  --steps docs/screenshots/issue-1683/section9.mjs
+# the pose #1637 read: EMBER_PITCH=35; the first chimney: EMBER_SITE=first
+```
+
+| Station | Window | §9's chimney: twelve reads, mean | Second take | First chimney again, mean |
+| --- | --- | --- | --- | --- |
+| C's pitch since 3 December, 15° (`q-ember-nearest.png`) | 120 px | 93.0 to 138.9, 108.0 | 76.8 to 117.6, 102.2 (`q-ember-nearest-2.json`) | 83.3 (`q-ember-first-2.json`) |
+| C's pitch of #1637's day, 35° (`q-ember-nearest-35.png`) | 60 px | 85.4 to 112.7, 101.1 | 80.8 to 112.4, 98.8 (`q-ember-nearest-35-2.json`) | 81.7 (`q-ember-first-35-2.json`) |
+
+§9's chimney reads 99 to 108, about 20 over the first, whose control sits within 4 of its
+recorded means; an earlier pair of control takes, not kept, read 86.4 and 80.7. In 18 of its 48 reads the warmest pixel is a steady point at the mouth,
+luma 98.9 and RGB (174, 83, 35), within 2 px of (967, 546); no read at the first chimney
+lands on one. Why the nearer
+vent reads brighter was not looked for: nothing here changes what is drawn.
+
+What §8 and §11 hold under the ember stays under it, by more. C's lit stone under the dark
+glass reads 51 to 66 and L's 33 to 60, and H's brightest arch pixel outside a pool 61.10.
+The rim of lamp 1's housing, 125, is over this mean as it was over the first, and the owner
+held on 21 December that it is not the pool's. The glass at C's lamps 0, 2 and 3, 80 to 90,
+read level with the first chimney's mean and reads under this one. No call goes to the
+owner, and §9 asks for no ember on the named GPU.
 
 ### The control and the return
 
@@ -803,7 +848,7 @@ played at eight times their speed, with the last frame held 1.5 s.
 Taken on 21 December, above: the transit pair, the palettes, reduced motion, the
 `ventfront-divide` control and the return, C's and L's pool and lamp readings and their
 pairs, the escorts' pixels with the particles off at C, H and L, the ember's breath at the
-chimney #1637 read, and §9's clips as sequence records.
+chimney #1637 read and at §9's own, and §9's clips as sequence records.
 
 The owner answered the three calls the same day ([§11](../../sorrowgate-arch-study.md),
 "Decision of 21 December"): the drift lines at S hold, lamp 1's reading holds, since lit
@@ -817,9 +862,6 @@ Still owed:
   its commands are on
   [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637#issuecomment-7912638322):
   §9's eight with the camera held, and two with it moving, H to L and H to S.
-- **The ember at §9's own chimney.** §9 names the West Approach's chimney nearest the arch.
-  The probe names only its first, #1637's, so the nearest is unread;
-  [#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211) carries it.
 
 ## Related
 

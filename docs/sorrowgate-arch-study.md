@@ -663,9 +663,15 @@ all three went to the owner, who took the recommendation where one was made.
 §8's pools row and §9's pair carry the two readings. No round is reopened, and neither reading
 is asked for on the GPU. Left are §9's clips in real time and with the camera moving, on the
 named GPU, where the owner calls "S"'s shimmer
-([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)), and the ember at
-the West Approach's chimney nearest the arch, since the chimney read is the one #1637 read
-([#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211)).
+([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
+
+The ember had been read at the probe's first chimney, as #1637 read it, and not at §9's, the
+West Approach's nearest to the arch
+([#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211)). It was read there
+the same day, at (703, 2288, 1,472 m), on a software rasteriser
+([issue-1683](screenshots/issue-1683/README.md#the-ember-at-9s-chimney), "The ember at §9's
+chimney"): a mean of 99 to 108, against 79 to 83 at the first. Every reading §8 and this
+section hold under the ember's mean stays under it, so nothing went to the owner.
 
 ### Permitted changes and their bounds
 

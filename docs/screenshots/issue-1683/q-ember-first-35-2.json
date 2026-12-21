@@ -1,0 +1,377 @@
+{
+  "tag": "q-ember-first-35-2",
+  "mode": "ember",
+  "url": "http://localhost:5173/?arch-study=1",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "dpr": 1,
+  "settings": null,
+  "reducedMotion": false,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "modelsTick": 708,
+  "modelBacked": 6,
+  "emberSite": "first",
+  "chimneys": [
+    {
+      "x": 208.1782446675934,
+      "z": 2183.766434970312,
+      "depthM": 1414.9942847085467,
+      "westApproach": true,
+      "archM": 2342.6
+    },
+    {
+      "x": 398.9916015663184,
+      "z": 2292.7595673110336,
+      "depthM": 1395.3607161316368,
+      "westApproach": true,
+      "archM": 2157.5
+    },
+    {
+      "x": 703.2573587629013,
+      "z": 2287.688695213292,
+      "depthM": 1472.2289700946233,
+      "westApproach": true,
+      "archM": 1853.9
+    }
+  ],
+  "chimney": 0,
+  "window": 60,
+  "vent": {
+    "x": 208.1782446675934,
+    "z": 2183.766434970312,
+    "depthM": 1414.9942847085467
+  },
+  "requested": [
+    208.1782446675934,
+    2183.766434970312,
+    420,
+    {
+      "pitchDeg": 35,
+      "yawDeg": 25,
+      "focusDepthM": 1414.9942847085467
+    }
+  ],
+  "reads": [
+    {
+      "tick": 1800,
+      "maxLuma": 79.8,
+      "brightest": {
+        "x": 958,
+        "y": 538,
+        "rgb": [
+          139,
+          67,
+          32
+        ]
+      },
+      "warmMax": 79.8,
+      "warmest": {
+        "x": 958,
+        "y": 538,
+        "rgb": [
+          139,
+          67,
+          32
+        ]
+      }
+    },
+    {
+      "tick": 1812,
+      "maxLuma": 62.7,
+      "brightest": {
+        "x": 966,
+        "y": 524,
+        "rgb": [
+          117,
+          51,
+          19
+        ]
+      },
+      "warmMax": 62.7,
+      "warmest": {
+        "x": 966,
+        "y": 524,
+        "rgb": [
+          117,
+          51,
+          19
+        ]
+      }
+    },
+    {
+      "tick": 1836,
+      "maxLuma": 77.4,
+      "brightest": {
+        "x": 957,
+        "y": 539,
+        "rgb": [
+          131,
+          66,
+          33
+        ]
+      },
+      "warmMax": 77.4,
+      "warmest": {
+        "x": 957,
+        "y": 539,
+        "rgb": [
+          131,
+          66,
+          33
+        ]
+      }
+    },
+    {
+      "tick": 1848,
+      "maxLuma": 67.5,
+      "brightest": {
+        "x": 957,
+        "y": 539,
+        "rgb": [
+          119,
+          56,
+          30
+        ]
+      },
+      "warmMax": 67.5,
+      "warmest": {
+        "x": 957,
+        "y": 539,
+        "rgb": [
+          119,
+          56,
+          30
+        ]
+      }
+    },
+    {
+      "tick": 1872,
+      "maxLuma": 112.5,
+      "brightest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          200,
+          94,
+          38
+        ]
+      },
+      "warmMax": 112.5,
+      "warmest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          200,
+          94,
+          38
+        ]
+      }
+    },
+    {
+      "tick": 1896,
+      "maxLuma": 98.7,
+      "brightest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          173,
+          83,
+          36
+        ]
+      },
+      "warmMax": 98.7,
+      "warmest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          173,
+          83,
+          36
+        ]
+      }
+    },
+    {
+      "tick": 1908,
+      "maxLuma": 82.8,
+      "brightest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          143,
+          70,
+          33
+        ]
+      },
+      "warmMax": 82.8,
+      "warmest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          143,
+          70,
+          33
+        ]
+      }
+    },
+    {
+      "tick": 1932,
+      "maxLuma": 80.8,
+      "brightest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          140,
+          68,
+          33
+        ]
+      },
+      "warmMax": 80.8,
+      "warmest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          140,
+          68,
+          33
+        ]
+      }
+    },
+    {
+      "tick": 1956,
+      "maxLuma": 95.6,
+      "brightest": {
+        "x": 962,
+        "y": 510,
+        "rgb": [
+          173,
+          79,
+          32
+        ]
+      },
+      "warmMax": 95.6,
+      "warmest": {
+        "x": 962,
+        "y": 510,
+        "rgb": [
+          173,
+          79,
+          32
+        ]
+      }
+    },
+    {
+      "tick": 1968,
+      "maxLuma": 69.2,
+      "brightest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          120,
+          58,
+          30
+        ]
+      },
+      "warmMax": 69.2,
+      "warmest": {
+        "x": 956,
+        "y": 540,
+        "rgb": [
+          120,
+          58,
+          30
+        ]
+      }
+    },
+    {
+      "tick": 1992,
+      "maxLuma": 57.2,
+      "brightest": {
+        "x": 955,
+        "y": 539,
+        "rgb": [
+          90,
+          50,
+          32
+        ]
+      },
+      "warmMax": 57.2,
+      "warmest": {
+        "x": 955,
+        "y": 539,
+        "rgb": [
+          90,
+          50,
+          32
+        ]
+      }
+    },
+    {
+      "tick": 2016,
+      "maxLuma": 96.1,
+      "brightest": {
+        "x": 955,
+        "y": 539,
+        "rgb": [
+          171,
+          80,
+          35
+        ]
+      },
+      "warmMax": 96.1,
+      "warmest": {
+        "x": 955,
+        "y": 539,
+        "rgb": [
+          171,
+          80,
+          35
+        ]
+      }
+    }
+  ],
+  "actual": {
+    "focus": {
+      "xM": 208,
+      "zM": 2184,
+      "depthM": 1415
+    },
+    "distance": 420,
+    "pitchDeg": 35,
+    "yawDeg": 25
+  },
+  "counts": {
+    "look": "sorrowgate",
+    "drawCalls": 27,
+    "triangles": 98177,
+    "passes": [
+      "canvas",
+      "split-copy",
+      "split"
+    ],
+    "textures": 19,
+    "props": 186,
+    "propTris": 49244,
+    "landmarks": 1,
+    "landmarkTris": 2630,
+    "siftMotes": 256,
+    "cloudMotes": 0,
+    "graphicsQuality": {
+      "asked": "high",
+      "drawn": "unavailable: the world map is not lit yet",
+      "targetBytes": 0,
+      "groundBytes": 0,
+      "outerGround": null,
+      "worldLights": 0,
+      "searchlights": 0,
+      "castBytes": 0,
+      "beamMotes": 0,
+      "frameGpuBudgetMs": 8
+    },
+    "modelBacked": 6
+  },
+  "file": "q-ember-first-35-2.png",
+  "warmReads": 12,
+  "warmMeanLuma": 81.7
+}
