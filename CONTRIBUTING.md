@@ -59,6 +59,11 @@ a Tuesday.
   `test:` and `refactor:` where they fit), imperative mood, and say what the change
   *does*: `feat: bake structure sprites from the approved 3D models`.
 - Keep commits small and focused; a commit that needs "and" in its subject is usually two.
+- **A Claude session writes its message to a file and commits with `git commit -F <file>`.**
+  The `Bash(...)` deny rules in `.claude/settings.json` match the command's text, not
+  what it does, so `git commit -m` with a message that quotes `--hard` matches
+  `Bash(git * --hard*)` and is refused like the command it names (#2205). `-F` keeps the
+  message out of the command.
 - **Merge commits**, one per pull request, so `main`'s first-parent history is one entry
   per PR and each is revertable on its own with `git revert -m 1`. Read that history with
   `git log --first-parent`; the branch's own commits stay underneath it, and the PR body
