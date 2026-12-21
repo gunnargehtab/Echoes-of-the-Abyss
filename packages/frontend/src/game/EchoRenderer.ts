@@ -163,6 +163,7 @@ import {
   setHudDress,
   TAG_WELL,
   type HudDress,
+  type HudDressName,
 } from './hudDress.ts';
 import { kitFor, type DressKit } from './hudDressKit.ts';
 import { CAPSULE_RIM, floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
@@ -205,7 +206,7 @@ import { readMovePreview, type MovePreview, type MovePreviewReading } from './mo
 import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
 import { FACTION_NAME } from './factions.ts';
 import { DREDGE_STRUCK_TEXT, NO_DECOY_TEXT, carriesDecoy, dredgeStruck, fights } from './dredge.ts';
-import { cardTitle } from './cardTitle.ts';
+import { cardTitleParts } from './cardTitle.ts';
 import { heldWholly, missionLineFor, movableIn } from './movementHolds.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
 import {
@@ -1369,12 +1370,24 @@ const CARD = {
   gap: 8,
   /**
    * QUEUE's words, in characters, the same in every navy: the narrowest
-   * cell, the Knights' 118 units, holds 16 of the widest data face's, Space
-   * Mono's at 0.612 em, at the 12 px floor.
+   * cell, the Commune's 118 units, holds 16 characters of its own Space Mono,
+   * the widest data face at 0.612 em, at the 12 px floor.
    */
   queueChars: 15,
   state: 146,
 } as const;
+
+/**
+ * The widest inset a glass card's title stands at, the Commune's. A name's
+ * words are fitted to the room it leaves, so every navy reads the same name
+ * (docs/ui-ux.md §12.5, "What no navy changes"): the four share one body
+ * face, and only the size is fitted to a navy's own room.
+ */
+const NAME_CUT_INSET = Math.max(
+  ...(Object.keys(HUD_DRESS) as HudDressName[])
+    .filter((name) => HUD_DRESS[name].glass !== null)
+    .map((name) => kitFor(name).titleAt.x)
+);
 
 /** What a leg of a hull's plan is called in its QUEUE cell. */
 const LEG_WORD: Record<QueuedOrderView['kind'], string> = {
@@ -2814,9 +2827,9 @@ export class EchoRenderer {
 
   private buildHudText(): void {
     const mono = { fontFamily: DRESS.fontData, fill: CHROME.text };
-    // The display voice, for the two title-weight elements this HUD owns: the
-    // verdict banner and the inspector's name line. Everything else stays in
-    // the data voice — docs/style-neon-noir.md "Typography".
+    // The display voice, for the title-weight elements this HUD owns: the
+    // verdict banner and the blocks' titles. Readouts stay in the data voice
+    // and words in the body face — docs/style-neon-noir.md "Typography".
     const display = {
       fontFamily: DRESS.fontDisplay,
       fontWeight: DRESS.displayWeight,
@@ -12294,22 +12307,44 @@ export class EchoRenderer {
       this.cardPr.visible = false;
       this.cardTorp.visible = false;
     }
-    const name = cardTitle(
+    const parts = cardTitleParts(
       structure !== undefined ? structureStatsFor(structure.kind).name : statsFor(unit!.kind).name,
       structure === undefined ? unit!.callsign : undefined,
       count,
       oneClass
     );
+    const name = parts.name + parts.cls + parts.count;
     const nameX = left + CARD.name.x;
     const room = chipsLeft - nameX;
     const fit = this.cardNameFit;
     if (fit.name !== name || fit.room !== room || fit.epoch !== this.faceEpoch) {
-      // Set smaller, down to 14 px, where the name will not fit at 20, and
-      // cut short from its end past that (§12.5), so a count goes, then the
-      // class, before a mission's name: what a gloss points at (§9).
-      // Measured once per name and room, since a size is a re-render.
+      // Measured once per name and room, since a size is a re-render. The
+      // words first, at 14 px against the narrowest navy's room, so every
+      // navy reads the same name: whole where it fits, or else the class is
+      // cut short, then a mission's name, and never the count, which is what
+      // makes HULL's sum read as several hulls' (§9, §12.5).
       const text = this.cardName;
-      text.text = name;
+      const floor = text.style.clone();
+      floor.fontSize = CARD.name.least;
+      const cutRoom = room - 2 * (NAME_CUT_INSET - this.kit.titleAt.x);
+      const fits = (words: string): boolean =>
+        CanvasTextMetrics.measureText(words, floor).width <= cutRoom;
+      const trim = (words: string): string => words.slice(0, -1).replace(/[\s\u00b7]+$/, '');
+      let shown = name;
+      if (!fits(shown)) {
+        let cls = parts.cls;
+        while (cls.length > 1 && !fits(`${parts.name}${cls}\u2026${parts.count}`)) cls = trim(cls);
+        shown = `${parts.name}${cls}\u2026${parts.count}`;
+        if (!fits(shown) && parts.name !== '') {
+          // A mission's name too long even so: the class goes, then the name
+          // is cut, and the count is still kept.
+          let named = parts.name.replace(/ \u00b7 $/, '');
+          while (named.length > 1 && !fits(`${named}\u2026${parts.count}`)) named = trim(named);
+          shown = `${named}\u2026${parts.count}`;
+        }
+      }
+      // Then the size, against this navy's own room, down to 14 px.
+      text.text = shown;
       sized(text, CARD.name.size);
       const w = text.width;
       const size =
@@ -12317,11 +12352,6 @@ export class EchoRenderer {
           ? CARD.name.size
           : Math.max(CARD.name.least, Math.floor((CARD.name.size * room) / w));
       sized(text, size);
-      let cut = name;
-      while (text.width > room && cut.length > 1) {
-        cut = cut.slice(0, -1).replace(/[\s\u00b7+]+$/, '');
-        text.text = `${cut}\u2026`;
-      }
       fit.name = name;
       fit.room = room;
       fit.epoch = this.faceEpoch;

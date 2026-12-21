@@ -1761,9 +1761,8 @@ ink, and its dashed line in the navy's rim colour.
 The glass frames draw more on each pane than the client did when they were taken. The owner
 took that on 21 December 2026: each card is written here from the frames, then built, one
 card at a time, the strip first (#2182). A card not yet written here keeps the client's own
-lines until it is built, and the plate VI card keeps its lines. Plate VI is worn only before a
-match's first snapshot, when nothing can be selected, so the selection card is the frames' in
-every match.
+lines until it is built. Plate VI is worn only before a match's first snapshot and in the port,
+where nothing can be selected, so the selection card is the frames' in every match.
 
 **The strip** is one pane 60 units tall, 6 under the screen's top and 8 in from each side, so
 it takes 66 units and a floating panel opens 8 under it. Its readouts are cells read left to
@@ -1832,7 +1831,7 @@ row, a hull bar, six cells in two rows and a state line:
 | Part | What stands |
 | --- | --- |
 | Group | `GROUP 1` at the title's right, in the body face at 12 px in the label ink, spaced, while the selection is the whole of a control group (§9), the lowest such group |
-| Name | an icon 20 units square in the label ink, a hull's or a structure's, then the name (§9) in the body face at 20 px, weight 600, in the text ink. A name too long for its room is set smaller, down to 14 px, and past that cut short from its end with an ellipsis, so a count goes, then the class, before a mission's name |
+| Name | an icon 20 units square in the label ink, a hull's or a structure's, then the name (§9) in the body face at 20 px, weight 600, in the text ink. A name too long for its room is set smaller, down to 14 px, and past that cut short with an ellipsis: the class first, then a mission's name, and never the count, which is what makes HULL's sum read as several hulls', `THE FIRST · CORV… +2`. The words are fitted to the narrowest navy's room, so all four read the same name |
 | Chips | at the name row's right, the rating as §8 has it, `PR2`, and before it `TORP 2` on a hull that carries torpedoes. Each is a capsule, its words in the body face at 12 px, weight 600 |
 | Hull bar | the card's width inside its margins, 8 units tall with round ends: friendly up to the hull's share in a dark well, and the share the deep keeps hatched at its far end in the label ink (§8) |
 | Cells | two rows of three, each a label over a value: the label in the body face at 12 px in the label ink, spaced, and the value in the data face at 14 px in the text ink. A value too long for its cell is set smaller, down to 12 px |

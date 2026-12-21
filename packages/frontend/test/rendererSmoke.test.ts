@@ -10708,14 +10708,15 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
     return slot.x + slot.w - chartOf(world).kit.titleAt.x;
   };
 
-  /** The canned match as the Knights, `ids` selected, with `patch` on each. */
+  /** The canned match as `faction`, the Knights unless named, `ids` selected, `patch` on each. */
   async function card(
     ids: number[],
     patch: (unit: OwnUnit) => OwnUnit = (unit) => unit,
-    extra: OwnUnit[] = []
+    extra: OwnUnit[] = [],
+    faction = Faction.Hadron
   ): Promise<Booted> {
     const world = await boot();
-    world.chart.setIdentity(0, Faction.Hadron);
+    world.chart.setIdentity(0, faction);
     const base = cannedSnapshot(301);
     world.chart.applySnapshot({ ...base, units: [...base.units, ...extra].map(patch) });
     for (const id of ids) chartOf(world).selected.add(id);
@@ -10786,15 +10787,55 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
     }
   });
 
-  it('cuts a name too long for its room at 14 px, short of the chips', async () => {
-    const world = await card([11], (unit) =>
-      unit.id === 11 ? { ...unit, callsign: 'The Long Patient Listener' } : unit
+  it('cuts the class before a mission name, and never the count, the same in every navy', async () => {
+    // §9's own example beside two chips: `THE FIRST · CORVETTE +2` is wider
+    // than the room at 14 px, and HULL's sum reads as one hull's without the
+    // count. The words are fitted to the narrowest navy's room, so the four
+    // read one name where their rooms differ by their rims.
+    const escorts = [62, 63].map((id) => ({ ...corvette(), id }));
+    const first = (unit: OwnUnit): OwnUnit =>
+      unit.id === 11 ? { ...unit, callsign: 'The First' } : unit;
+    const names = new Set<string>();
+    for (const faction of [
+      Faction.Bathyarch,
+      Faction.Pelagia,
+      Faction.Directorate,
+      Faction.Hadron,
+    ]) {
+      const world = await card([11, 62, 63], first, escorts, faction);
+      try {
+        const { cardName, cardPr, cardTorp } = glassOf(world);
+        assert.ok(
+          cardName.text.startsWith('THE FIRST · '),
+          `the name keeps its place: ${cardName.text}`
+        );
+        assert.ok(cardName.text.endsWith(' +2'), `and the count: ${cardName.text}`);
+        assert.ok(Number(cardName.style.fontSize) >= 14, 'set no smaller than 14 px');
+        const chipsLeft = Math.min(cardPr.x, cardTorp.x) - 8;
+        assert.ok(cardName.x + cardName.width <= chipsLeft, 'clear of the chips');
+        names.add(cardName.text);
+      } finally {
+        world.teardown();
+      }
+    }
+    assert.equal(names.size, 1, `one name in every navy: ${[...names].join(' | ')}`);
+  });
+
+  it("cuts a mission's name too long even so, keeping its count", async () => {
+    const escort = { ...corvette(), id: 62 };
+    const world = await card(
+      [11, 62],
+      (unit) => (unit.id === 11 ? { ...unit, callsign: 'The Long Patient Listener' } : unit),
+      [escort]
     );
     try {
       const { cardName, cardPr, cardTorp } = glassOf(world);
       assert.equal(Number(cardName.style.fontSize), 14, 'set at the floor');
-      assert.ok(cardName.text.endsWith('…'), `cut short: ${cardName.text}`);
-      assert.ok(cardName.text.startsWith('THE LONG'), 'from its end');
+      assert.match(
+        cardName.text,
+        /^THE LONG.*… \+1$/,
+        `the class gone, the name cut: ${cardName.text}`
+      );
       const chipsLeft = Math.min(cardPr.x, cardTorp.x) - 8;
       assert.ok(cardName.x + cardName.width <= chipsLeft, 'and clear of the chips');
     } finally {
