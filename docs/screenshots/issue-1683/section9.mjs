@@ -26,8 +26,9 @@
  *
  * MODE=ember, the study on: a vent ember's mean breath at a C-matched
  * station, as #1637 read it: C's dolly and angles over the mouth of the
- * probe's first standing chimney, the brightest warm pixel in a 60 px window
- * round the mouth on twelve sonar buckets, and their mean.
+ * probe's first standing chimney, the brightest warm pixel in a window round
+ * the mouth on twelve sonar buckets, and their mean. `EMBER_PITCH=35` is the
+ * pose #1637 read.
  *
  * MODE=control, `--entry solo` on `?map=ventfront-divide`, the flag on or
  * off: the home frame and the probe's counts at T+01:00.
@@ -47,6 +48,13 @@ const MODE = process.env.MODE ?? 'switches';
 const TAG = process.env.TAG ?? `q-${MODE}`;
 const AT_S = Number(process.env.AT_S ?? (MODE === 'control' ? 60 : 30));
 const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
+/**
+ * The ember's station. #1637 read it at C's pitch of that day, 35°, in a 60 px
+ * window. At C's 15° of 3 December the embers climb the frame from the mouth,
+ * the first about 50 px over it, so that pose is read in a 120 px window.
+ */
+const EMBER_PITCH = Number(process.env.EMBER_PITCH ?? 15);
+const EMBER_WINDOW = Number(process.env.EMBER_WINDOW ?? (EMBER_PITCH === 15 ? 120 : 60));
 /** §9's C since 3 December 2026. */
 const C = [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }];
 const MASK_CODES = {
@@ -93,8 +101,9 @@ const install = (page) =>
             max = l;
             at = { x, y, rgb: [px[i], px[i + 1], px[i + 2]] };
           }
-          // Warm: an ember's orange, red over green over blue.
-          if (px[i] > px[i + 1] && px[i + 1] > px[i + 2] && l > warmMax) {
+          // Warm: an ember's orange, red over green over blue and at least half
+          // again the blue, which a grey mote of snow lit by it is not.
+          if (px[i] > px[i + 1] && px[i + 1] > px[i + 2] && px[i] >= 1.5 * px[i + 2] && l > warmMax) {
             warmMax = l;
             warmAt = { x, y, rgb: [px[i], px[i + 1], px[i + 2]] };
           }
@@ -361,7 +370,13 @@ export default async ({ page }) => {
   } else if (MODE === 'ember') {
     const vent = await page.evaluate(() => window.__perspectiveProbe().ventPlumeAt);
     if (vent === null) throw new Error('ember: no chimney stands');
-    const station = [vent.x, vent.z, C[2], { ...C[3], focusDepthM: vent.depthM }];
+    const station = [
+      vent.x,
+      vent.z,
+      C[2],
+      { ...C[3], pitchDeg: EMBER_PITCH, focusDepthM: vent.depthM },
+    ];
+    record.window = EMBER_WINDOW;
     await page.evaluate((args) => window.__perspectiveCamera(...args), station);
     record.vent = vent;
     record.requested = station;
@@ -370,7 +385,10 @@ export default async ({ page }) => {
     record.reads = [];
     let last = null;
     for (let i = 0; i < 12; i++) {
-      last = await page.evaluate((t) => window.__s9.frameAt(t, { centreWindow: 60 }), from);
+      last = await page.evaluate(([t, w]) => window.__s9.frameAt(t, { centreWindow: w }), [
+        from,
+        EMBER_WINDOW,
+      ]);
       record.reads.push({ tick: last.tick, ...last.centre });
       from = last.tick + TICK_HZ / 5;
     }

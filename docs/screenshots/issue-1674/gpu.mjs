@@ -89,6 +89,15 @@ const QUEUE_STEPS_C = Number(process.env.QUEUE_STEPS_C ?? 40000);
  * take, not kept, shed none.
  */
 const RUN_M = Number(process.env.RUN_M ?? 120);
+/**
+ * C-move's order, in pixels from the escort's centre. It was 800 px east and
+ * 20 down at C's pose before 3 December 2026; at the pose since, that point is
+ * under the "In the water" panel, the click never reaches the court, and the
+ * escort does not move (#1683's software run). The default is open court floor
+ * west of the escort at 1920 × 1080.
+ */
+const ORDER_DX = Number(process.env.ORDER_DX ?? -420);
+const ORDER_DY = Number(process.env.ORDER_DY ?? -40);
 const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
 
 /** §9's stations; H is the opening camera, re-applied so a half matches. */
@@ -278,7 +287,7 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       // and a frame there can take seconds, so the page polls for the
       // reading rather than a timer, and the proof of Stop is where the
       // hull settles: metres from where it was and well short of the order.
-      await page.mouse.click(unit.x + 800, unit.y + 20, { button: 'right' });
+      await page.mouse.click(unit.x + ORDER_DX, unit.y + ORDER_DY, { button: 'right' });
       record.moved = { from: await mark() };
       const run = await page.evaluate(
         ({ id, start, runM }) =>
