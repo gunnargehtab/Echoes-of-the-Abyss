@@ -91,7 +91,7 @@ asked for the next click. The rest of the time the hint stands bare on its row b
 scope, since it stands all match and a capsule there would stand over the water all match.
 The capsule is as wide as its line, centred, and keeps 358 units from each edge of the
 screen, clear of the mission log's foot, or 8 from the readout's capsule where that reaches
-further, since a preview at 20 px runs it past 400. The line drops its last clause until it
+further, since a preview at 20 px runs it to about 380 to 420 by navy. The line drops its last clause until it
 fits, as the bare
 line does, so a prompt leads with what the next click does, and the attack-move's ends
 with the count of hulls it moves; a line that still does not fit, a long refusal having
@@ -918,10 +918,7 @@ rather than going quiet.
 
 **A cell names what it makes when the pointer rests on it.** Twelve cells leave room for a code
 over its price — `SUB` over `260+80c`, `BAF` over `600+120c` — and a newcomer met those with
-nothing saying what they built or what the `c` was (#1589). The price is the key's second line,
-as a shot's is (below): on the code's line, `DRG 450+40c+60b` ran 90 px in the Directorate's face,
-past the edge of its 86.5 px key (#2182). A structure armed for placement turns its key to
-`CANCEL` over the same code and price, `FND 400`. So the hint line, while the pointer is on a priced cell
+nothing saying what they built or what the `c` was (#1589). So the hint line, while the pointer is on a priced cell
 of the production pages or the build page, reads its whole name and the price in words:
 *Baffle Barge — 600 nodules, 120 crystal*. A hull's cell adds what the hull does, as a clause
 of its own after the price: *Weaver — 150 nodules  ·  Lays 3 decoys that sound like a hull at
@@ -931,6 +928,14 @@ It is the last clause because the price is the one a press is refused on: a narr
 the role and keeps the price. A refusal still takes the line first, for the four
 seconds §7 gives it. Hover rather than a key, because the card is the mouse's route (§2) and the
 hand on it is the one asking.
+
+**A key's words stay inside the key.** The price is the key's second line, as a shot's is
+(below): on the code's 12 px line, `DRG 450+40c+60b` ran 108 px in the Directorate's face, and
+90 even at 10 px, past the edge of its 86.5 px key (#2182). A structure armed for placement
+turns its key to `CANCEL` over the same code and price, `FND 400`. A word still wider than the
+key less 4 px each side steps down a pixel at a time, to 10 px at the least for a label and 9
+for its line: the four navies' data faces run 0.54 to 0.61 em, so `silent running` fits one
+navy's key at 10 px and not the next one's.
 
 **A code names one thing.** Every hull, structure and refit code, and the throttle's `THR`,
 is unique across all of them (#1886). A code sits beside any other its navy can field, and

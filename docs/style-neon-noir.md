@@ -391,7 +391,7 @@ colour-vision palette's ([Colour-vision palettes](#colour-vision-palettes)).
 | `label` | Labels, glosses, captions, a legend | `#B4C4CF` |
 | `off` | A greyed control's words | `#9AA8B2` |
 | `tells` | A toggled key, a passive readout | `#40E0FF` |
-| `asks` | Anything interactive and armed | `#FF4FD8` |
+| `asks` | Anything interactive and armed, and every line in the hint's capsule, a refusal's too ([ui-ux.md](ui-ux.md) §2) | `#FF4FD8` |
 
 Three colours more are drawn in the frames and are no ink: the rim of the depth readout's
 capsule, `#8CF0E1`, the rim of the hint's, `#FFA0E6`, and the SIG scale's ticks, `#C8D6E0`.

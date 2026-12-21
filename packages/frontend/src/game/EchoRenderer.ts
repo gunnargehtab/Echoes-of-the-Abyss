@@ -153,6 +153,7 @@ import {
   type PaletteName,
 } from './palette.ts';
 import {
+  BEAD_WELL,
   CHROME,
   DRESS,
   FACTION_DRESS,
@@ -1673,15 +1674,15 @@ const RIBBON_TOP_PAD = 18;
 /**
  * The depth readout's capsule as the frames draw it (docs/ui-ux.md §2, #2182):
  * the lead hull's bead, a ring round a dot centred `x` in from the capsule's
- * left, over a dark well, then the depth at `textPx` from `textX`. The owner
- * took it wholly as drawn on 21 December 2026. In development, with the glass.
+ * left, over `BEAD_WELL`, then the depth at `textPx` from `textX`. The owner
+ * took it wholly as drawn on 21 December 2026. In development; the plate VI
+ * card draws the same, though it never shows a selection.
  */
 const READOUT_BEAD = {
   x: 21,
   ring: 5.5,
   stroke: 1.6,
   dot: 2.2,
-  well: 0x061418,
   textX: 36,
   textPx: 20,
 } as const;
@@ -10821,7 +10822,7 @@ export class EchoRenderer {
     const bead = this.isCrushing(lead) ? UI.threat : UI.friendly;
     const beadX = READOUT_X + READOUT_BEAD.x;
     g.circle(beadX, midY, READOUT_BEAD.ring)
-      .fill({ color: READOUT_BEAD.well, alpha: 0.6 })
+      .fill(BEAD_WELL)
       .stroke({ width: READOUT_BEAD.stroke, color: bead });
     g.circle(beadX, midY, READOUT_BEAD.dot).fill({ color: bead });
     const textX = READOUT_X + READOUT_BEAD.textX;

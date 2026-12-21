@@ -48,12 +48,12 @@ Where these frames stand apart from the target, and why:
 - **No key greys for silent running.** The server lays a mine or fires and ends the silence
   rather than refusing, so the owner kept the keys live with `silent running` as a warning
   line. A mission's lock reads `withheld`.
-- **The depth readout** keeps its 10 px type in a capsule the frames fill with 20 px, and is
-  keyed by the ribbon's marker bar where the frames draw a ring round a dot.
-- **Both capsules stand on one row**, 8 px above the console, where the frames stand the
-  readout's 18 px above the tabs; the hint's words keep the label ink where the frames set
-  them in asks; and the scope's disc takes its navy's rim band and bend, where the frames'
-  is 4 px wider and bends 1.2 times as hard. Each was taken in the build, unasked.
+- **The frames above predate the owner's calls of 21 December**, which took the rest as
+  drawn and are built since `44654a413`: the depth readout at 20 px after a ring round a
+  dot, in a capsule 18 px above the console; every line in the hint's capsule in the asks
+  ink; and the scope's disc 4 px wider in its band, bending 1.2 times as hard. These frames
+  still show the 10 px readout keyed by a bar, both capsules on one row and the hint in the
+  label ink.
 
 ## Related
 

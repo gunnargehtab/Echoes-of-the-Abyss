@@ -161,6 +161,9 @@ export const KEY_FACE = {
 /** A tag, such as the selection card's `PR2`: a dark well its words stand on. */
 export const TAG_WELL = { color: 0x000000, alpha: 0.2 } as const;
 
+/** The depth readout's bead, its ring round a dark well: `rgba(6, 20, 24, 0.6)`, the frames'. */
+export const BEAD_WELL = { color: 0x061418, alpha: 0.6 } as const;
+
 /** The SIG tube and the ladder's: dark glass, `rgba(2, 6, 10, 0.55)`. */
 export const TUBE = { color: 0x02060a, alpha: 0.55 } as const;
 
