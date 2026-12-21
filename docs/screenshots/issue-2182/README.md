@@ -19,6 +19,10 @@ CROPS=<dir> SETTINGS_JSON='{"uiScale":1.25}' VIEW_W=1440 VIEW_H=900 \
   --steps docs/screenshots/issue-2182/calls.mjs
 CROPS=<dir> node .claude/skills/run-game/scripts/drive.mjs --faction <0-3> --out <dir> \
   --steps docs/screenshots/issue-2182/card.mjs
+CROPS=<dir> node .claude/skills/run-game/scripts/drive.mjs --faction <0-3> --out <dir> \
+  --steps docs/screenshots/issue-2182/fleet.mjs
+CROPS=<dir> node .claude/skills/run-game/scripts/drive.mjs --faction 0 --out <dir> \
+  --steps docs/screenshots/issue-2182/fleet-lit.mjs
 ```
 
 | Frame | What it shows |
@@ -30,9 +34,10 @@ CROPS=<dir> node .claude/skills/run-game/scripts/drive.mjs --faction <0-3> --out
 | `calls-foot.png` | The Consortium's foot of the screen, `calls.mjs`'s `silent` crop over its `placing` crop: `silent running` on PING, DIVE, ENGAGE and MINE, CHARGE greyed by its own rule, then a Foundry armed and the prompt in the hint's lit capsule |
 | `armed-foot.png` | The Consortium's foot at 1,440 × 900 and 125% UI scale, `calls.mjs`'s `armed` crop: an attack-move armed, its prompt trimmed to the capsule's room and keeping `ATTACK-MOVE armed: click the water` and `SHIFT queues`, while the count and `ESC cancels` drop |
 | `selection-card.jpg` | The selection card (§12.5, "The selection card"): the round-five frames' four cards over `card.mjs`'s `silent` crop for each navy at 1,440 × 900, in the frames' order, Consortium, Commune, Directorate and Knights. One hull runs silent, so SPEED reads `−45% silent`, and the Commune's `−20%` wears its mark |
+| `fleet-card.jpg` | The fleet card (§12.5, "The fleet card"): the round-five frames' four cards, then `fleet-lit.mjs`'s four crops, then `fleet.mjs`'s `silent` and `groups` for each navy, all at 1,440 × 900 in the same order. The second row is staged: the page marks a Harvester waiting and a hull at 38 % in each snapshot it receives, and one match wears each navy's dress in turn. In the last two rows three hulls run silent in hand, so both chips wear `S` and the second reads `+2`; then they are group 1 with nothing in hand |
 
-Still to build: the cards after the selection card, and the Directorate's legend (§12.5,
-"Two legends").
+Still to build: the command and production cards, MENU, and the Directorate's legend
+(§12.5, "Two legends").
 
 Where these frames stand apart from the target, and why:
 
@@ -43,6 +48,9 @@ Where these frames stand apart from the target, and why:
   Corvettes, at 300 m or 600 m with no order, so no `GROUP 1`, `DUCT`, ORDERED or QUEUE
   shows.
   `rendererSmoke.test.ts`, "the selection card on the glass", holds each of those.
+- **The fleet card** is 258 units wide where the frames draw 260, prints the production
+  rows' `CRV` where they print `CORV`, and names no `I` key (§12.5 says why for each).
+  `rendererSmoke.test.ts`, "the fleet card on the glass", holds its presses and its cases.
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the
   only view of the whole map. The map is about 29 % smaller than a square filling the disc.

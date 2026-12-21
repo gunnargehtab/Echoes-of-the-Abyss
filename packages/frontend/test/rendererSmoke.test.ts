@@ -11273,6 +11273,18 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     const world = await fleet([11], waiting, [second]);
     try {
       assert.ok(words(world).includes('IDLE — 2 WAITING'));
+      // Lit words are the waiting row's alone, and go out with it (rule 2).
+      const lit = (of: Booted) =>
+        chartOf(of)
+          .fleetTexts.filter((text) => text.visible && text.style.dropShadow)
+          .map((text) => text.text);
+      assert.deepEqual(lit(world), ['IDLE — 2 WAITING']);
+      world.chart.applySnapshot(cannedSnapshot(302));
+      world.frame(1);
+      assert.deepEqual(lit(world), []);
+      const again = cannedSnapshot(303);
+      world.chart.applySnapshot({ ...again, units: [...again.units, second].map(waiting) });
+      world.frame(1);
       press(world, 'IDLE');
       assert.deepEqual(ids(world), [13]);
       press(world, 'IDLE');

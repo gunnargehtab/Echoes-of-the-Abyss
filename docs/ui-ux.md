@@ -1880,10 +1880,10 @@ apart, each the card's width inside its margins:
 
 | Part | What stands |
 | --- | --- |
-| Census | `3 HULLS · 2 STRUCTURES` at the title's right, in the body face at 12 px in the label ink, spaced. It counts the player's own hulls and structures and nothing else |
+| Census | `3 HULLS · 2 STRUCTURES` at the title's right, in the body face at 12 px in the label ink, spaced. It counts the player's own hulls and structures and nothing else. Two digits of each fit beside the title in every navy's face, and the 40 berths hold a fleet to two ([economy.md](economy.md) §10) |
 | Hulls in hand | two chips side by side, 6 apart. Each holds a hull's icon 16 units square in the label ink, then its short class as the production rows print it, `CRV`, in the body face at 13 px, weight 600, spaced, in the text ink. Under the class is a bar 6 units tall with round ends: friendly up to the hull's share, in threat ink while the hull is under half. While the hull runs silent, an `S` stands at the chip's right, in the data face at 12 px in the tells ink, in a capsule of its own. A press selects that hull alone |
 | Groups | five keys, `1` to `5`, 44 units square and 4 apart: the digit in the data face at 18 px, and under it the count, `×2`, in the data face at 12 px in the label ink. A key holding a group is live, with its digit in the text ink. A press recalls the group as its digit does, and a second press centres on it (§9). An empty key is a dim well, its digit in the label ink and `–` under it, and a press says in the hint line how to fill it |
-| Idle | one row across the card. While an own hull waits on the player, it is a control lit in the asks ink, `IDLE — 1 WAITING`, and a press selects the next waiting hull and centres on it, round them all in turn. With none waiting it is a dim well reading `IDLE — NONE` in the label ink |
+| Idle | one row across the card. While an own hull waits on the player, it is a control lit in the asks ink, `IDLE — 1 WAITING`, its words 10 px soft in that ink as the strip's alert is, and a press selects the next waiting hull and centres on it, round them all in turn. With none waiting it is a dim well reading `IDLE — NONE` in the label ink |
 
 The frames draw two Corvettes in hand and one waiting hull. The rest is read here:
 

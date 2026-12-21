@@ -5388,7 +5388,14 @@ export class EchoRenderer {
       t: string,
       x: number,
       mid: number,
-      look: { face: 'body' | 'data'; size: number; fill: number; weight?: '600'; spacing?: number },
+      look: {
+        face: 'body' | 'data';
+        size: number;
+        fill: number;
+        weight?: '600';
+        spacing?: number;
+        lit?: boolean;
+      },
       align: 'left' | 'centre' | 'right' = 'left'
     ): Text => {
       const node = this.fleetText(label++);
@@ -5403,6 +5410,8 @@ export class EchoRenderer {
       const spacing = look.spacing ?? 0;
       if (style.letterSpacing !== spacing) style.letterSpacing = spacing;
       if (style.fill !== look.fill) style.fill = look.fill;
+      // Asked of every word, since a pooled one that was lit may say another.
+      this.glowText(node, look.lit === true ? look.fill : null, STRIP.glow.alert);
       node.text = t;
       const at = align === 'left' ? x : align === 'centre' ? x - node.width / 2 : x - node.width;
       node.position.set(Math.round(at), Math.round(mid - node.height / 2));
@@ -5542,6 +5551,8 @@ export class EchoRenderer {
         weight: '600',
         spacing: 0.24,
         fill: this.kit.keyInk(state),
+        // It waits on the player, so its words are lit as the strip's alert is.
+        lit: true,
       });
     } else {
       this.kit.chip(g, idleBox, false, null);
