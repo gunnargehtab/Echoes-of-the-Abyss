@@ -1081,6 +1081,20 @@ function screenOrder(
   };
 }
 
+/**
+ * A key's words: the label and its second line, each at its size and the
+ * least it may step down to, kept `inset` inside the key's edge (docs/ui-ux.md
+ * §9, #2182). The four navies' data faces run 0.54 to 0.61 em, so a word that
+ * fits one navy's key can overrun the next one's: `silent running` at 10 px is
+ * 86 px in Space Mono, on the Commune's 85.5 px key.
+ */
+const KEY_WORDS = {
+  /** Clear of the key's rim on each side. */
+  inset: 4,
+  label: { px: 12, floor: 10 },
+  line: { px: 10, floor: 9 },
+} as const;
+
 /** One command-bar button: screen-space bounds plus what pressing it does. */
 interface BarButton {
   x: number;
@@ -1107,7 +1121,7 @@ interface BarButton {
   refusal?: string;
   /**
    * What the hint bar says while the pointer rests on the button: the whole
-   * name of what a code like `SUB 260+80c` makes, and the price in words, so
+   * name of what a code like `SUB` over `260+80c` makes, and the price in words, so
    * the `c` and `b` suffixes are spelled out where they are met (#1589). A
    * priced button carries one; the orders' own words are their names.
    */
@@ -1119,9 +1133,11 @@ interface BarButton {
    */
   yieldRank?: number;
   /**
-   * A second line under the label: what pressing costs that is not a
-   * resource, as `+25 SIG` on ENGAGE (docs/ui-ux.md §9, "What a shot costs"),
-   * or where it sends what it drops, as `1,000 m MID` on CHARGE.
+   * A second line under the label: what pressing costs, as `260+80c` under a
+   * hull's or a structure's code (docs/ui-ux.md §9) and `+25 SIG` on ENGAGE
+   * ("What a shot costs"), or where it sends what it drops, as `1,000 m MID`
+   * on CHARGE. A code and its price shared one line until the navies' faces
+   * ran `DRG 450+40c+60b` past its key's rim (#2182).
    */
   price?: string;
   /** Wear the player's doctrine mark beside `price` (§12.5) — the Knights' shot. */
@@ -2001,6 +2017,10 @@ export class EchoRenderer {
    * every frame. `barSignature` is the concatenation of those inputs.
    */
   private barSignature = '';
+  /** What each key word was last fitted to, so an idle frame measures nothing. */
+  private readonly wordFits = new Map<Text, string>();
+  /** Bumped when a dress's faces arrive, so a word fitted on the fallback is fitted again. */
+  private faceEpoch = 0;
   /** `chargeContact`'s last answer and what it was asked at (#1994). */
   private readonly chargeAim = {
     x: Number.NaN,
@@ -4369,7 +4389,10 @@ export class EchoRenderer {
     if (this.pendingBuild !== null) {
       const stats = structureStatsFor(this.pendingBuild);
       buttons.push({
-        label: `CANCEL ${STRUCTURE_SHORT[this.pendingBuild]} ${priceTag(priceOf(stats))}`,
+        // What is armed and its price stand on the key's second line, as a
+        // priced key's do: on one line they ran past the rim of an 85 px key.
+        label: 'CANCEL',
+        price: `${STRUCTURE_SHORT[this.pendingBuild]} ${priceTag(priceOf(stats))}`,
         enabled: true,
         active: true,
         armed: true,
@@ -4400,7 +4423,8 @@ export class EchoRenderer {
         // stockpile says, and the reason names the Foundry that would fix it.
         const berthed = this.berths.used + stats.berths <= this.berths.granted;
         buttons.push({
-          label: `${UNIT_SHORT[kind]} ${priceTag(price)}`,
+          label: UNIT_SHORT[kind],
+          price: priceTag(price),
           enabled: target !== undefined && berthed && affords(stockpile, price),
           active: false,
           action: () => this.commandProduce(kind),
@@ -4443,7 +4467,8 @@ export class EchoRenderer {
         const running = this.structures.some((s) => s.refit?.kind === kind);
         const yard = this.refitTargetFor(kind);
         buttons.push({
-          label: `${REFIT_SHORT[kind]} ${owned ? 'FITTED' : priceTag(price)}`,
+          label: REFIT_SHORT[kind],
+          price: owned ? 'FITTED' : priceTag(price),
           enabled: !owned && !running && yard !== undefined && affords(stockpile, price),
           active: owned,
           action: () => this.commandRefit(kind),
@@ -4755,7 +4780,8 @@ export class EchoRenderer {
         const stats = structureStatsFor(kind);
         const price = priceOf(stats);
         buttons.push({
-          label: `${STRUCTURE_SHORT[kind]} ${priceTag(price)}`,
+          label: STRUCTURE_SHORT[kind],
+          price: priceTag(price),
           enabled: affords(stockpile, price),
           active: false,
           action: () => this.armBuild(kind),
@@ -5108,7 +5134,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: DRESS.fontData, fontSize: 12, fill: CHROME.text },
+        style: { fontFamily: DRESS.fontData, fontSize: KEY_WORDS.label.px, fill: CHROME.text },
       });
       text.anchor.set(0.5);
       this.barTexts.push(text);
@@ -5122,7 +5148,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: DRESS.fontData, fontSize: 10, fill: CHROME.textDim },
+        style: { fontFamily: DRESS.fontData, fontSize: KEY_WORDS.line.px, fill: CHROME.textDim },
       });
       text.anchor.set(0.5);
       this.barPriceTexts.push(text);
@@ -5329,6 +5355,8 @@ export class EchoRenderer {
       const text = this.barText(i);
       text.visible = true;
       text.text = button.label;
+      const room = button.w - 2 * KEY_WORDS.inset;
+      this.fitWords(text, room, KEY_WORDS.label);
       text.style.fill = this.kit.keyInk(state);
       // A greyed key says why on its own line (§7), in the label's ink: a
       // reason is read, where a price on a greyed key is only the price.
@@ -5344,6 +5372,7 @@ export class EchoRenderer {
       price.visible = line !== undefined;
       if (line !== undefined) {
         price.text = line;
+        this.fitWords(price, room, KEY_WORDS.line);
         price.alpha = reason === undefined ? alpha : 1;
         const fill =
           reason !== undefined
@@ -5363,6 +5392,23 @@ export class EchoRenderer {
     }
     for (let i = this.barButtons.length; i < this.barPriceTexts.length; i++) {
       this.barPriceTexts[i]!.visible = false;
+    }
+  }
+
+  /**
+   * Step a key's word down a pixel at a time until it stands inside `room`,
+   * never under its floor. Fitted once per string, width and face, since a
+   * size change costs a measure and the bar is painted every frame.
+   */
+  private fitWords(text: Text, room: number, size: { px: number; floor: number }): void {
+    const key = `${text.text}|${room}|${String(text.style.fontFamily)}|${this.faceEpoch}`;
+    if (this.wordFits.get(text) === key) return;
+    this.wordFits.set(text, key);
+    let px: number = size.px;
+    text.style.fontSize = px;
+    while (px > size.floor && text.width > room) {
+      px -= 1;
+      text.style.fontSize = px;
     }
   }
 
@@ -6122,6 +6168,7 @@ export class EchoRenderer {
       // Drop those and nudge every label: one laid out on the fallback's
       // metrics and drawn in the real face is cut along its foot.
       CanvasTextMetrics.clearMetrics();
+      this.faceEpoch++;
       const reset = (node: Container): void => {
         if (node instanceof Text) node.style.update();
         for (const child of node.children) reset(child as Container);

@@ -909,8 +909,11 @@ commander finds out what the rung is for, and §7's rule is that a disabled acti
 rather than going quiet.
 
 **A cell names what it makes when the pointer rests on it.** Twelve cells leave room for a code
-and a price — `SUB 260+80c`, `BAF 600+120c` — and a newcomer met those with nothing saying what
-they built or what the `c` was (#1589). So the hint line, while the pointer is on a priced cell
+over its price — `SUB` over `260+80c`, `BAF` over `600+120c` — and a newcomer met those with
+nothing saying what they built or what the `c` was (#1589). The price is the key's second line,
+as a shot's is (below): on the code's line, `DRG 450+40c+60b` ran 90 px in the Directorate's face,
+past the edge of its 86.5 px key (#2182). A structure armed for placement turns its key to
+`CANCEL` over the same code and price, `FND 400`. So the hint line, while the pointer is on a priced cell
 of the production pages or the build page, reads its whole name and the price in words:
 *Baffle Barge — 600 nodules, 120 crystal*. A hull's cell adds what the hull does, as a clause
 of its own after the price: *Weaver — 150 nodules  ·  Lays 3 decoys that sound like a hull at
@@ -1792,7 +1795,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | The fleet block (§2) | Implemented — the console's fifth block. Two bands of 44 px chips over a census line: the hulls in hand when there are any and the control groups when there are not, so the block is never a grid of empty squares. Groups are chips rather than a list because four 44 px rows do not fit the block, and the floor is what matters — the chips are the pointer's route to a group, beside the digits §9 keeps fixed. The census counts own hulls and structures and nothing else |
 | The acoustic veil | Implemented (§4.5, #472) — a min-audible-SIG field over the player's own hulls and structures, shading the seabed, its props and its embers per vertex or instance on the mesh that was already there, so the effect spends no draw call and no triangle. World view only; the scope keeps §5's promise. A slider in Settings (§14) |
 | The scatter envelope on a contact reported from crystal (§4) | Not implemented — the rule it draws shipped server-side with #438 (two ears at 30° tell the truth); the wedge and its collapse are the client's half and are owed |
-| Priced buttons, and the reason a greyed one gives | Implemented (#351) — a button carries its whole price from the sum the server charges (`SUB 260+80c`), greys when any account falls short, and a press on it says which — *Abyssal Submersible: 80 crystal short* — on the hint bar, the way a locked key does (§7). A key a mission's rule greys also says `withheld` on its own line, in its label's ink, in place of a price or a charge's depth (#2182). No key greys for silent running: under it the server pings, fires, dives, lays a mine or drops a charge and ends the silence, so `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live with `silent running` on their line in the asks ink, for the hulls the press sends, and the hint over each says the press breaks the silence (§7, #2182). Biomass is the third column ([economy.md](economy.md) §8), and it is spent like the other two now — seven hulls carry a `biomassCost` and `Match.produce` refuses a hull short in Biomass alone exactly as it refuses one short in Nodules |
+| Priced buttons, and the reason a greyed one gives | Implemented (#351) — a button carries its whole price from the sum the server charges, under its code (`SUB` over `260+80c`), greys when any account falls short, and a press on it says which — *Abyssal Submersible: 80 crystal short* — on the hint bar, the way a locked key does (§7). A key a mission's rule greys also says `withheld` on its own line, in its label's ink, in place of a price or a charge's depth (#2182). No key greys for silent running: under it the server pings, fires, dives, lays a mine or drops a charge and ends the silence, so `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live with `silent running` on their line in the asks ink, for the hulls the press sends, and the hint over each says the press breaks the silence (§7, #2182). Biomass is the third column ([economy.md](economy.md) §8), and it is spent like the other two now — seven hulls carry a `biomassCost` and `Match.produce` refuses a hull short in Biomass alone exactly as it refuses one short in Nodules |
 
 ---
 

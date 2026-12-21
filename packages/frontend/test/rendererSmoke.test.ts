@@ -69,7 +69,7 @@ import { readsDisplayVeil, VEIL_SHADE_ATTRIBUTE } from '../src/game/veilShading.
 import { VEIL_FLOOR_RGB } from '../src/game/acousticVeil.ts';
 import { HIT_PARTICLES_MIN } from '../src/game/hullHit.ts';
 import { LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
-import { priceTag, priceWords } from '../src/game/price.ts';
+import { priceWords } from '../src/game/price.ts';
 import {
   createHost,
   dispatchWindow,
@@ -6195,7 +6195,7 @@ describe('a priced cell names what it makes under the pointer (#1589)', () => {
       const line = `${stats.name} — ${priceWords(price)}`;
       assert.equal(textSaying(world.app.stage, line), null, 'the premise: not said unhovered');
 
-      const cell = barLabel(world.app, `REF ${priceTag(price)}`);
+      const cell = barLabel(world.app, 'REF');
       const move = (clientX: number, clientY: number): void =>
         world.app.canvas.dispatch('pointermove', {
           pointerId: 1,
@@ -6227,8 +6227,8 @@ describe('a priced cell names what it makes under the pointer (#1589)', () => {
       const stats = structureStatsFor(StructureKind.Refinery);
       const price = priceOf(stats);
       const line = `${stats.name} — ${priceWords(price)}`;
-      const cell = barLabel(world.app, `REF ${priceTag(price)}`);
-      assert.ok(barGrey(world.app, `REF ${priceTag(price)}`), 'the premise: the cell is greyed');
+      const cell = barLabel(world.app, 'REF');
+      assert.ok(barGrey(world.app, 'REF'), 'the premise: the cell is greyed');
       const at = { pointerId: 1, pointerType: 'mouse', clientX: cell.x, clientY: cell.y };
       world.app.canvas.dispatch('pointermove', at);
       world.frame(1);
@@ -6265,7 +6265,7 @@ describe('a hull cell says what the hull does under the pointer (#1886)', () => 
     world.app.canvas.dispatch('pointerdown', { ...press, clientX: tab.x, clientY: tab.y });
     world.app.canvas.dispatch('pointerup', { ...press, clientX: tab.x, clientY: tab.y });
     world.frame(1);
-    const cell = barLabel(world.app, `${UNIT_SHORT[UnitKind.Tender]} ${priceTag(price)}`);
+    const cell = barLabel(world.app, UNIT_SHORT[UnitKind.Tender]);
     world.app.canvas.dispatch('pointermove', {
       pointerId: 1,
       pointerType: 'mouse',
@@ -7159,7 +7159,7 @@ describe('the command card when it is offered more than it holds', () => {
       selectHull(world, bastion);
 
       assert.ok(
-        strip().some((line) => line.startsWith('HRV ')),
+        strip().includes('HRV'),
         'selecting the Bastion did not open the page its Harvester sits on'
       );
       assert.ok(
@@ -7175,10 +7175,10 @@ describe('the command card when it is offered more than it holds', () => {
       // makes them the ones worth asserting: a regression to flat puts them
       // back on this card. A Slipway hull or the Derrick would be absent under
       // that regression too, so they would prove nothing here.
-      for (const elsewhere of ['SCT ', 'CRV ']) {
+      for (const elsewhere of ['SCT', 'CRV']) {
         assert.ok(
-          !strip().some((line) => line.startsWith(elsewhere)),
-          `${elsewhere.trim()} is on the Bastion's page — the card is not paging`
+          !strip().includes(elsewhere),
+          `${elsewhere} is on the Bastion's page — the card is not paging`
         );
       }
     } finally {
@@ -7210,11 +7210,11 @@ describe('the command card when it is offered more than it holds', () => {
       selectHull(world, foundry, true);
 
       assert.ok(
-        strip().some((line) => line.startsWith('SCT ')),
+        strip().includes('SCT'),
         'shift-selecting a Foundry after a Bastion did not open the Foundry page'
       );
       assert.ok(
-        !strip().some((line) => line.startsWith('HRV ')),
+        !strip().includes('HRV'),
         'the Bastion page stayed open after a later production structure was selected'
       );
     } finally {
@@ -9817,6 +9817,106 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
+  /**
+   * docs/ui-ux.md §9: a key's code stands over its price. A key's label and
+   * its second line stand 4 px inside the key they are drawn on, on every card
+   * a navy shows: the squad card warned, the build page, each yard's page, and
+   * a structure armed, whose CANCEL key named the structure and its price on
+   * one line and ran past its edge at 1,920 px. The stub measures every face
+   * at 0.55 em, so each line is scaled to its navy's data face as Chromium
+   * measured it at 1,920 px, and the fit and this check read the same width.
+   */
+  it("keeps every key's words inside its cell, in all four navies", async () => {
+    type Cell = { label: string; x: number; w: number; tab?: boolean };
+    type Bar = {
+      barButtons: Cell[];
+      barTexts: Text[];
+      barPriceTexts: Text[];
+      activeTab: string;
+      activePage: StructureKind;
+      pendingBuild: StructureKind | null;
+    };
+    const RIM = 4;
+    const ADVANCE: Record<string, number> = {
+      'Share Tech Mono': 0.54,
+      'Space Mono': 0.612,
+      'Kode Mono': 0.6,
+      'Geist Mono': 0.6,
+    };
+    const stub = CanvasTextMetrics._measureText.bind(CanvasTextMetrics);
+    const faced = mock.method(
+      CanvasTextMetrics,
+      '_measureText',
+      (...args: Parameters<typeof stub>) => {
+        const face = Object.keys(ADVANCE).find((name) => args[2].font.includes(name));
+        return stub(...args) * (face === undefined ? 1 : ADVANCE[face]! / 0.55);
+      }
+    );
+    // Pixi keeps a width per string and style, so a width from before the
+    // mock, or from it, would cross into another test.
+    const cache = (CanvasTextMetrics as unknown as { _measurementCache: { clear(): void } })
+      ._measurementCache;
+    cache.clear();
+    try {
+      for (const faction of [
+        Faction.Bathyarch,
+        Faction.Pelagia,
+        Faction.Directorate,
+        Faction.Hadron,
+      ]) {
+        const world = await selected(faction, {
+          silentRunning: true,
+          pressureRating: 3,
+          decoys: 3,
+        });
+        try {
+          const bar = world.chart as unknown as Bar;
+          const overruns: string[] = [];
+          const check = (card: string): void => {
+            world.frame(1);
+            bar.barButtons.forEach((cell, i) => {
+              if (cell.tab === true) return;
+              const room = cell.w - 2 * RIM;
+              for (const text of [bar.barTexts[i]!, bar.barPriceTexts[i]!]) {
+                if (!text.visible || text.text === '') continue;
+                const wide = text.width;
+                if (wide > room) {
+                  overruns.push(`${card}: "${text.text}" ${wide.toFixed(0)} > ${room.toFixed(0)}`);
+                }
+              }
+            });
+          };
+          bar.activeTab = 'squad';
+          check('squad');
+          bar.activeTab = 'build';
+          check('build');
+          for (const page of [
+            StructureKind.Bastion,
+            StructureKind.Foundry,
+            StructureKind.Slipway,
+          ]) {
+            bar.activeTab = 'units';
+            bar.activePage = page;
+            check(`page ${page}`);
+          }
+          for (const kind of Object.values(StructureKind).filter(
+            (k): k is StructureKind => typeof k === 'number'
+          )) {
+            bar.pendingBuild = kind;
+            check(`placing ${kind}`);
+          }
+          bar.pendingBuild = null;
+          assert.deepEqual(overruns, [], `navy ${faction}`);
+        } finally {
+          world.teardown();
+        }
+      }
+    } finally {
+      faced.mock.restore();
+      cache.clear();
+    }
+  });
+
   it('lights ENGAGE in what asks while it waits on a target, and not before', async () => {
     // §12.5: a toggle tells; a key waiting on the next click asks. Read off
     // the command bar's own draw, in the Directorate's glass, where no other
@@ -10223,7 +10323,7 @@ describe('the refits on the Slipway’s page (#1785)', () => {
 
       const cells = (): Cell[] => (world.chart as unknown as { barButtons: Cell[] }).barButtons;
       const cell = (short: string): Cell => {
-        const found = cells().find((c) => c.label.startsWith(`${short} `));
+        const found = cells().find((c) => c.label === short);
         assert.ok(found !== undefined, `${short} is not on the Slipway's page`);
         return found;
       };
