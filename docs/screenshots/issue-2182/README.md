@@ -2,9 +2,10 @@
 
 Evidence for [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182): the
 liquid-glass HUD in a live match, at 1,920 × 1,080 (one crop at 1,440 × 900) on the
-software rasteriser. These frames
-guide the build and are not offered for acceptance, which waits for the GPU run owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). The target is
+software rasteriser. These frames guide the build and are not offered for acceptance, which
+waits for the GPU run owed on
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). Of that run,
+[the selection card's frames](#the-selection-card-on-the-gtx-1070) are taken. The target is
 the round-five frames in [hud-liquid-glass](../../concept-art/hud-liquid-glass/README.md).
 
 ```bash
@@ -75,6 +76,31 @@ Where these frames stand apart from the target, and why:
   ink; and the scope's disc 4 px wider in its band, bending 1.2 times as hard. These frames
   still show the 10 px readout keyed by a bar, both capsules on one row and the hint in the
   label ink.
+
+## The selection card, on the GTX 1070
+
+Taken 21 December 2026 on `461b8cd3`, at 1,440 × 900 in Edge: `card.mjs` for each navy at
+Low and at High, eight drives, each exiting 0 with no console error. The branch still
+defaults to Low; `main` draws High by default since #2206, so both are here.
+
+```bash
+bash docs/screenshots/issue-2182/gpu/run.sh
+```
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/selection-card-gpu.jpg`](gpu/selection-card-gpu.jpg) | The card at full size, Consortium, Commune, Directorate and Knights: one hull silent at Low, the same at High, then three hulls bound to group 1 at High |
+| [`gpu/silent-four-high.jpg`](gpu/silent-four-high.jpg) | The whole `silent` frame for each navy at High, half size, Consortium and Commune on top. The fleet card in it was still being built |
+
+- **The card reads as the software crops do.** The words, cells, chips and marks stand in
+  the same places. The state line's meaning follows the match's noise, so it comes and goes
+  between takes.
+- **High shows in the glass.** The ground's lamps bend in the rim, green at its foot, and
+  the ground's shading shows faintly through the field.
+- **Three hulls read as §12.5 has it.** HULL is the sum and SIG the loudest. SPEED and the
+  state are the first hull's, so they read `—` and `SYSTEMS LIVE` though one of the three
+  runs silent.
+- **Not staged:** damage, DUCT, ORDERED and QUEUE, which `rendererSmoke.test.ts` holds.
 
 ## Related
 
