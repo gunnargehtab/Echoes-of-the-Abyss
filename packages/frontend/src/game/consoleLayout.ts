@@ -31,7 +31,12 @@ export const BLOCK_W = {
   section: 170,
   /** The glass frames' card: six cells in three columns (docs/ui-ux.md §12.5). */
   selection: 340,
-  fleet: 230,
+  /**
+   * The glass frames' fleet card, 2 under their 260: five group keys keep
+   * §11's 44 inside its margins, and the block still stands on a 1,440 px
+   * window, which 260 would cost it (docs/ui-ux.md §12.5).
+   */
+  fleet: 258,
   commands: 380,
   productionMin: 240,
 } as const;

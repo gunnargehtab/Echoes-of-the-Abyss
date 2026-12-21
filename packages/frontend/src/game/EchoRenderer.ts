@@ -1378,6 +1378,32 @@ const CARD = {
 } as const;
 
 /**
+ * The fleet card's geometry, from the glass frames (docs/ui-ux.md §12.5,
+ * "The fleet card"), in units from the block's edge and from where its title
+ * stands. Three rows of controls 44 units tall and 4 apart; each line's
+ * middle is the frames' (their text is set at a line height of 1).
+ */
+const FLEET = {
+  /**
+   * The frames' 12 needs a block of 260; at 11 the five keys keep §11's 44
+   * units in the 258 that still stands on a 1,440 px window (consoleLayout.ts).
+   */
+  margin: 11,
+  census: 8,
+  rows: { hulls: 20, groups: 68, idle: 116 },
+  h: 44,
+  chip: {
+    gap: 6,
+    icon: { x: 10, top: 9, size: 16 },
+    word: { x: 32, mid: 14.5, size: 13 },
+    badge: { right: 11, mid: 15.5, padX: 6, h: 17 },
+    bar: { x: 32, top: 28, h: 6, right: 12 },
+  },
+  key: { count: 5, gap: 4, digit: 14, tally: 31 },
+  idle: { x: 12, mid: 21 },
+} as const;
+
+/**
  * The widest inset a glass card's title stands at, the Commune's. A name's
  * words are fitted to the room it leaves, so every navy reads the same name
  * (docs/ui-ux.md §12.5, "What no navy changes"): the four share one body
@@ -1944,6 +1970,15 @@ export class EchoRenderer {
   private readonly productionTexts: Text[] = [];
   /** Pooled labels for the fleet block's chips and its census line. */
   private readonly fleetTexts: Text[] = [];
+  /**
+   * The fleet card's controls (docs/ui-ux.md §12.5): hit-tested with the
+   * command card's, so a press and a hover take one route. Rebuilt only when
+   * what they act on changes (`fleetSignature`).
+   */
+  private fleetButtons: BarButton[] = [];
+  private fleetSignature = '';
+  /** The waiting hull the idle row took last, so the next press takes the next. */
+  private lastIdleTaken = -1;
   /**
    * The transient half of the SIG meter (§3).
    *
@@ -4483,9 +4518,16 @@ export class EchoRenderer {
     const rect = this.app.canvas.getBoundingClientRect();
     const x = (clientX - rect.left) / this.uiScale;
     const y = (clientY - rect.top) / this.uiScale;
-    for (const button of this.barButtons) {
-      if (x >= button.x && x <= button.x + button.w && y >= button.y && y <= button.y + button.h) {
-        return button;
+    for (const list of [this.barButtons, this.fleetButtons]) {
+      for (const button of list) {
+        if (
+          x >= button.x &&
+          x <= button.x + button.w &&
+          y >= button.y &&
+          y <= button.y + button.h
+        ) {
+          return button;
+        }
       }
     }
     return null;
@@ -5198,7 +5240,9 @@ export class EchoRenderer {
         g,
         { x: slot.x, y: blocks.y, w: slot.w, h: blocks.h },
         {
-          headerH: this.kit.headH,
+          // The frames rule no line under the fleet card's title: its first
+          // row of keys stands 20 under the title, where the rule would be.
+          headerH: title === 'FLEET' && DRESS.glass !== null ? undefined : this.kit.headH,
           quiet: true,
           titleW: label.width,
           // docs/ui-ux.md §12.5: the selection and command cards' rules take the
@@ -5230,6 +5274,10 @@ export class EchoRenderer {
     }
     if (blocks.fleet === undefined) {
       for (const text of this.fleetTexts) text.visible = false;
+      // A dropped block takes its controls with it: a press on the bare glass
+      // where it stood is the console's, and recalls nothing.
+      this.fleetButtons = [];
+      this.fleetSignature = '';
     }
     for (let i = shown; i < this.blockTitles.length; i++) this.blockTitles[i]!.visible = false;
   }
@@ -5310,99 +5358,299 @@ export class EchoRenderer {
   }
 
   /**
-   * The fleet block: what is in hand, what is assigned, and what the player
-   * owns — all of it own force, and none of it anybody else's.
+   * The fleet card as the glass frames draw it — docs/ui-ux.md §12.5, "The
+   * fleet card" (#2182): the census in the title row, then three rows of
+   * controls 44 units tall. The hulls in hand, the lead and then the next or
+   * the rest; the control groups 1 to 5; and the hulls that wait on their
+   * commander. Each row is a control, so the groups are the pointer's route
+   * beside the digits §9 keeps fixed, and the idle row is the press that goes
+   * to a stalled Harvester.
    *
-   * Two bands of 44 px chips over a census line. §11 puts the target floor at
-   * 44 px, and the chips are the pointer's way to recall a control group beside
-   * the digits §9 keeps fixed. Four rows of 44 px do not fit a block this
-   * tall, which is why the groups are chips laid across the width rather than
-   * a list: it is both denser and reachable, where a list of 15 px rows was
-   * neither.
-   *
-   * The census counts hulls and structures the player owns. A hostile total
-   * here would be docs/ui-ux.md §10.5's maphack in a numeral — the map-wide
-   * count that opaque contact handles exist to withhold, handed over in a
-   * friendlier font — so the block never reads `this.tracked` and never will.
+   * All of it is own force. The census counts hulls and structures the player
+   * owns: a hostile total here would be docs/ui-ux.md §10.5's maphack in a
+   * numeral — the map-wide count that opaque contact handles exist to
+   * withhold, handed over in a friendlier font — so the card never reads
+   * `this.tracked` and never will.
    */
-  private paintFleet(g: Graphics, slot: { x: number; w: number }, y: number, h: number): void {
-    const ROW = 44;
-    const pad = Math.max(6, this.kit.inset);
+  private paintFleet(g: Graphics, slot: { x: number; w: number }, y: number, _h: number): void {
+    const left = slot.x + FLEET.margin;
+    const inner = slot.w - FLEET.margin * 2;
+    const p = y + this.kit.titleAt.y;
+    const H = FLEET.h;
     const held = this.selectedUnits();
-    const inner = slot.w - pad * 2;
 
-    const chip = (cx: number, cy: number, cw: number, on: boolean, hurt: boolean): void => {
-      this.kit.chip(g, { x: cx, y: cy, w: cw, h: ROW }, on, hurt ? UI.threat : null);
-    };
-
-    let band = y + this.kit.headH + 4;
     let label = 0;
-    const text = (t: string, tx: number, ty: number, ink: number, size = 11): void => {
+    /** A pooled word in `face` at `size`, its middle at `mid`, from `x` by `align`. */
+    const word = (
+      t: string,
+      x: number,
+      mid: number,
+      look: { face: 'body' | 'data'; size: number; fill: number; weight?: '600'; spacing?: number },
+      align: 'left' | 'centre' | 'right' = 'left'
+    ): Text => {
       const node = this.fleetText(label++);
       node.visible = true;
+      const style = node.style;
+      const family = look.face === 'body' ? DRESS.fontBody : DRESS.fontData;
+      // Each a re-render, so set only when it changes.
+      if (style.fontFamily !== family) style.fontFamily = family;
+      if (style.fontSize !== look.size) style.fontSize = look.size;
+      const weight = look.weight ?? 'normal';
+      if (style.fontWeight !== weight) style.fontWeight = weight;
+      const spacing = look.spacing ?? 0;
+      if (style.letterSpacing !== spacing) style.letterSpacing = spacing;
+      if (style.fill !== look.fill) style.fill = look.fill;
       node.text = t;
-      node.style.fill = ink;
-      node.style.fontSize = size;
-      node.position.set(tx, ty);
+      const at = align === 'left' ? x : align === 'centre' ? x - node.width / 2 : x - node.width;
+      node.position.set(Math.round(at), Math.round(mid - node.height / 2));
+      return node;
+    };
+    /** The frames' hull bar: a dark well, the share in `fill`, a glint along its top. */
+    const bar = (bx: number, by: number, bw: number, share: number, fill: number): void => {
+      const bh = FLEET.chip.bar.h;
+      g.roundRect(bx, by, bw, bh, bh / 2).fill({ color: 0x000000, alpha: 0.45 });
+      const filled = bw * Math.max(0, Math.min(1, share));
+      if (filled > 0) {
+        g.roundRect(bx, by, filled, bh, Math.min(bh, filled) / 2).fill({ color: fill });
+        if (filled > 4)
+          g.rect(bx + 2, by + 1, filled - 4, 1).fill({ color: 0xffffff, alpha: 0.35 });
+      }
     };
 
-    // Band one: the hulls in hand when there are any, the groups when not, so
-    // the block is never a row of empty squares — the fault the mockup's own
-    // second pass existed to fix.
-    const COLS = 5;
-    const cw = (inner - 4 * (COLS - 1)) / COLS;
-    if (held.length > 0) {
-      held.slice(0, COLS).forEach((unit, i) => {
-        const cx = slot.x + pad + i * (cw + 4);
-        const hurt = unit.hp < unit.maxHp * 0.5;
-        chip(cx, band, cw, true, hurt);
-        text(UNIT_SHORT[unit.kind], cx + 4, band + 14, hurt ? UI.threat : CHROME.text, 10);
-      });
-      band += ROW + 4;
-    }
-
-    // Band two: the control groups, 1-5 on one row. 6-9 and 0 are reachable by
-    // key and are left off rather than shrunk below the floor to fit.
-    for (let i = 0; i < COLS; i++) {
-      const key = i + 1;
-      const members = this.controlGroups.get(key)?.length ?? 0;
-      const cx = slot.x + pad + i * (cw + 4);
-      chip(cx, band, cw, members > 0, false);
-      text(String(key), cx + 6, band + 6, members > 0 ? CHROME.tells : CHROME.textDim, 12);
-      text(
-        members > 0 ? `\u00d7${members}` : '\u2014',
-        cx + 6,
-        band + 24,
-        members > 0 ? CHROME.text : CHROME.textDim,
-        10
-      );
-    }
-    band += ROW + 6;
-
-    // Held back until the room has said how many there are (`heard`): an
-    // empty `units` before the first snapshot is nothing heard, not no fleet.
+    // The title row: the census at the title's right, held back until the
+    // room has said how many there are (`heard`): an empty `units` before the
+    // first snapshot is nothing heard, not no fleet (§2).
     if (this.heard) {
       const hulls = this.units.length;
       const built = this.structures.length;
-      text(
+      word(
         `${hulls} HULL${hulls === 1 ? '' : 'S'} \u00b7 ${built} STRUCTURE${built === 1 ? '' : 'S'}`,
-        slot.x + pad,
-        Math.min(band, y + h - Math.max(4, this.kit.inset) - 14),
-        CHROME.text,
-        10
+        Math.floor(slot.x + slot.w - this.kit.titleAt.x),
+        p + FLEET.census,
+        { face: 'body', size: 12, fill: CHROME.textDim, spacing: 0.24 },
+        'right'
       );
     }
 
+    // The hulls in hand: the lead, then the next, or the rest counted.
+    const rowHulls = p + FLEET.rows.hulls;
+    const cw = (inner - FLEET.chip.gap) / 2;
+    const hullChip = (cx: number, hulls: readonly OwnUnit[], words: string): void => {
+      this.kit.chip(g, { x: cx, y: rowHulls, w: cw, h: H }, true, null);
+      const c = FLEET.chip;
+      drawStripIcon(g, 'hull', cx + c.icon.x, rowHulls + c.icon.top, c.icon.size, CHROME.textDim);
+      word(words, cx + c.word.x, rowHulls + c.word.mid, {
+        face: 'body',
+        size: c.word.size,
+        weight: '600',
+        spacing: 0.78,
+        fill: CHROME.text,
+      });
+      let hp = 0;
+      let maxHp = 0;
+      for (const hull of hulls) {
+        hp += hull.hp;
+        maxHp += hull.maxHp;
+      }
+      const share = maxHp > 0 ? hp / maxHp : 0;
+      bar(
+        cx + c.bar.x,
+        rowHulls + c.bar.top,
+        cw - c.bar.x - c.bar.right,
+        share,
+        share < 0.5 ? UI.threat : UI.friendly
+      );
+      // `S` while the hull runs silent, or every one of the rest does.
+      if (hulls.every((hull) => hull.silentRunning)) {
+        const badge = word('S', 0, rowHulls + c.badge.mid, {
+          face: 'data',
+          size: 12,
+          weight: '600',
+          fill: CHROME.tells,
+        });
+        const bw = Math.ceil(badge.width) + c.badge.padX * 2;
+        const bx = cx + cw - c.badge.right - bw;
+        const by = rowHulls + c.badge.mid - c.badge.h / 2;
+        g.roundRect(bx, by, bw, c.badge.h, 5).fill({ color: CHROME.tells, alpha: 0.1 });
+        badge.position.x = Math.round(bx + c.badge.padX);
+      }
+    };
+    if (held.length === 0) {
+      this.kit.chip(g, { x: left, y: rowHulls, w: inner, h: H }, false, null);
+      word('NO HULL SELECTED', left + FLEET.idle.x, rowHulls + FLEET.idle.mid, {
+        face: 'body',
+        size: 12,
+        spacing: 0.24,
+        fill: CHROME.textDim,
+      });
+    } else {
+      const lead = held[0]!;
+      hullChip(left, [lead], UNIT_SHORT[lead.kind]);
+      const second = left + cw + FLEET.chip.gap;
+      if (held.length === 1) {
+        this.kit.chip(g, { x: second, y: rowHulls, w: cw, h: H }, false, null);
+      } else if (held.length === 2) {
+        hullChip(second, [held[1]!], UNIT_SHORT[held[1]!.kind]);
+      } else {
+        hullChip(second, held.slice(1), `+${held.length - 1}`);
+      }
+    }
+
+    // The control groups, 1 to 5: 6 to 9 are reachable by key and are left
+    // off rather than shrunk below the floor to fit.
+    const rowGroups = p + FLEET.rows.groups;
+    const kw = (inner - FLEET.key.gap * (FLEET.key.count - 1)) / FLEET.key.count;
+    const groupSizes: number[] = [];
+    for (let i = 0; i < FLEET.key.count; i++) {
+      const key = i + 1;
+      const members = this.controlGroups.get(key)?.length ?? 0;
+      groupSizes.push(members);
+      const kx = left + i * (kw + FLEET.key.gap);
+      this.kit.chip(g, { x: kx, y: rowGroups, w: kw, h: H }, members > 0, null);
+      word(
+        String(key),
+        kx + kw / 2,
+        rowGroups + FLEET.key.digit,
+        { face: 'data', size: 18, fill: members > 0 ? CHROME.text : CHROME.textDim },
+        'centre'
+      );
+      word(
+        members > 0 ? `\u00d7${members}` : '\u2013',
+        kx + kw / 2,
+        rowGroups + FLEET.key.tally,
+        { face: 'data', size: 12, fill: CHROME.textDim },
+        'centre'
+      );
+    }
+
+    // The hulls that wait on their commander: a Harvester the server reports
+    // idle, mined out or without a yard (§5's idle notice). Its words wait for
+    // the first snapshot, as the census does.
+    const rowIdle = p + FLEET.rows.idle;
+    const waiting = this.heard ? this.units.filter((unit) => unit.idle !== undefined).length : 0;
+    const idleBox = { x: left, y: rowIdle, w: inner, h: H };
+    if (waiting > 0) {
+      const state = { active: true, enabled: true, armed: true };
+      this.kit.key(g, idleBox, state);
+      word(`IDLE \u2014 ${waiting} WAITING`, left + FLEET.idle.x, rowIdle + FLEET.idle.mid, {
+        face: 'body',
+        size: 12,
+        weight: '600',
+        spacing: 0.24,
+        fill: this.kit.keyInk(state),
+      });
+    } else {
+      this.kit.chip(g, idleBox, false, null);
+      if (this.heard) {
+        word('IDLE \u2014 NONE', left + FLEET.idle.x, rowIdle + FLEET.idle.mid, {
+          face: 'body',
+          size: 12,
+          spacing: 0.24,
+          fill: CHROME.textDim,
+        });
+      }
+    }
+
     for (let i = label; i < this.fleetTexts.length; i++) this.fleetTexts[i]!.visible = false;
+
+    // The controls, rebuilt only when what they act on has changed.
+    const signature = [
+      slot.x,
+      slot.w,
+      p,
+      this.selectionSeq,
+      this.snapshotSeq,
+      groupSizes.join(','),
+      waiting,
+    ].join('|');
+    if (signature === this.fleetSignature) return;
+    this.fleetSignature = signature;
+    const buttons: BarButton[] = [];
+    if (held.length > 0) {
+      const alone = (unit: OwnUnit, x: number): void => {
+        const name = statsFor(unit.kind).name;
+        buttons.push({
+          x,
+          y: rowHulls,
+          w: cw,
+          h: H,
+          label: UNIT_SHORT[unit.kind],
+          enabled: true,
+          active: false,
+          hover: `${name}: press to select it alone`,
+          action: () => {
+            this.selected.clear();
+            this.selected.add(unit.id);
+            this.onSelectionChanged();
+          },
+        });
+      };
+      alone(held[0]!, left);
+      // The rest's chip is a well: which of them a press would take is
+      // nothing the chip says.
+      if (held.length === 2) alone(held[1]!, left + cw + FLEET.chip.gap);
+    }
+    groupSizes.forEach((members, i) => {
+      const key = i + 1;
+      buttons.push({
+        x: left + i * (kw + FLEET.key.gap),
+        y: rowGroups,
+        w: kw,
+        h: H,
+        label: String(key),
+        enabled: members > 0,
+        active: false,
+        hover:
+          members > 0
+            ? `Group ${key}: press to select its ${members}, press again to go to them`
+            : undefined,
+        refusal:
+          members > 0
+            ? undefined
+            : `Group ${key} is empty: Ctrl and ${key} put the selection in it`,
+        action: () => this.controlGroup(key, false),
+      });
+    });
+    if (waiting > 0) {
+      buttons.push({
+        ...idleBox,
+        label: 'IDLE',
+        enabled: true,
+        active: true,
+        armed: true,
+        hover: `Press to select the next waiting Harvester and go to it`,
+        action: () => this.takeNextIdle(),
+      });
+    }
+    this.fleetButtons = buttons;
   }
 
-  /** Pooled, for the same reason the button labels are — see `blockTitle`. */
+  /**
+   * The idle row's press: the next Harvester that waits on its commander, in
+   * hand alone and centred on, round them all in turn (docs/ui-ux.md §12.5).
+   */
+  private takeNextIdle(): void {
+    const waiting = this.units.filter((unit) => unit.idle !== undefined);
+    if (waiting.length === 0) return;
+    const at = waiting.findIndex((unit) => unit.id === this.lastIdleTaken);
+    const next = waiting[(at + 1) % waiting.length]!;
+    this.lastIdleTaken = next.id;
+    this.selected.clear();
+    this.selected.add(next.id);
+    this.onSelectionChanged();
+    this.centreOnSelection(this.controlsStudy);
+  }
+
+  /**
+   * Pooled, for the same reason the button labels are — see `blockTitle`. Its
+   * face, size and ink are set where it is drawn (`paintFleet`).
+   */
   private fleetText(index: number): Text {
     let text = this.fleetTexts[index];
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: DRESS.fontData, fontSize: 11, letterSpacing: 1, fill: CHROME.text },
+        style: { fontFamily: DRESS.fontData, fontSize: 12, fill: CHROME.text },
       });
       this.fleetTexts.push(text);
       this.hud.addChild(text);

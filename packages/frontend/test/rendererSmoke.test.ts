@@ -35,6 +35,7 @@ import {
   Faction,
   FOLLOW_FLOOR,
   FaunaSpecies,
+  HarvestIdleReason,
   LID,
   MOVEMENT,
   MovementHoldReason,
@@ -5599,6 +5600,8 @@ describe('renderer smoke test: the strip explains itself', () => {
       ['the clock', () => lines((line) => /^T\+\d/.test(line))],
       ['the unit count', () => lines((line) => / UNITS? \u00b7 \d+ LOUD$/.test(line))],
       ['the fleet count', () => lines((line) => /^\d+ HULLS? \u00b7 \d+ STRUCTURES?$/.test(line))],
+      // The fleet card's idle row says how many wait, or that none do (§12.5).
+      ['the idle count', () => lines((line) => /^IDLE \u2014 /.test(line))],
     ];
     const drawn = (name: string): string[] => figures.find(([n]) => n === name)![1]();
     const keys = (): string[] =>
@@ -11005,6 +11008,250 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
         world.teardown();
       }
     }
+  });
+});
+
+describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Button = {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    label: string;
+    enabled: boolean;
+    hover?: string;
+    refusal?: string;
+  };
+  type Chart = {
+    selected: Set<number>;
+    controlGroups: Map<number, number[]>;
+    fleetTexts: Text[];
+    fleetButtons: Button[];
+    hintEntry(): { text: string };
+    pressBarButton(x: number, y: number): boolean;
+    consoleBlocks(): { y: number; h: number; fleet?: { x: number; w: number } };
+    kit: { titleAt: { x: number; y: number } };
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const words = (world: Booted): string[] =>
+    chartOf(world)
+      .fleetTexts.filter((text) => text.visible)
+      .map((text) => text.text);
+  const button = (world: Booted, label: string): Button => {
+    const found = chartOf(world).fleetButtons.find((each) => each.label === label);
+    assert.ok(found !== undefined, `a ${label} control on the card`);
+    return found;
+  };
+  /** A press at the middle of `label`'s control, through the console's own hit test. */
+  const press = (world: Booted, label: string): void => {
+    const at = button(world, label);
+    assert.ok(
+      chartOf(world).pressBarButton(at.x + at.w / 2, at.y + at.h / 2),
+      'the press is the card’s'
+    );
+    world.frame(1);
+  };
+  const ids = (world: Booted): number[] => [...chartOf(world).selected].sort((a, b) => a - b);
+
+  /** The canned match as `faction` at 1,920 px, `ids` selected, `patch` on each hull. */
+  async function fleet(
+    selected: number[],
+    patch: (unit: OwnUnit) => OwnUnit = (unit) => unit,
+    extra: OwnUnit[] = [],
+    faction = Faction.Bathyarch,
+    width = 1920
+  ): Promise<Booted> {
+    const world = await boot({ width });
+    world.chart.setIdentity(0, faction);
+    const base = cannedSnapshot(301);
+    world.chart.applySnapshot({ ...base, units: [...base.units, ...extra].map(patch) });
+    for (const id of selected) chartOf(world).selected.add(id);
+    world.frame(2);
+    return world;
+  }
+  const harvester = (): OwnUnit => cannedSnapshot().units.find((unit) => unit.id === 13)!;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+
+  it('stands at 258 units on a 1,440 px window, every control 44 units on its short side', async () => {
+    const waiting = (unit: OwnUnit): OwnUnit =>
+      unit.id === 13 ? { ...unit, idle: HarvestIdleReason.MinedOut } : unit;
+    for (const faction of NAVIES) {
+      const world = await fleet([11, 12], waiting, [], faction, 1440);
+      try {
+        const blocks = chartOf(world).consoleBlocks();
+        const slot = blocks.fleet;
+        assert.ok(slot !== undefined, 'the fleet block stands at 1,440 px');
+        assert.equal(slot.w, 258);
+        const controls = chartOf(world).fleetButtons;
+        // Two hull chips, five keys and the idle row.
+        assert.equal(controls.length, 8);
+        for (const control of controls) {
+          assert.ok(Math.min(control.w, control.h) >= 44, `${control.label} keeps §11's 44`);
+          assert.ok(control.x >= slot.x + 11 - 1e-6, `${control.label} inside the left margin`);
+          assert.ok(
+            control.x + control.w <= slot.x + slot.w - 11 + 1e-6,
+            `${control.label} inside the right margin`
+          );
+          assert.ok(
+            control.y + control.h <= blocks.y + blocks.h,
+            `${control.label} inside the block`
+          );
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('counts own hulls and structures in the title row, and only after the first snapshot', async () => {
+    const world = await boot({ width: 1920 });
+    try {
+      // Back to a room that has heard nothing, as a rematch or a resumed match is.
+      world.chart.resetForNewMatch();
+      world.frame(2);
+      assert.ok(
+        !words(world).some((line) => / HULLS? · /.test(line)),
+        'no census before the room has said'
+      );
+      assert.ok(!words(world).some((line) => line.startsWith('IDLE')), 'nor the idle row’s words');
+      assert.deepEqual(
+        words(world).filter((line) => /^\d$/.test(line)),
+        ['1', '2', '3', '4', '5'],
+        'the keys stand from the start'
+      );
+      const snapshot = cannedSnapshot(301);
+      world.chart.applySnapshot(snapshot);
+      world.frame(2);
+      const census = chartOf(world).fleetTexts.find((text) => / HULLS? · /.test(text.text));
+      assert.ok(census?.visible);
+      const structures = snapshot.structures.length;
+      assert.equal(
+        census.text,
+        `${snapshot.units.length} HULLS · ${structures} STRUCTURE${structures === 1 ? '' : 'S'}`
+      );
+      const slot = chartOf(world).consoleBlocks().fleet!;
+      const right = slot.x + slot.w - chartOf(world).kit.titleAt.x;
+      assert.ok(census.x + census.width <= right + 0.5, 'at the title’s right, in its margin');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('shows the lead and the next, or the lead and the rest counted', async () => {
+    const short = (id: number) => UNIT_SHORT[cannedSnapshot().units.find((u) => u.id === id)!.kind];
+    const none = await fleet([]);
+    try {
+      assert.ok(words(none).includes('NO HULL SELECTED'));
+      assert.ok(!chartOf(none).fleetButtons.some((each) => each.y < button(none, '1').y));
+    } finally {
+      none.teardown();
+    }
+    const one = await fleet([11]);
+    try {
+      assert.ok(words(one).includes(short(11)));
+      assert.ok(!words(one).includes('S'), 'the Corvette runs loud');
+    } finally {
+      one.teardown();
+    }
+    // The Light Scout runs silent in the canned match.
+    const two = await fleet([11, 12]);
+    try {
+      assert.ok(words(two).includes(short(11)) && words(two).includes(short(12)));
+      assert.deepEqual(
+        words(two).filter((line) => line === 'S'),
+        ['S'],
+        'the silent one wears its S'
+      );
+      press(two, short(12));
+      assert.deepEqual(ids(two), [12], 'a press selects that hull alone');
+    } finally {
+      two.teardown();
+    }
+    const three = await fleet([11, 12, 14]);
+    try {
+      assert.ok(words(three).includes('+2'), 'the rest counted');
+      assert.ok(!words(three).includes('S'), 'not every one of the rest runs silent');
+      assert.ok(
+        !chartOf(three).fleetButtons.some((each) => each.label === short(12)),
+        'the rest’s chip is a well'
+      );
+    } finally {
+      three.teardown();
+    }
+    const quiet = await fleet([11, 12, 14], (unit) =>
+      unit.id === 14 ? { ...unit, silentRunning: true } : unit
+    );
+    try {
+      assert.ok(words(quiet).includes('S'), 'every one of the rest runs silent');
+    } finally {
+      quiet.teardown();
+    }
+  });
+
+  it('recalls a group by its key, and says how to fill an empty one', async () => {
+    const world = await fleet([]);
+    try {
+      chartOf(world).controlGroups.set(1, [11, 12]);
+      world.frame(1);
+      assert.ok(words(world).includes('×2'));
+      assert.equal(button(world, '1').enabled, true);
+      press(world, '1');
+      assert.deepEqual(ids(world), [11, 12], 'the key recalls group 1');
+      const empty = button(world, '3');
+      assert.equal(empty.enabled, false);
+      press(world, '3');
+      assert.deepEqual(ids(world), [11, 12], 'an empty key recalls nothing');
+      assert.match(chartOf(world).hintEntry().text, /Group 3 is empty: Ctrl and 3/);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lights the idle row while a Harvester waits, and goes to each in turn', async () => {
+    const second: OwnUnit = { ...harvester(), id: 15 };
+    const waiting = (unit: OwnUnit): OwnUnit =>
+      unit.kind === UnitKind.Harvester ? { ...unit, idle: HarvestIdleReason.MinedOut } : unit;
+    const world = await fleet([11], waiting, [second]);
+    try {
+      assert.ok(words(world).includes('IDLE — 2 WAITING'));
+      press(world, 'IDLE');
+      assert.deepEqual(ids(world), [13]);
+      press(world, 'IDLE');
+      assert.deepEqual(ids(world), [15], 'the next one');
+      press(world, 'IDLE');
+      assert.deepEqual(ids(world), [13], 'round them all in turn');
+    } finally {
+      world.teardown();
+    }
+    const calm = await fleet([11]);
+    try {
+      assert.ok(words(calm).includes('IDLE — NONE'));
+      assert.ok(!chartOf(calm).fleetButtons.some((each) => each.label === 'IDLE'), 'a well');
+    } finally {
+      calm.teardown();
+    }
+  });
+
+  it('reads the same words in every navy, at the same sizes', async () => {
+    const waiting = (unit: OwnUnit): OwnUnit =>
+      unit.id === 13 ? { ...unit, idle: HarvestIdleReason.NoDepot } : unit;
+    const seen = new Set<string>();
+    const sizes = new Set<string>();
+    for (const faction of NAVIES) {
+      const world = await fleet([11, 12, 14], waiting, [], faction);
+      try {
+        seen.add(words(world).join('|'));
+        sizes.add(
+          chartOf(world)
+            .fleetButtons.map((each) => `${each.w}x${each.h}`)
+            .join(',')
+        );
+      } finally {
+        world.teardown();
+      }
+    }
+    assert.equal(seen.size, 1, [...seen].join('\n'));
+    assert.equal(sizes.size, 1, [...sizes].join('\n'));
   });
 });
 
