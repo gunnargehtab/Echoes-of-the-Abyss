@@ -328,8 +328,14 @@ describe('vent steam (#1514)', () => {
       const mouth = layer.plume.firstSite;
       assert.equal(mouth.xM, chimneys[0].xM);
       assert.ok(Math.abs(mouth.y - (-200 + height * chimneys[0].scale)) < 1e-9);
+      // The probe's list (#2211): every chimney's mouth, in placement order.
+      assert.deepEqual(
+        layer.ventSites.map((s) => [s.xM, s.yM]),
+        chimneys.map((c) => [c.xM, c.yM])
+      );
       layer.reset();
       assert.equal(layer.stats().ventPlumes, 0);
+      assert.deepEqual(layer.ventSites, []);
       assert.equal(layer.group.children.length, 0);
     } finally {
       layer.destroy();
@@ -367,6 +373,11 @@ describe('a vent at work at High (#1837)', () => {
       assert.equal(layer.stats().ventPlumes, chimneys.length);
       assert.ok(layer.group.children.includes(layer.smoke.points));
       assert.ok(!layer.group.children.includes(layer.plume.points));
+      // The probe's list names the smoke's mouths as it names the steam's (#2211).
+      assert.deepEqual(
+        layer.ventSites.map((s) => [s.xM, s.yM]),
+        chimneys.map((c) => [c.xM, c.yM])
+      );
 
       // Back at Low the same stacks breathe the steam, and no smoke stands.
       layer.setWorldPass(false);

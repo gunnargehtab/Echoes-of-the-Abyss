@@ -280,6 +280,11 @@ export class VentSmoke {
     return this.sites.length;
   }
 
+  /** Every column's mouth, in the order built, as ventPlume.ts lists its own. */
+  get standing(): readonly PlumeSite[] {
+    return this.sites;
+  }
+
   /** The vent's light at the mouth as last written, linear RGB, for the tests. */
   get emberLight(): Color {
     return this.uniforms.uSmokeEmber.value;

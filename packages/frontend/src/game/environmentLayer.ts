@@ -542,6 +542,14 @@ export class EnvironmentLayer {
     }
   }
 
+  /**
+   * Every chimney's mouth a column stands on, as steam or as smoke, in
+   * placement order: the probe's list (#2211). Empty while none stands.
+   */
+  get ventSites(): readonly PlumeSite[] {
+    return this.worldPass ? this.smoke.standing : this.plume.standing;
+  }
+
   private rebuildFixture(
     terrain: TerrainPayload,
     groundY: (x: number, y: number) => number,

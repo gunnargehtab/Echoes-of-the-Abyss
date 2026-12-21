@@ -663,10 +663,20 @@ all three went to the owner, who took the recommendation where one was made.
 
 §8's pools row and §9's pair carry the two readings. No round is reopened, and neither reading
 is asked for on the GPU. §9's clips were taken in real time on the named GPU the same day
-([issue-1683](screenshots/issue-1683/README.md#the-clips-on-the-gtx-1070)). Left are the
-owner's call on "S"'s shimmer, on those clips, and the ember at
-the West Approach's chimney nearest the arch, since the chimney read is the one #1637 read
-([#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211)).
+([issue-1683](screenshots/issue-1683/README.md#the-clips-on-the-gtx-1070)), and on them the
+owner called "S"'s shimmer the same day: no surface shimmers, and it holds
+([#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683#issuecomment-7927869333)).
+That was the last call on the arch.
+
+The ember had been read at the probe's first chimney, as #1637 read it, and not at §9's, the
+West Approach's nearest to the arch
+([#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211)). It was read there
+the same day, at (703, 2288, 1,472 m), on a software rasteriser
+([issue-1683](screenshots/issue-1683/README.md#the-ember-at-9s-chimney), "The ember at §9's
+chimney"): a mean of 91 to 102 with the stack's own lit mouth left out of the read, against
+74 to 84 at the first read the same way, the 74 a low bound, and 103 to 108 as #1637 took
+it, against 79 to 86. Every reading §8 and this section hold under the ember's mean stays
+under each of those, so nothing went to the owner.
 
 ### Permitted changes and their bounds
 
@@ -751,7 +761,7 @@ itself.
   The window lies about 13 px under the HUD's top bar at L, so a taller arch or a lower pose
   would put it out of the frame (3 December, kept).
 - **S.** No drift line reads as a chart mark, and no surface shimmers in motion. The owner
-  held the first on 21 December; the second waits for the GPU clips.
+  held the first on 21 December, and the second the same day on the GPU clips.
 
 The evidence is §9's whole set: H, C, L and S at T+00:30, the transit pair, the motion clips,
 reduced motion, the palettes, the `ventfront-divide` control, and GPU time with the bounce and
