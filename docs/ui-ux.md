@@ -1917,32 +1917,35 @@ navy, so a cell stands in one place in all four. A cell with no order in it is a
 | Line | one line under the name, 12 px, the first of these that is so: why the key is greyed (§7), what the press breaks (§7), what it costs or where it sends what it drops, the state it is in, or what the press does |
 | Deselect | a cross and `deselect`, in the body face at 14 px |
 
-Words stand in the body face and figures in the data face. A key that is on, or waits on a
+A price, a reach and a depth stand in the data face, a shot's price among them, and every
+other line in the body face. A key that is on, or waits on a
 click, is lit by the glow recipe, its words 10 px soft in its ink, as rule 2 lets a toggled
 key and an armed order be.
 
 | Order | Its line |
 | --- | --- |
 | `SILENT` | `quiet, slower`; on, `ON — open` or `ON — masking`, the mix's word as the selection card's state line has it, or `ON` where the mix is neither |
-| `DRIVE OFF` | `cut the drive`; on, `ON — stopped` |
+| `DRIVE OFF` | `cut the drive`; on, `ON — stopped`, or `ON — gliding` for the Glider, the one hull that keeps way on with its drive cut ([units.md](units.md)) |
 | `PING` | `2,400 m`, how far off a ping is heard in open water, in the asks ink: what the press costs |
 | `RISE`, `DIVE` | `up 150 m`, `down 150 m` |
 | `ENGAGE` | its shot's `+25 SIG` (§9), weight 600 in the text ink, with the Knights' mark |
 | `STOP`, `HOLD` | `drop the plan`; `fire, go nowhere`, and on, `ON — in place` |
 | `DECOY` | `SIG 70 for 8 s`; recharging, `ready in 12 s` |
 | `SCREEN 3` | `lay a decoy` |
-| `MINE` | `laid at the hull` |
+| `MINE` | `laid at the hull`; greyed, with its reason on a press, for a selection that can lay none: no hull with a gun, and no grown magazine with a mine in it |
 | `CHARGE` | the depth it is set to and its band, `1,000 m MID` (§9) |
 | `THR` | the throttle's setting, `standard` |
 | `LAND 2/4` | `unload here`; empty, `hold is empty` |
 | A hull, a structure, a refit | its price, `450+40c+60b`, or `FITTED` |
 | `CANCEL` | what is armed and its price, `FND 400` |
 
-**The narrow key**, 85 units wide, gives up what the hint line can say instead. It has no key
-cap, and no line that only says what the press does: with those gone the name stands on the
-key's middle. A reason, a warning, a price, a depth and a state all stay. A line too long for
-the key is set smaller, down to 9 px, as §9 has it. The hint line reads every order out while
-the pointer rests on its key, with the key it is bound to, at either width.
+**The narrow key**, 85 units wide, gives up what the hint line can say instead. It has no
+key cap, and no line that only says what the press does: with those gone the name stands on
+the key's middle. A reason, a warning, a price, a depth and a state all stay. A line too
+long for the key is set smaller, down to 9 px, as §9 has it. `deselect` is set at 12 px
+beside a cross 12 units square. The hint line reads every order out while the pointer rests
+on its key, with the key it is bound to, at either width. An armed key is the exception: its
+prompt stands there instead, since it says what the next click does (§2).
 
 The frames leave these open, or part from the game:
 
@@ -1952,7 +1955,7 @@ The frames leave these open, or part from the game:
 | `MINE` and `CHARGE` greyed in silence | live, with the warning, as the owner took it on 20 December 2026 (§7) |
 | `RISE`, `DIVE`, `SCREEN`, `LAND` and `THR` | orders the frames' two Corvettes do not show, each with a line in the frames' words |
 | The build page and the yards' pages | the same keys: a code, its cap where it has one, and its price in the data face in the label ink |
-| A greyed key with no reason on its line | its name alone: a line that says what a press does would be untrue, and a press puts the reason in the hint line (§7) |
+| A greyed key with no reason on its line | it keeps its price or its depth, which stay true, and drops the line that says what a press does, which does not. A press puts the reason in the hint line (§7) |
 
 ---
 

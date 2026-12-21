@@ -7075,7 +7075,8 @@ describe('the command card when it is offered more than it holds', () => {
         'HOLD',
       ],
       // CHARGE is the canned PR-2 hulls' implosion, already with its reason.
-      'a Harvester': ['ENGAGE', 'DECOY', 'CHARGE'],
+      // A lone Harvester carries no gun, so it has no suite, no mine and no shot.
+      'a Harvester': ['ENGAGE', 'DECOY', 'MINE', 'CHARGE'],
       'a Corvette recharging, magazine empty': ['DECOY', 'SCREEN 0', 'CHARGE'],
       'a Corvette between decoys': ['SCREEN 3', 'CHARGE'],
     });
@@ -11497,6 +11498,8 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     enabled: boolean;
     active: boolean;
     tab?: boolean;
+    hover?: string;
+    refusal?: string;
   };
   type Chart = {
     selected: Set<number>;
@@ -11513,6 +11516,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     pointerOverWater: boolean;
     pointerClient: { x: number; y: number };
     hintEntry(): { text: string };
+    hintCapsule: object | null;
     consoleBlocks(): {
       y: number;
       fleet?: { x: number; w: number };
@@ -11708,6 +11712,100 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       assert.equal(said(stopped, 'DRIVE OFF')[1], 'ON — stopped');
     } finally {
       stopped.teardown();
+    }
+  });
+
+  it('keeps the armed prompt in its capsule while the pointer rests on ENGAGE', async () => {
+    // The press that arms it leaves the pointer on the key, so the key's own
+    // hint would hide the one line that says to click the water (§2).
+    for (const width of [NARROW, WIDE]) {
+      const world = await squad([11], width);
+      try {
+        const chart = chartOf(world);
+        const { cell } = key(world, 'ENGAGE');
+        const at = { clientX: cell.x + cell.w / 2, clientY: cell.y + cell.h / 2 };
+        const mouse = { button: 0, pointerId: 1, pointerType: 'mouse', ...at };
+        world.app.canvas.dispatch('pointermove', mouse);
+        world.frame(1);
+        assert.match(chart.hintEntry().text, /^ENGAGE: /, 'at rest it says what a press does');
+        world.app.canvas.dispatch('pointerdown', mouse);
+        // The hint is drawn before the card is laid out again: a frame later.
+        world.frame(2);
+        assert.match(chart.hintEntry().text, /^ATTACK-MOVE armed: click the water/);
+        assert.ok(chart.hintCapsule !== null, 'in the capsule');
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('says a Glider with its drive cut is gliding, and no other hull', async () => {
+    // docs/units.md: the one hull still under way with its drive off.
+    for (const [kind, line, hint] of [
+      [UnitKind.Glider, 'ON — gliding', /glides on at a third of its speed/],
+      [UnitKind.Corvette, 'ON — stopped', /and stopped/],
+    ] as const) {
+      const world = await squad([11], WIDE, (unit) =>
+        unit.id === 11 ? { ...unit, kind, engineOff: true } : unit
+      );
+      try {
+        assert.equal(said(world, 'DRIVE OFF')[1], line);
+        assert.match(key(world, 'DRIVE OFF').cell.hover!, hint);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('greys MINE for a selection that can lay none, and says why', async () => {
+    const spinner = (mines: number) => (unit: OwnUnit) =>
+      unit.id === 11 ? { ...unit, kind: UnitKind.Spinner, mines } : unit;
+    for (const [ids, patch, live, refusal] of [
+      [[13], (unit: OwnUnit) => unit, false, /^MINE: no hull selected carries mines/],
+      [[11], spinner(0), false, /^MINE: magazine empty/],
+      [[11], spinner(2), true, null],
+      [[11, 13], (unit: OwnUnit) => unit, true, null],
+    ] as const) {
+      const world = await squad([...ids], WIDE, patch);
+      try {
+        const { cell, line } = key(world, 'MINE');
+        assert.equal(cell.enabled, live, `${ids.join()}: ${cell.refusal}`);
+        assert.equal(line?.text ?? null, live ? 'laid at the hull' : null);
+        world.log.calls.length = 0;
+        dispatchWindow('keydown', { code: 'KeyM' });
+        dispatchWindow('keyup', { code: 'KeyM' });
+        world.frame(1);
+        const sent = world.log.calls.some((call) => call.name === 'onLayMine');
+        assert.equal(sent, live, 'M sends what the key would, and nothing where it is grey');
+        if (refusal !== null) {
+          assert.match(cell.refusal ?? '', refusal);
+          assert.match(chartOf(world).hintEntry().text, refusal, 'and M says why');
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('says what SCREEN lays and what LAND puts ashore, and that a hold is empty', async () => {
+    const laden = (used: number) => (unit: OwnUnit) =>
+      unit.id === 11 ? { ...unit, decoys: 3, hold: { used, berths: 4 } } : unit;
+    const full = await squad([11], WIDE, laden(2));
+    try {
+      assert.equal(said(full, 'SCREEN 3')[1], 'lay a decoy');
+      const { cell, name, line } = key(full, 'LAND 2/4');
+      assert.equal(line!.text, 'unload here');
+      assert.ok(cell.enabled && !cell.active, 'live, and neither on nor waiting on a click');
+      assert.ok(!name.style.dropShadow, 'so it carries no light');
+    } finally {
+      full.teardown();
+    }
+    const empty = await squad([11], NARROW, laden(0));
+    try {
+      assert.equal(key(empty, 'LAND 0/4').cell.enabled, false);
+      assert.equal(said(empty, 'LAND 0/4')[1], 'hold is empty', 'a reason stays on a narrow key');
+    } finally {
+      empty.teardown();
     }
   });
 

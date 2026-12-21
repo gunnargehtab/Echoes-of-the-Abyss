@@ -1065,6 +1065,17 @@ function decoyOrder(units: readonly OwnUnit[]): {
 }
 
 /**
+ * Whether a MINE press lays anything, on the server's own rule (`layMine`): a
+ * hull with a gun from its rack, or a grown magazine with a mine left in it.
+ */
+function mineRefusal(units: readonly OwnUnit[]): string | null {
+  if (units.some((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0))) return null;
+  return units.some((u) => u.mines !== undefined)
+    ? 'MINE: magazine empty — it regrows inside a spore veil or by a Bastion'
+    : 'MINE: no hull selected carries mines — a hull with a gun does';
+}
+
+/**
  * The hull a SCREEN press lays from, or the rack it waits on and why;
  * undefined when no selected hull has a rack, and the cell is not drawn.
  *
@@ -4902,6 +4913,8 @@ export class EchoRenderer {
         hover: string
       ): T & { warn?: string } =>
         loud && button.enabled ? { ...button, warn: SILENT_WARN, hover } : button;
+      // The Glider alone keeps way on with its drive cut (docs/units.md).
+      const glides = first !== undefined && statsFor(first.kind).glideSpeedFraction !== undefined;
       const slower = Math.round((1 - silentSpeedMultiplierFor(this.faction)) * 100);
       buttons.push({
         label: 'SILENT',
@@ -4910,7 +4923,7 @@ export class EchoRenderer {
         active: first?.silentRunning ?? false,
         state: first?.silentRunning === true ? this.silentWord() : undefined,
         does: 'quiet, slower',
-        hover: `SILENT: quieter, and ${slower}% slower. A ping, a shot, a dive, a mine or a charge ends it`,
+        hover: `SILENT: quieter, and ${slower}% slower. A ping, a shot, a dive, a charge or a mine from a gun’s rack ends it`,
         action: () => this.commandToggleSilent(),
         refusal: unselected('SILENT'),
       });
@@ -4925,9 +4938,12 @@ export class EchoRenderer {
         bound: 'engineOff',
         enabled: units.length > 0,
         active: first?.engineOff ?? false,
-        state: first?.engineOff === true ? 'ON \u2014 stopped' : undefined,
+        state:
+          first?.engineOff === true ? `ON \u2014 ${glides ? 'gliding' : 'stopped'}` : undefined,
         does: 'cut the drive',
-        hover: 'DRIVE OFF: cut the drive. Quieter than silent running, and stopped',
+        hover: glides
+          ? 'DRIVE OFF: cut the drive. Quieter than silent running, and it glides on at a third of its speed'
+          : 'DRIVE OFF: cut the drive. Quieter than silent running, and stopped',
         action: () => this.commandToggleEngineOff(),
         refusal: unselected('DRIVE OFF'),
       });
@@ -5120,7 +5136,8 @@ export class EchoRenderer {
             yieldRank: YIELD.ONLY_ROUTE,
           });
         }
-        const mineLive = this.missionLock('mines') === null;
+        const noMine = mineRefusal(units);
+        const mineLive = this.missionLock('mines') === null && noMine === null;
         buttons.push({
           label: 'MINE',
           bound: 'mine',
@@ -5129,7 +5146,7 @@ export class EchoRenderer {
           enabled: mineLive,
           active: false,
           action: () => this.commandLayMine(),
-          refusal: this.missionLock('mines') ?? undefined,
+          refusal: this.missionLock('mines') ?? noMine ?? undefined,
           reason: withheld('mines'),
           // A hull with a gun lays from its rack and ends its silence; a grown
           // magazine lays silently (`layMine`).
@@ -5148,7 +5165,7 @@ export class EchoRenderer {
         buttons.push({
           label: 'CHARGE',
           bound: 'depthCharge',
-          hover: 'CHARGE: drop a charge that goes off at the depth on the key',
+          hover: 'CHARGE: drop a charge into the band below, set to go off at its depth',
           price:
             chargeAt === null
               ? undefined
@@ -5194,7 +5211,7 @@ export class EchoRenderer {
         buttons.push({
           label: `LAND ${used}/${berths}`,
           enabled: used > 0,
-          active: used > 0,
+          active: false,
           does: 'unload here',
           reason: used > 0 ? undefined : 'hold is empty',
           hover: 'LAND: put every hull aboard into the water here',
@@ -6176,8 +6193,8 @@ export class EchoRenderer {
     const priced = reason === undefined && warn === undefined && button.price !== undefined;
     const shot = priced && button.priceInk === 'shot';
     const look: WordLook = {
-      // Words in the body face, figures in the data face.
-      face: priced && !shot ? 'data' : 'body',
+      // A price, a reach and a depth in the data face, and words in the body.
+      face: priced ? 'data' : 'body',
       size: KEY.line.px,
       weight: shot ? '600' : '400',
       fill: !button.enabled
@@ -6651,6 +6668,12 @@ export class EchoRenderer {
     if (this.refusedByMission('mines')) return;
     const units = this.selectedUnits();
     if (units.length === 0) return;
+    // `M` refuses with the cell's words, as `N` does.
+    const refusal = mineRefusal(units);
+    if (refusal !== null) {
+      this.refuse(refusal);
+      return;
+    }
     this.callbacks.onLayMine(units.map((u) => u.id));
   }
 
@@ -13162,13 +13185,13 @@ export class EchoRenderer {
    * value the console already shows. What follows the value stands after the
    * mark's room, 2.4 characters (`drawSelectionCard`).
    *
-   * The data face is monospace, so a character's advance is its share of the
-   * line's width rather than a second measurement.
+   * Every line that wears one is set in the data face, which is monospace, so
+   * a character's advance is its share of the line's width rather than a
+   * second measurement.
    */
   private drawDoctrineMark(g: Graphics, line: Text): void {
     const charW = line.width / Math.max(1, line.text.length);
-    // Measured from the line's left edge, wherever its anchor puts it: the
-    // card's values hang from their left, a command cell's price from its centre.
+    // Measured from the line's left edge, wherever its anchor puts it.
     const left = line.x - line.anchor.x * line.width;
     const end = left + line.width;
     // Sized to the line's own type rather than to the world view's
@@ -13355,7 +13378,9 @@ export class EchoRenderer {
     // the card is the mouse's route (§2) and the hand on it is the one asking.
     if (this.pointerOverWater && !this.menuOpen) {
       const hovered = this.barButtonAt(this.pointerClient.x, this.pointerClient.y);
-      if (hovered?.hover !== undefined) {
+      // Not over an armed key: the press that arms ENGAGE leaves the pointer on
+      // it, and its prompt is the line that says what the next click does.
+      if (hovered?.hover !== undefined && hovered.armed !== true) {
         // The key it is bound to, last, so a narrow window drops it first.
         const key = this.capOf(hovered.bound);
         return key === null
