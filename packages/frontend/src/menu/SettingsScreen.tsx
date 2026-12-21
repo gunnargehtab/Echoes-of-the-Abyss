@@ -23,7 +23,6 @@ import {
   subscribeLampHaloStatus,
 } from '../game/lampHaloStatus.ts';
 import {
-  GRAPHICS_QUALITY_OFFERED,
   graphicsQualityStatus,
   graphicsQualityUnavailableReason,
   subscribeGraphicsQualityStatus,
@@ -337,25 +336,23 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
             </span>
           </label>
 
-          {GRAPHICS_QUALITY_OFFERED && (
-            <label className="menu-toggle-row">
-              <input
-                type="checkbox"
-                checked={settings.graphicsQuality === 'high'}
-                onChange={(event) =>
-                  patch({ graphicsQuality: event.target.checked ? 'high' : 'low' })
-                }
-              />
-              <span className="menu-toggle-label">High graphics (in development)</span>
-              <span className="menu-toggle-note">
-                {highUnavailable !== null && settings.graphicsQuality === 'high'
-                  ? `Not drawn here: ${highUnavailable}. Your choice is kept.`
-                  : 'A lit ocean: the ground and the water take light, at a higher cost to the ' +
-                    'graphics card. Every mark, ring and lamp you command by is drawn the same ' +
-                    'either way.'}
-              </span>
-            </label>
-          )}
+          <label className="menu-toggle-row">
+            <input
+              type="checkbox"
+              checked={settings.graphicsQuality === 'high'}
+              onChange={(event) =>
+                patch({ graphicsQuality: event.target.checked ? 'high' : 'low' })
+              }
+            />
+            <span className="menu-toggle-label">High graphics</span>
+            <span className="menu-toggle-note">
+              {highUnavailable !== null && settings.graphicsQuality === 'high'
+                ? `Not drawn here: ${highUnavailable}. Your choice is kept.`
+                : 'A lit ocean: the ground and the water take light, at a higher cost to the ' +
+                  'graphics card. Every mark, ring and lamp you command by is drawn the same ' +
+                  'either way.'}
+            </span>
+          </label>
 
           <label className="menu-toggle-row">
             <input

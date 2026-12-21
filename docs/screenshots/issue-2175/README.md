@@ -172,6 +172,9 @@ lee behind the near chimney moves by 12.67 of 255, 74.69 % of it by more than 2,
 read 13.03 and 78.41 %; the frame's world area by 0.48. The stands add three calls
 a camera. Gate 6's reading of this tree is the station table above.
 
+On 21 December 2026 the owner accepted both steps as built, and the High slice whole, and
+moved the default to High ([graphics-standards.md](../../graphics-standards.md) gate 6).
+
 ## Reproduce
 
 [run.sh](run.sh) takes the whole set in one pass, about 37 minutes. It starts and stops

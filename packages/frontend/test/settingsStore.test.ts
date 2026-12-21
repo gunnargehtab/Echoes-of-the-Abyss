@@ -188,21 +188,32 @@ describe('the settings store', () => {
     assert.equal(loadSettings().lampHalos, LAMP_HALOS_DEFAULT);
   });
 
-  it('loads the Graphics quality at Low, and keeps a choice of High', () => {
-    // graphics-standards.md gate 6: "High is a player's choice", and "The
-    // default stays Low until the owner accepts the High slice whole". A record older
-    // than the control loads Low, where every build before it drew.
-    assert.equal(DEFAULT_SETTINGS.graphicsQuality, 'low');
-    assert.equal(loadSettings().graphicsQuality, 'low');
-    backing.set('echoes.settings', JSON.stringify({ version: 1, masterVolume: 0.5 }));
-    assert.equal(loadSettings().graphicsQuality, 'low');
-    saveSettings({ graphicsQuality: 'high' });
+  it('loads the Graphics quality at High unless the player chose, and keeps a choice', () => {
+    // graphics-standards.md gate 6: since 21 December 2026 "High is the
+    // default", "A player who never chose takes the default, so a stored Low
+    // that no one picked turns to High; a player's own pick of either is kept."
+    assert.equal(DEFAULT_SETTINGS.graphicsQuality, 'high');
     assert.equal(loadSettings().graphicsQuality, 'high');
-    saveSettings({ masterVolume: 0.3 });
-    assert.equal(loadSettings().graphicsQuality, 'high', 'a choice outlives other saves');
-    // A stored value this build does not know is Low, never a third quality.
-    backing.set('echoes.settings', JSON.stringify({ version: 1, graphicsQuality: 'ultra' }));
+    backing.set('echoes.settings', JSON.stringify({ version: 1, masterVolume: 0.5 }));
+    assert.equal(loadSettings().graphicsQuality, 'high', 'a record older than the control');
+    // Every save wrote the whole record, so a Low stored before the flag is
+    // the old default, not a pick; a High stored then was always a pick.
+    backing.set('echoes.settings', JSON.stringify({ version: 1, graphicsQuality: 'low' }));
+    assert.equal(loadSettings().graphicsQuality, 'high', 'the old default follows the new one');
+    backing.set('echoes.settings', JSON.stringify({ version: 1, graphicsQuality: 'high' }));
+    assert.equal(loadSettings().graphicsQuality, 'high');
+    assert.equal(loadSettings().graphicsQualityChosen, true, 'a pre-flag High was a pick');
+    saveSettings({ graphicsQuality: 'low' });
     assert.equal(loadSettings().graphicsQuality, 'low');
+    assert.equal(loadSettings().graphicsQualityChosen, true);
+    saveSettings({ masterVolume: 0.3 });
+    assert.equal(loadSettings().graphicsQuality, 'low', 'a choice of Low outlives other saves');
+    // A stored value this build does not know is the default, never a third quality.
+    backing.set(
+      'echoes.settings',
+      JSON.stringify({ version: 1, graphicsQuality: 'ultra', graphicsQualityChosen: true })
+    );
+    assert.equal(loadSettings().graphicsQuality, 'high');
   });
 
   it('fills an action a one-handed record never heard of from that layout (#1343)', () => {

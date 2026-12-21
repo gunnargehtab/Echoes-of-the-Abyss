@@ -178,15 +178,21 @@ export interface Settings {
   lampHalosChosen: boolean;
   /**
    * The Graphics quality (docs/graphics-standards.md gate 6, docs/ui-ux.md
-   * §14, #1801): Low, the shipped renderer, or High, the lit world layer.
+   * §14, #1801): Low, the renderer on counted budgets, or High, the lit
+   * world layer.
    *
-   * Low by default, and a choice rather than a default that moves: High is in
-   * development until the owner accepts the slice whole, so a stored `high` is
-   * always something the player picked. The tactical layer is the same at
-   * both, so neither costs a player any information; a display that fails
-   * High's check keeps the choice and draws Low, and the row says so.
+   * The build's default unless the player chose, as `lampHalos` is: High
+   * since the owner accepted the slice whole (#2175). The tactical layer is the
+   * same at both, so neither costs a player any information; a display that
+   * fails High's check keeps the choice and draws Low, and the row says so.
    */
   graphicsQuality: GraphicsQuality;
+  /**
+   * Whether the player set `graphicsQuality` themselves, on `lampHalosChosen`'s
+   * pattern, so the default moving to High reaches a player whose record only
+   * carries the Low it was saved at.
+   */
+  graphicsQualityChosen: boolean;
 }
 
 /**
@@ -228,6 +234,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lampHalos: LAMP_HALOS_DEFAULT,
   lampHalosChosen: false,
   graphicsQuality: GRAPHICS_QUALITY_DEFAULT,
+  graphicsQualityChosen: false,
 };
 
 const STORAGE_KEY = 'echoes.settings';
@@ -258,6 +265,12 @@ function sanitise(raw: unknown): Settings {
   const motionChosen =
     record.reducedMotionChosen === true ||
     (record.reducedMotionChosen === undefined && record.reducedMotion === true);
+  // The same for the Graphics quality (#2175): before the flag the default was
+  // Low and High was offered as in development, so a stored `high` was always
+  // the player's pick, and a stored `low` may be only the default it was saved at.
+  const qualityChosen =
+    record.graphicsQualityChosen === true ||
+    (record.graphicsQualityChosen === undefined && record.graphicsQuality === 'high');
   return {
     version: 1,
     profileName: typeof record.profileName === 'string' ? record.profileName : '',
@@ -325,8 +338,11 @@ function sanitise(raw: unknown): Settings {
       record.lampHalosChosen === true && typeof record.lampHalos === 'boolean'
         ? record.lampHalos
         : LAMP_HALOS_DEFAULT,
-    // A record older than the control loads Low, where every build before it drew.
-    graphicsQuality: graphicsQualityOf(record.graphicsQuality),
+    // The build default unless the player chose, as the lamp halos are.
+    graphicsQualityChosen: qualityChosen,
+    graphicsQuality: qualityChosen
+      ? graphicsQualityOf(record.graphicsQuality)
+      : GRAPHICS_QUALITY_DEFAULT,
   };
 }
 
@@ -389,6 +405,7 @@ export function saveSettings(patch: Partial<Omit<Settings, 'version'>>): Setting
     ...(patch.lampHalos === undefined ? {} : { lampHalosChosen: true }),
     ...(patch.reducedMotion === undefined ? {} : { reducedMotionChosen: true }),
     ...(patch.speakerProfile === undefined ? {} : { speakerProfileChosen: true }),
+    ...(patch.graphicsQuality === undefined ? {} : { graphicsQualityChosen: true }),
   };
   const next: Settings = sanitise({ ...loadSettings(), ...patch, ...chosen, version: 1 });
   try {

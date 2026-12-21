@@ -698,7 +698,7 @@ faction and no interface token wears. The owner accepted them with High's first 
 
 **Life's own light at High.** *Accepted with
 [#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837) on 17 December 2026, and `jelly-lantern` with the
-lanterns on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)), but for a deep fish's seats (#1857), still in development.* Three more world-owned sources at the High graphics quality, each the light a
+lanterns on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)), and a deep fish's seats with #1857 on 21 December 2026.* Three more world-owned sources at the High graphics quality, each the light a
 body of the free-water crater's decorative life carries of its own
 ([art-direction.md](art-direction.md#life-in-the-worlds-light)).
 
