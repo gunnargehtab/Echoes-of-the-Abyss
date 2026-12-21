@@ -654,7 +654,7 @@ ember's mean, and under the escorts' mark. §8's "the
 brightest lit stone stays under its lamp" holds if lit stone is what a pool lights, as #1637
 read it, and fails at lamp 1 if it is any arch pixel inside a pool's radius. Both stand lit in the accepted GPU frame too
 ([`gpu-lean-C-on-C-030s.png`](../issue-1637/gpu/arch-lean/gpu-lean-C-on-C-030s.png)). Which
-reading stands is on Look Calls.
+reading stands went to Look Calls, and the owner held the first ("Not taken here").
 
 §9 pairs L as well. `q-L-pools.json` is the held take there, and `pools-read.mjs … q-L-pools`
 reads no arch pixel inside a pool over the glass: 0 of 5,409. The glass reads 70.0 to 73.9 in
@@ -713,7 +713,8 @@ Harvesters nor the contact at the frame's centre changes. The two scouts that st
 over 2 levels, 22 on the west one up to 27 and 16 on the east one up to 8, where the pier's
 lit stone stands behind a hull 13 px tall (`q-E-L-changed.png`). One pixel counts as inner:
 on the nearer of the two middle scouts, by one level. By §9's and §11's words the pixels changed at all three stations;
-whether an edge's blend counts is on Look Calls.
+whether an edge's blend counts went to Look Calls, and the owner held that it does not ("Not
+taken here").
 
 ### The ember
 
@@ -804,22 +805,21 @@ Taken on 21 December, above: the transit pair, the palettes, reduced motion, the
 pairs, the escorts' pixels with the particles off at C, H and L, the ember's breath at the
 chimney #1637 read, and §9's clips as sequence records.
 
+The owner answered the three calls the same day ([§11](../../sorrowgate-arch-study.md),
+"Decision of 21 December"): the drift lines at S hold, lamp 1's reading holds, since lit
+stone is what a pool lights, and the escorts' reading holds, since an edge's blend is not the
+hull changing. §8 and §9 now say so. No round is reopened.
+
 Still owed:
 
-- **The clips in real time, on the named GPU.** A software clip shows no motion. The run and
+- **The clips in real time, on the named GPU.** A software clip shows no motion, and the
+  owner calls S's shimmer on these. The run and
   its commands are on
   [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637#issuecomment-7912638322):
   §9's eight with the camera held, and two with it moving, H to L and H to S.
 - **The ember at §9's own chimney.** §9 names the West Approach's chimney nearest the arch.
   The probe names only its first, #1637's, so the nearest is unread;
   [#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211) carries it.
-- **The owner's eye, on Look Calls.** No drift line reading as a chart mark at S, and no
-  surface shimmering in motion: §11 leaves both to the owner. `q-S-on-S-030s.png`,
-  [the GPU's S](../issue-1637/gpu/arch-lean/gpu-lean-S-on-S-030s.png) and
-  `clip-lean-H-to-S.mp4` are the frames; the shimmer wants the GPU clips.
-- **Two readings, on Look Calls.** Lamp 1's window at C, and the hulls' changed pixels: 140
-  on the escorts at C, 20 at H with 12 more on contacts, and 240 at L, one of them inside a
-  hull. Neither is fixed here: the look is frozen.
 
 ## Related
 
