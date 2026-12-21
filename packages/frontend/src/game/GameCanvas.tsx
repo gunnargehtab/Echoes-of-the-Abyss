@@ -1157,7 +1157,7 @@ export function GameCanvas({
 
             It takes nothing from the panels in exchange: the layer is
             `pointer-events: none` and the controls themselves sit inside the
-            52 px strip, clear of the log's `top: 60px`. */}
+            66 px strip, clear of the log's `top: 74px`. */}
           {live && phase !== MatchPhase.Lobby && <StripReadouts boxes={readouts} host={hostRef} />}
           {/* A mission has no faction to pick and no readiness to declare — the
           room pins both — so the ready room is not shown at all rather than

@@ -9666,14 +9666,33 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   it("wears the seat's navy from the first snapshot, and plate VI before it", async () => {
     // docs/ui-ux.md §12.5, rule 5. A seat is assigned in the lobby and changes
     // with every card tried there, so an identity alone dresses nothing.
-    type Dressed = { blockTitles: Text[]; sigLabel: Text };
+    type Dressed = {
+      blockTitles: Text[];
+      sigLabel: Text;
+      cellWords: Record<'nodules', Text>;
+      loudLabel: Text;
+      klaxonLegend: Text;
+      exposureLabel: Text;
+    };
     const world = await boot();
+    // The strip's words are the body face's in every dress (§12.5, "What
+    // stands on the glass"). Plate VI's body and data faces are one string,
+    // so a label moved by its face alone takes the navy's data face here.
+    const words = (hud: Dressed): Text[] => [
+      hud.cellWords.nodules,
+      hud.loudLabel,
+      hud.klaxonLegend,
+      hud.exposureLabel,
+    ];
     try {
       // `boot` seats the Consortium and applies a snapshot: a match under way.
       world.frame(2);
       assert.equal(DRESS.name, 'bronze', 'the Consortium\u2019s glass, in its match');
       const hud = world.chart as unknown as Dressed;
       assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.bronze.fontDisplay);
+      for (const word of words(hud)) {
+        assert.equal(word.style.fontFamily, HUD_DRESS.bronze.fontBody, `"${word.text}" face`);
+      }
 
       // A rematch is a lobby again: seated, and nothing heard yet.
       world.chart.resetForNewMatch();
@@ -9681,6 +9700,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       world.frame(2);
       assert.equal(DRESS.name, 'plate', 'seated and unheard: the port\u2019s card');
       assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.plate.fontDisplay);
+      for (const word of words(hud)) {
+        assert.equal(word.style.fontFamily, HUD_DRESS.plate.fontBody, `"${word.text}" face`);
+      }
 
       world.chart.applySnapshot(cannedSnapshot(301));
       world.frame(2);
@@ -9689,6 +9711,40 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       // Every label built in the port's faces is moved, not only the new ones.
       assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.cyanotype.fontDisplay);
       assert.equal(hud.sigLabel.style.fontFamily, HUD_DRESS.cyanotype.fontData);
+      for (const word of words(hud)) {
+        assert.equal(word.style.fontFamily, HUD_DRESS.cyanotype.fontBody, `"${word.text}" face`);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it("stands the Klaxon's legend on the Consortium's strip alone, from its first snapshot", async () => {
+    // docs/ui-ux.md §12.5, "Two legends": the Consortium's glass carries one
+    // engraved legend, whether or not its bend is live, so under the Klaxon's
+    // 60 here. Before the first snapshot the strip wears plate VI (rule 5),
+    // and a lobby's seat changes with every card tried there.
+    const world = await boot();
+    const stage = world.app.stage as unknown as Container;
+    try {
+      for (const faction of [
+        Faction.Bathyarch,
+        Faction.Pelagia,
+        Faction.Directorate,
+        Faction.Hadron,
+      ]) {
+        world.chart.resetForNewMatch();
+        world.chart.setIdentity(0, faction);
+        world.frame(2);
+        assert.equal(textSaying(stage, 'KLAXON'), null, `on plate VI, seated as ${faction}`);
+        world.chart.applySnapshot({ ...cannedSnapshot(301), peakSig: 42 });
+        world.frame(2);
+        assert.equal(
+          textSaying(stage, 'KLAXON') !== null,
+          faction === Faction.Bathyarch,
+          `the legend, heard as ${faction}`
+        );
+      }
     } finally {
       world.teardown();
     }

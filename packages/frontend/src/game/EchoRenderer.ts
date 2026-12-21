@@ -234,7 +234,7 @@ import {
   type PrecedenceMode,
   type PrecedenceTiming,
 } from '../audio/precedence.ts';
-import { selfMixFor } from '../audio/selfNoise.ts';
+import { SELF_BANDS, selfMixFor } from '../audio/selfNoise.ts';
 import {
   bandDetail,
   berthsDetail,
@@ -1271,11 +1271,23 @@ const SIG_METER = {
 const SIG_ROW_GAP = 20;
 /** The second line at its widest common form, the slot `sigRowWidth` holds. */
 const SIG_CENSUS_SLOT = 'ALL 00 UNITS \u00b7 00 LOUD';
+
 /**
- * The mix's word at its widest forms, the slot after the census: a word that
- * changes with the plant would otherwise move every cell after it.
+ * The mix's word as §3's second line prints it: the band's name, and what
+ * the plant is doing to your hearing.
  */
-const SIG_BAND_SLOTS = ['FULL PLANT  \u2013 masking', 'SILENT RUNNING  \u2013 open'] as const;
+function mixWord(mix: { label: string; worldGain: number }): string {
+  const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
+  return `${mix.label.toUpperCase()}${deaf}`;
+}
+
+/**
+ * Every form the mix's word takes, so its slot after the census is held at
+ * the widest: a word that changes with the plant would otherwise move every
+ * cell after it. Read off the bands themselves, so a renamed one cannot leave
+ * the slot short.
+ */
+const SIG_BAND_SLOTS = [...SELF_BANDS, selfMixFor(0, true)].map(mixWord);
 
 /**
  * The strip's cells — docs/ui-ux.md §12.5, "What stands on the glass" (#2182).
@@ -1284,7 +1296,7 @@ const SIG_BAND_SLOTS = ['FULL PLANT  \u2013 masking', 'SILENT RUNNING  \u2013 op
  * from 6. `label` and `value` are the tops of a cell's two lines, `icon` the
  * top of its 16-unit mark, which a cell sets `iconX` after its rule and its
  * lines `textX` after it, as the frames do. A cell is as wide as its longer
- * line, never the frames' 132: they were drawn at 1,920 px, and a fixed cell
+ * line, never the frames' 124: they were drawn at 1,920 px, and a fixed cell
  * runs a 1,440 px window off its edge at 100%.
  */
 const STRIP = {
@@ -2292,6 +2304,16 @@ export class EchoRenderer {
   /** `TRACKED`'s lit well, kept for `recordStrip` as the draw meter's is. */
   private trackedWellX = 0;
   private trackedWellW = 0;
+  /** `measureSlots`' face, and the widths it measured in it. */
+  private slotFace = '';
+  private censusSlotW = 0;
+  private bandSlotW = 0;
+  /**
+   * The strip's words in the body face, re-faced by name in `wearDress`:
+   * plate VI's body and data faces are one string, so a label's face alone
+   * cannot say which of the two it was built in.
+   */
+  private readonly bodyFaced: Text[] = [];
   private readonly stripNums: number[] = [];
   private readonly stripStrs: string[] = [];
   private stripN = 0;
@@ -2782,9 +2804,17 @@ export class EchoRenderer {
 
     this.exposureLabel = new Text({
       text: '',
-      style: { fontFamily: DRESS.fontBody, fontSize: 15, fontWeight: '700', fill: UI.threat },
+      // 600, as the frames draw it, and a weight the body face is loaded in.
+      style: { fontFamily: DRESS.fontBody, fontSize: 15, fontWeight: '600', fill: UI.threat },
     });
     this.exposureLabel.visible = false;
+    this.bodyFaced.push(
+      ...Object.values(this.cellWords),
+      this.klaxonLegend,
+      this.loudLabel,
+      this.bandLabel,
+      this.exposureLabel
+    );
 
     this.mapLabel = new Text({
       text: '',
@@ -2792,8 +2822,9 @@ export class EchoRenderer {
     });
     this.mapLabel.visible = false;
 
-    // Yields only after the map name has, and only to keep off §11's parity
-    // readouts — see the ordering in `drawHud`.
+    // Yields last of the four things the strip gives up, after the map name
+    // and the cells' words, and only to keep off §11's parity readouts — see
+    // `stripStage`.
     this.clockLabel = new Text({ text: 'T+00:00', style: { ...value } });
 
     this.drawLabel = new Text({ text: '', style: { ...value } });
@@ -6298,6 +6329,9 @@ export class EchoRenderer {
     };
     visit(this.hud, true);
     visit(this.overlay, false);
+    // After the walk, which moved them as data labels wherever the two faces
+    // were one string: the strip's words are the body face's, by name.
+    for (const text of this.bodyFaced) text.style.fontFamily = dress.fontBody;
     for (const title of this.blockTitles) title.style.letterSpacing = this.kit.titleSpacing;
     void loadDressFaces(dress).then(() => {
       if (this.destroyed || this.wornDress !== dress) return;
@@ -9276,8 +9310,10 @@ export class EchoRenderer {
   private wordSig(): void {
     this.loudLabel.visible = this.heard;
     // The Consortium's legend stands whether or not its bend is live (§12.5,
-    // "Two legends"), so it waits on nothing the snapshot carries.
-    this.klaxonLegend.visible = this.faction === FACTION_COMBAT.KLAXON.FACTION;
+    // "Two legends"), so it waits on no figure the snapshot carries. It waits
+    // on the snapshot itself: before it the strip wears plate VI (§12.5 rule
+    // 5), and a lobby's seat changes with every card tried there.
+    this.klaxonLegend.visible = this.heard && this.faction === FACTION_COMBAT.KLAXON.FACTION;
     // What your own noise is doing to your hearing, in words, on §3's second
     // line. The bed makes this audible; §11 requires it also be readable. The
     // word is read off the peak SIG, so it waits for the meter (`heard`).
@@ -9307,9 +9343,7 @@ export class EchoRenderer {
     this.loudLabel.text = `${all}${n} UNIT${n === 1 ? '' : 'S'} \u00b7 ${loud} LOUD`;
     this.loudLabel.style.fill = loud > 0 ? UI.sigMid : CHROME.textDim;
 
-    const mix = selfMixFor(peak, this.fleetSilent);
-    const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
-    this.bandLabel.text = `${mix.label.toUpperCase()}${deaf}`;
+    this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent));
     this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
   }
 
@@ -9329,15 +9363,12 @@ export class EchoRenderer {
    * stands on the glass"): the owner's order, 21 December 2026.
    */
   private sigRowWidth(held: boolean): number {
-    const census = Math.max(
-      CanvasTextMetrics.measureText(SIG_CENSUS_SLOT, this.loudLabel.style).width,
-      this.loudLabel.visible ? this.loudLabel.width : 0
+    this.measureSlots();
+    const census = Math.max(this.censusSlotW, this.loudLabel.visible ? this.loudLabel.width : 0);
+    const band = Math.max(
+      held ? this.bandSlotW : 0,
+      this.bandLabel.visible ? this.bandLabel.width : 0
     );
-    let band = this.bandLabel.visible ? this.bandLabel.width : 0;
-    for (let i = 0; held && i < SIG_BAND_SLOTS.length; i++) {
-      const slot = SIG_BAND_SLOTS[i]!;
-      band = Math.max(band, CanvasTextMetrics.measureText(slot, this.bandLabel.style).width);
-    }
     const line = census + STRIP.dot * 2 + band;
     const legend = this.klaxonLegend.visible ? this.klaxonLegend.width : 0;
     return (
@@ -9351,6 +9382,28 @@ export class EchoRenderer {
       SIG_ROW_GAP +
       Math.ceil(Math.max(line, legend))
     );
+  }
+
+  /**
+   * The two slots `sigRowWidth` holds, measured again only when their face
+   * changes or its file lands (`faceEpoch`): the mix's word has five forms,
+   * and measuring each every frame would buy the same numbers sixty times a
+   * second.
+   */
+  private measureSlots(): void {
+    const face =
+      `${String(this.loudLabel.style.fontFamily)}|` +
+      `${String(this.bandLabel.style.fontFamily)}|${this.faceEpoch}`;
+    if (face === this.slotFace) return;
+    this.slotFace = face;
+    this.censusSlotW = CanvasTextMetrics.measureText(SIG_CENSUS_SLOT, this.loudLabel.style).width;
+    this.bandSlotW = 0;
+    for (const slot of SIG_BAND_SLOTS) {
+      this.bandSlotW = Math.max(
+        this.bandSlotW,
+        CanvasTextMetrics.measureText(slot, this.bandLabel.style).width
+      );
+    }
   }
 
   /**
