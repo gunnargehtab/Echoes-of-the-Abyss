@@ -12,7 +12,16 @@
 import type { Graphics } from 'pixi.js';
 
 export type StripIcon =
-  'nodule' | 'crystal' | 'biomass' | 'berths' | 'draw' | 'eye' | 'clock' | 'hull' | 'structure';
+  | 'nodule'
+  | 'crystal'
+  | 'biomass'
+  | 'berths'
+  | 'draw'
+  | 'eye'
+  | 'clock'
+  | 'hull'
+  | 'structure'
+  | 'cross';
 
 /** The frames' stroke on the 16-unit square. */
 const STROKE = 1.5;
@@ -82,6 +91,13 @@ export function drawStripIcon(
     case 'clock':
       g.circle(X(8), Y(8), 6 * k).stroke(line);
       g.moveTo(X(8), Y(4.5)).lineTo(X(8), Y(8)).lineTo(X(10.5), Y(9.5)).stroke(line);
+      return;
+    case 'cross':
+      g.moveTo(X(4), Y(4))
+        .lineTo(X(12), Y(12))
+        .moveTo(X(12), Y(4))
+        .lineTo(X(4), Y(12))
+        .stroke(line);
       return;
     case 'hull':
       g.moveTo(X(2), Y(9.5))

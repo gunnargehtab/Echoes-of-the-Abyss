@@ -165,7 +165,7 @@ import {
   type HudDress,
   type HudDressName,
 } from './hudDress.ts';
-import { kitFor, type DressKit } from './hudDressKit.ts';
+import { kitFor, type DressKit, type KeyState } from './hudDressKit.ts';
 import { CAPSULE_RIM, floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
 import { shapeFor } from './glassPane.ts';
 import {
@@ -1090,18 +1090,44 @@ function screenOrder(
 }
 
 /**
- * A key's words: the label and its second line, each at its size and the
- * least it may step down to, kept `inset` inside the key's edge (docs/ui-ux.md
- * §9, #2182). The four navies' data faces run 0.54 to 0.61 em, so a word that
- * fits one navy's key can overrun the next one's: `silent running` at 10 px is
- * 86 px in Space Mono, on the Commune's 85.5 px key.
+ * A command key, from the glass frames (docs/ui-ux.md §12.5, "The command
+ * card"), in units from its own corner; a line's middle is the frames', whose
+ * text is set at a line height of 1. The margins are one figure for every navy,
+ * so a cell stands in one place in all four.
+ *
+ * A word too long for its room steps down a pixel at a time to its floor (§9):
+ * the navies' data faces run 0.54 to 0.61 em, so a figure that fits one navy's
+ * key can overrun the next one's.
  */
-const KEY_WORDS = {
-  /** Clear of the key's rim on each side. */
-  inset: 4,
-  label: { px: 12, floor: 10 },
-  line: { px: 10, floor: 9 },
+const KEY = {
+  /** `top` is from the block's own top, the Consortium's figure in the frames. */
+  grid: { margin: 12, gap: 5, rowGap: 2, top: 38, h: 44, cols: 4, rows: 3 },
+  /** A key this wide or wider wears its cap and says what its press does. */
+  wide: 100,
+  name: { x: 10, mid: 14.5, px: 13, floor: 10, spacing: 0.52 },
+  line: { mid: 32, px: 12, floor: 9 },
+  /** The room a word keeps clear of the key's right edge. */
+  right: 6,
+  /** Under `wide`: closer to the edge, and the name alone on the middle. */
+  narrow: { x: 8, right: 4 },
+  cap: { right: 6, top: 5, h: 17, padX: 6, px: 12, gap: 4 },
+  cross: { x: 14, size: 16, wordX: 36, px: 14 },
+  narrowCross: { x: 10, size: 12, wordX: 28, px: 12 },
 } as const;
+
+/** A tab's word, or MENU's, centred in its capsule in the data face. */
+const TAB_WORD = { px: 12, floor: 10, inset: 4 } as const;
+
+/** How a pooled word is set: its face, size, weight, letter-spacing and ink. */
+interface WordLook {
+  face: 'body' | 'data';
+  size: number;
+  fill: number;
+  weight?: '400' | '600';
+  spacing?: number;
+  /** Lit in its own ink by the glow recipe, 10 px soft (§12.5, rule 2). */
+  lit?: boolean;
+}
 
 /** One command-bar button: screen-space bounds plus what pressing it does. */
 interface BarButton {
@@ -1150,6 +1176,20 @@ interface BarButton {
   price?: string;
   /** Wear the player's doctrine mark beside `price` (§12.5) — the Knights' shot. */
   priceMark?: boolean;
+  /**
+   * How `price` is set (§12.5, "The command card"): a shot's in the text ink at
+   * weight 600, a ping's reach in the asks ink, since both are what the press
+   * costs in being heard. A price in nodules, and a depth, in the label ink.
+   */
+  priceInk?: 'shot' | 'asks';
+  /** Drawn as a cross and its word: the key that clears the selection. */
+  cross?: boolean;
+  /** The state the order is in, `ON — open`, where it has no price. */
+  state?: string;
+  /** What the press does, on a live key with room to say it (`KEY.wide`). */
+  does?: string;
+  /** The order the key gives, for its cap and the hint line to name its key. */
+  bound?: BindableAction;
   /**
    * The greyed key's own line, said in place of `price` while the key is
    * disabled: `withheld` where a mission's rule holds it (docs/ui-ux.md §7,
@@ -1215,9 +1255,6 @@ export function yieldToCells<T extends { yieldRank?: number }>(
 // The console's block geometry — the tab row, the pad, the gap and each
 // block's width — lives in consoleLayout.ts, which the shell reads too to
 // stand the free-water camera panel beside the command block.
-const BAR_BUTTON_HEIGHT = 40;
-/** §11's 44 px target floor, which a console cell clears on its short side. */
-const TARGET_FLOOR = 44;
 
 /**
  * How far a readout's control reaches past its glyphs, each side (#724).
@@ -1964,6 +2001,10 @@ export class EchoRenderer {
   private readonly barTexts: Text[] = [];
   /** The cells' second lines, pooled like `barTexts`. */
   private readonly barPriceTexts: Text[] = [];
+  /** The keys' caps, pooled like `barTexts`. */
+  private readonly barCapTexts: Text[] = [];
+  /** The open page and what its orders go to, at the command card's title. */
+  private commandPage: Text | null = null;
   /** One pooled header label per console block — see `blockTitle`. */
   private readonly blockTitles: Text[] = [];
   /** Two pooled labels per production row: what it is making, and how long. */
@@ -2252,7 +2293,7 @@ export class EchoRenderer {
    */
   private barSignature = '';
   /** What each key word was last fitted to, so an idle frame measures nothing. */
-  private readonly wordFits = new Map<Text, string>();
+  private readonly wordFits = new Map<Text, { fit: string; px: number }>();
   /** Bumped when a dress's faces arrive, so a word fitted on the fallback is fitted again. */
   private faceEpoch = 0;
   /** `chargeContact`'s last answer and what it was asked at (#1994). */
@@ -4084,8 +4125,9 @@ export class EchoRenderer {
       if (focusedControl) return;
       // Digits are control groups (docs/ui-ux.md §9), Ctrl to assign. They
       // used to produce units; production keeps its command-bar buttons, and
-      // the doc's binding wins because control groups have no alternative
-      // route while production does. Also unbindable, for that reason.
+      // the doc's binding wins because nothing but a digit assigns a group or
+      // recalls 6 to 9, while production has the card's yard pages. Also
+      // unbindable, for that reason.
       //
       // Handled here, so the browser's own meaning is cancelled (#1220): it
       // binds Ctrl + 1–8 to switching tabs, Ctrl + 9 to the last tab and
@@ -4860,10 +4902,15 @@ export class EchoRenderer {
         hover: string
       ): T & { warn?: string } =>
         loud && button.enabled ? { ...button, warn: SILENT_WARN, hover } : button;
+      const slower = Math.round((1 - silentSpeedMultiplierFor(this.faction)) * 100);
       buttons.push({
         label: 'SILENT',
+        bound: 'silentRunning',
         enabled: units.length > 0,
         active: first?.silentRunning ?? false,
+        state: first?.silentRunning === true ? this.silentWord() : undefined,
+        does: 'quiet, slower',
+        hover: `SILENT: quieter, and ${slower}% slower. A ping, a shot, a dive, a mine or a charge ends it`,
         action: () => this.commandToggleSilent(),
         refusal: unselected('SILENT'),
       });
@@ -4875,8 +4922,12 @@ export class EchoRenderer {
       // reason — every one of them is an ability a mission can withhold.
       buttons.push({
         label: 'DRIVE OFF',
+        bound: 'engineOff',
         enabled: units.length > 0,
         active: first?.engineOff ?? false,
+        state: first?.engineOff === true ? 'ON \u2014 stopped' : undefined,
+        does: 'cut the drive',
+        hover: 'DRIVE OFF: cut the drive. Quieter than silent running, and stopped',
         action: () => this.commandToggleEngineOff(),
         refusal: unselected('DRIVE OFF'),
       });
@@ -4884,6 +4935,13 @@ export class EchoRenderer {
         warned(
           {
             label: 'PING',
+            bound: 'ping',
+            // What it costs, in the ring's own figure (§5): the open-water reach.
+            price: `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m`,
+            priceInk: 'asks' as const,
+            hover:
+              `PING: see what is near, and be found by every enemy ear within ` +
+              `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m of open water`,
             enabled: units.length > 0 && this.missionLock('activeSonar') === null,
             active: false,
             action: () => this.commandPing(),
@@ -4909,6 +4967,8 @@ export class EchoRenderer {
           warned(
             {
               label,
+              bound: direction < 0 ? ('rise' as const) : ('dive' as const),
+              does: `${direction < 0 ? 'up' : 'down'} ${DEPTH.CONTROL_STEP_M} m`,
               yieldRank: YIELD.DEPTH_SHORTCUT,
               enabled: units.length > 0 && refusal === null,
               active: false,
@@ -4952,7 +5012,10 @@ export class EchoRenderer {
                 .map((u) => firingSigFor(this.faction, statsFor(u.kind).sigFiringBurst))
             )} SIG`
           : undefined,
+        priceInk: 'shot',
         priceMark: fighters && firesEnergy(this.faction),
+        bound: 'attackMove',
+        hover: 'ENGAGE: go where you click, and fight what you meet on the way',
         enabled: engageLive,
         active: this.pendingAttackMove,
         armed: this.pendingAttackMove,
@@ -4981,6 +5044,9 @@ export class EchoRenderer {
       });
       buttons.push({
         label: 'STOP',
+        bound: 'stop',
+        does: 'drop the plan',
+        hover: 'STOP: drop the plan, the route and the chase, and stand',
         enabled: units.length > 0,
         active: false,
         action: () => this.commandStop(),
@@ -4988,8 +5054,12 @@ export class EchoRenderer {
       });
       buttons.push({
         label: 'HOLD',
+        bound: 'holdPosition',
         enabled: units.length > 0,
         active: units.some((u) => u.holding === true),
+        state: units.some((u) => u.holding === true) ? 'ON \u2014 in place' : undefined,
+        does: 'fire, go nowhere',
+        hover: 'HOLD: fire at what comes into range, chase nothing, go nowhere',
         action: () => this.commandHold(),
         refusal: unselected('HOLD'),
       });
@@ -5009,11 +5079,18 @@ export class EchoRenderer {
         // would otherwise send for the server to drop (#1363).
         const decoy = decoyOrder(units);
         buttons.push({
-          label: decoy.coolingS === undefined ? 'DECOY' : `DECOY ${Math.ceil(decoy.coolingS)}`,
+          label: 'DECOY',
+          bound: 'noisemaker',
+          state:
+            decoy.coolingS === undefined ? undefined : `ready in ${Math.ceil(decoy.coolingS)} s`,
+          does: `SIG ${ORDNANCE.NOISEMAKER.SIG} for ${ORDNANCE.NOISEMAKER.DURATION_S} s`,
+          hover:
+            `DECOY: a noisemaker astern, SIG ${ORDNANCE.NOISEMAKER.SIG} for ` +
+            `${ORDNANCE.NOISEMAKER.DURATION_S} s, for a torpedo to chase`,
           enabled: decoy.refusal === null && this.missionLock('noisemakers') === null,
           active: false,
           action: () => this.commandNoisemaker(),
-          // The label counts the recharge down; a press while it does says so
+          // The line counts the recharge down; a press while it does says so
           // rather than nothing (#1732).
           refusal: this.missionLock('noisemakers') ?? decoy.refusal ?? undefined,
           reason: withheld('noisemakers'),
@@ -5028,6 +5105,10 @@ export class EchoRenderer {
         if (screen !== undefined) {
           buttons.push({
             label: `SCREEN ${screen.hull.decoys}`,
+            does: 'lay a decoy',
+            hover:
+              `SCREEN: lay a decoy that sounds like a hull at SIG ${ORDNANCE.LAID_DECOY.SIG} ` +
+              `for ${ORDNANCE.LAID_DECOY.LIFETIME_S} s; ${screen.hull.decoys} aboard`,
             enabled: screen.refusal === null && this.missionLock('noisemakers') === null,
             active: false,
             action: () => this.commandLayDecoy(),
@@ -5042,6 +5123,9 @@ export class EchoRenderer {
         const mineLive = this.missionLock('mines') === null;
         buttons.push({
           label: 'MINE',
+          bound: 'mine',
+          does: 'laid at the hull',
+          hover: `MINE: lay a mine at the hull, armed in ${ORDNANCE.MINE.ARMING_S} s`,
           enabled: mineLive,
           active: false,
           action: () => this.commandLayMine(),
@@ -5063,6 +5147,8 @@ export class EchoRenderer {
           this.missionLock('depthCharges') === null && this.chargeRefusal(units, aimed) === null;
         buttons.push({
           label: 'CHARGE',
+          bound: 'depthCharge',
+          hover: 'CHARGE: drop a charge that goes off at the depth on the key',
           price:
             chargeAt === null
               ? undefined
@@ -5088,7 +5174,11 @@ export class EchoRenderer {
       const harvester = units.find((u) => u.throttle !== undefined);
       if (harvester !== undefined) {
         buttons.push({
-          label: `${THROTTLE_CODE} ${THROTTLE_LABEL[harvester.throttle!]}`,
+          label: THROTTLE_CODE,
+          bound: 'throttle',
+          state: THROTTLE_LABEL[harvester.throttle!],
+          hover:
+            'THR: the harvest throttle. Each press sets the next dredge rate; faster is louder',
           enabled: true,
           active: harvester.throttle === HarvestThrottle.Overburden,
           action: () => this.commandCycleThrottle(),
@@ -5105,6 +5195,9 @@ export class EchoRenderer {
           label: `LAND ${used}/${berths}`,
           enabled: used > 0,
           active: used > 0,
+          does: 'unload here',
+          reason: used > 0 ? undefined : 'hold is empty',
+          hover: 'LAND: put every hull aboard into the water here',
           action: () => this.commandDisembark(),
           refusal: 'hold is empty: select hulls and right-click the transport to board',
           // No key and no gesture: this button is the only way to unload.
@@ -5128,6 +5221,7 @@ export class EchoRenderer {
         const price = priceOf(stats);
         buttons.push({
           label: STRUCTURE_SHORT[kind],
+          bound: this.buildKeyFor(kind),
           price: priceTag(price),
           enabled: affords(stockpile, price),
           active: false,
@@ -5140,7 +5234,9 @@ export class EchoRenderer {
 
     if (this.selected.size > 0) {
       buttons.push({
-        label: '✕',
+        label: 'deselect',
+        cross: true,
+        hover: 'Clear the selection',
         enabled: true,
         active: false,
         action: () => {
@@ -5170,6 +5266,14 @@ export class EchoRenderer {
     ];
     if (FACTION_STRUCTURE[this.faction] !== undefined) codes.push(this.bindings.buildSignature);
     return codes.map((code) => keyLabel(code).toUpperCase()).join('/');
+  }
+
+  /** The action whose key arms `kind`, or undefined for one with no key (§9). */
+  private buildKeyFor(kind: StructureKind): BindableAction | undefined {
+    if (kind === FACTION_STRUCTURE[this.faction]) return 'buildSignature';
+    return (Object.keys(BUILD_ACTION_KIND) as BindableAction[]).find(
+      (action) => BUILD_ACTION_KIND[action] === kind
+    );
   }
 
   /**
@@ -5278,6 +5382,7 @@ export class EchoRenderer {
       }
       if (title === 'PRODUCTION') this.paintProduction(g, slot, blocks.y, blocks.h);
       if (title === 'FLEET') this.paintFleet(g, slot, blocks.y);
+      if (title === 'COMMANDS') this.paintCommandPage(slot, blocks.y);
     }
     if (blocks.production === undefined) {
       for (const text of this.productionTexts) text.visible = false;
@@ -5372,7 +5477,7 @@ export class EchoRenderer {
    * fleet card" (#2182): the census in the title row, then three rows of
    * controls 44 units tall. The hulls in hand, the lead and then the next or
    * the rest; the control groups 1 to 5; and the hulls that wait on their
-   * commander. Each row is a control, so the groups are the pointer's route
+   * commander. Each part that acts is a control, so the keys are the pointer's route
    * beside the digits §9 keeps fixed, and the idle row is the press that goes
    * to a stalled Harvester.
    *
@@ -5395,30 +5500,12 @@ export class EchoRenderer {
       t: string,
       x: number,
       mid: number,
-      look: {
-        face: 'body' | 'data';
-        size: number;
-        fill: number;
-        weight?: '600';
-        spacing?: number;
-        lit?: boolean;
-      },
+      look: WordLook,
       align: 'left' | 'centre' | 'right' = 'left'
     ): Text => {
       const node = this.fleetText(label++);
       node.visible = true;
-      const style = node.style;
-      const family = look.face === 'body' ? DRESS.fontBody : DRESS.fontData;
-      // Each a re-render, so set only when it changes.
-      if (style.fontFamily !== family) style.fontFamily = family;
-      if (style.fontSize !== look.size) style.fontSize = look.size;
-      const weight = look.weight ?? 'normal';
-      if (style.fontWeight !== weight) style.fontWeight = weight;
-      const spacing = look.spacing ?? 0;
-      if (style.letterSpacing !== spacing) style.letterSpacing = spacing;
-      if (style.fill !== look.fill) style.fill = look.fill;
-      // Asked of every word, since a pooled one that was lit may say another.
-      this.glowText(node, look.lit === true ? look.fill : null, STRIP.glow.alert);
+      this.setLook(node, look);
       node.text = t;
       const at = align === 'left' ? x : align === 'centre' ? x - node.width / 2 : x - node.width;
       node.position.set(Math.round(at), Math.round(mid - node.height / 2));
@@ -5703,9 +5790,8 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: DRESS.fontData, fontSize: KEY_WORDS.label.px, fill: CHROME.text },
+        style: { fontFamily: DRESS.fontData, fontSize: TAB_WORD.px, fill: CHROME.text },
       });
-      text.anchor.set(0.5);
       this.barTexts.push(text);
       this.hud.addChild(text);
     }
@@ -5717,13 +5803,40 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: DRESS.fontData, fontSize: KEY_WORDS.line.px, fill: CHROME.textDim },
+        style: { fontFamily: DRESS.fontData, fontSize: KEY.line.px, fill: CHROME.textDim },
       });
-      text.anchor.set(0.5);
       this.barPriceTexts.push(text);
       this.hud.addChild(text);
     }
     return text;
+  }
+
+  private barCapText(index: number): Text {
+    let text = this.barCapTexts[index];
+    if (text === undefined) {
+      text = new Text({
+        text: '',
+        style: { fontFamily: DRESS.fontData, fontSize: KEY.cap.px, fill: CHROME.textDim },
+      });
+      this.barCapTexts.push(text);
+      this.hud.addChild(text);
+    }
+    return text;
+  }
+
+  /** Sets a pooled word's look. Each is a re-render, so set only on a change. */
+  private setLook(node: Text, look: WordLook): void {
+    const style = node.style;
+    const family = look.face === 'body' ? DRESS.fontBody : DRESS.fontData;
+    if (style.fontFamily !== family) style.fontFamily = family;
+    if (style.fontSize !== look.size) style.fontSize = look.size;
+    const weight = look.weight ?? '400';
+    if (style.fontWeight !== weight) style.fontWeight = weight;
+    const spacing = look.spacing ?? 0;
+    if (style.letterSpacing !== spacing) style.letterSpacing = spacing;
+    if (style.fill !== look.fill) style.fill = look.fill;
+    // Asked of every word, since a pooled one that was lit may say another.
+    this.glowText(node, look.lit === true ? look.fill : null, STRIP.glow.alert);
   }
 
   private drawCommandBar(): void {
@@ -5756,6 +5869,9 @@ export class EchoRenderer {
       // as its refusal, and one lock swapped for another kept the count and
       // the old words until the next snapshot rebuilt the bar (#1721).
       this.missionLocks.map((lock) => `${lock.ability}:${lock.reason}`).join(','),
+      // SILENT's line says what the fleet's own noise does to its hearing.
+      this.peakSig,
+      this.fleetSilent,
       screenWidth,
       barY,
     ].join('|');
@@ -5861,30 +5977,15 @@ export class EchoRenderer {
 
     const model = this.buildBarModel();
     const blocks = this.consoleBlocks();
-    const card = blocks.commands;
 
     // The command card: a grid rather than a row, which is what buys the
     // target floor (§11). The old row gave every button 40 px of height and as much
     // width as its label wanted, so a long roster ran off a narrow screen and
     // the fix was to truncate the labels. A grid spends the console's height
     // instead — four columns of equal cells, three rows deep — so a cell is
-    // 44 px or better on any width the console itself fits on, and a label
-    // never has to lose its price to make room.
-    const COLS = 4;
-    const ROWS = 3;
-    const gap = 4;
-    const pad = 4;
-    // On glass the grid keeps off the rim band, and its rows close up to as
-    // little as 2 px so three of them still clear the floor inside the field.
-    const side = Math.max(pad, this.kit.inset);
-    const gridX = card.x + side;
-    const gridY = blocks.y + this.kit.headH + pad;
-    const gridW = card.w - side * 2;
-    const gridH = blocks.y + blocks.h - side - gridY;
-    const rowGap = Math.max(2, Math.min(gap, (gridH - TARGET_FLOOR * ROWS) / (ROWS - 1)));
-    const cellW = (gridW - gap * (COLS - 1)) / COLS;
-    const cellH = Math.max(BAR_BUTTON_HEIGHT, (gridH - rowGap * (ROWS - 1)) / ROWS);
-
+    // 44 px tall on any width the console itself fits on, and a label never
+    // has to lose its price to make room.
+    const at = this.commandCell(blocks.commands, blocks.y);
     // More than twelve offers is a roster the card cannot hold. Rather than
     // shrink the cells under the floor, entries yield — and *which* is written
     // down (docs/ui-ux.md §9) rather than being whatever the push order happened
@@ -5894,24 +5995,65 @@ export class EchoRenderer {
     // Lowest rank goes first, and within a rank the later entry goes, so the
     // authored order still decides among equals. Survivors keep that order, so
     // a cell moves only when something above it actually left.
-    const shown = yieldToCells(model, COLS * ROWS);
-    const buttons = shown.map((entry, i) => {
-      const col = i % COLS;
-      const row = Math.floor(i / COLS);
-      return {
-        ...entry,
-        x: gridX + col * (cellW + gap),
-        y: gridY + row * (cellH + rowGap),
-        w: cellW,
-        h: cellH,
-      } satisfies BarButton;
-    });
+    const shown = yieldToCells(model, KEY.grid.cols * KEY.grid.rows);
+    const buttons = shown.map((entry, i) => ({ ...entry, ...at(i) }) satisfies BarButton);
     return [...buttons, ...tabButtons];
   }
 
+  /** Where the command card's `i`th cell stands, from the frames' grid (`KEY`). */
+  private commandCell(
+    card: { x: number; w: number },
+    y: number
+  ): (i: number) => { x: number; y: number; w: number; h: number } {
+    const { margin, gap, rowGap, top, h, cols } = KEY.grid;
+    const w = (card.w - margin * 2 - gap * (cols - 1)) / cols;
+    return (i) => ({
+      x: card.x + margin + (i % cols) * (w + gap),
+      y: y + top + Math.floor(i / cols) * (h + rowGap),
+      w,
+      h,
+    });
+  }
+
+  /**
+   * The page the card shows, at its title's right (docs/ui-ux.md §12.5, "The
+   * command card"), and on the squad page what its orders go to: one class
+   * counted, as the selection card counts it, or several as hulls.
+   */
+  private paintCommandPage(slot: { x: number; w: number }, y: number): void {
+    let text = this.commandPage;
+    if (text === null) {
+      text = new Text({ text: '', style: { fontFamily: DRESS.fontBody, fontSize: 12 } });
+      this.commandPage = text;
+      this.hud.addChild(text);
+    }
+    const tab = this.shownTab;
+    let words =
+      tab === 'units'
+        ? structureStatsFor(this.activePage).name.toUpperCase()
+        : TAB_LABEL[tab].toUpperCase();
+    const units = tab === 'squad' ? this.selectedUnits() : [];
+    if (units.length > 0) {
+      const name = statsFor(units[0]!.kind).name.toUpperCase();
+      const one = units.every((unit) => unit.kind === units[0]!.kind);
+      const counted = units.length === 1 ? name : `${units.length} ${one ? name : 'HULLS'}`;
+      words += ` \u00b7 ${counted}`;
+    }
+    this.setLook(text, { face: 'body', size: 12, fill: CHROME.textDim, spacing: 0.72 });
+    text.text = words;
+    text.position.set(
+      Math.floor(slot.x + slot.w - this.kit.titleAt.x - text.width),
+      Math.round(y + this.kit.titleAt.y + CARD.group - text.height / 2)
+    );
+  }
+
   private paintCommandBar(g: Graphics): void {
+    // The cells no order fills are faint wells, so the grid keeps its shape.
+    const blocks = this.consoleBlocks();
+    const at = this.commandCell(blocks.commands, blocks.y);
+    const cells = this.barButtons.filter((button) => button.tab !== true).length;
+    for (let i = cells; i < KEY.grid.cols * KEY.grid.rows; i++) this.kit.slot(g, at(i));
     this.barButtons.forEach((button, i) => {
-      const alpha = button.enabled ? 1 : 0.35;
       // A key is its dress's (docs/ui-ux.md §12.5): what does not change is
       // that one stands where the Console's grid put it, and says the same.
       const state = {
@@ -5921,64 +6063,168 @@ export class EchoRenderer {
         armed: button.armed === true,
       };
       this.kit.key(g, button, state);
-      const text = this.barText(i);
-      text.visible = true;
-      text.text = button.label;
-      const room = button.w - 2 * KEY_WORDS.inset;
-      this.fitWords(text, room, KEY_WORDS.label);
-      text.style.fill = this.kit.keyInk(state);
-      // A greyed key says why on its own line (§7), in the label's ink: a
-      // reason is read, where a price on a greyed key is only the price.
-      const reason = button.enabled ? undefined : button.reason;
-      // A live key's warning stands where its price would, in the asks ink:
-      // the press costs the silence (§7, #2182).
-      const warn = button.enabled ? button.warn : undefined;
-      const line = reason ?? warn ?? button.price;
-      // A priced cell shares its height between the label and the price.
-      const lift = line === undefined ? 0 : 8;
-      text.position.set(button.x + button.w / 2, button.y + button.h / 2 - lift);
-      const price = this.barPriceText(i);
-      price.visible = line !== undefined;
-      if (line !== undefined) {
-        price.text = line;
-        this.fitWords(price, room, KEY_WORDS.line);
-        price.alpha = reason === undefined ? alpha : 1;
-        const fill =
-          reason !== undefined
-            ? this.kit.keyInk(state)
-            : warn !== undefined
-              ? CHROME.asks
-              : CHROME.textDim;
-        if (price.style.fill !== fill) price.style.fill = fill;
-        price.position.set(button.x + button.w / 2, button.y + button.h / 2 + lift);
-        if (line === button.price && button.priceMark === true) {
-          this.drawDoctrineMark(g, price);
-        }
-      }
+      const name = this.barText(i);
+      name.visible = true;
+      name.text = button.label;
+      if (button.tab === true) {
+        const room = button.w - 2 * TAB_WORD.inset;
+        this.setFitted(
+          name,
+          { face: 'data', size: TAB_WORD.px, fill: this.kit.keyInk(state) },
+          room,
+          TAB_WORD.floor
+        );
+        name.position.set(
+          button.x + (button.w - name.width) / 2,
+          button.y + (button.h - name.height) / 2
+        );
+        this.barPriceText(i).visible = false;
+        this.barCapText(i).visible = false;
+      } else this.paintKey(g, button, state, i);
     });
-    for (let i = this.barButtons.length; i < this.barTexts.length; i++) {
-      this.barTexts[i]!.visible = false;
-    }
-    for (let i = this.barButtons.length; i < this.barPriceTexts.length; i++) {
-      this.barPriceTexts[i]!.visible = false;
+    for (const pool of [this.barTexts, this.barPriceTexts, this.barCapTexts]) {
+      for (let i = this.barButtons.length; i < pool.length; i++) pool[i]!.visible = false;
     }
   }
 
   /**
-   * Step a key's word down a pixel at a time until it stands inside `room`,
-   * never under its floor. Fitted once per string, width and face, since a
-   * size change costs a measure and the bar is painted every frame.
+   * One command key as the glass frames draw it (docs/ui-ux.md §12.5, "The
+   * command card"): the order's name at its upper left, its key's cap at the
+   * upper right and one line under the name. A narrow key has no cap and no
+   * line that only says what a press does, which the hint line says at rest.
    */
-  private fitWords(text: Text, room: number, size: { px: number; floor: number }): void {
-    const key = `${text.text}|${room}|${String(text.style.fontFamily)}|${this.faceEpoch}`;
-    if (this.wordFits.get(text) === key) return;
-    this.wordFits.set(text, key);
-    let px: number = size.px;
-    text.style.fontSize = px;
-    while (px > size.floor && text.width > room) {
+  private paintKey(g: Graphics, button: BarButton, state: KeyState, i: number): void {
+    const wide = button.w >= KEY.wide;
+    const x = button.x + (wide ? KEY.name.x : KEY.narrow.x);
+    const right = button.x + button.w - (wide ? KEY.right : KEY.narrow.right);
+    const ink = this.kit.keyInk(state);
+    const lit = button.enabled && button.active;
+    /** Stands `text` at `tx`, its middle `mid` under the key's top. */
+    const stand = (text: Text, tx: number, mid: number): void => {
+      text.visible = true;
+      text.position.set(Math.round(tx), Math.round(button.y + mid - text.height / 2));
+    };
+    const name = this.barText(i);
+    const line = this.barPriceText(i);
+    const cap = this.barCapText(i);
+    line.visible = false;
+    cap.visible = false;
+
+    if (button.cross === true) {
+      const spec = wide ? KEY.cross : KEY.narrowCross;
+      drawStripIcon(
+        g,
+        'cross',
+        button.x + spec.x,
+        button.y + (button.h - spec.size) / 2,
+        spec.size,
+        ink
+      );
+      this.setLook(name, { face: 'body', size: spec.px, fill: ink });
+      stand(name, button.x + spec.wordX, button.h / 2);
+      return;
+    }
+
+    // The first of these that is so. A greyed key says why, in its own ink: a
+    // reason is read. A live key's warning stands before its price, in the asks
+    // ink: the press costs the silence (§7, #2182). What a press does is said
+    // of a live key alone, since of a greyed one it would be untrue.
+    const reason = button.enabled ? undefined : button.reason;
+    const warn = button.enabled ? button.warn : undefined;
+    const says =
+      reason ??
+      warn ??
+      button.price ??
+      button.state ??
+      (button.enabled && wide ? button.does : undefined);
+
+    const { px, floor, spacing } = KEY.name;
+    this.setFitted(
+      name,
+      { face: 'body', size: px, weight: '600', spacing, fill: ink, lit },
+      right - x,
+      floor
+    );
+    stand(name, x, wide || says !== undefined ? KEY.name.mid : button.h / 2);
+
+    const caption = wide ? this.capOf(button.bound) : null;
+    if (caption !== null) {
+      cap.text = caption;
+      this.setLook(cap, {
+        face: 'data',
+        size: KEY.cap.px,
+        weight: '600',
+        fill: button.enabled ? CHROME.textDim : ink,
+      });
+      const w = Math.ceil(cap.width) + KEY.cap.padX * 2;
+      const cx = button.x + button.w - KEY.cap.right - w;
+      // A name that leaves it no room keeps the room: the hint line names the key.
+      if (x + name.width + KEY.cap.gap <= cx) {
+        const cy = button.y + KEY.cap.top;
+        g.roundRect(cx, cy, w, KEY.cap.h, 5).fill({ color: 0x000000, alpha: 0.2 });
+        g.roundRect(cx + 0.5, cy + 0.5, w - 1, KEY.cap.h - 1, 5).stroke({
+          width: 1,
+          color: 0xffffff,
+          alpha: 0.07,
+        });
+        stand(cap, cx + KEY.cap.padX, KEY.cap.top + KEY.cap.h / 2);
+      }
+    }
+
+    if (says === undefined) return;
+    line.text = says;
+    const priced = reason === undefined && warn === undefined && button.price !== undefined;
+    const shot = priced && button.priceInk === 'shot';
+    const look: WordLook = {
+      // Words in the body face, figures in the data face.
+      face: priced && !shot ? 'data' : 'body',
+      size: KEY.line.px,
+      weight: shot ? '600' : '400',
+      fill: !button.enabled
+        ? ink
+        : warn !== undefined || (priced && button.priceInk === 'asks')
+          ? CHROME.asks
+          : lit
+            ? ink
+            : shot
+              ? CHROME.text
+              : CHROME.textDim,
+      lit: lit && warn === undefined,
+    };
+    this.setFitted(line, look, right - x, KEY.line.floor);
+    stand(line, x, KEY.line.mid);
+    if (priced && button.priceMark === true) this.drawDoctrineMark(g, line);
+  }
+
+  /**
+   * The bound key as a cap writes it, or null where there is none to show: an
+   * order with no key, one the player has unbound, or any while the study's
+   * NAV flies on the keyboard and a press would move the camera (§9).
+   */
+  private capOf(action: BindableAction | undefined): string | null {
+    if (action === undefined || this.bindings[action] === '' || this.navigating) return null;
+    const label = this.keyHint(action);
+    return label === 'SPACE' ? 'SPC' : label;
+  }
+
+  /** Sets a word's look, then steps its size down until it stands in `room`. */
+  private setFitted(text: Text, look: WordLook, room: number, floor: number): void {
+    const key = [text.text, room, look.face, look.size, look.weight, look.spacing].join('|');
+    const fit = `${key}|${DRESS.fontBody}|${DRESS.fontData}|${this.faceEpoch}`;
+    const held = this.wordFits.get(text);
+    // Fitted once per word, room and face, since a size change costs a measure
+    // and the bar is painted every frame.
+    if (held !== undefined && held.fit === fit) {
+      this.setLook(text, { ...look, size: held.px });
+      return;
+    }
+    let px = look.size;
+    this.setLook(text, { ...look, size: px });
+    while (px > floor && text.width > room) {
       px -= 1;
       text.style.fontSize = px;
     }
+    this.wordFits.set(text, { fit, px });
   }
 
   // --- Commands shared by keyboard and the command bar ----------------------
@@ -12771,7 +13017,8 @@ export class EchoRenderer {
   /** The lowest control group the selection is the whole of (§9), or null. */
   private groupOfSelection(): number | null {
     let found: number | null = null;
-    for (const [group, members] of this.controlGroups) {
+    for (const group of this.controlGroups.keys()) {
+      const members = this.livingGroup(group);
       if (members.length === 0 || members.length !== this.selected.size) continue;
       if (found !== null && group > found) continue;
       let whole = true;
@@ -13046,6 +13293,15 @@ export class EchoRenderer {
     label.position.set(hintX, consoleTop - HINT_LINE_HEIGHT);
   }
 
+  /**
+   * SILENT's line while it is on: the mix's word, as the selection card's state
+   * line has it, since silence is what buys the hearing (docs/ui-ux.md §3, §12.5).
+   */
+  private silentWord(): string {
+    const gain = selfMixFor(this.peakSig, this.fleetSilent).worldGain;
+    return gain > 1 ? 'ON \u2014 open' : gain < 1 ? 'ON \u2014 masking' : 'ON';
+  }
+
   /** The hint line's words, and whether it carries a refusal or a prompt. */
   private hintEntry(): { text: string; passing: boolean } {
     if (this.refusal !== null && performance.now() - this.refusal.atMs < REFUSAL_MS) {
@@ -13099,7 +13355,13 @@ export class EchoRenderer {
     // the card is the mouse's route (§2) and the hand on it is the one asking.
     if (this.pointerOverWater && !this.menuOpen) {
       const hovered = this.barButtonAt(this.pointerClient.x, this.pointerClient.y);
-      if (hovered?.hover !== undefined) return hovered.hover;
+      if (hovered?.hover !== undefined) {
+        // The key it is bound to, last, so a narrow window drops it first.
+        const key = this.capOf(hovered.bound);
+        return key === null
+          ? hovered.hover
+          : `${hovered.hover}  \u00b7  ${this.keyHint(hovered.bound!)} key`;
+      }
     }
     const prompt = this.placementPrompt();
     if (prompt !== null) return prompt;

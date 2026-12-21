@@ -99,6 +99,8 @@ export interface DressKit {
   keyFace(state: KeyState): number;
   /** A fleet chip: a hull in hand or a control group. */
   chip(g: Graphics, box: Box, on: boolean, hurt: number | null): void;
+  /** A command cell no order fills: a faint well, so the grid keeps its shape. */
+  slot(g: Graphics, box: Box): void;
   /** An empty track: a production line, a hull bar. The caller fills it. */
   track(g: Graphics, box: Box): void;
   /** The SIG meter's housing, drawn under the bar. `stops` are 0 to 1. */
@@ -227,6 +229,9 @@ function plateKit(): DressKit {
         alpha: on ? 0.55 : 0.16,
       });
     },
+    slot(g, b) {
+      g.roundRect(b.x, b.y, b.w, b.h, 6).fill({ color: 0x000000, alpha: 0.12 });
+    },
     track(g, b) {
       g.rect(b.x, b.y, b.w, b.h).fill({ color: 0x000000, alpha: 0.5 });
       g.rect(b.x, b.y, b.w, b.h).stroke({ width: 1, color: ink.frame, alpha: 0.35 });
@@ -343,6 +348,14 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
         width: 1,
         color: hurt ?? ink.frame,
         alpha: hurt !== null ? 0.5 : on ? 0.16 : 0.09,
+      });
+    },
+    slot(g, b) {
+      g.roundRect(b.x, b.y, b.w, b.h, corner).fill({ color: 0x000000, alpha: 0.12 });
+      g.roundRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, corner).stroke({
+        width: 1,
+        color: ink.frame,
+        alpha: 0.06,
       });
     },
     track(g, b) {

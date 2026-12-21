@@ -20,8 +20,8 @@ export const BLOCK_GAP = 8;
  * What each block needs to say, in px.
  *
  * Four of the five are fixed because their content is: a scope is square, a
- * command card is four columns of a known width, a selection card holds six
- * stats. Production takes whatever is left, because a queue is the one block
+ * command card is four columns of keys at one of two widths, a selection card
+ * holds six stats. Production takes whatever is left, because a queue is the one block
  * that reads better wider. Which blocks go when the width runs out, and in
  * what order, is decided in `consoleBlocks`.
  */
@@ -37,7 +37,13 @@ export const BLOCK_W = {
    * window, which 260 would cost it (docs/ui-ux.md §12.5).
    */
   fleet: 258,
+  /**
+   * The command card, at one of two widths (docs/ui-ux.md §12.5, "The command
+   * card"): the frames' 484 where every block stands beside it, else 380,
+   * which is what a 1,440 px window has left once the fleet block stands.
+   */
   commands: 380,
+  commandsWide: 484,
   productionMin: 240,
 } as const;
 
@@ -108,7 +114,11 @@ export function consoleBlocks(width: number, height: number, section = false): C
   const fleet = wantsFleet ? { x, w: BLOCK_W.fleet } : undefined;
   if (fleet !== undefined) x += fleet.w + BLOCK_GAP;
 
-  const commands = { x, w: BLOCK_W.commands };
+  // Only once every block stands, so that widening the window never takes one
+  // away nor narrows a key: two widths, and a key drawn for each.
+  const allCost = selectionCost + productionCost + fleetCost;
+  const wide = room >= allCost + BLOCK_W.commandsWide - BLOCK_W.commands;
+  const commands = { x, w: wide ? BLOCK_W.commandsWide : BLOCK_W.commands };
   x += commands.w + BLOCK_GAP;
 
   // At least `productionMin` wide by `wantsProduction`, and wider whenever

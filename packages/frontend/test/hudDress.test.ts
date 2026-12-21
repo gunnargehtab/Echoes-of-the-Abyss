@@ -462,6 +462,7 @@ describe("the kit's drawing (docs/ui-ux.md §12.5, rules 1, 3 and 4)", () => {
       );
       const chip: Box = { x: 503, y: 928, w: 38, h: 44 };
       within(drawn((g) => kit.chip(g, chip, true, null)).box, chip, 'a fleet chip');
+      within(drawn((g) => kit.slot(g, cell)).box, cell, 'an empty cell');
     });
 
     it(`${name} keeps the SIG housing on the strip and marks both stops`, () => {

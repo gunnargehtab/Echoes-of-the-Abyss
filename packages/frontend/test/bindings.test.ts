@@ -5,7 +5,7 @@
  * document already settled. §9 records two binding conflicts it resolved on
  * purpose — order queueing versus the ping preview, control groups versus unit
  * production — and both were resolved *in favour of a mouse interaction or a
- * control with no alternative route*. A rebinder that hands those keys out
+ * control nothing else gives whole*. A rebinder that hands those keys out
  * again does not fail loudly: it makes a click quietly stop meaning what it
  * meant, with no key to press and notice.
  *
