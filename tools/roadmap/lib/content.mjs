@@ -327,6 +327,7 @@ export const groups = {
   'What the chart survey found': 'A cleaner chart',
   Audio: 'Sound',
   'Store art': 'Art for the store page',
+  'Rules enforced outside prose': 'Rules the project enforces by machine',
   'Skills for the agent loop': 'Guidance for the automatic loop',
 };
 
@@ -741,6 +742,11 @@ export const items = {
   2175: 'Checking the eight finished steps of the richer look on a real graphics card, then deciding whether the whole richer look becomes the default',
   2177: 'A ship’s searchlight beams starting in open water beside the hull instead of at a lamp on it',
   2185: 'A ship’s own searchlight beams lighting its bow and casting its shadow, as another ship’s beams would',
+  2189: 'The Commune’s growth rings being thin open bands, so a grazing camera could see through their backs',
+  2193: 'Three small leftovers from the ring fix, found by the hull review: false contacts, rings that draw nothing, and rings still open',
+  2195: 'The Vent Tap’s clamp ring hanging near its chimney without touching it, on all four navies',
+  2197: 'Deciding what the Harvesters’ searchlight beams should show, after the owner accepted every other ship’s beams',
+  2198: 'The project’s merge and data-loss rules enforced by settings and GitHub instead of by a helper reading them',
   2186: 'Each ship throwing a single searchlight from its front, with the owner still to say which ships get a mast beam instead',
   2178: 'Giving each navy its own look for the in-match control panel, in the material of its concept art',
   2181: 'The cost line on a greyed-out order button being too faint to read',
