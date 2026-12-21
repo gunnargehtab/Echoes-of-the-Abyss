@@ -643,13 +643,17 @@ criterion a window or mask answers held. The owner put the last call on them on 
 | The lean, and rounds 10 and 11 | Keep the lean, and open the ring's back in round 10, since at H the plain lit back is still most of what the arch shows; the alternatives were a cause the owner names, sending the lean back, or accepting the look as it stands with no further round | **Accept the look as it stands; no further round** |
 
 The leaning arch is the accepted look of the opening, behind the study's flag. §9's set was
-taken on it on 21 December, on a software rasteriser
+read on it on 21 December, on a software rasteriser
 ([issue-1683](screenshots/issue-1683/README.md#9s-set-on-the-accepted-arch-21-december),
-"§9's set on the accepted arch"), and every criterion below that a window or a mask answers
-held again. Left are §9's clips in real time on the named GPU, the owner's eye on "S", and two
-readings put to the owner unfixed: the rim of lamp 1's housing and a rib's lit end beside it,
-which read over that lamp's glass at C, and 140 edge pixels of the escorts that change by up to 2 levels of 255 with the
-study on ([issue-1683](screenshots/issue-1683/README.md#not-taken-here), "Not taken here").
+"§9's set on the accepted arch"). Every criterion below that `criteria.mjs` reads held again.
+Two readings came back short of §8's and §9's words and are put to the owner unfixed. The rim
+of lamp 1's housing and a rib's lit end beside it read over that lamp's glass at C. And with
+the study on, edge pixels of the escorts change, which "H, order" and §9 say they must not:
+140 at C and 32 at H by up to 2 levels of 255, and 240 at L by up to 27, one of those in a
+hull's interior. Left besides are §9's clips in real time and with the camera moving, on
+the named GPU; the owner's eye on "S"; and the ember at the West Approach's chimney nearest
+the arch, since #1637's chimney is the one read
+([issue-1683](screenshots/issue-1683/README.md#not-taken-here), "Not taken here").
 
 ### Permitted changes and their bounds
 

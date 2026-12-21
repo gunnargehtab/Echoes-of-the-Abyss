@@ -16,7 +16,7 @@
     "codec": "vp8",
     "fps": 25,
     "bitrate": "1M",
-    "startedMs": 1797856273955
+    "startedMs": 1797858210820
   },
   "screen": null,
   "pose": [
@@ -29,15 +29,20 @@
       "focusDepthM": 1450
     }
   ],
+  "order": {
+    "dxPx": -420,
+    "dyPx": -40,
+    "runM": 70
+  },
   "held": {
     "from": {
-      "tick": 1476,
-      "videoS": 29.7,
+      "tick": 1356,
+      "videoS": 27.7,
       "screenS": null
     },
     "to": {
-      "tick": 1716,
-      "videoS": 33.7,
+      "tick": 1608,
+      "videoS": 31.7,
       "screenS": null
     }
   },
@@ -48,31 +53,31 @@
       "x": 816,
       "y": 623
     },
-    "tick": 1920,
-    "videoS": 37.1,
+    "tick": 1800,
+    "videoS": 35.1,
     "screenS": null
   },
   "moved": {
     "from": {
-      "tick": 1956,
-      "videoS": 38.5,
+      "tick": 1848,
+      "videoS": 36.3,
       "screenS": null
     },
     "to": {
-      "tick": 2244,
-      "videoS": 43.2,
+      "tick": 2004,
+      "videoS": 39.6,
       "screenS": null
     }
   },
   "stopped": {
     "from": {
-      "tick": 2244,
-      "videoS": 43.2,
+      "tick": 2004,
+      "videoS": 39.6,
       "screenS": null
     },
     "to": {
-      "tick": 2568,
-      "videoS": 48.1,
+      "tick": 2436,
+      "videoS": 45.6,
       "screenS": null
     }
   },
@@ -85,11 +90,11 @@
     },
     "underWay": {
       "id": 20,
-      "xM": 2640.8642578125,
-      "zM": 2290.159423828125,
+      "xM": 2642.83544921875,
+      "zM": 2289.820556640625,
       "depthM": 1470,
-      "tick": 2040,
-      "ms": 39162.60000000056
+      "tick": 1920,
+      "ms": 36978.799999999814
     },
     "settled": {
       "id": 20,
@@ -100,18 +105,18 @@
     "orderM": 109,
     "atStop": {
       "id": 20,
-      "xM": 2592.6328125,
-      "zM": 2296.7353515625,
+      "xM": 2592.625732421875,
+      "zM": 2296.7412109375,
       "depthM": 1470,
-      "tick": 2172
+      "tick": 1956
     },
     "movedAtStopM": 108.7,
-    "wakePeakWhileMoving": 8,
+    "wakePeakWhileMoving": 6,
     "settledM": 108.7,
     "driftAfterStopM": 0,
     "depthChangeM": 20
   },
-  "frame": "03-clip-C-move-reduced-end.png",
+  "frame": "/home/user/Echoes-of-the-Abyss/.dev-loop/e/03-clip-C-move-reduced-end.png",
   "probe": {
     "active": true,
     "look": "sorrowgate",
@@ -223,23 +228,23 @@
     "environmentIntensity": 0.35,
     "environmentBytes": 524288,
     "station": null,
-    "stationMs": 50623.3,
-    "stationFrames": 88,
-    "avgFrames": 88,
-    "fps": 1.7,
-    "avgFrameMs": 567.11,
-    "worstFrameMs": 2602.6,
-    "avgConnMs": 11.39,
-    "worstConnMs": 297.9,
+    "stationMs": 47689.8,
+    "stationFrames": 87,
+    "avgFrames": 87,
+    "fps": 1.8,
+    "avgFrameMs": 540.47,
+    "worstFrameMs": 2488.1,
+    "avgConnMs": 10.27,
+    "worstConnMs": 274.2,
     "worstConn": {
-      "ms": 297.9,
+      "ms": 274.2,
       "parts": {
         "setup": 0,
-        "decor": 0,
-        "scene": 0.2,
+        "decor": 0.1,
+        "scene": 0.3,
         "prep": 0,
-        "world": 297.4,
-        "halo": 0.1,
+        "world": 273.6,
+        "halo": 0,
         "split": 0.2
       },
       "added": {
@@ -248,9 +253,9 @@
         "geometries": 18
       }
     },
-    "avgOverlayMs": 2.32,
-    "worstOverlayMs": 19.7,
-    "overlayFrames": 80,
+    "avgOverlayMs": 2.18,
+    "worstOverlayMs": 17.9,
+    "overlayFrames": 78,
     "gpuTimer": "software",
     "avgGpuMs": null,
     "worstGpuMs": null,
@@ -265,7 +270,7 @@
     "structureTracks": 0,
     "trackAt": {
       "x": 3400,
-      "z": 2920,
+      "z": 2480,
       "depthM": 1450
     },
     "ordnance": 0,

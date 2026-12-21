@@ -1,0 +1,13 @@
+shot: /home/user/Echoes-of-the-Abyss/.dev-loop/e/01-title.png
+shot: /home/user/Echoes-of-the-Abyss/.dev-loop/e/02-briefing.png
+models at tick 864 (6), ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+shot: /home/user/Echoes-of-the-Abyss/.dev-loop/e/q-L-pools-on-conn.png
+shot: /home/user/Echoes-of-the-Abyss/.dev-loop/e/q-L-pools-on-mask.png
+on: tick 1968
+shot: /home/user/Echoes-of-the-Abyss/.dev-loop/e/q-L-pools-pools-off-conn.png
+shot: /home/user/Echoes-of-the-Abyss/.dev-loop/e/q-L-pools-pools-off-mask.png
+pools-off: tick 2112
+shot: /home/user/Echoes-of-the-Abyss/.dev-loop/e/q-L-pools-glass-dark-conn.png
+shot: /home/user/Echoes-of-the-Abyss/.dev-loop/e/q-L-pools-glass-dark-mask.png
+glass-dark: tick 2268
+console errors: none

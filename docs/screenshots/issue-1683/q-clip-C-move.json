@@ -16,7 +16,7 @@
     "codec": "vp8",
     "fps": 25,
     "bitrate": "1M",
-    "startedMs": 1797856219764
+    "startedMs": 1797858158094
   },
   "screen": null,
   "pose": [
@@ -29,15 +29,20 @@
       "focusDepthM": 1450
     }
   ],
+  "order": {
+    "dxPx": -420,
+    "dyPx": -40,
+    "runM": 70
+  },
   "held": {
     "from": {
       "tick": 1440,
-      "videoS": 29.9,
+      "videoS": 29.7,
       "screenS": null
     },
     "to": {
-      "tick": 1692,
-      "videoS": 34,
+      "tick": 1716,
+      "videoS": 34.4,
       "screenS": null
     }
   },
@@ -45,34 +50,34 @@
     "unit": {
       "id": 3,
       "name": "Light Scout",
-      "x": 816,
-      "y": 625
+      "x": 815.5,
+      "y": 626
     },
-    "tick": 1896,
-    "videoS": 37.6,
+    "tick": 1908,
+    "videoS": 37.8,
     "screenS": null
   },
   "moved": {
     "from": {
-      "tick": 1944,
-      "videoS": 39.1,
+      "tick": 1956,
+      "videoS": 39,
       "screenS": null
     },
     "to": {
-      "tick": 2256,
-      "videoS": 44.1,
+      "tick": 2148,
+      "videoS": 42.4,
       "screenS": null
     }
   },
   "stopped": {
     "from": {
-      "tick": 2256,
-      "videoS": 44.1,
+      "tick": 2148,
+      "videoS": 42.4,
       "screenS": null
     },
     "to": {
-      "tick": 2580,
-      "videoS": 48.9,
+      "tick": 2520,
+      "videoS": 47.7,
       "screenS": null
     }
   },
@@ -85,33 +90,33 @@
     },
     "underWay": {
       "id": 3,
-      "xM": 2631.00830078125,
-      "zM": 2291.854248046875,
+      "xM": 2633.095703125,
+      "zM": 2292.150390625,
       "depthM": 1470,
       "tick": 2028,
-      "ms": 39827.59999999963
+      "ms": 39717
     },
     "settled": {
       "id": 3,
-      "xM": 2592.669921875,
-      "zM": 2296.804931640625,
+      "xM": 2594.242919921875,
+      "zM": 2297.699951171875,
       "depthM": 1470
     },
     "orderM": 109,
     "atStop": {
       "id": 3,
-      "xM": 2592.669921875,
-      "zM": 2296.804931640625,
+      "xM": 2594.242919921875,
+      "zM": 2297.699951171875,
       "depthM": 1470,
-      "tick": 2160
+      "tick": 2076
     },
-    "movedAtStopM": 108.6,
-    "wakePeakWhileMoving": 12,
-    "settledM": 108.6,
+    "movedAtStopM": 107.2,
+    "wakePeakWhileMoving": 11,
+    "settledM": 107.2,
     "driftAfterStopM": 0,
     "depthChangeM": 20
   },
-  "frame": "03-clip-C-move-end.png",
+  "frame": "/home/user/Echoes-of-the-Abyss/.dev-loop/e/03-clip-C-move-end.png",
   "probe": {
     "active": true,
     "look": "sorrowgate",
@@ -223,22 +228,22 @@
     "environmentIntensity": 0.35,
     "environmentBytes": 524288,
     "station": null,
-    "stationMs": 50695.5,
+    "stationMs": 49233.9,
     "stationFrames": 88,
     "avgFrames": 88,
-    "fps": 1.7,
-    "avgFrameMs": 567.99,
-    "worstFrameMs": 2442.6,
-    "avgConnMs": 10.87,
-    "worstConnMs": 297.8,
+    "fps": 1.8,
+    "avgFrameMs": 551.89,
+    "worstFrameMs": 2492.3,
+    "avgConnMs": 10.71,
+    "worstConnMs": 271.2,
     "worstConn": {
-      "ms": 297.8,
+      "ms": 271.2,
       "parts": {
-        "setup": 0.2,
-        "decor": 0.2,
+        "setup": 0,
+        "decor": 0.1,
         "scene": 0.2,
         "prep": 0,
-        "world": 297,
+        "world": 270.7,
         "halo": 0.1,
         "split": 0.1
       },
@@ -248,9 +253,9 @@
         "geometries": 18
       }
     },
-    "avgOverlayMs": 2.34,
-    "worstOverlayMs": 23.2,
-    "overlayFrames": 79,
+    "avgOverlayMs": 2.3,
+    "worstOverlayMs": 24.4,
+    "overlayFrames": 80,
     "gpuTimer": "software",
     "avgGpuMs": null,
     "worstGpuMs": null,
@@ -304,27 +309,27 @@
     "collapsing": false,
     "landmarkLampsPx": [
       {
-        "x": 1115.2166165258875,
-        "y": 591.1081526833509
+        "x": 1116.2292860253258,
+        "y": 591.0416471890093
       },
       {
-        "x": 1408.8514674726853,
-        "y": 582.5873396775519
+        "x": 1409.958553889783,
+        "y": 582.5146334989921
       },
       {
-        "x": -4.192387795364638,
-        "y": 435.85529973752824
+        "x": -3.5066847871332385,
+        "y": 435.81026725895646
       },
       {
-        "x": 92.56649281977936,
-        "y": 422.70812371338917
+        "x": 93.28512421906161,
+        "y": 422.6609287139495
       }
     ],
     "modelBacked": 6,
     "modelMeshes": 23,
     "ownCentre": {
-      "x": 2533.9852120535716,
-      "z": 2555.7628348214284
+      "x": 2534.2811453683034,
+      "z": 2555.8139997209823
     }
   }
 }

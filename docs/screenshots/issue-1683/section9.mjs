@@ -18,6 +18,8 @@
  * MODE=pools, the study on, with REDUCED_MOTION=1: the same three settings on
  * one held view with every `Points` cloud off, the conn canvas and the mask
  * written as PNGs, so pools-read.mjs reads what a pool adds pixel by pixel.
+ * `STATION=L` takes it, and the escort pair, at L; `STATION=H` takes the
+ * escort pair at the opening camera.
  *
  * MODE=escort, either half, with REDUCED_MOTION=1: C at T+00:30 with every
  * `Points` cloud off (`__perspectiveParticles`), so the snow and the sift lie
@@ -55,8 +57,21 @@ const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
  */
 const EMBER_PITCH = Number(process.env.EMBER_PITCH ?? 15);
 const EMBER_WINDOW = Number(process.env.EMBER_WINDOW ?? (EMBER_PITCH === 15 ? 120 : 60));
-/** §9's C since 3 December 2026. */
-const C = [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }];
+/** §9's C since 3 December 2026, and its L. */
+const POSES = {
+  C: [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }],
+  L: [2550, 2750, 650, { pitchDeg: 12, yawDeg: 0, focusDepthM: 1450 }],
+};
+const C = POSES.C;
+/** Where the pools and escort takes stand: C, L, or H, the opening camera left as it opened. */
+const STATION = process.env.STATION ?? 'C';
+if (!['C', 'L', 'H'].includes(STATION)) throw new Error(`STATION must be C, L or H, not ${STATION}`);
+/** Pose the station, and say what was asked. */
+const poseStation = async (page) => {
+  if (STATION === 'H') return 'opening, unmodified';
+  await page.evaluate((args) => window.__perspectiveCamera(...args), POSES[STATION]);
+  return POSES[STATION];
+};
 const MASK_CODES = {
   stone_dark: 1,
   structure_rib: 2,
@@ -307,8 +322,8 @@ export default async ({ page }) => {
     await page.evaluate(() => window.__archStudy({ pools: true, lamps: true }));
   } else if (MODE === 'pools') {
     if (stood.modelsTick >= tick) late();
-    await page.evaluate((args) => window.__perspectiveCamera(...args), C);
-    record.requested = C;
+    record.station = STATION;
+    record.requested = await poseStation(page);
     record.particles = await page.evaluate(() => window.__perspectiveParticles(false));
     record.settings9 = [];
     await page.evaluate((t) => window.__s9.frameAt(t), tick);
@@ -335,8 +350,8 @@ export default async ({ page }) => {
     await page.evaluate(() => window.__archStudy({ pools: true, lamps: true }));
   } else if (MODE === 'escort') {
     if (stood.modelsTick >= tick) late();
-    await page.evaluate((args) => window.__perspectiveCamera(...args), C);
-    record.requested = C;
+    record.station = STATION;
+    record.requested = await poseStation(page);
     record.particles = await page.evaluate(() => window.__perspectiveParticles(false));
     const f = await page.evaluate(
       (t) => window.__s9.frameAt(t, { mask: true, image: true }),

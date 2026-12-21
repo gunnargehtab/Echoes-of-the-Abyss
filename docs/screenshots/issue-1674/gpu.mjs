@@ -92,14 +92,19 @@ const QUEUE_STEPS_C = Number(process.env.QUEUE_STEPS_C ?? 40000);
  */
 const RUN_M = Number(process.env.RUN_M ?? 70);
 /**
+ * The depth C-move's camera focuses at: the escorts' own, 1,450 m, so its
+ * order lands on the court floor and not on C's focus plane 150 m over them.
+ * The software run's escort followed the floor to 1,470 m, inside the 50 m
+ * the no-dive assert allows.
+ */
+const MOVE_FOCUS_DEPTH_M = Number(process.env.MOVE_FOCUS_DEPTH_M ?? 1450);
+/**
  * C-move's order, in pixels from the escort's centre. It was 800 px east and
  * 20 down at C's pose before 3 December 2026; at the pose since, that point is
  * under the "In the water" panel, the click never reaches the court, and the
  * escort does not move (#1683's software run). The default is open court floor
  * west of the escort at 1920 × 1080.
  */
-/** The depth C-move's camera focuses at: the escorts' own, so its order lands level. */
-const MOVE_FOCUS_DEPTH_M = Number(process.env.MOVE_FOCUS_DEPTH_M ?? 1450);
 const ORDER_DX = Number(process.env.ORDER_DX ?? -420);
 const ORDER_DY = Number(process.env.ORDER_DY ?? -40);
 const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
@@ -271,6 +276,7 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       const moveAt = [x, z, distance, { ...aim, focusDepthM: MOVE_FOCUS_DEPTH_M }];
       await page.evaluate((args) => window.__perspectiveCamera(...args), moveAt);
       record.pose = moveAt;
+      record.order = { dxPx: ORDER_DX, dyPx: ORDER_DY, runM: RUN_M };
       await page.waitForTimeout(2500);
       const heldAt = Date.now();
       record.held = await hold(4000);
