@@ -949,6 +949,9 @@ and no row below is open.
 | The listener’s ground lookup raycasting the whole terrain each snapshot | [#2156](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2156) |
 | Four GPU drives reading a camera jump's load drain as a stall | [#2168](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2168) |
 | Fourteen closed hull parts facing inward, with no gate on a solid's winding | [#2187](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2187) |
+| Pelagia growth rings drawn as open bands with no thickness | [#2189](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2189) |
+| Three findings left open by the closed ridge rings | [#2193](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2193) |
+| The Vent Tap clamp ring touching nothing on all four navies | [#2195](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2195) |
 
 **How the project runs**
 
@@ -998,6 +1001,7 @@ and no row below is open.
 | Searchlight beams starting in open water, at no lamp on the hull | [#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177) |
 | A hull shadowing, and lit by, its own searchlight beams | [#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185) |
 | One searchlight a hull, thrown from the front | [#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186) |
+| Harvester searchlight beams: what they should show | [#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197) |
 
 **Store art**
 
@@ -1146,6 +1150,12 @@ Shape work with no test it serves. It waits for a branch that wants the hull.
 | Marking skills only a person or a Routine starts as user-invoked | [#1921](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1921) |
 | Measuring the Routine's effort setting, medium against high | [#2103](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2103) |
 | Testing whether the word budget sets the length of Routine pull request bodies | [#2104](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2104) |
+
+**Rules enforced outside prose**
+
+| Work | Issue |
+| --- | --- |
+| Merge gate and destructive-git limits set in settings and GitHub, not only in skills | [#2198](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2198) |
 
 **Built when a branch wants it**
 
