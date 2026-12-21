@@ -4433,18 +4433,10 @@ export class EchoRenderer {
       return;
     }
 
-    const members = this.controlGroups.get(group);
-    if (members === undefined) return;
+    if (!this.controlGroups.has(group)) return;
     // Dead units are pruned on recall rather than on death: the snapshot is
-    // the only place the client learns a hull is gone. A hull in a hold is not
-    // gone, as the selection's own prune says: the group keeps it, and has it
-    // in hand again when it lands (#1337).
-    const alive = members.filter(
-      (id) =>
-        this.units.some((u) => u.id === id) ||
-        this.cargo.some((u) => u.id === id) ||
-        this.structures.some((st) => st.id === id)
-    );
+    // the only place the client learns a hull is gone.
+    const alive = this.livingGroup(group);
     if (alive.length === 0) {
       this.controlGroups.delete(group);
       return;
@@ -4466,6 +4458,21 @@ export class EchoRenderer {
       else this.centreOnSelection(this.controlsStudy);
     }
     this.lastGroupRecall = { group, at: now };
+  }
+
+  /**
+   * The members of a control group still in the player's hands, which is what
+   * its digit recalls and its key on the fleet card counts. A hull in a hold is
+   * not gone, as the selection's own prune says: the group keeps it, and has it
+   * in hand again when it lands (#1337).
+   */
+  private livingGroup(group: number): number[] {
+    return (this.controlGroups.get(group) ?? []).filter(
+      (id) =>
+        this.units.some((u) => u.id === id) ||
+        this.cargo.some((u) => u.id === id) ||
+        this.structures.some((st) => st.id === id)
+    );
   }
 
   /** Centre on the selection: by a glide when `glide` (the study's jump, rule 4), else a cut. */
@@ -5516,7 +5523,9 @@ export class EchoRenderer {
     const groupSizes: number[] = [];
     for (let i = 0; i < FLEET.key.count; i++) {
       const key = i + 1;
-      const members = this.controlGroups.get(key)?.length ?? 0;
+      // The living: a key live over a sunk group would answer a press with
+      // nothing (§7), and the group forgets its dead only when it is recalled.
+      const members = this.livingGroup(key).length;
       groupSizes.push(members);
       const kx = left + i * (kw + FLEET.key.gap);
       this.kit.chip(g, { x: kx, y: rowGroups, w: kw, h: H }, members > 0, null);
@@ -5610,7 +5619,7 @@ export class EchoRenderer {
       // The hint line says how to fill an empty key at rest and on a press.
       const says =
         members > 0
-          ? `Group ${key}: press to select its ${members}, press again to go to them`
+          ? `Group ${key}: press to select ${members === 1 ? 'the one in it' : `its ${members}`}, twice to go to ${members === 1 ? 'it' : 'them'}`
           : `Group ${key} is empty: Ctrl and ${key} put the selection in it`;
       buttons.push({
         x: left + i * (kw + FLEET.key.gap),
@@ -5642,12 +5651,15 @@ export class EchoRenderer {
   /**
    * The idle row's press: the next Harvester that waits on its commander, in
    * hand alone and centred on, round them all in turn (docs/ui-ux.md §12.5).
+   * By id, so the round goes on from the last one taken whether or not that
+   * one has gone back to work since.
    */
   private takeNextIdle(): void {
-    const waiting = this.units.filter((unit) => unit.idle !== undefined);
-    if (waiting.length === 0) return;
-    const at = waiting.findIndex((unit) => unit.id === this.lastIdleTaken);
-    const next = waiting[(at + 1) % waiting.length]!;
+    const waiting = this.units
+      .filter((unit) => unit.idle !== undefined)
+      .sort((a, b) => a.id - b.id);
+    const next = waiting.find((unit) => unit.id > this.lastIdleTaken) ?? waiting[0];
+    if (next === undefined) return;
     this.lastIdleTaken = next.id;
     this.selected.clear();
     this.selected.add(next.id);

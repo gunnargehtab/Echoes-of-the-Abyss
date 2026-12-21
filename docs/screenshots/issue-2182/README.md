@@ -49,7 +49,9 @@ Where these frames stand apart from the target, and why:
   shows.
   `rendererSmoke.test.ts`, "the selection card on the glass", holds each of those.
 - **The fleet card** is 258 units wide where the frames draw 260, prints the production
-  rows' `CRV` where they print `CORV`, and names no `I` key (§12.5 says why for each).
+  rows' `CRV` where they print `CORV`, and names no `I` key. Its bar under half is threat red (`#FF3B30`), where the frames use the red of
+  a high SIG (`#E0452F`). `+N`, `NO HULL SELECTED` and `IDLE — NONE` are states the frames do
+  not draw. §12.5 says why for each.
   `rendererSmoke.test.ts`, "the fleet card on the glass", holds its presses and its cases.
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the

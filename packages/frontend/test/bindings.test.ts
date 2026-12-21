@@ -136,10 +136,10 @@ describe('the shipped layouts', () => {
 });
 
 describe('the two conflicts §9 already settled', () => {
-  it('refuses the digits, which control groups have no alternative to', () => {
+  it('refuses the digits, the only route to assign a control group', () => {
     // "Control groups and unit production were both assigned to the digits;
     // control groups keep them, because production also has the command bar's
-    // UNITS tab and control groups have no alternative route at all."
+    // yard pages, and nothing but a digit assigns a group or recalls 6 to 9."
     for (let digit = 1; digit <= 9; digit++) {
       assert.equal(isBindable(`Digit${digit}`), false, `Digit${digit} was bindable`);
     }

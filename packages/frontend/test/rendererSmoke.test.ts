@@ -11029,7 +11029,12 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     fleetButtons: Button[];
     hintEntry(): { text: string };
     pressBarButton(x: number, y: number): boolean;
-    consoleBlocks(): { y: number; h: number; fleet?: { x: number; w: number } };
+    consoleBlocks(): {
+      y: number;
+      h: number;
+      selection?: { x: number; w: number };
+      fleet?: { x: number; w: number };
+    };
     kit: { titleAt: { x: number; y: number } };
   };
   const chartOf = (world: Booted) => world.chart as unknown as Chart;
@@ -11085,6 +11090,23 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         const controls = chartOf(world).fleetButtons;
         // Two hull chips, five keys and the idle row.
         assert.equal(controls.length, 8);
+        // No rule stands under this title, where SELECTION's does (§12.5).
+        const { hudGraphics, kit } = world.chart as unknown as {
+          hudGraphics: Graphics;
+          kit: { headH: number };
+        };
+        const rules = hudGraphics.context.instructions.flatMap((instruction) =>
+          instruction.action !== 'fill'
+            ? []
+            : ((instruction.data as { path?: GraphicsPath }).path?.instructions ?? [])
+                .filter((step) => step.action === 'rect')
+                .map((step) => step.data as number[])
+                .filter(([, y, , high]) => y === blocks.y + kit.headH && high === 1)
+        );
+        const under = (block: { x: number; w: number }) =>
+          rules.filter(([x]) => x! >= block.x && x! < block.x + block.w).length;
+        assert.ok(under(blocks.selection!) > 0, 'the premise: SELECTION has its rule');
+        assert.equal(under(slot), 0, 'FLEET has none');
         for (const control of controls) {
           assert.ok(Math.min(control.w, control.h) >= 44, `${control.label} keeps §11's 44`);
           assert.ok(control.hover, `${control.label} says what a press does`);
@@ -11101,6 +11123,23 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       } finally {
         world.teardown();
       }
+    }
+  });
+
+  it('takes its controls with it when the window drops the block', async () => {
+    const world = await fleet([11]);
+    try {
+      chartOf(world).controlGroups.set(1, [12]);
+      world.frame(1);
+      const key = button(world, '1');
+      world.app.resize(1438, 1080);
+      world.frame(1);
+      assert.equal(chartOf(world).consoleBlocks().fleet, undefined);
+      assert.deepEqual(chartOf(world).fleetButtons, []);
+      chartOf(world).pressBarButton(key.x + key.w / 2, key.y + key.h / 2);
+      assert.deepEqual(ids(world), [11], 'bare glass recalls nothing');
+    } finally {
+      world.teardown();
     }
   });
 
@@ -11234,8 +11273,19 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       world.teardown();
     }
     // A chip that is no control is drawn as an empty key is, not as a live one.
-    const three = await fleet([11, 12, 14]);
+    // The rest's bar is their hull together, so one hurt among them shows.
+    const hurt = (unit: OwnUnit): OwnUnit =>
+      unit.id === 14 ? { ...unit, hp: unit.maxHp * 0.25 } : unit;
+    const three = await fleet([11, 12, 14], hurt);
     try {
+      const rest = cannedSnapshot()
+        .units.map(hurt)
+        .filter((unit) => unit.id === 12 || unit.id === 14);
+      const sum = (of: (unit: OwnUnit) => number) => rest.reduce((all, unit) => all + of(unit), 0);
+      const share = sum((unit) => unit.hp) / sum((unit) => unit.maxHp);
+      const bars = fills(three).filter((box) => box.h === 6);
+      assert.equal(bars.length, 4, 'two wells and two shares');
+      assert.ok(Math.abs(bars[3]!.w / bars[2]!.w - share) < 1e-6, 'the rest summed');
       const face = (x: number, y: number) =>
         fills(three).find((box) => Math.abs(box.x - x) < 0.5 && box.y === y && box.h === 44)!.alpha;
       const lead = button(three, UNIT_SHORT[UnitKind.Corvette]);
@@ -11261,6 +11311,66 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       press(world, '3');
       assert.deepEqual(ids(world), [11, 12], 'an empty key recalls nothing');
       assert.match(chartOf(world).hintEntry().text, /Group 3 is empty: Ctrl and 3/);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('centres on a group on a second quick press, and not on a first', async () => {
+    const world = await fleet([]);
+    const centred = mock.method(world.conn, 'focusWorld');
+    try {
+      chartOf(world).controlGroups.set(1, [11, 12]);
+      world.frame(1);
+      press(world, '1');
+      assert.equal(centred.mock.callCount(), 0, 'one press moves no camera');
+      press(world, '1');
+      const at = (id: number) => cannedSnapshot().units.find((unit) => unit.id === id)!;
+      assert.deepEqual(
+        centred.mock.calls.map((call) => call.arguments.slice(0, 2)),
+        [[(at(11).x + at(12).x) / 2, (at(11).y + at(12).y) / 2]],
+        'the second goes to the group'
+      );
+    } finally {
+      centred.mock.restore();
+      world.teardown();
+    }
+  });
+
+  it('counts a group’s living members, and empties the key with the last of them', async () => {
+    // The group forgets its dead only on a recall, so the key asks for itself:
+    // a key live over a sunk group would take a press and answer nothing (§7).
+    const world = await fleet([]);
+    try {
+      chartOf(world).controlGroups.set(1, [11, 12]);
+      world.frame(1);
+      const without = (...sunk: number[]) => {
+        const base = cannedSnapshot(400 + sunk.length);
+        world.chart.applySnapshot({
+          ...base,
+          units: base.units.filter((unit) => !sunk.includes(unit.id)),
+        });
+        world.frame(1);
+      };
+      without(12);
+      assert.ok(words(world).includes('×1'), words(world).join('|'));
+      assert.match(
+        button(world, '1').hover!,
+        /^Group 1: press to select the one in it, twice to go to it$/
+      );
+      without(11, 12);
+      assert.ok(!words(world).some((line) => line.startsWith('×')), words(world).join('|'));
+      assert.equal(button(world, '1').enabled, false, 'nobody left to recall');
+      press(world, '1');
+      assert.match(chartOf(world).hintEntry().text, /Group 1 is empty/);
+      // A hull in a hold is in its group still, and counts on its key (#1337).
+      const base = cannedSnapshot(410);
+      world.chart.applySnapshot({
+        ...base,
+        units: base.units.map((unit) => (unit.id === 11 ? { ...unit, aboard: 14 } : unit)),
+      });
+      world.frame(1);
+      assert.ok(words(world).includes('×2'), words(world).join('|'));
     } finally {
       world.teardown();
     }
@@ -11293,6 +11403,32 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       assert.deepEqual(ids(world), [13], 'round them all in turn');
     } finally {
       world.teardown();
+    }
+    // Three waiting at three places; the second goes back to work after its turn.
+    const third: OwnUnit = { ...harvester(), id: 16, x: harvester().x + 900 };
+    const many = await fleet([], waiting, [second, third]);
+    const centred = mock.method(many.conn, 'focusWorld');
+    try {
+      press(many, 'IDLE');
+      press(many, 'IDLE');
+      assert.deepEqual(ids(many), [15]);
+      const base = cannedSnapshot(500);
+      many.chart.applySnapshot({
+        ...base,
+        units: [...[...base.units, third].map(waiting), second],
+      });
+      many.frame(1);
+      press(many, 'IDLE');
+      assert.deepEqual(ids(many), [16], 'on to the next, not back to the first');
+      assert.deepEqual(
+        centred.mock.calls.at(-1)!.arguments.slice(0, 2),
+        [third.x, third.y],
+        'and the camera goes with it'
+      );
+      assert.equal(centred.mock.callCount(), 3, 'at every press');
+    } finally {
+      centred.mock.restore();
+      many.teardown();
     }
     const calm = await fleet([11]);
     try {
