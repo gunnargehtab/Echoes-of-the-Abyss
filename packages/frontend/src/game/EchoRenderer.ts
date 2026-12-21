@@ -1065,14 +1065,16 @@ function decoyOrder(units: readonly OwnUnit[]): {
 }
 
 /**
- * Whether a MINE press lays anything, on the server's own rule (`layMine`): a
- * hull with a gun from its rack, or a grown magazine with a mine left in it.
+ * Why a MINE press would lay nothing, or null where it lays, on the server's
+ * rule (`layMine`): a hull with a gun lays from its rack, and a grown magazine
+ * while it has a mine left. One case it cannot see, as `carriesDecoy` cannot: a
+ * mission's weapons-cold hull reads as armed here, and the server refuses it.
  */
 function mineRefusal(units: readonly OwnUnit[]): string | null {
   if (units.some((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0))) return null;
   return units.some((u) => u.mines !== undefined)
-    ? 'MINE: magazine empty — it regrows inside a spore veil or by a Bastion'
-    : 'MINE: no hull selected carries mines — a hull with a gun does';
+    ? 'MINE: magazine empty  \u00b7  it regrows inside a spore veil, or by a Bastion or a Bower'
+    : 'MINE: no hull selected carries mines  \u00b7  a hull with a gun does';
 }
 
 /**
@@ -4923,7 +4925,7 @@ export class EchoRenderer {
         active: first?.silentRunning ?? false,
         state: first?.silentRunning === true ? this.silentWord() : undefined,
         does: 'quiet, slower',
-        hover: `SILENT: quieter, and ${slower}% slower. A ping, a shot, a dive, a charge or a mine from a gun’s rack ends it`,
+        hover: `SILENT: quieter, and ${slower}% slower  \u00b7  a ping, a shot, a dive, a charge or a mine from a gun’s rack ends it`,
         action: () => this.commandToggleSilent(),
         refusal: unselected('SILENT'),
       });
@@ -4942,8 +4944,8 @@ export class EchoRenderer {
           first?.engineOff === true ? `ON \u2014 ${glides ? 'gliding' : 'stopped'}` : undefined,
         does: 'cut the drive',
         hover: glides
-          ? 'DRIVE OFF: cut the drive. Quieter than silent running, and it glides on at a third of its speed'
-          : 'DRIVE OFF: cut the drive. Quieter than silent running, and stopped',
+          ? 'DRIVE OFF: cut the drive  \u00b7  it glides on at a third of its speed  \u00b7  quieter than silent running'
+          : 'DRIVE OFF: cut the drive, and stop  \u00b7  quieter than silent running',
         action: () => this.commandToggleEngineOff(),
         refusal: unselected('DRIVE OFF'),
       });
@@ -4956,7 +4958,7 @@ export class EchoRenderer {
             price: `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m`,
             priceInk: 'asks' as const,
             hover:
-              `PING: see what is near, and be found by every enemy ear within ` +
+              `PING: see what is near  \u00b7  found by every enemy ear within ` +
               `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m of open water`,
             enabled: units.length > 0 && this.missionLock('activeSonar') === null,
             active: false,
@@ -4991,12 +4993,12 @@ export class EchoRenderer {
               refusal: refusal ?? undefined,
               hover:
                 direction < 0
-                  ? `Rise ${DEPTH.CONTROL_STEP_M} m: slow and silent; the surface is sour`
-                  : `Dive ${DEPTH.CONTROL_STEP_M} m: loud; pressure beyond your rating costs hull`,
+                  ? `Rise ${DEPTH.CONTROL_STEP_M} m: slow and silent  \u00b7  the surface is sour`
+                  : `Dive ${DEPTH.CONTROL_STEP_M} m: loud  \u00b7  pressure beyond your rating costs hull`,
               action: () => this.commandDepthOffset(direction * DEPTH.CONTROL_STEP_M),
             },
             loud,
-            `Dive ${DEPTH.CONTROL_STEP_M} m: breaks silent running; pressure beyond your rating costs hull`
+            `Dive ${DEPTH.CONTROL_STEP_M} m: breaks silent running  \u00b7  pressure beyond your rating costs hull`
           )
         );
       }
@@ -5031,7 +5033,7 @@ export class EchoRenderer {
         priceInk: 'shot',
         priceMark: fighters && firesEnergy(this.faction),
         bound: 'attackMove',
-        hover: 'ENGAGE: go where you click, and fight what you meet on the way',
+        hover: 'ENGAGE: go where you click  \u00b7  fight what you meet on the way',
         enabled: engageLive,
         active: this.pendingAttackMove,
         armed: this.pendingAttackMove,
@@ -5042,7 +5044,7 @@ export class EchoRenderer {
         ...(engageLive && breaks(carriesDecoy)
           ? {
               warn: SILENT_WARN,
-              hover: `ENGAGE: the first shot breaks silent running, ${spike} on the hull that shoots`,
+              hover: `ENGAGE: the first shot breaks silent running  \u00b7  ${spike} on the hull that shoots`,
             }
           : {}),
         refusal:
@@ -5075,7 +5077,7 @@ export class EchoRenderer {
         active: units.some((u) => u.holding === true),
         state: units.some((u) => u.holding === true) ? 'ON \u2014 in place' : undefined,
         does: 'fire, go nowhere',
-        hover: 'HOLD: fire at what comes into range, chase nothing, go nowhere',
+        hover: 'HOLD: fire at what comes into range  \u00b7  chase nothing, go nowhere',
         action: () => this.commandHold(),
         refusal: unselected('HOLD'),
       });
@@ -5102,7 +5104,7 @@ export class EchoRenderer {
           does: `SIG ${ORDNANCE.NOISEMAKER.SIG} for ${ORDNANCE.NOISEMAKER.DURATION_S} s`,
           hover:
             `DECOY: a noisemaker astern, SIG ${ORDNANCE.NOISEMAKER.SIG} for ` +
-            `${ORDNANCE.NOISEMAKER.DURATION_S} s, for a torpedo to chase`,
+            `${ORDNANCE.NOISEMAKER.DURATION_S} s  \u00b7  for a torpedo to chase`,
           enabled: decoy.refusal === null && this.missionLock('noisemakers') === null,
           active: false,
           action: () => this.commandNoisemaker(),
@@ -5123,8 +5125,8 @@ export class EchoRenderer {
             label: `SCREEN ${screen.hull.decoys}`,
             does: 'lay a decoy',
             hover:
-              `SCREEN: lay a decoy that sounds like a hull at SIG ${ORDNANCE.LAID_DECOY.SIG} ` +
-              `for ${ORDNANCE.LAID_DECOY.LIFETIME_S} s; ${screen.hull.decoys} aboard`,
+              `SCREEN: lay a decoy, SIG ${ORDNANCE.LAID_DECOY.SIG} ` +
+              `for ${ORDNANCE.LAID_DECOY.LIFETIME_S} s, ${screen.hull.decoys} aboard  \u00b7  it sounds like a hull`,
             enabled: screen.refusal === null && this.missionLock('noisemakers') === null,
             active: false,
             action: () => this.commandLayDecoy(),
@@ -5165,7 +5167,8 @@ export class EchoRenderer {
         buttons.push({
           label: 'CHARGE',
           bound: 'depthCharge',
-          hover: 'CHARGE: drop a charge into the band below, set to go off at its depth',
+          hover:
+            'CHARGE: drop a charge into the band below  \u00b7  it goes off at the depth it is set to',
           price:
             chargeAt === null
               ? undefined
@@ -5181,7 +5184,7 @@ export class EchoRenderer {
           ...(chargeLive && breaks(carriesDecoy)
             ? {
                 warn: SILENT_WARN,
-                hover: `CHARGE breaks silent running, ${spike} on the hull that drops it`,
+                hover: `CHARGE breaks silent running  \u00b7  ${spike} on the hull that drops it`,
               }
             : {}),
           yieldRank: YIELD.SITUATIONAL,
@@ -5195,7 +5198,7 @@ export class EchoRenderer {
           bound: 'throttle',
           state: THROTTLE_LABEL[harvester.throttle!],
           hover:
-            'THR: the harvest throttle. Each press sets the next dredge rate; faster is louder',
+            'THR: the harvest throttle  \u00b7  each press sets the next dredge rate  \u00b7  faster is louder',
           enabled: true,
           active: harvester.throttle === HarvestThrottle.Overburden,
           action: () => this.commandCycleThrottle(),

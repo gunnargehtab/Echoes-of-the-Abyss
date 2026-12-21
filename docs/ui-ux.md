@@ -1945,7 +1945,9 @@ the key's middle. A reason, a warning, a price, a depth and a state all stay. A 
 long for the key is set smaller, down to 9 px, as §9 has it. `deselect` is set at 12 px
 beside a cross 12 units square. The hint line reads every order out while the pointer rests
 on its key, with the key it is bound to, at either width. An armed key is the exception: its
-prompt stands there instead, since it says what the next click does (§2).
+prompt stands there instead, since it says what the next click does (§2). Each hint is
+written in clauses, the most useful first, because a narrow window or a raised UI scale
+drops the last clause until the line fits (§2).
 
 The frames leave these open, or part from the game:
 

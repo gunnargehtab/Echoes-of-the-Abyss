@@ -11517,6 +11517,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     pointerClient: { x: number; y: number };
     hintEntry(): { text: string };
     hintCapsule: object | null;
+    selectionLabel: Text;
     consoleBlocks(): {
       y: number;
       fleet?: { x: number; w: number };
@@ -11630,6 +11631,16 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       );
       const { cap, line } = key(world, 'deselect');
       assert.deepEqual([cap, line], [null, null], 'the cross has its word alone');
+      // A price, a reach and a depth in the data face; every other line in the body.
+      for (const [label, face] of [
+        ['PING', DRESS.fontData],
+        ['ENGAGE', DRESS.fontData],
+        ['CHARGE', DRESS.fontData],
+        ['STOP', DRESS.fontBody],
+        ['DECOY', DRESS.fontBody],
+      ] as const) {
+        assert.equal(key(world, label).line!.style.fontFamily, face, label);
+      }
     } finally {
       world.teardown();
     }
@@ -11743,7 +11754,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     // docs/units.md: the one hull still under way with its drive off.
     for (const [kind, line, hint] of [
       [UnitKind.Glider, 'ON — gliding', /glides on at a third of its speed/],
-      [UnitKind.Corvette, 'ON — stopped', /and stopped/],
+      [UnitKind.Corvette, 'ON — stopped', /cut the drive, and stop/],
     ] as const) {
       const world = await squad([11], WIDE, (unit) =>
         unit.id === 11 ? { ...unit, kind, engineOff: true } : unit
@@ -11851,6 +11862,44 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         world.teardown();
       }
     }
+  });
+
+  it('fits every order’s hint on the screen at 200%, clause by clause', async () => {
+    // §2: the line drops its last clause until it fits, so a hint is written in
+    // clauses, and its first must stand alone in the narrowest window (§11).
+    const kinds: Array<(unit: OwnUnit) => OwnUnit> = [
+      (unit) => unit,
+      (unit) => ({ ...unit, silentRunning: true }),
+      (unit) => ({ ...unit, kind: UnitKind.Glider, engineOff: true }),
+      (unit) => ({ ...unit, decoys: 3, hold: { used: 2, berths: 4 } }),
+    ];
+    const over: string[] = [];
+    for (const width of [1280, 1440]) {
+      for (const patch of kinds) {
+        for (const id of [11, 13]) {
+          const world = await squad([id], width, (unit) => (unit.id === id ? patch(unit) : unit));
+          try {
+            world.chart.setUiScale(2);
+            const chart = chartOf(world);
+            chart.pointerOverWater = true;
+            world.frame(1);
+            for (const cell of chart.barButtons.filter((each) => each.tab !== true)) {
+              chart.pointerClient.x = (cell.x + cell.w / 2) * 2;
+              chart.pointerClient.y = (cell.y + cell.h / 2) * 2;
+              world.frame(1);
+              const { selectionLabel: line } = chart;
+              const said = chart.hintEntry().text.split('  ·  ')[0]!;
+              assert.ok(line.text.startsWith(said), `${cell.label}: ${line.text}`);
+              const past = line.x + line.width - width / 2;
+              if (past > 0) over.push(`${width}: +${past.toFixed(0)} ${line.text}`);
+            }
+          } finally {
+            world.teardown();
+          }
+        }
+      }
+    }
+    assert.deepEqual([...new Set(over)], []);
   });
 
   it('names its page at the title’s right, and on the squad page what the orders go to', async () => {
