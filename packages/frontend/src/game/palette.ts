@@ -105,8 +105,8 @@ export interface Palette {
   fauna: number;
   /**
    * A drifting jelly's own light at the High graphics quality
-   * (`jelly-lantern`, docs/style-neon-noir.md "World light", in development
-   * with #1837): its bell, its seats and the beads of its strands
+   * (`jelly-lantern`, docs/style-neon-noir.md "World light", accepted
+   * with #1939): its bell, its seats and the beads of its strands
    * (jellyLight.ts). A palette's own, as a navy's inks are, because one pink
    * cannot stand clear of every ink for every eye: to a deuteranope the first
    * cut's was a Tier 2 contact. The floor is 25 dE from every navy's inks,
@@ -120,7 +120,7 @@ export interface Palette {
   lantern: number;
   /**
    * A comb jelly's own light at the High graphics quality (`comb-light`,
-   * docs/style-neon-noir.md "World light", in development with #1858): the
+   * docs/style-neon-noir.md "World light", accepted with #1939): the
    * deep body's skin and its eight comb rows (combLight.ts). The second hue
    * of the crater's life, so a hue tells depth: the lantern lives over the
    * Shelf's 400 m line and this under it. A palette's own, and held to the
@@ -744,7 +744,7 @@ export const LID_GLOW = 0x5a6b80;
 
 /**
  * Life's own light at the High graphics quality, docs/style-neon-noir.md
- * "World light" (`life-glint`, in development with #1837): the one point a
+ * "World light" (`life-glint`, accepted with #1837 and, on the seats, #1857): the one point a
  * schooling fry of the crater's decorative life carries, and the one on each
  * of a deep fish's six photophore seats (lifeGlow.ts, #1857). A pale
  * bone white with no neon's chroma: warmer than every contact tier's blue,

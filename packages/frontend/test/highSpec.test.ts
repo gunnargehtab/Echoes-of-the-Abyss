@@ -24,7 +24,8 @@
  * (#2175, #2176): a structure's light, life in the world's light, the spill,
  * the vents, snow in a beam and the crater from above, and a searchlight on a
  * standing prop, which adds no number. `LIFE`'s own table prints a deep fish's
- * seat light too (#1857), still TUNABLE, so moving it moves the doc's cell.
+ * seat light too (#1857), SPEC since the owner accepted it on 21 December 2026
+ * (#2202), with the prop's shadow (#1927), which adds no number either.
  *
  * On 20 December 2026 the owner accepted the searchlight look (#2177, #2186,
  * #2185, #2197): `LAMPS`, whose table prints the whole block. Three of its

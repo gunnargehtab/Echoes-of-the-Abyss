@@ -84,7 +84,8 @@ first try, each on fresh servers, with no console error
 **The palettes.** Each beam, its pool, its snow and its lamp took the navy's glow in the
 palette's token: the Commune's pale blue under the red-green palettes and green under
 tritanopia, and the Consortium's amber, white under tritanopia. The Cruiser's ring crosses its own
-pool in each: the frames gate 7's glance owed in the three since 19 November, for the owner
+pool in each: the frames gate 7's glance owed in the three since 19 November. The owner
+read the ring in all three on 21 December 2026
 ([art-direction.md](../../art-direction.md#an-own-hulls-searchlight)). The standard frames
 are the steps' own.
 
@@ -171,6 +172,9 @@ and hulls still do. The run script applies it with `sed` and restores the file.
 lee behind the near chimney moves by 12.67 of 255, 74.69 % of it by more than 2, where #1927
 read 13.03 and 78.41 %; the frame's world area by 0.48. The stands add three calls
 a camera. Gate 6's reading of this tree is the station table above.
+
+On 21 December 2026 the owner accepted both steps as built, and the High slice whole, and
+moved the default to High ([graphics-standards.md](../../graphics-standards.md) gate 6).
 
 ## Reproduce
 

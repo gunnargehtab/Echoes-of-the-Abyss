@@ -25,8 +25,8 @@ the halo's also clear with alpha 0. The split's copy is the encoded canvas, so i
 writes texels back without `<colorspace_fragment>`. The view counts the frame whole:
 `renderer.info.autoReset` is off and reset once a frame.
 
-That is the Low graphics quality, the default. High (`highFrame.ts`, behind the Graphics
-quality setting, in development since #1801) draws the same scene as two layers
+That is the Low graphics quality. High (`highFrame.ts`, behind the Graphics quality
+setting since #1801, and the default since #2175) draws the same scene as two layers
 (`docs/art-direction.md`, "Two layers, two laws"): the world layer into a linear
 half-float target, one composite to the canvas that adds the water's light, runs the
 curve and lays the world's depth, then everything else on the canvas exactly as Low

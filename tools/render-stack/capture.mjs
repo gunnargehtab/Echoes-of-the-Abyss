@@ -10,6 +10,10 @@
  *
  * `?mission=prologue-sorrowgate` is the tutorial, and a pair is two revisions
  * captured into two <dir>s; `VIEW_DPR=1.5` takes gate 6's second pixel ratio.
+ * The quality is the stored setting's, High by default since #2175:
+ * `SETTINGS_JSON='{"graphicsQuality":"low"}'` takes Low. Low's counts (150 calls,
+ * 400,000 triangles) are asserted only on a frame drawn at Low; at High gate 6
+ * reports them and does not cap them.
  * Headed, because headless Chromium may rasterise through SwiftShader on a
  * machine with a GPU (drive.mjs), and `software` records when it did: that
  * frame time is the rasteriser's, not the scene's. connMs and overlayMs are
@@ -118,8 +122,12 @@ export default async ({ page, shot }) => {
       assert.equal(probe.gpuTimer, software ? 'software' : 'timing', `${name}: GPU timer`);
     }
     const breaches = [];
-    if (probe.drawCalls > 150) breaches.push(`${name}: draw budget (${probe.drawCalls})`);
-    if (probe.triangles > 400000) breaches.push(`${name}: triangle budget (${probe.triangles})`);
+    // Absent before #1801, when every frame was Low's.
+    const low = probe.graphicsQuality?.drawn !== 'high';
+    if (low && probe.drawCalls > 150) breaches.push(`${name}: draw budget (${probe.drawCalls})`);
+    if (low && probe.triangles > 400000) {
+      breaches.push(`${name}: triangle budget (${probe.triangles})`);
+    }
     if (OVER_BUDGET) breaches.forEach((breach) => console.log(`BREACH ${breach}`));
     else assert.deepEqual(breaches, [], 'gate 6');
     // Null before 33af0f74, so a baseline capture of 1df288a still runs.

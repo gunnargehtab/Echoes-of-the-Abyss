@@ -9,10 +9,8 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import {
-  askedGraphicsQuality,
   GRAPHICS_QUALITY_DEFAULT,
   graphicsQualityOf,
-  graphicsQualityOffered,
   graphicsQualityStatus,
   graphicsQualityUnavailableReason,
   highRefusal,
@@ -23,31 +21,15 @@ import {
 describe('the Graphics quality', () => {
   afterEach(() => publishGraphicsQualityStatus('low'));
 
-  it('defaults to Low, and reads anything it does not know as Low', () => {
-    // Gate 6: "The default stays Low until the owner accepts the High slice
-    // whole (#1637) and says the default moves."
-    assert.equal(GRAPHICS_QUALITY_DEFAULT, 'low');
+  it('defaults to High, and reads anything it does not know as the default', () => {
+    // Gate 6: on 21 December 2026 the owner accepted the slice whole, "and
+    // that the default moves" (#2175).
+    assert.equal(GRAPHICS_QUALITY_DEFAULT, 'high');
     assert.equal(graphicsQualityOf('high'), 'high');
     assert.equal(graphicsQualityOf('low'), 'low');
     for (const raw of [undefined, null, true, 1, 'ultra', {}]) {
-      assert.equal(graphicsQualityOf(raw), 'low');
+      assert.equal(graphicsQualityOf(raw), 'high');
     }
-  });
-
-  it('is hidden by the hosted playtest build, which then draws Low whatever is stored', () => {
-    // Gate 6: "The hosted playtest build hides the control until then."
-    assert.equal(graphicsQualityOffered(undefined), true);
-    assert.equal(
-      graphicsQualityOffered(''),
-      true,
-      'an unset build argument bakes the empty string'
-    );
-    assert.equal(graphicsQualityOffered('0'), true);
-    assert.equal(graphicsQualityOffered('1'), false);
-    assert.equal(graphicsQualityOffered(' 1 '), false);
-    assert.equal(askedGraphicsQuality('high', true), 'high');
-    assert.equal(askedGraphicsQuality('high', false), 'low', 'a stored choice cannot reach it');
-    assert.equal(askedGraphicsQuality('low', false), 'low');
   });
 
   it('publishes what the view draws, and why High was refused', () => {

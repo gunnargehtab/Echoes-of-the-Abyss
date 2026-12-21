@@ -32,8 +32,8 @@
  * of full-bright pixels.
  *
  * SPEC since the owner accepted this step on 17 December 2026 (#2175): `HIGH_GRAPHICS.LIFE.GLOW`
- * in packages/shared/src/constants.ts, but for a deep fish's `SEAT`, TUNABLE
- * until #1857 is accepted.
+ * in packages/shared/src/constants.ts, a deep fish's `SEAT` since #1857 was
+ * accepted on 21 December 2026.
  */
 
 import {

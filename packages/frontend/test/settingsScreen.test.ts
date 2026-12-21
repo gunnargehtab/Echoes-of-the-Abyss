@@ -170,13 +170,13 @@ describe('the settings screen: §11 commitments', () => {
     }
   });
 
-  it('offers High graphics as a choice in development, and says when the view draws Low', async () => {
+  it('offers High graphics, on by default, and says when the view draws Low', async () => {
     // graphics-standards.md gate 6: "A Graphics quality control joins
-    // ui-ux.md's Settings with High's first increment", and until a High
-    // frame is accepted "the control names it as in development". A view High
-    // does not reach, or a display that fails its check, keeps the choice and
-    // draws Low; the view publishes which (graphicsQuality.ts), driven by
-    // hand here as the lamp halo's is below.
+    // ui-ux.md's Settings with High's first increment", and since the slice
+    // was accepted whole "the control no longer names it as in development".
+    // A view High does not reach, or a display that fails its check, keeps
+    // the choice and draws Low; the view publishes which (graphicsQuality.ts),
+    // driven by hand here as the lamp halo's is below.
     publishGraphicsQualityStatus('low');
     const view = await settings();
     try {
@@ -189,15 +189,20 @@ describe('the settings screen: §11 commitments', () => {
       assert.ok(row, '§14: a Graphics quality row');
       const text = () => row.findAll((n) => n.type === 'span').map((n) => n.children.join(''));
       assert.ok(
-        text().some((line) => line.includes('in development')),
-        'named as in development'
+        !text().some((line) => line.includes('in development')),
+        'no longer named as in development'
       );
-      const toggle = row.findAll((n) => n.type === 'input' && n.props.type === 'checkbox')[0];
-      assert.equal(toggle.props.checked, false, 'Low by default');
+      const toggle = () =>
+        row.findAll((n) => n.type === 'input' && n.props.type === 'checkbox')[0]!;
+      assert.equal(toggle().props.checked, true, 'High by default');
       await view.act(() => {
-        (toggle.props.onChange as (e: unknown) => void)({ target: { checked: true } });
+        (toggle().props.onChange as (e: unknown) => void)({ target: { checked: false } });
       });
-      assert.equal(loadSettings().graphicsQuality, 'high', 'the toggle reaches the store');
+      assert.equal(loadSettings().graphicsQuality, 'low', 'the toggle reaches the store');
+      await view.act(() => {
+        (toggle().props.onChange as (e: unknown) => void)({ target: { checked: true } });
+      });
+      assert.equal(loadSettings().graphicsQuality, 'high');
       assert.ok(!text().some((line) => line.includes('Not drawn here')), 'nothing refused yet');
       await view.act(() => {
         publishGraphicsQualityStatus('unavailable: no EXT_color_buffer_float');
@@ -210,7 +215,7 @@ describe('the settings screen: §11 commitments', () => {
       );
       assert.equal(loadSettings().graphicsQuality, 'high', 'and the choice is kept');
       await view.act(() => {
-        (toggle.props.onChange as (e: unknown) => void)({ target: { checked: false } });
+        (toggle().props.onChange as (e: unknown) => void)({ target: { checked: false } });
       });
       assert.equal(loadSettings().graphicsQuality, 'low');
     } finally {

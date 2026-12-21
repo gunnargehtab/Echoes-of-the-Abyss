@@ -474,8 +474,8 @@ motion holds it there: the fry's at 159 degrees round its loop, 50 m ahead of th
 eye, and the outer fish's at 90, south of its centre, in the Corvette's beam. Both loops
 lie over the outside rim's 600 m floor. They are decoration under every rule of this section: no reaction,
 no collision, no tell, the same loop for every client, held still under reduced motion.
-The numbers are TUNABLE in `FREE_WATER_HIGH_LIFE` (`packages/shared/src/constants.ts`)
-until the owner accepts a frame. How a body is lit there, and the one light a fry
+The numbers are TUNABLE in `FREE_WATER_HIGH_LIFE` (`packages/shared/src/constants.ts`),
+since this section writes bands and not slots. How a body is lit there, and the one light a fry
 carries, are [art-direction.md](art-direction.md#life-in-the-worlds-light)'s.
 
 **A school before the vent's light (#1856).** *Accepted on 24 November 2026, on the named
@@ -647,8 +647,8 @@ and 164 m south of the Light Scout's, on the floor 300 m under both. From the Cl
 it is 421 m off, between those two hulls, and its light reaches both their rings.
 [art-direction.md](art-direction.md#the-vents-at-work) has that reading, how the slot was
 found and what a chimney breathes there at High. The slots are TUNABLE in
-`FREE_WATER_HIGH_VENTS` (`packages/shared/src/constants.ts`) until the owner accepts a
-frame.
+`FREE_WATER_HIGH_VENTS` (`packages/shared/src/constants.ts`), since this section writes
+bands and not slots.
 
 **The wildlife choice is an explicit, narrow extension of the bible.** Keeping only
 the existing stipples would preserve today's presentation but not the requested close
