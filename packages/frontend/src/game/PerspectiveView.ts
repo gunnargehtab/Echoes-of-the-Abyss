@@ -1279,6 +1279,13 @@ export class PerspectiveView {
   /** Off only for a capture's control (`__perspectiveCastShadow`); no player reaches it. */
   private searchCastShadow = true;
   /**
+   * Off only for a capture's control (`__perspectiveParticles`); no player
+   * reaches it. Off, a frame draws no `Points`: the snow, the sift and every
+   * other mote lie over a surface and differ between two sessions, so a hull's
+   * pixels are compared without them (docs/sorrowgate-arch-study.md §9, #1683).
+   */
+  private particlesDrawn = true;
+  /**
    * The fine snow those beams show (beamMotes.ts, #1855). The world pass's
    * for good, by its layer: the canvas pass never draws it, so Low has none.
    */
@@ -2224,6 +2231,7 @@ export class PerspectiveView {
     delete (window as unknown as { __perspectiveSearchlights?: unknown }).__perspectiveSearchlights;
     delete (window as unknown as { __perspectiveGroundShadow?: unknown }).__perspectiveGroundShadow;
     delete (window as unknown as { __perspectiveCastShadow?: unknown }).__perspectiveCastShadow;
+    delete (window as unknown as { __perspectiveParticles?: unknown }).__perspectiveParticles;
     delete (window as unknown as { __freeWaterDecoration?: unknown }).__freeWaterDecoration;
     delete (window as unknown as { __perspectiveHalo?: unknown }).__perspectiveHalo;
     delete (window as unknown as { __perspectiveSplit?: unknown }).__perspectiveSplit;
@@ -6440,6 +6448,17 @@ export class PerspectiveView {
       if (!casting) this.cast.release();
     }
     this.connParts.mark('prep', performance.now());
+    // Hidden for the frame's passes only and shown again after them, since
+    // each cloud's own update decides whether it stands.
+    const hiddenPoints: Points[] = [];
+    if (!this.particlesDrawn) {
+      this.scene.traverse((node) => {
+        if (node instanceof Points && node.visible) {
+          node.visible = false;
+          hiddenPoints.push(node);
+        }
+      });
+    }
     this.gpuTimer?.begin(!this.high.on ? 'canvas' : casting ? 'high-cast' : 'high-world');
     try {
       if (this.high.on) {
@@ -6510,6 +6529,7 @@ export class PerspectiveView {
       if (this.splitFrameWaiters.length > 0) this.resolveSplitFrame(renderer, splitBefore);
     } finally {
       this.gpuTimer?.end();
+      for (const points of hiddenPoints) points.visible = true;
     }
     this.framePasses = passes;
     this.endConnFrame(renderer, now, 'split');
@@ -6645,6 +6665,15 @@ export class PerspectiveView {
       ).__perspectiveCastShadow = (on: boolean) => {
         this.searchCastShadow = on;
         return this.searchCastShadow;
+      };
+      // Every `Points` cloud off and on again, for a pair that compares a
+      // hull's pixels between two sessions (docs/screenshots/issue-1683,
+      // "The escorts' pixels"). Nothing else in the frame changes.
+      (
+        window as unknown as { __perspectiveParticles?: (on: boolean) => boolean }
+      ).__perspectiveParticles = (on: boolean) => {
+        this.particlesDrawn = on;
+        return this.particlesDrawn;
       };
       // The ground's shadow off and on again, for a cast edge's control
       // (docs/screenshots/issue-1836, #1842). Every beam stays as it is and
