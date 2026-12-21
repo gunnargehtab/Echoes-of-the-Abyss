@@ -245,6 +245,8 @@ it**:
   firing may apply;
 - this section's instruction to invoke `dev-loop`, `loop-critic`'s separation from
   the author (its file, its missing edit tools) and §8's rounds line;
+- `REVIEW.md`'s "Always Important" list, which `loop-critic`'s check 5 grades
+  every round against;
 - `dev-loop`'s five-round cap and the verification pass that is not a round;
 - §7's `decision-proposed` scope and its 24 hours, and §6's `automerge` conditions
   with `steward` §9's and the list in `tools/automerge-guard/lib/rules.mjs`.

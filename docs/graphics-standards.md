@@ -383,18 +383,19 @@ track live or ghosted (#1993): a 2D stroke reads off the model it rings at a low
 #### Two graphics qualities
 
 *Decided by the owner in session on 11 November 2026
-([art-direction.md](art-direction.md#two-layers-two-laws)). High is in development behind
-its setting, a step at a time. The owner accepted its first three steps on 19 November
-2026 ([art-direction.md](art-direction.md#what-is-built-at-high) lists them), and Low is
-still the default.*
+([art-direction.md](art-direction.md#two-layers-two-laws)). High was built behind its
+setting a step at a time, from its first three steps accepted on 19 November 2026
+([art-direction.md](art-direction.md#what-is-built-at-high) lists them). On 21 December
+2026 the owner accepted the High slice whole and made High the default
+([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)).*
 
 This gate bounded one renderer by what it draws. It now bounds two, the second by what a
 frame costs.
 
 | Quality | What it is | Budget | Status |
 | --- | --- | --- | --- |
-| **Low** | The shipped renderer, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below, unchanged: at most 150 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and the default |
-| **High** | The lit world layer | **Frame time.** At most **8 ms** of GPU time over every pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU, at the close, home, low and survey cameras, read queued and unpaced as "Abyss Render Stack increment" below reads it. The frame also holds the display's 16.7 ms interval at those cameras. Draw calls, triangles and render-target bytes are reported by the probe and not capped, save the free-water crater fixture's 950,000 triangles a frame (the carve-out under "Low: the counted budgets"; [free-water-slice.md](free-water-slice.md) §7) | In development; three steps accepted on 19 November 2026 ([art-direction.md](art-direction.md#what-is-built-at-high)). The 8 ms is SPEC since step 1's frame. Step 1 read at most 2.8 ms on the named GPU, with the plate and hold passes it has since lost ([issue-1801](screenshots/issue-1801/README.md)) |
+| **Low** | The renderer on counted budgets, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below, unchanged: at most 150 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and a player's choice. The default until 21 December 2026 |
+| **High** | The lit world layer | **Frame time.** At most **8 ms** of GPU time over every pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU, at the close, home, low and survey cameras, read queued and unpaced as "Abyss Render Stack increment" below reads it. The frame also holds the display's 16.7 ms interval at those cameras. Draw calls, triangles and render-target bytes are reported by the probe and not capped, save the free-water crater fixture's 950,000 triangles a frame (the carve-out under "Low: the counted budgets"; [free-water-slice.md](free-water-slice.md) §7) | Accepted whole on 21 December 2026, and the default since ([art-direction.md](art-direction.md#what-is-built-at-high)). The 8 ms is SPEC since step 1's frame. On 20 December 2026 the five cameras of the promotion run read 2.75 to 3.85 ms queued ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)). Step 1 read at most 2.8 ms on the named GPU, with the plate and hold passes it has since lost ([issue-1801](screenshots/issue-1801/README.md)) |
 
 A count is a proxy for what a frame costs, and the cost itself is read now. On the named
 GPU the free-water study's frame takes at most 2.07 ms of GPU time at its four stations,
@@ -406,14 +407,17 @@ browser's compositor and a weaker card.
 
 - **High is a player's choice.** A Graphics quality control joins
   [ui-ux.md](ui-ux.md)'s Settings with High's first increment, since that list holds only
-  what is wired. The default stays Low until the owner accepts the High slice whole
-  ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)) and says the
-  default moves. A step's frame accepted on the way does not move it: four were on
-  19 November 2026, one on 24 November, two on 13 December and seven on 17 December
-  ([art-direction.md](art-direction.md#what-is-built-at-high)), and the other steps are
-  not accepted. A player can therefore choose High before it is
-  accepted, and until then the control names it as in development. The hosted playtest
-  build hides the control until then.
+  what is wired. The default was Low until the owner accepted the High slice whole. Steps
+  were accepted on the way and did not move it: four on 19 November 2026, one on
+  24 November, two on 13 December, seven on 17 December and the searchlight look on
+  20 December ([art-direction.md](art-direction.md#what-is-built-at-high)). On
+  21 December 2026 the owner accepted the last two steps, the slice whole, and that the
+  default moves ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)). Since then High is the default, the
+  control no longer names it as in development, and the hosted playtest build shows the
+  control. A player who never chose takes the default. A Low stored before 21 December
+  2026 cannot be told from the old default, so it turns to High; a High stored then, and
+  a pick of either made since, is kept. Low stays the choice for a card
+  that cannot hold High, and a display that fails High's check draws Low by itself.
 - **High reaches a match drawn alone, on the standard surface.** That is every skirmish
   and solo map, and the free-water crater the slice is judged in. A mission placed in the
   continuous world and Sorrowgate's own surface draw Low, and Settings says so, until a

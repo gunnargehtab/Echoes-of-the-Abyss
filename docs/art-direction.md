@@ -14,12 +14,13 @@ The art direction should communicate three things instantly:
 
 *Decided by the owner in session on 11 November 2026, for
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) and
-[#1694](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1694). High is in
-development behind its setting, a step at a time, and the owner accepted its first step
+[#1694](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1694). High was built
+behind its setting a step at a time, and the owner accepted its first step
 on 19 November 2026
 ([#1801](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1801)):
 [What is built at High](#what-is-built-at-high) lists what is drawn and what is accepted.
-The shipped renderer is the Low graphics quality
+The owner accepted the High slice whole on 21 December 2026, and High is the default
+since ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)). Low stays a player's choice
 ([graphics-standards.md](graphics-standards.md) gate 6), and every rule released below
 still binds it. Limits 5 and 7 were the author's, written to carry the decision out, and
 the owner confirmed both on the same day
@@ -142,7 +143,9 @@ builds toward that frame. The slice, its renderer work and its assets are tracke
 
 ### What is built at High
 
-*In development, a step at a time. **Four steps are accepted**, each by the owner in
+*Accepted whole on 21 December 2026, and the default graphics quality since
+([graphics-standards.md](graphics-standards.md) gate 6). It was built a step at a time.
+**Four steps were accepted first**, each by the owner in
 session on 19 November 2026, on the named GPU's frames. **Step 1**
 ([#1801](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1801);
 [issue-1801](screenshots/issue-1801/README.md)) is the lit ground and stone, the water as
@@ -175,9 +178,15 @@ one ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)), 
 stands in its own beam ([#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185))
 and a Harvester's is a work light
 ([#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197)). Its numbers
-are SPEC too, but for the lamps no hull throws. Every other step is
-not accepted, and its numbers stay TUNABLE in `HIGH_GRAPHICS`
-(`packages/shared/src/constants.ts`) until a frame of it is.*
+are SPEC too, but for the lamps no hull throws. **The last two steps**, a deep fish's
+photophores as light ([#1857](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1857)) and a standing prop's
+shadow in a beam ([#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1927)), were accepted on
+21 December 2026, on the named GPU's frames of
+[#2202](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2202)
+([issue-2175](screenshots/issue-2175/README.md#the-two-steps-never-called)), and with them
+the slice whole. #1857's numbers are SPEC too; #1927 adds none. The numbers left TUNABLE
+in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
+printed.*
 
 High draws the one scene as two layers
 (`packages/frontend/src/game/highFrame.ts`):
@@ -300,7 +309,7 @@ Built so far:
 
 Standing props receive an own hull's beam at High
 ([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), accepted on
-17 December 2026, and shadow it, in development
+17 December 2026, and shadow it, accepted on 21 December 2026
 ([#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1927)).
 
 #### Step 1's numbers — SPEC
@@ -569,7 +578,7 @@ ground. Licensed emissive parts, including the chimney mouth,
 keep their own light and receive none of this term. Surfaces outside the cone receive
 nothing from it. Contacts, the HUD and Low stay as they were.
 
-**The shadow belongs to the same stand** (#1927, in development). Its opaque parts
+**The shadow belongs to the same stand** (#1927, accepted on 21 December 2026). Its opaque parts
 enter the same [map a beam](#a-hulls-shadow-on-a-hull) as an own hull, in their drawn
 pose: the kelp bends in the current and a chimney's solid lip stands above the rock.
 Behind the stand the pool and the shaft lose the same share of the beam. The lit face
@@ -590,7 +599,7 @@ written under each. High at rest reads 2.05 to 2.72 ms queued on those frames, i
 gate 6's 8 ms. **Gate 7 reads in the standard palette:** the owner read the Corvette's
 ring over its own pool on those frames the same day. The other three palettes were drawn
 at the searchlight look's promotion on 20 and 21 December 2026, a Cruiser's ring over its
-own pool in each, for the owner's glance
+own pool in each, and the owner read it in all three on 21 December 2026
 ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)).*
 
 Each of the player's own hulls throws one beam from its bow, along its heading, in its
@@ -678,8 +687,7 @@ first light with a direction, so it is the first to cast a shadow.
   prop in [A searchlight on a standing prop](#a-searchlight-on-a-standing-prop).
 - **No mark, lamp or halo is touched.** The lamp a beam leaves is the tactical pass's,
   at the strength its SIG set (gate 3). A mark over a pool stands bare (limit 6), and
-  gate 7's glance at one was read in the standard palette and drawn in the other three
-  (above).
+  gate 7's glance at one reads in all four palettes (above).
 
 `packages/frontend/test/searchlights.test.ts` holds the gain to the halo's, the silent
 hull dark, the aim and the ground's shadow, and
@@ -1226,9 +1234,9 @@ life at Home, Close and the garden
 [issue-2175](screenshots/issue-2175/README.md); the build's
 [issue-1837](screenshots/issue-1837/README.md)). Its numbers are SPEC: the table at this
 section's foot and `HIGH_GRAPHICS.LIFE` say the same, and
-`packages/frontend/test/highSpec.test.ts` holds the two together. Two are not: a deep
-fish's seat light (`LIFE.GLOW.SEAT`, #1857), a step of its own that was not put to the
-owner, stays TUNABLE, and where each body stands (`FREE_WATER_HIGH_LIFE`) stays TUNABLE, as the
+`packages/frontend/test/highSpec.test.ts` holds the two together. A deep fish's seat
+light (`LIFE.GLOW.SEAT`, #1857), a step of its own, is SPEC too since the owner accepted
+it on 21 December 2026. Where each body stands (`FREE_WATER_HIGH_LIFE`) stays TUNABLE, as the
 manta's loop has, since [free-water-slice.md](free-water-slice.md) §5 writes bands and
 not slots. The owner took three calls in session on 20 November 2026,
 before any frame: the bodies are the crater's decorative life, the drifting bodies are a
@@ -1295,7 +1303,8 @@ does, and nothing Low draws is built, patched or keyed differently.
   photophores are the stipple channel's at Low alone: the next call moves them.
 - **A deep fish's photophores are world light**
   ([#1857](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1857);
-  [issue-1857](screenshots/issue-1857/README.md)). *In development, and not accepted.*
+  [issue-1857](screenshots/issue-1857/README.md)). *Accepted on 21 December 2026, as
+  built, on the named GPU's frames of [#2202](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2202).*
   At High each of the six seats its file marks carries a point of `life-glint` in the
   fry's cloud, and no dot of the stipple channel stands on one: a seat drawn twice would
   be taken by the water once and handed back by the canvas. Low keeps its dots and its
@@ -1393,9 +1402,9 @@ holds Low's list unmoved under High's.
 | Width of a fry's light, metres | `LIFE.GLOW.SIZE_M` | 0.22 |
 | The least a light is drawn, pixels | `LIFE.GLOW.MIN_PX` | 1.6 |
 | How far toward the eye a light is drawn from its body's axis, metres | `LIFE.GLOW.LIFT_M` | 0.15 |
-| A deep fish's seat light at its centre, in the renderer's linear units (TUNABLE, #1857) | `LIFE.GLOW.SEAT.LEVEL` | 0.6 |
-| Width of a deep fish's seat light, metres (TUNABLE, #1857) | `LIFE.GLOW.SEAT.SIZE_M` | 0.22 |
-| Cosines between a seat's facing and the sight line at which its light is dark, and whole (TUNABLE, #1857) | `LIFE.GLOW.SEAT.FACE` | 0, 0.5 |
+| A deep fish's seat light at its centre, in the renderer's linear units (#1857) | `LIFE.GLOW.SEAT.LEVEL` | 0.6 |
+| Width of a deep fish's seat light, metres (#1857) | `LIFE.GLOW.SEAT.SIZE_M` | 0.22 |
+| Cosines between a seat's facing and the sight line at which its light is dark, and whole (#1857) | `LIFE.GLOW.SEAT.FACE` | 0, 0.5 |
 | A jelly's seat light at its centre, in the renderer's linear units | `LIFE.GLOW.LANTERN.LEVEL` | 0.3 |
 | Width of a jelly's seat light, metres | `LIFE.GLOW.LANTERN.SIZE_M` | 0.55 |
 
@@ -2465,7 +2474,7 @@ stands over, reads in the standard palette: the owner read it on 19 November 202
 named GPU's frames. The other three palettes were drawn at the searchlight look's
 promotion, a Cruiser's ring over its own pool in each
 ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)), and
-the glance at them is the owner's.
+the owner read it in all three on 21 December 2026.
 
 ## World Aesthetic
 

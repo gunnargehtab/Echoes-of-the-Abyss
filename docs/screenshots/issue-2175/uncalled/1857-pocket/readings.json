@@ -1,0 +1,134 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "readings": [
+    {
+      "name": "pocket",
+      "quality": "low",
+      "passes": [
+        "canvas",
+        "split-copy",
+        "split"
+      ],
+      "calls": 23,
+      "triangles": 585705,
+      "camera": [
+        2150,
+        1630,
+        250,
+        0,
+        10,
+        2000
+      ],
+      "eye": {
+        "xM": 2150,
+        "zM": 1876,
+        "depthM": 1803
+      },
+      "sway": "held",
+      "life": {
+        "deepFish": 26,
+        "fry": 144,
+        "dots": 156,
+        "seatLights": 0,
+        "glints": 0
+      },
+      "graphicsQuality": {
+        "asked": "low",
+        "drawn": "low",
+        "targetBytes": 0,
+        "groundBytes": 0,
+        "outerGround": null,
+        "worldLights": 0,
+        "searchlights": 0,
+        "castBytes": 0,
+        "beamMotes": 0,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 0.81
+    },
+    {
+      "name": "pocket",
+      "quality": "high",
+      "passes": [
+        "high-cast",
+        "high-world",
+        "high-scatter",
+        "high-occlusion",
+        "high-bloom",
+        "high-composite",
+        "high-tactical",
+        "split-copy",
+        "split"
+      ],
+      "calls": 52,
+      "triangles": 853320,
+      "camera": [
+        2150,
+        1630,
+        250,
+        0,
+        10,
+        2000
+      ],
+      "eye": {
+        "xM": 2150,
+        "zM": 1876,
+        "depthM": 1803
+      },
+      "sway": "held",
+      "life": {
+        "deepFish": 26,
+        "fry": 624,
+        "dots": 0,
+        "seatLights": 156,
+        "glints": 624
+      },
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "high",
+        "targetBytes": 136145280,
+        "groundBytes": 2796203,
+        "outerGround": {
+          "triangles": 15904,
+          "bytes": 11184811
+        },
+        "worldLights": 72,
+        "searchlights": 2,
+        "castBytes": 12582912,
+        "beamMotes": 72000,
+        "frameGpuBudgetMs": 8
+      },
+      "gpuTimer": "timing",
+      "avgGpuMs": 2.46
+    },
+    {
+      "name": "flight",
+      "quality": "high",
+      "calls": 52,
+      "triangles": 853320,
+      "eye": {
+        "xM": 2150,
+        "zM": 1670,
+        "depthM": 1968
+      },
+      "toRingM": 40,
+      "flight": {
+        "flying": true,
+        "navigating": false,
+        "depthM": 1968,
+        "bearingDeg": 0,
+        "upX": 0,
+        "upY": -0.9848077530122081,
+        "inverted": false,
+        "blocked": false
+      }
+    }
+  ]
+}

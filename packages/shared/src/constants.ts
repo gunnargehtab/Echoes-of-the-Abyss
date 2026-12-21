@@ -581,8 +581,8 @@ export const HIGH_GRAPHICS = {
    * SPEC: life in the world's light (docs/art-direction.md, "Life in the
    * world's light"; #1837), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176),
    * so the doc's table moves first and highSpec.test.ts holds the two
-   * together. `GLOW.SEAT` is #1857's and stays TUNABLE until that step is
-   * accepted. The world's
+   * together. `GLOW.SEAT` is #1857's, accepted on 21 December 2026 on the named
+   * GPU's frames of #2202, and SPEC with it. The world's
    * light on a decorative body (lifeLight.ts), added to the rig's as a hull's
    * is. `LID` is how much of the Lid's glow a face takes of what level ground
    * takes at its depth, `POOL` how much of a pool a face looking straight
@@ -627,7 +627,7 @@ export const HIGH_GRAPHICS = {
       SIZE_M: 0.22,
       MIN_PX: 1.6,
       LIFT_M: 0.15,
-      // TUNABLE until #1857 is accepted. A deep fish's seat: a fry's width, since its seats stand 0.22 to
+      // SPEC since #1857 was accepted on 21 December 2026. A deep fish's seat: a fry's width, since its seats stand 0.22 to
       // 0.24 m apart and a wider disc merges a flank's three into one lit
       // patch, at twice a fry's level, since from 250 m, the orbit's least
       // dolly from a focus on the pocket's fish, a fry's own is a faint dash.
@@ -777,7 +777,7 @@ export const HIGH_GRAPHICS = {
      * belly"; #1867), accepted by the owner on 24 November 2026 on the named
      * GPU's Close frame, so the doc's table moves first and highSpec.test.ts
      * holds the two together. `JELLY` but its `SPILL` and `COMB` are SPEC too
-     * (#1939); the rest of `LIFE` stays TUNABLE. The owner's
+     * (#1939), and the rest of `LIFE` since 17 and 21 December 2026 (#2175). The owner's
      * target is one seen from below, a smooth
      * pale belly on wings at work. `STROKE` is the wings' beat about the
      * file's still pose: one a `PERIOD_S`, a wave from the body's edge,

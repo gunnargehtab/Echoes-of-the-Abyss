@@ -1,0 +1,68 @@
+{
+  "tag": "q-control-off2",
+  "mode": "control",
+  "url": "http://localhost:5173/?map=ventfront-divide",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "dpr": 1,
+  "settings": null,
+  "reducedMotion": false,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "modelsTick": 1104,
+  "modelBacked": 6,
+  "file": "q-control-off2.png",
+  "tick": 3612,
+  "actual": {
+    "focus": {
+      "xM": 1276,
+      "zM": 1418,
+      "depthM": null
+    },
+    "distance": 2600,
+    "pitchDeg": 55,
+    "yawDeg": 0
+  },
+  "under10": 0.9409,
+  "counts": {
+    "look": "standard",
+    "drawCalls": 107,
+    "triangles": 228482,
+    "passes": [
+      "high-cast",
+      "high-world",
+      "high-scatter",
+      "high-occlusion",
+      "high-bloom",
+      "high-composite",
+      "high-tactical",
+      "depth-copy",
+      "halo-source",
+      "halo-spread",
+      "halo-composite",
+      "split-copy",
+      "split"
+    ],
+    "textures": 38,
+    "props": 430,
+    "propTris": 115802,
+    "landmarks": 0,
+    "landmarkTris": 0,
+    "siftMotes": 0,
+    "cloudMotes": 0,
+    "graphicsQuality": {
+      "asked": "high",
+      "drawn": "high",
+      "targetBytes": 136145280,
+      "groundBytes": 11184811,
+      "outerGround": null,
+      "worldLights": 192,
+      "searchlights": 5,
+      "castBytes": 12582912,
+      "beamMotes": 180000,
+      "frameGpuBudgetMs": 8
+    },
+    "modelBacked": 6
+  }
+}

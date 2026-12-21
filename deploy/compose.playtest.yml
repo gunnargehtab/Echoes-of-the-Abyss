@@ -17,9 +17,6 @@
 #   container publishes a port any more; Caddy is the only thing listening.
 # - **The origin lock names the page.** The backend image runs with
 #   NODE_ENV=production and refuses to start without CORS_ORIGIN.
-# - **The client hides the Graphics quality control.** High is in development
-#   until the owner accepts the High slice whole (#1637;
-#   docs/graphics-standards.md gate 6).
 # - **Both images name their build.** docker-compose.yml lets ECHOES_BUILD fall
 #   back to `dev`, which on a public host would tag every stranger's error report
 #   and every failure line alike (#1576). Here it is required instead.
@@ -73,9 +70,6 @@ services:
     build:
       args:
         VITE_SERVER_URL: ''
-        # Hides the Graphics quality control until the High slice is accepted whole
-        # (docs/graphics-standards.md gate 6; game/graphicsQuality.ts).
-        ECHOES_HOSTED: '1'
         ECHOES_BUILD: ${ECHOES_BUILD:?set ECHOES_BUILD to the commit the images are built from}
     ports: !reset []
 
