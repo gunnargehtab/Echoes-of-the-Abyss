@@ -467,6 +467,17 @@ export const HIGH_GRAPHICS = {
    */
   HULL_SOURCE: { SHARE: 0.5, GLOW: 0.375, REACH: 2, WRAP: 0.8, THROUGH: 0.02, EDGE: 0.2, CELLS: 4 },
   /**
+   * TUNABLE until the owner accepts a frame (docs/art-direction.md, "The rig
+   * falls with depth"; #2216). How the shared rig's two directional lights
+   * fall on an own model's cladding (hullLight.ts). Under `d` metres of water
+   * a light keeps floor + (1 - floor) * exp(-d / FALLOFF_M) of itself, in
+   * true metres. The rim's floor stands over the key's, so the silhouette
+   * holds. A model takes one share, at its own depth. The floors stand where
+   * the darkest cladding still out-reads the palest prop, which keeps the
+   * whole rig, to the foot of Mid-Water.
+   */
+  HULL_RIG: { KEY_FLOOR: 0.55, RIM_FLOOR: 0.85, FALLOFF_M: 1500 },
+  /**
    * TUNABLE until the owner accepts a frame (docs/art-direction.md, "A hull's
    * shadow on the ground"; #2216). An own hull's and structure's shadow on
    * the ground under it (groundShadows.ts). `LEFT` is the share of the

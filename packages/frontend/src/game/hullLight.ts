@@ -2,7 +2,7 @@
  * The world's light on a model's cladding at the High graphics quality
  * (docs/art-direction.md, "What is built at High"; #1814).
  *
- * At Low a hull is lit by the shared rig and nothing else. At High its
+ * At Low a hull is lit by the shared rig and nothing else, at one strength. At High its
  * cladding is the world layer's: the world pass draws it (rosterBatches.ts),
  * so the water takes its light as it takes the ground's, and the occlusion,
  * the bloom and the grade reach it. This patch adds the two lights the ground
@@ -20,6 +20,9 @@
  * Both are added to the rig's indirect light, where three sums an ambient,
  * and again as what a face mirrors, so a metalled plate answers them too.
  *
+ * - **The rig itself falls with depth** (#2216; docs/art-direction.md, "The
+ *   rig falls with depth"): its key and rim, by the water over the model, one
+ *   share a model. The rim keeps more, so the outline holds.
  * - **The world's own sources**, each from where it stands (worldLights.ts
  *   `sourceCells`; #2216; docs/art-direction.md, "A hull beside a source").
  *   A pool is the light on the ground under a hull, which for a hull off to
@@ -63,6 +66,7 @@ import {
   DataTexture,
   FloatType,
   RGBAFormat,
+  ShaderChunk,
   Vector2,
   Vector3,
   type MeshStandardMaterial,
@@ -71,6 +75,7 @@ import {
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { LANTERN_SPILL_GLSL, LANTERN_SPILL_UNIFORMS, NO_LANTERN } from './lanternSpill.ts';
 import { LIT_IRRADIANCE_GLSL } from './litGround.ts';
+import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
 import { CASTER_ATTRIBUTE } from './searchlightCast.ts';
 import { NO_CASTER, SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
 import { SOURCE_TEXELS_WIDE, type SourceCells } from './worldLights.ts';
@@ -141,7 +146,11 @@ const VERTEX_HEAD = `
 attribute float ${CASTER_ATTRIBUTE};
 #endif
 varying vec3 vHullWorld;
-varying float vHullSelf;`;
+varying float vHullSelf;
+uniform vec3 uHullSeat;
+varying vec2 vHullRig;`;
+
+const RIG = HIGH_GRAPHICS.HULL_RIG;
 
 // A hull is drawn instanced (rosterBatches.ts), and its place is its own
 // instance's.
@@ -157,6 +166,16 @@ const VERTEX_BODY = `
   #ifdef USE_INSTANCING
     vHullSelf = ${CASTER_ATTRIBUTE};
   #endif
+  // One share a model, at its own depth. A drawn metre is 4.5 m of water, so
+  // a share taken a fragment would light a Bastion's roof as if it stood
+  // 580 m over its foot, and would move with the dolly.
+  vec4 hullSeat = vec4( uHullSeat, 1.0 );
+  #ifdef USE_INSTANCING
+    hullSeat = instanceMatrix * hullSeat;
+  #endif
+  float hullUnderM = max( 0.0, - ( modelMatrix * hullSeat ).y / ${glsl(DEPTH_VISUAL_M_PER_M)} );
+  // x: the key's share. y: the rim's.
+  vHullRig = mix( vec2( ${glsl(RIG.KEY_FLOOR)}, ${glsl(RIG.RIM_FLOOR)} ), vec2( 1.0 ), exp( - hullUnderM / ${glsl(RIG.FALLOFF_M)} ) );
 }`;
 
 const { LID, POOL, POOL_REACH_M } = HIGH_GRAPHICS.HULL_LIGHT;
@@ -169,6 +188,7 @@ uniform sampler2D uHullPools;
 uniform vec2 uHullPoolMap;
 varying vec3 vHullWorld;
 varying float vHullSelf;
+varying vec2 vHullRig;
 ${LIT_IRRADIANCE_GLSL}
 ${SEARCHLIGHT_GLSL}
 ${LANTERN_SPILL_GLSL}
@@ -283,6 +303,27 @@ export const HULL_LIGHT_ANCHORS = {
   fragment: ['#include <common>', '#include <lights_fragment_begin>'],
 } as const;
 
+/** Where three has one directional light in hand, before it shades by it. */
+const RIG_LINE = 'getDirectionalLightInfo( directionalLight, directLight );';
+
+/**
+ * three's own light sums, with the rig's two lights at this model's shares.
+ * three unrolls the loop after this hook runs, so the index is its own
+ * UNROLLED_LOOP_INDEX: 0 is the key and the rest the rim, in the order
+ * PerspectiveView.ts adds them. Read here and not at import, so a three that
+ * moved the line stops High and leaves Low alone.
+ */
+function fallenRig(): string {
+  const chunk = ShaderChunk.lights_fragment_begin;
+  if (chunk.split(RIG_LINE).length !== 2) {
+    throw new Error('three moved its directional light sum: hullLight.ts scales it');
+  }
+  return chunk.replace(
+    RIG_LINE,
+    `${RIG_LINE}\n\t\tdirectLight.color *= ( UNROLLED_LOOP_INDEX == 0 ) ? vHullRig.x : vHullRig.y;`
+  );
+}
+
 /** The program with the world's light read into it. Exported for the test that holds the anchors. */
 export function patchHullLight(shader: { vertexShader: string; fragmentShader: string }): void {
   const after = (source: string, anchor: string, text: string): string =>
@@ -294,14 +335,16 @@ export function patchHullLight(shader: { vertexShader: string; fragmentShader: s
     vBegin,
     VERTEX_BODY
   );
-  shader.fragmentShader = after(
-    after(shader.fragmentShader, fCommon, FRAGMENT_HEAD),
+  if (!shader.fragmentShader.includes(fLight)) {
+    throw new Error('three moved its light sums: hullLight.ts adds to them');
+  }
+  shader.fragmentShader = after(shader.fragmentShader, fCommon, FRAGMENT_HEAD).replace(
     fLight,
-    FRAGMENT_LIGHT
+    () => fallenRig() + FRAGMENT_LIGHT
   );
 }
 
-const HULL_LIGHT_KEY = ':hull-light-7';
+const HULL_LIGHT_KEY = ':hull-light-8';
 
 /**
  * Light one cladding material by the world. A lamp is left as it is. Chained
@@ -310,12 +353,14 @@ const HULL_LIGHT_KEY = ':hull-light-7';
  * one: the surface leans the normal this reads, and shades the light this
  * adds with the rest of the indirect light.
  */
-export function installHullLight(material: MeshStandardMaterial): boolean {
+export function installHullLight(material: MeshStandardMaterial, seat = new Vector3()): boolean {
   if (material.emissive.getHex() !== 0) return false;
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
+    // The point of its geometry that stands at the model's own depth.
+    shader.uniforms.uHullSeat = { value: seat };
     Object.assign(
       shader.uniforms,
       UNIFORMS,

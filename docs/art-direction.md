@@ -390,7 +390,8 @@ the occlusion, the bloom and the grade reach it.
   on a keel, a quarter on a flank and none on a back, so the light shapes the hull. A
   keel over a vent field goes amber and its back does not. That share is well short of
   the ground's, since a hull that outshone the ground under it would read as loud
-  (gate 3). Both are added as indirect light, so a navy's
+  (gate 3). In development, the rig falls with depth and a source lights a hull beside it
+  as well as over it (the next two sections). Both are added as indirect light, so a navy's
   surface shades them with the rest, and again as what a face mirrors, so a metalled
   plate answers them.
 - **The ink and its register do not move.** Colour is never written: hue is the
@@ -427,6 +428,35 @@ Read on those frames: a mark that crosses a hull's body reads over a hull a pool
 (#1814, D2). Still open, since no frame has tested either: whether a hull's glint feeding
 the bloom reads as loudness (gate 3, limit 5), and a second navy, since the crater seats
 the Commune's three hulls alone.
+
+#### The rig falls with depth
+
+*In development
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)). No frame is
+accepted yet, and every number here is TUNABLE.*
+
+The rig stands at one strength at every depth, and the Lid's glow on the ground does not.
+So a hull that dives gained on the ground round it: by arithmetic its back takes 5 times
+the light level ground does at 300 m and 7 times at 1,650 m. At High the rig's key and rim
+now fall on an own model's cladding with the water over it, and that 7 is 6.
+
+- **The rim keeps more than the key**, so the outline holds where the body darkens.
+- **Neither goes out.** Dropping the rig was refused above, since a hull went flat.
+- **A model takes one share**, a hull at its middle and a structure at its foot. Depth is
+  drawn at 0.22, so a share taken point by point would light a Bastion's roof as if it
+  stood 580 m over its own foot, and would move as the camera pulls back.
+- **The ambient and the water's reflections stay**, and so does every light the world adds.
+- **Props, life and a contact keep the whole rig.** The floors are set so that, by
+  arithmetic on a matte face, an own hull's darkest cladding still draws over the palest
+  prop to the foot of Mid-Water.
+
+It is quiet where the fleet starts: a back loses 5% of its light at 300 m and 9% at 600 m.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| Share of itself the key never falls under | `HULL_RIG.KEY_FLOOR` | 0.55 |
+| The same for the rim | `HULL_RIG.RIM_FLOOR` | 0.85 |
+| Water over a model at which what is over the floor has fallen to 1/e, metres | `HULL_RIG.FALLOFF_M` | 1500 |
 
 #### A hull beside a source
 
