@@ -712,7 +712,7 @@ Harvesters do not change. L is the larger reading. Its 240 are on the four scout
 Harvesters nor the contact at the frame's centre changes. The two scouts that stand in front of the piers carry the 38 pixels
 over 2 levels, 22 on the west one up to 27 and 16 on the east one up to 8, where the pier's
 lit stone stands behind a hull 13 px tall (`q-E-L-changed.png`). One pixel counts as inner:
-on the middle scout, by one level. By §9's and §11's words the pixels changed at all three stations;
+on the nearer of the two middle scouts, by one level. By §9's and §11's words the pixels changed at all three stations;
 whether an edge's blend counts is on Look Calls.
 
 ### The ember
@@ -817,9 +817,9 @@ Still owed:
   surface shimmering in motion: §11 leaves both to the owner. `q-S-on-S-030s.png`,
   [the GPU's S](../issue-1637/gpu/arch-lean/gpu-lean-S-on-S-030s.png) and
   `clip-lean-H-to-S.mp4` are the frames; the shimmer wants the GPU clips.
-- **Two readings, on Look Calls.** Lamp 1's window at C, and the hulls' edge pixels: 140 on
-  the escorts at C, 20 at H with 12 more on contacts, and 240 at L. Neither is fixed here: the
-  look is frozen.
+- **Two readings, on Look Calls.** Lamp 1's window at C, and the hulls' changed pixels: 140
+  on the escorts at C, 20 at H with 12 more on contacts, and 240 at L, one of them inside a
+  hull. Neither is fixed here: the look is frozen.
 
 ## Related
 
