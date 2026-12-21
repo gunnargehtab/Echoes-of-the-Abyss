@@ -228,8 +228,7 @@ repeating it:
   plus a runtime shape for everything a client sends.
 - [Two clocks](packages/backend/CLAUDE.md#two-clocks) — the 60 Hz step and the 2 ms Echo
   budget, both asserted on counted work rather than on a stopwatch.
-- [Style](CLAUDE.md#style) — Prettier's settings, and what a comment in this codebase is
-  for.
+- [Style](CLAUDE.md#style) — Prettier, and what a comment in this codebase is for.
 
 `npm run format` settles the last one. The rest are reviewed.
 

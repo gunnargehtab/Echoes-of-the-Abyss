@@ -226,8 +226,9 @@ section replaces the generic check-in cadence:
 
 The owner chose this on 21 October (#1483). Green pull requests from the loop sat
 for hours waiting on a manual merge, and one session merged 27 in a row by hand.
-The repository has no branch protection, so GitHub's own auto-merge would merge at
-once; `.claude/settings.json` denies `enable_pr_auto_merge` under every GitHub tool
+A ruleset on `main` requires the CI checks and `automerge-guard` by name (#2198),
+but none of the other conditions below, so GitHub's own auto-merge would merge past
+them; `.claude/settings.json` denies `enable_pr_auto_merge` under every GitHub tool
 prefix `work-issue` §0 names, for that reason (#1941). The steward is the gate.
 Merge only when every condition below holds, and check them all again just before
 merging:

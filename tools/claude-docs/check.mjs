@@ -61,12 +61,14 @@
  * `CLAUDE.md` passed markdownlint by luck rather than by anything holding it
  * there. They are listed from git by a pathspec that also picks up a nested
  * `CLAUDE.md`, which is why #791's three nested files needed no edit here.
+ * `REVIEW.md` joined them in #2198: every reviewer reads it, and `loop-critic`
+ * grades each round against it, so it is the same kind of file.
  *
  * They lint under the **root** config rather than `.claude/`'s: none of the
- * three opens a paragraph with an issue number, so none needs MD018 turned off,
+ * four opens a paragraph with an issue number, so none needs MD018 turned off,
  * and a gate should not weaken a rule for files that pass it. The link check is
  * shared, and it is the relative-only one for a reason that now holds twice
- * over — these three name no external URL at all, so checking only what is
+ * over — these four name no external URL at all, so checking only what is
  * local costs nothing and keeps the gate offline.
  *
  * **The paths are checked as well as the links**, which is the half a link
@@ -162,6 +164,7 @@ const ROOT_DOCS = [
   ':(glob)**/CLAUDE.md',
   ':(glob)CONTRIBUTING.md',
   ':(glob).github/copilot-instructions.md',
+  ':(glob)REVIEW.md',
 ];
 
 /**
@@ -357,10 +360,15 @@ const rootFiles = gitLs(ROOT_DOCS);
 if (rootFiles === null) process.exit(1);
 // A pathspec set that matches nothing lints nothing and exits 0, which is the
 // silent pass this gate exists to refuse. Membership rather than a count: the
-// `**` pathspec brought #791's nested files in, so a count of three no longer
-// distinguishes "all three present" from "CONTRIBUTING.md gone, a nested file
-// in its place".
-const REQUIRED_ROOT_DOCS = ['CLAUDE.md', 'CONTRIBUTING.md', '.github/copilot-instructions.md'];
+// `**` pathspec brought #791's nested files in, so a count no longer
+// distinguishes "all present" from "CONTRIBUTING.md gone, a nested file in its
+// place".
+const REQUIRED_ROOT_DOCS = [
+  'CLAUDE.md',
+  'CONTRIBUTING.md',
+  '.github/copilot-instructions.md',
+  'REVIEW.md',
+];
 const missingRoot = REQUIRED_ROOT_DOCS.filter((file) => !rootFiles.includes(file));
 if (missingRoot.length > 0) {
   process.stderr.write(
@@ -492,7 +500,7 @@ if (badModels.length > 0) {
 process.stdout.write('agent models: all spawnable\n');
 
 // Two lint runs, two configs: .claude/'s turns MD018 off for the register those
-// files use, and the root three neither need that nor should get it.
+// files use, and the root four neither need that nor should get it.
 const lintClaude = spawn(
   npx,
   ['--no', '--', 'markdownlint', '--config', '.claude/.markdownlint.json', ...files],

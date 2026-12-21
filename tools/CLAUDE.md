@@ -116,9 +116,9 @@ tools/claude-docs  markdownlint, a relative-link check, and a path check over
                    #748 and had already drifted, and since #795 the root
                    CLAUDE.md, CONTRIBUTING.md and
                    .github/copilot-instructions.md, which were outside all three
-                   doc gates. The root three are listed by a pathspec that also
-                   catches a nested CLAUDE.md, so the three files #791 split out
-                   arrived gated too. check.mjs also decides the scope, and
+                   doc gates, joined by REVIEW.md in #2198. The root four are
+                   listed by a pathspec that also catches a nested CLAUDE.md, so
+                   the three files #791 split out arrived gated too. check.mjs also decides the scope, and
                    decides it closed: a skill in neither of its two lists fails,
                    a listed skill that is gone fails, and a
                    tracked document that is neither linted nor vendored fails —
@@ -138,7 +138,7 @@ tools/claude-docs  markdownlint, a relative-link check, and a path check over
                    an agent pinned to a model no one can spawn. Configs are
                    .claude/.markdownlint.json, which extends the root one and
                    turns MD018 off because those files open paragraphs with
-                   issue numbers — the root three neither need that nor get it —
+                   issue numbers — the root four neither need that nor get it —
                    and .claude/.markdown-link-check.json, which checks relative
                    links only, because a link between two of these files is
                    the one that goes stale unread. Runs in npm run gates

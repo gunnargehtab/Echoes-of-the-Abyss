@@ -77,14 +77,6 @@ after editing `packages/shared`, run it yourself before calling a workspace scri
 
 ## Architecture
 
-```text
-packages/shared    @echoes/shared — types, tuning constants, Echo Layer math.
-packages/backend   Colyseus server. Owns the simulation. Node + esbuild bundle.
-packages/frontend  React shell, three.js under PixiJS. A terminal, not a sim.
-tools/             Every harness and gate; tools/CLAUDE.md gives each its line.
-docs/              The design bible, and the source of every SPEC number.
-```
-
 `tools/`, `packages/backend/`, `packages/frontend/` and `docs/` each have a `CLAUDE.md` for what
 binds that directory only, loaded for a session working under it. What stays here binds two or more.
 
@@ -136,10 +128,8 @@ and why Colyseus *schema* state is a different channel.
 
 ## Style
 
-Prettier: 100 columns, single quotes, ES5 trailing commas, semicolons. It covers
-`packages/**`, `tools/**/*.{js,json}` and root JSON — deliberately **not** `docs/`, which
-is authored prose linted by markdownlint instead. Comments explain *why*, not *what*, and
-several encode hard-won gotchas: match that register; don't strip them when refactoring.
+`npm run format` applies `.prettierrc`, and `format:check` blocks. Comments explain *why*, not
+*what*, and several encode hard-won gotchas: match that register; don't strip them when refactoring.
 
 ## Design constraints worth knowing before you touch gameplay
 
@@ -153,11 +143,11 @@ its numbers in digits with units, and nothing shown carries Markdown or a `§` (
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `checks`,
-`models`, two test shards and `docs` run in parallel; `build` requires checks and models
-to pass. All three doc gates block, so a dead link in `docs/` fails the build.
-`automerge-guard.yml` gates only the steward's merge of an `automerge` pull request, and
-`pages.yml`, `pr-body.yml`, `labels.yml` and `deploy.yml` gate nothing; each header says what it does.
+A ruleset on `main`, set in GitHub and not in this tree, requires a pull request and five checks
+by name: `build`, `test (shard 1)`, `test (shard 2)`, `docs` and `automerge-guard` (#2198). It
+also refuses a force-push to `main` or its deletion. A job skipped by its own `if` counts as
+passed, so `build` asserts the results of `checks` and `models` itself, and `automerge-guard`
+passes a pull request without the label. Each workflow's header says what it does.
 
 ## Contributing
 
@@ -195,5 +185,5 @@ The critic has no `Edit` and no `Write`: **a generator that also grades itself i
 gate** (#540). And **a change gets five rounds, a cap a person sets**: reaching it is a
 stall, and the pull request stays open with its findings listed in the body.
 
-Related: `README.md` · `CONTRIBUTING.md` · `SETUP.md` · `docs/README.md` ·
+Related: `README.md` · `CONTRIBUTING.md` · `REVIEW.md` · `SETUP.md` · `docs/README.md` ·
 `docs/DEVELOPER_QUICKSTART.md` · `.github/copilot-instructions.md`
