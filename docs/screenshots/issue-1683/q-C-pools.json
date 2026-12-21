@@ -1,0 +1,825 @@
+{
+  "tag": "q-C-pools",
+  "mode": "pools",
+  "url": "http://localhost:5173/?arch-study=1",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "dpr": 1,
+  "settings": null,
+  "reducedMotion": true,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "modelsTick": 792,
+  "modelBacked": 6,
+  "requested": [
+    2700,
+    2200,
+    420,
+    {
+      "pitchDeg": 15,
+      "yawDeg": 25,
+      "focusDepthM": 1300
+    }
+  ],
+  "particles": false,
+  "settings9": [
+    {
+      "name": "on",
+      "switches": {
+        "pools": true,
+        "lamps": true,
+        "bounce": 9,
+        "grade": true,
+        "ceiling": 0.1
+      },
+      "tick": 1944,
+      "actual": {
+        "focus": {
+          "xM": 2700,
+          "zM": 2200,
+          "depthM": 1300
+        },
+        "distance": 420,
+        "pitchDeg": 15,
+        "yawDeg": 25
+      },
+      "conn": "q-C-pools-on-conn.png",
+      "mask": "q-C-pools-on-mask.png",
+      "lamps": [
+        {
+          "x": 1113.458072814806,
+          "y": 708.7841245634681,
+          "maxLuma": 90.2,
+          "brightest": {
+            "x": 1111,
+            "y": 705,
+            "rgb": [
+              113,
+              86,
+              65
+            ]
+          },
+          "warmMax": 90.2,
+          "warmest": {
+            "x": 1111,
+            "y": 705,
+            "rgb": [
+              113,
+              86,
+              65
+            ]
+          }
+        },
+        {
+          "x": 1400.2378338604708,
+          "y": 711.1790316017816,
+          "maxLuma": 122.1,
+          "brightest": {
+            "x": 1395,
+            "y": 714,
+            "rgb": [
+              101,
+              126,
+              146
+            ]
+          },
+          "warmMax": 92,
+          "warmest": {
+            "x": 1397,
+            "y": 707,
+            "rgb": [
+              114,
+              88,
+              67
+            ]
+          }
+        },
+        {
+          "x": 10.555190365377278,
+          "y": 518.2894334751838,
+          "maxLuma": 80.6,
+          "brightest": {
+            "x": 9,
+            "y": 516,
+            "rgb": [
+              101,
+              77,
+              56
+            ]
+          },
+          "warmMax": 80.6,
+          "warmest": {
+            "x": 9,
+            "y": 516,
+            "rgb": [
+              101,
+              77,
+              56
+            ]
+          }
+        },
+        {
+          "x": 106.5681322517942,
+          "y": 509.23794350929734,
+          "maxLuma": 80.7,
+          "brightest": {
+            "x": 105,
+            "y": 507,
+            "rgb": [
+              102,
+              77,
+              54
+            ]
+          },
+          "warmMax": 80.7,
+          "warmest": {
+            "x": 105,
+            "y": 507,
+            "rgb": [
+              102,
+              77,
+              54
+            ]
+          }
+        }
+      ],
+      "masks": {
+        "stone_dark": {
+          "outside": {
+            "pixels": 399652,
+            "meanLuma": 18.11,
+            "maxLuma": 100.7,
+            "brightest": {
+              "x": 1338,
+              "y": 400,
+              "rgb": [
+                78,
+                105,
+                125
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 24314,
+            "meanLuma": 22.03,
+            "maxLuma": 59.4,
+            "brightest": {
+              "x": 1404,
+              "y": 668,
+              "rgb": [
+                44,
+                62,
+                79
+              ]
+            }
+          }
+        },
+        "structure_rib": {
+          "outside": {
+            "pixels": 61604,
+            "meanLuma": 12.47,
+            "maxLuma": 164.1,
+            "brightest": {
+              "x": 1019,
+              "y": 139,
+              "rgb": [
+                136,
+                170,
+                188
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 4218,
+            "meanLuma": 12.8,
+            "maxLuma": 125.1,
+            "brightest": {
+              "x": 1357,
+              "y": 665,
+              "rgb": [
+                100,
+                130,
+                151
+              ]
+            }
+          }
+        },
+        "silt_drift": {
+          "outside": {
+            "pixels": 4520,
+            "meanLuma": 46.37,
+            "maxLuma": 80.1,
+            "brightest": {
+              "x": 1246,
+              "y": 241,
+              "rgb": [
+                67,
+                83,
+                90
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 1044,
+            "meanLuma": 42.47,
+            "maxLuma": 54.7,
+            "brightest": {
+              "x": 1175,
+              "y": 713,
+              "rgb": [
+                52,
+                56,
+                50
+              ]
+            }
+          }
+        },
+        "civic_lamp": {
+          "outside": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          },
+          "inPools": {
+            "pixels": 193,
+            "meanLuma": 79.49,
+            "maxLuma": 99.8,
+            "brightest": {
+              "x": 1397,
+              "y": 715,
+              "rgb": [
+                104,
+                99,
+                96
+              ]
+            }
+          }
+        },
+        "laminate": {
+          "outside": {
+            "pixels": 10206,
+            "meanLuma": 39.74,
+            "maxLuma": 146.6,
+            "brightest": {
+              "x": 151,
+              "y": 737,
+              "rgb": [
+                100,
+                165,
+                101
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        },
+        "hullLamp": {
+          "outside": {
+            "pixels": 66,
+            "meanLuma": 184.5,
+            "maxLuma": 211.8,
+            "brightest": {
+              "x": 775,
+              "y": 764,
+              "rgb": [
+                151,
+                239,
+                122
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        }
+      }
+    },
+    {
+      "name": "pools-off",
+      "switches": {
+        "pools": false,
+        "lamps": true,
+        "bounce": 9,
+        "grade": true,
+        "ceiling": 0.1
+      },
+      "tick": 2100,
+      "actual": {
+        "focus": {
+          "xM": 2700,
+          "zM": 2200,
+          "depthM": 1300
+        },
+        "distance": 420,
+        "pitchDeg": 15,
+        "yawDeg": 25
+      },
+      "conn": "q-C-pools-pools-off-conn.png",
+      "mask": "q-C-pools-pools-off-mask.png",
+      "lamps": [
+        {
+          "x": 1113.458072814806,
+          "y": 708.7841245634681,
+          "maxLuma": 90.2,
+          "brightest": {
+            "x": 1111,
+            "y": 705,
+            "rgb": [
+              113,
+              86,
+              65
+            ]
+          },
+          "warmMax": 90.2,
+          "warmest": {
+            "x": 1111,
+            "y": 705,
+            "rgb": [
+              113,
+              86,
+              65
+            ]
+          }
+        },
+        {
+          "x": 1400.2378338604708,
+          "y": 711.1790316017816,
+          "maxLuma": 121.1,
+          "brightest": {
+            "x": 1400,
+            "y": 701,
+            "rgb": [
+              96,
+              126,
+              147
+            ]
+          },
+          "warmMax": 92,
+          "warmest": {
+            "x": 1397,
+            "y": 707,
+            "rgb": [
+              114,
+              88,
+              67
+            ]
+          }
+        },
+        {
+          "x": 10.555190365377278,
+          "y": 518.2894334751838,
+          "maxLuma": 80.6,
+          "brightest": {
+            "x": 9,
+            "y": 516,
+            "rgb": [
+              101,
+              77,
+              56
+            ]
+          },
+          "warmMax": 80.6,
+          "warmest": {
+            "x": 9,
+            "y": 516,
+            "rgb": [
+              101,
+              77,
+              56
+            ]
+          }
+        },
+        {
+          "x": 106.5681322517942,
+          "y": 509.23794350929734,
+          "maxLuma": 80.7,
+          "brightest": {
+            "x": 105,
+            "y": 507,
+            "rgb": [
+              102,
+              77,
+              54
+            ]
+          },
+          "warmMax": 80.7,
+          "warmest": {
+            "x": 105,
+            "y": 507,
+            "rgb": [
+              102,
+              77,
+              54
+            ]
+          }
+        }
+      ],
+      "masks": {
+        "stone_dark": {
+          "outside": {
+            "pixels": 423966,
+            "meanLuma": 18.26,
+            "maxLuma": 100.7,
+            "brightest": {
+              "x": 1338,
+              "y": 400,
+              "rgb": [
+                78,
+                105,
+                125
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        },
+        "structure_rib": {
+          "outside": {
+            "pixels": 65822,
+            "meanLuma": 12.45,
+            "maxLuma": 164.1,
+            "brightest": {
+              "x": 1019,
+              "y": 139,
+              "rgb": [
+                136,
+                170,
+                188
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        },
+        "silt_drift": {
+          "outside": {
+            "pixels": 5564,
+            "meanLuma": 45.48,
+            "maxLuma": 80.1,
+            "brightest": {
+              "x": 1246,
+              "y": 241,
+              "rgb": [
+                67,
+                83,
+                90
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        },
+        "civic_lamp": {
+          "outside": {
+            "pixels": 193,
+            "meanLuma": 79.01,
+            "maxLuma": 98,
+            "brightest": {
+              "x": 1397,
+              "y": 715,
+              "rgb": [
+                99,
+                98,
+                95
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        },
+        "laminate": {
+          "outside": {
+            "pixels": 10206,
+            "meanLuma": 39.74,
+            "maxLuma": 146.6,
+            "brightest": {
+              "x": 151,
+              "y": 737,
+              "rgb": [
+                100,
+                165,
+                101
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        },
+        "hullLamp": {
+          "outside": {
+            "pixels": 66,
+            "meanLuma": 184.5,
+            "maxLuma": 211.8,
+            "brightest": {
+              "x": 775,
+              "y": 764,
+              "rgb": [
+                151,
+                239,
+                122
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        }
+      }
+    },
+    {
+      "name": "glass-dark",
+      "switches": {
+        "pools": true,
+        "lamps": false,
+        "bounce": 9,
+        "grade": true,
+        "ceiling": 0.1
+      },
+      "tick": 2232,
+      "actual": {
+        "focus": {
+          "xM": 2700,
+          "zM": 2200,
+          "depthM": 1300
+        },
+        "distance": 420,
+        "pitchDeg": 15,
+        "yawDeg": 25
+      },
+      "conn": "q-C-pools-glass-dark-conn.png",
+      "mask": "q-C-pools-glass-dark-mask.png",
+      "lamps": [
+        {
+          "x": 1113.458072814806,
+          "y": 708.7841245634681,
+          "maxLuma": 67.2,
+          "brightest": {
+            "x": 1116,
+            "y": 712,
+            "rgb": [
+              65,
+              67,
+              75
+            ]
+          },
+          "warmMax": 19.1,
+          "warmest": {
+            "x": 1117,
+            "y": 708,
+            "rgb": [
+              27,
+              17,
+              16
+            ]
+          }
+        },
+        {
+          "x": 1400.2378338604708,
+          "y": 711.1790316017816,
+          "maxLuma": 122.1,
+          "brightest": {
+            "x": 1395,
+            "y": 714,
+            "rgb": [
+              101,
+              126,
+              146
+            ]
+          },
+          "warmMax": 18.1,
+          "warmest": {
+            "x": 1404,
+            "y": 709,
+            "rgb": [
+              26,
+              16,
+              15
+            ]
+          }
+        },
+        {
+          "x": 10.555190365377278,
+          "y": 518.2894334751838,
+          "maxLuma": 46.8,
+          "brightest": {
+            "x": 12,
+            "y": 512,
+            "rgb": [
+              44,
+              47,
+              53
+            ]
+          },
+          "warmMax": null,
+          "warmest": null
+        },
+        {
+          "x": 106.5681322517942,
+          "y": 509.23794350929734,
+          "maxLuma": 56.7,
+          "brightest": {
+            "x": 109,
+            "y": 503,
+            "rgb": [
+              54,
+              57,
+              61
+            ]
+          },
+          "warmMax": null,
+          "warmest": null
+        }
+      ],
+      "masks": {
+        "stone_dark": {
+          "outside": {
+            "pixels": 399652,
+            "meanLuma": 18.11,
+            "maxLuma": 100.7,
+            "brightest": {
+              "x": 1338,
+              "y": 400,
+              "rgb": [
+                78,
+                105,
+                125
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 24314,
+            "meanLuma": 22.02,
+            "maxLuma": 59.4,
+            "brightest": {
+              "x": 1404,
+              "y": 668,
+              "rgb": [
+                44,
+                62,
+                79
+              ]
+            }
+          }
+        },
+        "structure_rib": {
+          "outside": {
+            "pixels": 61604,
+            "meanLuma": 12.47,
+            "maxLuma": 164.1,
+            "brightest": {
+              "x": 1019,
+              "y": 139,
+              "rgb": [
+                136,
+                170,
+                188
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 4218,
+            "meanLuma": 12.67,
+            "maxLuma": 125.1,
+            "brightest": {
+              "x": 1357,
+              "y": 665,
+              "rgb": [
+                100,
+                130,
+                151
+              ]
+            }
+          }
+        },
+        "silt_drift": {
+          "outside": {
+            "pixels": 4520,
+            "meanLuma": 46.37,
+            "maxLuma": 80.1,
+            "brightest": {
+              "x": 1246,
+              "y": 241,
+              "rgb": [
+                67,
+                83,
+                90
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 1044,
+            "meanLuma": 42.47,
+            "maxLuma": 54.7,
+            "brightest": {
+              "x": 1175,
+              "y": 713,
+              "rgb": [
+                52,
+                56,
+                50
+              ]
+            }
+          }
+        },
+        "civic_lamp": {
+          "outside": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          },
+          "inPools": {
+            "pixels": 193,
+            "meanLuma": 8.66,
+            "maxLuma": 58.2,
+            "brightest": {
+              "x": 1403,
+              "y": 714,
+              "rgb": [
+                52,
+                59,
+                68
+              ]
+            }
+          }
+        },
+        "laminate": {
+          "outside": {
+            "pixels": 10206,
+            "meanLuma": 39.74,
+            "maxLuma": 146.6,
+            "brightest": {
+              "x": 151,
+              "y": 737,
+              "rgb": [
+                100,
+                165,
+                101
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        },
+        "hullLamp": {
+          "outside": {
+            "pixels": 66,
+            "meanLuma": 184.5,
+            "maxLuma": 211.8,
+            "brightest": {
+              "x": 775,
+              "y": 764,
+              "rgb": [
+                151,
+                239,
+                122
+              ]
+            }
+          },
+          "inPools": {
+            "pixels": 0,
+            "meanLuma": null,
+            "maxLuma": null,
+            "brightest": null
+          }
+        }
+      }
+    }
+  ]
+}

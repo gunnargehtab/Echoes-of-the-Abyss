@@ -7,7 +7,8 @@
  * It compares the conn canvas of the two takes over the pixels the mask gives
  * an own hull in both (archMask.ts: 5 its laminate, 6 its lamp glass), whole
  * and inside each escort's screen box, and prints each pixel's largest channel
- * difference out of 255, as tools/render-stack/framediff.mjs reads a pair. A
+ * difference out of 255, with the same figure for the box's other pixels, the
+ * ground behind the hull, as tools/render-stack/framediff.mjs reads a pair. A
  * third tag is a second take of the second's half and a fourth of the first's,
  * each read against its own half the same way: the floor two sessions of one
  * half leave. `--out=<png>` writes the first take dimmed to half, red where one
@@ -31,7 +32,7 @@ const hull = (code) => code === 5 || code === 6;
 function read(a, b, box = null) {
   const { width: w, height: h } = a.conn;
   const [x0, y0, x1, y1] = box ?? [0, 0, w, h];
-  const out = { pixels: 0, moved: 0, over2: 0, max: 0, sum: 0, onlyA: 0, onlyB: 0, inner: 0, innerMoved: 0 };
+  const out = { pixels: 0, moved: 0, over2: 0, max: 0, sum: 0, onlyA: 0, onlyB: 0, inner: 0, innerMoved: 0, ground: 0, groundSum: 0, groundMax: 0 };
   // Inner: every pixel within two of it is a hull's in both takes, so neither
   // the canvas's edge blend nor the chromatic split reaches past the hull.
   const inner = (x, y) => {
@@ -50,12 +51,18 @@ function read(a, b, box = null) {
       const inA = hull(a.mask.pixels[i]);
       const inB = hull(b.mask.pixels[i]);
       if (inA !== inB) out[inA ? 'onlyA' : 'onlyB']++;
-      if (!inA || !inB) continue;
       const d = Math.max(
         Math.abs(a.conn.pixels[i] - b.conn.pixels[i]),
         Math.abs(a.conn.pixels[i + 1] - b.conn.pixels[i + 1]),
         Math.abs(a.conn.pixels[i + 2] - b.conn.pixels[i + 2])
       );
+      // What is behind the hulls: every pixel of the box that is no hull's in either take.
+      if (!inA && !inB) {
+        out.ground++;
+        out.groundSum += d;
+        if (d > out.groundMax) out.groundMax = d;
+      }
+      if (!inA || !inB) continue;
       out.pixels++;
       out.sum += d;
       const isInner = inner(x, y);
@@ -75,7 +82,8 @@ const line = (name, r) =>
   console.log(
     `${name.padEnd(28)} hull pixels ${String(r.pixels).padStart(6)}, changed ${r.moved}, by more than 2 ${r.over2}, ` +
       `largest ${r.max}, mean ${r.pixels ? (r.sum / r.pixels).toFixed(3) : '—'}; ` +
-      `of ${r.inner} inner pixels ${r.innerMoved} changed; in one mask only ${r.onlyA} / ${r.onlyB}`
+      `of ${r.inner} inner pixels ${r.innerMoved} changed; in one mask only ${r.onlyA} / ${r.onlyB}; ` +
+      `the ${r.ground} other pixels of the box changed by ${r.ground ? (r.groundSum / r.ground).toFixed(2) : '—'} on average, ${r.groundMax} at most`
   );
 
 function pair(a, b) {

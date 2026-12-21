@@ -499,26 +499,285 @@ What the table does not settle:
 
 The escorts' pixels were not re-read in this round.
 
+## §9's set on the accepted arch, 21 December
+
+The owner accepted the leaning arch on 17 December
+([§11](../../sorrowgate-arch-study.md), "Decision of 16 December"). This is the rest of §9's
+evidence on it. Nothing in the arch, its materials, its light or a number changed: a reading
+that fails is recorded here and put to the owner on Look Calls, not fixed.
+
+Every frame is `main` at `226cb66b` with one commit over it, `eb4ba727`, which adds a
+capture switch and draws nothing differently until it is thrown ("The escorts' pixels").
+Each is the real client through Tutorial → briefing → Descend, one fresh session a frame,
+1920 × 1080 at device pixel ratio 1, HUD on, default settings. The renderer is SwiftShader in
+every JSON, so the frames guide and none is offered for acceptance; no millisecond here is
+evidence. The store asks for High, the default since #2175, and the prologue draws Low
+(`graphicsQuality.drawn`: "unavailable: the world map is not lit yet"), so every frame's
+passes are round 9's: `canvas`, `split-copy`, `split`, and the lamp halo's four at L.
+
+```sh
+# a station, the study on; drop ?arch-study=1 for the off half
+VIEW_W=1920 VIEW_H=1080 SPAN_Z=45 SPAN_Y=290.95 SHOTS=C@30 TAG=q-C-on \
+  node .claude/skills/run-game/scripts/drive.mjs --entry tutorial \
+  --url 'http://localhost:5173/?arch-study=1' --out <dir> \
+  --steps docs/screenshots/issue-1674/capture.mjs
+# a palette: SETTINGS_JSON='{"palette":"deuteranopia"}'; reduced motion: REDUCED_MOTION=1
+# the transit pair: SHOTS=H@635,H@655 TAG=q-T-on
+# the other readings: MODE=switches|pools|escort|ember|control|return TAG=<tag> and
+#   --steps docs/screenshots/issue-1683/section9.mjs, whose header has each mode's line
+```
+
+### The quartet at T+00:30, on and off
+
+A pair's halves were retaken in turn until one of each read the same tick
+(`q-<station>-tries.json` lists every take). Every frame's HUD clock reads T+00:30. Six hull
+models stood in every session, between ticks 732 and 852, and none counted the array
+fallback.
+
+| Station | On | Off | Reading tick, both | Calls on / off | Triangles on / off | Near-black on / off |
+| --- | --- | --- | --- | --- | --- | --- |
+| H, the unmodified opening | `q-H-on-H-030s.png` | `q-H-off-H-030s.png` | 1812 | 54 / 49 | 126,781 / 124,151 | 98.90 % / 99.56 % |
+| C, §9's pose of 3 December | `q-C-on-C-030s.png` | `q-C-off-C-030s.png` | 1812 | 34 / 29 | 107,273 / 104,643 | 96.46 % / 99.09 % |
+| L | `q-L-on-L-030s.png` | `q-L-off-L-030s.png` | 1800 | 52 / 47 | 119,604 / 116,974 | 97.95 % / 98.24 % |
+| S | `q-S-on-S-030s.png` | `q-S-off-S-030s.png` | 1812 | 54 / 49 | 126,781 / 124,151 | 99.03 % / 99.32 % |
+
+The study is five calls and 2,630 triangles at every station: the landmark's four calls and
+the sift's one, with 256 motes. `q-H-on-H-030s-windows.png` and `q-L-on-L-030s-windows.png`
+draw §11's windows where they fell.
+
+`node docs/screenshots/issue-1683/criteria.mjs docs/screenshots/issue-1683 q` prints §11's
+criteria on this set, and every one holds, as on round 9's `z-*`:
+
+| §11 criterion | `q-*` |
+| --- | --- |
+| H, each pier window at least 5 over its floor window | +8.14 W, +8.94 E |
+| H, the opening at least 5 under both piers | 8.88 under |
+| H, no arch pixel outside a pool over the escorts' brightest lamp pixel | 61.10 against 178.20 |
+| H, no arch window over the escorts' laminate mean | 28.01 against 35.00 |
+| H, each capital's south face over its floor window | 18.88 against 17.18 W, 20.38 against 17.16 E |
+| H, the capital, drum 1 and drum 0 at least 2 px tall over the floor, ten columns | 20–62, 13–17 and 13–18 rows |
+| H, near-black at most 0.1 point over 98.9 % | 98.90 % |
+| C, `structure_rib` and `stone_dark` masks at least 5 apart | 5.64 |
+| C, near-black inside 95–97 % | 96.46 % |
+| L, crown face and Descent wall windows at least 5 apart | 8.10 |
+
+C's masks still hold thinly, and the west capital's face clears its floor by 1.70.
+
+### The palettes and reduced motion
+
+H and C with the study on, each its own session at T+00:30, seeded through `SETTINGS_JSON`;
+each JSON's `settings` is the record the page held. The palette is in the frames: the contact
+log's TRACKED reads orange in deuteranopia and protanopia and red in tritanopia and the
+standard palette. Reduced motion is the browser's preference (`reducedMotion: true` in the
+JSON).
+
+| Setting | H | C | Reading tick H / C | C near-black | C lamp glass, lamps 0, 2, 3 |
+| --- | --- | --- | --- | --- | --- |
+| Deuteranopia | `q-H-deuteranopia-H-030s.png` | `q-C-deuteranopia-C-030s.png` | 1800 / 1812 | 96.46 % | 90.2, 80.6, 81.7 |
+| Protanopia | `q-H-protanopia-H-030s.png` | `q-C-protanopia-C-030s.png` | 1800 / 1812 | 96.45 % | 90.2, 80.6, 81.7 |
+| Tritanopia | `q-H-tritanopia-H-030s.png` | `q-C-tritanopia-C-030s.png` | 1824 / 1824 | 96.46 % | 90.2, 81.7, 82.9 |
+| Reduced motion | `q-H-reduced-H-030s.png` | `q-C-reduced-C-030s.png` | 1800 / 1800 | 96.49 % | 90.2, 80.6, 80.7 |
+
+The arch and the sift are the same in all eight: 54 calls at H and 34 at C, the landmark
+2,630 triangles, 256 motes, and H's near-black 98.90 to 98.91 %. The glass is the brightest
+pixel in a 28 px window round each lamp. Lamp 1's window reads 120 to 122 in every C frame:
+that is its housing's rim, not its glass ("C's lamps and pools").
+
+### The transit pair
+
+Two sessions, the study on and off, run side by side on one server start, each at H's pose
+re-applied at T+10:35 and T+10:55. The pose held in all four readings: focus (2550, 2553) on
+the seabed, 2,600 m, 55°, 0°, so the ground change drove no focus clamp.
+
+| Time | On | Off | Reading tick on / off | Landmark on | Lamps standing on | Calls on / off | Props on / off |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T+10:35 | `q-T-on-H-635s.png` | `q-T-off-H-635s.png` | 38112 / 38112 | intact, 2,630 triangles | 4 | 54 / 49 | 186 / 186 |
+| T+10:55 | `q-T-on-H-655s.png` | `q-T-off-H-655s.png` | 39300 / 39300 | ruined, 732 triangles | 0 | 42 / 38 | 198 / 198 |
+
+At 10:55 the ruin stands no lamp, the sift's 256 motes carry on and the cloud has settled
+(0 motes). The props read 49,244 triangles before the change and 50,356 after it in both
+halves.
+
+### C's lamps and pools
+
+§9 reads the lamp glass, the lit stone and the frame's dark fraction at C, on and off at one
+tick. Three takes read them at the pose of 3 December:
+
+- `q-C-on.json` and `q-C-off.json`, the pair at tick 1812.
+- `q-C-switches.json`: one session from T+00:30, as it stands, with the pools off and with the
+  glass dark through the study's switches, five frames a setting, the brightest glass kept
+  (`q-C-switches-on.png`, `-pools-off.png`, `-glass-dark.png`).
+- `q-C-pools.json`: the same three settings on one view held by reduced motion, with the
+  particles off, the canvas and the mask written out. `node
+  docs/screenshots/issue-1683/pools-read.mjs docs/screenshots/issue-1683 q-C-pools` reads
+  them pixel by pixel.
+
+| Reading at C | Lamp 0 | Lamp 1 | Lamp 2 | Lamp 3 |
+| --- | --- | --- | --- | --- |
+| The 28 px window as it stands (max luma, RGB) | 90.2 (113, 86, 65) | 124.9 (99, 130, 151) | 79.5 (100, 76, 54) | 83.3 (102, 80, 61) |
+| With the pools off: the glass alone | 90.2 | 125.9 | 80.6 | 81.7 |
+| With the glass dark: the stone alone | 66.2 (64, 66, 74) | 123.1 (98, 128, 149) | 51.1 (50, 51, 56) | 57.4 (54, 58, 62) |
+
+Near-black reads 96.46 % with the study on and 99.09 % off, 96.53 % in the switches' session
+and 96.50 % and 96.54 % with the pools off and the glass dark: inside C's 95–97 %, and the
+pools and the glass move it by under 0.1 point. The frame's brightest pixel is an escort's
+green navigation mark in both halves, luma 211.5 and RGB (151, 239, 117).
+
+At lamps 0, 2 and 3 the stone under the dark glass reads 51 to 66, under the glass beside it
+(80 to 90), under the ember's mean (79 to 82, below) and under the escorts' mark. #1637 read
+36 to 48 there, before the refinement's ceiling and bounce.
+
+**Lamp 1 does not read that way, and it goes to the owner.** The pose of 3 December brings the
+east pier's outer lamp into the frame, lit side on. Its window holds the rim of its own
+housing, which the mask gives to `structure_rib` and the key light catches: blue-grey at 123
+to 126 in every setting. `pools-read.mjs` on the held take:
+
+| Read on `q-C-pools` | Value |
+| --- | --- |
+| Lamp glass, brightest pixel and mean, pools off | 98.0 (99, 98, 95) at lamp 1; 79.0 over 193 px |
+| The most a pool adds to any one pixel | 10.1, on stone that then reads 29.9 |
+| What a pool adds, mean over its pixels | 0.75 on `structure_rib`, 1.28 on `stone_dark`, 0.83 on `silt_drift` |
+| Brightest pixel a pool adds 5 or more to | 67.2 on `structure_rib`, 53.5 on `stone_dark` |
+| Brightest `stone_dark` pixel inside a pool | 59.4, and 59.4 with the pools off |
+| Brightest `structure_rib` pixel inside a pool | 125.1 (100, 130, 151), and 125.1 with the pools off and with the glass dark |
+| Brightest `structure_rib` pixel outside any pool | 164.1 (136, 170, 188), on the ring's shoulder |
+| Arch pixels inside the pools over the glass's 98.0 | 58 of 29,576; a pool adds at most 3.4 to one of them |
+| Brightest hull lamp pixel | 211.8 |
+
+So what the pools light stays under everything §8 names: a pool adds at most 10 levels, and
+no pixel it adds 5 or more to passes 67.2. But 58 `structure_rib` pixels inside the pools
+read over the glass, up to 125: the rim of lamp 1's housing and the lit top of a rib's end
+beside it. They read within 3.4 of that with the pools off, over lamp 1's glass (98) and the
+ember's mean, and under the escorts' mark. §8's "the
+brightest lit stone stays under its lamp" holds if lit stone is what a pool lights, as #1637
+read it, and fails at lamp 1 if it is any arch pixel inside a pool's radius. Both stand lit in the accepted GPU frame too
+([`gpu-lean-C-on-C-030s.png`](../issue-1637/gpu/arch-lean/gpu-lean-C-on-C-030s.png)). Which
+reading stands is on Look Calls.
+
+### The escorts' pixels
+
+§9: one escort's pixels at the same SIG must not change between the pair. The snow and the
+sift lie over the hulls and differ between sessions, so the pair is read without them.
+`eb4ba727` adds `__perspectiveParticles(false)`, a development-only switch that hides every
+`Points` cloud for a frame's passes and changes nothing else. Each take is C at T+00:30 with
+reduced motion, which holds the sway: two with the study on and two with it off
+(`q-E-on`, `q-E-on2`, `q-E-off`, `q-E-off2`, each a `-conn.png`, a `-mask.png` and a JSON;
+`q-E-on.png` and `q-E-off.png` are the first takes with their HUD).
+
+`node docs/screenshots/issue-1683/escort-diff.mjs docs/screenshots/issue-1683 q-E-on q-E-off
+q-E-off2 q-E-on2` compares the pixels the mask gives an own hull in both takes. Three Light
+Scouts stand in the frame, each at SIG 6 in every take and 0.00 m from itself.
+
+| Pair | Hull pixels | Changed | Largest change, of 255 | Inner pixels changed |
+| --- | --- | --- | --- | --- |
+| On against off, both at tick 1812 | 10,272 | 140 | 2 | 0 of 6,604 |
+| Off against off again, ticks 1812 and 1800 | 10,272 | 0 | 0 | 0 |
+| On against on again, ticks 1812 and 1824 | 10,272 | 0 | 0 | 0 |
+
+**This goes to the owner too.** Two takes of one half are identical, so the 140 pixels are
+the study's. Every one is within two pixels of a hull's edge, and no pixel further in changes; no mask
+pixel moves. `q-E-changed.png` draws them in red: 65 on the scout the frame's left edge cuts,
+72 on the next and 3 on the nearest. The ground behind those hulls is not the same in the
+two halves: in the first's box it differs by 2.66 levels on average and 25 at most, in the
+next's by 0.52 and 2, and in the nearest's by 0.12 and 1, the order the changed shares fall
+in (4.7 %, 1.8 % and 0.06 % of each hull). So the reading is consistent with an edge pixel
+mixing the hull with the ground behind it, and it shows no hull drawn differently. By §9's words the pixels changed; whether an edge's blend
+counts is on Look Calls.
+
+### The ember
+
+A vent ember's mean breath, as #1637 read it: C's dolly and yaw over the mouth of the probe's
+first standing chimney, the West Approach vent at (208, 2184, 1,415 m), the brightest warm
+pixel round the mouth on twelve sonar buckets from T+00:30, and their mean. It is #1637's
+chimney, not §9's nearest to the arch, which the probe does not name.
+
+| Station | Window | Twelve reads | Mean |
+| --- | --- | --- | --- |
+| #1637's: C's pitch of that day, 35° (`q-ember-35.png`) | 60 px | 63.8 to 111.7 | 81.9 |
+| C's pitch since 3 December, 15° (`q-ember.png`) | 120 px | 64.7 to 109.7 | 79.4 |
+
+#1637 read 83.2 at the first station. At 15° the embers climb the frame from the mouth, the
+first about 50 px over it, so that pose is read in a wider window. At H the brightest arch
+pixel outside a pool is 61.10, under both.
+
+### The control and the return
+
+The standard `ventfront-divide` match at home, read at T+01:00, twice with the flag and
+twice without (`q-control-on.png`, `q-control-off.png` and the second takes, each with its
+JSON):
+
+| Take | Tick | Look, quality drawn | Landmarks, sift, cloud | Textures | Props | Calls | Triangles |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Flag on | 3648 | standard, High | 0, 0, 0 | 38 | 430 | 105 | 226,322 |
+| Flag off | 3624 | standard, High | 0, 0, 0 | 38 | 430 | 106 | 227,450 |
+| Flag on, again | 3648 | standard, High | 0, 0, 0 | 38 | 430 | 106 | 227,450 |
+| Flag off, again | 3612 | standard, High | 0, 0, 0 | 38 | 430 | 107 | 228,482 |
+
+Nothing of the study stands with the flag on. Calls and triangles spread by two calls and
+2,160 triangles across the four sessions, the flag's two takes inside the spread.
+
+The return (`q-return.json`): the tutorial with the flag on (landmark 1, sift 256, 18
+textures; `q-return-tutorial.png`), left through the Esc menu's "Return to port", then Solo
+game and Descend in the same page (`q-return-setup.png`, `q-return-solo.png`). The solo
+match is The Ventfront Divide at High: look `standard`, landmark 0, sift 0, cloud 0, and the
+control's 38 textures and 430 props. The template cache itself is not in the probe, as #1637
+noted.
+
+### The clips, on a software rasteriser
+
+§9's clips on the leaning arch, each from
+[`gpu.mjs`](../issue-1674/gpu.mjs) with `MODE=clip` and `RECORD_VIDEO`, and again with
+`REDUCED_MOTION=1`. SwiftShader draws 1.5 to 2 frames a second at 1920 × 1080 and the
+recording is Playwright's screencast, so each `q-clip-*.mp4` shows the sequence and its
+timing and not the motion: no surface, sway or mote can be judged on them. The real-time
+clips are owed on the named GPU ("Not taken here"). Each `q-clip-*.json` holds the ticks and
+the probe at its end. The two H pairs ran side by side on one server start.
+
+| Clip | File | Ticks | What its JSON records |
+| --- | --- | --- | --- |
+| C, no input | `q-clip-C-still.mp4` | 1524–2292 | Sway on, 256 motes, the intact arch |
+| The same, reduced motion | `q-clip-C-still-reduced.mp4` | 1656–2376 | Sway held |
+| C, one escort's move and Stop | `q-clip-C-move.mp4` | 1440–2580 | Held to 1692, the order at 1944, 108.6 m run, depth 1,450 to 1,470 m, no drift after |
+| The same, reduced motion | `q-clip-C-move-reduced.mp4` | 1476–2568 | 108.7 m, depth 1,450 to 1,470 m |
+| H, 10:38 to 10:56 | `q-clip-H-change.mp4` | 38316–39396 | The ruin arrived at 38388, T+10:39.8, and the sequence began on that tick |
+| The same, reduced motion | `q-clip-H-change-reduced.mp4` | 38304–39396 | The ruin arrived at 38388; no sequence ran |
+| H, reload after 10:40 | `q-clip-H-reload.mp4` | 38664–40056 | Reload at 38784; first landmark frame 39516, the ruin; 18 frames, none intact, collapsing or with a cloud |
+| The same, reduced motion | `q-clip-H-reload-reduced.mp4` | 38676–40092 | Reload at 38796; first landmark frame 39528, the ruin; 18 frames, the same |
+
+Three things the move clip found:
+
+- **The order at C had to change.** `gpu.mjs` right-clicked 800 px east of the escort. At
+  the pose of 3 December that point is under the "In the water" panel, and the escort did
+  not move. The order is now 420 px west and 40 up, on the court.
+- **C's focus is 150 m over the escorts.** An order given with the focus raised lands on the
+  focus plane (#1132), so at C as §9 poses it the escort rose 115 m, which §9's "no dive"
+  does not allow. The move is filmed from C with the focus at the escorts' 1,450 m; the
+  pull request's Options has the call. The hull then follows the floor to 1,470 m.
+- **Stop is not shown here.** The order runs 109 m and SwiftShader's key lands after the
+  hull arrives, as #1674's header warned. On a GPU the module presses Stop at 70 m. After
+  the move the orders panel still reads the flight at SIG 6 of 20.
+
+`clip-lean-H-to-S.mp4` is the camera pulling out from H to S
+([`clip.mjs`](clip.mjs) with `TO=2500,2000,6500,55,seabed`): 120 poses drawn in 56 s and
+played at eight times their speed, with the last frame held 1.5 s.
+
 ## Not taken here
 
-§11 asks for §9's whole set on the accepted arch. These are left:
+Taken on 21 December, above: the transit pair, the palettes, reduced motion, the
+`ventfront-divide` control and the return, C's pool and lamp readings and its pair, the
+escorts' pixels with the particles off, the ember's breath, and §9's clips as sequence
+records.
 
-- An escort's pixels unchanged with the study on. At C's matched tick 1800 (`r-C-*` at
-  `8b774ba3`) the escorts' laminate mean reads 31.12 on and 31.10 off, but pixels differ
-  everywhere by up to 115 levels, in boxes with and without an escort, because the snow and
-  the sift move between the two sessions' frames. A per-pixel reading needs a render without
-  the particles.
-- A vent ember's mean breath at this branch: #1637 read it at 83, and the refinement does not
-  touch the embers.
-- No drift line reading as a chart mark at S, which is the owner's look, and no surface
-  shimmering in motion.
-- The transit pair, the palettes and the `ventfront-divide` control.
-- §9's motion clips on the tall arch: C's two clips at its pose of 3 December, H's from 10:38
-  to 10:56, the reload after 10:40, and each with reduced motion.
-  [#1674's clips](../issue-1674/README.md#clips) were filmed at `710ba338` on 30 October and
-  show the 150 m arch; `clip-tall-H-to-L.mp4` and `clip-lean-H-to-L.mp4` are the loop's
-  moving-camera clips, not §9's.
-- C's pool and lamp readings at its new pose, and the pair with the study off there.
+Still owed:
+
+- **The clips in real time, on the named GPU.** A software clip shows no motion. The run and
+  its commands are on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+- **The owner's eye, on Look Calls.** No drift line reading as a chart mark at S, and no
+  surface shimmering in motion: §11 leaves both to the owner. `q-S-on-S-030s.png`,
+  [the GPU's S](../issue-1637/gpu/arch-lean/gpu-lean-S-on-S-030s.png) and
+  `clip-lean-H-to-S.mp4` are the frames; the shimmer wants the GPU clips.
+- **Two readings, on Look Calls.** Lamp 1's window at C, and the 140 edge pixels of the
+  escort pair. Neither is fixed here: the look is frozen.
 
 ## Related
 
