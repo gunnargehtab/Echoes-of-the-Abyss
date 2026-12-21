@@ -1,0 +1,36 @@
+{
+  "from": {
+    "x": 2550,
+    "z": 2553,
+    "distance": 2600,
+    "pitchDeg": 55
+  },
+  "marks": {
+    "modelsMs": 14717.699999999953,
+    "tickAtModels": 636,
+    "moveStartMs": 16729.09999999986,
+    "moveStartWall": 1797881331673,
+    "tickAtMoveStart": 756,
+    "moveEndMs": 24729.09999999986,
+    "moveEndWall": 1797881339673,
+    "tickAtMoveEnd": 1236,
+    "endMs": 26745.59999999986
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "landmarkTris": 2630,
+  "steps": 480,
+  "holdMs": 2000,
+  "to": {
+    "x": 2500,
+    "z": 2000,
+    "distance": 6500,
+    "pitchDeg": 55,
+    "focusDepthM": null
+  },
+  "stepsStartedAt": "2026-12-21T19:28:49.657Z",
+  "stepsEndedAt": "2026-12-21T19:29:01.692Z",
+  "moveStartedAt": "2026-12-21T19:28:51.673Z",
+  "moveEndedAt": "2026-12-21T19:28:59.673Z",
+  "moveSeconds": 8,
+  "heldFromSeconds": 12.03
+}

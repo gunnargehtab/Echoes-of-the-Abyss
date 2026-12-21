@@ -352,7 +352,8 @@ move by one selected escort within the court, then Stop and the settling view.
 Show the live flight reading and existing wake; no dive or unlock. Since 3 December C's
 focus stands 150 m over the escorts, and an order given with the focus raised lands on the
 focus plane, so the move is filmed from C's pose with its focus at the escorts' depth,
-1,450 m (21 December, #1683). Repeat the clip with
+1,450 m, and ordered onto the deeper water north of z 2,250 m, since an order over the
+court's floor follows it 20 m down (21 December, #1683). Repeat the clip with
 reduced motion. It must read as a quiet occupied place, not a still made lively by
 post-processing. Demonstrate sonar and construction refusal separately, with their real
 feedback, rather than triggering either to improve the frame.
@@ -661,9 +662,9 @@ all three went to the owner, who took the recommendation where one was made.
 | §9's "one escort's pixels must not change", with the study on: 140 pixels change at C and 20 at H by up to 2 levels of 255, and 240 at L by up to 27, one of them, by one level, in a hull's interior; at H 12 pixels of three contacts' hulls change by one. Two takes of either half are identical | It holds: what stands behind those edges differs between the halves, and an edge pixel mixes the two; the alternatives were that no escort pixel may change at all, which reopens the look, or a GPU reading first | **Holds: an edge's blend is not the hull changing** |
 
 §8's pools row and §9's pair carry the two readings. No round is reopened, and neither reading
-is asked for on the GPU. Left are §9's clips in real time and with the camera moving, on the
-named GPU, where the owner calls "S"'s shimmer
-([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)), and the ember at
+is asked for on the GPU. §9's clips were taken in real time on the named GPU the same day
+([issue-1683](screenshots/issue-1683/README.md#the-clips-on-the-gtx-1070)). Left are the
+owner's call on "S"'s shimmer, on those clips, and the ember at
 the West Approach's chimney nearest the arch, since the chimney read is the one #1637 read
 ([#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211)).
 
