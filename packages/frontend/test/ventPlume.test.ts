@@ -96,6 +96,17 @@ describe('the column', () => {
     }
   });
 
+  it('lists every mouth it stands, in the order built, and none once cleared (#2211)', () => {
+    const plume = new VentPlume();
+    assert.deepEqual(plume.standing, []);
+    const sites = [site(1000, 2000), site(5000, 3000), site(200, 900)];
+    plume.build(sites);
+    assert.deepEqual(plume.standing, sites);
+    assert.equal(plume.standing[0], plume.firstSite);
+    plume.clear();
+    assert.deepEqual(plume.standing, []);
+  });
+
   it('moves a puff up its line and nowhere else (map-visuals §8)', () => {
     const patched = patch(new VentPlume());
     assert.match(patched.vertexShader, /transformed\.y \+= plumeT \* aPlume\.y;/);

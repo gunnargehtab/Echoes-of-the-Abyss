@@ -28,10 +28,12 @@
  * escort-diff.mjs, which compares an escort's pixels between the halves.
  *
  * MODE=ember, the study on: a vent ember's mean breath at a C-matched
- * station, as #1637 read it: C's dolly and angles over the mouth of the
- * probe's first standing chimney, the brightest warm pixel in a window round
- * the mouth on twelve sonar buckets, and their mean. `EMBER_PITCH=35` is the
- * pose #1637 read.
+ * station: C's dolly and angles over a chimney's mouth, the brightest warm
+ * pixel in a window round the mouth on twelve sonar buckets, and their mean.
+ * The chimney is §9's, the West Approach's nearest to the arch, picked from
+ * the probe's `ventPlumeSites` (#2211); `EMBER_SITE=first` is the probe's
+ * first instead, the one #1637 and #2209 read. `EMBER_PITCH=35` is the pose
+ * #1637 read.
  *
  * MODE=control, `--entry solo` on `?map=ventfront-divide`, the flag on or
  * off: the home frame and the probe's counts at T+01:00.
@@ -58,6 +60,55 @@ const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
  */
 const EMBER_PITCH = Number(process.env.EMBER_PITCH ?? 15);
 const EMBER_WINDOW = Number(process.env.EMBER_WINDOW ?? (EMBER_PITCH === 15 ? 120 : 60));
+/**
+ * Which chimney the ember is read at: `nearest`, §9's, or `first`, the one
+ * the readings before #2211 used.
+ */
+const EMBER_SITE = process.env.EMBER_SITE ?? 'nearest';
+if (!['nearest', 'first'].includes(EMBER_SITE)) {
+  throw new Error(`EMBER_SITE must be nearest or first, not ${EMBER_SITE}`);
+}
+/**
+ * The West Approach's outline (docs/mission-sorrowgate.md §11's table) and the
+ * arch's anchor (packages/shared/src/ground.ts `PUBLIC_LANDMARKS`), in the
+ * map's metres. Copied, since a steps module runs outside the workspaces.
+ */
+const WEST_APPROACH = [
+  [0, 2000],
+  [1000, 1250],
+  [1500, 1250],
+  [1500, 2500],
+  [500, 2500],
+  [0, 2250],
+];
+const ARCH_ANCHOR = [2550, 2125];
+/** Even-odd: whether (x, z) lies inside a polygon of [x, z] corners. */
+const inside = (polygon, x, z) => {
+  let within = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, zi] = polygon[i];
+    const [xj, zj] = polygon[j];
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) within = !within;
+  }
+  return within;
+};
+/**
+ * The probe's chimneys, each with its distance to the arch and whether the
+ * West Approach holds it, and the index of the one read.
+ */
+const pickChimney = (sites) => {
+  const listed = sites.map((site) => ({
+    ...site,
+    westApproach: inside(WEST_APPROACH, site.x, site.z),
+    archM: Number(Math.hypot(site.x - ARCH_ANCHOR[0], site.z - ARCH_ANCHOR[1]).toFixed(1)),
+  }));
+  if (EMBER_SITE === 'first') return { listed, index: listed.length > 0 ? 0 : -1 };
+  let index = -1;
+  listed.forEach((site, i) => {
+    if (site.westApproach && (index < 0 || site.archM < listed[index].archM)) index = i;
+  });
+  return { listed, index };
+};
 /** §9's C since 3 December 2026, and its L. */
 const POSES = {
   C: [2700, 2200, 420, { pitchDeg: 15, yawDeg: 25, focusDepthM: 1300 }],
@@ -384,8 +435,14 @@ export default async ({ page }) => {
     });
     console.log(`escort: tick ${f.tick}, particles ${record.particles}`);
   } else if (MODE === 'ember') {
-    const vent = await page.evaluate(() => window.__perspectiveProbe().ventPlumeAt);
-    if (vent === null) throw new Error('ember: no chimney stands');
+    const { listed, index } = pickChimney(
+      await page.evaluate(() => window.__perspectiveProbe().ventPlumeSites)
+    );
+    if (index < 0) throw new Error(`ember: no chimney to read (${EMBER_SITE}) of ${listed.length}`);
+    const vent = { x: listed[index].x, z: listed[index].z, depthM: listed[index].depthM };
+    record.emberSite = EMBER_SITE;
+    record.chimneys = listed;
+    record.chimney = index;
     const station = [
       vent.x,
       vent.z,

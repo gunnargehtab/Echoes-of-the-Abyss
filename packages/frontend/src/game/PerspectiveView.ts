@@ -5479,11 +5479,18 @@ export class PerspectiveView {
     }
   }
 
-  /** The session's first standing chimney's mouth, world metres, or null: the probe's. */
-  private ventPlumeAt(): { x: number; z: number; depthM: number } | null {
-    const site = this.environment.plume.firstSite;
-    if (site === null) return null;
-    return { x: site.xM, z: site.yM, depthM: -site.y / DEPTH_VISUAL_M_PER_M };
+  /**
+   * Every standing chimney's mouth on the session's map, world metres, in
+   * placement order: the probe's. A capture picks the one its target names,
+   * since the first is not the nearest to anything (#2211). Public map
+   * dressing, the same on every client, so the list tells a player nothing.
+   */
+  private ventPlumeSites(): { x: number; z: number; depthM: number }[] {
+    return this.environment.ventSites.map((site) => ({
+      x: site.xM,
+      z: site.yM,
+      depthM: -site.y / DEPTH_VISUAL_M_PER_M,
+    }));
   }
 
   /**
@@ -7028,7 +7035,9 @@ export class PerspectiveView {
       // Where the first dredging harvester stands, world metres, so a drive can frame it.
       plumeAt: this.plumeAt(),
       // The first vent chimney's mouth, world metres, so a drive can frame its steam (#1514).
-      ventPlumeAt: this.ventPlumeAt(),
+      ventPlumeAt: this.ventPlumeSites()[0] ?? null,
+      // Every chimney's mouth, so a drive can frame the one it means (#2211).
+      ventPlumeSites: this.ventPlumeSites(),
       hitAt: this.lastHitAt,
       // Own guns' shots since the view was made, their flash and ring, and
       // the siege hulls still kicking back (#1511).
