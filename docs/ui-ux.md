@@ -541,7 +541,7 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
 - Silent units render at **0.45 alpha** — quiet is a visible state.
 - An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls with a gun for `ENGAGE` and `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull with a gun and no grown magazine, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a shot or a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
 - A key a mission's rule withholds greys out **with a reason attached**, never silently: `withheld` on its own line, the word §10.5's list uses, and a press puts the lock's own authored reason in the hint bar.
-- The selection panel shows the live speed penalty as a number — `SPEED −45%` on a line of its own under the card's state line, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `SPEED −20%` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
+- The selection card shows the live speed penalty as a number — `−45% silent` in its SPEED cell, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `−20% silent` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
 - Issuing an attack order to a silent unit raises a **break-silence confirmation** the first three times per match, showing the +40 SIG spike it will produce. After that it is trusted and the confirmation stops.
 
 ---
@@ -650,8 +650,9 @@ quietly changed meaning, with nothing to press and notice.
 The selection card's first line is the hull's class, and in a mission it is the hull's name
 first: `THE FIRST · CORVETTE`, `TENDER THREE · HARVESTER`. Without the name, a gloss that says
 *keep the First afloat* points at nothing when four Corvettes all read `CORVETTE` (#1886).
-With several selected, the card names the first and counts the rest, as it does for a class:
-`THE FIRST · CORVETTE +2`.
+With several selected, the card names the first and counts the rest, as it does for a mixed
+selection: `THE FIRST · CORVETTE +2`, `CORVETTE +2`. Several hulls of one class and no name
+read as a count, `3 × CORVETTE`, as the glass frames draw it (§12.5).
 
 Two sources name a hull, and nothing else does. **A hull that carries a cadre is always
 named by it**: the six [mission-nineteen.md](mission-nineteen.md) §8 names, from one table for
@@ -1821,6 +1822,52 @@ control now spans the strip's height, 66 units, which clears §11's 44 px floor;
 word, the map's name and the clock take the line they stand on.
 The cost is 14 units of chrome, so the held scale (§11) reaches 200% in a window 1,376 px
 tall rather than 1,320.
+
+**The selection card** stands in the console's selection block, 340 units wide as the frames
+draw it, where the client's block was 300. Under the block's title and rule it holds a name
+row, a hull bar, six cells in two rows and a state line:
+
+| Part | What stands |
+| --- | --- |
+| Group | `GROUP 1` at the title's right, in the body face at 12 px in the label ink, spaced, while the selection is the whole of a control group (§9), the lowest such group |
+| Name | an icon 20 units square in the label ink, a hull's or a structure's, then the name (§9) in the body face at 20 px, weight 600, in the text ink. A name too long for its room is set smaller, down to 14 px |
+| Chips | at the name row's right, the rating as §8 has it, `PR2`, and before it `TORP 2` on a hull that carries torpedoes. Each is a capsule, its words in the body face at 12 px, weight 600 |
+| Hull bar | the card's width inside its margins, 8 units tall with round ends: friendly up to the hull's share in a dark well, and the share the deep keeps hatched at its far end in the label ink (§8) |
+| Cells | two rows of three, each a label over a value: the label in the body face at 12 px in the label ink, spaced, and the value in the data face at 14 px in the text ink |
+| State | one line under the cells: the state's words in capitals, then ` — ` and what they mean, in the label ink |
+
+| Cell | Value |
+| --- | --- |
+| HULL | the hull left over the hull whole, `742 / 840` |
+| SIG | the value, `8` |
+| DEPTH | `1,140 m`, then `DUCT` or `UNDER` after a dot in the tells ink while the hull is in the layer or under it, as the depth readout says it (§8): `1,140 m · DUCT` |
+| SPEED | what silence costs while the hull runs silent with its drive on, `−45% silent` (§7); `drive off` with its drive off; otherwise `—` |
+| ORDERED | the depth it is diving or rising to, `1,200 m`; otherwise `—` |
+| QUEUE | the plan the chart draws for it (§9), each leg by its kind, `move`, `engage`, `attack` or `field`, joined by arrows, two legs and then a count: `move → field +2`. A structure's is its production queue by short name. Otherwise `—` |
+
+The doctrine marks stand where the table above puts them: the Consortium's beside SIG, the
+Commune's beside SPEED's penalty and the Directorate's beside DEPTH. A structure has no
+speed, order or rating, so its SPEED and ORDERED read `—` and it has no chips.
+
+The state line says the first of these that is true, in the tells ink unless it says threat:
+
+| State | The line |
+| --- | --- |
+| A structure | `CONSTRUCTING — 64% built`, `PRODUCING — 3 queued` or `ONLINE` |
+| A dive or a rise | `DIVING — to 1,200 m · 4 s · loud` in threat, or `RISING — to 600 m · 12 s` |
+| Under its rating | `CRUSHING — rise or lose the hull`, in threat |
+| In the Lid | `SOUR — 12 s of grace`, then `SOUR — bleeding · dive below 150 m` in threat |
+| Held by a mission | its words, as §10.5 has the mission give them |
+| Landed below its rating | `LANDED — +1 PR for 8 s` |
+| A tender | `HOLD 2/4 — empty`, or what is aboard |
+| A struck dredge, the floor | `DREDGE STRUCK`, or `FOLLOWING FLOOR` |
+| A Harvester | `THROTTLE STANDARD — cargo 40 crystal` |
+| Otherwise | `SILENT RUNNING` or `SYSTEMS LIVE`, then what the player's own noise does to their hearing, as the strip's mix word says it (§3): `open · the world got louder` or `masking · your noise covers theirs`, or nothing |
+
+With several selected, HULL and its bar are the whole selection's, as the frames sum two
+Corvettes into `742 / 840`, and SIG is its loudest. The rest is the first selected's, the
+hull the depth readout reads (§8). The client's card printed three lines in the data face;
+the frames' cells replaced them, and the speed penalty left its line for SPEED (§7).
 
 ---
 
