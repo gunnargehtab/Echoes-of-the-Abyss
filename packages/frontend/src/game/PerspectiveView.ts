@@ -5482,8 +5482,9 @@ export class PerspectiveView {
   /**
    * Every standing chimney's mouth on the session's map, world metres, in
    * placement order: the probe's. A capture picks the one its target names,
-   * since the first is not the nearest to anything (#2211). Public map
-   * dressing, the same on every client, so the list tells a player nothing.
+   * since the first is not the nearest to anything (#2211). It follows the
+   * public terrain, the graphics quality and which models have loaded, never
+   * the match, so the list tells a player nothing.
    */
   private ventPlumeSites(): { x: number; z: number; depthM: number }[] {
     return this.environment.ventSites.map((site) => ({

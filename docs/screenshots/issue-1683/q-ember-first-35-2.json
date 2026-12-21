@@ -10,7 +10,7 @@
   "settings": null,
   "reducedMotion": false,
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "modelsTick": 708,
+  "modelsTick": 684,
   "modelBacked": 6,
   "emberSite": "first",
   "chimneys": [
@@ -53,119 +53,121 @@
       "focusDepthM": 1414.9942847085467
     }
   ],
+  "still": {
+    "tick": 1800,
+    "floor": 40,
+    "reach": 2,
+    "warmMax": 56.1,
+    "lit": [
+      {
+        "x": 957,
+        "y": 538,
+        "luma": 56.1,
+        "rgb": [
+          89,
+          49,
+          30
+        ]
+      }
+    ]
+  },
   "reads": [
     {
-      "tick": 1800,
-      "maxLuma": 79.8,
-      "brightest": {
-        "x": 958,
-        "y": 538,
-        "rgb": [
-          139,
-          67,
-          32
-        ]
-      },
-      "warmMax": 79.8,
-      "warmest": {
-        "x": 958,
-        "y": 538,
-        "rgb": [
-          139,
-          67,
-          32
-        ]
-      }
-    },
-    {
-      "tick": 1812,
-      "maxLuma": 62.7,
-      "brightest": {
-        "x": 966,
-        "y": 524,
-        "rgb": [
-          117,
-          51,
-          19
-        ]
-      },
-      "warmMax": 62.7,
-      "warmest": {
-        "x": 966,
-        "y": 524,
-        "rgb": [
-          117,
-          51,
-          19
-        ]
-      }
-    },
-    {
       "tick": 1836,
-      "maxLuma": 77.4,
+      "maxLuma": 55.3,
       "brightest": {
         "x": 957,
         "y": 539,
         "rgb": [
-          131,
-          66,
-          33
+          89,
+          48,
+          29
         ]
       },
-      "warmMax": 77.4,
+      "warmMax": 55.3,
       "warmest": {
         "x": 957,
         "y": 539,
         "rgb": [
-          131,
-          66,
-          33
+          89,
+          48,
+          29
+        ]
+      },
+      "breathMax": 37,
+      "breathAt": {
+        "x": 944,
+        "y": 539,
+        "rgb": [
+          55,
+          33,
+          24
         ]
       }
     },
     {
-      "tick": 1848,
-      "maxLuma": 67.5,
+      "tick": 1860,
+      "maxLuma": 69.2,
       "brightest": {
         "x": 957,
         "y": 539,
         "rgb": [
           119,
-          56,
-          30
+          58,
+          33
         ]
       },
-      "warmMax": 67.5,
+      "warmMax": 69.2,
       "warmest": {
         "x": 957,
         "y": 539,
         "rgb": [
           119,
-          56,
-          30
+          58,
+          33
+        ]
+      },
+      "breathMax": 65.8,
+      "breathAt": {
+        "x": 944,
+        "y": 540,
+        "rgb": [
+          115,
+          55,
+          28
         ]
       }
     },
     {
-      "tick": 1872,
-      "maxLuma": 112.5,
+      "tick": 1884,
+      "maxLuma": 85.5,
       "brightest": {
-        "x": 956,
-        "y": 540,
+        "x": 960,
+        "y": 524,
         "rgb": [
-          200,
-          94,
-          38
+          154,
+          71,
+          27
         ]
       },
-      "warmMax": 112.5,
+      "warmMax": 85.5,
       "warmest": {
-        "x": 956,
-        "y": 540,
+        "x": 960,
+        "y": 524,
         "rgb": [
-          200,
-          94,
-          38
+          154,
+          71,
+          27
+        ]
+      },
+      "breathMax": 85.5,
+      "breathAt": {
+        "x": 960,
+        "y": 524,
+        "rgb": [
+          154,
+          71,
+          27
         ]
       }
     },
@@ -190,10 +192,20 @@
           83,
           36
         ]
+      },
+      "breathMax": 94,
+      "breathAt": {
+        "x": 960,
+        "y": 514,
+        "rgb": [
+          169,
+          78,
+          32
+        ]
       }
     },
     {
-      "tick": 1908,
+      "tick": 1920,
       "maxLuma": 82.8,
       "brightest": {
         "x": 956,
@@ -213,28 +225,48 @@
           70,
           33
         ]
+      },
+      "breathMax": 58.8,
+      "breathAt": {
+        "x": 965,
+        "y": 510,
+        "rgb": [
+          104,
+          49,
+          23
+        ]
       }
     },
     {
       "tick": 1932,
-      "maxLuma": 80.8,
+      "maxLuma": 96.5,
       "brightest": {
-        "x": 956,
-        "y": 540,
+        "x": 962,
+        "y": 514,
         "rgb": [
-          140,
-          68,
-          33
+          174,
+          80,
+          32
         ]
       },
-      "warmMax": 80.8,
+      "warmMax": 96.5,
       "warmest": {
-        "x": 956,
-        "y": 540,
+        "x": 962,
+        "y": 514,
         "rgb": [
-          140,
-          68,
-          33
+          174,
+          80,
+          32
+        ]
+      },
+      "breathMax": 96.5,
+      "breathAt": {
+        "x": 962,
+        "y": 514,
+        "rgb": [
+          174,
+          80,
+          32
         ]
       }
     },
@@ -252,6 +284,16 @@
       },
       "warmMax": 95.6,
       "warmest": {
+        "x": 962,
+        "y": 510,
+        "rgb": [
+          173,
+          79,
+          32
+        ]
+      },
+      "breathMax": 95.6,
+      "breathAt": {
         "x": 962,
         "y": 510,
         "rgb": [
@@ -282,28 +324,48 @@
           58,
           30
         ]
+      },
+      "breathMax": 35,
+      "breathAt": {
+        "x": 954,
+        "y": 537,
+        "rgb": [
+          47,
+          32,
+          30
+        ]
       }
     },
     {
       "tick": 1992,
-      "maxLuma": 57.2,
+      "maxLuma": 56.1,
       "brightest": {
         "x": 955,
         "y": 539,
         "rgb": [
-          90,
-          50,
-          32
+          89,
+          49,
+          30
         ]
       },
-      "warmMax": 57.2,
+      "warmMax": 56.1,
       "warmest": {
         "x": 955,
         "y": 539,
         "rgb": [
-          90,
-          50,
-          32
+          89,
+          49,
+          30
+        ]
+      },
+      "breathMax": 54.2,
+      "breathAt": {
+        "x": 961,
+        "y": 520,
+        "rgb": [
+          97,
+          45,
+          19
         ]
       }
     },
@@ -327,6 +389,82 @@
           171,
           80,
           35
+        ]
+      },
+      "breathMax": 60,
+      "breathAt": {
+        "x": 943,
+        "y": 539,
+        "rgb": [
+          92,
+          53,
+          35
+        ]
+      }
+    },
+    {
+      "tick": 2028,
+      "maxLuma": 109.4,
+      "brightest": {
+        "x": 962,
+        "y": 513,
+        "rgb": [
+          200,
+          90,
+          35
+        ]
+      },
+      "warmMax": 109.4,
+      "warmest": {
+        "x": 962,
+        "y": 513,
+        "rgb": [
+          200,
+          90,
+          35
+        ]
+      },
+      "breathMax": 109.4,
+      "breathAt": {
+        "x": 962,
+        "y": 513,
+        "rgb": [
+          200,
+          90,
+          35
+        ]
+      }
+    },
+    {
+      "tick": 2052,
+      "maxLuma": 111.7,
+      "brightest": {
+        "x": 955,
+        "y": 538,
+        "rgb": [
+          203,
+          92,
+          38
+        ]
+      },
+      "warmMax": 111.7,
+      "warmest": {
+        "x": 955,
+        "y": 538,
+        "rgb": [
+          203,
+          92,
+          38
+        ]
+      },
+      "breathMax": 100.2,
+      "breathAt": {
+        "x": 962,
+        "y": 510,
+        "rgb": [
+          181,
+          83,
+          33
         ]
       }
     }
@@ -373,5 +511,7 @@
   },
   "file": "q-ember-first-35-2.png",
   "warmReads": 12,
-  "warmMeanLuma": 81.7
+  "warmMeanLuma": 85.5,
+  "breathReads": 12,
+  "breathMeanLuma": 74.3
 }
