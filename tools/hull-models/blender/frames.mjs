@@ -35,8 +35,8 @@
  *
  * QUALITY=low or QUALITY=high sets the Graphics quality by its development
  * switch (docs/screenshots/issue-1801/frames.mjs). Unset, the view draws what
- * the setting says, and the readings say `as set`: Low, unless the run's
- * settings chose High. The readings beside the frames are the
+ * the setting says, and the readings say `as set`: High, the default since
+ * #2175, unless the run's settings chose Low. The readings beside the frames are the
  * probe's calls and triangles at each camera, the Corvette's lamps in pixels
  * there, the quality drawn, and the rasteriser's name: a frame a software
  * one drew guides a round and is never offered for acceptance (the dev-loop

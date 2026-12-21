@@ -189,9 +189,10 @@ describe('the settings store', () => {
   });
 
   it('loads the Graphics quality at High unless the player chose, and keeps a choice', () => {
-    // graphics-standards.md gate 6: since 21 December 2026 "High is the
-    // default", "A player who never chose takes the default, so a stored Low
-    // that no one picked turns to High; a player's own pick of either is kept."
+    // graphics-standards.md gate 6: "A player who never chose takes the
+    // default. A Low stored before 21 December 2026 cannot be told from the old
+    // default, so it turns to High; a High stored then, and a pick of either
+    // made since, is kept."
     assert.equal(DEFAULT_SETTINGS.graphicsQuality, 'high');
     assert.equal(loadSettings().graphicsQuality, 'high');
     backing.set('echoes.settings', JSON.stringify({ version: 1, masterVolume: 0.5 }));

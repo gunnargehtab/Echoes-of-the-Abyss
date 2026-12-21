@@ -394,7 +394,7 @@ frame costs.
 
 | Quality | What it is | Budget | Status |
 | --- | --- | --- | --- |
-| **Low** | The shipped renderer, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below, unchanged: at most 150 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and a player's choice. The default until 21 December 2026 |
+| **Low** | The renderer on counted budgets, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below, unchanged: at most 150 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and a player's choice. The default until 21 December 2026 |
 | **High** | The lit world layer | **Frame time.** At most **8 ms** of GPU time over every pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU, at the close, home, low and survey cameras, read queued and unpaced as "Abyss Render Stack increment" below reads it. The frame also holds the display's 16.7 ms interval at those cameras. Draw calls, triangles and render-target bytes are reported by the probe and not capped, save the free-water crater fixture's 950,000 triangles a frame (the carve-out under "Low: the counted budgets"; [free-water-slice.md](free-water-slice.md) §7) | Accepted whole on 21 December 2026, and the default since ([art-direction.md](art-direction.md#what-is-built-at-high)). The 8 ms is SPEC since step 1's frame. On 20 December 2026 the five cameras of the promotion run read 2.75 to 3.85 ms queued ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)). Step 1 read at most 2.8 ms on the named GPU, with the plate and hold passes it has since lost ([issue-1801](screenshots/issue-1801/README.md)) |
 
 A count is a proxy for what a frame costs, and the cost itself is read now. On the named
@@ -414,8 +414,9 @@ browser's compositor and a weaker card.
   21 December 2026 the owner accepted the last two steps, the slice whole, and that the
   default moves ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)). Since then High is the default, the
   control no longer names it as in development, and the hosted playtest build shows the
-  control. A player who never chose takes the default, so a stored Low that no one picked
-  turns to High; a player's own pick of either is kept. Low stays the choice for a card
+  control. A player who never chose takes the default. A Low stored before 21 December
+  2026 cannot be told from the old default, so it turns to High; a High stored then, and
+  a pick of either made since, is kept. Low stays the choice for a card
   that cannot hold High, and a display that fails High's check draws Low by itself.
 - **High reaches a match drawn alone, on the standard surface.** That is every skirmish
   and solo map, and the free-water crater the slice is judged in. A mission placed in the

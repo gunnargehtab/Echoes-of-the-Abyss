@@ -15,7 +15,8 @@
  * owner judged grey plate on, so its page also dollies from home to the
  * hulls, a screenshot a step, for the clip.
  *
- * `QUALITY=high` sets the Graphics quality to High; the default is Low.
+ * `QUALITY=high` sets the Graphics quality to High; the default was Low when this ran,
+ * and is High since #2175.
  * `PALETTE=<name>` seeds a colour-vision palette (palette.ts `PaletteName`).
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed
  * browser; readings.json says which rasteriser drew, and holds each own

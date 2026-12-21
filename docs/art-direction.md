@@ -599,7 +599,7 @@ written under each. High at rest reads 2.05 to 2.72 ms queued on those frames, i
 gate 6's 8 ms. **Gate 7 reads in the standard palette:** the owner read the Corvette's
 ring over its own pool on those frames the same day. The other three palettes were drawn
 at the searchlight look's promotion on 20 and 21 December 2026, a Cruiser's ring over its
-own pool in each, for the owner's glance
+own pool in each, and the owner read it in all three on 21 December 2026
 ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)).*
 
 Each of the player's own hulls throws one beam from its bow, along its heading, in its
@@ -687,8 +687,7 @@ first light with a direction, so it is the first to cast a shadow.
   prop in [A searchlight on a standing prop](#a-searchlight-on-a-standing-prop).
 - **No mark, lamp or halo is touched.** The lamp a beam leaves is the tactical pass's,
   at the strength its SIG set (gate 3). A mark over a pool stands bare (limit 6), and
-  gate 7's glance at one was read in the standard palette and drawn in the other three
-  (above).
+  gate 7's glance at one reads in all four palettes (above).
 
 `packages/frontend/test/searchlights.test.ts` holds the gain to the halo's, the silent
 hull dark, the aim and the ground's shadow, and
@@ -1235,9 +1234,9 @@ life at Home, Close and the garden
 [issue-2175](screenshots/issue-2175/README.md); the build's
 [issue-1837](screenshots/issue-1837/README.md)). Its numbers are SPEC: the table at this
 section's foot and `HIGH_GRAPHICS.LIFE` say the same, and
-`packages/frontend/test/highSpec.test.ts` holds the two together. Two are not: a deep
-fish's seat light (`LIFE.GLOW.SEAT`, #1857), a step of its own that was not put to the
-owner, stays TUNABLE, and where each body stands (`FREE_WATER_HIGH_LIFE`) stays TUNABLE, as the
+`packages/frontend/test/highSpec.test.ts` holds the two together. A deep fish's seat
+light (`LIFE.GLOW.SEAT`, #1857), a step of its own, is SPEC too since the owner accepted
+it on 21 December 2026. Where each body stands (`FREE_WATER_HIGH_LIFE`) stays TUNABLE, as the
 manta's loop has, since [free-water-slice.md](free-water-slice.md) §5 writes bands and
 not slots. The owner took three calls in session on 20 November 2026,
 before any frame: the bodies are the crater's decorative life, the drifting bodies are a
@@ -2475,7 +2474,7 @@ stands over, reads in the standard palette: the owner read it on 19 November 202
 named GPU's frames. The other three palettes were drawn at the searchlight look's
 promotion, a Cruiser's ring over its own pool in each
 ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)), and
-the glance at them is the owner's.
+the owner read it in all three on 21 December 2026.
 
 ## World Aesthetic
 
