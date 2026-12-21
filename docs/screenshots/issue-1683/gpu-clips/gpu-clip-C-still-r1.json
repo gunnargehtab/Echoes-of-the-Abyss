@@ -1,0 +1,247 @@
+{
+  "tag": "gpu-clip-C-still-r1",
+  "mode": "clip",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "unpaced": false,
+  "reducedMotion": true,
+  "study": true,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "url": "http://localhost:5173/?arch-study=1",
+  "video": null,
+  "screen": {
+    "startedMs": 1797881491580
+  },
+  "hold": {
+    "from": {
+      "tick": 1116,
+      "videoS": null,
+      "screenS": 24.83
+    },
+    "to": {
+      "tick": 1836,
+      "videoS": null,
+      "screenS": 36.84
+    }
+  },
+  "frame": "D:\\Claude\\.dev-loop\\1683clips\\gpu-clip-C-still-r1/03-gpu-clip-C-still-r1-end.png",
+  "probe": {
+    "active": true,
+    "look": "sorrowgate",
+    "programHold": {
+      "holding": false,
+      "heldFrames": 28
+    },
+    "pitchDeg": 15,
+    "yawDeg": 25,
+    "sway": "held",
+    "flight": {
+      "flying": false,
+      "navigating": false,
+      "depthM": 806,
+      "bearingDeg": 335,
+      "upX": 6.938893903907228e-18,
+      "upY": -0.9659258262890683,
+      "inverted": false,
+      "blocked": false
+    },
+    "orientation": [
+      -0.12743220028900523,
+      0.21458794303666323,
+      0.028251038652918534,
+      0.9679436594388271
+    ],
+    "focus": {
+      "xM": 2700,
+      "zM": 2200,
+      "depthM": 1300
+    },
+    "eye": {
+      "xM": 2871,
+      "zM": 2568,
+      "depthM": 806
+    },
+    "distance": 420,
+    "feel": null,
+    "waterReachM": 1344,
+    "waterDensity": 1,
+    "waterColumnM": 0,
+    "lidShade": 0,
+    "snow": {
+      "far": 7000,
+      "near": 0,
+      "nearAnchor": null,
+      "nearSpreadM": null
+    },
+    "ground": {
+      "eroded": false
+    },
+    "hullScale": 1,
+    "drawCalls": 34,
+    "triangles": 107273,
+    "passes": [
+      "canvas",
+      "split-copy",
+      "split"
+    ],
+    "world": {
+      "borderStrength": 1,
+      "overviewDrawn": false,
+      "sessionGround": true,
+      "groundLeaving": false,
+      "frame": {
+        "xM": 2700,
+        "yM": 2200,
+        "distanceM": 420,
+        "yawDeg": 25,
+        "pitchDeg": 14.999999999999998
+      },
+      "detailDrawn": [],
+      "detailResident": [],
+      "detailPending": 0,
+      "detailProps": 0,
+      "detailPropTris": 0,
+      "detailVentPlumes": 0,
+      "detailLandmarks": 0,
+      "detailLandmarkTris": 0
+    },
+    "halo": "idle",
+    "haloSites": 0,
+    "haloDropped": 0,
+    "haloCalls": 0,
+    "haloTriangles": 0,
+    "haloBytes": 35835136,
+    "split": "on",
+    "splitBytes": 8294400,
+    "canvasStencilBits": 8,
+    "graphicsQuality": {
+      "asked": "high",
+      "drawn": "unavailable: the world map is not lit yet",
+      "targetBytes": 0,
+      "groundBytes": 0,
+      "outerGround": null,
+      "worldLights": 0,
+      "searchlights": 0,
+      "castBytes": 0,
+      "beamMotes": 0,
+      "frameGpuBudgetMs": 8
+    },
+    "textures": 19,
+    "pixelRatio": 1,
+    "drawingBuffer": {
+      "width": 1920,
+      "height": 1080
+    },
+    "toneMapping": 4,
+    "environmentIntensity": 0.35,
+    "environmentBytes": 524288,
+    "station": null,
+    "stationMs": 31483.7,
+    "stationFrames": 1509,
+    "avgFrames": 240,
+    "fps": 47.9,
+    "avgFrameMs": 16.67,
+    "worstFrameMs": 2371.3,
+    "avgConnMs": 0.9,
+    "worstConnMs": 1081.3,
+    "worstConn": {
+      "ms": 1081.3,
+      "parts": {
+        "setup": 0,
+        "decor": 0.1,
+        "scene": 0,
+        "prep": 0,
+        "world": 1081,
+        "halo": 0.1,
+        "split": 0.1
+      },
+      "added": {
+        "programs": 6,
+        "textures": 13,
+        "geometries": 29
+      }
+    },
+    "avgOverlayMs": 0.45,
+    "worstOverlayMs": 22.5,
+    "overlayFrames": 1505,
+    "gpuTimer": "timing",
+    "avgGpuMs": 1.82,
+    "worstGpuMs": 1076.07,
+    "gpuFrames": 1480,
+    "gpuDropped": 0,
+    "gpuQueue": null,
+    "gpuSplit": false,
+    "gpuParts": null,
+    "units": 6,
+    "structures": 1,
+    "tracks": 4,
+    "structureTracks": 0,
+    "trackAt": {
+      "x": 3400,
+      "z": 2920,
+      "depthM": 1450
+    },
+    "ordnance": 0,
+    "wakeBubbles": 0,
+    "hits": 0,
+    "hitParticles": 0,
+    "plumeMotes": 0,
+    "workLightsLit": 0,
+    "sparks": 0,
+    "plumeAt": null,
+    "ventPlumeAt": {
+      "x": 208.1782446675934,
+      "z": 2183.766434970312,
+      "depthM": 1414.9942847085467
+    },
+    "hitAt": null,
+    "shots": 0,
+    "shotParticles": 0,
+    "recoiling": 0,
+    "shotAt": null,
+    "props": 186,
+    "propTris": 49244,
+    "ventPlumes": 3,
+    "fieldHazes": 0,
+    "landmarks": 1,
+    "landmarkTris": 2630,
+    "siftMotes": 256,
+    "cloudMotes": 0,
+    "decorativePhotophores": 0,
+    "lifeGlints": 0,
+    "photophoreLights": 0,
+    "jellyLights": 0,
+    "farLanterns": 0,
+    "combLights": 0,
+    "fixtureAssets": {},
+    "collapsing": false,
+    "landmarkLampsPx": [
+      {
+        "x": 1113.458072814806,
+        "y": 708.7841245634681
+      },
+      {
+        "x": 1400.2378338604708,
+        "y": 711.1790316017816
+      },
+      {
+        "x": 10.555190365377278,
+        "y": 518.2894334751838
+      },
+      {
+        "x": 106.5681322517942,
+        "y": 509.23794350929734
+      }
+    ],
+    "modelBacked": 6,
+    "modelMeshes": 23,
+    "ownCentre": {
+      "x": 2550,
+      "z": 2552.8571428571427
+    }
+  }
+}

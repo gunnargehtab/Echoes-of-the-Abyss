@@ -83,30 +83,31 @@ const QUEUE_STEPS = Number(process.env.QUEUE_STEPS ?? 12000);
  */
 const QUEUE_STEPS_C = Number(process.env.QUEUE_STEPS_C ?? 40000);
 /**
- * C-move's run before Stop, about a second of a Light Scout at 105–120 m/s.
- * Its wake sheds a bubble every 44 m at that speed (hullWake.ts); a scratch
- * probe at C saw the first about 0.55 s and 55 m after the order, and a 48 m
- * take, not kept, shed none. It was 120 m of an order of about 200; the
- * order at C's pose since 3 December runs 109 m (#1683's software run), so
- * Stop is pressed at 70 m, past the first bubble and short of the order.
+ * C-move's run before Stop, about a second of a Light Scout at 105–120 m/s, and
+ * the order's length, read off a run with no Stop (`RUN_M=1000`). The scout's
+ * wake sheds a bubble every 44 m at that speed (hullWake.ts); a scratch probe at C
+ * saw the first about 0.55 s and 55 m after the order, and a 48 m take, not kept,
+ * shed none.
  */
-const RUN_M = Number(process.env.RUN_M ?? 70);
+const RUN_M = Number(process.env.RUN_M ?? 120);
+const ORDER_M = 210;
 /**
- * The depth C-move's camera focuses at: the escorts' own, 1,450 m, so its
- * order lands on the court floor and not on C's focus plane 150 m over them.
- * The software run's escort followed the floor to 1,470 m, inside the 50 m
- * the no-dive assert allows.
+ * The depth C-move's camera focuses at: the escorts' own, 1,450 m, so its order
+ * lands on a plane at their depth and not on C's, 150 m over them.
  */
 const MOVE_FOCUS_DEPTH_M = Number(process.env.MOVE_FOCUS_DEPTH_M ?? 1450);
 /**
- * C-move's order, in pixels from the escort's centre. It was 800 px east and
- * 20 down at C's pose before 3 December 2026; at the pose since, that point is
- * under the "In the water" panel, the click never reaches the court, and the
- * escort does not move (#1683's software run). The default is open court floor
- * west of the escort at 1920 × 1080.
+ * C-move's order, in pixels from the escort's centre, at 1920 x 1080: west and
+ * north, onto the water past z 2,250 m. An order within 100 m of the floor under
+ * it follows that floor (`FOLLOW_FLOOR`), and the court's stands at 1,500 m south
+ * of that line, so an order there takes an escort from 1,450 to 1,470 m; the
+ * orders panel then reads "An escort dived" and owes a second of silence, as
+ * #1683's first GPU take showed. North of the line the floor is 1,600 m and the
+ * move holds its depth. East of the escort, where the order went before 3 December
+ * 2026, is under the "In the water" panel at C's pose since.
  */
 const ORDER_DX = Number(process.env.ORDER_DX ?? -420);
-const ORDER_DY = Number(process.env.ORDER_DY ?? -40);
+const ORDER_DY = Number(process.env.ORDER_DY ?? -150);
 const OUT = resolve(process.argv[process.argv.indexOf('--out') + 1]);
 
 /** §9's stations; H is the opening camera, re-applied so a half matches. */
@@ -298,7 +299,7 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       await page.mouse.click(unit.x, unit.y);
       await page.waitForTimeout(800);
       record.selected = { unit, ...(await mark()) };
-      // An order of about 109 m west at C's dolly (200 m east before 3
+      // An order of about 210 m, west and a little north (200 m east before 3
       // December; ORDER_DX above), with Stop pressed once
       // the hull has run RUN_M, or for a second and a half: an ordinary short
       // move with a wake behind it, as §9 asks, where Stop on the first
@@ -351,7 +352,7 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
         before,
         underWay,
         settled,
-        orderM: 109,
+        orderM: ORDER_M,
         atStop: run.atStop,
         movedAtStopM: run.atStop === null ? null : Number(metres(before, run.atStop).toFixed(1)),
         wakePeakWhileMoving: run.wakePeak,
@@ -370,13 +371,13 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
       // SwiftShader, whose frames take seconds, the key lands after the
       // order has arrived: a software run records that and warns, a GPU run
       // fails.
-      const short = `Stop cut the order short (${record.escort.settledM} m of about 109)`;
-      if (record.escort.settledM >= 100) {
+      const short = `Stop cut the order short (${record.escort.settledM} m of about ${ORDER_M})`;
+      if (record.escort.settledM >= ORDER_M - 20) {
         if (software) console.log(`WARNING: not ${short}: the hull arrived before the key landed`);
         else assert.fail(short);
       }
       assert.ok(record.escort.driftAfterStopM <= 1, `the escort held after Stop (${record.escort.driftAfterStopM} m of drift)`);
-      assert.ok(Math.abs(record.escort.depthChangeM) <= 50, `no dive: the order changed depth by ${record.escort.depthChangeM} m`);
+      assert.ok(record.escort.depthChangeM === 0, `no dive: the order changed depth by ${record.escort.depthChangeM} m`);
     } else if (CLIP === 'H-change') {
       await poseAt('H');
       await waitTick((10 * 60 + 38) * TICK_HZ);

@@ -827,7 +827,7 @@ noted.
 `REDUCED_MOTION=1`. SwiftShader draws 1.5 to 2 frames a second at 1920 × 1080 and the
 recording is Playwright's screencast, so each `q-clip-*.mp4` shows the sequence and its
 timing and not the motion: no surface, sway or mote can be judged on them. The real-time
-clips are owed on the named GPU ("Not taken here"). Each `q-clip-*.json` holds the ticks and
+clips are in the next section. Each `q-clip-*.json` holds the ticks and
 the probe at its end, as its run wrote it: `frame` names the driver's end frame in the
 container, which is not kept. The two H pairs ran side by side on one server start.
 
@@ -862,6 +862,48 @@ Three things the move clip found:
 ([`clip.mjs`](clip.mjs) with `TO=2500,2000,6500,55,seabed`): 120 poses drawn in 56 s and
 played at eight times their speed, with the last frame held 1.5 s.
 
+### The clips, on the GTX 1070
+
+The same clips in real time, on `main` at `d546d6aa`, in headed Edge at 1920 × 1080 and
+ratio 1 (`ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 …)`), on 21 December from 20:28 to 21:27.
+[`gpu-clips/run.sh`](gpu-clips/run.sh) films the display lossless at 60 frames a second and
+[`gpu-clips/cut.mjs`](gpu-clips/cut.mjs) cuts each hold, H.264 at CRF 16. Every kept drive
+exited 0 with no console error, and the page held 16.67 ms a frame at the end of every hold.
+
+```sh
+bash docs/screenshots/issue-1683/gpu-clips/run.sh   # every clip, about 55 minutes
+node docs/screenshots/issue-1683/gpu-clips/cut.mjs
+```
+
+| Clip, in `gpu-clips/` | Ticks | What it records |
+| --- | --- | --- |
+| `gpu-clip-H-to-L.mp4` | 732–864 | H down to L in 2.0 s, held 2 s at each end |
+| `gpu-clip-H-to-S.mp4` | 720–840 | H out to S in 2.0 s, held the same |
+| `gpu-clip-H-to-S-slow.mp4` | 756–1236 | The same pull-out in 8.0 s, `STEPS=480` |
+| `gpu-clip-C-still-r0.mp4` | 1128–1848 | C, no input: the sift, the sway and the lamps |
+| `gpu-clip-C-still-r1.mp4` | 1116–1836 | Reduced motion: the sway held |
+| `gpu-clip-C-move-r0.mp4` | 1140–1884 | The order at 1428, Stop at 1500 after 128 m of 210, at 1,450 m throughout, two wake bubbles, no drift after |
+| `gpu-clip-C-move-r1.mp4` | 1140–1896 | Reduced motion: the same, settled at 130 m |
+| `gpu-clip-H-change-r0.mp4` | 38280–39360 | The ruin arrived at 38388, T+10:39.8, and the sequence began on that tick |
+| `gpu-clip-H-change-r1.mp4` | 38280–39360 | Reduced motion: the ruin at 38388, no sequence |
+| `gpu-clip-H-reload-r0.mp4` | 38640–39372 | Reload at 38640; first landmark frame 38880, the ruin; 479 frames, none intact, collapsing or with a cloud |
+| `gpu-clip-H-reload-r1.mp4` | 38640–39384 | Reduced motion: first landmark frame 38892, the ruin; 480 frames, the same |
+
+- **They are filmed off the screen, not by `RECORD_VIDEO`,** which #1637's commands name for
+  the two moving ones: Playwright's screencast is 25 frames a second at about 1 Mbit/s, and a
+  shimmer cannot be told from its smear. The 8 s pull-out is extra, for the same reason.
+- **The move order moved.** The first take, not kept, ordered the escort onto the court floor
+  as the software clip had. It followed the floor from 1,450 down to 1,470 m, and for a third of
+  a second the orders panel read "An escort dived" and "silence owed · 1s", which §9's "no dive"
+  does not allow and two frames a second had not shown. An order within 100 m of the floor
+  follows it, and the court's floor is 1,500 m south of z 2,250 and 1,600 m north. The order now
+  lands north of that line, and the hull holds its depth.
+  [`gpu.mjs`](../issue-1674/gpu.mjs) has it as the default; `ORDER_DY=-40 RUN_M=70` is the
+  software clip's.
+- **No other window is in a cut.** The display is filmed, so `cut.mjs` refuses a cut in which any
+  frame lacks the HUD's top rule or has a taskbar over its foot. H-reload has no HUD while it
+  joins, and was read by eye, a frame every half second.
+
 ## Not taken here
 
 Taken on 21 December, above: the transit pair, the palettes, reduced motion, the
@@ -874,13 +916,10 @@ The owner answered the three calls the same day ([§11](../../sorrowgate-arch-st
 stone is what a pool lights, and the escorts' reading holds, since an edge's blend is not the
 hull changing. §8 and §9 now say so. No round is reopened.
 
-Still owed:
-
-- **The clips in real time, on the named GPU.** A software clip shows no motion, and the
-  owner calls S's shimmer on these. The run and
-  its commands are on
-  [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637#issuecomment-7912638322):
-  §9's eight with the camera held, and two with it moving, H to L and H to S.
+The two items this section still owed are taken. The clips are above, "The clips, on the GTX 1070", and on
+them the owner called S's shimmer on 21 December: no surface shimmers, and it holds
+([#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683#issuecomment-7927869333)).
+The ember at §9's own chimney is above too, "The ember at §9's chimney".
 
 ## Related
 
