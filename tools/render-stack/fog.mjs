@@ -6,9 +6,13 @@
  * (packages/frontend/src/game/water.ts). Then #1023's: the edge the two leave
  * where they grade different depths.
  *
+ *   SETTINGS_JSON='{"graphicsQuality":"low"}' \
  *   node .claude/skills/run-game/scripts/drive.mjs --headed --channel msedge \
  *     --url 'http://localhost:5173/?map=ventfront-divide' --out <dir> \
  *     --steps tools/render-stack/fog.mjs
+ *
+ * The seed is load-bearing since High became the default (#2175): High hides the
+ * backdrop this measures against.
  *
  * A close, low camera looks west along Ventfront's north trench (x 0-8000 m,
  * z 0-1000 m, floor 2,900 m). At a 250 m dolly the reach floors at 900 m, so

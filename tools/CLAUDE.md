@@ -78,7 +78,7 @@ tools/render-stack #974's audit and camera pairs, kept runnable rather than quot
                    runs the scripts and sums kit.mjs `census` by navy — parts by primitive,
                    plates bevelled — since no GLB can say if a rim is a chamfer (#1002).
                    capture.mjs, a run-game --steps module: four held cameras with the HUD on,
-                   gate 6's call and triangle limits asserted, the probe's GPU time required
+                   gate 6's call and triangle limits asserted on a Low frame, GPU time required
                    on a GPU, refused on a software rasteriser (#1001), HALO=on|off (the
                    setting if unset), and readings.json beside the frames; the run-game skill
                    has the recipe. fog.mjs reads fully fogged seabed against the backdrop
