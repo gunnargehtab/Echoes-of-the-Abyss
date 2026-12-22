@@ -203,11 +203,11 @@ describe("the floating panels' feet (docs/ui-ux.md §2, #1762)", () => {
   });
 });
 
-describe("the mission log's side edges (docs/ui-ux.md §2, #2182)", () => {
+describe("the mission log's box in a narrow window (docs/ui-ux.md §2, #2182)", () => {
   // At 900 px and under the log takes the window's width. The glass pads it by
-  // the navy's band outside that width, and its magnification grows it from its
-  // right-hand corner, so either one ran its left edge, and the first letters of
-  // every line, off the window: 14 px of it at 100% in the Directorate's glass.
+  // the navy's band outside that width, which took its left rim off the window:
+  // 14 px of it at 100% in the Directorate's glass. Its magnification grows it
+  // from its right-hand corner, which took the first letters of every line too.
   const rules = parseCss(APP_CSS);
   const last = (selector: string, property: string, narrow: boolean): string => {
     const found = rules
@@ -253,7 +253,25 @@ describe("the mission log's side edges (docs/ui-ux.md §2, #2182)", () => {
           const width = px(last('.mission-log', 'width', narrow), window, scale, pad);
           const left = right - (width + 2 * pad + 2) * scale;
           assert.ok(left >= 0, `${at}: its left edge at ${left}`);
-          if (narrow) assert.ok(left <= 10 * scale, `${at}: it takes the width, from ${left}`);
+          if (!narrow) continue;
+          const offset = px(last('.mission-log', 'right', narrow), window, scale, pad);
+          assert.ok(
+            Math.abs(left - offset) < 0.01,
+            `${at}: ${left} from the left, ${offset} right`
+          );
+        }
+      }
+    }
+  });
+
+  it('stays inside its share of the height, however large it is drawn', () => {
+    // §2: at most 18% of the screen, padding and all, the border apart.
+    for (const window of [900, 1280]) {
+      for (const scale of [0.75, 1, 1.3, 2]) {
+        for (const pad of [0, 13]) {
+          const cap = last('.mission-log', 'max-height', window <= 900).replace(/vh/g, 'vw');
+          const height = (px(cap, 1000, scale, pad) + 2 * pad) * scale;
+          assert.ok(height <= 180.01, `${window} px wide at ${scale}: ${height} of 1,000`);
         }
       }
     }

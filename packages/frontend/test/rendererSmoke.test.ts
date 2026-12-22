@@ -13066,11 +13066,11 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
   /**
    * The mission log's box in canvas px, as App.css lays it and scales it from
    * its corner: content-box, so the slate's band of 11 and the border stand
-   * outside a wide window's 340, and in a narrow one the sheet takes the band
+   * outside a wide window's 340, and in a narrow one the sheet takes both
    * back out.
    */
   const logBox = (width: number, height: number, scale: number): PanelRect => {
-    const laid = width <= 900 ? width / scale - 18 : Math.min(340, (0.32 * width) / scale) + 24;
+    const laid = width <= 900 ? width / scale - 20 : Math.min(340, (0.32 * width) / scale) + 24;
     const right = width - MISSION_LOG_RIGHT * scale;
     const foot = height - HINT_ROW_UNITS * scale;
     return { x: right - laid * scale, y: foot - 120, width: laid * scale, height: 120 };
@@ -13085,7 +13085,7 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
       widths.map(([, , value]) => value),
       [
         'min(340px, calc(32vw / var(--ui-scale, 1)))',
-        'calc(100vw / var(--ui-scale, 1) - 20px - 2 * var(--dress-pad, 0px))',
+        'calc(100vw / var(--ui-scale, 1) - 22px - 2 * var(--dress-pad, 0px))',
       ],
       'the premise: the box above is the sheet\u2019s own'
     );

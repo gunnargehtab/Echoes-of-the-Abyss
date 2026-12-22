@@ -2493,13 +2493,14 @@ button.objectives-row .objectives-text {
 }
 
 @media (max-width: 900px) {
-  /* The window's width, 10 in from each side once the panel is magnified. The
-     panel is content-box and grows from its right-hand corner, so the scale and
-     the glass's padding come out of the width, or its left edge and the first
-     letters of every line leave the window (#2182). */
+  /* The window's width, 10 panel units in from each side. The panel is
+     content-box, so its 1 px border and the glass's padding come out of the
+     width, or its left rim leaves the window; and it grows from its right-hand
+     corner, so the scale does too, or the first letters of every line go with
+     it (#2182). The height divides by the scale as the base rule's does. */
   .mission-log {
-    width: calc(100vw / var(--ui-scale, 1) - 20px - 2 * var(--dress-pad, 0px));
-    max-height: calc(18vh - 2 * var(--dress-pad, 0px));
+    width: calc(100vw / var(--ui-scale, 1) - 22px - 2 * var(--dress-pad, 0px));
+    max-height: calc(18vh / var(--ui-scale, 1) - 2 * var(--dress-pad, 0px));
   }
 }
 
