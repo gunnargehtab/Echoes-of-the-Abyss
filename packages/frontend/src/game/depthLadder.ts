@@ -17,10 +17,11 @@ export interface Tube {
 }
 
 /**
- * The marks, in HUD units. Seats, sizes and alphas are §12.5's tables. Three
- * they do not state: a hull's well and the names' letter-spacing are read off
- * the frames' own script (docs/concept-art/hud-liquid-glass/build.mjs), and a
- * hull's light is the glow recipe's (docs/style-neon-noir.md).
+ * The marks, in HUD units. Seats, sizes and alphas are §12.5's tables. What
+ * the tables leave out is read off the frames' own script
+ * (docs/concept-art/hud-liquid-glass/build.mjs): the strokes of the rings and
+ * the thermocline, a hull's well and the names' letter-spacing. A hull's light
+ * has the glow recipe's form (docs/style-neon-noir.md) and numbers of its own.
  */
 export const LADDER = {
   /** How far a band's bound runs past the tube, each side. */
@@ -99,9 +100,9 @@ export function figureMiddle(ringY: number, names: readonly number[]): number {
 
 /**
  * The Directorate's 400 m line across the water from `from` to `to`, broken
- * round every word that stands on it. It breaks and the word stays: moved off
- * the line instead, an order at 115 m in a window 768 px tall read 41 units
- * from its ring, and under the line it is above (docs/ui-ux.md §12.5).
+ * round every word that stands on it. It breaks and the word stays: in a window
+ * 768 px tall an order at 115 m reads 32 units from its ring, and moved off the
+ * line it would read 41, under the line it is above (docs/ui-ux.md §12.5).
  */
 export function lineParts(
   y: number,

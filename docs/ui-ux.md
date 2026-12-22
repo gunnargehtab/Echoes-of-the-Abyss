@@ -2088,7 +2088,7 @@ The frames leave these open, or part from the game:
 | The figure over a name | it moves up or down, the shorter way, until it is 13 clear of every name |
 | The figure under a panel | it loses its arrow where the orders panel or another would cover its end: `1,200 m` ends clear of the panel at x 96 in all four data faces. It is 12 px for that, where the frames' is 12.5 |
 | A short window | the names keep 13 from each other: `LID` moves up from `SHELF`, and `DUCT` down from `MID` towards its line. In a duct under 20 units tall the hatch stops an eighth of its height short of the thermocline, not 2.5, and one under 6 draws the thermocline alone, with no hatch and no name (§8). A tube under 75 units tall, where two names could not keep 13, is not drawn, nor its readout: that takes a window under 370 px tall |
-| A word on the Directorate's line | its 400 m line (the legend, below) breaks round a name or a depth ordered whose middle is within 8 units of it, and leaves 4 of water each side. In a window 1,080 px tall an order from 310 to 380 m stands there, and in one of 768 px any order from 75 to 365 m. The line breaks and the figure stays: moved off the line instead, an order at 115 m read 41 units from its ring in the shorter window, and under the line it is above |
+| A word on the Directorate's line | its 400 m line (the legend, below) breaks round a name or a depth ordered whose middle is within 8 units of it, 4 clear each side. A depth ordered with its arrow takes the line to its end, so while one stands there only the line's start is left, at the tube: the bound still marks 400 m, and the legend's words still say what it costs. In a window 1,080 px tall an order from 310 to 380 m stands there, and in one of 768 px any order from 75 to 365 m. The line breaks and the figure stays: in the shorter window an order at 115 m reads 32 units from its ring, and moved off the line it would read 41, under the line it is above |
 | The focus tick and the `Alt` preview (§8) | as they were: the tick a chevron in the text ink, its point just clear of a hull's ring, and the preview a bar across the tube in its own ink. The frames draw neither |
 
 **The orders panel stands from x 96**, where the frames have it, since the names at 12 px take
@@ -2116,7 +2116,7 @@ The frames leave these open, or part from the game:
 | A wider readout | the short dash and the words keep 10 clear of the capsule, so they move out as `· DUCT`, `· UNDER` or an `Alt` preview (§8) widens it |
 | A refusal or an armed key's prompt | the short dash and the words go where the hint's capsule (§2) would come within 8 units of them, and come back when it goes: the capsule answers a press and is brief, and the words never change |
 | A panel over the water | they go too while a floating panel (§2) stands within 8 units of them, and where the window ends within 8 of them. The mission log is the panel that does: it stands at the right, and takes the whole width of a window of 900 px and under. With no log up they stand in a narrow window too |
-| The line | stays on the ladder through all of these, broken only round a word that stands on it ("The depth ladder", above) |
+| The line | stays on the ladder through all of these, and gives way only to a word that stands on it: a depth ordered there leaves its start alone ("The depth ladder", above) |
 
 ---
 
