@@ -1947,8 +1947,8 @@ beside a cross 12 units square. The hint line reads every order out while the po
 on its key, with the key it is bound to, at either width. An armed key is the exception: its
 prompt stands there instead, since it says what the next click does (§2). Each hint is
 written in clauses, the most useful first, because a narrow window or a raised UI scale
-drops the last clause until the line fits (§2). A refusal is one clause and stands whole,
-since its end is what to do about it (§7).
+drops the last clause until the line fits (§2). Nothing is dropped from a refusal (§2),
+because one that names a remedy ends on it.
 
 The frames leave these open, or part from the game:
 

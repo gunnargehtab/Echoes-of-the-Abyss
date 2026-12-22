@@ -11799,7 +11799,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   });
 
   it('stands MINE’s refusal whole, at 100% and 200% on the narrowest window', async () => {
-    // A refusal is never shortened: its end is the remedy (§2, §7). Read off
+    // A refusal is never shortened (§2), and MINE's ends on the remedy. Read off
     // the drawn line, since what is cut there is whole in `hintEntry`.
     const empty = (unit: OwnUnit): OwnUnit =>
       unit.id === 11 ? { ...unit, kind: UnitKind.Spinner, mines: 0 } : unit;
