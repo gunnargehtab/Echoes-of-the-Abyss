@@ -102,6 +102,8 @@ import {
   SelfEventKind,
   SIG_BANDS,
   SILENT_RUNNING,
+  PRODUCTION_LINES,
+  refitLineTimeS,
   silentSpeedMultiplierFor,
   SIM,
   statsFor,
@@ -1139,6 +1141,7 @@ interface WordLook {
   fill: number;
   weight?: '400' | '600';
   spacing?: number;
+  italic?: boolean;
   /** Lit in its own ink by the glow recipe, 10 px soft (§12.5, rule 2). */
   lit?: boolean;
 }
@@ -1465,6 +1468,61 @@ const NAME_CUT_INSET = Math.max(
     .filter((name) => HUD_DRESS[name].glass !== null)
     .map((name) => kitFor(name).titleAt.x)
 );
+
+/**
+ * The production card's geometry, from the glass frames (docs/ui-ux.md §12.5,
+ * "The production card"): one row a yard on the command card's own grid, and a
+ * column at its right where the block is wide enough for both.
+ */
+const PROD = {
+  /** The block's width from which the column stands, and the rows read in words. */
+  column: 580,
+  words: 392,
+  margin: 10,
+  /** A row's width beside the column. */
+  rowW: 372,
+  top: KEY.grid.top,
+  h: KEY.grid.h,
+  pitch: KEY.grid.h + KEY.grid.rowGap,
+  rows: 3,
+  icon: { x: 12, top: 6, size: 16 },
+  /** The name and the bar's left; the frames' column for what the line does. */
+  text: 36,
+  does: 112,
+  upper: 13,
+  lower: 31,
+  right: 8,
+  /** What a row keeps for its time, so every navy fits the same words beside it. */
+  time: { px: 18, floor: 14, room: 50 },
+  bar: { top: 28, h: 6, words: 96, codes: 60 },
+  queue: { word: 142, from: 180, codesFrom: 104, h: 19, padX: 8, gap: 4 },
+  side: { hair: 18, x: 26, top: 46, pitch: 31, icon: 14, text: 22, value: 14, right: 12 },
+} as const;
+
+/** What one yard's line is doing, as the production card reads it (§12.5). */
+interface YardLine {
+  does: 'building' | 'fitting' | 'idle' | 'rising' | 'withheld';
+  /** What it makes, whole and as its code; absent on a line that makes nothing. */
+  subject?: string;
+  code?: string;
+  /** 0 to 1: of what it makes, or of the yard's own hull while that goes up. */
+  progress: number;
+  /** Seconds left at the draw's present rate; present exactly while it runs. */
+  leftS?: number;
+  waiting: readonly UnitKind[];
+}
+
+const YARD_ICON: Partial<Record<StructureKind, StripIcon>> = {
+  [StructureKind.Bastion]: 'structure',
+  [StructureKind.Foundry]: 'foundry',
+  [StructureKind.Slipway]: 'slipway',
+};
+
+/** `14s`, and past 99 of them `1:35`: a line's time in the row's few figures. */
+function clockLeft(seconds: number): string {
+  const s = Math.ceil(seconds);
+  return s <= 99 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
 
 /** What a leg of a hull's plan is called in its QUEUE cell. */
 const LEG_WORD: Record<QueuedOrderView['kind'], string> = {
@@ -2032,6 +2090,17 @@ export class EchoRenderer {
    */
   private fleetButtons: BarButton[] = [];
   private fleetSignature = '';
+  /** The production card's rows as controls, as `fleetButtons` are the fleet's. */
+  private yardButtons: BarButton[] = [];
+  private yardSignature = '';
+  /** The queue's capsules by their words, measured in the face they were last set in. */
+  private readonly capsuleWidths = {
+    faces: '',
+    style: null as TextStyle | null,
+    at: new Map<string, number>(),
+  };
+  /** The yard the card's last row took last, when it stands for several. */
+  private lastYardTaken = -1;
   /** The waiting hull the idle row took last, so the next press takes the next. */
   private lastIdleTaken = -1;
   /**
@@ -4577,14 +4646,14 @@ export class EchoRenderer {
   }
 
   /**
-   * The command card's or the fleet card's control under a client point, or
+   * The command, fleet or production card's control under a client point, or
    * null. One hit test for press and hover.
    */
   private barButtonAt(clientX: number, clientY: number): BarButton | null {
     const rect = this.app.canvas.getBoundingClientRect();
     const x = (clientX - rect.left) / this.uiScale;
     const y = (clientY - rect.top) / this.uiScale;
-    for (const list of [this.barButtons, this.fleetButtons]) {
+    for (const list of [this.barButtons, this.fleetButtons, this.yardButtons]) {
       for (const button of list) {
         if (
           x >= button.x &&
@@ -5400,12 +5469,14 @@ export class EchoRenderer {
           this.kit.bezel(g, { x: section.x, y: section.y, w: section.size, h: section.size });
         }
       }
-      if (title === 'PRODUCTION') this.paintProduction(g, slot, blocks.y, blocks.h);
+      if (title === 'PRODUCTION') this.paintProduction(g, slot, blocks.y);
       if (title === 'FLEET') this.paintFleet(g, slot, blocks.y);
       if (title === 'COMMANDS') this.paintCommandPage(slot, blocks.y);
     }
     if (blocks.production === undefined) {
       for (const text of this.productionTexts) text.visible = false;
+      this.yardButtons = [];
+      this.yardSignature = '';
     }
     if (blocks.fleet === undefined) {
       for (const text of this.fleetTexts) text.visible = false;
@@ -5418,78 +5489,465 @@ export class EchoRenderer {
   }
 
   /**
-   * The production block: one row per yard, permanently on screen.
+   * What a yard's line is doing (docs/ui-ux.md §12.5, "The production card").
+   *
+   * One line a yard: `sim/systems/production.ts` works a single queue, and a
+   * refit takes the line in place of a hull, so what was queued waits behind
+   * it. A yard still going up can run no line, and one in a mission that
+   * withholds building has none to run, which is not idleness. The estimate is honest about the
+   * one thing that makes it slip: a starved line runs at the Thermal Draw's
+   * satisfaction (docs/economy.md §2), so the seconds left are divided by it.
+   */
+  private yardLine(yard: OwnStructure): YardLine {
+    const rate = Math.max(0.05, this.drawReport.satisfaction);
+    const left = (totalS: number, done: number): number => ((1 - done) * totalS) / rate;
+    if (yard.buildProgress < 1) {
+      return { does: 'rising', progress: yard.buildProgress, waiting: yard.queue };
+    }
+    if (yard.refit !== undefined) {
+      const { kind, progress } = yard.refit;
+      return {
+        does: 'fitting',
+        subject: REFIT_STATS[kind].name.toUpperCase(),
+        code: REFIT_SHORT[kind],
+        progress,
+        leftS: left(refitLineTimeS(kind, this.faction), progress),
+        waiting: yard.queue,
+      };
+    }
+    const kind = yard.queue[0];
+    if (kind === undefined) {
+      const locked = this.missionLock('construction') !== null;
+      return { does: locked ? 'withheld' : 'idle', progress: 0, waiting: [] };
+    }
+    return {
+      does: 'building',
+      subject: statsFor(kind).name.toUpperCase(),
+      code: UNIT_SHORT[kind],
+      progress: yard.queueProgress,
+      leftS: left(statsFor(kind).buildTimeS, yard.queueProgress),
+      waiting: yard.queue.slice(1),
+    };
+  }
+
+  /**
+   * The production card as the glass frames draw it — docs/ui-ux.md §12.5,
+   * "The production card" (#2182): one row a yard, permanently on screen, and
+   * where the block is wide enough what production runs on in a column.
    *
    * This is the console's whole argument in one panel. Production used to live
    * behind the UNITS tab, so a commander had to go and look to find out whether
-   * anything was being built at all; here it is a fact the screen carries.
-   *
-   * One row per *yard*, because a yard is one line: `sim/systems/production.ts`
-   * works a single queue and a single `remainingS` per structure, and
-   * `OwnStructure` carries one `queue` and one `queueProgress`. A yard that
-   * could be running and is not says so rather than being left out, because
-   * an idle line is the thing worth noticing.
-   *
-   * The estimate is honest about the one thing that makes it slip: a starved
-   * line runs at the Thermal Draw's satisfaction rate (docs/economy.md §2), so
-   * the seconds remaining are divided by it. At a deficit the number grows,
-   * which is the correct reading and the reason the row carries it.
+   * anything was being built at all; here it is a fact the screen carries. A
+   * line that could be running and is not says so rather than being left out,
+   * because an idle line is the thing worth noticing, and more yards than rows
+   * are counted in the last one rather than dropped.
    */
-  private paintProduction(g: Graphics, slot: { x: number; w: number }, y: number, h: number): void {
-    const yards = this.structures
-      .filter((st) => (PRODUCIBLE[st.kind]?.length ?? 0) > 0)
-      .sort((a, b) => a.id - b.id);
-
-    const rowH = 44;
-    const pad = Math.max(8, this.kit.inset);
-    let rowY = y + this.kit.headH + 4;
-    let shown = 0;
-    for (const yard of yards) {
-      if (rowY + rowH > y + h - Math.max(4, this.kit.inset)) break;
-      const name = structureStatsFor(yard.kind).name.toUpperCase();
-      const running = yard.queue.length > 0;
-      const kind = yard.queue[0];
-      const label = this.productionText(shown * 2);
-      label.visible = true;
-      label.text = running && kind !== undefined ? `${name}  ${UNIT_SHORT[kind]}` : `${name}  idle`;
-      label.style.fill = running ? CHROME.text : CHROME.textDim;
-      label.position.set(slot.x + pad, rowY + 4);
-
-      const eta = this.productionText(shown * 2 + 1);
-      eta.visible = true;
-      if (running && kind !== undefined) {
-        const total = statsFor(kind).buildTimeS;
-        const rate = Math.max(0.05, this.drawReport.satisfaction);
-        const left = Math.ceil(((1 - yard.queueProgress) * total) / rate);
-        const behind = yard.queue.length - 1;
-        eta.text = behind > 0 ? `${left}s  +${behind}` : `${left}s`;
-        eta.style.fill = rate < 1 ? UI.threat : CHROME.tells;
-      } else {
-        eta.text = '\u2014';
-        eta.style.fill = CHROME.textDim;
+  private paintProduction(g: Graphics, slot: { x: number; w: number }, y: number): void {
+    let used = 0;
+    /** A pooled word with its middle at `mid`, from `x` by `align`; its width. */
+    const word = (
+      t: string,
+      x: number,
+      mid: number,
+      look: WordLook,
+      align: 'left' | 'right' = 'left',
+      room?: number,
+      floor = 10
+    ): number => {
+      const node = this.productionText(used++);
+      node.visible = true;
+      node.text = t;
+      if (room === undefined) this.setLook(node, look);
+      else this.setFitted(node, look, room, floor);
+      const at = align === 'left' ? x : x - node.width;
+      node.position.set(Math.round(at), Math.round(mid - node.height / 2));
+      return node.width;
+    };
+    const done = (): void => {
+      for (let i = used; i < this.productionTexts.length; i++) {
+        this.productionTexts[i]!.visible = false;
       }
-      eta.position.set(slot.x + slot.w - pad - eta.width, rowY + 4);
+    };
+    // Every row and figure waits for the room's first word (§2): an empty
+    // `structures` before it is nothing heard, not a commander with no yard.
+    if (!this.heard) {
+      this.yardButtons = [];
+      this.yardSignature = '';
+      done();
+      return;
+    }
 
-      // The line itself. An idle line keeps its track so the row still reads
-      // as a line rather than as a gap.
-      const trackY = rowY + 24;
-      const trackW = slot.w - pad * 2;
-      this.kit.track(g, { x: slot.x + pad, y: trackY, w: trackW, h: 5 });
-      if (running) {
-        g.rect(slot.x + pad, trackY, trackW * Math.max(0, Math.min(1, yard.queueProgress)), 5).fill(
-          {
-            color: CHROME.tells,
-          }
+    const words = slot.w >= PROD.words;
+    const canBuild = this.economyShown();
+    const side = canBuild && slot.w >= PROD.column;
+    const left = slot.x + PROD.margin;
+    const rowW = side ? PROD.rowW : slot.w - PROD.margin * 2;
+    const right = left + rowW - PROD.right;
+    const yards = this.structures
+      .filter((st) => PRODUCTION_LINES.includes(st.kind))
+      .sort(
+        (a, b) => PRODUCTION_LINES.indexOf(a.kind) - PRODUCTION_LINES.indexOf(b.kind) || a.id - b.id
+      );
+    const lines = yards.map((yard) => this.yardLine(yard));
+    const runs = (line: YardLine): boolean => line.leftS !== undefined;
+
+    const running = lines.filter(runs).length;
+    if (yards.length > 0) {
+      word(
+        words ? `${running} YARD${running === 1 ? '' : 'S'} RUNNING` : `${running} RUNNING`,
+        Math.floor(slot.x + slot.w - this.kit.titleAt.x),
+        y + this.kit.titleAt.y + CARD.group,
+        { face: 'body', size: 12, fill: CHROME.textDim, spacing: 0.72 },
+        'right'
+      );
+    }
+
+    const rowTop = (row: number): number => y + PROD.top + row * PROD.pitch;
+    const nameLook = (fill: number): WordLook => ({
+      face: 'body',
+      size: 13,
+      weight: '600',
+      spacing: 0.78,
+      fill,
+    });
+    const small = (fill: number, italic = false): WordLook => ({
+      face: 'body',
+      size: 12,
+      fill,
+      italic,
+    });
+    const head = (icon: StripIcon | null, name: string, top: number, off = false): number => {
+      const ink = off ? this.kit.keyInk({ active: false, enabled: false }) : CHROME.textDim;
+      const { x, top: down, size } = PROD.icon;
+      if (icon !== null) drawStripIcon(g, icon, left + x, top + down, size, ink);
+      const w = word(name, left + PROD.text, top + PROD.upper, nameLook(off ? ink : CHROME.text));
+      return Math.max(left + PROD.does, left + PROD.text + w + 10);
+    };
+    const time = (leftS: number, top: number): void => {
+      const slow = this.drawReport.satisfaction < 1;
+      word(
+        clockLeft(leftS),
+        right,
+        top + PROD.upper + 1,
+        { face: 'data', size: PROD.time.px, fill: slow ? UI.threat : CHROME.text },
+        'right',
+        PROD.time.room,
+        PROD.time.floor
+      );
+    };
+
+    const row = (yard: OwnStructure, line: YardLine, top: number): void => {
+      this.kit.chip(g, { x: left, y: top, w: rowW, h: PROD.h }, true, null);
+      const at = head(YARD_ICON[yard.kind] ?? 'structure', this.yardName(yard.kind), top);
+      const room = right - PROD.time.room - at;
+      if (line.subject !== undefined) {
+        const verb = words ? word(`${line.does} `, at, top + PROD.upper, small(CHROME.textDim)) : 0;
+        word(
+          words ? line.subject : line.code!,
+          at + verb,
+          top + PROD.upper,
+          small(CHROME.text),
+          'left',
+          room - verb
+        );
+        time(line.leftS!, top);
+      } else {
+        const rising = line.does === 'rising';
+        const says = !rising ? line.does : words ? 'under construction' : 'going up';
+        word(says, at, top + PROD.upper, small(CHROME.textDim, true), 'left', room);
+        word(
+          rising ? `${Math.floor(line.progress * 100)}%` : '\u2014',
+          right,
+          top + PROD.upper + 1,
+          { face: 'body', size: 14, fill: CHROME.textDim },
+          'right'
         );
       }
+      const barW = words ? PROD.bar.words : PROD.bar.codes;
+      const { top: down, h } = PROD.bar;
+      const bx = left + PROD.text;
+      this.kit.track(g, { x: bx, y: top + down, w: barW, h });
+      const filled = barW * Math.max(0, Math.min(1, line.progress));
+      if (filled > 0) {
+        g.roundRect(bx, top + down, filled, h, Math.min(h, filled) / 2).fill({
+          color: UI.friendly,
+        });
+        if (filled > 4) {
+          g.rect(bx + 2, top + down + 1, filled - 4, 1).fill({ color: 0xffffff, alpha: 0.35 });
+        }
+      }
+      if (line.waiting.length > 0) this.paintQueue(g, line.waiting, left, right, top, words, word);
+    };
 
-      rowY += rowH;
-      shown++;
+    const over = yards.length > PROD.rows;
+    const alone = over ? PROD.rows - 1 : yards.length;
+    for (let i = 0; i < alone; i++) row(yards[i]!, lines[i]!, rowTop(i));
+    const rest = yards.slice(alone);
+    if (over) {
+      const top = rowTop(alone);
+      const others = lines.slice(alone);
+      this.kit.chip(g, { x: left, y: top, w: rowW, h: PROD.h }, true, null);
+      head(null, `+${rest.length} YARDS`, top);
+      const count = (does: (line: YardLine) => boolean, says: string): string | null => {
+        const n = others.filter(does).length;
+        return n === 0 ? null : `${n} ${says}`;
+      };
+      const says = [
+        count(runs, 'running'),
+        count((line) => line.does === 'idle', 'idle'),
+        count((line) => line.does === 'withheld', 'withheld'),
+        count((line) => line.does === 'rising', words ? 'under construction' : 'going up'),
+      ];
+      word(
+        says.filter((each) => each !== null).join(', '),
+        left + PROD.text,
+        top + PROD.lower,
+        small(CHROME.textDim),
+        'left',
+        right - left - PROD.text
+      );
+      const soonest = Math.min(...others.map((line) => line.leftS ?? Infinity));
+      if (soonest !== Infinity) time(soonest, top);
+    } else if (canBuild) {
+      // The kinds of yard not standing take the rows left over, bare: what a
+      // commander has not built is not a control and not a fault.
+      const absent = PRODUCTION_LINES.filter((kind) => !yards.some((st) => st.kind === kind));
+      const off = this.kit.keyInk({ active: false, enabled: false });
+      absent.slice(0, PROD.rows - alone).forEach((kind, i) => {
+        const top = rowTop(alone + i);
+        const at = head(YARD_ICON[kind] ?? 'structure', this.yardName(kind), top, true);
+        word('not built', at, top + PROD.upper, small(off, true));
+      });
+    } else if (yards.length === 0) {
+      const top = rowTop(0);
+      this.kit.chip(g, { x: left, y: top, w: rowW, h: PROD.h }, false, null);
+      word('NO YARD', left + PROD.icon.x, top + PROD.h / 2, small(CHROME.textDim));
     }
+    if (side) this.paintProductionSide(g, slot, y, yards, word);
+    done();
 
-    for (let i = shown * 2; i < this.productionTexts.length; i++) {
-      this.productionTexts[i]!.visible = false;
+    const signature = [left, rowW, y, canBuild, this.snapshotSeq].join('|');
+    if (signature === this.yardSignature) return;
+    this.yardSignature = signature;
+    const take = (yard: OwnStructure): void => {
+      this.selected.clear();
+      this.selected.add(yard.id);
+      this.onSelectionChanged();
+    };
+    const box = (i: number) => ({ x: left, y: rowTop(i), w: rowW, h: PROD.h });
+    this.yardButtons = yards.slice(0, alone).map((yard, i) => ({
+      ...box(i),
+      label: this.yardName(yard.kind),
+      enabled: true,
+      active: false,
+      // Its page is the command card's, which a mission that withholds building
+      // keeps on the squad (`shownTab`).
+      hover: canBuild
+        ? `${this.yardName(yard.kind)}: press to select it and open its page  \u00b7  ` +
+          `then right-click the water to rally what it launches`
+        : `${this.yardName(yard.kind)}: press to select it`,
+      action: () => take(yard),
+    }));
+    if (over) {
+      this.yardButtons.push({
+        ...box(alone),
+        label: `+${rest.length} YARDS`,
+        enabled: true,
+        active: false,
+        hover: `${rest.length} more yards: press to select each in turn`,
+        action: () => {
+          const last = rest.findIndex((yard) => yard.id === this.lastYardTaken);
+          const next = rest[(last + 1) % rest.length]!;
+          this.lastYardTaken = next.id;
+          take(next);
+        },
+      });
     }
+  }
+
+  /** A yard's name as the card prints it. */
+  private yardName(kind: StructureKind): string {
+    return structureStatsFor(kind).name.toUpperCase();
+  }
+
+  /**
+   * What waits behind a line, each class once in the order it is first made:
+   * whole names while all of them fit, or else codes, and past the row's room a
+   * count of the hulls left out (docs/ui-ux.md §12.5).
+   */
+  private paintQueue(
+    g: Graphics,
+    waiting: readonly UnitKind[],
+    left: number,
+    right: number,
+    top: number,
+    words: boolean,
+    word: (t: string, x: number, mid: number, look: WordLook) => number
+  ): void {
+    const { word: wordX, from, codesFrom, h, padX, gap } = PROD.queue;
+    const counts = new Map<UnitKind, number>();
+    for (const kind of waiting) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    const look: WordLook = {
+      face: 'body',
+      size: 12,
+      weight: '600',
+      spacing: 0.6,
+      fill: CHROME.chip,
+    };
+    if (words) {
+      word('queue', left + wordX, top + PROD.lower, {
+        face: 'body',
+        size: 12,
+        fill: CHROME.textDim,
+        italic: true,
+      });
+    }
+    const start = left + (words ? from : codesFrom);
+    const label = (kind: UnitKind, n: number, whole: boolean): string =>
+      (whole ? statsFor(kind).name.toUpperCase() : UNIT_SHORT[kind]) + (n > 1 ? ` \u00d7${n}` : '');
+    // Measured once per capsule and face: the bar is painted every frame.
+    const held = this.capsuleWidths;
+    const faces = `${DRESS.fontBody}|${this.faceEpoch}`;
+    if (held.faces !== faces) {
+      held.faces = faces;
+      held.style = new TextStyle({
+        fontFamily: DRESS.fontBody,
+        fontSize: look.size,
+        fontWeight: look.weight,
+        letterSpacing: look.spacing,
+      });
+      held.at.clear();
+    }
+    const width = (t: string): number => {
+      let w = held.at.get(t);
+      if (w === undefined) {
+        w = Math.ceil(CanvasTextMetrics.measureText(t, held.style!).width) + padX * 2;
+        held.at.set(t, w);
+      }
+      return w;
+    };
+    const entries = [...counts];
+    const fits = (all: string[]): boolean =>
+      start + all.reduce((sum, t) => sum + width(t) + gap, -gap) <= right;
+    let shown = entries.map(([kind, n]) => label(kind, n, true));
+    if (!words || !fits(shown)) {
+      const codes = entries.map(([kind, n]) => label(kind, n, false));
+      let keep = codes.length;
+      shown = codes;
+      while (keep > 0 && !fits(shown)) {
+        keep--;
+        const hidden = entries.slice(keep).reduce((sum, [, n]) => sum + n, 0);
+        shown = [...codes.slice(0, keep), `+${hidden}`];
+      }
+    }
+    let x = start;
+    for (const t of shown) {
+      const w = width(t);
+      const cy = top + PROD.lower - h / 2;
+      g.roundRect(x, cy, w, h, h / 2).fill(TAG_WELL);
+      g.roundRect(x + 0.5, cy + 0.5, w - 1, h - 1, h / 2).stroke({
+        width: 1,
+        color: CHROME.frame,
+        alpha: 0.2,
+      });
+      word(t, x + padX, top + PROD.lower, look);
+      x += w + gap;
+    }
+  }
+
+  /** What production runs on, in the column at the rows' right (§12.5). */
+  private paintProductionSide(
+    g: Graphics,
+    slot: { x: number; w: number },
+    y: number,
+    yards: readonly OwnStructure[],
+    word: (
+      t: string,
+      x: number,
+      mid: number,
+      look: WordLook,
+      align?: 'left' | 'right',
+      room?: number
+    ) => number
+  ): void {
+    const { hair, x: from, top, pitch, icon, text, value, right } = PROD.side;
+    const x = slot.x + PROD.rowW + from;
+    g.rect(slot.x + PROD.rowW + hair, y + top - 1, 1, PROD.pitch * PROD.rows - 10).fill({
+      color: CHROME.frame,
+      alpha: 0.18,
+    });
+    const { used, granted } = this.berths;
+    const queued = yards.reduce((sum, yard) => sum + yard.queue.length, 0);
+    const berths = `${used} / ${granted}`;
+    const { capacity, demand, satisfaction } = this.drawReport;
+    const draw = `${Math.round(capacity)} / ${Math.round(demand)}`;
+    const short = satisfaction < 1;
+    const items: Array<[StripIcon, string, string, number]> = [
+      [
+        'berths',
+        'BERTHS',
+        used >= granted
+          ? `${berths} \u2014 full`
+          : queued > 0
+            ? `${berths} \u2014 ${queued} queued`
+            : berths,
+        CHROME.text,
+      ],
+      [
+        'draw',
+        'DRAW',
+        short ? `${draw} short, lines at ${Math.round(satisfaction * 100)}%` : `${draw} covered`,
+        short ? UI.threat : CHROME.text,
+      ],
+      [
+        'crystal',
+        'CRYSTAL',
+        this.crystal >= 1
+          ? `${Math.floor(this.crystal).toLocaleString('en-US')} banked`
+          : 'none banked',
+        CHROME.text,
+      ],
+      ['rally', 'RALLY', this.rallyWords(yards), CHROME.text],
+    ];
+    items.forEach(([mark, name, says, ink], i) => {
+      const at = y + top + i * pitch;
+      drawStripIcon(g, mark, x, at + 1, icon, CHROME.textDim);
+      word(name, x + text, at + 6, {
+        face: 'body',
+        size: 12,
+        spacing: 0.96,
+        fill: CHROME.textDim,
+      });
+      word(
+        says,
+        x + text,
+        at + value + 6.5,
+        { face: 'body', size: 13, fill: ink },
+        'left',
+        slot.x + slot.w - right - x - text
+      );
+    });
+  }
+
+  /**
+   * Where the selected yard sends what it launches, by how far and which way
+   * from it, since a point in the water has no name to give; with no yard in
+   * hand, how many have a rally point set.
+   */
+  private rallyWords(yards: readonly OwnStructure[]): string {
+    const yard = yards.find((each) => this.selected.has(each.id));
+    if (yard === undefined) {
+      const set = yards.filter((each) => each.rally !== undefined).length;
+      return set === 0
+        ? 'none set'
+        : `${set} of ${yards.length} yard${yards.length === 1 ? '' : 's'}`;
+    }
+    if (yard.rally === undefined) return 'none set';
+    const dx = yard.rally.x - yard.x;
+    const dy = yard.rally.y - yard.y;
+    const bearing = (Math.round((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360;
+    const far = Math.round(Math.hypot(dx, dy) / 10) * 10;
+    return `${far.toLocaleString('en-US')} m at ${String(bearing).padStart(3, '0')}\u00b0`;
   }
 
   /**
@@ -5854,6 +6312,8 @@ export class EchoRenderer {
     if (style.fontWeight !== weight) style.fontWeight = weight;
     const spacing = look.spacing ?? 0;
     if (style.letterSpacing !== spacing) style.letterSpacing = spacing;
+    const slant = look.italic === true ? 'italic' : 'normal';
+    if (style.fontStyle !== slant) style.fontStyle = slant;
     if (style.fill !== look.fill) style.fill = look.fill;
     // Asked of every word, since a pooled one that was lit may say another.
     this.glowText(node, look.lit === true ? look.fill : null, STRIP.glow.alert);
@@ -7376,6 +7836,7 @@ export class EchoRenderer {
     this.selected.clear();
     this.controlGroups.clear();
     this.lastIdleTaken = -1;
+    this.lastYardTaken = -1;
     this.marks = [];
     this.loggedMarks.clear();
     this.hazards = [];

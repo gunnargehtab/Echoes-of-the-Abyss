@@ -21,7 +21,10 @@ export type StripIcon =
   | 'clock'
   | 'hull'
   | 'structure'
-  | 'cross';
+  | 'cross'
+  | 'foundry'
+  | 'slipway'
+  | 'rally';
 
 /** The frames' stroke on the 16-unit square. */
 const STROKE = 1.5;
@@ -91,6 +94,40 @@ export function drawStripIcon(
     case 'clock':
       g.circle(X(8), Y(8), 6 * k).stroke(line);
       g.moveTo(X(8), Y(4.5)).lineTo(X(8), Y(8)).lineTo(X(10.5), Y(9.5)).stroke(line);
+      return;
+    case 'foundry':
+      g.moveTo(X(2), Y(13))
+        .lineTo(X(14), Y(13))
+        .moveTo(X(3), Y(13))
+        .lineTo(X(3), Y(7))
+        .lineTo(X(6), Y(9))
+        .lineTo(X(6), Y(7))
+        .lineTo(X(9), Y(9))
+        .lineTo(X(9), Y(4))
+        .lineTo(X(12), Y(4))
+        .lineTo(X(12), Y(13))
+        .stroke(line);
+      return;
+    case 'slipway':
+      g.moveTo(X(2), Y(11))
+        .lineTo(X(14), Y(11))
+        .moveTo(X(4), Y(11))
+        .lineTo(X(6), Y(6))
+        .lineTo(X(10), Y(6))
+        .lineTo(X(12), Y(11))
+        .moveTo(X(3), Y(14))
+        .lineTo(X(13), Y(14))
+        .stroke(line);
+      return;
+    case 'rally':
+      g.moveTo(X(4), Y(14))
+        .lineTo(X(4), Y(2))
+        .moveTo(X(4), Y(2.5))
+        .lineTo(X(12), Y(2.5))
+        .lineTo(X(10), Y(5.5))
+        .lineTo(X(12), Y(8.5))
+        .lineTo(X(4), Y(8.5))
+        .stroke(line);
       return;
     case 'cross':
       g.moveTo(X(4), Y(4))

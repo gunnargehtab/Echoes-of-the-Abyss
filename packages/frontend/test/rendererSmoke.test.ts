@@ -54,6 +54,10 @@ import {
   ObjectiveStatus,
   type OwnUnit,
   UNIT_STATS,
+  type EchoSnapshot,
+  type OwnStructure,
+  refitLineTimeS,
+  statsFor,
 } from '@echoes/shared';
 import {
   FOCUS_DRAG_M_PER_PX,
@@ -5601,6 +5605,9 @@ describe('renderer smoke test: the strip explains itself', () => {
       ['the clock', () => lines((line) => /^T\+\d/.test(line))],
       ['the unit count', () => lines((line) => / UNITS? \u00b7 \d+ LOUD$/.test(line))],
       ['the fleet count', () => lines((line) => /^\d+ HULLS? \u00b7 \d+ STRUCTURES?$/.test(line))],
+      // The production card's title and column, at this width (§12.5).
+      ['the yards running', () => lines((line) => /^\d+ YARDS? RUNNING$/.test(line))],
+      ['the column', () => lines((line) => / covered$| banked$/.test(line))],
       // The fleet card's idle row says how many wait, or that none do (§12.5).
       ['the idle count', () => lines((line) => /^IDLE \u2014 /.test(line))],
     ];
@@ -11980,6 +11987,342 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       assert.equal(wells.length, 12 - filled);
     } finally {
       world.teardown();
+    }
+  });
+});
+
+describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Button = { x: number; y: number; w: number; h: number; label: string; hover?: string };
+  type Chart = {
+    selected: Set<number>;
+    activeTab: string;
+    activePage: StructureKind;
+    productionTexts: Text[];
+    yardButtons: Button[];
+    hudGraphics: Graphics;
+    pressBarButton(x: number, y: number): boolean;
+    consoleBlocks(): { y: number; h: number; production?: { x: number; w: number } };
+  };
+  type Yard = OwnStructure;
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+  /** Windows at which the block takes its three forms: 240, 456 and 616 units. */
+  const [CODES, WORDS, COLUMN] = [1440, 1760, 1920];
+
+  const bastion = (): Yard => cannedSnapshot().structures.find((st) => st.id === 21)!;
+  const yard = (id: number, kind: StructureKind, patch: Partial<Yard> = {}): Yard => {
+    const { rally: _rally, ...base } = bastion();
+    return { ...base, id, kind, queue: [], queueProgress: 0, ...patch };
+  };
+  const [C, S, H] = [UnitKind.Corvette, UnitKind.LightScout, UnitKind.Harvester];
+
+  async function production(
+    yards: Yard[],
+    width: number,
+    patch: Partial<EchoSnapshot> = {},
+    faction = Faction.Bathyarch
+  ): Promise<Booted> {
+    const world = await boot({ width });
+    world.chart.setIdentity(0, faction);
+    world.chart.applySnapshot({ ...cannedSnapshot(301), structures: yards, ...patch });
+    world.frame(2);
+    return world;
+  }
+  const visible = (world: Booted): Text[] =>
+    chartOf(world).productionTexts.filter((text) => text.visible && text.text !== '');
+  /** The words standing in row `row`, left to right along its upper line, then its lower. */
+  const rowWords = (world: Booted, row: number): string[] => {
+    const { y, production: slot } = chartOf(world).consoleBlocks();
+    const top = y + 38 + row * 46;
+    const edge = slot!.w >= 580 ? slot!.x + 382 : slot!.x + slot!.w;
+    const mid = (text: Text) => text.y + text.height / 2;
+    return visible(world)
+      .filter((text) => text.x < edge && mid(text) > top && mid(text) < top + 44)
+      .sort((a, b) => Number(mid(a) > top + 22) - Number(mid(b) > top + 22) || a.x - b.x)
+      .map((text) => text.text.trim());
+  };
+  const column = (world: Booted): Record<string, string> => {
+    const slot = chartOf(world).consoleBlocks().production!;
+    const all = visible(world)
+      .filter((text) => text.x >= slot.x + 398 && text.y > chartOf(world).consoleBlocks().y + 40)
+      .sort((a, b) => a.y - b.y)
+      .map((text) => text.text);
+    return Object.fromEntries(
+      Array.from({ length: all.length / 2 }, (_, i) => [all[i * 2]!, all[i * 2 + 1]!])
+    );
+  };
+
+  it('says what each line does: a hull, a refit, nothing, or not yet a yard', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion, { queue: [H, C, C], queueProgress: 0.5 }),
+      yard(2, StructureKind.Foundry),
+      yard(3, StructureKind.Slipway, {
+        queue: [C],
+        refit: { kind: RefitKind.Pressure, progress: 0.25 },
+      }),
+    ];
+    const harvesterS = Math.ceil(statsFor(H).buildTimeS / 2);
+    const refitS = Math.ceil(refitLineTimeS(RefitKind.Pressure, Faction.Bathyarch) * 0.75);
+    const clock = (s: number) =>
+      s <= 99 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const wide = await production(yards, COLUMN);
+    try {
+      const made = `${harvesterS}s`;
+      assert.deepEqual(rowWords(wide, 0), [
+        'BASTION',
+        'building',
+        'HARVESTER',
+        made,
+        'queue',
+        'CORVETTE ×2',
+      ]);
+      assert.deepEqual(rowWords(wide, 1), ['FOUNDRY', 'idle', '—']);
+      assert.deepEqual(rowWords(wide, 2), [
+        'SLIPWAY',
+        'fitting',
+        'PRESSURE REFIT',
+        clock(refitS),
+        'queue',
+        'CORVETTE',
+      ]);
+      assert.ok(visible(wide).some((text) => text.text === '2 YARDS RUNNING'));
+    } finally {
+      wide.teardown();
+    }
+    const narrow = await production(yards, CODES);
+    try {
+      assert.deepEqual(rowWords(narrow, 0), ['BASTION', UNIT_SHORT[H], `${harvesterS}s`, 'CRV ×2']);
+      assert.equal(rowWords(narrow, 2)[0], 'SLIPWAY');
+      assert.ok(!rowWords(narrow, 2).includes('idle'), 'a yard fitting a refit is not idle');
+      assert.ok(visible(narrow).some((text) => text.text === '2 RUNNING'));
+    } finally {
+      narrow.teardown();
+    }
+    const site = [
+      yard(1, StructureKind.Bastion),
+      yard(2, StructureKind.Foundry, { buildProgress: 0.648 }),
+    ];
+    for (const [width, says] of [
+      [COLUMN, 'under construction'],
+      [CODES, 'going up'],
+    ] as const) {
+      const world = await production(site, width);
+      try {
+        assert.deepEqual(rowWords(world, 1), ['FOUNDRY', says, '64%']);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('divides the time by a short draw, and says it in threat ink', async () => {
+    const yards = [yard(1, StructureKind.Bastion, { queue: [H], queueProgress: 0 })];
+    const total = statsFor(H).buildTimeS;
+    for (const [satisfaction, ink] of [
+      [1, DRESS.ink.text],
+      [0.5, UI.threat],
+    ] as const) {
+      const world = await production(yards, COLUMN, {
+        draw: { capacity: 3, demand: 6, satisfaction },
+      });
+      try {
+        const s = Math.ceil(total / satisfaction);
+        const words =
+          s <= 99 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        const time = visible(world).find((text) => text.text === words);
+        assert.ok(time !== undefined, `${words} in ${rowWords(world, 0).join('|')}`);
+        assert.equal(time.style.fill, ink);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('prints a queue whole while it fits, then in codes, then counts the rest', async () => {
+    const queue = (kinds: UnitKind[]) => [
+      yard(1, StructureKind.Foundry, { queue: [H, ...kinds], queueProgress: 0.1 }),
+    ];
+    for (const [width, kinds, chips] of [
+      [COLUMN, [C, UnitKind.Tender, C], ['CORVETTE ×2', 'TENDER']],
+      [COLUMN, [C, S, C], ['CRV ×2', 'SCT']],
+      [COLUMN, [C, S, UnitKind.Cruiser], ['CRV', 'SCT', 'CRZ']],
+      [CODES, [C, S, C], ['CRV ×2', 'SCT']],
+      [CODES, [C, S, UnitKind.Cruiser, UnitKind.Tender, C], ['CRV ×2', '+3']],
+    ] as const) {
+      const world = await production(queue([...kinds]), width);
+      try {
+        const words = rowWords(world, 0);
+        assert.deepEqual(words.slice(-chips.length), [...chips], words.join('|'));
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('counts the yards past its rows in the last one, and a press takes each in turn', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion),
+      yard(9, StructureKind.Slipway, { queue: [C], queueProgress: 0.5 }),
+      yard(4, StructureKind.Foundry, { queue: [H], queueProgress: 0 }),
+      yard(5, StructureKind.Foundry),
+      yard(6, StructureKind.Foundry, { buildProgress: 0.2 }),
+    ];
+    const world = await production(yards, COLUMN);
+    try {
+      assert.equal(rowWords(world, 0)[0], 'BASTION');
+      assert.equal(rowWords(world, 1)[0], 'FOUNDRY');
+      const soonest = `${Math.ceil(statsFor(C).buildTimeS / 2)}s`;
+      assert.deepEqual(rowWords(world, 2), [
+        '+3 YARDS',
+        soonest,
+        '1 running, 1 idle, 1 under construction',
+      ]);
+      const chart = chartOf(world);
+      const last = chart.yardButtons.at(-1)!;
+      const taken = [0, 1, 2, 3].map(() => {
+        chart.pressBarButton(last.x + 20, last.y + 20);
+        return [...chart.selected];
+      });
+      assert.deepEqual(taken, [[5], [6], [9], [5]], 'round the rest in turn');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lists what is not built while a row is spare and the mission lets the player build', async () => {
+    const world = await production([yard(1, StructureKind.Bastion)], CODES);
+    try {
+      assert.deepEqual(rowWords(world, 1), ['FOUNDRY', 'not built']);
+      assert.deepEqual(rowWords(world, 2), ['SLIPWAY', 'not built']);
+      assert.equal(chartOf(world).yardButtons.length, 1, 'what is not built is no control');
+      world.chart.setMissionLocks([{ ability: 'construction', reason: 'withheld' }]);
+      world.frame(1);
+      assert.deepEqual(rowWords(world, 1), []);
+      assert.deepEqual(rowWords(world, 0), ['BASTION', 'withheld', '—'], 'and is not idle');
+      assert.doesNotMatch(chartOf(world).yardButtons[0]!.hover!, /page/);
+    } finally {
+      world.teardown();
+    }
+    const none = await production([], COLUMN);
+    try {
+      none.chart.setMissionLocks([{ ability: 'construction', reason: 'withheld' }]);
+      none.frame(1);
+      assert.deepEqual(rowWords(none, 0), ['NO YARD']);
+      assert.deepEqual(column(none), {}, 'and nothing that could not move');
+      assert.ok(!visible(none).some((text) => / RUNNING$/.test(text.text)), 'nor a count');
+    } finally {
+      none.teardown();
+    }
+  });
+
+  it('selects a yard from its row, which opens the yard’s page, and says so', async () => {
+    const world = await production(
+      [yard(1, StructureKind.Bastion), yard(2, StructureKind.Foundry)],
+      CODES
+    );
+    try {
+      const chart = chartOf(world);
+      const row = chart.yardButtons.find((each) => each.label === 'FOUNDRY')!;
+      assert.ok(Math.min(row.w, row.h) >= 44);
+      assert.match(row.hover!, /^FOUNDRY: press to select it and open its page/);
+      assert.ok(chart.pressBarButton(row.x + row.w / 2, row.y + row.h / 2));
+      assert.deepEqual([...chart.selected], [2]);
+      assert.equal(chart.activeTab, 'units');
+      assert.equal(chart.activePage, StructureKind.Foundry);
+      world.app.resize(1100, 720);
+      world.frame(1);
+      assert.equal(chart.consoleBlocks().production, undefined);
+      assert.deepEqual(chart.yardButtons, [], 'a dropped block takes its controls with it');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says what production runs on, where the block has room for the column', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion, { queue: [H, H], rally: { x: 600, y: 1600 } }),
+      yard(2, StructureKind.Foundry, { x: 600, y: 600, rally: { x: 1600, y: 600 } }),
+      yard(3, StructureKind.Slipway),
+    ];
+    const world = await production(yards, COLUMN, { crystal: 1240 });
+    try {
+      assert.deepEqual(column(world), {
+        BERTHS: '4 / 12 — 2 queued',
+        DRAW: '40 / 34 covered',
+        CRYSTAL: '1,240 banked',
+        RALLY: '2 of 3 yards',
+      });
+      for (const [id, words] of [
+        [1, '1,000 m at 180°'],
+        [2, '1,000 m at 090°'],
+        [3, 'none set'],
+      ] as const) {
+        chartOf(world).selected.clear();
+        chartOf(world).selected.add(id);
+        world.frame(1);
+        assert.equal(column(world).RALLY, words, `yard ${id}`);
+      }
+      world.chart.applySnapshot({
+        ...cannedSnapshot(400),
+        structures: yards,
+        berths: { used: 12, granted: 12 },
+        draw: { capacity: 4, demand: 6, satisfaction: 4 / 6 },
+        crystal: 0,
+      });
+      world.frame(1);
+      const short = column(world);
+      assert.equal(short.BERTHS, '12 / 12 — full');
+      assert.equal(short.DRAW, '4 / 6 short, lines at 67%');
+      assert.equal(short.CRYSTAL, 'none banked');
+    } finally {
+      world.teardown();
+    }
+    const middle = await production(yards, WORDS);
+    try {
+      const slot = chartOf(middle).consoleBlocks().production!;
+      assert.ok(slot.w >= 392 && slot.w < 580, `${slot.w}`);
+      assert.ok(!visible(middle).some((text) => text.text === 'BERTHS'));
+      assert.ok(rowWords(middle, 0).includes('building'), 'and still reads in words');
+    } finally {
+      middle.teardown();
+    }
+  });
+
+  it('reads the same words in every navy, each inside its row and clear of the next', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion, {
+        queue: [UnitKind.AbyssalSubmersible, C, C, S],
+        queueProgress: 0.1,
+      }),
+      yard(2, StructureKind.Foundry, { refit: { kind: RefitKind.Magazine, progress: 0 } }),
+      yard(3, StructureKind.Slipway, { buildProgress: 0.5 }),
+    ];
+    for (const width of [CODES, WORDS, COLUMN]) {
+      const seen = new Set<string>();
+      for (const faction of NAVIES) {
+        const draw = { capacity: 4, demand: 60, satisfaction: 0.07 };
+        const world = await production(yards, width, { draw }, faction);
+        try {
+          const slot = chartOf(world).consoleBlocks().production!;
+          const texts = visible(world);
+          for (const text of texts) {
+            assert.ok(text.x >= slot.x + 10, `${text.text} at ${width}`);
+            assert.ok(text.x + text.width <= slot.x + slot.w - 9, `${text.text} at ${width}`);
+            for (const other of texts) {
+              if (other === text || Math.abs(other.y - text.y) > 6) continue;
+              const apart =
+                other.x >= text.x + text.width - 1 || text.x >= other.x + other.width - 1;
+              assert.ok(apart, `${text.text} over ${other.text} at ${width}`);
+            }
+          }
+          // A refit's line time is its navy's own (docs/systems-progression.md §2).
+          const words = [0, 1, 2].map((row) => rowWords(world, row).join('|')).join('\n');
+          seen.add(words.replace(/\d+:\d\d/g, 'm:ss'));
+        } finally {
+          world.teardown();
+        }
+      }
+      assert.equal(seen.size, 1, [...seen].join('\n--\n'));
     }
   });
 });
