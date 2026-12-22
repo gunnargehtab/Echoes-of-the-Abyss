@@ -1960,6 +1960,55 @@ The frames leave these open, or part from the game:
 | The build page and the yards' pages | the same keys: a code, its cap where it has one, and its price in the data face in the label ink |
 | A greyed key with no reason on its line | it keeps its price or its depth, which stay true, and drops the line that says what a press does, which does not. A press puts the reason in the hint line (§7) |
 
+**The production card** stands in the console's production block, which takes the width the
+other blocks leave, 240 units at the least (§2). A yard is one build line, so each yard has
+one row and there are three, on the command card's own grid: 44 units tall, 2 apart, the
+first 38 from the block's top. The card has three forms by its width, and says the same of a
+yard in each:
+
+| Width | What stands |
+| --- | --- |
+| 580 units or more, as the frames draw it | the rows at 372 units, a hairline, and what production runs on in a column at its right |
+| 392 to 579 | the rows alone, across the card |
+| Under 392 | the rows alone, in codes: a hull is its code (§9), and the words `building` and `queue` are gone |
+
+| Part | What stands |
+| --- | --- |
+| Count | `2 YARDS RUNNING` at the title's right, in the body face at 12 px in the label ink, spaced, and `2 RUNNING` under 392 units. A yard runs while its line makes a hull or a refit |
+| Yard | a well holding the yard's icon 16 units square in the label ink, its name in the body face at 13 px, weight 600, spaced, in the text ink, and what its line is doing after it at 12 px, the words in the label ink and the hull or the refit in the text ink |
+| Time | the seconds left at the row's right, in the data face at 18 px, `14s`, and past 99 of them `1:35`. It is divided by the Thermal Draw's satisfaction ([economy.md](economy.md) §2), and in threat ink while the draw is short, since the line is slower than it was bought |
+| Bar | 96 units by 6 under the name, with round ends, friendly up to what is done. 60 units under 392 |
+| Queue | what waits behind it, each class once as a capsule in the order it is made, `CORVETTE` or `CORVETTE ×2`. The classes stand whole while all of them fit, and otherwise as codes; codes past the row's room are counted, `+2` |
+
+A press on a row selects its yard, which opens the yard's page on the command card (§9). A
+line that is not making a hull says so, because an idle line is the thing worth noticing:
+
+| The line | Its row |
+| --- | --- |
+| Making a hull | `building CORVETTE` |
+| Fitting a refit | `fitting Pressure Refit`: a refit takes the line in place of a hull ([systems-progression.md](systems-progression.md) §2), and what was queued waits behind it |
+| Idle | `idle`, an empty bar and `—` for the time |
+| Still under construction | `under construction`, the bar and `64%` at how far its hull stands, since it can run no line yet |
+| A kind of yard not standing | no well: the icon, the name and `not built` in the off ink, while a row is spare and the mission lets the player build |
+
+| In the column | What it says |
+| --- | --- |
+| `BERTHS` | `6 / 24`, then `— 2 queued` for the hulls on the lines, or `— full` once a hull has no berth to come to ([economy.md](economy.md) §10) |
+| `DRAW` | `6 / 4 covered`, or in threat ink `4 / 6 short, lines at 67%` |
+| `CRYSTAL` | `40 banked`, or `none banked` |
+| `RALLY` | where the selected yard sends what it launches, `1,240 m at 045°` from it, or `none set`; with no yard selected, how many have one, `1 of 2 yards` |
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| More yards than rows | the third row stands for the rest, `+2 YARDS`, and says how many run and how many are idle, with the soonest time. A press selects them in turn. The client's block left the fourth yard out and said nothing |
+| The frames' `no refinery` under `CRYSTAL` | not so here: crystal comes home to any depot, a Bastion among them. The line says what is banked |
+| The frames' `the vent shelf` under `RALLY` | a point in the water has no name to give, so the line says how far and which way |
+| The frames' `MINE ×2` in a queue | no yard makes a mine. The capsule's form is kept for hulls of one class |
+| No yard, and no leave to build one | one dim well across the first row, `NO YARD` |
+| Before the first snapshot | the title alone: every row and figure waits (§2) |
+
 ---
 
 ## 13. Scaffold Status
