@@ -1068,13 +1068,14 @@ function decoyOrder(units: readonly OwnUnit[]): {
  * Why a MINE press would lay nothing, or null where it lays, on the server's
  * rule (`layMine`): a hull with a gun lays from its rack, and a grown magazine
  * while it has a mine left. One case it cannot see, as `carriesDecoy` cannot: a
- * mission's weapons-cold hull reads as armed here, and the server refuses it.
+ * mission's weapons-cold hull reads as armed here, and the server refuses it
+ * (#2218). No separators, as in every refusal: the line is never shortened.
  */
 function mineRefusal(units: readonly OwnUnit[]): string | null {
   if (units.some((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0))) return null;
   return units.some((u) => u.mines !== undefined)
-    ? 'MINE: magazine empty  \u00b7  it regrows inside a spore veil, or by a Bastion or a Bower'
-    : 'MINE: no hull selected carries mines  \u00b7  a hull with a gun does';
+    ? 'MINE: magazine empty — a veil, Bastion or Bower regrows it'
+    : 'MINE: no hull selected carries mines — a hull with a gun does';
 }
 
 /**
@@ -5033,7 +5034,7 @@ export class EchoRenderer {
         priceInk: 'shot',
         priceMark: fighters && firesEnergy(this.faction),
         bound: 'attackMove',
-        hover: 'ENGAGE: go where you click  \u00b7  fight what you meet on the way',
+        hover: 'ENGAGE: go where you click, and fight on the way',
         enabled: engageLive,
         active: this.pendingAttackMove,
         armed: this.pendingAttackMove,
@@ -5197,8 +5198,7 @@ export class EchoRenderer {
           label: THROTTLE_CODE,
           bound: 'throttle',
           state: THROTTLE_LABEL[harvester.throttle!],
-          hover:
-            'THR: the harvest throttle  \u00b7  each press sets the next dredge rate  \u00b7  faster is louder',
+          hover: 'THR: the harvest throttle, one rate on each press  \u00b7  faster is louder',
           enabled: true,
           active: harvester.throttle === HarvestThrottle.Overburden,
           action: () => this.commandCycleThrottle(),

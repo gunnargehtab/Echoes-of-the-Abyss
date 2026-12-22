@@ -11798,6 +11798,34 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     }
   });
 
+  it('stands MINE’s refusal whole, at 100% and 200% on the narrowest window', async () => {
+    // A refusal is never shortened: its end is the remedy (§2, §7). Read off
+    // the drawn line, since what is cut there is whole in `hintEntry`.
+    const empty = (unit: OwnUnit): OwnUnit =>
+      unit.id === 11 ? { ...unit, kind: UnitKind.Spinner, mines: 0 } : unit;
+    for (const scale of [1, 2]) {
+      for (const [id, patch] of [
+        [11, empty],
+        [13, (unit: OwnUnit) => unit],
+      ] as const) {
+        const world = await squad([id], 1280, patch, Faction.Pelagia);
+        try {
+          world.chart.setUiScale(scale);
+          world.frame(1);
+          const { refusal } = key(world, 'MINE').cell;
+          dispatchWindow('keydown', { code: 'KeyM' });
+          dispatchWindow('keyup', { code: 'KeyM' });
+          world.frame(1);
+          const { selectionLabel: line } = chartOf(world);
+          assert.equal(line.text, refusal, `whole at ${scale * 100}%`);
+          assert.ok(line.x + line.width <= 1280 / scale, 'and on the screen');
+        } finally {
+          world.teardown();
+        }
+      }
+    }
+  });
+
   it('says what SCREEN lays and what LAND puts ashore, and that a hold is empty', async () => {
     const laden = (used: number) => (unit: OwnUnit) =>
       unit.id === 11 ? { ...unit, decoys: 3, hold: { used, berths: 4 } } : unit;
