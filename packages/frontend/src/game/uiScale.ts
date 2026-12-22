@@ -83,33 +83,41 @@ const HINT_BREATH = 4;
  */
 export const HINT_ROW_UNITS = CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
 
-/** The depth ribbon's strip: its left edge, in from the window's (§8). */
-export const RIBBON_X = 12;
+/** The depth ribbon's pane (§12.5, "The depth ladder"): in from the window's edge, and its width. */
+export const RIBBON_PANE_X = 8;
+export const RIBBON_PANE_WIDTH = 30;
 
-/** The depth ribbon's strip width; a hull's marker overhangs it by 3 a side. */
-export const RIBBON_WIDTH = 14;
+/** The tube's width, down the pane's middle. */
+export const RIBBON_WIDTH = 12;
 
-/** Between the strip's right edge and its band and duct labels. */
-export const RIBBON_LABEL_GAP = 5;
+/** The tube's left edge. */
+export const RIBBON_X = RIBBON_PANE_X + (RIBBON_PANE_WIDTH - RIBBON_WIDTH) / 2;
 
-/**
- * The label column right of the strip: `SHELF` and `ABYSS`, five characters
- * of 9 px monospace. A monospace advance runs 0.55 to 0.6 em across the
- * `FONT_DATA` stack, so 28 holds five at 0.6 with a pixel to spare, and
- * still five at 0.62. The
- * renderer smoke test measures the real labels against it.
- */
-export const RIBBON_LABEL_ROOM = 28;
+/** Between the pane's top and foot and the tube's round ends. */
+export const RIBBON_END = 14;
+
+/** Where the ladder's names start: 6 clear of the pane. */
+export const RIBBON_LABEL_X = RIBBON_PANE_X + RIBBON_PANE_WIDTH + 6;
 
 /**
- * The left edge the depth ribbon claims, labels included, plus a panel's gap:
- * 67 today. GameCanvas hands it to CSS as `--ribbon-units`, which the orders
- * panel's `left` takes, so §2's "clear of the depth ribbon" reads the ribbon's
- * own geometry. The panel sat at 40, clear of the strip but over its labels:
- * `SHELF` was under it in every match (#1650).
+ * The names' column: `ABYSS`, the widest, is 43 in Saira at 12 px and weight
+ * 600, spaced 0.96. The frames' (docs/ui-ux.md §12.5, "The depth ladder"); the
+ * renderer smoke test measures the labels it draws against it.
  */
-export const RIBBON_UNITS =
-  RIBBON_X + RIBBON_WIDTH + RIBBON_LABEL_GAP + RIBBON_LABEL_ROOM + PANEL_GAP;
+export const RIBBON_LABEL_ROOM = 44;
+
+/**
+ * The left edge the depth ribbon claims, names included, plus a panel's gap:
+ * 96 today, the frames' orders panel's. GameCanvas hands it to CSS as
+ * `--ribbon-units`, which the orders panel's `left` takes, so §2's "clear of
+ * the depth ribbon" reads the ribbon's own geometry. The panel sat at 40 once,
+ * clear of the strip but over its labels: `SHELF` was under it in every match
+ * (#1650).
+ */
+export const RIBBON_UNITS = RIBBON_LABEL_X + RIBBON_LABEL_ROOM + PANEL_GAP;
+
+/** The ribbon's pane's top, level with the orders panel's. */
+export const RIBBON_TOP = TOP_BAR_HEIGHT + PANEL_GAP;
 
 /**
  * The depth readout's capsule and the hint's (docs/ui-ux.md §2, #2182): 44
@@ -132,11 +140,11 @@ export const READOUT_GAP = 18;
 /** The readout capsule's top above the console's: 62. */
 export const READOUT_RISE = READOUT_GAP + CAPSULE_HEIGHT;
 
-/** Between the depth ribbon's foot and the console's top: its readout's capsule, its gap and one more. */
+/** Between the ribbon's pane's foot and the console's top: its readout's capsule, its gap and one more. */
 export const RIBBON_BOTTOM_PAD = READOUT_RISE + CAPSULE_GAP;
 
-/** The readout capsule's left edge, 4 out from the ribbon's strip. */
-export const READOUT_X = RIBBON_X - 4;
+/** The readout capsule's left edge, the ribbon's pane's. */
+export const READOUT_X = RIBBON_PANE_X;
 
 /** The readout capsule's least width, the frames' (docs/ui-ux.md §2). */
 export const READOUT_MIN_WIDTH = 144;

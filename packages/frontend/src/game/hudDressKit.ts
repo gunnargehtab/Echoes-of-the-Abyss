@@ -420,15 +420,16 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
         alpha: 0.35,
       });
     },
+    // One tube for all four, round-ended as the frames draw it (§12.5, "The
+    // depth ladder"): a sheen down its left and a shade down its right, flat
+    // strips where the frames run a gradient across it.
     tube(g, b) {
-      g.roundRect(b.x, b.y, b.w, b.h, Math.min(b.w / 2, corner)).fill(TUBE);
+      g.roundRect(b.x, b.y, b.w, b.h, b.w / 2).fill(TUBE);
     },
     tubeOver(g, b) {
-      g.roundRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, Math.min(b.w / 2, corner)).stroke({
-        width: 1,
-        color: ink.frame,
-        alpha: 0.45,
-      });
+      const end = b.w / 2;
+      g.rect(b.x + 1, b.y + end, 2, b.h - end * 2).fill({ color: 0xffffff, alpha: 0.12 });
+      g.rect(b.x + b.w - 5, b.y + end, 4, b.h - end * 2).fill({ color: 0x000000, alpha: 0.18 });
     },
     grainAlpha: 0,
   };

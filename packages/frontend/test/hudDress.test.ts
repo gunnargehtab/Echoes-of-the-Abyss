@@ -18,6 +18,7 @@ import { describe, it } from 'node:test';
 import { Graphics } from 'pixi.js';
 import { Faction, SIG_BANDS } from '@echoes/shared';
 import {
+  BEAD_WELL,
   capped,
   CHROME,
   contrast,
@@ -30,13 +31,22 @@ import {
   informationFloor,
   informationInks,
   laid,
+  LADDER_WATER,
   LOG_FIELD,
   setHudDress,
   TINT_STOPS,
+  TUBE,
   type GlassSpec,
 } from '../src/game/hudDress.ts';
-import { FACTION_PALETTE, PALETTE_NAMES, setActivePalette, UI } from '../src/game/palette.ts';
+import {
+  FACTION_PALETTE,
+  PALETTE_NAMES,
+  PALETTES,
+  setActivePalette,
+  UI,
+} from '../src/game/palette.ts';
 import { kitFor, type Box, type KeyState } from '../src/game/hudDressKit.ts';
+import { LADDER } from '../src/game/depthLadder.ts';
 import { consoleBlocks } from '../src/game/consoleLayout.ts';
 import { shapeFor } from '../src/game/glassPane.ts';
 import { LIT_ALPHA } from '../src/game/glassLayer.ts';
@@ -292,6 +302,49 @@ describe('rule 3: the field holds every floor over any water', () => {
       assert.equal(capped(0xffffff, HUD_DRESS[name].cap), level * 0x010101);
     });
   }
+
+  it("holds the ladder's marks on each band's own water (§12.5, #2182)", () => {
+    // The tube's dark glass and each band's water lie over the field, which
+    // the solve did not count. A mark is measured as it is drawn, thinned by
+    // its own alpha over the water it stands in.
+    const floor = 3;
+    let least = Infinity;
+    for (const name of GLASSES) {
+      const dress = HUD_DRESS[name];
+      for (const palette of PALETTE_NAMES) {
+        const { ui } = PALETTES[palette];
+        for (const water of waters) {
+          for (const stop of TINT_STOPS) {
+            const glass = laid(
+              fieldOver(spec(name), dress.cap, water, stop),
+              TUBE.color,
+              TUBE.alpha
+            );
+            const check = (what: string, ink: number, alpha: number, on: number): void => {
+              const got = contrast(laid(on, ink, alpha), on);
+              least = Math.min(least, got);
+              assert.ok(
+                got >= floor,
+                `${name} ${palette} ${what} over ${hex(water)}: ${got.toFixed(2)}:1`
+              );
+            };
+            check('the Lid', ui.threat, LADDER.lid.alpha, laid(glass, ui.threat, LADDER_WATER.lid));
+            for (const band of ['shelf', 'mid', 'abyss'] as const) {
+              const on = laid(glass, LADDER_WATER[band].color, LADDER_WATER[band].alpha);
+              check(`a bound on ${band}`, dress.ink.frame, LADDER.bound.alpha, on);
+              check(`an order on ${band}`, ui.friendly, LADDER.order.alpha, on);
+              const well = laid(on, BEAD_WELL.color, LADDER.bead.well);
+              check(`a hull on ${band}`, ui.friendly, 1, well);
+              // No hull is rated for less than the Shelf, so none is crushed on it.
+              if (band !== 'shelf') check(`a crushed hull on ${band}`, ui.threat, 1, well);
+              if (band === 'mid') check('the duct', dress.ink.tells, LADDER.duct.alpha, on);
+            }
+          }
+        }
+      }
+    }
+    assert.ok(least < 3.1, `the premise: the Lid's hatch is the near one, ${least.toFixed(2)}:1`);
+  });
 
   it("holds the hint's words on its capsule, lit faintly in asks (§2, #2182)", () => {
     // The hint's capsule fills its outline in asks at `LIT_ALPHA` over the

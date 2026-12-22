@@ -64,7 +64,8 @@ before the room connects. A resumed match read `SIG 000`, a zero economy, `0 HUL
 
 Three panels float above the console, each anchored to a corner so it scales from that
 corner (§11): the orders panel (§10.5) top-left, clear of the depth ribbon and the band
-labels beside it (#1650), 288 px wide at 100% UI scale; the contact log (§10) top-right, 340
+labels beside it (#1650), 288 px wide at 100% UI scale, its glass's band within that, so it
+stands from x 96 to 384; the contact log (§10) top-right, 340
 px wide and at most 30% of the screen's height; and the mission log bottom-right, clear of
 the console, 340 px wide and at most 18%, or in a window of 900 px and under its whole width
 less 10 px a side. The orders panel is the narrow one because it is
@@ -84,7 +85,7 @@ Sorrowgate's withheld list under the panel's foot from 13:40 at 1440 × 900 (#15
 capsule 44 units tall at the ribbon's foot, 18 clear of the console, as wide as its line and
 144 at the least, rimmed `#8CF0E1`. Its words are set at 20 px in the glass's text ink,
 `1,140 m`, after the lead hull's bead, a ring round a dot in the friendly ink, red while the
-hull is crushing; a preview while Alt is held (§8) keeps its own inks. The ribbon ends 8
+hull is crushing; a preview while Alt is held (§8) keeps its own inks. The ribbon's pane ends 8
 above the capsule. The hint line takes a capsule of its own, 44 tall and 8 clear of the
 console, centred over it and rimmed `#FFA0E6` over a field lit faintly in the asks ink, its
 words in the asks ink, only while it carries a refusal or a prompt an armed key puts there, a structure being
@@ -561,7 +562,8 @@ The vertical axis needs permanent, glanceable representation ([systems-depth.md]
 - **The next order's depth is on the ribbon before it is given** — a tick at the camera's focus depth, which is where a click into open water lands once the focus is raised (§9); on the seabed it marks the seabed under the screen's centre, and a click there is on the ground. Depth is ordered with the click now, so the depth a click would give has to be readable without giving it.
 
 Implemented in the client scaffold: the ribbon runs down the left edge with a marker per
-selected hull and a ghost marker at its ordered depth; the PR badge sits in the selection
+selected hull, a ghost marker at its ordered depth and that depth beside it, `→ 1,200 m`
+(§12.5, "The depth ladder", is how the glass draws them); the PR badge sits in the selection
 card and shows a Sounding Spire's grant as `PR2+1` so a rented rating reads as rented,
 while a bought Pressure Refit is owned and reads in the base, `PR3`, as the server rates
 the hull; the unrecoverable portion of the health bar is hatched, and its texture rather than its hue is
@@ -2055,7 +2057,48 @@ The frames leave these open, or part from the game:
 | A strip readout's line held open | the cap stays, though a press of `Esc` on that readout closes its line first (§9.5): the press is the readout's own while it has the focus, and the next one opens the menu |
 | The menu the key opens | the shell's dialog in the plate VI card (rule 5), which the frames do not draw |
 
-**The Directorate's legend** stands with the depth ladder (§8), which a hull in hand draws, and
+**The depth ladder** (§8) is what stands in the ribbon's pane and on the water beside it,
+while a hull is in hand:
+
+| Part | What stands |
+| --- | --- |
+| Its pane | 30 units wide, 8 in from the window's edge, its top level with the orders panel's and its foot 8 over the readout's capsule. The tube is 12 wide down its middle with round ends, 14 in from the pane's top and foot, and runs from 0 to 3,000 m |
+| The water | each band its own, over the tube's dark glass: `#4696AA` at 42 % on the Shelf, `#28608C` at 46 % in the Mid-Water, `#162C56` at 60 % in the Abyssal, and the threat ink at 10 % in the Lid. A pale sheen runs down the tube's left side and a shade down its right |
+| The bounds | at 150, 400 and 1,800 m, a line 20 across, 4 past the tube each side, in the rim's colour at 65 % |
+| The Lid | hatched in the threat ink at 85 %, stripes 1.8 wide every 5, falling to the left |
+| The duct | hatched the other way in the tells ink at 90 %, stripes 1.4 wide every 4. The thermocline is a line 16 across at 1,200 m, in the same ink, dashed 3 on and 2 off |
+| A hull | a ring of 8.5 round a dot of 3.5, over a dark well, in the friendly ink, and in the threat ink while the water crushes it |
+| Its order | a ring of 8 in the friendly ink at 90 %, dashed 3 on and 2.4 off, at the depth ordered |
+| The depth ordered | `→ 1,200 m` beside that ring, 12 under its middle, in the data face at 12 px in the friendly ink |
+| The names | `LID` at 75 m, `SHELF` at 275, `MID` at 800, `ABYSS` at 2,400, and `DUCT` 16 over the thermocline. They stand on the open water 6 clear of the pane, in the body face at 12 px and weight 600, in the label ink, with `LID` in the threat ink and `DUCT` in the tells ink. They and the depth ordered wear the soft dark shadow the legend below does |
+
+The two hatches fall opposite ways and stand in two inks, so the Lid and the duct are told
+apart without their colours (§11). No tint carries a reading alone: a bound and a name say
+where each band is, in every colour-vision palette.
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| Under the water | the SIG tube's dark glass, where the frames have none. Without it the Lid's hatch falls to 2.4:1 over the brightest water in the deuteranopia palette, under rule 3's 3:1, so the four waters are a little deeper than drawn |
+| The duct | from 1,100 to 1,300 m, the game's bounds, where the frames hatch 1,120 to 1,290. Its hatch stops 2.5 short of the thermocline each side, since in the frames the line's dashes are lost in stripes of the same ink |
+| More hulls than one in hand | each has its ring and dot, and its order's ring. Every dot is drawn over every ring, and a crushed hull over the rest, so no hull hides another's warning. The first hull in hand, whose depth the readout gives, alone wears the frames' soft light round its ring |
+| Orders to more depths than one | each has its ring, and one figure stands: the first hull's in hand that has an order |
+| A hull far from its order | a hairline runs from ring to ring in the friendly ink at 45 %, as one ran from bar to bar before the glass |
+| The figure over a name | it moves up or down, the shorter way, until it is 13 clear of every name |
+| The figure under a panel | it loses its arrow where the orders panel or another would cover its end: `1,200 m` ends clear of the panel at x 96 in all four data faces. It is 12 px for that, where the frames' is 12.5 |
+| A short window | the names keep 13 from each other: `LID` moves up from `SHELF`, and `DUCT` down from `MID` towards its line. A duct under 6 units tall draws the thermocline alone, with no hatch and no name (§8) |
+| The focus tick and the `Alt` preview (§8) | as they were: the tick a chevron in the text ink, its point just clear of a hull's ring, and the preview a bar across the tube in its own ink. The frames draw neither |
+
+**The orders panel stands from x 96**, where the frames have it, since the names at 12 px take
+the room it stood in at 67. It is 288 units wide from rim to rim, so its edge stays at x 384,
+clear of the centre of the water (§2). Its rows are 266 to 270 units wide by navy, where
+they were 288 while the band stood outside that width, so some wrap to a line more. With
+every row a mission has shown at once and its withheld list open, 104 of 116 panels kept their
+full type at 1,920 × 1,080 and 103 do now; at 1,366 × 768, 20 did and 16 do (§11,
+`docs/screenshots/issue-2182/orders-fit.mjs`).
+
+**The Directorate's legend** stands with the depth ladder, which a hull in hand draws, and
 at any depth that hull is at:
 
 | Part | What stands |
@@ -2092,7 +2135,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Ping preview rings, ping commit | Implemented (hold `Alt`, `P`) |
 | Silent-running dimming | Implemented |
 | Depth ribbon, PR badge, unrecoverable-hull hatching | Implemented (the focus tick, and a click's depth since #1132; hold `Alt` to preview the click's cost) |
-| Thermocline on the ribbon, and the duct as a depth the focus can be put at (§8, #1132) | Implemented — cyan line at 1,200 m, duct shaded, `DUCT` / `UNDER` in the readout |
+| Thermocline on the ribbon, and the duct as a depth the focus can be put at (§8, #1132) | Implemented — cyan line at 1,200 m, dashed, the duct hatched in the same ink, `DUCT` / `UNDER` in the readout |
 | Sonar-scope minimap | Implemented — terrain, tier-fidelity returns, Echo Marks under them, sweep, range rings. Under the glass the block is a round glass 170 units across with no title, and the map's square is inscribed in its field (§5, #2182); the plate VI card keeps the square block |
 | Contact log | Implemented — DOM, live region, click-to-focus, every row including `MARK` (#214) |
 | Contact voices, per-tier | Implemented — pan authority by tier, biome voicing, faction timbre at Tier 3+. The **timbre is off by default** pending #731: the §8 families are built and do not yet sound like the materials §8 names, so a classified contact keeps the tier's thump and stops saying what it is. Everything the tiers carry besides identity — pan, range, freshness, the Tier-4 lock tone — is unchanged, and the class was never audio-only (§11's table) |
@@ -2109,7 +2152,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | The shell — title, browse, setup, briefing, settings, credits | Implemented (§14) |
 | Mission runtime and the prologue | Implemented (#190) — one mission when it shipped, thirteen now; the campaign entry is a live door onto the board (#374) rather than the disabled placeholder it was |
 | The campaign board | Implemented (#374) — twenty-nine slots in three states, the prologue lane spanning four columns of seven, one tab stop with a roving `tabindex`, and every unbuilt slot `aria-disabled` and announced with its teaching target. The slot titles and teaching lines are transcribed from [campaign.md](campaign.md) §1 and §4–§7; which slots open is read off the shipped mission catalogue rather than written down, so a mission lights its own slot. `played` reads the progression record (#371, [campaign.md](campaign.md) §11) through a lookup the board is handed |
-| Objectives panel | Implemented (§10.5) — 288 px wide since #2182, its content's width with the glass's band outside it as the logs' is, each row a status icon and its word on a line of their own, with the counter and the countdown beside the word, over the reading and its gloss — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
+| Objectives panel | Implemented (§10.5) — 288 px wide since #2182, its glass's band within that and from x 96 since the depth ladder's names took 12 px, each row a status icon and its word on a line of their own, with the counter and the countdown beside the word, over the reading and its gloss — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
 | Settings persistence and per-bus volume | Implemented (§14) — `localStorage`, applied at match mount |
 | Match browser, private rooms, join by code | Implemented (#193) — a listing names the water and the seat count and nothing else; solo and missions are private |
 | Menu music | Implemented (#194) — the port's own bed on the `music` bus, a different piece from the score |
@@ -2117,7 +2160,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Attention on the scope | Implemented (§5, #206, #209) — exposure wedge, under-fire pulse, idle marker, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
-| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, the tab row, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's 246 px console. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, the tab row and MENU, and the Directorate's legend (§12.5, "What stands on the glass"). `rendererSmoke.test.ts` holds the last two ("the tab row and MENU on the glass", "the Directorate's legend on the water"). Not built: what the frames draw on the depth ladder itself, which is a ring round a dot for a hull, a dashed ring for its order with the depth ordered beside it, each band's own water, a hatched duct with the thermocline dashed, the Lid's name, and the names at 12 px in the body face, set lower in their bands; the pane holds §8's ladder as the client drew it. Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
+| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, the tab row, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's 246 px console. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, the tab row and MENU, the depth ladder's marks and the Directorate's legend (§12.5, "What stands on the glass"). `rendererSmoke.test.ts` holds the last three ("the tab row and MENU on the glass", "the depth ladder's marks", "the Directorate's legend on the water"). Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, also while the state line says SOUR, and never on that line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Both legends §12.5 adds are built, the Consortium's in the strip and the Directorate's at the depth ladder and beside its readout (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererSmoke.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623) — `you were pinged`, `under fire`, `idle — mined out`, `went loud` |

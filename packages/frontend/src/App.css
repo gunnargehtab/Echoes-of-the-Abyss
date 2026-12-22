@@ -1885,11 +1885,11 @@
 .objectives {
   position: absolute;
   top: calc(74px * var(--ui-scale, 1));
-  /* Clear of the depth ribbon, its labels included (§2, #1650): the strip and
-     the label column right of it. `--ribbon-units` is that edge plus a panel's
-     gap, set by GameCanvas from uiScale.ts, where the renderer reads the same
-     geometry; 67px is today's value. */
-  left: calc(var(--ribbon-units, 67px) * var(--ui-scale, 1));
+  /* Clear of the depth ribbon, its labels included (§2, #1650): the pane and
+     the names right of it. `--ribbon-units` is that edge plus a panel's gap,
+     set by GameCanvas from uiScale.ts, where the renderer reads the same
+     geometry; 96px is today's value. */
+  left: calc(var(--ribbon-units, 96px) * var(--ui-scale, 1));
   transform: scale(var(--ui-scale, 1));
   transform-origin: top left;
   /* Divided by `--panel-type` as well as by the scale, so the panel keeps its
@@ -1897,9 +1897,12 @@
      wraps every row twice. At 100% both are 1 and this is the old rule. 288
      rather than the logs' 340, because this is the tall panel: in the frames the
      glass was taken from, at 340 its foot reached into the centre of the water,
-     and at 288 its edge stops at x 384 of 1,920. Here it starts at x 67, so the
-     border box, band padding and border included, ends at 373 to 377 (§2, #2182). */
-  width: min(288px, calc(32vw / var(--ui-scale, 1) / var(--panel-type, 1)));
+     and at 288 from x 96 its edge stops at x 384 of 1,920. That is rim to rim,
+     as the frames have it, so the glass's padding and the 1px border come out
+     of the content's width (§2, §12.5 "The depth ladder", #2182). */
+  width: calc(
+    min(288px, 32vw / var(--ui-scale, 1) / var(--panel-type, 1)) - 2 * var(--dress-pad, 0px) - 2px
+  );
   /* One cap: the room that actually exists between the top strip and what
      stands over the console — 60 panel units of strip above, and below the
      console's 246, the capsules 52 above it, the depth readout's and a passing

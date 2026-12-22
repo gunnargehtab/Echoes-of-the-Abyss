@@ -164,11 +164,25 @@ import {
   DRESS,
   FACTION_DRESS,
   HUD_DRESS,
+  LADDER_WATER,
   setHudDress,
   TAG_WELL,
   type HudDress,
   type HudDressName,
 } from './hudDress.ts';
+import {
+  figureMiddle,
+  LADDER,
+  LADDER_NAMES,
+  ladderY,
+  nameMiddles,
+  ringDashes,
+  tubeHatch,
+  tubeSlice,
+  wayBetween,
+  type LadderName,
+  type Tube,
+} from './depthLadder.ts';
 import { kitFor, type DressKit, type KeyState } from './hudDressKit.ts';
 import { CAPSULE_RIM, floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
 import { outlinePath, shapeFor } from './glassPane.ts';
@@ -305,7 +319,11 @@ import {
   READOUT_RISE,
   READOUT_X,
   RIBBON_BOTTOM_PAD,
-  RIBBON_LABEL_GAP,
+  RIBBON_END,
+  RIBBON_LABEL_X,
+  RIBBON_PANE_WIDTH,
+  RIBBON_PANE_X,
+  RIBBON_TOP,
   RIBBON_UNITS,
   RIBBON_WIDTH,
   RIBBON_X,
@@ -1973,13 +1991,6 @@ const EDGE_MARK_INSET_PX = 16;
 const EDGE_MARK_PX = 7;
 
 /**
- * Depth ribbon geometry — a narrow strip down the left edge. Its x, width,
- * label gap, foot and readout live in uiScale.ts, because the orders panel is
- * laid out clear of them (§2).
- */
-const RIBBON_TOP_PAD = 18;
-
-/**
  * The depth readout's capsule as the frames draw it (docs/ui-ux.md §2, #2182):
  * the lead hull's bead, a ring round a dot centred `x` in from the capsule's
  * left, over `BEAD_WELL`, then the depth at `textPx` from `textX`. The owner
@@ -1993,6 +2004,15 @@ const READOUT_BEAD = {
   dot: 2.2,
   textX: 36,
   textPx: 20,
+} as const;
+
+/** The soft dark shadow a word wears on the open water, where no pane is under it (§12.5). */
+const WATER_SHADOW = {
+  color: 0x000000,
+  alpha: 0.9,
+  blur: 2,
+  distance: 1,
+  angle: Math.PI / 2,
 } as const;
 
 /**
@@ -2051,8 +2071,14 @@ const BAND_LABEL: Record<DepthBand, string> = {
   [DepthBand.Abyssal]: 'ABYSS',
 };
 
-/** The ribbon's vertical range. Past this the strip would imply map we lack. */
-const RIBBON_MAX_DEPTH_M = DEPTH.MAX_M;
+/** The ladder's names (§12.5, "The depth ladder"); the bands' are the client's one set. */
+const LADDER_NAME: Record<LadderName, string> = {
+  lid: 'LID',
+  shelf: BAND_LABEL[DepthBand.Shelf],
+  mid: BAND_LABEL[DepthBand.MidWater],
+  abyss: BAND_LABEL[DepthBand.Abyssal],
+  duct: 'DUCT',
+};
 
 /**
  * The command panel's pages. 'squad' appears only while units are selected,
@@ -2203,7 +2229,10 @@ export class EchoRenderer {
 
   /** Selected-entity panel (wide screens). */
   private readonly ribbonGraphics = new Graphics();
-  private readonly ribbonLabels: Text[] = [];
+  /** `LID`, `SHELF`, `MID`, `ABYSS` and `DUCT` on the water beside the tube. */
+  private ladderNames!: Record<LadderName, Text>;
+  /** The depth ordered, beside its ring: `→ 1,200 m`. */
+  private orderedDepth!: Text;
   private ribbonReadout!: Text;
   /** The depth readout's capsule this frame, in HUD px; null while it is not drawn. */
   private readoutCapsule: { x: number; y: number; w: number; h: number } | null = null;
@@ -2212,15 +2241,6 @@ export class EchoRenderer {
    * refusal or an armed key's prompt (docs/ui-ux.md §2, #2182).
    */
   private hintCapsule: { x: number; y: number; w: number; h: number } | null = null;
-  /**
-   * The duct's own label, deliberately *not* a fourth entry in `ribbonLabels`.
-   *
-   * That array is positioned by index into a literal [Shelf, MidWater,
-   * Abyssal] list, so a fourth push would silently park the Abyssal label on
-   * the duct and leave one label unplaced. The duct is not a band; it does not
-   * belong in the band array.
-   */
-  private ductLabel!: Text;
   /** The scope's two range-ring numbers, 900 m then 2,400 m (#1096). */
   private scopeRingLabels: Text[] = [];
 
@@ -3109,7 +3129,7 @@ export class EchoRenderer {
           ...word,
           fontSize: SHALLOWS_LEGEND.px,
           letterSpacing: 0,
-          dropShadow: { color: 0x000000, alpha: 0.9, blur: 2, distance: 1, angle: Math.PI / 2 },
+          dropShadow: { ...WATER_SHADOW },
           padding: 2,
         },
       });
@@ -3226,29 +3246,41 @@ export class EchoRenderer {
       this.cardStateGloss
     );
 
-    // One label per band, plus a readout under the strip for the selection's
-    // actual depth — the bands are for reasoning, the number is for confirming.
-    for (const band of [DepthBand.Shelf, DepthBand.MidWater, DepthBand.Abyssal]) {
+    // The ladder's names, on the open water beside its pane, plus a readout
+    // under it for the selection's actual depth: the bands are for reasoning,
+    // the number is for confirming (docs/ui-ux.md §12.5, "The depth ladder").
+    const onWater = { fontSize: LADDER.name.px, dropShadow: { ...WATER_SHADOW }, padding: 2 };
+    const ladderName = (name: LadderName): Text => {
       const label = new Text({
-        text: BAND_LABEL[band],
-        style: { ...mono, fontSize: 9, fill: CHROME.textDim },
+        text: LADDER_NAME[name],
+        style: {
+          ...word,
+          ...onWater,
+          fontWeight: '600',
+          letterSpacing: LADDER.name.spacing,
+          // Cyan for the duct, like every passive readout, since the layer is
+          // a rule about hearing and no band (docs/style-neon-noir.md). The
+          // Lid's threat ink is the palette's, set where it is drawn.
+          fill: name === 'duct' ? CHROME.tells : CHROME.textDim,
+        },
       });
-      this.ribbonLabels.push(label);
-    }
+      label.visible = false;
+      return label;
+    };
+    this.ladderNames = {
+      lid: ladderName('lid'),
+      shelf: ladderName('shelf'),
+      mid: ladderName('mid'),
+      abyss: ladderName('abyss'),
+      duct: ladderName('duct'),
+    };
+    this.bodyFaced.push(...Object.values(this.ladderNames));
+    this.orderedDepth = new Text({ text: '', style: { ...mono, ...onWater, fill: UI.friendly } });
+    this.orderedDepth.visible = false;
     this.ribbonReadout = new Text({
       text: '',
       style: { ...mono, fontSize: READOUT_BEAD.textPx, fill: CHROME.text },
     });
-
-    // Cyan, like every passive readout — docs/style-neon-noir.md: "cyan tells
-    // you, magenta asks you, red warns you". The band hairlines are the
-    // magenta chrome token, so reusing that here would draw the layer as a
-    // fourth band boundary: a different rule wearing the same ink.
-    this.ductLabel = new Text({
-      text: 'DUCT',
-      style: { ...mono, fontSize: 8, fill: CHROME.tells },
-    });
-    this.ductLabel.visible = false;
 
     // The scope's ring numbers, from the constants so a ring and its label
     // cannot disagree. Under the overlay, beside the terrain: a label is
@@ -3296,8 +3328,8 @@ export class EchoRenderer {
       ...this.cardTexts,
       this.ribbonReadout,
       ...this.shallowsLegend,
-      this.ductLabel,
-      ...this.ribbonLabels
+      ...Object.values(this.ladderNames),
+      this.orderedDepth
     );
     this.wornDress = DRESS;
   }
@@ -7815,10 +7847,10 @@ export class EchoRenderer {
 
   /**
    * The floating DOM panels over the water, in canvas px (GameCanvas,
-   * `watchPanels`). The chart draws nothing for them. Two things keep out from
+   * `watchPanels`). The chart draws nothing for them. Three things keep out from
    * under them, because the panels are opaque glass: a mission marker's name
-   * (docs/ui-ux.md §10.5, #1662) and the words of the Directorate's legend
-   * (§12.5, #2182).
+   * (docs/ui-ux.md §10.5, #1662), the words of the Directorate's legend and
+   * the depth ordered beside the ladder (§12.5, #2182).
    */
   setPanelRects(rects: readonly PanelRect[]): void {
     const key = rects
@@ -8923,11 +8955,11 @@ export class EchoRenderer {
         h: STRIP_PANE.height,
         small: true,
       });
-      const top = TOP_BAR_HEIGHT + RIBBON_TOP_PAD;
-      const height = this.hudHeight() - CONSOLE_HEIGHT - RIBBON_BOTTOM_PAD - top;
-      if (height >= 60) {
-        const r = { x: RIBBON_X - 6, y: top - 6, w: RIBBON_WIDTH + 12, h: height + 12 };
-        panes.push({ key: 'ribbon', ...r, round: true, small: true, plain: true });
+      const tube = this.ladderTube();
+      if (tube !== null) {
+        const r = { x: RIBBON_PANE_X, y: tube.y - RIBBON_END, w: RIBBON_PANE_WIDTH };
+        const h = tube.h + RIBBON_END * 2;
+        panes.push({ key: 'ribbon', ...r, h, round: true, small: true, plain: true });
       }
       // The tab row's capsules are as tall as a tab. At 44 px the small band
       // leaves a tab's words a field; `type` (glassPane.ts) narrows the band
@@ -12396,14 +12428,17 @@ export class EchoRenderer {
     return { depthM, follows, dives, breaksSilence, level, crushes, stopsShort, seconds };
   }
 
-  /** Screen y for a depth, inside the ribbon's vertical span. */
-  private ribbonY(depthM: number, top: number, height: number): number {
-    const t = Math.max(0, Math.min(1, depthM / RIBBON_MAX_DEPTH_M));
-    return top + height * t;
+  /** The ladder's tube this frame, or null in a window too short to read one in. */
+  private ladderTube(): Tube | null {
+    const y = RIBBON_TOP + RIBBON_END;
+    const h = this.hudHeight() - CONSOLE_HEIGHT - RIBBON_BOTTOM_PAD - RIBBON_END - y;
+    // Too short to read; better absent than misleading.
+    return h < 60 ? null : { x: RIBBON_X, y, w: RIBBON_WIDTH, h };
   }
 
   /**
-   * The depth ribbon (docs/ui-ux.md §8).
+   * The depth ribbon (docs/ui-ux.md §8; its marks are §12.5's, "The depth
+   * ladder", #2182).
    *
    * Depth is the axis the player commits on, so it gets permanent screen space
    * rather than living inside a selection card. What it shows is the band
@@ -12412,9 +12447,9 @@ export class EchoRenderer {
    * reasons about; the metre figure is only ever a confirmation.
    *
    * It also draws the **thermocline** (docs/systems-echo.md §3): a cyan line
-   * at 1,200 m with the duct shaded around it. Not a band — it is not terrain
+   * at 1,200 m with the duct hatched around it. Not a band — it is not terrain
    * and has no cells, it modifies a listening pair rather than a place — which
-   * is why it is cyan against the bands' magenta, and why it appears here and
+   * is why it is cyan against the bands' rim ink, and why it appears here and
    * nowhere in the world view. Drawing it reveals nothing: the boundary is a
    * published constant, identical on every map.
    *
@@ -12430,154 +12465,108 @@ export class EchoRenderer {
     this.readoutCapsule = null;
 
     const selected = this.selectedUnits();
-    // Nothing selected: the ribbon would be decoration, and screen space in
+    const tube = this.ladderTube();
+    // Nothing selected: the marks would be decoration, and screen space in
     // this game is spent on information the player can act on.
-    if (selected.length === 0) {
-      for (const label of this.ribbonLabels) label.visible = false;
+    if (selected.length === 0 || tube === null) {
+      for (const name of LADDER_NAMES) this.ladderNames[name].visible = false;
+      this.orderedDepth.visible = false;
       this.ribbonReadout.visible = false;
-      this.ductLabel.visible = false;
       return;
     }
 
-    const top = TOP_BAR_HEIGHT + RIBBON_TOP_PAD;
-    const bottom = this.hudHeight() - CONSOLE_HEIGHT - RIBBON_BOTTOM_PAD;
-    const height = bottom - top;
-    if (height < 60) {
-      // Too short to read; better absent than misleading.
-      for (const label of this.ribbonLabels) label.visible = false;
-      this.ribbonReadout.visible = false;
-      this.ductLabel.visible = false;
-      return;
-    }
-
-    const tube = { x: RIBBON_X, y: top, w: RIBBON_WIDTH, h: height };
     this.kit.tube(g, tube);
 
-    // Band bodies, darkening with depth: the strip should read as a descent
-    // before any label is parsed.
-    const bands: Array<[DepthBand, number]> = [
-      [DepthBand.Shelf, 0.1],
-      [DepthBand.MidWater, 0.2],
-      [DepthBand.Abyssal, 0.34],
-    ];
-    for (const [band, alpha] of bands) {
-      const bandTop = this.ribbonY(DEPTH_BANDS[band].min, top, height);
-      const bandMax = Math.min(DEPTH_BANDS[band].max, RIBBON_MAX_DEPTH_M);
-      const bandBottom = this.ribbonY(bandMax, top, height);
-      g.rect(RIBBON_X, bandTop, RIBBON_WIDTH, bandBottom - bandTop).fill({
-        color: 0x000000,
-        alpha,
-      });
-    }
-
-    // Boundaries at 400 m and 1,800 m — the two numbers §8 asks for by name.
-    for (const band of [DepthBand.MidWater, DepthBand.Abyssal]) {
-      const y = this.ribbonY(DEPTH_BANDS[band].min, top, height);
-      g.rect(RIBBON_X, y, RIBBON_WIDTH, 1).fill({ color: CHROME.frame, alpha: 0.7 });
-    }
+    // Each band's own water, darkening with depth: the strip should read as a
+    // descent before any name is parsed. The Lid's is the threat ink's breath
+    // under its hatch.
+    const lidY = ladderY(LID.DEPTH_M, tube);
+    const shelfY = ladderY(DEPTH_BANDS[DepthBand.Shelf].max, tube);
+    const deepY = ladderY(DEPTH_BANDS[DepthBand.MidWater].max, tube);
+    const foot = tube.y + tube.h;
+    g.poly(tubeSlice(tube, tube.y, lidY)).fill({ color: UI.threat, alpha: LADDER_WATER.lid });
+    g.poly(tubeSlice(tube, lidY, shelfY)).fill(LADDER_WATER.shelf);
+    g.poly(tubeSlice(tube, shelfY, deepY)).fill(LADDER_WATER.mid);
+    g.poly(tubeSlice(tube, deepY, foot)).fill(LADDER_WATER.abyss);
 
     // The Lid — the sour top 150 m (docs/systems-depth.md §2, docs/world.md).
     // Threat-hatched rather than filled: it is danger, not a fourth band, and
     // the hatch is the same register the card's hatched health bar uses for
-    // hull the water keeps. Drawn quietly enough not to compete with markers.
-    const lidBottom = this.ribbonY(LID.DEPTH_M, top, height);
-    this.hatch(g, RIBBON_X, top, RIBBON_WIDTH, lidBottom - top, UI.threat);
-    g.rect(RIBBON_X, lidBottom, RIBBON_WIDTH, 1).fill({ color: UI.threat, alpha: 0.5 });
+    // hull the water keeps.
+    const hatch = (y0: number, y1: number, fall: 1 | -1, color: number): void => {
+      const mark = fall === 1 ? LADDER.duct : LADDER.lid;
+      // Its stripes' square ends stay inside the tube's edge.
+      const within = { x: tube.x + 0.6, y: tube.y + 0.6, w: tube.w - 1.2, h: tube.h - 1.2 };
+      for (const [x0, a, x1, b] of tubeHatch(within, y0, y1, mark.pitch, fall)) {
+        g.moveTo(x0, a).lineTo(x1, b);
+      }
+      g.stroke({ width: mark.width, color, alpha: mark.alpha });
+    };
+    hatch(tube.y, lidY, -1, UI.threat);
 
-    // The thermocline (docs/systems-echo.md §3). Not a band and not terrain —
-    // it modifies a listening pair rather than a place — which is why it is
-    // drawn here, on the one widget that is about the water column, and
-    // nowhere in the world view or on the scope.
+    // The duct (docs/systems-echo.md §3), hatched the other way: not a band
+    // and not terrain, it modifies a listening pair rather than a place. Its
+    // bounds come from shared rather than from 1,200 ± 100 restated here.
     //
-    // Cyan against the bands' magenta, because it is a different rule and must
-    // not read as a fourth band boundary. Both bounds come from shared rather
-    // than from 1,200 ± 100 restated here.
-    const ductTop = this.ribbonY(THERMOCLINE_DUCT_TOP_M, top, height);
-    const ductBottom = this.ribbonY(THERMOCLINE_DUCT_BOTTOM_M, top, height);
-    const ductHeight = ductBottom - ductTop;
-    // The duct is a fixed 6.67% of a 0–3,000 m strip: ~50 px at 1080p, ~4 px
-    // at the 60 px floor this method already refuses to draw below. Under a
-    // few pixels a band and a line are the same picture, so the band is
-    // dropped rather than drawn as a smear that means something it does not.
-    if (ductHeight >= RIBBON_DUCT_MIN_PX) {
-      g.rect(RIBBON_X, ductTop, RIBBON_WIDTH, ductHeight).fill({
-        color: CHROME.tells,
-        alpha: 0.16,
-      });
+    // It is a fixed 6.67% of a 0–3,000 m strip: about 44 px at 1080p, about 4
+    // at the 60 px floor `ladderTube` refuses to draw below. Under a few
+    // pixels a band and a line are the same picture, so the hatch is dropped
+    // rather than drawn as a smear that means something it does not.
+    const ductTop = ladderY(THERMOCLINE_DUCT_TOP_M, tube);
+    const ductFoot = ladderY(THERMOCLINE_DUCT_BOTTOM_M, tube);
+    const layerY = ladderY(THERMOCLINE.DEPTH_M, tube);
+    const ducted = ductFoot - ductTop >= RIBBON_DUCT_MIN_PX;
+    if (ducted) {
+      // Clear of the thermocline, whose dashes went lost in stripes of their
+      // own ink; by a share of a short duct, so the hatch is not all gap.
+      const clear = Math.min(LADDER.duct.clear, (ductFoot - ductTop) / 8);
+      hatch(ductTop, layerY - clear, 1, CHROME.tells);
+      hatch(layerY + clear, ductFoot, 1, CHROME.tells);
     }
-    // The boundary itself is always drawn. §3 calls it "a wall rather than a
-    // gradient, like the depth bands themselves", and a wall gets a line.
-    g.rect(RIBBON_X, this.ribbonY(THERMOCLINE.DEPTH_M, top, height), RIBBON_WIDTH, 1).fill({
-      color: CHROME.tells,
-      alpha: 0.85,
-    });
 
     this.kit.tubeOver(g, tube);
+
+    // The bands' bounds — 400 m and 1,800 m are the two §8 asks for by name —
+    // and the Lid's foot, run past the tube each side.
+    const { past, alpha: boundAlpha } = LADDER.bound;
+    for (const y of [lidY, shelfY, deepY]) {
+      g.rect(tube.x - past, y - 0.5, tube.w + past * 2, 1);
+    }
+    g.fill({ color: CHROME.frame, alpha: boundAlpha });
+
+    // The thermocline is always drawn. §3 calls it "a wall rather than a
+    // gradient, like the depth bands themselves", and a wall gets a line:
+    // dashed and cyan, because it must not read as a fourth band's bound.
+    const layer = LADDER.layer;
+    const across = tube.w + layer.past * 2;
+    for (let dx = 0; dx < across; dx += layer.on + layer.off) {
+      const w = Math.min(layer.on, across - dx);
+      g.rect(tube.x - layer.past + dx, layerY - layer.height / 2, w, layer.height);
+    }
+    g.fill({ color: CHROME.tells });
 
     // The Directorate's line, run out of the ladder to the orders panel
     // (docs/ui-ux.md §12.5, "The Directorate's legend"). At any depth: it says
     // where the bend is before a hull crosses it.
     if (this.faction === Faction.Directorate) {
-      const from = RIBBON_X + RIBBON_WIDTH;
-      const lineY = this.ribbonY(DEPTH_BANDS[DepthBand.Shelf].max, top, height);
+      const from = tube.x + tube.w;
       const { short, alpha } = SHALLOWS_LEGEND.line;
-      this.dashAcross(g, from, lineY, RIBBON_UNITS - short - from, alpha);
+      this.dashAcross(g, from, shelfY, RIBBON_UNITS - short - from, alpha);
     }
 
-    // Right of the strip, like the band labels — the ribbon sits 12 px from the
-    // window edge, so there is no room on its left and a label placed there is
-    // clipped by the viewport. It cannot collide with the band labels: those
-    // are parked at 0 m, 400 m and 1,800 m, and this one is at 1,200 m.
-    // Centred on the line rather than hung below it, because it names a
-    // boundary and not the water under it.
-    this.ductLabel.visible = ductHeight >= RIBBON_DUCT_MIN_PX;
-    this.ductLabel.position.set(
-      RIBBON_X + RIBBON_WIDTH + RIBBON_LABEL_GAP,
-      this.ribbonY(THERMOCLINE.DEPTH_M, top, height) - this.ductLabel.height / 2
-    );
-
-    // Band labels, each parked just inside the top of its own band.
-    this.ribbonLabels.forEach((label, i) => {
-      const band = [DepthBand.Shelf, DepthBand.MidWater, DepthBand.Abyssal][i]!;
-      label.visible = true;
-      label.position.set(
-        RIBBON_X + RIBBON_WIDTH + RIBBON_LABEL_GAP,
-        this.ribbonY(DEPTH_BANDS[band].min, top, height) + 2
-      );
-    });
-
-    // A marker per selected hull, and its ordered depth as a ghost above it.
-    for (const unit of selected) {
-      const y = this.ribbonY(unit.depth, top, height);
-      const crushing = this.isCrushing(unit);
-
-      if (unit.depthOrder !== undefined) {
-        const orderY = this.ribbonY(unit.depthOrder, top, height);
-        g.rect(RIBBON_X - 2, orderY - 1, RIBBON_WIDTH + 4, 2).fill({
-          color: UI.accent,
-          alpha: 0.45,
-        });
-        // A hairline from here to there: the commitment, drawn as distance.
-        g.rect(RIBBON_X + RIBBON_WIDTH / 2, Math.min(y, orderY), 1, Math.abs(orderY - y)).fill({
-          color: UI.accent,
-          alpha: 0.3,
-        });
-      }
-
-      g.rect(RIBBON_X - 3, y - 1.5, RIBBON_WIDTH + 6, 3).fill({
-        color: crushing ? UI.threat : UI.friendly,
-      });
-    }
+    this.drawLadderHulls(g, tube, selected);
+    this.placeLadderWords(tube, selected, ducted);
 
     // The focus tick (§8, #1132): the depth a click into open water would
-    // order, on the ribbon before the click is given. A chevron at the strip's
-    // right edge in the plain text ink, because it is a camera reading — not a
-    // hull's marker, and not the cyan of a rule about the water.
+    // order, on the ribbon before the click is given. A chevron at the tube's
+    // right in the plain text ink, because it is a camera reading — not a
+    // hull's marker, and not the cyan of a rule about the water. Its point
+    // stands just clear of a hull's ring.
     const focusDepth = this.conn?.focusDepth();
     if (focusDepth !== undefined) {
-      const fy = this.ribbonY(focusDepth, top, height);
-      const tip = RIBBON_X + RIBBON_WIDTH + 1;
-      g.poly([tip, fy, tip + 6, fy - 4, tip + 6, fy + 4]).fill({ color: UI.text, alpha: 0.85 });
+      const fy = ladderY(focusDepth, tube);
+      const tip = tube.x + tube.w / 2 + LADDER.bead.ring + LADDER.bead.stroke / 2 + 0.5;
+      g.poly([tip, fy, tip + 5, fy - 4, tip + 5, fy + 4]).fill({ color: UI.text, alpha: 0.85 });
     }
 
     // The click preview, while Alt is held: the depth the click under the
@@ -12589,8 +12578,8 @@ export class EchoRenderer {
     // cannot survive is the mechanic (`Match.applyMove` does not check it).
     const preview = this.previewPing && this.pointerOverWater ? this.clickPreview(selected) : null;
     if (preview !== null) {
-      const targetY = this.ribbonY(preview.depthM, top, height);
-      g.rect(RIBBON_X - 4, targetY - 2, RIBBON_WIDTH + 8, 4).fill({
+      const targetY = ladderY(preview.depthM, tube);
+      g.rect(tube.x - past, targetY - 2, tube.w + past * 2, 4).fill({
         color: preview.crushes
           ? UI.threat
           : preview.dives
@@ -12663,6 +12652,85 @@ export class EchoRenderer {
     };
   }
 
+  /**
+   * The hulls in hand on the ladder, and their orders (docs/ui-ux.md §12.5,
+   * "The depth ladder"): a ring round a dot at each hull's depth, a dashed ring
+   * at the depth it was ordered to, and a hairline between the two, the
+   * commitment drawn as distance.
+   *
+   * In passes rather than hull by hull, so that a squad at one depth still
+   * shows a dot for each and a crushed hull's red is never under a sound one's.
+   */
+  private drawLadderHulls(g: Graphics, tube: Tube, selected: readonly OwnUnit[]): void {
+    const cx = tube.x + tube.w / 2;
+    const { bead, order } = LADDER;
+    const hulls = selected
+      .map((unit) => ({ unit, y: ladderY(unit.depth, tube), crushed: this.isCrushing(unit) }))
+      .sort((a, b) => Number(a.crushed) - Number(b.crushed));
+
+    for (const { unit, y } of hulls) {
+      if (unit.depthOrder === undefined) continue;
+      const to = ladderY(unit.depthOrder, tube);
+      const way = wayBetween(y, to);
+      if (way !== null) {
+        g.rect(cx - 0.5, way[0], 1, way[1] - way[0]);
+        g.fill({ color: UI.friendly, alpha: LADDER.way.alpha });
+      }
+      for (const [from, till] of ringDashes(order.ring, order.on, order.off)) {
+        g.moveTo(cx + order.ring * Math.cos(from), to + order.ring * Math.sin(from));
+        g.arc(cx, to, order.ring, from, till);
+      }
+      g.stroke({ width: order.stroke, color: UI.friendly, alpha: order.alpha });
+    }
+
+    // The lead hull's light, under every ring: the readout is its depth.
+    const lead = hulls.find(({ unit }) => unit === selected[0])!;
+    for (const { width, alpha } of LADDER.glow) {
+      const color = lead.crushed ? UI.threat : UI.friendly;
+      g.circle(cx, lead.y, bead.ring).stroke({ width, color, alpha });
+    }
+    for (const { y, crushed } of hulls) {
+      g.circle(cx, y, bead.ring)
+        .fill({ color: BEAD_WELL.color, alpha: bead.well })
+        .stroke({ width: bead.stroke, color: crushed ? UI.threat : UI.friendly });
+    }
+    for (const { y, crushed } of hulls) {
+      g.circle(cx, y, bead.dot).fill({ color: crushed ? UI.threat : UI.friendly });
+    }
+  }
+
+  /** The ladder's names, and the depth ordered beside its ring (§12.5, "The depth ladder"). */
+  private placeLadderWords(tube: Tube, selected: readonly OwnUnit[], ducted: boolean): void {
+    const middles = nameMiddles(tube);
+    const standing: number[] = [];
+    this.ladderNames.lid.style.fill = UI.threat;
+    for (const name of LADDER_NAMES) {
+      const label = this.ladderNames[name];
+      label.visible = name !== 'duct' || ducted;
+      if (!label.visible) continue;
+      standing.push(middles[name]);
+      label.position.set(RIBBON_LABEL_X, Math.round(middles[name] - label.height / 2));
+    }
+
+    // One figure, the first hull's in hand that has an order: the readout is
+    // one hull's depth too, and a figure for each would be a column of them.
+    const ordered = selected.find((unit) => unit.depthOrder !== undefined)?.depthOrder;
+    const figure = this.orderedDepth;
+    figure.visible = ordered !== undefined;
+    if (ordered === undefined) return;
+    const middle = figureMiddle(ladderY(ordered, tube), standing);
+    const metres = `${Math.round(ordered).toLocaleString('en-US')} m`;
+    // Its arrow goes where a panel would cover the end of the line. Measured
+    // with the arrow and not as drawn, so the answer cannot turn on which of
+    // the two is standing; Pixi keeps the measurement.
+    figure.style.fill = UI.friendly;
+    const { px, arrow } = LADDER.figure;
+    const end = RIBBON_LABEL_X + CanvasTextMetrics.measureText(arrow + metres, figure.style).width;
+    const covered = this.underPanel(RIBBON_LABEL_X, middle - px / 2, end, middle + px / 2);
+    figure.text = covered ? metres : arrow + metres;
+    figure.position.set(RIBBON_LABEL_X, Math.round(middle - figure.height / 2));
+  }
+
   /** A level line in the rim's colour, dashed 2 on and 2 off (§12.5, "Two legends"). */
   private dashAcross(g: Graphics, x: number, y: number, w: number, alpha: number): void {
     for (let dx = 0; dx < w; dx += 4) {
@@ -12694,6 +12762,18 @@ export class EchoRenderer {
     });
   }
 
+  /** Whether a floating DOM panel stands over any of a box in HUD units (`panelRects` are canvas px). */
+  private underPanel(x0: number, y0: number, x1: number, y1: number): boolean {
+    const scale = this.uiScale;
+    return this.panelRects.some(
+      (panel) =>
+        x1 > panel.x / scale &&
+        x0 < (panel.x + panel.width) / scale &&
+        y1 > panel.y / scale &&
+        y0 < (panel.y + panel.height) / scale
+    );
+  }
+
   /** Where the legend's short dash and words stand this frame, or null where they do not. */
   private shallowsLegendAt(): { keyX: number; wordX: number; midY: number } | null {
     const readout = this.readoutCapsule;
@@ -12711,18 +12791,8 @@ export class EchoRenderer {
     if (this.hintCapsule !== null && x1 > this.hintCapsule.x) return null;
     // By each panel's own box, never by a column: the mission log is there only
     // once a line is spoken, and at 900 px and under it takes the window's whole
-    // width (App.css). The rects are in canvas px, the HUD's those over the scale.
-    const scale = this.uiScale;
-    for (const panel of this.panelRects) {
-      if (
-        x1 > panel.x / scale &&
-        x0 < (panel.x + panel.width) / scale &&
-        y1 > panel.y / scale &&
-        y0 < (panel.y + panel.height) / scale
-      ) {
-        return null;
-      }
-    }
+    // width (App.css).
+    if (this.underPanel(x0, y0, x1, y1)) return null;
     return { keyX, wordX, midY };
   }
 

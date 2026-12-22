@@ -169,6 +169,19 @@ export const BEAD_WELL = { color: 0x061418, alpha: 0.6 } as const;
 /** The SIG tube and the ladder's: dark glass, `rgba(2, 6, 10, 0.55)`. */
 export const TUBE = { color: 0x02060a, alpha: 0.55 } as const;
 
+/**
+ * Each band's own water in the ladder's tube (docs/ui-ux.md §12.5, "The depth
+ * ladder"), over `TUBE`. It carries no reading, so it is one set in every
+ * colour-vision palette: a bound and a name say where a band is. The Lid's is
+ * the palette's threat ink at `lid`.
+ */
+export const LADDER_WATER = {
+  lid: 0.1,
+  shelf: { color: 0x4696aa, alpha: 0.42 },
+  mid: { color: 0x28608c, alpha: 0.46 },
+  abyss: { color: 0x162c56, alpha: 0.6 },
+} as const;
+
 /** The contact log's field (style-neon-noir.md "The pane"): a deeper veil, a thinner tint. */
 export const LOG_FIELD = { veil: 0.26, tintScale: 0.6 } as const;
 

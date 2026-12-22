@@ -154,8 +154,12 @@ import {
   MISSION_LOG_WIDTH,
   PANEL_CAP_UNITS,
   READOUT_MIN_WIDTH,
-  RIBBON_LABEL_GAP,
+  RIBBON_END,
   RIBBON_LABEL_ROOM,
+  RIBBON_LABEL_X,
+  RIBBON_PANE_WIDTH,
+  RIBBON_PANE_X,
+  RIBBON_TOP,
   RIBBON_UNITS,
   RIBBON_WIDTH,
   RIBBON_X,
@@ -172,6 +176,7 @@ import { AGENT_STIPPLE_LABEL } from '../src/game/faunaAgentStipple.ts';
 import {
   FACTION_PALETTE,
   FAUNA_COLOR,
+  PALETTE_NAMES,
   PALETTES,
   setActivePalette,
   sigColor,
@@ -4662,7 +4667,7 @@ describe('renderer smoke test: input and teardown', () => {
       const labels: Text[] = [];
       const walk = (node: Container): void => {
         if (!node.visible) return;
-        if (node instanceof Text && ['SHELF', 'MID', 'ABYSS', 'DUCT'].includes(node.text)) {
+        if (node instanceof Text && ['LID', 'SHELF', 'MID', 'ABYSS', 'DUCT'].includes(node.text)) {
           labels.push(node);
         }
         for (const child of node.children) walk(child as Container);
@@ -4670,11 +4675,11 @@ describe('renderer smoke test: input and teardown', () => {
       walk(world.app.stage);
       assert.deepEqual(
         labels.map((label) => label.text).sort(),
-        ['ABYSS', 'DUCT', 'MID', 'SHELF'],
-        'the premise: a selection draws the ribbon and all four of its labels'
+        ['ABYSS', 'DUCT', 'LID', 'MID', 'SHELF'],
+        'the premise: a selection draws the ribbon and all five of its names'
       );
 
-      const column = RIBBON_X + RIBBON_WIDTH + RIBBON_LABEL_GAP;
+      const column = RIBBON_LABEL_X;
       for (const label of labels) {
         assert.equal(label.x, column, `${label.text} left the label column`);
         assert.ok(
@@ -12812,6 +12817,417 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
   });
 });
 
+describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
+  type Rect = { x: number; y: number; w: number; h: number };
+  type Chart = {
+    selected: Set<number>;
+    onSelectionChanged(): void;
+    ladderNames: Record<'lid' | 'shelf' | 'mid' | 'abyss' | 'duct', Text>;
+    orderedDepth: Text;
+    ribbonReadout: Text;
+    readoutCapsule: Rect | null;
+    ribbonGraphics: Graphics;
+    glass: object | null;
+  };
+  type Staged = { id: number; depth: number; depthOrder?: number; pressureRating?: number };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+
+  /** The canned match as `faction`, the staged hulls in hand at their depths. */
+  async function match(hulls: Staged[], faction = Faction.Directorate, height = 1080) {
+    const world = await boot({ width: 1920 });
+    world.app.resize(1920, height);
+    world.chart.setIdentity(0, faction);
+    stage(world, hulls);
+    world.frame(2);
+    return world;
+  }
+  let tick = 301;
+  function stage(world: Booted, hulls: Staged[]): void {
+    const base = cannedSnapshot(tick++);
+    world.chart.applySnapshot({
+      ...base,
+      units: base.units.map((unit) => ({
+        ...unit,
+        pressureRating: 3,
+        ...hulls.find(({ id }) => id === unit.id),
+      })),
+    });
+    const chart = chartOf(world);
+    chart.selected.clear();
+    for (const { id } of hulls) chart.selected.add(id);
+    chart.onSelectionChanged();
+  }
+
+  type Drawn = { how: string; color: number; alpha: number; width: number; steps: Step[] };
+  type Step = { action: string; data: number[] };
+  /** What the ladder's layer holds, in the order it is painted. */
+  const drawn = (world: Booted): Drawn[] =>
+    chartOf(world).ribbonGraphics.context.instructions.map((each) => {
+      const { style, path } = each.data as unknown as {
+        style: { color: number; alpha: number; width?: number };
+        path: GraphicsPath;
+      };
+      return {
+        how: each.action,
+        color: style.color,
+        alpha: style.alpha,
+        width: style.width ?? 0,
+        // A fill's own shapes: Pixi opens each path at the last one's end.
+        steps: (path.instructions as unknown as Step[]).filter(
+          ({ action }) => each.action === 'stroke' || action !== 'moveTo'
+        ),
+      };
+    });
+  /** The circles of radius `r`, filled or stroked, with where each falls in the painting. */
+  const circles = (world: Booted, how: string, r: number) =>
+    drawn(world).flatMap(({ how: did, color, alpha, width, steps }, at) =>
+      did !== how
+        ? []
+        : steps
+            .filter(({ action, data }) => action === 'circle' && data[2] === r)
+            .map(({ data }) => ({ x: data[0]!, y: data[1]!, color, alpha, width, at }))
+    );
+  /** The tube at 1,920 by `height`, from the doc's own numbers. */
+  const depthAt = (m: number, height = 1080): number => {
+    const top = 74 + 14;
+    const foot = height - 246 - 62 - 8 - 14;
+    return top + ((foot - top) * m) / 3000;
+  };
+  const near = (a: number, b: number, by = 1e-6): boolean => Math.abs(a - b) <= by;
+  const middle = (text: Text): number => text.y + text.height / 2;
+
+  it("draws the frames' own case in all four navies", async () => {
+    for (const faction of NAVIES) {
+      const world = await match([{ id: 11, depth: 1140, depthOrder: 1200 }], faction);
+      try {
+        const chart = chartOf(world);
+        const who = DRESS.name;
+        const dots = circles(world, 'fill', 3.5);
+        assert.equal(dots.length, 1, `${who}: one dot`);
+        assert.ok(near(dots[0]!.y, depthAt(1140)) && dots[0]!.x === 23, `${who}: at its depth`);
+        assert.equal(dots[0]!.color, UI.friendly);
+        const rings = circles(world, 'stroke', 8.5).filter(({ width }) => width === 2);
+        assert.equal(rings.length, 1, `${who}: one ring round it`);
+        assert.ok(near(rings[0]!.y, depthAt(1140)) && rings[0]!.color === UI.friendly);
+        assert.equal(circles(world, 'stroke', 8.5).length, 3, `${who}: and its light, twice`);
+
+        // Its order: nine dashes round the depth ordered, and that depth
+        // beside them, 12 under their middle.
+        const order = drawn(world).filter(({ how, width }) => how === 'stroke' && width === 1.3);
+        const arcs = order.flatMap(({ steps }) => steps.filter(({ action }) => action === 'arc'));
+        assert.equal(arcs.length, 9, `${who}: a dashed ring`);
+        for (const { data } of arcs) {
+          assert.ok(data[0] === 23 && near(data[1]!, depthAt(1200)) && data[2] === 8);
+        }
+        assert.deepEqual([order[0]!.color, order[0]!.alpha], [UI.friendly, 0.9]);
+        const figure = chart.orderedDepth;
+        assert.ok(figure.visible);
+        assert.equal(figure.text, '\u2192 1,200 m');
+        assert.equal(figure.style.fill, UI.friendly);
+        assert.equal(figure.style.fontFamily, DRESS.fontData, `${who}: in its data face`);
+        assert.equal(figure.style.fontSize, 12);
+        assert.equal(figure.x, 44);
+        assert.ok(near(middle(figure), depthAt(1200) + 12, 0.5), `${who}: under its ring`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('shows every hull in hand, and a crushed one over the rest', async () => {
+    const world = await match([
+      { id: 11, depth: 900, depthOrder: 1700 },
+      // Rated to 1,800 m, and under it: the water is crushing this one.
+      { id: 12, depth: 2300, pressureRating: 2 },
+      { id: 13, depth: 900, depthOrder: 600 },
+    ]);
+    try {
+      const chart = chartOf(world);
+      const rings = circles(world, 'stroke', 8.5).filter(({ width }) => width === 2);
+      const dots = circles(world, 'fill', 3.5);
+      assert.deepEqual(
+        dots.map(({ y }) => Math.round(y)),
+        [900, 900, 2300].map((m) => Math.round(depthAt(m))),
+        'a dot for each, the crushed hull painted last'
+      );
+      assert.deepEqual(
+        dots.map(({ color }) => color),
+        [UI.friendly, UI.friendly, UI.threat]
+      );
+      assert.deepEqual(
+        rings.map(({ color }) => color),
+        [UI.friendly, UI.friendly, UI.threat]
+      );
+      assert.ok(
+        Math.min(...dots.map(({ at }) => at)) > Math.max(...rings.map(({ at }) => at)),
+        'every dot over every ring'
+      );
+      // The light is the lead hull's alone, whose depth the readout gives.
+      const light = circles(world, 'stroke', 8.5).filter(({ width }) => width > 2);
+      assert.equal(light.length, 2);
+      for (const { y, color } of light)
+        assert.ok(near(y, depthAt(900)) && color === UI.friendly, 'round the lead');
+      assert.match(chart.ribbonReadout.text, /^900 m/, 'the premise: the lead is the readout');
+
+      // Two orders, two dashed rings, a hairline to each and one figure.
+      const strokes = drawn(world).filter(({ how, width }) => how === 'stroke' && width === 1.3);
+      assert.deepEqual(
+        strokes.map(({ steps }) =>
+          Math.round(steps.find(({ action }) => action === 'arc')!.data[1]!)
+        ),
+        [1700, 600].map((m) => Math.round(depthAt(m)))
+      );
+      const ways = drawn(world).filter(({ how, alpha }) => how === 'fill' && alpha === 0.45);
+      assert.equal(ways.length, 2, 'a hairline to each');
+      for (const { steps } of ways) {
+        const [x, y, w, h] = steps.find(({ action }) => action === 'rect')!.data;
+        assert.deepEqual([x, w], [22.5, 1]);
+        assert.ok(h! > 0);
+        const ends = [depthAt(600) + 8, depthAt(900) - 8.5, depthAt(900) + 8.5, depthAt(1700) - 8];
+        assert.ok(
+          (y! > ends[0]! && y! + h! < ends[1]!) || (y! > ends[2]! && y! + h! < ends[3]!),
+          `${y} to ${y! + h!}: from ring to ring`
+        );
+      }
+      assert.equal(chart.orderedDepth.text, '\u2192 1,700 m', "the first hull's that has one");
+      stage(world, [
+        { id: 11, depth: 900 },
+        { id: 13, depth: 900, depthOrder: 600 },
+      ]);
+      world.frame(1);
+      assert.equal(chart.orderedDepth.text, '\u2192 600 m');
+      stage(world, [{ id: 11, depth: 900 }]);
+      world.frame(1);
+      assert.equal(chart.orderedDepth.visible, false, 'no order, no figure');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lights the lead in the threat ink while the water crushes it', async () => {
+    const world = await match([{ id: 11, depth: 2300, pressureRating: 2 }]);
+    try {
+      for (const { color } of circles(world, 'stroke', 8.5)) assert.equal(color, UI.threat);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('gives each band its water, and hatches the Lid and the duct', async () => {
+    const world = await match([{ id: 11, depth: 700 }]);
+    try {
+      const fills = drawn(world).filter(({ how, steps }) => how === 'fill' && steps[0]);
+      const span = (steps: Step[]): [number, number] => {
+        const points = steps.find(({ action }) => action === 'poly')!.data[0] as unknown;
+        const ys = (points as number[]).filter((_, i) => i % 2 === 1);
+        return [Math.min(...ys), Math.max(...ys)];
+      };
+      const waters = [
+        [UI.threat, 0.1, 0, 150],
+        [0x4696aa, 0.42, 150, 400],
+        [0x28608c, 0.46, 400, 1800],
+        [0x162c56, 0.6, 1800, 3000],
+      ] as const;
+      for (const [color, alpha, from, to] of waters) {
+        const water = fills.filter((each) => each.color === color && each.alpha === alpha);
+        assert.equal(water.length, 1, `${from} m`);
+        const [y0, y1] = span(water[0]!.steps);
+        assert.ok(near(y0, depthAt(from)) && near(y1, depthAt(to)), `${from} to ${to} m`);
+      }
+      // The bounds, 4 past the tube each side.
+      const bounds = fills.find(({ color, alpha }) => color === CHROME.frame && alpha === 0.65)!;
+      assert.deepEqual(
+        bounds.steps.map(({ data }) => [data[0], Math.round(data[1]! + 0.5), data[2]]),
+        [150, 400, 1800].map((m) => [13, Math.round(depthAt(m)), 20])
+      );
+
+      const stripes = (width: number) =>
+        drawn(world)
+          .filter((each) => each.how === 'stroke' && each.width === width)
+          .map(({ color, alpha, steps }) => {
+            const ends = steps.map(({ data }) => data as [number, number]);
+            const ys = ends.map(([, y]) => y);
+            const fall = Math.sign(ends[1]![1] - ends[0]![1]);
+            return { color, alpha, fall, from: Math.min(...ys), to: Math.max(...ys) };
+          });
+      const [lid] = stripes(1.8);
+      assert.deepEqual([lid!.color, lid!.alpha, lid!.fall], [UI.threat, 0.85, -1], 'the Lid');
+      assert.ok(lid!.from >= depthAt(0) && lid!.to <= depthAt(150) + 1e-6);
+      const duct = stripes(1.4);
+      assert.equal(duct.length, 2, 'the duct, in two halves round its line');
+      for (const { color, alpha, fall } of duct)
+        assert.deepEqual([color, alpha, fall], [CHROME.tells, 0.9, 1], 'the other way');
+      assert.ok(duct[0]!.from >= depthAt(1100) - 1e-6 && duct[1]!.to <= depthAt(1300) + 1e-6);
+      assert.ok(duct[0]!.to <= depthAt(1200) - 2.5 + 1e-6, 'clear of the thermocline over it');
+      assert.ok(duct[1]!.from >= depthAt(1200) + 2.5 - 1e-6, 'and under it');
+
+      // The thermocline: 16 across at 1,200 m, 3 on and 2 off.
+      const layer = fills.find(({ color, alpha }) => color === CHROME.tells && alpha === 1)!;
+      assert.deepEqual(
+        layer.steps.map(({ data }) => [data[0], data[2]]),
+        [
+          [15, 3],
+          [20, 3],
+          [25, 3],
+          [30, 1],
+        ]
+      );
+      for (const { data } of layer.steps) assert.ok(near(data[1]! + data[3]! / 2, depthAt(1200)));
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('names the waters beside it at 12 px in the body face, while a hull is in hand', async () => {
+    const SAYS = { lid: 'LID', shelf: 'SHELF', mid: 'MID', abyss: 'ABYSS', duct: 'DUCT' };
+    for (const faction of NAVIES) {
+      const world = await match([{ id: 11, depth: 700 }], faction);
+      try {
+        const { ladderNames, orderedDepth } = chartOf(world);
+        const at = { lid: 75, shelf: 275, mid: 800, abyss: 2400 };
+        for (const [name, text] of Object.entries(ladderNames) as Array<
+          [keyof typeof SAYS, Text]
+        >) {
+          assert.equal(text.text, SAYS[name]);
+          assert.ok(text.visible);
+          assert.equal(text.x, 44, '6 clear of the pane');
+          assert.equal(text.style.fontFamily, DRESS.fontBody, DRESS.name);
+          assert.deepEqual([text.style.fontSize, text.style.fontWeight], [12, '600']);
+          const ink = { lid: UI.threat, duct: CHROME.tells }[name as string] ?? CHROME.textDim;
+          assert.equal(text.style.fill, ink, name);
+          const wanted = name === 'duct' ? depthAt(1200) - 16 : depthAt(at[name]);
+          assert.ok(near(middle(text), wanted, 0.5), `${name} at ${middle(text)}, not ${wanted}`);
+          const { color, alpha } = text.style.dropShadow as TextDropShadow;
+          assert.deepEqual([color, alpha], [0x000000, 0.9], 'its dark shadow');
+        }
+        assert.ok(orderedDepth.style.dropShadow, 'and the depth ordered wears it');
+        chartOf(world).selected.clear();
+        chartOf(world).onSelectionChanged();
+        world.frame(1);
+        for (const text of Object.values(ladderNames)) assert.equal(text.visible, false);
+        assert.equal(drawn(world).length, 0, 'nothing in hand, nothing drawn');
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it("keeps the Lid's name in the threat ink of the palette in force", async () => {
+    const world = await match([{ id: 11, depth: 700, depthOrder: 900 }]);
+    try {
+      for (const name of PALETTE_NAMES) {
+        world.chart.setPalette(name);
+        world.frame(1);
+        assert.equal(chartOf(world).ladderNames.lid.style.fill, PALETTES[name].ui.threat, name);
+        assert.equal(chartOf(world).orderedDepth.style.fill, PALETTES[name].ui.friendly, name);
+      }
+    } finally {
+      world.chart.setPalette('standard');
+      world.teardown();
+    }
+  });
+
+  it('drops the figure\u2019s arrow under a panel, and nowhere else', async () => {
+    const world = await match([{ id: 11, depth: 700, depthOrder: 1700 }]);
+    const chart = chartOf(world);
+    try {
+      const y = depthAt(1700) + 12;
+      const wide = chart.orderedDepth.width;
+      const end = 44 + wide;
+      assert.ok(end > RIBBON_UNITS, `the premise: ${end} runs past the orders panel's edge`);
+      const cases: Array<[string, PanelRect, boolean]> = [
+        ['the panel beside it', { x: RIBBON_UNITS, y: 74, width: 288, height: y - 74 }, true],
+        ['ending over it', { x: RIBBON_UNITS, y: 74, width: 288, height: y - 6 - 74 }, false],
+        ['starting past its end', { x: end + 1, y: 74, width: 288, height: 900 }, false],
+      ];
+      for (const [what, panel, covered] of cases) {
+        for (let frame = 0; frame < 3; frame++) {
+          world.chart.setPanelRects([panel]);
+          world.frame(1);
+          const says = covered ? '1,700 m' : '\u2192 1,700 m';
+          assert.equal(chart.orderedDepth.text, says, `${what}, frame ${frame}`);
+        }
+        if (covered) {
+          const { x, width } = chart.orderedDepth;
+          assert.ok(x + width <= RIBBON_UNITS + 1, `${x + width}: clear of the panel`);
+        }
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('gives up the hatch and the name of a duct too short to draw', async () => {
+    const short = 246 + 62 + 8 + 28 + 74;
+    for (const [tube, stands] of [
+      [89, false],
+      [91, true],
+    ] as const) {
+      const world = await match([{ id: 11, depth: 700 }], Faction.Directorate, short + tube);
+      try {
+        const hatch = drawn(world).filter((each) => each.how === 'stroke' && each.width === 1.4);
+        assert.equal(chartOf(world).ladderNames.duct.visible, stands, `${tube} tall`);
+        assert.equal(hatch.length > 0, stands, `${tube} tall`);
+        const layer = drawn(world).filter(
+          ({ color, alpha }) => color === CHROME.tells && alpha === 1
+        );
+        assert.equal(layer.length, 1, 'the thermocline stands');
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('stands in its pane, level with the orders panel, which ends at 384', async () => {
+    const world = await match([{ id: 11, depth: 700 }]);
+    try {
+      const chart = chartOf(world);
+      const panes: PaneRect[] = [];
+      chart.glass = {
+        host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+        sync: (_dress: unknown, rects: PaneRect[]) => panes.splice(0, panes.length, ...rects),
+        dispose: () => {},
+      };
+      world.frame(1);
+      const pane = panes.find(({ key }) => key === 'ribbon')!;
+      assert.deepEqual([pane.x, pane.y, pane.w], [8, 74, 30]);
+      assert.equal(pane.y + pane.h, chart.readoutCapsule!.y - 8, '8 over the capsule');
+      assert.equal(depthAt(0), pane.y + 14);
+      assert.ok(near(depthAt(3000), pane.y + pane.h - 14));
+      assert.deepEqual(
+        [RIBBON_PANE_X, RIBBON_PANE_WIDTH, RIBBON_TOP, RIBBON_END, RIBBON_X, RIBBON_WIDTH],
+        [8, 30, 74, 14, 17, 12]
+      );
+
+      // The orders panel: rim to rim 288 in every navy, from the ladder's edge.
+      const rules = parseCss(APP_CSS).filter((rule) => rule.condition === null);
+      const declared = (selector: string, property: string): string =>
+        rules
+          .filter((rule) => rule.selector === selector)
+          .flatMap((rule) => rule.declarations)
+          .filter(([name]) => name === property)
+          .at(-1)![1];
+      assert.match(declared('.objectives', 'left'), /var\(--ribbon-units/);
+      assert.equal(declared('.objectives', 'top'), 'calc(74px * var(--ui-scale, 1))');
+      for (const dress of ['bronze', 'seaglass', 'slate', 'cyanotype']) {
+        const pad = Number.parseFloat(declared(`[data-dress='${dress}']`, '--dress-band-small'));
+        const sum = declared('.objectives', 'width')
+          .replace(/var\(--(?:ui-scale|panel-type)(?:,\s*[^)]*)?\)/g, '1')
+          .replace(/var\(--dress-pad(?:,\s*[^)]*)?\)/g, String(pad))
+          .replace(/(\d+(?:\.\d+)?)vw/g, (_, n: string) => String((Number(n) / 100) * 1920))
+          .replace(/(\d+(?:\.\d+)?)px/g, '$1')
+          .replace(/\bcalc\b/g, '')
+          .replace(/\bmin\b/g, 'Math.min');
+        const content = Function(`return (${sum});`)() as number;
+        assert.equal(RIBBON_UNITS + content + 2 * pad + 2, 384, dress);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
 describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", () => {
   type Rect = { x: number; y: number; w: number; h: number };
   type Chart = {
@@ -12919,7 +13335,10 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
         const short = chartOf(world)
           .ribbonGraphics.context.instructions.filter((each) => each.action === 'fill')
           .flatMap((each) => (each.data as { path: GraphicsPath }).path.instructions)
-          .filter((step) => step.action === 'rect' && (step.data as number[])[2] === 2);
+          .filter((step) => {
+            const [, , w, h] = step.data as number[];
+            return step.action === 'rect' && w === 2 && h === 1;
+          });
         assert.equal(short.length, 0, `${faction}: no dash`);
       } finally {
         world.teardown();
@@ -12931,8 +13350,8 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
     const world = await match(1920);
     try {
       const drawn = line(world);
-      const top = TOP_BAR_HEIGHT + 18;
-      const foot = chartOf(world).readoutCapsule!.y - 8;
+      const top = RIBBON_TOP + RIBBON_END;
+      const foot = chartOf(world).readoutCapsule!.y - 8 - RIBBON_END;
       const at = top + ((foot - top) * 400) / 3000;
       assert.equal(drawn[0]!.x, RIBBON_X + RIBBON_WIDTH, 'from the tube');
       const end = drawn.at(-1)!;
