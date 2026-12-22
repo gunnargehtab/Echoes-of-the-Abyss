@@ -60,6 +60,7 @@ import {
   DepthBand,
   depthBandFor,
   depthChargeCarries,
+  DIRECTORATE_SHALLOW,
   DRIFT,
   EchoMarkKind,
   Faction,
@@ -1992,6 +1993,22 @@ const READOUT_BEAD = {
   textX: 36,
   textPx: 20,
 } as const;
+
+/**
+ * The Directorate's legend as the frames draw it (docs/ui-ux.md §12.5, "The
+ * Directorate's legend", #2182), in HUD units. `line` is its line out of the
+ * ladder at 400 m, ending `line.short` of the orders panel's edge. `key` is the
+ * same line again beside the readout, `key.gap` clear of its capsule. The words
+ * start `wordGap` past that, their two lines' middles `rise` either side of the
+ * readout's.
+ */
+const SHALLOWS_LEGEND = {
+  line: { short: 4, alpha: 0.55 },
+  key: { gap: 10, w: 18, alpha: 0.7 },
+  wordGap: 6,
+  rise: 8,
+  px: 12,
+} as const;
 /**
  * Below this, the duct is drawn as its centre line alone.
  *
@@ -2239,6 +2256,8 @@ export class EchoRenderer {
   private sigNumerals: Text[] = [];
   /** The Consortium's legend under the second line (§12.5, "Two legends"). */
   private klaxonLegend!: Text;
+  /** The Directorate's two lines beside the depth readout, speed over hull. */
+  private shallowsLegend: Text[] = [];
   /** Each cell's word over its value: `NODULES` over `600`. */
   private cellWords!: Record<
     'nodules' | 'crystal' | 'biomass' | 'berths' | 'draw' | 'contacts',
@@ -3075,6 +3094,27 @@ export class EchoRenderer {
       style: { ...word, letterSpacing: 0.5 },
     });
     this.klaxonLegend.visible = false;
+    // Its Directorate twin (docs/ui-ux.md §12.5, "Two legends"), from the same
+    // constants the server's speed and bleed read. On the open water rather
+    // than a pane, so it wears the shadow the frames give a word there.
+    const cost = Math.round((1 - DIRECTORATE_SHALLOW.SPEED_MULTIPLIER) * 100);
+    this.shallowsLegend = [
+      `above ${DEPTH_BANDS[DepthBand.Shelf].max} m: \u2212${cost}% speed`,
+      `hull bleeds to ${Math.round(DIRECTORATE_SHALLOW.HULL_FLOOR * 100)}%`,
+    ].map((text) => {
+      const line = new Text({
+        text,
+        style: {
+          ...word,
+          fontSize: SHALLOWS_LEGEND.px,
+          letterSpacing: 0,
+          dropShadow: { color: 0x000000, alpha: 0.9, blur: 2, distance: 1, angle: Math.PI / 2 },
+          padding: 2,
+        },
+      });
+      line.visible = false;
+      return line;
+    });
 
     this.loudLabel = new Text({ text: '', style: { ...word, letterSpacing: 0.7 } });
 
@@ -3089,6 +3129,7 @@ export class EchoRenderer {
     this.bodyFaced.push(
       ...Object.values(this.cellWords),
       this.klaxonLegend,
+      ...this.shallowsLegend,
       this.loudLabel,
       this.bandLabel,
       this.exposureLabel
@@ -3253,6 +3294,7 @@ export class EchoRenderer {
       this.bannerLabel,
       ...this.cardTexts,
       this.ribbonReadout,
+      ...this.shallowsLegend,
       this.ductLabel,
       ...this.ribbonLabels
     );
@@ -8836,6 +8878,8 @@ export class EchoRenderer {
     this.drawDepthRibbon();
     // After the ribbon: the bare hint starts past the readout's capsule.
     this.drawHintLine();
+    // After the hint: the legend's words give way to its capsule.
+    this.drawShallowsLegend();
     this.drawCommandBar();
     this.drawMinimap();
     this.drawSection();
@@ -12459,6 +12503,16 @@ export class EchoRenderer {
 
     this.kit.tubeOver(g, tube);
 
+    // The Directorate's line, run out of the ladder to the orders panel
+    // (docs/ui-ux.md §12.5, "The Directorate's legend"). At any depth: it says
+    // where the bend is before a hull crosses it.
+    if (this.faction === Faction.Directorate) {
+      const from = RIBBON_X + RIBBON_WIDTH;
+      const lineY = this.ribbonY(DEPTH_BANDS[DepthBand.Shelf].max, top, height);
+      const { short, alpha } = SHALLOWS_LEGEND.line;
+      this.dashAcross(g, from, lineY, RIBBON_UNITS - short - from, alpha);
+    }
+
     // Right of the strip, like the band labels — the ribbon sits 12 px from the
     // window edge, so there is no room on its left and a label placed there is
     // clipped by the viewport. It cannot collide with the band labels: those
@@ -12596,6 +12650,50 @@ export class EchoRenderer {
       ),
       h: CAPSULE_HEIGHT,
     };
+  }
+
+  /** A level line in the rim's colour, dashed 2 on and 2 off (§12.5, "Two legends"). */
+  private dashAcross(g: Graphics, x: number, y: number, w: number, alpha: number): void {
+    for (let dx = 0; dx < w; dx += 4) {
+      g.rect(x + dx, y, Math.min(2, w - dx), 1).fill({ color: CHROME.frame, alpha });
+    }
+  }
+
+  /**
+   * What the Directorate's line at 400 m costs, in plain words beside the depth
+   * readout (docs/ui-ux.md §12.5, "The Directorate's legend"). It stands with
+   * the readout, so with a hull in hand, and at any depth: the mark beside
+   * DEPTH is what says the bend is live.
+   *
+   * The words stand for as long as a hull is in hand, so they are what gives
+   * way: to the hint's capsule, which answers a press, and to the column the
+   * mission log floats over the water in.
+   */
+  private drawShallowsLegend(): void {
+    const at = this.shallowsLegendAt();
+    // Set to the answer and never cleared first: each change of a child's
+    // `visible` has Pixi rebuild the layer it is on.
+    for (const line of this.shallowsLegend) line.visible = at !== null;
+    if (at === null) return;
+    const { w, alpha } = SHALLOWS_LEGEND.key;
+    this.dashAcross(this.ribbonGraphics, at.keyX, at.midY, w, alpha);
+    this.shallowsLegend.forEach((line, i) => {
+      const middle = at.midY + (i === 0 ? -1 : 1) * SHALLOWS_LEGEND.rise;
+      line.position.set(at.wordX, Math.round(middle - line.height / 2));
+    });
+  }
+
+  /** Where the legend's short dash and words stand this frame, or null where they do not. */
+  private shallowsLegendAt(): { keyX: number; wordX: number; midY: number } | null {
+    const readout = this.readoutCapsule;
+    if (readout === null || this.faction !== Faction.Directorate) return null;
+    const keyX = readout.x + readout.w + SHALLOWS_LEGEND.key.gap;
+    const wordX = keyX + SHALLOWS_LEGEND.key.w + SHALLOWS_LEGEND.wordGap;
+    const right = wordX + Math.max(...this.shallowsLegend.map((line) => line.width));
+    // `HINT_CAPSULE_EDGE` is the log's column with the capsules' gap in it.
+    if (right > this.hudWidth() - HINT_CAPSULE_EDGE) return null;
+    if (this.hintCapsule !== null && right + CAPSULE_GAP > this.hintCapsule.x) return null;
+    return { keyX, wordX, midY: readout.y + readout.h / 2 };
   }
 
   /**

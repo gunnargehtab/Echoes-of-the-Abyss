@@ -12800,3 +12800,276 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
     }
   });
 });
+
+describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", () => {
+  type Rect = { x: number; y: number; w: number; h: number };
+  type Chart = {
+    selected: Set<number>;
+    onSelectionChanged(): void;
+    pendingAttackMove: boolean;
+    previewPing: boolean;
+    pointerOverWater: boolean;
+    refuse(reason: string): void;
+    refusal: object | null;
+    shallowsLegend: Text[];
+    readoutCapsule: Rect | null;
+    hintCapsule: Rect | null;
+    selectionLabel: Text;
+    ribbonReadout: Text;
+    ribbonGraphics: Graphics;
+    hudWidth(): number;
+    hudHeight(): number;
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const SAYS = ['above 400 m: \u221220% speed', 'hull bleeds to 85%'];
+  const RIM = HUD_DRESS.slate.ink.frame;
+
+  /** The canned match as `faction`, its Corvette at `depth` and in hand. */
+  async function match(width: number, faction = Faction.Directorate, depth = 1140) {
+    const world = await boot({ width });
+    world.chart.setIdentity(0, faction);
+    const base = cannedSnapshot(301);
+    world.chart.applySnapshot({
+      ...base,
+      units: base.units.map((unit) =>
+        unit.id === 11 ? { ...unit, depth, pressureRating: 3 } : unit
+      ),
+    });
+    chartOf(world).selected.add(11);
+    chartOf(world).onSelectionChanged();
+    world.frame(2);
+    return world;
+  }
+  /** The legend's words on screen, as drawn anywhere on the stage. */
+  const words = (world: Booted): string[] => {
+    const found: string[] = [];
+    const walk = (node: Container): void => {
+      if (!node.visible) return;
+      if (node instanceof Text && SAYS.includes(node.text)) found.push(node.text);
+      for (const child of node.children) walk(child as Container);
+    };
+    walk(world.app.stage as unknown as Container);
+    return found;
+  };
+  /** The 2-unit dashes on the ribbon's layer at `alpha`, left to right. */
+  const dashes = (world: Booted, alpha: number): Rect[] =>
+    chartOf(world)
+      .ribbonGraphics.context.instructions.filter((each) => {
+        const style = each.data.style as { color?: number; alpha?: number };
+        return each.action === 'fill' && style.color === RIM && style.alpha === alpha;
+      })
+      .flatMap((each) => (each.data as { path: GraphicsPath }).path.instructions)
+      .map((step) => {
+        const [x, y, w, h] = step.data as number[];
+        return { x: x!, y: y!, w: w!, h: h! };
+      })
+      .filter(({ w }) => w <= 2);
+  const line = (world: Booted) => dashes(world, 0.55);
+  const key = (world: Booted) => dashes(world, 0.7);
+  /** Where the words end. */
+  const reach = (world: Booted): number =>
+    Math.max(...chartOf(world).shallowsLegend.map((text) => text.x + text.width));
+
+  it('stands for the Directorate alone, with a hull in hand, at any depth', async () => {
+    // "A legend stands whether or not the bend is live": above the line, on
+    // it, and far under it.
+    for (const depth of [300, 400, 1140, 2600]) {
+      const world = await match(1920, Faction.Directorate, depth);
+      try {
+        assert.deepEqual(words(world), SAYS, `${depth} m`);
+        assert.ok(line(world).length > 0 && key(world).length > 0, `${depth} m: both dashes`);
+        for (const text of chartOf(world).shallowsLegend) {
+          assert.equal(text.style.fill, HUD_DRESS.slate.ink.textDim, 'the label ink, never lit');
+          assert.equal(text.style.fontFamily, HUD_DRESS.slate.fontBody);
+          assert.equal(text.style.fontSize, 12);
+          assert.ok(text.style.dropShadow, 'a word on the open water has its shadow');
+        }
+        // No hull in hand, no ladder, so nothing to stand beside.
+        chartOf(world).selected.clear();
+        chartOf(world).onSelectionChanged();
+        world.frame(1);
+        assert.deepEqual(words(world), [], 'nothing in hand');
+        assert.equal(line(world).length + key(world).length, 0, 'nothing in hand');
+      } finally {
+        world.teardown();
+      }
+    }
+    for (const faction of [Faction.Bathyarch, Faction.Pelagia, Faction.Hadron]) {
+      const world = await match(1920, faction, 300);
+      try {
+        assert.notEqual(chartOf(world).readoutCapsule, null, 'the premise: the ladder stands');
+        assert.deepEqual(words(world), [], `${faction}`);
+        // Each navy's own rim, so by the dash's shape and not by the ink.
+        const short = chartOf(world)
+          .ribbonGraphics.context.instructions.filter((each) => each.action === 'fill')
+          .flatMap((each) => (each.data as { path: GraphicsPath }).path.instructions)
+          .filter((step) => step.action === 'rect' && (step.data as number[])[2] === 2);
+        assert.equal(short.length, 0, `${faction}: no dash`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('runs its line from the ladder at 400 m to 4 short of the orders panel', async () => {
+    const world = await match(1920);
+    try {
+      const drawn = line(world);
+      const top = TOP_BAR_HEIGHT + 18;
+      const foot = chartOf(world).readoutCapsule!.y - 8;
+      const at = top + ((foot - top) * 400) / 3000;
+      assert.equal(drawn[0]!.x, RIBBON_X + RIBBON_WIDTH, 'from the tube');
+      const end = drawn.at(-1)!;
+      const edge = RIBBON_UNITS - 4;
+      assert.ok(end.x + end.w <= edge && end.x + end.w > edge - 4, `ends at ${end.x + end.w}`);
+      drawn.forEach((dash, i) => {
+        assert.ok(Math.abs(dash.y - at) < 1e-6, `${dash.y}, not ${at}`);
+        assert.equal(dash.h, 1);
+        if (i > 0) assert.equal(dash.x - drawn[i - 1]!.x, 4, '2 on and 2 off');
+      });
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('stands its words beside the readout, and out with it as it widens', async () => {
+    // 1,140 m reads ` · DUCT`, 1,900 m ` · UNDER`, 300 m neither.
+    const starts: number[] = [];
+    for (const depth of [300, 1140, 1900]) {
+      const world = await match(1920, Faction.Directorate, depth);
+      try {
+        const chart = chartOf(world);
+        const capsule = chart.readoutCapsule!;
+        const short = key(world);
+        assert.equal(short[0]!.x, capsule.x + capsule.w + 10, `${depth} m: 10 clear`);
+        const end = short.at(-1)!;
+        assert.equal(end.x + end.w, short[0]!.x + 18, 'its last dash whole');
+        const [speed, hull] = chart.shallowsLegend as [Text, Text];
+        const middle = capsule.y + capsule.h / 2;
+        assert.equal(short[0]!.y, middle, 'level with the depth');
+        for (const [text, by] of [
+          [speed, -8],
+          [hull, 8],
+        ] as const) {
+          assert.equal(text.x, short[0]!.x + 18 + 6);
+          assert.ok(Math.abs(text.y + text.height / 2 - (middle + by)) <= 0.5, text.text);
+        }
+        // Over the bare hint's row, by the type and not its line's box.
+        const foot = middle + 8 + 12 / 2;
+        assert.ok(foot < chart.selectionLabel.y, 'clear of the hint under it');
+        starts.push(speed.x);
+      } finally {
+        world.teardown();
+      }
+    }
+    assert.ok(starts[0]! < starts[1]! && starts[1]! < starts[2]!, `${starts}`);
+  });
+
+  it('gives its words up to a passing hint, and takes them back', async () => {
+    const world = await match(1920);
+    try {
+      const chart = chartOf(world);
+      // A capsule well clear of the words leaves them standing.
+      chart.refuse('Corvette: 40 nodules short');
+      world.frame(1);
+      assert.ok(chart.hintCapsule!.x >= reach(world) + 8, 'the premise: clear');
+      assert.deepEqual(words(world), SAYS, 'clear of it: both stand');
+      // Longer a character at a time, until it comes within 8 units of them.
+      const end = reach(world);
+      const gaps: number[] = [];
+      for (let n = 60; chart.hintCapsule !== null; n++) {
+        chart.refuse('x'.repeat(n));
+        world.frame(1);
+        if (chart.hintCapsule === null) break;
+        const gap = chart.hintCapsule.x - end;
+        gaps.push(gap);
+        assert.deepEqual(words(world), gap >= 8 ? SAYS : [], `${n} characters, ${gap} clear`);
+        assert.equal(key(world).length > 0, gap >= 8, 'the short dash stands with them');
+        assert.ok(line(world).length > 0, 'the line stays on the ladder');
+      }
+      assert.ok(
+        gaps.some((gap) => gap >= 8) &&
+          gaps.some((gap) => gap > 0 && gap < 8) &&
+          gaps.some((gap) => gap < 0),
+        'the premise: clear, close and over them'
+      );
+      chart.refusal = null;
+      world.frame(1);
+      assert.deepEqual(words(world), SAYS, 'and back');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('flips its words only when they come or go, never on a frame that keeps them', async () => {
+    // Pixi rebuilds a layer whenever a child's `visible` changes, so a word
+    // cleared and set again each frame costs a rebuild each frame.
+    const world = await match(1920);
+    try {
+      const chart = chartOf(world);
+      let flips = 0;
+      const undo = chart.shallowsLegend.map((text) => {
+        const own = Object.getOwnPropertyDescriptor(Container.prototype, 'visible')!;
+        Object.defineProperty(text, 'visible', {
+          configurable: true,
+          get: () => own.get!.call(text) as boolean,
+          set: (to: boolean) => {
+            if (to !== own.get!.call(text)) flips++;
+            own.set!.call(text, to);
+          },
+        });
+        return () => delete (text as unknown as { visible?: boolean }).visible;
+      });
+      world.frame(5);
+      assert.equal(flips, 0, 'five frames of the same legend');
+      chart.selected.clear();
+      chart.onSelectionChanged();
+      world.frame(5);
+      assert.equal(flips, 2, 'both go once');
+      undo.forEach((each) => each());
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('never runs into the hint, its capsule or the mission log, at any width', async () => {
+    const seen = { stood: 0, went: 0 };
+    const world = await match(1920, Faction.Directorate, 300);
+    try {
+      const chart = chartOf(world);
+      for (let width = 1920; width >= 400; width -= 40) {
+        world.app.resize(width, 900);
+        for (const armed of [false, true]) {
+          chart.pendingAttackMove = armed;
+          world.frame(1);
+          const stands = words(world).length > 0;
+          seen[stands ? 'stood' : 'went'] += 1;
+          assert.equal(key(world).length > 0, stands, `${width}: one legend, not half of it`);
+          assert.ok(line(world).length > 0, `${width}: the line stands with the ladder`);
+          if (!stands) continue;
+          const end = reach(world);
+          const log = width - MISSION_LOG_WIDTH - MISSION_LOG_RIGHT;
+          assert.ok(end + 8 <= log, `${width}: ${end} in the log's column at ${log}`);
+          const capsule = chart.hintCapsule;
+          if (capsule !== null) assert.ok(end + 8 <= capsule.x, `${width}: ${end} at the capsule`);
+        }
+      }
+      assert.ok(seen.stood > 10 && seen.went > 5, `the premise: ${JSON.stringify(seen)}`);
+      // Given up for room and never for nothing: it stands to the last unit.
+      chart.pendingAttackMove = false;
+      world.app.resize(1920, 900);
+      world.frame(1);
+      const least = Math.ceil(reach(world)) + HINT_CAPSULE_EDGE;
+      for (const [width, stands] of [
+        [least, true],
+        [least - 1, false],
+      ] as const) {
+        world.app.resize(width, 900);
+        world.frame(1);
+        assert.equal(words(world).length > 0, stands, `${width}`);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+});

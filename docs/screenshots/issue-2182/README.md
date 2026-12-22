@@ -31,6 +31,8 @@ CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.m
   --faction 0 --out <dir> --steps docs/screenshots/issue-2182/production.mjs
 CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
   --faction 0 --out <dir> --steps docs/screenshots/issue-2182/menu.mjs
+CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
+  --faction 2 --out <dir> --steps docs/screenshots/issue-2182/legend.mjs
 ```
 
 | Frame | What it shows |
@@ -46,8 +48,7 @@ CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.m
 | `command-card.jpg` | The command card (§12.5, "The command card"): the round-five frames' four cards, then `command.mjs`'s `squad` and `silent` crops at 484 px, then `silent` at 380 px and the build page at 380. One match wears each navy's dress in turn, so the hulls are the Consortium's in all four |
 | `production-card.jpg` | The production card (§12.5, "The production card"): the round-five frames' four cards, then `production.mjs`'s `frame` and `late` crops at 1,920 × 1,080, then its `frame` and `three` crops at 1,440 × 900, each in the same order. The yards and the draw are staged: the page sets them in each snapshot it receives, so the berths, which it leaves alone, do not count the staged queues. One match wears each navy's dress in turn |
 | `menu.jpg` | The tab row and MENU (§12.5, "The tab row and MENU"): a block for each navy, Consortium and Commune on top. In each, the round-five frame's row, then `menu.mjs`'s `squad` crop and its `armed` one, a Foundry waiting on its click, both at 1,920 × 1,080, the water between the two capsules cut out; then all five tabs in two narrow windows: its `hint` crop at 600 px, with the pointer on MENU and its hint line above the row, and its `five` crop at 480. One match wears each navy's dress in turn |
-
-Still to build: the Directorate's legend (§12.5, "Two legends").
+| `legend.jpg` | The Directorate's legend (§12.5, "The Directorate's legend"): the round-five frame's ladder and foot of the screen, then `legend.mjs`'s crops from one match seated as the Directorate. At 1,920 × 1,080: the hull where the match has it, at 600 m, then staged at 300 m, above the line, and at 1,900 m, where the readout widens. At 1,024 × 768: the same hull, then with an attack-move armed, whose prompt takes the words' room |
 
 Where these frames stand apart from the target, and why:
 
@@ -78,6 +79,13 @@ Where these frames stand apart from the target, and why:
   `ESC` goes while `Esc` would let go of an armed order first. The frames draw neither that
   nor a narrow window.
   `rendererSmoke.test.ts`, "the tab row and MENU on the glass", holds both.
+- **The Directorate's legend** sets its figures in the body face with its words, as the
+  Consortium's does, where the frames set them in the data face. Its words move out as the
+  readout widens and give way to a passing hint, which the frames do not draw.
+  `rendererSmoke.test.ts`, "the Directorate's legend on the water", holds both.
+- **The depth ladder** has the frames' pane and not their marks: a bar and not a ring for a
+  hull, no water of its own in a band, no `LID`, and names at 9 px in the data face. They are
+  not built.
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the
   only view of the whole map. The map is about 29 % smaller than a square filling the disc.
