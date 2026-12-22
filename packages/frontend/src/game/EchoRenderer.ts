@@ -5941,7 +5941,7 @@ export class EchoRenderer {
    * Where the selected yard sends what it launches, by how far and which way
    * from it, since a point in the water has no name to give; with no yard in
    * hand, how many have a rally point set. Of several it is the one selected
-   * last, whose page the command card shows (`onSelectionChanged`).
+   * last, as it is for the page a selection opens (`onSelectionChanged`).
    */
   private rallyWords(yards: readonly OwnStructure[]): string {
     let yard: OwnStructure | undefined;

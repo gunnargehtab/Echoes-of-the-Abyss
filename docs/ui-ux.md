@@ -1983,7 +1983,8 @@ yard in each:
 
 The rows stand in the order the command card pages its yards (§9), and two yards of a kind
 keep one order. A press on a row selects its yard and opens that yard's page there,
-dropping a placement that was armed. A line that is not making a hull says so, because an idle line is the thing worth noticing:
+dropping a placement that was armed. A line that is not making a hull says so, because an
+idle line is the thing worth noticing:
 
 | The line | Its row |
 | --- | --- |
@@ -2002,7 +2003,7 @@ the player build: in one that withholds it no line runs, and the strip keeps wha
 | `BERTHS` | `6 / 24`, then `— 2 queued` for the hulls on the lines, or `— full` once a hull has no berth to come to ([economy.md](economy.md) §10) |
 | `DRAW` | `6 / 4 covered`, or in threat ink `4 / 6 short, lines at 67%` |
 | `CRYSTAL` | `40 banked`, or `none banked` |
-| `RALLY` | where the selected yard sends what it launches, `1,240 m at 045°` from it, or `none set`; of several, the one selected last, whose page is open; with no yard selected, how many have one, `1 of 2 yards` |
+| `RALLY` | where the selected yard sends what it launches, `1,240 m at 045°` from it, or `none set`; of several, the one selected last; with no yard selected, how many have one, `1 of 2 yards` |
 
 The frames leave these open, or part from the game:
 

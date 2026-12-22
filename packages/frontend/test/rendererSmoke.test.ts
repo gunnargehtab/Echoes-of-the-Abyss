@@ -5610,6 +5610,7 @@ describe('renderer smoke test: the strip explains itself', () => {
       // The production card's title and column, at this width (§12.5).
       ['the yards running', () => lines((line) => /^\d+ YARDS? RUNNING$/.test(line))],
       ['the column', () => lines((line) => / covered$| banked$/.test(line))],
+      ['a yard’s row', () => lines((line) => /^(building |idle$|withheld$|not built$)/.test(line))],
       // The fleet card's idle row says how many wait, or that none do (§12.5).
       ['the idle count', () => lines((line) => /^IDLE \u2014 /.test(line))],
     ];
