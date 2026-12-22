@@ -5,8 +5,10 @@ liquid-glass HUD in a live match, on the software rasteriser, at 1,920 × 1,080 
 row below says otherwise. These frames guide the build and are not offered for acceptance, which
 waits for the GPU run owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). Of that run,
-[the selection card's frames](#the-selection-card-on-the-gtx-1070) and
-[the fleet card's](#the-fleet-card-on-the-gtx-1070) are taken. The target is the round-five
+[the selection card's frames](#the-selection-card-on-the-gtx-1070),
+[the fleet card's](#the-fleet-card-on-the-gtx-1070) and
+[the command and production cards', the tab row's and the legend's](#the-other-cards-on-the-gtx-1070)
+are taken. The target is the round-five
 frames in [hud-liquid-glass](../../concept-art/hud-liquid-glass/README.md).
 
 ```bash
@@ -154,6 +156,40 @@ CARD=fleet-lit.mjs ONLY="low-0 high-0" OUT=.dev-loop/2182/lit \
   card.
 - **The key works in a live match.** A press on `1` takes the three hulls in hand again, and
   the selection card's title reads `GROUP 1`.
+
+## The other cards, on the GTX 1070
+
+Taken 22 December 2026 on `47c0c21b5`, at 1,920 × 1,080 in Edge, at Low and at High:
+`command.mjs`, `production.mjs` and `menu.mjs` in one match each, worn in each navy's dress,
+and `legend.mjs` seated as the Directorate. Eight drives, each exiting 0 with no console
+error. The modules set the narrower windows themselves.
+
+```bash
+export VIEW_W=1920 VIEW_H=1080
+for card in command production menu; do
+  CARD=$card.mjs ONLY="low-0 high-0" OUT=.dev-loop/2182/$card \
+    bash docs/screenshots/issue-2182/gpu/run.sh
+done
+CARD=legend.mjs ONLY="low-2 high-2" OUT=.dev-loop/2182/legend \
+  bash docs/screenshots/issue-2182/gpu/run.sh
+```
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/command-card-gpu.jpg`](gpu/command-card-gpu.jpg) | The command card, Consortium, Commune, Directorate and Knights: silent at Low, the same at High, then the squad page at High, all at 484 px; silent at 380 px at High; and the Consortium's build page at both widths |
+| [`gpu/production-card-gpu.jpg`](gpu/production-card-gpu.jpg) | The production card in the same order: the staged `late` yards at Low and at High, `frame` at High, then `frame` and `three` at 1,440 × 900 |
+| [`gpu/menu-gpu.jpg`](gpu/menu-gpu.jpg) | The tab row and MENU, a block of four rows for two navies, then for the other two: the squad page at Low, the same at High, a Foundry armed, and the 600 px window with MENU's hint. The water between the capsules is cut out at 1,920 px. The last row is the 480 px window |
+| [`gpu/legend-gpu.jpg`](gpu/legend-gpu.jpg) | The Directorate's legend: a hull at 600 m at Low, the same at High, then at High at 300 m, at 1,900 m, in the 1,024 px window, and there with an attack-move armed |
+| [`gpu/corners-x3.png`](gpu/corners-x3.png) | The depth readout and the tab row in the 1,024 px window, three times size, at Low and at High |
+
+- **The four read as the software crops do.** Words, keys, wells and capsules stand in the
+  same places, and nothing clips at the narrow widths.
+- **High shows in the glass,** at the rim and faintly through the field, as on the first two
+  cards.
+- **A fault: every capsule stands in a dark square.** With a hull under the thermocline the
+  overlay tints the water, and the tint stops at a rectangle round each capsule, so its
+  corners show dark. The software crops have it too. `EchoRenderer.ts` cuts the overlay's
+  mask with `m.rect` for each pane, the round ones among them. Not fixed here.
 
 ## Related
 
