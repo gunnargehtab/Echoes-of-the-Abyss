@@ -48,7 +48,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is in development: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is in development, on the canvas by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)) |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
 
 ### What the world layer may do at High
@@ -533,8 +533,8 @@ Two ways to draw it were built. **In the world pass**, taking light from the gro
 is the truer one, and needs no exception to the tactical layer's law. It was faint over a
 vent: with the ground under a scout wholly black, its shadow took 1, 7 and 16 of 255 off the
 frame's red, green and blue. **On the canvas, over the lit world**, it takes 33, 17 and 11,
-at the values below, and is taken: a hull's depth has to read wherever it hangs. Which of
-the two stays is the owner's call.
+at the values below, and is the owner's call of 22 December 2026: a hull's depth has to
+read wherever it hangs.
 
 | What | Constant | Value |
 | --- | --- | --- |
