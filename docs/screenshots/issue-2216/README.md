@@ -16,8 +16,10 @@ over the floor.
 Taken 22 December 2026 on the GTX 1070, headed Edge at 1920 × 1080 and pixel ratio 1:
 `b094d667f`, the tree before the change, against `ff7ff25a3`, the merged one. Every reading
 below is from a drive that exited 0 with no console error. One Ventfront drive failed its
-first try and passed its second; its log was not kept. These frames are offered for
-acceptance.
+first try and passed its second; its log was not kept.
+
+**The owner accepted all of it as built on these frames, on 22 December 2026**, the soft
+shadow on dark ground included.
 
 | Camera | Before | After | What shows |
 | --- | --- | --- | --- |
@@ -70,7 +72,24 @@ Seven cameras at Low, with a second take of the old tree as the floor: at most 4
 the playfield differ in any, each by 1 of 255. The floor differs by 3 at the survey and by
 none elsewhere. [Low at Home](gpu/low-quality-home.jpg) is the merged tree's.
 
-[run.sh](gpu/run.sh) takes every drive above, in about 22 minutes, with
+### The promotion run
+
+Taken once the look was accepted, the same day on the same GPU and the merged tree. Five
+drives exited 0 with no console error.
+
+| Camera | Deuteranopia | Protanopia | Tritanopia |
+| --- | --- | --- | --- |
+| The vents | [deut](gpu/vent-close-deuteranopia.jpg) | [prot](gpu/vent-close-protanopia.jpg) | [trit](gpu/vent-close-tritanopia.jpg) |
+| The Corvette from the vents | [deut](gpu/vent-side-deuteranopia.jpg) | [prot](gpu/vent-side-protanopia.jpg) | [trit](gpu/vent-side-tritanopia.jpg) |
+
+- **The palettes.** The light on the flank takes the vent's colour in each, and the hull keeps
+  its navy's. The scout's shadow reads on the glow in all three.
+- **Reduced motion.** Two shots 20 s apart at Close and at Home, by
+  [held.mjs](../issue-2154/held.mjs): held, 0.00% of pixels move by more than 8 of 255. With
+  motion on, 7.40% and 5.76% do.
+- **The station table** is [Gate 6](#gate-6) above. No code has changed since that tree.
+
+[run.sh](gpu/run.sh) takes every drive above, in about 27 minutes, with
 [clip.mjs](gpu/clip.mjs) for the clip.
 
 ## The software frames, all at High
