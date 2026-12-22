@@ -1489,11 +1489,16 @@ const PROD = {
   /** The name and the bar's left; the frames' column for what the line does. */
   text: 36,
   does: 112,
+  /** The upper line's middle, and the one that sets 12 px on its 13 px baseline. */
   upper: 13,
+  small: 14,
   lower: 31,
   right: 8,
-  /** What a row keeps for its time, so every navy fits the same words beside it. */
-  time: { px: 18, floor: 14, room: 50 },
+  /**
+   * What a row keeps for its time, so every navy fits the same words beside it.
+   * It stands clear of a capsule that runs under it on a narrow row.
+   */
+  time: { px: 18, floor: 14, room: 50, mid: 12 },
   bar: { top: 28, h: 6, words: 96, codes: 60 },
   queue: { word: 142, from: 180, codesFrom: 104, h: 19, padX: 8, gap: 4 },
   side: { hair: 18, x: 26, top: 46, pitch: 31, icon: 14, text: 22, value: 14, right: 12 },
@@ -5628,7 +5633,7 @@ export class EchoRenderer {
       word(
         clockLeft(leftS),
         right,
-        top + PROD.upper + 1,
+        top + PROD.time.mid,
         { face: 'data', size: PROD.time.px, fill: slow ? UI.threat : CHROME.text },
         'right',
         PROD.time.room,
@@ -5641,11 +5646,11 @@ export class EchoRenderer {
       const at = head(YARD_ICON[yard.kind] ?? 'structure', this.yardName(yard.kind), top);
       const room = right - PROD.time.room - at;
       if (line.subject !== undefined) {
-        const verb = words ? word(`${line.does} `, at, top + PROD.upper, small(CHROME.textDim)) : 0;
+        const verb = words ? word(`${line.does} `, at, top + PROD.small, small(CHROME.textDim)) : 0;
         word(
           words ? line.subject : line.code!,
           at + verb,
-          top + PROD.upper,
+          top + PROD.small,
           small(CHROME.text),
           'left',
           room - verb
@@ -5654,11 +5659,11 @@ export class EchoRenderer {
       } else {
         const rising = line.does === 'rising';
         const says = !rising ? line.does : words ? 'under construction' : 'going up';
-        word(says, at, top + PROD.upper, small(CHROME.textDim, true), 'left', room);
+        word(says, at, top + PROD.small, small(CHROME.textDim, true), 'left', room);
         word(
           rising ? `${Math.floor(line.progress * 100)}%` : '\u2014',
           right,
-          top + PROD.upper + 1,
+          top + PROD.small,
           { face: 'body', size: 14, fill: CHROME.textDim },
           'right'
         );
@@ -5716,7 +5721,7 @@ export class EchoRenderer {
       absent.slice(0, PROD.rows - alone).forEach((kind, i) => {
         const top = rowTop(alone + i);
         const at = head(YARD_ICON[kind] ?? 'structure', this.yardName(kind), top, true);
-        word('not built', at, top + PROD.upper, small(off, true));
+        word('not built', at, top + PROD.small, small(off, true));
       });
     } else if (yards.length === 0) {
       const top = rowTop(0);
