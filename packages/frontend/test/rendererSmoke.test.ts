@@ -12731,7 +12731,7 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
             world.app.resize(width, 720);
             world.frame(1);
             const line = hintOnMenu(world);
-            assert.match(line.text, /^MENU  ·  ESC key/, `at ${width}: ${line.text}`);
+            assert.ok(line.text.startsWith('MENU  ·  ESC key'), `at ${width}: ${line.text}`);
             const end = line.x + line.width;
             assert.ok(end <= width - 12, `at ${width}: ${end} px, off the screen`);
           }
@@ -12753,7 +12753,6 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
     for (const [what, opens, arm] of states) {
       const world = await match(1920, Faction.Bathyarch, false, true);
       try {
-        const chart = chartOf(world);
         const rest = row(world).menu;
         const at = [rest.button.x, rest.button.w, rest.word.x];
         arm(world);
