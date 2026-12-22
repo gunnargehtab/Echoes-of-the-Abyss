@@ -648,7 +648,7 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
     // the brightest ground the Lid lights is still the bake's
     // (test/litGround.test.ts). The scour's centre is added back, so its
     // hollow is the smoothstep's own, from 0.
-    assert.ok(flat.includes(`${glsl(RIDGE.SCOUR)} * (gScour + ${glsl(SCOUR_MEAN)})`));
+    assert.ok(flat.includes(`gQuiet) * (gScour + ${glsl(SCOUR_MEAN)})`));
     assert.match(flat, /\? sin\(PI \* \(gR - [0-9.]+\) \/ [0-9.]+\) : 0\.0\)/);
     assert.ok(flat.includes('float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);'));
     for (const share of [GROUND.HOLLOW, RIDGE.LIP, RIDGE.SCOUR, CRACK.DEPTH, CRACK.EDGE])
@@ -659,9 +659,13 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
   it('stays inside the layer’s cap on every ground, and its silt no deeper than before', () => {
     // art-direction.md, "Silt detail": no row passes MAX_SUM. The relief's
     // rows are Low's strengths, its scour a share of Low's, and basalt has
-    // its cracks besides. A ridge's hollow is a biome's own dune strength at
-    // its deepest, as the trough's was, so silt is nowhere darker for it.
+    // its cracks besides. And a ridge is nowhere deeper than the dune's
+    // trough it replaces was at the same height up its slope.
     assert.ok(RIDGE.SCOUR <= 1);
+    for (let foot = 0; foot <= 1; foot += 0.01) {
+      const ridge = (1 - RIDGE.SKIRT) * foot ** RIDGE.LIP + RIDGE.SKIRT * foot ** 2;
+      assert.ok(ridge <= foot ** 2 + 1e-12, `a ridge ${ridge} deep at ${foot}`);
+    }
     for (const [name, row] of Object.entries(SEABED_DETAIL.STRENGTH)) {
       const cracks = Number(name) === Biome.ThermalVein ? CRACK.DEPTH + CRACK.EDGE : 0;
       const darkest = row[0] + row[1] + RIDGE.SCOUR * row[2] + row[3] + cracks;
@@ -670,6 +674,38 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
         `${Biome[Number(name)]} darkens by ${darkest.toFixed(3)}`
       );
     }
+  });
+
+  it('quiets the scours of silt and basalt, and leaves rock as it was', () => {
+    // "It keeps a quarter of its scours ... Rock ... keeps its scours whole."
+    const least = /gQuiet = min\(1\.0, gStrength\.r \/ ([0-9.]+) \+ gBasalt\);/.exec(flat);
+    assert.ok(least, 'what a floor drifts, or its basalt, is what quiets it');
+    assert.ok(flat.includes(`mix(1.0, ${glsl(RIDGE.SCOUR)}, gQuiet)`));
+    const quiet = (drift: number, basalt: number) => Math.min(1, drift / Number(least[1]) + basalt);
+    for (const [name, row] of Object.entries(SEABED_DETAIL.STRENGTH)) {
+      const vein = Number(name) === Biome.ThermalVein;
+      assert.equal(quiet(row[0], vein ? 1 : 0), 1, `${Biome[Number(name)]} is quiet`);
+    }
+    assert.equal(quiet(SEABED_DETAIL.ROCK_STRENGTH[0], 0), 0, 'rock is not');
+  });
+
+  it('draws with the numbers its section prints', () => {
+    // TUNABLE until a frame is accepted, and printed meanwhile: a number moved
+    // in one place alone is a disagreement, whatever its tag.
+    const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
+    const start = doc.indexOf('#### Long ridges and cracked basalt');
+    const section = doc.slice(start, doc.indexOf('#### A mark on the lit world', start));
+    const printed = Object.fromEntries(
+      [...section.matchAll(/^\| .+ \| `(RIDGE|CRACK)\.([A-Z_]+)` \| ([0-9., ]+) \|$/gm)].map(
+        ([, block, key, value]) => [`${block}.${key}`, value!.split(',').map(Number)]
+      )
+    );
+    const held = Object.fromEntries(
+      Object.entries({ RIDGE, CRACK }).flatMap(([block, numbers]) =>
+        Object.entries(numbers).map(([key, value]) => [`${block}.${key}`, [value].flat()])
+      )
+    );
+    assert.deepEqual(printed, held);
   });
 
   it('stands no light in a quarter: the relief reads no heading', () => {
@@ -697,6 +733,46 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
       text.slice(text.indexOf('vec2 gFrom ='), text.indexOf('float gCycle ='));
     assert.equal(wave(relief.fragment), wave(paint.fragment));
     assert.ok(RIDGE.SPACING_M > 2 * SEABED_DETAIL.DUNE_M, 'a few long ridges, not even dunes');
+  });
+
+  it('never bends a crest back into a ring, by as wide a margin as the dunes keep', () => {
+    // A crest is a line of one phase, and closes only where the phase stops
+    // growing down-current. The meander is what can stop it, so its slope
+    // against the wave's is read over every catalogue map and a mission's.
+    const lattice = groundNoisePixels();
+    const red = latticeNoise(lattice, 0);
+    const { MEANDER_M, MEANDER_FINE_M } = SEABED_DETAIL;
+    const least = (spacingM: number, [coarse, fine]: readonly number[]) => {
+      const warp = (x: number, y: number) =>
+        coarse! * red(x / MEANDER_M, y / MEANDER_M) +
+        fine! * red(x / MEANDER_FINE_M + 37, y / MEANDER_FINE_M + 37);
+      let slowest = Infinity;
+      for (const map of [...MAP_HEADERS, { id: 'a-mission-map', widthM: 8000, heightM: 8000 }]) {
+        const [sx, sy] = duneSource(map.id, {
+          cols: map.widthM / 250,
+          rows: map.heightM / 250,
+          cellM: 250,
+        });
+        for (let y = 10; y < map.heightM; y += 20) {
+          for (let x = 10; x < map.widthM; x += 20) {
+            const reach = Math.hypot(x - sx, y - sy);
+            const [ux, uy] = [(x - sx) / reach, (y - sy) / reach];
+            // The phase gained over a metre down-current, as a share of the
+            // plain wave's.
+            const gained = warp(x + ux / 2, y + uy / 2) - warp(x - ux / 2, y - uy / 2);
+            slowest = Math.min(slowest, 1 + spacingM * gained);
+          }
+        }
+      }
+      return slowest;
+    };
+    const ridges = least(RIDGE.SPACING_M, RIDGE.MEANDER);
+    const dunes = least(SEABED_DETAIL.DUNE_M, [
+      SEABED_DETAIL.MEANDER_CYCLES,
+      SEABED_DETAIL.MEANDER_FINE_CYCLES,
+    ]);
+    assert.ok(dunes > 0.3, `the dunes grow at ${dunes.toFixed(2)} of the plain wave`);
+    assert.ok(ridges >= dunes - 0.02, `the ridges at ${ridges.toFixed(2)}, the dunes ${dunes}`);
   });
 
   it('spends one fetch more than the painted layer, and nine where the ground cracks', () => {

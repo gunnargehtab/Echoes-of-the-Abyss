@@ -2583,9 +2583,10 @@ relief has a shape of its own. Low keeps the
   in and out, so one runs some hundreds of metres and is gone.
 - **The ridges keep the current.** They are arcs about the map's own source, as the dunes are
   ([#1560](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1560)), and each biome's
-  dune strength is its ridges', so open water still carries the most.
+  dune strength is its ridges', so open water still carries the most. They wander no more for
+  their spacing than the dunes do, so no crest bends back into a ring.
 - **The silt between is quiet.** It keeps a quarter of its scours, and its ripples settle in
-  the ridges' troughs.
+  the ridges' troughs. Rock, which has little else to show, keeps its scours whole.
 - **A Thermal Vein's floor is cracked basalt**, as [environments.md](environments.md) asks.
   Its plates are about 95 m across, a little over a Corvette's length. Each crack has a
   width of its own, from under 2 m to 14, most of them fine, and a wide one narrows where it
@@ -2621,11 +2622,11 @@ those nine more on basalt. Its GPU time is owed on
 | --- | --- | --- |
 | Distance between ridges, metres | `RIDGE.SPACING_M` | 300 |
 | The lee's share of it | `RIDGE.LEE` | 0.1 |
-| How far a crest wanders, in ridges: over the meander's 420 m, and over 130 m | `RIDGE.MEANDER` | 0.8, 0.12 |
+| How far a crest wanders, in ridges: over the meander's 420 m, and over 130 m | `RIDGE.MEANDER` | 0.5, 0.06 |
 | Where on the meander's fading field a ridge starts, and stands whole | `RIDGE.FADE` | 0.34, 0.66 |
 | How fast its shade dies away from the foot of the lee, as a power | `RIDGE.LIP` | 14 |
 | Share of the shade that lies wide of that | `RIDGE.SKIRT` | 0.08 |
-| Share of the scours the silt keeps | `RIDGE.SCOUR` | 0.25 |
+| Share of their scours that silt and basalt keep | `RIDGE.SCOUR` | 0.25 |
 | A plate's width, metres | `CRACK.PLATE_M` | 95 |
 | How far a plate's middle strays, of its cell | `CRACK.JITTER` | 0.55 |
 | How far a crack's line strays, in plates: over some 40 m, and some 17 | `CRACK.BEND` | 0.1, 0.15 |

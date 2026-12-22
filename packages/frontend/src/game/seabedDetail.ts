@@ -507,7 +507,7 @@ function paintTail(): string {
  * "Long ridges and cracked basalt"). A ridge's lee is short, so its shade
  * starts at the crest and dies away up the next slope, over silt that keeps
  * its ripples and little of its scours. A Thermal Vein's floor cracks
- * between cooled plates.
+ * between cooled plates. Rock is as it was.
  *
  * The grain is not relief. It is the silt's own colour, and stays painted
  * into the albedo as Low paints it, under the same cap.
@@ -517,6 +517,12 @@ function reliefTail(): string {
   const { FADE, LIP, SKIRT, SCOUR } = HIGH_GRAPHICS.RIDGE;
   const { PLATE_M, BEND, HALF_M, DEPTH, EDGE, EDGE_M } = HIGH_GRAPHICS.CRACK;
   const rippleStoss = 1 - d.RIPPLE_LEE;
+  // The least any silt drifts, so a floor drifting that much or more is silt whole.
+  const leastDrift = Math.min(
+    ...Object.values(d.STRENGTH)
+      .map((row) => row[0])
+      .filter((dunes) => dunes > 0)
+  );
   return `  // A ridge's hollow: deepest at the foot of its lee, and faded in and
   // out along its own length.
   float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);
@@ -528,13 +534,16 @@ function reliefTail(): string {
       (gR >= ${f(rippleStoss)} ? sin(PI * (gR - ${f(rippleStoss)}) / ${f(d.RIPPLE_LEE)}) : 0.0) *
       (1.0 - gProfile) *
       smoothstep(${f(d.RIPPLE_PX[0])}, ${f(d.RIPPLE_PX[1])}, ${f(d.RIPPLE_M)} / gMpp);
-  // A scour's is the hollow itself, uncentred: the mean is the light's to lose.
-  float gScourHollow = ${f(SCOUR)} * (gScour + ${f(SCOUR_MEAN)});
+  // A scour's is the hollow itself, uncentred: the mean is the light's to
+  // lose. Silt and basalt keep a share of theirs, and rock, which has little
+  // else, the whole.
+  float gBasalt = texture2D(uGroundBasalt, gp / uGroundDetailSize).r;
+  float gQuiet = min(1.0, gStrength.r / ${f(leastDrift)} + gBasalt);
+  float gScourHollow = mix(1.0, ${f(SCOUR)}, gQuiet) * (gScour + ${f(SCOUR_MEAN)});
   // The cracks, where the floor is basalt. Turned off the lattice's axes, and
   // bent by what the scours' two fetches have left over. As the basalt gives
   // out toward the silt they end one by one, each at a share of its own. One
   // narrower than a pixel keeps its share of the pixel rather than its depth.
-  float gBasalt = texture2D(uGroundBasalt, gp / uGroundDetailSize).r;
   float gCrackHollow = 0.0;
   if (gBasalt * gFade > 0.0) {
     vec2 gCrack = basaltCrack(mat2(0.825, 0.565, -0.565, 0.825) * gp / ${f(PLATE_M)} +

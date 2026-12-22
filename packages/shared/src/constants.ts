@@ -982,17 +982,20 @@ export const HIGH_GRAPHICS = {
    *
    * `SPACING_M` is how far apart the crests stand on average, and `LEE` the
    * lee's share of it. `MEANDER` is by how many spacings they wander, on
-   * `SEABED_DETAIL`'s coarse lattice and on its fine one. `FADE` is where on
+   * `SEABED_DETAIL`'s coarse lattice and on its fine one: held to where Low's
+   * dunes stand, short of a crest bending back on itself and closing into a
+   * ring (test/seabedDetail.test.ts). `FADE` is where on
    * the coarse lattice's second field a ridge starts and stands whole, so it
    * runs a few hundred metres and is gone. The lee is short, so the shade at
    * its foot starts at the crest: `LIP` is the power it dies away by, up the
    * next slope, and `SKIRT` the share of it that reaches further. `SCOUR` is
-   * how much of Low's scours the relief keeps, so the silt between is quiet.
+   * how much of Low's scours silt and basalt keep, so the ground between is
+   * quiet; rock keeps them all.
    */
   RIDGE: {
     SPACING_M: 300,
     LEE: 0.1,
-    MEANDER: [0.8, 0.12],
+    MEANDER: [0.5, 0.06],
     FADE: [0.34, 0.66],
     LIP: 14,
     SKIRT: 0.08,
