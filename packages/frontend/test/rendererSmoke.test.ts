@@ -12670,7 +12670,7 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
     for (const faction of NAVIES) {
       const world = await match(1280, faction, true);
       try {
-        for (const width of [480, 540, 570]) {
+        for (const width of [570, 540, 480]) {
           world.app.resize(width, 720);
           world.frame(1);
           keepsClear(world, `five tabs at ${width}`);
@@ -12680,7 +12680,8 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
         chart.selected.clear();
         chart.onSelectionChanged();
         chart.activePage = StructureKind.Foundry;
-        for (const width of [318, 324, 330, 360]) {
+        // Narrowing, so a size kept from the wider row would show.
+        for (const width of [360, 330, 324, 318]) {
           world.app.resize(width, 720);
           world.frame(1);
           assert.equal(row(world).tabs.at(-1)!.button.label, 'SLIPWAY');
