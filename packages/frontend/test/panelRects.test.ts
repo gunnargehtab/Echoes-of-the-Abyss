@@ -202,3 +202,60 @@ describe("the floating panels' feet (docs/ui-ux.md §2, #1762)", () => {
     }
   });
 });
+
+describe("the mission log's side edges (docs/ui-ux.md §2, #2182)", () => {
+  // At 900 px and under the log takes the window's width. The glass pads it by
+  // the navy's band outside that width, and its magnification grows it from its
+  // right-hand corner, so either one ran its left edge, and the first letters of
+  // every line, off the window: 14 px of it at 100% in the Directorate's glass.
+  const rules = parseCss(APP_CSS);
+  const last = (selector: string, property: string, narrow: boolean): string => {
+    const found = rules
+      .filter(
+        (rule) =>
+          rule.selector.split(',').some((one) => one.trim() === selector) &&
+          (rule.condition === null || (narrow && rule.condition.includes('max-width: 900px')))
+      )
+      .flatMap((rule) => rule.declarations)
+      .filter(([name]) => name === property);
+    assert.ok(found.length > 0, `App.css gives ${selector} a ${property}`);
+    return found.at(-1)![1];
+  };
+  const px = (value: string, window: number, scale: number, pad: number): number => {
+    const sum = value
+      .replace(/var\(--ui-scale, 1\)/g, String(scale))
+      .replace(/var\(--dress-pad, 0px\)/g, String(pad))
+      .replace(/([\d.]+)vw/g, (_, n: string) => String((Number(n) / 100) * window))
+      .replace(/(\d)px/g, '$1')
+      .replace(/calc/g, '')
+      .replace(/min\(/g, 'Math.min(');
+    assert.match(
+      sum,
+      /^(?:Math\.min|[\d\s+*/().,-])+$/,
+      `a width this reader can resolve: ${value}`
+    );
+    return Function(`return (${sum});`)() as number;
+  };
+
+  it('stay in the window at every width, scale and navy', () => {
+    const pads = ['bronze', 'seaglass', 'slate', 'cyanotype'].map((dress) =>
+      Number.parseFloat(last(`[data-dress='${dress}']`, '--dress-band', false))
+    );
+    assert.equal(last('[data-dress] .mission-log', 'padding', false), 'var(--dress-pad)');
+    assert.equal(last('[data-dress] .mission-log', '--dress-pad', false), 'var(--dress-band)');
+    for (const pad of [0, ...pads]) {
+      for (const scale of [0.75, 1, 1.3, 2]) {
+        for (const window of [480, 680, 900, 901, 1280, 1920]) {
+          const narrow = window <= 900;
+          const at = `${window} px at ${scale}, padded by ${pad}`;
+          const right = window - px(last('.mission-log', 'right', narrow), window, scale, pad);
+          // Content-box: the padding and the 1 px border stand outside the width.
+          const width = px(last('.mission-log', 'width', narrow), window, scale, pad);
+          const left = right - (width + 2 * pad + 2) * scale;
+          assert.ok(left >= 0, `${at}: its left edge at ${left}`);
+          if (narrow) assert.ok(left <= 10 * scale, `${at}: it takes the width, from ${left}`);
+        }
+      }
+    }
+  });
+});
