@@ -24,7 +24,8 @@
  * SETTINGS_JSON='{"palette":"deuteranopia"}' seeds the page's stored settings
  * before it boots (settings/store.ts reads `echoes.settings` once), which is
  * how a capture takes a colour-vision palette: the settings panel is Pixi,
- * so no selector reaches it (#1637).
+ * so no selector reaches it (#1637). A seeded `graphicsQuality` is marked as the
+ * player's pick, since the store reads an unpicked one as the default (#2175).
  * SHOW_SCROLLBARS=1 keeps the scrollbars a player sees. Headless Chromium is
  * launched with `--hide-scrollbars` by Playwright's defaults, so a scrolling
  * panel otherwise measures 15 px wider than it is (logFit.mjs, #1893).
@@ -157,7 +158,12 @@ if (process.env.SETTINGS_JSON) {
   // something wrong. The record's version is set here, since the store loads
   // defaults from any record without the version it understands (#1637's
   // palette captures were in the standard palette for want of it).
-  const seed = { version: 1, ...JSON.parse(process.env.SETTINGS_JSON) };
+  const parsed = JSON.parse(process.env.SETTINGS_JSON);
+  const seed = {
+    version: 1,
+    ...('graphicsQuality' in parsed ? { graphicsQualityChosen: true } : {}),
+    ...parsed,
+  };
   await context.addInitScript((settings) => {
     window.localStorage.setItem('echoes.settings', JSON.stringify(settings));
   }, seed);

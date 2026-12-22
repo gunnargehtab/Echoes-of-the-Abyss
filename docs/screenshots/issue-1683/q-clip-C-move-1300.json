@@ -1,0 +1,119 @@
+{
+  "tag": "clip-C-move-1300",
+  "mode": "clip",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "software": true,
+  "unpaced": false,
+  "reducedMotion": false,
+  "study": true,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "url": "http://localhost:5173/?arch-study=1",
+  "video": {
+    "codec": "vp8",
+    "fps": 25,
+    "bitrate": "1M",
+    "startedMs": 1797858269431
+  },
+  "screen": null,
+  "pose": [
+    2700,
+    2200,
+    420,
+    {
+      "pitchDeg": 15,
+      "yawDeg": 25,
+      "focusDepthM": 1300
+    }
+  ],
+  "order": {
+    "dxPx": -420,
+    "dyPx": -40,
+    "runM": 70
+  },
+  "held": {
+    "from": {
+      "tick": 1428,
+      "videoS": 29.4,
+      "screenS": null
+    },
+    "to": {
+      "tick": 1680,
+      "videoS": 33.6,
+      "screenS": null
+    }
+  },
+  "selected": {
+    "unit": {
+      "id": 3,
+      "name": "Light Scout",
+      "x": 819.5,
+      "y": 755
+    },
+    "tick": 1884,
+    "videoS": 37,
+    "screenS": null
+  },
+  "moved": {
+    "from": {
+      "tick": 1920,
+      "videoS": 38.4,
+      "screenS": null
+    },
+    "to": {
+      "tick": 2100,
+      "videoS": 42.1,
+      "screenS": null
+    }
+  },
+  "stopped": {
+    "from": {
+      "tick": 2100,
+      "videoS": 42.1,
+      "screenS": null
+    },
+    "to": {
+      "tick": 2484,
+      "videoS": 47,
+      "screenS": null
+    }
+  },
+  "escort": {
+    "before": {
+      "id": 3,
+      "xM": 2700,
+      "zM": 2280,
+      "depthM": 1450
+    },
+    "underWay": {
+      "id": 3,
+      "xM": 2671.30078125,
+      "zM": 2334.960205078125,
+      "depthM": 1442.25,
+      "tick": 2004,
+      "ms": 39167.699999999255
+    },
+    "settled": {
+      "id": 3,
+      "xM": 2657.4140625,
+      "zM": 2361.552490234375,
+      "depthM": 1331.25
+    },
+    "orderM": 109,
+    "atStop": {
+      "id": 3,
+      "xM": 2657.4140625,
+      "zM": 2361.552490234375,
+      "depthM": 1430.25,
+      "tick": 2052
+    },
+    "movedAtStopM": 92,
+    "wakePeakWhileMoving": 3,
+    "settledM": 92,
+    "driftAfterStopM": 0,
+    "depthChangeM": -118.8
+  }
+}

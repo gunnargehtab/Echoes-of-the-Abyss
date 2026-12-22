@@ -5,10 +5,12 @@
  *
  * "Industrial nodule-mining vessel (SIG 18 idle; mining follows the
  * throttle, up to 68 at Overdrive). Wide cargo body, external intake
- * dredge gear; dim at rest — running lights or marks along the hull, the
- * dredge gear dark or marked no brighter — floodlit when it mines, the
- * same lamps brighter, which reads as its loud state" (as #893 amended
- * it) — said the Directorate's way: "in plan, overlapping curved shell
+ * dredge gear, one work lamp hung under the bow on a short mount, its
+ * face down at the floor the gear works; dim at rest — running lights or
+ * marks along the hull, the dredge gear dark or marked no brighter, the
+ * work lamp as the running lights — floodlit when it mines, the same
+ * lamps brighter, which reads as its loud state" (as #893 and #2197
+ * amended it) — said the Directorate's way: "in plan, overlapping curved shell
  * segments with a waist between each, never boxes; paired claws,
  * antennae or planted limbs reaching ahead of the head with open water
  * between them, one claw the crusher and the larger; a rank of limbs down
@@ -35,7 +37,7 @@
  * y = 0, which is the cargo gut's: the crusher's point is the bow at
  * +37.5 and the after corners of the two middle paddles the stern at
  * −37.5, 39.2 m across the blades of the second oar pair and 13.3 m from
- * the gut's keel to the tip of the tallest nub as cut. 93 parts, 3,720
+ * the gut's keel to the tip of the tallest nub as cut. 95 parts, 3,760
  * triangles, four materials: `trench_chitin`, `bruise_violet`,
  * `abyssal_red` and `biolight_crimson` at 2.4, the four the model before
  * had.
@@ -140,6 +142,7 @@
  *   the keel and standing on the third tail plate, from x = −32.3 to the
  *   stern.
  * - **Thirteen lamps**: THE LIGHT, below.
+ * - **The work lamp**, under the mill: THE WORK LAMP, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs harvester-directorate`
  * read the baked map on 6 December 2026: mirror 0.96 (0.957); four
@@ -273,6 +276,13 @@
  * - **The bands and their seam strips stay under plates 1 to 3**, where
  *   the model before had them, rather than at the joins, where their
  *   ends would show in pairs.
+ * - **How the work lamp hangs** (#2197). The block says under the bow, on
+ *   a short mount, face down. Decided here: under the mill's housing and
+ *   not on a claw, since the housing is the foremost part on the keel
+ *   line with a level underside; a dome as the three light domes are; a
+ *   socket of the body's chitin on the violet housing, so the mount
+ *   reads as grown and not fitted; 0.35 m abaft the stand-in the owner
+ *   saw, which keeps the socket's head inside the housing's plan.
  *
  * THE LIGHT. SIG 18 is the second band, "dim running lights", and the
  * shared block names the set: "running lights or marks along the hull,
@@ -293,24 +303,55 @@
  * 1 carries one to port and none to starboard, and on plates 2 and 3
  * the starboard strip is a metre shorter, 1.9 m further forward and 0.9
  * to 1.0 m nearer the keel. The claws, the oars, the skirts and the
- * paddles carry no light.
+ * paddles carry no light. The work lamp is the fourteenth lit part, and
+ * the one thing lit that the model before did not light.
+ *
+ * THE WORK LAMP (#2197, the owner's pick of 20 December 2026;
+ * docs/art-direction.md "A Harvester's work light"). Measured off the
+ * model:
+ *
+ * - `work_lamp`: one photophore dome of `biolight_crimson` at the other
+ *   lamps' 2.4, an orb of 0.75 m radius cut five round by three down, so
+ *   1.24 m by 1.17 m across and 1.5 m deep, the three light domes' cut
+ *   at 0.01 m more radius. It hangs on the keel line at x = +24.65, under
+ *   the mill's housing. Its underside is at y = −2.78, 1.6 m under the
+ *   housing and 1.1 m over the gut's keel, the model's lowest point, so
+ *   the model is no deeper.
+ * - `work_lamp_socket`: a five-sided `trench_chitin` drum 0.7 m long, 1.0 m
+ *   in radius at its head and 0.9 m at its mouth. Its head is 0.2 m
+ *   inside the housing's underside and it lies wholly under the
+ *   housing's plan, its forward corner 0.08 m abaft the housing's forward
+ *   face. The dome is seated on its mouth, half its radius in (`on`). It
+ *   touches the housing and the dome and nothing else (`contacts.mjs`).
+ * - Both lie under the housing's plan, so nothing of either shows from
+ *   above: the bounds, the outline and the maps did not move.
+ * - The beam's cone, from the middle of the dome's underside, 78° under
+ *   the level toward the bow, 17° of half-angle: 1,153 rays met no unlit
+ *   part of the hull, and none out to 42°. The maw ring's foot, the
+ *   nearest part ahead, is 1.7 m over the dome's underside; no claw part
+ *   reaches under y = −0.96.
  *
  * RESIDUAL AUDIT LINES: `seam_strip_bow`, `seam_strip_mid` and
  * `seam_strip_aft` show nothing from above, under the carapace, and the
  * export warns on each, as it did on the model before. They stay lit
  * where they were (#890 review, rulings 1 and 2; #893 named the resting
  * set and counted them among the marks along the hull): the same lamps,
- * scaled, are the working band.
+ * scaled, are the working band. `work_lamp` shows nothing from above
+ * either and the export warns on it. It cannot face up: it is the lamp a
+ * Harvester's beam leaves by its underside, at the floor under the bow.
+ * No map reads it and gate 3 does not count it.
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads 21.5 m²
- * facing up, three hidden and none floating: the port strips 7.4 m², the
+ * facing up, four hidden and none floating: the port strips 7.4 m², the
  * starboard 3.6, the bar 3.9, the ring 3.75 and the domes 1.0, 0.9 and
  * 0.9. The model before read 20.8 m²: 7.6, 3.7, 3.9, 3.6 and domes of
  * 0.9, 0.4 and 0.7, its flank dome seated 0.38 m into a box. The bake
  * at E(18) = 1.63 read raw E = 12.71 at the maps' 4 px/m and dimmed it
  * ×0.127 (`tools/hull-maps/models.mjs`, sig 18), and intake read 12.53
  * at its 2 px/m. The model before read 11.83, ×0.137, and 11.67. No
- * lamp's material was touched.
+ * lamp's material was touched. The bake read 12.71 and ×0.127 again on
+ * 20 December 2026 with the work lamp built: the four maps came out byte
+ * for byte what they were.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `claw_p_*`, `skirt_p*`, `skirt_tip_p*`,
@@ -323,7 +364,8 @@
  * their lips, the dome and the first tail plate fifteen round and seven
  * down; the second tail plate thirteen and the third nine by five; the
  * mouth and the maw ring seven; the nubs, the skirt spikes, the oar
- * looms and the claw tips five; the light domes five by three. The six
+ * looms, the claw tips and the work lamp's socket five; the light domes
+ * and the work lamp five by three. The six
  * mill teeth keep their square, the section the rule names on a `tooth`.
  * `node tools/hull-models/facets.mjs directorate --parts` names no ring
  * of this hull, and the hull's unlit panels read a median edge of 2.51 m
@@ -722,6 +764,32 @@ directorate.photophoreDomes(root, photophore, {
     ],
     ['dome_tail', { at: [TAIL[1].at[0], 2.6, -0.3], on: 'tail_2' }],
   ],
+});
+
+// "One work lamp hung under the bow on a short mount, its face down at the
+// floor the gear works" (#2197): a photophore dome seated in a chitin socket
+// under the mill's housing, on the keel line. The socket is rooted `root`
+// inside the housing's underside and wholly under its plan; the dome is
+// seated on the socket's mouth, half its radius in (`on`). Nothing of either
+// shows from above (THE WORK LAMP, the header).
+const WORK = { x: 24.65, r: 0.75, socket: { radii: [1.0, 0.9], length: 0.7, root: 0.2 } };
+const HOUSING_FOOT = 1.85 - 6 / 2;
+const SOCKET_Y = HOUSING_FOOT + WORK.socket.root - WORK.socket.length / 2;
+directorate.drums(root, chitin, {
+  cut,
+  drums: [
+    {
+      name: 'work_lamp_socket',
+      radii: WORK.socket.radii,
+      length: WORK.socket.length,
+      at: [WORK.x, SOCKET_Y, 0],
+    },
+  ],
+});
+directorate.photophoreDomes(root, photophore, {
+  cut,
+  r: WORK.r,
+  domes: [['work_lamp', { at: [WORK.x, SOCKET_Y - 1.5, 0], on: 'work_lamp_socket' }]],
 });
 
 // Built in metres from the start; this guards the length and centres it.

@@ -137,6 +137,8 @@ describe('standing props in an own hull’s beam (#1926)', () => {
         r: 1,
         g: 1,
         b: 1,
+        caster: 0,
+        fittingM: 0,
       };
       layer.casters.aim(beam);
       const readers = layer.group.children.filter((m) => m instanceof InstancedMesh);

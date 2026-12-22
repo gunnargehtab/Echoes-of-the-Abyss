@@ -31,8 +31,9 @@
  * gained, so a school a kilometre off fades instead of turning into a cloud
  * of full-bright pixels.
  *
- * TUNABLE until a frame of this step is accepted: `HIGH_GRAPHICS.LIFE.GLOW`
- * in packages/shared/src/constants.ts.
+ * SPEC since the owner accepted this step on 17 December 2026 (#2175): `HIGH_GRAPHICS.LIFE.GLOW`
+ * in packages/shared/src/constants.ts, a deep fish's `SEAT` since #1857 was
+ * accepted on 21 December 2026.
  */
 
 import {

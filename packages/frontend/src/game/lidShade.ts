@@ -14,8 +14,8 @@
  * Pure data, no three.js, so it runs under node. Render-only, like every
  * heightfield here: the simulation never reads it, and it reads nothing but
  * the ground a client already draws. Deterministic from the grid alone.
- * Every number is TUNABLE in `HIGH_GRAPHICS.CRATER` until a frame of it is
- * accepted.
+ * Every number is SPEC in `HIGH_GRAPHICS.CRATER`, accepted by the owner on
+ * 17 December 2026 (#2175).
  *
  * The shade is baked at every camera and comes in with the dolly
  * (`lidShadeWeight`): the owner's call of 29 November 2026 (#1950).

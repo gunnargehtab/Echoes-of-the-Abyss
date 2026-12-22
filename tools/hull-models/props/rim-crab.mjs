@@ -140,7 +140,15 @@ function limb(joints, bearing, sides, tip = null) {
       ];
     })
   );
-  return seabed.shaft(rings, { end: tip });
+  // Wound by the rings' own order, not against a point taken for inside
+  // (seabed.mjs `shaft` `wound`, the drift jelly's since #1837). The tip's
+  // cone takes its inside from the ankle ring's middle drawn a tenth of the
+  // way back to the knee, and a leg bends hard at the ankle: on every leg
+  // one facet of that cone, below the ankle and down to the tip, passed the
+  // wrong side of that point and faced in, three edges run twice the same
+  // way (#2187). Every ring here runs the same way round, so the order is
+  // enough, and only a facet's corner order changes.
+  return seabed.shaft(rings, { end: tip, wound: true });
 }
 
 // --- the legs ---------------------------------------------------------------------

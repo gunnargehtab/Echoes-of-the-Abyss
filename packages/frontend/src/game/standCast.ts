@@ -16,7 +16,9 @@ import {
   CASTER_ATTRIBUTE,
   CASTER_FRAGMENT,
   CASTER_VERTEX,
+  CAST_FITTING,
   CAST_LAYER,
+  CAST_THROWER,
 } from './searchlightCast.ts';
 import { CASTERS, type Searchlight } from './searchlights.ts';
 
@@ -43,6 +45,8 @@ export class StandCasters {
     const ids = new InstancedBufferAttribute(new Float32Array(first.count), 1);
     const material = new ShaderMaterial({
       defines: { STAND_CAST: 1 },
+      // The shared fragment asks whose beam it is; a stand is never a thrower.
+      uniforms: { uCastThrower: CAST_THROWER, uCastFitting: CAST_FITTING },
       vertexShader: CASTER_VERTEX,
       fragmentShader: CASTER_FRAGMENT,
       side: DoubleSide,

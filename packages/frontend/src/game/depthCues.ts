@@ -10,7 +10,9 @@
  * reserved for the prop layer. All the plumbs are one `LineSegments` here and
  * all the shadows one `InstancedMesh`, each entity holding a slot in both,
  * updated in place from wherever the view puts the hull — the same instancing
- * argument the environment layer makes, applied to the fleet.
+ * argument the environment layer makes, applied to the fleet. At High an own
+ * entity's disc is held at radius 0, and groundShadows.ts draws its shadow in
+ * its own shape (#2216).
  *
  * Slots are recycled rather than compacted: a released slot is zeroed (a
  * zero-length segment and a zero-scale disc draw nothing) and handed to the

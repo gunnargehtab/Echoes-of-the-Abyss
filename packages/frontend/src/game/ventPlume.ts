@@ -283,6 +283,11 @@ diffuseColor.a *= 1.0 - plumeR * plumeR;`
     return this.sites[0] ?? null;
   }
 
+  /** Every column's mouth, in the order built: a capture picks its own (#2211). */
+  get standing(): readonly PlumeSite[] {
+    return this.sites;
+  }
+
   /** The shader's clock as last written, for the tests. */
   get clockS(): number {
     return this.uniforms.uPlumeTime.value;

@@ -37,6 +37,9 @@ export const BLOCKED_PATHS = [
   // bind every session live here too (#1725). A nested CLAUDE.md holds one
   // directory's conventions, not the loop's rules, so the entry is this path alone.
   { file: 'CLAUDE.md', kind: RULES },
+  // `loop-critic` grades every round against REVIEW.md's Important list, so a
+  // firing that edits it would be rewriting its own grader (#2198).
+  { file: 'REVIEW.md', kind: RULES },
 ];
 
 /** Body headings that hand the merge to a person: findings still open, frames to judge. */

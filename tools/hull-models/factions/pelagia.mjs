@@ -56,6 +56,7 @@ import {
   torus,
   plan,
   loft,
+  closedRidge,
   sweep,
   uvAlike,
   bothSides,
@@ -655,7 +656,11 @@ const METRE = cut();
 /** A grown orb: few facets, and squashed by the caller — never round in section. */
 const orb = (w = 12, h = 6) => new THREE.SphereGeometry(1, w, h);
 
-/** The three stations a ridge ring is lathed from: shoulder, crown, shoulder. */
+/**
+ * The three stations of a ridge's visible face: shoulder, crown, shoulder.
+ * It is what the `cut` rule is asked with (`ruledRidge`), so a count never
+ * hears of the underside `closedRidge` lathes beneath it (#2189).
+ */
 const ridgeProfile = ({ crown, shoulder, halfWidth }) => [
   [-halfWidth, shoulder],
   [0, crown],
@@ -677,12 +682,22 @@ const ridgeProfile = ({ crown, shoulder, halfWidth }) => [
  * of `NaN`: three writes that out as a part with no vertices and no bounds,
  * and every gate downstream counts it as a part that agrees (#646). So it
  * refuses rather than lathing it.
+ *
+ * The ridge is a solid (#2189, kit `closedRidge`, which says how the face
+ * stays the band's). Lathed from its three stations alone it was a band with
+ * no thickness and no underside in a single-sided material: forty-four
+ * `growth_ring_*` parts on twelve hulls were open, a ring round a skin that
+ * is not its ellipse stood up to 1.23 m off it (#1802), and `contacts.mjs`
+ * tests a clip only inside a closed part (#1373). Shoulders sunk in the skin
+ * bury no edge of an ellipse round a hull that is not one. The closing is
+ * the kit's since #2193, which found the Vent Tap's wellhead rings open the
+ * same way.
  */
 const ridgeRing = ({ crown, shoulder, halfWidth, facets, phase = 0 }) => {
   for (const [k, v] of Object.entries({ crown, shoulder, halfWidth, facets }))
     if (!Number.isFinite(v))
       throw new Error(`ridgeRing: ${k} is ${v} — a ridge is crown, shoulder, halfWidth, facets`);
-  return loft(ridgeProfile({ crown, shoulder, halfWidth }), facets, phase);
+  return closedRidge(ridgeProfile({ crown, shoulder, halfWidth }), facets, phase);
 };
 
 /**

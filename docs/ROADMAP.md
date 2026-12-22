@@ -947,6 +947,14 @@ and no row below is open.
 | The Commune module header miscounting which models anchor on membrane | [#2146](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2146) |
 | High stalling for 51–205 ms after a camera jump | [#2150](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2150) |
 | The listener’s ground lookup raycasting the whole terrain each snapshot | [#2156](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2156) |
+| Four GPU drives reading a camera jump's load drain as a stall | [#2168](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2168) |
+| Fourteen closed hull parts facing inward, with no gate on a solid's winding | [#2187](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2187) |
+| Pelagia growth rings drawn as open bands with no thickness | [#2189](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2189) |
+| Three findings left open by the closed ridge rings | [#2193](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2193) |
+| The Vent Tap clamp ring touching nothing on all four navies | [#2195](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2195) |
+| The arch study’s ember reading taken at the wrong vent chimney | [#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211) |
+| MINE and DECOY staying live on a mission’s weapons-cold hulls | [#2218](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2218) |
+| A long refusal running off the hint line at 200% UI scale | [#2219](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2219) |
 
 **How the project runs**
 
@@ -992,6 +1000,11 @@ and no row below is open.
 | The Knights’ hulls reading violet, not pale alloy, on the GPU | [#2151](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2151) |
 | Promoting the looks the owner accepted on 13 December | [#2154](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2154) |
 | Three findings left open by the pale-finish fade | [#2158](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2158) |
+| A recolour look moving both graphics qualities, in the look-work rules | [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161) |
+| Searchlight beams starting in open water, at no lamp on the hull | [#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177) |
+| A hull shadowing, and lit by, its own searchlight beams | [#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185) |
+| One searchlight a hull, thrown from the front | [#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186) |
+| Harvester searchlight beams: what they should show | [#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197) |
 
 **Store art**
 
@@ -1030,6 +1043,7 @@ is tagged from a green `main`.
 | Loading-place rings spilling past the region a load runs in | [#1923](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1923) |
 | Threat-modelling the game server before the playtest deploy | [#1920](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1920) |
 | The playtest deploy’s log caps and pinned proxy image | [#2086](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2086) |
+| The playtest deploy’s unused hosted-build argument | [#2207](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2207) |
 
 ---
 
@@ -1070,6 +1084,8 @@ recorded and left.
 | Three biomes' High water reading paler than Low's, so a plate's disc still shows | [#1823](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1823) |
 | Searchlights: the GPU frame time, a beam on rock, and the lights not yet built | [#1842](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1842) |
 | A fin's rays and a flank's midrib: the named GPU's frames and the owner's acceptance | [#1849](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1849) |
+| Accepting the eight built High steps, then the High slice whole | [#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175) |
+| Whether a navy’s HUD dress may move an instrument, not only restyle it | [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182) |
 
 A reading of the world is worth less done by the hands that wrote it, so no unattended run
 takes this one.
@@ -1108,8 +1124,16 @@ A development-only slice ([free-water-slice.md](free-water-slice.md)), not a shi
 | A standing prop's shadow in a searchlight | [#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1927) |
 | A hull's shadow on another hull | [#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928) |
 | Work lights and floodlights on the player's own structures | [#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929) |
+| A hull lit from the vent beside it, with a soft ground shadow in its own shape | [#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216) |
 
 Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) at High. Most wait on a target frame or an owner call.
+
+**The navy dress on the HUD**
+
+| Work | Issue |
+| --- | --- |
+| The match HUD dressed per navy from the four material directions | [#2178](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2178) |
+| A greyed key’s price line unreadable at 35 % alpha | [#2181](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2181) |
 
 **Hulls to rebuild**
 
@@ -1131,6 +1155,13 @@ Shape work with no test it serves. It waits for a branch that wants the hull.
 | Marking skills only a person or a Routine starts as user-invoked | [#1921](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1921) |
 | Measuring the Routine's effort setting, medium against high | [#2103](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2103) |
 | Testing whether the word budget sets the length of Routine pull request bodies | [#2104](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2104) |
+
+**Rules enforced outside prose**
+
+| Work | Issue |
+| --- | --- |
+| Merge gate and destructive-git limits set in settings and GitHub, not only in skills | [#2198](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2198) |
+| The ruleset on `main` that the docs describe, for the owner to create | [#2205](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2205) |
 
 **Built when a branch wants it**
 

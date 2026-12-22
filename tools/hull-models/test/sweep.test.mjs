@@ -66,6 +66,26 @@ test('the mirrored half keeps the winding: bow-first CHINE still faces out', () 
   assert.ok(signedVolume(geo) > 0, 'a bow-first sweep of CHINE encloses positive volume');
 });
 
+test('a sweep faces out whichever way its stations run', () => {
+  // The Verger's keel listed its stations stern first, x rising, and shipped
+  // inside out whole (#2187). sweep now takes its wind from the volume it
+  // encloses, so both orders face out. They are not one body on a twisted
+  // quad: the stations' order picks its diagonal too, which is why the fix
+  // swaps corners rather than reversing the Verger's list.
+  const keel = Array.from({ length: 8 }, (_, k) => [
+    Math.sin((2 * Math.PI * k) / 8),
+    Math.cos((2 * Math.PI * k) / 8),
+  ]);
+  const sternFirst = [[-4, 0, 0], ...TWISTED, [14, 0, 0]];
+  const bowFirst = [...sternFirst].reverse();
+  for (const section of [CHINE, keel]) {
+    const stern = sweep(sternFirst, section);
+    const bow = sweep(bowFirst, section);
+    assert.ok(signedVolume(stern) > 0, 'stern first faces out');
+    assert.ok(signedVolume(bow) > 0, 'bow first faces out');
+  }
+});
+
 test('the port side stands where the starboard does at x 6.5', () => {
   // The issue's reading: the two sides stood 0.80 m apart in height at
   // x 6.5, z ±7. Read the highest deck-side point each side at that station.

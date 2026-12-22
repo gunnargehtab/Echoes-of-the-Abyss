@@ -292,8 +292,9 @@ export function waterTransmittance(distanceM: number, reachM: number): number {
 }
 
 /**
- * The water over a floor, at the High graphics quality — TUNABLE,
- * development-only (docs/art-direction.md, "The crater from above"; #1891).
+ * The water over a floor, at the High graphics quality — SPEC since
+ * 17 December 2026 (#2175), development-only (docs/art-direction.md, "The
+ * crater from above"; #1891).
  *
  * The reach above follows the dolly, so that a chart is never a wash. At the
  * free-water study's survey dolly it stands at 32 km, and every floor keeps

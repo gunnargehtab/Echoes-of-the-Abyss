@@ -388,18 +388,19 @@ track live or ghosted (#1993): a 2D stroke reads off the model it rings at a low
 #### Two graphics qualities
 
 *Decided by the owner in session on 11 November 2026
-([art-direction.md](art-direction.md#two-layers-two-laws)). High is in development behind
-its setting, a step at a time. The owner accepted its first three steps on 19 November
-2026 ([art-direction.md](art-direction.md#what-is-built-at-high) lists them), and Low is
-still the default.*
+([art-direction.md](art-direction.md#two-layers-two-laws)). High was built behind its
+setting a step at a time, from its first three steps accepted on 19 November 2026
+([art-direction.md](art-direction.md#what-is-built-at-high) lists them). On 21 December
+2026 the owner accepted the High slice whole and made High the default
+([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)).*
 
 This gate bounded one renderer by what it draws. It now bounds two, the second by what a
 frame costs.
 
 | Quality | What it is | Budget | Status |
 | --- | --- | --- | --- |
-| **Low** | The shipped renderer, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below, unchanged: at most 150 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and the default |
-| **High** | The lit world layer | **Frame time.** At most **8 ms** of GPU time over every pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU, at the close, home, low and survey cameras, read queued and unpaced as "Abyss Render Stack increment" below reads it. The frame also holds the display's 16.7 ms interval at those cameras. Draw calls, triangles and render-target bytes are reported by the probe and not capped, save the free-water crater fixture's 950,000 triangles a frame (the carve-out under "Low: the counted budgets"; [free-water-slice.md](free-water-slice.md) §7) | In development; three steps accepted on 19 November 2026 ([art-direction.md](art-direction.md#what-is-built-at-high)). The 8 ms is SPEC since step 1's frame. Step 1 read at most 2.8 ms on the named GPU, with the plate and hold passes it has since lost ([issue-1801](screenshots/issue-1801/README.md)) |
+| **Low** | The renderer on counted budgets, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below, unchanged: at most 150 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and a player's choice. The default until 21 December 2026 |
+| **High** | The lit world layer | **Frame time.** At most **8 ms** of GPU time over every pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU, at the close, home, low and survey cameras, read queued and unpaced as "Abyss Render Stack increment" below reads it. The frame also holds the display's 16.7 ms interval at those cameras. Draw calls, triangles and render-target bytes are reported by the probe and not capped, save the free-water crater fixture's 950,000 triangles a frame (the carve-out under "Low: the counted budgets"; [free-water-slice.md](free-water-slice.md) §7) | Accepted whole on 21 December 2026, and the default since ([art-direction.md](art-direction.md#what-is-built-at-high)). The 8 ms is SPEC since step 1's frame. On 20 December 2026 the five cameras of the promotion run read 2.75 to 3.85 ms queued ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)). Step 1 read at most 2.8 ms on the named GPU, with the plate and hold passes it has since lost ([issue-1801](screenshots/issue-1801/README.md)) |
 
 A count is a proxy for what a frame costs, and the cost itself is read now. On the named
 GPU the free-water study's frame takes at most 2.07 ms of GPU time at its four stations,
@@ -411,14 +412,17 @@ browser's compositor and a weaker card.
 
 - **High is a player's choice.** A Graphics quality control joins
   [ui-ux.md](ui-ux.md)'s Settings with High's first increment, since that list holds only
-  what is wired. The default stays Low until the owner accepts the High slice whole
-  ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)) and says the
-  default moves. A step's frame accepted on the way does not move it: four were on
-  19 November 2026, one on 24 November and two on 13 December
-  ([art-direction.md](art-direction.md#what-is-built-at-high)), and the other steps are
-  not accepted. A player can therefore choose High before it is
-  accepted, and until then the control names it as in development. The hosted playtest
-  build hides the control until then.
+  what is wired. The default was Low until the owner accepted the High slice whole. Steps
+  were accepted on the way and did not move it: four on 19 November 2026, one on
+  24 November, two on 13 December, seven on 17 December and the searchlight look on
+  20 December ([art-direction.md](art-direction.md#what-is-built-at-high)). On
+  21 December 2026 the owner accepted the last two steps, the slice whole, and that the
+  default moves ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)). Since then High is the default, the
+  control no longer names it as in development, and the hosted playtest build shows the
+  control. A player who never chose takes the default. A Low stored before 21 December
+  2026 cannot be told from the old default, so it turns to High; a High stored then, and
+  a pick of either made since, is kept. Low stays the choice for a card
+  that cannot hold High, and a display that fails High's check draws Low by itself.
 - **High reaches a match drawn alone, on the standard surface.** That is every skirmish
   and solo map, and the free-water crater the slice is judged in. A mission placed in the
   continuous world and Sorrowgate's own surface draw Low, and Settings says so, until a
@@ -583,7 +587,14 @@ be its own line and its own disc: two draw calls per hull, ninety-six at the ber
 ceiling, against the one hundred and fifty the whole frame has. They are one
 `LineSegments` and one `InstancedMesh` now (`depthCues.ts`), two draw calls for the
 whole fleet, updated in place from wherever the hull is drawn; the probe's `drawCalls`
-is where the difference shows. And a ground delta no longer rebuilds the world: a
+is where the difference shows. At High every own shadow is one more call
+(`groundShadows.ts`, #2216): 128 triangles a tile of ground, in the crater one to four
+tiles a hull near true scale and 7 for each of the opening fleet at the survey, 1 MB for
+the models' plans and 4 bytes for each vertex height of the ground. With the
+sources a clad fragment reads, #2216 costs at most 0.1 ms of queued GPU time on the named
+GPU, and its worst camera reads 3.44 ms against the 8
+([issue-2216](screenshots/issue-2216/README.md#gate-6)). And a ground delta no longer
+rebuilds the world: a
 collapsed span moves the vertices within a cell of itself and re-shades those cells
 and a ring on the seabed canvas the join baked, on the seed and the depth ramp the join
 set — so the arch falls and nothing else on the map re-textures.
@@ -801,21 +812,22 @@ camera. It adds one instanced draw to the scatter pass, a quad a beam and six at
 and one texture, the ground's heights at 16 pixels a cell in half-floats: 131,072 bytes
 for the crater's 16 × 16 cells. Its cost is fragments: a lit ground fragment inside a
 cone reads those heights twelve times a beam, and a sight line through a cone sixteen
-steps of four reads. That is read against the 8 ms on the named GPU and is not yet.
+steps of four reads. On the named GPU, at the searchlight look's promotion, five High
+cameras with three beams read 2.75 to 3.85 ms queued, against the 8 ms
+([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)).
 
-A beam from each lamp ([art-direction.md](art-direction.md#a-beam-from-each-lamp)) adds
-no pass, target, texture or draw: the same quad a beam, and still six at most. It adds
-beams to a frame that drew fewer than six. The crater's fleet at rest throws four where
-it threw two, and a class with four lamps beside a class with two fills the six. Every
-added beam costs its cone's fragments and 36,000 vertices of snow.
-[issue-1845](screenshots/issue-1845/README.md) reads both frames against the 8 ms on the
-named GPU.
+A hull throws one beam ([art-direction.md](art-direction.md#a-beam-from-each-lamp)), so
+the crater's fleet at rest draws two. From #1845 to 18 December 2026 a class threw up to
+four, and that fleet four: no pass, target, texture or draw more, and still six at most.
+Every beam costs its cone's fragments and 36,000 vertices of snow.
+[issue-1845](screenshots/issue-1845/README.md) reads those fuller frames against the 8 ms
+on the named GPU, and one beam a hull draws no more than they did.
 
 A hull's shadow on a hull ([art-direction.md](art-direction.md#a-hulls-shadow-on-a-hull))
 adds a pass a beam, six at most, before the world pass, and one target: six tiles 512
 pixels square, 1,536 × 1,024 in two half-floats a pixel, with a depth buffer. A pass
 draws the cladding of each kind of own model with one in its lamp's cone, a call per
-material per kind. Skip a hull thrower; a yard's own cladding can stand in its work light.
+material per kind. A thrower stands in its own beam, hull or yard, so its kind is drawn too.
 So a frame's calls and triangles climb with the hulls
 and structures that stand in its beams. Standing props use these same passes (#1927):
 only instances touching a beam's view are submitted, not their whole forest.

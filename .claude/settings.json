@@ -2,17 +2,26 @@
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "high"
     }
   },
   "permissions": {
-    "allow": [
-      "mcp__claude-code-remote__delete_trigger",
-      "mcp__claude-code-remote__update_trigger"
-    ],
+    "allow": ["mcp__claude-code-remote__update_trigger"],
     "deny": [
       "mcp__github__enable_pr_auto_merge",
       "mcp__claude_ai_github__enable_pr_auto_merge",
-      "mcp__plugin_github_github__enable_pr_auto_merge"
+      "mcp__plugin_github_github__enable_pr_auto_merge",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)"
     ]
   },
   "hooks": {

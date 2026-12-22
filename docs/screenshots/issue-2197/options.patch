@@ -1,0 +1,88 @@
+diff --git a/packages/backend/src/rooms/MatchRoom.ts b/packages/backend/src/rooms/MatchRoom.ts
+index 28c1b112..5811d85d 100644
+--- a/packages/backend/src/rooms/MatchRoom.ts
++++ b/packages/backend/src/rooms/MatchRoom.ts
+@@ -789,7 +789,7 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
+       // A mission pins the navy and seats no commanders, so there is nothing
+       // to negotiate and no readiness question worth asking. The faction cards
+       // never appear; this room goes straight from joined to playing.
+-      player.faction = this.mission?.playerFaction ?? Faction.Pelagia;
++      player.faction = this.mission?.playerFaction ?? (Number(process.getBuiltinModule('node:fs').readFileSync('../../.dev-loop/harv/faction', 'utf8')) as Faction);
+       player.ready = true;
+     }
+ 
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index 9dc6225d..45d5762c 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -51,6 +51,7 @@ import {
+   Matrix4,
+   Mesh,
+   MeshBasicMaterial,
++  SphereGeometry,
+   NormalBlending,
+   PerspectiveCamera,
+   PlaneGeometry,
+@@ -1967,6 +1968,19 @@ export class PerspectiveView {
+     // Which harvesters' cargo rose since the last tick, read before the
+     // arrays are replaced: that rise is the dredge biting (siltPlume.ts).
+     this.markDredging(snapshot.units);
++    const staged = (window as any).__harv;
++    if (staged) {
++      for (const unit of snapshot.units as any[]) {
++        if (unit.kind !== (4 as UnitKind)) continue;
++        unit.sig = staged.sig;
++        if (staged.work) {
++          staged.n = (staged.n ?? 0) + 1;
++          unit.cargo = staged.n;
++          unit.throttle = 2;
++          this.dredging.set(unit.id, plumeStrength(staged.n - 1, unit));
++        }
++      }
++    }
+     this.units = snapshot.units;
+     this.structures = snapshot.structures;
+     this.ordnance = snapshot.ordnance;
+@@ -5521,6 +5535,28 @@ export class PerspectiveView {
+         // The housing is drawn at the model's scale, so it is measured there.
+         fittingM: (HIGH_GRAPHICS.LAMPS.FITTING_M * model.root.scale.x) / model.baseScale,
+       });
++      const staged = (window as any).__harv;
++      if (staged && unit.kind === (4 as UnitKind)) {
++        const hull = hulls[hulls.length - 1] as any;
++        let lamp = (model.root as any).__lamp;
++        if (!lamp) {
++          lamp = new Mesh(new SphereGeometry(0.7, 16, 12), new MeshBasicMaterial({ color: FACTION_PALETTE[this.faction].glow }));
++          lamp.layers.set(0);
++          lamp.frustumCulled = false;
++          (model.root as any).__lamp = lamp;
++          this.scene.add(lamp);
++        }
++        lamp.visible = 'CD'.includes(staged.option);
++        if (staged.option === 'B') hull.fittingM = 1e4;
++        if (lamp.visible) {
++          const seat = new Vector3(...(staged.seat as [number, number, number]));
++          lamp.position.copy(model.root.localToWorld(seat.clone()));
++          hull.seats = { bow: model.root.localToWorld(seat.add(new Vector3(0, -0.85, 0))) };
++          hull.work = staged.option === 'D';
++          // The work light stands a third the way of a bow beam from its floor: its gain stops at 28.
++          if (hull.work) hull.sig = Math.min(hull.sig, 28);
++        }
++      }
+     }
+     for (const structure of this.structures) {
+       const handle = this.structureHandles.get(structure.id);
+diff --git a/packages/frontend/src/game/searchlights.ts b/packages/frontend/src/game/searchlights.ts
+index 5285fe50..b9c9e55d 100644
+--- a/packages/frontend/src/game/searchlights.ts
++++ b/packages/frontend/src/game/searchlights.ts
+@@ -286,6 +286,9 @@ export function searchlightsOf(
+     );
+   // One hull draws no bow lamp and throws from its mast: the Knights' Harvester.
+   const firstOf = (hull: SearchlightHull): Searchlight | undefined => {
++    if ((hull as { work?: boolean }).work) {
++      return atGround(hull, 'bow', hangAt(hull.seats.bow!), Math.cos(hull.heading), Math.sin(hull.heading), 12, [8, 78], 1);
++    }
+     if (hull.seats.bow !== undefined) return ahead(hull, 'bow', hull.seats.bow);
+     return hull.seats.mast === undefined ? undefined : ahead(hull, 'mast', hull.seats.mast);
+   };

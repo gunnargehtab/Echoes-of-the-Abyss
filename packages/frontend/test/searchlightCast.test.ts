@@ -36,6 +36,8 @@ import {
   castCamera,
   CASTER_FRAGMENT,
   CASTER_VERTEX,
+  CAST_FITTING,
+  CAST_THROWER,
   castTile,
   SearchlightCast,
 } from '../src/game/searchlightCast.ts';
@@ -62,18 +64,26 @@ const CAST = HIGH_GRAPHICS.CAST;
 const GLOW = FACTION_PALETTE[Faction.Pelagia].glow;
 const FLOOR = (): number => -132;
 
-/** A loud four-lamp hull heading +x, 66 m over a level floor. */
+/**
+ * A loud four-lamp hull heading +x, 66 m over a level floor, with the lamps
+ * its model draws: at its stem, on its back and on each flank.
+ */
 const thrower: SearchlightHull = {
   id: 1,
   x: 1000,
-  y: -66,
   z: 1000,
   heading: 0,
-  lengthM: 80,
-  beamM: 12,
-  heightM: 10,
   sig: 55,
   lamps: 4,
+  work: false,
+  caster: 1,
+  fittingM: 3,
+  seats: {
+    bow: { x: 1040, y: -67, z: 1000 },
+    mast: { x: 1016, y: -61, z: 1000 },
+    port: { x: 1000, y: -66, z: 994 },
+    starboard: { x: 1000, y: -66, z: 1006 },
+  },
 };
 const beams = (): Searchlight[] =>
   searchlightsOf([thrower], GLOW, { x: 1000, z: 1000 }, FLOOR).lights;
@@ -216,12 +226,13 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
       fragmentShader: HULL_LIGHT_ANCHORS.fragment.join('\n'),
     };
     patchHullLight(shader);
-    assert.ok(shader.fragmentShader.includes('echoesSearchCast( i, vHullWorld, vHullSelf )'));
+    assert.ok(shader.fragmentShader.includes('echoesSearchCast( i, vHullWorld, hullAsks )'));
     assert.match(shader.vertexShader, /vHullSelf = instanceCaster;/);
     // And a caster writes that id into its lamp's tile, beside its distance.
     assert.match(CASTER_VERTEX, /vCastId = instanceCaster;/);
     assert.ok(
-      CASTER_FRAGMENT.includes(`distance( vCastAt, cameraPosition ) / ${SPEC.REACH_M.toFixed(6)}`)
+      CASTER_FRAGMENT.includes('float off = distance( vCastAt, cameraPosition );') &&
+        CASTER_FRAGMENT.includes(`vec4( off / ${SPEC.REACH_M.toFixed(6)}, id, 0.0, 1.0 )`)
     );
   });
 
@@ -256,11 +267,26 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     assert.equal(cast.bytes, 0);
 
     const asked: string[] = [];
+    // A beam starts at a lamp on its hull (#2177), so plate of that hull is
+    // in its cone and casts there (#2185). Each pass is told whose beam it is
+    // and how near the lamp that hull's plate is the housing it drops.
+    const told: number[][] = [];
     assert.equal(
-      cast.render(renderer.asRenderer(), scene, lights, (light) => asked.push(light.lamp)),
+      cast.render(renderer.asRenderer(), scene, lights, (light) => {
+        asked.push(light.lamp);
+        told.push([CAST_THROWER.value, CAST_FITTING.value]);
+      }),
       lights.length
     );
     assert.deepEqual(asked, ['bow', 'mast', 'port', 'starboard'], 'the view is asked before each');
+    assert.deepEqual(told, Array(4).fill([1, 3]), 'each pass knows its thrower');
+    assert.deepEqual([CAST_THROWER.value, CAST_FITTING.value], [NO_CASTER, 0], 'and no later one');
+    assert.ok(
+      CASTER_FRAGMENT.includes(
+        'if ( uCastThrower > 0.5 && abs( id - uCastThrower ) < 0.5 && off < uCastFitting ) discard;'
+      ),
+      'a tile holds its thrower, past the housing of the lamp'
+    );
     assert.equal(renderer.frameDraws.length, lights.length, 'a pass a beam');
     for (const drawn of renderer.frameDraws) {
       assert.deepEqual(
@@ -313,8 +339,8 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
   });
 
   it('prints every number of the shadow in the section that owns them', () => {
-    // TUNABLE and in development, so no SPEC test holds it (highSpec.test.ts);
-    // a doc table that drifts from its constant is still a false sentence.
+    // SPEC since 13 December 2026, and highSpec.test.ts holds the table to the
+    // whole block too; this reads it beside the shadow's own tests.
     const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
     const from = doc.indexOf("#### A hull's shadow on a hull");
     assert.ok(from >= 0, 'docs/art-direction.md lost "A hull\'s shadow on a hull"');

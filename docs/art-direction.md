@@ -14,12 +14,13 @@ The art direction should communicate three things instantly:
 
 *Decided by the owner in session on 11 November 2026, for
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) and
-[#1694](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1694). High is in
-development behind its setting, a step at a time, and the owner accepted its first step
+[#1694](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1694). High was built
+behind its setting a step at a time, and the owner accepted its first step
 on 19 November 2026
 ([#1801](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1801)):
 [What is built at High](#what-is-built-at-high) lists what is drawn and what is accepted.
-The shipped renderer is the Low graphics quality
+The owner accepted the High slice whole on 21 December 2026, and High is the default
+since ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)). Low stays a player's choice
 ([graphics-standards.md](graphics-standards.md) gate 6), and every rule released below
 still binds it. Limits 5 and 7 were the author's, written to carry the decision out, and
 the owner confirmed both on the same day
@@ -47,7 +48,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)) |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
 
 ### What the world layer may do at High
@@ -142,7 +143,9 @@ builds toward that frame. The slice, its renderer work and its assets are tracke
 
 ### What is built at High
 
-*In development, a step at a time. **Four steps are accepted**, each by the owner in
+*Accepted whole on 21 December 2026, and the default graphics quality since
+([graphics-standards.md](graphics-standards.md) gate 6). It was built a step at a time.
+**Four steps were accepted first**, each by the owner in
 session on 19 November 2026, on the named GPU's frames. **Step 1**
 ([#1801](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1801);
 [issue-1801](screenshots/issue-1801/README.md)) is the lit ground and stone, the water as
@@ -161,8 +164,34 @@ on 24 November 2026, on the named GPU's Close frame, and its numbers are SPEC to
 a lantern, the far bloom and the comb jelly) were accepted on 13 December 2026, on the
 named GPU's frames of [#2050](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2050), and their numbers are SPEC too. So is the
 offset that turned a rock's cast edge to grain ([#1888](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1888)), accepted on 17 December 2026,
-which adds no number. Every other step is not accepted, and its numbers stay TUNABLE in
-`HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) until a frame of it is.*
+which adds no number. **Seven more steps** were accepted on 17 December 2026, on the
+named GPU's frames of [#2176](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2176)
+([issue-2175](screenshots/issue-2175/README.md)): a searchlight on a standing prop, a
+structure's light on its approach, a lantern's light on what passes it, life in the
+world's light, the vents at work on every map, snow in a beam and the crater from above.
+Their numbers are SPEC too, each printed by the section that owns it. **The searchlight
+look** was accepted on 20 December 2026, on the named GPU's frames of
+[issue-2185](screenshots/issue-2185/README.md), which draw #2177's lamps and #2186's one
+beam a hull, and of [issue-2197](screenshots/issue-2197/README.md): a beam starts at a lamp the model draws
+([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)), a hull throws
+one ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)), a hull
+stands in its own beam ([#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185))
+and a Harvester's is a work light
+([#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197)). Its numbers
+are SPEC too, but for the lamps no hull throws. **The last two steps**, a deep fish's
+photophores as light ([#1857](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1857)) and a standing prop's
+shadow in a beam ([#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1927)), were accepted on
+21 December 2026, on the named GPU's frames of
+[#2202](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2202)
+([issue-2175](screenshots/issue-2175/README.md#the-two-steps-never-called)), and with them
+the slice whole. #1857's numbers are SPEC too; #1927 adds none. **Light and shade round a
+hull** ([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)) was accepted
+after the slice, on 22 December 2026, on the named GPU's frames of
+[issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run): the rig falls with
+depth, a source lights a hull beside it, and a hull's ground shadow has its shape. Its
+numbers are SPEC too, but for two limits no frame shows. The numbers left TUNABLE
+in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
+printed.*
 
 High draws the one scene as two layers
 (`packages/frontend/src/game/highFrame.ts`):
@@ -236,7 +265,7 @@ Built so far:
   chroma back.
 - **The props** draw in the world pass under the shared rig. Their additive clouds, the
   haze and the sift, stay in the tactical pass. A chimney's steam does not: at High it is
-  lit smoke in the world pass, in development ([The vents at work](#the-vents-at-work)).
+  lit smoke in the world pass ([The vents at work](#the-vents-at-work)).
 - **A navy's cladding wears a surface**
   ([#1811](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1811)), the
   Commune's four materials first. Below.
@@ -244,25 +273,28 @@ Built so far:
   ([#1814](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1814)). Below.
 - **An own hull throws a searchlight, and it casts a shadow**
   ([#1836](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1836)). Below.
-- **An own hull throws a beam from each lamp its class carries**
-  ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)). In
-  development and not accepted. Below.
+- **An own hull's beam starts at a lamp its model draws**
+  ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)), and it throws
+  one, from its bow ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)).
+  The owner sent back a beam from each lamp
+  ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)) on
+  17 December 2026 and decided one a hull for now on 18 December. Accepted on
+  20 December 2026, with a hull in its own beam and a Harvester's work light. Below.
 - **An own dock or yard throws one light from a working fixture**
-  ([A structure lights its approach](#a-structure-lights-its-approach)). In
-  development and not accepted.
+  ([A structure lights its approach](#a-structure-lights-its-approach)). Accepted on
+  17 December 2026.
 - **A hull or a structure in a beam casts a shadow, drawn from the lamp**
   ([#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928)). Accepted on
   13 December 2026. Below.
 - **The crater's life stands in the world's light, its fry carry their own, and its
   jellies are lanterns**
-  ([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837)). In
-  development and not accepted, but for the jellies as lanterns, accepted on 13 December
-  2026 (#1939). Below.
-- **The crater stands one vent stand, and its chimneys breathe lit smoke** (#1837). In
-  development and not accepted. Below.
+  ([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837)). Accepted on
+  17 December 2026, the jellies as lanterns on 13 December 2026 (#1939). Below.
+- **The crater stands one vent stand, and its chimneys breathe lit smoke** (#1837).
+  Accepted on 17 December 2026. Below.
 - **Every map's chimneys breathe that smoke**
-  ([#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853)). In
-  development and not accepted. Below.
+  ([#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853)). Accepted
+  on 17 December 2026. Below.
 - **A river of 120 lanterns drifts far out over the crater's bowl**
   ([#1859](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1859)). Accepted on
   13 December 2026 (#1939). Below.
@@ -271,17 +303,19 @@ Built so far:
   13 December 2026 (#1939). Below.
 - **A lantern lights what passes it: an own hull's cladding, a body of the crater's
   life, and a neighbouring lantern's skin**
-  ([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). In
-  development and not accepted. Below.
+  ([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). Accepted
+  on 17 December 2026. Below.
 - **The fine snow inside an own hull's beam is lit**
-  ([#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855)). In
-  development and not accepted. Below.
+  ([#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855)). Accepted
+  on 17 December 2026. Below.
 - **From the survey dolly the free-water crater stands under its own water and its own
   walls' shade, on ground that runs on past the map's edge** ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)).
-  In development and not accepted. Below.
+  Accepted on 17 December 2026. Below.
 
-Standing props receive and shadow an own hull's beam at High
-([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), in development.
+Standing props receive an own hull's beam at High
+([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), accepted on
+17 December 2026, and shadow it, accepted on 21 December 2026
+([#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1927)).
 
 #### Step 1's numbers — SPEC
 
@@ -363,7 +397,8 @@ the occlusion, the bloom and the grade reach it.
   the ground's, since a hull that outshone the ground under it would read as loud
   (gate 3). Both are added as indirect light, so a navy's
   surface shades them with the rest, and again as what a face mirrors, so a metalled
-  plate answers them.
+  plate answers them. The rig falls with depth, and a source lights a hull
+  beside it as well as over it (the next two sections).
 - **The ink and its register do not move.** Colour is never written: hue is the
   faction's (gate 4), and each material keeps the brightness the recolour gave it
   against its model's brightest. The light is the world's own, placed by the map and the
@@ -398,6 +433,133 @@ Read on those frames: a mark that crosses a hull's body reads over a hull a pool
 (#1814, D2). Still open, since no frame has tested either: whether a hull's glint feeding
 the bloom reads as loudness (gate 3, limit 5), and a second navy, since the crater seats
 the Commune's three hulls alone.
+
+#### The rig falls with depth
+
+*Accepted on 22 December 2026, by the owner, on the named GPU's frames
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216);
+[issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run)).
+Its numbers are SPEC: the table below and `HIGH_GRAPHICS.HULL_RIG`
+(`packages/shared/src/constants.ts`) say the same thing, and
+`packages/frontend/test/highSpec.test.ts` holds them together.*
+
+The rig stands at one strength at every depth, and the Lid's glow on the ground does not.
+So a hull that dives gained on the ground round it: by arithmetic its back takes 5 times
+the light level ground does at 300 m and 7 times at 1,650 m. At High the rig's key and rim
+now fall on an own model's cladding with the water over it, and that 7 is 6.
+
+- **The rim keeps more than the key**, so the outline holds where the body darkens.
+- **Neither goes out.** Dropping the rig was refused above, since a hull went flat.
+- **A model takes one share**, a hull at its middle and a structure at its foot. Depth is
+  drawn at 0.22, so a share taken point by point would light a Bastion's roof as if it
+  stood 580 m over its own foot, and would move as the camera pulls back.
+- **The ambient and the water's reflections stay**, and so does every light the world adds.
+- **Props, life and a contact keep the whole rig.** The floors are set so that, by
+  arithmetic on a matte face, an own hull's darkest cladding still draws over the palest
+  prop to the foot of Mid-Water.
+
+It is quiet where the fleet starts: a back loses 5% of its light at 300 m and 9% at 600 m.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| Share of itself the key never falls under | `HULL_RIG.KEY_FLOOR` | 0.55 |
+| The same for the rim | `HULL_RIG.RIM_FLOOR` | 0.85 |
+| Water over a model at which what is over the floor has fallen to 1/e, metres | `HULL_RIG.FALLOFF_M` | 1500 |
+
+#### A hull beside a source
+
+*Accepted on 22 December 2026, by the owner, on the named GPU's frames
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216);
+[issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run)).
+It answers the frame the owner sent on 21 December 2026, in which the light "seems off on
+and around the hull". Its numbers are SPEC, held to `HIGH_GRAPHICS.HULL_SOURCE` the same
+way.*
+
+A pool is the light on the ground straight under a hull. A hull off to one side of a vent
+hangs over ground the pool hardly reaches, so it stood in its own colour beside a glow that
+filled the water. So an own model's cladding also takes each of the world's own sources
+from where the source stands.
+
+- **The light is the glow's, not a point's.** What lights the hull is the lit water round
+  the source, so the light is level inside a share of the family's radius and falls by the
+  square of the distance past it. A metalled plate mirrors it as a sheen that wide, with no
+  glint for the bloom to spread.
+- **It reaches further than the pool.** A pool ends where level ground shows no more of it.
+  A flank square to the glow still does: in the owner's frame a Light Scout hangs 164 m from
+  a vent whose pool ends at 160.
+- **It lands twice**, as a lantern's does
+  ([A lantern lights what passes it](#a-lantern-lights-what-passes-it)). A navy's ink is dark,
+  and a teal plate returns almost nothing of an amber light. So a share is the water's own
+  scatter at the skin, never multiplied by the ink. It gathers where the skin is seen edge
+  on. Spread evenly, it turned a whole flank the vent's colour and took the navy's (gate 4).
+- **The pool stays**, as what the lit ground throws back up.
+- **It says nothing of loudness.** The sources are the map's and the term reads no SIG, so a
+  silent hull and a loud one take the same light (limit 5). A contact takes none, since its
+  model is not in this pass.
+- **It casts no shadow yet.** A source lights a hull through a thin wall, as its pool does.
+
+Three ways to find a hull's sources were written. **The nearest few, picked a hull a frame**,
+lost up to 95% of the light where sources crowd, and dropped one that still lit a long
+hull's bow. **All of them in every fragment** needs more uniforms than a phone has.
+**A list a plan cell**, baked once beside the pools, is taken: the sources never move, and a
+fragment reads the few that can reach it.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| Share of a source's power a face square to it takes, inside its glow | `HULL_SOURCE.SHARE` | 0.5 |
+| The glow's width, of the family's radius | `HULL_SOURCE.GLOW` | 0.375 |
+| How far the light reaches, in the family's radii | `HULL_SOURCE.REACH` | 2 |
+| How far the scatter wraps past the terminator | `HULL_SOURCE.WRAP` | 0.8 |
+| Share scattered at the skin, on a face turned to the eye | `HULL_SOURCE.THROUGH` | 0.02 |
+| The same, on a face seen edge on | `HULL_SOURCE.EDGE` | 0.2 |
+| Cells of the list along one cell of terrain | `HULL_SOURCE.CELLS` | 4 |
+
+#### A hull's shadow on the ground
+
+*Accepted on 22 December 2026, by the owner, on the named GPU's frames
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216);
+[issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run)).
+It answers the same frame. The owner took the soft edge as built on dark ground too, where
+it is harder to find than the disc was. Its numbers are SPEC, held to
+`HIGH_GRAPHICS.HULL_SHADOW` the same way. Two stay TUNABLE: with either limit taken off,
+the accepted frames look the same
+([issue-2216](screenshots/issue-2216/README.md#the-promotion-run)).*
+
+A hull's height over its own shadow is its depth ("Depth is drawn, not implied", below).
+That shadow was a flat black disc, and over High's lit water it painted a hard grey ellipse
+across a vent's glow. At High an own hull and an own structure now shade the ground in
+their own shape.
+
+- **It stands straight under the hull** and leans from no light, so the depth still reads.
+- **Its shape is the model's plan**, seen from straight above, at the size and heading the
+  hull is drawn.
+- **It softens and pales with height**, and never goes: the highest hull is the one whose
+  depth most needs reading.
+- **It multiplies what the canvas shows**, so ground, pool and glow darken in their own
+  hue. It fades with distance as every mark does.
+- **It is a mark and not a cast shadow.** The Lid's glow still has no direction. The
+  shadow dims a glow standing in the water in front of the ground, which no hull overhead
+  would, because the depth it draws has to read there too.
+- **A contact keeps its disc**, and so does a shot. A shape under a contact would say what
+  it is (limit 2). Low keeps every disc.
+
+Two ways to draw it were built. **In the world pass**, taking light from the ground alone,
+is the truer one, and needs no exception to the tactical layer's law. It was faint over a
+vent: with the ground under a scout wholly black, its shadow took 1, 7 and 16 of 255 off the
+frame's red, green and blue. **On the canvas, over the lit world**, it takes 33, 17 and 11,
+at the values below, and is the owner's call of 22 December 2026: a hull's depth has to
+read wherever it hangs.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| Share of the canvas's colour left, on the ground and high over it | `HULL_SHADOW.LEFT` | 0.45, 0.6 |
+| Height half way between the two, drawn metres | `HULL_SHADOW.HALF_M` | 120 |
+| How far the edge spreads each side of the outline, the same two ways, metres | `HULL_SHADOW.SOFT_M` | 2, 14 |
+| How much of the plan's half-width the edge may eat | `HULL_SHADOW.CORE` | 0.6 |
+| Half-width it is held to at the far dollies, pixels | `HULL_SHADOW.MIN_HALF_PX` | 3 |
+| The most a plan is widened to reach it, metres (TUNABLE, no frame shows it) | `HULL_SHADOW.GROW_M` | 5 |
+| Ground over the hull's top across which the shadow goes, drawn metres (TUNABLE, no frame shows it) | `HULL_SHADOW.OVERHEAD_M` | 4 |
+| Side of the field a plan is read into, pixels | `HULL_SHADOW.PLAN_PX` | 128 |
 
 #### A navy's surface
 
@@ -526,9 +688,12 @@ the flank's laterals meet at the leaf's margin.
 
 #### A searchlight on a standing prop
 
-*In development at High, not accepted
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of a Cruiser's
+beam across the vent stand
 ([#1926](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1926);
-[frames and GPU readings](screenshots/issue-1926/README.md)).*
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[frames and GPU readings](screenshots/issue-1926/README.md)). It adds no number of its
+own: the stand takes the beam the way the ground does.*
 
 In the [target frame](screenshots/issue-1799/README.md) a pool picks out the sides of
 things standing on the rock. An own hull sweeping its beam over kelp or a vent stack
@@ -546,7 +711,7 @@ ground. Licensed emissive parts, including the chimney mouth,
 keep their own light and receive none of this term. Surfaces outside the cone receive
 nothing from it. Contacts, the HUD and Low stay as they were.
 
-**The shadow belongs to the same stand** (#1927, in development). Its opaque parts
+**The shadow belongs to the same stand** (#1927, accepted on 21 December 2026). Its opaque parts
 enter the same [map a beam](#a-hulls-shadow-on-a-hull) as an own hull, in their drawn
 pose: the kelp bends in the current and a chimney's solid lip stands above the rock.
 Behind the stand the pool and the shaft lose the same share of the beam. The lit face
@@ -565,13 +730,17 @@ shadow, and how many beams a hull throws. **The owner kept all three** the same 
 lamp halo's gain, the read shadow, and one beam a hull. The readings not taken stay
 written under each. High at rest reads 2.05 to 2.72 ms queued on those frames, inside
 gate 6's 8 ms. **Gate 7 reads in the standard palette:** the owner read the Corvette's
-ring over its own pool on those frames the same day. The other three palettes are not
-taken yet.*
+ring over its own pool on those frames the same day. The other three palettes were drawn
+at the searchlight look's promotion on 20 and 21 December 2026, a Cruiser's ring over its
+own pool in each, and the owner read it in all three on 21 December 2026
+([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)).*
 
 Each of the player's own hulls throws one beam from its bow, along its heading, in its
 navy's glow ([style-neon-noir.md](style-neon-noir.md) "World light"). A class's other
-lamps are a step in development ([A beam from each lamp](#a-beam-from-each-lamp)), and
-this section is the bow lamp's.
+lamps are written and not thrown ([A beam from each lamp](#a-beam-from-each-lamp)), and
+this section is the bow lamp's. Where the beam starts moved on 17 December 2026, by the
+owner's call: at a lamp the model draws, and no longer at a point off the bow
+([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)).
 It is agent light, the first at High: it pools on the ground and the stone, lights the
 cladding of another own hull it crosses, and scatters in the water as a cone. It is the
 first light with a direction, so it is the first to cast a shadow.
@@ -593,10 +762,10 @@ first light with a direction, so it is the first to cast a shadow.
   beam at one angle under the level put the first one's pool under its own keel. So a
   beam looks at the ground 130 m ahead of its lamp, between 8 and 50 degrees under the
   level: a hull skimming the floor rakes it, and one over the bowl does not look
-  straight down. The lamp stands at least 4 m over the ground, since a hull is drawn
+  straight down. A beam starts at least 4 m over the ground, since a hull is drawn
   larger than life at the far dollies and its keel line with it.
 - **Own hulls only in the accepted step.** A contact throws no beam and shadows none
-  (limit 2). An own structure's work light is a later step in development
+  (limit 2). An own structure's work light is a later step, accepted on 17 December 2026
   ([A structure lights its approach](#a-structure-lights-its-approach)).
 - **The ground's shadow is read, not rendered.** The ground is a height field, so a lit
   point asks the ground's own heights whether the line to the lamp clears them. Rock is
@@ -619,7 +788,7 @@ first light with a direction, so it is the first to cast a shadow.
   shadow map a beam: a second camera and a pass a beam, which gate 8 refused a lighting
   change, for the silhouette of a hull where the read had its length and beam. On
   29 November 2026 the owner took the map for a hull's and a structure's shadow, on
-  every reader, a step in development
+  every reader, a step accepted on 13 December 2026
   ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)). It retires the accepted
   capsule and its two numbers, and rock's shadow stays the read. The map now includes
   standing props (#1927); neither draws a roof over a passage.
@@ -637,8 +806,8 @@ first light with a direction, so it is the first to cast a shadow.
   step of its own ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845)).
   **A count a hull class**, written in
   [asset-prompts-3d.md](asset-prompts-3d.md), needs that doc's blocks first. That step
-  is in development, on a count a class
-  ([A beam from each lamp](#a-beam-from-each-lamp)), and this beam is its bow lamp. Past six,
+  was built on a count a class, sent back, and stands at one beam a hull again
+  ([A beam from each lamp](#a-beam-from-each-lamp)). Past six,
   the hulls nearest the camera's focus throw theirs and the rest throw none: a beam off
   the frame lights nothing a player sees. The work lights keep the loudest instead
   (`workLight.ts`), which here would spend a beam on a loud hull across the map. As
@@ -651,8 +820,7 @@ first light with a direction, so it is the first to cast a shadow.
   prop in [A searchlight on a standing prop](#a-searchlight-on-a-standing-prop).
 - **No mark, lamp or halo is touched.** The lamp a beam leaves is the tactical pass's,
   at the strength its SIG set (gate 3). A mark over a pool stands bare (limit 6), and
-  gate 7's glance at one reads in the standard palette and is owed in the other three
-  (above).
+  gate 7's glance at one reads in all four palettes (above).
 
 `packages/frontend/test/searchlights.test.ts` holds the gain to the halo's, the silent
 hull dark, the aim and the ground's shadow, and
@@ -679,10 +847,8 @@ gives 1.8 face on.
 | Half-angle the cone is gone outside, degrees | `SEARCHLIGHT.OUTER_DEG` | 17 |
 | How far ahead of its lamp a beam looks at the ground, metres | `SEARCHLIGHT.THROW_M` | 130 |
 | The least and the most a beam looks under the level, degrees | `SEARCHLIGHT.DEPRESSION_DEG` | 8, 50 |
-| How far off the bow the lamp hangs, metres | `SEARCHLIGHT.CLEAR_M` | 3 |
-| How far under the keel line the lamp hangs, in beams | `SEARCHLIGHT.KEEL` | 0.25 |
-| The least the lamp stands over the ground, metres | `SEARCHLIGHT.LAMP_CLEAR_M` | 4 |
-| Share of a beam another own hull's cladding takes, of what ground would | `SEARCHLIGHT.HULL` | 0.5 |
+| The least a beam starts over the ground, metres | `SEARCHLIGHT.LAMP_CLEAR_M` | 4 |
+| Share of a beam an own hull's cladding takes, the thrower's included, of what ground would | `SEARCHLIGHT.HULL` | 0.5 |
 | Share of a beam's light a metre of water scatters to the eye | `SEARCHLIGHT.VOLUME` | 0.0001 |
 | Steps a sight line takes through the cone | `SEARCHLIGHT.VOLUME_STEPS` | 16 |
 | Reads of the ground's heights between a lit surface and the lamp | `SEARCHLIGHT.SHADOW.STEPS` | 12 |
@@ -690,34 +856,70 @@ gives 1.8 face on.
 | Height the shadow's line is carried over the ground, so level ground never shadows itself, metres | `SEARCHLIGHT.SHADOW.LIFT_M` | 1.5 |
 | Half-width of a shadow's soft edge, in metres of clearance | `SEARCHLIGHT.SHADOW.SOFT_M` | 2 |
 
+Two accepted numbers left this table on 17 December 2026: `SEARCHLIGHT.CLEAR_M`, 3 m off
+the bow, and `SEARCHLIGHT.KEEL`, 0.25 of a beam under the keel line. They said where the
+lamp hung. The owner retired both with the call that a beam starts at a drawn lamp
+([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)), and no
+constant holds either now.
+
 #### A beam from each lamp
 
-*In development with the rest of High, and not accepted
+*Accepted at one beam a hull on 20 December 2026, by the owner, on the named GPU's frames
+of [issue-2185](screenshots/issue-2185/README.md), with the rest of the searchlight look
+([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186);
+[issue-2186](screenshots/issue-2186/README.md) has the count's own frames).
+Its numbers are SPEC: the table at this section's foot and `HIGH_GRAPHICS.LAMPS`
+(`packages/shared/src/constants.ts`) say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. Three rows stay TUNABLE:
+the mast lamp's two and a flood's share, lamps no hull throws, so no frame has shown them.
+A flood's throw and pitch are a yard's, accepted with it on 17 December 2026
+([A structure lights its approach](#a-structure-lights-its-approach)). As first built
 ([#1845](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1845);
-[issue-1845](screenshots/issue-1845/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.LAMPS` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. The owner took four calls before any frame. On 24 November 2026: a count a hull
+[issue-1845](screenshots/issue-1845/README.md)) the owner took four calls before any frame. On 24 November 2026: a count a hull
 class, written in [asset-prompts-3d.md](asset-prompts-3d.md) first, under the frame's
 cap. In session on 28 November 2026: where the lamps look, how a class's count is set,
 and how the frame's six are shared. Three more came with frames the same day: a mast
 beam on the manta stays as built, the mast lamp stands on the hull's back, and a hull lit
 by another's mast beam stays as the accepted step lights one. The readings not taken stay
-written under each.*
+written under each. **The owner sent the step back on 17 December 2026**, on where its
+beams start: each began in open water beside its hull. Where a beam starts is now
+[A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp), and this section keeps
+the count, where each lamp looks and how the frame's six are shared.*
+
+**One beam a hull for now, thrown from the front of the hull.** The owner decided this in
+session on 18 December 2026, on the frames of a Cruiser throwing four
+([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186);
+[issue-2186](screenshots/issue-2186/README.md)), and for some hulls a mast beam instead.
+Every class's count is one, and the beam is its bow lamp's: the accepted beam, in its
+strength and its aim. The **mast** and **flood** lamps below are
+written and not thrown, since the call is for now: their numbers, their list and the
+rounds that share them stay, and a count past one throws them again.
+
+- **A Harvester throws a work light.** Its one beam leaves a lamp hung at its bow and looks
+  at the floor below it, not ahead ([A Harvester's work light](#a-harvesters-work-light)).
+  It is the hull's first beam, so it takes a bow beam's place in the frame's six, ahead of
+  a yard. The Knights' threw its mast lamp's beam ahead before, the one hull that did,
+  and no hull throws a mast beam now.
+- **A hull listed with no bow lamp throws none.** One is: the Knights' Light Scout. The
+  owner kept it dark on 20 December 2026, and its model gains no lamp.
+
+What follows is the step as it was built, with a beam from each lamp.
 
 The target frame shows several lamps a hull, each with a beam
 ([issue-1799](screenshots/issue-1799/README.md)). The accepted step throws one, off the
-bow. An own hull now throws a beam from each lamp its class carries. The first is the bow
-lamp's, the accepted beam, and no number of it moves.
+bow. #1845 threw a beam from each lamp a class was given. The first is the bow
+lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
 
 - **Three kinds of lamp, and each looks at a depth.** The **bow lamp** looks at the floor
-  a throw ahead, as accepted. The **mast lamp** stands on the hull's back, 0.3 of its
-  length ahead of amidships, and looks along the heading 10 degrees over the level. Over
+  a throw ahead, as accepted. The **mast lamp** is the highest lamp the model draws and
+  looks along the heading 10 degrees over the level. Over
   level ground it meets none and throws no pool:
   its cone runs its whole reach in open water, and it lights what swims over the hull's
   own depth when the hull heads that way. Under a wall or a rim it lights the rock that
-  stands over the hull. A **flood** hangs under the keel line 3 m off each beam
-  end and looks abeam at the ground 80 m out, between 15 and 60 degrees under the level:
-  a pool to port and one to starboard. So a hull's lamps read the floor ahead, the water
+  stands over the hull. A **flood** stands on each flank and looks abeam at the ground
+  80 m out, between 15 and 60 degrees under the level:
+  a pool to port and one to starboard. Each starts at a lamp the model draws
+  ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)). So a hull's lamps read the floor ahead, the water
   above and the ground beside. The angles are in the world's drawn metres, where depth is
   drawn at 0.22 of plan: 10 degrees climbs from a hull at 300 m to the manta's 165 m in
   170 m of plan. Three readings were written. **Bow, mast and a flood pair** is taken.
@@ -727,29 +929,33 @@ lamp's, the accepted beam, and no number of it moves.
   headlight and not as a lit vessel.
 - **A class's count is its glow band's.**
   [asset-prompts-3d.md](asset-prompts-3d.md#searchlights-a-hull-class-throws) writes it
-  for every class: one lamp through an idle SIG of 15, two through 35 and four past it,
+  for every class, and it is one in every band since 18 December 2026. #1845 gave one lamp
+  through an idle SIG of 15, two through 35 and four past it,
   and one for a carrier's craft. The second lamp is the mast's, and the third and fourth
-  are the flood pair. A class built loud carries more lamps, and a refit that moves a
-  hull's SIG moves no count. Two other readings were written. **The band, held to
+  are the flood pair. So under #1845 a class built loud threw more beams. A refit that
+  moves a hull's SIG moves no count. Two other readings were written. **The band, held to
   three**, gives a loud class the bow and the floods and no mast: one loud hull then
   takes half the frame's six, not two thirds. **A count authored a class**, from the
   lamps each UNIT block names, is the most specific, and nothing would derive a new
   hull's.
 - **Each lamp burns at the lamp halo's gain** (limit 5), as the bow's does: nothing
-  through SIG 15. The count says how a class was built, and the live SIG alone says how
-  bright. A Cruiser on Silent Running carries four lamps and throws no beam. `SHARE` is
+  through SIG 15. The count is the class's, and the live SIG alone says how
+  bright. A Cruiser on Silent Running throws no beam, whatever its count. `SHARE` is
   a lamp's light of what the bow's is, 1 for both kinds: the issue's own words, read a
   lamp. The reading not taken holds a hull's whole light to one beam's, a share of one
   over its count, and a class built loud would then throw four dim beams.
-- **No hull is lit by a lamp of its own.** A hull's cladding takes half of a beam that
+- **No hull was lit by a lamp of its own.** A hull's cladding takes half of a beam that
   crosses it, and #1861's lanterns already light a hull, so gate 3 has little room near
-  the fleet. The bow lamp hangs off the bow and a flood off the beam end, and each looks
-  away from the hull. The mast lamp stands over the hull's top by what its cone needs:
-  the cone's lower edge falls 7 degrees under the level, so the lamp stands that fall
-  over the hull ahead of it, 2 m on a hull 80 m long, and 0.5 m more. So every point of
-  the hull is outside every cone of its own, by where a lamp hangs and by no test in a
-  shader.
-- **Where the mast lamp stands was taken twice.** The first frames measured its height
+  the fleet. Through 17 December 2026 this held by where a lamp hung: off the bow, off a
+  beam end, and over the hull's top by what the mast cone's lower edge needed, so every
+  point of a hull stood outside every cone of its own. A lamp now stands on its hull, and
+  the owner turned the rule round
+  ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
+- **Where the mast lamp stands was taken twice, and then retired.** The highest lamp the
+  model draws is where the beam starts now, and on 15 models of the 38 that is under
+  half way up from the model's middle
+  ([A beam starts at a drawn lamp](#a-beam-starts-at-a-drawn-lamp)). What follows
+  is the record of the two takes. The first frames measured its height
   as 0.9 of the hull's beam. A Commune Cruiser's beam is its fins' span, then 72 drawn metres
   at the Close camera, and its lamp hung 65 m over its keel line, in open water. The
   second frames stood it over the bow, off it as the bow lamp hangs, which the owner had
@@ -762,9 +968,9 @@ lamp's, the accepted beam, and no number of it moves.
   another own hull it crosses, as the accepted step has it, and a mast beam runs near the
   level where a bow beam passed under. With the lamp over the bow, a staged Cruiser's lit
   the Light Scout 250 m ahead of it at its own depth. The owner was shown that pair in
-  session on 28 November 2026 and kept the rule, on the record, and the reading under
-  gate 3 waits for #1637's run. On the hull's back the lamp stands higher and that beam
-  passes over the Scout. A hull ahead and over the lamp's level still stands in it. Two
+  session on 28 November 2026 and kept the rule, on the record. The reading under
+  gate 3, owed to #1637's run, falls away until a second beam is thrown. On the hull's back the lamp stood higher and that beam
+  passed over the Scout. A hull ahead and over the lamp's level still stands in it. Two
   other readings were written: **cladding takes no mast beam**, and **a mast beam at half
   on cladding**, each a flag a beam in the cladding's program.
 - **A mast beam reaches the manta.** A hull at rest that heads toward the manta's loop
@@ -772,54 +978,241 @@ lamp's, the accepted beam, and no number of it moves.
   ([A manta shows its belly](#a-manta-shows-its-belly)). The owner named this on the
   issue. [issue-1845](screenshots/issue-1845/README.md#the-manta-in-a-mast-beam) has the
   frames: a loud Cruiser's mast beam whitens the belly from 234 m. The owner was shown
-  them in session on 28 November 2026 and kept the lamp as built, and the reading of a
-  belly at 0.7 in a beam waits for #1637's run. Two other readings were written. **Half
+  them in session on 28 November 2026 and kept the lamp as built. The reading of a
+  belly at 0.7 in a beam, owed to #1637's run, falls away until a second beam is thrown. Two other readings were written. **Half
   the mast lamp's light** halves the belly's gain and dims the Corvette's cone at rest.
   **A rise of 25 degrees** climbs past the manta's depth within 65 m of the lamp, and
   the cone reads as a column over the bow.
-- **Six a frame, the bow beams first.** `SEARCHLIGHT.MAX` stays 6, and the six nearest
+- **Six a frame, the bow beams first.** At one beam a hull this is six hulls a frame and
+  then the yards, and the rounds after them stand empty. `SEARCHLIGHT.MAX` stays 6, and the six nearest
   loud hulls to the camera's focus still throw. Each takes its bow beam before any takes
   a second lamp. Among hulls, next come the mast lamps, nearest first. A working
   structure takes its one after the bows and before the masts
   ([A structure lights its approach](#a-structure-lights-its-approach)). Then the flood pairs, a pair whole
   or not at all, since a hull lit to one side alone would read as a turn. So six loud
-  hulls draw exactly what the accepted step drew, and a small fleet shows the target's
-  count. Two other readings were written. **Whole hulls first** is the issue's own
+  hulls draw exactly what the accepted step drew. Under #1845 a small fleet showed the
+  target's count; at one beam a hull none does. Two other readings were written. **Whole hulls first** is the issue's own
   words: six beams light as few as two hulls, and a loud hull third from the focus
   throws none. **A cap of 12** makes every lit fragment in a cone, and 36,000 motes a
   beam, pay for it. What the rounds cost: at the cap's edge two equal hulls differ by a
   mast or a flood pair, the nearer taking it.
 - **Every reader of a beam reads them all.** The ground, a hull's cladding, the cone, the
   snow, the crater's bodies and a chimney's smoke read the one set of uniforms, so a new
-  lamp lights and is shadowed as the bow's is. A hull never shadows its own lamps.
-- **No lamp is drawn, and no model changes.** A searchlight is a beam the world pass
-  throws. The lamps a model carries stay the tactical pass's at the strength gate 3
-  sets, and no mark is touched (limit 6). A loud class now stands its ring over four
-  pools and cones, so gate 7's glance is asked again on the named GPU's frames.
+  lamp lights and is shadowed as the bow's is.
+- **No lamp is drawn for a beam, and no model changes**, but for the Harvesters' work
+  light ([A Harvester's work light](#a-harvesters-work-light)). A searchlight is a beam the
+  world pass throws, from a lamp the model already draws. The lamps a model carries stay
+  the tactical pass's at the strength gate 3 sets, and no mark is touched (limit 6). Under #1845 a loud
+  class stood its ring over four pools and cones, and gate 7's glance was to be asked again.
+  At one beam a hull the ring stands over one, as it did when the accepted step was read.
 
 `packages/frontend/test/searchlights.test.ts` holds the count a class to
-[asset-prompts-3d.md](asset-prompts-3d.md)'s table, the bow beam unmoved, where the mast
-and the floods hang and look, no hull's box in a cone of its own, every lamp dark on
-Silent Running, the rounds and this table. `packages/frontend/test/rendererSmoke.test.ts` counts a loud Corvette's two beams
-at High.
+[asset-prompts-3d.md](asset-prompts-3d.md)'s table, the bow beam's aim unmoved, where
+the mast and the floods look, every lamp dark on Silent Running, the rounds and this
+table. `packages/frontend/test/hullLampSeats.test.mjs` holds all 62 models to the one beam
+each throws, and `packages/frontend/test/rendererSmoke.test.ts` counts a loud Corvette's
+one at High.
 
 | What | Constant | Value |
 | --- | --- | --- |
-| A glow band's top idle SIG and the lamps a class in it carries, a pair a band | `LAMPS.BANDS` | 15, 1, 35, 2, 100, 4 |
-| Lamps a carrier's craft carries | `LAMPS.CRAFT` | 1 |
-| How far ahead of amidships the mast lamp stands, in lengths | `LAMPS.MAST.AHEAD` | 0.3 |
-| How far it stands over the height its cone needs to pass over the bow, metres | `LAMPS.MAST.CLEAR_M` | 0.5 |
-| How far over the level it looks, degrees | `LAMPS.MAST.RISE_DEG` | 10 |
-| Its light, of the bow lamp's at the same live SIG | `LAMPS.MAST.SHARE` | 1 |
-| How far off the beam end a flood hangs, metres | `LAMPS.FLOOD.OUT_M` | 3 |
-| How far abeam a flood looks at the ground, metres | `LAMPS.FLOOD.THROW_M` | 80 |
-| The least and the most a flood looks under the level, degrees | `LAMPS.FLOOD.DEPRESSION_DEG` | 15, 60 |
-| A flood's light, of the bow lamp's at the same live SIG | `LAMPS.FLOOD.SHARE` | 1 |
+| A glow band's top idle SIG and the beams a class in it throws, a pair a band | `LAMPS.BANDS` | 15, 1, 35, 1, 100, 1 |
+| Beams a carrier's craft throws | `LAMPS.CRAFT` | 1 |
+| How near its lamp a hull's plate is the lamp's housing and shadows nothing, metres at the class's design length | `LAMPS.FITTING_M` | 2 |
+| How far over the level the mast lamp looks, degrees (TUNABLE, not thrown) | `LAMPS.MAST.RISE_DEG` | 10 |
+| Its light, of the bow lamp's at the same live SIG (TUNABLE, not thrown) | `LAMPS.MAST.SHARE` | 1 |
+| How far abeam a flood, and a yard's light, looks at the ground, metres | `LAMPS.FLOOD.THROW_M` | 80 |
+| The least and the most a flood, and a yard's light, looks under the level, degrees | `LAMPS.FLOOD.DEPRESSION_DEG` | 15, 60 |
+| A flood's light, of the bow lamp's at the same live SIG (TUNABLE, not thrown) | `LAMPS.FLOOD.SHARE` | 1 |
+| How far ahead of its lamp a Harvester's work light looks at the ground, metres | `LAMPS.WORK.THROW_M` | 12 |
+| The least and the most it looks under the level, degrees | `LAMPS.WORK.DEPRESSION_DEG` | 8, 78 |
+| Live SIG past which it no longer brightens | `LAMPS.WORK.GAIN_SIG_CAP` | 28 |
+
+#### A beam starts at a drawn lamp
+
+*High only. Accepted on 20 December 2026, by the owner, on the named GPU's frames of
+[issue-2185](screenshots/issue-2185/README.md), with the rest of the searchlight look
+([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). It adds no
+number. The owner sent [A beam from each lamp](#a-beam-from-each-lamp) back on 17 December 2026, on the
+staged Commune Cruiser's frame ([issue-2175](screenshots/issue-2175/README.md)): each
+cone began in open water beside the hull, at no lamp. Three answers were written on the
+issue, and the owner took the first the same day. **Each searchlight starts at a lamp
+the model already draws**, as a yard's work light starts at its fixture
+([A structure lights its approach](#a-structure-lights-its-approach)). **A new fitting
+on each class** is shape-work over every hull script, and **a lamp head drawn at the old
+points** keeps a light in open water with a prop under it. Both were declined. A
+software rasteriser's frames and the named GPU's of 20 December 2026 are in
+[issue-2177](screenshots/issue-2177/README.md).*
+
+On the 62 hull models the nearest lit part to a point a beam started at stood 3.6 m off,
+on the Knights' Versicle, and most stood 10 to 30 m off. So this step moves every beam's start, the accepted bow
+beam's with them, and moves nothing else of a beam: its strength, where it looks, its
+cone, its shadow and its share of the frame's six are as they were.
+
+- **Which lamp is written, a model at a time.**
+  [asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at) names the lit
+  part each beam of each model starts at, and the owner asked for that list first. The
+  bow beam takes the foremost lamp the model draws, save four rows the list names, the
+  mast beam the highest of the rest, and each flood one on its flank, where a hull throws
+  them ([A beam from each lamp](#a-beam-from-each-lamp)); an engine's vent, a stack's throat and an
+  antenna's tip are no lamp. The other reading was **the lit part nearest each old point**,
+  which needs no list. Nothing lit stood near those points, so nearest cannot tell a
+  lamp from an engine vent or a drive's glow, and a rebuilt model would move a beam with
+  nothing on a page saying so.
+- **A beam leaves the face of its lamp.** The view measures each named part once, on the
+  template High draws from: the point where a line from outside the part, back through
+  its middle, first meets it. That line runs from ahead for the bow lamp, from above for
+  the mast lamp and from abeam for a flood. So a cone starts on the lamp's own glass and
+  moves with the *drawn* model at every dolly, as a yard's does.
+- **A lamp stands where its model draws it.** Foremost is not the stem, and highest is
+  not the hull's back. On 27 of the 61 models with a bow lamp the beam leaves 10 m or
+  more abaft the stem, and on 15 of the 38 with a mast lamp it leaves under half way
+  from the model's middle to its top: the Directorate's and the Knights' hulls draw
+  their light low. [lit-parts.md](screenshots/issue-2177/lit-parts.md) lists every lit
+  part of every model beside its row, and counts both. The other reading holds the mast
+  lamp to **at least half way from the model's middle to its top, or none**, and takes
+  the mast beam from those 15. The call fell away on 18 December 2026 with the second
+  beam, and no hull throws from any of the 15 now.
+- **A beam with no lamp is not thrown.** A class's count is the most its hulls throw. At
+  one beam a hull, one class is dark for it, the Knights' Light Scout.
+  Of the lamps #1845 gave, four are not drawn, on three classes, all the Knights': the
+  Light Scout's bow beam, the Abyssal Submersible's mast beam and the Clarion's two
+  floods. The Harvester's bow beam was a fifth until its work light was drawn. Two other
+  readings were written. **The nearest lit part** starts the Light
+  Scout's bow beam at a navigation mark aft of amidships, and two beams of the Abyssal
+  Submersible at its one seam. **A lamp added to those four models** is shape-work, and
+  the owner declined a new fitting as the general answer. The owner took the rule as
+  built on 20 December 2026: the Light Scout stays dark.
+- **A flood pair is whole.** A model with a lamp on one flank alone throws neither
+  flood, since a hull lit to one side would read as a turn. No row of the list is so.
+- **A hull takes and shadows its own beams.** As first built it did neither, and a
+  set-back bow lamp shone through its own bow
+  ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
+- **A beam still starts over the ground.** A start nearer the ground than
+  `SEARCHLIGHT.LAMP_CLEAR_M` is lifted to it, as before.
+- **Five numbers are retired, and none is added.** The accepted beam's
+  `SEARCHLIGHT.CLEAR_M` and `SEARCHLIGHT.KEEL`, and `LAMPS.MAST.AHEAD`,
+  `LAMPS.MAST.CLEAR_M` and `LAMPS.FLOOD.OUT_M`, each said where a lamp hung beside the
+  model. The model says it now.
+- **No model changes, and Low does not move.** Only the template High draws from is
+  measured, and Low throws no beam. The Harvesters' models gained one lamp three days
+  later ([A Harvester's work light](#a-harvesters-work-light)).
+
+`HULL_LAMP_PARTS` and the measure are `packages/frontend/src/game/hullLampSeats.ts`.
+`packages/frontend/test/hullLampSeats.test.mjs` holds the list to the prompt kit's table
+and every name to a lit part of its committed model that is no exhaust. It holds each
+bow lamp ahead of amidships, each flood on its own flank, and each mast lamp within a
+metre of the highest its model draws. `packages/frontend/test/searchlights.test.ts` holds a beam to
+its lamp, no beam without one and a flood pair whole.
+
+#### A hull stands in its own beam
+
+*High only. Accepted on 20 December 2026, by the owner, on the named GPU's frames, with
+the rest of the searchlight look
+([#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185);
+[issue-2185](screenshots/issue-2185/README.md)). The owner picked this on Look Calls on
+18 December 2026: a hull shadows its own beams, so a set-back bow lamp lights its own bow,
+and less ground. Its one number, `LAMPS.FITTING_M`, is SPEC, and
+[A beam from each lamp](#a-beam-from-each-lamp) prints it.*
+
+- **A hull's plate takes its own beam.** It takes `SEARCHLIGHT.HULL` of it, half, as
+  another hull's does. A lamp is softened inside 45 m and no nearer, so plate a metre
+  from its lamp takes about 99 units to a pool's 17 to 21, where it faces the lamp. Gate 3
+  reads a brighter hull as a louder one, and the light burns by the same live SIG as the
+  lamp: nothing through SIG 15. The reading not taken, **a share of its own**, needs a
+  number, and waits for a frame that asks for it.
+- **A hull's plate shadows its own beam.** The casters' pass draws the thrower as it
+  draws any model in the cone, so the ground, the water and the snow behind a bow keep a
+  quarter of the beam (`CAST.SHARE`).
+- **In its own beam a hull is told by distance.** A model knows itself by an id and
+  shadows no plate of its own ([A hull's shadow on a hull](#a-hulls-shadow-on-a-hull)).
+  In the beam it throws, that would light plate behind plate. There its cladding asks the
+  map as the ground does, and `CAST.BIAS_M` keeps a lit face from its own shadow. In any
+  other hull's beam the id still holds.
+- **The lamp's housing casts nothing.** A seat is on the glass of its lamp, with the plate
+  that carries it a hand away. Plate within `LAMPS.FITTING_M` of the lamp, at the scale
+  the hull is drawn, is left out of the map. The lamp itself is no caster, since the map
+  holds cladding alone. **It is 2 m, by the owner's call** of 20 December 2026, on the
+  named GPU's frames of 2 m and 8 m: the deck cuts the beam wherever it stands in it. The
+  two not taken: **8 m**, where only a long deck cuts a beam and most pools stay whole, and
+  **no cut**, where a hull takes its beam and never shadows it.
+- **What a beam loses is its model's.** [own-plate.md](screenshots/issue-2185/own-plate.md)
+  measures all 61 models that throw a beam, at 28 degrees under the level, about where a
+  hull on station looks, and the Harvesters' work lights at their 78. A lamp on the stem loses nothing. A lamp on a long foredeck is
+  shut by that deck, and its pool on the floor falls to the quarter a shadow leaves.
+
+`packages/frontend/test/searchlights.test.ts` holds the thrower's id and its housing to
+each beam, and the cladding's program to this rule.
+`packages/frontend/test/searchlightCast.test.ts` holds the casters' pass to it, and
+`packages/frontend/test/rendererSmoke.test.ts` holds the view to drawing the thrower there.
+
+#### A Harvester's work light
+
+*Accepted on 20 December 2026, by the owner, on the named GPU's frames
+([#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197);
+[issue-2197](screenshots/issue-2197/README.md)), with the Consortium's lamp moved where it
+shows from above. Its numbers are SPEC in `HIGH_GRAPHICS.LAMPS.WORK`, and
+[A beam from each lamp](#a-beam-from-each-lamp) prints them. The owner accepted every
+hull's beam but the Harvesters' that day, and picked this from four options drawn on the
+named GPU.*
+
+A Harvester works the floor under its bow, and its beam looked past that floor. At rest
+the pool was dim and 130 m ahead; on three of the four models the hull's own plate cut it.
+So its one beam is now a **work light**: a lamp hung at the bow, looking at the ground
+the cutters work.
+
+- **Each navy's Harvester draws the lamp.** It is one lit part, `work_lamp`, on a short
+  mount at the bow, in its navy's own fittings
+  ([asset-prompts-3d.md](asset-prompts-3d.md#the-lamp-each-beam-starts-at)). It is a small
+  fitting and no new outline. On three navies it hangs under the bow and nothing of it
+  shows from above, so the chart's maps and the gate-3 measure do not move.
+- **The Consortium's shows from above.** The owner's call of 20 December 2026, with the
+  look: "hang the Consortium's lamp where it shows from above". Under that hull's bow
+  plate nothing of the lamp showed from straight above, and at the Home camera's pitch
+  0.4 m² at most, from four bearings ahead. It hangs
+  on a boom out of the bow plate's starboard flank, and an eye at the Home camera's pitch
+  sees its lit face from each of 24 bearings round the hull. An eye 15 degrees lower loses
+  it behind the hull from five bearings to port
+  ([lamp-seen.mjs](screenshots/issue-2197/lamp-seen.mjs)). Its maps carry the boom and
+  the lamp, and gate 3 counts the lamp with its running lights.
+- **At Low the lamp is there** and throws nothing, as every
+  other is, so this step moves Low by one lamp, and on the Consortium's by its boom too.
+  **The owner kept it so** on 20 December 2026, with the look: "Low shows the lamp, as
+  built". The other reading left it off the template Low draws: Low would stand still,
+  and the two qualities would draw two hulls.
+  A hull's halo is one amount for its SIG, so its other lamps give the new one
+  its share and glow a little less.
+- **It looks nearly straight down.** It looks at the ground 12 m ahead of itself, and is
+  held to 78 degrees under the level, so a hull on station lights the floor below its bow.
+  The bow beam's throw and its limits stay every other hull's.
+- **The beam leaves the underside of the lamp**, and the hull takes and shadows it by the
+  rule every beam has ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
+  The hull and its dredge gear stand clear of its cone, so they cut none of it.
+- **It stops brightening at SIG 28.** The floor it lights is a third as far as a bow
+  beam's, so the same lamp lights it several times as hard. At full strength the pool
+  burned white and hid the ore. Below 28 it burns by the live SIG as every beam does, and
+  nothing through 15. Past 28 a louder dredge is read on the hull's halo, its plume and
+  its sparks, and not on this pool.
+- **The dredge's own light stays.** A harvester that cuts also lights the ore beds round
+  it, at both qualities (`workLight.ts`, #1555). That light is the work's: it is out when
+  the hull only carries. This beam is the lamp's, and High's alone.
+
+Three options were not picked. **A**, the beam as it was, shorter: its pool still stood
+ahead of the work. **B**, the same beam with no shadow of the hull's own: it lit through
+the plate. **C**, the new lamp looking ahead: the floor under the cutters stayed dark.
+
+`packages/frontend/test/hullLampSeats.test.mjs` holds the lamp to the four Harvesters and
+no other model, and its cone clear of its hull.
+`packages/frontend/test/searchlights.test.ts` holds where the beam looks and where it
+stops brightening.
 
 #### A structure lights its approach
 
-*High only, in development and not accepted
-([#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929)). The
+*High only. Accepted on 17 December 2026, by the owner, on the named GPU's frames of
+the Commune Bastion's dock
+([#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929);
+[issue-2175](screenshots/issue-2175/README.md)). Its one number is SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.STRUCTURE_BEAM_SHARE` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. The
 [target frame](screenshots/issue-1799/README.md) shows where a beam leaves a lamp and
 where it meets the ground. On a standing structure that ground is the dock approach or
 the working apron, not a circle of light under the entire building.*
@@ -838,18 +1231,28 @@ the working apron, not a circle of light under the entire building.*
   relief throws nothing; no lamp is hoisted into open water to clear it. The building's
   cladding can stand between the lamp and its pool, as another own model can.
 - **The navy's light, not a second instrument.** The beam has a quarter of the bow
-  lamp's power at the same **live** SIG (TUNABLE). It wears the active navy glow, stays
+  lamp's power at the same **live** SIG. It wears the active navy glow, stays
   dark through SIG 15, and stops brightening at 45. A fixed fire independent of SIG
   would light the ground even when the structure's own lamps went quiet (limit 5).
   Full bow power would put a hull's headlight right beside the ground. No fixture,
   halo, collar or HUD ink is redrawn.
-- **Six beams between fleet and base.** Keep every hull's first claim as before: nearest
-  loud bows first, then one working fixture per eligible structure nearest the focus
-  (ties by id), then the hulls' mast lamps and whole flood pairs. A yard gets no
+- **Six beams between fleet and base.** Keep every hull's first claim as before: the
+  nearest loud hulls' first beams, each its bow lamp's, a Harvester's work light among
+  them. Then one working fixture per eligible structure nearest the focus
+  (ties by id). Then any second lamp, the masts' and whole flood pairs, which no hull
+  throws at a count of one. A yard gets no
   seventh beam. Serving all of a hull's lamps first would leave a nearby working dock
   dark behind two well-lit ships; reserving a slot for a dock would take away a bow.
   Pools, cones, snow and shadows use the existing beam and caster paths, not a second
   kind of spotlight.
+
+Its throw and its pitch limits are a hull flood's (`HIGH_GRAPHICS.LAMPS.FLOOD`). They
+stayed TUNABLE while [A beam from each lamp](#a-beam-from-each-lamp) was sent back, and
+are SPEC since its acceptance on 20 December 2026, printed in that section's table.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| A fixture's share of a bow beam at the same live SIG | `STRUCTURE_BEAM_SHARE` | 0.25 |
 
 #### A hull's shadow on a hull
 
@@ -868,8 +1271,8 @@ stay written under each. Three more came the same day: the edge's width as built
 A beam lights the cladding of another own hull it crosses
 ([An own hull's searchlight](#an-own-hulls-searchlight)). Until this step only the ground
 stood in its way there. A hull behind another, as the lamp sees them, stood fully lit, in
-the dark shaft the nearer hull cut through the cone. A mast beam runs near the level,
-where a bow beam passed under, so it finds a second hull more often
+the dark shaft the nearer hull cut through the cone. A mast beam ran near the level,
+where a bow beam passes under, so it found a second hull more often
 ([A beam from each lamp](#a-beam-from-each-lamp)). Now a hull or a structure in a beam
 casts a shadow, and every surface the beam lights reads it.
 
@@ -903,8 +1306,8 @@ casts a shadow, and every surface the beam lights reads it.
   depths. **A tenth** stands closer to the first build's frames.
 - **A model knows itself by an id.** Each instance of an own model carries an id among
   the casters, and the map holds the nearest caster's id beside its distance. A point
-  whose own model is the nearest the lamp is lit, whatever the distance says. So no hull
-  shadows itself, a face needs no bias against its own skin, and the faces a hull turns
+  whose own model is the nearest the lamp is lit, whatever the distance says. So in
+  another's beam no hull shadows itself, a face needs no bias against its own skin, and the faces a hull turns
   from a lamp are dark by where they look, as they were. What that costs is a hull's own
   parts: a fin throws no shadow on its own back. The other reading told a model by
   distance alone. A fin would then shadow its own back, and at a map's grain a lit face
@@ -922,14 +1325,14 @@ casts a shadow, and every surface the beam lights reads it.
   from the lamp it falls. The owner kept it. The other reading holds an edge to a width
   in metres, as the ground's shadow has: more taps near the lamp, where a metre is many
   texels. The accepted step's hull edge was a share of the hull's beam.
-- **No hull is shadowed by its own lamp.** A lamp hangs where its hull stands outside its
-  cone ([A beam from each lamp](#a-beam-from-each-lamp)), so the thrower is in no part of
-  its own map a beam lights. No test in a shader passes it over, as the capsule's did.
+- **A hull is shadowed by its own lamp, since #2185.** As accepted, a lamp hung where its
+  hull stood outside its cone, so none was. A lamp now stands on its hull, and the map
+  holds that hull too, all but the lamp's housing
+  ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
 - **A lamp draws what stands in its cone.** Before a beam's pass the view leaves out
-  every kind of model with none in that beam's cone, by a sphere about each model, and
-  never counts the thrower. A kind is drawn whole or not at all, so a second hull of the
-  thrower's class in its cone draws the thrower with it. The other reading drew every own
-  model in the lamp's square view, the thrower with them: the same pixels for more
+  every kind of model with none in that beam's cone, by a sphere about each model. The
+  thrower is in its own. A kind is drawn whole or not at all. The other reading drew every
+  own model in the lamp's square view: the same pixels for more
   triangles, which the crater's frame has a cap on
   ([free-water-slice.md](free-water-slice.md) §7). The owner raised that cap from
   900,000 to 950,000 on 29 November 2026, on a staged Bastion in two beams.
@@ -958,17 +1361,23 @@ id, and that Low's template carries none.
 
 #### Life in the world's light
 
-*In development with the rest of High, and not accepted
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of the crater's
+life at Home, Close and the garden
 ([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837);
-[issue-1837](screenshots/issue-1837/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.LIFE` and `FREE_WATER_HIGH_LIFE` (`packages/shared/src/constants.ts`) until
-a frame of it is accepted. The owner took three calls in session on 20 November 2026,
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[issue-1837](screenshots/issue-1837/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.LIFE` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. A deep fish's seat
+light (`LIFE.GLOW.SEAT`, #1857), a step of its own, is SPEC too since the owner accepted
+it on 21 December 2026. Where each body stands (`FREE_WATER_HIGH_LIFE`) stays TUNABLE, as the
+manta's loop has, since [free-water-slice.md](free-water-slice.md) §5 writes bands and
+not slots. The owner took three calls in session on 20 November 2026,
 before any frame: the bodies are the crater's decorative life, the drifting bodies are a
 new jelly model, and the vents are an authored stand on the rim. The schools were the
 step's first instalment and the jelly its third. Its own light is the section after this,
 on a fourth call of the owner's, and the vents the one after that. Three more calls were
-taken in the open with the frames, and wait on the owner: a body's register, a fry's own
-light, and where High's life stands.*
+taken in the open with the frames, and the acceptance took them: a body's register, a
+fry's own light, and where High's life stands.*
 
 The crater's decorative bodies
 ([free-water-slice.md](free-water-slice.md) §5) were props in the world pass under the
@@ -1027,7 +1436,8 @@ does, and nothing Low draws is built, patched or keyed differently.
   photophores are the stipple channel's at Low alone: the next call moves them.
 - **A deep fish's photophores are world light**
   ([#1857](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1857);
-  [issue-1857](screenshots/issue-1857/README.md)). *In development, and not accepted.*
+  [issue-1857](screenshots/issue-1857/README.md)). *Accepted on 21 December 2026, as
+  built, on the named GPU's frames of [#2202](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2202).*
   At High each of the six seats its file marks carries a point of `life-glint` in the
   fry's cloud, and no dot of the stipple channel stands on one: a seat drawn twice would
   be taken by the water once and handed back by the canvas. Low keeps its dots and its
@@ -1090,7 +1500,7 @@ does, and nothing Low draws is built, patched or keyed differently.
   [issue-1856](screenshots/issue-1856/README.md)). *The owner accepted its look on
   24 November 2026, on the named GPU's Close frame
   ([issue-1891](screenshots/issue-1891/README.md#on-the-named-gpu)). Its slot stays
-  TUNABLE with the rest of this section until step 3 is accepted.*
+  TUNABLE with the rest of `FREE_WATER_HIGH_LIFE`, though step 3 is accepted.*
   The target's schools are dark masses against lit water. No model, material or light
   is new to get one. A source's volume stops at what the world pass draws, a body as
   the ground ([What is built at High](#what-is-built-at-high)), so a body before a
@@ -1125,9 +1535,9 @@ holds Low's list unmoved under High's.
 | Width of a fry's light, metres | `LIFE.GLOW.SIZE_M` | 0.22 |
 | The least a light is drawn, pixels | `LIFE.GLOW.MIN_PX` | 1.6 |
 | How far toward the eye a light is drawn from its body's axis, metres | `LIFE.GLOW.LIFT_M` | 0.15 |
-| A deep fish's seat light at its centre, in the renderer's linear units | `LIFE.GLOW.SEAT.LEVEL` | 0.6 |
-| Width of a deep fish's seat light, metres | `LIFE.GLOW.SEAT.SIZE_M` | 0.22 |
-| Cosines between a seat's facing and the sight line at which its light is dark, and whole | `LIFE.GLOW.SEAT.FACE` | 0, 0.5 |
+| A deep fish's seat light at its centre, in the renderer's linear units (#1857) | `LIFE.GLOW.SEAT.LEVEL` | 0.6 |
+| Width of a deep fish's seat light, metres (#1857) | `LIFE.GLOW.SEAT.SIZE_M` | 0.22 |
+| Cosines between a seat's facing and the sight line at which its light is dark, and whole (#1857) | `LIFE.GLOW.SEAT.FACE` | 0, 0.5 |
 | A jelly's seat light at its centre, in the renderer's linear units | `LIFE.GLOW.LANTERN.LEVEL` | 0.3 |
 | Width of a jelly's seat light, metres | `LIFE.GLOW.LANTERN.SIZE_M` | 0.55 |
 
@@ -1138,8 +1548,9 @@ over the fry ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues
 numbers are SPEC: the table at this section's foot and `HIGH_GRAPHICS.LIFE.JELLY`
 (`packages/shared/src/constants.ts`) say the same thing, and
 `packages/frontend/test/highSpec.test.ts` holds them together. `JELLY.FAR` is the far
-bloom's, below, and `JELLY.SPILL` stays TUNABLE with
-[A lantern lights what passes it](#a-lantern-lights-what-passes-it). The owner called it in session on 20 November 2026, with a crop of the target
+bloom's, below, and `JELLY.SPILL` is
+[A lantern lights what passes it](#a-lantern-lights-what-passes-it)'s, SPEC since
+17 December 2026. The owner called it in session on 20 November 2026, with a crop of the target
 ([target-jelly.jpg](screenshots/issue-1837/target-jelly.jpg)): bring the jellies closer to
 the target's and develop their bioluminescence, in as many rounds as it takes. Four
 calls were taken in the open on the way, and the owner kept them with the frame: its
@@ -1440,13 +1851,16 @@ Where the river runs, its count and its pace are
 
 #### A lantern lights what passes it
 
-*In development with the rest of High, and not accepted
-([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861)). The owner
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of a Light Scout
+ordered under a lantern and the manta's pass
+([#1861](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1861);
+[issue-2175](screenshots/issue-2175/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.LIFE.JELLY.SPILL` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. The owner
 chose the receivers in the issue's thread on 24 November 2026: own hulls' cladding and
 the decorative bodies, the manta included, reopening what
 [#1814](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1814) left closed for
-a hull. Every number is TUNABLE in `HIGH_GRAPHICS.LIFE.JELLY.SPILL`
-(`packages/shared/src/constants.ts`) until a frame of it is accepted.*
+a hull.*
 
 A lantern reads as light, and until this step it lit nothing: a fish could cross a
 bell's glow and stay dark, and a keel could pass under one with no trace of it on the
@@ -1661,10 +2075,10 @@ things a fish has not. Where it glides is
   white in a beam. A bow beam is thrown down and the manta swims 131 to
   199 m deep, over the hulls' 300 m, so at rest no bow beam reaches it. A hull ordered
   above it can put it in one, where a belly at 0.7 takes half the beam, and no frame of
-  that is taken. A mast lamp looks up, a step in development
-  ([A beam from each lamp](#a-beam-from-each-lamp)): a hull at rest that heads toward
-  the loop puts the manta in that beam. The owner kept the lamp on the frames of
-  28 November 2026, and the reading of a belly at 0.7 in it waits for #1637's run.
+  that is taken. No beam looks up now: every beam a hull throws looks at the floor
+  ([A beam from each lamp](#a-beam-from-each-lamp)). The reading of a belly at 0.7 in a
+  mast beam, owed to #1637's run since 28 November, falls away until a second beam is
+  thrown.
 - **The Lid's glow comes through its wings.** A wing is centimetres thick at its margin
   and the body 1.5 m at its centre. A face that looks down takes, beside the rest, the
   Lid's glow that stands on the back over it, less what the body between keeps: all of
@@ -1746,14 +2160,19 @@ holds its glide and what the Close eye sees of it.
 
 #### The vents at work
 
-*In development with the rest of High, and not accepted
-([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837);
-[issue-1837](screenshots/issue-1837/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.VENT` and `FREE_WATER_HIGH_VENTS` (`packages/shared/src/constants.ts`)
-until a frame of it is accepted. This is the step's second instalment. The owner's call
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of the crater's
+stand and of Ventfront Divide's field
+([#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837),
+[#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853);
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[issue-1837](screenshots/issue-1837/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.VENT` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. Where the stand stands
+(`FREE_WATER_HIGH_VENTS`) stays TUNABLE, as High's life's slots do. This is the step's
+second instalment. The owner's call
 of 20 November 2026 put an authored vent stand on the crater's rim. Three more calls were
-taken in the open with the first frames, and wait on the owner: what a chimney breathes
-at High, which chimneys breathe it, and where the crater's stand is. The second was
+taken in the open with the first frames, and the acceptance took them: what a chimney
+breathes at High, which chimneys breathe it, and where the crater's stand is. The second was
 overturned by the round's critic, and the owner then took it on a frame of a vent field
 ([#1853](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1853);
 [issue-1853](screenshots/issue-1853/README.md)), as written under it.*
@@ -1829,8 +2248,8 @@ another way.
   holds a mark over a volume by construction, and the limit refuses only a light a mark
   cannot be read over. The stand is the frame's brightest light, 231 to 234 of 255 at its
   core over four takes.
-  Two of its numbers are this step's and TUNABLE: both chimneys in one cell, which makes
-  one source of √2 where two cells would make two, and the slot. The third is not: the
+  Two of its numbers are this step's: both chimneys in one cell, which makes
+  one source of √2 where two cells would make two, and the slot, which stays TUNABLE. The third is not: the
   `vent` family's strength is step 1's SPEC, accepted on frames that held no vent, and
   this is the first frame of one. If a ring cannot be read over it, that is what turns
   down, by this doc first.
@@ -1839,8 +2258,9 @@ another way.
   software rasteriser's frame; from 1,100 m at pitch 35 each keeps its own. The owner kept
   the `vent` family's strength on 29 November 2026, as the crater's stand was kept
   (#1863), until a frame on the named GPU says otherwise
-  ([#1908](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1908)). A change
-  turns the family down over a field, by this doc first.
+  ([#1908](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1908)). It kept it
+  again on the named GPU's frame of the field on 17 December 2026, accepting the step
+  (#1853). A change turns the family down over a field, by this doc first.
 - **A chimney stays a prop.** Beside the rig, its stone can catch an own hull's beam
   ([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)). Its emissive
   mouth is still the file's.
@@ -1865,16 +2285,17 @@ both columns, beside the same hull silent
 
 #### Snow in a beam
 
-*In development with the rest of High, and not accepted
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of a beam across
+the vent stand's plume, beside the same hull silent
 ([#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855);
-[issue-1855](screenshots/issue-1855/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.MOTES` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. Three calls were taken in the open with the first frames: which snow a beam
-lights, how bright a mote may stand, and how a beam is put across the vent stand's
-plume. **The owner kept all three** in session on 20 November 2026, on the software
-rasteriser's frames. That is not the look's acceptance, which waits on the named GPU's
-frames, gate 6's 8 ms and gate 7's glance. The readings not taken stay written under
-each.*
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[issue-1855](screenshots/issue-1855/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.MOTES` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. Three calls were taken
+in the open with the first frames: which snow a beam lights, how bright a mote may
+stand, and how a beam is put across the vent stand's plume. **The owner kept all three**
+in session on 20 November 2026, on the software rasteriser's frames, and accepted the
+look on the named GPU's. The readings not taken stay written under each.*
 
 The target frame's searchlight cones are full of lit particles
 ([issue-1799](screenshots/issue-1799/README.md)). A beam lit the ground, the cladding,
@@ -1971,16 +2392,19 @@ loud hull and none at Low or on Silent Running.
 
 #### The crater from above
 
-*In development with the rest of High, and not accepted
+*Accepted on 17 December 2026, by the owner, on the named GPU's frames of the crater at
+Survey and Home
 ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891);
-[issue-1891](screenshots/issue-1891/README.md)). Every number is TUNABLE in
-`HIGH_GRAPHICS.CRATER` (`packages/shared/src/constants.ts`) until a frame of it is
-accepted. **The owner took three calls.** Two were in session on 22 November 2026, on a
+[issue-2175](screenshots/issue-2175/README.md); the build's
+[issue-1891](screenshots/issue-1891/README.md)). Its numbers are SPEC: the table at this
+section's foot and `HIGH_GRAPHICS.CRATER` say the same, and
+`packages/frontend/test/highSpec.test.ts` holds the two together. **The owner took three
+calls.** Two were in session on 22 November 2026, on a
 software rasteriser's frames of four prototypes: what the step builds, and that the
 survey ink takes the water. The third, on 29 November 2026, brings the walls' shade in
 with the column's knee
-([#1950](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1950)). None is the
-look's acceptance, which waits on the named GPU's frames. The readings not taken stay
+([#1950](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1950)). None was the
+look's acceptance, which came on the named GPU's frames. The readings not taken stay
 written under each.*
 
 From the survey dolly the free-water crater read as built: flat panels with dark
@@ -2180,7 +2604,10 @@ changed for it. What that leaves standing, and what it does not:
 Gate 7's glance at an own hull's ring over its own searchlight's pool
 ([An own hull's searchlight](#an-own-hulls-searchlight)), the brightest light a mark
 stands over, reads in the standard palette: the owner read it on 19 November 2026, on the
-named GPU's frames. Still open: the other three palettes, which no frame shows yet.
+named GPU's frames. The other three palettes were drawn at the searchlight look's
+promotion, a Cruiser's ring over its own pool in each
+([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)), and
+the owner read it in all three on 21 December 2026.
 
 ## World Aesthetic
 
@@ -3806,7 +4233,9 @@ The projection change moved the old plan-view protections; it did not drop them:
   about the interface. Rings, hazard sites, residue stains and blocked ground lie on the
   terrain — they are statements about the water. The split is deliberate and load-bearing.
 - **Depth is drawn, not implied.** Own hulls render at true depth with a plumb line and
-  ground shadow; a hull's height above its own shadow *is* its depth. Verticality keeps
+  ground shadow; a hull's height above its own shadow *is* its depth. At High an own
+  hull's shadow has its shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)).
+  Verticality keeps
   its luminance-and-fog language ("Reading the Sea Floor" above); the tilt supports it
   rather than competing with it. One look is the exception, at the owner's call (#1772):
   the development-only free-water study hangs no hull, structure, shot or track on a

@@ -443,6 +443,69 @@ export const HIGH_GRAPHICS = {
    */
   HULL_LIGHT: { LID: 1, POOL: 0.3, POOL_REACH_M: 80 },
   /**
+   * SPEC since 22 December 2026 (docs/art-direction.md, "A hull
+   * beside a source"; #2216). The world's own sources as lights with a place,
+   * on own cladding (hullLight.ts). What lights a hull is the glow a source
+   * stands in the water round it, not a point, so it is a body of light
+   * `GLOW` of the family's radius wide: 60 m for a vent. `SHARE` is how much
+   * of the family's `POWER` a face square to it takes inside that glow, and
+   * past it the light falls by the square of the distance. `REACH` is how
+   * many of the family's radii off it has all gone: a pool ends where level
+   * ground shows no more of it, and a flank square to the glow still does.
+   * A navy's ink is dark and often the complement of the light: the first
+   * look, through the surface's response alone, moved 556 pixels of a teal
+   * Corvette 109 m from a vent, along its edges, and none of its flank. So
+   * it lands twice, as a lantern's does
+   * (`LIFE.JELLY.SPILL`): a share is the lit water's own scatter at the
+   * skin, never multiplied by the ink, wrapped `WRAP` past the terminator,
+   * since the glow is wider than the hull it lights. `THROUGH` is that share
+   * on a face turned to the eye and `EDGE` on one seen edge on, where the
+   * eye looks through the most of that water: one share for both turned a
+   * Corvette's whole flank the vent's colour and took its navy's (gate 4).
+   * `CELLS` is how many cells of the list the shader reads stand along one
+   * cell of terrain: 62.5 m at 250.
+   */
+  HULL_SOURCE: { SHARE: 0.5, GLOW: 0.375, REACH: 2, WRAP: 0.8, THROUGH: 0.02, EDGE: 0.2, CELLS: 4 },
+  /**
+   * SPEC since 22 December 2026 (docs/art-direction.md, "The rig
+   * falls with depth"; #2216). How the shared rig's two directional lights
+   * fall on an own model's cladding (hullLight.ts). Under `d` metres of water
+   * a light keeps floor + (1 - floor) * exp(-d / FALLOFF_M) of itself, in
+   * true metres. The rim's floor stands over the key's, so the silhouette
+   * holds. A model takes one share, at its own depth. The floors stand where
+   * the darkest cladding still out-reads the palest prop, which keeps the
+   * whole rig, to the foot of Mid-Water.
+   */
+  HULL_RIG: { KEY_FLOOR: 0.55, RIM_FLOOR: 0.85, FALLOFF_M: 1500 },
+  /**
+   * SPEC since 22 December 2026 (docs/art-direction.md, "A hull's
+   * shadow on the ground"; #2216). An own hull's and structure's shadow on
+   * the ground under it (groundShadows.ts). `LEFT` is the share of the
+   * canvas's colour left in the middle of it, on the ground and high over
+   * it: the disc it stands in for left 0.7 at every height.
+   * `HALF_M` is the height, in drawn metres, at which it is half way from the
+   * one to the other. `SOFT_M` is how far its edge spreads each side of the
+   * outline, the same two ways, in the hull's own metres. `CORE` is how much
+   * of the plan's half-width that edge may eat, so a slim hull keeps a
+   * shadow. `MIN_HALF_PX` is the half-width in pixels it is held to at the
+   * far dollies, `GROW_M` the most a plan is widened to reach it, in the
+   * hull's own metres, and `PLAN_PX` the side of the field each model's plan
+   * is read into. Ground that stands over the hull's top takes no shadow, and
+   * `OVERHEAD_M` is how many drawn metres that takes to happen in. `GROW_M`
+   * and `OVERHEAD_M` stay TUNABLE: with either taken off, the accepted
+   * frames look the same.
+   */
+  HULL_SHADOW: {
+    LEFT: [0.45, 0.6],
+    HALF_M: 120,
+    SOFT_M: [2, 14],
+    CORE: 0.6,
+    MIN_HALF_PX: 3,
+    GROW_M: 5,
+    OVERHEAD_M: 4,
+    PLAN_PX: 128,
+  },
+  /**
    * SPEC — docs/art-direction.md, "An own hull's searchlight" (#1836, accepted
    * on 19 November 2026). An own hull's searchlight (searchlights.ts).
    * `MAX` is how many beams a frame draws, nearest the camera's focus first.
@@ -459,16 +522,18 @@ export const HIGH_GRAPHICS = {
    * so its pool leads the hull at any height, between the two angles under
    * the level `DEPRESSION_DEG` holds it to: a hull skimming the floor still
    * rakes it, and one high over the bowl does not look straight down.
-   * `CLEAR_M` is how far off the bow the lamp hangs, `KEEL` how far under
-   * the keel line, in beams, and `LAMP_CLEAR_M` the least it stands over the
+   * The beam starts at a lamp the hull's model draws (hullLampSeats.ts): as
+   * accepted it hung `CLEAR_M` off the bow and `KEEL` beams under the keel
+   * line, in open water, and the owner retired both on 17 December 2026
+   * (#2177). `LAMP_CLEAR_M` is the least a beam starts over the
    * ground, since a hull is drawn larger than life at the far dollies. `HULL`
-   * is how much of a beam another own hull's cladding takes of what ground
-   * would. `VOLUME` is the share of a beam's
+   * is how much of a beam an own hull's cladding takes of what ground would,
+   * the thrower's included (#2185). `VOLUME` is the share of a beam's
    * light a metre of water scatters to the eye, and `VOLUME_STEPS` the steps
    * a sight line takes through the cone. `SHADOW`: `STEPS` and `VOLUME_STEPS`
    * are the reads of the ground's heights between a point and the lamp, on a
    * surface and in the water, a surface's started at its pixel's own place in
-   * the first step (searchlights.ts `searchFirst`, #1888, in development);
+   * the first step (searchlights.ts `searchFirst`, #1888, accepted on 17 December 2026);
    * `LIFT_M` carries the line that far over the
    * ground, so level ground never shadows itself; and `SOFT_M` is the
    * half-width of a shadow's soft edge, in metres of clearance. As accepted
@@ -487,8 +552,6 @@ export const HIGH_GRAPHICS = {
     OUTER_DEG: 17,
     THROW_M: 130,
     DEPRESSION_DEG: [8, 50],
-    CLEAR_M: 3,
-    KEEL: 0.25,
     LAMP_CLEAR_M: 4,
     HULL: 0.5,
     VOLUME: 0.0001,
@@ -511,47 +574,78 @@ export const HIGH_GRAPHICS = {
    */
   CAST: { SIZE: 512, SHARE: 0.25, BIAS_M: 0.75, SOFT_TEXELS: 1.5, NEAR_M: 0.5, MARGIN_DEG: 1 },
   /**
-   * TUNABLE: a beam from each lamp an own hull's class carries
-   * (docs/art-direction.md, "A beam from each lamp"; #1845), until a frame of
-   * it is accepted. The first lamp is the bow's, which is `SEARCHLIGHT` above
-   * and SPEC, and nothing here moves it. `BANDS` is how many lamps a class
-   * carries by its idle SIG, each pair a glow band's top SIG and its count,
+   * SPEC: how many beams an own hull throws, and where each lamp looks
+   * (docs/art-direction.md, "A beam from each lamp"; #1845), accepted at one
+   * beam a hull by the owner on 20 December 2026 on the named GPU's frames,
+   * with the rest of the searchlight look (#2177, #2186, #2185, #2197), so the
+   * doc's table moves first and highSpec.test.ts holds the two together.
+   * `MAST` and `FLOOD.SHARE` stay TUNABLE: no hull throws those lamps, so no
+   * frame has shown them. `FLOOD`'s throw and pitch are a yard's too (#1929).
+   * The first beam is the bow lamp's, which is `SEARCHLIGHT`
+   * above, and nothing here moves it but `WORK`, a Harvester's.
+   * `BANDS` is how many a class
+   * throws by its idle SIG, each pair a glow band's top SIG and its count,
    * and `CRAFT` is a carrier's craft's, whatever its SIG:
    * docs/asset-prompts-3d.md, "Searchlights a hull class throws", writes
-   * both a class at a time, and that table moves first. The second lamp is
-   * the mast's and the third and fourth are a flood to port and to starboard.
+   * both a class at a time, and that table moves first. Every count is one by
+   * the owner's call of 18 December 2026, for now (#2186): the bands stay so
+   * one can take its lamps back. They were 1, 2 and 4, the second the mast
+   * lamp's and the third and fourth a flood's to port and to starboard. A
+   * hull whose model draws no bow lamp throws none, and `MAST` waits for a
+   * second beam. `FLOOD` is still a yard's throw.
    *
-   * `MAST`: the lamp stands on the hull's back, `AHEAD` of amidships in
-   * lengths, and looks along the heading `RISE_DEG` over the level. It stands
-   * over the hull's top by what its cone's lower edge needs to pass over the
-   * bow, which the cone's own angles give, and `CLEAR_M` more. The rise is
-   * in the world's drawn metres, where depth is drawn at 0.22 of plan: 10
-   * degrees climbs from a hull at 300 m to the manta's 165 m in 170 m of
-   * plan. `FLOOD`: the lamp hangs `OUT_M` off the beam end, under the keel
-   * line as the bow's does, and looks abeam at the ground `THROW_M` out,
-   * between the two angles under the level `DEPRESSION_DEG` holds it to.
-   * So no point of a hull's box is in a cone of its own, and no hull is lit
-   * by a lamp of its own (gate 3). `SHARE` is a lamp's light of
+   * Each beam starts at a lamp the hull's model draws, named a class and a
+   * navy in docs/asset-prompts-3d.md, "The lamp each beam starts at"
+   * (hullLampSeats.ts; the owner's call of 17 December 2026, #2177). Until
+   * then each hung at a point beside the model, and that call retired the
+   * three numbers that placed them: `MAST.AHEAD`, `MAST.CLEAR_M` and
+   * `FLOOD.OUT_M`.
+   *
+   * `MAST`: the beam looks along the heading `RISE_DEG` over the level. The
+   * rise is in the world's drawn metres, where depth is drawn at 0.22 of
+   * plan: 10 degrees climbs from a hull at 300 m to the manta's 165 m in
+   * 170 m of plan. `FLOOD`: the beam looks abeam at the ground `THROW_M`
+   * out, between the two angles under the level `DEPRESSION_DEG` holds it
+   * to. `SHARE` is a lamp's light of
    * what the bow's is at the same live SIG: 1 is the lamp halo's gain, whole
    * (docs/art-direction.md, limit 5).
+   *
+   * `FITTING_M`: a lamp stands on its hull, and the hull takes and shadows
+   * its own beams ("A hull stands in its own beam"; #2185). Its plate this
+   * near the lamp, metres at the class's design length, is the lamp's own
+   * housing, and shadows nothing: it would shut the whole cone.
+   *
+   * `WORK`: a Harvester's one beam leaves the work lamp at its bow and
+   * looks at the floor below it ("A Harvester's work light"; the owner's pick
+   * of 20 December 2026, #2197): the ground `THROW_M` ahead of the lamp,
+   * between the two angles of `DEPRESSION_DEG`, so a hull on station looks at
+   * the steeper. It stops brightening at `GAIN_SIG_CAP`, under the bow beam's
+   * own, since that floor is near enough to burn white.
    */
   LAMPS: {
     BANDS: [
       [15, 1],
-      [35, 2],
-      [100, 4],
+      [35, 1],
+      [100, 1],
     ],
     CRAFT: 1,
-    MAST: { AHEAD: 0.3, CLEAR_M: 0.5, RISE_DEG: 10, SHARE: 1 },
-    FLOOD: { OUT_M: 3, THROW_M: 80, DEPRESSION_DEG: [15, 60], SHARE: 1 },
+    FITTING_M: 2,
+    MAST: { RISE_DEG: 10, SHARE: 1 },
+    FLOOD: { THROW_M: 80, DEPRESSION_DEG: [15, 60], SHARE: 1 },
+    WORK: { THROW_M: 12, DEPRESSION_DEG: [8, 78], GAIN_SIG_CAP: 28 },
   },
-  /** TUNABLE: a structure fixture's share of a bow beam at the same live SIG
-   * (docs/art-direction.md, "A structure lights its approach"; #1929). */
+  /** SPEC: a structure fixture's share of a bow beam at the same live SIG
+   * (docs/art-direction.md, "A structure lights its approach"; #1929),
+   * accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176).
+   * Its throw and pitch are `LAMPS.FLOOD`'s, SPEC with the searchlight look
+   * since 20 December 2026. */
   STRUCTURE_BEAM_SHARE: 0.25,
   /**
-   * TUNABLE: life in the world's light (docs/art-direction.md, "Life in the
-   * world's light"; #1837), until a frame of it is accepted; the blocks the
-   * owner has accepted inside it say so. The world's
+   * SPEC: life in the world's light (docs/art-direction.md, "Life in the
+   * world's light"; #1837), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176),
+   * so the doc's table moves first and highSpec.test.ts holds the two
+   * together. `GLOW.SEAT` is #1857's, accepted on 21 December 2026 on the named
+   * GPU's frames of #2202, and SPEC with it. The world's
    * light on a decorative body (lifeLight.ts), added to the rig's as a hull's
    * is. `LID` is how much of the Lid's glow a face takes of what level ground
    * takes at its depth, `POOL` how much of a pool a face looking straight
@@ -596,7 +690,7 @@ export const HIGH_GRAPHICS = {
       SIZE_M: 0.22,
       MIN_PX: 1.6,
       LIFT_M: 0.15,
-      // A deep fish's seat: a fry's width, since its seats stand 0.22 to
+      // SPEC since #1857 was accepted on 21 December 2026. A deep fish's seat: a fry's width, since its seats stand 0.22 to
       // 0.24 m apart and a wider disc merges a flank's three into one lit
       // patch, at twice a fry's level, since from 250 m, the orbit's least
       // dolly from a focus on the pocket's fish, a fry's own is a faint dash.
@@ -613,7 +707,7 @@ export const HIGH_GRAPHICS = {
      * "A jelly is a lantern"), in `jelly-lantern`, accepted by the owner on
      * 13 December 2026 on the named GPU's frames (#1939), so the doc's table
      * moves first and highSpec.test.ts holds the two together. `FAR` is the far
-     * bloom's, SPEC by its own section, and `SPILL` stays TUNABLE. The owner's
+     * bloom's, and `SPILL` the next section's, each SPEC by its own. The owner's
      * target shows a translucent bell lit from within over long strands of
      * beads of light.
      *
@@ -684,7 +778,8 @@ export const HIGH_GRAPHICS = {
       /**
        * A lantern's light on what passes it (lanternSpill.ts;
        * docs/art-direction.md, "A lantern lights what passes it"; #1861).
-       * TUNABLE until a frame of it is accepted. `REACH_M` and `CORE_M` are
+       * SPEC, accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176).
+       * `REACH_M` and `CORE_M` are
        * true metres: the receiver unstretches the drawn depth axis
        * (`DEPTH_VISUAL_M_PER_M`) before the falloff, so the fleet at rest at
        * 300 m, 70 true metres under the deepest lantern, takes nothing by
@@ -745,7 +840,7 @@ export const HIGH_GRAPHICS = {
      * belly"; #1867), accepted by the owner on 24 November 2026 on the named
      * GPU's Close frame, so the doc's table moves first and highSpec.test.ts
      * holds the two together. `JELLY` but its `SPILL` and `COMB` are SPEC too
-     * (#1939); the rest of `LIFE` stays TUNABLE. The owner's
+     * (#1939), and the rest of `LIFE` since 17 and 21 December 2026 (#2175). The owner's
      * target is one seen from below, a smooth
      * pale belly on wings at work. `STROKE` is the wings' beat about the
      * file's still pose: one a `PERIOD_S`, a wave from the body's edge,
@@ -774,8 +869,8 @@ export const HIGH_GRAPHICS = {
     },
   },
   /**
-   * TUNABLE: a vent at work (docs/art-direction.md, "The vents at work";
-   * #1837), until a frame of it is accepted. What a chimney breathes at High,
+   * SPEC: a vent at work (docs/art-direction.md, "The vents at work";
+   * #1837, #1853), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). What a chimney breathes at High,
    * drawn as matter that shows by the light on it (ventSmoke.ts). A column is
    * `PUFFS` puffs, each `LIFE_S` from the mouth to gone, climbing `RISE_M`
    * from a mouth `MOUTH_M` in radius and opening `SPREAD_M` about its axis by
@@ -798,8 +893,8 @@ export const HIGH_GRAPHICS = {
     GLOW_REACH_M: 14,
   },
   /**
-   * TUNABLE: marine snow in a searchlight (docs/art-direction.md, "Snow in a
-   * beam"; #1855), until a frame of it is accepted. The fine snow an own
+   * SPEC: marine snow in a searchlight (docs/art-direction.md, "Snow in a
+   * beam"; #1855), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). The fine snow an own
    * hull's beam shows, drawn as matter that sends on the beam's light
    * (beamMotes.ts). The snow is one lattice, fixed in the world: `COUNT`
    * motes a cell `CELL_M` on a side, and a beam draws the copy of each
@@ -824,8 +919,8 @@ export const HIGH_GRAPHICS = {
     FINE_SHARE: 0.4,
   },
   /**
-   * TUNABLE: the free-water crater from above (docs/art-direction.md, "The
-   * crater from above"; #1891), until a frame of it is accepted. Two things
+   * SPEC: the free-water crater from above (docs/art-direction.md, "The
+   * crater from above"; #1891), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). Two things
    * that work at the crater's own scale, where the light and the water of
    * step 1 work a pixel at a time.
    *

@@ -25,8 +25,8 @@ the halo's also clear with alpha 0. The split's copy is the encoded canvas, so i
 writes texels back without `<colorspace_fragment>`. The view counts the frame whole:
 `renderer.info.autoReset` is off and reset once a frame.
 
-That is the Low graphics quality, the default. High (`highFrame.ts`, behind the Graphics
-quality setting, in development since #1801) draws the same scene as two layers
+That is the Low graphics quality. High (`highFrame.ts`, behind the Graphics quality
+setting since #1801, and the default since #2175) draws the same scene as two layers
 (`docs/art-direction.md`, "Two layers, two laws"): the world layer into a linear
 half-float target, one composite to the canvas that adds the water's light, runs the
 curve and lays the world's depth, then everything else on the canvas exactly as Low
@@ -35,9 +35,12 @@ drawn there outputs scene-referred light, and the fog chunk's High half only att
 (`water.ts`). The tactical layer is unchanged by construction: a mark, a lamp or the
 survey ink never moves into the world pass. A mark stands bare on the lit world (#1801,
 D2): nothing holds the world's light under one, and no pass knows where a mark is.
+An own hull's ground shadow is a mark too: at High it is the hull's own plan, multiplied on
+the canvas (`groundShadows.ts`, #2216), and at Low `depthCues.ts`'s disc.
 An own model's cladding is the world pass's at High (#1814), on a template of its own
 (`rosterModels.ts` `highVariant`), so Low's is never patched. It takes the Lid's glow and
-the pools beside the rig (`hullLight.ts`) and wears its navy's surface (#1811,
+the pools beside the rig (`hullLight.ts`), each of the map's own sources from where it stands
+(#2216, a list a plan cell in `worldLights.ts`), and wears its navy's surface (#1811,
 `navySurface.ts`). Its lamps, and a contact's whole model, stay in the tactical pass.
 Each loud own hull throws a searchlight (#1836, `searchlights.ts`): one set of uniforms
 for the page, read by the lit ground, the cladding and the scatter pass's cones, with
@@ -45,9 +48,10 @@ the ground's shadow read from its heights rather than rendered. Before the world
 lamp draws own cladding (`rosterBatches.ts`) and the solid stands in reach (`StandCasters.aim`)
 into a distance-and-id tile (#1927, #1928, `searchlightCast.ts`). Gate 8 licenses this one
 camera to a light. Every reader asks its tile; an instance knows its own id, so no model shadows
-itself. A hull throws a beam from each lamp
-its class carries (#1845, `hullLamps`): bow, mast, then a flood pair, six a frame with
-every bow beam first. The fine snow inside a beam
+itself, save a hull in its own beam (#2185). A hull throws one beam, its bow lamp's (#2186, `hullLamps`), six a frame;
+a Harvester's is a work light at its bow, at the floor below (#2197). The mast and flood lamps #1845 added are kept
+and not thrown. A beam starts at a lit part its model draws (#2177,
+`hullLampSeats.ts`), or is not thrown, and its thrower takes and shadows it past the lamp's housing. The fine snow inside a beam
 is lit by the same uniforms (#1855, `beamMotes.ts`): one instanced cloud of the world
 pass over a lattice fixed in the world, and never the canvas's snow. The crater's decorative
 bodies draw from a High template too (#1837, `lifeLight.ts`), in the light a hull takes,
@@ -69,7 +73,8 @@ draws it in the world pass as matter lit by the vent, the Lid and the beams, one
 a stack. Past the survey knee the crater's floors also lose
 light to the water over them (#1891, `water.ts` `waterColumnDensity`, on the fog sign's
 green), the lit bake's alpha holds the glow its walls hide (`lidShade.ts`), and the ink
-overlay fades by the same column: the one tactical draw High changes, by the owner's call.
+overlay fades by the same column: a tactical draw High changes by the owner's call, and the
+only one beside an own hull's ground shadow.
 The crater's ground also runs on past the map's edge there (`outerGround.ts`): one more
 lit draw of the world pass, the edge's own ground read on, with no cell under it.
 

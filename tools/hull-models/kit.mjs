@@ -293,6 +293,49 @@ export function loft(profile, facets = 10, phase = 0) {
 }
 
 /**
+ * A ridge lathed as a solid: `face` is the stations of the side that shows,
+ * shoulder, crown, shoulder toward +x, both shoulders at one radius. Lathed
+ * from those alone it is a band with no thickness and no underside in a
+ * single-sided material, see-through from under a shoulder: every Commune
+ * growth ring was (#2189), and the Vent Tap's clamp and manifold on all four
+ * navies (#2193). So the profile runs back under itself at the shoulder
+ * radius, and the underside faces the axis, which is out of the solid. A
+ * double-sided material would have shown the band's inside and left it as
+ * thin.
+ *
+ * The face does not move, and three r169's lathe is why the far shoulder is
+ * listed twice. It takes a station's normal from the segments either side of
+ * it, weighted by length, and gives the first and the last station one
+ * segment each: the repeat is a segment of no length, so each shoulder keeps
+ * the hard normal of its own slope and the crown the smooth one, where a
+ * profile closed on four stations would have rounded the far shoulder into
+ * the underside. The two triangles a facet cuts across the repeat have no
+ * area and are dropped from the index. The lathe's own `v` is put back to
+ * the face's even spread, 0 to 1, since the two stations more would have
+ * squeezed it, and runs back 1 to 0 underneath. It is a `LatheGeometry`
+ * still, with its `parameters`: `facets.mjs` `ringsOf` reads the station
+ * count and the `i * len + j` layout, which hold.
+ *
+ * `facets` is the caller's, and a rule is asked it of `face`, never of the
+ * closed profile: a count must not hear of the underside.
+ */
+export function closedRidge(face, facets, phase = 0) {
+  const repeat = face.length - 1;
+  const geo = loft([...face, face[repeat], face[0]], facets, phase);
+  const len = face.length + 2;
+  // Two triangles to a quad, `len - 1` quads to a facet, in station order.
+  const index = geo.getIndex().array;
+  const kept = [];
+  for (let q = 0; q < index.length / 6; q++)
+    if (q % (len - 1) !== repeat) kept.push(...index.slice(q * 6, q * 6 + 6));
+  geo.setIndex(kept);
+  const v = [...face.map((_, j) => j / repeat), 1, 0];
+  const uv = geo.attributes.uv;
+  for (let k = 0; k < uv.count; k++) uv.setY(k, v[k % len]);
+  return geo;
+}
+
+/**
  * A swept body: one `section` carried along X through `stations`, each
  * `[x, halfBeam, halfHeight, yCentre?]`, stitched into flat-shaded quads with
  * a fan closing each end. The section is a closed polygon of `[u, v]` in unit
@@ -318,6 +361,19 @@ export function loft(profile, facets = 10, phase = 0) {
  * face, and `check.mjs` cannot see, since a flipped face keeps its name,
  * count and bounds. Close both ends to a point, a zero station, and there
  * is no cap at all.
+ *
+ * So the wind is taken from the result, as seabed.mjs `shaft` `wound` takes
+ * it: every sweep is closed, each end capped or drawn to a point, so the
+ * volume its triangles enclose has a sign, and a negative one means the
+ * section ran against the stations and every face is in. Two corners of
+ * every triangle are swapped then. Which way a sweep faces turns on the
+ * stations' order as much as the section's: `grownKeel` passes the same
+ * section to three hulls, and the Verger alone lists its keel stern first,
+ * x rising, so its keel shipped inside out whole (#2187). Reversing the
+ * section or the stations there instead would have moved the surface: the
+ * port and starboard rule below picks each quad's diagonal by the section's
+ * own order. Swapping corners moves nothing, and a sweep already facing out
+ * is left exactly as it was pushed.
  */
 export function sweep(stations, section) {
   const ring = (st) => {
@@ -367,6 +423,16 @@ export function sweep(stations, section) {
   // against it, which puts each end's face on the same side as the sides.
   cap(rings[0], stations[0], false);
   cap(rings[rings.length - 1], stations[stations.length - 1], true);
+  // Six times the enclosed volume, signed; inside out if negative (#2187).
+  let six = 0;
+  for (let i = 0; i < v.length; i += 9)
+    six +=
+      v[i] * (v[i + 4] * v[i + 8] - v[i + 5] * v[i + 7]) +
+      v[i + 1] * (v[i + 5] * v[i + 6] - v[i + 3] * v[i + 8]) +
+      v[i + 2] * (v[i + 3] * v[i + 7] - v[i + 4] * v[i + 6]);
+  if (six < 0)
+    for (let i = 0; i < v.length; i += 9)
+      for (let c = 0; c < 3; c++) [v[i + 3 + c], v[i + 6 + c]] = [v[i + 6 + c], v[i + 3 + c]];
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
   geo.computeVertexNormals();
@@ -981,6 +1047,14 @@ export function holdCrown(root, crownM, { tall = null, tolerance = 0.01 } = {}) 
  * kit body is, then turned upright on the node — which is how the approved
  * files carry them. The rings have a crown station so they read as a clamp
  * and a manifold rather than two washers.
+ *
+ * Both rings are solids (#2193, `closedRidge`). The files carried each as
+ * its three stations, an open band: nothing showed from straight above,
+ * which is all the bake sees, but from 35° up a ray-cast saw the inside of
+ * both culled, about 200 m² of clamp and 95 m² of manifold in each view.
+ * The face is the files' own, so the upper facet is still the top and
+ * `wellheadFloods` rests where it did; the count is asked of the face, as
+ * before.
  */
 export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock }, opts = {}) {
   // Each group is the files' numbers with a caller's laid over them, key by
@@ -1046,7 +1120,7 @@ export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock 
     [0, apron.y, 0]
   );
   const ring = ({ r, crown, halfWidth, facets }) =>
-    loft(
+    closedRidge(
       [
         [-halfWidth, r],
         [0, crown],

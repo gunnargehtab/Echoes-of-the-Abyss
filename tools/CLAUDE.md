@@ -15,11 +15,11 @@ tools/hull-models  Model GLBs authored as three.js scenes: kit.mjs (buildability
                    belongs to no navy) and props/*.mjs (one env-*.glb each, #869). Not an
                    npm workspace; run a script directly and it writes into
                    docs/concept-art/models/, which then goes through hull-intake like any
-                   other export. check.mjs rebuilds every script in all three directories
-                   in a scratch directory and fails on any drift from the committed GLB, a
-                   material's values and a part's normals included (#911), on any name
-                   finishes.mjs finds at two values inside one navy, and on a model file
-                   that is neither an env- prop nor named -<navy>.glb (#888); CI runs it in
+                   other export. check.mjs rebuilds every script in scratch and fails on any
+                   drift from the committed GLB, a material's values and a part's normals
+                   included (#911), on a name finishes.mjs finds at two values in one navy,
+                   on a file neither an env- prop nor named -<navy>.glb (#888), and on a
+                   closed part that faces in (glb.mjs windingFault, #2187); CI runs it in
                    the models job. It reads uv1 and the occlusion map a script bakes
                    (#1002), UV0 and the trim tag one lays (trim.mjs, #1005), each navy's
                    sheet (sheets.mjs) and each navy material's High surface (surface.mjs,
@@ -78,7 +78,7 @@ tools/render-stack #974's audit and camera pairs, kept runnable rather than quot
                    runs the scripts and sums kit.mjs `census` by navy — parts by primitive,
                    plates bevelled — since no GLB can say if a rim is a chamfer (#1002).
                    capture.mjs, a run-game --steps module: four held cameras with the HUD on,
-                   gate 6's call and triangle limits asserted, the probe's GPU time required
+                   gate 6's call and triangle limits asserted on a Low frame, GPU time required
                    on a GPU, refused on a software rasteriser (#1001), HALO=on|off (the
                    setting if unset), and readings.json beside the frames; the run-game skill
                    has the recipe. fog.mjs reads fully fogged seabed against the backdrop
@@ -116,9 +116,9 @@ tools/claude-docs  markdownlint, a relative-link check, and a path check over
                    #748 and had already drifted, and since #795 the root
                    CLAUDE.md, CONTRIBUTING.md and
                    .github/copilot-instructions.md, which were outside all three
-                   doc gates. The root three are listed by a pathspec that also
-                   catches a nested CLAUDE.md, so the three files #791 split out
-                   arrived gated too. check.mjs also decides the scope, and
+                   doc gates, joined by REVIEW.md in #2198. The root four are
+                   listed by a pathspec that also catches a nested CLAUDE.md, so
+                   the three files #791 split out arrived gated too. check.mjs also decides the scope, and
                    decides it closed: a skill in neither of its two lists fails,
                    a listed skill that is gone fails, and a
                    tracked document that is neither linted nor vendored fails —
@@ -138,7 +138,7 @@ tools/claude-docs  markdownlint, a relative-link check, and a path check over
                    an agent pinned to a model no one can spawn. Configs are
                    .claude/.markdownlint.json, which extends the root one and
                    turns MD018 off because those files open paragraphs with
-                   issue numbers — the root three neither need that nor get it —
+                   issue numbers — the root four neither need that nor get it —
                    and .claude/.markdown-link-check.json, which checks relative
                    links only, because a link between two of these files is
                    the one that goes stale unread. Runs in npm run gates

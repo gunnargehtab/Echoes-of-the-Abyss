@@ -5,9 +5,11 @@
  *
  * "Industrial nodule-mining vessel (SIG 18 idle; mining follows the
  * throttle, up to 68 at Overdrive). Wide cargo body, external intake dredge
- * gear; dim at rest — running lights or marks along the hull, the dredge
- * gear dark or marked no brighter — floodlit when it mines, the same lamps
- * brighter, which reads as its loud state." — said the Commune's way: "in
+ * gear, one work lamp hung under the bow on a short mount, its face down at
+ * the floor the gear works; dim at rest — running lights or marks along the
+ * hull, the dredge gear dark or marked no brighter, the work lamp as the
+ * running lights — floodlit when it mines, the same lamps brighter, which
+ * reads as its loud state." — said the Commune's way: "in
  * plan, one smooth body … a few large fins or leaves trailing aft with
  * open water between them and the body; no bristled edge; symmetric as a
  * fish is, paired fins at one station with one of the pair the larger."
@@ -23,15 +25,16 @@
  * at 75 m along +X, the hull axis at y = 0: the dredge fan's middle
  * scallop is on the bow at +37.5 and the paddle's round on the stern at
  * −37.5, 36 m across the two hold lobes and 15.4 m from the foot of
- * `growth_ring_2` under the keel to the top of `cargo_light`. 25 parts,
- * 3,900 triangles, four materials: `chitin_hull`, `growth_ridge`,
+ * `growth_ring_2` under the keel to the top of `cargo_light`. 27 parts,
+ * 4,100 triangles, four materials: `chitin_hull`, `growth_ridge`,
  * `algae_membrane` and `bio_light` at 0.9.
  *
  * Every figure here was read off the built file on 3 December 2026, after
- * the last change to its geometry: a part's box from its vertices in the
- * model's frame; a root's depth inside the body from its vertices against
- * the body's rings; a map figure on the baked albedo's alpha over 16 of
- * 255.
+ * the last change to its geometry before the work lamp: a part's box from
+ * its vertices in the model's frame; a root's depth inside the body from
+ * its vertices against the body's rings; a map figure on the baked
+ * albedo's alpha over 16 of 255. The work lamp's were read the same way
+ * on 20 December 2026, and the part and triangle counts with them.
  *
  * WHAT IT IS, from the bow:
  *
@@ -76,6 +79,7 @@
  *   the hold at x = +25.6; on the port hold lobe at (+9, z −11); on the
  *   back between the lobes at (+5.5, −1.6); on the starboard hold lobe
  *   at (−7, +11.7); on the stock at −23.5. No two answer across the keel.
+ * - **The work lamp**, under the nose: THE WORK LAMP, below.
  *
  * LARGE PARTS (docs/factions.md, at most four fins, leaves or fronds of
  * 0.15 of the length, 11.25 m, and over): one, the paddle at 15.7 m
@@ -133,7 +137,8 @@
  *   lobe drawn out aft and no wider, built: mirror 0.90 and 10.4 m,
  *   5.2 px.
  *
- * THE BLOCK CHANGED: nothing. It is the one block four navies answer.
+ * THE BLOCK CHANGED: nothing in #2028. It is the one block four navies
+ * answer, and #2197 gave it the work lamp's clause for all four.
  *
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
@@ -184,6 +189,12 @@
  *   surface, 1.39 depths long under the 2.35 `SURFACE` draws its line at
  *   (factions/pelagia.mjs), where the port's three paddles and two fluke
  *   blades were five.
+ * - **How the work lamp hangs** (#2197). The block says under the bow, on
+ *   a short mount, face down. Decided here: a bud as the running lights
+ *   are buds, 0.05 m under the brow light's radius; a stalk of the pod's
+ *   own skin and not a tendril of the fan's ridge, since it grows from
+ *   the body; under the pod's nose and not under the fan, whose plate is
+ *   the gear the beam lights the floor for.
  *
  * THE VALUE. 0.074 of the plan is brighter than a linear luminance of 0.1
  * on the baked albedo, as 0.074 of the port's was: the paddle alone is
@@ -196,15 +207,47 @@
  * lights or marks", and that is what is here: five buds of `bio_light` at
  * 0.9, the port's strength, seated half their radius in (`lightBuds`
  * `on`), three on the pod and one on each hold lobe. The fan carries
- * none: "the dredge gear dark". The audit reads 3.8 m² facing up from
- * five lit parts and names none hidden or floating. The bake at
- * E(18) = 1.63 reads a raw E of 1.86 and applies ×0.878.
+ * none: "the dredge gear dark". The work lamp is the sixth lit part. The
+ * audit reads 3.8 m² facing up from six lit parts, names `work_lamp`
+ * hidden and none floating. The bake at E(18) = 1.63 reads a raw E of
+ * 1.86 and applies ×0.878, as it did before the work lamp: the four maps
+ * came out byte for byte what they were.
  *
- * CONTACTS (`node tools/hull-models/contacts.mjs harvester-pelagia`): 29
+ * THE WORK LAMP (#2197, the owner's pick of 20 December 2026;
+ * docs/art-direction.md "A Harvester's work light"). Measured off the
+ * model:
+ *
+ * - `work_lamp`: one bud of `bio_light` at the running lights' 0.9, an orb
+ *   of 0.75 m radius cut five round by three down, so 1.24 m by 1.17 m
+ *   across and 1.5 m deep. It hangs on the keel line at x = +27, where the
+ *   pod's keel is 4.12 m under the axis and the fan's back edge lies 2 m
+ *   over the bulb's crown. Its underside is at y = −6.13, 1.56 m over the
+ *   foot of `growth_ring_2`, the model's lowest point, so the model is no
+ *   deeper.
+ * - `work_lamp_stalk`: a lobe of the pod's own `chitin_hull`, 0.66 m
+ *   across and 1.3 m long, its head 0.42 m inside the pod's keel and its
+ *   foot 0.375 m inside the bulb, half the bulb's radius. 0.5 m of it
+ *   shows between the keel and the bulb's crown. It touches the pod and
+ *   the bulb and nothing else (`contacts.mjs`).
+ * - Both lie under the pod's plan, so nothing of either shows from above:
+ *   the bounds, the outline and the maps did not move.
+ * - The beam's cone, from the middle of the bulb's underside, 78° under
+ *   the level toward the bow, 17° of half-angle: 1,153 rays met no unlit
+ *   part of the hull, and none out to 42°. The fan lies over the lamp, and
+ *   the mid tendril's foot, the nearest part ahead, is 0.77 m over the
+ *   bulb's underside and 4.2 m ahead of it.
+ *
+ * RESIDUAL AUDIT LINE: `work_lamp` shows nothing from above and the export
+ * warns on it. It cannot face up: it is the lamp a Harvester's beam leaves
+ * by its underside, at the floor under the bow. No map reads it and gate 3
+ * does not count it.
+ *
+ * CONTACTS (`node tools/hull-models/contacts.mjs harvester-pelagia`): 31
  * pairs meet and every one is a mount: the body with each ring, each
  * hold lobe, the fan, the paddle and three lamps; the middle three
  * rings with the hold lobes they run into, five pairs; each hold lobe
- * with its lamp; the fan with its seven ribs and three tendrils. The
+ * with its lamp; the fan with its seven ribs and three tendrils; the
+ * body with the work lamp's stalk and the stalk with its bulb. The
  * body is not a closed part, so that tool cannot say a part is inside
  * it: the fan, ribs and tendrils were read vertex by vertex against it
  * instead, and no vertex of any is inside. The fan is rooted through
@@ -433,6 +476,26 @@ pelagia.lightBuds(root, light, {
     ['cargo_light', 0.65, { at: [5.5, backAt(5.5, -1.6), -1.6], on: 'pod_body' }],
     ['tail_light', 0.55, { at: [-23.5, backAt(-23.5), 0], on: 'pod_body' }],
   ],
+});
+
+// "One work lamp hung under the bow on a short mount, its face down at the
+// floor the gear works" (#2197): a bulb on a short stalk grown from the
+// pod's skin under the nose, on the keel line below the fan's back edge.
+// The stalk is the body's own skin, rooted `root` inside the keel, which is
+// the back's height turned over; the bulb is seated half its radius up the
+// stalk's foot, as a bud is in a skin. Nothing of either shows from above
+// (THE WORK LAMP, the header).
+const WORK = { x: 27, r: 0.75, stalk: [0.4, 0.65], root: 0.42 };
+const STALK_Y = -backAt(WORK.x) + WORK.root - WORK.stalk[1];
+pelagia.lobe(root, chitin, {
+  name: 'work_lamp_stalk',
+  cut,
+  at: [WORK.x, STALK_Y, 0],
+  scale: [WORK.stalk[0], WORK.stalk[1], WORK.stalk[0]],
+});
+pelagia.lightBuds(root, light, {
+  cut,
+  buds: [['work_lamp', WORK.r, { at: [WORK.x, STALK_Y - WORK.stalk[1] - WORK.r / 2, 0] }]],
 });
 
 metreTrue(root, L, { drawn: L });

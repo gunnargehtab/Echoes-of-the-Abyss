@@ -359,8 +359,8 @@ than moved from it, by the owner's calls of that day:
 Life may cross the clearing row although plants may not: a crab, a fry or a fish is
 neither a tall prop nor a blocker (§3).
 
-**High's own life (#1837).** *In development with the High graphics quality's third
-look step, and not accepted. The owner chose the crater's decorative life as that step's
+**High's own life (#1837).** *Accepted with the High graphics quality's third look step
+on 17 December 2026; the slots below stay TUNABLE, as placement. The owner chose the crater's decorative life as that step's
 bodies in session on 20 November 2026.* The list above is Low's, and High draws all of it.
 Behind the Graphics quality setting the fixture stands more, where
 [the target's](screenshots/issue-1799/README.md) Home and Close cameras read a body:
@@ -474,8 +474,8 @@ motion holds it there: the fry's at 159 degrees round its loop, 50 m ahead of th
 eye, and the outer fish's at 90, south of its centre, in the Corvette's beam. Both loops
 lie over the outside rim's 600 m floor. They are decoration under every rule of this section: no reaction,
 no collision, no tell, the same loop for every client, held still under reduced motion.
-The numbers are TUNABLE in `FREE_WATER_HIGH_LIFE` (`packages/shared/src/constants.ts`)
-until the owner accepts a frame. How a body is lit there, and the one light a fry
+The numbers are TUNABLE in `FREE_WATER_HIGH_LIFE` (`packages/shared/src/constants.ts`),
+since this section writes bands and not slots. How a body is lit there, and the one light a fry
 carries, are [art-direction.md](art-direction.md#life-in-the-worlds-light)'s.
 
 **A school before the vent's light (#1856).** *Accepted on 24 November 2026, on the named
@@ -628,8 +628,8 @@ every rule of this section: no reaction, no collision, no tell, the same river f
 client, held still under reduced motion. The numbers stay TUNABLE in
 `FREE_WATER_HIGH_LIFE.BLOOM`, accepted with the band (#1939).
 
-**High's own vents (#1837).** *In development with the same look step, and not accepted.
-The owner chose an authored stand on the rim in session on 20 November 2026, against
+**High's own vents (#1837).** *Accepted with the same look step on 17 December 2026; the
+slots stay TUNABLE, as placement. The owner chose an authored stand on the rim in session on 20 November 2026, against
 frames from another map and against leaving the vents out.* At High the fixture stands
 one vent stand, by authored slots as its plants are: two `env-vent-chimney` and three
 `env-vent-basalt`, the Thermal Veins' retained kit, each at scale 1. Low stands none of
@@ -647,8 +647,8 @@ and 164 m south of the Light Scout's, on the floor 300 m under both. From the Cl
 it is 421 m off, between those two hulls, and its light reaches both their rings.
 [art-direction.md](art-direction.md#the-vents-at-work) has that reading, how the slot was
 found and what a chimney breathes there at High. The slots are TUNABLE in
-`FREE_WATER_HIGH_VENTS` (`packages/shared/src/constants.ts`) until the owner accepts a
-frame.
+`FREE_WATER_HIGH_VENTS` (`packages/shared/src/constants.ts`), since this section writes
+bands and not slots.
 
 **The wildlife choice is an explicit, narrow extension of the bible.** Keeping only
 the existing stipples would preserve today's presentation but not the requested close
@@ -1123,7 +1123,7 @@ its ink with them:
 
 **At the High graphics quality** the crater is judged again from the survey dolly (#1891),
 where it still read as built: panels with outlines, a black pocket and a square edge. That
-look is in development and moves no ground. The water over each floor takes its light,
+look was accepted on 17 December 2026, and it moves no ground. The water over each floor takes its light,
 each wall hides the Lid's glow from the floor under it, and the survey ink fades with the
 ground it lies on ([art-direction.md](art-direction.md#the-crater-from-above)). The
 ground also runs on 2,000 m past the map's edge and falls away to the map's floor: the

@@ -32,7 +32,7 @@
  * (limit 5). The ground and a hull shadow a mote as they shadow the cone.
  * Where a mote stands is a fixed table and the sink, and answers nothing.
  *
- * TUNABLE until a frame of this step is accepted: `HIGH_GRAPHICS.MOTES` in
+ * SPEC since the owner accepted this step on 17 December 2026 (#2175): `HIGH_GRAPHICS.MOTES` in
  * packages/shared/src/constants.ts.
  */
 

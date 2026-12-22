@@ -1,6 +1,7 @@
 /**
  * #1683's moving-camera clip, a run-game `--steps` module: the camera goes
- * from the opening pose (§9's H) down to the low court (§9's L) and holds.
+ * from the opening pose (§9's H) down to the low court (§9's L) and holds,
+ * or out to another end (`TO`, below).
  *
  *   RECORD_VIDEO=<dir> VIEW_W=1920 VIEW_H=1080 \
  *     node .claude/skills/run-game/scripts/drive.mjs --entry tutorial \
@@ -22,8 +23,23 @@ import { join } from 'node:path';
 
 const OUT = process.env.CLIP_OUT ?? process.env.RECORD_VIDEO ?? '.';
 const TAG = process.env.TAG ?? 'clip-H-to-L';
-/** §9's L: focus (2550, 2750) at 1,450 m, 650 m out, pitch 12°. */
-const LOW = { x: 2550, z: 2750, distance: 650, pitchDeg: 12 };
+/**
+ * §9's L: focus (2550, 2750) at 1,450 m, 650 m out, pitch 12°. `TO` names
+ * another end, "x,z,distance,pitch,depth" with `seabed` for a focus on the
+ * ground: §9's S is `TO=2500,2000,6500,55,seabed`, the pull-out §11's "S"
+ * clause is watched on (no surface shimmers in motion).
+ */
+const TO = process.env.TO?.split(',') ?? null;
+const LOW =
+  TO === null
+    ? { x: 2550, z: 2750, distance: 650, pitchDeg: 12, focusDepthM: 1450 }
+    : {
+        x: Number(TO[0]),
+        z: Number(TO[1]),
+        distance: Number(TO[2]),
+        pitchDeg: Number(TO[3]),
+        focusDepthM: TO[4] === 'seabed' ? null : Number(TO[4]),
+      };
 const HOLD_MS = Number(process.env.HOLD_MS ?? 2000);
 const STEPS = Number(process.env.STEPS ?? 120);
 
@@ -61,7 +77,7 @@ export default async ({ page }) => {
           {
             pitchDeg: mix(from.pitchDeg, low.pitchDeg),
             yawDeg: 0,
-            focusDepthM: 1450,
+            focusDepthM: low.focusDepthM,
           }
         );
         await frame();

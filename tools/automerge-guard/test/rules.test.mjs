@@ -80,6 +80,11 @@ test("the root CLAUDE.md holds the freeze, so it is the loop's own rules", () =>
   assert.deepEqual(kinds(['CLAUDE.md']), [['CLAUDE.md', RULES]]);
 });
 
+test("REVIEW.md holds the critic's hard rules, so it is the loop's own rules", () => {
+  assert.deepEqual(kinds(['REVIEW.md']), [['REVIEW.md', RULES]]);
+  assert.deepEqual(blockedPaths(['docs/REVIEW.md', 'review.md']), []);
+});
+
 test('a nested CLAUDE.md or a near name is not the root file', () => {
   assert.deepEqual(
     blockedPaths([

@@ -196,6 +196,8 @@ describe('the crater’s life in the world’s light (#1837)', () => {
     assert.ok(shader.uniforms.uHullPools);
     assert.ok(shader.uniforms.uSearchCount);
     assert.ok(shader.uniforms.uSpillAt, 'and the lanterns’');
+    // The world's sources, each from where it stands, are a hull's alone (#2216).
+    assert.equal(shader.uniforms.uHullSources, undefined);
   });
 });
 

@@ -1,0 +1,16 @@
+diff --git a/packages/backend/src/sim/maps/freeWaterSlice.ts b/packages/backend/src/sim/maps/freeWaterSlice.ts
+index d75d601bd..bbc6d6370 100644
+--- a/packages/backend/src/sim/maps/freeWaterSlice.ts
++++ b/packages/backend/src/sim/maps/freeWaterSlice.ts
+@@ -77,8 +77,9 @@ export const FREE_WATER_SLICE: MapDefinition = {
+   spawns: [{ x: 625, y: 1875, foundryOffsetX: 0, foundryOffsetY: 0 }],
+   openingFleet: [
+     { kind: UnitKind.LightScout, x: 625, y: 1875, depth: 300, heading: 0 },
+-    { kind: UnitKind.Corvette, x: 625, y: 2125, depth: 300, heading: 0 },
+-    { kind: UnitKind.Harvester, x: 375, y: 1875, depth: 300, heading: 0 },
++    // Two hulls of one kind beside the vents, turned: one high, one low.
++    { kind: UnitKind.Corvette, x: 640, y: 2060, depth: 300, heading: 0.9 },
++    { kind: UnitKind.Corvette, x: 420, y: 2060, depth: 540, heading: 0.9 },
+   ],
+   resources: [],
+   hazards: [],

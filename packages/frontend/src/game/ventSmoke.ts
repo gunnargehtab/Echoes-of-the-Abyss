@@ -32,7 +32,7 @@
  * releases for the world (docs/art-direction.md, "What the world layer may do
  * at High"). Reduced motion holds the clock, so each column stands still.
  *
- * TUNABLE until a frame of this step is accepted: `HIGH_GRAPHICS.VENT` in
+ * SPEC since the owner accepted this step on 17 December 2026 (#2175): `HIGH_GRAPHICS.VENT` in
  * packages/shared/src/constants.ts.
  */
 
@@ -278,6 +278,11 @@ export class VentSmoke {
   /** Columns standing, for the probe and the tests. */
   get plumes(): number {
     return this.sites.length;
+  }
+
+  /** Every column's mouth, in the order built, as ventPlume.ts lists its own. */
+  get standing(): readonly PlumeSite[] {
+    return this.sites;
   }
 
   /** The vent's light at the mouth as last written, linear RGB, for the tests. */

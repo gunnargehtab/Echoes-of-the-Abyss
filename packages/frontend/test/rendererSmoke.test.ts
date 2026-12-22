@@ -168,6 +168,7 @@ import {
 } from '../src/game/uiScale.ts';
 import { clipSegment } from '../src/game/rimClip.ts';
 import { HULL_LENGTH_M } from '../src/game/silhouettes.ts';
+import type { RosterBatches } from '../src/game/rosterBatches.ts';
 import { buildTemplate, instantiate } from '../src/game/rosterModels.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { lampHaloStatus } from '../src/game/lampHaloStatus.ts';
@@ -2709,6 +2710,120 @@ describe('renderer smoke test: the conn view', () => {
     }
   });
 
+  it('shades the ground under an own hull in its own shape at High, and no contact’s (#2216)', async () => {
+    // docs/art-direction.md, "A hull's shadow on the ground": High draws an
+    // own entity's shadow as one call of the canvas pass, a contact keeps its
+    // disc (limit 2), and Low keeps every disc it had.
+    type Handle = { own: boolean; cue: number; widthM: number; mesh: Mesh };
+    type Inner = {
+      unitHandles: Map<number, Handle>;
+      structureHandles: Map<number, Handle>;
+      trackHandles: Map<number, Handle>;
+      cues: { shadowAt: (slot: number) => { radius: number } };
+    };
+    type Probes = {
+      __perspectiveProbe: () => { graphicsQuality: { groundShadowTiles: number } };
+      __perspectiveQuality?: (quality: 'low' | 'high') => string;
+    };
+    const world = await boot();
+    // Held still, or the track would age into a ghost and leave the view.
+    const clock = mock.method(performance, 'now', () => 100_000);
+    try {
+      world.chart.applySnapshot(cannedSnapshot(2000));
+      const probes = (globalThis as unknown as { window: Probes }).window;
+      const inner = world.conn as unknown as Inner;
+      const look = (quality: 'low' | 'high') => {
+        assert.equal(probes.__perspectiveQuality!(quality), quality);
+        // A track is stood on the frame that draws it, and again at a new
+        // quality, so the handles are read here.
+        world.frame(1);
+        const own = [...inner.unitHandles.values(), ...inner.structureHandles.values()];
+        const contacts = [...inner.trackHandles.values()];
+        // No sprite loads here, so each is given the width its outline would.
+        for (const handle of [...own, ...contacts]) handle.widthM = 60;
+        world.conn.applySnapshot(cannedSnapshot());
+        world.frame(3);
+        const discs = (handles: Handle[]) =>
+          handles.filter((handle) => inner.cues.shadowAt(handle.cue).radius > 0).length;
+        return {
+          held: own.length,
+          own: discs(own),
+          contacts: discs(contacts),
+          tiles: probes.__perspectiveProbe().graphicsQuality.groundShadowTiles,
+          calls: world.gl.frameDraws.map(
+            (pass) => [...pass].filter((o) => o.name === 'own_ground_shadows').length
+          ),
+        };
+      };
+      const low = look('low');
+      assert.ok(low.held > 0);
+      assert.equal(low.own, low.held, 'Low draws a disc under every own entity');
+      assert.ok(low.contacts > 0, 'and under a contact');
+      assert.ok(low.tiles === 0 && low.calls.every((n) => n === 0));
+
+      const high = look('high');
+      assert.equal(high.held, low.held);
+      assert.equal(high.own, 0, 'no disc under an own entity at High');
+      assert.equal(high.contacts, low.contacts, 'a contact keeps its disc');
+      assert.ok(high.tiles > 0, 'High lays ground tiles');
+      // Each lies under its hull and turned as the hull is: its bow is the
+      // plan's +X.
+      let mesh: Mesh | undefined;
+      world.gl.lastScene!.traverse((o) => {
+        if (o.name === 'own_ground_shadows') mesh = o as Mesh;
+      });
+      const laid = mesh!.geometry.getAttribute('aAt');
+      const turned = cannedSnapshot().units.filter((unit) => unit.heading !== 0);
+      assert.ok(turned.length > 0);
+      for (const unit of turned) {
+        const { x, z } = inner.unitHandles.get(unit.id)!.mesh.position;
+        let found = false;
+        for (let i = 0; i < high.tiles; i++) {
+          if (Math.hypot(laid.getX(i) - x, laid.getY(i) - z) > 0.01) continue;
+          found = true;
+          const off = Math.hypot(
+            laid.getZ(i) - Math.cos(unit.heading),
+            laid.getW(i) - Math.sin(unit.heading)
+          );
+          assert.ok(off < 1e-5, `unit ${unit.id} heads ${unit.heading}`);
+        }
+        assert.ok(found, `unit ${unit.id} has a shadow under it`);
+      }
+      assert.equal(
+        high.calls.reduce((a, b) => a + b, 0),
+        1,
+        'in one call'
+      );
+      assert.equal(
+        world.gl.frameTargets[high.calls.indexOf(1)],
+        null,
+        'to the canvas, over the lit world'
+      );
+
+      assert.deepEqual(look('low'), low, 'and Low again is what it was');
+
+      // A lost context takes the mesh's buffers with it. Kept in the scene, it
+      // drew its last shadows beside the new mesh's, and at Low as well.
+      const meshes = () => {
+        let n = 0;
+        world.gl.lastScene!.traverse((o) => (n += o.name === 'own_ground_shadows' ? 1 : 0));
+        return n;
+      };
+      look('high');
+      assert.equal(meshes(), 1);
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+      assert.equal(meshes(), 0, 'a lost context leaves no shadow behind');
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      assert.deepEqual(look('high'), high, 'one mesh again once restored');
+      assert.equal(meshes(), 1);
+      assert.deepEqual(look('low'), low);
+      assert.equal(meshes(), 0);
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('keeps one ember cloud however often the dressing is rebuilt (#1906)', async () => {
     // docs/style-neon-noir.md "World light": an ember draws `vent-ember` at
     // 0.55 times its flicker. A cloud a rebuild leaves behind adds on top of
@@ -2774,6 +2889,8 @@ describe('renderer smoke test: the conn view', () => {
           searchlights: 0,
           castBytes: 0,
           beamMotes: 0,
+          groundShadowTiles: 0,
+          groundShadowBytes: 0,
           frameGpuBudgetMs: 8,
         },
         'Low holds nothing of High’s'
@@ -9035,10 +9152,15 @@ describe("where a marker's name stands (#1662)", () => {
     // docs/art-direction.md, "An own hull's searchlight", and limit 5: "A
     // hull on Silent Running does not floodlight the seabed." Counted here as
     // beams and draws; the pixels are docs/screenshots/issue-1836.
-    const template = buildTemplate(await parsedModel('corvette-pelagia'), {
-      unit: UnitKind.Corvette,
-      faction: Faction.Pelagia,
-    });
+    // The template High draws an own hull from: it alone holds where the
+    // model's lamps stand, and a beam starts at one (#2177).
+    const template = buildTemplate(
+      await parsedModel('corvette-pelagia'),
+      { unit: UnitKind.Corvette, faction: Faction.Pelagia },
+      'standard',
+      undefined,
+      true
+    );
     const world = await boot();
     try {
       const probes = (
@@ -9082,39 +9204,34 @@ describe("where a marker's name stands (#1662)", () => {
 
       assert.equal(probes.__perspectiveQuality('high'), 'high');
       apply(48, false);
-      // A Corvette's class carries two lamps, the bow's and the mast's (#1845;
-      // docs/asset-prompts-3d.md, "Searchlights a hull class throws").
-      assert.equal(beams(), 2, 'the loud Corvette throws one from each lamp');
-      // Each beam's lamp first draws what stands in its cone: the cladding of
-      // the own models, a pass a beam, into the one target of the casters.
+      // Every class throws one beam (#2186; docs/asset-prompts-3d.md,
+      // "Searchlights a hull class throws"), though the Commune's Corvette
+      // draws a mast lamp too ("The lamp each beam starts at").
+      assert.equal(beams(), 1, 'the loud Corvette throws one beam');
+      // The beam's lamp first draws what stands in its cone: the cladding of
+      // the own models, a pass a beam, into the target of the casters.
       assert.deepEqual(probes.__perspectiveProbe().passes.slice(0, 2), ['high-cast', 'high-world']);
-      const casts = world.gl.frameDraws.slice(0, 2);
       // This fixture's model is handed to its handle and is in no batch, so
       // a lamp here sees nothing: none of the ground, the props or the marks
       // (searchlightCast.test.ts holds what a batch's cladding draws).
-      for (const drawn of casts) assert.equal(drawn.length, 0, 'a lamp sees no part of the world');
-      assert.equal(
-        world.gl.frameTargets[0],
-        world.gl.frameTargets[1],
-        'a tile a beam of one target'
-      );
-      assert.notEqual(world.gl.frameTargets[1], world.gl.frameTargets[2]);
+      assert.equal(world.gl.frameDraws[0]!.length, 0, 'a lamp sees no part of the world');
+      assert.notEqual(world.gl.frameTargets[0], world.gl.frameTargets[1]);
       assert.ok(probes.__perspectiveProbe().graphicsQuality.castBytes > 0);
       // The cones have no pass of their own: one more instanced draw, into
       // the scatter pass's target and over the sources' volumes.
       assert.ok(probes.__perspectiveProbe().passes.includes('high-scatter'));
       const lit = world.gl.frameDraws.length;
-      assert.equal(world.gl.frameDraws[4]!.length, 1, 'every beam is one instanced draw');
-      assert.equal(world.gl.frameTargets[4], world.gl.frameTargets[3], 'into the one target');
+      assert.equal(world.gl.frameDraws[3]!.length, 1, 'every beam is one instanced draw');
+      assert.equal(world.gl.frameTargets[3], world.gl.frameTargets[2], 'into the one target');
       // Its snow is one more draw of the world pass, and no pass.
-      assert.equal(motes(), 2 * HIGH_GRAPHICS.MOTES.COUNT, 'each beam shows a cell of the snow');
+      assert.equal(motes(), HIGH_GRAPHICS.MOTES.COUNT, 'the beam shows a cell of the snow');
       const litWorld = worldDraws();
 
       apply(5, true);
       assert.equal(beams(), 0, 'and none on Silent Running');
       assert.equal(
         world.gl.frameDraws.length,
-        lit - 3,
+        lit - 2,
         'the sources alone again, and no lamp looks'
       );
       assert.equal(probes.__perspectiveProbe().passes[0], 'high-world');
@@ -9130,6 +9247,57 @@ describe("where a marker's name stands (#1662)", () => {
       );
       assert.equal(beams(), 0, 'Low again throws none');
       assert.equal(motes(), 0, 'and shows none');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it("draws a hull into its own beam's map, and measures the lamp's housing as the hull is drawn (#2185)", async () => {
+    // docs/art-direction.md, "A hull stands in its own beam": the casters' pass
+    // "draws the thrower as it draws any model in the cone", and plate within
+    // `LAMPS.FITTING_M` of the lamp, "at the scale the hull is drawn", is its housing.
+    const template = buildTemplate(
+      await parsedModel('corvette-pelagia'),
+      { unit: UnitKind.Corvette, faction: Faction.Pelagia },
+      'standard',
+      undefined,
+      true
+    );
+    const world = await boot();
+    try {
+      const view = window as unknown as {
+        __perspectiveProbe: () => { passes: string[] };
+        __perspectiveQuality: (quality: 'low' | 'high') => string;
+        __perspectiveSearchlights: () => { lights: { caster: number; fittingM: number }[] };
+      };
+      const { unitHandles, models } = world.conn as unknown as {
+        unitHandles: Map<number, { model: unknown; modelKey: string }>;
+        models: RosterBatches;
+      };
+      assert.equal(view.__perspectiveQuality('high'), 'high');
+      // The one model in a batch, so whatever a lamp draws is the thrower.
+      const model = instantiate(template);
+      Object.assign(unitHandles.get(11)!, { model, modelKey: 'test' });
+      models.attach(model);
+      const beamAt = (dollyM: number) => {
+        const snapshot = cannedSnapshot();
+        const { x, y } = Object.assign(snapshot.units[0]!, { sig: 48, silentRunning: false });
+        world.conn.focusWorld(x, y, dollyM);
+        world.conn.applySnapshot(snapshot);
+        world.frame(3);
+        const { lights } = view.__perspectiveSearchlights();
+        assert.equal(lights.length, 1, 'the premise: the Corvette alone throws');
+        assert.equal(lights[0]!.caster, model.caster, 'and the beam knows its hull');
+        assert.equal(view.__perspectiveProbe().passes[0], 'high-cast');
+        assert.ok(world.gl.frameDraws[0]!.length > 0, "its cladding is in its own beam's map");
+        const drawn = model.root.scale.x / model.baseScale;
+        assert.ok(
+          Math.abs(lights[0]!.fittingM - HIGH_GRAPHICS.LAMPS.FITTING_M * drawn) < 1e-9,
+          `the housing is ${HIGH_GRAPHICS.LAMPS.FITTING_M} m of the hull as drawn`
+        );
+        return drawn;
+      };
+      assert.notEqual(beamAt(400), beamAt(6000), 'the premise: the dolly redraws the hull larger');
     } finally {
       world.teardown();
     }

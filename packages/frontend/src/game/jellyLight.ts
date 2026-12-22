@@ -32,8 +32,9 @@
  * skin's own glow already: a slot's index is its bell's instance id, so each
  * instance skips its own, and a lone lantern is exactly what it was.
  *
- * TUNABLE until a frame of this step is accepted: `HIGH_GRAPHICS.LIFE.JELLY`
- * in packages/shared/src/constants.ts.
+ * SPEC since the owner accepted the jelly on 13 December 2026 (#1939) and
+ * its spill on 17 December 2026 (#2175): `HIGH_GRAPHICS.LIFE.JELLY` in
+ * packages/shared/src/constants.ts.
  */
 
 import {

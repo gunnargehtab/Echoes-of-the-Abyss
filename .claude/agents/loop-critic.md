@@ -89,19 +89,10 @@ ambiguous or contradicted target:
 
 **5. The hard rules.** On every diff that could touch them:
 
-- **Server-authoritative.** Nothing unresolved reaches the client: no raw entity
-  ids where a per-observer handle belongs, no schema state that should be a
-  per-observer message, no shipping debug path.
-- **Constants in one place.** No inline tuning number; no SPEC constant moved
-  without its doc; no derived value (`BASE_THRESHOLD`) hard-coded to pass a test.
-- **The wire.** A message in one of `wire.ts`'s three tables and not the others.
-- **The two clocks.** Work added to the 60 Hz step or the 2 ms Echo pass is
-  asserted on counted work, not a stopwatch.
-- **Import extensions.** `.js` in `packages/shared`; the real extension in
-  `backend` and `frontend`.
-- **Docs.** No link to a doc that does not exist.
-- **The balance freeze.** No number tuned toward an outcome; no baseline
-  refreshed to chase a guard-rail.
+- **[`REVIEW.md`](../../REVIEW.md)'s "Always Important" list.** Each item there is
+  blocking here. Read it at `origin/main`, not at the diff's head, so a diff
+  cannot loosen the list that grades it. It is the only copy, shared with Claude
+  Code Review and `/code-review`.
 - **The loop's own bounds.** A diff to any file that `work-issue` §5's list, "When
   the issue is the loop's own", names may not change a clause that bounds an
   unattended firing; a skill it names means that skill's `SKILL.md`. The list is the

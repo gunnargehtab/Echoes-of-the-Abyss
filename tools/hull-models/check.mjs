@@ -76,7 +76,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readGlb, boundsOf, finishFields, diffNodes } from './glb.mjs';
+import { readGlb, boundsOf, finishFields, diffNodes, windingFault } from './glb.mjs';
 import { decodeGray, decodeRgb } from './png.mjs';
 import { drawTrimSheet } from './trim.mjs';
 import { navyTrims, sheetPath } from './sheets.mjs';
@@ -503,12 +503,32 @@ try {
         `  bring each onto the navy's one \`ink\` value (node tools/hull-models/finishes.mjs ${navy})`
     );
   }
+
+  // Every closed part faces out (glb.mjs `windingFault`, #2187). A file can
+  // match its script exactly and still be wound wrong, since the script wrote
+  // both, so this reads the committed files, whatever the filter.
+  const glbs = readdirSync(models).filter((f) => f.endsWith('.glb'));
+  let inward = 0;
+  for (const file of glbs.sort()) {
+    const faults = readGlb(join(models, file))
+      .parts.map((part) => [part.name, windingFault(part)])
+      .filter(([, fault]) => fault);
+    if (!faults.length) continue;
+    failed++;
+    inward++;
+    console.error(
+      `✗ ${file}: ${faults.length} closed part${faults.length > 1 ? 's face' : ' faces'} inward:\n    ` +
+        faults.map(([name, fault]) => `${name}: ${fault}`).join('\n    ') +
+        '\n  wind the generator outward (seabed.mjs `closedOutward` is the rule), re-run the script'
+    );
+  }
+  if (!inward) console.log(`✓ every closed part of ${glbs.length} models faces out`);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
 
 if (failed) {
-  console.error(`\n${failed} drifted or split`);
+  console.error(`\n${failed} drifted, split or wound inward`);
   process.exit(1);
 }
 console.log('\nevery script matches its file');

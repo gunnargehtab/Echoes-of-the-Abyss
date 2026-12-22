@@ -306,7 +306,7 @@ gate 6 for cost. Its numbers:
 | What | Bound | Reduced motion |
 | --- | --- | --- |
 | Lamps | Four, on the intact state's south face, two on each pier, +20 to +40 m, at least 40 m apart; `civic-lamp` glass at an effective emissive luminance of at most 0.11, under the ember's 0.18. None on the ruined state | Held at their steady level |
-| Lamp pools | Each lamp lights the arch's own stone within 20 m, falling to nothing there, so no two pools overlap. The brightest lit stone stays under its lamp, under a vent ember's mean breath, and under the escorts' brightest lamp pixel in the same frame, so the flight stays the first read. Nothing else takes the light; no scene light, shadow or halo | Steady with their lamps |
+| Lamp pools | Each lamp lights the arch's own stone within 20 m, falling to nothing there, so no two pools overlap. The brightest lit stone stays under its lamp, under a vent ember's mean breath, and under the escorts' brightest lamp pixel in the same frame, so the flight stays the first read. Lit stone is what a pool lights: a part the rig's key already holds over a lamp's glass, as lamp 1's housing rim and a rib's end beside it are at C, is not the pool's (21 December, §11). Nothing else takes the light; no scene light, shadow or halo | Steady with their lamps |
 | Flicker | A lamp dips to 60 % for one or two 200 ms buckets, at most once in any 2 s; no two lamps dip in one bucket; never above the steady level | No dips |
 | Sift | At most 8 sites on the intact state and 4 on the ruined; at most 256 motes; sinks only, at no more than twice the marine snow's rate, stepping on the 5 Hz grid as the field haze does; the silt colour, capped at 0.10 of it | Held still |
 | Sway | At most six hung fittings, at most 1.5 m at the free end, periods 9–14 s; each fitting's axis is its own, spread over at least 120° across the set | Held at rest |
@@ -349,7 +349,11 @@ inputs, not new gameplay or asset dimensions.
 
 Supply an unedited 12-second clip at C: four seconds held, a short ordinary horizontal
 move by one selected escort within the court, then Stop and the settling view.
-Show the live flight reading and existing wake; no dive or unlock. Repeat the clip with
+Show the live flight reading and existing wake; no dive or unlock. Since 3 December C's
+focus stands 150 m over the escorts, and an order given with the focus raised lands on the
+focus plane, so the move is filmed from C's pose with its focus at the escorts' depth,
+1,450 m, and ordered onto the deeper water north of z 2,250 m, since an order over the
+court's floor follows it 20 m down (21 December, #1683). Repeat the clip with
 reduced motion. It must read as a quiet occupied place, not a still made lively by
 post-processing. Demonstrate sonar and construction refusal separately, with their real
 feedback, rather than triggering either to improve the frame.
@@ -367,7 +371,9 @@ mean breath at a C-matched station on the West Approach's nearest chimney. The l
 must sit under both and under the escorts' brightest lamp pixel in the same frame, and the
 frame inside the 85–90 % darkness budget, which is 95–97 % at C under the tall arch (§11,
 3 December). One escort's pixels at the same SIG must not
-change between the pair.
+change between the pair. A pixel on a hull's edge mixes the hull with what stands behind it,
+and that blend is not the hull changing (21 December, §11): the clause holds while no pixel
+further in is drawn differently.
 
 The non-target control is the standard `ventfront-divide` match with the study requested,
 compared with it off. Also return from the tutorial to that standard path and inspect
@@ -639,9 +645,38 @@ criterion a window or mask answers held. The owner put the last call on them on 
 | --- | --- | --- |
 | The lean, and rounds 10 and 11 | Keep the lean, and open the ring's back in round 10, since at H the plain lit back is still most of what the arch shows; the alternatives were a cause the owner names, sending the lean back, or accepting the look as it stands with no further round | **Accept the look as it stands; no further round** |
 
-The leaning arch is the accepted look of the opening, behind the study's flag. What #1683
-still owes is §9's set on it
-([issue-1683](screenshots/issue-1683/README.md#not-taken-here), "Not taken here").
+The leaning arch is the accepted look of the opening, behind the study's flag.
+
+### Decision of 21 December
+
+§9's set was read on the accepted arch on 21 December, on a software rasteriser
+([issue-1683](screenshots/issue-1683/README.md#9s-set-on-the-accepted-arch-21-december),
+"§9's set on the accepted arch"). Every criterion below that `criteria.mjs` reads held again.
+Two readings came back short of §8's and §9's words, and "S" below is the owner's eye, so
+all three went to the owner, who took the recommendation where one was made.
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| "S": whether a drift line reads as a chart mark, and whether a surface shimmers in motion | None on the look. The software clips show no true motion, so the shimmer is best called on the GPU clips | **The drift lines hold; the shimmer waits for the GPU clips** |
+| §8's "the brightest lit stone stays under its lamp", at C: the rim of lamp 1's housing and a rib's lit end beside it read 125 over that lamp's glass at 98, with the pools on or off, and a pool adds at most 10 levels | It holds, as #1637 read it: lit stone is what a pool lights; the alternatives were that nothing of the arch inside a pool may read over its lamp, which reopens the look, or a GPU reading first | **Holds: lit stone is what a pool lights** |
+| §9's "one escort's pixels must not change", with the study on: 140 pixels change at C and 20 at H by up to 2 levels of 255, and 240 at L by up to 27, one of them, by one level, in a hull's interior; at H 12 pixels of three contacts' hulls change by one. Two takes of either half are identical | It holds: what stands behind those edges differs between the halves, and an edge pixel mixes the two; the alternatives were that no escort pixel may change at all, which reopens the look, or a GPU reading first | **Holds: an edge's blend is not the hull changing** |
+
+§8's pools row and §9's pair carry the two readings. No round is reopened, and neither reading
+is asked for on the GPU. §9's clips were taken in real time on the named GPU the same day
+([issue-1683](screenshots/issue-1683/README.md#the-clips-on-the-gtx-1070)), and on them the
+owner called "S"'s shimmer the same day: no surface shimmers, and it holds
+([#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683#issuecomment-7927869333)).
+That was the last call on the arch.
+
+The ember had been read at the probe's first chimney, as #1637 read it, and not at §9's, the
+West Approach's nearest to the arch
+([#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211)). It was read there
+the same day, at (703, 2288, 1,472 m), on a software rasteriser
+([issue-1683](screenshots/issue-1683/README.md#the-ember-at-9s-chimney), "The ember at §9's
+chimney"): a mean of 91 to 102 with the stack's own lit mouth left out of the read, against
+74 to 84 at the first read the same way, the 74 a low bound, and 103 to 108 as #1637 took
+it, against 79 to 86. Every reading §8 and this section hold under the ember's mean stays
+under each of those, so nothing went to the owner.
 
 ### Permitted changes and their bounds
 
@@ -725,7 +760,8 @@ itself.
 - **L.** The crown face's window and the Descent wall's differ by at least 5 luma, by mean.
   The window lies about 13 px under the HUD's top bar at L, so a taller arch or a lower pose
   would put it out of the frame (3 December, kept).
-- **S.** No drift line reads as a chart mark, and no surface shimmers in motion.
+- **S.** No drift line reads as a chart mark, and no surface shimmers in motion. The owner
+  held the first on 21 December, and the second the same day on the GPU clips.
 
 The evidence is §9's whole set: H, C, L and S at T+00:30, the transit pair, the motion clips,
 reduced motion, the palettes, the `ventfront-divide` control, and GPU time with the bounce and
