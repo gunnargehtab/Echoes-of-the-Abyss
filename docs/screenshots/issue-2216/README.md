@@ -82,14 +82,24 @@ drives exited 0 with no console error.
 | The vents | [deut](gpu/vent-close-deuteranopia.jpg) | [prot](gpu/vent-close-protanopia.jpg) | [trit](gpu/vent-close-tritanopia.jpg) |
 | The Corvette from the vents | [deut](gpu/vent-side-deuteranopia.jpg) | [prot](gpu/vent-side-protanopia.jpg) | [trit](gpu/vent-side-tritanopia.jpg) |
 
-- **The palettes.** The light on the flank takes the vent's colour in each, and the hull keeps
-  its navy's. The scout's shadow reads on the glow in all three.
+- **The palettes.** The Corvette's keel turns the vent's colour in each. In deuteranopia and
+  protanopia the flank over it goes mauve, between the vent's and the navy's blue, and the
+  back, fins and tail stay blue. In tritanopia it goes khaki, as in the standard palette. The
+  scout's shadow reads on the glow in all three.
 - **Reduced motion.** Two shots 20 s apart at Close and at Home, by
-  [held.mjs](../issue-2154/held.mjs): held, 0.00% of pixels move by more than 8 of 255. With
-  motion on, 7.40% and 5.76% do.
-- **The station table** is [Gate 6](#gate-6) above. No code has changed since that tree.
+  [held.mjs](../issue-2154/held.mjs), read by `node tools/render-stack/framediff.mjs <a> <b>
+  --over=8`. Held, 0.00% of pixels move by more than 8 of 255
+  ([close-a](gpu/held-close-a.png), [close-b](gpu/held-close-b.png),
+  [home-a](gpu/held-home-a.png), [home-b](gpu/held-home-b.png)). With motion on, 7.40% and
+  5.76% do ([close-a](gpu/moving-close-a.png), [close-b](gpu/moving-close-b.png),
+  [home-a](gpu/moving-home-a.png), [home-b](gpu/moving-home-b.png)).
+- **The station table** is [Gate 6](#gate-6) above. Nothing drawn has changed since that tree.
+- **Two limits no frame shows.** `HULL_SHADOW.OVERHEAD_M` and `GROW_M` were each taken off in
+  the shadow's shader, and the nine High cameras above drawn again. Outside the match clock
+  and the dock's scope, no pixel moved by more than 1 of 255 without `OVERHEAD_M`. Without `GROW_M`, 14 pixels on a ridge in the deep frame moved
+  by 2 to 4. So neither was accepted by eye, and both stay TUNABLE.
 
-[run.sh](gpu/run.sh) takes every drive above, in about 27 minutes, with
+[run.sh](gpu/run.sh) takes every drive above, in about 30 minutes, with
 [clip.mjs](gpu/clip.mjs) for the clip.
 
 ## The software frames, all at High

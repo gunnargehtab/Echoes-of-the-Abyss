@@ -189,7 +189,7 @@ hull** ([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)
 after the slice, on 22 December 2026, on the named GPU's frames of
 [issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run): the rig falls with
 depth, a source lights a hull beside it, and a hull's ground shadow has its shape. Its
-numbers are SPEC too. The numbers left TUNABLE
+numbers are SPEC too, but for two limits no frame shows. The numbers left TUNABLE
 in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
@@ -521,7 +521,9 @@ fragment reads the few that can reach it.
 [issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run)).
 It answers the same frame. The owner took the soft edge as built on dark ground too, where
 it is harder to find than the disc was. Its numbers are SPEC, held to
-`HIGH_GRAPHICS.HULL_SHADOW` the same way.*
+`HIGH_GRAPHICS.HULL_SHADOW` the same way. Two stay TUNABLE: with either limit taken off,
+the accepted frames look the same
+([issue-2216](screenshots/issue-2216/README.md#the-promotion-run)).*
 
 A hull's height over its own shadow is its depth ("Depth is drawn, not implied", below).
 That shadow was a flat black disc, and over High's lit water it painted a hard grey ellipse
@@ -555,8 +557,8 @@ read wherever it hangs.
 | How far the edge spreads each side of the outline, the same two ways, metres | `HULL_SHADOW.SOFT_M` | 2, 14 |
 | How much of the plan's half-width the edge may eat | `HULL_SHADOW.CORE` | 0.6 |
 | Half-width it is held to at the far dollies, pixels | `HULL_SHADOW.MIN_HALF_PX` | 3 |
-| The most a plan is widened to reach it, metres | `HULL_SHADOW.GROW_M` | 5 |
-| Ground over the hull's top across which the shadow goes, drawn metres | `HULL_SHADOW.OVERHEAD_M` | 4 |
+| The most a plan is widened to reach it, metres (TUNABLE, no frame shows it) | `HULL_SHADOW.GROW_M` | 5 |
+| Ground over the hull's top across which the shadow goes, drawn metres (TUNABLE, no frame shows it) | `HULL_SHADOW.OVERHEAD_M` | 4 |
 | Side of the field a plan is read into, pixels | `HULL_SHADOW.PLAN_PX` | 128 |
 
 #### A navy's surface

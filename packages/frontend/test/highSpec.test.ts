@@ -32,7 +32,8 @@
  * cells stay TUNABLE, lamps no hull throws, so moving one moves the doc's cell.
  *
  * On 22 December 2026 the owner accepted light and shade round a hull (#2216):
- * three blocks, each printed by its own section.
+ * three blocks, each printed by its own section. Two of `HULL_SHADOW`'s cells
+ * stay TUNABLE, limits no accepted frame shows.
  */
 
 import assert from 'node:assert/strict';

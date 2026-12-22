@@ -8,6 +8,8 @@
 #   {deep,turned}-{before,after}  the two staged fleets, at High
 #   {frames,turned}-unshaded   the merged tree with HULL_SHADOW.LEFT at 1, so no own shadow
 #                              darkens: what the shadow and the old disc are read against
+#   guard-{over,grow}-{main,deep,turned}  HULL_SHADOW.OVERHEAD_M or GROW_M taken off in the
+#                              shader alone, against the frames above and frames-again
 #   palette-<name>             the promotion's three palettes, at the vents and beside them
 #   held, moving               issue-2154's held.mjs: two shots 20 s apart, motion off and on
 #   clip                       clip.mjs on the merged tree, recorded into OUT/clip
@@ -25,6 +27,7 @@ AFTER=${AFTER:-ff7ff25a3}
 HOME_REF=$(git symbolic-ref --short HEAD) || exit 1
 MAP=packages/backend/src/sim/maps/freeWaterSlice.ts
 TUNING=packages/shared/src/constants.ts
+SHADER=packages/frontend/src/game/groundShadows.ts
 STEPS=.dev-loop/2216/steps # copied out of the tree, three deep as the modules' imports expect
 LOG=$OUT/run.log
 WANTED="$*"
@@ -49,16 +52,22 @@ stop() { # only the servers this script started: both ports were free before it
   done
   DEV=
 }
-trap 'stop; git checkout -q -- $MAP $TUNING; git checkout -q "$HOME_REF"' EXIT
+trap 'stop; git checkout -q -- $MAP $TUNING $SHADER; git checkout -q "$HOME_REF"' EXIT
 run() { # name, ref, patch or -, steps module, URL query, then env for the drive
   local name=$1 ref=$2 patch=$3 steps=$4 query=$5 try code; shift 5
   [ -z "$WANTED" ] || [[ " $WANTED " == *" $name "* ]] || return
-  git checkout -q -- $MAP $TUNING && git checkout -q --detach "$ref" || { echo "!!! checkout $ref" >> "$LOG"; exit 1; }
+  git checkout -q -- $MAP $TUNING $SHADER && git checkout -q --detach "$ref" || { echo "!!! checkout $ref" >> "$LOG"; exit 1; }
   [ "$patch" = - ] || git apply "$STEPS/$patch" || { echo "!!! patch $patch" >> "$LOG"; exit 1; }
   if [[ $name == *-unshaded ]]; then
     sed -i 's/^    LEFT: \[0\.45, 0\.6\],$/    LEFT: [1, 1],/' $TUNING
     git diff --quiet -- $TUNING && { echo "!!! shadow not off" >> "$LOG"; exit 1; }
   fi
+  # A limit is taken off in the shader alone, so the plan's own field does not move.
+  case $name in
+    guard-over-*) sed -i 's/glsl(SPEC.OVERHEAD_M)/glsl(400000)/' $SHADER ;;
+    guard-grow-*) sed -i 's/glsl(SPEC.GROW_M)/glsl(5000)/' $SHADER ;;
+  esac
+  [[ $name != guard-* ]] || ! git diff --quiet -- $SHADER || { echo "!!! limit not off" >> "$LOG"; exit 1; }
   for try in 1 2; do # a drive that never joins its match is retried once
     rm -rf "${OUT:?}/$name"; mkdir -p "$OUT/$name"
     npm run dev > "$OUT/$name/dev.log" 2>&1 &
@@ -79,7 +88,7 @@ run() { # name, ref, patch or -, steps module, URL query, then env for the drive
     cp "$OUT/$name/drive.log" "$OUT/$name-failed-$try.log" # the retry clears the folder
   done
   [ $code = 0 ] || FAILED=1
-  git checkout -q -- $MAP $TUNING
+  git checkout -q -- $MAP $TUNING $SHADER
 }
 export VIEW_W=1920 VIEW_H=1080
 export SETTINGS_JSON='{"reducedMotion":true,"reducedMotionChosen":true,"graphicsQuality":"low"}'
@@ -93,6 +102,13 @@ for s in deep turned; do
 done
 run frames-unshaded "$AFTER" - frames.mjs $study QUALITY=high
 run turned-unshaded "$AFTER" staging-turned.patch frames.mjs $study QUALITY=high STAGING=turned
+run frames-again "$AFTER" - frames.mjs $study QUALITY=high
+for g in over grow; do
+  run guard-$g-main "$AFTER" - frames.mjs $study QUALITY=high
+  for s in deep turned; do
+    run guard-$g-$s "$AFTER" staging-$s.patch frames.mjs $study QUALITY=high STAGING=$s
+  done
+done
 for p in deuteranopia protanopia tritanopia; do
   run palette-$p "$AFTER" - frames.mjs $study QUALITY=high FRAMES=vent-close,vent-side \
     SETTINGS_JSON="{\"reducedMotion\":true,\"reducedMotionChosen\":true,\"graphicsQuality\":\"high\",\"palette\":\"$p\"}"

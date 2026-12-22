@@ -491,7 +491,9 @@ export const HIGH_GRAPHICS = {
    * far dollies, `GROW_M` the most a plan is widened to reach it, in the
    * hull's own metres, and `PLAN_PX` the side of the field each model's plan
    * is read into. Ground that stands over the hull's top takes no shadow, and
-   * `OVERHEAD_M` is how many drawn metres that takes to happen in.
+   * `OVERHEAD_M` is how many drawn metres that takes to happen in. `GROW_M`
+   * and `OVERHEAD_M` stay TUNABLE: with either taken off, the accepted
+   * frames look the same.
    */
   HULL_SHADOW: {
     LEFT: [0.45, 0.6],
