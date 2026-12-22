@@ -1,7 +1,7 @@
 // Issue #2216's baseline, as a run-game steps module. The scene is the free-water crater
 // (?study=free-water): the owner's frame is its opening pose at High, 1920 x 1080, cropped
-// to x 874-1234, y 314-871 and shown at 3x. Run it through the command in README.md, which sets the
-// environment it needs.
+// to x 874-1234, y 314-951 and shown at 3x. OWNER below stops at y 871, the dock's top edge.
+// Run it through the command in README.md, which sets the environment it needs.
 //
 // Reduced motion holds the sway, the steam and the crater's life, and a fresh
 // room stands the fleet where the map puts it, so two runs frame alike. The module checks
