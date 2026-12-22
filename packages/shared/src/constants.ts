@@ -443,6 +443,67 @@ export const HIGH_GRAPHICS = {
    */
   HULL_LIGHT: { LID: 1, POOL: 0.3, POOL_REACH_M: 80 },
   /**
+   * TUNABLE until the owner accepts a frame (docs/art-direction.md, "A hull
+   * beside a source"; #2216). The world's own sources as lights with a place,
+   * on own cladding (hullLight.ts). What lights a hull is the glow a source
+   * stands in the water round it, not a point, so it is a body of light
+   * `GLOW` of the family's radius wide: 60 m for a vent. `SHARE` is how much
+   * of the family's `POWER` a face square to it takes inside that glow, and
+   * past it the light falls by the square of the distance. `REACH` is how
+   * many of the family's radii off it has all gone: a pool ends where level
+   * ground shows no more of it, and a flank square to the glow still does.
+   * A navy's ink is dark and often the complement of the light: the first
+   * look, through the surface's response alone, moved 556 pixels of a teal
+   * Corvette 109 m from a vent, along its edges, and none of its flank. So
+   * it lands twice, as a lantern's does
+   * (`LIFE.JELLY.SPILL`): a share is the lit water's own scatter at the
+   * skin, never multiplied by the ink, wrapped `WRAP` past the terminator,
+   * since the glow is wider than the hull it lights. `THROUGH` is that share
+   * on a face turned to the eye and `EDGE` on one seen edge on, where the
+   * eye looks through the most of that water: one share for both turned a
+   * Corvette's whole flank the vent's colour and took its navy's (gate 4).
+   * `CELLS` is how many cells of the list the shader reads stand along one
+   * cell of terrain: 62.5 m at 250.
+   */
+  HULL_SOURCE: { SHARE: 0.5, GLOW: 0.375, REACH: 2, WRAP: 0.8, THROUGH: 0.02, EDGE: 0.2, CELLS: 4 },
+  /**
+   * TUNABLE until the owner accepts a frame (docs/art-direction.md, "The rig
+   * falls with depth"; #2216). How the shared rig's two directional lights
+   * fall on an own model's cladding (hullLight.ts). Under `d` metres of water
+   * a light keeps floor + (1 - floor) * exp(-d / FALLOFF_M) of itself, in
+   * true metres. The rim's floor stands over the key's, so the silhouette
+   * holds. A model takes one share, at its own depth. The floors stand where
+   * the darkest cladding still out-reads the palest prop, which keeps the
+   * whole rig, to the foot of Mid-Water.
+   */
+  HULL_RIG: { KEY_FLOOR: 0.55, RIM_FLOOR: 0.85, FALLOFF_M: 1500 },
+  /**
+   * TUNABLE until the owner accepts a frame (docs/art-direction.md, "A hull's
+   * shadow on the ground"; #2216). An own hull's and structure's shadow on
+   * the ground under it (groundShadows.ts). `LEFT` is the share of the
+   * canvas's colour left in the middle of it, on the ground and high over
+   * it: the disc it stands in for left 0.7 at every height.
+   * `HALF_M` is the height, in drawn metres, at which it is half way from the
+   * one to the other. `SOFT_M` is how far its edge spreads each side of the
+   * outline, the same two ways, in the hull's own metres. `CORE` is how much
+   * of the plan's half-width that edge may eat, so a slim hull keeps a
+   * shadow. `MIN_HALF_PX` is the half-width in pixels it is held to at the
+   * far dollies, `GROW_M` the most a plan is widened to reach it, in the
+   * hull's own metres, and `PLAN_PX` the side of the field each model's plan
+   * is read into. Ground that stands over the hull's top takes no shadow, and
+   * `OVERHEAD_M` is how many drawn metres that takes to happen in.
+   */
+  HULL_SHADOW: {
+    LEFT: [0.45, 0.6],
+    HALF_M: 120,
+    SOFT_M: [2, 14],
+    CORE: 0.6,
+    MIN_HALF_PX: 3,
+    GROW_M: 5,
+    OVERHEAD_M: 4,
+    PLAN_PX: 128,
+  },
+  /**
    * SPEC — docs/art-direction.md, "An own hull's searchlight" (#1836, accepted
    * on 19 November 2026). An own hull's searchlight (searchlights.ts).
    * `MAX` is how many beams a frame draws, nearest the camera's focus first.

@@ -499,10 +499,9 @@ describe("an own hull's searchlight", () => {
     assert.ok(shader.fragmentShader.includes(SEARCHLIGHT_GLSL));
     // A beam is a light from one quarter, so a face takes it through three's
     // own direct term, after the lights three sums itself.
-    assert.ok(
-      shader.fragmentShader.indexOf('RE_Direct( searchLight') >
-        shader.fragmentShader.indexOf('#include <lights_fragment_begin>')
-    );
+    const rig = shader.fragmentShader.lastIndexOf('RE_Direct( directLight');
+    assert.ok(rig >= 0, 'three’s own sums are in the program');
+    assert.ok(shader.fragmentShader.indexOf('RE_Direct( searchLight') > rig);
     // The ground's shadow reaches a hull, and so does what another own model
     // casts: the cladding asks its beam's tile with its own id, which the
     // other readers have none of (searchlightCast.test.ts).

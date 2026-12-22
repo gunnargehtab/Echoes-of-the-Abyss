@@ -582,7 +582,10 @@ be its own line and its own disc: two draw calls per hull, ninety-six at the ber
 ceiling, against the one hundred and fifty the whole frame has. They are one
 `LineSegments` and one `InstancedMesh` now (`depthCues.ts`), two draw calls for the
 whole fleet, updated in place from wherever the hull is drawn; the probe's `drawCalls`
-is where the difference shows. And a ground delta no longer rebuilds the world: a
+is where the difference shows. At High every own shadow is one more call
+(`groundShadows.ts`, #2216): 128 triangles a tile of ground, in the crater one to four
+tiles a hull near true scale and 7 for each of the opening fleet at the survey, 1 MB for
+the models' plans and 4 bytes for each vertex height of the ground. And a ground delta no longer rebuilds the world: a
 collapsed span moves the vertices within a cell of itself and re-shades those cells
 and a ring on the seabed canvas the join baked, on the seed and the depth ramp the join
 set — so the arch falls and nothing else on the map re-textures.

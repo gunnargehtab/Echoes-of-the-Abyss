@@ -35,9 +35,12 @@ drawn there outputs scene-referred light, and the fog chunk's High half only att
 (`water.ts`). The tactical layer is unchanged by construction: a mark, a lamp or the
 survey ink never moves into the world pass. A mark stands bare on the lit world (#1801,
 D2): nothing holds the world's light under one, and no pass knows where a mark is.
+An own hull's ground shadow is a mark too: at High it is the hull's own plan, multiplied on
+the canvas (`groundShadows.ts`, #2216), and at Low `depthCues.ts`'s disc.
 An own model's cladding is the world pass's at High (#1814), on a template of its own
 (`rosterModels.ts` `highVariant`), so Low's is never patched. It takes the Lid's glow and
-the pools beside the rig (`hullLight.ts`) and wears its navy's surface (#1811,
+the pools beside the rig (`hullLight.ts`), each of the map's own sources from where it stands
+(#2216, a list a plan cell in `worldLights.ts`), and wears its navy's surface (#1811,
 `navySurface.ts`). Its lamps, and a contact's whole model, stay in the tactical pass.
 Each loud own hull throws a searchlight (#1836, `searchlights.ts`): one set of uniforms
 for the page, read by the lit ground, the cladding and the scatter pass's cones, with
@@ -70,7 +73,8 @@ draws it in the world pass as matter lit by the vent, the Lid and the beams, one
 a stack. Past the survey knee the crater's floors also lose
 light to the water over them (#1891, `water.ts` `waterColumnDensity`, on the fog sign's
 green), the lit bake's alpha holds the glow its walls hide (`lidShade.ts`), and the ink
-overlay fades by the same column: the one tactical draw High changes, by the owner's call.
+overlay fades by the same column: a tactical draw High changes by the owner's call, and the
+only one beside an own hull's ground shadow.
 The crater's ground also runs on past the map's edge there (`outerGround.ts`): one more
 lit draw of the world pass, the edge's own ground read on, with no cell under it.
 

@@ -30,9 +30,11 @@ import {
   Color,
   DataTexture,
   DataUtils,
+  FloatType,
   HalfFloatType,
   LinearFilter,
   LinearSRGBColorSpace,
+  NearestFilter,
   RGBAFormat,
 } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
@@ -199,6 +201,96 @@ export function poolTexture(
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
   return texture;
+}
+
+/** How far a source lights a hull, metres (`HULL_SOURCE.REACH`). */
+export function sourceReachM(light: WorldLight): number {
+  return light.radiusM * HIGH_GRAPHICS.HULL_SOURCE.REACH;
+}
+
+/**
+ * The share of a source's power a hull's face square to it takes `dM` away,
+ * metres of the drawn world: level inside the glow it stands in the water,
+ * the inverse square past that, and cut by its reach's window. A reference for
+ * the tests: the shader's own copy of it is in hullLight.ts, and
+ * hullLight.test.ts holds the two to the same terms.
+ */
+export function sourceIrradiance(light: WorldLight, dM: number): number {
+  const { SHARE, GLOW } = HIGH_GRAPHICS.HULL_SOURCE;
+  const glowM = light.radiusM * GLOW;
+  return (SHARE * lightWindow(dM, sourceReachM(light))) / Math.hypot(1, (dM / glowM) ** 2);
+}
+
+/** Texels a row of the source list: hullLight.ts folds an index by the same number. */
+export const SOURCE_TEXELS_WIDE = 512;
+
+/** The sources that can light each plan cell, as the cladding reads them. */
+export interface SourceCells {
+  texture: DataTexture;
+  cols: number;
+  rows: number;
+  cellM: number;
+  /** The most sources one cell holds: what a fragment there prices. */
+  most: number;
+}
+
+/**
+ * Every source that can light a hull over each plan cell. A texel a cell
+ * first, where its run starts and how many sources are in it, then the runs,
+ * two texels a source: its place and reach, then its light and its glow's
+ * width squared. The sources never move, so a fragment reads its own cell's
+ * whole list and nothing is picked for it: picking by the hull would drop a
+ * source its bow still stands in, and a hull is drawn up to four times its
+ * size (readability.ts). Full floats, since a half holds a place 8 km out to
+ * 4 m.
+ */
+export function sourceCells(terrain: TerrainPayload, lights: readonly WorldLight[]): SourceCells {
+  const { SHARE, GLOW, CELLS } = HIGH_GRAPHICS.HULL_SOURCE;
+  const cols = terrain.cols * CELLS;
+  const rows = terrain.rows * CELLS;
+  const cellM = terrain.cellM / CELLS;
+  const runs: WorldLight[][] = Array.from({ length: cols * rows }, () => []);
+  /** How far `v` stands outside a cell along one axis; 0 inside it. */
+  const outside = (v: number, cell: number): number =>
+    Math.max(cell * cellM - v, 0, v - (cell + 1) * cellM);
+  let held = 0;
+  let most = 0;
+  for (const light of lights) {
+    const reach = sourceReachM(light);
+    const lastCol = Math.min(cols - 1, Math.floor((light.x + reach) / cellM));
+    const lastRow = Math.min(rows - 1, Math.floor((light.z + reach) / cellM));
+    for (let row = Math.max(0, Math.floor((light.z - reach) / cellM)); row <= lastRow; row++) {
+      for (let col = Math.max(0, Math.floor((light.x - reach) / cellM)); col <= lastCol; col++) {
+        if (Math.hypot(outside(light.x, col), outside(light.z, row)) >= reach) continue;
+        const run = runs[row * cols + col]!;
+        run.push(light);
+        held++;
+        most = Math.max(most, run.length);
+      }
+    }
+  }
+  const height = Math.ceil((runs.length + 2 * held) / SOURCE_TEXELS_WIDE);
+  const data = new Float32Array(SOURCE_TEXELS_WIDE * height * 4);
+  let next = runs.length;
+  runs.forEach((run, cell) => {
+    data.set([next, run.length], cell * 4);
+    for (const light of run) {
+      data.set([light.x, light.y, light.z, sourceReachM(light)], next * 4);
+      data.set(
+        [light.r * SHARE, light.g * SHARE, light.b * SHARE, (light.radiusM * GLOW) ** 2],
+        (next + 1) * 4
+      );
+      next += 2;
+    }
+  });
+  const texture = new DataTexture(data, SOURCE_TEXELS_WIDE, height, RGBAFormat, FloatType);
+  texture.name = 'world-light-sources';
+  texture.flipY = false;
+  texture.colorSpace = LinearSRGBColorSpace;
+  texture.magFilter = texture.minFilter = NearestFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return { texture, cols, rows, cellM, most };
 }
 
 /** Floats a light is, as the volume pass's instances take it. */

@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Color, DataUtils } from 'three';
+import { Color, DataUtils, FloatType, NearestFilter } from 'three';
 import { Biome, HIGH_GRAPHICS } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import { PALETTES, setActivePalette, WORLD_LIGHT } from '../src/game/palette.ts';
@@ -15,13 +15,34 @@ import {
   POOL_PX_PER_CELL,
   poolIrradiance,
   poolTexture,
+  SOURCE_TEXELS_WIDE,
+  sourceCells,
+  sourceIrradiance,
+  sourceReachM,
   VOLUME_STRIDE,
   volumeInstances,
   worldLightsOf,
+  type SourceCells,
+  type WorldLight,
   type WorldLightSite,
 } from '../src/game/worldLights.ts';
 
 const flat = () => -100;
+
+/** The sources a hull at a plan place reads, as hullLight.ts walks the texture. */
+function readCell(cells: SourceCells, xM: number, zM: number): number[][] {
+  const data = cells.texture.image.data as Float32Array;
+  assert.equal(cells.texture.image.width, SOURCE_TEXELS_WIDE);
+  const texel = (i: number): number[] => [...data.subarray(i * 4, i * 4 + 4)];
+  const clamp = (v: number, last: number) =>
+    Math.min(Math.max(Math.floor(v / cells.cellM), 0), last);
+  const cell = clamp(zM, cells.rows - 1) * cells.cols + clamp(xM, cells.cols - 1);
+  const [from, count] = texel(cell) as [number, number];
+  return Array.from({ length: count }, (_, n) => [
+    ...texel(from + 2 * n),
+    ...texel(from + 2 * n + 1),
+  ]);
+}
 
 describe('the world’s own lights at High (#1801)', () => {
   it('wears each family’s own token: the table’s five in the standard palette', () => {
@@ -159,5 +180,61 @@ describe('the world’s own lights at High (#1801)', () => {
       [...data].map((v) => Number(v.toFixed(4))),
       [l.x, l.y, l.z, l.radiusM, l.r, l.g, l.b, 0].map((v) => Number(Math.fround(v).toFixed(4)))
     );
+  });
+
+  it('lights a hull beside a source past the pool’s edge, and never over its share (#2216)', () => {
+    const [vent] = worldLightsOf([{ family: 'vent', xM: 0, yM: 0 }], flat);
+    const light: WorldLight = vent!;
+    const { SHARE, REACH } = HIGH_GRAPHICS.HULL_SOURCE;
+    assert.equal(sourceIrradiance(light, 0), SHARE);
+    assert.equal(sourceReachM(light), light.radiusM * REACH);
+    assert.equal(sourceIrradiance(light, sourceReachM(light)), 0);
+    let last = Infinity;
+    for (let d = 0; d <= sourceReachM(light); d += 2) {
+      const e = sourceIrradiance(light, d);
+      assert.ok(e <= last && e <= SHARE, `rises at ${d} m`);
+      last = e;
+    }
+    // The owner's frame: a hull 164 m off a vent whose pool ends at 160 m.
+    assert.equal(poolIrradiance(light, 164), 0);
+    assert.ok(sourceIrradiance(light, 168) > 0);
+  });
+
+  it('gives each plan cell every source that can light a hull over it (#2216)', () => {
+    // Far from the origin, where half a float would hold a place to 4 m.
+    const terrain = { cols: 40, rows: 36, cellM: 250 } as TerrainPayload;
+    const sites: WorldLightSite[] = Array.from({ length: 150 }, (_, i) => ({
+      family: (['vent', 'flora', 'ore', 'crystal', 'civic'] as const)[i % 5]!,
+      xM: 6000 + ((i * 397) % 4000),
+      yM: 5000 + ((i * 611) % 4000),
+    }));
+    const lights = worldLightsOf(sites, flat);
+    const cells = sourceCells(terrain, lights);
+    assert.equal(cells.texture.type, FloatType);
+    assert.equal(cells.texture.magFilter, NearestFilter);
+    let lit = 0;
+    for (let i = 0; i < 600; i++) {
+      const at = [5700 + ((i * 173.7) % 4300), 4700 + ((i * 291.3) % 4300)] as const;
+      const run = readCell(cells, ...at);
+      assert.ok(run.length <= cells.most);
+      const near = (x: number, z: number) => Math.hypot(x - at[0], z - at[1]);
+      const reaching = lights.filter((l) => near(l.x, l.z) < sourceReachM(l));
+      lit += reaching.length;
+      for (const l of reaching) {
+        const held = run.find((r) => Math.abs(r[0]! - l.x) < 0.01 && Math.abs(r[2]! - l.z) < 0.01);
+        assert.ok(held, `a ${l.family} ${near(l.x, l.z).toFixed(0)} m off is missing`);
+        assert.equal(held[3], Math.fround(sourceReachM(l)));
+        assert.equal(held[4], Math.fround(l.r * HIGH_GRAPHICS.HULL_SOURCE.SHARE));
+      }
+    }
+    assert.ok(lit > 600, 'the points barely met a source');
+  });
+
+  it('holds an empty run in every cell of a ground with no source (#2216)', () => {
+    const cells = sourceCells({ cols: 2, rows: 3, cellM: 250 } as TerrainPayload, []);
+    assert.equal(cells.most, 0);
+    assert.deepEqual(readCell(cells, 100, 700), []);
+    // A hull past the map's edge reads the nearest cell, never past the list.
+    assert.deepEqual(readCell(cells, -900, 5000), []);
   });
 });

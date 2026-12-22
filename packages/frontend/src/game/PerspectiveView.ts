@@ -146,6 +146,7 @@ import { ACTIVE_PALETTE } from './palette.ts';
 import {
   applyLiveGlow,
   rosterModelInstance,
+  slugFor,
   highVariant,
   standingY,
   type RosterModelInstance,
@@ -170,8 +171,9 @@ import { WorkLights } from './workLight.ts';
 import { EnvironmentLayer, type StudySwitches } from './environmentLayer.ts';
 import { createWaterEnvironment, keepsGlowOutsideToneMapping } from './modelLighting.ts';
 import { BeamMotes } from './beamMotes.ts';
+import { GroundShadows, type GroundShadow } from './groundShadows.ts';
 import { HighFrame, WORLD_LAYER } from './highFrame.ts';
-import { setHullPools } from './hullLight.ts';
+import { setHullPools, setHullSources } from './hullLight.ts';
 import { writeLanternSpill } from './lanternSpill.ts';
 import {
   installLitGround,
@@ -197,7 +199,14 @@ import {
   type GraphicsQualityState,
 } from './graphicsQuality.ts';
 import { repaintWaterHue, waterHueTexture } from './waterMedium.ts';
-import { poolTexture, volumeInstances, worldLightsOf, type WorldLightSite } from './worldLights.ts';
+import {
+  poolTexture,
+  sourceCells,
+  volumeInstances,
+  worldLightsOf,
+  type SourceCells,
+  type WorldLightSite,
+} from './worldLights.ts';
 import {
   groundHeightTexture,
   hullLamps,
@@ -628,6 +637,10 @@ interface EntityHandle {
   cue: number;
   /** The shadow's drawn radius, recomputed by the sync and applied per place. */
   shadowRadius: number;
+  /** The player's own, and not a track: what High shadows on the ground (limit 2). */
+  own: boolean;
+  /** Its model's slug, which its plan is kept by (groundShadows.ts); '' with no model. */
+  planKey: string;
   /** Cache key of the sprite canvas currently on the mesh. */
   spriteKey: string;
   widthM: number;
@@ -1159,6 +1172,9 @@ export class PerspectiveView {
     this.split.disable();
     // The world pass's target went with the context; the choice is kept.
     if (this.high.on) this.high.disable();
+    // So did the shadows' buffers. A mesh left standing would draw its last
+    // tiles beside the one the restore builds, and at Low as well.
+    this.dropGroundShadows();
     if (!this.halo.on) return;
     this.halo.disable();
     this.markLamps(false);
@@ -1251,6 +1267,11 @@ export class PerspectiveView {
    */
   private waterHue: DataTexture | null = null;
   private pools: DataTexture | null = null;
+  /** The own hulls' and structures' shadows on this ground, under High alone (#2216). */
+  private groundShadows: GroundShadows | null = null;
+  private readonly laidShadows: GroundShadow[] = [];
+  /** The same sources as an own hull reads them, each from where it stands (#2216). */
+  private sources: SourceCells | null = null;
   private readonly litPools: { value: Texture } = { value: NO_POOLS };
   private worldLightCount = 0;
   /**
@@ -1801,6 +1822,13 @@ export class PerspectiveView {
     if (this.high.on === was) return;
     this.models.setWorldPass(this.high.on);
     this.environment.setWorldPass(this.high.on);
+    if (this.high.on) {
+      this.groundShadows = new GroundShadows();
+      this.scene.add(this.groundShadows.mesh);
+      this.sceneGrew = true;
+    } else {
+      this.dropGroundShadows();
+    }
     if (!this.high.on) {
       this.leaveWorldLayer();
       this.beamMotes.hide();
@@ -1808,11 +1836,61 @@ export class PerspectiveView {
       // ready. Its cladding must not read the previous frame's yard lights.
       this.searchReading = { lights: [] };
       setSearchlights([], null);
+      // Nor the sources of a ground about to be let go.
+      setHullPools(null);
+      setHullSources(null);
       // Low holds nothing of High's: the casters' target goes with it.
       this.cast.free();
     }
     // The ground is another material under High, over another bake.
     if (this.terrain !== null) this.rebuildTerrain();
+  }
+
+  private dropGroundShadows(): void {
+    if (this.groundShadows === null) return;
+    this.scene.remove(this.groundShadows.mesh);
+    this.groundShadows.dispose();
+    this.groundShadows = null;
+  }
+
+  /**
+   * Lay the shadow of every own hull and structure as it stands this frame
+   * (groundShadows.ts). It reads what was last placed, so a glide, a recoil
+   * and a model landing over its sprite need no hook of their own. The tracks
+   * are never walked: a contact casts nothing (limit 2).
+   */
+  private layGroundShadows(): void {
+    const laid = this.laidShadows;
+    laid.length = 0;
+    for (const handles of [this.unitHandles, this.structureHandles]) {
+      for (const handle of handles.values()) {
+        if (!handle.own || handle.shadowRadius <= 0) continue;
+        const draw = handle.scaled ? this.drawScale : 1;
+        const model = handle.mesh.visible ? null : handle.model;
+        const { x, y, z } = (model?.root ?? handle.mesh).position;
+        // How far its underside is below that point: a structure's is its
+        // foot, and a hull's is taken at true size, as its depth is.
+        const down = model === null ? 0 : handle.stands ? model.groundM * draw : model.heightM / 2;
+        laid.push({
+          x,
+          z,
+          yaw: -(model?.root ?? handle.mesh).rotation.y,
+          draw,
+          footY: y - down,
+          topY: model === null ? y : y + (model.heightM / 2) * draw,
+          plan:
+            model === null
+              ? { discM: handle.shadowRadius / draw }
+              : {
+                  key: handle.planKey,
+                  root: model.template.root,
+                  lengthM: model.lengthM,
+                  beamM: model.beamM,
+                },
+        });
+      }
+    }
+    this.groundShadows?.lay(laid);
   }
 
   /**
@@ -2195,6 +2273,7 @@ export class PerspectiveView {
     this.workLights.dispose();
     this.models.dispose();
     this.cues.dispose();
+    this.dropGroundShadows();
     this.high.dispose();
     publishGraphicsQualityStatus('low');
     this.backdrop.dispose();
@@ -3518,6 +3597,8 @@ export class PerspectiveView {
       this.high.setWater(null);
       this.pools?.dispose();
       this.pools = null;
+      this.sources?.texture.dispose();
+      this.sources = null;
       this.litPools.value = NO_POOLS;
       this.searchGround?.dispose();
       this.searchGround = null;
@@ -3525,6 +3606,7 @@ export class PerspectiveView {
       this.surveyCells?.dispose();
       this.detailTexture?.dispose();
       this.terrainGrid = null;
+      this.groundShadows?.setGround(null);
       this.seabedCanvas = null;
       this.seabedTexture = null;
       this.surveyClasses = null;
@@ -3729,6 +3811,7 @@ export class PerspectiveView {
     if (this.apron !== null && this.apron.mesh === null) this.buildApron(grid, baseline);
     this.cutOverview();
     this.terrainGrid = grid;
+    this.groundShadows?.setGround(grid);
     this.seabedCanvas = canvas;
     this.seabedTexture = texture;
     this.surveyClasses = classes;
@@ -3850,6 +3933,8 @@ export class PerspectiveView {
   private standWorldLights(terrain: TerrainPayload): void {
     this.worldLightPalette = ACTIVE_PALETTE.name;
     this.pools?.dispose();
+    this.sources?.texture.dispose();
+    this.sources = null;
     this.pools = null;
     this.litPools.value = NO_POOLS;
     this.worldLightCount = 0;
@@ -3881,6 +3966,7 @@ export class PerspectiveView {
     if (lights.length === 0) return;
     this.pools = poolTexture(terrain, lights, (xM, yM) => this.groundYAt(xM, yM));
     this.litPools.value = this.pools;
+    this.sources = sourceCells(terrain, lights);
   }
 
   /**
@@ -3916,6 +4002,7 @@ export class PerspectiveView {
     const positions = mesh.geometry.getAttribute('position') as BufferAttribute;
     for (let i = span.first; i <= span.last; i++) positions.setY(i, grid.y[i]!);
     positions.needsUpdate = true;
+    this.groundShadows?.patched();
     // A delta can turn water to rock or change a biome, which moves a
     // coastline. The study's coast fields are the grid's own arrays, already
     // patched; they only need re-uploading.
@@ -5282,6 +5369,8 @@ export class PerspectiveView {
         mesh,
         cue: this.cues.allocate(),
         shadowRadius: 0,
+        own: spec.contact !== true,
+        planKey: '',
         spriteKey: '',
         widthM: 0,
         heightM: 0,
@@ -5313,6 +5402,7 @@ export class PerspectiveView {
         if (handle.model !== null) this.models.detach(handle.model);
         handle.model = instance;
         handle.modelKey = modelKey;
+        handle.planKey = slugFor(spec.modelDesc);
         this.models.attach(instance);
         this.sceneGrew = true;
       }
@@ -5406,7 +5496,10 @@ export class PerspectiveView {
     // true-scale shadow under an exaggerated hull reads as the wrong depth.
     // Both are placed on every look; the study's plumbs are kept undrawn.
     this.cues.setPlumb(handle.cue, x, y, groundY + 1, z);
-    this.cues.setShadow(handle.cue, x, groundY + 2, z, handle.shadowRadius);
+    // At High an own entity's shadow is its hull's own shape, laid from what is
+    // placed here (`layGroundShadows`), so its disc draws nothing.
+    const disc = this.groundShadows !== null && handle.own ? 0 : handle.shadowRadius;
+    this.cues.setShadow(handle.cue, x, groundY + 2, z, disc);
   }
 
   /**
@@ -6445,12 +6538,14 @@ export class PerspectiveView {
       const terrain = this.terrain;
       if (this.pools === null || terrain === null) setHullPools(null);
       else setHullPools(this.pools, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
+      setHullSources(this.sources);
       // The lanterns the layer offered this frame, every one in its slot
       // (lanternSpill.ts; #1861), for the cladding, the bodies and the
       // membranes the world pass is about to draw. The write consumes the
       // frame's list, so a frame that offered none writes the table empty.
       writeLanternSpill();
       this.aimSearchlights();
+      this.layGroundShadows();
       this.beamMotes.update(now, searchlightCount());
       casting = this.searchCastShadow && searchlightCount() > 0;
       if (!casting) this.cast.release();
@@ -6939,6 +7034,9 @@ export class PerspectiveView {
         castBytes: this.cast.bytes,
         // The fine snow those beams hand the GPU, a cell a beam (beamMotes.ts).
         beamMotes: this.high.on ? this.beamMotes.motes : 0,
+        // The own shadows on the ground: tiles laid, and what they hold (groundShadows.ts).
+        groundShadowTiles: this.groundShadows?.tiled ?? 0,
+        groundShadowBytes: this.groundShadows?.bytes ?? 0,
         frameGpuBudgetMs: HIGH_GRAPHICS.FRAME_GPU_MS,
       },
       textures: info?.memory.textures ?? 0,

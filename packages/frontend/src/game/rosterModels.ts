@@ -325,6 +325,12 @@ export interface Template {
   beamM: number;
   heightM: number;
   /**
+   * The point of the merged geometry that stands at the entity's own depth: a
+   * hull's middle, a structure's foot. High's rig falls with the water over it
+   * (hullLight.ts).
+   */
+  seat: Vector3;
+  /**
    * A sphere about `root` that holds every vertex, metres at `baseScale`:
    * half the diagonal of the box the model is centred on, which is the loose
    * box of its parts and so holds the tighter one its extents measure. Half
@@ -560,6 +566,7 @@ function normalise(
     lengthM: drawn.x * scale,
     beamM: drawn.z * scale,
     heightM: drawn.y * scale,
+    seat: 'structure' in key ? new Vector3(centre.x, 0, centre.z) : centre.clone(),
     boundM: (partsSize.length() / 2) * scale,
     baseScale: scale,
     groundM: centre.y * scale,
@@ -649,7 +656,7 @@ export function buildTemplate(
       if (!isCladding(material)) continue;
       const surface = surfaces.get(material);
       if (surface !== undefined) installNavySurface(material, surface, template.baseScale);
-      installHullLight(material);
+      installHullLight(material, template.seat);
       world.add(material);
     }
   }
