@@ -2027,11 +2027,11 @@ tabs' 8 in from the screen's left edge, MENU's 8 in from its right.
 | MENU | 140 units: three lines, 16 units square, then `MENU` in the body face at 14 px, weight 600, spaced, both in the text ink |
 | Its key cap | `ESC` at the right, in the data face at 12 px in the label ink, in the command keys' dark well. It stands while a press of `Esc` opens the menu (§9.5), and goes while an order is armed, a destination is being set or the study's NAV flies, since the press then lets go of that first |
 
-The whole capsule is the control, and the hint line says what a press does while the pointer
-rests on it, with the key while the cap would stand. A window of 612 units holds all five
-tabs beside the whole of MENU. In a narrower one MENU gives up its cap and stands 98 units
-wide, then the tabs close up evenly, none under §11's 44, all at one size, the largest at which
-the longest word fits its tab, down to 9 px. The capsules keep 8 units apart.
+MENU's whole capsule is the control, and the hint line says what a press on it does while the
+pointer rests there, naming the key on the cap's own terms at any width. A window of 612 units
+holds all five tabs beside the whole of MENU. In a narrower one MENU gives up its cap and stands
+98 units wide, then the tabs close up evenly, none under §11's 44. Their words keep one size, the
+largest at which every one of them fits its tab, down to 9 px. The capsules keep 8 units apart.
 
 The frames leave these open, or part from the game:
 
