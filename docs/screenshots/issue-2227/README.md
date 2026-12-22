@@ -77,6 +77,9 @@ The free-water crater takes the same silt. Its Home camera, by
 - **Does a ridge or a crack read as a cliff?** In the lit frame either can stand darker than a
   cliff's face. The accepted dunes' troughs could too, but a ridge starts at a harder line, and
   the vent floor had nothing this dark.
+- **Are the crests fine enough?** The painting's are thin lines, each with a pale edge and a
+  little shade. The game's shade is broader and darker, some 40 m across at half its strength,
+  and nothing here may lift an edge. `RIDGE.LIP` is the number that draws it finer.
 - **The silt draws lighter.** Fewer hollows take its light. In luma of 255 (Rec. 709 weights
   on the pixels as they are encoded), x 440 to 1200 and y 560 to 860 of the Shelf goes from a
   mean of 12.8 to 18.0, and x 560 to 1500 and y 320 to 860 of the Plain from 2.5 to 3.5. The
