@@ -120,8 +120,8 @@ Where these frames stand apart from the target, and why:
 ## The selection card, on the GTX 1070
 
 Taken 21 December 2026 on `461b8cd3`, at 1,440 × 900 in Edge: `card.mjs` for each navy at
-Low and at High, eight drives, each exiting 0 with no console error. The branch still
-defaults to Low; `main` draws High by default since #2206, so both are here.
+Low and at High, eight drives, each exiting 0 with no console error. The branch drew Low by
+default at that commit, and High is the default since #2206, so both are here.
 
 ```bash
 bash docs/screenshots/issue-2182/gpu/run.sh
