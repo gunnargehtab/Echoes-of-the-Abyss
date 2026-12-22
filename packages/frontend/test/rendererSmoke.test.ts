@@ -12597,6 +12597,11 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
         );
         const pills = fills(world).filter((f) => f.color === 0xffffff && f.alpha === 0.13);
         assert.equal(pills.length, 1, 'one white pill, under the page on show');
+        const lines = chartOf(world).barGraphics.context.instructions.filter((each) => {
+          const style = each.data.style as { color?: number; alpha?: number };
+          return each.action === 'stroke' && style.color === 0xffffff && style.alpha === 0.55;
+        });
+        assert.equal(lines.length, 1, 'and one white line along its top');
         assert.equal(menu.word.text, 'MENU');
         assert.equal(menu.word.style.fontFamily, DRESS.fontBody);
         assert.deepEqual([menu.word.style.fontSize, menu.word.style.fontWeight], [14, '600']);

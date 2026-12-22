@@ -2032,11 +2032,14 @@ MENU's whole capsule is the control. While the pointer rests on it the hint line
 own terms, and second, because a narrow window drops the line's last clause until it fits (§2).
 
 Five tabs stand beside the whole of MENU in a window of 612 units, four in 524 and three in 436.
-In a narrower one MENU gives up its cap and stands 98 units wide, then the tabs close up evenly,
-none under §11's 44. Their words keep one size, the largest at which every one of them fits its
-tab, down to 9 px, and the capsules keep 8 units apart. All of this is held down to 578 units,
-the least the scope and the command card fit side by side. Under that a long word can run past
-its tab at 9 px, and under 360 five tabs run into MENU.
+In a narrower one MENU gives up its cap and stands 98 units wide. At 578 units, the least the
+scope and the command card fit side by side, five tabs still have their 88.
+
+The row goes on yielding under that. From 569 units five tabs close up evenly, none under §11's
+44, their words at one size, the largest at which every one of them fits its tab, down to 9 px.
+Every word stands clear in its tab down to 465. From 444 the longest is wider than its tab in
+the Knights' face, the widest. The capsules keep 8 units apart down to 360, and from 351 they
+overlap.
 
 The frames leave these open, or part from the game:
 

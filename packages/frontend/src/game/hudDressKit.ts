@@ -330,12 +330,12 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
         if (!state.active) return;
         const r = b.h / 2;
         g.roundRect(b.x, b.y, b.w, b.h, r).fill(f);
-        // Its bright line, along the top and a little way round each end.
+        // Its white line, along the top and a little way round each end.
         const reach = Math.PI / 4;
         g.moveTo(b.x + r - (r - 0.5) * Math.SQRT1_2, b.y + r - (r - 0.5) * Math.SQRT1_2)
           .arc(b.x + r, b.y + r, r - 0.5, -Math.PI / 2 - reach, -Math.PI / 2)
           .arc(b.x + b.w - r, b.y + r, r - 0.5, -Math.PI / 2, -Math.PI / 2 + reach)
-          .stroke({ width: 1, color: 0xffffff, alpha: 0.45 });
+          .stroke({ width: 1, color: 0xffffff, alpha: 0.55 });
         return;
       }
       const r = corner;
