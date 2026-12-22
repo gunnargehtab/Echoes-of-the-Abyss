@@ -13179,6 +13179,118 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
     }
   });
 
+  it('is not drawn where its names could not stand apart', async () => {
+    const short = 246 + 62 + 8 + 28 + 74;
+    for (const [tube, stands] of [
+      [74, false],
+      [75, true],
+    ] as const) {
+      const world = await match([{ id: 11, depth: 700 }], Faction.Directorate, short + tube);
+      try {
+        const { ladderNames, ribbonReadout } = chartOf(world);
+        assert.equal(drawn(world).length > 0, stands, `${tube} tall`);
+        assert.equal(ladderNames.shelf.visible, stands, `${tube} tall`);
+        assert.equal(ribbonReadout.visible, stands, `${tube} tall: and its readout with it`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it("breaks the Directorate's 400 m line round a word that stands on it", async () => {
+    for (const height of [700, 768, 900, 1080]) {
+      const world = await match([{ id: 11, depth: 1140 }], Faction.Directorate, height);
+      try {
+        const chart = chartOf(world);
+        const y = depthAt(400, height);
+        let struck = 0;
+        for (let order = 0; order <= 500; order += 10) {
+          stage(world, [{ id: 11, depth: 1140, depthOrder: order }]);
+          world.frame(1);
+          const where = `ordered to ${order} m, ${height} tall`;
+          const dashes = drawn(world)
+            .filter(
+              ({ how, color, alpha }) => how === 'fill' && color === CHROME.frame && alpha === 0.55
+            )
+            .flatMap(({ steps }) => steps.map(({ data }) => data));
+          assert.equal(dashes[0]?.[0], 29, `${where}: the line leaves the tube`);
+          for (const word of [...Object.values(chart.ladderNames), chart.orderedDepth]) {
+            if (!word.visible || Math.abs(middle(word) - y) >= 8) continue;
+            struck += 1;
+            for (const [x, , w] of dashes) {
+              assert.ok(
+                x! + w! <= word.x - 4 || x! >= word.x + word.width + 4,
+                `${where}: a dash at ${x} runs into ${word.text}`
+              );
+            }
+          }
+          // On the bound it runs out of, whose middle is the depth.
+          for (const [, top, , h] of dashes) assert.ok(near(top! + h! / 2, y), `${where}: ${top}`);
+        }
+        assert.ok(struck > 3, `the premise at ${height}: ${struck} orders stand on the line`);
+        stage(world, [{ id: 11, depth: 1140, depthOrder: 1200 }]);
+        world.frame(1);
+        const whole = drawn(world).filter(
+          ({ color, alpha }) => color === CHROME.frame && alpha === 0.55
+        );
+        const count = whole.reduce((sum, { steps }) => sum + steps.length, 0);
+        assert.equal(count, 16, `${height}: whole again, 29 to 92 at 2 on and 2 off`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('keeps the focus tick clear of a ring, and the click preview across the tube', async () => {
+    const world = await match([{ id: 11, depth: 900 }]);
+    try {
+      const chart = chartOf(world) as unknown as {
+        previewPing: boolean;
+        pointerOverWater: boolean;
+      };
+      world.conn.raiseFocusBy(world.conn.focusDepth() - 900);
+      world.frame(1);
+      const y = depthAt(900);
+      const tick = drawn(world).filter(({ color, alpha }) => color === UI.text && alpha === 0.85);
+      assert.equal(tick.length, 1, 'one tick, in the text ink');
+      const points = tick[0]!.steps[0]!.data[0] as unknown as number[];
+      [33, y, 38, y - 4, 38, y + 4].forEach((at, i) => {
+        assert.ok(near(points[i]!, at), `${points}: a chevron at the focus's depth`);
+      });
+      const ring = circles(world, 'stroke', 8.5).find(({ width }) => width === 2)!;
+      assert.ok(near(ring.y, y), 'the premise: a hull at the depth the focus is at');
+      assert.ok(points[0]! >= ring.x + 8.5 + 1, "its point is clear of that hull's ring");
+
+      // The preview: a bar across the tube at the depth the click would order,
+      // in the ink of its cost.
+      const costs = [
+        [{ crushes: true, dives: true }, UI.threat, 1],
+        [{ crushes: false, dives: true }, sigColor(DEPTH.DESCENT_SIG), 0.8],
+        [{ crushes: false, dives: false }, UI.accent, 0.8],
+      ] as const;
+      for (const [cost, ink, alpha] of costs) {
+        const preview = mock.method(
+          chart as unknown as { clickPreview(): unknown },
+          'clickPreview',
+          () => ({ depthM: 1500, seconds: 60, ...cost })
+        );
+        chart.previewPing = true;
+        chart.pointerOverWater = true;
+        world.frame(1);
+        preview.mock.restore();
+        const bars = drawn(world).filter(({ steps }) => {
+          const [x, , w, h] = steps[0]!.data;
+          return steps[0]!.action === 'rect' && x === 13 && w === 20 && h === 4;
+        });
+        assert.equal(bars.length, 1, 'one bar, 20 across');
+        assert.deepEqual([bars[0]!.color, bars[0]!.alpha], [ink, alpha]);
+        assert.ok(near(bars[0]!.steps[0]!.data[1]! + 2, depthAt(1500)));
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('stands in its pane, level with the orders panel, which ends at 384', async () => {
     const world = await match([{ id: 11, depth: 700 }]);
     try {
@@ -13358,7 +13470,7 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
       const edge = RIBBON_UNITS - 4;
       assert.ok(end.x + end.w <= edge && end.x + end.w > edge - 4, `ends at ${end.x + end.w}`);
       drawn.forEach((dash, i) => {
-        assert.ok(Math.abs(dash.y - at) < 1e-6, `${dash.y}, not ${at}`);
+        assert.ok(Math.abs(dash.y + dash.h / 2 - at) < 1e-6, `${dash.y}, not centred on ${at}`);
         assert.equal(dash.h, 1);
         if (i > 0) assert.equal(dash.x - drawn[i - 1]!.x, 4, '2 on and 2 off');
       });

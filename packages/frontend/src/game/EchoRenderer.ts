@@ -175,6 +175,7 @@ import {
   LADDER,
   LADDER_NAMES,
   ladderY,
+  lineParts,
   nameMiddles,
   ringDashes,
   tubeHatch,
@@ -2033,11 +2034,11 @@ const SHALLOWS_LEGEND = {
 /**
  * Below this, the duct is drawn as its centre line alone.
  *
- * The duct is a fixed fraction of the strip, so its pixel height falls out of
- * the window: about 50 px on a 1080p screen and about 4 px at the 60 px
- * minimum the ribbon will draw at all. Four pixels of translucent fill under a
- * one-pixel line is not a band a player can see — it is a thicker line that
- * lies about having width.
+ * The duct is a fixed fraction of the strip, so its height falls out of the
+ * window: about 44 units on a 1080p screen and 5 in the least tube the ribbon
+ * draws at all (`LADDER.least`). Five units of hatch under a one-unit line is
+ * not a band a player can see — it is a thicker line that lies about having
+ * width.
  */
 const RIBBON_DUCT_MIN_PX = 6;
 
@@ -12433,7 +12434,7 @@ export class EchoRenderer {
     const y = RIBBON_TOP + RIBBON_END;
     const h = this.hudHeight() - CONSOLE_HEIGHT - RIBBON_BOTTOM_PAD - RIBBON_END - y;
     // Too short to read; better absent than misleading.
-    return h < 60 ? null : { x: RIBBON_X, y, w: RIBBON_WIDTH, h };
+    return h < LADDER.least ? null : { x: RIBBON_X, y, w: RIBBON_WIDTH, h };
   }
 
   /**
@@ -12508,10 +12509,10 @@ export class EchoRenderer {
     // and not terrain, it modifies a listening pair rather than a place. Its
     // bounds come from shared rather than from 1,200 ± 100 restated here.
     //
-    // It is a fixed 6.67% of a 0–3,000 m strip: about 44 px at 1080p, about 4
-    // at the 60 px floor `ladderTube` refuses to draw below. Under a few
-    // pixels a band and a line are the same picture, so the hatch is dropped
-    // rather than drawn as a smear that means something it does not.
+    // It is a fixed 6.67% of a 0–3,000 m strip: about 44 units at 1080p, and 5
+    // in the least tube `ladderTube` returns. Under a few units a band and a
+    // line are the same picture, so the hatch is dropped rather than drawn as
+    // a smear that means something it does not.
     const ductTop = ladderY(THERMOCLINE_DUCT_TOP_M, tube);
     const ductFoot = ladderY(THERMOCLINE_DUCT_BOTTOM_M, tube);
     const layerY = ladderY(THERMOCLINE.DEPTH_M, tube);
@@ -12547,15 +12548,20 @@ export class EchoRenderer {
 
     // The Directorate's line, run out of the ladder to the orders panel
     // (docs/ui-ux.md §12.5, "The Directorate's legend"). At any depth: it says
-    // where the bend is before a hull crosses it.
+    // where the bend is before a hull crosses it. After the words, since it
+    // breaks round one that stands on it, and under the hulls' rings.
+    this.placeLadderWords(tube, selected, ducted);
     if (this.faction === Faction.Directorate) {
-      const from = tube.x + tube.w;
       const { short, alpha } = SHALLOWS_LEGEND.line;
-      this.dashAcross(g, from, shelfY, RIBBON_UNITS - short - from, alpha);
+      const words = [...LADDER_NAMES.map((name) => this.ladderNames[name]), this.orderedDepth]
+        .filter((word) => word.visible)
+        .map((word) => ({ x: word.x, w: word.width, middle: word.y + word.height / 2 }));
+      for (const [x0, x1] of lineParts(shelfY, tube.x + tube.w, RIBBON_UNITS - short, words)) {
+        this.dashAcross(g, x0, shelfY - 0.5, x1 - x0, alpha);
+      }
     }
 
     this.drawLadderHulls(g, tube, selected);
-    this.placeLadderWords(tube, selected, ducted);
 
     // The focus tick (§8, #1132): the depth a click into open water would
     // order, on the ribbon before the click is given. A chevron at the tube's
@@ -12658,8 +12664,9 @@ export class EchoRenderer {
    * at the depth it was ordered to, and a hairline between the two, the
    * commitment drawn as distance.
    *
-   * In passes rather than hull by hull, so that a squad at one depth still
-   * shows a dot for each and a crushed hull's red is never under a sound one's.
+   * In passes rather than hull by hull, so that a squad at nearly one depth
+   * still shows a dot for each, no ring over another's dot, and a crushed
+   * hull's red is never under a sound one's.
    */
   private drawLadderHulls(g: Graphics, tube: Tube, selected: readonly OwnUnit[]): void {
     const cx = tube.x + tube.w / 2;

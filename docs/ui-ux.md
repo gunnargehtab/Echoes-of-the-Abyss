@@ -553,7 +553,7 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
 
 The vertical axis needs permanent, glanceable representation ([systems-depth.md](systems-depth.md)).
 
-- **Depth ribbon** — a vertical strip on the left showing Shelf / Mid-Water / Abyssal, band boundaries at 400 m and 1,800 m, the **thermocline** at 1,200 m with its duct shaded around it, and a marker per selected unit. The layer is not a fourth band and must not read as one: bands are about pressure and what a hull survives, the thermocline is about who can hear whom, so it takes the cyan passive-readout ink rather than the magenta the band hairlines use (§11, [style-neon-noir.md](style-neon-noir.md)). Drawing it reveals nothing — the boundary is a published constant, identical on every map — but the *factor* may never be drawn, because it depends on the listener's depth, which is the enemy's.
+- **Depth ribbon** — a vertical strip on the left showing Shelf / Mid-Water / Abyssal, band boundaries at 400 m and 1,800 m, the **thermocline** at 1,200 m with its duct hatched around it, and a marker per selected unit. The layer is not a fourth band and must not read as one: bands are about pressure and what a hull survives, the thermocline is about who can hear whom, so it takes the cyan passive-readout ink rather than the rim's, which the band bounds take (§11, §12.5, [style-neon-noir.md](style-neon-noir.md)). Drawing it reveals nothing — the boundary is a published constant, identical on every map — but the *factor* may never be drawn, because it depends on the listener's depth, which is the enemy's.
 - **PR badge** — each unit carries its Pressure Rating; when it is under-rated for its current depth the badge inverts and pulses.
 - **Hull the deep keeps must not look like damage.** Crush attrition below a unit's Pressure Rating, and the shallow-water poisoning that costs the Directorate 15% above 400 m, both ignore repair, so they render differently: the lost portion of the health bar is hatched and does not refill, making the permanence visible rather than discovered later. One hatch for both, because the player asks one question of it — how much of this bar is gone for good.
 - **Descent and ascent** — descending shows the SIG cost as a live spike on the meter; ascending shows a time-to-surface estimate, because the ascent is the part players underestimate.
@@ -2082,12 +2082,13 @@ The frames leave these open, or part from the game:
 | --- | --- |
 | Under the water | the SIG tube's dark glass, where the frames have none. Without it the Lid's hatch falls to 2.4:1 over the brightest water in the deuteranopia palette, under rule 3's 3:1, so the four waters are a little deeper than drawn |
 | The duct | from 1,100 to 1,300 m, the game's bounds, where the frames hatch 1,120 to 1,290. Its hatch stops 2.5 short of the thermocline each side, since in the frames the line's dashes are lost in stripes of the same ink |
-| More hulls than one in hand | each has its ring and dot, and its order's ring. Every dot is drawn over every ring, and a crushed hull over the rest, so no hull hides another's warning. The first hull in hand, whose depth the readout gives, alone wears the frames' soft light round its ring |
+| More hulls than one in hand | each has its ring and dot, and its order's ring. Every dot is drawn over every ring, and of each a crushed hull's last, so no hull hides another's warning. The first hull in hand, whose depth the readout gives, alone wears the frames' soft light round its ring |
 | Orders to more depths than one | each has its ring, and one figure stands: the first hull's in hand that has an order |
 | A hull far from its order | a hairline runs from ring to ring in the friendly ink at 45 %, as one ran from bar to bar before the glass |
 | The figure over a name | it moves up or down, the shorter way, until it is 13 clear of every name |
 | The figure under a panel | it loses its arrow where the orders panel or another would cover its end: `1,200 m` ends clear of the panel at x 96 in all four data faces. It is 12 px for that, where the frames' is 12.5 |
-| A short window | the names keep 13 from each other: `LID` moves up from `SHELF`, and `DUCT` down from `MID` towards its line. A duct under 6 units tall draws the thermocline alone, with no hatch and no name (§8) |
+| A short window | the names keep 13 from each other: `LID` moves up from `SHELF`, and `DUCT` down from `MID` towards its line. In a duct under 20 units tall the hatch stops an eighth of its height short of the thermocline, not 2.5, and one under 6 draws the thermocline alone, with no hatch and no name (§8). A tube under 75 units tall, where two names could not keep 13, is not drawn, nor its readout: that takes a window under 370 px tall |
+| A word on the Directorate's line | its 400 m line (the legend, below) breaks round a name or a depth ordered whose middle is within 8 units of it, and leaves 4 of water each side. In a window 1,080 px tall an order from 310 to 380 m stands there, and in one of 768 px any order from 75 to 365 m. The line breaks and the figure stays: moved off the line instead, an order at 115 m read 41 units from its ring in the shorter window, and under the line it is above |
 | The focus tick and the `Alt` preview (§8) | as they were: the tick a chevron in the text ink, its point just clear of a hull's ring, and the preview a bar across the tube in its own ink. The frames draw neither |
 
 **The orders panel stands from x 96**, where the frames have it, since the names at 12 px take
@@ -2115,7 +2116,7 @@ The frames leave these open, or part from the game:
 | A wider readout | the short dash and the words keep 10 clear of the capsule, so they move out as `· DUCT`, `· UNDER` or an `Alt` preview (§8) widens it |
 | A refusal or an armed key's prompt | the short dash and the words go where the hint's capsule (§2) would come within 8 units of them, and come back when it goes: the capsule answers a press and is brief, and the words never change |
 | A panel over the water | they go too while a floating panel (§2) stands within 8 units of them, and where the window ends within 8 of them. The mission log is the panel that does: it stands at the right, and takes the whole width of a window of 900 px and under. With no log up they stand in a narrow window too |
-| The line | stays on the ladder through all of these |
+| The line | stays on the ladder through all of these, broken only round a word that stands on it ("The depth ladder", above) |
 
 ---
 

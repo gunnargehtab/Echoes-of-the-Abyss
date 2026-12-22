@@ -1,7 +1,8 @@
 // The depth ladder's marks (docs/ui-ux.md §12.5, "The depth ladder"): the frames'
 // own case, a hull at 1,140 m ordered to 1,200, in the seated navy; then three
-// hulls at once with one crushed, a far order beside the orders panel, and a
-// short window. Depths and orders are set in each snapshot the page receives.
+// hulls at once with one crushed, a far order beside the orders panel, an order
+// on the Directorate's 400 m line, and two in a short window. Depths and orders
+// are set in each snapshot the page receives.
 // LADDER_ALL=1 takes the states after the first.
 export default async ({ page, shot }) => {
   await page.waitForTimeout(3000);
@@ -44,7 +45,10 @@ export default async ({ page, shot }) => {
     { depth: 2300, pressureRating: 1 },
   ]);
   await take('panel', [{ depth: 700, depthOrder: 120, pressureRating: 2 }]);
+  // On the Directorate's 400 m line, which breaks round the figure.
+  await take('line', [{ depth: 700, depthOrder: 340, pressureRating: 2 }]);
   await page.setViewportSize({ width: 1024, height: 700 });
   await page.waitForTimeout(1200);
   await take('short', [{ depth: 1140, depthOrder: 1200, pressureRating: 2 }]);
+  await take('shallow', [{ depth: 700, depthOrder: 200, pressureRating: 2 }]);
 };

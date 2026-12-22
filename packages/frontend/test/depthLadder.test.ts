@@ -11,6 +11,7 @@ import {
   figureMiddle,
   LADDER,
   ladderY,
+  lineParts,
   nameMiddles,
   ringDashes,
   tubeHatch,
@@ -43,16 +44,18 @@ describe('the names beside the ladder (docs/ui-ux.md §12.5, #2182)', () => {
     });
   });
 
-  it('keep 13 from each other in every window the HUD draws a ladder in', () => {
-    for (let h = 75; h <= 1400; h += 1) {
+  it('keep 13 from each other in every tube the HUD draws, whose least is solved from it', () => {
+    const nearest = (h: number): number => {
       const at = nameMiddles(tube(h));
       const order = [at.lid, at.shelf, at.mid, at.duct, at.abyss];
-      for (let i = 1; i < order.length; i++) {
-        assert.ok(order[i]! - order[i - 1]! >= 13 - 1e-9, `${h}: ${order.join(', ')}`);
-      }
+      return Math.min(...order.slice(1).map((y, i) => y - order[i]!));
+    };
+    for (let h = LADDER.least; h <= 1400; h += 1) {
+      assert.ok(nearest(h) >= 13 - 1e-9, `${h}: ${nearest(h)} apart`);
       // The two that give way never pass the water they name by more.
-      assert.ok(at.duct <= ladderY(1200, tube(h)) + 13, `${h}: DUCT at its line`);
+      assert.ok(nameMiddles(tube(h)).duct <= ladderY(1200, tube(h)) + 13, `${h}: DUCT at its line`);
     }
+    assert.ok(nearest(LADDER.least - 1) < 13, 'a shorter one crowds them');
   });
 
   it('leave the depth ordered clear of them, as near to its ring as they allow', () => {
@@ -80,6 +83,57 @@ describe('the names beside the ladder (docs/ui-ux.md §12.5, #2182)', () => {
     }
     assert.ok(moved > 100, `the premise: ${moved} had to move`);
     assert.equal(figureMiddle(100, []), 112, 'with no name standing, its own place');
+  });
+});
+
+describe("the Directorate's line past the ladder's words (docs/ui-ux.md §12.5, #2182)", () => {
+  /** The line's own run: from the tube to 4 short of the orders panel. */
+  const FROM = 29;
+  const TO = 92;
+
+  it('strikes through no name and no depth ordered, in any window at any order', () => {
+    let broken = 0;
+    for (const h of [75, 100, 190, 282, 350, 482, 662, 1022]) {
+      const t = tube(h);
+      const y = ladderY(400, t);
+      const names = Object.values(nameMiddles(t));
+      for (let m = 0; m <= 3000; m += 5) {
+        const words = [
+          ...names.map((middle) => ({ x: 44, w: 38, middle })),
+          { x: 44, w: m % 10 === 0 ? 51 : 36, middle: figureMiddle(ladderY(m, t), names) },
+        ];
+        const parts = lineParts(y, FROM, TO, words);
+        assert.equal(parts[0]?.[0], FROM, `${m} m in ${h}: it leaves the tube`);
+        let end = -Infinity;
+        for (const [x0, x1] of parts) {
+          assert.ok(x0 >= FROM && x1 <= TO && x1 - x0 >= 2, `${m} m in ${h}: ${x0} to ${x1}`);
+          assert.ok(x0 > end, 'left to right, apart');
+          end = x1;
+          for (const word of words) {
+            if (Math.abs(word.middle - y) >= 8) continue;
+            broken += 1;
+            assert.ok(
+              x1 <= word.x - 4 || x0 >= word.x + word.w + 4,
+              `${m} m in ${h}: ${x0} to ${x1} runs into a word at ${word.x}`
+            );
+          }
+        }
+      }
+    }
+    assert.ok(broken > 500, `the premise: ${broken} breaks`);
+  });
+
+  it('runs whole past every word that stands clear of it, and on past a short one', () => {
+    const y = 176;
+    assert.deepEqual(lineParts(y, FROM, TO, []), [[FROM, TO]]);
+    assert.deepEqual(lineParts(y, FROM, TO, [{ x: 44, w: 51, middle: y + 8 }]), [[FROM, TO]]);
+    assert.deepEqual(lineParts(y, FROM, TO, [{ x: 44, w: 51, middle: y + 7.9 }]), [[FROM, 40]]);
+    assert.deepEqual(lineParts(y, FROM, TO, [{ x: 44, w: 36, middle: y - 3 }]), [
+      [FROM, 40],
+      [84, TO],
+    ]);
+    // Less than a dash is a speck, and is not drawn.
+    assert.deepEqual(lineParts(y, FROM, TO, [{ x: 44, w: 43, middle: y }]), [[FROM, 40]]);
   });
 });
 

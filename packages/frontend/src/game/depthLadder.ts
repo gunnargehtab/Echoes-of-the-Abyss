@@ -16,7 +16,12 @@ export interface Tube {
   h: number;
 }
 
-/** The marks, in HUD units: every number is §12.5's table. */
+/**
+ * The marks, in HUD units. Seats, sizes and alphas are §12.5's tables. Three
+ * they do not state: a hull's well and the names' letter-spacing are read off
+ * the frames' own script (docs/concept-art/hud-liquid-glass/build.mjs), and a
+ * hull's light is the glow recipe's (docs/style-neon-noir.md).
+ */
 export const LADDER = {
   /** How far a band's bound runs past the tube, each side. */
   bound: { past: 4, alpha: 0.65 },
@@ -39,6 +44,10 @@ export const LADDER = {
   figure: { drop: 12, px: 12, arrow: '\u2192 ' },
   /** The names' size, and the least between two middles. */
   name: { px: 12, spacing: 0.96, apart: 13 },
+  /** The least tube drawn: in a shorter one `SHELF` and `MID` stand under `name.apart` apart. */
+  least: 75,
+  /** The Directorate's line past a word: the least from its middle, and the water left each side. */
+  line: { clear: 8, gap: 4 },
 } as const;
 
 /** The names beside the tube, by the depth each stands at (§12.5). */
@@ -86,6 +95,31 @@ export function figureMiddle(ringY: number, names: readonly number[]): number {
   if (clear(wanted)) return wanted;
   const places = names.flatMap((name) => [name - apart, name + apart]).filter(clear);
   return places.reduce((best, y) => (Math.abs(y - wanted) < Math.abs(best - wanted) ? y : best));
+}
+
+/**
+ * The Directorate's 400 m line across the water from `from` to `to`, broken
+ * round every word that stands on it. It breaks and the word stays: moved off
+ * the line instead, an order at 115 m in a window 768 px tall read 41 units
+ * from its ring, and under the line it is above (docs/ui-ux.md §12.5).
+ */
+export function lineParts(
+  y: number,
+  from: number,
+  to: number,
+  words: ReadonlyArray<{ x: number; w: number; middle: number }>
+): Array<[number, number]> {
+  const { clear, gap } = LADDER.line;
+  const on = words.filter(({ middle }) => Math.abs(middle - y) < clear).sort((a, b) => a.x - b.x);
+  const parts: Array<[number, number]> = [];
+  let at = from;
+  for (const { x, w } of on) {
+    parts.push([at, Math.min(to, x - gap)]);
+    at = Math.max(at, x + w + gap);
+  }
+  parts.push([at, to]);
+  // Under one dash is a speck.
+  return parts.filter(([x0, x1]) => x1 - x0 >= 2);
 }
 
 /** The hairline's two ends, ring to ring, or null where the rings touch. */
