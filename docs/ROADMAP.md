@@ -952,6 +952,9 @@ and no row below is open.
 | Pelagia growth rings drawn as open bands with no thickness | [#2189](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2189) |
 | Three findings left open by the closed ridge rings | [#2193](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2193) |
 | The Vent Tap clamp ring touching nothing on all four navies | [#2195](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2195) |
+| The arch study’s ember reading taken at the wrong vent chimney | [#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211) |
+| MINE and DECOY staying live on a mission’s weapons-cold hulls | [#2218](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2218) |
+| A long refusal running off the hint line at 200% UI scale | [#2219](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2219) |
 
 **How the project runs**
 
@@ -1040,6 +1043,7 @@ is tagged from a green `main`.
 | Loading-place rings spilling past the region a load runs in | [#1923](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1923) |
 | Threat-modelling the game server before the playtest deploy | [#1920](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1920) |
 | The playtest deploy’s log caps and pinned proxy image | [#2086](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2086) |
+| The playtest deploy’s unused hosted-build argument | [#2207](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2207) |
 
 ---
 
@@ -1120,6 +1124,7 @@ A development-only slice ([free-water-slice.md](free-water-slice.md)), not a shi
 | A standing prop's shadow in a searchlight | [#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1927) |
 | A hull's shadow on another hull | [#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928) |
 | Work lights and floodlights on the player's own structures | [#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929) |
+| A hull lit from the vent beside it, with a soft ground shadow in its own shape | [#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216) |
 
 Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) at High. Most wait on a target frame or an owner call.
 
@@ -1156,6 +1161,7 @@ Shape work with no test it serves. It waits for a branch that wants the hull.
 | Work | Issue |
 | --- | --- |
 | Merge gate and destructive-git limits set in settings and GitHub, not only in skills | [#2198](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2198) |
+| The ruleset on `main` that the docs describe, for the owner to create | [#2205](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2205) |
 
 **Built when a branch wants it**
 
