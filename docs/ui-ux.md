@@ -2027,11 +2027,16 @@ tabs' 8 in from the screen's left edge, MENU's 8 in from its right.
 | MENU | 140 units: three lines, 16 units square, then `MENU` in the body face at 14 px, weight 600, spaced, both in the text ink |
 | Its key cap | `ESC` at the right, in the data face at 12 px in the label ink, in the command keys' dark well. It stands while a press of `Esc` opens the menu (§9.5), and goes while an order is armed, a destination is being set or the study's NAV flies, since the press then lets go of that first |
 
-MENU's whole capsule is the control, and the hint line says what a press on it does while the
-pointer rests there, naming the key on the cap's own terms at any width. A window of 612 units
-holds all five tabs beside the whole of MENU. In a narrower one MENU gives up its cap and stands
-98 units wide, then the tabs close up evenly, none under §11's 44. Their words keep one size, the
-largest at which every one of them fits its tab, down to 9 px. The capsules keep 8 units apart.
+MENU's whole capsule is the control. While the pointer rests on it the hint line reads
+`MENU · ESC key · settings and controls · the way out of the match`, with the key on the cap's
+own terms, and second, because a narrow window drops the line's last clause until it fits (§2).
+
+Five tabs stand beside the whole of MENU in a window of 612 units, four in 524 and three in 436.
+In a narrower one MENU gives up its cap and stands 98 units wide, then the tabs close up evenly,
+none under §11's 44. Their words keep one size, the largest at which every one of them fits its
+tab, down to 9 px, and the capsules keep 8 units apart. All of this is held down to 578 units,
+the least the scope and the command card fit side by side. Under that a long word can run past
+its tab at 9 px, and under 360 five tabs run into MENU.
 
 The frames leave these open, or part from the game:
 
@@ -2040,6 +2045,7 @@ The frames leave these open, or part from the game:
 | The Bastion's page | a fifth tab while it is the page the card would return to (§9), 88 units like the rest |
 | A mission with no economy | `SQUAD` alone, in a capsule of one tab |
 | A selection box being dragged | the cap stays, though `Esc` lets go of the box first (§9.5): a box lasts one drag, and the cap would blink on each |
+| A strip readout's line held open | the cap stays, though a press of `Esc` on that readout closes its line first (§9.5): the press is the readout's own while it has the focus, and the next one opens the menu |
 | The menu the key opens | the shell's dialog in the plate VI card (rule 5), which the frames do not draw |
 
 ---

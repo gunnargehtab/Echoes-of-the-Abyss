@@ -6420,8 +6420,9 @@ export class EchoRenderer {
     const canBuild = this.economyShown();
     // One production tab per yard rather than a single UNITS tab, because a
     // whole navy's roster does not fit twelve cells and §9 makes the yard the
-    // page. BUILD, FOUNDRY and SLIPWAY never move; only the tail of the strip
-    // changes, which is where SQUAD has always come and gone.
+    // page. BUILD, FOUNDRY and SLIPWAY lead, and at full pitch they never move:
+    // only the tail of the strip changes, which is where SQUAD has always come
+    // and gone. A row closed up in a narrow window shares its room afresh.
     const strip: Array<{ label: string; active: boolean; open: () => void }> = [];
     const page = (yard: StructureKind): void => {
       strip.push({
@@ -6459,8 +6460,8 @@ export class EchoRenderer {
         },
       });
     }
-    // The row gives up MENU's cap first, whose key the hint line names, then the
-    // tabs' width, evenly.
+    // The row gives up MENU's cap first, whose key the hint line names second,
+    // right after `MENU`, so it outlasts the cap; then the tabs' width, evenly.
     const { edge, inset, gap } = TABS;
     const room = screenWidth - 2 * edge - gap - 2 * inset;
     const menuW = room >= strip.length * TABS.pitch + MENU.w ? MENU.w : MENU.short;
@@ -6503,7 +6504,6 @@ export class EchoRenderer {
       active: false,
       tab: true,
       menu: true,
-      hover: 'MENU: settings, controls and the way out of the match',
       action: () => {
         this.leaveNavigation();
         this.callbacks.onOpenMenu();
@@ -6606,9 +6606,9 @@ export class EchoRenderer {
       else if (button.tab === true) {
         const { spacing } = this.kit.tabWord;
         this.setLook(name, { face: 'title', size: tabPx, spacing, fill: this.kit.keyInk(state) });
-        // The spacing trails the last letter too, so half of it is not the word's.
+        // Pixi's width ends with the last letter, with no spacing after it.
         name.position.set(
-          Math.round(button.x + (button.w - name.width + spacing) / 2),
+          Math.round(button.x + (button.w - name.width) / 2),
           Math.round(button.y + (button.h - name.height) / 2)
         );
         this.barPriceText(i).visible = false;
@@ -6697,7 +6697,8 @@ export class EchoRenderer {
   /**
    * Whether a press of `Esc` now would open §9.5's menu, or let go of something
    * first: the keydown handler's own chain, less the selection box, which lasts
-   * one drag and would blink MENU's cap on each.
+   * one drag and would blink MENU's cap on each. A strip readout's open line is
+   * the shell's (`StripReadouts.tsx`), which closes it before this chain runs.
    */
   private escapeOpensMenu(): boolean {
     return (
@@ -13963,6 +13964,20 @@ export class EchoRenderer {
     return `placing ${stats.name} (${price})  \u00b7  LMB place  \u00b7  ESC cancel`;
   }
 
+  /**
+   * What a press on MENU does, for the hint line. Its key stands second, where
+   * a command's stands last: the window that costs MENU its cap also trims this
+   * line, and it is trimmed from its end (docs/ui-ux.md §12.5).
+   */
+  private menuHint(): string {
+    return [
+      'MENU',
+      ...(this.escapeOpensMenu() ? ['ESC key'] : []),
+      'settings and controls',
+      'the way out of the match',
+    ].join('  \u00b7  ');
+  }
+
   private hintLine(): string {
     // A key that did nothing answers for itself first, ahead of every other
     // hint: the player just pressed something and is owed the reason
@@ -13977,18 +13992,12 @@ export class EchoRenderer {
     // the card is the mouse's route (§2) and the hand on it is the one asking.
     if (this.pointerOverWater && !this.menuOpen) {
       const hovered = this.barButtonAt(this.pointerClient.x, this.pointerClient.y);
+      if (hovered?.menu === true) return this.menuHint();
       // Not over an armed key: the press that arms ENGAGE leaves the pointer on
       // it, and its prompt is the line that says what the next click does.
       if (hovered?.hover !== undefined && hovered.armed !== true) {
         // The key it is bound to, last, so a narrow window drops it first.
-        const key =
-          hovered.menu === true
-            ? this.escapeOpensMenu()
-              ? 'ESC'
-              : null
-            : this.capOf(hovered.bound) === null
-              ? null
-              : this.keyHint(hovered.bound!);
+        const key = this.capOf(hovered.bound) === null ? null : this.keyHint(hovered.bound!);
         return key === null ? hovered.hover : `${hovered.hover}  \u00b7  ${key} key`;
       }
     }

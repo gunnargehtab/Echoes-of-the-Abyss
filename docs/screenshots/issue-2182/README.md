@@ -73,8 +73,9 @@ Where these frames stand apart from the target, and why:
   says why for each.
   `rendererSmoke.test.ts`, "the production card on the glass", holds its cases.
 - **The tab row and MENU** set the pill of the tab on show flat at 13 % white, where the
-  frames run it from 20 % to 6 %. MENU's `ESC` goes while `Esc` would let go of an armed
-  order first. The frames draw neither that nor a narrow window.
+  frames run it from 20 % to 6 %, and leave out its dark foot line and its shadow. MENU's
+  `ESC` goes while `Esc` would let go of an armed order first. The frames draw neither that
+  nor a narrow window.
   `rendererSmoke.test.ts`, "the tab row and MENU on the glass", holds both.
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the

@@ -12470,9 +12470,9 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
     barCapTexts: Text[];
     barGraphics: Graphics;
     glass: object | null;
+    selectionLabel: Text;
     pointerOverWater: boolean;
     pointerClient: { x: number; y: number };
-    hintEntry(): { text: string };
     pressBarButton(x: number, y: number): boolean;
     kit: { inset: number };
   };
@@ -12508,6 +12508,29 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
       tabs: drawn.filter(({ button }) => button.tab === true && button.menu !== true),
       menu: drawn.find(({ button }) => button.menu === true)!,
     };
+  };
+  /** Rests the pointer on MENU and returns the hint line as drawn. */
+  const hintOnMenu = (world: Booted): Text => {
+    const chart = chartOf(world);
+    const { x, y, w, h } = row(world).menu.button;
+    chart.pointerOverWater = true;
+    chart.pointerClient.x = x + w / 2;
+    chart.pointerClient.y = y + h / 2;
+    world.frame(1);
+    return chart.selectionLabel;
+  };
+  /** Runs `body` with every glyph `factor` of the shim's 0.55 em wide. */
+  const inFace = async (factor: number, body: () => Promise<void>): Promise<void> => {
+    const measure = CanvasTextMetrics.measureText.bind(CanvasTextMetrics);
+    const face = mock.method(CanvasTextMetrics, 'measureText', (...args: unknown[]) => {
+      const metrics = (measure as (...a: unknown[]) => CanvasTextMetrics)(...args);
+      return Object.assign(Object.create(metrics), { width: metrics.width * factor });
+    });
+    try {
+      await body();
+    } finally {
+      face.mock.restore();
+    }
   };
   const fills = (world: Booted) =>
     chartOf(world)
@@ -12565,6 +12588,8 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
           assert.equal(word.style.fontSize, size);
           assert.equal(word.style.fill, button.active ? CHROME.text : CHROME.textDim);
           assert.ok(!word.style.dropShadow, 'a place is not lit');
+          const [left, right] = [word.x - button.x, button.x + button.w - word.x - word.width];
+          assert.ok(Math.abs(left - right) <= 1, `${button.label}: ${left} and ${right}`);
         }
         assert.deepEqual(
           tabs.filter(({ button }) => button.active).map(({ button }) => button.label),
@@ -12589,28 +12614,22 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
   });
 
   it('gives up MENU’s cap, then the tabs’ width, and keeps every word off the rim', async () => {
-    // Wider than any navy's own advance, so the words are what gives.
-    const measure = CanvasTextMetrics.measureText.bind(CanvasTextMetrics);
-    const wide = mock.method(CanvasTextMetrics, 'measureText', (...args: unknown[]) => {
-      const metrics = (measure as (...a: unknown[]) => CanvasTextMetrics)(...args);
-      return Object.assign(Object.create(metrics), { width: metrics.width * 1.5 });
-    });
-    /** Off its tab's sides, and off the band at the capsule's ends, down to the 9 px floor. */
+    /** Off its tab's sides, and off the band at the capsule's ends. */
     const keepsClear = (world: Booted, where: string): void => {
       const { tabs } = row(world);
       tabs.forEach(({ button, word }, i) => {
-        if (Number(word.style.fontSize) === 9) return;
         const clear = i === 0 || i === tabs.length - 1 ? 6 : 2;
         assert.ok(word.width <= button.w - 2 * clear, `${where}: ${button.label}`);
         assert.ok(word.x >= button.x + clear, `${where}: ${button.label}`);
       });
     };
-    try {
+    // 0.935 em a glyph, over the widest word of any navy, the Knights' FOUNDRY at 0.923.
+    await inFace(1.7, async () => {
       for (const faction of NAVIES) {
         const world = await match(1280, faction, true);
         try {
           let last = 0;
-          for (const width of [360, 420, 480, 540, 569, 570, 611, 612, 900]) {
+          for (const width of [360, 420, 480, 540, 569, 570, 578, 611, 612, 900]) {
             world.app.resize(width, 720);
             world.frame(1);
             const { tabs, menu } = row(world);
@@ -12636,27 +12655,90 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
             const [size] = sizes;
             assert.ok(Number(size) >= last, `${where}: a wider row set its words smaller`);
             last = Number(size);
-            keepsClear(world, where);
-          }
-          assert.ok(last > 9, 'and at full width they fit');
-          // Nothing in hand, so a long word ends the row, where the rim bends.
-          const chart = chartOf(world);
-          chart.selected.clear();
-          chart.onSelectionChanged();
-          chart.activePage = StructureKind.Foundry;
-          for (const width of [360, 380, 392]) {
-            world.app.resize(width, 720);
-            world.frame(1);
-            assert.equal(row(world).tabs.at(-1)!.button.label, 'SLIPWAY');
-            keepsClear(world, `three tabs at ${width}`);
+            // The console's own blocks need 578 units (`BLOCK_W`).
+            if (width >= 578) {
+              assert.ok(last > 9, `${where}: a word at the floor`);
+              keepsClear(world, where);
+            }
           }
         } finally {
           world.teardown();
         }
       }
-    } finally {
-      wide.mock.restore();
+    });
+    // In the shim's own face the words fit further down, and the row's ends count.
+    for (const faction of NAVIES) {
+      const world = await match(1280, faction, true);
+      try {
+        for (const width of [480, 540, 570]) {
+          world.app.resize(width, 720);
+          world.frame(1);
+          keepsClear(world, `five tabs at ${width}`);
+        }
+        // Nothing in hand, so a long word ends the row, where the rim bends.
+        const chart = chartOf(world);
+        chart.selected.clear();
+        chart.onSelectionChanged();
+        chart.activePage = StructureKind.Foundry;
+        for (const width of [318, 324, 330, 360]) {
+          world.app.resize(width, 720);
+          world.frame(1);
+          assert.equal(row(world).tabs.at(-1)!.button.label, 'SLIPWAY');
+          keepsClear(world, `three tabs at ${width}`);
+        }
+      } finally {
+        world.teardown();
+      }
     }
+  });
+
+  it('holds MENU whole while the tabs that stand leave it room', async () => {
+    for (const [tabs, whole] of [
+      [5, 612],
+      [4, 524],
+      [3, 436],
+    ] as const) {
+      const world = await match(1280, Faction.Bathyarch, tabs === 5);
+      try {
+        const chart = chartOf(world);
+        if (tabs === 3) {
+          chart.selected.clear();
+          chart.onSelectionChanged();
+        }
+        for (const [width, w] of [
+          [whole, 140],
+          [whole - 1, 98],
+        ] as const) {
+          world.app.resize(width, 720);
+          world.frame(1);
+          assert.equal(row(world).tabs.length, tabs);
+          assert.equal(row(world).menu.button.w, w, `${tabs} tabs at ${width}`);
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('names Esc in the drawn hint wherever a narrow window took MENU’s cap', async () => {
+    // 0.616 em a glyph, over the widest data face, Space Mono at 0.612.
+    await inFace(1.12, async () => {
+      for (const faction of NAVIES) {
+        const world = await match(1280, faction, true);
+        try {
+          for (const width of [420, 480, 540, 578, 611, 612, 740, 1280]) {
+            world.app.resize(width, 720);
+            world.frame(1);
+            const line = hintOnMenu(world);
+            assert.match(line.text, /^MENU  ·  ESC key/, `at ${width}: ${line.text}`);
+            const end = line.x + line.width;
+            assert.ok(end <= width - 12, `at ${width}: ${end} px, off the screen`);
+          }
+        } finally {
+          world.teardown();
+        }
+      }
+    });
   });
 
   it('wears ESC exactly while Esc opens the menu, and moves nothing when it does not', async () => {
@@ -12679,11 +12761,9 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
         assert.equal(menu.cap.visible, opens, what);
         assert.deepEqual([menu.button.x, menu.button.w, menu.word.x], at, what);
         // The hint line names the key on the same terms.
-        chart.pointerOverWater = true;
-        chart.pointerClient.x = menu.button.x + 70;
-        chart.pointerClient.y = menu.button.y + 22;
-        const says = 'MENU: settings, controls and the way out of the match';
-        assert.equal(chart.hintEntry().text, opens ? `${says}  ·  ESC key` : says, what);
+        const does = 'settings and controls  ·  the way out of the match';
+        const says = opens ? `MENU  ·  ESC key  ·  ${does}` : `MENU  ·  ${does}`;
+        assert.equal(hintOnMenu(world).text, says, what);
         dispatchWindow('keydown', { code: 'Escape', preventDefault: () => {} });
         assert.equal(world.log.names().includes('onOpenMenu'), opens, `${what}: the key itself`);
         // Let go, the next press opens it, and the cap is back to say so.
