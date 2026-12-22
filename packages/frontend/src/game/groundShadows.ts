@@ -9,18 +9,19 @@
  * same mark in the same place, on the canvas and over the lit world, but it
  * multiplies what is there, so a glow keeps its hue.
  *
- * It is not a shadow the world pass casts. That was built first and could not
- * show over a glow: the glow is in the water in front of the ground, and with
- * the ground under a scout turned wholly black the frame moved 1 of 255. The
- * hull that lost its shadow there lost its depth with it.
+ * It is not a shadow the world pass casts. That was built first and was faint
+ * over a glow, which is in the water in front of the ground: with the ground
+ * under a scout turned wholly black, its shadow took 1, 7 and 16 of 255 off
+ * the frame's red, green and blue, and on the canvas it takes 33, 17 and 11.
+ * A hull whose shadow is hard to find has a depth that is hard to read.
  *
  * - **Its shape is the model's own plan**, read once from the template's
  *   triangles as metres to the outline, so one field draws any softness.
  * - **It softens and fades with height**, never to nothing: the highest hull
  *   is the one whose depth most needs reading.
  * - **It lies on the drawn ground.** The ground is drawn as flat triangles
- *   and a smooth height is up to 9 m off them, so a shadow is tiles of the
- *   ground's own quads, on the heights the ground's mesh holds.
+ *   and a smooth height is up to 9 m off them on Ventfront Divide, so a
+ *   shadow is tiles of the ground's own quads, on the heights its mesh holds.
  *
  * Only what the view says is own is laid here (limit 2): it walks its units
  * and its structures, and never a track.
@@ -60,13 +61,8 @@ export const TILE_QUADS = 8;
 const FIRST_TILES = 256;
 /** A navy fields 28 models at most; the rest is slack. */
 export const PLAN_LAYERS = 32;
-/** The most a thin plan is widened by, metres: SPEC.MIN_HALF_PX at the survey dolly. */
-const GROW_MAX_M = 4;
 /** Water round the plan its field holds: past it no shadow reaches. */
-const PAD_M = SPEC.SOFT_M[1] + GROW_MAX_M + 1;
-
-/** Drawn metres of ground over a hull's top across which its shadow goes. */
-const OVERHEAD_M = 4;
+const PAD_M = SPEC.SOFT_M[1] + SPEC.GROW_M + 1;
 
 const glsl = (value: number): string => {
   const text = value.toFixed(6);
@@ -242,14 +238,14 @@ const FRAGMENT = [
   '  float over = max( 0.0, vSpan.x - vGroundY );',
   `  float t = over / ( over + ${glsl(SPEC.HALF_M)} );`,
   // A slim hull is held a few pixels wide, or the far dolly would lose it.
-  `  float grow = clamp( ${glsl(SPEC.MIN_HALF_PX)} * pxM - vField.z, 0.0, ${glsl(GROW_MAX_M)} );`,
+  `  float grow = clamp( ${glsl(SPEC.MIN_HALF_PX)} * pxM - vField.z, 0.0, ${glsl(SPEC.GROW_M)} );`,
   `  float soft = clamp( pxM, mix( ${glsl(SPEC.SOFT_M[0])}, ${glsl(SPEC.SOFT_M[1])}, t ), ${glsl(SPEC.SOFT_M[1])} );`,
   // The edge eats no further in than a share of the plan's own half-width, so
   // the middle of a thin hull stays whole however soft its edge.
   `  float core = min( soft, ${glsl(SPEC.CORE)} * ( vField.z + grow ) );`,
   '  float cover = 1.0 - smoothstep( - core, soft, field - grow );',
   // Ground over the hull's head, a mesa beside it, is not in its shade.
-  `  cover *= 1.0 - smoothstep( vSpan.y, vSpan.y + ${glsl(OVERHEAD_M)}, vGroundY );`,
+  `  cover *= 1.0 - smoothstep( vSpan.y, vSpan.y + ${glsl(SPEC.OVERHEAD_M)}, vGroundY );`,
   // And it goes with distance as the fog takes any mark (water.ts). The fog
   // chunk itself would tint the multiplier with the water's colour.
   '  cover *= exp( - fogDensity * fogDensity * vEyeM * vEyeM );',
@@ -361,7 +357,7 @@ export class GroundShadows {
       inradiusM: number,
       reachX: number,
       reachZ: number;
-    const spread = SPEC.SOFT_M[1] + GROW_MAX_M;
+    const spread = SPEC.SOFT_M[1] + SPEC.GROW_M;
     if ('discM' in s.plan) {
       halfM = inradiusM = s.plan.discM;
       reachX = reachZ = halfM + spread;

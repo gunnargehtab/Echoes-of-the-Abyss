@@ -28,12 +28,27 @@ They guide the work and are not offered for acceptance. The named GPU's run is o
 
 [The camera from Home to the vents and round them](software/clip.mp4).
 
+Two more, each on a fleet staged by a patch beside this file, `main` against the branch:
+
+| Staging                                                                            | Before                               | After                              | What to look at                                                         |
+| ---------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------- | ----------------------------------------------------------------------- |
+| [Two Corvettes at 1,350 m and 900 m](staging-deep.patch)                           | [before](software/deep-before.jpg)   | [after](software/deep-after.jpg)   | The rig's fall: the hull at 900 m draws 8% darker and its outline holds |
+| [Two turned Corvettes at 300 m and 540 m over a 600 m floor](staging-turned.patch) | [before](software/turned-before.jpg) | [after](software/turned-after.jpg) | Each shadow turns with its hull                                         |
+
+The turned frame divided by the same frame with no shadow is
+[the shadows alone](software/turned-shadow-alone.png): tight under the low hull on the left,
+soft under the high one on the right. The white shapes are the hulls, which stand in front.
+
 ## What to judge
 
+- **The shadow over a glow.** It is on the canvas, so it dims the vent's water, which no hull
+  overhead would. Kept to the ground it is truer and faint: with that ground wholly black, a
+  scout's shadow takes 1, 7 and 16 of 255 off the frame's red, green and blue. As built it
+  takes 33, 17 and 11.
 - **The shadow on dark ground.** Its edge is soft, so it sits closer to a dune's trough than the
   hard disc did ("The vents, lower", under the Corvette).
-- **The rig's fall is quiet here.** The crater's fleet hangs at 300 m, where a back loses 5%. It
-  has no frame yet of a hull at depth.
+- **The scout itself hardly moves** in the owner's own pose. The Corvette is where the vent's
+  light shows.
 
 ## Low does not move
 
@@ -57,5 +72,7 @@ QUALITY=high VIEW_W=1920 VIEW_H=1080 \
   node .claude/skills/run-game/scripts/drive.mjs --url 'http://localhost:5173/?study=free-water' \
   --out <dir> --steps docs/screenshots/issue-2216/frames.mjs
 ```
+
+A staged pair adds `STAGING=deep` or `STAGING=turned`, with its patch applied.
 
 Related: [art-direction.md](../../art-direction.md)

@@ -1,6 +1,6 @@
 // Issue #2216's baseline, as a run-game steps module. The scene is the free-water crater
 // (?study=free-water): the owner's frame is its opening pose at High, 1920 x 1080, cropped
-// to x 874-1234, y 314-951 and shown at 3x. Run it through the command in README.md, which sets the
+// to x 874-1234, y 314-871 and shown at 3x. Run it through the command in README.md, which sets the
 // environment it needs.
 //
 // Reduced motion holds the sway, the steam and the crater's life, and a fresh
@@ -15,7 +15,13 @@ import { dirname, join } from 'node:path';
 import { decodeRgb, encodeRgb } from '../../../tools/hull-models/png.mjs';
 
 // name, plan x, plan z, dolly, yaw, pitch, focus depth (null: the seabed).
-const POSES = [
+const STAGED = {
+  // staging-deep.patch: two turned Corvettes over the bowl, at 1,350 m and 900 m.
+  deep: [['deep', 1325, 2375, 620, -34, 28, 1150]],
+  // staging-turned.patch: two beside the vents, at 300 m and 540 m, turned, from overhead.
+  turned: [['turned', 530, 2060, 420, 0, 84, 560]],
+};
+const POSES = STAGED[process.env.STAGING] ?? [
   // The owner's eye line (Home's yaw and pitch), dollied in on scout, vents and Corvette.
   ['vent-close', 598, 1950, 430, -34, 15, 450],
   // The same subject from a low pitch: hull, gap and shadow edge-on.
@@ -115,7 +121,7 @@ export default async ({ page, shot }) => {
         tick: window.__echoClock(),
       }));
       assert.equal(probe.sway, 'held', 'reduced motion is off: the camera sways');
-      for (const u of units) {
+      for (const u of process.env.STAGING ? [] : units) {
         const [ux, uz] = FLEET[u.name];
         const off = Math.hypot(u.xM - ux, u.zM - uz) + Math.abs(u.depthM - 300);
         assert.ok(off < 0.5, `${u.name} stands ${off.toFixed(2)} m off its start`);

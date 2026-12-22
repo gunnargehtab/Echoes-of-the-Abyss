@@ -390,10 +390,10 @@ the occlusion, the bloom and the grade reach it.
   on a keel, a quarter on a flank and none on a back, so the light shapes the hull. A
   keel over a vent field goes amber and its back does not. That share is well short of
   the ground's, since a hull that outshone the ground under it would read as loud
-  (gate 3). In development, the rig falls with depth and a source lights a hull beside it
-  as well as over it (the next two sections). Both are added as indirect light, so a navy's
+  (gate 3). Both are added as indirect light, so a navy's
   surface shades them with the rest, and again as what a face mirrors, so a metalled
-  plate answers them.
+  plate answers them. In development, the rig falls with depth and a source lights a hull
+  beside it as well as over it (the next two sections).
 - **The ink and its register do not move.** Colour is never written: hue is the
   faction's (gate 4), and each material keeps the brightness the recolour gave it
   against its model's brightest. The light is the world's own, placed by the map and the
@@ -530,17 +530,21 @@ their own shape.
   it is (limit 2). Low keeps every disc.
 
 Two ways to draw it were built. **In the world pass**, taking light from the ground alone,
-is the truer one. The shadow then could not show over a vent: with the ground under a scout
-wholly black, the brightest of the glow moved 1 of 255, and the scout lost its depth.
-**On the canvas, over the lit world**, is taken.
+is the truer one, and needs no exception to the tactical layer's law. It was faint over a
+vent: with the ground under a scout wholly black, its shadow took 1, 7 and 16 of 255 off the
+frame's red, green and blue. **On the canvas, over the lit world**, it takes 33, 17 and 11,
+at the values below, and is taken: a hull's depth has to read wherever it hangs. Which of
+the two stays is the owner's call.
 
 | What | Constant | Value |
 | --- | --- | --- |
 | Share of the canvas's colour left, on the ground and high over it | `HULL_SHADOW.LEFT` | 0.45, 0.6 |
 | Height half way between the two, drawn metres | `HULL_SHADOW.HALF_M` | 120 |
-| How far the edge spreads each side of the outline, the same two ways, metres | `HULL_SHADOW.SOFT_M` | 2, 24 |
+| How far the edge spreads each side of the outline, the same two ways, metres | `HULL_SHADOW.SOFT_M` | 2, 14 |
 | How much of the plan's half-width the edge may eat | `HULL_SHADOW.CORE` | 0.6 |
 | Half-width it is held to at the far dollies, pixels | `HULL_SHADOW.MIN_HALF_PX` | 3 |
+| The most a plan is widened to reach it, metres | `HULL_SHADOW.GROW_M` | 5 |
+| Ground over the hull's top across which the shadow goes, drawn metres | `HULL_SHADOW.OVERHEAD_M` | 4 |
 | Side of the field a plan is read into, pixels | `HULL_SHADOW.PLAN_PX` | 128 |
 
 #### A navy's surface

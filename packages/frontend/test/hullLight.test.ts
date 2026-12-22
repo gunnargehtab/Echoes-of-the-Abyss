@@ -358,6 +358,13 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     );
     assert.match(sources, /echoesSourceRun\( vHullWorld \)/);
     assert.match(sources, /toSource = sourceAt\.xyz - vHullWorld/);
+    // The same falloff as worldLights.ts `sourceIrradiance`, term by term.
+    assert.ok(sources.includes('1.0 - away2 / ( sourceAt.w * sourceAt.w )'));
+    assert.ok(
+      sources.includes(
+        'window * window * sourceGlow.a * inversesqrt( away2 * away2 + sourceGlow.a * sourceGlow.a )'
+      )
+    );
     assert.match(sources, /RE_Direct\( sourceLight,[^;]*sourceSkin, reflectedLight \)/);
     assert.doesNotMatch(sources, /vHullSelf|vHullRig|instanceGlow|uSearch/);
     // The Lid's glow is the ground's own function of it, and the pools are

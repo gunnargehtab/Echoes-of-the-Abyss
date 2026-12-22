@@ -211,8 +211,9 @@ export function sourceReachM(light: WorldLight): number {
 /**
  * The share of a source's power a hull's face square to it takes `dM` away,
  * metres of the drawn world: level inside the glow it stands in the water,
- * the inverse square past that, and cut by its reach's window. hullLight.ts
- * sums the same in the shader.
+ * the inverse square past that, and cut by its reach's window. A reference for
+ * the tests: the shader's own copy of it is in hullLight.ts, and
+ * hullLight.test.ts holds the two to the same terms.
  */
 export function sourceIrradiance(light: WorldLight, dM: number): number {
   const { SHARE, GLOW } = HIGH_GRAPHICS.HULL_SOURCE;

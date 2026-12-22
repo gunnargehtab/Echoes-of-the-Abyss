@@ -1172,6 +1172,9 @@ export class PerspectiveView {
     this.split.disable();
     // The world pass's target went with the context; the choice is kept.
     if (this.high.on) this.high.disable();
+    // So did the shadows' buffers. A mesh left standing would draw its last
+    // tiles beside the one the restore builds, and at Low as well.
+    this.dropGroundShadows();
     if (!this.halo.on) return;
     this.halo.disable();
     this.markLamps(false);

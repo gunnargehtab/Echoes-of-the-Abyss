@@ -73,7 +73,8 @@ draws it in the world pass as matter lit by the vent, the Lid and the beams, one
 a stack. Past the survey knee the crater's floors also lose
 light to the water over them (#1891, `water.ts` `waterColumnDensity`, on the fog sign's
 green), the lit bake's alpha holds the glow its walls hide (`lidShade.ts`), and the ink
-overlay fades by the same column: the one tactical draw High changes, by the owner's call.
+overlay fades by the same column: a tactical draw High changes by the owner's call, and the
+only one beside an own hull's ground shadow.
 The crater's ground also runs on past the map's edge there (`outerGround.ts`): one more
 lit draw of the world pass, the edge's own ground read on, with no cell under it.
 

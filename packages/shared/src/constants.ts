@@ -482,14 +482,16 @@ export const HIGH_GRAPHICS = {
    * shadow on the ground"; #2216). An own hull's and structure's shadow on
    * the ground under it (groundShadows.ts). `LEFT` is the share of the
    * canvas's colour left in the middle of it, on the ground and high over
-   * it: the disc it stands in for left 0.67 at every height.
+   * it: the disc it stands in for left 0.7 at every height.
    * `HALF_M` is the height, in drawn metres, at which it is half way from the
    * one to the other. `SOFT_M` is how far its edge spreads each side of the
    * outline, the same two ways, in the hull's own metres. `CORE` is how much
    * of the plan's half-width that edge may eat, so a slim hull keeps a
    * shadow. `MIN_HALF_PX` is the half-width in pixels it is held to at the
-   * far dollies, and `PLAN_PX` the side of the field each model's plan is
-   * read into.
+   * far dollies, `GROW_M` the most a plan is widened to reach it, in the
+   * hull's own metres, and `PLAN_PX` the side of the field each model's plan
+   * is read into. Ground that stands over the hull's top takes no shadow, and
+   * `OVERHEAD_M` is how many drawn metres that takes to happen in.
    */
   HULL_SHADOW: {
     LEFT: [0.45, 0.6],
@@ -497,6 +499,8 @@ export const HIGH_GRAPHICS = {
     SOFT_M: [2, 14],
     CORE: 0.6,
     MIN_HALF_PX: 3,
+    GROW_M: 5,
+    OVERHEAD_M: 4,
     PLAN_PX: 128,
   },
   /**

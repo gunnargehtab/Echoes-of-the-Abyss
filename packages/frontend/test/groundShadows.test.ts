@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   BoxGeometry,
+  Euler,
   Group,
   type InstancedBufferGeometry,
   Mesh,
@@ -15,6 +16,7 @@ import {
   OneFactor,
   type ShaderMaterial,
   SrcColorFactor,
+  Vector3,
   ZeroFactor,
 } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
@@ -98,6 +100,44 @@ describe('a hull’s shadow on the ground (#2216)', () => {
     assert.ok(instances(shadows) >= 1);
     shadows.lay([]);
     assert.equal(shadows.mesh.visible, false, 'and an empty fleet draws nothing');
+    shadows.dispose();
+  });
+
+  it('softens and pales with height over the ground, and never goes', () => {
+    const { LEFT, SOFT_M, HALF_M } = HIGH_GRAPHICS.HULL_SHADOW;
+    assert.ok(0 < LEFT[0] && LEFT[0] < LEFT[1] && LEFT[1] < 1, 'paler high up, and still there');
+    assert.ok(0 < SOFT_M[0] && SOFT_M[0] < SOFT_M[1], 'softer high up');
+    const shadows = new GroundShadows();
+    shadows.setGround(grid());
+    shadows.lay([shadow({ footY: -40, topY: -30 })]);
+    const span = shadows.mesh.geometry.getAttribute('aSpan');
+    assert.deepEqual([span.getX(0), span.getY(0)], [-40, -30], 'its foot and its top');
+    // The one height both ends read: the foot over the ground at this point.
+    const text = (shadows.mesh.material as ShaderMaterial).fragmentShader;
+    const n = (v: number) => v.toFixed(6);
+    assert.ok(text.includes('float over = max( 0.0, vSpan.x - vGroundY );'));
+    assert.ok(text.includes(`float t = over / ( over + ${n(HALF_M)} );`));
+    assert.ok(text.includes(`mix( ${n(SOFT_M[0])}, ${n(SOFT_M[1])}, t )`));
+    assert.ok(text.includes(`mix( ${n(LEFT[0])}, ${n(LEFT[1])}, t )`));
+    shadows.dispose();
+  });
+
+  it('turns the plan with the hull', () => {
+    const shadows = new GroundShadows();
+    shadows.setGround(grid());
+    const yaw = 0.9;
+    shadows.lay([shadow({ yaw })]);
+    const at = shadows.mesh.geometry.getAttribute('aAt');
+    // The bow of a model drawn at this yaw (`placeHandle`: rotation.y = -yaw).
+    const bow = new Vector3(1, 0, 0).applyEuler(new Euler(0, -yaw, 0));
+    const [cos, sin] = [at.getZ(0), at.getW(0)];
+    // As the vertex stage turns a place on the ground into the plan.
+    const plan = [cos * bow.x + sin * bow.z, cos * bow.z - sin * bow.x];
+    assert.ok(Math.hypot(plan[0]! - 1, plan[1]!) < 1e-6, `the bow lands at ${plan}`);
+    const text = (shadows.mesh.material as ShaderMaterial).vertexShader;
+    assert.ok(
+      text.includes('vec2( aAt.z * off.x + aAt.w * off.y, aAt.z * off.y - aAt.w * off.x )')
+    );
     shadows.dispose();
   });
 

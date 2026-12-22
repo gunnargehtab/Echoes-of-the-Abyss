@@ -2648,7 +2648,7 @@ describe('renderer smoke test: the conn view', () => {
     // docs/art-direction.md, "A hull's shadow on the ground": High draws an
     // own entity's shadow as one call of the canvas pass, a contact keeps its
     // disc (limit 2), and Low keeps every disc it had.
-    type Handle = { own: boolean; cue: number; widthM: number };
+    type Handle = { own: boolean; cue: number; widthM: number; mesh: Mesh };
     type Inner = {
       unitHandles: Map<number, Handle>;
       structureHandles: Map<number, Handle>;
@@ -2700,6 +2700,29 @@ describe('renderer smoke test: the conn view', () => {
       assert.equal(high.own, 0, 'no disc under an own entity at High');
       assert.equal(high.contacts, low.contacts, 'a contact keeps its disc');
       assert.ok(high.tiles > 0, 'High lays ground tiles');
+      // Each lies under its hull and turned as the hull is: its bow is the
+      // plan's +X.
+      let mesh: Mesh | undefined;
+      world.gl.lastScene!.traverse((o) => {
+        if (o.name === 'own_ground_shadows') mesh = o as Mesh;
+      });
+      const laid = mesh!.geometry.getAttribute('aAt');
+      const turned = cannedSnapshot().units.filter((unit) => unit.heading !== 0);
+      assert.ok(turned.length > 0);
+      for (const unit of turned) {
+        const { x, z } = inner.unitHandles.get(unit.id)!.mesh.position;
+        let found = false;
+        for (let i = 0; i < high.tiles; i++) {
+          if (Math.hypot(laid.getX(i) - x, laid.getY(i) - z) > 0.01) continue;
+          found = true;
+          const off = Math.hypot(
+            laid.getZ(i) - Math.cos(unit.heading),
+            laid.getW(i) - Math.sin(unit.heading)
+          );
+          assert.ok(off < 1e-5, `unit ${unit.id} heads ${unit.heading}`);
+        }
+        assert.ok(found, `unit ${unit.id} has a shadow under it`);
+      }
       assert.equal(
         high.calls.reduce((a, b) => a + b, 0),
         1,
@@ -2712,6 +2735,23 @@ describe('renderer smoke test: the conn view', () => {
       );
 
       assert.deepEqual(look('low'), low, 'and Low again is what it was');
+
+      // A lost context takes the mesh's buffers with it. Kept in the scene, it
+      // drew its last shadows beside the new mesh's, and at Low as well.
+      const meshes = () => {
+        let n = 0;
+        world.gl.lastScene!.traverse((o) => (n += o.name === 'own_ground_shadows' ? 1 : 0));
+        return n;
+      };
+      look('high');
+      assert.equal(meshes(), 1);
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+      assert.equal(meshes(), 0, 'a lost context leaves no shadow behind');
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      assert.deepEqual(look('high'), high, 'one mesh again once restored');
+      assert.equal(meshes(), 1);
+      assert.deepEqual(look('low'), low);
+      assert.equal(meshes(), 0);
     } finally {
       clock.mock.restore();
       world.teardown();
