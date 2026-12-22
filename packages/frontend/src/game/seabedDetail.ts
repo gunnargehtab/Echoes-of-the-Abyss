@@ -326,10 +326,11 @@ ${mode === 'relief' ? basaltPars() : ''}`;
  * The cooled plates (`HIGH_GRAPHICS.CRACK`): one middle to a cell of a square
  * lattice, off the noise texture's bytes, and a crack where two plates' middles
  * stand as far off. Read at `x`, in plates, it gives how far the nearest crack
- * is, in plates, and a number in [0, 1) that is that crack's own from either
- * side of it, which its width goes by. Where two cracks meet the number is
- * between theirs, so a wide crack narrows into a fine one and no crack ends
- * square.
+ * is, in plates, and a number in [0, 1) that its width goes by. Each crack has
+ * a number of its own, the same from either side of it. `x` takes the numbers
+ * of the cracks within `MEET` of it, the nearer by far the most: on a crack
+ * that is the crack's own, and where cracks meet it is between theirs, so a
+ * wide crack narrows into a fine one and no width jumps.
  *
  * Nine fetches, the cell and its eight neighbours, are enough: `JITTER` holds
  * every plate that borders a crack inside them. The second loop fetches
@@ -337,7 +338,7 @@ ${mode === 'relief' ? basaltPars() : ''}`;
  * border is not always the nearest one away from a crack.
  */
 function basaltPars(): string {
-  const { JITTER } = HIGH_GRAPHICS.CRACK;
+  const { JITTER, MEET } = HIGH_GRAPHICS.CRACK;
   return `uniform sampler2D uGroundBasalt;
 vec2 basaltCrack(vec2 x) {
   vec2 cell = floor(x);
@@ -355,19 +356,19 @@ vec2 basaltCrack(vec2 x) {
       home = plates[k];
     }
   }
-  // The two nearest cracks, each how far off and its own number.
-  vec4 cracks = vec4(9.0, 0.0, 9.0, 0.0);
+  float nearest = 99.0;
+  vec2 numbers = vec2(0.0);
   for (int k = 0; k < 9; k++) {
     vec2 across = plates[k].xy - home.xy;
     float apart = length(across);
     if (apart > 1e-3) {
-      vec2 crack = vec2(0.5 * dot(plates[k].xy + home.xy, across) / apart,
-                        fract(plates[k].z + home.z));
-      if (crack.x < cracks.x) cracks = vec4(crack, cracks.xy);
-      else if (crack.x < cracks.z) cracks.zw = crack;
+      float away = 0.5 * dot(plates[k].xy + home.xy, across) / apart;
+      float say = max(1.0 / max(away, 1e-4) - ${f(1 / MEET)}, 0.0);
+      numbers += say * say * vec2(fract(plates[k].z + home.z), 1.0);
+      nearest = min(nearest, away);
     }
   }
-  return vec2(cracks.x, mix(cracks.y, cracks.w, cracks.x / max(cracks.x + cracks.z, 1e-4)));
+  return vec2(nearest, numbers.x / max(numbers.y, 1e-6));
 }
 `;
 }
@@ -514,7 +515,7 @@ function paintTail(): string {
  */
 function reliefTail(): string {
   const d = SEABED_DETAIL;
-  const { FADE, LIP, SKIRT, SCOUR } = HIGH_GRAPHICS.RIDGE;
+  const { LEE, RUN_M, FADE, LIP, SKIRT, SCOUR } = HIGH_GRAPHICS.RIDGE;
   const { PLATE_M, BEND, HALF_M, DEPTH, EDGE, EDGE_M } = HIGH_GRAPHICS.CRACK;
   const rippleStoss = 1 - d.RIPPLE_LEE;
   // The least any silt drifts, so a floor drifting that much or more is silt whole.
@@ -523,10 +524,13 @@ function reliefTail(): string {
       .map((row) => row[0])
       .filter((dunes) => dunes > 0)
   );
-  return `  // A ridge's hollow: deepest at the foot of its lee, and faded in and
-  // out along its own length.
+  return `  // A ridge's hollow: deepest at the foot of its lee. It fades in and out
+  // on a row of the lattice that is its own, read across the current, so it
+  // runs a long way and its neighbours end somewhere else. The count of
+  // ridges steps at a crest, where there is no hollow to show the step.
   float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);
-  float gRidgeHollow = smoothstep(${f(FADE[0])}, ${f(FADE[1])}, gN1.g) *
+  float gRun = groundNoise(vec2(gDown.x / ${f(RUN_M)}, floor(gCycle + ${f(LEE)}))).g;
+  float gRidgeHollow = smoothstep(${f(FADE[0])}, ${f(FADE[1])}, gRun) *
                        mix(pow(gFoot, ${f(LIP)}), gFoot * gFoot, ${f(SKIRT)});
   // A ripple's is its lee, in a ridge's trough, at every heading: no face is
   // turned from a light that stands nowhere.
@@ -555,8 +559,11 @@ function reliefTail(): string {
     gCrackHollow = smoothstep(0.0, 0.3, gBasalt - 0.6 * gCrack.y) *
                    (${f(DEPTH)} * gSeam + ${f(EDGE)} * (1.0 - smoothstep(0.0, ${f(EDGE_M)}, gOffM)));
   }
-  float gHollow =
-      dot(gStrength.rgb, vec3(gRidgeHollow, gRippleHollow, gScourHollow)) + gCrackHollow;
+  // Held to the layer's cap: a crack stands whole on basalt the silt still
+  // half covers, where a ridge may run through it.
+  float gHollow = min(
+      dot(gStrength.rgb, vec3(gRidgeHollow, gRippleHollow, gScourHollow)) + gCrackHollow,
+      ${f(d.MAX_SUM)} - gStrength.a);
   echoesLitSky = exp(-${f(HIGH_GRAPHICS.GROUND.HOLLOW)} * gFade * gHollow);
   float gGain = min(1.0 - gFade * gStrength.a * clamp(gGrain, -1.0, 1.0), ${f(1 + DETAIL_LIFT)});
   diffuseColor.rgb = surveyDecode(surveyEncode(diffuseColor.rgb) * gGain);`;

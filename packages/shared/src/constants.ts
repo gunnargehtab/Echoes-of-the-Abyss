@@ -351,8 +351,8 @@ export const HIGH_GRAPHICS = {
    * the baked slope the light reads: the column is drawn at 0.22, and light
    * from straight above shades a true slope by a hundredth. `HOLLOW` is how
    * fast the silt detail's hollows lose the water above them: a hollow of
-   * strength s keeps exp(-HOLLOW × s) of its light, so a Coral Ruins dune's
-   * trough, 0.1, keeps half.
+   * strength s keeps exp(-HOLLOW × s) of its light, so the foot of a Coral
+   * Ruins ridge, 0.1, keeps half.
    */
   GROUND: { ALBEDO_LUMINANCE: 0.2, ALBEDO_SATURATION: 0.6, RELIEF_GAIN: 8, HOLLOW: 7 },
   /**
@@ -984,19 +984,21 @@ export const HIGH_GRAPHICS = {
    * lee's share of it. `MEANDER` is by how many spacings they wander, on
    * `SEABED_DETAIL`'s coarse lattice and on its fine one: held to where Low's
    * dunes stand, short of a crest bending back on itself and closing into a
-   * ring (test/seabedDetail.test.ts). `FADE` is where on the coarse lattice's
-   * second field a ridge starts and stands whole, so it runs a few hundred
-   * metres and is gone. The lee is short, so the shade at its foot starts at
-   * the crest: `LIP` is the power it dies away by, up the next slope, and
-   * `SKIRT` the share of it that reaches further. `SCOUR` is how much of
-   * Low's scours silt and basalt keep, so the ground between is quiet; rock
-   * keeps them all.
+   * ring (test/seabedDetail.test.ts). Each ridge fades in and out on a field
+   * of its own: `RUN_M` is how far along the ridge that field takes to change,
+   * and `FADE` where on it the ridge starts and stands whole, so most run
+   * past a kilometre before they are gone. The lee is short, so the shade at
+   * its foot starts at the crest: `LIP` is the power it dies away by, up the
+   * next slope, and `SKIRT` the share of it that reaches further. `SCOUR` is
+   * how much of Low's scours silt and basalt keep, so the ground between is
+   * quiet; rock keeps them all.
    */
   RIDGE: {
     SPACING_M: 300,
     LEE: 0.1,
     MEANDER: [0.5, 0.06],
-    FADE: [0.34, 0.66],
+    RUN_M: 900,
+    FADE: [0.3, 0.5],
     LIP: 14,
     SKIRT: 0.08,
     SCOUR: 0.25,
@@ -1009,16 +1011,19 @@ export const HIGH_GRAPHICS = {
    * much past it a crack could break off on a line of the lattice
    * (test/seabedDetail.test.ts). `BEND` is how far a crack's line strays, in
    * plates, over some 40 m and some 17. `HALF_M` is half a crack's width, the
-   * finest and the widest: each has its own, most of them fine. `DEPTH` is a
-   * crack's strength as a hollow and `EDGE` the strength of the shade beside
-   * it, which is gone `EDGE_M` off. With the scour the floor keeps and its
-   * grain they stay under `SEABED_DETAIL.MAX_SUM`.
+   * finest and the widest: each has its own, most of them fine, and `MEET` is
+   * how near another crack comes, in plates, before their widths draw
+   * together. `DEPTH` is a crack's strength as a hollow and `EDGE` the
+   * strength of the shade beside it, which is gone `EDGE_M` off. With the
+   * scour the floor keeps and its grain they stay under
+   * `SEABED_DETAIL.MAX_SUM`.
    */
   CRACK: {
     PLATE_M: 95,
     JITTER: 0.55,
     BEND: [0.1, 0.15],
     HALF_M: [0.8, 7],
+    MEET: 0.3,
     DEPTH: 0.2,
     EDGE: 0.04,
     EDGE_M: 24,

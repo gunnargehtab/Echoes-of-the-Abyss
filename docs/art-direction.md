@@ -2579,8 +2579,10 @@ relief has a shape of its own. Low keeps the
 [silt detail](#silt-detail-and-seated-stones--spec) as it is written, to the pixel.
 
 - **A ridge is a crest with shade under it.** Its lee is short, so the dark starts at a line
-  and dies away up the next slope. The crests stand 300 m apart on average, wander, and fade
-  in and out, so one runs some hundreds of metres and is gone.
+  and dies away up the next slope. The crests stand 300 m apart on average, and wander.
+- **Each ridge is long, and ends on its own.** It fades in and out by a field drawn out along
+  it, so its neighbours end somewhere else. On the three maps the middle ridge runs 1.3 to
+  1.5 km at half its strength or more, where a dune's crest ran 0.9 to 1.0.
 - **The ridges keep the current.** They are arcs about the map's own source, as the dunes are
   ([#1560](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1560)), and each biome's
   dune strength is its ridges', so open water still carries the most. They wander no more for
@@ -2594,18 +2596,29 @@ relief has a shape of its own. Low keeps the
 - **A crack is a hollow**, so it only takes light away. Between the vents it is a faint line,
   and in a vent's pool a dark seam on lit stone. environments.md calls the cracks magma-lit:
   the light they stand in is the vents'. The painting's cracks are dark as well, and one with
-  a glow of its own is not built.
+  a glow of its own is not built. The embers that
+  [style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs) sets in the
+  cracked ground keep the places they had, on plate and crack alike.
 - **The basalt breaks up into the silt.** Its cracks end one by one across the biome's edge,
   within half a cell either side of it, so no authored square prints.
 - **It is texture, not information.** It reads a cell's biome, which is public, and nothing
-  reads it. Every ground's hollows and grain sum to no more than the 0.40 the silt detail
-  allows, and nothing lifts.
+  reads it. [hazards.md](hazards.md) has rock cracks widen before an eruption: these never
+  move, and the warning stays the telegraph's.
+- **It keeps the silt detail's cap.** Every ground's hollows and grain sum to no more than
+  0.40, and nothing lifts. The sum is held there where two grounds blend as well, since a
+  crack stands whole on basalt the silt still half covers.
 - **It can still stand darker than a cliff.** The 0.40 keeps texture under an authored face
   in Low's paint, and the lit ground is not paint. There the face of a 1,900 m cliff keeps
   0.35 of its light before the cliff's own shadow, and the trough of an accepted dune on open
-  water kept 0.17. A ridge is no deeper than the trough it replaces. A crack keeps 0.19,
-  where the vent floor had no hollow under 0.33. Whether either reads as a step is the
-  owner's to judge on the frames.
+  water kept 0.17, clear of any scour. A ridge is no deeper than the trough it replaces. A
+  crack keeps 0.19, and 0.14 where it runs through a scour. The vent floor's darkest scour
+  kept 0.33. Whether either reads as a step is the owner's to judge on the frames.
+
+Three ways to end a ridge were written. The painting's run most of its width, and the first
+build's ran 600 m. **The patches that fade Low's dunes, let in sooner**, cost nothing more, but
+every crest breaks where it crosses one, so a hole shows through the pattern. **A field of its
+own for each ridge** is taken: it costs one read more, and no two ridges end together. **Short
+runs, as first built**, leave the open plain in scattered dashes.
 
 Two ways to find a crack were written. **A tile of cracks baked once** costs one read a
 fragment, and at 2 m a pixel a 512-pixel tile brings the same plates round every kilometre.
@@ -2614,7 +2627,7 @@ silt already holds, on basalt alone, and does not repeat inside 12 km. A plate's
 strays by 0.55 of its cell and no more, which keeps both plates beside a crack among those
 nine.
 
-It adds no pass, no draw call and no triangle: one byte a cell, and one read a fragment, with
+It adds no pass, no draw call and no triangle: one byte a cell, and two reads a fragment, with
 those nine more on basalt. Its GPU time is owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
@@ -2623,7 +2636,8 @@ those nine more on basalt. Its GPU time is owed on
 | Distance between ridges, metres | `RIDGE.SPACING_M` | 300 |
 | The lee's share of it | `RIDGE.LEE` | 0.1 |
 | How far a crest wanders, in ridges: over the meander's 420 m, and over 130 m | `RIDGE.MEANDER` | 0.5, 0.06 |
-| Where on the meander's fading field a ridge starts, and stands whole | `RIDGE.FADE` | 0.34, 0.66 |
+| How far along a ridge its own field takes to change, metres | `RIDGE.RUN_M` | 900 |
+| Where on that field a ridge starts, and stands whole | `RIDGE.FADE` | 0.3, 0.5 |
 | How fast its shade dies away from the foot of the lee, as a power | `RIDGE.LIP` | 14 |
 | Share of the shade that lies wide of that | `RIDGE.SKIRT` | 0.08 |
 | Share of their scours that silt and basalt keep | `RIDGE.SCOUR` | 0.25 |
@@ -2631,14 +2645,15 @@ those nine more on basalt. Its GPU time is owed on
 | How far a plate's middle strays, of its cell | `CRACK.JITTER` | 0.55 |
 | How far a crack's line strays, in plates: over some 40 m, and some 17 | `CRACK.BEND` | 0.1, 0.15 |
 | Half a crack's width, the finest and the widest, metres | `CRACK.HALF_M` | 0.8, 7 |
+| How near another crack comes before their widths draw together, in plates | `CRACK.MEET` | 0.3 |
 | A crack's strength as a hollow | `CRACK.DEPTH` | 0.2 |
 | The same of the shade beside it | `CRACK.EDGE` | 0.04 |
 | How far off that shade is gone, metres | `CRACK.EDGE_M` | 24 |
 
 `packages/frontend/test/seabedDetail.test.ts` holds the relief to that 0.40, to lifting
-nothing, to the map's current and to hollows no deeper than the silt's were. It holds Low's
-program to nothing of the relief's, and the nine reads to finding every crack a wider search
-would.
+nothing and to the map's current, and each ridge to running longer than a dune ran and no
+deeper. It holds Low's program to nothing of the relief's, the nine reads to finding every
+crack a wider search would, and a crack to no jump in its width.
 
 #### A mark on the lit world
 

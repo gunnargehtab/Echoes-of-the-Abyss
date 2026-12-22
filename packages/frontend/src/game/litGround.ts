@@ -130,9 +130,9 @@ export const LIT_GROUND_GLSL = [
   'uniform float uLidShade;',
   'varying vec3 vLitWorld;',
   // How much of the water above the ground's fine relief leaves a pixel: 1 on
-  // a crest and on ground with no silt detail, less in a dune's trough, a
-  // ripple's lee and a scour (seabedDetail.ts, its `relief` mode, which
-  // writes it before the sum below reads it).
+  // a crest and on ground with no silt detail, less at a ridge's foot, in a
+  // ripple's lee, a scour and a crack (seabedDetail.ts, its `relief` mode,
+  // which writes it before the sum below reads it).
   'float echoesLitSky = 1.0;',
   LIT_IRRADIANCE_GLSL,
   SEARCHLIGHT_GLSL,
