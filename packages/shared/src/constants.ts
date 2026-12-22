@@ -973,6 +973,53 @@ export const HIGH_GRAPHICS = {
       BAKE_PX: 1024,
     },
   },
+  /**
+   * TUNABLE until a frame of it is accepted (#2227; docs/art-direction.md,
+   * "Long ridges and cracked basalt"): the shape the lit ground's silt takes,
+   * after the seabed the owner named (docs/screenshots/issue-2227). Low
+   * keeps `SEABED_DETAIL`'s dunes, whose strengths and current these ridges
+   * take (seabedDetail.ts `reliefTail`).
+   *
+   * `SPACING_M` is how far apart the crests stand on average, and `LEE` the
+   * lee's share of it. `MEANDER` is by how many spacings they wander, on
+   * `SEABED_DETAIL`'s coarse lattice and on its fine one. `FADE` is where on
+   * the coarse lattice's second field a ridge starts and stands whole, so it
+   * runs a few hundred metres and is gone. The lee is short, so the shade at
+   * its foot starts at the crest: `LIP` is the power it dies away by, up the
+   * next slope, and `SKIRT` the share of it that reaches further. `SCOUR` is
+   * how much of Low's scours the relief keeps, so the silt between is quiet.
+   */
+  RIDGE: {
+    SPACING_M: 300,
+    LEE: 0.1,
+    MEANDER: [0.8, 0.12],
+    FADE: [0.34, 0.66],
+    LIP: 14,
+    SKIRT: 0.08,
+    SCOUR: 0.25,
+  },
+  /**
+   * TUNABLE, with `RIDGE`: the cracks between a Thermal Vein's cooled plates.
+   * `PLATE_M` is a plate's width, near a Corvette's 80 m, and `JITTER` how far
+   * a plate's middle strays in its cell of the lattice. At 0.55 the two plates
+   * either side of a crack are always among the nine the shader reads, and
+   * much past it a crack could break off on a line of the lattice
+   * (test/seabedDetail.test.ts). `BEND` is how far a crack's line strays, in
+   * plates, over some 40 m and some 17. `HALF_M` is half a crack's width, the
+   * finest and the widest: each has its own, most of them fine. `DEPTH` is a
+   * crack's strength as a hollow and `EDGE` the strength of the shade beside
+   * it, which is gone `EDGE_M` off. With the scour the floor keeps and its
+   * grain they stay under `SEABED_DETAIL.MAX_SUM`.
+   */
+  CRACK: {
+    PLATE_M: 95,
+    JITTER: 0.55,
+    BEND: [0.1, 0.15],
+    HALF_M: [0.8, 7],
+    DEPTH: 0.2,
+    EDGE: 0.04,
+    EDGE_M: 24,
+  },
 } as const;
 
 /** SPEC — docs/art-direction.md, Shared model lighting. Presentation only. */

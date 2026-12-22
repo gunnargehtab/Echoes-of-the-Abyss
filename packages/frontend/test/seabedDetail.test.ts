@@ -15,6 +15,7 @@ import {
   LinearFilter,
   MeshBasicMaterial,
   NoColorSpace,
+  RedFormat,
   RepeatWrapping,
   RGBAFormat,
   ShaderLib,
@@ -27,12 +28,15 @@ import {
   DUNE_LIT_SCALE,
   duneSource,
   GRAIN_MEAN,
+  groundBasaltCells,
+  groundBasaltTexture,
   groundDetailCells,
   groundDetailTexture,
   groundNoisePixels,
   groundNoiseTexture,
   installGroundDetail,
   NOISE_SIZE,
+  patchGroundBasaltCells,
   patchGroundDetailCells,
   RIPPLE_MEAN,
   SCOUR_MEAN,
@@ -375,19 +379,45 @@ describe('the per-cell strengths', () => {
     }
   });
 
+  it('calls an open Thermal Vein basalt, and no other floor (#2227)', () => {
+    const terrain = demoTerrain();
+    terrain.ceiling[7] = 3000; // a Thermal Vein cell under solid rock
+    const basalt = groundBasaltCells(terrain);
+    assert.equal(terrain.biomes[7], Biome.ThermalVein);
+    for (let i = 0; i < terrain.cols * terrain.rows; i++) {
+      const open = terrain.biomes[i] === Biome.ThermalVein && i !== 7;
+      assert.equal(basalt[i], open ? 255 : 0, `cell ${i}`);
+    }
+  });
+
+  it('patches the basalt with the same delta, exactly as a rebuild would', () => {
+    const terrain = demoTerrain();
+    const basalt = groundBasaltCells(terrain);
+    const changed = demoTerrain();
+    changed.ceiling[13] = 3000; // a Thermal Vein cell collapses into rock
+    changed.biomes[14] = Biome.ThermalVein;
+    patchGroundBasaltCells(basalt, changed, { col0: 1, row0: 2, col1: 2, row1: 2 });
+    assert.deepEqual(basalt, groundBasaltCells(changed));
+    assert.deepEqual([basalt[13], basalt[14]], [0, 255]);
+  });
+
   it('is linear data the GPU blends between cell centres, with no mipmaps', () => {
     const terrain = demoTerrain();
-    const texture = groundDetailTexture(terrain, groundDetailCells(terrain));
-    assert.equal(texture.image.width, terrain.cols);
-    assert.equal(texture.image.height, terrain.rows);
-    assert.equal(texture.format, RGBAFormat);
-    assert.equal(texture.type, UnsignedByteType);
-    assert.equal(texture.magFilter, LinearFilter);
-    assert.equal(texture.minFilter, LinearFilter);
-    assert.equal(texture.generateMipmaps, false);
-    assert.equal(texture.colorSpace, NoColorSpace);
-    assert.equal(texture.flipY, false);
-    texture.dispose();
+    for (const [texture, format] of [
+      [groundDetailTexture(terrain, groundDetailCells(terrain)), RGBAFormat],
+      [groundBasaltTexture(terrain, groundBasaltCells(terrain)), RedFormat],
+    ] as const) {
+      assert.equal(texture.image.width, terrain.cols);
+      assert.equal(texture.image.height, terrain.rows);
+      assert.equal(texture.format, format);
+      assert.equal(texture.type, UnsignedByteType);
+      assert.equal(texture.magFilter, LinearFilter);
+      assert.equal(texture.minFilter, LinearFilter);
+      assert.equal(texture.generateMipmaps, false);
+      assert.equal(texture.colorSpace, NoColorSpace);
+      assert.equal(texture.flipY, false);
+      texture.dispose();
+    }
   });
 });
 
@@ -557,61 +587,89 @@ describe('the silt detail shader', () => {
   });
 });
 
-describe('the silt detail as relief, on the lit ground (#1801)', () => {
+describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
   // docs/art-direction.md, "What is built at High": at High the lit ground
-  // takes the dunes, ripples and scours as relief under the Lid's glow, not
-  // as the hillshade Low paints.
+  // takes the silt as relief under the Lid's glow, not as the hillshade Low
+  // paints, and "Long ridges and cracked basalt" gives that relief its shape.
+  const { RIDGE, CRACK, GROUND } = HIGH_GRAPHICS;
   const terrain = demoTerrain();
-  const build = (mode?: 'paint' | 'relief') => {
+  const basalt = groundBasaltTexture(terrain, groundBasaltCells(terrain));
+  const build = (lit: boolean) => {
     const material = new MeshBasicMaterial({ vertexColors: true });
     installSurveyInk(material, terrain, surveyCellTexture(terrain, surveyCellClasses(terrain)));
     const texture = groundDetailTexture(terrain, groundDetailCells(terrain));
-    if (mode === undefined) installGroundDetail(material, terrain, texture);
-    else installGroundDetail(material, terrain, texture, duneSource(null, terrain), mode);
-    return { material, fragment: compile(material).fragmentShader };
+    if (lit) installGroundDetail(material, terrain, texture, duneSource(null, terrain), basalt);
+    else installGroundDetail(material, terrain, texture);
+    const shader = compile(material);
+    return { material, uniforms: shader.uniforms, fragment: shader.fragmentShader };
   };
-  const relief = build('relief');
+  const relief = build(true);
+  const paint = build(false);
   // The relief's own lines: from its first hollow to the albedo it leaves.
   const tail = relief.fragment.slice(
-    relief.fragment.indexOf('float gDuneHollow'),
+    relief.fragment.indexOf('float gFoot'),
     relief.fragment.indexOf('* gGain);') + 9
   );
+  const flat = tail.replace(/\s+/g, ' ');
+  const glsl = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
-  it('keys itself apart, and leaves the painted layer’s program as it was', () => {
-    assert.equal(relief.material.customProgramCacheKey(), 'survey-ink:seabed-detail-5-relief-1');
-    const paint = build('paint');
+  it('keys itself apart, and leaves the painted layer’s program alone', () => {
+    // Low is High's control and does not move: nothing of the relief's, and
+    // none of its numbers, is in the program Low draws.
+    assert.equal(relief.material.customProgramCacheKey(), 'survey-ink:seabed-detail-5-relief-2');
     assert.equal(paint.material.customProgramCacheKey(), 'survey-ink:seabed-detail-5');
-    assert.equal(paint.fragment, build().fragment, 'paint is the default, to the byte');
-    assert.ok(!paint.fragment.includes('echoesLitSky'), 'Low’s ground hands no light anything');
+    assert.equal((relief.uniforms.uGroundBasalt as { value: unknown }).value, basalt);
+    assert.equal(paint.uniforms.uGroundBasalt, undefined);
+    assert.doesNotMatch(
+      paint.fragment,
+      /echoesLitSky|basalt|gRidge|gCrack|texelFetch\(uGroundNoise/i
+    );
     assert.ok(paint.fragment.includes('dot(gStrength, gTerms)'), 'and paints all four terms');
+    assert.ok(paint.fragment.includes(`gReach / ${glsl(SEABED_DETAIL.DUNE_M)} + gWarp`));
+    assert.ok(relief.fragment.includes(`gReach / ${glsl(RIDGE.SPACING_M)} + gWarp`));
   });
 
   it('hands the light a share of the water above, from the hollows alone', () => {
-    // A dune's trough, a ripple's lee and a scour's hollow, each by its
-    // biome's own strength (SEABED_DETAIL.STRENGTH), through one falloff.
-    assert.ok(tail.includes('float gDuneHollow = gPatch * (1.0 - gProfile) * (1.0 - gProfile);'));
-    assert.match(tail, /float gScourHollow = gScour \+ [0-9.]+;/);
+    // A ridge's foot, a ripple's lee, a scour and a crack, through one falloff.
     assert.ok(
-      tail.includes('dot(gStrength.rgb, vec3(gDuneHollow, gRippleHollow, gScourHollow))'),
+      flat.includes(
+        'dot(gStrength.rgb, vec3(gRidgeHollow, gRippleHollow, gScourHollow)) + gCrackHollow;'
+      ),
       'the grain is no hollow'
     );
     assert.ok(
-      tail.includes(
-        `echoesLitSky = exp(-${HIGH_GRAPHICS.GROUND.HOLLOW.toFixed(1)} * gFade * gHollow);`
-      ),
+      flat.includes(`echoesLitSky = exp(-${glsl(GROUND.HOLLOW)} * gFade * gHollow);`),
       'and fades with the layer'
     );
   });
 
   it('never lifts: no hollow is negative, so the share is at most 1', () => {
-    // The scour's centre is added back, so its hollow is the smoothstep's
-    // own, from 0; a dune's is a square, and a ripple's a sine over half a
-    // turn. The crest then takes what level ground takes, and the brightest
-    // ground the Lid lights is still the bake's (test/litGround.test.ts).
-    const centre = Number(/float gScourHollow = gScour \+ ([0-9.]+);/.exec(tail)![1]);
-    assert.equal(centre, SCOUR_MEAN);
-    assert.match(tail, /\? sin\(PI \* \(gR - [0-9.]+\) \/ [0-9.]+\) : 0\.0\)/);
-    assert.ok(HIGH_GRAPHICS.GROUND.HOLLOW > 0);
+    // A crest and the middle of a plate then take what level ground takes, and
+    // the brightest ground the Lid lights is still the bake's
+    // (test/litGround.test.ts). The scour's centre is added back, so its
+    // hollow is the smoothstep's own, from 0.
+    assert.ok(flat.includes(`${glsl(RIDGE.SCOUR)} * (gScour + ${glsl(SCOUR_MEAN)})`));
+    assert.match(flat, /\? sin\(PI \* \(gR - [0-9.]+\) \/ [0-9.]+\) : 0\.0\)/);
+    assert.ok(flat.includes('float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);'));
+    for (const share of [GROUND.HOLLOW, RIDGE.LIP, RIDGE.SCOUR, CRACK.DEPTH, CRACK.EDGE])
+      assert.ok(share > 0);
+    assert.ok(RIDGE.SKIRT >= 0 && RIDGE.SKIRT <= 1, 'the ridge is a mix of two powers of its foot');
+  });
+
+  it('stays inside the layer’s cap on every ground, and its silt no deeper than before', () => {
+    // art-direction.md, "Silt detail": no row passes MAX_SUM. The relief's
+    // rows are Low's strengths, its scour a share of Low's, and basalt has
+    // its cracks besides. A ridge's hollow is a biome's own dune strength at
+    // its deepest, as the trough's was, so silt is nowhere darker for it.
+    assert.ok(RIDGE.SCOUR <= 1);
+    for (const [name, row] of Object.entries(SEABED_DETAIL.STRENGTH)) {
+      const cracks = Number(name) === Biome.ThermalVein ? CRACK.DEPTH + CRACK.EDGE : 0;
+      const darkest = row[0] + row[1] + RIDGE.SCOUR * row[2] + row[3] + cracks;
+      assert.ok(
+        darkest <= SEABED_DETAIL.MAX_SUM + 1e-9,
+        `${Biome[Number(name)]} darkens by ${darkest.toFixed(3)}`
+      );
+    }
   });
 
   it('stands no light in a quarter: the relief reads no heading', () => {
@@ -632,8 +690,80 @@ describe('the silt detail as relief, on the lit ground (#1801)', () => {
     assert.match(tail, /surveyDecode\(surveyEncode\(diffuseColor\.rgb\) \* gGain\)/);
   });
 
-  it('spends no fetch the painted layer does not', () => {
+  it('keeps every ridge on the map’s current, as the dunes are (#1560)', () => {
+    // The crests are arcs about the same source, so the floor still never
+    // says the water runs the other way: one wave under both programs.
+    const wave = (text: string) =>
+      text.slice(text.indexOf('vec2 gFrom ='), text.indexOf('float gCycle ='));
+    assert.equal(wave(relief.fragment), wave(paint.fragment));
+    assert.ok(RIDGE.SPACING_M > 2 * SEABED_DETAIL.DUNE_M, 'a few long ridges, not even dunes');
+  });
+
+  it('spends one fetch more than the painted layer, and nine where the ground cracks', () => {
     const fetches = (s: string) => (s.match(/texture2D\(|groundNoise\(/g) ?? []).length;
-    assert.equal(fetches(relief.fragment), fetches(build('paint').fragment));
+    assert.equal(fetches(relief.fragment), fetches(paint.fragment) + 1);
+    // The plates' nine come off the same lattice, inside the one branch the
+    // silt never enters, and take no derivative there.
+    assert.equal((relief.fragment.match(/texelFetch\(uGroundNoise/g) ?? []).length, 1);
+    const plates = relief.fragment.slice(
+      relief.fragment.indexOf('vec2 basaltCrack('),
+      relief.fragment.indexOf('return crack;')
+    );
+    assert.match(plates, /k < 9; k\+\+\) \{\s+vec2 beside[\s\S]*texelFetch\(uGroundNoise/);
+    const branch = tail.slice(tail.indexOf('if (gBasalt'), tail.indexOf('float gHollow ='));
+    assert.ok(branch.includes('basaltCrack('));
+    assert.doesNotMatch(branch, /dFdx|dFdy|fwidth|texture2D|groundNoise/);
+  });
+});
+
+describe('the plates a Thermal Vein cracks into (#2227)', () => {
+  const { JITTER, HALF_M, PLATE_M } = HIGH_GRAPHICS.CRACK;
+  const pixels = groundNoisePixels();
+  /** The two nearest middles to a point, in plates, looked for `reach` cells out. */
+  const nearest = (x: number, y: number, reach: number) => {
+    const [cx, cy] = [Math.floor(x), Math.floor(y)];
+    const middles: { x: number; y: number; off: number }[] = [];
+    for (let j = -reach; j <= reach; j++) {
+      for (let i = -reach; i <= reach; i++) {
+        const at = (n: number) => ((n % NOISE_SIZE) + NOISE_SIZE) % NOISE_SIZE;
+        const texel = (at(cy + j) * NOISE_SIZE + at(cx + i)) * 4;
+        const mx = cx + i + (1 - JITTER) / 2 + (JITTER * pixels[texel]!) / 255;
+        const my = cy + j + (1 - JITTER) / 2 + (JITTER * pixels[texel + 1]!) / 255;
+        middles.push({ x: mx, y: my, off: Math.hypot(mx - x, my - y) });
+      }
+    }
+    middles.sort((a, b) => a.off - b.off);
+    const home = middles[0]!;
+    // The shader's second loop: the nearest of the borders with `home`.
+    return Math.min(
+      ...middles
+        .slice(1)
+        .map((m) => (m.off ** 2 - home.off ** 2) / 2 / Math.hypot(m.x - home.x, m.y - home.y))
+    );
+  };
+
+  it('holds every plate beside a crack inside the nine the shader reads', () => {
+    // A point's own plate has its middle in the point's own cell or nearer,
+    // so no further than that cell's far corner of the jitter; a crack stands
+    // as far from both its plates, and is half as wide as HALF_M's widest.
+    // Every middle closer than the window's near edge is inside the window.
+    const farthest = (Math.SQRT2 * (1 + JITTER)) / 2 + HALF_M[1] / PLATE_M;
+    const window = 1 + (1 - JITTER) / 2;
+    assert.ok(farthest <= window, `a plate ${farthest.toFixed(3)} off, the window ${window}`);
+  });
+
+  it('draws the cracks a wider search would, over the lattice it is given', () => {
+    // The arithmetic above, on the bytes: wherever a crack is drawn, nine
+    // middles and forty-nine agree on how far off it is.
+    let cracked = 0;
+    for (let k = 0; k < 40000; k++) {
+      const x = ((k * 0.7548776662466927) % 1) * NOISE_SIZE;
+      const y = ((k * 0.5698402909980532) % 1) * NOISE_SIZE;
+      const near = nearest(x, y, 1);
+      if (near > HALF_M[1] / PLATE_M) continue;
+      cracked++;
+      assert.ok(Math.abs(near - nearest(x, y, 3)) < 1e-9, `at ${x}, ${y}`);
+    }
+    assert.ok(cracked > 4000, `only ${cracked} points on a crack`);
   });
 });

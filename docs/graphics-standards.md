@@ -914,7 +914,9 @@ on the terrain material the canvas already draws, and stones the prop layer alre
   triangles at capture.mjs's four cameras, and the fight 66–68 calls, on and off alike.
 - **Memory.** One RGBA8 texel a cell, 4 KiB on a 32 × 32 map, a view; and a 128 × 128
   RGBA8 noise lattice, 64 KiB, once a page. The scours are pixels of the bake the view
-  already holds.
+  already holds. At High the lit ground holds one R8 texel a cell more, 1 KiB on that map,
+  which says where the floor is basalt
+  ([art-direction.md](art-direction.md#long-ridges-and-cracked-basalt)).
 - **GPU time.** On − off `avgGpuMs`, unpaced and queued on the named GPU, two runs each:
   **at most 0.15 ms at ratio 1 and 0.30 ms at 1.5** at every station. It read 0.06–0.12 and
   0.11–0.26 ms, the close camera the most ([issue-1083](screenshots/issue-1083/README.md)),
