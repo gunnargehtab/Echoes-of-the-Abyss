@@ -765,10 +765,10 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
       fine! * red(x / MEANDER_FINE_M + 37, y / MEANDER_FINE_M + 37);
   const dunesMeander = [SEABED_DETAIL.MEANDER_CYCLES, SEABED_DETAIL.MEANDER_FINE_CYCLES];
 
-  it('runs each ridge longer than a dune ran, and then ends it', () => {
-    // "Each fades in and out on its own, so one runs a kilometre or two and is
-    // gone": the ridges are the long ones. Every crest is walked across its
-    // map, and a run is as far as it goes at half its strength or more.
+  it('runs the middle ridge longer than the middle dune ran, and ends it', () => {
+    // "The middle ridge runs 1.3 to 1.5 km at half its strength or more, where
+    // the middle dune's crest ran 0.9 to 1.0." Every crest is walked across
+    // its map, and a run is as far as it goes at that strength.
     const [starts, whole] = RIDGE.FADE;
     assert.ok(
       flat.includes(

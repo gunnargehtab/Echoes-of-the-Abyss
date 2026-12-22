@@ -2580,9 +2580,10 @@ relief has a shape of its own. Low keeps the
 
 - **A ridge is a crest with shade under it.** Its lee is short, so the dark starts at a line
   and dies away up the next slope. The crests stand 300 m apart on average, and wander.
-- **Each ridge is long, and ends on its own.** It fades in and out by a field drawn out along
-  it, so its neighbours end somewhere else. On the three maps the middle ridge runs 1.3 to
-  1.5 km at half its strength or more, where a dune's crest ran 0.9 to 1.0.
+- **Most ridges are long, and each ends on its own.** It fades in and out by a field drawn
+  out along it, so its neighbours seldom end where it does. On the three maps the middle
+  ridge runs 1.3 to 1.5 km at half its strength or more, where the middle dune's crest ran
+  0.9 to 1.0.
 - **The ridges keep the current.** They are arcs about the map's own source, as the dunes are
   ([#1560](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1560)), and each biome's
   dune strength is its ridges', so open water still carries the most. They wander no more for
@@ -2617,8 +2618,8 @@ relief has a shape of its own. Low keeps the
 Three ways to end a ridge were written. The painting's run most of its width, and the first
 build's ran 600 m. **The patches that fade Low's dunes, let in sooner**, cost nothing more, but
 every crest breaks where it crosses one, so a hole shows through the pattern. **A field of its
-own for each ridge** is taken: it costs one read more, and no two ridges end together. **Short
-runs, as first built**, leave the open plain in scattered dashes.
+own for each ridge** is taken: it costs one read more, and neighbours seldom end together.
+**Short runs, as first built**, leave the open plain in scattered dashes.
 
 Two ways to find a crack were written. **A tile of cracks baked once** costs one read a
 fragment, and at 2 m a pixel a 512-pixel tile brings the same plates round every kilometre.
@@ -2651,9 +2652,10 @@ those nine more on basalt. Its GPU time is owed on
 | How far off that shade is gone, metres | `CRACK.EDGE_M` | 24 |
 
 `packages/frontend/test/seabedDetail.test.ts` holds the relief to that 0.40, to lifting
-nothing and to the map's current, and each ridge to running longer than a dune ran and no
-deeper. It holds Low's program to nothing of the relief's, the nine reads to finding every
-crack a wider search would, and a crack to no jump in its width.
+nothing and to the map's current. It holds the middle ridge to running longer than the middle
+dune ran, and every ridge to standing no deeper than a dune did. It holds Low's program to
+nothing of the relief's, the nine reads to finding every crack a wider search would, and a
+crack to no jump in its width.
 
 #### A mark on the lit world
 

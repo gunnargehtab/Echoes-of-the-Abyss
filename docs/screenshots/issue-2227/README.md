@@ -81,7 +81,7 @@ The free-water crater takes the same silt. Its Home camera, by
   on the pixels as they are encoded), x 440 to 1200 and y 560 to 860 of the Shelf goes from a
   mean of 12.8 to 18.0, and x 560 to 1500 and y 320 to 860 of the Plain from 2.5 to 3.5. The
   palest silt hardly moves: by the 95th percentile it is 21.2 on the shelf in both, and 4.8
-  and 5.0 on the plain.
+  and 4.9 on the plain.
 - **Coral shows more of its own relief.** The dunes and blotches half hid it. A reef's square
   blocks and the crater rim's terraces are in the bake, on `main` too, and the calmer silt
   leaves them in plain sight.

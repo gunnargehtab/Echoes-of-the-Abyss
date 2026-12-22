@@ -525,8 +525,8 @@ function reliefTail(): string {
       .filter((dunes) => dunes > 0)
   );
   return `  // A ridge's hollow: deepest at the foot of its lee. It fades in and out
-  // on a row of the lattice that is its own, read across the current, so it
-  // runs a long way and its neighbours end somewhere else. The count of
+  // on a row of the lattice that is its own, read across the current, so
+  // most run a long way and neighbours seldom end together. The count of
   // ridges steps at a crest, where there is no hollow to show the step.
   float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);
   float gRun = groundNoise(vec2(gDown.x / ${f(RUN_M)}, floor(gCycle + ${f(LEE)}))).g;
