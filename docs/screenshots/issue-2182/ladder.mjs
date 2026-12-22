@@ -2,6 +2,7 @@
 // own case, a hull at 1,140 m ordered to 1,200, in the seated navy; then three
 // hulls at once with one crushed, a far order beside the orders panel, and a
 // short window. Depths and orders are set in each snapshot the page receives.
+// LADDER_ALL=1 takes the states after the first.
 export default async ({ page, shot }) => {
   await page.waitForTimeout(3000);
   await page.evaluate(async () => {
@@ -34,15 +35,16 @@ export default async ({ page, shot }) => {
     await shot(name);
   };
   await page.mouse.move(960, 500);
-  await take('frame', [{ depth: 1140, depthOrder: 1200 }]);
+  // Rated for it in every navy: the Commune's own first hull is crushed there.
+  await take('frame', [{ depth: 1140, depthOrder: 1200, pressureRating: 2 }]);
   if (process.env.LADDER_ALL !== '1') return;
   await take('squad', [
-    { depth: 900, depthOrder: 1700 },
-    { depth: 960, depthOrder: 1700 },
+    { depth: 900, depthOrder: 1700, pressureRating: 2 },
+    { depth: 960, depthOrder: 1700, pressureRating: 2 },
     { depth: 2300, pressureRating: 1 },
   ]);
-  await take('panel', [{ depth: 700, depthOrder: 120 }]);
+  await take('panel', [{ depth: 700, depthOrder: 120, pressureRating: 2 }]);
   await page.setViewportSize({ width: 1024, height: 700 });
   await page.waitForTimeout(1200);
-  await take('short', [{ depth: 1140, depthOrder: 1200 }]);
+  await take('short', [{ depth: 1140, depthOrder: 1200, pressureRating: 2 }]);
 };

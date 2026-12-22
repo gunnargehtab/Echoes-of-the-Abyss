@@ -12940,7 +12940,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
       { id: 11, depth: 900, depthOrder: 1700 },
       // Rated to 1,800 m, and under it: the water is crushing this one.
       { id: 12, depth: 2300, pressureRating: 2 },
-      { id: 13, depth: 900, depthOrder: 600 },
+      { id: 13, depth: 1000, depthOrder: 600 },
     ]);
     try {
       const chart = chartOf(world);
@@ -12948,7 +12948,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
       const dots = circles(world, 'fill', 3.5);
       assert.deepEqual(
         dots.map(({ y }) => Math.round(y)),
-        [900, 900, 2300].map((m) => Math.round(depthAt(m))),
+        [900, 1000, 2300].map((m) => Math.round(depthAt(m))),
         'a dot for each, the crushed hull painted last'
       );
       assert.deepEqual(
@@ -12984,7 +12984,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
         const [x, y, w, h] = steps.find(({ action }) => action === 'rect')!.data;
         assert.deepEqual([x, w], [22.5, 1]);
         assert.ok(h! > 0);
-        const ends = [depthAt(600) + 8, depthAt(900) - 8.5, depthAt(900) + 8.5, depthAt(1700) - 8];
+        const ends = [depthAt(600) + 8, depthAt(1000) - 8.5, depthAt(900) + 8.5, depthAt(1700) - 8];
         assert.ok(
           (y! > ends[0]! && y! + h! < ends[1]!) || (y! > ends[2]! && y! + h! < ends[3]!),
           `${y} to ${y! + h!}: from ring to ring`
