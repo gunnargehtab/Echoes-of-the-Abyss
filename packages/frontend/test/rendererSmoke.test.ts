@@ -24,7 +24,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { CanvasTextMetrics, Container, Graphics, Text, type GraphicsPath } from 'pixi.js';
+import {
+  CanvasTextMetrics,
+  Container,
+  Graphics,
+  Text,
+  type GraphicsPath,
+  type TextDropShadow,
+} from 'pixi.js';
 import {
   CAMERA_FEEL,
   FREE_WATER_OPENING,
@@ -116,6 +123,7 @@ import {
   UNIT_SHORT,
   YIELD,
   yieldToCells,
+  type PanelRect,
   type RendererCallbacks,
 } from '../src/game/EchoRenderer.ts';
 import type { ReadoutBox } from '../src/game/readouts.ts';
@@ -140,6 +148,7 @@ import {
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
+  HINT_ROW_UNITS,
   MISSION_LOG_RIGHT,
   MISSION_LOG_WIDTH,
   PANEL_CAP_UNITS,
@@ -12882,7 +12891,12 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
           assert.equal(text.style.fill, HUD_DRESS.slate.ink.textDim, 'the label ink, never lit');
           assert.equal(text.style.fontFamily, HUD_DRESS.slate.fontBody);
           assert.equal(text.style.fontSize, 12);
-          assert.ok(text.style.dropShadow, 'a word on the open water has its shadow');
+          const { color, alpha, blur, distance } = text.style.dropShadow as TextDropShadow;
+          assert.deepEqual(
+            [color, alpha, blur, distance],
+            [0x000000, 0.9, 2, 1],
+            'its dark shadow'
+          );
         }
         // No hull in hand, no ladder, so nothing to stand beside.
         chartOf(world).selected.clear();
@@ -12958,6 +12972,23 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
         const foot = middle + 8 + 12 / 2;
         assert.ok(foot < chart.selectionLabel.y, 'clear of the hint under it');
         starts.push(speed.x);
+        if (depth !== 300) continue;
+        // An `Alt` preview widens it too, and that is when a climb over the
+        // line is being priced: the words move out and stay.
+        const preview = mock.method(
+          chart as unknown as { clickPreview(): unknown },
+          'clickPreview',
+          () => ({ depthM: 2600, seconds: 0, breaksSilence: true, crushes: true })
+        );
+        chart.previewPing = true;
+        chart.pointerOverWater = true;
+        world.frame(1);
+        preview.mock.restore();
+        assert.match(chart.ribbonReadout.text, /BREAKS SILENCE · CRUSH/, 'the premise: a preview');
+        assert.deepEqual(words(world), SAYS, 'the words stand through a preview');
+        const wide = chart.readoutCapsule!;
+        assert.ok(wide.w > capsule.w, 'the premise: wider');
+        assert.equal(speed.x, wide.x + wide.w + 10 + 18 + 6, 'and out with it');
       } finally {
         world.teardown();
       }
@@ -13032,42 +13063,95 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
     }
   });
 
-  it('never runs into the hint, its capsule or the mission log, at any width', async () => {
-    const seen = { stood: 0, went: 0 };
+  /** The mission log's box in canvas px, as App.css lays it and scales it from its corner. */
+  const logBox = (width: number, height: number, scale: number): PanelRect => {
+    const laid = width <= 900 ? width - 20 : Math.min(340, (0.32 * width) / scale);
+    const right = width - MISSION_LOG_RIGHT * scale;
+    const foot = height - HINT_ROW_UNITS * scale;
+    return { x: right - laid * scale, y: foot - 120, width: laid * scale, height: 120 };
+  };
+
+  it('never stands under a panel, the hint or the screen edge, at any width', async () => {
+    const widths = parseCss(APP_CSS)
+      .filter((rule) => rule.selector === '.mission-log')
+      .flatMap((rule) => rule.declarations.map(([name, value]) => [rule.condition, name, value]))
+      .filter(([, name]) => name === 'width');
+    assert.deepEqual(
+      widths.map(([, , value]) => value),
+      ['min(340px, calc(32vw / var(--ui-scale, 1)))', 'calc(100vw - 20px)'],
+      'the premise: the box above is the sheet\u2019s own'
+    );
+    assert.match(String(widths[1]![0]), /max-width: 900px/, 'whole in a narrow window');
+
     const world = await match(1920, Faction.Directorate, 300);
+    const chart = chartOf(world);
+    const seen = { stood: 0, went: 0, stoodBare: 0 };
     try {
-      const chart = chartOf(world);
-      for (let width = 1920; width >= 400; width -= 40) {
-        world.app.resize(width, 900);
-        for (const armed of [false, true]) {
-          chart.pendingAttackMove = armed;
-          world.frame(1);
-          const stands = words(world).length > 0;
-          seen[stands ? 'stood' : 'went'] += 1;
-          assert.equal(key(world).length > 0, stands, `${width}: one legend, not half of it`);
-          assert.ok(line(world).length > 0, `${width}: the line stands with the ladder`);
-          if (!stands) continue;
-          const end = reach(world);
-          const log = width - MISSION_LOG_WIDTH - MISSION_LOG_RIGHT;
-          assert.ok(end + 8 <= log, `${width}: ${end} in the log's column at ${log}`);
-          const capsule = chart.hintCapsule;
-          if (capsule !== null) assert.ok(end + 8 <= capsule.x, `${width}: ${end} at the capsule`);
+      for (const scale of [1, 1.3]) {
+        world.chart.setUiScale(scale);
+        for (let width = 1920; width >= 360; width -= 60) {
+          world.app.resize(width, 1000);
+          for (const log of [true, false]) {
+            const panel = logBox(width, 1000, scale);
+            world.chart.setPanelRects(log ? [panel] : []);
+            for (const armed of [false, true]) {
+              chart.pendingAttackMove = armed;
+              world.frame(1);
+              const at = `${width} px at ${scale}, ${log ? 'a' : 'no'} log, ${armed ? 'armed' : 'at rest'}`;
+              const stands = words(world).length > 0;
+              seen[stands ? 'stood' : 'went'] += 1;
+              assert.equal(key(world).length > 0, stands, `${at}: one legend, not half of it`);
+              assert.ok(line(world).length > 0, `${at}: the line stands with the ladder`);
+              const end = reach(world);
+              const capsule = chart.hintCapsule;
+              const clearOfHint = capsule === null || end + 8 <= capsule.x;
+              const clearOfLog = !log || end + 8 <= panel.x / scale;
+              const onScreen = end + 8 <= width / scale;
+              // Given up for one of those and for nothing else.
+              assert.equal(stands, clearOfHint && clearOfLog && onScreen, at);
+              if (stands && !log && width <= 900) seen.stoodBare += 1;
+            }
+          }
         }
       }
-      assert.ok(seen.stood > 10 && seen.went > 5, `the premise: ${JSON.stringify(seen)}`);
-      // Given up for room and never for nothing: it stands to the last unit.
-      chart.pendingAttackMove = false;
-      world.app.resize(1920, 900);
-      world.frame(1);
-      const least = Math.ceil(reach(world)) + HINT_CAPSULE_EDGE;
-      for (const [width, stands] of [
-        [least, true],
-        [least - 1, false],
-      ] as const) {
-        world.app.resize(width, 900);
+      assert.ok(seen.stood > 40 && seen.went > 40, `the premise: ${JSON.stringify(seen)}`);
+      assert.ok(seen.stoodBare > 5, 'with no log up they stand in a narrow window too');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('gives way to a panel by where it stands, and not to one above or beside', async () => {
+    const world = await match(1920);
+    const chart = chartOf(world);
+    try {
+      const capsule = chart.readoutCapsule!;
+      const middle = capsule.y + capsule.h / 2;
+      const end = reach(world);
+      const start = capsule.x + capsule.w + 10;
+      // The orders panel at its cap ends over the readout's capsule (§2, #1668).
+      const orders = { x: RIBBON_UNITS, y: 74, width: 288, height: capsule.y - 74 };
+      // The words' type runs 14 either side of the middle.
+      const cases: Array<[string, PanelRect, boolean]> = [
+        ['the orders panel at its cap', orders, true],
+        ['8 past their end', { x: end + 8, y: middle - 60, width: 340, height: 100 }, true],
+        ['7 past their end', { x: end + 7, y: middle - 60, width: 340, height: 100 }, false],
+        ['over them', { x: 10, y: middle - 100, width: 900, height: 100 }, false],
+        ['8 over them', { x: 10, y: middle - 62, width: 900, height: 40 }, true],
+        ['7 over them', { x: 10, y: middle - 61, width: 900, height: 40 }, false],
+        ['8 under them', { x: 10, y: middle + 22, width: 900, height: 40 }, true],
+        ['7 under them', { x: 10, y: middle + 21, width: 900, height: 40 }, false],
+        ['8 before the dash', { x: start - 58, y: middle, width: 50, height: 9 }, true],
+        ['7 before the dash', { x: start - 57, y: middle, width: 50, height: 9 }, false],
+      ];
+      for (const [what, panel, stands] of cases) {
+        world.chart.setPanelRects([panel]);
         world.frame(1);
-        assert.equal(words(world).length > 0, stands, `${width}`);
+        assert.equal(words(world).length > 0, stands, what);
       }
+      world.chart.setPanelRects([]);
+      world.frame(1);
+      assert.deepEqual(words(world), SAYS, 'and back when it goes');
     } finally {
       world.teardown();
     }

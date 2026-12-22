@@ -1,8 +1,8 @@
 # The glass HUD, built
 
 Evidence for [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182): the
-liquid-glass HUD in a live match, at 1,920 × 1,080 (one crop at 1,440 × 900) on the
-software rasteriser. These frames guide the build and are not offered for acceptance, which
+liquid-glass HUD in a live match, on the software rasteriser, at 1,920 × 1,080 unless a
+row below says otherwise. These frames guide the build and are not offered for acceptance, which
 waits for the GPU run owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). Of that run,
 [the selection card's frames](#the-selection-card-on-the-gtx-1070) and
@@ -81,11 +81,14 @@ Where these frames stand apart from the target, and why:
   `rendererSmoke.test.ts`, "the tab row and MENU on the glass", holds both.
 - **The Directorate's legend** sets its figures in the body face with its words, as the
   Consortium's does, where the frames set them in the data face. Its words move out as the
-  readout widens and give way to a passing hint, which the frames do not draw.
+  readout widens, and give way to a passing hint and to a panel over them, which the frames
+  do not draw.
   `rendererSmoke.test.ts`, "the Directorate's legend on the water", holds both.
-- **The depth ladder** has the frames' pane and not their marks: a bar and not a ring for a
-  hull, no water of its own in a band, no `LID`, and names at 9 px in the data face. They are
-  not built.
+- **The depth ladder** has the frames' pane and not their marks. A hull is a bar and not a
+  ring round a dot, and its order no dashed ring with its depth beside it (`→ 1,200 m`). No
+  band has water of its own, the duct is not hatched and the thermocline not dashed. `LID`
+  has no name, and the other names are at 9 px in the data face by the top of their bands,
+  where the frames set 12 px in the body face at the middle. None of that is built.
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the
   only view of the whole map. The map is about 29 % smaller than a square filling the disc.

@@ -7814,9 +7814,10 @@ export class EchoRenderer {
 
   /**
    * The floating DOM panels over the water, in canvas px (GameCanvas,
-   * `watchPanels`). The chart draws nothing for them; a mission marker's name
-   * only keeps out from under them (docs/ui-ux.md §10.5, #1662), because the
-   * panels are opaque glass and a name under one is no name.
+   * `watchPanels`). The chart draws nothing for them. Two things keep out from
+   * under them, because the panels are opaque glass: a mission marker's name
+   * (docs/ui-ux.md §10.5, #1662) and the words of the Directorate's legend
+   * (§12.5, #2182).
    */
   setPanelRects(rects: readonly PanelRect[]): void {
     const key = rects
@@ -7834,8 +7835,7 @@ export class EchoRenderer {
    * The DOM panels standing on the hint line's row, in canvas px (GameCanvas,
    * `watchPanels`): the free-water study's legend (docs/free-water-slice.md
    * §9). The hint yields to these alone, a clause at a time, and not to the
-   * floating panels over the water, whose rects keep a marker's name out from
-   * under them and nothing else.
+   * floating panels over the water, which stand clear of its row.
    */
   setHintRowPanels(rects: readonly PanelRect[]): void {
     this.hintRowPanels = rects;
@@ -12666,8 +12666,8 @@ export class EchoRenderer {
    * DEPTH is what says the bend is live.
    *
    * The words stand for as long as a hull is in hand, so they are what gives
-   * way: to the hint's capsule, which answers a press, and to the column the
-   * mission log floats over the water in.
+   * way: to the hint's capsule, which answers a press, and to a floating panel,
+   * which is opaque glass over them.
    */
   private drawShallowsLegend(): void {
     const at = this.shallowsLegendAt();
@@ -12689,11 +12689,30 @@ export class EchoRenderer {
     if (readout === null || this.faction !== Faction.Directorate) return null;
     const keyX = readout.x + readout.w + SHALLOWS_LEGEND.key.gap;
     const wordX = keyX + SHALLOWS_LEGEND.key.w + SHALLOWS_LEGEND.wordGap;
-    const right = wordX + Math.max(...this.shallowsLegend.map((line) => line.width));
-    // `HINT_CAPSULE_EDGE` is the log's column with the capsules' gap in it.
-    if (right > this.hudWidth() - HINT_CAPSULE_EDGE) return null;
-    if (this.hintCapsule !== null && right + CAPSULE_GAP > this.hintCapsule.x) return null;
-    return { keyX, wordX, midY: readout.y + readout.h / 2 };
+    const midY = readout.y + readout.h / 2;
+    const half = SHALLOWS_LEGEND.rise + SHALLOWS_LEGEND.px / 2;
+    // What must stand clear: the dash and the words, with the capsules' gap round them.
+    const x0 = keyX - CAPSULE_GAP;
+    const x1 = wordX + Math.max(...this.shallowsLegend.map((line) => line.width)) + CAPSULE_GAP;
+    const y0 = midY - half - CAPSULE_GAP;
+    const y1 = midY + half + CAPSULE_GAP;
+    if (x1 > this.hudWidth()) return null;
+    if (this.hintCapsule !== null && x1 > this.hintCapsule.x) return null;
+    // By each panel's own box, never by a column: the mission log is there only
+    // once a line is spoken, and at 900 px and under it takes the window's whole
+    // width (App.css). The rects are in canvas px, the HUD's those over the scale.
+    const scale = this.uiScale;
+    for (const panel of this.panelRects) {
+      if (
+        x1 > panel.x / scale &&
+        x0 < (panel.x + panel.width) / scale &&
+        y1 > panel.y / scale &&
+        y0 < (panel.y + panel.height) / scale
+      ) {
+        return null;
+      }
+    }
+    return { keyX, wordX, midY };
   }
 
   /**
