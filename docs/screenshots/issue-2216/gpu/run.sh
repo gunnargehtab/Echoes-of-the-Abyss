@@ -8,6 +8,8 @@
 #   {deep,turned}-{before,after}  the two staged fleets, at High
 #   {frames,turned}-unshaded   the merged tree with HULL_SHADOW.LEFT at 1, so no own shadow
 #                              darkens: what the shadow and the old disc are read against
+#   palette-<name>             the promotion's three palettes, at the vents and beside them
+#   held, moving               issue-2154's held.mjs: two shots 20 s apart, motion off and on
 #   clip                       clip.mjs on the merged tree, recorded into OUT/clip
 #   {crater,vent}-{before,after}-{1,2}  gate 6's timing at High, unpaced and queued: the
 #                              crater by issue-1845's frames.mjs, Ventfront by capture.mjs
@@ -35,7 +37,7 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 mkdir -p "$OUT" "$STEPS"
 cp docs/screenshots/issue-2216/{frames.mjs,staging-deep.patch,staging-turned.patch} "$STEPS/"
 cp docs/screenshots/issue-1845/frames.mjs "$STEPS/crater.mjs"
-cp tools/render-stack/capture.mjs docs/screenshots/issue-2216/gpu/clip.mjs "$STEPS/"
+cp tools/render-stack/capture.mjs docs/screenshots/issue-2216/gpu/clip.mjs docs/screenshots/issue-2154/held.mjs "$STEPS/"
 : > "$LOG"
 stop() { # only the servers this script started: both ports were free before it
   [ -n "$DEV" ] || return
@@ -91,6 +93,14 @@ for s in deep turned; do
 done
 run frames-unshaded "$AFTER" - frames.mjs $study QUALITY=high
 run turned-unshaded "$AFTER" staging-turned.patch frames.mjs $study QUALITY=high STAGING=turned
+for p in deuteranopia protanopia tritanopia; do
+  run palette-$p "$AFTER" - frames.mjs $study QUALITY=high FRAMES=vent-close,vent-side \
+    SETTINGS_JSON="{\"reducedMotion\":true,\"reducedMotionChosen\":true,\"graphicsQuality\":\"high\",\"palette\":\"$p\"}"
+done
+for m in held:true moving:false; do
+  run ${m%:*} "$AFTER" - held.mjs $study \
+    SETTINGS_JSON="{\"reducedMotion\":${m#*:},\"reducedMotionChosen\":true,\"graphicsQuality\":\"high\"}"
+done
 run clip "$AFTER" - clip.mjs $study RECORD_VIDEO="$OUT/clip" \
   SETTINGS_JSON='{"reducedMotion":false,"reducedMotionChosen":true,"graphicsQuality":"high"}'
 export UNPACED=1 SETTINGS_JSON='{"reducedMotion":true,"reducedMotionChosen":true,"graphicsQuality":"high"}'
