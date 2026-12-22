@@ -32,6 +32,8 @@ const POSES = [
   ['field', 3950, 3400, 1100, 0, 35],
   // Where the vent field's basalt gives out into the plain's silt.
   ['edge', 3950, 2800, 700, 0, 45],
+  // The western reef: calm silt over Coral Ruins' own blocks.
+  ['reef', 2580, 3300, 900, 0, 45],
   ['low', 1400, 1400, 3500, 0, 12],
   ['survey', 4000, 4000, 18000, 0, 88],
 ];
