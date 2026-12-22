@@ -26,6 +26,8 @@ CROPS=<dir> node .claude/skills/run-game/scripts/drive.mjs --faction 0 --out <di
   --steps docs/screenshots/issue-2182/fleet-lit.mjs
 CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
   --faction 0 --out <dir> --steps docs/screenshots/issue-2182/command.mjs
+CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
+  --faction 0 --out <dir> --steps docs/screenshots/issue-2182/production.mjs
 ```
 
 | Frame | What it shows |
@@ -39,8 +41,9 @@ CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.m
 | `selection-card.jpg` | The selection card (§12.5, "The selection card"): the round-five frames' four cards over `card.mjs`'s `silent` crop for each navy at 1,440 × 900, in the frames' order, Consortium, Commune, Directorate and Knights. One hull runs silent, so SPEED reads `−45% silent`, and the Commune's `−20%` wears its mark |
 | `fleet-card.jpg` | The fleet card (§12.5, "The fleet card"): the round-five frames' four cards, then `fleet-lit.mjs`'s four crops, then `fleet.mjs`'s `silent` and `groups` for each navy, all at 1,440 × 900 in the same order. The second row is staged: the page marks a Harvester waiting and a hull at 38 % in each snapshot it receives, and one match wears each navy's dress in turn. In the last two rows three hulls run silent in hand, so both chips wear `S` and the second reads `+2`; then they are group 1 with nothing in hand |
 | `command-card.jpg` | The command card (§12.5, "The command card"): the round-five frames' four cards, then `command.mjs`'s `squad` and `silent` crops at 484 px, then `silent` at 380 px and the build page at 380. One match wears each navy's dress in turn, so the hulls are the Consortium's in all four |
+| `production-card.jpg` | The production card (§12.5, "The production card"): the round-five frames' four cards, then `production.mjs`'s `frame` and `late` crops at 1,920 × 1,080, then its `frame` and `three` crops at 1,440 × 900, each in the same order. The yards and the draw are staged: the page sets them in each snapshot it receives, so the berths, which it leaves alone, do not count the staged queues. One match wears each navy's dress in turn |
 
-Still to build: the production card, MENU, and the Directorate's legend
+Still to build: MENU and the Directorate's legend
 (§12.5, "Two legends").
 
 Where these frames stand apart from the target, and why:
@@ -61,6 +64,12 @@ Where these frames stand apart from the target, and why:
   `DECOY` says how loud it is and for how long, where the frames print a `25` that is no
   price in this game, and `MINE` stays live in silence, by the owner's call. CHARGE is greyed
   by its own rule. `rendererSmoke.test.ts`, "the command card on the glass", holds each line.
+- **The production card** gives its rows the command card's pitch, 46 units where the frames
+  have 48, so a third well clears the rim. `CRYSTAL` says what is banked and `RALLY` a
+  distance and a bearing, where the frames print `no refinery` and a place. `idle`,
+  `fitting`, `under construction` and `+2 YARDS` are states the frames do not draw. §12.5
+  says why for each.
+  `rendererSmoke.test.ts`, "the production card on the glass", holds its cases.
 - **The scope** is a round glass round the whole map, where the frames draw a bearing scope
   2,800 m round its centre: the owner's call of 20 December, since §2 makes the scope the
   only view of the whole map. The map is about 29 % smaller than a square filling the disc.

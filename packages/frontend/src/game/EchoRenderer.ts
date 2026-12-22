@@ -1523,7 +1523,7 @@ const YARD_ICON: Partial<Record<StructureKind, StripIcon>> = {
   [StructureKind.Slipway]: 'slipway',
 };
 
-/** `14s`, and past 99 of them `1:35`: a line's time in the row's few figures. */
+/** `14s`, and past 99 of them `1:40`: a line's time in the row's few figures. */
 function clockLeft(seconds: number): string {
   const s = Math.ceil(seconds);
   return s <= 99 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -5735,6 +5735,9 @@ export class EchoRenderer {
     if (signature === this.yardSignature) return;
     this.yardSignature = signature;
     const take = (yard: OwnStructure): void => {
+      // An armed placement holds the command card on CANCEL, and this press asks
+      // for the yard's page.
+      this.pendingBuild = null;
       this.selected.clear();
       this.selected.add(yard.id);
       this.onSelectionChanged();
@@ -5937,10 +5940,12 @@ export class EchoRenderer {
   /**
    * Where the selected yard sends what it launches, by how far and which way
    * from it, since a point in the water has no name to give; with no yard in
-   * hand, how many have a rally point set.
+   * hand, how many have a rally point set. Of several it is the one selected
+   * last, whose page the command card shows (`onSelectionChanged`).
    */
   private rallyWords(yards: readonly OwnStructure[]): string {
-    const yard = yards.find((each) => this.selected.has(each.id));
+    let yard: OwnStructure | undefined;
+    for (const id of this.selected) yard = yards.find((each) => each.id === id) ?? yard;
     if (yard === undefined) {
       const set = yards.filter((each) => each.rally !== undefined).length;
       return set === 0

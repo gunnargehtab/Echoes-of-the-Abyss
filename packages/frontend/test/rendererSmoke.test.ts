@@ -12002,6 +12002,8 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
     selected: Set<number>;
     activeTab: string;
     activePage: StructureKind;
+    pendingBuild: StructureKind | null;
+    onSelectionChanged(): void;
     productionTexts: Text[];
     yardButtons: Button[];
     hudGraphics: Graphics;
@@ -12123,17 +12125,16 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
   it('divides the time by a short draw, and says it in threat ink', async () => {
     const yards = [yard(1, StructureKind.Bastion, { queue: [H], queueProgress: 0 })];
     const total = statsFor(H).buildTimeS;
-    for (const [satisfaction, ink] of [
-      [1, DRESS.ink.text],
-      [0.5, UI.threat],
+    for (const [satisfaction, ink, words] of [
+      [1, DRESS.ink.text, `${total}s`],
+      [0.5, UI.threat, `${total * 2}s`],
+      [total / 98.5, UI.threat, '99s'],
+      [total / 99.5, UI.threat, '1:40'],
     ] as const) {
       const world = await production(yards, COLUMN, {
         draw: { capacity: 3, demand: 6, satisfaction },
       });
       try {
-        const s = Math.ceil(total / satisfaction);
-        const words =
-          s <= 99 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
         const time = visible(world).find((text) => text.text === words);
         assert.ok(time !== undefined, `${words} in ${rowWords(world, 0).join('|')}`);
         assert.equal(time.style.fill, ink);
@@ -12152,7 +12153,8 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
       [COLUMN, [C, S, C], ['CRV ×2', 'SCT']],
       [COLUMN, [C, S, UnitKind.Cruiser], ['CRV', 'SCT', 'CRZ']],
       [CODES, [C, S, C], ['CRV ×2', 'SCT']],
-      [CODES, [C, S, UnitKind.Cruiser, UnitKind.Tender, C], ['CRV ×2', '+3']],
+      // Hulls, not classes: two scouts and a cruiser are the three left out.
+      [CODES, [C, S, UnitKind.Cruiser, S, C], ['CRV ×2', '+3']],
     ] as const) {
       const world = await production(queue([...kinds]), width);
       try {
@@ -12234,6 +12236,17 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
       assert.deepEqual([...chart.selected], [2]);
       assert.equal(chart.activeTab, 'units');
       assert.equal(chart.activePage, StructureKind.Foundry);
+      // A placement armed holds the card on its CANCEL key, so the press drops it.
+      chart.pendingBuild = StructureKind.Refinery;
+      world.frame(1);
+      const bastion = chart.yardButtons.find((each) => each.label === 'BASTION')!;
+      chart.pressBarButton(bastion.x + 20, bastion.y + 20);
+      world.frame(1);
+      assert.equal(chart.pendingBuild, null);
+      assert.ok(
+        barNames(world).some((text) => text.text === UNIT_SHORT[H]),
+        'its page is open'
+      );
       world.app.resize(1100, 720);
       world.frame(1);
       assert.equal(chart.consoleBlocks().production, undefined);
@@ -12266,6 +12279,19 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
         chartOf(world).selected.add(id);
         world.frame(1);
         assert.equal(column(world).RALLY, words, `yard ${id}`);
+      }
+      // Two yards in hand: the one selected last, whose page is the one open (§9).
+      for (const [ids, words, page] of [
+        [[1, 2], '1,000 m at 090°', StructureKind.Foundry],
+        [[2, 1], '1,000 m at 180°', StructureKind.Bastion],
+      ] as const) {
+        const chart = chartOf(world);
+        chart.selected.clear();
+        for (const id of ids) chart.selected.add(id);
+        chart.onSelectionChanged();
+        world.frame(1);
+        assert.equal(chart.activePage, page);
+        assert.equal(column(world).RALLY, words, `yards ${ids}`);
       }
       world.chart.applySnapshot({
         ...cannedSnapshot(400),

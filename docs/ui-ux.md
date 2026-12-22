@@ -55,8 +55,9 @@ its fields keep that readout on the strip.
 
 **Nothing on the HUD states a figure before the room's first snapshot.** Until one lands,
 every figure a snapshot carries is a default nobody has sent. So the SIG figure and its band
-word, the stockpiles, `BERTHS`, `DRAW`, the contact count, the clock, the unit count and
-the fleet block's hull and structure count are all held back. The SIG meter itself stays,
+word, the stockpiles, `BERTHS`, `DRAW`, the contact count, the clock, the unit count,
+the fleet block's counts and all the production block says but its title (§12.5) are held
+back. The SIG meter itself stays,
 in §3's pre-snapshot form, and the contact count's place shows the connection status, as it does
 before the room connects. A resumed match read `SIG 000`, a zero economy, `0 HULLS` and
 `T+00:00` for about 1.5 s, and three fixes held them (#1693, #1697, #1719).
@@ -1970,19 +1971,19 @@ yard in each:
 | --- | --- |
 | 580 units or more, as the frames draw it | the rows at 372 units, a hairline, and what production runs on in a column at its right |
 | 392 to 579 | the rows alone, across the card |
-| Under 392 | the rows alone, in codes: a hull or a refit is its code (§9), the words `building` and `queue` are gone, and `under construction` is `going up` |
+| Under 392 | the rows alone, in codes: a hull or a refit is its code (§9), the words `building`, `fitting` and `queue` are gone, and `under construction` is `going up` |
 
 | Part | What stands |
 | --- | --- |
-| Count | `2 YARDS RUNNING` at the title's right, in the body face at 12 px in the label ink, spaced, and `2 RUNNING` under 392 units. A yard runs while its line makes a hull or a refit. It stands while any yard does |
+| Count | `2 YARDS RUNNING` at the title's right, in the body face at 12 px in the label ink, spaced, and `2 RUNNING` under 392 units. A yard runs while its line makes a hull or a refit. The count shows while the player holds any yard at all, `0 YARDS RUNNING` among them |
 | Yard | a well holding the yard's icon 16 units square in the label ink, its name in the body face at 13 px, weight 600, spaced, in the text ink, and what its line is doing after it at 12 px, the words in the label ink and the hull or the refit in the text ink |
-| Time | the seconds left at the row's right, in the data face at 18 px, `14s`, and past 99 of them `1:35`, stepped down to fit from ten minutes. It is divided by the Thermal Draw's satisfaction ([economy.md](economy.md) §2), and in threat ink while the draw is short, since the line is slower than it was bought |
+| Time | the seconds left at the row's right, in the data face at 18 px, `14s`, and past 99 of them `1:40`, stepped down to fit from ten minutes. It is divided by the Thermal Draw's satisfaction ([economy.md](economy.md) §2), and in threat ink while the draw is short, since the line is slower than it was bought |
 | Bar | 96 units by 6 under the name, with round ends, friendly up to what is done. 60 units under 392 |
-| Queue | what waits behind it, each class once as a capsule in the order it is made, `CORVETTE` or `CORVETTE ×2`. The classes stand whole while all of them fit, and otherwise as codes; codes past the row's room are counted, `+2` |
+| Queue | what waits behind it, each class once as a capsule in the order it is made, `CORVETTE` or `CORVETTE ×2`. The classes stand whole while all of them fit, and otherwise as codes; the hulls past the row's room are counted, `+2` |
 
 The rows stand in the order the command card pages its yards (§9), and two yards of a kind
-keep one order. A press on a row selects its yard, which opens that yard's page there. A
-line that is not making a hull says so, because an idle line is the thing worth noticing:
+keep one order. A press on a row selects its yard and opens that yard's page there,
+dropping a placement that was armed. A line that is not making a hull says so, because an idle line is the thing worth noticing:
 
 | The line | Its row |
 | --- | --- |
@@ -1994,14 +1995,14 @@ line that is not making a hull says so, because an idle line is the thing worth 
 
 The column sets a word at 12 px in the label ink over its value at 13 px in the text ink,
 both in the body face, beside an icon 14 units square. It stands only while the mission lets
-the player build, since its figures could not move in one that withholds it (§2):
+the player build: in one that withholds it no line runs, and the strip keeps what is banked:
 
 | In the column | What it says |
 | --- | --- |
 | `BERTHS` | `6 / 24`, then `— 2 queued` for the hulls on the lines, or `— full` once a hull has no berth to come to ([economy.md](economy.md) §10) |
 | `DRAW` | `6 / 4 covered`, or in threat ink `4 / 6 short, lines at 67%` |
 | `CRYSTAL` | `40 banked`, or `none banked` |
-| `RALLY` | where the selected yard sends what it launches, `1,240 m at 045°` from it, or `none set`; with no yard selected, how many have one, `1 of 2 yards` |
+| `RALLY` | where the selected yard sends what it launches, `1,240 m at 045°` from it, or `none set`; of several, the one selected last, whose page is open; with no yard selected, how many have one, `1 of 2 yards` |
 
 The frames leave these open, or part from the game:
 
@@ -2068,7 +2069,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | The plate VI card, in match | Implemented — one `plate()` draws glass, one bevel, one halo, the header rule and corner registration ticks, and the top strip, console, blocks, selection card and ribbon all go through it. Rule 5's diagonal texture is one layer over the strip and the console, off the playfield (#1559), rebuilt only when the viewport or the palette changes |
 | The fleet block (§2) | Implemented — the glass frames' fleet card (§12.5, "The fleet card", #2182), 258 units wide: the census in the title row, then two hull chips, the keys of groups 1 to 5 and the idle row, each 44 units tall. Each that acts is a control hit-tested with the command card's, so a press and a hover take one route. Until the card the chips were drawn and a press on them did nothing, since the console takes every press on its glass. The census counts own hulls and structures and nothing else. `rendererSmoke.test.ts` ("the fleet card on the glass") holds it |
 | The command card (§2, §9) | Implemented — the glass frames' command card (§12.5, "The command card", #2182): 484 units wide where every block stands, from a 1,544 px window at 100%, and 380 under it, with the page and what it orders in the title row. A key carries its name, its bound key's cap and one line: why it is greyed, what a press breaks or costs, the state it is in, or what it does. The narrow key has no cap and no line of the last kind, and the hint line says both at either width. The names stood centred in the data face until the card, with a second line only for a price, a reason or a warning, and the deselect was a bare `✕`. `rendererSmoke.test.ts` ("the command card on the glass") holds it |
-| The production card (§2) | Implemented — the glass frames' production card (§12.5, "The production card", #2182): three rows of 44 units, one a yard and each a control that selects it, in codes under 392 units, in words from there, and from 580 with what production runs on in a column beside them. A yard fitting a refit or still under construction says so, and yards past the third are counted in the last row; the block read the first two as idle and left the rest out. A line's time is divided by the Thermal Draw's satisfaction, so a starved line's slip is visible rather than silent |
+| The production card (§2) | Implemented — the glass frames' production card (§12.5, "The production card", #2182): three rows of 44 units, one a yard and each a control that selects it, in codes under 392 units, in words from there, and from 580 with what production runs on in a column beside them. A yard fitting a refit or still under construction says so, and past three yards the last row counts the third and the rest. The block read a yard still under construction as idle, a refit as idle or as the hull waiting behind it, and left every yard past the third out. A line's time is divided by the Thermal Draw's satisfaction, so a starved line's slip is visible rather than silent |
 | The acoustic veil | Implemented (§4.5, #472) — a min-audible-SIG field over the player's own hulls and structures, shading the seabed, its props and its embers per vertex or instance on the mesh that was already there, so the effect spends no draw call and no triangle. World view only; the scope keeps §5's promise. A slider in Settings (§14) |
 | The scatter envelope on a contact reported from crystal (§4) | Not implemented — the rule it draws shipped server-side with #438 (two ears at 30° tell the truth); the wedge and its collapse are the client's half and are owed |
 | Priced buttons, and the reason a greyed one gives | Implemented (#351) — a button carries its whole price from the sum the server charges, under its code (`SUB` over `260+80c`), greys when any account falls short, and a press on it says which — *Abyssal Submersible: 80 crystal short* — on the hint bar, the way a locked key does (§7). A key a mission's rule greys also says `withheld` on its own line, in its label's ink, in place of a price or a charge's depth (#2182). No key greys for silent running: under it the server pings, fires, dives, lays a mine or drops a charge and ends the silence, so `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live with `silent running` on their line in the asks ink, for the hulls the press sends, and the hint over each says the press breaks the silence (§7, #2182). Biomass is the third column ([economy.md](economy.md) §8), and it is spent like the other two now — seven hulls carry a `biomassCost` and `Match.produce` refuses a hull short in Biomass alone exactly as it refuses one short in Nodules |
