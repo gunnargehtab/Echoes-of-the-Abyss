@@ -583,7 +583,7 @@ ceiling, against the one hundred and fifty the whole frame has. They are one
 `LineSegments` and one `InstancedMesh` now (`depthCues.ts`), two draw calls for the
 whole fleet, updated in place from wherever the hull is drawn; the probe's `drawCalls`
 is where the difference shows. At High every own shadow is one more call
-(`groundShadows.ts`, #2216): 128 triangles a tile of ground, some four tiles under a hull,
+(`groundShadows.ts`, #2216): 128 triangles a tile of ground, one to four tiles under a hull,
 2 bytes a texel for each model's plan and 4 for each vertex height of the ground. And a ground delta no longer rebuilds the world: a
 collapsed span moves the vertices within a cell of itself and re-shades those cells
 and a ring on the seabed canvas the join baked, on the seed and the depth ramp the join
