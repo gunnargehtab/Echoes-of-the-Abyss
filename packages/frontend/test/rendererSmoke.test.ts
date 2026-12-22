@@ -279,21 +279,20 @@ function stripGlyphs(
  * in. `paintCommandBar` anchors each label at its cell's centre, so this is
  * the point `pressBarButton` resolves to that cell.
  */
-function barLabel(app: HeadlessApplication, label: string): { x: number; y: number } {
-  const found: Array<{ x: number; y: number }> = [];
-  const walk = (node: Container): void => {
-    for (const child of node.children) {
-      if (!child.visible) continue;
-      if (child instanceof Text) {
-        if (child.text === label) found.push(child.getGlobalPosition());
-      } else {
-        walk(child as Container);
-      }
-    }
-  };
-  walk(app.stage as unknown as Container);
+function barLabel(world: { chart: EchoRenderer }, label: string): { x: number; y: number } {
+  const found = barNames(world).filter((text) => text.text === label);
   assert.equal(found.length, 1, `${label} is not on the command card exactly once`);
-  return found[0]!;
+  return found[0]!.getGlobalPosition();
+}
+
+/**
+ * The names the command card and its tabs show, and no other card's: the
+ * production card names yards and hulls too, so a search of the whole HUD
+ * finds a yard there whatever the tabs say.
+ */
+function barNames(world: { chart: EchoRenderer }): Text[] {
+  const { barTexts } = world.chart as unknown as { barTexts: Text[] };
+  return barTexts.filter((text) => text.visible);
 }
 
 /** Is a command-card cell drawn grey, as a cell that is not enabled is? */
@@ -589,7 +588,7 @@ describe('free-water camera integration', () => {
       assert.equal(reading()!.depthM, depth - DEPTH.CONTROL_STEP_M);
       assert.equal(reading()!.queued, false);
       assert.deepEqual(world.conn.frame, before);
-      const engage = barLabel(world.app, 'ENGAGE');
+      const engage = barLabel(world, 'ENGAGE');
       world.app.canvas.dispatch('pointerdown', { ...press, clientX: engage.x, clientY: engage.y });
       assert.equal(reading(), null, 'a command-card mode replaces the preview too');
       assert.equal(world.log.names().includes('onMoveOrder'), false);
@@ -4371,7 +4370,7 @@ describe('renderer smoke test: input and teardown', () => {
         if (route === 'key') {
           dispatchWindow('keydown', { code: 'KeyW' });
         } else {
-          const engage = barLabel(world.app, 'ENGAGE');
+          const engage = barLabel(world, 'ENGAGE');
           canvas.dispatch('pointerdown', {
             button: 0,
             pointerId: 1,
@@ -5519,6 +5518,7 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.chart.setStatus('connected');
     const stage = booted.app.stage as unknown as Container;
     const shown = (): string[] => textContents(stage).map((line) => line.trim());
+    const tabs = (): string[] => barNames(booted).map((text) => text.text.trim());
 
     // A resumed Sorrowgate: the room's own state lands, the mission's view has
     // not, so nobody has said yet whether there is an economy. For 2.1 s that
@@ -5539,7 +5539,7 @@ describe('renderer smoke test: the strip explains itself', () => {
       assert.equal(textSaying(stage, word), null, `${word} is drawn before the view says`);
     }
     for (const tab of ['BUILD', 'FOUNDRY', 'SLIPWAY']) {
-      assert.ok(!shown().includes(tab), `${tab} is on the tab strip before the view says`);
+      assert.ok(!tabs().includes(tab), `${tab} is on the tab strip before the view says`);
     }
     // The hint bar names no build key it would not honour (§7), pending or locked.
     const hinted = (): boolean => shown().some((line) => line.includes(' build  ·  '));
@@ -5550,10 +5550,12 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.chart.setMissionLocks([]);
     booted.frame(2);
     for (const word of ['NODULES', 'BERTHS', 'DRAW']) {
-      assert.notEqual(textSaying(stage, word), null, `${word} stays hidden once the view says`);
+      // The strip's own word: the production card's column says two of the three.
+      const onStrip = stripGlyphs(booted.app, 1).some((glyph) => glyph.text === word);
+      assert.ok(onStrip, `${word} stays hidden once the view says`);
     }
     for (const tab of ['BUILD', 'FOUNDRY', 'SLIPWAY']) {
-      assert.ok(shown().includes(tab), `${tab} stays off the strip once the view says`);
+      assert.ok(tabs().includes(tab), `${tab} stays off the strip once the view says`);
     }
     assert.ok(hinted(), 'the hint bar keeps the build keys back once the view says');
 
@@ -6358,7 +6360,7 @@ describe('a priced cell names what it makes under the pointer (#1589)', () => {
       const line = `${stats.name} — ${priceWords(price)}`;
       assert.equal(textSaying(world.app.stage, line), null, 'the premise: not said unhovered');
 
-      const cell = barLabel(world.app, 'REF');
+      const cell = barLabel(world, 'REF');
       const move = (clientX: number, clientY: number): void =>
         world.app.canvas.dispatch('pointermove', {
           pointerId: 1,
@@ -6390,7 +6392,7 @@ describe('a priced cell names what it makes under the pointer (#1589)', () => {
       const stats = structureStatsFor(StructureKind.Refinery);
       const price = priceOf(stats);
       const line = `${stats.name} — ${priceWords(price)}`;
-      const cell = barLabel(world.app, 'REF');
+      const cell = barLabel(world, 'REF');
       assert.ok(barGrey(world.app, 'REF'), 'the premise: the cell is greyed');
       const at = { pointerId: 1, pointerType: 'mouse', clientX: cell.x, clientY: cell.y };
       world.app.canvas.dispatch('pointermove', at);
@@ -6423,12 +6425,12 @@ describe('a hull cell says what the hull does under the pointer (#1886)', () => 
   const line = `${named}  ·  ${tender.role}`;
 
   const hoverTender = (world: Awaited<ReturnType<typeof boot>>): void => {
-    const tab = barLabel(world.app, 'FOUNDRY');
+    const tab = barLabel(world, 'FOUNDRY');
     const press = { pointerId: 1, pointerType: 'mouse', button: 0 };
     world.app.canvas.dispatch('pointerdown', { ...press, clientX: tab.x, clientY: tab.y });
     world.app.canvas.dispatch('pointerup', { ...press, clientX: tab.x, clientY: tab.y });
     world.frame(1);
-    const cell = barLabel(world.app, UNIT_SHORT[UnitKind.Tender]);
+    const cell = barLabel(world, UNIT_SHORT[UnitKind.Tender]);
     world.app.canvas.dispatch('pointermove', {
       pointerId: 1,
       pointerType: 'mouse',
@@ -6589,7 +6591,7 @@ describe('the command card when it is offered more than it holds', () => {
         selectHull(world, corvette);
         world.log.calls.length = 0;
         const grey = barGrey(world.app, 'CHARGE');
-        const cell = barLabel(world.app, 'CHARGE');
+        const cell = barLabel(world, 'CHARGE');
         world.app.canvas.dispatch('pointerdown', {
           button: 0,
           pointerId: 1,
@@ -6802,7 +6804,7 @@ describe('the command card when it is offered more than it holds', () => {
         hulls.forEach((hull, i) => selectHull(world, hull, i > 0));
         world.log.calls.length = 0;
         const grey = barGrey(world.app, 'DECOY');
-        const cell = barLabel(world.app, 'DECOY');
+        const cell = barLabel(world, 'DECOY');
         world.app.canvas.dispatch('pointerdown', {
           button: 0,
           pointerId: 1,
@@ -6922,7 +6924,7 @@ describe('the command card when it is offered more than it holds', () => {
             world.chart.setMissionLocks([{ ability, reason: words }]);
             world.frame(1);
             world.log.calls.length = 0;
-            const at = barLabel(world.app, cell.label);
+            const at = barLabel(world, cell.label);
             world.app.canvas.dispatch('pointerdown', {
               button: 0,
               pointerId: 1,
@@ -7028,7 +7030,7 @@ describe('the command card when it is offered more than it holds', () => {
         }
         for (const cell of dead) {
           world.log.calls.length = 0;
-          const at = barLabel(world.app, cell.label);
+          const at = barLabel(world, cell.label);
           world.app.canvas.dispatch('pointerdown', {
             button: 0,
             pointerId: 1,
@@ -7169,7 +7171,7 @@ describe('the command card when it is offered more than it holds', () => {
         const seen: Record<string, unknown> = {};
         for (const cell of drawn) {
           world.log.calls.length = 0;
-          const at = barLabel(world.app, cell.label);
+          const at = barLabel(world, cell.label);
           world.app.canvas.dispatch('pointerdown', {
             button: 0,
             pointerId: 1,
@@ -7302,7 +7304,7 @@ describe('the command card when it is offered more than it holds', () => {
       // Trimmed, because the assertions below match a tab exactly. Retired
       // tabs are already out: `textContents` walks visibility since #826,
       // which is the rule this test copied by hand before it did.
-      const strip = (): string[] => textContents(world.app.stage).map((line) => line.trim());
+      const strip = (): string[] => barNames(world).map((text) => text.text.trim());
       world.frame(2);
 
       // FOUNDRY and SLIPWAY are the tabs, in place of the one UNITS tab,
@@ -7353,7 +7355,7 @@ describe('the command card when it is offered more than it holds', () => {
   it('opens the page of the production structure selected last', async () => {
     const world = await boot();
     try {
-      const strip = (): string[] => textContents(world.app.stage).map((line) => line.trim());
+      const strip = (): string[] => barNames(world).map((text) => text.text.trim());
       const snapshot = cannedSnapshot();
       const bastion = snapshot.structures.find(
         (structure) => structure.kind === StructureKind.Bastion
@@ -11316,7 +11318,10 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         .filter((unit) => unit.id === 12 || unit.id === 14);
       const sum = (of: (unit: OwnUnit) => number) => rest.reduce((all, unit) => all + of(unit), 0);
       const share = sum((unit) => unit.hp) / sum((unit) => unit.maxHp);
-      const bars = fills(three).filter((box) => box.h === 6);
+      const card = (three.chart as unknown as Chart).consoleBlocks().fleet!;
+      const bars = fills(three).filter(
+        (box) => box.h === 6 && box.x > card.x && box.x < card.x + card.w
+      );
       assert.equal(bars.length, 4, 'two wells and two shares');
       assert.ok(Math.abs(bars[3]!.w / bars[2]!.w - share) < 1e-6, 'the rest summed');
       const face = (x: number, y: number) =>
@@ -12368,7 +12373,7 @@ describe('the refits on the Slipway’s page (#1785)', () => {
       };
       const press = (short: string): unknown[][] => {
         world.log.calls.length = 0;
-        const at = barLabel(world.app, cell(short).label);
+        const at = barLabel(world, cell(short).label);
         world.app.canvas.dispatch('pointerdown', {
           button: 0,
           pointerId: 1,
