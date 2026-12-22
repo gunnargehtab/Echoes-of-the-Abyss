@@ -13893,6 +13893,10 @@ describe("the chart's marks round a pane of glass (docs/ui-ux.md §12.5 rule 7, 
       [Faction.Directorate, 1.5],
     ] as const) {
       const world = await boot({ width: 1920 * scale });
+      // A window that carries the scale, as `heldUiScale` keeps it: a HUD 720
+      // tall at each, where `boot`'s 720 px alone is 480 units at 150%, too
+      // short for the ladder's pane.
+      world.app.resize(1920 * scale, 720 * scale);
       // The orders' place: a DOM panel's glass, whose marks are cut out too.
       const box = { left: 900, top: 90, width: 288, height: 200 };
       const panel = {
