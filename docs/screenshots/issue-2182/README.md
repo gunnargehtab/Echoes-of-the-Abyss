@@ -186,10 +186,12 @@ CARD=legend.mjs ONLY="low-2 high-2" OUT=.dev-loop/2182/legend \
   same places, and nothing clips at the narrow widths.
 - **High shows in the glass,** at the rim and faintly through the field, as on the first two
   cards.
-- **A fault: every capsule stands in a dark square.** With a hull under the thermocline the
-  overlay tints the water, and the tint stops at a rectangle round each capsule, so its
-  corners show dark. The software crops have it too. `EchoRenderer.ts` cuts the overlay's
-  mask with `m.rect` for each pane, the round ones among them. Not fixed here.
+- **A fault, fixed since: every capsule stood in a dark square.** With a hull under the
+  thermocline the overlay tints the water, and the tint stopped at a rectangle round each
+  capsule, so its corners showed dark. `EchoRenderer.ts` cut the overlay's mask with a box
+  for each pane, the round ones among them, and now cuts each pane's outline.
+  `legend.jpg`, above, is taken after the fix; the GPU frames here are from before it.
+  `rendererSmoke.test.ts`, "the chart's marks round a pane of glass", holds it.
 
 ## Related
 
