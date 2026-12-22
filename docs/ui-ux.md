@@ -1686,7 +1686,9 @@ Seven rules bind the glass:
    call of 20 December 2026 (#2182): Chrome and Edge bend it, and Firefox and Safari draw
    the field alone. The filter takes whatever the world's canvas draws under a pane, a
    contact's model and its lamps among them; the HUD's own chart marks are cut out under
-   every pane, so none is bent.
+   every pane, so none is bent. They are cut to the pane's outline and not its box: the
+   corners outside a round or cut one are water, and keep the marks and the tint the water
+   round them has.
 
 **Not adopted: moving an instrument.** The material directions also re-seat four
 instruments. Brass hangs SIG as a fan gauge from the top centre, the Reef coils it, and the

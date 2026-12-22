@@ -82,7 +82,8 @@ import { VEIL_FLOOR_RGB } from '../src/game/acousticVeil.ts';
 import { HIT_PARTICLES_MIN } from '../src/game/hullHit.ts';
 import { LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
 import { priceWords } from '../src/game/price.ts';
-import { SCOPE_RIM } from '../src/game/glassPane.ts';
+import { SCOPE_RIM, shapeFor, signedDistance } from '../src/game/glassPane.ts';
+import { floatingPanels, type PaneRect } from '../src/game/glassLayer.ts';
 import { consoleBlocks } from '../src/game/consoleLayout.ts';
 import {
   createHost,
@@ -158,6 +159,7 @@ import {
   RIBBON_UNITS,
   RIBBON_WIDTH,
   RIBBON_X,
+  STRIP_PANE,
   TOP_BAR_HEIGHT,
 } from '../src/game/uiScale.ts';
 import { clipSegment } from '../src/game/rimClip.ts';
@@ -13160,6 +13162,136 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
       world.chart.setPanelRects([]);
       world.frame(1);
       assert.deepEqual(words(world), SAYS, 'and back when it goes');
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+describe("the chart's marks round a pane of glass (docs/ui-ux.md §12.5 rule 7, #2182)", () => {
+  type Chart = {
+    selected: Set<number>;
+    onSelectionChanged(): void;
+    pendingAttackMove: boolean;
+    glass: object | null;
+    glassMask: Graphics;
+    overlay: Container & { _maskOptions?: { inverse: boolean } };
+  };
+  /** Whether the cut is in force: on the overlay, inverse, and drawn at all. */
+  const cuts = (chart: Chart): boolean =>
+    chart.overlay.mask === chart.glassMask &&
+    chart.overlay._maskOptions?.inverse === true &&
+    chart.glassMask.visible;
+
+  it('are cut out to each outline, and stand in the corners outside it', async () => {
+    // The GTX 1070 showed it (#2225): a box cut for a capsule takes the
+    // overlay's tint out of its corners, and each stood in a dark rectangle.
+    for (const [faction, scale] of [
+      [Faction.Bathyarch, 1],
+      [Faction.Pelagia, 1],
+      [Faction.Directorate, 1],
+      [Faction.Hadron, 1],
+      [Faction.Directorate, 1.5],
+    ] as const) {
+      const world = await boot({ width: 1920 * scale });
+      // The orders' place: a DOM panel's glass, whose marks are cut out too.
+      const box = { left: 900, top: 90, width: 288, height: 200 };
+      const panel = {
+        getBoundingClientRect: () => ({
+          left: box.left * scale,
+          top: box.top * scale,
+          width: box.width * scale,
+          height: box.height * scale,
+        }),
+      } as unknown as HTMLElement;
+      try {
+        world.chart.setUiScale(scale);
+        world.chart.setIdentity(0, faction);
+        world.chart.applySnapshot(cannedSnapshot(301));
+        const chart = world.chart as unknown as Chart;
+        chart.selected.add(11);
+        chart.onSelectionChanged();
+        chart.pendingAttackMove = true;
+        const panes: PaneRect[] = [];
+        chart.glass = {
+          host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+          sync: (_dress: unknown, rects: PaneRect[]) => panes.splice(0, panes.length, ...rects),
+          dispose: () => {},
+        };
+        floatingPanels.add(panel);
+        world.frame(2);
+        const keys = panes.map(({ key }) => key);
+        for (const key of ['strip', 'ribbon', 'tabs', 'menu', 'readout', 'hint', 'scope', 'fleet'])
+          assert.ok(keys.includes(key), `the premise: ${key} among ${keys.join(' ')}`);
+
+        // How far a point is inside or outside the nearest outline, HUD px, as
+        // `GlassLayer.sync` builds each: at the UI's scale, in CSS px.
+        const drawn = [...panes, { x: box.left, y: box.top, w: box.width, h: box.height }].map(
+          (pane) => {
+            const { x, y, w, h, ...opts } = pane;
+            const shape = shapeFor(DRESS.glass!, w * scale, h * scale, scale, opts);
+            const away = signedDistance(shape);
+            return { x, y, w, h, away: (px: number, py: number) => away(px * scale, py * scale) };
+          }
+        );
+        let corners = 0;
+        const wrong: string[] = [];
+        for (const { x, y, w, h } of drawn) {
+          const reach = Math.min(w, h, 60);
+          const near = Array.from({ length: reach / 2 }, (_, i) => i + 0.5);
+          for (const cx of [...near, ...near.map((each) => w - each)]) {
+            for (const cy of [...near, ...near.map((each) => h - each)]) {
+              const at = { x: x + cx, y: y + cy };
+              const away = Math.min(...drawn.map((d) => d.away(at.x - d.x, at.y - d.y)));
+              // Within a px of a line the arc's own segments decide.
+              if (Math.abs(away) < 1) continue;
+              if (away > 0) corners += 1;
+              if (chart.glassMask.context.containsPoint(at as never) !== away < 0)
+                wrong.push(`${at.x},${at.y} at ${away.toFixed(1)}`);
+            }
+          }
+        }
+        assert.ok(cuts(chart), 'the cut is in force');
+        assert.ok(corners > 200, `the premise: ${corners} points outside a rounded corner`);
+        assert.equal(wrong.length, 0, `${DRESS.name} at ${scale}: ${wrong.slice(0, 4).join('; ')}`);
+        chart.glass = null;
+      } finally {
+        floatingPanels.delete(panel);
+        world.teardown();
+      }
+    }
+  });
+
+  it('are cut from the first pane on, and anew when only the outline changes', async () => {
+    const world = await boot({ width: 1920 });
+    try {
+      const chart = world.chart as unknown as Chart;
+      chart.glass = {
+        host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+        sync: () => {},
+        dispose: () => {},
+      };
+      // Until the match's first snapshot no glass stands, and nothing is cut.
+      // Such a frame hides the mask, which has to come back with the first pane.
+      world.chart.resetForNewMatch();
+      world.frame(1);
+      assert.equal(DRESS.glass, null, 'the premise: no glass yet');
+      assert.ok(!cuts(chart), 'no glass, no cut');
+      world.chart.applySnapshot(cannedSnapshot(301));
+      // Then the same boxes in two navies' glass. At the strip's top left
+      // corner the Knights' 8 px arc leaves this point inside, and the
+      // Directorate's 14 px chamfer cuts it off.
+      const corner = { x: STRIP_PANE.side + 4, y: STRIP_PANE.top + 4 } as never;
+      for (const [faction, inside] of [
+        [Faction.Hadron, true],
+        [Faction.Directorate, false],
+      ] as const) {
+        world.chart.setIdentity(0, faction);
+        world.frame(1);
+        assert.ok(cuts(chart), `${DRESS.name}: the cut is in force`);
+        assert.equal(chart.glassMask.context.containsPoint(corner), inside, DRESS.name);
+      }
+      chart.glass = null;
     } finally {
       world.teardown();
     }

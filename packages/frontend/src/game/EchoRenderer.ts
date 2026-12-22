@@ -43,6 +43,7 @@ import {
   CanvasTextMetrics,
   Container,
   Graphics,
+  GraphicsPath,
   Sprite,
   Text,
   TextStyle,
@@ -170,7 +171,7 @@ import {
 } from './hudDress.ts';
 import { kitFor, type DressKit, type KeyState } from './hudDressKit.ts';
 import { CAPSULE_RIM, floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
-import { shapeFor } from './glassPane.ts';
+import { outlinePath, shapeFor } from './glassPane.ts';
 import {
   AGENT_OUTLINE_ALPHA,
   FURNITURE_OUTLINE_ALPHA,
@@ -8898,7 +8899,7 @@ export class EchoRenderer {
     const panes: PaneRect[] = [];
     // Where the DOM panels stand, read before this frame writes a pane, so
     // the read costs no second layout. Their marks are cut out with the rest.
-    const holes: Array<{ x: number; y: number; w: number; h: number }> = [];
+    const holes: Array<Pick<PaneRect, 'x' | 'y' | 'w' | 'h' | 'round'>> = [];
     if (DRESS.glass !== null && floatingPanels.size > 0) {
       const origin = this.glass.host.getBoundingClientRect();
       for (const panel of floatingPanels) {
@@ -8989,18 +8990,28 @@ export class EchoRenderer {
     }
     this.glass.sync(DRESS, panes, this.uiScale);
     holes.push(...panes);
-    const maskKey = holes.map((p) => `${p.x},${p.y},${p.w},${p.h}`).join('|');
+    const boxes = holes.map((p) => `${p.x},${p.y},${p.w},${p.h},${p.round === true}`);
+    const maskKey = [DRESS.name, ...boxes].join('|');
     if (maskKey !== this.glassMaskKey) {
       this.glassMaskKey = maskKey;
       const m = this.glassMask.clear();
-      for (const p of holes) m.rect(p.x, p.y, p.w, p.h);
+      // Each in the outline its glass is cut from, and not its box: a box takes
+      // the marks and the overlay's tint out of the corners too, where no glass
+      // stands, and a capsule read as sitting in a dark rectangle.
+      if (DRESS.glass !== null) {
+        for (const { x, y, w, h, round } of holes) {
+          const outline = outlinePath(shapeFor(DRESS.glass, w, h, 1, { round }));
+          m.setTransform(1, 0, 0, 1, x, y).path(new GraphicsPath(outline));
+        }
+      }
       if (holes.length > 0) {
         m.fill({ color: 0xffffff });
         this.overlay.setMask({ mask: m, inverse: true });
       } else {
         this.overlay.mask = null;
-        m.visible = false;
       }
+      // Both ways: no glass stands until a match's first snapshot (`wearDress`).
+      m.visible = holes.length > 0;
     }
   }
 
