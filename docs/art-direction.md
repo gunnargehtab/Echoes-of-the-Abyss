@@ -48,7 +48,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is in development, on the canvas by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)) |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
 
 ### What the world layer may do at High
@@ -184,7 +184,12 @@ shadow in a beam ([#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/is
 21 December 2026, on the named GPU's frames of
 [#2202](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2202)
 ([issue-2175](screenshots/issue-2175/README.md#the-two-steps-never-called)), and with them
-the slice whole. #1857's numbers are SPEC too; #1927 adds none. The numbers left TUNABLE
+the slice whole. #1857's numbers are SPEC too; #1927 adds none. **Light and shade round a
+hull** ([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)) was accepted
+after the slice, on 22 December 2026, on the named GPU's frames of
+[issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run): the rig falls with
+depth, a source lights a hull beside it, and a hull's ground shadow has its shape. Its
+numbers are SPEC too, but for two limits no frame shows. The numbers left TUNABLE
 in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
@@ -392,7 +397,7 @@ the occlusion, the bloom and the grade reach it.
   the ground's, since a hull that outshone the ground under it would read as loud
   (gate 3). Both are added as indirect light, so a navy's
   surface shades them with the rest, and again as what a face mirrors, so a metalled
-  plate answers them. In development, the rig falls with depth and a source lights a hull
+  plate answers them. The rig falls with depth, and a source lights a hull
   beside it as well as over it (the next two sections).
 - **The ink and its register do not move.** Colour is never written: hue is the
   faction's (gate 4), and each material keeps the brightness the recolour gave it
@@ -431,9 +436,12 @@ the Commune's three hulls alone.
 
 #### The rig falls with depth
 
-*In development
-([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)). No frame is
-accepted yet, and every number here is TUNABLE.*
+*Accepted on 22 December 2026, by the owner, on the named GPU's frames
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216);
+[issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run)).
+Its numbers are SPEC: the table below and `HIGH_GRAPHICS.HULL_RIG`
+(`packages/shared/src/constants.ts`) say the same thing, and
+`packages/frontend/test/highSpec.test.ts` holds them together.*
 
 The rig stands at one strength at every depth, and the Lid's glow on the ground does not.
 So a hull that dives gained on the ground round it: by arithmetic its back takes 5 times
@@ -460,11 +468,12 @@ It is quiet where the fleet starts: a back loses 5% of its light at 300 m and 9%
 
 #### A hull beside a source
 
-*In development
-([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)). The owner sent
-a frame on 21 December 2026 in which the light "seems off on and around the hull"
-([issue-2216](screenshots/issue-2216/README.md)). No frame is accepted yet, and every number
-here is TUNABLE.*
+*Accepted on 22 December 2026, by the owner, on the named GPU's frames
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216);
+[issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run)).
+It answers the frame the owner sent on 21 December 2026, in which the light "seems off on
+and around the hull". Its numbers are SPEC, held to `HIGH_GRAPHICS.HULL_SOURCE` the same
+way.*
 
 A pool is the light on the ground straight under a hull. A hull off to one side of a vent
 hangs over ground the pool hardly reaches, so it stood in its own colour beside a glow that
@@ -507,9 +516,14 @@ fragment reads the few that can reach it.
 
 #### A hull's shadow on the ground
 
-*In development
-([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)), from the same
-frame. Every number here is TUNABLE.*
+*Accepted on 22 December 2026, by the owner, on the named GPU's frames
+([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216);
+[issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run)).
+It answers the same frame. The owner took the soft edge as built on dark ground too, where
+it is harder to find than the disc was. Its numbers are SPEC, held to
+`HIGH_GRAPHICS.HULL_SHADOW` the same way. Two stay TUNABLE: with either limit taken off,
+the accepted frames look the same
+([issue-2216](screenshots/issue-2216/README.md#the-promotion-run)).*
 
 A hull's height over its own shadow is its depth ("Depth is drawn, not implied", below).
 That shadow was a flat black disc, and over High's lit water it painted a hard grey ellipse
@@ -543,8 +557,8 @@ read wherever it hangs.
 | How far the edge spreads each side of the outline, the same two ways, metres | `HULL_SHADOW.SOFT_M` | 2, 14 |
 | How much of the plan's half-width the edge may eat | `HULL_SHADOW.CORE` | 0.6 |
 | Half-width it is held to at the far dollies, pixels | `HULL_SHADOW.MIN_HALF_PX` | 3 |
-| The most a plan is widened to reach it, metres | `HULL_SHADOW.GROW_M` | 5 |
-| Ground over the hull's top across which the shadow goes, drawn metres | `HULL_SHADOW.OVERHEAD_M` | 4 |
+| The most a plan is widened to reach it, metres (TUNABLE, no frame shows it) | `HULL_SHADOW.GROW_M` | 5 |
+| Ground over the hull's top across which the shadow goes, drawn metres (TUNABLE, no frame shows it) | `HULL_SHADOW.OVERHEAD_M` | 4 |
 | Side of the field a plan is read into, pixels | `HULL_SHADOW.PLAN_PX` | 128 |
 
 #### A navy's surface

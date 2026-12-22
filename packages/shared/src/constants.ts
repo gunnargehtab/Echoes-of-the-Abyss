@@ -443,7 +443,7 @@ export const HIGH_GRAPHICS = {
    */
   HULL_LIGHT: { LID: 1, POOL: 0.3, POOL_REACH_M: 80 },
   /**
-   * TUNABLE until the owner accepts a frame (docs/art-direction.md, "A hull
+   * SPEC since 22 December 2026 (docs/art-direction.md, "A hull
    * beside a source"; #2216). The world's own sources as lights with a place,
    * on own cladding (hullLight.ts). What lights a hull is the glow a source
    * stands in the water round it, not a point, so it is a body of light
@@ -467,7 +467,7 @@ export const HIGH_GRAPHICS = {
    */
   HULL_SOURCE: { SHARE: 0.5, GLOW: 0.375, REACH: 2, WRAP: 0.8, THROUGH: 0.02, EDGE: 0.2, CELLS: 4 },
   /**
-   * TUNABLE until the owner accepts a frame (docs/art-direction.md, "The rig
+   * SPEC since 22 December 2026 (docs/art-direction.md, "The rig
    * falls with depth"; #2216). How the shared rig's two directional lights
    * fall on an own model's cladding (hullLight.ts). Under `d` metres of water
    * a light keeps floor + (1 - floor) * exp(-d / FALLOFF_M) of itself, in
@@ -478,7 +478,7 @@ export const HIGH_GRAPHICS = {
    */
   HULL_RIG: { KEY_FLOOR: 0.55, RIM_FLOOR: 0.85, FALLOFF_M: 1500 },
   /**
-   * TUNABLE until the owner accepts a frame (docs/art-direction.md, "A hull's
+   * SPEC since 22 December 2026 (docs/art-direction.md, "A hull's
    * shadow on the ground"; #2216). An own hull's and structure's shadow on
    * the ground under it (groundShadows.ts). `LEFT` is the share of the
    * canvas's colour left in the middle of it, on the ground and high over
@@ -491,7 +491,9 @@ export const HIGH_GRAPHICS = {
    * far dollies, `GROW_M` the most a plan is widened to reach it, in the
    * hull's own metres, and `PLAN_PX` the side of the field each model's plan
    * is read into. Ground that stands over the hull's top takes no shadow, and
-   * `OVERHEAD_M` is how many drawn metres that takes to happen in.
+   * `OVERHEAD_M` is how many drawn metres that takes to happen in. `GROW_M`
+   * and `OVERHEAD_M` stay TUNABLE: with either taken off, the accepted
+   * frames look the same.
    */
   HULL_SHADOW: {
     LEFT: [0.45, 0.6],
