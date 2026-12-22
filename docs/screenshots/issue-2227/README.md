@@ -56,8 +56,8 @@ acceptance.
 | Camera | Before | After | What to look at |
 | --- | --- | --- | --- |
 | Home | [before](software/home-before.jpg) | [after](software/home-after.jpg) | The stripes and blotches on the shelf are a few ridges |
-| Shelf | [before](software/shelf-before.jpg) | [after](software/shelf-after.jpg) | A ridge near: shade from the crest down, ripples in its trough |
-| Plain | [before](software/plain-before.jpg) | [after](software/plain-after.jpg) | The same on the darkest silt that carries much of it |
+| Shelf | [before](software/shelf-before.jpg) | [after](software/shelf-after.jpg) | Ridges near: shade from the crest down, ripples in the troughs |
+| Plain | [before](software/plain-before.jpg) | [after](software/plain-after.jpg) | Two ridges cross the plain where a dozen dunes did, on the darkest silt that carries much of them |
 | Vents | [before](software/vents-before.jpg) | [after](software/vents-after.jpg) | Wide cracks and hairlines, dark in each vent's pool |
 | Field | [before](software/field-before.jpg) | [after](software/field-after.jpg) | The floor holds between the vents |
 | Edge | [before](software/edge-before.jpg) | [after](software/edge-after.jpg) | The cracks end one by one past the dashed coast |
@@ -77,10 +77,11 @@ The free-water crater takes the same silt. Its Home camera, by
 - **Does a ridge or a crack read as a cliff?** In the lit frame either can stand darker than a
   cliff's face. The accepted dunes' troughs could too, but a ridge starts at a harder line, and
   the vent floor had nothing this dark.
-- **The silt draws lighter.** Fewer hollows take its light. In luma of 255, read off the
-  frames above, x 440 to 1200 and y 560 to 860 of the Shelf goes from a mean of 12.8 to 18.7,
-  and x 560 to 1500 and y 320 to 860 of the Plain from 2.5 to 3.5. The palest silt hardly
-  moves: by the 95th percentile it is 21.2 on the shelf in both, and 4.8 and 5.0 on the plain.
+- **The silt draws lighter.** Fewer hollows take its light. In luma of 255 (Rec. 709 weights
+  on the pixels as they are encoded), x 440 to 1200 and y 560 to 860 of the Shelf goes from a
+  mean of 12.8 to 18.0, and x 560 to 1500 and y 320 to 860 of the Plain from 2.5 to 3.5. The
+  palest silt hardly moves: by the 95th percentile it is 21.2 on the shelf in both, and 4.8
+  and 5.0 on the plain.
 - **Coral shows more of its own relief.** The dunes and blotches half hid it. A reef's square
   blocks and the crater rim's terraces are in the bake, on `main` too, and the calmer silt
   leaves them in plain sight.
