@@ -5,9 +5,10 @@
  * (`docs/concept-art/hud-liquid-glass/build.mjs`, `IC`) into Graphics calls,
  * so the HUD draws them into its one Graphics every frame with no texture, no
  * parse and no allocation beyond the path itself. A smooth curve in the frames
- * (`S`) is written here as the cubic it expands to. Seven are the strip's, and
- * two the selection card's name row: the frames' hull (`IC.sub`), and their
- * yard (`IC.yard`) for a structure, as their production rows draw it.
+ * (`S`) is written here as the cubic it expands to. The first seven are the
+ * strip's, and the rest stand on the console: the frames' hull (`IC.sub`), their
+ * yard (`IC.yard`) for a structure, the command and production cards' marks and
+ * MENU's three lines.
  */
 import type { Graphics } from 'pixi.js';
 
@@ -24,7 +25,8 @@ export type StripIcon =
   | 'cross'
   | 'foundry'
   | 'slipway'
-  | 'rally';
+  | 'rally'
+  | 'menu';
 
 /** The frames' stroke on the 16-unit square. */
 const STROKE = 1.5;
@@ -128,6 +130,10 @@ export function drawStripIcon(
         .lineTo(X(12), Y(8.5))
         .lineTo(X(4), Y(8.5))
         .stroke(line);
+      return;
+    case 'menu':
+      for (const v of [4.5, 8, 11.5]) g.moveTo(X(2.5), Y(v)).lineTo(X(13.5), Y(v));
+      g.stroke(line);
       return;
     case 'cross':
       g.moveTo(X(4), Y(4))

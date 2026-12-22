@@ -529,13 +529,21 @@ describe("the kit's drawing (docs/ui-ux.md §12.5, rules 1, 3 and 4)", () => {
         { active: false, enabled: false },
         // A fitted refit: bought, so lit and no longer for sale.
         { active: true, enabled: false },
+        // The page on show, and one off it, which is a label.
+        { active: true, enabled: true, tab: true },
+        { active: false, enabled: true, tab: true },
       ];
       const glass = HUD_DRESS[name].glass !== null;
       for (const state of states) {
         const got = contrast(kit.keyInk(state), kit.keyFace(state));
         // On glass a lit or armed key's words are in tells or asks, which rule
         // 3 holds at 3:1; the plate card's are its text.
-        const least = !state.enabled ? 4.5 : glass && state.active ? 3 : 7;
+        const least =
+          !state.enabled || (state.tab === true && !state.active)
+            ? 4.5
+            : glass && state.active && state.tab !== true
+              ? 3
+              : 7;
         assert.ok(
           got >= least,
           `${name} ${JSON.stringify(state)}: ${got.toFixed(2)}:1 is under ${least}:1`

@@ -1131,12 +1131,39 @@ const KEY = {
   narrowCross: { x: 10, size: 12, wordX: 28, px: 12 },
 } as const;
 
-/** A tab's word, or MENU's, centred in its capsule in the data face. */
-const TAB_WORD = { px: 12, floor: 10, inset: 4 } as const;
+/**
+ * The tab row and MENU, from the glass frames (docs/ui-ux.md §12.5, "The tab
+ * row and MENU"): two capsules `edge` in from the screen's sides, `gap` apart at
+ * the least. A tab takes `pitch` units and draws two fewer, so two pills never
+ * touch; under the room for that they close up, never under §11's 44.
+ */
+const TABS = {
+  edge: 8,
+  /** Between a capsule's end and its first tab. */
+  inset: 4,
+  pitch: 88,
+  between: 2,
+  min: 46,
+  gap: 8,
+  floor: 9,
+  /** What a word keeps clear of its tab's sides, and at the capsule's ends, whose rim bends. */
+  clear: 2,
+  clearEnd: 6,
+} as const;
+
+/** MENU's capsule: `short` is the word without the cap, where the row runs out of room. */
+const MENU = {
+  w: 140,
+  short: 98,
+  icon: { x: 16, size: 16 },
+  word: { x: 38, px: 14, spacing: 0.84 },
+  capRight: 14,
+} as const;
 
 /** How a pooled word is set: its face, size, weight, letter-spacing and ink. */
 interface WordLook {
-  face: 'body' | 'data';
+  /** The title face has one weight a navy, its dress's, so `weight` is the other two's. */
+  face: 'body' | 'data' | 'title';
   size: number;
   fill: number;
   weight?: '400' | '600';
@@ -1201,6 +1228,8 @@ interface BarButton {
   priceInk?: 'shot' | 'asks';
   /** Drawn as a cross and its word: the key that clears the selection. */
   cross?: boolean;
+  /** The door to §9.5's menu, at the tab row's far end: `paintMenu` draws it. */
+  menu?: boolean;
   /** The state the order is in, `ON — open`, where it has no price. */
   state?: string;
   /** What the press does, on a live key with room to say it (`KEY.wide`). */
@@ -2073,7 +2102,9 @@ export class EchoRenderer {
   private readonly glassMask = new Graphics();
   private glassMaskKey = '';
   /** The tab row's extent at its last layout, for its capsule of glass. */
-  private tabRow = { left: 0, right: 0, menuX: 0, menuW: 0, y: 0 };
+  private tabRow = { tabsX: 0, tabsW: 0, menuX: 0, menuW: 0, y: 0 };
+  /** The size the row's words were last fitted at, and what that fit was made from. */
+  private tabFit = { key: '', px: 0 };
   /** Pooled Text objects for bar labels — button count varies per context. */
   private readonly barTexts: Text[] = [];
   /** The cells' second lines, pooled like `barTexts`. */
@@ -6278,7 +6309,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: DRESS.fontData, fontSize: TAB_WORD.px, fill: CHROME.text },
+        style: { fontFamily: DRESS.fontData, fontSize: KEY.line.px, fill: CHROME.text },
       });
       this.barTexts.push(text);
       this.hud.addChild(text);
@@ -6315,10 +6346,15 @@ export class EchoRenderer {
   /** Sets a pooled word's look. Each is a re-render, so set only on a change. */
   private setLook(node: Text, look: WordLook): void {
     const style = node.style;
-    const family = look.face === 'body' ? DRESS.fontBody : DRESS.fontData;
+    const title = look.face === 'title';
+    const family = title
+      ? DRESS.fontDisplay
+      : look.face === 'body'
+        ? DRESS.fontBody
+        : DRESS.fontData;
     if (style.fontFamily !== family) style.fontFamily = family;
     if (style.fontSize !== look.size) style.fontSize = look.size;
-    const weight = look.weight ?? '400';
+    const weight = title ? DRESS.displayWeight : (look.weight ?? '400');
     if (style.fontWeight !== weight) style.fontWeight = weight;
     const spacing = look.spacing ?? 0;
     if (style.letterSpacing !== spacing) style.letterSpacing = spacing;
@@ -6423,14 +6459,22 @@ export class EchoRenderer {
         },
       });
     }
+    // The row gives up MENU's cap first, whose key the hint line names, then the
+    // tabs' width, evenly.
+    const { edge, inset, gap } = TABS;
+    const room = screenWidth - 2 * edge - gap - 2 * inset;
+    const menuW = room >= strip.length * TABS.pitch + MENU.w ? MENU.w : MENU.short;
+    const pitch = Math.min(
+      TABS.pitch,
+      Math.max(TABS.min, Math.floor((room - menuW) / strip.length))
+    );
+    const tabsX = edge + inset;
     const tabButtons: BarButton[] = [];
-    let tabX = 10;
-    for (const tab of strip) {
-      const w = tab.label.length * 7.5 + 22;
+    strip.forEach((tab, i) => {
       tabButtons.push({
-        x: tabX,
+        x: tabsX + i * pitch,
         y: barY,
-        w,
+        w: pitch - TABS.between,
         h: TAB_HEIGHT,
         label: tab.label,
         enabled: true,
@@ -6438,20 +6482,19 @@ export class EchoRenderer {
         action: tab.open,
         tab: true,
       });
-      tabX += w + 4;
-    }
-    this.tabRow.left = 10;
-    this.tabRow.right = tabX - 4;
+    });
+    this.tabRow.tabsX = edge;
+    this.tabRow.tabsW = strip.length * pitch + 2 * inset;
     this.tabRow.y = barY;
 
     // §9.5's menu, reachable by the pointer. Esc is the keyboard's door, and a
     // hand on the mouse should not have to go looking for a key to leave the
     // water, so the way out sits on the bar like every other order does.
-    const menuW = 'MENU'.length * 7.5 + 22;
-    this.tabRow.menuX = screenWidth - 10 - menuW;
+    const menuX = screenWidth - edge - menuW;
+    this.tabRow.menuX = menuX;
     this.tabRow.menuW = menuW;
     tabButtons.push({
-      x: screenWidth - 10 - menuW,
+      x: menuX,
       y: barY,
       w: menuW,
       h: TAB_HEIGHT,
@@ -6459,6 +6502,8 @@ export class EchoRenderer {
       enabled: true,
       active: false,
       tab: true,
+      menu: true,
+      hover: 'MENU: settings, controls and the way out of the match',
       action: () => {
         this.leaveNavigation();
         this.callbacks.onOpenMenu();
@@ -6543,6 +6588,7 @@ export class EchoRenderer {
     const at = this.commandCell(blocks.commands, blocks.y);
     const cells = this.barButtons.filter((button) => button.tab !== true).length;
     for (let i = cells; i < KEY.grid.cols * KEY.grid.rows; i++) this.kit.slot(g, at(i));
+    const tabPx = this.fitTabWords();
     this.barButtons.forEach((button, i) => {
       // A key is its dress's (docs/ui-ux.md §12.5): what does not change is
       // that one stands where the Console's grid put it, and says the same.
@@ -6556,17 +6602,14 @@ export class EchoRenderer {
       const name = this.barText(i);
       name.visible = true;
       name.text = button.label;
-      if (button.tab === true) {
-        const room = button.w - 2 * TAB_WORD.inset;
-        this.setFitted(
-          name,
-          { face: 'data', size: TAB_WORD.px, fill: this.kit.keyInk(state) },
-          room,
-          TAB_WORD.floor
-        );
+      if (button.menu === true) this.paintMenu(g, button, i);
+      else if (button.tab === true) {
+        const { spacing } = this.kit.tabWord;
+        this.setLook(name, { face: 'title', size: tabPx, spacing, fill: this.kit.keyInk(state) });
+        // The spacing trails the last letter too, so half of it is not the word's.
         name.position.set(
-          button.x + (button.w - name.width) / 2,
-          button.y + (button.h - name.height) / 2
+          Math.round(button.x + (button.w - name.width + spacing) / 2),
+          Math.round(button.y + (button.h - name.height) / 2)
         );
         this.barPriceText(i).visible = false;
         this.barCapText(i).visible = false;
@@ -6575,6 +6618,94 @@ export class EchoRenderer {
     for (const pool of [this.barTexts, this.barPriceTexts, this.barCapTexts]) {
       for (let i = this.barButtons.length; i < pool.length; i++) pool[i]!.visible = false;
     }
+  }
+
+  /**
+   * The one size the tab row's words are set at: the kit's, stepped down until
+   * the longest stands in its tab. Fitted once per row, width and face, as
+   * `setFitted` is per word, since a size change costs a measure.
+   */
+  private fitTabWords(): number {
+    const { px: size, spacing } = this.kit.tabWord;
+    const tabs = this.barButtons
+      .map((button, i) => ({ button, i }))
+      .filter(({ button }) => button.tab === true && button.menu !== true);
+    const key = [
+      ...tabs.map(({ button }) => button.label),
+      tabs[0]?.button.w,
+      size,
+      DRESS.fontDisplay,
+      this.faceEpoch,
+    ].join('|');
+    if (this.tabFit.key === key) return this.tabFit.px;
+    let px = size;
+    tabs.forEach(({ button, i }, at) => {
+      const end = at === 0 || at === tabs.length - 1;
+      const room = button.w - 2 * (end ? TABS.clearEnd : TABS.clear);
+      const word = this.barText(i);
+      word.text = button.label;
+      this.setLook(word, { face: 'title', size: px, spacing, fill: CHROME.textDim });
+      while (px > TABS.floor && word.width > room) {
+        px -= 1;
+        word.style.fontSize = px;
+      }
+    });
+    this.tabFit = { key, px };
+    return px;
+  }
+
+  /**
+   * MENU, the door to §9.5's menu, as the glass frames draw it (docs/ui-ux.md
+   * §12.5, "The tab row and MENU"): three lines, the word, and `Esc` in a cap,
+   * the other door's key, while that key would open the same menu.
+   */
+  private paintMenu(g: Graphics, button: BarButton, i: number): void {
+    const mid = button.y + button.h / 2;
+    const { icon, word } = MENU;
+    drawStripIcon(g, 'menu', button.x + icon.x, mid - icon.size / 2, icon.size, CHROME.text);
+    const name = this.barText(i);
+    this.setLook(name, {
+      face: 'body',
+      size: word.px,
+      weight: '600',
+      spacing: word.spacing,
+      fill: CHROME.text,
+    });
+    name.position.set(button.x + word.x, Math.round(mid - name.height / 2));
+    this.barPriceText(i).visible = false;
+    const cap = this.barCapText(i);
+    cap.visible = button.w >= MENU.w && this.escapeOpensMenu();
+    if (!cap.visible) return;
+    cap.text = 'ESC';
+    this.setLook(cap, { face: 'data', size: KEY.cap.px, weight: '600', fill: CHROME.textDim });
+    const w = Math.ceil(cap.width) + KEY.cap.padX * 2;
+    const x = button.x + button.w - MENU.capRight - w;
+    this.capWell(g, x, Math.round(mid - KEY.cap.h / 2), w);
+    cap.position.set(x + KEY.cap.padX, Math.round(mid - cap.height / 2));
+  }
+
+  /** A key cap's dark well, `KEY.cap.h` tall. */
+  private capWell(g: Graphics, x: number, y: number, w: number): void {
+    g.roundRect(x, y, w, KEY.cap.h, 5).fill({ color: 0x000000, alpha: 0.2 });
+    g.roundRect(x + 0.5, y + 0.5, w - 1, KEY.cap.h - 1, 5).stroke({
+      width: 1,
+      color: 0xffffff,
+      alpha: 0.07,
+    });
+  }
+
+  /**
+   * Whether a press of `Esc` now would open §9.5's menu, or let go of something
+   * first: the keydown handler's own chain, less the selection box, which lasts
+   * one drag and would blink MENU's cap on each.
+   */
+  private escapeOpensMenu(): boolean {
+    return (
+      !this.navigating &&
+      this.destination === null &&
+      !this.pendingAttackMove &&
+      this.pendingBuild === null
+    );
   }
 
   /**
@@ -6650,13 +6781,7 @@ export class EchoRenderer {
       const cx = button.x + button.w - KEY.cap.right - w;
       // A name that leaves it no room keeps the room: the hint line names the key.
       if (x + name.width + KEY.cap.gap <= cx) {
-        const cy = button.y + KEY.cap.top;
-        g.roundRect(cx, cy, w, KEY.cap.h, 5).fill({ color: 0x000000, alpha: 0.2 });
-        g.roundRect(cx + 0.5, cy + 0.5, w - 1, KEY.cap.h - 1, 5).stroke({
-          width: 1,
-          color: 0xffffff,
-          alpha: 0.07,
-        });
+        this.capWell(g, cx, button.y + KEY.cap.top, w);
         stand(cap, cx + KEY.cap.padX, KEY.cap.top + KEY.cap.h / 2);
       }
     }
@@ -8762,10 +8887,10 @@ export class EchoRenderer {
       // leaves a tab's words a field; `type` (glassPane.ts) narrows the band
       // only for a capsule shorter than that.
       const tabs = this.tabRow;
-      if (tabs.right > tabs.left) {
-        const row = { y: tabs.y, h: TAB_HEIGHT, round: true, small: true, plain: true, type: 12 };
-        panes.push({ key: 'tabs', x: tabs.left - 4, w: tabs.right - tabs.left + 8, ...row });
-        panes.push({ key: 'menu', x: tabs.menuX - 4, w: tabs.menuW + 8, ...row });
+      if (tabs.menuW > 0) {
+        const row = { y: tabs.y, h: TAB_HEIGHT, round: true, small: true, plain: true, type: 14 };
+        panes.push({ key: 'tabs', x: tabs.tabsX, w: tabs.tabsW, ...row });
+        panes.push({ key: 'menu', x: tabs.menuX, w: tabs.menuW, ...row });
       }
       // The two capsules over the console (docs/ui-ux.md §2, #2182): the depth
       // readout's while it is drawn, and the hint's while it carries a
@@ -13856,10 +13981,15 @@ export class EchoRenderer {
       // it, and its prompt is the line that says what the next click does.
       if (hovered?.hover !== undefined && hovered.armed !== true) {
         // The key it is bound to, last, so a narrow window drops it first.
-        const key = this.capOf(hovered.bound);
-        return key === null
-          ? hovered.hover
-          : `${hovered.hover}  \u00b7  ${this.keyHint(hovered.bound!)} key`;
+        const key =
+          hovered.menu === true
+            ? this.escapeOpensMenu()
+              ? 'ESC'
+              : null
+            : this.capOf(hovered.bound) === null
+              ? null
+              : this.keyHint(hovered.bound!);
+        return key === null ? hovered.hover : `${hovered.hover}  \u00b7  ${key} key`;
       }
     }
     const prompt = this.placementPrompt();

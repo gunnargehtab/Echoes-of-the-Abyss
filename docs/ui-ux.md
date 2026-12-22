@@ -1015,7 +1015,8 @@ mashing `Esc` ends up in the water with nothing pending, never somewhere surpris
 **The key is a door, not the door.** The command bar carries a `MENU` button at its far
 end, because a hand on the mouse should not have to go looking for a key to leave the water,
 and the bar is where the pointer already reaches every other order. Same menu, two doors, and
-neither is the menu's name for itself.
+neither is the menu's name for itself. On the glass the button wears the other door's key,
+`ESC`, while that key would open the menu (§12.5, "The tab row and MENU").
 
 **There is no pause.** The simulation is one shared clock on the server
 ([tech-stack.md](tech-stack.md)), and a menu that stopped it for one commander would have
@@ -2016,6 +2017,31 @@ The frames leave these open, or part from the game:
 | No yard, and no leave to build one | one dim well across the first row, `NO YARD` |
 | Before the first snapshot | the title alone: every row and figure waits (§2) |
 
+**The tab row and MENU** are two capsules on one line over the blocks, 44 units tall: the
+tabs' 8 in from the screen's left edge, MENU's 8 in from its right.
+
+| Part | What stands |
+| --- | --- |
+| Tab | the page's word in the middle of its 88 units, in the title face at 13 px, 12 in the Commune's and the Knights' wider faces, spaced, in the label ink |
+| The tab on show | its word in the text ink, on a white pill as tall as the capsule ([style-neon-noir.md](style-neon-noir.md), "The pane"). It is a place and not an order that is on, so it takes no tells ink and no glow |
+| MENU | 140 units: three lines, 16 units square, then `MENU` in the body face at 14 px, weight 600, spaced, both in the text ink |
+| Its key cap | `ESC` at the right, in the data face at 12 px in the label ink, in the command keys' dark well. It stands while a press of `Esc` opens the menu (§9.5), and goes while an order is armed, a destination is being set or the study's NAV flies, since the press then lets go of that first |
+
+The whole capsule is the control, and the hint line says what a press does while the pointer
+rests on it, with the key while the cap would stand. A window of 612 units holds all five
+tabs beside the whole of MENU. In a narrower one MENU gives up its cap and stands 98 units
+wide, then the tabs close up evenly, none under §11's 44, all at one size, the largest at which
+the longest word fits its tab, down to 9 px. The capsules keep 8 units apart.
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| The Bastion's page | a fifth tab while it is the page the card would return to (§9), 88 units like the rest |
+| A mission with no economy | `SQUAD` alone, in a capsule of one tab |
+| A selection box being dragged | the cap stays, though `Esc` lets go of the box first (§9.5): a box lasts one drag, and the cap would blink on each |
+| The menu the key opens | the shell's dialog in the plate VI card (rule 5), which the frames do not draw |
+
 ---
 
 ## 13. Scaffold Status
@@ -2059,7 +2085,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Attention on the scope | Implemented (§5, #206, #209) — exposure wedge, under-fire pulse, idle marker, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
-| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, the tab row, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's 246 px console. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, and the selection card (§12.5, "What stands on the glass" and "The selection card"). Not built: the cards that section has yet to write. Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
+| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, the tab row, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's 246 px console. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, and the tab row and MENU, which `rendererSmoke.test.ts` ("the tab row and MENU on the glass") holds (§12.5, "What stands on the glass"). Not built: the Directorate's legend (§12.5, "Two legends"). Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, also while the state line says SOUR, and never on that line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Of the two legends §12.5 adds, the Consortium's in the strip is built and the Directorate's beside the depth readout is not yet (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererSmoke.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623) — `you were pinged`, `under fire`, `idle — mined out`, `went loud` |

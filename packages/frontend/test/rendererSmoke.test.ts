@@ -7391,10 +7391,9 @@ describe('the command card when it is offered more than it holds', () => {
 
   /**
    * The strip grew from three tabs to as many as five, and `MENU` is anchored
-   * to the right edge with nothing between them. §2 drops a console *block*
-   * when the width runs out, but the strip has no such guard, so the question
-   * is whether the widest strip can reach `MENU` at any width the console
-   * itself survives — §11's 200% is where a HUD unit is most expensive.
+   * to the right edge with nothing between them. The row yields where it runs
+   * short ("the tab row and MENU on the glass" holds how), and §11's 200% is
+   * where a HUD unit is most expensive.
    *
    * Five is the real worst case and it takes a mixed selection to reach: the
    * structure branch of the auto-open wins, so a Bastion *and* a hull gives
@@ -7417,8 +7416,6 @@ describe('the command card when it is offered more than it holds', () => {
       world.chart.setUiScale(2);
       world.frame(2);
 
-      // Bar labels are the only ones anchored at their centre, and every name
-      // read below is one of them.
       const spans = new Map<string, { left: number; right: number }>();
       // Not `textContents`: this one wants each label's span, not its string.
       // It prunes for the same reason (#826) — a hidden panel's labels are not
@@ -7426,7 +7423,7 @@ describe('the command card when it is offered more than it holds', () => {
       const walk = (node: Container): void => {
         if (!node.visible) return;
         if (node instanceof Text) {
-          spans.set(node.text, { left: node.x - node.width / 2, right: node.x + node.width / 2 });
+          spans.set(node.text, { left: node.x, right: node.x + node.width });
         }
         for (const child of node.children) walk(child as Container);
       };
@@ -12444,6 +12441,275 @@ describe('the refits on the Slipway’s page (#1785)', () => {
         'Plate Refit: already on a line — a refit is fleet-wide and bought once'
       );
       assert.equal(cell('DRV').enabled, true, 'and the Drive is still for sale on the free yard');
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Rect = { x: number; y: number; w: number; h: number };
+  type Button = Rect & {
+    label: string;
+    tab?: boolean;
+    menu?: boolean;
+    active: boolean;
+    hover?: string;
+  };
+  type Chart = {
+    selected: Set<number>;
+    onSelectionChanged(): void;
+    activeTab: string;
+    activePage: StructureKind;
+    pendingBuild: StructureKind | null;
+    pendingAttackMove: boolean;
+    navigating: boolean;
+    marquee: object | null;
+    barButtons: Button[];
+    barTexts: Text[];
+    barCapTexts: Text[];
+    barGraphics: Graphics;
+    glass: object | null;
+    pointerOverWater: boolean;
+    pointerClient: { x: number; y: number };
+    hintEntry(): { text: string };
+    pressBarButton(x: number, y: number): boolean;
+    kit: { inset: number };
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+  /** Every tab at once: a Bastion and a hull in hand (§9). */
+  const ALL = ['BUILD', 'FOUNDRY', 'SLIPWAY', 'BASTION', 'SQUAD'];
+
+  async function match(width: number, faction = Faction.Bathyarch, five = false, study = false) {
+    const world = await boot({ width, controlsStudy: study });
+    world.chart.setIdentity(0, faction);
+    world.chart.applySnapshot(cannedSnapshot(301));
+    const chart = chartOf(world);
+    if (five) {
+      chart.selected.add(21);
+      chart.onSelectionChanged();
+    }
+    chart.selected.add(11);
+    chart.onSelectionChanged();
+    chart.activeTab = 'squad';
+    world.frame(2);
+    return world;
+  }
+  /** The row as drawn: each tab with its word, and MENU with its word and its cap. */
+  const row = (world: Booted) => {
+    const chart = chartOf(world);
+    const drawn = chart.barButtons.map((button, i) => ({
+      button,
+      word: chart.barTexts[i]!,
+      cap: chart.barCapTexts[i]!,
+    }));
+    return {
+      tabs: drawn.filter(({ button }) => button.tab === true && button.menu !== true),
+      menu: drawn.find(({ button }) => button.menu === true)!,
+    };
+  };
+  const fills = (world: Booted) =>
+    chartOf(world)
+      .barGraphics.context.instructions.filter((each) => each.action === 'fill')
+      .map((each) => each.data.style as { color?: number; alpha?: number });
+
+  it('stands the frames’ two capsules, and the control is the whole of each', async () => {
+    const world = await match(1920);
+    try {
+      const panes: Array<Rect & { key: string; round?: boolean }> = [];
+      const chart = chartOf(world);
+      chart.glass = {
+        host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+        sync: (_dress: unknown, rects: typeof panes) => panes.splice(0, panes.length, ...rects),
+        dispose: () => {},
+      };
+      world.frame(1);
+      const y = 720 - CONSOLE_HEIGHT;
+      const { tabs, menu } = row(world);
+      assert.deepEqual(
+        tabs.map(({ button }) => [button.label, button.x, button.y, button.w, button.h]),
+        ['BUILD', 'FOUNDRY', 'SLIPWAY', 'SQUAD'].map((label, i) => [label, 12 + i * 88, y, 86, 44])
+      );
+      const rect = ({ x, y, w, h }: Rect) => [x, y, w, h];
+      assert.deepEqual(rect(menu.button), [1920 - 148, y, 140, 44]);
+      const pane = (key: string) => panes.find((each) => each.key === key)!;
+      assert.deepEqual(rect(pane('tabs')), [8, y, 360, 44]);
+      assert.deepEqual(rect(pane('menu')), rect(menu.button));
+      assert.ok(pane('tabs').round === true && pane('menu').round === true);
+      // Its far corners open the menu too.
+      const before = world.log.names().filter((name) => name === 'onOpenMenu').length;
+      chart.pressBarButton(menu.button.x + 2, y + 2);
+      chart.pressBarButton(menu.button.x + 138, y + 42);
+      const after = world.log.names().filter((name) => name === 'onOpenMenu').length;
+      assert.equal(after - before, 2);
+      chart.glass = null;
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('sets each word as the frames do, and lights the page on show in no ink', async () => {
+    for (const [faction, size] of [
+      [Faction.Bathyarch, 13],
+      [Faction.Pelagia, 12],
+      [Faction.Directorate, 13],
+      [Faction.Hadron, 12],
+    ] as const) {
+      const world = await match(1920, faction);
+      try {
+        const { tabs, menu } = row(world);
+        for (const { button, word } of tabs) {
+          assert.equal(word.style.fontFamily, DRESS.fontDisplay, button.label);
+          assert.equal(word.style.fontWeight, DRESS.displayWeight);
+          assert.equal(word.style.fontSize, size);
+          assert.equal(word.style.fill, button.active ? CHROME.text : CHROME.textDim);
+          assert.ok(!word.style.dropShadow, 'a place is not lit');
+        }
+        assert.deepEqual(
+          tabs.filter(({ button }) => button.active).map(({ button }) => button.label),
+          ['SQUAD']
+        );
+        const pills = fills(world).filter((f) => f.color === 0xffffff && f.alpha === 0.13);
+        assert.equal(pills.length, 1, 'one white pill, under the page on show');
+        assert.equal(menu.word.text, 'MENU');
+        assert.equal(menu.word.style.fontFamily, DRESS.fontBody);
+        assert.deepEqual([menu.word.style.fontSize, menu.word.style.fontWeight], [14, '600']);
+        assert.equal(menu.word.style.fill, CHROME.text);
+        assert.equal(menu.word.x, menu.button.x + 38, 'clear of its three lines');
+        assert.equal(menu.cap.text, 'ESC');
+        assert.equal(menu.cap.style.fontFamily, DRESS.fontData);
+        assert.equal(menu.cap.style.fill, CHROME.textDim);
+        assert.ok(menu.word.x + menu.word.width < menu.cap.x - 6, 'and of its cap');
+        assert.equal(menu.cap.x + Math.ceil(menu.cap.width) + 6, menu.button.x + 140 - 14);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('gives up MENU’s cap, then the tabs’ width, and keeps every word off the rim', async () => {
+    // Wider than any navy's own advance, so the words are what gives.
+    const measure = CanvasTextMetrics.measureText.bind(CanvasTextMetrics);
+    const wide = mock.method(CanvasTextMetrics, 'measureText', (...args: unknown[]) => {
+      const metrics = (measure as (...a: unknown[]) => CanvasTextMetrics)(...args);
+      return Object.assign(Object.create(metrics), { width: metrics.width * 1.5 });
+    });
+    /** Off its tab's sides, and off the band at the capsule's ends, down to the 9 px floor. */
+    const keepsClear = (world: Booted, where: string): void => {
+      const { tabs } = row(world);
+      tabs.forEach(({ button, word }, i) => {
+        if (Number(word.style.fontSize) === 9) return;
+        const clear = i === 0 || i === tabs.length - 1 ? 6 : 2;
+        assert.ok(word.width <= button.w - 2 * clear, `${where}: ${button.label}`);
+        assert.ok(word.x >= button.x + clear, `${where}: ${button.label}`);
+      });
+    };
+    try {
+      for (const faction of NAVIES) {
+        const world = await match(1280, faction, true);
+        try {
+          let last = 0;
+          for (const width of [360, 420, 480, 540, 569, 570, 611, 612, 900]) {
+            world.app.resize(width, 720);
+            world.frame(1);
+            const { tabs, menu } = row(world);
+            assert.deepEqual(
+              tabs.map(({ button }) => button.label),
+              ALL
+            );
+            const where = `at ${width}`;
+            const full = width >= 612;
+            assert.equal(menu.button.w, full ? 140 : 98, where);
+            assert.equal(menu.cap.visible, full, where);
+            assert.equal(menu.button.x + menu.button.w, width - 8, where);
+            // 88 units a tab down to 570, and evenly under it.
+            const pitch = Math.min(88, Math.floor((width - 130) / 5));
+            tabs.forEach(({ button }, i) =>
+              assert.deepEqual([button.x, button.w], [12 + i * pitch, pitch - 2], where)
+            );
+            assert.ok(pitch - 2 >= 44, `${where}: a tab under §11's floor`);
+            const end = 8 + 5 * pitch + 8;
+            assert.ok(end + 8 <= menu.button.x, `${where}: the capsules touch`);
+            const sizes = new Set(tabs.map(({ word }) => word.style.fontSize));
+            assert.equal(sizes.size, 1, `${where}: one row, one size`);
+            const [size] = sizes;
+            assert.ok(Number(size) >= last, `${where}: a wider row set its words smaller`);
+            last = Number(size);
+            keepsClear(world, where);
+          }
+          assert.ok(last > 9, 'and at full width they fit');
+          // Nothing in hand, so a long word ends the row, where the rim bends.
+          const chart = chartOf(world);
+          chart.selected.clear();
+          chart.onSelectionChanged();
+          chart.activePage = StructureKind.Foundry;
+          for (const width of [360, 380, 392]) {
+            world.app.resize(width, 720);
+            world.frame(1);
+            assert.equal(row(world).tabs.at(-1)!.button.label, 'SLIPWAY');
+            keepsClear(world, `three tabs at ${width}`);
+          }
+        } finally {
+          world.teardown();
+        }
+      }
+    } finally {
+      wide.mock.restore();
+    }
+  });
+
+  it('wears ESC exactly while Esc opens the menu, and moves nothing when it does not', async () => {
+    const states: Array<[string, boolean, (world: Booted) => void]> = [
+      ['nothing pending', true, () => {}],
+      ['a placement', false, (w) => (chartOf(w).pendingBuild = StructureKind.Foundry)],
+      ['an attack-move', false, (w) => (chartOf(w).pendingAttackMove = true)],
+      ['a destination', false, (w) => w.chart.armDestination()],
+      ['NAV', false, (w) => w.chart.toggleNavigation()],
+    ];
+    for (const [what, opens, arm] of states) {
+      const world = await match(1920, Faction.Bathyarch, false, true);
+      try {
+        const chart = chartOf(world);
+        const rest = row(world).menu;
+        const at = [rest.button.x, rest.button.w, rest.word.x];
+        arm(world);
+        world.frame(1);
+        const { menu } = row(world);
+        assert.equal(menu.cap.visible, opens, what);
+        assert.deepEqual([menu.button.x, menu.button.w, menu.word.x], at, what);
+        // The hint line names the key on the same terms.
+        chart.pointerOverWater = true;
+        chart.pointerClient.x = menu.button.x + 70;
+        chart.pointerClient.y = menu.button.y + 22;
+        const says = 'MENU: settings, controls and the way out of the match';
+        assert.equal(chart.hintEntry().text, opens ? `${says}  ·  ESC key` : says, what);
+        dispatchWindow('keydown', { code: 'Escape', preventDefault: () => {} });
+        assert.equal(world.log.names().includes('onOpenMenu'), opens, `${what}: the key itself`);
+        // Let go, the next press opens it, and the cap is back to say so.
+        world.frame(1);
+        assert.equal(row(world).menu.cap.visible, true, `${what}, let go`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('keeps the cap through a selection box, and one tab where there is no economy', async () => {
+    const world = await match(1920);
+    try {
+      const chart = chartOf(world);
+      chart.marquee = { x0: 10, y0: 10, x1: 90, y1: 90 };
+      world.frame(1);
+      assert.equal(row(world).menu.cap.visible, true);
+      chart.marquee = null;
+      world.chart.setMissionLocks([{ ability: 'construction', reason: 'withheld' }]);
+      world.frame(1);
+      const { tabs } = row(world);
+      assert.deepEqual(
+        tabs.map(({ button }) => [button.label, button.x, button.w]),
+        [['SQUAD', 12, 86]]
+      );
     } finally {
       world.teardown();
     }

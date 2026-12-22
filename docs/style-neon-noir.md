@@ -358,7 +358,9 @@ What stands on a field is drawn on it, not cut from it. A key is a well in its b
 field: live, white from 8 % at its top to 2.5 % at its foot; greyed, 2 %; the tells ink at
 11 % when on and the asks ink at 7 % when armed; rimmed 1 px in its navy's rim colour, or in
 that ink, and its navy's corners up to 14 px. The HUD's canvas draws a live key flat at 6 %,
-since it rebuilds its shapes every frame and a gradient there is a texture a frame. A fleet
+since it rebuilds its shapes every frame and a gradient there is a texture a frame. The tab
+on show is a white pill as tall as its capsule, from 20 % at its top to 6 % at its foot with a
+bright line along the top, which the canvas draws flat at 13 %. A fleet
 chip is a key, live while it holds a hull or a group and greyed while it is empty. A tag,
 such as the selection card's `PR2`, is black at 20 % under the `chip` ink. The SIG tube is
 dark glass, `rgba(2, 6, 10, 0.55)`, with a white streak at 22 % along its top; its liquid is

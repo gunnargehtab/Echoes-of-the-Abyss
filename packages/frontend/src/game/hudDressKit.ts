@@ -80,6 +80,12 @@ export interface DressKit {
   /** Title letter-spacing, px. */
   titleSpacing: number;
   /**
+   * A tab's word in the title face, px: the frames set 13 at each navy's own
+   * scale, so the two wide faces are 12 (docs/ui-ux.md §12.5, "The tab row and
+   * MENU").
+   */
+  tabWord: { px: number; spacing: number };
+  /**
    * A full-width band: the top strip or the console. `edge` faces the water.
    * `plainTo` is the x the strip's meter column ends at: a dress whose free
    * edge is shaped keeps it plain that far, under the readouts that stand on
@@ -204,6 +210,7 @@ function plateKit(): DressKit {
     inset: 0,
     headH: 22,
     titleSpacing: 2,
+    tabWord: { px: 13, spacing: 0.78 },
     band: (g, b) => panel(g, b),
     panel,
     key(g, b, state) {
@@ -262,6 +269,14 @@ function plateKit(): DressKit {
 
 // --- Glass -------------------------------------------------------------------
 
+/** The frames' tab words, their `titleSpacing` in px. */
+const TAB_WORD: Record<Exclude<HudDressName, 'plate'>, DressKit['tabWord']> = {
+  bronze: { px: 13, spacing: 0.78 },
+  seaglass: { px: 12, spacing: 0.48 },
+  slate: { px: 13, spacing: 0.91 },
+  cyanotype: { px: 12, spacing: 0.48 },
+};
+
 /**
  * The four navies' kit, one recipe over each glass's tokens.
  *
@@ -281,6 +296,8 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
   /** The brightest field the cap lets the glass show: rule 3 is measured on it. */
   const brightest = fieldOver(spec, dress.cap, 0xffffff, TINT_STOPS[0]);
   const face = (state: KeyState): { color: number; alpha: number } => {
+    // A tab off show is its words alone on the capsule's field.
+    if (state.tab === true) return { color: 0xffffff, alpha: state.active ? KEY_FACE.tab : 0 };
     if (!state.enabled) return { color: 0xffffff, alpha: KEY_FACE.off };
     if (state.active && state.armed) return { color: ink.asks, alpha: KEY_FACE.armed };
     if (state.active) return { color: ink.tells, alpha: KEY_FACE.lit };
@@ -298,25 +315,30 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
     inset: spec.band,
     headH: spec.band + 21,
     titleSpacing: 1.5,
+    tabWord: TAB_WORD[name],
     band() {},
     panel(g, b, opts = {}) {
       if (opts.headerH === undefined) return;
       const inset = spec.band + 2;
       rule(g, b.x + inset, b.y + opts.headerH, b.w - inset * 2, opts.rule ?? ink.frame);
     },
-    key(g, b0, state) {
-      // A tab that is not on show is its words alone on the capsule's field,
-      // and the one on show a pill inside the capsule, off its rim.
-      if (state.tab === true && !state.active) return;
-      const tabInset = state.tab === true ? 4 : 0;
-      const b = {
-        x: b0.x + tabInset,
-        y: b0.y + tabInset,
-        w: b0.w - tabInset * 2,
-        h: b0.h - tabInset * 2,
-      };
+    key(g, b, state) {
       const f = face(state);
-      const r = state.tab === true ? b.h / 2 : corner;
+      if (state.tab === true) {
+        // The page on show is a white pill as tall as its capsule, and lit in
+        // nothing: it is a place, not an order that is on.
+        if (!state.active) return;
+        const r = b.h / 2;
+        g.roundRect(b.x, b.y, b.w, b.h, r).fill(f);
+        // Its bright line, along the top and a little way round each end.
+        const reach = Math.PI / 4;
+        g.moveTo(b.x + r - (r - 0.5) * Math.SQRT1_2, b.y + r - (r - 0.5) * Math.SQRT1_2)
+          .arc(b.x + r, b.y + r, r - 0.5, -Math.PI / 2 - reach, -Math.PI / 2)
+          .arc(b.x + b.w - r, b.y + r, r - 0.5, -Math.PI / 2, -Math.PI / 2 + reach)
+          .stroke({ width: 1, color: 0xffffff, alpha: 0.45 });
+        return;
+      }
+      const r = corner;
       g.roundRect(b.x, b.y, b.w, b.h, r).fill(f);
       const edge = !state.enabled
         ? { color: ink.frame, alpha: 0.08 }
@@ -334,8 +356,11 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
         });
       }
     },
-    keyInk: (state) =>
-      !state.enabled ? ink.off : state.active ? (state.armed ? ink.asks : ink.tells) : ink.text,
+    keyInk: (state) => {
+      if (state.tab === true) return state.active ? ink.text : ink.textDim;
+      if (!state.enabled) return ink.off;
+      return state.active ? (state.armed ? ink.asks : ink.tells) : ink.text;
+    },
     keyFace: (state) => laid(brightest, face(state).color, face(state).alpha),
     chip(g, b, on, hurt) {
       // A fleet chip is a key: live while it holds a hull or a group, and

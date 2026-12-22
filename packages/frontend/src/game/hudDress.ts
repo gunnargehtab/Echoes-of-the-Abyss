@@ -156,6 +156,8 @@ export const KEY_FACE = {
   lit: 0.11,
   /** An armed key, in asks. */
   armed: 0.07,
+  /** The tab on show, in white: the mean of the frames' 0.2 at its top and 0.06 at its foot. */
+  tab: 0.13,
 } as const;
 
 /** A tag, such as the selection card's `PR2`: a dark well its words stand on. */
@@ -218,6 +220,7 @@ export function floorsOn(ground: number): Array<[string, number, number, number]
     ['a greyed key', GLASS_INK.off, face(0xffffff, KEY_FACE.off), 4.5],
     ['a toggled key', GLASS_INK.tells, face(GLASS_INK.tells, KEY_FACE.lit), 3],
     ['an armed key', GLASS_INK.asks, face(GLASS_INK.asks, KEY_FACE.armed), 3],
+    ['the tab on show', GLASS_INK.text, face(0xffffff, KEY_FACE.tab), 7],
     ["a tag's words", GLASS_INK.chip, face(TAG_WELL.color, TAG_WELL.alpha), 7],
   ];
 }
