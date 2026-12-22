@@ -74,7 +74,7 @@ none elsewhere. [Low at Home](gpu/low-quality-home.jpg) is the merged tree's.
 
 ### The promotion run
 
-Taken once the look was accepted, the same day on the same GPU and the merged tree. Five
+Taken once the look was accepted, the same day on the same GPU and the merged tree. Twelve
 drives exited 0 with no console error.
 
 | Camera | Deuteranopia | Protanopia | Tritanopia |
@@ -95,9 +95,9 @@ drives exited 0 with no console error.
   [home-a](gpu/moving-home-a.png), [home-b](gpu/moving-home-b.png)).
 - **The station table** is [Gate 6](#gate-6) above. Nothing drawn has changed since that tree.
 - **Two limits no frame shows.** `HULL_SHADOW.OVERHEAD_M` and `GROW_M` were each taken off in
-  the shadow's shader, and the nine High cameras above drawn again. Outside the match clock
-  and the dock's scope, no pixel moved by more than 1 of 255 without `OVERHEAD_M`. Without `GROW_M`, 14 pixels on a ridge in the deep frame moved
-  by 2 to 4. So neither was accepted by eye, and both stay TUNABLE.
+  the shadow's shader, and the nine High cameras above drawn again. In the playfield,
+  rows 52 to 870, no pixel moved by more than 1 of 255 without `OVERHEAD_M`. Without `GROW_M`,
+  14 pixels on a ridge in the deep frame moved by 2 to 4. So neither was accepted by eye, and both stay TUNABLE.
 
 [run.sh](gpu/run.sh) takes every drive above, in about 30 minutes, with
 [clip.mjs](gpu/clip.mjs) for the clip.
