@@ -11,11 +11,72 @@ It is the free-water crater (`?study=free-water`) at High, in its opening pose, 
 Light Scout hangs 164 m in plan from the vents, the Corvette 109 m, and both 66 drawn metres
 over the floor.
 
-**A software rasteriser drew every frame below** (SwiftShader, 1920 × 1080, reduced motion).
-They guide the work and are not offered for acceptance. The named GPU's run is owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+## The named GPU's run
 
-## The frames, all at High
+Taken 22 December 2026 on the GTX 1070, headed Edge at 1920 × 1080 and pixel ratio 1:
+`b094d667f`, the tree before the change, against `ff7ff25a3`, the merged one. Every reading
+below is from a drive that exited 0 with no console error. One Ventfront drive failed its
+first try and passed its second; its log was not kept. These frames are offered for
+acceptance.
+
+| Camera | Before | After | What shows |
+| --- | --- | --- | --- |
+| The vents | [before](gpu/vent-close-before.jpg) | [after](gpu/vent-close-after.jpg) | The scout's own shape on the glow in place of a grey disc, and the glow keeps its orange |
+| The vents, lower | [before](gpu/vent-low-before.jpg) | [after](gpu/vent-low-after.jpg) | The same from 10° |
+| The Corvette from the vents | [before](gpu/vent-side-before.jpg) | [after](gpu/vent-side-after.jpg) | Its lit flank turns warm, most along the keel, and its back keeps its ink |
+| Home | [before](gpu/home-before.jpg) | [after](gpu/home-after.jpg) | The match's opening camera |
+| Close | [before](gpu/close-before.jpg) | [after](gpu/close-after.jpg) | A warm rim under the Corvette |
+| Low camera | [before](gpu/low-before.jpg) | [after](gpu/low-after.jpg) | Nothing moves |
+| Survey | [before](gpu/survey-before.jpg) | [after](gpu/survey-after.jpg) | Nothing new shows |
+| [Two deep Corvettes](staging-deep.patch) | [before](gpu/deep-before.jpg) | [after](gpu/deep-after.jpg) | The rig's fall, at 1,350 m on the left and 900 m on the right |
+| [Two turned Corvettes](staging-turned.patch) | [before](gpu/turned-before.jpg) | [after](gpu/turned-after.jpg) | Each shadow has its hull's shape and heading |
+
+[The camera from Home to the vents and round the Corvette](gpu/clip.mp4), with motion on.
+
+### The two things to look at
+
+![The ground under the Corvette from the vents, lower, three times size: the old disc, the shadow, and no shadow](gpu/dark-ground-x3.png)
+
+- **The shadow on dark ground takes as much light as the disc did, and is harder to find.**
+  Above, from the top: the disc, the shadow, and the merged tree with its shadow switched
+  off. Where each darkens that ground by 3 of 255 or more, the disc takes 23% of its
+  luminance and the shadow 27%, over about half the disc's area. The edge is what went: the
+  ground's own ripples and trough run from 14 to 30 there, a wider span than the shadow's 6,
+  so a soft shape reads as one more trough. Over the vents' glow it reads plainly.
+- **The rig's fall keeps the outline.** At 900 m the hull's cladding draws 9% darker and at
+  1,350 m 6%, by mean luminance over its green pixels. Both stay well over the water round
+  them: 36 and 20 of 255, against 7 and 11.
+
+### Gate 6
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. The budget is
+8 ms. The crater is read at issue-1845's four cameras and Ventfront at `capture.mjs`'s.
+
+| Camera | Crater, before | Crater, after | Ventfront, before | Ventfront, after |
+| --- | --- | --- | --- | --- |
+| Home | 3.31, 3.36 | 3.33, 3.36 | 2.21, 2.22 | 2.26, 2.25 |
+| Close | 3.36, 3.36 | 3.41, 3.44 | 2.62, 2.63 | 2.72, 2.73 |
+| Low | 2.69, 2.79 | 2.73, 2.76 | 2.24, 2.23 | 2.28, 2.24 |
+| Survey | 2.89, 2.89 | 2.90, 2.89 | 2.08, 2.13 | 2.12, 2.11 |
+
+**It costs at most 0.1 ms**, by the mean of the two runs: 0.10 at Ventfront's Close, 0.07 at
+the crater's and no more than 0.04 elsewhere. The crater's readings are a second take, at `QUEUE_STEPS=24000`: at the module's
+12,000 the load ran out before the unqueued frame at Home and Close, so that take does not
+count. [timing.json](gpu/timing.json) has every reading, the loads and worst frames included.
+
+### Low
+
+Seven cameras at Low, with a second take of the old tree as the floor: at most 4 pixels of
+the playfield differ in any, each by 1 of 255. The floor differs by 3 at the survey and by
+none elsewhere. [Low at Home](gpu/low-quality-home.jpg) is the merged tree's.
+
+[run.sh](gpu/run.sh) takes every drive above, in about 22 minutes, with
+[clip.mjs](gpu/clip.mjs) for the clip.
+
+## The software frames, all at High
+
+**A software rasteriser drew every frame below** (SwiftShader, 1920 × 1080, reduced motion).
+They guided the work and are not offered for acceptance.
 
 | Camera                      | Before                                   | After                                  | What to look at                                                                   |
 | --------------------------- | ---------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------- |
