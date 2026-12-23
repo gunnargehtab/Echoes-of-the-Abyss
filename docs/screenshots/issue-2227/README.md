@@ -51,7 +51,9 @@ veil drains ground nobody hears. So every frame here has the player's Acoustic v
 
 Taken 23 December 2026 on the GTX 1070, headed Edge at 1920 × 1080: `20d630647`, the tree
 before the change, against `1b738dae5`, the merged one. Fourteen drives exited 0 on the first
-try with no console error. The clip is a second take: the first recording ended early. **No frame is accepted yet**: these are the ones offered.
+try with no console error. The clip is a second take: the first recording ended early. The owner
+judged these on 23 December 2026 and asked for one more build, which
+[issue-2247](../issue-2247/README.md) holds.
 
 | Camera | Before | After | What shows |
 | --- | --- | --- | --- |

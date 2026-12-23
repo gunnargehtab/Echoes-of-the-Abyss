@@ -122,8 +122,8 @@ Taken once the look was accepted, the same day on the same GPU, at `576f983b`, w
   they stand as they do in the standard palette. The lights round them change: the vents' pools
   go salmon in deuteranopia and protanopia and gold in tritanopia, and a crack crosses each as a
   dim line.
-- **Reduced motion.** Two shots 20 s apart, by [held.mjs](held.mjs), over y 262 to 870, which
-  leaves out the panels. Held, no pixel of the Shelf's ground moves
+- **Reduced motion.** Two shots 20 s apart, by [held.mjs](held.mjs), with the snow off, over
+  y 262 to 870, which leaves out the panels. Held, no pixel of the Shelf's ground moves
   ([a](promotion/held-shelf-a.png), [b](promotion/held-shelf-b.png)). At the Vents 0.37% do
   ([a](promotion/held-vents-a.png), [b](promotion/held-vents-b.png)): two spots of glow, and
   nothing of the floor. With motion on, 77% and 81% do (Shelf [a](promotion/moving-shelf-a.png),
@@ -131,9 +131,9 @@ Taken once the look was accepted, the same day on the same GPU, at `576f983b`, w
   [b](promotion/moving-vents-b.png)).
 - **The station table** is [Gate 6](#gate-6) above. Nothing drawn has changed since.
 - **Every number shows.** Six might not have, so each was taken off alone and the frames drawn
-  again. The table reads them over the same rows, at the camera that shows each best.
+  again. The table reads them over the same rows, a ridge's at the Shelf and a crack's at the Vents.
 
-| Taken off | Camera | Pixels moved | By more than 2 of 255 | Two takes of the build |
+| Taken off | Camera | Pixels moved | By more than 2 of 255 | Two takes of the build, moved |
 | --- | --- | --- | --- | --- |
 | `RIDGE.SKIRT` to 0 | Shelf | 42.86% | 0.00% | 0.00% |
 | `RIDGE.MEANDER`'s fine half to 0 | Shelf | 54.20% | 20.52% | 0.00% |
@@ -143,13 +143,21 @@ Taken once the look was accepted, the same day on the same GPU, at `576f983b`, w
 | `CRACK.EDGE_M` to 12 | Vents | 48.87% | 2.72% | 0.35% |
 
 `SKIRT` is the faintest: it moves two fifths of the Shelf by 3 of 255 at most. The other numbers
-set where a ridge, a dune or a crack lies, or how deep it is.
+are the shapes themselves: where each lies, how long, wide and deep it is, and how quiet the
+silt between is.
 
 ```bash
 bash docs/screenshots/issue-2247/promotion.sh
 node tools/render-stack/framediff.mjs docs/screenshots/issue-2247/promotion/held-shelf-a.png \
   docs/screenshots/issue-2247/promotion/held-shelf-b.png --over=0 --box=ground:0,262,1920,870
+node tools/render-stack/framediff.mjs docs/screenshots/issue-2247/promotion/base-vents-1.png \
+  .dev-loop/2247/spec/guard-meet/04-high-vents.png \
+  --floor=docs/screenshots/issue-2247/promotion/base-vents-2.png --over=2 --box=ground:0,262,1920,870
 ```
+
+The last reads a row of the table, `--over=0` its first figure. The build's two takes are kept:
+Shelf [1](promotion/base-shelf-1.png), [2](promotion/base-shelf-2.png) and Vents
+[1](promotion/base-vents-1.png), [2](promotion/base-vents-2.png).
 
 [promotion.sh](promotion.sh) takes all thirteen in 12 minutes.
 

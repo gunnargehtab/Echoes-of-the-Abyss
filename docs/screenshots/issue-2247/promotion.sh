@@ -38,7 +38,10 @@ stop() { # only the servers this script started: both ports were free before it
   done
   DEV=
 }
-restore() { cmp -s "$OUT/constants.kept" $TUNING || cp "$OUT/constants.kept" $TUNING; }
+restore() { # the source, and the build of it that `npm run dev` made from the edit
+  cmp -s "$OUT/constants.kept" $TUNING && return
+  cp "$OUT/constants.kept" $TUNING && npm run build:shared > /dev/null 2>&1
+}
 trap 'stop; restore' EXIT
 run() { # name, steps module, sed for constants.ts or -, then env for the drive
   local name=$1 steps=$2 edit=$3 try code; shift 3
@@ -81,7 +84,7 @@ for p in deuteranopia protanopia tritanopia; do
 done
 run held held.mjs - SETTINGS_JSON="$(settings true standard ',"waterDensity":0')"
 run moving held.mjs - SETTINGS_JSON="$(settings false standard ',"waterDensity":0')"
-# The numbers a frame might not show. The rest set where every ridge, dune or crack lies.
+# The numbers a frame might not show. The rest are the shapes themselves.
 run guard-skirt frames.mjs 's/SKIRT: 0.06/SKIRT: 0/'
 run guard-wander frames.mjs 's/MEANDER: \[0.5, 0.06\]/MEANDER: [0.5, 0]/'
 run guard-bend frames.mjs 's/BEND: \[0.1, 0.15\]/BEND: [0.1, 0]/'
