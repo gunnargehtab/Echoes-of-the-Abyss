@@ -13,9 +13,28 @@
  * thoroughly than having no cue at all.
  */
 
-import { PERSISTENCE, SIM, SelfEventKind, type SelfEvent } from '@echoes/shared';
+import {
+  ACTIVE_SONAR,
+  PERSISTENCE,
+  SILENT_RUNNING,
+  SIM,
+  SelfEventKind,
+  UNIT_STATS,
+  type SelfEvent,
+} from '@echoes/shared';
+import { lcg } from './menuBed.ts';
 import { PING_RETURN_WINDOW_S } from './selfVoice.ts';
-import { SOUR_BITE_S, selfMixFor, sourMixFor, type SelfMix, type SourMix } from './selfNoise.ts';
+import {
+  SELF_BANDS,
+  SILENT_MIX,
+  SOUR_BITE_S,
+  bandFor,
+  isQuiet,
+  selfMixFor,
+  sourMixFor,
+  type SelfMix,
+  type SourMix,
+} from './selfNoise.ts';
 import { duckFor, louderRung, type BusRung } from './precedence.ts';
 import { screenBearing, type ScreenRight } from './screenPan.ts';
 
@@ -25,12 +44,141 @@ import { screenBearing, type ScreenRight } from './screenPan.ts';
  */
 const UNDER_FIRE_REARM_TICKS = PERSISTENCE.UNDER_FIRE_REARM_S * SIM.TICK_HZ;
 
+/**
+ * The least time between two sounds of the player's own guns, seconds — §5,
+ * "Your guns". TUNABLE.
+ *
+ * Every hull with a gun fires every 1.5 to 6 s, so a dozen of them raise a shot
+ * on most Echo ticks, and a sound for each would be a drum roll on the bus that
+ * carries the exposure strike. Shots inside the gap are not lost: they add to
+ * the weight of the next one, so a broadside is heavier than a gun.
+ */
+export const OWN_GUNS_GAP_S = 0.45;
+
+/**
+ * How far past its snapshot a sound of the player's guns may stray, seconds.
+ * TUNABLE.
+ *
+ * Snapshots come five a second and the gap above lets one in three of them
+ * sound, so a fight with a shot on most of them was a pulse at 0.6 s to the
+ * millisecond, held for half a minute at a time. An exact beat is what the
+ * Consortium's machines are known by (§8). The shots happened somewhere inside
+ * the snapshot anyway.
+ */
+const OWN_GUNS_STRAY_S = 0.15;
+
+/**
+ * Seconds for the water to come back once nothing is holding it down, and to
+ * get out of the way when something is (§13).
+ *
+ * Unequal on purpose. A contact arriving has to be heard, so the water goes at
+ * once; the last one fading is not news, and a sea that rushed back in the
+ * instant it went would say that it was. §4's own ramp is neither of these and
+ * stays the doc's 600 ms.
+ */
+const WATER_RAMP_S = { AWAY: 0.1, BACK: 1.2, OWN_NOISE: 0.2 } as const;
+
+/**
+ * When a return lands, seconds after the ping — §5, "over the following 3 s".
+ *
+ * On the range and on nothing else: how long an echo takes *is* how far off it
+ * is, which is the one thing about sonar everybody knows. It used to be spread
+ * against the furthest thing the ping had found, so a lone contact came back at
+ * three seconds whether it was at 850 m or at 50 (#2229). The first of them
+ * waits for the loud half of the sweep to be over, or it is not heard.
+ */
+const RETURN_LEAD_S = 0.6;
+export function returnDelayS(rangeM: number): number {
+  const reach = Math.min(1, Math.max(0, rangeM / ACTIVE_SONAR.REVEAL_RADIUS_M));
+  return RETURN_LEAD_S + reach * (PING_RETURN_WINDOW_S - RETURN_LEAD_S);
+}
+
+/** How long the water stays open after a hull goes quiet while others are not, seconds — §4. TUNABLE. */
+const HUSH_S = 3;
+
+/**
+ * How long a force in a quiet posture has to have *been* quiet before it is mixed
+ * as silent, seconds — §4.
+ *
+ * Derived: what the slowest gun in the roster leaves quiet between two shots, and
+ * half a second for a snapshot that comes late. Stopped hulls may fire, and each
+ * shot is loud for two seconds. Without the wait a gunfight would swap the plant for
+ * the sea and back with every one of them, and with three seconds of it a Bulwark,
+ * which takes six to reload, still would.
+ */
+const LULL_S =
+  Math.max(...Object.values(UNIT_STATS).map((unit) => unit.attackCooldownS)) -
+  SILENT_RUNNING.BREAK_SILENCE_DURATION_S +
+  0.5;
+
+/**
+ * How long a band is held after the fleet has dropped out of it, seconds — §4.
+ * TUNABLE.
+ *
+ * SIG is a maximum over a fleet that starts, stops and fires, so it stands on a
+ * band's edge as often as inside one: in counted matches one stay in nine was
+ * over within a second, and a pair of hulls at 40 and 45 changed the plant, the
+ * water and the score five times a second (#2229). Louder is heard at once. What
+ * waits is the letting go, which is how a machine stops.
+ */
+const BAND_HOLD_S = 1.5;
+
+/**
+ * How fast the plant is let go of inside a band, SIG a second — §4. TUNABLE.
+ *
+ * The bands that are climbed into (`selfNoise.ts`, `grown`) go up with the SIG, and
+ * a gun is twenty or so of it for two seconds. Followed down as fast as up, every shot
+ * of a fleet that idles in full plant would lift the whole mix by nearly 4 dB and let
+ * it drop again. A band that is dropped into is entered at its top and settles from
+ * there, so a fight that ends in machinery or full plant winds down. One that ends
+ * below them has nothing to settle through, and goes in one step once the hold is up.
+ */
+const SETTLES_SIG_S = 3;
+
+/**
+ * How long after one of these another is still the same thing happening, seconds.
+ * TUNABLE. An ambush does not all fall on one tick: hulls that have to close
+ * first break silence one or two to a snapshot, and eight of them in a row was a
+ * run of slams that never let go. As long as the first is still ringing.
+ */
+const SAME_EVENT_S: Partial<Record<Cue, number>> = {
+  [SelfEventKind.BreakSilence]: 1.5,
+  [SelfEventKind.SourBleed]: 1.5,
+};
+
+/**
+ * How long the rest of the mix stands back for an exposure strike, seconds — §5.
+ *
+ * The strike and not its tail, which the mix comes back up through. Held down for
+ * all two seconds of it, there was nothing in the second of them: the mix stood
+ * 6 dB under what it had been, empty, in the moment a player most needs to hear
+ * what is near them (#2229).
+ */
+const STRUCK_S = 1;
+
+/** An enemy who goes on pinging: how soon the next is no news, and how hard it strikes — §5. TUNABLE. */
+const STILL_PINGING = { WITHIN_S: 45, LEVEL: 0.5 } as const;
+
+/** What `once` counts: an event's kind, and apart from it the ping nobody ordered. */
+type Cue = SelfEventKind | 'routine ping';
+
 /** One echo coming back from the player's own ping. */
 export interface PingReturn {
   /** Range from the pinging hull, metres — this is what orders the returns. */
   rangeM: number;
   /** Stereo position, already resolved by the renderer. */
   pan: number;
+  /** The contact it came off, so its lock tone can wait for it. */
+  contactId?: number;
+}
+
+/** A server-sent event, with what the player's own chart adds to it. */
+export interface HeardEvent extends SelfEvent {
+  /**
+   * `Exposed` only: the contact whose ping it was, where the chart can say — the
+   * renderer's `pingerOf`.
+   */
+  contactId?: number;
 }
 
 export interface SelfAudioFrame {
@@ -38,21 +186,34 @@ export interface SelfAudioFrame {
   /**
    * Loudest SIG across the player's own **units**.
    *
-   * Units and not structures, which is a departure from the HUD's `peakSig`
-   * and a deliberate one: §4's bed is the noise around the player's ears, and
-   * their ears are their fleet. Folding in a base six kilometres away would
-   * pin the bed at "full plant" for the whole match and make the entire scale
-   * — including Silent Running's inversion — inaudible.
+   * Units and not structures, as the HUD's `peakSig` is too since #623: §4's bed
+   * is the noise around the player's ears, and their ears are their fleet.
+   * Folding in a base six kilometres away would pin the bed at "full plant" for
+   * the whole match and make the entire scale — including Silent Running's
+   * inversion — inaudible.
    */
   fleetSig: number;
   /**
-   * True when the player's whole mobile force is running silent.
+   * True when the player's whole mobile force is running silent, or has its
+   * drives cut.
    *
    * All of it, not some: §4's inversion is the sales pitch for the mechanic,
    * and it should fire when the player has actually made the commitment, not
-   * when one scout of twelve happens to be quiet.
+   * when one scout of twelve happens to be quiet. The posture and nothing more:
+   * whether they are quiet in it is `isQuiet`'s question.
    */
   silentRunning: boolean;
+  /**
+   * Whether a hull that was under way has gone quiet on this snapshot, to an
+   * order: in a quiet posture, and quiet in it.
+   *
+   * §4 promises the inversion to "the first time a player toggles it", and the
+   * whole force running silent is a thing that never once happened in 80,000
+   * counted ticks of skirmish: something is always harvesting (#2229). The
+   * steady state keeps its rule, because the bed has to agree with the SIG on
+   * the HUD. What answers the toggle is a swell, and it answers every one.
+   */
+  quieted?: boolean;
   /**
    * Worst sour exposure in the fleet, in seconds accrued — §4, "The Lid".
    *
@@ -63,7 +224,7 @@ export interface SelfAudioFrame {
    */
   sourS: number;
   /** Server-sent events about the player's own force, this tick. */
-  events: SelfEvent[];
+  events: HeardEvent[];
   /** Echoes from the player's own ping, if one is resolving. */
   returns: PingReturn[];
   /**
@@ -78,16 +239,28 @@ export interface SelfAudioFrame {
 /** The Web Audio side, injected so the decisions above can be tested alone. */
 export interface SelfSink {
   bed(mix: SelfMix, now: number): void;
-  /** Attenuate the world bus to this linear gain. */
-  world(gain: number, now: number): void;
+  /** Bring the world bus to this linear gain, on this time constant. */
+  world(gain: number, now: number, rampS: number): void;
   transmit(at: number): void;
-  ret(at: number, pan: number): void;
-  exposure(at: number, pan: number): void;
+  /** A picket's sonar set going round on its cadence — §5. */
+  routinePing(at: number): void;
+  /**
+   * One return: `near` is 1 at the pinging hull and 0 at the reveal radius, and
+   * `contactId` is what it came off, so it can be moved with it until it lands.
+   */
+  ret(at: number, pan: number, near: number, contactId?: number): void;
+  /** The player's own guns, `guns` of them since the last time — §5, "Your guns". */
+  ownGuns(at: number, guns: number): void;
+  /** Lit. `level` is 1, or less for an enemy who has only just done it before. */
+  exposure(at: number, pan: number, level: number): void;
   breakSilence(at: number): void;
   /** A blow on your own plating — docs/ui-ux.md §5, once per engagement. */
   underFire(at: number): void;
-  /** A chore in the interface's voice, on the ui bus — the idle notice. */
-  notice(at: number): void;
+  /**
+   * A chore in the interface's voice, on the ui bus — the idle notice. `lift` is
+   * how far to raise it over the plant it has to be heard through.
+   */
+  notice(at: number, lift: number): void;
   /** The Lid's continuous texture — §4, "The Lid". State, never news. */
   sour(mix: SourMix, now: number): void;
   /** The bite: sour grace running out. The Lid's one transient. */
@@ -110,27 +283,45 @@ export class SelfMixer {
    * spent looking elsewhere. The tick is the one clock both halves are handed.
    */
   private readonly underFireTick = new Map<number, number>();
-  /** The tick the Lid last bit on, so a simultaneous crossing sounds once. */
-  private sourBiteTick = -1;
+  /** The tick each kind of cue last sounded on — see `once`. */
+  private readonly soundedOn = new Map<Cue, number>();
+  /** The SIG the mix is following, which lags the fleet's on the way down, and since when. */
+  private held = 0;
+  private heldAt = 0;
+  /** Whether the force is being mixed as silent, and when it may next be. */
+  private silent = false;
+  private loudUntil = 0;
+  /** Audio-clock time the water stops being held open for a hull gone silent. */
+  private hushUntil = 0;
+  /** How loud the plant is against a hull at rest, for the notice to ride over. */
+  private plant = 1;
   /** Whether this tick's events carry an exposure bearing (#1290). */
   private tickHasBearing = false;
   /** The tick an unpanned exposure strike last sounded on. */
   private bareStrikeTick = -1;
+  /** The tick each contact last lit the player on — see `again`. */
+  private readonly litBy = new Map<number, number>();
   /** §4's world-bus figure from the last frame, for `applyChain` to multiply. */
   private worldGain = 1;
+  /** What `applyChain` last wrote, in its two halves, and the ramp it chose. */
+  private written = { own: 1, chain: 1, rampS: WATER_RAMP_S.OWN_NOISE as number };
+  /** Own guns fired and not yet heard, when they were last heard, and how far each strays. */
+  private shots = 0;
+  private lastGunsAt = Number.NEGATIVE_INFINITY;
+  private readonly stray = lcg(1511);
   /** The camera's turn on the frame being voiced: `SelfAudioFrame.yawRad`. */
   private yawRad: number | ScreenRight = 0;
 
   constructor(private readonly sink: SelfSink) {}
 
   /**
-   * What is currently sounding loudest, for the precedence chain.
+   * Audio-clock time each of this bus's two claims on the chain runs out.
    *
-   * Exposed so the engine can duck the rungs below it without this module
-   * having to know what a GainNode is.
+   * Two and not the louder one's: a ping sent while a strike is still ringing
+   * goes on for three seconds after it, and with one claim between them the ping
+   * was dropped, so its last echoes came back into a plant at full level.
    */
-  private loudest: BusRung | null = null;
-  private loudestUntil = 0;
+  private readonly claims = { 'self-exposure': 0, self: 0 };
   /**
    * Every event kind this mixer has actually played, and how many times.
    *
@@ -147,21 +338,56 @@ export class SelfMixer {
     return out;
   }
 
-  get activeRung(): BusRung | null {
-    return this.loudest;
+  /**
+   * What is sounding loudest on this bus at `now`, for the precedence chain.
+   *
+   * Exposed so the engine can duck the rungs below it without this module
+   * having to know what a GainNode is.
+   */
+  rungAt(now: number): BusRung | null {
+    if (now < this.claims['self-exposure']) return 'self-exposure';
+    return now < this.claims.self ? 'self' : null;
+  }
+
+  /** The SIG the plant is heard at (`BAND_HOLD_S`), for the score to follow the same one. */
+  get heardSig(): number {
+    return this.held;
+  }
+
+  /** Whether the plant is heard as silent (`isQuiet`), and the score with it. */
+  get heardSilent(): boolean {
+    return this.silent;
+  }
+
+  /** Whether the water is open: to a force gone silent, or for a hull that has just gone quiet. */
+  isOpen(now: number): boolean {
+    return this.silent || now < this.hushUntil;
   }
 
   update(frame: SelfAudioFrame, now: number): void {
-    const mix = selfMixFor(frame.fleetSig, frame.silentRunning);
+    const { maxSig } = bandFor(frame.fleetSig);
+    if (maxSig >= bandFor(this.held).maxSig || now >= this.heldAt + BAND_HOLD_S) {
+      const settling = this.held - SETTLES_SIG_S * (now - this.heldAt);
+      this.held = Math.max(frame.fleetSig, Math.min(maxSig, settling));
+      this.heldAt = now;
+    }
+    if (frame.quieted === true) this.hushUntil = now + HUSH_S;
+    const quiet = isQuiet(frame.silentRunning, frame.fleetSig);
+    if (frame.silentRunning && !quiet) this.loudUntil = now + LULL_S;
+    // The wait is for guns, and a hull that has just gone quiet to order is no
+    // gun. Kept waiting, the swell its order was answered with ran out first, and
+    // the sea opened, shut and opened again.
+    else if (now < this.hushUntil) this.loudUntil = now;
+    this.silent = quiet && now >= this.loudUntil;
+    const mix = selfMixFor(this.held, this.silent);
     this.sink.bed(mix, now);
     this.sink.sour(sourMixFor(frame.sourS), now);
-
-    if (this.loudest !== null && now >= this.loudestUntil) this.loudest = null;
 
     this.tickHasBearing = frame.events.some(
       (event) => event.kind === SelfEventKind.Exposed && event.bearing !== undefined
     );
     this.yawRad = frame.right ?? frame.yawRad;
+    this.plant = mix.selfGain / SELF_BANDS[0]!.selfGain;
     for (const event of frame.events) {
       // Keyed by tick as well as unit: the same unit breaking silence twice in
       // one match is two events, but one event redelivered is not two. And by
@@ -179,23 +405,35 @@ export class SelfMixer {
       }
     }
 
+    if (this.shots > 0 && now - this.lastGunsAt >= OWN_GUNS_GAP_S) {
+      this.lastGunsAt = now + this.stray() * OWN_GUNS_STRAY_S;
+      this.sink.ownGuns(this.lastGunsAt, this.shots);
+      this.shots = 0;
+    }
+
     // How deaf your own noise has made you (§4). Held rather than written,
     // because the world bus carries a second, independent claim — the
     // precedence chain (§2) — and the two multiply: a player at SIG 80 who is
     // also being lit should hear the world at the product of both, not at
     // whichever rule ran last. `applyChain` is where they meet, and the
     // engine calls it every tick.
-    this.worldGain = mix.worldGain;
+    this.worldGain =
+      now < this.hushUntil
+        ? Math.min(SILENT_MIX.WORLD_GAIN, mix.worldGain * SILENT_MIX.WORLD_GAIN)
+        : mix.worldGain;
 
     // Returns are scheduled, not fired: §5 wants them ordered by range across
     // a three-second window so the player "literally hears the sweep resolve
     // the map". Firing them together would be the same information with the
     // part that makes it information removed.
-    if (frame.returns.length > 0) {
-      const furthest = frame.returns.reduce((max, r) => (r.rangeM > max ? r.rangeM : max), 1);
-      for (const echo of frame.returns) {
-        this.sink.ret(now + (echo.rangeM / furthest) * PING_RETURN_WINDOW_S, echo.pan);
-      }
+    //
+    // The rung is held until the last of them is in. A ping is SIG 95, so its
+    // own returns come back into the player's plant at its loudest.
+    for (const echo of frame.returns) {
+      const at = now + returnDelayS(echo.rangeM);
+      const near = 1 - Math.min(1, echo.rangeM / ACTIVE_SONAR.REVEAL_RADIUS_M);
+      this.sink.ret(at, echo.pan, near, echo.contactId);
+      this.raise('self', now, at - now + 0.3);
     }
 
     // Bounded: a long match raises thousands of events, and the guard only has
@@ -230,19 +468,71 @@ export class SelfMixer {
    * in: §13 puts the world's cell under a line at 1, and handing it here
    * would let a line outrank an own cue's 0.55 and quietly *raise* the world
    * mid-sentence, which is the opposite of what that cell is for.
+   *
+   * And the contact's claim is waived for whatever arrived before a hull that has
+   * gone quiet has had its swell. §4 promises that swell "whatever the rest are
+   * doing", and with an arrival on the chain for nearly half of a match it would be as
+   * often under a duck as not. Waived, and not put off until the swell is over, or a
+   * contact the open sea has already sounded over then shuts it.
    */
-  applyChain(chain: BusRung | null, now: number): void {
-    this.sink.world(this.worldGain * duckFor('world', louderRung(this.loudest, chain)), now);
+  applyChain(chain: BusRung | null, now: number, arrivedAt = Number.POSITIVE_INFINITY): void {
+    const opening = now < this.hushUntil;
+    const claim = opening || arrivedAt < this.hushUntil ? null : chain;
+    const duck = duckFor('world', louderRung(this.rungAt(now), claim));
+    const last = this.written;
+    // Whichever half moved says how fast; a tick on which neither did goes on
+    // with the ramp it is in the middle of. A swell opens on §4's own ramp though
+    // it lifts a contact's claim as well: on the slow one the water had not got
+    // there when its three seconds were up.
+    if (duck < last.chain) last.rampS = WATER_RAMP_S.AWAY;
+    else if (duck > last.chain && !opening) last.rampS = WATER_RAMP_S.BACK;
+    else if (duck !== last.chain || this.worldGain !== last.own) {
+      last.rampS = WATER_RAMP_S.OWN_NOISE;
+    }
+    last.chain = duck;
+    last.own = this.worldGain;
+    this.sink.world(this.worldGain * duck, now, last.rampS);
+  }
+
+  /**
+   * Whether a cue of this kind is news, claiming it if so: the first on its tick,
+   * and for some kinds the first in a while (`SAME_EVENT_S`).
+   *
+   * §4 states the rule for the bite: "six copies of one sound at one instant is
+   * not six pieces of news; it is one piece of news at six times the amplitude".
+   * It is as true of the rest, and only the bite had been given it. Four hulls
+   * breaking silence together, which is what an ambush is, came out 11 dB over
+   * one, and eight went through the ceiling (#2229). The screen keeps them apart,
+   * with a ring, a pulse or a log row to each hull, because it can hold eight at
+   * one instant and the ear cannot hold eight copies of one sound.
+   */
+  private once(cue: Cue, tick: number): boolean {
+    const last = this.soundedOn.get(cue);
+    const sinceS = last === undefined ? Infinity : (tick - last) / SIM.TICK_HZ;
+    if (sinceS === 0 || sinceS < (SAME_EVENT_S[cue] ?? 0)) return false;
+    this.soundedOn.set(cue, tick);
+    return true;
   }
 
   /** Voice one event. Returns whether a cue actually sounded. */
-  private voice(event: SelfEvent, now: number, tick: number): boolean {
+  private voice(event: HeardEvent, now: number, tick: number): boolean {
     switch (event.kind) {
       case SelfEventKind.Ping:
+        if (event.routine === true) {
+          // Nobody slammed this door. A picket pings every twenty seconds for as
+          // long as it lives, and the commander's own cue for each would teach
+          // the commander to stop hearing their own. Counted apart from an order,
+          // so a picket on the same tick does not swallow the ping that was asked for.
+          if (!this.once('routine ping', tick)) return false;
+          this.sink.routinePing(now);
+          return true;
+        }
+        if (!this.once(event.kind, tick)) return false;
         this.sink.transmit(now);
         this.raise('self', now, 1.5);
         return true;
       case SelfEventKind.BreakSilence:
+        if (!this.once(event.kind, tick)) return false;
         this.sink.breakSilence(now);
         this.raise('self', now, 2);
         return true;
@@ -256,37 +546,36 @@ export class SelfMixer {
           // lit hull is told on the ping's first pass, beside the bearing.
           if (this.tickHasBearing || this.bareStrikeTick === tick) return false;
           this.bareStrikeTick = tick;
-          this.sink.exposure(now, 0);
+          this.sink.exposure(now, 0, 1);
         } else {
           // cos of the bearing turned with the camera, for the contact voices'
           // reason: stereo is the screen's horizontal axis, not world east (#1324).
-          this.sink.exposure(now, Math.cos(screenBearing(event.bearing, this.yawRad)));
+          const pan = Math.cos(screenBearing(event.bearing, this.yawRad));
+          this.sink.exposure(now, pan, this.again(event.contactId, tick) ? STILL_PINGING.LEVEL : 1);
         }
-        this.raise('self-exposure', now, 2);
+        this.raise('self-exposure', now, STRUCK_S);
         return true;
       case SelfEventKind.Damaged: {
         const last = this.underFireTick.get(event.unitId);
         this.underFireTick.set(event.unitId, tick);
         if (last !== undefined && tick - last < UNDER_FIRE_REARM_TICKS) return false;
+        if (!this.once(event.kind, tick)) return false;
         this.sink.underFire(now);
         this.raise('self', now, 0.5);
         return true;
       }
       case SelfEventKind.HarvesterIdle:
         // No rung: a chore may not duck the water. The ui bus sits outside
-        // the precedence chain, and this cue is one reason that stays true.
-        this.sink.notice(now);
+        // the precedence chain, and this cue is one reason that stays true. It
+        // climbs half as fast as the plant does, so a harvester falling idle is
+        // heard by the player whose other harvesters are what is loud.
+        if (!this.once(event.kind, tick)) return false;
+        this.sink.notice(now, Math.max(1, Math.sqrt(this.plant)));
         return true;
       case SelfEventKind.SourBleed: {
-        // One bite per Echo tick however many hulls crossed on it. Not a
-        // collapse of separate news the way the under-fire window is: a group
-        // ordered shallow crosses together, and six copies of one sound at one
-        // instant is one piece of news at six times the amplitude — which
-        // would spend the headroom §12 reserves for the exposure strike. The
-        // log still carries a row per hull, because it can hold six rows on
-        // one timestamp and the ear cannot hold six copies of one sound.
-        if (this.sourBiteTick === tick) return false;
-        this.sourBiteTick = tick;
+        // One bite per Echo tick however many hulls crossed on it: a group
+        // ordered shallow crosses together. §4 decides it, and `once` says why.
+        if (!this.once(event.kind, tick)) return false;
         this.sink.sourBite(now);
         this.raise('self', now, SOUR_BITE_S);
         return true;
@@ -303,28 +592,83 @@ export class SelfMixer {
         // not one this change makes.
         return false;
       case SelfEventKind.Fired:
-        // Silent here for now: #1511 gave own gunfire its muzzle effect and
-        // left its sound to an issue of its own. BreakSilence already voices
-        // the shot that costs the most.
-        return false;
+        // Counted here and sounded once `update` has read the whole tick, so a
+        // broadside is one heavy sound and not twelve light ones. No rung: a gun
+        // is your own noise, which §1 wants heard and §13 lets nothing duck for,
+        // and one that pushed the water down would do it for the whole fight.
+        this.shots++;
+        return true;
     }
   }
 
-  private raise(rung: BusRung, now: number, seconds: number): void {
-    // Exposure outranks everything, so it is never displaced by a cue raised
-    // after it — the door does not stop slamming because you pressed ping.
-    if (this.loudest === 'self-exposure' && rung !== 'self-exposure') return;
-    this.loudest = rung;
-    this.loudestUntil = now + seconds;
+  /**
+   * Whether a strike is the next ping of a contact that has lit the player already,
+   * a short while ago, remembering it either way.
+   *
+   * A picket's set lights a base every twenty seconds for as long as the siege lasts,
+   * and struck in full each time the loudest thing in the game was a clock (#2229).
+   * It is §5's reason for a picket of the player's own having a small sound, from the
+   * other end. By the contact and not by the bearing, which is taken from whichever
+   * hull stands nearest: a siege swings round the compass, and two enemies in one
+   * quarter of it are one.
+   *
+   * One the chart cannot place is struck in full, which is the safe way to be wrong.
+   */
+  private again(contactId: number | undefined, tick: number): boolean {
+    if (contactId === undefined) return false;
+    const last = this.litBy.get(contactId);
+    this.litBy.set(contactId, tick);
+    return last !== undefined && tick - last < STILL_PINGING.WITHIN_S * SIM.TICK_HZ;
+  }
+
+  private raise(rung: 'self-exposure' | 'self', now: number, seconds: number): void {
+    // A second cue on the same rung may lengthen the claim and never shorten it:
+    // a knock landing inside a ping used to let the water back up over the ping.
+    this.claims[rung] = Math.max(this.claims[rung], now + seconds);
+  }
+
+  /**
+   * Note a tick nobody could hear, so what is heard next still agrees with the
+   * log: an engagement that opened behind a hidden tab is not a new one when the
+   * tab comes back (docs/ui-ux.md §5).
+   */
+  miss(frame: SelfAudioFrame): void {
+    for (const event of frame.events) {
+      if (event.kind === SelfEventKind.Damaged) this.underFireTick.set(event.unitId, frame.tick);
+    }
+  }
+
+  /**
+   * The fleet is no longer being described: nothing of its own is sounding, and
+   * its noise is no longer in the player's ears (§3, "A picture that stops").
+   */
+  letGo(): void {
+    this.held = 0;
+    this.silent = false;
+    this.unclaim();
+    this.worldGain = 1;
+    this.hushUntil = 0;
+    this.shots = 0;
   }
 
   reset(): void {
     this.played.clear();
     this.fired.clear();
     this.underFireTick.clear();
-    this.sourBiteTick = -1;
+    this.soundedOn.clear();
+    this.litBy.clear();
+    this.held = 0;
+    this.silent = false;
+    this.loudUntil = 0;
     this.bareStrikeTick = -1;
-    this.loudest = null;
-    this.loudestUntil = 0;
+    this.hushUntil = 0;
+    this.shots = 0;
+    this.lastGunsAt = Number.NEGATIVE_INFINITY;
+    this.unclaim();
+  }
+
+  private unclaim(): void {
+    this.claims['self-exposure'] = 0;
+    this.claims.self = 0;
   }
 }

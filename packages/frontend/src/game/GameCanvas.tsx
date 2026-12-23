@@ -49,6 +49,7 @@ import { StripReadouts } from './StripReadouts.tsx';
 import type { ReadoutBox } from './readouts.ts';
 import { AudioEngine, dbToGain } from '../audio/engine.ts';
 import type { TunedInputs } from '../audio/tunedBed.ts';
+import { keepUnlocked } from '../audio/unlock.ts';
 import { driftCarryForMap, recordMissionResult, spentCadre } from '../progression/store.ts';
 import {
   GameClient,
@@ -59,6 +60,8 @@ import {
 } from '../net/GameClient.ts';
 import type { JoinFailure } from '../net/failure.ts';
 import { resolveBindings } from '../input/bindings.ts';
+import { dressFor, FACTION_DRESS } from './hudDress.ts';
+import { DressContext } from './GlassBacking.tsx';
 import type { Application } from 'pixi.js';
 import type { WebGLRenderer } from 'three';
 import type { createWaterEnvironment } from './modelLighting.ts';
@@ -245,6 +248,12 @@ export function GameCanvas({
    */
   const [harvest, setHarvest] = useState<HarvestRow>(null);
   /**
+   * The navy this client is seated as, for the DOM panels' dress (docs/ui-ux.md
+   * §12.5). The canvas HUD is told by `setIdentity`; the panels over the water
+   * are DOM and read `data-dress` on the wrapper below.
+   */
+  const [seatFaction, setSeatFaction] = useState<Faction | null>(null);
+  /**
    * The match clock for a hold's countdown (docs/ui-ux.md §10.5, #1611), set
    * on the whole second and only while the mission has a hold to count down —
    * `boundSig`'s reasoning: the shell re-renders when this moves, and a 5 Hz
@@ -324,6 +333,8 @@ export function GameCanvas({
   /** Set by Return to port on a board launch: the teardown hands the world back for a return. */
   const returningRef = useRef(false);
   const perspectiveHostRef = useRef<HTMLDivElement>(null);
+  /** The glass under the HUD's canvas (§12.5): see glassLayer.ts. */
+  const glassHostRef = useRef<HTMLDivElement>(null);
   /**
    * True when the GL surface could not be created. The conn view is the only
    * world renderer there is, so this is a hard stop with its reason shown —
@@ -421,16 +432,13 @@ export function GameCanvas({
 
     /**
      * Autoplay policy blocks an AudioContext created without a user gesture,
-     * so the mix starts on the first real input rather than at mount. A game
-     * whose primary information channel is audio cannot leave the player
-     * hunting for a start button that looks like a mute button
+     * so the mix starts here only where the player has already touched the
+     * page, which the click that opened this screen was, and on their first
+     * input otherwise. A game whose primary information channel is audio cannot
+     * leave the player hunting for a start button that looks like a mute button
      * (docs/audio-direction.md §12).
      */
-    const unlock = () => {
-      void audio.unlock();
-    };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    const letBe = keepUnlocked(audio);
 
     /**
      * The whisper rule's two inputs (docs/audio-direction.md §13), held as
@@ -582,7 +590,7 @@ export function GameCanvas({
       // A mission's locks ride its first view, which can trail the room's
       // other state by seconds on a resume; unknown is not unlocked (#1693).
       if (missionId !== undefined) activeRenderer.awaitMissionView();
-      await activeRenderer.init(host);
+      await activeRenderer.init(host, glassHostRef.current ?? undefined);
       if (cancelled) {
         activeRenderer.destroy();
         return;
@@ -664,6 +672,7 @@ export function GameCanvas({
             if (cancelled) return;
             activeRenderer.setIdentity(slot, faction);
             perspective.setIdentity(slot, faction);
+            setSeatFaction(faction);
           },
           onEcho: (snapshot: EchoSnapshot) => {
             if (cancelled) return;
@@ -802,7 +811,7 @@ export function GameCanvas({
             // hailed is not the new run's to speak. Out here for the same
             // reason, so the drop lands before the rematch's first tick (#1333).
             if (lastPhase === MatchPhase.Ended && view.phase === MatchPhase.Playing) {
-              audio.dropSpeech();
+              audio.forgetRun();
             }
             lastPhase = view.phase;
             setSessionId(client?.sessionId ?? null);
@@ -953,9 +962,8 @@ export function GameCanvas({
         worldView.release(worldClaim, returningRef.current ? 'return' : 'leave');
       } else perspectiveRef.current?.destroy();
       perspectiveRef.current = null;
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
-      void audio.destroy();
+      letBe();
+      void audio.leave();
       audioRef.current = null;
     };
     // The identity of a mount is the match it joins: the shell never changes
@@ -1078,56 +1086,64 @@ export function GameCanvas({
           silence the lot of it while the menu is up (§9.5). The wrapper is
           unpositioned, so the absolute panels inside keep .game-root as
           their containing block. */}
-      <div ref={underRef} className="game-under">
-        {/* The world, then the glass: the conn view renders the water and the
+      <DressContext.Provider value={seatFaction === null ? null : dressFor(seatFaction)}>
+        <div
+          ref={underRef}
+          className="game-under"
+          // The match's panels wear the seat's navy (§12.5). The lobby, the menu
+          // and a result are the shell's and name no panel App.css dresses.
+          data-dress={seatFaction === null ? undefined : FACTION_DRESS[seatFaction]}
+        >
+          {/* The world, then the glass: the conn view renders the water and the
             player's own force; the Pixi canvas over it is transparent and
             draws the HUD and every chart mark through the conn's camera. All
             pointer input lands on the top canvas and is interpreted there. */}
-        <div ref={perspectiveHostRef} className="perspective-host" />
-        <div ref={hostRef} className="game-host" />
-        {FREE_WATER_CONTROLS && live && phase === MatchPhase.Playing && (
-          <MovePreviewPanel
-            reading={destination}
-            onArm={() => rendererRef.current?.armDestination()}
-            onPlan={(axis, value) => rendererRef.current?.setDestinationPlan(axis, value)}
-            onDepth={(value) => rendererRef.current?.setDestinationDepth(value)}
-            onPin={(pinned) => rendererRef.current?.pinDestination(pinned)}
-            onQueue={(queued) => rendererRef.current?.queueDestination(queued)}
-            onConfirm={() => rendererRef.current?.confirmDestination()}
-            onCancel={() => rendererRef.current?.cancelDestination()}
-          />
-        )}
-        {FREE_WATER_CONTROLS && live && phase === MatchPhase.Playing && (
-          <FlightPanel
-            reading={flight}
-            onNav={() => rendererRef.current?.toggleNavigation()}
-            onHome={() => rendererRef.current?.homeCamera()}
-            onStep={(action) => rendererRef.current?.stepFlight(action)}
-          />
-        )}
-        {/* docs/free-water-slice.md §5 and §9: the public decoration's
+          <div ref={perspectiveHostRef} className="perspective-host" />
+          <div ref={glassHostRef} className="glass-host" aria-hidden="true" />
+          <div ref={hostRef} className="game-host" />
+          {FREE_WATER_CONTROLS && live && phase === MatchPhase.Playing && (
+            <MovePreviewPanel
+              reading={destination}
+              onArm={() => rendererRef.current?.armDestination()}
+              onPlan={(axis, value) => rendererRef.current?.setDestinationPlan(axis, value)}
+              onDepth={(value) => rendererRef.current?.setDestinationDepth(value)}
+              onPin={(pinned) => rendererRef.current?.pinDestination(pinned)}
+              onQueue={(queued) => rendererRef.current?.queueDestination(queued)}
+              onConfirm={() => rendererRef.current?.confirmDestination()}
+              onCancel={() => rendererRef.current?.cancelDestination()}
+            />
+          )}
+          {FREE_WATER_CONTROLS && live && phase === MatchPhase.Playing && (
+            <FlightPanel
+              reading={flight}
+              onNav={() => rendererRef.current?.toggleNavigation()}
+              onHome={() => rendererRef.current?.homeCamera()}
+              onStep={(action) => rendererRef.current?.stepFlight(action)}
+            />
+          )}
+          {/* docs/free-water-slice.md §5 and §9: the public decoration's
             disclosure, one line in the bottom-right corner the study leaves
             free, since it runs no mission log. */}
-        {FREE_WATER_SLICE && live && phase === MatchPhase.Playing && (
-          <p className="decorative-life">DECORATIVE LIFE — NO TACTICAL SIGNAL</p>
-        )}
-        {live && phase !== MatchPhase.Lobby && <ContactLog entries={log} onFocus={focusOn} />}
-        {live && phase !== MatchPhase.Lobby && mission !== null && (
-          <MissionPanel
-            view={mission}
-            {...(boundSig === null ? {} : { boundSig })}
-            {...(clockTick === null ? {} : { tick: clockTick })}
-            onFocus={focusOn}
-            onCommanderAbility={() => clientRef.current?.commanderAbility()}
-          />
-        )}
-        {live && phase !== MatchPhase.Lobby && skirmish && (
-          <SkirmishOrders seated={seated} harvest={harvest} />
-        )}
-        {live && phase !== MatchPhase.Lobby && missionLines.length > 0 && (
-          <MissionLog lines={missionLines} />
-        )}
-        {/* Last of the in-match layer, and that is the whole of its stacking
+          {FREE_WATER_SLICE && live && phase === MatchPhase.Playing && (
+            <p className="decorative-life">DECORATIVE LIFE — NO TACTICAL SIGNAL</p>
+          )}
+          {live && phase !== MatchPhase.Lobby && <ContactLog entries={log} onFocus={focusOn} />}
+          {live && phase !== MatchPhase.Lobby && mission !== null && (
+            <MissionPanel
+              view={mission}
+              {...(boundSig === null ? {} : { boundSig })}
+              {...(clockTick === null ? {} : { tick: clockTick })}
+              onFocus={focusOn}
+              onCommanderAbility={() => clientRef.current?.commanderAbility()}
+            />
+          )}
+          {live && phase !== MatchPhase.Lobby && skirmish && (
+            <SkirmishOrders seated={seated} harvest={harvest} />
+          )}
+          {live && phase !== MatchPhase.Lobby && missionLines.length > 0 && (
+            <MissionLog lines={missionLines} />
+          )}
+          {/* Last of the in-match layer, and that is the whole of its stacking
             rule: nothing here carries a `z-index`, so DOM order is paint order
             (§2's "DOM order stacks them"). Rendered before the panels, the
             lines for the strip's right-hand end — the map name, the clock and
@@ -1137,51 +1153,52 @@ export function GameCanvas({
 
             It takes nothing from the panels in exchange: the layer is
             `pointer-events: none` and the controls themselves sit inside the
-            52 px strip, clear of the log's `top: 60px`. */}
-        {live && phase !== MatchPhase.Lobby && <StripReadouts boxes={readouts} host={hostRef} />}
-        {/* A mission has no faction to pick and no readiness to declare — the
+            66 px strip, clear of the log's `top: 74px`. */}
+          {live && phase !== MatchPhase.Lobby && <StripReadouts boxes={readouts} host={hostRef} />}
+          {/* A mission has no faction to pick and no readiness to declare — the
           room pins both — so the ready room is not shown at all rather than
           shown empty. */}
-        {live && phase === MatchPhase.Lobby && lobby !== null && missionId === undefined && (
-          <Lobby
-            mapName={mapName}
-            players={lobby.players}
-            sessionId={sessionId}
-            roomId={joinedRoomId}
-            // The server knows the real cap — a map's spawn list is its player
-            // count — and refuses a seat past it. This only greys the button.
-            // The crater's fight is two people's; the room refuses an AI seat.
-            canAddAi={!FREE_WATER_SLICE && lobby.players.length < maxSlots}
-            onChooseFaction={chooseFaction}
-            onReady={setReady}
-            onAddAi={addAi}
-            onRemoveAi={removeAi}
-            onAiDifficulty={setAiDifficulty}
-          />
-        )}
-        {/* A mission concluded and a match resolved are different endings, and
+          {live && phase === MatchPhase.Lobby && lobby !== null && missionId === undefined && (
+            <Lobby
+              mapName={mapName}
+              players={lobby.players}
+              sessionId={sessionId}
+              roomId={joinedRoomId}
+              // The server knows the real cap — a map's spawn list is its player
+              // count — and refuses a seat past it. This only greys the button.
+              // The crater's fight is two people's; the room refuses an AI seat.
+              canAddAi={!FREE_WATER_SLICE && lobby.players.length < maxSlots}
+              onChooseFaction={chooseFaction}
+              onReady={setReady}
+              onAddAi={addAi}
+              onRemoveAi={removeAi}
+              onAiDifficulty={setAiDifficulty}
+            />
+          )}
+          {/* A mission concluded and a match resolved are different endings, and
           only one of them is on screen: `MatchResult` reads `winnerSlot`,
           which a mission never sets, so it would report an evacuation as a
           defeat. */}
-        {live && phase === MatchPhase.Ended && missionOver !== null && (
-          <MissionResult
-            result={missionOver}
-            ready={selfReady}
-            onAgain={setReady}
-            onExitToMenu={exit}
-            onRecord={onRecord}
-          />
-        )}
-        {live && phase === MatchPhase.Ended && missionOver === null && lobby !== null && (
-          <MatchResult
-            winnerSlot={lobby.winnerSlot}
-            players={lobby.players}
-            sessionId={sessionId}
-            onRematch={setReady}
-            onExitToMenu={exit}
-          />
-        )}
-      </div>
+          {live && phase === MatchPhase.Ended && missionOver !== null && (
+            <MissionResult
+              result={missionOver}
+              ready={selfReady}
+              onAgain={setReady}
+              onExitToMenu={exit}
+              onRecord={onRecord}
+            />
+          )}
+          {live && phase === MatchPhase.Ended && missionOver === null && lobby !== null && (
+            <MatchResult
+              winnerSlot={lobby.winnerSlot}
+              players={lobby.players}
+              sessionId={sessionId}
+              onRematch={setReady}
+              onExitToMenu={exit}
+            />
+          )}
+        </div>
+      </DressContext.Provider>
       {/* Above everything it made inert. It never coexists with the !live
           overlay below: a signal that is not 'connected' closes the menu and
           refuses to open it, so the overlay is always read unobstructed. */}

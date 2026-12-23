@@ -15,10 +15,10 @@
  * hole in the middle is the point — the shape of the mix the game is about,
  * with the ocean's voice missing from it.
  *
- * It is deliberately *not* the in-game score. That one is side-chained to
- * contacts 4:1 and follows the player's own SIG, so "the music swells when
- * they are exposed, not when they are winning" — which makes it a function of
- * a match rather than a loop, and there is no match here. This is the other
+ * It is deliberately *not* the in-game score. That one gives way to contacts
+ * and follows the player's own SIG, so "the music swells when they are exposed,
+ * not when they are winning" — which makes it a function of a match rather than
+ * a loop, and there is no match here. This is the other
  * piece: unhurried, unreactive, and quiet enough that the title screen does
  * not announce itself.
  *
@@ -30,6 +30,8 @@
  * be a silent regression otherwise, audible only to whoever happened to be
  * listening on speakers that reproduce it.
  */
+
+import { Glass } from './glass.ts';
 
 /**
  * SPEC — docs/audio-direction.md §10. The two registers music may occupy.
@@ -76,6 +78,25 @@ export const PEDAL_HZ = [33.0, 33.35] as const;
  */
 export const PARTIALS_HZ = [880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093] as const;
 
+/**
+ * The sonorities the port drifts through, as places in the set above — a third
+ * of a phrase each, and the next phrase starts on the next one (#2229).
+ *
+ * Drawn from the whole set at once, the piece had one harmony for as long as
+ * the title screen stood. Two notes and three, no tune, and no two neighbours
+ * with a note in common: one carried over a change is held through it, and the
+ * change is not heard.
+ */
+export const PORT_SONORITIES = [
+  [0, 1, 3],
+  [2, 4, 6],
+  [1, 3, 5],
+  [2, 4],
+] as const;
+const SONORITIES_A_PHRASE = 3;
+/** How far a note may outlast its sonority, milliseconds. */
+const OVERHANG_MS = 1500;
+
 export interface MenuPartial {
   /** Milliseconds from the start of the phrase. Always on the grid. */
   atMs: number;
@@ -115,10 +136,18 @@ export function menuPhrase(index: number): MenuPartial[] {
 
   for (let step = 0; step < steps; step++) {
     if (random() > 0.1) continue;
-    const hz = PARTIALS_HZ[Math.floor(random() * PARTIALS_HZ.length)]!;
+    const span = Math.floor((step * SONORITIES_A_PHRASE) / steps);
+    const sonority =
+      PORT_SONORITIES[(index * SONORITIES_A_PHRASE + span) % PORT_SONORITIES.length]!;
+    const hz = PARTIALS_HZ[sonority[Math.floor(random() * sonority.length)]!]!;
     // 2.4-6.0 s. Long relative to the gap between onsets, which is what makes
-    // the texture overlap rather than pulse.
-    const durationMs = 2400 + Math.floor(random() * 3600);
+    // the texture overlap rather than pulse. And no longer than its sonority has,
+    // give or take, or the next one starts under it.
+    const left = Math.ceil(((span + 1) * steps) / SONORITIES_A_PHRASE) - step;
+    const durationMs = Math.min(
+      2400 + Math.floor(random() * 3600),
+      Math.max(2400, left * GRID_MS + OVERHANG_MS)
+    );
     // The higher the partial, the quieter — otherwise the top of the set
     // dominates, because the ear does. This is the whole EQ the piece has.
     const height =
@@ -143,28 +172,35 @@ export function menuPhrase(index: number): MenuPartial[] {
  * even before the user's music trim touches it — a main menu is not where a
  * mix should spend its ceiling.
  */
-const BED_CEILING = 0.5;
+const BED_CEILING = 0.8;
+
+/**
+ * Each pedal sine, before the ceiling. TUNABLE.
+ *
+ * The score's restraint, which the port had never been given. It was 0.5, and
+ * the piece measured 99.7% below 40 Hz (tools/audio-meter): 26 dB of rumble over
+ * partials nobody could have heard for it. That is #663's fault a third time, on
+ * the first thing a player hears (#2229).
+ */
+const PEDAL_GAIN = 0.03;
 
 /** Seconds to fade in on the first gesture, and out on leaving the port. */
 const FADE_IN_S = 2.5;
 const FADE_OUT_S = 0.35;
 
-/** Attack and release of a single partial, as a fraction of its duration. */
-const PARTIAL_SHAPE = { attack: 0.35, release: 0.55 } as const;
-
 /**
  * How far ahead the scheduler queues, and how often it checks.
  *
  * The check has to run *many* times inside the window, not once at the end of
- * it. The first version ticked at `PHRASE_MS - QUEUE_AHEAD_MS` with a
- * `QUEUE_AHEAD_MS` horizon, so whether the next phrase was queued came down to
+ * it. The first version ticked once, a horizon before the end of each phrase,
+ * and looked exactly that far ahead, so whether the next phrase was queued came down to
  * whether the audio clock had drifted a few milliseconds ahead of or behind
  * `setInterval` — and when it lost, the bed went silent for four seconds and
  * then stayed silent for another forty-four. Measured in a browser: the second
  * phrase was never queued at all. The loop body is a no-op when nothing is
  * due, so checking often is free.
  */
-const QUEUE_AHEAD_MS = 6_000;
+export const QUEUE_AHEAD_S = 6;
 const QUEUE_TICK_MS = 2_000;
 
 /**
@@ -187,7 +223,7 @@ const MAX_QUEUED_PER_PASS = 4;
 export function duePhrases(
   nextPhraseAt: number,
   now: number,
-  aheadS = QUEUE_AHEAD_MS / 1000
+  aheadS = QUEUE_AHEAD_S
 ): { starts: number[]; nextAt: number } {
   const starts: number[] = [];
   // A cursor left in the past is pulled to now rather than honoured: the
@@ -216,12 +252,12 @@ export class MenuBed {
   private readonly pedals: OscillatorNode[] = [];
   private readonly wash: AudioBufferSourceNode | null;
   /**
-   * Partial oscillators that have not finished yet, so a stop can end them
-   * rather than leave them sounding into the match that replaced the menu.
-   * Entries remove themselves on `ended`; a long sit in the port must not
-   * accumulate one node per partial ever played.
+   * What sounds the partials. It holds the ones that have not finished, so a
+   * stop can end them rather than leave them sounding into the match that
+   * replaced the menu, and lets go of each as it ends: a long sit in the port
+   * must not accumulate one node per partial ever played.
    */
-  private readonly scheduled = new Set<OscillatorNode>();
+  private readonly glass: Glass;
   private timer: ReturnType<typeof setInterval> | null = null;
   private nextPhrase = 0;
   /** Audio-clock time the next phrase starts at. */
@@ -230,6 +266,7 @@ export class MenuBed {
 
   constructor(context: AudioContext, destination: AudioNode, noise: AudioBuffer | null) {
     this.context = context;
+    this.glass = new Glass(context);
 
     this.out = context.createGain();
     this.out.gain.value = 0;
@@ -250,7 +287,7 @@ export class MenuBed {
       osc.type = 'sine';
       osc.frequency.value = hz;
       const gain = context.createGain();
-      gain.gain.value = 0.5;
+      gain.gain.value = PEDAL_GAIN;
       // Straight to the output: the pedal must not go through the highpass
       // that guards the air register, which would remove it entirely.
       osc.connect(gain).connect(this.out);
@@ -282,7 +319,7 @@ export class MenuBed {
    * is a piece of music nobody can see.
    */
   get report(): { level: number; scheduled: number; phrases: number } {
-    return { level: this.out.gain.value, scheduled: this.scheduled.size, phrases: this.nextPhrase };
+    return { level: this.out.gain.value, scheduled: this.glass.size, phrases: this.nextPhrase };
   }
 
   /**
@@ -298,53 +335,32 @@ export class MenuBed {
     this.out.gain.linearRampToValueAtTime(BED_CEILING, now + FADE_IN_S);
 
     this.nextPhraseAt = now;
-    this.queue();
-    this.timer = setInterval(() => this.queue(), QUEUE_TICK_MS);
+    this.pump();
+    this.timer = setInterval(() => this.pump(), QUEUE_TICK_MS);
   }
 
-  /** Queue every phrase whose start is inside the look-ahead window. */
-  private queue(): void {
+  /** Queue every phrase whose start is inside the look-ahead window, as `Score.pump` does. */
+  pump(): void {
     if (this.stopped) return;
-    const { starts, nextAt } = duePhrases(this.nextPhraseAt, this.context.currentTime);
+    const now = this.context.currentTime;
+    const { starts, nextAt } = duePhrases(this.nextPhraseAt, now);
     for (const at of starts) this.schedule(menuPhrase(this.nextPhrase++), at);
     this.nextPhraseAt = nextAt;
+    try {
+      this.glass.pump(now, now + QUEUE_AHEAD_S);
+    } catch {
+      // The context closed under us mid-schedule. Nothing to recover.
+    }
   }
 
   private schedule(partials: MenuPartial[], phraseAt: number): void {
     for (const partial of partials) {
-      const at = phraseAt + partial.atMs / 1000;
-      const seconds = partial.durationMs / 1000;
-      let osc: OscillatorNode;
-      let gain: GainNode;
-      try {
-        osc = this.context.createOscillator();
-        gain = this.context.createGain();
-      } catch {
-        // The context closed under us mid-schedule. Nothing to recover.
-        return;
-      }
-      osc.type = 'sine';
-      osc.frequency.value = partial.hz;
-
-      // Slow in, slower out, no sustain: a partial that held would be a note,
-      // and a note would be a melody.
-      gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(partial.gain, at + seconds * PARTIAL_SHAPE.attack);
-      gain.gain.linearRampToValueAtTime(0, at + seconds);
-
-      osc.connect(gain).connect(this.air);
-      osc.start(at);
-      osc.stop(at + seconds + 0.05);
-      osc.addEventListener('ended', () => {
-        this.scheduled.delete(osc);
-        try {
-          gain.disconnect();
-          osc.disconnect();
-        } catch {
-          // Already gone with the context.
-        }
+      this.glass.play(this.air, {
+        hz: partial.hz,
+        peak: partial.gain,
+        at: phraseAt + partial.atMs / 1000,
+        seconds: partial.durationMs / 1000,
       });
-      this.scheduled.add(osc);
     }
   }
 
@@ -366,11 +382,10 @@ export class MenuBed {
       this.out.gain.linearRampToValueAtTime(0, now + FADE_OUT_S);
       for (const osc of this.pedals) osc.stop(now + FADE_OUT_S + 0.05);
       this.wash?.stop(now + FADE_OUT_S + 0.05);
-      for (const osc of this.scheduled) osc.stop(now + FADE_OUT_S + 0.05);
     } catch {
       // A context already closing refuses these; the fade is a courtesy.
     }
-    this.scheduled.clear();
+    this.glass.stop(now + FADE_OUT_S + 0.05);
     return FADE_OUT_S + 0.1;
   }
 }

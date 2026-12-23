@@ -16,6 +16,29 @@
 import { LID, SILENT_RUNNING } from '@echoes/shared';
 
 /**
+ * What a band is made of — §4's second column, as levels inside the bed.
+ *
+ * The bed used to be two things at every SIG, filtered noise and a 44 Hz tone,
+ * turned up. The table names six, and the differences between the rows are the
+ * readout: a player hears *which band they are in* and not only how loud they
+ * are (#2229).
+ */
+export interface PlantLayers {
+  /** Water along the hull: the noise under everything else. */
+  water: number;
+  /** "Drive hum enters, low harmonic." Absent below it, because it enters. */
+  tone: number;
+  /** "Machinery layer, rhythmic": one stroke, `rateHz` times a second. */
+  stroke: number;
+  /** "Cavitation": bubbles tearing off a screw driven too hard. */
+  cavitation: number;
+  /** "Structural rattle": plating with a resonance of its own, shaken. */
+  rattle: number;
+  /** "Hull creak": the boat settling, heard only while nothing else is running. */
+  creaks: boolean;
+}
+
+/**
  * SPEC — §4's table. Each band gives the self bed's level and what it does to
  * the rest of the mix, as linear gains.
  *
@@ -25,6 +48,11 @@ import { LID, SILENT_RUNNING } from '@echoes/shared';
 export interface SelfBand {
   /** Upper bound of the band, inclusive. */
   maxSig: number;
+  /**
+   * The SIG by which the band is all that the table says of it, for one that is
+   * climbed into from the band below (`grown`). TUNABLE.
+   */
+  fullBy?: number;
   /** Level of the self-noise bed, linear. */
   selfGain: number;
   /** What the world bus is attenuated to while in this band, linear. */
@@ -33,6 +61,8 @@ export interface SelfBand {
   cutoffHz: number;
   /** Machinery layer: rhythmic content enters partway up the scale. */
   rateHz: number;
+  /** What the band is made of. TUNABLE; which layers it has is SPEC. */
+  layers: PlantLayers;
   /** Label, for the HUD's visual equivalent (§11). */
   label: string;
 }
@@ -42,8 +72,9 @@ export const SELF_BANDS: readonly SelfBand[] = [
     maxSig: 15,
     selfGain: 0.18,
     worldGain: 1,
-    cutoffHz: 220,
+    cutoffHz: 300,
     rateHz: 0,
+    layers: { water: 2.7, tone: 0, stroke: 0, cavitation: 0, rattle: 0, creaks: true },
     label: 'hull creak',
   },
   {
@@ -52,24 +83,29 @@ export const SELF_BANDS: readonly SelfBand[] = [
     worldGain: 1,
     cutoffHz: 340,
     rateHz: 0,
+    layers: { water: 1.6, tone: 0.38, stroke: 0, cavitation: 0, rattle: 0, creaks: false },
     label: 'drive hum',
   },
   {
     maxSig: 65,
+    fullBy: 55,
     selfGain: 0.52,
     // −3 dB. "You are starting to drown yourself out."
     worldGain: 0.708,
     cutoffHz: 620,
     rateHz: 2.2,
+    layers: { water: 0.6, tone: 0.36, stroke: 0.95, cavitation: 0, rattle: 0, creaks: false },
     label: 'machinery',
   },
   {
     maxSig: 100,
+    fullBy: 85,
     selfGain: 0.78,
     // −8 dB. The contact band is partially masked, on purpose.
     worldGain: 0.398,
     cutoffHz: 1100,
     rateHz: 3.4,
+    layers: { water: 0.6, tone: 0.36, stroke: 0.95, cavitation: 0.22, rattle: 0.5, creaks: false },
     label: 'full plant',
   },
 ];
@@ -122,6 +158,19 @@ export const SILENT_MIX = {
  */
 export const BED_TRIM = 0.63;
 
+/**
+ * Whether a force that has given up its noise is in fact quiet — §4.
+ *
+ * Silent Running and a cut drive are postures, and neither hushes a hull that is
+ * loud for another reason: a stopped one still fires, sings and dives
+ * (docs/systems-echo.md §6). Without another reason every hull in either is at 8
+ * or under, so one over the quietest band is doing something, and is mixed as
+ * what it is doing.
+ */
+export function isQuiet(posture: boolean, sig: number): boolean {
+  return posture && sig <= SELF_BANDS[0]!.maxSig;
+}
+
 export function bandFor(sig: number): SelfBand {
   for (const band of SELF_BANDS) {
     if (sig <= band.maxSig) return band;
@@ -142,6 +191,7 @@ export interface SelfMix {
   worldGain: number;
   cutoffHz: number;
   rateHz: number;
+  layers: PlantLayers;
   label: string;
 }
 
@@ -155,15 +205,51 @@ export function selfMixFor(sig: number, silentRunning: boolean): SelfMix {
       // down to the hull, so the bed loses its top as well as its level.
       cutoffHz: SELF_BANDS[0]!.cutoffHz,
       rateHz: 0,
+      // And empty: a hull holding its breath does not creak either. What is
+      // left is the water going past, so the ear is free for the ocean.
+      layers: { ...SELF_BANDS[0]!.layers, creaks: false },
       label: 'silent running',
     };
   }
+  const { selfGain, cutoffHz, layers } = grown(band, sig);
   return {
-    selfGain: band.selfGain * BED_TRIM,
+    selfGain: selfGain * BED_TRIM,
     worldGain: band.worldGain,
-    cutoffHz: band.cutoffHz,
+    cutoffHz,
     rateHz: band.rateHz,
+    layers,
     label: band.label,
+  };
+}
+
+/** How much of the cavitation and the rattle is there at full plant's lower edge. TUNABLE. */
+const ROAR_AT_FIRST = 0.25;
+
+/**
+ * A band that is climbed into: the one below it at its lower edge, and all that the
+ * table says of it by `fullBy`.
+ *
+ * The last two are, because they are the two edges a fleet stands on with no fight on
+ * and nobody meaning it to. A harvester sails at 40 and cuts at 45, and a Consortium
+ * fleet is at 64 for a Caisson in it and at 68 for as long as a harvester cuts at
+ * Overburden. Stepped over, either moved the whole mix by 4 to 6 dB, every few seconds
+ * (#2229). What a band brings with it is there at its edge, so which row of the table
+ * it is, is still heard: the strokes, and the first of the cavitation and the rattle.
+ * The water and the label turn there too.
+ */
+function grown(band: SelfBand, sig: number): Pick<SelfBand, 'selfGain' | 'cutoffHz' | 'layers'> {
+  const below = SELF_BANDS[SELF_BANDS.indexOf(band) - 1];
+  if (band.fullBy === undefined || below === undefined) return band;
+  const way = Math.min(1, (sig - below.maxSig) / (band.fullBy - below.maxSig));
+  const roar = ROAR_AT_FIRST + (1 - ROAR_AT_FIRST) * way;
+  return {
+    selfGain: below.selfGain + (band.selfGain - below.selfGain) * way,
+    cutoffHz: below.cutoffHz * (band.cutoffHz / below.cutoffHz) ** way,
+    layers: {
+      ...band.layers,
+      cavitation: band.layers.cavitation * roar,
+      rattle: band.layers.rattle * roar,
+    },
   };
 }
 

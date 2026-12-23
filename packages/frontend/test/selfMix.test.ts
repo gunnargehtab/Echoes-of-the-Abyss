@@ -12,13 +12,23 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { LID, PERSISTENCE, SIM, SelfEventKind, type SelfEvent } from '@echoes/shared';
+import {
+  ACTIVE_SONAR,
+  LID,
+  PERSISTENCE,
+  SILENT_RUNNING,
+  SIM,
+  SelfEventKind,
+  UNIT_STATS,
+  type SelfEvent,
+} from '@echoes/shared';
 import {
   BED_TRIM,
   SELF_BANDS,
   SILENT_MIX,
   SOUR_MIX,
   bandFor,
+  isQuiet,
   selfMixFor,
   sourMixFor,
 } from '../src/audio/selfNoise.ts';
@@ -30,20 +40,33 @@ import {
   markOpacity,
   precedenceTiming,
 } from '../src/audio/precedence.ts';
-import { SelfMixer, type SelfAudioFrame, type SelfSink } from '../src/audio/selfMixer.ts';
+import {
+  OWN_GUNS_GAP_S,
+  SelfMixer,
+  returnDelayS,
+  type SelfAudioFrame,
+  type SelfSink,
+} from '../src/audio/selfMixer.ts';
 import type { SourMix } from '../src/audio/selfNoise.ts';
-import { PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
+import { EXPOSURE_TAIL_S, PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 
 function recorder() {
   const calls: string[] = [];
   const worldGains: number[] = [];
-  const returns: { at: number; pan: number }[] = [];
+  const worldRamps: number[] = [];
+  const returns: { at: number; pan: number; near: number; contactId?: number }[] = [];
+  const guns: { at: number; guns: number }[] = [];
   const sourMixes: SourMix[] = [];
   const sink: SelfSink = {
     bed: () => calls.push('bed'),
-    world: (gain) => worldGains.push(gain),
+    world: (gain, _now, rampS) => {
+      worldGains.push(gain);
+      worldRamps.push(rampS);
+    },
     transmit: () => calls.push('transmit'),
-    ret: (at, pan) => returns.push({ at, pan }),
+    routinePing: () => calls.push('routinePing'),
+    ret: (at, pan, near, contactId) => returns.push({ at, pan, near, contactId }),
+    ownGuns: (at, count) => guns.push({ at, guns: count }),
     exposure: () => calls.push('exposure'),
     breakSilence: () => calls.push('breakSilence'),
     underFire: () => calls.push('underFire'),
@@ -51,7 +74,7 @@ function recorder() {
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
   };
-  return { sink, calls, worldGains, returns, sourMixes };
+  return { sink, calls, worldGains, worldRamps, returns, guns, sourMixes };
 }
 
 function frame(over: Partial<SelfAudioFrame> = {}): SelfAudioFrame {
@@ -69,6 +92,13 @@ function frame(over: Partial<SelfAudioFrame> = {}): SelfAudioFrame {
 
 const event = (kind: SelfEventKind, unitId = 1, bearing?: number): SelfEvent =>
   bearing === undefined ? { kind, unitId } : { kind, unitId, bearing };
+
+/** A picket's set going round, as the server tells it apart from an order. */
+const routine = (unitId: number): SelfEvent => ({
+  kind: SelfEventKind.Ping,
+  unitId,
+  routine: true,
+});
 
 describe('self-noise bands', () => {
   it('attenuates the world bus as your own SIG climbs', () => {
@@ -137,6 +167,34 @@ describe('self-noise bands', () => {
         `the step into ${SELF_BANDS[i]!.label} moved: ${authored} authored, ${mixed} mixed`
       );
     }
+  });
+
+  it('climbs into its last two rows rather than stepping up to them', () => {
+    // A harvester sails at SIG 40 and cuts at 45, and a Consortium fleet is at 64 for a
+    // Caisson in it and at 68 while a harvester cuts at Overburden. Stepped over, the
+    // floor of the mix rose and fell with each of them, with no fight on.
+    const at = (sig: number) => selfMixFor(sig, false);
+    const upDb = (from: number, to: number): number =>
+      20 * Math.log10(at(to).selfGain / at(from).selfGain);
+    assert.ok(upDb(40, 45) < 2, `a harvester at work is ${upDb(40, 45).toFixed(1)} dB of plant`);
+    assert.ok(upDb(64, 68) < 1);
+    for (const row of [2, 3]) {
+      const band = SELF_BANDS[row]!;
+      const edge = SELF_BANDS[row - 1]!.maxSig;
+      assert.equal(at(edge + 1).label, band.label, 'the row still turns at its edge');
+      assert.ok(at(edge + 1).layers.stroke === band.layers.stroke, 'and its strokes with it');
+      for (let sig = edge + 1; sig <= band.maxSig; sig++) {
+        const [was, is] = [at(sig - 1), at(sig)];
+        assert.ok(is.selfGain >= was.selfGain && is.cutoffHz >= was.cutoffHz, `SIG ${sig}`);
+        assert.ok(is.layers.cavitation >= was.layers.cavitation, `SIG ${sig}`);
+        assert.ok(is.layers.rattle >= was.layers.rattle, `SIG ${sig}`);
+      }
+      const top = at(band.maxSig);
+      assert.deepEqual(top.layers, band.layers, '§4’s row is what it comes to');
+      assert.equal(top.selfGain, band.selfGain * BED_TRIM);
+    }
+    const [first, last] = [at(66).layers.cavitation, at(100).layers.cavitation];
+    assert.ok(first > 0 && first < last / 3, 'the roar is all there at once');
   });
 
   it('goes narrow as well as quiet when running silent', () => {
@@ -329,11 +387,39 @@ describe('self mixer', () => {
     const { sink } = recorder();
     const mixer = new SelfMixer(sink);
     mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Exposed, 1, 0)] }), 0);
-    assert.equal(mixer.activeRung, 'self-exposure');
+    assert.equal(mixer.rungAt(0), 'self-exposure');
 
     // Pressing ping while being lit must not stop the door slamming.
     mixer.update(frame({ tick: 2, events: [event(SelfEventKind.Ping, 3)] }), 0.3);
-    assert.equal(mixer.activeRung, 'self-exposure');
+    assert.equal(mixer.rungAt(0.3), 'self-exposure');
+  });
+
+  it('goes on holding the water for a ping sent under a strike, once the strike is over', () => {
+    // The strike's claim is over long before the ping's. With one claim between them
+    // the ping was dropped, and its last echoes came back under a plant at full level.
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Exposed, 1, 0)] }), 0);
+    mixer.update(
+      frame({
+        tick: 2,
+        events: [event(SelfEventKind.Ping, 3)],
+        returns: [{ rangeM: 850, pan: 0 }],
+      }),
+      0.4
+    );
+    assert.equal(mixer.rungAt(0.9), 'self-exposure');
+    assert.equal(mixer.rungAt(2.6), 'self', 'the last echo is still to come');
+    assert.equal(mixer.rungAt(4), null);
+  });
+
+  it('gives the mix back while the strike’s tail is still sounding', () => {
+    // Held down for as long as the tail, there was a second with nothing in it, in
+    // the moment a player most needs to hear what is near.
+    const mixer = new SelfMixer(recorder().sink);
+    mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Exposed, 1, 0)] }), 0);
+    assert.equal(mixer.rungAt(0.5), 'self-exposure');
+    assert.equal(mixer.rungAt(EXPOSURE_TAIL_S * 0.6), null);
   });
 
   it('releases the top rung once the cue has run its course', () => {
@@ -341,7 +427,7 @@ describe('self mixer', () => {
     const mixer = new SelfMixer(sink);
     mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Exposed, 1, 0)] }), 0);
     mixer.update(frame({ tick: 2 }), 10);
-    assert.equal(mixer.activeRung, null);
+    assert.equal(mixer.rungAt(10), null);
   });
 
   it('orders ping returns by range across the three-second window', () => {
@@ -369,10 +455,350 @@ describe('self mixer', () => {
     assert.ok(byTime[byTime.length - 1]!.at <= PING_RETURN_WINDOW_S + 1e-9);
   });
 
+  it('brings each echo back when its range says, whatever else the ping found', () => {
+    // §5: "ordered by range so near contacts return first". Spread against the
+    // furthest thing found, a lone contact came back at three seconds whether it
+    // was at 850 m or at 50, and the delay said nothing (#2229).
+    const alone = (rangeM: number): number => {
+      const { sink, returns } = recorder();
+      new SelfMixer(sink).update(frame({ returns: [{ rangeM, pan: 0 }] }), 0);
+      return returns[0]!.at;
+    };
+    const { sink, returns } = recorder();
+    new SelfMixer(sink).update(
+      frame({
+        returns: [
+          { rangeM: 100, pan: 0 },
+          { rangeM: 850, pan: 0 },
+        ],
+      }),
+      0
+    );
+    assert.equal(alone(100), returns[0]!.at, 'a near contact’s echo moved for a far one’s');
+    assert.ok(alone(100) < 1 && alone(850) > 2.5, `${alone(100)} s and ${alone(850)} s`);
+    assert.ok(alone(850) <= PING_RETURN_WINDOW_S);
+    assert.equal(returnDelayS(ACTIVE_SONAR.REVEAL_RADIUS_M), PING_RETURN_WINDOW_S);
+    assert.ok(returns[0]!.near > returns[1]!.near, 'and near ones are heard to be near');
+  });
+
+  it('holds the water down until the last echo is in', () => {
+    // A ping is SIG 95, so its own returns come back into full plant.
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(
+      frame({ events: [event(SelfEventKind.Ping)], returns: [{ rangeM: 850, pan: 0 }] }),
+      0
+    );
+    mixer.update(frame({ tick: 12 }), 2.4);
+    assert.equal(mixer.rungAt(2.4), 'self');
+    mixer.update(frame({ tick: 24 }), 3.4);
+    assert.equal(mixer.rungAt(3.4), null);
+  });
+
+  it('never lets a second cue cut short the claim of the first', () => {
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Ping)] }), 0);
+    mixer.update(frame({ tick: 13, events: [event(SelfEventKind.Damaged, 4)] }), 0.2);
+    mixer.update(frame({ tick: 25 }), 1.2);
+    assert.equal(mixer.rungAt(1.2), 'self', 'a knock let the water up over the ping');
+  });
+
   it('schedules nothing when no ping is resolving', () => {
     const { sink, returns } = recorder();
     new SelfMixer(sink).update(frame(), 0);
     assert.equal(returns.length, 0);
+  });
+});
+
+describe('one cue for one thing that happened (#2229)', () => {
+  it('sounds each kind once a tick, however many hulls it happened to', () => {
+    // §4 states it for the bite: six copies of one sound at one instant are one
+    // piece of news at six times the amplitude. An ambush is four hulls breaking
+    // silence together, and it came out 11 dB over one.
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    const kinds = [
+      [SelfEventKind.BreakSilence, 'breakSilence'],
+      [SelfEventKind.Ping, 'transmit'],
+      [SelfEventKind.Damaged, 'underFire'],
+      [SelfEventKind.SourBleed, 'sourBite'],
+      [SelfEventKind.HarvesterIdle, 'notice'],
+    ] as const;
+    const events = kinds.flatMap(([kind]) => [1, 2, 3, 4].map((unitId) => event(kind, unitId)));
+    // Two pickets that have fallen into step stay in step, their cadence being
+    // fixed, and neither may use up the ping that was asked for.
+    mixer.update(frame({ tick: 12, events: [routine(8), routine(9), ...events] }), 0);
+    for (const cue of [...kinds.map(([, each]) => each), 'routinePing']) {
+      assert.equal(calls.filter((call) => call === cue).length, 1, `${cue}, several hulls`);
+    }
+  });
+
+  it('sounds an ambush once, though the hulls come out of it one at a time', () => {
+    // Those that have to close first break silence a snapshot or two apart, and
+    // eight in a row was one unbroken slam.
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    for (let i = 0; i < 6; i++) {
+      const events = [event(SelfEventKind.BreakSilence, i)];
+      mixer.update(frame({ tick: 12 * (i + 1), events }), i / SIM.ECHO_HZ);
+    }
+    assert.equal(calls.filter((call) => call === 'breakSilence').length, 1);
+    // And the next one, a while later, is another.
+    mixer.update(frame({ tick: 300, events: [event(SelfEventKind.BreakSilence, 9)] }), 5);
+    assert.equal(calls.filter((call) => call === 'breakSilence').length, 2);
+  });
+
+  it('holds a band a moment after the fleet leaves it, and takes a louder one at once', () => {
+    // §4's bands are read off a maximum, and two hulls at 40 and 45 changed the
+    // plant, the water and the score five times a second.
+    const labels: string[] = [];
+    const { sink } = recorder();
+    const mixer = new SelfMixer({ ...sink, bed: (mix) => labels.push(mix.label) });
+    const at = (tick: number, fleetSig: number): string => {
+      mixer.update(frame({ tick: tick * 12, fleetSig }), tick / SIM.ECHO_HZ);
+      return labels.at(-1)!;
+    };
+    for (let tick = 0; tick < 25; tick++) at(tick, tick % 2 === 0 ? 40 : 45);
+    assert.deepEqual([...new Set(labels.slice(1))], ['machinery'], 'the plant stuttered');
+    assert.equal(at(26, 90), 'full plant', 'louder waits for nothing');
+    assert.equal(at(27, 10), 'full plant');
+    assert.equal(mixer.heardSig, 90, 'and the score is told the same');
+    assert.equal(at(27 + 2 * SIM.ECHO_HZ, 10), 'hull creak');
+  });
+
+  it('winds down, inside a band and out of one, so that a fight is not a pump', () => {
+    // A gun is twenty or so of SIG for two seconds, and the last two rows go up with it.
+    // Let go of as fast, a fleet that idles in full plant pumps the whole mix with it.
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    const at = (now: number, fleetSig: number): number => {
+      mixer.update(frame({ tick: Math.round(now * SIM.TICK_HZ), fleetSig }), now);
+      return mixer.heardSig;
+    };
+    at(0, 68);
+    assert.equal(at(1, 89), 89, 'louder waits for nothing');
+    const [soon, later] = [at(2, 68), at(4, 68)];
+    assert.ok(soon > 84 && later < soon - 4, `${soon} a second on, and ${later} after three`);
+    assert.equal(at(12, 68), 68, 'and it gets there');
+    // Out of the band altogether, it is the one below from the top of it.
+    at(13, 89);
+    assert.equal(at(14.4, 45), 89, 'the premise: the band is held');
+    assert.equal(at(14.6, 45), 65);
+    assert.ok(at(15.6, 45) < 65);
+    assert.equal(at(25, 45), 45);
+  });
+
+  it('hears the player’s own guns, a broadside as one heavy sound', () => {
+    // Nothing had voiced them. §1's third law is that your own noise is audible
+    // to you, and a gun is the loudest thing most hulls do.
+    const { sink, guns } = recorder();
+    const mixer = new SelfMixer(sink);
+    const shots = (n: number) =>
+      Array.from({ length: n }, (_, unitId) => event(SelfEventKind.Fired, unitId, 0.4));
+    mixer.update(frame({ tick: 12, events: shots(3) }), 0);
+    assert.equal(guns.length, 1);
+    assert.equal(guns[0]!.guns, 3);
+    assert.ok(guns[0]!.at < 1 / SIM.ECHO_HZ, 'the first is heard before the next snapshot');
+    // Inside the gap they wait, and add their weight to the next.
+    mixer.update(frame({ tick: 24, events: shots(2) }), OWN_GUNS_GAP_S * 0.4);
+    mixer.update(frame({ tick: 36, events: shots(1) }), OWN_GUNS_GAP_S * 0.8);
+    assert.equal(guns.length, 1, 'a drum roll on the bus the exposure strike rides');
+    mixer.update(frame({ tick: 48 }), OWN_GUNS_GAP_S * 2);
+    assert.equal(guns[1]!.guns, 3, 'three shots went unheard');
+    assert.equal(mixer.rungAt(OWN_GUNS_GAP_S * 2), null, 'and none of it ducks the water');
+  });
+
+  it('keeps no beat, though there is a shot on every snapshot', () => {
+    // Sounded on the tick, a fight was a pulse at 0.6 s to the millisecond for as
+    // long as it lasted, and an exact beat is the Consortium's (§8).
+    const { sink, guns } = recorder();
+    const mixer = new SelfMixer(sink);
+    for (let i = 0; i < 20 * SIM.ECHO_HZ; i++) {
+      const events = [event(SelfEventKind.Fired, 3, 0.4)];
+      mixer.update(frame({ tick: 12 * (i + 1), events }), i / SIM.ECHO_HZ);
+    }
+    const gaps = guns.slice(1).map((shot, i) => shot.at - guns[i]!.at);
+    assert.ok(Math.min(...gaps) >= OWN_GUNS_GAP_S - 1e-9, `two came ${Math.min(...gaps)} s apart`);
+    const alike = gaps.slice(1).filter((gap, i) => Math.abs(gap - gaps[i]!) < 0.01).length;
+    assert.ok(alike < gaps.length / 5, `${alike} of ${gaps.length} gaps are the one before again`);
+  });
+
+  it('gives a picket’s routine ping its own small sound, and the commander theirs', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(frame({ tick: 12, events: [routine(5)] }), 0);
+    assert.deepEqual(
+      calls.filter((call) => call !== 'bed'),
+      ['routinePing'],
+      'a door slammed that nobody slammed'
+    );
+    assert.equal(mixer.rungAt(0), null);
+    mixer.update(frame({ tick: 24, events: [event(SelfEventKind.Ping, 6)] }), 1);
+    assert.ok(calls.includes('transmit'));
+  });
+
+  it('opens the water for a hull that goes silent, though the rest are still loud', () => {
+    // §4 promises the moment to "the first time a player toggles it", and the
+    // whole force silent at once is a thing no counted skirmish ever did.
+    const { sink, worldGains } = recorder();
+    const mixer = new SelfMixer(sink);
+    const heard = (over: Partial<SelfAudioFrame>, now: number): number => {
+      mixer.update(frame(over), now);
+      mixer.applyChain(null, now);
+      return worldGains.at(-1)!;
+    };
+    const before = heard({ tick: 12, fleetSig: 30 }, 0);
+    const swell = heard({ tick: 24, fleetSig: 30, quieted: true }, 0.2);
+    assert.ok(20 * Math.log10(swell / before) >= 5.9, `${swell / before} is not +6 dB`);
+    assert.ok(swell <= SILENT_MIX.WORLD_GAIN);
+    assert.equal(heard({ tick: 36, fleetSig: 30 }, 2), swell, 'and holds long enough to hear');
+    assert.equal(heard({ tick: 48, fleetSig: 30 }, 4), before, 'then agrees with the HUD again');
+  });
+
+  it('opens it though a contact has just arrived, and not though the player is being lit', () => {
+    // "Whatever the rest are doing". A contact claims the water for nearly half of a
+    // match, so as often as not the swell was the bus coming back to where it was.
+    const { sink, worldGains } = recorder();
+    const mixer = new SelfMixer(sink);
+    const under = (rung: 'contact' | null, now: number): number => {
+      mixer.applyChain(rung, now);
+      return worldGains.at(-1)!;
+    };
+    mixer.update(frame({ tick: 12, fleetSig: 30, quieted: true }), 0);
+    const open = under(null, 0);
+    assert.equal(under('contact', 0.2), open, 'an arrival shut the water a hull had just opened');
+    mixer.update(frame({ tick: 60, fleetSig: 30 }), 4);
+    assert.ok(under('contact', 4) < 1, 'and after it, a contact is a contact again');
+    mixer.update(
+      frame({
+        tick: 120,
+        fleetSig: 30,
+        quieted: true,
+        events: [event(SelfEventKind.Exposed, 1, 0)],
+      }),
+      9
+    );
+    assert.ok(under(null, 9) < open, 'nothing holds the water open over an exposure');
+  });
+
+  it('does not shut it, when the swell is over, for what arrived under it', () => {
+    // Put off until the three seconds are up, the arrival's claim shuts the sea then: for
+    // a contact the water was open over, and two seconds after it was heard.
+    const { sink, worldGains } = recorder();
+    const mixer = new SelfMixer(sink);
+    const silent = { fleetSig: 4, silentRunning: true };
+    const chain = (now: number, arrivedAt: number): number => {
+      mixer.applyChain('contact', now, arrivedAt);
+      return worldGains.at(-1)!;
+    };
+    mixer.update(frame({ tick: 12, ...silent, quieted: true }), 0);
+    const open = chain(1, 1);
+    mixer.update(frame({ tick: 204, ...silent }), 3.2);
+    assert.equal(chain(3.2, 1), open);
+    assert.ok(chain(3.4, 3.4) < open, 'one that comes after it is an arrival like any other');
+  });
+
+  it('lets go of the fleet and of its swell when nobody describes it any more', () => {
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(frame({ tick: 12, fleetSig: 80, quieted: true }), 0);
+    assert.ok(mixer.isOpen(1) && mixer.heardSig === 80, 'the premise');
+    mixer.letGo();
+    assert.equal(mixer.isOpen(1), false);
+    assert.equal(mixer.heardSig, 0);
+  });
+
+  it('opens it as fast over an arrival as over nothing', () => {
+    // Lifting the arrival's claim is a rise like any other, and the slow ramp for
+    // those was still 1.6 dB short when the three seconds were up.
+    const swell = (rung: 'contact' | null): { gain: number; rampS: number } => {
+      const { sink, worldGains, worldRamps } = recorder();
+      const mixer = new SelfMixer(sink);
+      mixer.update(frame({ tick: 12, fleetSig: 30 }), 0);
+      mixer.applyChain(rung, 0);
+      mixer.update(frame({ tick: 24, fleetSig: 30, quieted: true }), 0.2);
+      mixer.applyChain(rung, 0.2);
+      return { gain: worldGains.at(-1)!, rampS: worldRamps.at(-1)! };
+    };
+    assert.deepEqual(swell('contact'), swell(null));
+  });
+
+  it('opens it once for an order given with a shot still ringing', () => {
+    // A hull told to be silent is quiet a second later, and the one stopped beside it
+    // rings on for another. The swell ran out before the wait did, so the sea opened,
+    // shut and opened again with the label reading the same throughout.
+    const orderedS = 1;
+    for (const ringsS of [orderedS, 1.8]) {
+      const labels: string[] = [];
+      const { sink, worldGains } = recorder();
+      const mixer = new SelfMixer({ ...sink, bed: (mix) => labels.push(mix.label) });
+      for (let tick = 0; tick < 12 * SIM.ECHO_HZ; tick++) {
+        const now = tick / SIM.ECHO_HZ;
+        const over = { fleetSig: now < ringsS ? 70 : 4, quieted: now === orderedS };
+        mixer.update(frame({ tick: tick * 12, silentRunning: true, ...over }), now);
+        mixer.applyChain(null, now);
+      }
+      const open = worldGains.map((gain) => gain > 1);
+      const from = ringsS * SIM.ECHO_HZ;
+      assert.equal(open.indexOf(true), from, `the force is quiet at ${ringsS} s`);
+      assert.ok(!open.slice(from).includes(false), 'the sea opened, and shut again');
+      assert.equal(labels[from], 'silent running', 'and the plant goes with it');
+    }
+  });
+
+  it('is silent only while it is quiet, whatever posture it is in', () => {
+    // docs/systems-echo.md §6: a cut drive "cannot quieten a hull that is loud for
+    // another reason". A stopped flight round a singing Cantus reads SIG 80 on the
+    // meter, and the mix played the quietest plant there is and opened the sea.
+    assert.equal(isQuiet(true, 8), true);
+    assert.equal(isQuiet(true, 72), false);
+    assert.equal(isQuiet(false, 8), false);
+    const labels: string[] = [];
+    const { sink, worldGains } = recorder();
+    const mixer = new SelfMixer({ ...sink, bed: (mix) => labels.push(mix.label) });
+    const at = (tick: number, fleetSig: number, silentRunning = true): string => {
+      mixer.update(frame({ tick: tick * 12, fleetSig, silentRunning }), tick / SIM.ECHO_HZ);
+      mixer.applyChain(null, tick / SIM.ECHO_HZ);
+      return labels.at(-1)!;
+    };
+    assert.equal(at(1, 80), 'full plant');
+    assert.ok(worldGains.at(-1)! < 1, 'and the player is as deaf as the meter says');
+    assert.equal(mixer.heardSilent, false, 'the score is told the same');
+    // The order that quietens a loud fleet is heard at once.
+    assert.equal(at(100, 60, false), 'machinery');
+    assert.equal(at(101, 8), 'silent running');
+    assert.equal(mixer.heardSilent, true);
+  });
+
+  it('does not swap the plant for the sea with every shot of a stopped fleet', () => {
+    // Weapons work with the drive cut, and each shot is loud for two seconds. Held to
+    // every gun in the roster: with a wait three seconds long the sea opened and shut
+    // on every shot of a Bulwark's.
+    const loudS = SILENT_RUNNING.BREAK_SILENCE_DURATION_S;
+    const reloads = new Set(Object.values(UNIT_STATS).map((unit) => unit.attackCooldownS));
+    for (const reloadS of [...reloads].filter((reload) => reload > loudS)) {
+      const labels: string[] = [];
+      const { sink } = recorder();
+      const mixer = new SelfMixer({ ...sink, bed: (mix) => labels.push(mix.label) });
+      for (let tick = 0; tick < 60 * SIM.ECHO_HZ; tick++) {
+        const now = tick / SIM.ECHO_HZ;
+        const fleetSig = now % reloadS < loudS ? 34 : 4;
+        mixer.update(frame({ tick: tick * 12, fleetSig, silentRunning: true }), now);
+      }
+      assert.ok(
+        !labels.includes('silent running'),
+        `the sea opened between shots ${reloadS} s apart`
+      );
+    }
+  });
+
+  it('keeps an engagement that opened behind a hidden tab one engagement', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.miss(frame({ tick: 60, events: [event(SelfEventKind.Damaged, 7)] }));
+    mixer.update(frame({ tick: 120, events: [event(SelfEventKind.Damaged, 7)] }), 0);
+    assert.ok(!calls.includes('underFire'), 'the log wrote its row while the tab was away');
   });
 });
 
@@ -447,7 +873,7 @@ describe('under fire and the idle notice', () => {
 
     assert.equal(calls.filter((c) => c === 'notice').length, 1);
     assert.equal(after, before, 'the notice claims no rung');
-    assert.equal(mixer.activeRung, null);
+    assert.equal(mixer.rungAt(1), null);
   });
 });
 
@@ -553,7 +979,7 @@ describe('the sour bite', () => {
     mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Exposed, 1, 0)] }), 0);
     mixer.update(frame({ tick: 2, events: [event(SelfEventKind.SourBleed, 2)] }), 0.2);
 
-    assert.equal(mixer.activeRung, 'self-exposure');
+    assert.equal(mixer.rungAt(0.2), 'self-exposure');
   });
 
   it('leaves the contact bus alone while merely souring', () => {
@@ -568,7 +994,7 @@ describe('the sour bite', () => {
     const souring = worldGains[worldGains.length - 1]!;
 
     assert.equal(souring, clean);
-    assert.equal(mixer.activeRung, null);
+    assert.equal(mixer.rungAt(1), null);
   });
 
   it('drives the texture from the frame every tick', () => {
@@ -626,6 +1052,34 @@ describe('the exposure strike, with one bearing per ping (#1290)', () => {
     mixer.update(frame({ tick: 6, events: lit }), 0);
     mixer.update(frame({ tick: 6, events: lit }), 0.05);
     assert.deepEqual(pans, [-1, 1]);
+  });
+
+  it('strikes softer for a contact that has just done it, and in full for any other', () => {
+    // A picket's set lights a base every twenty seconds for as long as a siege lasts,
+    // and the loudest thing in the game went off on a clock. Known by its bearing, which
+    // is another hull's from one ping to the next, it would be struck in full half the
+    // time, and a second enemy beside it as though it were the first.
+    const { sink } = recorder();
+    const levels: number[] = [];
+    sink.exposure = (_now, _pan, level) => levels.push(level);
+    const mixer = new SelfMixer(sink);
+    const lit = (second: number, bearing: number, contactId?: number): number => {
+      const events = [{ ...event(SelfEventKind.Exposed, 1, bearing), contactId }];
+      mixer.update(frame({ tick: second * SIM.TICK_HZ, events }), second);
+      return levels.at(-1)!;
+    };
+    assert.equal(lit(10, 3.1, 7), 1);
+    assert.equal(lit(30, 0.4, 7), 0.5, 'the same one, told to a hull on its other side');
+    assert.equal(lit(35, 0.4, 8), 1, 'another, from where that came from');
+    for (const second of [50, 70, 90, 110]) {
+      assert.equal(lit(second, 0.4, 7), 0.5, `still at it at ${second} s`);
+    }
+    assert.equal(lit(160, 0.4, 7), 1, 'and after a while without, it is news');
+    assert.equal(lit(170, 0.4), 1);
+    assert.equal(lit(180, 0.4), 1, 'whoever the chart cannot place is not the last one again');
+    // A rematch hands the same handles out again, on a clock that starts from nothing.
+    mixer.reset();
+    assert.equal(lit(30, 0.4, 7), 1, 'the match before is not this one');
   });
 
   it('strikes once, unpanned, on a tick that carries no bearing', () => {

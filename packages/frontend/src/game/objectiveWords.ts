@@ -97,6 +97,29 @@ export function statusClass(objective: ObjectiveView, closed = false): StatusCla
 }
 
 /**
+ * The status icon's shape (§10.5, #2182). A dashed ring while the row is still
+ * in play, a ring round a dot once it holds or is done, and a ring crossed once
+ * it is lost. It stands at the row's left in the status word's own ink, so a
+ * row's state is a shape as well as a word and a colour (§11).
+ */
+export type StatusMark = 'open' | 'held' | 'lost';
+
+export function statusMark(cls: StatusClass): StatusMark {
+  switch (cls) {
+    case 'met':
+    case 'kept':
+      return 'held';
+    case 'failed':
+    case 'spent':
+      return 'lost';
+    case 'pending':
+    case 'budget':
+    case 'record':
+      return 'open';
+  }
+}
+
+/**
  * Whether the row decides the result. Required rows are the plain case and
  * carry no word; a critical row loses the mission when it is missed, and an
  * optional one is read at the close and counted by nothing.

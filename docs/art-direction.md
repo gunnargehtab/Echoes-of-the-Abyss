@@ -4219,7 +4219,10 @@ of every chrome colour in the frontend.
 
 ### Style
 
-- Transparent glass panels
+- Transparent glass panels. In the port and the lobby a panel is plate VI's card. In a
+  match it is liquid glass tinted for its navy: a lens that magnifies the water behind it
+  and bends it across a clear rim, over a field frosted 0.6 to 1.5 px and veiled at 18 %
+  ([style-neon-noir.md](style-neon-noir.md), "Navy dress").
 - Soft blue holographic overlays
 - Pressure gauge motifs
 - Sonar-inspired minimap
@@ -4243,10 +4246,19 @@ status line, and the command panel keeps its full-size targets ([ui-ux.md](ui-ux
 
 ### Fonts
 
-- Angular industrial font for Bathyarch
-- Soft rounded font for Pelagia
-- Sharp serif font for Hadron
-- Blocky military font for Abyssal
+A navy's faces are its glass's ([ui-ux.md](ui-ux.md) §12.5). This list was the brief before
+the HUD was drawn. A first set of faces, from the four material directions, was built and
+not accepted (#2178), and the owner took the glass's faces on 20 December 2026 (#2182):
+
+- Bathyarch: Oxanium, the *angular industrial* face asked for.
+- Pelagia: Audiowide, wide and round, for *soft rounded*.
+- Hadron: Bruno Ace SC, sharp small capitals with blade-cut joins. The brief asked for a
+  sharp *serif*, and the serif was dropped: Cinzel, the sharp serif tried, read as old
+  beside the other three.
+- Abyssal: Saira Stencil One, a stencil for *blocky military*.
+
+Every readout is in a tabular mono face in all four, and labels, a key's words and prose
+in one body face for all four, Saira.
 
 ### UI FX
 

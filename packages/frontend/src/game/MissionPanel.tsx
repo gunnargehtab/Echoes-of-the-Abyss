@@ -24,7 +24,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { remaining, stamp } from './clock.ts';
 import { fitPanel } from './panelFit.ts';
-import { progressWords, statusClass, statusWord, weightWord } from './objectiveWords.ts';
+import {
+  progressWords,
+  statusClass,
+  statusMark,
+  statusWord,
+  weightWord,
+} from './objectiveWords.ts';
+import { statusIcon } from './statusIcon.tsx';
 import {
   type BoundSig,
   type MissionAbility,
@@ -32,6 +39,7 @@ import {
   type MissionView,
   type ObjectiveView,
 } from '@echoes/shared';
+import { GlassBacking } from './GlassBacking.tsx';
 
 /**
  * A SIG figure in §3's form — three digits, zero-padded, "so the digit count
@@ -193,6 +201,7 @@ export function MissionPanel({
 
   return (
     <section ref={panelRef} className="objectives" aria-label="Objectives">
+      <GlassBacking small noDrop />
       <header className="objectives-title">
         <span>ORDERS</span>
         {/* Two different numbers can stand here, and which one depends on
@@ -248,14 +257,18 @@ export function MissionPanel({
         {view.objectives.length === 0 && <p className="objectives-empty">no orders</p>}
         {view.objectives.map((objective) => {
           const marker = markerFor(objective);
-          const className = `objectives-row ${statusClass(objective)}`;
+          const cls = statusClass(objective);
+          const className = `objectives-row ${cls}`;
           const weight = weightWord(objective);
           const progress = progressWords(objective);
           const body = (
             <>
-              {/* Status is carried as a word as well as a colour and a weight,
-                  per §11, and the word follows what kind of row this is
-                  (`objectiveWords.ts`, #1883). */}
+              {/* Status is carried as a word as well as a colour, a weight
+                  and a shape, per §11, and the word follows what kind of row
+                  this is (`objectiveWords.ts`, #1883). The word stands on a
+                  line of its own over the reading, the icon at its left
+                  (§10.5, #2182). */}
+              {statusIcon(statusMark(cls))}
               <span className="objectives-status">{statusWord(objective)}</span>
               {/* Authored, in-register, verbatim. A mission states its goals in
                   the voice of whoever is setting them; the client never
@@ -293,18 +306,14 @@ export function MissionPanel({
                 <span className="objectives-gloss">{objective.gloss}</span>
               )}
               {progress !== undefined && <span className="objectives-progress">{progress}</span>}
-              {/* A hold's countdown, under the status word rather than in the
-                  counter's slot: there it narrowed the reading and cost the
-                  panel a line, which overflowed it during a silence debt or a
-                  stalled walk (#1622). Beside the gloss where the row has one,
-                  at the reading's foot where it does not — App.css places it.
+              {/* A hold's countdown, on the status word's line: there it adds
+                  no line, where under the word or in a column of its own it
+                  narrowed the reading or cost the panel one (#1622, #2182).
                   The figure that moves is hidden from the live region, which
                   would read it out every second over every objective; the end
                   is said once instead, in the clock's own form (§10.5, #1611). */}
               {objective.endsAtTick !== undefined && (
-                <span
-                  className={`objectives-clock${objective.gloss === undefined ? '' : ' glossed'}`}
-                >
+                <span className="objectives-clock">
                   {tick !== undefined && (
                     <span aria-hidden="true">{remaining(objective.endsAtTick - tick)}</span>
                   )}

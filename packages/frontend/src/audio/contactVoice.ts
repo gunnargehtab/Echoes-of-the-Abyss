@@ -25,17 +25,57 @@ import {
   type FaunaSpecies,
   type OrdnanceKind,
 } from '@echoes/shared';
-import { voicingFor } from './biome.ts';
+import { voicingFor, type BiomeVoicing } from './biome.ts';
+import { Layer, perBlock } from './layer.ts';
+import { lcg } from './menuBed.ts';
+import { createNoiseSource, nextShare, startNoise } from './noise.ts';
 import { identityFor, timbreFor, type ContactTimbre, type Mechanism } from './timbre.ts';
 
-/** Refresh snap, seconds. §3: "the return of a sound that was dying is itself a warning." */
-const REFRESH_SNAP_S = 0.08;
+/**
+ * Refresh snap, seconds. §3: back "to full level in 80 ms — the return of a
+ * sound that was dying is itself a warning." A time constant is a third of that:
+ * at 80 ms itself the voice was still 4 dB short when the warning was due.
+ */
+const REFRESH_SNAP_S = 0.08 / 3;
 
 /** §3: a fading contact's loop period lengthens by up to this much. */
 const DECAY_PERIOD_STRETCH = 0.4;
 
 /** Beyond this the level floor is reached; distances are in metres. */
 const FALLOFF_REFERENCE_M = 900;
+
+/**
+ * TUNABLE — the range at which the water has taken half the voice's low-pass
+ * corner, metres. §3 asks for it by name, "low-pass and level track distance",
+ * and until #2229 only the level did.
+ */
+const VEIL_REFERENCE_M = 1800;
+
+/**
+ * As far down as range may take that corner, Hz. TUNABLE.
+ *
+ * Over the thump's own partials, the highest of which is 216 Hz: what distance
+ * takes is the water's part of the sound, and a contact a small speaker can no
+ * longer find for the low-pass is not further off, it is gone.
+ */
+const VEIL_FLOOR_HZ = 320;
+
+/**
+ * How much of the biome's band each tier lets through, 0-1 — §3's veil.
+ *
+ * The three steps are the resolution ladder, heard. Tier 3 is "still lightly
+ * veiled" and Tier 4 is not, and with §8's families off (their default, #731)
+ * this is the whole of what tells them apart by ear: the same thump and the
+ * same wash, coming out from behind the water. It names nothing, so it may
+ * sound whether or not the families do.
+ */
+export const VEIL: Readonly<Record<ResolutionTier, number>> = {
+  [ResolutionTier.Silent]: 0.45,
+  [ResolutionTier.Contact]: 0.45,
+  [ResolutionTier.Bearing]: 0.45,
+  [ResolutionTier.Classification]: 0.72,
+  [ResolutionTier.Track]: 1,
+};
 
 /**
  * The unclassified thump's partials — §11's speaker profile (#663).
@@ -58,8 +98,21 @@ const FALLOFF_REFERENCE_M = 900;
  * **The same series for every unclassified contact**, which is the point: §3
  * forbids these tiers from carrying class information in their timbre, and a
  * fixed harmonic series says no more about what a contact is than a sine did.
+ *
+ * Amplitudes rather than proportions, and they carry the thump's weight: the
+ * voice's gain peaks at `DRIVE_LEVEL.THUMP_PEAK`, under every family's own
+ * strike, so how hard a thump lands is set here.
  */
-export const THUMP_PARTIALS = [0.35, 0.5, 0.25] as const;
+export const THUMP_PARTIALS = [0.6, 0.85, 0.42] as const;
+
+/** How far a voice's pitch may stand from the family's, cents either way. */
+const DETUNE_CENTS = 8;
+
+/** The biome's second arrival: how loud it is, and how fast the tap shuts, seconds. */
+const TAP = { LEVEL: 0.35, CLOSE_S: 0.012 } as const;
+
+/** The thump's fundamental, Hz — §3's 40-90 Hz, Tier 1 and everything above it. */
+const TIER_HZ = { CONTACT: 55, BEARING: 72 } as const;
 
 /** Built per context and cached; a wave is immutable and every voice wants it. */
 const THUMP_WAVE_BY_CONTEXT = new WeakMap<AudioContext, PeriodicWave>();
@@ -91,11 +144,80 @@ function thumpWave(context: AudioContext): PeriodicWave | null {
 const DRIVE_LEVEL = {
   /** Tier 3+: the faction's drive signature (§8). */
   CLASSIFIED: 0.5,
-  /** Tier 1-2: a low pressure-thump that identifies nothing (§3). */
-  THUMP: 0.35,
   /** How far a pulse lifts the voice above its own level. */
   BUMP: 1.6,
+  /**
+   * What is left of an unclassified voice between one thump and the next.
+   *
+   * Nearly nothing, and that is the fix (#2229). It was 0.35, with a 1.6x bump
+   * on it: a 55 Hz tone held for as long as the contact was tracked, wobbling
+   * by 3.4 dB. §3 asks for "a low pressure-thump ... irregular period", which
+   * is an event, and what it got was a drone. Seven of them were a chord of
+   * hum, and "humming" is the word #663 was reported in, three times.
+   */
+  THUMP: 0.02,
+  /** How hard a thump lands. As loud at its own instant as the drone was. */
+  THUMP_PEAK: 0.56,
+  /**
+   * How much harder the first one lands when the contact has just arrived.
+   *
+   * §10: "No stingers on detection. The contact voice is the stinger." It has to
+   * be able to be one. Among the voices a skirmish carries, a detection that
+   * lands like the rest of them went unheard four times in five (#2229).
+   */
+  NEWS: 1.4,
 } as const;
+
+/**
+ * How far a contact stands back once it is no longer news, linear — §3, "News".
+ * TUNABLE.
+ *
+ * It is what the next arrival has to be heard over. Range alone puts six decibels
+ * between two contacts, so struck three harder a new one would still be under something
+ * the player has known for minutes, half of the time (#2229). Five makes it one in
+ * nine. It leaves a contact two and a half kilometres off eight or more clear of the
+ * rest of the mix where its thump is strongest, in any water, and five at SIG 90, where
+ * being drowned out is the point (§4).
+ */
+const KNOWN_LEVEL = 0.56;
+
+/**
+ * A thump's shape, seconds — §3's "low pressure-thump". TUNABLE.
+ *
+ * Pressure arriving rather than a drum being hit: it swells in over a period
+ * of its own fundamental, holds, and lets go, and its pitch lands a third
+ * sharp and settles. The same shape at every range and on every contact, so it
+ * says nothing about either.
+ */
+export const THUMP = {
+  RISE_S: 0.018,
+  HOLD_S: 0.05,
+  DECAY_S: 0.14,
+  SHARP: 1.35,
+  SETTLE_S: 0.04,
+  /**
+   * How much of the time a thumping voice is really sounding: a thump and its
+   * wash against §3's period. What `load` charges the bus for it.
+   */
+  DUTY: 0.25,
+  /**
+   * The most a voice may hold its first thump back, so contacts resolved on one
+   * tick do not land on one sample. Inside §2's 30 ms onset, which is the
+   * bound on it.
+   */
+  SCATTER_S: 0.025,
+} as const;
+
+/**
+ * Tier 2's "filtered wash" — water moved by whatever the thump came off. TUNABLE.
+ *
+ * It follows the thump in and outlasts it, over a little that never leaves.
+ * Carried by every tier from 2 up: it is where the voice's low-pass can be
+ * heard working, so it is what says how far and how veiled (`VEIL`), and a
+ * contact that lost it on being classified would sound like less is known
+ * about it rather than more.
+ */
+export const WASH = { REST: 0.05, PEAK: 0.42, RISE_S: 0.09, HOLD_S: 0.26, DECAY_S: 0.32 } as const;
 
 /**
  * How far past the caller's own clock a mechanism's events are placed, seconds.
@@ -291,12 +413,29 @@ export const ENVELOPE = {
  * what lets `scheduleEvents` walk a train forward past the horizon without the
  * shape of it depending on who asked or when.
  */
-function periodAt(timbre: ContactTimbre | null, at: number): number | null {
+function periodAt(
+  timbre: ContactTimbre | null,
+  at: number,
+  draw: () => number,
+  freshness: number
+): number | null {
   // `timbre` is null exactly when `update` found no family to sound — below
   // Tier 3, or at Tier 3 with no identity — and both want the wandering thump
-  // rather than any mechanism's period. §3: "irregular period 1.2-2.5 s",
-  // deterministic in shape but not periodic.
-  if (timbre === null) return 1.85 + Math.sin(at * 1.3) * 0.65;
+  // rather than any mechanism's period. §3: "irregular period 1.2-2.5 s".
+  //
+  // Drawn, and by each voice for itself. It was a slow sine read off the clock,
+  // and a wait that depends on the moment it begins at settles into a round: every
+  // train repeated itself each eight thumps, to a thirtieth of a second, for as long
+  // as its contact was tracked. All of them settled into the same one, so a third
+  // of all pairs took strict turns for minutes on end, which is a beat, and a beat
+  // is the Consortium's (§8, #2229).
+  //
+  // And a fading contact wanders less, because §3 wants it heard to *slow*: the
+  // wander alone moves an interval by twice what the slowing does, and half of
+  // all fading trains did not sound as though they were slowing at all.
+  if (timbre === null) {
+    return 1.85 + (draw() - 0.5) * 1.3 * freshness;
+  }
   if (timbre.rateHz <= 0) return null;
   return (1 / timbre.rateHz) * (1 + (Math.sin(at * 3.7) * timbre.jitter) / 2);
 }
@@ -390,6 +529,64 @@ export interface VoiceInputs {
   biome: Biome;
   /** 0-1, where 1 is a fresh detection and 0 a fully decayed ghost. */
   freshness: number;
+  /**
+   * Seconds from now that this contact says it is news, on the one tick its
+   * voice does (`contactMixer.ts`), and absent on every other.
+   */
+  breaksInS?: number;
+  /** Whether it is struck harder for it: news that is an arrival is, once a tick. */
+  accent?: boolean;
+  /** Whether it is no longer news. Such a contact stands back (§3, "News"), … */
+  known?: boolean;
+  /** … unless the player has gone quiet, which brings it forward again (§4). */
+  forward?: boolean;
+}
+
+/**
+ * How loud a contact is, from what the server sent of it: its range, the water
+ * it is in, and how long ago it was heard. And from whether it is news.
+ *
+ * Tier 1 is level-locked: distance attenuation would leak range.
+ */
+export function levelFor(inputs: Omit<VoiceInputs, 'bearing'>): number {
+  const byRange =
+    inputs.tier === ResolutionTier.Contact || inputs.rangeM === undefined
+      ? 0.55
+      : 0.25 + 0.6 / (1 + inputs.rangeM / FALLOFF_REFERENCE_M);
+  const stands = inputs.known === true && inputs.forward !== true ? KNOWN_LEVEL : 1;
+  return byRange * voicingFor(inputs.biome).gain * inputs.freshness * stands;
+}
+
+/**
+ * The lock tone — §3's "single short lock tone on acquisition", at `at`.
+ *
+ * A sound of its own and not a part of the contact's voice. Its brackets close
+ * for every track that is acquired and a voice goes to eight contacts, so played
+ * through the voice it would be missing from one acquisition in six, and from any
+ * whose voice was taken while the tone waited for its echo.
+ *
+ * Returns the panner it stands in, so it can be moved until it sounds.
+ */
+export function playLockTone(
+  context: AudioContext,
+  destination: AudioNode,
+  at: number,
+  pan: number,
+  level: number
+): StereoPannerNode {
+  const osc = context.createOscillator();
+  const gain = context.createGain();
+  const panner = context.createStereoPanner();
+  panner.pan.value = pan;
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(1480, at);
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(0.25 * level, at + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+  osc.connect(gain).connect(panner).connect(destination);
+  osc.start(at);
+  osc.stop(at + 0.2);
+  return panner;
 }
 
 /**
@@ -406,7 +603,8 @@ export class ContactVoice {
   private readonly filter: BiquadFilterNode;
   private readonly delay: DelayNode;
   private readonly delayFeedback: GainNode;
-  private readonly delayMix: GainNode;
+  /** The echo tap, out of the graph wherever the water has no second arrival. */
+  private readonly echo: Layer;
 
   private readonly osc: OscillatorNode;
   private readonly oscGain: GainNode;
@@ -416,7 +614,6 @@ export class ContactVoice {
   private tier: ResolutionTier = ResolutionTier.Silent;
   /** The level the oscillator is being held at, which a pulse bumps around. */
   private oscBase: number = DRIVE_LEVEL.THUMP;
-  private lockToneFired = false;
   /** Absolute time of the next event this voice owes its mechanism. */
   private nextEventAt = 0;
   /**
@@ -464,6 +661,28 @@ export class ContactVoice {
   private organisePhase = 0;
   private stopped = false;
 
+  /** This voice's own share of everything the voices divide between them, 0-1. */
+  private readonly turn = nextShare();
+  /** What its thumps' waits are drawn from — see `periodAt`. */
+  private readonly draw = lcg(Math.floor(this.turn * 2 ** 31));
+  /** The thump's fundamental at this tier, Hz. */
+  private thumpHz: number = TIER_HZ.CONTACT;
+  /** Where the wash rests and how high a thump takes it; equal is no wash. */
+  private washRest = 0;
+  private washPeak = 0;
+  /** What the voice was last aimed at, so an unchanged tick writes nothing over an event. */
+  private aimed = '';
+  private heard = 0;
+  /** What the bus is charged for it, of its own level: `KNOWN_LEVEL` once it is no longer news. */
+  private costs = 1;
+  /** Whether the voice has been told anything yet: until it has, there is nothing to glide from. */
+  private placed = false;
+  /** Whether the next thump is the one that says the contact is news. */
+  private accent = false;
+  /** The delay the tap is set to, seconds, and the audio clock it may next be opened at. */
+  private delayS = 0;
+  private tapOpensAt = 0;
+
   constructor(context: AudioContext, destination: AudioNode) {
     this.context = context;
 
@@ -472,19 +691,32 @@ export class ContactVoice {
     this.panner = context.createStereoPanner();
     this.filter = context.createBiquadFilter();
     this.filter.type = 'lowpass';
+    // All aimed on every tick a contact is held, or on every thump it makes.
+    for (const param of [this.panner.pan, this.filter.frequency, this.filter.Q]) perBlock(param);
 
     this.delay = context.createDelay(1);
     this.delayFeedback = context.createGain();
     this.delayFeedback.gain.value = 0;
-    this.delayMix = context.createGain();
-    this.delayMix.gain.value = 0;
+    this.echo = new Layer(context, this.panner);
 
     this.osc = context.createOscillator();
+    perBlock(this.osc.frequency);
+    // A shade off every other voice's pitch, and always the same shade. Voices
+    // on one frequency to the cycle do not add up as separate sounds do: five
+    // tracks found on consecutive ticks cancelled to 17 dB *under* one of them
+    // (#2229). Eight cents is under what an ear calls a different note, and it
+    // is the voice's, so it says nothing about the contact.
+    //
+    // The voice that starts latest, below, is the flattest here, so the two go on
+    // parting. The other way round the sharp ones make up their late start, and
+    // every voice found on one tick comes exactly into step two seconds in, which
+    // is when they thump for the second time.
+    this.osc.detune.value = (0.5 - this.turn) * 2 * DETUNE_CENTS;
     this.oscGain = context.createGain();
     this.oscGain.gain.value = 0;
     this.noiseGain = context.createGain();
     this.noiseGain.gain.value = 0;
-    this.noise = createNoise(context);
+    this.noise = createNoiseSource(context);
 
     // source → filter → panner → out → bus, with a parallel delay tap.
     this.osc.connect(this.oscGain).connect(this.filter);
@@ -492,11 +724,45 @@ export class ContactVoice {
     this.filter.connect(this.panner);
     this.filter.connect(this.delay);
     this.delay.connect(this.delayFeedback).connect(this.delay);
-    this.delay.connect(this.delayMix).connect(this.panner);
+    this.delay.connect(this.echo.level);
     this.panner.connect(this.out).connect(destination);
 
-    this.osc.start();
-    this.noise?.start();
+    // At its own point in the cycle, for the same reason: everything a ping
+    // finds is built on one tick, and voices that start together stay together
+    // for as long as eight cents takes to part them, which is seconds.
+    this.osc.start(context.currentTime + this.turn / TIER_HZ.CONTACT);
+    if (this.noise !== null) startNoise(this.noise);
+  }
+
+  /**
+   * What this voice costs the bus, in voices sounding without a break.
+   *
+   * The crowd rule holds the bus to constant *power* (engine.ts `crowdGain`),
+   * and power is what a voice puts out rather than that it exists. A ghost at a
+   * tenth of its level costs a hundredth of a fresh contact, and charging it as
+   * one turned down the live contact to make room for something inaudible.
+   *
+   * With one exception. A contact brought forward (`forward`) is charged as though it
+   * still stood back. Charged for the 5 dB, a full bus of them, which is the usual one,
+   * would take 3 back from every voice on it: going quiet would bring what is known
+   * forward by two, and an arrival would come in 3 dB down.
+   */
+  get load(): number {
+    const duty = this.voicedMechanism === null ? THUMP.DUTY : 1;
+    return duty * (this.heard * this.costs) ** 2;
+  }
+
+  /**
+   * Bring a parameter to a value: on `rampS`, or at once where the voice has
+   * only just been built. A new voice has nothing to glide *from* but a node's
+   * defaults, so gliding opened every contact with its oscillator falling from
+   * 440 Hz to 55 and its position sliding out from dead centre — and took the
+   * lock tone down with it, 16 dB under what it is on a contact already heard,
+   * on exactly the contacts a ping finds (#2229).
+   */
+  private aim(param: AudioParam, value: number, now: number, rampS: number): void {
+    if (this.placed) param.setTargetAtTime(value, now, rampS);
+    else param.setValueAtTime(value, now);
   }
 
   /** Apply the current state of a contact. Cheap enough to call every tick. */
@@ -527,6 +793,12 @@ export class ContactVoice {
     const mechanism = timbre?.mechanism ?? null;
     if (mechanism !== this.voicedMechanism) {
       this.oscGain.gain.cancelScheduledValues(now);
+      if (this.aimed !== '') {
+        // A thump is three parameters where a strike is one, so a contact that
+        // is classified between two of them takes back all three.
+        this.osc.frequency.cancelScheduledValues(now);
+        this.noiseGain.gain.cancelScheduledValues(now);
+      }
       this.voicedMechanism = mechanism;
       this.nextEventAt = now;
       // The cycle restarts with the train it is counted along, so a contact
@@ -539,67 +811,137 @@ export class ContactVoice {
     }
 
     // --- Spatialisation: the rule at the top of this file -------------------
-    this.panner.pan.setTargetAtTime(panFor(inputs.tier, inputs.bearing), now, 0.12);
+    this.aim(this.panner.pan, panFor(inputs.tier, inputs.bearing), now, 0.12);
 
     // --- Level -------------------------------------------------------------
-    // Tier 1 is level-locked: distance attenuation would leak range.
-    const distanceLevel =
-      isContactTier || inputs.rangeM === undefined
-        ? 0.55
-        : 0.25 + 0.6 / (1 + inputs.rangeM / FALLOFF_REFERENCE_M);
-
-    const target = distanceLevel * voicing.gain * inputs.freshness;
-    // A refreshed contact snaps back; a decaying one eases down. §3 makes the
-    // snap a warning in its own right, so it must be audibly abrupt.
-    const ramp = inputs.freshness > 0.99 ? REFRESH_SNAP_S : 0.25;
-    this.out.gain.setTargetAtTime(target, now, ramp);
+    // A refreshed contact snaps back; everything else eases. §3 makes the snap a
+    // warning in its own right, so it must be audibly abrupt, and it is only one
+    // if a contact that is merely further off than it was does not do it too.
+    const back = inputs.freshness > this.heard || inputs.breaksInS !== undefined;
+    const ramp = back ? REFRESH_SNAP_S : 0.25;
+    this.aim(this.out.gain, levelFor(inputs), now, ramp);
+    this.heard = inputs.freshness;
+    this.costs = inputs.known === true ? KNOWN_LEVEL : 1;
 
     // --- Timbre ------------------------------------------------------------
-    const veil = inputs.tier >= ResolutionTier.Classification ? 1 : 0.45;
-    this.filter.frequency.setTargetAtTime(voicing.cutoffHz * veil, now, 0.2);
-    this.filter.Q.setTargetAtTime(voicing.q, now, 0.2);
-
-    this.delay.delayTime.setTargetAtTime(voicing.delayS, now, 0.3);
-    this.delayFeedback.gain.setTargetAtTime(voicing.delayFeedback, now, 0.3);
-    this.delayMix.gain.setTargetAtTime(voicing.delayS > 0 ? 0.35 : 0, now, 0.3);
+    // Far water is dull water, at the tiers that were sent a range. Tier 1 was
+    // not, and a corner that moved would be the range it is not allowed to say.
+    const reach =
+      isContactTier || inputs.rangeM === undefined ? 1 : 1 / (1 + inputs.rangeM / VEIL_REFERENCE_M);
+    const corner = voicing.cutoffHz * (VEIL[inputs.tier] ?? 1) * reach;
+    this.aim(this.filter.frequency, Math.max(VEIL_FLOOR_HZ, corner), now, 0.2);
+    this.aim(this.filter.Q, voicing.q, now, 0.2);
+    this.tap(voicing, now);
 
     if (timbre !== null) {
       // Tier 3+ carries the timbre family of whatever the contact is (§8,
       // §8.1). Below that it must not: §3 forbids Tier 2 from "carrying class
       // information in its timbre".
+      this.aimed = '';
       this.osc.type = timbre.wave;
-      this.osc.frequency.setTargetAtTime(timbre.baseHz, now, 0.25);
+      this.aim(this.osc.frequency, timbre.baseHz, now, 0.25);
       this.oscBase = DRIVE_LEVEL.CLASSIFIED;
       this.oscGain.gain.setTargetAtTime(this.oscBase, now, 0.25);
-      this.noiseGain.gain.setTargetAtTime(voicing.noiseFloor * 0.4, now, 0.3);
+      this.noiseGain.gain.setTargetAtTime(0, now, 0.3);
     } else {
       // Tier 1-2: a low pressure-thump, 40-90 Hz, and nothing that identifies.
       // Voiced through its harmonic series rather than as a bare fundamental,
       // so the band survives a speaker that cannot reproduce 55 Hz — see
       // THUMP_PARTIALS. Assigning `type` is what puts a classified voice back
       // on a basic waveform, so the two branches are each other's undo.
-      const wave = thumpWave(this.context);
-      if (wave === null) this.osc.type = 'sine';
-      else this.osc.setPeriodicWave(wave);
-      this.osc.frequency.setTargetAtTime(isContactTier ? 55 : 72, now, 0.25);
-      this.oscBase = DRIVE_LEVEL.THUMP;
-      this.oscGain.gain.setTargetAtTime(this.oscBase, now, 0.25);
-      // Tier 2's "filtered wash"; Tier 1 stays a bare thump.
-      const wash = inputs.tier === ResolutionTier.Bearing ? 0.18 : 0;
-      this.noiseGain.gain.setTargetAtTime(wash + voicing.noiseFloor * 0.3, now, 0.3);
-    }
-
-    // --- Lock tone ---------------------------------------------------------
-    // §3: one short tone on acquisition, and it "must never sustain". Fired
-    // once per voice, so a contact that flickers at the Tier-4 boundary does
-    // not machine-gun the player.
-    if (inputs.tier >= ResolutionTier.Track && !this.lockToneFired) {
-      this.lockToneFired = true;
-      this.fireLockTone(now);
+      const thumpHz = isContactTier ? TIER_HZ.CONTACT : TIER_HZ.BEARING;
+      const washed = !isContactTier;
+      // Aimed when what it is aimed at changes and never again: a thump is
+      // already on the clock ahead of this tick, and a write here lands on top
+      // of it. Re-aiming every tick is what used to cut each decay short at
+      // whichever tick came next, so a thump's shape depended on the caller.
+      const aim = `${thumpHz}|${washed}`;
+      if (aim !== this.aimed) {
+        const first = this.aimed === '';
+        this.aimed = aim;
+        if (first) {
+          const wave = thumpWave(this.context);
+          if (wave === null) this.osc.type = 'sine';
+          else this.osc.setPeriodicWave(wave);
+          this.oscBase = DRIVE_LEVEL.THUMP;
+          this.oscGain.gain.setTargetAtTime(this.oscBase, now, 0.25);
+          // The scatter is the first thump's alone, so the train that follows
+          // is still a function of its own start (§12's scaffold status).
+          this.nextEventAt = Math.max(this.nextEventAt, now + this.turn * THUMP.SCATTER_S);
+        }
+        this.thumpHz = thumpHz;
+        // A thump committed at the old tier's pitch gives that pitch up.
+        this.osc.frequency.cancelScheduledValues(now);
+        this.aim(this.osc.frequency, thumpHz, now, THUMP.SETTLE_S);
+        // Tier 1 stays a bare thump, so falling back to it takes the committed
+        // half of a wash with it: the wash is a tier it no longer has.
+        this.washRest = washed ? WASH.REST : 0;
+        this.washPeak = washed ? WASH.PEAK : 0;
+        this.noiseGain.gain.cancelScheduledValues(now);
+        this.noiseGain.gain.setTargetAtTime(this.washRest, now, 0.3);
+      }
+      if (inputs.breaksInS !== undefined) {
+        this.accent = inputs.accent === true;
+        // News does not wait for the train to come round: whatever the voice had
+        // on the clock is taken back, and the train starts again from here.
+        if (this.placed) this.takeBack(now);
+        this.nextEventAt = now + inputs.breaksInS + this.turn * THUMP.SCATTER_S;
+      }
     }
 
     this.tier = inputs.tier;
     this.scheduleEvents(inputs, timbre, now);
+    this.placed = true;
+  }
+
+  /** Unmake any thump still to come, and let one already sounding die from where it is. */
+  private takeBack(now: number): void {
+    for (const [param, rest, tau] of [
+      [this.oscGain.gain, this.oscBase, THUMP.DECAY_S],
+      [this.osc.frequency, this.thumpHz, THUMP.SETTLE_S],
+      [this.noiseGain.gain, this.washRest, WASH.DECAY_S],
+    ] as const) {
+      param.cancelScheduledValues(now);
+      param.setTargetAtTime(rest, now, tau);
+    }
+  }
+
+  /**
+   * The biome's second arrival (§9), set without being heard to be set.
+   *
+   * A delay line whose length glides plays what is in it at another speed, so a
+   * contact crossing a trench wall used to throw off a copy of itself bent to
+   * nearly twice its pitch: a phantom, which is the one thing `biome.ts` says
+   * this tap may never make. So the tap is closed, the line is set while
+   * nothing is coming out of it, and it opens again.
+   *
+   * And not before it holds only what it has just been given. A line out of the
+   * graph is not running, so it keeps what was in it when it was parted: opened
+   * at once, it played back a thump from the last time the contact was in here.
+   * It gets its own length *and* the close, because it starts running on the audio
+   * thread some milliseconds after this one says so.
+   */
+  private tap(voicing: BiomeVoicing, now: number): void {
+    const open = voicing.delayS > 0 ? TAP.LEVEL : 0;
+    if (!this.placed) {
+      this.delayS = voicing.delayS;
+      this.delay.delayTime.setValueAtTime(voicing.delayS, now);
+      this.delayFeedback.gain.setValueAtTime(voicing.delayFeedback, now);
+      this.echo.aim(open, now, 0);
+      return;
+    }
+    if (voicing.delayS === this.delayS) return;
+    this.delayS = voicing.delayS;
+    const stale = this.echo.rendered ? 0 : voicing.delayS;
+    const set = Math.max(now, this.tapOpensAt) + TAP.CLOSE_S * 5 + stale;
+    this.tapOpensAt = set;
+    this.echo.level.gain.cancelScheduledValues(now);
+    this.echo.aim(0, now, TAP.CLOSE_S);
+    this.delayFeedback.gain.setTargetAtTime(0, now, TAP.CLOSE_S);
+    if (voicing.delayS <= 0) return;
+    this.delay.delayTime.setValueAtTime(voicing.delayS, set);
+    this.delayFeedback.gain.setTargetAtTime(voicing.delayFeedback, set, TAP.CLOSE_S);
+    this.echo.aim(open, set, TAP.CLOSE_S);
   }
 
   /**
@@ -624,7 +966,7 @@ export class ContactVoice {
 
     while (this.nextEventAt < horizon) {
       const at = this.nextEventAt;
-      const period = periodAt(timbre, at);
+      const period = periodAt(timbre, at, this.draw, inputs.freshness);
       if (period === null) {
         // An eventless mechanism has no pulse at all, so emit nothing and
         // carry the train forward — the bump is a *re-trigger*, and "keep it
@@ -693,7 +1035,35 @@ export class ContactVoice {
       }
       return;
     }
+    if (timbre === null) {
+      this.thump(at);
+      return;
+    }
     this.strike(at, this.oscBase * DRIVE_LEVEL.BUMP, ENVELOPE.BREATH);
+  }
+
+  /**
+   * One thump, and the water it moves — §3's Tier-1 and Tier-2 rows.
+   *
+   * Aimed at the voice's own levels like `strike`, and for its reason, but eased
+   * up to rather than stepped: a step is a click, and a click is a mechanism.
+   * It rises from wherever the level is and not from an anchor under it, because
+   * news can land on a thump still sounding, and pinning that one to its floor
+   * first was a step too. All of it is parameters on nodes the voice already
+   * holds, so a thump builds nothing.
+   */
+  private thump(at: number): void {
+    const level = this.oscGain.gain;
+    const peak = DRIVE_LEVEL.THUMP_PEAK * (this.accent ? DRIVE_LEVEL.NEWS : 1);
+    this.accent = false;
+    level.setTargetAtTime(peak, at, THUMP.RISE_S / 2);
+    level.setTargetAtTime(this.oscBase, at + THUMP.RISE_S + THUMP.HOLD_S, THUMP.DECAY_S);
+    this.osc.frequency.setValueAtTime(this.thumpHz * THUMP.SHARP, at);
+    this.osc.frequency.setTargetAtTime(this.thumpHz, at, THUMP.SETTLE_S);
+    if (this.washPeak > this.washRest) {
+      this.noiseGain.gain.setTargetAtTime(this.washPeak, at, WASH.RISE_S);
+      this.noiseGain.gain.setTargetAtTime(this.washRest, at + WASH.HOLD_S, WASH.DECAY_S);
+    }
   }
 
   /**
@@ -719,19 +1089,6 @@ export class ContactVoice {
     this.oscGain.gain.setTargetAtTime(this.oscBase, at + shape.holdS, shape.decayS);
   }
 
-  private fireLockTone(now: number): void {
-    const osc = this.context.createOscillator();
-    const gain = this.context.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(1480, now);
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.25, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-    osc.connect(gain).connect(this.panner);
-    osc.start(now);
-    osc.stop(now + 0.2);
-  }
-
   get currentTier(): ResolutionTier {
     return this.tier;
   }
@@ -747,9 +1104,15 @@ export class ContactVoice {
     // below rather than silenced by it. Measured at three swarm clicks, the
     // last 96 ms past the stop, before this line existed.
     this.oscGain.gain.cancelScheduledValues(now);
+    this.noiseGain.gain.cancelScheduledValues(now);
     this.out.gain.cancelScheduledValues(now);
     this.out.gain.setTargetAtTime(0, now, 0.12);
+    this.heard = 0;
     const end = now + 0.6;
+    // A stopped voice has to leave the graph and not only fall silent in it:
+    // the delay feeds itself, and a loop still wired to the bus is still
+    // rendered, block after block, for a contact that is gone.
+    this.osc.addEventListener('ended', () => this.release());
     try {
       this.osc.stop(end);
       this.noise?.stop(end);
@@ -757,60 +1120,21 @@ export class ContactVoice {
       // Already stopped; nothing to do.
     }
   }
-}
 
-/**
- * One second of noise per context, shared by every voice.
- *
- * Shared because filling it is the single most expensive thing this file does:
- * 44,100 samples, plus 176 KB held for as long as the voice lives — 4.2 MB
- * across a full 24-voice bus. An AudioBuffer may feed any number of source
- * nodes, so the cost is paid once and the voices are free.
- *
- * Worth being precise about what this did *not* fix: the first tick after
- * unlock costs a few milliseconds whether or not any voice exists, so the
- * sharing is a memory and allocation win rather than the cure for that spike.
- *
- * A WeakMap rather than a module-level singleton: a buffer belongs to the
- * context that made it, and holding one after the context closes would pin a
- * dead device handle for the life of the page.
- *
- * The engine primes it at unlock, so even the first voice of a match does not
- * pay for it on a tick.
- */
-const NOISE_BY_CONTEXT = new WeakMap<AudioContext, AudioBuffer>();
-
-/**
- * A looping noise source.
- *
- * One second, looped: long enough that the loop point is inaudible under the
- * filtering everything here applies. Uses Math.random deliberately — this is
- * presentation, and the simulation's determinism rules stop at the audio
- * boundary (§12).
- */
-export function ensureNoiseBuffer(context: AudioContext): AudioBuffer | null {
-  const cached = NOISE_BY_CONTEXT.get(context);
-  if (cached !== undefined) return cached;
-  try {
-    const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    NOISE_BY_CONTEXT.set(context, buffer);
-    return buffer;
-  } catch {
-    return null;
-  }
-}
-
-function createNoise(context: AudioContext): AudioBufferSourceNode | null {
-  const buffer = ensureNoiseBuffer(context);
-  if (buffer === null) return null;
-  try {
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    return source;
-  } catch {
-    return null;
+  private release(): void {
+    for (const node of [
+      this.osc,
+      this.oscGain,
+      this.noise,
+      this.noiseGain,
+      this.filter,
+      this.delay,
+      this.delayFeedback,
+      this.echo.level,
+      this.panner,
+      this.out,
+    ]) {
+      node?.disconnect();
+    }
   }
 }
