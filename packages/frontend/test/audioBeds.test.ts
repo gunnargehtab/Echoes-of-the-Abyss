@@ -31,7 +31,7 @@ import { NOISE_S, ensureNoiseBuffer } from '../src/audio/noise.ts';
 import { selfMixFor } from '../src/audio/selfNoise.ts';
 import { SelfBed } from '../src/audio/selfVoice.ts';
 import { BED_HZ, TUNED, TunedBed, tunedMixFor } from '../src/audio/tunedBed.ts';
-import { WATER, WaterBed, waterMixFor } from '../src/audio/waterBed.ts';
+import { WATER, WATER_LEVEL, WaterBed, waterMixFor } from '../src/audio/waterBed.ts';
 
 const TICK_S = 1 / SIM.ECHO_HZ;
 const BIOMES = Object.keys(WATER).map((key) => Number(key) as Biome);
@@ -116,14 +116,15 @@ describe('a layer is rendered while it can be heard (#2229)', () => {
   it('renders the waters in earshot and none of the others', () => {
     const { context, ctx, bus, out } = rig();
     const bed = new WaterBed(ctx, out);
+    const [way] = bus.inputs;
     bed.update(waterMixFor(only(Biome.OpenWater)), 0);
-    assert.equal(bus.inputs.length, 1, 'open water, and five oceans that are not here');
+    assert.equal(way!.inputs.length, 1, 'open water, and five oceans that are not here');
     bed.update(waterMixFor(only(Biome.KelpForest)), 0);
-    assert.equal(bus.inputs.length, 2, 'the crossing has both');
+    assert.equal(way!.inputs.length, 2, 'the crossing has both');
     context.advance(20);
-    assert.equal(bus.inputs.length, 1);
+    assert.equal(way!.inputs.length, 1);
     new MarkBed(ctx, out).update(new Map(), context.currentTime);
-    assert.equal(bus.inputs.length, 1, 'residue nobody has found');
+    assert.deepEqual(bus.inputs, [way], 'residue nobody has found');
   });
 });
 
@@ -156,6 +157,33 @@ describe('the water itself (§9)', () => {
     }
   });
 
+  it('stands no higher than open water while somebody is speaking, and comes back slowly', () => {
+    // §13: "a line sits over the player's own noise and the water". Over a vent, to a
+    // force running silent, one was 16 to 20 dB under it from its first word.
+    const { ctx, bus, out } = rig();
+    const bed = new WaterBed(ctx, out);
+    const { gain } = bus.inputs[0] as StubGainNode;
+    for (const biome of BIOMES) {
+      const mix = waterMixFor(only(biome));
+      bed.update(mix, 0);
+      bed.giveWay(true, 0);
+      const stands = Math.hypot(...mix) * gain.target;
+      assert.ok(stands <= WATER_LEVEL + 1e-9, `${Biome[biome]} stands over a voice`);
+      assert.ok(gain.target === 1 || biome === Biome.ThermalVein, 'and what is under it is left');
+    }
+    // It goes on as the ear crosses into one, and the roar is no onset when it is back.
+    bed.update(waterMixFor(only(Biome.ThermalVein)), 1);
+    bed.giveWay(true, 1);
+    const away = gain.writes.at(-1)!;
+    bed.giveWay(false, 2);
+    const back = gain.writes.at(-1)!;
+    assert.ok(away.value < 0.26 && back.value === 1);
+    assert.ok(back.timeConstant! > 1 && away.timeConstant! < 0.2);
+    const { length } = gain.writes;
+    bed.giveWay(false, 3);
+    assert.equal(gain.writes.length, length, 'and says nothing on a tick that changes nothing');
+  });
+
   it('stays out of the contacts’ band, and has a side for each ear', () => {
     const { context, ctx, bus, out } = rig();
     new WaterBed(ctx, out).update(
@@ -163,7 +191,9 @@ describe('the water itself (§9)', () => {
       0
     );
     // The last filter in front of each water's level is the floor under it.
-    for (const level of bus.inputs) {
+    const waters = bus.inputs[0]!.inputs;
+    assert.equal(waters.length, BIOMES.length);
+    for (const level of waters) {
       const floor = level.inputs.find(
         (node): node is StubBiquadFilterNode =>
           node instanceof StubBiquadFilterNode && node.type === 'highpass'
@@ -228,6 +258,15 @@ describe('the residue (§6)', () => {
     }
   });
 
+  it('has the hum up where the sea is thin as well as down where it is loud', () => {
+    // §6: "if a player can mistake a mark for *nothing*, it is mixed wrong". With only
+    // its two lowest notes, a field being worked is under the open water it lies in.
+    const { ringsHz } = VOICING[EchoMarkKind.IndustrialHum];
+    const { fallHz } = WATER[Biome.OpenWater];
+    assert.ok(ringsHz.filter((hz) => hz > fallHz).length >= 2);
+    for (const hz of ringsHz) assert.equal(hz % 97, 0, `${hz} Hz is no harmonic of the machine`);
+  });
+
   it('groans downward, for as long as it lasts, and is never heard to start again', () => {
     // §6: "slow settling groan, descending", over three minutes. It had not moved.
     for (let note = 0; note < GROAN.NOTES; note++) {
@@ -250,8 +289,8 @@ describe('the residue (§6)', () => {
   });
 
   it('is no louder for being several kinds at once, and is nearly all there in one', () => {
-    // A razed base is wreck, battle and wake in one place. Each kept §6's 6 dB, and
-    // the three together were level with the contact standing in them.
+    // A razed base is wreck, battle and wake in one place, and it is their sum that has
+    // to keep §6's 6 dB under the contact standing in them.
     const kinds = Object.keys(VOICING).map((key) => Number(key) as EchoMarkKind);
     for (let some = 1; some < 2 ** kinds.length; some++) {
       const read = new Map(

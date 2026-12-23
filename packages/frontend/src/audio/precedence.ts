@@ -117,7 +117,8 @@ export type BusRung = (typeof BUS_PRIORITY)[number];
  * mix promises never to; the self bus carries the exposure strike and the
  * ping, which are the top of this chain, and a bus-level duck to make room
  * for a voice would cut the loudest event in the game. A line sits *over*
- * the player's own noise and the water rather than pressing them down.
+ * the player's own noise and the water rather than pressing them down, and a
+ * water too loud to be sat over stands back by itself (`waterBed.ts`, `giveWay`).
  */
 const DUCK_TABLE: Readonly<Record<BusRung, Partial<Record<BusRung, number>>>> = {
   'self-exposure': { contact: 0.55, speech: 0.3, self: 0.3, world: 0.3, music: 0.3 },

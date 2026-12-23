@@ -31,9 +31,10 @@ const BAND = { lowHz: 120, highHz: 800 } as const;
  * place that is hardest to keep is where the water opens, which lifts everything on
  * this bus by 6 and a contact that is no longer news by 5 (§4). The margin is this
  * number's alone, and it is set by what it measures (tools/audio-meter, `residue:*`):
- * 9 under such a contact at Tier 1, and about 6 under the faintest there is in clear
- * water, made out better and six kilometres off. It used to lean on the contact duck,
- * which held while the duck was on for the whole of a match and is no longer (#2229).
+ * about 8 under such a contact at Tier 1, and about 5 under the faintest there is in
+ * clear water, made out better and six kilometres off. It used to lean on the contact
+ * duck, which held while the duck was on for the whole of a match and is no longer
+ * (#2229).
  */
 export const MARK_CEILING = 0.125;
 
@@ -53,8 +54,8 @@ const FULLNESS = 2.5;
  * Saturating rather than linear: three faint marks and one strong one should not
  * sound the same, but ten should not be three times four. And one ceiling over
  * the four of them, on the sum law for sources that are not in phase (engine.ts,
- * `crowdGain`): a razed base leaves wreck, battle and wake in one place, and each
- * at its own ceiling came to within a decibel of the contact beside them (#2229).
+ * `crowdGain`): a razed base leaves wreck, battle and wake in one place, and it is
+ * their sum that has to stay under the contact standing in them.
  */
 export function markLevels(
   intensityByKind: ReadonlyMap<EchoMarkKind, number>
@@ -150,16 +151,17 @@ export const VOICING: Record<EchoMarkKind, Voicing> = {
     ringLevel: 0,
     settles: true,
   },
-  // "Steady, tonal, unhurried — the sound of someone else's economy." Two notes
-  // an octave and a twelfth over a 97 Hz machine that is not itself here: 97 is
-  // the contacts' (§10), and it stood in this table for a year behind a filter
-  // that took it straight back out.
+  // "Steady, tonal, unhurried — the sound of someone else's economy." Four
+  // harmonics of a 97 Hz machine that is not itself here: 97 is the contacts'
+  // (§10), and it stood in this table for a year behind a filter that took it
+  // straight back out. Two of the four are up where the sea is thinner. With only
+  // the lower two, a field being worked is under the open water it is in, at rest.
   [EchoMarkKind.IndustrialHum]: {
-    level: 1.12,
+    level: 0.6,
     centreHz: 300,
     q: 6,
-    ringsHz: [194, 291],
-    ringLevel: 0.05,
+    ringsHz: [194, 291, 582, 776],
+    ringLevel: 0.12,
     settles: false,
   },
   // A wake is churned water closing again: bright, wide, and atonal — the

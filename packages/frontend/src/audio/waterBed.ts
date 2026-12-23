@@ -137,6 +137,13 @@ export const WATER_LEVEL = 0.12;
 const RAMP_S = 2.5;
 
 /**
+ * How fast the water stands back for a voice, and comes up again after it, as time
+ * constants — `giveWay`. The chain's own two for this bus (`selfMixer.ts`), and unequal
+ * for its reason: a roar that rushed back in the instant a line ended would be an onset.
+ */
+const WAY_S = { AWAY: 0.1, BACK: 1.2 } as const;
+
+/**
  * Each biome's level, from its share of the water around the ear.
  *
  * Square-root shares, the sum law for sources that are not in phase, so a
@@ -157,15 +164,21 @@ export function waterMixFor(shares: readonly number[]): number[] {
 export class WaterBed {
   private readonly waters: Layer[] = [];
   private readonly sources: AudioBufferSourceNode[] = [];
+  /** The waters' one way out, how much of it they have, and what they come to together. */
+  private readonly way: GainNode;
+  private given = 1;
+  private level = 0;
   private stopped = false;
 
   constructor(
     private readonly context: AudioContext,
     destination: AudioNode
   ) {
+    this.way = this.gain(1);
+    this.way.connect(destination);
     const { out: wide, sources } = createWideNoise(context);
     this.sources.push(...sources);
-    for (const biome of BIOMES) this.waters.push(this.build(WATER[biome], wide, destination));
+    for (const biome of BIOMES) this.waters.push(this.build(WATER[biome], wide, this.way));
   }
 
   private build(water: WaterVoicing, noise: AudioNode, destination: AudioNode): Layer {
@@ -199,8 +212,8 @@ export class WaterBed {
     if (water.comb !== undefined) {
       // Each reflection written out, and not one delay fed back into itself. A loop
       // cannot be shorter than the block a browser renders in, so one of 1/440 s
-      // came round in 237 samples where it had asked for 109: at 202 Hz, on nobody's
-      // note, and on another pitch again at another sample rate (#2229).
+      // would come round in 237 samples where it asked for 109: at 202 Hz, on nobody's
+      // note, and on another pitch again at another sample rate.
       const { delayS, keeps } = water.comb;
       for (let n = 1, level = 1; level >= COMB_FLOOR; n++, level *= keeps) {
         const reflection = this.context.createDelay(n * delayS);
@@ -236,7 +249,24 @@ export class WaterBed {
   /** Aim every water at its level in `mix`, in `Biome` order. */
   update(mix: readonly number[], now: number): void {
     if (this.stopped) return;
+    this.level = Math.hypot(...mix);
     this.waters.forEach((water, i) => water.aim(mix[i] ?? 0, now, RAMP_S / 3));
+  }
+
+  /**
+   * Stand no higher than open water while somebody is speaking — §13: "a line sits over
+   * the player's own noise and the water".
+   *
+   * Over a vent it would not. The roar is 12 dB over the sea, and running silent lifts
+   * it by six more just as the line drops to a whisper. Every other water is under open
+   * water already and is left alone. A gain of its own and not the bus's, because the
+   * bus carries more than the water, and what that is may not be buried for a voice.
+   */
+  giveWay(speaking: boolean, now: number): void {
+    const to = speaking ? WATER_LEVEL / Math.max(this.level, WATER_LEVEL) : 1;
+    if (this.stopped || to === this.given) return;
+    this.way.gain.setTargetAtTime(to, now, to < this.given ? WAY_S.AWAY : WAY_S.BACK);
+    this.given = to;
   }
 
   stop(now: number): void {

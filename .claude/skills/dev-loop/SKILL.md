@@ -192,7 +192,7 @@ doc; a passing critic says nothing about the build.
 | A shader on a material already drawn | Frames at `tools/render-stack/capture.mjs`' four cameras, on and off, and gate 6's queued `avgGpuMs` from an unpaced run on the named GPU, owed on the collective GPU issue ("Look work") |
 | A screen, a panel, a control | Its frontend test, plus the accessibility path (`docs/ui-ux.md` §11) |
 | A hull, structure or prop | [`hull-intake`](../hull-intake/SKILL.md)'s bake and report; for an existing model, `node tools/hull-models/diff.mjs <slug>`, the lit sheet `node tools/hull-renders/inspect.mjs <slug> --before <base-sha>` and the sweep `node tools/hull-models/contacts.mjs <slug>` |
-| The mix | `tools/audio-meter` readings, one bus at a time and as a scene, with and without `--profile` |
+| The mix | `tools/audio-meter` readings, one bus at a time and as a scene |
 | A performance path | Counted work (`Match.worstStepWork`, `Match.contactPathWalksLastPass`, nodes per tick), never a stopwatch |
 
 **A fix shows its test failing first.** A test that passes before the fix proves

@@ -832,6 +832,8 @@ export class AudioEngine {
     // the world's cell under a line at 1 deliberately, and `applyChain` says
     // why folding it in would be wrong.
     selfMixer?.applyChain(contact, now, this.mixer?.arrivedAt);
+    // The water gives a voice room by itself, and the bus it is on does not (§13).
+    this.waterBed?.giveWay(speaking !== null, now);
     // The bed is on the self bus and is not the self bus: §13 leaves the bus
     // alone so the strike and the ping can ride it, and the bed is what they
     // have to be heard over.

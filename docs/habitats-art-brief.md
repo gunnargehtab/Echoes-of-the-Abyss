@@ -201,7 +201,7 @@ sculpted wall, and the wall does the work.
 **Motion.** Ember flicker; hull traffic; the recoil of working machinery on the faces.
 Nothing on the ground sways.
 
-**Sound.** Broadband vent roar, +6 dB noise floor, short chaotic tail — masking that is
+**Sound.** Broadband vent roar, +12 dB noise floor, short chaotic tail — masking that is
 *audible as masking* ([audio-direction.md](audio-direction.md) §9), under the shift klaxons
 and pump notes of the city itself.
 

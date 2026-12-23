@@ -405,16 +405,6 @@ export function createSpeakerProfile(
 }
 
 /**
- * A coarse pointer on a small screen, whichever way up it is held.
- *
- * It asked for the width alone, and this is a game a phone is turned on its side
- * for: anything past 900 px long was a phone in portrait and a desk in landscape,
- * and played the match unprofiled (#2229).
- */
-const SMALL_SPEAKER =
-  '(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 900px)';
-
-/**
  * Whether this device should start with the profile on.
  *
  * There is no Web API that says how big a speaker is, so this is a proxy and
@@ -429,7 +419,7 @@ const SMALL_SPEAKER =
  */
 export function prefersSpeakerProfile(): boolean {
   try {
-    return globalThis.matchMedia?.(SMALL_SPEAKER).matches === true;
+    return globalThis.matchMedia?.('(pointer: coarse) and (max-width: 900px)').matches === true;
   } catch {
     return false;
   }

@@ -370,6 +370,16 @@ describe('a contact is news once', () => {
     );
   });
 
+  it('holds the claim for the last of them to arrive, and not the first', () => {
+    const { mixer, send, now } = drive();
+    send(entry({ id: 1 }));
+    const first = now();
+    while (now() < first + 2) send(entry({ id: 1 }));
+    send(entry({ id: 1 }), entry({ id: 2 }));
+    assert.equal(mixer.rungAt(first + NEWS_S + 0.5), 'contact');
+    assert.equal(mixer.arrivedAt, now());
+  });
+
   it('announces a contact that had to wait for its voice, when it gets one', () => {
     // A bus full of news refuses more of it. Those that waited took their voices
     // together, unsaid, with no accent and nothing giving way to them.
@@ -513,7 +523,7 @@ describe('a contact is news once', () => {
 
   it('locks a track that has no voice, as loud as one that has', () => {
     // Brackets close for every track that is acquired, and the bus holds eight.
-    // Sounded through its contact's voice, one lock in five was brackets alone.
+    // Sounded through its contact's voice, one lock in six would be brackets alone.
     const { mixer, locks, send, hold } = drive();
     const held = Array.from({ length: 8 }, (_, id) => entry({ id, tier: ResolutionTier.Track }));
     hold(4, ...held);

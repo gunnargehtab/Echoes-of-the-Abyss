@@ -102,9 +102,9 @@ const HUSH_S = 3;
  *
  * Derived: what the slowest gun in the roster leaves quiet between two shots, and
  * half a second for a snapshot that comes late. Stopped hulls may fire, and each
- * shot is loud for two seconds. Without the wait a gunfight swapped the plant for
+ * shot is loud for two seconds. Without the wait a gunfight would swap the plant for
  * the sea and back with every one of them, and with three seconds of it a Bulwark,
- * which takes six to reload, still did (#2229).
+ * which takes six to reload, still would.
  */
 const LULL_S =
   Math.max(...Object.values(UNIT_STATS).map((unit) => unit.attackCooldownS)) -
@@ -130,7 +130,8 @@ const BAND_HOLD_S = 1.5;
  * a gun is twenty or so of it for two seconds. Followed down as fast as up, every shot
  * of a fleet that idles in full plant would lift the whole mix by nearly 4 dB and let
  * it drop again. A band that is dropped into is entered at its top and settles from
- * there, so the end of a fight is a machine winding down.
+ * there, so a fight that ends in machinery or full plant winds down. One that ends
+ * below them has nothing to settle through, and goes in one step once the hold is up.
  */
 const SETTLES_SIG_S = 3;
 
@@ -470,9 +471,9 @@ export class SelfMixer {
    *
    * And the contact's claim is waived for whatever arrived before a hull that has
    * gone quiet has had its swell. §4 promises that swell "whatever the rest are
-   * doing", and with an arrival on the chain for nearly half of a match it was as
-   * often under a duck as not (#2229). Waived, and not put off until the swell is
-   * over, or a contact the open sea has already sounded over then shuts it.
+   * doing", and with an arrival on the chain for nearly half of a match it would be as
+   * often under a duck as not. Waived, and not put off until the swell is over, or a
+   * contact the open sea has already sounded over then shuts it.
    */
   applyChain(chain: BusRung | null, now: number, arrivedAt = Number.POSITIVE_INFINITY): void {
     const opening = now < this.hushUntil;

@@ -279,7 +279,7 @@ export class ContactMixer {
    * arrives on the ping's own snapshot: all of it inside half a second and under
    * the door. The two are one thing the player did, so an arrival is charged whole
    * until it has landed. On the quarter, a ping that found five alongside in a
-   * trench was as loud as being lit (#2229).
+   * trench would be as loud as being lit.
    */
   loadAt(now: number, underACue = false): number {
     let sum = 0;

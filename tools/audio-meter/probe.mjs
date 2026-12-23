@@ -170,6 +170,15 @@ for (const [name, biome] of [
 ]) {
   add(name, { bus: 'world' }, () => ({ self: SILENT, tuned: around(biome, { crystal: 0 }) }));
 }
+/** The same vent with somebody speaking all the while, which it stands back for (§13). */
+add('water:silent-running-vent-line', { bus: 'world', from: 5 }, (_, i) => ({
+  self: SILENT,
+  tuned: around(Biome.ThermalVein, { crystal: 0 }),
+  say:
+    i % (3 * SIM.ECHO_HZ) === 0
+      ? [{ voice: 'concern', speakerId: 'the-grid', text: 'The grid holds. '.repeat(8) }]
+      : [],
+}));
 const line = (hpFraction) => ({ pan: 0, rangeM: 200, hpFraction });
 /** The notes by themselves. What stands around them is `water:resonance-field`. */
 const crystal = (over = {}) => around(Biome.ResonanceField, { shares: [], ...over });

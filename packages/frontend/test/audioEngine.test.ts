@@ -880,8 +880,8 @@ describe('the audio engine: the Precedence Law and the trims', () => {
     // Against a contact already known, which nothing is ducked for. How loud either
     // is, the meter reads.
     //
-    // All of it at once, because a razed base leaves three kinds in one place and each
-    // kept its own margin while the sum of them did not.
+    // All of it at once, because a razed base leaves three kinds in one place, and it is
+    // the sum of them that has to keep it.
     const kinds = [
       EchoMarkKind.Battle,
       EchoMarkKind.DestroyedStructure,
@@ -905,6 +905,39 @@ describe('the audio engine: the Precedence Law and the trims', () => {
         const margin = 20 * Math.log10(contact / (world.gain.target * residue));
         assert.ok(margin >= 6, `${how}, residue is ${margin.toFixed(1)} dB under a known contact`);
       }
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('gives a line room in a vent, and writes no bus for it', () => {
+    // §13 leaves the world bus alone under a line, because it carries more than water.
+    // And a line is whispered when the roar is loudest, to a force running silent.
+    const { engine, context } = boot();
+    try {
+      const world = engine.graph!.world as unknown as StubGainNode;
+      const { way } = (engine as unknown as { waterBed: { way: StubGainNode } }).waterBed;
+      const shares = [0, 0, 0, 0, 0, 0];
+      shares[Biome.ThermalVein] = 1;
+      let tick = 0;
+      const play = (seconds: number): void => {
+        for (let i = 0; i < seconds * SIM.ECHO_HZ; i++) {
+          engine.applySelf(selfFrame({ tick: (tick += 12), fleetSig: 5, silentRunning: true }));
+          engine.applyTuned({ shares, crystal: 0, riseM: 0, corridor: null, ownCorridor: null });
+          engine.onEchoTick();
+          context.advance(1 / SIM.ECHO_HZ);
+        }
+      };
+      play(1);
+      assert.equal(way.gain.target, 1, 'the premise: nobody is speaking');
+      const text = 'Shift change. Lines nine through twelve are live and the count is ours.';
+      engine.say({ voice: 'concern', speakerId: 'osk', text }, true);
+      play(1);
+      assert.ok(20 * Math.log10(way.gain.target) < -11.9, 'the roar stands over the channel');
+      assert.equal(world.gain.target, SILENT_MIX.WORLD_GAIN, 'and the bus is not its to write');
+      play(10);
+      assert.equal(way.gain.target, 1, 'the channel has closed, and the vent is a vent again');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

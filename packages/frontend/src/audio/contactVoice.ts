@@ -562,8 +562,8 @@ export function levelFor(inputs: Omit<VoiceInputs, 'bearing'>): number {
  *
  * A sound of its own and not a part of the contact's voice. Its brackets close
  * for every track that is acquired and a voice goes to eight contacts, so played
- * through the voice it was missing from one acquisition in five, and from any
- * whose voice was taken while the tone waited for its echo (#2229).
+ * through the voice it would be missing from one acquisition in six, and from any
+ * whose voice was taken while the tone waited for its echo.
  *
  * Returns the panner it stands in, so it can be moved until it sounds.
  */

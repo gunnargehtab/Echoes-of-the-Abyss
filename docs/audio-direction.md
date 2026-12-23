@@ -58,7 +58,7 @@ The wait to the next is drawn, by each contact for itself. Worked out from the c
 
 With §8's families switched off, which is how the game ships, the same thump carries every tier, a little higher from Tier 2 up, and what tells the tiers apart is the water in front of it. Tier 2 adds the wash. Tier 3 lifts half the veil off the two of them and Tier 4 the rest. From Tier 2 up, where the server sent a range, the low-pass comes down with distance as well as the level, and stops above the thump's own partials: a contact a small speaker can no longer find is not further off, it is gone.
 
-**The lock is one event, on the screen and in the ear.** The tone and the acquisition brackets ([ui-ux.md](ui-ux.md) §11) are timed by one rule. A track is acquired when it is first held at Tier 4, and again only after ten seconds without it, since a contact at the edge of the tier crosses it for as long as it is there. Found by the player's own ping, both wait for its echo (§5), and a contact the water has lost by then gets neither: a lock says that this became exact, and of a hull already gone it would be the mix sounding surer than the server is (§1). The tone is no part of the contact's voice, because not every track has one (§12): sounded through it, one lock in five was brackets and silence (#2229).
+**The lock is one event, on the screen and in the ear.** The tone and the acquisition brackets ([ui-ux.md](ui-ux.md) §11) are timed by one rule. A track is acquired when it is first held at Tier 4, and again only after ten seconds without it, since a contact at the edge of the tier crosses it for as long as it is there. Found by the player's own ping, both wait for its echo (§5), and a contact the water has lost by then gets neither: a lock says that this became exact, and of a hull already gone it would be the mix sounding surer than the server is (§1). The tone is no part of the contact's voice, because not every track has one (§12).
 
 ### News
 
@@ -182,9 +182,9 @@ If a player can mistake a mark for a contact, the mark is mixed wrong. If a play
 
 The beds ride the **world** bus, not the contact bus. Residue is the environment remembering, not a detection — which also means §4's own-noise attenuation makes a loud player deaf to the past exactly as it does to the present. They carry no pan: a bed that panned would claim a bearing the mark layer never resolved. Where residue *is* lives on the screen, which is where [ui-ux.md](ui-ux.md) §11 wants it.
 
-**The 6 dB is held by one ceiling over all four beds**, against a contact that is no longer news, at rest and with the water open (§4). It comes to 9 under one at Tier 1, and to about 6 under the faintest there is in clear water, made out better and six kilometres off (§12). One in water that masks it has less, since nothing masks the residue. It used to be kept with the help of the duck a contact put on the water, which held only while anything tracked was a duck (§3, "News"). Kept by each kind for itself it did not hold either: a razed base leaves wreck, battle and wake in one place, and the three together were level with the contact standing in them (#2229).
+**The 6 dB is held by one ceiling over all four beds**, against a contact that is no longer news, at rest and with the water open (§4). It comes to about 8 under one at Tier 1, and to about 5 under the faintest there is in clear water, made out better and six kilometres off (§12). One in water that masks it has less, since nothing masks the residue. It used to be kept with the help of the duck a contact put on the water, which held only while anything tracked was a duck (§3, "News"). One ceiling, and not one for each: a razed base leaves wreck, battle and wake in one place, and it is their sum that has to stay under the contact standing in them.
 
-**One mark at full strength is nine tenths of that ceiling.** The two ways of getting a mark wrong pull against each other, and a ceiling low enough for a pile of them would, on a gentler curve, make one of them nothing. A fallen structure is laid at full strength. A battle site is met at about a fifth of it, which is two fifths of the ceiling, and it is in its rings that it stands out of the water. A wake is fainter by design and is the same sort of noise as the sea it was cut through: in open water the stain on the chart says more of it than the mix does. How much there is, is told at the faint end, where one hauler's hum is still well under four's.
+**One mark at full strength is nine tenths of that ceiling.** The two ways of getting a mark wrong pull against each other, and a ceiling low enough for a pile of them would, on a gentler curve, make one of them nothing. A fallen structure is laid at full strength. A battle site is met at about a fifth of it, which is two fifths of the ceiling, and it is in its rings that it stands out of the water. The hum has two of its four notes above 500 Hz, where the sea is thinner, or a field being worked would be lost under open water to anybody with a drive on. A wake is fainter by design and is the same sort of noise as the sea it was cut through: in open water the stain on the chart says more of it than the mix does. How much there is, is told at the faint end, where one hauler's hum is still well under four's.
 
 **The player's own depot is not in the hum** (#2229). A depot hums at every delivery, the listener nearest it is the player whose depot it is, and a mark carries no owner ([systems-echo.md](systems-echo.md) §7), so most of the hum anybody heard, 79 to 100% of it by seat in counted skirmishes, was the one economy they need no telling about. A hum within a mark's reach of somewhere the player's haulers unload is left to its stain on the chart, and goes on being for as long as a hum can outlive its depot, or a refinery nobody had heard would start to sound as somebody else's in the moment it was lost.
 
@@ -290,7 +290,7 @@ Five rules keep it from being mistaken for anything, or from covering it:
   speed.
 
 It rides the world bus, so everything the bus does reaches it: your own noise drowns it (§4), an
-arrival hushes it (§13), and going quiet brings it up. Open water stands a little under a hull at rest and
+arrival hushes it (§13), going quiet brings it up, and a voice brings the loudest of it down (§13). Open water stands a little under a hull at rest and
 well over one running silent. That crossing is the whole of what its level is for.
 
 ### Tuned water — the Fields' bed
@@ -601,7 +601,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |
 | A thermal vent, and in Silent Running | -30, -24 | |
-| Residue in Silent Running, one kind or all four | -35 to -38 | -33 to -36 |
+| Residue in Silent Running, one kind or all four | -36 to -38 | -33 to -37 |
 | Crystal, and in Silent Running | -45, -39 | |
 | Score, hull creak to full plant | -45, -43, -39, -36 | -39 to -26 |
 | #663's scene at SIG 35, and at SIG 80 | -25, -22 | -18, -18 |
@@ -615,11 +615,13 @@ Three of these are rules and not readings. **The exposure strike is the loudest 
 everything it finds included. That was swept, from one find to eight, near and far: struck in full
 it leads by 2 dB or more in open water, and by about one and a half where a ping comes closest,
 which is in a trench, where a contact is louder and heard twice, and out of silence, with all that is
-known still forward (§4). It had been 10 dB under a broken silence: its strike was an exponential
+known still forward (§4). That is with what is known 700 m from the ear or further. Eight known
+inside 500 m take most of the lead away in open water and all of it in a trench, where for the three
+seconds after a hull goes quiet the ping can stand up to a decibel over the strike. It had been 10 dB under a broken silence: its strike was an exponential
 ramp down to nearly nothing, which falls 80 dB in the time it is given and so is 20 dB gone a
-quarter of the way through. **Residue stays 6 dB under a contact that is no longer news** (§6), read
-loudest moment against loudest moment, at rest and with the water open: 9 under one at Tier 1 and
-about 6 under the faintest, however many kinds there are. And a scene with everything in it at once,
+quarter of the way through. **Residue stays 6 dB under a Tier 1 contact that is no longer news**
+(§6), read loudest moment against loudest moment, at rest and with the water open: about 8, however
+many kinds there are. And a scene with everything in it at once,
 contacts boosted by 12 dB, peaks at -1.1 dBTP.
 
 **The low band is spent where it can be heard.** The plant's fundamental is 44 Hz, and a small
@@ -643,7 +645,8 @@ together, so nothing about which contact is louder than which changes. What arri
 the player's own, as all that a ping finds does, is charged whole until it has landed: the ping and
 its finds are one thing they did.
 And what stands forward for a player gone quiet (§4) is charged as though it still stood back, which
-puts a full bus 3 dB over the rule: charged for its five, it would come forward by two.
+puts a full bus 3 dB over the rule, and five with §8's families on: charged for its five, it would
+come forward by two.
 
 For the law to be true the voices have to *be* out of phase: each starts at its own point in its
 cycle and stands a few cents off the rest, where five tracks found on consecutive ticks had
@@ -696,11 +699,14 @@ leaves the exposure strike the loudest cue through the profile: at 5 dB it would
 broken silence. It sits **before the knee** and on the
 direct path only, because after the knee it lifts the harmonic path's comb with it (#1603).
 
-**It defaults on where the device implies a small speaker** — a coarse pointer on a small
-screen, whichever way up it is held — on the same terms `reducedMotion` defaults to the OS preference: a player on a
+**It defaults on where the device implies a small speaker** — a coarse pointer on a narrow
+screen — on the same terms `reducedMotion` defaults to the OS preference: a player on a
 phone should not have to find a setting before the game is bearable, and the default holds
 only until they touch the control. There is no Web API that reports how big a speaker is, so
-that test is a proxy and is written down as one.
+that test is a proxy and is written down as one. The game is for desktops, keyboard and mouse
+([#1132](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1132)), so on everything it
+runs on now this is a setting that starts off, and is there for a laptop's own speakers. The levels
+above are the mix without it.
 
 What it is not is a real compressor. The knee has no time constants, so it can stop a loud
 passage running away and cannot lift a quiet one — `DynamicsCompressorNode` stays refused
@@ -968,7 +974,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 
 **Nothing claims the last row yet.** It is the Sounder's (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.
 
-The world's cell under a line is deliberately **1**. The world bus carries §5's Sounder call "at a level the −8 dB duck cannot bury", and a voice that talked for eight seconds over a world at −10 dB would bury the one warning this document promises never to. The self bus has no column at all, for the same shape of reason: it carries the exposure strike and the ping, which are the top of the chain, and a bus-level duck to make room for anything would cut the loudest event in the game. A line sits *over* the player's own noise and the water. It does not press them down; the one thing it presses down is the score.
+The world's cell under a line is deliberately **1**. The world bus carries §5's Sounder call "at a level the −8 dB duck cannot bury", and a voice that talked for eight seconds over a world at −10 dB would bury the one warning this document promises never to. The self bus has no column at all, for the same shape of reason: it carries the exposure strike and the ping, which are the top of the chain, and a bus-level duck to make room for anything would cut the loudest event in the game. A line sits *over* the player's own noise and the water, and on the chain it presses down the score and nothing else. **The water gives it room by itself, and only where there is too much of it**: while a line is up, no water stands higher than open water does. A vent's roar is 12 dB over that, and a force running silent lifts it by six more just as the line drops to a whisper, so without this the channel would be open with nobody able to hear it.
 
 **The plant is on the self bus and is not the bus** (#2229). It is the one thing there that is atmosphere, and at full plant it was louder than the strike it was sounding under, so a player who had been lit while loud was told by nothing they could hear. It stands back by itself while an exposure or another own cue sounds, and the bus is still never written.
 

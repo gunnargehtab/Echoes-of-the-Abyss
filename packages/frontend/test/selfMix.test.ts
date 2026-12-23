@@ -699,6 +699,16 @@ describe('one cue for one thing that happened (#2229)', () => {
     assert.ok(chain(3.4, 3.4) < open, 'one that comes after it is an arrival like any other');
   });
 
+  it('lets go of the fleet and of its swell when nobody describes it any more', () => {
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(frame({ tick: 12, fleetSig: 80, quieted: true }), 0);
+    assert.ok(mixer.isOpen(1) && mixer.heardSig === 80, 'the premise');
+    mixer.letGo();
+    assert.equal(mixer.isOpen(1), false);
+    assert.equal(mixer.heardSig, 0);
+  });
+
   it('opens it as fast over an arrival as over nothing', () => {
     // Lifting the arrival's claim is a rise like any other, and the slow ramp for
     // those was still 1.6 dB short when the three seconds were up.
@@ -1061,10 +1071,15 @@ describe('the exposure strike, with one bearing per ping (#1290)', () => {
     assert.equal(lit(10, 3.1, 7), 1);
     assert.equal(lit(30, 0.4, 7), 0.5, 'the same one, told to a hull on its other side');
     assert.equal(lit(35, 0.4, 8), 1, 'another, from where that came from');
-    assert.equal(lit(50, 0.4, 7), 0.5);
-    assert.equal(lit(100, 0.4, 7), 1, 'a minute on, it is news');
-    assert.equal(lit(110, 0.4), 1);
-    assert.equal(lit(120, 0.4), 1, 'and whoever the chart cannot place is not the last one again');
+    for (const second of [50, 70, 90, 110]) {
+      assert.equal(lit(second, 0.4, 7), 0.5, `still at it at ${second} s`);
+    }
+    assert.equal(lit(160, 0.4, 7), 1, 'and after a while without, it is news');
+    assert.equal(lit(170, 0.4), 1);
+    assert.equal(lit(180, 0.4), 1, 'whoever the chart cannot place is not the last one again');
+    // A rematch hands the same handles out again, on a clock that starts from nothing.
+    mixer.reset();
+    assert.equal(lit(30, 0.4, 7), 1, 'the match before is not this one');
   });
 
   it('strikes once, unpanned, on a tick that carries no bearing', () => {
