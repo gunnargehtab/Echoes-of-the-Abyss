@@ -88,7 +88,7 @@ function mixAt(boil: number, first: number): StirMix {
 
 /**
  * What a bubble rings at by its size, Hz, and how far from that any one of them may be,
- * which is as far as the next. TUNABLE.
+ * which is halfway to the next. TUNABLE.
  *
  * So there is no size that comes round again. At seven fixed ones a warning was seven
  * notes in no order, twenty-five seconds of them, and that is a tune nobody wrote.
@@ -190,7 +190,7 @@ export class StirBed {
 
   private bubble(at: number, hard: number): void {
     const { gives, rings, hz } = this.bubbles[Math.floor(this.chance() * this.bubbles.length)]!;
-    // Before it is struck and never while it rings: no bubble slides.
+    // As it is struck and at no other time: no bubble slides.
     rings.frequency.setValueAtTime(hz * (1 + ANY_SIZE * (2 * this.chance() - 1)), at);
     gives.gain.setTargetAtTime(hard, at, 0.0015);
     gives.gain.setTargetAtTime(0, at + 0.007, 0.012);
@@ -209,9 +209,10 @@ export class StirBed {
     this.simmer.gain.setTargetAtTime(STIR.SIMMER * mix.boil ** 2, now, 0.2);
 
     if (news) {
-      // One size of breath however far on the vent is, or the last to sail in would be
-      // told louder than the vent goes off.
-      const hard = (BREATH.HARD * STIR.LEVEL * STIR.FIRST) / mix.gain;
+      // One size of breath however far on the ring is, or the last to sail in would be told
+      // louder than the vent goes off. It goes down with a vent that is subsiding, which is
+      // nearly nothing at the end of it, and to make that up would be louder than either.
+      const hard = BREATH.HARD * Math.min(1, (STIR.LEVEL * STIR.FIRST) / mix.gain);
       for (let i = 0; i < BREATH.BUBBLES; i++) {
         const way = i / BREATH.BUBBLES;
         const at = now + BREATH.OVER_S * (way + this.chance() / BREATH.BUBBLES);

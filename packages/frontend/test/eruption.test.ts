@@ -157,9 +157,9 @@ describe('the stir, as it is made', () => {
   });
 
   it('takes one size of breath, however late a hull sails in', () => {
-    const breath = (progress: number): number => {
+    const breath = (progress: number, phase = HazardPhase.Warning): number => {
       const { ctx, out, made } = rig();
-      const mix = stirMixFor(vent(HazardPhase.Warning, progress));
+      const mix = stirMixFor(vent(phase, progress));
       new StirBed(ctx, out).update(mix, 0, true, 0);
       const pushed = made<StubGainNode>('GainNode').flatMap(({ gain }) =>
         gain.writes.filter(({ at, value }) => at < 0.1 && value > 0 && value !== mix.gain)
@@ -167,6 +167,9 @@ describe('the stir, as it is made', () => {
       return mix.gain * Math.max(...pushed.map(({ value }) => value));
     };
     assert.ok(Math.abs(breath(0.96) / breath(0) - 1) < 0.02, 'it was told louder for being late');
+    // Of a vent that has all but subsided there is next to nothing left to tell.
+    const last = breath(0.99, HazardPhase.Decay);
+    assert.ok(last < breath(0) / 10, `${last}, for the end of it`);
   });
 
   it('comes in at once, though the page was held up and reads two snapshots together', () => {
