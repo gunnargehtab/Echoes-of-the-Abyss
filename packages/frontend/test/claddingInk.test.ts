@@ -606,6 +606,9 @@ describe('the approved models against Block 2b', () => {
       [],
       'a model wears both sets'
     );
+    // Matte enough that no flat plate of any of them mirrors a light, dark ones and all.
+    for (const f of knights.filter((f) => satin.has(f.file)))
+      assert.ok(f.roughness >= MATTE_TO, `${f.file} ${f.name} at ${f.roughness}`);
   });
 });
 

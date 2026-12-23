@@ -627,6 +627,32 @@ tiles.
   `packages/frontend/test/navySurface.test.ts` holds that.
 - **A hull that brings a surface of its own keeps it.** A material with a normal map in
   its file wears no second one over it.
+- **A pattern that leans is turned over to port.** *In development
+  ([#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)).* Read by
+  place alone, a line raked aft going out to starboard rakes forward going out to port, and
+  the Knights are exact mirrors by law ([factions.md](factions.md#silhouette-law)). A row
+  that says `mirror` is read at one place on both sides of the keel, and port turns the
+  slope round. It costs no tap.
+- **A ground edge runs along a hull's own creases.** *In development (#2255).* A blade is
+  known by its edge, and a matte plate has none: a facet is one flat tone until the next
+  begins. So a navy's table may name `edges`, and a material named there carries a thin line
+  of its own ink, raised, along each convex crease. The crease is geometry, and the High
+  template writes each corner's distance to its own triangle's sides, so the line needs no
+  image, tap or pass (`packages/frontend/src/game/groundEdge.ts`). It multiplies the ink, so
+  hue stays the faction's (gate 4). It is lit as the plate is and emits nothing, so it goes
+  dark where the plate does (gate 3).
+
+*The Knights' surface is in development (#2255;
+[issue-2255](screenshots/issue-2255/README.md)), and its numbers are TUNABLE until the
+owner accepts the hulls that wear it.* The navy's one division of a surface is "fine ceramic
+panelling over the whole hull, seams tight" ([asset-prompts-3d.md](asset-prompts-3d.md), the
+Responsory's block). So `satin_alloy` is laid in flat plates nine, six and three metres wide
+by turns, swept a metre aft for each metre out. Each rises 2.2 cm a metre to a lip at its
+after edge, and a brushed grain runs along the keel. The edge runs 18 cm either side of a
+crease over 25° on the alloy, at 1.7 times its ink, and 14 cm on the crystal, at 2.2 times.
+So the alloy's edge stands at 1.53 times the register, where the polished alloy stood whole.
+The structures wear neither, and the finish under both moves Low as well
+([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--in-development-2255)).
 
 The Commune's four are the fields #1802 baked, said as tiles. `chitin_hull` is a leaf's
 venation over growth lines: a midrib, laterals trailing aft from it, and a net of
@@ -3446,11 +3472,13 @@ keel unrolls from its crown, half a plate on, so the mirror takes each plate to 
 count. The Consortium's and the Directorate's tables do
 not set it, and their layouts and files are byte for byte what they were. The table's
 `untagged` keeps the sheet off `resonance_crystal` and the lamp family's unlit finish
-`crystal_seam_unlit`:
+`crystal_seam_unlit`, and off their satin twins on a hull since #2255:
 violet stone and a dark seam are not panelling, so both are laid out and left bare, and the
 lamps are never tagged. The Responsory is the first hull, the owner's choice: its 48 parts lay
 **584** faces flat and **572** unrolled — 856 on the one-strake band, 120 on two, 40 on four,
-140 on eight — split **138** vertices (140 since #1375) and tag two materials, `shadow_indigo` and `pale_alloy`.
+140 on eight — split **138** vertices (140 since #1375) and tag two materials, `shadow_indigo` and `pale_alloy`
+(`satin_indigo` and `satin_alloy` since #2255, in development, with 32 triangles more where a
+plate steps in under its edge).
 `responsory-hadron.glb` goes from **104,480 to 110,156 bytes** (zlib's default gzip 13,098 to
 15,676, as `tools/render-stack/audit.mjs` measures) with
 its 48 parts, 1,156 triangles and outline unchanged; no triangle moved, so the sprite rebake

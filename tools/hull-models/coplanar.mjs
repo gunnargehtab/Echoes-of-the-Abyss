@@ -2,8 +2,9 @@
  * Two finishes in one plane: every pair of a model's parts whose faces lie on
  * each other, look the same way and wear different finishes (#2251).
  *
- *   node tools/hull-models/coplanar.mjs                 # every hull
+ *   node tools/hull-models/coplanar.mjs                 # every navy's models
  *   node tools/hull-models/coplanar.mjs lance-hadron    # one model, by file name
+ *   node tools/hull-models/coplanar.mjs old/lance.glb   # or a file, by its path
  *
  * The depth buffer cannot order two faces in one plane, so which finish shows
  * there is a pixel's rounding, and it flickers as the camera moves. A strip
@@ -20,7 +21,7 @@
  * `test/coplanar.test.mjs` holds the hulls to none, and names the two that
  * still carry a little.
  */
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { occludes, readGlb } from './glb.mjs';
@@ -136,18 +137,26 @@ export function sharedFaces(parts, { near = NEAR_M } = {}) {
   return out.sort((x, y) => y.m2 - x.m2);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const asked = process.argv.slice(2);
-  const files = readdirSync(MODELS).filter((f) => f.endsWith('.glb') && !f.startsWith('env-'));
-  const wanted = asked.length ? asked.map((slug) => `${basename(slug, '.glb')}.glb`) : files;
-  for (const file of wanted) {
-    const pairs = sharedFaces(readGlb(join(MODELS, file)).parts);
+  const files = asked.length
+    ? asked.map((one) => (one.endsWith('.glb') ? resolve(one) : join(MODELS, `${one}.glb`)))
+    : readdirSync(MODELS)
+        .filter((f) => f.endsWith('.glb') && !f.startsWith('env-'))
+        .map((f) => join(MODELS, f));
+  const missing = files.filter((file) => !existsSync(file));
+  if (missing.length > 0) {
+    console.error(`no model at ${missing.join(', ')}`);
+    process.exit(1);
+  }
+  for (const file of files) {
+    const pairs = sharedFaces(readGlb(file).parts);
     if (pairs.length === 0) {
-      if (asked.length) console.log(`${file}: none`);
+      if (asked.length) console.log(`${basename(file)}: none`);
       continue;
     }
     const total = pairs.reduce((sum, { m2 }) => sum + m2, 0);
-    console.log(`${file}: ${total.toFixed(1)} m² under two finishes`);
+    console.log(`${basename(file)}: ${total.toFixed(2)} m² under two finishes`);
     for (const { a, b, m2 } of asked.length ? pairs : pairs.slice(0, 3))
       console.log(`  ${m2.toFixed(2).padStart(7)} m²  ${a} · ${b}`);
   }

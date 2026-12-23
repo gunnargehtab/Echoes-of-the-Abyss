@@ -20,7 +20,9 @@
  * Two things follow the client since #1844. A surface whose pattern drew a
  * second image for a face that looks abeam has it loaded beside the first,
  * and a material whose surface names a blade has each part say whether it is
- * one, by the client's own `bladeFrames`, once it is baked.
+ * one, by the client's own `bladeFrames`, once it is baked. A third since
+ * #2255: a material its navy gives a ground edge has each part carry its own
+ * creases, by the client's `groundEdges`, whether or not it wears a surface.
  */
 import {
   BufferAttribute,
@@ -31,18 +33,23 @@ import {
   TextureLoader,
 } from 'three';
 import { bakeTransform } from '../../packages/frontend/src/game/bakeTransform.ts';
+import { groundEdges, installGroundEdge } from '../../packages/frontend/src/game/groundEdge.ts';
 import {
   NAVY_BLADE_ATTRIBUTE,
   bladeFrames,
   installNavySurface,
 } from '../../packages/frontend/src/game/navySurface.ts';
-import { NAVY_SURFACE_SCALES } from '../../packages/frontend/src/game/navySurfaces.generated.ts';
+import {
+  NAVY_EDGES,
+  NAVY_SURFACE_SCALES,
+} from '../../packages/frontend/src/game/navySurfaces.generated.ts';
 
 /**
  * Bake every part of `root` into the root's frame and put `navy`'s surface
  * on each cladding material it has one drawn for, `urlOf(name)` saying where
- * the driver serves the image. `root` is at its final yaw and has not been
- * scaled, so a unit of its frame is a metre, as an approved file's is.
+ * the driver serves the image, and its ground edges on each it has one for.
+ * `root` is at its final yaw and has not been scaled, so a unit of its frame
+ * is a metre, as an approved file's is.
  */
 export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}) {
   const scales = NAVY_SURFACE_SCALES[navy];
@@ -108,5 +115,14 @@ export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}
       if (frames[3] !== 1) blades.push(mesh.name);
     }
   }
-  return { worn, missing, blades };
+  const edged = [];
+  for (const material of materials) {
+    const edge = NAVY_EDGES[navy]?.[material.name];
+    // After the surface, as the client installs them, so the two chain alike.
+    if (edge === undefined || !installGroundEdge(material, edge, 1)) continue;
+    edged.push(material.name);
+    for (const mesh of flat)
+      if (mesh.material === material) mesh.geometry = groundEdges(mesh.geometry, edge);
+  }
+  return { worn, missing, blades, edged };
 }

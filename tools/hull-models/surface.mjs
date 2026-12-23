@@ -151,6 +151,35 @@ function cells(tileM, nu, nv, jitter, seed) {
  */
 const PATTERNS = {
   /**
+   * Laid plate (#2255): flat plates side by side across the tile, each as wide
+   * along the keel as one of `widths`, in that order from the bow, and raked
+   * `rake` metres aft a metre out. `widths` sum to the tile, and a whole rake
+   * closes it. A plate rises `rise` metres a metre to a lip `lipM` wide at its
+   * after edge, and drops there to the next one's fore edge, so a joint is one
+   * line, lit or shaded by which way the light comes. A brushed grain runs along
+   * the keel, `brush` cells a tile that way and across.
+   *
+   * It draws nothing along `v` 0, so it needs no second image (`ABEAM`). The
+   * rake has a side, though: read by place alone, port would lean the way
+   * starboard does. So a table that draws it asks for `mirror`, and the client
+   * turns the image over to port of the keel.
+   */
+  laid(t) {
+    const wide = t.widths.reduce((sum, w) => sum + w, 0);
+    if (Math.abs(wide - t.tileM) > 1e-9 || !Number.isInteger(t.rake))
+      throw new Error(`laid: widths of ${wide} m at a rake of ${t.rake} do not close ${t.tileM} m`);
+    return (u, v) => {
+      let at = wrap(-(u + t.rake * v), t.tileM);
+      let i = 0;
+      while (i < t.widths.length - 1 && at >= t.widths[i]) at -= t.widths[i++];
+      const run = t.widths[i] - t.lipM;
+      const drop = Math.max(0, at - run) / t.lipM;
+      const plate = t.rise * Math.min(at, run) * (1 - drop * drop * (3 - 2 * drop));
+      return plate + t.brushM * noise(u, v, t.tileM, t.brush[0], t.brush[1], 51);
+    };
+  },
+
+  /**
    * A leaf's venation over growth lines. A midrib runs along `u` at `v` 0;
    * `laterals` veins a tile leave it and trail aft by `rake` metres a metre
    * out, thinning by `taper` towards the tile's edge, each wandering
@@ -229,35 +258,6 @@ const PATTERNS = {
       const off = Math.abs(station - Math.round(station)) * pitch;
       const web = t.webM * Math.sin((TAU * t.webs * v) / t.tileM);
       return t.rayM * ridge(off, t.rayHalfM) + web;
-    };
-  },
-
-  /**
-   * Laid plate (#2255): flat plates side by side across the tile, each as wide
-   * along the keel as one of `widths`, in that order from the bow, and raked
-   * `rake` metres aft a metre out. `widths` sum to the tile, and a whole rake
-   * closes it. A plate rises `rise` metres a metre to a lip `lipM` wide at its
-   * after edge, and drops there to the next one's fore edge, so a joint is one
-   * line, lit or shaded by which way the light comes. A brushed grain runs along
-   * the keel, `brush` cells a tile that way and across.
-   *
-   * It draws nothing along `v` 0, so it needs no second image (`ABEAM`). The
-   * rake has a side, though: read by place alone, port would lean the way
-   * starboard does. So a table that draws it asks for `mirror`, and the client
-   * turns the image over to port of the keel.
-   */
-  laid(t) {
-    const wide = t.widths.reduce((sum, w) => sum + w, 0);
-    if (Math.abs(wide - t.tileM) > 1e-9 || !Number.isInteger(t.rake))
-      throw new Error(`laid: widths of ${wide} m at a rake of ${t.rake} do not close ${t.tileM} m`);
-    return (u, v) => {
-      let at = wrap(-(u + t.rake * v), t.tileM);
-      let i = 0;
-      while (i < t.widths.length - 1 && at >= t.widths[i]) at -= t.widths[i++];
-      const run = t.widths[i] - t.lipM;
-      const drop = Math.max(0, at - run) / t.lipM;
-      const plate = t.rise * Math.min(at, run) * (1 - drop * drop * (3 - 2 * drop));
-      return plate + t.brushM * noise(u, v, t.tileM, t.brush[0], t.brush[1], 51);
     };
   },
 };
