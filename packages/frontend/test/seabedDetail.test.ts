@@ -616,7 +616,7 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
   it('keys itself apart, and leaves the painted layer’s program alone', () => {
     // Low is High's control and does not move: nothing of the relief's, and
     // none of its numbers, is in the program Low draws.
-    assert.equal(relief.material.customProgramCacheKey(), 'survey-ink:seabed-detail-5-relief-2');
+    assert.equal(relief.material.customProgramCacheKey(), 'survey-ink:seabed-detail-5-relief-3');
     assert.equal(paint.material.customProgramCacheKey(), 'survey-ink:seabed-detail-5');
     assert.equal((relief.uniforms.uGroundBasalt as { value: unknown }).value, basalt);
     assert.equal(paint.uniforms.uGroundBasalt, undefined);
@@ -630,10 +630,11 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
   });
 
   it('hands the light a share of the water above, from the hollows alone', () => {
-    // A ridge's foot, a ripple's lee, a scour and a crack, through one falloff.
+    // A ridge's foot over the dunes, a ripple's lee, a scour and a crack,
+    // through one falloff.
     assert.ok(
       flat.includes(
-        'dot(gStrength.rgb, vec3(gRidgeHollow, gRippleHollow, gScourHollow)) + gCrackHollow,'
+        'dot(gStrength.rgb, vec3(gSiltHollow, gRippleHollow, gScourHollow)) + gCrackHollow,'
       ),
       'the grain is no hollow'
     );
@@ -651,7 +652,8 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
     assert.ok(flat.includes(`gQuiet) * (gScour + ${glsl(SCOUR_MEAN)})`));
     assert.match(flat, /\? sin\(PI \* \(gR - [0-9.]+\) \/ [0-9.]+\) : 0\.0\)/);
     assert.ok(flat.includes('float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);'));
-    for (const share of [GROUND.HOLLOW, RIDGE.LIP, RIDGE.SCOUR, CRACK.DEPTH, CRACK.EDGE])
+    const { DEPTH, LIP, DUNES, SCOUR } = RIDGE;
+    for (const share of [GROUND.HOLLOW, DEPTH, LIP, DUNES, SCOUR, CRACK.DEPTH, CRACK.EDGE])
       assert.ok(share > 0);
     assert.ok(RIDGE.SKIRT >= 0 && RIDGE.SKIRT <= 1, 'the ridge is a mix of two powers of its foot');
   });
@@ -659,13 +661,18 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
   it('stays inside the layer’s cap on every ground, and its silt no deeper than before', () => {
     // art-direction.md, "Silt detail": no row passes MAX_SUM. The relief's
     // rows are Low's strengths, its scour a share of Low's, and basalt has
-    // its cracks besides. And a ridge is nowhere deeper than the dune's
-    // trough it replaces was at the same height up its slope.
-    assert.ok(RIDGE.SCOUR <= 1);
+    // its cracks besides. And a ridge is nowhere deeper than a dune's trough
+    // was at the same height up its slope, nor a ridge and a dune together
+    // than a dune's trough at its foot.
+    for (const share of [RIDGE.SCOUR, RIDGE.DEPTH, RIDGE.DUNES]) assert.ok(share <= 1);
+    const ridgeAt = (foot: number) =>
+      RIDGE.DEPTH * ((1 - RIDGE.SKIRT) * foot ** RIDGE.LIP + RIDGE.SKIRT * foot ** 2);
     for (let foot = 0; foot <= 1; foot += 0.01) {
-      const ridge = (1 - RIDGE.SKIRT) * foot ** RIDGE.LIP + RIDGE.SKIRT * foot ** 2;
+      const ridge = ridgeAt(foot);
       assert.ok(ridge <= foot ** 2 + 1e-12, `a ridge ${ridge} deep at ${foot}`);
     }
+    const both = ridgeAt(1) + (1 - ridgeAt(1)) * RIDGE.DUNES;
+    assert.ok(both <= 1, `a dune's foot in a ridge's, ${both} of a dune's old trough`);
     for (const [name, row] of Object.entries(SEABED_DETAIL.STRENGTH)) {
       const cracks = Number(name) === Biome.ThermalVein ? CRACK.DEPTH + CRACK.EDGE : 0;
       const darkest = row[0] + row[1] + RIDGE.SCOUR * row[2] + row[3] + cracks;
@@ -674,6 +681,37 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
         `${Biome[Number(name)]} darkens by ${darkest.toFixed(3)}`
       );
     }
+  });
+
+  it('lays Low’s dunes between the ridges, shallower than a ridge (#2247)', () => {
+    // "Between them lie the old dunes, at 0.45 of their depth." The wave is
+    // Low's own, spacing, meander, lee and fading patches, and the ridge takes
+    // its share of the hollow first.
+    const { DUNE_M, DUNE_LEE, MEANDER_CYCLES, MEANDER_FINE_CYCLES } = SEABED_DETAIL;
+    assert.ok(
+      flat.includes(
+        `fract(gReach / ${glsl(DUNE_M)} + ${glsl(MEANDER_CYCLES)} * gN1.r + ` +
+          `${glsl(MEANDER_FINE_CYCLES)} * gN2.r);`
+      ),
+      'the dunes’ own spacing and meander'
+    );
+    const stoss = glsl(1 - DUNE_LEE);
+    assert.ok(
+      flat.includes(
+        `float gDuneFoot = 1.0 - (gDuneT < ${stoss} ? smoothstep(0.0, ${stoss}, gDuneT) : ` +
+          `1.0 - smoothstep(${stoss}, 1.0, gDuneT));`
+      ),
+      'and their lee'
+    );
+    assert.ok(
+      flat.includes(`gDuneHollow = ${glsl(RIDGE.DUNES)} * gPatch * gDuneFoot * gDuneFoot;`)
+    );
+    assert.ok(
+      flat.includes('gSiltHollow = gRidgeHollow + (1.0 - gRidgeHollow) * gDuneHollow;'),
+      'never more than the two apart, nor than a whole trough'
+    );
+    assert.ok(flat.includes(`gRidgeHollow = ${glsl(RIDGE.DEPTH)} * smoothstep(`));
+    assert.ok(RIDGE.DUNES < RIDGE.DEPTH, 'a ridge stands out of the swell');
   });
 
   it('holds that cap where two floors blend, as well as on each alone', () => {
