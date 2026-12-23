@@ -9,7 +9,9 @@
 #   target-{before,after}              ../../capture.mjs: the target's four cameras, one of
 #                                      them in deep water, over pair.patch
 #   clip                               the swing on the merged tree, 240 stills
-#   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued
+#   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
+#                                      glass off (time.mjs says why)
+#   shipped-{before,after}             the same with the glass on, as the game ships
 #
 #   bash docs/screenshots/issue-2248/step-1/gpu/run.sh [drive ...]   every drive, or those named
 #
@@ -33,7 +35,7 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 mkdir -p "$OUT" "$STEPS"
 here=docs/screenshots/issue-2248
 cp $here/capture.mjs "$STEPS/target.mjs"
-cp $here/step-1/{frames.mjs,roster.patch,gpu/pair.patch} tools/render-stack/capture.mjs \
+cp $here/step-1/{frames.mjs,roster.patch,gpu/{pair.patch,time.mjs}} tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
 stop() { # only the servers this script started: both ports were free before it
@@ -89,14 +91,18 @@ for tree in before after; do
   run target-$tree "$ref" pair.patch node "$STEPS/target.mjs" "$OUT/target-$tree"
 done
 run clip "$AFTER" roster.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
+timed() { # name, ref, then env for the drive
+  local name=$1 ref=$2; shift 2
+  run "$name" "$ref" - UNPACED=1 VIEW_W=1920 VIEW_H=1080 "$@" \
+    node "$STEPS/drive.mjs" --headed --channel msedge --faction 2 \
+    --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/$name" \
+    --steps "$STEPS/time.mjs"
+}
 for r in 1 2; do
-  for tree in before after; do
-    ref=$BEFORE; [ $tree = after ] && ref=$AFTER
-    run time-$tree-$r "$ref" - UNPACED=1 VIEW_W=1920 VIEW_H=1080 QUEUE_STEPS=24000 \
-      node "$STEPS/drive.mjs" --headed --channel msedge --faction 2 \
-      --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/time-$tree-$r" \
-      --steps "$STEPS/capture.mjs"
-  done
+  timed time-before-$r "$BEFORE" QUEUE_STEPS=24000
+  timed time-after-$r "$AFTER" QUEUE_STEPS=24000
 done
+timed shipped-before "$BEFORE" GLASS=on QUEUE_STEPS=60000
+timed shipped-after "$AFTER" GLASS=on QUEUE_STEPS=60000
 echo "done $(date +%T)" >> "$LOG"
 exit $FAILED
