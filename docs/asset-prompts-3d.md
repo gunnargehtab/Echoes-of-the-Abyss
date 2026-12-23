@@ -632,7 +632,8 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   Three lips go without, the Verger's after two and the Treble's foremost, since the next
   plate buries them, and the Succentor's five deck plates have no lip.
 - **The edge is matte.** Polished, its flat faces mirrored the key light from a low camera,
-  and the Acolyte's hydrophones flashed white like lamps.
+  and the Acolyte's hydrophones flashed white like lamps. The owner picked matte over the
+  mock-up's polish on 23 December 2026.
 - **The edge darkens the shell.** The register is by rank, so a pale finish on a hull takes
   the rest down with it: the two shells draw at 0.072 and 0.068 linear, where the red plates
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
@@ -658,12 +659,14 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
   qualities.
 
-What it departs from in this file, each for the owner's acceptance to settle:
+What it departs from in this file. The owner picked the first on 23 December 2026, on
+software frames, and the acceptance settles the other two:
 
 - **The Submersible's block** asks "a fainter red along the plate rims, the tail joints, the
   rostrum and the claws". Those parts are unlit now, the rims and the claws in the pale edge
   and the rostrum in the shell, so its bow beam starts at its head light
-  ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)).
+  ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The owner chose the pale
+  rims, like the other thirteen hulls', over keeping the glow on this one.
 - **The Light Scout's reading** of 9 December has its plates "violet and trench chitin by
   turns with red lips". Its lips are pale.
 - **Two hulls stand past the navy's panel band** (Block 2c, 1 to 3 m). The Submersible reads

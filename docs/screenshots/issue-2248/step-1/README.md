@@ -21,7 +21,8 @@ one finish fewer on every hull. The eyes are pale, as they are in
 mock-up had drawn its lips 0.2 to 0.5 m and its rack about a metre further aft. The pale edge
 is matte, at a roughness of 0.62 where the mock-up's was 0.36: polished, its flat faces
 mirrored the key light, and from a low camera the Acolyte's feet flashed white like lamps
-([the three polishes tried](edge-polish.jpg)). From there the Dredge's flat scoop floor still
+([the three polishes tried](edge-polish.jpg)). The owner picked matte on 23 December 2026, and
+the Submersible's rims pale with it. From there the Dredge's flat scoop floor still
 catches the light, as it does today. It is shell and not edge, and shines over less than half
 the pixels it did. And a light's three points follow the curve of
 their own plate, where the mock-up ran them along the hull's edge, onto its steep side.
