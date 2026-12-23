@@ -94,7 +94,7 @@ export class StubAudioParam {
   readonly defaultValue: number;
   readonly minValue = -3.4e38;
   readonly maxValue = 3.4e38;
-  readonly automationRate = 'a-rate';
+  automationRate: 'a-rate' | 'k-rate' = 'a-rate';
 
   constructor(
     value: number,
@@ -122,6 +122,22 @@ export class StubAudioParam {
   set value(value: number) {
     this.approach = null;
     this.settled = value;
+  }
+
+  /**
+   * Every approach that is let go again, which is what a thump is: when it began,
+   * how far it aimed, and where it was left. An event that steps is a strike and
+   * is not in here.
+   */
+  get swells(): { at: number; to: number; back: number }[] {
+    return this.writes.flatMap((write, i) => {
+      const next = this.writes[i + 1];
+      return write.method === 'setTargetAtTime' &&
+        next?.method === 'setTargetAtTime' &&
+        next.value < write.value
+        ? [{ at: write.at, to: write.value, back: next.value }]
+        : [];
+    });
   }
 
   private record(
@@ -180,7 +196,9 @@ export class StubAudioNode {
   readonly outputs: StubAudioNode[] = [];
   readonly inputs: StubAudioNode[] = [];
   readonly context: HeadlessAudioContext;
-  readonly channelCount = 2;
+  channelCount = 2;
+  channelCountMode: 'max' | 'clamped-max' | 'explicit' = 'max';
+  channelInterpretation: 'speakers' | 'discrete' = 'speakers';
   readonly numberOfInputs = 1;
   readonly numberOfOutputs = 1;
 
@@ -189,16 +207,27 @@ export class StubAudioNode {
     this.context = context;
   }
 
+  /** The parameters this node moves, for a test that asks what is unsteady. */
+  readonly modulates = new Set<StubAudioParam>();
+
   connect<T extends StubAudioNode | StubAudioParam>(target: T): T {
     this.context.ledger.connected++;
-    if (target instanceof StubAudioParam) return target;
+    if (target instanceof StubAudioParam) {
+      this.modulates.add(target);
+      return target;
+    }
     this.outputs.push(target);
     target.inputs.push(this);
     return target;
   }
 
-  disconnect(target?: StubAudioNode): void {
+  disconnect(target?: StubAudioNode | StubAudioParam): void {
+    if (target instanceof StubAudioParam) {
+      this.modulates.delete(target);
+      return;
+    }
     if (target === undefined) {
+      this.modulates.clear();
       for (const out of this.outputs.splice(0)) {
         const at = out.inputs.indexOf(this);
         if (at >= 0) out.inputs.splice(at, 1);
@@ -229,6 +258,8 @@ export class StubAudioNode {
 /** A node that can be started and stopped — oscillators and buffer sources. */
 class StubSourceNode extends StubAudioNode {
   startedAt: number | null = null;
+  /** Where in its buffer a source was started, seconds. */
+  startedOffset = 0;
   stoppedAt: number | null = null;
   buffer: unknown = null;
   loop = false;
@@ -244,8 +275,9 @@ class StubSourceNode extends StubAudioNode {
     this.detune = new StubAudioParam(0, context.ledger, context);
   }
 
-  start(at = 0): void {
+  start(at = 0, offset = 0): void {
     this.startedAt = at;
+    this.startedOffset = offset;
     this.context.ledger.started++;
   }
 
@@ -254,14 +286,33 @@ class StubSourceNode extends StubAudioNode {
     this.context.ledger.stopped++;
   }
 
-  /**
-   * Kept, not fired: nothing here moves a source to its end. A scheduler that
-   * cleans up on `ended` (menuBed.ts, score.ts) must still be able to register,
-   * or the first phrase it queues throws.
-   */
   readonly listeners: Array<{ type: string; listener: () => void }> = [];
   addEventListener(type: string, listener: () => void): void {
     this.listeners.push({ type, listener });
+  }
+
+  /** The audio-clock time this source is over: stopped, or a buffer played out. */
+  private get endsAt(): number {
+    if (this.startedAt === null) return Infinity;
+    const length = (this.buffer as AudioBufferLike | null)?.duration ?? Infinity;
+    const played = this.loop ? Infinity : this.startedAt + length;
+    return Math.min(this.stoppedAt ?? Infinity, played);
+  }
+
+  /**
+   * Fire `ended`, once, if the clock has reached the end of this source.
+   *
+   * What the graph lets go of, it lets go of here: a stopped voice's delay loop,
+   * a layer that has faded out, a partial that is over. A stub that kept the
+   * listener and never called it could not tell a graph that drains from one
+   * that fills for an hour (#2229).
+   */
+  private over = false;
+  endIfDue(now: number): void {
+    if (this.over || this.endsAt > now) return;
+    this.over = true;
+    this.onended?.();
+    for (const { type, listener } of this.listeners) if (type === 'ended') listener();
   }
 }
 
@@ -358,53 +409,28 @@ export class StubDelayNode extends StubAudioNode {
 }
 
 /**
- * The analyser, and the one place this harness has to invent a signal.
- *
- * `getFloatTimeDomainData` is how the engine measures the contact bus to drive
- * the music duck, and there is no rendering here to measure. So the level is
- * settable: a test says "the contact bus is loud now" and then asserts the
- * duck responded, which is the causal link the code actually claims. Silence
- * is the default, because a graph nobody has fed is silent.
- */
-export class StubAnalyserNode extends StubAudioNode {
-  fftSize = 2048;
-  smoothingTimeConstant = 0.8;
-  /** Peak amplitude reported to the next `getFloatTimeDomainData`. */
-  level = 0;
-  reads = 0;
-
-  constructor(context: HeadlessAudioContext) {
-    super('AnalyserNode', context);
-  }
-
-  get frequencyBinCount(): number {
-    return this.fftSize / 2;
-  }
-
-  getFloatTimeDomainData(into: Float32Array): void {
-    this.reads++;
-    for (let i = 0; i < into.length; i++) into[i] = i % 2 === 0 ? this.level : -this.level;
-  }
-
-  getByteFrequencyData(into: Uint8Array): void {
-    this.reads++;
-    into.fill(Math.round(this.level * 255));
-  }
-}
-
-/**
  * An `AudioContext` whose clock only moves when a test moves it.
  *
  * Deliberate: the engine schedules everything against `currentTime`, so a
  * clock that advanced on its own would make every assertion about *when*
  * something was scheduled a race. `advance()` is the only thing that moves it,
  * which makes a run reproducible to the sample.
+ *
+ * And only while the context is running, because a real one's clock stops with
+ * it. A context that was born running, never refused and kept time while
+ * suspended is one no fault in the unlock or the hidden tab can show up on, and
+ * four of them did not (#2229).
  */
 export class HeadlessAudioContext {
   readonly ledger: AudioLedger = emptyLedger();
   readonly sampleRate = 48_000;
   readonly destination: StubAudioNode;
-  state: 'suspended' | 'running' | 'closed' = 'running';
+  state: 'suspended' | 'interrupted' | 'running' | 'closed' = 'running';
+  /**
+   * Whether the page is still waiting for a gesture that counts. While it is, a
+   * `resume` neither works nor settles, which is what Chrome's does.
+   */
+  locked = false;
   /** Every node this context ever made, in creation order. */
   readonly nodes: StubAudioNode[] = [];
   private clock = 0;
@@ -419,7 +445,11 @@ export class HeadlessAudioContext {
 
   /** Move the audio clock forward, in seconds. */
   advance(seconds: number): void {
+    if (this.state !== 'running') return;
     this.clock += seconds;
+    for (const node of [...this.nodes]) {
+      if (node instanceof StubSourceNode) node.endIfDue(this.clock);
+    }
   }
 
   private track<T extends StubAudioNode>(node: T): T {
@@ -466,10 +496,6 @@ export class HeadlessAudioContext {
     return this.track(new StubDelayNode(this));
   }
 
-  createAnalyser(): StubAnalyserNode {
-    return this.track(new StubAnalyserNode(this));
-  }
-
   createBuffer(channels: number, length: number, sampleRate: number): AudioBufferLike {
     const data: Float32Array[] = [];
     for (let i = 0; i < channels; i++) data.push(new Float32Array(length));
@@ -483,6 +509,7 @@ export class HeadlessAudioContext {
   }
 
   async resume(): Promise<void> {
+    if (this.locked) return new Promise(() => undefined);
     if (this.state !== 'closed') this.state = 'running';
   }
 
@@ -509,11 +536,6 @@ export class HeadlessAudioContext {
     for (const count of this.ledger.created.values()) total += count;
     return total;
   }
-
-  /** The analyser the engine tapped the contact bus with, once started. */
-  get analyser(): StubAnalyserNode | undefined {
-    return this.nodes.find((node): node is StubAnalyserNode => node instanceof StubAnalyserNode);
-  }
 }
 
 export interface AudioBufferLike {
@@ -531,15 +553,19 @@ let live: HeadlessAudioContext | null = null;
  * `AudioEngine.start()` will build its graph in.
  *
  * The engine constructs its own context, so the only way to reach the graph is
- * to control the constructor. One context per install, because the engine only
- * ever makes one.
+ * to control the constructor. The first engine gets the one handed back here,
+ * and any after it one of its own, as they would: a match that has been left
+ * closes its device a moment later, and not the next one's.
  */
 export function installHeadlessAudio(): HeadlessAudioContext {
   installHeadlessDom();
   const context = new HeadlessAudioContext();
+  let taken = false;
   live = context;
   const g = globalThis as unknown as { window: Record<string, unknown> };
   g.window.AudioContext = function AudioContextStub(): HeadlessAudioContext {
+    if (taken) return new HeadlessAudioContext();
+    taken = true;
     return live!;
   } as unknown as typeof AudioContext;
   return context;

@@ -10,36 +10,122 @@
  * music never moves without the plant moving under it.
  *
  * The swell is layers, not a fader. Every phrase is composed in four layers,
- * one per band, each with its own gain node; a band opens every layer at or
- * below it, and the tick does nothing but aim those gains. That is what keeps a
+ * one per band, each with a level of its own; a band opens every layer at or
+ * below it, and the tick does nothing but aim those. That is what keeps a
  * band change inside the Echo tick's budget — no node is built on the tick —
  * and what lets a rise be heard within a second rather than at the next phrase:
- * the notes of the higher layers are already sounding, muted.
+ * the notes of the higher layers are already in hand, on the clock and out of
+ * the graph (`layer.ts`).
  *
  * Like the menu bed, the composition is pure and the Web Audio half only
  * renders it, so the band law and §9's demand to "leave the fifth alone" are
  * asserted by score.test.ts against data rather than promised in a comment.
  */
 
-import { GRID_MS, MUSIC_BAND, PHRASE_MS, duePhrases, lcg } from './menuBed.ts';
+import { GRID_MS, MUSIC_BAND, PHRASE_MS, QUEUE_AHEAD_S, duePhrases, lcg } from './menuBed.ts';
+import { Glass } from './glass.ts';
+import { Layer } from './layer.ts';
 import { SELF_BANDS, SILENT_MIX, bandFor } from './selfNoise.ts';
 
 /** One layer per §4 band, in the bands' order. */
 export const SCORE_LAYERS = SELF_BANDS.length;
 
 /**
- * The partials, in Hz: a pentatonic on C and D with its A taken out.
+ * The partials, in Hz: the pentatonic on B flat, which is the one with C, D, F and
+ * G in it and no A.
  *
  * §9 gives the Fields a tuned bed at 880, 1,100 and 1,320 Hz and says the score
  * "must leave the fifth alone". Every partial here sits at least
  * TUNED_CLEARANCE_CENTS from those three and their octaves, on every map: a
- * score that changed key where crystal begins would be a terrain readout. The
- * A is the note that would have been 1,760 Hz — the root's own octave, which
- * would have fused with the crystal rather than grinding against it, and a
- * score the ear cannot tell from the water is the same fault from the other
- * side. Still no semitone, which is the menu set's reason for a pentatonic.
+ * score that changed key where crystal begins would be a terrain readout. An A
+ * would have been 880 or 1,760 Hz — the root or its octave, which would have fused
+ * with the crystal rather than grinding against it, and a score the ear cannot
+ * tell from the water is the same fault from the other side. Still no semitone,
+ * which is the menu set's reason for a pentatonic.
  */
-export const SCORE_PARTIALS_HZ = [1046.5, 1174.7, 1396.9, 1568, 2093, 2349.3] as const;
+export const SCORE_PARTIALS_HZ = [
+  932.3, 1046.5, 1174.7, 1396.9, 1568, 1864.7, 2093, 2349.3,
+] as const;
+
+/** How many of them the lowest layer may reach. It is the whole score at hull creak. */
+export const LOWEST_REACH = 6;
+
+/**
+ * The sonorities, as places in the set above — §10, "The score" (#2229).
+ *
+ * A phrase used to draw every note from the whole reach of its layer, so all of
+ * it was one sonority, and a quiet player had three notes for the length of a
+ * match. Sonorities do not mend that alone. Any two pairs of three notes share one,
+ * so a note is carried over nearly every change and held for up to half a minute, at
+ * 1 kHz, which the ear stops hearing as music before it hears it as an ache.
+ *
+ * So the lowest layer has six, and each of these gives it two or three. No one of
+ * them is the home of the others, and each has three or four that may follow it: with
+ * fewer the way through them is a round.
+ */
+export const SCORE_SONORITIES = [
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 6],
+  [1, 3, 5, 7],
+  [2, 4, 6],
+  [0, 4, 7],
+  [0, 2, 6],
+  [1, 5, 7],
+] as const;
+
+/** What may follow each: whatever shares none of its notes with it in the lowest layer. */
+const MAY_FOLLOW = SCORE_SONORITIES.map((from: readonly number[]) =>
+  SCORE_SONORITIES.map((_, i) => i).filter((i) =>
+    (SCORE_SONORITIES[i] as readonly number[]).every(
+      (place) => place >= LOWEST_REACH || !from.includes(place)
+    )
+  )
+);
+
+/** The way through them, from the start of the match, and what takes its next step. */
+const way = [0];
+const onward = lcg(326);
+
+/**
+ * Which sonority is the `nth` since the match began.
+ *
+ * One walk rather than an order drawn for each phrase, so that what a phrase opens
+ * on follows from what the last one closed on. The same walk every launch. And never
+ * straight back to where it has just been. Free to turn round, two of them take turns
+ * for a minute and a half at a time.
+ */
+export function sonorityAt(nth: number): number {
+  while (way.length <= nth) {
+    const next = MAY_FOLLOW[way.at(-1)!]!.filter((sonority) => sonority !== way.at(-2));
+    way.push(next[Math.floor(onward() * next.length)]!);
+  }
+  return way[nth]!;
+}
+
+/** How many a phrase passes through, and how far the change may stray from its place, in grid steps. */
+export const SONORITIES_A_PHRASE = 4;
+const STRAY_STEPS = 8;
+
+/**
+ * The steps at the end of a sonority that start nothing, and how far a note may
+ * outlast it, milliseconds.
+ *
+ * One is heard to end before the next begins, which is how a change is heard. It
+ * is also where the piece breathes: at hull creak there can be nothing to hear for
+ * up to four seconds between two of them.
+ */
+export const REST_STEPS = 20;
+export const OVERHANG_MS = 1000;
+
+/**
+ * The longest the lowest layer goes without starting a note, in grid steps: 4.4 s,
+ * and the rest at the end of a sonority after it.
+ *
+ * It is the whole of the score at hull creak, and left to the draw alone it had
+ * silences of up to 27 s in it, which nobody hears as rest (#2229).
+ */
+export const HOLE_STEPS = 22;
 
 /** §10, "The score": how far every partial stays from the tuned bed, in cents. */
 export const TUNED_CLEARANCE_CENTS = 60;
@@ -64,25 +150,33 @@ export const SCORE_PEDAL_HZ = [31.0, 31.3] as const;
 
 /**
  * SPEC — docs/audio-direction.md §10, "The score": linear gain of the open
- * layers, by band, at −6, −4, −2 and 0 dB. The score swells by density, height
- * and level together, and level is the smallest of the three.
+ * layers, by band, at −7, −5, −2.5 and 0 dB. The score swells by density, height
+ * and level together.
+ *
+ * It was −6, −4, −2 and 0, and heard under the plant it sank as it swelled: the
+ * score rose 7 dB from hull creak to full plant while the plant's own noise, in
+ * the register it sounds in, rose 40. A partial that stood 35 dB clear of it at
+ * SIG 10 stood 2 clear at SIG 80, so the music went away exactly when §10 says
+ * it arrives (#2229). It may not simply follow the plant up, either: §10 has it
+ * subordinate to information, so the loudest moment of the top band stays under
+ * the thump of a contact arriving.
  */
-export const LAYER_LEVEL = [0.501, 0.631, 0.794, 1] as const;
+export const LAYER_LEVEL = [0.447, 0.562, 0.75, 1] as const;
 
 /** Linear gain of the pedal, by band. It rises with the layers, by less. */
 export const PEDAL_LEVEL = [0.7, 0.8, 0.9, 1] as const;
 
 /**
  * Per-layer composition: how often it speaks on the grid, how long a partial
- * lasts, and how much of the set it may reach. Higher layers speak more often,
- * reach higher and hold shorter, so full plant is agitated rather than merely
- * louder.
+ * lasts, and how much of the set it may reach. Each holds shorter than the one below
+ * it, and the second and third reach a partial higher, so full plant is agitated
+ * rather than merely louder.
  */
 const LAYER_SHAPE = [
-  { chance: 0.04, minMs: 3000, spanMs: 3000, reach: 3 },
-  { chance: 0.03, minMs: 2400, spanMs: 2400, reach: 4 },
-  { chance: 0.04, minMs: 1800, spanMs: 1800, reach: 5 },
-  { chance: 0.05, minMs: 1200, spanMs: 1800, reach: 6 },
+  { chance: 0.055, minMs: 3000, spanMs: 3000, reach: LOWEST_REACH },
+  { chance: 0.048, minMs: 2400, spanMs: 2400, reach: 7 },
+  { chance: 0.048, minMs: 1800, spanMs: 1800, reach: 8 },
+  { chance: 0.06, minMs: 1200, spanMs: 1800, reach: 8 },
 ] as const;
 
 /**
@@ -94,17 +188,18 @@ const RISE_S = 0.35;
 const FALL_S = 1.0;
 const SILENT_S = SILENT_MIX.RAMP_S / 3;
 
-/** Ceiling on the whole score, linear, before the user's Music trim. */
-const SCORE_CEILING = 0.5;
+/** Ceiling on the whole score, linear, before the user's Music trim. TUNABLE: the top of the swell above. */
+const SCORE_CEILING = 0.47;
 /**
  * Each pedal sine, before the band's PEDAL_LEVEL. Measured, not chosen by ear:
  * at 0.12 the pedal was 91-96% of the score's energy in every band
  * (tools/audio-meter), which is #663's fault in a new layer, and through the
  * speaker profile it came back as a comb of harmonics above 260 Hz — inside
- * the register §10 keeps music out of. At 0.03 it is felt on a system that
- * reaches 31 Hz and nearly nothing on one that does not.
+ * the register §10 keeps music out of. Here it is felt on a system that
+ * reaches 31 Hz and nearly nothing on one that does not. It went up as the
+ * ceiling over it came down (#2229), so the pedal itself has not moved.
  */
-const PEDAL_GAIN = 0.03;
+const PEDAL_GAIN = 0.032;
 
 export interface ScorePartial {
   /** Milliseconds from the start of the phrase. Always on the grid. */
@@ -129,19 +224,49 @@ export function scorePhrase(index: number): ScorePartial[] {
   const top = SCORE_PARTIALS_HZ.length - 1;
   const partials: ScorePartial[] = [];
 
-  for (let step = 0; step < steps; step++) {
+  // Where each sonority begins. Not a quarter of the phrase to the step: a change
+  // every twelve seconds for the length of a match is a clock.
+  const begins = Array.from({ length: SONORITIES_A_PHRASE + 1 }, (_, i) => {
+    const inner = i > 0 && i < SONORITIES_A_PHRASE;
+    const stray = inner ? Math.round((random() * 2 - 1) * STRAY_STEPS) : 0;
+    return (i * steps) / SONORITIES_A_PHRASE + stray;
+  });
+
+  // The step each layer last spoke on, and what it said, as a place in the set.
+  const spokeAt = new Array<number>(SCORE_LAYERS).fill(-HOLE_STEPS);
+  const said = new Array<number>(SCORE_LAYERS).fill(-1);
+
+  for (let step = 0, part = 0; step < steps; step++) {
+    if (step >= begins[part + 1]!) part++;
+    const sonority = SCORE_SONORITIES[sonorityAt(index * SONORITIES_A_PHRASE + part)]!;
+    const left = begins[part + 1]! - step;
+    const resting = left <= REST_STEPS;
     for (let layer = 0; layer < SCORE_LAYERS; layer++) {
       const shape = LAYER_SHAPE[layer]!;
-      // Two draws on every step and layer, whether or not it speaks, so one
+      // Three draws on every step and layer, whether or not it speaks, so one
       // layer's density can be retuned without reshuffling the others' notes.
-      const speaks = random() < shape.chance;
+      const drawn = random() < shape.chance;
       const pick = random();
-      if (!speaks) continue;
-      const hz = SCORE_PARTIALS_HZ[Math.floor(pick * shape.reach)]!;
+      const again = random();
+      // The floor of the piece opens every sonority and leaves no hole in one.
+      const owed = layer === 0 && (step === begins[part] || step - spokeAt[layer]! >= HOLE_STEPS);
+      if ((!drawn && !owed) || resting) continue;
+      const within = sonority.filter((place) => place < shape.reach);
+      let place = Math.floor(pick * within.length);
+      // The note it has just had gets one more draw, and stands if that agrees.
+      // Never the same note twice would be two notes in strict turn, and a turn is
+      // a tune.
+      if (within[place] === said[layer]) place = Math.floor(again * within.length);
+      said[layer] = within[place]!;
+      spokeAt[layer] = step;
+      const hz = SCORE_PARTIALS_HZ[within[place]!]!;
       const height = (hz - SCORE_PARTIALS_HZ[0]) / (SCORE_PARTIALS_HZ[top] - SCORE_PARTIALS_HZ[0]);
       partials.push({
         atMs: step * GRID_MS,
-        durationMs: shape.minMs + Math.floor(random() * shape.spanMs),
+        durationMs: Math.min(
+          shape.minMs + Math.floor(random() * shape.spanMs),
+          left * GRID_MS + OVERHANG_MS
+        ),
         hz,
         // The menu's tilt: the top of the set quieter, because the ear favours it.
         gain: 0.05 - 0.025 * height,
@@ -194,11 +319,11 @@ const QUEUE_TICK_MS = 2_000;
 export class Score {
   private readonly context: AudioContext;
   private readonly out: GainNode;
-  private readonly pedal: GainNode;
+  private readonly pedal: Layer;
   private readonly pedals: OscillatorNode[] = [];
-  private readonly layers: GainNode[] = [];
-  /** Partials still sounding, so a stop can end them (menuBed.ts says why). */
-  private readonly scheduled = new Set<OscillatorNode>();
+  private readonly layers: Layer[] = [];
+  /** What sounds the partials, and holds the ones still sounding. */
+  private readonly glass: Glass;
   private timer: ReturnType<typeof setInterval> | null = null;
   private nextPhrase = 0;
   private nextPhraseAt = 0;
@@ -207,16 +332,10 @@ export class Score {
   private readonly aimed = new Array<number>(SCORE_LAYERS).fill(0);
   private aimedPedal = 0;
   private stopped = false;
-  private readonly selfTimed: boolean;
 
-  /**
-   * `selfTimed: false` leaves the queueing to the caller's `pump`. Only the
-   * audio meter wants that: an offline render lays its whole run down before a
-   * sample is produced, so a timer reading the render's clock would race it.
-   */
-  constructor(context: AudioContext, destination: AudioNode, { selfTimed = true } = {}) {
+  constructor(context: AudioContext, destination: AudioNode) {
     this.context = context;
-    this.selfTimed = selfTimed;
+    this.glass = new Glass(context);
 
     this.out = context.createGain();
     this.out.gain.value = SCORE_CEILING;
@@ -229,23 +348,18 @@ export class Score {
     floor.frequency.value = MUSIC_BAND.airMinHz;
     floor.connect(this.out);
     for (let layer = 0; layer < SCORE_LAYERS; layer++) {
-      const gain = context.createGain();
-      gain.gain.value = 0;
-      gain.connect(floor);
-      this.layers.push(gain);
+      this.layers.push(new Layer(context, floor));
     }
 
     // Straight to the output: the highpass above would remove it entirely.
-    this.pedal = context.createGain();
-    this.pedal.gain.value = 0;
-    this.pedal.connect(this.out);
+    this.pedal = new Layer(context, this.out);
     for (const hz of SCORE_PEDAL_HZ) {
       const osc = context.createOscillator();
       osc.type = 'sine';
       osc.frequency.value = hz;
       const gain = context.createGain();
       gain.gain.value = PEDAL_GAIN;
-      osc.connect(gain).connect(this.pedal);
+      osc.connect(gain).connect(this.pedal.level);
       this.pedals.push(osc);
     }
   }
@@ -255,9 +369,9 @@ export class Score {
     return this.band;
   }
 
-  /** Partials queued and not yet ended — the harness's "is it composing". */
+  /** Oscillators queued and not yet ended — the harness's "is it composing". */
   get scheduledPartials(): number {
-    return this.scheduled.size;
+    return this.glass.size;
   }
 
   /** Aim the score at `mix`. Writes parameters only; the first call also starts it. */
@@ -274,10 +388,10 @@ export class Score {
     const entering = silent && !wasSilent;
     for (let layer = 0; layer < SCORE_LAYERS; layer++) {
       const target = mix.layers[layer] ?? 0;
-      this.aim(this.layers[layer]!.gain, target, this.aimed[layer]!, silent, entering, now);
+      this.aim(this.layers[layer]!, target, this.aimed[layer]!, silent, entering, now);
       this.aimed[layer] = target;
     }
-    this.aim(this.pedal.gain, mix.pedal, this.aimedPedal, silent, entering, now);
+    this.aim(this.pedal, mix.pedal, this.aimedPedal, silent, entering, now);
     this.aimedPedal = mix.pedal;
   }
 
@@ -291,7 +405,7 @@ export class Score {
    * which is wherever the previous ramp has got to and says nothing about it.
    */
   private aim(
-    param: AudioParam,
+    layer: Layer,
     target: number,
     last: number,
     silent: boolean,
@@ -299,13 +413,12 @@ export class Score {
     now: number
   ): void {
     if (target === last && !entering) return;
-    param.setTargetAtTime(target, now, silent ? SILENT_S : target > last ? RISE_S : FALL_S);
+    layer.aim(target, now, silent ? SILENT_S : target > last ? RISE_S : FALL_S);
   }
 
   private begin(now: number): void {
     for (const osc of this.pedals) osc.start(now);
     this.nextPhraseAt = now;
-    if (!this.selfTimed) return;
     // The first phrase is queued from the timer, not here: `update` runs on the
     // Echo tick, and a phrase is a few dozen nodes.
     this.timer = setInterval(() => this.pump(), QUEUE_TICK_MS);
@@ -314,47 +427,47 @@ export class Score {
     setTimeout(() => this.pump(), 0);
   }
 
-  /** Queue every phrase whose start is inside the look-ahead window. */
-  pump(now = this.context.currentTime): void {
+  /**
+   * Queue every phrase whose start is inside the look-ahead window. The timer's
+   * own call, and the audio meter's, whose render is over before a timer fires.
+   */
+  pump(): void {
     if (this.stopped || this.band === null) return;
+    const now = this.context.currentTime;
     const { starts, nextAt } = duePhrases(this.nextPhraseAt, now);
     for (const at of starts) this.schedule(scorePhrase(this.nextPhrase++), at);
     this.nextPhraseAt = nextAt;
+    try {
+      this.glass.pump(now, now + QUEUE_AHEAD_S);
+    } catch {
+      // The context closed under us mid-schedule. Nothing to recover.
+    }
   }
 
   private schedule(partials: ScorePartial[], phraseAt: number): void {
     for (const partial of partials) {
-      const at = phraseAt + partial.atMs / 1000;
-      const seconds = partial.durationMs / 1000;
-      let osc: OscillatorNode;
-      let gain: GainNode;
-      try {
-        osc = this.context.createOscillator();
-        gain = this.context.createGain();
-      } catch {
-        // The context closed under us mid-schedule. Nothing to recover.
-        return;
-      }
-      osc.type = 'sine';
-      osc.frequency.value = partial.hz;
-      // The menu bed's envelope: slow in, slower out, no sustain.
-      gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(partial.gain, at + seconds * 0.35);
-      gain.gain.linearRampToValueAtTime(0, at + seconds);
-      osc.connect(gain).connect(this.layers[partial.layer]!);
-      osc.start(at);
-      osc.stop(at + seconds + 0.05);
-      osc.addEventListener('ended', () => {
-        this.scheduled.delete(osc);
-        try {
-          gain.disconnect();
-          osc.disconnect();
-        } catch {
-          // Already gone with the context.
-        }
+      this.glass.play(this.layers[partial.layer]!.level, {
+        hz: partial.hz,
+        peak: partial.gain,
+        at: phraseAt + partial.atMs / 1000,
+        seconds: partial.durationMs / 1000,
       });
-      this.scheduled.add(osc);
     }
+  }
+
+  /**
+   * Close every layer and the pedal, and go on composing underneath.
+   *
+   * For when there is no fleet left to follow: a result, or a lost signal
+   * (docs/audio-direction.md §3, "A picture that stops"). The next frame aims
+   * them all again, so a reconnection finds the piece where it would have been.
+   */
+  windDown(now: number, rampS: number): void {
+    if (this.stopped || this.band === null) return;
+    for (const layer of this.layers) layer.aim(0, now, rampS);
+    this.aimed.fill(0);
+    this.pedal.aim(0, now, rampS);
+    this.aimedPedal = 0;
   }
 
   /** End everything. The engine closes the context straight after, so no fade. */
@@ -365,10 +478,9 @@ export class Score {
     this.timer = null;
     try {
       if (this.band !== null) for (const osc of this.pedals) osc.stop(now);
-      for (const osc of this.scheduled) osc.stop(now);
     } catch {
       // A context already closing refuses these.
     }
-    this.scheduled.clear();
+    this.glass.stop(now);
   }
 }

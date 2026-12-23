@@ -24,7 +24,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { CanvasTextMetrics, Container, Graphics, Text, type GraphicsPath } from 'pixi.js';
+import {
+  CanvasTextMetrics,
+  Container,
+  Graphics,
+  Text,
+  type GraphicsPath,
+  type TextDropShadow,
+} from 'pixi.js';
 import {
   Biome,
   CAMERA_FEEL,
@@ -33,9 +40,11 @@ import {
   ACTIVE_SONAR,
   DEPTH,
   DRIFT_ROSTER,
+  ECHO_MARKS,
   Faction,
   FOLLOW_FLOOR,
   FaunaSpecies,
+  HarvestIdleReason,
   LID,
   MOVEMENT,
   MovementHoldReason,
@@ -52,8 +61,14 @@ import {
   type MissionAbility,
   type MissionView,
   ObjectiveStatus,
+  type OwnStructure,
   type OwnUnit,
   UNIT_STATS,
+  EchoMarkKind,
+  type EchoSnapshot,
+  CADENCE_PING,
+  refitLineTimeS,
+  statsFor,
 } from '@echoes/shared';
 import {
   FOCUS_DRAG_M_PER_PX,
@@ -70,7 +85,10 @@ import { readsDisplayVeil, VEIL_SHADE_ATTRIBUTE } from '../src/game/veilShading.
 import { VEIL_FLOOR_RGB } from '../src/game/acousticVeil.ts';
 import { HIT_PARTICLES_MIN } from '../src/game/hullHit.ts';
 import { LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
-import { priceTag, priceWords } from '../src/game/price.ts';
+import { priceWords } from '../src/game/price.ts';
+import { SCOPE_RIM, shapeFor, signedDistance } from '../src/game/glassPane.ts';
+import { floatingPanels, type PaneRect } from '../src/game/glassLayer.ts';
+import { consoleBlocks } from '../src/game/consoleLayout.ts';
 import {
   createHost,
   dispatchWindow,
@@ -101,22 +119,26 @@ import {
   ROWS,
 } from './support/cannedMatch.ts';
 import { blendOverOpaque } from './support/worldBlend.ts';
+import { APP_CSS, parseCss } from './support/cssBox.ts';
 import {
   collarRadius,
   EchoRenderer,
   SELECTION_GAP_M,
+  SILENT_WARN,
   UNIT_SHORT,
   YIELD,
   yieldToCells,
+  type PanelRect,
   type RendererCallbacks,
 } from '../src/game/EchoRenderer.ts';
 import type { ReadoutBox } from '../src/game/readouts.ts';
+import { opensLeft } from '../src/game/StripReadouts.tsx';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { rockTopDepthM, seabedDepthAtM } from '../src/game/perspectiveTerrain.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
 import { panFor } from '../src/audio/contactVoice.ts';
 import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
-import type { ContactAudioFrame } from '../src/audio/contactMixer.ts';
+import { LOCK_GAP_S, type ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
 import { LampHaloPass } from '../src/game/lampHaloPass.ts';
 import { searchlightCount } from '../src/game/searchlights.ts';
@@ -125,15 +147,28 @@ import { FURNITURE_OUTLINE_ALPHA } from '../src/game/ladder.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import { NO_DECOY_TEXT } from '../src/game/dredge.ts';
 import {
+  CAPSULE_HEIGHT,
+  CAPSULE_PAD,
+  CAPSULE_RISE,
   CHROME_UNITS,
   CONSOLE_HEIGHT,
+  HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
+  HINT_ROW_UNITS,
+  MISSION_LOG_RIGHT,
+  MISSION_LOG_WIDTH,
   PANEL_CAP_UNITS,
-  RIBBON_LABEL_GAP,
+  READOUT_MIN_WIDTH,
+  RIBBON_END,
   RIBBON_LABEL_ROOM,
+  RIBBON_LABEL_X,
+  RIBBON_PANE_WIDTH,
+  RIBBON_PANE_X,
+  RIBBON_TOP,
   RIBBON_UNITS,
   RIBBON_WIDTH,
   RIBBON_X,
+  STRIP_PANE,
   TOP_BAR_HEIGHT,
 } from '../src/game/uiScale.ts';
 import { clipSegment } from '../src/game/rimClip.ts';
@@ -147,11 +182,15 @@ import { AGENT_STIPPLE_LABEL } from '../src/game/faunaAgentStipple.ts';
 import {
   FACTION_PALETTE,
   FAUNA_COLOR,
+  PALETTE_NAMES,
   PALETTES,
   setActivePalette,
+  sigColor,
   TIER_STYLE,
   UI,
 } from '../src/game/palette.ts';
+import { CHROME, DRESS, HUD_DRESS } from '../src/game/hudDress.ts';
+import { kitFor } from '../src/game/hudDressKit.ts';
 import { RING_FAR_ALPHA, RING_NEAR_ALPHA } from '../src/game/scopeSweep.ts';
 import {
   BufferAttribute,
@@ -263,21 +302,20 @@ function stripGlyphs(
  * in. `paintCommandBar` anchors each label at its cell's centre, so this is
  * the point `pressBarButton` resolves to that cell.
  */
-function barLabel(app: HeadlessApplication, label: string): { x: number; y: number } {
-  const found: Array<{ x: number; y: number }> = [];
-  const walk = (node: Container): void => {
-    for (const child of node.children) {
-      if (!child.visible) continue;
-      if (child instanceof Text) {
-        if (child.text === label) found.push(child.getGlobalPosition());
-      } else {
-        walk(child as Container);
-      }
-    }
-  };
-  walk(app.stage as unknown as Container);
+function barLabel(world: { chart: EchoRenderer }, label: string): { x: number; y: number } {
+  const found = barNames(world).filter((text) => text.text === label);
   assert.equal(found.length, 1, `${label} is not on the command card exactly once`);
-  return found[0]!;
+  return found[0]!.getGlobalPosition();
+}
+
+/**
+ * The names the command card and its tabs show, and no other card's: the
+ * production card names yards and hulls too, so a search of the whole HUD
+ * finds a yard there whatever the tabs say.
+ */
+function barNames(world: { chart: EchoRenderer }): Text[] {
+  const { barTexts } = world.chart as unknown as { barTexts: Text[] };
+  return barTexts.filter((text) => text.visible);
 }
 
 /** Is a command-card cell drawn grey, as a cell that is not enabled is? */
@@ -295,11 +333,21 @@ function barGrey(app: HeadlessApplication, label: string): boolean {
   };
   walk(app.stage as unknown as Container);
   assert.equal(found.length, 1, `${label} is not on the command card exactly once`);
-  return found[0]!.style.fill === UI.textDim;
+  // A greyed key's label is its dress's (docs/ui-ux.md §12.5), so the ink is
+  // asked of the dress in force rather than restated here.
+  return found[0]!.style.fill === kitFor(DRESS.name).keyInk({ active: false, enabled: false });
 }
 
 /** `TOP_BAR_HEIGHT` in EchoRenderer, restated so a change to it fails here. */
-const TOP_BAR_HEIGHT_PX = 52;
+const TOP_BAR_HEIGHT_PX = 66;
+
+/**
+ * The width the glass frames draw the strip at, and the one its whole row of
+ * cells is written for (docs/ui-ux.md §12.5, "What stands on the glass"). The
+ * canned strip's eleven readouts run past 1,280 px at 100% since its cells took
+ * their words (#2182), which the suite below holds at the scales that do it.
+ */
+const STRIP_WIDTH_PX = 1920;
 
 /**
  * The draw meter's segments, in the CSS pixels the readout boxes are reported
@@ -316,7 +364,7 @@ const TOP_BAR_HEIGHT_PX = 52;
  * of a run immediately right of the `DRAW` label before anything is concluded
  * from it, so a stray match cannot pass for the bar.
  */
-const SEG = { width: 4, height: 9 };
+const SEG = { width: 8, height: 8 };
 
 function drawSegments(
   app: HeadlessApplication,
@@ -337,7 +385,7 @@ function drawSegments(
             if (width !== SEG.width || height !== SEG.height) continue;
             // Scoped by where the rect *is*, the way `stripGlyphs` scopes its
             // glyphs. A local y is a number inside whatever container drew it,
-            // so ink far down the HUD has one under 52 as readily as the strip
+            // so ink far down the HUD has one under 66 as readily as the strip
             // does, and the shape filter above is then the only thing keeping
             // a stray rect out of the collision premise below.
             if (at.y + y! * scale >= TOP_BAR_HEIGHT_PX * scale) continue;
@@ -358,23 +406,43 @@ function drawSegments(
 }
 
 /**
- * The strip's **first** row, as drawn (#743).
- *
- * §2 names the readouts the strip carries and §13 gives it 52 px holding two
- * rows; the y that split happens at is `drawHud`'s own — the stockpile cluster
- * and the right-hand `map · T+ · n` at y = 10, the SIG band and `TRACKED` at
- * y = 30. §2's own diagram draws all of them on one line, `band` included, so
- * it is not the authority for the split.
- *
- * Which row a glyph is on is the whole subject of the two tests below, so it
- * is read off the glyph's own y rather than assumed — and the SIG instrument's
- * two lines, which sit lower still, fall out on the same test.
+ * A cell's value as drawn: the glyph under its word, in the same column
+ * (docs/ui-ux.md §12.5, "What stands on the glass"). `CONTACTS` over `4`
+ * stands right-aligned, so the column is read off whichever edge the two
+ * share. Null when the word is not on the strip.
  */
-function firstRowGlyphs(
+function cellValue(
   app: HeadlessApplication,
-  scale: number
-): Array<{ text: string; x: number; y: number; width: number; height: number }> {
-  return stripGlyphs(app, scale).filter((glyph) => glyph.y < 14 * scale);
+  scale: number,
+  word: string
+): { text: string; x: number; y: number; width: number; height: number } | null {
+  const glyphs = stripGlyphs(app, scale);
+  const label = glyphs.find((glyph) => glyph.text === word);
+  if (label === undefined) return null;
+  const near = (a: number, b: number): boolean => Math.abs(a - b) < 1;
+  return (
+    glyphs.find(
+      (glyph) =>
+        glyph !== label &&
+        glyph.y > label.y &&
+        (near(glyph.x, label.x) || near(glyph.x + glyph.width, label.x + label.width))
+    ) ?? null
+  );
+}
+
+/**
+ * Is `text` one of the glyphs `box` answers for? A cell's word and its value,
+ * which its spoken name joins (`NODULES 1750`), and for §3's instrument its
+ * scale, its second line and the Consortium's legend under that, which §3 and
+ * §12.5 make parts of one instrument rather than readouts of their own.
+ */
+function ownGlyph(box: ReadoutBox, text: string): boolean {
+  if (text === box.value) return true;
+  if (` ${box.value} `.includes(` ${text} `)) return true;
+  return (
+    box.key === 'sig' &&
+    (/ UNIT/.test(text) || text.startsWith('KLAXON') || ['0', '30', '65'].includes(text))
+  );
 }
 
 interface Booted {
@@ -404,13 +472,15 @@ async function boot(
     studySlice?: boolean;
     look?: WorldLook;
     gpu?: Partial<Pick<HeadlessGL, 'timer' | 'rendererName'>>;
+    /** The hosts' width; the strip's own suite boots at `STRIP_WIDTH_PX`. */
+    width?: number;
   } = {}
 ): Promise<Booted> {
   const gl = new HeadlessWebGLRenderer();
   Object.assign(gl.context, options.gpu);
   const app = new HeadlessApplication();
-  const connHost = createHost(1280, 720);
-  const chartHost = createHost(1280, 720);
+  const connHost = createHost(options.width ?? 1280, 720);
+  const chartHost = createHost(options.width ?? 1280, 720);
   const { callbacks, log } = recordingShell();
 
   const conn = new PerspectiveView(options.look);
@@ -541,7 +611,7 @@ describe('free-water camera integration', () => {
       assert.equal(reading()!.depthM, depth - DEPTH.CONTROL_STEP_M);
       assert.equal(reading()!.queued, false);
       assert.deepEqual(world.conn.frame, before);
-      const engage = barLabel(world.app, 'ENGAGE');
+      const engage = barLabel(world, 'ENGAGE');
       world.app.canvas.dispatch('pointerdown', { ...press, clientX: engage.x, clientY: engage.y });
       assert.equal(reading(), null, 'a command-card mode replaces the preview too');
       assert.equal(world.log.names().includes('onMoveOrder'), false);
@@ -4484,7 +4554,7 @@ describe('renderer smoke test: input and teardown', () => {
         if (route === 'key') {
           dispatchWindow('keydown', { code: 'KeyW' });
         } else {
-          const engage = barLabel(world.app, 'ENGAGE');
+          const engage = barLabel(world, 'ENGAGE');
           canvas.dispatch('pointerdown', {
             button: 0,
             pointerId: 1,
@@ -4765,7 +4835,7 @@ describe('renderer smoke test: input and teardown', () => {
       const labels: Text[] = [];
       const walk = (node: Container): void => {
         if (!node.visible) return;
-        if (node instanceof Text && ['SHELF', 'MID', 'ABYSS', 'DUCT'].includes(node.text)) {
+        if (node instanceof Text && ['LID', 'SHELF', 'MID', 'ABYSS', 'DUCT'].includes(node.text)) {
           labels.push(node);
         }
         for (const child of node.children) walk(child as Container);
@@ -4773,11 +4843,11 @@ describe('renderer smoke test: input and teardown', () => {
       walk(world.app.stage);
       assert.deepEqual(
         labels.map((label) => label.text).sort(),
-        ['ABYSS', 'DUCT', 'MID', 'SHELF'],
-        'the premise: a selection draws the ribbon and all four of its labels'
+        ['ABYSS', 'DUCT', 'LID', 'MID', 'SHELF'],
+        'the premise: a selection draws the ribbon and all five of its names'
       );
 
-      const column = RIBBON_X + RIBBON_WIDTH + RIBBON_LABEL_GAP;
+      const column = RIBBON_LABEL_X;
       for (const label of labels) {
         assert.equal(label.x, column, `${label.text} left the label column`);
         assert.ok(
@@ -4796,7 +4866,9 @@ describe('renderer smoke test: input and teardown', () => {
    * and is capped at the screen less `PANEL_CAP_UNITS`, so at its cap its foot
    * has to stay above the ribbon's depth readout, whose previews run under the
    * panel's left edge. Capped off the hint line alone, the foot covered the
-   * readout's top 8 units (#1668). Measured from the readout the ribbon drew.
+   * readout's top 8 units (#1668). Since the glass the readout stands in a
+   * capsule 44 units tall (docs/ui-ux.md §2, #2182), so the foot clears the
+   * capsule's top, measured from the readout the ribbon drew inside it.
    */
   it("keeps the orders panel's cap clear of the ribbon's depth readout (#1668)", async () => {
     const world = await boot();
@@ -4820,7 +4892,7 @@ describe('renderer smoke test: input and teardown', () => {
       const walk = (node: Container): void => {
         if (!node.visible) return;
         // The ribbon's own column: the scope's range rings read in metres too.
-        if (node instanceof Text && /^\d+m/.test(node.text) && node.x < RIBBON_UNITS) {
+        if (node instanceof Text && /^[\d,]+ m/.test(node.text) && node.x < RIBBON_UNITS) {
           readouts.push(node);
         }
         for (const child of node.children) walk(child as Container);
@@ -4828,18 +4900,65 @@ describe('renderer smoke test: input and teardown', () => {
       walk(world.app.stage);
       assert.equal(readouts.length, 1, 'the premise: a selection draws the depth readout');
       const readout = readouts[0]!;
+      // The capsule the readout stands in, read off the renderer: its words
+      // inside it, and its top what the panel's foot has to clear.
+      const capsule = (
+        world.chart as unknown as {
+          readoutCapsule: { x: number; y: number; w: number; h: number } | null;
+        }
+      ).readoutCapsule;
+      assert.ok(capsule !== null, 'the readout stands in its capsule');
+      assert.ok(
+        readout.y >= capsule.y && readout.y + readout.height <= capsule.y + capsule.h,
+        `the readout at ${readout.y} stands outside its capsule at ${capsule.y}`
+      );
 
-      // App.css's `top: 60px`, the strip and its gap, and the 1 px border top
-      // and bottom outside the content-box max-height; the scale is 100%.
-      const footAt = (capUnits: number) => 60 + (world.app.screen.height - capUnits) + 2;
-      assert.ok(
-        footAt(PANEL_CAP_UNITS) < readout.y,
-        `the panel's foot at ${footAt(PANEL_CAP_UNITS)} covers the readout at ${readout.y}`
-      );
-      assert.ok(
-        footAt(CHROME_UNITS) > readout.y,
-        "the control: a cap off the hint line alone reaches past the readout's top"
-      );
+      // App.css's `top: 60px`, the strip and its gap, then the content-box
+      // max-height as App.css writes it, with the glass's padding and the 1 px
+      // border top and bottom outside it; the scale is 100%. Read rather than
+      // assumed: each navy's glass pads the panel by its small band (#2182),
+      // and a cap that did not take the padding back stood on the readout.
+      const rules = parseCss(APP_CSS);
+      const declared = (selector: string, property: string): string => {
+        const found = rules
+          .filter((rule) => rule.condition === null && rule.selector === selector)
+          .flatMap((rule) => rule.declarations)
+          .filter(([name]) => name === property);
+        assert.ok(found.length > 0, `App.css gives ${selector} a ${property}`);
+        return found[found.length - 1]![1];
+      };
+      const cap = declared('.objectives', 'max-height');
+      assert.equal(declared('[data-dress] .objectives', 'padding'), 'var(--dress-pad)');
+      assert.equal(declared('[data-dress] .objectives', '--dress-pad'), 'var(--dress-band-small)');
+      const pads = [
+        0,
+        ...['bronze', 'seaglass', 'slate', 'cyanotype'].map((dress) =>
+          Number.parseFloat(declared(`[data-dress='${dress}']`, '--dress-band-small'))
+        ),
+      ];
+      const footAt = (capUnits: number, pad: number): number => {
+        const sum = cap
+          .replace(/var\(--ui-scale(?:,\s*[^)]*)?\)/g, '1')
+          .replace(/var\(--panel-cap-units(?:,\s*[^)]*)?\)/g, String(capUnits))
+          .replace(/var\(--dress-pad(?:,\s*[^)]*)?\)/g, String(pad))
+          .replace(/(\d+(?:\.\d+)?)vh/g, (_, n: string) =>
+            String((Number(n) / 100) * world.app.screen.height)
+          )
+          .replace(/(\d+(?:\.\d+)?)px/g, '$1')
+          .replace(/^calc\(([\s\S]*)\)$/, '$1');
+        assert.match(sum, /^[\d.\s+\-*/()]+$/, `\`${cap}\` reads as arithmetic`);
+        return 60 + (Function(`return (${sum});`)() as number) + 2 * pad + 2;
+      };
+      for (const pad of pads) {
+        assert.ok(
+          footAt(PANEL_CAP_UNITS, pad) < capsule.y,
+          `padded by ${pad}, the panel's foot at ${footAt(PANEL_CAP_UNITS, pad)} covers the readout's capsule at ${capsule.y}`
+        );
+        assert.ok(
+          footAt(CHROME_UNITS, pad) > capsule.y,
+          "the control: a cap off the hint line alone reaches past the capsule's top"
+        );
+      }
     } finally {
       world.teardown();
     }
@@ -5274,7 +5393,7 @@ describe('the interface cues the renderer reports (#1600)', () => {
  */
 describe('renderer smoke test: the strip explains itself', () => {
   it('reports every readout the strip drew, with the strip’s own text', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     booted.frame();
 
@@ -5300,13 +5419,16 @@ describe('renderer smoke test: the strip explains itself', () => {
       assert.ok(keys.includes(key as ReadoutBox['key']), `${key} is explained`);
     }
 
-    // The name a screen reader speaks is the string on the glass, not a second
-    // composition of the same numbers — so the two cannot drift apart.
+    // The name a screen reader speaks is the cell's word and value as they
+    // stand on the glass, not a second composition of the same numbers — so
+    // the two cannot drift apart.
     const nodules = boxes.find((box) => box.key === 'nodules')!;
+    const figure = cellValue(booted.app, 1, 'NODULES');
+    assert.ok(figure !== null, 'the nodules cell has a value under its word');
     assert.equal(
       nodules.value,
-      textSaying(booted.app.stage as unknown as Container, 'NODULES'),
-      'the reported value is the Text the player is looking at'
+      `NODULES ${figure.text}`,
+      'the reported value is the cell the player is looking at'
     );
     assert.ok(nodules.width > 0 && nodules.height > 0, 'and it has a box to be hovered in');
 
@@ -5330,14 +5452,14 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('never lays a control over a number that is not its own', async () => {
-    const booted = await boot();
+    const width = 1280;
+    const booted = await boot({ width });
     booted.chart.setStatus('connected');
-    // §11's ceiling, which is where the strip collides with itself. At 200% on
-    // a 1280-wide viewport the first row overruns `map · T+ · n`: the rule that
-    // drops those measures the *second* row's right edge, and the row that
-    // collides is the stockpile row. That is the strip's own defect and this
-    // change does not fix it — what is held here is that the explanation
-    // surface refuses to point at the wreckage.
+    // §11's ceiling on a window this wide, a HUD of 640 units, which is where
+    // the strip collides with itself: it has given up all nine things it may
+    // and still runs past its own count (§12.5, "What stands on the glass";
+    // §13). What is held here is that the explanation surface refuses to point
+    // at the wreckage.
     const scale = 2;
     booted.chart.setUiScale(scale);
     booted.frame(3);
@@ -5353,14 +5475,15 @@ describe('renderer smoke test: the strip explains itself', () => {
     // case. It was: `BERTHS 6/24` was refused for overrunning the edge by two
     // pixels and the contact count's control was laid straight over it.
     const glyphs = stripGlyphs(booted.app, scale);
+    assert.ok(
+      glyphs.some((glyph) => glyph.x + glyph.width > width),
+      'the premise: the strip runs off its own window'
+    );
     assert.ok(glyphs.length > boxes.length, 'the strip drew more than it explained');
 
     for (const box of boxes) {
       for (const glyph of glyphs) {
-        // A readout's own number, and the SIG instrument's second line, which
-        // §3 makes part of the same instrument rather than a readout of its own.
-        if (glyph.text === box.value) continue;
-        if (box.key === 'sig' && / unit/.test(glyph.text)) continue;
+        if (ownGlyph(box, glyph.text)) continue;
         const hits =
           box.x < glyph.x + glyph.width &&
           glyph.x < box.x + box.width &&
@@ -5373,114 +5496,75 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.teardown();
   });
 
-  it('refuses a control to a readout the draw meter’s bar prints through', async () => {
-    const booted = await boot();
+  it('gives the draw meter’s bar up before it reaches a readout, and covers it till then', async () => {
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
+    // Unseen, so the draw is the last cell on the strip and its bar the ink
+    // nearest the count: `TRACKED`'s well stands after it otherwise.
+    booted.chart.applySnapshot({
+      ...cannedSnapshot(),
+      exposure: { tier: ResolutionTier.Silent, trackedCount: 0 },
+    });
+    const { capacity, demand } = cannedSnapshot().draw;
 
     // The blind spot #757 was filed for. `recordStrip` reads the `Text`
     // objects the strip laid out, so the draw meter's bar — `Graphics`, and
-    // the last thing on the first row — was in no box at all, and a refusal
-    // that compares readouts against readouts can refuse nothing for ink that
-    // nothing recorded. The control was published over glyphs the bar prints
-    // through, which is the surface wrong about a number rather than silent
-    // about it: the one thing ui-ux.md §13 promises it will not be.
-    //
-    // 150%, because the scale this bites at is a fact about the fixture rather
-    // than about the product — §13 records it at 200% on the 1,440 px canvas
-    // the browser drive opens, and this strip is 1,280 px wide with a
-    // twelve-segment `DRAW 40/34`. The premise is asserted below rather than
-    // taken from either number.
-    const scale = 1.5;
-    booted.chart.setUiScale(scale);
-    booted.frame(3);
-
-    const bar = drawSegments(booted.app, scale);
-    assert.ok(bar.length > 0, 'the draw meter drew its bar');
-    // The rects are the bar and not some other ink of the same size: they are
-    // a run that starts just right of the `DRAW` label, checked before
-    // anything is concluded from them.
-    const label = firstRowGlyphs(booted.app, scale).find((glyph) => glyph.text.startsWith('DRAW'))!;
-    assert.ok(label !== undefined, 'the DRAW label is on the strip');
-    assert.ok(
-      bar[0]!.x > label.x + label.width && bar[0]!.x - (label.x + label.width) < 10 * scale,
-      'the bar starts just right of the DRAW label'
-    );
-
-    const count = firstRowGlyphs(booted.app, scale).find((glyph) =>
-      / contacts?$/.test(glyph.text)
-    )!;
-    assert.ok(count !== undefined, 'the contact count is on the strip');
-    // The premise, asserted rather than assumed. Without it every assertion
-    // below is green on a strip where nothing collides at all — which is how
-    // this defect survived the sweep that found the rest of them.
-    assert.ok(
-      bar.some((seg) => seg.x < count.x + count.width && count.x < seg.x + seg.width),
-      `the draw meter’s bar clears the contact count at ${scale * 100}%`
-    );
-
-    const collided = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
-      .args[0] as ReadoutBox[];
-    // Both of them, and that is the existing rule rather than a new one: the
-    // bar is the draw meter's own half of one instrument, so a strip that has
-    // laid the two over each other has no control to offer for either. On
-    // `main` the count kept one — box x 1154 w 117 over a bar ending at 1203.
-    assert.ok(
-      !collided.some((box) => box.key === 'contacts'),
-      'the contact count is refused a control where the bar prints through it'
-    );
-    assert.ok(
-      !collided.some((box) => box.key === 'draw'),
-      'and so is the instrument printing through it'
-    );
-    assert.ok(collided.length > 0, 'while the rest of the strip is still explained');
-
-    // The positive control, twice over. At 135% the bar clears the count, and
-    // §13's sweep says every readout on the strip is explained there — so a
-    // fix that went quiet earlier than it had to would fail here rather than
-    // read as caution.
-    booted.chart.setUiScale(1.35);
-    booted.frame(3);
-    const clear = drawSegments(booted.app, 1.35);
-    const clearCount = firstRowGlyphs(booted.app, 1.35).find((glyph) =>
-      / contacts?$/.test(glyph.text)
-    )!;
-    assert.ok(
-      !clear.some(
-        (seg) => seg.x < clearCount.x + clearCount.width && clearCount.x < seg.x + seg.width
-      ),
-      'the bar is clear of the contact count at 135%'
-    );
-    const quiet = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
-      .args[0] as ReadoutBox[];
-    for (const key of ['draw', 'contacts']) {
+    // the last thing on the row — was in no box at all, and a refusal that
+    // compares readouts against readouts can refuse nothing for ink that
+    // nothing recorded: the count kept a control over glyphs the bar printed
+    // through. Two things hold it now. The bar is in its own readout's box,
+    // the rule §3's meter and its two lines are under. And since 23 December
+    // 2026 the strip gives the bar up before it reaches anything (§12.5).
+    let barred = 0;
+    let bare = 0;
+    for (let step = 15; step <= 40; step++) {
+      const scale = step / 20;
+      booted.chart.setUiScale(scale);
+      booted.frame(3);
+      const at = `${scale * 100}%`;
+      const glyphs = stripGlyphs(booted.app, scale);
+      const value = glyphs.find((glyph) => glyph.text === `${capacity}/${demand}`)!;
+      assert.ok(value !== undefined, `${at}: the draw cell is on the strip`);
+      const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
+        .args[0] as ReadoutBox[];
+      const draw = boxes.find((box) => box.key === 'draw')!;
+      assert.ok(draw !== undefined, `${at}: the draw keeps its control`);
       assert.ok(
-        quiet.some((box) => box.key === key),
-        `${key} keeps its control at 135%`
+        boxes.some((box) => box.key === 'contacts'),
+        `${at}: and so does the count`
       );
-    }
 
-    // And the other half of the fix, at a scale with room to see it: the draw
-    // meter's control covers its bar rather than stopping at the label,
-    // because economy.md §2's rate and the segments that say how much of it is
-    // covered are one instrument — the rule §3's meter and its two lines are
-    // already under.
-    booted.chart.setUiScale(1);
-    booted.frame(3);
-    const plain = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
-      .args[0] as ReadoutBox[];
-    const draw = plain.find((box) => box.key === 'draw')!;
-    assert.ok(draw !== undefined, 'the draw meter keeps its control');
-    const barEnd = drawSegments(booted.app, 1).at(-1)!;
-    assert.ok(
-      draw.x + draw.width >= barEnd.x + barEnd.width,
-      'and its control covers the bar, not just the label'
-    );
+      const bar = drawSegments(booted.app, scale);
+      const end = value.x + value.width;
+      if (bar.length === 0) {
+        bare += 1;
+        // Nor is a bar that has gone left in the box it stood in.
+        const past = (draw.x + draw.width - end) / scale;
+        assert.ok(past < 10, `${at}: the control runs ${past} past a value with no bar`);
+        continue;
+      }
+      barred += 1;
+      // The rects are the bar and not some other ink of the same size: they
+      // are a run that starts just right of the draw's value.
+      assert.equal(bar.length, 12, at);
+      assert.ok(bar[0]!.x > end && bar[0]!.x - end < 10 * scale, `${at}: not the draw's bar`);
+      const last = bar.at(-1)!;
+      assert.ok(draw.x + draw.width >= last.x + last.width, `${at}: its control stops short`);
+      for (const glyph of glyphs) {
+        if (glyph === value || glyph.text === 'DRAW') continue;
+        assert.ok(
+          !bar.some((seg) => seg.x < glyph.x + glyph.width && glyph.x < seg.x + seg.width),
+          `${at}: the bar prints through "${glyph.text}"`
+        );
+      }
+    }
+    assert.ok(barred > 3 && bare > 3, `the premise: the bar stood at ${barred}, went at ${bare}`);
 
     booted.teardown();
   });
 
   it('quotes the same loud count as the label the line sits under', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     booted.frame();
     const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
@@ -5491,10 +5575,10 @@ describe('renderer smoke test: the strip explains itself', () => {
     // second time. The two sit one above the other on screen, so a second
     // filter is the "written twice" rule broken where it would be hardest to
     // notice — and nothing catches it unless the two are compared.
-    const second = textSaying(booted.app.stage as unknown as Container, ' loud');
+    const second = textSaying(booted.app.stage as unknown as Container, ' LOUD');
     assert.ok(second !== null, '§3’s second line is on the strip');
-    const [, drawnLoud] = /(\d+) loud/.exec(second)!;
-    const [, drawnUnits] = /(\d+) unit/.exec(second)!;
+    const [, drawnLoud] = /(\d+) LOUD/.exec(second)!;
+    const [, drawnUnits] = /(\d+) UNIT/.exec(second)!;
     const detail = boxes.find((box) => box.key === 'sig')!.detail;
     assert.match(
       detail,
@@ -5506,7 +5590,7 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('drops the economy a mission with nothing to build cannot move (#1586)', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     const keys = (): string[] =>
       (
@@ -5566,10 +5650,13 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('holds the economy back until a mission room’s first view lands (#1693)', async () => {
-    const booted = await boot();
+    // At the frames' width, where the cells keep their words: the words are
+    // what is read for below.
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     const stage = booted.app.stage as unknown as Container;
     const shown = (): string[] => textContents(stage).map((line) => line.trim());
+    const tabs = (): string[] => barNames(booted).map((text) => text.text.trim());
 
     // A resumed Sorrowgate: the room's own state lands, the mission's view has
     // not, so nobody has said yet whether there is an economy. For 2.1 s that
@@ -5590,7 +5677,7 @@ describe('renderer smoke test: the strip explains itself', () => {
       assert.equal(textSaying(stage, word), null, `${word} is drawn before the view says`);
     }
     for (const tab of ['BUILD', 'FOUNDRY', 'SLIPWAY']) {
-      assert.ok(!shown().includes(tab), `${tab} is on the tab strip before the view says`);
+      assert.ok(!tabs().includes(tab), `${tab} is on the tab strip before the view says`);
     }
     // The hint bar names no build key it would not honour (§7), pending or locked.
     const hinted = (): boolean => shown().some((line) => line.includes(' build  ·  '));
@@ -5601,10 +5688,12 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.chart.setMissionLocks([]);
     booted.frame(2);
     for (const word of ['NODULES', 'BERTHS', 'DRAW']) {
-      assert.notEqual(textSaying(stage, word), null, `${word} stays hidden once the view says`);
+      // The strip's own word: the production card's column says two of the three.
+      const onStrip = stripGlyphs(booted.app, 1).some((glyph) => glyph.text === word);
+      assert.ok(onStrip, `${word} stays hidden once the view says`);
     }
     for (const tab of ['BUILD', 'FOUNDRY', 'SLIPWAY']) {
-      assert.ok(shown().includes(tab), `${tab} stays off the strip once the view says`);
+      assert.ok(tabs().includes(tab), `${tab} stays off the strip once the view says`);
     }
     assert.ok(hinted(), 'the hint bar keeps the build keys back once the view says');
 
@@ -5628,19 +5717,42 @@ describe('renderer smoke test: the strip explains itself', () => {
     const bands = [...SELF_BANDS.map((b) => b.label), selfMixFor(0, true).label].map((label) =>
       label.toUpperCase()
     );
-    const figures: Array<[string, (line: string) => boolean]> = [
-      ['the SIG figure', (line) => /^SIG \d+ \/ 100$/.test(line)],
-      ['the band word', (line) => bands.some((band) => line.startsWith(band))],
-      ['a stockpile', (line) => /^(NODULES|CRYSTAL|BIOMASS) \d/.test(line)],
-      ['BERTHS', (line) => /^BERTHS \d+\/\d+$/.test(line)],
-      ['DRAW', (line) => /^DRAW \d+\/\d+$/.test(line)],
-      ['the contact count', (line) => /^\d+ contacts?$/.test(line)],
-      ['the clock', (line) => /^T\+\d/.test(line)],
-      ['the unit count', (line) => / units? \u00b7 \d+ loud$/.test(line)],
-      ['the fleet count', (line) => /^\d+ HULLS? \u00b7 \d+ STRUCTURES?$/.test(line)],
+    // A cell's figure is the glyph under its word (§12.5, "What stands on the
+    // glass"), and §3's is the one after `SIG` on its line.
+    const under = (word: string): string => cellValue(booted.app, 1, word)?.text ?? '';
+    const afterSig = (): string => {
+      const glyphs = stripGlyphs(booted.app, 1);
+      const sig = glyphs.find((glyph) => glyph.text === 'SIG');
+      if (sig === undefined) return '';
+      const mid = sig.y + sig.height / 2;
+      return (
+        glyphs
+          .filter((glyph) => glyph.x > sig.x && Math.abs(glyph.y + glyph.height / 2 - mid) < 12)
+          .sort((a, b) => a.x - b.x)[0]?.text ?? ''
+      );
+    };
+    const lines = (test: (line: string) => boolean): string[] => textContents(stage).filter(test);
+    const figures: Array<[string, () => string[]]> = [
+      ['the SIG figure', () => [afterSig()].filter((line) => /^\d+$/.test(line))],
+      ['the band word', () => lines((line) => bands.some((band) => line.startsWith(band)))],
+      [
+        'a stockpile',
+        () => ['NODULES', 'CRYSTAL', 'BIOMASS'].map(under).filter((line) => /^\d/.test(line)),
+      ],
+      ['BERTHS', () => [under('BERTHS')].filter((line) => /^\d+\/\d+$/.test(line))],
+      ['DRAW', () => [under('DRAW')].filter((line) => /^\d+\/\d+$/.test(line))],
+      ['the contact count', () => [under('CONTACTS')].filter((line) => /^\d+$/.test(line))],
+      ['the clock', () => lines((line) => /^T\+\d/.test(line))],
+      ['the unit count', () => lines((line) => / UNITS? \u00b7 \d+ LOUD$/.test(line))],
+      ['the fleet count', () => lines((line) => /^\d+ HULLS? \u00b7 \d+ STRUCTURES?$/.test(line))],
+      // The production card's title and column, at this width (§12.5).
+      ['the yards running', () => lines((line) => /^\d+ YARDS? RUNNING$/.test(line))],
+      ['the column', () => lines((line) => / covered$| banked$/.test(line))],
+      ['a yard’s row', () => lines((line) => /^(building |idle$|withheld$|not built$)/.test(line))],
+      // The fleet card's idle row says how many wait, or that none do (§12.5).
+      ['the idle count', () => lines((line) => /^IDLE \u2014 /.test(line))],
     ];
-    const drawn = (name: string): string[] =>
-      textContents(stage).filter((line) => figures.find(([n]) => n === name)![1](line));
+    const drawn = (name: string): string[] => figures.find(([n]) => n === name)![1]();
     const keys = (): string[] =>
       (
         booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
@@ -5669,7 +5781,7 @@ describe('renderer smoke test: the strip explains itself', () => {
     // the room sent with the map rather than with a snapshot.
     assert.deepEqual(keys(), ['map'], 'a readout control answers for a figure nobody sent');
     // §1.4 keeps the meter itself on screen, in §3's pre-snapshot form.
-    assert.ok(textSaying(stage, 'SIG --- / 100'), 'the SIG meter left the screen');
+    assert.equal(afterSig(), '---', 'the SIG meter left the screen');
     assert.ok(textSaying(stage, 'connected'), 'the status stands in for the contact count');
 
     // The first snapshot hands them back, at the time it says.
@@ -5687,7 +5799,9 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('says the meter counts every hull while an order is in force (#1586)', async () => {
-    const booted = await boot();
+    // At the frames' width: `ALL` lengthens the second line, and the canned
+    // strip has no room for it at 1,280 px (§12.5).
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     booted.frame();
     const stage = booted.app.stage as unknown as Container;
@@ -5697,7 +5811,7 @@ describe('renderer smoke test: the strip explains itself', () => {
           .args[0] as ReadoutBox[]
       ).find((box) => box.key === 'sig')!;
 
-    assert.doesNotMatch(textSaying(stage, ' loud')!, /^all /, 'no order, no second reading');
+    assert.doesNotMatch(textSaying(stage, ' LOUD')!, /^ALL /, 'no order, no second reading');
     assert.doesNotMatch(sigBox().detail, /orders panel/);
 
     // The orders panel's header reads `flight SIG 006 / 020` off this; the
@@ -5707,8 +5821,8 @@ describe('renderer smoke test: the strip explains itself', () => {
       boundSig: { peak: 6, ceiling: 20, setName: 'flight' },
     });
     booted.frame(2);
-    const second = textSaying(stage, ' loud')!;
-    assert.match(second, /^all \d+ units · \d+ loud$/, `§3's second line reads "${second}"`);
+    const second = textSaying(stage, ' LOUD')!;
+    assert.match(second, /^ALL \d+ UNITS · \d+ LOUD$/, `§3's second line reads "${second}"`);
     assert.match(sigBox().detail, /the orders panel's figure reads only the flight$/);
 
     booted.teardown();
@@ -5722,19 +5836,22 @@ describe('renderer smoke test: the strip explains itself', () => {
       .args[0] as ReadoutBox[];
 
     // §2 sets the console's height by §11's 44 px target floor — "a console row
-    // is a pointer target" — and the strip's drawn glyphs are 11-13 px tall. The
-    // strip holds two rows in 52 px, so 44 apiece cannot be had without the
-    // rows overlapping; half the floor is what is reachable, and it is what is
-    // asserted. The bar is in CSS pixels, which is what a pointer target is measured in.
+    // is a pointer target" — and the strip's drawn glyphs are 12-30 px tall.
+    // Since the glass a cell stands across the strip, so its control takes all
+    // 66 px; the mix's word, the map's name and the clock share their column
+    // with another line and take their own, 32 px at the least. The bar is in
+    // CSS pixels, which is what a pointer target is measured in.
+    const lines = ['band', 'map', 'clock'];
     for (const box of boxes) {
-      assert.ok(box.height >= 26, `${box.key} is ${box.height} px tall — not a pointer target`);
+      const floor = lines.includes(box.key) ? 32 : 44;
+      assert.ok(box.height >= floor, `${box.key} is ${box.height} px tall — not a pointer target`);
     }
 
     booted.teardown();
   });
 
   it('keeps the permanent element at every scale, and every box on the canvas', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     const latest = () =>
       booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!.args[0] as ReadoutBox[];
@@ -5746,7 +5863,7 @@ describe('renderer smoke test: the strip explains itself', () => {
     // taken on TOP_BAR_HEIGHT rather than on the canvas drops it.
     //
     // This is the half of that a headless runner can hold. The half it cannot
-    // is the trigger: the box clears 52 px here and does not in Chromium,
+    // is the trigger: the box cleared 52 px here and did not in Chromium,
     // because the fonts are not the same ones. A browser drive is what found
     // it (docs/screenshots/issue-724), and nothing in this file would have.
     for (const scale of [0.75, 1, 2]) {
@@ -5760,7 +5877,7 @@ describe('renderer smoke test: the strip explains itself', () => {
       for (const box of boxes) {
         assert.ok(box.x >= 0 && box.y >= 0, `${box.key} starts off the canvas at ${scale * 100}%`);
         assert.ok(
-          box.x + box.width <= 1280 && box.y + box.height <= 720,
+          box.x + box.width <= STRIP_WIDTH_PX && box.y + box.height <= 720,
           `${box.key} runs off the canvas at ${scale * 100}% — a tab stop nobody can see`
         );
       }
@@ -5769,8 +5886,49 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.teardown();
   });
 
+  it('opens every readout’s line inside the window, wherever the strip laid it', async () => {
+    // docs/ui-ux.md §7: the line is how the strip explains itself, and since
+    // §12.5's ninth step the only place some of it is said, so none may run
+    // off the glass. Its widths are read off the style sheet that sets them.
+    const rule = parseCss(APP_CSS).find(({ selector }) =>
+      /:hover \.readout-detail/.test(selector)
+    )!;
+    const declared = (name: string): string =>
+      rule.declarations.find(([property]) => property === name)![1];
+    const [, px, vw, less] =
+      /^min\((\d+)px, calc\((\d+)vw \/ var\(--ui-scale, 1\) - (\d+)px\)\)$/.exec(
+        declared('max-width')
+      )!;
+    const [, pad] = /^\d+px (\d+)px$/.exec(declared('padding'))!;
+    const [, rim] = /^(\d+)px solid /.exec(declared('border'))!;
+    const sides = 2 * (Number(pad) + Number(rim));
+    let opened = 0;
+    for (const width of [600, 800, 1024, 1280, 1366, 1440, 1920]) {
+      const booted = await boot({ width });
+      booted.chart.setStatus('connected');
+      for (const scale of [0.75, 1, 1.12, 1.5, 2]) {
+        booted.chart.setUiScale(scale);
+        booted.frame(3);
+        const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
+          .args[0] as ReadoutBox[];
+        const line =
+          Math.min(Number(px) * scale, (Number(vw) / 100) * width - Number(less) * scale) +
+          sides * scale;
+        for (const box of boxes) {
+          const left = opensLeft(box, boxes);
+          const from = left ? box.x + box.width - line : box.x;
+          const at = `${box.key}'s line at ${width} px and ${scale * 100}%`;
+          assert.ok(from >= 0 && from + line <= width, `${at} runs ${from} to ${from + line}`);
+          if (left) opened += 1;
+        }
+      }
+      booted.teardown();
+    }
+    assert.ok(opened > 30, `the premise: ${opened} lines open leftwards`);
+  });
+
   it('republishes when §3’s second line moves under a held peak', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     booted.frame();
 
@@ -5780,7 +5938,7 @@ describe('renderer smoke test: the strip explains itself', () => {
           .args[0] as ReadoutBox[]
       ).find((box) => box.key === 'sig')!.detail;
     const secondLine = (): string =>
-      textSaying(booted.app.stage as unknown as Container, ' loud') ?? '';
+      textSaying(booted.app.stage as unknown as Container, ' LOUD') ?? '';
     const before = secondLine();
 
     // One more hull, quieter than the loudest: `n units · m loud` moves and the
@@ -5797,8 +5955,8 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.frame(2);
 
     assert.notEqual(secondLine(), before, 'the strip’s own second line moved');
-    const [, loud] = /(\d+) loud/.exec(secondLine())!;
-    const [, units] = /(\d+) unit/.exec(secondLine())!;
+    const [, loud] = /(\d+) LOUD/.exec(secondLine())!;
+    const [, units] = /(\d+) UNIT/.exec(secondLine())!;
     assert.match(
       sigDetail(),
       new RegExp(`\\b${loud} of ${units} over `),
@@ -5808,56 +5966,51 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.teardown();
   });
 
-  it('drops the clock on the row it is on, not the row below it', async () => {
-    const booted = await boot();
+  it('drops the clock against the last cell, a lit well included', async () => {
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
 
-    // 135%, inside §11's range, and the scale #724 measured the strip starting
-    // to go quiet at. The rows disagree here and that disagreement is the bug:
-    // the stockpile row is full while the second row — the band label and
-    // `TRACKED ×2` — ends hundreds of pixels left of where the clock would
-    // sit. The drop rule used to measure that second row, so it concluded
-    // there was room on the strength of a row the clock cannot collide with.
-    booted.chart.setUiScale(1.35);
+    // 135% on the frames' 1,920 px, inside §11's range, with `TRACKED ×2` in
+    // its well: the cells run up to where the clock would sit, once the strip
+    // has given up the six things before it. The rule once measured a row
+    // the clock could not collide with (#743), and since the glass `TRACKED`
+    // stands on the row itself, the last thing before the clock, where it once
+    // stood on a second row nothing here measured.
+    const scale = 1.35;
+    booted.chart.setUiScale(scale);
     booted.frame(3);
-    const full = firstRowGlyphs(booted.app, 1.35).map((glyph) => glyph.text);
+    const full = stripGlyphs(booted.app, scale).map((glyph) => glyph.text);
+    assert.ok(full.includes('TRACKED \u00d72'), `the well is on the strip: ${full.join(' | ')}`);
     assert.ok(
       !full.some((text) => text.startsWith('T+')),
-      `the clock was printed onto a full first row: ${full.join(' | ')}`
+      `the clock was printed onto a full row: ${full.join(' | ')}`
     );
-    // The authored yield order, which this change does not touch. It lives in
-    // `EchoRenderer.drawHud`'s own comment rather than in §2, which states a
-    // drop order for the console's *blocks* and none for the strip: the map
-    // name is the first thing to give way and is gone before the clock is.
-    assert.ok(
-      !full.includes('SMOKE BASIN'),
-      `the map name was printed onto a full first row: ${full.join(' | ')}`
-    );
+    // The owner's order (docs/ui-ux.md §12.5, "What stands on the glass"):
+    // the map's name, the cells' words and `/ 100` are gone before the clock.
+    for (const first of ['SMOKE BASIN', 'NODULES', '/ 100']) {
+      assert.ok(!full.includes(first), `the clock went before ${first}: ${full.join(' | ')}`);
+    }
 
-    // The same scale and the same second row, with a first row that fits:
-    // `DRAW 4/3` is a shorter label and three segments rather than twelve.
-    // Nothing the old rule measured has moved, so a rule reading the second
-    // row cannot tell these two frames apart — and the clock coming back is
-    // what says the first row is what decides.
+    // The same scale and every other cell, unseen: the well is gone, and so
+    // is the only thing between the draw's value and the clock. Nothing else has
+    // moved, so a rule that did not count the well could not tell these two
+    // frames apart — and the clock coming back is what says it does.
     booted.chart.applySnapshot({
       ...cannedSnapshot(),
-      draw: { capacity: 4, demand: 3, satisfaction: 1 },
+      exposure: { tier: ResolutionTier.Silent, trackedCount: 0 },
     });
     booted.frame(3);
-    const light = firstRowGlyphs(booted.app, 1.35).map((glyph) => glyph.text);
+    const light = stripGlyphs(booted.app, scale).map((glyph) => glyph.text);
     assert.ok(
       light.some((text) => text.startsWith('T+')),
       `the clock stayed dropped on a row with room for it: ${light.join(' | ')}`
     );
-    // The map name does *not* come back here, and that is the yield order
-    // rather than a second fault: it is the first to go and the last to
-    // return, and this row has found room for one of the two.
 
     booted.teardown();
   });
 
   it('stops measuring the clock while the strip has dropped it (#857)', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     // Counted at the call a label's size costs: `Text.updateBounds` asks
     // `CanvasTextMetrics.measureText` once for every changed string, and the
@@ -5879,8 +6032,8 @@ describe('renderer smoke test: the strip explains itself', () => {
       assert.ok(clockMeasures() - before >= 10, 'a drawn clock moved ten times unmeasured');
       assert.equal(textSaying(booted.app.stage, 'T+'), 'T+00:19', 'the drawn clock stopped');
 
-      // Dropped, as the test above drops it: 135% on a full first row. A
-      // minute of match time on, nothing has been measured for it.
+      // Dropped, as the test above drops it: 135% on a full row. A minute of
+      // match time on, nothing has been measured for it.
       booted.chart.setUiScale(1.35);
       booted.frame(3);
       assert.equal(textSaying(booted.app.stage, 'T+'), null, 'the clock was not dropped');
@@ -5897,8 +6050,8 @@ describe('renderer smoke test: the strip explains itself', () => {
       // And back, when the row it is on has room again: it returns saying the
       // current second rather than the last one it was stamped with — on the
       // frame it returns, since the frame after would re-stamp it regardless.
-      const light = { capacity: 4, demand: 3, satisfaction: 1 };
-      at(6010, { ...cannedSnapshot(6010 * SIM.TICK_HZ), draw: light });
+      const unseen = { tier: ResolutionTier.Silent, trackedCount: 0 };
+      at(6010, { ...cannedSnapshot(6010 * SIM.TICK_HZ), exposure: unseen });
       assert.equal(
         textSaying(booted.app.stage, 'T+'),
         'T+100:10',
@@ -5910,31 +6063,360 @@ describe('renderer smoke test: the strip explains itself', () => {
     }
   });
 
-  it('never prints the two droppable readouts over another number, across §11’s range', async () => {
-    const booted = await boot();
+  it('gives up nine things in the owner’s order, each a step of its own', async () => {
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
+    const { nodules } = cannedSnapshot();
 
-    // §11's ends and middle, plus the two scales §13 records the strip going
-    // quiet at. The property is the one the authored yield order promises
-    // (`EchoRenderer.drawHud`, not §2): the map name and the clock give way
-    // rather than being printed over the stockpile row. Every glyph here is on
-    // one row by construction, so an overlap in x is a collision and the y
-    // test would be noise.
-    //
-    // What this pass can see is glyph against glyph. The draw meter's segments
-    // are Graphics rather than Text and are not in the walk, so the 135% case
-    // — where the map name lands on the segments rather than on `DRAW` itself
-    // — is not the one that fails here. 150% is, where it lands on the label.
-    for (const scale of [0.75, 1, 1.35, 1.5, 2]) {
+    // The owner's order of 21 and 23 December 2026 (docs/ui-ux.md §12.5, "What
+    // stands on the glass"): each step keeps what the one before gave up, so
+    // walking up §11's range none comes back and none goes before the one
+    // ahead of it. Steps of 1%, since on the canned strip the first three come
+    // a point apart: the fixture's mix word is near its slot's width, so the
+    // word's held room is 14 units.
+    const STEPS = [
+      'the word’s held room',
+      'the map’s name',
+      'the cells’ words',
+      'the count’s held room',
+      'the draw’s segments',
+      '/ 100',
+      'the clock',
+      'half the meter',
+      'the second line',
+    ];
+    type Seen = { scale: number; gap: number; tube: number; given: boolean[] };
+    const walk: Seen[] = [];
+    let held = 0;
+    for (let i = 0; i <= 105; i++) {
+      const scale = Math.round((0.95 + i * 0.01) * 100) / 100;
       booted.chart.setUiScale(scale);
       booted.frame(3);
-      const row = firstRowGlyphs(booted.app, scale);
-      const droppable = row.filter(
-        (glyph) => glyph.text.startsWith('T+') || glyph.text === 'SMOKE BASIN'
+      const glyphs = stripGlyphs(booted.app, scale).sort((a, b) => a.x - b.x);
+      const says = (text: string): boolean => glyphs.some((glyph) => glyph.text === text);
+      // The two held rooms are read off the glass, as the doc states them: the
+      // empty run between the second line's end and the first cell's figure,
+      // in HUD units. The mix's word gives its room back first, then the
+      // count, which leaves the 20 between cells, the 38 an icon takes and the
+      // part unit the column is rounded up by.
+      const band = glyphs.find((glyph) => glyph.text.startsWith('MACHINERY'));
+      const line = glyphs.some((glyph) => / LOUD$/.test(glyph.text));
+      assert.equal(line, band !== undefined, `at ${scale * 100}% the line breaks in two`);
+      const after = band && glyphs.find((glyph) => glyph.x > band.x + band.width)!;
+      const gap = after ? (after.x - (band.x + band.width)) / scale : 0;
+      if (i === 0) held = gap;
+      // The tube is as long as its numerals run: `0` to the end of `100`.
+      const zero = glyphs.find((glyph) => glyph.text === '0')!;
+      const hundred = glyphs.find((glyph) => glyph.text === '100')!;
+      const tube = Math.round((hundred.x + hundred.width - zero.x) / scale);
+      assert.ok(tube === 240 || tube === 120, `at ${scale * 100}% the tube is ${tube} long`);
+      walk.push({
+        scale,
+        gap,
+        tube,
+        given: [
+          !line || gap < held - 1,
+          !says('SMOKE BASIN'),
+          !says('NODULES'),
+          !line || gap < 20 + 38 + 1.01,
+          drawSegments(booted.app, scale).length === 0,
+          !says('/ 100'),
+          !glyphs.some((glyph) => glyph.text.startsWith('T+')),
+          tube === 120,
+          !line,
+        ],
+      });
+      // The count's word goes with the cells', and the peak never goes.
+      assert.equal(says('CONTACTS'), says('NODULES'), `at ${scale * 100}% CONTACTS parts company`);
+      assert.ok(says('SIG') && says('062'), `at ${scale * 100}% the peak left the strip`);
+    }
+    // The premise: the walk starts with nothing given up and ends with all
+    // nine, or the order below is a property of an empty walk.
+    const counts = walk.map(({ given }) => given.filter(Boolean).length);
+    assert.equal(counts[0], 0, 'the walk starts short of room');
+    assert.equal(counts.at(-1), 9, 'the walk never reaches the second line');
+    walk.forEach(({ scale, given }, i) => {
+      given.forEach((gone, k) => {
+        const at = `at ${scale * 100}%, ${STEPS[k]}`;
+        assert.ok(!gone || k === 0 || given[k - 1], `${at} went before ${STEPS[k - 1]}`);
+        assert.ok(gone || i === 0 || !walk[i - 1]!.given[k], `${at} came back`);
+      });
+    });
+    // Each step is a stage of its own: a scale gave up it and none after it.
+    STEPS.forEach((step, k) => {
+      assert.ok(counts.includes(k + 1), `no scale stops at ${step}`);
+    });
+
+    // A cell without its word: its icon and its value, the value on the
+    // field's middle. Its control still speaks the word, and still stands
+    // across the strip, since nothing else shares its column.
+    const bare = walk[counts.indexOf(3)]!.scale;
+    booted.chart.setUiScale(bare);
+    booted.frame(3);
+    const figure = stripGlyphs(booted.app, bare).find((glyph) => glyph.text === `${nodules}`)!;
+    assert.ok(figure !== undefined, `the nodules figure is on the strip at ${bare * 100}%`);
+    const middle = (figure.y + figure.height / 2) / bare;
+    assert.ok(Math.abs(middle - 36) <= 1, `the bare value stands at ${middle}, off the middle`);
+    const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
+      .args[0] as ReadoutBox[];
+    const cell = boxes.find((box) => box.key === 'nodules')!;
+    assert.equal(cell.value, `NODULES ${nodules}`, 'the spoken name lost its word');
+    assert.equal(cell.height, TOP_BAR_HEIGHT_PX * bare, 'a bare cell takes a line, not the strip');
+    // The clock, alone in its column once the name is gone, stands with the
+    // values and has the column to itself.
+    const clock = stripGlyphs(booted.app, bare).find((glyph) => glyph.text.startsWith('T+'))!;
+    const clockMiddle = (clock.y + clock.height / 2) / bare;
+    assert.ok(Math.abs(clockMiddle - middle) <= 1, `the bare clock stands at ${clockMiddle}`);
+    const lone = boxes.find((box) => box.key === 'clock')!;
+    assert.equal(lone.height, TOP_BAR_HEIGHT_PX * bare, 'a lone clock takes a line, not the strip');
+    const count = boxes.find((box) => box.key === 'contacts')!;
+    assert.match(count.value, /^CONTACTS \d+$/, 'the count’s spoken name lost its word');
+
+    booted.teardown();
+  });
+
+  it('keeps the meter, the clock and the bar whatever the plant says, past the words', async () => {
+    // docs/ui-ux.md §12.5, after its nine steps: from the fourth the strip is
+    // measured with the mix's word at its longest. Measured with the word that
+    // stands, `DRIVE HUM` left room `MACHINERY – masking` did not, so the tube
+    // went to half its length as the peak passed 40 and a louder fleet showed
+    // a shorter bar. Every form of the word, at every scale of the walk.
+    const booted = await boot({ width: STRIP_WIDTH_PX });
+    booted.chart.setStatus('connected');
+    const base = cannedSnapshot();
+    const plants = [
+      ...SELF_BANDS.map(({ maxSig }) => ({ ...base, peakSig: Math.min(maxSig, 100) })),
+      // Quiet as well as told to be: a loud fleet is not mixed as silent whatever its
+      // posture (docs/audio-direction.md §4).
+      { ...base, units: base.units.map((unit) => ({ ...unit, silentRunning: true, sig: 5 })) },
+    ];
+    const said = new Set<string>();
+    let worded = 0;
+    try {
+      for (let i = 0; i <= 52; i++) {
+        const scale = Math.round((0.95 + i * 0.02) * 100) / 100;
+        booted.chart.setUiScale(scale);
+        const stood = plants.map((plant) => {
+          booted.chart.applySnapshot(plant);
+          booted.frame(2);
+          const glyphs = stripGlyphs(booted.app, scale).sort((a, b) => a.x - b.x);
+          // The scale's own `0` and `100`: a peak of 100 is drawn before both.
+          const zero = glyphs.find((glyph) => glyph.text === '0')!;
+          const hundred = glyphs.filter((glyph) => glyph.text === '100').at(-1)!;
+          const count = glyphs.findIndex((glyph) => / LOUD$/.test(glyph.text));
+          if (count >= 0) said.add(glyphs[count + 1]!.text);
+          return {
+            words: glyphs.some((glyph) => glyph.text === 'NODULES'),
+            kept: {
+              tube: [zero.x, hundred.x + hundred.width].map((x) => Math.round(x / scale)),
+              hundred: glyphs.some((glyph) => glyph.text === '/ 100'),
+              clock: glyphs.some((glyph) => glyph.text.startsWith('T+')),
+              bar: drawSegments(booted.app, scale).length,
+              line: count >= 0,
+            },
+          };
+        });
+        for (const { kept } of stood) {
+          assert.deepEqual(
+            kept,
+            stood[0]!.kept,
+            `at ${scale * 100}% what stands turns on the word`
+          );
+        }
+        // The steps before it are the word's to cost, the owner's order.
+        if (new Set(stood.map(({ words }) => words)).size > 1) worded += 1;
+      }
+      assert.equal(said.size, plants.length, `the premise: ${[...said].join(' | ')}`);
+      assert.ok(worded > 0, 'the premise: no scale kept its words for a short word alone');
+    } finally {
+      booted.teardown();
+    }
+  });
+
+  it('takes the same step from the fourth on, whatever the second line says', async () => {
+    // The same rule over the whole second line (docs/ui-ux.md §12.5): with the
+    // word held and the counts left as they stood, a tenth hull over SIG 60
+    // took the digit's width, and with it the clock or half the tube. The gap
+    // is a digit wide, too narrow for a walk by scale, so the strip is asked
+    // for its step at every width it is drawn at. The cells read the same for
+    // every fleet here: `BERTHS` and the rest take steps by their own figures.
+    const booted = await boot({ width: STRIP_WIDTH_PX });
+    booted.chart.setStatus('connected');
+    const base = cannedSnapshot();
+    const fleet = (hulls: number, loud: number, quiet = 20): EchoSnapshot => ({
+      ...base,
+      peakSig: loud > 0 ? 70 : quiet,
+      units: Array.from({ length: hulls }, (_, i) => ({
+        ...base.units[i % base.units.length]!,
+        id: 100 + i,
+        sig: i < loud ? 70 : quiet,
+        silentRunning: false,
+      })),
+    });
+    const fleets: Array<[string, EchoSnapshot]> = [
+      ['one hull', fleet(1, 0)],
+      ['four, none loud', fleet(4, 0)],
+      ['four, all loud', fleet(4, 4)],
+      ['nine, all loud', fleet(9, 9)],
+      ['ten, none loud', fleet(10, 0, 45)],
+      ['twelve, nine loud', fleet(12, 9)],
+      ['twelve, ten loud', fleet(12, 10)],
+      ['forty, all loud', fleet(40, 40)],
+    ];
+    type Ask = (width: number, ...rest: unknown[]) => number;
+    const strip = booted.chart as unknown as { stripStage: Ask; loudLabel: Text };
+    const own: Ask = strip.stripStage.bind(booted.chart);
+    let rest: unknown[] = [];
+    strip.stripStage = (width, ...args) => {
+      rest = args;
+      return own(width, ...args);
+    };
+    try {
+      for (const ordered of [false, true]) {
+        const boundSig = ordered ? { peak: 6, ceiling: 20, setName: 'flight' } : undefined;
+        const wide = new Set<number>();
+        const steps = fleets.map(([, snapshot]) => {
+          booted.chart.applySnapshot({ ...snapshot, boundSig });
+          booted.frame(2);
+          wide.add(strip.loudLabel.width);
+          return Array.from({ length: 1500 }, (_, i) => own(600 + i, ...rest));
+        });
+        assert.equal(wide.size, 4, 'the premise: the count’s four lengths');
+        const reached = new Set<number>();
+        for (let i = 0; i < 1500; i++) {
+          const took = steps.map((each) => each[i]!);
+          if (Math.max(...took) < 4) continue;
+          for (const step of took) reached.add(step);
+          took.forEach((step, k) => {
+            const at = `${600 + i} units, ${fleets[k]![0]}${ordered ? ', under an order' : ''}`;
+            assert.equal(step, took[0], `${at}: step ${step}, and ${took[0]} for one hull`);
+          });
+        }
+        // `ALL` stands in the room step 4 gives up, so under an order it is no
+        // step of its own.
+        const taken = ordered ? [5, 6, 7, 8, 9] : [4, 5, 6, 7, 8, 9];
+        assert.deepEqual([...reached].sort(), taken, 'the premise: every step taken');
+      }
+    } finally {
+      booted.teardown();
+    }
+  });
+
+  it('says in the meter’s own line what the second line said, once that is given up', async () => {
+    // docs/ui-ux.md §12.5's ninth step, and §11's table: the self-noise bed has
+    // the meter and this word, and only the word says what the bed does to your
+    // hearing. So it may leave the glass, and not the screen reader or the
+    // hover. 1,280 px at 200%, 640 units.
+    const booted = await boot({ width: 1280 });
+    booted.chart.setStatus('connected');
+    const latest = (): ReadoutBox[] =>
+      booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!.args[0] as ReadoutBox[];
+    const sig = (): ReadoutBox => latest().find((box) => box.key === 'sig')!;
+    const glyphs = (scale: number) => stripGlyphs(booted.app, scale);
+    try {
+      // The control, where the line stands: the counts in both, the word and
+      // the legend on the glass alone, each explained by its own control.
+      booted.chart.setUiScale(0.75);
+      booted.frame(3);
+      assert.ok(glyphs(0.75).some((glyph) => glyph.text.startsWith('KLAXON')));
+      assert.ok(latest().some((box) => box.key === 'band'));
+      assert.match(sig().detail, / 1 of 4 over 60/);
+      assert.doesNotMatch(sig().detail, /machinery|KLAXON/);
+
+      const scale = 2;
+      booted.chart.setUiScale(scale);
+      booted.frame(3);
+      const drawn = glyphs(scale).map((glyph) => glyph.text);
+      for (const gone of [/ LOUD$/, /^MACHINERY/, /^KLAXON/, /^\/ 100$/]) {
+        assert.ok(!drawn.some((text) => gone.test(text)), `${gone} is on the glass: ${drawn}`);
+      }
+      const box = sig();
+      assert.ok(box !== undefined, 'the permanent element lost its control');
+      assert.equal(box.value, 'SIG 062 / 100', 'its spoken name lost a part');
+      assert.match(box.detail, / 1 of 4 over 60/);
+      assert.match(box.detail, /in words: machinery .* masking: /);
+      assert.match(box.detail, /KLAXON · over 60: \+12% damage$/);
+      assert.ok(!latest().some((each) => each.key === 'band'), 'a control over a word not drawn');
+      // From `SIG` to the tube's end, `100` under it, and no further.
+      const hundred = glyphs(scale).find((glyph) => glyph.text === '100')!;
+      const past = (box.x + box.width - (hundred.x + hundred.width)) / scale;
+      assert.ok(past >= 0 && past < 10, `the meter's control runs ${past} past its tube`);
+
+      // The Klaxon's line stays on the tube at 60: it takes no room.
+      const at60 = (hundred.x + hundred.width) / scale - 120 * 0.4;
+      const { hudGraphics } = booted.chart as unknown as { hudGraphics: Graphics };
+      const dashes = hudGraphics.context.instructions
+        .flatMap(({ data }) => {
+          const { style, path } = data as unknown as {
+            style: { color: number; alpha: number };
+            path: GraphicsPath;
+          };
+          return style.alpha === 0.6 && style.color === CHROME.frame ? path.instructions : [];
+        })
+        .filter(({ action, data }) => action === 'rect' && data[2] === 1 && data[3] === 2);
+      assert.ok(dashes.length > 3, `${dashes.length} dashes`);
+      for (const { data } of dashes) {
+        assert.ok(Math.abs(Number(data[0]) - at60) <= 1.5, `a dash at ${data[0]}, not ${at60}`);
+      }
+
+      // Republished when the word alone moves: a fleet at rest goes silent under the
+      // same peak and the same two counts. At rest, because a loud one is not mixed as
+      // silent whatever its posture (docs/audio-direction.md §4).
+      const rests = (tick: number, silentRunning: boolean): ReadoutBox => {
+        const { units, ...rest } = cannedSnapshot(tick);
+        booted.chart.applySnapshot({
+          ...rest,
+          peakSig: 12,
+          units: units.map((unit) => ({ ...unit, sig: 12, silentRunning })),
+        });
+        booted.frame(2);
+        return sig();
+      };
+      const [awake, silent] = [rests(301, false), rests(302, true)];
+      assert.match(awake.detail, /in words: hull creak /);
+      assert.equal(silent.value, awake.value, 'the premise: the peak held');
+      const counts = / \d+ of 4 over 60/;
+      assert.equal(
+        silent.detail.match(counts)?.[0],
+        awake.detail.match(counts)?.[0],
+        'the premise: so did the counts'
       );
+      assert.match(silent.detail, /in words: silent running .* open: /);
+    } finally {
+      booted.teardown();
+    }
+  });
+
+  it('never prints a droppable readout over another number, across §11’s range', async () => {
+    const booted = await boot({ width: STRIP_WIDTH_PX });
+    booted.chart.setStatus('connected');
+
+    // §11's ends and middle, and the scales between where the canned strip on
+    // the frames' 1,920 px goes quiet. The property is the one the owner's
+    // order promises (docs/ui-ux.md §12.5, "What stands on the glass"): the
+    // map name, the clock and the mix's word give way rather than being
+    // printed over another cell. The strip is one row of cells, so an overlap
+    // in x is a collision, save the two pairs that stand one over the other by
+    // design: the name and the clock, and the word and the Klaxon's legend.
+    //
+    // What this pass can see is glyph against glyph. The draw meter's segments
+    // are Graphics rather than Text and are not in the walk; the yield counts
+    // them (`drops the clock against the last cell`).
+    for (const scale of [0.75, 1, 1.05, 1.1, 1.25, 1.5, 2]) {
+      booted.chart.setUiScale(scale);
+      booted.frame(3);
+      const row = stripGlyphs(booted.app, scale);
+      const stacked = [
+        [/^SMOKE BASIN$/, /^T\+/],
+        [/^MACHINERY/, /^KLAXON/],
+      ];
+      const droppable = row.filter((glyph) => /^(SMOKE BASIN$|T\+|MACHINERY)/.test(glyph.text));
       for (const one of droppable) {
         for (const other of row) {
-          if (other === one) continue;
+          const pair = stacked.some((lines) =>
+            [one, other].every(({ text }) => lines.some((line) => line.test(text)))
+          );
+          if (other === one || pair) continue;
           assert.ok(
             !(one.x < other.x + other.width && other.x < one.x + one.width),
             `at ${scale * 100}% "${one.text}" is printed over "${other.text}"`
@@ -6064,6 +6546,14 @@ describe('the console drops its blocks in §2’s order', () => {
         world.app.resize(width, 720);
         world.frame(1);
         const shown = new Set(textContents(world.app.stage).filter((line) => TITLES.has(line)));
+        // Under the glass the scope is a round glass with no title (§5,
+        // #2182): it is on the console while its map's square is on screen.
+        const scope = (
+          world.chart as unknown as { minimapRect(): { x: number; size: number } }
+        ).minimapRect();
+        if (DRESS.glass !== null && scope.size > 0 && scope.x + scope.size <= width) {
+          shown.add('SCOPE');
+        }
 
         for (const kept of ['SCOPE', 'COMMANDS']) {
           assert.ok(shown.has(kept), `at ${width} px the console dropped ${kept}`);
@@ -6290,7 +6780,7 @@ describe('a priced cell names what it makes under the pointer (#1589)', () => {
       const line = `${stats.name} — ${priceWords(price)}`;
       assert.equal(textSaying(world.app.stage, line), null, 'the premise: not said unhovered');
 
-      const cell = barLabel(world.app, `REF ${priceTag(price)}`);
+      const cell = barLabel(world, 'REF');
       const move = (clientX: number, clientY: number): void =>
         world.app.canvas.dispatch('pointermove', {
           pointerId: 1,
@@ -6322,8 +6812,8 @@ describe('a priced cell names what it makes under the pointer (#1589)', () => {
       const stats = structureStatsFor(StructureKind.Refinery);
       const price = priceOf(stats);
       const line = `${stats.name} — ${priceWords(price)}`;
-      const cell = barLabel(world.app, `REF ${priceTag(price)}`);
-      assert.ok(barGrey(world.app, `REF ${priceTag(price)}`), 'the premise: the cell is greyed');
+      const cell = barLabel(world, 'REF');
+      assert.ok(barGrey(world.app, 'REF'), 'the premise: the cell is greyed');
       const at = { pointerId: 1, pointerType: 'mouse', clientX: cell.x, clientY: cell.y };
       world.app.canvas.dispatch('pointermove', at);
       world.frame(1);
@@ -6355,12 +6845,12 @@ describe('a hull cell says what the hull does under the pointer (#1886)', () => 
   const line = `${named}  ·  ${tender.role}`;
 
   const hoverTender = (world: Awaited<ReturnType<typeof boot>>): void => {
-    const tab = barLabel(world.app, 'FOUNDRY');
+    const tab = barLabel(world, 'FOUNDRY');
     const press = { pointerId: 1, pointerType: 'mouse', button: 0 };
     world.app.canvas.dispatch('pointerdown', { ...press, clientX: tab.x, clientY: tab.y });
     world.app.canvas.dispatch('pointerup', { ...press, clientX: tab.x, clientY: tab.y });
     world.frame(1);
-    const cell = barLabel(world.app, `${UNIT_SHORT[UnitKind.Tender]} ${priceTag(price)}`);
+    const cell = barLabel(world, UNIT_SHORT[UnitKind.Tender]);
     world.app.canvas.dispatch('pointermove', {
       pointerId: 1,
       pointerType: 'mouse',
@@ -6417,7 +6907,7 @@ describe('a hull cell says what the hull does under the pointer (#1886)', () => 
  */
 describe('the command card when it is offered more than it holds', () => {
   /** Click a hull on the conn view, the way the attack-move tests do. */
-  it('keeps every order a torpedo hull can give, and moves the count to the stat line', async () => {
+  it('keeps every order a torpedo hull can give, and the count on the selection card', async () => {
     const world = await boot();
     try {
       const corvette = cannedSnapshot().units.find((unit) => unit.torpedoes !== undefined);
@@ -6439,7 +6929,7 @@ describe('the command card when it is offered more than it holds', () => {
         'DECOY',
         'MINE',
         'CHARGE',
-        '✕',
+        'deselect',
       ]) {
         assert.ok(
           lines.some((line) => line.includes(label)),
@@ -6448,13 +6938,13 @@ describe('the command card when it is offered more than it holds', () => {
       }
 
       // The count is still readable, on the block that already carries this
-      // hull's numbers rather than on one of twelve order cells.
+      // hull's numbers rather than on one of twelve order cells: a chip
+      // beside its rating on the glass card (docs/ui-ux.md §12.5).
+      const torp = (world.chart as unknown as { cardTorp: Text }).cardTorp;
+      assert.ok(torp.visible && torp.text === 'TORP 2', 'the count is not on the selection card');
+      const cells = (world.chart as unknown as { barButtons: Array<{ label: string }> }).barButtons;
       assert.ok(
-        lines.some((line) => /HULL .*SIG .*TORP 2/.test(line)),
-        'the torpedo count is not on the selection block’s stat line'
-      );
-      assert.ok(
-        !lines.some((line) => line.trim().startsWith('TORP ')),
+        !cells.some((cell) => cell.label.startsWith('TORP')),
         'TORP is still holding a command cell'
       );
     } finally {
@@ -6521,7 +7011,7 @@ describe('the command card when it is offered more than it holds', () => {
         selectHull(world, corvette);
         world.log.calls.length = 0;
         const grey = barGrey(world.app, 'CHARGE');
-        const cell = barLabel(world.app, 'CHARGE');
+        const cell = barLabel(world, 'CHARGE');
         world.app.canvas.dispatch('pointerdown', {
           button: 0,
           pointerId: 1,
@@ -6734,7 +7224,7 @@ describe('the command card when it is offered more than it holds', () => {
         hulls.forEach((hull, i) => selectHull(world, hull, i > 0));
         world.log.calls.length = 0;
         const grey = barGrey(world.app, 'DECOY');
-        const cell = barLabel(world.app, 'DECOY');
+        const cell = barLabel(world, 'DECOY');
         world.app.canvas.dispatch('pointerdown', {
           button: 0,
           pointerId: 1,
@@ -6803,7 +7293,7 @@ describe('the command card when it is offered more than it holds', () => {
       activeSonar: true,
       construction: true,
     } satisfies Record<MissionAbility, true>) as MissionAbility[];
-    type Cell = { label: string; enabled: boolean; refusal?: string };
+    type Cell = { label: string; enabled: boolean; refusal?: string; reason?: string };
     const model = (world: Booted): Cell[] =>
       (world.chart as unknown as { buildBarModel(): Cell[] }).buildBarModel();
 
@@ -6836,6 +7326,15 @@ describe('the command card when it is offered more than it holds', () => {
               reason,
               `${cell.label} greys under ${ability} with no reason`
             );
+            // §7's key line (#2182): the key says `withheld`, the word the
+            // panel's list uses, and the press says the lock's own words.
+            assert.equal(cell.reason, 'withheld', `${cell.label} greys under ${ability} unsaid`);
+          }
+          if (dead.length > 0) {
+            assert.ok(
+              textSaying(world.app.stage, 'withheld') !== null,
+              `no greyed key under ${ability} draws its line`
+            );
           }
 
           // Each press through the pointer, with its own words, so a reason
@@ -6845,7 +7344,7 @@ describe('the command card when it is offered more than it holds', () => {
             world.chart.setMissionLocks([{ ability, reason: words }]);
             world.frame(1);
             world.log.calls.length = 0;
-            const at = barLabel(world.app, cell.label);
+            const at = barLabel(world, cell.label);
             world.app.canvas.dispatch('pointerdown', {
               button: 0,
               pointerId: 1,
@@ -6951,7 +7450,7 @@ describe('the command card when it is offered more than it holds', () => {
         }
         for (const cell of dead) {
           world.log.calls.length = 0;
-          const at = barLabel(world.app, cell.label);
+          const at = barLabel(world, cell.label);
           world.app.canvas.dispatch('pointerdown', {
             button: 0,
             pointerId: 1,
@@ -7005,8 +7504,9 @@ describe('the command card when it is offered more than it holds', () => {
         'HOLD',
       ],
       // CHARGE is the canned PR-2 hulls' implosion, already with its reason.
-      'a Harvester': ['ENGAGE', 'DECOY', 'CHARGE'],
-      'a Corvette recharging, magazine empty': ['DECOY 8', 'SCREEN 0', 'CHARGE'],
+      // A lone Harvester carries no gun, so it has no suite, no mine and no shot.
+      'a Harvester': ['ENGAGE', 'DECOY', 'MINE', 'CHARGE'],
+      'a Corvette recharging, magazine empty': ['DECOY', 'SCREEN 0', 'CHARGE'],
       'a Corvette between decoys': ['SCREEN 3', 'CHARGE'],
     });
   });
@@ -7050,7 +7550,7 @@ describe('the command card when it is offered more than it holds', () => {
         corvette: { decoyCooldownS: 7.2, decoys: 2, decoyLayCooldownS: 4 },
         sub: { decoyCooldownS: 3.1, decoys: 3, decoyLayCooldownS: 1.2 },
         expect: {
-          'DECOY 4': {
+          DECOY: {
             enabled: false,
             refusal: 'DECOY: the suite is recharging — ready in 4 s',
           },
@@ -7091,7 +7591,7 @@ describe('the command card when it is offered more than it holds', () => {
         const seen: Record<string, unknown> = {};
         for (const cell of drawn) {
           world.log.calls.length = 0;
-          const at = barLabel(world.app, cell.label);
+          const at = barLabel(world, cell.label);
           world.app.canvas.dispatch('pointerdown', {
             button: 0,
             pointerId: 1,
@@ -7174,7 +7674,7 @@ describe('the command card when it is offered more than it holds', () => {
         );
       }
       assert.ok(
-        !lines.some((line) => line.trim() === '✕'),
+        !lines.some((line) => line.trim() === 'deselect'),
         'the deselect is still on a card that was offered fifteen'
       );
     } finally {
@@ -7224,7 +7724,7 @@ describe('the command card when it is offered more than it holds', () => {
       // Trimmed, because the assertions below match a tab exactly. Retired
       // tabs are already out: `textContents` walks visibility since #826,
       // which is the rule this test copied by hand before it did.
-      const strip = (): string[] => textContents(world.app.stage).map((line) => line.trim());
+      const strip = (): string[] => barNames(world).map((text) => text.text.trim());
       world.frame(2);
 
       // FOUNDRY and SLIPWAY are the tabs, in place of the one UNITS tab,
@@ -7245,7 +7745,7 @@ describe('the command card when it is offered more than it holds', () => {
       selectHull(world, bastion);
 
       assert.ok(
-        strip().some((line) => line.startsWith('HRV ')),
+        strip().includes('HRV'),
         'selecting the Bastion did not open the page its Harvester sits on'
       );
       assert.ok(
@@ -7261,10 +7761,10 @@ describe('the command card when it is offered more than it holds', () => {
       // makes them the ones worth asserting: a regression to flat puts them
       // back on this card. A Slipway hull or the Derrick would be absent under
       // that regression too, so they would prove nothing here.
-      for (const elsewhere of ['SCT ', 'CRV ']) {
+      for (const elsewhere of ['SCT', 'CRV']) {
         assert.ok(
-          !strip().some((line) => line.startsWith(elsewhere)),
-          `${elsewhere.trim()} is on the Bastion's page — the card is not paging`
+          !strip().includes(elsewhere),
+          `${elsewhere} is on the Bastion's page — the card is not paging`
         );
       }
     } finally {
@@ -7275,7 +7775,7 @@ describe('the command card when it is offered more than it holds', () => {
   it('opens the page of the production structure selected last', async () => {
     const world = await boot();
     try {
-      const strip = (): string[] => textContents(world.app.stage).map((line) => line.trim());
+      const strip = (): string[] => barNames(world).map((text) => text.text.trim());
       const snapshot = cannedSnapshot();
       const bastion = snapshot.structures.find(
         (structure) => structure.kind === StructureKind.Bastion
@@ -7296,11 +7796,11 @@ describe('the command card when it is offered more than it holds', () => {
       selectHull(world, foundry, true);
 
       assert.ok(
-        strip().some((line) => line.startsWith('SCT ')),
+        strip().includes('SCT'),
         'shift-selecting a Foundry after a Bastion did not open the Foundry page'
       );
       assert.ok(
-        !strip().some((line) => line.startsWith('HRV ')),
+        !strip().includes('HRV'),
         'the Bastion page stayed open after a later production structure was selected'
       );
     } finally {
@@ -7310,10 +7810,9 @@ describe('the command card when it is offered more than it holds', () => {
 
   /**
    * The strip grew from three tabs to as many as five, and `MENU` is anchored
-   * to the right edge with nothing between them. §2 drops a console *block*
-   * when the width runs out, but the strip has no such guard, so the question
-   * is whether the widest strip can reach `MENU` at any width the console
-   * itself survives — §11's 200% is where a HUD unit is most expensive.
+   * to the right edge with nothing between them. The row yields where it runs
+   * short ("the tab row and MENU on the glass" holds how), and §11's 200% is
+   * where a HUD unit is most expensive.
    *
    * Five is the real worst case and it takes a mixed selection to reach: the
    * structure branch of the auto-open wins, so a Bastion *and* a hull gives
@@ -7336,8 +7835,6 @@ describe('the command card when it is offered more than it holds', () => {
       world.chart.setUiScale(2);
       world.frame(2);
 
-      // Bar labels are the only ones anchored at their centre, and every name
-      // read below is one of them.
       const spans = new Map<string, { left: number; right: number }>();
       // Not `textContents`: this one wants each label's span, not its string.
       // It prunes for the same reason (#826) — a hidden panel's labels are not
@@ -7345,7 +7842,7 @@ describe('the command card when it is offered more than it holds', () => {
       const walk = (node: Container): void => {
         if (!node.visible) return;
         if (node instanceof Text) {
-          spans.set(node.text, { left: node.x - node.width / 2, right: node.x + node.width / 2 });
+          spans.set(node.text, { left: node.x, right: node.x + node.width });
         }
         for (const child of node.children) walk(child as Container);
       };
@@ -7413,6 +7910,306 @@ describe('a live track flashes and sprays when its hp falls (#1517)', () => {
   });
 });
 
+/**
+ * What the chart tells the mix about a snapshot (#2229).
+ *
+ * The mix knows only what it is handed here, so what it may not say has to be
+ * left out here too.
+ */
+describe('what the mix is told', () => {
+  /** Apply a snapshot, and hand back what one of the mix's callbacks was given for it. */
+  function telling<Frame>(world: Booted, name: string): (over: Partial<EchoSnapshot>) => Frame {
+    let tick = 1000;
+    return (over) => {
+      tick = over.tick ?? tick + SIM.TICK_HZ / SIM.ECHO_HZ;
+      world.log.calls.length = 0;
+      world.chart.applySnapshot({ ...cannedSnapshot(tick), ...over, tick });
+      return world.log.calls.filter((call) => call.name === name).at(-1)!.args[0] as Frame;
+    };
+  }
+
+  it('hears the hum of someone else’s economy, and not the player’s own', async () => {
+    // Marks carry no owner, a depot hums at every delivery, and the listener
+    // nearest it is the player whose depot it is.
+    const world = await boot();
+    try {
+      const hears = telling<Map<EchoMarkKind, number>>(world, 'onMarkAudio');
+      const bastion = cannedSnapshot().structures.find((s) => s.kind === StructureKind.Bastion)!;
+      const mark = (kind: EchoMarkKind, x: number, y: number) => [
+        { id: 900, kind, x, y, intensity: 0.7 },
+      ];
+      const home = hears({ marks: mark(EchoMarkKind.IndustrialHum, bastion.x + 90, bastion.y) });
+      assert.equal(home.get(EchoMarkKind.IndustrialHum), undefined, 'the player’s own depot');
+      const theirs = hears({ marks: mark(EchoMarkKind.IndustrialHum, 3200, 3000) });
+      assert.equal(theirs.get(EchoMarkKind.IndustrialHum), 0.7);
+      // What was fought over the depot is still news of the past.
+      const fought = hears({ marks: mark(EchoMarkKind.Battle, bastion.x, bastion.y) });
+      assert.equal(fought.get(EchoMarkKind.Battle), 0.7);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('tells a picket’s own cadence from an order to ping', async () => {
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const picket = { ...cannedSnapshot().units[0]!, id: 4242, kind: UnitKind.Beacon };
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const near = [{ ...track, id: 7777, x: picket.x + 300, y: picket.y }];
+      // The event says which it was, and the hull's own SIG does not: 80 for the
+      // cadence and 95 for the button, then kelp's cutters on top, or a Spore Veil's
+      // four tenths. Read off that, a picket in kelp was the commander's ping and the
+      // commander's in a veil was a picket's (docs/systems-echo.md §5).
+      const sent = (sig: number, routine: boolean) =>
+        own({
+          units: [{ ...picket, sig }],
+          contacts: near,
+          selfEvents: [
+            { kind: SelfEventKind.Ping, unitId: picket.id, ...(routine ? { routine } : {}) },
+          ],
+        });
+      for (const sig of [CADENCE_PING.EMITTER_SIG, 100, 38]) {
+        assert.deepEqual(sent(sig, true).returns, [], 'nobody asked, so nothing answers');
+        assert.equal(sent(sig, false).returns.length, 1, `an order heard at SIG ${sig}`);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('knows its own depot’s hum for its own after the depot has gone', async () => {
+    // A hum outlives what made it by up to 45 seconds. Read off the structures of
+    // the moment, a refinery the player had never heard began to hum as somebody
+    // else's on the tick it was destroyed.
+    const world = await boot();
+    try {
+      const hears = telling<Map<EchoMarkKind, number>>(world, 'onMarkAudio');
+      const bastion = cannedSnapshot().structures.find((s) => s.kind === StructureKind.Bastion)!;
+      const depot = { ...bastion, id: 5150, x: bastion.x + 1500, y: bastion.y + 1500 };
+      const marks = [
+        { id: 900, kind: EchoMarkKind.IndustrialHum, x: depot.x, y: depot.y, intensity: 0.7 },
+      ];
+      const hum = (tick: number, structures: OwnStructure[]) =>
+        hears({ tick, structures, marks }).get(EchoMarkKind.IndustrialHum);
+      // A site is nobody's depot yet, so what hums beside it is an enemy's.
+      assert.equal(hum(1000, [{ ...depot, buildProgress: 0.4 }]), 0.7);
+      assert.equal(hum(1012, [depot]), undefined, 'the premise');
+      assert.equal(hum(1024, []), undefined, 'the refinery was heard as it died');
+      const gone = 1024 + ECHO_MARKS.HUM_DECAY_S * SIM.TICK_HZ;
+      assert.equal(hum(gone, []), 0.7, 'and an enemy working there later is heard');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('acquires a track once, and again only after it has really been lost', async () => {
+    // A contact at the edge of Tier 4 crosses it for as long as it is there.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const at = (tier: ResolutionTier, tick: number): number | undefined =>
+        heard({ tick, contacts: [{ ...track, id: 7777, tier }] }).entries.find((e) => e.id === 7777)
+          ?.lockInS;
+      const s = SIM.TICK_HZ;
+      assert.equal(at(ResolutionTier.Track, 2000), 0);
+      assert.equal(at(ResolutionTier.Track, 2000 + s), undefined, 'held, not acquired again');
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 2 * s), undefined);
+      assert.equal(at(ResolutionTier.Track, 2000 + 3 * s), undefined, 'a flicker locked again');
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 4 * s), undefined);
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 12 * s), undefined);
+      assert.equal(at(ResolutionTier.Track, 2000 + 14 * s), 0, 'lost for ten seconds, and won');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('locks a ping’s finds on their echoes, and closes the brackets with the tone', async () => {
+    // docs/ui-ux.md §11 makes the brackets the tone's visual half, so they are
+    // one event: on the echo where a ping found the contact, in turn where
+    // several are simply there.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const flash = (world.chart as unknown as { lockFlash: Map<number, number> }).lockFlash;
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const found = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      const locks = (frame: ContactAudioFrame, ids: number[]) =>
+        ids.map((id) => frame.entries.find((e) => e.id === id)!.lockInS!);
+      const near = locks(
+        heard({
+          units: [hull],
+          contacts: [found(801, 150), found(802, 800)],
+          selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+        }),
+        [801, 802]
+      );
+      assert.ok(near[0]! > 0.5 && near[1]! > near[0]! + 1, `${near.join(' s and ')} s`);
+      const closes = (flash.get(802)! - flash.get(801)!) / 1000;
+      assert.ok(
+        Math.abs(closes - (near[1]! - near[0]!)) < 1e-6,
+        'the brackets kept their own time'
+      );
+
+      const there = locks(heard({ contacts: [found(803, 300), found(804, 600)] }), [803, 804]);
+      assert.deepEqual(there, [0, LOCK_GAP_S], 'two tones at once are one twice as loud');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('calls off the lock of a hull that is lost before its echo, and locks it when it is back', async () => {
+    // Found at 700 m and gone from the water a second later, a hull was told as a
+    // track by a tone with no brackets to it, another second after that.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const flash = (world.chart as unknown as { lockFlash: Map<number, number> }).lockFlash;
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const found = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      const lockIn = (frame: ContactAudioFrame, id: number) =>
+        frame.entries.find((e) => e.id === id)!.lockInS;
+      const both = [found(821, 700), found(822, 800)];
+      heard({
+        units: [hull],
+        contacts: both,
+        selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+      });
+      assert.ok(flash.has(821) && flash.has(822), 'the premise: both wait for their echo');
+      assert.deepEqual(heard({ units: [hull], contacts: [both[1]!] }).calledOff, [821]);
+      assert.ok(!flash.has(821), 'its brackets still close on empty water');
+      assert.ok(flash.has(822), 'and the other waits for its own');
+      const back = heard({ units: [hull], contacts: both });
+      assert.equal(lockIn(back, 821), 0, 'nobody was ever told it is a track');
+      assert.equal(lockIn(back, 822), undefined);
+      assert.deepEqual(back.calledOff, []);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('hears no echo off water its ping has just shown to be empty', async () => {
+    // A ping resolves everything in its radius on the tick it goes out, so a track
+    // still fading on the chart and missing from that snapshot has gone. To ask
+    // whether it had is the usual reason to ping it.
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const at = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      own({ units: [hull], contacts: [at(811, 300), at(812, 600)] });
+      const { returns } = own({
+        units: [hull],
+        contacts: [at(811, 300)],
+        selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+      });
+      assert.deepEqual(
+        returns.map((echo) => echo.contactId),
+        [811]
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says whose ping a strike was, where the chart has it on the bearing', async () => {
+    // The server names nobody, and the chart nearly always can. Told by the bearing
+    // alone, a second enemy in the same quarter is the first one again.
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = cannedSnapshot().units[0]!;
+      const at = (id: number, dx: number, dy: number, tier = ResolutionTier.Track) => ({
+        ...track,
+        id,
+        tier,
+        x: hull.x + dx,
+        y: hull.y + dy,
+      });
+      const bearing = Math.atan2(300, 400);
+      const by = (...contacts: Contact[]): number | undefined =>
+        own({
+          units: [hull],
+          contacts,
+          selfEvents: [{ kind: SelfEventKind.Exposed, unitId: hull.id, bearing }],
+        }).events[0]!.contactId;
+      assert.equal(by(at(831, 380, 320), at(832, 400, 300)), 832);
+      assert.equal(by(at(831, 380, 320)), undefined, 'one beside the bearing is not who pinged');
+      assert.equal(by(at(832, -400, -300)), undefined, 'nor one behind it');
+      assert.equal(by(at(832, 1600, 1200)), undefined, 'nor one further off than a ping reaches');
+      const smudge = at(832, 400, 300, ResolutionTier.Bearing);
+      assert.equal(by(smudge), undefined, 'nor one that is not where it is drawn');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says when a hull goes quiet, on the snapshot it does', async () => {
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const [first, second] = cannedSnapshot().units;
+      const off = { silentRunning: false, engineOff: true };
+      const quieted = (over: Partial<OwnUnit>): boolean =>
+        own({ units: [{ ...first!, ...over }, second!] }).quieted === true;
+      quieted({ silentRunning: false, sig: 48 });
+      assert.equal(quieted({ silentRunning: true, sig: 5 }), true);
+      assert.equal(quieted({ silentRunning: true, sig: 5 }), false, 'staying so is not going so');
+      // §4: quiet is the posture "and being quiet in it". A hull diving at 72 cut its
+      // drive, and the sea opened over a plant and a label at full.
+      quieted({ silentRunning: false, sig: 48 });
+      assert.equal(quieted({ ...off, sig: 72 }), false, 'the order is not the quiet');
+      assert.equal(quieted({ ...off, sig: 4 }), true);
+      assert.equal(quieted({ ...off, sig: 34 }), false, 'a stopped hull may fire');
+      assert.equal(quieted({ ...off, sig: 4 }), false, 'and each shot is not another order');
+      // Cutting the drive ends the silent running, and is quieter than it.
+      const dark = own({
+        units: [
+          { ...first!, ...off },
+          { ...second!, silentRunning: true },
+        ],
+      });
+      assert.equal(
+        dark.silentRunning,
+        true,
+        'a fleet that went a step further heard the sea close'
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('labels a fleet silent only while it is, whatever posture it is in', async () => {
+    // docs/audio-direction.md §4: the plant, the HUD and the score agree. A stopped
+    // flight round a singing Cantus reads SIG 80, and the label said the sea was open.
+    const world = await boot();
+    try {
+      const label = (world.chart as unknown as { bandLabel: { text: string } }).bandLabel;
+      const reads = (sig: number, engineOff: boolean): string => {
+        const units = cannedSnapshot().units.map((unit) => ({
+          ...unit,
+          sig,
+          engineOff,
+          silentRunning: false,
+        }));
+        world.chart.applySnapshot({ ...cannedSnapshot(2000 + sig), units, peakSig: sig });
+        world.frame(1);
+        return label.text;
+      };
+      assert.match(reads(4, true), /^SILENT RUNNING .*open/);
+      assert.match(reads(80, true), /^FULL PLANT .*masking/);
+      assert.match(reads(4, false), /^HULL CREAK/);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
 describe('the ear turns with the camera (#1324)', () => {
   it('pans a contact where it is drawn, so east sounds left with the camera turned round', async () => {
     // docs/audio-direction.md §3 matches spatialisation to the rendered
@@ -7446,11 +8243,19 @@ describe('the ear turns with the camera (#1324)', () => {
         assert.ok(entry !== undefined && entry.bearing !== undefined, 'the contact has a bearing');
         return panFor(ResolutionTier.Track, entry.bearing);
       };
-      assert.ok(panAt(0) > 0.8, 'facing the top of the map, east is right');
-      assert.ok(panAt(180) < -0.8, 'turned round, east is drawn left and sounds left');
+      assert.ok(panAt(0) > 0.7, 'facing the top of the map, east is right');
+      assert.ok(panAt(180) < -0.7, 'turned round, east is drawn left and sounds left');
       // A quarter turn is the case that pins which way the yaw runs: a turned
       // and an unturned sign agree at 0 and 180 for a contact due east.
-      assert.ok(panAt(90, { x: 2000, y: 2600 }) < -0.8, 'a quarter turn: south is drawn left');
+      assert.ok(panAt(90, { x: 2000, y: 2600 }) < -0.7, 'a quarter turn: south is drawn left');
+      // How far across the picture, and not merely which side of it. The ear is
+      // the camera's focus, so a contact the player had just centred used to be
+      // hard in one ear, and crossing the middle by a hull's length swung it to
+      // the other (#2229).
+      const nearly = panAt(0, { x: 2020, y: 2000 });
+      assert.ok(Math.abs(nearly) < 0.1, `drawn in the middle, it sounded at ${nearly}`);
+      const edge = panAt(0, { x: 4000, y: 2000 });
+      assert.ok(edge > 0.95, `drawn off the side of the screen, it sounded at ${edge}`);
     } finally {
       world.teardown();
     }
@@ -7473,8 +8278,9 @@ describe('the ear turns with the camera (#1324)', () => {
       const template = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
       const own = cannedSnapshot().units[0]!;
       let tick = 1000;
-      const returnPan = (yawDeg: number, dx: number, dy: number): number => {
-        probes.__perspectiveCamera(2000, 2000, 1500, { yawDeg, pitchDeg: HOME_PITCH_DEG });
+      let sounded = 0;
+      const returnPan = (yawDeg: number, dx: number, dy: number, from = own): number => {
+        probes.__perspectiveCamera(from.x, from.y, 1500, { yawDeg, pitchDeg: HOME_PITCH_DEG });
         world.frame(2);
         world.log.calls.length = 0;
         tick += 12;
@@ -7485,17 +8291,24 @@ describe('the ear turns with the camera (#1324)', () => {
         });
         const sent = world.log.calls.filter((call) => call.name === 'onSelfAudio').at(-1);
         assert.ok(sent !== undefined, 'the snapshot reached the mix');
-        // Picked out by its range: a ghost from an earlier snapshot is still
-        // tracked, and returns as well.
-        const echo = (sent.args[0] as SelfAudioFrame).returns.find(
-          (r) => Math.abs(r.rangeM - Math.hypot(dx, dy)) < 1e-6
-        );
-        assert.ok(echo !== undefined, 'the ping returned off the contact');
-        return echo.pan;
+        const { returns } = sent.args[0] as SelfAudioFrame;
+        assert.equal(returns.length, 1, 'one contact answered, and one contact was there');
+        assert.ok(Math.abs(returns[0]!.rangeM - Math.hypot(dx, dy)) < 1e-6, 'ranged from the hull');
+        const heard = world.log.calls.filter((call) => call.name === 'onContactAudio').at(-1);
+        const entry = (heard!.args[0] as ContactAudioFrame).entries.find((e) => e.id === 7777);
+        sounded = panFor(ResolutionTier.Track, entry!.bearing);
+        return returns[0]!.pan;
       };
-      assert.ok(returnPan(0, 600, 0) > 0.8, 'facing the top of the map, east returns right');
-      assert.ok(returnPan(180, 600, 0) < -0.8, 'turned round, east returns left');
-      assert.ok(returnPan(90, 0, 650) < -0.8, 'a quarter turn: south returns left');
+      assert.ok(returnPan(0, 600, 0) > 0.7, 'facing the top of the map, east returns right');
+      assert.ok(returnPan(180, 600, 0) < -0.7, 'turned round, east returns left');
+      assert.ok(returnPan(90, 0, 650) < -0.7, 'a quarter turn: south returns left');
+      // Wherever the camera is, a contact and its echo are one thing in one
+      // place. Panned from the hull, one east of it and left of the middle of the
+      // screen answered in the right ear and sounded in the left (#2229).
+      const away = { ...own, x: own.x + 1200, y: own.y + 300 };
+      const echo = returnPan(0, 600, 0, away);
+      assert.ok(echo < 0, 'the contact is drawn on the left');
+      assert.ok(Math.abs(echo - sounded) < 1e-6, `the echo at ${echo}, its contact at ${sounded}`);
     } finally {
       world.teardown();
     }
@@ -9608,6 +10421,31 @@ describe('a hull with its dredge struck (#1283)', () => {
  * Read off the draw instructions: a mark is a stroke in the accent on the
  * selection card, and a rule is a 1 px fill in the accent across a block.
  */
+/** The selection card's texts on the glass (docs/ui-ux.md §12.5, "The selection card"). */
+type GlassCard = {
+  cardGroup: Text;
+  cardName: Text;
+  cardPr: Text;
+  cardTorp: Text;
+  cardLabels: Text[];
+  cardValues: Text[];
+  cardDepthTag: Text;
+  cardSpeedWord: Text;
+  cardStateWords: Text;
+  cardStateGloss: Text;
+};
+const glassOf = (world: Booted) => world.chart as unknown as GlassCard;
+/** The value under `label`, one of the card's six cells. */
+function cellOf(world: Booted, label: string): Text {
+  const card = glassOf(world);
+  const i = card.cardLabels.findIndex((text) => text.text === label);
+  assert.ok(i >= 0, `the card has no ${label} cell`);
+  return card.cardValues[i]!;
+}
+/** Whether a box spans some of `text`'s line. */
+const onLineOf = (box: { minY: number; maxY: number }, text: Text): boolean =>
+  box.maxY >= text.y && box.minY <= text.y + text.height;
+
 describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   type Chart = { selected: Set<number>; infoGraphics: Graphics; hudGraphics: Graphics };
   const chartOf = (world: Booted) => world.chart as unknown as Chart;
@@ -9649,25 +10487,656 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     return world;
   }
 
-  it('inks the selection and command rules, and only those two', async () => {
-    const world = await selected(Faction.Bathyarch, {});
+  it("wears the seat's navy from the first snapshot, and plate VI before it", async () => {
+    // docs/ui-ux.md §12.5, rule 5. A seat is assigned in the lobby and changes
+    // with every card tried there, so an identity alone dresses nothing.
+    type Dressed = {
+      blockTitles: Text[];
+      sigLabel: Text;
+      cellWords: Record<'nodules', Text>;
+      loudLabel: Text;
+      klaxonLegend: Text;
+      exposureLabel: Text;
+    };
+    const world = await boot();
+    // The strip's words are the body face's in every dress (§12.5, "What
+    // stands on the glass"). Plate VI's body and data faces are one string,
+    // so a label moved by its face alone takes the navy's data face here.
+    const words = (hud: Dressed): Text[] => [
+      hud.cellWords.nodules,
+      hud.loudLabel,
+      hud.klaxonLegend,
+      hud.exposureLabel,
+    ];
     try {
-      assert.equal(rulesIn(world, accentOf(Faction.Bathyarch)).length, 2);
-      assert.ok(rulesIn(world, UI.accent).length > 0, 'the other blocks keep the cyan rule');
+      // `boot` seats the Consortium and applies a snapshot: a match under way.
+      world.frame(2);
+      assert.equal(DRESS.name, 'bronze', 'the Consortium\u2019s glass, in its match');
+      const hud = world.chart as unknown as Dressed;
+      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.bronze.fontDisplay);
+      for (const word of words(hud)) {
+        assert.equal(word.style.fontFamily, HUD_DRESS.bronze.fontBody, `"${word.text}" face`);
+      }
+
+      // A rematch is a lobby again: seated, and nothing heard yet.
+      world.chart.resetForNewMatch();
+      world.chart.setIdentity(0, Faction.Hadron);
+      world.frame(2);
+      assert.equal(DRESS.name, 'plate', 'seated and unheard: the port\u2019s card');
+      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.plate.fontDisplay);
+      for (const word of words(hud)) {
+        assert.equal(word.style.fontFamily, HUD_DRESS.plate.fontBody, `"${word.text}" face`);
+      }
+
+      world.chart.applySnapshot(cannedSnapshot(301));
+      world.frame(2);
+      assert.equal(DRESS.name, 'cyanotype', 'the Knights\u2019 glass, once the room has spoken');
+      assert.equal(CHROME, HUD_DRESS.cyanotype.ink);
+      // Every label built in the port's faces is moved, not only the new ones.
+      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.cyanotype.fontDisplay);
+      assert.equal(hud.sigLabel.style.fontFamily, HUD_DRESS.cyanotype.fontData);
+      for (const word of words(hud)) {
+        assert.equal(word.style.fontFamily, HUD_DRESS.cyanotype.fontBody, `"${word.text}" face`);
+      }
     } finally {
       world.teardown();
     }
   });
 
-  it("leads the card with a mission's name for the hull, and keeps it off the PR badge", async () => {
+  it("stands the Klaxon's legend on the Consortium's strip alone, from its first snapshot", async () => {
+    // docs/ui-ux.md §12.5, "Two legends": the Consortium's glass carries one
+    // engraved legend, whether or not its bend is live, so under the Klaxon's
+    // 60 here. Before the first snapshot the strip wears plate VI (rule 5),
+    // and a lobby's seat changes with every card tried there. At the frames'
+    // width, where the strip has room for it.
+    const world = await boot({ width: STRIP_WIDTH_PX });
+    const stage = world.app.stage as unknown as Container;
+    try {
+      for (const faction of [
+        Faction.Bathyarch,
+        Faction.Pelagia,
+        Faction.Directorate,
+        Faction.Hadron,
+      ]) {
+        world.chart.resetForNewMatch();
+        world.chart.setIdentity(0, faction);
+        world.frame(2);
+        assert.equal(textSaying(stage, 'KLAXON'), null, `on plate VI, seated as ${faction}`);
+        world.chart.applySnapshot({ ...cannedSnapshot(301), peakSig: 42 });
+        world.frame(2);
+        assert.equal(
+          textSaying(stage, 'KLAXON') !== null,
+          faction === Faction.Bathyarch,
+          `the legend, heard as ${faction}`
+        );
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lights the peak and the alert on the glass, and nothing before the first snapshot', async () => {
+    // docs/ui-ux.md §12.5, "What stands on the glass": the peak glows in its
+    // band's ink, 14 soft at 35%, the alert's words in threat, 10 soft, and the
+    // well takes the recipe's second stroke, 3 wide at 18%. A shadow at no
+    // offset, so the strip's widths are the unlit ones.
+    type Strip = { sigLabel: Text; exposureLabel: Text };
+    const world = await boot();
+    const strip = world.chart as unknown as Strip;
+    const stage = world.app.stage as unknown as Container;
+    const glow = (text: Text) => {
+      const shadow = text.style.dropShadow;
+      return shadow ? { ...shadow, padding: text.style.padding } : null;
+    };
+    const halos = (): number => {
+      let found = 0;
+      const walk = (node: Container): void => {
+        for (const child of node.children) {
+          if (!child.visible) continue;
+          if (child instanceof Graphics) {
+            for (const instruction of child.context.instructions) {
+              if (instruction.action !== 'stroke') continue;
+              const style = (
+                instruction.data as { style: { width: number; color: number; alpha: number } }
+              ).style;
+              if (
+                style.width === 3 &&
+                style.color === UI.threat &&
+                Math.abs(style.alpha - 0.18) < 1e-9
+              )
+                found++;
+            }
+          }
+          walk(child as Container);
+        }
+      };
+      walk(stage);
+      return found;
+    };
+    try {
+      world.chart.resetForNewMatch();
+      world.chart.setIdentity(0, Faction.Directorate);
+      world.frame(2);
+      assert.equal(glow(strip.sigLabel), null, 'no peak, no glow');
+      assert.equal(glow(strip.exposureLabel), null, 'no alert, no glow');
+      assert.equal(halos(), 0, 'no well, no halo');
+
+      world.chart.applySnapshot({ ...cannedSnapshot(301), peakSig: 42 });
+      world.frame(2);
+      const peak = glow(strip.sigLabel);
+      assert.ok(peak, 'the peak glows');
+      assert.deepEqual(
+        [peak.color, peak.alpha, peak.blur, peak.distance, peak.padding],
+        [sigColor(42), 0.35, 14, 0, 14],
+        'the peak: its band, 14 soft at 35%, no offset'
+      );
+      const alert = glow(strip.exposureLabel);
+      assert.ok(strip.exposureLabel.visible && alert, 'the premise: tracked, and lit');
+      assert.deepEqual(
+        [alert.color, alert.alpha, alert.blur, alert.distance],
+        [UI.threat, 1, 10, 0],
+        "the alert's words: threat, 10 soft"
+      );
+      assert.equal(halos(), 1, "the well's one halo");
+
+      // The peak changes band and the glow follows it; the alert goes out.
+      world.chart.applySnapshot({
+        ...cannedSnapshot(302),
+        peakSig: 72,
+        exposure: { tier: ResolutionTier.Silent, trackedCount: 0 },
+      });
+      world.frame(2);
+      assert.equal(glow(strip.sigLabel)?.color, sigColor(72), 'the peak in its new band');
+      assert.equal(glow(strip.exposureLabel), null, 'untracked, the words go out');
+      assert.equal(halos(), 0, 'and the well with them');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  /**
+   * docs/ui-ux.md §5 (#2182): under the glass the scope's block is a disc, and
+   * the whole map's square is inscribed in its field, about 29 % smaller than
+   * a square that fills it; the plate VI card keeps the square and its title.
+   * The disc's band is its navy's and 4 more, as the frames draw it.
+   */
+  it("inscribes the whole map in the scope's round glass, and keeps the plate's square", async () => {
+    type Scope = {
+      minimapRect(): { x: number; y: number; size: number };
+      scopeDisc(): { cx: number; cy: number; d: number; band: number } | null;
+      consoleBlocks(): { y: number; h: number; scope: { x: number; w: number } };
+      blockTitles: Text[];
+    };
+    const world = await selected(Faction.Bathyarch, {});
+    try {
+      const chart = world.chart as unknown as Scope;
+      const titled = (): boolean => chart.blockTitles.some((t) => t.visible && t.text === 'SCOPE');
+      const blocks = chart.consoleBlocks();
+      const disc = chart.scopeDisc();
+      assert.ok(disc !== null, "the Consortium's glass draws the round scope");
+      assert.equal(disc.d, Math.min(blocks.scope.w, blocks.h), 'as wide as its block');
+      assert.equal(
+        disc.band,
+        HUD_DRESS.bronze.glass!.band + SCOPE_RIM.band,
+        "the navy's full band and the frames' 4 more"
+      );
+      assert.equal(disc.cx, blocks.scope.x + blocks.scope.w / 2);
+      assert.equal(disc.cy, blocks.y + blocks.h / 2);
+      const square = chart.minimapRect();
+      const field = disc.d / 2 - disc.band;
+      const corner = (square.size * Math.SQRT2) / 2;
+      assert.ok(
+        corner <= field && corner > field - 1,
+        `inscribed: corners ${corner.toFixed(2)} from the centre, the field's edge ${field}`
+      );
+      assert.equal(square.x + square.size / 2, disc.cx, 'centred on the disc');
+      assert.equal(square.y + square.size / 2, disc.cy, 'centred on the disc');
+      const smaller = 1 - square.size / (2 * field);
+      assert.ok(
+        Math.abs(smaller - 0.29) < 0.01,
+        `about 29 % smaller: ${(smaller * 100).toFixed(1)} %`
+      );
+      assert.ok(!titled(), 'the round glass carries no title');
+
+      // The plate VI card: no disc, the square under its title.
+      world.chart.resetForNewMatch();
+      world.chart.setIdentity(0, Faction.Bathyarch);
+      world.frame(2);
+      assert.equal(DRESS.name, 'plate');
+      assert.equal(chart.scopeDisc(), null);
+      assert.ok(chart.minimapRect().size > square.size, 'the square block holds a larger map');
+      assert.ok(titled(), 'the plate keeps the SCOPE title');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  /**
+   * docs/ui-ux.md §2 (#2182): the depth readout stands in a capsule 44 units
+   * tall, 18 clear of the console, its depth at 20 px in the text ink, and the
+   * hint takes a capsule of its own, 8 clear of the console, only while it
+   * carries a refusal or an armed key's prompt, centred and clear of the
+   * mission log's foot and of the readout's capsule, its words in the asks
+   * ink. The rest of the time it stands bare on its row, past the readout's
+   * capsule, in the label's ink.
+   */
+  it('stands the readout in its capsule, and the hint in one only while it refuses or prompts', async () => {
+    type Box = { x: number; y: number; w: number; h: number };
+    type Capsules = {
+      readoutCapsule: Box | null;
+      hintCapsule: Box | null;
+      ribbonReadout: Text;
+      selectionLabel: Text;
+      pendingBuild: StructureKind | null;
+      pendingAttackMove: boolean;
+      refuse(reason: string): void;
+      refusal: { reason: string; atMs: number } | null;
+      attackMovePrompt(): string | null;
+      hudWidth(): number;
+      hudHeight(): number;
+    };
+    const inside = (t: Text, b: Box): boolean =>
+      t.x >= b.x && t.x + t.width <= b.x + b.w && t.y >= b.y && t.y + t.height <= b.y + b.h;
+    const world = await selected(Faction.Bathyarch, {});
+    try {
+      const chart = world.chart as unknown as Capsules;
+      const consoleTop = chart.hudHeight() - CONSOLE_HEIGHT;
+      const mid = chart.hudWidth() / 2;
+      const readout = chart.readoutCapsule;
+      assert.ok(readout !== null, 'a selection draws the readout in its capsule');
+      assert.equal(readout.h, CAPSULE_HEIGHT);
+      assert.equal(readout.y + readout.h, consoleTop - 18, '18 clear of the console');
+      assert.ok(readout.w >= READOUT_MIN_WIDTH);
+      assert.ok(inside(chart.ribbonReadout, readout), 'its words inside it');
+      assert.equal(chart.ribbonReadout.style.fontSize, 20);
+      assert.equal(chart.ribbonReadout.style.fill, HUD_DRESS.bronze.ink.text);
+      assert.match(chart.ribbonReadout.text, /^[\d,]+ m/, 'the depth and its unit, spaced');
+
+      // The hint, bare: no capsule, on its row, past the readout's capsule.
+      assert.equal(chart.hintCapsule, null, 'a selection line is no refusal and no prompt');
+      assert.equal(chart.selectionLabel.y, consoleTop - HINT_LINE_HEIGHT);
+      assert.ok(chart.selectionLabel.x >= readout.x + readout.w);
+      assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.textDim, 'bare: label');
+
+      // A refusal: its capsule, centred over the console and 8 clear of it.
+      chart.refuse('Abyssal Submersible: 80 crystal short');
+      world.frame(1);
+      // Read through a call: the assertion above narrowed the field to null.
+      const hintOf = (): Box | null => chart.hintCapsule;
+      const readoutOf = (): Box => chart.readoutCapsule!;
+      const refused = hintOf();
+      assert.ok(refused !== null, 'a refusal stands in the capsule');
+      assert.equal(refused.h, CAPSULE_HEIGHT);
+      assert.equal(refused.y + refused.h, consoleTop - (CAPSULE_RISE - CAPSULE_HEIGHT), '8 clear');
+      assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.asks, 'a refusal: asks');
+      assert.ok(Math.abs(refused.x + refused.w / 2 - mid) < 1e-6, 'centred');
+      assert.ok(refused.x >= HINT_CAPSULE_EDGE, 'clear of the left edge');
+      assert.ok(
+        refused.x + refused.w <= chart.hudWidth() - HINT_CAPSULE_EDGE,
+        "clear of the log's foot"
+      );
+      assert.ok(inside(chart.selectionLabel, refused), 'the refusal inside it');
+
+      // A refusal has no clause to drop. One too long for the capsule's room
+      // (1,280 wide: 2 × (640 − 358) − 2 × 22 = 520) stands bare, never on the
+      // band or past the capsule (§12.5 rule 3).
+      const long =
+        'closed water under a standing claim \u2014 the writ moves one plant and builds nothing';
+      chart.refuse(long);
+      world.frame(1);
+      assert.equal(chart.selectionLabel.text, long, 'the whole refusal');
+      assert.ok(
+        chart.selectionLabel.width > 2 * (mid - HINT_CAPSULE_EDGE - CAPSULE_PAD),
+        'the premise'
+      );
+      assert.equal(hintOf(), null, 'too long for the capsule: bare');
+      assert.equal(chart.selectionLabel.y, consoleTop - HINT_LINE_HEIGHT, 'on its row');
+      assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.textDim, 'bare again');
+
+      // A preview at 20 px runs the readout's capsule past the log's width,
+      // and the hint's keeps 8 clear of it: a refusal that would fit inside
+      // 358 of each edge, centred over the readout's capsule, stands bare.
+      const previewing = chart as unknown as { previewPing: boolean; pointerOverWater: boolean };
+      const preview = mock.method(
+        chart as unknown as { clickPreview(): unknown },
+        'clickPreview',
+        () => ({
+          depthM: 2600,
+          seconds: 0,
+          dives: false,
+          breaksSilence: true,
+          level: false,
+          crushes: true,
+          follows: false,
+          stopsShort: false,
+        })
+      );
+      previewing.previewPing = true;
+      previewing.pointerOverWater = true;
+      const between = 'Abyssal Submersible: 80 crystal and 120 nodules short, and no berth free';
+      chart.refuse(between);
+      world.frame(1);
+      try {
+        assert.match(chart.ribbonReadout.text, /BREAKS SILENCE · CRUSH/, 'the premise: a preview');
+        const reach = readoutOf().x + readoutOf().w;
+        const edge = mid - HINT_CAPSULE_EDGE;
+        const wide = chart.selectionLabel.width + 2 * CAPSULE_PAD;
+        assert.ok(reach > HINT_CAPSULE_EDGE, `the premise: the readout reaches ${reach}`);
+        assert.ok(wide <= 2 * edge, 'the premise: it would fit by the edges alone');
+        assert.ok(mid - wide / 2 < reach + 8, 'the premise: centred, it would reach the readout');
+        assert.equal(hintOf(), null, "clear of the readout's capsule: bare");
+      } finally {
+        preview.mock.restore();
+        previewing.previewPing = false;
+      }
+
+      // An attack-move armed is a prompt too: the key that armed it is lit in asks.
+      chart.refusal = null;
+      chart.pendingAttackMove = true;
+      world.frame(1);
+      const armed = hintOf();
+      assert.ok(armed !== null, 'an armed attack-move stands in the capsule');
+      assert.match(chart.selectionLabel.text, /ATTACK-MOVE armed/);
+      assert.ok(inside(chart.selectionLabel, armed));
+      // The capsule's room is narrower than the bare row's, so the prompt is
+      // trimmed there, and what it keeps is what the next click does: at
+      // 1,024 wide the room is 2 × (512 − 358) − 2 × 22 = 264.
+      for (const width of [1280, 1024]) {
+        world.app.resize(width, 720);
+        world.frame(1);
+        const capsule = hintOf();
+        assert.ok(capsule !== null, `${width}: in the capsule`);
+        assert.match(
+          chart.selectionLabel.text,
+          /^ATTACK-MOVE armed: click the water/,
+          `${width}: the instruction kept`
+        );
+        assert.notEqual(chart.selectionLabel.text, chart.attackMovePrompt(), `${width}: trimmed`);
+        assert.ok(inside(chart.selectionLabel, capsule), `${width}: inside it`);
+      }
+      world.app.resize(1280, 720);
+      chart.pendingAttackMove = false;
+      world.frame(1);
+      assert.equal(hintOf(), null, 'and leaves it once disarmed');
+
+      // The edge the capsule keeps is the mission log's, read off App.css.
+      const log = parseCss(APP_CSS)
+        .filter((rule) => rule.condition === null && rule.selector === '.mission-log')
+        .flatMap((rule) => rule.declarations);
+      const said = (name: string) => log.filter(([n]) => n === name).at(-1)?.[1] ?? '';
+      assert.match(said('width'), new RegExp(`^min\\(${MISSION_LOG_WIDTH}px,`));
+      assert.match(said('right'), new RegExp(`^calc\\(${MISSION_LOG_RIGHT}px \\*`));
+    } finally {
+      world.teardown();
+    }
+
+    // The placement prompt takes it too, and nothing selected draws no readout.
+    const placing = await boot();
+    try {
+      const chart = placing.chart as unknown as Capsules;
+      placing.frame(2);
+      assert.equal(chart.readoutCapsule, null, 'no selection, no readout');
+      assert.equal(chart.hintCapsule, null);
+      chart.pendingBuild = StructureKind.Foundry;
+      placing.frame(1);
+      assert.ok(chart.hintCapsule !== null, 'the placement prompt stands in the capsule');
+      assert.ok(chart.selectionLabel.text.startsWith('placing '));
+      assert.ok(inside(chart.selectionLabel, chart.hintCapsule));
+    } finally {
+      placing.teardown();
+    }
+  });
+
+  /**
+   * docs/ui-ux.md §7 (#2182): the server serves a silent hull's ping, shot,
+   * dive, mine and charge and ends the silence, so those keys stay live and
+   * warn, and only for the hulls the press sends. A grown magazine lays
+   * silently; a climb, a decoy and a screen keep the silence.
+   */
+  it('keeps the keys that end silent running live, each warning, and only those', async () => {
+    type Cell = {
+      label: string;
+      enabled: boolean;
+      warn?: string;
+      hover?: string;
+      refusal?: string;
+    };
+    const cells = (world: Booted): Map<string, Cell> => {
+      (world.chart as unknown as { activeTab: string }).activeTab = 'squad';
+      world.frame(1);
+      const model = (world.chart as unknown as { buildBarModel(): Cell[] }).buildBarModel();
+      return new Map(model.map((cell) => [cell.label.split(' ')[0]!, cell]));
+    };
+    const rack = { pressureRating: 3, decoys: 3 };
+    const quiet = await selected(Faction.Bathyarch, rack);
+    const loud = await selected(Faction.Bathyarch, { ...rack, silentRunning: true });
+    const grown = await selected(Faction.Bathyarch, { ...rack, silentRunning: true, mines: 4 });
+    // Rated for no band below its own, so its charge implodes on the way.
+    const shallow = await selected(Faction.Bathyarch, {
+      ...rack,
+      silentRunning: true,
+      pressureRating: 0,
+    });
+    try {
+      const calm = cells(quiet);
+      const silent = cells(loud);
+      assert.deepEqual(
+        [...calm.values()].filter((cell) => cell.warn !== undefined),
+        [],
+        'a hull not running silent warns on nothing'
+      );
+      const warned = [...silent.values()].filter((cell) => cell.warn !== undefined);
+      assert.deepEqual(warned.map((cell) => cell.label.split(' ')[0]).sort(), [
+        'CHARGE',
+        'DIVE',
+        'ENGAGE',
+        'MINE',
+        'PING',
+      ]);
+      for (const cell of warned) {
+        const label = cell.label.split(' ')[0]!;
+        assert.equal(cell.warn, 'silent running');
+        assert.equal(cell.enabled, calm.get(label)!.enabled, `${label}: silence greys nothing`);
+        assert.match(cell.hover ?? '', /breaks silent running/, `${label}'s hint says the cost`);
+      }
+      for (const label of ['ENGAGE', 'CHARGE']) {
+        assert.match(silent.get(label)!.hover!, /\+40 SIG/, `${label} names the spike`);
+      }
+      assert.ok(
+        textSaying(loud.app.stage, 'silent running') !== null,
+        'a warned key draws its line'
+      );
+      assert.equal(cells(grown).get('MINE')!.warn, undefined, 'a grown mine keeps the silence');
+
+      // A key greyed by its own rule sends nothing, so it warns of nothing:
+      // its line is its own and so is its hint.
+      const greyed = (cell: Cell | undefined, label: string): void => {
+        assert.ok(cell !== undefined, `${label} is on the card`);
+        assert.equal(cell.enabled, false, `${label} is greyed, the premise`);
+        assert.equal(cell.warn, undefined, `${label} greyed carries no warning`);
+        assert.doesNotMatch(cell.hover ?? '', /breaks silent running/, `${label}'s hint`);
+      };
+      loud.chart.setMissionLocks([
+        { ability: 'activeSonar', reason: 'the array is struck' },
+        { ability: 'weapons', reason: 'hold fire' },
+        { ability: 'mines', reason: 'no mines here' },
+        { ability: 'depthCharges', reason: 'no charges here' },
+      ]);
+      const locked = cells(loud);
+      for (const label of ['PING', 'ENGAGE', 'MINE', 'CHARGE']) greyed(locked.get(label), label);
+      // DIVE greys on a hull the mission holds.
+      loud.chart.setMissionHolds([{ unitId: 11, reason: MovementHoldReason.Unreleased }]);
+      greyed(cells(loud).get('DIVE'), 'DIVE');
+      // CHARGE greyed by its band, as the frames show it, warns of nothing either.
+      const imploding = cells(shallow).get('CHARGE');
+      greyed(imploding, 'CHARGE out of its band');
+      assert.match(imploding!.refusal ?? '', /implodes/, 'greyed by the band, the premise');
+    } finally {
+      quiet.teardown();
+      loud.teardown();
+      grown.teardown();
+      shallow.teardown();
+    }
+  });
+
+  /**
+   * docs/ui-ux.md §9: a key's code stands over its price. A key's label and
+   * its second line stand 4 px inside the key they are drawn on, on every card
+   * a navy shows: the squad card warned, the build page, each yard's page, and
+   * a structure armed, whose CANCEL key named the structure and its price on
+   * one line and ran past its edge at 1,920 px. The stub measures every face
+   * at 0.55 em, so each line is scaled to its navy's data face as Chromium
+   * measured it at 1,920 px, and the fit and this check read the same width.
+   */
+  it("keeps every key's words inside its cell, in all four navies", async () => {
+    type Cell = { label: string; x: number; y: number; w: number; h: number; tab?: boolean };
+    type Bar = {
+      barButtons: Cell[];
+      barTexts: Text[];
+      barPriceTexts: Text[];
+      barCapTexts: Text[];
+      activeTab: string;
+      activePage: StructureKind;
+      pendingBuild: StructureKind | null;
+    };
+    const RIM = 4;
+    const ADVANCE: Record<string, number> = {
+      'Share Tech Mono': 0.54,
+      'Space Mono': 0.612,
+      'Kode Mono': 0.6,
+      'Geist Mono': 0.6,
+    };
+    const stub = CanvasTextMetrics._measureText.bind(CanvasTextMetrics);
+    const faced = mock.method(
+      CanvasTextMetrics,
+      '_measureText',
+      (...args: Parameters<typeof stub>) => {
+        const face = Object.keys(ADVANCE).find((name) => args[2].font.includes(name));
+        return stub(...args) * (face === undefined ? 1 : ADVANCE[face]! / 0.55);
+      }
+    );
+    // Pixi keeps a width per string and style, so a width from before the
+    // mock, or from it, would cross into another test.
+    const cache = (CanvasTextMetrics as unknown as { _measurementCache: { clear(): void } })
+      ._measurementCache;
+    cache.clear();
+    try {
+      for (const faction of [
+        Faction.Bathyarch,
+        Faction.Pelagia,
+        Faction.Directorate,
+        Faction.Hadron,
+      ]) {
+        const world = await selected(faction, {
+          silentRunning: true,
+          pressureRating: 3,
+          decoys: 3,
+        });
+        // §12.5's two keys: the narrow one, then the frames' own width.
+        for (const width of [1440, 1920]) {
+          world.app.resize(width, 900);
+          const bar = world.chart as unknown as Bar;
+          const overruns: string[] = [];
+          const check = (card: string): void => {
+            world.frame(1);
+            bar.barButtons.forEach((cell, i) => {
+              if (cell.tab === true) return;
+              const name = bar.barTexts[i]!;
+              const cap = bar.barCapTexts[i]!;
+              for (const text of [name, bar.barPriceTexts[i]!, cap]) {
+                if (!text.visible || text.text === '') continue;
+                if (
+                  text.x < cell.x + RIM ||
+                  text.x + text.width > cell.x + cell.w - RIM + 0.5 ||
+                  text.y < cell.y ||
+                  text.y + text.height > cell.y + cell.h
+                ) {
+                  overruns.push(`${card}: "${text.text}" ${text.width.toFixed(0)} of ${cell.w}`);
+                }
+              }
+              if (cap.visible && name.x + name.width > cap.x) {
+                overruns.push(`${card}: "${name.text}" runs into its cap "${cap.text}"`);
+              }
+            });
+          };
+          bar.activeTab = 'squad';
+          check('squad');
+          bar.activeTab = 'build';
+          check('build');
+          for (const page of [
+            StructureKind.Bastion,
+            StructureKind.Foundry,
+            StructureKind.Slipway,
+          ]) {
+            bar.activeTab = 'units';
+            bar.activePage = page;
+            check(`page ${page}`);
+          }
+          for (const kind of Object.values(StructureKind).filter(
+            (k): k is StructureKind => typeof k === 'number'
+          )) {
+            bar.pendingBuild = kind;
+            check(`placing ${kind}`);
+          }
+          bar.pendingBuild = null;
+          assert.deepEqual(overruns, [], `navy ${faction} at ${width} px`);
+        }
+        world.teardown();
+      }
+    } finally {
+      faced.mock.restore();
+      cache.clear();
+    }
+  });
+
+  it('lights ENGAGE in what asks while it waits on a target, and not before', async () => {
+    // §12.5: a toggle tells; a key waiting on the next click asks. Read off
+    // the command bar's own draw, in the Directorate's glass, where no other
+    // part of a key is drawn in the asks ink.
+    type Bar = { barGraphics: Graphics; pendingAttackMove: boolean; activeTab: string };
+    const world = await selected(Faction.Directorate, {});
+    try {
+      const bar = world.chart as unknown as Bar;
+      const asks = HUD_DRESS.slate.ink.asks;
+      // ENGAGE stands on the squad card.
+      bar.activeTab = 'squad';
+      world.frame(2);
+      const asking = () =>
+        bar.barGraphics.context.instructions.filter(
+          (instruction) => (instruction.data.style as { color?: number }).color === asks
+        ).length;
+      assert.equal(asking(), 0, 'nothing on the bar asks while no order is armed');
+      bar.pendingAttackMove = true;
+      world.frame(2);
+      assert.ok(asking() > 0, 'an armed ENGAGE is lit in the asks ink');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('inks the selection and command rules, and only those two', async () => {
+    const world = await selected(Faction.Bathyarch, {});
+    try {
+      assert.equal(rulesIn(world, accentOf(Faction.Bathyarch)).length, 2);
+      // The other blocks' rules are in the glass's rim colour, which is no
+      // navy's accent (docs/ui-ux.md §12.5).
+      assert.ok(
+        rulesIn(world, HUD_DRESS.bronze.ink.frame).length > 0,
+        "the other blocks keep their dress's own rule"
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it("leads the card with a mission's name for the hull, and keeps it off the chips", async () => {
     // docs/ui-ux.md §9, "The card names a mission's hull" (#1886): the name the
     // own-force list carries, before the class, and nothing added without one.
-    type Card = { infoName: Text; infoBadge: Text };
-    const card = (world: Booted) => world.chart as unknown as Card;
+    // On the glass the chips stand at the name row's right (§12.5).
     const plain = await selected(Faction.Hadron, {});
     let className: string;
     try {
-      className = card(plain).infoName.text;
+      className = glassOf(plain).cardName.text;
       assert.ok(!className.includes('·'), `a skirmish hull reads its class alone: ${className}`);
     } finally {
       plain.teardown();
@@ -9675,14 +11144,23 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     // The longest name a mission authors, on purpose.
     const named = await selected(Faction.Hadron, { callsign: 'Tender Three' });
     try {
-      const { infoName, infoBadge } = card(named);
-      assert.equal(infoName.text, `TENDER THREE · ${className}`);
-      assert.ok(infoBadge.visible, 'the premise: a PR badge');
-      const badgeLeft = infoBadge.x - infoBadge.width / 2;
+      const { cardName, cardPr, cardTorp } = glassOf(named);
+      // Whole where it fits; past 14 px the class is cut before the name.
+      const whole = `TENDER THREE · ${className}`;
       assert.ok(
-        infoName.x + infoName.width < badgeLeft,
-        `the name runs into the badge (${infoName.x + infoName.width} >= ${badgeLeft})`
+        cardName.text === whole ||
+          (cardName.text.endsWith('…') && whole.startsWith(cardName.text.slice(0, -1))),
+        `the name, then the class: ${cardName.text}`
       );
+      assert.ok(cardName.text.startsWith('TENDER THREE · '), 'the mission name keeps its place');
+      assert.ok(cardPr.visible && cardTorp.visible, 'the premise: PR and TORP chips');
+      // A capsule's words stand in from its edge by the frames' 8-unit padding.
+      const chipsLeft = Math.min(cardPr.x, cardTorp.x) - 8;
+      assert.ok(
+        cardName.x + cardName.width < chipsLeft,
+        `the name runs into the chips (${cardName.x + cardName.width} >= ${chipsLeft})`
+      );
+      assert.ok(Number(cardName.style.fontSize) >= 14, 'and is set no smaller than 14 px');
     } finally {
       named.teardown();
     }
@@ -9704,62 +11182,64 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
-  it('stands the Klaxon mark between the SIG it marks and the next word', async () => {
+  it('stands the Klaxon mark between the SIG it marks and the next cell', async () => {
     const world = await selected(Faction.Bathyarch, { sig: 72 });
     try {
-      const line = (world.chart as unknown as { infoLine1: Text }).infoLine1;
-      const cell = line.width / line.text.length;
-      const sigEnd = line.x + cell * (line.text.indexOf('SIG 72') + 'SIG 72'.length);
-      const torp = line.x + cell * line.text.indexOf('TORP');
+      const sig = cellOf(world, 'SIG');
+      const next = cellOf(world, 'DEPTH');
+      assert.equal(sig.text, '72', 'the premise');
       // The mark's own strokes, not the card's bounds: the hull bar alone
       // spans most of the card and would pass any test of the whole.
       const marks = marksIn(world, accentOf(Faction.Bathyarch));
       assert.ok(marks.length > 0, 'the premise: a mark');
       for (const mark of marks) {
         const box = (mark.data as { path: GraphicsPath }).path.bounds;
+        const sigEnd = sig.x + sig.width;
         assert.ok(box.minX >= sigEnd, `the mark starts past SIG 72 (${box.minX} < ${sigEnd})`);
-        assert.ok(box.maxX <= torp, `the mark ends before TORP (${box.maxX} > ${torp})`);
-        assert.ok(
-          box.maxY >= line.y && box.minY <= line.y + line.height,
-          'the mark shares the line it marks'
-        );
+        assert.ok(box.maxX <= next.x, `the mark ends before DEPTH (${box.maxX} > ${next.x})`);
+        assert.ok(onLineOf(box, sig), 'the mark shares the line it marks');
       }
     } finally {
       world.teardown();
     }
   });
 
-  it("prints Silent Running's speed penalty, and marks the Commune's alone", async () => {
-    // docs/ui-ux.md §7: the live penalty as a number on a line of its own, the
-    // Commune's the same number with its mark. SIG 8 keeps the Klaxon out.
-    type Card = { infoLine1: Text; infoLine3: Text };
-    const card = (world: Booted) => world.chart as unknown as Card;
+  it("prints Silent Running's speed penalty in SPEED, and marks the Commune's alone", async () => {
+    // docs/ui-ux.md §7: the live penalty as a number in the card's SPEED cell,
+    // then its word, and the Commune's the same number with its mark between
+    // the two. SIG 8 keeps the Klaxon out.
     const commune = await selected(Faction.Pelagia, { silentRunning: true, sig: 8 });
     try {
-      const line = card(commune).infoLine3;
-      assert.ok(line.visible && line.text === 'SPEED −20%', `the Commune pays −20%: ${line.text}`);
-      assert.ok(!card(commune).infoLine1.text.includes('SPEED'), 'the first line keeps its room');
-      const end = line.x + line.width;
+      const speed = cellOf(commune, 'SPEED');
+      const word = glassOf(commune).cardSpeedWord;
+      assert.equal(speed.text, '−20%', 'the Commune pays −20%');
+      assert.ok(word.visible && word.text === 'silent', 'then the word');
       const marks = marksIn(commune, accentOf(Faction.Pelagia));
       assert.ok(marks.length > 0, 'the Commune penalty wears its mark');
       for (const mark of marks) {
         const box = (mark.data as { path: GraphicsPath }).path.bounds;
+        const end = speed.x + speed.width;
         assert.ok(box.minX >= end, `the mark stands past the penalty (${box.minX} < ${end})`);
-        assert.ok(box.maxY >= line.y && box.minY <= line.y + line.height, 'on the line it marks');
+        assert.ok(box.maxX <= word.x, `and before its word (${box.maxX} > ${word.x})`);
+        assert.ok(onLineOf(box, speed), 'on the line it marks');
       }
     } finally {
       commune.teardown();
     }
     const consortium = await selected(Faction.Bathyarch, { silentRunning: true, sig: 8 });
     try {
-      assert.equal(card(consortium).infoLine3.text, 'SPEED −45%', 'everybody else pays −45%');
+      const speed = cellOf(consortium, 'SPEED');
+      assert.equal(speed.text, '−45%', 'everybody else pays −45%');
+      const word = glassOf(consortium).cardSpeedWord;
+      assert.ok(word.visible && word.x >= speed.x + speed.width, 'its word after it');
       assert.equal(marksIn(consortium, accentOf(Faction.Bathyarch)).length, 0, 'unbent: no mark');
     } finally {
       consortium.teardown();
     }
     const loud = await selected(Faction.Pelagia, { silentRunning: false, sig: 30 });
     try {
-      assert.equal(card(loud).infoLine3.visible, false, 'no penalty while not silent');
+      assert.equal(cellOf(loud, 'SPEED').text, '—', 'no penalty while not silent');
+      assert.equal(glassOf(loud).cardSpeedWord.visible, false);
       assert.equal(marksIn(loud, accentOf(Faction.Pelagia)).length, 0);
     } finally {
       loud.teardown();
@@ -9769,8 +11249,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   it('prints no speed penalty for a hull with its engine off', async () => {
     const world = await selected(Faction.Pelagia, { silentRunning: true, engineOff: true, sig: 4 });
     try {
-      const line = (world.chart as unknown as { infoLine3: Text }).infoLine3;
-      assert.equal(line.visible, false, `an engine-off hull is not moving: ${line.text}`);
+      const speed = cellOf(world, 'SPEED');
+      assert.equal(speed.text, 'drive off', `an engine-off hull is not moving: ${speed.text}`);
+      assert.equal(glassOf(world).cardSpeedWord.visible, false);
       assert.equal(marksIn(world, accentOf(Faction.Pelagia)).length, 0);
     } finally {
       world.teardown();
@@ -9830,9 +11311,25 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         const shown = barOf(world)
           .barPriceTexts.filter((t) => t.visible)
           .map((t) => t.text)
-          // CHARGE's line is where it sets a charge (#1754): a depth, not a price.
-          .filter((text) => !/ m (SHELF|MID|ABYSS)$/.test(text));
-        assert.deepEqual(shown, price === undefined ? [] : [price], 'only ENGAGE prints a price');
+          // CHARGE's line is where it sets a charge (#1754) and PING's how far
+          // off a ping is heard: distances, not prices; SILENT's is its state;
+          // and §7's warning stands in a price's place while a hull the press
+          // sends runs silent (#2182). The canned Light Scout, 12, does.
+          .filter(
+            (text) =>
+              !/ m( SHELF| MID| ABYSS)?$/.test(text) &&
+              !text.startsWith('ON') &&
+              text !== 'standard' &&
+              text !== SILENT_WARN
+          );
+        const silent = ids.some(
+          (id) => cannedSnapshot().units.find((u) => u.id === id)!.silentRunning === true
+        );
+        assert.deepEqual(
+          shown,
+          price === undefined || silent ? [] : [price],
+          'only ENGAGE prints a price, and not over a silent hull it fires'
+        );
       } finally {
         world.teardown();
       }
@@ -9850,8 +11347,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     try {
       const cell = engage(knights)!;
       assert.equal(cell.price, '+10 SIG', 'the energy shot');
-      const price = barOf(knights).barPriceTexts.find((t) => t.visible)!;
-      const priceEnd = price.x + price.width / 2;
+      const price = barOf(knights).barPriceTexts.find((t) => t.visible && t.text === '+10 SIG')!;
+      const priceEnd = price.x + price.width;
       const marks = strokesIn(knights, accentOf(Faction.Hadron));
       assert.ok(marks.length > 0, "the Knights' price wears its mark");
       for (const mark of marks) {
@@ -9881,8 +11378,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       world.chart.setIdentity(0, Faction.Bathyarch);
       chartOf(world).selected.add(13);
       world.frame(2);
-      const line = (world.chart as unknown as { infoLine1: Text }).infoLine1;
-      assert.ok(line.text.includes('SIG 62'), `the premise: the card reads ${line.text}`);
+      const sig = cellOf(world, 'SIG');
+      assert.equal(sig.text, '62', 'the premise: the card reads SIG 62');
       assert.equal(marksIn(world, accentOf(Faction.Bathyarch)).length, 0);
     } finally {
       world.teardown();
@@ -9909,8 +11406,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     ] as const) {
       const world = await structureAt(kind);
       try {
-        const line = (world.chart as unknown as { infoLine1: Text }).infoLine1;
-        assert.ok(line.text.includes('SIG 70'), `the premise: the card reads ${line.text}`);
+        const sig = cellOf(world, 'SIG');
+        assert.equal(sig.text, '70', 'the premise: the card reads SIG 70');
         assert.equal(marksIn(world, ink).length > 0, lit, `${kind} at SIG 70`);
       } finally {
         world.teardown();
@@ -9918,19 +11415,28 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
-  it("waits on the SOUR line, rather than marking the Lid's depth or the separator", async () => {
-    // `SOUR — BLEEDING at 50m · dive below 150m`: the hull's `50m` has a `·`
-    // a cell after it, so there is no room, and the `50m` at the tail of the
-    // Lid's `150m` is not the hull's depth.
+  it("marks the hull's depth on the SOUR line, never the Lid's depth in its words", async () => {
+    // `SOUR — bleeding · dive below 150 m` names the Lid's depth, which is not
+    // where the hull is: the mark stands beside DEPTH's `50 m` alone (§12.5).
     const world = await selected(Faction.Directorate, {
       depth: 50,
       sourS: LID.GRACE_S + 5,
       pressureRating: 3,
     });
     try {
-      const line = (world.chart as unknown as { infoLine2: Text }).infoLine2;
-      assert.ok(line.text.startsWith('SOUR'), `the premise: the SOUR line, not ${line.text}`);
-      assert.equal(marksIn(world, accentOf(Faction.Directorate)).length, 0);
+      const { cardStateWords, cardStateGloss } = glassOf(world);
+      assert.equal(cardStateWords.text, 'SOUR', 'the premise: the SOUR line');
+      assert.ok(cardStateGloss.text.includes('150 m'), `the premise: ${cardStateGloss.text}`);
+      const depth = cellOf(world, 'DEPTH');
+      assert.equal(depth.text, '50 m');
+      const marks = marksIn(world, accentOf(Faction.Directorate));
+      assert.ok(marks.length > 0, 'the premise: a mark');
+      for (const mark of marks) {
+        const box = (mark.data as { path: GraphicsPath }).path.bounds;
+        assert.ok(box.minX >= depth.x + depth.width, 'past the depth it marks');
+        assert.ok(onLineOf(box, depth), 'on its line');
+        assert.ok(!onLineOf(box, cardStateWords), 'and nowhere on the state line');
+      }
     } finally {
       world.teardown();
     }
@@ -9951,20 +11457,42 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     }
   });
 
-  it('marks no depth the card does not print as where the hull is', async () => {
-    // Diving from the shallows prints where the hull is going, not where it
-    // is, so there is no depth on the card for the mark to stand beside. A
-    // target of 1,300 m carries the current `300m` inside its own text, which
-    // is the case a search for the token alone would mark.
-    const world = await selected(Faction.Directorate, {
+  it('marks the depth the hull is at, never the one it is ordered to', async () => {
+    // Diving out of the shallows, DEPTH prints where the hull is and ORDERED
+    // where it is going (§12.5), and the mark stands beside the first. Rising
+    // into them, nothing is marked until the hull is there. A target of
+    // 1,300 m carries `300 m` inside its own text, the case a search for the
+    // token alone would mark.
+    const diving = await selected(Faction.Directorate, {
       depth: 300,
       depthOrder: 1300,
       pressureRating: 3,
     });
     try {
-      assert.equal(marksIn(world, accentOf(Faction.Directorate)).length, 0);
+      const depth = cellOf(diving, 'DEPTH');
+      const ordered = cellOf(diving, 'ORDERED');
+      assert.equal(depth.text, '300 m', 'the premise');
+      assert.equal(ordered.text, '1,300 m', 'the premise');
+      const marks = marksIn(diving, accentOf(Faction.Directorate));
+      assert.ok(marks.length > 0, 'the depth the hull is at is marked');
+      for (const mark of marks) {
+        const box = (mark.data as { path: GraphicsPath }).path.bounds;
+        assert.ok(onLineOf(box, depth) && box.minX >= depth.x + depth.width, 'beside DEPTH');
+        assert.ok(!onLineOf(box, ordered), 'and not on the order');
+      }
     } finally {
-      world.teardown();
+      diving.teardown();
+    }
+    const rising = await selected(Faction.Directorate, {
+      depth: 1300,
+      depthOrder: 300,
+      pressureRating: 3,
+    });
+    try {
+      assert.equal(cellOf(rising, 'ORDERED').text, '300 m', 'the premise');
+      assert.equal(marksIn(rising, accentOf(Faction.Directorate)).length, 0);
+    } finally {
+      rising.teardown();
     }
   });
 
@@ -9977,6 +11505,1640 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.equal(marksIn(world, accentOf(Faction.Bathyarch)).length, 0);
     } finally {
       world.teardown();
+    }
+  });
+});
+
+describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Chart = {
+    selected: Set<number>;
+    controlGroups: Map<number, number[]>;
+    pendingOrders: Map<number, Array<{ kind: string; x: number; y: number; queued: boolean }>>;
+    consoleBlocks(): { selection?: { x: number; w: number } };
+    kit: { titleAt: { x: number } };
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  /** The card's right margin: what stands in it stands on the field, not the rim. */
+  const marginOf = (world: Booted): number => {
+    const slot = chartOf(world).consoleBlocks().selection!;
+    return slot.x + slot.w - chartOf(world).kit.titleAt.x;
+  };
+
+  /** The canned match as `faction`, the Knights unless named, `ids` selected, `patch` on each. */
+  async function card(
+    ids: number[],
+    patch: (unit: OwnUnit) => OwnUnit = (unit) => unit,
+    extra: OwnUnit[] = [],
+    faction = Faction.Hadron
+  ): Promise<Booted> {
+    const world = await boot();
+    world.chart.setIdentity(0, faction);
+    const base = cannedSnapshot(301);
+    world.chart.applySnapshot({ ...base, units: [...base.units, ...extra].map(patch) });
+    for (const id of ids) chartOf(world).selected.add(id);
+    world.frame(2);
+    return world;
+  }
+  const corvette = (): OwnUnit => cannedSnapshot().units.find((unit) => unit.id === 11)!;
+
+  it('counts one class as a number of it, sums HULL and reads the loudest SIG', async () => {
+    // The frames' `2 × CORVETTE` over `742 / 840`: two Corvettes summed.
+    const second: OwnUnit = { ...corvette(), id: 61, hp: 300, sig: 55, depth: 600 };
+    const world = await card([11, 61], (unit) => unit, [second]);
+    try {
+      const first = corvette();
+      const className = UNIT_STATS[UnitKind.Corvette].name.toUpperCase();
+      assert.equal(glassOf(world).cardName.text, `2 × ${className}`);
+      const sum = (n: number) => n.toLocaleString('en-US');
+      assert.equal(
+        cellOf(world, 'HULL').text,
+        `${sum(first.hp + second.hp)} / ${sum(first.maxHp + second.maxHp)}`
+      );
+      assert.equal(cellOf(world, 'SIG').text, '55', 'the loudest of the two');
+      assert.equal(cellOf(world, 'DEPTH').text, '1,200 m', "the rest is the first's");
+    } finally {
+      world.teardown();
+    }
+    const mixed = await card([11, 12]);
+    try {
+      assert.ok(!glassOf(mixed).cardName.text.includes('×'), 'two classes are not a count');
+    } finally {
+      mixed.teardown();
+    }
+  });
+
+  it('fits a sum of four or five digits in HULL, clear of SIG', async () => {
+    // Decision 1's sums make a big number the common case: three Corvettes
+    // are four digits a side, a fleet five, which reads in thousands.
+    const fleet = (n: number, maxHp: number): OwnUnit[] =>
+      Array.from({ length: n }, (_, i) => ({ ...corvette(), id: 70 + i, hp: maxHp, maxHp }));
+    for (const [extra, words] of [
+      [
+        fleet(2, 420),
+        (hp: number, max: number) =>
+          `${hp.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}`,
+      ],
+      [
+        fleet(30, 420),
+        (hp: number, max: number) => `${(hp / 1000).toFixed(1)}k / ${(max / 1000).toFixed(1)}k`,
+      ],
+    ] as const) {
+      const ids = [11, ...extra.map((unit) => unit.id)];
+      const world = await card(ids, (unit) => unit, [...extra]);
+      try {
+        const first = corvette();
+        const hp = first.hp + extra.reduce((sum, unit) => sum + unit.hp, 0);
+        const max = first.maxHp + extra.reduce((sum, unit) => sum + unit.maxHp, 0);
+        const value = cellOf(world, 'HULL');
+        assert.equal(value.text, words(hp, max));
+        assert.ok(Number(value.style.fontSize) >= 12, 'set no smaller than 12 px');
+        const sig = cellOf(world, 'SIG');
+        assert.ok(
+          value.x + value.width <= sig.x - 8,
+          `${value.text} runs into SIG (${value.x + value.width} > ${sig.x - 8})`
+        );
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('cuts the class before a mission name, and never the count, the same in every navy', async () => {
+    // §9's own example beside two chips: `THE FIRST · CORVETTE +2` is wider
+    // than the room at 14 px, and HULL's sum reads as one hull's without the
+    // count. The words are fitted to the narrowest navy's room, so the four
+    // read one name where their rooms differ by their rims. The second case
+    // is the one that tells: beside the rating alone, the four rooms straddle
+    // a letter at 14 px, so fitting each navy to its own room would cut the
+    // Directorate's and the Knights' a letter later than the others'.
+    const escorts = [62, 63].map((id) => ({ ...corvette(), id }));
+    for (const [callsign, torpedoes] of [
+      ['The First', corvette().torpedoes],
+      ['The Patient Listener', undefined],
+    ] as const) {
+      const first = (unit: OwnUnit): OwnUnit =>
+        unit.id === 11 ? { ...unit, callsign, torpedoes } : unit;
+      const names = new Set<string>();
+      for (const faction of [
+        Faction.Bathyarch,
+        Faction.Pelagia,
+        Faction.Directorate,
+        Faction.Hadron,
+      ]) {
+        const world = await card([11, 62, 63], first, escorts, faction);
+        try {
+          const { cardName, cardPr, cardTorp } = glassOf(world);
+          assert.equal(cardTorp.visible, torpedoes !== undefined, 'TORP as the case has it');
+          assert.ok(
+            cardName.text.startsWith(`${callsign.toUpperCase()} · `),
+            `the name keeps its place: ${cardName.text}`
+          );
+          assert.ok(cardName.text.includes('…'), `cut short: ${cardName.text}`);
+          assert.ok(cardName.text.endsWith(' +2'), `and the count: ${cardName.text}`);
+          assert.ok(Number(cardName.style.fontSize) >= 14, 'set no smaller than 14 px');
+          const chipsLeft = Math.min(cardPr.x, cardTorp.visible ? cardTorp.x : Infinity) - 8;
+          assert.ok(cardName.x + cardName.width <= chipsLeft, 'clear of the chips');
+          names.add(cardName.text);
+        } finally {
+          world.teardown();
+        }
+      }
+      assert.equal(names.size, 1, `one name in every navy: ${[...names].join(' | ')}`);
+    }
+  });
+
+  it("cuts a mission's name too long even so, keeping its count", async () => {
+    const escort = { ...corvette(), id: 62 };
+    const world = await card(
+      [11, 62],
+      (unit) => (unit.id === 11 ? { ...unit, callsign: 'The Long Patient Listener' } : unit),
+      [escort]
+    );
+    try {
+      const { cardName, cardPr, cardTorp } = glassOf(world);
+      assert.equal(Number(cardName.style.fontSize), 14, 'set at the floor');
+      assert.match(
+        cardName.text,
+        /^THE LONG.*… \+1$/,
+        `the class gone, the name cut: ${cardName.text}`
+      );
+      const chipsLeft = Math.min(cardPr.x, cardTorp.x) - 8;
+      assert.ok(cardName.x + cardName.width <= chipsLeft, 'and clear of the chips');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says GROUP n while the selection is the whole of a control group, the lowest', async () => {
+    const world = await card([11]);
+    try {
+      const { cardGroup } = glassOf(world);
+      assert.equal(cardGroup.visible, false, 'no group, no word');
+      chartOf(world).controlGroups.set(4, [11]);
+      chartOf(world).controlGroups.set(2, [11]);
+      world.frame(1);
+      assert.ok(cardGroup.visible && cardGroup.text === 'GROUP 2', `the lowest: ${cardGroup.text}`);
+      assert.ok(cardGroup.x + cardGroup.width <= marginOf(world), 'inside its margin');
+      chartOf(world).selected.add(12);
+      world.frame(1);
+      assert.equal(cardGroup.visible, false, 'a group and one more is not the group');
+      // A group is its living members, as its key on the fleet card counts it.
+      chartOf(world).controlGroups.set(1, [11, 12, 14]);
+      const base = cannedSnapshot(400);
+      world.chart.applySnapshot({ ...base, units: base.units.filter((unit) => unit.id !== 14) });
+      world.frame(1);
+      assert.equal(cardGroup.visible, true, 'the group still, less its dead');
+      assert.match(cardGroup.text, /^GROUP 1$/);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('reads the plan in QUEUE, two legs and a count, and a yard’s line by short name', async () => {
+    const legs = (kinds: Array<'move' | 'attackMove' | 'attack' | 'harvest'>) =>
+      kinds.map((kind, i) => ({ kind, x: 1000 + i * 100, y: 1000 }));
+    for (const [engaging, queued, words] of [
+      [false, [], '—'],
+      [false, ['move'], 'move'],
+      [false, ['move', 'harvest', 'attack', 'move'], 'move → field +2'],
+      [true, ['attack'], 'engage → attack'],
+      // 18 characters: past the budget every navy shares, one leg and a count.
+      [true, ['attack', 'move'], 'engage +2'],
+    ] as const) {
+      const world = await card([11], (unit) => {
+        if (unit.id !== 11) return unit;
+        const next: OwnUnit = { ...unit, queuedOrders: legs([...queued]) };
+        if (engaging) next.engaging = { x: 3000, y: 3000 };
+        else delete next.engaging;
+        return next;
+      });
+      try {
+        const queue = cellOf(world, 'QUEUE');
+        assert.equal(queue.text, words);
+        assert.ok(queue.x + queue.width <= marginOf(world), `${words} runs past its margin`);
+      } finally {
+        world.teardown();
+      }
+    }
+    // The plan the chart draws includes an order given and not yet echoed.
+    const given = await card([11], (unit) => {
+      if (unit.id !== 11) return unit;
+      const next: OwnUnit = { ...unit, queuedOrders: legs(['move']) };
+      delete next.engaging;
+      return next;
+    });
+    try {
+      chartOf(given).pendingOrders.set(11, [{ kind: 'harvest', x: 900, y: 900, queued: true }]);
+      given.frame(1);
+      assert.equal(cellOf(given, 'QUEUE').text, 'move → field', 'the queued order after the plan');
+      chartOf(given).pendingOrders.set(11, [{ kind: 'attack', x: 900, y: 900, queued: false }]);
+      given.frame(1);
+      assert.equal(cellOf(given, 'QUEUE').text, 'attack', 'an unqueued one in its place');
+    } finally {
+      given.teardown();
+    }
+    // The Bastion builds a Corvette, then a Light Scout.
+    const yard = await card([21]);
+    try {
+      assert.equal(
+        cellOf(yard, 'QUEUE').text,
+        `${UNIT_SHORT[UnitKind.Corvette]} → ${UNIT_SHORT[UnitKind.LightScout]}`
+      );
+      // A structure has no speed, order or rating (§12.5).
+      assert.equal(cellOf(yard, 'SPEED').text, '—');
+      assert.equal(cellOf(yard, 'ORDERED').text, '—');
+      assert.equal(glassOf(yard).cardPr.visible, false, 'no chips');
+      assert.equal(glassOf(yard).cardTorp.visible, false, 'no chips');
+      assert.equal(glassOf(yard).cardStateWords.text, 'PRODUCING');
+      assert.equal(glassOf(yard).cardStateGloss.text, ' — 2 queued');
+    } finally {
+      yard.teardown();
+    }
+  });
+
+  it('says the first true state, a dive in threat with its clock', async () => {
+    const at = (depth: number, depthOrder?: number) =>
+      card([11], (unit) => (unit.id === 11 ? { ...unit, depth, depthOrder } : unit));
+    const diving = await at(600, 1200);
+    try {
+      const { cardStateWords, cardStateGloss } = glassOf(diving);
+      assert.equal(cardStateWords.text, 'DIVING');
+      assert.equal(cardStateWords.style.fill, UI.threat, 'a dive is loud');
+      assert.match(cardStateGloss.text, /^ — to 1,200 m · \d+ s · loud$/);
+      assert.equal(cellOf(diving, 'ORDERED').text, '1,200 m');
+      assert.ok(cardStateWords.y > cellOf(diving, 'QUEUE').y, 'under the cells');
+    } finally {
+      diving.teardown();
+    }
+    const rising = await at(1200, 600);
+    try {
+      const { cardStateWords, cardStateGloss } = glassOf(rising);
+      assert.equal(cardStateWords.text, 'RISING');
+      assert.equal(cardStateWords.style.fill, CHROME.tells);
+      assert.match(cardStateGloss.text, /^ — to 600 m · \d+ s$/);
+    } finally {
+      rising.teardown();
+    }
+    // §8: the grace counts down in amber, and bleeding is threat.
+    for (const [sourS, fill, gloss] of [
+      [LID.GRACE_S - 12, UI.sigMid, ' — 12 s of grace'],
+      [LID.GRACE_S + 5, UI.threat, ` — bleeding · dive below ${LID.DEPTH_M} m`],
+    ] as const) {
+      const sour = await card([11], (unit) =>
+        unit.id === 11 ? { ...unit, depth: 60, sourS, pressureRating: 3 } : unit
+      );
+      try {
+        const { cardStateWords, cardStateGloss } = glassOf(sour);
+        assert.equal(cardStateWords.text, 'SOUR');
+        assert.equal(cardStateWords.style.fill, fill, `SOUR at ${sourS} s`);
+        assert.equal(cardStateGloss.text, gloss);
+      } finally {
+        sour.teardown();
+      }
+    }
+    const level = await at(1200);
+    try {
+      assert.equal(glassOf(level).cardStateWords.text, 'SYSTEMS LIVE');
+      assert.equal(cellOf(level, 'ORDERED').text, '—');
+    } finally {
+      level.teardown();
+    }
+  });
+
+  it('tags DEPTH with DUCT or UNDER after a dot, as the depth readout says it', async () => {
+    for (const [depth, tag] of [
+      [600, null],
+      [1200, '· DUCT'],
+      [2000, '· UNDER'],
+    ] as const) {
+      const world = await card([11], (unit) => (unit.id === 11 ? { ...unit, depth } : unit));
+      try {
+        const value = cellOf(world, 'DEPTH');
+        const { cardDepthTag } = glassOf(world);
+        if (tag === null) {
+          assert.equal(cardDepthTag.visible, false, `${depth} m is over the layer`);
+          continue;
+        }
+        assert.ok(cardDepthTag.visible && cardDepthTag.text === tag, `${depth} m: ${tag}`);
+        assert.equal(cardDepthTag.style.fill, CHROME.tells);
+        assert.ok(cardDepthTag.x >= value.x + value.width, 'after the depth');
+        assert.ok(cardDepthTag.x + cardDepthTag.width <= marginOf(world), 'inside its margin');
+        assert.equal(cardDepthTag.y, value.y, 'on its line');
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+});
+
+describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Button = {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    label: string;
+    enabled: boolean;
+    hover?: string;
+    refusal?: string;
+  };
+  type Chart = {
+    selected: Set<number>;
+    controlGroups: Map<number, number[]>;
+    fleetTexts: Text[];
+    fleetButtons: Button[];
+    hintEntry(): { text: string };
+    pressBarButton(x: number, y: number): boolean;
+    consoleBlocks(): {
+      y: number;
+      h: number;
+      selection?: { x: number; w: number };
+      fleet?: { x: number; w: number };
+    };
+    kit: { titleAt: { x: number; y: number } };
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const words = (world: Booted): string[] =>
+    chartOf(world)
+      .fleetTexts.filter((text) => text.visible)
+      .map((text) => text.text);
+  const button = (world: Booted, label: string): Button => {
+    const found = chartOf(world).fleetButtons.find((each) => each.label === label);
+    assert.ok(found !== undefined, `a ${label} control on the card`);
+    return found;
+  };
+  /** A press at the middle of `label`'s control, through the console's own hit test. */
+  const press = (world: Booted, label: string): void => {
+    const at = button(world, label);
+    assert.ok(
+      chartOf(world).pressBarButton(at.x + at.w / 2, at.y + at.h / 2),
+      'the press is the card’s'
+    );
+    world.frame(1);
+  };
+  const ids = (world: Booted): number[] => [...chartOf(world).selected].sort((a, b) => a - b);
+
+  /** The canned match as `faction` at 1,920 px, `ids` selected, `patch` on each hull. */
+  async function fleet(
+    selected: number[],
+    patch: (unit: OwnUnit) => OwnUnit = (unit) => unit,
+    extra: OwnUnit[] = [],
+    faction = Faction.Bathyarch,
+    width = 1920
+  ): Promise<Booted> {
+    const world = await boot({ width });
+    world.chart.setIdentity(0, faction);
+    const base = cannedSnapshot(301);
+    world.chart.applySnapshot({ ...base, units: [...base.units, ...extra].map(patch) });
+    for (const id of selected) chartOf(world).selected.add(id);
+    world.frame(2);
+    return world;
+  }
+  const harvester = (): OwnUnit => cannedSnapshot().units.find((unit) => unit.id === 13)!;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+
+  it('stands at 258 units on a 1,440 px window, every control 44 units on its short side', async () => {
+    const waiting = (unit: OwnUnit): OwnUnit =>
+      unit.id === 13 ? { ...unit, idle: HarvestIdleReason.MinedOut } : unit;
+    for (const faction of NAVIES) {
+      const world = await fleet([11, 12], waiting, [], faction, 1440);
+      try {
+        const blocks = chartOf(world).consoleBlocks();
+        const slot = blocks.fleet;
+        assert.ok(slot !== undefined, 'the fleet block stands at 1,440 px');
+        assert.equal(slot.w, 258);
+        const controls = chartOf(world).fleetButtons;
+        // Two hull chips, five keys and the idle row.
+        assert.equal(controls.length, 8);
+        // No rule stands under this title, where SELECTION's does (§12.5).
+        const { hudGraphics, kit } = world.chart as unknown as {
+          hudGraphics: Graphics;
+          kit: { headH: number };
+        };
+        const rules = hudGraphics.context.instructions.flatMap((instruction) =>
+          instruction.action !== 'fill'
+            ? []
+            : ((instruction.data as { path?: GraphicsPath }).path?.instructions ?? [])
+                .filter((step) => step.action === 'rect')
+                .map((step) => step.data as number[])
+                .filter(([, y, , high]) => y === blocks.y + kit.headH && high === 1)
+        );
+        const under = (block: { x: number; w: number }) =>
+          rules.filter(([x]) => x! >= block.x && x! < block.x + block.w).length;
+        assert.ok(under(blocks.selection!) > 0, 'the premise: SELECTION has its rule');
+        assert.equal(under(slot), 0, 'FLEET has none');
+        for (const control of controls) {
+          assert.ok(Math.min(control.w, control.h) >= 44, `${control.label} keeps §11's 44`);
+          assert.ok(control.hover, `${control.label} says what a press does`);
+          assert.ok(control.x >= slot.x + 11 - 1e-6, `${control.label} inside the left margin`);
+          assert.ok(
+            control.x + control.w <= slot.x + slot.w - 11 + 1e-6,
+            `${control.label} inside the right margin`
+          );
+          assert.ok(
+            control.y + control.h <= blocks.y + blocks.h,
+            `${control.label} inside the block`
+          );
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('takes its controls with it when the window drops the block', async () => {
+    const world = await fleet([11]);
+    try {
+      chartOf(world).controlGroups.set(1, [12]);
+      world.frame(1);
+      const key = button(world, '1');
+      world.app.resize(1438, 1080);
+      world.frame(1);
+      assert.equal(chartOf(world).consoleBlocks().fleet, undefined);
+      assert.deepEqual(chartOf(world).fleetButtons, []);
+      chartOf(world).pressBarButton(key.x + key.w / 2, key.y + key.h / 2);
+      assert.deepEqual(ids(world), [11], 'bare glass recalls nothing');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('counts own hulls and structures in the title row, and only after the first snapshot', async () => {
+    const world = await boot({ width: 1920 });
+    try {
+      // Back to a room that has heard nothing, as a rematch or a resumed match is.
+      world.chart.resetForNewMatch();
+      world.frame(2);
+      assert.ok(
+        !words(world).some((line) => / HULLS? · /.test(line)),
+        'no census before the room has said'
+      );
+      assert.ok(!words(world).some((line) => line.startsWith('IDLE')), 'nor the idle row’s words');
+      assert.deepEqual(
+        words(world).filter((line) => /^\d$/.test(line)),
+        ['1', '2', '3', '4', '5'],
+        'the keys stand from the start'
+      );
+      const snapshot = cannedSnapshot(301);
+      world.chart.applySnapshot(snapshot);
+      world.frame(2);
+      const census = chartOf(world).fleetTexts.find((text) => / HULLS? · /.test(text.text));
+      assert.ok(census?.visible);
+      const structures = snapshot.structures.length;
+      assert.equal(
+        census.text,
+        `${snapshot.units.length} HULLS · ${structures} STRUCTURE${structures === 1 ? '' : 'S'}`
+      );
+      const slot = chartOf(world).consoleBlocks().fleet!;
+      const right = slot.x + slot.w - chartOf(world).kit.titleAt.x;
+      assert.ok(census.x + census.width <= right + 0.5, 'at the title’s right, in its margin');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('shows the lead and the next, or the lead and the rest counted', async () => {
+    const short = (id: number) => UNIT_SHORT[cannedSnapshot().units.find((u) => u.id === id)!.kind];
+    const none = await fleet([]);
+    try {
+      assert.ok(words(none).includes('NO HULL SELECTED'));
+      assert.ok(!chartOf(none).fleetButtons.some((each) => each.y < button(none, '1').y));
+    } finally {
+      none.teardown();
+    }
+    const one = await fleet([11]);
+    try {
+      assert.ok(words(one).includes(short(11)));
+      assert.ok(!words(one).includes('S'), 'the Corvette runs loud');
+    } finally {
+      one.teardown();
+    }
+    // The Light Scout runs silent in the canned match.
+    const two = await fleet([11, 12]);
+    try {
+      assert.ok(words(two).includes(short(11)) && words(two).includes(short(12)));
+      assert.deepEqual(
+        words(two).filter((line) => line === 'S'),
+        ['S'],
+        'the silent one wears its S'
+      );
+      press(two, short(12));
+      assert.deepEqual(ids(two), [12], 'a press selects that hull alone');
+    } finally {
+      two.teardown();
+    }
+    const three = await fleet([11, 12, 14]);
+    try {
+      assert.ok(words(three).includes('+2'), 'the rest counted');
+      assert.ok(!words(three).includes('S'), 'not every one of the rest runs silent');
+      assert.ok(
+        !chartOf(three).fleetButtons.some((each) => each.label === short(12)),
+        'the rest’s chip is a well'
+      );
+    } finally {
+      three.teardown();
+    }
+    const quiet = await fleet([11, 12, 14], (unit) =>
+      unit.id === 14 ? { ...unit, silentRunning: true } : unit
+    );
+    try {
+      assert.ok(words(quiet).includes('S'), 'every one of the rest runs silent');
+    } finally {
+      quiet.teardown();
+    }
+  });
+
+  it('fills a chip’s bar to the hull’s share, in threat ink under half of it', async () => {
+    // The rounded boxes filled on the HUD, by where they stand and their ink.
+    const fills = (world: Booted) =>
+      (
+        world.chart as unknown as { hudGraphics: Graphics }
+      ).hudGraphics.context.instructions.flatMap((instruction) => {
+        if (instruction.action !== 'fill') return [];
+        const { style, path } = instruction.data as {
+          style: { color: number; alpha: number };
+          path?: GraphicsPath;
+        };
+        return (path?.instructions ?? [])
+          .filter((step) => (step.action as string) === 'roundRect')
+          .map((step) => {
+            const [x, y, w, h] = step.data as number[];
+            return { x: x!, y: y!, w: w!, h: h!, color: style.color, alpha: style.alpha };
+          });
+      });
+    const patch = (unit: OwnUnit): OwnUnit =>
+      unit.id === 11
+        ? { ...unit, hp: unit.maxHp * 0.49 }
+        : unit.id === 12
+          ? { ...unit, hp: unit.maxHp * 0.5 }
+          : unit;
+    const world = await fleet([11, 12], patch);
+    try {
+      const short = (id: number) =>
+        UNIT_SHORT[cannedSnapshot().units.find((u) => u.id === id)!.kind];
+      for (const [id, share, ink] of [
+        [11, 0.49, UI.threat],
+        [12, 0.5, UI.friendly],
+      ] as const) {
+        const chip = button(world, short(id));
+        const bars = fills(world).filter(
+          (box) => box.h === 6 && box.x > chip.x && box.x + box.w < chip.x + chip.w
+        );
+        const [well, fill] = bars;
+        assert.equal(bars.length, 2, 'a well and the share in it');
+        assert.equal(fill!.color, ink, `hull ${id} at ${share}`);
+        assert.ok(Math.abs(fill!.w / well!.w - share) < 1e-6);
+      }
+    } finally {
+      world.teardown();
+    }
+    // A chip that is no control is drawn as an empty key is, not as a live one.
+    // The rest's bar is their hull together, so one hurt among them shows.
+    const hurt = (unit: OwnUnit): OwnUnit =>
+      unit.id === 14 ? { ...unit, hp: unit.maxHp * 0.25 } : unit;
+    const three = await fleet([11, 12, 14], hurt);
+    try {
+      const rest = cannedSnapshot()
+        .units.map(hurt)
+        .filter((unit) => unit.id === 12 || unit.id === 14);
+      const sum = (of: (unit: OwnUnit) => number) => rest.reduce((all, unit) => all + of(unit), 0);
+      const share = sum((unit) => unit.hp) / sum((unit) => unit.maxHp);
+      const card = (three.chart as unknown as Chart).consoleBlocks().fleet!;
+      const bars = fills(three).filter(
+        (box) => box.h === 6 && box.x > card.x && box.x < card.x + card.w
+      );
+      assert.equal(bars.length, 4, 'two wells and two shares');
+      assert.ok(Math.abs(bars[3]!.w / bars[2]!.w - share) < 1e-6, 'the rest summed');
+      const face = (x: number, y: number) =>
+        fills(three).find((box) => Math.abs(box.x - x) < 0.5 && box.y === y && box.h === 44)!.alpha;
+      const lead = button(three, UNIT_SHORT[UnitKind.Corvette]);
+      const empty = button(three, '3');
+      assert.equal(face(lead.x + lead.w + 6, lead.y), face(empty.x, empty.y));
+      assert.notEqual(face(lead.x, lead.y), face(empty.x, empty.y));
+    } finally {
+      three.teardown();
+    }
+  });
+
+  it('recalls a group by its key, and says how to fill an empty one', async () => {
+    const world = await fleet([]);
+    try {
+      chartOf(world).controlGroups.set(1, [11, 12]);
+      world.frame(1);
+      assert.ok(words(world).includes('×2'));
+      assert.equal(button(world, '1').enabled, true);
+      press(world, '1');
+      assert.deepEqual(ids(world), [11, 12], 'the key recalls group 1');
+      const empty = button(world, '3');
+      assert.equal(empty.enabled, false);
+      press(world, '3');
+      assert.deepEqual(ids(world), [11, 12], 'an empty key recalls nothing');
+      assert.match(chartOf(world).hintEntry().text, /Group 3 is empty: Ctrl and 3/);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('centres on a group on a second quick press, and not on a first', async () => {
+    const world = await fleet([]);
+    const centred = mock.method(world.conn, 'focusWorld');
+    try {
+      chartOf(world).controlGroups.set(1, [11, 12]);
+      world.frame(1);
+      press(world, '1');
+      assert.equal(centred.mock.callCount(), 0, 'one press moves no camera');
+      press(world, '1');
+      const at = (id: number) => cannedSnapshot().units.find((unit) => unit.id === id)!;
+      assert.deepEqual(
+        centred.mock.calls.map((call) => call.arguments.slice(0, 2)),
+        [[(at(11).x + at(12).x) / 2, (at(11).y + at(12).y) / 2]],
+        'the second goes to the group'
+      );
+    } finally {
+      centred.mock.restore();
+      world.teardown();
+    }
+  });
+
+  it('counts a group’s living members, and empties the key with the last of them', async () => {
+    // The group forgets its dead only on a recall, so the key asks for itself:
+    // a key live over a sunk group would take a press and answer nothing (§7).
+    const world = await fleet([]);
+    try {
+      chartOf(world).controlGroups.set(1, [11, 12]);
+      world.frame(1);
+      const without = (...sunk: number[]) => {
+        const base = cannedSnapshot(400 + sunk.length);
+        world.chart.applySnapshot({
+          ...base,
+          units: base.units.filter((unit) => !sunk.includes(unit.id)),
+        });
+        world.frame(1);
+      };
+      without(12);
+      assert.ok(words(world).includes('×1'), words(world).join('|'));
+      assert.match(
+        button(world, '1').hover!,
+        /^Group 1: press to select the one in it, twice to go to it$/
+      );
+      without(11, 12);
+      assert.ok(!words(world).some((line) => line.startsWith('×')), words(world).join('|'));
+      assert.equal(button(world, '1').enabled, false, 'nobody left to recall');
+      press(world, '1');
+      assert.match(chartOf(world).hintEntry().text, /Group 1 is empty/);
+      // A hull in a hold is in its group still, and counts on its key (#1337).
+      const base = cannedSnapshot(410);
+      world.chart.applySnapshot({
+        ...base,
+        units: base.units.map((unit) => (unit.id === 11 ? { ...unit, aboard: 14 } : unit)),
+      });
+      world.frame(1);
+      assert.ok(words(world).includes('×2'), words(world).join('|'));
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lights the idle row while a Harvester waits, and goes to each in turn', async () => {
+    const second: OwnUnit = { ...harvester(), id: 15 };
+    const waiting = (unit: OwnUnit): OwnUnit =>
+      unit.kind === UnitKind.Harvester ? { ...unit, idle: HarvestIdleReason.MinedOut } : unit;
+    const world = await fleet([11], waiting, [second]);
+    try {
+      assert.ok(words(world).includes('IDLE — 2 WAITING'));
+      // Lit words are the waiting row's alone, and go out with it (rule 2).
+      const lit = (of: Booted) =>
+        chartOf(of)
+          .fleetTexts.filter((text) => text.visible && text.style.dropShadow)
+          .map((text) => text.text);
+      assert.deepEqual(lit(world), ['IDLE — 2 WAITING']);
+      world.chart.applySnapshot(cannedSnapshot(302));
+      world.frame(1);
+      assert.deepEqual(lit(world), []);
+      const again = cannedSnapshot(303);
+      world.chart.applySnapshot({ ...again, units: [...again.units, second].map(waiting) });
+      world.frame(1);
+      press(world, 'IDLE');
+      assert.deepEqual(ids(world), [13]);
+      press(world, 'IDLE');
+      assert.deepEqual(ids(world), [15], 'the next one');
+      press(world, 'IDLE');
+      assert.deepEqual(ids(world), [13], 'round them all in turn');
+    } finally {
+      world.teardown();
+    }
+    // Three waiting at three places; the second goes back to work after its turn.
+    const third: OwnUnit = { ...harvester(), id: 16, x: harvester().x + 900 };
+    const many = await fleet([], waiting, [second, third]);
+    const centred = mock.method(many.conn, 'focusWorld');
+    try {
+      press(many, 'IDLE');
+      press(many, 'IDLE');
+      assert.deepEqual(ids(many), [15]);
+      const base = cannedSnapshot(500);
+      many.chart.applySnapshot({
+        ...base,
+        units: [...[...base.units, third].map(waiting), second],
+      });
+      many.frame(1);
+      press(many, 'IDLE');
+      assert.deepEqual(ids(many), [16], 'on to the next, not back to the first');
+      assert.deepEqual(
+        centred.mock.calls.at(-1)!.arguments.slice(0, 2),
+        [third.x, third.y],
+        'and the camera goes with it'
+      );
+      assert.equal(centred.mock.callCount(), 3, 'at every press');
+    } finally {
+      centred.mock.restore();
+      many.teardown();
+    }
+    const calm = await fleet([11]);
+    try {
+      assert.ok(words(calm).includes('IDLE — NONE'));
+      assert.ok(!chartOf(calm).fleetButtons.some((each) => each.label === 'IDLE'), 'a well');
+    } finally {
+      calm.teardown();
+    }
+  });
+
+  it('reads the same words in every navy, at the same sizes', async () => {
+    const waiting = (unit: OwnUnit): OwnUnit =>
+      unit.id === 13 ? { ...unit, idle: HarvestIdleReason.NoDepot } : unit;
+    const seen = new Set<string>();
+    const sizes = new Set<string>();
+    for (const faction of NAVIES) {
+      const world = await fleet([11, 12, 14], waiting, [], faction);
+      try {
+        seen.add(words(world).join('|'));
+        sizes.add(
+          chartOf(world)
+            .fleetButtons.map((each) => `${each.w}x${each.h}`)
+            .join(',')
+        );
+      } finally {
+        world.teardown();
+      }
+    }
+    assert.equal(seen.size, 1, [...seen].join('\n'));
+    assert.equal(sizes.size, 1, [...sizes].join('\n'));
+  });
+});
+
+describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Cell = {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    label: string;
+    enabled: boolean;
+    active: boolean;
+    tab?: boolean;
+    hover?: string;
+    refusal?: string;
+  };
+  type Chart = {
+    selected: Set<number>;
+    activeTab: string;
+    activePage: StructureKind;
+    navigating: boolean;
+    barButtons: Cell[];
+    barTexts: Text[];
+    barPriceTexts: Text[];
+    barCapTexts: Text[];
+    commandPage: Text;
+    blockTitles: Text[];
+    barGraphics: Graphics;
+    pointerOverWater: boolean;
+    pointerClient: { x: number; y: number };
+    hintEntry(): { text: string };
+    hintCapsule: object | null;
+    selectionLabel: Text;
+    consoleBlocks(): {
+      y: number;
+      fleet?: { x: number; w: number };
+      commands: { x: number; w: number };
+    };
+    kit: { titleAt: { x: number } };
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+  /** Windows at which the card stands at its two widths. */
+  const NARROW = 1440;
+  const WIDE = 1920;
+
+  /** The canned match as `faction`, `ids` selected on the squad page, `patch` on each hull. */
+  async function squad(
+    ids: number[],
+    width: number,
+    patch: (unit: OwnUnit) => OwnUnit = (unit) => unit,
+    faction = Faction.Bathyarch,
+    extra: OwnUnit[] = []
+  ): Promise<Booted> {
+    const world = await boot({ width });
+    world.chart.setIdentity(0, faction);
+    const base = cannedSnapshot(301);
+    world.chart.applySnapshot({ ...base, units: [...base.units, ...extra].map(patch) });
+    for (const id of ids) chartOf(world).selected.add(id);
+    chartOf(world).activeTab = 'squad';
+    world.frame(2);
+    return world;
+  }
+  /** What one key prints: its name, its cap and its line, null where it has none. */
+  const key = (world: Booted, label: string) => {
+    const chart = chartOf(world);
+    const i = chart.barButtons.findIndex((cell) => cell.tab !== true && cell.label === label);
+    assert.ok(i >= 0, `${label} is on the card`);
+    const read = (text: Text | undefined) => (text?.visible === true ? text : null);
+    return {
+      cell: chart.barButtons[i]!,
+      name: chart.barTexts[i]!,
+      cap: read(chart.barCapTexts[i]),
+      line: read(chart.barPriceTexts[i]),
+    };
+  };
+  const said = (world: Booted, label: string): [string | null, string | null] => {
+    const { cap, line } = key(world, label);
+    return [cap?.text ?? null, line?.text ?? null];
+  };
+
+  it('stands at 380 units or 484, and widens only once every block stands', () => {
+    let last = 0;
+    for (let width = 640; width <= 2400; width++) {
+      const blocks = consoleBlocks(width, 900);
+      const w = blocks.commands.w;
+      assert.ok(w === 380 || w === 484, `${w} at ${width}`);
+      assert.ok(w >= last, `widening to ${width} px narrowed the card`);
+      last = w;
+      if (w === 484) assert.ok(blocks.fleet && blocks.production && blocks.selection);
+    }
+    assert.equal(consoleBlocks(1543, 900).commands.w, 380);
+    assert.equal(consoleBlocks(1544, 900).commands.w, 484);
+  });
+
+  it('stands each cell in one place in every navy, 44 units on its short side', async () => {
+    for (const width of [NARROW, WIDE]) {
+      const places = new Set<string>();
+      for (const faction of NAVIES) {
+        const world = await squad([11], width, undefined, faction);
+        try {
+          const cells = chartOf(world).barButtons.filter((cell) => cell.tab !== true);
+          assert.equal(cells.length, 12);
+          for (const cell of cells) assert.ok(Math.min(cell.w, cell.h) >= 44, cell.label);
+          places.add(cells.map((cell) => [cell.x, cell.y, cell.w, cell.h].join()).join(' '));
+        } finally {
+          world.teardown();
+        }
+      }
+      assert.equal(places.size, 1, `one grid at ${width} px`);
+    }
+  });
+
+  it('says on a wide key which key it is and what a press does, costs or breaks', async () => {
+    const world = await squad([11], WIDE);
+    try {
+      assert.deepEqual(
+        Object.fromEntries(
+          [
+            'SILENT',
+            'DRIVE OFF',
+            'PING',
+            'RISE',
+            'DIVE',
+            'ENGAGE',
+            'STOP',
+            'HOLD',
+            'DECOY',
+            'MINE',
+          ].map((label) => [label, said(world, label)])
+        ),
+        {
+          SILENT: ['SPC', 'quiet, slower'],
+          'DRIVE OFF': ['Q', 'cut the drive'],
+          PING: ['P', '2,400 m'],
+          RISE: ['S', 'up 150 m'],
+          DIVE: ['D', 'down 150 m'],
+          ENGAGE: ['W', '+25 SIG'],
+          STOP: ['X', 'drop the plan'],
+          HOLD: ['H', 'fire, go nowhere'],
+          DECOY: ['N', 'SIG 70 for 8 s'],
+          MINE: ['M', 'laid at the hull'],
+        }
+      );
+      const { cap, line } = key(world, 'deselect');
+      assert.deepEqual([cap, line], [null, null], 'the cross has its word alone');
+      // A price, a reach and a depth in the data face; every other line in the body.
+      for (const [label, face] of [
+        ['PING', DRESS.fontData],
+        ['ENGAGE', DRESS.fontData],
+        ['CHARGE', DRESS.fontData],
+        ['STOP', DRESS.fontBody],
+        ['DECOY', DRESS.fontBody],
+      ] as const) {
+        assert.equal(key(world, label).line!.style.fontFamily, face, label);
+      }
+    } finally {
+      world.teardown();
+    }
+    // A greyed key never says what a press does: it would do nothing (§7).
+    const harvester = await squad([13], WIDE);
+    try {
+      assert.equal(key(harvester, 'DECOY').cell.enabled, false, 'the premise');
+      assert.equal(said(harvester, 'DECOY')[1], null);
+      assert.deepEqual(said(harvester, 'THR'), ['V', 'standard']);
+    } finally {
+      harvester.teardown();
+    }
+  });
+
+  it('gives up on a narrow key its cap and what a press does, and nothing else', async () => {
+    const silent = (unit: OwnUnit): OwnUnit =>
+      unit.id === 11 ? { ...unit, silentRunning: true, decoyCooldownS: 11.4 } : unit;
+    for (const [patch, lines] of [
+      [
+        (unit: OwnUnit) => unit,
+        { SILENT: null, STOP: null, RISE: null, MINE: null, PING: '2,400 m', ENGAGE: '+25 SIG' },
+      ],
+      [
+        silent,
+        {
+          // The rest of the fleet runs loud, and covers what this hull would hear.
+          SILENT: 'ON — masking',
+          STOP: null,
+          DIVE: SILENT_WARN,
+          PING: SILENT_WARN,
+          ENGAGE: SILENT_WARN,
+          DECOY: 'ready in 12 s',
+        },
+      ],
+    ] as const) {
+      const world = await squad([11], NARROW, patch);
+      try {
+        for (const [label, line] of Object.entries(lines)) {
+          assert.deepEqual(said(world, label), [null, line], label);
+        }
+        // Alone, the name stands on the key's middle.
+        const { cell, name } = key(world, 'STOP');
+        assert.ok(Math.abs(name.y + name.height / 2 - (cell.y + cell.h / 2)) <= 1);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('lights a key that is on, and says so, in its own ink', async () => {
+    const on = (unit: OwnUnit): OwnUnit => ({
+      ...unit,
+      silentRunning: true,
+      holding: unit.id === 11,
+      sig: 8,
+    });
+    const world = await squad([11], WIDE, on);
+    try {
+      // The mix's word, as the selection card's state line has it beside it.
+      const state = (world.chart as unknown as { cardStateGloss: Text }).cardStateGloss.text;
+      assert.match(state, /open/);
+      assert.equal(said(world, 'SILENT')[1], 'ON — open');
+      assert.equal(said(world, 'HOLD')[1], 'ON — in place');
+      for (const label of ['SILENT', 'HOLD']) {
+        const { name, line } = key(world, label);
+        for (const text of [name, line!]) {
+          assert.equal(text.style.fill, DRESS.ink.tells, `${text.text} in the tells ink`);
+          assert.ok(text.style.dropShadow, `${text.text} is lit`);
+        }
+      }
+      const { name } = key(world, 'STOP');
+      assert.ok(!name.style.dropShadow, 'a key that is off carries no light (rule 2)');
+    } finally {
+      world.teardown();
+    }
+    const stopped = await squad([11], WIDE, (unit) =>
+      unit.id === 11 ? { ...unit, engineOff: true } : unit
+    );
+    try {
+      assert.equal(said(stopped, 'DRIVE OFF')[1], 'ON — stopped');
+    } finally {
+      stopped.teardown();
+    }
+  });
+
+  it('keeps the armed prompt in its capsule while the pointer rests on ENGAGE', async () => {
+    // The press that arms it leaves the pointer on the key, so the key's own
+    // hint would hide the one line that says to click the water (§2).
+    for (const width of [NARROW, WIDE]) {
+      const world = await squad([11], width);
+      try {
+        const chart = chartOf(world);
+        const { cell } = key(world, 'ENGAGE');
+        const at = { clientX: cell.x + cell.w / 2, clientY: cell.y + cell.h / 2 };
+        const mouse = { button: 0, pointerId: 1, pointerType: 'mouse', ...at };
+        world.app.canvas.dispatch('pointermove', mouse);
+        world.frame(1);
+        assert.match(chart.hintEntry().text, /^ENGAGE: /, 'at rest it says what a press does');
+        world.app.canvas.dispatch('pointerdown', mouse);
+        // The hint is drawn before the card is laid out again: a frame later.
+        world.frame(2);
+        assert.match(chart.hintEntry().text, /^ATTACK-MOVE armed: click the water/);
+        assert.ok(chart.hintCapsule !== null, 'in the capsule');
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('says a Glider with its drive cut is gliding, and no other hull', async () => {
+    // docs/units.md: the one hull still under way with its drive off.
+    for (const [kind, line, hint] of [
+      [UnitKind.Glider, 'ON — gliding', /glides on at a third of its speed/],
+      [UnitKind.Corvette, 'ON — stopped', /cut the drive, and stop/],
+    ] as const) {
+      const world = await squad([11], WIDE, (unit) =>
+        unit.id === 11 ? { ...unit, kind, engineOff: true } : unit
+      );
+      try {
+        assert.equal(said(world, 'DRIVE OFF')[1], line);
+        assert.match(key(world, 'DRIVE OFF').cell.hover!, hint);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('greys MINE for a selection that can lay none, and says why', async () => {
+    const spinner = (mines: number) => (unit: OwnUnit) =>
+      unit.id === 11 ? { ...unit, kind: UnitKind.Spinner, mines } : unit;
+    for (const [ids, patch, live, refusal] of [
+      [[13], (unit: OwnUnit) => unit, false, /^MINE: no hull selected carries mines/],
+      [[11], spinner(0), false, /^MINE: magazine empty/],
+      [[11], spinner(2), true, null],
+      [[11, 13], (unit: OwnUnit) => unit, true, null],
+    ] as const) {
+      const world = await squad([...ids], WIDE, patch);
+      try {
+        const { cell, line } = key(world, 'MINE');
+        assert.equal(cell.enabled, live, `${ids.join()}: ${cell.refusal}`);
+        assert.equal(line?.text ?? null, live ? 'laid at the hull' : null);
+        world.log.calls.length = 0;
+        dispatchWindow('keydown', { code: 'KeyM' });
+        dispatchWindow('keyup', { code: 'KeyM' });
+        world.frame(1);
+        const sent = world.log.calls.some((call) => call.name === 'onLayMine');
+        assert.equal(sent, live, 'M sends what the key would, and nothing where it is grey');
+        if (refusal !== null) {
+          assert.match(cell.refusal ?? '', refusal);
+          assert.match(chartOf(world).hintEntry().text, refusal, 'and M says why');
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('stands MINE’s refusal whole, at 100% and 200% on the narrowest window', async () => {
+    // A refusal is never shortened (§2), and MINE's ends on the remedy. Read off
+    // the drawn line, since what is cut there is whole in `hintEntry`.
+    const empty = (unit: OwnUnit): OwnUnit =>
+      unit.id === 11 ? { ...unit, kind: UnitKind.Spinner, mines: 0 } : unit;
+    for (const scale of [1, 2]) {
+      for (const [id, patch] of [
+        [11, empty],
+        [13, (unit: OwnUnit) => unit],
+      ] as const) {
+        const world = await squad([id], 1280, patch, Faction.Pelagia);
+        try {
+          world.chart.setUiScale(scale);
+          world.frame(1);
+          const { refusal } = key(world, 'MINE').cell;
+          dispatchWindow('keydown', { code: 'KeyM' });
+          dispatchWindow('keyup', { code: 'KeyM' });
+          world.frame(1);
+          const { selectionLabel: line } = chartOf(world);
+          assert.equal(line.text, refusal, `whole at ${scale * 100}%`);
+          assert.ok(line.x + line.width <= 1280 / scale, 'and on the screen');
+        } finally {
+          world.teardown();
+        }
+      }
+    }
+  });
+
+  it('says what SCREEN lays and what LAND puts ashore, and that a hold is empty', async () => {
+    const laden = (used: number) => (unit: OwnUnit) =>
+      unit.id === 11 ? { ...unit, decoys: 3, hold: { used, berths: 4 } } : unit;
+    const full = await squad([11], WIDE, laden(2));
+    try {
+      assert.equal(said(full, 'SCREEN 3')[1], 'lay a decoy');
+      const { cell, name, line } = key(full, 'LAND 2/4');
+      assert.equal(line!.text, 'unload here');
+      assert.ok(cell.enabled && !cell.active, 'live, and neither on nor waiting on a click');
+      assert.ok(!name.style.dropShadow, 'so it carries no light');
+    } finally {
+      full.teardown();
+    }
+    const empty = await squad([11], NARROW, laden(0));
+    try {
+      assert.equal(key(empty, 'LAND 0/4').cell.enabled, false);
+      assert.equal(said(empty, 'LAND 0/4')[1], 'hold is empty', 'a reason stays on a narrow key');
+    } finally {
+      empty.teardown();
+    }
+  });
+
+  it('caps a key with the live binding, and with none where it has no room or no key', async () => {
+    const world = await squad([11], WIDE);
+    try {
+      world.chart.setBindings({
+        ...ONE_HANDED_BINDINGS,
+        engineOff: 'ArrowRight',
+        noisemaker: '',
+      });
+      world.frame(1);
+      assert.equal(said(world, 'PING')[0], 'Q');
+      assert.equal(said(world, 'HOLD')[0], 'TAB');
+      assert.equal(said(world, 'DRIVE OFF')[0], null, 'RIGHT ARROW has no room beside it');
+      assert.equal(said(world, 'DECOY')[0], null, 'unbound');
+      assert.equal(said(world, 'DECOY')[1], 'SIG 70 for 8 s', 'and still says what it does');
+      // The study's NAV flies on the keyboard: a press there moves the camera.
+      chartOf(world).navigating = true;
+      world.frame(1);
+      assert.equal(said(world, 'PING')[0], null);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('reads every order out in the hint line, with its key, at either width', async () => {
+    for (const width of [NARROW, WIDE]) {
+      const world = await squad([11], width);
+      try {
+        const chart = chartOf(world);
+        chart.pointerOverWater = true;
+        for (const cell of chart.barButtons.filter((each) => each.tab !== true)) {
+          chart.pointerClient.x = cell.x + cell.w / 2;
+          chart.pointerClient.y = cell.y + cell.h / 2;
+          const hint = chart.hintEntry().text;
+          if (cell.label === 'deselect') assert.equal(hint, 'Clear the selection');
+          else if (cell.label === 'STOP') {
+            assert.equal(hint, 'STOP: drop the plan, the route and the chase, and stand  ·  X key');
+          } else assert.match(hint, / {2}· {2}[A-Z]+ key$/, `${cell.label}: ${hint}`);
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('fits every order’s hint on the screen at 200%, clause by clause', async () => {
+    // §2: the line drops its last clause until it fits, so a hint is written in
+    // clauses, and its first must stand alone in the narrowest window (§11).
+    const kinds: Array<(unit: OwnUnit) => OwnUnit> = [
+      (unit) => unit,
+      (unit) => ({ ...unit, silentRunning: true }),
+      (unit) => ({ ...unit, kind: UnitKind.Glider, engineOff: true }),
+      (unit) => ({ ...unit, decoys: 3, hold: { used: 2, berths: 4 } }),
+    ];
+    const over: string[] = [];
+    for (const width of [1280, 1440]) {
+      for (const patch of kinds) {
+        for (const id of [11, 13]) {
+          const world = await squad([id], width, (unit) => (unit.id === id ? patch(unit) : unit));
+          try {
+            world.chart.setUiScale(2);
+            const chart = chartOf(world);
+            chart.pointerOverWater = true;
+            world.frame(1);
+            for (const cell of chart.barButtons.filter((each) => each.tab !== true)) {
+              chart.pointerClient.x = (cell.x + cell.w / 2) * 2;
+              chart.pointerClient.y = (cell.y + cell.h / 2) * 2;
+              world.frame(1);
+              const { selectionLabel: line } = chart;
+              const said = chart.hintEntry().text.split('  ·  ')[0]!;
+              assert.ok(line.text.startsWith(said), `${cell.label}: ${line.text}`);
+              const past = line.x + line.width - width / 2;
+              if (past > 0) over.push(`${width}: +${past.toFixed(0)} ${line.text}`);
+            }
+          } finally {
+            world.teardown();
+          }
+        }
+      }
+    }
+    assert.deepEqual([...new Set(over)], []);
+  });
+
+  it('names its page at the title’s right, and on the squad page what the orders go to', async () => {
+    const twin: OwnUnit = { ...cannedSnapshot().units.find((u) => u.id === 11)!, id: 61 };
+    for (const [ids, words] of [
+      [[11], 'SQUAD · CORVETTE'],
+      [[11, 61], 'SQUAD · 2 CORVETTE'],
+      [[11, 12, 13], 'SQUAD · 3 HULLS'],
+    ] as const) {
+      const world = await squad([...ids], NARROW, undefined, Faction.Pelagia, [twin]);
+      try {
+        const chart = chartOf(world);
+        const { commandPage: page } = chart;
+        assert.equal(page.text, words);
+        const slot = chart.consoleBlocks().commands;
+        const title = chart.blockTitles.find((text) => text.visible && text.text === 'COMMANDS')!;
+        assert.ok(page.x + page.width <= slot.x + slot.w - chart.kit.titleAt.x + 0.5);
+        assert.ok(page.x >= title.x + title.width + 8, 'clear of the title');
+      } finally {
+        world.teardown();
+      }
+    }
+    const world = await squad([], NARROW);
+    try {
+      const chart = chartOf(world);
+      chart.activeTab = 'build';
+      world.frame(1);
+      assert.equal(chart.commandPage.text, 'BUILD');
+      chart.activeTab = 'units';
+      chart.activePage = StructureKind.Foundry;
+      world.frame(1);
+      assert.equal(chart.commandPage.text, 'FOUNDRY');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('keeps the grid’s shape: a cell no order fills is a faint well', async () => {
+    const world = await squad([], WIDE);
+    try {
+      const chart = chartOf(world);
+      chart.activeTab = 'build';
+      world.frame(1);
+      const filled = chart.barButtons.filter((cell) => cell.tab !== true).length;
+      assert.ok(filled > 0 && filled < 12, `the premise: ${filled} orders`);
+      const wells = chart.barGraphics.context.instructions.filter((instruction) => {
+        const style = instruction.data.style as { color?: number; alpha?: number };
+        return instruction.action === 'fill' && style.color === 0 && style.alpha === 0.12;
+      });
+      assert.equal(wells.length, 12 - filled);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Button = { x: number; y: number; w: number; h: number; label: string; hover?: string };
+  type Chart = {
+    selected: Set<number>;
+    activeTab: string;
+    activePage: StructureKind;
+    pendingBuild: StructureKind | null;
+    onSelectionChanged(): void;
+    productionTexts: Text[];
+    yardButtons: Button[];
+    hudGraphics: Graphics;
+    pressBarButton(x: number, y: number): boolean;
+    consoleBlocks(): { y: number; h: number; production?: { x: number; w: number } };
+  };
+  type Yard = OwnStructure;
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+  /** Windows at which the block takes its three forms: 240, 456 and 616 units. */
+  const [CODES, WORDS, COLUMN] = [1440, 1760, 1920];
+
+  const bastion = (): Yard => cannedSnapshot().structures.find((st) => st.id === 21)!;
+  const yard = (id: number, kind: StructureKind, patch: Partial<Yard> = {}): Yard => {
+    const { rally: _rally, ...base } = bastion();
+    return { ...base, id, kind, queue: [], queueProgress: 0, ...patch };
+  };
+  const [C, S, H] = [UnitKind.Corvette, UnitKind.LightScout, UnitKind.Harvester];
+
+  async function production(
+    yards: Yard[],
+    width: number,
+    patch: Partial<EchoSnapshot> = {},
+    faction = Faction.Bathyarch
+  ): Promise<Booted> {
+    const world = await boot({ width });
+    world.chart.setIdentity(0, faction);
+    world.chart.applySnapshot({ ...cannedSnapshot(301), structures: yards, ...patch });
+    world.frame(2);
+    return world;
+  }
+  const visible = (world: Booted): Text[] =>
+    chartOf(world).productionTexts.filter((text) => text.visible && text.text !== '');
+  /** The words standing in row `row`, left to right along its upper line, then its lower. */
+  const rowWords = (world: Booted, row: number): string[] => {
+    const { y, production: slot } = chartOf(world).consoleBlocks();
+    const top = y + 38 + row * 46;
+    const edge = slot!.w >= 580 ? slot!.x + 382 : slot!.x + slot!.w;
+    const mid = (text: Text) => text.y + text.height / 2;
+    return visible(world)
+      .filter((text) => text.x < edge && mid(text) > top && mid(text) < top + 44)
+      .sort((a, b) => Number(mid(a) > top + 22) - Number(mid(b) > top + 22) || a.x - b.x)
+      .map((text) => text.text.trim());
+  };
+  const column = (world: Booted): Record<string, string> => {
+    const slot = chartOf(world).consoleBlocks().production!;
+    const all = visible(world)
+      .filter((text) => text.x >= slot.x + 398 && text.y > chartOf(world).consoleBlocks().y + 40)
+      .sort((a, b) => a.y - b.y)
+      .map((text) => text.text);
+    return Object.fromEntries(
+      Array.from({ length: all.length / 2 }, (_, i) => [all[i * 2]!, all[i * 2 + 1]!])
+    );
+  };
+
+  it('says what each line does: a hull, a refit, nothing, or not yet a yard', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion, { queue: [H, C, C], queueProgress: 0.5 }),
+      yard(2, StructureKind.Foundry),
+      yard(3, StructureKind.Slipway, {
+        queue: [C],
+        refit: { kind: RefitKind.Pressure, progress: 0.25 },
+      }),
+    ];
+    const harvesterS = Math.ceil(statsFor(H).buildTimeS / 2);
+    const refitS = Math.ceil(refitLineTimeS(RefitKind.Pressure, Faction.Bathyarch) * 0.75);
+    const clock = (s: number) =>
+      s <= 99 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const wide = await production(yards, COLUMN);
+    try {
+      const made = `${harvesterS}s`;
+      assert.deepEqual(rowWords(wide, 0), [
+        'BASTION',
+        'building',
+        'HARVESTER',
+        made,
+        'queue',
+        'CORVETTE ×2',
+      ]);
+      assert.deepEqual(rowWords(wide, 1), ['FOUNDRY', 'idle', '—']);
+      assert.deepEqual(rowWords(wide, 2), [
+        'SLIPWAY',
+        'fitting',
+        'PRESSURE REFIT',
+        clock(refitS),
+        'queue',
+        'CORVETTE',
+      ]);
+      assert.ok(visible(wide).some((text) => text.text === '2 YARDS RUNNING'));
+    } finally {
+      wide.teardown();
+    }
+    const narrow = await production(yards, CODES);
+    try {
+      assert.deepEqual(rowWords(narrow, 0), ['BASTION', UNIT_SHORT[H], `${harvesterS}s`, 'CRV ×2']);
+      assert.equal(rowWords(narrow, 2)[0], 'SLIPWAY');
+      assert.ok(!rowWords(narrow, 2).includes('idle'), 'a yard fitting a refit is not idle');
+      assert.ok(visible(narrow).some((text) => text.text === '2 RUNNING'));
+    } finally {
+      narrow.teardown();
+    }
+    const site = [
+      yard(1, StructureKind.Bastion),
+      yard(2, StructureKind.Foundry, { buildProgress: 0.648 }),
+    ];
+    for (const [width, says] of [
+      [COLUMN, 'under construction'],
+      [CODES, 'going up'],
+    ] as const) {
+      const world = await production(site, width);
+      try {
+        assert.deepEqual(rowWords(world, 1), ['FOUNDRY', says, '64%']);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('divides the time by a short draw, and says it in threat ink', async () => {
+    const yards = [yard(1, StructureKind.Bastion, { queue: [H], queueProgress: 0 })];
+    const total = statsFor(H).buildTimeS;
+    for (const [satisfaction, ink, words] of [
+      [1, DRESS.ink.text, `${total}s`],
+      [0.5, UI.threat, `${total * 2}s`],
+      [total / 98.5, UI.threat, '99s'],
+      [total / 99.5, UI.threat, '1:40'],
+    ] as const) {
+      const world = await production(yards, COLUMN, {
+        draw: { capacity: 3, demand: 6, satisfaction },
+      });
+      try {
+        const time = visible(world).find((text) => text.text === words);
+        assert.ok(time !== undefined, `${words} in ${rowWords(world, 0).join('|')}`);
+        assert.equal(time.style.fill, ink);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('prints a queue whole while it fits, then in codes, then counts the rest', async () => {
+    const queue = (kinds: UnitKind[]) => [
+      yard(1, StructureKind.Foundry, { queue: [H, ...kinds], queueProgress: 0.1 }),
+    ];
+    for (const [width, kinds, chips] of [
+      [COLUMN, [C, UnitKind.Tender, C], ['CORVETTE ×2', 'TENDER']],
+      [COLUMN, [C, S, C], ['CRV ×2', 'SCT']],
+      [COLUMN, [C, S, UnitKind.Cruiser], ['CRV', 'SCT', 'CRZ']],
+      [CODES, [C, S, C], ['CRV ×2', 'SCT']],
+      // Hulls, not classes: two scouts and a cruiser are the three left out.
+      [CODES, [C, S, UnitKind.Cruiser, S, C], ['CRV ×2', '+3']],
+    ] as const) {
+      const world = await production(queue([...kinds]), width);
+      try {
+        const words = rowWords(world, 0);
+        assert.deepEqual(words.slice(-chips.length), [...chips], words.join('|'));
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('counts the yards past its rows in the last one, and a press takes each in turn', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion),
+      yard(9, StructureKind.Slipway, { queue: [C], queueProgress: 0.5 }),
+      yard(4, StructureKind.Foundry, { queue: [H], queueProgress: 0 }),
+      yard(5, StructureKind.Foundry),
+      yard(6, StructureKind.Foundry, { buildProgress: 0.2 }),
+    ];
+    const world = await production(yards, COLUMN);
+    try {
+      assert.equal(rowWords(world, 0)[0], 'BASTION');
+      assert.equal(rowWords(world, 1)[0], 'FOUNDRY');
+      const soonest = `${Math.ceil(statsFor(C).buildTimeS / 2)}s`;
+      assert.deepEqual(rowWords(world, 2), [
+        '+3 YARDS',
+        soonest,
+        '1 running, 1 idle, 1 under construction',
+      ]);
+      const chart = chartOf(world);
+      const last = chart.yardButtons.at(-1)!;
+      const taken = [0, 1, 2, 3].map(() => {
+        chart.pressBarButton(last.x + 20, last.y + 20);
+        return [...chart.selected];
+      });
+      assert.deepEqual(taken, [[5], [6], [9], [5]], 'round the rest in turn');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lists what is not built while a row is spare and the mission lets the player build', async () => {
+    const world = await production([yard(1, StructureKind.Bastion)], CODES);
+    try {
+      assert.deepEqual(rowWords(world, 1), ['FOUNDRY', 'not built']);
+      assert.deepEqual(rowWords(world, 2), ['SLIPWAY', 'not built']);
+      assert.equal(chartOf(world).yardButtons.length, 1, 'what is not built is no control');
+      world.chart.setMissionLocks([{ ability: 'construction', reason: 'withheld' }]);
+      world.frame(1);
+      assert.deepEqual(rowWords(world, 1), []);
+      assert.deepEqual(rowWords(world, 0), ['BASTION', 'withheld', '—'], 'and is not idle');
+      assert.doesNotMatch(chartOf(world).yardButtons[0]!.hover!, /page/);
+    } finally {
+      world.teardown();
+    }
+    const none = await production([], COLUMN);
+    try {
+      none.chart.setMissionLocks([{ ability: 'construction', reason: 'withheld' }]);
+      none.frame(1);
+      assert.deepEqual(rowWords(none, 0), ['NO YARD']);
+      assert.deepEqual(column(none), {}, 'and nothing that could not move');
+      assert.ok(!visible(none).some((text) => / RUNNING$/.test(text.text)), 'nor a count');
+    } finally {
+      none.teardown();
+    }
+  });
+
+  it('selects a yard from its row, which opens the yard’s page, and says so', async () => {
+    const world = await production(
+      [yard(1, StructureKind.Bastion), yard(2, StructureKind.Foundry)],
+      CODES
+    );
+    try {
+      const chart = chartOf(world);
+      const row = chart.yardButtons.find((each) => each.label === 'FOUNDRY')!;
+      assert.ok(Math.min(row.w, row.h) >= 44);
+      assert.match(row.hover!, /^FOUNDRY: press to select it and open its page/);
+      assert.ok(chart.pressBarButton(row.x + row.w / 2, row.y + row.h / 2));
+      assert.deepEqual([...chart.selected], [2]);
+      assert.equal(chart.activeTab, 'units');
+      assert.equal(chart.activePage, StructureKind.Foundry);
+      // A placement armed holds the card on its CANCEL key, so the press drops it.
+      chart.pendingBuild = StructureKind.Refinery;
+      world.frame(1);
+      const bastion = chart.yardButtons.find((each) => each.label === 'BASTION')!;
+      chart.pressBarButton(bastion.x + 20, bastion.y + 20);
+      world.frame(1);
+      assert.equal(chart.pendingBuild, null);
+      assert.ok(
+        barNames(world).some((text) => text.text === UNIT_SHORT[H]),
+        'its page is open'
+      );
+      world.app.resize(1100, 720);
+      world.frame(1);
+      assert.equal(chart.consoleBlocks().production, undefined);
+      assert.deepEqual(chart.yardButtons, [], 'a dropped block takes its controls with it');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says what production runs on, where the block has room for the column', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion, { queue: [H, H], rally: { x: 600, y: 1600 } }),
+      yard(2, StructureKind.Foundry, { x: 600, y: 600, rally: { x: 1600, y: 600 } }),
+      yard(3, StructureKind.Slipway),
+    ];
+    const world = await production(yards, COLUMN, { crystal: 1240 });
+    try {
+      assert.deepEqual(column(world), {
+        BERTHS: '4 / 12 — 2 queued',
+        DRAW: '40 / 34 covered',
+        CRYSTAL: '1,240 banked',
+        RALLY: '2 of 3 yards',
+      });
+      for (const [id, words] of [
+        [1, '1,000 m at 180°'],
+        [2, '1,000 m at 090°'],
+        [3, 'none set'],
+      ] as const) {
+        chartOf(world).selected.clear();
+        chartOf(world).selected.add(id);
+        world.frame(1);
+        assert.equal(column(world).RALLY, words, `yard ${id}`);
+      }
+      // Two yards in hand: the one selected last, whose page is the one open (§9).
+      for (const [ids, words, page] of [
+        [[1, 2], '1,000 m at 090°', StructureKind.Foundry],
+        [[2, 1], '1,000 m at 180°', StructureKind.Bastion],
+      ] as const) {
+        const chart = chartOf(world);
+        chart.selected.clear();
+        for (const id of ids) chart.selected.add(id);
+        chart.onSelectionChanged();
+        world.frame(1);
+        assert.equal(chart.activePage, page);
+        assert.equal(column(world).RALLY, words, `yards ${ids}`);
+      }
+      world.chart.applySnapshot({
+        ...cannedSnapshot(400),
+        structures: yards,
+        berths: { used: 12, granted: 12 },
+        draw: { capacity: 4, demand: 6, satisfaction: 4 / 6 },
+        crystal: 0,
+      });
+      world.frame(1);
+      const short = column(world);
+      assert.equal(short.BERTHS, '12 / 12 — full');
+      assert.equal(short.DRAW, '4 / 6 short, lines at 67%');
+      assert.equal(short.CRYSTAL, 'none banked');
+    } finally {
+      world.teardown();
+    }
+    const middle = await production(yards, WORDS);
+    try {
+      const slot = chartOf(middle).consoleBlocks().production!;
+      assert.ok(slot.w >= 392 && slot.w < 580, `${slot.w}`);
+      assert.ok(!visible(middle).some((text) => text.text === 'BERTHS'));
+      assert.ok(rowWords(middle, 0).includes('building'), 'and still reads in words');
+    } finally {
+      middle.teardown();
+    }
+  });
+
+  it('reads the same words in every navy, each inside its row and clear of the next', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion, {
+        queue: [UnitKind.AbyssalSubmersible, C, C, S],
+        queueProgress: 0.1,
+      }),
+      yard(2, StructureKind.Foundry, { refit: { kind: RefitKind.Magazine, progress: 0 } }),
+      yard(3, StructureKind.Slipway, { buildProgress: 0.5 }),
+    ];
+    for (const width of [CODES, WORDS, COLUMN]) {
+      const seen = new Set<string>();
+      for (const faction of NAVIES) {
+        const draw = { capacity: 4, demand: 60, satisfaction: 0.07 };
+        const world = await production(yards, width, { draw }, faction);
+        try {
+          const slot = chartOf(world).consoleBlocks().production!;
+          const texts = visible(world);
+          for (const text of texts) {
+            assert.ok(text.x >= slot.x + 10, `${text.text} at ${width}`);
+            assert.ok(text.x + text.width <= slot.x + slot.w - 9, `${text.text} at ${width}`);
+            for (const other of texts) {
+              if (other === text || Math.abs(other.y - text.y) > 6) continue;
+              const apart =
+                other.x >= text.x + text.width - 1 || text.x >= other.x + other.width - 1;
+              assert.ok(apart, `${text.text} over ${other.text} at ${width}`);
+            }
+          }
+          // A refit's line time is its navy's own (docs/systems-progression.md §2).
+          const words = [0, 1, 2].map((row) => rowWords(world, row).join('|')).join('\n');
+          seen.add(words.replace(/\d+:\d\d/g, 'm:ss'));
+        } finally {
+          world.teardown();
+        }
+      }
+      assert.equal(seen.size, 1, [...seen].join('\n--\n'));
     }
   });
 });
@@ -10016,13 +13178,13 @@ describe('the refits on the Slipway’s page (#1785)', () => {
 
       const cells = (): Cell[] => (world.chart as unknown as { barButtons: Cell[] }).barButtons;
       const cell = (short: string): Cell => {
-        const found = cells().find((c) => c.label.startsWith(`${short} `));
+        const found = cells().find((c) => c.label === short);
         assert.ok(found !== undefined, `${short} is not on the Slipway's page`);
         return found;
       };
       const press = (short: string): unknown[][] => {
         world.log.calls.length = 0;
-        const at = barLabel(world.app, cell(short).label);
+        const at = barLabel(world, cell(short).label);
         world.app.canvas.dispatch('pointerdown', {
           button: 0,
           pointerId: 1,
@@ -10066,6 +13228,1418 @@ describe('the refits on the Slipway’s page (#1785)', () => {
         'Plate Refit: already on a line — a refit is fleet-wide and bought once'
       );
       assert.equal(cell('DRV').enabled, true, 'and the Drive is still for sale on the free yard');
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+  type Rect = { x: number; y: number; w: number; h: number };
+  type Button = Rect & {
+    label: string;
+    tab?: boolean;
+    menu?: boolean;
+    active: boolean;
+    hover?: string;
+  };
+  type Chart = {
+    selected: Set<number>;
+    onSelectionChanged(): void;
+    activeTab: string;
+    activePage: StructureKind;
+    pendingBuild: StructureKind | null;
+    pendingAttackMove: boolean;
+    navigating: boolean;
+    marquee: object | null;
+    barButtons: Button[];
+    barTexts: Text[];
+    barCapTexts: Text[];
+    barGraphics: Graphics;
+    glass: object | null;
+    selectionLabel: Text;
+    pointerOverWater: boolean;
+    pointerClient: { x: number; y: number };
+    pressBarButton(x: number, y: number): boolean;
+    kit: { inset: number };
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+  /** Every tab at once: a Bastion and a hull in hand (§9). */
+  const ALL = ['BUILD', 'FOUNDRY', 'SLIPWAY', 'BASTION', 'SQUAD'];
+
+  async function match(width: number, faction = Faction.Bathyarch, five = false, study = false) {
+    const world = await boot({ width, controlsStudy: study });
+    world.chart.setIdentity(0, faction);
+    world.chart.applySnapshot(cannedSnapshot(301));
+    const chart = chartOf(world);
+    if (five) {
+      chart.selected.add(21);
+      chart.onSelectionChanged();
+    }
+    chart.selected.add(11);
+    chart.onSelectionChanged();
+    chart.activeTab = 'squad';
+    world.frame(2);
+    return world;
+  }
+  /** The row as drawn: each tab with its word, and MENU with its word and its cap. */
+  const row = (world: Booted) => {
+    const chart = chartOf(world);
+    const drawn = chart.barButtons.map((button, i) => ({
+      button,
+      word: chart.barTexts[i]!,
+      cap: chart.barCapTexts[i]!,
+    }));
+    return {
+      tabs: drawn.filter(({ button }) => button.tab === true && button.menu !== true),
+      menu: drawn.find(({ button }) => button.menu === true)!,
+    };
+  };
+  /** Rests the pointer on MENU and returns the hint line as drawn. */
+  const hintOnMenu = (world: Booted): Text => {
+    const chart = chartOf(world);
+    const { x, y, w, h } = row(world).menu.button;
+    chart.pointerOverWater = true;
+    chart.pointerClient.x = x + w / 2;
+    chart.pointerClient.y = y + h / 2;
+    world.frame(1);
+    return chart.selectionLabel;
+  };
+  /** Runs `body` with every glyph `factor` of the shim's 0.55 em wide. */
+  const inFace = async (factor: number, body: () => Promise<void>): Promise<void> => {
+    const measure = CanvasTextMetrics.measureText.bind(CanvasTextMetrics);
+    const face = mock.method(CanvasTextMetrics, 'measureText', (...args: unknown[]) => {
+      const metrics = (measure as (...a: unknown[]) => CanvasTextMetrics)(...args);
+      return Object.assign(Object.create(metrics), { width: metrics.width * factor });
+    });
+    try {
+      await body();
+    } finally {
+      face.mock.restore();
+    }
+  };
+  const fills = (world: Booted) =>
+    chartOf(world)
+      .barGraphics.context.instructions.filter((each) => each.action === 'fill')
+      .map((each) => each.data.style as { color?: number; alpha?: number });
+
+  it('stands the frames’ two capsules, and the control is the whole of each', async () => {
+    const world = await match(1920);
+    try {
+      const panes: Array<Rect & { key: string; round?: boolean }> = [];
+      const chart = chartOf(world);
+      chart.glass = {
+        host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+        sync: (_dress: unknown, rects: typeof panes) => panes.splice(0, panes.length, ...rects),
+        dispose: () => {},
+      };
+      world.frame(1);
+      const y = 720 - CONSOLE_HEIGHT;
+      const { tabs, menu } = row(world);
+      assert.deepEqual(
+        tabs.map(({ button }) => [button.label, button.x, button.y, button.w, button.h]),
+        ['BUILD', 'FOUNDRY', 'SLIPWAY', 'SQUAD'].map((label, i) => [label, 12 + i * 88, y, 86, 44])
+      );
+      const rect = ({ x, y, w, h }: Rect) => [x, y, w, h];
+      assert.deepEqual(rect(menu.button), [1920 - 148, y, 140, 44]);
+      const pane = (key: string) => panes.find((each) => each.key === key)!;
+      assert.deepEqual(rect(pane('tabs')), [8, y, 360, 44]);
+      assert.deepEqual(rect(pane('menu')), rect(menu.button));
+      assert.ok(pane('tabs').round === true && pane('menu').round === true);
+      // Its far corners open the menu too.
+      const before = world.log.names().filter((name) => name === 'onOpenMenu').length;
+      chart.pressBarButton(menu.button.x + 2, y + 2);
+      chart.pressBarButton(menu.button.x + 138, y + 42);
+      const after = world.log.names().filter((name) => name === 'onOpenMenu').length;
+      assert.equal(after - before, 2);
+      chart.glass = null;
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('sets each word as the frames do, and lights the page on show in no ink', async () => {
+    for (const [faction, size] of [
+      [Faction.Bathyarch, 13],
+      [Faction.Pelagia, 12],
+      [Faction.Directorate, 13],
+      [Faction.Hadron, 12],
+    ] as const) {
+      const world = await match(1920, faction);
+      try {
+        const { tabs, menu } = row(world);
+        for (const { button, word } of tabs) {
+          assert.equal(word.style.fontFamily, DRESS.fontDisplay, button.label);
+          assert.equal(word.style.fontWeight, DRESS.displayWeight);
+          assert.equal(word.style.fontSize, size);
+          assert.equal(word.style.fill, button.active ? CHROME.text : CHROME.textDim);
+          assert.ok(!word.style.dropShadow, 'a place is not lit');
+          const [left, right] = [word.x - button.x, button.x + button.w - word.x - word.width];
+          assert.ok(Math.abs(left - right) <= 1, `${button.label}: ${left} and ${right}`);
+        }
+        assert.deepEqual(
+          tabs.filter(({ button }) => button.active).map(({ button }) => button.label),
+          ['SQUAD']
+        );
+        const pills = fills(world).filter((f) => f.color === 0xffffff && f.alpha === 0.13);
+        assert.equal(pills.length, 1, 'one white pill, under the page on show');
+        const lines = chartOf(world).barGraphics.context.instructions.filter((each) => {
+          const style = each.data.style as { color?: number; alpha?: number };
+          return each.action === 'stroke' && style.color === 0xffffff && style.alpha === 0.55;
+        });
+        assert.equal(lines.length, 1, 'and one white line along its top');
+        assert.equal(menu.word.text, 'MENU');
+        assert.equal(menu.word.style.fontFamily, DRESS.fontBody);
+        assert.deepEqual([menu.word.style.fontSize, menu.word.style.fontWeight], [14, '600']);
+        assert.equal(menu.word.style.fill, CHROME.text);
+        assert.equal(menu.word.x, menu.button.x + 38, 'clear of its three lines');
+        assert.equal(menu.cap.text, 'ESC');
+        assert.equal(menu.cap.style.fontFamily, DRESS.fontData);
+        assert.equal(menu.cap.style.fill, CHROME.textDim);
+        assert.ok(menu.word.x + menu.word.width < menu.cap.x - 6, 'and of its cap');
+        assert.equal(menu.cap.x + Math.ceil(menu.cap.width) + 6, menu.button.x + 140 - 14);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('gives up MENU’s cap, then the tabs’ width, and keeps every word off the rim', async () => {
+    /** Off its tab's sides, and off the band at the capsule's ends. */
+    const keepsClear = (world: Booted, where: string): void => {
+      const { tabs } = row(world);
+      tabs.forEach(({ button, word }, i) => {
+        const clear = i === 0 || i === tabs.length - 1 ? 6 : 2;
+        assert.ok(word.width <= button.w - 2 * clear, `${where}: ${button.label}`);
+        assert.ok(word.x >= button.x + clear, `${where}: ${button.label}`);
+      });
+    };
+    // 0.935 em a glyph, over the widest word of any navy, the Knights' FOUNDRY at 0.923.
+    await inFace(1.7, async () => {
+      for (const faction of NAVIES) {
+        const world = await match(1280, faction, true);
+        try {
+          let last = 0;
+          for (const width of [360, 420, 480, 540, 569, 570, 578, 611, 612, 900]) {
+            world.app.resize(width, 720);
+            world.frame(1);
+            const { tabs, menu } = row(world);
+            assert.deepEqual(
+              tabs.map(({ button }) => button.label),
+              ALL
+            );
+            const where = `at ${width}`;
+            const full = width >= 612;
+            assert.equal(menu.button.w, full ? 140 : 98, where);
+            assert.equal(menu.cap.visible, full, where);
+            assert.equal(menu.button.x + menu.button.w, width - 8, where);
+            // 88 units a tab down to 570, and evenly under it.
+            const pitch = Math.min(88, Math.floor((width - 130) / 5));
+            tabs.forEach(({ button }, i) =>
+              assert.deepEqual([button.x, button.w], [12 + i * pitch, pitch - 2], where)
+            );
+            assert.ok(pitch - 2 >= 44, `${where}: a tab under §11's floor`);
+            const end = 8 + 5 * pitch + 8;
+            assert.ok(end + 8 <= menu.button.x, `${where}: the capsules touch`);
+            const sizes = new Set(tabs.map(({ word }) => word.style.fontSize));
+            assert.equal(sizes.size, 1, `${where}: one row, one size`);
+            const [size] = sizes;
+            assert.ok(Number(size) >= last, `${where}: a wider row set its words smaller`);
+            last = Number(size);
+            // The console's own blocks need 578 units (`BLOCK_W`).
+            if (width >= 578) {
+              assert.ok(last > 9, `${where}: a word at the floor`);
+              keepsClear(world, where);
+            }
+          }
+        } finally {
+          world.teardown();
+        }
+      }
+    });
+    // In the shim's own face the words fit further down, and the row's ends count.
+    for (const faction of NAVIES) {
+      const world = await match(1280, faction, true);
+      try {
+        for (const width of [570, 540, 480]) {
+          world.app.resize(width, 720);
+          world.frame(1);
+          keepsClear(world, `five tabs at ${width}`);
+        }
+        // Nothing in hand, so a long word ends the row, where the rim bends.
+        const chart = chartOf(world);
+        chart.selected.clear();
+        chart.onSelectionChanged();
+        chart.activePage = StructureKind.Foundry;
+        // Narrowing, so a size kept from the wider row would show.
+        for (const width of [360, 330, 324, 318]) {
+          world.app.resize(width, 720);
+          world.frame(1);
+          assert.equal(row(world).tabs.at(-1)!.button.label, 'SLIPWAY');
+          keepsClear(world, `three tabs at ${width}`);
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('holds MENU whole while the tabs that stand leave it room', async () => {
+    for (const [tabs, whole] of [
+      [5, 612],
+      [4, 524],
+      [3, 436],
+    ] as const) {
+      const world = await match(1280, Faction.Bathyarch, tabs === 5);
+      try {
+        const chart = chartOf(world);
+        if (tabs === 3) {
+          chart.selected.clear();
+          chart.onSelectionChanged();
+        }
+        for (const [width, w] of [
+          [whole, 140],
+          [whole - 1, 98],
+        ] as const) {
+          world.app.resize(width, 720);
+          world.frame(1);
+          assert.equal(row(world).tabs.length, tabs);
+          assert.equal(row(world).menu.button.w, w, `${tabs} tabs at ${width}`);
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('names Esc in the drawn hint wherever a narrow window took MENU’s cap', async () => {
+    // 0.616 em a glyph, over the widest data face, Space Mono at 0.612.
+    await inFace(1.12, async () => {
+      for (const faction of NAVIES) {
+        const world = await match(1280, faction, true);
+        try {
+          for (const width of [420, 480, 540, 578, 611, 612, 740, 1280]) {
+            world.app.resize(width, 720);
+            world.frame(1);
+            const line = hintOnMenu(world);
+            assert.ok(line.text.startsWith('MENU  ·  ESC key'), `at ${width}: ${line.text}`);
+            const end = line.x + line.width;
+            assert.ok(end <= width - 12, `at ${width}: ${end} px, off the screen`);
+          }
+        } finally {
+          world.teardown();
+        }
+      }
+    });
+  });
+
+  it('wears ESC exactly while Esc opens the menu, and moves nothing when it does not', async () => {
+    const states: Array<[string, boolean, (world: Booted) => void]> = [
+      ['nothing pending', true, () => {}],
+      ['a placement', false, (w) => (chartOf(w).pendingBuild = StructureKind.Foundry)],
+      ['an attack-move', false, (w) => (chartOf(w).pendingAttackMove = true)],
+      ['a destination', false, (w) => w.chart.armDestination()],
+      ['NAV', false, (w) => w.chart.toggleNavigation()],
+    ];
+    for (const [what, opens, arm] of states) {
+      const world = await match(1920, Faction.Bathyarch, false, true);
+      try {
+        const rest = row(world).menu;
+        const at = [rest.button.x, rest.button.w, rest.word.x];
+        arm(world);
+        world.frame(1);
+        const { menu } = row(world);
+        assert.equal(menu.cap.visible, opens, what);
+        assert.deepEqual([menu.button.x, menu.button.w, menu.word.x], at, what);
+        // The hint line names the key on the same terms.
+        const does = 'settings and controls  ·  the way out of the match';
+        const says = opens ? `MENU  ·  ESC key  ·  ${does}` : `MENU  ·  ${does}`;
+        assert.equal(hintOnMenu(world).text, says, what);
+        dispatchWindow('keydown', { code: 'Escape', preventDefault: () => {} });
+        assert.equal(world.log.names().includes('onOpenMenu'), opens, `${what}: the key itself`);
+        // Let go, the next press opens it, and the cap is back to say so.
+        world.frame(1);
+        assert.equal(row(world).menu.cap.visible, true, `${what}, let go`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('keeps the cap through a selection box, and one tab where there is no economy', async () => {
+    const world = await match(1920);
+    try {
+      const chart = chartOf(world);
+      chart.marquee = { x0: 10, y0: 10, x1: 90, y1: 90 };
+      world.frame(1);
+      assert.equal(row(world).menu.cap.visible, true);
+      chart.marquee = null;
+      world.chart.setMissionLocks([{ ability: 'construction', reason: 'withheld' }]);
+      world.frame(1);
+      const { tabs } = row(world);
+      assert.deepEqual(
+        tabs.map(({ button }) => [button.label, button.x, button.w]),
+        [['SQUAD', 12, 86]]
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
+  type Rect = { x: number; y: number; w: number; h: number };
+  type Chart = {
+    selected: Set<number>;
+    onSelectionChanged(): void;
+    ladderNames: Record<'lid' | 'shelf' | 'mid' | 'abyss' | 'duct', Text>;
+    orderedDepth: Text;
+    ribbonReadout: Text;
+    readoutCapsule: Rect | null;
+    ribbonGraphics: Graphics;
+    glass: object | null;
+  };
+  type Staged = { id: number; depth: number; depthOrder?: number; pressureRating?: number };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+
+  /** The canned match as `faction`, the staged hulls in hand at their depths. */
+  async function match(hulls: Staged[], faction = Faction.Directorate, height = 1080) {
+    const world = await boot({ width: 1920 });
+    world.app.resize(1920, height);
+    world.chart.setIdentity(0, faction);
+    stage(world, hulls);
+    world.frame(2);
+    return world;
+  }
+  let tick = 301;
+  function stage(world: Booted, hulls: Staged[]): void {
+    const base = cannedSnapshot(tick++);
+    world.chart.applySnapshot({
+      ...base,
+      units: base.units.map((unit) => ({
+        ...unit,
+        pressureRating: 3,
+        ...hulls.find(({ id }) => id === unit.id),
+      })),
+    });
+    const chart = chartOf(world);
+    chart.selected.clear();
+    for (const { id } of hulls) chart.selected.add(id);
+    chart.onSelectionChanged();
+  }
+
+  type Drawn = { how: string; color: number; alpha: number; width: number; steps: Step[] };
+  type Step = { action: string; data: number[] };
+  /** What the ladder's layer holds, in the order it is painted. */
+  const drawn = (world: Booted): Drawn[] =>
+    chartOf(world).ribbonGraphics.context.instructions.map((each) => {
+      const { style, path } = each.data as unknown as {
+        style: { color: number; alpha: number; width?: number };
+        path: GraphicsPath;
+      };
+      return {
+        how: each.action,
+        color: style.color,
+        alpha: style.alpha,
+        width: style.width ?? 0,
+        // A fill's own shapes: Pixi opens each path at the last one's end.
+        steps: (path.instructions as unknown as Step[]).filter(
+          ({ action }) => each.action === 'stroke' || action !== 'moveTo'
+        ),
+      };
+    });
+  /** The circles of radius `r`, filled or stroked, with where each falls in the painting. */
+  const circles = (world: Booted, how: string, r: number) =>
+    drawn(world).flatMap(({ how: did, color, alpha, width, steps }, at) =>
+      did !== how
+        ? []
+        : steps
+            .filter(({ action, data }) => action === 'circle' && data[2] === r)
+            .map(({ data }) => ({ x: data[0]!, y: data[1]!, color, alpha, width, at }))
+    );
+  /** The tube at 1,920 by `height`, from the doc's own numbers. */
+  const depthAt = (m: number, height = 1080): number => {
+    const top = 74 + 14;
+    const foot = height - 246 - 62 - 8 - 14;
+    return top + ((foot - top) * m) / 3000;
+  };
+  const near = (a: number, b: number, by = 1e-6): boolean => Math.abs(a - b) <= by;
+  const middle = (text: Text): number => text.y + text.height / 2;
+
+  it("draws the frames' own case in all four navies", async () => {
+    for (const faction of NAVIES) {
+      const world = await match([{ id: 11, depth: 1140, depthOrder: 1200 }], faction);
+      try {
+        const chart = chartOf(world);
+        const who = DRESS.name;
+        const dots = circles(world, 'fill', 3.5);
+        assert.equal(dots.length, 1, `${who}: one dot`);
+        assert.ok(near(dots[0]!.y, depthAt(1140)) && dots[0]!.x === 23, `${who}: at its depth`);
+        assert.equal(dots[0]!.color, UI.friendly);
+        const rings = circles(world, 'stroke', 8.5).filter(({ width }) => width === 2);
+        assert.equal(rings.length, 1, `${who}: one ring round it`);
+        assert.ok(near(rings[0]!.y, depthAt(1140)) && rings[0]!.color === UI.friendly);
+        assert.equal(circles(world, 'stroke', 8.5).length, 3, `${who}: and its light, twice`);
+
+        // Its order: nine dashes round the depth ordered, and that depth
+        // beside them, 12 under their middle.
+        const order = drawn(world).filter(({ how, width }) => how === 'stroke' && width === 1.3);
+        const arcs = order.flatMap(({ steps }) => steps.filter(({ action }) => action === 'arc'));
+        assert.equal(arcs.length, 9, `${who}: a dashed ring`);
+        for (const { data } of arcs) {
+          assert.ok(data[0] === 23 && near(data[1]!, depthAt(1200)) && data[2] === 8);
+        }
+        assert.deepEqual([order[0]!.color, order[0]!.alpha], [UI.friendly, 0.9]);
+        const figure = chart.orderedDepth;
+        assert.ok(figure.visible);
+        assert.equal(figure.text, '\u2192 1,200 m');
+        assert.equal(figure.style.fill, UI.friendly);
+        assert.equal(figure.style.fontFamily, DRESS.fontData, `${who}: in its data face`);
+        assert.equal(figure.style.fontSize, 12);
+        assert.equal(figure.x, 44);
+        assert.ok(near(middle(figure), depthAt(1200) + 12, 0.5), `${who}: under its ring`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('shows every hull in hand, and a crushed one over the rest', async () => {
+    const world = await match([
+      { id: 11, depth: 900, depthOrder: 1700 },
+      // Rated to 1,800 m, and under it: the water is crushing this one.
+      { id: 12, depth: 2300, pressureRating: 2 },
+      { id: 13, depth: 1000, depthOrder: 600 },
+    ]);
+    try {
+      const chart = chartOf(world);
+      const rings = circles(world, 'stroke', 8.5).filter(({ width }) => width === 2);
+      const dots = circles(world, 'fill', 3.5);
+      assert.deepEqual(
+        dots.map(({ y }) => Math.round(y)),
+        [900, 1000, 2300].map((m) => Math.round(depthAt(m))),
+        'a dot for each, the crushed hull painted last'
+      );
+      assert.deepEqual(
+        dots.map(({ color }) => color),
+        [UI.friendly, UI.friendly, UI.threat]
+      );
+      assert.deepEqual(
+        rings.map(({ color }) => color),
+        [UI.friendly, UI.friendly, UI.threat]
+      );
+      assert.ok(
+        Math.min(...dots.map(({ at }) => at)) > Math.max(...rings.map(({ at }) => at)),
+        'every dot over every ring'
+      );
+      // The light is the lead hull's alone, whose depth the readout gives.
+      const light = circles(world, 'stroke', 8.5).filter(({ width }) => width > 2);
+      assert.equal(light.length, 2);
+      for (const { y, color } of light)
+        assert.ok(near(y, depthAt(900)) && color === UI.friendly, 'round the lead');
+      assert.match(chart.ribbonReadout.text, /^900 m/, 'the premise: the lead is the readout');
+
+      // Two orders, two dashed rings, a hairline to each and one figure.
+      const strokes = drawn(world).filter(({ how, width }) => how === 'stroke' && width === 1.3);
+      assert.deepEqual(
+        strokes.map(({ steps }) =>
+          Math.round(steps.find(({ action }) => action === 'arc')!.data[1]!)
+        ),
+        [1700, 600].map((m) => Math.round(depthAt(m)))
+      );
+      const ways = drawn(world).filter(({ how, alpha }) => how === 'fill' && alpha === 0.45);
+      assert.equal(ways.length, 2, 'a hairline to each');
+      for (const { steps } of ways) {
+        const [x, y, w, h] = steps.find(({ action }) => action === 'rect')!.data;
+        assert.deepEqual([x, w], [22.5, 1]);
+        assert.ok(h! > 0);
+        const ends = [depthAt(600) + 8, depthAt(1000) - 8.5, depthAt(900) + 8.5, depthAt(1700) - 8];
+        assert.ok(
+          (y! > ends[0]! && y! + h! < ends[1]!) || (y! > ends[2]! && y! + h! < ends[3]!),
+          `${y} to ${y! + h!}: from ring to ring`
+        );
+      }
+      assert.equal(chart.orderedDepth.text, '\u2192 1,700 m', "the first hull's that has one");
+      stage(world, [
+        { id: 11, depth: 900 },
+        { id: 13, depth: 900, depthOrder: 600 },
+      ]);
+      world.frame(1);
+      assert.equal(chart.orderedDepth.text, '\u2192 600 m');
+      stage(world, [{ id: 11, depth: 900 }]);
+      world.frame(1);
+      assert.equal(chart.orderedDepth.visible, false, 'no order, no figure');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lights the lead in the threat ink while the water crushes it', async () => {
+    const world = await match([{ id: 11, depth: 2300, pressureRating: 2 }]);
+    try {
+      for (const { color } of circles(world, 'stroke', 8.5)) assert.equal(color, UI.threat);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('gives each band its water, and hatches the Lid and the duct', async () => {
+    const world = await match([{ id: 11, depth: 700 }]);
+    try {
+      const fills = drawn(world).filter(({ how, steps }) => how === 'fill' && steps[0]);
+      const span = (steps: Step[]): [number, number] => {
+        const points = steps.find(({ action }) => action === 'poly')!.data[0] as unknown;
+        const ys = (points as number[]).filter((_, i) => i % 2 === 1);
+        return [Math.min(...ys), Math.max(...ys)];
+      };
+      const waters = [
+        [UI.threat, 0.1, 0, 150],
+        [0x4696aa, 0.42, 150, 400],
+        [0x28608c, 0.46, 400, 1800],
+        [0x162c56, 0.6, 1800, 3000],
+      ] as const;
+      for (const [color, alpha, from, to] of waters) {
+        const water = fills.filter((each) => each.color === color && each.alpha === alpha);
+        assert.equal(water.length, 1, `${from} m`);
+        const [y0, y1] = span(water[0]!.steps);
+        assert.ok(near(y0, depthAt(from)) && near(y1, depthAt(to)), `${from} to ${to} m`);
+      }
+      // The bounds, 4 past the tube each side.
+      const bounds = fills.find(({ color, alpha }) => color === CHROME.frame && alpha === 0.65)!;
+      assert.deepEqual(
+        bounds.steps.map(({ data }) => [data[0], Math.round(data[1]! + 0.5), data[2]]),
+        [150, 400, 1800].map((m) => [13, Math.round(depthAt(m)), 20])
+      );
+
+      const stripes = (width: number) =>
+        drawn(world)
+          .filter((each) => each.how === 'stroke' && each.width === width)
+          .map(({ color, alpha, steps }) => {
+            const ends = steps.map(({ data }) => data as [number, number]);
+            const ys = ends.map(([, y]) => y);
+            const fall = Math.sign(ends[1]![1] - ends[0]![1]);
+            return { color, alpha, fall, from: Math.min(...ys), to: Math.max(...ys) };
+          });
+      const [lid] = stripes(1.8);
+      assert.deepEqual([lid!.color, lid!.alpha, lid!.fall], [UI.threat, 0.85, -1], 'the Lid');
+      assert.ok(lid!.from >= depthAt(0) && lid!.to <= depthAt(150) + 1e-6);
+      const duct = stripes(1.4);
+      assert.equal(duct.length, 2, 'the duct, in two halves round its line');
+      for (const { color, alpha, fall } of duct)
+        assert.deepEqual([color, alpha, fall], [CHROME.tells, 0.9, 1], 'the other way');
+      assert.ok(duct[0]!.from >= depthAt(1100) - 1e-6 && duct[1]!.to <= depthAt(1300) + 1e-6);
+      assert.ok(duct[0]!.to <= depthAt(1200) - 2.5 + 1e-6, 'clear of the thermocline over it');
+      assert.ok(duct[1]!.from >= depthAt(1200) + 2.5 - 1e-6, 'and under it');
+
+      // The thermocline: 16 across at 1,200 m, 3 on and 2 off.
+      const layer = fills.find(({ color, alpha }) => color === CHROME.tells && alpha === 1)!;
+      assert.deepEqual(
+        layer.steps.map(({ data }) => [data[0], data[2]]),
+        [
+          [15, 3],
+          [20, 3],
+          [25, 3],
+          [30, 1],
+        ]
+      );
+      for (const { data } of layer.steps) assert.ok(near(data[1]! + data[3]! / 2, depthAt(1200)));
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('names the waters beside it at 12 px in the body face, while a hull is in hand', async () => {
+    const SAYS = { lid: 'LID', shelf: 'SHELF', mid: 'MID', abyss: 'ABYSS', duct: 'DUCT' };
+    for (const faction of NAVIES) {
+      const world = await match([{ id: 11, depth: 700 }], faction);
+      try {
+        const { ladderNames, orderedDepth } = chartOf(world);
+        const at = { lid: 75, shelf: 275, mid: 800, abyss: 2400 };
+        for (const [name, text] of Object.entries(ladderNames) as Array<
+          [keyof typeof SAYS, Text]
+        >) {
+          assert.equal(text.text, SAYS[name]);
+          assert.ok(text.visible);
+          assert.equal(text.x, 44, '6 clear of the pane');
+          assert.equal(text.style.fontFamily, DRESS.fontBody, DRESS.name);
+          assert.deepEqual([text.style.fontSize, text.style.fontWeight], [12, '600']);
+          const ink = { lid: UI.threat, duct: CHROME.tells }[name as string] ?? CHROME.textDim;
+          assert.equal(text.style.fill, ink, name);
+          const wanted = name === 'duct' ? depthAt(1200) - 16 : depthAt(at[name]);
+          assert.ok(near(middle(text), wanted, 0.5), `${name} at ${middle(text)}, not ${wanted}`);
+          const { color, alpha } = text.style.dropShadow as TextDropShadow;
+          assert.deepEqual([color, alpha], [0x000000, 0.9], 'its dark shadow');
+        }
+        assert.ok(orderedDepth.style.dropShadow, 'and the depth ordered wears it');
+        chartOf(world).selected.clear();
+        chartOf(world).onSelectionChanged();
+        world.frame(1);
+        for (const text of Object.values(ladderNames)) assert.equal(text.visible, false);
+        assert.equal(drawn(world).length, 0, 'nothing in hand, nothing drawn');
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it("keeps the Lid's name in the threat ink of the palette in force", async () => {
+    const world = await match([{ id: 11, depth: 700, depthOrder: 900 }]);
+    try {
+      for (const name of PALETTE_NAMES) {
+        world.chart.setPalette(name);
+        world.frame(1);
+        assert.equal(chartOf(world).ladderNames.lid.style.fill, PALETTES[name].ui.threat, name);
+        assert.equal(chartOf(world).orderedDepth.style.fill, PALETTES[name].ui.friendly, name);
+      }
+    } finally {
+      world.chart.setPalette('standard');
+      world.teardown();
+    }
+  });
+
+  it('drops the figure\u2019s arrow under a panel, and nowhere else', async () => {
+    const world = await match([{ id: 11, depth: 700, depthOrder: 1700 }]);
+    const chart = chartOf(world);
+    try {
+      const y = depthAt(1700) + 12;
+      const wide = chart.orderedDepth.width;
+      const end = 44 + wide;
+      assert.ok(end > RIBBON_UNITS, `the premise: ${end} runs past the orders panel's edge`);
+      const cases: Array<[string, PanelRect, boolean]> = [
+        ['the panel beside it', { x: RIBBON_UNITS, y: 74, width: 288, height: y - 74 }, true],
+        ['ending over it', { x: RIBBON_UNITS, y: 74, width: 288, height: y - 6 - 74 }, false],
+        ['starting past its end', { x: end + 1, y: 74, width: 288, height: 900 }, false],
+      ];
+      for (const [what, panel, covered] of cases) {
+        for (let frame = 0; frame < 3; frame++) {
+          world.chart.setPanelRects([panel]);
+          world.frame(1);
+          const says = covered ? '1,700 m' : '\u2192 1,700 m';
+          assert.equal(chart.orderedDepth.text, says, `${what}, frame ${frame}`);
+        }
+        if (covered) {
+          const { x, width } = chart.orderedDepth;
+          assert.ok(x + width <= RIBBON_UNITS + 1, `${x + width}: clear of the panel`);
+        }
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('gives up the hatch and the name of a duct too short to draw', async () => {
+    const short = 246 + 62 + 8 + 28 + 74;
+    for (const [tube, stands] of [
+      [89, false],
+      [91, true],
+    ] as const) {
+      const world = await match([{ id: 11, depth: 700 }], Faction.Directorate, short + tube);
+      try {
+        const hatch = drawn(world).filter((each) => each.how === 'stroke' && each.width === 1.4);
+        assert.equal(chartOf(world).ladderNames.duct.visible, stands, `${tube} tall`);
+        assert.equal(hatch.length > 0, stands, `${tube} tall`);
+        const layer = drawn(world).filter(
+          ({ color, alpha }) => color === CHROME.tells && alpha === 1
+        );
+        assert.equal(layer.length, 1, 'the thermocline stands');
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('is not drawn where its names could not stand apart', async () => {
+    const short = 246 + 62 + 8 + 28 + 74;
+    for (const [tube, stands] of [
+      [74, false],
+      [75, true],
+    ] as const) {
+      const world = await match([{ id: 11, depth: 700 }], Faction.Directorate, short + tube);
+      try {
+        const { ladderNames, ribbonReadout } = chartOf(world);
+        assert.equal(drawn(world).length > 0, stands, `${tube} tall`);
+        assert.equal(ladderNames.shelf.visible, stands, `${tube} tall`);
+        assert.equal(ribbonReadout.visible, stands, `${tube} tall: and its readout with it`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it("breaks the Directorate's 400 m line round a word that stands on it", async () => {
+    for (const height of [700, 768, 900, 921]) {
+      const world = await match([{ id: 11, depth: 1140 }], Faction.Directorate, height);
+      try {
+        const chart = chartOf(world);
+        const y = depthAt(400, height);
+        let struck = 0;
+        for (let order = 0; order <= 500; order += 10) {
+          stage(world, [{ id: 11, depth: 1140, depthOrder: order }]);
+          world.frame(1);
+          const where = `ordered to ${order} m, ${height} tall`;
+          const dashes = drawn(world)
+            .filter(
+              ({ how, color, alpha }) => how === 'fill' && color === CHROME.frame && alpha === 0.55
+            )
+            .flatMap(({ steps }) => steps.map(({ data }) => data));
+          assert.equal(dashes[0]?.[0], 29, `${where}: the line leaves the tube`);
+          for (const word of [...Object.values(chart.ladderNames), chart.orderedDepth]) {
+            if (!word.visible || Math.abs(middle(word) - y) >= 8) continue;
+            struck += 1;
+            for (const [x, , w] of dashes) {
+              assert.ok(
+                x! + w! <= word.x - 4 || x! >= word.x + word.width + 4,
+                `${where}: a dash at ${x} runs into ${word.text}`
+              );
+            }
+          }
+          // On the bound it runs out of, whose middle is the depth.
+          for (const [, top, , h] of dashes) assert.ok(near(top! + h! / 2, y), `${where}: ${top}`);
+        }
+        assert.ok(struck > 3, `the premise at ${height}: ${struck} orders stand on the line`);
+        stage(world, [{ id: 11, depth: 1140, depthOrder: 1200 }]);
+        world.frame(1);
+        const whole = drawn(world).filter(
+          ({ color, alpha }) => color === CHROME.frame && alpha === 0.55
+        );
+        const count = whole.reduce((sum, { steps }) => sum + steps.length, 0);
+        assert.equal(count, 16, `${height}: whole again, 29 to 92 at 2 on and 2 off`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('writes a depth over that line, which stays whole, from 922 units of height up', async () => {
+    for (const height of [922, 1000, 1018, 1080, 1440]) {
+      const world = await match([{ id: 11, depth: 1140 }], Faction.Directorate, height);
+      try {
+        const chart = chartOf(world);
+        const y = depthAt(400, height);
+        let over = 0;
+        for (let order = 0; order <= 600; order += 5) {
+          stage(world, [{ id: 11, depth: 1140, depthOrder: order }]);
+          world.frame(1);
+          const where = `ordered to ${order} m, ${height} tall`;
+          const line = drawn(world).filter(
+            ({ how, color, alpha }) => how === 'fill' && color === CHROME.frame && alpha === 0.55
+          );
+          const dashes = line.reduce((sum, { steps }) => sum + steps.length, 0);
+          assert.equal(dashes, 16, `${where}: 29 to 92 at 2 on and 2 off`);
+          // As drawn, so the half unit a seat is rounded by is in it.
+          const at = middle(chart.orderedDepth);
+          assert.ok(Math.abs(at - y) >= 8 - 1e-6, `${where}: ${at} is on the line at ${y}`);
+          assert.equal(at < y, order < 400, `${where}: its own side of the line`);
+          if (order < 400 && depthAt(order, height) + 12 > y - 8) {
+            over += 1;
+            assert.ok(at > y - 9.01, `${where}: ${y - at} over the line, not 8`);
+          }
+        }
+        assert.ok(over > 3, `the premise at ${height}: ${over} orders wanted the line's place`);
+      } finally {
+        world.teardown();
+      }
+    }
+    // No other navy has the line, so none moves a depth for it.
+    for (const faction of NAVIES.filter((navy) => navy !== Faction.Directorate)) {
+      const world = await match([{ id: 11, depth: 1140, depthOrder: 380 }], faction);
+      try {
+        const at = middle(chartOf(world).orderedDepth);
+        assert.ok(near(at, depthAt(380) + 12, 0.5), `${DRESS.name}: 12 under its ring`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('keeps the focus tick clear of a ring, and the click preview across the tube', async () => {
+    const world = await match([{ id: 11, depth: 900 }]);
+    try {
+      const chart = chartOf(world) as unknown as {
+        previewPing: boolean;
+        pointerOverWater: boolean;
+      };
+      world.conn.raiseFocusBy(world.conn.focusDepth() - 900);
+      world.frame(1);
+      const y = depthAt(900);
+      const tick = drawn(world).filter(({ color, alpha }) => color === UI.text && alpha === 0.85);
+      assert.equal(tick.length, 1, 'one tick, in the text ink');
+      const points = tick[0]!.steps[0]!.data[0] as unknown as number[];
+      [33, y, 38, y - 4, 38, y + 4].forEach((at, i) => {
+        assert.ok(near(points[i]!, at), `${points}: a chevron at the focus's depth`);
+      });
+      const ring = circles(world, 'stroke', 8.5).find(({ width }) => width === 2)!;
+      assert.ok(near(ring.y, y), 'the premise: a hull at the depth the focus is at');
+      assert.ok(points[0]! >= ring.x + 8.5 + 1, "its point is clear of that hull's ring");
+
+      // The preview: a bar across the tube at the depth the click would order,
+      // in the ink of its cost.
+      const costs = [
+        [{ crushes: true, dives: true }, UI.threat, 1],
+        [{ crushes: false, dives: true }, sigColor(DEPTH.DESCENT_SIG), 0.8],
+        [{ crushes: false, dives: false }, UI.accent, 0.8],
+      ] as const;
+      for (const [cost, ink, alpha] of costs) {
+        const preview = mock.method(
+          chart as unknown as { clickPreview(): unknown },
+          'clickPreview',
+          () => ({ depthM: 1500, seconds: 60, ...cost })
+        );
+        chart.previewPing = true;
+        chart.pointerOverWater = true;
+        world.frame(1);
+        preview.mock.restore();
+        const bars = drawn(world).filter(({ steps }) => {
+          const [x, , w, h] = steps[0]!.data;
+          return steps[0]!.action === 'rect' && x === 13 && w === 20 && h === 4;
+        });
+        assert.equal(bars.length, 1, 'one bar, 20 across');
+        assert.deepEqual([bars[0]!.color, bars[0]!.alpha], [ink, alpha]);
+        assert.ok(near(bars[0]!.steps[0]!.data[1]! + 2, depthAt(1500)));
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('stands in its pane, level with the orders panel, which ends at 384', async () => {
+    const world = await match([{ id: 11, depth: 700 }]);
+    try {
+      const chart = chartOf(world);
+      const panes: PaneRect[] = [];
+      chart.glass = {
+        host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+        sync: (_dress: unknown, rects: PaneRect[]) => panes.splice(0, panes.length, ...rects),
+        dispose: () => {},
+      };
+      world.frame(1);
+      const pane = panes.find(({ key }) => key === 'ribbon')!;
+      assert.deepEqual([pane.x, pane.y, pane.w], [8, 74, 30]);
+      assert.equal(pane.y + pane.h, chart.readoutCapsule!.y - 8, '8 over the capsule');
+      assert.equal(depthAt(0), pane.y + 14);
+      assert.ok(near(depthAt(3000), pane.y + pane.h - 14));
+      assert.deepEqual(
+        [RIBBON_PANE_X, RIBBON_PANE_WIDTH, RIBBON_TOP, RIBBON_END, RIBBON_X, RIBBON_WIDTH],
+        [8, 30, 74, 14, 17, 12]
+      );
+
+      // The orders panel: rim to rim 288 in every navy, from the ladder's edge.
+      const rules = parseCss(APP_CSS).filter((rule) => rule.condition === null);
+      const declared = (selector: string, property: string): string =>
+        rules
+          .filter((rule) => rule.selector === selector)
+          .flatMap((rule) => rule.declarations)
+          .filter(([name]) => name === property)
+          .at(-1)![1];
+      assert.match(declared('.objectives', 'left'), /var\(--ribbon-units/);
+      assert.equal(declared('.objectives', 'top'), 'calc(74px * var(--ui-scale, 1))');
+      for (const dress of ['bronze', 'seaglass', 'slate', 'cyanotype']) {
+        const pad = Number.parseFloat(declared(`[data-dress='${dress}']`, '--dress-band-small'));
+        const sum = declared('.objectives', 'width')
+          .replace(/var\(--(?:ui-scale|panel-type)(?:,\s*[^)]*)?\)/g, '1')
+          .replace(/var\(--dress-pad(?:,\s*[^)]*)?\)/g, String(pad))
+          .replace(/(\d+(?:\.\d+)?)vw/g, (_, n: string) => String((Number(n) / 100) * 1920))
+          .replace(/(\d+(?:\.\d+)?)px/g, '$1')
+          .replace(/\bcalc\b/g, '')
+          .replace(/\bmin\b/g, 'Math.min');
+        const content = Function(`return (${sum});`)() as number;
+        assert.equal(RIBBON_UNITS + content + 2 * pad + 2, 384, dress);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", () => {
+  type Rect = { x: number; y: number; w: number; h: number };
+  type Chart = {
+    selected: Set<number>;
+    onSelectionChanged(): void;
+    pendingAttackMove: boolean;
+    previewPing: boolean;
+    pointerOverWater: boolean;
+    refuse(reason: string): void;
+    refusal: object | null;
+    shallowsLegend: Text[];
+    readoutCapsule: Rect | null;
+    hintCapsule: Rect | null;
+    selectionLabel: Text;
+    ribbonReadout: Text;
+    ribbonGraphics: Graphics;
+    hudWidth(): number;
+    hudHeight(): number;
+  };
+  const chartOf = (world: Booted) => world.chart as unknown as Chart;
+  const SAYS = ['above 400 m: \u221220% speed', 'hull bleeds to 85%'];
+  const RIM = HUD_DRESS.slate.ink.frame;
+
+  /** The canned match as `faction`, its Corvette at `depth` and in hand. */
+  async function match(width: number, faction = Faction.Directorate, depth = 1140) {
+    const world = await boot({ width });
+    world.chart.setIdentity(0, faction);
+    const base = cannedSnapshot(301);
+    world.chart.applySnapshot({
+      ...base,
+      units: base.units.map((unit) =>
+        unit.id === 11 ? { ...unit, depth, pressureRating: 3 } : unit
+      ),
+    });
+    chartOf(world).selected.add(11);
+    chartOf(world).onSelectionChanged();
+    world.frame(2);
+    return world;
+  }
+  /** The legend's words on screen, as drawn anywhere on the stage. */
+  const words = (world: Booted): string[] => {
+    const found: string[] = [];
+    const walk = (node: Container): void => {
+      if (!node.visible) return;
+      if (node instanceof Text && SAYS.includes(node.text)) found.push(node.text);
+      for (const child of node.children) walk(child as Container);
+    };
+    walk(world.app.stage as unknown as Container);
+    return found;
+  };
+  /** The 2-unit dashes on the ribbon's layer at `alpha`, left to right. */
+  const dashes = (world: Booted, alpha: number): Rect[] =>
+    chartOf(world)
+      .ribbonGraphics.context.instructions.filter((each) => {
+        const style = each.data.style as { color?: number; alpha?: number };
+        return each.action === 'fill' && style.color === RIM && style.alpha === alpha;
+      })
+      .flatMap((each) => (each.data as { path: GraphicsPath }).path.instructions)
+      .map((step) => {
+        const [x, y, w, h] = step.data as number[];
+        return { x: x!, y: y!, w: w!, h: h! };
+      })
+      .filter(({ w }) => w <= 2);
+  const line = (world: Booted) => dashes(world, 0.55);
+  const key = (world: Booted) => dashes(world, 0.7);
+  /** Where the words end. */
+  const reach = (world: Booted): number =>
+    Math.max(...chartOf(world).shallowsLegend.map((text) => text.x + text.width));
+
+  it('stands for the Directorate alone, with a hull in hand, at any depth', async () => {
+    // "A legend stands whether or not the bend is live": above the line, on
+    // it, and far under it.
+    for (const depth of [300, 400, 1140, 2600]) {
+      const world = await match(1920, Faction.Directorate, depth);
+      try {
+        assert.deepEqual(words(world), SAYS, `${depth} m`);
+        assert.ok(line(world).length > 0 && key(world).length > 0, `${depth} m: both dashes`);
+        for (const text of chartOf(world).shallowsLegend) {
+          assert.equal(text.style.fill, HUD_DRESS.slate.ink.textDim, 'the label ink, never lit');
+          assert.equal(text.style.fontFamily, HUD_DRESS.slate.fontBody);
+          assert.equal(text.style.fontSize, 12);
+          const { color, alpha, blur, distance } = text.style.dropShadow as TextDropShadow;
+          assert.deepEqual(
+            [color, alpha, blur, distance],
+            [0x000000, 0.9, 2, 1],
+            'its dark shadow'
+          );
+        }
+        // No hull in hand, no ladder, so nothing to stand beside.
+        chartOf(world).selected.clear();
+        chartOf(world).onSelectionChanged();
+        world.frame(1);
+        assert.deepEqual(words(world), [], 'nothing in hand');
+        assert.equal(line(world).length + key(world).length, 0, 'nothing in hand');
+      } finally {
+        world.teardown();
+      }
+    }
+    for (const faction of [Faction.Bathyarch, Faction.Pelagia, Faction.Hadron]) {
+      const world = await match(1920, faction, 300);
+      try {
+        assert.notEqual(chartOf(world).readoutCapsule, null, 'the premise: the ladder stands');
+        assert.deepEqual(words(world), [], `${faction}`);
+        // Each navy's own rim, so by the dash's shape and not by the ink.
+        const short = chartOf(world)
+          .ribbonGraphics.context.instructions.filter((each) => each.action === 'fill')
+          .flatMap((each) => (each.data as { path: GraphicsPath }).path.instructions)
+          .filter((step) => {
+            const [, , w, h] = step.data as number[];
+            return step.action === 'rect' && w === 2 && h === 1;
+          });
+        assert.equal(short.length, 0, `${faction}: no dash`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('runs its line from the ladder at 400 m to 4 short of the orders panel', async () => {
+    const world = await match(1920);
+    try {
+      const drawn = line(world);
+      const top = RIBBON_TOP + RIBBON_END;
+      const foot = chartOf(world).readoutCapsule!.y - 8 - RIBBON_END;
+      const at = top + ((foot - top) * 400) / 3000;
+      assert.equal(drawn[0]!.x, RIBBON_X + RIBBON_WIDTH, 'from the tube');
+      const end = drawn.at(-1)!;
+      const edge = RIBBON_UNITS - 4;
+      assert.ok(end.x + end.w <= edge && end.x + end.w > edge - 4, `ends at ${end.x + end.w}`);
+      drawn.forEach((dash, i) => {
+        assert.ok(Math.abs(dash.y + dash.h / 2 - at) < 1e-6, `${dash.y}, not centred on ${at}`);
+        assert.equal(dash.h, 1);
+        if (i > 0) assert.equal(dash.x - drawn[i - 1]!.x, 4, '2 on and 2 off');
+      });
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('stands its words beside the readout, and out with it as it widens', async () => {
+    // 1,140 m reads ` · DUCT`, 1,900 m ` · UNDER`, 300 m neither.
+    const starts: number[] = [];
+    for (const depth of [300, 1140, 1900]) {
+      const world = await match(1920, Faction.Directorate, depth);
+      try {
+        const chart = chartOf(world);
+        const capsule = chart.readoutCapsule!;
+        const short = key(world);
+        assert.equal(short[0]!.x, capsule.x + capsule.w + 10, `${depth} m: 10 clear`);
+        const end = short.at(-1)!;
+        assert.equal(end.x + end.w, short[0]!.x + 18, 'its last dash whole');
+        const [speed, hull] = chart.shallowsLegend as [Text, Text];
+        const middle = capsule.y + capsule.h / 2;
+        assert.equal(short[0]!.y, middle, 'level with the depth');
+        for (const [text, by] of [
+          [speed, -8],
+          [hull, 8],
+        ] as const) {
+          assert.equal(text.x, short[0]!.x + 18 + 6);
+          assert.ok(Math.abs(text.y + text.height / 2 - (middle + by)) <= 0.5, text.text);
+        }
+        // Over the bare hint's row, by the type and not its line's box.
+        const foot = middle + 8 + 12 / 2;
+        assert.ok(foot < chart.selectionLabel.y, 'clear of the hint under it');
+        starts.push(speed.x);
+        if (depth !== 300) continue;
+        // An `Alt` preview widens it too, and that is when a climb over the
+        // line is being priced: the words move out and stay.
+        const preview = mock.method(
+          chart as unknown as { clickPreview(): unknown },
+          'clickPreview',
+          () => ({ depthM: 2600, seconds: 0, breaksSilence: true, crushes: true })
+        );
+        chart.previewPing = true;
+        chart.pointerOverWater = true;
+        world.frame(1);
+        preview.mock.restore();
+        assert.match(chart.ribbonReadout.text, /BREAKS SILENCE · CRUSH/, 'the premise: a preview');
+        assert.deepEqual(words(world), SAYS, 'the words stand through a preview');
+        const wide = chart.readoutCapsule!;
+        assert.ok(wide.w > capsule.w, 'the premise: wider');
+        assert.equal(speed.x, wide.x + wide.w + 10 + 18 + 6, 'and out with it');
+      } finally {
+        world.teardown();
+      }
+    }
+    assert.ok(starts[0]! < starts[1]! && starts[1]! < starts[2]!, `${starts}`);
+  });
+
+  it('gives its words up to a passing hint, and takes them back', async () => {
+    const world = await match(1920);
+    try {
+      const chart = chartOf(world);
+      // A capsule well clear of the words leaves them standing.
+      chart.refuse('Corvette: 40 nodules short');
+      world.frame(1);
+      assert.ok(chart.hintCapsule!.x >= reach(world) + 8, 'the premise: clear');
+      assert.deepEqual(words(world), SAYS, 'clear of it: both stand');
+      // Longer a character at a time, until it comes within 8 units of them.
+      const end = reach(world);
+      const gaps: number[] = [];
+      for (let n = 60; chart.hintCapsule !== null; n++) {
+        chart.refuse('x'.repeat(n));
+        world.frame(1);
+        if (chart.hintCapsule === null) break;
+        const gap = chart.hintCapsule.x - end;
+        gaps.push(gap);
+        assert.deepEqual(words(world), gap >= 8 ? SAYS : [], `${n} characters, ${gap} clear`);
+        assert.equal(key(world).length > 0, gap >= 8, 'the short dash stands with them');
+        assert.ok(line(world).length > 0, 'the line stays on the ladder');
+      }
+      assert.ok(
+        gaps.some((gap) => gap >= 8) &&
+          gaps.some((gap) => gap > 0 && gap < 8) &&
+          gaps.some((gap) => gap < 0),
+        'the premise: clear, close and over them'
+      );
+      chart.refusal = null;
+      world.frame(1);
+      assert.deepEqual(words(world), SAYS, 'and back');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('flips its words only when they come or go, never on a frame that keeps them', async () => {
+    // Pixi rebuilds a layer whenever a child's `visible` changes, so a word
+    // cleared and set again each frame costs a rebuild each frame.
+    const world = await match(1920);
+    try {
+      const chart = chartOf(world);
+      let flips = 0;
+      const undo = chart.shallowsLegend.map((text) => {
+        const own = Object.getOwnPropertyDescriptor(Container.prototype, 'visible')!;
+        Object.defineProperty(text, 'visible', {
+          configurable: true,
+          get: () => own.get!.call(text) as boolean,
+          set: (to: boolean) => {
+            if (to !== own.get!.call(text)) flips++;
+            own.set!.call(text, to);
+          },
+        });
+        return () => delete (text as unknown as { visible?: boolean }).visible;
+      });
+      world.frame(5);
+      assert.equal(flips, 0, 'five frames of the same legend');
+      chart.selected.clear();
+      chart.onSelectionChanged();
+      world.frame(5);
+      assert.equal(flips, 2, 'both go once');
+      undo.forEach((each) => each());
+    } finally {
+      world.teardown();
+    }
+  });
+
+  /**
+   * The mission log's box in canvas px, as App.css lays it and scales it from
+   * its corner: content-box, so the slate's band of 11 and the border stand
+   * outside a wide window's 340, and in a narrow one the sheet takes both
+   * back out.
+   */
+  const logBox = (width: number, height: number, scale: number): PanelRect => {
+    const laid = width <= 900 ? width / scale - 20 : Math.min(340, (0.32 * width) / scale) + 24;
+    const right = width - MISSION_LOG_RIGHT * scale;
+    const foot = height - HINT_ROW_UNITS * scale;
+    return { x: right - laid * scale, y: foot - 120, width: laid * scale, height: 120 };
+  };
+
+  it('never stands under a panel, the hint or the screen edge, at any width', async () => {
+    const widths = parseCss(APP_CSS)
+      .filter((rule) => rule.selector === '.mission-log')
+      .flatMap((rule) => rule.declarations.map(([name, value]) => [rule.condition, name, value]))
+      .filter(([, name]) => name === 'width');
+    assert.deepEqual(
+      widths.map(([, , value]) => value),
+      [
+        'min(340px, calc(32vw / var(--ui-scale, 1)))',
+        'calc(100vw / var(--ui-scale, 1) - 22px - 2 * var(--dress-pad, 0px))',
+      ],
+      'the premise: the box above is the sheet\u2019s own'
+    );
+    assert.match(String(widths[1]![0]), /max-width: 900px/, 'whole in a narrow window');
+
+    const world = await match(1920, Faction.Directorate, 300);
+    const chart = chartOf(world);
+    const seen = { stood: 0, went: 0, stoodBare: 0 };
+    try {
+      for (const scale of [1, 1.3]) {
+        world.chart.setUiScale(scale);
+        for (let width = 1920; width >= 360; width -= 60) {
+          world.app.resize(width, 1000);
+          for (const log of [true, false]) {
+            const panel = logBox(width, 1000, scale);
+            world.chart.setPanelRects(log ? [panel] : []);
+            for (const armed of [false, true]) {
+              chart.pendingAttackMove = armed;
+              world.frame(1);
+              const at = `${width} px at ${scale}, ${log ? 'a' : 'no'} log, ${armed ? 'armed' : 'at rest'}`;
+              const stands = words(world).length > 0;
+              seen[stands ? 'stood' : 'went'] += 1;
+              assert.equal(key(world).length > 0, stands, `${at}: one legend, not half of it`);
+              assert.ok(line(world).length > 0, `${at}: the line stands with the ladder`);
+              const end = reach(world);
+              const capsule = chart.hintCapsule;
+              const clearOfHint = capsule === null || end + 8 <= capsule.x;
+              const clearOfLog = !log || end + 8 <= panel.x / scale;
+              const onScreen = end + 8 <= width / scale;
+              // Given up for one of those and for nothing else.
+              assert.equal(stands, clearOfHint && clearOfLog && onScreen, at);
+              if (stands && !log && width <= 900) seen.stoodBare += 1;
+            }
+          }
+        }
+      }
+      assert.ok(seen.stood > 40 && seen.went > 40, `the premise: ${JSON.stringify(seen)}`);
+      assert.ok(seen.stoodBare > 5, 'with no log up they stand in a narrow window too');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('gives way to a panel by where it stands, and not to one above or beside', async () => {
+    const world = await match(1920);
+    const chart = chartOf(world);
+    try {
+      const capsule = chart.readoutCapsule!;
+      const middle = capsule.y + capsule.h / 2;
+      const end = reach(world);
+      const start = capsule.x + capsule.w + 10;
+      // The orders panel at its cap ends over the readout's capsule (§2, #1668).
+      const orders = { x: RIBBON_UNITS, y: 74, width: 288, height: capsule.y - 74 };
+      // The words' type runs 14 either side of the middle.
+      const cases: Array<[string, PanelRect, boolean]> = [
+        ['the orders panel at its cap', orders, true],
+        ['8 past their end', { x: end + 8, y: middle - 60, width: 340, height: 100 }, true],
+        ['7 past their end', { x: end + 7, y: middle - 60, width: 340, height: 100 }, false],
+        ['over them', { x: 10, y: middle - 100, width: 900, height: 100 }, false],
+        ['8 over them', { x: 10, y: middle - 62, width: 900, height: 40 }, true],
+        ['7 over them', { x: 10, y: middle - 61, width: 900, height: 40 }, false],
+        ['8 under them', { x: 10, y: middle + 22, width: 900, height: 40 }, true],
+        ['7 under them', { x: 10, y: middle + 21, width: 900, height: 40 }, false],
+        ['8 before the dash', { x: start - 58, y: middle, width: 50, height: 9 }, true],
+        ['7 before the dash', { x: start - 57, y: middle, width: 50, height: 9 }, false],
+      ];
+      for (const [what, panel, stands] of cases) {
+        world.chart.setPanelRects([panel]);
+        world.frame(1);
+        assert.equal(words(world).length > 0, stands, what);
+      }
+      world.chart.setPanelRects([]);
+      world.frame(1);
+      assert.deepEqual(words(world), SAYS, 'and back when it goes');
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+describe("the chart's marks round a pane of glass (docs/ui-ux.md §12.5 rule 7, #2182)", () => {
+  type Chart = {
+    selected: Set<number>;
+    onSelectionChanged(): void;
+    pendingAttackMove: boolean;
+    glass: object | null;
+    glassMask: Graphics;
+    overlay: Container & { _maskOptions?: { inverse: boolean } };
+  };
+  /** Whether the cut is in force: on the overlay, inverse, and drawn at all. */
+  const cuts = (chart: Chart): boolean =>
+    chart.overlay.mask === chart.glassMask &&
+    chart.overlay._maskOptions?.inverse === true &&
+    chart.glassMask.visible;
+
+  it('are cut out to each outline, and stand in the corners outside it', async () => {
+    // The GTX 1070 showed it (#2225): a box cut for a capsule takes the
+    // overlay's tint out of its corners, and each stood in a dark rectangle.
+    for (const [faction, scale] of [
+      [Faction.Bathyarch, 1],
+      [Faction.Pelagia, 1],
+      [Faction.Directorate, 1],
+      [Faction.Hadron, 1],
+      [Faction.Directorate, 1.5],
+    ] as const) {
+      const world = await boot({ width: 1920 * scale });
+      // A window that carries the scale, as `heldUiScale` keeps it: a HUD 720
+      // tall at each, where `boot`'s 720 px alone is 480 units at 150%, too
+      // short for the ladder's pane.
+      world.app.resize(1920 * scale, 720 * scale);
+      // The orders' place: a DOM panel's glass, whose marks are cut out too.
+      const box = { left: 900, top: 90, width: 288, height: 200 };
+      const panel = {
+        getBoundingClientRect: () => ({
+          left: box.left * scale,
+          top: box.top * scale,
+          width: box.width * scale,
+          height: box.height * scale,
+        }),
+      } as unknown as HTMLElement;
+      try {
+        world.chart.setUiScale(scale);
+        world.chart.setIdentity(0, faction);
+        world.chart.applySnapshot(cannedSnapshot(301));
+        const chart = world.chart as unknown as Chart;
+        chart.selected.add(11);
+        chart.onSelectionChanged();
+        chart.pendingAttackMove = true;
+        const panes: PaneRect[] = [];
+        chart.glass = {
+          host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+          sync: (_dress: unknown, rects: PaneRect[]) => panes.splice(0, panes.length, ...rects),
+          dispose: () => {},
+        };
+        floatingPanels.add(panel);
+        world.frame(2);
+        const keys = panes.map(({ key }) => key);
+        for (const key of ['strip', 'ribbon', 'tabs', 'menu', 'readout', 'hint', 'scope', 'fleet'])
+          assert.ok(keys.includes(key), `the premise: ${key} among ${keys.join(' ')}`);
+
+        // How far a point is inside or outside the nearest outline, HUD px, as
+        // `GlassLayer.sync` builds each: at the UI's scale, in CSS px.
+        const drawn = [...panes, { x: box.left, y: box.top, w: box.width, h: box.height }].map(
+          (pane) => {
+            const { x, y, w, h, ...opts } = pane;
+            const shape = shapeFor(DRESS.glass!, w * scale, h * scale, scale, opts);
+            const away = signedDistance(shape);
+            return { x, y, w, h, away: (px: number, py: number) => away(px * scale, py * scale) };
+          }
+        );
+        let corners = 0;
+        const wrong: string[] = [];
+        for (const { x, y, w, h } of drawn) {
+          const reach = Math.min(w, h, 60);
+          const near = Array.from({ length: reach / 2 }, (_, i) => i + 0.5);
+          for (const cx of [...near, ...near.map((each) => w - each)]) {
+            for (const cy of [...near, ...near.map((each) => h - each)]) {
+              const at = { x: x + cx, y: y + cy };
+              const away = Math.min(...drawn.map((d) => d.away(at.x - d.x, at.y - d.y)));
+              // Within a px of a line the arc's own segments decide.
+              if (Math.abs(away) < 1) continue;
+              if (away > 0) corners += 1;
+              if (chart.glassMask.context.containsPoint(at as never) !== away < 0)
+                wrong.push(`${at.x},${at.y} at ${away.toFixed(1)}`);
+            }
+          }
+        }
+        assert.ok(cuts(chart), 'the cut is in force');
+        assert.ok(corners > 200, `the premise: ${corners} points outside a rounded corner`);
+        assert.equal(wrong.length, 0, `${DRESS.name} at ${scale}: ${wrong.slice(0, 4).join('; ')}`);
+        chart.glass = null;
+      } finally {
+        floatingPanels.delete(panel);
+        world.teardown();
+      }
+    }
+  });
+
+  it('are cut from the first pane on, and anew when only the outline changes', async () => {
+    const world = await boot({ width: 1920 });
+    try {
+      const chart = world.chart as unknown as Chart;
+      chart.glass = {
+        host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+        sync: () => {},
+        dispose: () => {},
+      };
+      // Until the match's first snapshot no glass stands, and nothing is cut.
+      // Such a frame hides the mask, which has to come back with the first pane.
+      world.chart.resetForNewMatch();
+      world.frame(1);
+      assert.equal(DRESS.glass, null, 'the premise: no glass yet');
+      assert.ok(!cuts(chart), 'no glass, no cut');
+      world.chart.applySnapshot(cannedSnapshot(301));
+      // Then the same boxes in two navies' glass. At the strip's top left
+      // corner the Knights' 8 px arc leaves this point inside, and the
+      // Directorate's 14 px chamfer cuts it off.
+      const corner = { x: STRIP_PANE.side + 4, y: STRIP_PANE.top + 4 } as never;
+      for (const [faction, inside] of [
+        [Faction.Hadron, true],
+        [Faction.Directorate, false],
+      ] as const) {
+        world.chart.setIdentity(0, faction);
+        world.frame(1);
+        assert.ok(cuts(chart), `${DRESS.name}: the cut is in force`);
+        assert.equal(chart.glassMask.context.containsPoint(corner), inside, DRESS.name);
+      }
+      chart.glass = null;
     } finally {
       world.teardown();
     }

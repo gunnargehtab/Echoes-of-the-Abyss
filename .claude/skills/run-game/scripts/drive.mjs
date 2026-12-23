@@ -10,7 +10,7 @@
  *
  * Usage:
  *   node .claude/skills/run-game/scripts/drive.mjs --out <dir> [--steps <file>] [--url <url>]
- *     [--entry solo|tutorial] [--headed] [--channel msedge|chrome]
+ *     [--entry solo|tutorial] [--faction 0-3] [--headed] [--channel msedge|chrome]
  *
  * VIEW_W and VIEW_H move the 1440×900 viewport, and VIEW_DPR its device pixel
  * ratio (default 1): gate 6 reads GPU time at 1 and at 1.5, the conn view's cap.
@@ -94,6 +94,13 @@ const OUT = resolve(arg('out', '/tmp/run-game'));
 const URL = arg('url', 'http://localhost:5173/');
 const STEPS = arg('steps');
 const ENTRY = arg('entry', 'solo');
+// The navy to take in the lobby, by its `Faction` value: 0 Consortium,
+// 1 Commune, 2 Directorate, 3 Knights. A steps module runs after the ready-up,
+// so it cannot pick one, and the HUD's dress is the navy's (docs/ui-ux.md §12.5).
+const FACTION = arg('faction');
+if (FACTION !== null && !['0', '1', '2', '3'].includes(FACTION)) {
+  throw new Error('--faction must be 0, 1, 2 or 3');
+}
 if (!['solo', 'tutorial'].includes(ENTRY)) {
   throw new Error('--entry must be solo or tutorial');
 }
@@ -249,8 +256,8 @@ await page.waitForSelector('canvas', { timeout: 15000 });
  * step until every connected commander has readied, so without this the rest
  * of the script drives an empty ocean.
  *
- * The default faction is whichever navy was free when this client joined; pass
- * --steps if you want to click a specific card first.
+ * The default faction is whichever navy was free when this client joined;
+ * `--faction` clicks a specific card first.
  */
 // A mission that starts without a lobby, the tutorial among them, never
 // shows the button: a stepping clock ends the wait, which otherwise spent 15 s
@@ -262,6 +269,27 @@ const readyButton = await Promise.race([
     .then(() => null, () => null),
 ]);
 if (readyButton !== null) {
+  if (FACTION !== null) {
+    const card = page.locator('.lobby-faction').nth(Number(FACTION));
+    // A navy a commander holds is a disabled card. Stand that commander down
+    // rather than wait on it: a frame of one navy's HUD needs no opponent.
+    if (await card.isDisabled()) {
+      const removals = page.locator('.lobby-roster-row.ai [aria-label^="Remove "]');
+      for (const remove of await removals.all()) await remove.click();
+      await page.waitForFunction(
+        (i) => document.querySelectorAll('.lobby-faction')[i]?.disabled === false,
+        Number(FACTION),
+        { timeout: 5000 }
+      );
+    }
+    await card.click();
+    // The pick is a request: the card is `mine` once the room broadcast it back.
+    await page.waitForFunction(
+      (i) => document.querySelectorAll('.lobby-faction')[i]?.classList.contains('mine'),
+      Number(FACTION),
+      { timeout: 5000 }
+    );
+  }
   await shot('lobby');
   await readyButton.click();
   const started = await page

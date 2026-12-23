@@ -9,7 +9,9 @@
  * holding a device for long: the screen union in `App.tsx` makes that easy to
  * guarantee, because `match` and every menu screen are mutually exclusive.
  * So this hook is active exactly when the match screen is not, and its
- * teardown closes the device before the match opens its own.
+ * teardown fades this engine out and closes it. The match's opens as that fade
+ * begins, since the click that left the port is a gesture it may use, and it
+ * has nothing to say until the room does (§10, "The port").
  *
  * The engine is the real one rather than a cut-down player, which is the point
  * of doing it this way: the bed rides the `music` bus, so the master volume
@@ -21,15 +23,17 @@
  *
  * Never before a gesture. Autoplay policy blocks a context created without
  * one, and a game whose primary channel is audio cannot afford to look broken
- * on the title screen. The first click or keypress anywhere in the shell is
- * the unlock, and the bed fades in from there rather than arriving — see
- * `MenuBed.start` for why that matters when the gesture was a menu click.
+ * on the title screen. The first click, tap or keypress anywhere in the shell
+ * is the unlock (`unlock.ts`), and the bed fades in from there rather than
+ * arriving — see `MenuBed.start` for why that matters when the gesture was a
+ * menu click. Coming back from a match is a gesture already made.
  */
 
 import { useEffect } from 'react';
 import { AudioEngine } from './engine.ts';
-import { ensureNoiseBuffer } from './contactVoice.ts';
+import { ensureNoiseBuffer } from './noise.ts';
 import { MenuBed } from './menuBed.ts';
+import { keepUnlocked } from './unlock.ts';
 import { loadSettings, subscribeSettings, type Settings } from '../settings/store.ts';
 
 /**
@@ -42,7 +46,7 @@ export function useMenuAudio(active: boolean): void {
   useEffect(() => {
     if (!active) return;
 
-    const engine = new AudioEngine();
+    const engine = new AudioEngine('port');
     let bed: MenuBed | null = null;
     /** The effect may be torn down while `unlock()` is still in flight. */
     let disposed = false;
@@ -57,6 +61,8 @@ export function useMenuAudio(active: boolean): void {
       // exists for while the match it leads into did not — the one place a
       // player forms their first impression of the mix.
       engine.setSpeakerProfile(settings.speakerProfile);
+      // As is mono, since the port's partials took on width (#2229).
+      engine.setSpatialisation(settings.mono ? 'mono' : 'stereo');
     };
     apply(loadSettings());
     // Live, so the Music and Master sliders can be heard as they move. The
@@ -64,17 +70,21 @@ export function useMenuAudio(active: boolean): void {
     // place the subscription actually changes something a player can hear.
     const unsubscribe = subscribeSettings(apply);
 
-    const unlock = () => {
-      void engine.unlock().then(() => {
+    /** Every gesture asks again, so the bed is built by whichever one worked. */
+    const letBe = keepUnlocked({
+      get state() {
+        return engine.state;
+      },
+      async unlock() {
+        await engine.unlock();
         const context = engine.audioContext;
         const graph = engine.graph;
         if (disposed || bed !== null || context === null || graph === null) return;
+        if (engine.state !== 'running') return;
         bed = new MenuBed(context, graph.music, ensureNoiseBuffer(context));
         bed.start();
-      });
-    };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+      },
+    });
 
     // A read-only window into the port's mix, for the headless harness — the
     // same shape and the same rule as `GameCanvas`'s: it reports state and can
@@ -93,8 +103,7 @@ export function useMenuAudio(active: boolean): void {
     return () => {
       disposed = true;
       unsubscribe();
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+      letBe();
       delete (window as unknown as { __menuAudioProbe?: () => unknown }).__menuAudioProbe;
       // Fade first, then release the device. Closing a context mid-note is a
       // click, and the transition this most often runs on — Descend — is the

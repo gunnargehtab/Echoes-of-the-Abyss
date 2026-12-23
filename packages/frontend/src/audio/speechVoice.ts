@@ -31,7 +31,7 @@
  */
 
 import { chorusOf, registerOf, type MissionSpeaker, type MissionVoice } from '@echoes/shared';
-import { ensureNoiseBuffer } from './contactVoice.ts';
+import { createNoiseSource, startNoise } from './noise.ts';
 
 /**
  * How long a line is read for — §13: fifteen characters a second, never under
@@ -90,12 +90,49 @@ export interface Hail {
   /** How much the cadence wanders, 0–1. The plateaus never repeat. */
   jitter: number;
   /**
+   * What brings the register to the same loudness as the other four, linear.
+   *
+   * Five materials are five loudnesses: a slow sine swell measured 16 dB over
+   * six short ticks at the levels they were first written at (#2229), so the
+   * plateaus shouted what the cohorts could barely be heard to say. A register
+   * is told apart by what it is made of (§13), never by who is nearest.
+   */
+  level: number;
+  /**
+   * Peak level of the murmur bed, linear, before its band is taken out of it.
+   *
+   * Its own figure because a narrow band keeps very little of the noise it is
+   * given: at one level for all five the beds lay up to 27 dB under their own
+   * hails, and under a single contact the channel sounded shut (#2229). It has to
+   * be heard to close, which is §13's cue to look at the log.
+   */
+  bedLevel: number;
+  /**
    * How many of the signature sound at once, each a little sharp of and
    * behind the last. Absent is one. The charting pair is two: two breathing
    * together, not quite in step (docs/characters.md).
    */
   unison?: number;
 }
+
+/** How much of the murmur the gate lets through between syllables, as a share. */
+const GATE_SHUT = 0.15;
+
+/** The breath's own harmonics (§11): its pitch is 52 Hz, and nothing small plays 52 Hz. */
+const BREATH_HARMONICS = [1, 0.5, 0.3, 0.16] as const;
+
+/** Where a swarm's six ticks land, seconds, and how far each is thrown at full scatter. */
+const TICKS = [
+  [0.02, 0.05],
+  [0.13, -0.05],
+  [0.25, 0.045],
+  [0.34, -0.03],
+  [0.45, 0.004],
+  [0.45, 0],
+] as const;
+
+/** The air in a breath: the band it opens from and to, Hz, and how much of it. TUNABLE. */
+const AIR = { FROM_HZ: 380, TO_HZ: 640, PEAK: 0.8 } as const;
 
 /** A second voice in a unison is this much sharp of the first, and this late. */
 const UNISON = { DETUNE: 1.04, LAG_S: 0.04 } as const;
@@ -116,6 +153,8 @@ export const HAILS: Readonly<Record<MissionVoice, Hail>> = {
     ceilingHz: 1600,
     syllableHz: 4,
     jitter: 0,
+    level: 1.5,
+    bedLevel: 0.6,
   },
   // Breathing: one slow swell that rises and falls and does not repeat.
   plateaus: {
@@ -126,6 +165,8 @@ export const HAILS: Readonly<Record<MissionVoice, Hail>> = {
     ceilingHz: 1200,
     syllableHz: 2.6,
     jitter: 0.85,
+    level: 0.46,
+    bedLevel: 0.64,
   },
   // Many small things agreeing: ticks that start scattered and land together.
   cohorts: {
@@ -136,6 +177,8 @@ export const HAILS: Readonly<Record<MissionVoice, Hail>> = {
     ceilingHz: 3200,
     syllableHz: 5,
     jitter: 0.35,
+    level: 2.8,
+    bedLevel: 0.42,
   },
   // Pure tone: one sustained note, clean attack, long release.
   order: {
@@ -146,6 +189,8 @@ export const HAILS: Readonly<Record<MissionVoice, Hail>> = {
     ceilingHz: 2400,
     syllableHz: 3,
     jitter: 0,
+    level: 1,
+    bedLevel: 0.95,
   },
   // A dead room: a single dry tap of high-passed noise with no tail and no
   // tone. Every other voice here is heard through water; the court is not.
@@ -157,6 +202,8 @@ export const HAILS: Readonly<Record<MissionVoice, Hail>> = {
     ceilingHz: 4000,
     syllableHz: 3.4,
     jitter: 0.1,
+    level: 1.9,
+    bedLevel: 0.72,
   },
 };
 
@@ -265,7 +312,10 @@ export function playHail(
   lowpass.frequency.value = opts.whisper ? hail.ceilingHz / 2 : hail.ceilingHz;
   lowpass.connect(channel).connect(destination);
 
-  signature(context, lowpass, hail, at);
+  const signed = context.createGain();
+  signed.gain.value = hail.level;
+  signed.connect(lowpass);
+  signature(context, signed, hail, at);
   murmur(context, lowpass, hail, at + HAIL_S, opts.readingS);
   return HAIL_S + opts.readingS;
 }
@@ -294,8 +344,9 @@ function single(context: AudioContext, out: AudioNode, hail: Hail, at: number): 
   switch (hail.material) {
     case 'reciprocating': {
       // Three strikes on a fixed period. The beat is the identity, so it is
-      // not jittered and not shaped: a square, gated hard.
-      const period = HAIL_S / 3;
+      // not jittered and not shaped: a square, gated hard. The period is the
+      // speaker's own (§13, "at that speaker's fundamental and cadence").
+      const period = 0.8 / hail.syllableHz;
       for (let i = 0; i < 3; i++) {
         const t = at + i * period;
         const osc = context.createOscillator();
@@ -313,10 +364,10 @@ function single(context: AudioContext, out: AudioNode, hail: Hail, at: number): 
     }
     case 'breathing': {
       // One swell, in and out, with the pitch drifting up and back — a breath
-      // is not a note. Sine, so there is nothing rhythmic to hold on to.
+      // is not a note, and there is nothing rhythmic in it to hold on to.
       const osc = context.createOscillator();
       const gain = context.createGain();
-      osc.type = 'sine';
+      osc.setPeriodicWave(breathWave(context));
       osc.frequency.setValueAtTime(hail.hz, at);
       osc.frequency.linearRampToValueAtTime(hail.hz * 1.35, at + HAIL_S * 0.55);
       osc.frequency.linearRampToValueAtTime(hail.hz * 1.1, at + HAIL_S);
@@ -326,17 +377,35 @@ function single(context: AudioContext, out: AudioNode, hail: Hail, at: number): 
       osc.connect(gain).connect(out);
       osc.start(at);
       osc.stop(at + HAIL_S + 0.02);
+      // And the air of it, on the same swell. A breath with no air in it is a
+      // 52 Hz tone, which a phone does not make (§11) and nobody would name.
+      const air = createNoiseSource(context);
+      if (air !== null) {
+        const mouth = context.createBiquadFilter();
+        const breath = context.createGain();
+        mouth.type = 'bandpass';
+        mouth.Q.value = 0.8;
+        mouth.frequency.setValueAtTime(AIR.FROM_HZ, at);
+        mouth.frequency.linearRampToValueAtTime(AIR.TO_HZ, at + HAIL_S * 0.55);
+        mouth.frequency.linearRampToValueAtTime(AIR.FROM_HZ, at + HAIL_S);
+        breath.gain.setValueAtTime(0, at);
+        breath.gain.linearRampToValueAtTime(AIR.PEAK, at + HAIL_S * 0.45);
+        breath.gain.linearRampToValueAtTime(0, at + HAIL_S);
+        air.connect(mouth).connect(breath).connect(out);
+        startNoise(air, at);
+        air.stop(at + HAIL_S + 0.02);
+      }
       return;
     }
     case 'swarm': {
       // Six ticks. The first are scattered around the beat; each lands closer
       // to it than the last, and the final two land together — §8's "clicks
       // that phase into unison". Deterministic offsets: the convergence is
-      // the point, and a random scatter would sometimes fail to converge.
-      const ticks = 6;
-      const spread = [0.09, -0.06, 0.04, -0.02, 0, 0] as const;
-      for (let i = 0; i < ticks; i++) {
-        const t = at + (i / ticks) * HAIL_S + spread[i]!;
+      // the point, and a random scatter would sometimes fail to converge. How
+      // far they are thrown is the speaker's, against the register's own.
+      for (let i = 0; i < TICKS.length; i++) {
+        const [lands, thrown] = TICKS[i]!;
+        const t = at + lands + thrown * (hail.jitter / HAILS.cohorts.jitter);
         const osc = context.createOscillator();
         const gain = context.createGain();
         osc.type = 'triangle';
@@ -368,6 +437,16 @@ function single(context: AudioContext, out: AudioNode, hail: Hail, at: number): 
       osc.connect(filter).connect(gain).connect(out);
       osc.start(at);
       osc.stop(at + HAIL_S + 0.02);
+      // The band sits on the octave, which is what a small speaker plays; the
+      // note itself stands under it, or Vrey is heard an octave too high.
+      const note = context.createOscillator();
+      const body = context.createGain();
+      note.type = 'sine';
+      note.frequency.setValueAtTime(hail.hz, at);
+      body.gain.value = 0.3;
+      note.connect(body).connect(gain);
+      note.start(at);
+      note.stop(at + HAIL_S + 0.02);
       return;
     }
     case 'dry': {
@@ -383,11 +462,24 @@ function single(context: AudioContext, out: AudioNode, hail: Hail, at: number): 
       gain.gain.linearRampToValueAtTime(0.5, at + 0.002);
       gain.gain.linearRampToValueAtTime(0, at + 0.025);
       noise.connect(filter).connect(gain).connect(out);
-      noise.start(at);
+      startNoise(noise, at);
       noise.stop(at + 0.04);
       return;
     }
   }
+}
+
+const BREATH_BY_CONTEXT = new WeakMap<AudioContext, PeriodicWave>();
+
+function breathWave(context: AudioContext): PeriodicWave {
+  const cached = BREATH_BY_CONTEXT.get(context);
+  if (cached !== undefined) return cached;
+  const imag = Float32Array.from([0, ...BREATH_HARMONICS]);
+  const wave = context.createPeriodicWave(new Float32Array(imag.length), imag, {
+    disableNormalization: true,
+  });
+  BREATH_BY_CONTEXT.set(context, wave);
+  return wave;
 }
 
 /**
@@ -415,7 +507,8 @@ function murmur(
   const gate = context.createGain();
   gate.gain.setValueAtTime(0, at);
 
-  const level = 0.16;
+  const level = hail.bedLevel;
+  const shut = level * GATE_SHUT;
   // Deterministic cadence: the same line hails the same way twice. Math.random
   // is allowed on this side of the wall (§12) but buys nothing here, and a
   // stable bed is easier to hear as *the same voice* across a mission.
@@ -427,27 +520,18 @@ function murmur(
     const wander = (phase - 0.5) * 2 * hail.jitter;
     const syllable = (1 / hail.syllableHz) * (1 + wander * 0.6);
     const on = Math.min(end, t + syllable * 0.55);
+    // Held shut until the syllable: a ramp starts from the event before it, so
+    // without this one each attack climbed all the way through the gap, and the
+    // cadence was a tremolo.
+    if (t > at) gate.gain.setValueAtTime(shut, t);
     gate.gain.linearRampToValueAtTime(level * (0.7 + 0.3 * phase), t + 0.02);
-    gate.gain.linearRampToValueAtTime(level * 0.15, on);
+    gate.gain.linearRampToValueAtTime(shut, on);
     t += syllable;
   }
   // The channel closes: no tail, the way a link drops rather than fades.
   gate.gain.linearRampToValueAtTime(0, end + 0.04);
 
   noise.connect(filter).connect(gate).connect(out);
-  noise.start(at);
+  startNoise(noise, at);
   noise.stop(end + 0.1);
-}
-
-function createNoiseSource(context: AudioContext): AudioBufferSourceNode | null {
-  const buffer = ensureNoiseBuffer(context);
-  if (buffer === null) return null;
-  try {
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    return source;
-  } catch {
-    return null;
-  }
 }

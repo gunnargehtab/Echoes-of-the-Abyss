@@ -120,7 +120,7 @@ describe('the speaker profile: the harmonics §11 asks for', () => {
 
 describe('the speaker profile: the knee', () => {
   it('passes quiet material through untouched', () => {
-    for (const level of [0, 0.05, 0.2, SPEAKER_PROFILE.KNEE]) {
+    for (const level of [0, 0.05, SPEAKER_PROFILE.KNEE / 2, SPEAKER_PROFILE.KNEE]) {
       assert.equal(compressShape(level), level, `${level} was altered below the knee`);
       assert.equal(compressShape(-level), -level, `${-level} was altered below the knee`);
     }
@@ -145,6 +145,60 @@ describe('the speaker profile: the knee', () => {
   });
 });
 
+describe('the output chain: a filter that takes away adds nothing (#2229)', () => {
+  /**
+   * The most a low-pass or a high-pass lifts any frequency, dB, by the Web Audio
+   * specification's own arithmetic for one. `Q` is in decibels there, which is the
+   * whole of what went wrong.
+   */
+  function proudDb(filter: StubBiquadFilterNode): number {
+    const w0 = (2 * Math.PI * filter.frequency.value) / 48_000;
+    const alpha = Math.sin(w0) / (2 * 10 ** (filter.Q.value / 20));
+    const cos = Math.cos(w0);
+    const b = filter.type === 'lowpass' ? (1 - cos) / 2 : (1 + cos) / 2;
+    const middle = filter.type === 'lowpass' ? 2 * b : -2 * b;
+    let most = -Infinity;
+    for (let hz = 20; hz < 20_000; hz *= 1.02) {
+      const w = (2 * Math.PI * hz) / 48_000;
+      const size = (c0: number, c1: number, c2: number): number =>
+        Math.hypot(
+          c0 + c1 * Math.cos(w) + c2 * Math.cos(2 * w),
+          c1 * Math.sin(w) + c2 * Math.sin(2 * w)
+        );
+      most = Math.max(most, size(b, middle, b) / size(1 + alpha, -2 * cos, 1 - alpha));
+    }
+    return 20 * Math.log10(most);
+  }
+
+  it('stands proud at no crossover, nor at the self bus’s low cut', () => {
+    // Written as the ratio everybody knows, 0.707, each was a resonance: 1.7 dB on
+    // the plant's loudest partial and 3.5 dB at 420 Hz, in the middle of the band
+    // the hum was reported in.
+    const context = installHeadlessAudio();
+    const engine = new AudioEngine();
+    try {
+      engine.setSpeakerProfile(true);
+      engine.start();
+      const self = engine.graph!.self as unknown as StubAudioNode;
+      const chain = context.nodes.filter(
+        (node): node is StubBiquadFilterNode =>
+          node instanceof StubBiquadFilterNode &&
+          (node.type === 'lowpass' || node.type === 'highpass') &&
+          self.reaches(node)
+      );
+      assert.equal(chain.length, 1 + 3 * SPEAKER_PROFILE.POLES, 'the low cut and three crossovers');
+      for (const filter of chain) {
+        const lift = proudDb(filter);
+        const what = `${filter.type} at ${filter.frequency.value} Hz`;
+        assert.ok(lift < 0.05, `the ${what} lifts what it passes by ${lift.toFixed(1)} dB`);
+      }
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+});
+
 describe('the speaker profile: the graph', () => {
   it('offers both a plain path and a profiled one, and crossfades between them', () => {
     const context = new HeadlessAudioContext();
@@ -155,8 +209,7 @@ describe('the speaker profile: the graph', () => {
     );
     const input = profile.input as unknown as StubAudioNode;
 
-    // Both paths are built and both stay connected: a toggle mid-match that
-    // added or removed an edge under a running mix would be a click.
+    // Both paths are built at once, so a toggle mid-match has nothing to build.
     assert.ok(input.outputs.length >= 3, 'the profile did not fan out into its paths');
     const shapers = context.nodes.filter((node) => node instanceof StubWaveShaperNode);
     assert.equal(shapers.length, 2, 'the harmonic generator and the knee are both shapers');
@@ -214,6 +267,53 @@ describe('the speaker profile: the graph', () => {
     );
   });
 
+  it('is in the graph only while it can be heard, and joins and leaves it silently', () => {
+    // Four-times oversampled shapers and seven filters, rendered whether or not
+    // the setting is on, were 44% of a quiet mix on every desktop (#2229). An
+    // edge under a running mix is a click unless its own gain is nothing, so
+    // what is asserted is the order: joined before the fade, parted after it.
+    const context = new HeadlessAudioContext();
+    const out = context.createGain();
+    const profile = createSpeakerProfile(
+      context as unknown as AudioContext,
+      out as unknown as AudioNode
+    );
+    const reading = context.nodes.find(
+      (node) => node instanceof StubBiquadFilterNode && node.type === 'lowpass'
+    )!;
+    const input = profile.input as unknown as StubAudioNode;
+    assert.ok(input.reaches(out), 'the plain mix has no way out');
+    assert.equal(reading.reaches(out), false, 'the profile is rendered while it is off');
+
+    profile.set(true, context.currentTime);
+    assert.ok(reading.reaches(out), 'turned on, it is not in the mix');
+    context.advance(2);
+    profile.set(false, context.currentTime);
+    assert.ok(reading.reaches(out), 'the edge was cut with the fade still to come');
+    context.advance(2);
+    assert.equal(reading.reaches(out), false, 'faded out, it is still being rendered');
+    assert.ok(input.reaches(out), 'and the plain mix did not come back');
+  });
+
+  it('feeds each curve over the range it was drawn for', () => {
+    // A shaper reads its curve over ±1 and both of these cover ±RANGE. With
+    // nothing between, the drive rendered at twice its figure and the knee at
+    // half (#2229): right by ear, and a different number from the one written.
+    const context = new HeadlessAudioContext();
+    createSpeakerProfile(
+      context as unknown as AudioContext,
+      context.createGain() as unknown as AudioNode
+    );
+    const shapers = context.nodes.filter((node) => node instanceof StubWaveShaperNode);
+    assert.equal(shapers.length, 2);
+    for (const shaper of shapers) {
+      assert.deepEqual(
+        shaper.inputs.map((node) => (node as StubGainNode).gain?.value),
+        [1 / SPEAKER_PROFILE.RANGE]
+      );
+    }
+  });
+
   it('gives the score’s band back what the trim takes, and never lifts the reconstruction', () => {
     // #1603: TRIM was set on a scene that is almost all low band, which
     // reaches the output through LIFT first. The band above the cut took TRIM
@@ -247,7 +347,9 @@ describe('the speaker profile: the graph', () => {
     );
     const shapers = context.nodes.filter((node) => node instanceof StubWaveShaperNode);
     const read = filters.filter((node) => node.type === 'lowpass');
-    const generator = shapers.find((shaper) => read.some((node) => node.outputs.includes(shaper)));
+    const generator = shapers.find((shaper) =>
+      read.some((node) => node.outputs.some((scale) => scale.outputs.includes(shaper)))
+    );
     const knee = shapers.find((shaper) => shaper !== generator);
     assert.ok(generator !== undefined && knee !== undefined);
     assert.equal(generator.reaches(shelf), false, 'the shelf lifts the reconstruction too');

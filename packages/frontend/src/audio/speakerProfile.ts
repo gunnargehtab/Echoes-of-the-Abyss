@@ -8,11 +8,11 @@
  *
  * Every report of this mix being physically uncomfortable has come from a
  * phone, and the measurement (tools/audio-meter) says why. The reported
- * picture measures -21.9 LUFS integrated — four decibels *under* §12's target,
- * so it is not too loud by any meter — and **78% of its energy sits below
- * 200 Hz**. A phone speaker is very inefficient in that band and distorts when
- * driven there, so level arriving below 200 Hz comes back as harshness instead
- * of as sound. That is a mix a meter calls correct and a listener calls
+ * picture measures -22 LUFS integrated — four decibels *under* §12's target,
+ * so it is not too loud by any meter — and **three quarters of its energy sits
+ * below 200 Hz**. A phone speaker is very inefficient in that band and distorts
+ * when driven there, so level arriving below 200 Hz comes back as harshness
+ * instead of as sound. That is a mix a meter calls correct and a listener calls
  * painful, and both are right.
  *
  * It is nobody's layer. §4's plant bed, §3's pressure-thump and §8's four
@@ -65,11 +65,14 @@
  * So the dynamic range comes down by the same means the ceiling holds: a
  * static soft knee, lower than the ceiling's, that leaves quiet material
  * untouched and progressively narrows the top of the range. It is arithmetic
- * rather than a behaviour, so it renders identically everywhere, adds no
- * latency and has nothing to pump. What it is not is a real compressor — it
+ * rather than a behaviour, so it renders identically everywhere and has nothing
+ * to pump. What it is not is a real compressor — it
  * has no time constants, so it cannot make a quiet passage louder, only stop a
  * loud one running away. That is the trade, stated rather than hidden.
  */
+
+import { Layer } from './layer.ts';
+import { BUTTERWORTH_DB } from './noise.ts';
 
 /**
  * The profile's fixed numbers. TUNABLE — §11 specifies the *behaviour* and the
@@ -81,9 +84,9 @@ export const SPEAKER_PROFILE = {
    *
    * Above the whole of the contact band §11 names (40-160) on purpose: this is
    * what stops that band reaching the driver as excursion, and the harmonic
-   * path below is what carries it instead. 12 dB per octave, so a 44 Hz plant
-   * tone arrives about 26 dB down rather than the 10 dB a shelf left it at —
-   * the difference between a hum that is quieter and a hum that is gone.
+   * path below is what carries it instead. 24 dB per octave (POLES), so a 44 Hz
+   * plant tone arrives about 54 dB down rather than the 10 dB a shelf left it at
+   * — the difference between a hum that is quieter and a hum that is gone.
    */
   CUT_HZ: 210,
 
@@ -108,7 +111,7 @@ export const SPEAKER_PROFILE = {
    *
    * Above the driver's own knee, and high enough that the fundamental itself
    * and the shaper's DC offset are both gone. A 44 Hz plant tone arrives as
-   * its 6th harmonic and up, spaced 44 Hz apart, which the ear resolves as a
+   * its 8th harmonic and up, spaced 44 Hz apart, which the ear resolves as a
    * 44 Hz residue pitch — the plant keeps its pitch without being sent it.
    */
   HARMONIC_HZ: 320,
@@ -120,44 +123,23 @@ export const SPEAKER_PROFILE = {
    * and a series with both is what the ear reconstructs a fundamental from —
    * either alone is a thinner cue.
    *
-   * The drive is where §11's "compressed" is actually paid, and it is the
-   * number this file is tuned on — against §4's scale rather than against a
-   * single reading. A `tanh` saturates, so the harder it is driven the less
-   * its output depends on its input. Too little and the profile *expands* the
-   * scale, because quiet material generates almost no harmonic and the
-   * harmonic path is now the only thing carrying the low band; too much and it
-   * flattens it. §4's climb from SIG 10 to SIG 80 spans 14.3 dB unprofiled,
-   * measured on the bed alone (tools/audio-meter `bed:` and `bed-profile:`):
+   * 8, and it was chosen by ear rather than by table: of five loudness-matched
+   * renders played on the reporting phone, it is the one the player said sounds
+   * right. A `tanh` saturates, so too little drive stretches §4's scale, since
+   * quiet material makes almost no harmonic and this path is all that carries
+   * the low band, and too much flattens it. Chosen on that alone it was 40, and
+   * that was the hum #663 was reported on a third time. A `tanh` driven so hard
+   * is a clipper: it turned the 44 Hz plant tone into a dense comb of harmonics
+   * 44 Hz apart, piled up between 300 and 450 Hz, which is exactly where a phone
+   * speaker is most efficient.
    *
-   * | drive | §4's span, profiled | left between 60 and 200 Hz |
-   * | --- | --- | --- |
-   * | 8 | 18.0 dB — expanded | 8% |
-   * | 12 | 14.6 dB — unchanged | 6% |
-   * | 20 | 9.8 dB — compressed by a third | 4% |
-   * | 30 | 6.4 dB — half the scale gone | 4% |
-   *
-   * 20 was the setting, chosen on that table, and it was the hum #663 was
-   * reported on a third time. A `tanh` driven that hard is a clipper: it turns
-   * the 44 Hz plant tone into a dense comb of harmonics 44 Hz apart, piled up
-   * between 300 and 450 Hz, which is exactly where a phone speaker is most
-   * efficient. Rendered with the bed alone at SIG 18 (tools/audio-meter's
-   * production classes), 78% of the profiled energy above 200 Hz sat on that
-   * comb against 13% unprofiled, and the harmonic path supplied 18 dB of the
-   * bed's whole level. The table measured the scale and the band split, and
-   * neither of those is what a sustained tone *sounds* like.
-   *
-   * 4 is the setting, and it was chosen by ear rather than by table: of five
-   * loudness-matched renders played on the reporting phone, it is the one the
-   * player said sounds right. A gentle drive keeps the generator near linear,
-   * so the series falls away quickly instead of running up the band — the
-   * bed's weight moves down to 200-320 Hz and the comb's share above 200 Hz
-   * drops to two-thirds. It widens §4's climb a little rather than flattening
-   * it (17.1 dB from SIG 10 to SIG 80, against 14.3 unprofiled and 9.8 at 20),
-   * which is the recoverable direction, and with LIFT carrying the level a
-   * gentle drive no longer manufactures, SIG 10 stays at -47.8 LUFS — above
-   * the -51.5 that ruled out a gentle drive the first time.
+   * **Written as 4 until #2229, and it is the same sound.** A shaper reads its
+   * curve over an input of ±1, the curves here cover ±RANGE, and nothing scaled
+   * one to the other, so the drive rendered at twice its figure and the knee
+   * below at half of its own. The pre-gain is there now, and what is written is
+   * what is heard.
    */
-  DRIVE: 4,
+  DRIVE: 8,
   EVEN: 0.45,
 
   /**
@@ -165,88 +147,64 @@ export const SPEAKER_PROFILE = {
    *
    * Well above unity, and it has to be once DRIVE is gentle: a near-linear
    * generator makes a small series, and at the 0.55 this used to be the bed
-   * went nearly silent on a phone. LIFT is what sets the bed against the
-   * contacts, because the bed is almost all harmonic path and a contact is not.
-   * Of the lifts measured (0.55, 1.5, 3, 6) with the reported scene held at
-   * TRIM's level, 6 keeps that balance closest to the unprofiled mix: the bed
-   * at SIG 18 sits 12.0 dB under the seven-contact scene, against 9.5 dB
-   * unprofiled and 6.8 dB at the old drive — which was the hum pushed *up*
-   * towards the contacts, not only moved in frequency.
+   * went nearly silent on a phone. LIFT is what sets the bed against the rest,
+   * because the bed is almost all harmonic path. Of the lifts measured (0.55,
+   * 1.5, 3, 6), 6 kept that balance closest to the unprofiled mix.
    */
   LIFT: 6,
 
   /**
-   * The static knee the profile compresses against, linear.
+   * The static knee the profile compresses against, linear, and what it bends
+   * towards.
    *
    * Below the ceiling's 0.6 (engine.ts CEILING.KNEE), so the profile narrows
-   * the range before the ceiling has anything to catch. Asymptotic to the same
-   * -1 dBTP, so the profile can never be the reason the output clips.
+   * the range before the ceiling has anything to catch. With TRIM after it the
+   * curve tends to -21 dBFS. The shaper rings a little past that, and the
+   * profile's loudest measures about -19 dBTP, so it can never be the reason the
+   * output clips.
    */
-  KNEE: 0.35,
-  PEAK: 0.891,
+  KNEE: 0.175,
+  PEAK: 0.4455,
 
   /**
    * Output trim, linear. Applied after the knee, so the knee still has
    * something to work on.
    *
-   * The harmonic path *adds* energy, and a profile that made the mix louder
-   * would answer #663 with the fault it was reported for. Untrimmed, the
-   * profile reads about a decibel *hotter* than the mix it replaces, because a
-   * K-weighted meter finally counts energy that had been sitting in a band it
-   * discounts.
-   *
-   * Set so the reported scene lands at -28.6 LUFS, which is not arithmetic:
-   * it is the level the player who filed #663 called fine. They then said the
-   * hum was still there, so this round changes the spectrum and holds the
-   * level exactly where it was — one variable at a time, because a report of
-   * "better" that could be either change is a report that settles nothing.
-   *
-   * Re-derived when DRIVE went to 4 and LIFT to 6, at the same -28.6: a lift
-   * that large would otherwise put the scene 6.6 dB hotter, and the level is
-   * still not the variable being changed.
+   * Set so that a contact arriving is as loud on a phone as the held tone it
+   * replaced: -31.3 LUFS over its loudest 400 ms (#2229, tools/audio-meter
+   * `contact:tier2`). That leaves #663's scene 4 dB under the -28.6 that the
+   * player who filed it called fine, seven of those tones having been most of
+   * what was in it.
    *
    * Erring quiet remains the recoverable direction. Too soft has a master
    * volume and §11's +12 dB contact boost; too loud has this issue filed three
    * times.
    */
-  TRIM: 0.0496,
+  TRIM: 0.2,
 
   /**
-   * A high shelf on the direct path, Hz and dB: where the score lives (§10,
-   * above 800 Hz), given back the level TRIM takes from it (#1603).
+   * A high shelf on the direct path, Hz and dB: what lies above the cut, given
+   * back some of what TRIM takes from it (#1603).
    *
-   * TRIM was set on a scene whose energy is 78% below 200 Hz, and that energy
-   * reaches the output through LIFT's +15.6 dB before TRIM's -26.1. Material
-   * above the cut takes TRIM with nothing in front of it, so the profile took
-   * the score at full plant 19.4 dB down where it took the SIG 80 scene 9.1 dB
-   * — 28 dB under that scene rather than the 17.5 it sits unprofiled, which on
-   * a phone is §10's swell gone. A small speaker plays this band well; nothing
-   * about it needed taking down further than the rest of the mix.
+   * The low band reaches the output through LIFT's +15.6 dB before TRIM's -14.
+   * What is above the cut takes TRIM with nothing in front of it, so without this
+   * the profile took the score 20 dB down where it took the scenes 9, and a small
+   * speaker plays that band well.
    *
-   * On the direct path only, so the harmonic path's comb — the hum #663 was
-   * reported on three times, piled between 300 and 450 Hz — is not lifted
-   * with it. The gain is solved, not heard: with the corner at 600 Hz, 12 dB
-   * puts the profiled score 17.3 dB under the profiled SIG 80 scene, moves the
-   * profiled Sorrowgate scenes 0.2 dB or less and the bed-only cases within the
-   * meter's half-decibel run-to-run spread, so TRIM's level still stands (tools/audio-meter `score-out-profile:` and `profile:`). The
-   * corner sits low enough that the score's lowest partial (1,046.5 Hz) gets
-   * 10.6 of the 12, and high enough that 450 Hz gets 3.2 and 320 Hz 1.1.
-   *
-   * Before the knee rather than beside TRIM, and that was measured both ways.
-   * After the knee it lifts the harmonic path's series above 600 Hz as well:
-   * the profiled scenes came up 2-3 dB, their peaks from -27.1 to -12.6 dBTP.
-   * Before it, the full tuned bed is the one layer it takes into the knee —
-   * peak on the knee's ceiling, a loss of 11 dB like the scenes' — with under
-   * 1% of the bed below 800 Hz, so no difference tones land where the hum was
-   * (`tuned-out-profile:full`).
+   * On the direct path only, so the harmonic path's comb is not lifted with it,
+   * and before the knee rather than beside TRIM, because after the knee it lifts
+   * the comb all the same. Of the gain, 9 dB leaves the exposure strike the loudest
+   * cue through the profile (§12), by a decibel over a ping and what it finds in open
+   * water. At 5 it is level with a broken silence. More than 9 brings the score up as
+   * well, and the score stays under a contact arriving (§10).
    */
   SHELF_HZ: 600,
-  SHELF_DB: 12,
+  SHELF_DB: 9,
 
   /** Samples in each curve. Odd, so the midpoint is exactly zero. */
   POINTS: 4097,
 
-  /** Input range the curves cover, as a multiple of full scale. */
+  /** Input range the curves cover, as a multiple of full scale; each is fed through its inverse. */
   RANGE: 2,
 } as const;
 
@@ -330,7 +288,7 @@ function cascade(
     const section = context.createBiquadFilter();
     section.type = type;
     section.frequency.value = hz;
-    section.Q.value = Math.SQRT1_2;
+    section.Q.value = BUTTERWORTH_DB;
     if (first === null) first = section;
     else last!.connect(section);
     last = section;
@@ -345,9 +303,10 @@ export interface SpeakerProfile {
   /**
    * Turn the profile on or off, ramped.
    *
-   * A cross-fade between two always-built paths rather than a rewiring,
-   * because a player may flip this mid-match and a graph edge added or removed
-   * under a running mix is a click at best.
+   * A cross-fade between two paths rather than a switch, because a player may
+   * flip this mid-match and a graph edge added or removed under a running mix is
+   * a click at best. So each path is in the graph only while it can be heard,
+   * and it is joined and parted while its own level is nothing.
    */
   set(on: boolean, now: number): void;
 }
@@ -359,8 +318,10 @@ const SWITCH_S = 0.12;
  * Build the profile between `destination` and whatever feeds the returned
  * input.
  *
- * Both the profile chain and a plain bypass are built and both stay connected;
- * `set` moves the level between them.
+ * Both the profile chain and a plain bypass are built, and `set` moves the
+ * level between them. The profile is two shapers at four times the rate and
+ * seven filters, and wired up regardless it was 44% of what a quiet mix asked of
+ * the audio thread, on every machine that will never turn it on (#2229).
  */
 export function createSpeakerProfile(
   context: AudioContext,
@@ -369,13 +330,12 @@ export function createSpeakerProfile(
   const input = context.createGain();
 
   // --- the plain mix, for when the profile is off ---------------------------
-  const bypass = context.createGain();
-  bypass.gain.value = 1;
-  input.connect(bypass).connect(destination);
+  const bypass = new Layer(context, destination);
+  input.connect(bypass.level);
+  bypass.aim(1, context.currentTime, 0);
 
   // --- the profile ----------------------------------------------------------
-  const profile = context.createGain();
-  profile.gain.value = 0;
+  const profile = new Layer(context, destination);
 
   const summed = context.createGain();
   summed.gain.value = 1;
@@ -396,6 +356,14 @@ export function createSpeakerProfile(
   // speaker can actually radiate.
   const read = cascade(context, 'lowpass', SPEAKER_PROFILE.READ_HZ);
 
+  // Both curves cover ±RANGE and a shaper reads its curve over ±1, so each is
+  // fed through 1/RANGE, exactly as the output ceiling is (engine.ts).
+  const intoCurve = (): GainNode => {
+    const scale = context.createGain();
+    scale.gain.value = 1 / SPEAKER_PROFILE.RANGE;
+    return scale;
+  };
+
   const generator = context.createWaveShaper();
   generator.curve = harmonicCurve();
   generator.oversample = '4x';
@@ -406,7 +374,7 @@ export function createSpeakerProfile(
   lift.gain.value = SPEAKER_PROFILE.LIFT;
 
   input.connect(read.input);
-  read.output.connect(generator).connect(keep.input);
+  read.output.connect(intoCurve()).connect(generator).connect(keep.input);
   keep.output.connect(lift).connect(summed);
 
   // The static knee, then the trim — in that order, because a trim ahead of
@@ -420,13 +388,18 @@ export function createSpeakerProfile(
   const trim = context.createGain();
   trim.gain.value = SPEAKER_PROFILE.TRIM;
 
-  summed.connect(compress).connect(trim).connect(profile).connect(destination);
+  summed.connect(intoCurve()).connect(compress).connect(trim).connect(profile.level);
 
+  let chosen = false;
   return {
     input,
     set(on: boolean, now: number): void {
-      profile.gain.setTargetAtTime(on ? 1 : 0, now, SWITCH_S / 3);
-      bypass.gain.setTargetAtTime(on ? 0 : 1, now, SWITCH_S / 3);
+      // The first word is what the device already is, not a change to it, and a
+      // cross-fade there played a phone the opening of its match unprofiled.
+      const tau = chosen ? SWITCH_S / 3 : 0;
+      chosen = true;
+      profile.aim(on ? 1 : 0, now, tau);
+      bypass.aim(on ? 0 : 1, now, tau);
     },
   };
 }

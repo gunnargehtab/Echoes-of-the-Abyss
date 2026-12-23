@@ -1016,6 +1016,18 @@ export interface SelfEvent {
    * and every inference available to it is sometimes wrong (see above).
    */
   idleReason?: HarvestIdleReason;
+  /**
+   * `Ping` only, and only when true: the hull's own set went round on its
+   * cadence, with nobody at the button (docs/systems-echo.md §5, "A ping a hull
+   * fires itself").
+   *
+   * Sent because the client cannot tell. The hull's SIG looks as though it would
+   * do, 80 for a cadence and 95 for the button, and is one of the inferences that
+   * is sometimes wrong: kelp and a current add to what a pinging hull is heard at
+   * and a Spore Veil takes from it, so a picket in kelp would be the commander's
+   * own ping, and the commander's own beside a veil a picket's (#2229).
+   */
+  routine?: boolean;
 }
 
 /**

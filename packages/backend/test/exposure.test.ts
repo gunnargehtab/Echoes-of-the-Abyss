@@ -25,7 +25,7 @@ import {
 } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
 import { spawnOrdnance, spawnUnit } from '../src/sim/world.ts';
-import { Owner, Position } from '../src/sim/components.ts';
+import { ActivePing, Owner, PingCadence, Position } from '../src/sim/components.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 
@@ -207,6 +207,39 @@ describe('exposure report', () => {
       later.every((e) => e.kind !== SelfEventKind.Ping),
       "transmission is reported once, not for the ping's whole duration"
     );
+  });
+
+  it('says which of a picket’s pings nobody ordered', () => {
+    // The mix gives the two different sounds and answers only one of them
+    // (docs/audio-direction.md §5), and nothing else the client is sent can tell
+    // them apart: kelp and a veil move what a pinging hull is heard at.
+    const { match, mine } = twoSides(7000);
+    const picket = spawnUnit(match.world, {
+      kind: UnitKind.Beacon,
+      slot: 0,
+      faction: Faction.Bathyarch,
+      x: 2000,
+      y: 4000,
+    });
+    const pinged = (unitId: number): SelfEvent[] =>
+      nextSnapshot(match)
+        .get(0)!
+        .selfEvents.filter((e) => e.kind === SelfEventKind.Ping && e.unitId === unitId);
+
+    PingCadence.remainingS[picket] = 0;
+    assert.deepEqual(pinged(picket), [{ kind: SelfEventKind.Ping, unitId: picket, routine: true }]);
+    match.activeSonar(0, mine);
+    assert.deepEqual(pinged(mine), [{ kind: SelfEventKind.Ping, unitId: mine }]);
+
+    // An order on the heels of the picket's own, inside one snapshot, is one event
+    // and the player's: they are the one listening for it.
+    match.world.selfEvents.length = 0;
+    ActivePing.remainingS[picket] = 0;
+    PingCadence.remainingS[picket] = 0;
+    assert.equal(match.update(STEP_MS), null, 'the premise: no snapshot between the two');
+    assert.equal(match.world.selfEvents.length, 1, 'the premise: its own set went round');
+    match.activeSonar(0, picket);
+    assert.deepEqual(pinged(picket), [{ kind: SelfEventKind.Ping, unitId: picket }]);
   });
 
   it('raises a break-silence event when a silent unit opens fire', () => {

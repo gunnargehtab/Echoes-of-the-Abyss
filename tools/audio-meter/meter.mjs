@@ -5,7 +5,10 @@
  * Not an npm workspace and not a gate. Run it directly:
  *
  *   node tools/audio-meter/meter.mjs
- *   node tools/audio-meter/meter.mjs --case self-bed:drive-hum --seconds 30
+ *   node tools/audio-meter/meter.mjs --case plant:full-plant,cue:* --profile
+ *
+ * `--profile` renders through §11's speaker profile, which is the small speaker's
+ * mix; `--seconds` overrides how long each case runs for.
  *
  * §12 states "-18 LUFS integrated, -1 dBTP" and #661 gave the graph the second
  * of those and only the second. A true-peak ceiling is a promise about the
@@ -15,15 +18,19 @@
  *
  * It needs a real Web Audio implementation, which Node has none of, so it
  * drives Chromium exactly as tools/hull-maps and the hull-intake bake do — and
- * for the same reason they do. The production audio classes are bundled and
- * rendered through `OfflineAudioContext`; the metering is Node's
- * (loudness.mjs, spectrum.mjs), so the numbers are reproducible arithmetic
- * over samples rather than anything the browser decided.
+ * for the same reason they do. The production engine is bundled, booted against
+ * an `OfflineAudioContext` and ticked while it renders (probe.mjs); the metering
+ * is Node's (loudness.mjs, spectrum.mjs), so the numbers are reproducible
+ * arithmetic over samples rather than anything the browser decided. The noise in
+ * the mix is not: two runs of one case agree to about half a decibel. Each case
+ * is given a fresh page, because where a contact's cycle starts is counted for as
+ * long as one lives: rendered after others, a ping and what it finds read up to a
+ * decibel and a half louder or quieter than alone.
  *
- * The per-layer readings are taken at the **bus**, before MASTER_GAIN. A
- * reading at the output says whether the mix is hot; a reading at the bus says
- * which layer made it hot, and only the second is something to act on. The
- * master column applies the gain arithmetically so one render gives both.
+ * Every reading is **at the output**, through the master gain and the ceiling,
+ * with one bus up and the rest at zero, or the two that one act comes out of, or
+ * all of them where the case is a scene. So a layer and the mix it is part of are
+ * read on one scale.
  */
 
 import { createRequire } from 'node:module';
@@ -33,37 +40,34 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { RATE, integratedLufs, samplePeakDb, truePeakDb } from './loudness.mjs';
+import { RATE, integratedLufs, loudestLufs, truePeakDb } from './loudness.mjs';
 import { BAND_LABELS, bandShares } from './spectrum.mjs';
 
 const require = createRequire(import.meta.url);
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
 
-/**
- * SPEC — docs/audio-direction.md §12's integrated target, and the fixed master
- * gain the engine holds it with (engine.ts MASTER_GAIN). Both live here as
- * read-only references so the report can say how far off a layer is without
- * this file becoming a second place either number is decided.
- */
+/** SPEC — docs/audio-direction.md §12's integrated target, here to be read against. */
 const TARGET_LUFS = -18;
-const MASTER_GAIN = 0.5;
 
-/** Long enough for the gated mean to be a mean. Beds are slow. */
-const DEFAULT_SECONDS = 20;
+/** Pages rendering at once. Each is a process of its own, and most of the wait. */
+const PAGES = 3;
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
   const at = args.indexOf(`--${name}`);
   return at === -1 || at + 1 >= args.length ? fallback : args[at + 1];
 };
-// Comma-separated, so a pass over one scene and its profiled twin is one run
-// rather than two — the pair is how this tool is actually read.
+/** Comma-separated, and a trailing `*` takes everything that starts so. */
 const only =
   flag('case', null)
     ?.split(',')
     .map((name) => name.trim()) ?? null;
-const seconds = Number(flag('seconds', DEFAULT_SECONDS));
+const asked = (name) =>
+  only === null ||
+  only.some((want) => (want.endsWith('*') ? name.startsWith(want.slice(0, -1)) : name === want));
+const seconds = flag('seconds', null) === null ? null : Number(flag('seconds', null));
+const profile = args.includes('--profile');
 
 // --- Playwright, the same resolution dance the other browser tools do -------
 function loadPlaywright() {
@@ -136,73 +140,75 @@ const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const rows = [];
 let failed = false;
 try {
-  const page = await browser.newPage();
-  page.on('pageerror', (error) => {
-    console.error(`page error: ${error.message}`);
-    failed = true;
-  });
-  await page.goto(`http://127.0.0.1:${port}/`);
-  const names = await page.evaluate(() => globalThis.audioMeter.cases());
-  const atOutput = new Set(await page.evaluate(() => globalThis.audioMeter.atOutput()));
-  const wanted = only === null ? names : names.filter((name) => only.includes(name));
+  const load = (page) => page.goto(`http://127.0.0.1:${port}/`);
+  const open = async () => {
+    // A context apiece: pages in one share a process, and would take turns.
+    const page = await (await browser.newContext()).newPage();
+    page.on('pageerror', (error) => {
+      console.error(`page error: ${error.message}`);
+      failed = true;
+    });
+    await load(page);
+    return page;
+  };
+  const first = await open();
+  const names = await first.evaluate(() => globalThis.audioMeter.cases());
+  const wanted = names.filter(asked);
   if (wanted.length === 0) {
     console.error(`no such case: ${only?.join(', ')}\ncases: ${names.join(', ')}`);
     process.exitCode = 1;
   }
 
-  for (const name of wanted) {
-    const channels = await page.evaluate(
-      ([caseName, length]) => globalThis.audioMeter.render(caseName, length),
-      [name, seconds]
-    );
-    const data = channels.map((channel) => {
-      const bytes = Buffer.from(channel, 'base64');
-      const floats = new Float32Array(
-        bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+  const queue = [...wanted];
+  const work = async (page) => {
+    for (let name = queue.shift(); name !== undefined; name = queue.shift()) {
+      await load(page);
+      const channels = await page.evaluate(
+        ([caseName, options]) => globalThis.audioMeter.render(caseName, options),
+        [name, { seconds, profile }]
       );
-      return Float64Array.from(floats);
-    });
-    rows.push({
-      name,
-      atOutput: atOutput.has(name),
-      lufs: integratedLufs(data),
-      peak: samplePeakDb(data),
-      truePeak: truePeakDb(data),
-      bands: bandShares(data, RATE),
-    });
-  }
+      const data = channels.map((channel) => {
+        const bytes = Buffer.from(channel, 'base64');
+        const floats = new Float32Array(
+          bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+        );
+        return Float64Array.from(floats);
+      });
+      rows.push({
+        name,
+        lufs: integratedLufs(data),
+        loudest: loudestLufs(data),
+        truePeak: truePeakDb(data),
+        bands: bandShares(data, RATE),
+      });
+    }
+  };
+  const rest = Array.from({ length: Math.min(PAGES, wanted.length) - 1 }, open);
+  await Promise.all([work(first), ...rest.map(async (page) => work(await page))]);
+  rows.sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));
 } finally {
   await browser.close();
   server.close();
 }
 
 // --- the report ------------------------------------------------------------
-const db = (value) => (Number.isFinite(value) ? value.toFixed(1).padStart(7) : '      -');
+const db = (value) => (Number.isFinite(value) ? value.toFixed(1) : '-').padStart(9);
 const pct = (value) => `${(value * 100).toFixed(0).padStart(3)}%`;
-const master = 20 * Math.log10(MASTER_GAIN);
 
-console.log(`\nrendered ${seconds}s at ${RATE} Hz\n`);
+console.log(`\nat the output, ${profile ? "through §11's speaker profile" : 'profile off'}\n`);
 console.log(
-  `${'layer or scene'.padEnd(28)}${'LUFS'.padStart(7)}${'output'.padStart(9)}${'peak'.padStart(8)}` +
-    `${'dBTP'.padStart(8)}   ${BAND_LABELS.map((label) => label.padStart(6)).join(' ')}`
+  `${'case'.padEnd(28)}${'LUFS'.padStart(9)}${'loudest'.padStart(9)}${'dBTP'.padStart(9)}   ` +
+    BAND_LABELS.map((label) => label.padStart(6)).join(' ')
 );
 for (const row of rows) {
-  // A scene has already been through master and the ceiling, so its own
-  // reading *is* the output figure; applying the gain again would report a mix
-  // 6 dB quieter than the one that was rendered.
-  const output = row.atOutput ? row.lufs : row.lufs + master;
   console.log(
-    `${row.name.padEnd(28)}${db(row.lufs)}${db(output).padStart(9)}${db(row.peak)}` +
-      `${db(row.truePeak)}   ${row.bands.map((share) => pct(share).padStart(6)).join(' ')}`
+    `${row.name.padEnd(28)}${db(row.lufs)}${db(row.loudest)}${db(row.truePeak)}   ` +
+      row.bands.map((share) => pct(share).padStart(6)).join(' ')
   );
 }
 console.log(
-  `\ntarget: ${TARGET_LUFS} LUFS integrated at the output (§12).\n` +
-    `  layer rows  are one layer alone at its bus; the output column adds MASTER_GAIN ` +
-    `(${master.toFixed(1)} dB).\n` +
-    `              a layer at or above the target on its own leaves nothing for the rest of\n` +
-    `              the mix, let alone the exposure strike §12 reserves headroom for.\n` +
-    `  scene rows  are a whole mix already through master and the ceiling, so both loudness\n` +
-    `              columns read the same. This is what the device is handed.\n`
+  `\nLUFS     integrated and gated. §12's target is ${TARGET_LUFS} for the whole mix.\n` +
+    `loudest  the loudest 400 ms: what an event is measured by, and what one is compared with.\n` +
+    `dBTP     true peak. §12 allows -1.\n`
 );
 if (failed) process.exitCode = 1;
