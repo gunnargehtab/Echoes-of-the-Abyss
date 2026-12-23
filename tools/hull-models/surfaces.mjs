@@ -24,7 +24,10 @@
  * the navy calls a blade of that material, and it is carried across so the
  * client can find one by its shape (navySurface.ts `bladeFrame`). Nor is its
  * `mirror`, which has the client turn the image over to port of the keel, for
- * a pattern whose lines lean (#2255).
+ * a pattern whose lines lean (#2255). A row's `also` names other materials of
+ * the navy that wear the same image: the Directorate's two shells are one skin
+ * in two colours (#2248), and a second copy of the image would be a second
+ * download and a second texture.
  *
  * A navy's `SURFACE` may name `edges` too: the ground edge a material wears
  * along its own creases (packages/frontend/src/game/groundEdge.ts), which is
@@ -73,8 +76,8 @@ export async function drawAll() {
     for (const [material, table] of Object.entries(surface.materials)) {
       const name = surfaceName(navy, material);
       const { abeam, ...drawn } = drawSurface(table);
-      const { blade = null, mirror = false } = table;
-      rows.push({ name, navy, material, drawn, blade, mirror });
+      const { blade = null, mirror = false, also = [] } = table;
+      rows.push({ name, navy, material, drawn, blade, mirror, also });
       if (abeam !== null)
         rows.push({
           name: abeamName(name),
@@ -90,19 +93,21 @@ export async function drawAll() {
 /** The generated module's text for the rows `drawAll` returns. */
 export async function renderSource(rows) {
   const navies = new Map();
-  for (const { name, navy, material, drawn, blade, mirror, abeamOf } of rows) {
+  for (const { name, navy, material, drawn, blade, mirror, also = [], abeamOf } of rows) {
     if (abeamOf !== undefined) continue;
     if (!navies.has(navy)) navies.set(navy, []);
     const abeam = rows.find((row) => row.abeamOf === name);
+    const scale =
+      `tileM: ${drawn.tileM}, slope: ${drawn.slope}, ` +
+      `reliefM: ${drawn.reliefM.toFixed(4)}, mean: ${drawn.mean.toFixed(4)}` +
+      (abeam ? `, abeamMean: ${abeam.drawn.mean.toFixed(4)}` : '') +
+      (blade ? `, blade: { thick: ${blade.thick}, long: ${blade.long} }` : '') +
+      (mirror ? ', mirror: true' : '');
     navies
       .get(navy)
       .push(
-        `${material}: { tileM: ${drawn.tileM}, slope: ${drawn.slope}, ` +
-          `reliefM: ${drawn.reliefM.toFixed(4)}, mean: ${drawn.mean.toFixed(4)}` +
-          (abeam ? `, abeamMean: ${abeam.drawn.mean.toFixed(4)}` : '') +
-          (blade ? `, blade: { thick: ${blade.thick}, long: ${blade.long} }` : '') +
-          (mirror ? ', mirror: true' : '') +
-          ' }'
+        `${material}: { ${scale} }`,
+        ...also.map((other) => `${other}: { ${scale}, image: '${material}' }`)
       );
   }
   const edged = [...(await navySurfaces())].flatMap(([navy, { edges = {} }]) => {
@@ -131,6 +136,8 @@ export async function renderSource(rows) {
  * \`thick\` of its depth through and at least \`long\` depths long.
  * \`mirror\` is there when the pattern leans, and port reads starboard's
  * image turned over (#2255).
+ * \`image\` is there when the material wears another's image, and names it
+ * (#2248).
  */
 export interface NavySurfaceScale {
   readonly tileM: number;
@@ -140,6 +147,7 @@ export interface NavySurfaceScale {
   readonly abeamMean?: number;
   readonly blade?: { readonly thick: number; readonly long: number };
   readonly mirror?: true;
+  readonly image?: string;
 }
 
 /** Each navy's surfaces by sheet name, then by the material's own name. */

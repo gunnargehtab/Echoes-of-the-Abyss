@@ -35,7 +35,7 @@
  *
  * All of that is the painted layer, Low's. The lit ground takes the same
  * silt as relief, and since #2227 shapes it as the seabed the owner named
- * does: a few long ridges where Low has even dunes, and on a Thermal Vein's
+ * does: a few long ridges over a low swell of Low's dunes, and on a Thermal Vein's
  * floor the cracks between cooled plates of basalt (`reliefTail`;
  * docs/art-direction.md, "Long ridges and cracked basalt").
  */
@@ -507,16 +507,17 @@ function paintTail(): string {
  * Its shape is the seabed the owner named (#2227; docs/art-direction.md,
  * "Long ridges and cracked basalt"). A ridge's lee is short, so its shade
  * starts at the crest and dies away up the next slope, over silt that keeps
- * its ripples and little of its scours. A Thermal Vein's floor cracks
- * between cooled plates. Rock is as it was.
+ * its ripples, a low swell of Low's dunes (#2247) and little of its scours. A
+ * Thermal Vein's floor cracks between cooled plates. Rock is as it was.
  *
  * The grain is not relief. It is the silt's own colour, and stays painted
  * into the albedo as Low paints it, under the same cap.
  */
 function reliefTail(): string {
   const d = SEABED_DETAIL;
-  const { LEE, RUN_M, FADE, LIP, SKIRT, SCOUR } = HIGH_GRAPHICS.RIDGE;
+  const { LEE, RUN_M, FADE, DEPTH: RIDGE_DEPTH, LIP, SKIRT, DUNES, SCOUR } = HIGH_GRAPHICS.RIDGE;
   const { PLATE_M, BEND, HALF_M, DEPTH, EDGE, EDGE_M } = HIGH_GRAPHICS.CRACK;
+  const duneStoss = 1 - d.DUNE_LEE;
   const rippleStoss = 1 - d.RIPPLE_LEE;
   // The least any silt drifts, so a floor drifting that much or more is silt whole.
   const leastDrift = Math.min(
@@ -530,8 +531,19 @@ function reliefTail(): string {
   // ridges steps at a crest, where there is no hollow to show the step.
   float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);
   float gRun = groundNoise(vec2(gDown.x / ${f(RUN_M)}, floor(gCycle + ${f(LEE)}))).g;
-  float gRidgeHollow = smoothstep(${f(FADE[0])}, ${f(FADE[1])}, gRun) *
+  float gRidgeHollow = ${f(RIDGE_DEPTH)} * smoothstep(${f(FADE[0])}, ${f(FADE[1])}, gRun) *
                        mix(pow(gFoot, ${f(LIP)}), gFoot * gFoot, ${f(SKIRT)});
+  // Low's dunes between them, on their own spacing and by their own wander.
+  // Both waves read one field, so a dune runs nearly beside a ridge, at a
+  // different place between each two of them. They keep a share of
+  // the hollow they had, and the ridge takes its own first, so no trough of
+  // the two together is deeper than a dune's was.
+  float gDuneT = fract(gReach / ${f(d.DUNE_M)} + ${f(d.MEANDER_CYCLES)} * gN1.r + ${f(d.MEANDER_FINE_CYCLES)} * gN2.r);
+  float gDuneFoot = 1.0 - (gDuneT < ${f(duneStoss)}
+      ? smoothstep(0.0, ${f(duneStoss)}, gDuneT)
+      : 1.0 - smoothstep(${f(duneStoss)}, 1.0, gDuneT));
+  float gDuneHollow = ${f(DUNES)} * gPatch * gDuneFoot * gDuneFoot;
+  float gSiltHollow = gRidgeHollow + (1.0 - gRidgeHollow) * gDuneHollow;
   // A ripple's is its lee, in a ridge's trough, at every heading: no face is
   // turned from a light that stands nowhere.
   float gRippleHollow =
@@ -562,7 +574,7 @@ function reliefTail(): string {
   // Held to the layer's cap: a crack stands whole on basalt the silt still
   // half covers, where a ridge may run through it.
   float gHollow = min(
-      dot(gStrength.rgb, vec3(gRidgeHollow, gRippleHollow, gScourHollow)) + gCrackHollow,
+      dot(gStrength.rgb, vec3(gSiltHollow, gRippleHollow, gScourHollow)) + gCrackHollow,
       ${f(d.MAX_SUM)} - gStrength.a);
   echoesLitSky = exp(-${f(HIGH_GRAPHICS.GROUND.HOLLOW)} * gFade * gHollow);
   float gGain = min(1.0 - gFade * gStrength.a * clamp(gGrain, -1.0, 1.0), ${f(1 + DETAIL_LIFT)});
@@ -617,7 +629,7 @@ export function installGroundDetail(
       .replace('#include <color_fragment>', `#include <color_fragment>\n${fragmentMain(mode)}`);
   };
   material.customProgramCacheKey = () =>
-    `${key}:seabed-detail-5${mode === 'relief' ? '-relief-2' : ''}`;
+    `${key}:seabed-detail-5${mode === 'relief' ? '-relief-3' : ''}`;
   material.needsUpdate = true;
   return uniforms;
 }

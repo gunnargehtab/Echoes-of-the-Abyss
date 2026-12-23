@@ -796,8 +796,11 @@ A navy's surface ([art-direction.md](art-direction.md#a-navys-surface)) is High'
 is not capped, as no High texture is. It is reported here: one image a navy material, and
 a second for the flank of a pattern that draws along its own centreline. The Commune's
 hull skin is two at 512² and its other three one each at 256², **3.67 MiB** as three
-uploads them with their mipmaps, once the navy's models have loaded at High. It adds
-three taps a clad fragment, which are read against the 8 ms on the named GPU.
+uploads them with their mipmaps, once the navy's models have loaded at High. The
+Directorate's is one at 512² for both its shells, **1.33 MiB**, in development (#2248). It
+adds three taps a clad fragment, which are read against the 8 ms on the named GPU: the
+Directorate's reading is owed on
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
 An own model's cladding in the world pass
 ([art-direction.md](art-direction.md#a-model-in-the-worlds-light)) adds no pass and no
@@ -943,7 +946,12 @@ on the terrain material the canvas already draws, and stones the prop layer alre
   #1079's instanced own models, and their fix brought the close camera at 1.5 from
   1.84–1.90 to 1.76 ms with the layer on ([issue-1114](screenshots/issue-1114/README.md)):
   still over, by 0.06 ms that main gained in smaller steps after `8851d622` or that #1079
-  left, which two runs cannot separate. #1114 stays open for it.
+  left, which two runs cannot separate. #1114 stays open for it. High's ridges and cracks
+  ([art-direction.md](art-direction.md#long-ridges-and-cracked-basalt)) add 0.01 to 0.07 ms
+  at ratio 1 and 0.04 to 0.18 at 1.5 at the home, low and survey cameras, and **0.29 and
+  0.68 ms over a vent field**, which is no station of this line's
+  ([issue-2227](screenshots/issue-2227/README.md#gate-6)). On 23 December 2026 the owner
+  ruled that over a vent field High's 8 ms alone binds, and this line does not.
 - **CPU time.** `avgConnMs`, on − off, read −0.16 to +0.13 ms: run-to-run spread, since the
   layer adds no per-frame work on the CPU.
 - **Stations.** capture.mjs's four cameras and the fight station of `stations.mjs`, staged

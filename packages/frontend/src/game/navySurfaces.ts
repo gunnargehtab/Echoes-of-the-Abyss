@@ -75,7 +75,8 @@ function load(url: string, name: string): Texture {
 export function navySurface(navy: string, material: string): NavySurface | null {
   const scale = NAVY_SURFACE_SCALES[navy]?.[material];
   if (scale === undefined) return null;
-  const name = `${navy}-${material}`;
+  // Two finishes may share one image, and then they share one texture (#2248).
+  const name = `${navy}-${scale.image ?? material}`;
   const cached = surfaces.get(name);
   if (cached !== undefined) return cached;
   const url = SURFACE_BY_NAME.get(name);

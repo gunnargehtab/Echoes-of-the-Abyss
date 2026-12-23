@@ -2624,7 +2624,7 @@ describe('renderer smoke test: the conn view', () => {
         );
         // The map's ground ends on the lit chain; the ground past its edge
         // takes one patch more, last, which lands it on the water (#2017).
-        const relief = ':seabed-detail-5-relief-2:lit-ground-10';
+        const relief = ':seabed-detail-5-relief-3:lit-ground-10';
         assert.ok(
           lit.some((key) => key.endsWith(relief)),
           `${look}: the map's ground, ${lit.join(', ')}`

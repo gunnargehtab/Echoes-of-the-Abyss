@@ -15,6 +15,8 @@
  * `thick` of its depth through and at least `long` depths long.
  * `mirror` is there when the pattern leans, and port reads starboard's
  * image turned over (#2255).
+ * `image` is there when the material wears another's image, and names it
+ * (#2248).
  */
 export interface NavySurfaceScale {
   readonly tileM: number;
@@ -24,12 +26,17 @@ export interface NavySurfaceScale {
   readonly abeamMean?: number;
   readonly blade?: { readonly thick: number; readonly long: number };
   readonly mirror?: true;
+  readonly image?: string;
 }
 
 /** Each navy's surfaces by sheet name, then by the material's own name. */
 export const NAVY_SURFACE_SCALES: Readonly<
   Record<string, Readonly<Record<string, NavySurfaceScale>>>
 > = {
+  directorate: {
+    shell_violet: { tileM: 16, slope: 1.2, reliefM: 0.1429, mean: 0.3984 },
+    shell_black: { tileM: 16, slope: 1.2, reliefM: 0.1429, mean: 0.3984, image: 'shell_violet' },
+  },
   hadron: {
     satin_alloy: { tileM: 18, slope: 0.9, reliefM: 0.1956, mean: 0.3886, mirror: true },
   },

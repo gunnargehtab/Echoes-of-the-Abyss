@@ -189,8 +189,11 @@ hull** ([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)
 after the slice, on 22 December 2026, on the named GPU's frames of
 [issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run): the rig falls with
 depth, a source lights a hull beside it, and a hull's ground shadow has its shape. Its
-numbers are SPEC too, but for two limits no frame shows. The numbers left TUNABLE
-in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
+numbers are SPEC too, but for two limits no frame shows. **Long ridges among the dunes, and
+cracked vent floors** ([#2247](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2247))
+were accepted on 23 December 2026, on the named GPU's frames of
+[issue-2247](screenshots/issue-2247/README.md#the-frames), and their numbers are SPEC too.
+The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
 High draws the one scene as two layers
@@ -239,8 +242,8 @@ Built so far:
   and of a pool. Nothing reads a heading, since the glow has none (limit 1), and nothing
   lifts: a crest takes what level ground takes. The grain stays the silt's own colour.
   The free-water study's ground carries the relief too, where its Low ground is a smooth
-  bake and stays one: Low is High's control and does not move. In development, that relief
-  is a few long ridges in place of the dunes, and a Thermal Vein's floor is cracked
+  bake and stays one: Low is High's control and does not move. That relief is a
+  few long ridges over a low swell of the dunes, and a Thermal Vein's floor is cracked
   ([Long ridges and cracked basalt](#long-ridges-and-cracked-basalt)).
 - **The relief runs under a ground shadow.** A hull's height above its own shadow is its
   depth ("Depth is drawn, not implied", below), and a dune's trough stands as dark as a
@@ -675,6 +678,19 @@ the frames the owner accepted for #1844 were taken with them. The navy's block a
 for "growth rings and living bioluminescent veins"
 ([asset-prompts-3d.md](asset-prompts-3d.md)); these veins are relief and emit nothing.
 Their heights are in the table, in metres.
+
+*The Directorate's is in development
+([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248);
+[issue-2248](screenshots/issue-2248/README.md)), and its table's numbers are TUNABLE until
+the owner accepts the hulls that wear it.* It is a beetle's wing-case, the insect half of a
+block that asks for "insectoid, segmented crustacean forms": four low ribs a tile along the
+keel, the ground between two of them scored once down its middle, and a rank of pits either
+side of the score. One of its ribs stands along `v` 0, and it needs no second image: it is
+one of a rank a rib's pitch apart, no taller than the next, so a flank shows ribs at its
+axis as it does above and below it. One image serves both of the hulls' shells, `shell_violet` and
+`shell_black`, which are one skin in two colours. The structures wear none, and the finish it
+is worn with moves both qualities
+([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--in-development-2248)).
 
 How far the client leans them is SPEC, promoted on 19 November 2026 with the owner's
 acceptance, at the values the accepted frames were taken with.
@@ -2591,12 +2607,19 @@ the edge, to its fall, and to its triangles.
 
 #### Long ridges and cracked basalt
 
-*In development
-([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)). On 22 December
-2026 the owner compared the seabed painted behind the
+*Accepted on 23 December 2026, by the owner, on the named GPU's frames
+([#2247](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2247);
+[issue-2247](screenshots/issue-2247/README.md#the-frames)). Its numbers are SPEC: the table
+below and `HIGH_GRAPHICS.RIDGE` and `HIGH_GRAPHICS.CRACK` (`packages/shared/src/constants.ts`)
+say the same thing, and `packages/frontend/test/highSpec.test.ts` holds them together.*
+
+*On 22 December 2026
+([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)) the owner compared the seabed painted behind the
 [HUD directions](concept-art/hud-materials/README.md) with the game's and picked two things
-from it, its cracks and its ridges ([issue-2227](screenshots/issue-2227/README.md)). No frame
-is accepted yet, and every number here is TUNABLE.*
+from it, its cracks and its ridges ([issue-2227](screenshots/issue-2227/README.md)). On
+23 December, on the first build's frames, the owner sent the ridges back, "a mixture of both
+designs might be appealing", and asked for fainter cracks. A reef's square blocks, which the
+calmer silt shows a little more, stay. The second build was accepted the same day.*
 
 At High the silt was Low's dunes taken as hollows: a trough every 110 m on every silt floor,
 with scours blotched across them. Lit, they read as stripes. The painted seabed is calm
@@ -2604,8 +2627,9 @@ between a few long ridges, and its vent field is a floor of broken plates. So at
 relief has a shape of its own. Low keeps the
 [silt detail](#silt-detail-and-seated-stones--spec) as it is written, to the pixel.
 
-- **A ridge is a crest with shade under it.** Its lee is short, so the dark starts at a line
-  and dies away up the next slope. The crests stand 300 m apart on average, and wander.
+- **A ridge is a crest with a little shade under it.** Its lee is short, so the dark starts at
+  a line, and it is down to half some 20 m up the next slope. It takes 0.75 of a dune's
+  depth. The crests stand 300 m apart on average, and wander.
 - **Most ridges are long, and each ends on its own.** It fades in and out by a field drawn
   out along it, so its neighbours seldom end where it does. On the three maps the middle
   ridge runs 1.3 to 1.5 km at half its strength or more, where the middle dune's crest ran
@@ -2614,17 +2638,23 @@ relief has a shape of its own. Low keeps the
   ([#1560](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1560)), and each biome's
   dune strength is its ridges', so open water still carries the most. They wander no more for
   their spacing than the dunes do, so no crest bends back into a ring.
+- **Between them lie the old dunes**, at 0.45 of their depth: the mixture the owner asked
+  for. They keep their own 110 m, how far they wander and the patches that fade them. Both
+  waves wander on one field, so a dune runs within a few degrees of the ridge beside it, but
+  110 m does not go evenly into 300, so the dunes fall at a different place between each two
+  ridges. The ridge is the darker of the two and the only hard line. Where they meet it takes
+  its share first, so no trough of the two together is as deep as a dune's was.
 - **The silt between is quiet.** It keeps a quarter of its scours, and its ripples settle in
   the ridges' troughs. Rock, which has little else to show, keeps its scours whole.
 - **A Thermal Vein's floor is cracked basalt**, as [environments.md](environments.md) asks.
   Its plates are about 95 m across, a little over a Corvette's length. Each crack has a
   width of its own, from under 2 m to 14, most of them fine, and a wide one narrows where it
   meets another.
-- **A crack is a hollow**, so it only takes light away. Between the vents it is a faint line,
-  and in a vent's pool a dark seam on lit stone. environments.md calls the cracks magma-lit:
-  the light they stand in is the vents'. The painting's cracks are dark as well, and one with
-  a glow of its own is not built. The embers that
-  [style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs) sets in the
+- **A crack is a hollow**, so it only takes light away, and it is half as deep as it was first
+  built. Between the vents it is a faint line, and in a vent's pool a dim seam on lit stone.
+  environments.md calls the cracks magma-lit: the light they stand in is the vents'. The
+  painting's cracks are dark as well, and one with a glow of its own is not built. The embers
+  that [style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs) sets in the
   cracked ground keep the places they had, on plate and crack alike.
 - **The basalt breaks up into the silt.** Its cracks end one by one across the biome's edge,
   within half a cell either side of it, so no authored square prints.
@@ -2637,9 +2667,16 @@ relief has a shape of its own. Low keeps the
 - **It can still stand darker than a cliff.** The 0.40 keeps texture under an authored face
   in Low's paint, and the lit ground is not paint. There the face of a 1,900 m cliff keeps
   0.35 of its light before the cliff's own shadow, and the trough of an accepted dune on open
-  water kept 0.17, clear of any scour. A ridge is no deeper than the trough it replaces. A
-  crack keeps 0.19, and 0.14 where it runs through a scour. The vent floor's darkest scour
-  kept 0.33. Whether either reads as a step is the owner's to judge on the frames.
+  water kept 0.17, clear of any scour. A ridge there keeps 0.27, 0.22 where a dune's trough
+  meets it, and a dune between the ridges 0.45. A crack keeps 0.43, and 0.33 where it runs
+  through a scour, which is what the vent floor's darkest scour alone once kept. The owner
+  accepted both on the frames.
+
+Three ways to mix the two were drawn on the named GPU. **Dunes on the ridges' own wave, three
+to a ridge**, drawn at 0.35, look much like the ones taken at Home, but two stand at the same
+places between every pair of ridges, and they are not the dunes the owner had. **Dunes at a
+quarter of their depth** can hardly be told from bare silt there. **The old dunes at 0.45, on
+their own wave**, is taken: at Home they read, and a ridge still stands out of them.
 
 Three ways to end a ridge were written. The painting's run most of its width, and the first
 build's ran 600 m. **The patches that fade Low's dunes, let in sooner**, cost nothing more, but
@@ -2655,8 +2692,11 @@ strays by 0.55 of its cell and no more, which keeps both plates beside a crack a
 nine.
 
 It adds no pass, no draw call and no triangle: one byte a cell, and two reads a fragment, with
-those nine more on basalt. Its GPU time is owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+those nine more on basalt. On the named GPU it adds at most 0.04 ms of queued GPU time at
+Home and over silt and 0.29 ms over a vent field, and the dearest camera reads 2.80 ms
+against gate 6's 8 ([issue-2227](screenshots/issue-2227/README.md#gate-6)). The dunes between
+the ridges read nothing new, and add 0.03 ms at most
+([issue-2247](screenshots/issue-2247/README.md#gate-6)).
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -2665,16 +2705,18 @@ those nine more on basalt. Its GPU time is owed on
 | How far a crest wanders, in ridges: over the meander's 420 m, and over 130 m | `RIDGE.MEANDER` | 0.5, 0.06 |
 | How far along a ridge its own field takes to change, metres | `RIDGE.RUN_M` | 900 |
 | Where on that field a ridge starts, and stands whole | `RIDGE.FADE` | 0.3, 0.5 |
-| How fast its shade dies away from the foot of the lee, as a power | `RIDGE.LIP` | 14 |
-| Share of the shade that lies wide of that | `RIDGE.SKIRT` | 0.08 |
+| A ridge's depth, as a share of a dune's | `RIDGE.DEPTH` | 0.75 |
+| How fast its shade dies away from the foot of the lee, as a power | `RIDGE.LIP` | 40 |
+| Share of the shade that lies wide of that | `RIDGE.SKIRT` | 0.06 |
+| Share of their depth that the dunes between ridges keep | `RIDGE.DUNES` | 0.45 |
 | Share of their scours that silt and basalt keep | `RIDGE.SCOUR` | 0.25 |
 | A plate's width, metres | `CRACK.PLATE_M` | 95 |
 | How far a plate's middle strays, of its cell | `CRACK.JITTER` | 0.55 |
 | How far a crack's line strays, in plates: over some 40 m, and some 17 | `CRACK.BEND` | 0.1, 0.15 |
 | Half a crack's width, the finest and the widest, metres | `CRACK.HALF_M` | 0.8, 7 |
 | How near another crack comes before their widths draw together, in plates | `CRACK.MEET` | 0.3 |
-| A crack's strength as a hollow | `CRACK.DEPTH` | 0.2 |
-| The same of the shade beside it | `CRACK.EDGE` | 0.04 |
+| A crack's strength as a hollow | `CRACK.DEPTH` | 0.1 |
+| The same of the shade beside it | `CRACK.EDGE` | 0.02 |
 | How far off that shade is gone, metres | `CRACK.EDGE_M` | 24 |
 
 `packages/frontend/test/seabedDetail.test.ts` holds the relief to that 0.40, to lifting
