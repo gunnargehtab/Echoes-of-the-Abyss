@@ -1049,7 +1049,7 @@ export class AudioEngine {
     return this.speechFired;
   }
 
-  /** How many of each self-event this session has played. */
+  /** How many of each cue of the player's own this session has played, by name. */
   get selfCuesFired(): Record<string, number> {
     return this.selfMixer?.firedCounts ?? {};
   }

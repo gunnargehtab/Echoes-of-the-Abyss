@@ -12,8 +12,7 @@
  * an eruption is an event to be fled.
  *
  * Hulls only, and neither a building nor a deck's craft. What is said is *move it*,
- * which is not a thing that can be done with either, and a Vent Tap stands on a vent
- * for the whole of a match.
+ * which is not a thing that can be done with either.
  */
 
 import { HazardPhase, statsFor, type HazardState, type OwnUnit } from '@echoes/shared';
@@ -53,10 +52,9 @@ export interface VentReport {
 
 interface Watched {
   phase: HazardPhase;
-  /** Hulls the player has been told of since the vent last slept: over it, and caught in it. */
+  /** Hulls a row has named since the vent last slept: over it, and caught in it. */
   warned: Set<number>;
   caught: Set<number>;
-  occupied: boolean;
 }
 
 /** Which of two vents under two hulls is the one to be heard: going off, then going off soonest. */
@@ -76,7 +74,7 @@ export class VentWatch {
       if (vent.kind !== 'geothermal-eruption') continue;
       const { id, phase, x, y } = vent;
       const before = this.vents.get(id);
-      const watched = before ?? { phase, warned: new Set(), caught: new Set(), occupied: false };
+      const watched = before ?? { phase, warned: new Set(), caught: new Set() };
       this.vents.set(id, watched);
       const goesOff =
         before !== undefined && before.phase !== phase && phase === HazardPhase.Active;
@@ -84,7 +82,6 @@ export class VentWatch {
       if (phase === HazardPhase.Dormant) {
         watched.warned.clear();
         watched.caught.clear();
-        watched.occupied = false;
         continue;
       }
 
@@ -96,13 +93,15 @@ export class VentWatch {
       );
       if (goesOff) report.bursts.push({ x, y, caught: over.length > 0 });
 
-      // A row where the ring goes from empty to occupied, and again where it goes off
-      // under somebody. A fleet sailing through is one thing that happened, and a hull
-      // weaving on the rim is the same hull.
+      // A row where nobody in the ring has been named, and again where it goes off under
+      // somebody. So a fleet sailing in is one row, and a hull weaving on the rim is the
+      // same hull. One that joins another already named waits until it is the one left:
+      // the player who moved the first has done all they were asked to.
       const told = phase === HazardPhase.Warning ? watched.warned : watched.caught;
-      const news =
-        (goesOff || !watched.occupied) && over.length > 0 && over.some(({ id }) => !told.has(id));
+      const unnamed = over.filter((unit) => !told.has(unit.id));
+      const news = unnamed.length > 0 && (goesOff || unnamed.length === over.length);
       if (news) {
+        for (const unit of over) told.add(unit.id);
         report.rows.push({
           x,
           y,
@@ -113,8 +112,6 @@ export class VentWatch {
               : 'caught in an eruption',
         });
       }
-      for (const { id: hull } of over) told.add(hull);
-      watched.occupied = over.length > 0;
 
       if (over.length > 0 && urgency(vent) > loudest) {
         loudest = urgency(vent);

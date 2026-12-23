@@ -517,12 +517,13 @@ return is something the server actually sent.
 - **A vent waking under a hull is said while there is time to leave** (#2234), and it is the
   hull that is told of: `Harvester over a waking vent — 25 s to clear`, as the ring begins to
   close on it or as it sails in, with whatever time is left. If it is still there when the vent
-  goes off, `Harvester caught in an eruption`. A vent has one row for each however many hulls
-  are over it, `3 hulls over a waking vent — 25 s to clear`, because it is one thing to do. A
-  building and a deck's craft have neither, since neither can be told to move. The client works
-  this one out, and it is no guess: the ring and the hulls are both on the snapshot, and what the
-  server burns is what stands inside that ring. Its sounds are
-  [audio-direction.md](audio-direction.md) §4's, "An eruption".
+  goes off, or sails in while it is going off, `Harvester caught in an eruption`. One row covers
+  however many hulls are over it, `3 hulls over a waking vent — 25 s to clear`, because it is one
+  thing to do. A hull that joins one already named has no row until it is the one left there, and
+  then it is named, with the time it has. A building and a deck's craft have neither, since neither
+  can be told to move. The client works this one out, and it is no guess: the ring and the hulls
+  are both on the snapshot, and what the server burns is what stands inside that ring. Its sounds
+  are [audio-direction.md](audio-direction.md) §4's, "An eruption".
 - **A harvester with nothing to do is a chore, not a threat**, and the scope says so in
   the interface's own ink: a dim breathing marker on the hull while the stall lasts, and
   one log row naming the reason the server actually has — the water is mined out, or no
@@ -534,14 +535,13 @@ return is something the server actually sent.
   reason exactly: two clients watching one slot cannot disagree about what was marked.
   [competitive.md](competitive.md) §5 designs team play, and its markers reach allies only.
 
-Every cue here but the vent's is a server-sent event, and none is an inference — a falling hp
-number cannot tell a shell from crush attrition. The wedge is the one that needed no new sound:
-it is the exposure strike's own mark moved onto the scope, and that strike has been the
-loudest thing in the game since §11's flash. The four genuinely new facts — a blow landing,
-a harvester stalling, a hull lost and a vent waking under one — each shipped with their audio
-half in the same change, because §1.3 says the ear leads. Under reduced motion the wedge holds, the pulse becomes a
-steady ring, and the idle marker stops breathing; each still says what it said. The cross
-never moved.
+Every cue here but the vent's is a server-sent event, and none is a guess — a falling hp number
+cannot tell a shell from crush attrition. The wedge is the one that needed no new sound: it is the
+exposure strike's own mark moved onto the scope, and that strike has been the loudest thing in the
+game since §11's flash. The four genuinely new facts — a blow landing, a harvester stalling, a hull
+lost and a vent waking under one — each shipped with their audio half in the same change, because
+§1.3 says the ear leads. Under reduced motion the wedge holds, the pulse becomes a steady ring, and
+the idle marker stops breathing; each still says what it said. The cross never moved.
 
 ---
 
@@ -1592,7 +1592,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Five rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss and the vent under a hull — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Six rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, and a vent waking and going off under a hull — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 

@@ -156,17 +156,19 @@ A vent takes hull from whatever stands over it, and gives twenty-five seconds' w
 | State | What the mix does | Why |
 | --- | --- | --- |
 | **A vent waking under a hull** | The **stir**: water coming to the boil, a few bubbles and then all of them, swelling by about 5 dB as the ring closes. It is heard on the side the vent is, and stops when the hull is clear | State. The swell *is* the countdown, and the silence is the all-clear |
-| **The first of it** | A breath of bubbles together, which the water stands back for | News, and the only news here with something to be done about it |
+| **The first of it** | A breath of bubbles together, which the water stands back for, and again for a hull no row has named | News, and the only news here with something to be done about it |
 | **The burst, under a hull** | The ground going up, whole, wherever the player is looking, and the stir at its height until the vent subsides | News, and then state: the hull is in it |
 | **The burst, near the ear** | The same through the water: 6 dB down beside it, and softer and darker out to 2,400 m | Weather. Nobody of the player's is in it |
 
 **It swells and does not rise.** A crush cue is owed the rising gesture (above), so what grows is how much of it there is, and never how high it is. No part of the stir or of the burst slides. Nor does it keep time: a beat is the Consortium's (§8), and one that quickened would be a fuse, which is a machine.
 
-**It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, which was about 28 warnings a match for each commander counted. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a Vent Tap stands on a vent for the whole of a match, so a warning to it would be a clock. A deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
+**It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, which was about 28 warnings a match for each commander counted. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
+
+**One vent is heard at a time.** With hulls over two of them it is the one that goes off first, and the log has a row for each.
 
 **It follows the phase the snapshot carries** and keeps no clock of its own. A Knight is told six seconds early ([hazards.md](hazards.md) §1), so the stir is theirs for thirty-one.
 
-**Eruptions, and no other hazard.** A storm, a current and a kelp bed are conditions to be routed round, and in three more matches, on a map with four storms, no hull was in the ring of one as it woke. An eruption is an event to be fled.
+**Eruptions, and no other hazard yet.** A current and a kelp bed take no hull. A storm does, and a whole one takes more than a harvester has. But it stands for thirty seconds where an eruption is over in four, and in three more matches, on a map with four of them, nobody had anything in the ring of one in 200 warnings. Its telegraph is still the eye's alone (§12).
 
 ---
 
@@ -186,7 +188,7 @@ What waits for an echo is the echo, and the lock that comes with it. The contact
 
 **Your guns.** The player's own guns are heard through the hull, low, round and short, under a ping, a blow and the strike, with a crack at the front that a contact has not, or a shot and somebody arriving are both one low thump in the middle. They are noise you are making, which §1's third law says you must hear, and they are not news, so nothing gives way to them. A shot is heard as its snapshot arrives. What is fired in the 0.45 s after it is saved for the next sound, which is heavier for it. Each strays from its snapshot by up to 0.15 s, because kept to them a fight was an exact beat, and that is the Consortium's (§8).
 
-**One thing that happens is one sound** (#2229). A cue sounds once on a tick however many hulls it happened to, for the reason §4 gives about the bite, and a second broken silence, bite or loss within a second and a half is the first one still. An ambush is four hulls breaking silence together, or eight one after another, and as eight copies of one sound it went through the ceiling. The screen keeps them apart, with a ring, a pulse or a row in the log for every hull.
+**One thing that happens is one sound** (#2229). A cue sounds once on a tick however many hulls it happened to, for the reason §4 gives about the bite, and a second broken silence, bite or loss within a second and a half is the first one still. An ambush is four hulls breaking silence together, or eight one after another, and as eight copies of one sound it went through the ceiling. The screen keeps them apart, with a ring, a pulse or a row in the log for every hull. A vent's row counts them instead, because there is one thing to do about it (§4).
 
 Every unit that pings also triples its fauna aggro contribution ([bestiary.md](bestiary.md) §2). The Sounder's answering call is a distinct, extremely low, non-directional sound that plays before any fauna contact resolves — the only sound in the game that means *you have made a mistake that is now coming.*
 
@@ -789,7 +791,8 @@ directly: `EchoSnapshot.exposure` says how well the player is currently seen, an
 lit, was hit, ran out of work, was lost. All of it is resolved information about the player's own
 units, so it leaks nothing, and the alternative was guessing. A SIG jump could be a broken
 silence, a discharge or a descent; "am I being pinged" cannot be read off own-SIG at all,
-and §5's cue is far too loud to fire on a guess.
+and §5's cue is far too loud to fire on a guess. Two things are worked out by the client all the
+same, the corridor and the vent under a hull, and what makes them no guess is below.
 
 **A blow on the hull is audible once per engagement.** The `Damaged` event fires for
 violence only — a gun, ordnance, a creature — never for crush attrition or the shallow
@@ -955,6 +958,11 @@ the exposure cue was not: this one is arithmetic over facts already on the playe
 than a guess at a fact the server withheld, and its failure mode is a bed voicing a line that is
 not there rather than an alarm firing on nothing.
 
+**The vent under a hull is the second** (§4, "An eruption"), and it is an alarm. It may be one
+because nothing was withheld and nothing is left over to get wrong: the ring and its phase are the
+server's, sent to this player as they stand, the hulls are the player's own, and the server burns
+what is within that ring by the same distance from the same centre (`applyEruption`).
+
 **What this document asks for and the mix does not do.** One of these is deliberate. The Abyssal
 Trench's *axial* behaviour needs PF as a function of bearing, which the simulation does not
 model, and voicing it would be the mix claiming to know something the game does not. The rest are
@@ -972,7 +980,7 @@ gaps:
   than of a place, so there is no biome for the voicing table to key on. The mix would have to
   read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player
   now experiences without hearing.
-- **What other documents write as sounds**: a creature's tell when it
+- **What other documents write as sounds**: a storm's telegraph (#2262), a creature's tell when it
   is roused (#2235), two missions' warnings of the room about to close (#2232), the beat of a
   machine struck slower than a ghost fades (#2236), the bells and the held soundings (#2239).
 

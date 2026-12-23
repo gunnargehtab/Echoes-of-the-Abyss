@@ -139,6 +139,27 @@ describe('the vent under a hull', () => {
     assert.equal(said(run(new VentWatch(), weaver)).length, 2, 'warned once and caught once');
   });
 
+  it('names a hull that joined another, once it is the one left there', () => {
+    // The player who moves the first has done all that the one row asked of them.
+    const outlasts = run(new VentWatch(), (s) => [
+      hull(1, s < 6 ? 300 : 900),
+      hull(2, s < 3 ? 900 : 300),
+    ]);
+    assert.deepEqual(said(outlasts), [
+      [0, 1, 'over a waking vent — 25 s to clear'],
+      [6, 1, 'over a waking vent — 19 s to clear'],
+      [WARNING_S, 1, 'caught in an eruption'],
+    ]);
+    const breaths = outlasts.filter(({ under }) => under?.news).map(({ s }) => s);
+    assert.deepEqual(breaths, [0, 6], 'and the ear with the log');
+    // Or that left with the first of them, and is back alone.
+    const returns = run(new VentWatch(), (s) => [
+      hull(1, s < 6 ? 300 : 900),
+      hull(2, (s >= 3 && s < 6) || s >= 12 ? 300 : 900),
+    ]);
+    assert.deepEqual(said(returns)[1], [12, 1, 'over a waking vent — 13 s to clear']);
+  });
+
   it('starts again with the next eruption, and with the next match', () => {
     const watch = new VentWatch();
     for (let i = 0; i < 2; i++) assert.equal(said(run(watch, () => [hull(1, 300)])).length, 2);

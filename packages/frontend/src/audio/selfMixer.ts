@@ -6,11 +6,12 @@
  * same reason — the decisions are pure, so they are testable, and the Web
  * Audio calls are injected.
  *
- * Every discrete cue here comes from a server-sent `SelfEvent`. None is
- * inferred. §5 makes exposure "the loudest event in the game", and the cost of
- * firing that on a guess is a player who learns to distrust the loudest thing
- * they hear — which would undo the mix as an information channel far more
- * thoroughly than having no cue at all.
+ * Every discrete cue here comes from a server-sent `SelfEvent`, but for the
+ * vent's, and none is a guess. §5 makes exposure "the loudest event in the
+ * game", and the cost of firing that on a guess is a player who learns to
+ * distrust the loudest thing they hear — which would undo the mix as an
+ * information channel far more thoroughly than having no cue at all. The vent's
+ * is worked out (`ventWatch.ts`), from a ring and hulls the server sent whole (§12).
  */
 
 import {
