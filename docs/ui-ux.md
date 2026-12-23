@@ -1476,7 +1476,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | Tier-3 voice half out from behind the water, and with §14's toggle on its faction drive signature | Faction-coloured mark with its glyph; log row names the faction and unit class |
 | Tier-4 voice with nothing in front of it | Resolved silhouette with heading; log row in threat colour |
 | **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo (#2229) |
-| A first thump struck harder than the rest — a contact that is news | The mark fading in, and the log row for the detection |
+| A first thump struck harder than the rest — a contact that has just arrived | The mark fading in and the log row for the detection; for one heard again after ten seconds, its marker back at full (below) |
 | A voice fading as its contact goes stale | Ghost marker fading on the same clock, `PERSISTENCE.GHOST_MARKER_DECAY_S` |
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
 | Biome colouring of a return | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |
@@ -1485,11 +1485,11 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | The world bus giving way to your own noise | `– masking` beside that label: you are drowning yourself out, and it says so |
 | Hull creaks, cavitation and rattle | The same band label: `HULL CREAK`, `FULL PLANT` |
 | Silent Running's inversion — the world opening up | `SILENT RUNNING – open`, and the dimmed hulls already drawn for the mode |
-| The world swelling for three seconds as one hull goes quiet | That hull dimming |
+| The world swelling for three seconds as one hull goes quiet | That hull dimming, or its collar falling where it is the drive that was cut |
 | **Exposure strike** — you have been lit | **Screen-edge flash on the bearing of the emitter**, decaying over the same two seconds as the tail |
 | Unpanned exposure strike — a tick with no bearing, which no server tick sends since #1300 | A `you were pinged` row reading `bearing unknown`; #1306's edge flash has nothing to mark |
 | Breaking silence to fire | An expanding ring on the hull that broke it, so the player knows *which* one gave the ambush away |
-| Active sonar transmit and its returns | The SIG meter and the hull's collar at the ping's 95, and each contact it found closing its brackets on its own echo. The wavefront that [style-neon-noir.md](style-neon-noir.md), "Motion and FX timing", specifies is not drawn yet (#2237) |
+| Active sonar transmit and its returns | The SIG meter and the hull's collar at the ping's 95. A contact it newly acquires closes its brackets on its own echo. One already held stands on the chart at the range its echo gives, and nothing marks the moment until the wavefront that [style-neon-noir.md](style-neon-noir.md), "Motion and FX timing", specifies is drawn (#2237) |
 | A picket's own ping, small and unanswered | The same collar, at 80 |
 | Your own guns | The muzzle flash and the hull's collar |
 | Echo Mark beds — the sound of the past | Residue stains on the seabed, sized and faded by intensity |
@@ -2249,15 +2249,15 @@ the token, so a stale banner never offers a seat that is gone.
 
 ### The port has a sound
 
-The shell holds an audio context while it is on screen and closes it on the way into a
-match, so the two never hold the device at once. What plays on it is the menu bed of
+The shell holds an audio context while it is on screen and fades it out on the way into a
+match, so the two hold the device together for under half a second. What plays on it is the menu bed of
 [audio-direction.md](audio-direction.md) §10 — a different piece from the in-game score,
 because the score is a function of a match and a menu has none. Nothing sounds before the
 first click or keypress, which is autoplay policy rather than a choice.
 
 One consequence is worth naming: the Master and Music sliders below are now audible *while
-you move them*, on the screen you move them on. Every other control in the table changes
-something you can only hear in the water.
+you move them*, on the screen you move them on, and so is Mono. Every other control in the table
+changes something you can only hear in the water.
 
 ### Settings, v1
 

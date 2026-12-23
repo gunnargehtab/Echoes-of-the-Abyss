@@ -1141,6 +1141,11 @@ describe('the audio engine: the score (§10, #1599)', () => {
         'a layer stayed open'
       );
       assert.equal(pedal.gain.target, PEDAL_LEVEL[0]);
+      // The posture is not the quiet. Drives cut and a hull singing at 80, the
+      // plant and the score are the meter's (§4), and so is the water.
+      engine.applySelf(selfFrame({ tick: 102, fleetSig: 80, silentRunning: true }));
+      engine.onEchoTick();
+      assert.equal(engine.scoreBand, 3);
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
@@ -1158,6 +1163,11 @@ describe('the audio engine: the score (§10, #1599)', () => {
         assert.ok(pedal.reaches(context.destination), 'the pedal is never shut in a match');
         return layers.filter((layer) => layer.reaches(context.destination)).length;
       };
+      const { layers: built } = scoreNodes(engine);
+      assert.ok(
+        built.every((layer) => !layer.reaches(context.destination)),
+        'a layer is rendered before there is a fleet to play for'
+      );
       const at = (tick: number, over: Partial<SelfAudioFrame>): number => {
         // Twice, past the hold and then past the fade.
         for (const step of [0, 1]) {

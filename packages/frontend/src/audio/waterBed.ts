@@ -25,7 +25,7 @@
  *   are the public terrain around the ear, the same sweep the tuned bed reads.
  *
  * It rides the world bus, so everything the bus does reaches it: your own noise
- * drowns it (§4), a contact hushes it (§13), and going quiet brings it up.
+ * drowns it (§4), a contact arriving hushes it (§13), and going quiet brings it up.
  *
  * Everything here is pure except `WaterBed`, for the reason `tunedBed.ts` gives.
  */

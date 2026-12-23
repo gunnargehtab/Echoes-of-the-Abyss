@@ -193,10 +193,10 @@ export const SPEAKER_PROFILE = {
    *
    * On the direct path only, so the harmonic path's comb is not lifted with it,
    * and before the knee rather than beside TRIM, because after the knee it lifts
-   * the comb all the same. Of the gain, 9 dB is the least that leaves the
-   * exposure strike the loudest cue through the profile (§12), by half a decibel
-   * over a broken silence. More of it brings the score up as well, and the score
-   * stays under a contact (§10).
+   * the comb all the same. Of the gain, 9 dB leaves the exposure strike the loudest
+   * cue through the profile (§12), by nearly a decibel over a ping and what it
+   * finds. At 5 it is under a broken silence. More than 9 brings the score up as
+   * well, and the score stays under a contact arriving (§10).
    */
   SHELF_HZ: 600,
   SHELF_DB: 9,

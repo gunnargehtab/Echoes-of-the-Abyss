@@ -874,7 +874,8 @@ export class AudioEngine {
    * overlay, long after the ghosts it mirrors had faded off the chart. An empty
    * picture fades every voice out as a frame without its contact would, lets go
    * of the echoes and locks still to land, lifts the contact duck with them, and
-   * starts the residue beds on their slow §6 fade. The deciding tick's snapshot can follow a result,
+   * starts the residue beds on their slow §6 fade. The deciding tick's snapshot
+   * can follow a result,
    * so the shell lets that one go as well; a reconnection's first snapshot
    * brings back whatever the chart still tracks.
    *

@@ -137,11 +137,11 @@ export interface SelfAudioFrame {
   /**
    * Loudest SIG across the player's own **units**.
    *
-   * Units and not structures, which is a departure from the HUD's `peakSig`
-   * and a deliberate one: §4's bed is the noise around the player's ears, and
-   * their ears are their fleet. Folding in a base six kilometres away would
-   * pin the bed at "full plant" for the whole match and make the entire scale
-   * — including Silent Running's inversion — inaudible.
+   * Units and not structures, as the HUD's `peakSig` is too since #623: §4's bed
+   * is the noise around the player's ears, and their ears are their fleet.
+   * Folding in a base six kilometres away would pin the bed at "full plant" for
+   * the whole match and make the entire scale — including Silent Running's
+   * inversion — inaudible.
    */
   fleetSig: number;
   /**

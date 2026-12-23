@@ -355,7 +355,8 @@ describe('a contact is news once', () => {
     assert.equal(built.length, 8, 'the premise: there is no voice for them yet');
     const asked = now();
     while (built.length === 8 && now() < asked + 2) send(...first, ...late);
-    assert.ok(now() - asked <= 0.6 + 1e-9, 'and they get one the moment the others are old news');
+    // Judged on what was true a tick ago, they waited a tick longer than they had to.
+    assert.ok(now() - asked <= 0.4 + 1e-9, 'and they get one the moment the others are old news');
     const spoke = built.slice(8).map((voice) => voice.last);
     assert.deepEqual(
       spoke.map((inputs) => inputs.breaksInS),
@@ -388,9 +389,12 @@ describe('a contact is news once', () => {
   });
 
   it('remembers what a hidden tab was sent, and is not told of it on the way back', () => {
-    const { mixer, send, claims } = drive();
+    const { mixer, built, send, claims } = drive();
     mixer.miss({ tick: 0, entries: [entry({ id: 1 }), entry({ id: 2 })] });
-    // Long enough that neither is still news by its own clock.
+    send(entry({ id: 1 }), entry({ id: 2 }));
+    assert.equal(claims(), false, 'a glance at another tab, and both were announced');
+    assert.ok(built.every((voice) => voice.last.breaksInS === undefined));
+    // And no more so once neither is news by its own clock.
     for (let i = 0; i < 20; i++) send(entry({ id: 1 }), entry({ id: 2 }));
     const { mixer: other, send: sendOther, claims: otherClaims } = drive();
     other.miss({ tick: -100 * step, entries: [entry({ id: 1 })] });
@@ -454,7 +458,7 @@ describe('a contact is news once', () => {
 
   it('locks a track that has no voice, as loud as one that has', () => {
     // Brackets close for every track that is acquired, and the bus holds eight.
-    // Sounded through its contact's voice, one lock in four was brackets alone.
+    // Sounded through its contact's voice, one lock in five was brackets alone.
     const { mixer, locks, send, hold } = drive();
     const held = Array.from({ length: 8 }, (_, id) => entry({ id, tier: ResolutionTier.Track }));
     hold(4, ...held);

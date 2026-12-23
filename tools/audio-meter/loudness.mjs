@@ -203,13 +203,15 @@ export function truePeakDb(channels) {
   const gate = peak * 0.5;
 
   for (const channel of channels) {
-    for (let i = 0; i < channel.length; i++) {
+    // Only where the whole filter has signal under it. A render that ends with
+    // something still sounding is a cliff, and reconstructed across it the filter
+    // reports half a decibel that was never in the mix.
+    for (let i = HALF - 1; i < channel.length - HALF; i++) {
       if (Math.abs(channel[i]) < gate) continue;
       for (const taps of filters) {
         let acc = 0;
         for (let k = 0; k < taps.length; k++) {
-          const index = i + k - HALF + 1;
-          if (index >= 0 && index < channel.length) acc += taps[k] * channel[index];
+          acc += taps[k] * channel[i + k - HALF + 1];
         }
         const interpolated = Math.abs(acc);
         if (interpolated > peak) peak = interpolated;

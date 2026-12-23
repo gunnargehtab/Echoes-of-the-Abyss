@@ -7,7 +7,9 @@
  *
  * **In time.** The Echo Layer ticks at 5 Hz, so a detection can be 200 ms old
  * before the client learns of it. Within a tick the *ear must beat the eye*:
- * a voice starts inside 30 ms, and the marks fade in behind it. The fade-in is
+ * the first voice starts inside 30 ms, and the marks fade in behind it. Where one
+ * tick brings several they are said in turn (`contactMixer.ts`, ARRIVAL_GAP_S), so
+ * it is the contact worth most that the law is kept for. The fade-in is
  * not decoration — it is the budget that keeps the law true on a machine whose
  * audio device has its own output latency. A mark that pops instantly races
  * the sound and will sometimes win.
@@ -25,7 +27,7 @@
 
 /** Onset budget, in milliseconds after the snapshot is applied. */
 export interface PrecedenceTiming {
-  /** A contact voice must have started by here. */
+  /** The first contact voice of a tick must have started by here. */
   VOICE_ONSET: number;
   /** The minimap mark may not begin to appear before here... */
   MINIMAP_FADE_START: number;
