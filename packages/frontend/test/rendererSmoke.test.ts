@@ -40,6 +40,7 @@ import {
   ACTIVE_SONAR,
   DEPTH,
   DRIFT_ROSTER,
+  ECHO_MARKS,
   Faction,
   FOLLOW_FLOOR,
   FaunaSpecies,
@@ -60,10 +61,12 @@ import {
   type MissionAbility,
   type MissionView,
   ObjectiveStatus,
+  type OwnStructure,
   type OwnUnit,
   UNIT_STATS,
+  EchoMarkKind,
   type EchoSnapshot,
-  type OwnStructure,
+  CADENCE_PING,
   refitLineTimeS,
   statsFor,
 } from '@echoes/shared';
@@ -135,7 +138,7 @@ import { rockTopDepthM, seabedDepthAtM } from '../src/game/perspectiveTerrain.ts
 import { seabedSeed } from '../src/game/seabed.ts';
 import { panFor } from '../src/audio/contactVoice.ts';
 import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
-import type { ContactAudioFrame } from '../src/audio/contactMixer.ts';
+import { LOCK_GAP_S, type ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
 import { LampHaloPass } from '../src/game/lampHaloPass.ts';
 import { searchlightCount } from '../src/game/searchlights.ts';
@@ -6183,7 +6186,9 @@ describe('renderer smoke test: the strip explains itself', () => {
     const base = cannedSnapshot();
     const plants = [
       ...SELF_BANDS.map(({ maxSig }) => ({ ...base, peakSig: Math.min(maxSig, 100) })),
-      { ...base, units: base.units.map((unit) => ({ ...unit, silentRunning: true })) },
+      // Quiet as well as told to be: a loud fleet is not mixed as silent whatever its
+      // posture (docs/audio-direction.md §4).
+      { ...base, units: base.units.map((unit) => ({ ...unit, silentRunning: true, sig: 5 })) },
     ];
     const said = new Set<string>();
     let worded = 0;
@@ -6354,17 +6359,29 @@ describe('renderer smoke test: the strip explains itself', () => {
         assert.ok(Math.abs(Number(data[0]) - at60) <= 1.5, `a dash at ${data[0]}, not ${at60}`);
       }
 
-      // Republished when the word alone moves: the fleet goes silent under the
-      // same peak and the same two counts.
-      const { units, ...rest } = cannedSnapshot(301);
-      booted.chart.applySnapshot({
-        ...rest,
-        units: units.map((unit) => ({ ...unit, silentRunning: true })),
-      });
-      booted.frame(2);
-      assert.equal(sig().value, 'SIG 062 / 100', 'the premise: the peak held');
-      assert.match(sig().detail, / 1 of 4 over 60/, 'the premise: so did the counts');
-      assert.match(sig().detail, /in words: silent running .* open: /);
+      // Republished when the word alone moves: a fleet at rest goes silent under the
+      // same peak and the same two counts. At rest, because a loud one is not mixed as
+      // silent whatever its posture (docs/audio-direction.md §4).
+      const rests = (tick: number, silentRunning: boolean): ReadoutBox => {
+        const { units, ...rest } = cannedSnapshot(tick);
+        booted.chart.applySnapshot({
+          ...rest,
+          peakSig: 12,
+          units: units.map((unit) => ({ ...unit, sig: 12, silentRunning })),
+        });
+        booted.frame(2);
+        return sig();
+      };
+      const [awake, silent] = [rests(301, false), rests(302, true)];
+      assert.match(awake.detail, /in words: hull creak /);
+      assert.equal(silent.value, awake.value, 'the premise: the peak held');
+      const counts = / \d+ of 4 over 60/;
+      assert.equal(
+        silent.detail.match(counts)?.[0],
+        awake.detail.match(counts)?.[0],
+        'the premise: so did the counts'
+      );
+      assert.match(silent.detail, /in words: silent running .* open: /);
     } finally {
       booted.teardown();
     }
@@ -7893,6 +7910,306 @@ describe('a live track flashes and sprays when its hp falls (#1517)', () => {
   });
 });
 
+/**
+ * What the chart tells the mix about a snapshot (#2229).
+ *
+ * The mix knows only what it is handed here, so what it may not say has to be
+ * left out here too.
+ */
+describe('what the mix is told', () => {
+  /** Apply a snapshot, and hand back what one of the mix's callbacks was given for it. */
+  function telling<Frame>(world: Booted, name: string): (over: Partial<EchoSnapshot>) => Frame {
+    let tick = 1000;
+    return (over) => {
+      tick = over.tick ?? tick + SIM.TICK_HZ / SIM.ECHO_HZ;
+      world.log.calls.length = 0;
+      world.chart.applySnapshot({ ...cannedSnapshot(tick), ...over, tick });
+      return world.log.calls.filter((call) => call.name === name).at(-1)!.args[0] as Frame;
+    };
+  }
+
+  it('hears the hum of someone else’s economy, and not the player’s own', async () => {
+    // Marks carry no owner, a depot hums at every delivery, and the listener
+    // nearest it is the player whose depot it is.
+    const world = await boot();
+    try {
+      const hears = telling<Map<EchoMarkKind, number>>(world, 'onMarkAudio');
+      const bastion = cannedSnapshot().structures.find((s) => s.kind === StructureKind.Bastion)!;
+      const mark = (kind: EchoMarkKind, x: number, y: number) => [
+        { id: 900, kind, x, y, intensity: 0.7 },
+      ];
+      const home = hears({ marks: mark(EchoMarkKind.IndustrialHum, bastion.x + 90, bastion.y) });
+      assert.equal(home.get(EchoMarkKind.IndustrialHum), undefined, 'the player’s own depot');
+      const theirs = hears({ marks: mark(EchoMarkKind.IndustrialHum, 3200, 3000) });
+      assert.equal(theirs.get(EchoMarkKind.IndustrialHum), 0.7);
+      // What was fought over the depot is still news of the past.
+      const fought = hears({ marks: mark(EchoMarkKind.Battle, bastion.x, bastion.y) });
+      assert.equal(fought.get(EchoMarkKind.Battle), 0.7);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('tells a picket’s own cadence from an order to ping', async () => {
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const picket = { ...cannedSnapshot().units[0]!, id: 4242, kind: UnitKind.Beacon };
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const near = [{ ...track, id: 7777, x: picket.x + 300, y: picket.y }];
+      // The event says which it was, and the hull's own SIG does not: 80 for the
+      // cadence and 95 for the button, then kelp's cutters on top, or a Spore Veil's
+      // four tenths. Read off that, a picket in kelp was the commander's ping and the
+      // commander's in a veil was a picket's (docs/systems-echo.md §5).
+      const sent = (sig: number, routine: boolean) =>
+        own({
+          units: [{ ...picket, sig }],
+          contacts: near,
+          selfEvents: [
+            { kind: SelfEventKind.Ping, unitId: picket.id, ...(routine ? { routine } : {}) },
+          ],
+        });
+      for (const sig of [CADENCE_PING.EMITTER_SIG, 100, 38]) {
+        assert.deepEqual(sent(sig, true).returns, [], 'nobody asked, so nothing answers');
+        assert.equal(sent(sig, false).returns.length, 1, `an order heard at SIG ${sig}`);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('knows its own depot’s hum for its own after the depot has gone', async () => {
+    // A hum outlives what made it by up to 45 seconds. Read off the structures of
+    // the moment, a refinery the player had never heard began to hum as somebody
+    // else's on the tick it was destroyed.
+    const world = await boot();
+    try {
+      const hears = telling<Map<EchoMarkKind, number>>(world, 'onMarkAudio');
+      const bastion = cannedSnapshot().structures.find((s) => s.kind === StructureKind.Bastion)!;
+      const depot = { ...bastion, id: 5150, x: bastion.x + 1500, y: bastion.y + 1500 };
+      const marks = [
+        { id: 900, kind: EchoMarkKind.IndustrialHum, x: depot.x, y: depot.y, intensity: 0.7 },
+      ];
+      const hum = (tick: number, structures: OwnStructure[]) =>
+        hears({ tick, structures, marks }).get(EchoMarkKind.IndustrialHum);
+      // A site is nobody's depot yet, so what hums beside it is an enemy's.
+      assert.equal(hum(1000, [{ ...depot, buildProgress: 0.4 }]), 0.7);
+      assert.equal(hum(1012, [depot]), undefined, 'the premise');
+      assert.equal(hum(1024, []), undefined, 'the refinery was heard as it died');
+      const gone = 1024 + ECHO_MARKS.HUM_DECAY_S * SIM.TICK_HZ;
+      assert.equal(hum(gone, []), 0.7, 'and an enemy working there later is heard');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('acquires a track once, and again only after it has really been lost', async () => {
+    // A contact at the edge of Tier 4 crosses it for as long as it is there.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const at = (tier: ResolutionTier, tick: number): number | undefined =>
+        heard({ tick, contacts: [{ ...track, id: 7777, tier }] }).entries.find((e) => e.id === 7777)
+          ?.lockInS;
+      const s = SIM.TICK_HZ;
+      assert.equal(at(ResolutionTier.Track, 2000), 0);
+      assert.equal(at(ResolutionTier.Track, 2000 + s), undefined, 'held, not acquired again');
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 2 * s), undefined);
+      assert.equal(at(ResolutionTier.Track, 2000 + 3 * s), undefined, 'a flicker locked again');
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 4 * s), undefined);
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 12 * s), undefined);
+      assert.equal(at(ResolutionTier.Track, 2000 + 14 * s), 0, 'lost for ten seconds, and won');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('locks a ping’s finds on their echoes, and closes the brackets with the tone', async () => {
+    // docs/ui-ux.md §11 makes the brackets the tone's visual half, so they are
+    // one event: on the echo where a ping found the contact, in turn where
+    // several are simply there.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const flash = (world.chart as unknown as { lockFlash: Map<number, number> }).lockFlash;
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const found = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      const locks = (frame: ContactAudioFrame, ids: number[]) =>
+        ids.map((id) => frame.entries.find((e) => e.id === id)!.lockInS!);
+      const near = locks(
+        heard({
+          units: [hull],
+          contacts: [found(801, 150), found(802, 800)],
+          selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+        }),
+        [801, 802]
+      );
+      assert.ok(near[0]! > 0.5 && near[1]! > near[0]! + 1, `${near.join(' s and ')} s`);
+      const closes = (flash.get(802)! - flash.get(801)!) / 1000;
+      assert.ok(
+        Math.abs(closes - (near[1]! - near[0]!)) < 1e-6,
+        'the brackets kept their own time'
+      );
+
+      const there = locks(heard({ contacts: [found(803, 300), found(804, 600)] }), [803, 804]);
+      assert.deepEqual(there, [0, LOCK_GAP_S], 'two tones at once are one twice as loud');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('calls off the lock of a hull that is lost before its echo, and locks it when it is back', async () => {
+    // Found at 700 m and gone from the water a second later, a hull was told as a
+    // track by a tone with no brackets to it, another second after that.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const flash = (world.chart as unknown as { lockFlash: Map<number, number> }).lockFlash;
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const found = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      const lockIn = (frame: ContactAudioFrame, id: number) =>
+        frame.entries.find((e) => e.id === id)!.lockInS;
+      const both = [found(821, 700), found(822, 800)];
+      heard({
+        units: [hull],
+        contacts: both,
+        selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+      });
+      assert.ok(flash.has(821) && flash.has(822), 'the premise: both wait for their echo');
+      assert.deepEqual(heard({ units: [hull], contacts: [both[1]!] }).calledOff, [821]);
+      assert.ok(!flash.has(821), 'its brackets still close on empty water');
+      assert.ok(flash.has(822), 'and the other waits for its own');
+      const back = heard({ units: [hull], contacts: both });
+      assert.equal(lockIn(back, 821), 0, 'nobody was ever told it is a track');
+      assert.equal(lockIn(back, 822), undefined);
+      assert.deepEqual(back.calledOff, []);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('hears no echo off water its ping has just shown to be empty', async () => {
+    // A ping resolves everything in its radius on the tick it goes out, so a track
+    // still fading on the chart and missing from that snapshot has gone. To ask
+    // whether it had is the usual reason to ping it.
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const at = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      own({ units: [hull], contacts: [at(811, 300), at(812, 600)] });
+      const { returns } = own({
+        units: [hull],
+        contacts: [at(811, 300)],
+        selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+      });
+      assert.deepEqual(
+        returns.map((echo) => echo.contactId),
+        [811]
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says whose ping a strike was, where the chart has it on the bearing', async () => {
+    // The server names nobody, and the chart nearly always can. Told by the bearing
+    // alone, a second enemy in the same quarter is the first one again.
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = cannedSnapshot().units[0]!;
+      const at = (id: number, dx: number, dy: number, tier = ResolutionTier.Track) => ({
+        ...track,
+        id,
+        tier,
+        x: hull.x + dx,
+        y: hull.y + dy,
+      });
+      const bearing = Math.atan2(300, 400);
+      const by = (...contacts: Contact[]): number | undefined =>
+        own({
+          units: [hull],
+          contacts,
+          selfEvents: [{ kind: SelfEventKind.Exposed, unitId: hull.id, bearing }],
+        }).events[0]!.contactId;
+      assert.equal(by(at(831, 380, 320), at(832, 400, 300)), 832);
+      assert.equal(by(at(831, 380, 320)), undefined, 'one beside the bearing is not who pinged');
+      assert.equal(by(at(832, -400, -300)), undefined, 'nor one behind it');
+      assert.equal(by(at(832, 1600, 1200)), undefined, 'nor one further off than a ping reaches');
+      const smudge = at(832, 400, 300, ResolutionTier.Bearing);
+      assert.equal(by(smudge), undefined, 'nor one that is not where it is drawn');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says when a hull goes quiet, on the snapshot it does', async () => {
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const [first, second] = cannedSnapshot().units;
+      const off = { silentRunning: false, engineOff: true };
+      const quieted = (over: Partial<OwnUnit>): boolean =>
+        own({ units: [{ ...first!, ...over }, second!] }).quieted === true;
+      quieted({ silentRunning: false, sig: 48 });
+      assert.equal(quieted({ silentRunning: true, sig: 5 }), true);
+      assert.equal(quieted({ silentRunning: true, sig: 5 }), false, 'staying so is not going so');
+      // §4: quiet is the posture "and being quiet in it". A hull diving at 72 cut its
+      // drive, and the sea opened over a plant and a label at full.
+      quieted({ silentRunning: false, sig: 48 });
+      assert.equal(quieted({ ...off, sig: 72 }), false, 'the order is not the quiet');
+      assert.equal(quieted({ ...off, sig: 4 }), true);
+      assert.equal(quieted({ ...off, sig: 34 }), false, 'a stopped hull may fire');
+      assert.equal(quieted({ ...off, sig: 4 }), false, 'and each shot is not another order');
+      // Cutting the drive ends the silent running, and is quieter than it.
+      const dark = own({
+        units: [
+          { ...first!, ...off },
+          { ...second!, silentRunning: true },
+        ],
+      });
+      assert.equal(
+        dark.silentRunning,
+        true,
+        'a fleet that went a step further heard the sea close'
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('labels a fleet silent only while it is, whatever posture it is in', async () => {
+    // docs/audio-direction.md §4: the plant, the HUD and the score agree. A stopped
+    // flight round a singing Cantus reads SIG 80, and the label said the sea was open.
+    const world = await boot();
+    try {
+      const label = (world.chart as unknown as { bandLabel: { text: string } }).bandLabel;
+      const reads = (sig: number, engineOff: boolean): string => {
+        const units = cannedSnapshot().units.map((unit) => ({
+          ...unit,
+          sig,
+          engineOff,
+          silentRunning: false,
+        }));
+        world.chart.applySnapshot({ ...cannedSnapshot(2000 + sig), units, peakSig: sig });
+        world.frame(1);
+        return label.text;
+      };
+      assert.match(reads(4, true), /^SILENT RUNNING .*open/);
+      assert.match(reads(80, true), /^FULL PLANT .*masking/);
+      assert.match(reads(4, false), /^HULL CREAK/);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
 describe('the ear turns with the camera (#1324)', () => {
   it('pans a contact where it is drawn, so east sounds left with the camera turned round', async () => {
     // docs/audio-direction.md §3 matches spatialisation to the rendered
@@ -7926,11 +8243,19 @@ describe('the ear turns with the camera (#1324)', () => {
         assert.ok(entry !== undefined && entry.bearing !== undefined, 'the contact has a bearing');
         return panFor(ResolutionTier.Track, entry.bearing);
       };
-      assert.ok(panAt(0) > 0.8, 'facing the top of the map, east is right');
-      assert.ok(panAt(180) < -0.8, 'turned round, east is drawn left and sounds left');
+      assert.ok(panAt(0) > 0.7, 'facing the top of the map, east is right');
+      assert.ok(panAt(180) < -0.7, 'turned round, east is drawn left and sounds left');
       // A quarter turn is the case that pins which way the yaw runs: a turned
       // and an unturned sign agree at 0 and 180 for a contact due east.
-      assert.ok(panAt(90, { x: 2000, y: 2600 }) < -0.8, 'a quarter turn: south is drawn left');
+      assert.ok(panAt(90, { x: 2000, y: 2600 }) < -0.7, 'a quarter turn: south is drawn left');
+      // How far across the picture, and not merely which side of it. The ear is
+      // the camera's focus, so a contact the player had just centred used to be
+      // hard in one ear, and crossing the middle by a hull's length swung it to
+      // the other (#2229).
+      const nearly = panAt(0, { x: 2020, y: 2000 });
+      assert.ok(Math.abs(nearly) < 0.1, `drawn in the middle, it sounded at ${nearly}`);
+      const edge = panAt(0, { x: 4000, y: 2000 });
+      assert.ok(edge > 0.95, `drawn off the side of the screen, it sounded at ${edge}`);
     } finally {
       world.teardown();
     }
@@ -7953,8 +8278,9 @@ describe('the ear turns with the camera (#1324)', () => {
       const template = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
       const own = cannedSnapshot().units[0]!;
       let tick = 1000;
-      const returnPan = (yawDeg: number, dx: number, dy: number): number => {
-        probes.__perspectiveCamera(2000, 2000, 1500, { yawDeg, pitchDeg: HOME_PITCH_DEG });
+      let sounded = 0;
+      const returnPan = (yawDeg: number, dx: number, dy: number, from = own): number => {
+        probes.__perspectiveCamera(from.x, from.y, 1500, { yawDeg, pitchDeg: HOME_PITCH_DEG });
         world.frame(2);
         world.log.calls.length = 0;
         tick += 12;
@@ -7965,17 +8291,24 @@ describe('the ear turns with the camera (#1324)', () => {
         });
         const sent = world.log.calls.filter((call) => call.name === 'onSelfAudio').at(-1);
         assert.ok(sent !== undefined, 'the snapshot reached the mix');
-        // Picked out by its range: a ghost from an earlier snapshot is still
-        // tracked, and returns as well.
-        const echo = (sent.args[0] as SelfAudioFrame).returns.find(
-          (r) => Math.abs(r.rangeM - Math.hypot(dx, dy)) < 1e-6
-        );
-        assert.ok(echo !== undefined, 'the ping returned off the contact');
-        return echo.pan;
+        const { returns } = sent.args[0] as SelfAudioFrame;
+        assert.equal(returns.length, 1, 'one contact answered, and one contact was there');
+        assert.ok(Math.abs(returns[0]!.rangeM - Math.hypot(dx, dy)) < 1e-6, 'ranged from the hull');
+        const heard = world.log.calls.filter((call) => call.name === 'onContactAudio').at(-1);
+        const entry = (heard!.args[0] as ContactAudioFrame).entries.find((e) => e.id === 7777);
+        sounded = panFor(ResolutionTier.Track, entry!.bearing);
+        return returns[0]!.pan;
       };
-      assert.ok(returnPan(0, 600, 0) > 0.8, 'facing the top of the map, east returns right');
-      assert.ok(returnPan(180, 600, 0) < -0.8, 'turned round, east returns left');
-      assert.ok(returnPan(90, 0, 650) < -0.8, 'a quarter turn: south returns left');
+      assert.ok(returnPan(0, 600, 0) > 0.7, 'facing the top of the map, east returns right');
+      assert.ok(returnPan(180, 600, 0) < -0.7, 'turned round, east returns left');
+      assert.ok(returnPan(90, 0, 650) < -0.7, 'a quarter turn: south returns left');
+      // Wherever the camera is, a contact and its echo are one thing in one
+      // place. Panned from the hull, one east of it and left of the middle of the
+      // screen answered in the right ear and sounded in the left (#2229).
+      const away = { ...own, x: own.x + 1200, y: own.y + 300 };
+      const echo = returnPan(0, 600, 0, away);
+      assert.ok(echo < 0, 'the contact is drawn on the left');
+      assert.ok(Math.abs(echo - sounded) < 1e-6, `the echo at ${echo}, its contact at ${sounded}`);
     } finally {
       world.teardown();
     }

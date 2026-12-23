@@ -10,7 +10,7 @@
  * the socket and the AudioContext live exactly as long as the screen that
  * needs them, and the unmount teardown is what makes "Return to port" true.
  * The shell holds an AudioContext of its own for the menu bed, on the same
- * terms and never at the same time: see `useMenuAudio`.
+ * terms, and the two overlap only while one of them fades: see `useMenuAudio`.
  *
  * `GameCanvas` is also the only screen loaded on demand (#442). Everything
  * behind it — three.js, Pixi, the conn view, the sprite bakes — is most of

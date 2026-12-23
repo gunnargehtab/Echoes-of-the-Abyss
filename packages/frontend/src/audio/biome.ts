@@ -17,8 +17,6 @@ export interface BiomeVoicing {
   cutoffHz: number;
   /** Resonance at the corner. */
   q: number;
-  /** Broadband noise floor this biome adds, 0-1. */
-  noiseFloor: number;
   /**
    * A second arrival, in seconds, or 0 for none.
    *
@@ -54,25 +52,27 @@ export const BIOME_VOICING: Record<Biome, BiomeVoicing> = {
   [Biome.OpenWater]: {
     cutoffHz: 4000,
     q: 0.7,
-    noiseFloor: 0,
     delayS: 0,
     delayFeedback: 0,
     gain: 1,
   },
-  // "Masking is audible as masking — you can hear that you cannot hear."
+  // "Masking is audible as masking — you can hear that you cannot hear." The
+  // roar itself is the water's and not the contact's (`waterBed.ts`): voiced
+  // here, a vent was silent until something in it had been heard, so the roar
+  // was the one sign that the player could hear after all.
   [Biome.ThermalVein]: {
     cutoffHz: 2600,
     q: 0.8,
-    noiseFloor: 0.5,
     delayS: 0,
     delayFeedback: 0,
     gain: 0.72,
   },
-  // "Everything sounds close and dead": steep HF absorption, no tail.
+  // "Steep HF absorption above 2 kHz", and no tail: everything close and dead.
+  // It was 900, which under a Tier-2 veil took the wash away as well, and the
+  // wash is what that tier has to be told by (#2229).
   [Biome.KelpForest]: {
-    cutoffHz: 900,
+    cutoffHz: 2000,
     q: 0.5,
-    noiseFloor: 0.05,
     delayS: 0,
     delayFeedback: 0,
     gain: 0.8,
@@ -81,7 +81,6 @@ export const BIOME_VOICING: Record<Biome, BiomeVoicing> = {
   [Biome.AbyssalTrench]: {
     cutoffHz: 5200,
     q: 0.7,
-    noiseFloor: 0,
     delayS: 0.26,
     delayFeedback: 0.18,
     gain: 1.12,
@@ -90,7 +89,6 @@ export const BIOME_VOICING: Record<Biome, BiomeVoicing> = {
   [Biome.ResonanceField]: {
     cutoffHz: 3200,
     q: 1.4,
-    noiseFloor: 0.08,
     delayS: 0.011,
     delayFeedback: 0.55,
     gain: 0.9,
@@ -99,7 +97,6 @@ export const BIOME_VOICING: Record<Biome, BiomeVoicing> = {
   [Biome.CoralRuins]: {
     cutoffHz: 1800,
     q: 1.1,
-    noiseFloor: 0.03,
     delayS: 0.035,
     delayFeedback: 0.12,
     gain: 0.85,

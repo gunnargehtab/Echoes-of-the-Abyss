@@ -50,6 +50,7 @@ import {
   type GraphicsContext,
 } from 'pixi.js';
 import {
+  ECHO_MARKS,
   FREE_WATER_OPENING,
   ACTIVE_SONAR,
   affords,
@@ -143,6 +144,7 @@ import {
   type Price,
   type QueuedOrderView,
   type ResourceNodeInfo,
+  type SelfEvent,
   type ShoalTell,
   type Stockpile,
 } from '@echoes/shared';
@@ -243,11 +245,21 @@ import {
   RING_NEAR_ALPHA,
   ringLabelsInFrame,
 } from './scopeSweep.ts';
-import type { ContactAudioEntry, ContactAudioFrame } from '../audio/contactMixer.ts';
-import type { PingReturn, SelfAudioFrame } from '../audio/selfMixer.ts';
+import {
+  LOCK_GAP_S,
+  type ContactAudioEntry,
+  type ContactAudioFrame,
+} from '../audio/contactMixer.ts';
+import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
-import { TUNED, corridorFrom, type TunedInputs, type TunedNode } from '../audio/tunedBed.ts';
-import { screenBearing, screenPan } from '../audio/screenPan.ts';
+import {
+  TUNED,
+  corridorFrom,
+  worthHearing,
+  type TunedInputs,
+  type TunedNode,
+} from '../audio/tunedBed.ts';
+import { EAR_HEIGHT_SHARE, screenBearing, screenPan } from '../audio/screenPan.ts';
 import {
   PRECEDENCE_MS,
   markOpacity,
@@ -255,7 +267,7 @@ import {
   type PrecedenceMode,
   type PrecedenceTiming,
 } from '../audio/precedence.ts';
-import { SELF_BANDS, selfMixFor } from '../audio/selfNoise.ts';
+import { SELF_BANDS, isQuiet, selfMixFor } from '../audio/selfNoise.ts';
 import {
   bandDetail,
   berthsDetail,
@@ -443,6 +455,8 @@ interface TrackedContact {
    * times a second and leave it invisible.
    */
   firstSeenMs: number;
+  /** The last server tick it was held at Tier 4, or null while it never has been or its lock was called off. */
+  trackTick: number | null;
 }
 
 export interface RendererCallbacks {
@@ -606,6 +620,22 @@ function compassDeg(bearing: number): number {
  * fires once per acquisition and never sustains.
  */
 const LOCK_FLASH_MS = 700;
+
+/**
+ * How long a contact has to have been less than a track before holding it again
+ * is another acquisition, seconds. TUNABLE.
+ *
+ * A contact at the edge of Tier 4 goes over it and back for as long as it is
+ * there. Counted in six skirmishes, five rises in eight were of contacts already
+ * acquired and a third of those came inside three seconds, so the brackets
+ * strobed; the tone, which sounded once for each voice the contact was given,
+ * agreed with them half the time (#2229). One rule now, kept here, and one clock:
+ * the mix is told when the brackets close (`ContactAudioEntry.lockInS`).
+ */
+const REACQUIRE_S = 10;
+
+/** How far off a strike's bearing a contact may stand and still be who pinged, metres. */
+const ON_BEARING_M = 5;
 
 /** Where a track hit landed (trackHit.ts), for the harness's probe. */
 interface TrackHitAt {
@@ -2870,6 +2900,10 @@ export class EchoRenderer {
    * wherever the player was looking.
    */
   private ownPing: { x: number; y: number; atMs: number } | null = null;
+  /** Own hulls that have been under way since they were last heard to go quiet (docs/audio-direction.md §4). */
+  private readonly swellOwed = new Set<number>();
+  /** Where the player's own depots stand or lately stood, and the tick each was last seen working. */
+  private readonly ownDepots = new Map<number, { x: number; y: number; tick: number }>();
   /** Live exposure strikes: bearing and the moment they landed. */
   private readonly exposureFlashes: { bearing: number; atMs: number }[] = [];
   /** Own units that broke silence, and when, for the visible transient. */
@@ -8080,6 +8114,9 @@ export class EchoRenderer {
     this.underFire.clear();
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
+    this.ownPing = null;
+    this.swellOwed.clear();
+    this.ownDepots.clear();
     this.tracked.clear();
     this.trackHits.reset();
     this.lastTrackHitAt = null;
@@ -8183,6 +8220,7 @@ export class EchoRenderer {
     }
 
     const now = performance.now();
+    const acquired: number[] = [];
     for (const contact of snapshot.contacts) {
       // Log an event when a contact is first heard, and again whenever what
       // the player knows about it *changes* tier. Re-reporting an unchanged
@@ -8192,13 +8230,12 @@ export class EchoRenderer {
         this.emitContactEvent(contact, snapshot.tick, previous === undefined);
       }
       // Acquisition, not merely "is a track": a contact that flickers at the
-      // Tier-4 boundary must not strobe. Same one-shot rule the lock tone
-      // follows, so the two cues stay in step.
-      if (
-        contact.tier >= ResolutionTier.Track &&
-        (previous === undefined || previous.contact.tier < ResolutionTier.Track)
-      ) {
-        this.lockFlash.set(contact.id, now);
+      // Tier-4 boundary must not strobe. What is found here is timed below, once
+      // it is known which of them a ping found.
+      const held = previous?.trackTick ?? null;
+      const tracked = contact.tier >= ResolutionTier.Track;
+      if (tracked && (held === null || snapshot.tick - held > REACQUIRE_S * SIM.TICK_HZ)) {
+        acquired.push(contact.id);
       }
       // An hp drop between two live Tier-4 readings: the bar the player is
       // already reading fell, and the track flashes and sprays where it did.
@@ -8227,6 +8264,7 @@ export class EchoRenderer {
         contact,
         lastSeenMs: now,
         firstSeenMs: previous?.firstSeenMs ?? now,
+        trackTick: tracked ? snapshot.tick : held,
       });
     }
 
@@ -8237,8 +8275,37 @@ export class EchoRenderer {
       this.emitMarkEvent(mark, snapshot.tick);
     }
 
-    this.callbacks.onContactAudio(this.contactAudioFrame(snapshot.tick, now));
-    this.callbacks.onSelfAudio(this.selfAudioFrame(snapshot, now));
+    // The player's own half first: what a ping found has to be known before the
+    // contacts it found are described.
+    const own = this.selfAudioFrame(snapshot, now);
+    const echoes = new Map(own.returns.map((echo) => [echo.contactId, returnDelayS(echo.rangeM)]));
+    // A lock says that this became exact, and one still waiting for its echo is not
+    // said of a contact the water no longer holds: a hull the ping found and lost
+    // would be told as a track a second after it stopped being one. It has not been
+    // acquired either, so if it comes back it locks then.
+    const calledOff: number[] = [];
+    for (const [id, at] of this.lockFlash) {
+      const entry = this.tracked.get(id);
+      if (at <= now || entry?.trackTick === snapshot.tick) continue;
+      this.lockFlash.delete(id);
+      if (entry !== undefined) entry.trackTick = null;
+      calledOff.push(id);
+    }
+    const locks = new Map<number, number>();
+    let waiting = 0;
+    for (const id of acquired) {
+      // A ping finds everything in its radius on one tick, so each lock waits
+      // for its contact's echo: ahead of the sweep it gave the answer away.
+      const inS = echoes.get(id) ?? waiting++ * LOCK_GAP_S;
+      locks.set(id, inS);
+      this.lockFlash.set(id, now + inS * 1000);
+    }
+    this.callbacks.onContactAudio({
+      ...this.contactAudioFrame(snapshot.tick, now, locks),
+      calledOff,
+    });
+    this.callbacks.onSelfAudio(own);
+    this.noteOwnDepots(snapshot.tick);
     this.callbacks.onMarkAudio(this.markIntensity());
     this.callbacks.onTunedAudio(this.tunedAudioFrame(now));
 
@@ -8281,6 +8348,9 @@ export class EchoRenderer {
     for (const event of snapshot.selfEvents) {
       switch (event.kind) {
         case SelfEventKind.Ping: {
+          // A routine ping is not answered: what it finds is news on the contact
+          // bus already, and nobody is sitting waiting for the echo.
+          if (event.routine === true) break;
           const unit = this.units.find((u) => u.id === event.unitId);
           if (unit !== undefined) this.ownPing = { x: unit.x, y: unit.y, atMs: now };
           break;
@@ -8382,23 +8452,41 @@ export class EchoRenderer {
     // hull that leaves the Lid starts recovering immediately, and reading the
     // number back each tick is what lets the texture fall with it.
     let worstSour = 0;
+    let quieted = false;
     for (const unit of this.units) {
       if (unit.sig > fleetSig) fleetSig = unit.sig;
-      if (!unit.silentRunning) allSilent = false;
+      // A hull with its drive cut is quieter than one running silent, and the
+      // order that cuts it ends the silent running, so a fleet that went a step
+      // further used to hear the ocean close again (#2229).
+      const posture = unit.silentRunning || unit.engineOff;
+      if (!posture) {
+        allSilent = false;
+        this.swellOwed.add(unit.id);
+      } else if (isQuiet(posture, unit.sig) && this.swellOwed.delete(unit.id)) {
+        // Once it has gone quiet, and not when it is told to: with a shot still
+        // ringing or a dive to finish it is as loud as it was. And once for the
+        // order, or every shot of a hull with its drive cut would be another.
+        quieted = true;
+      }
       const sour = unit.sourS ?? 0;
       if (sour > worstSour) worstSour = sour;
     }
 
     // Held for the HUD, which has no other source for it: the band label inks
-    // itself by whether the whole force is running silent.
-    this.fleetSilent = allSilent;
+    // itself by whether the whole force is running silent, and says so only while
+    // it is quiet as well. A stopped fleet that is firing or diving is not.
+    this.fleetSilent = isQuiet(allSilent, fleetSig);
 
     return {
       tick: snapshot.tick,
       fleetSig,
       silentRunning: allSilent,
+      quieted,
       sourS: worstSour,
-      events: snapshot.selfEvents,
+      events: snapshot.selfEvents.map((event) => {
+        const contactId = this.pingerOf(event, snapshot.contacts);
+        return contactId === undefined ? event : { ...event, contactId };
+      }),
       returns: this.pingReturns(now),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
@@ -8406,11 +8494,49 @@ export class EchoRenderer {
   }
 
   /**
+   * Whose ping a strike was, where the chart can say: the contact that stands on its
+   * bearing from the hull it lit, inside a ping's reach.
+   *
+   * The server names nobody, so that a side lit by something it cannot hear back is
+   * not handed a fix (`SelfEvent.bearing`). But a ping is the loudest thing a hull
+   * does, and its sender was on the same snapshot, on that bearing to the last digit,
+   * in 258 of 259 counted strikes. Only a contact that is drawn where it is can be:
+   * the odd one was a smudge, and a pinger that crystal has misplaced is not on its
+   * own bearing either. Then a strike is nobody's.
+   */
+  private pingerOf(event: SelfEvent, contacts: readonly Contact[]): number | undefined {
+    if (event.kind !== SelfEventKind.Exposed || event.bearing === undefined) return undefined;
+    const lit = this.ownEntity(event.unitId);
+    if (lit === undefined) return undefined;
+    const [east, south] = [Math.cos(event.bearing), Math.sin(event.bearing)];
+    let who: number | undefined;
+    let least = ON_BEARING_M;
+    for (const { id, tier, x, y } of contacts) {
+      if (tier < ResolutionTier.Classification) continue;
+      const along = (x - lit.x) * east + (y - lit.y) * south;
+      const across = Math.abs((y - lit.y) * east - (x - lit.x) * south);
+      if (along < 0 || along > ACTIVE_SONAR.REVEAL_RADIUS_M || across > least) continue;
+      who = id;
+      least = across;
+    }
+    return who;
+  }
+
+  /**
    * Echoes from the player's own ping, ranged from the hull that sent it.
    *
    * Only while a ping is actually resolving: outside that window a Tier-4
    * contact is one the player earned some other way, and giving it a return
-   * would tell them a ping found something it never touched.
+   * would tell them a ping found something it never touched. For the same
+   * reason, only what *this* snapshot carries: the ping resolves everything in
+   * its radius on the tick it goes out, so a track still fading on the chart
+   * and absent here is water the ping has just shown to be empty, and the usual
+   * reason to ping it is to ask (#2229).
+   *
+   * Ranged from the hull that pinged, because that is what delays an echo, and
+   * placed from the ear, because every sound is heard on the side its contact is
+   * drawn: placed from the hull too, a contact between the hull and the middle
+   * of the screen answered in one ear and sounded in the other.
    */
   private pingReturns(now: number): PingReturn[] {
     const ping = this.ownPing;
@@ -8421,15 +8547,16 @@ export class EchoRenderer {
     }
 
     const out: PingReturn[] = [];
-    const yaw = this.conn?.flying ? this.conn.audioRight : this.earYawRad();
+    const ear = this.earPosition();
     for (const entry of this.tracked.values()) {
       const contact = entry.contact;
-      if (contact.tier < ResolutionTier.Track) continue;
+      if (contact.tier < ResolutionTier.Track || entry.lastSeenMs !== now) continue;
       const dx = contact.x - ping.x;
       const dy = contact.y - ping.y;
       const rangeM = Math.hypot(dx, dy);
       if (rangeM > ACTIVE_SONAR.REVEAL_RADIUS_M) continue;
-      out.push({ rangeM, pan: screenPan(dx, dy, yaw) });
+      const pan = this.heardPan(contact.x - ear.x, contact.y - ear.y, contact.depth);
+      out.push({ rangeM, pan, contactId: contact.id });
     }
     // Returns are only scheduled on the tick the sweep goes out; after that
     // the same contacts are still resolved, and replaying them every tick
@@ -8471,6 +8598,26 @@ export class EchoRenderer {
     return this.conn?.headingRad ?? 0;
   }
 
+  /** How high the ear stands over the ground it listens from (`screenPan.ts`). */
+  private earHeightM(): number {
+    return (this.conn?.distanceM ?? 0) * EAR_HEIGHT_SHARE;
+  }
+
+  /**
+   * Where across the picture a point `dx`, `dy` from the ear is heard, -1 to 1.
+   *
+   * One place, so a contact, its echo and anything placed later cannot disagree
+   * about it. In flight the ear is the eye, and stands where the eye does.
+   */
+  private heardPan(dx: number, dy: number, depthM: number | undefined): number {
+    if (this.conn?.flying !== true) {
+      return screenPan(dx, dy, this.earYawRad(), this.earHeightM());
+    }
+    const height =
+      depthM === undefined ? 0 : (this.conn.eyePosition.depthM - depthM) * DEPTH_VISUAL_M_PER_M;
+    return screenPan(dx, dy, this.conn.audioRight, height);
+  }
+
   /**
    * The contact picture as the mix is allowed to hear it.
    *
@@ -8492,10 +8639,13 @@ export class EchoRenderer {
    * is where the player is looking — and turned with the camera, because the
    * rendered position turns with it (#1324).
    */
-  private contactAudioFrame(tick: number, now: number): ContactAudioFrame {
+  private contactAudioFrame(
+    tick: number,
+    now: number,
+    locks: ReadonlyMap<number, number>
+  ): ContactAudioFrame {
     const decayMs = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
     const ear = this.earPosition();
-    const yaw = this.conn?.flying ? this.conn.audioRight : this.earYawRad();
 
     const entries: ContactAudioEntry[] = [];
     for (const entry of this.tracked.values()) {
@@ -8523,16 +8673,13 @@ export class EchoRenderer {
       if (contact.tier >= ResolutionTier.Bearing) {
         const dx = contact.x - ear.x;
         const dy = contact.y - ear.y;
-        const height =
-          this.conn?.flying && contact.depth !== undefined
-            ? (this.conn.eyePosition.depthM - contact.depth) * DEPTH_VISUAL_M_PER_M
-            : 0;
-        audio.bearing =
-          typeof yaw === 'number'
-            ? screenBearing(Math.atan2(dy, dx), yaw)
-            : Math.acos(screenPan(dx, dy, yaw, height));
+        // An angle, because a bearing is what the tier earned; the one whose
+        // cosine is where the contact is drawn, because that is what is panned.
+        audio.bearing = Math.acos(this.heardPan(dx, dy, contact.depth));
         audio.rangeM = Math.hypot(dx, dy);
       }
+      const lockInS = locks.get(contact.id);
+      if (lockInS !== undefined) audio.lockInS = lockInS;
       entries.push(audio);
     }
 
@@ -8558,7 +8705,9 @@ export class EchoRenderer {
    */
   private tunedAudioFrame(now: number): TunedInputs {
     const terrain = this.terrain;
-    if (terrain === null) return { crystal: 0, riseM: 0, corridor: null, ownCorridor: null };
+    if (terrain === null) {
+      return { shares: [], crystal: 0, riseM: 0, corridor: null, ownCorridor: null };
+    }
     const ear = this.earPosition();
 
     const cellM = terrain.cellM;
@@ -8566,7 +8715,9 @@ export class EchoRenderer {
     const col = Math.floor(ear.x / cellM);
     const row = Math.floor(ear.y / cellM);
     let sampled = 0;
-    let crystalCells = 0;
+    // Cells of each biome, by the enum's own index: the crystal share is one of
+    // them, and the water's own bed is mixed from all six (§9).
+    const cells = new Array<number>(6).fill(0);
     // A square rather than a disc: the corners are 1.4 radii out, the bed is
     // an average, and a disc test would cost a hypot per cell inside §12's
     // 1 ms tick to move a fraction by a few percent.
@@ -8575,10 +8726,11 @@ export class EchoRenderer {
       for (let c = col - reach; c <= col + reach; c++) {
         if (c < 0 || c >= terrain.cols) continue;
         sampled++;
-        if (terrain.biomes[r * terrain.cols + c] === Biome.ResonanceField) crystalCells++;
+        cells[terrain.biomes[r * terrain.cols + c]!]!++;
       }
     }
-    const crystal = sampled === 0 ? 0 : crystalCells / sampled;
+    const shares = cells.map((count) => (sampled === 0 ? 0 : count / sampled));
+    const crystal = shares[Biome.ResonanceField]!;
 
     // The chord's rise, measured from the deepest crystal on the map rather
     // than from the ground next door: a chapter-house is cut into the
@@ -8618,18 +8770,12 @@ export class EchoRenderer {
     }
 
     const yaw = this.conn?.flying ? this.conn.audioRight : this.earYawRad();
-    const mine = corridorFrom(own, ear, yaw);
-    const theirs = corridorFrom(tracked, ear, yaw);
-    const corridor =
-      mine === null
-        ? theirs
-        : theirs === null
-          ? mine
-          : mine.rangeM <= theirs.rangeM
-            ? mine
-            : theirs;
+    const height = this.conn?.flying ? 0 : this.earHeightM();
+    const mine = corridorFrom(own, ear, yaw, height);
+    const theirs = corridorFrom(tracked, ear, yaw, height);
+    const corridor = worthHearing(mine, theirs);
 
-    return { crystal, riseM, corridor, ownCorridor: mine };
+    return { shares, crystal, riseM, corridor, ownCorridor: mine };
   }
 
   /**
@@ -9750,9 +9896,44 @@ export class EchoRenderer {
   private markIntensity(): Map<EchoMarkKind, number> {
     const totals = new Map<EchoMarkKind, number>();
     for (const mark of this.marks) {
+      // §6's hum is "the sound of someone else's economy", and in counted
+      // skirmishes most of it, 79 to 100% by seat, was the player's own (#2229):
+      // their depot hums at every delivery, they are the listener nearest it, and
+      // marks carry no owner. Where the player's own depots stand is not a thing
+      // the mark has to tell them, so a hum at one is left to the stain on the
+      // chart, with an enemy's if one has been merged into it.
+      if (mark.kind === EchoMarkKind.IndustrialHum && this.atOwnDepot(mark.x, mark.y)) continue;
       totals.set(mark.kind, (totals.get(mark.kind) ?? 0) + mark.intensity);
     }
     return totals;
+  }
+
+  /**
+   * Note where the player's own depots are working, and forget each once the last
+   * hum it can have left has gone.
+   *
+   * A hum outlives the depot that made it by up to `HUM_DECAY_S`. Read off the
+   * structures alone, a refinery nobody had heard while it worked began to hum as
+   * somebody else's in the moment it was destroyed. A site is not one yet: nothing
+   * unloads there, so a hum beside it is an enemy's.
+   */
+  private noteOwnDepots(tick: number): void {
+    for (const structure of this.structures) {
+      if (structure.buildProgress < 1) continue;
+      if (!structureStatsFor(structure.kind).acceptsDeposits) continue;
+      this.ownDepots.set(structure.id, { x: structure.x, y: structure.y, tick });
+    }
+    for (const [id, depot] of this.ownDepots) {
+      if (tick - depot.tick > ECHO_MARKS.HUM_DECAY_S * SIM.TICK_HZ) this.ownDepots.delete(id);
+    }
+  }
+
+  /** Whether a point is within one mark's reach of somewhere the player's haulers have unloaded. */
+  private atOwnDepot(x: number, y: number): boolean {
+    for (const depot of this.ownDepots.values()) {
+      if (Math.hypot(depot.x - x, depot.y - y) <= ECHO_MARKS.MERGE_RADIUS_M) return true;
+    }
+    return false;
   }
 
   /**
@@ -9957,6 +10138,8 @@ export class EchoRenderer {
     const at = this.lockFlash.get(id);
     if (at === undefined) return;
     const t = (now - at) / LOCK_FLASH_MS;
+    // Waiting for the echo, as the tone is.
+    if (t < 0) return;
     if (t >= 1) {
       this.lockFlash.delete(id);
       return;
@@ -10515,8 +10698,9 @@ export class EchoRenderer {
       // expanding outward, unlike the lock brackets which close in.
       //
       // Per-hull because the meter cannot be: a peak is a number about the
-      // whole force and cannot say *which* hull gave the ambush away. The
-      // audio cue is per-event, so its visual equivalent has to be too. (This
+      // whole force and cannot say *which* hull gave the ambush away. Nor can
+      // the ear, which gets one sound for all of them (docs/audio-direction.md
+      // §5, "One thing that happens is one sound"). (This
       // used to be written against a claim that "the SIG meter already
       // spikes". It does not — §3's transient overlay bar is unbuilt, and the
       // comment asserting it outlived the method it was attached to. #623.)

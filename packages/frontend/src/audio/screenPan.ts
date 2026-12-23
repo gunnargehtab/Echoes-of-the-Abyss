@@ -16,6 +16,20 @@
  * is (sin yaw, cos yaw).
  */
 
+/**
+ * How high the ear stands over the point the camera looks at, as a share of how
+ * far off the camera is. TUNABLE.
+ *
+ * The ear is the camera's focus, a point on the ground, and a direction from a
+ * point is all or nothing: the contact a player had just centred was heard hard
+ * in one ear, and drifting five metres across the middle of the screen swung it
+ * to the other (#2229). The camera is not on the ground, though. Raising the ear
+ * towards it makes a pan what §3 asks for, how far across the *picture* a thing
+ * is drawn: nothing in the middle, most of the way at the edge of the screen,
+ * and the more ground is on the screen the further off a contact has to be.
+ */
+export const EAR_HEIGHT_SHARE = 1 / 3;
+
 /** The pan, -1 to 1, of a sound `dx`, `dy` metres from the ear. */
 export interface ScreenRight {
   x: number;

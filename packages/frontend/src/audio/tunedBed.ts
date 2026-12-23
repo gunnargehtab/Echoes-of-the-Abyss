@@ -11,7 +11,7 @@
  * tune. This one can, and the whole of the Standing Wave's warning
  * (docs/mission-standing-wave.md §8) is built on it being able to be.
  *
- * Four voices, and the last two are the ones that carry information:
+ * Four parts, and the last two are the ones that carry information:
  *
  * - the **root** and its **fifth**, which is the canyon, and is what the
  *   Order named the ground for;
@@ -39,6 +39,8 @@
  */
 
 import { STANDING_WAVE } from '@echoes/shared';
+import { Layer, perBlock } from './layer.ts';
+import { createDrift } from './noise.ts';
 import { screenPan, type ScreenRight } from './screenPan.ts';
 
 /**
@@ -65,28 +67,42 @@ export const TUNED = {
   /** A just major third — the chapter-house's chord, over the canyon's dyad. */
   THIRD_RATIO: 5 / 4,
   /**
-   * Ceiling on the bed, linear, on the world bus.
+   * Ceiling on the bed, linear, on the world bus. TUNABLE; the *order* is SPEC.
    *
-   * Exactly 6 dB under `MARK_CEILING`, which §6 already put 6 dB under the
-   * live contact bus. So the water sits 12 dB under the contacts it carries
-   * and 6 dB under the memory of them, which is the right order: the ocean is
-   * the least urgent true thing in the mix, and it is still true.
+   * §9 wants the water 12 dB under the contacts it carries and no louder than the
+   * memory of them: the ocean is the least urgent true thing in the mix, and it
+   * is still true. This figure used to be got by halving `MARK_CEILING`, which
+   * compares a gain on two pure tones with a gain on a band of noise. As
+   * loudness it came out the other way round: in full crystal the bed was level
+   * with a contact, over it under Silent Running, and 17 dB over the residue
+   * (#2229). So it is set by what it measures, and tools/audio-meter's crystal cases
+   * are what hold it.
    */
-  CEILING: 0.17,
+  CEILING: 0.009,
   /** The fifth, as a fraction of the root. A fifth is colour on a root. */
   FIFTH_LEVEL: 0.7,
   /** The third, likewise, and quieter again — it is the rarest of the three. */
   THIRD_LEVEL: 0.55,
   /**
-   * Ceiling on the corridor voice, linear — level with the mark bed, 6 dB over
-   * the water it is written into and still 6 dB under contacts.
+   * Ceiling on the corridor voice, linear — 10 dB of gain over the water it is
+   * written into, and under a contact arriving.
    *
    * The corridor is the player's own instrument and §8 makes it a warning, so
    * it may not be as quiet as the ground. It may not be louder than a contact
    * either: a kill-line failing is worth knowing and a hull arriving is worth
-   * more.
+   * more. It came down with the bed, for the bed's reason, and by less: the ground
+   * has only to be there, and this has to be noticed.
    */
-  CORRIDOR_CEILING: 0.34,
+  CORRIDOR_CEILING: 0.028,
+  /**
+   * How loud a failing corridor's own true fifth is, as a share of the corridor.
+   *
+   * The flat is heard as a beat against a fifth that is not flat, and until
+   * #2229 the only one was the canyon's: off crystal, which is most water, the
+   * warning was a slow quarter-tone slide with nothing to judge it by. So a line
+   * that is failing carries the note it should be, for as long as it is failing.
+   */
+  TRUE_LEVEL: 0.6,
   /**
    * Range at which the corridor voice reaches zero, metres. TUNABLE.
    *
@@ -118,12 +134,17 @@ export const TUNED = {
    */
   DETUNE_MAX_CENTS: 50,
   /**
+   * What a failing line is worth against a whole one as loud (`worthHearing`).
+   * TUNABLE: four is 12 dB, so one is chosen while it is within that of the best.
+   */
+  FAILING_WORTH: 4,
+  /**
    * Metres of rise at which the chapter-house's third is fully in. TUNABLE,
-   * but both maps that have crystal country author the same number: the
-   * Third's Approach stands 250 m over the Fields around it
-   * (`outer-formations`), and the North Gallery stands 250 m over the defile
-   * (`the-fifth`). The chord is therefore the Third's country on both maps
-   * without either map being asked to say so.
+   * but two maps author the same number: the Third's Approach stands 250 m over
+   * the Fields around it (`outer-formations`), and the North Gallery stands
+   * 250 m over the defile (`the-fifth`). The chord is therefore the Third's
+   * country on both without either map being asked to say so. Crystal that rises
+   * by less has a part of it, and flat crystal none.
    */
   CHORD_FULL_RISE_M: 250,
   /**
@@ -152,13 +173,19 @@ export const TUNED = {
    */
   DETUNE_RAMP_S: 1.5,
   /**
-   * §9's "slow phase drift", as a shallow vibrato on the fifth: cents of sway
-   * and its rate in Hz. This is aptitude §7's "never quite settles", and it is
-   * deliberately narrower than `DETUNE_FLOOR_CENTS` so the water's own unrest
-   * can never be mistaken for a line going flat.
+   * §9's "slow phase drift": how far a note's two sides wander, in cents, how
+   * many times a second they turn, and how much of the note they are. This is
+   * aptitude §7's "never quite settles".
+   *
+   * The sides wander and the middle of the note does not, and that is what keeps
+   * the water's unrest from being taken for a line going flat. The whole note
+   * used to sway, four cents, which against a line holding perfectly still is
+   * the same slow beat a failing one makes, and as deep (#2229). It is also what
+   * keeps the note in a mono mix, where the two sides are one sound and cancel.
    */
   DRIFT_CENTS: 4,
   DRIFT_HZ: 0.07,
+  SIDE_LEVEL: 0.3,
 } as const;
 
 /** A standing corridor the client can resolve, reduced to what the bed needs. */
@@ -220,16 +247,15 @@ export interface TunedNode {
  * Nodes must be one commander's. Pairing is per-commander, and a pool that
  * mixed two would sound a corridor nobody built.
  *
- * The pick is the **flattest** line, ties broken by the nearest: the same rule
- * `SelfAudioFrame.sourS` uses, and for the same reason — the question the
- * sound answers is "is a line failing", and a healthy line is not an answer to
- * it.
+ * Which of several it picks is `worthHearing`'s.
  */
 export function corridorFrom(
   nodes: readonly TunedNode[],
   ear: { x: number; y: number },
   /** The conn camera's turn, radians anticlockwise from north (`screenPan.ts`, #1324). */
-  yawRad: number | ScreenRight = 0
+  yawRad: number | ScreenRight = 0,
+  /** How high the ear stands, metres (`screenPan.ts`, EAR_HEIGHT_SHARE). */
+  heightM = 0
 ): CorridorReading | null {
   let best: CorridorReading | null = null;
   for (let i = 0; i < nodes.length; i++) {
@@ -240,27 +266,54 @@ export function corridorFrom(
       const dx = (a.x + b.x) / 2 - ear.x;
       const dy = (a.y + b.y) / 2 - ear.y;
       const rangeM = Math.hypot(dx, dy);
+      if (rangeM > TUNED.CORRIDOR_RANGE_M) continue;
       const reading: CorridorReading = {
         // On the screen's axis, as every pan is (`screenPan.ts`, #1324). Full
         // authority, because a corridor's ends are an own structure or a
         // Tier-4 track and both are exact.
-        pan: screenPan(dx, dy, yawRad),
+        pan: screenPan(dx, dy, yawRad, heightM),
         rangeM,
         hpFraction: Math.min(a.hpFraction, b.hpFraction),
       };
-      if (
-        best === null ||
-        reading.hpFraction < best.hpFraction ||
-        (reading.hpFraction === best.hpFraction && reading.rangeM < best.rangeM)
-      ) {
-        best = reading;
-      }
+      best = worthHearing(best, reading);
     }
   }
   return best;
 }
 
+/** How much of its level a corridor has left at the ear, 0-1. */
+function reachOf(line: CorridorReading): number {
+  return clamp01(1 - line.rangeM / TUNED.CORRIDOR_RANGE_M);
+}
+
+/**
+ * Which of two lines the bed voices: the loudest, with a failing one worth four
+ * times what it is heard at.
+ *
+ * The question the sound answers is "is a line failing", so a failing line is
+ * heard over a whole one that is nearer. It has to be able to be *heard*, though.
+ * The flattest used to win outright, so a line with a scratch on it three and a
+ * half kilometres off was voiced at a tenth of its level in place of the one
+ * standing beside the player, and one past earshot silenced it (#2229).
+ */
+export function worthHearing(
+  a: CorridorReading | null,
+  b: CorridorReading | null
+): CorridorReading | null {
+  if (a === null || b === null) return a ?? b;
+  const worth = (line: CorridorReading): number =>
+    reachOf(line) * (flatCentsFor(line.hpFraction) > 0 ? TUNED.FAILING_WORTH : 1);
+  return worth(b) > worth(a) ? b : a;
+}
+
 export interface TunedInputs {
+  /**
+   * Share of the water within `EAR_RADIUS_M` that is each biome, 0-1, in the
+   * `Biome` enum's order — what the water itself is mixed from (`waterBed.ts`).
+   * One sweep of the terrain answers both beds, so they cannot disagree about
+   * where the ear is.
+   */
+  shares: readonly number[];
   /** Share of the water within `EAR_RADIUS_M` that is crystal, 0-1. */
   crystal: number;
   /** Metres the ground at the ear stands above the deepest crystal on the map. */
@@ -285,6 +338,8 @@ export interface TunedMix {
   fifth: number;
   third: number;
   corridor: number;
+  /** The corridor's own fifth, true, while the one above is flat (`TRUE_LEVEL`). */
+  corridorTrue: number;
   corridorPan: number;
   /** Cents the corridor's fifth is flat. Zero when the line is whole. */
   flatCents: number;
@@ -328,7 +383,7 @@ export const BED_HZ = {
  * un-scatters its cells") — water that has been tuned by hand, which is
  * exactly as loud wherever it was laid.
  */
-export function tunedMixFor(inputs: Omit<TunedInputs, 'ownCorridor'>): TunedMix {
+export function tunedMixFor(inputs: Omit<TunedInputs, 'ownCorridor' | 'shares'>): TunedMix {
   const crystal = clamp01(inputs.crystal);
   const bed = TUNED.CEILING * crystal;
   const chord = clamp01(inputs.riseM / TUNED.CHORD_FULL_RISE_M);
@@ -338,8 +393,7 @@ export function tunedMixFor(inputs: Omit<TunedInputs, 'ownCorridor'>): TunedMix 
   let corridorPan = 0;
   let flatCents = 0;
   if (corridor !== null) {
-    const reach = clamp01(1 - corridor.rangeM / TUNED.CORRIDOR_RANGE_M);
-    corridorLevel = TUNED.CORRIDOR_CEILING * reach;
+    corridorLevel = TUNED.CORRIDOR_CEILING * reachOf(corridor);
     corridorPan = Math.max(-1, Math.min(1, corridor.pan));
     flatCents = flatCentsFor(corridor.hpFraction);
   }
@@ -349,114 +403,142 @@ export function tunedMixFor(inputs: Omit<TunedInputs, 'ownCorridor'>): TunedMix 
     fifth: bed * TUNED.FIFTH_LEVEL,
     third: bed * TUNED.THIRD_LEVEL * chord,
     corridor: corridorLevel,
+    corridorTrue: flatCents > 0 ? corridorLevel * TUNED.TRUE_LEVEL : 0,
     corridorPan,
     flatCents,
   };
 }
 
+/** One note of the bed: the layer it is driven by, and what is behind it. */
 interface Voice {
-  osc: OscillatorNode;
-  gain: GainNode;
+  layer: Layer;
+  oscs: OscillatorNode[];
 }
 
+/** Where a note's two sides stand. Width, and the same on both, so it is nowhere. */
+const SIDE = 0.7;
+
 /**
- * The Web Audio side. Four sine oscillators and one LFO, held open for the
- * match and moved only by `update`.
+ * The Web Audio side. A handful of sine oscillators and the walks that unsettle
+ * them, held for the match, moved only by `update` and rendered only where
+ * there is crystal or a corridor to hear.
  *
  * Sines rather than anything filtered because §8's Knight row is "pure tone —
  * crystal, sustained, harmonic", and this is that material as the ground
- * rather than as a hull. It is also the cheapest thing the graph can hold: the
- * bed costs four oscillators for the whole match against §12's 1 ms tick, and
- * building it at unlock rather than on first crystal keeps that cost out of
- * the tick entirely.
+ * rather than as a hull. Built at unlock rather than on first crystal, so the
+ * cost is out of the tick entirely.
+ *
+ * Each of the canyon's notes is three: one that holds, and a fainter one to
+ * either side of it, each wandering a few cents on its own. That is §9's
+ * "diffuse, unlocatable" and its "never quite settles": as one sine apiece in the
+ * middle of the head the bed held its level to within a twentieth of a decibel,
+ * which is a tone and not water (#2229).
  */
 export class TunedBed {
   private readonly root: Voice;
   private readonly fifth: Voice;
   private readonly third: Voice;
   private readonly corridor: Voice;
+  private readonly corridorTrue: Voice;
   private readonly corridorPanner: StereoPannerNode;
-  private readonly drift: OscillatorNode | null;
-  private readonly driftDepth: GainNode | null;
+  private readonly walks: AudioBufferSourceNode[] = [];
   private stopped = false;
 
-  constructor(context: AudioContext, destination: AudioNode) {
-    const voice = (hz: number, out: AudioNode): Voice => {
-      const osc = context.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = hz;
-      const gain = context.createGain();
-      gain.gain.value = 0;
-      osc.connect(gain).connect(out);
-      osc.start();
-      return { osc, gain };
-    };
-
-    this.root = voice(BED_HZ.root, destination);
-    this.fifth = voice(BED_HZ.fifth, destination);
-    this.third = voice(BED_HZ.third, destination);
+  constructor(
+    private readonly context: AudioContext,
+    destination: AudioNode
+  ) {
+    this.root = this.note(BED_HZ.root, destination);
+    this.fifth = this.note(BED_HZ.fifth, destination);
+    this.third = this.note(BED_HZ.third, destination);
 
     // The corridor is the one voice with a bearing in it, so it is the one
-    // voice with a panner. The bed itself never pans: §9 calls the Fields
-    // "diffuse, unlocatable", and a bed that panned would be claiming a
+    // voice with a panner to move. The bed itself never pans: §9 calls the
+    // Fields "diffuse, unlocatable", and a bed that panned would be claiming a
     // direction the water is defined by not having.
     const panner = context.createStereoPanner();
+    perBlock(panner.pan);
     panner.connect(destination);
     this.corridorPanner = panner;
-    this.corridor = voice(BED_HZ.fifth, panner);
+    this.corridor = this.line(panner);
+    this.corridorTrue = this.line(panner);
+  }
 
-    // §9's slow phase drift, on the fifth alone. Wrapped because a context
-    // that refuses an extra oscillator should cost the shimmer and not the
-    // bed.
-    let drift: OscillatorNode | null = null;
-    let depth: GainNode | null = null;
-    try {
-      drift = context.createOscillator();
-      drift.type = 'sine';
-      drift.frequency.value = TUNED.DRIFT_HZ;
-      depth = context.createGain();
-      depth.gain.value = TUNED.DRIFT_CENTS;
-      drift.connect(depth).connect(this.fifth.osc.detune);
-      drift.start();
-    } catch {
-      drift = null;
-      depth = null;
-    }
-    this.drift = drift;
-    this.driftDepth = depth;
+  /** A note of the canyon: one oscillator that holds, and two at its sides that do not. */
+  private note(hz: number, destination: AudioNode): Voice {
+    const layer = new Layer(this.context, destination);
+    const held = this.sine(hz);
+    held.connect(layer.level);
+    held.start();
+    const oscs = [-SIDE, SIDE].map((pan) => {
+      const osc = this.sine(hz);
+      const walk = createDrift(this.context, TUNED.DRIFT_HZ);
+      if (walk !== null) {
+        const depth = this.context.createGain();
+        depth.gain.value = TUNED.DRIFT_CENTS;
+        walk.connect(depth).connect(perBlock(osc.detune));
+        this.walks.push(walk);
+      }
+      const share = this.context.createGain();
+      share.gain.value = TUNED.SIDE_LEVEL;
+      const side = this.context.createStereoPanner();
+      side.pan.value = pan;
+      osc.connect(share).connect(side).connect(layer.level);
+      osc.start();
+      return osc;
+    });
+    return { layer, oscs: [held, ...oscs] };
+  }
+
+  /** The corridor's fifth, placed by the panner and perfectly still. */
+  private line(destination: AudioNode): Voice {
+    const layer = new Layer(this.context, destination);
+    const osc = this.sine(BED_HZ.fifth);
+    perBlock(osc.detune);
+    osc.connect(layer.level);
+    osc.start();
+    return { layer, oscs: [osc] };
+  }
+
+  private sine(hz: number): OscillatorNode {
+    const osc = this.context.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = hz;
+    return osc;
   }
 
   update(mix: TunedMix, now: number): void {
     if (this.stopped) return;
     const bedRamp = TUNED.RAMP_S / 3;
-    this.root.gain.gain.setTargetAtTime(mix.root, now, bedRamp);
-    this.fifth.gain.gain.setTargetAtTime(mix.fifth, now, bedRamp);
-    this.third.gain.gain.setTargetAtTime(mix.third, now, bedRamp);
-    this.corridor.gain.gain.setTargetAtTime(mix.corridor, now, TUNED.CORRIDOR_RAMP_S / 3);
+    const lineRamp = TUNED.CORRIDOR_RAMP_S / 3;
+    this.root.layer.aim(mix.root, now, bedRamp);
+    this.fifth.layer.aim(mix.fifth, now, bedRamp);
+    this.third.layer.aim(mix.third, now, bedRamp);
+    this.corridor.layer.aim(mix.corridor, now, lineRamp);
+    this.corridorTrue.layer.aim(mix.corridorTrue, now, lineRamp);
     this.corridorPanner.pan.setTargetAtTime(mix.corridorPan, now, 0.12);
+    // While there is a corridor to be flat, the length of its fade included. A
+    // browser forgets a parameter's past as it renders it, and an oscillator out
+    // of the graph is not rendered, so written on every tick it kept a match's
+    // worth of them for the moment a corridor was first heard.
+    if (!this.corridor.layer.rendered) return;
     // Negative: the interval goes *flat*. Web Audio's detune is already in
     // cents, which is the unit the doc states the figure in, so nothing here
     // converts anything.
-    this.corridor.osc.detune.setTargetAtTime(-mix.flatCents, now, TUNED.DETUNE_RAMP_S / 3);
+    this.corridor.oscs[0]!.detune.setTargetAtTime(-mix.flatCents, now, TUNED.DETUNE_RAMP_S / 3);
   }
 
   stop(now: number): void {
     if (this.stopped) return;
     this.stopped = true;
-    for (const v of [this.root, this.fifth, this.third, this.corridor]) {
-      v.gain.gain.cancelScheduledValues(now);
-      v.gain.gain.setTargetAtTime(0, now, 0.4);
+    const voices = [this.root, this.fifth, this.third, this.corridor, this.corridorTrue];
+    for (const voice of voices) voice.layer.aim(0, now, 0.4);
+    for (const source of [...voices.flatMap((voice) => voice.oscs), ...this.walks]) {
       try {
-        v.osc.stop(now + 1.5);
+        source.stop(now + 1.5);
       } catch {
         // Already stopped.
       }
     }
-    try {
-      this.drift?.stop(now + 1.5);
-    } catch {
-      // Already stopped.
-    }
-    this.driftDepth?.disconnect();
   }
 }

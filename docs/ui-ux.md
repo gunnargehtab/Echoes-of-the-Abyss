@@ -1538,20 +1538,26 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | --- | --- |
 | Tier-1 thump — mono, centred, level-locked | Directionless haze drawn on the *listener's* position, and a contact-log row reading `bearing unknown` |
 | Tier-2 wash, panned at partial authority | Blurred blob at the reported position; log row carries bearing and approximate range |
-| Tier-3 faction drive signature | Faction-coloured mark with its glyph; log row names the faction and unit class |
-| Tier-4 full drive loop | Resolved silhouette with heading; log row in threat colour |
-| **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change |
+| Tier-3 voice half out from behind the water, and with §14's toggle on its faction drive signature | Faction-coloured mark with its glyph; log row names the faction and unit class |
+| Tier-4 voice with nothing in front of it | Resolved silhouette with heading; log row in threat colour |
+| **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo, and a contact the water has lost by then gets neither (#2229). A hull that only the ping was hearing leaves the world view when the ping's three seconds are up, so one found past about 700 m takes the end of its brackets with it (§4, #1993) |
+| A first thump struck harder than the rest — a contact that has just arrived | The mark fading in and the log row for the detection; for one heard again after ten seconds, its marker back at full (below) |
+| That voice standing back once the contact is no longer news, and all of them coming forward when a hull goes quiet | The log row scrolling down under what came after it; that hull dimming, and `SILENT RUNNING – open` when it is all of them |
 | A voice fading as its contact goes stale | Ghost marker fading on the same clock, `PERSISTENCE.GHOST_MARKER_DECAY_S` |
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
 | Biome colouring of a return | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |
+| The water itself — a noise floor for the biomes around the camera | The biome tint of that ground |
 | Self-noise bed rising with your SIG | The SIG meter, plus a band label naming what the plant is doing (`DRIVE HUM`, `FULL PLANT`). A strip too short for the label (§12.5) says it in the meter's own explanation (§7) |
 | The world bus giving way to your own noise | `– masking` beside that label, or in that explanation: you are drowning yourself out, and it says so |
+| Hull creaks, cavitation and rattle | The same band label: `HULL CREAK`, `FULL PLANT` |
 | Silent Running's inversion — the world opening up | `SILENT RUNNING – open`, on the strip or in that explanation, and the dimmed hulls already drawn for the mode |
-| **Exposure strike** — you have been lit | **Screen-edge flash on the bearing of the emitter**, decaying over the same two seconds as the tail |
+| The world swelling for three seconds as one hull goes quiet | That hull dimming, or its collar falling where it is the drive that was cut |
+| **Exposure strike** — you have been lit, and softer for a contact that has only just done it before | **Screen-edge flash on the bearing of the emitter**, decaying over the same two seconds as the tail, a log row each time, and the contact itself on that bearing |
 | Unpanned exposure strike — a tick with no bearing, which no server tick sends since #1300 | A `you were pinged` row reading `bearing unknown`; #1306's edge flash has nothing to mark |
-| Being tracked, continuously | `TRACKED ×n` in the top bar — how well you are seen, never by whom |
 | Breaking silence to fire | An expanding ring on the hull that broke it, so the player knows *which* one gave the ambush away |
-| Active sonar transmit and its returns | The ping wavefront already drawn, expanding on the same clock |
+| Active sonar transmit and its returns | The SIG meter and the hull's collar at the ping's 95. A contact it newly acquires closes its brackets on its own echo. One already held stands on the chart at the range its echo gives, and nothing marks the moment until the wavefront that [style-neon-noir.md](style-neon-noir.md), "Motion and FX timing", specifies is drawn (#2237) |
+| A picket's own ping, small and unanswered | The same collar, at 80 |
+| Your own guns | The muzzle flash and the hull's collar |
 | Echo Mark beds — the sound of the past | Residue stains on the seabed, sized and faded by intensity |
 | Industrial hum in the mix | The same stain in a cooler colour and a wider radius, so an economy reads differently from a fight at a glance |
 | **Hull impact** — a blow on your own plating, once per engagement | **Scope pulse on the hull that was hit** and a log row for the first blow; the world view already carries the health bar |
@@ -2804,15 +2810,15 @@ the token, so a stale banner never offers a seat that is gone.
 
 ### The port has a sound
 
-The shell holds an audio context while it is on screen and closes it on the way into a
-match, so the two never hold the device at once. What plays on it is the menu bed of
+The shell holds an audio context while it is on screen and fades it out on the way into a
+match, so the two hold the device together for under half a second. What plays on it is the menu bed of
 [audio-direction.md](audio-direction.md) §10 — a different piece from the in-game score,
 because the score is a function of a match and a menu has none. Nothing sounds before the
 first click or keypress, which is autoplay policy rather than a choice.
 
 One consequence is worth naming: the Master and Music sliders below are now audible *while
-you move them*, on the screen you move them on. Every other control in the table changes
-something you can only hear in the water.
+you move them*, on the screen you move them on, and so are Mono and the speaker profile. Every other
+control in the table changes something you can only hear in the water.
 
 ### Settings, v1
 
@@ -2825,6 +2831,7 @@ the screen, not a technology.
 | Music · World · Self · Speech · UI | 0 dB max | Per-bus trims ([audio-direction.md](audio-direction.md) §11 — independent buses; Speech is the voice in the water, §13) |
 | Contacts | up to **+12 dB** | The one boostable bus, per the same section; the boost trades headroom for audibility and is capped so the true-peak target survives |
 | Mono audio | toggle | The mix's existing mono spatialisation — a rendering choice, never a loss (§11) |
+| Speaker profile | toggle | [audio-direction.md](audio-direction.md) §11's small-speaker mix: the low band carried on its harmonics, for a phone's or a laptop's own speaker. **On by default** where the device implies one, and until the player touches it |
 | Visual-first | toggle | Removes the §1.3 fade-in delay so marks arrive at ≤ 30 ms (§11) |
 | Colour vision | standard · deuteranopia · protanopia · tritanopia | The four palettes in [style-neon-noir.md](style-neon-noir.md); tier *shape* never moves, only its ink (§11) |
 | UI scale | 75–200% | A transform on the HUD layer and the DOM panels, never on the world, held where the window is too short for it (§11) |

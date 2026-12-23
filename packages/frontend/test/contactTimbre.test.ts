@@ -39,7 +39,7 @@ import {
   type ContactTimbre,
 } from '../src/audio/timbre.ts';
 import { ContactMixer } from '../src/audio/contactMixer.ts';
-import { VoiceAllocator } from '../src/audio/voiceAllocator.ts';
+import { MAX_CONTACT_VOICES, VoiceAllocator } from '../src/audio/voiceAllocator.ts';
 import { HeadlessAudioContext, StubGainNode, StubOscillatorNode } from './support/headlessAudio.ts';
 
 /** Every navy, as numbers — `Faction` is a numeric enum, so keys reverse-map. */
@@ -105,7 +105,14 @@ function drive(
     osc,
     writes: oscGain.gain.writes,
     events: oscGain.gain.writes.filter((w) => w.method === 'setValueAtTime'),
-    pulses: oscGain.gain.writes.filter((w) => w.method === 'setValueAtTime').map((w) => w.at),
+    // A family's strike steps the level and an unclassified thump eases it, so a
+    // voice with either is a voice with events.
+    pulses: [
+      ...oscGain.gain.writes.filter((w) => w.method === 'setValueAtTime'),
+      ...oscGain.gain.swells,
+    ]
+      .map((w) => w.at)
+      .sort((a, b) => a - b),
   };
 }
 
@@ -391,7 +398,7 @@ function clustersFrom(
   to = Infinity
 ): { at: number; span: number }[] {
   const at = instantsOf(gain).filter((t) => t >= from && t < to);
-  // The stub keeps the writes a `cancelScheduledValues` cancelled, so a thump
+  // The stub keeps the writes a `cancelScheduledValues` cancelled, so a strike
   // left in the window would shift every boundary by one and every span below
   // would be between two clusters rather than inside one. Cheap to assert, and
   // silent in exactly the way that would matter.
@@ -460,7 +467,7 @@ const THUMP_PEAK = Math.max(
       );
       context.advance(1 / SIM.ECHO_HZ);
     }
-    return oscGain.gain.writes.filter((w) => w.method === 'setValueAtTime').map((w) => w.value);
+    return oscGain.gain.swells.map((thump) => thump.to);
   })()
 );
 
@@ -1477,22 +1484,23 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     // counted work of an audio tick is unheld at the scope §12 names. What a
     // tick schedules is parameter writes, and the horizon is what decides how
     // many.
-    const worstTick = (faction: Faction) => {
+    const worstTick = (faction: Faction, families = true) => {
       const context = new HeadlessAudioContext();
       const bus = context.createGain();
       const mixer = new ContactMixer(
         new VoiceAllocator(),
         () => new ContactVoice(context as unknown as AudioContext, bus as unknown as AudioNode)
       );
-      // The worst case §12 admits: its whole 24-voice budget, every one of
-      // them the same family.
-      const entries = Array.from({ length: 24 }, (_, i) => ({
+      mixer.setTimbre(families);
+      // The worst case §12 admits: its whole voice budget, every one of them the
+      // same family.
+      const entries = Array.from({ length: MAX_CONTACT_VOICES }, (_, i) => ({
         id: i + 1,
         tier: ResolutionTier.Track,
         biome: Biome.OpenWater,
         faction,
         freshness: 1,
-        bearing: (i / 24) * Math.PI * 2,
+        bearing: (i / MAX_CONTACT_VOICES) * Math.PI * 2,
         rangeM: 900 + i * 40,
       }));
       let worst = 0;
@@ -1510,6 +1518,9 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     // ramps every voice writes whatever its family is doing.
     const ramps = worstTick(Faction.Hadron);
     assert.ok(ramps > 0 && ramps < 20, `a voice with no mechanism wrote ${ramps} events a tick`);
+    // And what the game ships, with the families off: every contact is a thump.
+    const thump = worstTick(Faction.Hadron, false);
+    assert.ok(thump > 0 && thump < 20, `a thump wrote ${thump} events a tick`);
 
     // What a tick may schedule is bounded by what a tick *consumes* — not by
     // the horizon, which is the thing under test. A steady state schedules one
