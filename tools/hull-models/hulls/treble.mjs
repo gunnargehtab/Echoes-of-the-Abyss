@@ -39,14 +39,14 @@
  * y = 0: the two antennae's points are the bow at +8 and the telson's
  * base ring the stern at −8, 7.4 m across the clasp lugs and 6.2 m from
  * the underside of the middle plate's ridge to the tip of the middle
- * dorsal spine. 20 parts, 640 triangles, five materials: `chitin_violet`,
- * `trench_black`, `chitin_red`, `weld_steel` and `biolight_crimson`, the
- * five the model before had on 16 parts and 520 triangles.
+ * dorsal spine. 23 parts, 808 triangles, five materials: the navy's
+ * `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * (`hullSkins`, #2248), and `biolight_crimson`.
  *
  * WHAT IT IS, from the bow:
  *
  * - **Two antennae**, `antenna_s` and `antenna_p`, a matched pair: two
- *   calls at one set of numbers (`antenna`). Each is a steel scape rooted
+ *   calls at one set of numbers (`antenna`). Each is a black scape rooted
  *   in the fore plate's shoulder at (+4.1, ±2.05), 0.45 m above the axis,
  *   1.1 m long, laid 0.25 rad outboard of dead ahead and rising 0.15 m to
  *   an elbow at (+5.17, ±2.32); and a black whip from the elbow, 0.9 m at
@@ -73,13 +73,13 @@
  *   spans 0.21 to 0.69 m, so the scape starts inside the shell; its axis
  *   crosses the plate's outline in plan at x = +4.8, just ahead of the
  *   shoulder's corner at (+4.73, ±2.31).
- * - **A needle of a rostrum on the keel**, `rostrum`, red: a five-sided
+ * - **A needle of a rostrum on the keel**, `rostrum`, black: a five-sided
  *   point 1.6 m long, its base at +5.0 inside the fore plate, 0.27 m
  *   across from above at the base as cut and 0.12 m where it leaves the
  *   nose; its point is at +6.6, 0.7 m ahead of the nose and 1.4 m short
  *   of the bow. It meets the fore plate and nothing else.
  * - **Three tergites**, `tergite_0..2`, numbered from the stern, violet,
- *   red and violet: orbs 5.53, 6.34 and 5.17 m long, 5.06, 6.40 and 5.25 m
+ *   black and violet: orbs 5.53, 6.34 and 5.17 m long, 5.06, 6.40 and 5.25 m
  *   across and 3.6, 4.4 and 3.8 m deep as cut, from x = −6.45 to −0.92,
  *   −3.23 to +3.10 and +0.74 to +5.90. The middle plate lies 2.31 m over
  *   the stern plate as cut, and the fore plate 2.37 m over the middle. The
@@ -91,7 +91,8 @@
  *   half-length aft of its centre, 1.43, 1.57 and 1.36 m long and 4.84,
  *   5.86 and 5.07 m across as cut, from x = −6.60 to −5.17, −3.36 to
  *   −1.79 and +0.60 to +1.96, their tops 2.13, 2.57 and 2.24 m above the
- *   axis: 0.33, 0.37 and 0.34 m over their plates' crowns.
+ *   axis: 0.33, 0.37 and 0.34 m over their plates' crowns. Each carries a
+ *   pale line along its crest, `tergite_crest_0..2`, inside its beam (#2248).
  * - **The spine-gun**, `spine_gun`, steel, the accent: one five-sided
  *   barrel 4.4 m long from x = +1.7 to +6.1, its axis 0.8 m to port of
  *   the keel and 2.08 m above the hull's, on radii of 0.30 m at the breech
@@ -114,7 +115,7 @@
  *   that is aboard: the one part that says this hull is carried, and a
  *   matched pair because it is machinery and unlit (`claspLugs`). They
  *   are the widest thing on the hull.
- * - **The telson**, `telson`, violet: a five-sided cone, its base ring
+ * - **The telson**, `telson`, black: a five-sided cone, its base ring
  *   the stern at −8, 1.99 m across from above as cut, its apex 3 m
  *   forward at −5.0 inside the stern plate; 1.4 m of it stands astern of
  *   that plate's ridge.
@@ -304,18 +305,15 @@ const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, RIDGE);
 /** Where the shell's flank is at `(x, y)`, the same way. */
 const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
 
-const violet = directorate.ink.chitinViolet();
-const red = directorate.ink.chitinRed();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
 
 const root = new THREE.Group();
 root.name = 'directorate_treble';
 
-// The body: three plates, violet, red, violet from the stern, each with
-// the Dredge's ridge at a craft's lift.
-directorate.tergites(root, { violet, red, black }, {
+// The body: three plates, violet, black, violet from the stern, each with
+// the Dredge's ridge at a craft's lift and a pale line along it.
+directorate.tergites(root, { violet, red: black, black, edge: horn }, {
   segments: SEGMENTS,
   lip: 'ridge',
   ridge: RIDGE,
@@ -329,10 +327,10 @@ directorate.tergites(root, { violet, red, black }, {
 // PLAN"). The module's `tongue` is the cone the cradles are cut to, the
 // rostrum this hull had; it is not drawn.
 const ROSTRUM = { tip: 6.6, r: 0.15, length: 1.6 };
-directorate.rostrum(root, red, { ...ROSTRUM, cut });
+directorate.rostrum(root, black, { ...ROSTRUM, cut });
 // The telson's base ring is the stern at −8, its apex buried 3 m forward in
 // the stern plate.
-directorate.telson(root, { violet, black }, { ...BODY.telson, cut });
+directorate.telson(root, { violet: black, black }, { ...BODY.telson, cut });
 
 // The antennae (`antenna`): a matched pair, one call a side at the same
 // numbers, since the accent is the spine-gun and not one of these. Both
@@ -346,7 +344,7 @@ const ANTENNA = {
   whip: { r: [0.22, 0.2, 0.15], length: 0.9, splay: 0.05, to: L / 2 },
 };
 for (const side of ['s', 'p'])
-  directorate.antenna(root, { scape: steel, whip: black }, { side, ...ANTENNA });
+  directorate.antenna(root, { scape: black, whip: black }, { side, ...ANTENNA });
 
 // The gun, off the centreline to port on the fore plate, the accent (the
 // header). Its station is the module's, since the cradles are cut to it.
@@ -380,7 +378,9 @@ directorate.claspLugs(root, steel, BODY.lugs);
 // "Nearly black; navigation marks only": two marks, one aft to starboard
 // and one forward to port, never answering across the keel — each laid on
 // the shell's own slope at 0.55 of the half-beam, because a flat mark on a
-// plate this small buries its uphill corner (`rimPhotophores`, #785).
+// plate this small buries its uphill corner (`rimPhotophores`, #785). They
+// stay single pads where the navy's others are ranks of points (#2248): at
+// 0.6 m each is already as small as one of those.
 directorate.rimPhotophores(root, crimson, {
   rim,
   crown,

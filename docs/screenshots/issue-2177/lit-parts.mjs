@@ -16,6 +16,7 @@ import {
   HULL_LAMP_PARTS,
   HULL_LAMPS,
   NOT_A_LAMP,
+  lightOf,
 } from '../../../packages/frontend/src/game/hullLampSeats.ts';
 import { ACTIVE_PALETTE } from '../../../packages/frontend/src/game/palette.ts';
 import { buildTemplate, slugFor } from '../../../packages/frontend/src/game/rosterModels.ts';
@@ -155,7 +156,9 @@ const offKeel = bows.filter((m) => Math.abs(m.seats.bow.z) >= 2);
 
 const masts = of('mast');
 // A mast lamp's rivals: every lit part that is neither the bow's nor exhaust.
-const rivals = (m) => m.places.filter((p) => p.name !== m.parts.bow && !NOT_A_LAMP.test(p.name));
+// A light drawn as a rank of points is one lamp (#2248), so the bow's goes whole.
+const rivals = (m) =>
+  m.places.filter((p) => lightOf(p.name) !== lightOf(m.parts.bow ?? '') && !NOT_A_LAMP.test(p.name));
 const top = (m) => Math.max(...rivals(m).map((p) => p.place.y));
 const notHighest = masts.filter((m) => top(m) - place(m, 'mast').y > 1);
 const notForemost = masts.filter((m) => {

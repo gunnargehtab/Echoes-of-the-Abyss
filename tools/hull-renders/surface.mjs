@@ -90,7 +90,8 @@ export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}
     const scale = scales[material.name];
     // A material that brings a normal map of its own keeps it, as in the game.
     if (scale === undefined || !material.isMeshStandardMaterial || material.normalMap) continue;
-    const name = `${navy}-${material.name}`;
+    // Two finishes may share one image (navySurfaces.ts), so its name is the scale's to give.
+    const name = `${navy}-${scale.image ?? material.name}`;
     const texture = await load(name);
     const abeam = scale.abeamMean === undefined ? null : await load(`${name}-abeam`);
     if (texture === null || (abeam === null && scale.abeamMean !== undefined)) {

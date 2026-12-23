@@ -38,17 +38,16 @@
  * +37.5 and the after corners of the two middle paddles the stern at
  * −37.5, 39.2 m across the blades of the second oar pair and 13.3 m from
  * the gut's keel to the tip of the tallest nub as cut. 95 parts, 3,760
- * triangles, four materials: `trench_chitin`, `bruise_violet`,
- * `abyssal_red` and `biolight_crimson` at 2.4, the four the model before
- * had.
+ * triangles, four materials: the navy's `shell_black`, `shell_violet` and
+ * `horn_pale` (`hullSkins`, #2248), and `biolight_crimson` at 2.4.
  *
  * WHAT IT IS, from the bow:
  *
  * - **Two mill claws**, `claw_p_*` and `claw_s_*`, seven parts each
  *   (`jointedReach`, `jointedLimb`): a violet shoulder on the head
- *   plate's flank, a chitin arm, a violet hand, two chitin fingers one
- *   over the other, a red five-sided tip between the finger ends and a
- *   red knuckle plate standing on the arm. Both shoulders are centred at
+ *   plate's flank, a black arm, a violet hand, two black fingers one
+ *   over the other, a pale five-sided tip between the finger ends and a
+ *   black knuckle plate standing on the arm. Both shoulders are centred at
  *   x = +16.6, 8 m off the keel and 2.4 m above the axis. The crusher, to
  *   port: a shoulder 5.55 m long, 3.55 m across and 4.67 m tall; an arm
  *   of 9 m, 1.8 m across, at 0.2 rad outboard to an elbow at (+25.5,
@@ -72,8 +71,8 @@
  * - **The mill**, on the keel between the arms: `mill_housing`, a violet
  *   box 4.6 m long, 8.3 m across and 6 m tall from x = +21.1 to +25.7,
  *   its after 1.35 m inside the head plate's length; `mill_mouth`, a
- *   chitin seven-sided drum 2.04 m long and 4.7 m across as cut, stood on
- *   its face, its axis 1.5 m above the hull's; and six red four-sided
+ *   black seven-sided drum 2.04 m long and 4.7 m across as cut, stood on
+ *   its face, its axis 1.5 m above the hull's; and six pale four-sided
  *   teeth, `mill_tooth_0..5`, 1.67 m long, in a ring of 1.57 m radius
  *   round the mouth's axis, leaned 0.3 rad back, their points between
  *   +26.8 and +27.35. The lit ring's forward face, at +27.0, is the
@@ -82,16 +81,16 @@
  * - **The head plate**, `tergite_0`, violet: an orb 13.5 m long, 18.6 m
  *   across and 7.4 m deep as cut, from x = +9.0 to +22.5, its crown
  *   6.3 m above the axis.
- * - **Four more plates**, `tergite_1..4`, chitin and violet by turns:
+ * - **Four more plates**, `tergite_1..4`, black and violet by turns:
  *   orbs centred at x = +7.1, −1.6, −10.3 and −19.0, each 13.5 m long as
  *   cut, 22.3, 23.7, 21.9 and 18.2 m across and 8.0, 9.0, 7.8 and 7.2 m
  *   deep, the crowns 6.6, 7.1, 6.5 and 6.2 m above the axis. The five
  *   stand on one pitch of 8.7 m, so each lies 4.8 m over the next as
- *   cut. Each of the five trails a red lip, `tergite_ridge_0..4`, an orb
+ *   cut. Each of the five trails a pale lip, `tergite_ridge_0..4`, an orb
  *   2.7 m long across its after edge, 13.8, 16.5, 17.5, 16.2 and 13.5 m
  *   across and inside the plan, its top 0.46 to 0.84 m over the plates
  *   under it at the keel.
- * - **The cargo gut**, `cargo_gut`, chitin: one orb under the carapace,
+ * - **The cargo gut**, `cargo_gut`, black: one orb under the carapace,
  *   42.7 m long as cut from x = −24.4 to +18.2, 20.4 m across and 7.8 m
  *   deep, its centre 2.6 m under the plates' and 3.1 m astern of
  *   amidships. Three violet bands across it, `gut_band_a`, `_b` and `_c`,
@@ -102,9 +101,9 @@
  *   bow one: at its widest 0.9, 1.1 and 1.0 m outboard of the shell to
  *   port and 0.7, 1.0 and 0.9 m to starboard, at x = −15.25, −6.5 and
  *   +3.0.
- * - **The dorsal dome**, `dorsal_dome`, chitin: an orb 23.3 m long, 8.9 m
+ * - **The dorsal dome**, `dorsal_dome`, black: an orb 23.3 m long, 8.9 m
  *   across and 3.6 m deep along the backs of plates 1 to 3, from
- *   x = −13.2 to +10.0, its top 8.1 m above the axis. Four red
+ *   x = −13.2 to +10.0, its top 8.1 m above the axis. Four black
  *   five-sided nubs on its crest, `nub_0..3`, 5 m apart from x = +5.9 to
  *   −9.1, 2.05, 2.4, 1.85 and 2.2 m long, leaned forward and outboard,
  *   0.9 m to port, 0.8 m to starboard, 1.1 m to port and 0.6 m to
@@ -114,14 +113,14 @@
  *   and paired across the keel, one on each flank of plates 1 to 4,
  *   0.5 m abaft the plate's centre: a box 6 m outboard, 5.1 m along the
  *   hull and 1.5 m thick, leaned 0.5 rad down and yawed 0.12, violet
- *   under a chitin plate and chitin under a violet one. Their outer
+ *   under a black plate and black under a violet one. Their outer
  *   edges are 13.2, 14.0, 13.0 and 11.15 m off the keel, bow to stern.
- *   Each carries a red five-sided spike off the middle of its outer
+ *   Each carries a pale five-sided spike off the middle of its outer
  *   edge, `skirt_tip_*`, 2.96 m long, its point 0.95 m past the edge.
  *   Each skirt touches its own plate, and the first three a side the gut.
  * - **Eight oars**, `oar_p0..3` and `oar_s0..3` with a blade each
  *   (`oars`), one off each skirt and paired across the keel. The loom is
- *   a chitin five-sided run 6.2 m long on radii of 0.55 to 0.3 m, rooted
+ *   a black five-sided run 6.2 m long on radii of 0.55 to 0.3 m, rooted
  *   in its skirt 0.8 m abaft the skirt's centre and 1 m outboard of it,
  *   swept 0.5 rad aft of abeam and dipped 0.25 rad: from (+5.8, ±11.0),
  *   (−2.9, ±11.7), (−11.6, ±10.8) and (−20.3, ±8.9), 1.35 m above the
@@ -132,12 +131,12 @@
  *   off the keel on that line and their corners reach 19.6 m. All eight
  *   lie parallel. Each loom touches its skirt and its blade and nothing
  *   else; each blade touches its loom only.
- * - **Three tail plates**, `tail_1..3`, chitin, violet and chitin: orbs
+ * - **Three tail plates**, `tail_1..3`, black, violet and black: orbs
  *   6.8, 5.8 and 4.6 m long and 11.6, 8.45 and 5.5 m across as cut, from
  *   x = −22.4 to −35.2, each lower than the last and the after two
  *   tilted 0.18 and 0.34 rad, after end up. The last carapace plate and
  *   its lip lie over the first.
- * - **Four paddles**, `paddle_0..3`, chitin and violet by turns: plates
+ * - **Four paddles**, `paddle_0..3`, black and violet by turns: plates
  *   4.63 m long, 2.4 m tall and 0.37 m thick, fanned about one point on
  *   the keel and standing on the third tail plate, from x = −32.3 to the
  *   stern.
@@ -199,9 +198,8 @@
  * - **The plates are shells.** The model before's five were boxes, which
  *   the FACTION block refuses by name. These are `tergites`' orbs with
  *   the lip the navy's other shell hulls trail (`lip: 'ridge'`), violet
- *   and chitin by turns with red on each as the model before's were: its
- *   red was a rim along each plate's lower edge, and this is a lip
- *   across each plate's after edge. As cut the five are within 0.35 m of
+ *   and black by turns. The model before's had a rim along each plate's
+ *   lower edge, and this is a lip across each plate's after edge. As cut the five are within 0.35 m of
  *   the model before's across and their crowns within 0.3 m of its
  *   plates' tops. All five are 14 m long as drawn, 13.5 m as cut, on a
  *   pitch of 8.7 m.
@@ -219,8 +217,8 @@
  * - **The dome and the tail plates are orbs too**, drawn as wide as the
  *   model before's boxes; the dome as long, and the tail plates 1.3 to
  *   1.45 m longer as drawn, since an orb must lap its neighbour to read
- *   as a shell. The tail's colours are turned about, chitin, violet,
- *   chitin where the model before had violet, chitin, violet, so the
+ *   as a shell. The tail's colours are turned about, black, violet,
+ *   black where the model before had violet, dark, violet, so the
  *   alternation runs on from the last carapace plate. The first tail
  *   plate's lip is gone: the last carapace plate's stands over it.
  * - **The nubs stand on the dome's crest**, 5 m apart, at the lengths
@@ -280,7 +278,7 @@
  *   a short mount, face down. Decided here: under the mill's housing and
  *   not on a claw, since the housing is the foremost part on the keel
  *   line with a level underside; a dome as the three light domes are; a
- *   socket of the body's chitin on the violet housing, so the mount
+ *   socket of the body's black on the violet housing, so the mount
  *   reads as grown and not fitted; 0.35 m abaft the stand-in the owner
  *   saw, which keeps the socket's head inside the housing's plan.
  *
@@ -317,7 +315,7 @@
  *   the mill's housing. Its underside is at y = −2.78, 1.6 m under the
  *   housing and 1.1 m over the gut's keel, the model's lowest point, so
  *   the model is no deeper.
- * - `work_lamp_socket`: a five-sided `trench_chitin` drum 0.7 m long, 1.0 m
+ * - `work_lamp_socket`: a five-sided `shell_black` drum 0.7 m long, 1.0 m
  *   in radius at its head and 0.9 m at its mouth. Its head is 0.2 m
  *   inside the housing's underside and it lies wholly under the
  *   housing's plan, its forward corner 0.08 m abaft the housing's forward
@@ -416,9 +414,7 @@ const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y - LIFT, RIDGE);
 const crown = (x, z) => LIFT + directorate.tergiteCrown(SEGMENTS, x, z, RIDGE);
 const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
 
-const violet = directorate.ink.bruiseViolet();
-const red = directorate.ink.abyssalRed();
-const chitin = directorate.ink.trenchChitin();
+const { violet, black, horn } = directorate.hullSkins();
 // The strength is the approved export's own (`red_photophore` until #891).
 const photophore = directorate.ink.biolightCrimson(2.4);
 
@@ -431,7 +427,7 @@ const bar = (name, mat, size, t, e) => part(root, name, box(...size), mat, drawn
 const GUT = { x: SEGMENTS[2][0] - 1.5, scale: [22, 3.9, 10.6] };
 directorate.carapaceOrbs(
   root,
-  { skin: chitin },
+  { skin: black },
   { name: 'cargo_gut', cut, plates: [{ r: 1, at: [GUT.x, 0, 0], scale: GUT.scale }] }
 );
 const BANDS = [
@@ -448,12 +444,11 @@ for (const b of BANDS)
     [0, b.yaw, 0]
   );
 
-// The carapace over it: five shell plates, violet and chitin turn about
-// from the head, each trailing a red lip. `tergites`' keys are the tergite
-// hulls' violet, red and black, and this hull's livery is the shared kinds'.
+// The carapace over it: five shell plates, violet and black turn about
+// from the head, each trailing a pale lip.
 directorate.tergites(
   root,
-  { violet, red: chitin, black: red },
+  { violet, red: black, black, lip: horn },
   { segments: SEGMENTS, lip: 'ridge', ridge: RIDGE, y: LIFT, cut }
 );
 
@@ -462,7 +457,7 @@ directorate.tergites(
 const DOME = { x: SEGMENTS[2][0], y: 6.3, scale: [12, 1.8, 4.6] };
 directorate.carapaceOrbs(
   root,
-  { skin: chitin },
+  { skin: black },
   { name: 'dorsal_dome', cut, plates: [{ r: 1, at: [DOME.x, DOME.y, 0], scale: DOME.scale }] }
 );
 directorate.spineRank(root, {
@@ -475,7 +470,7 @@ directorate.spineRank(root, {
     [-7.5, 0.6, 2.2],
   ].map(([dx, z, length], i) => [
     i,
-    red,
+    black,
     0.8,
     length,
     [DOME.x + dx, DOME.y + DOME.scale[1], z],
@@ -484,8 +479,8 @@ directorate.spineRank(root, {
 });
 
 // "External intake dredge gear": a skirt plate hung off each flank of plates
-// 1 to 4, paired across the keel, violet and chitin turn about against the
-// plate over it, each leaned half a radian down and yawed 0.12, with a red
+// 1 to 4, paired across the keel, violet and black turn about against the
+// plate over it, each leaned half a radian down and yawed 0.12, with a pale
 // spike off the middle of its outer edge.
 const SKIRT = { size: [6, 1.5, 5.1], y: 1.85, aft: 0.5, sink: 1.3, lean: 0.5, yaw: 0.12 };
 const SKIRTED = [1, 2, 3, 4].map((i) => {
@@ -497,14 +492,14 @@ const skirt = (side, i) => {
   const { x, z } = SKIRTED[i];
   return {
     name: `${side}${i}`,
-    skin: i % 2 ? chitin : violet,
+    skin: i % 2 ? black : violet,
     ...drawn([sgn * z, SKIRT.y, x], [0, sgn * SKIRT.yaw, -sgn * SKIRT.lean]),
     tip: drawn([sgn * (z + 2.87), 0, x], [0.2, 0, -sgn * 1.15]),
   };
 };
 directorate.skirtPlates(
   root,
-  { tip: red },
+  { tip: horn },
   {
     cut,
     size: SKIRT.size,
@@ -519,7 +514,7 @@ const OAR = { y: 1.35, length: 6.2, sweep: 0.5, dip: 0.25, r: [0.55, 0.3] };
 const BLADE = { size: [1.7, 0.36, 4], lap: 1.4, feather: 0.3 };
 directorate.oars(
   root,
-  { loom: chitin, blade: violet },
+  { loom: black, blade: violet },
   { oars: SKIRTED.map(({ x, z }) => ({ x: x - 0.8, z: z + 1 })), ...OAR, blade: BLADE, cut }
 );
 
@@ -536,7 +531,7 @@ const MILL = {
 };
 directorate.millMouth(
   root,
-  { housing: violet, mouth: chitin, teeth: red },
+  { housing: violet, mouth: black, teeth: horn },
   {
     cut,
     housing: { size: [8.3, 6, 4.6], ...drawn([0, 1.85, MILL.housing]) },
@@ -555,7 +550,7 @@ directorate.millMouth(
 
 // The two mill claws, drawn out: a shoulder on the head plate's flank, an
 // arm out past the mill, a hand turned back in, two fingers one over the
-// other and a red tip between them, with a red knuckle on the arm. One set
+// other and a pale tip between them, with a black knuckle on the arm. One set
 // of sections at 1.2 to port, the crusher, and 0.95 to starboard; each
 // joint by what it reaches between (`jointedReach`). The crusher's tip is
 // the bow.
@@ -569,11 +564,11 @@ const SECTION = {
 };
 const SKIN = {
   shoulder: violet,
-  arm: chitin,
+  arm: black,
   hand: violet,
-  finger_up: chitin,
-  finger_lo: chitin,
-  knuckle: red,
+  finger_up: black,
+  finger_lo: black,
+  knuckle: black,
 };
 const JAW = 0.07;
 const claw = (side, scale, n) => {
@@ -636,7 +631,7 @@ const claw = (side, scale, n) => {
       name === 'tip'
         ? {
             name,
-            skin: red,
+            skin: horn,
             r: 0.83 * scale,
             length: reach.tip.length,
             at: reach.tip.at,
@@ -666,12 +661,12 @@ claw('s', 0.95, {
 
 // The tail: three shell plates narrowing astern, each lower than the last
 // and the after two tilted, after end up; then four paddles of one size
-// fanned about one point — chitin, violet, chitin, violet — the after
+// fanned about one point — black, violet, black, violet — the after
 // corners of the middle two on the stern.
 const TAIL = [
-  { n: 1, skin: chitin, at: [-25.8, 1.5, 0], scale: [3.5, 2.0, 6.0] },
+  { n: 1, skin: black, at: [-25.8, 1.5, 0], scale: [3.5, 2.0, 6.0] },
   { n: 2, skin: violet, at: [-29.8, 0.9, 0], rot: [0, 0, -0.18], scale: [3.0, 1.5, 4.4] },
-  { n: 3, skin: chitin, at: [-32.9, 0.2, 0], rot: [0, 0, -0.34], scale: [2.5, 1.1, 3.0] },
+  { n: 3, skin: black, at: [-32.9, 0.2, 0], rot: [0, 0, -0.34], scale: [2.5, 1.1, 3.0] },
 ];
 for (const { skin, ...plate } of TAIL)
   directorate.carapaceOrbs(root, { skin }, { name: 'tail', cut, plates: [{ r: 1, ...plate }] });
@@ -692,7 +687,7 @@ const astern = ([yaw, roll]) => {
   return PADDLE.size.reduce((sum, d, k) => sum + (Math.abs(m.elements[4 * k + 2]) * d) / 2, 0);
 };
 const FAN = STERN + Math.max(...PADDLE.fan.map(astern));
-directorate.telsonFan(root, [chitin, violet], {
+directorate.telsonFan(root, [black, violet], {
   name: 'paddle',
   size: PADDLE.size,
   blades: PADDLE.fan.map(([yaw, roll]) => drawn([0, PADDLE.y, FAN], [0.5, yaw, roll])),
@@ -775,7 +770,7 @@ directorate.photophoreDomes(root, photophore, {
 const WORK = { x: 24.65, r: 0.75, socket: { radii: [1.0, 0.9], length: 0.7, root: 0.2 } };
 const HOUSING_FOOT = 1.85 - 6 / 2;
 const SOCKET_Y = HOUSING_FOOT + WORK.socket.root - WORK.socket.length / 2;
-directorate.drums(root, chitin, {
+directorate.drums(root, black, {
   cut,
   drums: [
     {

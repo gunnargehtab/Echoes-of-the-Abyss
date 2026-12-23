@@ -32,7 +32,13 @@ import {
   unitAvailableTo,
 } from '@echoes/shared';
 
-import { HULL_LAMP_PARTS, HULL_LAMPS, NOT_A_LAMP, WORK_LAMP } from '../src/game/hullLampSeats.ts';
+import {
+  HULL_LAMP_PARTS,
+  HULL_LAMPS,
+  NOT_A_LAMP,
+  WORK_LAMP,
+  lightOf,
+} from '../src/game/hullLampSeats.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { buildTemplate, slugFor } from '../src/game/rosterModels.ts';
 import { hullLamps, isWorkLit, searchlightsOf } from '../src/game/searchlights.ts';
@@ -223,11 +229,13 @@ describe('the lamp each searchlight starts at (#2177)', () => {
         );
       }
       // The mast lamp is the highest lamp the model draws: no lit part that is
-      // neither the bow's nor exhaust stands a metre over it, at the class's
-      // design length. Where that is on the hull is the model's to say.
+      // neither of the bow's light nor exhaust stands a metre over it, at the
+      // class's design length. Where that is on the hull is the model's to say.
       const { bow, mast } = HULL_LAMP_PARTS[slug];
       if (mast !== undefined) {
-        const lamps = heights.filter((part) => part.name !== bow && !NOT_A_LAMP.test(part.name));
+        const lamps = heights.filter(
+          (part) => lightOf(part.name) !== lightOf(bow) && !NOT_A_LAMP.test(part.name)
+        );
         const top = lamps.reduce((a, b) => (b.y > a.y ? b : a));
         const own = Math.max(...lamps.filter((part) => part.name === mast).map((part) => part.y));
         assert.ok(

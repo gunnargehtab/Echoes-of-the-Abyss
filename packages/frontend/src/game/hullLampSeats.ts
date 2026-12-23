@@ -128,7 +128,7 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
     port: 'light_band_p',
     starboard: 'light_band_s',
   },
-  'abyssal-submersible-directorate': { bow: 'rostrum', mast: 'photophore_head' },
+  'abyssal-submersible-directorate': { bow: 'photophore_head', mast: 'photophore_p1' },
   'harvester-directorate': { bow: WORK_LAMP, mast: 'dome_bow' },
   'chorister-directorate': { bow: 'photophore_s3', mast: 'photophore_s2' },
   'precentor-directorate': { bow: 'photophore_0' },
@@ -193,6 +193,16 @@ export const HULL_LAMPS: readonly HullLamp[] = ['bow', 'mast', 'port', 'starboar
  * rule over every committed model.
  */
 export const NOT_A_LAMP = /engine|vent|stack|throat|drive|hopper|antenna/;
+
+/**
+ * The light a lit part belongs to. A Directorate hull draws one light as a rank
+ * of three points (#2248; tools/hull-models/factions/directorate.mjs
+ * `pointRank`): the foremost under the light's own name, the two behind it under
+ * that name with `_mid` and `_aft`. A beam starts at a light and not at a point,
+ * so the bow's other two are set aside with it when the mast lamp is looked for.
+ * Nothing drawn reads this either.
+ */
+export const lightOf = (part: string): string => part.replace(/_(mid|aft)$/, '');
 
 /** Where each named beam leaves its lamp, in a template's centred root-local frame. */
 export type HullLampSeats = Readonly<Partial<Record<HullLamp, Vector3>>>;

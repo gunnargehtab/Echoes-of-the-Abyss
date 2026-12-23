@@ -190,6 +190,32 @@ test("a table's blade rule is carried across and never drawn", async () => {
   assert.match(source, /chitin_hull: \{[^}]*abeamMean: 0\.\d{4}/);
 });
 
+test('a finish that wears another\'s image draws none of its own', async () => {
+  // The Directorate's two shells are one skin in two colours (#2248).
+  const rows = await drawAll();
+  const own = rows.filter((row) => row.navy === 'directorate').map((row) => row.name);
+  assert.deepEqual(own, ['directorate-shell_violet']);
+  assert.match(await renderSource(rows), /shell_black: \{[^}]*image: 'shell_violet',? \}/);
+});
+
+test("a wing-case's rib on the axis is one of a rank, so a flank needs no second image", async () => {
+  const table = (await navySurfaces()).get('directorate').materials.shell_violet;
+  assert.ok(!drawsAbeam(table));
+  // The ribs as ruled, without the drift and the mottle: the one on v 0 is
+  // as tall as the rest, and the ground between two is under all of them.
+  const height = surfaceHeight({ ...table, wanderM: 0, swellM: 0, fineM: 0 });
+  const pitch = table.tileM / table.ribs;
+  const along = (v) => {
+    let sum = 0;
+    for (let i = 0; i < 512; i++) sum += height(((i + 0.5) / 512) * table.tileM, v);
+    return sum / 512;
+  };
+  for (let k = 0; k < table.ribs; k++) {
+    assert.ok(Math.abs(along(k * pitch) - table.ribM) < 1e-9, `rib ${k} stands ${along(k * pitch)}`);
+    assert.ok(Math.abs(along((k + 0.5) * pitch) + table.scoreM) < 1e-9, `score ${k}`);
+  }
+});
+
 test('the committed images and the generated scales are the draw', async () => {
   const rows = await drawAll();
   for (const { name, drawn } of rows) {

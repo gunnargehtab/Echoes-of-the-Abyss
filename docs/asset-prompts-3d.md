@@ -211,12 +211,13 @@ every lit part of every model beside its row, and counts each rule over the 62.
   throat and an antenna's tip start no beam, and one lamp starts one beam. A lamp, in
   the rules below, is a lit part that is none of those.
 - **The bow lamp is the foremost lamp the model draws**, with its forward face ahead of
-  amidships. Four rows of the 61 take another: the Consortium's Light Scout the dome on
-  its keel line and not the pair 7 m ahead of it, the Directorate's Succentor a rim
-  photophore 1 m behind the sill its mast beam takes, and the Consortium's and the
-  Directorate's Harvesters their work lamp, as all four do. Foremost is not the stem. On 27 of
-  the 61 the beam leaves 10 m or more abaft it, 40 m on the Succentor, and on 14 it
-  leaves 2 m or more off the keel line.
+  amidships. Three rows of the 61 take another, by more than a metre: the Consortium's
+  Light Scout the dome on its keel line and not the pair 7 m ahead of it, and the
+  Consortium's and the Directorate's Harvesters their work lamp, as all four do. Foremost is
+  not the stem. On 28 of the 61 the beam leaves 10 m or more abaft it, 39 m on the
+  Succentor, and on 14 it leaves 2 m or more off the keel line. A light drawn as a rank of
+  points, as the Directorate's are since #2248, is one lamp, and its foremost point carries
+  the name.
 - **The mast lamp is the highest lamp the model draws** once the bow's is taken, to
   within a metre, and the foremost of those that stand that high. One row breaks that
   tie the other way: the Directorate's Cruiser takes a dome and not the whisker's tip
@@ -289,7 +290,7 @@ metre of the highest its model draws.
 | Directorate | Light Scout | `photophore_dome_head` | — | — | — |
 | Directorate | Corvette | `photophore_s0` | `photophore_p0` | — | — |
 | Directorate | Cruiser | `photophore_head` | `dome_s0` | `light_band_p` | `light_band_s` |
-| Directorate | Abyssal Submersible | `rostrum` | `photophore_head` | — | — |
+| Directorate | Abyssal Submersible | `photophore_head` | `photophore_p1` | — | — |
 | Directorate | Harvester | `work_lamp` | `dome_bow` | — | — |
 | Directorate | Chorister | `photophore_s3` | `photophore_s2` | — | — |
 | Directorate | Precentor | `photophore_0` | — | — | — |
@@ -396,7 +397,7 @@ fork, a horn, a ring or a bar) beside its blade.
 Block 2's four values a navy are the brief. Counted the way
 `node tools/hull-models/finishes.mjs --hexes` counts them — every base colour and every
 emissive on a model named for a navy, as sRGB hex, the environment props aside — the
-approved models carry 48 distinct values between them, and 32 of those appear in no table
+approved models carry 49 distinct values between them, and 33 of those appear in no table
 in this repository; the other sixteen are Block 2's tokens, every one of which appears.
 That looks like a breach of gate 4 in [graphics-standards.md](graphics-standards.md) —
 "never introduce an unlisted hex value" — and it is not one. The reason is worth stating once, because it
@@ -459,8 +460,8 @@ neutral.** Both renderers transcribe it from one curve (`claddingInk.ts`).
   linear luminance or under it is **0.70**. At 0.80 or over it is **0.20**. Between the
   two it eases from one to the other.
 - **The value is the finish's own, not its rank on the hull.** The Directorate's
-  brightest finish is its red, `chitin_red` at 0.051, and a fade by rank would grey every
-  shell it has. By its own value a name fades alike on every hull, which is rule 3 again.
+  brightest finish was its red, `chitin_red` at 0.051, on every shell it had until #2248,
+  and still is on seven of its eight structures: a fade by rank would grey them. By its own value a name fades alike on every hull, which is rule 3 again.
 - **No strong colour is whole.** The owner's second remark, the same day: every navy's
   strong colours read too strong and somewhat artificial. The recolour lifts every navy to
   one register, and a dark ink lifted there is a colour its palette never held: the
@@ -471,7 +472,7 @@ What that does to the finishes the approved models carry:
 | Share of ink | Finishes |
 | --- | --- |
 | 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) · the Commune's `spore_pod` (0.821) |
-| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Consortium's `hazard_amber` (0.510), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Consortium's `hazard_amber` (0.510), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
 
 0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
 four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
@@ -562,10 +563,10 @@ What that does to the claddings the approved models carry:
 
 | Share of ink | Finishes, with authored saturation |
 | --- | --- |
-| 0.45 | The Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Directorate's `weld_steel` (0.382) |
+| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Directorate's `weld_steel` (0.382) |
 | 0.48 | The Commune's `grown_steel` (0.459) |
 | 0.57 | The Consortium's `hull_black` (0.519) |
-| 0.66 | The Directorate's `trench_black`, `trench_chitin` and `chitin_trench` (0.590) |
+| 0.66 | The Directorate's `shell_black` and `trench_black` (0.590) |
 | 0.68 | The Knights' `dark_steel` (0.607) |
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
 | 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) · the Commune's `spore_pod` (0.580) |
@@ -599,12 +600,49 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's fan ribs, tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
-| Directorate | cladding | `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
+| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' pale edge, [in development](#the-directorates-hull-finish--in-development-2248)) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
 | Knights | cladding | `#1C2230` `dark_steel` (the Offertory's cradle floors, its first hull) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `#1A1030` `crystal_seam_unlit` (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way) |
 | Knights | emissive | `#9B6CF9` `crystal_panel_glow` · `#A77CFF` `resonance_node` |
 | Knights | lamp base | `#1A1030` · `#1E1038` · `#241744` · `#2A1A50` · `#3A2560` |
+
+### The Directorate's hull finish — in development (#2248)
+
+*In development
+([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248)). On 23 December
+2026 the owner picked this navy's target from three mock-ups: a dark finish on all fourteen
+hulls, and then their shapes ([issue-2248](screenshots/issue-2248/README.md)). This is the
+finish. No frame of it is accepted, every number is TUNABLE, and the blocks in this file
+keep the words they had until the owner accepts one.*
+
+The navy's hulls wore two finishes side by side: nine in `chitin_violet` and `chitin_red`,
+and the four shared kinds and the Submersible in six names of an older pass. The recolour
+lifted the red 3.1 times over its own value, so a dark wine drew as pink plate. All fourteen
+take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
+
+- **The shell** alternates `shell_violet` and `shell_black` from the stern: the bruise violet
+  and trench black tokens, half polished. No plate is red.
+- **The edge** is `horn_pale`, outside the navy's four tokens. It is the trailing lip of each
+  plate, and what the hull bites or listens with: a claw's fingers, a jaw's teeth, a
+  hydrophone, an eye. Where the lip is a heavy collar or a raised ridge, the lip stays
+  black and the edge is a line along its crest, inside its beam, so no plan moved.
+- **The edge darkens the shell.** The register is by rank, so a pale finish on a hull takes
+  the rest down with it: the two shells draw at 0.072 and 0.068 linear, where the red plates
+  drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
+- **The rest is black,** what was grown, or `weld_steel`, what was fitted.
+- **A square photophore is three small points** in a short rank, and the three give out what
+  the pad did: area times strength is held, light by light. Domes, strips, sills, rims and
+  tips are as they were. The Treble's two marks are small already, and stay two.
+- **At High the shell wears a relief**
+  ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
+  qualities.
+
+What it departs from in the blocks: the Submersible's asks "a fainter red along the plate
+rims, the tail joints, the rostrum and the claws". Those parts are unlit now, the rims and
+the claws in the pale edge and the rostrum in the shell, so its bow beam starts at its head
+light ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The eight structures
+keep the finish they had.
 
 ### One name, one value — held since #888
 
@@ -694,9 +732,9 @@ and `algae_hull` are the Commune's
 structures' names beside the hulls' `chitin_hull` and `algae_membrane`, a step of finish
 apart on purpose (`factions/pelagia.mjs` says why); `spore_haze`'s base is the token at
 0.16 opacity — a glow with nothing under it, and the one lamp left on its token; the
-Directorate's `edge_red` is a lit cladding, the abyssal-red token glowing faintly at 0.12,
-and where it anchors the Submersible it does so at the red's own 0.0512, exactly where
-`chitin_red` anchors every tergite hull; and the Commune Cruiser's `sensor_frill_lit` is a
+Directorate's `edge_red`, a lit cladding, the abyssal-red token glowing faintly at 0.12 on
+the Submersible's rims, stayed until #2248 put that navy's hulls in one finish; and the
+Commune Cruiser's `sensor_frill_lit` is a
 lit membrane, two-sided like the sheet it is, on a green of its own (`#3F6B2E`, in the
 registry above) under `spore_pod`, anchoring nothing. The Drifter's four `bay_valve_*`,
 open quarter-shells in single-sided `algae_membrane`, were checked at 12° of pitch from

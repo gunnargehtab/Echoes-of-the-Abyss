@@ -22,7 +22,10 @@
  * for a face that looks abeam (surface.mjs `ABEAM`, #1844), and its mean is
  * written with the first's. A row's `blade` is not drawn at all: it is what
  * the navy calls a blade of that material, and it is carried across so the
- * client can find one by its shape (navySurface.ts `bladeFrame`).
+ * client can find one by its shape (navySurface.ts `bladeFrame`). A row's
+ * `also` names other materials of the navy that wear the same image: the
+ * Directorate's two shells are one skin in two colours (#2248), and a second
+ * copy of the image would be a second download and a second texture.
  */
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -67,7 +70,8 @@ export async function drawAll() {
     for (const [material, table] of Object.entries(surface.materials)) {
       const name = surfaceName(navy, material);
       const { abeam, ...drawn } = drawSurface(table);
-      rows.push({ name, navy, material, drawn, blade: table.blade ?? null });
+      const { blade = null, also = [] } = table;
+      rows.push({ name, navy, material, drawn, blade, also });
       if (abeam !== null)
         rows.push({
           name: abeamName(name),
@@ -83,18 +87,20 @@ export async function drawAll() {
 /** The generated module's text for the rows `drawAll` returns. */
 export async function renderSource(rows) {
   const navies = new Map();
-  for (const { name, navy, material, drawn, blade, abeamOf } of rows) {
+  for (const { name, navy, material, drawn, blade, also = [], abeamOf } of rows) {
     if (abeamOf !== undefined) continue;
     if (!navies.has(navy)) navies.set(navy, []);
     const abeam = rows.find((row) => row.abeamOf === name);
+    const scale =
+      `tileM: ${drawn.tileM}, slope: ${drawn.slope}, ` +
+      `reliefM: ${drawn.reliefM.toFixed(4)}, mean: ${drawn.mean.toFixed(4)}` +
+      (abeam ? `, abeamMean: ${abeam.drawn.mean.toFixed(4)}` : '') +
+      (blade ? `, blade: { thick: ${blade.thick}, long: ${blade.long} }` : '');
     navies
       .get(navy)
       .push(
-        `${material}: { tileM: ${drawn.tileM}, slope: ${drawn.slope}, ` +
-          `reliefM: ${drawn.reliefM.toFixed(4)}, mean: ${drawn.mean.toFixed(4)}` +
-          (abeam ? `, abeamMean: ${abeam.drawn.mean.toFixed(4)}` : '') +
-          (blade ? `, blade: { thick: ${blade.thick}, long: ${blade.long} }` : '') +
-          ' }'
+        `${material}: { ${scale} }`,
+        ...also.map((other) => `${other}: { ${scale}, image: '${material}' }`)
       );
   }
   const src = `/**
@@ -112,6 +118,8 @@ export async function renderSource(rows) {
  * mean on the first one's scale (#1844). \`blade\` is there when a blade of
  * the material reads its image in a frame of its own: a part at most
  * \`thick\` of its depth through and at least \`long\` depths long.
+ * \`image\` is there when the material wears another's image, and names it
+ * (#2248).
  */
 export interface NavySurfaceScale {
   readonly tileM: number;
@@ -120,6 +128,7 @@ export interface NavySurfaceScale {
   readonly mean: number;
   readonly abeamMean?: number;
   readonly blade?: { readonly thick: number; readonly long: number };
+  readonly image?: string;
 }
 
 /** Each navy's surfaces by sheet name, then by the material's own name. */

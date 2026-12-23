@@ -791,8 +791,11 @@ A navy's surface ([art-direction.md](art-direction.md#a-navys-surface)) is High'
 is not capped, as no High texture is. It is reported here: one image a navy material, and
 a second for the flank of a pattern that draws along its own centreline. The Commune's
 hull skin is two at 512² and its other three one each at 256², **3.67 MiB** as three
-uploads them with their mipmaps, once the navy's models have loaded at High. It adds
-three taps a clad fragment, which are read against the 8 ms on the named GPU.
+uploads them with their mipmaps, once the navy's models have loaded at High. The
+Directorate's is one at 512² for both its shells, **1.33 MiB**, in development (#2248). It
+adds three taps a clad fragment, which are read against the 8 ms on the named GPU: the
+Directorate's reading is owed on
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
 An own model's cladding in the world pass
 ([art-direction.md](art-direction.md#a-model-in-the-worlds-light)) adds no pass and no

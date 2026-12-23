@@ -31,8 +31,8 @@
  * y = 0: the port whip's point is the bow at +30 and the middle tail
  * blade's the stern at −30, 21.1 m across the limb tips and 6.6 m from
  * the keel's underside to the forward ridge's tip. 33 parts, 1,872
- * triangles, four materials: the shared kinds' `bruise_violet`,
- * `abyssal_red` and `trench_chitin`, and `biolight_crimson` at the 2.6
+ * triangles, four materials: the navy's `shell_violet`, `shell_black`
+ * and `horn_pale` (`hullSkins`, #2248), and `biolight_crimson` at the 2.6
  * the export burned at. Three are tagged for the navy's trim sheet, as
  * the port's were (`TRIM`, #1108).
  *
@@ -43,10 +43,10 @@
  * - **Two whips**, `antenna_p` and `antenna_s`, the reach, and the
  *   longer of them the accent: two calls at one set of numbers but the
  *   point (`antenna`).
- *   Each is a chitin scape, `_scape`, rooted in the head plate's shoulder
+ *   Each is a black scape, `_scape`, rooted in the head plate's shoulder
  *   at (+12.5, ±3.0), 0.6 m above the axis, running 3.6 m at 0.62 rad
  *   outboard of dead ahead and rising 0.4 m to an elbow at (+15.43,
- *   ±5.09); and a violet whip from the elbow, 6.5 m at 0.16 rad outboard
+ *   ±5.09); and a black whip from the elbow, 6.5 m at 0.16 rad outboard
  *   to a bend at (+21.85, ±6.13) and from the bend dead ahead and level to
  *   its point: +30, the bow, to port, and +27 to starboard. The nose is at
  *   +14.72, so the port whip stands 15.28 m ahead of it and the starboard
@@ -58,40 +58,40 @@
  *   between them but the rostrum. Each scape meets the head plate and its
  *   own whip, and each whip its scape alone (`contacts.mjs`). Neither
  *   carries a hand or a spine.
- * - **A rostrum on the keel**, `rostrum`, chitin: a five-sided point 7 m
+ * - **A rostrum on the keel**, `rostrum`, black: a five-sided point 7 m
  *   long from x = +11.72 to +18.72, 3 m of it inside the head, 0.8 m
  *   across on its drawn radius where it leaves the nose, its point 4.0 m
  *   ahead of the nose and 8.3 m short of the starboard whip's.
- * - **Five shell plates**, `tergite_0..4`, violet and trench chitin turn
+ * - **Five shell plates**, `tergite_0..4`, violet and black turn
  *   about from the head: orbs 13.60, 10.80, 10.22, 9.26 and 7.69 m long,
  *   9.50, 10.28, 9.70, 8.53 and 7.36 m across and 4.6, 5.0, 4.6, 4.0 and
  *   3.2 m deep, from x = +1.13 to +14.72, −5.16 to +5.64, −12.17 to −1.95,
  *   −18.38 to −9.12 and −23.70 to −16.01. The head plate is the long one,
  *   a carapace over the fore third, and the second the widest. Each lies
  *   4.51, 3.21, 3.05 and 2.37 m over the next, and where two cross the
- *   plan draws in. Each plate trails a red lip, `tergite_ridge_i`, an orb
+ *   plan draws in. Each plate trails a pale lip, `tergite_ridge_i`, an orb
  *   0.74 of its plate's beam at the join, 6.83, 7.59, 6.97, 6.10 and
  *   5.27 m across and inside the plan.
- * - **Eyes on the head**, red: `eye_p`, 1.10 m across and 1.40 m tall at
+ * - **Eyes on the head**, pale: `eye_p`, 1.10 m across and 1.40 m tall at
  *   (+12.12, −1.9), and `eye_s`, 0.86 m and 1.10 m at (+12.62, +1.6), the
  *   port one the larger as the export's was.
- * - **Three limbs a side**, `limb_s0..2` and `limb_p0..2`, chitin, paired
+ * - **Three limbs a side**, `limb_s0..2` and `limb_p0..2`, black, paired
  *   across the keel, a pair to each of plates 1 to 3 and rooted at the
  *   plate's widest station, x = +0.3, −7.0 and −13.7 (`limbs`): a
  *   five-sided spar 7 m long on radii of 0.65 m at the root and 0.4 m at
  *   the tip, its axis 0.5 m under the hull's, swept 0.55 rad forward. The
  *   tips are 10.56, 10.25 and 9.63 m off the keel. Each meets its own
  *   plate and nothing else.
- * - **Two dorsal ridges**, `ridge_a` and `ridge_b`, red five-sided
+ * - **Two dorsal ridges**, `ridge_a` and `ridge_b`, black five-sided
  *   spines leaned half a radian aft: 2.8 m long on the head plate 1.0 m
  *   to port of the keel at x = +7, and 2.4 m on the third plate 0.9 m to
  *   starboard at x = −6. The forward one's tip is the top of the hull.
- * - **A keel**, `keel`, chitin: 28 m of five-sided spar under the plates,
+ * - **A keel**, `keel`, black: 28 m of five-sided spar under the plates,
  *   from −17 to +11.
  * - **A tail fan of three blades**, `telson_0..2`, from one point at
- *   x = −22.8 (`tailFan`): the middle one chitin, 7.2 m long and 2.53 m
+ *   x = −22.8 (`tailFan`): the middle one black, 7.2 m long and 2.53 m
  *   across, its point the stern; the outer two violet, 7.6 m long at
- *   0.6 rad off dead astern and 8.66 m across their points. A red spike,
+ *   0.6 rad off dead astern and 8.66 m across their points. A black spike,
  *   `telson_spike`, 3 m long, lies over their root.
  * - **Three photophore domes**, below.
  *
@@ -163,14 +163,14 @@
  *   the navy's are (`limbs`), since limbs swept aft read as the Commune's
  *   trailing parts.
  * - **"Nearly black, navigation marks only" is read as the glow band**:
- *   three lamp domes and no other light. The plates keep the navy's
- *   livery, violet and trench chitin turn about with red lips, as the
- *   export had it and the Corvette has.
+ *   three lamp domes and no other light. The plates wear the navy's
+ *   shells, violet and black turn about with a pale lip each, as every
+ *   hull of it does since #2248.
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *
  * - **The lip is the Corvette's**: the Dredge's ridge moved to the join
- *   and drawn inside the plan, 0.74 of the beam, so a join shows as a red
+ *   and drawn inside the plan, 0.74 of the beam, so a join shows as a pale
  *   band in value and a notch in the outline.
  * - **The antennae point ahead.** The export raked them back over the
  *   head, 20 m and 16 m long. The block's whips reach ahead.
@@ -226,8 +226,8 @@
  * 4.32 at its 2 px/m. The model before read 4.88, ×0.142 and 4.54, baked
  * the same day on the same machine, with the same three domes. E is per
  * pixel of plan, and the plan covers 6,523 pixels of the map where it
- * covered 4,425. Nothing else is lit: the eyes, the lips, the ridges and
- * the spike are `abyssal_red`, cladding.
+ * covered 4,425. Nothing else is lit: the eyes and the lips are
+ * `horn_pale`, and the ridges and the spike `shell_black`.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_p`, `limb_p*`, `eye_p` and
@@ -287,20 +287,17 @@ const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
  */
 const NOSE = SEGMENTS[0][0] + 0.9536 * SEGMENTS[0][1];
 
-const violet = directorate.ink.bruiseViolet();
-const red = directorate.ink.abyssalRed();
-const chitin = directorate.ink.trenchChitin();
+const { violet, black, horn } = directorate.hullSkins();
 const photophore = directorate.ink.biolightCrimson(2.6);
 
 const root = new THREE.Group();
 root.name = 'directorate_light_scout';
 
-// Five plates, violet and chitin turn about from the head, each trailing a
-// red lip: `tergites`' keys are the tergite hulls' violet, red and black,
-// and this hull's livery is the shared kinds'.
+// Five plates, violet and black turn about from the head, each trailing a
+// pale lip.
 directorate.tergites(
   root,
-  { violet, red: chitin, black: red },
+  { violet, red: black, black, lip: horn },
   { segments: SEGMENTS, lip: 'ridge', ridge: RIDGE, cut }
 );
 // The nose read off the head plate as built, which is what the reach's
@@ -316,10 +313,10 @@ if (Math.abs(NOSE_BUILT - NOSE) > 0.005)
 // The rostrum: a pin on the keel, under 1.8 m across (3 % of the length)
 // where it leaves the nose, or the measure reads it as body and the reach
 // as unforked.
-directorate.rostrum(root, chitin, { tip: NOSE + 4, r: 0.7, length: 7, cut });
+directorate.rostrum(root, black, { tip: NOSE + 4, r: 0.7, length: 7, cut });
 
 // Two eyes on the head, the port one the larger.
-directorate.eyes(root, red, {
+directorate.eyes(root, horn, {
   cut,
   eyes: [
     ['eye_p', 0.7, { at: [NOSE - 2.6, crown(NOSE - 2.6, -1.9) - 0.1, -1.9] }],
@@ -334,7 +331,7 @@ const whips = {};
 for (const side of ['p', 's'])
   whips[side] = directorate.antenna(
     root,
-    { scape: chitin, whip: violet },
+    { scape: black, whip: black },
     {
       side,
       shoulder: [SEGMENTS[0][0] + 4.5, 0.6, 3.0],
@@ -354,7 +351,7 @@ if (Math.min(...WHIP_REACH) < L / 5)
 // flank half a length back along the fold.
 const LIMB = { length: 7, fold: 0.55, y: -0.5, sink: 0.8, on: [1, 2, 3] };
 const LIMB_REACH = [LIMB.length * Math.sin(LIMB.fold), LIMB.length * Math.cos(LIMB.fold)];
-directorate.limbs(root, chitin, {
+directorate.limbs(root, black, {
   xs: LIMB.on.map((i) => SEGMENTS[i][0] + LIMB_REACH[0] / 2),
   y: LIMB.y,
   rim,
@@ -390,7 +387,7 @@ directorate.spineRank(root, {
   spines: [
     [
       'a',
-      red,
+      black,
       0.6,
       2.8,
       [SEGMENTS[0][0] - 1, crown(SEGMENTS[0][0] - 1, -1.0), -1.0],
@@ -398,7 +395,7 @@ directorate.spineRank(root, {
     ],
     [
       'b',
-      red,
+      black,
       0.5,
       2.4,
       [SEGMENTS[2][0] + 1, crown(SEGMENTS[2][0] + 1, 0.9), 0.9],
@@ -408,7 +405,7 @@ directorate.spineRank(root, {
 });
 
 // The keel: a spar under the plates, pressed to 0.8 of its depth across.
-directorate.keel(root, chitin, { x: -3, y: -1.7, radii: [1.0, 0.6], length: 28, cut });
+directorate.keel(root, black, { x: -3, y: -1.7, radii: [1.0, 0.6], length: 28, cut });
 
 // The tail: three blades fanned from one point inside the last plate, the
 // middle one ending on the stern, and the spike over their root.
@@ -417,14 +414,14 @@ directorate.tailFan(root, {
   at: [FAN, 0.1],
   blades: [
     { bearing: -0.6, length: 7.6, r: 1.2, skin: violet },
-    { bearing: 0, length: FAN - STERN, r: 1.4, skin: chitin },
+    { bearing: 0, length: FAN - STERN, r: 1.4, skin: black },
     { bearing: 0.6, length: 7.6, r: 1.2, skin: violet },
   ],
 });
 directorate.spineRank(root, {
   name: 'telson',
   on: ['tergite_4'],
-  spines: [['spike', red, 0.4, 3, [FAN + 0.6, crown(FAN + 0.6, 0), 0], [-0.92, 0.38, 0]]],
+  spines: [['spike', black, 0.4, 3, [FAN + 0.6, crown(FAN + 0.6, 0), 0], [-0.92, 0.38, 0]]],
 });
 
 // "Nearly black, navigation marks only": three domes, a head, one flank

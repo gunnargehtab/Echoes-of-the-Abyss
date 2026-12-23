@@ -39,19 +39,19 @@
  * point is the bow at +52.5 and the telson's the stern at −52.5, 54.8 m
  * across the limb tips (55.3 on the bake, which boxes each part by its
  * uncut circle) and 25.2 m from the lowest keel rib to the top of the
- * tallest lid. 94 parts, 4,810 triangles, five materials:
- * `chitin_violet`, `chitin_red`, `trench_black`, `weld_steel` and
- * `biolight_crimson`.
+ * tallest lid. 118 parts, 5,098 triangles, five materials:
+ * the navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * (`hullSkins`, #2248), and `biolight_crimson`.
  *
  * WHAT IT IS, from the bow:
  *
  * - **A rostrum on the keel**: a black five-sided point 17 m long, 2.7 m
  *   across from above at its base, which is 1.7 m inside the head's nose,
  *   its point 15.3 m ahead of the nose.
- * - **Two claws either side of it.** Each is a steel arm rooted in the
+ * - **Two claws either side of it.** Each is a violet arm rooted in the
  *   head 9.5 m off the keel at x = +33.5, under its forward edge, splayed
- *   0.42 rad outboard to an elbow; a steel hand from the elbow, bent 0.25 back
- *   inboard and widening to its knuckle; and two black fingers side by
+ *   0.42 rad outboard to an elbow; a violet hand from the elbow, bent 0.25 back
+ *   inboard and widening to its knuckle; and two pale fingers side by
  *   side on the knuckle, the outboard one fixed and dead ahead, the
  *   inboard one closing 0.1 on it (`claw`, `clawReach`). The crusher, to
  *   port, has a hand 8.6 m long and 7.6 m across from above on an arm
@@ -61,17 +61,17 @@
  *   head's nose is at +37.2, so the crusher stands 14.4 m ahead of it and
  *   the cutter 13.4 m, the hands 15.1 m apart with nothing between them
  *   but the rostrum.
- * - **The head shield**, `tergite_5`, red: an orb 31.8 m long, 41.7 m
+ * - **The head shield**, `tergite_5`, black: an orb 31.8 m long, 41.7 m
  *   across and 17.2 m deep as cut, from x = +5.4 to +37.2, the widest
  *   plate and nearly twice the length of the next. It carries five of the
  *   seven cells, the gun, both eyes, the claws and two of the five limbs a
  *   side.
- * - **Five plates behind it**, `tergite_4..0`, violet and red turn about:
+ * - **Five plates behind it**, `tergite_4..0`, violet and black turn about:
  *   orbs 16.6, 15.4, 14.3, 13.1 and 12.0 m long and 36.8, 34.1, 30.8, 26.8
  *   and 21.3 m across as cut. Each plate lies 7.0, 5.0, 4.6, 4.0 and 3.3 m
  *   under the plate ahead of it, and where two cross the plan draws in:
  *   the measure finds the five joins at x = +9.5, −2.0, −12.6, −22.8 and
- *   −32.3. Each plate, the head too, trails a black lip at its join with
+ *   −32.3. Each plate, the head too, trails a pale lip at its join with
  *   the plate astern, plate 0's on the telson's root, `tergite_ridge_i`:
  *   an orb 0.64 of its plate's beam, 4.1 m long on the head and 2.2 to
  *   1.6 m on the five, inside the plan.
@@ -79,7 +79,7 @@
  *   series whose plates grow toward the bow the ridge is the only lip
  *   that shows, each standing out of the smaller plate behind it as a
  *   dark band, which is what "jointed" looks like at 4 px/m.
- * - **Two eyes on the head's shoulders**, black: the port one 2.3 m across
+ * - **Two eyes on the head's shoulders**, pale: the port one 2.3 m across
  *   and 3.0 m tall as cut at (+29, −15), the starboard 1.8 m and 2.3 m at
  *   (+31.5, +12.6), five facets round.
  * - **The charge rack: seven cells in two ranks.** The starboard rank is
@@ -104,7 +104,7 @@
  *   ahead of its centre: 8.0 m long on the head down to 5.3 m on the last
  *   plate, leaned 33° aft and outboard, to starboard on the head and on
  *   plates 3 and 1 and to port on plates 4, 2 and 0.
- * - **Five limbs a side**, `limb_s0..4` and `limb_p0..4`, steel, paired
+ * - **Five limbs a side**, `limb_s0..4` and `limb_p0..4`, black, paired
  *   across the keel: two on the head, rooted at x = +25 and +14.5, and one
  *   each on plates 4, 3 and 2 at the plate's widest station. Each is 9 m
  *   long, 2.3 m across at the root and 1.3 m at the tip from above (five
@@ -168,7 +168,7 @@
  * - **The lip is the Dredge's ridge, moved**, as on the Corvette:
  *   `tergites` draws a `'ridge'` at 0.75 of the half-length aft and 0.92
  *   of the beam, which fills the waist in plan. Here it is at 0.72, where
- *   the plates cross, and 0.64 of the beam, so the join shows as a black
+ *   the plates cross, and 0.64 of the beam, so the join shows as a pale
  *   band in value and as a notch in the outline.
  * - **Five limbs a side, two of them on the head.** The law asks three
  *   standing 4 m clear. An earlier build stood four on the plates behind
@@ -205,17 +205,18 @@
  *   that tapers to a tail ends in a point, so it is one `spineRank` spine
  *   laid along the keel.
  * - **Which eye is the larger.** The block says two, unequal, on the
- *   head's shoulders: the port one, on the crusher's side, black as the
- *   Corvette's are red. The four marginal spines, which the block asks
+ *   head's shoulders: the port one, on the crusher's side. The four marginal spines, which the block asks
  *   for, are what bring the hull's unlit panels from a median edge of
  *   3.3 m to 2.5 m, inside the navy's 1 to 3 m; the eyes move it 0.01 m.
- * - **Black where the Corvette is red.** Rostrum, fingers, spines, lips
- *   and eyes are `trench_black`; the red on this hull is three of its
- *   plates, and nothing small on it is red enough to read as a lamp.
+ * - **Pale where it bites, black where it does not.** Lips, fingers and
+ *   eyes are `horn_pale`; rostrum, limbs, spines, keel and telson are
+ *   `shell_black`; the rack and the gun are `weld_steel` over black
+ *   (#2248). Nothing on the hull but its lamps is a colour a lamp could be.
  *
  * THE LIGHT. "Dim: rows of photophores on the plates' flanks near their
  * rims in a pattern that repeats on neither side, the cells dark": twelve
- * marks, pads 1.4 m square and 0.4 m thick sunk 0.15 m, seven down the
+ * marks, each a rank of three points 0.62 m square and 1.26 m apart since
+ * #2248 (`pointRank`), where a pad 1.4 m square stood, seven down the
  * starboard side and five down the port. To starboard two are on the head and one on each
  * plate behind it; to port one is on the head and one on each of plates 4
  * to 1. Each lies on its plate's own facet at 0.7 of the flank's
@@ -234,10 +235,10 @@
  * +22.5 and +0.5, where the starboard has two. `photophores` `apart`
  * refuses any pair closer than 4 m across the keel.
  *
- * The light audit reads 24.4 m² facing up, none hidden and none floating.
- * The bake at E(16) = 1.41 read raw E = 6.90 and dimmed it ×0.204
- * (`tools/hull-maps/models.mjs`, sig 16). Nothing else is lit: the cells'
- * floors, the eyes and the lips are `trench_black`, cladding.
+ * The light audit reads 12.3 m² facing up at 1.7 times the strength, none
+ * hidden and none floating. The bake at E(16) = 1.41 read raw E = 3.76 and
+ * dimmed it ×0.376 (`tools/hull-maps/models.mjs`, sig 16). As pads they read
+ * 24.4 m² at 1, 6.90 and ×0.204. Nothing else is lit.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `claw_p`, `limb_p*`, `cell_p*`, `eye_p`,
@@ -307,18 +308,16 @@ const lipOf = (i) => {
 };
 const deck = (i) => [lipOf(i)[1], i === HEAD ? SEGMENTS[i][0] + SEGMENTS[i][1] : lipOf(i + 1)[0]];
 
-const violet = directorate.ink.chitinViolet();
-const red = directorate.ink.chitinRed();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
-const crimson = directorate.ink.biolightCrimson();
+const { violet, black, horn, steel } = directorate.hullSkins();
+const LIGHT = directorate.pointRank({ size: 1.4, rim });
+const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
 root.name = 'directorate_thurible';
 
-// Six plates, violet and red turn about from the stern, each trailing a
-// black lip at its join with the plate astern.
-directorate.tergites(root, { violet, red, black }, {
+// Six plates, violet and black turn about from the stern, each trailing a
+// pale lip at its join with the plate astern.
+directorate.tergites(root, { violet, red: black, black, lip: horn }, {
   segments: SEGMENTS,
   lip: 'ridge',
   ridge: RIDGE,
@@ -356,7 +355,7 @@ const CLAWS = {
 for (const side of ['p', 's'])
   directorate.claw(
     root,
-    { steel, black },
+    { steel: violet, black, tip: horn },
     { side, name: `claw_${side}`, ...directorate.clawReach(side, CLAWS[side]), cut }
   );
 
@@ -366,7 +365,7 @@ for (const side of ['p', 's'])
 // each centre is set that far ahead of its root.
 const LIMB = { length: 9, fold: 0.5 };
 const LIMB_ROOTS = [25, 14.5, SEGMENTS[4][0], SEGMENTS[3][0], SEGMENTS[2][0]];
-directorate.limbs(root, steel, {
+directorate.limbs(root, black, {
   xs: LIMB_ROOTS.map((x) => x + (LIMB.length / 2) * Math.sin(LIMB.fold)),
   y: -2,
   rim,
@@ -463,7 +462,7 @@ directorate.rimSpines(root, black, {
 });
 
 // Two eyes on the head's shoulders, the port one the larger.
-directorate.eyes(root, black, {
+directorate.eyes(root, horn, {
   cut,
   eyes: [
     ['eye_p', 1.5, { at: [29, crown(29, -15) - 0.2, -15] }],
@@ -471,7 +470,7 @@ directorate.eyes(root, black, {
   ],
 });
 
-// The photophores: seven to starboard and five to port, each named by its
+// The photophores: seven to starboard and five to port, each three points named by its
 // station and laid at 0.7 of the flank's half-beam there (the header).
 const at = (name, x, side, share = 0.7) => [name, x, 12, (side === 'p' ? -1 : 1) * share * rim(x, 0)];
 directorate.photophores(root, crimson, {
@@ -489,10 +488,8 @@ directorate.photophores(root, crimson, {
     at('photophore_p3', -19.6, 'p'),
     at('photophore_p4', -29.8, 'p'),
   ],
-  size: 1.4,
-  h: 0.4,
+  points: LIGHT,
   rest: SHELL,
-  sink: 0.15,
   apart: 4,
 });
 

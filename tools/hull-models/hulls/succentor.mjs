@@ -53,12 +53,13 @@
  * antenna's point is the bow at +65 and the telson's base ring the stern
  * at −65, 65.7 m across the knees of the middle limb pair and 19.9 m from
  * the underside of the middle deck plate to the tip of the tallest clasp.
- * 104 parts, 5,488 triangles, five materials: `chitin_violet`,
- * `trench_black`, `chitin_red`, `weld_steel` and `biolight_crimson`.
+ * 135 parts, 6,364 triangles, five finishes: the navy's `shell_violet`,
+ * `shell_black`, `horn_pale` and `weld_steel` (`hullSkins`, #2248), and
+ * `biolight_crimson` at two strengths, 1 on the sills and 1.7 on the marks.
  *
  * WHAT IT IS, from the bow:
  *
- * - **Two antennae**, `antenna_s` and `antenna_p`. Each is a steel scape
+ * - **Two antennae**, `antenna_s` and `antenna_p`. Each is a black scape
  *   rooted in the head at (+43.5, ±8), 1.5 m above the axis, 6 m long,
  *   splayed 0.45 rad outboard and rising 0.8 m to an elbow at (+48.9,
  *   ±10.6); and a black whip from the elbow, 6 m at 0.85 rad outboard to
@@ -80,21 +81,22 @@
  *   are 6.5 m apart at the two bends and 8.7 m apart at its point, where
  *   the model before the review ran them level and parallel 6.0 m apart.
  *   The port antenna carries none.
- * - **A rostrum on the keel**: a red five-sided point 12 m long and 2.9 m
+ * - **A rostrum on the keel**: a black five-sided point 12 m long and 2.9 m
  *   across from above at its base, which is 3.8 m inside the head's nose,
  *   its point at +57.0, 8.2 m ahead of the nose and 8 m short of the bow.
- * - **The head plate**, `tergite_7`, red: an orb 21.2 m long, 33.0 m
+ * - **The head plate**, `tergite_7`, black: an orb 21.2 m long, 33.0 m
  *   across and 12.4 m deep as cut, from x = +27.6 to +48.8. It trails the
  *   Dredge's ridge, `tergite_ridge_7`, black: 5.3 m long from +27.4 to
  *   +32.7, 30.3 m across, its top 7.5 m above the axis, the dark collar
- *   between deck and head.
- * - **The listening dome**, red: 8.5 m long and 8.5 m across as cut,
+ *   between deck and head, a pale line along its crest (`tergite_crest_7`,
+ *   #2248).
+ * - **The listening dome**, violet: 8.5 m long and 8.5 m across as cut,
  *   centred at x = +40.2 on the keel, its top 8.3 m above the axis, six
  *   black five-sided studs round it to 8.8 m. Astern of it and to port,
  *   `dome_aft`: a violet dome 4.0 m long and 4.1 m across at (+32.7,
  *   −3.5), its top at 6.2 m, on the head plate, its ridge and deck plate
  *   6 where the three cross.
- * - **Five deck plates**, `tergite_6..2`, violet and red by turns from
+ * - **Five deck plates**, `tergite_6..2`, violet and black by turns from
  *   the bow, with no lip: orbs centred at x = +21, +7.5, −6, −19.5 and
  *   −33, each 24.1 m long as cut, 46.5, 49.4, 50.4, 48.5 and 44.6 m
  *   across and 14.4, 15.4, 15.6, 15.0 and 13.8 m deep, 0.3 as tall as
@@ -121,7 +123,7 @@
  *   0.6 m, bow to stern; it is 2.8 to 5.8 m inside the plate's widest
  *   beam. The inboard mandible's point is 10.2 to 10.3 m ahead of the
  *   centre, and the sill's middle 3.6 m.
- * - **Five limbs a side**, `limb_s0..4` and `limb_p0..4`, steel, paired
+ * - **Five limbs a side**, `limb_s0..4` and `limb_p0..4`, black, paired
  *   across the keel, a pair at each deck plate's centre (`foldedLimbs`).
  *   Each is one five-sided run through three joints on radii of 1.5, 1.25
  *   and 0.35 m. The hip is 3 m under the axis and 1.2 m inside the flank,
@@ -143,17 +145,18 @@
  *   and −28, 1 m above the axis, canted 1.05 rad outboard and raked 0.25
  *   forward (`rimSpines`). Each point ends 1.4 to 1.5 m outboard of its
  *   plate's widest beam as cut.
- * - **Two tail plates**, `tergite_1`, red, and `tergite_0`, violet: orbs
+ * - **Two tail plates**, `tergite_1`, black, and `tergite_0`, violet: orbs
  *   15.4 and 12.5 m long and 25.2 and 18.4 m across as cut, from x =
  *   −41.9 to −57.3 and −50.8 to −63.3. Each trails the Dredge's ridge,
  *   black, 3.9 and 3.1 m long and 23.2 and 17.0 m across, and carries one
  *   black spine raked 0.3 rad forward: 7 m at (−47.5, −4.5) on plate 1
- *   and 6 m at (−55, +3.5) on plate 0.
- * - **The telson**, violet: an eleven-sided cone, its base ring the stern,
+ *   and 6 m at (−55, +3.5) on plate 0. Each ridge has its pale line
+ *   too.
+ * - **The telson**, black: an eleven-sided cone, its base ring the stern,
  *   7.5 m across, its apex 11 m forward inside the tail. Two black tail
  *   spines 7 m long lie either side of it from x = −54.7 to −61.6, 5.3 to
  *   8.6 m off the keel.
- * - **Nineteen lit parts**, below.
+ * - **Nineteen lights**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs succentor` read the baked
  * map on 6 December 2026: mirror 0.98 (0.975); five waists of 14, 17, 17,
@@ -258,7 +261,7 @@
  *   the law holds a folded limb to its joint standing clear. So each is
  *   a leg shut: the thigh comes out from under the rim, the knee stands
  *   6 m outboard of the plate, and the shank goes back down the same
- *   line to a foot under the rim. Steel, with a black knee. The Verger
+ *   line to a foot under the rim. The Verger
  *   holds straight spars out square and the Abyssal Submersible folds a
  *   claw forward along its hull; this folds in its own plane, so from
  *   above each limb is one tick with a knob on its end.
@@ -282,11 +285,12 @@
  *
  * THE LIGHT. The resting band is 16–35, "dim accent-colour running lights
  * along the hull line", and the model lights two things. A row of
- * photophores down each flank of the deck, pads 1.3 m square and 0.4 m
- * thick: eight to starboard at a 9 m pitch from x = +24.75 to −38.25 and
+ * photophores down each flank of the deck, each a rank of three points
+ * 0.58 m square and 1.17 m apart since #2248 (`pointRank`), where a pad
+ * 1.3 m square stood: eight to starboard at a 9 m pitch from x = +24.75 to −38.25 and
  * six to port at a 12 m pitch from +20.25 to −39.75, each at 0.86 of the
  * flank's half-beam at its station and dropped onto the deck plate under
- * it, 0.15 m in (`rimPhotophores` `rest`, #907). And the five sills, one
+ * it (`rimPhotophores` `rest`, #907). And the five sills, one
  * across each cradle's mouth: the Slipway's own resting light, which is
  * also how the flight's count reads on the chart's loudness layer. A
  * launch floods the mouth for the instant of the +35: a transient, not a
@@ -299,13 +303,12 @@
  * them at 9 and 11.5 m; on these plates that pitch laid two marks across
  * a join, half under the next plate, 1.0 m² showing.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 46.2 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 36.5 m²
  * facing up, none hidden and none floating: the five sills 22.8 m², 4.4
- * to 4.7 each, and the fourteen marks 23.4 m², 1.5 to 1.9 each. The bake
- * at E(20) = 1.88 read raw E = 7.52 at the maps' 4 px/m and dimmed it
- * ×0.250 (`tools/hull-maps/models.mjs`, sig 20), and intake read 7.45 at
- * its 2 px/m. The model before read 46.9 m², 7.53 and ×0.250: no lamp was
- * retuned.
+ * to 4.7 each, and the fourteen marks the rest, at 1.7 times the strength.
+ * The bake at E(20) = 1.88 read raw E = 6.01 at the maps' 4 px/m and dimmed
+ * it ×0.312 (`tools/hull-maps/models.mjs`, sig 20). With the marks as pads
+ * it read 46.2 m², 7.52 and ×0.250.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_p`, `cradle_p*`, `limb_p*`,
@@ -383,11 +386,10 @@ const rim = (x, y) =>
     directorate.tergiteFlank(HEAD, x, y, RIDGE)
   );
 
-const violet = directorate.ink.chitinViolet();
-const red = directorate.ink.chitinRed();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
+const LIGHT = directorate.pointRank({ size: 1.3, rim });
+const points = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
 root.name = 'directorate_succentor';
@@ -395,21 +397,31 @@ root.name = 'directorate_succentor';
 // The body, in three calls that number as one series from the stern: the
 // tail with the Dredge's ridge and a spine off each plate, the deck with
 // no lip, the head with the ridge again.
-directorate.tergites(root, { violet, red, black }, {
+directorate.tergites(root, { violet, red: black, black, edge: horn }, {
   segments: TAIL,
   lip: 'ridge',
   spines: { lengths: [6, 7], r: 1, offsets: [3.5, 4.5] },
   cut,
 });
-directorate.tergites(root, { violet, red, black }, { segments: DECK, lip: 'none', first: 2, cut });
-directorate.tergites(root, { violet, red, black }, { segments: HEAD, lip: 'ridge', first: 7, cut });
+directorate.tergites(root, { violet, red: black, black }, {
+  segments: DECK,
+  lip: 'none',
+  first: 2,
+  cut,
+});
+directorate.tergites(root, { violet, red: black, black, edge: horn }, {
+  segments: HEAD,
+  lip: 'ridge',
+  first: 7,
+  cut,
+});
 
 // A short rostrum on the keel, between the antennae, its base inside the
 // head. Under 3.9 m across (3 % of the length), or the measure reads it as
 // body and the reach as unforked. The telson's base ring is the stern at
 // −65, its apex buried 11 m forward, and the Dredge's two tail spines off it.
-directorate.rostrum(root, red, { tip: 57, r: 1.6, length: 12, cut });
-directorate.telson(root, { violet, black }, {
+directorate.rostrum(root, black, { tip: 57, r: 1.6, length: 12, cut });
+directorate.telson(root, { violet: black, black }, {
   tip: STERN,
   r: 3.8,
   length: 11,
@@ -428,14 +440,14 @@ const WHIP = { length: 6, splay: 0.85 };
 // Every whip ends on a radius of 0.14 m, 0.25 m across as cut: a feeler, where a
 // blunt end is a finger.
 const POINT = 0.14;
-directorate.antenna(root, { scape: steel, whip: black }, {
+directorate.antenna(root, { scape: black, whip: black }, {
   side: 's',
   shoulder: SHOULDER,
   scape: { r: [1.75, 1.5], ...SCAPE },
   whip: { r: [1.5, 1.3, POINT], ...WHIP, to: BOW },
   branch: { r: [1.1, 0.8, POINT], length: 4.5, splay: -0.45, sweep: -0.35, to: BOW - 6 },
 });
-directorate.antenna(root, { scape: steel, whip: black }, {
+directorate.antenna(root, { scape: black, whip: black }, {
   side: 'p',
   shoulder: SHOULDER,
   scape: { r: [1.6, 1.4], ...SCAPE },
@@ -447,7 +459,7 @@ directorate.antenna(root, { scape: steel, whip: black }, {
 // astern of it, off the centreline to port.
 const DOME = HEAD[0][0] + 2;
 const AFT = HEAD[0][0] - 5.5;
-directorate.listeningDome(root, { red, violet, black }, {
+directorate.listeningDome(root, { red: violet, violet, black }, {
   x: DOME,
   y: crown(DOME, 0) - 1.2,
   r: 4.4,
@@ -486,7 +498,7 @@ directorate.rimSpines(root, black, {
 // The walking limbs, folded: five a side, a pair at each deck plate's
 // centre, the thigh out from under the rim to a knee and the shank back
 // down under the deck (`foldedLimbs`), the fold swept 0.25 forward.
-directorate.foldedLimbs(root, { steel, black }, {
+directorate.foldedLimbs(root, { steel: black, black }, {
   xs: PLATES,
   rim,
   hip: { y: -3, sink: 1.2 },
@@ -501,7 +513,7 @@ directorate.foldedLimbs(root, { steel, black }, {
 // deck, laid on the shell's slope, starboard eight at 9 m and port six at
 // 12 m, so the rows never answer each other across the keel; each mark
 // dropped onto the deck plate under it (`rest`, #907; the header).
-directorate.rimPhotophores(root, crimson, {
+directorate.rimPhotophores(root, points, {
   rim,
   crown,
   name: 'photophore_rim',
@@ -510,7 +522,7 @@ directorate.rimPhotophores(root, crimson, {
     p: { from: 20.25, pitch: 12, count: 6 },
   },
   at: 0.86,
-  size: 1.3,
+  points: LIGHT,
   rest: [2, 3, 4, 5, 6].map((i) => `tergite_${i}`),
 });
 

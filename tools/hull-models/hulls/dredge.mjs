@@ -43,13 +43,13 @@
  * y = 0: the starboard mandible's point is the bow at +60 and the
  * telson's base ring the stern at −60, 65.1 m across the feet of the
  * third leg pair from the stern and 26.9 m from the feet to the tip of
- * the tallest spine as cut. 98 parts, 3,548 triangles, six materials:
- * `chitin_violet`, `trench_black`, `chitin_red`, `weld_steel`,
- * `gullet_glow` and `biolight_crimson`, the six the model before had.
+ * the tallest spine as cut. 155 parts, 5,072 triangles, six materials:
+ * the navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * (`hullSkins`, #2248), `gullet_glow` and `biolight_crimson`.
  *
  * WHAT IT IS, from the bow:
  *
- * - **Two mandibles**, `mandible_s` and `mandible_p`, steel: each one
+ * - **Two mandibles**, `mandible_s` and `mandible_p`, violet: each one
  *   five-sided run through five joints on radii of 1.7, 1.7, 1.5, 1.15
  *   and 0.15 m (`mandible`). Each is set in a black cube 3.4 m on a side,
  *   `mandible_root_*`, on the scoop's shoulder at (+38.9, ±9.4), 0.3 m
@@ -65,14 +65,14 @@
  *   jaws' axes are 24.9 m apart at their widest and their outer faces
  *   28.1 m. Each point is 11.1 m under the axis, 0.9 m above the level
  *   the feet stand on.
- * - **Five mandible teeth**, black five-sided cones off the jaws' inner
+ * - **Five mandible teeth**, pale five-sided cones off the jaws' inner
  *   edges, lying level and raked 0.35 rad toward the point: three on the
  *   starboard jaw, 3.7, 3.3 and 2.5 m across the hull as cut, their
  *   points at (+49.4, +9.1), (+52.5, +8.5) and (+55.6, +6.5); two on the
  *   port, 3.6 and 3.1 m, at (+51.0, −9.1) and (+53.9, −7.8).
- * - **The scoop**, red: a six-point bevelled shovel from x = +20.6 to
+ * - **The scoop**, black: a six-point bevelled shovel from x = +20.6 to
  *   +43.5, 38.1 m across at its back and 7.2 m deep, from 5.4 m under the
- *   axis to 1.8 m over it. Over it `scoop_lip`, steel, a C of three bars
+ *   axis to 1.8 m over it. Over it `scoop_lip`, pale, a C of three bars
  *   open toward the hull, +32.2 to +43.5 and 28.8 m across, its top 2.9 m
  *   above the axis. In the mouth the gullet, lit: a slab 9 m long and
  *   8 m across from +31.8 to +40.8 on the keel and 1.8 m deep, its face
@@ -88,16 +88,17 @@
  *   across and 14.8 m deep as cut, from x = +9.0 to +29.8, the scoop's
  *   back 9.25 m inside it. Its ridge, `tergite_ridge_4`, black, lies
  *   across its after edge from +8.8 to +14.0, 33.0 m across, its top
- *   8.8 m above the axis.
+ *   8.8 m above the axis, and carries a pale line along its crest,
+ *   `tergite_crest_4`, inside its beam (#2248), as every ridge below does.
  * - **The great claw**, to port (`clawReach`, `claw`). The shoulder is in
  *   the head plate at (+15.5, −16.1), 0.5 m above the axis and 1 m inside
- *   the flank. `claw_arm`, steel, runs 11 m from it at 0.85 rad outboard
+ *   the flank. `claw_arm`, violet, runs 11 m from it at 0.85 rad outboard
  *   to an elbow at (+22.8, −24.4), on radii of 1.6 to 1.5 m, with a black
  *   orb of 2.1 m radius on the elbow, `claw_elbow`. `claw_forearm`, the
- *   hand, steel, runs 13 m from the elbow at 0.3 rad inboard of dead
+ *   hand, violet, runs 13 m from the elbow at 0.3 rad inboard of dead
  *   ahead to a knuckle at (+35.2, −20.6), on radii of 2.0 m at the wrist
  *   to 3.6 m at the knuckle, so the claw turns 1.15 rad at the elbow and
- *   the hand is 7.1 m tall at its knuckle. Two black fingers stand on the
+ *   the hand is 7.1 m tall at its knuckle. Two pale fingers stand on the
  *   knuckle: `claw_tip_a`, the fixed one, outboard, 7.1 m dead ahead to a
  *   point at +42.0, and `claw_tip_b`, the dactyl, inboard, 6 m to a point
  *   at +39.7. The claw is 26.5 m along the hull from its shoulder to its
@@ -116,7 +117,7 @@
  *   between them at (+23, +23.5). The spar's forward end is 2.5 m short
  *   of the scoop's nose. The heel touches the head plate and nothing else
  *   on the hull but the boom's own parts.
- * - **Four more plates**, `tergite_3..0`, red and violet by turns: orbs
+ * - **Four more plates**, `tergite_3..0`, black and violet by turns: orbs
  *   centred at x = +4, −11.5, −27 and −42.5. The first three are 20.8 m
  *   long as cut, 41.7, 45.6 and 40.7 m across and 17.2, 18.8 and 16.8 m
  *   deep; the tail plate is 17.4 m long, 30.1 m across and 12.4 m deep.
@@ -139,7 +140,7 @@
  *   the arm at 0.35, 0.55 and 0.75 of the way from shoulder to elbow,
  *   5.4, 6.3 and 7.2 m tall as cut. Each touches the arm and nothing
  *   else.
- * - **Four legs a side**, `limb_s0..3` and `limb_p0..3`, steel, paired
+ * - **Four legs a side**, `limb_s0..3` and `limb_p0..3`, black, paired
  *   across the keel, a pair at the centre of each plate astern of the
  *   head, numbered from the stern (`splayedLimbs`). Each is one
  *   five-sided run through four joints on radii of 1.5, 1.45, 1.3 and
@@ -168,12 +169,12 @@
  *   hopper touches the middle plate and nothing else: it stands between
  *   that plate's ridge and the next plate's, and its rim is 1.1 m clear
  *   of the middle plate's spine, which is to starboard of it.
- * - **The telson**, violet: a cone 12.5 m long whose base ring is the
+ * - **The telson**, black: a cone 12.5 m long whose base ring is the
  *   stern, 8.9 m across at −60, its apex buried in the tail plate at
  *   −47.5. Two black tail spines, base aft and point forward and inboard,
  *   from 10.4 and 10.2 m off the keel at x = −53.1 to 6.6 m at −45.2,
  *   each on the tail plate and its ridge.
- * - **Twenty-eight lamps**: THE LIGHT, below.
+ * - **Twenty-eight lights**: THE LIGHT, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs dredge` read the baked
  * map on 6 December 2026: mirror 0.94; four waists of 22, 19, 24 and
@@ -307,37 +308,34 @@
  * lights what the model before lit and nothing else: the gullet, the
  * hopper's throat, and the block's "rows of photophores along every plate
  * edge". The edge ranks keep their rule (`plateEdgePhotophores`): three a
- * plate to starboard on all five, from half a half-length abaft the
- * plate's centre at 0.45 of a half-length apart, and two to port on
- * plates 0, 2 and 4, from 0.3 abaft at 0.55 apart, each a pad 1.3 m
- * square sought at 0.66 of the plate's half-beam and dropped onto the
- * shell under it (#894). Twenty-one, 9.6 to 16.4 m off the keel. Five
- * marks down the back (`photophores` `rest`), 1.1 by 2.2 m, one a plate,
+ * plate to starboard on all five, from 0.4 of a half-length abaft the
+ * plate's centre at 0.375 of one apart, and two to port on
+ * plates 0, 2 and 4, from 0.3 abaft at 0.55 apart, each sought at 0.66 of
+ * the plate's half-beam and dropped onto the shell under it (#894).
+ * Twenty-one, 9.6 to 16.4 m off the keel, and each a rank of three points
+ * 0.58 m square and 0.85 m apart since #2248 (`pointRank`), where a pad 1.3 m
+ * square stood. The starboard ranks started at 0.5 abaft and stood 0.45
+ * apart as pads; as ranks their aftmost points lay half under the plate's
+ * own ridge, so they close up onto open shell. Five
+ * marks down the back (`photophores` `rest`), each three points 0.69 m
+ * square athwart the keel where a pad 1.1 by 2.2 m lay, one a plate,
  * 1.5 m ahead of the plate's centre: 7.2 m to port on plates 0 and 4,
  * 8 m to starboard on 1 and 3, and 10.8 m to port on the middle plate,
  * outboard of the hopper. Every one of the twenty-six lies on its own
  * plate and touches nothing else (`contacts.mjs`); none lies on a ridge,
  * where six of the model before's did.
  *
- * The marks are a little larger than the model before's, which is a
- * decision: it drew the pads 1.4 and the dorsal marks 1.2 by 2.4 under a
- * root scale of 0.903, so 1.26 m and 1.08 by 2.17 m, and these are drawn
- * in metres at the round figure above them. `diff.mjs` reads every edge
- * pad at +7.0 % of surface and every dorsal mark at +4.4 %.
- *
  * Unpaired, and measured so: the two ranks are on opposite flanks at
  * different starts and pitches, and no starboard mark is nearer than
  * 1.3 m along the hull to a port one. The jaws, the claw, the boom and
  * the legs carry no light.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 161.4 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 135.8 m²
  * facing up, none hidden and none floating: the gullet 72.0 m², the
- * throat 39.1, the twenty-one edge marks 39.0, 1.6 to 2.25 each, and the
- * five dorsal marks 11.4. The bake at E(40) = 7.84 read raw E = 35.26 at
- * the maps' 4 px/m and dimmed it ×0.221 (`tools/hull-maps/models.mjs`,
- * sig 40), and intake read 34.64 at its 2 px/m. The model before read
- * 196.1 m² and 42.52 at intake: most of the difference is the throat.
- * No lamp's material was touched.
+ * throat 39.1 and the twenty-six marks the rest, at 1.7 times the strength.
+ * The bake at E(40) = 7.84 read raw E = 31.07 at the maps' 4 px/m and dimmed
+ * it ×0.252 (`tools/hull-maps/models.mjs`, sig 40). With the marks as pads
+ * it read 161.4 m², 35.26 and ×0.221.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). The claw, its elbow, fingers and spines,
@@ -403,23 +401,27 @@ const SEGMENTS = [
 /** The Dredge's ridge, which is `tergites`' default: the shell's flank is asked with it. */
 const RIDGE = directorate.TERGITE_RIDGE;
 const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
-const SHELL = SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_ridge_${i}`]);
+const SHELL = SEGMENTS.flatMap((_, i) => [
+  `tergite_${i}`,
+  `tergite_ridge_${i}`,
+  `tergite_crest_${i}`,
+]);
 
-const violet = directorate.ink.chitinViolet();
-const red = directorate.ink.chitinRed();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const gullet = directorate.ink.gulletGlow();
-const crimson = directorate.ink.biolightCrimson();
+const LIGHT = directorate.pointRank({ size: 1.3, pitch: 0.85 });
+const DORSAL = directorate.pointRank({ size: 1.1, depth: 2.2 });
+const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
 root.name = 'directorate_dredge';
 
-// The body: five overlapping plates, alternating violet and red from the
-// stern, each with a raised trailing ridge and a spine off it. `ridge` rather
+// The body: five overlapping plates, alternating violet and black from the
+// stern, each with a raised trailing ridge, a pale line along that and a
+// spine off the plate. `ridge` rather
 // than the Precentor's `seam` — this is the heavier carapace of the two, and
 // the lip stands proud of the plate instead of shading under the one ahead.
-directorate.tergites(root, { violet, red, black }, {
+directorate.tergites(root, { violet, red: black, black, edge: horn }, {
   segments: SEGMENTS,
   lip: 'ridge',
   cut,
@@ -430,7 +432,7 @@ directorate.tergites(root, { violet, red, black }, {
 // The stern is a transom, not a point: the telson's base ring is the stern
 // and its apex is buried forward in the last plate, and the two tail spines
 // are the same way round — base aft, point forward and inboard.
-directorate.telson(root, { violet, black }, {
+directorate.telson(root, { violet: black, black }, {
   tip: STERN,
   r: 4.5,
   length: 12.5,
@@ -439,7 +441,7 @@ directorate.telson(root, { violet, black }, {
 });
 
 // The scoop bow. The plate is drawn rather than lathed because a scoop is a
-// plan shape: a 6-point bevelled shovel, and over it a steel rim — a C of
+// plan shape: a 6-point bevelled shovel, and over it a pale rim — a C of
 // three bars, one across the mouth and an arm down each side, open toward
 // the hull. The order is the shape: the same eight corners walked the other
 // way round close into a plate with two notches (#630, second pass). The
@@ -449,7 +451,7 @@ directorate.telson(root, { violet, black }, {
 // hung over the mouth and touched nothing. The mandibles are their own
 // calls, below.
 const SCOOP = { back: HEAD + 1.8, corner: NOSE - 7.7, nose: NOSE - 0.9 };
-directorate.scoopBow(root, { red, steel, black, gullet }, {
+directorate.scoopBow(root, { red: black, steel: horn, black, gullet }, {
   y: -1.8,
   depth: 5.4,
   bevel: 0.9,
@@ -492,7 +494,7 @@ const JAW_RUNS = [
   { length: 5.5, splay: -0.55, drop: 3.3 },
 ];
 const TOOTH = { length: 3.6, r: 0.8, rake: 0.35 };
-directorate.mandible(root, { steel, black }, {
+directorate.mandible(root, { steel: violet, black, tooth: horn }, {
   side: 's',
   ...JAW,
   runs: [...JAW_RUNS, { to: BOW, splay: -0.95, drop: 3.7 }],
@@ -502,7 +504,7 @@ directorate.mandible(root, { steel, black }, {
     { run: 3, at: 0.2, ...TOOTH, length: 2.6, r: 0.65 },
   ],
 });
-directorate.mandible(root, { steel, black }, {
+directorate.mandible(root, { steel: violet, black, tooth: horn }, {
   side: 'p',
   ...JAW,
   runs: [...JAW_RUNS, { to: BOW - 1, splay: -0.95, drop: 3.7 }],
@@ -524,7 +526,11 @@ const CLAW = directorate.clawReach('p', {
   fixed: { r: 1.85, to: NOSE - 1.5 },
   dactyl: { r: 1.55, length: 6, close: -0.15 },
 });
-directorate.claw(root, { steel, black }, { side: 'p', ...CLAW, knob: { r: 2.1 }, cut });
+directorate.claw(
+  root,
+  { steel: violet, black, tip: horn },
+  { side: 'p', ...CLAW, knob: { r: 2.1 }, cut }
+);
 
 const BOOM = { length: 18, z: 23.5 };
 directorate.dredgeBoom(root, { steel, black }, {
@@ -544,7 +550,7 @@ directorate.dredgeBoom(root, { steel, black }, {
 // standing clear of the shell, down to a foot under the keel. The ranks
 // fan, the hind pair raked astern and the fore pair ahead (`splayedLimbs`).
 const RAKE = [-0.45, -0.15, 0.15, 0.45];
-directorate.splayedLimbs(root, { steel, black }, {
+directorate.splayedLimbs(root, { steel: black, black }, {
   limbs: SEGMENTS.slice(0, 4).map(([x], i) => ({ x, rake: RAKE[i] })),
   rim,
   hip: { y: -3, sink: 1.2 },
@@ -610,18 +616,18 @@ directorate.spineRank(root, {
 });
 
 // "Rows of photophores along every plate edge": three a plate to starboard on
-// all five, two to port on every other one, each resting on the shell at its
-// station (`plateEdgePhotophores`, #890, #894). `ridge` is passed as it
+// all five, two to port on every other one, each three points resting on the
+// shell at their station (`plateEdgePhotophores`, #890, #894). `ridge` is passed as it
 // always was, so a lamp whose station fell under the ridge ahead would ride
 // that ridge's crown; on these plates none does, and every lamp lies on its
 // own plate (`contacts.mjs`).
 directorate.plateEdgePhotophores(root, crimson, {
   segments: SEGMENTS,
-  starboard: { count: 3, start: -0.5, pitch: 0.45 },
+  starboard: { count: 3, start: -0.4, pitch: 0.375 },
   port: { count: 2, start: -0.3, pitch: 0.55, every: 2 },
   y: 0.72,
   z: 0.66,
-  size: 1.3,
+  points: LIGHT,
   ridge: RIDGE,
 });
 
@@ -637,8 +643,7 @@ directorate.photophores(root, crimson, {
     sy,
     i === 2 ? -10.7 : i % 2 ? 8 : -7.2,
   ]),
-  size: 1.1,
-  depth: 2.2,
+  points: DORSAL,
   rest: SHELL,
 });
 
