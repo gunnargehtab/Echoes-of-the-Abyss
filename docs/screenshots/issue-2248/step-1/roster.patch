@@ -1,0 +1,45 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index de62e68de..066813bef 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1242,19 +1242,27 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
+-        slot,
+-        faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
+-      });
+-    });
++    // STAGED for #2248's frames, never merged: all fourteen of a Directorate's hulls.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    for (const [kind, x, y] of [
++      [UnitKind.LightScout, 1025, 2358],
++      [UnitKind.Corvette, 1175, 2358],
++      [UnitKind.Chorister, 1025, 2442],
++      [UnitKind.Acolyte, 1175, 2442],
++      [UnitKind.Cruiser, 1425, 2358],
++      [UnitKind.AbyssalSubmersible, 1580, 2358],
++      [UnitKind.Harvester, 1425, 2442],
++      [UnitKind.Precentor, 1575, 2442],
++      [UnitKind.Thurible, 1025, 2658],
++      [UnitKind.Dredge, 1180, 2658],
++      [UnitKind.Lure, 1025, 2742],
++      [UnitKind.Verger, 1175, 2742],
++      [UnitKind.Succentor, 1430, 2700],
++      [UnitKind.Treble, 1575, 2700],
++    ] as const)
++      spawnUnit(this.world, { kind, slot, faction, x, y, depth: 380 });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,
