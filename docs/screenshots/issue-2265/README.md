@@ -96,6 +96,12 @@ levels to that, at the frame's top edge, and about 0.1 at its foot (`join-on.jso
 | Step, the arch off | −1.41 | −1.32 | −1.03 | −0.90 | −0.82 | −0.89 | −0.53 |
 | The grade's share | −0.90 | −0.91 | −0.71 | −0.56 | −0.36 | −0.14 | −0.12 |
 
+**The way back.** Return to port trades the grounds the other way. In a tall window, 800 ×
+1280, the last frame on the session's ground stands 186 props and the arch, and so does the
+first on the baseline ([`return-swap.json`](return-swap.json), a production build). In a wide
+one this container is too slow to say: its camera is back at the board, which holds other
+regions, before the baseline is built.
+
 **The board itself.** It draws two regions in detail, the nearest in view
 ([world-map.md](../../world-map.md) §7.5). In a wide window those are the Fourth's Foot and
 the Shallow Band (`board-wide.json`), so the board shows no arch. In a tall one, such as a
