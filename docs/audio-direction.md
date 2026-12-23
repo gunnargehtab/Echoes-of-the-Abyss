@@ -622,11 +622,11 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | #663's scene at SIG 35, and at SIG 80 | -25, -22 | -18, -18 |
 
 Two runs agree to about half a decibel, since the noise in the mix is not the same noise. A loss is
-never the same twice by design: its row is the middle of sixty, the quietest of them level with a
-blow and the loudest with a broken silence. The
-loudest moment of a case with several contacts is one of many: it moves by up to a decibel and a
-half with where their cycles start. Water turns over too slowly for that, and its rows are read over
-five minutes, as the score's are.
+never the same twice by design: its row is the middle of the meter's twelve, which run from -18.9 to
+-17.6 and so stand between a blow and a broken silence every one. The loudest moment of a case with
+several contacts is one of many: it moves by up to a decibel and a half with where their cycles
+start. Water turns over too slowly for that, and its rows are read over five minutes, as the
+score's are.
 
 Three of these are rules and not readings. **The exposure strike is the loudest cue**, a ping with
 everything it finds included. That was swept, from one find to eight, near and far: struck in full
