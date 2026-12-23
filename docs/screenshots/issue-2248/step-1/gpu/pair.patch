@@ -1,0 +1,33 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index de62e68de..2eb9b397d 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1242,19 +1242,15 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
+-        slot,
+-        faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
+-      });
+-    });
++    // STAGED for #2248's frames, never merged: one hull over the shelf, one in deep water.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    for (const [x, y, depth] of [
++      [1000, 2250, 380],
++      [2900, 2900, 1200],
++    ] as const)
++      spawnUnit(this.world, { kind: UnitKind.Thurible, slot, faction, x, y, depth });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,

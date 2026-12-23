@@ -1049,7 +1049,7 @@ export interface SelfEvent {
  * One thing of the player's own that is gone, told whole.
  *
  * By the snapshot that carries it the thing is in no list, and the one before may
- * not have it either: of 590 losses counted, one was a building begun and gone inside a
+ * not have it either: of 592 losses counted, one was a building begun and gone inside a
  * single Echo pass (#2233). So the event says what it was and where, and nobody has to
  * look it up.
  */
@@ -1063,10 +1063,11 @@ export interface Loss {
   y: number;
   /**
    * What took it, when that was the water, the depth or the hull it was aboard.
-   * Absent for everything else, which is somebody's doing, and no cue points back at
-   * them (docs/ui-ux.md §5). The absence claims nothing, not even that there was a
-   * gun: a spore eats a building in silence (docs/systems-combat.md §9), and a word
-   * for every loss but that one would be the tell it is built not to give.
+   * Absent for a weapon, a creature or a mission's own beat. The first two are
+   * somebody's, and no cue points back at them (docs/ui-ux.md §5). The absence claims
+   * nothing, not even that there was a gun: a spore eats a building in silence
+   * (docs/systems-combat.md §9), and a word for every loss but that one would be the
+   * tell it is built not to give.
    */
   cause?: LossCause;
 }

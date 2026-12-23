@@ -573,8 +573,8 @@ describe('one cue for one thing that happened (#2229)', () => {
   });
 
   it('sounds a loss through the engagement the hull died in, and once for a run of them', () => {
-    // Of 250 hulls lost in nine counted matches, 234 died on a hit whose knock the
-    // fight had already spent (#2233).
+    // Of 592 hulls and buildings lost in nine counted matches, 545 went on a hit whose
+    // knock the fight had already spent (#2233).
     const { sink, calls } = recorder();
     const mixer = new SelfMixer(sink);
     const losses = (): number => calls.filter((call) => call === 'loss').length;
