@@ -31,7 +31,7 @@ try {
   playwright = require(`${root}/playwright-core`);
 }
 
-const [mode, OUT] = process.argv.slice(2);
+const [mode, OUT, ...asked] = process.argv.slice(2);
 if (!['fleet', 'roster', 'clip'].includes(mode) || !OUT)
   throw new Error('usage: frames.mjs <fleet|roster|clip> <out-dir>');
 mkdirSync(OUT, { recursive: true });
@@ -81,6 +81,11 @@ const drawn = (frames) =>
       }),
     frames
   );
+/** On a GPU three frames pass before a new view's light has settled, so a still waits longer. */
+const settled = async () => {
+  await drawn(3);
+  if (process.env.HEADED === '1') await page.waitForTimeout(700);
+};
 /** The flat sprite stands in until a model decodes; one entity under way may still wear its own. */
 const models = async (least) => {
   // A software rasteriser on a busy machine takes minutes over its first frames.
@@ -88,9 +93,10 @@ const models = async (least) => {
   while (Date.now() < until) {
     const seen = await page.evaluate(() => {
       const p = window.__perspectiveProbe();
-      return { units: p.units, all: p.units + p.structures, backed: p.modelBacked };
+      const drawn = p.programHold.holding ? null : p.graphicsQuality.drawn;
+      return { units: p.units, all: p.units + p.structures, backed: p.modelBacked, drawn };
     });
-    if (seen.units >= least && seen.backed >= seen.all - 1) return;
+    if (seen.units >= least && seen.backed >= seen.all - 1 && seen.drawn === quality) return;
     await page.waitForTimeout(500);
   }
   throw new Error('gave up waiting for the models: is roster.patch applied?');
@@ -117,7 +123,7 @@ if (mode === 'fleet') {
     ['survey', 18000, 88],
   ]) {
     await aim(mid('xM'), mid('zM'), distance, 0, pitch);
-    await drawn(3);
+    await settled();
     await page.screenshot({ path: `${OUT}/${quality}-${name}.png` });
     const { drawCalls, triangles } = await page.evaluate(() => window.__perspectiveProbe());
     readings.push({ name, quality, drawCalls, triangles });
@@ -130,14 +136,18 @@ if (mode === 'roster') {
   await models(14);
   await page.waitForTimeout(1200);
   await hideHud();
-  for (const [i, [x, z]] of [[1100, 2400], [1500, 2400], [1100, 2700], [1500, 2700]].entries()) {
+  const groups = [[1100, 2400], [1500, 2400], [1100, 2700], [1500, 2700]];
+  // In the order asked: the Succentor in the fourth launches a Treble a few seconds in, and is
+  // loud for it, so `4 1 2 3` takes it at rest.
+  for (const i of asked.length ? asked.map((n) => n - 1) : groups.keys()) {
+    const [x, z] = groups[i];
     await aim(x, z, 250, 0, 55, 380);
-    await drawn(3);
+    await settled();
     await page.screenshot({ path: `${OUT}/${quality}-roster-${i + 1}.png` });
     console.log('roster', i + 1);
     if (process.env.SIDE !== '1') continue;
     await aim(x, z, 250, 0, 18, 380);
-    await drawn(3);
+    await settled();
     await page.screenshot({ path: `${OUT}/${quality}-side-${i + 1}.png` });
   }
 }

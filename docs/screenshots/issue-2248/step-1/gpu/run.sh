@@ -84,7 +84,7 @@ for tree in before after; do
   for q in high low; do
     run fleet-$q-$tree "$ref" - QUALITY=$q node "$STEPS/frames.mjs" fleet "$OUT/fleet-$q-$tree"
     run roster-$q-$tree "$ref" roster.patch QUALITY=$q SIDE=1 \
-      node "$STEPS/frames.mjs" roster "$OUT/roster-$q-$tree"
+      node "$STEPS/frames.mjs" roster "$OUT/roster-$q-$tree" 4 1 2 3
   done
   run target-$tree "$ref" pair.patch node "$STEPS/target.mjs" "$OUT/target-$tree"
 done
