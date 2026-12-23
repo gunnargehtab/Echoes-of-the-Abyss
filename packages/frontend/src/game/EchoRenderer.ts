@@ -38,7 +38,17 @@
  * `inverseScale = 1 / pxPerM`.
  */
 
-import { Application, Container, Graphics, Sprite, Text, type GraphicsContext } from 'pixi.js';
+import {
+  Application,
+  CanvasTextMetrics,
+  Container,
+  Graphics,
+  GraphicsPath,
+  Sprite,
+  Text,
+  TextStyle,
+  type GraphicsContext,
+} from 'pixi.js';
 import {
   ECHO_MARKS,
   FREE_WATER_OPENING,
@@ -52,9 +62,11 @@ import {
   DepthBand,
   depthBandFor,
   depthChargeCarries,
+  DIRECTORATE_SHALLOW,
   DRIFT,
   EchoMarkKind,
   Faction,
+  FACTION_COMBAT,
   FACTION_STRUCTURE,
   firesEnergy,
   firingSigFor,
@@ -93,6 +105,8 @@ import {
   SelfEventKind,
   SIG_BANDS,
   SILENT_RUNNING,
+  PRODUCTION_LINES,
+  refitLineTimeS,
   silentSpeedMultiplierFor,
   SIM,
   statsFor,
@@ -139,8 +153,6 @@ import {
   BIOME_COLOR,
   FACTION_PALETTE,
   FAUNA_COLOR,
-  FONT_DATA,
-  FONT_DISPLAY,
   RESOURCE_COLOR,
   setActivePalette,
   TIER_STYLE,
@@ -148,6 +160,35 @@ import {
   sigColor,
   type PaletteName,
 } from './palette.ts';
+import {
+  BEAD_WELL,
+  CHROME,
+  DRESS,
+  FACTION_DRESS,
+  HUD_DRESS,
+  LADDER_WATER,
+  setHudDress,
+  TAG_WELL,
+  type HudDress,
+  type HudDressName,
+} from './hudDress.ts';
+import {
+  figureMiddle,
+  LADDER,
+  LADDER_NAMES,
+  ladderY,
+  lineParts,
+  nameMiddles,
+  ringDashes,
+  tubeHatch,
+  tubeSlice,
+  wayBetween,
+  type LadderName,
+  type Tube,
+} from './depthLadder.ts';
+import { kitFor, type DressKit, type KeyState } from './hudDressKit.ts';
+import { CAPSULE_RIM, floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
+import { outlinePath, shapeFor } from './glassPane.ts';
 import {
   AGENT_OUTLINE_ALPHA,
   FURNITURE_OUTLINE_ALPHA,
@@ -186,7 +227,7 @@ import { readMovePreview, type MovePreview, type MovePreviewReading } from './mo
 import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
 import { FACTION_NAME } from './factions.ts';
 import { DREDGE_STRUCK_TEXT, NO_DECOY_TEXT, carriesDecoy, dredgeStruck, fights } from './dredge.ts';
-import { cardTitle } from './cardTitle.ts';
+import { cardTitleParts } from './cardTitle.ts';
 import { heldWholly, missionLineFor, movableIn } from './movementHolds.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
 import {
@@ -226,7 +267,7 @@ import {
   type PrecedenceMode,
   type PrecedenceTiming,
 } from '../audio/precedence.ts';
-import { isQuiet, selfMixFor } from '../audio/selfNoise.ts';
+import { SELF_BANDS, isQuiet, selfMixFor } from '../audio/selfNoise.ts';
 import {
   bandDetail,
   berthsDetail,
@@ -243,6 +284,7 @@ import {
   type ReadoutKey,
 } from './readouts.ts';
 import { stamp } from './clock.ts';
+import { drawStripIcon, type StripIcon } from './stripIcons.ts';
 import { drawFactionGlyph, drawStructureSilhouette, HULL_LENGTH_M } from './silhouettes.ts';
 import { destroyHullTextures, hullSpriteSizeM, hullTexture, loadHullArt } from './hullTextures.ts';
 import {
@@ -279,14 +321,26 @@ import {
 import { clipPolygon, clipSegment } from './rimClip.ts';
 import { scopeBox } from './scopeBox.ts';
 import {
+  CAPSULE_HEIGHT,
+  CAPSULE_PAD,
+  CAPSULE_GAP,
+  CAPSULE_RISE,
   CONSOLE_HEIGHT,
+  HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
+  READOUT_MIN_WIDTH,
+  READOUT_RISE,
+  READOUT_X,
   RIBBON_BOTTOM_PAD,
-  RIBBON_LABEL_GAP,
-  RIBBON_READOUT_RISE,
+  RIBBON_END,
+  RIBBON_LABEL_X,
+  RIBBON_PANE_WIDTH,
+  RIBBON_PANE_X,
+  RIBBON_TOP,
   RIBBON_UNITS,
   RIBBON_WIDTH,
   RIBBON_X,
+  STRIP_PANE,
   TOP_BAR_HEIGHT,
 } from './uiScale.ts';
 
@@ -880,6 +934,12 @@ const AIM_FLOOR_PX = 18;
 const REFUSAL_MS = 4000;
 
 /**
+ * A live key's second line where its press would end a selected hull's
+ * silence (docs/ui-ux.md §7, #2182): the mode's name, whole, as a warning.
+ */
+export const SILENT_WARN = 'silent running';
+
+/**
  * The banner a mission ends under — docs/mission-sorrowgate.md §8.
  *
  * Not a victory and not a defeat: nobody was beaten, so nothing here reads
@@ -1058,6 +1118,20 @@ function decoyOrder(units: readonly OwnUnit[]): {
 }
 
 /**
+ * Why a MINE press would lay nothing, or null where it lays, on the server's
+ * rule (`layMine`): a hull with a gun lays from its rack, and a grown magazine
+ * while it has a mine left. One case it cannot see, as `carriesDecoy` cannot: a
+ * mission's weapons-cold hull reads as armed here, and the server refuses it
+ * (#2218). No separators, as in every refusal: the line is never shortened.
+ */
+function mineRefusal(units: readonly OwnUnit[]): string | null {
+  if (units.some((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0))) return null;
+  return units.some((u) => u.mines !== undefined)
+    ? 'MINE: magazine empty — a veil, Bastion or Bower regrows it'
+    : 'MINE: no hull selected carries mines — a hull with a gun does';
+}
+
+/**
  * The hull a SCREEN press lays from, or the rack it waits on and why;
  * undefined when no selected hull has a rack, and the cell is not drawn.
  *
@@ -1082,6 +1156,74 @@ function screenOrder(
   };
 }
 
+/**
+ * A command key, from the glass frames (docs/ui-ux.md §12.5, "The command
+ * card"), in units from its own corner; a line's middle is the frames', whose
+ * text is set at a line height of 1. The margins are one figure for every navy,
+ * so a cell stands in one place in all four.
+ *
+ * A word too long for its room steps down a pixel at a time to its floor (§9):
+ * the navies' data faces run 0.54 to 0.61 em, so a figure that fits one navy's
+ * key can overrun the next one's.
+ */
+const KEY = {
+  /** `top` is from the block's own top, the Consortium's figure in the frames. */
+  grid: { margin: 12, gap: 5, rowGap: 2, top: 38, h: 44, cols: 4, rows: 3 },
+  /** A key this wide or wider wears its cap and says what its press does. */
+  wide: 100,
+  name: { x: 10, mid: 14.5, px: 13, floor: 10, spacing: 0.52 },
+  line: { mid: 32, px: 12, floor: 9 },
+  /** The room a word keeps clear of the key's right edge. */
+  right: 6,
+  /** Under `wide`: closer to the edge, and the name alone on the middle. */
+  narrow: { x: 8, right: 4 },
+  cap: { right: 6, top: 5, h: 17, padX: 6, px: 12, gap: 4 },
+  cross: { x: 14, size: 16, wordX: 36, px: 14 },
+  narrowCross: { x: 10, size: 12, wordX: 28, px: 12 },
+} as const;
+
+/**
+ * The tab row and MENU, from the glass frames (docs/ui-ux.md §12.5, "The tab
+ * row and MENU"): two capsules `edge` in from the screen's sides, `gap` apart at
+ * the least. A tab takes `pitch` units and draws two fewer, so two pills never
+ * touch; under the room for that they close up, never under §11's 44.
+ */
+const TABS = {
+  edge: 8,
+  /** Between a capsule's end and its first tab. */
+  inset: 4,
+  pitch: 88,
+  between: 2,
+  min: 46,
+  gap: 8,
+  floor: 9,
+  /** What a word keeps clear of its tab's sides, and at the capsule's ends, whose rim bends. */
+  clear: 2,
+  clearEnd: 6,
+} as const;
+
+/** MENU's capsule: `short` is the word without the cap, where the row runs out of room. */
+const MENU = {
+  w: 140,
+  short: 98,
+  icon: { x: 16, size: 16 },
+  word: { x: 38, px: 14, spacing: 0.84 },
+  capRight: 14,
+} as const;
+
+/** How a pooled word is set: its face, size, weight, letter-spacing and ink. */
+interface WordLook {
+  /** The title face has one weight a navy, its dress's, so `weight` is the other two's. */
+  face: 'body' | 'data' | 'title';
+  size: number;
+  fill: number;
+  weight?: '400' | '600';
+  spacing?: number;
+  italic?: boolean;
+  /** Lit in its own ink by the glow recipe, 10 px soft (§12.5, rule 2). */
+  lit?: boolean;
+}
+
 /** One command-bar button: screen-space bounds plus what pressing it does. */
 interface BarButton {
   x: number;
@@ -1092,6 +1234,12 @@ interface BarButton {
   enabled: boolean;
   /** Rendered highlighted (e.g. Silent Running currently on). */
   active: boolean;
+  /**
+   * Highlighted because it waits on the player's next click: ENGAGE with a
+   * target still to pick, a structure still to place. Lit in the dress's
+   * *asks* ink, where a toggle is lit in what *tells* (docs/ui-ux.md §12.5).
+   */
+  armed?: boolean;
   action: () => void;
   /**
    * What the hint bar says when the button is pressed while disabled — the
@@ -1102,7 +1250,7 @@ interface BarButton {
   refusal?: string;
   /**
    * What the hint bar says while the pointer rests on the button: the whole
-   * name of what a code like `SUB 260+80c` makes, and the price in words, so
+   * name of what a code like `SUB` over `260+80c` makes, and the price in words, so
    * the `c` and `b` suffixes are spelled out where they are met (#1589). A
    * priced button carries one; the orders' own words are their names.
    */
@@ -1114,13 +1262,48 @@ interface BarButton {
    */
   yieldRank?: number;
   /**
-   * A second line under the label: what pressing costs that is not a
-   * resource, as `+25 SIG` on ENGAGE (docs/ui-ux.md §9, "What a shot costs"),
-   * or where it sends what it drops, as `1,000 m MID` on CHARGE.
+   * A second line under the label: what pressing costs, as `260+80c` under a
+   * hull's or a structure's code (docs/ui-ux.md §9) and `+25 SIG` on ENGAGE
+   * ("What a shot costs"), or where it sends what it drops, as `1,000 m MID`
+   * on CHARGE. A code and its price shared one line until the navies' faces
+   * ran `DRG 450+40c+60b` past its key's rim (#2182).
    */
   price?: string;
   /** Wear the player's doctrine mark beside `price` (§12.5) — the Knights' shot. */
   priceMark?: boolean;
+  /**
+   * How `price` is set (§12.5, "The command card"): a shot's in the text ink at
+   * weight 600, a ping's reach in the asks ink, since both are what the press
+   * costs in being heard. A price in nodules, and a depth, in the label ink.
+   */
+  priceInk?: 'shot' | 'asks';
+  /** Drawn as a cross and its word: the key that clears the selection. */
+  cross?: boolean;
+  /** The door to §9.5's menu, at the tab row's far end: `paintMenu` draws it. */
+  menu?: boolean;
+  /** The state the order is in, `ON — open`, where it has no price. */
+  state?: string;
+  /** What the press does, on a live key with room to say it (`KEY.wide`). */
+  does?: string;
+  /** The order the key gives, for its cap and the hint line to name its key. */
+  bound?: BindableAction;
+  /**
+   * The greyed key's own line, said in place of `price` while the key is
+   * disabled: `withheld` where a mission's rule holds it (docs/ui-ux.md §7,
+   * #2182). The press still puts the lock's whole authored reason in the hint
+   * bar, through `refusal`; the grey already says disabled.
+   */
+  reason?: string;
+  /**
+   * A live key's warning, said in place of `price` in the asks ink:
+   * `silent running` where the press would end a selected hull's silence
+   * (docs/ui-ux.md §7, #2182). The server serves the order and ends the
+   * silence rather than refusing it, so the key stays live and says so, and
+   * its `hover` says what the press costs.
+   */
+  warn?: string;
+  /** A tab on the console's top row, which a dress draws apart from a command cell. */
+  tab?: boolean;
 }
 
 /**
@@ -1169,9 +1352,6 @@ export function yieldToCells<T extends { yieldRank?: number }>(
 // The console's block geometry — the tab row, the pad, the gap and each
 // block's width — lives in consoleLayout.ts, which the shell reads too to
 // stand the free-water camera panel beside the command block.
-/** A block's cyan header band — the plate VI card's rule 3. */
-const BLOCK_HEAD_H = 22;
-const BAR_BUTTON_HEIGHT = 40;
 
 /**
  * How far a readout's control reaches past its glyphs, each side (#724).
@@ -1189,6 +1369,26 @@ const TARGET_PAD_PX = 6;
  * toggle, and it had been drawn as a 40-120 px offcut squeezed between the
  * stockpiles and whatever width was left.
  */
+/**
+ * The two stops the SIG scale snaps at, as fractions of the bar: what a
+ * dress's housing marks (docs/ui-ux.md §12.5, rule 4). From the bands
+ * `sigColor` reads, so a mark and a colour change cannot disagree.
+ */
+const SIG_STOPS: readonly number[] = [SIG_BANDS.AMBER / 100, SIG_BANDS.RED / 100];
+
+/**
+ * Ask the page for a dress's vendored faces. Never rejects and never waits on
+ * a runner with no font set: the dress's fallback stack carries a miss.
+ */
+async function loadDressFaces(dress: HudDress): Promise<void> {
+  if (typeof document === 'undefined' || document.fonts === undefined) return;
+  try {
+    await Promise.all(dress.fontFaces.map((face) => document.fonts.load(face)));
+  } catch {
+    /* the fallback stack in the dress's font tokens carries it */
+  }
+}
+
 const SIG_METER = {
   W: 240,
   H: 12,
@@ -1202,6 +1402,265 @@ const SIG_METER = {
   /** The single flash when a hull crosses into the red band (§3). */
   FLASH_MS: 320,
 } as const;
+
+/** Between `/ 100` and §3's tube, and between the tube and its second line. */
+const SIG_ROW_GAP = 20;
+/** The second line at its widest common form, the slot `sigRowWidth` holds. */
+const SIG_CENSUS_SLOT = 'ALL 00 UNITS \u00b7 00 LOUD';
+/**
+ * That line's count at its widest, bare and under an order: two figures each,
+ * which the 40 berths hold a fleet to, in the widest figure of the body face.
+ */
+const SIG_COUNT_WIDEST = ['88 UNITS \u00b7 88 LOUD', 'ALL 88 UNITS \u00b7 88 LOUD'] as const;
+
+/**
+ * The mix's word as §3's second line prints it: the band's name, and what
+ * the plant is doing to your hearing.
+ */
+function mixWord(mix: { label: string; worldGain: number }): string {
+  const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
+  return `${mix.label.toUpperCase()}${deaf}`;
+}
+
+/**
+ * Every form the mix's word takes, so its slot after the census is held at
+ * the widest: a word that changes with the plant would otherwise move every
+ * cell after it. Read off the bands themselves, so a renamed one cannot leave
+ * the slot short.
+ */
+const SIG_BAND_SLOTS = [...SELF_BANDS, selfMixFor(0, true)].map(mixWord);
+
+/**
+ * The strip's cells — docs/ui-ux.md §12.5, "What stands on the glass" (#2182).
+ *
+ * In HUD units from the screen's top-left; the pane is `STRIP_PANE`, 60 tall
+ * from 6. `label` and `value` are the tops of a cell's two lines, `icon` the
+ * top of its 17-unit mark, which a cell sets `iconX` after its rule and its
+ * lines `textX` after it, as the frames do. A cell is as wide as its longer
+ * line, never the frames' 124: they were drawn at 1,920 px, and a fixed cell
+ * runs a 1,440 px window off its edge at 100%.
+ */
+const STRIP = {
+  /** From the pane's left edge to `SIG`. */
+  lead: 20,
+  label: 19,
+  value: 34,
+  /** Where §3's value, `SIG` and the tube centre: the field's middle. */
+  mid: 36,
+  icon: 28,
+  iconSize: 17,
+  iconX: 12,
+  textX: 38,
+  /** From a cell's longer line to the next cell's rule. */
+  gap: 20,
+  /** The rules between cells: 28 tall, centred on the pane. */
+  ruleH: 28,
+  /** The tube's top, under the scale's ticks and over its numerals. */
+  tube: 24,
+  /** `0`, `30`, `65` and `100`: their boxes' top, under the band legend. */
+  numerals: 41,
+  /** Between `SIG` and the value, and the value and `/ 100`. */
+  ofGap: 8,
+  /** Either side of the dot between the census and the mix's word. */
+  dot: 7,
+  /** From the second line's top to the Consortium's legend's. */
+  legendDrop: 18,
+  /** The draw's segments: one per unit asked, at most 12. */
+  seg: { step: 10, w: 8, h: 8 },
+  /** The lit well `TRACKED` stands in. */
+  well: { top: 16, h: 40, padL: 14, textX: 40, padR: 16 },
+  /**
+   * The two lit things, by the glow recipe: the peak 14 soft at 35% and the
+   * alert's words 10 soft in full ink, as the frames light them, and the
+   * alert's well the recipe's second stroke, since a drawn shape has no blur.
+   */
+  glow: {
+    peak: { blur: 14, alpha: 0.35 },
+    alert: { blur: 10, alpha: 1 },
+    well: { width: 3, alpha: 0.18 },
+  },
+  /** The count's right edge, in from the pane's. */
+  countRight: 22,
+} as const;
+
+/**
+ * What the strip gives up when it runs short, each by the step that takes it:
+ * docs/ui-ux.md §12.5's list ("What stands on the glass"), in the order the
+ * owner set on 21 and 23 December 2026 (#2182). A step keeps what the ones
+ * before it gave up, so a thing stands at every stage under its own number.
+ */
+const STRIP_GIVES = {
+  /** The room held for the mix's word. */
+  wordRoom: 1,
+  /** The map's name. */
+  name: 2,
+  /** Every cell's word, `CONTACTS` among them. */
+  words: 3,
+  /** The room held for the count on §3's second line. */
+  countRoom: 4,
+  /** The draw's segments. */
+  segments: 5,
+  /** `/ 100`. */
+  hundred: 6,
+  clock: 7,
+  /** Half the tube's length. */
+  half: 8,
+  /** §3's second line, and the Consortium's legend under it. */
+  line: 9,
+} as const;
+
+/** §3's tube, as long as the strip has room for at `stage` (`STRIP_GIVES`). */
+function sigTubeWidth(stage: number): number {
+  return stage < STRIP_GIVES.half ? SIG_METER.W : SIG_METER.W / 2;
+}
+
+/**
+ * The selection card on the glass — docs/ui-ux.md §12.5, "The selection card"
+ * (#2182). In HUD units, down from the block's title, which the kit sets
+ * where the frames set theirs, and across from the title's left edge: the
+ * frames' columns at 16, 124 and 204 less the 16 the title stands in by.
+ * A `mid` is where a line's middle stands, the frames' top plus half its
+ * size: their boxes are one line tall, and a canvas text's is taller.
+ */
+const CARD = {
+  group: 8,
+  icon: { top: 31, size: 20 },
+  name: { x: 28, mid: 38, size: 20, least: 14 },
+  chip: { top: 29, h: 19, padX: 8, gap: 6 },
+  bar: { top: 56, h: 8 },
+  /** Each row's label and value middles. */
+  rows: [
+    { label: 77, value: 93 },
+    { label: 109, value: 125 },
+  ],
+  cols: [0, 108, 188],
+  /** A value's size, and the least it is set at to fit its cell (§12.5). */
+  value: { size: 14, least: 12 },
+  /** What a value keeps clear of the next column. */
+  gap: 8,
+  /**
+   * QUEUE's words, in characters, the same in every navy: the narrowest
+   * cell, the Commune's 118 units, holds 16 characters of its own Space Mono,
+   * the widest data face at 0.612 em, at the 12 px floor.
+   */
+  queueChars: 15,
+  state: 146,
+} as const;
+
+/**
+ * The fleet card's geometry, from the glass frames (docs/ui-ux.md §12.5,
+ * "The fleet card"), in units from the block's edge and from where its title
+ * stands. Three rows of controls 44 units tall and 4 apart; each line's
+ * middle is the frames' (their text is set at a line height of 1).
+ */
+const FLEET = {
+  /**
+   * The frames' 12 needs a block of 260; at 11 the five keys keep §11's 44
+   * units in the 258 that still stands on a 1,440 px window (consoleLayout.ts).
+   */
+  margin: 11,
+  census: 8,
+  rows: { hulls: 20, groups: 68, idle: 116 },
+  h: 44,
+  chip: {
+    gap: 6,
+    icon: { x: 10, top: 9, size: 16 },
+    word: { x: 32, mid: 14.5, size: 13 },
+    badge: { right: 11, mid: 15.5, padX: 6, h: 17 },
+    bar: { x: 32, top: 28, h: 6, right: 12 },
+  },
+  key: { count: 5, gap: 4, digit: 14, tally: 31 },
+  idle: { x: 12, mid: 21 },
+} as const;
+
+/**
+ * The widest inset a glass card's title stands at, the Commune's. A name's
+ * words are fitted to the room it leaves, so every navy reads the same name
+ * (docs/ui-ux.md §12.5, "What no navy changes"): the four share one body
+ * face, and only the size is fitted to a navy's own room.
+ */
+const NAME_CUT_INSET = Math.max(
+  ...(Object.keys(HUD_DRESS) as HudDressName[])
+    .filter((name) => HUD_DRESS[name].glass !== null)
+    .map((name) => kitFor(name).titleAt.x)
+);
+
+/**
+ * The production card's geometry, from the glass frames (docs/ui-ux.md §12.5,
+ * "The production card"): one row a yard on the command card's own grid, and a
+ * column at its right where the block is wide enough for both.
+ */
+const PROD = {
+  /** The block's width from which the column stands, and the rows read in words. */
+  column: 580,
+  words: 392,
+  margin: 10,
+  /** A row's width beside the column. */
+  rowW: 372,
+  top: KEY.grid.top,
+  h: KEY.grid.h,
+  pitch: KEY.grid.h + KEY.grid.rowGap,
+  rows: 3,
+  icon: { x: 12, top: 6, size: 16 },
+  /** The name and the bar's left; the frames' column for what the line does. */
+  text: 36,
+  does: 112,
+  /** The upper line's middle, and the one that sets 12 px on its 13 px baseline. */
+  upper: 13,
+  small: 14,
+  lower: 31,
+  right: 8,
+  /**
+   * What a row keeps for its time, so every navy fits the same words beside it.
+   * It stands clear of a capsule that runs under it on a narrow row.
+   */
+  time: { px: 18, floor: 14, room: 50, mid: 12 },
+  bar: { top: 28, h: 6, words: 96, codes: 60 },
+  queue: { word: 142, from: 180, codesFrom: 104, h: 19, padX: 8, gap: 4 },
+  side: { hair: 18, x: 26, top: 46, pitch: 31, icon: 14, text: 22, value: 14, right: 12 },
+} as const;
+
+/** What one yard's line is doing, as the production card reads it (§12.5). */
+interface YardLine {
+  does: 'building' | 'fitting' | 'idle' | 'rising' | 'withheld';
+  /** What it makes, whole and as its code; absent on a line that makes nothing. */
+  subject?: string;
+  code?: string;
+  /** 0 to 1: of what it makes, or of the yard's own hull while that goes up. */
+  progress: number;
+  /** Seconds left at the draw's present rate; present exactly while it runs. */
+  leftS?: number;
+  waiting: readonly UnitKind[];
+}
+
+const YARD_ICON: Partial<Record<StructureKind, StripIcon>> = {
+  [StructureKind.Bastion]: 'structure',
+  [StructureKind.Foundry]: 'foundry',
+  [StructureKind.Slipway]: 'slipway',
+};
+
+/** `14s`, and past 99 of them `1:40`: a line's time in the row's few figures. */
+function clockLeft(seconds: number): string {
+  const s = Math.ceil(seconds);
+  return s <= 99 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** What a leg of a hull's plan is called in its QUEUE cell. */
+const LEG_WORD: Record<QueuedOrderView['kind'], string> = {
+  move: 'move',
+  attackMove: 'engage',
+  attack: 'attack',
+  harvest: 'field',
+};
+
+/**
+ * How far down a box in one face its baseline sits, as a share of the box:
+ * near enough for every data face here to set `/ 100` on §3's value's line.
+ */
+const BASELINE_SHARE = 0.8;
+
+/** §3's scale under the glass tube: the stops and its two ends. */
+const SIG_NUMERALS = [0, SIG_BANDS.AMBER, SIG_BANDS.RED, 100] as const;
 
 /**
  * The loudness collar — docs/ui-ux.md §3.5.
@@ -1548,36 +2007,6 @@ function drawLoudnessCollar(
 }
 
 /**
- * The plate VI card, as numbers — docs/style-neon-noir.md "UI chrome".
- *
- * The section is an anatomy and the match HUD had never implemented it: panels
- * were a hairline box on near-black, which is most of what "the HUD looks
- * underwhelming" turned out to mean (docs/concept-art/hud-mockups/). These are
- * that anatomy's six rules with the numbers the section gives.
- */
-const PLATE = {
-  /** Rule 1 — glass, not opaque. The section's band is 82-90%. */
-  FILL_ALPHA: 0.86,
-  /** An inactive panel keeps its glass and loses its halo (rule 2). */
-  QUIET_FILL_ALPHA: 0.8,
-  /** Rule 2 — a 1px bevel in the chrome voice, dimmed to 40% when inactive. */
-  BEVEL_ALPHA: 0.62,
-  QUIET_BEVEL_ALPHA: 0.35,
-  /**
-   * The halo of the glow recipe: the same colour, low alpha, greater width.
-   * Exactly one per plate — the recipe's budget is two halo layers per element
-   * and forbids them stacking on neighbours, and a console of touching blocks
-   * is precisely where bloom-everything would happen.
-   */
-  HALO_WIDTH: 3,
-  HALO_ALPHA: 0.18,
-  /** Rule 4 — corner registration ticks, the survey marks, instead of a radius. */
-  TICK: 7,
-  /** Rule 3 — the thin cyan rule under a header band. */
-  HEADER_RULE_ALPHA: 0.45,
-} as const;
-
-/**
  * Rule 5 — one diagonal texture across the HUD's plates, never per-panel, at
  * no more than 4%. Spacing and angle are chosen to read as a scanline at
  * 1080p rather than as moiré. It covers the strip and the console and stops
@@ -1585,7 +2014,7 @@ const PLATE = {
  * pattern against the dunes and the survey ink, the same slope as the hazard
  * hatch #1554 took out.
  */
-const GRAIN = { SPACING_PX: 5, ALPHA: 0.035 } as const;
+const GRAIN = { SPACING_PX: 5 } as const;
 
 /**
  * TUNABLE — an inert hazard site's fill. A soft fill under the site's rim,
@@ -1629,19 +2058,53 @@ const EDGE_MARK_INSET_PX = 16;
 const EDGE_MARK_PX = 7;
 
 /**
- * Depth ribbon geometry — a narrow strip down the left edge. Its x, width,
- * label gap, foot and readout live in uiScale.ts, because the orders panel is
- * laid out clear of them (§2).
+ * The depth readout's capsule as the frames draw it (docs/ui-ux.md §2, #2182):
+ * the lead hull's bead, a ring round a dot centred `x` in from the capsule's
+ * left, over `BEAD_WELL`, then the depth at `textPx` from `textX`. The owner
+ * took it wholly as drawn on 21 December 2026. In development; the plate VI
+ * card draws the same, though it never shows a selection.
  */
-const RIBBON_TOP_PAD = 18;
+const READOUT_BEAD = {
+  x: 21,
+  ring: 5.5,
+  stroke: 1.6,
+  dot: 2.2,
+  textX: 36,
+  textPx: 20,
+} as const;
+
+/** The soft dark shadow a word wears on the open water, where no pane is under it (§12.5). */
+const WATER_SHADOW = {
+  color: 0x000000,
+  alpha: 0.9,
+  blur: 2,
+  distance: 1,
+  angle: Math.PI / 2,
+} as const;
+
+/**
+ * The Directorate's legend as the frames draw it (docs/ui-ux.md §12.5, "The
+ * Directorate's legend", #2182), in HUD units. `line` is its line out of the
+ * ladder at 400 m, ending `line.short` of the orders panel's edge. `key` is the
+ * same line again beside the readout, `key.gap` clear of its capsule. The words
+ * start `wordGap` past that, their two lines' middles `rise` either side of the
+ * readout's.
+ */
+const SHALLOWS_LEGEND = {
+  line: { short: 4, alpha: 0.55 },
+  key: { gap: 10, w: 18, alpha: 0.7 },
+  wordGap: 6,
+  rise: 8,
+  px: 12,
+} as const;
 /**
  * Below this, the duct is drawn as its centre line alone.
  *
- * The duct is a fixed fraction of the strip, so its pixel height falls out of
- * the window: about 50 px on a 1080p screen and about 4 px at the 60 px
- * minimum the ribbon will draw at all. Four pixels of translucent fill under a
- * one-pixel line is not a band a player can see — it is a thicker line that
- * lies about having width.
+ * The duct is a fixed fraction of the strip, so its height falls out of the
+ * window: about 44 units on a 1080p screen and 5 in the least tube the ribbon
+ * draws at all (`LADDER.least`). Five units of hatch under a one-unit line is
+ * not a band a player can see — it is a thicker line that lies about having
+ * width.
  */
 const RIBBON_DUCT_MIN_PX = 6;
 
@@ -1675,8 +2138,14 @@ const BAND_LABEL: Record<DepthBand, string> = {
   [DepthBand.Abyssal]: 'ABYSS',
 };
 
-/** The ribbon's vertical range. Past this the strip would imply map we lack. */
-const RIBBON_MAX_DEPTH_M = DEPTH.MAX_M;
+/** The ladder's names (§12.5, "The depth ladder"); the bands' are the client's one set. */
+const LADDER_NAME: Record<LadderName, string> = {
+  lid: 'LID',
+  shelf: BAND_LABEL[DepthBand.Shelf],
+  mid: BAND_LABEL[DepthBand.MidWater],
+  abyss: BAND_LABEL[DepthBand.Abyssal],
+  duct: 'DUCT',
+};
 
 /**
  * The command panel's pages. 'squad' appears only while units are selected,
@@ -1734,16 +2203,53 @@ export class EchoRenderer {
   /** What the grain was last built for: viewport and palette, its two inputs. */
   private grainKey = '';
   private readonly barGraphics = new Graphics();
+  /**
+   * The glass under this canvas (§12.5), and what hides a chart mark under a
+   * pane: the panes are DOM below this canvas, so a mark would otherwise lie
+   * on the glass, crisp over the water the lens has moved. An opaque console
+   * hid it the same way.
+   */
+  private glass: GlassLayer | null = null;
+  private readonly glassMask = new Graphics();
+  private glassMaskKey = '';
+  /** The tab row's extent at its last layout, for its capsule of glass. */
+  private tabRow = { tabsX: 0, tabsW: 0, menuX: 0, menuW: 0, y: 0 };
+  /** The size the row's words were last fitted at, and what that fit was made from. */
+  private tabFit = { key: '', px: 0 };
   /** Pooled Text objects for bar labels — button count varies per context. */
   private readonly barTexts: Text[] = [];
   /** The cells' second lines, pooled like `barTexts`. */
   private readonly barPriceTexts: Text[] = [];
+  /** The keys' caps, pooled like `barTexts`. */
+  private readonly barCapTexts: Text[] = [];
+  /** The open page and what its orders go to, at the command card's title. */
+  private commandPage: Text | null = null;
   /** One pooled header label per console block — see `blockTitle`. */
   private readonly blockTitles: Text[] = [];
   /** Two pooled labels per production row: what it is making, and how long. */
   private readonly productionTexts: Text[] = [];
   /** Pooled labels for the fleet block's chips and its census line. */
   private readonly fleetTexts: Text[] = [];
+  /**
+   * The fleet card's controls (docs/ui-ux.md §12.5): hit-tested with the
+   * command card's, so a press and a hover take one route. Rebuilt only when
+   * what they act on changes (`fleetSignature`).
+   */
+  private fleetButtons: BarButton[] = [];
+  private fleetSignature = '';
+  /** The production card's rows as controls, as `fleetButtons` are the fleet's. */
+  private yardButtons: BarButton[] = [];
+  private yardSignature = '';
+  /** The queue's capsules by their words, measured in the face they were last set in. */
+  private readonly capsuleWidths = {
+    faces: '',
+    style: null as TextStyle | null,
+    at: new Map<string, number>(),
+  };
+  /** The yard the card's last row took last, when it stands for several. */
+  private lastYardTaken = -1;
+  /** The waiting hull the idle row took last, so the next press takes the next. */
+  private lastIdleTaken = -1;
   /**
    * The transient half of the SIG meter (§3).
    *
@@ -1790,30 +2296,76 @@ export class EchoRenderer {
 
   /** Selected-entity panel (wide screens). */
   private readonly ribbonGraphics = new Graphics();
-  private readonly ribbonLabels: Text[] = [];
+  /** `LID`, `SHELF`, `MID`, `ABYSS` and `DUCT` on the water beside the tube. */
+  private ladderNames!: Record<LadderName, Text>;
+  /** The depth ordered, beside its ring: `→ 1,200 m`. */
+  private orderedDepth!: Text;
   private ribbonReadout!: Text;
+  /** The depth readout's capsule this frame, in HUD px; null while it is not drawn. */
+  private readoutCapsule: { x: number; y: number; w: number; h: number } | null = null;
   /**
-   * The duct's own label, deliberately *not* a fourth entry in `ribbonLabels`.
-   *
-   * That array is positioned by index into a literal [Shelf, MidWater,
-   * Abyssal] list, so a fourth push would silently park the Abyssal label on
-   * the duct and leave one label unplaced. The duct is not a band; it does not
-   * belong in the band array.
+   * The hint's capsule this frame, in HUD px: only while the hint carries a
+   * refusal or an armed key's prompt (docs/ui-ux.md §2, #2182).
    */
-  private ductLabel!: Text;
+  private hintCapsule: { x: number; y: number; w: number; h: number } | null = null;
   /** The scope's two range-ring numbers, 900 m then 2,400 m (#1096). */
   private scopeRingLabels: Text[] = [];
 
   private readonly infoGraphics = new Graphics();
-  private infoName!: Text;
-  private infoLine1!: Text;
-  private infoLine2!: Text;
-  /** §7's speed penalty while silent: a line of its own, see `drawInfoPanel`. */
-  private infoLine3!: Text;
-  private infoBadge!: Text;
+  // The selection card is the glass frames' (docs/ui-ux.md §12.5, "The
+  // selection card"): these, drawn by `drawSelectionCard`.
+  private cardGroup!: Text;
+  private cardName!: Text;
+  private cardPr!: Text;
+  private cardTorp!: Text;
+  /** HULL, SIG and DEPTH, then SPEED, ORDERED and QUEUE: the frames' six cells. */
+  private readonly cardLabels: Text[] = [];
+  private readonly cardValues: Text[] = [];
+  /** `· DUCT` or `· UNDER` after DEPTH's value, in the tells ink. */
+  private cardDepthTag!: Text;
+  /** `silent` after SPEED's penalty, in the body face as the frames set it. */
+  private cardSpeedWord!: Text;
+  private cardStateWords!: Text;
+  private cardStateGloss!: Text;
+  /** Every text above, to hide the card in one pass. */
+  private readonly cardTexts: Text[] = [];
+  /** The name as set at its room, kept until either changes (`drawSelectionCard`). */
+  private cardNameFit = { name: '', room: 0, epoch: -1, text: '', size: 20 };
+  /** The data face's advance at a value's size, kept per face (`cardAdvance`). */
+  private cardAdvanceFor = { face: '', epoch: -1, w: 0 };
 
+  /** §3's value alone, `042`: the strip's largest figure (§12.5, #2182). */
   private sigLabel!: Text;
-  /** §3's second line: `n units · m loud`, the count that predicts trouble. */
+  /** `SIG` before the value, in the title face. */
+  private sigWord!: Text;
+  /** `/ 100` after it, in the label ink. */
+  private sigOf!: Text;
+  /** `0`, `30`, `65` and `100` under the tube, in `SIG_NUMERALS`' order. */
+  private sigNumerals: Text[] = [];
+  /** The Consortium's legend under the second line (§12.5, "Two legends"). */
+  private klaxonLegend!: Text;
+  /** The Directorate's two lines beside the depth readout, speed over hull. */
+  private shallowsLegend: Text[] = [];
+  /** Each cell's word over its value: `NODULES` over `600`. */
+  private cellWords!: Record<
+    'nodules' | 'crystal' | 'biomass' | 'berths' | 'draw' | 'contacts',
+    Text
+  >;
+  /**
+   * What each cell's control speaks: its word and its value, `NODULES 600`, as
+   * the strip drew them. Composed where the value is set, so the name is read
+   * off the same strings the player sees.
+   */
+  private readonly spoken = {
+    sig: '',
+    nodules: '',
+    crystal: '',
+    biomass: '',
+    berths: '',
+    draw: '',
+    contacts: '',
+  };
+  /** §3's second line: `n UNITS · m LOUD`, the count that predicts trouble. */
   private loudLabel!: Text;
   /**
    * §4's band, in words.
@@ -1966,6 +2518,10 @@ export class EchoRenderer {
    * every frame. `barSignature` is the concatenation of those inputs.
    */
   private barSignature = '';
+  /** What each key word was last fitted to, so an idle frame measures nothing. */
+  private readonly wordFits = new Map<Text, { fit: string; px: number }>();
+  /** Bumped when a dress's faces arrive, so a word fitted on the fallback is fitted again. */
+  private faceEpoch = 0;
   /** `chargeContact`'s last answer and what it was asked at (#1994). */
   private readonly chargeAim = {
     x: Number.NaN,
@@ -2067,8 +2623,10 @@ export class EchoRenderer {
   private driftHealth: number[] = [];
   private nodules = 0;
   private crystal = 0;
-  /** Hulls over `SIG_BANDS.LOUD`, as `drawSigMeter` counted them this frame. */
+  /** Hulls over `SIG_BANDS.LOUD`, as `wordSig` counted them this frame. */
   private loudCount = 0;
+  /** Where `drawSigMeter` stood the tube this frame, for `recordStrip`. */
+  private readonly sigTube = { x: 0, y: 0, w: 0 };
   /**
    * The strip's readouts, flat and reused (#724).
    *
@@ -2103,14 +2661,15 @@ export class EchoRenderer {
    *
    * A stored string rather than a composed key, because composing one would
    * allocate on the draw path every frame — the cost this scratch exists to
-   * avoid.
+   * avoid. The one exception is a strip that has given up §3's second line
+   * (docs/ui-ux.md §12.5), whose explanation quotes both of that line's halves.
    */
   private readonly drawnNums: number[] = [];
   private readonly drawnStrs: string[] = [];
   private drawnN = 0;
   /**
    * The draw meter's bar, in HUD units: its right edge and its bottom, written
-   * where `drawHud` draws the segments (#757).
+   * by `drawSegments` (#757), and nothing where the strip has given the bar up.
    *
    * `recordStrip` reads the `Text` objects the strip just laid out, which is
    * what keeps it from holding a second copy of the layout — and it is also
@@ -2118,13 +2677,30 @@ export class EchoRenderer {
    * `Graphics`, they are the last thing on the first row, and they run past
    * the `DRAW` label they belong to. Nothing recorded them, so `acceptStrip`
    * could refuse nothing for them: at 200% UI scale on the 1,440 px canvas the
-   * browser drive opens they print through the contact count, which kept a
+   * browser drive opens they printed through the contact count, which kept a
    * control over glyphs reading `███ontacts` —
    * the surface wrong about a number rather than silent about it, which is the
    * one thing ui-ux.md §13 promises it will not be.
    */
   private drawMeterRight = 0;
   private drawMeterBottom = 0;
+  /** `TRACKED`'s lit well, kept for `recordStrip` as the draw meter's is. */
+  private trackedWellX = 0;
+  private trackedWellW = 0;
+  /** `measureSlots`' face, and the widths it measured in it. */
+  private slotFace = '';
+  private censusSlotW = 0;
+  private bandSlotW = 0;
+  /** `SIG_COUNT_WIDEST`'s two. */
+  private readonly countWidestW: [number, number] = [0, 0];
+  /**
+   * The strip's words in the body face, re-faced by name in `wearDress`:
+   * plate VI's body and data faces are one string, so a label's face alone
+   * cannot say which of the two it was built in.
+   */
+  private readonly bodyFaced: Text[] = [];
+  /** The glow each lit text wears now, as its colour; -1 for none. */
+  private readonly textGlow = new Map<Text, number>();
   private readonly stripNums: number[] = [];
   private readonly stripStrs: string[] = [];
   private stripN = 0;
@@ -2135,6 +2711,15 @@ export class EchoRenderer {
   private status = 'connecting';
   private slot = 0;
   private faction: Faction = Faction.Bathyarch;
+  /**
+   * The navy's dress — docs/ui-ux.md §12.5. `wearDress` decides each frame
+   * whether the HUD draws in it yet.
+   */
+  private navyKit: DressKit = kitFor('plate');
+  /** The dress this frame draws in: the plate VI card until a match is heard. */
+  private kit: DressKit = kitFor('plate');
+  /** The dress the HUD's labels were last inked and set in; see `wearDress`. */
+  private wornDress: HudDress = HUD_DRESS.plate;
   private gameOver: GameOverPayload | null = null;
 
   /**
@@ -2441,7 +3026,12 @@ export class EchoRenderer {
     return this.app.screen.height / this.uiScale;
   }
 
-  async init(host: HTMLElement): Promise<void> {
+  /**
+   * `glassHost` is the layer between the world's canvas and this one, where
+   * the panes are laid (§12.5). Without it the HUD draws its content with no
+   * glass under it, which only a test harness does.
+   */
+  async init(host: HTMLElement, glassHost?: HTMLElement): Promise<void> {
     await this.app.init({
       // Transparent: the conn view's canvas below this one is the world, and
       // this canvas is the glass the marks are drawn on.
@@ -2508,17 +3098,17 @@ export class EchoRenderer {
       this.grainGraphics
     );
     this.app.stage.addChild(this.overlay, this.hud);
+    if (glassHost !== undefined) {
+      this.glass = new GlassLayer(glassHost);
+      this.hud.addChild(this.glassMask);
+    }
 
     // The display face is vendored and declared in index.css, but a `?map=`
     // boot reaches this canvas without any DOM text having demanded it, and a
     // Pixi label rasterized against the fallback keeps the fallback until its
     // text next changes. Ask for it before building the labels; on failure the
     // condensed fallback stack simply stands.
-    try {
-      await document.fonts.load('700 32px "Big Shoulders Display"');
-    } catch {
-      /* the fallback stack in FONT_DISPLAY carries it */
-    }
+    await loadDressFaces(HUD_DRESS.plate);
     if (this.destroyed) {
       this.app.destroy(true, { children: true });
       return;
@@ -2545,65 +3135,123 @@ export class EchoRenderer {
   }
 
   private buildHudText(): void {
-    const mono = { fontFamily: FONT_DATA, fill: UI.text };
-    // The display voice, for the two title-weight elements this HUD owns: the
-    // verdict banner and the inspector's name line. Everything else stays in
-    // the data voice — docs/style-neon-noir.md "Typography".
-    const display = { fontFamily: FONT_DISPLAY, fontWeight: '600' as const, fill: UI.text };
+    const mono = { fontFamily: DRESS.fontData, fill: CHROME.text };
+    // The display voice, for the title-weight words built here: the strip's
+    // `SIG` and the map's name, and the verdict banner. The blocks' titles take
+    // the same face in `blockTitle`. Readouts stay in the data voice and words
+    // in the body face — docs/style-neon-noir.md "Typography".
+    const display = {
+      fontFamily: DRESS.fontDisplay,
+      fontWeight: DRESS.displayWeight,
+      fill: CHROME.text,
+    };
 
-    // Top strip, left to right: nodules, SIG meter + value, contacts/status.
-    this.resourceLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
-    this.resourceLabel.position.set(12, 8);
+    // The strip, left to right: §3's instrument, the stockpiles, the alert,
+    // the map and the clock, the count. Each readout is a cell, its word in
+    // the body face over its value in the data face (docs/ui-ux.md §12.5,
+    // "What stands on the glass", #2182).
+    const word = {
+      fontFamily: DRESS.fontBody,
+      fontSize: 12,
+      letterSpacing: 1,
+      fill: CHROME.textDim,
+    };
+    const value = { ...mono, fontSize: 18 };
+    const cellWord = (text: string): Text => new Text({ text, style: { ...word } });
+    this.cellWords = {
+      nodules: cellWord('NODULES'),
+      crystal: cellWord('CRYSTAL'),
+      biomass: cellWord('BIOMASS'),
+      berths: cellWord('BERTHS'),
+      draw: cellWord('DRAW'),
+      contacts: cellWord('CONTACTS'),
+    };
 
-    this.crystalLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
+    this.resourceLabel = new Text({ text: '', style: { ...value } });
+
+    this.crystalLabel = new Text({ text: '', style: { ...value } });
     this.crystalLabel.visible = false;
 
-    this.sigLabel = new Text({ text: 'SIG --- / 100', style: { ...mono, fontSize: 13 } });
-
-    this.loudLabel = new Text({
-      text: '',
-      style: { ...mono, fontSize: 11, fill: UI.textDim },
+    this.sigWord = new Text({ text: 'SIG', style: { ...display, fontSize: 15 } });
+    this.sigLabel = new Text({ text: '---', style: { ...mono, fontSize: 30 } });
+    this.sigOf = new Text({
+      text: '/ 100',
+      style: { ...mono, fontSize: 14, fill: CHROME.textDim },
+    });
+    this.sigNumerals = SIG_NUMERALS.map(
+      (n) => new Text({ text: String(n), style: { ...mono, fontSize: 12, fill: CHROME.textDim } })
+    );
+    const klaxon = FACTION_COMBAT.KLAXON;
+    this.klaxonLegend = new Text({
+      text:
+        `KLAXON \u00b7 over ${klaxon.SIG_THRESHOLD}: ` +
+        `+${Math.round((klaxon.DAMAGE_MULTIPLIER - 1) * 100)}% damage`,
+      style: { ...word, letterSpacing: 0.5 },
+    });
+    this.klaxonLegend.visible = false;
+    // Its Directorate twin (docs/ui-ux.md §12.5, "Two legends"), from the same
+    // constants the server's speed and bleed read. On the open water rather
+    // than a pane, so it wears the shadow the frames give a word there.
+    const cost = Math.round((1 - DIRECTORATE_SHALLOW.SPEED_MULTIPLIER) * 100);
+    this.shallowsLegend = [
+      `above ${DEPTH_BANDS[DepthBand.Shelf].max} m: \u2212${cost}% speed`,
+      `hull bleeds to ${Math.round(DIRECTORATE_SHALLOW.HULL_FLOOR * 100)}%`,
+    ].map((text) => {
+      const line = new Text({
+        text,
+        style: {
+          ...word,
+          fontSize: SHALLOWS_LEGEND.px,
+          letterSpacing: 0,
+          dropShadow: { ...WATER_SHADOW },
+          padding: 2,
+        },
+      });
+      line.visible = false;
+      return line;
     });
 
-    this.bandLabel = new Text({
-      text: '',
-      style: { ...mono, fontSize: 11, fill: UI.textDim },
-    });
+    this.loudLabel = new Text({ text: '', style: { ...word, letterSpacing: 0.7 } });
+
+    this.bandLabel = new Text({ text: '', style: { ...word, letterSpacing: 0.7 } });
 
     this.exposureLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 11, fill: UI.threat },
+      // 600, as the frames draw it, and a weight the body face is loaded in.
+      style: { fontFamily: DRESS.fontBody, fontSize: 15, fontWeight: '600', fill: UI.threat },
     });
     this.exposureLabel.visible = false;
+    this.bodyFaced.push(
+      ...Object.values(this.cellWords),
+      this.klaxonLegend,
+      ...this.shallowsLegend,
+      this.loudLabel,
+      this.bandLabel,
+      this.exposureLabel
+    );
 
     this.mapLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 11, fill: UI.textDim },
+      style: { ...display, fontSize: 13, letterSpacing: 1, fill: CHROME.textDim },
     });
     this.mapLabel.visible = false;
 
-    // Yields only after the map name has, and only to keep off §11's parity
-    // readouts — see the ordering in `drawHud`.
-    this.clockLabel = new Text({
-      text: 'T+00:00',
-      style: { ...mono, fontSize: 11, fill: UI.textDim },
-    });
+    // Yields to the live numbers, after the words and what repeats a number:
+    // the seventh of the nine things the strip gives up (`STRIP_GIVES`).
+    this.clockLabel = new Text({ text: 'T+00:00', style: { ...value } });
 
-    this.drawLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
+    this.drawLabel = new Text({ text: '', style: { ...value } });
 
-    this.biomassLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
+    this.biomassLabel = new Text({ text: '', style: { ...value } });
     this.biomassLabel.visible = false;
-    this.berthsLabel = new Text({ text: '', style: { ...mono, fontSize: 13 } });
+    this.berthsLabel = new Text({ text: '', style: { ...value } });
 
-    this.statusLabel = new Text({
-      text: '',
-      style: { ...mono, fontSize: 12, fill: UI.textDim },
-    });
+    this.statusLabel = new Text({ text: '', style: { ...value } });
 
     // Hint line sits just above the command panel.
     this.selectionLabel = new Text({
       text: '',
-      style: { ...mono, fontSize: 12, fill: UI.textDim },
+      style: { ...mono, fontSize: 12, fill: CHROME.textDim },
     });
 
     this.bannerLabel = new Text({
@@ -2612,37 +3260,100 @@ export class EchoRenderer {
     });
     this.bannerLabel.anchor.set(0.5);
 
-    // The card's header takes the cyan "interface voice" (docs/style-neon-noir.md).
-    this.infoName = new Text({
+    // The selection card's: the words in the body face and the values in the data
+    // face, as the strip's cells (docs/ui-ux.md §12.5, "The selection card").
+    const chipWord = {
+      fontFamily: DRESS.fontBody,
+      fontSize: 12,
+      fontWeight: '600' as const,
+      letterSpacing: 0.6,
+    };
+    this.cardGroup = new Text({ text: '', style: { ...word } });
+    this.cardName = new Text({
       text: '',
-      style: { ...display, fontSize: 15, letterSpacing: 1, fill: UI.accent },
+      style: { fontFamily: DRESS.fontBody, fontSize: 20, fontWeight: '600', fill: CHROME.text },
     });
-    this.infoLine1 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: UI.textDim } });
-    this.infoLine2 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: UI.textDim } });
-    this.infoLine3 = new Text({ text: '', style: { ...mono, fontSize: 12, fill: UI.textDim } });
-    this.infoBadge = new Text({ text: '', style: { ...mono, fontSize: 10, fill: UI.textDim } });
-    this.infoBadge.anchor.set(0.5);
-
-    // One label per band, plus a readout under the strip for the selection's
-    // actual depth — the bands are for reasoning, the number is for confirming.
-    for (const band of [DepthBand.Shelf, DepthBand.MidWater, DepthBand.Abyssal]) {
-      const label = new Text({
-        text: BAND_LABEL[band],
-        style: { ...mono, fontSize: 9, fill: UI.textDim },
-      });
-      this.ribbonLabels.push(label);
+    this.cardPr = new Text({ text: '', style: { ...chipWord, fill: CHROME.chip } });
+    this.cardTorp = new Text({ text: '', style: { ...chipWord, fill: CHROME.chip } });
+    for (const label of ['HULL', 'SIG', 'DEPTH', 'SPEED', 'ORDERED', 'QUEUE']) {
+      this.cardLabels.push(new Text({ text: label, style: { ...word } }));
+      this.cardValues.push(new Text({ text: '', style: { ...mono, fontSize: 14 } }));
     }
-    this.ribbonReadout = new Text({ text: '', style: { ...mono, fontSize: 10, fill: UI.accent } });
-
-    // Cyan, like every passive readout — docs/style-neon-noir.md: "cyan tells
-    // you, magenta asks you, red warns you". The band hairlines are the
-    // magenta chrome token, so reusing that here would draw the layer as a
-    // fourth band boundary: a different rule wearing the same ink.
-    this.ductLabel = new Text({
-      text: 'DUCT',
-      style: { ...mono, fontSize: 8, fill: UI.accent },
+    this.cardDepthTag = new Text({
+      text: '',
+      style: { ...mono, fontSize: 14, fill: CHROME.tells },
     });
-    this.ductLabel.visible = false;
+    this.cardSpeedWord = new Text({
+      text: 'silent',
+      style: { fontFamily: DRESS.fontBody, fontSize: 12, fill: CHROME.text },
+    });
+    this.cardStateWords = new Text({
+      text: '',
+      style: { fontFamily: DRESS.fontBody, fontSize: 12, fill: CHROME.tells },
+    });
+    this.cardStateGloss = new Text({
+      text: '',
+      style: { fontFamily: DRESS.fontBody, fontSize: 12, fill: CHROME.textDim },
+    });
+    this.cardTexts.push(
+      this.cardGroup,
+      this.cardName,
+      this.cardPr,
+      this.cardTorp,
+      ...this.cardLabels,
+      ...this.cardValues,
+      this.cardDepthTag,
+      this.cardSpeedWord,
+      this.cardStateWords,
+      this.cardStateGloss
+    );
+    for (const text of this.cardTexts) text.visible = false;
+    this.bodyFaced.push(
+      this.cardGroup,
+      this.cardName,
+      this.cardPr,
+      this.cardTorp,
+      ...this.cardLabels,
+      this.cardSpeedWord,
+      this.cardStateWords,
+      this.cardStateGloss
+    );
+
+    // The ladder's names, on the open water beside its pane, plus a readout
+    // under it for the selection's actual depth: the bands are for reasoning,
+    // the number is for confirming (docs/ui-ux.md §12.5, "The depth ladder").
+    const onWater = { fontSize: LADDER.name.px, dropShadow: { ...WATER_SHADOW }, padding: 2 };
+    const ladderName = (name: LadderName): Text => {
+      const label = new Text({
+        text: LADDER_NAME[name],
+        style: {
+          ...word,
+          ...onWater,
+          fontWeight: '600',
+          letterSpacing: LADDER.name.spacing,
+          // Cyan for the duct, like every passive readout, since the layer is
+          // a rule about hearing and no band (docs/style-neon-noir.md). The
+          // Lid's threat ink is the palette's, set where it is drawn.
+          fill: name === 'duct' ? CHROME.tells : CHROME.textDim,
+        },
+      });
+      label.visible = false;
+      return label;
+    };
+    this.ladderNames = {
+      lid: ladderName('lid'),
+      shelf: ladderName('shelf'),
+      mid: ladderName('mid'),
+      abyss: ladderName('abyss'),
+      duct: ladderName('duct'),
+    };
+    this.bodyFaced.push(...Object.values(this.ladderNames));
+    this.orderedDepth = new Text({ text: '', style: { ...mono, ...onWater, fill: UI.friendly } });
+    this.orderedDepth.visible = false;
+    this.ribbonReadout = new Text({
+      text: '',
+      style: { ...mono, fontSize: READOUT_BEAD.textPx, fill: CHROME.text },
+    });
 
     // The scope's ring numbers, from the constants so a ring and its label
     // cannot disagree. Under the overlay, beside the terrain: a label is
@@ -2652,7 +3363,12 @@ export class EchoRenderer {
       (metres) => {
         const label = new Text({
           text: `${metres}m`,
-          style: { ...mono, fontSize: RING_LABEL_FONT_PX, letterSpacing: 0.6, fill: UI.textDim },
+          style: {
+            ...mono,
+            fontSize: RING_LABEL_FONT_PX,
+            letterSpacing: 0.6,
+            fill: CHROME.textDim,
+          },
         });
         label.visible = false;
         return label;
@@ -2663,7 +3379,12 @@ export class EchoRenderer {
     }
 
     this.hud.addChild(
+      this.sigWord,
       this.sigLabel,
+      this.sigOf,
+      ...this.sigNumerals,
+      this.klaxonLegend,
+      ...Object.values(this.cellWords),
       this.loudLabel,
       this.bandLabel,
       this.exposureLabel,
@@ -2677,15 +3398,13 @@ export class EchoRenderer {
       this.statusLabel,
       this.selectionLabel,
       this.bannerLabel,
-      this.infoName,
-      this.infoLine1,
-      this.infoLine2,
-      this.infoLine3,
-      this.infoBadge,
+      ...this.cardTexts,
       this.ribbonReadout,
-      this.ductLabel,
-      ...this.ribbonLabels
+      ...this.shallowsLegend,
+      ...Object.values(this.ladderNames),
+      this.orderedDepth
     );
+    this.wornDress = DRESS;
   }
 
   // --- The conn camera -------------------------------------------------------
@@ -3673,8 +4392,9 @@ export class EchoRenderer {
       if (focusedControl) return;
       // Digits are control groups (docs/ui-ux.md §9), Ctrl to assign. They
       // used to produce units; production keeps its command-bar buttons, and
-      // the doc's binding wins because control groups have no alternative
-      // route while production does. Also unbindable, for that reason.
+      // the doc's binding wins because nothing but a digit assigns a group or
+      // recalls 6 to 9, while production has the card's yard pages. Also
+      // unbindable, for that reason.
       //
       // Handled here, so the browser's own meaning is cancelled (#1220): it
       // binds Ctrl + 1–8 to switching tabs, Ctrl + 9 to the last tab and
@@ -4022,18 +4742,10 @@ export class EchoRenderer {
       return;
     }
 
-    const members = this.controlGroups.get(group);
-    if (members === undefined) return;
+    if (!this.controlGroups.has(group)) return;
     // Dead units are pruned on recall rather than on death: the snapshot is
-    // the only place the client learns a hull is gone. A hull in a hold is not
-    // gone, as the selection's own prune says: the group keeps it, and has it
-    // in hand again when it lands (#1337).
-    const alive = members.filter(
-      (id) =>
-        this.units.some((u) => u.id === id) ||
-        this.cargo.some((u) => u.id === id) ||
-        this.structures.some((st) => st.id === id)
-    );
+    // the only place the client learns a hull is gone.
+    const alive = this.livingGroup(group);
     if (alive.length === 0) {
       this.controlGroups.delete(group);
       return;
@@ -4055,6 +4767,21 @@ export class EchoRenderer {
       else this.centreOnSelection(this.controlsStudy);
     }
     this.lastGroupRecall = { group, at: now };
+  }
+
+  /**
+   * The members of a control group still in the player's hands, which is what
+   * its digit recalls and its key on the fleet card counts. A hull in a hold is
+   * not gone, as the selection's own prune says: the group keeps it, and has it
+   * in hand again when it lands (#1337).
+   */
+  private livingGroup(group: number): number[] {
+    return (this.controlGroups.get(group) ?? []).filter(
+      (id) =>
+        this.units.some((u) => u.id === id) ||
+        this.cargo.some((u) => u.id === id) ||
+        this.structures.some((st) => st.id === id)
+    );
   }
 
   /** Centre on the selection: by a glide when `glide` (the study's jump, rule 4), else a cut. */
@@ -4102,14 +4829,24 @@ export class EchoRenderer {
     return true;
   }
 
-  /** The command-card button under a client point, or null. One hit test for press and hover. */
+  /**
+   * The command, fleet or production card's control under a client point, or
+   * null. One hit test for press and hover.
+   */
   private barButtonAt(clientX: number, clientY: number): BarButton | null {
     const rect = this.app.canvas.getBoundingClientRect();
     const x = (clientX - rect.left) / this.uiScale;
     const y = (clientY - rect.top) / this.uiScale;
-    for (const button of this.barButtons) {
-      if (x >= button.x && x <= button.x + button.w && y >= button.y && y <= button.y + button.h) {
-        return button;
+    for (const list of [this.barButtons, this.fleetButtons, this.yardButtons]) {
+      for (const button of list) {
+        if (
+          x >= button.x &&
+          x <= button.x + button.w &&
+          y >= button.y &&
+          y <= button.y + button.h
+        ) {
+          return button;
+        }
       }
     }
     return null;
@@ -4132,13 +4869,45 @@ export class EchoRenderer {
    */
   private minimapRect(): { x: number; y: number; size: number } {
     const blocks = this.consoleBlocks();
-    // Square, and inset inside its block under the header band.
-    const inner = 6;
-    const size = Math.min(blocks.scope.w - inner * 2, blocks.h - BLOCK_HEAD_H - inner * 2);
+    // Under the glass the block is a disc, and the whole map's square is
+    // inscribed in its field, about 29 % smaller than a square that fills it
+    // (docs/ui-ux.md §5, #2182): a disc cut to the map would drop its corners.
+    const disc = this.scopeDisc();
+    if (disc !== null) {
+      const field = disc.d - 2 * disc.band;
+      const size = Math.floor(field / Math.SQRT2);
+      return { x: disc.cx - size / 2, y: disc.cy - size / 2, size };
+    }
+    // Square, and inset inside its block under the header band, off the
+    // glass's rim (§12.5 rule 4: the lens never bends an instrument).
+    const inner = Math.max(6, this.kit.inset);
+    const head = this.kit.headH;
+    const size = Math.min(blocks.scope.w - inner * 2, blocks.h - head - inner * 2);
     return {
       x: blocks.scope.x + (blocks.scope.w - size) / 2,
-      y: blocks.y + BLOCK_HEAD_H + (blocks.h - BLOCK_HEAD_H - size) / 2,
+      y: blocks.y + head + (blocks.h - head - size) / 2,
       size,
+    };
+  }
+
+  /**
+   * The scope's round glass, in HUD px: a disc as wide as its block, centred
+   * in it, with no title (docs/ui-ux.md §5, #2182). Null on the plate VI card,
+   * which keeps the square block and its title.
+   */
+  private scopeDisc(): { cx: number; cy: number; d: number; band: number } | null {
+    const spec = DRESS.glass;
+    if (spec === null) return null;
+    const blocks = this.consoleBlocks();
+    const d = Math.min(blocks.scope.w, blocks.h);
+    // The band at the HUD's own scale: the pane is laid at the UI scale over
+    // a box the same factor larger, so its band in HUD px is this one.
+    const band = shapeFor(spec, d, d, 1, { round: true, scope: true }).band;
+    return {
+      cx: blocks.scope.x + blocks.scope.w / 2,
+      cy: blocks.y + blocks.h / 2,
+      d,
+      band,
     };
   }
 
@@ -4276,9 +5045,13 @@ export class EchoRenderer {
     if (this.pendingBuild !== null) {
       const stats = structureStatsFor(this.pendingBuild);
       buttons.push({
-        label: `CANCEL ${STRUCTURE_SHORT[this.pendingBuild]} ${priceTag(priceOf(stats))}`,
+        // What is armed and its price stand on the key's second line, as a
+        // priced key's do: on one line they ran past the rim of an 85 px key.
+        label: 'CANCEL',
+        price: `${STRUCTURE_SHORT[this.pendingBuild]} ${priceTag(priceOf(stats))}`,
         enabled: true,
         active: true,
+        armed: true,
         action: () => {
           this.pendingBuild = null;
         },
@@ -4306,7 +5079,8 @@ export class EchoRenderer {
         // stockpile says, and the reason names the Foundry that would fix it.
         const berthed = this.berths.used + stats.berths <= this.berths.granted;
         buttons.push({
-          label: `${UNIT_SHORT[kind]} ${priceTag(price)}`,
+          label: UNIT_SHORT[kind],
+          price: priceTag(price),
           enabled: target !== undefined && berthed && affords(stockpile, price),
           active: false,
           action: () => this.commandProduce(kind),
@@ -4349,7 +5123,8 @@ export class EchoRenderer {
         const running = this.structures.some((s) => s.refit?.kind === kind);
         const yard = this.refitTargetFor(kind);
         buttons.push({
-          label: `${REFIT_SHORT[kind]} ${owned ? 'FITTED' : priceTag(price)}`,
+          label: REFIT_SHORT[kind],
+          price: owned ? 'FITTED' : priceTag(price),
           enabled: !owned && !running && yard !== undefined && affords(stockpile, price),
           active: owned,
           action: () => this.commandRefit(kind),
@@ -4377,10 +5152,34 @@ export class EchoRenderer {
       // the reason on each, not a row of cells a press cannot explain (#1732).
       const unselected = (label: string): string | undefined =>
         units.length === 0 ? `${label}: no hull selected` : undefined;
+      // §7's word on a key a mission's rule greys, the word §10.5's list uses.
+      const withheld = (ability: MissionAbility): string | undefined =>
+        this.missionLock(ability) === null ? undefined : 'withheld';
+      // §7's warning on a key whose press ends a selected hull's silence
+      // (#2182): the server serves it rather than refusing, so the key stays
+      // live and says so. Only for the hulls the press sends.
+      // A key greyed by its own rule keeps its own line and hint: its press
+      // sends nothing, so it breaks nothing.
+      const silent = units.filter((u) => u.silentRunning === true);
+      const breaks = (sends: (u: OwnUnit) => boolean): boolean => silent.some(sends);
+      const spike = `+${SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE} SIG`;
+      const warned = <T extends { enabled: boolean; hover?: string }>(
+        button: T,
+        loud: boolean,
+        hover: string
+      ): T & { warn?: string } =>
+        loud && button.enabled ? { ...button, warn: SILENT_WARN, hover } : button;
+      // The Glider alone keeps way on with its drive cut (docs/units.md).
+      const glides = first !== undefined && statsFor(first.kind).glideSpeedFraction !== undefined;
+      const slower = Math.round((1 - silentSpeedMultiplierFor(this.faction)) * 100);
       buttons.push({
         label: 'SILENT',
+        bound: 'silentRunning',
         enabled: units.length > 0,
         active: first?.silentRunning ?? false,
+        state: first?.silentRunning === true ? this.silentWord() : undefined,
+        does: 'quiet, slower',
+        hover: `SILENT: quieter, and ${slower}% slower  \u00b7  a ping, a shot, a dive, a charge or a mine from a gun’s rack ends it`,
         action: () => this.commandToggleSilent(),
         refusal: unselected('SILENT'),
       });
@@ -4392,43 +5191,76 @@ export class EchoRenderer {
       // reason — every one of them is an ability a mission can withhold.
       buttons.push({
         label: 'DRIVE OFF',
+        bound: 'engineOff',
         enabled: units.length > 0,
         active: first?.engineOff ?? false,
+        state:
+          first?.engineOff === true ? `ON \u2014 ${glides ? 'gliding' : 'stopped'}` : undefined,
+        does: 'cut the drive',
+        hover: glides
+          ? 'DRIVE OFF: cut the drive  \u00b7  it glides on at a third of its speed  \u00b7  quieter than silent running'
+          : 'DRIVE OFF: cut the drive, and stop  \u00b7  quieter than silent running',
         action: () => this.commandToggleEngineOff(),
         refusal: unselected('DRIVE OFF'),
       });
-      buttons.push({
-        label: 'PING',
-        enabled: units.length > 0 && this.missionLock('activeSonar') === null,
-        active: false,
-        action: () => this.commandPing(),
-        // The `P` key refuses with the mission's words; the button greyed
-        // with none, so a press said nothing (#1721).
-        refusal: this.missionLock('activeSonar') ?? unselected('PING'),
-      });
+      buttons.push(
+        warned(
+          {
+            label: 'PING',
+            bound: 'ping',
+            // What it costs, in the ring's own figure (§5): the open-water reach.
+            price: `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m`,
+            priceInk: 'asks' as const,
+            hover:
+              `PING: see what is near  \u00b7  found by every enemy ear within ` +
+              `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m of open water`,
+            enabled: units.length > 0 && this.missionLock('activeSonar') === null,
+            active: false,
+            action: () => this.commandPing(),
+            // The `P` key refuses with the mission's words; the button greyed
+            // with none, so a press said nothing (#1721).
+            refusal: this.missionLock('activeSonar') ?? unselected('PING'),
+            reason: withheld('activeSonar'),
+          },
+          // The one hull P pings (`pinger`).
+          first?.silentRunning === true,
+          'PING breaks silent running'
+        )
+      );
       const heldAll = this.heldSelection(units);
       for (const direction of [-1, 1] as const) {
         const label = direction < 0 ? 'RISE' : 'DIVE';
         // Nothing selected first: `depthOffsetRefusal` of no hulls reads as
         // every hull already at its limit, which would be a false reason.
         const refusal = unselected(label) ?? heldAll ?? this.depthOffsetRefusal(units, direction);
-        buttons.push({
-          label,
-          yieldRank: YIELD.DEPTH_SHORTCUT,
-          enabled: units.length > 0 && refusal === null,
-          active: false,
-          refusal: refusal ?? undefined,
-          hover:
-            direction < 0
-              ? `Rise ${DEPTH.CONTROL_STEP_M} m: slow and silent; the surface is sour`
-              : `Dive ${DEPTH.CONTROL_STEP_M} m: loud; pressure beyond your rating costs hull`,
-          action: () => this.commandDepthOffset(direction * DEPTH.CONTROL_STEP_M),
-        });
+        // A dive ends every silent hull's silence; a climb keeps it.
+        const loud = direction > 0 && breaks(() => true);
+        buttons.push(
+          warned(
+            {
+              label,
+              bound: direction < 0 ? ('rise' as const) : ('dive' as const),
+              does: `${direction < 0 ? 'up' : 'down'} ${DEPTH.CONTROL_STEP_M} m`,
+              yieldRank: YIELD.DEPTH_SHORTCUT,
+              enabled: units.length > 0 && refusal === null,
+              active: false,
+              refusal: refusal ?? undefined,
+              hover:
+                direction < 0
+                  ? `Rise ${DEPTH.CONTROL_STEP_M} m: slow and silent  \u00b7  the surface is sour`
+                  : `Dive ${DEPTH.CONTROL_STEP_M} m: loud  \u00b7  pressure beyond your rating costs hull`,
+              action: () => this.commandDepthOffset(direction * DEPTH.CONTROL_STEP_M),
+            },
+            loud,
+            `Dive ${DEPTH.CONTROL_STEP_M} m: breaks silent running  \u00b7  pressure beyond your rating costs hull`
+          )
+        );
       }
       // The three standing orders (§9, #435). ENGAGE arms an attack-move the
       // way a build button arms a placement, and it is the pointer's way to
       // give one. HOLD is lit while the selection holds.
       const fighters = units.some(fights);
+      const engageLive = fighters && heldAll === null && this.missionLock('weapons') === null;
       buttons.push({
         // Refused while the mission holds the selection: ENGAGE arms an
         // attack-move, `Match.orderAttackMove` refuses a held hull, and
@@ -4452,11 +5284,23 @@ export class EchoRenderer {
                 .map((u) => firingSigFor(this.faction, statsFor(u.kind).sigFiringBurst))
             )} SIG`
           : undefined,
+        priceInk: 'shot',
         priceMark: fighters && firesEnergy(this.faction),
-        enabled: fighters && heldAll === null && this.missionLock('weapons') === null,
+        bound: 'attackMove',
+        hover: 'ENGAGE: go where you click, and fight on the way',
+        enabled: engageLive,
         active: this.pendingAttackMove,
+        armed: this.pendingAttackMove,
         // Greyed too for a selection with no hull that fights (`fights`): only
         // Harvester hulls, or none at all.
+        reason: withheld('weapons'),
+        // The first shot of a silent hull with a gun ends its silence.
+        ...(engageLive && breaks(carriesDecoy)
+          ? {
+              warn: SILENT_WARN,
+              hover: `ENGAGE: the first shot breaks silent running  \u00b7  ${spike} on the hull that shoots`,
+            }
+          : {}),
         refusal:
           heldAll ??
           this.missionLock('weapons') ??
@@ -4472,6 +5316,9 @@ export class EchoRenderer {
       });
       buttons.push({
         label: 'STOP',
+        bound: 'stop',
+        does: 'drop the plan',
+        hover: 'STOP: drop the plan, the route and the chase, and stand',
         enabled: units.length > 0,
         active: false,
         action: () => this.commandStop(),
@@ -4479,8 +5326,12 @@ export class EchoRenderer {
       });
       buttons.push({
         label: 'HOLD',
+        bound: 'holdPosition',
         enabled: units.length > 0,
         active: units.some((u) => u.holding === true),
+        state: units.some((u) => u.holding === true) ? 'ON \u2014 in place' : undefined,
+        does: 'fire, go nowhere',
+        hover: 'HOLD: fire at what comes into range  \u00b7  chase nothing, go nowhere',
         action: () => this.commandHold(),
         refusal: unselected('HOLD'),
       });
@@ -4500,13 +5351,21 @@ export class EchoRenderer {
         // would otherwise send for the server to drop (#1363).
         const decoy = decoyOrder(units);
         buttons.push({
-          label: decoy.coolingS === undefined ? 'DECOY' : `DECOY ${Math.ceil(decoy.coolingS)}`,
+          label: 'DECOY',
+          bound: 'noisemaker',
+          state:
+            decoy.coolingS === undefined ? undefined : `ready in ${Math.ceil(decoy.coolingS)} s`,
+          does: `SIG ${ORDNANCE.NOISEMAKER.SIG} for ${ORDNANCE.NOISEMAKER.DURATION_S} s`,
+          hover:
+            `DECOY: a noisemaker astern, SIG ${ORDNANCE.NOISEMAKER.SIG} for ` +
+            `${ORDNANCE.NOISEMAKER.DURATION_S} s  \u00b7  for a torpedo to chase`,
           enabled: decoy.refusal === null && this.missionLock('noisemakers') === null,
           active: false,
           action: () => this.commandNoisemaker(),
-          // The label counts the recharge down; a press while it does says so
+          // The line counts the recharge down; a press while it does says so
           // rather than nothing (#1732).
           refusal: this.missionLock('noisemakers') ?? decoy.refusal ?? undefined,
+          reason: withheld('noisemakers'),
           yieldRank: YIELD.SITUATIONAL,
         });
         // The screen, for the one hull that carries a magazine of decoys
@@ -4518,22 +5377,38 @@ export class EchoRenderer {
         if (screen !== undefined) {
           buttons.push({
             label: `SCREEN ${screen.hull.decoys}`,
+            does: 'lay a decoy',
+            hover:
+              `SCREEN: lay a decoy, SIG ${ORDNANCE.LAID_DECOY.SIG} ` +
+              `for ${ORDNANCE.LAID_DECOY.LIFETIME_S} s, ${screen.hull.decoys} aboard  \u00b7  it sounds like a hull`,
             enabled: screen.refusal === null && this.missionLock('noisemakers') === null,
             active: false,
             action: () => this.commandLayDecoy(),
             // The label shows the magazine and never the spacing, so a press
             // between decoys has to say what the grey is waiting on (#1732).
             refusal: this.missionLock('noisemakers') ?? screen.refusal ?? undefined,
+            reason: withheld('noisemakers'),
             // Button only, no key — so it outlasts every entry that has one.
             yieldRank: YIELD.ONLY_ROUTE,
           });
         }
+        const noMine = mineRefusal(units);
+        const mineLive = this.missionLock('mines') === null && noMine === null;
         buttons.push({
           label: 'MINE',
-          enabled: this.missionLock('mines') === null,
+          bound: 'mine',
+          does: 'laid at the hull',
+          hover: `MINE: lay a mine at the hull, armed in ${ORDNANCE.MINE.ARMING_S} s`,
+          enabled: mineLive,
           active: false,
           action: () => this.commandLayMine(),
-          refusal: this.missionLock('mines') ?? undefined,
+          refusal: this.missionLock('mines') ?? noMine ?? undefined,
+          reason: withheld('mines'),
+          // A hull with a gun lays from its rack and ends its silence; a grown
+          // magazine lays silently (`layMine`).
+          ...(mineLive && breaks((u) => carriesDecoy(u) && u.mines === undefined)
+            ? { warn: SILENT_WARN, hover: 'MINE: laying a mine breaks silent running' }
+            : {}),
           yieldRank: YIELD.SITUATIONAL,
         });
         // Where the charge is set, read before the press: the band it must
@@ -4541,19 +5416,31 @@ export class EchoRenderer {
         // contact, the depth `C` would set there (#1994).
         const aimed = this.chargeContact();
         const chargeAt = this.chargeDepth(units, aimed);
+        const chargeLive =
+          this.missionLock('depthCharges') === null && this.chargeRefusal(units, aimed) === null;
         buttons.push({
           label: 'CHARGE',
+          bound: 'depthCharge',
+          hover:
+            'CHARGE: drop a charge into the band below  \u00b7  it goes off at the depth it is set to',
           price:
             chargeAt === null
               ? undefined
               : `${chargeAt.toLocaleString('en-US')} m ${BAND_LABEL[depthBandFor(chargeAt)]}`,
-          enabled:
-            this.missionLock('depthCharges') === null && this.chargeRefusal(units, aimed) === null,
+          enabled: chargeLive,
           active: false,
           // The press is on the card, where no contact is under the pointer.
           action: () => this.commandDepthCharge(),
           refusal:
             this.missionLock('depthCharges') ?? this.chargeRefusal(units, aimed) ?? undefined,
+          reason: withheld('depthCharges'),
+          // Dropped from a gun's rack, as a shot is fired (`dropDepthCharge`).
+          ...(chargeLive && breaks(carriesDecoy)
+            ? {
+                warn: SILENT_WARN,
+                hover: `CHARGE breaks silent running  \u00b7  ${spike} on the hull that drops it`,
+              }
+            : {}),
           yieldRank: YIELD.SITUATIONAL,
         });
       }
@@ -4561,7 +5448,10 @@ export class EchoRenderer {
       const harvester = units.find((u) => u.throttle !== undefined);
       if (harvester !== undefined) {
         buttons.push({
-          label: `${THROTTLE_CODE} ${THROTTLE_LABEL[harvester.throttle!]}`,
+          label: THROTTLE_CODE,
+          bound: 'throttle',
+          state: THROTTLE_LABEL[harvester.throttle!],
+          hover: 'THR: the harvest throttle, one rate on each press  \u00b7  faster is louder',
           enabled: true,
           active: harvester.throttle === HarvestThrottle.Overburden,
           action: () => this.commandCycleThrottle(),
@@ -4577,7 +5467,10 @@ export class EchoRenderer {
         buttons.push({
           label: `LAND ${used}/${berths}`,
           enabled: used > 0,
-          active: used > 0,
+          active: false,
+          does: 'unload here',
+          reason: used > 0 ? undefined : 'hold is empty',
+          hover: 'LAND: put every hull aboard into the water here',
           action: () => this.commandDisembark(),
           refusal: 'hold is empty: select hulls and right-click the transport to board',
           // No key and no gesture: this button is the only way to unload.
@@ -4600,7 +5493,9 @@ export class EchoRenderer {
         const stats = structureStatsFor(kind);
         const price = priceOf(stats);
         buttons.push({
-          label: `${STRUCTURE_SHORT[kind]} ${priceTag(price)}`,
+          label: STRUCTURE_SHORT[kind],
+          bound: this.buildKeyFor(kind),
+          price: priceTag(price),
           enabled: affords(stockpile, price),
           active: false,
           action: () => this.armBuild(kind),
@@ -4612,7 +5507,9 @@ export class EchoRenderer {
 
     if (this.selected.size > 0) {
       buttons.push({
-        label: '✕',
+        label: 'deselect',
+        cross: true,
+        hover: 'Clear the selection',
         enabled: true,
         active: false,
         action: () => {
@@ -4644,6 +5541,14 @@ export class EchoRenderer {
     return codes.map((code) => keyLabel(code).toUpperCase()).join('/');
   }
 
+  /** The action whose key arms `kind`, or undefined for one with no key (§9). */
+  private buildKeyFor(kind: StructureKind): BindableAction | undefined {
+    if (kind === FACTION_STRUCTURE[this.faction]) return 'buildSignature';
+    return (Object.keys(BUILD_ACTION_KIND) as BindableAction[]).find(
+      (action) => BUILD_ACTION_KIND[action] === kind
+    );
+  }
+
   /**
    * The key an action is bound to, as the hint bar names it. Read off the live
    * bindings like the build keys above, because every key in §9's table is a
@@ -4667,11 +5572,11 @@ export class EchoRenderer {
       text = new Text({
         text: '',
         style: {
-          fontFamily: FONT_DISPLAY,
-          fontWeight: '600',
+          fontFamily: DRESS.fontDisplay,
+          fontWeight: DRESS.displayWeight,
           fontSize: 13,
-          letterSpacing: 2,
-          fill: UI.accent,
+          letterSpacing: this.kit.titleSpacing,
+          fill: CHROME.title,
         },
       });
       this.blockTitles.push(text);
@@ -4703,212 +5608,829 @@ export class EchoRenderer {
     let shown = 0;
     for (const [slot, title] of slots) {
       if (slot === undefined) continue;
-      this.plate(g, slot.x, blocks.y, slot.w, blocks.h, {
-        headerH: BLOCK_HEAD_H,
-        quiet: true,
-        // docs/ui-ux.md §12.5: the selection and command cards' rules take the
-        // navy's console accent, the legend for the doctrine marks drawn in
-        // the same ink. Every other block keeps the interface's own rule.
-        rule:
-          title === 'SELECTION' || title === 'COMMANDS'
-            ? FACTION_PALETTE[this.faction].consoleAccent
-            : undefined,
-      });
+      // Under the glass the scope is a round glass of its own with no title
+      // (docs/ui-ux.md §5, #2182): its bezel round the map is all it draws.
+      if (title === 'SCOPE' && this.scopeDisc() !== null) {
+        const scope = this.minimapRect();
+        this.kit.bezel(g, { x: scope.x, y: scope.y, w: scope.size, h: scope.size });
+        continue;
+      }
+      // The title first, since a dress may shape its header round the word:
+      // the Consortium's cartouche and the Directorate's title plate are cut
+      // to its drawn width.
       const label = this.blockTitle(shown++);
       label.visible = true;
       label.text = title;
-      label.position.set(slot.x + 8, blocks.y + 4);
-      if (title === 'PRODUCTION') this.paintProduction(g, slot, blocks.y, blocks.h);
-      if (title === 'FLEET') this.paintFleet(g, slot, blocks.y, blocks.h);
+      label.style.fill = CHROME.title;
+      label.position.set(slot.x + this.kit.titleAt.x, blocks.y + this.kit.titleAt.y);
+      this.kit.panel(
+        g,
+        { x: slot.x, y: blocks.y, w: slot.w, h: blocks.h },
+        {
+          // The frames rule no line under the fleet card's title: its first
+          // row of keys stands 20 under the title, where the rule would be.
+          headerH: title === 'FLEET' && DRESS.glass !== null ? undefined : this.kit.headH,
+          quiet: true,
+          titleW: label.width,
+          // docs/ui-ux.md §12.5: the selection and command cards' rules take the
+          // navy's console accent, the legend for the doctrine marks drawn in
+          // the same ink. Every other block keeps its dress's own rule.
+          rule:
+            title === 'SELECTION' || title === 'COMMANDS'
+              ? FACTION_PALETTE[this.faction].consoleAccent
+              : undefined,
+        }
+      );
+      // An instrument's frame is its dress's (§12.5): the scope and the
+      // section stand in a bezel drawn round the square they already hold.
+      if (title === 'SCOPE') {
+        const scope = this.minimapRect();
+        this.kit.bezel(g, { x: scope.x, y: scope.y, w: scope.size, h: scope.size });
+      }
+      if (title === 'SECTION') {
+        const section = this.sectionRect();
+        if (section !== null) {
+          this.kit.bezel(g, { x: section.x, y: section.y, w: section.size, h: section.size });
+        }
+      }
+      if (title === 'PRODUCTION') this.paintProduction(g, slot, blocks.y);
+      if (title === 'FLEET') this.paintFleet(g, slot, blocks.y);
+      if (title === 'COMMANDS') this.paintCommandPage(slot, blocks.y);
     }
     if (blocks.production === undefined) {
       for (const text of this.productionTexts) text.visible = false;
+      this.yardButtons = [];
+      this.yardSignature = '';
     }
     if (blocks.fleet === undefined) {
       for (const text of this.fleetTexts) text.visible = false;
+      // A dropped block takes its controls with it: a press on the bare glass
+      // where it stood is the console's, and recalls nothing.
+      this.fleetButtons = [];
+      this.fleetSignature = '';
     }
     for (let i = shown; i < this.blockTitles.length; i++) this.blockTitles[i]!.visible = false;
   }
 
   /**
-   * The production block: one row per yard, permanently on screen.
+   * What a yard's line is doing (docs/ui-ux.md §12.5, "The production card").
    *
-   * This is the console's whole argument in one panel. Production used to live
-   * behind the UNITS tab, so a commander had to go and look to find out whether
-   * anything was being built at all; here it is a fact the screen carries.
-   *
-   * One row per *yard*, because a yard is one line: `sim/systems/production.ts`
-   * works a single queue and a single `remainingS` per structure, and
-   * `OwnStructure` carries one `queue` and one `queueProgress`. A yard that
-   * could be running and is not says so rather than being left out, because
-   * an idle line is the thing worth noticing.
-   *
-   * The estimate is honest about the one thing that makes it slip: a starved
-   * line runs at the Thermal Draw's satisfaction rate (docs/economy.md §2), so
-   * the seconds remaining are divided by it. At a deficit the number grows,
-   * which is the correct reading and the reason the row carries it.
+   * One line a yard: `sim/systems/production.ts` works a single queue, and a
+   * refit takes the line in place of a hull, so what was queued waits behind
+   * it. A yard still going up can run no line, and one in a mission that
+   * withholds building has none to run, which is not idleness. The estimate is honest about the
+   * one thing that makes it slip: a starved line runs at the Thermal Draw's
+   * satisfaction (docs/economy.md §2), so the seconds left are divided by it.
    */
-  private paintProduction(g: Graphics, slot: { x: number; w: number }, y: number, h: number): void {
-    const yards = this.structures
-      .filter((st) => (PRODUCIBLE[st.kind]?.length ?? 0) > 0)
-      .sort((a, b) => a.id - b.id);
-
-    const rowH = 44;
-    const pad = 8;
-    let rowY = y + BLOCK_HEAD_H + 4;
-    let shown = 0;
-    for (const yard of yards) {
-      if (rowY + rowH > y + h - 4) break;
-      const name = structureStatsFor(yard.kind).name.toUpperCase();
-      const running = yard.queue.length > 0;
-      const kind = yard.queue[0];
-      const label = this.productionText(shown * 2);
-      label.visible = true;
-      label.text = running && kind !== undefined ? `${name}  ${UNIT_SHORT[kind]}` : `${name}  idle`;
-      label.style.fill = running ? UI.text : UI.textDim;
-      label.position.set(slot.x + pad, rowY + 4);
-
-      const eta = this.productionText(shown * 2 + 1);
-      eta.visible = true;
-      if (running && kind !== undefined) {
-        const total = statsFor(kind).buildTimeS;
-        const rate = Math.max(0.05, this.drawReport.satisfaction);
-        const left = Math.ceil(((1 - yard.queueProgress) * total) / rate);
-        const behind = yard.queue.length - 1;
-        eta.text = behind > 0 ? `${left}s  +${behind}` : `${left}s`;
-        eta.style.fill = rate < 1 ? UI.threat : UI.accent;
-      } else {
-        eta.text = '\u2014';
-        eta.style.fill = UI.textDim;
-      }
-      eta.position.set(slot.x + slot.w - pad - eta.width, rowY + 4);
-
-      // The line itself. An idle line keeps its track so the row still reads
-      // as a line rather than as a gap.
-      const trackY = rowY + 24;
-      const trackW = slot.w - pad * 2;
-      g.rect(slot.x + pad, trackY, trackW, 5).fill({ color: 0x000000, alpha: 0.5 });
-      if (running) {
-        g.rect(slot.x + pad, trackY, trackW * Math.max(0, Math.min(1, yard.queueProgress)), 5).fill(
-          {
-            color: UI.accent,
-          }
-        );
-      }
-      g.rect(slot.x + pad, trackY, trackW, 5).stroke({
-        width: 1,
-        color: UI.glassStroke,
-        alpha: 0.35,
-      });
-
-      rowY += rowH;
-      shown++;
+  private yardLine(yard: OwnStructure): YardLine {
+    const rate = Math.max(0.05, this.drawReport.satisfaction);
+    const left = (totalS: number, done: number): number => ((1 - done) * totalS) / rate;
+    if (yard.buildProgress < 1) {
+      return { does: 'rising', progress: yard.buildProgress, waiting: yard.queue };
     }
-
-    for (let i = shown * 2; i < this.productionTexts.length; i++) {
-      this.productionTexts[i]!.visible = false;
+    if (yard.refit !== undefined) {
+      const { kind, progress } = yard.refit;
+      return {
+        does: 'fitting',
+        subject: REFIT_STATS[kind].name.toUpperCase(),
+        code: REFIT_SHORT[kind],
+        progress,
+        leftS: left(refitLineTimeS(kind, this.faction), progress),
+        waiting: yard.queue,
+      };
     }
+    const kind = yard.queue[0];
+    if (kind === undefined) {
+      const locked = this.missionLock('construction') !== null;
+      return { does: locked ? 'withheld' : 'idle', progress: 0, waiting: [] };
+    }
+    return {
+      does: 'building',
+      subject: statsFor(kind).name.toUpperCase(),
+      code: UNIT_SHORT[kind],
+      progress: yard.queueProgress,
+      leftS: left(statsFor(kind).buildTimeS, yard.queueProgress),
+      waiting: yard.queue.slice(1),
+    };
   }
 
   /**
-   * The fleet block: what is in hand, what is assigned, and what the player
-   * owns — all of it own force, and none of it anybody else's.
+   * The production card as the glass frames draw it — docs/ui-ux.md §12.5,
+   * "The production card" (#2182): one row a yard, permanently on screen, and
+   * where the block is wide enough what production runs on in a column.
    *
-   * Two bands of 44 px chips over a census line. §11 puts the target floor at
-   * 44 px, and the chips are the pointer's way to recall a control group beside
-   * the digits §9 keeps fixed. Four rows of 44 px do not fit a block this
-   * tall, which is why the groups are chips laid across the width rather than
-   * a list: it is both denser and reachable, where a list of 15 px rows was
-   * neither.
-   *
-   * The census counts hulls and structures the player owns. A hostile total
-   * here would be docs/ui-ux.md §10.5's maphack in a numeral — the map-wide
-   * count that opaque contact handles exist to withhold, handed over in a
-   * friendlier font — so the block never reads `this.tracked` and never will.
+   * This is the console's whole argument in one panel. Production used to live
+   * behind the UNITS tab, so a commander had to go and look to find out whether
+   * anything was being built at all; here it is a fact the screen carries. A
+   * line that could be running and is not says so rather than being left out,
+   * because an idle line is the thing worth noticing, and more yards than rows
+   * are counted in the last one rather than dropped.
    */
-  private paintFleet(g: Graphics, slot: { x: number; w: number }, y: number, h: number): void {
-    const ROW = 44;
-    const pad = 6;
-    const held = this.selectedUnits();
-    const inner = slot.w - pad * 2;
-
-    const chip = (cx: number, cy: number, cw: number, on: boolean, hurt: boolean): void => {
-      g.rect(cx, cy, cw, ROW).fill({ color: UI.glass, alpha: on ? 0.85 : 0.4 });
-      g.rect(cx, cy, cw, ROW).stroke({
-        width: 1,
-        color: hurt ? UI.threat : UI.accent,
-        alpha: on ? 0.55 : 0.16,
-      });
-    };
-
-    let band = y + BLOCK_HEAD_H + 4;
-    let label = 0;
-    const text = (t: string, tx: number, ty: number, ink: number, size = 11): void => {
-      const node = this.fleetText(label++);
+  private paintProduction(g: Graphics, slot: { x: number; w: number }, y: number): void {
+    let used = 0;
+    /** A pooled word with its middle at `mid`, from `x` by `align`; its width. */
+    const word = (
+      t: string,
+      x: number,
+      mid: number,
+      look: WordLook,
+      align: 'left' | 'right' = 'left',
+      room?: number,
+      floor = 10
+    ): number => {
+      const node = this.productionText(used++);
       node.visible = true;
       node.text = t;
-      node.style.fill = ink;
-      node.style.fontSize = size;
-      node.position.set(tx, ty);
+      if (room === undefined) this.setLook(node, look);
+      else this.setFitted(node, look, room, floor);
+      const at = align === 'left' ? x : x - node.width;
+      node.position.set(Math.round(at), Math.round(mid - node.height / 2));
+      return node.width;
     };
-
-    // Band one: the hulls in hand when there are any, the groups when not, so
-    // the block is never a row of empty squares — the fault the mockup's own
-    // second pass existed to fix.
-    const COLS = 5;
-    const cw = (inner - 4 * (COLS - 1)) / COLS;
-    if (held.length > 0) {
-      held.slice(0, COLS).forEach((unit, i) => {
-        const cx = slot.x + pad + i * (cw + 4);
-        const hurt = unit.hp < unit.maxHp * 0.5;
-        chip(cx, band, cw, true, hurt);
-        text(UNIT_SHORT[unit.kind], cx + 4, band + 14, hurt ? UI.threat : UI.text, 10);
-      });
-      band += ROW + 4;
+    const done = (): void => {
+      for (let i = used; i < this.productionTexts.length; i++) {
+        this.productionTexts[i]!.visible = false;
+      }
+    };
+    // Every row and figure waits for the room's first word (§2): an empty
+    // `structures` before it is nothing heard, not a commander with no yard.
+    if (!this.heard) {
+      this.yardButtons = [];
+      this.yardSignature = '';
+      done();
+      return;
     }
 
-    // Band two: the control groups, 1-5 on one row. 6-9 and 0 are reachable by
-    // key and are left off rather than shrunk below the floor to fit.
-    for (let i = 0; i < COLS; i++) {
-      const key = i + 1;
-      const members = this.controlGroups.get(key)?.length ?? 0;
-      const cx = slot.x + pad + i * (cw + 4);
-      chip(cx, band, cw, members > 0, false);
-      text(String(key), cx + 6, band + 6, members > 0 ? UI.accent : UI.textDim, 12);
-      text(
-        members > 0 ? `\u00d7${members}` : '\u2014',
-        cx + 6,
-        band + 24,
-        members > 0 ? UI.text : UI.textDim,
-        10
+    const words = slot.w >= PROD.words;
+    const canBuild = this.economyShown();
+    const side = canBuild && slot.w >= PROD.column;
+    const left = slot.x + PROD.margin;
+    const rowW = side ? PROD.rowW : slot.w - PROD.margin * 2;
+    const right = left + rowW - PROD.right;
+    const yards = this.structures
+      .filter((st) => PRODUCTION_LINES.includes(st.kind))
+      .sort(
+        (a, b) => PRODUCTION_LINES.indexOf(a.kind) - PRODUCTION_LINES.indexOf(b.kind) || a.id - b.id
+      );
+    const lines = yards.map((yard) => this.yardLine(yard));
+    const runs = (line: YardLine): boolean => line.leftS !== undefined;
+
+    const running = lines.filter(runs).length;
+    if (yards.length > 0) {
+      word(
+        words ? `${running} YARD${running === 1 ? '' : 'S'} RUNNING` : `${running} RUNNING`,
+        Math.floor(slot.x + slot.w - this.kit.titleAt.x),
+        y + this.kit.titleAt.y + CARD.group,
+        { face: 'body', size: 12, fill: CHROME.textDim, spacing: 0.72 },
+        'right'
       );
     }
-    band += ROW + 6;
 
-    // Held back until the room has said how many there are (`heard`): an
-    // empty `units` before the first snapshot is nothing heard, not no fleet.
+    const rowTop = (row: number): number => y + PROD.top + row * PROD.pitch;
+    const nameLook = (fill: number): WordLook => ({
+      face: 'body',
+      size: 13,
+      weight: '600',
+      spacing: 0.78,
+      fill,
+    });
+    const small = (fill: number, italic = false): WordLook => ({
+      face: 'body',
+      size: 12,
+      fill,
+      italic,
+    });
+    const head = (icon: StripIcon | null, name: string, top: number, off = false): number => {
+      const ink = off ? this.kit.keyInk({ active: false, enabled: false }) : CHROME.textDim;
+      const { x, top: down, size } = PROD.icon;
+      if (icon !== null) drawStripIcon(g, icon, left + x, top + down, size, ink);
+      const w = word(name, left + PROD.text, top + PROD.upper, nameLook(off ? ink : CHROME.text));
+      return Math.max(left + PROD.does, left + PROD.text + w + 10);
+    };
+    const time = (leftS: number, top: number): void => {
+      const slow = this.drawReport.satisfaction < 1;
+      word(
+        clockLeft(leftS),
+        right,
+        top + PROD.time.mid,
+        { face: 'data', size: PROD.time.px, fill: slow ? UI.threat : CHROME.text },
+        'right',
+        PROD.time.room,
+        PROD.time.floor
+      );
+    };
+
+    const row = (yard: OwnStructure, line: YardLine, top: number): void => {
+      this.kit.chip(g, { x: left, y: top, w: rowW, h: PROD.h }, true, null);
+      const at = head(YARD_ICON[yard.kind] ?? 'structure', this.yardName(yard.kind), top);
+      const room = right - PROD.time.room - at;
+      if (line.subject !== undefined) {
+        const verb = words ? word(`${line.does} `, at, top + PROD.small, small(CHROME.textDim)) : 0;
+        word(
+          words ? line.subject : line.code!,
+          at + verb,
+          top + PROD.small,
+          small(CHROME.text),
+          'left',
+          room - verb
+        );
+        time(line.leftS!, top);
+      } else {
+        const rising = line.does === 'rising';
+        const says = !rising ? line.does : words ? 'under construction' : 'going up';
+        word(says, at, top + PROD.small, small(CHROME.textDim, true), 'left', room);
+        word(
+          rising ? `${Math.floor(line.progress * 100)}%` : '\u2014',
+          right,
+          top + PROD.small,
+          { face: 'body', size: 14, fill: CHROME.textDim },
+          'right'
+        );
+      }
+      const barW = words ? PROD.bar.words : PROD.bar.codes;
+      const { top: down, h } = PROD.bar;
+      const bx = left + PROD.text;
+      this.kit.track(g, { x: bx, y: top + down, w: barW, h });
+      const filled = barW * Math.max(0, Math.min(1, line.progress));
+      if (filled > 0) {
+        g.roundRect(bx, top + down, filled, h, Math.min(h, filled) / 2).fill({
+          color: UI.friendly,
+        });
+        if (filled > 4) {
+          g.rect(bx + 2, top + down + 1, filled - 4, 1).fill({ color: 0xffffff, alpha: 0.35 });
+        }
+      }
+      if (line.waiting.length > 0) this.paintQueue(g, line.waiting, left, right, top, words, word);
+    };
+
+    const over = yards.length > PROD.rows;
+    const alone = over ? PROD.rows - 1 : yards.length;
+    for (let i = 0; i < alone; i++) row(yards[i]!, lines[i]!, rowTop(i));
+    const rest = yards.slice(alone);
+    if (over) {
+      const top = rowTop(alone);
+      const others = lines.slice(alone);
+      this.kit.chip(g, { x: left, y: top, w: rowW, h: PROD.h }, true, null);
+      head(null, `+${rest.length} YARDS`, top);
+      const count = (does: (line: YardLine) => boolean, says: string): string | null => {
+        const n = others.filter(does).length;
+        return n === 0 ? null : `${n} ${says}`;
+      };
+      const says = [
+        count(runs, 'running'),
+        count((line) => line.does === 'idle', 'idle'),
+        count((line) => line.does === 'withheld', 'withheld'),
+        count((line) => line.does === 'rising', words ? 'under construction' : 'going up'),
+      ];
+      word(
+        says.filter((each) => each !== null).join(', '),
+        left + PROD.text,
+        top + PROD.lower,
+        small(CHROME.textDim),
+        'left',
+        right - left - PROD.text
+      );
+      const soonest = Math.min(...others.map((line) => line.leftS ?? Infinity));
+      if (soonest !== Infinity) time(soonest, top);
+    } else if (canBuild) {
+      // The kinds of yard not standing take the rows left over, bare: what a
+      // commander has not built is not a control and not a fault.
+      const absent = PRODUCTION_LINES.filter((kind) => !yards.some((st) => st.kind === kind));
+      const off = this.kit.keyInk({ active: false, enabled: false });
+      absent.slice(0, PROD.rows - alone).forEach((kind, i) => {
+        const top = rowTop(alone + i);
+        const at = head(YARD_ICON[kind] ?? 'structure', this.yardName(kind), top, true);
+        word('not built', at, top + PROD.small, small(off, true));
+      });
+    } else if (yards.length === 0) {
+      const top = rowTop(0);
+      this.kit.chip(g, { x: left, y: top, w: rowW, h: PROD.h }, false, null);
+      word('NO YARD', left + PROD.icon.x, top + PROD.h / 2, small(CHROME.textDim));
+    }
+    if (side) this.paintProductionSide(g, slot, y, yards, word);
+    done();
+
+    const signature = [left, rowW, y, canBuild, this.snapshotSeq].join('|');
+    if (signature === this.yardSignature) return;
+    this.yardSignature = signature;
+    const take = (yard: OwnStructure): void => {
+      // An armed placement holds the command card on CANCEL, and this press asks
+      // for the yard's page.
+      this.pendingBuild = null;
+      this.selected.clear();
+      this.selected.add(yard.id);
+      this.onSelectionChanged();
+    };
+    const box = (i: number) => ({ x: left, y: rowTop(i), w: rowW, h: PROD.h });
+    this.yardButtons = yards.slice(0, alone).map((yard, i) => ({
+      ...box(i),
+      label: this.yardName(yard.kind),
+      enabled: true,
+      active: false,
+      // Its page is the command card's, which a mission that withholds building
+      // keeps on the squad (`shownTab`).
+      hover: canBuild
+        ? `${this.yardName(yard.kind)}: press to select it and open its page  \u00b7  ` +
+          `then right-click the water to rally what it launches`
+        : `${this.yardName(yard.kind)}: press to select it`,
+      action: () => take(yard),
+    }));
+    if (over) {
+      this.yardButtons.push({
+        ...box(alone),
+        label: `+${rest.length} YARDS`,
+        enabled: true,
+        active: false,
+        hover: `${rest.length} more yards: press to select each in turn`,
+        action: () => {
+          const last = rest.findIndex((yard) => yard.id === this.lastYardTaken);
+          const next = rest[(last + 1) % rest.length]!;
+          this.lastYardTaken = next.id;
+          take(next);
+        },
+      });
+    }
+  }
+
+  /** A yard's name as the card prints it. */
+  private yardName(kind: StructureKind): string {
+    return structureStatsFor(kind).name.toUpperCase();
+  }
+
+  /**
+   * What waits behind a line, each class once in the order it is first made:
+   * whole names while all of them fit, or else codes, and past the row's room a
+   * count of the hulls left out (docs/ui-ux.md §12.5).
+   */
+  private paintQueue(
+    g: Graphics,
+    waiting: readonly UnitKind[],
+    left: number,
+    right: number,
+    top: number,
+    words: boolean,
+    word: (t: string, x: number, mid: number, look: WordLook) => number
+  ): void {
+    const { word: wordX, from, codesFrom, h, padX, gap } = PROD.queue;
+    const counts = new Map<UnitKind, number>();
+    for (const kind of waiting) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    const look: WordLook = {
+      face: 'body',
+      size: 12,
+      weight: '600',
+      spacing: 0.6,
+      fill: CHROME.chip,
+    };
+    if (words) {
+      word('queue', left + wordX, top + PROD.lower, {
+        face: 'body',
+        size: 12,
+        fill: CHROME.textDim,
+        italic: true,
+      });
+    }
+    const start = left + (words ? from : codesFrom);
+    const label = (kind: UnitKind, n: number, whole: boolean): string =>
+      (whole ? statsFor(kind).name.toUpperCase() : UNIT_SHORT[kind]) + (n > 1 ? ` \u00d7${n}` : '');
+    // Measured once per capsule and face: the bar is painted every frame.
+    const held = this.capsuleWidths;
+    const faces = `${DRESS.fontBody}|${this.faceEpoch}`;
+    if (held.faces !== faces) {
+      held.faces = faces;
+      held.style = new TextStyle({
+        fontFamily: DRESS.fontBody,
+        fontSize: look.size,
+        fontWeight: look.weight,
+        letterSpacing: look.spacing,
+      });
+      held.at.clear();
+    }
+    const width = (t: string): number => {
+      let w = held.at.get(t);
+      if (w === undefined) {
+        w = Math.ceil(CanvasTextMetrics.measureText(t, held.style!).width) + padX * 2;
+        held.at.set(t, w);
+      }
+      return w;
+    };
+    const entries = [...counts];
+    const fits = (all: string[]): boolean =>
+      start + all.reduce((sum, t) => sum + width(t) + gap, -gap) <= right;
+    let shown = entries.map(([kind, n]) => label(kind, n, true));
+    if (!words || !fits(shown)) {
+      const codes = entries.map(([kind, n]) => label(kind, n, false));
+      let keep = codes.length;
+      shown = codes;
+      while (keep > 0 && !fits(shown)) {
+        keep--;
+        const hidden = entries.slice(keep).reduce((sum, [, n]) => sum + n, 0);
+        shown = [...codes.slice(0, keep), `+${hidden}`];
+      }
+    }
+    let x = start;
+    for (const t of shown) {
+      const w = width(t);
+      const cy = top + PROD.lower - h / 2;
+      g.roundRect(x, cy, w, h, h / 2).fill(TAG_WELL);
+      g.roundRect(x + 0.5, cy + 0.5, w - 1, h - 1, h / 2).stroke({
+        width: 1,
+        color: CHROME.frame,
+        alpha: 0.2,
+      });
+      word(t, x + padX, top + PROD.lower, look);
+      x += w + gap;
+    }
+  }
+
+  /** What production runs on, in the column at the rows' right (§12.5). */
+  private paintProductionSide(
+    g: Graphics,
+    slot: { x: number; w: number },
+    y: number,
+    yards: readonly OwnStructure[],
+    word: (
+      t: string,
+      x: number,
+      mid: number,
+      look: WordLook,
+      align?: 'left' | 'right',
+      room?: number
+    ) => number
+  ): void {
+    const { hair, x: from, top, pitch, icon, text, value, right } = PROD.side;
+    const x = slot.x + PROD.rowW + from;
+    g.rect(slot.x + PROD.rowW + hair, y + top - 1, 1, PROD.pitch * PROD.rows - 10).fill({
+      color: CHROME.frame,
+      alpha: 0.18,
+    });
+    const { used, granted } = this.berths;
+    const queued = yards.reduce((sum, yard) => sum + yard.queue.length, 0);
+    const berths = `${used} / ${granted}`;
+    const { capacity, demand, satisfaction } = this.drawReport;
+    const draw = `${Math.round(capacity)} / ${Math.round(demand)}`;
+    const short = satisfaction < 1;
+    const items: Array<[StripIcon, string, string, number]> = [
+      [
+        'berths',
+        'BERTHS',
+        used >= granted
+          ? `${berths} \u2014 full`
+          : queued > 0
+            ? `${berths} \u2014 ${queued} queued`
+            : berths,
+        CHROME.text,
+      ],
+      [
+        'draw',
+        'DRAW',
+        short ? `${draw} short, lines at ${Math.round(satisfaction * 100)}%` : `${draw} covered`,
+        short ? UI.threat : CHROME.text,
+      ],
+      [
+        'crystal',
+        'CRYSTAL',
+        this.crystal >= 1
+          ? `${Math.floor(this.crystal).toLocaleString('en-US')} banked`
+          : 'none banked',
+        CHROME.text,
+      ],
+      ['rally', 'RALLY', this.rallyWords(yards), CHROME.text],
+    ];
+    items.forEach(([mark, name, says, ink], i) => {
+      const at = y + top + i * pitch;
+      drawStripIcon(g, mark, x, at + 1, icon, CHROME.textDim);
+      word(name, x + text, at + 6, {
+        face: 'body',
+        size: 12,
+        spacing: 0.96,
+        fill: CHROME.textDim,
+      });
+      word(
+        says,
+        x + text,
+        at + value + 6.5,
+        { face: 'body', size: 13, fill: ink },
+        'left',
+        slot.x + slot.w - right - x - text
+      );
+    });
+  }
+
+  /**
+   * Where the selected yard sends what it launches, by how far and which way
+   * from it, since a point in the water has no name to give; with no yard in
+   * hand, how many have a rally point set. Of several it is the one selected
+   * last, as it is for the page a selection opens (`onSelectionChanged`).
+   */
+  private rallyWords(yards: readonly OwnStructure[]): string {
+    let yard: OwnStructure | undefined;
+    for (const id of this.selected) yard = yards.find((each) => each.id === id) ?? yard;
+    if (yard === undefined) {
+      const set = yards.filter((each) => each.rally !== undefined).length;
+      return set === 0
+        ? 'none set'
+        : `${set} of ${yards.length} yard${yards.length === 1 ? '' : 's'}`;
+    }
+    if (yard.rally === undefined) return 'none set';
+    const dx = yard.rally.x - yard.x;
+    const dy = yard.rally.y - yard.y;
+    const bearing = (Math.round((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360;
+    const far = Math.round(Math.hypot(dx, dy) / 10) * 10;
+    return `${far.toLocaleString('en-US')} m at ${String(bearing).padStart(3, '0')}\u00b0`;
+  }
+
+  /**
+   * The fleet card as the glass frames draw it — docs/ui-ux.md §12.5, "The
+   * fleet card" (#2182): the census in the title row, then three rows of
+   * controls 44 units tall. The hulls in hand, the lead and then the next or
+   * the rest; the control groups 1 to 5; and the hulls that wait on their
+   * commander. Each part that acts is a control, so the keys are the pointer's route
+   * beside the digits §9 keeps fixed, and the idle row is the press that goes
+   * to a stalled Harvester.
+   *
+   * All of it is own force. The census counts hulls and structures the player
+   * owns: a hostile total here would be docs/ui-ux.md §10.5's maphack in a
+   * numeral — the map-wide count that opaque contact handles exist to
+   * withhold, handed over in a friendlier font — so the card never reads
+   * `this.tracked` and never will.
+   */
+  private paintFleet(g: Graphics, slot: { x: number; w: number }, y: number): void {
+    const left = slot.x + FLEET.margin;
+    const inner = slot.w - FLEET.margin * 2;
+    const p = y + this.kit.titleAt.y;
+    const H = FLEET.h;
+    const held = this.selectedUnits();
+
+    let label = 0;
+    /** A pooled word in `face` at `size`, its middle at `mid`, from `x` by `align`. */
+    const word = (
+      t: string,
+      x: number,
+      mid: number,
+      look: WordLook,
+      align: 'left' | 'centre' | 'right' = 'left'
+    ): Text => {
+      const node = this.fleetText(label++);
+      node.visible = true;
+      this.setLook(node, look);
+      node.text = t;
+      const at = align === 'left' ? x : align === 'centre' ? x - node.width / 2 : x - node.width;
+      node.position.set(Math.round(at), Math.round(mid - node.height / 2));
+      return node;
+    };
+    /** The frames' hull bar: a dark well, the share in `fill`, a glint along its top. */
+    const bar = (bx: number, by: number, bw: number, share: number, fill: number): void => {
+      const bh = FLEET.chip.bar.h;
+      g.roundRect(bx, by, bw, bh, bh / 2).fill({ color: 0x000000, alpha: 0.45 });
+      const filled = bw * Math.max(0, Math.min(1, share));
+      if (filled > 0) {
+        g.roundRect(bx, by, filled, bh, Math.min(bh, filled) / 2).fill({ color: fill });
+        if (filled > 4)
+          g.rect(bx + 2, by + 1, filled - 4, 1).fill({ color: 0xffffff, alpha: 0.35 });
+      }
+    };
+
+    // The title row: the census at the title's right, held back until the
+    // room has said how many there are (`heard`): an empty `units` before the
+    // first snapshot is nothing heard, not no fleet (§2).
     if (this.heard) {
       const hulls = this.units.length;
       const built = this.structures.length;
-      text(
+      word(
         `${hulls} HULL${hulls === 1 ? '' : 'S'} \u00b7 ${built} STRUCTURE${built === 1 ? '' : 'S'}`,
-        slot.x + pad,
-        Math.min(band, y + h - 18),
-        UI.text,
-        10
+        Math.floor(slot.x + slot.w - this.kit.titleAt.x),
+        p + FLEET.census,
+        { face: 'body', size: 12, fill: CHROME.textDim, spacing: 0.24 },
+        'right'
       );
     }
 
+    // The hulls in hand: the lead, then the next, or the rest counted.
+    const rowHulls = p + FLEET.rows.hulls;
+    const cw = (inner - FLEET.chip.gap) / 2;
+    const hullChip = (cx: number, hulls: readonly OwnUnit[], words: string, live = true): void => {
+      this.kit.chip(g, { x: cx, y: rowHulls, w: cw, h: H }, live, null);
+      const c = FLEET.chip;
+      drawStripIcon(g, 'hull', cx + c.icon.x, rowHulls + c.icon.top, c.icon.size, CHROME.textDim);
+      word(words, cx + c.word.x, rowHulls + c.word.mid, {
+        face: 'body',
+        size: c.word.size,
+        weight: '600',
+        spacing: 0.78,
+        fill: CHROME.text,
+      });
+      let hp = 0;
+      let maxHp = 0;
+      for (const hull of hulls) {
+        hp += hull.hp;
+        maxHp += hull.maxHp;
+      }
+      const share = maxHp > 0 ? hp / maxHp : 0;
+      bar(
+        cx + c.bar.x,
+        rowHulls + c.bar.top,
+        cw - c.bar.x - c.bar.right,
+        share,
+        share < 0.5 ? UI.threat : UI.friendly
+      );
+      // `S` while the hull runs silent, or every one of the rest does.
+      if (hulls.every((hull) => hull.silentRunning)) {
+        const badge = word('S', 0, rowHulls + c.badge.mid, {
+          face: 'data',
+          size: 12,
+          weight: '600',
+          fill: CHROME.tells,
+        });
+        const bw = Math.ceil(badge.width) + c.badge.padX * 2;
+        const bx = cx + cw - c.badge.right - bw;
+        const by = rowHulls + c.badge.mid - c.badge.h / 2;
+        g.roundRect(bx, by, bw, c.badge.h, 5).fill({ color: CHROME.tells, alpha: 0.1 });
+        badge.position.x = Math.round(bx + c.badge.padX);
+      }
+    };
+    if (held.length === 0) {
+      this.kit.chip(g, { x: left, y: rowHulls, w: inner, h: H }, false, null);
+      word('NO HULL SELECTED', left + FLEET.idle.x, rowHulls + FLEET.idle.mid, {
+        face: 'body',
+        size: 12,
+        spacing: 0.24,
+        fill: CHROME.textDim,
+      });
+    } else {
+      const lead = held[0]!;
+      hullChip(left, [lead], UNIT_SHORT[lead.kind]);
+      const second = left + cw + FLEET.chip.gap;
+      if (held.length === 1) {
+        this.kit.chip(g, { x: second, y: rowHulls, w: cw, h: H }, false, null);
+      } else if (held.length === 2) {
+        hullChip(second, [held[1]!], UNIT_SHORT[held[1]!.kind]);
+      } else {
+        // No control, so it is drawn as the wells are and not as a key.
+        hullChip(second, held.slice(1), `+${held.length - 1}`, false);
+      }
+    }
+
+    // The control groups, 1 to 5: 6 to 9 are reachable by key and are left
+    // off rather than shrunk below the floor to fit.
+    const rowGroups = p + FLEET.rows.groups;
+    const kw = (inner - FLEET.key.gap * (FLEET.key.count - 1)) / FLEET.key.count;
+    const groupSizes: number[] = [];
+    for (let i = 0; i < FLEET.key.count; i++) {
+      const key = i + 1;
+      // The living: a key live over a sunk group would answer a press with
+      // nothing (§7), and the group forgets its dead only when it is recalled.
+      const members = this.livingGroup(key).length;
+      groupSizes.push(members);
+      const kx = left + i * (kw + FLEET.key.gap);
+      this.kit.chip(g, { x: kx, y: rowGroups, w: kw, h: H }, members > 0, null);
+      word(
+        String(key),
+        kx + kw / 2,
+        rowGroups + FLEET.key.digit,
+        { face: 'data', size: 18, fill: members > 0 ? CHROME.text : CHROME.textDim },
+        'centre'
+      );
+      word(
+        members > 0 ? `\u00d7${members}` : '\u2013',
+        kx + kw / 2,
+        rowGroups + FLEET.key.tally,
+        { face: 'data', size: 12, fill: CHROME.textDim },
+        'centre'
+      );
+    }
+
+    // The hulls that wait on their commander: a Harvester the server reports
+    // idle, mined out or without a yard (§5's idle notice). Its words wait for
+    // the first snapshot, as the census does.
+    const rowIdle = p + FLEET.rows.idle;
+    const waiting = this.heard ? this.units.filter((unit) => unit.idle !== undefined).length : 0;
+    const idleBox = { x: left, y: rowIdle, w: inner, h: H };
+    if (waiting > 0) {
+      const state = { active: true, enabled: true, armed: true };
+      this.kit.key(g, idleBox, state);
+      word(`IDLE \u2014 ${waiting} WAITING`, left + FLEET.idle.x, rowIdle + FLEET.idle.mid, {
+        face: 'body',
+        size: 12,
+        weight: '600',
+        spacing: 0.24,
+        fill: this.kit.keyInk(state),
+        // It waits on the player, so its words are lit as the strip's alert is.
+        lit: true,
+      });
+    } else {
+      this.kit.chip(g, idleBox, false, null);
+      if (this.heard) {
+        word('IDLE \u2014 NONE', left + FLEET.idle.x, rowIdle + FLEET.idle.mid, {
+          face: 'body',
+          size: 12,
+          spacing: 0.24,
+          fill: CHROME.textDim,
+        });
+      }
+    }
+
     for (let i = label; i < this.fleetTexts.length; i++) this.fleetTexts[i]!.visible = false;
+
+    // The controls, rebuilt only when what they act on has changed.
+    const signature = [
+      slot.x,
+      slot.w,
+      p,
+      this.selectionSeq,
+      this.snapshotSeq,
+      groupSizes.join(','),
+      waiting,
+    ].join('|');
+    if (signature === this.fleetSignature) return;
+    this.fleetSignature = signature;
+    const buttons: BarButton[] = [];
+    if (held.length > 0) {
+      const alone = (unit: OwnUnit, x: number): void => {
+        const name = statsFor(unit.kind).name;
+        buttons.push({
+          x,
+          y: rowHulls,
+          w: cw,
+          h: H,
+          label: UNIT_SHORT[unit.kind],
+          enabled: true,
+          active: false,
+          hover: `${name}: press to select it alone`,
+          action: () => {
+            this.selected.clear();
+            this.selected.add(unit.id);
+            this.onSelectionChanged();
+          },
+        });
+      };
+      alone(held[0]!, left);
+      // The rest's chip is a well: which of them a press would take is
+      // nothing the chip says.
+      if (held.length === 2) alone(held[1]!, left + cw + FLEET.chip.gap);
+    }
+    groupSizes.forEach((members, i) => {
+      const key = i + 1;
+      // The hint line says how to fill an empty key at rest and on a press.
+      const says =
+        members > 0
+          ? `Group ${key}: press to select ${members === 1 ? 'the one in it' : `its ${members}`}, twice to go to ${members === 1 ? 'it' : 'them'}`
+          : `Group ${key} is empty: Ctrl and ${key} put the selection in it`;
+      buttons.push({
+        x: left + i * (kw + FLEET.key.gap),
+        y: rowGroups,
+        w: kw,
+        h: H,
+        label: String(key),
+        enabled: members > 0,
+        active: false,
+        hover: says,
+        refusal: members > 0 ? undefined : says,
+        action: () => this.controlGroup(key, false),
+      });
+    });
+    if (waiting > 0) {
+      buttons.push({
+        ...idleBox,
+        label: 'IDLE',
+        enabled: true,
+        active: true,
+        armed: true,
+        hover: 'Press to select the next waiting Harvester and go to it',
+        action: () => this.takeNextIdle(),
+      });
+    }
+    this.fleetButtons = buttons;
   }
 
-  /** Pooled, for the same reason the button labels are — see `blockTitle`. */
+  /**
+   * The idle row's press: the next Harvester that waits on its commander, in
+   * hand alone and centred on, round them all in turn (docs/ui-ux.md §12.5).
+   * By id, so the round goes on from the last one taken whether or not that
+   * one has gone back to work since.
+   */
+  private takeNextIdle(): void {
+    const waiting = this.units
+      .filter((unit) => unit.idle !== undefined)
+      .sort((a, b) => a.id - b.id);
+    const next = waiting.find((unit) => unit.id > this.lastIdleTaken) ?? waiting[0];
+    if (next === undefined) return;
+    this.lastIdleTaken = next.id;
+    this.selected.clear();
+    this.selected.add(next.id);
+    this.onSelectionChanged();
+    this.centreOnSelection(this.controlsStudy);
+  }
+
+  /**
+   * Pooled, for the same reason the button labels are — see `blockTitle`. Its
+   * face, size and ink are set where it is drawn (`paintFleet`).
+   */
   private fleetText(index: number): Text {
     let text = this.fleetTexts[index];
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 11, letterSpacing: 1, fill: UI.text },
+        style: { fontFamily: DRESS.fontData, fontSize: 12, fill: CHROME.text },
       });
       this.fleetTexts.push(text);
       this.hud.addChild(text);
@@ -4922,7 +6444,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 12, letterSpacing: 1, fill: UI.text },
+        style: { fontFamily: DRESS.fontData, fontSize: 12, letterSpacing: 1, fill: CHROME.text },
       });
       this.productionTexts.push(text);
       this.hud.addChild(text);
@@ -4935,9 +6457,8 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 12, fill: UI.text },
+        style: { fontFamily: DRESS.fontData, fontSize: KEY.line.px, fill: CHROME.text },
       });
-      text.anchor.set(0.5);
       this.barTexts.push(text);
       this.hud.addChild(text);
     }
@@ -4949,13 +6470,47 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 10, fill: UI.textDim },
+        style: { fontFamily: DRESS.fontData, fontSize: KEY.line.px, fill: CHROME.textDim },
       });
-      text.anchor.set(0.5);
       this.barPriceTexts.push(text);
       this.hud.addChild(text);
     }
     return text;
+  }
+
+  private barCapText(index: number): Text {
+    let text = this.barCapTexts[index];
+    if (text === undefined) {
+      text = new Text({
+        text: '',
+        style: { fontFamily: DRESS.fontData, fontSize: KEY.cap.px, fill: CHROME.textDim },
+      });
+      this.barCapTexts.push(text);
+      this.hud.addChild(text);
+    }
+    return text;
+  }
+
+  /** Sets a pooled word's look. Each is a re-render, so set only on a change. */
+  private setLook(node: Text, look: WordLook): void {
+    const style = node.style;
+    const title = look.face === 'title';
+    const family = title
+      ? DRESS.fontDisplay
+      : look.face === 'body'
+        ? DRESS.fontBody
+        : DRESS.fontData;
+    if (style.fontFamily !== family) style.fontFamily = family;
+    if (style.fontSize !== look.size) style.fontSize = look.size;
+    const weight = title ? DRESS.displayWeight : (look.weight ?? '400');
+    if (style.fontWeight !== weight) style.fontWeight = weight;
+    const spacing = look.spacing ?? 0;
+    if (style.letterSpacing !== spacing) style.letterSpacing = spacing;
+    const slant = look.italic === true ? 'italic' : 'normal';
+    if (style.fontStyle !== slant) style.fontStyle = slant;
+    if (style.fill !== look.fill) style.fill = look.fill;
+    // Asked of every word, since a pooled one that was lit may say another.
+    this.glowText(node, look.lit === true ? look.fill : null, STRIP.glow.alert);
   }
 
   private drawCommandBar(): void {
@@ -4964,7 +6519,11 @@ export class EchoRenderer {
 
     const screenWidth = this.hudWidth();
     const barY = this.hudHeight() - CONSOLE_HEIGHT;
-    this.plate(this.hudGraphics, -1, barY, screenWidth + 2, CONSOLE_HEIGHT + 1);
+    this.kit.band(
+      this.hudGraphics,
+      { x: -1, y: barY, w: screenWidth + 2, h: CONSOLE_HEIGHT },
+      'top'
+    );
     this.paintConsoleBlocks(this.hudGraphics);
 
     // Everything the model and its layout read, as one string. Same string,
@@ -4984,6 +6543,9 @@ export class EchoRenderer {
       // as its refusal, and one lock swapped for another kept the count and
       // the old words until the next snapshot rebuilt the bar (#1721).
       this.missionLocks.map((lock) => `${lock.ability}:${lock.reason}`).join(','),
+      // SILENT's line says what the fleet's own noise does to its hearing.
+      this.peakSig,
+      this.fleetSilent,
       screenWidth,
       barY,
     ].join('|');
@@ -5006,8 +6568,9 @@ export class EchoRenderer {
     const canBuild = this.economyShown();
     // One production tab per yard rather than a single UNITS tab, because a
     // whole navy's roster does not fit twelve cells and §9 makes the yard the
-    // page. BUILD, FOUNDRY and SLIPWAY never move; only the tail of the strip
-    // changes, which is where SQUAD has always come and gone.
+    // page. BUILD, FOUNDRY and SLIPWAY lead, and at full pitch they never move:
+    // only the tail of the strip changes, which is where SQUAD has always come
+    // and gone. A row closed up in a narrow window shares its room afresh.
     const strip: Array<{ label: string; active: boolean; open: () => void }> = [];
     const page = (yard: StructureKind): void => {
       strip.push({
@@ -5045,35 +6608,50 @@ export class EchoRenderer {
         },
       });
     }
+    // The row gives up MENU's cap first, whose key the hint line names second,
+    // right after `MENU`, so it outlasts the cap; then the tabs' width, evenly.
+    const { edge, inset, gap } = TABS;
+    const room = screenWidth - 2 * edge - gap - 2 * inset;
+    const menuW = room >= strip.length * TABS.pitch + MENU.w ? MENU.w : MENU.short;
+    const pitch = Math.min(
+      TABS.pitch,
+      Math.max(TABS.min, Math.floor((room - menuW) / strip.length))
+    );
+    const tabsX = edge + inset;
     const tabButtons: BarButton[] = [];
-    let tabX = 10;
-    for (const tab of strip) {
-      const w = tab.label.length * 7.5 + 22;
+    strip.forEach((tab, i) => {
       tabButtons.push({
-        x: tabX,
+        x: tabsX + i * pitch,
         y: barY,
-        w,
+        w: pitch - TABS.between,
         h: TAB_HEIGHT,
         label: tab.label,
         enabled: true,
         active: tab.active,
         action: tab.open,
+        tab: true,
       });
-      tabX += w + 4;
-    }
+    });
+    this.tabRow.tabsX = edge;
+    this.tabRow.tabsW = strip.length * pitch + 2 * inset;
+    this.tabRow.y = barY;
 
     // §9.5's menu, reachable by the pointer. Esc is the keyboard's door, and a
     // hand on the mouse should not have to go looking for a key to leave the
     // water, so the way out sits on the bar like every other order does.
-    const menuW = 'MENU'.length * 7.5 + 22;
+    const menuX = screenWidth - edge - menuW;
+    this.tabRow.menuX = menuX;
+    this.tabRow.menuW = menuW;
     tabButtons.push({
-      x: screenWidth - 10 - menuW,
+      x: menuX,
       y: barY,
       w: menuW,
       h: TAB_HEIGHT,
       label: 'MENU',
       enabled: true,
       active: false,
+      tab: true,
+      menu: true,
       action: () => {
         this.leaveNavigation();
         this.callbacks.onOpenMenu();
@@ -5082,26 +6660,15 @@ export class EchoRenderer {
 
     const model = this.buildBarModel();
     const blocks = this.consoleBlocks();
-    const card = blocks.commands;
 
     // The command card: a grid rather than a row, which is what buys the
     // target floor (§11). The old row gave every button 40 px of height and as much
     // width as its label wanted, so a long roster ran off a narrow screen and
     // the fix was to truncate the labels. A grid spends the console's height
     // instead — four columns of equal cells, three rows deep — so a cell is
-    // 44 px or better on any width the console itself fits on, and a label
-    // never has to lose its price to make room.
-    const COLS = 4;
-    const ROWS = 3;
-    const gap = 4;
-    const pad = 4;
-    const gridX = card.x + pad;
-    const gridY = blocks.y + BLOCK_HEAD_H + pad;
-    const gridW = card.w - pad * 2;
-    const gridH = blocks.h - BLOCK_HEAD_H - pad * 2;
-    const cellW = (gridW - gap * (COLS - 1)) / COLS;
-    const cellH = Math.max(BAR_BUTTON_HEIGHT, (gridH - gap * (ROWS - 1)) / ROWS);
-
+    // 44 px tall on any width the console itself fits on, and a label never
+    // has to lose its price to make room.
+    const at = this.commandCell(blocks.commands, blocks.y);
     // More than twelve offers is a roster the card cannot hold. Rather than
     // shrink the cells under the floor, entries yield — and *which* is written
     // down (docs/ui-ux.md §9) rather than being whatever the push order happened
@@ -5111,57 +6678,317 @@ export class EchoRenderer {
     // Lowest rank goes first, and within a rank the later entry goes, so the
     // authored order still decides among equals. Survivors keep that order, so
     // a cell moves only when something above it actually left.
-    const shown = yieldToCells(model, COLS * ROWS);
-    const buttons = shown.map((entry, i) => {
-      const col = i % COLS;
-      const row = Math.floor(i / COLS);
-      return {
-        ...entry,
-        x: gridX + col * (cellW + gap),
-        y: gridY + row * (cellH + gap),
-        w: cellW,
-        h: cellH,
-      } satisfies BarButton;
-    });
+    const shown = yieldToCells(model, KEY.grid.cols * KEY.grid.rows);
+    const buttons = shown.map((entry, i) => ({ ...entry, ...at(i) }) satisfies BarButton);
     return [...buttons, ...tabButtons];
   }
 
+  /** Where the command card's `i`th cell stands, from the frames' grid (`KEY`). */
+  private commandCell(
+    card: { x: number; w: number },
+    y: number
+  ): (i: number) => { x: number; y: number; w: number; h: number } {
+    const { margin, gap, rowGap, top, h, cols } = KEY.grid;
+    const w = (card.w - margin * 2 - gap * (cols - 1)) / cols;
+    return (i) => ({
+      x: card.x + margin + (i % cols) * (w + gap),
+      y: y + top + Math.floor(i / cols) * (h + rowGap),
+      w,
+      h,
+    });
+  }
+
+  /**
+   * The page the card shows, at its title's right (docs/ui-ux.md §12.5, "The
+   * command card"), and on the squad page what its orders go to: one class
+   * counted, as the selection card counts it, or several as hulls.
+   */
+  private paintCommandPage(slot: { x: number; w: number }, y: number): void {
+    let text = this.commandPage;
+    if (text === null) {
+      text = new Text({ text: '', style: { fontFamily: DRESS.fontBody, fontSize: 12 } });
+      this.commandPage = text;
+      this.hud.addChild(text);
+    }
+    const tab = this.shownTab;
+    let words =
+      tab === 'units'
+        ? structureStatsFor(this.activePage).name.toUpperCase()
+        : TAB_LABEL[tab].toUpperCase();
+    const units = tab === 'squad' ? this.selectedUnits() : [];
+    if (units.length > 0) {
+      const name = statsFor(units[0]!.kind).name.toUpperCase();
+      const one = units.every((unit) => unit.kind === units[0]!.kind);
+      const counted = units.length === 1 ? name : `${units.length} ${one ? name : 'HULLS'}`;
+      words += ` \u00b7 ${counted}`;
+    }
+    this.setLook(text, { face: 'body', size: 12, fill: CHROME.textDim, spacing: 0.72 });
+    text.text = words;
+    text.position.set(
+      Math.floor(slot.x + slot.w - this.kit.titleAt.x - text.width),
+      Math.round(y + this.kit.titleAt.y + CARD.group - text.height / 2)
+    );
+  }
+
   private paintCommandBar(g: Graphics): void {
+    // The cells no order fills are faint wells, so the grid keeps its shape.
+    const blocks = this.consoleBlocks();
+    const at = this.commandCell(blocks.commands, blocks.y);
+    const cells = this.barButtons.filter((button) => button.tab !== true).length;
+    for (let i = cells; i < KEY.grid.cols * KEY.grid.rows; i++) this.kit.slot(g, at(i));
+    const tabPx = this.fitTabWords();
     this.barButtons.forEach((button, i) => {
-      const alpha = button.enabled ? 1 : 0.35;
-      // Neon is edges, never fills (docs/style-neon-noir.md): activeness lives
-      // in the bevel's brightness; inactive bevels dim to 40 %.
-      g.roundRect(button.x, button.y, button.w, button.h, 6).fill({
-        color: button.active ? UI.glass : 0x000000,
-        alpha: alpha * (button.active ? 0.9 : 0.45),
-      });
-      g.roundRect(button.x, button.y, button.w, button.h, 6).stroke({
-        width: 1,
-        color: UI.glassStroke,
-        alpha: alpha * (button.active ? 1 : 0.4),
-      });
-      const text = this.barText(i);
-      text.visible = true;
-      text.text = button.label;
-      text.style.fill = button.enabled ? UI.text : UI.textDim;
-      // A priced cell shares its height between the label and the price.
-      const lift = button.price === undefined ? 0 : 8;
-      text.position.set(button.x + button.w / 2, button.y + button.h / 2 - lift);
-      const price = this.barPriceText(i);
-      price.visible = button.price !== undefined;
-      if (button.price !== undefined) {
-        price.text = button.price;
-        price.alpha = alpha;
-        price.position.set(button.x + button.w / 2, button.y + button.h / 2 + lift);
-        if (button.priceMark === true) this.drawDoctrineMark(g, price, button.price);
+      // A key is its dress's (docs/ui-ux.md §12.5): what does not change is
+      // that one stands where the Console's grid put it, and says the same.
+      const state = {
+        active: button.active,
+        enabled: button.enabled,
+        tab: button.tab === true,
+        armed: button.armed === true,
+      };
+      this.kit.key(g, button, state);
+      const name = this.barText(i);
+      name.visible = true;
+      name.text = button.label;
+      if (button.menu === true) this.paintMenu(g, button, i);
+      else if (button.tab === true) {
+        const { spacing } = this.kit.tabWord;
+        this.setLook(name, { face: 'title', size: tabPx, spacing, fill: this.kit.keyInk(state) });
+        // Pixi's width ends with the last letter, with no spacing after it.
+        name.position.set(
+          Math.round(button.x + (button.w - name.width) / 2),
+          Math.round(button.y + (button.h - name.height) / 2)
+        );
+        this.barPriceText(i).visible = false;
+        this.barCapText(i).visible = false;
+      } else this.paintKey(g, button, state, i);
+    });
+    for (const pool of [this.barTexts, this.barPriceTexts, this.barCapTexts]) {
+      for (let i = this.barButtons.length; i < pool.length; i++) pool[i]!.visible = false;
+    }
+  }
+
+  /**
+   * The one size the tab row's words are set at: the kit's, stepped down until
+   * the longest stands in its tab. Fitted once per row, width and face, as
+   * `setFitted` is per word, since a size change costs a measure.
+   */
+  private fitTabWords(): number {
+    const { px: size, spacing } = this.kit.tabWord;
+    const tabs = this.barButtons
+      .map((button, i) => ({ button, i }))
+      .filter(({ button }) => button.tab === true && button.menu !== true);
+    const key = [
+      ...tabs.map(({ button }) => button.label),
+      tabs[0]?.button.w,
+      size,
+      DRESS.fontDisplay,
+      this.faceEpoch,
+    ].join('|');
+    if (this.tabFit.key === key) return this.tabFit.px;
+    let px = size;
+    tabs.forEach(({ button, i }, at) => {
+      const end = at === 0 || at === tabs.length - 1;
+      const room = button.w - 2 * (end ? TABS.clearEnd : TABS.clear);
+      const word = this.barText(i);
+      word.text = button.label;
+      this.setLook(word, { face: 'title', size: px, spacing, fill: CHROME.textDim });
+      while (px > TABS.floor && word.width > room) {
+        px -= 1;
+        word.style.fontSize = px;
       }
     });
-    for (let i = this.barButtons.length; i < this.barTexts.length; i++) {
-      this.barTexts[i]!.visible = false;
+    this.tabFit = { key, px };
+    return px;
+  }
+
+  /**
+   * MENU, the door to §9.5's menu, as the glass frames draw it (docs/ui-ux.md
+   * §12.5, "The tab row and MENU"): three lines, the word, and `Esc` in a cap,
+   * the other door's key, while that key would open the same menu.
+   */
+  private paintMenu(g: Graphics, button: BarButton, i: number): void {
+    const mid = button.y + button.h / 2;
+    const { icon, word } = MENU;
+    drawStripIcon(g, 'menu', button.x + icon.x, mid - icon.size / 2, icon.size, CHROME.text);
+    const name = this.barText(i);
+    this.setLook(name, {
+      face: 'body',
+      size: word.px,
+      weight: '600',
+      spacing: word.spacing,
+      fill: CHROME.text,
+    });
+    name.position.set(button.x + word.x, Math.round(mid - name.height / 2));
+    this.barPriceText(i).visible = false;
+    const cap = this.barCapText(i);
+    cap.visible = button.w >= MENU.w && this.escapeOpensMenu();
+    if (!cap.visible) return;
+    cap.text = 'ESC';
+    this.setLook(cap, { face: 'data', size: KEY.cap.px, weight: '600', fill: CHROME.textDim });
+    const w = Math.ceil(cap.width) + KEY.cap.padX * 2;
+    const x = button.x + button.w - MENU.capRight - w;
+    this.capWell(g, x, Math.round(mid - KEY.cap.h / 2), w);
+    cap.position.set(x + KEY.cap.padX, Math.round(mid - cap.height / 2));
+  }
+
+  /** A key cap's dark well, `KEY.cap.h` tall. */
+  private capWell(g: Graphics, x: number, y: number, w: number): void {
+    g.roundRect(x, y, w, KEY.cap.h, 5).fill({ color: 0x000000, alpha: 0.2 });
+    g.roundRect(x + 0.5, y + 0.5, w - 1, KEY.cap.h - 1, 5).stroke({
+      width: 1,
+      color: 0xffffff,
+      alpha: 0.07,
+    });
+  }
+
+  /**
+   * Whether a press of `Esc` now would open §9.5's menu, or let go of something
+   * first: the keydown handler's own chain, less the selection box, which lasts
+   * one drag and would blink MENU's cap on each. A strip readout's open line is
+   * the shell's (`StripReadouts.tsx`), which closes it before this chain runs.
+   */
+  private escapeOpensMenu(): boolean {
+    return (
+      !this.navigating &&
+      this.destination === null &&
+      !this.pendingAttackMove &&
+      this.pendingBuild === null
+    );
+  }
+
+  /**
+   * One command key as the glass frames draw it (docs/ui-ux.md §12.5, "The
+   * command card"): the order's name at its upper left, its key's cap at the
+   * upper right and one line under the name. A narrow key has no cap and no
+   * line that only says what a press does, which the hint line says at rest.
+   */
+  private paintKey(g: Graphics, button: BarButton, state: KeyState, i: number): void {
+    const wide = button.w >= KEY.wide;
+    const x = button.x + (wide ? KEY.name.x : KEY.narrow.x);
+    const right = button.x + button.w - (wide ? KEY.right : KEY.narrow.right);
+    const ink = this.kit.keyInk(state);
+    const lit = button.enabled && button.active;
+    /** Stands `text` at `tx`, its middle `mid` under the key's top. */
+    const stand = (text: Text, tx: number, mid: number): void => {
+      text.visible = true;
+      text.position.set(Math.round(tx), Math.round(button.y + mid - text.height / 2));
+    };
+    const name = this.barText(i);
+    const line = this.barPriceText(i);
+    const cap = this.barCapText(i);
+    line.visible = false;
+    cap.visible = false;
+
+    if (button.cross === true) {
+      const spec = wide ? KEY.cross : KEY.narrowCross;
+      drawStripIcon(
+        g,
+        'cross',
+        button.x + spec.x,
+        button.y + (button.h - spec.size) / 2,
+        spec.size,
+        ink
+      );
+      this.setLook(name, { face: 'body', size: spec.px, fill: ink });
+      stand(name, button.x + spec.wordX, button.h / 2);
+      return;
     }
-    for (let i = this.barButtons.length; i < this.barPriceTexts.length; i++) {
-      this.barPriceTexts[i]!.visible = false;
+
+    // The first of these that is so. A greyed key says why, in its own ink: a
+    // reason is read. A live key's warning stands before its price, in the asks
+    // ink: the press costs the silence (§7, #2182). What a press does is said
+    // of a live key alone, since of a greyed one it would be untrue.
+    const reason = button.enabled ? undefined : button.reason;
+    const warn = button.enabled ? button.warn : undefined;
+    const says =
+      reason ??
+      warn ??
+      button.price ??
+      button.state ??
+      (button.enabled && wide ? button.does : undefined);
+
+    const { px, floor, spacing } = KEY.name;
+    this.setFitted(
+      name,
+      { face: 'body', size: px, weight: '600', spacing, fill: ink, lit },
+      right - x,
+      floor
+    );
+    stand(name, x, wide || says !== undefined ? KEY.name.mid : button.h / 2);
+
+    const caption = wide ? this.capOf(button.bound) : null;
+    if (caption !== null) {
+      cap.text = caption;
+      this.setLook(cap, {
+        face: 'data',
+        size: KEY.cap.px,
+        weight: '600',
+        fill: button.enabled ? CHROME.textDim : ink,
+      });
+      const w = Math.ceil(cap.width) + KEY.cap.padX * 2;
+      const cx = button.x + button.w - KEY.cap.right - w;
+      // A name that leaves it no room keeps the room: the hint line names the key.
+      if (x + name.width + KEY.cap.gap <= cx) {
+        this.capWell(g, cx, button.y + KEY.cap.top, w);
+        stand(cap, cx + KEY.cap.padX, KEY.cap.top + KEY.cap.h / 2);
+      }
     }
+
+    if (says === undefined) return;
+    line.text = says;
+    const priced = reason === undefined && warn === undefined && button.price !== undefined;
+    const shot = priced && button.priceInk === 'shot';
+    const look: WordLook = {
+      // A price, a reach and a depth in the data face, and words in the body.
+      face: priced ? 'data' : 'body',
+      size: KEY.line.px,
+      weight: shot ? '600' : '400',
+      fill: !button.enabled
+        ? ink
+        : warn !== undefined || (priced && button.priceInk === 'asks')
+          ? CHROME.asks
+          : lit
+            ? ink
+            : shot
+              ? CHROME.text
+              : CHROME.textDim,
+      lit: lit && warn === undefined,
+    };
+    this.setFitted(line, look, right - x, KEY.line.floor);
+    stand(line, x, KEY.line.mid);
+    if (priced && button.priceMark === true) this.drawDoctrineMark(g, line);
+  }
+
+  /**
+   * The bound key as a cap writes it, or null where there is none to show: an
+   * order with no key, one the player has unbound, or any while the study's
+   * NAV flies on the keyboard and a press would move the camera (§9).
+   */
+  private capOf(action: BindableAction | undefined): string | null {
+    if (action === undefined || this.bindings[action] === '' || this.navigating) return null;
+    const label = this.keyHint(action);
+    return label === 'SPACE' ? 'SPC' : label;
+  }
+
+  /** Sets a word's look, then steps its size down until it stands in `room`. */
+  private setFitted(text: Text, look: WordLook, room: number, floor: number): void {
+    const key = [text.text, room, look.face, look.size, look.weight, look.spacing].join('|');
+    const fit = `${key}|${DRESS.fontBody}|${DRESS.fontData}|${this.faceEpoch}`;
+    const held = this.wordFits.get(text);
+    // Fitted once per word, room and face, since a size change costs a measure
+    // and the bar is painted every frame.
+    if (held !== undefined && held.fit === fit) {
+      this.setLook(text, { ...look, size: held.px });
+      return;
+    }
+    let px = look.size;
+    this.setLook(text, { ...look, size: px });
+    while (px > floor && text.width > room) {
+      px -= 1;
+      text.style.fontSize = px;
+    }
+    this.wordFits.set(text, { fit, px });
   }
 
   // --- Commands shared by keyboard and the command bar ----------------------
@@ -5588,6 +7415,12 @@ export class EchoRenderer {
     if (this.refusedByMission('mines')) return;
     const units = this.selectedUnits();
     if (units.length === 0) return;
+    // `M` refuses with the cell's words, as `N` does.
+    const refusal = mineRefusal(units);
+    if (refusal !== null) {
+      this.refuse(refusal);
+      return;
+    }
     this.callbacks.onLayMine(units.map((u) => u.id));
   }
 
@@ -5859,6 +7692,78 @@ export class EchoRenderer {
     this.worldRev++;
     this.slot = slot;
     this.faction = faction;
+    // docs/ui-ux.md §12.5, rule 5: a seat wears its own navy's dress, and only
+    // in a match. Until `wearDress` puts it on, the HUD stands in plate VI.
+    this.navyKit = kitFor(FACTION_DRESS[faction]);
+    // Ask for its faces now: a lobby lasts seconds and a font file arrives in
+    // one, so the first frame of the match is usually set in the real face.
+    void loadDressFaces(this.navyKit.dress);
+  }
+
+  /**
+   * Put this HUD's dress in force and bring its labels into it.
+   *
+   * The active dress is a module binding, as the palette's `UI` is, so the
+   * first line makes this renderer's dress the one every draw below reads. The
+   * rest runs once per change of dress, which is once a match: a label keeps
+   * the face and the ink it was built with until told otherwise, so each is
+   * walked and moved role for role. Only a chrome ink moves. A label inked for
+   * what it reports (a SIG band, a resource, a threat) matches no chrome ink
+   * and is left as it is.
+   *
+   * A canvas label demands no font of the page, so the dress's two files are
+   * asked for here, and the labels are re-set when they land: one rasterised
+   * against the fallback stack keeps the fallback until its style next changes.
+   */
+  private wearDress(): void {
+    // §12.5 rule 5: a navy's dress is worn in a match. A seat is assigned in
+    // the lobby, and re-assigned on every card a commander tries there, so the
+    // dress waits for the room's first snapshot, which no lobby sends.
+    this.kit = this.heard ? this.navyKit : kitFor('plate');
+    const dress = setHudDress(this.kit.dress.name);
+    if (dress === this.wornDress) return;
+    const from = this.wornDress;
+    this.wornDress = dress;
+    // The scope's cached ground carries its frame, in the dress's ink, and
+    // the section's carries the ribbon's two rules.
+    this.minimapCachedSize = 0;
+    this.sectionProfileKey = '';
+    const roles = ['text', 'textDim', 'tells'] as const;
+    const visit = (node: Container, chrome: boolean): void => {
+      if (node instanceof Text) {
+        const style = node.style;
+        if (style.fontFamily === from.fontDisplay) {
+          style.fontFamily = dress.fontDisplay;
+          style.fontWeight = dress.displayWeight;
+        } else if (style.fontFamily === from.fontData) {
+          style.fontFamily = dress.fontData;
+        }
+        const role = chrome ? roles.find((r) => style.fill === from.ink[r]) : undefined;
+        if (role !== undefined) style.fill = dress.ink[role];
+      }
+      for (const child of node.children) visit(child as Container, chrome);
+    };
+    visit(this.hud, true);
+    visit(this.overlay, false);
+    // After the walk, which moved them as data labels wherever the two faces
+    // were one string: the strip's words are the body face's, by name.
+    for (const text of this.bodyFaced) text.style.fontFamily = dress.fontBody;
+    for (const title of this.blockTitles) title.style.letterSpacing = this.kit.titleSpacing;
+    void loadDressFaces(dress).then(() => {
+      if (this.destroyed || this.wornDress !== dress) return;
+      // Pixi caches a font's ascent and descent the first time it measures in
+      // it, which here was before the file arrived, so against the fallback.
+      // Drop those and nudge every label: one laid out on the fallback's
+      // metrics and drawn in the real face is cut along its foot.
+      CanvasTextMetrics.clearMetrics();
+      this.faceEpoch++;
+      const reset = (node: Container): void => {
+        if (node instanceof Text) node.style.update();
+        for (const child of node.children) reset(child as Container);
+      };
+      reset(this.hud);
+      reset(this.overlay);
+    });
   }
 
   setMap(map: MapPayload): void {
@@ -6015,9 +7920,10 @@ export class EchoRenderer {
 
   /**
    * The floating DOM panels over the water, in canvas px (GameCanvas,
-   * `watchPanels`). The chart draws nothing for them; a mission marker's name
-   * only keeps out from under them (docs/ui-ux.md §10.5, #1662), because the
-   * panels are opaque glass and a name under one is no name.
+   * `watchPanels`). The chart draws nothing for them. Three things keep out from
+   * under them, because the panels are opaque glass: a mission marker's name
+   * (docs/ui-ux.md §10.5, #1662), the words of the Directorate's legend and
+   * the depth ordered beside the ladder (§12.5, #2182).
    */
   setPanelRects(rects: readonly PanelRect[]): void {
     const key = rects
@@ -6035,8 +7941,7 @@ export class EchoRenderer {
    * The DOM panels standing on the hint line's row, in canvas px (GameCanvas,
    * `watchPanels`): the free-water study's legend (docs/free-water-slice.md
    * §9). The hint yields to these alone, a clause at a time, and not to the
-   * floating panels over the water, whose rects keep a marker's name out from
-   * under them and nothing else.
+   * floating panels over the water, which stand clear of its row.
    */
   setHintRowPanels(rects: readonly PanelRect[]): void {
     this.hintRowPanels = rects;
@@ -6217,6 +8122,8 @@ export class EchoRenderer {
     this.lastTrackHitAt = null;
     this.selected.clear();
     this.controlGroups.clear();
+    this.lastIdleTaken = -1;
+    this.lastYardTaken = -1;
     this.marks = [];
     this.loggedMarks.clear();
     this.hazards = [];
@@ -7181,15 +9088,148 @@ export class EchoRenderer {
     // The map ends here. Every pass below paints screen space — panels, the
     // edge flash, the drag box — and sits outside the loudness ladder, which
     // ranks marks on the map (docs/map-visuals.md §5).
+    this.wearDress();
     this.drawHud();
     // After the HUD, so the flash sits over the panels it warns through.
     this.drawExposureFlashes();
     this.drawMarquee();
     this.drawDepthRibbon();
+    // After the ribbon: the bare hint starts past the readout's capsule.
+    this.drawHintLine();
+    // After the hint: the legend's words give way to its capsule.
+    this.drawShallowsLegend();
     this.drawCommandBar();
     this.drawMinimap();
     this.drawSection();
     this.drawInfoPanel();
+    this.syncGlass();
+  }
+
+  /**
+   * Lay the glass under the HUD's panes (§12.5, rule 1): each a rectangle the
+   * Console already draws, the strip, the tab row and MENU, the ribbon and
+   * the console's blocks. The console's band is no pane: the water stands
+   * between its blocks, as it does in the frames the glass was taken from.
+   */
+  private syncGlass(): void {
+    if (this.glass === null) return;
+    const panes: PaneRect[] = [];
+    // Where the DOM panels stand, read before this frame writes a pane, so
+    // the read costs no second layout. Their marks are cut out with the rest.
+    const holes: Array<Pick<PaneRect, 'x' | 'y' | 'w' | 'h' | 'round'>> = [];
+    if (DRESS.glass !== null && floatingPanels.size > 0) {
+      const origin = this.glass.host.getBoundingClientRect();
+      for (const panel of floatingPanels) {
+        const r = panel.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        holes.push({
+          x: (r.left - origin.left) / this.uiScale,
+          y: (r.top - origin.top) / this.uiScale,
+          w: r.width / this.uiScale,
+          h: r.height / this.uiScale,
+        });
+      }
+    }
+    if (DRESS.glass !== null) {
+      const width = this.hudWidth();
+      panes.push({
+        key: 'strip',
+        x: STRIP_PANE.side,
+        y: STRIP_PANE.top,
+        w: width - STRIP_PANE.side * 2,
+        h: STRIP_PANE.height,
+        small: true,
+      });
+      const tube = this.ladderTube();
+      if (tube !== null) {
+        const r = { x: RIBBON_PANE_X, y: tube.y - RIBBON_END, w: RIBBON_PANE_WIDTH };
+        const h = tube.h + RIBBON_END * 2;
+        panes.push({ key: 'ribbon', ...r, h, round: true, small: true, plain: true });
+      }
+      // The tab row's capsules are as tall as a tab. At 44 px the small band
+      // leaves a tab's words a field; `type` (glassPane.ts) narrows the band
+      // only for a capsule shorter than that.
+      const tabs = this.tabRow;
+      if (tabs.menuW > 0) {
+        const row = { y: tabs.y, h: TAB_HEIGHT, round: true, small: true, plain: true, type: 14 };
+        panes.push({ key: 'tabs', x: tabs.tabsX, w: tabs.tabsW, ...row });
+        panes.push({ key: 'menu', x: tabs.menuX, w: tabs.menuW, ...row });
+      }
+      // The two capsules over the console (docs/ui-ux.md §2, #2182): the depth
+      // readout's while it is drawn, and the hint's while it carries a
+      // refusal or an armed key's prompt. Each in its frame's rim, the hint's
+      // lit faintly in asks.
+      const capsule = { round: true, small: true, plain: true } as const;
+      if (this.readoutCapsule !== null) {
+        panes.push({
+          key: 'readout',
+          ...this.readoutCapsule,
+          ...capsule,
+          rimInk: CAPSULE_RIM.readout,
+        });
+      }
+      if (this.hintCapsule !== null) {
+        panes.push({
+          key: 'hint',
+          ...this.hintCapsule,
+          ...capsule,
+          rimInk: CAPSULE_RIM.hint,
+          lit: true,
+        });
+      }
+      const blocks = this.consoleBlocks();
+      // The scope is a round glass of its own, the map inscribed in its field
+      // (docs/ui-ux.md §5, #2182).
+      const disc = this.scopeDisc();
+      if (disc !== null) {
+        const r = disc.d / 2;
+        panes.push({
+          key: 'scope',
+          x: disc.cx - r,
+          y: disc.cy - r,
+          w: disc.d,
+          h: disc.d,
+          round: true,
+          plain: true,
+          scope: true,
+        });
+      }
+      for (const [key, slot] of [
+        ['section', blocks.section],
+        ['selection', blocks.selection],
+        ['fleet', blocks.fleet],
+        ['commands', blocks.commands],
+        ['production', blocks.production],
+      ] as const) {
+        if (slot === undefined) continue;
+        panes.push({ key, x: slot.x, y: blocks.y, w: slot.w, h: blocks.h });
+      }
+    }
+    this.glass.sync(DRESS, panes, this.uiScale);
+    holes.push(...panes);
+    const boxes = holes.map((p) => `${p.x},${p.y},${p.w},${p.h},${p.round === true}`);
+    const maskKey = [DRESS.name, ...boxes].join('|');
+    if (maskKey !== this.glassMaskKey) {
+      this.glassMaskKey = maskKey;
+      const m = this.glassMask.clear();
+      // Each in the outline its glass is cut from, and not its box: a box takes
+      // the marks and the overlay's tint out of the corners too, where no glass
+      // stands, and a capsule read as sitting in a dark rectangle.
+      if (DRESS.glass !== null) {
+        for (const { x, y, w, h, round } of holes) {
+          const outline = outlinePath(shapeFor(DRESS.glass, w, h, 1, { round }));
+          m.setTransform(1, 0, 0, 1, x, y).path(new GraphicsPath(outline));
+        }
+      }
+      if (holes.length > 0) {
+        m.fill({ color: 0xffffff });
+        this.overlay.setMask({ mask: m, inverse: true });
+      } else {
+        this.overlay.mask = null;
+      }
+      // Both ways: no glass stands until a match's first snapshot (`wearDress`).
+      m.visible = holes.length > 0;
+    }
   }
 
   /** True — and the stamp is taken — when a layer's inputs have changed. */
@@ -8784,63 +10824,6 @@ export class EchoRenderer {
   }
 
   /**
-   * Draw one plate VI card: glass, one bevel with one halo, corner registration
-   * ticks, and the thin cyan rule under a header band where a panel has one.
-   *
-   * Every HUD panel goes through here so the anatomy exists in exactly one
-   * place. The halo is drawn before the bevel so the 1px core sits on top of
-   * its own bloom rather than under it; `quiet` is the section's inactive
-   * state, which keeps the glass and drops the halo rather than greying out.
-   *
-   * Ticks are eight short rects rather than a rounded rect, because the survey
-   * marks are the point: docs/style-neon-noir.md caps a radius at 4px and asks
-   * for registration marks instead, and a rounded panel reads as a web card
-   * rather than as an instrument.
-   */
-  private plate(
-    g: Graphics,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    opts: { headerH?: number; quiet?: boolean; rule?: number } = {}
-  ): void {
-    const quiet = opts.quiet === true;
-    g.rect(x, y, w, h).fill({
-      color: UI.glass,
-      alpha: quiet ? PLATE.QUIET_FILL_ALPHA : PLATE.FILL_ALPHA,
-    });
-    if (!quiet) {
-      g.rect(x, y, w, h).stroke({
-        width: PLATE.HALO_WIDTH,
-        color: UI.glassStroke,
-        alpha: PLATE.HALO_ALPHA,
-      });
-    }
-    g.rect(x, y, w, h).stroke({
-      width: 1,
-      color: UI.glassStroke,
-      alpha: quiet ? PLATE.QUIET_BEVEL_ALPHA : PLATE.BEVEL_ALPHA,
-    });
-    if (opts.headerH !== undefined) {
-      g.rect(x, y + opts.headerH, w, 1).fill({
-        color: opts.rule ?? UI.accent,
-        alpha: PLATE.HEADER_RULE_ALPHA,
-      });
-    }
-    const t = PLATE.TICK;
-    for (const [cx, cy, sx, sy] of [
-      [x, y, 1, 1],
-      [x + w, y, -1, 1],
-      [x, y + h, 1, -1],
-      [x + w, y + h, -1, -1],
-    ] as const) {
-      g.rect(sx > 0 ? cx : cx - t, sy > 0 ? cy : cy - 1, t, 1).fill({ color: UI.glassStroke });
-      g.rect(sx > 0 ? cx : cx - 1, sy > 0 ? cy : cy - t, 1, t).fill({ color: UI.glassStroke });
-    }
-  }
-
-  /**
    * Rule 5's one texture, rebuilt only when the viewport changes.
    *
    * It is its own layer and its own Graphics because it is drawn once per
@@ -8858,18 +10841,21 @@ export class EchoRenderer {
   private buildGrain(): void {
     const w = Math.ceil(this.hudWidth());
     const h = Math.ceil(this.hudHeight());
-    const key = `${w}x${h}:${ACTIVE_PALETTE.name}`;
+    const key = `${w}x${h}:${ACTIVE_PALETTE.name}:${DRESS.name}`;
     if (key === this.grainKey) return;
     this.grainKey = key;
     const g = this.grainGraphics;
     g.clear();
+    // The texture is the plate VI card's rule 5 and the Directorate's brushed
+    // gunmetal. Brass, nacre and paper carry none.
+    if (this.kit.grainAlpha === 0) return;
     const consoleTop = h - CONSOLE_HEIGHT;
     // 135°, so the stroke runs the same way as the plates' own bevel light.
     for (let c = -h; c < w; c += GRAIN.SPACING_PX) {
       g.moveTo(c, 0).lineTo(c + TOP_BAR_HEIGHT, TOP_BAR_HEIGHT);
       g.moveTo(c + consoleTop, consoleTop).lineTo(c + h, h);
     }
-    g.stroke({ width: 1, color: UI.text, alpha: GRAIN.ALPHA });
+    g.stroke({ width: 1, color: CHROME.text, alpha: this.kit.grainAlpha });
   }
 
   /**
@@ -8889,26 +10875,220 @@ export class EchoRenderer {
    *
    * Returns the width it occupied, so the strip can lay out after it.
    */
-  private drawSigMeter(g: Graphics, x: number, now: number): number {
-    // Before the room's first snapshot (`heard`) the meter states no figure
-    // and still stands, because §1.4 keeps own loudness always on screen: an
-    // empty frame over `SIG --- / 100` in dim ink, the pre-snapshot form §3 defines.
-    // `---` keeps the readout's three digits, so nothing shifts when the first
-    // snapshot lands, and the count line waits with the figure it explains.
-    const y = 8;
-    this.loudLabel.visible = this.heard;
+  /**
+   * §3's two lines, worded before anything of the strip is drawn. The
+   * instrument stands in one row since #2182 — the value, the tube, then the
+   * second line — so the band under it and every readout after it need the
+   * row's width, and the width is the words'.
+   *
+   * Before the room's first snapshot (`heard`) the meter states no figure and
+   * still stands, because §1.4 keeps own loudness always on screen: an empty
+   * frame beside `SIG --- / 100` in dim ink, the pre-snapshot form §3 defines.
+   * `---` keeps the readout's three digits, so nothing shifts when the first
+   * snapshot lands, and the count line waits with the figure it explains.
+   */
+  private wordSig(): void {
     if (!this.heard) {
-      g.rect(x, y, SIG_METER.W, SIG_METER.H)
-        .fill({ color: 0x000000, alpha: 0.5 })
-        .stroke({ width: 1, color: UI.glassStroke });
-      this.sigLabel.text = 'SIG --- / 100';
-      this.sigLabel.style.fill = UI.textDim;
-      this.sigLabel.position.set(x, y + SIG_METER.H + 4);
-      return SIG_METER.W;
+      this.sigLabel.text = '---';
+      this.sigLabel.style.fill = CHROME.textDim;
+      this.glowText(this.sigLabel, null, STRIP.glow.peak);
+      return;
+    }
+    const peak = this.peakSig;
+    const figure = Math.round(Math.max(0, peak)).toString().padStart(3, '0');
+    this.sigLabel.text = figure;
+    this.sigLabel.style.fill = sigColor(peak);
+    // Lit on the glass alone: the plate VI card keeps its unlit strip.
+    const lit = DRESS.glass !== null;
+    this.glowText(this.sigLabel, lit ? sigColor(peak) : null, STRIP.glow.peak);
+    // §3's readout whole, as the control speaks it: `SIG`, the value, `/ 100`.
+    this.spoken.sig = `${this.sigWord.text} ${figure} ${this.sigOf.text}`;
+
+    const loud = this.units.filter((u) => u.sig > SIG_BANDS.LOUD).length;
+    // Kept, because the line explaining this label quotes the same count and a
+    // second `filter` over the same set is the "written twice" rule broken in
+    // the one place it would be hardest to notice: the explanation sits
+    // directly beside the label it would disagree with.
+    this.loudCount = loud;
+    const n = this.units.length;
+    // `ALL` while a mission's order is in force: the orders panel reads the
+    // set the order binds, and the word says this figure is every hull.
+    const all = this.boundSig === null ? '' : 'ALL ';
+    this.loudLabel.text = `${all}${n} UNIT${n === 1 ? '' : 'S'} \u00b7 ${loud} LOUD`;
+    this.loudLabel.style.fill = loud > 0 ? UI.sigMid : CHROME.textDim;
+
+    // What your own noise is doing to your hearing, in words, after the count.
+    // The bed makes this audible; §11 requires it also be readable.
+    this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent));
+    this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
+  }
+
+  /** Whether the Consortium's legend is this strip's to carry (§12.5, "Two legends"). */
+  private hasKlaxon(): boolean {
+    // Whether or not its bend is live, so it waits on no figure the snapshot
+    // carries. It waits on the snapshot itself: before it the strip wears
+    // plate VI (§12.5 rule 5), and a lobby's seat changes with every card
+    // tried there.
+    return this.heard && this.faction === FACTION_COMBAT.KLAXON.FACTION;
+  }
+
+  /**
+   * How wide §3's column is from `SIG` at `stage` (`STRIP_GIVES`): the value
+   * and `/ 100`, a gap, the tube, a gap and the second line's slot.
+   *
+   * The slot is held at the line's widest common forms, `ALL 00 UNITS · 00
+   * LOUD` and the mix's longest word, the way the readout's zero padding holds
+   * its own digits: a fleet growing from 9 hulls to 10, a mission's order
+   * adding `ALL` or the plant spinning up would otherwise shift every cell
+   * after it. A wider line still widens it, and so does the Consortium's
+   * legend under it where that is the longer. A strip that runs short gives
+   * up the word's room first and the count's later; `widest` asks for the
+   * column with the line at its widest all the same, which `stripStage`
+   * measures by.
+   */
+  private sigRowWidth(stage: number, widest = false): number {
+    const meter =
+      this.sigWord.width +
+      STRIP.ofGap +
+      this.sigLabel.width +
+      (stage < STRIP_GIVES.hundred ? STRIP.ofGap + this.sigOf.width : 0) +
+      SIG_ROW_GAP +
+      sigTubeWidth(stage);
+    if (stage >= STRIP_GIVES.line) return meter;
+    this.measureSlots();
+    const census = Math.max(
+      stage < STRIP_GIVES.countRoom ? this.censusSlotW : 0,
+      widest ? this.countWidestW[this.boundSig === null ? 0 : 1] : 0,
+      this.heard ? this.loudLabel.width : 0
+    );
+    const band = Math.max(
+      widest || stage < STRIP_GIVES.wordRoom ? this.bandSlotW : 0,
+      this.heard ? this.bandLabel.width : 0
+    );
+    const line = census + STRIP.dot * 2 + band;
+    const legend = this.hasKlaxon() ? this.klaxonLegend.width : 0;
+    return meter + SIG_ROW_GAP + Math.ceil(Math.max(line, legend));
+  }
+
+  /**
+   * The slots `sigRowWidth` holds and the count at its widest, measured again
+   * only when their face changes or its file lands (`faceEpoch`): the mix's
+   * word has five forms, and measuring each every frame would buy the same
+   * numbers sixty times a second.
+   */
+  private measureSlots(): void {
+    const face =
+      `${String(this.loudLabel.style.fontFamily)}|` +
+      `${String(this.bandLabel.style.fontFamily)}|${this.faceEpoch}`;
+    if (face === this.slotFace) return;
+    this.slotFace = face;
+    const count = (text: string): number =>
+      CanvasTextMetrics.measureText(text, this.loudLabel.style).width;
+    this.censusSlotW = count(SIG_CENSUS_SLOT);
+    SIG_COUNT_WIDEST.forEach((text, i) => (this.countWidestW[i] = count(text)));
+    this.bandSlotW = 0;
+    for (const slot of SIG_BAND_SLOTS) {
+      this.bandSlotW = Math.max(
+        this.bandSlotW,
+        CanvasTextMetrics.measureText(slot, this.bandLabel.style).width
+      );
+    }
+  }
+
+  /**
+   * Draws §3's instrument from `x`, worded by `wordSig`: `SIG`, the value and
+   * `/ 100`, the tube with its scale, then the second line and, for the
+   * Consortium, its legend under it (docs/ui-ux.md §12.5, "What stands on the
+   * glass"). Every piece stands inside the pane's field, off its rim band
+   * (§12.5 rule 3): the stop marks from 17, the numerals' feet by 55.
+   *
+   * `stage` is what the strip has given up (`STRIP_GIVES`), and three of its
+   * steps are this instrument's: `/ 100`, half the tube, and the second line.
+   */
+  private drawSigMeter(g: Graphics, x: number, now: number, stage: number): void {
+    const w = sigTubeWidth(stage);
+    const h = SIG_METER.H;
+    this.sigWord.position.set(x, Math.round(STRIP.mid - this.sigWord.height / 2));
+    const valueX = x + this.sigWord.width + STRIP.ofGap;
+    this.sigLabel.position.set(valueX, Math.round(STRIP.mid - this.sigLabel.height / 2));
+    // `/ 100` on the value's baseline. One face, so a box's baseline sits the
+    // same fraction down it at any size, and the larger box's foot is the
+    // longer by that fraction of the difference.
+    this.sigOf.position.set(
+      valueX + this.sigLabel.width + STRIP.ofGap,
+      Math.round(this.sigLabel.y + BASELINE_SHARE * (this.sigLabel.height - this.sigOf.height))
+    );
+    this.sigOf.visible = stage < STRIP_GIVES.hundred;
+    const readout = this.sigOf.visible ? this.sigOf : this.sigLabel;
+    const tubeX = readout.x + readout.width + SIG_ROW_GAP;
+    const y = STRIP.tube;
+    this.sigTube.x = tubeX;
+    this.sigTube.y = y;
+    this.sigTube.w = w;
+
+    // The scale is the tube's, and a pane keeps the scale it houses (rule 4):
+    // a tick every 5, longer every 10, and the four numerals under it.
+    for (let v = 0; v <= 100; v += 5) {
+      const major = v % 10 === 0;
+      const tx = Math.round(tubeX + (w * v) / 100);
+      g.rect(tx, y - (major ? 6 : 3), 1, major ? 5 : 2).fill({
+        color: CHROME.textDim,
+        alpha: major ? 0.55 : 0.3,
+      });
+    }
+    for (let i = 0; i < SIG_NUMERALS.length; i++) {
+      const numeral = this.sigNumerals[i]!;
+      const at = tubeX + (w * SIG_NUMERALS[i]!) / 100;
+      // The ends align to the tube's ends, the stops centre on their marks.
+      const left =
+        i === 0 ? at : i === SIG_NUMERALS.length - 1 ? at - numeral.width : at - numeral.width / 2;
+      numeral.position.set(Math.round(left), STRIP.numerals);
+    }
+    // The second line waits with the figure it explains (`heard`), the mix's
+    // word after its count and the legend under both.
+    const lined = this.heard && stage < STRIP_GIVES.line;
+    this.loudLabel.visible = lined;
+    this.bandLabel.visible = lined;
+    this.klaxonLegend.visible = lined && this.hasKlaxon();
+    const lineX = tubeX + w + SIG_ROW_GAP;
+    this.loudLabel.position.set(lineX, STRIP.label);
+    this.bandLabel.position.set(
+      this.loudLabel.x + this.loudLabel.width + STRIP.dot * 2,
+      STRIP.label
+    );
+    if (this.bandLabel.visible) {
+      g.circle(
+        this.loudLabel.x + this.loudLabel.width + STRIP.dot,
+        STRIP.label + this.loudLabel.height / 2,
+        1.2
+      ).fill({ color: CHROME.textDim });
+    }
+    this.klaxonLegend.position.set(lineX, STRIP.label + STRIP.legendDrop);
+
+    const bar = { x: tubeX, y, w, h };
+    if (!this.heard) {
+      this.kit.housing(g, bar, SIG_STOPS);
+      this.kit.housingOver(g, bar, SIG_STOPS);
+      g.rect(tubeX, y, w, h).stroke({ width: 1, color: CHROME.frame });
+      return;
     }
 
     const peak = this.peakSig;
     const ink = sigColor(peak);
+
+    // The band legend under the tube: the two bands the peak is not in, as
+    // unlit enamel in their own inks, so the stops say what they divide.
+    for (let i = 0; i < SIG_NUMERALS.length - 1; i++) {
+      const from = SIG_NUMERALS[i]!;
+      const to = SIG_NUMERALS[i + 1]!;
+      if (peak >= from && (peak < to || to === 100)) continue;
+      const left = tubeX + (w * from) / 100 + (i === 0 ? 0 : 3);
+      const right = tubeX + (w * to) / 100 - (i === 2 ? 0 : 3);
+      g.roundRect(left, y + h + 3, right - left, 2.5, 1.2).fill({
+        color: sigColor(from),
+        alpha: 0.35,
+      });
+    }
 
     // The hold decays toward the live value; it never drags it up.
     const elapsed = now - this.sigHoldAt;
@@ -8924,9 +11104,10 @@ export class EchoRenderer {
     if (red && !this.sigBandWasRed) this.sigFlashAt = now;
     this.sigBandWasRed = red;
 
-    const w = SIG_METER.W;
-    const h = SIG_METER.H;
-    g.rect(x, y, w, h).fill({ color: 0x000000, alpha: 0.5 });
+    // §12.5 rule 4: the housing is the dress's, and the scale it houses is
+    // not. The bar is the same straight 0 to 100 in every navy, and the two
+    // stops the housing marks are the two `sigColor` snaps at.
+    this.kit.housing(g, bar, SIG_STOPS);
 
     // The transient first, so the baseline sits on top of it rather than under.
     if (this.sigHold > peak) {
@@ -8935,38 +11116,195 @@ export class EchoRenderer {
       // Inked for where it *was*, not where the bar is now: a ping peaks at 95
       // and the transient's whole job is to say the red band was entered. In
       // the live ink it would have said the burst was amber.
-      g.rect(x + from, y, to - from, h).fill({ color: sigColor(this.sigHold), alpha: 0.5 });
+      g.rect(tubeX + from, y, to - from, h).fill({ color: sigColor(this.sigHold), alpha: 0.5 });
     }
-    g.rect(x, y, (w * Math.max(0, Math.min(100, peak))) / 100, h).fill({ color: ink });
+    g.rect(tubeX, y, (w * Math.max(0, Math.min(100, peak))) / 100, h).fill({ color: ink });
 
     // §11 wants the reduced-motion path to carry the same information without
     // the flash, so the frame states the crossing in ink that simply stays.
     const flashing =
       !this.reducedMotion && this.sigFlashAt > 0 && now - this.sigFlashAt < SIG_METER.FLASH_MS;
-    g.rect(x, y, w, h).stroke({
+    this.kit.housingOver(g, bar, SIG_STOPS);
+    g.rect(tubeX, y, w, h).stroke({
       width: flashing ? 2 : 1,
-      color: flashing || (this.reducedMotion && red) ? UI.threat : UI.glassStroke,
+      color: flashing || (this.reducedMotion && red) ? UI.threat : CHROME.frame,
     });
 
-    this.sigLabel.text = `SIG ${Math.round(Math.max(0, peak)).toString().padStart(3, '0')} / 100`;
-    this.sigLabel.style.fill = ink;
-    this.sigLabel.position.set(x, y + h + 4);
+    // The Consortium's line at 60, dashed in the rim's colour and unlit, over
+    // the tube as the frames draw it: under the fill it went out inside the
+    // tube once the peak passed 60. It stands where the strip has given up the
+    // legend's words, since it takes no room of its own.
+    if (this.hasKlaxon()) {
+      const kx = Math.round(tubeX + (w * FACTION_COMBAT.KLAXON.SIG_THRESHOLD) / 100);
+      for (let dy = y - 6; dy < y + h + 3; dy += 4) {
+        g.rect(kx, dy, 1, 2).fill({ color: CHROME.frame, alpha: 0.6 });
+      }
+    }
+  }
 
-    const loud = this.units.filter((u) => u.sig > SIG_BANDS.LOUD).length;
-    // Kept, because the line explaining this label quotes the same count and a
-    // second `filter` over the same set is the "written twice" rule broken in
-    // the one place it would be hardest to notice: the explanation sits
-    // directly under the label it would disagree with.
-    this.loudCount = loud;
-    const n = this.units.length;
-    // `all` while a mission's order is in force: the orders panel reads the
-    // set the order binds, and the word says this figure is every hull.
-    const all = this.boundSig === null ? '' : 'all ';
-    this.loudLabel.text = `${all}${n} unit${n === 1 ? '' : 's'} \u00b7 ${loud} loud`;
-    this.loudLabel.style.fill = loud > 0 ? UI.sigMid : UI.textDim;
-    this.loudLabel.position.set(x, y + h + 20);
+  /**
+   * Lights `text` with a glow in `color`, or puts it out with `null`
+   * (docs/ui-ux.md §12.5, "What stands on the glass"). A shadow at no offset,
+   * which Pixi adds to no width, so nothing laid out after the text moves; the
+   * padding gives the blur room in the text's texture. Set on a change alone:
+   * a new shadow re-renders the text, and the strip asks every frame.
+   */
+  private glowText(text: Text, color: number | null, soft: { blur: number; alpha: number }): void {
+    const key = color ?? -1;
+    if ((this.textGlow.get(text) ?? -1) === key) return;
+    this.textGlow.set(text, key);
+    text.style.dropShadow =
+      color === null ? false : { color, alpha: soft.alpha, blur: soft.blur, distance: 0, angle: 0 };
+    text.style.padding = color === null ? 0 : soft.blur;
+  }
 
-    return w;
+  /**
+   * Lays one of the strip's cells from its rule at `x`: the rule, the icon in
+   * `ink`, then `word` over `value` (docs/ui-ux.md §12.5, "What stands on the
+   * glass"). Returns the cell's right edge, the end of its longer line, where
+   * `tail` is what stands after the value on its line: the draw's segments.
+   * A strip short of room gives up the word (`stripStage`), and the value
+   * then stands on the field's middle, as the icon does.
+   */
+  private placeCell(
+    g: Graphics,
+    x: number,
+    word: Text,
+    value: Text,
+    icon: StripIcon,
+    ink: number,
+    worded: boolean,
+    tail = 0
+  ): number {
+    this.stripRule(g, x);
+    drawStripIcon(g, icon, x + STRIP.iconX, STRIP.icon, STRIP.iconSize, ink);
+    word.visible = worded;
+    word.position.set(x + STRIP.textX, STRIP.label);
+    value.position.set(
+      x + STRIP.textX,
+      worded ? STRIP.value : Math.round(STRIP.mid - value.height / 2)
+    );
+    return x + this.cellSpan(word, value, tail, worded);
+  }
+
+  /**
+   * How far a cell reaches from its rule: its icon's room and its longer
+   * line. What `placeCell` lays out, asked before it does so `stripStage` can
+   * measure the strip at each step without laying it out.
+   */
+  private cellSpan(word: Text, value: Text, tail: number, worded: boolean): number {
+    return STRIP.textX + Math.max(worded ? word.width : 0, value.width + tail);
+  }
+
+  /**
+   * How much the strip gives up this frame, measured before anything is laid
+   * out: the step of `STRIP_GIVES` it has reached, 0 for nothing. The first
+   * stage a HUD `width` wide has room for is the one taken. Nothing after the
+   * last step is chrome, so that one is taken whether it fits or not, and
+   * `acceptStrip` refuses a control over a number that is not its own.
+   *
+   * The first three steps are measured with the mix's word as it stands: the
+   * owner put its held room before the name and the words, so a short word may
+   * keep them. A strip with no room for the longest word even without them is
+   * measured with §3's second line at its widest from there on, so nothing past
+   * them turns on what that line says (docs/ui-ux.md §12.5). Measured with
+   * the line as it stood, the tube went to half its length as the peak passed
+   * 40, or as a tenth hull passed 60.
+   */
+  private stripStage(
+    width: number,
+    drawTail: number,
+    wellW: number,
+    counting: boolean,
+    clocked: boolean
+  ): number {
+    const { words, countRoom, line } = STRIP_GIVES;
+    const short = this.stripNeeds(words, drawTail, wellW, counting, clocked, true) > width;
+    for (let stage = short ? countRoom : 0; stage < line; stage++) {
+      if (this.stripNeeds(stage, drawTail, wellW, counting, clocked, short) <= width) return stage;
+    }
+    return line;
+  }
+
+  /**
+   * The least HUD width the strip stands clear in at `stage`, with §3's second
+   * line as it stands or, where `widest` says so, at its widest.
+   *
+   * Measured through `cellSpan` and `sigRowWidth`, which `drawHud` lays out
+   * by, so the stage picked is a layout that fits. The name and the clock are
+   * one cell, as wide as the longer, against the count's rule; with neither,
+   * the last cell keeps a gap to that rule.
+   */
+  private stripNeeds(
+    stage: number,
+    drawTail: number,
+    wellW: number,
+    counting: boolean,
+    clocked: boolean,
+    widest: boolean
+  ): number {
+    const w = this.cellWords;
+    const worded = stage < STRIP_GIVES.words;
+    const tail = stage < STRIP_GIVES.segments ? drawTail : 0;
+    const longer = Math.max(
+      stage < STRIP_GIVES.name && this.mapNamed ? this.mapLabel.width : 0,
+      stage < STRIP_GIVES.clock && clocked ? this.clockLabel.width : 0
+    );
+    const count = Math.max(this.statusLabel.width, counting && worded ? w.contacts.width : 0);
+    return (
+      STRIP_PANE.side +
+      STRIP.lead +
+      this.sigRowWidth(stage, widest) +
+      this.stripRoom(w.nodules, this.resourceLabel, 0, worded) +
+      this.stripRoom(w.crystal, this.crystalLabel, 0, worded) +
+      this.stripRoom(w.biomass, this.biomassLabel, 0, worded) +
+      this.stripRoom(w.berths, this.berthsLabel, 0, worded) +
+      this.stripRoom(w.draw, this.drawLabel, tail, worded) +
+      (this.exposureLabel.visible ? STRIP.gap + wellW : 0) +
+      (longer > 0 ? STRIP.gap + STRIP.textX + longer : 0) +
+      STRIP.gap * 2 +
+      count +
+      STRIP.countRight +
+      STRIP_PANE.side
+    );
+  }
+
+  /**
+   * The draw's bar: `segments` blocks after its value, filled up to what the
+   * capacity covers (docs/economy.md §2).
+   */
+  private drawSegments(g: Graphics, segments: number, deficit: boolean): void {
+    const seg = STRIP.seg;
+    const covered = Math.round(segments * this.drawReport.satisfaction);
+    const segX = this.drawLabel.x + this.drawLabel.width + STRIP.ofGap;
+    // On the digits' middle, which stands a little over the box's.
+    const segTop = Math.round(this.drawLabel.y + (this.drawLabel.height - seg.h) / 2 - 1);
+    for (let i = 0; i < segments; i++) {
+      g.rect(segX + i * seg.step, segTop, seg.w, seg.h).fill({
+        color: i < covered ? (deficit ? UI.threat : CHROME.tells) : CHROME.frame,
+        alpha: i < covered ? 0.9 : 0.35,
+      });
+    }
+    // The bar's own extent, kept for `recordStrip` (#757): read here, where
+    // the segments are drawn, rather than recomputed there, since a box
+    // taken from anywhere else is a second copy of a layout. Two numbers on
+    // the instance rather than a rect, because this is the draw path and
+    // the strip's scratch exists to allocate nothing on it.
+    this.drawMeterRight = segX + (segments - 1) * seg.step + seg.w;
+    this.drawMeterBottom = segTop + seg.h;
+  }
+
+  /** A cell's room with the gap before it, or none while the strip drops it. */
+  private stripRoom(word: Text, value: Text, tail: number, worded: boolean): number {
+    return value.visible ? STRIP.gap + this.cellSpan(word, value, tail, worded) : 0;
+  }
+
+  /** The thin rule a cell stands after, centred on the pane. */
+  private stripRule(g: Graphics, x: number): void {
+    g.rect(x, STRIP_PANE.top + (STRIP_PANE.height - STRIP.ruleH) / 2, 1, STRIP.ruleH).fill({
+      color: CHROME.frame,
+      alpha: 0.35,
+    });
   }
 
   /**
@@ -9002,19 +11340,48 @@ export class EchoRenderer {
   }
 
   /**
+   * Record one cell: from its icon to its longer line's end, and from its
+   * word's top to its value's foot, or from the value's top where the strip
+   * gave the word up. `right` and `bottom` reach past both, for what the
+   * value has after it on its line: the draw's segments. `spoken` keeps the
+   * word either way, so a screen reader is told what the number counts.
+   */
+  private recordCell(
+    key: ReadoutKey,
+    word: Text,
+    value: Text,
+    spoken: string,
+    right = 0,
+    bottom = 0
+  ): void {
+    const left = value.x - STRIP.textX + STRIP.iconX;
+    const top = word.visible ? word.y : value.y;
+    this.recordDrawn(
+      key,
+      left,
+      top,
+      Math.max(word.visible ? word.x + word.width : 0, value.x + value.width, right) - left,
+      Math.max(value.y + value.height, bottom) - top,
+      spoken
+    );
+  }
+
+  /**
    * Pass two: turn the drawn readouts into controls, and refuse the ones that
    * would answer for the wrong number.
    *
-   * Each control is grown to §11's target floor as far as a 52 px strip can
-   * carry it. §2 sets the console's height by that floor — "a console row is a
-   * pointer target" — and the drawn glyphs are 11-13 px tall, which is not one.
-   * The strip holds two rows in TOP_BAR_HEIGHT, so 44 apiece is arithmetically
-   * impossible without the rows overlapping each other; what is reachable is
-   * the whole of a readout's own row band, plus the gaps either side. That is a
-   * little over half the floor rather than a fifth of it. Raising the strip
-   * itself is a layout call about a permanent instrument and is not this
-   * change's to make. A readout already taller than its band — the SIG
-   * instrument, which is a meter and two lines — keeps the box it earned.
+   * Each control is grown to §11's target floor. §2 sets the console's height
+   * by that floor — "a console row is a pointer target" — and the drawn glyphs
+   * are 12-30 px tall, which is not one. Since the glass every readout is a
+   * cell standing across the strip, its word over its value (§12.5, "What
+   * stands on the glass", #2182), so its control takes the whole strip: 66 px,
+   * over §11's 44. The SIG instrument's is the whole strip too, and so is a
+   * cell whose word the strip has given up (`stripStage`), which still stands
+   * alone across it. A readout that shares its column with another line takes
+   * the line it stands on: the mix's word on the census's line, and the map's
+   * name and the clock while both stand, one over the other. That is down to
+   * the value line's top, or from it, which is where the name's box is cut
+   * (`recordStrip`). Either of the two alone has the column to itself.
    *
    * Then two refusals, and both are about the strip having put a number where
    * it cannot be pointed at:
@@ -9023,10 +11390,11 @@ export class EchoRenderer {
    *   `DRAW` out past the right-hand edge, so a control there would be a tab
    *   stop with nothing behind it and a line that can never be shown, `.app`
    *   clipping it. The bound is the canvas and deliberately not
-   *   TOP_BAR_HEIGHT: the SIG instrument's second line sits a couple of pixels
-   *   below the strip's own bevel, so a strip-height bound dropped the one
-   *   readout §3 calls permanent, at every scale — in Chromium, and not in the
-   *   headless suite, whose fonts are not the same ones.
+   *   TOP_BAR_HEIGHT: until #2182 the SIG instrument's second line sat a
+   *   couple of pixels below the strip's own bevel, so a strip-height bound
+   *   dropped the one readout §3 calls permanent, at every scale — in
+   *   Chromium, and not in the headless suite, whose fonts are not the same
+   *   ones. A label's box still overhangs its glyphs, so the bound stays.
    * - **Over somebody else's number.** A control laid over two numbers answers
    *   for the wrong one. The collision this was written against is gone —
    *   until #743 the rule dropping `map · T+` measured the *second* row's
@@ -9044,14 +11412,13 @@ export class EchoRenderer {
    * `BERTHS 6/24` was refused for overrunning the edge by two pixels, and the
    * contact count's control was then laid straight over it.
    *
-   * What a strip that cannot fit its own first row gives up, once the map name
-   * and the clock are both gone, is still a design call about a permanent
-   * instrument and is nobody's to settle in a pull request (#743, ui-ux.md
-   * §13). Refusing to lie about it is this surface's job.
+   * What a strip short of room gives up is the owner's order (`STRIP_GIVES`,
+   * ui-ux.md §12.5), and nothing after its last step is chrome. A strip that
+   * overruns once it has given up all nine is left to these refusals:
+   * refusing to lie about it is this surface's job.
    */
   private acceptStrip(): void {
     this.stripN = 0;
-    const band = TOP_BAR_HEIGHT / 2;
     const s = this.uiScale;
     const canvasW = this.hudWidth();
     const canvasH = this.hudHeight();
@@ -9062,10 +11429,15 @@ export class EchoRenderer {
       let width = this.drawnNums[i * 4 + 2]!;
       let height = this.drawnNums[i * 4 + 3]!;
 
-      if (height < band) {
-        const middle = y + height / 2;
-        y = middle < band ? 0 : band;
-        height = band;
+      const key = this.drawnStrs[i * 3];
+      const paired = this.mapLabel.visible && this.clockLabel.visible;
+      if (key !== 'band' && !(paired && (key === 'map' || key === 'clock'))) {
+        y = 0;
+        height = TOP_BAR_HEIGHT;
+      } else {
+        const upper = y + height / 2 < STRIP.value;
+        y = upper ? 0 : STRIP.value;
+        height = upper ? STRIP.value : TOP_BAR_HEIGHT - STRIP.value;
       }
       x = Math.max(0, x - TARGET_PAD_PX);
       width += TARGET_PAD_PX * 2;
@@ -9113,35 +11485,48 @@ export class EchoRenderer {
    *
    * Published only when something moved or changed its text. On a frame where
    * the strip is identical this costs one integer compare per readout and no
-   * allocation at all, which is what keeps a hover surface off the 60 Hz path.
+   * allocation, save the one key a strip without its second line composes,
+   * which is what keeps a hover surface off the 60 Hz path.
    */
   private recordStrip(): void {
     this.drawnN = 0;
 
-    // §3 makes the bar, `SIG 042 / 100` and `n units · m loud` one instrument,
-    // so they are one readout: the second line explains the first. Before a
-    // room's first snapshot the instrument states no figure and its band word
-    // is held back (`heard`), so neither has a control to explain one.
-    if (this.loudLabel.visible) {
-      const meterW = Math.max(SIG_METER.W, this.sigLabel.width, this.loudLabel.width);
-      // Origin from the readout's own `Text` rather than from the two literals
-      // `drawHud` hands `drawSigMeter`: this method's whole rule is that it reads
-      // what the strip just laid out instead of keeping a second copy of the
-      // layout, and `12, 8` was a second copy. `drawSigMeter` puts the label at
-      // `y + SIG_METER.H + 4`, so the bar's top is that much back up.
-      const meterTop = this.sigLabel.y - SIG_METER.H - 4;
+    // §3 makes the bar, `SIG 042 / 100` and `n UNITS · m LOUD` one
+    // instrument, so they are one readout: the second line explains the first.
+    // Before a room's first snapshot the instrument states no figure and its
+    // band word is held back (`heard`), so neither has a control to explain one.
+    if (this.heard) {
+      // From `SIG` to the census's right, or to the tube's where the strip has
+      // given that line up, and from the highest of its pieces to the lowest:
+      // read off what `drawSigMeter` laid out this frame, the tube and its
+      // numerals included, rather than from a second copy of its arithmetic.
+      // This method's whole rule is that it reads what the strip just laid
+      // out. The Consortium's legend is not in it: it explains no figure, and
+      // under the mix's word it would cover that readout's.
+      const numerals = this.sigNumerals[0]!;
+      const line = this.loudLabel;
+      const lined = line.visible;
+      const top = Math.min(this.sigLabel.y, this.sigTube.y, lined ? line.y : Infinity);
+      const bottom = Math.max(
+        this.sigLabel.y + this.sigLabel.height,
+        numerals.y + numerals.height,
+        lined ? line.y + line.height : 0
+      );
+      const right = lined ? line.x + line.width : this.sigTube.x + this.sigTube.w;
       this.recordDrawn(
         'sig',
-        this.sigLabel.x,
-        meterTop,
-        meterW,
-        this.loudLabel.y + this.loudLabel.height - meterTop,
-        this.sigLabel.text,
+        this.sigWord.x,
+        top,
+        right - this.sigWord.x,
+        bottom - top,
+        this.spoken.sig,
         // §3's second line is the other half of this instrument and the line
         // quotes both of its figures, but the box is named by the first — so
-        // without watching it, `4 units · 2 loud` becoming `5 units · 2 loud`
-        // republishes nothing and the explanation keeps the old count.
-        this.loudLabel.text
+        // without watching it, `4 UNITS · 2 LOUD` becoming `5 UNITS · 2 LOUD`
+        // republishes nothing and the explanation keeps the old count. Where
+        // the strip has given that line up the explanation says the mix's
+        // word too, so it is watched as well, and only there is a key composed.
+        lined ? line.text : `${line.text} ${this.bandLabel.text}`
       );
     }
     if (this.bandLabel.visible) {
@@ -9154,79 +11539,58 @@ export class EchoRenderer {
         this.bandLabel.text
       );
     }
+    // The well is the readout: `TRACKED ×n` is lit by it, and a control that
+    // stopped at the words would leave its own light unexplained.
     if (this.exposureLabel.visible) {
       this.recordDrawn(
         'tracked',
-        this.exposureLabel.x,
-        this.exposureLabel.y,
-        this.exposureLabel.width,
-        this.exposureLabel.height,
+        this.trackedWellX,
+        STRIP.well.top,
+        this.trackedWellW,
+        STRIP.well.h,
         this.exposureLabel.text
       );
     }
     if (this.resourceLabel.visible) {
-      this.recordDrawn(
-        'nodules',
-        this.resourceLabel.x,
-        this.resourceLabel.y,
-        this.resourceLabel.width,
-        this.resourceLabel.height,
-        this.resourceLabel.text
-      );
+      this.recordCell('nodules', this.cellWords.nodules, this.resourceLabel, this.spoken.nodules);
     }
     if (this.crystalLabel.visible) {
-      this.recordDrawn(
-        'crystal',
-        this.crystalLabel.x,
-        this.crystalLabel.y,
-        this.crystalLabel.width,
-        this.crystalLabel.height,
-        this.crystalLabel.text
-      );
+      this.recordCell('crystal', this.cellWords.crystal, this.crystalLabel, this.spoken.crystal);
     }
     if (this.biomassLabel.visible) {
-      this.recordDrawn(
-        'biomass',
-        this.biomassLabel.x,
-        this.biomassLabel.y,
-        this.biomassLabel.width,
-        this.biomassLabel.height,
-        this.biomassLabel.text
-      );
+      this.recordCell('biomass', this.cellWords.biomass, this.biomassLabel, this.spoken.biomass);
     }
     if (this.berthsLabel.visible) {
-      this.recordDrawn(
-        'berths',
-        this.berthsLabel.x,
-        this.berthsLabel.y,
-        this.berthsLabel.width,
-        this.berthsLabel.height,
-        this.berthsLabel.text
-      );
+      this.recordCell('berths', this.cellWords.berths, this.berthsLabel, this.spoken.berths);
     }
-    // The label and the segmented bar beside it are one instrument, so they
+    // The value and the segmented bar after it are one instrument, so they
     // are one readout — the same rule §3 puts the SIG bar and its two lines
     // under. economy.md §2 makes the draw a rate that is never banked and the
-    // bar is how it says so; a control that stopped at `DRAW 6/4` would leave
-    // the half of the instrument that carries the meaning unexplained, and
-    // leave it unseen by the refusal below (#757).
+    // bar is how it says so; a control that stopped at `6/4` would leave the
+    // half of the instrument that carries the meaning unexplained, and leave
+    // it unseen by the refusal below (#757).
     if (this.drawLabel.visible) {
-      this.recordDrawn(
+      this.recordCell(
         'draw',
-        this.drawLabel.x,
-        this.drawLabel.y,
-        Math.max(this.drawLabel.width, this.drawMeterRight - this.drawLabel.x),
-        Math.max(this.drawLabel.height, this.drawMeterBottom - this.drawLabel.y),
-        this.drawLabel.text
+        this.cellWords.draw,
+        this.drawLabel,
+        this.spoken.draw,
+        this.drawMeterRight,
+        this.drawMeterBottom
       );
     }
     if (this.mapLabel.visible) {
+      // Its box stops at the clock's line under it. The name is set in
+      // capitals, so nothing it draws hangs below that line, and the box's
+      // descent would otherwise lay the name over the clock it names the
+      // ground of, and refuse both.
+      const foot = this.clockLabel.visible ? this.clockLabel.y : Infinity;
       this.recordDrawn(
         'map',
         this.mapLabel.x,
         this.mapLabel.y,
         this.mapLabel.width,
-        this.mapLabel.height,
+        Math.min(this.mapLabel.height, foot - this.mapLabel.y),
         this.mapLabel.text
       );
     }
@@ -9240,21 +11604,25 @@ export class EchoRenderer {
         this.clockLabel.text
       );
     }
-    // The status label is the contact count only while it *is* one: before the
-    // room is live it carries the connection state instead, and a line about
-    // what your ears hold would be a lie over the word `connecting`. Nor before
-    // the room's first snapshot (`heard`), when it carries the status too.
+    // The count is a cell only while it *is* one: before the room is live it
+    // carries the connection state instead, and a line about what your ears
+    // hold would be a lie over the word `connecting`. Nor before the room's
+    // first snapshot (`heard`), when it carries the status too.
+    // Its word may be given up (`stripStage`); its spoken name keeps it.
     if (this.status === 'connected' && this.heard) {
+      const word = this.cellWords.contacts;
+      const count = this.statusLabel;
+      const left = word.visible ? Math.min(word.x, count.x) : count.x;
+      const top = word.visible ? word.y : count.y;
       this.recordDrawn(
         'contacts',
-        this.statusLabel.x,
-        this.statusLabel.y,
-        this.statusLabel.width,
-        this.statusLabel.height,
-        this.statusLabel.text
+        left,
+        top,
+        Math.max(word.visible ? word.x + word.width : 0, count.x + count.width) - left,
+        count.y + count.height - top,
+        this.spoken.contacts
       );
     }
-
     this.acceptStrip();
     if (!this.stripMoved()) return;
     this.lastStripN = this.stripN;
@@ -9304,8 +11672,16 @@ export class EchoRenderer {
   /** One readout's line, in §7's register. */
   private readoutDetail(key: ReadoutKey, band: string, worldGain: number, loud: number): string {
     switch (key) {
-      case 'sig':
-        return sigDetail(this.peakSig, this.units.length, loud, this.boundSig ?? undefined);
+      case 'sig': {
+        const line = sigDetail(this.peakSig, this.units.length, loud, this.boundSig ?? undefined);
+        if (this.bandLabel.visible) return line;
+        // A strip too short for its second line says the rest of it here
+        // (docs/ui-ux.md §12.5's ninth step): §11 gives the self-noise bed the
+        // meter and the mix's word, and only the word says what it does to
+        // your hearing.
+        const legend = this.hasKlaxon() ? ` \u00b7 ${this.klaxonLegend.text}` : '';
+        return `${line} \u00b7 ${bandDetail(band, worldGain)}${legend}`;
+      }
       case 'band':
         return bandDetail(band, worldGain);
       case 'tracked':
@@ -9340,19 +11716,19 @@ export class EchoRenderer {
 
     const screenWidth = this.hudWidth();
 
-    // Top strip: stockpile, then the SIG meter — the player's own loudness is
-    // a first-class resource and sits beside the others (docs/art-direction.md).
-    // Overhung left and right by a pixel so the bevel's vertical edges fall
-    // outside the viewport: a full-width band has no left or right side to
-    // show, and drawing them would put two bright hairlines down the screen.
-    this.plate(g, -1, -TOP_BAR_HEIGHT, screenWidth + 2, TOP_BAR_HEIGHT * 2);
-
-    const meterW = this.drawSigMeter(g, 12, performance.now());
-    const stockX = 12 + meterW + 22;
-    g.rect(stockX - 11, 10, 1, TOP_BAR_HEIGHT - 20).fill({
-      color: UI.glassStroke,
-      alpha: 0.35,
-    });
+    // The strip: §3's instrument first — the player's own loudness is a
+    // first-class resource and sits beside the others (docs/art-direction.md)
+    // — then a cell per readout, each its icon and its word over its value
+    // (docs/ui-ux.md §12.5, "What stands on the glass", #2182). On the plate
+    // VI card the band runs a pixel past either side, so its bevel's vertical
+    // edges fall outside the viewport rather than down the screen.
+    //
+    // Worded first and laid out after: what the strip gives up when it is
+    // short (`stripStage`) is measured off every cell's words before any of
+    // them is placed, since a cell that loses its word moves every one after it.
+    // So whether a word stands is `placeCell`'s to say, and nothing above it.
+    this.wordSig();
+    const sigX = STRIP_PANE.side + STRIP.lead;
 
     // A mission that has locked construction has nothing to build, and the
     // strip drops each economy readout that cannot move there (docs/ui-ux.md
@@ -9366,18 +11742,14 @@ export class EchoRenderer {
     // skirmish's economy would otherwise print the zeros nobody sent (#1719).
     const heard = this.heard;
     const economy = heard && this.economyShown();
-    // Where the next readout on the first row starts, so a dropped one leaves
-    // no gap; `firstRowEdge` is this, less the gap, if the draw meter is gone.
-    let nextX = stockX;
+    const words = this.cellWords;
 
     this.resourceLabel.visible =
       heard &&
       (economy || this.nodules > 0 || this.nodes.some((n) => n.kind === ResourceKind.Nodule));
     if (this.resourceLabel.visible) {
-      this.resourceLabel.text = `NODULES ${this.nodules.toFixed(0)}`;
-      this.resourceLabel.style.fill = RESOURCE_COLOR[ResourceKind.Nodule];
-      this.resourceLabel.position.set(nextX, 10);
-      nextX += this.resourceLabel.width + 16;
+      this.resourceLabel.text = this.nodules.toFixed(0);
+      this.spoken.nodules = `${words.nodules.text} ${this.resourceLabel.text}`;
     }
 
     // Crystal appears only once a player has some or has seen a field: an
@@ -9387,20 +11759,16 @@ export class EchoRenderer {
       (this.crystal > 0 || this.nodes.some((n) => n.kind === ResourceKind.ResonanceCrystal));
     this.crystalLabel.visible = showCrystal;
     if (showCrystal) {
-      this.crystalLabel.text = `CRYSTAL ${this.crystal.toFixed(0)}`;
-      this.crystalLabel.style.fill = RESOURCE_COLOR[ResourceKind.ResonanceCrystal];
-      this.crystalLabel.position.set(nextX, 10);
-      nextX += this.crystalLabel.width + 16;
+      this.crystalLabel.text = this.crystal.toFixed(0);
+      this.spoken.crystal = `${words.crystal.text} ${this.crystalLabel.text}`;
     }
 
     // Biomass appears only once a player has killed something. An always-on
     // zero would be chrome, and this HUD spends its space on decisions.
     this.biomassLabel.visible = heard && this.biomass > 0;
     if (this.biomassLabel.visible) {
-      this.biomassLabel.text = `BIOMASS ${this.biomass.toFixed(0)}`;
-      this.biomassLabel.style.fill = FAUNA_COLOR;
-      this.biomassLabel.position.set(nextX, 10);
-      nextX += this.biomassLabel.width + 16;
+      this.biomassLabel.text = this.biomass.toFixed(0);
+      this.spoken.biomass = `${words.biomass.text} ${this.biomassLabel.text}`;
     }
 
     // Berths (docs/economy.md §10): what is afloat and queued over what the
@@ -9411,10 +11779,9 @@ export class EchoRenderer {
     this.berthsLabel.visible = heard && (economy || this.berths.granted > 0);
     if (this.berthsLabel.visible) {
       const full = this.berths.used >= this.berths.granted;
-      this.berthsLabel.text = `BERTHS ${this.berths.used}/${this.berths.granted}`;
-      this.berthsLabel.style.fill = full ? UI.threat : UI.text;
-      this.berthsLabel.position.set(nextX, 10);
-      nextX += this.berthsLabel.width + 16;
+      this.berthsLabel.text = `${this.berths.used}/${this.berths.granted}`;
+      this.berthsLabel.style.fill = full ? UI.threat : CHROME.text;
+      this.spoken.berths = `${words.berths.text} ${this.berthsLabel.text}`;
     }
 
     // Thermal Draw, drawn as a *rate* and deliberately not like the stockpiles
@@ -9424,119 +11791,51 @@ export class EchoRenderer {
     // for a balance would be teaching the player the wrong thing about it.
     this.drawLabel.visible =
       heard && (economy || this.drawReport.capacity > 0 || this.drawReport.demand > 0);
-    let firstRowEdge = nextX - 16;
+    const deficit = this.drawReport.satisfaction < 1;
     if (this.drawLabel.visible) {
-      const drawX = nextX;
-      const deficit = this.drawReport.satisfaction < 1;
-      this.drawLabel.text = `DRAW ${this.drawReport.capacity.toFixed(0)}/${this.drawReport.demand.toFixed(0)}`;
-      this.drawLabel.style.fill = deficit ? UI.threat : UI.accent;
-      this.drawLabel.position.set(drawX, 10);
-
-      // Segments, one per unit of demand, filled up to what capacity covers.
-      // Discrete because draw is discrete: you have four taps or you do not.
-      const segments = Math.max(1, Math.min(12, Math.ceil(this.drawReport.demand)));
-      const covered = Math.round(segments * this.drawReport.satisfaction);
-      const segX = drawX + this.drawLabel.width + 8;
-      // The step, the segment's own width and where the bar sits in the row,
-      // named rather than inline because `firstRowEdge` below and the box
-      // `recordStrip` records are both measured from them (#743, #757). A
-      // second copy of any of them is a second thing to keep right, and the
-      // number that goes stale is the one nothing draws.
-      const segStep = 6;
-      const segWidth = 4;
-      const segTop = 13;
-      const segHeight = 9;
-      for (let i = 0; i < segments; i++) {
-        g.rect(segX + i * segStep, segTop, segWidth, segHeight).fill({
-          color: i < covered ? (deficit ? UI.threat : UI.accent) : UI.glassStroke,
-          alpha: i < covered ? 0.9 : 0.35,
-        });
-      }
-      // Where the strip's first row actually ends. The draw meter is the last
-      // thing on it and its segments run past `drawLabel`, so the label's own
-      // right edge is not the row's — which is the distinction #743 turned on.
-      firstRowEdge = segX + (segments - 1) * segStep + segWidth;
-      // The bar's own extent, kept for `recordStrip` (#757). It is read here
-      // rather than recomputed there for the same reason `firstRowEdge` is
-      // measured from `segStep` and `segWidth` rather than from 6 and 4: this
-      // is where the segments are drawn, so a box taken from anywhere else is
-      // a second copy of a layout. Two numbers on the instance rather than a
-      // rect, because this is the draw path and the strip's scratch exists to
-      // allocate nothing on it.
-      this.drawMeterRight = firstRowEdge;
-      this.drawMeterBottom = segTop + segHeight;
+      this.drawLabel.text = `${this.drawReport.capacity.toFixed(0)}/${this.drawReport.demand.toFixed(0)}`;
+      this.drawLabel.style.fill = deficit ? UI.threat : CHROME.text;
+      this.spoken.draw = `${words.draw.text} ${this.drawLabel.text}`;
     }
-
-    // What your own noise is doing to your hearing, in words. The bed makes
-    // this audible; §11 requires it also be readable.
-    const mix = selfMixFor(this.peakSig, this.fleetSilent);
-    const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
-    this.bandLabel.text = `${mix.label.toUpperCase()}${deaf}`;
-    // The word is read off the peak SIG, so it waits for the meter (`heard`).
-    this.bandLabel.visible = heard;
-    this.bandLabel.style.fill = this.fleetSilent ? UI.accent : UI.textDim;
-    this.bandLabel.position.set(12 + meterW + 22, 30);
+    // Segments, one per unit of demand, filled up to what capacity covers.
+    // Discrete because draw is discrete: you have four taps or you do not.
+    const segments = Math.max(1, Math.min(12, Math.ceil(this.drawReport.demand)));
+    const seg = STRIP.seg;
+    // The bar runs on the value's line, after it: the cell is as wide as its
+    // value and the bar, so `placeCell` and `stripStage` hear of its length.
+    const drawTail = STRIP.ofGap + (segments - 1) * seg.step + seg.w;
 
     // The continuous half of the exposure report. Deliberately says only how
     // well you are seen, never by whom or from where — that is all the server
-    // sends, and the HUD must not imply otherwise.
+    // sends, and the HUD must not imply otherwise. A cell of its own since the
+    // glass, in a well lit in threat, the one cell whose ink owns its glass.
     const tracked = this.exposure.tier >= ResolutionTier.Bearing;
     this.exposureLabel.visible = tracked;
     // Re-inked per frame rather than at build time: the threat colour is one of
     // the inks a colour-vision palette moves (§11), and a style set once in
     // `buildHudText` would keep the palette the player just left.
     this.exposureLabel.style.fill = UI.threat;
-    if (tracked) {
-      this.exposureLabel.text = `TRACKED \u00d7${this.exposure.trackedCount}`;
-      this.exposureLabel.position.set(this.bandLabel.x + this.bandLabel.width + 14, 30);
-    }
+    if (tracked) this.exposureLabel.text = `TRACKED \u00d7${this.exposure.trackedCount}`;
+    const lit = tracked && DRESS.glass !== null;
+    this.glowText(this.exposureLabel, lit ? UI.threat : null, STRIP.glow.alert);
+    const well = STRIP.well;
+    const wellW = tracked ? well.textX + this.exposureLabel.width + well.padR : 0;
 
+    // The count, at the right edge: the connection status stands in for it
+    // until the room has sent a snapshot (`heard`), since `0` before one is a
+    // count nobody made, and its word waits for a count to name.
     const contactCount = this.tracked.size;
-    // The connection status stands in for the count until the room has sent a
-    // snapshot (`heard`): `0 contacts` before one is a count nobody made.
-    this.statusLabel.text =
-      this.status === 'connected' && heard
-        ? `${contactCount} contact${contactCount === 1 ? '' : 's'}`
-        : this.status;
-    this.statusLabel.position.set(screenWidth - this.statusLabel.width - 12, 9);
+    const counting = this.status === 'connected' && heard;
+    this.statusLabel.text = counting ? `${contactCount}` : this.status;
+    if (counting) this.spoken.contacts = `${words.contacts.text} ${this.statusLabel.text}`;
+    const countRight = screenWidth - STRIP_PANE.side - STRIP.countRight;
 
-    // Left of the contact count, on the same line: the ground you are on is
-    // context, not a live number. On the top bar rather than over the world,
+    // The map's name over the clock, left of the count: the ground you are on
+    // is context, not a live number. On the strip rather than over the world,
     // because everything drawn over the world is information about the match.
     //
-    // It is also the only thing on this strip that may be dropped when the
-    // strip runs out of room, and at 200% UI scale on a 1440 px window it has
-    // to be: everything to its left is either a live number or one of §11's
-    // audio-parity readouts, and the ground you are standing on does not change.
-    //
-    // The clock sits between them (#208): it is the log's T+ axis made live —
-    // the same stamp() the log's rows use, so the two agree to the second by
-    // construction.
-    //
-    // Two things yield when the strip runs out of room, in this order: the
-    // map name, which is context rather than a number, and then the clock
-    // itself. Nothing further down gives way, because everything to the left
-    // is either a live number or one of §11's audio-parity readouts. A
-    // missing clock is a smaller loss than an unreadable one.
-    //
-    // This once argued from a clock printed *over* `TRACKED ×n`, and that
-    // reading is dead: `TRACKED` is on the second row and no drop decided
-    // here can reach it. It is worth recording as gone, because believing it
-    // is what put the measurement below on the wrong row for as long as it
-    // was there.
-    //
-    // Measured against the row the two of them are *on* (#743). This used to
-    // read the second row — `exposureLabel` when tracked and `bandLabel` when
-    // not — and both of those sit at y = 30 while everything gated here is at
-    // y = 10, so its answer carried no information about the row that could
-    // actually collide — and across §13's sweep it found room at every scale
-    // right through 200%. The two readouts were
-    // then printed over the stockpile row's own right-hand end rather than
-    // yielding — the draw meter, whose segments run past the `DRAW` label,
-    // and the map name reaches it first. Which UI scale that starts at is a
-    // fact about how wide the stockpiles happen to be, so it lives in
-    // docs/ui-ux.md §13 with the fixture it was swept on. The yield order
-    // above is unchanged; only the measurement was wrong.
+    // The clock is the log's T+ axis made live (#208) — the same stamp() the
+    // log's rows use, so the two agree to the second by construction.
     //
     // A dropped clock is not re-stamped every second (#857). Reading `width`
     // after a new stamp costs a `CanvasTextMetrics.measureText`, drawn or
@@ -9557,60 +11856,166 @@ export class EchoRenderer {
     if (this.clockLabel.visible || clock.length !== this.clockLabel.text.length) {
       this.clockLabel.text = clock;
     }
-    this.clockLabel.visible =
-      heard && this.statusLabel.x - 16 - firstRowEdge >= this.clockLabel.width + 16;
+
+    // What the strip gives up when it runs out of room, in the owner's order
+    // (`STRIP_GIVES`, docs/ui-ux.md §12.5, "What stands on the glass"): room
+    // and words before numbers, then what repeats a number, then the clock,
+    // half the meter and its second line, each step keeping what the one
+    // before gave up. Nothing after that gives way: everything left is a live
+    // number, and what the second line said is in the meter's explanation.
+    //
+    // Measured against the row the name and the clock are *on* (#743): the
+    // last cell's right edge, the draw meter's segments or `TRACKED`'s well
+    // included. Until #743 this read a second row the two could never collide
+    // with, and printed them over the stockpiles rather than yielding. Which
+    // UI scale each step starts at is a fact about how wide the cells happen
+    // to be, so it lives in docs/ui-ux.md §13 with the fixture it was swept on.
+    const stage = this.stripStage(screenWidth, drawTail, wellW, counting, heard);
+    const worded = stage < STRIP_GIVES.words;
+    this.clockLabel.visible = heard && stage < STRIP_GIVES.clock;
     if (this.clockLabel.visible) this.clockLabel.text = clock;
-    const rightEdge = this.clockLabel.visible
-      ? this.statusLabel.x - this.clockLabel.width - 16
-      : this.statusLabel.x;
-    if (this.clockLabel.visible) this.clockLabel.position.set(rightEdge, 10);
-    this.mapLabel.visible =
-      this.mapNamed && rightEdge - 16 - firstRowEdge >= this.mapLabel.width + 16;
-    if (this.mapLabel.visible) {
-      this.mapLabel.position.set(rightEdge - this.mapLabel.width - 16, 10);
+    this.mapLabel.visible = this.mapNamed && stage < STRIP_GIVES.name;
+
+    const meterW = this.sigRowWidth(stage);
+    this.kit.band(
+      g,
+      { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT },
+      'bottom',
+      // Where the first cell's rule stands, below.
+      sigX + meterW + STRIP.gap
+    );
+    this.drawSigMeter(g, sigX, performance.now(), stage);
+
+    // The right edge of the last cell laid out, so a dropped one leaves no
+    // gap.
+    let edge = sigX + meterW;
+    if (this.resourceLabel.visible) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.nodules,
+        this.resourceLabel,
+        'nodule',
+        RESOURCE_COLOR[ResourceKind.Nodule],
+        worded
+      );
+    } else words.nodules.visible = false;
+    if (showCrystal) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.crystal,
+        this.crystalLabel,
+        'crystal',
+        RESOURCE_COLOR[ResourceKind.ResonanceCrystal],
+        worded
+      );
+    } else words.crystal.visible = false;
+    if (this.biomassLabel.visible) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.biomass,
+        this.biomassLabel,
+        'biomass',
+        FAUNA_COLOR,
+        worded
+      );
+    } else words.biomass.visible = false;
+    if (this.berthsLabel.visible) {
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.berths,
+        this.berthsLabel,
+        'berths',
+        CHROME.textDim,
+        worded
+      );
+    } else words.berths.visible = false;
+    this.drawMeterRight = 0;
+    this.drawMeterBottom = 0;
+    if (this.drawLabel.visible) {
+      const barred = stage < STRIP_GIVES.segments;
+      edge = this.placeCell(
+        g,
+        edge + STRIP.gap,
+        words.draw,
+        this.drawLabel,
+        'draw',
+        CHROME.textDim,
+        worded,
+        barred ? drawTail : 0
+      );
+      if (barred) this.drawSegments(g, segments, deficit);
+    } else words.draw.visible = false;
+    if (tracked) {
+      const wellX = edge + STRIP.gap;
+      if (DRESS.glass !== null) {
+        // The recipe's second stroke, drawn first so the rim sits on its glow.
+        g.roundRect(wellX, well.top, wellW, well.h, well.h / 2).stroke({
+          width: STRIP.glow.well.width,
+          color: UI.threat,
+          alpha: STRIP.glow.well.alpha,
+        });
+      }
+      g.roundRect(wellX, well.top, wellW, well.h, well.h / 2)
+        .fill({ color: UI.threat, alpha: 0.12 })
+        .stroke({ width: 1, color: UI.threat, alpha: 0.7 });
+      drawStripIcon(
+        g,
+        'eye',
+        wellX + well.padL,
+        STRIP.mid - STRIP.iconSize / 2,
+        STRIP.iconSize,
+        UI.threat
+      );
+      this.exposureLabel.position.set(
+        wellX + well.textX,
+        Math.round(STRIP.mid - this.exposureLabel.height / 2)
+      );
+      this.trackedWellX = wellX;
+      this.trackedWellW = wellW;
+      edge = wellX + wellW;
+    }
+
+    // The count's word goes with the cells' and the count stands on the
+    // field's middle, as the connection's state does before it.
+    const countWorded = counting && worded;
+    words.contacts.visible = countWorded;
+    this.statusLabel.position.set(
+      countRight - this.statusLabel.width,
+      countWorded ? STRIP.value : Math.round(STRIP.mid - this.statusLabel.height / 2)
+    );
+    let countLeft = this.statusLabel.x;
+    if (countWorded) {
+      words.contacts.position.set(countRight - words.contacts.width, STRIP.label);
+      countLeft = Math.min(countLeft, words.contacts.x);
+    }
+    const countRule = countLeft - STRIP.gap;
+    this.stripRule(g, countRule);
+
+    // The name and the clock's cell stands against the count's rule.
+    const clockW = this.clockLabel.visible ? this.clockLabel.width : 0;
+    if (this.clockLabel.visible || this.mapLabel.visible) {
+      const longer = Math.max(clockW, this.mapLabel.visible ? this.mapLabel.width : 0);
+      const cellX = countRule - STRIP.gap - STRIP.textX - longer;
+      this.stripRule(g, cellX);
+      if (this.clockLabel.visible) {
+        drawStripIcon(g, 'clock', cellX + STRIP.iconX, STRIP.icon, STRIP.iconSize, CHROME.textDim);
+        // On the value line beside cells that keep their words, and on the
+        // field's middle with the values once they have given them up.
+        this.clockLabel.position.set(
+          cellX + STRIP.textX,
+          worded ? STRIP.value : Math.round(STRIP.mid - this.clockLabel.height / 2)
+        );
+      }
+      this.mapLabel.position.set(cellX + STRIP.textX, STRIP.label);
     }
 
     // The strip is laid out; say where it ended up, so the DOM overlay can
     // put an explanation on each number (§7, #724).
     this.recordStrip();
-
-    // Hint line rides just above the command panel, clear of the scope.
-    //
-    // Trimmed to the room it has, a whole clause at a time. The line is built
-    // from `  \u00b7  `-separated clauses in falling order of usefulness, and at
-    // 200% UI scale on a 1440 px window the full one is wider than the strip it
-    // sits in — a hint running off the screen edge reads as a broken HUD rather
-    // than as a long hint, and the clause that would be cut is always the least
-    // load-bearing one. A refusal carries no separators, so it is never what
-    // gets shortened.
-    const scope = this.minimapRect();
-    const hintX = scope.x + scope.size + 12;
-    // The hint yields to a panel standing on its row: the free-water study's
-    // legend takes the row's right end (App.css `.decorative-life`), and at a
-    // raised UI scale a hint run under it reads as covered rather than as
-    // long. Only the panels handed over for this row (`setHintRowPanels`): the
-    // floating panels over the water stand clear of the row (docs/ui-ux.md §2;
-    // the mission log's foot is on `HINT_ROW_UNITS`, #1762), so they are not
-    // read here. The rects arrive in canvas px, so the HUD's are those over
-    // the scale.
-    const rowTop = this.hudHeight() - CONSOLE_HEIGHT - HINT_LINE_HEIGHT;
-    let hintEnd = this.hudWidth() - 12;
-    for (const panel of this.hintRowPanels) {
-      const left = panel.x / this.uiScale;
-      const top = panel.y / this.uiScale;
-      const bottom = top + panel.height / this.uiScale;
-      if (bottom > rowTop && top < rowTop + HINT_LINE_HEIGHT && left > hintX) {
-        hintEnd = Math.min(hintEnd, left - 12);
-      }
-    }
-    const hintRoom = hintEnd - hintX;
-    this.selectionLabel.text = this.hintLine();
-    while (this.selectionLabel.width > hintRoom) {
-      const cut = this.selectionLabel.text.lastIndexOf('  \u00b7  ');
-      if (cut < 0) break;
-      this.selectionLabel.text = this.selectionLabel.text.slice(0, cut);
-    }
-    this.selectionLabel.position.set(hintX, this.hudHeight() - CONSOLE_HEIGHT - HINT_LINE_HEIGHT);
 
     if (this.missionOver !== null) {
       // Checked first, and never falling through to the match banner below:
@@ -9797,7 +12202,7 @@ export class EchoRenderer {
       if (name === undefined) {
         name = new Text({
           text: '',
-          style: { fontFamily: FONT_DATA, fontSize: 12, letterSpacing: 1, fill: UI.textDim },
+          style: { fontFamily: DRESS.fontData, fontSize: 12, letterSpacing: 1, fill: UI.textDim },
         });
         name.anchor.set(0.5, 1);
         this.markNames.addChild(name);
@@ -10126,27 +12531,18 @@ export class EchoRenderer {
 
     for (const unit of this.units) {
       if (!this.selected.has(unit.id)) continue;
-      const pending = this.pendingOrders.get(unit.id);
-      const local = pending !== undefined && pending.length > 0;
       // An unqueued local order stands in for the server's plan until the
-      // server has it; a queued one is drawn after the plan it extends.
-      // An attack-move under way is the head of the plan the server holds,
-      // ahead of whatever is queued behind it.
-      const standing: QueuedOrderView[] =
-        unit.engaging === undefined
-          ? (unit.queuedOrders ?? [])
-          : [{ kind: 'attackMove', ...unit.engaging }, ...(unit.queuedOrders ?? [])];
-      const served = local && !pending[0]!.queued ? undefined : standing;
-      if ((served === undefined || served.length === 0) && !local) continue;
+      // server has it; a queued one is drawn after the plan it extends
+      // (`planOf`).
+      const plan = this.planOf(unit);
+      if (plan.length === 0) continue;
 
       // The route is plotted on the ground — a course on the chart floor —
       // and its markers are instrument glyphs, held at screen size.
       const d = this.drawnPosition(unit);
       let fromX = d.x;
       let fromY = d.y;
-      const legs = served === undefined ? [] : served;
-      for (let i = 0; i < legs.length + (pending?.length ?? 0); i++) {
-        const order = i < legs.length ? legs[i]! : pending![i - legs.length]!;
+      for (const order of plan) {
         if (this.traceLine(g, fromX, fromY, order.x, order.y, null)) {
           g.stroke({ width: 1.5, color: UI.accent, alpha: INSTRUMENT_OUTLINE_ALPHA.orderRoute });
         }
@@ -10308,14 +12704,17 @@ export class EchoRenderer {
     return { depthM, follows, dives, breaksSilence, level, crushes, stopsShort, seconds };
   }
 
-  /** Screen y for a depth, inside the ribbon's vertical span. */
-  private ribbonY(depthM: number, top: number, height: number): number {
-    const t = Math.max(0, Math.min(1, depthM / RIBBON_MAX_DEPTH_M));
-    return top + height * t;
+  /** The ladder's tube this frame, or null in a window too short to read one in. */
+  private ladderTube(): Tube | null {
+    const y = RIBBON_TOP + RIBBON_END;
+    const h = this.hudHeight() - CONSOLE_HEIGHT - RIBBON_BOTTOM_PAD - RIBBON_END - y;
+    // Too short to read; better absent than misleading.
+    return h < LADDER.least ? null : { x: RIBBON_X, y, w: RIBBON_WIDTH, h };
   }
 
   /**
-   * The depth ribbon (docs/ui-ux.md §8).
+   * The depth ribbon (docs/ui-ux.md §8; its marks are §12.5's, "The depth
+   * ladder", #2182).
    *
    * Depth is the axis the player commits on, so it gets permanent screen space
    * rather than living inside a selection card. What it shows is the band
@@ -10324,9 +12723,9 @@ export class EchoRenderer {
    * reasons about; the metre figure is only ever a confirmation.
    *
    * It also draws the **thermocline** (docs/systems-echo.md §3): a cyan line
-   * at 1,200 m with the duct shaded around it. Not a band — it is not terrain
+   * at 1,200 m with the duct hatched around it. Not a band — it is not terrain
    * and has no cells, it modifies a listening pair rather than a place — which
-   * is why it is cyan against the bands' magenta, and why it appears here and
+   * is why it is cyan against the bands' rim ink, and why it appears here and
    * nowhere in the world view. Drawing it reveals nothing: the boundary is a
    * published constant, identical on every map.
    *
@@ -10339,154 +12738,118 @@ export class EchoRenderer {
   private drawDepthRibbon(): void {
     const g = this.ribbonGraphics;
     g.clear();
+    this.readoutCapsule = null;
 
     const selected = this.selectedUnits();
-    // Nothing selected: the ribbon would be decoration, and screen space in
+    const tube = this.ladderTube();
+    // Nothing selected: the marks would be decoration, and screen space in
     // this game is spent on information the player can act on.
-    if (selected.length === 0) {
-      for (const label of this.ribbonLabels) label.visible = false;
+    if (selected.length === 0 || tube === null) {
+      for (const name of LADDER_NAMES) this.ladderNames[name].visible = false;
+      this.orderedDepth.visible = false;
       this.ribbonReadout.visible = false;
-      this.ductLabel.visible = false;
       return;
     }
 
-    const top = TOP_BAR_HEIGHT + RIBBON_TOP_PAD;
-    const bottom = this.hudHeight() - CONSOLE_HEIGHT - RIBBON_BOTTOM_PAD;
-    const height = bottom - top;
-    if (height < 60) {
-      // Too short to read; better absent than misleading.
-      for (const label of this.ribbonLabels) label.visible = false;
-      this.ribbonReadout.visible = false;
-      this.ductLabel.visible = false;
-      return;
-    }
+    this.kit.tube(g, tube);
 
-    g.rect(RIBBON_X, top, RIBBON_WIDTH, height).fill({ color: UI.glass, alpha: 0.85 });
-
-    // Band bodies, darkening with depth: the strip should read as a descent
-    // before any label is parsed.
-    const bands: Array<[DepthBand, number]> = [
-      [DepthBand.Shelf, 0.1],
-      [DepthBand.MidWater, 0.2],
-      [DepthBand.Abyssal, 0.34],
-    ];
-    for (const [band, alpha] of bands) {
-      const bandTop = this.ribbonY(DEPTH_BANDS[band].min, top, height);
-      const bandMax = Math.min(DEPTH_BANDS[band].max, RIBBON_MAX_DEPTH_M);
-      const bandBottom = this.ribbonY(bandMax, top, height);
-      g.rect(RIBBON_X, bandTop, RIBBON_WIDTH, bandBottom - bandTop).fill({
-        color: 0x000000,
-        alpha,
-      });
-    }
-
-    // Boundaries at 400 m and 1,800 m — the two numbers §8 asks for by name.
-    for (const band of [DepthBand.MidWater, DepthBand.Abyssal]) {
-      const y = this.ribbonY(DEPTH_BANDS[band].min, top, height);
-      g.rect(RIBBON_X, y, RIBBON_WIDTH, 1).fill({ color: UI.glassStroke, alpha: 0.7 });
-    }
+    // Each band's own water, darkening with depth: the strip should read as a
+    // descent before any name is parsed. The Lid's is the threat ink's breath
+    // under its hatch.
+    const lidY = ladderY(LID.DEPTH_M, tube);
+    const shelfY = ladderY(DEPTH_BANDS[DepthBand.Shelf].max, tube);
+    const deepY = ladderY(DEPTH_BANDS[DepthBand.MidWater].max, tube);
+    const foot = tube.y + tube.h;
+    g.poly(tubeSlice(tube, tube.y, lidY)).fill({ color: UI.threat, alpha: LADDER_WATER.lid });
+    g.poly(tubeSlice(tube, lidY, shelfY)).fill(LADDER_WATER.shelf);
+    g.poly(tubeSlice(tube, shelfY, deepY)).fill(LADDER_WATER.mid);
+    g.poly(tubeSlice(tube, deepY, foot)).fill(LADDER_WATER.abyss);
 
     // The Lid — the sour top 150 m (docs/systems-depth.md §2, docs/world.md).
     // Threat-hatched rather than filled: it is danger, not a fourth band, and
     // the hatch is the same register the card's hatched health bar uses for
-    // hull the water keeps. Drawn quietly enough not to compete with markers.
-    const lidBottom = this.ribbonY(LID.DEPTH_M, top, height);
-    this.hatch(g, RIBBON_X, top, RIBBON_WIDTH, lidBottom - top, UI.threat);
-    g.rect(RIBBON_X, lidBottom, RIBBON_WIDTH, 1).fill({ color: UI.threat, alpha: 0.5 });
-
-    // The thermocline (docs/systems-echo.md §3). Not a band and not terrain —
-    // it modifies a listening pair rather than a place — which is why it is
-    // drawn here, on the one widget that is about the water column, and
-    // nowhere in the world view or on the scope.
-    //
-    // Cyan against the bands' magenta, because it is a different rule and must
-    // not read as a fourth band boundary. Both bounds come from shared rather
-    // than from 1,200 ± 100 restated here.
-    const ductTop = this.ribbonY(THERMOCLINE_DUCT_TOP_M, top, height);
-    const ductBottom = this.ribbonY(THERMOCLINE_DUCT_BOTTOM_M, top, height);
-    const ductHeight = ductBottom - ductTop;
-    // The duct is a fixed 6.67% of a 0–3,000 m strip: ~50 px at 1080p, ~4 px
-    // at the 60 px floor this method already refuses to draw below. Under a
-    // few pixels a band and a line are the same picture, so the band is
-    // dropped rather than drawn as a smear that means something it does not.
-    if (ductHeight >= RIBBON_DUCT_MIN_PX) {
-      g.rect(RIBBON_X, ductTop, RIBBON_WIDTH, ductHeight).fill({
-        color: UI.accent,
-        alpha: 0.16,
-      });
-    }
-    // The boundary itself is always drawn. §3 calls it "a wall rather than a
-    // gradient, like the depth bands themselves", and a wall gets a line.
-    g.rect(RIBBON_X, this.ribbonY(THERMOCLINE.DEPTH_M, top, height), RIBBON_WIDTH, 1).fill({
-      color: UI.accent,
-      alpha: 0.85,
-    });
-
-    g.rect(RIBBON_X, top, RIBBON_WIDTH, height).stroke({
-      width: PLATE.HALO_WIDTH,
-      color: UI.glassStroke,
-      alpha: PLATE.HALO_ALPHA,
-    });
-    g.rect(RIBBON_X, top, RIBBON_WIDTH, height).stroke({
-      width: 1,
-      color: UI.glassStroke,
-      alpha: PLATE.BEVEL_ALPHA,
-    });
-
-    // Right of the strip, like the band labels — the ribbon sits 12 px from the
-    // window edge, so there is no room on its left and a label placed there is
-    // clipped by the viewport. It cannot collide with the band labels: those
-    // are parked at 0 m, 400 m and 1,800 m, and this one is at 1,200 m.
-    // Centred on the line rather than hung below it, because it names a
-    // boundary and not the water under it.
-    this.ductLabel.visible = ductHeight >= RIBBON_DUCT_MIN_PX;
-    this.ductLabel.position.set(
-      RIBBON_X + RIBBON_WIDTH + RIBBON_LABEL_GAP,
-      this.ribbonY(THERMOCLINE.DEPTH_M, top, height) - this.ductLabel.height / 2
-    );
-
-    // Band labels, each parked just inside the top of its own band.
-    this.ribbonLabels.forEach((label, i) => {
-      const band = [DepthBand.Shelf, DepthBand.MidWater, DepthBand.Abyssal][i]!;
-      label.visible = true;
-      label.position.set(
-        RIBBON_X + RIBBON_WIDTH + RIBBON_LABEL_GAP,
-        this.ribbonY(DEPTH_BANDS[band].min, top, height) + 2
-      );
-    });
-
-    // A marker per selected hull, and its ordered depth as a ghost above it.
-    for (const unit of selected) {
-      const y = this.ribbonY(unit.depth, top, height);
-      const crushing = this.isCrushing(unit);
-
-      if (unit.depthOrder !== undefined) {
-        const orderY = this.ribbonY(unit.depthOrder, top, height);
-        g.rect(RIBBON_X - 2, orderY - 1, RIBBON_WIDTH + 4, 2).fill({
-          color: UI.accent,
-          alpha: 0.45,
-        });
-        // A hairline from here to there: the commitment, drawn as distance.
-        g.rect(RIBBON_X + RIBBON_WIDTH / 2, Math.min(y, orderY), 1, Math.abs(orderY - y)).fill({
-          color: UI.accent,
-          alpha: 0.3,
-        });
+    // hull the water keeps.
+    const hatch = (y0: number, y1: number, fall: 1 | -1, color: number): void => {
+      const mark = fall === 1 ? LADDER.duct : LADDER.lid;
+      // Its stripes' square ends stay inside the tube's edge.
+      const within = { x: tube.x + 0.6, y: tube.y + 0.6, w: tube.w - 1.2, h: tube.h - 1.2 };
+      for (const [x0, a, x1, b] of tubeHatch(within, y0, y1, mark.pitch, fall)) {
+        g.moveTo(x0, a).lineTo(x1, b);
       }
+      g.stroke({ width: mark.width, color, alpha: mark.alpha });
+    };
+    hatch(tube.y, lidY, -1, UI.threat);
 
-      g.rect(RIBBON_X - 3, y - 1.5, RIBBON_WIDTH + 6, 3).fill({
-        color: crushing ? UI.threat : UI.friendly,
-      });
+    // The duct (docs/systems-echo.md §3), hatched the other way: not a band
+    // and not terrain, it modifies a listening pair rather than a place. Its
+    // bounds come from shared rather than from 1,200 ± 100 restated here.
+    //
+    // It is a fixed 6.67% of a 0–3,000 m strip: about 44 units at 1080p, and 5
+    // in the least tube `ladderTube` returns. Under a few units a band and a
+    // line are the same picture, so the hatch is dropped rather than drawn as
+    // a smear that means something it does not.
+    const ductTop = ladderY(THERMOCLINE_DUCT_TOP_M, tube);
+    const ductFoot = ladderY(THERMOCLINE_DUCT_BOTTOM_M, tube);
+    const layerY = ladderY(THERMOCLINE.DEPTH_M, tube);
+    const ducted = ductFoot - ductTop >= RIBBON_DUCT_MIN_PX;
+    if (ducted) {
+      // Clear of the thermocline, whose dashes went lost in stripes of their
+      // own ink; by a share of a short duct, so the hatch is not all gap.
+      const clear = Math.min(LADDER.duct.clear, (ductFoot - ductTop) / 8);
+      hatch(ductTop, layerY - clear, 1, CHROME.tells);
+      hatch(layerY + clear, ductFoot, 1, CHROME.tells);
     }
+
+    this.kit.tubeOver(g, tube);
+
+    // The bands' bounds — 400 m and 1,800 m are the two §8 asks for by name —
+    // and the Lid's foot, run past the tube each side.
+    const { past, alpha: boundAlpha } = LADDER.bound;
+    for (const y of [lidY, shelfY, deepY]) {
+      g.rect(tube.x - past, y - 0.5, tube.w + past * 2, 1);
+    }
+    g.fill({ color: CHROME.frame, alpha: boundAlpha });
+
+    // The thermocline is always drawn. §3 calls it "a wall rather than a
+    // gradient, like the depth bands themselves", and a wall gets a line:
+    // dashed and cyan, because it must not read as a fourth band's bound.
+    const layer = LADDER.layer;
+    const across = tube.w + layer.past * 2;
+    for (let dx = 0; dx < across; dx += layer.on + layer.off) {
+      const w = Math.min(layer.on, across - dx);
+      g.rect(tube.x - layer.past + dx, layerY - layer.height / 2, w, layer.height);
+    }
+    g.fill({ color: CHROME.tells });
+
+    // The Directorate's line, run out of the ladder to the orders panel
+    // (docs/ui-ux.md §12.5, "The Directorate's legend"). At any depth: it says
+    // where the bend is before a hull crosses it. After the words, since in a
+    // short window it breaks round one that stands on it, and under the hulls'
+    // rings.
+    const lined = this.faction === Faction.Directorate;
+    this.placeLadderWords(tube, selected, ducted, lined ? shelfY : null);
+    if (lined) {
+      const { short, alpha } = SHALLOWS_LEGEND.line;
+      const words = [...LADDER_NAMES.map((name) => this.ladderNames[name]), this.orderedDepth]
+        .filter((word) => word.visible)
+        .map((word) => ({ x: word.x, w: word.width, middle: word.y + word.height / 2 }));
+      for (const [x0, x1] of lineParts(shelfY, tube.x + tube.w, RIBBON_UNITS - short, words)) {
+        this.dashAcross(g, x0, shelfY - 0.5, x1 - x0, alpha);
+      }
+    }
+
+    this.drawLadderHulls(g, tube, selected);
 
     // The focus tick (§8, #1132): the depth a click into open water would
-    // order, on the ribbon before the click is given. A chevron at the strip's
-    // right edge in the plain text ink, because it is a camera reading — not a
-    // hull's marker, and not the cyan of a rule about the water.
+    // order, on the ribbon before the click is given. A chevron at the tube's
+    // right in the plain text ink, because it is a camera reading — not a
+    // hull's marker, and not the cyan of a rule about the water. Its point
+    // stands just clear of a hull's ring.
     const focusDepth = this.conn?.focusDepth();
     if (focusDepth !== undefined) {
-      const fy = this.ribbonY(focusDepth, top, height);
-      const tip = RIBBON_X + RIBBON_WIDTH + 1;
-      g.poly([tip, fy, tip + 6, fy - 4, tip + 6, fy + 4]).fill({ color: UI.text, alpha: 0.85 });
+      const fy = ladderY(focusDepth, tube);
+      const tip = tube.x + tube.w / 2 + LADDER.bead.ring + LADDER.bead.stroke / 2 + 0.5;
+      g.poly([tip, fy, tip + 5, fy - 4, tip + 5, fy + 4]).fill({ color: UI.text, alpha: 0.85 });
     }
 
     // The click preview, while Alt is held: the depth the click under the
@@ -10498,8 +12861,8 @@ export class EchoRenderer {
     // cannot survive is the mechanic (`Match.applyMove` does not check it).
     const preview = this.previewPing && this.pointerOverWater ? this.clickPreview(selected) : null;
     if (preview !== null) {
-      const targetY = this.ribbonY(preview.depthM, top, height);
-      g.rect(RIBBON_X - 4, targetY - 2, RIBBON_WIDTH + 8, 4).fill({
+      const targetY = ladderY(preview.depthM, tube);
+      g.rect(tube.x - past, targetY - 2, tube.w + past * 2, 4).fill({
         color: preview.crushes
           ? UI.threat
           : preview.dives
@@ -10524,7 +12887,7 @@ export class EchoRenderer {
       zone === ThermoclineZone.Duct ? ' · DUCT' : zone === ThermoclineZone.Below ? ' · UNDER' : '';
     this.ribbonReadout.text =
       preview === null
-        ? `${lead.depth.toFixed(0)}m${zoneTag}`
+        ? `${Math.round(lead.depth).toLocaleString('en-US')} m${zoneTag}`
         : (preview.dives
             ? `DIVE ${DEPTH.DESCENT_SIG} SIG`
             : preview.breaksSilence
@@ -10541,13 +12904,189 @@ export class EchoRenderer {
       preview === null
         ? this.isCrushing(lead)
           ? UI.threat
-          : UI.accent
+          : CHROME.text
         : preview.crushes
           ? UI.threat
           : preview.dives
             ? sigColor(DEPTH.DESCENT_SIG)
             : UI.accent;
-    this.ribbonReadout.position.set(RIBBON_X + RIBBON_WIDTH + 6, bottom - RIBBON_READOUT_RISE);
+    // The readout stands in its capsule at the ribbon's foot, 18 over the
+    // console, as wide as its line, its words after the lead hull's bead: a
+    // ring round a dot, as the frames draw it (docs/ui-ux.md §2, #2182). The
+    // ribbon ends a gap above the capsule's top.
+    const capTop = this.hudHeight() - CONSOLE_HEIGHT - READOUT_RISE;
+    const midY = capTop + CAPSULE_HEIGHT / 2;
+    const bead = this.isCrushing(lead) ? UI.threat : UI.friendly;
+    const beadX = READOUT_X + READOUT_BEAD.x;
+    g.circle(beadX, midY, READOUT_BEAD.ring)
+      .fill(BEAD_WELL)
+      .stroke({ width: READOUT_BEAD.stroke, color: bead });
+    g.circle(beadX, midY, READOUT_BEAD.dot).fill({ color: bead });
+    const textX = READOUT_X + READOUT_BEAD.textX;
+    this.ribbonReadout.position.set(textX, midY - this.ribbonReadout.height / 2);
+    this.readoutCapsule = {
+      x: READOUT_X,
+      y: capTop,
+      w: Math.max(
+        READOUT_MIN_WIDTH,
+        Math.ceil(textX - READOUT_X + this.ribbonReadout.width + CAPSULE_PAD)
+      ),
+      h: CAPSULE_HEIGHT,
+    };
+  }
+
+  /**
+   * The hulls in hand on the ladder, and their orders (docs/ui-ux.md §12.5,
+   * "The depth ladder"): a ring round a dot at each hull's depth, a dashed ring
+   * at the depth it was ordered to, and a hairline between the two, the
+   * commitment drawn as distance.
+   *
+   * In passes rather than hull by hull, so that a squad at nearly one depth
+   * still shows a dot for each, no ring over another's dot, and a crushed
+   * hull's red is never under a sound one's.
+   */
+  private drawLadderHulls(g: Graphics, tube: Tube, selected: readonly OwnUnit[]): void {
+    const cx = tube.x + tube.w / 2;
+    const { bead, order } = LADDER;
+    const hulls = selected
+      .map((unit) => ({ unit, y: ladderY(unit.depth, tube), crushed: this.isCrushing(unit) }))
+      .sort((a, b) => Number(a.crushed) - Number(b.crushed));
+
+    for (const { unit, y } of hulls) {
+      if (unit.depthOrder === undefined) continue;
+      const to = ladderY(unit.depthOrder, tube);
+      const way = wayBetween(y, to);
+      if (way !== null) {
+        g.rect(cx - 0.5, way[0], 1, way[1] - way[0]);
+        g.fill({ color: UI.friendly, alpha: LADDER.way.alpha });
+      }
+      for (const [from, till] of ringDashes(order.ring, order.on, order.off)) {
+        g.moveTo(cx + order.ring * Math.cos(from), to + order.ring * Math.sin(from));
+        g.arc(cx, to, order.ring, from, till);
+      }
+      g.stroke({ width: order.stroke, color: UI.friendly, alpha: order.alpha });
+    }
+
+    // The lead hull's light, under every ring: the readout is its depth.
+    const lead = hulls.find(({ unit }) => unit === selected[0])!;
+    for (const { width, alpha } of LADDER.glow) {
+      const color = lead.crushed ? UI.threat : UI.friendly;
+      g.circle(cx, lead.y, bead.ring).stroke({ width, color, alpha });
+    }
+    for (const { y, crushed } of hulls) {
+      g.circle(cx, y, bead.ring)
+        .fill({ color: BEAD_WELL.color, alpha: bead.well })
+        .stroke({ width: bead.stroke, color: crushed ? UI.threat : UI.friendly });
+    }
+    for (const { y, crushed } of hulls) {
+      g.circle(cx, y, bead.dot).fill({ color: crushed ? UI.threat : UI.friendly });
+    }
+  }
+
+  /** The ladder's names, and the depth ordered beside its ring (§12.5, "The depth ladder"). */
+  private placeLadderWords(
+    tube: Tube,
+    selected: readonly OwnUnit[],
+    ducted: boolean,
+    lineY: number | null
+  ): void {
+    const middles = nameMiddles(tube);
+    const standing: number[] = [];
+    this.ladderNames.lid.style.fill = UI.threat;
+    for (const name of LADDER_NAMES) {
+      const label = this.ladderNames[name];
+      label.visible = name !== 'duct' || ducted;
+      if (!label.visible) continue;
+      standing.push(middles[name]);
+      label.position.set(RIBBON_LABEL_X, Math.round(middles[name] - label.height / 2));
+    }
+
+    // One figure, the first hull's in hand that has an order: the readout is
+    // one hull's depth too, and a figure for each would be a column of them.
+    const ordered = selected.find((unit) => unit.depthOrder !== undefined)?.depthOrder;
+    const figure = this.orderedDepth;
+    figure.visible = ordered !== undefined;
+    if (ordered === undefined) return;
+    const middle = figureMiddle(ladderY(ordered, tube), standing, lineY);
+    const metres = `${Math.round(ordered).toLocaleString('en-US')} m`;
+    // Its arrow goes where a panel would cover the end of the line. Measured
+    // with the arrow and not as drawn, so the answer cannot turn on which of
+    // the two is standing; Pixi keeps the measurement.
+    figure.style.fill = UI.friendly;
+    const { px, arrow } = LADDER.figure;
+    const end = RIBBON_LABEL_X + CanvasTextMetrics.measureText(arrow + metres, figure.style).width;
+    const covered = this.underPanel(RIBBON_LABEL_X, middle - px / 2, end, middle + px / 2);
+    figure.text = covered ? metres : arrow + metres;
+    // Rounded as the names are, save over the Directorate's line, where half a
+    // unit down would stand it nearer than the line breaks at.
+    const top = middle - figure.height / 2;
+    const over = lineY !== null && middle < lineY;
+    figure.position.set(RIBBON_LABEL_X, over ? Math.floor(top) : Math.round(top));
+  }
+
+  /** A level line in the rim's colour, dashed 2 on and 2 off (§12.5, "Two legends"). */
+  private dashAcross(g: Graphics, x: number, y: number, w: number, alpha: number): void {
+    for (let dx = 0; dx < w; dx += 4) {
+      g.rect(x + dx, y, Math.min(2, w - dx), 1).fill({ color: CHROME.frame, alpha });
+    }
+  }
+
+  /**
+   * What the Directorate's line at 400 m costs, in plain words beside the depth
+   * readout (docs/ui-ux.md §12.5, "The Directorate's legend"). It stands with
+   * the readout, so with a hull in hand, and at any depth: the mark beside
+   * DEPTH is what says the bend is live.
+   *
+   * The words stand for as long as a hull is in hand, so they are what gives
+   * way: to the hint's capsule, which answers a press, and to a floating panel,
+   * which is opaque glass over them.
+   */
+  private drawShallowsLegend(): void {
+    const at = this.shallowsLegendAt();
+    // Set to the answer and never cleared first: each change of a child's
+    // `visible` has Pixi rebuild the layer it is on.
+    for (const line of this.shallowsLegend) line.visible = at !== null;
+    if (at === null) return;
+    const { w, alpha } = SHALLOWS_LEGEND.key;
+    this.dashAcross(this.ribbonGraphics, at.keyX, at.midY, w, alpha);
+    this.shallowsLegend.forEach((line, i) => {
+      const middle = at.midY + (i === 0 ? -1 : 1) * SHALLOWS_LEGEND.rise;
+      line.position.set(at.wordX, Math.round(middle - line.height / 2));
+    });
+  }
+
+  /** Whether a floating DOM panel stands over any of a box in HUD units (`panelRects` are canvas px). */
+  private underPanel(x0: number, y0: number, x1: number, y1: number): boolean {
+    const scale = this.uiScale;
+    return this.panelRects.some(
+      (panel) =>
+        x1 > panel.x / scale &&
+        x0 < (panel.x + panel.width) / scale &&
+        y1 > panel.y / scale &&
+        y0 < (panel.y + panel.height) / scale
+    );
+  }
+
+  /** Where the legend's short dash and words stand this frame, or null where they do not. */
+  private shallowsLegendAt(): { keyX: number; wordX: number; midY: number } | null {
+    const readout = this.readoutCapsule;
+    if (readout === null || this.faction !== Faction.Directorate) return null;
+    const keyX = readout.x + readout.w + SHALLOWS_LEGEND.key.gap;
+    const wordX = keyX + SHALLOWS_LEGEND.key.w + SHALLOWS_LEGEND.wordGap;
+    const midY = readout.y + readout.h / 2;
+    const half = SHALLOWS_LEGEND.rise + SHALLOWS_LEGEND.px / 2;
+    // What must stand clear: the dash and the words, with the capsules' gap round them.
+    const x0 = keyX - CAPSULE_GAP;
+    const x1 = wordX + Math.max(...this.shallowsLegend.map((line) => line.width)) + CAPSULE_GAP;
+    const y0 = midY - half - CAPSULE_GAP;
+    const y1 = midY + half + CAPSULE_GAP;
+    if (x1 > this.hudWidth()) return null;
+    if (this.hintCapsule !== null && x1 > this.hintCapsule.x) return null;
+    // By each panel's own box, never by a column: the mission log is there only
+    // once a line is spoken, and at 900 px and under it takes the window's whole
+    // width (App.css).
+    if (this.underPanel(x0, y0, x1, y1)) return null;
+    return { keyX, wordX, midY };
   }
 
   /**
@@ -10597,7 +13136,7 @@ export class EchoRenderer {
         for (const point of rest) tg.lineTo(point.xM * k, point.yM * k);
         tg.stroke({ width: 1.5, color: UI.accent, alpha: FURNITURE_OUTLINE_ALPHA.tunnelRoute });
       }
-      tg.rect(0, 0, size, size).stroke({ width: 1, color: UI.glassStroke });
+      tg.rect(0, 0, size, size).stroke({ width: 1, color: CHROME.frame });
     }
     this.minimapTerrainG.position.set(x, y);
 
@@ -10885,7 +13424,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 11, letterSpacing: 1, fill: UI.text },
+        style: { fontFamily: DRESS.fontData, fontSize: 11, letterSpacing: 1, fill: UI.text },
       });
       this.edgeTexts.push(text);
       this.hud.addChild(text);
@@ -10898,11 +13437,12 @@ export class EchoRenderer {
     const blocks = this.consoleBlocks();
     const slot = blocks.section;
     if (slot === undefined) return null;
-    const inner = 6;
-    const size = Math.min(slot.w - inner * 2, blocks.h - BLOCK_HEAD_H - inner * 2);
+    const inner = Math.max(6, this.kit.inset);
+    const head = this.kit.headH;
+    const size = Math.min(slot.w - inner * 2, blocks.h - head - inner * 2);
     return {
       x: slot.x + (slot.w - size) / 2,
-      y: blocks.y + BLOCK_HEAD_H + (blocks.h - BLOCK_HEAD_H - size) / 2,
+      y: blocks.y + head + (blocks.h - head - size) / 2,
       size,
     };
   }
@@ -11105,10 +13645,13 @@ export class EchoRenderer {
     // the thermocline, which is a different rule and so a different ink.
     for (const band of [DepthBand.MidWater, DepthBand.Abyssal]) {
       const by = sectionY(size, DEPTH_BANDS[band].min);
-      g.rect(0, by, size, 1).fill({ color: UI.glassStroke, alpha: 0.7 });
+      g.rect(0, by, size, 1).fill({ color: CHROME.frame, alpha: 0.7 });
     }
     g.rect(0, sectionY(size, LID.DEPTH_M), size, 1).fill({ color: UI.threat, alpha: 0.5 });
-    g.rect(0, sectionY(size, THERMOCLINE.DEPTH_M), size, 1).fill({ color: UI.accent, alpha: 0.85 });
+    g.rect(0, sectionY(size, THERMOCLINE.DEPTH_M), size, 1).fill({
+      color: CHROME.tells,
+      alpha: 0.85,
+    });
 
     // Range along the heading, on the top edge: a tick every 500 m from the
     // focus, and the ping's two radii in the rings' inks, so the section
@@ -11130,7 +13673,7 @@ export class EchoRenderer {
         g.rect(tx, 0, 1, 6).fill({ color, alpha: Math.min(1, alpha * 2) });
       }
     }
-    g.rect(0, 0, size, size).stroke({ width: 1, color: UI.glassStroke });
+    g.rect(0, 0, size, size).stroke({ width: 1, color: CHROME.frame });
   }
 
   /** Where the two ring numbers stand on the section's scale, when inside it. */
@@ -11152,7 +13695,7 @@ export class EchoRenderer {
     if (text === undefined) {
       text = new Text({
         text: '',
-        style: { fontFamily: FONT_DATA, fontSize: 9, letterSpacing: 1, fill: UI.textDim },
+        style: { fontFamily: DRESS.fontData, fontSize: 9, letterSpacing: 1, fill: CHROME.textDim },
       });
       this.sectionTexts.push(text);
       this.hud.addChild(text);
@@ -11239,11 +13782,7 @@ export class EchoRenderer {
     const unit = this.units.find((u) => this.selected.has(u.id));
     const any = structure ?? unit;
     if (!wide || any === undefined) {
-      this.infoName.visible = false;
-      this.infoLine1.visible = false;
-      this.infoLine2.visible = false;
-      this.infoLine3.visible = false;
-      this.infoBadge.visible = false;
+      this.hideSelectionCard();
       return;
     }
 
@@ -11253,255 +13792,499 @@ export class EchoRenderer {
     // it rather than floating somewhere else: a card with nowhere to live is
     // the collision this console exists to fix, arriving by another route.
     if (slot === undefined) {
-      this.infoName.visible = false;
-      this.infoLine1.visible = false;
-      this.infoLine2.visible = false;
-      this.infoLine3.visible = false;
-      this.infoBadge.visible = false;
+      this.hideSelectionCard();
       return;
     }
-    const x = slot.x + 10;
-    const w = slot.w - 20;
-    const y = blocks.y + BLOCK_HEAD_H + 8;
+    this.drawSelectionCard(g, slot, blocks.y, structure, unit);
+  }
 
-    const name =
-      structure !== undefined ? structureStatsFor(structure.kind).name : statsFor(unit!.kind).name;
-    this.infoName.visible = true;
-    // A mission's name for the hull leads, when it has one (§9, "The card
-    // names a mission's hull"): a gloss that says *the First* has to be able
-    // to point at one Corvette of four.
-    this.infoName.text = cardTitle(
-      name,
-      structure === undefined ? unit!.callsign : undefined,
-      this.selected.size
+  private hideSelectionCard(): void {
+    for (const text of this.cardTexts) text.visible = false;
+  }
+
+  /**
+   * The selection card as the glass frames draw it — docs/ui-ux.md §12.5,
+   * "The selection card" (#2182). Under the block's title: `GROUP n` at its
+   * right, an icon, the name and the chips, the hull bar, six cells and the
+   * state line. HULL and its bar sum the selection, as the frames sum two
+   * Corvettes into `742 / 840`, and SIG is its loudest; the rest is the
+   * lead's, the first selected, which the depth readout reads too.
+   */
+  private drawSelectionCard(
+    g: Graphics,
+    slot: { x: number; w: number },
+    top: number,
+    structure: OwnStructure | undefined,
+    unit: OwnUnit | undefined
+  ): void {
+    const lead: OwnUnit | OwnStructure = structure ?? unit!;
+    const left = slot.x + this.kit.titleAt.x;
+    const right = slot.x + slot.w - this.kit.titleAt.x;
+    const p = top + this.kit.titleAt.y;
+    /** Stands `text` at `x` with its middle at `mid`, the frames' line middle. */
+    const at = (text: Text, x: number, mid: number): void => {
+      text.visible = true;
+      text.position.set(Math.round(x), Math.round(p + mid - text.height / 2));
+    };
+    const ink = (text: Text, fill: number): void => {
+      if (text.style.fill !== fill) text.style.fill = fill;
+    };
+    /** A size is a re-render, so it is set only when it changes. */
+    const sized = (text: Text, size: number): void => {
+      if (text.style.fontSize !== size) text.style.fontSize = size;
+    };
+
+    // The sums, over every own hull and structure in the selection.
+    let hp = 0;
+    let maxHp = 0;
+    let kept = 0;
+    let count = 0;
+    let oneClass = true;
+    let loudest: OwnUnit | OwnStructure = lead;
+    for (const each of this.units) {
+      if (!this.selected.has(each.id)) continue;
+      count++;
+      hp += each.hp;
+      maxHp += each.maxHp;
+      kept += each.unhealableDamage;
+      if (each.sig > loudest.sig) loudest = each;
+      if (structure !== undefined || each.kind !== unit!.kind) oneClass = false;
+    }
+    for (const each of this.structures) {
+      if (!this.selected.has(each.id)) continue;
+      count++;
+      hp += each.hp;
+      maxHp += each.maxHp;
+      if (each.sig > loudest.sig) loudest = each;
+      if (structure === undefined || each.kind !== structure.kind) oneClass = false;
+    }
+
+    // The title row: the group the selection is, at the title's right.
+    const group = this.groupOfSelection();
+    if (group === null) this.cardGroup.visible = false;
+    else {
+      this.cardGroup.text = `GROUP ${group}`;
+      // Floored, so that rounding never stands it past the margin.
+      at(this.cardGroup, Math.floor(right - this.cardGroup.width), CARD.group);
+    }
+
+    // The name row: the icon, then the chips from the right, then the name in
+    // the room between.
+    drawStripIcon(
+      g,
+      structure !== undefined ? 'structure' : 'hull',
+      left,
+      p + CARD.icon.top,
+      CARD.icon.size,
+      CHROME.textDim
     );
-    this.infoName.position.set(x + 12, y + 10);
-
-    const barX = x + 12;
-    const barY = y + 34;
-    const barW = w - 24;
-    g.rect(barX, barY, barW, 8).fill({ color: 0x000000, alpha: 0.5 });
-    g.rect(barX, barY, barW * Math.max(0, Math.min(1, any.hp / any.maxHp)), 8).fill({
-      color: UI.friendly,
-    });
-    // Depth leaves the one wound no repair will ever close — crush below a
-    // hull's rating, and shallow-water poisoning above the Directorate's line —
-    // so it is drawn as a hatched stub at the far end of the bar rather than as
-    // absent hull: the permanence is visible now instead of discovered later
-    // (docs/ui-ux.md §8).
-    if (unit !== undefined && unit.unhealableDamage > 0) {
-      this.hatch(
-        g,
-        barX + barW * Math.max(0, 1 - unit.unhealableDamage / unit.maxHp),
-        barY,
-        barW * Math.min(1, unit.unhealableDamage / unit.maxHp),
-        8,
-        UI.threat
+    let chipsLeft = right;
+    const chipY = p + CARD.chip.top;
+    const chipH = CARD.chip.h;
+    const chip = (text: Text, words: string, fill: number): { x: number; w: number } => {
+      text.text = words;
+      ink(text, fill);
+      const w = Math.ceil(text.width) + CARD.chip.padX * 2;
+      const x = chipsLeft - w;
+      at(text, x + CARD.chip.padX, CARD.chip.top + chipH / 2);
+      chipsLeft = x - CARD.chip.gap;
+      return { x, w };
+    };
+    /** The frames' capsule: a dark well, a hairline rim and a glint along its top. */
+    const well = (box: { x: number; w: number }, rim: number, rimAlpha: number): void => {
+      const r = chipH / 2;
+      g.roundRect(box.x, chipY, box.w, chipH, r).fill(TAG_WELL);
+      g.roundRect(box.x + 0.5, chipY + 0.5, box.w - 1, chipH - 1, r).stroke({
+        width: 1,
+        color: rim,
+        alpha: rimAlpha,
+      });
+      g.rect(box.x + r, chipY + 1, Math.max(0, box.w - 2 * r), 1).fill({
+        color: 0xffffff,
+        alpha: 0.14,
+      });
+    };
+    const hull = structure === undefined ? unit : undefined;
+    if (hull !== undefined) {
+      // A rented rating reads as rented, a refit in the base (§8).
+      const crushing = this.isCrushing(hull);
+      const rented = hull.pressureBonus > 0;
+      const box = chip(
+        this.cardPr,
+        rented ? `PR${hull.pressureRating}+${hull.pressureBonus}` : `PR${hull.pressureRating}`,
+        crushing ? CHROME.text : rented ? CHROME.tells : CHROME.chip
       );
-    }
-
-    this.infoLine1.visible = true;
-    // The torpedo count rides here rather than on a command cell (#815): it is
-    // a number about this hull, not an order, and the card's twelve cells are
-    // for orders the pointer gives.
-    const aboard = unit?.torpedoes;
-    this.infoLine1.text =
-      `HULL ${any.hp.toFixed(0)}/${any.maxHp.toFixed(0)}   SIG ${any.sig.toFixed(0)}` +
-      (aboard === undefined ? '' : `   TORP ${aboard.toFixed(0)}`);
-    this.infoLine1.position.set(x + 12, y + 48);
-    // The Klaxon's doctrine mark (docs/ui-ux.md §12.5): lit while this SIG is
-    // one the Consortium's doctrine pays for. Read through the function combat
-    // multiplies by, so the mark and the +12% cannot disagree about where the
-    // threshold is. Not on anything that never fires: combat multiplies a
-    // Bastion's or a Harvester's damage too, but it has none, and a mark
-    // promising +12% on nothing says nothing. A gun is `attackDamage`, the
-    // stat combat and the decoy suite read — not `fights`, which counts a
-    // gunless Weaver or tender into the army.
-    const fires =
-      structure !== undefined
-        ? (structureStatsFor(structure.kind).attackDamage ?? 0) > 0
-        : statsFor(unit!.kind).attackDamage > 0;
-    if (fires && damageMultiplierFor(this.faction, any.sig) > 1) {
-      this.drawDoctrineMark(g, this.infoLine1, `SIG ${any.sig.toFixed(0)}`);
-    }
-
-    // PR badge. A rented rating is drawn as rented — it evaporates the moment
-    // the hull leaves the aura that granted it (docs/systems-depth.md §3).
-    if (unit !== undefined) {
-      // A refit is owned, not rented, so it reads in the base: `PR3`.
-      const base = unit.pressureRating;
-      const crushing = this.isCrushing(unit);
-      const badgeW = 44;
-      const badgeH = 16;
-      const badgeX = x + w - badgeW - 12;
-      const badgeY = y + 8;
-      // Under-rated inverts *and pulses* (docs/ui-ux.md §8): filled in threat
-      // red rather than outlined, and breathing, because a hull losing
-      // unrecoverable tonnage should not sit as still on screen as a healthy
-      // one. Driven off wall-clock — this is presentation, never simulation.
-      //
-      // Reduced motion keeps the inversion and trades the breath for a hairline
-      // rule under the badge. The pulse's message was *unrecoverable* — this is
-      // not merely below spec, it is costing tonnage that will not come back —
-      // and the rule says that without moving (docs/ui-ux.md §11).
       if (crushing) {
+        // Under-rated inverts and breathes, or under reduced motion keeps the
+        // inversion and a still rule beneath it (§8, §11), as the plate's did.
+        const r = chipH / 2;
         if (this.reducedMotion) {
-          g.roundRect(badgeX, badgeY, badgeW, badgeH, 3).fill({ color: UI.threat, alpha: 0.92 });
-          g.rect(badgeX, badgeY + badgeH + 2, badgeW, 1).fill({ color: UI.threat, alpha: 0.92 });
+          g.roundRect(box.x, chipY, box.w, chipH, r).fill({ color: UI.threat, alpha: 0.92 });
+          g.rect(box.x + r, chipY + chipH + 2, box.w - 2 * r, 1).fill({
+            color: UI.threat,
+            alpha: 0.92,
+          });
         } else {
           const pulse = 0.62 + 0.3 * (0.5 + 0.5 * Math.sin(performance.now() / 260));
-          g.roundRect(badgeX, badgeY, badgeW, badgeH, 3).fill({ color: UI.threat, alpha: pulse });
+          g.roundRect(box.x, chipY, box.w, chipH, r).fill({ color: UI.threat, alpha: pulse });
         }
       } else {
-        g.roundRect(badgeX, badgeY, badgeW, badgeH, 3).stroke({
-          width: 1,
-          color: unit.pressureBonus > 0 ? UI.accent : UI.textDim,
-        });
+        well(box, rented ? CHROME.tells : CHROME.frame, rented ? 0.6 : 0.2);
       }
-      this.infoBadge.visible = true;
-      this.infoBadge.text =
-        unit.pressureBonus > 0 ? `PR${base}+${unit.pressureBonus}` : `PR${base}`;
-      this.infoBadge.style.fill = crushing
-        ? UI.text
-        : unit.pressureBonus > 0
-          ? UI.accent
-          : UI.textDim;
-      this.infoBadge.position.set(badgeX + badgeW / 2, badgeY + badgeH / 2);
+      // The torpedoes aboard, a number about this hull (#815), before it.
+      if (hull.torpedoes !== undefined) {
+        well(
+          chip(this.cardTorp, `TORP ${hull.torpedoes.toFixed(0)}`, CHROME.chip),
+          CHROME.frame,
+          0.2
+        );
+      } else this.cardTorp.visible = false;
     } else {
-      this.infoBadge.visible = false;
+      this.cardPr.visible = false;
+      this.cardTorp.visible = false;
+    }
+    const parts = cardTitleParts(
+      structure !== undefined ? structureStatsFor(structure.kind).name : statsFor(unit!.kind).name,
+      structure === undefined ? unit!.callsign : undefined,
+      count,
+      oneClass
+    );
+    const name = parts.name + parts.cls + parts.count;
+    const nameX = left + CARD.name.x;
+    const room = chipsLeft - nameX;
+    const fit = this.cardNameFit;
+    if (fit.name !== name || fit.room !== room || fit.epoch !== this.faceEpoch) {
+      // Measured once per name and room, since a size is a re-render. The
+      // words first, at 14 px against the narrowest navy's room, so every
+      // navy reads the same name: whole where it fits, or else the class is
+      // cut short, then a mission's name, and never the count, which is what
+      // makes HULL's sum read as several hulls' (§9, §12.5).
+      const text = this.cardName;
+      const floor = text.style.clone();
+      floor.fontSize = CARD.name.least;
+      const cutRoom = room - 2 * (NAME_CUT_INSET - this.kit.titleAt.x);
+      const fits = (words: string): boolean =>
+        CanvasTextMetrics.measureText(words, floor).width <= cutRoom;
+      const trim = (words: string): string => words.slice(0, -1).replace(/[\s\u00b7]+$/, '');
+      let shown = name;
+      if (!fits(shown)) {
+        let cls = parts.cls;
+        while (cls.length > 1 && !fits(`${parts.name}${cls}\u2026${parts.count}`)) cls = trim(cls);
+        shown = `${parts.name}${cls}\u2026${parts.count}`;
+        if (!fits(shown) && parts.name !== '') {
+          // A mission's name too long even so: the class goes, then the name
+          // is cut, and the count is still kept.
+          let named = parts.name.replace(/ \u00b7 $/, '');
+          while (named.length > 1 && !fits(`${named}\u2026${parts.count}`)) named = trim(named);
+          shown = `${named}\u2026${parts.count}`;
+        }
+      }
+      // Then the size, against this navy's own room, down to 14 px.
+      text.text = shown;
+      sized(text, CARD.name.size);
+      const w = text.width;
+      const size =
+        w <= room
+          ? CARD.name.size
+          : Math.max(CARD.name.least, Math.floor((CARD.name.size * room) / w));
+      sized(text, size);
+      fit.name = name;
+      fit.room = room;
+      fit.epoch = this.faceEpoch;
+      fit.text = text.text;
+      fit.size = size;
+    }
+    at(this.cardName, nameX, CARD.name.mid);
+
+    // The hull bar: friendly to the share left in a dark well, the share the
+    // deep keeps hatched at its far end, its texture and not its hue the
+    // tell (§8), so in the label ink as the frames draw it.
+    const barY = p + CARD.bar.top;
+    const barW = right - left;
+    const barH = CARD.bar.h;
+    g.roundRect(left, barY, barW, barH, barH / 2).fill({ color: 0x000000, alpha: 0.45 });
+    const share = maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0;
+    const filled = barW * share;
+    if (filled > 0) {
+      g.roundRect(left, barY, filled, barH, Math.min(barH, filled) / 2).fill({
+        color: UI.friendly,
+      });
+      if (filled > 6) {
+        g.roundRect(left + 2, barY + 1.2, filled - 4, 2, 1).fill({ color: 0xffffff, alpha: 0.4 });
+      }
+    }
+    if (kept > 0 && maxHp > 0) {
+      const gone = barW * Math.min(1, kept / maxHp);
+      this.hatch(g, left + barW - gone, barY, gone, barH, CHROME.textDim);
     }
 
-    this.infoLine2.visible = true;
-    const hold = unit === undefined ? null : this.movementHold(unit.id);
-    // Whether the line below prints where the hull *is*, for the Directorate's
-    // mark: a dive or a rise prints where it is going instead, and a mark
-    // beside an ordered depth would claim the shallows of somewhere it is not.
-    let printsDepth = false;
-    if (structure !== undefined) {
-      this.infoLine2.text =
-        structure.buildProgress < 1
-          ? `constructing ${(structure.buildProgress * 100).toFixed(0)}%`
-          : structure.queue.length > 0
-            ? `producing · queue ${structure.queue.length}`
-            : 'online';
-    } else if (unit !== undefined && unit.depthOrder !== undefined) {
-      // Ascent is the leg players underestimate, so it is the one that gets a
-      // clock rather than a percentage (docs/ui-ux.md §8).
-      const descending = unit.depthOrder > unit.depth;
-      const metres = Math.abs(unit.depthOrder - unit.depth);
-      const seconds =
-        metres /
-        ((descending ? DEPTH.DESCENT_RATE_MPS : DEPTH.ASCENT_RATE_MPS) *
-          refitSpeedFactor(this.refits));
-      this.infoLine2.text = descending
-        ? `DIVING to ${unit.depthOrder.toFixed(0)}m · ${seconds.toFixed(0)}s · loud`
-        : `rising to ${unit.depthOrder.toFixed(0)}m · ${seconds.toFixed(0)}s`;
-    } else if (unit !== undefined && this.isCrushing(unit)) {
-      this.infoLine2.text = `CRUSHING at ${unit.depth.toFixed(0)}m · rise or lose the hull`;
-      printsDepth = true;
-    } else if (unit !== undefined && (unit.sourS ?? 0) >= LID.GRACE_S) {
-      // The other end of the column (docs/systems-depth.md §2): the grace is
-      // spent and the water is keeping the hull.
-      this.infoLine2.text = `SOUR — BLEEDING at ${unit.depth.toFixed(0)}m · dive below ${LID.DEPTH_M}m`;
-      printsDepth = true;
-    } else if (unit !== undefined && (unit.sourS ?? 0) > 0 && inLid(unit.depth)) {
-      this.infoLine2.text = `SOUR · ${Math.max(0, LID.GRACE_S - (unit.sourS ?? 0)).toFixed(0)}s of grace`;
-    } else if (hold !== null) {
-      // Continuous state, which is the whole point of putting it here rather
-      // than leaving it to the hint bar: docs/ui-ux.md §10.5 wants the player
-      // to learn the rule *before* pressing, because "a refusal delivered
-      // afterwards teaches nothing". Below crush and sour, which are hull loss
-      // and outrank it, and above every steady-state line, because a hull that
-      // is not taking orders is the most important thing about it (#478). A
-      // struck hull rides the same line though it takes orders: the count no
-      // longer waits for it, which outranks its cargo and throttle (#1281).
-      this.infoLine2.text = hold.toUpperCase();
-    } else if (unit !== undefined && unit.landingGrantS !== undefined) {
-      // A countdown the player has to act inside (docs/units.md, Antiphon):
-      // what was landed below its rating has this long before it crushes.
-      this.infoLine2.text = `LANDED · +1 PR for ${Math.ceil(unit.landingGrantS)}s · ${unit.depth.toFixed(0)}m`;
-      printsDepth = true;
-    } else if (unit !== undefined && unit.hold !== undefined) {
-      const aboard = this.cargo.filter((c) => c.aboard === unit.id);
-      const manifest =
-        aboard.length === 0 ? 'empty' : aboard.map((c) => UNIT_SHORT[c.kind]).join(' ');
-      this.infoLine2.text = `HOLD ${unit.hold.used}/${unit.hold.berths} · ${manifest} · ${unit.depth.toFixed(0)}m`;
-      printsDepth = true;
-    } else if (unit !== undefined && dredgeStruck(unit)) {
-      // Said on the card as well as the bar: the absent throttle row is
-      // otherwise the only sign this hull will not work a field (#1283).
-      this.infoLine2.text = `${DREDGE_STRUCK_TEXT.toUpperCase()} · ${unit.depth.toFixed(0)}m`;
-      printsDepth = true;
-    } else if (unit !== undefined && unit.followFloor === true && unit.throttle === undefined) {
-      this.infoLine2.text = `FOLLOWING FLOOR · ${unit.depth.toFixed(0)}m`;
-      printsDepth = true;
-    } else if (unit !== undefined && unit.throttle !== undefined) {
-      const held =
-        unit.cargoKind === ResourceKind.ResonanceCrystal && (unit.cargo ?? 0) > 0 ? ' crystal' : '';
-      this.infoLine2.text = `throttle ${THROTTLE_LABEL[unit.throttle]} · cargo ${unit.cargo?.toFixed(0) ?? 0}${held}`;
-    } else if (unit !== undefined) {
-      this.infoLine2.text = unit.silentRunning
-        ? `SILENT RUNNING · ${unit.depth.toFixed(0)}m`
-        : `systems live · ${unit.depth.toFixed(0)}m`;
-      printsDepth = true;
-    }
-    this.infoLine2.position.set(x + 12, y + 68);
-    // The Directorate's doctrine mark (§12.5): beside the depth while the hull
-    // is in the water that poisons it, on the same test movement slows it by.
-    if (unit !== undefined && printsDepth && inDirectorateShallows(this.faction, unit.depth)) {
-      this.drawDoctrineMark(g, this.infoLine2, `${unit.depth.toFixed(0)}m`);
-    }
-
-    // §7's live speed penalty, while the hull runs silent: what Silent Running
-    // costs it, printed where the trade is made, whatever the line above says.
-    // A line of its own because neither line above has room: the first at
-    // 41 characters overran a 300 px card in Chromium's data face, and the
-    // second's ` · ` leaves a doctrine mark none. Not with the engine off — a
-    // hull under no power is not moving, and a penalty on nothing misleads.
+    // The six cells, each value set smaller to fit its cell where it must,
+    // down to 12 px (§12.5), then placed.
+    const [hullV, sigV, depthV, speedV, orderedV, queueV] = this.cardValues as [
+      Text,
+      Text,
+      Text,
+      Text,
+      Text,
+      Text,
+    ];
+    const advance = this.cardAdvance();
+    const fitTo = (chars: number, room: number, ...texts: Text[]): void => {
+      const size =
+        chars * advance <= room
+          ? CARD.value.size
+          : Math.max(CARD.value.least, Math.floor((CARD.value.size * room) / (chars * advance)));
+      for (const text of texts) sized(text, size);
+    };
+    // Past 9,999 a sum reads in thousands to one place, so that it fits its
+    // column at the floor in every navy's face.
+    const thousands = maxHp > 9999;
+    const hullNumber = (n: number): string =>
+      thousands ? `${(n / 1000).toFixed(1)}k` : Math.round(n).toLocaleString('en-US');
+    hullV.text = `${hullNumber(hp)} / ${hullNumber(maxHp)}`;
+    fitTo(hullV.text.length, CARD.cols[1] - CARD.cols[0] - CARD.gap, hullV);
+    sigV.text = loudest.sig.toFixed(0);
+    sized(sigV, CARD.value.size);
     const silentKeeps =
-      unit?.silentRunning === true && unit.engineOff !== true
+      hull?.silentRunning === true && hull.engineOff !== true
         ? silentSpeedMultiplierFor(this.faction)
         : undefined;
-    this.infoLine3.visible = silentKeeps !== undefined;
+    speedV.text =
+      silentKeeps !== undefined
+        ? `\u2212${Math.round((1 - silentKeeps) * 100)}%`
+        : hull?.engineOff === true
+          ? 'drive off'
+          : '\u2014';
+    sized(speedV, CARD.value.size);
+    orderedV.text =
+      hull?.depthOrder !== undefined
+        ? `${Math.round(hull.depthOrder).toLocaleString('en-US')} m`
+        : '\u2014';
+    sized(orderedV, CARD.value.size);
+    // The last column runs to the card's margin.
+    const lastRoom = right - (left + CARD.cols[2]);
+    depthV.text = `${Math.round(lead.depth).toLocaleString('en-US')} m`;
+    const zone = thermoclineZone(lead.depth);
+    const shallows = hull !== undefined && inDirectorateShallows(this.faction, hull.depth);
+    const tag =
+      zone === ThermoclineZone.Duct
+        ? '\u00b7 DUCT'
+        : zone === ThermoclineZone.Below
+          ? '\u00b7 UNDER'
+          : '';
+    this.cardDepthTag.text = tag;
+    // The mark's room, then the tag's, after the depth (`after`).
+    fitTo(
+      depthV.text.length + (tag === '' ? 0 : (shallows ? 2.4 : 1) + tag.length),
+      lastRoom,
+      depthV,
+      this.cardDepthTag
+    );
+    queueV.text = this.queueWords(structure, hull);
+    fitTo(queueV.text.length, lastRoom, queueV);
+    for (let i = 0; i < 6; i++) {
+      const row = CARD.rows[i < 3 ? 0 : 1];
+      const x = left + CARD.cols[i % 3]!;
+      at(this.cardLabels[i]!, x, row.label);
+      at(this.cardValues[i]!, x, row.value);
+    }
+
+    // The marks where §12.5's table puts them, each half a character clear of
+    // its value, and what follows the value after the mark's room. A data
+    // face is monospace, so a value's own advance is any of its characters'.
+    const fires =
+      'buildProgress' in loudest
+        ? (structureStatsFor(loudest.kind).attackDamage ?? 0) > 0
+        : statsFor(loudest.kind).attackDamage > 0;
+    if (fires && damageMultiplierFor(this.faction, loudest.sig) > 1) {
+      this.drawDoctrineMark(g, sigV);
+    }
+    const after = (value: Text, marked: boolean): number =>
+      value.x + value.width + (value.width / Math.max(1, value.text.length)) * (marked ? 2.4 : 1);
+    if (shallows) this.drawDoctrineMark(g, depthV);
+    if (tag !== '') at(this.cardDepthTag, after(depthV, shallows), CARD.rows[0].value);
+    else this.cardDepthTag.visible = false;
     if (silentKeeps !== undefined) {
-      this.infoLine3.text = `SPEED −${Math.round((1 - silentKeeps) * 100)}%`;
-      this.infoLine3.position.set(x + 12, y + 88);
-      // The Commune's doctrine mark (§12.5): beside the penalty while it is
-      // not the general case — the Commune's −20% against everybody's −45%.
-      if (silentKeeps !== SILENT_RUNNING.SPEED_MULTIPLIER) {
-        this.drawDoctrineMark(g, this.infoLine3, this.infoLine3.text);
+      const commune = silentKeeps !== SILENT_RUNNING.SPEED_MULTIPLIER;
+      if (commune) this.drawDoctrineMark(g, speedV);
+      at(this.cardSpeedWord, after(speedV, commune), CARD.rows[1].value);
+    } else this.cardSpeedWord.visible = false;
+
+    this.wordState(structure, hull);
+    at(this.cardStateWords, left, CARD.state);
+    at(this.cardStateGloss, left + this.cardStateWords.width, CARD.state);
+    if (this.cardStateGloss.text === '') this.cardStateGloss.visible = false;
+  }
+
+  /** The data face's advance at a value's size, measured once per face. */
+  private cardAdvance(): number {
+    const kept = this.cardAdvanceFor;
+    if (kept.face !== DRESS.fontData || kept.epoch !== this.faceEpoch) {
+      const style = new TextStyle({ fontFamily: DRESS.fontData, fontSize: CARD.value.size });
+      kept.w = CanvasTextMetrics.measureText('0000000000', style).width / 10;
+      kept.face = DRESS.fontData;
+      kept.epoch = this.faceEpoch;
+    }
+    return kept.w;
+  }
+
+  /** The lowest control group the selection is the whole of (§9), or null. */
+  private groupOfSelection(): number | null {
+    let found: number | null = null;
+    for (const group of this.controlGroups.keys()) {
+      const members = this.livingGroup(group);
+      if (members.length === 0 || members.length !== this.selected.size) continue;
+      if (found !== null && group > found) continue;
+      let whole = true;
+      for (const id of members) if (!this.selected.has(id)) whole = false;
+      if (whole) found = group;
+    }
+    return found;
+  }
+
+  /**
+   * The QUEUE cell (§12.5): the plan the chart draws for a hull, each leg by
+   * its kind, or a structure's production queue by short name. Two legs and
+   * a count of the rest while they fit `CARD.queueChars`, or else one leg and
+   * the count: a budget in characters rather than this face's room, so every
+   * navy reads the same words.
+   */
+  private queueWords(structure: OwnStructure | undefined, hull: OwnUnit | undefined): string {
+    const legs: string[] = [];
+    if (structure !== undefined) {
+      for (const kind of structure.queue) legs.push(UNIT_SHORT[kind]);
+    } else if (hull !== undefined) {
+      for (const order of this.planOf(hull)) legs.push(LEG_WORD[order.kind]);
+    }
+    if (legs.length === 0) return '\u2014';
+    let shown = '';
+    for (let k = Math.min(2, legs.length); k >= 1; k--) {
+      shown = legs.slice(0, k).join(' \u2192 ') + (k < legs.length ? ` +${legs.length - k}` : '');
+      if (shown.length <= CARD.queueChars) break;
+    }
+    return shown;
+  }
+
+  /**
+   * The plan the chart draws for a hull (`drawOrderPlans`), which QUEUE reads
+   * too: the server's, with an attack-move under way at its head, then the
+   * orders given and not yet echoed. An unqueued one stands in for the
+   * server's plan until the server has it.
+   */
+  private planOf(unit: OwnUnit): ReadonlyArray<QueuedOrderView | PendingOrder> {
+    const pending = this.pendingOrders.get(unit.id) ?? [];
+    if (pending.length > 0 && !pending[0]!.queued) return pending;
+    const standing: QueuedOrderView[] =
+      unit.engaging === undefined
+        ? (unit.queuedOrders ?? [])
+        : [{ kind: 'attackMove', ...unit.engaging }, ...(unit.queuedOrders ?? [])];
+    return pending.length === 0 ? standing : [...standing, ...pending];
+  }
+
+  /**
+   * The state line (§12.5): the first state that is true, its words in the
+   * tells ink or threat, then what they mean in the label ink. The client's
+   * card printed the same ladder on one line in the data face.
+   */
+  private wordState(structure: OwnStructure | undefined, hull: OwnUnit | undefined): void {
+    let words: string;
+    let gloss = '';
+    let threat = false;
+    let warns = false;
+    const metres = (m: number): string => `${Math.round(m).toLocaleString('en-US')} m`;
+    if (structure !== undefined) {
+      if (structure.buildProgress < 1) {
+        words = 'CONSTRUCTING';
+        gloss = `${(structure.buildProgress * 100).toFixed(0)}% built`;
+      } else if (structure.queue.length > 0) {
+        words = 'PRODUCING';
+        gloss = `${structure.queue.length} queued`;
+      } else words = 'ONLINE';
+    } else {
+      const unit = hull!;
+      const hold = this.movementHold(unit.id);
+      if (unit.depthOrder !== undefined) {
+        // Ascent is the leg players underestimate, so both get a clock (§8).
+        const descending = unit.depthOrder > unit.depth;
+        const seconds =
+          Math.abs(unit.depthOrder - unit.depth) /
+          ((descending ? DEPTH.DESCENT_RATE_MPS : DEPTH.ASCENT_RATE_MPS) *
+            refitSpeedFactor(this.refits));
+        words = descending ? 'DIVING' : 'RISING';
+        gloss = `to ${metres(unit.depthOrder)} \u00b7 ${seconds.toFixed(0)} s${descending ? ' \u00b7 loud' : ''}`;
+        threat = descending;
+      } else if (this.isCrushing(unit)) {
+        words = 'CRUSHING';
+        gloss = 'rise or lose the hull';
+        threat = true;
+      } else if ((unit.sourS ?? 0) >= LID.GRACE_S) {
+        words = 'SOUR';
+        gloss = `bleeding \u00b7 dive below ${metres(LID.DEPTH_M)}`;
+        threat = true;
+      } else if ((unit.sourS ?? 0) > 0 && inLid(unit.depth)) {
+        // A grace running out warns, in amber, as §8 has it.
+        words = 'SOUR';
+        gloss = `${Math.max(0, LID.GRACE_S - (unit.sourS ?? 0)).toFixed(0)} s of grace`;
+        warns = true;
+      } else if (hold !== null) {
+        // The mission's own words (§10.5): what leads a dash names the hold.
+        const cut = hold.indexOf(' \u2014 ');
+        words = (cut < 0 ? hold : hold.slice(0, cut)).toUpperCase();
+        gloss = cut < 0 ? '' : hold.slice(cut + 3);
+      } else if (unit.landingGrantS !== undefined) {
+        words = 'LANDED';
+        gloss = `+1 PR for ${Math.ceil(unit.landingGrantS)} s`;
+      } else if (unit.hold !== undefined) {
+        const aboard = this.cargo.filter((c) => c.aboard === unit.id);
+        words = `HOLD ${unit.hold.used}/${unit.hold.berths}`;
+        gloss = aboard.length === 0 ? 'empty' : aboard.map((c) => UNIT_SHORT[c.kind]).join(' ');
+      } else if (dredgeStruck(unit)) {
+        words = DREDGE_STRUCK_TEXT.toUpperCase();
+      } else if (unit.followFloor === true && unit.throttle === undefined) {
+        words = 'FOLLOWING FLOOR';
+      } else if (unit.throttle !== undefined) {
+        const held =
+          unit.cargoKind === ResourceKind.ResonanceCrystal && (unit.cargo ?? 0) > 0
+            ? ' crystal'
+            : '';
+        words = `THROTTLE ${THROTTLE_LABEL[unit.throttle].toUpperCase()}`;
+        gloss = `cargo ${unit.cargo?.toFixed(0) ?? 0}${held}`;
+      } else {
+        // What the player's own noise does to their hearing, as the strip's
+        // mix word says it (§3): the same mix, so the two cannot disagree.
+        words = unit.silentRunning ? 'SILENT RUNNING' : 'SYSTEMS LIVE';
+        const gain = selfMixFor(this.peakSig, this.fleetSilent).worldGain;
+        gloss =
+          gain > 1
+            ? 'open \u00b7 the world got louder'
+            : gain < 1
+              ? 'masking \u00b7 your noise covers theirs'
+              : '';
       }
     }
+    this.cardStateWords.text = words;
+    const fill = threat ? UI.threat : warns ? UI.sigMid : CHROME.tells;
+    if (this.cardStateWords.style.fill !== fill) this.cardStateWords.style.fill = fill;
+    this.cardStateGloss.text = gloss === '' ? '' : ` \u2014 ${gloss}`;
   }
 
   /**
    * A doctrine mark (docs/ui-ux.md §12.5): the player's own navy's glyph, in
-   * its console accent, just right of `token` where `line` prints it. Beside
-   * the value and never over it, because the value keeps its own ink — the
-   * accent is identity and the value is information — and nothing at all
-   * where the line does not print the token: a mark only stands beside a value
-   * the console already shows.
+   * its console accent, just right of the value `line` prints. Beside the
+   * value and never over it, because the value keeps its own ink — the
+   * accent is identity and the value is information — and only beside a
+   * value the console already shows. What follows the value stands after the
+   * mark's room, 2.4 characters (`drawSelectionCard`).
    *
-   * The data face is monospace, so where the token ends is its share of the
-   * line's width rather than a second measurement.
+   * Every line that wears one is set in the data face, which is monospace, so
+   * a character's advance is its share of the line's width rather than a
+   * second measurement.
    */
-  private drawDoctrineMark(g: Graphics, line: Text, token: string): void {
-    const text = line.text;
-    // The token where it starts a word: `50m` is not the tail of the SOUR
-    // line's `150m`, which is the Lid's depth and not the hull's.
-    let at = text.indexOf(token);
-    while (at > 0 && text[at - 1] !== ' ') at = text.indexOf(token, at + 1);
-    if (at < 0) return;
-    // The glyph spans the two cells after the token. Where they are not blank
-    // — the SOUR line's ` · ` — there is no room, and §12.5 says a mark waits
-    // rather than drawing over what the line already prints.
-    const after = at + token.length;
-    if ([after, after + 1].some((i) => i < text.length && text[i] !== ' ')) return;
-    const charW = line.width / text.length;
-    // Measured from the line's left edge, wherever its anchor puts it: the
-    // card's lines hang from their left, a command cell's price from its centre.
+  private drawDoctrineMark(g: Graphics, line: Text): void {
+    const charW = line.width / Math.max(1, line.text.length);
+    // Measured from the line's left edge, wherever its anchor puts it.
     const left = line.x - line.anchor.x * line.width;
-    const end = left + charW * after;
+    const end = left + line.width;
     // Sized to the line's own type rather than to the world view's
     // GLYPH_MIN_PX: that floor keeps a glyph legible under a pulled-back
     // camera, and a card's type does not zoom. At the floor the mark filled
@@ -11521,6 +14304,171 @@ export class EchoRenderer {
     );
   }
 
+  /**
+   * The hint line, over the console.
+   *
+   * Trimmed to the room it has, a whole clause at a time. The line is built
+   * from `  \u00b7  `-separated clauses in falling order of usefulness, and at
+   * 200% UI scale on a 1440 px window the full one is wider than the strip it
+   * sits in — a hint running off the screen edge reads as a broken HUD rather
+   * than as a long hint, and the clause that would be cut is always the least
+   * load-bearing one. A refusal carries no separators, so it is never what
+   * gets shortened.
+   *
+   * While it carries a refusal or an armed key's prompt it stands in a
+   * capsule of its own, centred over the console and lit faintly in asks
+   * (docs/ui-ux.md §2, #2182): the player just pressed something, or is
+   * asked for the next click. The rest of the time it stands bare on its
+   * row, since it stands all match and a capsule there would too.
+   */
+  private drawHintLine(): void {
+    const label = this.selectionLabel;
+    const width = this.hudWidth();
+    const consoleTop = this.hudHeight() - CONSOLE_HEIGHT;
+    const { text, passing } = this.hintEntry();
+    label.text = text;
+    this.hintCapsule = null;
+    // Every line in the capsule is in the asks ink, as the frames draw it, a
+    // refusal's too (docs/ui-ux.md §2, the owner, 21 December 2026); a bare
+    // line keeps the label's.
+    const ink = (fill: number): void => {
+      if (label.style.fill !== fill) label.style.fill = fill;
+    };
+    const trim = (room: number): void => {
+      while (label.width > room) {
+        const cut = label.text.lastIndexOf('  \u00b7  ');
+        if (cut < 0) break;
+        label.text = label.text.slice(0, cut);
+      }
+    };
+    // The hint yields to a panel standing on its row: the free-water study's
+    // legend takes the row's right end (App.css `.decorative-life`), and at a
+    // raised UI scale a hint run under it reads as covered rather than as
+    // long. Only the panels handed over for this row (`setHintRowPanels`): the
+    // floating panels over the water stand clear of the row (docs/ui-ux.md §2;
+    // the mission log's foot is on `HINT_ROW_UNITS`, #1762), so they are not
+    // read here. The rects arrive in canvas px, so the HUD's are those over
+    // the scale.
+    const rowEnd = (rowTop: number, from: number): number => {
+      let end = width - 12;
+      for (const panel of this.hintRowPanels) {
+        const left = panel.x / this.uiScale;
+        const top = panel.y / this.uiScale;
+        const bottom = top + panel.height / this.uiScale;
+        if (bottom > rowTop && top < consoleTop && left > from) end = Math.min(end, left - 12);
+      }
+      return end;
+    };
+
+    if (passing && DRESS.glass !== null) {
+      // Centred, and never wider than keeps it clear of the mission log's
+      // foot on the right and the readout's capsule on the left, which a
+      // preview at 20 px runs past the log's width. Where the line will not
+      // fit there, a refusal having no clause to drop, the hint stands bare,
+      // as below: a word on the bent band, or past the capsule, is what rule 3
+      // forbids (§12.5).
+      const mid = width / 2;
+      const y = consoleTop - CAPSULE_RISE;
+      const readout = this.readoutCapsule;
+      const left = Math.max(
+        HINT_CAPSULE_EDGE,
+        readout === null ? 0 : readout.x + readout.w + CAPSULE_GAP
+      );
+      const half = Math.min(mid - left, rowEnd(y, mid) - mid);
+      const room = 2 * half - 2 * CAPSULE_PAD;
+      if (room > 0) {
+        trim(room);
+        if (label.width <= room) {
+          const w = Math.ceil(label.width) + 2 * CAPSULE_PAD;
+          this.hintCapsule = { x: mid - w / 2, y, w, h: CAPSULE_HEIGHT };
+          ink(CHROME.asks);
+          label.position.set(mid - label.width / 2, y + (CAPSULE_HEIGHT - label.height) / 2);
+          return;
+        }
+        label.text = text;
+      }
+    }
+    ink(CHROME.textDim);
+
+    // Bare on its row, clear of the scope and of the readout's capsule, which
+    // reaches down past the row's top.
+    let hintX: number;
+    if (DRESS.glass === null) {
+      const scope = this.minimapRect();
+      hintX = scope.x + scope.size + 12;
+    } else {
+      const scope = this.consoleBlocks().scope;
+      hintX = scope.x + scope.w + 12;
+      if (this.readoutCapsule !== null) {
+        hintX = Math.max(hintX, this.readoutCapsule.x + this.readoutCapsule.w + 12);
+      }
+    }
+    trim(rowEnd(consoleTop - HINT_LINE_HEIGHT, hintX) - hintX);
+    label.position.set(hintX, consoleTop - HINT_LINE_HEIGHT);
+  }
+
+  /**
+   * SILENT's line while it is on: the mix's word, as the selection card's state
+   * line has it, since silence is what buys the hearing (docs/ui-ux.md §3, §12.5).
+   */
+  private silentWord(): string {
+    const gain = selfMixFor(this.peakSig, this.fleetSilent).worldGain;
+    return gain > 1 ? 'ON \u2014 open' : gain < 1 ? 'ON \u2014 masking' : 'ON';
+  }
+
+  /** The hint line's words, and whether it carries a refusal or a prompt. */
+  private hintEntry(): { text: string; passing: boolean } {
+    if (this.refusal !== null && performance.now() - this.refusal.atMs < REFUSAL_MS) {
+      return { text: this.refusal.reason, passing: true };
+    }
+    // A prompt is the line an armed key puts on the hint: a structure being
+    // placed, or an attack-move waiting on its click. Each is armed in asks.
+    const text = this.hintLine();
+    return {
+      text,
+      passing: text === this.placementPrompt() || text === this.attackMovePrompt(),
+    };
+  }
+
+  /**
+   * The attack-move prompt while ENGAGE or `W` has armed one, or null.
+   *
+   * The instruction leads and the count trails: the hint is trimmed from its
+   * end a clause at a time, and in the capsule's narrower room the clause it
+   * keeps has to be the one that says what the next click does (§2, #2182).
+   */
+  private attackMovePrompt(): string | null {
+    if (!this.pendingAttackMove) return null;
+    return [
+      'ATTACK-MOVE armed: click the water',
+      'SHIFT queues',
+      'ESC cancels',
+      `${this.selected.size} selected`,
+    ].join('  \u00b7  ');
+  }
+
+  /** The placement prompt while a structure is armed, or null. */
+  private placementPrompt(): string | null {
+    if (this.pendingBuild === null) return null;
+    const stats = structureStatsFor(this.pendingBuild);
+    const price = priceWords(priceOf(stats));
+    return `placing ${stats.name} (${price})  \u00b7  LMB place  \u00b7  ESC cancel`;
+  }
+
+  /**
+   * What a press on MENU does, for the hint line. Its key stands second, where
+   * a command's stands last: the window that costs MENU its cap also trims this
+   * line, and it is trimmed from its end (docs/ui-ux.md §12.5).
+   */
+  private menuHint(): string {
+    return [
+      'MENU',
+      ...(this.escapeOpensMenu() ? ['ESC key'] : []),
+      'settings and controls',
+      'the way out of the match',
+    ].join('  \u00b7  ');
+  }
+
   private hintLine(): string {
     // A key that did nothing answers for itself first, ahead of every other
     // hint: the player just pressed something and is owed the reason
@@ -11535,13 +14483,17 @@ export class EchoRenderer {
     // the card is the mouse's route (§2) and the hand on it is the one asking.
     if (this.pointerOverWater && !this.menuOpen) {
       const hovered = this.barButtonAt(this.pointerClient.x, this.pointerClient.y);
-      if (hovered?.hover !== undefined) return hovered.hover;
+      if (hovered?.menu === true) return this.menuHint();
+      // Not over an armed key: the press that arms ENGAGE leaves the pointer on
+      // it, and its prompt is the line that says what the next click does.
+      if (hovered?.hover !== undefined && hovered.armed !== true) {
+        // The key it is bound to, last, so a narrow window drops it first.
+        const key = this.capOf(hovered.bound) === null ? null : this.keyHint(hovered.bound!);
+        return key === null ? hovered.hover : `${hovered.hover}  \u00b7  ${key} key`;
+      }
     }
-    if (this.pendingBuild !== null) {
-      const stats = structureStatsFor(this.pendingBuild);
-      const price = priceWords(priceOf(stats));
-      return `placing ${stats.name} (${price})  ·  LMB place  ·  ESC cancel`;
-    }
+    const prompt = this.placementPrompt();
+    if (prompt !== null) return prompt;
     // The build keys are not advertised where they will not work. A hint bar
     // naming a binding the mission refuses is the same silent lie as a dead
     // button (§7) — worse, because a hint reads as instruction.
@@ -11631,16 +14583,17 @@ export class EchoRenderer {
     }
     // No `D dive · A rise` any more: a right click carries its depth, and the
     // left + right drag is how the depth it carries is chosen (§9, #1132).
-    return this.pendingAttackMove
-      ? `${this.selected.size} selected  ·  ATTACK-MOVE armed: click the water (SHIFT queues, ESC cancels)`
-      : `${this.selected.size} selected  ·  ` +
-          this.unlockedHints([
-            'RMB move (SHIFT queue)',
-            'L+R drag depth',
-            // The `W` handler refuses on `weapons`, so the bar asks the same.
-            ['weapons', `${this.keyHint('attackMove')} attack-move`],
-            standing,
-          ]);
+    return (
+      this.attackMovePrompt() ??
+      `${this.selected.size} selected  ·  ` +
+        this.unlockedHints([
+          'RMB move (SHIFT queue)',
+          'L+R drag depth',
+          // The `W` handler refuses on `weapons`, so the bar asks the same.
+          ['weapons', `${this.keyHint('attackMove')} attack-move`],
+          standing,
+        ])
+    );
   }
 
   /**
@@ -11656,6 +14609,8 @@ export class EchoRenderer {
 
   destroy(): void {
     delete (window as unknown as { __echoClock?: unknown }).__echoClock;
+    this.glass?.dispose();
+    this.glass = null;
     this.destroyed = true;
     this.detachInput?.();
     this.detachInput = null;

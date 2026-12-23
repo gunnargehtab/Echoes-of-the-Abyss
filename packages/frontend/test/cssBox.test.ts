@@ -29,6 +29,7 @@ import {
   borderBoxWidth,
   columnFloors,
   columnOf,
+  columnSpanOf,
   parseCss,
   resolveBox,
   uaBoxSizing,
@@ -307,13 +308,14 @@ describe('cssBox: what a column track refuses to shrink below', () => {
 
   it('reads the row’s tracks as they now ship', () => {
     const floors = columnFloors(parseCss(APP_CSS), ROW);
-    // The third track is `auto` and is *meant* to be: it holds the progress
-    // counter, which is `n of m` under `white-space: nowrap` — a width you can
-    // predict, which is the same trade `.contact-log-row` makes for its detail
-    // column. The middle one is the track with a mission's own prose in it.
+    // Since #2182: the status icon's 14 px, then the status word's and the
+    // counter's `auto` tracks, *meant* to be content-sized — a templated word
+    // and `n of m` under `white-space: nowrap`, widths you can predict, the
+    // trade `.contact-log-row` makes for its detail column — then the
+    // flexible track the mission's own prose spans into, floored at 0.
     assert.deepEqual(
       floors.map((floor) => floor.kind),
-      ['definite', 'definite', 'content']
+      ['definite', 'content', 'content', 'definite']
     );
   });
 
@@ -329,22 +331,19 @@ describe('cssBox: what a column track refuses to shrink below', () => {
     // aimed at the wrong row, passing against a sheet it never changed — and
     // six other rules still carry `minmax(0, 1fr)`. The uniqueness assertions
     // are what turn that into a failure rather than a green tick.
-    const TRACK = 'calc(3.2rem * var(--panel-type, 1)) minmax(0, 1fr) auto;';
+    const TRACK = '14px auto auto minmax(0, 1fr);';
     const ITEMS = '.objectives-row > * {\n  min-width: 0;\n}\n';
     assert.equal(APP_CSS.split(TRACK).length - 1, 1, 'the row’s track declaration is unique');
     assert.equal(APP_CSS.split(ITEMS).length - 1, 1, 'the row’s item rule is unique');
 
-    const stripped = APP_CSS.replace(
-      TRACK,
-      'calc(3.2rem * var(--panel-type, 1)) 1fr auto;'
-    ).replace(ITEMS, '');
+    const stripped = APP_CSS.replace(TRACK, '14px auto auto 1fr;').replace(ITEMS, '');
     assert.ok(!stripped.includes(TRACK), 'the strip reached the track');
     assert.ok(!stripped.includes('.objectives-row > *'), 'the strip reached the item rule');
 
     const rules = parseCss(stripped);
     assert.deepEqual(
       columnFloors(rules, ROW).map((floor) => floor.kind),
-      ['definite', 'content', 'content']
+      ['definite', 'content', 'content', 'content']
     );
     assert.equal(resolveBox(rules, TEXT).minWidth, undefined);
   });
@@ -502,7 +501,7 @@ describe('cssBox: what a column track refuses to shrink below', () => {
     const fontFace = '@font-face { font-family: x; src: url(x.woff2) }';
     assert.deepEqual(
       columnFloors(parseCss(withRule(`${keyframes}\n${fontFace}`)), ROW).map((f) => f.kind),
-      ['definite', 'definite', 'content']
+      ['definite', 'content', 'content', 'definite']
     );
     assert.equal(widthOf(`${keyframes}\n${fontFace}`), BODY_WIDTH);
   });
@@ -539,10 +538,13 @@ describe('cssBox: what a column track refuses to shrink below', () => {
     // decides". A form this reader cannot read is a different fact, and
     // returning `undefined` for it would drop a column from the check above
     // without saying so.
-    assert.equal(columnOf(parseCss(APP_CSS), TEXT), 2);
+    // The reading spans from the word's track to the row's end since #2182,
+    // which `columnOf` refuses and `columnSpanOf` reads.
+    assert.throws(() => columnOf(parseCss(APP_CSS), TEXT), /cannot read the placement/);
+    assert.deepEqual(columnSpanOf(parseCss(APP_CSS), TEXT, 4), [2, 3, 4]);
     // The status word was this test's unplaced cell until the countdown shared
     // its cell and it had to be placed (#1622); a class no rule names stands in.
-    assert.equal(columnOf(parseCss(APP_CSS), STATUS), 1);
+    assert.equal(columnOf(parseCss(APP_CSS), STATUS), 2);
     assert.equal(
       columnOf(parseCss(APP_CSS), { ...TEXT, classes: ['objectives-unplaced'] }),
       undefined
@@ -644,7 +646,7 @@ describe('cssBox: whether a word too long for its box may be broken', () => {
     // genuinely the third one and not row 33 restated.
     assert.deepEqual(
       columnFloors(rules, ROW).map((floor) => floor.kind),
-      ['definite', 'definite', 'content']
+      ['definite', 'content', 'content', 'definite']
     );
   });
 

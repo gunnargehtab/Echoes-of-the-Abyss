@@ -306,12 +306,16 @@ describe('the shell: booting', () => {
       // conn's camera and composites over it.
       const json = JSON.stringify(world.tree.toJSON());
       const conn = json.indexOf('perspective-host');
+      const glass = json.indexOf('glass-host');
       const chart = json.indexOf('game-host');
-      assert.ok(conn > 0 && chart > 0, 'both hosts rendered');
-      assert.ok(conn < chart, 'the world is under the glass');
-      // Three, not two: `.game-under` is ref'd as well, so one `inert` can
-      // silence everything the esc menu floats over (ui-ux.md §9.5).
-      assert.equal(world.hosts.size, 3, 'each ref got its own element');
+      assert.ok(conn > 0 && glass > 0 && chart > 0, 'all three hosts rendered');
+      assert.ok(conn < chart, 'the world is under the chart');
+      // The HUD's panes stand on the world and under the chart, so a pane's
+      // backdrop is the water and never a mark (ui-ux.md §12.5, rule 7).
+      assert.ok(conn < glass && glass < chart, 'the glass is between the two');
+      // Four: `.game-under` is ref'd as well, so one `inert` can silence
+      // everything the esc menu floats over (ui-ux.md §9.5).
+      assert.equal(world.hosts.size, 4, 'each ref got its own element');
       assert.notEqual(
         world.hosts.get('perspective-host'),
         world.hosts.get('game-host'),
@@ -1569,24 +1573,24 @@ describe('the shell: what a panel’s own type does under §11’s UI scale', ()
 });
 
 describe('the shell: the scale the HUD draws at (#1634)', () => {
-  // docs/ui-ux.md §11. The strip and the console take 292 HUD units of height,
+  // docs/ui-ux.md §11. The strip and the console take 344 HUD units of height,
   // and the scale is held so they never take more than half the window.
   it('draws the setting where the window carries it', () => {
-    assert.equal(heldUiScale(2, 1168), 2, '200% from a 1,168 px window');
+    assert.equal(heldUiScale(2, 1376), 2, '200% from a 1,376 px window');
     assert.equal(heldUiScale(1.25, 900), 1.25);
     assert.equal(heldUiScale(1, 768), 1);
   });
 
   it('holds it where the chrome would take more than half the height', () => {
     for (const [height, held] of [
-      [1080, 1.85],
-      [900, 1.54],
-      [768, 1.32],
-      [720, 1.23],
+      [1080, 1.57],
+      [900, 1.31],
+      [768, 1.12],
+      [720, 1.05],
     ] as const) {
       const scale = heldUiScale(2, height);
       assert.equal(scale.toFixed(2), held.toFixed(2), `${height} px`);
-      assert.ok(292 * scale <= height / 2 + 1e-9, `${height} px keeps half for the water`);
+      assert.ok(344 * scale <= height / 2 + 1e-9, `${height} px keeps half for the water`);
     }
   });
 

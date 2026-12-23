@@ -7,8 +7,10 @@
  */
 import { CONSOLE_HEIGHT } from './uiScale.ts';
 
-/** The tab row's height along the console's top. */
-export const TAB_HEIGHT = 24;
+/** The tab row's height along the console's top: capsules at §11's 44 px floor. */
+export const TAB_HEIGHT = 44;
+/** Between the tab row and the blocks under it. */
+export const TAB_GAP = 6;
 /** Breathing room between the console's own edge and its blocks. */
 export const CONSOLE_PAD = 8;
 /** Between two blocks. Tight: the blocks are the instrument, the gaps are not. */
@@ -18,8 +20,8 @@ export const BLOCK_GAP = 8;
  * What each block needs to say, in px.
  *
  * Four of the five are fixed because their content is: a scope is square, a
- * command card is four columns of a known width, a selection card holds six
- * stats. Production takes whatever is left, because a queue is the one block
+ * command card is four columns of keys at one of two widths, a selection card
+ * holds six stats. Production takes whatever is left, because a queue is the one block
  * that reads better wider. Which blocks go when the width runs out, and in
  * what order, is decided in `consoleBlocks`.
  */
@@ -27,9 +29,21 @@ export const BLOCK_W = {
   scope: 170,
   /** The free-water study's section scope, a square beside the plan scope. */
   section: 170,
-  selection: 300,
-  fleet: 230,
+  /** The glass frames' card: six cells in three columns (docs/ui-ux.md §12.5). */
+  selection: 340,
+  /**
+   * The glass frames' fleet card, 2 under their 260: five group keys keep
+   * §11's 44 inside its margins, and the block still stands on a 1,440 px
+   * window, which 260 would cost it (docs/ui-ux.md §12.5).
+   */
+  fleet: 258,
+  /**
+   * The command card, at one of two widths (docs/ui-ux.md §12.5, "The command
+   * card"): the frames' 484 where every block stands beside it, else 380,
+   * which is what a 1,440 px window has left once the fleet block stands.
+   */
   commands: 380,
+  commandsWide: 484,
   productionMin: 240,
 } as const;
 
@@ -52,8 +66,8 @@ export interface ConsoleBlocks {
  * never goes, so at a given width it costs the blocks that do.
  */
 export function consoleBlocks(width: number, height: number, section = false): ConsoleBlocks {
-  const y = height - CONSOLE_HEIGHT + TAB_HEIGHT + 4;
-  const h = CONSOLE_HEIGHT - TAB_HEIGHT - 4 - CONSOLE_PAD;
+  const y = height - CONSOLE_HEIGHT + TAB_HEIGHT + TAB_GAP;
+  const h = CONSOLE_HEIGHT - TAB_HEIGHT - TAB_GAP - CONSOLE_PAD;
   const left = CONSOLE_PAD + 2;
   const right = width - CONSOLE_PAD - 2;
 
@@ -100,7 +114,11 @@ export function consoleBlocks(width: number, height: number, section = false): C
   const fleet = wantsFleet ? { x, w: BLOCK_W.fleet } : undefined;
   if (fleet !== undefined) x += fleet.w + BLOCK_GAP;
 
-  const commands = { x, w: BLOCK_W.commands };
+  // Only once every block stands, so that widening the window never takes one
+  // away nor narrows a key: two widths, and a key drawn for each.
+  const allCost = selectionCost + productionCost + fleetCost;
+  const wide = room >= allCost + BLOCK_W.commandsWide - BLOCK_W.commands;
+  const commands = { x, w: wide ? BLOCK_W.commandsWide : BLOCK_W.commands };
   x += commands.w + BLOCK_GAP;
 
   // At least `productionMin` wide by `wantsProduction`, and wider whenever
