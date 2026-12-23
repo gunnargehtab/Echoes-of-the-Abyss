@@ -9,7 +9,7 @@
 #   time-{before,after}-{1,2}         gate 6's timing at High, unpaced and queued
 #   paced-{before,after}              the same paced, for the frame interval
 #   split, split-paced                split.mjs: what each part of the glass costs
-#   bend, bend-paced                  bend.mjs: what a cheaper bend would cost
+#   bend, bend-paced, bend-low        bend.mjs: what a cheaper bend would cost
 #
 #   bash docs/screenshots/issue-2182/gpu/accept.sh [drive ...]   every drive, or those named
 #
@@ -96,5 +96,7 @@ run split "$AFTER" 0 split.mjs UNPACED=1
 run split-paced "$AFTER" 0 split.mjs
 run bend "$AFTER" 0 bend.mjs UNPACED=1
 run bend-paced "$AFTER" 0 bend.mjs
+SETTINGS_JSON=$(settings low true)
+run bend-low "$AFTER" 0 bend.mjs
 echo "done $(date +%T)" >> "$LOG"
 exit $FAILED
