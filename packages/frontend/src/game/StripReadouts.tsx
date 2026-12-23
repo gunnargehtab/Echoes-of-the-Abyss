@@ -45,14 +45,13 @@ import type { ReadoutBox, ReadoutKey } from './readouts.ts';
 /**
  * Whether a readout's line opens to the left, its right edge on the readout's.
  *
- * A line takes up to 440 px (App.css), so one opened rightwards from the far
- * end of the strip runs off the window. Which readouts those are is where the
+ * A line takes up to half the window (App.css), so one opened rightwards from
+ * the far end of the strip runs off it. Which readouts those are is where the
  * strip laid them and not which they are: `TRACKED` stands after the draw since
  * the glass gave it a cell (docs/ui-ux.md §12.5, #2182), and a list of three
  * names left its line cut in every window up to 1,440 px. So a readout that
- * starts in the strip's right half opens the other way, which keeps every line
- * in a window at least twice as wide as one. The strip ends at its last
- * readout, so the boxes say where the middle is.
+ * starts in the strip's right half opens the other way. The strip ends at its
+ * last readout, so the boxes say where the middle is.
  */
 export function opensLeft(box: ReadoutBox, boxes: readonly ReadoutBox[]): boolean {
   const end = Math.max(...boxes.map((each) => each.x + each.width));

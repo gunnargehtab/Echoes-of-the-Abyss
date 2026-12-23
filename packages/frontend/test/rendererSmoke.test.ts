@@ -5892,22 +5892,25 @@ describe('renderer smoke test: the strip explains itself', () => {
     )!;
     const declared = (name: string): string =>
       rule.declarations.find(([property]) => property === name)![1];
-    const [, px, vw] = /^min\((\d+)px, calc\((\d+)vw \/ var\(--ui-scale, 1\)\)\)$/.exec(
-      declared('max-width')
-    )!;
+    const [, px, vw, less] =
+      /^min\((\d+)px, calc\((\d+)vw \/ var\(--ui-scale, 1\) - (\d+)px\)\)$/.exec(
+        declared('max-width')
+      )!;
     const [, pad] = /^\d+px (\d+)px$/.exec(declared('padding'))!;
     const [, rim] = /^(\d+)px solid /.exec(declared('border'))!;
     const sides = 2 * (Number(pad) + Number(rim));
     let opened = 0;
-    for (const width of [1024, 1280, 1366, 1440, 1920]) {
+    for (const width of [600, 800, 1024, 1280, 1366, 1440, 1920]) {
       const booted = await boot({ width });
       booted.chart.setStatus('connected');
-      for (const scale of [0.75, 1, 1.12]) {
+      for (const scale of [0.75, 1, 1.12, 1.5, 2]) {
         booted.chart.setUiScale(scale);
         booted.frame(3);
         const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
           .args[0] as ReadoutBox[];
-        const line = Math.min(Number(px) * scale, (Number(vw) / 100) * width) + sides * scale;
+        const line =
+          Math.min(Number(px) * scale, (Number(vw) / 100) * width - Number(less) * scale) +
+          sides * scale;
         for (const box of boxes) {
           const left = opensLeft(box, boxes);
           const from = left ? box.x + box.width - line : box.x;
@@ -6169,10 +6172,67 @@ describe('renderer smoke test: the strip explains itself', () => {
     booted.teardown();
   });
 
+  it('keeps the meter, the clock and the bar whatever the plant says, past the words', async () => {
+    // docs/ui-ux.md §12.5, after its nine steps: from the fourth the strip is
+    // measured with the mix's word at its longest. Measured with the word that
+    // stands, `DRIVE HUM` left room `MACHINERY – masking` did not, so the tube
+    // went to half its length as the peak passed 40 and a louder fleet showed
+    // a shorter bar. Every form of the word, at every scale of the walk.
+    const booted = await boot({ width: STRIP_WIDTH_PX });
+    booted.chart.setStatus('connected');
+    const base = cannedSnapshot();
+    const plants = [
+      ...SELF_BANDS.map(({ maxSig }) => ({ ...base, peakSig: Math.min(maxSig, 100) })),
+      { ...base, units: base.units.map((unit) => ({ ...unit, silentRunning: true })) },
+    ];
+    const said = new Set<string>();
+    let worded = 0;
+    try {
+      for (let i = 0; i <= 52; i++) {
+        const scale = Math.round((0.95 + i * 0.02) * 100) / 100;
+        booted.chart.setUiScale(scale);
+        const stood = plants.map((plant) => {
+          booted.chart.applySnapshot(plant);
+          booted.frame(2);
+          const glyphs = stripGlyphs(booted.app, scale).sort((a, b) => a.x - b.x);
+          // The scale's own `0` and `100`: a peak of 100 is drawn before both.
+          const zero = glyphs.find((glyph) => glyph.text === '0')!;
+          const hundred = glyphs.filter((glyph) => glyph.text === '100').at(-1)!;
+          const count = glyphs.findIndex((glyph) => / LOUD$/.test(glyph.text));
+          if (count >= 0) said.add(glyphs[count + 1]!.text);
+          return {
+            words: glyphs.some((glyph) => glyph.text === 'NODULES'),
+            kept: {
+              tube: [zero.x, hundred.x + hundred.width].map((x) => Math.round(x / scale)),
+              hundred: glyphs.some((glyph) => glyph.text === '/ 100'),
+              clock: glyphs.some((glyph) => glyph.text.startsWith('T+')),
+              bar: drawSegments(booted.app, scale).length,
+              line: count >= 0,
+            },
+          };
+        });
+        for (const { kept } of stood) {
+          assert.deepEqual(
+            kept,
+            stood[0]!.kept,
+            `at ${scale * 100}% what stands turns on the word`
+          );
+        }
+        // The steps before it are the word's to cost, the owner's order.
+        if (new Set(stood.map(({ words }) => words)).size > 1) worded += 1;
+      }
+      assert.equal(said.size, plants.length, `the premise: ${[...said].join(' | ')}`);
+      assert.ok(worded > 0, 'the premise: no scale kept its words for a short word alone');
+    } finally {
+      booted.teardown();
+    }
+  });
+
   it('says in the meter’s own line what the second line said, once that is given up', async () => {
-    // docs/ui-ux.md §12.5's ninth step, and §11's table: the mix's word is the
-    // one visual equivalent the self-noise bed has, so it may leave the glass
-    // and not the screen reader or the hover. 1,280 px at 200%, 640 units.
+    // docs/ui-ux.md §12.5's ninth step, and §11's table: the self-noise bed has
+    // the meter and this word, and only the word says what the bed does to your
+    // hearing. So it may leave the glass, and not the screen reader or the
+    // hover. 1,280 px at 200%, 640 units.
     const booted = await boot({ width: 1280 });
     booted.chart.setStatus('connected');
     const latest = (): ReadoutBox[] =>
@@ -6241,17 +6301,17 @@ describe('renderer smoke test: the strip explains itself', () => {
     }
   });
 
-  it('never prints the two droppable readouts over another number, across §11’s range', async () => {
+  it('never prints a droppable readout over another number, across §11’s range', async () => {
     const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
 
     // §11's ends and middle, and the scales between where the canned strip on
     // the frames' 1,920 px goes quiet. The property is the one the owner's
     // order promises (docs/ui-ux.md §12.5, "What stands on the glass"): the
-    // map name and the clock give way rather than being printed over another
-    // cell. The strip is one row of cells, so an overlap in x is a collision,
-    // save the name and the clock's own, which stand one over the other by
-    // design.
+    // map name, the clock and the mix's word give way rather than being
+    // printed over another cell. The strip is one row of cells, so an overlap
+    // in x is a collision, save the two pairs that stand one over the other by
+    // design: the name and the clock, and the word and the Klaxon's legend.
     //
     // What this pass can see is glyph against glyph. The draw meter's segments
     // are Graphics rather than Text and are not in the walk; the yield counts
@@ -6260,12 +6320,17 @@ describe('renderer smoke test: the strip explains itself', () => {
       booted.chart.setUiScale(scale);
       booted.frame(3);
       const row = stripGlyphs(booted.app, scale);
-      const droppable = row.filter(
-        (glyph) => glyph.text.startsWith('T+') || glyph.text === 'SMOKE BASIN'
-      );
+      const stacked = [
+        [/^SMOKE BASIN$/, /^T\+/],
+        [/^MACHINERY/, /^KLAXON/],
+      ];
+      const droppable = row.filter((glyph) => /^(SMOKE BASIN$|T\+|MACHINERY)/.test(glyph.text));
       for (const one of droppable) {
         for (const other of row) {
-          if (other === one || droppable.includes(other)) continue;
+          const pair = stacked.some((lines) =>
+            [one, other].every(({ text }) => lines.some((line) => line.test(text)))
+          );
+          if (other === one || pair) continue;
           assert.ok(
             !(one.x < other.x + other.width && other.x < one.x + one.width),
             `at ${scale * 100}% "${one.text}" is printed over "${other.text}"`

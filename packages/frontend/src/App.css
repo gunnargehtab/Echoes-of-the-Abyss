@@ -309,8 +309,10 @@
   width: max-content;
   /* Divided by the scale for the reason the three panels are (§11): the box is
      handed to us already scaled, so only the type inside it grows, and an
-     extent that did not divide would cover the water at 200%. */
-  max-width: min(420px, calc(66vw / var(--ui-scale, 1)));
+     extent that did not divide would cover the water at 200%. Half the window
+     at most with its own padding and border, the 20 px, so a line opened
+     towards the strip's middle (`opensLeft`) ends inside the window. */
+  max-width: min(420px, calc(50vw / var(--ui-scale, 1) - 20px));
   height: auto;
   margin: 0;
   padding: 6px 9px;

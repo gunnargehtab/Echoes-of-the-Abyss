@@ -2626,7 +2626,8 @@ export class EchoRenderer {
    *
    * A stored string rather than a composed key, because composing one would
    * allocate on the draw path every frame — the cost this scratch exists to
-   * avoid.
+   * avoid. The one exception is a strip that has given up §3's second line
+   * (docs/ui-ux.md §12.5), whose explanation quotes both of that line's halves.
    */
   private readonly drawnNums: number[] = [];
   private readonly drawnStrs: string[] = [];
@@ -3194,9 +3195,8 @@ export class EchoRenderer {
     });
     this.mapLabel.visible = false;
 
-    // Yields last of the four things the strip gives up, after the map name
-    // and the cells' words, and only to keep off §11's parity readouts — see
-    // `stripStage`.
+    // Yields to the live numbers, after the words and what repeats a number:
+    // the seventh of the nine things the strip gives up (`STRIP_GIVES`).
     this.clockLabel = new Text({ text: 'T+00:00', style: { ...value } });
 
     this.drawLabel = new Text({ text: '', style: { ...value } });
@@ -10751,9 +10751,10 @@ export class EchoRenderer {
    * adding `ALL` or the plant spinning up would otherwise shift every cell
    * after it. A wider line still widens it, and so does the Consortium's
    * legend under it where that is the longer. A strip that runs short gives
-   * up the word's room first and the count's later.
+   * up the word's room first and the count's later; `wordHeld` asks for the
+   * column with that room in it all the same, which `stripStage` measures by.
    */
-  private sigRowWidth(stage: number): number {
+  private sigRowWidth(stage: number, wordHeld = stage < STRIP_GIVES.wordRoom): number {
     const meter =
       this.sigWord.width +
       STRIP.ofGap +
@@ -10767,10 +10768,7 @@ export class EchoRenderer {
       stage < STRIP_GIVES.countRoom ? this.censusSlotW : 0,
       this.heard ? this.loudLabel.width : 0
     );
-    const band = Math.max(
-      stage < STRIP_GIVES.wordRoom ? this.bandSlotW : 0,
-      this.heard ? this.bandLabel.width : 0
-    );
+    const band = Math.max(wordHeld ? this.bandSlotW : 0, this.heard ? this.bandLabel.width : 0);
     const line = census + STRIP.dot * 2 + band;
     const legend = this.hasKlaxon() ? this.klaxonLegend.width : 0;
     return meter + SIG_ROW_GAP + Math.ceil(Math.max(line, legend));
@@ -11005,6 +11003,13 @@ export class EchoRenderer {
    * stage a HUD `width` wide has room for is the one taken. Nothing after the
    * last step is chrome, so that one is taken whether it fits or not, and
    * `acceptStrip` refuses a control over a number that is not its own.
+   *
+   * The first three steps are measured with the mix's word as it stands: the
+   * owner put its held room before the name and the words, so a short word may
+   * keep them. Once a strip has no room for them beside the longest word, it is
+   * measured with that one, and nothing past them turns on what the plant says
+   * (docs/ui-ux.md §12.5). Measured with the word that stood, the tube went to
+   * half its length as the peak passed 40.
    */
   private stripStage(
     width: number,
@@ -11013,17 +11018,23 @@ export class EchoRenderer {
     counting: boolean,
     clocked: boolean
   ): number {
-    for (let stage = 0; stage < STRIP_GIVES.line; stage++) {
-      if (this.stripNeeds(stage, drawTail, wellW, counting, clocked) <= width) return stage;
+    const { wordRoom, words, countRoom, line } = STRIP_GIVES;
+    const short = this.stripNeeds(words, drawTail, wellW, counting, clocked, true) > width;
+    for (let stage = short ? countRoom : 0; stage < line; stage++) {
+      const wordHeld = short || stage < wordRoom;
+      if (this.stripNeeds(stage, drawTail, wellW, counting, clocked, wordHeld) <= width) {
+        return stage;
+      }
     }
     return STRIP_GIVES.line;
   }
 
   /**
-   * The least HUD width the strip stands clear in at `stage`.
+   * The least HUD width the strip stands clear in at `stage`, with the mix's
+   * word as it stands or, where `wordHeld` says so, at its longest.
    *
    * Measured through `cellSpan` and `sigRowWidth`, which `drawHud` lays out
-   * by, so the stage picked is the layout drawn. The name and the clock are
+   * by, so the stage picked is a layout that fits. The name and the clock are
    * one cell, as wide as the longer, against the count's rule; with neither,
    * the last cell keeps a gap to that rule.
    */
@@ -11032,7 +11043,8 @@ export class EchoRenderer {
     drawTail: number,
     wellW: number,
     counting: boolean,
-    clocked: boolean
+    clocked: boolean,
+    wordHeld: boolean
   ): number {
     const w = this.cellWords;
     const worded = stage < STRIP_GIVES.words;
@@ -11045,7 +11057,7 @@ export class EchoRenderer {
     return (
       STRIP_PANE.side +
       STRIP.lead +
-      this.sigRowWidth(stage) +
+      this.sigRowWidth(stage, wordHeld) +
       this.stripRoom(w.nodules, this.resourceLabel, 0, worded) +
       this.stripRoom(w.crystal, this.crystalLabel, 0, worded) +
       this.stripRoom(w.biomass, this.biomassLabel, 0, worded) +
@@ -11276,7 +11288,8 @@ export class EchoRenderer {
    *
    * Published only when something moved or changed its text. On a frame where
    * the strip is identical this costs one integer compare per readout and no
-   * allocation at all, which is what keeps a hover surface off the 60 Hz path.
+   * allocation, save the one key a strip without its second line composes,
+   * which is what keeps a hover surface off the 60 Hz path.
    */
   private recordStrip(): void {
     this.drawnN = 0;
@@ -11466,8 +11479,9 @@ export class EchoRenderer {
         const line = sigDetail(this.peakSig, this.units.length, loud, this.boundSig ?? undefined);
         if (this.bandLabel.visible) return line;
         // A strip too short for its second line says the rest of it here
-        // (docs/ui-ux.md §12.5's ninth step): the mix's word is the one visual
-        // equivalent §11 gives the self-noise bed.
+        // (docs/ui-ux.md §12.5's ninth step): §11 gives the self-noise bed the
+        // meter and the mix's word, and only the word says what it does to
+        // your hearing.
         const legend = this.hasKlaxon() ? ` \u00b7 ${this.klaxonLegend.text}` : '';
         return `${line} \u00b7 ${bandDetail(band, worldGain)}${legend}`;
       }

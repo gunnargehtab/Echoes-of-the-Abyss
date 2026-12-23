@@ -1,19 +1,22 @@
 // What the strip gives up in a short window (docs/ui-ux.md §12.5, "What stands on the
 // glass"): one crop of it a width and navy, and on the console the step each took and the
-// least width it needs at each of the nine. A late match's figures with the alert up at
-// every width, then the middle game's and the opening's where they stand differently. One
-// match wears each navy's dress in turn, and the figures are set in each snapshot the page
-// receives.
+// width under which it takes each, then the least it stands clear in. A late match's
+// figures with the alert up at every width; the same with a quiet fleet, whose plant says a
+// shorter word and changes nothing that stands; then the middle game's and the opening's.
+// One match wears each navy's dress in turn, and the figures are set in each snapshot the
+// page receives.
+const LATE = { nodules: 3260, crystal: 840, berths: [44, 48], draw: [22, 24], tracked: 4 };
 const STATES = {
-  late: { nodules: 3260, crystal: 840, berths: [44, 48], draw: [22, 24], tracked: 4 },
+  late: LATE,
+  quiet: { ...LATE, peak: 40 },
   middle: { nodules: 1840, crystal: 260, berths: [18, 32], draw: [14, 10], tracked: 0 },
   opening: { nodules: 700, crystal: 0, berths: [4, 24], draw: [6, 4], tracked: 0 },
 };
 const WINDOWS = [
   [1920, 1080, ['late']],
-  [1440, 900, ['late', 'middle']],
-  [1366, 768, ['late', 'middle']],
-  [1280, 720, ['late', 'middle']],
+  [1440, 900, ['late', 'quiet', 'middle']],
+  [1366, 768, ['late', 'quiet']],
+  [1280, 720, ['late', 'quiet']],
   [1024, 768, ['late', 'opening']],
 ];
 const NAVIES = ['Consortium', 'Commune', 'Directorate', 'Knights'];
@@ -30,6 +33,8 @@ export default async ({ page }) => {
       const [capacity, demand] = s.draw;
       return applySnapshot.call(this, {
         ...snapshot,
+        peakSig: s.peak ?? snapshot.peakSig,
+        units: snapshot.units.map((unit) => ({ ...unit, sig: Math.min(unit.sig, s.peak ?? 100) })),
         nodules: s.nodules,
         crystal: s.crystal,
         berths: { used: s.berths[0], granted: s.berths[1] },
@@ -39,7 +44,10 @@ export default async ({ page }) => {
     };
     EchoRenderer.prototype.stripStage = function (width, ...rest) {
       const step = stripStage.call(this, width, ...rest);
-      const needs = Array.from({ length: 10 }, (_, k) => Math.ceil(this.stripNeeds(k, ...rest)));
+      // Measured as `stripStage` measures: the word at its longest, but for two steps.
+      const needs = Array.from({ length: 10 }, (_, k) =>
+        Math.ceil(this.stripNeeds(k, ...rest, k !== 1 && k !== 2))
+      );
       window.stripTook = { step, needs };
       return step;
     };
@@ -56,7 +64,7 @@ export default async ({ page }) => {
           },
           [STATES[state], faction]
         );
-        await page.waitForTimeout(700);
+        await page.waitForTimeout(500);
         await page.screenshot({
           path: `${process.env.CROPS ?? '.'}/${width}-${state}-${navy}.png`,
           clip: { x: 0, y: 0, width, height: 72 },
