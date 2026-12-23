@@ -132,17 +132,17 @@ const STERN = -L / 2;
 /** The blade the Cantus and the Antiphon are cut to: a four-facet section pressed to 0.55 tall by 1.6 wide. */
 const BLADE = [0.55, 1.6];
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
-const unlit = hadron.ink.crystalSeamUnlit();
+const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
 // The cradle floor: the navy's dark steel (Block 2b's registry, the
 // structures' `dark_steel` to the value), the darkest cladding on the hull
 // under a pale-alloy deck, so an empty cradle reads as a void from straight
 // above.
-const floor = hadron.ink.darkSteel();
+const floor = hadron.ink.satinSteel();
 
 const root = new THREE.Group();
 root.name = 'hadron_offertory';

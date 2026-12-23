@@ -267,11 +267,11 @@ const BELL = [0.3, 1];
  */
 const MUZZLE_BORE = 1.96;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
-const unlit = hadron.ink.crystalSeamUnlit();
+const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
 
 const root = new THREE.Group();

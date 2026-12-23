@@ -13,6 +13,8 @@
  * mean on the first one's scale (#1844). `blade` is there when a blade of
  * the material reads its image in a frame of its own: a part at most
  * `thick` of its depth through and at least `long` depths long.
+ * `mirror` is there when the pattern leans, and port reads starboard's
+ * image turned over (#2255).
  */
 export interface NavySurfaceScale {
   readonly tileM: number;
@@ -21,12 +23,16 @@ export interface NavySurfaceScale {
   readonly mean: number;
   readonly abeamMean?: number;
   readonly blade?: { readonly thick: number; readonly long: number };
+  readonly mirror?: true;
 }
 
 /** Each navy's surfaces by sheet name, then by the material's own name. */
 export const NAVY_SURFACE_SCALES: Readonly<
   Record<string, Readonly<Record<string, NavySurfaceScale>>>
 > = {
+  hadron: {
+    satin_alloy: { tileM: 18, slope: 0.9, reliefM: 0.1956, mean: 0.3886, mirror: true },
+  },
   pelagia: {
     chitin_hull: { tileM: 16, slope: 1.2, reliefM: 0.1409, mean: 0.1619, abeamMean: 0.1457 },
     growth_ridge: { tileM: 8, slope: 1.6, reliefM: 0.1109, mean: 0.4982 },
@@ -38,5 +44,24 @@ export const NAVY_SURFACE_SCALES: Readonly<
       mean: 0.1902,
       blade: { thick: 0.25, long: 2.35 },
     },
+  },
+};
+
+/**
+ * The ground edge a material wears along its creases (groundEdge.ts, #2255):
+ * the line reaches `halfM` metres either side of a convex edge sharper than
+ * `deg` degrees, and stands at `lift` times the material's own ink.
+ */
+export interface NavyEdge {
+  readonly halfM: number;
+  readonly lift: number;
+  readonly deg: number;
+}
+
+/** Each navy's ground edges, by the material's own name. */
+export const NAVY_EDGES: Readonly<Record<string, Readonly<Record<string, NavyEdge>>>> = {
+  hadron: {
+    satin_alloy: { halfM: 0.18, lift: 1.7, deg: 25 },
+    satin_crystal: { halfM: 0.14, lift: 2.2, deg: 25 },
   },
 };

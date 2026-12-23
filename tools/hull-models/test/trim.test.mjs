@@ -881,8 +881,8 @@ test('`untagged` lays a cladding out and leaves it bare', () => {
 test('the Responsory is on the Knights sheet with its crystal bare', () => {
   const file = readGlb(join(repo, 'docs/concept-art/models/responsory-hadron.glb'));
   assert.equal(file.trim.sheet, HADRON.name);
-  assert.deepEqual([...file.trim.materials].sort(), ['pale_alloy', 'shadow_indigo']);
-  assert.ok(file.parts.some((p) => p.material === 'resonance_crystal'), 'no crystal to keep bare');
+  assert.deepEqual([...file.trim.materials].sort(), ['satin_alloy', 'satin_indigo']);
+  assert.ok(file.parts.some((p) => p.material === 'satin_crystal'), 'no crystal to keep bare');
   for (const p of file.parts) assert.ok(p.uv0 && p.uv0.length === p.tris * 6, `${p.name} uv0`);
 });
 

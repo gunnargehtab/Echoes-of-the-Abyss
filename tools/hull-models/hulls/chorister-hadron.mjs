@@ -92,9 +92,9 @@ const L = 50;
 const DRAWN = 61;
 const DATUM = 0;
 
-const shadow = hadron.ink.shadowIndigo();
-const crystal = hadron.ink.resonanceCrystal();
-const alloy = hadron.ink.paleAlloy();
+const shadow = hadron.ink.satinIndigo();
+const crystal = hadron.ink.satinCrystal();
+const alloy = hadron.ink.satinAlloy();
 const seam = hadron.ink.crystalSeam();
 
 const root = new THREE.Group();

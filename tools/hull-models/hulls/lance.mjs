@@ -171,11 +171,11 @@ const STERN = -L / 2;
 /** The blade every rung hull is cut to: a four-facet section pressed to 0.55 tall by 1.5 wide. */
 const BLADE = [0.55, 1.5];
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
-const unlit = hadron.ink.crystalSeamUnlit();
+const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
 
 const root = new THREE.Group();
@@ -202,7 +202,7 @@ hadron.bladeBody(root, alloy, {
 });
 // The flat transom: the section at the last station, r 2.4 → 0.93 by 2.55,
 // with a hand's breadth over, its face the stern at −47.5.
-hadron.transom(root, alloy, { x: STERN, t: 0.8, halfHeight: 1.0, halfBeam: 2.7 });
+hadron.transom(root, alloy, { x: STERN + 0.05, t: 0.75, halfHeight: 1.0, halfBeam: 2.7 });
 
 // The spine and its inlay, from inside the drive's base forward to where
 // the crown falls away ahead of the guard; the inlay is crystal clad and

@@ -77,6 +77,17 @@ import {
 import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
 
 /**
+ * A hull's cladding (#2255): matte, and flat-shaded, so every facet the navy
+ * cuts is written as a flat face (kit.mjs `flatFacets`). The Order's facets are
+ * planes by law, and a shared normal drew them as curves.
+ */
+const satin = (name, token, metalness, roughness) => {
+  const finish = clad(name, hex(token), metalness, roughness);
+  finish.flatShading = true;
+  return finish;
+};
+
+/**
  * The Order's palette — one table, one factory a material name (#888).
  *
  * The recolour keeps only the ratio between a model's materials, so a name
@@ -101,6 +112,12 @@ import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
  * against its SIG band and carried into the conn view exactly, so every
  * lamp factory takes it and each script passes its own; the default of 1
  * writes none, as the hulls have always carried (kit.mjs `lamp`).
+ *
+ * Since #2255 a hull's claddings and a structure's are two sets. The five
+ * `satin_` names are the hulls' alone, and the names they took over from,
+ * `pale_alloy`, `shadow_indigo`, `resonance_crystal`, `crystal_seam_unlit`
+ * and `dark_steel`, are the structures' alone now, at the values the hulls
+ * gave them.
  */
 export const ink = {
   /**
@@ -162,6 +179,37 @@ export const ink = {
    * rule 3); it recolours to near-black under any flag.
    */
   crystalSeamUnlit: () => clad('crystal_seam_unlit', hex('#1A1030'), 0, 0.4),
+
+  // --- The hulls' own (#2255, in development until the owner accepts it).
+  /**
+   * The navy's alloy, matte. `pale_alloy` is a near mirror, and the water gives
+   * a mirror nothing to show: a plate sat flat violet, or showed one of the
+   * rig's two lights whole and burned white, which here is a glow no lamp made.
+   * With every lamp off all twenty hulls still burned from some side.
+   *
+   * Half as metal and three times as rough, a flat plate mirrors neither light
+   * from any side. At 0.58 rough it still did, from low and side-on: the
+   * Lance's guard blades are flat, and showed the rim light at a grazing angle
+   * (docs/screenshots/issue-2255/README.md, "How it was drawn").
+   *
+   * A matte plate shows its value from every side where a mirror hides it, so
+   * the recolour stands this one at 0.9 of the register and not at 1.5
+   * (packages/frontend/src/game/claddingInk.ts `paleLift`).
+   */
+  satinAlloy: () => satin('satin_alloy', '#E6E9F2', 0.4, 0.74),
+  /** The accent under the alloy: the shadow-indigo token, its sheen off. */
+  satinIndigo: () => satin('satin_indigo', '#3B2E5A', 0.3, 0.8),
+  /** Resonance crystal ground and not polished: the crystal-violet token as a hull's cladding. */
+  satinCrystal: () => satin('satin_crystal', '#8B5CF6', 0.1, 0.78),
+  /**
+   * The seam's base worn as cladding on a hull, for a part the block lights
+   * only in a later band (`crystalSeamUnlit` says why such a part is built).
+   * At the lamp's own 0.4 rough it is near black from above and white from low
+   * and side-on, on the Lance's guard edges and the Offertory's.
+   */
+  satinSeam: () => satin('satin_seam', '#1A1030', 0, 0.8),
+  /** `dark_steel` on a hull: the Offertory's cradle floors and the Thurible's eight cell floors. */
+  satinSteel: () => satin('satin_steel', '#1C2230', 0.4, 0.75),
 
   /*
    * The structures' claddings. A Sentinel Turret is "nearly black — an
@@ -350,7 +398,48 @@ export const TRIM = {
   samples: 4,
   grain: 0,
   mirror: true,
-  untagged: ['resonance_crystal', 'crystal_seam_unlit'],
+  untagged: ['resonance_crystal', 'crystal_seam_unlit', 'satin_crystal', 'satin_seam'],
+};
+
+/**
+ * What an Order hull's cladding wears at High (#2255, in development until the
+ * owner accepts it; docs/art-direction.md "A navy's surface").
+ *
+ * The alloy is laid in plates swept aft from the keel, nine, six and three
+ * metres wide by turns, each a hand proud at its after lip: "panel lines
+ * following the facets" (the Clarion's block) on a hull whose seams are
+ * otherwise drawn one by one. The widths are the facet rule's own three-metre
+ * edge (`facets` below) taken three, two and one times. They mirror across the
+ * keel, as everything on this navy does, and nothing in them has a grain that
+ * does not: the brush runs along the keel, and port reads it turned over.
+ *
+ * The edges are what a blade is. A line 18 cm wide runs either side of every
+ * convex crease of the alloy at 1.7 times its own ink, which puts it where the
+ * accepted mirror stood and leaves the plate under it matte; the crystal's is
+ * finer and brighter. No part of it is a lamp or a colour: it is the material's
+ * ink and it takes the light the plate takes.
+ */
+export const SURFACE = {
+  name: 'hadron',
+  materials: {
+    satin_alloy: {
+      pattern: 'laid',
+      mirror: true,
+      size: 512,
+      tileM: 18,
+      slope: 0.9,
+      widths: [9, 6, 3],
+      rake: 1,
+      rise: 0.022,
+      lipM: 0.4,
+      brush: [5, 180],
+      brushM: 0.0035,
+    },
+  },
+  edges: {
+    satin_alloy: { halfM: 0.18, lift: 1.7, deg: 25 },
+    satin_crystal: { halfM: 0.14, lift: 2.2, deg: 25 },
+  },
 };
 
 /**
@@ -551,15 +640,19 @@ export function bowArray(root, { alloy, crystal, seam, node }, opts) {
   // than a stood-up octahedron. Each is an option so that, given none, the
   // Responsory's array is exactly what it was.
   if (horn) spar(root, 'array_horn', alloy, { facets: 6, y, ...horn });
-  else
+  else {
+    // The same cone, its mouth stopped short of the lip's face (`rebate`).
+    const short = L - REBATE_M;
+    const mouth = r * (0.28 + 0.72 * (short / L));
     add(
       root,
       'array_horn',
-      cyl(r, r * 0.28, L, 6),
+      cyl(mouth, r * 0.28, short, 6),
       alloy,
-      [from + L / 2, y, 0],
+      [from + short / 2, y, 0],
       [0, 0, -Math.PI / 2]
     );
+  }
   if (lip) spar(root, 'array_lip', lip.mat ?? crystal, { facets: 6, y, ...lip });
   else
     add(
@@ -635,23 +728,34 @@ export function wings(root, { alloy, crystal, seam }, opts) {
   const { edgeName = `${name}_edge`, seated = false } = opts;
   bothSides((side, sgn) => {
     if (outline) {
-      plane(root, `${name}_${side}`, alloy, { outline, t, y, seated }, sgn);
+      const blade = edge ? rebate(outline, edge.outline) : outline;
+      plane(root, `${name}_${side}`, alloy, { outline: blade, t, y, seated }, sgn);
       if (edge) plane(root, `${edgeName}_${side}`, edge.mat ?? crystal, edge, sgn);
       if (lamp)
         add(root, `${name}_lamp_${side}`, box(...lamp.size), seam, [lamp.x, lamp.y, sgn * lamp.z]);
       if (canard) plane(root, `canard_${side}`, alloy, { seated, ...canard }, sgn);
       return;
     }
+    const tip = [aft + 0.025 * tipChord, aft + 0.975 * tipChord];
+    const panel = rebate(
+      [
+        [aft, inner],
+        [aft, outer],
+        [aft + tipChord, outer],
+        [fwd, inner],
+      ],
+      [
+        [tip[0], outer],
+        [tip[1], outer],
+        [tip[1], outer - 0.8],
+        [tip[0], outer - 0.8],
+      ]
+    );
     add(
       root,
       `wing_${side}`,
       plate(
-        [
-          [aft, -sgn * inner],
-          [aft, -sgn * outer],
-          [aft + tipChord, -sgn * outer],
-          [fwd, -sgn * inner],
-        ],
+        panel.map(([x, z]) => [x, -sgn * z]),
         t
       ),
       alloy
@@ -933,14 +1037,7 @@ export function deckRing(root, { alloy, crystal }, opts) {
   const flat = [Math.PI / 2, 0, 0];
   const ringOf = (R, t) => torus(R, t, METRE.round(t), segments ?? METRE.round(R + t));
   add(root, 'resonator_ring', ringOf(r, tube), alloy, [x, y + tube, z], flat);
-  add(
-    root,
-    'ring_inner',
-    ringOf(inner.r, inner.tube),
-    crystal,
-    [x, y + inner.tube, z],
-    flat
-  );
+  add(root, 'ring_inner', ringOf(inner.r, inner.tube), crystal, [x, y + inner.tube, z], flat);
 }
 
 /**
@@ -1143,11 +1240,13 @@ export function lance(root, ink, { needle, rail, crystal, seams, muzzle }) {
   ]);
   spar(root, 'lance_crystal', ink.crystal, crystal);
   bothSides((side, sgn) =>
-    add(root, `lance_seam_${side}`, box(seams.length, seams.section[0], seams.section[1]), ink.seam, [
-      seams.x,
-      seams.y,
-      sgn * seams.z,
-    ])
+    add(
+      root,
+      `lance_seam_${side}`,
+      box(seams.length, seams.section[0], seams.section[1]),
+      ink.seam,
+      [seams.x, seams.y, sgn * seams.z]
+    )
   );
   point(root, 'muzzle', ink.node, muzzle);
 }
@@ -1275,6 +1374,81 @@ function strip(a, b, w, toward, { cut = [0, 0], inset = [0, 0] } = {}) {
   return [at(a, cut[0], 0), at(b, -cut[1], 0), at(b, -inset[1], w), at(a, inset[0], w)];
 }
 
+/** How far a plate stops short of the strip laid along its rim, metres. */
+const REBATE_M = 0.05;
+
+/**
+ * A plate's plan cut back `REBATE_M` wherever a strip lies along its rim
+ * (#2251). A strip is cut to the plate's own outer line, so the plate's upright
+ * rim and the strip's stood in one plane under two finishes, and which of the
+ * two showed was a pixel's rounding, along the whole edge of ten hulls.
+ *
+ * The plate gives way and not the strip, so the strip still draws the outline
+ * to the digit: it is wider than the step and stands over and under the
+ * plate's faces, so the step is inside it. `strip` is any plan with a side on
+ * the plate's; only the length they share is cut, so a strip that runs half an
+ * edge leaves the other half where it was. `[x, z]` points both, in one frame.
+ */
+export function rebate(outline, strip) {
+  const n = outline.length;
+  const area = outline.reduce((sum, [x, z], i) => {
+    const [x1, z1] = outline[(i + 1) % n];
+    return sum + x * z1 - x1 * z;
+  }, 0);
+  const inward = area > 0 ? 1 : -1;
+  const line = (a, b) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    return { a, u, len, n: [-u[1] * inward, u[0] * inward] };
+  };
+  const sides = outline.map((a, i) => line(a, outline[(i + 1) % n]));
+  // Where along each side the strip lies on it, or null.
+  const shared = sides.map(({ a, u, len, n: out }) => {
+    for (let k = 0; k < strip.length; k++) {
+      const ends = [strip[k], strip[(k + 1) % strip.length]].map(([x, z]) => {
+        const d = [x - a[0], z - a[1]];
+        return { on: d[0] * u[0] + d[1] * u[1], off: d[0] * out[0] + d[1] * out[1] };
+      });
+      if (ends.some(({ off }) => Math.abs(off) > 1e-3)) continue;
+      const from = Math.max(0, Math.min(ends[0].on, ends[1].on));
+      const to = Math.min(len, Math.max(ends[0].on, ends[1].on));
+      if (to - from > REBATE_M) return [from, to];
+    }
+    return null;
+  });
+  if (shared.every((run) => run === null)) throw new Error('rebate: the strip lies on no side');
+  // A cut side is the side stepped in; a corner is where two sides meet.
+  const stepped = (i) => {
+    const { a, u, n: into } = sides[i];
+    const by = shared[i] ? REBATE_M : 0;
+    return { a: [a[0] + by * into[0], a[1] + by * into[1]], u };
+  };
+  const meet = (p, q) => {
+    const cross = p.u[0] * q.u[1] - p.u[1] * q.u[0];
+    const d = [q.a[0] - p.a[0], q.a[1] - p.a[1]];
+    const at = (d[0] * q.u[1] - d[1] * q.u[0]) / cross;
+    return [p.a[0] + at * p.u[0], p.a[1] + at * p.u[1]];
+  };
+  const NEAR = 1e-3;
+  return sides.flatMap(({ a, u, len, n: into }, i) => {
+    const before = (i + n - 1) % n;
+    const run = shared[i];
+    // This side's own line at its start: stepped in only if the strip reaches the corner.
+    const own = run && run[0] <= NEAR ? stepped(i) : { a, u };
+    const last = shared[before];
+    const prior =
+      last && last[1] >= sides[before].len - NEAR
+        ? stepped(before)
+        : { a: sides[before].a, u: sides[before].u };
+    const corner = own.a === a && prior.a === sides[before].a ? a : meet(prior, own);
+    const at = (s, o) => [a[0] + s * u[0] + o * into[0], a[1] + s * u[1] + o * into[1]];
+    const out = [corner];
+    if (run && run[0] > NEAR) out.push(at(run[0], 0), at(run[0], REBATE_M));
+    if (run && run[1] < len - NEAR) out.push(at(run[1], REBATE_M), at(run[1], 0));
+    return out;
+  });
+}
+
 /**
  * The forked bow — the Herald's (#784): "forked at the bow into two
  * crystal-edged tines with an emitter crystal standing in the throat
@@ -1323,8 +1497,9 @@ export function forkedBow(root, { alloy, crystal, unlit, node }, opts) {
     cut: [0, seam.short],
     inset: [0, seam.short],
   });
+  const tine = rebate(rebate(outline, edgeOutline), seamOutline);
   bothSides((side, sgn) => {
-    plane(root, `tine_${side}`, alloy, { outline, t, y }, sgn);
+    plane(root, `tine_${side}`, alloy, { outline: tine, t, y }, sgn);
     plane(root, `tine_edge_${side}`, crystal, { outline: edgeOutline, t: edge.t, y }, sgn);
     plane(root, `tine_seam_${side}`, unlit, { outline: seamOutline, t: seam.t, y }, sgn);
   });
@@ -1843,11 +2018,7 @@ export function spineGun(root, mat, opts) {
       for (const sz of [-1, 1])
         if (!(y - mount.sink < host.skin(x + (sx * mount.size[0]) / 2, (sz * mount.size[2]) / 2)))
           throw new Error('spine_gun_mount: a corner stands out of the hull');
-  add(root, 'spine_gun_mount', box(...mount.size), mat, [
-    x,
-    y + mount.size[1] / 2 - mount.sink,
-    0,
-  ]);
+  add(root, 'spine_gun_mount', box(...mount.size), mat, [x, y + mount.size[1] / 2 - mount.sink, 0]);
   const [breech, muzzle] = barrel.r;
   add(
     root,
@@ -2188,7 +2359,14 @@ export function spike(root, { alloy, unlit, node }, { rail, ribs, torpedo, colla
   bothSides((side, sgn) => spar(root, `rail_${side}`, unlit, { ...rail, z: sgn * rail.z }));
   ribs.at.forEach((x, i) => add(root, `rail_rib_${i}`, box(...ribs.size), alloy, [x, ribs.y, 0]));
   const { x, y, r, length, fins } = torpedo;
-  add(root, 'torpedo', capsule(r, length, ...METRE.capsule(r)), alloy, [x, y, 0], [0, 0, -Math.PI / 2]);
+  add(
+    root,
+    'torpedo',
+    capsule(r, length, ...METRE.capsule(r)),
+    alloy,
+    [x, y, 0],
+    [0, 0, -Math.PI / 2]
+  );
   add(root, 'torpedo_fins_lateral', box(fins.chord, fins.t, 2 * fins.span), alloy, [fins.x, y, 0]);
   add(root, 'torpedo_fins_vertical', box(fins.chord, 2 * fins.span, fins.t), alloy, [fins.x, y, 0]);
   spar(root, 'muzzle_collar', node, { facets: 6, ...collar });
@@ -2520,6 +2698,12 @@ export function braceBlades(root, { alloy, crystal, shadow }, opts) {
   const toward = outline
     .reduce((acc, [x, z]) => [acc[0] + x, acc[1] + z], [0, 0])
     .map((v) => v / outline.length);
+  // The forward edge: from the root's forward corner, the outline's
+  // first point, to the forward bevel corner, its last.
+  const fore = outline[0];
+  const bevel = outline[outline.length - 1];
+  const lip = edge && strip(fore, bevel, edge.width, toward, { inset: [0, edge.short] });
+  const board = lip ? rebate(outline, lip) : outline;
   bothSides((side, sgn) => {
     const at = [hx, 0, sgn * hz];
     if (pin) {
@@ -2527,15 +2711,10 @@ export function braceBlades(root, { alloy, crystal, shadow }, opts) {
       rod.rotateZ(-Math.PI / 2);
       frame(add(root, `brace_pin_${side}`, rod, shadow, at), sgn);
     }
-    const blade = plane(root, `brace_blade_${side}`, alloy, { outline, t, y: 0 }, sgn);
+    const blade = plane(root, `brace_blade_${side}`, alloy, { outline: board, t, y: 0 }, sgn);
     blade.position.set(...at);
     frame(blade, sgn);
-    if (edge) {
-      // The forward edge: from the root's forward corner, the outline's
-      // first point, to the forward bevel corner, its last.
-      const fore = outline[0];
-      const bevel = outline[outline.length - 1];
-      const lip = strip(fore, bevel, edge.width, toward, { inset: [0, edge.short] });
+    if (lip) {
       const rim = plane(
         root,
         `brace_edge_${side}`,
@@ -2667,9 +2846,11 @@ export function cradleDeck(root, { deck, rim: rimMat, floor: floorMat, seam }, o
   const well = growPlan(craft, clearance);
   const coaming = growPlan(craft, clearance + rim.width);
   const wells = { s: at(well, 1), p: at(well, -1) };
-  add(root, 'flight_deck', wellPlate(outline, [wells.s, wells.p], t), deck, [0, y - t / 2, 0]);
   const toward = [cradle.x, cradle.z];
   const sillOutline = strip(sill.a, sill.b, sill.width, toward);
+  const portSill = sillOutline.map(([x, z]) => [x, -z]);
+  const top = rebate(rebate(outline, sillOutline), portSill);
+  add(root, 'flight_deck', wellPlate(top, [wells.s, wells.p], t), deck, [0, y - t / 2, 0]);
   bothSides((side, sgn) => {
     const floorY = y - depth - floor.t / 2;
     add(root, `cradle_floor_${side}`, plan(wells[side], floor.t), floorMat, [0, floorY, 0]);
@@ -2711,8 +2892,22 @@ export function cradleDeck(root, { deck, rim: rimMat, floor: floorMat, seam }, o
 export function exchangerHead(root, { crystal, alloy, seam }, opts) {
   const { bearing: a, at, prism, frame, seam: strip, spine: crest, buttress: blade } = opts;
   const yaw = [0, -a, 0];
-  add(root, 'exchanger_prism', loft(prism.profile, 4, Math.PI / 4), crystal, polar(a, at, prism.y), yaw);
-  add(root, 'exchanger_frame', loft(frame.profile, 4, Math.PI / 4), alloy, polar(a, at, frame.y), yaw);
+  add(
+    root,
+    'exchanger_prism',
+    loft(prism.profile, 4, Math.PI / 4),
+    crystal,
+    polar(a, at, prism.y),
+    yaw
+  );
+  add(
+    root,
+    'exchanger_frame',
+    loft(frame.profile, 4, Math.PI / 4),
+    alloy,
+    polar(a, at, frame.y),
+    yaw
+  );
   add(root, 'exchanger_seam', box(...strip.size), seam, polar(a, at, strip.y), yaw);
   // A four-sided pyramid, not an octahedron: the approved file's eight
   // triangles are four faces on a square base with a vertex at its centre
@@ -2948,7 +3143,9 @@ export function navMarks(root, light, { marks, r, on = null, cut: rule = METRE }
   for (const [name, x, y, z] of marks)
     pair((tag, sgn) => {
       const station = sided(sgn, [x, y, z]);
-      const placement = on ? { at: seat(root, on, station.at, { stand: r, sink: r / 2 }).at } : station;
+      const placement = on
+        ? { at: seat(root, on, station.at, { stand: r, sink: r / 2 }).at }
+        : station;
       const bud = new THREE.SphereGeometry(r, ...rule.orb(r));
       part(root, `nav_mark_${name}_${tag}`, bud, light, placement);
     });
@@ -4095,15 +4292,7 @@ export function pressureDome(root, { alloy, crystal: lit, glow, shadow }, opts) 
   add(
     root,
     'pressure_dome',
-    new THREE.SphereGeometry(
-      dome.r,
-      segments[0],
-      segments[1],
-      0,
-      Math.PI * 2,
-      0,
-      dome.theta
-    ),
+    new THREE.SphereGeometry(dome.r, segments[0], segments[1], 0, Math.PI * 2, 0, dome.theta),
     alloy,
     dome.at,
     [0, 0, 0],
@@ -5005,9 +5194,7 @@ export function ceramicSeams(root, mat, opts) {
     add(root, label, box(length, h, w), mat, at, rot);
   };
   for (const [tag, a, b] of pairs)
-    bothSides((side, sgn) =>
-      lay(`${name}_${tag}_${side}`, [a[0], sgn * a[1]], [b[0], sgn * b[1]])
-    );
+    bothSides((side, sgn) => lay(`${name}_${tag}_${side}`, [a[0], sgn * a[1]], [b[0], sgn * b[1]]));
   for (const [tag, a, b] of singles) lay(`${name}_${tag}`, a, b);
 }
 
@@ -5027,7 +5214,17 @@ export function ceramicSeams(root, mat, opts) {
  * mirrored few.
  */
 export function facetPlates(root, mat, opts) {
-  const { name, on, size: [w, s], t, about = [0, 0], rho, y, stations, phase = 0 } = opts;
+  const {
+    name,
+    on,
+    size: [w, s],
+    t,
+    about = [0, 0],
+    rho,
+    y,
+    stations,
+    phase = 0,
+  } = opts;
   const { holes = [], first = 0 } = opts;
   for (let k = 0; k < stations; k++) {
     if (holes.includes(k)) continue;

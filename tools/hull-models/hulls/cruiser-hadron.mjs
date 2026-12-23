@@ -166,9 +166,9 @@ const L = 130;
 const BOW = L / 2;
 const STERN = -L / 2;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 // The lamps at the strengths the approved export burned at (#649, #891):
 // 4.5 on the seam, 3.2 on the ports. The bake caps a lamp at 1 and
 // calibrates the map, so both figures are the conn view's alone.

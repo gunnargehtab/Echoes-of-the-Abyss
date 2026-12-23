@@ -633,11 +633,14 @@ export function mitredTube(points, r, { facets = 6, down = [0, -1, 0], caps = tr
 export function louvres(root, name, mat, opts) {
   const { x, y, z = 0, length, count, pitch, slat = pitch * 0.8, tilt = 0.5, t = 0.15 } = opts;
   for (let i = 0; i < count; i++)
-    add(root, `${name}_${i}`, box(length, t, slat), mat, [x, y, z + (i - (count - 1) / 2) * pitch], [
-      tilt,
-      0,
-      0,
-    ]);
+    add(
+      root,
+      `${name}_${i}`,
+      box(length, t, slat),
+      mat,
+      [x, y, z + (i - (count - 1) / 2) * pitch],
+      [tilt, 0, 0]
+    );
 }
 
 /** A strut between two points, oriented by quaternion — no Euler-order guesswork. */
@@ -1105,13 +1108,11 @@ export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock 
       lobes.size
     )
   );
-  add(
-    root,
-    'vent_mouth',
-    cyl(ember.r, ember.r, ember.t, asked(ember.facets, ember.r)),
-    mouth,
-    [0, ember.y, 0]
-  );
+  add(root, 'vent_mouth', cyl(ember.r, ember.r, ember.t, asked(ember.facets, ember.r)), mouth, [
+    0,
+    ember.y,
+    0,
+  ]);
   add(
     root,
     'apron',
@@ -1168,7 +1169,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
     polar(a, (pipe.from + pipe.to) / 2, pipe.y),
     [0, -a, -Math.PI / 2]
   );
-  add(root, 'valve_block', box(valve.block, valve.block, valve.block), rock, polar(a, valve.at, pipe.y), yaw);
+  add(
+    root,
+    'valve_block',
+    box(valve.block, valve.block, valve.block),
+    rock,
+    polar(a, valve.at, pipe.y),
+    yaw
+  );
   // The stem's and the legs' counts are the file's six unless a navy asks its rule (#919).
   add(
     root,
@@ -1189,7 +1197,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
   // a fixture on a pipe is, and reads the same on all four.
   const lampY = pipe.y + pipe.r + lamps.size[1] / 2 - lamps.sink;
   for (let i = 0; i < lamps.count; i++)
-    add(root, `pipe_lamp_${i}`, box(...lamps.size), lamp, polar(a, lamps.from + lamps.pitch * i, lampY), yaw);
+    add(
+      root,
+      `pipe_lamp_${i}`,
+      box(...lamps.size),
+      lamp,
+      polar(a, lamps.from + lamps.pitch * i, lampY),
+      yaw
+    );
   add(
     root,
     'riser',
@@ -1198,7 +1213,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
     polar(a, riser.at, riser.y)
   );
   add(root, 'platform', box(...platform.size), deck, polar(a, platform.at, platform.y), yaw);
-  add(root, 'platform_flood', box(...platform.flood.size), flood, polar(a, platform.at, platform.flood.y), yaw);
+  add(
+    root,
+    'platform_flood',
+    box(...platform.flood.size),
+    flood,
+    polar(a, platform.at, platform.flood.y),
+    yaw
+  );
   for (const [tag, sgn] of [
     ['a', -1],
     ['b', 1],
@@ -1403,13 +1425,11 @@ export function slipwayGantry(root, { beam, trolley, cable, worklight }, opts) {
   add(g, 'gantry_beam', box(...beamBar.size), beam, [x, beamBar.y, 0]);
   add(g, 'gantry_trolley', box(...crab.size), trolley, [x, crab.y, crab.z]);
   // The cable is the file's four-sided fall unless a navy asks its rule (#919).
-  add(
-    g,
-    'gantry_cable',
-    cyl(fall.r, fall.r, fall.h, asked(fall.facets ?? 4, fall.r)),
-    cable,
-    [x, fall.y, crab.z]
-  );
+  add(g, 'gantry_cable', cyl(fall.r, fall.r, fall.h, asked(fall.facets ?? 4, fall.r)), cable, [
+    x,
+    fall.y,
+    crab.z,
+  ]);
   add(g, 'gantry_worklight', box(...light.size), worklight, [
     x + beamBar.size[0] / 2 + light.clear,
     light.y,
@@ -1593,6 +1613,80 @@ function shareAlike(root) {
 }
 
 /**
+ * Give every part whose finish asks for it (`flatShading`, which a navy's
+ * finish table sets) a flat face a facet, and return what puts the scene
+ * back (#2255).
+ *
+ * glTF has no word for flat shading, so a facet is flat in a file only when
+ * its corners carry its own normal. Three's lathes and cylinders share theirs
+ * across a rim, and the client drew a four-sided blade as a soft bar: the
+ * count a navy cuts a part at showed as outline and never as a face
+ * (docs/asset-prompts-3d.md Block 2c, "What the two views see"). Each corner
+ * takes its own triangle's normal here, and corners alike in every attribute
+ * are one vertex again, so a quad is four vertices and not six. No vertex
+ * moves, no triangle is added and the winding stays, so the maps, the
+ * outlines and the measures read the part they read before.
+ *
+ * On the way out and undone after, like `shareAlike`: the census and the
+ * facet measure read the constructors' own geometries.
+ */
+function flatFacets(root) {
+  const flat = new Map();
+  const swapped = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material.flatShading) return;
+    if (!flat.has(o.geometry)) flat.set(o.geometry, faceNormals(o.geometry));
+    swapped.push([o, o.geometry]);
+    o.geometry = flat.get(o.geometry);
+  });
+  return () => {
+    for (const [mesh, geometry] of swapped) mesh.geometry = geometry;
+  };
+}
+
+/** How fine two faces' normals are told apart: a flat quad's two triangles differ in the last bits. */
+const NORMAL_GRAIN = 1e5;
+
+/**
+ * A geometry whose corners each carry their own triangle's normal, indexed. A
+ * triangle with no area, as a lathe draws at its point, keeps the normals it
+ * had: it is never drawn, and a normal of no length is no glTF.
+ */
+export function faceNormals(geometry) {
+  const soup = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+  const was = soup.attributes.normal?.clone();
+  soup.computeVertexNormals();
+  const { position, normal } = soup.attributes;
+  for (let i = 0; was && i < normal.count; i++)
+    if (Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) < 0.5)
+      normal.setXYZ(i, was.getX(i), was.getY(i), was.getZ(i));
+  const attributes = Object.entries(soup.attributes);
+  const kept = [];
+  const seen = new Map();
+  const index = [];
+  for (let i = 0; i < position.count; i++) {
+    const key = attributes
+      .map(([name, a]) => {
+        const at = a.array.subarray(i * a.itemSize, (i + 1) * a.itemSize);
+        return name === 'normal' ? at.map((v) => Math.round(v * NORMAL_GRAIN)).join() : at.join();
+      })
+      .join('|');
+    if (!seen.has(key)) seen.set(key, kept.push(i) - 1);
+    index.push(seen.get(key));
+  }
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of attributes) {
+    const array = new a.array.constructor(kept.length * a.itemSize);
+    kept.forEach((from, to) =>
+      array.set(a.array.subarray(from * a.itemSize, (from + 1) * a.itemSize), to * a.itemSize)
+    );
+    out.setAttribute(name, new THREE.BufferAttribute(array, a.itemSize, a.normalized));
+  }
+  out.setIndex(index);
+  return out;
+}
+
+/**
  * A reader's tap on the export (#1978). While one is set, `exportGlb` hands
  * it the root and the filename and returns, before the trim layout and the
  * bake run and before anything is written. Both of those re-index a part's
@@ -1624,7 +1718,8 @@ export function tapExport(fn) {
  * sheets.mjs. Both run first, since they lay UV sets on the geometry the
  * exporter is about to write — the trim before the bake, so a vertex the
  * bake splits carries its layout — and the exporter runs with the
- * materials bare, since it cannot write an image (the header). A part,
+ * materials bare, since it cannot write an image (the header). A part whose
+ * finish is flat-shaded is written a flat face a facet (`flatFacets`). A part,
  * or an attribute or index, built exactly like an earlier one is written
  * once (`shareAlike`).
  */
@@ -1633,12 +1728,14 @@ export async function exportGlb(root, filename, { occlusion = null, trim = null 
   const out = outputPath(filename);
   const laid = trim ? layoutTrim(root, sheetLayout(trim), trim) : null;
   const ao = occlusion ? bakeOcclusion(root, occlusion) : null;
+  const unflatten = flatFacets(root);
   const unshare = shareAlike(root);
   let exported;
   try {
     exported = await new GLTFExporter().parseAsync(root, { binary: true });
   } finally {
     unshare();
+    unflatten();
   }
   const glb = ao ? embedImages(exported, [occlusionImage(ao)]) : Buffer.from(exported);
   writeFileSync(out, glb);
@@ -2455,7 +2552,15 @@ export function crusher(root, mats, opts = {}) {
   } = opts;
   frame.part(root, 'crusher_house', box(...house.size), mats.house, house.at, house.rot);
   frame.part(root, cowl.name ?? 'crusher_cowl', cowl.geo, mats.cowl, cowl.at, cowl.rot, cowl.scale);
-  frame.part(root, 'crusher_maw', maw.geo ?? box(...maw.size), mats.maw, maw.at, maw.rot, maw.scale);
+  frame.part(
+    root,
+    'crusher_maw',
+    maw.geo ?? box(...maw.size),
+    mats.maw,
+    maw.at,
+    maw.rot,
+    maw.scale
+  );
 }
 
 /**
@@ -2485,7 +2590,12 @@ export function exhaustStacks(root, { steel, glow }, opts = {}) {
         root,
         `exhaust_stack_${s.n}`,
         geo('stack', () =>
-          cyl(stack.radii[0], stack.radii[1], stack.h, asked(stack.facets, Math.max(...stack.radii)))
+          cyl(
+            stack.radii[0],
+            stack.radii[1],
+            stack.h,
+            asked(stack.facets, Math.max(...stack.radii))
+          )
         ),
         steel,
         s.at,
@@ -2574,7 +2684,11 @@ export function conveyorGantry(root, mats, opts = {}) {
         // files' own numbers and pass nothing; the Order's row hung over
         // the belt and takes its second rail (#907, refinery-hadron.mjs).
         const placement = side.lights.on
-          ? seat(gantry, side.lights.on, station, { stand: lights.r, sink: lights.r / 2, drop: true })
+          ? seat(gantry, side.lights.on, station, {
+              stand: lights.r,
+              sink: lights.r / 2,
+              drop: true,
+            })
           : { at: station };
         frame.place(
           gantry,

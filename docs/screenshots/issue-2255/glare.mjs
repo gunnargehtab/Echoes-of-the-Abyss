@@ -91,7 +91,8 @@ await page.evaluate(() => {
   const [world, ...over] = document.querySelectorAll('canvas');
   for (const canvas of over) canvas.style.visibility = 'hidden';
   for (const el of document.body.querySelectorAll('*'))
-    if (el !== world && !el.contains(world) && el.tagName !== 'CANVAS') el.style.visibility = 'hidden';
+    if (el !== world && !el.contains(world) && el.tagName !== 'CANVAS')
+      el.style.visibility = 'hidden';
 });
 const units = await until('the roster', async () => {
   const own = await page.evaluate(() => window.__perspectiveLamps?.()?.units ?? []);
@@ -128,7 +129,9 @@ for (const hull of units.sort((a, b) => a.zM - b.zM || a.xM - b.xM)) {
       views++;
     }
   burning += hot;
-  console.log(`${look} ${hull.name}: burns in ${hot} of ${BEARINGS.length * PITCHES.length} views, worst ${worst} px`);
+  console.log(
+    `${look} ${hull.name}: burns in ${hot} of ${BEARINGS.length * PITCHES.length} views, worst ${worst} px`
+  );
 }
 console.log(`${look}: ${burning} of ${views} views burn, over ${seen.size} hulls`);
 await browser.close();

@@ -177,9 +177,9 @@ const L = 95;
 const BOW = L / 2;
 const STERN = -L / 2;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const node = hadron.ink.resonanceNode();
 

@@ -114,9 +114,9 @@ const L = 60;
 const BOW = L / 2;
 const STERN = -L / 2;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 // The marks at the 1.6 the approved export's seam burned at: the bake caps a
 // lamp at 1 and calibrates the map, so the figure is the conn view's alone.
 const seam = hadron.ink.crystalSeam(1.6);
