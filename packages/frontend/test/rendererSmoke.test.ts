@@ -12454,8 +12454,8 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
 
   it('holds a greyed key’s line to 4.5:1 beside its name, in all five dresses', async () => {
     // §12.5 rule 3. The line says what the order needs, so it is what a greyed
-    // key is read for (§7), and it was once drawn at 35 % over the label's own
-    // ink (#2181). Measured on what is drawn, the alpha of every layer above it
+    // key is read for (§7), and it was once drawn in the label's own ink at
+    // 35 % (#2181). Measured on what is drawn, the alpha of every layer above it
     // included, since the ink alone cannot show that.
     const seen = (text: Text): number => {
       let alpha = 1;
