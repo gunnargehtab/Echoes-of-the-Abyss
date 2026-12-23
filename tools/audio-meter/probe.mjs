@@ -343,7 +343,7 @@ cue('loss-x7', 'self', { events: happened(SelfEventKind.Lost, 7) });
 cue('loss-to-a-blow', 'self', {
   events: [...happened(SelfEventKind.Damaged), ...happened(SelfEventKind.Lost)],
 });
-/** A vent going off: under a hull, and as weather, beside the ear and most of the way out of earshot. */
+/** A vent going off: under a hull, and as weather, beside the ear and most of the way out. */
 cue('eruption', 'self', { bursts: [{ pan: 0, near: 1, caught: true }] });
 cue('eruption-near', 'world', { bursts: [{ pan: 0, near: 1, caught: false }] });
 cue('eruption-far', 'world', { bursts: [{ pan: 0, near: 0.3, caught: false }] });
