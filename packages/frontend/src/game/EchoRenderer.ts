@@ -1449,6 +1449,37 @@ const STRIP = {
 } as const;
 
 /**
+ * What the strip gives up when it runs short, each by the step that takes it:
+ * docs/ui-ux.md §12.5's list ("What stands on the glass"), in the order the
+ * owner set on 21 and 23 December 2026 (#2182). A step keeps what the ones
+ * before it gave up, so a thing stands at every stage under its own number.
+ */
+const STRIP_GIVES = {
+  /** The room held for the mix's word. */
+  wordRoom: 1,
+  /** The map's name. */
+  name: 2,
+  /** Every cell's word, `CONTACTS` among them. */
+  words: 3,
+  /** The room held for the count on §3's second line. */
+  countRoom: 4,
+  /** The draw's segments. */
+  segments: 5,
+  /** `/ 100`. */
+  hundred: 6,
+  clock: 7,
+  /** Half the tube's length. */
+  half: 8,
+  /** §3's second line, and the Consortium's legend under it. */
+  line: 9,
+} as const;
+
+/** §3's tube, as long as the strip has room for at `stage` (`STRIP_GIVES`). */
+function sigTubeWidth(stage: number): number {
+  return stage < STRIP_GIVES.half ? SIG_METER.W : SIG_METER.W / 2;
+}
+
+/**
  * The selection card on the glass — docs/ui-ux.md §12.5, "The selection card"
  * (#2182). In HUD units, down from the block's title, which the kit sets
  * where the frames set theirs, and across from the title's left edge: the
@@ -2560,7 +2591,7 @@ export class EchoRenderer {
   /** Hulls over `SIG_BANDS.LOUD`, as `wordSig` counted them this frame. */
   private loudCount = 0;
   /** Where `drawSigMeter` stood the tube this frame, for `recordStrip`. */
-  private readonly sigTube = { x: 0, y: 0 };
+  private readonly sigTube = { x: 0, y: 0, w: 0 };
   /**
    * The strip's readouts, flat and reused (#724).
    *
@@ -2602,7 +2633,7 @@ export class EchoRenderer {
   private drawnN = 0;
   /**
    * The draw meter's bar, in HUD units: its right edge and its bottom, written
-   * where `drawHud` draws the segments (#757).
+   * by `drawSegments` (#757), and nothing where the strip has given the bar up.
    *
    * `recordStrip` reads the `Text` objects the strip just laid out, which is
    * what keeps it from holding a second copy of the layout — and it is also
@@ -2610,7 +2641,7 @@ export class EchoRenderer {
    * `Graphics`, they are the last thing on the first row, and they run past
    * the `DRAW` label they belong to. Nothing recorded them, so `acceptStrip`
    * could refuse nothing for them: at 200% UI scale on the 1,440 px canvas the
-   * browser drive opens they print through the contact count, which kept a
+   * browser drive opens they printed through the contact count, which kept a
    * control over glyphs reading `███ontacts` —
    * the surface wrong about a number rather than silent about it, which is the
    * one thing ui-ux.md §13 promises it will not be.
@@ -10666,16 +10697,6 @@ export class EchoRenderer {
    * snapshot lands, and the count line waits with the figure it explains.
    */
   private wordSig(): void {
-    this.loudLabel.visible = this.heard;
-    // The Consortium's legend stands whether or not its bend is live (§12.5,
-    // "Two legends"), so it waits on no figure the snapshot carries. It waits
-    // on the snapshot itself: before it the strip wears plate VI (§12.5 rule
-    // 5), and a lobby's seat changes with every card tried there.
-    this.klaxonLegend.visible = this.heard && this.faction === FACTION_COMBAT.KLAXON.FACTION;
-    // What your own noise is doing to your hearing, in words, on §3's second
-    // line. The bed makes this audible; §11 requires it also be readable. The
-    // word is read off the peak SIG, so it waits for the meter (`heard`).
-    this.bandLabel.visible = this.heard;
     if (!this.heard) {
       this.sigLabel.text = '---';
       this.sigLabel.style.fill = CHROME.textDim;
@@ -10705,45 +10726,54 @@ export class EchoRenderer {
     this.loudLabel.text = `${all}${n} UNIT${n === 1 ? '' : 'S'} \u00b7 ${loud} LOUD`;
     this.loudLabel.style.fill = loud > 0 ? UI.sigMid : CHROME.textDim;
 
+    // What your own noise is doing to your hearing, in words, after the count.
+    // The bed makes this audible; §11 requires it also be readable.
     this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent));
     this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
   }
 
+  /** Whether the Consortium's legend is this strip's to carry (§12.5, "Two legends"). */
+  private hasKlaxon(): boolean {
+    // Whether or not its bend is live, so it waits on no figure the snapshot
+    // carries. It waits on the snapshot itself: before it the strip wears
+    // plate VI (§12.5 rule 5), and a lobby's seat changes with every card
+    // tried there.
+    return this.heard && this.faction === FACTION_COMBAT.KLAXON.FACTION;
+  }
+
   /**
-   * How wide §3's column is from `SIG`: the value and `/ 100`, a gap, the
-   * tube, a gap and the second line's slot.
+   * How wide §3's column is from `SIG` at `stage` (`STRIP_GIVES`): the value
+   * and `/ 100`, a gap, the tube, a gap and the second line's slot.
    *
    * The slot is held at the line's widest common forms, `ALL 00 UNITS · 00
    * LOUD` and the mix's longest word, the way the readout's zero padding holds
    * its own digits: a fleet growing from 9 hulls to 10, a mission's order
    * adding `ALL` or the plant spinning up would otherwise shift every cell
    * after it. A wider line still widens it, and so does the Consortium's
-   * legend under it where that is the longer.
-   *
-   * The mix's word gives up its slot first when the strip runs short, and
-   * `held` false asks for the column without it (docs/ui-ux.md §12.5, "What
-   * stands on the glass"): the owner's order, 21 December 2026.
+   * legend under it where that is the longer. A strip that runs short gives
+   * up the word's room first and the count's later.
    */
-  private sigRowWidth(held: boolean): number {
-    this.measureSlots();
-    const census = Math.max(this.censusSlotW, this.loudLabel.visible ? this.loudLabel.width : 0);
-    const band = Math.max(
-      held ? this.bandSlotW : 0,
-      this.bandLabel.visible ? this.bandLabel.width : 0
-    );
-    const line = census + STRIP.dot * 2 + band;
-    const legend = this.klaxonLegend.visible ? this.klaxonLegend.width : 0;
-    return (
+  private sigRowWidth(stage: number): number {
+    const meter =
       this.sigWord.width +
       STRIP.ofGap +
       this.sigLabel.width +
-      STRIP.ofGap +
-      this.sigOf.width +
+      (stage < STRIP_GIVES.hundred ? STRIP.ofGap + this.sigOf.width : 0) +
       SIG_ROW_GAP +
-      SIG_METER.W +
-      SIG_ROW_GAP +
-      Math.ceil(Math.max(line, legend))
+      sigTubeWidth(stage);
+    if (stage >= STRIP_GIVES.line) return meter;
+    this.measureSlots();
+    const census = Math.max(
+      stage < STRIP_GIVES.countRoom ? this.censusSlotW : 0,
+      this.heard ? this.loudLabel.width : 0
     );
+    const band = Math.max(
+      stage < STRIP_GIVES.wordRoom ? this.bandSlotW : 0,
+      this.heard ? this.bandLabel.width : 0
+    );
+    const line = census + STRIP.dot * 2 + band;
+    const legend = this.hasKlaxon() ? this.klaxonLegend.width : 0;
+    return meter + SIG_ROW_GAP + Math.ceil(Math.max(line, legend));
   }
 
   /**
@@ -10774,9 +10804,12 @@ export class EchoRenderer {
    * Consortium, its legend under it (docs/ui-ux.md §12.5, "What stands on the
    * glass"). Every piece stands inside the pane's field, off its rim band
    * (§12.5 rule 3): the stop marks from 17, the numerals' feet by 55.
+   *
+   * `stage` is what the strip has given up (`STRIP_GIVES`), and three of its
+   * steps are this instrument's: `/ 100`, half the tube, and the second line.
    */
-  private drawSigMeter(g: Graphics, x: number, now: number): void {
-    const w = SIG_METER.W;
+  private drawSigMeter(g: Graphics, x: number, now: number, stage: number): void {
+    const w = sigTubeWidth(stage);
     const h = SIG_METER.H;
     this.sigWord.position.set(x, Math.round(STRIP.mid - this.sigWord.height / 2));
     const valueX = x + this.sigWord.width + STRIP.ofGap;
@@ -10788,10 +10821,13 @@ export class EchoRenderer {
       valueX + this.sigLabel.width + STRIP.ofGap,
       Math.round(this.sigLabel.y + BASELINE_SHARE * (this.sigLabel.height - this.sigOf.height))
     );
-    const tubeX = this.sigOf.x + this.sigOf.width + SIG_ROW_GAP;
+    this.sigOf.visible = stage < STRIP_GIVES.hundred;
+    const readout = this.sigOf.visible ? this.sigOf : this.sigLabel;
+    const tubeX = readout.x + readout.width + SIG_ROW_GAP;
     const y = STRIP.tube;
     this.sigTube.x = tubeX;
     this.sigTube.y = y;
+    this.sigTube.w = w;
 
     // The scale is the tube's, and a pane keeps the scale it houses (rule 4):
     // a tick every 5, longer every 10, and the four numerals under it.
@@ -10811,6 +10847,12 @@ export class EchoRenderer {
         i === 0 ? at : i === SIG_NUMERALS.length - 1 ? at - numeral.width : at - numeral.width / 2;
       numeral.position.set(Math.round(left), STRIP.numerals);
     }
+    // The second line waits with the figure it explains (`heard`), the mix's
+    // word after its count and the legend under both.
+    const lined = this.heard && stage < STRIP_GIVES.line;
+    this.loudLabel.visible = lined;
+    this.bandLabel.visible = lined;
+    this.klaxonLegend.visible = lined && this.hasKlaxon();
     const lineX = tubeX + w + SIG_ROW_GAP;
     this.loudLabel.position.set(lineX, STRIP.label);
     this.bandLabel.position.set(
@@ -10893,8 +10935,9 @@ export class EchoRenderer {
 
     // The Consortium's line at 60, dashed in the rim's colour and unlit, over
     // the tube as the frames draw it: under the fill it went out inside the
-    // tube once the peak passed 60.
-    if (this.klaxonLegend.visible) {
+    // tube once the peak passed 60. It stands where the strip has given up the
+    // legend's words, since it takes no room of its own.
+    if (this.hasKlaxon()) {
       const kx = Math.round(tubeX + (w * FACTION_COMBAT.KLAXON.SIG_THRESHOLD) / 100);
       for (let dy = y - 6; dy < y + h + 3; dy += 4) {
         g.rect(kx, dy, 1, 2).fill({ color: CHROME.frame, alpha: 0.6 });
@@ -10957,52 +11000,89 @@ export class EchoRenderer {
   }
 
   /**
-   * What the strip gives up this frame, measured before anything is laid
-   * out: 0 nothing, 1 the room held for the mix's word, 2 the map's name,
-   * 3 every cell's word, `CONTACTS` among them, and 4 the clock. Each keeps
-   * what the one before gave up, the order the owner set on 21 December 2026
-   * (docs/ui-ux.md §12.5, "What stands on the glass"). The first stage that
-   * fits is the one taken. Nothing after the clock is chrome, so 4 is taken
-   * whether it fits or not, and `acceptStrip` refuses a control over a number
-   * that is not its own.
-   *
-   * Measured through `cellSpan` and the column widths `drawHud` lays out by,
-   * so the stage picked is the layout drawn. The name and the clock are one
-   * cell, as wide as the longer, against the count's rule; with neither, the
-   * last cell keeps a gap to that rule.
+   * How much the strip gives up this frame, measured before anything is laid
+   * out: the step of `STRIP_GIVES` it has reached, 0 for nothing. The first
+   * stage a HUD `width` wide has room for is the one taken. Nothing after the
+   * last step is chrome, so that one is taken whether it fits or not, and
+   * `acceptStrip` refuses a control over a number that is not its own.
    */
   private stripStage(
-    sigX: number,
-    sigHeld: number,
-    sigBare: number,
-    countRight: number,
+    width: number,
+    drawTail: number,
+    wellW: number,
+    counting: boolean,
+    clocked: boolean
+  ): number {
+    for (let stage = 0; stage < STRIP_GIVES.line; stage++) {
+      if (this.stripNeeds(stage, drawTail, wellW, counting, clocked) <= width) return stage;
+    }
+    return STRIP_GIVES.line;
+  }
+
+  /**
+   * The least HUD width the strip stands clear in at `stage`.
+   *
+   * Measured through `cellSpan` and `sigRowWidth`, which `drawHud` lays out
+   * by, so the stage picked is the layout drawn. The name and the clock are
+   * one cell, as wide as the longer, against the count's rule; with neither,
+   * the last cell keeps a gap to that rule.
+   */
+  private stripNeeds(
+    stage: number,
     drawTail: number,
     wellW: number,
     counting: boolean,
     clocked: boolean
   ): number {
     const w = this.cellWords;
-    for (let stage = 0; stage < 4; stage++) {
-      const worded = stage < 3;
-      const edge =
-        sigX +
-        (stage < 1 ? sigHeld : sigBare) +
-        this.stripRoom(w.nodules, this.resourceLabel, 0, worded) +
-        this.stripRoom(w.crystal, this.crystalLabel, 0, worded) +
-        this.stripRoom(w.biomass, this.biomassLabel, 0, worded) +
-        this.stripRoom(w.berths, this.berthsLabel, 0, worded) +
-        this.stripRoom(w.draw, this.drawLabel, drawTail, worded) +
-        (this.exposureLabel.visible ? STRIP.gap + wellW : 0);
-      const count = Math.max(this.statusLabel.width, counting && worded ? w.contacts.width : 0);
-      const countRule = countRight - count - STRIP.gap;
-      const longer = Math.max(
-        stage < 2 && this.mapNamed ? this.mapLabel.width : 0,
-        clocked ? this.clockLabel.width : 0
-      );
-      const cell = longer > 0 ? STRIP.gap + STRIP.textX + longer : 0;
-      if (edge + cell + STRIP.gap <= countRule) return stage;
+    const worded = stage < STRIP_GIVES.words;
+    const tail = stage < STRIP_GIVES.segments ? drawTail : 0;
+    const longer = Math.max(
+      stage < STRIP_GIVES.name && this.mapNamed ? this.mapLabel.width : 0,
+      stage < STRIP_GIVES.clock && clocked ? this.clockLabel.width : 0
+    );
+    const count = Math.max(this.statusLabel.width, counting && worded ? w.contacts.width : 0);
+    return (
+      STRIP_PANE.side +
+      STRIP.lead +
+      this.sigRowWidth(stage) +
+      this.stripRoom(w.nodules, this.resourceLabel, 0, worded) +
+      this.stripRoom(w.crystal, this.crystalLabel, 0, worded) +
+      this.stripRoom(w.biomass, this.biomassLabel, 0, worded) +
+      this.stripRoom(w.berths, this.berthsLabel, 0, worded) +
+      this.stripRoom(w.draw, this.drawLabel, tail, worded) +
+      (this.exposureLabel.visible ? STRIP.gap + wellW : 0) +
+      (longer > 0 ? STRIP.gap + STRIP.textX + longer : 0) +
+      STRIP.gap * 2 +
+      count +
+      STRIP.countRight +
+      STRIP_PANE.side
+    );
+  }
+
+  /**
+   * The draw's bar: `segments` blocks after its value, filled up to what the
+   * capacity covers (docs/economy.md §2).
+   */
+  private drawSegments(g: Graphics, segments: number, deficit: boolean): void {
+    const seg = STRIP.seg;
+    const covered = Math.round(segments * this.drawReport.satisfaction);
+    const segX = this.drawLabel.x + this.drawLabel.width + STRIP.ofGap;
+    // On the digits' middle, which stands a little over the box's.
+    const segTop = Math.round(this.drawLabel.y + (this.drawLabel.height - seg.h) / 2 - 1);
+    for (let i = 0; i < segments; i++) {
+      g.rect(segX + i * seg.step, segTop, seg.w, seg.h).fill({
+        color: i < covered ? (deficit ? UI.threat : CHROME.tells) : CHROME.frame,
+        alpha: i < covered ? 0.9 : 0.35,
+      });
     }
-    return 4;
+    // The bar's own extent, kept for `recordStrip` (#757): read here, where
+    // the segments are drawn, rather than recomputed there, since a box
+    // taken from anywhere else is a second copy of a layout. Two numbers on
+    // the instance rather than a rect, because this is the draw path and
+    // the strip's scratch exists to allocate nothing on it.
+    this.drawMeterRight = segX + (segments - 1) * seg.step + seg.w;
+    this.drawMeterBottom = segTop + seg.h;
   }
 
   /** A cell's room with the gap before it, or none while the strip drops it. */
@@ -11123,10 +11203,10 @@ export class EchoRenderer {
    * `BERTHS 6/24` was refused for overrunning the edge by two pixels, and the
    * contact count's control was then laid straight over it.
    *
-   * What a strip short of room gives up is the owner's order since 21
-   * December 2026 (`stripStage`, ui-ux.md §12.5), and nothing after the clock
-   * is chrome. A strip that overruns once it has given up all four is left to
-   * these refusals: refusing to lie about it is this surface's job.
+   * What a strip short of room gives up is the owner's order (`STRIP_GIVES`,
+   * ui-ux.md §12.5), and nothing after its last step is chrome. A strip that
+   * overruns once it has given up all nine is left to these refusals:
+   * refusing to lie about it is this surface's job.
    */
   private acceptStrip(): void {
     this.stripN = 0;
@@ -11205,32 +11285,38 @@ export class EchoRenderer {
     // instrument, so they are one readout: the second line explains the first.
     // Before a room's first snapshot the instrument states no figure and its
     // band word is held back (`heard`), so neither has a control to explain one.
-    if (this.loudLabel.visible) {
-      // From `SIG` to the census's right, and from the highest of its pieces
-      // to the lowest: read off what `drawSigMeter` laid out this frame, the
-      // tube and its numerals included, rather than from a second copy of its
-      // arithmetic. This method's whole rule is that it reads what the strip
-      // just laid out. The Consortium's legend is not in it: it explains no
-      // figure, and under the mix's word it would cover that readout's.
+    if (this.heard) {
+      // From `SIG` to the census's right, or to the tube's where the strip has
+      // given that line up, and from the highest of its pieces to the lowest:
+      // read off what `drawSigMeter` laid out this frame, the tube and its
+      // numerals included, rather than from a second copy of its arithmetic.
+      // This method's whole rule is that it reads what the strip just laid
+      // out. The Consortium's legend is not in it: it explains no figure, and
+      // under the mix's word it would cover that readout's.
       const numerals = this.sigNumerals[0]!;
-      const top = Math.min(this.sigLabel.y, this.sigTube.y, this.loudLabel.y);
+      const line = this.loudLabel;
+      const lined = line.visible;
+      const top = Math.min(this.sigLabel.y, this.sigTube.y, lined ? line.y : Infinity);
       const bottom = Math.max(
         this.sigLabel.y + this.sigLabel.height,
         numerals.y + numerals.height,
-        this.loudLabel.y + this.loudLabel.height
+        lined ? line.y + line.height : 0
       );
+      const right = lined ? line.x + line.width : this.sigTube.x + this.sigTube.w;
       this.recordDrawn(
         'sig',
         this.sigWord.x,
         top,
-        this.loudLabel.x + this.loudLabel.width - this.sigWord.x,
+        right - this.sigWord.x,
         bottom - top,
         this.spoken.sig,
         // §3's second line is the other half of this instrument and the line
         // quotes both of its figures, but the box is named by the first — so
         // without watching it, `4 UNITS · 2 LOUD` becoming `5 UNITS · 2 LOUD`
-        // republishes nothing and the explanation keeps the old count.
-        this.loudLabel.text
+        // republishes nothing and the explanation keeps the old count. Where
+        // the strip has given that line up the explanation says the mix's
+        // word too, so it is watched as well, and only there is a key composed.
+        lined ? line.text : `${line.text} ${this.bandLabel.text}`
       );
     }
     if (this.bandLabel.visible) {
@@ -11376,8 +11462,15 @@ export class EchoRenderer {
   /** One readout's line, in §7's register. */
   private readoutDetail(key: ReadoutKey, band: string, worldGain: number, loud: number): string {
     switch (key) {
-      case 'sig':
-        return sigDetail(this.peakSig, this.units.length, loud, this.boundSig ?? undefined);
+      case 'sig': {
+        const line = sigDetail(this.peakSig, this.units.length, loud, this.boundSig ?? undefined);
+        if (this.bandLabel.visible) return line;
+        // A strip too short for its second line says the rest of it here
+        // (docs/ui-ux.md §12.5's ninth step): the mix's word is the one visual
+        // equivalent §11 gives the self-noise bed.
+        const legend = this.hasKlaxon() ? ` \u00b7 ${this.klaxonLegend.text}` : '';
+        return `${line} \u00b7 ${bandDetail(band, worldGain)}${legend}`;
+      }
       case 'band':
         return bandDetail(band, worldGain);
       case 'tracked':
@@ -11422,6 +11515,7 @@ export class EchoRenderer {
     // Worded first and laid out after: what the strip gives up when it is
     // short (`stripStage`) is measured off every cell's words before any of
     // them is placed, since a cell that loses its word moves every one after it.
+    // So whether a word stands is `placeCell`'s to say, and nothing above it.
     this.wordSig();
     const sigX = STRIP_PANE.side + STRIP.lead;
 
@@ -11442,7 +11536,6 @@ export class EchoRenderer {
     this.resourceLabel.visible =
       heard &&
       (economy || this.nodules > 0 || this.nodes.some((n) => n.kind === ResourceKind.Nodule));
-    words.nodules.visible = this.resourceLabel.visible;
     if (this.resourceLabel.visible) {
       this.resourceLabel.text = this.nodules.toFixed(0);
       this.spoken.nodules = `${words.nodules.text} ${this.resourceLabel.text}`;
@@ -11454,7 +11547,6 @@ export class EchoRenderer {
       heard &&
       (this.crystal > 0 || this.nodes.some((n) => n.kind === ResourceKind.ResonanceCrystal));
     this.crystalLabel.visible = showCrystal;
-    words.crystal.visible = showCrystal;
     if (showCrystal) {
       this.crystalLabel.text = this.crystal.toFixed(0);
       this.spoken.crystal = `${words.crystal.text} ${this.crystalLabel.text}`;
@@ -11463,7 +11555,6 @@ export class EchoRenderer {
     // Biomass appears only once a player has killed something. An always-on
     // zero would be chrome, and this HUD spends its space on decisions.
     this.biomassLabel.visible = heard && this.biomass > 0;
-    words.biomass.visible = this.biomassLabel.visible;
     if (this.biomassLabel.visible) {
       this.biomassLabel.text = this.biomass.toFixed(0);
       this.spoken.biomass = `${words.biomass.text} ${this.biomassLabel.text}`;
@@ -11475,7 +11566,6 @@ export class EchoRenderer {
     // decision about Foundries. Threat ink at the ceiling, where the next hull
     // is refused.
     this.berthsLabel.visible = heard && (economy || this.berths.granted > 0);
-    words.berths.visible = this.berthsLabel.visible;
     if (this.berthsLabel.visible) {
       const full = this.berths.used >= this.berths.granted;
       this.berthsLabel.text = `${this.berths.used}/${this.berths.granted}`;
@@ -11490,7 +11580,6 @@ export class EchoRenderer {
     // for a balance would be teaching the player the wrong thing about it.
     this.drawLabel.visible =
       heard && (economy || this.drawReport.capacity > 0 || this.drawReport.demand > 0);
-    words.draw.visible = this.drawLabel.visible;
     const deficit = this.drawReport.satisfaction < 1;
     if (this.drawLabel.visible) {
       this.drawLabel.text = `${this.drawReport.capacity.toFixed(0)}/${this.drawReport.demand.toFixed(0)}`;
@@ -11558,12 +11647,11 @@ export class EchoRenderer {
     }
 
     // What the strip gives up when it runs out of room, in the owner's order
-    // of 21 December 2026 (docs/ui-ux.md §12.5, "What stands on the glass"):
-    // the room held for the mix's word, the map's name, every cell's word,
-    // and the clock, each step keeping what the one before gave up. Words go
-    // before numbers. Nothing after the clock gives way: everything left is a
-    // live number or one of §11's audio-parity readouts, and a missing clock
-    // is a smaller loss than an unreadable one.
+    // (`STRIP_GIVES`, docs/ui-ux.md §12.5, "What stands on the glass"): room
+    // and words before numbers, then what repeats a number, then the clock,
+    // half the meter and its second line, each step keeping what the one
+    // before gave up. Nothing after that gives way: everything left is a live
+    // number, and what the second line said is in the meter's explanation.
     //
     // Measured against the row the name and the clock are *on* (#743): the
     // last cell's right edge, the draw meter's segments or `TRACKED`'s well
@@ -11571,24 +11659,13 @@ export class EchoRenderer {
     // with, and printed them over the stockpiles rather than yielding. Which
     // UI scale each step starts at is a fact about how wide the cells happen
     // to be, so it lives in docs/ui-ux.md §13 with the fixture it was swept on.
-    const sigHeld = this.sigRowWidth(true);
-    const sigBare = this.sigRowWidth(false);
-    const stage = this.stripStage(
-      sigX,
-      sigHeld,
-      sigBare,
-      countRight,
-      drawTail,
-      wellW,
-      counting,
-      heard
-    );
-    const worded = stage < 3;
-    this.clockLabel.visible = heard && stage < 4;
+    const stage = this.stripStage(screenWidth, drawTail, wellW, counting, heard);
+    const worded = stage < STRIP_GIVES.words;
+    this.clockLabel.visible = heard && stage < STRIP_GIVES.clock;
     if (this.clockLabel.visible) this.clockLabel.text = clock;
-    this.mapLabel.visible = this.mapNamed && stage < 2;
+    this.mapLabel.visible = this.mapNamed && stage < STRIP_GIVES.name;
 
-    const meterW = stage < 1 ? sigHeld : sigBare;
+    const meterW = this.sigRowWidth(stage);
     this.kit.band(
       g,
       { x: -1, y: 0, w: screenWidth + 2, h: TOP_BAR_HEIGHT },
@@ -11596,7 +11673,7 @@ export class EchoRenderer {
       // Where the first cell's rule stands, below.
       sigX + meterW + STRIP.gap
     );
-    this.drawSigMeter(g, sigX, performance.now());
+    this.drawSigMeter(g, sigX, performance.now(), stage);
 
     // The right edge of the last cell laid out, so a dropped one leaves no
     // gap.
@@ -11611,7 +11688,7 @@ export class EchoRenderer {
         RESOURCE_COLOR[ResourceKind.Nodule],
         worded
       );
-    }
+    } else words.nodules.visible = false;
     if (showCrystal) {
       edge = this.placeCell(
         g,
@@ -11622,7 +11699,7 @@ export class EchoRenderer {
         RESOURCE_COLOR[ResourceKind.ResonanceCrystal],
         worded
       );
-    }
+    } else words.crystal.visible = false;
     if (this.biomassLabel.visible) {
       edge = this.placeCell(
         g,
@@ -11633,7 +11710,7 @@ export class EchoRenderer {
         FAUNA_COLOR,
         worded
       );
-    }
+    } else words.biomass.visible = false;
     if (this.berthsLabel.visible) {
       edge = this.placeCell(
         g,
@@ -11644,8 +11721,11 @@ export class EchoRenderer {
         CHROME.textDim,
         worded
       );
-    }
+    } else words.berths.visible = false;
+    this.drawMeterRight = 0;
+    this.drawMeterBottom = 0;
     if (this.drawLabel.visible) {
+      const barred = stage < STRIP_GIVES.segments;
       edge = this.placeCell(
         g,
         edge + STRIP.gap,
@@ -11654,26 +11734,10 @@ export class EchoRenderer {
         'draw',
         CHROME.textDim,
         worded,
-        drawTail
+        barred ? drawTail : 0
       );
-      const covered = Math.round(segments * this.drawReport.satisfaction);
-      const segX = this.drawLabel.x + this.drawLabel.width + STRIP.ofGap;
-      // On the digits' middle, which stands a little over the box's.
-      const segTop = Math.round(this.drawLabel.y + (this.drawLabel.height - seg.h) / 2 - 1);
-      for (let i = 0; i < segments; i++) {
-        g.rect(segX + i * seg.step, segTop, seg.w, seg.h).fill({
-          color: i < covered ? (deficit ? UI.threat : CHROME.tells) : CHROME.frame,
-          alpha: i < covered ? 0.9 : 0.35,
-        });
-      }
-      // The bar's own extent, kept for `recordStrip` (#757): read here, where
-      // the segments are drawn, rather than recomputed there, since a box
-      // taken from anywhere else is a second copy of a layout. Two numbers on
-      // the instance rather than a rect, because this is the draw path and
-      // the strip's scratch exists to allocate nothing on it.
-      this.drawMeterRight = segX + (segments - 1) * seg.step + seg.w;
-      this.drawMeterBottom = segTop + seg.h;
-    }
+      if (barred) this.drawSegments(g, segments, deficit);
+    } else words.draw.visible = false;
     if (tracked) {
       const wellX = edge + STRIP.gap;
       if (DRESS.glass !== null) {
@@ -12548,10 +12612,12 @@ export class EchoRenderer {
 
     // The Directorate's line, run out of the ladder to the orders panel
     // (docs/ui-ux.md §12.5, "The Directorate's legend"). At any depth: it says
-    // where the bend is before a hull crosses it. After the words, since it
-    // breaks round one that stands on it, and under the hulls' rings.
-    this.placeLadderWords(tube, selected, ducted);
-    if (this.faction === Faction.Directorate) {
+    // where the bend is before a hull crosses it. After the words, since in a
+    // short window it breaks round one that stands on it, and under the hulls'
+    // rings.
+    const lined = this.faction === Faction.Directorate;
+    this.placeLadderWords(tube, selected, ducted, lined ? shelfY : null);
+    if (lined) {
       const { short, alpha } = SHALLOWS_LEGEND.line;
       const words = [...LADDER_NAMES.map((name) => this.ladderNames[name]), this.orderedDepth]
         .filter((word) => word.visible)
@@ -12707,7 +12773,12 @@ export class EchoRenderer {
   }
 
   /** The ladder's names, and the depth ordered beside its ring (§12.5, "The depth ladder"). */
-  private placeLadderWords(tube: Tube, selected: readonly OwnUnit[], ducted: boolean): void {
+  private placeLadderWords(
+    tube: Tube,
+    selected: readonly OwnUnit[],
+    ducted: boolean,
+    lineY: number | null
+  ): void {
     const middles = nameMiddles(tube);
     const standing: number[] = [];
     this.ladderNames.lid.style.fill = UI.threat;
@@ -12725,7 +12796,7 @@ export class EchoRenderer {
     const figure = this.orderedDepth;
     figure.visible = ordered !== undefined;
     if (ordered === undefined) return;
-    const middle = figureMiddle(ladderY(ordered, tube), standing);
+    const middle = figureMiddle(ladderY(ordered, tube), standing, lineY);
     const metres = `${Math.round(ordered).toLocaleString('en-US')} m`;
     // Its arrow goes where a panel would cover the end of the line. Measured
     // with the arrow and not as drawn, so the answer cannot turn on which of
@@ -12735,7 +12806,11 @@ export class EchoRenderer {
     const end = RIBBON_LABEL_X + CanvasTextMetrics.measureText(arrow + metres, figure.style).width;
     const covered = this.underPanel(RIBBON_LABEL_X, middle - px / 2, end, middle + px / 2);
     figure.text = covered ? metres : arrow + metres;
-    figure.position.set(RIBBON_LABEL_X, Math.round(middle - figure.height / 2));
+    // Rounded as the names are, save over the Directorate's line, where half a
+    // unit down would stand it nearer than the line breaks at.
+    const top = middle - figure.height / 2;
+    const over = lineY !== null && middle < lineY;
+    figure.position.set(RIBBON_LABEL_X, over ? Math.floor(top) : Math.round(top));
   }
 
   /** A level line in the rim's colour, dashed 2 on and 2 off (§12.5, "Two legends"). */

@@ -100,7 +100,7 @@ describe("the Directorate's line past the ladder's words (docs/ui-ux.md §12.5, 
       for (let m = 0; m <= 3000; m += 5) {
         const words = [
           ...names.map((middle) => ({ x: 44, w: 38, middle })),
-          { x: 44, w: m % 10 === 0 ? 51 : 36, middle: figureMiddle(ladderY(m, t), names) },
+          { x: 44, w: m % 10 === 0 ? 51 : 36, middle: figureMiddle(ladderY(m, t), names, y) },
         ];
         const parts = lineParts(y, FROM, TO, words);
         assert.equal(parts[0]?.[0], FROM, `${m} m in ${h}: it leaves the tube`);
@@ -120,7 +120,36 @@ describe("the Directorate's line past the ladder's words (docs/ui-ux.md §12.5, 
         }
       }
     }
-    assert.ok(broken > 500, `the premise: ${broken} breaks`);
+    assert.ok(broken > 300, `the premise: ${broken} breaks`);
+  });
+
+  it('is whole at any order from 922 units of HUD up, with the depth over it', () => {
+    /** The tube is the HUD's height less 418 (§12.5). */
+    const least = 922 - 418;
+    for (let h = least - 60; h <= 1400; h += 1) {
+      const t = tube(h);
+      const y = ladderY(400, t);
+      const names = Object.values(nameMiddles(t));
+      let cut = 0;
+      for (let m = 0; m <= 3000; m += 5) {
+        const ring = ladderY(m, t);
+        const middle = figureMiddle(ring, names, y);
+        const alone = figureMiddle(ring, names);
+        cut += lineParts(y, FROM, TO, [{ x: 44, w: 51, middle }]).length === 1 ? 0 : 1;
+        cut += Math.abs(middle - y) < 8 ? 1 : 0;
+        if (m >= 400 || h < least) {
+          assert.equal(middle, alone, `${m} m in ${h}: its own place`);
+          continue;
+        }
+        // On its own side of the line, and no further from its ring for it.
+        assert.ok(middle <= y - 8, `${m} m in ${h}: ${middle} is not over the line at ${y}`);
+        assert.ok(names.every((name) => Math.abs(name - middle) >= 13 - 1e-9));
+        if (middle === alone) continue;
+        assert.ok(Math.abs(middle - ring) <= 12, `${m} m in ${h}: ${middle - ring} from its ring`);
+      }
+      if (h >= least) assert.equal(cut, 0, `${h}: ${cut} orders cut the line`);
+      else assert.ok(cut > 0, `the premise: a shorter tube, ${h}, has no room over the line`);
+    }
   });
 
   it('runs whole past every word that stands clear of it, and on past a short one', () => {

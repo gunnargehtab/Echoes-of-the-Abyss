@@ -37,6 +37,9 @@ CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.m
   --faction 2 --out <dir> --steps docs/screenshots/issue-2182/legend.mjs
 CROPS=<dir> LADDER_ALL=1 VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
   --faction <0-3> --out <dir> --steps docs/screenshots/issue-2182/ladder.mjs
+CROPS=<dir> SETTINGS_JSON='{"graphicsQuality":"low"}' VIEW_W=1920 VIEW_H=1080 \
+  node .claude/skills/run-game/scripts/drive.mjs --faction 0 --out <dir> \
+  --steps docs/screenshots/issue-2182/strip.mjs
 ```
 
 | Frame | What it shows |
@@ -53,13 +56,14 @@ CROPS=<dir> LADDER_ALL=1 VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/sc
 | `production-card.jpg` | The production card (§12.5, "The production card"): the round-five frames' four cards, then `production.mjs`'s `frame` and `late` crops at 1,920 × 1,080, then its `frame` and `three` crops at 1,440 × 900, each in the same order. The yards and the draw are staged: the page sets them in each snapshot it receives, so the berths, which it leaves alone, do not count the staged queues. One match wears each navy's dress in turn |
 | `menu.jpg` | The tab row and MENU (§12.5, "The tab row and MENU"): a block for each navy, Consortium and Commune on top. In each, the round-five frame's row, then `menu.mjs`'s `squad` crop and its `armed` one, a Foundry waiting on its click, both at 1,920 × 1,080, the water between the two capsules cut out; then all five tabs in two narrow windows: its `hint` crop at 600 px, with the pointer on MENU and its hint line above the row, and its `five` crop at 480. One match wears each navy's dress in turn |
 | `legend.jpg` | The Directorate's legend (§12.5, "The Directorate's legend"): the round-five frame's ladder and foot of the screen, then `legend.mjs`'s crops from one match seated as the Directorate. At 1,920 × 1,080: the hull where the match has it, at 600 m, then staged at 300 m, above the line, and at 1,900 m, where the readout widens. At 1,024 × 768: the same hull, then with an attack-move armed, whose prompt takes the words' room |
-| `ladder.jpg` | The depth ladder's marks (§12.5, "The depth ladder"). On top, the round-five frame and `ladder.mjs`'s `frame` shot side by side for each navy, Consortium, Commune, Directorate and Knights, at 1,920 × 1,080: a hull at 1,140 m ordered to 1,200 m. Then the Directorate's at three times the size: the frame and the build at the Lid, and the frame and the build at the duct. Then its other states: two hulls ordered to 1,700 m, their order and a crushed hull under it, an order the orders panel stands beside, and a window 1,024 × 700. Last, a depth ordered on the Directorate's 400 m line, which keeps only its start, at the tube: 340 m at 1,920 × 1,080, and 200 m in the short window. Depths, orders and ratings are staged in each snapshot the page receives |
+| `ladder.jpg` | The depth ladder's marks (§12.5, "The depth ladder"). On top, the round-five frame and `ladder.mjs`'s `frame` shot side by side for each navy, Consortium, Commune, Directorate and Knights, at 1,920 × 1,080: a hull at 1,140 m ordered to 1,200 m. Then the Directorate's at three times the size: the frame and the build at the Lid, and the frame and the build at the duct. Then its other states: two hulls ordered to 1,700 m, their order and a crushed hull under it, an order the orders panel stands beside, and a window 1,024 × 700. Last, a depth ordered just above the Directorate's 400 m line: 340 m at 1,920 × 1,080, written over the line, which stays whole, and 200 m in the short window, where the line keeps only its start, at the tube. Depths, orders and ratings are staged in each snapshot the page receives |
+| `strip-short.jpg` | What the strip gives up in a short window (§12.5, "What stands on the glass"): a block for each navy, Consortium, Commune, Directorate and Knights, from `strip.mjs`. In each, a late match's strip at 1,440 px with the alert up, then the middle game's there; the late one again at 1,366, 1,280 and 1,024 px; and the opening's at 1,024. The figures are staged in each snapshot the page receives, and one match wears each navy's dress in turn |
 
 Where these frames stand apart from the target, and why:
 
 - **The strip** in the frames above draws one row of mono text, taken before §12.5 wrote
   its cells. The cells are built since 21 December, with what the strip gives up in a short
-  window (§13); these frames are not retaken.
+  window (`strip-short.jpg`, §13); these frames are not retaken.
 - **The selection card** reads the live hull: one hull where the frames select two
   Corvettes, at 300 m or 600 m with no order, so no `GROUP 1`, `DUCT`, ORDERED or QUEUE
   shows.
@@ -95,7 +99,7 @@ Where these frames stand apart from the target, and why:
   depth ordered is 12 px where the frames' is 12.5. The pane and the orders panel start 2 units
   lower, since the build leaves 8 under the strip where the frames leave 6. The focus tick, the
   `Alt` preview, a hairline to a far order, several hulls, a short window, a panel over the
-  figure and an order on the Directorate's 400 m line are cases the frames do not draw. §12.5
+  figure and an order just above the Directorate's 400 m line are cases the frames do not draw. §12.5
   says why for each.
   `rendererSmoke.test.ts`, "the depth ladder's marks", and `depthLadder.test.ts` hold them.
 - **The orders panel** starts at x 96, as in the frames, and is 288 px rim to rim. Its rows

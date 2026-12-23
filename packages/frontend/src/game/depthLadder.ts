@@ -88,21 +88,38 @@ export function nameMiddles(tube: Tube): Record<LadderName, number> {
 /**
  * Where the depth ordered stands: `drop` under its ring's middle, or the
  * nearest place to that which is `apart` from every name that stands.
+ *
+ * `lineY` is the Directorate's 400 m line, for that navy alone. An order above
+ * the line that would be written on it or past it is written over it, `clear`
+ * off it, where the names leave the room: from 922 units of HUD height up (the
+ * owner's call, 23 December 2026, #2182). So the line stays whole there, and
+ * the order reads on its own side of it.
  */
-export function figureMiddle(ringY: number, names: readonly number[]): number {
+export function figureMiddle(
+  ringY: number,
+  names: readonly number[],
+  lineY: number | null = null
+): number {
   const wanted = ringY + LADDER.figure.drop;
   const { apart } = LADDER.name;
   const clear = (y: number): boolean => names.every((name) => Math.abs(name - y) >= apart - 1e-9);
-  if (clear(wanted)) return wanted;
-  const places = names.flatMap((name) => [name - apart, name + apart]).filter(clear);
-  return places.reduce((best, y) => (Math.abs(y - wanted) < Math.abs(best - wanted) ? y : best));
+  const places = clear(wanted)
+    ? [wanted]
+    : names.flatMap((name) => [name - apart, name + apart]).filter(clear);
+  const at = places.reduce((best, y) =>
+    Math.abs(y - wanted) < Math.abs(best - wanted) ? y : best
+  );
+  if (lineY === null || ringY >= lineY) return at;
+  const over = lineY - LADDER.line.clear;
+  return at > over && clear(over) ? over : at;
 }
 
 /**
  * The Directorate's 400 m line across the water from `from` to `to`, broken
- * round every word that stands on it. It breaks and the word stays: in a window
- * 768 px tall an order at 115 m reads 32 units from its ring, and moved off the
- * line it would read 41, under the line it is above (docs/ui-ux.md §12.5).
+ * round every word that stands on it, which none does where `figureMiddle` has
+ * the room over it. In a shorter window it breaks and the word stays: at 768 px
+ * an order at 115 m reads 32 units from its ring, and moved off the line it
+ * would read 41, under the line it is above (docs/ui-ux.md §12.5).
  */
 export function lineParts(
   y: number,
@@ -111,7 +128,9 @@ export function lineParts(
   words: ReadonlyArray<{ x: number; w: number; middle: number }>
 ): Array<[number, number]> {
   const { clear, gap } = LADDER.line;
-  const on = words.filter(({ middle }) => Math.abs(middle - y) < clear).sort((a, b) => a.x - b.x);
+  const on = words
+    .filter(({ middle }) => Math.abs(middle - y) < clear - 1e-9)
+    .sort((a, b) => a.x - b.x);
   const parts: Array<[number, number]> = [];
   let at = from;
   for (const { x, w } of on) {
