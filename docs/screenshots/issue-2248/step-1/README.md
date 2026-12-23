@@ -126,6 +126,15 @@ Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. G
 spread elsewhere. The HUD's glass is switched off in these drives ([time.mjs](gpu/time.mjs)
 says why). [timing.json](gpu/timing.json) holds every reading.
 
+## At promotion
+
+![The Thurible, the Dredge, the Cruiser and the Corvette in the standard palette and the three colour-vision ones](palettes.jpg)
+
+Four of the hulls in each palette, on a software rasteriser at High. **The finish holds in all of
+them:** the hulls' median reads 62 to 66 of 255 against the water's 17, and the lights stay the
+brightest thing on a hull. Reduced motion has nothing to still, since no part of the finish moves.
+The GPU's cost is the table above.
+
 ## What it leaves for step 2
 
 The shapes are as they were, and the pale edge shows where a lip was already short or broken.
