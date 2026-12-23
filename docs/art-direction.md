@@ -2594,10 +2594,11 @@ relief has a shape of its own. Low keeps the
   dune strength is its ridges', so open water still carries the most. They wander no more for
   their spacing than the dunes do, so no crest bends back into a ring.
 - **Between them lie the old dunes**, at 0.45 of their depth: the mixture the owner asked
-  for. They keep their own 110 m, their own meander and the patches that fade them, so a dune
-  runs into a ridge at a slant rather than beside it. The ridge is the darker of the two and
-  the only hard line. Where they meet it takes its share first, so no trough of the two
-  together is as deep as a dune's was.
+  for. They keep their own 110 m, how far they wander and the patches that fade them. Both
+  waves wander on one field, so a dune runs within a few degrees of the ridge beside it, but
+  110 m does not go evenly into 300, so the dunes fall at a different place between each two
+  ridges. The ridge is the darker of the two and the only hard line. Where they meet it takes
+  its share first, so no trough of the two together is as deep as a dune's was.
 - **The silt between is quiet.** It keeps a quarter of its scours, and its ripples settle in
   the ridges' troughs. Rock, which has little else to show, keeps its scours whole.
 - **A Thermal Vein's floor is cracked basalt**, as [environments.md](environments.md) asks.
@@ -2605,9 +2606,10 @@ relief has a shape of its own. Low keeps the
   width of its own, from under 2 m to 14, most of them fine, and a wide one narrows where it
   meets another.
 - **A crack is a hollow**, so it only takes light away, and it is half as deep as it was first
-  built. Between the vents it is a faint line, and in a vent's pool a dim seam on lit stone. environments.md calls the cracks magma-lit:
-  the light they stand in is the vents'. The painting's cracks are dark as well, and one with
-  a glow of its own is not built. The embers that
+  built. Between the vents it is a faint line, and in a vent's pool a dim seam on lit stone.
+  environments.md calls the cracks magma-lit: the light they stand in is the vents'. The
+  painting's cracks are dark as well, and one with a glow of its own is not built. The embers
+  that
   [style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs) sets in the
   cracked ground keep the places they had, on plate and crack alike.
 - **The basalt breaks up into the silt.** Its cracks end one by one across the biome's edge,
@@ -2627,9 +2629,10 @@ relief has a shape of its own. Low keeps the
   either reads as a step is the owner's to judge on the frames.
 
 Three ways to mix the two were drawn on the named GPU. **Dunes on the ridges' own wave, three
-to a ridge**, lie parallel to every crest and read as stripes again. **Dunes at a quarter of
-their depth** can hardly be told from bare silt at Home. **The old dunes at 0.45, on their own
-wave**, is taken: at Home they read, and a ridge still stands out of them.
+to a ridge**, drawn at 0.35, look much like the old ones at Home, but two stand at the same
+places between every pair of ridges, and they are not the dunes the owner had. **Dunes at a
+quarter of their depth** can hardly be told from bare silt there. **The old dunes at 0.45, on
+their own wave**, is taken: at Home they read, and a ridge still stands out of them.
 
 Three ways to end a ridge were written. The painting's run most of its width, and the first
 build's ran 600 m. **The patches that fade Low's dunes, let in sooner**, cost nothing more, but

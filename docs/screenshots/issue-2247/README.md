@@ -49,14 +49,20 @@ to 1200 and y 560 to 860, has a mean of 16.3, between the dunes' 12.9 and the ri
 
 ## How strong the dunes are
 
-`RIDGE.DUNES` is the number to move. The same tree with that number alone changed on the silt,
-staged on the same GPU:
+`RIDGE.DUNES` is the number to move. The frames at 0.25 and 0.55 were staged on the same GPU
+with that number alone changed on the silt. The ones at 0.55 also have cracks at 0.08 in place
+of 0.1, which shows only in the corner of basalt at Home.
 
 | Dunes at | Shelf | Home |
 | --- | --- | --- |
 | 0.25 of their depth | [frame](shelf-fewer-dunes.jpg) | [frame](home-fewer-dunes.jpg) |
 | **0.45, as built** | [frame](shelf-after.jpg) | [frame](home-after.jpg) |
 | 0.55 | [frame](shelf-more-dunes.jpg) | [frame](home-more-dunes.jpg) |
+
+[Dunes on the ridges' own wave](home-locked-dunes.jpg), three to a ridge, at 0.35 of the old
+depth, were staged too, with a `RIDGE.LIP` of 45 and a `RIDGE.SKIRT` of 0.05. They look much
+like the old dunes at Home. The old ones were taken because they are the design the owner named,
+and because they do not stand at the same places between every pair of ridges.
 
 ## Gate 6
 
@@ -98,8 +104,9 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-2247/low/shelf-befo
 | The silt | before against before | 0.00 | 0.00% |
 | The silt | before against after | 0.00 | 0.00% |
 
-The playfield's extra 0.35% is the contact log, which held a different number of lines. With its
-panel left out the pair differs by 1.02%, and so does the floor.
+The playfield's extra 0.35 points are the contact log, which held a different number of lines.
+With x 1560 on and y 52 to 230 left out, the pair moves 1.35% of the playfield and the floor
+1.34%.
 
 ## Taking them again
 

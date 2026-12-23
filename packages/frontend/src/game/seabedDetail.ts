@@ -533,8 +533,9 @@ function reliefTail(): string {
   float gRun = groundNoise(vec2(gDown.x / ${f(RUN_M)}, floor(gCycle + ${f(LEE)}))).g;
   float gRidgeHollow = ${f(RIDGE_DEPTH)} * smoothstep(${f(FADE[0])}, ${f(FADE[1])}, gRun) *
                        mix(pow(gFoot, ${f(LIP)}), gFoot * gFoot, ${f(SKIRT)});
-  // Low's dunes between them, on their own spacing and meander, so a dune
-  // runs into a ridge at a slant rather than beside it. They keep a share of
+  // Low's dunes between them, on their own spacing and by their own wander.
+  // Both waves read one field, so a dune runs nearly beside a ridge, at a
+  // different place between each two of them. They keep a share of
   // the hollow they had, and the ridge takes its own first, so no trough of
   // the two together is deeper than a dune's was.
   float gDuneT = fract(gReach / ${f(d.DUNE_M)} + ${f(d.MEANDER_CYCLES)} * gN1.r + ${f(d.MEANDER_FINE_CYCLES)} * gN2.r);
