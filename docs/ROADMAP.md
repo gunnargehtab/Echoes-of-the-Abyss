@@ -876,6 +876,15 @@ and no row below is open.
 | --- | --- |
 | The in-match score | [#1599](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1599) |
 | The speaker profile silencing the score's Silent Running pedal | [#1657](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1657) |
+| The rendered mix departing from the audio direction in eight places | [#2229](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2229) |
+| The Sounder’s answering call, never built | [#2231](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2231) |
+| The audible failure warnings two missions promise | [#2232](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2232) |
+| Losing a hull or structure with no cue and no log row | [#2233](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2233) |
+| An eruption killing a harvester with no sound and no log row | [#2234](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2234) |
+| No audible tell when a creature turns on a hull | [#2235](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2235) |
+| The 20 s ghost smoothing away thirteen missions’ rhythms | [#2236](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2236) |
+| Two docs promising a loudness and a cone the mix cannot render | [#2238](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2238) |
+| Six smaller sounds the docs promise and nothing plays | [#2239](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2239) |
 
 **Defects the loop finds**
 
@@ -955,6 +964,12 @@ and no row below is open.
 | The arch study’s ember reading taken at the wrong vent chimney | [#2211](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2211) |
 | MINE and DECOY staying live on a mission’s weapons-cold hulls | [#2218](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2218) |
 | A long refusal running off the hint line at 200% UI scale | [#2219](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2219) |
+| The mission log covering the depth ladder’s foot in a narrow window | [#2222](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2222) |
+| The hint’s capsule reaching under the mission log’s corner | [#2223](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2223) |
+| The ping’s wavefront, specified and never drawn | [#2237](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2237) |
+| A classified torpedo or depth charge logged as `contact` | [#2240](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2240) |
+| A picket pinging every 23 s where the docs say 20 | [#2241](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2241) |
+| A stalled link with no overlay while the chart goes on fading | [#2242](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2242) |
 
 **How the project runs**
 
@@ -1005,6 +1020,7 @@ and no row below is open.
 | A hull shadowing, and lit by, its own searchlight beams | [#2185](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2185) |
 | One searchlight a hull, thrown from the front | [#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186) |
 | Harvester searchlight beams: what they should show | [#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197) |
+| Cracked vent floors, and a few long ridges in place of even dunes | [#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227) |
 
 **Store art**
 

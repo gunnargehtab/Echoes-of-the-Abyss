@@ -44,23 +44,28 @@ export function cadencePingSystem(world: SimWorld): void {
     // buy a fresh twenty on top of it.
     if (SilentRunning.active[eid] || EngineOff.active[eid]) continue;
 
-    // A transmission already in flight does not start another. Without this a
-    // cadence shorter than REVEAL_DURATION_S would re-arm the ping every tick
-    // and pin the hull at its emitter figure forever — a picket that never
-    // stopped shouting, from one number moving.
-    if (hasComponent(world, ActivePing, eid) && ActivePing.remainingS[eid]! > 0) continue;
-
     const remaining = PingCadence.remainingS[eid]! - dt;
     if (remaining > 0) {
       PingCadence.remainingS[eid] = remaining;
       continue;
     }
 
-    // Fire, and carry the overshoot into the next interval rather than
-    // dropping it: at 60 Hz the residue is under a tick, but a cadence that
+    // Due. Carry the overshoot into the next interval rather than dropping
+    // it: at 60 Hz the residue is under a tick, but a cadence that
     // rounded up every cycle would drift late over a long match and the
-    // schedule an enemy learned would slowly stop being true.
+    // schedule an enemy learned would slowly stop being true. The clock runs
+    // on through the transmission for the same reason: held for its three
+    // seconds, a cadence of twenty was a period of twenty-three.
     PingCadence.remainingS[eid] = statsFor(Unit.kind[eid] as UnitKind).pingCadenceS! + remaining;
+
+    // A transmission already in flight does not start another: this beat is
+    // dropped and the next keeps its place. Only the commander's button can be
+    // in the way today, and it is the louder and longer-reaching ping of the
+    // two. It is also what keeps a cadence shorter than REVEAL_DURATION_S from
+    // re-arming the ping before it ends and pinning the hull at its emitter
+    // figure forever — a picket that never stopped shouting, from one number
+    // moving.
+    if (hasComponent(world, ActivePing, eid) && ActivePing.remainingS[eid]! > 0) continue;
 
     if (!hasComponent(world, ActivePing, eid)) addComponent(world, ActivePing, eid);
     ActivePing.remainingS[eid] = CADENCE_PING.REVEAL_DURATION_S;
