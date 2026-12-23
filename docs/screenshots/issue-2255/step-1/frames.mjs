@@ -13,6 +13,7 @@
  *   STAGE=roster .claude/skills/run-game/scripts/dev.sh start    # without STAGE for `target`
  *
  * Start the dev servers again between two runs, so each gets a match of its own.
+ * `STILLS=240` makes the clip smooth enough to judge a shimmer by.
  * `QUALITY=low` draws at Low. Reduced motion holds the sway, so two runs frame alike.
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed browser;
  * without it Chromium's software rasteriser draws, about 15 s a frame at High, and such
@@ -82,6 +83,11 @@ const drawn = (frames) =>
       }),
     frames
   );
+/** On a GPU three frames pass before a new view's light has settled, so a still waits longer. */
+const settled = async () => {
+  await drawn(3);
+  if (process.env.HEADED === '1') await page.waitForTimeout(700);
+};
 /** The flat sprite stands in until a model decodes; one entity under way may still wear its own. */
 const models = async (least) => {
   // A software rasteriser on a busy machine takes minutes over its first frames.
@@ -89,9 +95,10 @@ const models = async (least) => {
   while (Date.now() < until) {
     const seen = await page.evaluate(() => {
       const p = window.__perspectiveProbe?.();
-      return p && { units: p.units, all: p.units + p.structures, backed: p.modelBacked };
+      const drawn = p?.programHold.holding ? null : p?.graphicsQuality.drawn;
+      return p && { units: p.units, all: p.units + p.structures, backed: p.modelBacked, drawn };
     });
-    if (seen && seen.units >= least && seen.backed >= seen.all - 1) return;
+    if (seen && seen.units >= least && seen.backed >= seen.all - 1 && seen.drawn === quality) return;
     await page.waitForTimeout(500);
   }
   throw new Error('gave up waiting for the models: is staging.patch applied?');
@@ -126,7 +133,7 @@ if (mode === 'target') {
     const { xM, zM, depthM } = hulls[which];
     await showHud(hud);
     await aim(xM, zM, distance, yaw, pitch, depthM);
-    await drawn(3);
+    await settled();
     await page.screenshot({ path: `${OUT}/${quality}-${name}.png` });
     console.log(name, `the Clarion at ${depthM} m`);
   }
@@ -146,7 +153,7 @@ if (mode === 'roster') {
   for (const [i, [x, z]] of groups.entries()) {
     if (asked.length && !asked.includes(String(i + 1))) continue;
     await aim(x, z, 250, 0, 55, 380);
-    await drawn(3);
+    await settled();
     await page.screenshot({ path: `${OUT}/${quality}-roster-${i + 1}.png` });
     console.log('roster', i + 1);
   }
@@ -157,7 +164,7 @@ if (mode === 'clip') {
   await page.waitForTimeout(1200);
   await showHud(false);
   // Round the Cruiser, the Clarion, the Cantus and the Reciter, off one bow to the other, coming down.
-  const STILLS = 48;
+  const STILLS = Number(process.env.STILLS ?? 48);
   for (let i = 0; i < STILLS; i++) {
     const t = i / (STILLS - 1);
     const ease = t * t * (3 - 2 * t);
@@ -165,7 +172,7 @@ if (mode === 'clip') {
     await drawn(2);
     await page.screenshot({ path: `${OUT}/${String(i).padStart(3, '0')}.png` });
   }
-  console.log(`${STILLS} stills: ffmpeg -framerate 12 -i %03d.png -pix_fmt yuv420p swing.mp4`);
+  console.log(`${STILLS} stills: ffmpeg -framerate ${STILLS / 4} -i %03d.png -pix_fmt yuv420p swing.mp4`);
 }
 if (mode === 'fleet') {
   await models(1);
@@ -180,7 +187,7 @@ if (mode === 'fleet') {
     ['survey', 18000, 88],
   ]) {
     await aim(mid('xM'), mid('zM'), distance, 0, pitch);
-    await drawn(3);
+    await settled();
     await page.screenshot({ path: `${OUT}/${quality}-${name}.png` });
     const { drawCalls, triangles } = await page.evaluate(() => window.__perspectiveProbe());
     readings.push({ name, quality, drawCalls, triangles });
