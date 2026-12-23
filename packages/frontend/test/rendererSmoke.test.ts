@@ -7624,6 +7624,39 @@ describe('what the mix is told', () => {
     }
   });
 
+  it('says whose ping a strike was, where the chart has it on the bearing', async () => {
+    // The server names nobody, and the chart nearly always can. Told by the bearing
+    // alone, a second enemy in the same quarter is the first one again.
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = cannedSnapshot().units[0]!;
+      const at = (id: number, dx: number, dy: number, tier = ResolutionTier.Track) => ({
+        ...track,
+        id,
+        tier,
+        x: hull.x + dx,
+        y: hull.y + dy,
+      });
+      const bearing = Math.atan2(300, 400);
+      const by = (...contacts: Contact[]): number | undefined =>
+        own({
+          units: [hull],
+          contacts,
+          selfEvents: [{ kind: SelfEventKind.Exposed, unitId: hull.id, bearing }],
+        }).events[0]!.contactId;
+      assert.equal(by(at(831, 380, 320), at(832, 400, 300)), 832);
+      assert.equal(by(at(831, 380, 320)), undefined, 'one beside the bearing is not who pinged');
+      assert.equal(by(at(832, -400, -300)), undefined, 'nor one behind it');
+      assert.equal(by(at(832, 1600, 1200)), undefined, 'nor one further off than a ping reaches');
+      const smudge = at(832, 400, 300, ResolutionTier.Bearing);
+      assert.equal(by(smudge), undefined, 'nor one that is not where it is drawn');
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('says when a hull goes quiet, on the snapshot it does', async () => {
     const world = await boot();
     try {

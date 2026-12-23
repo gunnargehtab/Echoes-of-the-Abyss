@@ -111,7 +111,7 @@ describe('the unclassified voice is a thump (§3)', () => {
     // At Tier 1 the server sent no range, and a corner that moved would be one.
     const heard = { tier: ResolutionTier.Contact, bearing: undefined } as const;
     assert.equal(corner({ ...heard, rangeM: undefined }), corner({ ...heard, rangeM: 4000 }));
-    // The thump's own partials reach 216 Hz, and a phone has little else of it.
+    // The thump's own partials reach 216 Hz, and a small speaker has little else of it.
     for (const biome of Object.keys(BIOME_VOICING).map((key) => Number(key) as Biome)) {
       const dullest = corner({ biome, rangeM: 20_000 });
       assert.ok(dullest > 3 * 72 * 1.35, `${Biome[biome]}: ${dullest} Hz filters out the thump`);
@@ -142,6 +142,19 @@ describe('the unclassified voice is a thump (§3)', () => {
     voice.update(inputs({ breaksInS: 0 }), context.currentTime);
     assert.equal(level.target, full);
     assert.ok(level.writes.at(-1)!.timeConstant! < 0.03, 'its thump lands before it is up');
+  });
+
+  it('comes forward for a player gone quiet, and is charged no more for it', () => {
+    // Charged for the 5 dB, eight of them take 3 of it back from each other.
+    const { voice, inputs, context } = rig();
+    const level = (voice as unknown as { out: StubGainNode }).out.gain;
+    voice.update(inputs(), context.currentTime);
+    const full = level.target;
+    voice.update(inputs({ known: true }), context.currentTime);
+    const { load } = voice;
+    voice.update(inputs({ known: true, forward: true }), context.currentTime);
+    assert.equal(level.target, full);
+    assert.equal(voice.load, load);
   });
 
   it('starts the train over when the contact is news, and takes back what was due', () => {

@@ -181,10 +181,10 @@ export class ContactMixer {
   private readonly known = new Map<number, Remembered>();
   /** Echoes and locks still to land, by the contact they came off. */
   private coming: { contactId: number; at: number; sound: Coming; lock: boolean }[] = [];
-  /** Audio-clock time the last arrival stops being news. */
-  private arrivedUntil = 0;
-  /** What the last arrivals cost over what `load` charges each for, and until when — `loadAt`. */
-  private landing = { load: 0, until: 0 };
+  /** Audio-clock time the last arrival was heard. */
+  private arrived = Number.NEGATIVE_INFINITY;
+  /** What arrivals still landing cost over what `load` charges, and until when — `loadAt`. */
+  private landing: { load: number; until: number }[] = [];
   private spatialisation: Spatialisation = 'stereo';
   /**
    * Whether a classified contact is heard as *what it is* — §8's families,
@@ -236,7 +236,12 @@ export class ContactMixer {
    * on its own, Silent Running included.
    */
   rungAt(now: number): BusRung | null {
-    return now < this.arrivedUntil ? 'contact' : null;
+    return now < this.arrived + NEWS_S ? 'contact' : null;
+  }
+
+  /** When the arrival that claim is for was heard — `SelfMixer.applyChain`. */
+  get arrivedAt(): number {
+    return this.arrived;
   }
 
   setSpatialisation(mode: Spatialisation): void {
@@ -244,9 +249,9 @@ export class ContactMixer {
   }
 
   /**
-   * Whether the player's force has gone silent, and the contacts it already knew
-   * come forward with the water — §4: "the map audibly fills with things that were
-   * always there". Takes on the next tick's update.
+   * Whether the water is open (`SelfMixer.isOpen`), and with it the contacts the
+   * player already knew come forward — §4: "the map audibly fills with things that
+   * were always there". Takes on the next tick's update.
    */
   setOpen(open: boolean): void {
     this.open = open;
@@ -273,12 +278,12 @@ export class ContactMixer {
    * for a quarter of its period, the part of it that sounds, and what a ping finds
    * arrives on the ping's own snapshot: all of it inside half a second and under
    * the door. The two are one thing the player did, so an arrival is charged whole
-   * until it has landed. On the quarter, a ping that found four was louder on a
-   * phone than being lit, and with the first of them let off, one that found two
-   * alongside in a trench still was (#2229).
+   * until it has landed. On the quarter, a ping that found five alongside in a
+   * trench was as loud as being lit (#2229).
    */
   loadAt(now: number, underACue = false): number {
-    let sum = underACue && now < this.landing.until ? this.landing.load : 0;
+    let sum = 0;
+    for (const { load, until } of this.landing) if (underACue && now < until) sum += load;
     for (const voice of this.live.values()) sum += voice.load;
     return sum;
   }
@@ -360,7 +365,10 @@ export class ContactMixer {
       }
 
       const inputs = this.inputsFor(entry);
-      if (!news && !this.open) inputs.known = true;
+      if (!news) {
+        inputs.known = true;
+        inputs.forward = this.open;
+      }
       const known = this.known.get(entry.id)!;
       if (news && !known.said) {
         inputs.breaksInS = turn++ * ARRIVAL_GAP_S;
@@ -369,7 +377,7 @@ export class ContactMixer {
           // landing hard, inside a third of a second, were as loud as being lit.
           inputs.accent = !struck;
           struck = true;
-          this.arrivedUntil = now + NEWS_S;
+          this.arrived = now;
         }
       }
       // It is being heard, whether or not it was still news when a voice came
@@ -377,10 +385,13 @@ export class ContactMixer {
       known.said = true;
       voice.update(inputs, now);
     }
-    if (this.live.size === 0) this.arrivedUntil = 0;
+    if (this.live.size === 0) this.arrived = Number.NEGATIVE_INFINITY;
+    // Beside what is still landing and not in place of it, or a sixth contact on the
+    // tick after a ping lets go of the charge for the five it found.
+    this.landing = this.landing.filter(({ until }) => now < until);
     if (turn > 0) {
       const until = now + turn * ARRIVAL_GAP_S + THUMP.HOLD_S + 2 * THUMP.DECAY_S;
-      this.landing = { load: turn * (1 - THUMP.DUTY), until };
+      this.landing.push({ load: turn * (1 - THUMP.DUTY), until });
     }
 
     this.placeComing(frame, now);
@@ -530,8 +541,8 @@ export class ContactMixer {
     for (const voice of this.live.values()) voice.stop(now);
     this.live.clear();
     this.known.clear();
-    this.arrivedUntil = 0;
-    this.landing.until = 0;
+    this.arrived = Number.NEGATIVE_INFINITY;
+    this.landing = [];
     this.allocator.clear();
   }
 }

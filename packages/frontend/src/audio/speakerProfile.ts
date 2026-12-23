@@ -170,9 +170,9 @@ export const SPEAKER_PROFILE = {
    * Output trim, linear. Applied after the knee, so the knee still has
    * something to work on.
    *
-   * Set so that one contact's thump is as loud on a phone as the held tone it
+   * Set so that a contact arriving is as loud on a phone as the held tone it
    * replaced: -31.3 LUFS over its loudest 400 ms (#2229, tools/audio-meter
-   * `contact:tier2`). That leaves #663's scene 2 dB under the -28.6 that the
+   * `contact:tier2`). That leaves #663's scene 4 dB under the -28.6 that the
    * player who filed it called fine, seven of those tones having been most of
    * what was in it.
    *

@@ -818,88 +818,133 @@ describe('the audio engine: the Precedence Law and the trims', () => {
     }
   });
 
-  it('brings the contacts already known forward as the water opens, and back with it', () => {
-    // §4: "the map audibly fills with things that were always there". It is also what
-    // keeps §6's margin in the one place it is hard to keep: the residue comes up by
-    // 6 dB in Silent Running, and what it is held under comes up too.
-    const { engine } = boot();
+  /** Drives contacts at Tier 1, and reads the first one's own level. */
+  function known(count = 1) {
+    const { engine, context } = boot();
+    const entries = contactFrame(count).entries.map((entry) => ({
+      ...entry,
+      tier: ResolutionTier.Contact,
+    }));
+    let tick = 0;
+    const play = (seconds: number, over: Partial<SelfAudioFrame>): number => {
+      for (let i = 0; i < seconds * SIM.ECHO_HZ; i++) {
+        engine.applyContacts({ tick: (tick += 12), entries });
+        engine.applySelf(selfFrame({ tick, ...over, quieted: over.quieted === true && i === 0 }));
+        engine.onEchoTick();
+        context.advance(1 / SIM.ECHO_HZ);
+      }
+      const { live } = (engine as unknown as { mixer: { live: Map<number, unknown> } }).mixer;
+      return ([...live.values()][0] as { out: StubGainNode }).out.gain.target;
+    };
+    return { engine, play };
+  }
+
+  it('brings the contacts already known forward while the water is open, and back with it', () => {
+    // §4: "the map audibly fills with things that were always there". And for the one
+    // hull that goes quiet as well as for all of them: with the water up and the
+    // contacts not, a wreck is as loud as a ship for three seconds.
+    const { engine, play } = known();
     try {
-      let tick = 0;
-      const level = (silentRunning: boolean, seconds: number): number => {
-        for (let i = 0; i < seconds * SIM.ECHO_HZ; i++) {
-          engine.applyContacts({ ...contactFrame(1), tick: (tick += 12) });
-          engine.applySelf(selfFrame({ tick, fleetSig: 5, silentRunning }));
-          engine.onEchoTick();
-        }
-        const { live } = (engine as unknown as { mixer: { live: Map<number, unknown> } }).mixer;
-        return ([...live.values()][0] as { out: StubGainNode }).out.gain.target;
-      };
-      const arriving = level(false, 0.2);
-      const known = level(false, 4);
-      assert.ok(known < 0.6 * arriving, `${known / arriving} of its own level`);
-      assert.equal(level(true, 1), arriving);
-      assert.equal(level(false, 1), known);
+      const arriving = play(0.2, { fleetSig: 5 });
+      const back = play(4, { fleetSig: 5 });
+      assert.ok(back < 0.6 * arriving, `${back / arriving} of its own level`);
+      assert.equal(play(1, { fleetSig: 5, silentRunning: true }), arriving);
+      assert.equal(play(1, { fleetSig: 5 }), back);
+      assert.equal(play(1, { fleetSig: 30, quieted: true }), arriving, 'one hull of several');
+      assert.equal(play(3, { fleetSig: 30 }), back);
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
     }
   });
 
-  it('holds §6 residue margin under Silent Running, which is where it broke', () => {
-    // §6: a mark is "always at least 6 dB below the live contact bus". It is
-    // asserted here as arithmetic across the *whole* chain rather than at
-    // nominal bus gains, because the place it failed was the product: Silent
-    // Running multiplies the world bus by 1.995 (§4's inversion), and nothing
-    // paid for it. *Always* has two halves since #2229, a contact that is news
-    // and ducks the water and one that is merely there and does not, and the
-    // ceiling has to hold the second on its own.
+  it('takes nothing back from a full bus of them for coming forward', () => {
+    const { engine, play } = known(8);
+    try {
+      const bus = engine.graph!.contact as unknown as StubGainNode;
+      play(4, { fleetSig: 5 });
+      assert.equal(bus.gain.target, 1, 'the premise: eight that stand back are not a crowd');
+      play(1, { fleetSig: 5, silentRunning: true });
+      assert.equal(bus.gain.target, 1, 'they came forward by five, and gave up three of it');
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('holds §6 residue margin wherever the water opens, which is where it broke', () => {
+    // §6: a mark is "always at least 6 dB below the live contact bus". Asserted as
+    // arithmetic across the whole chain rather than at nominal bus gains, because the
+    // place it failed was the product: Silent Running puts the world bus up by 1.995
+    // (§4's inversion) and nothing paid for it. One hull going quiet does the same.
+    // Against a contact already known, which nothing is ducked for. How loud either
+    // is, the meter reads.
     //
-    // The contact bus's reference is one voice: `crowdGain` deliberately holds
-    // the bus at constant power as voices arrive (#663, asserted above), so
-    // the level §6 means by "the live contact bus" is its one-voice figure and
-    // not its gain node with a crowd on it.
+    // All of it at once, because a razed base leaves three kinds in one place and each
+    // kept its own margin while the sum of them did not.
+    const kinds = [
+      EchoMarkKind.Battle,
+      EchoMarkKind.DestroyedStructure,
+      EchoMarkKind.IndustrialHum,
+      EchoMarkKind.TorpedoWake,
+    ];
+    const residue = Math.hypot(...markLevels(new Map(kinds.map((kind) => [kind, 6]))).values());
+    assert.ok(residue <= MARK_CEILING + 1e-9);
+    const { engine, play } = known();
+    try {
+      const world = engine.graph!.world as unknown as StubGainNode;
+      const rest = { fleetSig: 5 };
+      play(4, rest);
+      for (const [how, over] of Object.entries({
+        'at rest': rest,
+        'running silent': { ...rest, silentRunning: true },
+        'with one hull going quiet': { fleetSig: 30, quieted: true },
+      })) {
+        play(4, rest);
+        const contact = play(1, over);
+        const margin = 20 * Math.log10(contact / (world.gain.target * residue));
+        assert.ok(margin >= 6, `${how}, residue is ${margin.toFixed(1)} dB under a known contact`);
+      }
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('leaves the water open past a swell for a contact that arrived under it', () => {
+    const { engine, context } = boot();
+    try {
+      const world = engine.graph!.world as unknown as StubGainNode;
+      const open: number[] = [];
+      for (let i = 0; i < 4 * SIM.ECHO_HZ; i++) {
+        const tick = 12 * (i + 1);
+        engine.applyContacts(contactFrame(i < 2 * SIM.ECHO_HZ ? 0 : 1, tick));
+        engine.applySelf(selfFrame({ tick, fleetSig: 5, silentRunning: true, quieted: i === 0 }));
+        engine.onEchoTick();
+        open.push(world.gain.target);
+        context.advance(1 / SIM.ECHO_HZ);
+      }
+      assert.deepEqual([...new Set(open)], [SILENT_MIX.WORLD_GAIN]);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('opens the water by §4’s full 6 dB under a contact as over nothing', () => {
+    // The duck multiplies both sides of the inversion, so it takes no part of it.
     const { engine } = boot();
     try {
       const world = engine.graph!.world as unknown as StubGainNode;
-
-      engine.applyContacts(contactFrame(4));
-      engine.applySelf(selfFrame({ fleetSig: 5, silentRunning: true }));
-      engine.onEchoTick();
-
-      const worldGain = world.gain.writes.at(-1)!.value;
-      assert.ok(
-        worldGain > selfMixFor(5, false).worldGain * duckFor('world', 'contact'),
-        'the Silent Running inversion was lost — the water must still open up'
-      );
-
-      // All of it at once, because a razed base leaves three kinds in one place and
-      // each kept its own margin while the sum of them did not (#2229).
-      const all = markLevels(
-        new Map([
-          [EchoMarkKind.Battle, 6],
-          [EchoMarkKind.DestroyedStructure, 6],
-          [EchoMarkKind.IndustrialHum, 6],
-          [EchoMarkKind.TorpedoWake, 6],
-        ])
-      );
-      const residue = Math.hypot(...all.values());
-      const marginDb = (waterGain: number): number =>
-        20 * Math.log10((waterGain * residue) / duckFor('contact', 'contact'));
-      assert.ok(marginDb(worldGain) <= -6, `${marginDb(worldGain).toFixed(2)} dB, not §6's 6`);
-      // Held past being news, with the water open all the way.
-      const held = marginDb(SILENT_MIX.WORLD_GAIN);
-      assert.ok(held <= -6, `a known contact: residue ${held.toFixed(2)} dB under it, not 6`);
-      assert.ok(residue <= MARK_CEILING + 1e-9);
-
-      // And the inversion itself is intact: going quiet still opens the water
-      // by §4's full 6 dB, because the duck multiplies both sides of it.
-      engine.applySelf(selfFrame({ tick: 101, fleetSig: 5, silentRunning: false }));
-      engine.onEchoTick();
-      const loud = world.gain.writes.at(-1)!.value;
-      assert.ok(
-        Math.abs(worldGain / loud - SILENT_MIX.WORLD_GAIN / selfMixFor(5, false).worldGain) < 1e-9,
-        "the contact duck ate part of §4's inversion instead of scaling with it"
-      );
+      const at = (tick: number, silentRunning: boolean): number => {
+        engine.applyContacts(contactFrame(4, tick));
+        engine.applySelf(selfFrame({ tick, fleetSig: 5, silentRunning }));
+        engine.onEchoTick();
+        return world.gain.writes.at(-1)!.value;
+      };
+      const [quiet, loud] = [at(100, true), at(112, false)];
+      assert.ok(quiet < SILENT_MIX.WORLD_GAIN, 'the premise: they have just arrived');
+      assert.ok(Math.abs(quiet / loud - SILENT_MIX.WORLD_GAIN) < 1e-9);
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

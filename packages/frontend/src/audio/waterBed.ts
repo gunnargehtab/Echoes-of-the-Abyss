@@ -36,7 +36,7 @@ import { BUTTERWORTH_DB, createDrift, createWideNoise } from './noise.ts';
 
 /** One water, as synthesis. TUNABLE throughout, except where §9 is quoted. */
 export interface WaterVoicing {
-  /** Level against open water, dB. §9 pins one: the vent's +6. */
+  /** Level against open water, dB. §9 pins one: the vent's +12. */
   levelDb: number;
   /** Bottom of the body, Hz. Above the contact band, always. */
   lowHz: number;
@@ -67,12 +67,11 @@ export const WATER: Record<Biome, WaterVoicing> = {
     swell: { hz: 0.13, depth: 0.6 },
     air: 0.1,
   },
-  // SPEC — §9: "Broadband vent roar raises the noise floor +6 dB ... you can
-  // hear that you cannot hear." Its current sits over 500 Hz because a phone plays
-  // a contact's thump under there, and the loudest water in the game is the one
-  // that could cover it.
+  // SPEC — §9: "Broadband vent roar raises the noise floor +12 dB ... you can
+  // hear that you cannot hear." It is the loudest water in the game and the one that
+  // could cover a contact, so its current sits round 700 Hz, well clear of a thump.
   [Biome.ThermalVein]: {
-    levelDb: 6,
+    levelDb: 12,
     lowHz: 190,
     fallHz: 520,
     current: { hz: 700, spanHz: 220, q: 0.9, gain: 0.7 },

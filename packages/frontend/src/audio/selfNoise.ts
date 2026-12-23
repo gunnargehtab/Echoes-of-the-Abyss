@@ -48,6 +48,11 @@ export interface PlantLayers {
 export interface SelfBand {
   /** Upper bound of the band, inclusive. */
   maxSig: number;
+  /**
+   * The SIG by which the band is all that the table says of it, for one that is
+   * climbed into from the band below (`grown`). TUNABLE.
+   */
+  fullBy?: number;
   /** Level of the self-noise bed, linear. */
   selfGain: number;
   /** What the world bus is attenuated to while in this band, linear. */
@@ -83,6 +88,7 @@ export const SELF_BANDS: readonly SelfBand[] = [
   },
   {
     maxSig: 65,
+    fullBy: 55,
     selfGain: 0.52,
     // −3 dB. "You are starting to drown yourself out."
     worldGain: 0.708,
@@ -93,6 +99,7 @@ export const SELF_BANDS: readonly SelfBand[] = [
   },
   {
     maxSig: 100,
+    fullBy: 85,
     selfGain: 0.78,
     // −8 dB. The contact band is partially masked, on purpose.
     worldGain: 0.398,
@@ -215,24 +222,25 @@ export function selfMixFor(sig: number, silentRunning: boolean): SelfMix {
   };
 }
 
-/** The SIG at which full plant is as loud as it gets, and what of its roar it starts with. TUNABLE. */
-const FULL_BY = 85;
+/** How much of the cavitation and the rattle is there at full plant's lower edge. TUNABLE. */
 const ROAR_AT_FIRST = 0.25;
 
 /**
- * Full plant from its lower edge, where it is the machinery with the first of the
- * cavitation in it, to `FULL_BY`.
+ * A band that is climbed into: the one below it at its lower edge, and all that the
+ * table says of it by `fullBy`.
  *
- * It is the widest band and the one step in the table a player can stand on without
- * meaning to: a Consortium harvester works at 64 and 68, and with all of the roar
- * coming in at 66 the floor of the mix rose and fell by up to 8 dB on a phone every
- * few seconds, with no fight on (#2229). The strokes, the water and the label still
- * turn at the edge, so which row it is, is still heard.
+ * The last two are, because they are the two edges a fleet stands on with no fight on
+ * and nobody meaning it to. A harvester sails at 40 and cuts at 45, and a Consortium
+ * fleet is at 64 for a Caisson in it and at 68 for as long as a harvester cuts at
+ * Overburden. Stepped over, either moved the whole mix by 4 to 6 dB, every few seconds
+ * (#2229). What a band brings with it is there at its edge, so which row of the table
+ * it is, is still heard: the strokes, and the first of the cavitation and the rattle.
+ * The water and the label turn there too.
  */
 function grown(band: SelfBand, sig: number): Pick<SelfBand, 'selfGain' | 'cutoffHz' | 'layers'> {
   const below = SELF_BANDS[SELF_BANDS.indexOf(band) - 1];
-  if (band !== SELF_BANDS.at(-1) || below === undefined) return band;
-  const way = Math.min(1, (sig - below.maxSig) / (FULL_BY - below.maxSig));
+  if (band.fullBy === undefined || below === undefined) return band;
+  const way = Math.min(1, (sig - below.maxSig) / (band.fullBy - below.maxSig));
   const roar = ROAR_AT_FIRST + (1 - ROAR_AT_FIRST) * way;
   return {
     selfGain: below.selfGain + (band.selfGain - below.selfGain) * way,

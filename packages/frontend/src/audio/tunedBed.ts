@@ -75,9 +75,8 @@ export const TUNED = {
    * compares a gain on two pure tones with a gain on a band of noise. As
    * loudness it came out the other way round: in full crystal the bed was level
    * with a contact, over it under Silent Running, and 17 dB over the residue
-   * (#2229). So it is set by what it measures, and by what it measures through the
-   * speaker profile, which leaves this register 4 dB more than it leaves a
-   * contact's. tools/audio-meter's crystal cases are what hold it.
+   * (#2229). So it is set by what it measures, and tools/audio-meter's crystal cases
+   * are what hold it.
    */
   CEILING: 0.009,
   /** The fifth, as a fraction of the root. A fifth is colour on a root. */
@@ -182,8 +181,7 @@ export const TUNED = {
    * the water's unrest from being taken for a line going flat. The whole note
    * used to sway, four cents, which against a line holding perfectly still is
    * the same slow beat a failing one makes, and as deep (#2229). It is also what
-   * keeps a phone from losing the note, where the two sides reach one ear as one
-   * sound and cancel.
+   * keeps the note in a mono mix, where the two sides are one sound and cancel.
    */
   DRIFT_CENTS: 4,
   DRIFT_HZ: 0.07,

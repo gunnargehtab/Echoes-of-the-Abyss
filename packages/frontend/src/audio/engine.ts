@@ -486,8 +486,8 @@ export class AudioEngine {
   /**
    * `'port'` is the shell's engine: the same buses, trims and output, and none
    * of the match's layers behind them. The port plays one bed of its own on the
-   * music bus, and building the rest of the mix to stand silent under it cost a
-   * phone more than twice what the music did (#2229).
+   * music bus, and building the rest of the mix to stand silent under it cost more
+   * than twice what the music did (#2229).
    */
   constructor(private readonly role: 'match' | 'port' = 'match') {}
 
@@ -756,7 +756,7 @@ export class AudioEngine {
     this.pendingSelf = null;
     if (selfMixer !== null && selfFrame !== null && this.context !== null) {
       selfMixer.update(selfFrame, this.context.currentTime);
-      mixer?.setOpen(selfMixer.heardSilent);
+      mixer?.setOpen(selfMixer.isOpen(this.context.currentTime));
       // The same two facts the self bed reads, off the same mixer, so the score
       // and the bed are always in the same band.
       this.score?.update(
@@ -831,7 +831,7 @@ export class AudioEngine {
     // The world bus takes the contact rung but never the speech one: §13 puts
     // the world's cell under a line at 1 deliberately, and `applyChain` says
     // why folding it in would be wrong.
-    selfMixer?.applyChain(contact, now);
+    selfMixer?.applyChain(contact, now, this.mixer?.arrivedAt);
     // The bed is on the self bus and is not the self bus: §13 leaves the bus
     // alone so the strike and the ping can ride it, and the bed is what they
     // have to be heard over.

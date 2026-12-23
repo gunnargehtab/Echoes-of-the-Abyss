@@ -124,6 +124,17 @@ const LULL_S =
 const BAND_HOLD_S = 1.5;
 
 /**
+ * How fast the plant is let go of inside a band, SIG a second — §4. TUNABLE.
+ *
+ * The bands that are climbed into (`selfNoise.ts`, `grown`) go up with the SIG, and
+ * a gun is twenty or so of it for two seconds. Followed down as fast as up, every shot
+ * of a fleet that idles in full plant would lift the whole mix by nearly 4 dB and let
+ * it drop again. A band that is dropped into is entered at its top and settles from
+ * there, so the end of a fight is a machine winding down.
+ */
+const SETTLES_SIG_S = 3;
+
+/**
  * How long after one of these another is still the same thing happening, seconds.
  * TUNABLE. An ambush does not all fall on one tick: hulls that have to close
  * first break silence one or two to a snapshot, and eight of them in a row was a
@@ -144,11 +155,8 @@ const SAME_EVENT_S: Partial<Record<Cue, number>> = {
  */
 const STRUCK_S = 1;
 
-/**
- * An enemy who goes on pinging — §5. A strike from about where the last one came
- * from, this soon after it, is the same enemy's next ping. TUNABLE.
- */
-const SAME_PINGER = { WITHIN_S: 45, WITHIN_RAD: Math.PI / 4, LEVEL: 0.5 } as const;
+/** An enemy who goes on pinging: how soon the next is no news, and how hard it strikes — §5. TUNABLE. */
+const STILL_PINGING = { WITHIN_S: 45, LEVEL: 0.5 } as const;
 
 /** What `once` counts: an event's kind, and apart from it the ping nobody ordered. */
 type Cue = SelfEventKind | 'routine ping';
@@ -160,6 +168,15 @@ export interface PingReturn {
   /** Stereo position, already resolved by the renderer. */
   pan: number;
   /** The contact it came off, so its lock tone can wait for it. */
+  contactId?: number;
+}
+
+/** A server-sent event, with what the player's own chart adds to it. */
+export interface HeardEvent extends SelfEvent {
+  /**
+   * `Exposed` only: the contact whose ping it was, where the chart can say — the
+   * renderer's `pingerOf`.
+   */
   contactId?: number;
 }
 
@@ -206,7 +223,7 @@ export interface SelfAudioFrame {
    */
   sourS: number;
   /** Server-sent events about the player's own force, this tick. */
-  events: SelfEvent[];
+  events: HeardEvent[];
   /** Echoes from the player's own ping, if one is resolving. */
   returns: PingReturn[];
   /**
@@ -267,9 +284,9 @@ export class SelfMixer {
   private readonly underFireTick = new Map<number, number>();
   /** The tick each kind of cue last sounded on — see `once`. */
   private readonly soundedOn = new Map<Cue, number>();
-  /** The SIG the mix is following, which lags the fleet's on the way down. */
+  /** The SIG the mix is following, which lags the fleet's on the way down, and since when. */
   private held = 0;
-  private heldUntil = 0;
+  private heldAt = 0;
   /** Whether the force is being mixed as silent, and when it may next be. */
   private silent = false;
   private loudUntil = 0;
@@ -281,8 +298,8 @@ export class SelfMixer {
   private tickHasBearing = false;
   /** The tick an unpanned exposure strike last sounded on. */
   private bareStrikeTick = -1;
-  /** Who has been pinging the player: the way each lies, and the tick of their last. */
-  private pingers: { bearing: number; tick: number }[] = [];
+  /** The tick each contact last lit the player on — see `again`. */
+  private readonly litBy = new Map<number, number>();
   /** §4's world-bus figure from the last frame, for `applyChain` to multiply. */
   private worldGain = 1;
   /** What `applyChain` last wrote, in its two halves, and the ramp it chose. */
@@ -341,13 +358,17 @@ export class SelfMixer {
     return this.silent;
   }
 
+  /** Whether the water is open: to a force gone silent, or for a hull that has just gone quiet. */
+  isOpen(now: number): boolean {
+    return this.silent || now < this.hushUntil;
+  }
+
   update(frame: SelfAudioFrame, now: number): void {
-    if (bandFor(frame.fleetSig).maxSig >= bandFor(this.held).maxSig) {
-      this.held = frame.fleetSig;
-      this.heldUntil = now + BAND_HOLD_S;
-    } else if (now >= this.heldUntil) {
-      this.held = frame.fleetSig;
-      this.heldUntil = now + BAND_HOLD_S;
+    const { maxSig } = bandFor(frame.fleetSig);
+    if (maxSig >= bandFor(this.held).maxSig || now >= this.heldAt + BAND_HOLD_S) {
+      const settling = this.held - SETTLES_SIG_S * (now - this.heldAt);
+      this.held = Math.max(frame.fleetSig, Math.min(maxSig, settling));
+      this.heldAt = now;
     }
     if (frame.quieted === true) this.hushUntil = now + HUSH_S;
     const quiet = isQuiet(frame.silentRunning, frame.fleetSig);
@@ -447,14 +468,16 @@ export class SelfMixer {
    * would let a line outrank an own cue's 0.55 and quietly *raise* the world
    * mid-sentence, which is the opposite of what that cell is for.
    *
-   * And the contact's claim waits while a hull that has just gone quiet has the
-   * water open. §4 promises that swell "whatever the rest are doing", and with an
-   * arrival on the chain for nearly half of a match it was as often under a duck
-   * as not (#2229).
+   * And the contact's claim is waived for whatever arrived before a hull that has
+   * gone quiet has had its swell. §4 promises that swell "whatever the rest are
+   * doing", and with an arrival on the chain for nearly half of a match it was as
+   * often under a duck as not (#2229). Waived, and not put off until the swell is
+   * over, or a contact the open sea has already sounded over then shuts it.
    */
-  applyChain(chain: BusRung | null, now: number): void {
+  applyChain(chain: BusRung | null, now: number, arrivedAt = Number.POSITIVE_INFINITY): void {
     const opening = now < this.hushUntil;
-    const duck = duckFor('world', louderRung(this.rungAt(now), opening ? null : chain));
+    const claim = opening || arrivedAt < this.hushUntil ? null : chain;
+    const duck = duckFor('world', louderRung(this.rungAt(now), claim));
     const last = this.written;
     // Whichever half moved says how fast; a tick on which neither did goes on
     // with the ramp it is in the middle of. A swell opens on §4's own ramp though
@@ -491,7 +514,7 @@ export class SelfMixer {
   }
 
   /** Voice one event. Returns whether a cue actually sounded. */
-  private voice(event: SelfEvent, now: number, tick: number): boolean {
+  private voice(event: HeardEvent, now: number, tick: number): boolean {
     switch (event.kind) {
       case SelfEventKind.Ping:
         if (event.routine === true) {
@@ -527,7 +550,7 @@ export class SelfMixer {
           // cos of the bearing turned with the camera, for the contact voices'
           // reason: stereo is the screen's horizontal axis, not world east (#1324).
           const pan = Math.cos(screenBearing(event.bearing, this.yawRad));
-          this.sink.exposure(now, pan, this.again(event.bearing, tick) ? SAME_PINGER.LEVEL : 1);
+          this.sink.exposure(now, pan, this.again(event.contactId, tick) ? STILL_PINGING.LEVEL : 1);
         }
         this.raise('self-exposure', now, STRUCK_S);
         return true;
@@ -578,29 +601,23 @@ export class SelfMixer {
   }
 
   /**
-   * Whether a strike is the next ping of an enemy who has just lit the player from
-   * there, remembering it either way.
+   * Whether a strike is the next ping of a contact that has lit the player already,
+   * a short while ago, remembering it either way.
    *
-   * A set on its cadence lights a base every twenty-odd seconds for as long as the
-   * siege lasts, and struck in full each time the loudest thing in the game was a
-   * clock (#2229). It is §5's reason for a picket of the player's own having a small
-   * sound, from the other end. Another enemy, or the same one from another side, is
-   * news and struck as news.
+   * A picket's set lights a base every twenty seconds for as long as the siege lasts,
+   * and struck in full each time the loudest thing in the game was a clock (#2229).
+   * It is §5's reason for a picket of the player's own having a small sound, from the
+   * other end. By the contact and not by the bearing, which is taken from whichever
+   * hull stands nearest: a siege swings round the compass, and two enemies in one
+   * quarter of it are one.
+   *
+   * One the chart cannot place is struck in full, which is the safe way to be wrong.
    */
-  private again(bearing: number, tick: number): boolean {
-    const withinTicks = SAME_PINGER.WITHIN_S * SIM.TICK_HZ;
-    this.pingers = this.pingers.filter((each) => tick - each.tick < withinTicks);
-    const same = this.pingers.find((each) => {
-      const apart = Math.abs(bearing - each.bearing) % (2 * Math.PI);
-      return Math.min(apart, 2 * Math.PI - apart) < SAME_PINGER.WITHIN_RAD;
-    });
-    if (same === undefined) {
-      this.pingers.push({ bearing, tick });
-      return false;
-    }
-    same.bearing = bearing;
-    same.tick = tick;
-    return true;
+  private again(contactId: number | undefined, tick: number): boolean {
+    if (contactId === undefined) return false;
+    const last = this.litBy.get(contactId);
+    this.litBy.set(contactId, tick);
+    return last !== undefined && tick - last < STILL_PINGING.WITHIN_S * SIM.TICK_HZ;
   }
 
   private raise(rung: 'self-exposure' | 'self', now: number, seconds: number): void {
@@ -638,11 +655,11 @@ export class SelfMixer {
     this.fired.clear();
     this.underFireTick.clear();
     this.soundedOn.clear();
+    this.litBy.clear();
     this.held = 0;
     this.silent = false;
     this.loudUntil = 0;
     this.bareStrikeTick = -1;
-    this.pingers = [];
     this.hushUntil = 0;
     this.shots = 0;
     this.lastGunsAt = Number.NEGATIVE_INFINITY;

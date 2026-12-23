@@ -173,12 +173,11 @@ const DRIVE_LEVEL = {
  * TUNABLE.
  *
  * It is what the next arrival has to be heard over. Range alone puts six decibels
- * between two contacts, so struck three harder a new one was still under something
- * the player had known for minutes, two times in three on a phone (#2229). Five
- * makes it fewer than one in four. Six would do a little more for the arrival and
- * too much to the rest: where a small speaker carries a thump the profile makes
- * twelve to fifteen of it, and a contact a few kilometres off was left four over the
- * water.
+ * between two contacts, so struck three harder a new one would still be under something
+ * the player has known for minutes, half of the time (#2229). Five makes it one in
+ * nine. It leaves a contact two and a half kilometres off eight or more clear of the
+ * rest of the mix where its thump is strongest, in any water, and five at SIG 90, where
+ * being drowned out is the point (§4).
  */
 const KNOWN_LEVEL = 0.56;
 
@@ -537,8 +536,10 @@ export interface VoiceInputs {
   breaksInS?: number;
   /** Whether it is struck harder for it: news that is an arrival is, once a tick. */
   accent?: boolean;
-  /** Whether it stands back: a contact that is not news does, unless the mix is open to it. */
+  /** Whether it is no longer news. Such a contact stands back (§3, "News"), … */
   known?: boolean;
+  /** … unless the player has gone quiet, which brings it forward again (§4). */
+  forward?: boolean;
 }
 
 /**
@@ -552,7 +553,7 @@ export function levelFor(inputs: Omit<VoiceInputs, 'bearing'>): number {
     inputs.tier === ResolutionTier.Contact || inputs.rangeM === undefined
       ? 0.55
       : 0.25 + 0.6 / (1 + inputs.rangeM / FALLOFF_REFERENCE_M);
-  const stands = inputs.known === true ? KNOWN_LEVEL : 1;
+  const stands = inputs.known === true && inputs.forward !== true ? KNOWN_LEVEL : 1;
   return byRange * voicingFor(inputs.biome).gain * inputs.freshness * stands;
 }
 
@@ -672,8 +673,8 @@ export class ContactVoice {
   /** What the voice was last aimed at, so an unchanged tick writes nothing over an event. */
   private aimed = '';
   private heard = 0;
-  /** Its share of its own level: `KNOWN_LEVEL` once it is no longer news. */
-  private stands = 1;
+  /** What the bus is charged for it, of its own level: `KNOWN_LEVEL` once it is no longer news. */
+  private costs = 1;
   /** Whether the voice has been told anything yet: until it has, there is nothing to glide from. */
   private placed = false;
   /** Whether the next thump is the one that says the contact is news. */
@@ -740,10 +741,15 @@ export class ContactVoice {
    * and power is what a voice puts out rather than that it exists. A ghost at a
    * tenth of its level costs a hundredth of a fresh contact, and charging it as
    * one turned down the live contact to make room for something inaudible.
+   *
+   * With one exception. A contact brought forward (`forward`) is charged as though it
+   * still stood back. Charged for the 5 dB, a full bus of them, which is the usual one,
+   * would take 3 back from every voice on it: going quiet would bring what is known
+   * forward by two, and an arrival would come in 3 dB down.
    */
   get load(): number {
     const duty = this.voicedMechanism === null ? THUMP.DUTY : 1;
-    return duty * (this.heard * this.stands) ** 2;
+    return duty * (this.heard * this.costs) ** 2;
   }
 
   /**
@@ -815,7 +821,7 @@ export class ContactVoice {
     const ramp = back ? REFRESH_SNAP_S : 0.25;
     this.aim(this.out.gain, levelFor(inputs), now, ramp);
     this.heard = inputs.freshness;
-    this.stands = inputs.known === true ? KNOWN_LEVEL : 1;
+    this.costs = inputs.known === true ? KNOWN_LEVEL : 1;
 
     // --- Timbre ------------------------------------------------------------
     // Far water is dull water, at the tiers that were sent a range. Tier 1 was

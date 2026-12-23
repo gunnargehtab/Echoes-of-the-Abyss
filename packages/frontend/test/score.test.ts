@@ -30,6 +30,7 @@ import {
 } from '../src/audio/score.ts';
 import { BED_HZ } from '../src/audio/tunedBed.ts';
 import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
+import { PING_RETURN_HZ } from '../src/audio/selfVoice.ts';
 import { longestRun, pitchesOf, sounding } from './support/heldNotes.ts';
 
 const PHRASES = Array.from({ length: 32 }, (_, i) => scorePhrase(i));
@@ -47,6 +48,17 @@ describe('the score: where it may sound', () => {
     }
     for (const partial of ALL) {
       assert.ok(partial.hz > MUSIC_BAND.airMinHz, `${partial.hz} Hz is inside the contact band`);
+    }
+  });
+
+  it('leaves a ping’s echo a note of its own', () => {
+    // It was the crystal's root (#2229). And it is not enough to choose it once: a set of
+    // partials written again under it can put one a quarter of a tone away.
+    for (const hz of [PING_RETURN_HZ, 2 * PING_RETURN_HZ]) {
+      const [root, third, fifth] = [BED_HZ.root, BED_HZ.third, BED_HZ.fifth];
+      const taken = [...SCORE_PARTIALS_HZ, root, third, fifth, 2 * root, 2 * third, 2 * fifth];
+      const nearest = Math.min(...taken.map((note) => cents(hz, note)));
+      assert.ok(nearest > 90, `${hz} Hz is ${nearest.toFixed(0)} cents from somebody else's note`);
     }
   });
 
@@ -187,6 +199,20 @@ describe('the score: that it goes somewhere (#2229)', () => {
       assert.ok(over <= OVERHANG_MS, `the last goes on ${over} ms into the next`);
     }
     assert.ok(nth > 3 * PHRASES.length, 'the premise: it passes through them');
+  });
+
+  it('goes on from each of them, and round in no circle for long', () => {
+    // Free to turn round, two pairs of notes take turns for a minute and a half at a time,
+    // and with two ways on from each there is a round of five to be caught in for four.
+    const way = Array.from({ length: 300 }, (_, nth) => sonorityAt(nth));
+    for (let nth = 2; nth < way.length; nth++) assert.notEqual(way[nth], way[nth - 2]);
+    for (let round = 3; round <= 12; round++) {
+      let [run, longest] = [0, 0];
+      for (let nth = round; nth < way.length; nth++) {
+        longest = Math.max(longest, (run = way[nth] === way[nth - round] ? run + 1 : 0));
+      }
+      assert.ok(longest <= round, `a round of ${round} is taken ${1 + longest / round} times over`);
+    }
   });
 
   it('breathes between them, and leaves no hole', () => {

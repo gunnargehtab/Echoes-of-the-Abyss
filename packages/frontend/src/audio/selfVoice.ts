@@ -661,10 +661,11 @@ export function playRoutinePing(context: AudioContext, destination: AudioNode, a
  * A return's pitch, Hz.
  *
  * It was 880, which is the root the Fields ring at (§9, "Tuned water"), so in
- * crystal country a ping's returns were the water's own note played louder.
- * This stands between that and the score's lowest partial, 150 cents from each.
+ * crystal country a ping's returns were the water's own note played louder. This is
+ * nobody's: a tone over that root, and a semitone from either of the score's two
+ * lowest partials.
  */
-export const PING_RETURN_HZ = 962;
+export const PING_RETURN_HZ = 988;
 
 /**
  * One return, scheduled by range.
@@ -861,10 +862,8 @@ export function playOwnGuns(
     decayS: 0.085,
   });
   // Open at the top for as long as a crack takes, which is what says it is a gun. A
-  // phone has the rest of this and the whole of a contact's thump as the same
-  // harmonics at the same level, both in the middle, and with the crack left off
-  // there was nothing but how long each lasts to tell a shot of the player's own
-  // from somebody arriving (#2229).
+  // contact's thump is low, round and short as well, and stands in the middle too until
+  // the contact has a bearing (#2229).
   strikeNoise(context, destination, at, {
     type: 'lowpass',
     hz: 6000 * turn,

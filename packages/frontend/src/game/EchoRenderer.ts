@@ -130,6 +130,7 @@ import {
   type Price,
   type QueuedOrderView,
   type ResourceNodeInfo,
+  type SelfEvent,
   type ShoalTell,
   type Stockpile,
 } from '@echoes/shared';
@@ -578,6 +579,9 @@ const LOCK_FLASH_MS = 700;
  * the mix is told when the brackets close (`ContactAudioEntry.lockInS`).
  */
 const REACQUIRE_S = 10;
+
+/** How far off a strike's bearing a contact may stand and still be who pinged, metres. */
+const ON_BEARING_M = 5;
 
 /** Where a track hit landed (trackHit.ts), for the harness's probe. */
 interface TrackHitAt {
@@ -6572,11 +6576,43 @@ export class EchoRenderer {
       silentRunning: allSilent,
       quieted,
       sourS: worstSour,
-      events: snapshot.selfEvents,
+      events: snapshot.selfEvents.map((event) => {
+        const contactId = this.pingerOf(event, snapshot.contacts);
+        return contactId === undefined ? event : { ...event, contactId };
+      }),
       returns: this.pingReturns(now),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };
+  }
+
+  /**
+   * Whose ping a strike was, where the chart can say: the contact that stands on its
+   * bearing from the hull it lit, inside a ping's reach.
+   *
+   * The server names nobody, so that a side lit by something it cannot hear back is
+   * not handed a fix (`SelfEvent.bearing`). But a ping is the loudest thing a hull
+   * does, and its sender was on the same snapshot, on that bearing to the last digit,
+   * in 258 of 259 counted strikes. Only a contact that is drawn where it is can be:
+   * the odd one was a smudge, and a pinger that crystal has misplaced is not on its
+   * own bearing either. Then a strike is nobody's.
+   */
+  private pingerOf(event: SelfEvent, contacts: readonly Contact[]): number | undefined {
+    if (event.kind !== SelfEventKind.Exposed || event.bearing === undefined) return undefined;
+    const lit = this.ownEntity(event.unitId);
+    if (lit === undefined) return undefined;
+    const [east, south] = [Math.cos(event.bearing), Math.sin(event.bearing)];
+    let who: number | undefined;
+    let least = ON_BEARING_M;
+    for (const { id, tier, x, y } of contacts) {
+      if (tier < ResolutionTier.Classification) continue;
+      const along = (x - lit.x) * east + (y - lit.y) * south;
+      const across = Math.abs((y - lit.y) * east - (x - lit.x) * south);
+      if (along < 0 || along > ACTIVE_SONAR.REVEAL_RADIUS_M || across > least) continue;
+      who = id;
+      least = across;
+    }
+    return who;
   }
 
   /**

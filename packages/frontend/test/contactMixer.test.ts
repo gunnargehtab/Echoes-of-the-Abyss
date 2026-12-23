@@ -344,11 +344,14 @@ describe('a contact is news once', () => {
   });
 
   it('stands a contact back once it is known, unless the player has gone quiet to listen', () => {
-    // It is what the next arrival is heard over: two times in three on a phone, a new
-    // contact had something the player had known for minutes knocking louder beside it.
+    // It is what the next arrival is heard over: level with it, half of them have
+    // something the player has known for minutes knocking louder beside them.
     const { mixer, built, send, hold } = drive();
     const at = (tier: ResolutionTier) => entry({ id: 1, tier });
-    const stands = (): boolean => built[0]!.last.known !== true;
+    const stands = (): boolean => {
+      const { known, forward } = built[0]!.last;
+      return known !== true || forward === true;
+    };
     send(at(ResolutionTier.Contact));
     assert.ok(stands(), 'news is heard in full');
     hold(NEWS_S + 0.2, at(ResolutionTier.Contact));
@@ -360,6 +363,11 @@ describe('a contact is news once', () => {
     mixer.setOpen(true);
     send(at(ResolutionTier.Bearing));
     assert.ok(stands(), '§4: the map fills with what was always there');
+    assert.equal(
+      built[0]!.last.known,
+      true,
+      'and it is known for all that, which it is charged as'
+    );
   });
 
   it('announces a contact that had to wait for its voice, when it gets one', () => {
@@ -410,21 +418,29 @@ describe('a contact is news once', () => {
 
   it('gives what a ping finds the ping’s own room, and a crowd that just turns up its own', () => {
     // They land on the ping's snapshot, inside half a second and under its door. As
-    // voices that are silent three parts in four, four of them and the ping were
-    // louder on a phone than the exposure strike.
+    // voices that are silent three parts in four, five of them in a trench and the
+    // ping were as loud as the exposure strike.
     const crowd = Array.from({ length: 8 }, (_, id) => entry({ id }));
     const { mixer, send, hold, now } = drive();
     send(...crowd);
     const voices = crowd.length * THUMP.DUTY;
     assert.equal(mixer.loadAt(now()), voices, 'and with no ping they arrive as themselves');
-    // Each of them, the first as well: let off, two found alongside in a trench were
-    // louder than being lit.
+    // Each of them, the first as well.
     assert.equal(mixer.loadAt(now(), true), crowd.length, 'eight thumps under a door');
     hold(1, ...crowd);
     assert.equal(mixer.loadAt(now(), true), voices, 'and only while they land');
     const { mixer: alone, send: sendOne, now: then } = drive();
     sendOne(entry({ id: 0 }));
     assert.equal(crowdGain(alone.loadAt(then(), true)), 1, 'one contact is not a crowd');
+  });
+
+  it('goes on charging for what a ping found when something else turns up', () => {
+    const found = Array.from({ length: 5 }, (_, id) => entry({ id }));
+    const { mixer, send, now } = drive();
+    send(...found);
+    assert.equal(mixer.loadAt(now(), true), found.length, 'the premise');
+    send(...found, entry({ id: 9 }));
+    assert.equal(mixer.loadAt(now(), true), 6, 'the sixth let go of the charge for the five');
   });
 
   it('remembers what a hidden tab was sent, and is not told of it on the way back', () => {

@@ -169,22 +169,32 @@ describe('self-noise bands', () => {
     }
   });
 
-  it('climbs into full plant rather than stepping up to it', () => {
-    // A Consortium harvester works at SIG 64 and 68. With all of the roar coming in
-    // at 66, the floor of the mix rose and fell by up to 8 dB every few seconds.
+  it('climbs into its last two rows rather than stepping up to them', () => {
+    // A harvester sails at SIG 40 and cuts at 45, and a Consortium fleet is at 64 for a
+    // Caisson in it and at 68 while a harvester cuts at Overburden. Stepped over, the
+    // floor of the mix rose and fell with each of them, with no fight on.
     const at = (sig: number) => selfMixFor(sig, false);
-    const [edge, over, top] = [at(65), at(66), at(100)];
-    assert.equal(over.label, 'full plant', 'the row still turns at the edge');
-    assert.ok(20 * Math.log10(over.selfGain / edge.selfGain) < 0.5, 'and the level does not');
-    assert.ok(over.layers.cavitation > 0 && over.layers.cavitation < top.layers.cavitation / 3);
-    for (let sig = 66; sig <= 100; sig++) {
-      const [was, is] = [at(sig - 1), at(sig)];
-      assert.ok(is.selfGain >= was.selfGain && is.cutoffHz >= was.cutoffHz, `SIG ${sig}`);
-      assert.ok(is.layers.rattle >= was.layers.rattle);
+    const upDb = (from: number, to: number): number =>
+      20 * Math.log10(at(to).selfGain / at(from).selfGain);
+    assert.ok(upDb(40, 45) < 2, `a harvester at work is ${upDb(40, 45).toFixed(1)} dB of plant`);
+    assert.ok(upDb(64, 68) < 1);
+    for (const row of [2, 3]) {
+      const band = SELF_BANDS[row]!;
+      const edge = SELF_BANDS[row - 1]!.maxSig;
+      assert.equal(at(edge + 1).label, band.label, 'the row still turns at its edge');
+      assert.ok(at(edge + 1).layers.stroke === band.layers.stroke, 'and its strokes with it');
+      for (let sig = edge + 1; sig <= band.maxSig; sig++) {
+        const [was, is] = [at(sig - 1), at(sig)];
+        assert.ok(is.selfGain >= was.selfGain && is.cutoffHz >= was.cutoffHz, `SIG ${sig}`);
+        assert.ok(is.layers.cavitation >= was.layers.cavitation, `SIG ${sig}`);
+        assert.ok(is.layers.rattle >= was.layers.rattle, `SIG ${sig}`);
+      }
+      const top = at(band.maxSig);
+      assert.deepEqual(top.layers, band.layers, '§4’s row is what it comes to');
+      assert.equal(top.selfGain, band.selfGain * BED_TRIM);
     }
-    const full = SELF_BANDS.at(-1)!;
-    assert.deepEqual(top.layers, full.layers, '§4’s row is what it comes to');
-    assert.equal(top.selfGain, full.selfGain * BED_TRIM);
+    const [first, last] = [at(66).layers.cavitation, at(100).layers.cavitation];
+    assert.ok(first > 0 && first < last / 3, 'the roar is all there at once');
   });
 
   it('goes narrow as well as quiet when running silent', () => {
@@ -557,6 +567,28 @@ describe('one cue for one thing that happened (#2229)', () => {
     assert.equal(at(27 + 2 * SIM.ECHO_HZ, 10), 'hull creak');
   });
 
+  it('winds down, inside a band and out of one, so that a fight is not a pump', () => {
+    // A gun is twenty or so of SIG for two seconds, and the last two rows go up with it.
+    // Let go of as fast, a fleet that idles in full plant pumps the whole mix with it.
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    const at = (now: number, fleetSig: number): number => {
+      mixer.update(frame({ tick: Math.round(now * SIM.TICK_HZ), fleetSig }), now);
+      return mixer.heardSig;
+    };
+    at(0, 68);
+    assert.equal(at(1, 89), 89, 'louder waits for nothing');
+    const [soon, later] = [at(2, 68), at(4, 68)];
+    assert.ok(soon > 84 && later < soon - 4, `${soon} a second on, and ${later} after three`);
+    assert.equal(at(12, 68), 68, 'and it gets there');
+    // Out of the band altogether, it is the one below from the top of it.
+    at(13, 89);
+    assert.equal(at(14.4, 45), 89, 'the premise: the band is held');
+    assert.equal(at(14.6, 45), 65);
+    assert.ok(at(15.6, 45) < 65);
+    assert.equal(at(25, 45), 45);
+  });
+
   it('hears the player’s own guns, a broadside as one heavy sound', () => {
     // Nothing had voiced them. §1's third law is that your own noise is audible
     // to you, and a gun is the loudest thing most hulls do.
@@ -648,6 +680,23 @@ describe('one cue for one thing that happened (#2229)', () => {
       9
     );
     assert.ok(under(null, 9) < open, 'nothing holds the water open over an exposure');
+  });
+
+  it('does not shut it, when the swell is over, for what arrived under it', () => {
+    // Put off until the three seconds are up, the arrival's claim shuts the sea then: for
+    // a contact the water was open over, and two seconds after it was heard.
+    const { sink, worldGains } = recorder();
+    const mixer = new SelfMixer(sink);
+    const silent = { fleetSig: 4, silentRunning: true };
+    const chain = (now: number, arrivedAt: number): number => {
+      mixer.applyChain('contact', now, arrivedAt);
+      return worldGains.at(-1)!;
+    };
+    mixer.update(frame({ tick: 12, ...silent, quieted: true }), 0);
+    const open = chain(1, 1);
+    mixer.update(frame({ tick: 204, ...silent }), 3.2);
+    assert.equal(chain(3.2, 1), open);
+    assert.ok(chain(3.4, 3.4) < open, 'one that comes after it is an arrival like any other');
   });
 
   it('opens it as fast over an arrival as over nothing', () => {
@@ -995,23 +1044,27 @@ describe('the exposure strike, with one bearing per ping (#1290)', () => {
     assert.deepEqual(pans, [-1, 1]);
   });
 
-  it('strikes softer for the enemy who has just done it, and in full for any other', () => {
-    // A set on its cadence lights a base every twenty-odd seconds for as long as a
-    // siege lasts, and the loudest thing in the game went off on a clock.
+  it('strikes softer for a contact that has just done it, and in full for any other', () => {
+    // A picket's set lights a base every twenty seconds for as long as a siege lasts,
+    // and the loudest thing in the game went off on a clock. Known by its bearing, which
+    // is another hull's from one ping to the next, it would be struck in full half the
+    // time, and a second enemy beside it as though it were the first.
     const { sink } = recorder();
     const levels: number[] = [];
     sink.exposure = (_now, _pan, level) => levels.push(level);
     const mixer = new SelfMixer(sink);
-    const lit = (second: number, bearing: number): number => {
-      const events = [event(SelfEventKind.Exposed, 1, bearing)];
+    const lit = (second: number, bearing: number, contactId?: number): number => {
+      const events = [{ ...event(SelfEventKind.Exposed, 1, bearing), contactId }];
       mixer.update(frame({ tick: second * SIM.TICK_HZ, events }), second);
       return levels.at(-1)!;
     };
-    assert.equal(lit(10, 3.1), 1);
-    assert.equal(lit(33, -3.1), 0.5, 'the next ping of the same one, just past due west');
-    assert.equal(lit(40, 0.2), 1, 'somebody else, from the other side');
-    assert.equal(lit(56, 3), 0.5, 'and the first again');
-    assert.equal(lit(56 + 50, 3), 1, 'a minute on, it is news');
+    assert.equal(lit(10, 3.1, 7), 1);
+    assert.equal(lit(30, 0.4, 7), 0.5, 'the same one, told to a hull on its other side');
+    assert.equal(lit(35, 0.4, 8), 1, 'another, from where that came from');
+    assert.equal(lit(50, 0.4, 7), 0.5);
+    assert.equal(lit(100, 0.4, 7), 1, 'a minute on, it is news');
+    assert.equal(lit(110, 0.4), 1);
+    assert.equal(lit(120, 0.4), 1, 'and whoever the chart cannot place is not the last one again');
   });
 
   it('strikes once, unpanned, on a tick that carries no bearing', () => {

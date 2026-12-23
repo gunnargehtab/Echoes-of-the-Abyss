@@ -57,6 +57,11 @@ function add(name, { bus = null, seconds = BED_S, from = 0, timbre = false }, sc
 
 const FLEET = { fleetSig: 5, silentRunning: false, sourS: 0, events: [], returns: [], yawRad: 0 };
 const SILENT = { silentRunning: true };
+/**
+ * One hull of several going quiet. It holds the water open for three seconds (§4), and
+ * told of on every tick it holds it for as long as a case runs.
+ */
+const OPENING = { fleetSig: 30, quieted: true };
 
 /** A contact as the chart hands one over: exact from Tier 2, and level with the ear. */
 const contact = (id, tier, over = {}) => ({
@@ -112,11 +117,21 @@ add('contact:far-known-silent', { bus: 'contact', seconds: LONG_S, from: 5 }, ()
   self: SILENT,
   contacts: [contact(1, Tier.Bearing, { rangeM: 6000 })],
 }));
+/** And while one hull of several goes quiet, which opens the water as well (§4). */
+add('contact:tier1-known-opening', { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+  self: OPENING,
+  contacts: [contact(1, Tier.Contact)],
+}));
 const crowd = Array.from({ length: 12 }, (_, i) =>
   contact(i, i % 3 === 0 ? Tier.Contact : Tier.Bearing, {
     ...(i % 3 === 0 ? {} : { bearing: i, rangeM: 700 + 250 * i }),
   })
 );
+/** A bus full of what is already known, and all of it forward. */
+add('contacts:known-silent', { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+  self: SILENT,
+  contacts: crowd.slice(0, 8),
+}));
 /** More than the bus has voices for, all on one snapshot, as a reconnection sends them. */
 add('contacts:at-once', { bus: 'contact' }, () => ({ contacts: crowd }));
 /** One live contact among echoes of eight that have gone. */
@@ -148,7 +163,7 @@ for (const [name, biome] of Object.entries(Biome)) {
   }));
 }
 // Silent Running opens the bus, so this is as loud as water gets: what a contact
-// has to be heard over, on a phone most of all (§9).
+// has to be heard over (§9).
 for (const [name, biome] of [
   ['water:silent-running', Biome.OpenWater],
   ['water:silent-running-vent', Biome.ThermalVein],
@@ -199,6 +214,15 @@ for (const [name, marks] of [
     marks: new Map(marks),
   }));
 }
+/** And against `contact:tier1-known-opening`. */
+add('residue:razed-base-opening', { bus: 'world', seconds: LONG_S }, () => ({
+  self: OPENING,
+  marks: new Map([
+    [EchoMarkKind.DestroyedStructure, 3],
+    [EchoMarkKind.Battle, 1.5],
+    [EchoMarkKind.TorpedoWake, 1],
+  ]),
+}));
 
 // --- §10: the score and the port --------------------------------------------
 for (const band of SELF_BANDS) {

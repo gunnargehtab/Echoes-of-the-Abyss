@@ -2,7 +2,7 @@
  * What a continuous sound costs while nobody can hear it — nothing.
  *
  * docs/audio-direction.md §12 budgets the main thread, and the audio thread has
- * a budget too: it is whatever a phone has left over. A browser renders
+ * a budget too: it is whatever the picture leaves of the machine. A browser renders
  * everything that is connected, at full price, whether or not its gain is zero,
  * and this directory is mostly beds that are built once, held for the match and
  * silent for nearly all of it: residue nobody has found, five waters out of the

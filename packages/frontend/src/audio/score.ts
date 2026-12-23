@@ -55,12 +55,13 @@ export const LOWEST_REACH = 6;
  *
  * A phrase used to draw every note from the whole reach of its layer, so all of
  * it was one sonority, and a quiet player had three notes for the length of a
- * match. Given four sonorities it still had three: any two pairs of three share one,
- * so a note was carried over nearly every change and held for up to half a minute,
- * at 1 kHz, which the ear stops hearing as music before it hears it as an ache.
+ * match. Sonorities do not mend that alone. Any two pairs of three notes share one,
+ * so a note is carried over nearly every change and held for up to half a minute, at
+ * 1 kHz, which the ear stops hearing as music before it hears it as an ache.
  *
  * So the lowest layer has six, and each of these gives it two or three. No one of
- * them is the home of the others.
+ * them is the home of the others, and each has three or four that may follow it: with
+ * fewer the way through them is a round.
  */
 export const SCORE_SONORITIES = [
   [0, 3, 6],
@@ -69,6 +70,8 @@ export const SCORE_SONORITIES = [
   [1, 3, 5, 7],
   [2, 4, 6],
   [0, 4, 7],
+  [0, 2, 6],
+  [1, 5, 7],
 ] as const;
 
 /** What may follow each: whatever shares none of its notes with it in the lowest layer. */
@@ -82,17 +85,19 @@ const MAY_FOLLOW = SCORE_SONORITIES.map((from: readonly number[]) =>
 
 /** The way through them, from the start of the match, and what takes its next step. */
 const way = [0];
-const onward = lcg(77);
+const onward = lcg(326);
 
 /**
  * Which sonority is the `nth` since the match began.
  *
  * One walk rather than an order drawn for each phrase, so that what a phrase opens
- * on follows from what the last one closed on. The same walk every launch.
+ * on follows from what the last one closed on. The same walk every launch. And never
+ * straight back to where it has just been. Free to turn round, two of them take turns
+ * for a minute and a half at a time.
  */
 export function sonorityAt(nth: number): number {
   while (way.length <= nth) {
-    const next = MAY_FOLLOW[way.at(-1)!]!;
+    const next = MAY_FOLLOW[way.at(-1)!]!.filter((sonority) => sonority !== way.at(-2));
     way.push(next[Math.floor(onward() * next.length)]!);
   }
   return way[nth]!;
@@ -114,8 +119,8 @@ export const REST_STEPS = 20;
 export const OVERHANG_MS = 1000;
 
 /**
- * The longest the lowest layer goes without starting a note inside one sonority,
- * in grid steps: 4.4 s.
+ * The longest the lowest layer goes without starting a note, in grid steps: 4.4 s,
+ * and the rest at the end of a sonority after it.
  *
  * It is the whole of the score at hull creak, and left to the draw alone it had
  * silences of up to 27 s in it, which nobody hears as rest (#2229).
@@ -154,8 +159,7 @@ export const SCORE_PEDAL_HZ = [31.0, 31.3] as const;
  * SIG 10 stood 2 clear at SIG 80, so the music went away exactly when §10 says
  * it arrives (#2229). It may not simply follow the plant up, either: §10 has it
  * subordinate to information, so the loudest moment of the top band stays under
- * the thump of a contact arriving, on a phone as well, where the profile leaves
- * the score more than it leaves a hull.
+ * the thump of a contact arriving.
  */
 export const LAYER_LEVEL = [0.447, 0.562, 0.75, 1] as const;
 
@@ -164,9 +168,9 @@ export const PEDAL_LEVEL = [0.7, 0.8, 0.9, 1] as const;
 
 /**
  * Per-layer composition: how often it speaks on the grid, how long a partial
- * lasts, and how much of the set it may reach. Higher layers speak more often,
- * reach higher and hold shorter, so full plant is agitated rather than merely
- * louder.
+ * lasts, and how much of the set it may reach. Each holds shorter than the one below
+ * it, and the second and third reach a partial higher, so full plant is agitated
+ * rather than merely louder.
  */
 const LAYER_SHAPE = [
   { chance: 0.055, minMs: 3000, spanMs: 3000, reach: LOWEST_REACH },

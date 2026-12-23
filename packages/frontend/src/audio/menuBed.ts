@@ -179,9 +179,8 @@ const BED_CEILING = 0.8;
  *
  * The score's restraint, which the port had never been given. It was 0.5, and
  * the piece measured 99.7% below 40 Hz (tools/audio-meter): 26 dB of rumble over
- * partials nobody could have heard for it, and on a phone the profile's own
- * harmonics of the rumble, in the register §10 keeps music out of. That is
- * #663's fault a third time, on the first thing a player hears (#2229).
+ * partials nobody could have heard for it. That is #663's fault a third time, on
+ * the first thing a player hears (#2229).
  */
 const PEDAL_GAIN = 0.03;
 

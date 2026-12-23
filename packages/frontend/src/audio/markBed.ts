@@ -28,12 +28,12 @@ const BAND = { lowHz: 120, highHz: 800 } as const;
  * Ceiling on the residue, all of it together, as a linear gain.
  *
  * §6 requires marks sit "at least 6 dB below the live contact bus", and the
- * place that is hardest to keep is Silent Running, which lifts everything on
- * this bus by 6 (§4). The margin is this number's alone, and it is set by what it
- * measures, against one contact at Tier 1 that is no longer news, whose level never
- * moves (tools/audio-meter, `residue:*`). One made out better and kilometres off is
- * fainter, and there it is 4 or 5. It used to lean on the contact duck, which held
- * while the duck was on for the whole of a match and is no longer (#2229).
+ * place that is hardest to keep is where the water opens, which lifts everything on
+ * this bus by 6 and a contact that is no longer news by 5 (§4). The margin is this
+ * number's alone, and it is set by what it measures (tools/audio-meter, `residue:*`):
+ * 9 under such a contact at Tier 1, and about 6 under the faintest there is in clear
+ * water, made out better and six kilometres off. It used to lean on the contact duck,
+ * which held while the duck was on for the whole of a match and is no longer (#2229).
  */
 export const MARK_CEILING = 0.125;
 

@@ -7,8 +7,8 @@
  *   node tools/audio-meter/meter.mjs
  *   node tools/audio-meter/meter.mjs --case plant:full-plant,cue:* --profile
  *
- * `--profile` renders through §11's speaker profile, which is what a phone
- * plays; `--seconds` overrides how long each case runs for.
+ * `--profile` renders through §11's speaker profile, which is the small speaker's
+ * mix; `--seconds` overrides how long each case runs for.
  *
  * §12 states "-18 LUFS integrated, -1 dBTP" and #661 gave the graph the second
  * of those and only the second. A true-peak ceiling is a promise about the
