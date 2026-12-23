@@ -3,7 +3,7 @@
   "frames": [
     {
       "file": "shipped-030s.jpg",
-      "tick": 2064,
+      "tick": 2004,
       "developmentHooks": false,
       "look": "sorrowgate",
       "graphicsQuality": {
@@ -18,7 +18,7 @@
     },
     {
       "file": "shipped-655s.jpg",
-      "tick": 39492,
+      "tick": 39516,
       "developmentHooks": false,
       "look": "sorrowgate",
       "graphicsQuality": {

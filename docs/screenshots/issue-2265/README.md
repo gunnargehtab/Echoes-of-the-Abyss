@@ -18,7 +18,8 @@ each is a guide and none is offered for acceptance.
 
 `npm run build`'s client and server, through Tutorial → briefing → Descend, with the camera
 where the mission opens it. [`shipped.mjs`](shipped.mjs) has the commands, and fails on a
-development build. [`shipped.json`](shipped.json) is what each frame counted.
+development build. [`shipped.json`](shipped.json) is what each frame counted. Both are of
+`f037275e4`; the one fix after it touches the campaign board's world alone (below).
 
 | Frame | What it shows | Calls | Landmark | Silt motes |
 | --- | --- | --- | --- | --- |
@@ -61,13 +62,48 @@ study's §11 criteria on this set, and every one holds:
 | C, near-black inside 95–97 % | 96.50 % | 96.46 % |
 | L, crown face and Descent wall windows at least 5 apart | 8.18 | 8.10 |
 
-**At L the glass strip covers the arch's tip.** The strip ends about 14 px lower than the bar
-the look was accepted under. L is a capture pose, which a player reaches by moving the
-camera there. At H, where the mission opens, nothing covers the arch.
+**At L the glass strip covers the arch's tip.** The strip ends 12 px lower than the bar the
+look was accepted under, and covers five of the crown window's eight rows, so the L row is
+read off the world's own canvas, under the HUD. L is a capture pose, which a player reaches
+by moving the camera there. At H, where the mission opens, nothing covers the arch.
+
+## From the campaign board
+
+A launch from the board travels to the home frame and joins there, so the arch has to stand
+on both sides of the join ([world-map.md](../../world-map.md) §7.6). Read frame by frame it
+did not. Two faults that shipping the arch exposed are fixed with it, and
+`tutorialLoading.test.mjs` holds both:
+
+| Fault | Before | Now |
+| --- | --- | --- |
+| The travel waited for every prop's model, and not for the arch's | On the session's ground the 186 props stood from frame 0 and the arch from frame 4, 3.7 s in (`71de2ccbb`) | Both stand from frame 0 (`launch.json`, a production build) |
+| A prop's model landing dropped the landmark from a region's baseline | In a tall window the board drew Sorrowgate with its props and no arch, 30 s after the arch's file had arrived (`f037275e4`) | The arch stands beside its props: [on](board-tall.jpg), [off](board-tall-off.jpg) |
+
+[`board.mjs`](board.mjs) takes these readings, and its header has the commands. Through the
+Tutorial door, which has no travel, the arch and the props arrive together.
+
+**The join.** The [last frame of a travel](join-on-before.jpg) and the
+[first of the session](join-on-after.jpg), with Sorrowgate's baseline drawn first: the same
+arch in the same place. The travel's is the still copy, with no court bounce, so it draws
+greyer. The ground darkens there with the arch or without, since the session's ground has the
+tutorial's own surface and the travel's has not. The distance grade adds at most 0.9 of 255
+levels to that, at the frame's top edge, and about 0.1 at its foot (`join-on.json`,
+`join-off.json`):
+
+| Rows of a 540-row frame | 5–30 | 40–60 | 80–110 | 130–170 | 200–250 | 300–350 | 420–480 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Step, the arch on | −2.31 | −2.23 | −1.74 | −1.46 | −1.18 | −1.03 | −0.65 |
+| Step, the arch off | −1.41 | −1.32 | −1.03 | −0.90 | −0.82 | −0.89 | −0.53 |
+| The grade's share | −0.90 | −0.91 | −0.71 | −0.56 | −0.36 | −0.14 | −0.12 |
+
+**The board itself.** It draws two regions in detail, the nearest in view
+([world-map.md](../../world-map.md) §7.5). In a wide window those are the Fourth's Foot and
+the Shallow Band (`board-wide.json`), so the board shows no arch. In a tall one, such as a
+phone held upright, it is Sorrowgate.
 
 ## What else could move
 
-Nothing else draws it. A landmark, its light and its motion hang on the prologue's look, and
+Only the prologue's look draws the arch: the tutorial, and the board's world as above.
 `archStudy.test.ts` walks every mission and every map for another that asks. The distance
 grade hangs on the same look, on the tutorial's ground, its surround and its props. The
 `ventfront-divide` control of 21 December stood nothing of it with the study on
