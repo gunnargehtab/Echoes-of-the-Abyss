@@ -2061,8 +2061,8 @@ const EDGE_MARK_PX = 7;
  * The depth readout's capsule as the frames draw it (docs/ui-ux.md §2, #2182):
  * the lead hull's bead, a ring round a dot centred `x` in from the capsule's
  * left, over `BEAD_WELL`, then the depth at `textPx` from `textX`. The owner
- * took it wholly as drawn on 21 December 2026. In development; the plate VI
- * card draws the same, though it never shows a selection.
+ * took it wholly as drawn on 21 December 2026. The plate VI card draws the
+ * same, though it never shows a selection.
  */
 const READOUT_BEAD = {
   x: 21,

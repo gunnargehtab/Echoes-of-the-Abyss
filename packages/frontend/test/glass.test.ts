@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { GLASS_INK, HUD_DRESS } from '../src/game/hudDress.ts';
-import { CAPSULE_RIM, LIT_ALPHA, rimMarkup } from '../src/game/glassLayer.ts';
+import { CAPSULE_RIM, LIT_ALPHA, lensFilter, rimMarkup } from '../src/game/glassLayer.ts';
 import {
   lensMap,
   outlinePath,
@@ -125,6 +125,22 @@ describe("the lens's map", () => {
     assert.ok(at(197, 59)[0] > 128 + 64);
     assert.ok(at(2, 59)[0] < 128 - 64);
     assert.ok(at(99, 2)[1] < 128 - 64, 'the top rim reaches up');
+  });
+});
+
+describe('the bend (style-neon-noir.md "The pane")', () => {
+  it("reads the water once a pane, at its navy's own bend (#2264)", () => {
+    // The filter runs under every pane, every frame: three reads, for a fringe
+    // of colour, held a match to 20 frames a second on the GTX 1070.
+    for (const spec of [SLATE, SEAGLASS]) {
+      const s = shapeFor(spec, 300, 188, 1);
+      const markup = lensFilter('g', s, 'data:,');
+      const reads = [...markup.matchAll(/<feDisplacementMap [^>]*scale="([\d.]+)"/g)];
+      assert.equal(reads.length, 1, 'one read');
+      assert.equal(Number(reads[0]![1]), spec.bend);
+      const steps = [...markup.matchAll(/<fe(\w+)/g)].map((m) => m[1]);
+      assert.deepEqual(steps, ['Image', 'DisplacementMap'], 'and nothing after it');
+    }
   });
 });
 
