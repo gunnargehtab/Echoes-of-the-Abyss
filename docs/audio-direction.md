@@ -806,12 +806,12 @@ handed to the tone and to the brackets together. A picket's routine ping is told
 the hull's SIG, 80 against the button's 95 ([systems-echo.md](systems-echo.md) §5). All of it is
 worked out in the renderer, off the snapshot, and none of it is asked of the server.
 
-**Measured** in the headless client with two clients in a live engagement: **0.1–0.3 ms**
-per Echo tick with six contact voices sounding, against the 1 ms budget. A single client
-peaks at 0.4 ms; the 2–3 ms outliers seen in the two-client runs are two pages contending
-inside one headless browser process, and appear on ticks where no voice is built at all.
-The engine reports both the worst case and the most recent tick, because a budget blown
-only while *building* voices is a different problem from one blown every tick, and a
+**Measured** in the headless client, in the prologue and in a skirmish, with eight contact voices
+sounding: **0.1-0.2 ms** per Echo tick at the median and 0.3 ms at the ninetieth percentile,
+against the 1 ms budget. A match's first tick goes over it, at 3 to 6 ms, because that is the one
+that builds eight voices at once. Any other that does has built nothing, and was waiting on the
+rest of the page. The engine reports both the worst case and the most recent tick, because a budget
+blown only while *building* voices is a different problem from one blown every tick, and a
 worst-case figure alone cannot tell them apart.
 
 **Held by a test, in counted work rather than milliseconds.** The millisecond figures above
