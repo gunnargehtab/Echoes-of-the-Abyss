@@ -82,9 +82,9 @@ const DRAWN = 107;
 /** The blade every rung hull is cut to: a four-facet section pressed to 0.55 tall by 1.5 wide. */
 const BLADE = [0.55, 1.5];
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const node = hadron.ink.resonanceNode();
 

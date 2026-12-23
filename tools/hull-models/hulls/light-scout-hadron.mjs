@@ -19,8 +19,8 @@
  * axis at y = 0: the blade's point is on the bow at +30 and the drive
  * prism's on the stern at −30, 27.0 m across the bar from point to point
  * and 4.8 m from the keel blade's foot to the fin's head. 14 parts, 164
- * triangles, four materials: `pale_alloy`, `shadow_indigo`,
- * `resonance_crystal`, and `crystal_seam` at the 1.6 the export burned at.
+ * triangles, four materials: `satin_alloy`, `satin_indigo`,
+ * `satin_crystal`, and `crystal_seam` at the 1.6 the export burned at.
  * No accent: the Knights' symmetry is the one nothing breaks, and every
  * pair below is the kit's `bothSides`, starboard first, port at −z (#642).
  *
@@ -114,9 +114,9 @@ const L = 60;
 const BOW = L / 2;
 const STERN = -L / 2;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 // The marks at the 1.6 the approved export's seam burned at: the bake caps a
 // lamp at 1 and calibrates the map, so the figure is the conn view's alone.
 const seam = hadron.ink.crystalSeam(1.6);

@@ -46,7 +46,7 @@
  *   made two diamonds on a lens, which from above was a fish. 8.4 m across,
  *   0.38 of the length, the widest thing on the craft. Along each leading
  *   edge a strip 0.4 m wide in the seam's unlit finish
- *   (`ink.crystalSeamUnlit`, through `edge.mat`), because the block lights
+ *   (`ink.satinSeam`, through `edge.mat`), because the block lights
  *   the guard's leading edges under way and a lamp dark at rest is a lamp
  *   this pipeline never shows (models-plan.md §3.2, rule 2).
  * - **The grip** is the same spar drawn in behind the guard to 2.5 m of
@@ -75,8 +75,9 @@
  * reads raw E 14.90 at the shipped 4 px/m and dims by ×0.057 onto it
  * (13.32 and ×0.065 at intake's 2 px/m): 3.6 times the ×1/64 floor, nearer
  * it than the Lance and the Herald, because a craft's plan is small and
- * any lamp a chart can see is a large share of it. 11 parts, 200
- * triangles, bounds x ±11, y −1.4..1.6, z ±4.2. 22 m is 22 px on the chart
+ * any lamp a chart can see is a large share of it. 11 parts, 216
+ * triangles, 200 until #2255 stepped each guard blade in under its edge
+ * strip, bounds x ±11, y −1.4..1.6, z ±4.2. 22 m is 22 px on the chart
  * at 1 px/m and 88 at the shipped 4.
  *
  * PANELS (#919). The one Order model the panel pass leaves outside its
@@ -119,11 +120,11 @@ const STERN = -L / 2;
 /** The blade every rung hull is cut to: a four-facet section pressed to 0.55 tall by 1.5 wide. */
 const BLADE = [0.55, 1.5];
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
-const unlit = hadron.ink.crystalSeamUnlit();
+const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
 
 const root = new THREE.Group();

@@ -1,0 +1,150 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index feab5bcdb..775fd4849 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1242,19 +1242,45 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
+-        slot,
+-        faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
+-      });
+-    });
++    // STAGED for #2255's frames, never merged: the target's eight hulls, or all twenty of the
++    // Knights' with STAGE=roster.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    const target: [keyof typeof UnitKind, number, number, number][] = [
++      ['Clarion', 1000, 2250, 380],
++      ['Clarion', 2900, 2900, 1200],
++      ['Cruiser', 1420, 2080, 380],
++      ['Tocsin', 1420, 2420, 380],
++      ['Responsory', 1000, 2620, 380],
++      ['LightScout', 620, 2250, 380],
++      ['Harvester', 620, 2500, 380],
++      ['Offertory', 1420, 2760, 380],
++    ];
++    const roster: typeof target = [
++      ['LightScout', 1025, 2358, 380],
++      ['Corvette', 1175, 2358, 380],
++      ['Harvester', 1025, 2442, 380],
++      ['Chorister', 1175, 2442, 380],
++      ['Cruiser', 1420, 2358, 380],
++      ['Clarion', 1580, 2358, 380],
++      ['Cantus', 1420, 2442, 380],
++      ['Reciter', 1580, 2442, 380],
++      ['Responsory', 1025, 2658, 380],
++      ['Lance', 1180, 2658, 380],
++      ['Tocsin', 1025, 2742, 380],
++      ['Offertory', 1180, 2742, 380],
++      ['Antiphon', 1420, 2658, 380],
++      ['Herald', 1575, 2658, 380],
++      ['AbyssalSubmersible', 1420, 2742, 380],
++      ['Versicle', 1575, 2742, 380],
++      ['Verger', 1020, 2958, 380],
++      ['Acolyte', 1180, 2958, 380],
++      ['Thurible', 1020, 3042, 380],
++      ['Lure', 1180, 3042, 380],
++    ];
++    for (const [kind, x, y, depth] of process.env.STAGE === 'roster' ? roster : target)
++      spawnUnit(this.world, { kind: UnitKind[kind], slot, faction, x, y, depth });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index 03364554b..e9d2e514c 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -142,6 +142,7 @@ import {
+   structureSpriteCanvas,
+   structureSpriteSizeM,
+ } from './structureTextures.ts';
++import { DARK } from './lampInk.ts';
+ import { ACTIVE_PALETTE } from './palette.ts';
+ import {
+   applyLiveGlow,
+@@ -3196,7 +3197,7 @@ export class PerspectiveView {
+     this.target.z = yM;
+     this.clampTarget();
+     if (distanceM !== undefined) {
+-      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(250, distanceM));
++      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(DARK ? 40 : 250, distanceM));
+     }
+     if (this.feel !== null) {
+       const goal = this.feel.goal;
+diff --git a/packages/frontend/src/game/environmentLayer.ts b/packages/frontend/src/game/environmentLayer.ts
+index e66ce748c..3dba91863 100644
+--- a/packages/frontend/src/game/environmentLayer.ts
++++ b/packages/frontend/src/game/environmentLayer.ts
+@@ -89,6 +89,7 @@ import type { WorldLook } from './tutorialLook.ts';
+ import type { MaskLandmarkPart } from './archMask.ts';
+ import { setDistanceGradeOn } from './distanceGrade.ts';
+ import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
++import { DARK } from './lampInk.ts';
+ import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
+ import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+ import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
+@@ -464,7 +465,7 @@ export class EnvironmentLayer {
+ 
+     for (const [slug, list] of bySlug) {
+       const spec = propSpec(slug);
+-      if (spec === undefined) continue;
++      if (spec === undefined || (DARK && spec.life === true)) continue;
+       const template = envTemplate(
+         slug,
+         spec.footprintM,
+diff --git a/packages/frontend/src/game/hullLampSeats.ts b/packages/frontend/src/game/hullLampSeats.ts
+index a27f5fa30..8bfd123c7 100644
+--- a/packages/frontend/src/game/hullLampSeats.ts
++++ b/packages/frontend/src/game/hullLampSeats.ts
+@@ -26,6 +26,7 @@
+  * light"; #2197).
+  */
+ import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
++import { DARK } from './lampInk.ts';
+ import type { HullLamp } from './searchlights.ts';
+ 
+ /** The lit part a beam starts at, by the name its model's file gives it. */
+@@ -254,7 +255,7 @@ function faceOf(mesh: Mesh, face: Vector3): Vector3 {
+ export function hullLampSeats(scene: Group, centre: Vector3, slug: string): HullLampSeats {
+   const parts = HULL_LAMP_PARTS[slug];
+   const seats: Partial<Record<HullLamp, Vector3>> = {};
+-  if (parts === undefined) return seats;
++  if (parts === undefined || DARK) return seats;
+   scene.updateMatrixWorld(true);
+   for (const lamp of HULL_LAMPS) {
+     const name = parts[lamp];
+diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
+index 60064792d..13ce8eb29 100644
+--- a/packages/frontend/src/game/lampInk.ts
++++ b/packages/frontend/src/game/lampInk.ts
+@@ -10,6 +10,13 @@
+ import type { Color, MeshStandardMaterial } from 'three';
+ import { lampCoreRest } from './glow.ts';
+ 
++/**
++ * STAGED for #2255's glare count, never merged: `?dark` puts out every lamp and beam, clears the
++ * drifting life, whose jellies are lamps of their own, and lets the camera in.
++ */
++export const DARK =
++  typeof location !== 'undefined' && new URLSearchParams(location.search).has('dark');
++
+ const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+ 
+ /**
+@@ -26,4 +33,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
+   material.userData.exportIntensity = material.emissiveIntensity;
+   const { r, g, b } = material.emissive;
+   material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
++  if (DARK) material.emissiveIntensity = 0;
+ }

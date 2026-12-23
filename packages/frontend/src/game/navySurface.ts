@@ -28,6 +28,12 @@
  *   normal are turned into its own frame before the three reads (`bladeFrame`),
  *   in the vertex stage, by a quaternion each of its vertices carries.
  *
+ * And a third since #2255: **a pattern that leans is turned over to port.**
+ * Read by place alone, a line raked aft going out to starboard rakes forward
+ * going out to port, and the Knights are exact mirrors by law. A surface whose
+ * scale says `mirror` is read at the same place on both sides of the keel, and
+ * the slope along `v` takes port's sign.
+ *
  * Two things read it, and neither is colour:
  *
  * - **The normal leans by the slope.** The three planes' slopes are summed as
@@ -125,17 +131,24 @@ float navyHeight;`;
 // uNavyAbeam is the image the plane seen from the side reads, and
 // uNavyAbeamMean its mean: the surface's one image and mean when its pattern
 // drew no second. The height is kept about each image's own mean.
+// Under NAVY_MIRROR the beam is read to starboard on both sides, and `navyHand`
+// is the sign its slope takes: the two planes that hold the beam on `v`.
 const FRAGMENT_NORMAL = `
 {
   vec3 navyFace = normalize( vNavyNormal );
   vec3 navyWeight = pow( abs( navyFace ), vec3( 4.0 ) );
   navyWeight /= navyWeight.x + navyWeight.y + navyWeight.z;
   vec3 navyAt = vNavyAt * uNavyScale.x;
+  vec2 navyHand = vec2( 1.0 );
+#ifdef NAVY_MIRROR
+  navyHand.y = navyAt.z < 0.0 ? - 1.0 : 1.0;
+  navyAt.z = abs( navyAt.z );
+#endif
   vec3 navyAcross = texture2D( uNavySurface, navyAt.yz ).rgb;
   vec3 navyAbove = texture2D( uNavySurface, navyAt.xz ).rgb;
   vec3 navyAbeam = texture2D( uNavyAbeam, navyAt.xy ).rgb;
-  vec2 navySlopeX = ( navyAcross.rg - ${LEVEL} ) * uNavyScale.y;
-  vec2 navySlopeY = ( navyAbove.rg - ${LEVEL} ) * uNavyScale.y;
+  vec2 navySlopeX = ( navyAcross.rg - ${LEVEL} ) * uNavyScale.y * navyHand;
+  vec2 navySlopeY = ( navyAbove.rg - ${LEVEL} ) * uNavyScale.y * navyHand;
   vec2 navySlopeZ = ( navyAbeam.rg - ${LEVEL} ) * uNavyScale.y;
   vec3 navyRise = navyWeight.x * vec3( 0.0, navySlopeX.x, navySlopeX.y )
                 + navyWeight.y * vec3( navySlopeY.x, 0.0, navySlopeY.y )
@@ -164,12 +177,14 @@ export const NAVY_SURFACE_ANCHORS = {
 
 /**
  * The program with the surface read into it. `blades` is whether the
- * material's parts carry `NAVY_BLADE_ATTRIBUTE`. Exported for the test that
- * holds the anchors.
+ * material's parts carry `NAVY_BLADE_ATTRIBUTE`, and `mirror` whether port
+ * reads starboard's image turned over. Exported for the test that holds the
+ * anchors.
  */
 export function patchNavySurface(
   shader: { vertexShader: string; fragmentShader: string },
-  blades = false
+  blades = false,
+  mirror = false
 ): void {
   const after = (source: string, anchor: string, text: string): string =>
     source.replace(anchor, `${anchor}${text}`);
@@ -181,7 +196,15 @@ export function patchNavySurface(
     VERTEX_BODY + (blades ? VERTEX_BODY_BLADE : '')
   );
   shader.fragmentShader = after(
-    after(after(shader.fragmentShader, fCommon, FRAGMENT_HEAD), fNormal, FRAGMENT_NORMAL),
+    after(
+      after(
+        shader.fragmentShader,
+        fCommon,
+        (mirror ? '\n#define NAVY_MIRROR' : '') + FRAGMENT_HEAD
+      ),
+      fNormal,
+      FRAGMENT_NORMAL
+    ),
     fLight,
     FRAGMENT_LIGHT
   );
@@ -215,6 +238,7 @@ export function installNavySurface(
   const key = material.customProgramCacheKey();
   const scale = navySurfaceUniform(surface.scale);
   const blades = surface.scale.blade !== undefined;
+  const mirror = surface.scale.mirror === true;
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
     shader.uniforms.uNavySurface = { value: surface.texture };
@@ -224,9 +248,10 @@ export function installNavySurface(
     };
     shader.uniforms.uNavyScale = { value: scale };
     shader.uniforms.uNavyMetres = { value: metresPerUnit };
-    patchNavySurface(shader, blades);
+    patchNavySurface(shader, blades, mirror);
   };
-  material.customProgramCacheKey = () => `${key}:navy-surface-2${blades ? '-blades' : ''}`;
+  material.customProgramCacheKey = () =>
+    `${key}:navy-surface-2${blades ? '-blades' : ''}${mirror ? '-mirror' : ''}`;
   material.userData.navySurface = surface.name;
   material.needsUpdate = true;
   return true;

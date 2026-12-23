@@ -44,7 +44,7 @@
  *   is 1 m at the flanks and 2 m at the nose and tail. It is a ring on its
  *   side where the Responsory's are canted shoulders, and it is the one
  *   thing on the hull an enemy's track will show that is not a blade. The
- *   crystal is `resonance_crystal` clad, not a lamp: the block flares it
+ *   crystal is `satin_crystal` clad, not a lamp: the block flares it
  *   "when the deck opens", the resting bake is the state the chart shows,
  *   and a lamp dark at rest is a lamp this pipeline never shows
  *   (models-plan.md §3.2; the Responsory's header, twice).
@@ -162,9 +162,9 @@ const STERN = -L / 2;
 /** The blade the Cantus is cut to: a four-facet section pressed to 0.55 tall by 1.6 wide. */
 const BLADE = [0.55, 1.6];
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const node = hadron.ink.resonanceNode();
 
