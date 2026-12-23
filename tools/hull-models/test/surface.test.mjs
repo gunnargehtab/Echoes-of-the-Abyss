@@ -7,7 +7,9 @@
  * every time, since check.mjs compares it with the committed file; and the
  * committed images and the generated scales are the draw's own. Since #1844
  * a pattern that draws along `v` 0 draws a second image without it, for a
- * face that looks abeam, on the first image's own scale.
+ * face that looks abeam, on the first image's own scale. Since #2255 a pattern
+ * of raked plates asks the client to turn it over to port, and a navy's table
+ * names the ground edges its materials wear.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -188,6 +190,82 @@ test("a table's blade rule is carried across and never drawn", async () => {
   const source = await renderSource(await drawAll());
   assert.match(source, /blade: \{ thick: 0\.25, long: 2\.35 \}/);
   assert.match(source, /chitin_hull: \{[^}]*abeamMean: 0\.\d{4}/);
+});
+
+test('laid plates rake aft, stand proud at the after lip and close on their tile', async () => {
+  const table = (await navySurfaces()).get('hadron').materials.satin_alloy;
+  const { tileM: T, widths, rake, rise, lipM } = table;
+  assert.equal(
+    widths.reduce((a, b) => a + b, 0),
+    T
+  );
+  // The plates alone, without the brushed grain. `u` runs to the bow, so a plate
+  // climbs as `u` falls, from its fore edge to its lip.
+  const height = surfaceHeight({ ...table, brushM: 0 });
+  const [first] = widths;
+  assert.ok(Math.abs(height(-1, 0) - rise) < 1e-9, 'a metre aft of the fore edge');
+  const crest = first - lipM;
+  assert.ok(Math.abs(height(-crest, 0) - rise * crest) < 1e-9, 'at the lip');
+  // The lip falls the whole of what the plate climbed, over its own width.
+  assert.ok(height(-(first - 1e-6), 0) < 1e-6, 'the lip does not reach the next plate');
+  // A metre out to starboard the same joint stands `rake` metres farther aft.
+  for (const out of [1, 5, 13])
+    assert.ok(Math.abs(height(-3 - rake * out, out) - height(-3, 0)) < 1e-9, `${out} m out`);
+  // Each lip is a line across the tile and there is one a plate: the deepest is the widest's.
+  const crests = widths.map((w) => rise * (w - lipM));
+  assert.ok(Math.max(...crests) < 0.2, 'a lip stands more than a hand proud');
+  // Nothing along `v` 0, so a flank reads the one image.
+  assert.equal(drawsAbeam(table), false);
+  // Widths that do not close the tile would draw a crease down every hull.
+  assert.throws(() => surfaceHeight({ ...table, widths: [9, 6] })(0, 0), /do not close/);
+  assert.throws(() => surfaceHeight({ ...table, rake: 0.5 })(0, 0), /do not close/);
+});
+
+test("a table's mirror and its navy's ground edges are carried across and never drawn", async () => {
+  const navies = await navySurfaces();
+  const { materials, edges } = navies.get('hadron');
+  const { mirror, ...bare } = materials.satin_alloy;
+  assert.equal(mirror, true);
+  assert.deepEqual(drawSurface(bare).pixels, drawSurface(materials.satin_alloy).pixels);
+  const source = await renderSource(await drawAll());
+  assert.match(source, /satin_alloy: \{ tileM: 18,[^}]*mirror: true/);
+  assert.equal(source.match(/mirror: true \}/g).length, 1, 'another surface is turned over');
+  for (const [material, { halfM, lift, deg }] of Object.entries(edges))
+    assert.ok(
+      source.includes(`${material}: { halfM: ${halfM}, lift: ${lift}, deg: ${deg} }`),
+      material
+    );
+  // An edge takes a material by its name, and only the Knights' table names any.
+  assert.deepEqual(
+    [...navies].filter(([, surface]) => surface.edges).map(([navy]) => navy),
+    ['hadron']
+  );
+});
+
+test('a finish that wears another\'s image draws none of its own', async () => {
+  // The Directorate's two shells are one skin in two colours (#2248).
+  const rows = await drawAll();
+  const own = rows.filter((row) => row.navy === 'directorate').map((row) => row.name);
+  assert.deepEqual(own, ['directorate-shell_violet']);
+  assert.match(await renderSource(rows), /shell_black: \{[^}]*image: 'shell_violet',? \}/);
+});
+
+test("a wing-case's rib on the axis is one of a rank, so a flank needs no second image", async () => {
+  const table = (await navySurfaces()).get('directorate').materials.shell_violet;
+  assert.ok(!drawsAbeam(table));
+  // The ribs as ruled, without the drift and the mottle: the one on v 0 is
+  // as tall as the rest, and the ground between two is under all of them.
+  const height = surfaceHeight({ ...table, wanderM: 0, swellM: 0, fineM: 0 });
+  const pitch = table.tileM / table.ribs;
+  const along = (v) => {
+    let sum = 0;
+    for (let i = 0; i < 512; i++) sum += height(((i + 0.5) / 512) * table.tileM, v);
+    return sum / 512;
+  };
+  for (let k = 0; k < table.ribs; k++) {
+    assert.ok(Math.abs(along(k * pitch) - table.ribM) < 1e-9, `rib ${k} stands ${along(k * pitch)}`);
+    assert.ok(Math.abs(along((k + 0.5) * pitch) + table.scoreM) < 1e-9, `score ${k}`);
+  }
 });
 
 test('the committed images and the generated scales are the draw', async () => {

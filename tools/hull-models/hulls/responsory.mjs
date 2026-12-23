@@ -111,15 +111,17 @@
  * 2.6–6.6 m² each, so the median lands between the array lip and the
  * drive prism at 4.12 m over twenty-eight; no part moved, no lamp's plan
  * changed, and the outline is what it was. 42 parts and 1,084 triangles
- * become 48 and 1,156.
+ * become 48 and 1,156, and 1,188 since #2255 stepped each wing in under its
+ * edge strip.
  *
  * TRIM (#1109). The first Order hull laid out on the navy's trim sheet:
  * `exportGlb`'s `trim` takes the Order's panelling (factions/hadron.mjs
  * `TRIM`, the `facet` pattern) and trim.mjs lays every part's UV0 in
  * metres at export — 584 faces flat, 572 unrolled, 856 on the one-strake
  * band, 120 on two, 40 on four, 140 on eight, 138 vertices split, no
- * triangle moved — and tags `shadow_indigo` and `pale_alloy` for it.
- * `resonance_crystal` is laid out and left bare (the table's `untagged`):
+ * triangle moved — and tags the alloy and the indigo for it (`satin_alloy`
+ * and `satin_indigo` since #2255, with 624 faces flat and 564 unrolled).
+ * The crystal is laid out and left bare (the table's `untagged`):
  * the lip, the ring crystals, the drive ring, the inlay, the edge strips
  * and the emitter are violet stone, not panelling, and the five lamps are
  * never tagged. The table's `mirror` has every flat face laid along the
@@ -177,9 +179,9 @@ const L = 95;
 const BOW = L / 2;
 const STERN = -L / 2;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const node = hadron.ink.resonanceNode();
 

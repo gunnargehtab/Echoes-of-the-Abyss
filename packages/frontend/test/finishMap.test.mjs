@@ -147,7 +147,7 @@ describe("the chart's sprite inks a finish as its mesh does", () => {
   const parted = (xs, mesh) => xs.filter((x) => Math.abs(x - mesh) > 0.01).length;
 
   it("inks the Responsory's pale alloy at its mesh's 0.20, where off its albedo it wore 0.29", () => {
-    const alloy = finishOf('responsory', 'pale_alloy', Faction.Hadron);
+    const alloy = finishOf('responsory', 'satin_alloy', Faction.Hadron);
     assert.ok(Math.abs(alloy.mesh - INK_SHARE_PALE) < 1e-12);
     assert.ok(alloy.sprite.length > 10000, `${alloy.sprite.length} pixels`);
     assert.equal(parted(alloy.sprite, alloy.mesh), 0);
@@ -169,7 +169,7 @@ describe("the chart's sprite inks a finish as its mesh does", () => {
   });
 
   it("inks the Clarion's alloy alike off either map, at its mesh's 0.20: it wears no sheet", () => {
-    const alloy = finishOf('clarion', 'pale_alloy', Faction.Hadron);
+    const alloy = finishOf('clarion', 'satin_alloy', Faction.Hadron);
     assert.ok(alloy.sprite.length > 1000, `${alloy.sprite.length} pixels`);
     assert.deepEqual(alloy.sprite, alloy.offAlbedo);
     assert.equal(parted(alloy.sprite, alloy.mesh), 0);

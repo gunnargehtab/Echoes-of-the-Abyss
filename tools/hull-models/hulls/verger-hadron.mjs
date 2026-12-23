@@ -175,11 +175,11 @@ const HOLD = [0.6, 1.4];
 /** A four-facet spar's flat is at cos 45° of its radius (`spar`, "four facets sit on a flat"). */
 const FLAT = Math.SQRT1_2;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
-const unlit = hadron.ink.crystalSeamUnlit();
+const unlit = hadron.ink.satinSeam();
 const cut = hadron.cut();
 
 const root = new THREE.Group();

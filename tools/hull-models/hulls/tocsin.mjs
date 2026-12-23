@@ -72,7 +72,7 @@
  *   the length, under a pixel at chart scale. The rail proper is a second
  *   four-facet spar let into the barrel's top, 30.8 m from the breech
  *   collar to the muzzle, 0.85 m wide and 0.3 m proud, in the seam
- *   family's unlit finish (`ink.crystalSeamUnlit`) for the reason below.
+ *   family's unlit finish (`ink.satinSeam`) for the reason below.
  *   A breech collar caps the crown's open apex where the barrel enters it:
  *   a six-facet ring 3 m long, 8.3 m across, in shadow indigo. The muzzle
  *   collar is the Lance's but for its bore — a six-facet crystal ring lathed bore
@@ -168,7 +168,7 @@
  *   seams and the crystal spine are lamps the block lights under way or
  *   firing, and never at rest; the prism is lit under way and the block
  *   calls it dark in the state that is modelled. All four are built as
- *   parts and carry the seam family's unlit finish (`ink.crystalSeamUnlit`),
+ *   parts and carry the seam family's unlit finish (`ink.satinSeam`),
  *   never a lamp — models-plan.md §3.2 rules 2 and 4, the Herald's tine
  *   seams and the Lance's runners before them. So the "violet crystal
  *   spine" is a near-black run in the resting bake: Block 2b's rule is
@@ -267,11 +267,11 @@ const BELL = [0.3, 1];
  */
 const MUZZLE_BORE = 1.96;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
-const unlit = hadron.ink.crystalSeamUnlit();
+const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
 
 const root = new THREE.Group();

@@ -39,13 +39,15 @@
  * Metre-true at 100 m along +X, the hull axis at y = 0: the port antenna's
  * point is the bow at +50 and the duct's mouth the stern at −50, 57.1 m
  * across the tips of the widest limb pairs and 36.5 m from the keel's
- * underside to the tip of the tallest spine. 83 parts, 4,298 triangles, six
- * materials: `chitin_violet`, `trench_black`, `chitin_red`, `weld_steel`,
- * `biolight_crimson` and `biolight_unlit`.
+ * underside to the tip of the tallest spine. 95 parts, 5,114 triangles, six
+ * finishes: the navy's `shell_violet`, `shell_black`, `horn_pale` and
+ * `weld_steel` (`hullSkins`, #2248), `biolight_unlit`, and
+ * `biolight_crimson` at two strengths, 1 on the rims and the boss and 1.7
+ * on the marks.
  *
  * WHAT IT IS, from the bow:
  *
- * - **Two antennae**, `antenna_p` and `antenna_s`. Each is a steel scape
+ * - **Two antennae**, `antenna_p` and `antenna_s`. Each is a black scape
  *   rooted in the head at (+32, ±7.5), 1.5 m above the axis, 5 m long,
  *   splayed 0.5 rad outboard and rising 0.8 m to an elbow at (+36.4,
  *   ±9.9); and a black whip from the elbow, 4 m at 0.1 rad outboard to a
@@ -57,7 +59,7 @@
  *   starboard on 1.0 to 0.85 and 0.85, 0.7 and 0.3. As cut the two whips
  *   are 18.0 m apart where they are nearest, with nothing between them but
  *   the rostrum.
- * - **The hydrophone comb**, `antenna_p_hydrophone_0..4`: five red
+ * - **The hydrophone comb**, `antenna_p_hydrophone_0..4`: five pale
  *   five-sided spines off the port whip's outboard side, level with it, at
  *   a 1.7 m pitch from 0.3 m ahead of the bend (x = +40.7 to +47.5), each
  *   pointing outboard and raked 0.45 rad ahead of square, 6.5 m long at
@@ -65,11 +67,11 @@
  *   (`antenna` `comb`). The longest ends 5.0 m outboard of the whip's own
  *   edge; the foremost ends 0.8 m short of the bow. The starboard whip
  *   carries none.
- * - **A rostrum on the keel**: a red five-sided point 9 m long and 2.4 m
+ * - **A rostrum on the keel**: a black five-sided point 9 m long and 2.4 m
  *   across from above at its base, which is 3.6 m inside the head's nose,
  *   its point at +42.0, 5.4 m ahead of the nose and 8.0 m short of the bow.
  * - **Six tergites**, `tergite_5..0`, the head, four bay plates and the
- *   stern plate, red and violet by turns from the head: orbs 15.4, 23.1,
+ *   stern plate, black and violet by turns from the head: orbs 15.4, 23.1,
  *   26.0, 26.0, 23.1 and 18.3 m long and 23.3, 36.8, 42.7, 42.7, 34.9 and
  *   24.2 m across as cut, 14.0, 22.8, 26.4, 26.4, 21.6 and 15.0 m deep.
  *   The two amidships bay plates match and are the widest. Each plate
@@ -82,8 +84,10 @@
  *   three aft seams stay inside the plan, and the three forward ones,
  *   `tergite_seam_3..5`, stand 1.4, 5.1 and 9.25 m outboard of every
  *   plate, as the model before drew the last two (5.1 and 9.15 m). The
- *   head's seam is the nose.
- * - **The listening dome**, red: 12.5 m long and 12.6 m across as cut,
+ *   head's seam is the nose. The forward four carry a pale line along the
+ *   crest, `tergite_crest_2..5`, inside the seam's beam (#2248). The plate
+ *   ahead buries the other two, where a line showed in scraps or not at all.
+ * - **The listening dome**, violet: 12.5 m long and 12.6 m across as cut,
  *   centred at x = +21.5 on the keel, its top 16.5 m above the axis. It
  *   sits across the join of the forward bay plate and the head, on both
  *   plates and on the seams of plates 3 and 4. Six black five-sided studs
@@ -107,7 +111,7 @@
  *   axis: a steel collar 6.8 m long from above standing 1.8 m proud of the
  *   shell, a door in the unlit finish, a lit rim and two black dogs. The
  *   rims reach 20.6, 24.5, 24.5 and 21.6 m off the keel.
- * - **Four limbs a side**, `limb_s0..3` and `limb_p0..3`, steel, paired
+ * - **Four limbs a side**, `limb_s0..3` and `limb_p0..3`, black, paired
  *   across the keel and rooted at x = −20.5, −5.5, +9.5 and +23: 5.5 m
  *   ahead of each bay plate's centre, a limb's box 0.8 m ahead of the
  *   collar's on the side that has one and 0.6 m ahead of its forward
@@ -177,7 +181,7 @@
  * - **What the dome lit means** (#783). Not the dome as a lamp, which at
  *   12.6 m across would be the whole light budget of a hull that idles at
  *   SIG 14, but the boss on its crown, the chart's one upward emitter
- *   (§3.2, rule 5). The dome under it is chitin red and dark, as the
+ *   (§3.2, rule 5). The dome under it is unlit shell, as the
  *   Precentor's is.
  * - **Antennae with a comb, not hairs and not claws.** The law allows
  *   either reach. This hull carries no weapon, so it has no claw; the Lure
@@ -191,9 +195,10 @@
  *   gives a head, four bay plates and a stern plate and no measure. The
  *   stern plate is 0.69 of the beam of the plate ahead of it, for the
  *   nearest-plan lead above.
- * - **The rostrum is slender and red**, where the model before drew a
- *   cone 10 m across at the base. Black, it is lost against the head's
- *   seam from above.
+ * - **The rostrum is slender**, where the model before drew a cone 10 m
+ *   across at the base. It was red until #2248, so as not to be lost against
+ *   the head's black seam from above. It is black now, as every hull's of
+ *   the navy is, and 5.4 m of it stands ahead of the seam in open water.
  * - **Where the limbs root**: ahead of each bay, since the collar takes
  *   the plate's centre on one side, and both limbs of a pair root at the
  *   one station. The aftermost pair's roots touch plate 2 as well as
@@ -218,20 +223,18 @@
  * THE LIGHT. "Lit low and cold at the hatch rims and at a boss on the
  * dome's crown", and the band table's "nearly black; navigation marks
  * only" for a hull that idles at SIG 14: nine lit parts. Four rims; the
- * crown boss; and four photophore marks, pads 1.1 m square and 0.4 m
- * thick on the crowns, at (−41, +4) on the stern plate, (−22, −7) on
- * plate 1, (−5, +8) on plate 2 and (+33.5, −5.5) on the head's seam: port
- * and starboard by turns, none answering another across the keel. Nothing
+ * crown boss; and four photophore marks on the crowns, each a rank of
+ * three points 0.49 m square and 0.99 m apart since #2248 (`pointRank`),
+ * where a pad 1.1 m square stood, at (−41, +4) on the stern plate, (−22, −7) on
+ * plate 1, (−5, +8) on plate 2 and (+33.9, −6) on the head's seam, that rank
+ * lying along the seam: port and starboard by turns, none answering another across the keel. Nothing
  * astern is lit: the block puts no light on the drive.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 22.4 m²
- * facing up, none hidden and none floating: the rims 3.4 to 3.6 m² each,
- * 14.1 together, the crown 4.3 and the marks 1.0 each. The bake at
- * E(14) = 1.22 read raw E = 5.80 and dimmed it ×0.211
- * (`tools/hull-maps/models.mjs`, sig 14). The model before read 22.3 m²,
- * 5.64 and ×0.216, built and baked the same day: no lamp was retuned.
- * `hatch_s0`'s rim shows 0.12 m² more and `hatch_p3`'s 0.06, and the
- * other two rims the same.
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 21.5 m²
+ * facing up, none hidden and none floating, the rims and the crown 18.4 of
+ * it as they were. The bake at E(14) = 1.22 read raw E = 5.33 and dimmed it
+ * ×0.229 (`tools/hull-maps/models.mjs`, sig 14). With the marks as pads it
+ * read 22.4 m², 5.80 and ×0.211.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_p` and its comb, `hatch_p1`,
@@ -248,8 +251,10 @@
  * directorate --parts` names two rings of this hull, as it did before: the
  * two ballast capsules' caps, twelve a turn where the rule's share at
  * 2.8 m is nine, since a capsule draws its two caps to an even count
- * (#1371). It reads the unlit panels at a median edge of 2.0 m over 59,
- * inside the navy's 1 to 3 m.
+ * (#1371). It reads the unlit panels at a median edge of 3.60 m over 63,
+ * past the navy's 1 to 3 m. They read 2.0 m over 59 until #2248, whose four
+ * pale lines are long plates and joined the count (docs/asset-prompts-3d.md,
+ * "The Directorate's hull finish").
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
@@ -277,6 +282,8 @@ const SEGMENTS = [
   [27.5, 8, 7, 12],
 ];
 const HEAD = SEGMENTS.length - 1;
+/** The lips a pale line runs along: the first two are buried by the plate ahead. */
+const CRESTS = [2, 3, 4, 5];
 /** The four plates that carry a bay and a limb pair. */
 const BAYS = [1, 2, 3, 4];
 
@@ -287,39 +294,47 @@ const SEAM = { at: 0.8, size: [0.35, 0.72, 0.9], tallOf: 'beam' };
 const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, SEAM);
 const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, SEAM);
 
-const violet = directorate.ink.chitinViolet();
-const red = directorate.ink.chitinRed();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
+const LIGHT = directorate.pointRank({
+  size: 1.1,
+  shell: SEGMENTS,
+  across: ['photophore_3'],
+});
+const points = directorate.ink.biolightCrimson(LIGHT.strength);
 const unlit = directorate.ink.biolightUnlit();
 
 const root = new THREE.Group();
 root.name = 'directorate_verger';
 
-// The body: six plates, violet and red by turns from the stern, each with
-// the Precentor's seam standing proud as a rib.
-directorate.tergites(root, { violet, red, black }, { segments: SEGMENTS, seam: SEAM, cut });
+// The body: six plates, violet and black by turns from the stern, each with
+// the Precentor's seam standing proud as a rib and a pale line along it.
+directorate.tergites(root, { violet, red: black, black, edge: horn }, {
+  segments: SEGMENTS,
+  seam: SEAM,
+  crests: CRESTS,
+  cut,
+});
 
 // A short rostrum on the keel, between the antennae, its base inside the
 // head's seam. Under 3 m across, or the measure reads it as body and the
 // reach as unforked.
 const ROSTRUM = { tip: 42, r: 1.3, length: 9 };
-directorate.rostrum(root, red, { ...ROSTRUM, cut });
+directorate.rostrum(root, black, { ...ROSTRUM, cut });
 
 // The antennae, each by its own call (`antenna`): the port one the
 // hydrophone comb — the accent — the heavier, its point the bow; the
 // starboard one a bare feeler 0.6 m short of it. The comb's foremost spine
 // is raked ahead, and `metreTrue` refuses the hull if its box passes the bow.
 const SHOULDER = [32, 1.5, 7.5];
-directorate.antenna(root, { scape: steel, whip: black }, {
+directorate.antenna(root, { scape: black, whip: black }, {
   side: 'p',
   shoulder: SHOULDER,
   scape: { r: [1.2, 1.1], length: 5, splay: 0.5, rise: 0.8 },
   whip: { r: [1.1, 1.0, 0.45], length: 4, splay: 0.1, to: BOW },
-  comb: { count: 5, from: 0.3, pitch: 1.7, lengths: [6.5, 4], r: 0.65, rake: 0.45, mat: red },
+  comb: { count: 5, from: 0.3, pitch: 1.7, lengths: [6.5, 4], r: 0.65, rake: 0.45, mat: horn },
 });
-directorate.antenna(root, { scape: steel, whip: black }, {
+directorate.antenna(root, { scape: black, whip: black }, {
   side: 's',
   shoulder: SHOULDER,
   scape: { r: [1.0, 0.85], length: 5, splay: 0.5, rise: 0.8 },
@@ -330,7 +345,7 @@ directorate.antenna(root, { scape: steel, whip: black }, {
 // studded with six five-sided spines, with the smaller violet dome behind
 // it on plate 3, off the centreline to port; and on its crown the lit boss
 // that is the chart's upward emitter (the header).
-directorate.listeningDome(root, { red, violet, black, crimson }, {
+directorate.listeningDome(root, { red: violet, violet, black, crimson }, {
   x: 21.5,
   y: 11,
   r: 6.5,
@@ -395,7 +410,7 @@ directorate.pressureHatches(root, { collar: steel, door: unlit, rim: crimson, bl
 // the fold, so each centre is set that far ahead of its root.
 const LIMB = { length: 10, fold: 0.22, dx: 5.5 };
 const LIMB_ROOTS = BAYS.map((i) => SEGMENTS[i][0] + LIMB.dx);
-directorate.limbs(root, steel, {
+directorate.limbs(root, black, {
   xs: LIMB_ROOTS.map((x) => x + (LIMB.length / 2) * Math.sin(LIMB.fold)),
   y: -2,
   rim,
@@ -431,16 +446,22 @@ directorate.ductedDrive(root, { duct: violet, hub: black, vane: steel }, {
 });
 
 // "Nearly black; navigation marks only": four photophores on the crowns,
-// each seated on the shell (seams included) and none answering another
+// each three points (`pointRank`) seated on the shell (seams included) and none answering another
 // across the keel.
-const mark = (name, x, z) => [name, x, crown(x, z) - 0.1, z];
-directorate.photophores(root, crimson, {
+const SHELL = [
+  ...SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_seam_${i}`]),
+  ...CRESTS.map((i) => `tergite_crest_${i}`),
+];
+const mark = (name, x, z) => [name, x, crown(x, z), z];
+directorate.photophores(root, points, {
   spots: [
     mark('photophore_0', -41, 4),
     mark('photophore_1', -22, -7),
     mark('photophore_2', -5, 8),
-    mark('photophore_3', 33.5, -5.5),
+    mark('photophore_3', 33.9, -6),
   ],
+  points: LIGHT,
+  rest: SHELL,
 });
 
 // Built in metres from the start; this guards the length and centres it.

@@ -750,10 +750,16 @@ export function bounds(root) {
  * both. The bake blends it at its own opacity, which is all the chart ever
  * sees of it.
  *
+ * A light drawn as a rank of three points (`x`, `x_mid` and `x_aft`, all three
+ * lit: directorate.mjs `pointRank`, #2248) is one lamp, so what it shows is
+ * what the three show, held to `minM2` together. Each is also held to its
+ * neighbours: a point that shows under half of what the rank's best does is
+ * tucked under something, and is named on its own.
+ *
  * Returns `{ lit: [{ name, m2, gap }], totalM2, hidden: [names],
- * floating: [names] }`; the export prints it and warns on `hidden` and
- * `floating`, because a warning-free bake is the bar and these are the
- * warnings intake cannot give (it sees only the maps).
+ * floating: [names] }`, a row a part; the export prints it and warns on
+ * `hidden` and `floating`, because a warning-free bake is the bar and these
+ * are the warnings intake cannot give (it sees only the maps).
  */
 export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) {
   const { parts } = sceneParts(root);
@@ -766,20 +772,47 @@ export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) 
     i++;
   });
   if (litIndex.size === 0) return { lit: [], totalM2: 0, hidden: [], floating: [] };
-  const td = topDown(parts, ppm);
-  const cells = new Map();
-  for (const o of td.owner) if (litIndex.has(o)) cells.set(o, (cells.get(o) ?? 0) + 1);
+  const showing = (density) => {
+    const td = topDown(parts, density);
+    const cells = new Map();
+    for (const o of td.owner) if (litIndex.has(o)) cells.set(o, (cells.get(o) ?? 0) + 1);
+    return new Map([...litIndex].map((k) => [k, (cells.get(k) ?? 0) * td.cellArea]));
+  };
+  const shown = showing(ppm);
   const lit = [...litIndex].map((k) => ({
     name: parts[k].name,
-    m2: +((cells.get(k) ?? 0) * td.cellArea).toFixed(2),
+    m2: +shown.get(k).toFixed(2),
     gap: +gapBetween(parts[k], parts).toFixed(2),
   }));
+  // A point is two or three cells at the maps' density, too few to compare
+  // with the next, so a rank's are read again at four times it.
+  const finely = () =>
+    new Map([...showing(4 * ppm)].map(([k, m2]) => [parts[k].name, m2]));
   return {
     lit,
     totalM2: +lit.reduce((s, l) => s + l.m2, 0).toFixed(1),
-    hidden: lit.filter((l) => l.m2 < minM2).map((l) => l.name),
+    hidden: hiddenLights(lit, minM2, finely),
     floating: lit.filter((l) => l.gap > minGapM).map((l) => l.name),
   };
+}
+
+/** The lit parts that do not show, ranks of points read as `lightAudit` says. */
+function hiddenLights(lit, minM2, finely) {
+  const byName = new Map(lit.map((l) => [l.name, l]));
+  const rankOf = (name) => {
+    const light = name.replace(/_(mid|aft)$/, '');
+    const rank = ['', '_mid', '_aft'].map((end) => byName.get(light + end));
+    return rank.every(Boolean) ? rank : null;
+  };
+  const fine = lit.some((l) => rankOf(l.name)) ? finely() : null;
+  return lit.flatMap((l) => {
+    const rank = rankOf(l.name);
+    if (!rank) return l.m2 < minM2 ? [l.name] : [];
+    const best = Math.max(...rank.map((point) => fine.get(point.name)));
+    if (fine.get(l.name) < best / 2) return [l.name];
+    const shown = rank.reduce((sum, point) => sum + point.m2, 0);
+    return l === rank[0] && shown < minM2 ? [l.name] : [];
+  });
 }
 
 /**
@@ -1593,6 +1626,80 @@ function shareAlike(root) {
 }
 
 /**
+ * Give every part whose finish asks for it (`flatShading`, which a navy's
+ * finish table sets) a flat face a facet, and return what puts the scene
+ * back (#2255).
+ *
+ * glTF has no word for flat shading, so a facet is flat in a file only when
+ * its corners carry its own normal. Three's lathes and cylinders share theirs
+ * across a rim, and the client drew a four-sided blade as a soft bar: the
+ * count a navy cuts a part at showed as outline and never as a face
+ * (docs/asset-prompts-3d.md Block 2c, "What the two views see"). Each corner
+ * takes its own triangle's normal here, and corners alike in every attribute
+ * are one vertex again, so a quad is four vertices and not six. No vertex
+ * moves, no triangle is added and the winding stays, so the maps, the
+ * outlines and the measures read the part they read before.
+ *
+ * On the way out and undone after, like `shareAlike`: the census and the
+ * facet measure read the constructors' own geometries.
+ */
+function flatFacets(root) {
+  const flat = new Map();
+  const swapped = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material.flatShading) return;
+    if (!flat.has(o.geometry)) flat.set(o.geometry, faceNormals(o.geometry));
+    swapped.push([o, o.geometry]);
+    o.geometry = flat.get(o.geometry);
+  });
+  return () => {
+    for (const [mesh, geometry] of swapped) mesh.geometry = geometry;
+  };
+}
+
+/** How fine two faces' normals are told apart: a flat quad's two triangles differ in the last bits. */
+const NORMAL_GRAIN = 1e5;
+
+/**
+ * A geometry whose corners each carry their own triangle's normal, indexed. A
+ * triangle with no area, as a lathe draws at its point, keeps the normals it
+ * had: it is never drawn, and a normal of no length is no glTF.
+ */
+export function faceNormals(geometry) {
+  const soup = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+  const was = soup.attributes.normal?.clone();
+  soup.computeVertexNormals();
+  const { position, normal } = soup.attributes;
+  for (let i = 0; was && i < normal.count; i++)
+    if (Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) < 0.5)
+      normal.setXYZ(i, was.getX(i), was.getY(i), was.getZ(i));
+  const attributes = Object.entries(soup.attributes);
+  const kept = [];
+  const seen = new Map();
+  const index = [];
+  for (let i = 0; i < position.count; i++) {
+    const key = attributes
+      .map(([name, a]) => {
+        const at = a.array.subarray(i * a.itemSize, (i + 1) * a.itemSize);
+        return name === 'normal' ? at.map((v) => Math.round(v * NORMAL_GRAIN)).join() : at.join();
+      })
+      .join('|');
+    if (!seen.has(key)) seen.set(key, kept.push(i) - 1);
+    index.push(seen.get(key));
+  }
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of attributes) {
+    const array = new a.array.constructor(kept.length * a.itemSize);
+    kept.forEach((from, to) =>
+      array.set(a.array.subarray(from * a.itemSize, (from + 1) * a.itemSize), to * a.itemSize)
+    );
+    out.setAttribute(name, new THREE.BufferAttribute(array, a.itemSize, a.normalized));
+  }
+  out.setIndex(index);
+  return out;
+}
+
+/**
  * A reader's tap on the export (#1978). While one is set, `exportGlb` hands
  * it the root and the filename and returns, before the trim layout and the
  * bake run and before anything is written. Both of those re-index a part's
@@ -1624,7 +1731,8 @@ export function tapExport(fn) {
  * sheets.mjs. Both run first, since they lay UV sets on the geometry the
  * exporter is about to write — the trim before the bake, so a vertex the
  * bake splits carries its layout — and the exporter runs with the
- * materials bare, since it cannot write an image (the header). A part,
+ * materials bare, since it cannot write an image (the header). A part whose
+ * finish is flat-shaded is written a flat face a facet (`flatFacets`). A part,
  * or an attribute or index, built exactly like an earlier one is written
  * once (`shareAlike`).
  */
@@ -1633,12 +1741,14 @@ export async function exportGlb(root, filename, { occlusion = null, trim = null 
   const out = outputPath(filename);
   const laid = trim ? layoutTrim(root, sheetLayout(trim), trim) : null;
   const ao = occlusion ? bakeOcclusion(root, occlusion) : null;
+  const unflatten = flatFacets(root);
   const unshare = shareAlike(root);
   let exported;
   try {
     exported = await new GLTFExporter().parseAsync(root, { binary: true });
   } finally {
     unshare();
+    unflatten();
   }
   const glb = ao ? embedImages(exported, [occlusionImage(ao)]) : Buffer.from(exported);
   writeFileSync(out, glb);

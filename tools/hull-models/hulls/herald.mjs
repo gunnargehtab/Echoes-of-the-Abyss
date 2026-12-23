@@ -19,7 +19,7 @@
  * vocabulary with no approved binary behind it, so every number here is a
  * decision, and this header says which ones the block did not make.
  * Metre-true at 65 with no root scale: the tines' tips are the bow at x 32.5
- * and the transom face the stern at −32.5. Built in a state (models-plan.md
+ * and the drive's base the stern at −32.5. Built in a state (models-plan.md
  * §3.5): the mouth open, which is the only state the fork has.
  *
  * The body is the rung's blade — a four-facet spar laid flat, the Clarion's
@@ -48,7 +48,7 @@
  * above as a swept guard wing, which the block refuses by name. A tine's
  * mass is ahead of its root. Along each outer edge a crystal strip, the
  * Clarion's wing edge on a blade that points forward; along each inner edge
- * a seam in the lamp family's unlit finish (`ink.crystalSeamUnlit`, new for
+ * a seam in the lamp family's unlit finish (`ink.satinSeam`, new for
  * this hull), because the block lights the inner edges under way and a
  * lamp dark at rest is a lamp this pipeline never shows (§3.2, rule 2). The
  * emitter crystal stands in the throat on the axis, a crystal point 6.5 m
@@ -105,8 +105,9 @@
  * average of the idle 14, as every Order row bakes (models-plan.md §3.3) —
  * reads raw E 9.62 and dims by ×0.073 onto 0.71, four and a half times
  * above the ×1/64 floor the quiet end has to stay clear of and nowhere
- * near the ×64 ceiling. 15 parts, 256 triangles, bounds x ±32.5,
- * y −3.8..4.9, z ±10.
+ * near the ×64 ceiling. 15 parts, 272 triangles, bounds x ±32.5,
+ * y −3.8..4.9, z ±10: 256 until #2255 stepped each tine in under its two
+ * strips (`rebate`), and stood the transom 5 cm inside the drive's own face.
  *
  * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
  * in the plan", and shadow indigo an accent on it (docs/factions.md, the
@@ -126,11 +127,11 @@ const STERN = -L / 2;
 /** The blade every rung hull is cut to: a four-facet section pressed to 0.55 tall by 1.5 wide. */
 const BLADE = [0.55, 1.5];
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
-const unlit = hadron.ink.crystalSeamUnlit();
+const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
 
 const root = new THREE.Group();
@@ -155,8 +156,9 @@ hadron.bladeBody(root, alloy, {
   flat: BLADE,
 });
 // The flat transom: the section at the last station, r 2.3 → 0.9 by 2.44,
-// with a hand's breadth over, its face the stern at −32.5.
-hadron.transom(root, alloy, { x: STERN, t: 0.8, halfHeight: 1.0, halfBeam: 2.55 });
+// with a hand's breadth over. Its face stands 5 cm inside the stern, which is
+// the drive's base: two finishes in one plane flicker (#2251).
+hadron.transom(root, alloy, { x: STERN + 0.05, t: 0.75, halfHeight: 1.0, halfBeam: 2.55 });
 
 // The spine and its inlay, from inside the drive's base forward to where the
 // crown falls away at the throat; the inlay is crystal clad and unlit, as

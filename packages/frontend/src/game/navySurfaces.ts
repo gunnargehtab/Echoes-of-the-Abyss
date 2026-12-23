@@ -30,7 +30,7 @@ import {
 } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import type { NavySurface } from './navySurface.ts';
-import { NAVY_SURFACE_SCALES } from './navySurfaces.generated.ts';
+import { NAVY_EDGES, NAVY_SURFACE_SCALES, type NavyEdge } from './navySurfaces.generated.ts';
 
 /** Every surface the build carries, by its file name without the extension. */
 const SURFACE_URLS = import.meta.glob<string>('../assets/surface/*.png', {
@@ -75,7 +75,8 @@ function load(url: string, name: string): Texture {
 export function navySurface(navy: string, material: string): NavySurface | null {
   const scale = NAVY_SURFACE_SCALES[navy]?.[material];
   if (scale === undefined) return null;
-  const name = `${navy}-${material}`;
+  // Two finishes may share one image, and then they share one texture (#2248).
+  const name = `${navy}-${scale.image ?? material}`;
   const cached = surfaces.get(name);
   if (cached !== undefined) return cached;
   const url = SURFACE_BY_NAME.get(name);
@@ -90,6 +91,11 @@ export function navySurface(navy: string, material: string): NavySurface | null 
   };
   surfaces.set(name, surface);
   return surface;
+}
+
+/** The ground edge a navy's material wears by its name, or null when it has none (#2255). */
+export function navyEdge(navy: string, material: string): NavyEdge | null {
+  return NAVY_EDGES[navy]?.[material] ?? null;
 }
 
 /** Which surfaces the build carries, for a test that asks. */
