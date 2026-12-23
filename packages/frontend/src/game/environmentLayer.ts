@@ -472,9 +472,11 @@ export class EnvironmentLayer {
         () => {
           // A load belongs to the latest rebuild that subscribed to it, on
           // the path it took: the default one re-places, so the fields it
-          // stood stand again.
+          // stood stand again, and a handed list keeps the landmarks handed
+          // beside it, or the board's arch goes with the first prop to land
+          // (#2265).
           if (generation === this.generation) {
-            this.rebuild(terrain, groundY, standsFields ? undefined : placements);
+            this.rebuild(terrain, groundY, standsFields ? undefined : placements, stands);
           }
         },
         this.look,

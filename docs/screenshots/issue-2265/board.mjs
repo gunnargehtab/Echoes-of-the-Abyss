@@ -62,9 +62,9 @@ const development = () => page.evaluate(() => typeof window.__perspectiveLamps !
 if (mode !== 'door') {
   await page.getByRole('button', { name: 'Campaign' }).click();
   await page.waitForSelector('.campaign-board');
+  await settled(null);
 }
 if (mode === 'board') {
-  await settled(null);
   const w = await world();
   await page.addStyleTag({ content: '.menu-screen { visibility: hidden !important; }' });
   await page.waitForTimeout(500);

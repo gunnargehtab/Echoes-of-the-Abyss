@@ -27,6 +27,8 @@ let palette;
 let EnvironmentLayer;
 let placeProps;
 let mapProps;
+let mapPlacements;
+let landmarkModels;
 let freeWaterPlacements;
 let surfaceTexture;
 let pending;
@@ -71,6 +73,31 @@ function terrain() {
   };
 }
 
+/** Sorrowgate's literal, as the room's first ground carries it. */
+function sorrowgate() {
+  const cells = paintGround(SORROWGATE_GROUND);
+  return {
+    cols: cells.cols,
+    rows: cells.rows,
+    cellM: cells.cellM,
+    biomes: Array.from(cells.biomes),
+    floor: Array.from(cells.floor),
+    ceiling: Array.from(cells.ceiling),
+  };
+}
+
+const ARCH = 'env-ruin-transit-arch';
+const archLoads = () => pending.filter((p) => p.url.includes(ARCH));
+
+/** The arch's committed file, parsed afresh: a template build takes its scene apart. */
+function archSource() {
+  const file = readFileSync(
+    new URL(`../../../docs/concept-art/models/${ARCH}.glb`, import.meta.url)
+  );
+  const bytes = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+  return new GLTFLoader().parseAsync(bytes, '');
+}
+
 function cladding(instance) {
   let result;
   instance.root.traverse((child) => {
@@ -91,7 +118,8 @@ before(async () => {
   roster = await vite.ssrLoadModule('/src/game/rosterModels.ts');
   palette = await vite.ssrLoadModule('/src/game/palette.ts');
   ({ EnvironmentLayer } = await vite.ssrLoadModule('/src/game/environmentLayer.ts'));
-  ({ placeProps, mapProps } = await vite.ssrLoadModule('/src/game/environment.ts'));
+  ({ placeProps, mapProps, mapPlacements } = await vite.ssrLoadModule('/src/game/environment.ts'));
+  landmarkModels = await vite.ssrLoadModule('/src/game/landmarkModels.ts');
   ({ freeWaterPlacements } = await vite.ssrLoadModule('/src/game/freeWaterDecoration.ts'));
   ({ surfaceTexture } = await vite.ssrLoadModule('/src/game/tutorialLook.ts'));
 });
@@ -102,6 +130,7 @@ after(async () => {
 afterEach(() => {
   mock.restoreAll();
   env.resetEnvironmentModels();
+  landmarkModels.resetLandmarkModels();
   roster.resetRosterModels();
   palette.setActivePalette('standard');
 });
@@ -283,18 +312,51 @@ describe('pending prop delivery', () => {
   });
 });
 
+describe("the baseline detail's landmark (sorrowgate-arch-study §7, Baseline)", () => {
+  for (const [last, archFirst] of [
+    ['the props', true],
+    ['the arch', false],
+  ]) {
+    it(`stands beside the props it was handed with, ${last} loading last`, async () => {
+      controlLoads();
+      const stood = mapPlacements('sorrowgate', 'sorrowgate', PUBLIC_LANDMARKS.sorrowgate);
+      assert.equal(stood.landmarks.length, 1);
+      const slugs = new Set(stood.placements.map((p) => p.slug));
+      const layer = new EnvironmentLayer('sorrowgate');
+      try {
+        layer.rebuild(sorrowgate(), () => -200, stood.placements, stood.landmarks);
+        await until(() => archLoads().length === 1 && pending.length === slugs.size + 1);
+        const [arch] = archLoads();
+        const props = pending.filter((p) => p !== arch);
+        const landArch = async () => {
+          arch.resolve(await archSource());
+          await until(() => layer.stats().landmarks === 1);
+        };
+        const landProps = async () => {
+          for (const p of props) p.resolve(source());
+          await until(() => layer.stats().props === stood.placements.length);
+        };
+        await (archFirst ? landArch() : landProps());
+        await (archFirst ? landProps() : landArch());
+        assert.deepEqual(
+          [layer.stats().props, layer.stats().landmarks],
+          [stood.placements.length, 1],
+          'a prop that lands must not drop the landmark'
+        );
+      } finally {
+        layer.destroy();
+      }
+    });
+  }
+});
+
 describe("a launch's preparation (world-map §7.6 step 2)", () => {
-  const ARCH = 'env-ruin-transit-arch';
-  let landmarks;
   let prepareRegion;
 
   before(async () => {
-    landmarks = await vite.ssrLoadModule('/src/game/landmarkModels.ts');
     ({ prepareRegion } = await vite.ssrLoadModule('/src/game/worldTravel.ts'));
   });
-  afterEach(() => landmarks.resetLandmarkModels());
 
-  const archLoads = () => pending.filter((p) => p.url.includes(ARCH));
   /** Until every prop the map stands in this look, and `arches` copies of the arch, are asked for. */
   const asked = (look, arches) => {
     const slugs = new Set(mapProps('sorrowgate', look).map((p) => p.slug));
@@ -309,32 +371,17 @@ describe("a launch's preparation (world-map §7.6 step 2)", () => {
     await asked('sorrowgate', 2);
     const arch = archLoads();
     for (const p of pending) if (!arch.includes(p)) p.resolve(source());
-    const file = readFileSync(
-      new URL(`../../../docs/concept-art/models/${ARCH}.glb`, import.meta.url)
-    );
-    const bytes = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
     for (const load of arch) {
       await delay(30);
       assert.equal(ready, false, 'a copy of the arch is still loading');
-      load.resolve(await new GLTFLoader().parseAsync(bytes.slice(0), ''));
+      load.resolve(await archSource());
     }
     await until(() => ready);
     // The room's first ground: the arch is in the frame the travel held.
-    const cells = paintGround(SORROWGATE_GROUND);
     const layer = new EnvironmentLayer('sorrowgate');
     try {
       layer.setLandmarks(PUBLIC_LANDMARKS.sorrowgate);
-      layer.rebuild(
-        {
-          cols: cells.cols,
-          rows: cells.rows,
-          cellM: cells.cellM,
-          biomes: Array.from(cells.biomes),
-          floor: Array.from(cells.floor),
-          ceiling: Array.from(cells.ceiling),
-        },
-        () => -200
-      );
+      layer.rebuild(sorrowgate(), () => -200);
       assert.equal(layer.stats().landmarks, 1);
     } finally {
       layer.destroy();
