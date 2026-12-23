@@ -162,7 +162,7 @@ A vent takes hull from whatever stands over it, and gives twenty-five seconds' w
 
 **It swells and does not rise.** A crush cue is owed the rising gesture (above), so what grows is how much of it there is, and never how high it is. No part of the stir or of the burst slides. Nor does it keep time: a beat is the Consortium's (§8), and one that quickened would be a fuse, which is a machine.
 
-**It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, and those three matches had 24 to 30 warnings each. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a Vent Tap stands on a vent for the whole of a match, so a warning to it would be a clock. A deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
+**It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, which was about 28 warnings a match for each commander counted. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a Vent Tap stands on a vent for the whole of a match, so a warning to it would be a clock. A deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
 
 **It follows the phase the snapshot carries** and keeps no clock of its own. A Knight is told six seconds early ([hazards.md](hazards.md) §1), so the stir is theirs for thirty-one.
 
