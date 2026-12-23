@@ -646,6 +646,7 @@ export type DerivedWorldState =
   | 'spireActive'
   | 'reactorActive'
   | 'environmentalDeaths'
+  | 'lossCauses'
   // Per-mission-pass scratch, cleared and rebuilt whole on every pass so an
   // expired grant cannot outlive the beat that wrote it. Empty in every
   // skirmish.

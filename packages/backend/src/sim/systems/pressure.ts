@@ -37,6 +37,7 @@ import {
   LID,
   LID_GRACE_RECOVERY_PER_S,
   lidBleedPerSecond,
+  LossCause,
   SelfEventKind,
   type Faction,
 } from '@echoes/shared';
@@ -85,6 +86,7 @@ export function pressureSystem(world: SimWorld, destroyed: number[]): void {
     Pressure.unhealable[eid] = Math.min(Health.max[eid]!, Pressure.unhealable[eid]! + bite);
     if (Health.hp[eid]! <= 0 && !destroyed.includes(eid)) {
       destroyed.push(eid);
+      world.lossCauses.set(eid, LossCause.Crush);
     }
   }
 
@@ -144,6 +146,7 @@ function lidPass(world: SimWorld, dt: number, destroyed: number[]): void {
     Pressure.unhealable[eid] = Math.min(Health.max[eid]!, Pressure.unhealable[eid]! + bite);
     if (Health.hp[eid]! <= 0 && !destroyed.includes(eid)) {
       destroyed.push(eid);
+      world.lossCauses.set(eid, LossCause.Sour);
     }
   }
 }

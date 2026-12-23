@@ -23,7 +23,7 @@ import {
   type SelfEvent,
 } from '@echoes/shared';
 import { lcg } from './menuBed.ts';
-import { PING_RETURN_WINDOW_S } from './selfVoice.ts';
+import { LOSS_S, PING_RETURN_WINDOW_S } from './selfVoice.ts';
 import {
   SELF_BANDS,
   SILENT_MIX,
@@ -144,6 +144,7 @@ const SETTLES_SIG_S = 3;
 const SAME_EVENT_S: Partial<Record<Cue, number>> = {
   [SelfEventKind.BreakSilence]: 1.5,
   [SelfEventKind.SourBleed]: 1.5,
+  [SelfEventKind.Lost]: LOSS_S,
 };
 
 /**
@@ -256,6 +257,8 @@ export interface SelfSink {
   breakSilence(at: number): void;
   /** A blow on your own plating — docs/ui-ux.md §5, once per engagement. */
   underFire(at: number): void;
+  /** A hull or a building of the player's is gone — §4, "A loss". */
+  loss(at: number): void;
   /**
    * A chore in the interface's voice, on the ui bus — the idle notice. `lift` is
    * how far to raise it over the plant it has to be heard through.
@@ -580,6 +583,15 @@ export class SelfMixer {
         this.raise('self', now, SOUR_BITE_S);
         return true;
       }
+      case SelfEventKind.Lost:
+        // One, however many went: a Freighter takes six hulls with it on one tick,
+        // and a fight that is being lost loses them seconds apart. The log has a
+        // row for each. What took it is not said here: a cue for each cause would
+        // be five sounds to learn, for something the player can only look up.
+        if (!this.once(event.kind, tick)) return false;
+        this.sink.loss(now);
+        this.raise('self', now, LOSS_S);
+        return true;
       case SelfEventKind.WentLoud:
         // Deliberately silent, and the one case here that is. Every other
         // event names something the ear could not otherwise know; this one

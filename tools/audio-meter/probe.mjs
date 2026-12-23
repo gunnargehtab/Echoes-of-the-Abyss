@@ -294,6 +294,13 @@ cue('routine-ping', 'self', { events: happened(SelfEventKind.Ping, 1, { routine:
 cue('breaking-silence', 'self', { events: happened(SelfEventKind.BreakSilence) });
 cue('breaking-silence-x8', 'self', { events: happened(SelfEventKind.BreakSilence, 8) });
 cue('blow', 'self', { events: happened(SelfEventKind.Damaged) });
+cue('loss', 'self', { events: happened(SelfEventKind.Lost) });
+/** A Freighter and the six hulls in it, which is one loss to the ear. */
+cue('loss-x7', 'self', { events: happened(SelfEventKind.Lost, 7) });
+/** And of a hull that one blow finished, which is heard with the blow. */
+cue('loss-to-a-blow', 'self', {
+  events: [...happened(SelfEventKind.Damaged), ...happened(SelfEventKind.Lost)],
+});
 cue('bite', 'self', { events: happened(SelfEventKind.SourBleed) });
 cue('own-gun', 'self', { events: happened(SelfEventKind.Fired, 1, { bearing: 0.4 }) });
 cue('broadside', 'self', { events: happened(SelfEventKind.Fired, 8, { bearing: 0.4 }) });
@@ -333,6 +340,29 @@ for (const fleetSig of [35, 80]) {
     self: { fleetSig },
     contacts: SORROWGATE,
     tuned: around(Biome.AbyssalTrench),
+  }));
+}
+/**
+ * A fight at full plant, and the same one being lost: two hulls and then a third,
+ * which is a new sound only for being two seconds later.
+ */
+for (const [name, lostOn] of [
+  ['fight', []],
+  ['losing-a-fight', [20, 24, 34]],
+]) {
+  add(`scene:${name}`, { seconds: BED_S }, (_, i) => ({
+    self: {
+      fleetSig: 80,
+      events: [
+        ...(i % 4 === 0 ? happened(SelfEventKind.Fired, 2, { bearing: 0.4 }) : []),
+        ...(i === 8 || i === 28
+          ? happened(SelfEventKind.Damaged).map((each) => ({ ...each, unitId: i }))
+          : []),
+        ...(lostOn.includes(i) ? happened(SelfEventKind.Lost) : []),
+      ],
+    },
+    contacts: SORROWGATE.map((each) => ({ ...each, biome: Biome.OpenWater })),
+    tuned: around(Biome.OpenWater),
   }));
 }
 /** And the two quietest a match gets: nothing detected, and nothing running. */

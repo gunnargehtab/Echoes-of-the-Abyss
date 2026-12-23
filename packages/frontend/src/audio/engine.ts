@@ -70,6 +70,7 @@ import {
   playRoutinePing,
   playPingReturn,
   playPingTransmit,
+  playLoss,
   playSourBite,
   playUnderFire,
 } from './selfVoice.ts';
@@ -665,6 +666,7 @@ export class AudioEngine {
       exposure: (at, pan, level) => playExposure(context, self, at, this.heardPan(pan), level),
       breakSilence: (at) => playBreakSilence(context, self, at),
       underFire: (at) => playUnderFire(context, self, at),
+      loss: (at) => playLoss(context, self, at),
       // The interface's own voice, the ui bus's first producer. The other is
       // `interfaceCue` below, which answers a click rather than the tick.
       notice: (at, lift) => playNotice(context, ui, at, lift),

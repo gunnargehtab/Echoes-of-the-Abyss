@@ -55,6 +55,7 @@ import {
   FaunaSpecies,
   faunaStatsFor,
   HazardPhase,
+  LossCause,
   OrdnanceKind,
   depthBandFor,
   depthChargeCarries,
@@ -64,6 +65,7 @@ import {
   type MissionAbility,
   type MissionView,
   type EchoSnapshot,
+  type Loss,
   type SelfEvent,
   type GameOverPayload,
   type OwnOrdnance,
@@ -272,6 +274,14 @@ const FIXED_DT = 1 / SIM.TICK_HZ;
  * twelve ticks; it only differs where the old code was already wrong.
  */
 const ECHO_TICK_INTERVAL = Math.round(SIM.TICK_HZ / SIM.ECHO_HZ);
+
+/**
+ * Room for every `SelfEventKind` in the low part of the drain's key, however many
+ * there come to be. It was three bits until the ninth kind: one more would have
+ * folded two events on neighbouring entities into one. A numeric enum lists each
+ * member twice, by name and by value, so this is always past the last of them.
+ */
+const SELF_EVENT_STRIDE = Object.keys(SelfEventKind).length;
 /**
  * Cap on steps per update. Without it, a long stall makes the next update try
  * to catch up in one go, which takes even longer — the classic spiral of death.
@@ -2564,6 +2574,7 @@ export class Match {
     this.recorder?.maybeCheckpoint(this.world.tick, () => hashWorld(this.world));
     this.destroyedScratch.length = 0;
     this.world.environmentalDeaths.clear();
+    this.world.lossCauses.clear();
     // The siege floor is rebuilt from scratch every step, like every other
     // derived acoustic state: combat writes it for a hull that is engaged and
     // `siegeSystem` for one that is singing, both before the SIG pass reads it.
@@ -2910,6 +2921,7 @@ export class Match {
       for (const carried of aboard) {
         if (!hasComponent(this.world, Health, carried) || Health.hp[carried]! <= 0) continue;
         Health.hp[carried] = 0;
+        this.world.lossCauses.set(carried, LossCause.Aboard);
         this.destroyedScratch.push(carried);
       }
     }
@@ -2929,6 +2941,10 @@ export class Match {
         this.destroyedScratch.push(craft);
       }
     }
+
+    // Said before any of it is torn down, while a hull in a hold still has a
+    // carrier to say where it was. A set, because a kill may be listed twice.
+    for (const eid of new Set(this.destroyedScratch)) this.reportLoss(eid);
 
     const lostBastions: number[] = [];
     let jellyDied = false;
@@ -3011,6 +3027,28 @@ export class Match {
     for (const slot of lostBastions) this.eliminate(slot);
 
     this.resolveVictory();
+  }
+
+  /**
+   * Tell the owner a hull or a building is gone (docs/ui-ux.md §5).
+   *
+   * Called from the one place a death is made real, so nothing dies unsaid and
+   * nothing is said twice. Two things die there that are no loss of the
+   * player's: ordnance, which was spent, and a deck's craft, which its carrier
+   * builds again and which runs out of cell every two minutes of every fight.
+   */
+  private reportLoss(eid: number): void {
+    const building = hasComponent(this.world, Structure, eid);
+    const hull = hasComponent(this.world, Unit, eid) && !hasComponent(this.world, Craft, eid);
+    if (!building && !hull) return;
+    // A hull in a hold is where its carrier is, as it is to its owner while it lives.
+    const at = hasComponent(this.world, Carried, eid) ? Carried.carrier[eid]! : eid;
+    const loss: Loss = { x: Position.x[at]!, y: Position.y[at]! };
+    if (building) loss.structure = Structure.kind[eid] as StructureKind;
+    else loss.kind = Unit.kind[eid] as UnitKind;
+    const cause = this.world.lossCauses.get(eid);
+    if (cause !== undefined) loss.cause = cause;
+    raiseSelfEvent(this.world, { kind: SelfEventKind.Lost, eid, loss });
   }
 
   /**
@@ -3334,12 +3372,7 @@ export class Match {
       // the one its owner most needs told about.
       const bucket = eventsBySlot.get(pending.slot);
       if (bucket === undefined) continue;
-      // Packs the kind into the low three bits, so it is correct while
-      // SelfEventKind has at most eight members. #1511's `Fired` is the
-      // eighth; a ninth would silently fold two different events on
-      // neighbouring entities into one, which is the kind of bug that never
-      // reproduces. Widen the stride before adding it.
-      const key = pending.eid * 8 + pending.kind;
+      const key = pending.eid * SELF_EVENT_STRIDE + pending.kind;
       const told = seen.get(key);
       if (told !== undefined) {
         // Two pings from one hull inside a pass are a picket's own and an order
@@ -3362,6 +3395,7 @@ export class Match {
         }
       }
       if (pending.idleReason !== undefined) event.idleReason = pending.idleReason;
+      if (pending.loss !== undefined) event.loss = pending.loss;
       bucket.push(event);
     }
     this.world.selfEvents.length = 0;

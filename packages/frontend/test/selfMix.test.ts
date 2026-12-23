@@ -70,6 +70,7 @@ function recorder() {
     exposure: () => calls.push('exposure'),
     breakSilence: () => calls.push('breakSilence'),
     underFire: () => calls.push('underFire'),
+    loss: () => calls.push('loss'),
     notice: () => calls.push('notice'),
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
@@ -524,6 +525,7 @@ describe('one cue for one thing that happened (#2229)', () => {
       [SelfEventKind.Damaged, 'underFire'],
       [SelfEventKind.SourBleed, 'sourBite'],
       [SelfEventKind.HarvesterIdle, 'notice'],
+      [SelfEventKind.Lost, 'loss'],
     ] as const;
     const events = kinds.flatMap(([kind]) => [1, 2, 3, 4].map((unitId) => event(kind, unitId)));
     // Two pickets that have fallen into step stay in step, their cadence being
@@ -547,6 +549,24 @@ describe('one cue for one thing that happened (#2229)', () => {
     // And the next one, a while later, is another.
     mixer.update(frame({ tick: 300, events: [event(SelfEventKind.BreakSilence, 9)] }), 5);
     assert.equal(calls.filter((call) => call === 'breakSilence').length, 2);
+  });
+
+  it('sounds a loss through the engagement the hull died in, and once for a run of them', () => {
+    // Of 250 hulls lost in nine counted matches, 234 died on a hit whose knock the
+    // fight had already spent (#2233).
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    const losses = (): number => calls.filter((call) => call === 'loss').length;
+    mixer.update(frame({ tick: 12, events: [event(SelfEventKind.Damaged, 1)] }), 0);
+    const end = [event(SelfEventKind.Damaged, 1), event(SelfEventKind.Lost, 1)];
+    mixer.update(frame({ tick: 24, events: end }), 0.2);
+    assert.equal(calls.filter((call) => call === 'underFire').length, 1);
+    assert.equal(losses(), 1);
+    assert.equal(mixer.rungAt(1), 'self', 'and the water stands back for it');
+    mixer.update(frame({ tick: 72, events: [event(SelfEventKind.Lost, 2)] }), 1);
+    assert.equal(losses(), 1, 'while it is still sounding, the next is the same');
+    mixer.update(frame({ tick: 180, events: [event(SelfEventKind.Lost, 3)] }), 2.8);
+    assert.equal(losses(), 2);
   });
 
   it('holds a band a moment after the fleet leaves it, and takes a louder one at once', () => {

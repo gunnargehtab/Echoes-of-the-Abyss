@@ -837,6 +837,122 @@ export function playUnderFire(context: AudioContext, destination: AudioNode, at:
 }
 
 /**
+ * How a hull comes apart: when each part of it goes, how hard, and which of the
+ * frames below it goes through. TUNABLE.
+ *
+ * Three rules, and all of them are §4's. The parts are out of order, and end on the
+ * frame they began on, so the whole neither falls, which is the Lid's *dive*, nor
+ * climbs, which is owed to the crush cue's *rise*: nothing is left to do about a
+ * hull that is gone, and a cue that pointed anywhere would be an order nobody can
+ * carry out. They are no beat, which is the Consortium's (§8). And each has rung out
+ * in a fifth of a second, so nothing here is a tone.
+ */
+const BREAKING = [
+  [0, 1.1, 1],
+  [0.17, 0.6, 3],
+  [0.36, 0.93, 0],
+  [0.47, 0.44, 2],
+  [0.76, 0.55, 0],
+  [0.97, 0.31, 3],
+  [1.13, 0.37, 1],
+] as const;
+
+/**
+ * One part going: steel folds a crease at a time, and lets go on the last of them.
+ * Seconds from the first crease, and how hard. Struck once each instead, seven parts
+ * were seven drums.
+ */
+const CREASES = [
+  [0, 0.5],
+  [0.022, 0.3],
+  [0.037, 0.45],
+  [0.066, 0.3],
+  [0.089, 1],
+] as const;
+
+/** The frames, Hz, each with a second mode over it as a plate has, and how sharply they ring. */
+const FRAMES = [231, 338, 517, 749] as const;
+const SECOND_MODE = 2.45;
+const FRAME_Q = 38;
+
+/** How long the rest of the mix stands back for it, seconds. */
+export const LOSS_S = 1.5;
+
+/**
+ * One of your hulls or buildings is gone — docs/audio-direction.md §4, "A loss".
+ *
+ * A hull breaking up, heard through the water: bulkheads folding one after another,
+ * each through steel that rings for a moment after, and the air going out of it. The
+ * blow is one knock and is over; this is several, and goes on.
+ *
+ * What sets the steel ringing is the fold: a push, with the noise of the plate in it.
+ * On the noise alone one loss came out 5 dB over another, because through so narrow a
+ * filter there is hardly any noise to hear, and never the same amount twice.
+ *
+ * Unpanned, for the blow's reason: the log and the scope say which, and where.
+ */
+export function playLoss(context: AudioContext, destination: AudioNode, at: number): void {
+  const biquad = (type: BiquadFilterType, hz: number, q: number): BiquadFilterNode => {
+    const filter = context.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = hz;
+    filter.Q.value = q;
+    return filter;
+  };
+  // No two alike, or the tenth of a match is a recording.
+  const turn = 0.94 + 0.12 * turnOf(at, 3.7);
+  const ends = at + LOSS_S + 0.2;
+  const push = context.createConstantSource();
+  push.start(at);
+  push.stop(ends);
+  const noise = createNoiseSource(context);
+  if (noise !== null) {
+    startNoise(noise, at);
+    noise.stop(ends);
+  }
+  // Water takes the top off whatever comes through this much of it.
+  const water = biquad('lowpass', 2400, BUTTERWORTH_DB);
+  water.connect(destination);
+  // The fold itself, under the ringing: plate, and no one frame's.
+  const fold = biquad('bandpass', 700 * turn, 0.5);
+  fold.connect(water);
+  const ringing = context.createGain();
+  ringing.gain.value = 12;
+  ringing.connect(water);
+  for (const [frame, hz] of FRAMES.entries()) {
+    const gives = context.createGain();
+    gives.gain.value = 0;
+    push.connect(gives);
+    noise?.connect(gives);
+    gives.connect(fold);
+    for (const mode of [hz, hz * SECOND_MODE]) {
+      gives.connect(biquad('bandpass', mode * turn, FRAME_Q)).connect(ringing);
+    }
+    for (const [i, [lagS, weight, through]] of BREAKING.entries()) {
+      if (through !== frame) continue;
+      const from = at + lagS * (0.92 + 0.16 * turnOf(at + i, 5.9));
+      for (const [j, [creaseS, hard]] of CREASES.entries()) {
+        const when = from + creaseS;
+        const last = j === CREASES.length - 1;
+        gives.gain.setTargetAtTime(weight * hard, when, 0.0008);
+        gives.gain.setTargetAtTime(0, when + 0.006, last ? 0.05 : 0.01);
+      }
+    }
+  }
+  // The air. It holds its place too: bubbles thin out and do not slide.
+  strikeNoise(context, destination, at + 0.15, {
+    type: 'bandpass',
+    hz: 520 * turn,
+    toHz: 520 * turn,
+    bendS: 0.1,
+    q: 0.7,
+    peak: 0.5,
+    attackS: 0.3,
+    decayS: 0.26,
+  });
+}
+
+/**
  * Own guns — the recoil, felt through the hull (§5, "Your guns").
  *
  * Low, round and short, with a crack at the front of it: a gun is noise you are

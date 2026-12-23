@@ -131,11 +131,23 @@ It is three sounds because the mechanic is three states, and the split matters m
 
 ### How it relates to the crush cue
 
-**There is no crush cue.** `Damaged` fires for violence only and excludes attrition explicitly (§12), so the bottom of the column is currently silent — and sour exposure is therefore the first attrition the mix has ever voiced. That makes this section a reservation as much as a decision.
+**There is no crush cue.** `Damaged` fires for violence only and excludes attrition explicitly (§12), so the bottom of the column is silent until it has taken a hull ("A loss", below) — and sour exposure is therefore the first attrition the mix has ever voiced. That makes this section a reservation as much as a decision.
 
 If crush is ever given a voice, it **may not be this one**, and not a variant of it. The two share a ledger and nothing else: they are opposite instructions. Crush says *rise*; sour says *dive*. A cue the player cannot resolve into a direction is worse than silence, because it spends their attention and then declines to say what for — and a hull that answers a crush cue by rising into the Lid has been actively misled by the mix.
 
 So the register is claimed here: **sour descends** — the bite falls, the texture is thin and high and asks to be got away from downward. A crush cue must **rise**, and must live in the low band the hull already occupies, where the sour texture deliberately does not go. Neither may be built from the other's material.
+
+### A loss
+
+A hull or a building of the player's that is gone is the largest thing that can happen to their own force, and the mix said nothing of it (#2233). In nine counted matches 589 were lost. 543 of them went on a hit whose knock the fight had already spent, and 27 on no hit at all: the deep took them, or an eruption did.
+
+**It is a hull breaking up.** Bulkheads fold one after another over a second and a half, each through steel that rings for a moment after it, and the air goes out. It is several breaks where a blow is one knock, and nothing in it holds. It stands between a blow and a broken silence in level (§12) and is an own cue like either (§13). It is not panned, for the blow's reason: the log and the scope say which it was, and where.
+
+**It neither falls nor rises.** Falling says *dive*, rising is owed to *rise*, and about a hull that is gone there is nothing left to do. So its breaks are out of order, high and low, and end where they began, and no pitch in it slides. It is not the crush cue the section above reserves. That would be a warning, and this is a death.
+
+**What the deep takes is heard when it has taken it.** The bleeding makes no sound, still, and three missions are built on that ([mission-deep-furrow.md](mission-deep-furrow.md), [mission-radicals.md](mission-radicals.md) and [mission-second-seeding.md](mission-second-seeding.md), §8 in each): a cost being paid has no moment to announce. The end of it has one, and it is the same as any other hull's.
+
+**One sound, whatever took it and however many went.** A Freighter takes its hold down with it on one tick, and a fight being lost loses hulls seconds apart, so a second loss inside the first's second and a half is the first one still (§5). The log has a row for each, and says what took it where the player may be told ([ui-ux.md](ui-ux.md) §5). A sound for each cause would be five to learn, for news that has no answer.
 
 ---
 
@@ -155,7 +167,7 @@ What waits for an echo is the echo, and the lock that comes with it. The contact
 
 **Your guns.** The player's own guns are heard through the hull, low, round and short, under a ping, a blow and the strike, with a crack at the front that a contact has not, or a shot and somebody arriving are both one low thump in the middle. They are noise you are making, which §1's third law says you must hear, and they are not news, so nothing gives way to them. A shot is heard as its snapshot arrives. What is fired in the 0.45 s after it is saved for the next sound, which is heavier for it. Each strays from its snapshot by up to 0.15 s, because kept to them a fight was an exact beat, and that is the Consortium's (§8).
 
-**One thing that happens is one sound** (#2229). A cue sounds once on a tick however many hulls it happened to, for the reason §4 gives about the bite, and a second broken silence or bite within a second and a half is the first one still. An ambush is four hulls breaking silence together, or eight one after another, and as eight copies of one sound it went through the ceiling. The screen keeps them apart, with a ring, a pulse or a row in the log for every hull.
+**One thing that happens is one sound** (#2229). A cue sounds once on a tick however many hulls it happened to, for the reason §4 gives about the bite, and a second broken silence, bite or loss within a second and a half is the first one still. An ambush is four hulls breaking silence together, or eight one after another, and as eight copies of one sound it went through the ceiling. The screen keeps them apart, with a ring, a pulse or a row in the log for every hull.
 
 Every unit that pings also triples its fauna aggro contribution ([bestiary.md](bestiary.md) §2). The Sounder's answering call is a distinct, extremely low, non-directional sound that plays before any fauna contact resolves — the only sound in the game that means *you have made a mistake that is now coming.*
 
@@ -592,6 +604,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | Exposure strike | | -12.6 |
 | A ping, with the two contacts it finds | | -16.8 |
 | Breaking silence | | -17.3 |
+| A hull or a building lost | | -18.4 |
 | A ping that finds nothing | | -19.8 |
 | A blow | | -20.3 |
 | One contact arriving, Tier 2 and Tier 1 | | -21.7, -22.4 |
@@ -608,7 +621,9 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | Score, hull creak to full plant | -45, -43, -39, -36 | -39 to -26 |
 | #663's scene at SIG 35, and at SIG 80 | -25, -22 | -18, -18 |
 
-Two runs agree to about half a decibel, since the noise in the mix is not the same noise. The
+Two runs agree to about half a decibel, since the noise in the mix is not the same noise. A loss is
+never the same twice by design: its row is the middle of sixty, the quietest of them level with a
+blow and the loudest with a broken silence. The
 loudest moment of a case with several contacts is one of many: it moves by up to a decibel and a
 half with where their cycles start. Water turns over too slowly for that, and its rows are read over
 five minutes, as the score's are.
@@ -750,7 +765,7 @@ sound at once).
 **Nothing about the player's own force is inferred.** The Echo pass reports exposure
 directly: `EchoSnapshot.exposure` says how well the player is currently seen, and
 `EchoSnapshot.selfEvents` carries the discrete moments — transmitted, broke silence, was
-lit, was hit, ran out of work. All of it is resolved information about the player's own
+lit, was hit, ran out of work, was lost. All of it is resolved information about the player's own
 units, so it leaks nothing, and the alternative was guessing. A SIG jump could be a broken
 silence, a discharge or a descent; "am I being pinged" cannot be read off own-SIG at all,
 and §5's cue is far too loud to fire on a guess.
@@ -763,6 +778,12 @@ sustained battering into one blow per ten quiet seconds per hull: the log record
 first blow of an engagement (docs/ui-ux.md §5), and the ear and the record share the
 window so they cannot disagree about what one engagement is. Hulls first hit on the same tick
 are one knock and a row each (§5).
+
+**A loss is told whole** (#2233). `Match.reap` is the one place a death is made real, so it is
+where `Lost` is raised, and all 589 of those counted were told, once each. The event says what the
+thing was, where it went down, and what took it when that was the water, the depth or a sinking
+carrier. The client cannot look it up: by then it is in no list, and one of the 589, a site laid
+and shot down between two snapshots, never had been.
 
 **The Lid has a voice.** "The Lid" above is implemented on the self bus: a second continuous
 bed alongside §4's plant bed rather than a mode of it, because a silent hull can be souring
@@ -971,7 +992,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | Exposure (§5) | 0.55 | 0.3 | 0.3 | 0.3 |
 | A contact arriving, for as long as it is news (§3) | — | 0.55 | 0.3 | 0.3 |
 | **A line** | — | — | **1** | 0.5 |
-| An own cue — the ping, a broken silence, a blow, the bite | — | — | 0.55 | 0.3 |
+| An own cue — the ping, a broken silence, a blow, a loss, the bite | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
 **Nothing claims the last row yet.** It is the Sounder's (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.
