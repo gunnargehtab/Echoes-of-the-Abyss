@@ -264,9 +264,12 @@ import { maskTarget, readMaterialMask, type MaskPixels } from './archMask.ts';
 import { installDistanceGrade, setDistanceGrade } from './distanceGrade.ts';
 import {
   duneSource,
+  groundBasaltCells,
+  groundBasaltTexture,
   groundDetailCells,
   groundDetailTexture,
   installGroundDetail,
+  patchGroundBasaltCells,
   patchGroundDetailCells,
   SEABED_DETAIL_ON,
   type GroundDetailUniforms,
@@ -932,7 +935,7 @@ export class PerspectiveView {
   private seabedDetail: boolean;
   /**
    * Whether the High graphics quality's lit ground carries the silt detail,
-   * as relief (seabedDetail.ts, `relief`): wherever Low's skin does, and on
+   * as relief (seabedDetail.ts, `reliefTail`): wherever Low's skin does, and on
    * the free-water study's ground as well. That ground is a smooth bake at
    * Low, and stays one, since Low is High's control and does not move
    * (docs/art-direction.md, "What is built at High"). No stone is seated for
@@ -944,6 +947,9 @@ export class PerspectiveView {
   private detailCells: Uint8Array<ArrayBuffer> | null = null;
   private detailTexture: DataTexture | null = null;
   private detailUniforms: GroundDetailUniforms | null = null;
+  /** Where the lit ground's floor is basalt, which cracks (seabedDetail.ts). High's alone. */
+  private basaltCells: Uint8Array<ArrayBuffer> | null = null;
+  private basaltTexture: DataTexture | null = null;
   /**
    * The map the room named (`setMap`), which says where its dunes' current
    * comes from (#1560). The room names it before it sends the ground
@@ -1700,7 +1706,7 @@ export class PerspectiveView {
     // chart ends at the rim. The detail's cell texture clamps at its edge,
     // so a point past it reads the edge cell's silt, as its fill does.
     let detail: GroundDetailUniforms | null = null;
-    if (cells !== null && this.detailTexture !== null) {
+    if (cells !== null && this.detailTexture !== null && this.basaltTexture !== null) {
       installSurveyInk(material, terrain, cells, false, 'carrier');
       installDisplayVeil(material);
       detail = installGroundDetail(
@@ -1708,7 +1714,7 @@ export class PerspectiveView {
         terrain,
         this.detailTexture,
         duneSource(this.mapId, terrain),
-        'relief'
+        this.basaltTexture
       );
     } else {
       installDisplayVeil(material);
@@ -3605,6 +3611,7 @@ export class PerspectiveView {
       this.terrainMesh = null;
       this.surveyCells?.dispose();
       this.detailTexture?.dispose();
+      this.basaltTexture?.dispose();
       this.terrainGrid = null;
       this.groundShadows?.setGround(null);
       this.seabedCanvas = null;
@@ -3614,6 +3621,8 @@ export class PerspectiveView {
       this.detailCells = null;
       this.detailTexture = null;
       this.detailUniforms = null;
+      this.basaltCells = null;
+      this.basaltTexture = null;
     }
     this.disposeEmbers();
     this.terrainDressing.clear();
@@ -3769,12 +3778,14 @@ export class PerspectiveView {
       }
       if (this.detailTexture !== null) {
         // As relief the Lid's glow lights, not as Low's painted hillshade.
+        this.basaltCells = groundBasaltCells(terrain);
+        this.basaltTexture = groundBasaltTexture(terrain, this.basaltCells);
         this.detailUniforms = installGroundDetail(
           lit,
           terrain,
           this.detailTexture,
           duneSource(this.mapId, terrain),
-          'relief'
+          this.basaltTexture
         );
       }
       installLitGround(lit, this.litSurface.relief, this.litPools);
@@ -4026,6 +4037,10 @@ export class PerspectiveView {
       // Seats read their cell and its ring, which the rebake below covers.
       // The lit ground's detail alone seats none (`litDetail`).
       if (this.seabedDetail) this.stones = stoneSeats(terrain, duneSource(this.mapId, terrain));
+    }
+    if (this.basaltCells !== null && this.basaltTexture !== null) {
+      patchGroundBasaltCells(this.basaltCells, terrain, touched);
+      this.basaltTexture.needsUpdate = true;
     }
     rebakeSeabedCells(
       canvas,

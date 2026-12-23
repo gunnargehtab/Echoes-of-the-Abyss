@@ -32,12 +32,20 @@
  *
  * In every match since #1103, on the standard surfaces only. A development
  * build can turn it off with `?seabed-detail=0`, for an on/off pair.
+ *
+ * All of that is the painted layer, Low's. The lit ground takes the same
+ * silt as relief, and since #2227 shapes it as the seabed the owner named
+ * does: a few long ridges where Low has even dunes, and on a Thermal Vein's
+ * floor the cracks between cooled plates of basalt (`reliefTail`;
+ * docs/art-direction.md, "Long ridges and cracked basalt").
  */
 import {
   ClampToEdgeWrapping,
   DataTexture,
   LinearFilter,
   type Material,
+  type PixelFormat,
+  RedFormat,
   RepeatWrapping,
   RGBAFormat,
   UnsignedByteType,
@@ -128,6 +136,21 @@ export function groundDetailCells(terrain: TerrainPayload): Uint8Array<ArrayBuff
   return out;
 }
 
+/** Every cell of a ground delta's rectangle, held to the map. */
+function forTouched(
+  terrain: Pick<TerrainPayload, 'cols' | 'rows'>,
+  touched: { col0: number; row0: number; col1: number; row1: number },
+  visit: (index: number) => void
+): void {
+  const col0 = Math.max(0, touched.col0);
+  const row0 = Math.max(0, touched.row0);
+  const col1 = Math.min(terrain.cols - 1, touched.col1);
+  const row1 = Math.min(terrain.rows - 1, touched.row1);
+  for (let row = row0; row <= row1; row++) {
+    for (let col = col0; col <= col1; col++) visit(row * terrain.cols + col);
+  }
+}
+
 /**
  * Rewrite the cells a ground delta touched, in place (#434). A cell's
  * strengths read nothing but the cell itself, so the touched rectangle is all
@@ -138,24 +161,53 @@ export function patchGroundDetailCells(
   terrain: TerrainPayload,
   touched: { col0: number; row0: number; col1: number; row1: number }
 ): void {
-  const col0 = Math.max(0, touched.col0);
-  const row0 = Math.max(0, touched.row0);
-  const col1 = Math.min(terrain.cols - 1, touched.col1);
-  const row1 = Math.min(terrain.rows - 1, touched.row1);
-  for (let row = row0; row <= row1; row++) {
-    for (let col = col0; col <= col1; col++) writeCell(cells, terrain, row * terrain.cols + col);
-  }
+  forTouched(terrain, touched, (index) => writeCell(cells, terrain, index));
 }
 
 /**
- * The strengths as a texture. Linear filtering does the bake's `lerp2`: with
+ * A byte a cell: whole where its floor is basalt, which is a Thermal Vein's
+ * open to the water, and none anywhere else. The lit ground cracks by it
+ * (`reliefTail`). It is a texture of its own because Low's four channels are
+ * all taken, and Low's texture does not move.
+ */
+export function groundBasaltCells(terrain: TerrainPayload): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(terrain.cols * terrain.rows);
+  for (let i = 0; i < out.length; i++) out[i] = basaltByte(terrain, i);
+  return out;
+}
+
+function basaltByte(
+  terrain: Pick<TerrainPayload, 'biomes' | 'floor' | 'ceiling'>,
+  index: number
+): number {
+  const open = terrain.ceiling[index]! <= terrain.floor[index]!;
+  return open && terrain.biomes[index] === Biome.ThermalVein ? 255 : 0;
+}
+
+/** `patchGroundDetailCells`, for the basalt. */
+export function patchGroundBasaltCells(
+  cells: Uint8Array,
+  terrain: TerrainPayload,
+  touched: { col0: number; row0: number; col1: number; row1: number }
+): void {
+  forTouched(terrain, touched, (index) => {
+    cells[index] = basaltByte(terrain, index);
+  });
+}
+
+/**
+ * A texel a cell. Linear filtering does the bake's `lerp2`: with
  * texel centres on cell centres, a fragment between four cells gets their
  * bilinear blend, so the amount of texture fades across a biome edge while
  * the field itself stays continuous. Linear data, no mipmaps: the layer is
  * gone long before a cell shrinks under a pixel.
  */
-export function groundDetailTexture(terrain: TerrainPayload, cells: Uint8Array<ArrayBuffer>) {
-  const texture = new DataTexture(cells, terrain.cols, terrain.rows, RGBAFormat, UnsignedByteType);
+function cellTexture(
+  terrain: Pick<TerrainPayload, 'cols' | 'rows'>,
+  cells: Uint8Array<ArrayBuffer>,
+  format: PixelFormat
+): DataTexture {
+  const texture = new DataTexture(cells, terrain.cols, terrain.rows, format, UnsignedByteType);
   // Clamped, never repeated: past the map's edge the study's outer ground
   // reads the edge cell's silt (#1904), not the opposite edge's.
   texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
@@ -164,6 +216,16 @@ export function groundDetailTexture(terrain: TerrainPayload, cells: Uint8Array<A
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
   return texture;
+}
+
+/** The strengths as a texture. */
+export function groundDetailTexture(terrain: TerrainPayload, cells: Uint8Array<ArrayBuffer>) {
+  return cellTexture(terrain, cells, RGBAFormat);
+}
+
+/** The basalt as a texture: one channel, 1 KiB on a 32 × 32 map. */
+export function groundBasaltTexture(terrain: TerrainPayload, cells: Uint8Array<ArrayBuffer>) {
+  return cellTexture(terrain, cells, RedFormat);
 }
 
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
@@ -246,7 +308,7 @@ export function groundNoiseTexture(): DataTexture {
  * texture, and shifting the coordinate by the smoothstep of its fraction makes
  * the bilinear filter interpolate it as value noise does.
  */
-function fragmentPars(): string {
+function fragmentPars(mode: GroundDetailMode): string {
   return `
 uniform sampler2D uGroundDetail;
 uniform sampler2D uGroundNoise;
@@ -257,17 +319,75 @@ vec4 groundNoise(vec2 x) {
   vec2 t = x - i;
   return texture2D(uGroundNoise, (i + t * t * (3.0 - 2.0 * t) + 0.5) / ${f(NOISE_SIZE)});
 }
+${mode === 'relief' ? basaltPars() : ''}`;
+}
+
+/**
+ * The cooled plates (`HIGH_GRAPHICS.CRACK`): one middle to a cell of a square
+ * lattice, off the noise texture's bytes, and a crack where two plates' middles
+ * stand as far off. Read at `x`, in plates, it gives how far the nearest crack
+ * is, in plates, and a number in [0, 1) that its width goes by. Each crack has
+ * a number of its own, the same from either side of it. `x` takes the numbers
+ * of the cracks within `MEET` of it, the nearer by far the most: on a crack
+ * that is the crack's own, and where cracks meet it is between theirs, so a
+ * wide crack narrows into a fine one and no width jumps.
+ *
+ * Nine fetches, the cell and its eight neighbours, are enough: `JITTER` holds
+ * every plate that borders a crack inside them. The second loop fetches
+ * nothing. It asks each neighbour rather than the second nearest alone, whose
+ * border is not always the nearest one away from a crack.
+ */
+function basaltPars(): string {
+  const { JITTER, MEET } = HIGH_GRAPHICS.CRACK;
+  return `uniform sampler2D uGroundBasalt;
+vec2 basaltCrack(vec2 x) {
+  vec2 cell = floor(x);
+  vec2 at = x - cell;
+  vec3 plates[9];
+  vec3 home = vec3(9.0);
+  float least = 99.0;
+  for (int k = 0; k < 9; k++) {
+    vec2 beside = vec2(float(k % 3), float(k / 3)) - 1.0;
+    vec3 byte = texelFetch(uGroundNoise, ivec2(mod(cell + beside, ${f(NOISE_SIZE)})), 0).rgb;
+    plates[k] = vec3(beside + ${f((1 - JITTER) / 2)} + ${f(JITTER)} * byte.xy - at, byte.z);
+    float off = dot(plates[k].xy, plates[k].xy);
+    if (off < least) {
+      least = off;
+      home = plates[k];
+    }
+  }
+  float nearest = 99.0;
+  vec2 numbers = vec2(0.0);
+  for (int k = 0; k < 9; k++) {
+    vec2 across = plates[k].xy - home.xy;
+    float apart = length(across);
+    if (apart > 1e-3) {
+      float away = 0.5 * dot(plates[k].xy + home.xy, across) / apart;
+      float say = max(1.0 / max(away, 1e-4) - ${f(1 / MEET)}, 0.0);
+      numbers += say * say * vec2(fract(plates[k].z + home.z), 1.0);
+      nearest = min(nearest, away);
+    }
+  }
+  return vec2(nearest, numbers.x / max(numbers.y, 1e-6));
+}
 `;
 }
 
 function fragmentMain(mode: GroundDetailMode): string {
   const d = SEABED_DETAIL;
+  // The one wave under both ends of the layer: Low's dunes, and the lit
+  // ground's ridges, which are fewer and wander less for their spacing.
+  const { SPACING_M, LEE, MEANDER } = HIGH_GRAPHICS.RIDGE;
+  const wave =
+    mode === 'relief'
+      ? { spacingM: SPACING_M, lee: LEE, meander: MEANDER }
+      : { spacingM: d.DUNE_M, lee: d.DUNE_LEE, meander: [d.MEANDER_CYCLES, d.MEANDER_FINE_CYCLES] };
   const [lx, lz] = lightHeading();
-  const stoss = 1 - d.DUNE_LEE;
+  const stoss = 1 - wave.lee;
   const rippleStoss = 1 - d.RIPPLE_LEE;
   // A lee face as steep as a full-patch dune's steepest reaches the end of
   // the term: the smoothstep profile's peak slope is 1.5 per cycle over the lee.
-  const leeNorm = (d.DUNE_M * d.DUNE_LEE) / 1.5;
+  const leeNorm = (wave.spacingM * wave.lee) / 1.5;
   return `
 {
   vec2 gp = vSurveyXZ;
@@ -283,7 +403,7 @@ function fragmentMain(mode: GroundDetailMode): string {
   // coarse fetch's second channel is the patch field that fades the dunes.
   vec4 gN1 = groundNoise(gp / ${f(d.MEANDER_M)});
   vec4 gN2 = groundNoise(gp / ${f(d.MEANDER_FINE_M)} + 37.0);
-  float gWarp = ${f(d.MEANDER_CYCLES)} * gN1.r + ${f(d.MEANDER_FINE_CYCLES)} * gN2.r;
+  float gWarp = ${f(wave.meander[0]!)} * gN1.r + ${f(wave.meander[1]!)} * gN2.r;
   // Its world gradient from its screen derivatives: the meander is smooth
   // over many pixels, so a quad's difference is its slope, and no fetch is
   // spent on it. Clamped where a silhouette makes the quad a poor witness.
@@ -302,14 +422,14 @@ function fragmentMain(mode: GroundDetailMode): string {
   // off the map; the floor only keeps a stray uniform from dividing by zero.
   vec2 gFrom = gp - uDuneSource;
   float gReach = max(length(gFrom), 1.0);
-  float gCycle = gReach / ${f(d.DUNE_M)} + gWarp;
-  vec2 gCycleGrad = gFrom / (gReach * ${f(d.DUNE_M)}) + gWarpGrad;
+  float gCycle = gReach / ${f(wave.spacingM)} + gWarp;
+  vec2 gCycleGrad = gFrom / (gReach * ${f(wave.spacingM)}) + gWarpGrad;
   float gT = fract(gCycle);
   float gRise = clamp(gT / ${f(stoss)}, 0.0, 1.0);
-  float gFall = clamp((gT - ${f(stoss)}) / ${f(d.DUNE_LEE)}, 0.0, 1.0);
+  float gFall = clamp((gT - ${f(stoss)}) / ${f(wave.lee)}, 0.0, 1.0);
   bool gLee = gT >= ${f(stoss)};
   float gProfile = gLee ? 1.0 - gFall * gFall * (3.0 - 2.0 * gFall) : gRise * gRise * (3.0 - 2.0 * gRise);
-  float gSlope = gLee ? -6.0 * gFall * (1.0 - gFall) / ${f(d.DUNE_LEE)}
+  float gSlope = gLee ? -6.0 * gFall * (1.0 - gFall) / ${f(wave.lee)}
                       : 6.0 * gRise * (1.0 - gRise) / ${f(stoss)};
   float gPatch = mix(${f(d.PATCH_FLOOR)}, 1.0, gN1.g);
   // A hillshade about flat ground: a face turned from the light (the ground
@@ -337,7 +457,7 @@ function fragmentMain(mode: GroundDetailMode): string {
   float gScour = smoothstep(0.52, 0.78, 0.65 * gS1.r + 0.35 * gS2.g) - ${f(SCOUR_MEAN)};
 
   // Ripples: the dunes' meander at their own spacing, lying in the troughs.
-  float gRCycle = (gReach + gWarp * ${f(d.DUNE_M)}) / ${f(d.RIPPLE_M)} + 0.6 * gS1.a;
+  float gRCycle = (gReach + gWarp * ${f(wave.spacingM)}) / ${f(d.RIPPLE_M)} + 0.6 * gS1.a;
   float gR = fract(gRCycle);
   // Centred over its own cycle: the lee darkens and the rest lifts as much.
   float gRLee = (gR >= ${f(rippleStoss)}
@@ -378,31 +498,72 @@ function paintTail(): string {
  * The lit ground's end of it (litGround.ts; docs/art-direction.md, "What is
  * built at High"). A hillshade is a light standing in a quarter, and there is
  * no sun below the Lid (limit 1): the Lid's glow comes from the whole water
- * above. So the same dunes, ripples and scours are handed over as relief
- * instead: how much of that water each hollow hides from the ground in it,
- * which the lit sum takes off the Lid's glow and off the pools alike. A
- * dune's trough and the foot of its lee lose most, its crest nothing; a
- * ripple's lee and a scour's hollow the same way. Nothing here lifts: the
- * crest takes the light level ground takes, so the brightest ground the Lid
- * lights is the bake's (test/litGround.test.ts).
+ * above. So the silt is handed over as relief instead: how much of that water
+ * each hollow hides from the ground in it, which the lit sum takes off the
+ * Lid's glow and off the pools alike. Nothing here lifts: a crest and the
+ * middle of a plate take the light level ground takes, so the brightest
+ * ground the Lid lights is the bake's (test/litGround.test.ts).
+ *
+ * Its shape is the seabed the owner named (#2227; docs/art-direction.md,
+ * "Long ridges and cracked basalt"). A ridge's lee is short, so its shade
+ * starts at the crest and dies away up the next slope, over silt that keeps
+ * its ripples and little of its scours. A Thermal Vein's floor cracks
+ * between cooled plates. Rock is as it was.
  *
  * The grain is not relief. It is the silt's own colour, and stays painted
  * into the albedo as Low paints it, under the same cap.
  */
 function reliefTail(): string {
   const d = SEABED_DETAIL;
+  const { LEE, RUN_M, FADE, LIP, SKIRT, SCOUR } = HIGH_GRAPHICS.RIDGE;
+  const { PLATE_M, BEND, HALF_M, DEPTH, EDGE, EDGE_M } = HIGH_GRAPHICS.CRACK;
   const rippleStoss = 1 - d.RIPPLE_LEE;
-  return `  // A dune's hollow: deepest along the trough at the foot of the lee.
-  float gDuneHollow = gPatch * (1.0 - gProfile) * (1.0 - gProfile);
-  // A ripple's is its lee, in a dune's trough, at every heading: no face is
+  // The least any silt drifts, so a floor drifting that much or more is silt whole.
+  const leastDrift = Math.min(
+    ...Object.values(d.STRENGTH)
+      .map((row) => row[0])
+      .filter((dunes) => dunes > 0)
+  );
+  return `  // A ridge's hollow: deepest at the foot of its lee. It fades in and out
+  // on a row of the lattice that is its own, read across the current, so
+  // most run a long way and neighbours seldom end together. The count of
+  // ridges steps at a crest, where there is no hollow to show the step.
+  float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);
+  float gRun = groundNoise(vec2(gDown.x / ${f(RUN_M)}, floor(gCycle + ${f(LEE)}))).g;
+  float gRidgeHollow = smoothstep(${f(FADE[0])}, ${f(FADE[1])}, gRun) *
+                       mix(pow(gFoot, ${f(LIP)}), gFoot * gFoot, ${f(SKIRT)});
+  // A ripple's is its lee, in a ridge's trough, at every heading: no face is
   // turned from a light that stands nowhere.
   float gRippleHollow =
       (gR >= ${f(rippleStoss)} ? sin(PI * (gR - ${f(rippleStoss)}) / ${f(d.RIPPLE_LEE)}) : 0.0) *
       (1.0 - gProfile) *
       smoothstep(${f(d.RIPPLE_PX[0])}, ${f(d.RIPPLE_PX[1])}, ${f(d.RIPPLE_M)} / gMpp);
-  // A scour's is the hollow itself, uncentred: the mean is the light's to lose.
-  float gScourHollow = gScour + ${f(SCOUR_MEAN)};
-  float gHollow = dot(gStrength.rgb, vec3(gDuneHollow, gRippleHollow, gScourHollow));
+  // A scour's is the hollow itself, uncentred: the mean is the light's to
+  // lose. Silt and basalt keep a share of theirs, and rock, which has little
+  // else, the whole.
+  float gBasalt = texture2D(uGroundBasalt, gp / uGroundDetailSize).r;
+  float gQuiet = min(1.0, gStrength.r / ${f(leastDrift)} + gBasalt);
+  float gScourHollow = mix(1.0, ${f(SCOUR)}, gQuiet) * (gScour + ${f(SCOUR_MEAN)});
+  // The cracks, where the floor is basalt. Turned off the lattice's axes, and
+  // bent by what the scours' two fetches have left over. As the basalt gives
+  // out toward the silt they end one by one, each at a share of its own. One
+  // narrower than a pixel keeps its share of the pixel rather than its depth.
+  float gCrackHollow = 0.0;
+  if (gBasalt * gFade > 0.0) {
+    vec2 gCrack = basaltCrack(mat2(0.825, 0.565, -0.565, 0.825) * gp / ${f(PLATE_M)} +
+                              ${f(BEND[0])} * (gS1.gb - 0.5) + ${f(BEND[1])} * (gS2.rb - 0.5));
+    float gOffM = ${f(PLATE_M)} * gCrack.x;
+    float gHalfM = mix(${f(HALF_M[0])}, ${f(HALF_M[1])}, gCrack.y * gCrack.y);
+    float gSeam = (1.0 - smoothstep(0.5 * gHalfM, gHalfM + gMpp, gOffM)) *
+                  gHalfM / (gHalfM + 0.5 * gMpp);
+    gCrackHollow = smoothstep(0.0, 0.3, gBasalt - 0.6 * gCrack.y) *
+                   (${f(DEPTH)} * gSeam + ${f(EDGE)} * (1.0 - smoothstep(0.0, ${f(EDGE_M)}, gOffM)));
+  }
+  // Held to the layer's cap: a crack stands whole on basalt the silt still
+  // half covers, where a ridge may run through it.
+  float gHollow = min(
+      dot(gStrength.rgb, vec3(gRidgeHollow, gRippleHollow, gScourHollow)) + gCrackHollow,
+      ${f(d.MAX_SUM)} - gStrength.a);
   echoesLitSky = exp(-${f(HIGH_GRAPHICS.GROUND.HOLLOW)} * gFade * gHollow);
   float gGain = min(1.0 - gFade * gStrength.a * clamp(gGrain, -1.0, 1.0), ${f(1 + DETAIL_LIFT)});
   diffuseColor.rgb = surveyDecode(surveyEncode(diffuseColor.rgb) * gGain);`;
@@ -413,7 +574,7 @@ function reliefTail(): string {
  * quality; `relief` is the lit ground's at High, which is installed after
  * this and owns `echoesLitSky` (litGround.ts `installLitGround`).
  */
-export type GroundDetailMode = 'paint' | 'relief';
+type GroundDetailMode = 'paint' | 'relief';
 
 export interface GroundDetailUniforms {
   uGroundDetail: { value: DataTexture };
@@ -427,16 +588,18 @@ export interface GroundDetailUniforms {
  * Patch the terrain's material to shade the silt detail. Install after the
  * survey ink: it reads the ink's world position (`vSurveyXZ`) and its sRGB
  * transfer, chains the ink's hook and key, and lands right after the bake's
- * colour — before the veil (veilShading.ts), the ink and the fog. `mode` is
- * `relief` for the lit ground alone, which is then installed after it.
+ * colour — before the veil (veilShading.ts), the ink and the fog. `basalt`
+ * (`groundBasaltTexture`) is the lit ground's alone, which is then installed
+ * after it: handing one over is what ends the layer as `relief`.
  */
 export function installGroundDetail(
   material: Material,
   terrain: TerrainPayload,
   texture: DataTexture,
   source: [number, number] = duneSource(null, terrain),
-  mode: GroundDetailMode = 'paint'
+  basalt: DataTexture | null = null
 ): GroundDetailUniforms {
+  const mode: GroundDetailMode = basalt === null ? 'paint' : 'relief';
   const uniforms: GroundDetailUniforms = {
     uGroundDetail: { value: texture },
     uGroundNoise: { value: groundNoiseTexture() },
@@ -448,12 +611,13 @@ export function installGroundDetail(
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
+    if (basalt !== null) shader.uniforms.uGroundBasalt = { value: basalt };
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${fragmentPars()}`)
+      .replace('#include <common>', `#include <common>\n${fragmentPars(mode)}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${fragmentMain(mode)}`);
   };
   material.customProgramCacheKey = () =>
-    `${key}:seabed-detail-5${mode === 'relief' ? '-relief-1' : ''}`;
+    `${key}:seabed-detail-5${mode === 'relief' ? '-relief-2' : ''}`;
   material.needsUpdate = true;
   return uniforms;
 }
