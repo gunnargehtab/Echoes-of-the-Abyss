@@ -214,9 +214,51 @@ export class StubElement {
   }
 
   appendChild<T extends StubElement>(child: T): T {
+    child.parentNode?.removeChild(child);
     child.parentNode = this;
     this.childNodes.push(child);
     return child;
+  }
+
+  /**
+   * The rest of the node API the glass layer builds its panes with
+   * (`glassLayer.ts`): a pane is inserted as its host's first child and
+   * rebuilt by replacing its children. Modelled on the tree, so a test can
+   * count the panes a renderer left behind.
+   */
+  className = '';
+  /** Held as written: nothing in the client reads markup back. */
+  innerHTML = '';
+  private readonly attributes = new Map<string, string>();
+
+  setAttribute(name: string, value: string): void {
+    this.attributes.set(name, String(value));
+  }
+
+  getAttribute(name: string): string | null {
+    return this.attributes.get(name) ?? null;
+  }
+
+  get firstChild(): StubElement | null {
+    return this.childNodes[0] ?? null;
+  }
+
+  insertBefore<T extends StubElement>(child: T, before: StubElement | null): T {
+    child.parentNode?.removeChild(child);
+    const at = before === null ? -1 : this.childNodes.indexOf(before);
+    child.parentNode = this;
+    if (at < 0) this.childNodes.push(child);
+    else this.childNodes.splice(at, 0, child);
+    return child;
+  }
+
+  append(...children: StubElement[]): void {
+    for (const child of children) this.appendChild(child);
+  }
+
+  replaceChildren(...children: StubElement[]): void {
+    for (const child of [...this.childNodes]) this.removeChild(child);
+    this.append(...children);
   }
 
   removeChild(child: StubElement): void {

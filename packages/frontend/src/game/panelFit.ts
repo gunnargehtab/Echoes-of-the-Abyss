@@ -15,7 +15,7 @@
  * smaller than 100% does, because the console it raised took their room.
  *
  * `.objectives`' width rule divides by `--panel-type` too, so the override
- * widens the panel as its type shrinks, up to its 340-unit cap. That is wanted:
+ * widens the panel as its type shrinks, up to its 288-unit cap. That is wanted:
  * a wider line wraps less, which is height the fit does not have to take out of
  * the type.
  */

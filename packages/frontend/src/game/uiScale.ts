@@ -40,23 +40,33 @@ export const panelType = (uiScale: number) => (uiScale <= 1 ? 1 : Math.sqrt(uiSc
  * what the blocks hold: nothing sits behind a tab, so production stops being
  * something a commander has to go and look for.
  *
- * 208 is a *pixel* height rather than a fraction, like the bar it replaces, so
- * a short window gives up proportionally more of itself — 19% of a 1080p frame
- * and 23% of a 900px one. That is inherent to a console whose rows have a
+ * 246 is a *pixel* height rather than a fraction, like the bar it replaces, so
+ * a short window gives up proportionally more of itself — 23% of a 1080p frame
+ * and 27% of a 900px one. That is inherent to a console whose rows have a
  * minimum size (§11's 44 px target floor is what sets it), and `uiScale` is the
- * knob for wanting it bigger rather than the window height.
+ * knob for wanting it bigger rather than the window height. It was 208 until
+ * the glass (§2, #2182): a block holds its rim band, its title and three rows
+ * of 44 px cells, none of them on the band, and the tabs over it are 44 px.
  */
-export const CONSOLE_HEIGHT = 208;
+export const CONSOLE_HEIGHT = 246;
 
-/** Top resource strip. */
-export const TOP_BAR_HEIGHT = 52;
+/**
+ * The strip's pane: 60 units tall, 6 under the screen's top and 8 in from
+ * each side, as the glass frames draw it (docs/ui-ux.md §12.5, "What stands on
+ * the glass", #2182). Each readout is an icon and a label over its value, and
+ * the two lines need the 60.
+ */
+export const STRIP_PANE = { top: 6, side: 8, height: 60 } as const;
+
+/** The strip's whole claim on the screen's top: its pane and the gap above it. */
+export const TOP_BAR_HEIGHT = STRIP_PANE.top + STRIP_PANE.height;
 
 /** The hint line over the console — why a press did nothing (§2). */
 export const HINT_LINE_HEIGHT = 20;
 
 /**
  * Between the strip's foot and a floating panel's head. App.css restates the
- * strip and this as the `60px` in `.objectives`' and the contact log's `top`.
+ * strip and this as the `74px` in `.objectives`' and the contact log's `top`.
  * Also the gap between the ribbon's label column and the orders panel.
  */
 const PANEL_GAP = 8;
@@ -73,42 +83,94 @@ const HINT_BREATH = 4;
  */
 export const HINT_ROW_UNITS = CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
 
-/** The depth ribbon's strip: its left edge, in from the window's (§8). */
-export const RIBBON_X = 12;
+/** The depth ribbon's pane (§12.5, "The depth ladder"): in from the window's edge, and its width. */
+export const RIBBON_PANE_X = 8;
+export const RIBBON_PANE_WIDTH = 30;
 
-/** The depth ribbon's strip width; a hull's marker overhangs it by 3 a side. */
-export const RIBBON_WIDTH = 14;
+/** The tube's width, down the pane's middle. */
+export const RIBBON_WIDTH = 12;
 
-/** Between the strip's right edge and its band and duct labels. */
-export const RIBBON_LABEL_GAP = 5;
+/** The tube's left edge. */
+export const RIBBON_X = RIBBON_PANE_X + (RIBBON_PANE_WIDTH - RIBBON_WIDTH) / 2;
+
+/** Between the pane's top and foot and the tube's round ends. */
+export const RIBBON_END = 14;
+
+/** Where the ladder's names start: 6 clear of the pane. */
+export const RIBBON_LABEL_X = RIBBON_PANE_X + RIBBON_PANE_WIDTH + 6;
 
 /**
- * The label column right of the strip: `SHELF` and `ABYSS`, five characters
- * of 9 px monospace. A monospace advance runs 0.55 to 0.6 em across the
- * `FONT_DATA` stack, so 28 holds five at 0.6 with a pixel to spare, and
- * still five at 0.62. The
- * renderer smoke test measures the real labels against it.
+ * The names' column: `ABYSS`, the widest, is 43 in Saira at 12 px and weight
+ * 600, spaced 0.96. The frames' (docs/ui-ux.md §12.5, "The depth ladder"); the
+ * renderer smoke test measures the labels it draws against it.
  */
-export const RIBBON_LABEL_ROOM = 28;
+export const RIBBON_LABEL_ROOM = 44;
 
 /**
- * The left edge the depth ribbon claims, labels included, plus a panel's gap:
- * 67 today. GameCanvas hands it to CSS as `--ribbon-units`, which the orders
- * panel's `left` takes, so §2's "clear of the depth ribbon" reads the ribbon's
- * own geometry. The panel sat at 40, clear of the strip but over its labels:
- * `SHELF` was under it in every match (#1650).
+ * The left edge the depth ribbon claims, names included, plus a panel's gap:
+ * 96 today, the frames' orders panel's. GameCanvas hands it to CSS as
+ * `--ribbon-units`, which the orders panel's `left` takes, so §2's "clear of
+ * the depth ribbon" reads the ribbon's own geometry. The panel sat at 40 once,
+ * clear of the strip but over its labels: `SHELF` was under it in every match
+ * (#1650).
  */
-export const RIBBON_UNITS =
-  RIBBON_X + RIBBON_WIDTH + RIBBON_LABEL_GAP + RIBBON_LABEL_ROOM + PANEL_GAP;
+export const RIBBON_UNITS = RIBBON_LABEL_X + RIBBON_LABEL_ROOM + PANEL_GAP;
 
-/** Between the depth ribbon's foot and the console's top. */
-export const RIBBON_BOTTOM_PAD = 16;
-
-/** How far above the ribbon's foot its depth readout's top is drawn. */
-export const RIBBON_READOUT_RISE = 14;
+/** The ribbon's pane's top, level with the orders panel's. */
+export const RIBBON_TOP = TOP_BAR_HEIGHT + PANEL_GAP;
 
 /**
- * The chrome above and below the water, in HUD units: 292 today. The held
+ * The depth readout's capsule and the hint's (docs/ui-ux.md §2, #2182): 44
+ * units tall, the console's tab height. The readout's stands at the ribbon's
+ * foot always, 18 clear of the console; the hint's, centred, 8 clear of it,
+ * only while the hint carries a refusal or an armed key's prompt. The frames
+ * draw them on those two rows, which the owner took on 21 December 2026.
+ */
+export const CAPSULE_HEIGHT = 44;
+
+/** Between the hint capsule's foot and the console, and between the ribbon's foot and the readout's. */
+export const CAPSULE_GAP = 8;
+
+/** The hint capsule's top above the console's: 52. */
+export const CAPSULE_RISE = CAPSULE_GAP + CAPSULE_HEIGHT;
+
+/** Between the readout capsule's foot and the console: the frames' 18. */
+export const READOUT_GAP = 18;
+
+/** The readout capsule's top above the console's: 62. */
+export const READOUT_RISE = READOUT_GAP + CAPSULE_HEIGHT;
+
+/** Between the ribbon's pane's foot and the console's top: its readout's capsule, its gap and one more. */
+export const RIBBON_BOTTOM_PAD = READOUT_RISE + CAPSULE_GAP;
+
+/** The readout capsule's left edge, the ribbon's pane's. */
+export const READOUT_X = RIBBON_PANE_X;
+
+/** The readout capsule's least width, the frames' (docs/ui-ux.md §2). */
+export const READOUT_MIN_WIDTH = 144;
+
+/** Between a capsule's rim and its words, each side: the frames' 22. */
+export const CAPSULE_PAD = 22;
+
+/**
+ * The mission log's widest and its offset from the window's right edge, in
+ * HUD units: App.css's `.mission-log` `width` and `right`, which
+ * `rendererSmoke.test.ts` reads back so the two cannot drift apart.
+ */
+export const MISSION_LOG_WIDTH = 340;
+export const MISSION_LOG_RIGHT = 10;
+
+/**
+ * How far the hint's capsule keeps from each edge of the screen: the mission
+ * log's width and its offset, and a capsule's gap. The log's foot stands on
+ * the hint row (`HINT_ROW_UNITS`), 24 over the console, and the capsule rises
+ * to 52, so a capsule wider than this would run under the log. Centred, it
+ * keeps the same from the left, where the readout's capsule is.
+ */
+export const HINT_CAPSULE_EDGE = MISSION_LOG_WIDTH + MISSION_LOG_RIGHT + CAPSULE_GAP;
+
+/**
+ * The chrome above and below the water, in HUD units: 344 today. The held
  * scale reads it, so the strip, console, hint line and breath take at most
  * §11's share of the window.
  */
@@ -116,23 +178,24 @@ export const CHROME_UNITS =
   TOP_BAR_HEIGHT + PANEL_GAP + CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
 
 /**
- * The height the orders panel's cap takes off the screen, in HUD units: 302
+ * The height the orders panel's cap takes off the screen, in HUD units: 386
  * today. GameCanvas hands it to CSS as `--panel-cap-units`, which
  * `.objectives`' max-height takes.
  *
  * It is the chrome less the hint line, plus whichever stands taller over the
- * console: the hint line, or the ribbon's depth readout at its foot. The
- * readout's top is 30 units above the console and the hint line's 20, and a
- * preview such as `DIVE · BREAKS SILENCE` runs right under the panel, so a cap
- * read off the hint line alone let the panel's foot, border and all, cover
- * the readout's top 8 units (#1668). Not folded into `CHROME_UNITS`: the readout is drawn over the
- * water rather than taken from it, so the held scale does not spend it.
+ * console: the hint line, or the capsules, the depth readout's at the ribbon's
+ * foot and the hint's while it carries a refusal or a prompt. The readout's top
+ * is 62 units above the console, the hint capsule's 52 and the hint line's 20, and a preview such as
+ * `DIVE · BREAKS SILENCE` runs right under the panel, so a cap read off the
+ * hint line alone let the panel's foot, border and all, cover the readout's top
+ * (#1668). Not folded into `CHROME_UNITS`: the capsules are drawn over the
+ * water rather than taken from it, so the held scale does not spend them.
  */
 export const PANEL_CAP_UNITS =
   TOP_BAR_HEIGHT +
   PANEL_GAP +
   CONSOLE_HEIGHT +
-  Math.max(HINT_LINE_HEIGHT, RIBBON_BOTTOM_PAD + RIBBON_READOUT_RISE) +
+  Math.max(HINT_LINE_HEIGHT, CAPSULE_RISE, READOUT_RISE) +
   HINT_BREATH;
 
 /** SPEC — docs/ui-ux.md §11: the most of the window's height chrome may take. */
@@ -145,7 +208,7 @@ const CHROME_SHARE_MAX = 0.5;
  * The strip and the console grow with the scale while the window does not, so
  * at 200% on a 1366x768 screen they left 92 units of water between them, and
  * no legible type fits the orders panel in that. Held so the chrome takes at
- * most half the height, the scale reaches 200% only in a window 1,168 px tall.
+ * most half the height, the scale reaches 200% only in a window 1,376 px tall.
  * The setting itself is kept, so a taller window draws what was asked for.
  * Never below the setting's own minimum, which the renderer clamps to anyway.
  *

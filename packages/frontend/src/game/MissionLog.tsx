@@ -17,6 +17,7 @@ import { useEffect, useId, useRef } from 'react';
 import { SIM } from '@echoes/shared';
 import type { MissionLine } from '../net/GameClient.ts';
 import { PanelFoldButton, foldedOut, usePanelFold } from './panelFold.tsx';
+import { GlassBacking } from './GlassBacking.tsx';
 
 /**
  * Match clock from the simulation tick, in the contact log's format on
@@ -52,6 +53,7 @@ export function MissionLog({ lines }: MissionLogProps) {
 
   return (
     <section className={folded ? 'mission-log folded' : 'mission-log'} aria-label="Mission log">
+      <GlassBacking />
       <header className="mission-log-title">
         <PanelFoldButton
           title="IN THE WATER"
