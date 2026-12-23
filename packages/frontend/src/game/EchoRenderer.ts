@@ -252,6 +252,7 @@ import {
   type ContactAudioFrame,
 } from '../audio/contactMixer.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
+import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
 import {
   TUNED,
@@ -295,6 +296,7 @@ import {
   structureTexture,
 } from './structureTextures.ts';
 import { contactFidelity, ghostedHullTrack } from './trackFidelity.ts';
+import { VentWatch, type VentBurst } from './ventWatch.ts';
 import {
   TRACK_HIT_DOT_PX,
   TRACK_HIT_FLASH_ALPHA,
@@ -2979,6 +2981,8 @@ export class EchoRenderer {
   private previousStructures: OwnStructure[] = [];
   /** Where each hull or building went down, for the scope (§5). */
   private readonly losses: { x: number; y: number; atMs: number }[] = [];
+  /** Which vents the player's own hulls stand over, and which of them went off. */
+  private readonly ventWatch = new VentWatch();
 
   private destroyed = false;
   private detachInput: (() => void) | null = null;
@@ -8142,6 +8146,7 @@ export class EchoRenderer {
     this.lastTick = 0;
     this.underFire.clear();
     this.losses.length = 0;
+    this.ventWatch.reset();
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
@@ -8483,6 +8488,20 @@ export class EchoRenderer {
       }
     }
 
+    const { under, bursts, rows } = this.ventWatch.read(snapshot.hazards, this.units);
+    for (const { x, y, hulls, what } of rows) {
+      // One row however many are over it, as it is one sound: it is one vent, and one
+      // thing to do about it. One hull is where it is, and several are where the vent is.
+      const [hull] = hulls;
+      this.writeOwnRow(
+        snapshot.tick,
+        hull !== undefined && hulls.length === 1
+          ? { x: hull.x, y: hull.y, name: statsFor(hull.kind).name }
+          : { x, y, name: `${hulls.length} hulls` },
+        what
+      );
+    }
+
     // The same peak the HUD draws, recomputed here rather than read off
     // `snapshot.peakSig`, because this loop is already walking every unit for
     // the silence and sour figures and the max costs nothing on the way past.
@@ -8534,9 +8553,30 @@ export class EchoRenderer {
         return contactId === undefined ? event : { ...event, contactId };
       }),
       returns: this.pingReturns(now),
+      ...(under === undefined ? {} : { vent: { ...under, pan: this.fromEar(under).pan } }),
+      bursts: this.heardBursts(bursts),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };
+  }
+
+  /** How far a place on the ground is from the ear, and where across the picture. */
+  private fromEar({ x, y }: { x: number; y: number }): { rangeM: number; pan: number } {
+    const ear = this.earPosition();
+    return {
+      rangeM: Math.hypot(x - ear.x, y - ear.y),
+      pan: this.heardPan(x - ear.x, y - ear.y, undefined),
+    };
+  }
+
+  /** The vents that went off and can be heard to: under a hull, or near enough to the ear. */
+  private heardBursts(bursts: readonly VentBurst[]): BurstHeard[] {
+    return bursts
+      .map((burst) => {
+        const { rangeM, pan } = this.fromEar(burst);
+        return { pan, near: Math.max(0, 1 - rangeM / BURST_EARSHOT_M), caught: burst.caught };
+      })
+      .filter(({ near, caught }) => caught || near > 0);
   }
 
   /**

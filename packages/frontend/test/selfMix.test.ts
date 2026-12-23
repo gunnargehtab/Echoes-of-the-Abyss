@@ -17,6 +17,7 @@ import {
   LID,
   PERSISTENCE,
   SILENT_RUNNING,
+  HazardPhase,
   SIM,
   SelfEventKind,
   UNIT_STATS,
@@ -48,6 +49,7 @@ import {
   type SelfSink,
 } from '../src/audio/selfMixer.ts';
 import type { SourMix } from '../src/audio/selfNoise.ts';
+import type { BurstHeard, StirInput } from '../src/audio/eruption.ts';
 import { EXPOSURE_TAIL_S, PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 
 function recorder() {
@@ -57,6 +59,8 @@ function recorder() {
   const returns: { at: number; pan: number; near: number; contactId?: number }[] = [];
   const guns: { at: number; guns: number }[] = [];
   const sourMixes: SourMix[] = [];
+  const stirs: { gain: number; pan: number; news: boolean }[] = [];
+  const bursts: BurstHeard[] = [];
   const sink: SelfSink = {
     bed: () => calls.push('bed'),
     world: (gain, _now, rampS) => {
@@ -74,8 +78,10 @@ function recorder() {
     notice: () => calls.push('notice'),
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
+    stir: ({ gain }, pan, news) => stirs.push({ gain, pan, news }),
+    eruption: (_at, pan, near, caught) => bursts.push({ pan, near, caught }),
   };
-  return { sink, calls, worldGains, worldRamps, returns, guns, sourMixes };
+  return { sink, calls, worldGains, worldRamps, returns, guns, sourMixes, stirs, bursts };
 }
 
 function frame(over: Partial<SelfAudioFrame> = {}): SelfAudioFrame {
@@ -1129,5 +1135,62 @@ describe('the strike on the screen’s axis (#1324)', () => {
     assert.equal(pans.length, 2);
     assert.ok(Math.abs(pans[0]! - 1) < 1e-9, 'facing the top of the map, east is right');
     assert.ok(Math.abs(pans[1]! + 1) < 1e-9, 'turned round, east is left');
+  });
+});
+
+describe('an eruption (#2234)', () => {
+  const vent = (over: Partial<StirInput> = {}): StirInput => ({
+    phase: HazardPhase.Warning,
+    progress: 0.4,
+    pan: -0.6,
+    news: false,
+    ...over,
+  });
+
+  it('is state while the hull is over it, and holds nothing down but for the first of it', () => {
+    // The water a vent stands in is the loudest there is and is on the world bus, so the
+    // first of it has to be let through. Held for the whole warning, that would be
+    // twenty-five seconds of deafness.
+    const { sink, stirs } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(frame({ tick: 12, vent: vent({ progress: 0, news: true }) }), 0);
+    assert.equal(mixer.rungAt(0.2), 'self');
+    mixer.update(frame({ tick: 24, vent: vent() }), 1);
+    assert.equal(mixer.rungAt(1), null, 'a bed claimed the chain');
+    mixer.update(frame({ tick: 36 }), 1.2);
+    assert.deepEqual(
+      stirs.map(({ news, pan }) => [news, pan]),
+      [
+        [true, -0.6],
+        [false, -0.6],
+        [false, 0],
+      ]
+    );
+    assert.ok(stirs[1]!.gain > stirs[0]!.gain && stirs[0]!.gain > 0);
+    assert.equal(stirs[2]!.gain, 0, 'the hull is clear, and the sound went on');
+    assert.equal(mixer.firedCounts.VentStirring, 1);
+  });
+
+  it('goes off once a tick, as the one with a hull over it', () => {
+    const { sink, bursts } = recorder();
+    const mixer = new SelfMixer(sink);
+    const weather: BurstHeard = { pan: 0.2, near: 0.9, caught: false };
+    const under: BurstHeard = { pan: -0.5, near: 0.1, caught: true };
+    mixer.update(frame({ tick: 12, bursts: [weather, under] }), 0);
+    assert.deepEqual(bursts, [under]);
+    assert.equal(mixer.rungAt(0.5), 'self');
+  });
+
+  it('is weather with nobody over it: the nearer of two, and it holds nothing down', () => {
+    const { sink, bursts } = recorder();
+    const mixer = new SelfMixer(sink);
+    const [near, far] = [0.8, 0.2].map((each): BurstHeard => ({
+      pan: 0,
+      near: each,
+      caught: false,
+    }));
+    mixer.update(frame({ tick: 12, bursts: [far!, near!] }), 0);
+    assert.deepEqual(bursts, [near]);
+    assert.equal(mixer.rungAt(0.1), null);
   });
 });

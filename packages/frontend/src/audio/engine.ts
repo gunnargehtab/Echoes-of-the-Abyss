@@ -51,6 +51,7 @@ import {
   type Spatialisation,
 } from './contactMixer.ts';
 import { ContactVoice, playLockTone } from './contactVoice.ts';
+import { StirBed, playEruption, stirMixFor } from './eruption.ts';
 import { atAudioTime } from './layer.ts';
 import { BUTTERWORTH_DB, ensureNoiseBuffer } from './noise.ts';
 import { MarkBed } from './markBed.ts';
@@ -405,6 +406,7 @@ export class AudioEngine {
   private selfMixer: SelfMixer | null = null;
   private selfBed: SelfBed | null = null;
   private sourBed: SourBed | null = null;
+  private stirBed: StirBed | null = null;
   private markBed: MarkBed | null = null;
   private pendingMarks: Map<EchoMarkKind, number> | null = null;
   /** The water itself, by biome (§9). Built and driven beside the tuned bed. */
@@ -651,10 +653,16 @@ export class AudioEngine {
     // whichever fact was quieter inaudible.
     const sour = new SourBed(context, self);
     this.sourBed = sour;
+    const stir = new StirBed(context, self);
+    this.stirBed = stir;
     this.selfMixer = new SelfMixer({
       bed: (mix, now) => bed.update(mix, now),
       sour: (mix, now) => sour.update(mix, now),
       sourBite: (at) => playSourBite(context, self, at),
+      stir: (mix, pan, news, now) => stir.update(mix, this.heardPan(pan), news, now),
+      // Through the hull that is over it, or through the water like any weather.
+      eruption: (at, pan, near, caught) =>
+        playEruption(context, caught ? self : world, at, this.heardPan(pan), near, caught),
       world: (gain, now, rampS) => world.gain.setTargetAtTime(gain, now, rampS),
       transmit: (at) => playPingTransmit(context, self, at),
       routinePing: (at) => playRoutinePing(context, self, at),
@@ -909,6 +917,7 @@ export class AudioEngine {
     this.selfMixer?.letGo();
     this.selfBed?.windDown(context.currentTime, WIND_DOWN_S);
     this.sourBed?.update({ gain: 0, rateHz: 0, bleeding: false }, context.currentTime);
+    this.stirBed?.update(stirMixFor(undefined), 0, false, context.currentTime);
     this.score?.windDown(context.currentTime, WIND_DOWN_S);
     this.markBed?.update(new Map(), context.currentTime);
     if (this.tunedBed !== null && tuned !== null) {
@@ -1262,6 +1271,8 @@ export class AudioEngine {
     this.selfBed = null;
     this.sourBed?.stop(this.context?.currentTime ?? 0);
     this.sourBed = null;
+    this.stirBed?.stop(this.context?.currentTime ?? 0);
+    this.stirBed = null;
     this.selfMixer?.reset();
     this.selfMixer = null;
     this.pendingSelf = null;

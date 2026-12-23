@@ -21,6 +21,8 @@ import {
   Biome,
   EchoMarkKind,
   Faction,
+  HAZARDS,
+  HazardPhase,
   ResolutionTier as Tier,
   SIM,
   SelfEventKind,
@@ -93,6 +95,37 @@ for (const band of SELF_BANDS) {
 add('plant:silent-running', { bus: 'self' }, () => ({ self: SILENT }));
 add('lid:grace', { bus: 'self' }, () => ({ self: { ...SILENT, sourS: 15 } }));
 add('lid:bleeding', { bus: 'self' }, () => ({ self: { ...SILENT, sourS: 40 } }));
+
+/**
+ * What a hull over a vent is told, `s` seconds after the vent wakes: the phase and how
+ * far through it, as `hazardStatesFor` sends them, and the burst on its tick.
+ */
+const { WARNING_S, ACTIVE_S, DECAY_S } = HAZARDS.ERUPTION;
+const over = (s, pan = 0) => {
+  const at = Math.round(s * SIM.ECHO_HZ);
+  const goesOff = Math.round(WARNING_S * SIM.ECHO_HZ);
+  let left = s;
+  for (const [phase, lasts] of [
+    [HazardPhase.Warning, WARNING_S],
+    [HazardPhase.Active, ACTIVE_S],
+    [HazardPhase.Decay, DECAY_S],
+  ]) {
+    if (left >= 0 && left < lasts - 1e-9) {
+      return {
+        vent: { phase, progress: left / lasts, pan, news: at === 0 },
+        bursts: at === goesOff ? [{ pan, near: 1, caught: true }] : [],
+      };
+    }
+    left -= lasts;
+  }
+  return {};
+};
+/** The stir as a hull sails over it, and just before it goes off. */
+add('vent:first', { bus: 'self', seconds: CUE_S }, (now) => ({ self: over(now) }));
+add('vent:halfway', { bus: 'self', seconds: CUE_S }, (now) => ({ self: over(10 + now) }));
+add('vent:last', { bus: 'self', seconds: CUE_S }, (now) => ({
+  self: over(WARNING_S - CUE_S + now),
+}));
 
 // --- §3: contacts, as shipped, with §8's families off -----------------------
 for (const [name, tier] of [
@@ -301,6 +334,10 @@ cue('loss-x7', 'self', { events: happened(SelfEventKind.Lost, 7) });
 cue('loss-to-a-blow', 'self', {
   events: [...happened(SelfEventKind.Damaged), ...happened(SelfEventKind.Lost)],
 });
+/** A vent going off: under a hull, and as weather, beside the ear and most of the way out of earshot. */
+cue('eruption', 'self', { bursts: [{ pan: 0, near: 1, caught: true }] });
+cue('eruption-near', 'world', { bursts: [{ pan: 0, near: 1, caught: false }] });
+cue('eruption-far', 'world', { bursts: [{ pan: 0, near: 0.3, caught: false }] });
 cue('bite', 'self', { events: happened(SelfEventKind.SourBleed) });
 cue('own-gun', 'self', { events: happened(SelfEventKind.Fired, 1, { bearing: 0.4 }) });
 cue('broadside', 'self', { events: happened(SelfEventKind.Fired, 8, { bearing: 0.4 }) });
@@ -365,6 +402,18 @@ for (const [name, lostOn] of [
     tuned: around(Biome.OpenWater),
   }));
 }
+/**
+ * A harvester that stays on a vent, at the SIG it works at, in the loudest water there
+ * is: twenty-five seconds of warning, the burst, and the hull going a few seconds later.
+ */
+add('scene:eruption', { seconds: 36 }, (now, i) => ({
+  self: {
+    fleetSig: 45,
+    ...over(now - 1),
+    events: i === Math.round(32.4 * SIM.ECHO_HZ) ? happened(SelfEventKind.Lost) : [],
+  },
+  tuned: around(Biome.ThermalVein),
+}));
 /** And the two quietest a match gets: nothing detected, and nothing running. */
 add('scene:idle', { seconds: MUSIC_S / 2 }, () => ({
   self: { fleetSig: 8 },

@@ -2,66 +2,27 @@
  * What the screen says of a loss (#2233) — docs/ui-ux.md §5, §10 and §11.
  *
  * The cue is one sound however many went, and names nothing. So every fact of it is
- * here: which hull, what took it where the player may be told, and where. The chart is
- * booted for real against the canned match, as `exposureRecord.test.ts` does it.
+ * here: which hull, what took it where the player may be told, and where.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Graphics } from 'pixi.js';
 import {
-  Faction,
   LossCause,
-  ResolutionTier,
   SelfEventKind,
-  SIM,
   StructureKind,
   UnitKind,
-  type EchoSnapshot,
   type Loss,
   type SelfEvent,
 } from '@echoes/shared';
-import { createHost, HeadlessApplication } from './support/headless.ts';
-import { cannedMap, cannedNodes, cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
-import {
-  EchoRenderer,
-  type ContactLogEntry,
-  type RendererCallbacks,
-} from '../src/game/EchoRenderer.ts';
-
-const STEP = SIM.TICK_HZ / SIM.ECHO_HZ;
+import { quietChart } from './support/quietChart.ts';
 
 async function boot() {
-  const app = new HeadlessApplication();
-  const rows: ContactLogEntry[] = [];
-  const callbacks = new Proxy(
-    {},
-    {
-      get:
-        (_target, property) =>
-        (...args: unknown[]): void => {
-          if (property === 'onContactEvent') rows.push(args[0] as ContactLogEntry);
-        },
-    }
-  ) as RendererCallbacks;
-  const chart = new EchoRenderer(callbacks, app.asApplication());
-  await chart.init(createHost(1280, 720) as unknown as HTMLElement);
-  chart.setTerrain(cannedTerrain());
-  chart.setMap(cannedMap());
-  chart.setNodes(cannedNodes());
-  chart.setIdentity(0, Faction.Bathyarch);
-  // The canned match with every other writer of rows taken out of it.
-  const quiet = (step: number): EchoSnapshot => ({
-    ...cannedSnapshot(step * STEP),
-    contacts: [],
-    marks: [],
-    selfEvents: [],
-    exposure: { tier: ResolutionTier.Silent, trackedCount: 0 },
-  });
+  const { app, chart, rows, send } = await quietChart();
   return {
     chart,
     rows,
-    send: (step: number, selfEvents: SelfEvent[] = []) =>
-      chart.applySnapshot({ ...quiet(step), selfEvents }),
+    send: (step: number, selfEvents: SelfEvent[] = []) => send(step, { selfEvents }),
     /** Every stroke on the scope's overlay that is two lines crossed. */
     crosses(): number {
       app.frame();

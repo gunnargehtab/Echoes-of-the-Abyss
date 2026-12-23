@@ -149,6 +149,25 @@ A hull or a building of the player's that is gone is the largest thing that can 
 
 **One sound, whatever took it and however many went.** A Freighter takes its hold down with it on one tick, and a fight being lost loses hulls seconds apart, so a second loss inside the first's second and a half is the first one still (§5). The log has a row for each, and says what took it where the player may be told ([ui-ux.md](ui-ux.md) §5). A sound for each cause would be five to learn, for news that has no answer.
 
+### An eruption
+
+A vent takes hull from whatever stands over it, and gives twenty-five seconds' warning first ([hazards.md](hazards.md) §1). The warning was to the eye alone: a ring closing on a part of the chart the player may not be looking at (#2234). In three counted matches on the Ventfront Divide, vents took twelve hulls. Of 336 warnings, one for each commander each time, 75 were to a commander with a hull in the ring, and 40 of those still had one there when it went off.
+
+| State | What the mix does | Why |
+| --- | --- | --- |
+| **A vent waking under a hull** | The **stir**: water coming to the boil, a few bubbles and then all of them, swelling by about 6 dB as the ring closes. It is heard on the side the vent is, and stops when the hull is clear | State. The swell *is* the countdown, and the silence is the all-clear |
+| **The first of it** | A breath of bubbles together, which the water stands back for | News, and the only news here with something to be done about it |
+| **The burst, under a hull** | The ground going up, whole, wherever the player is looking, and the stir at its height until the vent subsides | News, and then state: the hull is in it |
+| **The burst, near the ear** | The same through the water: 6 dB down beside it, and softer and darker out to 2,400 m | Weather. Nobody of the player's is in it |
+
+**It swells and does not rise.** A crush cue is owed the rising gesture (above), so what grows is how much of it there is, and never how high it is. No part of the stir or of the burst slides. Nor does it keep time: a beat is the Consortium's (§8), and one that quickened would be a fuse, which is a machine.
+
+**It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, and a match has 24 to 45 of them. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a Vent Tap stands on a vent for the whole of a match, so a warning to it would be a clock. A deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
+
+**It follows the phase the snapshot carries** and keeps no clock of its own. A Knight is told six seconds early ([hazards.md](hazards.md) §1), so the stir is theirs for thirty-one.
+
+**Eruptions, and no other hazard.** A storm, a current and a kelp bed are conditions to be routed round, and in three more matches, on a map with four storms, no hull was in the ring of one as it woke. An eruption is an event to be fled.
+
 ---
 
 ## 5. Active Sonar
@@ -605,6 +624,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A ping, with the two contacts it finds | | -16.8 |
 | Breaking silence | | -17.3 |
 | A hull or a building lost | | -18.4 |
+| A vent going off under a hull, and beside the ear | | -18.8, -24.8 |
 | A ping that finds nothing | | -19.8 |
 | A blow | | -20.3 |
 | One contact arriving, Tier 2 and Tier 1 | | -21.7, -22.4 |
@@ -612,6 +632,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | And with the force running silent | -28 | -24.3, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
 | One own gun | | -24.8 |
+| A vent waking under a hull, its first five seconds and its last | -31, -25 | -24, -22 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | |
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |
@@ -944,7 +965,7 @@ gaps:
   than of a place, so there is no biome for the voicing table to key on. The mix would have to
   read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player
   now experiences without hearing.
-- **What other documents write as sounds**: a hazard's telegraph (#2234), a creature's tell when it
+- **What other documents write as sounds**: a creature's tell when it
   is roused (#2235), two missions' warnings of the room about to close (#2232), the beat of a
   machine struck slower than a ghost fades (#2236), the bells and the held soundings (#2239). And
   the loss of a hull, which no document writes and the player is not told of (#2233).
@@ -992,7 +1013,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | Exposure (§5) | 0.55 | 0.3 | 0.3 | 0.3 |
 | A contact arriving, for as long as it is news (§3) | — | 0.55 | 0.3 | 0.3 |
 | **A line** | — | — | **1** | 0.5 |
-| An own cue — the ping, a broken silence, a blow, a loss, the bite | — | — | 0.55 | 0.3 |
+| An own cue — the ping, a broken silence, a blow, a loss, the bite, a vent waking or going off under a hull | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
 **Nothing claims the last row yet.** It is the Sounder's (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.

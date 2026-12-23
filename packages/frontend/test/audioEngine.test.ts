@@ -23,7 +23,15 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Biome, EchoMarkKind, Faction, ResolutionTier, SelfEventKind, SIM } from '@echoes/shared';
+import {
+  Biome,
+  EchoMarkKind,
+  Faction,
+  HazardPhase,
+  ResolutionTier,
+  SelfEventKind,
+  SIM,
+} from '@echoes/shared';
 import {
   HeadlessAudioContext,
   installHeadlessAudio,
@@ -48,6 +56,7 @@ import { ARRIVAL_GAP_S, NEWS_S } from '../src/audio/contactMixer.ts';
 import { THUMP } from '../src/audio/contactVoice.ts';
 import { MAX_CONTACT_VOICES } from '../src/audio/voiceAllocator.ts';
 import { INTERFACE_CUE_GAP_S, INTERFACE_CUE_TAPS } from '../src/audio/interfaceCue.ts';
+import { BUBBLE_Q } from '../src/audio/eruption.ts';
 import { duckFor } from '../src/audio/precedence.ts';
 import type { Layer } from '../src/audio/layer.ts';
 import { MARK_CEILING, markLevels } from '../src/audio/markBed.ts';
@@ -590,6 +599,51 @@ describe('the audio engine: what a tick costs', () => {
       engine.applyContacts(contactFrame(2, 200));
       engine.onEchoTick();
       assert.equal(engine.activeContactVoices, 2);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('hears a vent through the hull that is over it, and any other through the water (#2234)', () => {
+    const { engine, context } = boot();
+    try {
+      const { self, world } = engine.graph as unknown as Record<'self' | 'world', StubGainNode>;
+      const placed = (caught: boolean): boolean[] => {
+        const from = context.nodes.length;
+        engine.applySelf(selfFrame({ bursts: [{ pan: 0.5, near: 1, caught }] }));
+        engine.onEchoTick();
+        const [panner] = context.nodes
+          .slice(from)
+          .filter((node) => node instanceof StubStereoPannerNode);
+        return [self, world].map((bus) => panner!.reaches(bus));
+      };
+      assert.deepEqual(placed(true), [true, false]);
+      assert.deepEqual(placed(false), [false, true]);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('stops a vent working up when the match ends with a hull still over it (#2234)', () => {
+    const { engine, context } = boot();
+    try {
+      const { self } = engine.graph as unknown as Record<'self', StubGainNode>;
+      const bubbling = (): boolean =>
+        context.nodes.some(
+          (node) =>
+            node instanceof StubBiquadFilterNode && node.Q.value === BUBBLE_Q && node.reaches(self)
+        );
+      assert.equal(bubbling(), false, 'it is rendered with nobody over a vent');
+      const vent = { phase: HazardPhase.Warning, progress: 0.5, pan: 0, news: true };
+      engine.applySelf(selfFrame({ vent }));
+      engine.onEchoTick();
+      assert.ok(bubbling());
+      // No snapshot is coming to say that the hull is clear.
+      engine.releasePicture();
+      context.advance(3);
+      assert.equal(bubbling(), false, 'and boiled on under the result');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
