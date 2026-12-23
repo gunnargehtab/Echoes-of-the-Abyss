@@ -529,7 +529,10 @@ centreline, and the measure takes it from the model.
   length.
 - **Limbs** are read off the stripped parts along each flank, each limb's reach measured
   from the body's outline. A stripped part that touches the keel, such as a blade's
-  point or a bar across a slot, belongs to neither flank. A model mirrored to the millimetre
+  point or a bar across a slot, belongs to neither flank. On a hull in lapped plates the shell
+  is body out to its drawn corners, though a corner is as thin as a limb: so a corner is no
+  limb, and a limb's reach is read from the corner beside it
+  ([#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268)). A model mirrored to the millimetre
   still bakes a map whose outline differs from its reflection by a pixel, which can carry a
   part's reading across a threshold on one flank alone. So a plan whose differences from its reflection
   form a seam at most a pixel thick along its outline is read made even across the keel,

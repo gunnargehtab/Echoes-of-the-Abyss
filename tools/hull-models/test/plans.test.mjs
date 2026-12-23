@@ -9,6 +9,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readGlb } from '../glb.mjs';
+import { UNITS } from '../../hull-maps/models.mjs';
 import {
   LAW,
   accentsOf,
@@ -18,8 +22,11 @@ import {
   evenPlan,
   fill,
   flankLimbs,
+  footprint,
+  glbJson,
   judge,
   keelOf,
+  lappedParts,
   limbs,
   mirror,
   overlap,
@@ -206,6 +213,57 @@ test('limbs are the thin parts down each flank, by how far each stands clear', (
     judge({ ...r, waists: [], limbs: found }, 'directorate').join(),
     /2 starboard limbs < 3/
   );
+});
+
+test('a drawn corner of a lapped shell is no limb, and a limb stands clear of it (#2268)', () => {
+  // A 100 × 16 m body whose plate draws a corner 5 m out on each flank, 1.5 m thick, and a
+  // limb 6 m out: one pair abreast of the corners, 1 m past them, and one in open water.
+  const body = box(-50, 50, -8, 8);
+  const corners = [box(-1, 0.5, -13, -8), box(-1, 0.5, 8, 13)];
+  const legs = [2, 30].flatMap((x) => [box(x, x + 1, -14, -8), box(x, x + 1, 8, 14)]);
+  const frame = { x0: -50, x1: 50, z0: -15, z1: 15 };
+  const plan = draw(any(body, ...corners, ...legs), frame);
+  const count = (found) =>
+    ['port', 'starboard'].map((s) => found[s].filter((m) => m >= LAW.limbM).length);
+  assert.deepEqual(count(limbs(plan, bodyOf(plan))), [3, 3], 'the corners read as limbs');
+  const shell = draw(any(body, ...corners), frame).m;
+  const found = limbs(plan, bodyOf(plan), shell);
+  assert.deepEqual(
+    count(found),
+    [1, 1],
+    'a corner is still a limb, or a limb is measured from the keel'
+  );
+  assert.equal(found.port.length, 2, 'the limb abreast of a corner is gone, not near');
+});
+
+test('with every limb taken off a shipped hull in lapped plates, none is counted (#2268)', () => {
+  const models = new URL('../../../docs/concept-art/models/', import.meta.url);
+  let read = 0;
+  for (const file of readdirSync(models).filter((name) => name.endsWith('-directorate.glb'))) {
+    const path = fileURLToPath(new URL(file, models));
+    const { parts } = readGlb(path);
+    const shell = lappedParts(parts);
+    if (!shell.length || !parts.some(({ name }) => /^limb_/.test(name))) continue;
+    const { lengthM } = UNITS.find(({ model }) => model === file);
+    const hull = bakeBox(glbJson(path));
+    const { width: w, height: h, fraction } = keelOf(hull, lengthM);
+    const blank = { w, h, keel: fraction * h, ppm: w / lengthM };
+    const seen = (which) => {
+      const plan = { ...blank, m: footprint(which, hull, lengthM)(blank) };
+      const found = limbs(plan, bodyOf(plan), footprint(shell, hull, lengthM)(blank));
+      return Math.min(
+        ...['port', 'starboard'].map((s) => found[s].filter((m) => m >= LAW.limbM).length)
+      );
+    };
+    if (lengthM > LAW.longM) assert.ok(seen(parts) >= LAW.limbs, `${file} reads ${seen(parts)}`);
+    assert.equal(
+      seen(parts.filter(({ name }) => !/^limb_/.test(name))),
+      0,
+      `${file} without its limbs`
+    );
+    read++;
+  }
+  assert.ok(read > 0, 'no hull in lapped plates');
 });
 
 test('a thin part on the keel is neither flank’s limb (#2098)', () => {
