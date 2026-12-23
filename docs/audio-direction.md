@@ -72,7 +72,7 @@ Being *tracked* is not news, and three rules had treated it as though it were. A
 
 ### Panning is information
 
-This is the rule the whole section exists to protect. Stereo position is the player's ear reporting a bearing, and at Tier 1 the server has not given them one. A Tier-1 voice is therefore **mono, centred, and level-locked**, and it is the only thing in the water with that treatment: the water itself, the residue, the crystal and the score all have width (§6, §9, §10), and what else stands in the middle is aboard, your own hull and the channel (§4, §13). That is what makes it instantly identifiable as *"something is out there and I do not know where."*
+This is the rule the whole section exists to protect. Stereo position is the player's ear reporting a bearing, and at Tier 1 the server has not given them one. A Tier-1 voice is therefore **mono, centred, and level-locked**, and it is the only thing in the water with that treatment: the water itself, the noise in the residue, the crystal and the score all have width (§6, §9, §10), and what else stands in the middle is aboard, your own hull and the channel (§4, §13). That is what makes it instantly identifiable as *"something is out there and I do not know where."*
 
 **The ear faces the way the camera faces.** The right ear is the screen's right, not world east, so a sound is heard on the side its contact, flash or line is drawn, however the camera is turned ([free-camera.md](free-camera.md) §4). Every pan in the mix used to be measured from world east, which matched the screen only with the camera facing the top of the map: turned round, a contact drawn on the left sounded on the right (#1324).
 
@@ -167,7 +167,7 @@ It therefore has to survive §4. A player at full plant noise is having trouble 
 
 ## 6. Echo Marks — The Sound of the Past
 
-Echo Marks are residue, not presence ([systems-echo.md](systems-echo.md) §7), and the mix must say so. Their rule is simple: **no transients.** A mark's sound is reverb-only — the tail of an event with the event removed, band-limited to 120–800 Hz, and always at least 6 dB below the live contact bus.
+Echo Marks are residue, not presence ([systems-echo.md](systems-echo.md) §7), and the mix must say so. Their rule is simple: **no transients.** A mark's sound is reverb-only — the tail of an event with the event removed, band-limited to 120–800 Hz, and always at least 6 dB below the live contact bus. The faintest contact there is has less than that over it, about 4 (below).
 
 | Mark | Sound | Duration |
 | --- | --- | --- |
@@ -182,9 +182,9 @@ If a player can mistake a mark for a contact, the mark is mixed wrong. If a play
 
 The beds ride the **world** bus, not the contact bus. Residue is the environment remembering, not a detection — which also means §4's own-noise attenuation makes a loud player deaf to the past exactly as it does to the present. They carry no pan: a bed that panned would claim a bearing the mark layer never resolved. Where residue *is* lives on the screen, which is where [ui-ux.md](ui-ux.md) §11 wants it.
 
-**The 6 dB is held by one ceiling over all four beds**, against a contact that is no longer news, at rest and with the water open (§4). It comes to about 8 under one at Tier 1, and to about 5 under the faintest there is in clear water, made out better and six kilometres off (§12). One in water that masks it has less, since nothing masks the residue. It used to be kept with the help of the duck a contact put on the water, which held only while anything tracked was a duck (§3, "News"). One ceiling, and not one for each: a razed base leaves wreck, battle and wake in one place, and it is their sum that has to stay under the contact standing in them.
+**The 6 dB is held by one ceiling over all four beds**, against a Tier 1 contact that is no longer news, at rest and with the water open (§4). It comes to about 7 there, least for the hum by itself, and to about 4 under the faintest contact there is in clear water, made out better and six kilometres off (§12). Held to 6 under that one too, the ceiling would be two decibels lower, and marks that only just stand out of open water would not. One in water that masks it has less, since nothing masks the residue. It used to be kept with the help of the duck a contact put on the water, which held only while anything tracked was a duck (§3, "News"). One ceiling, and not one for each: a razed base leaves wreck, battle and wake in one place, and it is their sum that has to stay under the contact standing in them.
 
-**One mark at full strength is nine tenths of that ceiling.** The two ways of getting a mark wrong pull against each other, and a ceiling low enough for a pile of them would, on a gentler curve, make one of them nothing. A fallen structure is laid at full strength. A battle site is met at about a fifth of it, which is two fifths of the ceiling, and it is in its rings that it stands out of the water. The hum has two of its four notes above 500 Hz, where the sea is thinner, or a field being worked would be lost under open water to anybody with a drive on. A wake is fainter by design and is the same sort of noise as the sea it was cut through: in open water the stain on the chart says more of it than the mix does. How much there is, is told at the faint end, where one hauler's hum is still well under four's.
+**One mark at full strength is nine tenths of that ceiling.** The two ways of getting a mark wrong pull against each other, and a ceiling low enough for a pile of them would, on a gentler curve, make one of them nothing. A fallen structure is laid at full strength. A battle site is met at about a fifth of it, which is two fifths of the ceiling, and it is in its rings that it stands out of the water. The hum has two of its four notes above 500 Hz, clear of the player's own hull, which would hide a field being worked, at rest or with the drive on, if it had only the lower two. A wake is fainter by design and is the same sort of noise as the sea it was cut through: in open water the stain on the chart says more of it than the mix does. How much there is, is told at the faint end, where one hauler's hum is still well under four's.
 
 **The player's own depot is not in the hum** (#2229). A depot hums at every delivery, the listener nearest it is the player whose depot it is, and a mark carries no owner ([systems-echo.md](systems-echo.md) §7), so most of the hum anybody heard, 79 to 100% of it by seat in counted skirmishes, was the one economy they need no telling about. A hum within a mark's reach of somewhere the player's haulers unload is left to its stain on the chart, and goes on being for as long as a hum can outlive its depot, or a refinery nobody had heard would start to sound as somebody else's in the moment it was lost.
 
@@ -290,8 +290,10 @@ Five rules keep it from being mistaken for anything, or from covering it:
   speed.
 
 It rides the world bus, so everything the bus does reaches it: your own noise drowns it (§4), an
-arrival hushes it (§13), going quiet brings it up, and a voice brings the loudest of it down (§13). Open water stands a little under a hull at rest and
-well over one running silent. That crossing is the whole of what its level is for.
+arrival hushes it (§13), and going quiet brings it up. A voice does not reach it that way, because
+the bus carries more than water: what is too loud to be spoken over stands back by itself (§13).
+Open water stands a little under a hull at rest and well over one running silent. That crossing is
+the whole of what its level is for.
 
 ### Tuned water — the Fields' bed
 
@@ -601,7 +603,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |
 | A thermal vent, and in Silent Running | -30, -24 | |
-| Residue in Silent Running, one kind or all four | -36 to -38 | -33 to -37 |
+| Residue in Silent Running, one kind or all four | -35 to -37 | -32 to -36 |
 | Crystal, and in Silent Running | -45, -39 | |
 | Score, hull creak to full plant | -45, -43, -39, -36 | -39 to -26 |
 | #663's scene at SIG 35, and at SIG 80 | -25, -22 | -18, -18 |
@@ -620,8 +622,8 @@ inside 500 m take most of the lead away in open water and all of it in a trench,
 seconds after a hull goes quiet the ping can stand up to a decibel over the strike. It had been 10 dB under a broken silence: its strike was an exponential
 ramp down to nearly nothing, which falls 80 dB in the time it is given and so is 20 dB gone a
 quarter of the way through. **Residue stays 6 dB under a Tier 1 contact that is no longer news**
-(§6), read loudest moment against loudest moment, at rest and with the water open: about 8, however
-many kinds there are. And a scene with everything in it at once,
+(§6), read loudest moment against loudest moment, at rest and with the water open: about 7, and
+least for the hum by itself. And a scene with everything in it at once,
 contacts boosted by 12 dB, peaks at -1.1 dBTP.
 
 **The low band is spent where it can be heard.** The plant's fundamental is 44 Hz, and a small
@@ -974,7 +976,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 
 **Nothing claims the last row yet.** It is the Sounder's (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.
 
-The world's cell under a line is deliberately **1**. The world bus carries §5's Sounder call "at a level the −8 dB duck cannot bury", and a voice that talked for eight seconds over a world at −10 dB would bury the one warning this document promises never to. The self bus has no column at all, for the same shape of reason: it carries the exposure strike and the ping, which are the top of the chain, and a bus-level duck to make room for anything would cut the loudest event in the game. A line sits *over* the player's own noise and the water, and on the chain it presses down the score and nothing else. **The water gives it room by itself, and only where there is too much of it**: while a line is up, no water stands higher than open water does. A vent's roar is 12 dB over that, and a force running silent lifts it by six more just as the line drops to a whisper, so without this the channel would be open with nobody able to hear it.
+The world's cell under a line is deliberately **1**. The world bus carries §5's Sounder call "at a level the −8 dB duck cannot bury", and a voice that talked for eight seconds over a world at −10 dB would bury the one warning this document promises never to. The self bus has no column at all, for the same shape of reason: it carries the exposure strike and the ping, which are the top of the chain, and a bus-level duck to make room for anything would cut the loudest event in the game. A line sits *over* the player's own noise and the water, and on the chain it presses down the score and nothing else. **The water gives it room by itself, and only where there is too much of it**: while a line is up, a vent stands no higher than open water does. Its roar is 12 dB over that, and a force running silent lifts it by six more just as the line drops to a whisper, so without this the channel would be open with nobody able to hear it.
 
 **The plant is on the self bus and is not the bus** (#2229). It is the one thing there that is atmosphere, and at full plant it was louder than the strike it was sounding under, so a player who had been lit while loud was told by nothing they could hear. It stands back by itself while an exposure or another own cue sounds, and the bus is still never written.
 

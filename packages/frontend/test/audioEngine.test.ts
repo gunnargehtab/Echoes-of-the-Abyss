@@ -29,6 +29,7 @@ import {
   installHeadlessAudio,
   uninstallHeadlessAudio,
   StubBiquadFilterNode,
+  StubBufferSourceNode,
   StubOscillatorNode,
   StubStereoPannerNode,
   type StubAudioNode,
@@ -938,6 +939,43 @@ describe('the audio engine: the Precedence Law and the trims', () => {
       assert.equal(world.gain.target, SILENT_MIX.WORLD_GAIN, 'and the bus is not its to write');
       play(10);
       assert.equal(way.gain.target, 1, 'the channel has closed, and the vent is a vent again');
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('gives the vent back when the last line is done, though nothing ticks any more', () => {
+    // A signal can be lost in the middle of a line, and a mission's deciding one comes
+    // after its last snapshot. §3 of that moment: "what is left is the water."
+    const { engine, context } = boot();
+    try {
+      const { way } = (engine as unknown as { waterBed: { way: StubGainNode } }).waterBed;
+      const until = (): number => (engine as unknown as { speechUntil: number }).speechUntil;
+      const speak = (text: string): void =>
+        engine.say({ voice: 'concern', speakerId: 'osk', text }, false);
+      const shares = [0, 0, 0, 0, 0, 0];
+      shares[Biome.ThermalVein] = 1;
+      engine.applyTuned({ shares, crystal: 0, riseM: 0, corridor: null, ownCorridor: null });
+      speak('Cut it.');
+      engine.onEchoTick();
+      engine.releasePicture();
+      const first = until();
+      speak('The count is closed. The pumps go on, and nobody has asked them to.');
+      engine.hailNow();
+      assert.ok(until() > first + 1, 'the premise: the second line outlasts the first');
+      context.advance(first + 0.5 - context.currentTime);
+      assert.ok(way.gain.target < 0.26, 'the end of one line is not the end of the other');
+
+      // A browser can say a sound is over a block before its own clock is there.
+      context.advance(until() - 0.002 - context.currentTime);
+      assert.ok(way.gain.target < 0.26, 'and nothing stands up while it is spoken');
+      const bells = context.nodes.filter(
+        (node): node is StubBufferSourceNode =>
+          node instanceof StubBufferSourceNode && node.startedAt === until()
+      );
+      for (const bell of bells) bell.endIfDue(Number.POSITIVE_INFINITY);
+      assert.equal(way.gain.target, 1, 'the roar never comes back');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

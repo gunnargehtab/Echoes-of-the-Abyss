@@ -254,13 +254,14 @@ export class WaterBed {
   }
 
   /**
-   * Stand no higher than open water while somebody is speaking — §13: "a line sits over
+   * Take a roar down to open water while somebody is speaking — §13: "a line sits over
    * the player's own noise and the water".
    *
    * Over a vent it would not. The roar is 12 dB over the sea, and running silent lifts
-   * it by six more just as the line drops to a whisper. Every other water is under open
-   * water already and is left alone. A gain of its own and not the bus's, because the
-   * bus carries more than the water, and what that is may not be buried for a voice.
+   * it by six more just as the line drops to a whisper. Every other water is at open
+   * water's level, to within a decibel, or under it, and is left alone. A gain of its
+   * own and not the bus's, because the bus carries more than the water, and what that is
+   * may not be buried for a voice.
    */
   giveWay(speaking: boolean, now: number): void {
     const to = speaking ? WATER_LEVEL / Math.max(this.level, WATER_LEVEL) : 1;

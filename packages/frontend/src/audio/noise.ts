@@ -81,8 +81,8 @@ export function startNoise(source: AudioBufferSourceNode, at = 0): void {
  * already; `sources` is what to stop.
  *
  * It is what an ocean is allowed. A pan is a bearing, and §3's Tier-1 voice is
- * known by being the one thing in the middle of the head — which it was not,
- * while every bed in the mix was in there with it (#2229).
+ * known by standing still in the middle of the head, where every bed in the mix
+ * used to stand with it (#2229).
  */
 export function createWideNoise(context: AudioContext): {
   out: GainNode;

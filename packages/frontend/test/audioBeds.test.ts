@@ -28,7 +28,7 @@ import {
   markLevels,
 } from '../src/audio/markBed.ts';
 import { NOISE_S, ensureNoiseBuffer } from '../src/audio/noise.ts';
-import { selfMixFor } from '../src/audio/selfNoise.ts';
+import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
 import { SelfBed } from '../src/audio/selfVoice.ts';
 import { BED_HZ, TUNED, TunedBed, tunedMixFor } from '../src/audio/tunedBed.ts';
 import { WATER, WATER_LEVEL, WaterBed, waterMixFor } from '../src/audio/waterBed.ts';
@@ -157,9 +157,9 @@ describe('the water itself (§9)', () => {
     }
   });
 
-  it('stands no higher than open water while somebody is speaking, and comes back slowly', () => {
+  it('takes a vent down to open water while somebody is speaking, and brings it back slowly', () => {
     // §13: "a line sits over the player's own noise and the water". Over a vent, to a
-    // force running silent, one was 16 to 20 dB under it from its first word.
+    // force running silent, one would be some 20 dB under it once its hail was done.
     const { ctx, bus, out } = rig();
     const bed = new WaterBed(ctx, out);
     const { gain } = bus.inputs[0] as StubGainNode;
@@ -258,13 +258,27 @@ describe('the residue (§6)', () => {
     }
   });
 
-  it('has the hum up where the sea is thin as well as down where it is loud', () => {
+  it('has the hum up clear of the player’s own hull as well as down under it', () => {
     // §6: "if a player can mistake a mark for *nothing*, it is mixed wrong". With only
-    // its two lowest notes, a field being worked is under the open water it lies in.
+    // its two lowest notes, a field being worked is under a hull that is hardly moving.
     const { ringsHz } = VOICING[EchoMarkKind.IndustrialHum];
-    const { fallHz } = WATER[Biome.OpenWater];
-    assert.ok(ringsHz.filter((hz) => hz > fallHz).length >= 2);
+    const [creak, slow] = SELF_BANDS;
+    const hullHz = Math.max(creak!.cutoffHz, slow!.cutoffHz);
+    assert.ok(ringsHz.filter((hz) => hz > 1.5 * hullHz).length >= 2);
     for (const hz of ringsHz) assert.equal(hz % 97, 0, `${hz} Hz is no harmonic of the machine`);
+  });
+
+  it('has no two notes near enough to beat', () => {
+    // §8 keeps a steady pulse for the Consortium, and a battle over a field being worked
+    // is two kinds at once: 287 Hz in the one and 291 in the other would throb at four a
+    // second. Twenty apart it is a roughness, which plate is meant to have.
+    const notes = Object.values(VOICING)
+      .flatMap((voicing) => voicing.ringsHz)
+      .sort((a, b) => a - b);
+    assert.ok(notes.length > 4, 'the premise: more than one kind has notes');
+    notes.slice(1).forEach((hz, i) => {
+      assert.ok(hz - notes[i]! > 20, `${notes[i]} and ${hz} Hz beat`);
+    });
   });
 
   it('groans downward, for as long as it lasts, and is never heard to start again', () => {

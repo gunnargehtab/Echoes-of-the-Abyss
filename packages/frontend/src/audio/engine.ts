@@ -51,6 +51,7 @@ import {
   type Spatialisation,
 } from './contactMixer.ts';
 import { ContactVoice, playLockTone } from './contactVoice.ts';
+import { atAudioTime } from './layer.ts';
 import { BUTTERWORTH_DB, ensureNoiseBuffer } from './noise.ts';
 import { MarkBed } from './markBed.ts';
 import { TunedBed, tunedMixFor, type TunedInputs, type TunedMix } from './tunedBed.ts';
@@ -1020,6 +1021,15 @@ export class AudioEngine {
         this.speechFired++;
       }
       this.pendingSpeech = [];
+      // What stands back for a voice stands up again when it is done, and after a result
+      // or a lost signal there is no tick to see to it. The bell is told which line it is
+      // for and does not ask the clock: a browser can say a sound has ended a block
+      // before its own clock is there, and by that clock the line would still be up.
+      const until = this.speechUntil;
+      atAudioTime(this.context, until, () => {
+        if (this.speechUntil === until) this.speechUntil = 0;
+        this.writeChain();
+      });
     }
   }
 

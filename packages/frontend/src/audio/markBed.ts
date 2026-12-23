@@ -31,10 +31,11 @@ const BAND = { lowHz: 120, highHz: 800 } as const;
  * place that is hardest to keep is where the water opens, which lifts everything on
  * this bus by 6 and a contact that is no longer news by 5 (§4). The margin is this
  * number's alone, and it is set by what it measures (tools/audio-meter, `residue:*`):
- * about 8 under such a contact at Tier 1, and about 5 under the faintest there is in
- * clear water, made out better and six kilometres off. It used to lean on the contact
- * duck, which held while the duck was on for the whole of a match and is no longer
- * (#2229).
+ * about 7 under such a contact at Tier 1, and about 4 under the faintest there is in
+ * clear water, made out better and six kilometres off. The hum by itself is the
+ * tightest, and over a few minutes it leaves half a decibel to spare, so this cannot go
+ * up. It used to lean on the contact duck, which held while the duck was on for the
+ * whole of a match and is no longer (#2229).
  */
 export const MARK_CEILING = 0.125;
 
@@ -133,12 +134,14 @@ interface Voicing {
 /** Voicing per kind — §6's table, as synthesis rather than samples. TUNABLE. */
 export const VOICING: Record<EchoMarkKind, Voicing> = {
   // "Overlapping metallic decay, no strikes." Hull plate still ringing: modes
-  // that are no chord, swelling and dying across each other.
+  // that are no chord, swelling and dying across each other. None is within a few
+  // hertz of a note of the hum: a battle over a field being worked is both at once,
+  // and two steady notes that close are one that beats, which is the Consortium's (§8).
   [EchoMarkKind.Battle]: {
     level: 1.15,
     centreHz: 620,
     q: 3.2,
-    ringsHz: [287, 431, 611, 742],
+    ringsHz: [353, 431, 611, 742],
     ringLevel: 0.05,
     settles: false,
   },
@@ -153,9 +156,9 @@ export const VOICING: Record<EchoMarkKind, Voicing> = {
   },
   // "Steady, tonal, unhurried — the sound of someone else's economy." Four
   // harmonics of a 97 Hz machine that is not itself here: 97 is the contacts'
-  // (§10), and it stood in this table for a year behind a filter that took it
-  // straight back out. Two of the four are up where the sea is thinner. With only
-  // the lower two, a field being worked is under the open water it is in, at rest.
+  // (§10), and it stood in this table behind a filter that took it straight back
+  // out. Two of the four are clear of the player's own hull, which at rest would
+  // hide a field being worked if there were only the lower two.
   [EchoMarkKind.IndustrialHum]: {
     level: 0.6,
     centreHz: 300,
