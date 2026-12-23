@@ -291,61 +291,72 @@ describe('the lost event', () => {
 });
 
 describe('the loss that decides a match', () => {
+  /**
+   * A skirmish through the room that serves it, every update after the first second
+   * `steps` fixed steps long. Slot 0's Bastion falls on step `at` of the first update to
+   * begin `phase` steps past an Echo pass. Everything sent from that update on is read.
+   */
+  async function decided(steps: number, phase: number, at: number): Promise<void> {
+    const every = SIM.TICK_HZ / SIM.ECHO_HZ;
+    const where = `updates of ${steps}, the Bastion falling ${phase} + ${at} steps past a pass`;
+    const room = await bootRoom();
+    try {
+      const [loser, winner] = startPlaying(room);
+      room.setTimestep();
+      room.clients.push(loser as never, winner as never);
+      mock.method(room, 'broadcast', (type: string, payload: unknown) =>
+        loser!.sent.push({ type, payload })
+      );
+      const match = internals(room).match as unknown as Match;
+      const update = (length: number): void =>
+        (room as unknown as { update(ms: number): void }).update(length * STEP_MS + 1e-6);
+      while (match.tick < 60 || match.tick % every !== phase) update(1);
+
+      const { world } = match;
+      const bastion = Array.from({ length: world.maxEid }, (_, i) => i + 1).find(
+        (eid) =>
+          hasComponent(world, Structure, eid) &&
+          Structure.kind[eid] === StructureKind.Bastion &&
+          Owner.slot[eid] === 0
+      )!;
+      const falls = match.tick + at;
+      const inner = match as unknown as { step(): void };
+      const step = inner.step.bind(match);
+      mock.method(inner, 'step', () => {
+        if (match.tick === falls) Health.hp[bastion] = 0;
+        step();
+      });
+      loser!.sent.length = winner!.sent.length = 0;
+      for (let i = 0; i < 3 * every; i++) update(steps);
+
+      const lost = (to: typeof loser): unknown[] =>
+        to!.sent.flatMap(({ type, payload }) =>
+          type !== SERVER_MSG.echo
+            ? []
+            : (payload as EchoSnapshot).selfEvents
+                .filter((event) => event.kind === SelfEventKind.Lost)
+                .map((event) => event.loss?.structure)
+        );
+      assert.deepEqual(lost(loser), [StructureKind.Bastion], where);
+      assert.deepEqual(lost(winner), [], where);
+      const results = loser!.sent.filter(({ type }) => type === SERVER_MSG.gameOver);
+      assert.equal(results.length, 1, where);
+      assert.equal(loser!.sent.at(-1), results[0], `the result is the last of it: ${where}`);
+      const late = match.tick - falls;
+      assert.ok(late < every + steps, `the result came ${late} steps later: ${where}`);
+    } finally {
+      room.clients.length = 0;
+      await shutdown(room);
+    }
+  }
+
   it('is sent to its owner before the result, whatever step the Bastion falls on', async () => {
     // The room sends on one step in twelve and nothing once a match is over. Told the
     // result on the step of the fall, a player heard of the Bastion one time in twelve.
-    const every = SIM.TICK_HZ / SIM.ECHO_HZ;
-    for (let phase = 0; phase < every; phase++) {
-      const room = await bootRoom();
-      try {
-        const [loser, winner] = startPlaying(room);
-        room.setTimestep();
-        room.clients.push(loser as never, winner as never);
-        mock.method(room, 'broadcast', (type: string, payload: unknown) =>
-          loser!.sent.push({ type, payload })
-        );
-        const match = internals(room).match as unknown as Match;
-        const step = (): void =>
-          (room as unknown as { update(ms: number): void }).update(STEP_MS + 1e-6);
-        while (match.tick < 60 || match.tick % every !== phase) step();
-
-        const { world } = match;
-        const bastion = Array.from({ length: world.maxEid }, (_, i) => i + 1).find(
-          (eid) =>
-            hasComponent(world, Structure, eid) &&
-            Structure.kind[eid] === StructureKind.Bastion &&
-            Owner.slot[eid] === 0
-        )!;
-        const fell = match.tick;
-        loser!.sent.length = winner!.sent.length = 0;
-        Health.hp[bastion] = 0;
-        for (let i = 0; i < 3 * every; i++) step();
-
-        const lost = (to: typeof loser): unknown[] =>
-          to!.sent.flatMap(({ type, payload }) =>
-            type !== SERVER_MSG.echo
-              ? []
-              : (payload as EchoSnapshot).selfEvents
-                  .filter((event) => event.kind === SelfEventKind.Lost)
-                  .map((event) => event.loss?.structure)
-          );
-        assert.deepEqual(
-          lost(loser),
-          [StructureKind.Bastion],
-          `falling on step ${phase} of ${every}`
-        );
-        assert.deepEqual(lost(winner), []);
-        assert.equal(
-          loser!.sent.at(-1)!.type,
-          SERVER_MSG.gameOver,
-          'and the result is the last of it'
-        );
-        assert.equal(loser!.sent.filter(({ type }) => type === SERVER_MSG.gameOver).length, 1);
-        assert.ok(match.tick - fell <= every, `the result came ${match.tick - fell} steps later`);
-      } finally {
-        room.clients.length = 0;
-        await shutdown(room);
-      }
-    }
+    // And a server that is late runs up to five steps in one update, so the fall can come
+    // after the pass whose snapshots that same update is about to send.
+    for (const steps of [1, 5])
+      for (let phase = 0; phase < SIM.TICK_HZ / SIM.ECHO_HZ; phase++)
+        for (let at = 0; at < steps; at++) await decided(steps, phase, at);
   });
 });
