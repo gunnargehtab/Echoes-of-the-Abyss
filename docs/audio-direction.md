@@ -141,7 +141,7 @@ So the register is claimed here: **sour descends** — the bite falls, the textu
 
 A hull or a building of the player's that is gone is the largest thing that can happen to their own force, and the mix said nothing of it (#2233). In nine counted matches 590 were lost. 543 of them went on a hit whose knock the fight had already spent, and 27 on no hit at all: the deep took them, or an eruption did.
 
-**It is a hull breaking up.** Bulkheads fold one after another over a second and a half, each through steel that rings for a moment after it, and the air goes out. It is several breaks where a blow is one knock, and nothing in it holds. It stands between a blow and a broken silence in level (§12) and is an own cue like either (§13). It is not panned, for the blow's reason: the log and the scope say which it was, and where.
+**It is a hull breaking up.** Seven bulkheads fold one after another in a little over a second, each a run of small creases and then a large one, through steel that rings for a moment after it, and the air goes out. It is several breaks where a blow is one knock, and nothing in it holds. No two of the breaks fold alike and no two losses do. It is as much the tearing as the ringing: tearing alone is a wash, which is static, and ringing alone is a drum struck seven times. It stands between a blow and a broken silence in level as a rule (§12), and is an own cue like either (§13). It is not panned, for the blow's reason: the log and the scope say which it was, and where.
 
 **It neither falls nor rises.** Falling says *dive*, rising is owed to *rise*, and about a hull that is gone there is nothing left to do. So its breaks are out of order, high and low, and end where they began, and no pitch in it slides. It is not the crush cue the section above reserves. That would be a warning, and this is a death.
 
@@ -643,11 +643,11 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | #663's scene at SIG 35, and at SIG 80 | -25, -22 | -18, -18 |
 
 Two runs agree to about half a decibel, since the noise in the mix is not the same noise. A loss is
-never the same twice by design: its row is the middle of the meter's twelve, which run from -18.9 to
--17.6 and so stand between a blow and a broken silence every one. The loudest moment of a case with
-several contacts is one of many: it moves by up to a decibel and a half with where their cycles
-start. Water turns over too slowly for that, and its rows are read over five minutes, as the
-score's are.
+never the same twice by design: its row is the middle of the meter's twelve, which run about a
+decibel either way, so it is over a blow every time and under a broken silence as a rule. The loudest
+moment of a case with several contacts is one of many: it moves by up to a decibel and a half with
+where their cycles start. Water turns over too slowly for that, and its rows are read over five
+minutes, as the score's are.
 
 Three of these are rules and not readings. **The exposure strike is the loudest cue**, a ping with
 everything it finds included. That was swept, from one find to eight, near and far: struck in full
@@ -806,6 +806,12 @@ thing was, where it went down, and what took it when that was the water, the dep
 carrier. The client cannot always look it up. By then it is in no list, and though the client keeps
 the snapshot before, one of the 590 was not in that either: a building begun and gone between the
 two.
+
+**And is as loud on one device as on another.** Everything in this section is read at 48 kHz. White
+noise is spread over all that a device can carry, so on one that runs at 96 kHz half of it is above
+hearing and what is left is 3 dB down, and a sound with pitches in it stays where it was. A loss is
+half noise, and by that much would have been under a blow. So its noise is raised by what the rate
+takes from it (`noiseLift`). The water's is not yet (#2261).
 
 **The Lid has a voice.** "The Lid" above is implemented on the self bus: a second continuous
 bed alongside §4's plant bed rather than a mode of it, because a silent hull can be souring
