@@ -19,11 +19,13 @@ import {
   SCORE_LAYERS,
   SCORE_PARTIALS_HZ,
   SCORE_PEDAL_HZ,
+  SCORE_SONORITIES,
   TUNED_CLEARANCE_CENTS,
   scoreMixFor,
   scorePhrase,
 } from '../src/audio/score.ts';
 import { BED_HZ } from '../src/audio/tunedBed.ts';
+import { GLASS_TAIL } from '../src/audio/glass.ts';
 import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
 
 const PHRASES = Array.from({ length: 32 }, (_, i) => scorePhrase(i));
@@ -121,6 +123,44 @@ describe('the score: four layers, one per band', () => {
     for (const p of ALL.filter((q) => q.layer === 0)) {
       assert.ok(p.durationMs >= 3000 && p.durationMs < 6000, `${p.durationMs} ms in layer 0`);
     }
+  });
+});
+
+describe('the score: that it goes somewhere (#2229)', () => {
+  /** What a player whose fleet never leaves `band` is given, phrase after phrase. */
+  const heardAt = (band: number) =>
+    PHRASES.flatMap((phrase, i) =>
+      phrase
+        .filter((p) => p.layer <= band)
+        .map((p) => ({ at: i * PHRASE_MS + p.atMs, ms: p.durationMs, hz: p.hz }))
+    ).sort((a, b) => a.at - b.at);
+
+  it('leaves no hole in the piece, at hull creak or anywhere', () => {
+    // Drawn on its own chance alone, the one layer a quiet player has fell silent
+    // for up to 27 s, which nobody hears as rest.
+    for (let band = 0; band < SCORE_LAYERS; band++) {
+      const notes = heardAt(band);
+      let until = notes[0]!.at;
+      for (const { at, ms } of notes) {
+        assert.ok(at - until < 1000, `band ${band}: ${((at - until) / 1000).toFixed(1)} s of nothing`);
+        until = Math.max(until, at + ms * GLASS_TAIL.at(-1)!.stretch);
+      }
+    }
+  });
+
+  it('gives the quietest player more than one note at a time to hear', () => {
+    // A sonority with one note in the lowest layer's reach is that note, struck
+    // for as long as the sonority lasts: at 1 kHz, an ache rather than a piece.
+    for (const [i, sonority] of SCORE_SONORITIES.entries()) {
+      const low = sonority.filter((place) => place < 3);
+      assert.ok(low.length >= 2, `sonority ${i} has ${low.length} for the lowest layer`);
+    }
+    const notes = heardAt(0);
+    const repeats = notes.filter((note, i) => i > 0 && note.hz === notes[i - 1]!.hz).length;
+    const share = repeats / notes.length;
+    assert.ok(share < 0.3, `${(100 * share).toFixed(0)}% of its notes are the last one again`);
+    // And not in strict turn either, which would be a tune.
+    assert.ok(share > 0.1);
   });
 });
 

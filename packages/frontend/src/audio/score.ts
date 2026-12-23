@@ -51,14 +51,15 @@ export const SCORE_PARTIALS_HZ = [1046.5, 1174.7, 1396.9, 1568, 2093, 2349.3] as
  * Now a phrase passes through all four, a quarter each, in an order of its own,
  * and it goes somewhere without there being a tune in it to remember.
  *
- * No one of them is the home of the others, and each has a note in the lowest
- * layer's reach, so the piece moves for a player who is barely audible too.
+ * No one of them is the home of the others, and each has *two* notes in the
+ * lowest layer's reach. That layer is the whole score at hull creak, and a
+ * sonority with one note for it is that one note struck for twelve seconds.
  */
 export const SCORE_SONORITIES = [
-  [0, 3, 4],
+  [0, 2, 4],
   [1, 2, 5],
-  [2, 4],
-  [1, 3, 5],
+  [0, 1, 3],
+  [1, 2, 3, 4],
 ] as const;
 
 /** Grid steps one sonority lasts, and the steps at the end of it that start nothing. */
@@ -189,18 +190,21 @@ export function scorePhrase(index: number): ScorePartial[] {
     const resting = step % SONORITY_STEPS >= SONORITY_STEPS - REST_STEPS;
     for (let layer = 0; layer < SCORE_LAYERS; layer++) {
       const shape = LAYER_SHAPE[layer]!;
-      // Two draws on every step and layer, whether or not it speaks, so one
+      // Three draws on every step and layer, whether or not it speaks, so one
       // layer's density can be retuned without reshuffling the others' notes.
       const drawn = random() < shape.chance;
       const pick = random();
+      const again = random();
       // The floor of the piece opens every sonority and leaves no hole in one.
       const owed =
         layer === 0 && (step % SONORITY_STEPS === 0 || step - spokeAt[layer]! >= HOLE_STEPS);
       if ((!drawn && !owed) || resting) continue;
       const within = sonority.filter((place) => place < shape.reach);
       let place = Math.floor(pick * within.length);
-      // Not the note it has just had, where the sonority gives it another.
-      if (within[place] === said[layer]) place = (place + 1) % within.length;
+      // The note it has just had gets one more draw, and stands if that agrees.
+      // Never the same note twice would be two notes in strict turn, and a turn is
+      // a tune.
+      if (within[place] === said[layer]) place = Math.floor(again * within.length);
       said[layer] = within[place]!;
       spokeAt[layer] = step;
       const hz = SCORE_PARTIALS_HZ[within[place]!]!;
