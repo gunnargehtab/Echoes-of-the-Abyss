@@ -214,7 +214,7 @@ every lit part of every model beside its row, and counts each rule over the 62.
   amidships. Three rows of the 61 take another, by more than a metre: the Consortium's
   Light Scout the dome on its keel line and not the pair 7 m ahead of it, and the
   Consortium's and the Directorate's Harvesters their work lamp, as all four do. Foremost is
-  not the stem. On 28 of the 61 the beam leaves 10 m or more abaft it, 39 m on the
+  not the stem. On 28 of the 61 the beam leaves 10 m or more abaft it, 38 m on the
   Succentor, and on 14 it leaves 2 m or more off the keel line. A light drawn as a rank of
   points, as the Directorate's are since #2248, is one lamp, and its foremost point carries
   the name.
@@ -621,28 +621,56 @@ and the four shared kinds and the Submersible in six names of an older pass. The
 lifted the red 3.1 times over its own value, so a dark wine drew as pink plate. All fourteen
 take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 
-- **The shell** alternates `shell_violet` and `shell_black` from the stern: the bruise violet
-  and trench black tokens, half polished. No plate is red.
+- **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
+  black tokens, half polished. No plate is red. What is grown broad beside the plates takes
+  the violet too: a dome, a claw's arm, a leaf of a tail fan, the Harvester's skirts and
+  oars, the Acolyte's limb bones.
 - **The edge** is `horn_pale`, outside the navy's four tokens. It is the trailing lip of each
-  plate, and what the hull bites or listens with: a claw's fingers, a jaw's teeth, a
-  hydrophone, an eye. Where the lip is a heavy collar or a raised ridge, the lip stays
-  black and the edge is a line along its crest, inside its beam, so no plan moved.
+  plate, and what the hull bites or listens with: a claw's fingers or their tips, a jaw's
+  teeth, a hydrophone, an eye. Where the lip is a heavy collar or a raised ridge, the lip
+  stays black and the edge is a line along its crest, inside its beam, so no plan moved.
+  Three lips go without, the Verger's after two and the Treble's foremost, since the next
+  plate buries them, and the Succentor's five deck plates have no lip.
+- **The edge is matte.** Polished, its flat faces mirrored the key light from a low camera,
+  and the Acolyte's hydrophones flashed white like lamps.
 - **The edge darkens the shell.** The register is by rank, so a pale finish on a hull takes
   the rest down with it: the two shells draw at 0.072 and 0.068 linear, where the red plates
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
-- **The rest is black,** what was grown, or `weld_steel`, what was fitted.
-- **A square photophore is three small points** in a short rank, and the three give out what
-  the pad did: area times strength is held, light by light. Domes, strips, sills, rims and
-  tips are as they were. The Treble's two marks are small already, and stay two.
+- **Everything else is black,** what was grown, or `weld_steel`, what was fitted.
+- **A square photophore is three small points** in a short rank along its plate's contour,
+  each rank whole on one plate. The three give out what the pad did: area times strength is
+  held. From above, ten hulls give 99 to 104 % of the light they gave, the Corvette 96, the
+  Precentor 95, the Chorister 93 and the Submersible 91, whose rims no longer glow. The
+  Acolyte's four knees take one point each: a knee is 2 m long, and a rank hung half over
+  it. Domes, strips, sills, rims and tips are as they were. The Treble's two marks are small
+  already, and stay two.
+- **The chart holds a hull's light and not each light's share.** The bake draws any strength
+  over 1 as 1, so a mark that was a pad at 1 gives about 0.6 of its light there, and the
+  hull's gain makes up the sum from its other lamps. The marks' share of the map's light
+  went from 27 to 18 % on the Dredge, 20 to 12 on the Verger and 50 to 37 on the Succentor.
+- **Some lights moved,** where a rank did not fit its pad's station. The Dredge's and the
+  Succentor's flank rows stood 1.4 and 1.5 m apart across the keel, and as ranks those read
+  as mirrored pairs. Port stands half a step off starboard now, 1.5 m from it at the nearest
+  on the one and 4.5 m on the other. The Chorister's port light moved 5.3 m aft, off a seam,
+  and a light or two on each of five more hulls moved under a metre.
 - **At High the shell wears a relief**
   ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
   qualities.
 
-What it departs from in the blocks: the Submersible's asks "a fainter red along the plate
-rims, the tail joints, the rostrum and the claws". Those parts are unlit now, the rims and
-the claws in the pale edge and the rostrum in the shell, so its bow beam starts at its head
-light ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The eight structures
-keep the finish they had.
+What it departs from in this file, each for the owner's acceptance to settle:
+
+- **The Submersible's block** asks "a fainter red along the plate rims, the tail joints, the
+  rostrum and the claws". Those parts are unlit now, the rims and the claws in the pale edge
+  and the rostrum in the shell, so its bow beam starts at its head light
+  ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)).
+- **The Light Scout's reading** of 9 December has its plates "violet and trench chitin by
+  turns with red lips". Its lips are pale.
+- **Two hulls stand past the navy's panel band** (Block 2c, 1 to 3 m). The Submersible reads
+  a median edge of 3.45 m over 64 panels and the Verger 3.60 m over 63. No panel was taken
+  away: the measure skips lit parts, and on one hull the rims and claws went dark and joined
+  the count, on the other four long pale lines did. The second step redraws both.
+
+The eight structures keep the finish they had.
 
 ### One name, one value — held since #888
 
@@ -1121,7 +1149,8 @@ facet reference, reads 5.2 m: its block asks for five wide overlapping tergites 
 them, with five spines, a claw and a boom and no limbs, so under Block 2 it gains limbs or
 spines at the pass — its rows of small points are photophores, livery
 ([style-neon-noir.md](style-neon-noir.md)), which the metric drops (the limbs came with the
-model #2027 redrew, four walking legs a side, and the model reads a median edge of 2.15 m).
+model #2027 redrew, four walking legs a side, and the model read a median edge of 2.15 m,
+2.35 since #2248).
 The panel pass (#919,
 the seventh instalment) brought the seven models outside the bands inside them with spines
 alone, 112 of them (`directorate.mjs` `spineRing`, `spineRank`), every one seated on the shell
@@ -1137,7 +1166,7 @@ five, three stepped along the claw's arm as the boom's teeth are, and five teeth
 scoop's lip; the Verger a pair of shoulder spines on each of its four aft plates; the
 Submersible a fifth dorsal spike, six on the shoulders and three on the tail (those ten went
 with the model #2027 redrew, which carries a spine on every plate's crest by its own rule
-and reads a median edge of 2.19 m). Every new part
+and read a median edge of 2.19 m until #2248). Every new part
 on a hull shows 0.8–3.7 m², on a structure 7–30, so each median lands among parts the file
 already had: the Cantor's at 2.59 m, 0.09 m above the band's floor — the parts either side
 of its 6.25 m² are spines of the upper three rings and the quill's third segment at 5.8–7.6,
@@ -1299,7 +1328,7 @@ Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,773 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, and #2066 the Acolyte and the Precentor, whose 53 rings stayed 53), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,903 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, #2066 the Acolyte and the Precentor, and #2248 laid a pale line along twenty-four lips, two rings each), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1316,8 +1345,9 @@ since the Commune's panel pass — the Bower at 1.7 m, the Submersible at 3.4, t
 at 11.1–12.9; three Directorate hulls (the
 Verger, the Submersible and the Dredge, 4.0–5.2 m; 4.2–5.6 since the facet pass) and four
 structures (the Cantor at 2.4 m, under the band, the Bio-Reactor at 8.1, the Foundry at 11.0
-and the Bastion at 14.5), every one inside its band since the Directorate's panel pass — the
-hulls at 1.6–2.6 m, the structures at 2.6–7.1; five Order hulls
+and the Bastion at 14.5), every one inside its band after the Directorate's panel pass — the
+hulls at 1.6–2.6 m, the structures at 2.6–7.1 — and the Submersible and the Verger over it
+since #2248 ([in development](#the-directorates-hull-finish--in-development-2248)); five Order hulls
 (the Versicle at 1.5 m; the Reciter, the Responsory, the Antiphon and the Offertory at
 6.0–7.2 — the Responsory's block asks for fine ceramic panelling, so its 6.0, 6.4 until the
 facet pass thinned its rings, is a finding

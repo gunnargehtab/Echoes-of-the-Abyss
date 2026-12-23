@@ -322,9 +322,15 @@ export const ink = {
   // `bruise_violet`, `abyssal_red`, `trench_chitin`, `plate_violet`,
   // `chitin_trench` and `edge_red`, the last a cladding that glowed. No hull
   // wears any of those now, and the structures keep the carapace names above.
-  /** The even plates of a hull's shell: bruise violet, half polished. */
+  /**
+   * Every second plate of a hull's shell, and what is grown broad beside it:
+   * bruise violet, half polished.
+   */
   shellViolet: () => clad('shell_violet', hex('#2D1B3D'), 0.12, 0.5),
-  /** The odd plates, and every spine, limb and joint: trench black at the shell's polish. */
+  /**
+   * The plates between, and the spines, the joints and most limbs: trench black
+   * at the shell's polish.
+   */
   shellBlack: () => clad('shell_black', hex('#0A0710'), 0.14, 0.5),
   /**
    * The pale edge: each plate's trailing lip and what a hull bites or listens
@@ -333,8 +339,14 @@ export const ink = {
    * this one the two shells draw at 0.072 and 0.068 linear, where `chitin_red`
    * set its own plates at 0.160 and the violet beside them at 0.098. So every
    * hull carries it, or a hull without it would draw its shell twice as bright.
+   *
+   * Matte, where the mock-up's was polished to 0.36. Some of these parts are flat
+   * on top, the Acolyte's hydrophones and the Dredge's scoop lip among them, and
+   * a polished flat mirrors the key light from a low camera: at 0.36 the
+   * Acolyte's eight feet flashed white with a halo, on a hull whose light is four
+   * dim marks. At 0.62 they are no brighter than the sheen on the shell.
    */
-  hornPale: () => clad('horn_pale', hex('#A89A97'), 0.12, 0.36),
+  hornPale: () => clad('horn_pale', hex('#A89A97'), 0.12, 0.62),
 };
 
 /**
@@ -384,11 +396,14 @@ export const SURFACE = {
  * What a hull of this navy is clad in (#2248): the same four finishes on all
  * fourteen, so re-finishing them is one edit in the table above.
  *
- * - The plates alternate `violet` and `black` from the stern, and none is red.
+ * - The plates alternate `violet` and `black`, and none is red. `violet` is also
+ *   what is grown broad beside them: a dome, a claw's arm, a leaf of a tail fan,
+ *   the Harvester's skirts and oars, the Acolyte's limb bones.
  * - `horn` is the trailing lip of each plate and what the hull bites or
- *   listens with: a claw's fingers, a jaw's teeth, a hydrophone, an eye.
- * - `black` is everything grown off the shell that is not one of those:
- *   spines, limbs, antennae, keel, rostrum and telson.
+ *   listens with: a claw's fingers or their tips, a jaw's teeth, a hydrophone,
+ *   an eye.
+ * - `black` is everything else grown off the shell: spines, joints, antennae,
+ *   keel, rostrum and most limbs.
  * - `steel` is what was fitted and not grown: guns, collars, tanks, a boom.
  *
  * A builder's roles are named for the finishes they were written in, so a hull
@@ -758,6 +773,9 @@ export const TERGITE_CREST = { long: 0.5, tall: 1.035 };
  * edge; one whose lip is a seam or the Dredge's heavy ridge leaves it black and
  * passes `edge`, the finish of a thin line along its crest (`TERGITE_CREST`,
  * #2248): painted whole, a lip that wide is a pale collar and not an edge.
+ * `crests` names the plates whose lip carries one, all of them by default. A lip
+ * the plate ahead almost buries is left out, since a line along it surfaces in
+ * scraps.
  *
  * `spines` puts one spine off each plate — alternating sides from starboard,
  * alternating between the two `lengths`, all raked forward by `rake`, each
@@ -813,7 +831,7 @@ export const TERGITE_CREST = { long: 0.5, tall: 1.035 };
  */
 export function tergites(root, { violet, red, black, lip: lipSkin = black, edge = null }, opts) {
   const { segments, lip = 'seam', seam = {}, ridge = {}, spines, first = 0, y = 0 } = opts;
-  const { cut: rule = METRE } = opts;
+  const { crests = segments.map((_, k) => first + k), cut: rule = METRE } = opts;
   noCount('tergites', opts, 'facets');
   noCount('tergites: ridge', ridge, 'facets');
   const { at: seamAt = 0.85, size: seamSize = [0.3, 0.95, 0.9], tallOf = 'height' } = seam;
@@ -822,7 +840,7 @@ export function tergites(root, { violet, red, black, lip: lipSkin = black, edge 
     throw new Error(`tergites: seam.tallOf is '${tallOf}' — 'height' (sy) or 'beam' (sz)`);
   // A pale crest along a heavy lip, never past its beam, so the plan does not move.
   const crest = (i, at, [sx, sy, sz]) => {
-    if (!edge) return;
+    if (!edge || !crests.includes(i)) return;
     const s = [TERGITE_CREST.long * sx, TERGITE_CREST.tall * sy, sz];
     add(root, `tergite_crest_${i}`, orb(rule, s), edge, at, [0, 0, 0], s);
   };
@@ -976,39 +994,77 @@ const POINT_STRENGTH = 1.7;
  * (0.4 m on 1.4), because a tilted box is lit on its sides too: drawn twice as
  * thick, the same faces gave out a tenth to a fifth more from above.
  *
- * `size` and `depth` are the pad's, `strength` its lamp's. The rank runs along
- * the pad's longer side, and along the keel on a square one. `rim`, a flank as
- * `tergiteFlank` answers it, bends the rank to the plate's own edge; without it
- * the rank runs straight. `pitch` closes the rank up where the pad stood on
- * something small, as the Acolyte's knees are. Returns what `photophores` and the
- * ranks below take as `points`, and the `strength` to light them at.
+ * `size` and `depth` are the pad's, `strength` its lamp's. `shell` is the run of
+ * plates the light lies on, as `tergites` takes them, and the rank follows the
+ * contour of the plate under its middle, so its three points stand level and at
+ * one tilt. Run straight, or along the rim, the outer two climb off the band the
+ * middle lies on: at 0.7 of the beam they stood at 47 to 62° where a pad's tilt
+ * is about 25. A pad longer athwart lays its rank athwart, and so does a light
+ * `across` names, where the shell is short fore and aft: a tail segment, a lip.
+ * `pitch` closes a rank up where the shell between two lips is short, as on the
+ * Dredge, and `count: 1` draws one point with the whole light where the lamp
+ * stands on something smaller than a rank, as on the Acolyte's knees. Returns
+ * what `photophores` and the ranks below take as `points`, and the `strength` to
+ * light them at.
  */
-export function pointRank({ size, depth = size, strength = 1, rim, pitch }) {
+export function pointRank(opts) {
+  const { size, depth = size, strength = 1, shell = [], pitch, count = 3, across = [] } = opts;
+  if (count !== 1 && count !== 3) throw new Error(`pointRank: a light is 1 point or 3, not ${count}`);
   const pad = size * depth;
   const lit = Math.max(strength, POINT_STRENGTH);
-  const side = Math.sqrt((pad * strength) / (3 * lit));
+  const side = Math.sqrt((pad * strength) / (count * lit));
   return {
     side,
     h: 0.3 * side,
     sink: 0.1 * side,
     pitch: pitch ?? 0.9 * Math.sqrt(pad),
-    athwart: depth > size,
+    athwart: (name) => depth > size || across.includes(name),
     strength: lit,
-    rim,
+    shell,
+    count,
   };
 }
 
 /**
- * The three spots of one light, foremost first. The foremost keeps the light's
- * own name, because a searchlight starts at a named lamp and the bow's is the
- * foremost its hull draws (packages/frontend/src/game/hullLampSeats.ts).
+ * How far out on its plate the flat crown of a tergite reaches, as a share of
+ * the plate's plan: an orb seven facets down turns its first corner at
+ * sin(180° / 7). A light inside it lies nearly level whichever way its rank runs.
  */
-const pointsOf = ({ pitch, athwart, rim }, [name, x, y, z, ...rot]) =>
-  [['', 1], ['_mid', 0], ['_aft', -1]].map(([suffix, k]) => {
-    if (athwart) return [`${name}${suffix}`, x, y, z + k * pitch, ...rot];
-    const at = x + k * pitch;
-    return [`${name}${suffix}`, at, y, rim ? (z * rim(at, 0)) / rim(x, 0) : z, ...rot];
-  });
+const CROWN = 0.44;
+
+/**
+ * The three spots of one light, foremost first: its middle, and a point `pitch`
+ * either way along the contour of the plate it lies on. On the crown, and off any
+ * plate, the rank runs along the keel. The foremost keeps the light's own name,
+ * because a searchlight starts at a named lamp and the bow's is the foremost its
+ * hull draws (packages/frontend/src/game/hullLampSeats.ts).
+ */
+function pointsOf({ pitch, athwart, shell, count }, [name, x, y, z, ...rot]) {
+  if (count === 1) return [[name, x, y, z, ...rot]];
+  const named = (stations) =>
+    stations.map(([at, beam], i) => [`${name}${['', '_mid', '_aft'][i]}`, at, y, beam, ...rot]);
+  if (athwart(name)) return named([1, 0, -1].map((k) => [x, z + k * pitch]));
+  const outOn = ([cx, sx, , sz]) => Math.hypot((x - cx) / sx, z / sz);
+  const topOn = (plate) => plate[2] * Math.sqrt(Math.max(0, 1 - outOn(plate) ** 2));
+  const under = shell.reduce((a, b) => (a && topOn(a) >= topOn(b) ? a : b), null);
+  const out = under ? outOn(under) : 0;
+  if (out < CROWN || out >= 1) return named([1, 0, -1].map((k) => [x + k * pitch, z]));
+  const [cx, sx, , sz] = under;
+  const from = Math.atan2(z / sz, (x - cx) / sx);
+  const contour = (a) => [cx + sx * out * Math.cos(a), sz * out * Math.sin(a)];
+  const along = (way) => {
+    let [lo, hi] = [0, Math.PI / 2];
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      const [px, pz] = contour(from + way * mid);
+      if (Math.hypot(px - x, pz - z) < pitch) lo = mid;
+      else hi = mid;
+    }
+    return contour(from + way * lo);
+  };
+  const [fore, aft] = [along(1), along(-1)].sort((a, b) => b[0] - a[0]);
+  return named([fore, [x, z], aft]);
+}
 
 /**
  * Photophores: flat crimson boxes, one each at `[name, x, y, z]`, on an
@@ -1039,9 +1095,9 @@ const pointsOf = ({ pitch, athwart, rim }, [name, x, y, z, ...rot]) =>
  * theirs.
  *
  * `points` lays a rank of three small points for each spot in place of one pad
- * (`pointRank`, #2248). Both refusals are read on the spots, which are the
- * ranks' middles: what must not answer across the keel is a light, and three
- * points are one.
+ * (`pointRank`, #2248). `apart` is read on the spots, which are the ranks'
+ * middles, since what must not answer across the keel is a light and three points
+ * are one. A mirrored pair is refused on the points as laid.
  */
 export function photophores(root, crimson, opts) {
   const { spots, yaw = 0, rest, apart, points } = opts;
@@ -1049,9 +1105,9 @@ export function photophores(root, crimson, opts) {
   const { size = 1.1, h = 0.4, sink = 0, depth } = points
     ? { size: points.side, h: points.h, sink: points.sink }
     : opts;
-  refuseMirror('photophore', spots);
-  if (apart) refuseAnswer('photophore', spots, apart);
   const laid = points ? spots.flatMap((spot) => pointsOf(points, spot)) : spots;
+  refuseMirror('photophore', laid);
+  if (apart) refuseAnswer('photophore', spots, apart);
   laid.forEach(([name, x, y, z, rot]) => {
     const on = rest && seat(root, rest, [x, y, z], { stand: h / 2, sink, drop: true });
     add(
@@ -1115,6 +1171,7 @@ export function plateEdgePhotophores(root, crimson, opts) {
     ridge,
     first = 0,
     points,
+    apart,
   } = opts;
   const wide = points ? points.side : size;
   const h = points ? points.h : 0.4;
@@ -1129,12 +1186,14 @@ export function plateEdgePhotophores(root, crimson, opts) {
     `tergite_${first + k}`,
     ...(ahead ? lipOf(first + k) : []),
   ]);
+  const spots = [];
+  const laid = [];
   segments.forEach(([x, sx, sy, sz], k) => {
     const i = first + k;
-    const rank = (side, sgn, { count, start, pitch }) => {
+    const rank = (side, sgn, { count, start, pitch, z: beam = z }) => {
       for (let j = 0; j < count; j++) {
         const name = `photophore_${side}_${i}${j}`;
-        let seed = [x + (start + pitch * j) * sx, y * sy, sgn * z * sz];
+        let seed = [x + (start + pitch * j) * sx, y * sy, sgn * beam * sz];
         let on = shell;
         if (ahead && k + 1 < segments.length) {
           const [nx, nsx, nsy, nsz] = segments[k + 1];
@@ -1148,6 +1207,8 @@ export function plateEdgePhotophores(root, crimson, opts) {
         }
         // What the ridge ahead lifts is the light, so its three points ride there together.
         const lamps = points ? pointsOf(points, [name, ...seed]) : [[name, ...seed]];
+        spots.push([name, ...seed]);
+        laid.push(...lamps);
         for (const [lamp, ...from] of lamps) {
           const { at, rot } = seat(root, on, from, { stand: h / 2, sink, drop: true });
           add(root, lamp, box(wide, h, wide), crimson, at, rot);
@@ -1157,6 +1218,8 @@ export function plateEdgePhotophores(root, crimson, opts) {
     rank('s', 1, starboard);
     if (i % (port.every ?? 1) === 0) rank('p', -1, port);
   });
+  refuseMirror('photophore', laid);
+  if (apart) refuseAnswer('photophore', spots, apart);
 }
 
 /**
@@ -2093,7 +2156,7 @@ export function rimSpines(root, black, opts) {
  */
 export function rimPhotophores(root, crimson, opts) {
   const { rim, crown, ranks, name = 'photophore', at = 0.84, size = 1.2, h = 0.4, sink = 0.15 } = opts;
-  const { rest, points } = opts;
+  const { rest, points, apart } = opts;
   const up = new THREE.Vector3(0, 1, 0);
   const step = 0.3;
   const spots = [];
@@ -2105,7 +2168,7 @@ export function rimPhotophores(root, crimson, opts) {
       const x = rank.from - rank.pitch * j;
       const half = rim(x, 0);
       if (half <= 0) throw new Error(`${name}_${side}${j}: no shell at x = ${x}`);
-      const z = sgn * at * half;
+      const z = sgn * (rank.at ?? at) * half;
       const y = crown(x, z);
       if (!Number.isFinite(y)) throw new Error(`${name}_${side}${j}: no crown at x = ${x}, z = ${z}`);
       // The shell's normal there, off the crown's own slope, and the mark
@@ -2129,7 +2192,7 @@ export function rimPhotophores(root, crimson, opts) {
       ]);
     }
   }
-  photophores(root, crimson, { spots, size, h, rest, sink, points });
+  photophores(root, crimson, { spots, size, h, rest, sink, points, apart });
 }
 
 /**

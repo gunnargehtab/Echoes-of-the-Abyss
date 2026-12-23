@@ -78,7 +78,7 @@
  *   The Dredge's raised ridge and not the Foundry hulls' sunk seam: on a
  *   series whose plates grow toward the bow the ridge is the only lip
  *   that shows, each standing out of the smaller plate behind it as a
- *   dark band, which is what "jointed" looks like at 4 px/m.
+ *   pale band, which is what "jointed" looks like at 4 px/m.
  * - **Two eyes on the head's shoulders**, pale: the port one 2.3 m across
  *   and 3.0 m tall as cut at (+29, −15), the starboard 1.8 m and 2.3 m at
  *   (+31.5, +12.6), five facets round.
@@ -221,7 +221,7 @@
  * plate behind it; to port one is on the head and one on each of plates 4
  * to 1. Each lies on its plate's own facet at 0.7 of the flank's
  * half-beam at its station (`photophores` `rest`, kit.mjs `seat`), tilted
- * 18 to 23° off level, on an upward face, since the maps look straight
+ * 17 to 28° off level, on an upward face, since the maps look straight
  * down (docs/models-plan.md §3.2 rule 5). "Near their rims" is as near the
  * rim as a mark can lie flat: at 0.8 the facet under it is the plate's
  * steep third band, about 50° off level, which the map draws at two
@@ -235,9 +235,9 @@
  * +22.5 and +0.5, where the starboard has two. `photophores` `apart`
  * refuses any pair closer than 4 m across the keel.
  *
- * The light audit reads 12.3 m² facing up at 1.7 times the strength, none
- * hidden and none floating. The bake at E(16) = 1.41 read raw E = 3.76 and
- * dimmed it ×0.376 (`tools/hull-maps/models.mjs`, sig 16). As pads they read
+ * The light audit reads 14.0 m² facing up at 1.7 times the strength, none
+ * hidden and none floating. The bake at E(16) = 1.41 read raw E = 3.95 and
+ * dimmed it ×0.357 (`tools/hull-maps/models.mjs`, sig 16). As pads they read
  * 24.4 m² at 1, 6.90 and ×0.204. Nothing else is lit.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -309,7 +309,7 @@ const lipOf = (i) => {
 const deck = (i) => [lipOf(i)[1], i === HEAD ? SEGMENTS[i][0] + SEGMENTS[i][1] : lipOf(i + 1)[0]];
 
 const { violet, black, horn, steel } = directorate.hullSkins();
-const LIGHT = directorate.pointRank({ size: 1.4, rim });
+const LIGHT = directorate.pointRank({ size: 1.4, shell: SEGMENTS });
 const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();

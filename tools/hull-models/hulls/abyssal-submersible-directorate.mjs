@@ -49,10 +49,10 @@
  *
  * WHAT IT IS, from the bow:
  *
- * - **A rostrum on the keel**, `rostrum`, lit: a five-sided point 16.5 m
+ * - **A rostrum on the keel**, `rostrum`, black: a five-sided point 16.5 m
  *   long and 2.5 m across from above at its base, which is 1.1 m inside
  *   the head's nose. Its point is the bow, 15.4 m ahead of the nose.
- * - **The barb**, `rostrum_barb`, lit: a five-sided spine 6.4 m long on a
+ * - **The barb**, `rostrum_barb`, black: a five-sided spine 6.4 m long on a
  *   root radius of 0.42 m, rooted on the rostrum's axis at x = +41, where
  *   the rostrum's own radius is 0.55 m, and raked aft 44° off the keel
  *   line to a tip at (+36.4, +4.4), to starboard. Every corner of its root
@@ -67,7 +67,7 @@
  *   - **The starboard one**: a black forearm, `_forearm`, 10.0 m long and
  *     seven-sided, swelling from 1.3 to 2.1 m of radius, to a wrist at
  *     (+44.4, +12.4), 0.8 m above the axis; the wrist, `_wrist`, a black
- *     orb of 2.0 m radius, the club's end; and the claw, `_claw`, lit: one
+ *     orb of 2.0 m radius, the club's end; and the claw, `_claw`, pale: one
  *     five-sided run, 10.3 m in a straight line from the wrist back to a
  *     point at (+35.6, +7.4), 1.2 m under the axis, on radii of 1.5, 1.15
  *     and 0.05 m, its belly 1.0 m off the straight line on the side away
@@ -262,43 +262,47 @@
  *   The crest rank alternates sides down the hull. The marginal spines
  *   leave the rim 2.6 m apart along the hull on plate 3 and 1.8 m on tail
  *   segment 2, and tail segment 1 has one to port and none to starboard.
- *   With them the hull's unlit panels read a median edge of 2.19 m, inside
- *   the navy's 1 to 3 m.
+ *   With them the hull's unlit panels read a median edge of 2.19 m. They
+ *   read 3.45 m over 64 since #2248, past the navy's 1 to 3 m: the rims, the
+ *   rostrum and the claws went dark there and joined the count, and no part
+ *   was taken away (docs/asset-prompts-3d.md, "The Directorate's hull
+ *   finish").
  * - **The telson is a fan of three leaves**, where the port's was three
  *   plates: 17.6 m across its points against 10.5 m of the last segment.
  * - **Black for all that is neither plate nor edge.** Arms, elbows, clubs,
  *   spines, keel, rostrum and barb are `shell_black`; lips, eyes and claws
  *   `horn_pale`; the telson `shell_violet`.
  *
- * THE LIGHT. Twelve photophores and nothing else, 31.0 m² facing up by
+ * THE LIGHT. Twelve photophores and nothing else, 30.3 m² facing up by
  * the export's light audit, none hidden from above and none floating.
  *
  * "Dim red photophores": twelve marks of `biolight_crimson` at 2.2, each a
  * rank of three points 0.92 m square and 1.44 m apart since #2248
  * (`pointRank`), where a pad 1.6 m square stood, each point sunk in its
  * plate's own facet (`photophores` `rest`, kit.mjs `seat`). Ten are flank marks at 0.7 of
- * the flank's half-beam at their stations, tilted 24 to 28° off level:
- * six to port at x = +26.5, +14.5, +3.5, −8.5, −19.5 and −32.0, on the
+ * the flank's half-beam at their stations, tilted 24 to 32° off level:
+ * six to port at x = +26.5, +14.5, +3.5, −8.5, −20.3 and −32.0, on the
  * head, plates 6, 5, 4 and 3 and tail segment 2; four to starboard at
  * +20.5, +8.5, −2.5 and −14.0, on the head and plates 6, 5 and 4. Every
- * starboard mark stands between two port stations, 5.0 to 6.0 m from
+ * starboard mark stands between two port stations, 5.0 to 6.3 m from
  * each, and the starboard side has none astern of −14.0, where the port
  * has two. `photophore_head` is at (+28.4, −1.2), tilted 29°, and
- * `photophore_tail` at (−36.6, +1.2) on tail segment 1, tilted 10°: one
+ * `photophore_tail` at (−36.6, +1.8) on tail segment 1, its rank lying
+ * athwart because that segment is short, tilted 10 to 28°: one
  * either side of the keel, 65 m apart. `photophores` refuses a mirrored
  * pair and, at `apart: 4`, any two marks on opposite sides within 4 m of
  * each other along the hull.
  *
  * The rims, the tail joints, the rostrum and the claws glowed faintly
  * until #2248, in a lit cladding of their own at 0.12. They are plain now,
- * so the hull gives 82 % of the light it did from above, nearly all the
- * loss the rims' and the claws', and its bow beam starts at
+ * so the hull gives 91 % of the light it did from above, all of the loss
+ * theirs, and its bow beam starts at
  * `photophore_head` where it started at the rostrum
  * (packages/frontend/src/game/hullLampSeats.ts).
  *
  * SIG 22 is the glow table's dim band, and the bake is calibrated to it
- * (tools/hull-maps/models.mjs `sig: 22`, E = 2.17): raw E 11.11, gain
- * ×0.194, calibrated E 2.16.
+ * (tools/hull-maps/models.mjs `sig: 22`, E = 2.17): raw E 11.62, gain
+ * ×0.188, calibrated E 2.15.
  *
  * THE SIDES. Port is −z (kit.mjs `bothSides`, #642): `striker_p`, the
  * crusher, `limb_p0..2`, `eye_p`, `rim_spine_p0..2` and
@@ -358,7 +362,12 @@ const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
 const SHELL = SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_ridge_${i}`]);
 
 const { violet, black, horn } = directorate.hullSkins();
-const LIGHT = directorate.pointRank({ size: 1.6, strength: 2.2, rim });
+const LIGHT = directorate.pointRank({
+  size: 1.6,
+  strength: 2.2,
+  shell: SEGMENTS,
+  across: ['photophore_tail'],
+});
 const photophore = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
@@ -373,7 +382,7 @@ directorate.tergites(root, { violet, red: black, black, lip: horn }, {
   cut,
 });
 
-// The rostrum: lit, its point the bow, its base inside the head.
+// The rostrum: its point the bow, its base inside the head.
 const ROSTRUM = { r: 1.4, length: 16.5 };
 directorate.rostrum(root, black, { tip: BOW, ...ROSTRUM, cut });
 
@@ -513,14 +522,14 @@ directorate.photophores(root, photophore, {
     at('photophore_p1', 14.5, 'p'),
     at('photophore_p2', 3.5, 'p'),
     at('photophore_p3', -8.5, 'p'),
-    at('photophore_p4', -19.5, 'p'),
+    at('photophore_p4', -20.3, 'p'),
     at('photophore_p5', -32, 'p'),
     at('photophore_s0', 20.5, 's'),
     at('photophore_s1', 8.5, 's'),
     at('photophore_s2', -2.5, 's'),
     at('photophore_s3', -14, 's'),
     ['photophore_head', 28.4, 12, -1.2],
-    ['photophore_tail', -36.6, 12, 1.2],
+    ['photophore_tail', -36.6, 12, 1.8],
   ],
   points: LIGHT,
   rest: SHELL,

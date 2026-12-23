@@ -42,8 +42,9 @@
  *
  * Metre-true at 60 m along +X, drawn in metres with the hull axis at
  * y = 0: the two antennae's points are the bow at +30 and the telson's
- * base ring the stern at −30, 48.0 m across the boom's tips and 12.87 m
- * from the underside of the third plate's seam to the dome spines' tips.
+ * base ring the stern at −30, 48.0 m across the boom's tips and 13.04 m
+ * from the underside of the pale line along the third plate's seam to the
+ * dome spines' tips.
  * 74 parts, 3,302 triangles, five materials: the navy's `shell_violet`,
  * `shell_black`, `horn_pale` and `weld_steel` (`hullSkins`, #2248), and
  * `biolight_crimson`.
@@ -248,14 +249,14 @@
  * plate under it, its underside on the facet and tilted with it
  * (`photophores` `rest`, #907). The stations are (+14.5, +3.4) on
  * the fourth plate for `photophore_0`, (−4.7, −5.2) on the second for
- * `photophore_1`, (−16.0, +2.4) on the first for `photophore_2` and
- * (+8.1, −5.4) on the third for `photophore_3`: one a plate, two a side,
- * and the nearest two on opposite sides, `_0` and `_3`, are 6.4 m apart
+ * `photophore_1`, (−15.6, +2.4) on the first for `photophore_2` and
+ * (+7.4, −5.0) on the third for `photophore_3`: one a plate, two a side,
+ * and the nearest two on opposite sides, `_0` and `_3`, are 7.1 m apart
  * along the hull.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.8 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.9 m²
  * facing up at 1.7 times the strength, none hidden and none floating. The
- * bake at E(12) = 1.06 read raw E = 2.92 and dimmed it ×0.363. As pads they
+ * bake at E(12) = 1.06 read raw E = 3.02 and dimmed it ×0.353. As pads they
  * read 4.6 m² at 1, 5.29 and ×0.201.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -272,8 +273,8 @@
  * the telson seven; the rostrum, the boom, its sleeve and tips, every
  * hydrophone, limb and spine five. `node tools/hull-models/facets.mjs
  * directorate --parts` names no ring of this hull, and its unlit panels
- * read a median edge of 1.55 m over 58, inside the navy's 1 to 3 m. The
- * hull carries 53 rings, as the model before did.
+ * read a median edge of 1.62 m over 62, inside the navy's 1 to 3 m. The
+ * hull carries 61 rings, the model before's 53 and two for each pale line.
  *
  * `arrayBoom` learnt `lay`, `socket`, `sleeve` and a two-radius `hr` for
  * this redraw (directorate.mjs); every other builder is as the hulls before
@@ -314,7 +315,7 @@ const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, SEAM);
 const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, SEAM);
 
 const { violet, black, horn, steel } = directorate.hullSkins();
-const LIGHT = directorate.pointRank({ size: 1.1 });
+const LIGHT = directorate.pointRank({ size: 1.1, shell: SEGMENTS });
 const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
@@ -420,8 +421,8 @@ directorate.photophores(root, crimson, {
   spots: [
     ['photophore_0', HEAD - 1, 0, 3.4],
     ['photophore_1', AFT + 2, 0, -5.2],
-    ['photophore_2', TAIL + 1, 0, 2.4],
-    ['photophore_3', MID + 3.5, 0, -5.4],
+    ['photophore_2', TAIL + 1.4, 0, 2.4],
+    ['photophore_3', MID + 2.8, 0, -5],
   ].map(([name, x, , z]) => [name, x, crown(x, z) + 1, z]),
   rest: SEGMENTS.flatMap((_, i) => [
     `tergite_${i}`,

@@ -7,8 +7,16 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { THREE, lightAudit } from '../kit.mjs';
-import { photophores, pointRank } from '../factions/directorate.mjs';
+import { boundsOf, readGlb, topAt } from '../glb.mjs';
+import {
+  photophores,
+  plateEdgePhotophores,
+  pointRank,
+  tergites,
+} from '../factions/directorate.mjs';
 
 /** The pads the hulls had, as `[size, depth, strength]`: the Thurible's to the Corvette's. */
 const PADS = [
@@ -33,30 +41,105 @@ test('three points give out the light of the pad they stand for', () => {
     assert.ok(points.strength >= strength);
     // A rank and not a bar: open shell between each two.
     assert.ok(points.pitch > points.side, `${points.pitch} apart, ${points.side} across`);
+    // One point, where a rank will not lie, is the same light again.
+    const lone = pointRank({ size, depth, strength, count: 1 });
+    assert.ok(Math.abs((lone.side ** 2 * lone.strength) / pad - 1) < 1e-12);
   }
+  assert.throws(() => pointRank({ size: 1, count: 2 }), /1 point or 3/);
 });
 
-test('a light keeps its name on its foremost point, and lies along the pad it replaces', () => {
+/** A flat deck to lay lights on: `lay(name, pad, spot)` answers where the three points went. */
+function onDeck() {
   const root = new THREE.Group();
   const deck = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60));
   deck.name = 'deck';
   root.add(deck);
   root.updateMatrixWorld(true);
   const lamp = new THREE.MeshStandardMaterial();
-  const lay = (name, pad) => {
-    photophores(root, lamp, {
-      spots: [[name, 5, 4, name === 'long' ? 9 : -9]],
-      points: pointRank(pad),
-      rest: ['deck'],
-    });
-    return ['', '_mid', '_aft'].map((end) => root.getObjectByName(`${name}${end}`).position);
+  return (name, pad, spot) => {
+    photophores(root, lamp, { spots: [[name, ...spot]], points: pointRank(pad), rest: ['deck'] });
+    return ['', '_mid', '_aft'].map((end) => root.getObjectByName(`${name}${end}`)?.position);
   };
-  const square = lay('square', { size: 1.4 });
+}
+
+test('a light keeps its name on its foremost point, and lies along the pad it replaces', () => {
+  const lay = onDeck();
+  const square = lay('square', { size: 1.4 }, [5, 4, -9]);
   assert.ok(square[0].x > square[1].x && square[1].x > square[2].x, 'the name is not foremost');
   assert.ok(Math.abs(square[1].x - 5) < 1e-9 && square.every((at) => Math.abs(at.z + 9) < 1e-9));
-  const long = lay('long', { size: 1.1, depth: 2.2 });
-  assert.ok(long.every((at) => Math.abs(at.x - 5) < 1e-9), 'a rank ran across its pad');
+  const long = lay('long', { size: 1.1, depth: 2.2 }, [5, 4, 9]);
+  assert.ok(
+    long.every((at) => Math.abs(at.x - 5) < 1e-9),
+    'a rank ran across its pad'
+  );
   assert.equal(new Set(long.map((at) => at.z.toFixed(3))).size, 3);
+});
+
+test('a rank follows the contour of the plate under it, so its points stand level', () => {
+  const [sx, sz] = [10, 20];
+  const lay = onDeck();
+  const pad = { size: 1.4, shell: [[0, sx, 8, sz]] };
+  const outOn = ({ x, z }) => Math.hypot(x / sx, z / sz);
+  for (const [k, side] of [1, -1].entries()) {
+    const rank = lay(`flank_${k}`, pad, [4, 6, side * 12]);
+    const pitch = pointRank(pad).pitch;
+    for (const at of rank)
+      assert.ok(Math.abs(outOn(at) - outOn(rank[1])) < 1e-6, 'off its contour');
+    for (const end of [rank[0], rank[2]])
+      assert.ok(Math.abs(end.distanceTo(rank[1]) - pitch) < 1e-6, 'not its pitch from the middle');
+    assert.ok(rank[0].x > rank[1].x && rank[1].x > rank[2].x, 'the name is not foremost');
+  }
+  // The crown is flat, so there the rank runs along the keel, as it does off any plate.
+  assert.ok(lay('crown', pad, [1, 8, 3]).every((at) => Math.abs(at.z - 3) < 1e-9));
+  const tail = lay('tail', { ...pad, across: ['tail'] }, [4, 6, 12]);
+  assert.ok(
+    tail.every((at) => Math.abs(at.x - 4) < 1e-9),
+    'a light named athwart ran along'
+  );
+});
+
+test('a row of lights is refused where one answers another across the keel', () => {
+  const row = (port, apart) => {
+    const root = new THREE.Group();
+    const skin = new THREE.MeshStandardMaterial();
+    const segments = [[0, 10, 6, 20]];
+    tergites(root, { violet: skin, red: skin, black: skin }, { segments });
+    root.updateMatrixWorld(true);
+    const points = pointRank({ size: 1.3, pitch: 0.85, shell: segments });
+    const starboard = { count: 1, start: 0, pitch: 0.4 };
+    plateEdgePhotophores(root, skin, { segments, starboard, port, points, apart });
+  };
+  assert.throws(
+    () => row({ count: 1, start: 0.09, pitch: 0.4 }),
+    /mirror/,
+    'points pair, lights do not'
+  );
+  assert.throws(() => row({ count: 1, start: 0.1, pitch: 0.4, z: 0.4 }, 1.5), /a pair from above/);
+  assert.doesNotThrow(() => row({ count: 1, start: 0.2, pitch: 0.4, z: 0.5 }, 1.5));
+});
+
+test('on every hull in the game, each light lies whole on one part', () => {
+  const models = new URL('../../../docs/concept-art/models/', import.meta.url);
+  const isLit = (part) => part.finish?.emissive.some((c) => c > 0) && part.finish.strength > 0;
+  const middle = (part) => {
+    const { min, max } = boundsOf(part);
+    return min.map((v, i) => (v + max[i]) / 2);
+  };
+  let ranks = 0;
+  for (const file of readdirSync(models).filter((name) => name.endsWith('-directorate.glb'))) {
+    const { parts } = readGlb(fileURLToPath(new URL(file, models)));
+    const byName = new Map(parts.map((part) => [part.name, part]));
+    const shell = parts.filter((part) => !isLit(part));
+    for (const part of parts.filter((one) => isLit(one) && byName.has(`${one.name}_mid`))) {
+      const under = ['', '_mid', '_aft'].map((end) => {
+        const [x, , z] = middle(byName.get(`${part.name}${end}`));
+        return topAt(shell, x, z)?.part.name;
+      });
+      assert.equal(new Set(under).size, 1, `${file}: ${part.name} lies on ${under.join(', ')}`);
+      ranks++;
+    }
+  }
+  assert.ok(ranks > 90, `read ${ranks} ranks`);
 });
 
 test('a rank with no shell under it is refused, not left in open water', () => {

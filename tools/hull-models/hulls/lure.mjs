@@ -220,8 +220,8 @@
  *   is the singing band's, and this pipeline draws the resting one, so the
  *   dome carries no lamp. At rest it reads apart from its plate in value, a
  *   step darker, and by standing 1.8 m proud of it. The plates run black
- *   and violet from the stern on this hull, where the rest of the navy
- *   starts on violet, so that plate 1 is the lighter of the two (#2248).
+ *   and violet from the stern on this hull, as on the Corvette and the
+ *   Cruiser, so that plate 1 is the lighter of the two (#2248).
  * - **Black where it is small.** Rostrum, antennae, limbs, spines, file
  *   and joints are `shell_black`; the plectrum's bones and the keel's ribs
  *   are `weld_steel`; the lips, the eyes and the pick are `horn_pale`.
@@ -251,9 +251,9 @@
  * are the fan's five ribs and the bladder: the second and third bands are
  * drawn and not lit (docs/models-plan.md §3.2 rule 2).
  *
- * The light audit reads 9.6 m² facing up at 1.7 times the strength, none
- * hidden and none floating. The bake at E(14) = 1.22 read raw E = 3.82 and
- * dimmed it ×0.318 (`tools/hull-maps/models.mjs`, sig 14). As pads they read
+ * The light audit reads 10.8 m² facing up at 1.7 times the strength, none
+ * hidden and none floating. The bake at E(14) = 1.22 read raw E = 3.98 and
+ * dimmed it ×0.307 (`tools/hull-maps/models.mjs`, sig 14). As pads they read
  * 20.6 m² at 1, 6.91 and ×0.178.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -315,7 +315,7 @@ const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
 const SHELL = SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_ridge_${i}`]);
 
 const { violet, black, horn, steel } = directorate.hullSkins();
-const LIGHT = directorate.pointRank({ size: 1.4, rim });
+const LIGHT = directorate.pointRank({ size: 1.4, shell: SEGMENTS });
 const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 const unlit = directorate.ink.biolightUnlit();
 

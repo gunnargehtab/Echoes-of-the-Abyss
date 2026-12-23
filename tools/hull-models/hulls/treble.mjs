@@ -37,9 +37,9 @@
  *
  * Metre-true at 16 m along +X, drawn in metres with the hull axis at
  * y = 0: the two antennae's points are the bow at +8 and the telson's
- * base ring the stern at −8, 7.4 m across the clasp lugs and 6.2 m from
- * the underside of the middle plate's ridge to the tip of the middle
- * dorsal spine. 23 parts, 808 triangles, five materials: the navy's
+ * base ring the stern at −8, 7.4 m across the clasp lugs and 6.3 m from
+ * the underside of the pale line along the middle plate's ridge to the tip of
+ * the middle dorsal spine. 22 parts, 754 triangles, five materials: the navy's
  * `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
  * (`hullSkins`, #2248), and `biolight_crimson`.
  *
@@ -91,8 +91,9 @@
  *   half-length aft of its centre, 1.43, 1.57 and 1.36 m long and 4.84,
  *   5.86 and 5.07 m across as cut, from x = −6.60 to −5.17, −3.36 to
  *   −1.79 and +0.60 to +1.96, their tops 2.13, 2.57 and 2.24 m above the
- *   axis: 0.33, 0.37 and 0.34 m over their plates' crowns. Each carries a
- *   pale line along its crest, `tergite_crest_0..2`, inside its beam (#2248).
+ *   axis: 0.33, 0.37 and 0.34 m over their plates' crowns. The first two
+ *   carry a pale line along the crest, `tergite_crest_0` and `_1`, inside the
+ *   beam (#2248). The middle plate buries the third but for its top.
  * - **The spine-gun**, `spine_gun`, steel, the accent: one five-sided
  *   barrel 4.4 m long from x = +1.7 to +6.1, its axis 0.8 m to port of
  *   the keel and 2.08 m above the hull's, on radii of 0.30 m at the breech
@@ -317,6 +318,7 @@ directorate.tergites(root, { violet, red: black, black, edge: horn }, {
   segments: SEGMENTS,
   lip: 'ridge',
   ridge: RIDGE,
+  crests: [0, 1],
   cut,
 });
 

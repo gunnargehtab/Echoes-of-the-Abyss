@@ -287,9 +287,9 @@
  * along the hull line", and the model lights two things. A row of
  * photophores down each flank of the deck, each a rank of three points
  * 0.58 m square and 1.17 m apart since #2248 (`pointRank`), where a pad
- * 1.3 m square stood: eight to starboard at a 9 m pitch from x = +24.75 to −38.25 and
- * six to port at a 12 m pitch from +20.25 to −39.75, each at 0.86 of the
- * flank's half-beam at its station and dropped onto the deck plate under
+ * 1.3 m square stood: eight to starboard from x = +26 to −37 and six to port
+ * from +21.5 to −23.5, both at a 9 m pitch and port half a step off, each at 0.9 of
+ * the flank's half-beam at its station and dropped onto the deck plate under
  * it (`rimPhotophores` `rest`, #907). And the five sills, one
  * across each cradle's mouth: the Slipway's own resting light, which is
  * also how the flight's count reads on the chart's loudness layer. A
@@ -297,16 +297,18 @@
  * lamp (docs/models-plan.md §3.2, rule 3). The dome, the floors, the
  * antennae and everything astern carry none.
  *
- * Unpaired, and measured so: no starboard mark is nearer than 1.5 m along
- * the hull to a port one, and every mark is 1.5 m or more from a plate
- * join (x = +14.25, +0.75, −12.75 and −26.25). The model before stood
- * them at 9 and 11.5 m; on these plates that pitch laid two marks across
- * a join, half under the next plate, 1.0 m² showing.
+ * Unpaired, and measured so: no starboard mark is nearer than 4.5 m along
+ * the hull to a port one (`apart`), and every rank lies whole on one plate.
+ * Two plates are three steps of 9 m, so a row repeats every second plate and
+ * meets no join (x = +14.25, +0.75, −12.75 and −26.25). Port ran at 12 m
+ * while the marks were pads, 1.5 m from a starboard one at the nearest. As
+ * ranks that laid eight pairs of points across the keel from each other, and
+ * two ranks across a join.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 36.5 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 35.8 m²
  * facing up, none hidden and none floating: the five sills 22.8 m², 4.4
  * to 4.7 each, and the fourteen marks the rest, at 1.7 times the strength.
- * The bake at E(20) = 1.88 read raw E = 6.01 at the maps' 4 px/m and dimmed
+ * The bake at E(20) = 1.88 read raw E = 6.00 at the maps' 4 px/m and dimmed
  * it ×0.312 (`tools/hull-maps/models.mjs`, sig 20). With the marks as pads
  * it read 46.2 m², 7.52 and ×0.250.
  *
@@ -323,7 +325,7 @@
  * rostrum, the antennae, the limbs, every spine, the mandibles and the
  * clasps five. `node tools/hull-models/facets.mjs directorate --parts`
  * names no ring of this hull, and the hull's unlit panels read a median
- * edge of 2.1 m over 82, inside the navy's 1 to 3 m.
+ * edge of 2.5 m over 85, inside the navy's 1 to 3 m.
  *
  * `foldedLimbs` and `antenna`'s `branch` were written for this hull
  * (directorate.mjs); `cradles`, `bodyPlan`, `bodyEnvelope`, `bodyHalfBeam`
@@ -388,7 +390,7 @@ const rim = (x, y) =>
 
 const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
-const LIGHT = directorate.pointRank({ size: 1.3, rim });
+const LIGHT = directorate.pointRank({ size: 1.3, shell: [...TAIL, ...DECK, ...HEAD] });
 const points = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
@@ -510,19 +512,21 @@ directorate.foldedLimbs(root, { steel: black, black }, {
 });
 
 // "Dim running lights along the hull line": a row down each flank of the
-// deck, laid on the shell's slope, starboard eight at 9 m and port six at
-// 12 m, so the rows never answer each other across the keel; each mark
-// dropped onto the deck plate under it (`rest`, #907; the header).
+// deck, laid on the shell's slope, eight to starboard and six to port at one
+// pitch, port half a step off, so the rows never answer each other across the
+// keel; each mark dropped onto the deck plate under it (`rest`, #907; the
+// header).
 directorate.rimPhotophores(root, points, {
   rim,
   crown,
   name: 'photophore_rim',
   ranks: {
-    s: { from: 24.75, pitch: 9, count: 8 },
-    p: { from: 20.25, pitch: 12, count: 6 },
+    s: { from: 26, pitch: 9, count: 8 },
+    p: { from: 21.5, pitch: 9, count: 6 },
   },
-  at: 0.86,
+  at: 0.9,
   points: LIGHT,
+  apart: 4,
   rest: [2, 3, 4, 5, 6].map((i) => `tergite_${i}`),
 });
 

@@ -39,7 +39,7 @@
  * Metre-true at 100 m along +X, the hull axis at y = 0: the port antenna's
  * point is the bow at +50 and the duct's mouth the stern at −50, 57.1 m
  * across the tips of the widest limb pairs and 36.5 m from the keel's
- * underside to the tip of the tallest spine. 97 parts, 5,474 triangles, six
+ * underside to the tip of the tallest spine. 95 parts, 5,114 triangles, six
  * finishes: the navy's `shell_violet`, `shell_black`, `horn_pale` and
  * `weld_steel` (`hullSkins`, #2248), `biolight_unlit`, and
  * `biolight_crimson` at two strengths, 1 on the rims and the boss and 1.7
@@ -84,8 +84,9 @@
  *   three aft seams stay inside the plan, and the three forward ones,
  *   `tergite_seam_3..5`, stand 1.4, 5.1 and 9.25 m outboard of every
  *   plate, as the model before drew the last two (5.1 and 9.15 m). The
- *   head's seam is the nose. Each seam carries a pale line along its crest,
- *   `tergite_crest_0..5`, inside its beam (#2248).
+ *   head's seam is the nose. The forward four carry a pale line along the
+ *   crest, `tergite_crest_2..5`, inside the seam's beam (#2248). The plate
+ *   ahead buries the other two, where a line showed in scraps or not at all.
  * - **The listening dome**, violet: 12.5 m long and 12.6 m across as cut,
  *   centred at x = +21.5 on the keel, its top 16.5 m above the axis. It
  *   sits across the join of the forward bay plate and the head, on both
@@ -225,13 +226,13 @@
  * crown boss; and four photophore marks on the crowns, each a rank of
  * three points 0.49 m square and 0.99 m apart since #2248 (`pointRank`),
  * where a pad 1.1 m square stood, at (−41, +4) on the stern plate, (−22, −7) on
- * plate 1, (−5, +8) on plate 2 and (+33.5, −5.5) on the head's seam: port
- * and starboard by turns, none answering another across the keel. Nothing
+ * plate 1, (−5, +8) on plate 2 and (+33.9, −6) on the head's seam, that rank
+ * lying along the seam: port and starboard by turns, none answering another across the keel. Nothing
  * astern is lit: the block puts no light on the drive.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 21.4 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 21.5 m²
  * facing up, none hidden and none floating, the rims and the crown 18.4 of
- * it as they were. The bake at E(14) = 1.22 read raw E = 5.29 and dimmed it
+ * it as they were. The bake at E(14) = 1.22 read raw E = 5.33 and dimmed it
  * ×0.229 (`tools/hull-maps/models.mjs`, sig 14). With the marks as pads it
  * read 22.4 m², 5.80 and ×0.211.
  *
@@ -250,8 +251,10 @@
  * directorate --parts` names two rings of this hull, as it did before: the
  * two ballast capsules' caps, twelve a turn where the rule's share at
  * 2.8 m is nine, since a capsule draws its two caps to an even count
- * (#1371). It reads the unlit panels at a median edge of 2.0 m over 59,
- * inside the navy's 1 to 3 m.
+ * (#1371). It reads the unlit panels at a median edge of 3.60 m over 63,
+ * past the navy's 1 to 3 m. They read 2.0 m over 59 until #2248, whose four
+ * pale lines are long plates and joined the count (docs/asset-prompts-3d.md,
+ * "The Directorate's hull finish").
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
@@ -279,6 +282,8 @@ const SEGMENTS = [
   [27.5, 8, 7, 12],
 ];
 const HEAD = SEGMENTS.length - 1;
+/** The lips a pale line runs along: the first two are buried by the plate ahead. */
+const CRESTS = [2, 3, 4, 5];
 /** The four plates that carry a bay and a limb pair. */
 const BAYS = [1, 2, 3, 4];
 
@@ -291,7 +296,11 @@ const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, SEAM);
 
 const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
-const LIGHT = directorate.pointRank({ size: 1.1 });
+const LIGHT = directorate.pointRank({
+  size: 1.1,
+  shell: SEGMENTS,
+  across: ['photophore_3'],
+});
 const points = directorate.ink.biolightCrimson(LIGHT.strength);
 const unlit = directorate.ink.biolightUnlit();
 
@@ -303,6 +312,7 @@ root.name = 'directorate_verger';
 directorate.tergites(root, { violet, red: black, black, edge: horn }, {
   segments: SEGMENTS,
   seam: SEAM,
+  crests: CRESTS,
   cut,
 });
 
@@ -438,18 +448,17 @@ directorate.ductedDrive(root, { duct: violet, hub: black, vane: steel }, {
 // "Nearly black; navigation marks only": four photophores on the crowns,
 // each three points (`pointRank`) seated on the shell (seams included) and none answering another
 // across the keel.
-const SHELL = SEGMENTS.flatMap((_, i) => [
-  `tergite_${i}`,
-  `tergite_seam_${i}`,
-  `tergite_crest_${i}`,
-]);
+const SHELL = [
+  ...SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_seam_${i}`]),
+  ...CRESTS.map((i) => `tergite_crest_${i}`),
+];
 const mark = (name, x, z) => [name, x, crown(x, z), z];
 directorate.photophores(root, points, {
   spots: [
     mark('photophore_0', -41, 4),
     mark('photophore_1', -22, -7),
     mark('photophore_2', -5, 8),
-    mark('photophore_3', 33.5, -5.5),
+    mark('photophore_3', 33.9, -6),
   ],
   points: LIGHT,
   rest: SHELL,

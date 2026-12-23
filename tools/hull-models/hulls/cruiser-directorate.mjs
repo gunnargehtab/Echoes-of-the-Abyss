@@ -303,7 +303,7 @@
  * - **A head mark and a tail mark**, the lit ports, `photophore_head` and
  *   `photophore_tail`: each a rank of three points 0.86 m square and
  *   1.35 m apart since #2248 (`pointRank`), where a pad 1.6 m by 1.4 m
- *   stood, about (+44.8, +1.8) on the head plate and (−41.9, −1.2) on the
+ *   stood, about (+43.9, +1.8) on the head plate and (−41.1, −1.2) on the
  *   last.
  * - **Thirteen sensor lamps**: `antenna_tip_fp`, `_fs`, `_ap` and `_as`,
  *   level pads 1.1 m square under the points of the four masts, and
@@ -334,7 +334,7 @@
  * and 71.1, the
  * domes 49.4 together, the gills 21.9, the two marks 3.9 and the thirteen
  * sensor lamps 9.9, the least of them 0.50. The bake at E(55) = 22.88
- * read raw E = 67.82 and dimmed it ×0.338; the light organ adds nothing to either, and the albedo and
+ * read raw E = 67.86 and dimmed it ×0.338; the light organ adds nothing to either, and the albedo and
  * emissive maps are the same bytes with it as without. The model before read 75.12, ×0.305 and 73.48, baked the same
  * day on the same machine, over 170.3 m². E is per pixel of plan, and the
  * plan covers 40,991 pixels of the map where it covered 27,761. Nothing
@@ -785,8 +785,8 @@ directorate.photophores(root, photophore, {
 // of the keel.
 directorate.photophores(root, photophore, {
   spots: [
-    ['photophore_head', NOSE - 2.4, 8, 1.8],
-    ['photophore_tail', SEGMENTS[7][0] - 2.4, 8, -1.2],
+    ['photophore_head', NOSE - 3.2, 8, 1.8],
+    ['photophore_tail', SEGMENTS[7][0] - 1.6, 8, -1.2],
   ],
   points: directorate.pointRank({ size: 1.6, depth: 1.4, strength: LAMP }),
   rest: SHELL,

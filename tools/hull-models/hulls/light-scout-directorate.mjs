@@ -164,8 +164,7 @@
  *   trailing parts.
  * - **"Nearly black, navigation marks only" is read as the glow band**:
  *   three lamp domes and no other light. The plates wear the navy's
- *   shells, violet and black turn about with a pale lip each, as every
- *   hull of it does since #2248.
+ *   shells, violet and black turn about, with a pale lip each (#2248).
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *

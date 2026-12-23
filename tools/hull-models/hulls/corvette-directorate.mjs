@@ -72,8 +72,7 @@
  *   socket, raked 0.6 rad up off the shell with its nose forward and
  *   canted 0.22 rad outboard.
  * - **Five dorsal spines**, one a plate from the head aft, alternating
- *   sides from port, 2.6 to 4.0 m long and leaned half a radian aft, each
- *   in the other plate colour from the plate it stands on.
+ *   sides from port, 2.6 to 4.0 m long and leaned half a radian aft, black.
  * - **A keel**, 46 m of five-sided spar under the plates, from +20 to −26.
  * - **A tail fan of five blades**, `telson_0..4`, from one point at
  *   x = −29.4: leaves 8.4, 9.8, 10.6, 9.8 and 8.4 m long at 0.68, 0.34 and
@@ -149,25 +148,25 @@
  * (`pointRank`), where a pad 1.5 m along and 0.9 m across stood, five down
  * the port hull line on plates 0 to 4, three down the starboard on plates 0, 1 and 3, and one on
  * the last plate 1.1 m to starboard of the keel. Each lies on its plate's
- * own facet at 0.74 of the half-beam (`photophores` `rest`, kit.mjs
+ * own facet at 0.72 of the half-beam (`photophores` `rest`, kit.mjs
  * `seat`), on an upward face, since the maps look straight down
  * (docs/models-plan.md §3.2 rule 5).
  *
- * Unpaired, and measured so: the port marks stand at x = +18.50, +11.13,
- * +1.41, −8.39 and −17.39, the starboard at +23.32, +6.20 and −12.95, the
- * tail's at −25.19. Each starboard mark is between two port stations or
- * ahead of them all — 4.83 m ahead of the head's port mark, 4.93 and
- * 4.79 m from the two it stands between, 4.56 and 4.44 m from the next
- * two, and the tail's 7.81 m astern of the last — so no mark has one
- * across the keel within 4.4 m of its station. The stations are the
+ * Unpaired, and measured so: the port marks stand at x = +18.5, +11.1,
+ * +1.4, −8.4 and −17.4, the starboard at +23.3, +6.5 and −12.5, the
+ * tail's at −25.2. Each starboard mark is between two port stations or
+ * ahead of them all — 4.8 m ahead of the head's port mark, 4.6 and
+ * 5.1 m from the two it stands between, 4.1 and 4.9 m from the next
+ * two, and the tail's 7.8 m astern of the last — so no mark has one
+ * across the keel within 4.1 m of its station. The stations are the
  * ranks' middles.
  * `photophores` `apart` refuses any closer than 4 m. The first build's
  * starboard marks were 1.4 and 2.0 m from a port one at the same beam,
  * and read as two pairs from above though `refuseMirror`'s half metre
  * passed them.
  *
- * The light audit reads 12.2 m² facing up, none hidden and none floating.
- * The bake at E(28) = 3.33 read raw E = 10.02 and dimmed it ×0.332
+ * The light audit reads 12.3 m² facing up, none hidden and none floating.
+ * The bake at E(28) = 3.33 read raw E = 10.09 and dimmed it ×0.332
  * (`tools/hull-maps/models.mjs`, sig 28). As pads they read 12.6 m², 10.49
  * and ×0.317. Nothing
  * else is lit.
@@ -230,7 +229,12 @@ const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
 const SHELL = SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_ridge_${i}`]);
 
 const { violet, black, horn, steel } = directorate.hullSkins();
-const LIGHT = directorate.pointRank({ size: 1.5, depth: 0.9, strength: 2.6, rim });
+const LIGHT = directorate.pointRank({
+  size: 1.5,
+  depth: 0.9,
+  strength: 2.6,
+  shell: SEGMENTS,
+});
 const photophore = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
@@ -349,7 +353,7 @@ directorate.keel(root, black, { x: -3, y: -2.5, radii: [1.5, 1.0], length: 46, c
 
 // Five dorsal spines, one a plate from the head aft, `[plate, z, length]`:
 // alternating sides from port, 1.6 m ahead of the plate's centre, leaned
-// half a radian aft and a little outboard, each in the other plate colour.
+// half a radian aft and a little outboard, black.
 directorate.spineRank(root, {
   name: 'dorsal_spine',
   on: PLATES,
@@ -387,17 +391,17 @@ directorate.spineRank(root, {
 
 // "Dim accent running lights along the hull line": five marks down the
 // port line, three down the starboard and one on the last plate, each
-// `[name, plate, metres ahead of the plate's centre, side]` at 0.74 of the
+// `[name, plate, metres ahead of the plate's centre, side]` at 0.72 of the
 // half-beam, dropped onto the facet under it (`rest`). The two on the head
 // stand clear of the antennae over it. The port marks ride ahead of their
-// plates' centres and the starboard ones 3.25 and 3.3 m aft of theirs,
+// plates' centres and the starboard ones 3.0 and 2.9 m aft of theirs,
 // midway between two port stations and clear of the lip behind: a
 // starboard mark near a port one's station reads as a pair from above
 // (`apart`).
 const mark = (name, i, dx, side) => {
   const sgn = side === 'p' ? -1 : 1;
   const [x, , , sz] = SEGMENTS[i];
-  return [name, x + dx, 6, sgn * 0.74 * sz];
+  return [name, x + dx, 6, sgn * 0.72 * sz];
 };
 directorate.photophores(root, photophore, {
   spots: [
@@ -407,8 +411,8 @@ directorate.photophores(root, photophore, {
     mark('photophore_p3', 3, 1.2, 'p'),
     mark('photophore_p4', 4, 1.0, 'p'),
     mark('photophore_s0', 0, 3.0, 's'),
-    mark('photophore_s1', 1, -3.25, 's'),
-    mark('photophore_s2', 3, -3.3, 's'),
+    mark('photophore_s1', 1, -3.0, 's'),
+    mark('photophore_s2', 3, -2.9, 's'),
     ['photophore_tail', -25.2, 6, 1.1],
   ],
   points: LIGHT,

@@ -410,7 +410,7 @@ the Blight's, and §3.2 says which one the model lights.
   plates, six joins, four of them waists the measure counts (`tergites` in one call, each
   plate trailing the Dredge's `ridge` at its join, the abdomen's last plate the fan's
   root); `eyes`, `bladderDome`
-  forward of the fan — violet on the red plate, no lamp — a spine on the crest of each
+  forward of the fan — a step darker than its plate, no lamp — a spine on the crest of each
   plate the file does not cross (`spineRank`), a rank of `limbs` down each flank, paired
   across the keel and standing clear of the shell, `rimSpines` at different stations a side
   on the three plates astern of them, a ribbed pressure `keel`. New with the first model:

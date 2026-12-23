@@ -159,8 +159,8 @@
  *   knee's centre is 4.2, 5.6, 5.8 and 4.9 m outboard of its plate's
  *   widest beam as cut, and each foot 7.6, 9.3, 9.55 and 8.4 m. The knee
  *   tops are 6.45 m above the axis, over the tail plate's crown and 1.95
- *   to 2.95 m under the other three; the feet are 2.0 m under the lowest
- *   shell, which is the middle plate's ridge at −10.07. A leg touches its
+ *   to 2.95 m under the other three; the feet are 1.6 m under the lowest
+ *   shell, which is the pale line along the middle plate's ridge, at −10.45. A leg touches its
  *   own plate and its own knee and nothing else (`contacts.mjs`).
  * - **The hopper**, on the middle plate: a black box 9.5 m long, 11 m
  *   across and 5 m tall from x = −16.65 to −7.15, centred 3 m to port of
@@ -308,33 +308,34 @@
  * lights what the model before lit and nothing else: the gullet, the
  * hopper's throat, and the block's "rows of photophores along every plate
  * edge". The edge ranks keep their rule (`plateEdgePhotophores`): three a
- * plate to starboard on all five, from 0.4 of a half-length abaft the
- * plate's centre at 0.375 of one apart, and two to port on
- * plates 0, 2 and 4, from 0.3 abaft at 0.55 apart, each sought at 0.66 of
- * the plate's half-beam and dropped onto the shell under it (#894).
- * Twenty-one, 9.6 to 16.4 m off the keel, and each a rank of three points
- * 0.58 m square and 0.85 m apart since #2248 (`pointRank`), where a pad 1.3 m
- * square stood. The starboard ranks started at 0.5 abaft and stood 0.45
- * apart as pads; as ranks their aftmost points lay half under the plate's
- * own ridge, so they close up onto open shell. Five
+ * plate to starboard on all five, on the plate's centre and 0.4 of a
+ * half-length either side of it, at 0.58 of the half-beam; and two to port on
+ * plates 0, 2 and 4, 0.2 either side of the centre, at 0.72. Each is dropped
+ * onto the shell under it (#894). Twenty-one, 8.3 to 17.3 m off the keel, and
+ * each a rank of three points 0.58 m square and 0.85 m apart since #2248
+ * (`pointRank`), where a pad 1.3 m square stood. The pads ran from 0.5 abaft
+ * to starboard and 0.3 to port, all at 0.66. As ranks the aftmost lay half
+ * under the plate's own ridge, a third of starboard's stood on the steep band
+ * at the plate's edge, and port's two lay across the keel from starboard's
+ * outer two. So port stands midway between starboard's now, and further out. Five
  * marks down the back (`photophores` `rest`), each three points 0.69 m
  * square athwart the keel where a pad 1.1 by 2.2 m lay, one a plate,
- * 1.5 m ahead of the plate's centre: 7.2 m to port on plates 0 and 4,
- * 8 m to starboard on 1 and 3, and 10.8 m to port on the middle plate,
- * outboard of the hopper. Every one of the twenty-six lies on its own
+ * 1.5 m ahead of the plate's centre: 6 m to port on plate 0 and 7.2 m on
+ * plate 4, 8 m to starboard on 1 and 3, and 10.7 m to port on the middle
+ * plate, outboard of the hopper. Every one of the twenty-six lies on its own
  * plate and touches nothing else (`contacts.mjs`); none lies on a ridge,
  * where six of the model before's did.
  *
- * Unpaired, and measured so: the two ranks are on opposite flanks at
- * different starts and pitches, and no starboard mark is nearer than
- * 1.3 m along the hull to a port one. The jaws, the claw, the boom and
+ * Unpaired, and measured so: no starboard mark is nearer than 1.5 m along
+ * the hull to a port one, and no point is within 1.2 m of another's mirror
+ * in plan. `plateEdgePhotophores` refuses a rank closer than `apart`. The jaws, the claw, the boom and
  * the legs carry no light.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 135.8 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 140.7 m²
  * facing up, none hidden and none floating: the gullet 72.0 m², the
  * throat 39.1 and the twenty-six marks the rest, at 1.7 times the strength.
- * The bake at E(40) = 7.84 read raw E = 31.07 at the maps' 4 px/m and dimmed
- * it ×0.252 (`tools/hull-maps/models.mjs`, sig 40). With the marks as pads
+ * The bake at E(40) = 7.84 read raw E = 31.34 at the maps' 4 px/m and dimmed
+ * it ×0.250 (`tools/hull-maps/models.mjs`, sig 40). With the marks as pads
  * it read 161.4 m², 35.26 and ×0.221.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -358,7 +359,7 @@
  * fingers 2.2 and 1.8 and its elbow's orb 1.8 round and 1.6 down: the
  * 1.6 to 2.2 m Block 2c reads off this hull. `node
  * tools/hull-models/facets.mjs directorate --parts` names no ring of this
- * hull, and the hull's unlit panels read a median edge of 2.15 m over 69,
+ * hull, and the hull's unlit panels read a median edge of 2.35 m over 74,
  * inside the navy's 1 to 3 m, where the model before read 2.35 m over 45.
  *
  * `mandible`, `splayedLimbs`, `claw`'s `knob`, `dredgeBoom`'s `tooth`
@@ -409,7 +410,7 @@ const SHELL = SEGMENTS.flatMap((_, i) => [
 
 const { violet, black, horn, steel } = directorate.hullSkins();
 const gullet = directorate.ink.gulletGlow();
-const LIGHT = directorate.pointRank({ size: 1.3, pitch: 0.85 });
+const LIGHT = directorate.pointRank({ size: 1.3, pitch: 0.85, shell: SEGMENTS });
 const DORSAL = directorate.pointRank({ size: 1.1, depth: 2.2 });
 const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
@@ -616,18 +617,19 @@ directorate.spineRank(root, {
 });
 
 // "Rows of photophores along every plate edge": three a plate to starboard on
-// all five, two to port on every other one, each three points resting on the
-// shell at their station (`plateEdgePhotophores`, #890, #894). `ridge` is passed as it
+// all five, two to port on every other one and midway between them, each three
+// points resting on the shell at their station (`plateEdgePhotophores`, #890, #894). `ridge` is passed as it
 // always was, so a lamp whose station fell under the ridge ahead would ride
 // that ridge's crown; on these plates none does, and every lamp lies on its
 // own plate (`contacts.mjs`).
 directorate.plateEdgePhotophores(root, crimson, {
   segments: SEGMENTS,
-  starboard: { count: 3, start: -0.4, pitch: 0.375 },
-  port: { count: 2, start: -0.3, pitch: 0.55, every: 2 },
+  starboard: { count: 3, start: -0.4, pitch: 0.4 },
+  port: { count: 2, start: -0.2, pitch: 0.4, every: 2, z: 0.72 },
   y: 0.72,
-  z: 0.66,
+  z: 0.58,
   points: LIGHT,
+  apart: 1.5,
   ridge: RIDGE,
 });
 
@@ -641,7 +643,7 @@ directorate.photophores(root, crimson, {
     `photophore_dorsal_${i}`,
     x + 1.5,
     sy,
-    i === 2 ? -10.7 : i % 2 ? 8 : -7.2,
+    [-6, 8, -10.7, 8, -7.2][i],
   ]),
   points: DORSAL,
   rest: SHELL,

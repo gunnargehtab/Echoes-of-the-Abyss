@@ -112,8 +112,8 @@
  * - **Five photophore marks**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs chorister` read the baked
- * map on 7 December 2026: mirror 0.97 (0.975); fill 0.54; five waists of
- * 20, 28, 15, 20 and 20 %, stern to bow, at x = −9.6, −7.1, +3.9, +7.1 and
+ * map on 23 December 2026: mirror 0.98 (0.975); fill 0.54; five waists of
+ * 20, 28, 19, 20 and 20 %, stern to bow, at x = −9.6, −7.1, +3.9, +7.1 and
  * +15.1; forked reach 12 % (11.5), the map forked from x = +19.25 to the
  * bow; no limb counted either side; nearest plan the Directorate's
  * Acolyte, then the Thurible, the Succentor and the Lure, and the first
@@ -141,7 +141,7 @@
  * - **A notch counts from a tenth of the widest body beam**, 15.5 m on the
  *   map: 1.55 m. Each of the two joins reads twice, aft and forward of
  *   the widest beam of the seam that lies across it: 2.25 and 3.5 m deep
- *   at the after join and 2.0 and 2.5 m at the forward one. The fifth, at
+ *   at the after join and 2.5 m both at the forward one. The fifth, at
  *   +15.1, is no join and not the shell's: it is 2.5 m deep, between the
  *   head plate's widest beam and the seam with the scapes fused to it by
  *   the measure's opening. The seam alone is 11.0 to 11.1 m across there,
@@ -221,17 +221,18 @@
  * one flank and one on the other": five marks, each a rank of three
  * points 0.41 m square and 0.84 m apart since #2248 (`pointRank`), where a
  * pad 0.93 m square stood. Four lie down the starboard flank,
- * centred at x = −12.7, −5.4, +2.1 and +9.4, 4.8, 5.5, 4.7 and 5.5 m off
- * the keel, and one to port at x = +3.8, 5.35 m off. Each is dropped from
+ * centred at x = −12.7, −5.3, +2.1 and +9.5, 4.4, 5.4, 4.7 and 5.4 m off
+ * the keel, and one to port at x = −1.6, 5.3 m off. Each is dropped from
  * its station onto the plate under it, its underside on the facet and
- * tilted with it (`photophores` `rest`, #907). The port mark is 1.7 m
- * along the hull from the nearest starboard one.
+ * tilted with it (`photophores` `rest`, #907). The port mark stands midway
+ * between two starboard ones, 3.7 m along the hull from each. As a pad it
+ * was at +3.8, 1.7 m from one: as a rank it lay across the seam there.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 1.7 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.4 m²
  * facing up at 1.7 times the strength, none hidden and none floating. The
- * bake at E(16) = 1.41 read raw E = 3.33 and dimmed it ×0.421
+ * bake at E(16) = 1.41 read raw E = 3.49 and dimmed it ×0.405
  * (`tools/hull-maps/models.mjs`, sig 16). As pads they read 4.4 m² at 1,
- * 6.19 and ×0.229: the map holds a pixel's encoded value, so light drawn
+ * 6.19 and ×0.229: the bake draws any strength over 1 as 1, so light drawn
  * smaller and brighter sums to less before the gain and the same after it.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -246,8 +247,9 @@
  * the telson, the gun, the limbs, the antennae and every spine five.
  * `node tools/hull-models/facets.mjs directorate --parts` names no ring of
  * this hull, and the hull's unlit panels read a median edge of 1.9 m over
- * 26, inside the navy's 1 to 3 m. The hull carries 28 rings, as the model
- * before did: the measure reads an antenna, a five-sided run, as no ring.
+ * 29, inside the navy's 1 to 3 m. The hull carries 34 rings, the model
+ * before's 28 and two for each pale line: the measure reads an antenna, a
+ * five-sided run, as no ring.
  *
  * `spineGun`'s `mount.size` was written for this redraw (directorate.mjs),
  * since the mount's block was typed in the export's units; every other
@@ -280,7 +282,7 @@ const SEGMENTS = [
 const [HEAD, MID, TAIL] = SEGMENTS.map(([x]) => x);
 
 const { violet, black, horn, steel } = directorate.hullSkins();
-const LIGHT = directorate.pointRank({ size: 0.93 });
+const LIGHT = directorate.pointRank({ size: 0.93, shell: SEGMENTS });
 const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
@@ -367,18 +369,19 @@ directorate.spineGun(
 );
 
 // "A short row of photophores along one flank and one on the other": four
-// down the starboard flank and one to port, each dropped onto its plate
-// (`rest`, #907) as a rank of three points (`pointRank`). `photophores`
-// refuses a mirrored pair; this four-to-one is not one.
+// down the starboard flank and one to port, midway between two of them, each
+// dropped onto its plate (`rest`, #907) as a rank of three points
+// (`pointRank`). `photophores` refuses any closer than `apart`.
 directorate.photophores(root, crimson, {
   spots: [
-    ['photophore_s0', TAIL + 1.6, 2.54, 4.66],
+    ['photophore_s0', TAIL + 1.6, 2.54, 4.4],
     ['photophore_s1', MID - 4.1, 3.39, 5.34],
     ['photophore_s2', MID + 3.25, 3.39, 4.66],
     ['photophore_s3', HEAD - 1.65, 2.54, 5.34],
-    ['photophore_p0', MID + 4.9, 3.05, -5.25],
+    ['photophore_p0', MID - 0.4, 3.39, -5.25],
   ],
   points: LIGHT,
+  apart: 3.5,
   rest: [0, 1, 2].flatMap((i) => [
     `tergite_${i}`,
     `tergite_seam_${i}`,
