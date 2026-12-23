@@ -130,10 +130,11 @@ export const ink = {
   shadowIndigo: () => clad('shadow_indigo', hex('#3B2E5A'), 0.35, 0.45),
   paleAlloy: () => clad('pale_alloy', hex('#E6E9F2'), 0.85, 0.22),
   /**
-   * The crystal-violet token as cladding, every hull's. The four settlement
+   * The crystal-violet token as cladding: every hull's until #2255 ground
+   * theirs (`satinCrystal`), and three structures' still. The four settlement
    * structures lit their crystal under this name until #888; that is
-   * `resonanceCrystalDim` now, because a name that is a cladding on
-   * eighteen models and a lamp on four is two names.
+   * `resonanceCrystalDim` now, because a name that is a cladding on some
+   * models and a lamp on others is two names.
    */
   resonanceCrystal: () => clad('resonance_crystal', hex('#8B5CF6'), 0.4, 0.18),
   /**
@@ -175,7 +176,8 @@ export const ink = {
    * `biolightUnlit` is the same rule for its bay doors). It is `crystal_seam`'s
    * own base, `#1A1030`, at the lamp's metalness and roughness, so the seam
    * lit and the seam dark are one value apart and nothing else (Block 2b,
-   * rule 3); it recolours to near-black under any flag.
+   * rule 3); it recolours to near-black under any flag. The Bio-reactor wears
+   * it; a hull wears it matte since #2255 (`satinSeam`).
    */
   crystalSeamUnlit: () => clad('crystal_seam_unlit', hex('#1A1030'), 0, 0.4),
 
@@ -213,7 +215,7 @@ export const ink = {
   /*
    * The structures' claddings. A Sentinel Turret is "nearly black — an
    * ambush predator, navigation marks only until it fires"
-   * (docs/asset-prompts-3d.md, the Sentinel Turret block), and the Clarion's
+   * (docs/asset-prompts-3d.md, the Sentinel Turret block), and the navy's
    * polished `pale_alloy` is the opposite of that, so the structures carry
    * names of their own rather than a dimming factor on the hull's: the
    * Order dulls a *metal*, where the Directorate darkens a body colour and

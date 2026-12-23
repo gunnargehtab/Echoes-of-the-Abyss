@@ -19,16 +19,18 @@
  *
  * And how far over the register a pale finish is drawn (#2158, "A pale
  * finish stands over the register"): the conn view's alone, by the same
- * measure of pale.
+ * measure of pale. A pale metal that is matte stands a step under it instead,
+ * by its own metalness and roughness (#2255, "The Knights' hull finish").
  *
  * Value cannot tell grey plate from plate in its navy's colour, so a finish's
  * authored saturation is read too (#2158, "Grey plate wears less of the
  * ink"): the second thing of a model's colour that survives the recolour.
  *
  * The owner accepted all three on 17 December 2026, at both qualities, on the
- * named GPU's frames (#2154), so the eight numbers below are SPEC: each
+ * named GPU's frames (#2154), so their eight numbers below are SPEC: each
  * section of Block 2b prints its own as a table, and claddingInk.test.ts
- * holds the tables and these constants together.
+ * holds the tables and these constants together. The matte metal's four are
+ * TUNABLE, in development until the owner accepts the hulls that wear it.
  */
 import type { Color } from 'three';
 

@@ -21,7 +21,9 @@
  * the one clipped by the other's, so a strip half off its plate counts half.
  *
  * `test/coplanar.test.mjs` holds the Knights' hulls to none, but for one lamp's
- * foot on the Submersible. The Consortium's models still carry some (#2251).
+ * foot on the Submersible. Most of the Consortium's models still carry some, and
+ * so do the Commune's Sower and the Refineries of the Commune and the Knights
+ * (#2251).
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';

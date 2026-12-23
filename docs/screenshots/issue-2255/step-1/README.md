@@ -17,7 +17,8 @@ owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)
 The same camera, water and light. 0.27 % of the frame's pixels moved by more than 2 of 255. Three things differ, each on purpose:
 
 - **The pale line is whole.** The mock-up read a face a triangle at a time, so a line stopped
-  short at each seam: 6.2 % of it over the navy, and 30 % on the Submersible's bow. Now 0.1 %.
+  short at each seam: 6.2 % of it over the navy, and 30 % on the Submersible's bow. Now 0.1 %
+  ([high.mjs](high.mjs)).
 - **The wing tips are clean.** The mock-up kept today's fault
   ([#2251](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2251)), so its violet
   strips showed teeth where they shared a plane with the wing.
@@ -59,6 +60,10 @@ pixels over luma 200, which only a lamp should reach. A view burns at 12 pixels 
 
 The Cruiser's 26 are its spine lamp's own glossy base, with the light out. No plate burns.
 
+![The Herald, the Lance and the Clarion with every lamp out: today's glow in two places, the built ones in none](lamps-out.jpg)
+
+Three of them with every lamp out, today and built.
+
 `node docs/screenshots/issue-2255/step-1/held.mjs 237d37798`:
 
 | Hull | Parts re-cut | Lamps moved | Plan, m² | Box | Triangles | Shared, m² |
@@ -96,7 +101,8 @@ The Cruiser's 26 are its spine lamp's own glossy base, with the light out. No pl
   and 66, and the same 155,336 triangles at most, of the 150 and the 400,000 gate 6 allows. At
   High it drew 122, 100 and 127 where `main` drew 119, 103 and 127, by what drifts into view.
 - **Vertices.** The navy's twenty High templates hold 30,026 in 1.3 MB, where they held 27,153
-  in 0.9. The line is four numbers a vertex, and the alloy and the crystal share none.
+  in 0.9 ([high.mjs](high.mjs)). The line is four numbers a vertex, and the alloy and the
+  crystal share none.
 
 ## What it leaves
 

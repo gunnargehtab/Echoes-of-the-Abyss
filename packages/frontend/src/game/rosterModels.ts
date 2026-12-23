@@ -26,7 +26,8 @@
  *   What the ink does *not* set is how bright a navy is. Hue is the faction's
  *   and brightness is the renderer's, and the register every model is put on
  *   is `CLADDING_CEILING` — without which a navy inked dark rendered dark. A
- *   finish authored pale stands over it (claddingInk.ts `paleLift`).
+ *   finish authored pale stands off it: over it, or a step under where it is a
+ *   matte metal (claddingInk.ts `paleLift`).
  * - **Gate 3 — glow encodes loudness.** A model's resting light budget was
  *   approved at intake against its SIG band; at runtime that resting strength
  *   is modulated by the hull's *live* SIG along the spec curve's exponent
