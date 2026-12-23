@@ -3,8 +3,8 @@
 Evidence for [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182): the
 liquid-glass HUD in a live match, on the software rasteriser, at 1,920 × 1,080 unless a
 row below says otherwise. Those frames guided the build. **The
-ones offered for acceptance are [the GTX 1070's](#the-whole-hud-on-the-gtx-1070)**, taken card
-by card and then whole. The target is the round-five
+owner accepted [the GTX 1070's](#the-whole-hud-on-the-gtx-1070)** on 23 December 2026, taken
+card by card and then whole. The target is the round-five
 frames in [hud-liquid-glass](../../concept-art/hud-liquid-glass/README.md).
 
 ```bash
@@ -206,7 +206,8 @@ CARD=legend.mjs ONLY="low-2 high-2" OUT=.dev-loop/2182/legend \
 ## The whole HUD, on the GTX 1070
 
 Taken 23 December 2026 at 1,920 × 1,080 in Edge: `main` just before the glass, `9b57c5d94`,
-against the merge that brought it, `8607a9ff7`. These frames are offered for acceptance.
+against the merge that brought it, `8607a9ff7`. The owner accepted the look on these frames
+the same day, on one condition: a cheaper bend, which is [built](#one-bend-a-pane).
 
 ```bash
 bash docs/screenshots/issue-2182/gpu/accept.sh
@@ -281,11 +282,40 @@ panes, 28 % of the window. A browser that cannot run it draws the fourth row.
 | Nothing bends | 16.7 ms | 9.9 ms | 16.7 ms |
 
 **One displacement a pane gives nearly all of it back**, missing the display about one frame
-in 25 at High, and [side by side](gpu/bend-gpu.jpg) the rim reads the same. The choice is the
-owner's.
+in 25 at High, and [side by side](gpu/bend-gpu.jpg) the rim reads the same. The owner took
+it on 23 December 2026.
 
 [timing.json](gpu/timing.json) holds every reading. Gate 6's unpaced queue ran out before a
 frame did with the glass on, so its unpaced queued figures there are not read here.
+
+### One bend a pane
+
+Built for [#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264) and timed
+the same evening, `23d28124` against `ecb4b44d`, both with a pair in hand. **A match holds the
+display's 60 frames a second at all four cameras.** A frame came every:
+
+| Camera | Three reads, High | One, High | One, Low |
+| --- | --- | --- | --- |
+| Home | 50.0 ms | 16.7 ms | 16.7 ms |
+| Close | 50.0 ms | 16.7 ms | 16.7 ms |
+| Low | 50.0 ms | 16.8 ms | 16.7 ms |
+| Survey | 50.1 ms | 16.9 ms | 16.7 ms |
+
+Each figure is a camera's average. High still drops a frame now and then: the worst at a
+camera was 18.9 to 30.8 ms. At Survey, the slowest, the average is one miss in about 80, where
+`bend.mjs` found one in 25 at Home. Queued, the world's view reads 2.2 to 2.8 ms, of 8.
+
+- [`gpu/one-bend/navies-gpu.jpg`](gpu/one-bend/navies-gpu.jpg): Close at High in all four
+  navies, three reads on the left and one on the right. The water and hulls drift between
+  two takes.
+- [`gpu/one-bend/rims-gpu.jpg`](gpu/one-bend/rims-gpu.jpg): the console at full size, the
+  Commune's and then the Knights', three reads above one.
+- [`gpu/one-bend/timing.json`](gpu/one-bend/timing.json): every reading.
+
+```bash
+BEFORE=23d28124 AFTER=ecb4b44d OUT=.dev-loop/2264/run \
+  bash docs/screenshots/issue-2182/gpu/accept.sh paced-before paced-after paced-low time-after-1
+```
 
 ## Related
 
