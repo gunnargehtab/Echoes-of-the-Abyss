@@ -6,9 +6,9 @@
  * frame's roughness, the court bounce laid on the landmark's own stone and
  * nowhere else with its direction and its level, and the distance grade's
  * arithmetic and the shader text it lays after the fog, off the survey ink.
- * The flag is off in the runner, so the prologue's props carry no grade, which
- * is production unchanged. How it looks is the run-game evidence in
- * docs/screenshots/issue-1683/.
+ * That the prologue's props and its surround carry the grade as they ship is
+ * held beside them (tutorialLook.test.mjs, worldBorder.test.ts; #2265). How it
+ * looks is the run-game evidence in docs/screenshots/issue-1683/.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

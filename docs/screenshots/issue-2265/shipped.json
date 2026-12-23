@@ -1,0 +1,35 @@
+{
+  "url": "http://localhost:5173/",
+  "frames": [
+    {
+      "file": "shipped-030s.jpg",
+      "tick": 2004,
+      "developmentHooks": false,
+      "look": "sorrowgate",
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "unavailable: the world map is not lit yet"
+      },
+      "landmarks": 1,
+      "landmarkTris": 2630,
+      "siftMotes": 256,
+      "drawCalls": 54,
+      "triangles": 127069
+    },
+    {
+      "file": "shipped-655s.jpg",
+      "tick": 39516,
+      "developmentHooks": false,
+      "look": "sorrowgate",
+      "graphicsQuality": {
+        "asked": "high",
+        "drawn": "unavailable: the world map is not lit yet"
+      },
+      "landmarks": 1,
+      "landmarkTris": 732,
+      "siftMotes": 256,
+      "drawCalls": 42,
+      "triangles": 119131
+    }
+  ]
+}

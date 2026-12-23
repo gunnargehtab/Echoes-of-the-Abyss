@@ -261,8 +261,12 @@ describe('retained source models', () => {
       if (b.material.emissive.getHex() === 0) {
         patched++;
         assert.equal(shader.uniforms.uSurfaceData.value, surfaceTexture());
-        // The veil chains last, on every prop (veilShading.ts, #1536).
-        assert.equal(b.material.customProgramCacheKey(), 'env-sway:sorrowgate-stone-1:prop-veil-1');
+        // The veil chains on every prop (veilShading.ts, #1536), and on the
+        // tutorial's the arch's distance grade after it (distanceGrade.ts, #2265).
+        assert.equal(
+          b.material.customProgramCacheKey(),
+          'env-sway:sorrowgate-stone-1:prop-veil-1:arch-distance-grade-1'
+        );
       }
     }
     assert.ok(patched > 0);

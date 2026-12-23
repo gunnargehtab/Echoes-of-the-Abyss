@@ -5,11 +5,11 @@
  *
  * At L the arch's south face and the Descent's wall 447 m behind it face the
  * same way under the same ambient, with no grade between, so the wall reads
- * as the arch's own back. The owner licensed one study-only answer: public
+ * as the arch's own back. The owner licensed one answer, there alone: public
  * ground beyond the focus fades further into the water it stands in.
  *
  * The measure is a fragment's range from the camera less the camera's
- * distance to its focus. The fog factor is production's plus `GRADE_MAX` ×
+ * distance to its focus. The fog factor is every map's plus `GRADE_MAX` ×
  * that excess over the reach, clamped to 0–`GRADE_MAX` extra and to 1 in all,
  * linear between, and the extra is multiplied by `waterDensity`, so 0 draws
  * none. The reach is `GRADE_REACH_DOLLIES` of the dolly, so it breathes with
@@ -18,9 +18,9 @@
  * hue and the ramp does not move.
  *
  * Terrain and props alone take it: the mission's ground, its apron, and the
- * prop templates of the prologue's look, behind the study's flag. The
- * landmark, every hull, contact, glow, lamp, survey ink and the HUD do not,
- * since nothing installs it on them, so it still hides nothing but ground.
+ * prop templates of the prologue's look (archStudy.ts). The landmark, every
+ * hull, contact, glow, lamp, survey ink and the HUD do not, since nothing
+ * installs it on them, so it still hides nothing but ground.
  */
 import type { Material } from 'three';
 import { SWIM_COVERAGE_DEFINE } from './water.ts';
@@ -93,7 +93,7 @@ const SURVEY_INK_LINE = '  if ( ink > 0.0 ) {';
  * Chain the grade onto a material that fogs. It lands after the fog chunk
  * (water.ts `installWaterFog`) has mixed toward the water by `fogFactor`, so
  * it mixes the rest of the way: by g, where f + g (1 − f) is f plus the
- * extra, clamped to 1, which is exactly production's mix at the summed factor.
+ * extra, clamped to 1, which is exactly the fog's own mix at the summed factor.
  *
  * It works the water's colour out again rather than read the chunk's. The
  * chunk's own is a local of its Low half, a block that has closed by here, and

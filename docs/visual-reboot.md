@@ -315,7 +315,7 @@ retained-geometry slice; no production code changed after the final verdict.
 
 ## Related
 
-- [Arch study](sorrowgate-arch-study.md) — the next study, decided and dimensioned but not built; it does not replace this slice
+- [Arch study](sorrowgate-arch-study.md) — the arch the prologue has drawn over this slice since 23 December 2026; it does not replace the slice
 - [Art direction](art-direction.md)
 - [Sorrowgate](mission-sorrowgate.md)
 - [Graphics standards](graphics-standards.md)

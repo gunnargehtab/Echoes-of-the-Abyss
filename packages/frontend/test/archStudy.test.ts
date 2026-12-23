@@ -4,20 +4,29 @@
  * landmarks" (five rules) and gate 6's study line; docs/asset-prompts-3d.md
  * Block 4b (#1637).
  *
- * What a GPU-less runner can hold: the flag, the registry row against Block
- * 4b, the landmark's state and plan from a grid, the budget spent before the
- * scatter and the room the scatter makes, the template built from the
- * committed file (merged to the row's calls, origin kept, named nodes
- * recorded), and the layer standing it in the state its cells give at the
- * literal's floor. How it looks is the run-game evidence in
- * docs/screenshots/issue-1637/.
+ * What a GPU-less runner can hold: that every build draws it, in the prologue
+ * and nowhere else, the registry row against Block 4b, the landmark's state
+ * and plan from a grid, the budget spent before the scatter and the room the
+ * scatter makes, the template built from the committed file (merged to the
+ * row's calls, origin kept, named nodes recorded), and the layer standing it
+ * in the state its cells give at the literal's floor. How it looks is the
+ * run-game evidence in docs/screenshots/issue-1683/ and issue-2265/.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { Group, InstancedMesh, Matrix4, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Biome, paintGround, PUBLIC_LANDMARKS, SORROWGATE_GROUND } from '@echoes/shared';
+import {
+  Biome,
+  MAP_HEADERS,
+  MISSION_HEADERS,
+  paintGround,
+  PROLOGUE_SORROWGATE_HEADER,
+  PUBLIC_LANDMARKS,
+  SORROWGATE_GROUND,
+} from '@echoes/shared';
+import './support/headless.ts';
 import { archStudyEnabled } from '../src/game/archStudy.ts';
 import {
   ENVIRONMENT_PROPS,
@@ -39,11 +48,15 @@ import {
   stateBounds,
 } from '../src/game/landmarkModels.ts';
 import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
+import { PerspectiveView } from '../src/game/PerspectiveView.ts';
+import { lookForMission } from '../src/game/tutorialLook.ts';
 import { depthToWorldY } from '../src/game/perspectiveTerrain.ts';
 import { keepsGlowOutsideToneMapping } from '../src/game/modelLighting.ts';
 import { readsPropVeil } from '../src/game/veilShading.ts';
 
 const ARCH = PUBLIC_LANDMARKS['sorrowgate']![0]!;
+/** The map a header names: a map's own id, or the one a mission is played on. */
+const mapOf = (header: { id: string; mapId?: string }): string => header.mapId ?? header.id;
 const SPEC = PUBLIC_LANDMARK_SPECS[0]!;
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 
@@ -74,12 +87,45 @@ function collapse(terrain: ReturnType<typeof sorrowgate>): void {
   }
 }
 
-describe('the study’s flag', () => {
-  it('is on for a development build opened with ?arch-study=1 and off otherwise (§7)', () => {
-    assert.equal(archStudyEnabled(true, '?arch-study=1'), true);
-    assert.equal(archStudyEnabled(true, '?arch-study=0'), false);
-    assert.equal(archStudyEnabled(true, ''), false);
-    assert.equal(archStudyEnabled(false, '?arch-study=1'), false, 'no shipped build turns it on');
+describe('where the arch is drawn', () => {
+  it('is in every build; ?arch-study=0 takes it out of a development one alone (§7)', () => {
+    assert.equal(archStudyEnabled(false, ''), true);
+    assert.equal(archStudyEnabled(false, '?arch-study=0'), true, 'no shipped build turns it off');
+    assert.equal(archStudyEnabled(true, ''), true);
+    assert.equal(archStudyEnabled(true, '?arch-study=1'), true, 'the study’s own drives still run');
+    assert.equal(archStudyEnabled(true, '?map=ventfront-divide&arch-study=0'), false);
+  });
+
+  it('is the prologue’s alone: no other mission, map or look asks for a landmark (§7)', () => {
+    // The mission picks the look, and the prologue alone takes Sorrowgate's.
+    const missions = MISSION_HEADERS.map((header) => header.id);
+    assert.ok(missions.length > 20 && missions.includes(PROLOGUE_SORROWGATE_HEADER.id));
+    assert.deepEqual(
+      [undefined, ...missions].filter((id) => lookForMission(id) === 'sorrowgate'),
+      [PROLOGUE_SORROWGATE_HEADER.id]
+    );
+    // The view hands its layer a map's landmarks under that look and no other,
+    // whatever the map: Radicals and a skirmish on Sorrowgate's own ground
+    // are the standard look.
+    const maps = new Set([...MAP_HEADERS, ...MISSION_HEADERS].map((header) => mapOf(header)));
+    assert.ok(maps.size > 10 && maps.has('sorrowgate'));
+    const handed = mock.method(EnvironmentLayer.prototype, 'setLandmarks');
+    try {
+      for (const look of ['standard', 'free-water', 'sorrowgate'] as const) {
+        const view = new PerspectiveView(look);
+        for (const mapId of maps) {
+          view.setMap(mapId);
+          assert.deepEqual(
+            handed.mock.calls.at(-1)!.arguments[0],
+            look === 'sorrowgate' && mapId === 'sorrowgate' ? [ARCH] : [],
+            `${mapId} under the ${look} look`
+          );
+        }
+        view.destroy();
+      }
+    } finally {
+      handed.mock.restore();
+    }
   });
 });
 
