@@ -10,6 +10,10 @@ Eleven of them are cut again in step 2.
 work and are not offered for acceptance. The named GPU's frames, a clip and gate 6's timing are
 owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
+Both sides of each pair stand on one base, `237d37798`. `main`'s seabed has moved since
+([#2250](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2250)), so a frame taken now
+shows other dunes behind the same hull.
+
 ## Beside the target
 
 ![The Clarion at the target's camera: the target above, the built hull below](target-beside-built.jpg)
