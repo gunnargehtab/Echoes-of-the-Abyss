@@ -50,7 +50,7 @@ export interface StirMix {
 
 /** TUNABLE throughout. */
 export const STIR = {
-  LEVEL: 2.1,
+  LEVEL: 3.1,
   /** The level at the first of the warning, as a share of the last of it. */
   FIRST: 0.6,
   /** Bubbles a second at the first of the warning and at the end of it. */
@@ -87,7 +87,7 @@ function mixAt(boil: number, first: number): StirMix {
 }
 
 /** What a bubble rings at by its size, Hz. TUNABLE, and none of them a note the score or the crystal owns. */
-const BUBBLES_HZ = [196, 252, 318, 402, 508, 655, 830] as const;
+const BUBBLES_HZ = [228, 286, 356, 441, 549, 684, 846] as const;
 
 /** How sharply one rings: a blip in the water, and not a bell. */
 export const BUBBLE_Q = 11;
@@ -96,7 +96,7 @@ export const BUBBLE_Q = 11;
 const HORIZON_S = 0.4;
 
 /** The first of it: bubbles all but together, the ground letting go of a breath. */
-const BREATH = { BUBBLES: 14, OVER_S: 0.5, HARD: 1.7 } as const;
+const BREATH = { BUBBLES: 14, OVER_S: 0.5, HARD: 2.2 } as const;
 
 /** Seconds the rest of the mix stands back for that breath. */
 export const STIR_NEWS_S = 0.6;
@@ -122,9 +122,9 @@ export class StirBed {
     this.panner = panned(context, destination, 0);
     this.out = new Layer(context, this.panner);
 
-    // Nothing of it below the contacts' band (§10): a bubble is a push, and a push has
-    // all of the bottom in it.
-    const floor = this.filter('highpass', 190, BUTTERWORTH_DB);
+    // None of it in the contacts' band or under that (§10): a bubble is a push, and a
+    // push has all of the bottom in it.
+    const floor = this.filter('highpass', 215, BUTTERWORTH_DB);
     floor.connect(this.out.level);
     const top = this.filter('lowpass', 1500, BUTTERWORTH_DB);
     top.connect(floor);
@@ -133,17 +133,21 @@ export class StirBed {
     push.start();
     this.sources.push(push);
     const noise = createNoiseSource(context);
+    // Some of the noise in every bubble and not much, or no two breaths are as loud as
+    // each other, and the first of a warning is the part that has to be heard.
+    const rough = this.gain(0.4);
     if (noise !== null) {
+      noise.connect(rough);
       startNoise(noise);
       this.sources.push(noise);
     }
     for (const hz of BUBBLES_HZ) {
       const gives = this.gain(0);
       push.connect(gives);
-      noise?.connect(gives);
+      rough.connect(gives);
       gives
         .connect(this.filter('bandpass', hz, BUBBLE_Q))
-        .connect(this.gain(5))
+        .connect(this.gain(6))
         .connect(top);
       this.bubbles.push(gives);
     }

@@ -109,7 +109,7 @@ export class VentWatch {
           hulls: over,
           what:
             phase === HazardPhase.Warning
-              ? `over a waking vent — ${Math.round(vent.remainingS)} s to clear`
+              ? `over a waking vent — ${Math.max(1, Math.round(vent.remainingS))} s to clear`
               : 'caught in an eruption',
         });
       }

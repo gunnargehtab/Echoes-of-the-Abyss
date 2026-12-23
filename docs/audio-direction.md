@@ -155,14 +155,14 @@ A vent takes hull from whatever stands over it, and gives twenty-five seconds' w
 
 | State | What the mix does | Why |
 | --- | --- | --- |
-| **A vent waking under a hull** | The **stir**: water coming to the boil, a few bubbles and then all of them, swelling by about 6 dB as the ring closes. It is heard on the side the vent is, and stops when the hull is clear | State. The swell *is* the countdown, and the silence is the all-clear |
+| **A vent waking under a hull** | The **stir**: water coming to the boil, a few bubbles and then all of them, swelling by about 5 dB as the ring closes. It is heard on the side the vent is, and stops when the hull is clear | State. The swell *is* the countdown, and the silence is the all-clear |
 | **The first of it** | A breath of bubbles together, which the water stands back for | News, and the only news here with something to be done about it |
 | **The burst, under a hull** | The ground going up, whole, wherever the player is looking, and the stir at its height until the vent subsides | News, and then state: the hull is in it |
 | **The burst, near the ear** | The same through the water: 6 dB down beside it, and softer and darker out to 2,400 m | Weather. Nobody of the player's is in it |
 
 **It swells and does not rise.** A crush cue is owed the rising gesture (above), so what grows is how much of it there is, and never how high it is. No part of the stir or of the burst slides. Nor does it keep time: a beat is the Consortium's (§8), and one that quickened would be a fuse, which is a machine.
 
-**It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, and a match has 24 to 45 of them. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a Vent Tap stands on a vent for the whole of a match, so a warning to it would be a clock. A deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
+**It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, and those three matches had 24 to 30 warnings each. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a Vent Tap stands on a vent for the whole of a match, so a warning to it would be a clock. A deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
 
 **It follows the phase the snapshot carries** and keeps no clock of its own. A Knight is told six seconds early ([hazards.md](hazards.md) §1), so the stir is theirs for thirty-one.
 
@@ -624,7 +624,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A ping, with the two contacts it finds | | -16.8 |
 | Breaking silence | | -17.3 |
 | A hull or a building lost | | -18.4 |
-| A vent going off under a hull, and beside the ear | | -18.8, -24.8 |
+| A vent going off under a hull, and beside the ear | | -19.0, -25.1 |
 | A ping that finds nothing | | -19.8 |
 | A blow | | -20.3 |
 | One contact arriving, Tier 2 and Tier 1 | | -21.7, -22.4 |
@@ -632,7 +632,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | And with the force running silent | -28 | -24.3, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
 | One own gun | | -24.8 |
-| A vent waking under a hull, its first five seconds and its last | -31, -25 | -24, -22 |
+| A vent waking under a hull, its first five seconds and its last | -31, -26 | -23, -24 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | |
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |

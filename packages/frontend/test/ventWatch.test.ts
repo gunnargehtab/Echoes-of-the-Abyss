@@ -115,6 +115,10 @@ describe('the vent under a hull', () => {
   it('gives a hull that sails over it late what time there is left', () => {
     const reports = run(new VentWatch(), (s) => [hull(1, s < 16 ? 900 : 300)]);
     assert.deepEqual(said(reports)[0], [16, 1, 'over a waking vent — 9 s to clear']);
+    // And never none, while there is any.
+    const last = WARNING_S - 0.2;
+    const [row] = said(run(new VentWatch(), (s) => [hull(1, s < last - 0.01 ? 900 : 300)]));
+    assert.deepEqual(row, [last, 1, 'over a waking vent — 1 s to clear']);
   });
 
   it('says so to a hull that sails into the middle of one', () => {

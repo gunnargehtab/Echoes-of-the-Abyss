@@ -498,10 +498,9 @@ return is something the server actually sent.
   contact log records the first blow of an engagement rather than every round of it: a
   hull hit again within ten seconds is the same fight (`PERSISTENCE.UNDER_FIRE_REARM_S`).
   Violence means a gun, ordnance, or fauna — never crush attrition or the shallow bleed,
-  which are §8's to draw, and never a hazard, which announces itself: an eruption
-  has rows of its own, below. What no cue may
-  ever do is point back at the shooter: the hit is yours to know; the firer is still only
-  whatever tier your listeners earned.
+  which are §8's to draw, and never a hazard, which announces itself: an eruption has rows
+  of its own, below. What no cue may ever do is point back at the shooter: the hit is yours
+  to know; the firer is still only whatever tier your listeners earned.
 - **A loss is said once and named** (#2233). A hull or a building that is gone writes a row in
   the contact log and leaves a cross on the scope where it went down. The cross holds for eight
   seconds where the pulses take two, because a pulse stands on something still there to be
@@ -536,9 +535,9 @@ return is something the server actually sent.
 Every cue here but the vent's is a server-sent event, and none is an inference — a falling hp
 number cannot tell a shell from crush attrition. The wedge is the one that needed no new sound:
 it is the exposure strike's own mark moved onto the scope, and that strike has been the
-loudest thing in the game since §11's flash. The three genuinely new facts — a blow landing,
-a harvester stalling and a hull lost — each shipped with their audio half in the same change,
-because §1.3 says the ear leads. Under reduced motion the wedge holds, the pulse becomes a
+loudest thing in the game since §11's flash. The four genuinely new facts — a blow landing,
+a harvester stalling, a hull lost and a vent waking under one — each shipped with their audio
+half in the same change, because §1.3 says the ear leads. Under reduced motion the wedge holds, the pulse becomes a
 steady ring, and the idle marker stops breathing; each still says what it said. The cross
 never moved.
 
