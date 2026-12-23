@@ -946,8 +946,7 @@ gaps:
   now experiences without hearing.
 - **What other documents write as sounds**: a hazard's telegraph (#2234), a creature's tell when it
   is roused (#2235), two missions' warnings of the room about to close (#2232), the beat of a
-  machine struck slower than a ghost fades (#2236), the bells and the held soundings (#2239). And
-  the loss of a hull, which no document writes and the player is not told of (#2233).
+  machine struck slower than a ghost fades (#2236), the bells and the held soundings (#2239).
 
 ---
 
