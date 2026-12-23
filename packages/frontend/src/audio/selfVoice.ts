@@ -900,9 +900,9 @@ function creases(chance: () => number): [number, number][] {
  * each through steel that rings for a moment after, and the air going out of it. The
  * blow is one knock and is over; this is several, and goes on.
  *
- * What rings the steel is half of it a push and half the noise of the plate tearing. On
- * the noise alone there are no creases to be heard in it, only a wash, and that is
- * static; on the push alone it is seven clean knocks, and that is a drum.
+ * What rings the steel is half of it a push and half the noise of the plate tearing.
+ * Nearly all noise, as it first was, its creases are blunt and it comes near to static;
+ * all push, it is clean knocks and comes near to a drum.
  *
  * Unpanned, for the blow's reason: the log and the scope say which, and where.
  */

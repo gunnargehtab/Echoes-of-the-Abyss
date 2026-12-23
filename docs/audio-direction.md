@@ -141,7 +141,7 @@ So the register is claimed here: **sour descends** — the bite falls, the textu
 
 A hull or a building of the player's that is gone is the largest thing that can happen to their own force, and the mix said nothing of it (#2233). In nine counted matches 590 were lost. 543 of them went on a hit whose knock the fight had already spent, and 27 on no hit at all: the deep took them, or an eruption did.
 
-**It is a hull breaking up.** Seven bulkheads fold one after another in a little over a second, each a run of small creases and then a large one, through steel that rings for a moment after it, and the air goes out. It is several breaks where a blow is one knock, and nothing in it holds. No two of the breaks fold alike and no two losses do. It is as much the tearing as the ringing: tearing alone is a wash, which is static, and ringing alone is a drum struck seven times. It stands between a blow and a broken silence in level as a rule (§12), and is an own cue like either (§13). It is not panned, for the blow's reason: the log and the scope say which it was, and where.
+**It is a hull breaking up.** Seven bulkheads fold one after another in a little over a second, each a run of small creases and then a large one, through steel that rings for a moment after it, and the air goes out. It is several breaks where a blow is one knock, and nothing in it holds. No two of the breaks fold alike and no two losses do. It is as much the tearing as the ringing: nearly all tearing, as it first was, its creases are blunt and it comes near to static, and all ringing it comes near to a drum. It stands between a blow and a broken silence in level as a rule (§12), and is an own cue like either (§13). It is not panned, for the blow's reason: the log and the scope say which it was, and where.
 
 **It neither falls nor rises.** Falling says *dive*, rising is owed to *rise*, and about a hull that is gone there is nothing left to do. So its breaks are out of order, high and low, and end where they began, and no pitch in it slides. It is not the crush cue the section above reserves. That would be a warning, and this is a death.
 
@@ -789,8 +789,8 @@ two.
 **And is as loud on one device as on another.** Everything in this section is read at 48 kHz. White
 noise is spread over all that a device can carry, so on one that runs at 96 kHz half of it is above
 hearing and what is left is 3 dB down, and a sound with pitches in it stays where it was. A loss is
-half noise, and by that much would have been under a blow. So its noise is raised by what the rate
-takes from it (`noiseLift`). The water's is not yet (#2261).
+half noise and stands 2 dB over a blow, and at 192 kHz would be level with one. So its noise is
+raised by what the rate takes from it (`noiseLift`). The water's is not yet (#2261).
 
 **The Lid has a voice.** "The Lid" above is implemented on the self bus: a second continuous
 bed alongside §4's plant bed rather than a mode of it, because a silent hull can be souring
@@ -883,7 +883,8 @@ the commander's own beside a veil a picket's (#2229).
 sounding: **0.1-0.2 ms** per Echo tick at the median and 0.3 to 0.5 ms at the ninetieth percentile,
 against the 1 ms budget. A match's first tick goes over it, at 3 to 6 ms, because that is the one
 that builds eight voices at once. Any other that does has built nothing, and was waiting on the
-rest of the page. The engine reports both the worst case and the most recent tick, because a budget
+rest of the page. The dearest cue is a loss, whose sixteen resonances are some 0.6 ms of the one tick
+it sounds on. The engine reports both the worst case and the most recent tick, because a budget
 blown only while *building* voices is a different problem from one blown every tick, and a
 worst-case figure alone cannot tell them apart.
 
