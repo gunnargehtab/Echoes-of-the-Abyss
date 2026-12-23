@@ -750,10 +750,16 @@ export function bounds(root) {
  * both. The bake blends it at its own opacity, which is all the chart ever
  * sees of it.
  *
+ * A light drawn as a rank of three points (`x`, `x_mid` and `x_aft`, all three
+ * lit: directorate.mjs `pointRank`, #2248) is one lamp, so what it shows is
+ * what the three show, held to `minM2` together. Each is also held to its
+ * neighbours: a point that shows under half of what the rank's best does is
+ * tucked under something, and is named on its own.
+ *
  * Returns `{ lit: [{ name, m2, gap }], totalM2, hidden: [names],
- * floating: [names] }`; the export prints it and warns on `hidden` and
- * `floating`, because a warning-free bake is the bar and these are the
- * warnings intake cannot give (it sees only the maps).
+ * floating: [names] }`, a row a part; the export prints it and warns on
+ * `hidden` and `floating`, because a warning-free bake is the bar and these
+ * are the warnings intake cannot give (it sees only the maps).
  */
 export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) {
   const { parts } = sceneParts(root);
@@ -766,20 +772,47 @@ export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) 
     i++;
   });
   if (litIndex.size === 0) return { lit: [], totalM2: 0, hidden: [], floating: [] };
-  const td = topDown(parts, ppm);
-  const cells = new Map();
-  for (const o of td.owner) if (litIndex.has(o)) cells.set(o, (cells.get(o) ?? 0) + 1);
+  const showing = (density) => {
+    const td = topDown(parts, density);
+    const cells = new Map();
+    for (const o of td.owner) if (litIndex.has(o)) cells.set(o, (cells.get(o) ?? 0) + 1);
+    return new Map([...litIndex].map((k) => [k, (cells.get(k) ?? 0) * td.cellArea]));
+  };
+  const shown = showing(ppm);
   const lit = [...litIndex].map((k) => ({
     name: parts[k].name,
-    m2: +((cells.get(k) ?? 0) * td.cellArea).toFixed(2),
+    m2: +shown.get(k).toFixed(2),
     gap: +gapBetween(parts[k], parts).toFixed(2),
   }));
+  // A point is two or three cells at the maps' density, too few to compare
+  // with the next, so a rank's are read again at four times it.
+  const finely = () =>
+    new Map([...showing(4 * ppm)].map(([k, m2]) => [parts[k].name, m2]));
   return {
     lit,
     totalM2: +lit.reduce((s, l) => s + l.m2, 0).toFixed(1),
-    hidden: lit.filter((l) => l.m2 < minM2).map((l) => l.name),
+    hidden: hiddenLights(lit, minM2, finely),
     floating: lit.filter((l) => l.gap > minGapM).map((l) => l.name),
   };
+}
+
+/** The lit parts that do not show, ranks of points read as `lightAudit` says. */
+function hiddenLights(lit, minM2, finely) {
+  const byName = new Map(lit.map((l) => [l.name, l]));
+  const rankOf = (name) => {
+    const light = name.replace(/_(mid|aft)$/, '');
+    const rank = ['', '_mid', '_aft'].map((end) => byName.get(light + end));
+    return rank.every(Boolean) ? rank : null;
+  };
+  const fine = lit.some((l) => rankOf(l.name)) ? finely() : null;
+  return lit.flatMap((l) => {
+    const rank = rankOf(l.name);
+    if (!rank) return l.m2 < minM2 ? [l.name] : [];
+    const best = Math.max(...rank.map((point) => fine.get(point.name)));
+    if (fine.get(l.name) < best / 2) return [l.name];
+    const shown = rank.reduce((sum, point) => sum + point.m2, 0);
+    return l === rank[0] && shown < minM2 ? [l.name] : [];
+  });
 }
 
 /**

@@ -87,8 +87,8 @@ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
  * makes for props, and it repairs two faults the old ×1.5 lift could not.
  *
  * An export's *absolute* darkness is arbitrary: across the approved roster the
- * brightest cladding material spans 0.05 linear (the Directorate's Light
- * Scout) to 0.82 (the Hadron foundry's `alloy_white`), because each design
+ * brightest cladding material spans 0.03 linear (the Commune's Thurible) to
+ * 0.82 (the Hadron foundry's `alloy_white`), because each design
  * brief was honoured on its own terms and nothing ever compared two of them.
  * Lifting all of them by one factor keeps that spread; normalising deletes it.
  *

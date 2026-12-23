@@ -13,6 +13,8 @@
  * mean on the first one's scale (#1844). `blade` is there when a blade of
  * the material reads its image in a frame of its own: a part at most
  * `thick` of its depth through and at least `long` depths long.
+ * `image` is there when the material wears another's image, and names it
+ * (#2248).
  */
 export interface NavySurfaceScale {
   readonly tileM: number;
@@ -21,12 +23,17 @@ export interface NavySurfaceScale {
   readonly mean: number;
   readonly abeamMean?: number;
   readonly blade?: { readonly thick: number; readonly long: number };
+  readonly image?: string;
 }
 
 /** Each navy's surfaces by sheet name, then by the material's own name. */
 export const NAVY_SURFACE_SCALES: Readonly<
   Record<string, Readonly<Record<string, NavySurfaceScale>>>
 > = {
+  directorate: {
+    shell_violet: { tileM: 16, slope: 1.2, reliefM: 0.1429, mean: 0.3984 },
+    shell_black: { tileM: 16, slope: 1.2, reliefM: 0.1429, mean: 0.3984, image: 'shell_violet' },
+  },
   pelagia: {
     chitin_hull: { tileM: 16, slope: 1.2, reliefM: 0.1409, mean: 0.1619, abeamMean: 0.1457 },
     growth_ridge: { tileM: 8, slope: 1.6, reliefM: 0.1109, mean: 0.4982 },

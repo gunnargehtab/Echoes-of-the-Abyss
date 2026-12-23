@@ -275,8 +275,8 @@ describe('the recolour of a navy', () => {
   });
 
   it("keeps a hull's brightest finish in its ink when that finish is not pale", () => {
-    // The Directorate's red is the brightest thing on every shell it has, at
-    // 0.051: a fade by rank on the model would grey it.
+    // The Directorate's red is the brightest thing on all but one of its
+    // structures, at 0.051: a fade by rank on the model would grey it.
     const got = recoloured({ chitin_red: 0x7a1b2e, trench_black: 0x0a0710 }, Faction.Directorate);
     const red = new Color(ACTIVE_PALETTE.faction[Faction.Directorate].primary);
     assert.ok(Math.abs(chroma(got.get('chitin_red')!) - 0.7 * chroma(red)) < 1e-6);
@@ -437,11 +437,12 @@ describe('the approved models against Block 2b', () => {
     // Block 2b's 0.70 row, palest first, each name at one value (rule 3).
     const inked = new Map<string, number>();
     for (const f of finishes) if (!f.lamp && f.authored < PALE_TO) inked.set(f.name, f.authored);
-    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
+    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 7);
     assert.deepEqual(
       palest.map(([name, authored]) => `${name} ${authored.toFixed(3)}`),
       [
         'hazard_amber 0.510',
+        'horn_pale 0.337',
         'algae_hull 0.290',
         'algae_membrane 0.290',
         'alloy_dim 0.277',
@@ -482,6 +483,7 @@ describe('the approved models against Block 2b', () => {
       [
         'alloy_white 0.109 0.45',
         'pale_alloy 0.109 0.45',
+        'horn_pale 0.210 0.45',
         'baffle_foam 0.274 0.45',
         'iron_grey 0.284 0.45',
         'alloy_dim 0.306 0.45',
@@ -489,9 +491,8 @@ describe('the approved models against Block 2b', () => {
         'grown_steel 0.459 0.48',
         'hull_black 0.519 0.57',
         'spore_pod 0.580 0.65',
-        'chitin_trench 0.590 0.66',
+        'shell_black 0.590 0.66',
         'trench_black 0.590 0.66',
-        'trench_chitin 0.590 0.66',
         'dark_steel 0.607 0.68',
       ]
     );
@@ -515,6 +516,36 @@ describe('the approved models against Block 2b', () => {
     const pod = finishes.find((f) => f.name === 'spore_pod')!;
     assert.ok(pod.saturation < GREY_FROM && pod.authored >= PALE_TO);
     assert.ok(Math.abs(inkShare(pod.authored, pod.saturation) - 0.2) < 1e-12);
+  });
+
+  it("draws every Directorate hull's shell at one level, for each carries the pale edge (#2248)", () => {
+    // The register is by rank, so the edge is what puts the shell where it is:
+    // a hull without one would draw its plates twice as bright as the next hull.
+    const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
+    const files = new Set(clad.filter((f) => f.name === 'shell_violet').map((f) => f.file));
+    assert.equal(files.size, 14, [...files].join(' '));
+    const edge = clad.find((f) => f.name === 'horn_pale')!.authored;
+    for (const file of files) {
+      const worn = clad.filter((f) => f.file === file);
+      const names = new Set(worn.map((f) => f.name));
+      for (const name of ['shell_violet', 'shell_black', 'horn_pale'])
+        assert.ok(names.has(name), `${file} carries no ${name}`);
+      for (const f of worn) assert.equal(f.brightest, edge, `${file}: ${f.name}`);
+      // No plate is red, and none wears a structure's finish or an older hull's.
+      const others = [...names].filter(
+        (name) =>
+          !['shell_violet', 'shell_black', 'horn_pale', 'weld_steel', 'biolight_unlit'].includes(
+            name
+          )
+      );
+      assert.deepEqual(others, [], file);
+    }
+    const drawn = (name: string): number => {
+      const { authored } = clad.find((f) => f.name === name)!;
+      return CLADDING_CEILING * (0.42 + (0.58 * authored) / edge);
+    };
+    assert.ok(Math.abs(drawn('shell_violet') - 0.072) < 5e-4);
+    assert.ok(Math.abs(drawn('shell_black') - 0.068) < 5e-4);
   });
 
   it('carries every pale cladding as the brightest finish on its model, so each stands at 0.24', () => {

@@ -89,7 +89,8 @@
  *
  * - **The body is a segment series.** Every Directorate hull is a run of
  *   overlapping tergites — squashed orbs, alternating bruise violet and
- *   abyssal red, each with a dark lip where the next plate overlaps it and a
+ *   trench black since #2248 (`hullSkins`), where they were violet and abyssal
+ *   red, each with a pale edge where the next plate overlaps it and a
  *   spine off it — with a rostrum ahead and a telson astern. Nothing here is
  *   lathed: a carapace is plates, and the seams between them are the shape.
  * - **Asymmetric, yet regimented.** The spines rake the same way and alternate
@@ -168,12 +169,10 @@ export const TRIM = {
  * The Directorate's palette: one table, one factory a material *name*, so
  * that re-finishing the navy is one edit here (#888, Phase 6 of #540).
  *
- * The carapace section's values are the Dredge's own materials — the four
- * tokens of docs/art-direction.md, and, where an approved model needed a
- * colour the docs do not name, that model's hex, exactly (kit.mjs `hex`);
- * the shared kinds' and the Submersible's sections below carry their own
- * exports' values under names of their own. Exactly,
- * because the first transcription rounded each linear channel to two
+ * The carapace section's values are the first Dredge's own materials — the
+ * four tokens of docs/art-direction.md, and, where an approved model needed a
+ * colour the docs do not name, that model's hex, exactly (kit.mjs `hex`).
+ * Exactly, because the first transcription rounded each linear channel to two
  * decimals and trench black came out `[0, 0, 0.01]`: red and green zeroed,
  * blue doubled, a 3.4× drop in the luminance the bake ships (#630, F2).
  *
@@ -194,12 +193,12 @@ export const TRIM = {
  * loudness, approved at intake against its SIG band and carried straight
  * into the conn view (`recolor` keeps emissive luminance × strength exactly).
  * So every lamp factory takes `intensity` and each script passes its
- * model's own; the default is the kit's 1, which the tergite hulls burn at.
+ * model's own; the default is the kit's 1, as the Treble's marks burn.
  */
 export const ink = {
-  // --- The carapace: the Dredge's, which every hull and structure built
-  // from the tergite vocabulary wears. `trench_black` clads the ridges, the
-  // spines, the mandible roots and the hopper.
+  // --- The carapace: the first Dredge's, which all eight structures wear.
+  // Nine hulls wore it too, until #2248 gave all fourteen a set of their own
+  // (`shellViolet` below).
   chitinViolet: () => clad('chitin_violet', hex('#2D1B3D'), 0.1, 0.62),
   /**
    * The same violet for an *open patch*: the Cantor's three shell plates,
@@ -271,10 +270,10 @@ export const ink = {
    * bases included (rosterModels.ts `recolor`), so that base — 0.1666
    * linear against `abyssal_red`'s 0.0512 — was the anchor on all five:
    * the red rendered at 0.096 where the tergite hulls, whose brightest
-   * colour is `chitin_red` at the same 0.0512, put theirs at the 0.160
-   * ceiling, and the violet at 0.077 for their 0.098. The five sit where
-   * the tergite hulls do now, the Submersible anchored on `edge_red`, the
-   * same 0.0512. What the two names had left on this base was 0.35 rough
+   * colour was `chitin_red` at the same 0.0512, put theirs at the 0.160
+   * ceiling, and the violet at 0.077 for their 0.098. The move sat the five
+   * where the tergite hulls stood, and since #2248 all fourteen hulls share
+   * one brightest finish, `horn_pale`. What the two names had left on this base was 0.35 rough
    * on the Submersible's, which under an emissive is not a second
    * fixture, so both folded here rather than onto a second near-black. On
    * the chart the photophores go near-black, as the Consortium's and the
@@ -313,38 +312,107 @@ export const ink = {
   floodlightHot: (intensity = 1) =>
     lamp('floodlight_hot', hex('#E07A8C'), hex('#40141C'), 0.3, intensity),
 
-  // --- The shared kinds' earlier authoring pass (#649): the Light Scout,
-  // the Corvette, the Harvester and the Cruiser name the tokens as
-  // docs/art-direction.md names them — bruise violet, abyssal red, trench
-  // chitin — at a finish of their own. Not a split: the four agree on
-  // everything. Their photophore was the crimson token through and
-  // through under a name of its own, `red_photophore`, and #888 left it
-  // as the four exports' brightest colour; #891 put it on
-  // `biolight_crimson` (above). The cladding names are what the models
-  // *are* and stay; the values are the exports'.
-  bruiseViolet: () => clad('bruise_violet', hex('#2D1B3D'), 0.15, 0.5),
-  abyssalRed: () => clad('abyssal_red', hex('#7A1B2E'), 0.12, 0.48),
-  trenchChitin: () => clad('trench_chitin', hex('#0A0710'), 0.18, 0.42),
+  // --- The hulls' own (#2248, in development until the owner accepts it): a
+  // dark shell in two of the navy's tokens, and a pale edge outside them. The
+  // three names took over from two finishes this navy wore side by side. Nine
+  // hulls were clad in `chitin_violet` and `chitin_red`, and the four shared
+  // kinds and the Submersible in names of an earlier pass (#649):
+  // `bruise_violet`, `abyssal_red`, `trench_chitin`, `plate_violet`,
+  // `chitin_trench` and `edge_red`, the last a cladding that glowed. No hull
+  // wears any of those now, and the structures keep the carapace names above.
+  /**
+   * Every second plate of a hull's shell, and what is grown broad beside it:
+   * bruise violet, half polished.
+   */
+  shellViolet: () => clad('shell_violet', hex('#2D1B3D'), 0.12, 0.5),
+  /**
+   * The plates between, and the spines, the joints and most limbs: trench black
+   * at the shell's polish.
+   */
+  shellBlack: () => clad('shell_black', hex('#0A0710'), 0.14, 0.5),
+  /**
+   * The pale edge: each plate's trailing lip and what a hull bites or listens
+   * with. It is also what darkens the shell. The recolour sets a model's level
+   * by its brightest finish (rosterModels.ts `recolor`), so on a hull carrying
+   * this one the two shells draw at 0.072 and 0.068 linear, where `chitin_red`
+   * set its own plates at 0.160 and the violet beside them at 0.098. So every
+   * hull carries it, or a hull without it would draw its shell twice as bright.
+   *
+   * Matte, where the mock-up's was polished to 0.36. Some of these parts are flat
+   * on top, the Acolyte's hydrophones and the Dredge's scoop lip among them, and
+   * a polished flat mirrors the key light from a low camera: at 0.36 the
+   * Acolyte's eight feet flashed white with a halo, on a hull whose light is four
+   * dim marks. At 0.62 they are no brighter than the sheen on the shell.
+   */
+  hornPale: () => clad('horn_pale', hex('#A89A97'), 0.12, 0.62),
+};
 
-  // --- The Abyssal Submersible's, from the same pass and finished its own
-  // way: a harder, glossier chitin for the one PR-3 hull of the shared
-  // kinds (0.25 / 0.38 and 0.22 / 0.32 against the scout's 0.18 / 0.42 and
-  // 0.15 / 0.5), and `edge_red`, a *lit cladding* — abyssal red at
-  // metalness 0.15 with its own colour as emissive, at 0.12 on the file —
-  // so the plate rims, the tail joints, the rostrum and the limb claws all
-  // glow faintly. Its `photophore`, the token through and through polished
-  // to 0.35 and burning at 2.2, is `biolight_crimson` since #891 (above).
-  // One model each; the values are the export's own (#649).
-  chitinTrench: () => clad('chitin_trench', hex('#0A0710'), 0.25, 0.38),
-  plateViolet: () => clad('plate_violet', hex('#2D1B3D'), 0.22, 0.32),
-  edgeRed: (intensity = 1) => {
-    // `lamp` sets metalness 0; this one is a metal that glows.
-    const m = clad('edge_red', hex('#7A1B2E'), 0.15, 0.42);
-    m.emissive = new THREE.Color(...hex('#7A1B2E'));
-    m.emissiveIntensity = intensity;
-    return m;
+/**
+ * The hulls' shell in relief, worn at the High graphics quality (#2248, in
+ * development until the owner accepts it; surface.mjs draws it, surfaces.mjs
+ * writes it into the client's assets, and docs/art-direction.md, "A navy's
+ * surface", says how a hull wears one without a layout). One image for both
+ * shells, because they are one skin: the plates of a hull line up rib for rib.
+ *
+ * It is a beetle's wing-case, the insect half of the navy's block ("spiked,
+ * insectoid, segmented crustacean forms"), where the segments and claws are the
+ * crustacean's. Heights are metres. A rib stands 8.5 cm proud every 4 m, with a
+ * score 3.5 cm deep between each two and a pit 3 cm deep every 1.8 m either
+ * side of it. `slope` is the steepest rise a channel holds, over the field's own
+ * steepest, so none is clipped (test/surface.test.mjs).
+ *
+ * The structures wear none: they keep `chitin_violet` and its kin.
+ */
+export const SURFACE = {
+  name: 'directorate',
+  materials: {
+    shell_violet: {
+      pattern: 'costate',
+      also: ['shell_black'],
+      size: 512,
+      tileM: 16,
+      slope: 1.2,
+      ribs: 4,
+      ribM: 0.085,
+      ribHalfM: 0.6,
+      scoreM: 0.035,
+      scoreHalfM: 0.22,
+      pits: 9,
+      pitM: 0.03,
+      pitHalfM: 0.3,
+      wanderM: 0.2,
+      wanderCells: 3,
+      swells: 5,
+      swellM: 0.008,
+      fineCells: [24, 60],
+      fineM: 0.004,
+    },
   },
 };
+
+/**
+ * What a hull of this navy is clad in (#2248): the same four finishes on all
+ * fourteen, so re-finishing them is one edit in the table above.
+ *
+ * - The plates alternate `violet` and `black`, and none is red. `violet` is also
+ *   what is grown broad beside them: a dome, a claw's arm, a leaf of a tail fan,
+ *   the Harvester's skirts and oars, the Acolyte's limb bones.
+ * - `horn` is the trailing lip of each plate and what the hull bites or
+ *   listens with: a claw's fingers or their tips, a jaw's teeth, a hydrophone,
+ *   an eye.
+ * - `black` is everything else grown off the shell: spines, joints, antennae,
+ *   keel, rostrum and most limbs.
+ * - `steel` is what was fitted and not grown: guns, collars, tanks, a boom.
+ *
+ * A builder's roles are named for the finishes they were written in, so a hull
+ * hands `tergites` its black as `red`.
+ */
+export const hullSkins = () => ({
+  violet: ink.shellViolet(),
+  black: ink.shellBlack(),
+  horn: ink.hornPale(),
+  steel: ink.weldSteel(),
+});
 
 /**
  * The Listening's facet rule and panel bands (docs/asset-prompts-3d.md Block
@@ -680,14 +748,32 @@ export const segmentSeries = (opts) => series({ section: [0.6, 1.5], ...opts });
 export const TERGITE_RIDGE = { at: -0.75, size: [0.25, 1.125, 0.92], lift: 0.5 };
 
 /**
- * The tergites: a squashed orb per `[x, sx, sy, sz]` station, alternating
- * violet and red from the stern, with a lip and a spine each.
+ * The pale edge on a heavy lip (#2248): an orb inside the lip's own, `long` of
+ * its length, `tall` of its height and exactly its beam. So it stands proud
+ * along the back as a line a seventh of the lip wide, and runs into the lip at
+ * each flank, where the hull's outline is.
+ */
+export const TERGITE_CREST = { long: 0.5, tall: 1.035 };
+
+/**
+ * The tergites: a squashed orb per `[x, sx, sy, sz]` station, alternating the
+ * `violet` and the `red` role from the stern, with a lip and a spine each. A
+ * hull's `red` is its black shell (`hullSkins`).
  *
  * `lip` is where the plates overlap. `'seam'` is the Chorister's and the
  * Precentor's: a smaller dark orb sunk at the forward end, reading as the
  * shadow line under the plate ahead. `'ridge'` is the Dredge's: a dark orb at
  * the aft edge standing *proud* of the plate, the raised trailing lip of a
  * heavier carapace. `'none'` for a hull whose plates butt.
+ *
+ * `lip` among the skins is what the lip is clad in, `black` unless a hull says
+ * otherwise. A hull whose lip is a thin ridge clads the whole of it in its pale
+ * edge; one whose lip is a seam or the Dredge's heavy ridge leaves it black and
+ * passes `edge`, the finish of a thin line along its crest (`TERGITE_CREST`,
+ * #2248): painted whole, a lip that wide is a pale collar and not an edge.
+ * `crests` names the plates whose lip carries one, all of them by default. A lip
+ * the plate ahead almost buries is left out, since a line along it surfaces in
+ * scraps.
  *
  * `spines` puts one spine off each plate — alternating sides from starboard,
  * alternating between the two `lengths`, all raked forward by `rake`, each
@@ -741,25 +827,35 @@ export const TERGITE_RIDGE = { at: -0.75, size: [0.25, 1.125, 0.92], lift: 0.5 }
  * and every fraction hung on it then comes out a few percent long (#630,
  * the second pass).
  */
-export function tergites(root, { violet, red, black }, opts) {
+export function tergites(root, { violet, red, black, lip: lipSkin = black, edge = null }, opts) {
   const { segments, lip = 'seam', seam = {}, ridge = {}, spines, first = 0, y = 0 } = opts;
-  const { cut: rule = METRE } = opts;
+  const { crests = segments.map((_, k) => first + k), cut: rule = METRE } = opts;
   noCount('tergites', opts, 'facets');
   noCount('tergites: ridge', ridge, 'facets');
   const { at: seamAt = 0.85, size: seamSize = [0.3, 0.95, 0.9], tallOf = 'height' } = seam;
   const { at: ridgeAt, size: ridgeSize, lift: ridgeLift } = { ...TERGITE_RIDGE, ...ridge };
   if (tallOf !== 'height' && tallOf !== 'beam')
     throw new Error(`tergites: seam.tallOf is '${tallOf}' — 'height' (sy) or 'beam' (sz)`);
+  // A pale crest along a heavy lip, never past its beam, so the plan does not move.
+  const crest = (i, at, [sx, sy, sz]) => {
+    if (!edge || !crests.includes(i)) return;
+    const s = [TERGITE_CREST.long * sx, TERGITE_CREST.tall * sy, sz];
+    add(root, `tergite_crest_${i}`, orb(rule, s), edge, at, [0, 0, 0], s);
+  };
   segments.forEach(([x, sx, sy, sz], k) => {
     const i = first + k;
     const plate = [sx, sy, sz];
     add(root, `tergite_${i}`, orb(rule, plate), i % 2 ? red : violet, [x, y, 0], [0, 0, 0], plate);
     if (lip === 'seam') {
       const s = [seamSize[0] * sx, seamSize[1] * (tallOf === 'beam' ? sz : sy), seamSize[2] * sz];
-      add(root, `tergite_seam_${i}`, orb(rule, s), black, [x + seamAt * sx, y, 0], [0, 0, 0], s);
+      const at = [x + seamAt * sx, y, 0];
+      add(root, `tergite_seam_${i}`, orb(rule, s), lipSkin, at, [0, 0, 0], s);
+      crest(i, at, s);
     } else if (lip === 'ridge') {
       const s = [ridgeSize[0] * sx, ridgeSize[1] * sy, ridgeSize[2] * sz];
-      add(root, `tergite_ridge_${i}`, orb(rule, s), black, [x + ridgeAt * sx, y + ridgeLift, 0], [0, 0, 0], s);
+      const at = [x + ridgeAt * sx, y + ridgeLift, 0];
+      add(root, `tergite_ridge_${i}`, orb(rule, s), lipSkin, at, [0, 0, 0], s);
+      crest(i, at, s);
     }
     if (spines) {
       const { lengths = [7, 10], r = 1.2, rake = -0.3, offsets = [5, 6] } = spines;
@@ -878,6 +974,97 @@ export function dorsalSpines(root, black, { spines, r = 0.7, rake = -0.3, facets
 }
 
 /**
+ * The strength a pad's light is drawn up to when it is split into points. A
+ * lamp rests at white along the navy's glow from 1.86 (glow.ts `lampCoreRest`,
+ * `#C2465E` at 0.539 in its brightest channel), so a point at 1.7 is within a
+ * tenth of as bright as one can be.
+ */
+const POINT_STRENGTH = 1.7;
+
+/**
+ * A light as this navy's hulls draw one (#2248): three small points in a short
+ * rank where one square pad stood, and together exactly the pad's light. The
+ * light is held, area times strength, because a hull's lamps are its SIG
+ * (graphics-standards.md gate 3) and a change of finish is not a change of
+ * loudness. So a pad burning at 1 becomes three points at 1.7, each 0.44 of its
+ * side. A lamp already brighter than that keeps its strength, and the pad's area
+ * is shared out in thirds. A point is as flat for its width as the pads were
+ * (0.4 m on 1.4), because a tilted box is lit on its sides too: drawn twice as
+ * thick, the same faces gave out a tenth to a fifth more from above.
+ *
+ * `size` and `depth` are the pad's, `strength` its lamp's. `shell` is the run of
+ * plates the light lies on, as `tergites` takes them, and the rank follows the
+ * contour of the plate under its middle, so its three points stand level and at
+ * one tilt. Run straight, or along the rim, the outer two climb off the band the
+ * middle lies on: at 0.7 of the beam they stood at 47 to 62° where a pad's tilt
+ * is about 25. A pad longer athwart lays its rank athwart, and so does a light
+ * `across` names, where the shell is short fore and aft: a tail segment, a lip.
+ * `pitch` closes a rank up where the shell between two lips is short, as on the
+ * Dredge, and `count: 1` draws one point with the whole light where the lamp
+ * stands on something smaller than a rank, as on the Acolyte's knees. Returns
+ * what `photophores` and the ranks below take as `points`, and the `strength` to
+ * light them at.
+ */
+export function pointRank(opts) {
+  const { size, depth = size, strength = 1, shell = [], pitch, count = 3, across = [] } = opts;
+  if (count !== 1 && count !== 3) throw new Error(`pointRank: a light is 1 point or 3, not ${count}`);
+  const pad = size * depth;
+  const lit = Math.max(strength, POINT_STRENGTH);
+  const side = Math.sqrt((pad * strength) / (count * lit));
+  return {
+    side,
+    h: 0.3 * side,
+    sink: 0.1 * side,
+    pitch: pitch ?? 0.9 * Math.sqrt(pad),
+    athwart: (name) => depth > size || across.includes(name),
+    strength: lit,
+    shell,
+    count,
+  };
+}
+
+/**
+ * How far out on its plate the flat crown of a tergite reaches, as a share of
+ * the plate's plan: an orb seven facets down turns its first corner at
+ * sin(180° / 7). A light inside it lies nearly level whichever way its rank runs.
+ */
+const CROWN = 0.44;
+
+/**
+ * The three spots of one light, foremost first: its middle, and a point `pitch`
+ * either way along the contour of the plate it lies on. On the crown, and off any
+ * plate, the rank runs along the keel. The foremost keeps the light's own name,
+ * because a searchlight starts at a named lamp and the bow's is the foremost its
+ * hull draws (packages/frontend/src/game/hullLampSeats.ts).
+ */
+function pointsOf({ pitch, athwart, shell, count }, [name, x, y, z, ...rot]) {
+  if (count === 1) return [[name, x, y, z, ...rot]];
+  const named = (stations) =>
+    stations.map(([at, beam], i) => [`${name}${['', '_mid', '_aft'][i]}`, at, y, beam, ...rot]);
+  if (athwart(name)) return named([1, 0, -1].map((k) => [x, z + k * pitch]));
+  const outOn = ([cx, sx, , sz]) => Math.hypot((x - cx) / sx, z / sz);
+  const topOn = (plate) => plate[2] * Math.sqrt(Math.max(0, 1 - outOn(plate) ** 2));
+  const under = shell.reduce((a, b) => (a && topOn(a) >= topOn(b) ? a : b), null);
+  const out = under ? outOn(under) : 0;
+  if (out < CROWN || out >= 1) return named([1, 0, -1].map((k) => [x + k * pitch, z]));
+  const [cx, sx, , sz] = under;
+  const from = Math.atan2(z / sz, (x - cx) / sx);
+  const contour = (a) => [cx + sx * out * Math.cos(a), sz * out * Math.sin(a)];
+  const along = (way) => {
+    let [lo, hi] = [0, Math.PI / 2];
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      const [px, pz] = contour(from + way * mid);
+      if (Math.hypot(px - x, pz - z) < pitch) lo = mid;
+      else hi = mid;
+    }
+    return contour(from + way * lo);
+  };
+  const [fore, aft] = [along(1), along(-1)].sort((a, b) => b[0] - a[0]);
+  return named([fore, [x, z], aft]);
+}
+
+/**
  * Photophores: flat crimson boxes, one each at `[name, x, y, z]`, on an
  * upward face. A mirrored pair is refused — a pattern that repeats on
  * neither side is the Block 2 rule, and the Chorister's four-and-one is it.
@@ -904,12 +1091,22 @@ export function dorsalSpines(root, black, { spines, r = 0.7, rake = -0.3, facets
  * keel is refused too (`refuseAnswer`). Off by default — every rank before
  * the Corvette's answers to `refuseMirror` alone, and its tolerance is
  * theirs.
+ *
+ * `points` lays a rank of three small points for each spot in place of one pad
+ * (`pointRank`, #2248). `apart` is read on the spots, which are the ranks'
+ * middles, since what must not answer across the keel is a light and three points
+ * are one. A mirrored pair is refused on the points as laid.
  */
 export function photophores(root, crimson, opts) {
-  const { spots, size = 1.1, h = 0.4, depth, yaw = 0, rest, sink = 0, apart } = opts;
-  refuseMirror('photophore', spots);
+  const { spots, yaw = 0, rest, apart, points } = opts;
+  if (points && !rest) throw new Error('photophore: a rank of points needs `rest`, the shell it lies on');
+  const { size = 1.1, h = 0.4, sink = 0, depth } = points
+    ? { size: points.side, h: points.h, sink: points.sink }
+    : opts;
+  const laid = points ? spots.flatMap((spot) => pointsOf(points, spot)) : spots;
+  refuseMirror('photophore', laid);
   if (apart) refuseAnswer('photophore', spots, apart);
-  spots.forEach(([name, x, y, z, rot]) => {
+  laid.forEach(([name, x, y, z, rot]) => {
     const on = rest && seat(root, rest, [x, y, z], { stand: h / 2, sink, drop: true });
     add(
       root,
@@ -960,6 +1157,11 @@ export function photophores(root, crimson, opts) {
  * ideal surface floats half a metre over the chord (#890). Without `ridge`
  * the rank is laid on the plates as the file laid it, lamps under ridges
  * and all.
+ *
+ * `points` lays each lamp as three (`pointRank`, #2248), and the ridge ahead
+ * lifts the three together. A side may give a `z` of its own, and a mirrored
+ * point is refused. `apart` also refuses two lamps on opposite sides within that
+ * many metres of each other along the hull, as `photophores` does.
  */
 export function plateEdgePhotophores(root, crimson, opts) {
   const {
@@ -971,21 +1173,30 @@ export function plateEdgePhotophores(root, crimson, opts) {
     size = 1.4,
     ridge,
     first = 0,
+    points,
+    apart,
   } = opts;
-  const h = 0.4;
+  const wide = points ? points.side : size;
+  const h = points ? points.h : 0.4;
+  const sink = points ? points.sink : 0;
   const ahead = ridge && { ...TERGITE_RIDGE, ...ridge };
   // The carapace as a whole: plates overlap, and at a station where the
   // plate behind stands over this one's aft end the lamp rests on the one
   // that is on top, still at its own station.
+  const lipOf = (i) =>
+    [`tergite_ridge_${i}`, `tergite_crest_${i}`].filter((part) => root.getObjectByName(part));
   const shell = segments.flatMap((_, k) => [
     `tergite_${first + k}`,
-    ...(ahead ? [`tergite_ridge_${first + k}`] : []),
+    ...(ahead ? lipOf(first + k) : []),
   ]);
+  const spots = [];
+  const laid = [];
   segments.forEach(([x, sx, sy, sz], k) => {
     const i = first + k;
-    const rank = (side, sgn, { count, start, pitch }) => {
+    const rank = (side, sgn, { count, start, pitch, z: beam = z }) => {
       for (let j = 0; j < count; j++) {
-        let seed = [x + (start + pitch * j) * sx, y * sy, sgn * z * sz];
+        const name = `photophore_${side}_${i}${j}`;
+        let seed = [x + (start + pitch * j) * sx, y * sy, sgn * beam * sz];
         let on = shell;
         if (ahead && k + 1 < segments.length) {
           const [nx, nsx, nsy, nsz] = segments[k + 1];
@@ -994,16 +1205,24 @@ export function plateEdgePhotophores(root, crimson, opts) {
           const u = ((seed[0] - cx) / a) ** 2 + (seed[2] / c) ** 2;
           if (u < 1 && ahead.lift + b * Math.sqrt(1 - u) > seed[1] - h / 2) {
             seed = [cx, seed[1], seed[2]];
-            on = `tergite_ridge_${i + 1}`;
+            on = lipOf(i + 1);
           }
         }
-        const { at, rot } = seat(root, on, seed, { stand: h / 2, drop: true });
-        add(root, `photophore_${side}_${i}${j}`, box(size, h, size), crimson, at, rot);
+        // What the ridge ahead lifts is the light, so its three points ride there together.
+        const lamps = points ? pointsOf(points, [name, ...seed]) : [[name, ...seed]];
+        spots.push([name, ...seed]);
+        laid.push(...lamps);
+        for (const [lamp, ...from] of lamps) {
+          const { at, rot } = seat(root, on, from, { stand: h / 2, sink, drop: true });
+          add(root, lamp, box(wide, h, wide), crimson, at, rot);
+        }
       }
     };
     rank('s', 1, starboard);
     if (i % (port.every ?? 1) === 0) rank('p', -1, port);
   });
+  refuseMirror('photophore', laid);
+  if (apart) refuseAnswer('photophore', spots, apart);
 }
 
 /**
@@ -1201,13 +1420,14 @@ export function spineGun(root, { steel, black }, opts) {
 }
 
 /**
- * The scoop bow: a plate from a plan outline with a steel lip over it, a
+ * The scoop bow: a plate from a plan outline with a lip over it in the `steel`
+ * role, which the Dredge clads in its pale edge since #2248, a
  * mandible each side converging on the tip, and the gullet — a lit patch
  * lying flat in the scoop's mouth, which is the loud thing on the Dredge.
  *
  * `bevel` chamfers the scoop's rim (kit.mjs `plan`), which the Dredge's has and
  * its lip does not: a mouth that eats the seabed is rounded where it meets it,
- * and the lip over it is sheet steel with an edge.
+ * and the lip over it is sheet with an edge.
  *
  * `mandibles` is the pair as the Dredge was ported, a straight cone a side;
  * since #2027 the Dredge passes none and draws its two with `mandible`.
@@ -1285,8 +1505,11 @@ export function scoopBow(root, { red, steel, black, gullet }, opts) {
  * the Dredge's is carried folded and turns 1.15 rad there, and two frusta
  * that meet at that angle leave a wedge of water on the outside of the
  * fold, which the orb closes as a knee closes a limb's (`foldedLimbs`).
+ *
+ * `tip` is what the two fingers are clad in, `black` unless a hull says
+ * otherwise: the navy's pale edge on every hull with claws (#2248).
  */
-export function claw(root, { steel, black }, opts) {
+export function claw(root, { steel, black, tip = black }, opts) {
   const { side = 'p', name = 'claw', x, y = 1, z, arm, fore, tips, knob, cut: rule = METRE } = opts;
   const sgn = side === 'p' ? -1 : 1;
   // A cylinder is born along Y with `rTop` at +Y; rolled onto X, +Y is the
@@ -1311,8 +1534,8 @@ export function claw(root, { steel, black }, opts) {
   }
   add(root, `${name}_forearm`, limb(fore.r, fore.length), steel, fore.at, turn(fore.bend));
   const five = section(`${name}_tip`, 5);
-  add(root, `${name}_tip_a`, spike(tips.a.r, tips.a.length, five), black, tips.a.at, turn(tips.a.close));
-  add(root, `${name}_tip_b`, spike(tips.b.r, tips.b.length, five), black, tips.b.at, turn(tips.b.close));
+  add(root, `${name}_tip_a`, spike(tips.a.r, tips.a.length, five), tip, tips.a.at, turn(tips.a.close));
+  add(root, `${name}_tip_b`, spike(tips.b.r, tips.b.length, five), tip, tips.b.at, turn(tips.b.close));
 }
 
 /**
@@ -1932,11 +2155,11 @@ export function rimSpines(root, black, opts) {
  * `rest`, kit.mjs `seat`): the same stations, the same beams, the facet's
  * slope in place of the crown's. Without `rest` the rank lies on the
  * crown, as the Treble's dark edge rows still do; the Lure's rest since
- * #2027.
+ * #2027. `points` and `apart` are `photophores`' own (#2248).
  */
 export function rimPhotophores(root, crimson, opts) {
   const { rim, crown, ranks, name = 'photophore', at = 0.84, size = 1.2, h = 0.4, sink = 0.15 } = opts;
-  const { rest } = opts;
+  const { rest, points, apart } = opts;
   const up = new THREE.Vector3(0, 1, 0);
   const step = 0.3;
   const spots = [];
@@ -1972,7 +2195,7 @@ export function rimPhotophores(root, crimson, opts) {
       ]);
     }
   }
-  photophores(root, crimson, { spots, size, h, rest, sink });
+  photophores(root, crimson, { spots, size, h, rest, sink, points, apart });
 }
 
 /**
@@ -2241,8 +2464,10 @@ export function fileRidge(root, black, opts) {
  * The one limb on the hull that stands up, and a limb and not a spine:
  * it is jointed and it holds a tool. The block's "raised" is the state it
  * is built in (docs/models-plan.md §3.5); under way it lies flat.
+ *
+ * `tip` is what the pick is clad in, as `claw`'s is (#2248).
  */
-export function plectrumLimb(root, { steel, black }, opts) {
+export function plectrumLimb(root, { steel, black, tip: tipSkin = black }, opts) {
   const {
     hip,
     knee,
@@ -2277,7 +2502,7 @@ export function plectrumLimb(root, { steel, black }, opts) {
   const mid = W.clone().add(T).multiplyScalar(0.5).toArray();
   const pressed = { scale: [1, 1, pick.flat], rot: [e.x, e.y, e.z] };
   const sides = rule.cyl(0, pick.r, aim.length(), pressed, Math.PI / 4);
-  add(root, name, cyl(0, pick.r, aim.length(), sides, Math.PI / 4), black, mid, [e.x, e.y, e.z], [
+  add(root, name, cyl(0, pick.r, aim.length(), sides, Math.PI / 4), tipSkin, mid, [e.x, e.y, e.z], [
     1,
     1,
     pick.flat,
@@ -2605,8 +2830,10 @@ export function splayedLimbs(root, { steel, black }, opts) {
  * `rake` radians toward the point from square to the run. Returns the
  * joints and the teeth's points, `[x, y, z]` each with `z` signed, for a
  * header that states where they are.
+ *
+ * `tooth` is what the teeth are clad in, as `claw`'s `tip` is (#2248).
  */
-export function mandible(root, { steel, black }, opts) {
+export function mandible(root, { steel, black, tooth = black }, opts) {
   const { side, root: [x, y, z], runs, r, socket, teeth = [] } = opts;
   if (side !== 'p' && side !== 's')
     throw new Error(`mandible_${side}: side is '${side}' — 'p' (port, -z) or 's' (starboard, +z)`);
@@ -2663,7 +2890,7 @@ export function mandible(root, { steel, black }, opts) {
       root,
       toothName,
       spike(toothR, toothLength, section(toothName, 5)),
-      black,
+      tooth,
       base.clone().addScaledVector(dir, toothLength / 2).toArray(),
       [e.x, e.y, e.z]
     );

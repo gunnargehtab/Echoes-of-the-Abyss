@@ -59,9 +59,10 @@ export const INK_SHARE_PALE = 0.2;
  * (0.821). claddingInk.test.ts holds both sentences to the approved models.
  *
  * The value is the finish's own and not its rank on the model, which is what
- * the register uses. The Directorate's brightest finish is its red at 0.051,
- * and a fade by rank greyed every shell it has; by its own value a name fades
- * alike on every hull of its navy (Block 2b, rule 3).
+ * the register uses. The Directorate's brightest finish was its red at 0.051 on
+ * every hull until #2248, and is still on all but one of its structures: a fade
+ * by rank greyed every shell it had, and by its own value a name fades alike on
+ * every model of its navy (Block 2b, rule 3).
  */
 export const PALE_FROM = 0.55;
 export const PALE_TO = 0.8;

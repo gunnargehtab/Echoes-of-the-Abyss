@@ -140,6 +140,22 @@ describe("a navy's surface on a roster model", () => {
     assert.ok(!hasNavySurface('bathyarch'));
   });
 
+  it("gives the Directorate's two shells one image and one texture, and its structures none (#2248)", () => {
+    const { shell_violet: violet, shell_black: black, ...more } = NAVY_SURFACE_SCALES.directorate!;
+    assert.deepEqual(more, {}, 'the navy has a third surface');
+    assert.deepEqual({ ...black, image: undefined }, { ...violet, image: undefined });
+    const shells = ['shell_violet', 'shell_black'].map((name) => navySurface('directorate', name));
+    assert.ok(shells[0] && shells[1]);
+    assert.equal(shells[1].texture, shells[0].texture, 'one skin was loaded twice');
+    assert.deepEqual(
+      NAVY_SURFACE_NAMES.filter((name) => name.startsWith('directorate-')),
+      ['directorate-shell_violet']
+    );
+    // The edge and the steel are plain, and so is every finish a structure wears.
+    for (const plain of ['horn_pale', 'weld_steel', 'chitin_violet', 'chitin_red', 'trench_black'])
+      assert.equal(navySurface('directorate', plain), null, plain);
+  });
+
   it('asks for a template of its own wherever High draws, whatever the navy', () => {
     // Since #1814 the High template is also what the world pass lights, so a
     // navy with no surface drawn takes one too (test/hullLight.test.ts).

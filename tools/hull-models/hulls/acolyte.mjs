@@ -44,9 +44,9 @@
  * and the telson's base ring the stern at −29, 33.9 m across the outer
  * edges of the square pair's hydrophones and 12.27 m from the eight
  * hydrophones' points to the tip of the middle plate's dorsal spine.
- * 62 parts, 2,050 triangles, five materials: `chitin_violet`,
- * `trench_black`, `chitin_red`, `weld_steel` and `biolight_crimson`, the
- * five the model before had. It had 54 parts and 1,898 triangles.
+ * 65 parts, 2,590 triangles, four materials: the navy's `shell_violet`,
+ * `shell_black` and `horn_pale` (`hullSkins`, #2248), and
+ * `biolight_crimson`.
  *
  * WHAT IT IS, from the bow. Every figure is the part as cut, read off the
  * built file; a five-sided ring is a little under the radius it is drawn
@@ -54,7 +54,8 @@
  *
  * - **The fore pair**, `limb_s0` and `limb_p0`, the fork. Each hip is a
  *   black orb centred at (+19.0, ±5.37), 0.8 m under the axis; it meets
- *   the nose collar and its own femur and no other part (`contacts.mjs`).
+ *   the nose collar, the pale line along it and its own femur, and no other
+ *   part (`contacts.mjs`).
  *   The knees are at (+22.90, ±7.61), 2.4 m above the axis, 1.05 rad ahead
  *   of athwartships from the hips. The starboard shank runs 6.15 m in plan
  *   to an ankle at (+28.24, +10.67) and the port one 5.49 m to
@@ -62,18 +63,18 @@
  *   bow (`plantedLimbs` `to`). The two hydrophones' inner edges are
  *   19.1 m apart and the two knees' 13.1 m, and nothing stands between
  *   the limbs but the rostrum.
- * - **The great ear**, `limb_p0_foot`, red, the accent: a five-sided
+ * - **The great ear**, `limb_p0_foot`, pale, the accent: a five-sided
  *   hydrophone 2.66 m long by 2.53 m across from above and 4.2 m tall,
  *   where the other seven are 1.52 m by 1.45 m and 2.4 m tall. Its shank
  *   drops 4.2 m from the knee where theirs drop 6, so all eight points
  *   stand on one level, 6.0 m under the axis and 1.6 m under the middle
  *   plate's underside.
- * - **A rostrum on the keel**, `rostrum`, red: a five-sided point 6 m long
+ * - **A rostrum on the keel**, `rostrum`, black: a five-sided point 6 m long
  *   from x = +19.2 to +25.2, 1.45 m across from above at its base, which
  *   is 2.4 m inside the nose, and 0.87 m across where it leaves the nose
  *   at +21.59. Its point is 3.6 m ahead of the nose and 3.8 m short of the
  *   bow.
- * - **Three tergites**, `tergite_0..2` from the stern, violet, red and
+ * - **Three tergites**, `tergite_0..2` from the stern, violet, black and
  *   violet: orbs 15.43, 18.32 and 15.43 m long, 13.19, 16.48 and 13.57 m
  *   across and 6.8, 8.8 and 7.2 m deep, from x = −24.30 to −8.87, −11.26
  *   to +7.06 and +4.70 to +20.13. The middle plate lies 2.4 m over the
@@ -83,7 +84,7 @@
  *   +8.79, 11.87 and 14.83 m across, and the nose collar ahead of the head
  *   plate, from +16.96 to +21.59 and 12.22 m across. The collar's foremost
  *   point, +21.59, is the nose.
- * - **The listening dome**, `dome`, red, on the keel at x = −2, the middle
+ * - **The listening dome**, `dome`, violet, on the keel at x = −2, the middle
  *   plate's centre: 7.08 m long, 7.15 m across, its top 5.4 m above the
  *   axis, 1.0 m over the plate's crown; six black `dome_spine`s round it.
  *   The size the model before had, moved 1 m aft with its plate.
@@ -102,16 +103,16 @@
  *   and 4.97 m off the keel, raked 0.5 rad ahead, square and 0.6 rad
  *   astern; knees at (+7.40, ±10.62), (−5.0, ±12.22) and (−23.32, ±9.09);
  *   hydrophones centred at (+9.31, ±14.13), (−5.0, ±16.22) and
- *   (−25.58, ±12.40). The first pair's hips meet the forward join's seam,
- *   the second's the middle plate and the third's the tail plate, and
- *   each limb meets nothing else of the shell.
+ *   (−25.58, ±12.40). The first pair's hips meet the forward join's seam
+ *   and the pale line along it, the second's the middle plate and the
+ *   third's the tail plate, and each limb meets nothing else of the shell.
  * - **Every limb** is five parts (`plantedLimbs`): a black hip orb, a
- *   steel femur drawn on radii of 0.75 to 0.65 m, a black knee orb drawn
- *   on 1.3 m, a steel shank on 0.65 to 0.5 m and a red hydrophone. From
+ *   violet femur drawn on radii of 0.75 to 0.65 m, a black knee orb drawn
+ *   on 1.3 m, a violet shank on 0.65 to 0.5 m and a pale hydrophone. From
  *   above the square pair's femurs are 1.43 m across, their shanks 1.24 m,
  *   every knee 2.04 m along the hull by 2.14 m across and every hip
  *   1.33 m by 1.40 m.
- * - **The telson**, `telson`, violet: a seven-sided cone 6 m long, its
+ * - **The telson**, `telson`, black: a seven-sided cone 6 m long, its
  *   base ring the stern at −29, 3.8 m across from above. Where the model
  *   before had it, and the size.
  * - **Four photophores**, below.
@@ -214,21 +215,20 @@
  * in the last column but one.
  *
  * THE LIGHT. The resting band is 0–15, "nearly black; navigation marks
- * only, barely visible" (SIG 10, `tools/hull-maps/models.mjs`). Four lit
- * parts, each a pad 1.1 m square and 0.4 m thick sunk in a knee's crown,
- * its top 0.05 m over it: `photophore_s0` at (+22.90, +7.61),
+ * only, barely visible" (SIG 10, `tools/hull-maps/models.mjs`). Four
+ * lights, each one point 0.84 m square on a knee's crown since #2248, where
+ * a pad 1.1 m square was sunk in it. The navy's other lights are ranks of
+ * three; a knee is 2.0 m long, and a rank hung half over its sides
+ * (`pointRank` `count`). They are `photophore_s0` at (+22.90, +7.61),
  * `photophore_p1` at (+7.40, −10.62), `photophore_s2` at (−5.0, +12.22)
  * and `photophore_p3` at (−23.32, −9.09), alternating sides down the hull.
  * Each lit knee's partner across the keel is dark, and the nearest two
  * lit knees on opposite sides are 12.4 m apart along the hull.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 5.4 m²
- * facing up, none hidden and none floating: 1.56, 1.56, 1.00 and 1.25 m²
- * from the bow, as the chart's cells fall on four pads of 1.21 m². The
- * bake at E(10) = 0.92 read raw E = 5.18 and dimmed it ×0.178, and intake
- * read 4.91 at its 2 px/m. The model before, six pads, read 7.63, ×0.121
- * and 7.17, baked the same day on the same machine. No lamp's size or
- * material was changed. The lamps are on the knees for #784's reason: of
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.6 m²
+ * facing up at 1.7 times the strength, none hidden and none floating. The
+ * bake at E(10) = 0.92 read raw E = 3.07 and dimmed it ×0.298. As pads they
+ * read 5.4 m² at 1, 5.18 and ×0.178. The lamps are on the knees for #784's reason: of
  * a planted limb's three joints the knee is the one that stands clear of
  * the shell, on top, where the chart's straight-down bake sees it
  * (docs/models-plan.md §3.2, rule 5).
@@ -244,9 +244,9 @@
  * seven; the rostrum, every bone, every hydrophone and every spine five;
  * the hips and knees five by three. `node tools/hull-models/facets.mjs
  * directorate --parts` names no ring of this hull, and its unlit panels
- * read a median edge of 1.8 m over 48, inside the navy's 1 to 3 m. The
- * hull carries 81 rings where the model before carried 67: two more
- * limbs, seven rings each.
+ * read a median edge of 1.8 m over 51, inside the navy's 1 to 3 m. The
+ * hull carries 87 rings where the model before carried 67: two more
+ * limbs, seven rings each, and three pale lines, two each.
  *
  * `plantedLimbs` learnt `paired`, a limb's own numbers and `to` for this
  * redraw (directorate.mjs); every other builder is as the model before
@@ -283,30 +283,28 @@ const NOSE = HEAD + 1.15 * SEGMENTS[2][1];
 /** Where the shell's crown is at `(x, z)`, seams included, for seating a part on it. */
 const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z);
 
-const violet = directorate.ink.chitinViolet();
-const red = directorate.ink.chitinRed();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
-const crimson = directorate.ink.biolightCrimson();
+const { violet, black, horn } = directorate.hullSkins();
+const LIGHT = directorate.pointRank({ size: 1.1, count: 1 });
+const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
 root.name = 'directorate_acolyte';
 
 // The body: three overlapping plates with the Chorister's seam each,
-// violet, red, violet from the stern. The rostrum is slender, under 1.74 m
+// violet, black, violet from the stern. The rostrum is slender, under 1.74 m
 // across (3 % of the length) where it leaves the nose, or the measure reads
 // it as body and the reach as unforked; its point is drawn 3.5 m ahead of
 // the nose's scale and stands 3.6 m ahead of the collar as cut, between the
 // fore limbs. The telson's base ring is the stern at −29.
-directorate.tergites(root, { violet, red, black }, { segments: SEGMENTS, cut });
-directorate.rostrum(root, red, { tip: NOSE + 3.5, r: 0.8, length: 6, cut });
-directorate.telson(root, { violet, black }, { tip: STERN, r: 2, length: 6, cut });
+directorate.tergites(root, { violet, red: black, black, edge: horn }, { segments: SEGMENTS, cut });
+directorate.rostrum(root, black, { tip: NOSE + 3.5, r: 0.8, length: 6, cut });
+directorate.telson(root, { violet: black, black }, { tip: STERN, r: 2, length: 6, cut });
 
 // The listening dome sunk low into the middle plate, the size the model
 // before had it, moved with the plate's centre.
 directorate.listeningDome(
   root,
-  { red, violet, black },
+  { red: violet, violet, black },
   {
     x: MID,
     y: 2.2,
@@ -354,7 +352,7 @@ const FLANK = [
 ];
 const joints = directorate.plantedLimbs(
   root,
-  { steel, black, red },
+  { steel: violet, black, red: horn },
   {
     segments: SEGMENTS,
     ...RANK,
@@ -369,14 +367,16 @@ const joints = directorate.plantedLimbs(
   }
 );
 
-// The light: a photophore on every other knee, alternating sides down the
+// The light: one small point on every other knee, alternating sides down the
 // hull, so no lit knee answers another across the keel. `photophores`
 // refuses a mirrored pair, and four of eight is the most this stance lights.
 const LIT = ['s0', 'p1', 's2', 'p3'];
 directorate.photophores(root, crimson, {
   spots: joints
     .filter(({ side, i }) => LIT.includes(`${side}${i}`))
-    .map(({ side, i, knee: [x, y, z], d }) => [`photophore_${side}${i}`, x, y + d.knee.r - 0.15, z]),
+    .map(({ side, i, knee: [x, y, z], d }) => [`photophore_${side}${i}`, x, y + d.knee.r, z]),
+  points: LIGHT,
+  rest: LIT.map((limb) => `limb_${limb}_knee`),
 });
 
 // Built in metres from the start; this guards the length and centres it.
