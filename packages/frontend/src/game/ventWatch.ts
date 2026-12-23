@@ -8,8 +8,8 @@
  * vent is are the server's, and a Knight is told of the warning six seconds before
  * anyone else (docs/hazards.md §1).
  *
- * Eruptions only. A storm, a current and a kelp bed are conditions to route round, and
- * an eruption is an event to be fled.
+ * Eruptions, and no other hazard yet (§4). A storm takes hull too, and warns the eye
+ * alone (#2262).
  *
  * Hulls only, and neither a building nor a deck's craft. What is said is *move it*,
  * which is not a thing that can be done with either.
@@ -24,7 +24,7 @@ export interface VentUnder {
   progress: number;
   x: number;
   y: number;
-  /** Whether this is the first the player hears of it — a row is written with it. */
+  /** Whether there is a hull there no row had named — one is written with it. */
   news: boolean;
 }
 
@@ -52,6 +52,7 @@ export interface VentReport {
 
 interface Watched {
   phase: HazardPhase;
+  remainingS: number;
   /** Hulls a row has named since the vent last slept: over it, and caught in it. */
   warned: Set<number>;
   caught: Set<number>;
@@ -72,18 +73,26 @@ export class VentWatch {
     let loudest = -1;
     for (const vent of hazards) {
       if (vent.kind !== 'geothermal-eruption') continue;
-      const { id, phase, x, y } = vent;
+      const { id, phase, remainingS, x, y } = vent;
       const before = this.vents.get(id);
-      const watched = before ?? { phase, warned: new Set(), caught: new Set() };
+      const watched = before ?? { phase, remainingS, warned: new Set(), caught: new Set() };
       this.vents.set(id, watched);
       const goesOff =
         before !== undefined && before.phase !== phase && phase === HazardPhase.Active;
+      // It has slept, whether or not a snapshot ever said so: a signal can be lost for all
+      // of the fifty-five seconds that takes, and is back in the next one with the last
+      // one's names. A vent only ever goes forward, so one that has gone back is another.
+      const slept =
+        phase === HazardPhase.Dormant ||
+        phase < watched.phase ||
+        (phase === watched.phase && remainingS > watched.remainingS);
       watched.phase = phase;
-      if (phase === HazardPhase.Dormant) {
+      watched.remainingS = remainingS;
+      if (slept) {
         watched.warned.clear();
         watched.caught.clear();
-        continue;
       }
+      if (phase === HazardPhase.Dormant) continue;
 
       const over = units.filter(
         (unit) =>

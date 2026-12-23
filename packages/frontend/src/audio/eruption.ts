@@ -26,7 +26,7 @@ export interface StirInput {
   progress: number;
   /** Where across the picture the vent is, -1 to 1. */
   pan: number;
-  /** Whether it is the first the player hears of it. */
+  /** Whether there is a hull there the player has not been told of. */
   news: boolean;
 }
 
@@ -72,7 +72,7 @@ const NOTHING: StirMix = { gain: 0, boil: 0, rateHz: 0 };
 export function stirMixFor(vent: StirInput | undefined): StirMix {
   if (vent === undefined || vent.phase === HazardPhase.Dormant) return NOTHING;
   const { phase, progress } = vent;
-  // It subsides through the last phase as the damage does, and from there to nothing.
+  // It subsides through the last phase, and from there to nothing.
   if (phase === HazardPhase.Decay) return mixAt(1 - progress, 0);
   return mixAt(phase === HazardPhase.Warning ? progress : 1, STIR.FIRST);
 }

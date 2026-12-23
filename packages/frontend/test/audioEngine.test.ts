@@ -1424,8 +1424,8 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
    * reach the contact mixer and nothing else, so the exposure strike, the
    * ping's returns and the tuned corridor still panned for the one listener
    * who had asked them not to (#1329). Each of those three is handed a hard
-   * pan here, and every panner the engine builds outside the contact mixer
-   * is read back.
+   * pan here, and so are the two sounds a vent makes, and every panner the
+   * engine builds outside the contact mixer is read back.
    */
   function pansHeard(mode: 'mono' | 'stereo'): number[] {
     const { engine, context } = boot();
@@ -1437,6 +1437,8 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
           // Bearing 0 at yaw 0 is cos 0: hard right.
           events: [{ kind: SelfEventKind.Exposed, unitId: 11, bearing: 0 }],
           returns: [{ rangeM: 900, pan: -1 }],
+          vent: { phase: HazardPhase.Warning, progress: 0.5, pan: -1, news: false },
+          bursts: [{ pan: -1, near: 1, caught: false }],
         })
       );
       engine.applyTuned({
@@ -1461,16 +1463,16 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
     }
   }
 
-  it('pans the strike, the return and the corridor in stereo — the control', () => {
+  it('pans the strike, the return, the corridor and a vent in stereo — the control', () => {
     const pans = pansHeard('stereo');
-    // The strike and the corridor hard right, the return hard left.
+    // The strike and the corridor hard right, the return and both of a vent's hard left.
     assert.equal(pans.filter((pan) => pan === 1).length, 2, `pans were ${pans.join(', ')}`);
-    assert.equal(pans.filter((pan) => pan === -1).length, 1, `pans were ${pans.join(', ')}`);
+    assert.equal(pans.filter((pan) => pan === -1).length, 3, `pans were ${pans.join(', ')}`);
   });
 
-  it('centres all three in mono', () => {
+  it('centres every one of them in mono', () => {
     const pans = pansHeard('mono');
-    assert.equal(pans.length, 3, `one panner each, not ${pans.length}`);
+    assert.equal(pans.length, 5, `one panner each, not ${pans.length}`);
     for (const pan of pans) assert.equal(pan, 0, `a voice sat at ${pan} in mono`);
   });
 

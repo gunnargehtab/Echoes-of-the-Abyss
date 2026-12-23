@@ -1202,14 +1202,24 @@ describe('an eruption (#2234)', () => {
     const { sink, worldGains, burstLevels } = recorder();
     const mixer = new SelfMixer(sink);
     const beside: BurstHeard = { pan: 0, near: 1, caught: false };
+    mixer.update(frame({ tick: 0, fleetSig: 4 }), 0);
+    mixer.applyChain(null, 0);
+    // From the very tick the water opens on.
     for (let i = 1; i <= 2; i++) {
       const silent = { fleetSig: 4, silentRunning: true };
       mixer.update(frame({ tick: 12 * i, ...silent, bursts: [beside] }), i * 5);
       mixer.applyChain(null, i * 5);
+      const water = worldGains.at(-1)!;
+      assert.ok(water > 1.9, `the water stands at ${water}, which is not open`);
+      const heard = burstLevels.at(-1)! * water;
+      assert.ok(heard <= 0.5 + 1e-9, `${heard} of a hull's own, on tick ${i} of it`);
     }
-    const water = worldGains.at(-1)!;
-    assert.ok(water > 1.9, `the water stands at ${water}, which is not open`);
-    assert.ok(burstLevels[1]! * water <= 0.5 + 1e-9, `${burstLevels[1]! * water} of a hull's own`);
+    // Nor is it raised for a fleet whose own noise has shut the water.
+    for (let i = 3; i <= 5; i++) mixer.update(frame({ tick: 12 * i, fleetSig: 90 }), i * 5);
+    mixer.update(frame({ tick: 72, fleetSig: 90, bursts: [beside] }), 30);
+    mixer.applyChain(null, 30);
+    assert.ok(worldGains.at(-1)! < 0.5, 'the premise: a loud fleet hears less of the water');
+    assert.equal(burstLevels.at(-1), 0.5);
   });
 
   it('is weather with nobody over it: the nearer of two, and it holds nothing down', () => {

@@ -2,7 +2,7 @@
  * Which vents are the player's business (#2234) — docs/audio-direction.md §4, "An
  * eruption", and docs/hazards.md §1.
  *
- * A vent wakes every minute and a half on a map that has one, and nearly all of them are
+ * A vent wakes every minute and a half on a map that has one, and most of them are
  * nobody's. What is held here is which are said, how often, and in what words.
  */
 import assert from 'node:assert/strict';
@@ -188,6 +188,24 @@ describe('the vent under a hull', () => {
           `seed ${seed}, ${s} s: ${there} and not a word`
         );
       }
+    }
+  });
+
+  it('starts again though the signal was lost for the whole of the sleep between', () => {
+    // Back within the grace a dropped signal is given, into the next eruption, with the
+    // last snapshot of the one before it the last thing heard.
+    for (const [heardUntil, backAt] of [
+      [2, 0],
+      [20, 1],
+      [WARNING_S + 2, 5],
+      [WARNING_S + ACTIVE_S + 1, WARNING_S + 1],
+      [WARNING_S + ACTIVE_S + 4, WARNING_S + ACTIVE_S + 1],
+    ] as const) {
+      const watch = new VentWatch();
+      for (let s = 0; s <= heardUntil; s += 0.2) watch.read([at(s)], [hull(1, 300)]);
+      const { rows, under } = watch.read([at(backAt)], [hull(1, 300)]);
+      assert.equal(rows.length, 1, `heard until ${heardUntil} s, and back at ${backAt}`);
+      if (backAt < WARNING_S) assert.ok(under?.news, 'and the ear with the log');
     }
   });
 

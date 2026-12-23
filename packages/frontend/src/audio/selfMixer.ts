@@ -428,7 +428,6 @@ export class SelfMixer {
       // reads this counter to ask "did it sound".
       if (this.voice(event, now, frame.tick)) this.count(SelfEventKind[event.kind]!);
     }
-    this.vents(frame, now);
 
     if (this.shots > 0 && now - this.lastGunsAt >= OWN_GUNS_GAP_S) {
       this.lastGunsAt = now + this.stray() * OWN_GUNS_STRAY_S;
@@ -446,6 +445,8 @@ export class SelfMixer {
       now < this.hushUntil
         ? Math.min(SILENT_MIX.WORLD_GAIN, mix.worldGain * SILENT_MIX.WORLD_GAIN)
         : mix.worldGain;
+    // After the water, because how loud somebody else's vent goes off is set against it.
+    this.vents(frame, now);
 
     // Returns are scheduled, not fired: §5 wants them ordered by range across
     // a three-second window so the player "literally hears the sweep resolve

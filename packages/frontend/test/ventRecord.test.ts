@@ -135,9 +135,10 @@ describe('a vent, on the screen and in the ear', () => {
         send(1, { units, hazards: [vent(x, 0, { progress: 0.99 })] });
         send(2, { units, hazards: [bang(x, 0)] });
         const { bursts } = heard.at(-1)!;
+        // East of the ear, which faces north: every one of them is to the right.
         assert.deepEqual(
-          bursts?.map((burst) => [burst.near, burst.caught]),
-          near === undefined ? [] : [[near, over]],
+          bursts?.map((burst) => [burst.near, burst.caught, Math.sign(burst.pan)]),
+          near === undefined ? [] : [[near, over, 1]],
           `${x} m off, ${over ? 'over a hull' : 'over nobody'}`
         );
       }

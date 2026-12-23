@@ -1100,9 +1100,9 @@ export class AudioEngine {
   /**
    * A pan as the chosen mode renders it. The contact mixer applies the mode
    * itself; every other panned voice — the ping's returns, the exposure
-   * strike, the tuned bed's corridor — passes through here, so mono centres
-   * them too rather than leaving the one listener who chose it hearing those
-   * off-centre (#1329). Read when the sound is placed, so a toggle mid-match
+   * strike, the tuned bed's corridor, a vent waking and going off — passes
+   * through here, so mono centres them too rather than leaving the one listener
+   * who chose it hearing those off-centre (#1329). Read when the sound is placed, so a toggle mid-match
    * takes effect on the next strike and the next Echo tick.
    */
   private heardPan(pan: number): number {
