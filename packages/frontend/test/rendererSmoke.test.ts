@@ -33,6 +33,7 @@ import {
   type TextDropShadow,
 } from 'pixi.js';
 import {
+  Biome,
   CAMERA_FEEL,
   FREE_WATER_OPENING,
   HIGH_GRAPHICS,
@@ -190,6 +191,7 @@ import { RING_FAR_ALPHA, RING_NEAR_ALPHA } from '../src/game/scopeSweep.ts';
 import {
   BufferAttribute,
   Color,
+  type DataTexture,
   FogExp2,
   Mesh,
   MeshBasicMaterial,
@@ -2618,7 +2620,7 @@ describe('renderer smoke test: the conn view', () => {
         );
         // The map's ground ends on the lit chain; the ground past its edge
         // takes one patch more, last, which lands it on the water (#2017).
-        const relief = ':seabed-detail-5-relief-1:lit-ground-10';
+        const relief = ':seabed-detail-5-relief-2:lit-ground-10';
         assert.ok(
           lit.some((key) => key.endsWith(relief)),
           `${look}: the map's ground, ${lit.join(', ')}`
@@ -2635,6 +2637,51 @@ describe('renderer smoke test: the conn view', () => {
       } finally {
         world.teardown();
       }
+    }
+  });
+
+  it('cracks a floor that turns to basalt mid-match at High, and holds no basalt at Low (#2227)', async () => {
+    // docs/art-direction.md, "Long ridges and cracked basalt": the lit ground
+    // reads which floors are a Thermal Vein's from a texel a cell, so a ground
+    // delta moves it with the map, and the texture goes with the lit ground.
+    type Probes = { __perspectiveQuality?: (quality: 'low' | 'high') => string };
+    const basaltOf = (pass: Iterable<Object3D>): DataTexture | undefined => {
+      for (const object of pass) {
+        const material = (object as Mesh).material as Material | undefined;
+        if (!material?.customProgramCacheKey?.().includes(':seabed-detail-')) continue;
+        const shader = { ...ShaderLib.basic, uniforms: {} as Record<string, { value: unknown }> };
+        material.onBeforeCompile(shader as never, {} as never);
+        return shader.uniforms.uGroundBasalt?.value as DataTexture | undefined;
+      }
+      return undefined;
+    };
+    const world = await boot();
+    try {
+      const probes = (globalThis as unknown as { window: Probes }).window;
+      const drawn = () => world.gl.frameDraws.flatMap((pass) => [...pass]);
+      world.frame(3);
+      assert.equal(basaltOf(drawn()), undefined, 'Low reads none');
+      assert.equal(probes.__perspectiveQuality!('high'), 'high');
+      world.frame(3);
+      const basalt = basaltOf(drawn());
+      assert.ok(basalt, 'the lit ground reads its basalt');
+      const bytes = basalt.image.data as Uint8Array;
+      const index = 4 * COLS + 6;
+      assert.equal(bytes[index], 0, 'silt before the delta');
+      const uploads = basalt.version;
+      const cells = [{ index, floorM: 2600, ceilingM: 0, biome: Biome.ThermalVein }];
+      world.chart.applyGround(cells);
+      world.conn.applyGround(cells);
+      assert.equal(bytes[index], 255, 'and basalt after it');
+      assert.ok(basalt.version > uploads, 'uploaded again');
+      let freed = 0;
+      basalt.addEventListener('dispose', () => freed++);
+      assert.equal(probes.__perspectiveQuality!('low'), 'low');
+      world.frame(3);
+      assert.equal(freed, 1, 'and freed with the ground that read it');
+      assert.equal(basaltOf(drawn()), undefined);
+    } finally {
+      world.teardown();
     }
   });
 

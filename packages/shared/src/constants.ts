@@ -351,8 +351,8 @@ export const HIGH_GRAPHICS = {
    * the baked slope the light reads: the column is drawn at 0.22, and light
    * from straight above shades a true slope by a hundredth. `HOLLOW` is how
    * fast the silt detail's hollows lose the water above them: a hollow of
-   * strength s keeps exp(-HOLLOW × s) of its light, so a Coral Ruins dune's
-   * trough, 0.1, keeps half.
+   * strength s keeps exp(-HOLLOW × s) of its light, so the foot of a Coral
+   * Ruins ridge, 0.1, keeps half.
    */
   GROUND: { ALBEDO_LUMINANCE: 0.2, ALBEDO_SATURATION: 0.6, RELIEF_GAIN: 8, HOLLOW: 7 },
   /**
@@ -972,6 +972,61 @@ export const HIGH_GRAPHICS = {
       RINGS_M: [62.5, 125, 187.5, 250, 312.5, 375, 437.5, 500, 625, 750, 1000, 1250, 1500, 2000],
       BAKE_PX: 1024,
     },
+  },
+  /**
+   * TUNABLE until a frame of it is accepted (#2227; docs/art-direction.md,
+   * "Long ridges and cracked basalt"): the shape the lit ground's silt takes,
+   * after the seabed the owner named (docs/screenshots/issue-2227). Low
+   * keeps `SEABED_DETAIL`'s dunes, whose strengths and current these ridges
+   * take (seabedDetail.ts `reliefTail`).
+   *
+   * `SPACING_M` is how far apart the crests stand on average, and `LEE` the
+   * lee's share of it. `MEANDER` is by how many spacings they wander, on
+   * `SEABED_DETAIL`'s coarse lattice and on its fine one: held to where Low's
+   * dunes stand, short of a crest bending back on itself and closing into a
+   * ring (test/seabedDetail.test.ts). Each ridge fades in and out on a field
+   * of its own: `RUN_M` is how far along the ridge that field takes to change,
+   * and `FADE` where on it the ridge starts and stands whole, so most run
+   * past a kilometre before they are gone. The lee is short, so the shade at
+   * its foot starts at the crest: `LIP` is the power it dies away by, up the
+   * next slope, and `SKIRT` the share of it that reaches further. `SCOUR` is
+   * how much of Low's scours silt and basalt keep, so the ground between is
+   * quiet; rock keeps them all.
+   */
+  RIDGE: {
+    SPACING_M: 300,
+    LEE: 0.1,
+    MEANDER: [0.5, 0.06],
+    RUN_M: 900,
+    FADE: [0.3, 0.5],
+    LIP: 14,
+    SKIRT: 0.08,
+    SCOUR: 0.25,
+  },
+  /**
+   * TUNABLE, with `RIDGE`: the cracks between a Thermal Vein's cooled plates.
+   * `PLATE_M` is a plate's width, near a Corvette's 80 m, and `JITTER` how far
+   * a plate's middle strays in its cell of the lattice. At 0.55 the two plates
+   * either side of a crack are always among the nine the shader reads, and
+   * much past it a crack could break off on a line of the lattice
+   * (test/seabedDetail.test.ts). `BEND` is how far a crack's line strays, in
+   * plates, over some 40 m and some 17. `HALF_M` is half a crack's width, the
+   * finest and the widest: each has its own, most of them fine, and `MEET` is
+   * how near another crack comes, in plates, before their widths draw
+   * together. `DEPTH` is a crack's strength as a hollow and `EDGE` the
+   * strength of the shade beside it, which is gone `EDGE_M` off. With the
+   * scour the floor keeps and its grain they stay under
+   * `SEABED_DETAIL.MAX_SUM`.
+   */
+  CRACK: {
+    PLATE_M: 95,
+    JITTER: 0.55,
+    BEND: [0.1, 0.15],
+    HALF_M: [0.8, 7],
+    MEET: 0.3,
+    DEPTH: 0.2,
+    EDGE: 0.04,
+    EDGE_M: 24,
   },
 } as const;
 

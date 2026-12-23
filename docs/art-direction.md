@@ -239,7 +239,9 @@ Built so far:
   and of a pool. Nothing reads a heading, since the glow has none (limit 1), and nothing
   lifts: a crest takes what level ground takes. The grain stays the silt's own colour.
   The free-water study's ground carries the relief too, where its Low ground is a smooth
-  bake and stays one: Low is High's control and does not move.
+  bake and stays one: Low is High's control and does not move. In development, that relief
+  is a few long ridges in place of the dunes, and a Thermal Vein's floor is cracked
+  ([Long ridges and cracked basalt](#long-ridges-and-cracked-basalt)).
 - **The relief runs under a ground shadow.** A hull's height above its own shadow is its
   depth ("Depth is drawn, not implied", below), and a dune's trough stands as dark as a
   shadow. On 13 November 2026 the owner took a hold: level ground under each own shadow,
@@ -2560,6 +2562,100 @@ the edge, to its fall, and to its triangles.
 | Distance past the edge the relief stands whole to, and has eased out by, metres | `CRATER.OUTER.RELIEF_M` | 250, 1000 |
 | Distances past the edge the outer mesh has vertices at, metres | `CRATER.OUTER.RINGS_M` | 62.5, 125, 187.5, 250, 312.5, 375, 437.5, 500, 625, 750, 1000, 1250, 1500, 2000 |
 | Side of the outer ground's lit bake, pixels | `CRATER.OUTER.BAKE_PX` | 1024 |
+
+#### Long ridges and cracked basalt
+
+*In development
+([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)). On 22 December
+2026 the owner compared the seabed painted behind the
+[HUD directions](concept-art/hud-materials/README.md) with the game's and picked two things
+from it, its cracks and its ridges ([issue-2227](screenshots/issue-2227/README.md)). No frame
+is accepted yet, and every number here is TUNABLE.*
+
+At High the silt was Low's dunes taken as hollows: a trough every 110 m on every silt floor,
+with scours blotched across them. Lit, they read as stripes. The painted seabed is calm
+between a few long ridges, and its vent field is a floor of broken plates. So at High the
+relief has a shape of its own. Low keeps the
+[silt detail](#silt-detail-and-seated-stones--spec) as it is written, to the pixel.
+
+- **A ridge is a crest with shade under it.** Its lee is short, so the dark starts at a line
+  and dies away up the next slope. The crests stand 300 m apart on average, and wander.
+- **Most ridges are long, and each ends on its own.** It fades in and out by a field drawn
+  out along it, so its neighbours seldom end where it does. On the three maps the middle
+  ridge runs 1.3 to 1.5 km at half its strength or more, where the middle dune's crest ran
+  0.9 to 1.0.
+- **The ridges keep the current.** They are arcs about the map's own source, as the dunes are
+  ([#1560](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1560)), and each biome's
+  dune strength is its ridges', so open water still carries the most. They wander no more for
+  their spacing than the dunes do, so no crest bends back into a ring.
+- **The silt between is quiet.** It keeps a quarter of its scours, and its ripples settle in
+  the ridges' troughs. Rock, which has little else to show, keeps its scours whole.
+- **A Thermal Vein's floor is cracked basalt**, as [environments.md](environments.md) asks.
+  Its plates are about 95 m across, a little over a Corvette's length. Each crack has a
+  width of its own, from under 2 m to 14, most of them fine, and a wide one narrows where it
+  meets another.
+- **A crack is a hollow**, so it only takes light away. Between the vents it is a faint line,
+  and in a vent's pool a dark seam on lit stone. environments.md calls the cracks magma-lit:
+  the light they stand in is the vents'. The painting's cracks are dark as well, and one with
+  a glow of its own is not built. The embers that
+  [style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs) sets in the
+  cracked ground keep the places they had, on plate and crack alike.
+- **The basalt breaks up into the silt.** Its cracks end one by one across the biome's edge,
+  within half a cell either side of it, so no authored square prints.
+- **It is texture, not information.** It reads a cell's biome, which is public, and nothing
+  reads it. [hazards.md](hazards.md) has rock cracks widen before an eruption: these never
+  move, and the warning stays the telegraph's.
+- **It keeps the silt detail's cap.** Every ground's hollows and grain sum to no more than
+  0.40, and nothing lifts. The sum is held there where two grounds blend as well, since a
+  crack stands whole on basalt the silt still half covers.
+- **It can still stand darker than a cliff.** The 0.40 keeps texture under an authored face
+  in Low's paint, and the lit ground is not paint. There the face of a 1,900 m cliff keeps
+  0.35 of its light before the cliff's own shadow, and the trough of an accepted dune on open
+  water kept 0.17, clear of any scour. A ridge is no deeper than the trough it replaces. A
+  crack keeps 0.19, and 0.14 where it runs through a scour. The vent floor's darkest scour
+  kept 0.33. Whether either reads as a step is the owner's to judge on the frames.
+
+Three ways to end a ridge were written. The painting's run most of its width, and the first
+build's ran 600 m. **The patches that fade Low's dunes, let in sooner**, cost nothing more, but
+every crest breaks where it crosses one, so a hole shows through the pattern. **A field of its
+own for each ridge** is taken: it costs one read more, and neighbours seldom end together.
+**Short runs, as first built**, leave the open plain in scattered dashes.
+
+Two ways to find a crack were written. **A tile of cracks baked once** costs one read a
+fragment, and at 2 m a pixel a 512-pixel tile brings the same plates round every kilometre.
+**The plates nearest each fragment** is taken: it reads nine points of the noise lattice the
+silt already holds, on basalt alone, and does not repeat inside 12 km. A plate's middle
+strays by 0.55 of its cell and no more, which keeps both plates beside a crack among those
+nine.
+
+It adds no pass, no draw call and no triangle: one byte a cell, and two reads a fragment, with
+those nine more on basalt. Its GPU time is owed on
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+
+| What | Constant | Value |
+| --- | --- | --- |
+| Distance between ridges, metres | `RIDGE.SPACING_M` | 300 |
+| The lee's share of it | `RIDGE.LEE` | 0.1 |
+| How far a crest wanders, in ridges: over the meander's 420 m, and over 130 m | `RIDGE.MEANDER` | 0.5, 0.06 |
+| How far along a ridge its own field takes to change, metres | `RIDGE.RUN_M` | 900 |
+| Where on that field a ridge starts, and stands whole | `RIDGE.FADE` | 0.3, 0.5 |
+| How fast its shade dies away from the foot of the lee, as a power | `RIDGE.LIP` | 14 |
+| Share of the shade that lies wide of that | `RIDGE.SKIRT` | 0.08 |
+| Share of their scours that silt and basalt keep | `RIDGE.SCOUR` | 0.25 |
+| A plate's width, metres | `CRACK.PLATE_M` | 95 |
+| How far a plate's middle strays, of its cell | `CRACK.JITTER` | 0.55 |
+| How far a crack's line strays, in plates: over some 40 m, and some 17 | `CRACK.BEND` | 0.1, 0.15 |
+| Half a crack's width, the finest and the widest, metres | `CRACK.HALF_M` | 0.8, 7 |
+| How near another crack comes before their widths draw together, in plates | `CRACK.MEET` | 0.3 |
+| A crack's strength as a hollow | `CRACK.DEPTH` | 0.2 |
+| The same of the shade beside it | `CRACK.EDGE` | 0.04 |
+| How far off that shade is gone, metres | `CRACK.EDGE_M` | 24 |
+
+`packages/frontend/test/seabedDetail.test.ts` holds the relief to that 0.40, to lifting
+nothing and to the map's current. It holds the middle ridge to running longer than the middle
+dune ran, and every ridge to standing no deeper than a dune did. It holds Low's program to
+nothing of the relief's, the nine reads to finding every crack a wider search would, and a
+crack to no jump in its width.
 
 #### A mark on the lit world
 
