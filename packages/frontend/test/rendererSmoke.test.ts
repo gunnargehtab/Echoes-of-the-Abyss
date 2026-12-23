@@ -5561,7 +5561,7 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('quotes the same loud count as the label the line sits under', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     booted.frame();
     const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
@@ -5925,7 +5925,7 @@ describe('renderer smoke test: the strip explains itself', () => {
   });
 
   it('republishes when §3’s second line moves under a held peak', async () => {
-    const booted = await boot();
+    const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     booted.frame();
 
@@ -6223,6 +6223,74 @@ describe('renderer smoke test: the strip explains itself', () => {
       }
       assert.equal(said.size, plants.length, `the premise: ${[...said].join(' | ')}`);
       assert.ok(worded > 0, 'the premise: no scale kept its words for a short word alone');
+    } finally {
+      booted.teardown();
+    }
+  });
+
+  it('gives a thing up for want of room alone, from the fourth step on, whatever the fleet', async () => {
+    // The same rule over the whole second line (docs/ui-ux.md §12.5): with the
+    // word held and the counts left as they stood, a tenth hull over SIG 60
+    // took the digit's width, and with it the clock or half the tube. The gap
+    // is a digit wide, too narrow for a walk by scale, so the strip is asked
+    // for its step at every width it is drawn at.
+    const booted = await boot({ width: STRIP_WIDTH_PX });
+    booted.chart.setStatus('connected');
+    const base = cannedSnapshot();
+    const fleet = (hulls: number, loud: number, quiet = 20): EchoSnapshot => ({
+      ...base,
+      peakSig: loud > 0 ? 70 : quiet,
+      units: Array.from({ length: hulls }, (_, i) => ({
+        ...base.units[i % base.units.length]!,
+        id: 100 + i,
+        sig: i < loud ? 70 : quiet,
+        silentRunning: false,
+      })),
+    });
+    const fleets: Array<[string, EchoSnapshot]> = [
+      ['one hull', fleet(1, 0)],
+      ['four, none loud', fleet(4, 0)],
+      ['four, all loud', fleet(4, 4)],
+      ['nine, all loud', fleet(9, 9)],
+      ['ten, none loud', fleet(10, 0, 45)],
+      ['twelve, nine loud', fleet(12, 9)],
+      ['twelve, ten loud', fleet(12, 10)],
+      ['forty, all loud', fleet(40, 40)],
+    ];
+    type Ask = (width: number, ...rest: unknown[]) => number;
+    const strip = booted.chart as unknown as { stripStage: Ask; loudLabel: Text };
+    const own: Ask = strip.stripStage.bind(booted.chart);
+    let rest: unknown[] = [];
+    strip.stripStage = (width, ...args) => {
+      rest = args;
+      return own(width, ...args);
+    };
+    try {
+      for (const ordered of [false, true]) {
+        const boundSig = ordered ? { peak: 6, ceiling: 20, setName: 'flight' } : undefined;
+        const wide = new Set<number>();
+        const steps = fleets.map(([, snapshot]) => {
+          booted.chart.applySnapshot({ ...snapshot, boundSig });
+          booted.frame(2);
+          wide.add(strip.loudLabel.width);
+          return Array.from({ length: 1500 }, (_, i) => own(600 + i, ...rest));
+        });
+        assert.equal(wide.size, 4, 'the premise: the count’s four lengths');
+        const reached = new Set<number>();
+        for (let i = 0; i < 1500; i++) {
+          const took = steps.map((each) => each[i]!);
+          if (Math.max(...took) < 4) continue;
+          for (const step of took) reached.add(step);
+          took.forEach((step, k) => {
+            const at = `${600 + i} units, ${fleets[k]![0]}${ordered ? ', under an order' : ''}`;
+            assert.equal(step, took[0], `${at}: step ${step}, and ${took[0]} for one hull`);
+          });
+        }
+        // `ALL` stands in the room step 4 gives up, so under an order it is no
+        // step of its own.
+        const taken = ordered ? [5, 6, 7, 8, 9] : [4, 5, 6, 7, 8, 9];
+        assert.deepEqual([...reached].sort(), taken, 'the premise: every step taken');
+      }
     } finally {
       booted.teardown();
     }

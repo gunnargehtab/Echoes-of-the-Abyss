@@ -1377,6 +1377,11 @@ const SIG_METER = {
 const SIG_ROW_GAP = 20;
 /** The second line at its widest common form, the slot `sigRowWidth` holds. */
 const SIG_CENSUS_SLOT = 'ALL 00 UNITS \u00b7 00 LOUD';
+/**
+ * That line's count at its widest, bare and under an order: two figures each,
+ * which the 40 berths hold a fleet to, in the widest figure of the body face.
+ */
+const SIG_COUNT_WIDEST = ['88 UNITS \u00b7 88 LOUD', 'ALL 88 UNITS \u00b7 88 LOUD'] as const;
 
 /**
  * The mix's word as §3's second line prints it: the band's name, and what
@@ -2656,6 +2661,8 @@ export class EchoRenderer {
   private slotFace = '';
   private censusSlotW = 0;
   private bandSlotW = 0;
+  /** `SIG_COUNT_WIDEST`'s two. */
+  private readonly countWidestW: [number, number] = [0, 0];
   /**
    * The strip's words in the body face, re-faced by name in `wearDress`:
    * plate VI's body and data faces are one string, so a label's face alone
@@ -10751,10 +10758,11 @@ export class EchoRenderer {
    * adding `ALL` or the plant spinning up would otherwise shift every cell
    * after it. A wider line still widens it, and so does the Consortium's
    * legend under it where that is the longer. A strip that runs short gives
-   * up the word's room first and the count's later; `wordHeld` asks for the
-   * column with that room in it all the same, which `stripStage` measures by.
+   * up the word's room first and the count's later; `widest` asks for the
+   * column with the line at its widest all the same, which `stripStage`
+   * measures by.
    */
-  private sigRowWidth(stage: number, wordHeld = stage < STRIP_GIVES.wordRoom): number {
+  private sigRowWidth(stage: number, widest = false): number {
     const meter =
       this.sigWord.width +
       STRIP.ofGap +
@@ -10766,19 +10774,23 @@ export class EchoRenderer {
     this.measureSlots();
     const census = Math.max(
       stage < STRIP_GIVES.countRoom ? this.censusSlotW : 0,
+      widest ? this.countWidestW[this.boundSig === null ? 0 : 1] : 0,
       this.heard ? this.loudLabel.width : 0
     );
-    const band = Math.max(wordHeld ? this.bandSlotW : 0, this.heard ? this.bandLabel.width : 0);
+    const band = Math.max(
+      widest || stage < STRIP_GIVES.wordRoom ? this.bandSlotW : 0,
+      this.heard ? this.bandLabel.width : 0
+    );
     const line = census + STRIP.dot * 2 + band;
     const legend = this.hasKlaxon() ? this.klaxonLegend.width : 0;
     return meter + SIG_ROW_GAP + Math.ceil(Math.max(line, legend));
   }
 
   /**
-   * The two slots `sigRowWidth` holds, measured again only when their face
-   * changes or its file lands (`faceEpoch`): the mix's word has five forms,
-   * and measuring each every frame would buy the same numbers sixty times a
-   * second.
+   * The slots `sigRowWidth` holds and the count at its widest, measured again
+   * only when their face changes or its file lands (`faceEpoch`): the mix's
+   * word has five forms, and measuring each every frame would buy the same
+   * numbers sixty times a second.
    */
   private measureSlots(): void {
     const face =
@@ -10786,7 +10798,10 @@ export class EchoRenderer {
       `${String(this.bandLabel.style.fontFamily)}|${this.faceEpoch}`;
     if (face === this.slotFace) return;
     this.slotFace = face;
-    this.censusSlotW = CanvasTextMetrics.measureText(SIG_CENSUS_SLOT, this.loudLabel.style).width;
+    const count = (text: string): number =>
+      CanvasTextMetrics.measureText(text, this.loudLabel.style).width;
+    this.censusSlotW = count(SIG_CENSUS_SLOT);
+    SIG_COUNT_WIDEST.forEach((text, i) => (this.countWidestW[i] = count(text)));
     this.bandSlotW = 0;
     for (const slot of SIG_BAND_SLOTS) {
       this.bandSlotW = Math.max(
@@ -11006,10 +11021,11 @@ export class EchoRenderer {
    *
    * The first three steps are measured with the mix's word as it stands: the
    * owner put its held room before the name and the words, so a short word may
-   * keep them. Once a strip has no room for them beside the longest word, it is
-   * measured with that one, and nothing past them turns on what the plant says
-   * (docs/ui-ux.md §12.5). Measured with the word that stood, the tube went to
-   * half its length as the peak passed 40.
+   * keep them. A strip with no room for the longest word even without them is
+   * measured with §3's second line at its widest from there on, so nothing past
+   * them turns on how loud the fleet is (docs/ui-ux.md §12.5). Measured with
+   * the line as it stood, the tube went to half its length as the peak passed
+   * 40, or as a tenth hull passed 60.
    */
   private stripStage(
     width: number,
@@ -11018,20 +11034,17 @@ export class EchoRenderer {
     counting: boolean,
     clocked: boolean
   ): number {
-    const { wordRoom, words, countRoom, line } = STRIP_GIVES;
+    const { words, countRoom, line } = STRIP_GIVES;
     const short = this.stripNeeds(words, drawTail, wellW, counting, clocked, true) > width;
     for (let stage = short ? countRoom : 0; stage < line; stage++) {
-      const wordHeld = short || stage < wordRoom;
-      if (this.stripNeeds(stage, drawTail, wellW, counting, clocked, wordHeld) <= width) {
-        return stage;
-      }
+      if (this.stripNeeds(stage, drawTail, wellW, counting, clocked, short) <= width) return stage;
     }
-    return STRIP_GIVES.line;
+    return line;
   }
 
   /**
-   * The least HUD width the strip stands clear in at `stage`, with the mix's
-   * word as it stands or, where `wordHeld` says so, at its longest.
+   * The least HUD width the strip stands clear in at `stage`, with §3's second
+   * line as it stands or, where `widest` says so, at its widest.
    *
    * Measured through `cellSpan` and `sigRowWidth`, which `drawHud` lays out
    * by, so the stage picked is a layout that fits. The name and the clock are
@@ -11044,7 +11057,7 @@ export class EchoRenderer {
     wellW: number,
     counting: boolean,
     clocked: boolean,
-    wordHeld: boolean
+    widest: boolean
   ): number {
     const w = this.cellWords;
     const worded = stage < STRIP_GIVES.words;
@@ -11057,7 +11070,7 @@ export class EchoRenderer {
     return (
       STRIP_PANE.side +
       STRIP.lead +
-      this.sigRowWidth(stage, wordHeld) +
+      this.sigRowWidth(stage, widest) +
       this.stripRoom(w.nodules, this.resourceLabel, 0, worded) +
       this.stripRoom(w.crystal, this.crystalLabel, 0, worded) +
       this.stripRoom(w.biomass, this.biomassLabel, 0, worded) +
