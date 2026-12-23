@@ -194,9 +194,8 @@ function facetCreases(
     const { corners } = faces[f]!;
     const [from, to] = [corners[(k + 1) % 3]!, corners[(k + 2) % 3]!];
     const along = unit(sub(to, from));
-    const off = sub(corners[k]!, from);
-    const run = dot(off, along);
-    const into = unit([0, 1, 2].map((i) => off[i]! - run * along[i]!) as never);
+    // Corners run anticlockwise about the normal, so the face lies to the left of each side.
+    const into = cross(normal(f), along);
     return { from, along, length: Math.hypot(...sub(to, from)), into };
   };
   /** Whether a facet is the wall of a step about one of its sides: narrow, and folding in beyond. */
