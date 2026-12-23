@@ -1249,13 +1249,8 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
 
     const snapshots = this.match.update(deltaMs);
 
-    if (!this.gameOverSent && this.match.result !== null) {
-      this.gameOverSent = true;
-      this.endMatch(this.match.result.winnerSlot);
-    }
-
     // A mission concludes on its own authored terms rather than resolving a
-    // winner, so it is a separate question with a separate answer.
+    // winner, so it is a separate question from a skirmish's, below.
     if (!this.gameOverSent && this.match.missionOver !== null) {
       this.gameOverSent = true;
       this.endMission(this.match.missionOver);
@@ -1305,6 +1300,15 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
         this.sendTo(client, SERVER_MSG.mission, missionView);
       }
       for (const line of missionLines) this.sendTo(client, SERVER_MSG.missionLine, line);
+    }
+
+    // A skirmish is over once everybody has been sent what ended it, which is at most a
+    // fifth of a second after it did. A Bastion falls on whatever step it falls on, this
+    // sends on one in twelve, and it sends nothing after a result: announced at once, the
+    // loss that decided the match reached its owner one time in twelve (#2233).
+    if (!this.gameOverSent && this.match.result !== null) {
+      this.gameOverSent = true;
+      this.endMatch(this.match.result.winnerSlot);
     }
   }
 

@@ -5,12 +5,16 @@
  * where the water or the depth did it. What is held here is who is told, what is
  * not a loss, and that no two of them fold into one.
  */
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { hasComponent } from 'bitecs';
 import {
   Faction,
+  FaunaSpecies,
   HazardPhase,
   LossCause,
+  OrdnanceKind,
+  SERVER_MSG,
   SIM,
   SelfEventKind,
   StructureKind,
@@ -21,9 +25,16 @@ import {
 } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
-import { raiseSelfEvent, spawnStructure, spawnUnit } from '../src/sim/world.ts';
-import { Carried, Health } from '../src/sim/components.ts';
+import {
+  raiseSelfEvent,
+  spawnFauna,
+  spawnOrdnance,
+  spawnStructure,
+  spawnUnit,
+} from '../src/sim/world.ts';
+import { Carried, Health, Owner, Structure } from '../src/sim/components.ts';
 import { VENTFRONT_DIVIDE, type MapDefinition } from '../src/sim/maps/index.ts';
+import { bootRoom, internals, shutdown, startPlaying } from './support/room.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const PLAIN: MapDefinition = { ...VENTFRONT_DIVIDE, id: 'test-loss', regions: [], hazards: [] };
@@ -155,6 +166,46 @@ describe('the lost event', () => {
     }
   });
 
+  it('gives a gun its due in the middle of a vent, and keeps no cause past the step', () => {
+    // An id is handed on to another hull, and it would be handed what took the last one.
+    const match = plainMatch({
+      ...PLAIN,
+      hazards: [{ kind: 'geothermal-eruption', x: 6000, y: 6000, radiusM: 600 }],
+    });
+    const [shot, burnt] = [hull(match, UnitKind.Harvester), hull(match, UnitKind.Harvester)];
+    Health.hp[shot] = 0;
+    Health.hp[burnt] = 1;
+    const hazard = match.world.hazards[0]!;
+    hazard.phase = HazardPhase.Active;
+    hazard.elapsedS = 0;
+    const causes = new Map(lossesOver(match, 2).map(({ unitId, loss }) => [unitId, loss?.cause]));
+    assert.deepEqual([...causes.keys()].sort(), [shot, burnt].sort());
+    assert.equal(causes.get(shot), undefined);
+    assert.equal(causes.get(burnt), LossCause.Eruption);
+    assert.equal(match.world.lossCauses.size, 0);
+  });
+
+  it('tells nobody of a torpedo that is spent, or of a creature that is killed', () => {
+    const match = plainMatch();
+    const torpedo = spawnOrdnance(match.world, {
+      kind: OrdnanceKind.Torpedo,
+      slot: 0,
+      faction: Faction.Bathyarch,
+      x: 3000,
+      y: 3000,
+      depth: 300,
+      pressureRating: 1,
+    });
+    const grazer = spawnFauna(match.world, { species: FaunaSpecies.Ashgrazer, x: 9000, y: 9000 });
+    lossesOver(match, 0.2);
+    for (const eid of [torpedo, grazer]) {
+      assert.ok(hasComponent(match.world, Health, eid), 'the premise: it is alive');
+      Health.hp[eid] = 0;
+    }
+    assert.deepEqual(lossesOver(match, 2), []);
+    for (const eid of [torpedo, grazer]) assert.ok(!hasComponent(match.world, Health, eid));
+  });
+
   it('tells of every hull in a hold that goes down, as aboard', () => {
     const match = plainMatch();
     const freighter = hull(match, UnitKind.Freighter);
@@ -198,7 +249,7 @@ describe('the lost event', () => {
   });
 
   it('tells of a building that was gone before its owner had ever been shown it', () => {
-    // One of the 590 losses in nine counted matches: begun and gone inside a fifth of a
+    // One of the 592 losses in nine counted matches: begun and gone inside a fifth of a
     // second, so it was in no snapshot at all.
     const match = plainMatch();
     lossesOver(match, 0.5);
@@ -235,6 +286,66 @@ describe('the lost event', () => {
     for (const eid of ids) {
       const heard = told.filter((event) => event.unitId === eid).map((event) => event.kind);
       assert.deepEqual(new Set(heard), new Set(kinds), `all of ${eid}'s own`);
+    }
+  });
+});
+
+describe('the loss that decides a match', () => {
+  it('is sent to its owner before the result, whatever step the Bastion falls on', async () => {
+    // The room sends on one step in twelve and nothing once a match is over. Told the
+    // result on the step of the fall, a player heard of the Bastion one time in twelve.
+    const every = SIM.TICK_HZ / SIM.ECHO_HZ;
+    for (let phase = 0; phase < every; phase++) {
+      const room = await bootRoom();
+      try {
+        const [loser, winner] = startPlaying(room);
+        room.setTimestep();
+        room.clients.push(loser as never, winner as never);
+        mock.method(room, 'broadcast', (type: string, payload: unknown) =>
+          loser!.sent.push({ type, payload })
+        );
+        const match = internals(room).match as unknown as Match;
+        const step = (): void =>
+          (room as unknown as { update(ms: number): void }).update(STEP_MS + 1e-6);
+        while (match.tick < 60 || match.tick % every !== phase) step();
+
+        const { world } = match;
+        const bastion = Array.from({ length: world.maxEid }, (_, i) => i + 1).find(
+          (eid) =>
+            hasComponent(world, Structure, eid) &&
+            Structure.kind[eid] === StructureKind.Bastion &&
+            Owner.slot[eid] === 0
+        )!;
+        const fell = match.tick;
+        loser!.sent.length = winner!.sent.length = 0;
+        Health.hp[bastion] = 0;
+        for (let i = 0; i < 3 * every; i++) step();
+
+        const lost = (to: typeof loser): unknown[] =>
+          to!.sent.flatMap(({ type, payload }) =>
+            type !== SERVER_MSG.echo
+              ? []
+              : (payload as EchoSnapshot).selfEvents
+                  .filter((event) => event.kind === SelfEventKind.Lost)
+                  .map((event) => event.loss?.structure)
+          );
+        assert.deepEqual(
+          lost(loser),
+          [StructureKind.Bastion],
+          `falling on step ${phase} of ${every}`
+        );
+        assert.deepEqual(lost(winner), []);
+        assert.equal(
+          loser!.sent.at(-1)!.type,
+          SERVER_MSG.gameOver,
+          'and the result is the last of it'
+        );
+        assert.equal(loser!.sent.filter(({ type }) => type === SERVER_MSG.gameOver).length, 1);
+        assert.ok(match.tick - fell <= every, `the result came ${match.tick - fell} steps later`);
+      } finally {
+        room.clients.length = 0;
+        await shutdown(room);
+      }
     }
   });
 });

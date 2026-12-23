@@ -13813,8 +13813,8 @@ export class EchoRenderer {
       }
     }
 
-    // Where something of the player's was lost: a cross, which no other mark on the
-    // scope is, so it is read with no colour at all. It holds and then goes, and
+    // Where something of the player's was lost: a diagonal cross, which no other mark on
+    // the scope is, so it is read with no colour at all. It holds and then goes, and
     // does not move, so reduced motion has nothing to take from it.
     for (const loss of this.losses) {
       const t = (now - loss.atMs) / LOSS_MARK_MS;

@@ -82,7 +82,7 @@ This is the rule the whole section exists to protect. Stereo position is the pla
 
 Ghost markers decay over 20 s. Their voices decay with them: level falls on the same curve as marker alpha, and the loop's period lengthens by up to 40% so a fading contact audibly slows rather than simply thinning. Contacts refreshed by a new detection snap back to full level in 80 ms — the return of a sound that was dying is itself a warning.
 
-**A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out or gives its voice to another, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, the echoes and locks still to come are let go, and the residue beds begin §6's slow fade, rather than holding their last level. The plant, the Lid and the score go with them. All three follow the fleet, no snapshot is coming to say what it is doing, and a plant held at full under the result card is the mix sounding surer than the server is (#2229). What is left is the water. A snapshot can follow the result — the deciding tick's, after every mission result and after a skirmish result reached on an Echo tick: the chart draws it, and the mix lets it go. The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back every live contact the chart still tracks, in turn (§2), and none of its ghosts: an echo is the end of a sound, and one with no voice of its own would be a contact announced on leaving. A rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
+**A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out or gives its voice to another, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, the echoes and locks still to come are let go, and the residue beds begin §6's slow fade, rather than holding their last level. The plant, the Lid and the score go with them. All three follow the fleet, no snapshot is coming to say what it is doing, and a plant held at full under the result card is the mix sounding surer than the server is (#2229). What is left is the water. A snapshot follows every mission's result, the deciding tick's: the chart draws it, and the mix lets it go. A skirmish's result follows its last snapshot instead, at most a fifth of a second after the Bastion fell, so the loss that decided the match is heard and rings out over the card (#2233). The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back every live contact the chart still tracks, in turn (§2), and none of its ghosts: an echo is the end of a sound, and one with no voice of its own would be a contact announced on leaving. A rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
 
 ---
 
@@ -139,7 +139,7 @@ So the register is claimed here: **sour descends** — the bite falls, the textu
 
 ### A loss
 
-A hull or a building of the player's that is gone is the largest thing that can happen to their own force, and the mix said nothing of it (#2233). In nine counted matches 590 were lost. 543 of them went on a hit whose knock the fight had already spent, and 27 on no hit at all: the deep took them, or an eruption did.
+A hull or a building of the player's that is gone is the largest thing that can happen to their own force, and the mix said nothing of it (#2233). In nine counted matches 592 were lost. 545 of them went on a hit whose knock the fight had already spent, and 27 on no hit at all: the deep took them, or an eruption did.
 
 **It is a hull breaking up.** Seven bulkheads fold one after another in a little over a second, each a run of small creases and then a large one, through steel that rings for a moment after it, and the air goes out. It is several breaks where a blow is one knock, and nothing in it holds. No two of the breaks fold alike and no two losses do. It is as much the tearing as the ringing: nearly all tearing, as it first was, its creases are blunt and it comes near to static, and all ringing it comes near to a drum. It stands between a blow and a broken silence in level as a rule (§12), and is an own cue like either (§13). It is not panned, for the blow's reason: the log and the scope say which it was, and where.
 
@@ -780,10 +780,10 @@ window so they cannot disagree about what one engagement is. Hulls first hit on 
 are one knock and a row each (§5).
 
 **A loss is told whole** (#2233). `Match.reap` is the one place a death is made real, so it is
-where `Lost` is raised, and all 590 of those counted were told, once each. The event says what the
+where `Lost` is raised, and all 592 of those counted were told, once each. The event says what the
 thing was, where it went down, and what took it when that was the water, the depth or a sinking
 carrier. The client cannot always look it up. By then it is in no list, and though the client keeps
-the snapshot before, one of the 590 was not in that either: a building begun and gone between the
+the snapshot before, one of the 592 was not in that either: a building begun and gone between the
 two.
 
 **And is as loud on one device as on another.** Everything in this section is read at 48 kHz. White
@@ -801,7 +801,7 @@ pulse change state on the same comparison. The bite is a `SourBleed` self-event 
 the crossing edge in the pressure system, which is the one place in the simulation that
 knows the exact tick a grace ran out — and it is the single exception to `Damaged`'s
 exclusion of attrition, granted because sour exposure is the only attrition in the game with
-a moment in it before the end. The end of either kind is a loss, told as any other.
+a moment in it before the end. The end itself, of this or of crush, is a loss, told as any other.
 
 **The ui bus finally carries something.** The idle-harvester notice — two soft descending
 taps — is its first producer, and it sets the bus's register: the interface speaking, not
@@ -882,11 +882,11 @@ the commander's own beside a veil a picket's (#2229).
 **Measured** in the headless client, in the prologue and in a skirmish, with eight contact voices
 sounding: **0.1-0.2 ms** per Echo tick at the median and 0.3 to 0.5 ms at the ninetieth percentile,
 against the 1 ms budget. A match's first tick goes over it, at 3 to 6 ms, because that is the one
-that builds eight voices at once. Any other that does has built nothing, and was waiting on the
-rest of the page. The dearest cue is a loss, whose sixteen resonances are some 0.6 ms of the one tick
-it sounds on. The engine reports both the worst case and the most recent tick, because a budget
-blown only while *building* voices is a different problem from one blown every tick, and a
-worst-case figure alone cannot tell them apart.
+that builds eight voices at once. The tick a loss sounds on can go over it too, by a little: its
+sixteen resonances are the dearest thing any cue builds, at 0.6 to 0.8 ms on a busy machine. Any
+other that does has built nothing, and was waiting on the rest of the page. The engine reports both
+the worst case and the most recent tick, because a budget blown only while *building* voices is a
+different problem from one blown every tick, and a worst-case figure alone cannot tell them apart.
 
 **Held by a test, in counted work rather than milliseconds.** The millisecond figures above
 are a measurement, not a gate: a wall-clock maximum is the noisiest statistic a shared

@@ -516,8 +516,7 @@ describe('the shell: what it wires to what', () => {
     // A voice stops only on a frame that leaves its contact out, and the mix
     // hears frames only on a snapshot: every voice used to hold its last level
     // under the result card and the reconnect overlay. The deciding tick's
-    // snapshot can follow the result — after every mission result, and after
-    // a skirmish result reached on an Echo tick — so the result cases send one
+    // snapshot follows the result of a mission, so the result cases send one
     // too, in that order: the order a first fix that let go at the result alone
     // never met.
     type Probe = { window: { __audioProbe: () => { contactVoices: number } } };
