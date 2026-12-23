@@ -1159,6 +1159,11 @@ export function photophores(root, crimson, opts) {
  * ideal surface floats half a metre over the chord (#890). Without `ridge`
  * the rank is laid on the plates as the file laid it, lamps under ridges
  * and all.
+ *
+ * `points` lays each lamp as three (`pointRank`, #2248), and the ridge ahead
+ * lifts the three together. A side may give a `z` of its own, and a mirrored
+ * point is refused. `apart` also refuses two lamps on opposite sides within that
+ * many metres of each other along the hull, as `photophores` does.
  */
 export function plateEdgePhotophores(root, crimson, opts) {
   const {
@@ -2152,7 +2157,7 @@ export function rimSpines(root, black, opts) {
  * `rest`, kit.mjs `seat`): the same stations, the same beams, the facet's
  * slope in place of the crown's. Without `rest` the rank lies on the
  * crown, as the Treble's dark edge rows still do; the Lure's rest since
- * #2027.
+ * #2027. `points` and `apart` are `photophores`' own (#2248).
  */
 export function rimPhotophores(root, crimson, opts) {
   const { rim, crown, ranks, name = 'photophore', at = 0.84, size = 1.2, h = 0.4, sink = 0.15 } = opts;
@@ -2168,7 +2173,7 @@ export function rimPhotophores(root, crimson, opts) {
       const x = rank.from - rank.pitch * j;
       const half = rim(x, 0);
       if (half <= 0) throw new Error(`${name}_${side}${j}: no shell at x = ${x}`);
-      const z = sgn * (rank.at ?? at) * half;
+      const z = sgn * at * half;
       const y = crown(x, z);
       if (!Number.isFinite(y)) throw new Error(`${name}_${side}${j}: no crown at x = ${x}, z = ${z}`);
       // The shell's normal there, off the crown's own slope, and the mark

@@ -650,9 +650,9 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   went from 27 to 18 % on the Dredge, 20 to 12 on the Verger and 50 to 37 on the Succentor.
 - **Some lights moved,** where a rank did not fit its pad's station. The Dredge's and the
   Succentor's flank rows stood 1.4 and 1.5 m apart across the keel, and as ranks those read
-  as mirrored pairs. Port stands half a step off starboard now, 1.5 m from it at the nearest
-  on the one and 4.5 m on the other. The Chorister's port light moved 5.3 m aft, off a seam,
-  and a light or two on each of five more hulls moved under a metre.
+  as mirrored pairs. Port stands half a step off starboard now, 1.8 m from it at the nearest
+  on the one and 4.5 m on the other. The Chorister's port light moved 5.4 m aft, off a seam,
+  and on five more hulls lights moved by under a metre.
 - **At High the shell wears a relief**
   ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
   qualities.
