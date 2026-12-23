@@ -32,6 +32,14 @@ const BODY = [
 ];
 /** The same body as a 16 m craft, where a plate is a couple of metres long. */
 const CRAFT = BODY.map((station) => station.map((v) => v * 0.27));
+/** Widest amidships, behind a head smaller than the plate it laps, as most of the navy's hulls are. */
+const SPINDLE = [
+  [-20, 6, 3.5, 8],
+  [-10, 6, 5, 12],
+  [0, 6, 6.2, 15],
+  [10, 6, 5, 11],
+  [21, 7, 3.4, 7],
+];
 const SHIELD = { nose: 32, lip: 8, tip: -4, beam: 18, tall: 8 };
 
 const skin = (name) => new THREE.MeshStandardMaterial({ name });
@@ -52,7 +60,7 @@ function solid(parts, plate) {
 }
 
 test('every lip stands over the plate astern of it, from the keel to where that plate ends', () => {
-  for (const segments of [BODY, CRAFT]) {
+  for (const segments of [BODY, CRAFT, SPINDLE]) {
     const { shell, parts } = build({ segments });
     for (let astern = 0; astern + 1 < segments.length; astern++) {
       const [x, sx] = segments[astern + 1];
@@ -82,7 +90,10 @@ test('every join is a waist the silhouette law counts, and every after corner a 
     for (let x = from; x <= to; x += STEP) neck = Math.min(neck, shell.half(x));
     const depth = 1 - neck / Math.min(BODY[astern][3], BODY[astern + 1][3]);
     // docs/factions.md, "The bands": 10 to 35 % deep, or it is no join or a stem.
-    assert.ok(depth >= 0.1 && depth <= 0.35, `join ${astern} is ${(100 * depth).toFixed(0)} % deep`);
+    assert.ok(
+      depth >= 0.1 && depth <= 0.35,
+      `join ${astern} is ${(100 * depth).toFixed(0)} % deep`
+    );
   }
   for (const { plate, aft } of shell.plates) {
     const [x, sx, , sz] = BODY[plate];
@@ -97,6 +108,7 @@ test('no plate is hollow, and every one faces out, whatever a hull turns off', (
   const sets = {
     'a body': { segments: BODY },
     'a 16 m craft': { segments: CRAFT },
+    'behind a small head': { segments: SPINDLE },
     'behind a shield': { segments: [...BODY.slice(0, 4), crescentShield(SHIELD)] },
     'bow first': { segments: [...BODY].reverse() },
     'a square head, for a scoop': { segments: BODY, nose: 0 },
@@ -115,13 +127,32 @@ test('no plate is hollow, and every one faces out, whatever a hull turns off', (
   }
 });
 
+test('a hull whose plates do not lap is refused, and told so', () => {
+  const [stern, , , fore, head] = BODY;
+  const refused = (segments, why) =>
+    assert.throws(() => lappedShell({ segments, cut: cut() }), /lap/, why);
+  refused([stern, fore, head], 'open water between two plates');
+  refused([...BODY.slice(0, 4), [15, 2, 7, 16]], 'a head the plate astern stands out ahead of');
+  assert.doesNotThrow(() => lappedShell({ segments: BODY, cut: cut() }));
+});
+
+test('a lifted series lifts its shield with it', () => {
+  const segments = [...BODY.slice(0, 4), crescentShield(SHIELD)];
+  const [low, high] = [0, 2.6].map((y) => build({ segments, y }).shell);
+  for (const x of [-18, 0, 12, 24, 30])
+    assert.ok(Math.abs(high.crown(x, 0) - low.crown(x, 0) - 2.6) < 1e-6, `at x = ${x}`);
+});
+
 test('port is starboard turned over, corner for corner and facet for facet', () => {
   const { shell, parts } = build({ segments: [...BODY.slice(0, 4), crescentShield(SHIELD)] });
   // A quad cut on the other diagonal has the same corners, and stands higher or lower between them.
   for (let x = -27; x <= 30; x += 0.9)
     for (let z = 0.4; z <= 17; z += 1.1) {
       const [port, starboard] = [shell.crown(x, -z), shell.crown(x, z)];
-      assert.ok(port === starboard || Math.abs(port - starboard) < 1e-6, `(${x}, ${z}): ${port}, ${starboard}`);
+      assert.ok(
+        port === starboard || Math.abs(port - starboard) < 1e-6,
+        `(${x}, ${z}): ${port}, ${starboard}`
+      );
     }
   const key = (x, y, z) => [x, y, z].map((v) => Math.round(v * 1e3) + 0).join(',');
   for (const { name, positions } of parts) {
@@ -142,7 +173,8 @@ test('what a fitting is seated by is the shell as cut, lips included', () => {
       for (let z = -17; z <= 17; z += 1.9) {
         const top = topAt(parts, x, z)?.point[1] ?? -Infinity;
         const crown = shell.crown(x, z);
-        if (top === -Infinity) assert.equal(crown, -Infinity, `a crown over open water at ${x}, ${z}`);
+        if (top === -Infinity)
+          assert.equal(crown, -Infinity, `a crown over open water at ${x}, ${z}`);
         else assert.ok(Math.abs(crown - top) < 1e-3, `(${x}, ${z}): ${crown} is not ${top}`);
         read++;
       }
@@ -195,6 +227,25 @@ test('a rank laid by a rule steps off a lip, aft to starboard and forward to por
   assert.ok(at('p') > lip + 0.3, `port stands at ${at('p')}`);
 });
 
+test('a rule lays a lone point where it fits, though a rank of three would not', () => {
+  const { shell, root } = build({ segments: BODY });
+  root.updateMatrixWorld(true);
+  const lamp = new THREE.MeshStandardMaterial({ emissive: 0xc2465e });
+  // 0.35 m aft of where plate 2's skin begins: room for a point, and none for the one ahead of it.
+  const x = shell.deck(2, 0)[1] - 0.35;
+  rimPhotophores(root, lamp, {
+    rim: () => 0.4,
+    crown: shell.crown,
+    ranks: { s: { count: 1, from: x, pitch: 9 } },
+    at: 0.84,
+    rest: shell.rest,
+    points: pointRank({ size: 0.5, count: 1, shell }),
+  });
+  const laid = root.getObjectByName('photophore_s0').position.x;
+  // A mark stands off a sloped plate along its normal, a centimetre here; a berth steps by ten.
+  assert.ok(Math.abs(laid - x) < 0.05, `moved ${(laid - x).toFixed(2)} m`);
+});
+
 /** The shipped hulls that wear the plate, one more with each of #2269 to #2271. */
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 const LAPPED = readdirSync(MODELS)
@@ -214,7 +265,8 @@ test('on every shipped hull that wears the plate, none is hollow and no lip is b
     // Step 1 left lips inside the next plate, where the pale edge drew in scraps or not at all.
     const { owner } = topDown(parts, 10);
     const shown = new Map();
-    for (const i of owner) if (i >= 0) shown.set(parts[i].name, (shown.get(parts[i].name) ?? 0) + 1);
+    for (const i of owner)
+      if (i >= 0) shown.set(parts[i].name, (shown.get(parts[i].name) ?? 0) + 1);
     for (const lip of lips) {
       const alone = topDown([lip], 10).owner.filter((i) => i >= 0).length;
       const share = (shown.get(lip.name) ?? 0) / alone;

@@ -224,7 +224,7 @@ every lit part of every model beside its row, and counts each rule over the 62.
   ahead of it. Highest is not the hull's back. On 15 of the 38 it stands under half way
   from the model's middle to its top, where a hull draws its light low: the Knights'
   Responsory's is the ridge of its array at mid-height. Sixteen stand abaft amidships,
-  and the Directorate's Thurible's is a photophore 15 m to port.
+  and the Directorate's Thurible's is a photophore 6 m to port, between two of its cells.
 - **A flood** is a lit part on each flank, a mirrored pair where the model draws one;
   four of the 14 pairs are not mirrors. A model names both or neither: a hull lit to one
   side alone would read as a turn.
@@ -678,7 +678,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's fan ribs, tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
-| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
+| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
 | Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes as a hull wears them ([in development](#the-knights-hull-finish--in-development-2255)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
@@ -1225,6 +1225,16 @@ Verger's, the Bastion's and the Foundry's ballast tanks, the Foundry's hull in p
 the turret's pod, where the rule's half-turn share is odd and a capsule draws an even count,
 built a segment over as the Order's are; read cap by cap since #1371, only the Verger's two
 are named.
+**The lapped plate is an exception to the share, and so is the Thurible's shield (#2268).** A
+part-turn takes its share of the count, so an orb's back, a half turn, is seven. A lapped
+plate (`lappedShell`) is no ring, and the measure reads none on it; its back is cut as one run
+from rim to rim at the rule's own count for a run that long, odd, five to fifteen: fifteen
+across the Thurible's plates where the share gives seven, and five across the Treble's. Its
+underside is cut at the same stations, so the wall under its lip stands plumb. The crescent
+shield goes past the ceiling, 29 from corner to corner (`crescentShield` `across`): its fore
+edge is that hull's bow in plan, 106 m round, and at fifteen it ran in straights of 3.6 to
+17.6 m. Both are the curve of the frame the owner picked on 23 December 2026
+([issue-2248](screenshots/issue-2248/README.md)), and neither is a count a ring may take.
 What the coarser rounds left standing off was reseated through the builders:
 the Cantor's forty-two hydrophone spines rooted on its dome (`shellSpines` `on`), its
 twenty-two photophores grown from shell and foot (`on`), its second ballast pipe stood on the
@@ -1427,7 +1437,7 @@ Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,903 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, #2066 the Acolyte and the Precentor, and #2248 laid a pale line along twenty-four lips, two rings each), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,875 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, #2066 the Acolyte and the Precentor, #2248 laid a pale line along twenty-four lips, two rings each, and #2268 lapped the Thurible's plates, which are no rings), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
