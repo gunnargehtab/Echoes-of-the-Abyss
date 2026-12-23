@@ -6,11 +6,12 @@
  * same reason — the decisions are pure, so they are testable, and the Web
  * Audio calls are injected.
  *
- * Every discrete cue here comes from a server-sent `SelfEvent`. None is
- * inferred. §5 makes exposure "the loudest event in the game", and the cost of
- * firing that on a guess is a player who learns to distrust the loudest thing
- * they hear — which would undo the mix as an information channel far more
- * thoroughly than having no cue at all.
+ * Every discrete cue here comes from a server-sent `SelfEvent`, but for the
+ * vent's, and none is a guess. §5 makes exposure "the loudest event in the
+ * game", and the cost of firing that on a guess is a player who learns to
+ * distrust the loudest thing they hear — which would undo the mix as an
+ * information channel far more thoroughly than having no cue at all. The vent's
+ * is worked out (`ventWatch.ts`), from a ring and hulls the server sent whole (§12).
  */
 
 import {
@@ -22,6 +23,15 @@ import {
   UNIT_STATS,
   type SelfEvent,
 } from '@echoes/shared';
+import {
+  BURST_S,
+  STIR_NEWS_S,
+  burstLevelFor,
+  stirMixFor,
+  type BurstHeard,
+  type StirInput,
+  type StirMix,
+} from './eruption.ts';
 import { lcg } from './menuBed.ts';
 import { LOSS_S, PING_RETURN_WINDOW_S } from './selfVoice.ts';
 import {
@@ -224,6 +234,13 @@ export interface SelfAudioFrame {
    * so the sound and the card count the same grace down.
    */
   sourS: number;
+  /**
+   * The vent working up under a hull of the player's, while one is over it — §4,
+   * "An eruption". Read off the snapshot by `ventWatch.ts`, phase and all.
+   */
+  vent?: StirInput;
+  /** Vents that went off on this snapshot, and could be heard to. */
+  bursts?: BurstHeard[];
   /** Server-sent events about the player's own force, this tick. */
   events: HeardEvent[];
   /** Echoes from the player's own ping, if one is resolving. */
@@ -268,6 +285,10 @@ export interface SelfSink {
   sour(mix: SourMix, now: number): void;
   /** The bite: sour grace running out. The Lid's one transient while the hull lives. */
   sourBite(at: number): void;
+  /** A vent working up under a hull — §4, "An eruption". State, but for the first of it. */
+  stir(mix: StirMix, pan: number, news: boolean, now: number): void;
+  /** A vent going off, struck as hard as `level`. */
+  eruption(at: number, burst: BurstHeard, level: number): void;
 }
 
 export class SelfMixer {
@@ -326,19 +347,21 @@ export class SelfMixer {
    */
   private readonly claims = { 'self-exposure': 0, self: 0 };
   /**
-   * Every event kind this mixer has actually played, and how many times.
+   * Every cue this mixer has actually played, by name, and how many times.
    *
    * A cue is transient by design, so "is it working" is not a question a
    * snapshot of current state can answer — by the time anything looks, the
    * door has finished slamming. This is the durable record, and it is what
    * the headless harness reads.
    */
-  private readonly fired = new Map<SelfEventKind, number>();
+  private readonly fired = new Map<string, number>();
 
   get firedCounts(): Record<string, number> {
-    const out: Record<string, number> = {};
-    for (const [kind, count] of this.fired) out[SelfEventKind[kind]!] = count;
-    return out;
+    return Object.fromEntries(this.fired);
+  }
+
+  private count(cue: string): void {
+    this.fired.set(cue, (this.fired.get(cue) ?? 0) + 1);
   }
 
   /**
@@ -403,9 +426,7 @@ export class SelfMixer {
       // Counted only when a cue actually sounded: a Damaged event folded into
       // a running engagement is delivered but not played, and the harness
       // reads this counter to ask "did it sound".
-      if (this.voice(event, now, frame.tick)) {
-        this.fired.set(event.kind, (this.fired.get(event.kind) ?? 0) + 1);
-      }
+      if (this.voice(event, now, frame.tick)) this.count(SelfEventKind[event.kind]!);
     }
 
     if (this.shots > 0 && now - this.lastGunsAt >= OWN_GUNS_GAP_S) {
@@ -424,6 +445,8 @@ export class SelfMixer {
       now < this.hushUntil
         ? Math.min(SILENT_MIX.WORLD_GAIN, mix.worldGain * SILENT_MIX.WORLD_GAIN)
         : mix.worldGain;
+    // After the water, because how loud somebody else's vent goes off is set against it.
+    this.vents(frame, now);
 
     // Returns are scheduled, not fired: §5 wants them ordered by range across
     // a three-second window so the player "literally hears the sweep resolve
@@ -515,6 +538,31 @@ export class SelfMixer {
     if (sinceS === 0 || sinceS < (SAME_EVENT_S[cue] ?? 0)) return false;
     this.soundedOn.set(cue, tick);
     return true;
+  }
+
+  /**
+   * The vents: the one under a hull, and any that went off.
+   *
+   * The first of a stir takes the rung for a moment, because the roar a vent stands in
+   * is on the world bus and is the loudest water there is. The rest of it is state,
+   * and a bed that held the water down for twenty-five seconds would be the Lid's
+   * mistake (§4). Two going off on one tick are one sound, and it is the one with
+   * somebody in it, or else the nearer.
+   */
+  private vents({ vent, bursts = [] }: SelfAudioFrame, now: number): void {
+    const news = vent?.news === true;
+    this.sink.stir(stirMixFor(vent), vent?.pan ?? 0, news, now);
+    if (news) {
+      this.count('VentStirring');
+      this.raise('self', now, STIR_NEWS_S);
+    }
+    const [burst] = [...bursts].sort(
+      (a, b) => Number(b.caught) - Number(a.caught) || b.near - a.near
+    );
+    if (burst === undefined) return;
+    this.sink.eruption(now, burst, burstLevelFor(burst, this.worldGain));
+    this.count('Eruption');
+    if (burst.caught) this.raise('self', now, BURST_S);
   }
 
   /** Voice one event. Returns whether a cue actually sounded. */

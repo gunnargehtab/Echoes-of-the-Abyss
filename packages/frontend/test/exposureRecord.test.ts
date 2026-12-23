@@ -79,8 +79,8 @@ async function boot(): Promise<Booted> {
     chart,
     rows,
     send: (step, patch) => {
-      // Contacts, marks and the canned self-events are stripped, and each
-      // test puts back only what it is about. The others write their own rows
+      // Contacts, marks, hazards and the canned self-events are stripped, and
+      // each test puts back only what it is about. The others write their own rows
       // on their own rules (§10, "an entry is written when a contact is first
       // heard and again whenever its tier changes"), and leaving them in would
       // make every assertion here a count of somebody else's feed — the canned
@@ -90,6 +90,7 @@ async function boot(): Promise<Booted> {
         ...cannedSnapshot(step * ECHO_STEP_TICKS),
         contacts: [],
         marks: [],
+        hazards: [],
         selfEvents: [],
         ...patch,
       });

@@ -82,7 +82,7 @@ This is the rule the whole section exists to protect. Stereo position is the pla
 
 Ghost markers decay over 20 s. Their voices decay with them: level falls on the same curve as marker alpha, and the loop's period lengthens by up to 40% so a fading contact audibly slows rather than simply thinning. Contacts refreshed by a new detection snap back to full level in 80 ms — the return of a sound that was dying is itself a warning.
 
-**A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out or gives its voice to another, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, the echoes and locks still to come are let go, and the residue beds begin §6's slow fade, rather than holding their last level. The plant, the Lid and the score go with them. All three follow the fleet, no snapshot is coming to say what it is doing, and a plant held at full under the result card is the mix sounding surer than the server is (#2229). What is left is the water. A snapshot follows every mission's result, the deciding tick's: the chart draws it, and the mix lets it go. A skirmish's result follows its last snapshot instead, at most a fifth of a second after the Bastion fell, so the loss that decided the match is heard and rings out over the card (#2233). The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back every live contact the chart still tracks, in turn (§2), and none of its ghosts: an echo is the end of a sound, and one with no voice of its own would be a contact announced on leaving. A rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
+**A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out or gives its voice to another, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, the echoes and locks still to come are let go, and the residue beds begin §6's slow fade, rather than holding their last level. The plant, the Lid, a vent working up and the score go with them. All four follow the fleet, no snapshot is coming to say what it is doing, and a plant held at full under the result card is the mix sounding surer than the server is (#2229). What is left is the water. A snapshot follows every mission's result, the deciding tick's: the chart draws it, and the mix lets it go. A skirmish's result follows its last snapshot instead, at most a fifth of a second after the Bastion fell, so the loss that decided the match is heard and rings out over the card (#2233). The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back every live contact the chart still tracks, in turn (§2), and none of its ghosts: an echo is the end of a sound, and one with no voice of its own would be a contact announced on leaving. A rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
 
 ---
 
@@ -149,6 +149,27 @@ A hull or a building of the player's that is gone is the largest thing that can 
 
 **One sound, whatever took it and however many went.** A Freighter takes its hold down with it on one tick, and a fight being lost loses hulls seconds apart, so a second loss inside the first's second and a half is the first one still (§5). The log has a row for each, and says what took it where the player may be told ([ui-ux.md](ui-ux.md) §5). A sound for each cause would be five to learn, for news that has no answer.
 
+### An eruption
+
+A vent takes hull from whatever stands over it, and gives twenty-five seconds' warning first ([hazards.md](hazards.md) §1). The warning was to the eye alone: a ring closing on a part of the chart the player may not be looking at (#2234). In three counted matches on the Ventfront Divide, vents took twelve hulls. Of 336 warnings, one for each commander each time, 75 were to a commander with a hull in the ring, and 40 of those still had one there when it went off.
+
+| State | What the mix does | Why |
+| --- | --- | --- |
+| **A vent waking under a hull** | The **stir**: water coming to the boil, a few bubbles and then all of them, swelling by 9 dB as the ring closes. It is heard on the side the vent is, and stops when the hull is clear | State. The swell *is* the countdown, and the silence is the all-clear |
+| **The first of it** | A breath of bubbles together, which the water stands back for, and again when none of the hulls left there has been named | News, and the only news here with something to be done about it |
+| **The burst, under a hull** | The ground going up, whole, wherever the player is looking, and the stir at its height until the vent subsides | News, and then state: the hull is in it |
+| **The burst, near the ear** | The same through the water: 6 dB down beside it, in Silent Running too, then softer and darker with distance and gone by 2,000 m. A fleet at full plant does not hear it | Weather. Nobody of the player's is in it |
+
+**It swells and does not rise.** A crush cue is owed the rising gesture (above), so what grows is how much of it there is, and never how high it is. No part of the stir or of the burst slides. Nor is it a tune: every bubble rings at a pitch of its own, because at a few fixed ones a warning was twenty-five seconds of notes in no order. Nor does it keep time: a beat is the Consortium's (§8), and one that quickened would be a fuse, which is a machine.
+
+**It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, which was about 28 warnings a match for each commander counted. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
+
+**One vent is heard at a time.** With hulls over two of them it is the one that goes off first, and the log has a row for each.
+
+**It follows the phase the snapshot carries** and keeps no clock of its own. A Knight is told six seconds early ([hazards.md](hazards.md) §1), so the stir is theirs for thirty-one.
+
+**Eruptions, and no other hazard yet.** A current and a kelp bed take no hull. A storm does, and a whole one takes more than a harvester has. But it stands for thirty seconds where an eruption is over in four, and in three more matches, on a map with four of them, nobody had anything in the ring of one in 200 warnings. Its telegraph is still the eye's alone (§12).
+
 ---
 
 ## 5. Active Sonar
@@ -167,7 +188,7 @@ What waits for an echo is the echo, and the lock that comes with it. The contact
 
 **Your guns.** The player's own guns are heard through the hull, low, round and short, under a ping, a blow and the strike, with a crack at the front that a contact has not, or a shot and somebody arriving are both one low thump in the middle. They are noise you are making, which §1's third law says you must hear, and they are not news, so nothing gives way to them. A shot is heard as its snapshot arrives. What is fired in the 0.45 s after it is saved for the next sound, which is heavier for it. Each strays from its snapshot by up to 0.15 s, because kept to them a fight was an exact beat, and that is the Consortium's (§8).
 
-**One thing that happens is one sound** (#2229). A cue sounds once on a tick however many hulls it happened to, for the reason §4 gives about the bite, and a second broken silence, bite or loss within a second and a half is the first one still. An ambush is four hulls breaking silence together, or eight one after another, and as eight copies of one sound it went through the ceiling. The screen keeps them apart, with a ring, a pulse or a row in the log for every hull.
+**One thing that happens is one sound** (#2229). A cue sounds once on a tick however many hulls it happened to, for the reason §4 gives about the bite, and a second broken silence, bite or loss within a second and a half is the first one still. An ambush is four hulls breaking silence together, or eight one after another, and as eight copies of one sound it went through the ceiling. The screen keeps them apart, with a ring, a pulse or a row in the log for every hull. A vent's row counts them instead, because there is one thing to do about it (§4).
 
 Every unit that pings also triples its fauna aggro contribution ([bestiary.md](bestiary.md) §2). The Sounder's answering call is a distinct, extremely low, non-directional sound that plays before any fauna contact resolves — the only sound in the game that means *you have made a mistake that is now coming.*
 
@@ -605,6 +626,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A ping, with the two contacts it finds | | -16.8 |
 | Breaking silence | | -17.3 |
 | A hull or a building lost | | -18.4 |
+| A vent going off under a hull, and beside the ear | | -19.0, -25.1 |
 | A ping that finds nothing | | -19.8 |
 | A blow | | -20.3 |
 | One contact arriving, Tier 2 and Tier 1 | | -21.7, -22.4 |
@@ -612,6 +634,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | And with the force running silent | -28 | -24.3, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
 | One own gun | | -24.8 |
+| A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | |
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |
@@ -768,7 +791,8 @@ directly: `EchoSnapshot.exposure` says how well the player is currently seen, an
 lit, was hit, ran out of work, was lost. All of it is resolved information about the player's own
 units, so it leaks nothing, and the alternative was guessing. A SIG jump could be a broken
 silence, a discharge or a descent; "am I being pinged" cannot be read off own-SIG at all,
-and §5's cue is far too loud to fire on a guess.
+and §5's cue is far too loud to fire on a guess. Two things are worked out by the client all the
+same, the corridor and the vent under a hull, and what makes them no guess is below.
 
 **A blow on the hull is audible once per engagement.** The `Damaged` event fires for
 violence only — a gun, ordnance, a creature — never for crush attrition or the shallow
@@ -935,6 +959,11 @@ the exposure cue was not: this one is arithmetic over facts already on the playe
 than a guess at a fact the server withheld, and its failure mode is a bed voicing a line that is
 not there rather than an alarm firing on nothing.
 
+**The vent under a hull is the second** (§4, "An eruption"), and it is an alarm. It may be one
+because nothing was withheld and nothing is left over to get wrong: the ring and its phase are the
+server's, sent to this player as they stand, the hulls are the player's own, and the server burns
+what is within that ring by the same distance from the same centre (`applyEruption`).
+
 **What this document asks for and the mix does not do.** One of these is deliberate. The Abyssal
 Trench's *axial* behaviour needs PF as a function of bearing, which the simulation does not
 model, and voicing it would be the mix claiming to know something the game does not. The rest are
@@ -952,7 +981,7 @@ gaps:
   than of a place, so there is no biome for the voicing table to key on. The mix would have to
   read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player
   now experiences without hearing.
-- **What other documents write as sounds**: a hazard's telegraph (#2234), a creature's tell when it
+- **What other documents write as sounds**: a storm's telegraph (#2262), a creature's tell when it
   is roused (#2235), two missions' warnings of the room about to close (#2232), the beat of a
   machine struck slower than a ghost fades (#2236), the bells and the held soundings (#2239).
 
@@ -999,7 +1028,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | Exposure (§5) | 0.55 | 0.3 | 0.3 | 0.3 |
 | A contact arriving, for as long as it is news (§3) | — | 0.55 | 0.3 | 0.3 |
 | **A line** | — | — | **1** | 0.5 |
-| An own cue — the ping, a broken silence, a blow, a loss, the bite | — | — | 0.55 | 0.3 |
+| An own cue — the ping, a broken silence, a blow, a loss, the bite, a vent waking or going off under a hull | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
 **Nothing claims the last row yet.** It is the Sounder's (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.

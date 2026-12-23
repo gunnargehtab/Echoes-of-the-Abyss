@@ -483,7 +483,7 @@ interface Tone {
 }
 
 /** One burst of noise through a filter, on `Tone`'s terms. */
-interface Burst extends Omit<Tone, 'type'> {
+export interface Burst extends Omit<Tone, 'type'> {
   type: 'bandpass' | 'lowpass';
   toHz: number;
   bendS: number;
@@ -526,7 +526,7 @@ function strikeTone(context: AudioContext, destination: AudioNode, at: number, t
   osc.stop(endOf(at, tone));
 }
 
-function strikeNoise(
+export function strikeNoise(
   context: AudioContext,
   destination: AudioNode,
   at: number,
@@ -546,7 +546,11 @@ function strikeNoise(
   noise.stop(endOf(at, burst));
 }
 
-function panned(context: AudioContext, destination: AudioNode, pan: number): StereoPannerNode {
+export function panned(
+  context: AudioContext,
+  destination: AudioNode,
+  pan: number
+): StereoPannerNode {
   const panner = context.createStereoPanner();
   panner.pan.value = Math.max(-1, Math.min(1, pan));
   panner.connect(destination);

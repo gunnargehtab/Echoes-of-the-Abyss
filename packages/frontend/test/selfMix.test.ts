@@ -17,6 +17,7 @@ import {
   LID,
   PERSISTENCE,
   SILENT_RUNNING,
+  HazardPhase,
   SIM,
   SelfEventKind,
   UNIT_STATS,
@@ -48,6 +49,7 @@ import {
   type SelfSink,
 } from '../src/audio/selfMixer.ts';
 import type { SourMix } from '../src/audio/selfNoise.ts';
+import type { BurstHeard, StirInput } from '../src/audio/eruption.ts';
 import { EXPOSURE_TAIL_S, PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 
 function recorder() {
@@ -57,6 +59,9 @@ function recorder() {
   const returns: { at: number; pan: number; near: number; contactId?: number }[] = [];
   const guns: { at: number; guns: number }[] = [];
   const sourMixes: SourMix[] = [];
+  const stirs: { gain: number; pan: number; news: boolean }[] = [];
+  const bursts: BurstHeard[] = [];
+  const burstLevels: number[] = [];
   const sink: SelfSink = {
     bed: () => calls.push('bed'),
     world: (gain, _now, rampS) => {
@@ -74,8 +79,24 @@ function recorder() {
     notice: () => calls.push('notice'),
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
+    stir: ({ gain }, pan, news) => stirs.push({ gain, pan, news }),
+    eruption: (_at, burst, level) => {
+      bursts.push(burst);
+      burstLevels.push(level);
+    },
   };
-  return { sink, calls, worldGains, worldRamps, returns, guns, sourMixes };
+  return {
+    sink,
+    calls,
+    worldGains,
+    worldRamps,
+    returns,
+    guns,
+    sourMixes,
+    stirs,
+    bursts,
+    burstLevels,
+  };
 }
 
 function frame(over: Partial<SelfAudioFrame> = {}): SelfAudioFrame {
@@ -1129,5 +1150,88 @@ describe('the strike on the screen’s axis (#1324)', () => {
     assert.equal(pans.length, 2);
     assert.ok(Math.abs(pans[0]! - 1) < 1e-9, 'facing the top of the map, east is right');
     assert.ok(Math.abs(pans[1]! + 1) < 1e-9, 'turned round, east is left');
+  });
+});
+
+describe('an eruption (#2234)', () => {
+  const vent = (over: Partial<StirInput> = {}): StirInput => ({
+    phase: HazardPhase.Warning,
+    progress: 0.4,
+    pan: -0.6,
+    news: false,
+    ...over,
+  });
+
+  it('is state while the hull is over it, and holds nothing down but for the first of it', () => {
+    // The water a vent stands in is the loudest there is and is on the world bus, so the
+    // first of it has to be let through. Held for the whole warning, that would be
+    // twenty-five seconds of deafness.
+    const { sink, stirs } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(frame({ tick: 12, vent: vent({ progress: 0, news: true }) }), 0);
+    assert.equal(mixer.rungAt(0.2), 'self');
+    mixer.update(frame({ tick: 24, vent: vent() }), 1);
+    assert.equal(mixer.rungAt(1), null, 'a bed claimed the chain');
+    mixer.update(frame({ tick: 36 }), 1.2);
+    assert.deepEqual(
+      stirs.map(({ news, pan }) => [news, pan]),
+      [
+        [true, -0.6],
+        [false, -0.6],
+        [false, 0],
+      ]
+    );
+    assert.ok(stirs[1]!.gain > stirs[0]!.gain && stirs[0]!.gain > 0);
+    assert.equal(stirs[2]!.gain, 0, 'the hull is clear, and the sound went on');
+    assert.equal(mixer.firedCounts.VentStirring, 1);
+  });
+
+  it('goes off once a tick, as the one with a hull over it', () => {
+    const { sink, bursts, burstLevels } = recorder();
+    const mixer = new SelfMixer(sink);
+    const weather: BurstHeard = { pan: 0.2, near: 0.9, caught: false };
+    const under: BurstHeard = { pan: -0.5, near: 0.1, caught: true };
+    mixer.update(frame({ tick: 12, bursts: [weather, under] }), 0);
+    assert.deepEqual(bursts, [under]);
+    assert.deepEqual(burstLevels, [1], 'whole, however far off the player is looking');
+    assert.equal(mixer.rungAt(0.5), 'self');
+  });
+
+  it('is never as loud with nobody over it, though Silent Running opens the water', () => {
+    // Six decibels is what weather is down by, and what the posture opens the bus by (§4).
+    const { sink, worldGains, burstLevels } = recorder();
+    const mixer = new SelfMixer(sink);
+    const beside: BurstHeard = { pan: 0, near: 1, caught: false };
+    mixer.update(frame({ tick: 0, fleetSig: 4 }), 0);
+    mixer.applyChain(null, 0);
+    // From the very tick the water opens on.
+    for (let i = 1; i <= 2; i++) {
+      const silent = { fleetSig: 4, silentRunning: true };
+      mixer.update(frame({ tick: 12 * i, ...silent, bursts: [beside] }), i * 5);
+      mixer.applyChain(null, i * 5);
+      const water = worldGains.at(-1)!;
+      assert.ok(water > 1.9, `the water stands at ${water}, which is not open`);
+      const heard = burstLevels.at(-1)! * water;
+      assert.ok(heard <= 0.5 + 1e-9, `${heard} of a hull's own, on tick ${i} of it`);
+    }
+    // Nor is it raised for a fleet whose own noise has shut the water.
+    for (let i = 3; i <= 5; i++) mixer.update(frame({ tick: 12 * i, fleetSig: 90 }), i * 5);
+    mixer.update(frame({ tick: 72, fleetSig: 90, bursts: [beside] }), 30);
+    mixer.applyChain(null, 30);
+    assert.ok(worldGains.at(-1)! < 0.5, 'the premise: a loud fleet hears less of the water');
+    assert.equal(burstLevels.at(-1), 0.5);
+  });
+
+  it('is weather with nobody over it: the nearer of two, and it holds nothing down', () => {
+    const { sink, bursts } = recorder();
+    const mixer = new SelfMixer(sink);
+    const [near, far] = [0.8, 0.2].map((each): BurstHeard => ({
+      pan: 0,
+      near: each,
+      caught: false,
+    }));
+    mixer.update(frame({ tick: 12, bursts: [far!, near!] }), 0);
+    assert.deepEqual(bursts, [near]);
+    assert.equal(mixer.rungAt(0.1), null);
   });
 });
