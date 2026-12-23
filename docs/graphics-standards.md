@@ -799,8 +799,8 @@ hull skin is two at 512² and its other three one each at 256², **3.67 MiB** as
 uploads them with their mipmaps, once the navy's models have loaded at High. The
 Directorate's is one at 512² for both its shells, **1.33 MiB**, in development (#2248). It
 adds three taps a clad fragment, which are read against the 8 ms on the named GPU: the
-Directorate's reading is owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+Directorate's cost 0.05 ms at most, and its dearest camera reads 2.78
+([issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)).
 
 An own model's cladding in the world pass
 ([art-direction.md](art-direction.md#a-model-in-the-worlds-light)) adds no pass and no
@@ -813,8 +813,8 @@ The Knights' surface is one image at 512², **1.33 MiB**, in development
 ([#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)), at the same three
 taps. Their ground edge is no image and no tap: four distances a vertex, on a High template
 whose alloy and crystal share no vertex, and a few sums a fragment. Both add no draw and no
-triangle, and their reading on the named GPU is owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+triangle, and on the named GPU they cost nothing that shows over the runs' spread
+([issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)).
 
 An own hull's searchlight
 ([art-direction.md](art-direction.md#an-own-hulls-searchlight)) adds no pass, target or

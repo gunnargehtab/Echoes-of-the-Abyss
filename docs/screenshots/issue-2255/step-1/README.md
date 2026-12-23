@@ -6,9 +6,8 @@ All twenty hulls of the navy in one finish, built to
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-knights-hull-finish--in-development-2255)).
 Eleven of them are cut again in step 2.
 
-**A software rasteriser drew every frame here** (SwiftShader, the live client). They guide the
-work and are not offered for acceptance. The named GPU's frames, a clip and gate 6's timing are
-owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**[The GTX 1070's frames](#on-the-gtx-1070) are the ones offered for acceptance.** A software
+rasteriser drew every other frame here (SwiftShader, the live client): those guided the build.
 
 Both sides of each pair stand on one base, `237d37798`. `main`'s seabed has moved since
 ([#2250](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2250)), so a frame taken now
@@ -108,6 +107,49 @@ Three of them with every lamp out, today and built.
   in 0.9 ([high.mjs](high.mjs)). The line is four numbers a vertex, and the alloy and the
   crystal share none.
 
+## On the GTX 1070
+
+Taken 23 December 2026 in Edge at 1,920 × 1,080, the clip at 1,280 × 720: `main` just before
+the finish, `d31d9dfeb`, against the branch's head, `40d80a23a`, which is what merged.
+[run.sh](gpu/run.sh) takes every drive below.
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/roster-high.jpg`](gpu/roster-high.jpg) | All twenty at High, before on the left |
+| [`gpu/roster-low.jpg`](gpu/roster-low.jpg) | The same at Low |
+| [`gpu/cameras.jpg`](gpu/cameras.jpg) | The Clarion at the target's camera, low off the bow, at 1,200 m, and from 1,800 m with the HUD on |
+| [`gpu/quiet.jpg`](gpu/quiet.jpg) | The Antiphon and the Herald: at rest, then the Herald silent beside a pinging Antiphon, then both quiet |
+| [`gpu/fleet.jpg`](gpu/fleet.jpg) | The opening fleet at Home, Close and Survey, HUD on |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera round the Cruiser, the Clarion, the Cantus and the Reciter, 240 stills at 60 a second |
+
+![A quiet Herald beside a loud Antiphon, before and built](gpu/quiet.jpg)
+
+- **No plate burns on any of the twenty.** The white patches of the old finish are gone from
+  every view here, and a lamp's halo is the brightest thing on a hull.
+- **A quiet hull is one even grey-violet.** Silent at SIG 4, the Herald's median is 84 of 255
+  where it was 52. Its brightest pixel is 140, where it was 220.
+- **The loud hull is told by its lamps and its beam.** The Antiphon's plate reads 97, much as
+  the quiet hull's does. Before, 4,193 of its pixels passed luma 200 with its lamps out; now
+  none does.
+- **The pale line holds.** Over 50 frames of the clip the marine snow sparkles and the hulls
+  do not. A thin line that lies nearly level steps by a pixel as the camera turns, as any
+  one-pixel edge does. No pale speck shows.
+- **At Home the Bastion and the Foundry still shine white**
+  ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258)).
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.27, 2.31 | 2.29, 2.30 | 123 to 123 | 204,122 to 204,122 |
+| Close | 2.71, 2.74 | 2.71, 2.74 | 104 to 104 | 195,658 to 195,658 |
+| Low | 2.35, 2.38 | 2.35, 2.40 | 112 to 112 | 197,462 to 197,462 |
+| Survey | 2.11, 2.14 | 2.13, 2.14 | 125 to 125 | 209,768 to 209,768 |
+
+**The texture and the line cost nothing that shows over the runs' spread**, 0.02 ms at most
+between like runs. The HUD's glass is switched off in these drives ([time.mjs](gpu/time.mjs)
+says why). [timing.json](gpu/timing.json) holds every reading.
+
 ## What it leaves
 
 - **The yards.** The Bastion and the Foundry still shine white at Home, beside hulls that no
@@ -117,10 +159,9 @@ Three of them with every lamp out, today and built.
   as they do today, so their edge draws a short pale line there. It goes with step 2's shape.
 - **A quiet hull is a little brighter by its plate.** The alloy shows its value from every side
   now, where the mirror was dark from most. On the mock-up's roster the hull review read the
-  Herald's median plate at 84 of 255, where today's is 52. The GPU run should set a quiet hull
-  with its lamps out beside a loud one.
-- **Pale specks.** Software frames show a few along the strips. They go when multisampling is
-  off, so the rasteriser is the likely cause. The GPU's frames should show none.
+  Herald's median plate at 84 of 255, where today's is 52. The GPU reads the same, and
+  [sets a quiet hull beside a loud one](#on-the-gtx-1070).
+- **Pale specks.** Software frames show a few along the strips. The GPU's show none.
 
 ## Taking the frames
 
