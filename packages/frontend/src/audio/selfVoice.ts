@@ -698,11 +698,11 @@ export function playPingReturn(
  * steel and not a chord, and none of them is a note the score or the crystal owns.
  */
 const HULL_MODES = [
-  [418, 0.33, 0.5],
-  [662, 0.3, 0.43],
-  [1013, 0.33, 0.38],
-  [1487, 0.29, 0.28],
-  [2231, 0.2, 0.18],
+  [418, 0.33, 0.58],
+  [662, 0.3, 0.5],
+  [1013, 0.33, 0.44],
+  [1487, 0.29, 0.32],
+  [2231, 0.2, 0.21],
 ] as const;
 
 /**
@@ -734,7 +734,7 @@ export function playExposure(
     q: 0.7,
     peak: 2.1,
     attackS: 0.003,
-    decayS: 0.15,
+    decayS: 0.17,
   });
   for (const [hz, peak, decayS] of HULL_MODES) {
     strikeTone(context, out, at, { hz, peak, attackS: 0.003, decayS });

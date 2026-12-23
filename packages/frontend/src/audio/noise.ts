@@ -125,7 +125,7 @@ export function createDrift(context: AudioContext, hz: number): AudioBufferSourc
  * **A lowpass or a highpass reads `Q` in decibels**; every other type reads it
  * as a ratio (Web Audio, "BiquadFilterNode"). Butterworth is a ratio of 0.707,
  * which is -3 dB here, and writing 0.707 is a different filter: a resonant one,
- * 1.7 dB proud just past its corner. Three filters in the output chain were
+ * 1.7 dB proud just past its corner. Four corners in the output chain were
  * written that way (#2229), so one name holds the figure now.
  */
 export const BUTTERWORTH_DB = 20 * Math.log10(Math.SQRT1_2);

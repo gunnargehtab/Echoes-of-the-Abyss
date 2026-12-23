@@ -96,12 +96,12 @@ tools/audio-meter  What the mix measures, rather than what it was meant to.
                    context in Chromium and ticks it as it renders (probe.mjs, a
                    script a case), then reads the samples in Node: loudness.mjs
                    is ITU-R BS.1770-4 integrated LUFS, the loudest 400 ms and
-                   true peak, spectrum.mjs the band split. A case leaves one bus
-                   up, to say which layer made the mix hot (#663), or all of
-                   them; --profile plays it as a phone does. The engine and not
-                   voices of its own, which measured a mix nobody heard (#2229).
-                   Not a workspace or a gate: it needs a browser, and a level is
-                   a judgement a number informs rather than settles.
+                   true peak, spectrum.mjs the band split. A case leaves up one
+                   bus, to say which layer made the mix hot (#663), or the two one
+                   act comes out of, or all; --profile plays it as a phone does.
+                   The engine and not voices of its own, which measured a mix nobody
+                   heard (#2229). Not a workspace or a gate: it needs a browser, and
+                   a level is a judgement a number informs rather than settles.
 tools/invariants   check.mjs reads docs/invariants.md's table and asserts that
                    every holder it names still resolves — the file is there and
                    the quoted test name is still in it, matched against the file

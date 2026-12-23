@@ -13,7 +13,15 @@
  * thoroughly than having no cue at all.
  */
 
-import { ACTIVE_SONAR, PERSISTENCE, SIM, SelfEventKind, type SelfEvent } from '@echoes/shared';
+import {
+  ACTIVE_SONAR,
+  PERSISTENCE,
+  SILENT_RUNNING,
+  SIM,
+  SelfEventKind,
+  UNIT_STATS,
+  type SelfEvent,
+} from '@echoes/shared';
 import { lcg } from './menuBed.ts';
 import { PING_RETURN_WINDOW_S } from './selfVoice.ts';
 import {
@@ -85,16 +93,23 @@ export function returnDelayS(rangeM: number): number {
   return RETURN_LEAD_S + reach * (PING_RETURN_WINDOW_S - RETURN_LEAD_S);
 }
 
-/**
- * How long the water stays open after a hull goes silent while others are not,
- * seconds — §4. TUNABLE.
- *
- * And how long a force in a quiet posture has to have *been* quiet before it is
- * mixed as silent. Stopped hulls may fire, and each shot is loud for two seconds:
- * without the wait a gunfight swapped the plant for the sea and back with every
- * one of them.
- */
+/** How long the water stays open after a hull goes quiet while others are not, seconds — §4. TUNABLE. */
 const HUSH_S = 3;
+
+/**
+ * How long a force in a quiet posture has to have *been* quiet before it is mixed
+ * as silent, seconds — §4.
+ *
+ * Derived: what the slowest gun in the roster leaves quiet between two shots, and
+ * half a second for a snapshot that comes late. Stopped hulls may fire, and each
+ * shot is loud for two seconds. Without the wait a gunfight swapped the plant for
+ * the sea and back with every one of them, and with three seconds of it a Bulwark,
+ * which takes six to reload, still did (#2229).
+ */
+const LULL_S =
+  Math.max(...Object.values(UNIT_STATS).map((unit) => unit.attackCooldownS)) -
+  SILENT_RUNNING.BREAK_SILENCE_DURATION_S +
+  0.5;
 
 /**
  * How long a band is held after the fleet has dropped out of it, seconds — §4.
@@ -155,7 +170,8 @@ export interface SelfAudioFrame {
    */
   silentRunning: boolean;
   /**
-   * Whether a hull went silent on this snapshot.
+   * Whether a hull that was under way has gone quiet on this snapshot, to an
+   * order: in a quiet posture, and quiet in it.
    *
    * §4 promises the inversion to "the first time a player toggles it", and the
    * whole force running silent is a thing that never once happened in 80,000
@@ -314,8 +330,13 @@ export class SelfMixer {
       this.held = frame.fleetSig;
       this.heldUntil = now + BAND_HOLD_S;
     }
+    if (frame.quieted === true) this.hushUntil = now + HUSH_S;
     const quiet = isQuiet(frame.silentRunning, frame.fleetSig);
-    if (frame.silentRunning && !quiet) this.loudUntil = now + HUSH_S;
+    if (frame.silentRunning && !quiet) this.loudUntil = now + LULL_S;
+    // The wait is for guns, and a hull that has just gone quiet to order is no
+    // gun. Kept waiting, the swell its order was answered with ran out first, and
+    // the sea opened, shut and opened again.
+    else if (now < this.hushUntil) this.loudUntil = now;
     this.silent = quiet && now >= this.loudUntil;
     const mix = selfMixFor(this.held, this.silent);
     this.sink.bed(mix, now);
@@ -355,7 +376,6 @@ export class SelfMixer {
     // also being lit should hear the world at the product of both, not at
     // whichever rule ran last. `applyChain` is where they meet, and the
     // engine calls it every tick.
-    if (frame.quieted === true) this.hushUntil = now + HUSH_S;
     this.worldGain =
       now < this.hushUntil
         ? Math.min(SILENT_MIX.WORLD_GAIN, mix.worldGain * SILENT_MIX.WORLD_GAIN)
@@ -409,17 +429,23 @@ export class SelfMixer {
    * mid-sentence, which is the opposite of what that cell is for.
    *
    * And the contact's claim waits while a hull that has just gone quiet has the
-   * water open. §4 promises that swell "whatever the rest are doing", and with
-   * news on two ticks in five it was as often under a duck as not (#2229).
+   * water open. §4 promises that swell "whatever the rest are doing", and with an
+   * arrival on the chain for nearly half of a match it was as often under a duck
+   * as not (#2229).
    */
   applyChain(chain: BusRung | null, now: number): void {
-    const claimed = now < this.hushUntil ? null : chain;
-    const duck = duckFor('world', louderRung(this.rungAt(now), claimed));
+    const opening = now < this.hushUntil;
+    const duck = duckFor('world', louderRung(this.rungAt(now), opening ? null : chain));
     const last = this.written;
     // Whichever half moved says how fast; a tick on which neither did goes on
-    // with the ramp it is in the middle of.
-    if (duck !== last.chain) last.rampS = duck < last.chain ? WATER_RAMP_S.AWAY : WATER_RAMP_S.BACK;
-    else if (this.worldGain !== last.own) last.rampS = WATER_RAMP_S.OWN_NOISE;
+    // with the ramp it is in the middle of. A swell opens on §4's own ramp though
+    // it lifts a contact's claim as well: on the slow one the water had not got
+    // there when its three seconds were up.
+    if (duck < last.chain) last.rampS = WATER_RAMP_S.AWAY;
+    else if (duck > last.chain && !opening) last.rampS = WATER_RAMP_S.BACK;
+    else if (duck !== last.chain || this.worldGain !== last.own) {
+      last.rampS = WATER_RAMP_S.OWN_NOISE;
+    }
     last.chain = duck;
     last.own = this.worldGain;
     this.sink.world(this.worldGain * duck, now, last.rampS);

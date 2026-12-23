@@ -400,7 +400,7 @@ interface TrackedContact {
    * times a second and leave it invisible.
    */
   firstSeenMs: number;
-  /** The last server tick it was held at Tier 4, or null while it never has been. */
+  /** The last server tick it was held at Tier 4, or null while it never has been or its lock was called off. */
   trackTick: number | null;
 }
 
@@ -2311,8 +2311,8 @@ export class EchoRenderer {
    * wherever the player was looking.
    */
   private ownPing: { x: number; y: number; atMs: number } | null = null;
-  /** Whether each own hull was quiet on the last snapshot (docs/audio-direction.md §4). */
-  private readonly wasQuiet = new Map<number, boolean>();
+  /** Own hulls that have been under way since they were last heard to go quiet (docs/audio-direction.md §4). */
+  private readonly swellOwed = new Set<number>();
   /** Where the player's own depots stand or lately stood, and the tick each was last seen working. */
   private readonly ownDepots = new Map<number, { x: number; y: number; tick: number }>();
   /** Live exposure strikes: bearing and the moment they landed. */
@@ -6206,7 +6206,7 @@ export class EchoRenderer {
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
-    this.wasQuiet.clear();
+    this.swellOwed.clear();
     this.ownDepots.clear();
     this.tracked.clear();
     this.trackHits.reset();
@@ -6368,6 +6368,18 @@ export class EchoRenderer {
     // contacts it found are described.
     const own = this.selfAudioFrame(snapshot, now);
     const echoes = new Map(own.returns.map((echo) => [echo.contactId, returnDelayS(echo.rangeM)]));
+    // A lock says that this became exact, and one still waiting for its echo is not
+    // said of a contact the water no longer holds: a hull the ping found and lost
+    // would be told as a track a second after it stopped being one. It has not been
+    // acquired either, so if it comes back it locks then.
+    const calledOff: number[] = [];
+    for (const [id, at] of this.lockFlash) {
+      const entry = this.tracked.get(id);
+      if (at <= now || entry?.trackTick === snapshot.tick) continue;
+      this.lockFlash.delete(id);
+      if (entry !== undefined) entry.trackTick = null;
+      calledOff.push(id);
+    }
     const locks = new Map<number, number>();
     let waiting = 0;
     for (const id of acquired) {
@@ -6377,7 +6389,10 @@ export class EchoRenderer {
       locks.set(id, inS);
       this.lockFlash.set(id, now + inS * 1000);
     }
-    this.callbacks.onContactAudio(this.contactAudioFrame(snapshot.tick, now, locks));
+    this.callbacks.onContactAudio({
+      ...this.contactAudioFrame(snapshot.tick, now, locks),
+      calledOff,
+    });
     this.callbacks.onSelfAudio(own);
     this.noteOwnDepots(snapshot.tick);
     this.callbacks.onMarkAudio(this.markIntensity());
@@ -6532,10 +6547,16 @@ export class EchoRenderer {
       // A hull with its drive cut is quieter than one running silent, and the
       // order that cuts it ends the silent running, so a fleet that went a step
       // further used to hear the ocean close again (#2229).
-      const quiet = unit.silentRunning || unit.engineOff;
-      if (!quiet) allSilent = false;
-      if (quiet && this.wasQuiet.get(unit.id) === false) quieted = true;
-      this.wasQuiet.set(unit.id, quiet);
+      const posture = unit.silentRunning || unit.engineOff;
+      if (!posture) {
+        allSilent = false;
+        this.swellOwed.add(unit.id);
+      } else if (isQuiet(posture, unit.sig) && this.swellOwed.delete(unit.id)) {
+        // Once it has gone quiet, and not when it is told to: with a shot still
+        // ringing or a dive to finish it is as loud as it was. And once for the
+        // order, or every shot of a hull with its drive cut would be another.
+        quieted = true;
+      }
       const sour = unit.sourS ?? 0;
       if (sour > worstSour) worstSour = sour;
     }

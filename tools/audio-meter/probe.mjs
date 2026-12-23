@@ -102,6 +102,10 @@ for (const [name, tier] of [
     contacts: [contact(1, tier)],
   }));
 }
+/** The faintest the bus gets of something live: made out better, and far off. */
+add('contact:far-known', { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+  contacts: [contact(1, Tier.Bearing, { rangeM: 6000 })],
+}));
 const crowd = Array.from({ length: 12 }, (_, i) =>
   contact(i, i % 3 === 0 ? Tier.Contact : Tier.Bearing, {
     ...(i % 3 === 0 ? {} : { bearing: i, rangeM: 700 + 250 * i }),
@@ -160,7 +164,7 @@ for (const [name, self, tuned] of [
 }
 
 // --- §6: residue, where its margin is hardest to keep -------------------------
-// Against `contact:tier1-known`, the faintest thing the contact bus says. One kind
+// Against `contact:tier1-known`, the one contact whose level never moves. One kind
 // at a time is not enough: they lie in one place, and it was the sum that broke it.
 for (const [name, marks] of [
   ...Object.entries(EchoMarkKind)
@@ -217,14 +221,18 @@ cue('ping', 'self', { events: happened(SelfEventKind.Ping) });
 /**
  * A ping and all it finds: the contacts arrive with the transmission, and the
  * echoes and the locks after it. One thing the player did, on two buses, and the
- * one that comes nearest to the strike (§12).
+ * one that comes nearest to the strike (§12), nearest of all in a trench, where
+ * every one of them is heard twice.
  */
-const FOUND_M = [250, 400, 550, 700, 320, 480];
-for (const count of [2, FOUND_M.length]) {
-  const found = FOUND_M.slice(0, count).map((rangeM, id) =>
-    contact(id, Tier.Track, { rangeM, bearing: 0.9 * id })
+for (const [name, foundM, biome] of [
+  ['finding-2', [120, 200], Biome.OpenWater],
+  ['finding-6', [120, 200, 400, 550, 700, 320], Biome.OpenWater],
+  ['in-a-trench', [60, 100, 140, 180, 90], Biome.AbyssalTrench],
+]) {
+  const found = foundM.map((rangeM, id) =>
+    contact(id, Tier.Track, { rangeM, biome, bearing: 0.7 * id })
   );
-  add(`cue:ping-finding-${count}`, { bus: ['self', 'contact'], seconds: CUE_S + 3 }, (_, i) => ({
+  add(`cue:ping-${name}`, { bus: ['self', 'contact'], seconds: CUE_S + 3 }, (_, i) => ({
     self: {
       fleetSig: i >= AT && i < AT + 3 * SIM.ECHO_HZ ? 95 : 5,
       events: i === AT ? happened(SelfEventKind.Ping) : [],

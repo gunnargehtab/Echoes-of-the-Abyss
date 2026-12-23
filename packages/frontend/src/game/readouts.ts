@@ -223,7 +223,7 @@ export function bandDetail(label: string, worldGain: number): string {
 }
 
 /**
- * docs/ui-ux.md §11's parity table — "being tracked, continuously".
+ * docs/ui-ux.md §10 — the strip's `TRACKED ×n`.
  *
  * The count is the easiest thing on the strip to read backwards, and the line
  * exists mostly to stop that: `TRACKED ×3` is three things **of yours** held at

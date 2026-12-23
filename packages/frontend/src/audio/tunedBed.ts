@@ -85,8 +85,8 @@ export const TUNED = {
   /** The third, likewise, and quieter again — it is the rarest of the three. */
   THIRD_LEVEL: 0.55,
   /**
-   * Ceiling on the corridor voice, linear — 10 dB over the water it is written
-   * into, and still under a contact.
+   * Ceiling on the corridor voice, linear — 10 dB of gain over the water it is
+   * written into, and under a contact arriving.
    *
    * The corridor is the player's own instrument and §8 makes it a warning, so
    * it may not be as quiet as the ground. It may not be louder than a contact

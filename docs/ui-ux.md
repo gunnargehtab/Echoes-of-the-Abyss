@@ -1475,7 +1475,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | Tier-2 wash, panned at partial authority | Blurred blob at the reported position; log row carries bearing and approximate range |
 | Tier-3 voice half out from behind the water, and with §14's toggle on its faction drive signature | Faction-coloured mark with its glyph; log row names the faction and unit class |
 | Tier-4 voice with nothing in front of it | Resolved silhouette with heading; log row in threat colour |
-| **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo (#2229) |
+| **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo, and a contact the water has lost by then gets neither (#2229). A hull that only the ping was hearing leaves the world view when the ping's three seconds are up, so one found past about 700 m takes the end of its brackets with it (§4, #1993) |
 | A first thump struck harder than the rest — a contact that has just arrived | The mark fading in and the log row for the detection; for one heard again after ten seconds, its marker back at full (below) |
 | A voice fading as its contact goes stale | Ghost marker fading on the same clock, `PERSISTENCE.GHOST_MARKER_DECAY_S` |
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
@@ -2256,8 +2256,8 @@ because the score is a function of a match and a menu has none. Nothing sounds b
 first click or keypress, which is autoplay policy rather than a choice.
 
 One consequence is worth naming: the Master and Music sliders below are now audible *while
-you move them*, on the screen you move them on, and so is Mono. Every other control in the table
-changes something you can only hear in the water.
+you move them*, on the screen you move them on, and so are Mono and the speaker profile. Every other
+control in the table changes something you can only hear in the water.
 
 ### Settings, v1
 
@@ -2270,6 +2270,7 @@ the screen, not a technology.
 | Music · World · Self · Speech · UI | 0 dB max | Per-bus trims ([audio-direction.md](audio-direction.md) §11 — independent buses; Speech is the voice in the water, §13) |
 | Contacts | up to **+12 dB** | The one boostable bus, per the same section; the boost trades headroom for audibility and is capped so the true-peak target survives |
 | Mono audio | toggle | The mix's existing mono spatialisation — a rendering choice, never a loss (§11) |
+| Speaker profile | toggle | [audio-direction.md](audio-direction.md) §11's small-speaker mix: the low band carried on its harmonics, for a phone's or a laptop's own speaker. **On by default** where the device implies one, and until the player touches it |
 | Visual-first | toggle | Removes the §1.3 fade-in delay so marks arrive at ≤ 30 ms (§11) |
 | Colour vision | standard · deuteranopia · protanopia · tritanopia | The four palettes in [style-neon-noir.md](style-neon-noir.md); tier *shape* never moves, only its ink (§11) |
 | UI scale | 75–200% | A transform on the HUD layer and the DOM panels, never on the world, held where the window is too short for it (§11) |

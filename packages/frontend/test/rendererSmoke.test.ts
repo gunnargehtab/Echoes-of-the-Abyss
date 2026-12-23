@@ -7568,6 +7568,37 @@ describe('what the mix is told', () => {
     }
   });
 
+  it('calls off the lock of a hull that is lost before its echo, and locks it when it is back', async () => {
+    // Found at 700 m and gone from the water a second later, a hull was told as a
+    // track by a tone with no brackets to it, another second after that.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const flash = (world.chart as unknown as { lockFlash: Map<number, number> }).lockFlash;
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const found = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      const lockIn = (frame: ContactAudioFrame, id: number) =>
+        frame.entries.find((e) => e.id === id)!.lockInS;
+      const both = [found(821, 700), found(822, 800)];
+      heard({
+        units: [hull],
+        contacts: both,
+        selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+      });
+      assert.ok(flash.has(821) && flash.has(822), 'the premise: both wait for their echo');
+      assert.deepEqual(heard({ units: [hull], contacts: [both[1]!] }).calledOff, [821]);
+      assert.ok(!flash.has(821), 'its brackets still close on empty water');
+      assert.ok(flash.has(822), 'and the other waits for its own');
+      const back = heard({ units: [hull], contacts: both });
+      assert.equal(lockIn(back, 821), 0, 'nobody was ever told it is a track');
+      assert.equal(lockIn(back, 822), undefined);
+      assert.deepEqual(back.calledOff, []);
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('hears no echo off water its ping has just shown to be empty', async () => {
     // A ping resolves everything in its radius on the tick it goes out, so a track
     // still fading on the chart and missing from that snapshot has gone. To ask
@@ -7598,14 +7629,20 @@ describe('what the mix is told', () => {
     try {
       const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
       const [first, second] = cannedSnapshot().units;
-      const units = (silentRunning: boolean) => [{ ...first!, silentRunning }, second!];
-      own({ units: units(false) });
-      assert.equal(own({ units: units(true) }).quieted, true);
-      assert.equal(own({ units: units(true) }).quieted, false, 'staying quiet is not going quiet');
-      own({ units: units(false) });
-      assert.equal(own({ units: units(true) }).quieted, true);
-      // Cutting the drive ends the silent running, and is quieter than it.
       const off = { silentRunning: false, engineOff: true };
+      const quieted = (over: Partial<OwnUnit>): boolean =>
+        own({ units: [{ ...first!, ...over }, second!] }).quieted === true;
+      quieted({ silentRunning: false, sig: 48 });
+      assert.equal(quieted({ silentRunning: true, sig: 5 }), true);
+      assert.equal(quieted({ silentRunning: true, sig: 5 }), false, 'staying so is not going so');
+      // §4: quiet is the posture "and being quiet in it". A hull diving at 72 cut its
+      // drive, and the sea opened over a plant and a label at full.
+      quieted({ silentRunning: false, sig: 48 });
+      assert.equal(quieted({ ...off, sig: 72 }), false, 'the order is not the quiet');
+      assert.equal(quieted({ ...off, sig: 4 }), true);
+      assert.equal(quieted({ ...off, sig: 34 }), false, 'a stopped hull may fire');
+      assert.equal(quieted({ ...off, sig: 4 }), false, 'and each shot is not another order');
+      // Cutting the drive ends the silent running, and is quieter than it.
       const dark = own({
         units: [
           { ...first!, ...off },

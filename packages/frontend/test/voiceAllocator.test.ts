@@ -80,8 +80,8 @@ describe('voice allocator', () => {
   });
 
   it('gives news a voice whatever has them, and news never takes one from news (#2229)', () => {
-    // One first detection in five was refused in a counted skirmish, and in
-    // others half: the log said HEARD and nothing had been. A bus full of tracks
+    // A third of first detections were refused in counted skirmishes, and in some
+    // matches half: the log said HEARD and nothing had been. A bus full of tracks
     // is a bus full of things the player knows, and can see.
     const allocator = new VoiceAllocator(3);
     fill(allocator, ResolutionTier.Track, 0);

@@ -81,6 +81,11 @@ export interface ContactAudioFrame {
   /** Server tick this snapshot resolved on. */
   tick: number;
   entries: ContactAudioEntry[];
+  /**
+   * Contacts whose lock was still waiting for its echo and that are a track no
+   * longer. The renderer's call, as the lock was, and its brackets are gone with it.
+   */
+  calledOff?: readonly number[];
 }
 
 /**
@@ -175,7 +180,7 @@ export class ContactMixer {
   private readonly live = new Map<number, VoiceLike>();
   private readonly known = new Map<number, Remembered>();
   /** Echoes and locks still to land, by the contact they came off. */
-  private coming: { contactId: number; at: number; sound: Coming }[] = [];
+  private coming: { contactId: number; at: number; sound: Coming; lock: boolean }[] = [];
   /** Audio-clock time the last arrival stops being news. */
   private arrivedUntil = 0;
   /** What the last arrivals cost over what `load` charges each for, and until when — `loadAt`. */
@@ -256,9 +261,10 @@ export class ContactMixer {
    * `underACue` is whether a cue of the player's own is sounding. A voice is charged
    * for a quarter of its period, the part of it that sounds, and what a ping finds
    * arrives on the ping's own snapshot: all of it inside half a second and under
-   * the door. The two are one thing the player did, so each arrival past the first
-   * is charged whole until it has landed. On the quarter, a ping that found four
-   * was louder on a phone than being lit (#2229).
+   * the door. The two are one thing the player did, so an arrival is charged whole
+   * until it has landed. On the quarter, a ping that found four was louder on a
+   * phone than being lit, and with the first of them let off, one that found two
+   * alongside in a trench still was (#2229).
    */
   loadAt(now: number, underACue = false): number {
     let sum = underACue && now < this.landing.until ? this.landing.load : 0;
@@ -345,7 +351,6 @@ export class ContactMixer {
       const inputs = this.inputsFor(entry);
       const known = this.known.get(entry.id)!;
       if (news && !known.said) {
-        known.said = true;
         inputs.breaksInS = turn++ * ARRIVAL_GAP_S;
         if (known.arrived) {
           // The first of several has the accent for all of them. Seven thumps each
@@ -355,20 +360,32 @@ export class ContactMixer {
           this.arrivedUntil = now + NEWS_S;
         }
       }
+      // It is being heard, whether or not it was still news when a voice came
+      // free. One that was not is announced by nothing, and by no later news either.
+      known.said = true;
       voice.update(inputs, now);
     }
     if (this.live.size === 0) this.arrivedUntil = 0;
-    if (turn > 1) {
+    if (turn > 0) {
       const until = now + turn * ARRIVAL_GAP_S + THUMP.HOLD_S + 2 * THUMP.DECAY_S;
-      this.landing = { load: (turn - 1) * (1 - THUMP.DUTY), until };
+      this.landing = { load: turn * (1 - THUMP.DUTY), until };
     }
 
     this.placeComing(frame, now);
   }
 
-  /** Stand everything still to land where its contact is now, and add this tick's locks to it. */
+  /**
+   * Stand everything still to land where its contact is now, let go of the locks
+   * that are called off, and add this tick's.
+   */
   private placeComing(frame: ContactAudioFrame, now: number): void {
-    this.coming = this.coming.filter(({ at }) => at > now);
+    const off = new Set(frame.calledOff);
+    this.coming = this.coming.filter(({ contactId, at, sound, lock }) => {
+      if (at <= now) return false;
+      if (!lock || !off.has(contactId)) return true;
+      sound.drop();
+      return false;
+    });
     const pans = new Map(frame.entries.map((entry) => [entry.id, this.panOf(entry)]));
     for (const { contactId, sound } of this.coming) {
       const pan = pans.get(contactId);
@@ -378,13 +395,23 @@ export class ContactMixer {
       // What an acquisition is, the renderer says; no tier below Track can have one.
       if (entry.lockInS === undefined || entry.tier < ResolutionTier.Track) continue;
       const at = now + entry.lockInS;
-      this.follow(entry.id, at, this.playLock(at, pans.get(entry.id)!, levelFor(entry)));
+      this.follow(entry.id, at, this.playLock(at, pans.get(entry.id)!, levelFor(entry)), true);
     }
   }
 
-  /** Move `sound` with its contact until it lands at `at`. The engine hands a ping's echoes here. */
-  follow(contactId: number, at: number, sound: Coming | null): void {
-    if (sound !== null) this.coming.push({ contactId, at, sound });
+  /**
+   * Move `sound` with its contact until it lands at `at`. The engine hands a ping's
+   * echoes here. An echo is on its way whatever becomes of what it came off, and a
+   * lock is not: that one says something of the contact as it is.
+   */
+  follow(contactId: number, at: number, sound: Coming | null, lock = false): void {
+    if (sound !== null) this.coming.push({ contactId, at, sound, lock });
+  }
+
+  /** What has not sounded yet does not. */
+  private dropComing(now: number): void {
+    for (const { at, sound } of this.coming) if (at > now) sound.drop();
+    this.coming = [];
   }
 
   /**
@@ -393,16 +420,20 @@ export class ContactMixer {
    * does not.
    */
   letGo(now: number): void {
-    for (const { at, sound } of this.coming) if (at > now) sound.drop();
-    this.coming = [];
+    this.dropComing(now);
     this.update({ tick: 0, entries: [] }, now);
   }
 
   /**
    * Note a picture nobody could hear, so that a hidden tab coming back is not
    * told of everything it missed as though all of it had just happened.
+   *
+   * Nor of what it had pinged for. An echo and a lock are on a clock that has
+   * stopped, and however long the tab is away they are as far off when it returns:
+   * the answers of a ping came in over a chart that had been empty for ten minutes.
    */
-  miss(frame: ContactAudioFrame): void {
+  miss(frame: ContactAudioFrame, now: number): void {
+    this.dropComing(now);
     const present = new Set(frame.entries.map((entry) => entry.id));
     for (const id of [...this.known.keys()]) if (!present.has(id)) this.known.delete(id);
     for (const entry of frame.entries) {
@@ -483,8 +514,7 @@ export class ContactMixer {
 
   /** Stop everything — match end, context loss, or a muted mix. */
   clear(now: number): void {
-    for (const { at, sound } of this.coming) if (at > now) sound.drop();
-    this.coming = [];
+    this.dropComing(now);
     for (const voice of this.live.values()) voice.stop(now);
     this.live.clear();
     this.known.clear();

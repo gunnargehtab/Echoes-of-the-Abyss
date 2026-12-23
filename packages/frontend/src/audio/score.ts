@@ -147,8 +147,8 @@ const SCORE_CEILING = 0.47;
  * (tools/audio-meter), which is #663's fault in a new layer, and through the
  * speaker profile it came back as a comb of harmonics above 260 Hz — inside
  * the register §10 keeps music out of. Here it is felt on a system that
- * reaches 31 Hz and nearly nothing on one that does not. It came down as the
- * ceiling over it went up (#2229), so the pedal itself has not moved.
+ * reaches 31 Hz and nearly nothing on one that does not. It went up as the
+ * ceiling over it came down (#2229), so the pedal itself has not moved.
  */
 const PEDAL_GAIN = 0.032;
 

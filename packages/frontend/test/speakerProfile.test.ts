@@ -268,7 +268,7 @@ describe('the speaker profile: the graph', () => {
   });
 
   it('is in the graph only while it can be heard, and joins and leaves it silently', () => {
-    // Four-times oversampled shapers and nine filters, rendered whether or not
+    // Four-times oversampled shapers and seven filters, rendered whether or not
     // the setting is on, were 44% of a quiet mix on every desktop (#2229). An
     // edge under a running mix is a click unless its own gain is nothing, so
     // what is asserted is the order: joined before the fade, parted after it.

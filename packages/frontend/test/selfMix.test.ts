@@ -12,7 +12,16 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIVE_SONAR, LID, PERSISTENCE, SIM, SelfEventKind, type SelfEvent } from '@echoes/shared';
+import {
+  ACTIVE_SONAR,
+  LID,
+  PERSISTENCE,
+  SILENT_RUNNING,
+  SIM,
+  SelfEventKind,
+  UNIT_STATS,
+  type SelfEvent,
+} from '@echoes/shared';
 import {
   BED_TRIM,
   SELF_BANDS,
@@ -44,12 +53,16 @@ import { PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 function recorder() {
   const calls: string[] = [];
   const worldGains: number[] = [];
+  const worldRamps: number[] = [];
   const returns: { at: number; pan: number; near: number; contactId?: number }[] = [];
   const guns: { at: number; guns: number }[] = [];
   const sourMixes: SourMix[] = [];
   const sink: SelfSink = {
     bed: () => calls.push('bed'),
-    world: (gain) => worldGains.push(gain),
+    world: (gain, _now, rampS) => {
+      worldGains.push(gain);
+      worldRamps.push(rampS);
+    },
     transmit: () => calls.push('transmit'),
     routinePing: () => calls.push('routinePing'),
     ret: (at, pan, near, contactId) => returns.push({ at, pan, near, contactId }),
@@ -61,7 +74,7 @@ function recorder() {
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
   };
-  return { sink, calls, worldGains, returns, guns, sourMixes };
+  return { sink, calls, worldGains, worldRamps, returns, guns, sourMixes };
 }
 
 function frame(over: Partial<SelfAudioFrame> = {}): SelfAudioFrame {
@@ -586,8 +599,8 @@ describe('one cue for one thing that happened (#2229)', () => {
   });
 
   it('opens it though a contact has just arrived, and not though the player is being lit', () => {
-    // "Whatever the rest are doing". A contact claims the water on two ticks in
-    // five, so as often as not the swell was the bus coming back to where it was.
+    // "Whatever the rest are doing". A contact claims the water for nearly half of a
+    // match, so as often as not the swell was the bus coming back to where it was.
     const { sink, worldGains } = recorder();
     const mixer = new SelfMixer(sink);
     const under = (rung: 'contact' | null, now: number): number => {
@@ -609,6 +622,44 @@ describe('one cue for one thing that happened (#2229)', () => {
       9
     );
     assert.ok(under(null, 9) < open, 'nothing holds the water open over an exposure');
+  });
+
+  it('opens it as fast over an arrival as over nothing', () => {
+    // Lifting the arrival's claim is a rise like any other, and the slow ramp for
+    // those was still 1.6 dB short when the three seconds were up.
+    const swell = (rung: 'contact' | null): { gain: number; rampS: number } => {
+      const { sink, worldGains, worldRamps } = recorder();
+      const mixer = new SelfMixer(sink);
+      mixer.update(frame({ tick: 12, fleetSig: 30 }), 0);
+      mixer.applyChain(rung, 0);
+      mixer.update(frame({ tick: 24, fleetSig: 30, quieted: true }), 0.2);
+      mixer.applyChain(rung, 0.2);
+      return { gain: worldGains.at(-1)!, rampS: worldRamps.at(-1)! };
+    };
+    assert.deepEqual(swell('contact'), swell(null));
+  });
+
+  it('opens it once for an order given with a shot still ringing', () => {
+    // A hull told to be silent is quiet a second later, and the one stopped beside it
+    // rings on for another. The swell ran out before the wait did, so the sea opened,
+    // shut and opened again with the label reading the same throughout.
+    const orderedS = 1;
+    for (const ringsS of [orderedS, 1.8]) {
+      const labels: string[] = [];
+      const { sink, worldGains } = recorder();
+      const mixer = new SelfMixer({ ...sink, bed: (mix) => labels.push(mix.label) });
+      for (let tick = 0; tick < 12 * SIM.ECHO_HZ; tick++) {
+        const now = tick / SIM.ECHO_HZ;
+        const over = { fleetSig: now < ringsS ? 70 : 4, quieted: now === orderedS };
+        mixer.update(frame({ tick: tick * 12, silentRunning: true, ...over }), now);
+        mixer.applyChain(null, now);
+      }
+      const open = worldGains.map((gain) => gain > 1);
+      const from = ringsS * SIM.ECHO_HZ;
+      assert.equal(open.indexOf(true), from, `the force is quiet at ${ringsS} s`);
+      assert.ok(!open.slice(from).includes(false), 'the sea opened, and shut again');
+      assert.equal(labels[from], 'silent running', 'and the plant goes with it');
+    }
   });
 
   it('is silent only while it is quiet, whatever posture it is in', () => {
@@ -636,15 +687,25 @@ describe('one cue for one thing that happened (#2229)', () => {
   });
 
   it('does not swap the plant for the sea with every shot of a stopped fleet', () => {
-    // Weapons work with the drive cut, and each shot is loud for two seconds.
-    const labels: string[] = [];
-    const { sink } = recorder();
-    const mixer = new SelfMixer({ ...sink, bed: (mix) => labels.push(mix.label) });
-    for (let tick = 0; tick < 30 * SIM.ECHO_HZ; tick++) {
-      const fleetSig = (tick / SIM.ECHO_HZ) % 4 < 2 ? 34 : 4;
-      mixer.update(frame({ tick: tick * 12, fleetSig, silentRunning: true }), tick / SIM.ECHO_HZ);
+    // Weapons work with the drive cut, and each shot is loud for two seconds. Held to
+    // every gun in the roster: with a wait three seconds long the sea opened and shut
+    // on every shot of a Bulwark's.
+    const loudS = SILENT_RUNNING.BREAK_SILENCE_DURATION_S;
+    const reloads = new Set(Object.values(UNIT_STATS).map((unit) => unit.attackCooldownS));
+    for (const reloadS of [...reloads].filter((reload) => reload > loudS)) {
+      const labels: string[] = [];
+      const { sink } = recorder();
+      const mixer = new SelfMixer({ ...sink, bed: (mix) => labels.push(mix.label) });
+      for (let tick = 0; tick < 60 * SIM.ECHO_HZ; tick++) {
+        const now = tick / SIM.ECHO_HZ;
+        const fleetSig = now % reloadS < loudS ? 34 : 4;
+        mixer.update(frame({ tick: tick * 12, fleetSig, silentRunning: true }), now);
+      }
+      assert.ok(
+        !labels.includes('silent running'),
+        `the sea opened between shots ${reloadS} s apart`
+      );
     }
-    assert.ok(!labels.slice(1).includes('silent running'), 'the sea opened between two shots');
   });
 
   it('keeps an engagement that opened behind a hidden tab one engagement', () => {

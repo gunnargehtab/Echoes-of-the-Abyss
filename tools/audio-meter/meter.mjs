@@ -22,11 +22,15 @@
  * an `OfflineAudioContext` and ticked while it renders (probe.mjs); the metering
  * is Node's (loudness.mjs, spectrum.mjs), so the numbers are reproducible
  * arithmetic over samples rather than anything the browser decided. The noise in
- * the mix is not: two runs of one case agree to about half a decibel.
+ * the mix is not: two runs of one case agree to about half a decibel. Each case
+ * is given a fresh page, because where a contact's cycle starts is counted for as
+ * long as one lives: rendered after others, a ping and what it finds read up to a
+ * decibel and a half louder or quieter than alone.
  *
  * Every reading is **at the output**, through the master gain and the ceiling,
- * with one bus up and the rest at zero except where the case is a scene. So a
- * layer and the mix it is part of are read on one scale.
+ * with one bus up and the rest at zero, or the two that one act comes out of, or
+ * all of them where the case is a scene. So a layer and the mix it is part of are
+ * read on one scale.
  */
 
 import { createRequire } from 'node:module';
@@ -136,6 +140,7 @@ const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const rows = [];
 let failed = false;
 try {
+  const load = (page) => page.goto(`http://127.0.0.1:${port}/`);
   const open = async () => {
     // A context apiece: pages in one share a process, and would take turns.
     const page = await (await browser.newContext()).newPage();
@@ -143,7 +148,7 @@ try {
       console.error(`page error: ${error.message}`);
       failed = true;
     });
-    await page.goto(`http://127.0.0.1:${port}/`);
+    await load(page);
     return page;
   };
   const first = await open();
@@ -157,6 +162,7 @@ try {
   const queue = [...wanted];
   const work = async (page) => {
     for (let name = queue.shift(); name !== undefined; name = queue.shift()) {
+      await load(page);
       const channels = await page.evaluate(
         ([caseName, options]) => globalThis.audioMeter.render(caseName, options),
         [name, { seconds, profile }]

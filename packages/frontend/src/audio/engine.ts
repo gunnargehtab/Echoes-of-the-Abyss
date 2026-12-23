@@ -793,7 +793,9 @@ export class AudioEngine {
    */
   private dropPending(): void {
     if (this.pendingSelf !== null) this.selfMixer?.miss(this.pendingSelf);
-    if (this.pendingFrame !== null) this.mixer?.miss(this.pendingFrame);
+    if (this.pendingFrame !== null) {
+      this.mixer?.miss(this.pendingFrame, this.context?.currentTime ?? 0);
+    }
     this.pendingFrame = null;
     this.pendingMarks = null;
     this.pendingTuned = null;

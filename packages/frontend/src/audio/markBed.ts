@@ -29,18 +29,19 @@ const BAND = { lowHz: 120, highHz: 800 } as const;
  *
  * §6 requires marks sit "at least 6 dB below the live contact bus", and the
  * place that is hardest to keep is Silent Running, which lifts everything on
- * this bus by 6 (§4). The margin is this number's alone, and it is set by what
- * it measures, against the faintest thing that bus says: one contact at Tier 1
- * that is no longer news (tools/audio-meter, `residue:*`). It used to lean on the
- * contact duck, which held while the duck was on for the whole of a match and is
- * no longer (#2229).
+ * this bus by 6 (§4). The margin is this number's alone, and it is set by what it
+ * measures, against one contact at Tier 1 that is no longer news, whose level never
+ * moves (tools/audio-meter, `residue:*`). One made out better and kilometres off is
+ * fainter, and there it is 4 or 5. It used to lean on the contact duck, which held
+ * while the duck was on for the whole of a match and is no longer (#2229).
  */
 export const MARK_CEILING = 0.135;
 
 /**
  * How soon residue is all there is to hear of it, per mark. TUNABLE.
  *
- * One fresh mark is nine tenths of the ceiling. §6 has two failures in it, and a
+ * One mark at full strength is nine tenths of the ceiling, and a battle site as it
+ * is met, at about a fifth, is two fifths of it. §6 has two failures in it, and a
  * ceiling low enough that a pile of them is never a contact would, on a gentler
  * curve, make one of them nothing.
  */

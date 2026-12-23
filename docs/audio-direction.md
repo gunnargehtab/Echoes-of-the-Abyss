@@ -33,7 +33,7 @@ The fade-in is not decoration; it is the budget that keeps the precedence law tr
 
 **Several arrivals are said in turn** (#2229). A ping, or a match's first snapshot, resolves everything on one tick, and struck together seven contacts were one blow, louder than the exposure strike that §5 keeps for the loudest thing in the game. So the one worth most is heard inside the 30 ms and the rest follow 50 ms apart.
 
-That bends the first law for a crowd, and this is how far. The fourth is heard as its minimap mark begins to show and the eighth as that mark is nearly full, and a ninth is seen and not heard, because the bus holds eight (§12). In counted skirmishes that is two to four first detections in a hundred. The other way out was to hold a crowd's marks back for its thumps, and every one of them would have been known later for it.
+That bends the first law for a crowd, and this is how far. The fourth is heard as its minimap mark begins to show and the eighth as that mark is nearly full, and a ninth on that tick is seen and not heard while the eight are news, because the bus holds eight (§12). In counted skirmishes three or four first detections in a hundred are heard after their mark has begun. As many again come while the bus is full of other news, and are said when a voice comes free, within two and a half seconds. The other way out was to hold a crowd's marks back for its thumps, and every one of them would have been known later for it.
 
 **Failure mode this prevents:** if the eye leads, players stop listening within one match, the mix becomes ambience, and the Echo Layer degrades into a conventional fog-of-war with a nice soundtrack.
 
@@ -56,7 +56,7 @@ The voice of Tier 1 and Tier 2 is a thump with water either side of it: under ha
 
 With §8's families switched off, which is how the game ships, the same thump carries every tier, a little higher from Tier 2 up, and what tells the tiers apart is the water in front of it. Tier 2 adds the wash. Tier 3 lifts half the veil off the two of them and Tier 4 the rest. From Tier 2 up, where the server sent a range, the low-pass comes down with distance as well as the level, and stops above the thump's own partials: a contact a small speaker can no longer find is not further off, it is gone.
 
-**The lock is one event, on the screen and in the ear.** The tone and the acquisition brackets ([ui-ux.md](ui-ux.md) §11) are timed by one rule. A track is acquired when it is first held at Tier 4, and again only after ten seconds without it, since a contact at the edge of the tier crosses it for as long as it is there. Found by the player's own ping, both wait for its echo (§5). The tone is no part of the contact's voice, because not every track has one (§12): sounded through it, one lock in five was brackets and silence (#2229).
+**The lock is one event, on the screen and in the ear.** The tone and the acquisition brackets ([ui-ux.md](ui-ux.md) §11) are timed by one rule. A track is acquired when it is first held at Tier 4, and again only after ten seconds without it, since a contact at the edge of the tier crosses it for as long as it is there. Found by the player's own ping, both wait for its echo (§5), and a contact the water has lost by then gets neither: a lock says that this became exact, and of a hull already gone it would be the mix sounding surer than the server is (§1). The tone is no part of the contact's voice, because not every track has one (§12): sounded through it, one lock in five was brackets and silence (#2229).
 
 ### News
 
@@ -101,9 +101,9 @@ Each row is made of what it names, so a player hears which band they are in and 
 
 Silent Running inverts it: the plant drops to **−18 dB** over 600 ms, 19 dB under full plant and 3 under a hull at rest, and the world bus opens **+6 dB**. The world gets louder because you got quieter, and the first time a player toggles it the map audibly fills with things that were always there (§9, "The water itself"). That moment is the sales pitch for the entire system.
 
-**A hull going quiet is heard whatever the rest are doing** (#2229). The inversion belongs to a force that is quiet all together, so that the plant, the HUD and the score agree about it, and in eighty thousand counted ticks of skirmish that never once happened: something is always harvesting. So one hull going quiet swells the world bus by the same 6 dB for three seconds, over a contact that has just arrived as well, and then the mix agrees with the HUD again.
+**A hull going quiet is heard whatever the rest are doing** (#2229). The inversion belongs to a force that is quiet all together, so that the plant, the HUD and the score agree about it, and in eighty thousand counted ticks of skirmish that never once happened: something is always harvesting. So one hull going quiet swells the world bus by the same 6 dB for three seconds, over a contact that has just arrived as well, and then the mix agrees with the HUD again. It is heard once for each order, and when the hull has gone quiet rather than when it is told to: with a shot still ringing it is as loud as it was.
 
-**Quiet is running silent, or having no drive on at all, and being quiet in it.** Cutting the drive ends the silent running, and a fleet that went that step further used to hear the ocean close. But neither posture hushes a hull that is loud for another reason: a stopped one still fires, sings and dives ([systems-echo.md](systems-echo.md) §6). So a force in either that reads over the table's first row is mixed, scored and labelled as what it reads. The mix waits for three quiet seconds before it is silent again, or a gunfight between stopped hulls would shut the sea and open it with every shot.
+**Quiet is running silent, or having no drive on at all, and being quiet in it.** Cutting the drive ends the silent running, and a fleet that went that step further used to hear the ocean close. But neither posture hushes a hull that is loud for another reason: a stopped one still fires, sings and dives ([systems-echo.md](systems-echo.md) §6). So a force in either that reads over the table's first row is mixed, scored and labelled as what it reads. The mix waits before it is silent again for longer than the slowest gun takes to reload, about four and a half seconds, or a gunfight between stopped hulls would shut the sea and open it with every shot. An order ends the wait.
 
 ### The Lid — sour exposure
 
@@ -119,7 +119,7 @@ It is three sounds because the mechanic is three states, and the split matters m
 
 **The souring texture claims no precedence rung.** It is bed, and a bed that ducked the contact bus would make the Lid deafen you — the bands above already own "being loud makes you deaf", and sour exposure is not loudness. The player in the Lid is bleeding, not deaf. Only the bite ducks, and it ducks on the ordinary `self` rung, below the exposure strike: being lit is still the loudest thing that can happen to you.
 
-**§11 is already half paid, and the bite pays the rest.** The screen has carried the Lid since Phase 4 — the ribbon's threat hatch, the card's grace countdown, the `SOUR — BLEEDING` line — so the *states* have their visual equivalents. What had none was the moment, and a player looking at a different hull's card would never have learned it happened. The bite therefore writes an own-force row into the contact log ([ui-ux.md](ui-ux.md) §10) naming the hull, exactly as a blow on the plating does. The ear gets one sound for a simultaneous crossing and the log gets a row per hull, as with every cue of the player's own (§5) — see the paragraph below for why.
+**§11 is already half paid, and the bite pays the rest.** The screen has carried the Lid since Phase 4 — the ribbon's threat hatch, the card's grace countdown, the `SOUR — BLEEDING` line — so the *states* have their visual equivalents. What had none was the moment, and a player looking at a different hull's card would never have learned it happened. The bite therefore writes an own-force row into the contact log ([ui-ux.md](ui-ux.md) §10) naming the hull, exactly as a blow on the plating does. The ear gets one sound for a simultaneous crossing, as with every cue of the player's own (§5), and the log gets a row per hull — see the paragraph below for why.
 
 **It keys to the worst hull in the fleet, like the bed keys to fleet SIG.** Twelve stacked textures would be mud, and the question the bed answers is "is my force in the sour", not "how is hull seven". The bite is per hull, because losing a *particular* hull's grace is news about that hull — but several hulls crossing on the same Echo tick sound once. Six copies of one sound at one instant is not six pieces of news; it is one piece of news at six times the amplitude, which would spend the headroom §12 reserves for exposure.
 
@@ -174,9 +174,9 @@ If a player can mistake a mark for a contact, the mark is mixed wrong. If a play
 
 The beds ride the **world** bus, not the contact bus. Residue is the environment remembering, not a detection — which also means §4's own-noise attenuation makes a loud player deaf to the past exactly as it does to the present. They carry no pan: a bed that panned would claim a bearing the mark layer never resolved. Where residue *is* lives on the screen, which is where [ui-ux.md](ui-ux.md) §11 wants it.
 
-**The 6 dB is held by one ceiling over all four beds**, and where it is hardest to keep: against the faintest thing the contact bus says, one Tier 1 contact that is no longer news, in Silent Running with this bus 6 dB up, on a phone as well as a desk (§12). It used to be kept with the help of the duck a contact put on the water, which held only while anything tracked was a duck (§3, "News"). Kept by each kind for itself it did not hold either: a razed base leaves wreck, battle and wake in one place, and the three together were level with the contact standing in them (#2229). In water that masks a contact the margin is less, since nothing masks the residue.
+**The 6 dB is held by one ceiling over all four beds**, against one Tier 1 contact that is no longer news, in Silent Running with this bus 6 dB up, on a phone as well as a desk (§12). Two contacts are fainter than that one and have less: one made out better and far off, which leaves about 5 dB at three kilometres and 4 at six, and one in water that masks it, since nothing masks the residue. It used to be kept with the help of the duck a contact put on the water, which held only while anything tracked was a duck (§3, "News"). Kept by each kind for itself it did not hold either: a razed base leaves wreck, battle and wake in one place, and the three together were level with the contact standing in them (#2229).
 
-**One fresh mark is nine tenths of that ceiling.** The two ways of getting a mark wrong pull against each other, and a ceiling low enough for a pile of them would, on a gentler curve, make one of them nothing. How much there is, is told at the faint end, where one hauler's hum is still well under four's.
+**One mark at full strength is nine tenths of that ceiling.** The two ways of getting a mark wrong pull against each other, and a ceiling low enough for a pile of them would, on a gentler curve, make one of them nothing. A fallen structure is laid at full strength. A battle site is met at about a fifth of it, which is two fifths of the ceiling, and it is in its rings that it stands out of the water. A wake is fainter by design and is the same sort of noise as the sea it was cut through: in open water the stain on the chart says more of it than the mix does. How much there is, is told at the faint end, where one hauler's hum is still well under four's.
 
 **The player's own depot is not in the hum** (#2229). A depot hums at every delivery, the listener nearest it is the player whose depot it is, and a mark carries no owner ([systems-echo.md](systems-echo.md) §7), so most of the hum anybody heard, 79 to 100% of it by seat in counted skirmishes, was the one economy they need no telling about. A hum within a mark's reach of somewhere the player's haulers unload is left to its stain on the chart, and goes on being for as long as a hum can outlive its depot, or a refinery nobody had heard would start to sound as somebody else's in the moment it was lost.
 
@@ -320,14 +320,14 @@ leaves the fifth alone, and the root and third with it, in the same way it alrea
 contact band alone (§10, "The score").
 
 **Level.** The bed sits 12 dB or more under a contact that is no longer news, 7 on a phone in
-Silent Running, and no louder than the memory of one (§6), which is the right order — the ocean is
+Silent Running and 9 or 10 under one at three kilometres, and no louder than the memory of one (§6), which is the right order — the ocean is
 the least urgent true thing in the mix, and it is still true. Those are loudnesses, read off
 rendered audio (§12), and it is a phone that sets them:
 §11's profile leaves this register 4 dB more than it leaves a contact's. They used to be gains,
 halved from the residue's, and a gain on two pure tones is not to be compared with one on a band of
 noise: full crystal came out level with a contact, over it under Silent Running, and 17 dB over the
 residue (#2229). It rides the **world bus** beside the residue, so §2's chain ducks it under a
-contact and under the player's own cues, though not under a line (§13), and §4's own-noise
+contact arriving and under the player's own cues, though not under a line (§13), and §4's own-noise
 attenuation makes a loud player deaf to the crystal exactly as it makes them deaf to the past. It never pans: the Fields are
 "diffuse, unlocatable" by the table above, and a bed that panned would claim a direction the water
 is defined by not having. It has width instead, and that is where its unrest is: each note holds
@@ -347,7 +347,7 @@ authored point, which is the same choice the formations themselves were given.
 A Standing Wave is two paired Sounding Spires holding an interval between them, and the water
 between them carries at 2.00 ([mission-standing-wave.md](mission-standing-wave.md) §4). **In the
 mix it is a second fifth, placed on the canyon's own root and panned to the line's midpoint.** So
-the megaphone is heard as the thing the ground was already ringing at, made 10 dB louder and given a
+the megaphone is heard as the thing the ground was already ringing at, made louder and given a
 bearing the Fields never had — which is also what it *is*: an absolute PF write, water tuned by
 hand, and the one place in their own country where a Knight's instruments do not lie (§13 of that
 document). It does not scale with the crystal around it, because tuned water is exactly as loud
@@ -573,7 +573,7 @@ match.
 
 **What the mix measures.** `tools/audio-meter` boots the production engine on an offline context,
 ticks it as it renders, and reads the samples back to ITU-R BS.1770-4 with one bus up at a time,
-or all of them. A ceiling is a promise about the loudest instant; a player reaching for the volume
+or the two that one act comes out of, or all of them. A ceiling is a promise about the loudest instant; a player reaching for the volume
 control is answering the other twenty minutes, and nothing in the repository could read that
 number back until #663. It had then built its contact voices itself, with §8's families on and a
 tick apart, so the figures it recorded for the reported scene were of one no player had been
@@ -600,10 +600,15 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 
 The phone column is the loudest 400 ms for what happens once and the integrated figure for what
 goes on. Two runs agree to about half a decibel, since the noise in the mix is not the same noise.
+The loudest moment of a case with several contacts is one of many: it moves by up to a decibel and a
+half with where their cycles start.
 Water turns over too slowly for that, and its rows are read over five minutes, as the score's are.
 
 Three of these are rules and not readings. **The exposure strike is the loudest cue, on either
-output**, a ping with everything it finds included. It had been 10 dB under a broken silence: its
+output**, a ping with everything it finds included. That was swept, from one find to eight, near and
+far: the strike leads by 2 dB or more at the desk and 1 on a phone. A trench is where it comes
+closest, since a contact there is louder and heard twice, and five or more found at once inside
+200 m of one are level with the strike on a phone. It had been 10 dB under a broken silence: its
 strike was an exponential ramp down to nearly nothing, which falls 80 dB in the time it is given
 and so is 20 dB gone a quarter of the way through. **Residue stays 6 dB under a known Tier 1
 contact** (§6), read loudest moment against loudest moment: 7 at the desk and 6 on a phone, however
@@ -628,8 +633,8 @@ peaked at +1.7 dBFS. What a voice costs is what it puts out and not that it exis
 thump sounds for a quarter of its period and an echo fades to nothing, and counting each as one
 turned a live contact down 9 dB under eight echoes of things that had left. Every voice scales
 together, so nothing about which contact is louder than which changes. What arrives under a cue of
-the player's own, as all that a ping finds does, is charged whole past the first until it has
-landed: the ping and its finds are one thing they did.
+the player's own, as all that a ping finds does, is charged whole until it has landed: the ping and
+its finds are one thing they did.
 
 For the law to be true the voices have to *be* out of phase: each starts at its own point in its
 cycle and stands a few cents off the rest, where five tracks found on consecutive ticks had
@@ -639,9 +644,9 @@ into step two seconds later.
 
 **A filter's Q is in decibels here** (#2229). Web Audio reads the `Q` of a low-pass or a high-pass
 that way and every other filter's as a ratio. Butterworth is -3.01, and the 0.707 everybody knows
-is a resonance. Three filters in the output chain were written with the ratio, and stood 1.7 dB
-proud at 88 Hz on the plant's loudest partial and 3.5 dB at 420 Hz in the profile's crossover,
-the middle of the band the hum was reported in.
+is a resonance. The self bus's low cut and the profile's three crossovers were written with the
+ratio, and stood 1.7 dB proud at 88 Hz on the plant's loudest partial and 3.5 dB at 420 Hz in the
+profile's, the middle of the band the hum was reported in.
 
 **The speaker profile** (`speakerProfile.ts`) is a mix option on the output, after master and
 before the ceiling, for a device that cannot play what most of this mix is made of: three quarters
@@ -680,8 +685,8 @@ the sound is the one that was chosen. The knee, likewise, is at 0.175.
 so that one contact's thump is as loud on a phone as the tone it replaced; #663's scene, which had
 seven of those tones in it, comes out 2 dB quieter than the level the player called fine, with 9%
 of it between 60 and 200 Hz. The shelf is what leaves the exposure strike the loudest cue through
-the profile, by nearly a decibel: at 5 dB it would be under a broken silence. It sits **before the knee** and on the direct path only, because after the
-knee it lifts the harmonic path's comb with it (#1603).
+the profile: at 5 dB it would be level with a broken silence. It sits **before the knee** and on the
+direct path only, because after the knee it lifts the harmonic path's comb with it (#1603).
 
 **It defaults on where the device implies a small speaker** — a coarse pointer on a small
 screen, whichever way up it is held — on the same terms `reducedMotion` defaults to the OS preference: a player on a
@@ -825,10 +830,10 @@ about what was not sent.
 snapshot carries and are placed from the ear, where their contacts are heard. A lock's time is
 handed to the tone and to the brackets together. That much is worked out in the renderer, off the
 snapshot, and not asked of the server. **Which pings nobody ordered is asked**, and `SelfEvent.routine`
-answers. It had been read off the hull's SIG, 80 for a picket's cadence against the button's 95
-([systems-echo.md](systems-echo.md) §5), and kelp and a cold shock current add to what a pinging hull
-is heard at where a Spore Veil takes from it: a picket in kelp was the commander's ping, and the
-commander's own beside a veil was a picket's (#2229).
+answers. It cannot be read off the hull's SIG, 80 for a picket's cadence against the button's 95
+([systems-echo.md](systems-echo.md) §5): kelp and a cold shock current add to what a pinging hull is
+heard at where a Spore Veil takes from it, so a picket in kelp would be the commander's ping, and
+the commander's own beside a veil a picket's (#2229).
 
 **Measured** in the headless client, in the prologue and in a skirmish, with eight contact voices
 sounding: **0.1-0.2 ms** per Echo tick at the median and 0.3 ms at the ninetieth percentile,

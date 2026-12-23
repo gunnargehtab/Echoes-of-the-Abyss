@@ -194,8 +194,8 @@ export const SPEAKER_PROFILE = {
    * On the direct path only, so the harmonic path's comb is not lifted with it,
    * and before the knee rather than beside TRIM, because after the knee it lifts
    * the comb all the same. Of the gain, 9 dB leaves the exposure strike the loudest
-   * cue through the profile (§12), by nearly a decibel over a ping and what it
-   * finds. At 5 it is under a broken silence. More than 9 brings the score up as
+   * cue through the profile (§12), by a decibel over a ping and what it finds in open
+   * water. At 5 it is level with a broken silence. More than 9 brings the score up as
    * well, and the score stays under a contact arriving (§10).
    */
   SHELF_HZ: 600,
@@ -320,7 +320,7 @@ const SWITCH_S = 0.12;
  *
  * Both the profile chain and a plain bypass are built, and `set` moves the
  * level between them. The profile is two shapers at four times the rate and
- * nine filters, and wired up regardless it was 44% of what a quiet mix asked of
+ * seven filters, and wired up regardless it was 44% of what a quiet mix asked of
  * the audio thread, on every machine that will never turn it on (#2229).
  */
 export function createSpeakerProfile(

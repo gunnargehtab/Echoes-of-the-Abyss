@@ -370,6 +370,25 @@ describe('a contact is news once', () => {
     assert.ok(claims());
   });
 
+  it('announces nothing later for one that began to sound when it was no longer news', () => {
+    // Nine on a reconnection's first snapshot, and the ninth has the first voice to
+    // come free. A minute on, made out better, it was struck and ducked for as
+    // though it had only then arrived.
+    const { built, send, hold, claims } = drive();
+    const first = Array.from({ length: 8 }, (_, id) => entry({ id, tier: ResolutionTier.Track }));
+    const ninth = (tier: ResolutionTier) => entry({ id: 9, tier });
+    hold(6, ...first, ninth(ResolutionTier.Contact));
+    assert.equal(built.length, 8, 'the premise: it has waited past being news');
+    const rest = first.slice(1);
+    hold(2, ...rest, ninth(ResolutionTier.Contact));
+    assert.equal(built.length, 9);
+    assert.ok(built[8]!.updates.every((inputs) => inputs.breaksInS === undefined));
+    send(...rest, ninth(ResolutionTier.Bearing));
+    assert.equal(built[8]!.last.breaksInS, 0, 'that it is made out better is said');
+    assert.notEqual(built[8]!.last.accent, true, 'and is not an arrival');
+    assert.equal(claims(), false);
+  });
+
   it('gives what a ping finds the ping’s own room, and a crowd that just turns up its own', () => {
     // They land on the ping's snapshot, inside half a second and under its door. As
     // voices that are silent three parts in four, four of them and the ping were
@@ -390,14 +409,14 @@ describe('a contact is news once', () => {
 
   it('remembers what a hidden tab was sent, and is not told of it on the way back', () => {
     const { mixer, built, send, claims } = drive();
-    mixer.miss({ tick: 0, entries: [entry({ id: 1 }), entry({ id: 2 })] });
+    mixer.miss({ tick: 0, entries: [entry({ id: 1 }), entry({ id: 2 })] }, 0);
     send(entry({ id: 1 }), entry({ id: 2 }));
     assert.equal(claims(), false, 'a glance at another tab, and both were announced');
     assert.ok(built.every((voice) => voice.last.breaksInS === undefined));
     // And no more so once neither is news by its own clock.
     for (let i = 0; i < 20; i++) send(entry({ id: 1 }), entry({ id: 2 }));
     const { mixer: other, send: sendOther, claims: otherClaims } = drive();
-    other.miss({ tick: -100 * step, entries: [entry({ id: 1 })] });
+    other.miss({ tick: -100 * step, entries: [entry({ id: 1 })] }, 0);
     sendOther(entry({ id: 1 }));
     assert.equal(otherClaims(), false, 'what happened behind a hidden tab was announced on return');
     assert.equal(claims(), false);
@@ -491,6 +510,35 @@ describe('a contact is news once', () => {
     const landed = echo.pan;
     send(at(3));
     assert.equal(echo.pan, landed, 'one already sounding is not swung about');
+  });
+
+  it('lets go of a lock that is called off, and of no echo', () => {
+    // A hull the ping found and lost was told as a track a second after it had gone,
+    // with no brackets closing. Its echo is on its way whatever has become of it.
+    const { mixer, locks, send, now } = drive();
+    const track = (id: number, over: Partial<ContactAudioEntry> = {}) =>
+      entry({ id, tier: ResolutionTier.Track, ...over });
+    send(track(1, { lockInS: 2 }), track(2, { lockInS: 2.1 }));
+    const echo = new FakeComing(now() + 2, 0);
+    mixer.follow(1, echo.at, echo);
+    const gone = track(1, { freshness: 0.99 });
+    mixer.update({ tick: 24, entries: [gone, track(2)], calledOff: [1] }, now() + 0.2);
+    assert.deepEqual(
+      locks.map((lock) => lock.dropped),
+      [true, false]
+    );
+    assert.equal(echo.dropped, false);
+  });
+
+  it('is not answered on return for what it pinged before the tab was hidden', () => {
+    // The clock they are on has stopped, so ten minutes later they were still two
+    // seconds off, over a chart that had been empty for nine of them.
+    const { mixer, locks, send, now } = drive();
+    send(entry({ id: 1, tier: ResolutionTier.Track, lockInS: 2 }));
+    const echo = new FakeComing(now() + 2, 0);
+    mixer.follow(1, echo.at, echo);
+    mixer.miss({ tick: 24, entries: [entry({ id: 1, tier: ResolutionTier.Track })] }, now());
+    assert.ok(locks[0]!.dropped && echo.dropped);
   });
 
   it('lets go of what is still to land when the picture is gone, and of nothing else', () => {

@@ -10,9 +10,9 @@
  * **And it is the ordinary case, not the limit of it** (#2229). A skirmish
  * tracks some twenty contacts from its first minutes to its last, creatures
  * most of them, so what this file decides is what a match sounds like. It used
- * to hold 24, in the order they came, and one first detection in five was
- * refused a voice because something older had it: the log said HEARD and
- * nothing had been.
+ * to hold 24, in the order they came, and a third of all first detections were
+ * refused a voice because something older had it: the log said HEARD and nothing
+ * had been.
  *
  * So the order is by what the player is owed next. **News comes first**: a
  * contact just heard, or just resolved further than it ever was, takes a voice
