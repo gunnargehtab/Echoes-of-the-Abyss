@@ -4032,14 +4032,16 @@ on, so turning it down can only ever reveal more. The ramp does not move with it
 Sorrowgate arch study's normal-view refinement
 ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §11) and nowhere else, and on
 23 December 2026 shipped it with the arch
-([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)). On the prologue's
-look, in every build, public ground beyond the focus fades further into the
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)). In the tutorial,
+in every build, public ground beyond the focus fades further into the
 water it stands in. A fragment's range past the focus distance adds to the fog factor,
 linearly up to 0.35 extra at a reach of 0.58 of the dolly, 1,500 m at the opening, so the
 reach still breathes with the dolly and the ramp does not move. It takes the fade's colour from the fragment's depth, as above, so it carries no
 hue. It reaches terrain and props only, never the landmark, a hull, contact, glow, lamp or
 survey ink, so it still hides nothing but ground, and its extra is multiplied by
-`waterDensity`, so 0 draws none.
+`waterDensity`, so 0 draws none. The campaign board and its travels draw Sorrowgate's own
+ground without it, though the props on that ground take it, so the grade darkens the
+far ground at a launch's join, by at most 0.9 of 255 levels.
 Every other look keeps the falloff above.
 
 ### Environmental Shapes

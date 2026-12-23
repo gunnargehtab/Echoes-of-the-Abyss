@@ -85,16 +85,24 @@ Tutorial door, which has no travel, the arch and the props arrive together.
 **The join.** The [last frame of a travel](join-on-before.jpg) and the
 [first of the session](join-on-after.jpg), with Sorrowgate's baseline drawn first: the same
 arch in the same place. The travel's is the still copy, with no court bounce, so it draws
-greyer. The ground darkens there with the arch or without, since the session's ground has the
-tutorial's own surface and the travel's has not. The distance grade adds at most 0.9 of 255
-levels to that, at the frame's top edge, and about 0.1 at its foot (`join-on.json`,
-`join-off.json`):
+greyer. The ground darkens there with the arch or without; that step is older than this change
+and its cause was not read. The distance grade adds at most 0.9 of 255 levels to it, at the
+frame's top edge, and about 0.1 at its foot, because the session's ground takes the grade and
+the travel's does not (`join-on.json`, `join-off.json`):
 
 | Rows of a 540-row frame | 5–30 | 40–60 | 80–110 | 130–170 | 200–250 | 300–350 | 420–480 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Step, the arch on | −2.31 | −2.23 | −1.74 | −1.46 | −1.18 | −1.03 | −0.65 |
 | Step, the arch off | −1.41 | −1.32 | −1.03 | −0.90 | −0.82 | −0.89 | −0.53 |
 | The grade's share | −0.90 | −0.91 | −0.71 | −0.56 | −0.36 | −0.14 | −0.12 |
+
+The left of the two columns read takes in the edge of the service lock's roof, which the
+travel does not draw, from about row 125 to row 345. Both steps carry it there, so it cancels
+in the grade's share.
+
+Leaving the travel's ground ungraded is a choice. Grading it as the tutorial's surround is
+graded would take the grade's share out of the step, but it would also change the board's own
+ground, which nobody has looked at, against an overview that takes no grade.
 
 **The way back.** Return to port trades the grounds the other way. In a tall window, 800 ×
 1280, the last frame on the session's ground stands 186 props and the arch, and so does the
@@ -111,9 +119,9 @@ phone held upright, it is Sorrowgate.
 
 Only the prologue's look draws the arch: the tutorial, and the board's world as above.
 `archStudy.test.ts` walks every mission and every map for another that asks. The distance
-grade hangs on the same look, on the tutorial's ground, its surround and its props. The
-`ventfront-divide` control of 21 December stood nothing of it with the study on
-([issue-1683](../issue-1683/README.md#the-control-and-the-return)).
+grade hangs on the same look: the tutorial's ground and its surround, and that look's props
+wherever they stand. The `ventfront-divide` control of 21 December stood nothing of it with
+the study on ([issue-1683](../issue-1683/README.md#the-control-and-the-return)).
 
 ## Related
 
