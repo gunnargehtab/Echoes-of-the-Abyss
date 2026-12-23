@@ -413,8 +413,9 @@ export interface PublicLandmark {
 
 /**
  * The public landmarks of each placed map, by map id. One row: Sorrowgate's
- * transit arch, drawn only by the arch study behind its development flag
- * until a written decision in graphics-standards.md promotes it.
+ * transit arch, which the prologue draws and nothing else does: a second
+ * landmark, or this one anywhere else, is a written decision in
+ * graphics-standards.md gate 1.
  *
  * The arch's anchor (2550, 2125) is the `arch` marker over the escorts' seats,
  * its span running east–west along row 8; its cells are row 8, columns 9–11

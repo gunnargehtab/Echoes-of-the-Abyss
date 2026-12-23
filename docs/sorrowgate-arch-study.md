@@ -2,9 +2,10 @@
 
 ## 1. Status and decision
 
-**Decisions taken, the arch authored and the study built behind its flag; production unchanged.** This is the next deliverable for
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637),
-not a replacement for the accepted [retained-geometry slice](visual-reboot.md).
+**Shipped on 23 December 2026: the prologue draws the arch in every build
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265), §11).** Until then it was a study behind a development flag, for
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+It does not replace the accepted [retained-geometry slice](visual-reboot.md).
 On 26 October the owner took the four decisions the first revision left open (§5) and asked
 for the documents authoring needs first: the dimensioned fit (§6), the placement contract
 (§7), the light and motion licence (§8) and the asset block in
@@ -16,7 +17,8 @@ built behind its flag (#1669). On 29 October the owner approved its normal-view 
 target and a new round cap (§11). On 30 October, with its first round measured, the owner
 restated the court bounce's bound in display terms, and after its second round set the
 bounce's gain and amended two of the opening's criteria (§11). On 17 December, on the named
-GPU's frames, the owner accepted the arch as round 9 leaned it, with no further round (§11).
+GPU's frames, the owner accepted the arch as round 9 leaned it, with no further round (§11),
+and on 23 December shipped it.
 
 On 26 October the owner selected **monumental civic infrastructure: heavy masonry,
 exposed structural ribs and damaged transit fittings**, with four priorities: layered
@@ -202,8 +204,9 @@ rather than stretched rules. Lit stone is the first exception to world light's r
 "never area glow", and it is held to the arch's own surfaces. A hull lit by a world lamp
 would read louder than its SIG (gate 3), and lit seabed would break the 5–10 % floor.
 Motion on the ground breaks Sorrowgate's "stillest habitat". It is held to the arch, and
-every motion sinks or states no bearing, because a current is a mechanic. Both hold behind
-the study's flag; production keeps the old rules until a written decision promotes them.
+every motion sinks or states no bearing, because a current is a mechanic. Both held behind
+the study's flag until the owner shipped the arch on 23 December (§11). Every other mission
+keeps the old rules.
 
 If the licensed light still cannot carry the result, bring paired evidence and a specific
 amendment back to the owner. Do not secretly increase emission, relabel a key-art light as
@@ -289,12 +292,12 @@ contract reads:
 The baseline row took a decision. Drawing the arch in the session's layer alone would make
 it appear at the join and vanish at the swap, the defect #1488 removed for every other prop.
 
-**Isolation.** The study sits behind a development URL flag of its own, read by one
-predicate (`seabedDetailEnabled` is the shape), and draws only on the prologue's mission
-look. With the flag off, the tutorial is today's. With it on, Radicals on the same ground,
-every other mission and every skirmish draw no landmark, no arch light and no new motion,
-and re-entering one after the tutorial inherits nothing from it. Promoting the study is
-one line and a written decision.
+**Isolation.** The arch draws on the prologue's mission look and on no other. Radicals on
+the same ground, every other mission and every skirmish draw no landmark, no arch light and
+no new motion, and re-entering one after the tutorial inherits nothing from it. One predicate
+reads it (`archStudyEnabled`, in the shape of `seabedDetailEnabled`). While this was a study,
+only a development build opened with `?arch-study=1` drew it. Since 23 December (§11) every
+build does, and `?arch-study=0` takes it out of a development build for an on/off pair.
 
 ## 8. Light and motion licence
 
@@ -645,7 +648,7 @@ criterion a window or mask answers held. The owner put the last call on them on 
 | --- | --- | --- |
 | The lean, and rounds 10 and 11 | Keep the lean, and open the ring's back in round 10, since at H the plain lit back is still most of what the arch shows; the alternatives were a cause the owner names, sending the lean back, or accepting the look as it stands with no further round | **Accept the look as it stands; no further round** |
 
-The leaning arch is the accepted look of the opening, behind the study's flag.
+The leaning arch is the accepted look of the opening.
 
 ### Decision of 21 December
 
@@ -678,9 +681,33 @@ chimney"): a mean of 91 to 102 with the stack's own lit mouth left out of the re
 it, against 79 to 86. Every reading §8 and this section hold under the ember's mean stays
 under each of those, so nothing went to the owner.
 
+### Decision of 23 December
+
+The look was accepted, but only a development build drew it. A player told to hold under the
+arch until it falls held under an empty ring. The owner took the last call on Look Calls:
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| Whether the arch goes into the shipped tutorial | Ship it now, so the first outside players ([#1578](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1578)) see what their first order names; the alternatives were to ship it after that playtest, or to keep it a study | **Ship it now** |
+
+So the prologue draws the arch in every build ([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)), and gate 1, the light and
+motion licences and the distance grade each say so. Nothing else moves: the model, the light,
+the motion, the mission and every number here are as accepted. Sorrowgate draws the Low
+quality whatever a player asks for, since the placed world is not lit yet
+(`graphicsQuality.ts`), so what ships is the frame the owner judged.
+
+What a look owes once, at promotion, was read on the accepted arch on 21 December, on a
+software rasteriser: the three palettes and reduced motion at H and C, the `ventfront-divide`
+control and the return ([issue-1683](screenshots/issue-1683/README.md#9s-set-on-the-accepted-arch-21-december)).
+The clips ran on the named GPU that day, with reduced motion and without. The GPU's time is
+the reading of 3 December, 0.72 to 1.11 ms at the four stations
+([issue-1637/gpu](screenshots/issue-1637/gpu/README.md#the-tall-arch)); leaning the sides
+since then took 12 triangles off and moved no call. The shipped tutorial's own frames, from
+a production build, are in [issue-2265](screenshots/issue-2265/README.md).
+
 ### Permitted changes and their bounds
 
-Every change holds behind the study's flag, on the prologue's look (§7, "Isolation").
+Every change holds on the prologue's look alone (§7, "Isolation").
 
 | Change | Bound |
 | --- | --- |
@@ -773,8 +800,8 @@ refinement's base commit, beside the study off.
 
 The owner granted #1683 one new development loop of three rounds. Reaching it is a stall:
 the pull request stays open with its findings listed, and there is no reset and no fourth
-round without a new written grant. Production is unchanged; promotion remains a separate
-written decision (§5).
+round without a new written grant. Promotion was a separate written decision, taken on
+23 December (above).
 
 On 30 October, with round 3's critic leaving "H, masses"'s band clause open, the owner granted
 a fourth and a fifth round of #1683 for that clause alone. Reaching the fifth is a stall as above.

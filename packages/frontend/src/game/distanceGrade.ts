@@ -18,9 +18,9 @@
  * hue and the ramp does not move.
  *
  * Terrain and props alone take it: the mission's ground, its apron, and the
- * prop templates of the prologue's look, behind the study's flag. The
- * landmark, every hull, contact, glow, lamp, survey ink and the HUD do not,
- * since nothing installs it on them, so it still hides nothing but ground.
+ * prop templates of the prologue's look (archStudy.ts). The landmark, every
+ * hull, contact, glow, lamp, survey ink and the HUD do not, since nothing
+ * installs it on them, so it still hides nothing but ground.
  */
 import type { Material } from 'three';
 import { SWIM_COVERAGE_DEFINE } from './water.ts';

@@ -1960,9 +1960,9 @@ export class PerspectiveView {
   }
 
   /**
-   * The public landmarks a layer draws on a map: the shared table's, under
-   * the arch study's development flag on the prologue's look alone, and none
-   * otherwise (archStudy.ts; docs/sorrowgate-arch-study.md §7 "Isolation").
+   * The public landmarks a layer draws on a map: the shared table's on the
+   * prologue's look, and none on any other (archStudy.ts;
+   * docs/sorrowgate-arch-study.md §7 "Isolation").
    * Radicals on the same ground is the standard look, so it draws none. This
    * names the prologue's look, as Isolation requires, never a map: a layer
    * draws any map's list.

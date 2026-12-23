@@ -436,10 +436,11 @@ describe('the pilot view at its border', () => {
     const mesh = apron(placed);
     assert.ok(mesh !== null, 'the exterior is drawn');
     assert.equal(apron(alone), null);
-    // The fade's program, with the tutorial's ground surface chained after it.
+    // The fade's program, with the tutorial's ground surface chained after it,
+    // then the distance grade the tutorial's ground ships with (#2265).
     assert.equal(
       (mesh.material as MeshBasicMaterial).customProgramCacheKey(),
-      'echoes-world-border-7:sorrowgate-ground-2'
+      'echoes-world-border-7:sorrowgate-ground-2:arch-distance-grade-1'
     );
   });
 
