@@ -1,0 +1,520 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index de62e68de..2eb9b397d 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1242,19 +1242,15 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
+-        slot,
+-        faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
+-      });
+-    });
++    // MOCK-UP (#2248): the hull under review, over the shelf and in deep water.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    for (const [x, y, depth] of [
++      [1000, 2250, 380],
++      [2900, 2900, 1200],
++    ] as const)
++      spawnUnit(this.world, { kind: UnitKind.Thurible, slot, faction, x, y, depth });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,
+diff --git a/tools/hull-models/factions/directorate.mjs b/tools/hull-models/factions/directorate.mjs
+index b46bc5e6a..eb3a9550f 100644
+--- a/tools/hull-models/factions/directorate.mjs
++++ b/tools/hull-models/factions/directorate.mjs
+@@ -5584,3 +5584,50 @@ export function cradles(root, { black, steel, lamp: lampMat }, opts) {
+   });
+   return placed.map(({ name, at, rot, lift, gap }) => ({ name, at, rot, lift, gap }));
+ }
++
++/** MOCK-UP (#2248): the shell's texture, on the two shell finishes the frame's hulls wear. */
++export const SURFACE = {
++  name: 'directorate',
++  materials: {
++    shell_violet: {
++      pattern: 'costate',
++      size: 512,
++      tileM: 16,
++      slope: 1.2,
++      ribs: 4,
++      ribM: 0.085,
++      ribHalfM: 0.6,
++      scoreM: 0.035,
++      scoreHalfM: 0.22,
++      pits: 9,
++      pitM: 0.03,
++      pitHalfM: 0.3,
++      wanderM: 0.2,
++      wanderCells: 3,
++      swells: 5,
++      swellM: 0.008,
++      fineCells: [24, 60],
++      fineM: 0.004,
++    },
++    shell_black: {
++      pattern: 'costate',
++      size: 512,
++      tileM: 16,
++      slope: 1.2,
++      ribs: 4,
++      ribM: 0.085,
++      ribHalfM: 0.6,
++      scoreM: 0.035,
++      scoreHalfM: 0.22,
++      pits: 9,
++      pitM: 0.03,
++      pitHalfM: 0.3,
++      wanderM: 0.2,
++      wanderCells: 3,
++      swells: 5,
++      swellM: 0.008,
++      fineCells: [24, 60],
++      fineM: 0.004,
++    },
++  },
++};
+diff --git a/tools/hull-models/hulls/thurible-finish.mjs b/tools/hull-models/hulls/thurible-finish.mjs
+new file mode 100644
+index 000000000..17f28b40f
+--- /dev/null
++++ b/tools/hull-models/hulls/thurible-finish.mjs
+@@ -0,0 +1,235 @@
++// MOCK-UP (#2248): the finish alone, on the Thurible as it is shaped today.
++import { THREE, metreTrue, exportGlb, clad, hex } from '../kit.mjs';
++import * as directorate from '../factions/directorate.mjs';
++
++const L = 105;
++const BOW = L / 2;
++const STERN = -L / 2;
++// The Listening's facet rule for a hull drawn in metres (directorate.mjs `cut`, #919).
++const cut = directorate.cut();
++
++/**
++ * The carapace, stern first: `[x, half-length, half-height, half-beam]`,
++ * the scales the orbs are drawn at (hulls/precentor.mjs). Six plates
++ * growing toward the bow, the head shield the last and the widest.
++ */
++const SEGMENTS = [
++  [-36, 6.2, 4.2, 11],
++  [-26.8, 6.8, 5.2, 13.8],
++  [-17.1, 7.4, 5.9, 15.9],
++  [-6.8, 8, 6.5, 17.6],
++  [4.2, 8.6, 7, 19],
++  [21.5, 16.5, 8.6, 21.5],
++];
++const HEAD = SEGMENTS.length - 1;
++
++/**
++ * The trailing lip: the Dredge's ridge (`TERGITE_RIDGE`) moved to the join
++ * and drawn inside the plan — 0.64 of the beam where the plate itself is
++ * 0.69 — so it marks the waist in value and does not fill it (the
++ * Corvette's rule, #2026).
++ */
++const RIDGE = { at: -0.75, size: [0.085, 0.84, 0.72], lift: 0.35 };
++
++/** Where the shell's crown is at `(x, z)`, lips included, and its flank at `(x, y)`. */
++const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, RIDGE);
++const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
++const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
++const SHELL = SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_ridge_${i}`]);
++
++/**
++ * A plate's deck, `[aft, fore]`: the run of its back between its own lip
++ * and the lip of the plate ahead, which is where a cell can be let in. The
++ * head's runs to its nose.
++ */
++const lipOf = (i) => {
++  const [x, sx] = SEGMENTS[i];
++  const at = x + RIDGE.at * sx;
++  return [at - RIDGE.size[0] * sx, at + RIDGE.size[0] * sx];
++};
++const deck = (i) => [lipOf(i)[1], i === HEAD ? SEGMENTS[i][0] + SEGMENTS[i][1] : lipOf(i + 1)[0]];
++
++const violet = clad('shell_violet', hex('#2D1B3D'), 0.12, 0.5);
++const red = clad('horn_pale', hex('#A89A97'), 0.12, 0.36);
++const black = clad('shell_black', hex('#0A0710'), 0.14, 0.5);
++const small = directorate.ink.trenchBlack();
++const steel = directorate.ink.weldSteel();
++const crimson = directorate.ink.biolightCrimson(2.2);
++
++const root = new THREE.Group();
++root.name = 'directorate_thurible_b';
++
++// Six plates, violet and red turn about from the stern, each trailing a
++// black lip at its join with the plate astern.
++directorate.tergites(root, { violet, red: black, black: red }, {
++  segments: SEGMENTS,
++  lip: 'ridge',
++  ridge: RIDGE,
++  cut,
++});
++
++// The rostrum's point is the bow at +52.5; its base is inside the head.
++directorate.rostrum(root, black, { tip: BOW, r: 1.5, length: 17, cut });
++
++// The telson: a spike from inside the last plate, its point the stern.
++const TELSON = 14;
++directorate.spineRank(root, {
++  name: 'telson',
++  spines: [['spike', black, 2.6, TELSON, [STERN + TELSON, 0, 0], [-1, 0, 0]]],
++});
++
++// The claws, each by its own joints (`clawReach`): the crusher to port and
++// the cutter to starboard, either side of the rostrum.
++const CLAWS = {
++  p: {
++    shoulder: [33.5, -1, 9.5],
++    arm: { r: [1.3, 1.15], length: 7.5, splay: 0.42 },
++    hand: { r: [1.3, 4.0], length: 7.5, bend: 0.25 },
++    fixed: { r: 2.0, to: 51.6 },
++    dactyl: { r: 1.6, length: 4.8, close: -0.1 },
++  },
++  s: {
++    shoulder: [33.5, -1, 9.5],
++    arm: { r: [1.15, 1.0], length: 7, splay: 0.42 },
++    hand: { r: [1.15, 2.8], length: 6.2, bend: 0.25 },
++    fixed: { r: 1.4, to: 50.6 },
++    dactyl: { r: 1.1, length: 5.2, close: -0.1 },
++  },
++};
++for (const side of ['p', 's'])
++  directorate.claw(
++    root,
++    { steel: violet, black: red },
++    { side, name: `claw_${side}`, ...directorate.clawReach(side, CLAWS[side]), cut }
++  );
++
++// The limb ranks: five a side, two pairs on the head and a pair on each of
++// the three plates behind it, at the plate's widest station. `limbs` takes
++// a limb's centre and asks the flank half a length back along the fold, so
++// each centre is set that far ahead of its root.
++const LIMB = { length: 9, fold: 0.5 };
++const LIMB_ROOTS = [25, 14.5, SEGMENTS[4][0], SEGMENTS[3][0], SEGMENTS[2][0]];
++directorate.limbs(root, small, {
++  xs: LIMB_ROOTS.map((x) => x + (LIMB.length / 2) * Math.sin(LIMB.fold)),
++  y: -2,
++  rim,
++  sink: 1.2,
++  r: [1.2, 0.7],
++  ...LIMB,
++  cut,
++});
++
++// The charge rack: seven cells in two ranks. Five on the head at one
++// pitch from the first clear of its lip, the port rank half a pitch aft of
++// the starboard; then one to starboard on plate 4 and one to port on plate
++// 3, each on the middle of its deck, the ranks drawing in with the plates.
++const RANK = { s: 0.33, p: 0.38 };
++const CELL = 2.8;
++const PITCH = 7;
++const cell = (side, i, x = (deck(i)[0] + deck(i)[1]) / 2) => ({ side, x, z: RANK[side] * SEGMENTS[i][3] });
++const FIRST = deck(HEAD)[0] + CELL + 0.7;
++directorate.chargeRack(root, { steel, black }, {
++  crown,
++  cells: [
++    cell('s', HEAD, FIRST + 2 * PITCH),
++    cell('s', HEAD, FIRST + PITCH),
++    cell('s', HEAD, FIRST),
++    cell('s', 4),
++    cell('p', HEAD, FIRST + 1.5 * PITCH),
++    cell('p', HEAD, FIRST + 0.5 * PITCH),
++    cell('p', 3),
++  ],
++  r: CELL,
++  sink: 1.8,
++  cut,
++});
++
++// "One small spine-gun off the centreline ahead of the rack": on the head,
++// in the port rank's line, its breech 0.25 m ahead of the foremost collar
++// and on the shell. The plate falls 2 m across the mount's footprint here,
++// so the mount is set 1.25 m under the barrel, not the rule's 0.2: its aft
++// end is in the plate, its low corner on it, and the barrel lies in its top.
++const GUN = { breech: FIRST + 2 * PITCH + CELL + 0.2, length: 5, z: -RANK.p * SEGMENTS[HEAD][3] };
++GUN.y = crown(GUN.breech, GUN.z) + 0.4;
++directorate.spineGun(
++  root,
++  { steel, black },
++  {
++    x: GUN.breech + GUN.length / 2,
++    y: GUN.y,
++    z: GUN.z,
++    r: [0.6, 0.45],
++    length: GUN.length,
++    mount: { x: GUN.breech, y: GUN.y - 1.25 },
++    cut,
++  }
++);
++
++// The ribbed pressure keel, from under the head's shoulders to the last plate.
++directorate.keel(root, black, {
++  x: -5.5,
++  y: -5,
++  radii: [3.8, 2.4],
++  length: 65,
++  ribs: { count: 7, mat: steel, tube: 0.35, proud: 0.25, inset: 3 },
++  cut,
++});
++
++// A spine on the crest of each plate, leaning aft and to port and starboard by turns.
++directorate.spineRank(root, {
++  name: 'dorsal_spine',
++  on: PLATES,
++  spines: SEGMENTS.map(([x, , , sz], i) => {
++    const side = i % 2 ? 1 : -1;
++    const z = side * 0.05 * sz;
++    const sx = x + 1.6;
++    const length = 2.4 + 0.26 * sz;
++    return [i, black, 0.9, length, [sx, crown(sx, z), z], [-0.5, 0.84, 0.2 * side]];
++  }),
++});
++
++// Marginal spines off the last two plates' rims, where no limb stands: one
++// a side on each, raked aft, the two of a plate at different stations.
++const MARGIN = 0.8;
++directorate.rimSpines(root, black, {
++  rim,
++  spines: [
++    { side: 's', x: SEGMENTS[1][0] + MARGIN, length: 5 },
++    { side: 'p', x: SEGMENTS[1][0] - MARGIN, length: 5 },
++    { side: 'p', x: SEGMENTS[0][0] + MARGIN, length: 4.4 },
++    { side: 's', x: SEGMENTS[0][0] - MARGIN, length: 4.4 },
++  ],
++  r: 0.9,
++  rake: 0.6,
++  cant: 1.05,
++  sink: 0.8,
++});
++
++// Two eyes on the head's shoulders, the port one the larger.
++directorate.eyes(root, black, {
++  cut,
++  eyes: [
++    ['eye_p', 1.5, { at: [29, crown(29, -15) - 0.2, -15] }],
++    ['eye_s', 1.15, { at: [31.5, crown(31.5, 12.6) - 0.2, 12.6] }],
++  ],
++});
++
++// The photophores: seven to starboard and five to port, each named by its
++// station and laid at 0.7 of the flank's half-beam there (the header).
++const at = (name, x, side, share = 0.7) => [name, x, 12, (side === 'p' ? -1 : 1) * share * rim(x, 0)];
++const ranks = [
++  ['s0', 27.5, 's'], ['s1', 17.5, 's'], ['s2', 6.2, 's'], ['s3', -5, 's'], ['s4', -15, 's'], ['s5', -25.3, 's'], ['s6', -34.5, 's'],
++  ['p0', 22.5, 'p'], ['p1', 0.5, 'p'], ['p2', -10.2, 'p'], ['p3', -19.6, 'p'], ['p4', -29.8, 'p'],
++];
++directorate.photophores(root, crimson, {
++  spots: ranks.flatMap(([n, x, side]) => [-1.25, 0, 1.25].map((d, k) => at(`photophore_${n}_${k}`, x + d, side))),
++  size: 0.62,
++  h: 0.34,
++  rest: SHELL,
++  sink: 0.12,
++  apart: 1,
++});
++
++// Built in metres from the start; this guards the length and centres it.
++metreTrue(root, L, { drawn: L });
++await exportGlb(root, 'thurible-directorate.glb');
+diff --git a/tools/hull-models/hulls/thurible-lapped.mjs b/tools/hull-models/hulls/thurible-lapped.mjs
+new file mode 100644
+index 000000000..601f53982
+--- /dev/null
++++ b/tools/hull-models/hulls/thurible-lapped.mjs
+@@ -0,0 +1,45 @@
++// MOCK-UP (#2248): the Thurible with shells that lap. Same length, same fittings, same roles.
++import { THREE, metreTrue, exportGlb, clad, hex } from '../kit.mjs';
++import * as directorate from '../factions/directorate.mjs';
++import { lapPlate, crescent, drawShape } from '../lapped.mjs';
++const L = 105, BOW = L / 2, STERN = -L / 2, cut = directorate.cut();
++const HEAD = crescent({ nose: 37.2, lip: 8, tip: -6.5, beam: 21.6, tall: 8.9 });
++const PLATE = [
++  lapPlate({ fore: 10, aft: -2.2, beam: [12.8, 18.6], tall: [6.2, 8.1], spur: 3.2 }),
++  lapPlate({ fore: -0.2, aft: -12.6, beam: [11.2, 17.0], tall: [5.7, 7.5], spur: 3.2 }),
++  lapPlate({ fore: -10.6, aft: -22.8, beam: [9.8, 15.2], tall: [5.1, 6.8], spur: 3.2 }),
++  lapPlate({ fore: -20.8, aft: -32.6, beam: [8.2, 13.8], tall: [4.3, 5.9], spur: 3.4 }),
++  lapPlate({ fore: -30.6, aft: -42, beam: [6.6, 10.8], tall: [3.4, 4.7], spur: 4.6, early: 0.7 }),
++];
++const SHAPES = [HEAD, ...PLATE];
++const crown = (x, z) => Math.max(...SHAPES.map((p) => p.at(x, z)?.y ?? -Infinity));
++const rim = (x) => Math.max(...SHAPES.map((p) => p.half(x)));
++// a light astern of the shield lies on its own plate, not out on the shield's swept corner
++const deckHalf = (x) => (x < 7.6 ? Math.max(...PLATE.map((p) => p.half(x))) : HEAD.half(x));
++const violet = clad('shell_violet', hex('#2D1B3D'), 0.12, 0.5), black = clad('shell_black', hex('#0A0710'), 0.14, 0.5), red = clad('horn_pale', hex('#A89A97'), 0.12, 0.36);
++const steel = directorate.ink.weldSteel(), small = directorate.ink.trenchBlack(), crimson = directorate.ink.biolightCrimson(2.2);
++const root = new THREE.Group(); root.name = 'directorate_thurible_c';
++drawShape(root, 'head', HEAD, { skin: violet, dark: small, lipMat: red, under: small }, { nt: 44, ns: 22, lip: 0.035, proud: 0.2, brim: 0.84 });
++PLATE.forEach((p, i) => drawShape(root, `tergite_${4 - i}`, p, { skin: i % 2 ? violet : black, dark: small, lipMat: red, under: small }, { band: 0.2, lip: 0.075, proud: 0.18 }));
++const SHELL = ['head', 'head_brim', 'head_lip', ...PLATE.flatMap((_, i) => [`tergite_${4 - i}`, `tergite_${4 - i}_neck`, `tergite_${4 - i}_lip`])];
++directorate.rostrum(root, small, { tip: BOW, r: 1.5, length: 17, cut });
++directorate.spineRank(root, { name: 'telson', spines: [['spike', small, 2.2, 15, [STERN + 15, 0.4, 0], [-1, 0, 0]]] });
++const CLAWS = {
++  p: { shoulder: [31, -1.6, 10], arm: { r: [1.4, 1.2], length: 9.2, splay: 0.42 }, hand: { r: [1.3, 4.0], length: 7.5, bend: 0.25 }, fixed: { r: 2.0, to: 51.6 }, dactyl: { r: 1.6, length: 4.8, close: -0.1 } },
++  s: { shoulder: [31, -1.6, 10], arm: { r: [1.25, 1.05], length: 8.7, splay: 0.42 }, hand: { r: [1.15, 2.8], length: 6.2, bend: 0.25 }, fixed: { r: 1.4, to: 50.6 }, dactyl: { r: 1.1, length: 5.2, close: -0.1 } },
++};
++for (const side of ['p', 's']) directorate.claw(root, { steel: violet, black: red }, { side, name: `claw_${side}`, ...directorate.clawReach(side, CLAWS[side]), cut });
++const LIMB = { length: 9.5, fold: 0.5 };
++directorate.limbs(root, small, { xs: [25, 14.5, 1.5, -8.5, -18.5].map((x) => x + (LIMB.length / 2) * Math.sin(LIMB.fold)), y: -2, rim, sink: 1.6, r: [1.2, 0.7], ...LIMB, cut });
++const cells = [['s', 28.6, 7.4], ['s', 21.4, 7.4], ['s', 14.2, 7.4], ['s', 2.6, 6.4], ['p', 25, -8], ['p', 17.8, -8], ['p', -7.4, -6.2]];
++directorate.chargeRack(root, { steel, black: small }, { crown, cells: cells.map(([side, x, z]) => ({ side, x, z: Math.abs(z) })), r: 2.6, sink: 1.8, cut });
++const GUN = { breech: 30.6, length: 5, z: -8 }; GUN.y = crown(GUN.breech, GUN.z) + 0.5;
++directorate.spineGun(root, { steel, black: small }, { x: GUN.breech + GUN.length / 2, y: GUN.y, z: GUN.z, r: [0.6, 0.45], length: GUN.length, mount: { x: GUN.breech, y: GUN.y - 1.25 }, cut });
++directorate.keel(root, small, { x: -5.5, y: -4.4, radii: [3.4, 2.1], length: 65, ribs: { count: 7, mat: steel, tube: 0.35, proud: 0.25, inset: 3 }, cut });
++// one spine on each lip's crest, raked aft, leaning to a side by turns
++directorate.spineRank(root, { name: 'dorsal_spine', on: SHELL, spines: [[9.6, 7.6], [-0.6, 6.8], [-11, 6.3], [-21.2, 5.7], [-31, 5.1], [-40.6, 4.4]].map(([x, length], i) => { const side = i % 2 ? -1 : 1, z = side * 0.7; return [i, small, 0.85, length, [x, crown(x, z), z], [-0.72, 0.68, 0.16 * side]]; }) });
++directorate.eyes(root, red, { cut, eyes: [['eye_p', 1.35, { at: [26.5, crown(26.5, -12.6) - 0.1, -12.6] }], ['eye_s', 1.05, { at: [28.4, crown(28.4, 11.2) - 0.1, 11.2] }]] });
++const ranks = [['s0', 24.6, 's', 0.74], ['s1', 16.5, 's', 0.62], ['s2', 2.4, 's', 0.62], ['s3', -9, 's', 0.62], ['s4', -18.4, 's', 0.62], ['s5', -28.6, 's', 0.6], ['s6', -38.2, 's', 0.55], ['p0', 21, 'p', 0.62], ['p1', -4.6, 'p', 0.62], ['p2', -14.4, 'p', 0.6], ['p3', -24.6, 'p', 0.6], ['p4', -34.2, 'p', 0.55]];
++directorate.photophores(root, crimson, { spots: ranks.flatMap(([n, x, side, share]) => [-1.25, 0, 1.25].map((d, k) => [`photophore_${n}_${k}`, x + d, 14, (side === 'p' ? -1 : 1) * share * deckHalf(x)])), size: 0.62, h: 0.34, rest: SHELL, sink: 0.12, apart: 1 });
++metreTrue(root, L, { drawn: L });
++await exportGlb(root, 'thurible-directorate.glb');
+diff --git a/tools/hull-models/lapped.mjs b/tools/hull-models/lapped.mjs
+new file mode 100644
+index 000000000..c44796922
+--- /dev/null
++++ b/tools/hull-models/lapped.mjs
+@@ -0,0 +1,99 @@
++/**
++ * MOCK-UP (#2248): shells that lap. Each plate is a closed solid that flares to a trailing
++ * lip standing over the plate astern, its after corners drawn out to points; the head is a
++ * horseshoe crab's crescent, its corners swept back past the first join. `t` runs -1..1
++ * across, `s` 0..1 bow to stern. Analytic, so `crown` and `rim` seat the fittings.
++ */
++import { THREE, add, uvAlike } from './kit.mjs';
++const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
++const bump = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
++
++/** A body plate. `fore`/`aft` stations, half-beams and heights at each, `spur` the corners' reach. */
++export function lapPlate({ fore, aft, beam: [b0, b1], tall: [h0, h1], spur = 3, belly = 0.62, crest = 0.16, early = 0 }) {
++  const grow = (s) => 0.72 * Math.pow(s, 0.62) + 0.28 * Math.pow(s, 7);
++  // the beam holds in under the lip ahead and flares late, so each join is a waist in plan
++  const flare = (s) => (early ? Math.pow(s, early) : 0.6 * Math.pow(s, 1.5) + 0.4 * Math.pow(s, 5));
++  const B = (s) => b0 + (b1 - b0) * flare(s);
++  const H = (s) => h0 + (h1 - h0) * grow(s);
++  // three lobes across: a raised axis, and flatter flanks that turn down at the rim
++  const across = (t) => { const a = Math.abs(t); return (1 - crest) * Math.pow(Math.max(0, 1 - Math.pow(a, 2.5)), 0.62) + crest * bump(a, 0, 0.2); };
++  const X = (s, t) => fore + (aft - fore) * s - spur * Math.pow(sm(0.76, 1, Math.abs(t)), 1.2) * Math.pow(s, 3);
++  return {
++    top: (s, t) => [X(s, t), H(s) * across(t), t * B(s)],
++    under: (s, t) => [X(s, t), -belly * H(s) * Math.pow(Math.max(0, 1 - t * t), 0.5), t * B(s)],
++    // the plate's station and height over a plan point, or null
++    at(x, z) {
++      let lo = 0, hi = 1;
++      const f = (s) => { const t = z / B(s); return Math.abs(t) > 1 ? null : X(s, t) - x; };
++      if (f(1) === null) return null;
++      while (f(lo) === null && lo < 1) lo += 0.02;
++      const a = f(lo), b = f(hi); if (a === null || a < 0 || b > 0) return null;
++      for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; f(m) > 0 ? (lo = m) : (hi = m); }
++      const s = (lo + hi) / 2; return { s, y: H(s) * across(z / B(s)) };
++    },
++    half: (x) => (x > fore || x < aft ? 0 : B((fore - x) / (fore - aft))),
++  };
++}
++
++/** The head: a crescent shield with a flat brim, three low ridges, corners swept back to `tip`. */
++export function crescent({ nose, lip, tip, beam, tall, belly = 0.5, brim = 0.84, ridge = 0.11 }) {
++  const xf = (t) => tip + (nose - tip) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.1)), 0.5);
++  const xa = (t) => tip + (lip - tip) * (1 - Math.pow(Math.abs(t), 3.4));
++  const X = (s, t) => xf(t) + (xa(t) - xf(t)) * s;
++  const H = (s, t) => {
++    const es = Math.min(1, s / 0.62), r = Math.min(1, Math.hypot(1 - es, t));
++    const dome = r > brim ? 0.09 * (1 - (r - brim) / (1 - brim)) + 0.02 : 0.11 + 0.89 * Math.pow(1 - Math.pow(r / brim, 2.3), 0.62);
++    const run = sm(0.16, 0.45, s);
++    return tall * (dome * (1 - 0.06 * sm(0.62, 1, s)) + ridge * run * (bump(t, 0, 0.055) + 0.85 * bump(Math.abs(t), 0.52, 0.055)));
++  };
++  return {
++    beam,
++    top: (s, t) => [X(s, t), H(s, t), t * beam],
++    under: (s, t) => [X(s, t), -belly * tall * Math.pow(Math.max(0, 1 - t * t), 0.6) * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + s * 0.94) * 0.62), 0.8), t * beam],
++    at(x, z) { const t = z / beam; if (Math.abs(t) > 1) return null; const s = (xf(t) - x) / (xf(t) - xa(t)); return s < 0 || s > 1 ? null : { s, y: H(s, t) }; },
++    half: (x) => { if (x > nose || x < tip) return 0; let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; xf(m) > x ? (lo = m) : (hi = m); } return lo * beam; },
++  };
++}
++
++/** A grid of a surface between two runs of `s`, `lift` proud of it; `flip` turns it over. */
++function sheet(fn, s0, s1, ns, nt, { lift = 0, flip = false } = {}) {
++  const pos = [], idx = [];
++  for (let i = 0; i <= ns; i++) for (let j = 0; j <= nt; j++) {
++    const t = -Math.cos((Math.PI * j) / nt); const [x, y, z] = fn(s0 + ((s1 - s0) * i) / ns, t); pos.push(x, y + lift, z);
++  }
++  const w = nt + 1;
++  for (let i = 0; i < ns; i++) for (let j = 0; j < nt; j++) {
++    const a = i * w + j, b = a + 1, c = a + w, d = c + 1;
++    flip ? idx.push(a, b, c, b, d, c) : idx.push(a, c, b, b, c, d);
++  }
++  const g = new THREE.BufferGeometry();
++  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
++  return uvAlike(g) ?? g;
++}
++/** The face between a surface's top and its underside at one station. */
++function wall(shape, s, nt, facesAft, lift = 0) {
++  const pos = [], idx = [];
++  for (let j = 0; j <= nt; j++) { const t = -Math.cos((Math.PI * j) / nt); const a = shape.top(s, t), b = shape.under(s, t); pos.push(a[0], a[1] + lift, a[2], ...b); }
++  for (let j = 0; j < nt; j++) { const a = 2 * j; facesAft ? idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) : idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
++  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return uvAlike(g) ?? g;
++}
++
++/** Draw a shape: its shell, a dark band where it comes out from under the plate ahead, and its lip. */
++export function drawShape(root, name, shape, { skin, dark, lipMat, under }, { nt = 26, ns = 7, band = 0, lip = 0.07, proud = 0.16, brim = 0 }) {
++  if (band > 0) add(root, `${name}_neck`, sheet(shape.top, 0, band, 2, nt), dark);
++  if (brim > 0) {
++    // the shield's flat rim, its own part: the same surface past `brim` of the way out
++    const split = (keep) => { const g = sheet(shape.top, band, 1 - lip, ns, nt), at = g.attributes.position, ix = g.index.array, out = [];
++      for (let k = 0; k < ix.length; k += 3) { let r = 0; for (let e = 0; e < 3; e++) { const q = shape.at(at.getX(ix[k + e]), at.getZ(ix[k + e])); r += (q ? Math.min(1, Math.hypot(1 - Math.min(1, q.s / 0.62), at.getZ(ix[k + e]) / shape.beam)) : 1) / 3; } if (r > brim === keep) out.push(ix[k], ix[k + 1], ix[k + 2]); }
++      g.setIndex(out); return g; };
++    add(root, name, split(false), skin); add(root, `${name}_brim`, split(true), dark);
++  } else add(root, name, sheet(shape.top, band, 1 - lip, ns, nt), skin);
++  add(root, `${name}_lip`, sheet(shape.top, 1 - lip, 1, 1, nt, { lift: proud }), lipMat);
++  // the lip's own step up from the shell, so its fore edge is an edge
++  const step = new THREE.BufferGeometry(), pos = [], idx = [];
++  for (let j = 0; j <= nt; j++) { const t = -Math.cos((Math.PI * j) / nt), p = shape.top(1 - lip, t); pos.push(p[0], p[1] + proud, p[2], ...p); }
++  for (let j = 0; j < nt; j++) { const a = 2 * j; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
++  step.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); step.setIndex(idx); step.computeVertexNormals(); add(root, `${name}_lip_step`, uvAlike(step) ?? step, lipMat);
++  add(root, `${name}_wall`, wall(shape, 1, nt, true, proud), dark);
++  add(root, `${name}_under`, sheet(shape.under, 0, 1, 4, nt, { flip: true }), under);
++}
+diff --git a/tools/hull-models/surface.mjs b/tools/hull-models/surface.mjs
+index d2186fe12..4a7271f3b 100644
+--- a/tools/hull-models/surface.mjs
++++ b/tools/hull-models/surface.mjs
+@@ -231,6 +231,30 @@ const PATTERNS = {
+       return t.rayM * ridge(off, t.rayHalfM) + web;
+     };
+   },
++
++  /**
++   * MOCK-UP (#2248): a ribbed wing-case. Raised ribs run along the keel, `ribs` a tile;
++   * between two of them the ground is flat, scored once down its middle, with
++   * a rank of pits either side of the score, half a pitch over from each other.
++   */
++  costate(t) {
++    const pitch = t.tileM / t.ribs;
++    const pitPitch = t.tileM / t.pits;
++    return (u, v) => {
++      const wander = t.wanderM * noise(u, v, t.tileM, t.wanderCells, t.wanderCells, 71);
++      const s = (v + wander) / pitch;
++      const k = Math.round(s);
++      const d = Math.abs(s - k) * pitch;
++      const rib = t.ribM * ridge(d, t.ribHalfM);
++      const score = t.scoreM * ridge(pitch / 2 - d, t.scoreHalfM);
++      const side = s > k ? 1 : 0;
++      const pu = u / pitPitch + 0.5 * wrap(k * 2 + side, 2) + 0.18 * noise(u, v, t.tileM, 5, 5, 72);
++      const pit = t.pitM * ridge(Math.hypot(Math.abs(pu - Math.round(pu)) * pitPitch, d - pitch * 0.29), t.pitHalfM);
++      const swell = t.swellM * Math.sin((TAU * t.swells * u) / t.tileM + 2 * noise(u, v, t.tileM, 4, 4, 73));
++      const fine = t.fineM * noise(u, v, t.tileM, t.fineCells[0], t.fineCells[1], 74);
++      return rib - score - pit + swell + fine;
++    };
++  },
+ };
+ 
+ /**
