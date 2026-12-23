@@ -189,8 +189,11 @@ hull** ([#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216)
 after the slice, on 22 December 2026, on the named GPU's frames of
 [issue-2216](screenshots/issue-2216/README.md#the-named-gpus-run): the rig falls with
 depth, a source lights a hull beside it, and a hull's ground shadow has its shape. Its
-numbers are SPEC too, but for two limits no frame shows. The numbers left TUNABLE
-in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
+numbers are SPEC too, but for two limits no frame shows. **Long ridges among the dunes, and
+cracked vent floors** ([#2247](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2247))
+were accepted on 23 December 2026, on the named GPU's frames of
+[issue-2247](screenshots/issue-2247/README.md#the-frames), and their numbers are SPEC too.
+The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
 High draws the one scene as two layers
@@ -239,8 +242,8 @@ Built so far:
   and of a pool. Nothing reads a heading, since the glow has none (limit 1), and nothing
   lifts: a crest takes what level ground takes. The grain stays the silt's own colour.
   The free-water study's ground carries the relief too, where its Low ground is a smooth
-  bake and stays one: Low is High's control and does not move. In development, that relief
-  is a few long ridges over a low swell of the dunes, and a Thermal Vein's floor is cracked
+  bake and stays one: Low is High's control and does not move. That relief is a
+  few long ridges over a low swell of the dunes, and a Thermal Vein's floor is cracked
   ([Long ridges and cracked basalt](#long-ridges-and-cracked-basalt)).
 - **The relief runs under a ground shadow.** A hull's height above its own shadow is its
   depth ("Depth is drawn, not implied", below), and a dune's trough stands as dark as a
@@ -2565,16 +2568,19 @@ the edge, to its fall, and to its triangles.
 
 #### Long ridges and cracked basalt
 
-*In development
-([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)). On 22 December
-2026 the owner compared the seabed painted behind the
+*Accepted on 23 December 2026, by the owner, on the named GPU's frames
+([#2247](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2247);
+[issue-2247](screenshots/issue-2247/README.md#the-frames)). Its numbers are SPEC: the table
+below and `HIGH_GRAPHICS.RIDGE` and `HIGH_GRAPHICS.CRACK` (`packages/shared/src/constants.ts`)
+say the same thing, and `packages/frontend/test/highSpec.test.ts` holds them together.*
+
+*On 22 December 2026
+([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)) the owner compared the seabed painted behind the
 [HUD directions](concept-art/hud-materials/README.md) with the game's and picked two things
 from it, its cracks and its ridges ([issue-2227](screenshots/issue-2227/README.md)). On
-23 December, on the named GPU's frames, the owner sent the ridges back, "a mixture of both
-designs might be appealing", and asked for fainter cracks
-([#2247](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2247),
-[issue-2247](screenshots/issue-2247/README.md)). A reef's square blocks, which the calmer
-silt shows a little more, stay. No frame is accepted yet, and every number here is TUNABLE.*
+23 December, on the first build's frames, the owner sent the ridges back, "a mixture of both
+designs might be appealing", and asked for fainter cracks. A reef's square blocks, which the
+calmer silt shows a little more, stay. The second build was accepted the same day.*
 
 At High the silt was Low's dunes taken as hollows: a trough every 110 m on every silt floor,
 with scours blotched across them. Lit, they read as stripes. The painted seabed is calm
@@ -2624,8 +2630,8 @@ relief has a shape of its own. Low keeps the
   0.35 of its light before the cliff's own shadow, and the trough of an accepted dune on open
   water kept 0.17, clear of any scour. A ridge there keeps 0.27, 0.22 where a dune's trough
   meets it, and a dune between the ridges 0.45. A crack keeps 0.43, and 0.33 where it runs
-  through a scour, which is what the vent floor's darkest scour alone once kept. Whether
-  either reads as a step is the owner's to judge on the frames.
+  through a scour, which is what the vent floor's darkest scour alone once kept. The owner
+  accepted both on the frames.
 
 Three ways to mix the two were drawn on the named GPU. **Dunes on the ridges' own wave, three
 to a ridge**, drawn at 0.35, look much like the ones taken at Home, but two stand at the same

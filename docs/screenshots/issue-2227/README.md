@@ -51,7 +51,9 @@ veil drains ground nobody hears. So every frame here has the player's Acoustic v
 
 Taken 23 December 2026 on the GTX 1070, headed Edge at 1920 × 1080: `20d630647`, the tree
 before the change, against `1b738dae5`, the merged one. Fourteen drives exited 0 on the first
-try with no console error. The clip is a second take: the first recording ended early. **No frame is accepted yet**: these are the ones offered.
+try with no console error. The clip is a second take: the first recording ended early. The owner
+judged these on 23 December 2026 and asked for one more build, which
+[issue-2247](../issue-2247/README.md) holds.
 
 | Camera | Before | After | What shows |
 | --- | --- | --- | --- |
@@ -108,8 +110,8 @@ ratio 1.5. At Home, the Shelf, the Plain and the Survey the change adds at most 
 ratio 1. **On basalt it adds up to 0.29 ms, and 0.68 at ratio 1.5**: the nine reads. That is more than
 the 0.15 and 0.30 ms
 [the silt detail was held to](../../graphics-standards.md#6-performance-one-world-scene-on-measured-budgets)
-before High was built, at cameras that have no vent field in them. Whether that line binds
-here is the owner's to say.
+before High was built, at cameras that have no vent field in them. On 23 December
+2026 the owner ruled that over a vent field the 8 ms alone binds.
 
 Calls and triangles move with the fauna in view, on both trees alike. One queued frame in
 three of the 72 windows ran 13 to 14 ms, two of them on the old tree. [timing.json](gpu/timing.json)

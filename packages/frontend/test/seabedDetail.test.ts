@@ -740,8 +740,8 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
   });
 
   it('draws with the numbers its section prints', () => {
-    // TUNABLE until a frame is accepted, and printed meanwhile: a number moved
-    // in one place alone is a disagreement, whatever its tag.
+    // SPEC since #2247 was accepted, and highSpec.test.ts holds the block whole:
+    // a number moved in one place alone is a disagreement.
     const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
     const start = doc.indexOf('#### Long ridges and cracked basalt');
     const section = doc.slice(start, doc.indexOf('#### A mark on the lit world', start));

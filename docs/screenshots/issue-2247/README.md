@@ -21,8 +21,8 @@ still [the painted seabed](../issue-2227/target.png), and the cameras are
 ## The frames
 
 GTX 1070, headed Edge, 1920 × 1080, High, 23 December 2026, at `1f6fd196`. Every drive exited 0
-on the first try with no console error. **No frame is accepted yet.** "Before" is the frame the
-owner judged, and the dunes' is older still.
+on the first try with no console error. **The owner accepted the ridges and the cracks as built
+the same day.** "Before" is the frame the owner judged, and the dunes' is older still.
 
 | Camera | The dunes | The ridges alone | The mixture |
 | --- | --- | --- | --- |
@@ -107,6 +107,59 @@ node tools/render-stack/framediff.mjs docs/screenshots/issue-2247/low/shelf-befo
 The playfield's extra 0.35 points are the contact log, which held a different number of lines.
 With x 1560 on and y 52 to 230 left out, the pair moves 1.35% of the playfield and the floor
 1.34%.
+
+## The promotion run
+
+Taken once the look was accepted, the same day on the same GPU, at `576f983b`, which draws what
+`1f6fd196` drew. Thirteen drives exited 0 on the first try with no console error.
+
+| Camera | Deuteranopia | Protanopia | Tritanopia |
+| --- | --- | --- | --- |
+| Shelf | [deut](promotion/shelf-deuteranopia.jpg) | [prot](promotion/shelf-protanopia.jpg) | [trit](promotion/shelf-tritanopia.jpg) |
+| Vents | [deut](promotion/vents-deuteranopia.jpg) | [prot](promotion/vents-protanopia.jpg) | [trit](promotion/vents-tritanopia.jpg) |
+
+- **The palettes.** The ridges, the dunes and the cracks take light away and add no colour, so
+  they stand as they do in the standard palette. The lights round them change: the vents' pools
+  go salmon in deuteranopia and protanopia and gold in tritanopia, and a crack crosses each as a
+  dim line.
+- **Reduced motion.** Two shots 20 s apart, by [held.mjs](held.mjs), with the snow off, over
+  y 262 to 870, which leaves out the panels. Held, no pixel of the Shelf's ground moves
+  ([a](promotion/held-shelf-a.png), [b](promotion/held-shelf-b.png)). At the Vents 0.37% do
+  ([a](promotion/held-vents-a.png), [b](promotion/held-vents-b.png)): two spots of glow, and
+  nothing of the floor. With motion on, 77% and 81% do (Shelf [a](promotion/moving-shelf-a.png),
+  [b](promotion/moving-shelf-b.png); Vents [a](promotion/moving-vents-a.png),
+  [b](promotion/moving-vents-b.png)).
+- **The station table** is [Gate 6](#gate-6) above. Nothing drawn has changed since.
+- **Every number shows.** Six might not have, so each was taken off alone and the frames drawn
+  again. The table reads them over the same rows, a ridge's at the Shelf and a crack's at the Vents.
+
+| Taken off | Camera | Pixels moved | By more than 2 of 255 | Two takes of the build, moved |
+| --- | --- | --- | --- | --- |
+| `RIDGE.SKIRT` to 0 | Shelf | 42.86% | 0.00% | 0.00% |
+| `RIDGE.MEANDER`'s fine half to 0 | Shelf | 54.20% | 20.52% | 0.00% |
+| `CRACK.BEND`'s fine half to 0 | Vents | 39.68% | 9.71% | 0.35% |
+| `CRACK.MEET` to 0.001 | Vents | 15.58% | 6.94% | 0.35% |
+| `CRACK.EDGE` to 0 | Vents | 61.79% | 10.10% | 0.35% |
+| `CRACK.EDGE_M` to 12 | Vents | 48.87% | 2.72% | 0.35% |
+
+`SKIRT` is the faintest: it moves two fifths of the Shelf by 3 of 255 at most. The other numbers
+are the shapes themselves: where each lies, how long, wide and deep it is, and how quiet the
+silt between is.
+
+```bash
+bash docs/screenshots/issue-2247/promotion.sh
+node tools/render-stack/framediff.mjs docs/screenshots/issue-2247/promotion/held-shelf-a.png \
+  docs/screenshots/issue-2247/promotion/held-shelf-b.png --over=0 --box=ground:0,262,1920,870
+node tools/render-stack/framediff.mjs docs/screenshots/issue-2247/promotion/base-vents-1.png \
+  .dev-loop/2247/spec/guard-meet/04-high-vents.png \
+  --floor=docs/screenshots/issue-2247/promotion/base-vents-2.png --over=2 --box=ground:0,262,1920,870
+```
+
+The last reads a row of the table, `--over=0` its first figure. The build's two takes are kept:
+Shelf [1](promotion/base-shelf-1.png), [2](promotion/base-shelf-2.png) and Vents
+[1](promotion/base-vents-1.png), [2](promotion/base-vents-2.png).
+
+[promotion.sh](promotion.sh) takes all thirteen in 12 minutes.
 
 ## Taking them again
 
