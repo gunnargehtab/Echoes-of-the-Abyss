@@ -838,10 +838,10 @@ export function playUnderFire(context: AudioContext, destination: AudioNode, at:
 /**
  * Own guns — the recoil, felt through the hull (§5, "Your guns").
  *
- * Low, round and short, with nothing in it above the plant's own register: a
- * gun is noise you are making (§1's third law), not news, so it takes no rung
- * and moves nothing out of its way. `guns` is how many went off together: a
- * battery is louder than a gun, and no louder than two and a half of them.
+ * Low, round and short, with a crack at the front of it: a gun is noise you are
+ * making (§1's third law), not news, so it takes no rung and moves nothing out of
+ * its way. `guns` is how many went off together: a battery is louder than a gun,
+ * and no louder than two and a half of them.
  */
 export function playOwnGuns(
   context: AudioContext,
@@ -860,29 +860,20 @@ export function playOwnGuns(
     attackS: 0.006,
     decayS: 0.085,
   });
+  // Open at the top for as long as a crack takes, which is what says it is a gun. A
+  // phone has the rest of this and the whole of a contact's thump as the same
+  // harmonics at the same level, both in the middle, and with the crack left off
+  // there was nothing but how long each lasts to tell a shot of the player's own
+  // from somebody arriving (#2229).
   strikeNoise(context, destination, at, {
     type: 'lowpass',
-    hz: 760 * turn,
+    hz: 6000 * turn,
     toHz: 190,
-    bendS: 0.3,
+    bendS: 0.12,
     q: BUTTERWORTH_DB,
     peak: 0.42 * weight,
     attackS: 0.006,
     decayS: 0.09,
-  });
-  // And the crack of it, which is what says it is a gun. A phone has the rest of
-  // this and the whole of a contact's thump as the same harmonics at the same
-  // level, both in the middle, and nothing but how long each lasts to tell a shot
-  // of the player's own from somebody arriving (#2229).
-  strikeNoise(context, destination, at, {
-    type: 'bandpass',
-    hz: 2600 * turn,
-    toHz: 1500,
-    bendS: 0.03,
-    q: 0.8,
-    peak: 0.3 * weight,
-    attackS: 0.001,
-    decayS: 0.012,
   });
 }
 

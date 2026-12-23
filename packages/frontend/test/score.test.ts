@@ -16,6 +16,7 @@ import { GRID_MS, MUSIC_BAND, PHRASE_MS } from '../src/audio/menuBed.ts';
 import {
   LAYER_LEVEL,
   LOWEST_REACH,
+  OVERHANG_MS,
   PEDAL_LEVEL,
   SCORE_LAYERS,
   SCORE_PARTIALS_HZ,
@@ -28,8 +29,8 @@ import {
   sonorityAt,
 } from '../src/audio/score.ts';
 import { BED_HZ } from '../src/audio/tunedBed.ts';
-import { GLASS_TAIL } from '../src/audio/glass.ts';
 import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
+import { longestRun, pitchesOf, sounding } from './support/heldNotes.ts';
 
 const PHRASES = Array.from({ length: 32 }, (_, i) => scorePhrase(i));
 const ALL = PHRASES.flat();
@@ -138,32 +139,7 @@ describe('the score: that it goes somewhere (#2229)', () => {
         .map((p) => ({ at: i * PHRASE_MS + p.atMs, ms: p.durationMs, hz: p.hz }))
     ).sort((a, b) => a.at - b.at);
 
-  /**
-   * How much of each pitch there is, every tenth of a second, its tail included:
-   * power over a note's own peak, rising for a third of its length and falling for
-   * the rest of it as `Glass` has it.
-   */
-  const pitches = (band: number): Map<number, Float64Array> => {
-    const step = 100;
-    const by = new Map<number, Float64Array>();
-    for (const note of heardAt(band)) {
-      const level = by.get(note.hz) ?? new Float64Array((PHRASES.length * PHRASE_MS) / step);
-      by.set(note.hz, level);
-      for (const { lagS, gain, stretch } of [{ lagS: 0, gain: 1, stretch: 1 }, ...GLASS_TAIL]) {
-        const [from, ms] = [note.at + lagS * 1000, note.ms * stretch];
-        for (let k = Math.ceil(from / step); k * step < from + ms && k < level.length; k++) {
-          const x = (k * step - from) / ms;
-          level[k]! += (gain * Math.min(x / 0.35, (1 - x) / 0.65)) ** 2;
-        }
-      }
-    }
-    return by;
-  };
-  const longestRun = (on: readonly boolean[]): number => {
-    let [longest, run] = [0, 0];
-    for (const is of on) longest = Math.max(longest, (run = is ? run + 1 : 0));
-    return longest / 10;
-  };
+  const pitches = (band: number) => pitchesOf(heardAt(band), PHRASES.length * PHRASE_MS);
 
   it('holds no note, in any band', () => {
     // The old one went where it went over a note that did not: three pitches for the
@@ -171,7 +147,7 @@ describe('the score: that it goes somewhere (#2229)', () => {
     // minutes in ten and was held for up to half a minute at a time.
     for (let band = 0; band < SCORE_LAYERS; band++)
       for (const [hz, level] of pitches(band)) {
-        const on = [...level].map((power) => power > 10 ** -1.2);
+        const on = sounding(level);
         const share = on.filter(Boolean).length / on.length;
         assert.ok(share < 0.36, `band ${band}: ${hz} Hz sounds ${(100 * share).toFixed(0)}% of it`);
         const held = longestRun(on);
@@ -192,6 +168,25 @@ describe('the score: that it goes somewhere (#2229)', () => {
     // And none of them is home.
     for (const [i, times] of passed.entries())
       assert.ok(times > 24 && times < 120, `sonority ${i} comes round ${times} times in 400`);
+  });
+
+  it('lets each sonority end before the next, give or take a second', () => {
+    // No two neighbours share a note down here, so which of them a note belongs to can
+    // be told from the note.
+    const notes = heardAt(0);
+    const belongs = (nth: number, hz: number) =>
+      SCORE_SONORITIES[sonorityAt(nth)]!.some((place) => SCORE_PARTIALS_HZ[place] === hz);
+    let nth = 0;
+    let begun = 0;
+    for (const [i, { at, hz }] of notes.entries()) {
+      if (belongs(nth, hz) && !(at >= begun + 16_000)) continue;
+      nth++;
+      begun = at;
+      assert.ok(belongs(nth, hz), `${hz} Hz at ${at} ms is in neither sonority`);
+      const over = Math.max(...notes.slice(0, i).map((note) => note.at + note.ms)) - at;
+      assert.ok(over <= OVERHANG_MS, `the last goes on ${over} ms into the next`);
+    }
+    assert.ok(nth > 3 * PHRASES.length, 'the premise: it passes through them');
   });
 
   it('breathes between them, and leaves no hole', () => {

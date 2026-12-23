@@ -66,7 +66,7 @@ A contact is **news** when it is first heard, when it is resolved further than i
 
 The first and the last of those are the contact **arriving**. An arrival is also what the score, the water and a line give way to (§10, §13), and what is struck harder, the first of several for all of them (§2). A contact made out better is one the player already has, and what is new about it is in its own voice: the wash, the veil lifting, the lock.
 
-**A contact that is no longer news stands back 5 dB** (#2229). What an arrival has to be heard over is not the water or the score but the other contacts. Range alone puts six decibels between two of them, so struck three harder a new one was still under something the player had known for minutes, two times in three on a phone, and a mix like that is a knocking that never stops and never says anything new. Stood back, it is fewer than one in four, and not less, because the speaker profile makes ten decibels of the five (§11) and a contact a small speaker can no longer find is gone. Running silent brings them all forward again with the water (§4): that is what it is for.
+**A contact that is no longer news stands back 5 dB** (#2229). What an arrival has to be heard over is not the water or the score but the other contacts. Range alone puts six decibels between two of them, so struck three harder a new one was still under something the player had known for minutes, two times in three on a phone, and a mix like that is a knocking that never stops and never says anything new. Stood back, it is fewer than one in four, and not less, because the speaker profile makes seven decibels of the five, and ten in the band a small speaker carries a thump in (§11), and a contact it can no longer find is gone. Running silent brings them all forward again with the water (§4): that is what it is for.
 
 Being *tracked* is not news, and three rules had treated it as though it were. A skirmish tracks some twenty contacts from its first minutes to its last, most of them creatures, so whatever gave way for as long as one was tracked had given way for good: counted, the score was 20 dB down, the water 10 and the crew 5 in 99 ticks of every hundred (#2229). Nor is being made out better an arrival. More than half the news in a match is that, and with the water giving way to all of it the water was down for two thirds of one. For arrivals it is under half.
 
@@ -287,7 +287,8 @@ Five rules keep it from being mistaken for anything, or from covering it:
 - **It never covers a contact**, on either output. This one set the vent's figure, which was +12 dB
   while there was no floor for it to raise. Played, that was the loudest thing a phone sustained, and
   in the 200-500 Hz where a phone carries a contact's thump it stood over a Tier 1 contact. At +6,
-  with its current moved above that band, the same contact is 13 dB clear of it.
+  with its current moved above that band, the same contact is 13 dB clear of it running silent and
+  9 at rest, long after it is news.
 
 It rides the world bus, so everything the bus does reaches it: your own noise drowns it (§4), an
 arrival hushes it (§13), and going quiet brings it up. Open water stands a little under a hull at rest and
@@ -451,7 +452,7 @@ The score is the port's grammar played in the water: a pedal under 40 Hz, cold p
 
 So the swell is density, height and level together, and it is the player's own: the fleet's loudest **unit**, the figure §4's bed reads and the HUD has drawn since #623. It rises over about a second and falls back over about three, so a burst of speed is felt as a swell and its end as the swell taking its time to leave. The pedal rises with it, by less.
 
-The levels climb by 7 dB where they climbed by 6, because the plant climbs too. In the register the score sounds in, the plant's noise is 40 dB louder at SIG 80 than at SIG 10, and a partial that stood 35 dB clear of it at one stood 2 clear at the other: the music sank as it swelled (#2229). It may not follow the plant all the way up either, being subordinate to information. At full plant its loudest moment in five minutes is under the thump of a contact arriving, on a phone as well, and an arrival takes it 10 dB further down (§13).
+The levels climb by 7 dB where they climbed by 6, because the plant climbs too. In the register the score sounds in, the plant's noise was 40 dB louder at SIG 80 than at SIG 10, and is still 20, and a partial that stood 35 dB clear of it at one stood 2 clear at the other: the music sank as it swelled (#2229). It may not follow the plant all the way up either, being subordinate to information. At full plant its loudest moment in five minutes is under the thump of a contact arriving, on a phone as well, and an arrival takes it 10 dB further down (§13).
 
 **It goes somewhere, and nobody can hum it** (#2229). Each 48 s phrase passes through four sonorities, about twelve seconds of each and never quite, out of six of which none is home. Every one has at least two notes the lowest layer can reach, because that layer is the whole score for a player who is barely audible, and **none of them is in the one before it**, or the change is not heard. Nothing new is begun in the last four seconds of one, so the piece breathes. Before that a quiet player had three notes for the length of a match, and silences of up to 27 seconds that nobody would have heard as rest. The first time it was mended they still had three. Any two pairs of three notes share one, so one was carried over nearly every change and held for up to half a minute, which at 1 kHz the ear stops hearing as music before it hears it as an ache. No note is held for longer than a sonority now, and none sounds for more than a third of the time.
 
@@ -589,22 +590,23 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 
 | | Integrated | Loudest 400 ms | The same, on a phone (§11) |
 | --- | --- | --- | --- |
-| Exposure strike | | -13.4 | -24.0 |
-| A ping, with the two contacts it finds | | -16.0 | -24.8 |
+| Exposure strike | | -12.6 | -23.6 |
+| A ping, with the two contacts it finds | | -16.7 | -25.2 |
 | Breaking silence | | -17.2 | -25.4 |
 | A ping that finds nothing | | -19.8 | -27.2 |
-| A blow | | -20.3 | -28.8 |
+| A blow | | -20.2 | -28.8 |
 | One contact arriving, Tier 2 and Tier 1 | | -21.7, -22.4 | -31.3, -32.8 |
-| The same two once known | -28 | -24.3, -25.3 | -33.5, -36.2 |
-| One own gun | | -25.4 | -36.5 |
-| Plant, hull creak to full plant | -39, -33, -28, -23 | | -49, -45, -40, -32 |
+| The same two once known | -33 | -29.4, -30.3 | -39.0, -43.1 |
+| And with the force running silent | -28 | -24.3, -25.2 | -33.4, -36.0 |
+| One own gun | | -24.7 | -34.4 |
+| Plant, hull creak to full plant | -39, -33, -28, -23 | | -49, -46, -40, -32 |
 | Plant, running silent | -42 | | -52 |
-| Open water, and in Silent Running | -41, -34 | | -47, -42 |
-| A thermal vent, and in Silent Running | -36, -30 | | -41, -36 |
-| Residue in Silent Running, one kind or all four | -35 to -38 | -33 to -36 | -44 to -46 |
+| Open water, and in Silent Running | -41, -35 | | -47, -41 |
+| A thermal vent, and in Silent Running | -36, -30 | | -42, -36 |
+| Residue in Silent Running, one kind or all four | -36 to -39 | -34 to -36 | -44 to -47 |
 | Crystal, and in Silent Running | -45, -39 | | -51, -45 |
-| Score, hull creak to full plant | -44, -42, -38, -36 | -37 to -28 | -51, -48, -44, -41 |
-| #663's scene at SIG 35, and at SIG 80 | -23, -20 | -18, -16 | -31, -28 |
+| Score, hull creak to full plant | -45, -43, -40, -36 | -37 to -29 | -51, -48, -45, -42 |
+| #663's scene at SIG 35, and at SIG 80 | -25, -22 | -18, -18 | -33, -30 |
 
 The phone column is the loudest 400 ms for what happens once and the integrated figure for what
 goes on. Two runs agree to about half a decibel, since the noise in the mix is not the same noise.
@@ -614,14 +616,14 @@ Water turns over too slowly for that, and its rows are read over five minutes, a
 
 Three of these are rules and not readings. **The exposure strike is the loudest cue, on either
 output**, a ping with everything it finds included. That was swept, from one find to eight, near and
-far: the strike leads by 2 dB or more at the desk and 1 on a phone. A trench is where it comes
-closest, since a contact there is louder and heard twice, and five or more found at once inside
-200 m of one are level with the strike on a phone. It had been 10 dB under a broken silence: its
+far: struck in full it leads by 2 dB or more at the desk and about 1 on a phone. A trench is where
+a ping comes closest, since a contact there is louder and heard twice, and three or more found at
+once inside 200 m of one are level with the strike on a phone. It had been 10 dB under a broken silence: its
 strike was an exponential ramp down to nearly nothing, which falls 80 dB in the time it is given
 and so is 20 dB gone a quarter of the way through. **Residue stays 6 dB under a known Tier 1
-contact** (§6), read loudest moment against loudest moment: 7 at the desk and 6 on a phone, however
+contact** (§6), read loudest moment against loudest moment: 9 at the desk and 6 on a phone, however
 many kinds there are. And a scene with everything in it at once, contacts boosted by 12 dB, peaks
-at -1.1 dBTP.
+at -1.2 dBTP.
 
 **The low band is spent where it can be heard.** The plant's fundamental is 44 Hz, and a phone
 speaker radiates nothing there. It answers with cone excursion, which comes back as
@@ -691,7 +693,7 @@ the sound is the one that was chosen. The knee, likewise, is at 0.175.
 
 §4's climb from SIG 10 to SIG 80 spans 15 dB through the profile and 15 without it. The trim is set
 so that one contact's thump is as loud on a phone as the tone it replaced; #663's scene, which had
-seven of those tones in it, comes out 2 dB quieter than the level the player called fine, with 9%
+seven of those tones in it, comes out 4 dB quieter than the level the player called fine, with 11%
 of it between 60 and 200 Hz. The shelf is what leaves the exposure strike the loudest cue through
 the profile: at 5 dB it would be level with a broken silence. It sits **before the knee** and on the
 direct path only, because after the knee it lifts the harmonic path's comb with it (#1603).

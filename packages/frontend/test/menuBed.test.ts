@@ -24,7 +24,9 @@ import {
   PARTIALS_HZ,
   PEDAL_HZ,
   PHRASE_MS,
+  PORT_SONORITIES,
 } from '../src/audio/menuBed.ts';
+import { longestRun, pitchesOf, sounding } from './support/heldNotes.ts';
 
 /** Every phrase a player could plausibly sit through, and then some. */
 const PHRASES = Array.from({ length: 32 }, (_, i) => menuPhrase(i));
@@ -95,6 +97,22 @@ describe('the menu bed', () => {
         meanDuration > meanGap * 0.5,
         `phrase ${index}: notes average ${meanDuration.toFixed(0)} ms against a ${meanGap.toFixed(0)} ms gap`
       );
+    }
+  });
+
+  it('holds no note through a change, which is how one is heard (#2229)', () => {
+    // On the first thing a player hears, 1,318 Hz was held for 37 s: two sonorities in
+    // a row had it, and it went on through the change as though there had been none.
+    for (const [i, sonority] of PORT_SONORITIES.entries()) {
+      const next: readonly number[] = PORT_SONORITIES[(i + 1) % PORT_SONORITIES.length]!;
+      assert.ok(!sonority.some((place) => next.includes(place)), `sonority ${i} and the next`);
+    }
+    const notes = PHRASES.flatMap((phrase, i) =>
+      phrase.map((p) => ({ at: i * PHRASE_MS + p.atMs, ms: p.durationMs, hz: p.hz }))
+    );
+    for (const [hz, level] of pitchesOf(notes, PHRASES.length * PHRASE_MS)) {
+      const held = longestRun(sounding(level));
+      assert.ok(held < 19, `${hz} Hz is held for ${held.toFixed(1)} s`);
     }
   });
 

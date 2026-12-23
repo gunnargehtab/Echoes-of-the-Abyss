@@ -35,7 +35,7 @@ const BAND = { lowHz: 120, highHz: 800 } as const;
  * fainter, and there it is 4 or 5. It used to lean on the contact duck, which held
  * while the duck was on for the whole of a match and is no longer (#2229).
  */
-export const MARK_CEILING = 0.135;
+export const MARK_CEILING = 0.125;
 
 /**
  * How soon residue is all there is to hear of it, per mark. TUNABLE.
