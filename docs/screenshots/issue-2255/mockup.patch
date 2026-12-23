@@ -1,0 +1,1083 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index de62e68de..7746f7195 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1242,19 +1242,45 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
+-        slot,
+-        faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
+-      });
+-    });
++    // MOCK-UP staging, never merged (docs/screenshots/issue-2255): STAGE=roster stands all 20.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    const call: [keyof typeof UnitKind, number, number, number][] = [
++      ['Clarion', 1000, 2250, 380],
++      ['Clarion', 2900, 2900, 1200],
++      ['Cruiser', 1420, 2080, 380],
++      ['Tocsin', 1420, 2420, 380],
++      ['Responsory', 1000, 2620, 380],
++      ['LightScout', 620, 2250, 380],
++      ['Harvester', 620, 2500, 380],
++      ['Offertory', 1420, 2760, 380],
++    ];
++    const roster: typeof call = [
++      ['LightScout', 1025, 2358, 380],
++      ['Corvette', 1175, 2358, 380],
++      ['Harvester', 1025, 2442, 380],
++      ['Chorister', 1175, 2442, 380],
++      ['Cruiser', 1420, 2358, 380],
++      ['Clarion', 1580, 2358, 380],
++      ['Cantus', 1420, 2442, 380],
++      ['Reciter', 1580, 2442, 380],
++      ['Responsory', 1025, 2658, 380],
++      ['Lance', 1180, 2658, 380],
++      ['Tocsin', 1025, 2742, 380],
++      ['Offertory', 1180, 2742, 380],
++      ['Antiphon', 1420, 2658, 380],
++      ['Herald', 1575, 2658, 380],
++      ['AbyssalSubmersible', 1420, 2742, 380],
++      ['Versicle', 1575, 2742, 380],
++      ['Verger', 1020, 2958, 380],
++      ['Acolyte', 1180, 2958, 380],
++      ['Thurible', 1020, 3042, 380],
++      ['Lure', 1180, 3042, 380],
++    ];
++    const stage = process.env.STAGE === 'roster' ? roster : call;
++    for (const [kind, x, y, depth] of stage)
++      spawnUnit(this.world, { kind: UnitKind[kind], slot, faction, x, y, depth });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index a0afdcbc7..8ee1703a4 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -145,6 +145,7 @@ import {
+ import { ACTIVE_PALETTE } from './palette.ts';
+ import {
+   applyLiveGlow,
++  mockTake,
+   rosterModelInstance,
+   slugFor,
+   highVariant,
+@@ -3191,7 +3192,7 @@ export class PerspectiveView {
+     this.target.z = yM;
+     this.clampTarget();
+     if (distanceM !== undefined) {
+-      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(250, distanceM));
++      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(40, distanceM));
+     }
+     if (this.feel !== null) {
+       const goal = this.feel.goal;
+@@ -5979,7 +5980,7 @@ export class PerspectiveView {
+         attitude: this.motion.attitude(unit.id, now, this.lean),
+         dimmed: unit.silentRunning,
+         modelDesc: { unit: unit.kind, faction: this.faction },
+-        modelCacheKey: `unit:${unit.kind}:${this.faction}:${ACTIVE_PALETTE.name}`,
++        modelCacheKey: `unit:${unit.kind}:${this.faction}:${ACTIVE_PALETTE.name}:${mockTake()}`,
+         liveSig: unit.sig,
+         restSig: statsFor(unit.kind).sigIdle,
+         stands: false,
+diff --git a/packages/frontend/src/game/navySurface.ts b/packages/frontend/src/game/navySurface.ts
+index 7156574b0..209f7e242 100644
+--- a/packages/frontend/src/game/navySurface.ts
++++ b/packages/frontend/src/game/navySurface.ts
+@@ -131,11 +131,17 @@ const FRAGMENT_NORMAL = `
+   vec3 navyWeight = pow( abs( navyFace ), vec3( 4.0 ) );
+   navyWeight /= navyWeight.x + navyWeight.y + navyWeight.z;
+   vec3 navyAt = vNavyAt * uNavyScale.x;
++#ifdef NAVY_MIRROR
++  float navyHand = navyAt.z < 0.0 ? - 1.0 : 1.0;
++  navyAt.z = abs( navyAt.z );
++#else
++  float navyHand = 1.0;
++#endif
+   vec3 navyAcross = texture2D( uNavySurface, navyAt.yz ).rgb;
+   vec3 navyAbove = texture2D( uNavySurface, navyAt.xz ).rgb;
+   vec3 navyAbeam = texture2D( uNavyAbeam, navyAt.xy ).rgb;
+-  vec2 navySlopeX = ( navyAcross.rg - ${LEVEL} ) * uNavyScale.y;
+-  vec2 navySlopeY = ( navyAbove.rg - ${LEVEL} ) * uNavyScale.y;
++  vec2 navySlopeX = ( navyAcross.rg - ${LEVEL} ) * uNavyScale.y * vec2( 1.0, navyHand );
++  vec2 navySlopeY = ( navyAbove.rg - ${LEVEL} ) * uNavyScale.y * vec2( 1.0, navyHand );
+   vec2 navySlopeZ = ( navyAbeam.rg - ${LEVEL} ) * uNavyScale.y;
+   vec3 navyRise = navyWeight.x * vec3( 0.0, navySlopeX.x, navySlopeX.y )
+                 + navyWeight.y * vec3( navySlopeY.x, 0.0, navySlopeY.y )
+@@ -225,8 +231,11 @@ export function installNavySurface(
+     shader.uniforms.uNavyScale = { value: scale };
+     shader.uniforms.uNavyMetres = { value: metresPerUnit };
+     patchNavySurface(shader, blades);
++    if ((surface.scale as { mirror?: boolean }).mirror === true)
++      shader.fragmentShader = `#define NAVY_MIRROR\n${shader.fragmentShader}`;
+   };
+-  material.customProgramCacheKey = () => `${key}:navy-surface-2${blades ? '-blades' : ''}`;
++  material.customProgramCacheKey = () =>
++    `${key}:navy-surface-2${blades ? '-blades' : ''}${(surface.scale as { mirror?: boolean }).mirror === true ? '-mirror' : ''}`;
+   material.userData.navySurface = surface.name;
+   material.needsUpdate = true;
+   return true;
+diff --git a/packages/frontend/src/game/rosterModels.ts b/packages/frontend/src/game/rosterModels.ts
+index 7a7d22376..8b848152f 100644
+--- a/packages/frontend/src/game/rosterModels.ts
++++ b/packages/frontend/src/game/rosterModels.ts
+@@ -72,6 +72,15 @@ import {
+   type NavySurface,
+ } from './navySurface.ts';
+ import { navySurface } from './navySurfaces.ts';
++import type { NavySurfaceScale } from './navySurfaces.generated.ts';
++import {
++  LinearFilter,
++  LinearMipmapLinearFilter,
++  NoColorSpace,
++  RepeatWrapping,
++  TextureLoader,
++  type Texture,
++} from 'three';
+ import { installHullLight } from './hullLight.ts';
+ import { NO_CASTER } from './searchlights.ts';
+ import { bakeTransform } from './bakeTransform.ts';
+@@ -365,6 +374,177 @@ export function standingY(
+   return Math.max(depthY, groundY) + groundM * drawScale;
+ }
+ 
++/* MOCK-UP (docs/screenshots/issue-2255): hot swaps for a look study, never merged. */
++interface MockFinish {
++  hex?: string;
++  metalness?: number;
++  roughness?: number;
++  /** Written after the recolour: linear luminance multiplier. */
++  gain?: number;
++  emissiveIntensity?: number;
++  flat?: boolean;
++  /** A relief of the study's own, by a URL under /@fs/. */
++  surface?: { url: string; abeamUrl?: string } & NavySurfaceScale;
++  /** A ground edge along every convex crease: half-width in metres, and what it multiplies the ink by. */
++  edge?: { half: number; lift: number; deg?: number };
++}
++const MOCK = {
++  take: 0,
++  beams: true,
++  /** `slug` or `*`, then material name. */
++  finish: {} as Record<string, Record<string, MockFinish>>,
++  /** Another file for a model, by its docs filename. */
++  glb: {} as Record<string, string>,
++};
++export function mockTake(): number {
++  return MOCK.take;
++}
++if (typeof window !== 'undefined') {
++  (window as unknown as { __mock: unknown }).__mock = {
++    /** Set finishes and rebuild every template; `files` also re-reads the GLBs. */
++    dress(
++      finish: Record<string, Record<string, MockFinish>>,
++      files = false,
++      glb: Record<string, string> = {}
++    ): number {
++      MOCK.finish = finish;
++      MOCK.glb = glb;
++      MOCK.take += 1;
++      templates.clear();
++      if (files) parsed.clear();
++      return MOCK.take;
++    },
++    beams(on: boolean): void {
++      MOCK.beams = on;
++    },
++    pending(): number {
++      return [...templates.values()].filter((t) => t === null).length;
++    },
++  };
++}
++const mockTextures = new Map<string, Texture>();
++function mockTexture(url: string): Texture {
++  const key = `${url}?take=${MOCK.take}`;
++  let t = mockTextures.get(key);
++  if (t === undefined) {
++    t = new TextureLoader().load(key);
++    t.colorSpace = NoColorSpace;
++    t.wrapS = t.wrapT = RepeatWrapping;
++    t.magFilter = LinearFilter;
++    t.minFilter = LinearMipmapLinearFilter;
++    t.anisotropy = 4;
++    t.flipY = false;
++    mockTextures.set(key, t);
++  }
++  return t;
++}
++function mockSurface(slug: string, name: string): NavySurface | null {
++  const over = mockFinishFor(slug, name)?.surface;
++  if (over === undefined) return null;
++  const { url, abeamUrl, ...scale } = over;
++  return {
++    name: `mock-${name}`,
++    texture: mockTexture(url),
++    abeam: abeamUrl === undefined ? null : mockTexture(abeamUrl),
++    scale,
++  };
++}
++const MOCK_EDGE = 'mockEdge';
++/**
++ * Each corner's distance, in metres, to the three sides of its triangle, or far where
++ * the side is no convex crease of the part. Straight across a triangle, so the fragment
++ * reads how far it stands from the nearest ground edge.
++ */
++function edgeDistances(geometry: BufferGeometry, deg: number, metres: number): Float32Array {
++  const p = geometry.getAttribute('position');
++  const n = p.count;
++  const out = new Float32Array(n * 3).fill(1e3);
++  const at = (i: number): Vector3 => new Vector3(p.getX(i), p.getY(i), p.getZ(i));
++  const key = (v: Vector3): string =>
++    `${Math.round(v.x * 2000)},${Math.round(v.y * 2000)},${Math.round(v.z * 2000)}`;
++  const faces: { v: Vector3[]; k: string[]; nor: Vector3; mid: Vector3 }[] = [];
++  const sides = new Map<string, number[]>();
++  for (let t = 0; t + 2 < n; t += 3) {
++    const v = [at(t), at(t + 1), at(t + 2)];
++    const nor = v[1]!.clone().sub(v[0]!).cross(v[2]!.clone().sub(v[0]!));
++    const area = nor.length();
++    if (area > 0) nor.divideScalar(area);
++    const k = v.map(key);
++    const f = faces.length;
++    faces.push({ v, k, nor, mid: v[0]!.clone().add(v[1]!).add(v[2]!).divideScalar(3) });
++    if (area < 1e-9) continue;
++    for (let s = 0; s < 3; s++) {
++      const a = k[(s + 1) % 3]!;
++      const b = k[(s + 2) % 3]!;
++      if (a === b) continue;
++      const id = a < b ? `${a}|${b}` : `${b}|${a}`;
++      const list = sides.get(id);
++      if (list === undefined) sides.set(id, [f]);
++      else list.push(f);
++    }
++  }
++  const limit = Math.cos((deg * Math.PI) / 180);
++  faces.forEach((face, f) => {
++    for (let s = 0; s < 3; s++) {
++      const a = face.k[(s + 1) % 3]!;
++      const b = face.k[(s + 2) % 3]!;
++      if (a === b) continue;
++      const mates = (sides.get(a < b ? `${a}|${b}` : `${b}|${a}`) ?? []).filter((g) => g !== f);
++      let crease = mates.length === 0;
++      for (const g of mates) {
++        const mate = faces[g]!;
++        if (face.nor.dot(mate.nor) > limit) continue;
++        // Convex: the mate's middle lies under this face's plane.
++        if (
++          mate.mid
++            .clone()
++            .sub(face.v[(s + 1) % 3]!)
++            .dot(face.nor) < -1e-5
++        )
++          crease = true;
++      }
++      if (!crease) continue;
++      const u = face.v[(s + 1) % 3]!;
++      const w = face.v[(s + 2) % 3]!;
++      const side = w.clone().sub(u);
++      const tall = face.v[s]!.clone().sub(u).cross(side).length() / side.length();
++      for (let c = 0; c < 3; c++) out[(f * 3 + c) * 3 + s] = c === s ? tall * metres : 0;
++    }
++  });
++  return out;
++}
++function installMockEdge(material: MeshStandardMaterial, e: { half: number; lift: number }): void {
++  const before = material.onBeforeCompile;
++  const key = material.customProgramCacheKey();
++  material.onBeforeCompile = (shader, renderer) => {
++    before.call(material, shader, renderer);
++    shader.vertexShader = shader.vertexShader
++      .replace(
++        '#include <common>',
++        `#include <common>\nattribute vec3 ${MOCK_EDGE};\nvarying vec3 vMockEdge;`
++      )
++      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMockEdge = ${MOCK_EDGE};`);
++    shader.fragmentShader = shader.fragmentShader
++      .replace('#include <common>', '#include <common>\nvarying vec3 vMockEdge;')
++      .replace(
++        '#include <map_fragment>',
++        `#include <map_fragment>
++{
++  vec3 mockWide = max( fwidth( vMockEdge ), vec3( 1e-4 ) );
++  vec3 mockOn = clamp( ( vec3( ${e.half.toFixed(4)} ) - vMockEdge ) / mockWide + 0.5, 0.0, 1.0 );
++  mockOn *= min( vec3( 1.0 ), vec3( ${(2 * e.half).toFixed(4)} ) / mockWide );
++  float mockLine = max( mockOn.x, max( mockOn.y, mockOn.z ) );
++  diffuseColor.rgb *= mix( 1.0, ${e.lift.toFixed(4)}, mockLine );
++}`
++      );
++  };
++  material.customProgramCacheKey = () => `${key}:mock-edge:${JSON.stringify(e)}`;
++  material.needsUpdate = true;
++}
++function mockFinishFor(slug: string, name: string): MockFinish | null {
++  return MOCK.finish[slug]?.[name] ?? MOCK.finish['*']?.[name] ?? null;
++}
++
+ const loader = new GLTFLoader();
+ /** Parsed scenes per URL — fetched and decoded once, whatever the palette. */
+ const parsed = new Map<string, Promise<Group>>();
+@@ -473,7 +653,10 @@ export function mergeByMaterial(
+       unmergeable.push(child);
+       return;
+     }
+-    const geometry = (child.geometry as BufferGeometry).clone();
++    // The study reads a crease a corner, so its parts are flat lists of triangles.
++    const source = child.geometry as BufferGeometry;
++    const geometry =
++      eachPart !== undefined && source.index !== null ? source.toNonIndexed() : source.clone();
+     bakeTransform(geometry, child.matrixWorld);
+     eachPart?.(geometry, child.material);
+     const bucket = buckets.get(child.material);
+@@ -550,7 +733,8 @@ function normalise(
+   const centre = parts.getCenter(new Vector3());
+   const lamp =
+     high && 'structure' in key ? structureLamp(yawed, centre, key.structure, key.faction) : null;
+-  const hullLamps = high && 'unit' in key ? hullLampSeats(yawed, centre, slugFor(key)) : null;
++  const hullLamps =
++    high && 'unit' in key && MOCK.beams ? hullLampSeats(yawed, centre, slugFor(key)) : null;
+ 
+   const merged = mergeByMaterial(yawed, eachPart);
+   const drawn = new Box3().setFromObject(merged, true).getSize(new Vector3());
+@@ -607,7 +791,22 @@ export function buildTemplate(
+         : cloneOf(child.material);
+     }
+   });
++  const mocked = slugFor(key);
++  for (const material of materialClones.values()) {
++    const over = mockFinishFor(mocked, material.name);
++    if (over === null || !(material instanceof MeshStandardMaterial)) continue;
++    if (over.hex !== undefined) material.color.set(over.hex);
++    if (over.metalness !== undefined) material.metalness = over.metalness;
++    if (over.roughness !== undefined) material.roughness = over.roughness;
++    if (over.emissiveIntensity !== undefined) material.emissiveIntensity = over.emissiveIntensity;
++    if (over.flat !== undefined) material.flatShading = over.flat;
++  }
+   recolor(copy, key.faction, look, palette);
++  for (const material of materialClones.values()) {
++    const over = mockFinishFor(mocked, material.name);
++    if (over?.gain !== undefined && material instanceof MeshStandardMaterial)
++      material.color.multiplyScalar(over.gain);
++  }
+   // The High quality's template alone: which cladding wears which surface,
+   // found before the parts are merged, since a surface that names a blade
+   // has each part say whether it is one while it is still a part (#1844).
+@@ -617,25 +816,27 @@ export function buildTemplate(
+   if (high) {
+     for (const material of materialClones.values()) {
+       if (!isCladding(material) || material.normalMap !== null) continue;
+-      const surface = navySurface(FACTION_SLUG[key.faction], material.name);
++      const surface =
++        mockSurface(slugFor(key), material.name) ??
++        navySurface(FACTION_SLUG[key.faction], material.name);
+       if (surface === null) continue;
+       surfaces.set(material, surface);
+       if (surface.scale.blade !== undefined) blades.set(material, surface.scale.blade);
+     }
+   }
+-  const template = normalise(
+-    copy,
+-    key,
+-    high,
+-    blades.size === 0
+-      ? undefined
+-      : (geometry, material) => {
+-          const rule = blades.get(material);
+-          if (rule === undefined) return;
+-          const frames = new BufferAttribute(bladeFrames(geometry, rule), 4);
+-          geometry.setAttribute(NAVY_BLADE_ATTRIBUTE, frames);
+-        }
+-  );
++  const template = normalise(copy, key, high, (geometry, material) => {
++    const edge = high ? mockFinishFor(slugFor(key), material.name)?.edge : undefined;
++    if (edge !== undefined && isCladding(material)) {
++      geometry.setAttribute(
++        MOCK_EDGE,
++        new BufferAttribute(edgeDistances(geometry, edge.deg ?? 25, 1), 3)
++      );
++    }
++    const rule = blades.get(material);
++    if (rule === undefined) return;
++    const frames = new BufferAttribute(bladeFrames(geometry, rule), 4);
++    geometry.setAttribute(NAVY_BLADE_ATTRIBUTE, frames);
++  });
+   if (look === 'sorrowgate') {
+     for (const material of materialClones.values()) {
+       installHullSurface(material, key.faction, template.baseScale);
+@@ -656,6 +857,8 @@ export function buildTemplate(
+       if (!isCladding(material)) continue;
+       const surface = surfaces.get(material);
+       if (surface !== undefined) installNavySurface(material, surface, template.baseScale);
++      const edge = mockFinishFor(slugFor(key), material.name)?.edge;
++      if (edge !== undefined) installMockEdge(material, edge);
+       installHullLight(material, template.seat);
+       world.add(material);
+     }
+@@ -703,7 +906,17 @@ function loadTemplate(
+   let scene = parsed.get(file);
+   if (scene === undefined) {
+     scene = load()
+-      .then((resolved) => loader.loadAsync(resolved))
++      .then((resolved) =>
++        loader
++          .loadAsync(MOCK.glb[file] ?? resolved)
++          .catch(() =>
++            loader.loadAsync(
++              MOCK.take > 0
++                ? `${resolved}${resolved.includes('?') ? '&' : '?'}take=${MOCK.take}`
++                : resolved
++            )
++          )
++      )
+       .then((gltf) => gltf.scene);
+     parsed.set(file, scene);
+   }
+diff --git a/tools/hull-models/cutblade.mjs b/tools/hull-models/cutblade.mjs
+new file mode 100644
+index 000000000..5807d2cfc
+--- /dev/null
++++ b/tools/hull-models/cutblade.mjs
+@@ -0,0 +1,229 @@
++/**
++ * MOCK-UP: blades that are ground and crystal that is cut. Every solid here keeps the plan
++ * of the part it stands in for; what changes is its section. `strip` stitches two lines of
++ * points; a half is drawn to starboard and mirrored, so port is its twin to the digit.
++ */
++import { add, faceted, uvAlike } from './kit.mjs';
++
++const lerp = (a, b, t) => a + (b - a) * t;
++/** the half-beam of a `[x, z]` line at a station */
++export function beamAt(line, x) {
++  const s = [...line].sort((a, b) => a[0] - b[0]);
++  if (x <= s[0][0]) return s[0][1];
++  for (let i = 1; i < s.length; i++)
++    if (x <= s[i][0])
++      return lerp(s[i - 1][1], s[i][1], (x - s[i - 1][0]) / (s[i][0] - s[i - 1][0]));
++  return s.at(-1)[1];
++}
++/** triangles between two lines of points running the same way, walking whichever is behind in x */
++function strip(a, b) {
++  const out = [];
++  let i = 0,
++    j = 0;
++  while (i < a.length - 1 || j < b.length - 1) {
++    const goA = j === b.length - 1 || (i < a.length - 1 && a[i + 1][0] <= b[j + 1][0]);
++    if (goA) {
++      out.push([a[i], a[i + 1], b[j]]);
++      i++;
++    } else {
++      out.push([a[i], b[j + 1], b[j]]);
++      j++;
++    }
++  }
++  return out;
++}
++const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 1e-6;
++/** wind a triangle to face away from `from` */
++function outward(t, from) {
++  const [a, b, c] = t;
++  const u = b.map((v, k) => v - a[k]),
++    w = c.map((v, k) => v - a[k]);
++  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
++  const m = [0, 1, 2].map((k) => (a[k] + b[k] + c[k]) / 3 - from((a[0] + b[0] + c[0]) / 3)[k]);
++  return n[0] * m[0] + n[1] * m[1] + n[2] * m[2] >= 0 ? t : [a, c, b];
++}
++export function solid(root, name, mat, tris) {
++  const pts = [],
++    idx = tris.map((t) => t.map((p) => pts.push(p) - 1));
++  return add(root, name, uvAlike(faceted(pts, idx)), mat);
++}
++const flipZ = (t) => [t[0], t[2], t[1]].map(([x, y, z]) => [x, y, -z]);
++
++/**
++ * A blade laid flat about the keel. `edge` is the starboard plan `[x, z]` stern to bow, as the
++ * spar it replaces draws it. Over it a shoulder line and a crown line, each a set of stations
++ * swept `sweep` metres ahead of the edge's, at `shoulder` of the half-beam and `[tall]` times the
++ * spar's half-height: so each face is a facet and every join sweeps aft from the crown.
++ */
++export function groundBlade(
++  root,
++  name,
++  mat,
++  {
++    edge,
++    height,
++    y = 0,
++    sweep = [4, 9],
++    shoulder = 0.56,
++    tall = [0.82, 1.18],
++    under = 0.8,
++    stations,
++  }
++) {
++  const xs = stations ?? edge.map(([x]) => x);
++  const lo = edge[0][0],
++    hi = edge.at(-1)[0];
++  const E = [...new Set([...xs, ...edge.map(([x]) => x)])]
++    .sort((a, b) => a - b)
++    .map((x) => [x, y, beamAt(edge, x)]);
++  const line = (by, half, up) => {
++    const at = [lo, ...xs.slice(1, -1).map((x) => Math.min(hi - 0.5, x + by)), hi];
++    return at.map((x) => [x, y + up * beamAt(height, x), half * beamAt(edge, x)]);
++  };
++  const S = line(sweep[0], shoulder, tall[0]),
++    C = line(sweep[1], 0, tall[1]);
++  const Su = line(sweep[0], shoulder, -tall[0] * under),
++    Cu = line(sweep[1], 0, -tall[1] * under);
++  const mid = (x) => [x, y, 0];
++  const half = [...strip(E, S), ...strip(S, C), ...strip(E, Su), ...strip(Su, Cu)]
++    .filter(([a, b, c]) => !same(a, b) && !same(b, c) && !same(a, c))
++    .map((t) => outward(t, mid));
++  // the two ends, a fan from the axis
++  for (const k of [0, -1]) {
++    const ring = [E.at(k), S.at(k), C.at(k), Cu.at(k), Su.at(k)],
++      o = [ring[0][0], y, 0],
++      from = () => [o[0] + (k === 0 ? 5 : -5), y, 0];
++    half.push(
++      outward([o, ring[0], ring[1]], from),
++      outward([o, ring[1], ring[2]], from),
++      outward([o, ring[3], ring[4]], from),
++      outward([o, ring[4], ring[0]], from)
++    );
++  }
++  return solid(root, name, mat, [...half, ...half.map(flipZ)]);
++}
++
++/**
++ * A wing ground to an edge, from its four corners `[aft root, fore root, fore tip, aft tip]` as
++ * `[x, z]` to starboard. A ridge runs root to tip at `ridge` of the chord from the leading edge,
++ * and `bevel` metres in from the leading edge the last face turns down to it.
++ */
++export function groundWing(
++  root,
++  name,
++  mat,
++  { corners, y, rise = [0.7, 0.45], rim = 0.12, ridge = 0.45, bevel = 1.5, drop = 0.7 },
++  sgn
++) {
++  const [ar, fr, ft, at] = corners;
++  const mix = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
++  const chord = [
++    Math.hypot(fr[0] - ar[0], fr[1] - ar[1]),
++    Math.hypot(ft[0] - at[0], ft[1] - at[1]),
++  ];
++  const P = (p, h) => [p[0], y + h, sgn * p[1]];
++  const R = [mix(fr, ar, ridge), mix(ft, at, ridge)];
++  const B = [
++    mix(fr, ar, Math.min(0.3, bevel / chord[0])),
++    mix(ft, at, Math.min(0.3, bevel / chord[1])),
++  ];
++  const side = (s) => {
++    const k = s > 0 ? 1 : -drop;
++    const e = s * rim;
++    const lead = [P(fr, e), P(ft, e)],
++      bev = [P(B[0], k * rise[0] * 0.8), P(B[1], k * rise[1] * 0.8)],
++      rid = [P(R[0], k * rise[0]), P(R[1], k * rise[1])],
++      trail = [P(ar, e), P(at, e)];
++    const q = (a, b) => [
++      [a[0], a[1], b[1]],
++      [a[0], b[1], b[0]],
++    ];
++    return [...q(lead, bev), ...q(bev, rid), ...q(rid, trail)];
++  };
++  const up = side(1),
++    dn = side(-1);
++  const mid = [(ar[0] + fr[0] + ft[0] + at[0]) / 4, y, (sgn * (ar[1] + fr[1] + ft[1] + at[1])) / 4];
++  const loop = [ar, fr, ft, at];
++  const rims = loop.flatMap((p, i) => {
++    const q = loop[(i + 1) % 4];
++    return [
++      [P(p, rim), P(q, rim), P(q, -rim)],
++      [P(p, rim), P(q, -rim), P(p, -rim)],
++    ];
++  });
++  // the root and tip rises, closed by fans
++  const cap = (i) => {
++    const l = i === 0 ? [fr, B[0], R[0], ar] : [ft, B[1], R[1], at];
++    const h = i === 0 ? [rim, rise[0] * 0.8, rise[0], rim] : [rim, rise[1] * 0.8, rise[1], rim];
++    const t = l.map((p, k) => P(p, h[k])),
++      b = l.map((p, k) => P(p, k === 0 || k === 3 ? -h[k] : -drop * h[k]));
++    const ring = [...t, ...b.reverse()];
++    return ring.slice(1, -1).map((p, k) => [ring[0], p, ring[k + 2]]);
++  };
++  void rims;
++  const edges = [
++    [fr, ft],
++    [at, ar],
++  ].flatMap(([p, q]) => [
++    [P(p, rim), P(q, rim), P(q, -rim)],
++    [P(p, rim), P(q, -rim), P(p, -rim)],
++  ]);
++  const all = [...up, ...dn, ...edges, ...cap(0), ...cap(1)].map((t) => outward(t, () => mid));
++  return solid(root, name, mat, all);
++}
++
++/**
++ * A cut stone: `outline` its girdle in plan about `[x, z]`, a table `table` of the girdle's size
++ * `up` metres over it, and a pavilion `down` under it. Long stones take a keel for a table.
++ */
++export function gem(
++  root,
++  name,
++  mat,
++  { at, girdle, up, down = 0.6, table = 0.5, shift = 0, top = null }
++) {
++  const [cx, cy, cz] = at;
++  const g = girdle.map(([x, z]) => [cx + x, cy, cz + z]);
++  const t = girdle.map(([x, z]) => [cx + x * table + shift, cy + up, cz + z * table]);
++  const b = girdle.map(([x, z]) => [cx + x * 0.7, cy - down, cz + z * 0.5]);
++  const n = g.length,
++    out = [];
++  for (let i = 0; i < n; i++) {
++    const j = (i + 1) % n;
++    out.push([g[i], g[j], t[j]], [g[i], t[j], t[i]], [g[j], g[i], b[i]], [g[j], b[i], b[j]]);
++  }
++  const face = [];
++  for (let i = 1; i < n - 1; i++) {
++    (top ? face : out).push([t[0], t[i], t[i + 1]]);
++    out.push([b[0], b[i + 1], b[i]]);
++  }
++  if (top)
++    solid(
++      root,
++      `${name}_table`,
++      top,
++      face.map((q) => outward(q, () => at))
++    );
++  return solid(
++    root,
++    name,
++    mat,
++    out.map((q) => outward(q, () => at))
++  );
++}
++/** a kite in plan, `long` by `wide`, its widest `lead` of the way from the bow end */
++export const kite = (long, wide, lead = 0.42) => [
++  [long / 2, 0],
++  [long * (0.5 - lead), wide / 2],
++  [-long / 2, 0],
++  [long * (0.5 - lead), -wide / 2],
++];
++/** a six-sided baguette in plan, points fore and aft */
++export const baguette = (long, wide, nose = 0.26) => [
++  [long / 2, 0],
++  [long * (0.5 - nose), wide / 2],
++  [-long * (0.5 - nose), wide / 2],
++  [-long / 2, 0],
++  [-long * (0.5 - nose), -wide / 2],
++  [long * (0.5 - nose), -wide / 2],
++];
+diff --git a/tools/hull-models/hulls/clarion-cut.mjs b/tools/hull-models/hulls/clarion-cut.mjs
+new file mode 100644
+index 000000000..0a6e7ade5
+--- /dev/null
++++ b/tools/hull-models/hulls/clarion-cut.mjs
+@@ -0,0 +1,256 @@
++// MOCK-UP (docs/screenshots/issue-2255), never merged: the Clarion re-cut. Its plan, its length, every
++// lamp and its strength are today's. Writes .studio/clarion-cut.glb.
++import { fileURLToPath } from 'node:url';
++import { THREE, exportGlb, clad, hex } from '../kit.mjs';
++const table = clad('crystal_table', hex('#C9A6FF'), 0.15, 0.5);
++import * as hadron from '../factions/hadron.mjs';
++import { groundBlade, groundWing, gem, baguette, solid, beamAt } from '../cutblade.mjs';
++
++const L = 90,
++  DRAWN = 98.5;
++const shadow = hadron.ink.shadowIndigo(),
++  alloy = hadron.ink.paleAlloy(),
++  crystal = hadron.ink.resonanceCrystal();
++const seam = hadron.ink.crystalSeam(),
++  node = hadron.ink.resonanceNode();
++const root = new THREE.Group();
++root.name = 'hadron_clarion';
++root.scale.setScalar(L / DRAWN);
++
++// The spar's own numbers, read as a plan and a half-height: r x 1.5 x cos 45 and r x 0.55 x cos 45.
++const SPAR = [
++  [-45, 0.2],
++  [-38, 2.6],
++  [-16, 5.6],
++  [4, 4.8],
++  [20, 3.4],
++  [30, 2.6],
++];
++const edge = SPAR.map(([x, r]) => [x, r * 1.0607]),
++  height = SPAR.map(([x, r]) => [x, r * 0.3889]);
++groundBlade(root, 'blade_hull', alloy, {
++  edge,
++  height,
++  stations: [-45, -38, -27, -16, -6, 4, 12, 20, 30],
++  sweep: [5, 10],
++  shoulder: 0.6,
++  tall: [0.9, 1.32],
++});
++
++// The fuller: a dark channel along the crown, and the crystal run cut as stones set in it.
++const crown = (x) => 1.32 * beamAt(height, x);
++const F = [
++    [-41, 0.15],
++    [-34, 1.15],
++    [-26.5, 1.0],
++    [-24.6, 0.12],
++  ],
++  G = [
++    [14.2, 0.12],
++    [16.2, 0.9],
++    [24, 0.7],
++    [29, 0.15],
++  ];
++for (const [k, F_] of [
++  ['aft', F],
++  ['fore', G],
++]) {
++  const top = F_.map(([x, w]) => [x, crown(x) + 0.32, w * 0.72]),
++    rim = F_.map(([x, w]) => [x, crown(x) - 0.25, w * 1.35]);
++  const t = [];
++  for (let i = 0; i < F_.length - 1; i++) {
++    const [a, b, c, d] = [top[i], top[i + 1], rim[i], rim[i + 1]],
++      m = (p) => [p[0], p[1], -p[2]];
++    t.push(
++      [a, c, d],
++      [a, d, b],
++      [m(a), m(d), m(c)],
++      [m(a), m(b), m(d)],
++      [a, b, m(b)],
++      [a, m(b), m(a)]
++    );
++  }
++  const face = (q) => {
++    const [a, b, c] = q,
++      u = b.map((v, k) => v - a[k]),
++      w = c.map((v, k) => v - a[k]);
++    return u[2] * w[0] - u[0] * w[2] >= 0 ? q : [a, c, b];
++  };
++  solid(root, `blade_spine_${k}`, shadow, t.map(face));
++}
++const STONES = [
++  [-20.8, 5, 1.7],
++  [-14, 7, 2.35],
++  [-5.2, 9, 3],
++  [3.6, 7, 2.35],
++  [10.4, 5, 1.7],
++];
++STONES.forEach(([x, long, wide], i) => {
++  gem(root, `spine_setting_${i}`, shadow, {
++    at: [x, crown(x) - 0.02, 0],
++    girdle: baguette(long + 1.1, wide + 1, 0.3),
++    up: 0.16,
++    table: 0.93,
++    down: 0.5,
++  });
++  gem(root, `spine_inlay_${i}`, crystal, {
++    at: [x, crown(x) + 0.14, 0],
++    girdle: baguette(long, wide, 0.3),
++    up: 0.36 * wide,
++    table: 0.56,
++    down: 0.2,
++    top: table,
++  });
++});
++
++hadron.bowArray(
++  root,
++  { alloy, crystal, seam, node },
++  {
++    y: 0.6,
++    horn: {
++      profile: [
++        [28, 2.2],
++        [34, 3.2],
++        [40, 5.0],
++        [44.5, 6.4],
++        [45, 6.0],
++      ],
++      flat: [0.7, 1],
++    },
++    lip: {
++      mat: seam,
++      profile: [
++        [44.2, 6.3],
++        [45.2, 6.6],
++        [45.6, 5.8],
++      ],
++      flat: [0.7, 1],
++    },
++    ridges: false,
++    emitter: { x: 44, r: 2.2, length: 7, core: { x: 46, r: 1.0, length: 5 } },
++  }
++);
++hadron.hornSeams(root, seam, {
++  x: 38,
++  y: 0.6,
++  length: 14,
++  section: [0.45, 0.3],
++  halfHeight: 2.52,
++  halfBeam: 3.6,
++  bearings: [60, 20, -60, -40, -20, 40].map((d) => (d * Math.PI) / 180),
++});
++
++for (const [side, sgn] of [
++  ['s', 1],
++  ['p', -1],
++]) {
++  groundWing(
++    root,
++    `wing_${side}`,
++    alloy,
++    {
++      corners: [
++        [-22, 3],
++        [-6, 3],
++        [-28, 17],
++        [-36, 15],
++      ],
++      y: 0.65,
++      rise: [1.15, 0.7],
++      ridge: 0.42,
++      bevel: 1.9,
++    },
++    sgn
++  );
++  // The tip's crystal: one long stone laid over the edge, 6 cm proud of the plate's rim all round.
++  gem(root, `wing_edge_${side}`, crystal, {
++    at: [-31.6, 0.8, sgn * 15.5],
++    girdle: [
++      [3.66, 1.5],
++      [4.1, 0.5],
++      [-3.4, -1.5],
++      [-4.46, -0.5],
++    ].map(([x, z]) => [x, sgn * z]),
++    up: 0.75,
++    down: 0.7,
++    table: 0.55,
++  });
++  groundWing(
++    root,
++    `canard_${side}`,
++    alloy,
++    {
++      corners: [
++        [12, 2.5],
++        [18, 2.5],
++        [10, 8],
++        [6, 7.5],
++      ],
++      y: 0.65,
++      rise: [0.62, 0.4],
++      ridge: 0.42,
++      bevel: 1.1,
++    },
++    sgn
++  );
++}
++// The fin, a raked blade a hand thick at its ridge, where a box stood.
++{
++  const base = 2.0,
++    top = 7.2,
++    t = 0.42,
++    r = [
++      [-26, base],
++      [-38, base],
++      [-40.4, top],
++      [-35.4, top],
++    ],
++    mid = [
++      [-31.4, base],
++      [-37.6, top],
++    ];
++  const v = ([x, y], z) => [x, y, z],
++    out = [];
++  for (const s of [1, -1]) {
++    const m0 = v(mid[0], s * t),
++      m1 = v(mid[1], s * t * 0.7);
++    const tri = [
++      [v(r[0], 0), v(r[3], 0), m1],
++      [v(r[0], 0), m1, m0],
++      [m0, m1, v(r[2], 0)],
++      [m0, v(r[2], 0), v(r[1], 0)],
++      [m1, v(r[3], 0), v(r[2], 0)],
++    ];
++    for (const [a, b, c] of tri) {
++      const u = b.map((q, k) => q - a[k]),
++        w = c.map((q, k) => q - a[k]);
++      const nz = u[0] * w[1] - u[1] * w[0];
++      out.push(nz * s >= 0 ? [a, b, c] : [a, c, b]);
++    }
++  }
++  solid(root, 'dorsal_fin', alloy, out);
++}
++hadron.finAndKeel(root, alloy, {
++  fin: { x: -32, y: 1.2, length: 2, height: 0.4 },
++  keel: { x: -17, y: -4, length: 22, height: 3 },
++  t: 0.8,
++});
++root.remove(root.children.filter((c) => c.name === 'dorsal_fin').at(-1));
++
++hadron.drive(
++  root,
++  { shadow, crystal, node },
++  {
++    x: -47,
++    r: 2.4,
++    facets: 4,
++    taper: 0,
++    length: 6,
++    mat: crystal,
++    ring: false,
++    mark: { mat: seam, size: [1.2, 0.4, 0.8], x: -40, y: 1.6 },
++  }
++);
++process.env.HULL_MODELS_OUT = fileURLToPath(new URL('../../../.studio', import.meta.url));
++await exportGlb(root, 'clarion-cut.glb');
+diff --git a/tools/hull-models/mock-looks.mjs b/tools/hull-models/mock-looks.mjs
+new file mode 100644
+index 000000000..02952df7b
+--- /dev/null
++++ b/tools/hull-models/mock-looks.mjs
+@@ -0,0 +1,137 @@
++/**
++ * MOCK-UP (docs/screenshots/issue-2255), never merged: the three looks the owner was offered,
++ * as the finishes `window.__mock.dress` swaps in, and the plates' relief.
++ *
++ *   node tools/hull-models/mock-looks.mjs     writes .studio/laid.png and .studio/looks.json
++ *   node tools/hull-models/hulls/clarion-cut.mjs     writes .studio/clarion-cut.glb
++ */
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { encodeRgb } from './png.mjs';
++
++const OUT = fileURLToPath(new URL('../../.studio', import.meta.url));
++mkdirSync(OUT, { recursive: true });
++
++const wrap = (i, n) => ((i % n) + n) % n;
++const smooth = (a, b, x) => {
++  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
++  return t * t * (3 - 2 * t);
++};
++const hash = (...n) => {
++  let h = 0x9e3779b9;
++  for (const k of n) {
++    h = Math.imul(h ^ k, 0x85ebca6b);
++    h ^= h >>> 15;
++    h = Math.imul(h, 0xc2b2ae35);
++    h ^= h >>> 13;
++  }
++  return (h >>> 0) / 4294967296;
++};
++const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
++const noise = (u, v, T, cu, cv, seed) => {
++  const gu = (u / T) * cu;
++  const gv = (v / T) * cv;
++  const iu = Math.floor(gu);
++  const iv = Math.floor(gv);
++  const su = fade(gu - iu);
++  const sv = fade(gv - iv);
++  const at = (i, j) => hash(seed, wrap(i, cu), wrap(j, cv));
++  const lo = at(iu, iv) + (at(iu + 1, iv) - at(iu, iv)) * su;
++  const hi = at(iu, iv + 1) + (at(iu + 1, iv + 1) - at(iu, iv + 1)) * su;
++  return (lo + (hi - lo) * sv) * 2 - 1;
++};
++
++/** Laid plates: swept a metre aft a metre out, in three widths, each rising to its after lip. */
++const LAID = {
++  tileM: 18,
++  slope: 0.9,
++  widths: [9, 6, 3],
++  rise: 0.022,
++  lipM: 0.4,
++  floorM: 0.05,
++  brush: [5, 180],
++  brushM: 0.0035,
++};
++function height(u, v) {
++  const t = LAID;
++  let at = wrap(-(u + v), t.tileM);
++  let i = 0;
++  while (i < t.widths.length - 1 && at >= t.widths[i]) at -= t.widths[i++];
++  const run = t.widths[i] - t.lipM;
++  const top = t.floorM + t.rise * run;
++  const y =
++    at < run ? t.floorM + t.rise * at : top - (top - t.floorM) * smooth(run, t.widths[i], at);
++  return y + t.brushM * noise(u, v, t.tileM, t.brush[0], t.brush[1], 51);
++}
++function relief(size = 1024) {
++  const e = LAID.tileM / size;
++  const h = new Float64Array(size * size);
++  let lo = Infinity;
++  let hi = -Infinity;
++  for (let y = 0; y < size; y++)
++    for (let x = 0; x < size; x++) {
++      const z = height((x + 0.5) * e, (y + 0.5) * e);
++      h[y * size + x] = z;
++      lo = Math.min(lo, z);
++      hi = Math.max(hi, z);
++    }
++  const px = new Uint8Array(size * size * 3);
++  let sum = 0;
++  const byte = (rise) =>
++    128 + Math.round(127 * Math.min(1, Math.max(-1, rise / (2 * e) / LAID.slope)));
++  for (let y = 0; y < size; y++)
++    for (let x = 0; x < size; x++) {
++      const i = (y * size + x) * 3;
++      px[i] = byte(h[y * size + wrap(x + 1, size)] - h[y * size + wrap(x - 1, size)]);
++      px[i + 1] = byte(h[wrap(y + 1, size) * size + x] - h[wrap(y - 1, size) * size + x]);
++      px[i + 2] = Math.round((255 * (h[y * size + x] - lo)) / (hi - lo));
++      sum += px[i + 2];
++    }
++  writeFileSync(`${OUT}/laid.png`, encodeRgb(size, size, px));
++  return {
++    url: `/@fs${OUT}/laid.png`,
++    tileM: LAID.tileM,
++    slope: LAID.slope,
++    mirror: true,
++    reliefM: Number((hi - lo).toFixed(4)),
++    mean: Number((sum / (size * size * 255)).toFixed(4)),
++  };
++}
++
++const matte = (edges, surface = null) => ({
++  pale_alloy: {
++    metalness: 0.4,
++    roughness: 0.74,
++    flat: true,
++    gain: 0.6,
++    ...(edges ? { edge: { half: 0.18, lift: 1.7 } } : {}),
++    ...(surface ? { surface } : {}),
++  },
++  shadow_indigo: { flat: true, metalness: 0.3, roughness: 0.8 },
++  resonance_crystal: {
++    flat: true,
++    metalness: 0.1,
++    roughness: 0.78,
++    ...(edges ? { edge: { half: 0.14, lift: 2.2 } } : {}),
++  },
++  crystal_table: {
++    flat: true,
++    metalness: 0.1,
++    roughness: 0.74,
++    ...(edges ? { edge: { half: 0.14, lift: 2.2 } } : {}),
++  },
++  crystal_seam_unlit: { flat: true, roughness: 0.8 },
++  dark_steel: { flat: true, roughness: 0.75 },
++});
++const laid = relief();
++const looks = {
++  today: { finish: {} },
++  satin: { finish: { '*': matte(false) } },
++  edges: { finish: { '*': matte(true, laid) } },
++  cut: {
++    finish: { '*': matte(true, laid) },
++    glb: { 'clarion-hadron.glb': `/@fs${OUT}/clarion-cut.glb` },
++  },
++};
++writeFileSync(`${OUT}/looks.json`, JSON.stringify(looks));
++console.log(Object.keys(looks).join(' '), JSON.stringify(laid));
