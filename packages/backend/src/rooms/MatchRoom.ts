@@ -595,8 +595,8 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
     // The esc menu's Resign (docs/ui-ux.md §9.5, #1588): the resignation a
     // walk-out makes, with the seat kept. `forfeit` releases the seat in the
     // same act, so its result has nobody to reach; this leaves the seat where
-    // it is, and the next step's result check announces the loss to it like
-    // any other. A mission refuses it, because a mission concludes on its own
+    // it is, and the loss is announced to it after the next Echo pass like any
+    // other. A mission refuses it, because a mission concludes on its own
     // authored terms and `resolveVictory` is not one of them.
     this.onClientMessage(CLIENT_MSG.resign, (client) => {
       const slot = this.commandSlot(client);
@@ -1249,13 +1249,8 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
 
     const snapshots = this.match.update(deltaMs);
 
-    if (!this.gameOverSent && this.match.result !== null) {
-      this.gameOverSent = true;
-      this.endMatch(this.match.result.winnerSlot);
-    }
-
     // A mission concludes on its own authored terms rather than resolving a
-    // winner, so it is a separate question with a separate answer.
+    // winner, so it is a separate question from a skirmish's, below.
     if (!this.gameOverSent && this.match.missionOver !== null) {
       this.gameOverSent = true;
       this.endMission(this.match.missionOver);
@@ -1305,6 +1300,18 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
         this.sendTo(client, SERVER_MSG.mission, missionView);
       }
       for (const line of missionLines) this.sendTo(client, SERVER_MSG.missionLine, line);
+    }
+
+    // A skirmish is over once everybody has been sent what ended it, which is at most a
+    // fifth of a second after it did. A Bastion falls on whatever step it falls on, this
+    // sends on one in twelve, and it sends nothing after a result: announced at once, the
+    // loss that decided the match reached its owner one time in twelve (#2233). So it is
+    // the result as of the pass just sent, and one that a later step of this same update
+    // came to waits for the next.
+    const result = this.match.resultLastPass;
+    if (!this.gameOverSent && result !== null) {
+      this.gameOverSent = true;
+      this.endMatch(result.winnerSlot);
     }
   }
 
