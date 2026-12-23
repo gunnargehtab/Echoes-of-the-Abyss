@@ -144,13 +144,27 @@ describe('the unclassified voice is a thump (§3)', () => {
     run(6);
     const now = context.currentTime;
     const before = level.gain.writes.length;
-    voice.update(inputs({ tier: ResolutionTier.Track, breaksInS: 0.1 }), now);
+    voice.update(inputs({ tier: ResolutionTier.Track, breaksInS: 0 }), now);
     const since = level.gain.writes.slice(before);
     assert.equal(since[0]!.method, 'cancel', 'a thump already due lands on top of the news');
     const next = thumps(level).at(-1)!;
-    assert.ok(Math.abs(next.at - (now + 0.1)) <= THUMP.SCATTER_S, `at ${next.at}, not ${now}`);
+    assert.ok(next.at - now <= THUMP.SCATTER_S, `it was said ${next.at - now} s late`);
     const ordinary = thumps(level)[1]!;
     assert.ok(next.to > ordinary.to, 'news lands no harder than anything else');
+  });
+
+  it('is accented once for a crowd, however many are in it', () => {
+    // The first of them says it for all: each landing hard, seven arrivals inside
+    // a third of a second came to as much as the exposure strike.
+    const arrives = (breaksInS: number) => {
+      const { voice, level, inputs, context, run } = rig();
+      voice.update(inputs({ breaksInS }), context.currentTime);
+      context.advance(TICK_S);
+      run(1);
+      return thumps(level)[0]!;
+    };
+    assert.ok(arrives(0).to > arrives(0.1).to);
+    assert.ok(Math.abs(arrives(0.1).at - 0.1) <= THUMP.SCATTER_S);
   });
 
   it('sets the trench’s second arrival while nothing is coming out of it', () => {

@@ -25,7 +25,7 @@
 import type { Biome, Faction, FaunaSpecies, OrdnanceKind, ResolutionTier } from '@echoes/shared';
 import { SIM } from '@echoes/shared';
 import type { VoiceInputs } from './contactVoice.ts';
-import type { VoiceAllocator } from './voiceAllocator.ts';
+import { LIVE, type VoiceAllocator } from './voiceAllocator.ts';
 import type { BusRung } from './precedence.ts';
 
 /**
@@ -322,8 +322,12 @@ export class ContactMixer {
   private isNews(entry: ContactAudioEntry, tick: number): boolean {
     const known = this.known.get(entry.id);
     if (known === undefined) {
-      this.known.set(entry.id, { best: entry.tier, freshness: entry.freshness, newsTick: tick });
-      return true;
+      // Unless it is an echo already. The chart keeps its ghosts through a lost
+      // signal, so the first snapshot back has them in it.
+      const live = entry.freshness >= LIVE;
+      const newsTick = live ? tick : Number.NEGATIVE_INFINITY;
+      this.known.set(entry.id, { best: entry.tier, freshness: entry.freshness, newsTick });
+      return live;
     }
     const returned = known.freshness < FADED && entry.freshness > known.freshness;
     if (entry.tier > known.best || returned) known.newsTick = tick;

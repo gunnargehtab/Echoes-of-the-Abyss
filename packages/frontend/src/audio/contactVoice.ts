@@ -806,7 +806,9 @@ export class ContactVoice {
         this.noiseGain.gain.setTargetAtTime(this.washRest, now, 0.3);
       }
       if (inputs.breaksInS !== undefined) {
-        this.accent = true;
+        // The first of several has the accent for all of them. Seven thumps each
+        // landing hard, inside a third of a second, were as loud as being lit.
+        this.accent = inputs.breaksInS === 0;
         // News does not wait for the train to come round: whatever the voice had
         // on the clock is taken back, and the train starts again from here.
         if (this.placed) this.takeBack(now);

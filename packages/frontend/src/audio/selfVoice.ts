@@ -489,9 +489,9 @@ const DECAYS_HEARD = 6;
  * The envelope every one-shot here has: up in a straight line, down on a curve.
  *
  * A time constant and not a ramp to 0.0001. An exponential ramp to nearly zero
- * falls 80 dB in the time it is given, so a strike "0.4 s long" was over in 40
- * ms, and the cues that were written longest were the ones that lost most
- * (#2229). A constant says how long a thing rings, which is what §5 describes.
+ * falls 80 dB in the time it is given, so it is 20 dB gone a quarter of the way
+ * through, and a strike written as 0.4 s was heard as 0.1 (#2229). A constant says
+ * how long a thing rings, which is what §5 describes.
  */
 function shape(param: AudioParam, at: number, tone: Pick<Tone, 'peak' | 'attackS' | 'decayS'>) {
   param.setValueAtTime(0, at);

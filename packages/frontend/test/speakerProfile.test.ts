@@ -411,4 +411,39 @@ describe('the speaker profile: the setting', () => {
     const settings: Settings = { ...DEFAULT_SETTINGS, speakerProfile: true };
     assert.equal(settings.speakerProfile, true);
   });
+
+  it('knows a phone for one whichever way up it is held (#2229)', () => {
+    // A match is played sideways. Asked for its width alone, a phone 915 px long
+    // was a phone in portrait and a desk in landscape, and played unprofiled.
+    const g = globalThis as { matchMedia?: unknown };
+    const before = g.matchMedia;
+    /** What a browser answers for a screen of this size and this pointer. */
+    const screen = (width: number, height: number, pointer: 'coarse' | 'fine'): void => {
+      g.matchMedia = (query: string) => ({
+        matches: query.split(',').some((either) =>
+          either.split(' and ').every((part) => {
+            const [, name, value] = part.trim().match(/^\(([a-z-]+): (\w+)\)$/)!;
+            if (name === 'pointer') return value === pointer;
+            const px = parseInt(value!, 10);
+            return name === 'max-width' ? width <= px : name === 'max-height' && height <= px;
+          })
+        ),
+      });
+    };
+    try {
+      for (const [width, height] of [
+        [360, 780],
+        [780, 360],
+        [412, 915],
+        [915, 412],
+      ] as const) {
+        screen(width, height, 'coarse');
+        assert.equal(prefersSpeakerProfile(), true, `a phone at ${width}×${height}`);
+      }
+      screen(1440, 900, 'fine');
+      assert.equal(prefersSpeakerProfile(), false, 'a laptop');
+    } finally {
+      g.matchMedia = before;
+    }
+  });
 });

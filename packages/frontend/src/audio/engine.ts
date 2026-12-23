@@ -150,12 +150,13 @@ const CEILING = {
   /** Linear. Below this the curve is the identity and the mix is untouched. */
   KNEE: 0.6,
   /**
-   * What the curve approaches and never passes, linear: -1.2 dB, for a true
+   * What the curve approaches and never passes, linear: -1.4 dB, for a true
    * peak of -1. The curve is not the last thing to touch the signal. A shaper at
    * 4x filters its output on the way back down, and the filter rings past the
-   * curve, by 1.7% on the worst case this graph can be asked for (#2229).
+   * curve, by up to 4% on the worst this graph can be asked for (#2229,
+   * tools/audio-meter `scene:everything`).
    */
-  PEAK: 0.87,
+  PEAK: 0.85,
   /**
    * Input range the curve covers, as a multiple of full scale.
    *
@@ -200,22 +201,19 @@ export function ceilingCurve(): Float32Array<ArrayBuffer> {
 /**
  * How far the contact bus comes down for what it is carrying (#663).
  *
- * §12 budgets 24 simultaneous contact voices and says why: "beyond this the
- * low band turns to mud and nothing is legible". What it never said is what
- * happens to the *level* on the way there, and the answer was nothing at all —
- * the voices simply summed. Measured at the bus (tools/audio-meter), one
- * classified contact sits sensibly against §12's -18 LUFS target; seven reach
- * +1.7 dBFS peak and twenty-four reach +7.9, which is a mix that exists only
- * to be bent back by the output ceiling. A soft-clip is a hearing-safety net,
- * not a mixing desk, and a mix that lives inside its knee has spent its
- * dynamic range before the exposure strike gets there.
+ * §12 caps the simultaneous contact voices and says why: "beyond this the low
+ * band turns to mud and nothing is legible". What it never said is what happens
+ * to the *level* on the way there, and the answer was nothing at all — the
+ * voices simply summed, and seven of them peaked at +1.7 dBFS, which is a mix
+ * that exists only to be bent back by the output ceiling. A soft-clip is a
+ * hearing-safety net, not a mixing desk, and a mix that lives inside its knee
+ * has spent its dynamic range before the exposure strike gets there.
  *
  * So the bus holds roughly constant *power* as voices arrive rather than
  * constant amplitude per voice: 1/sqrt(load), which is the sum law for sources
- * that are not in phase with each other. One contact is untouched — the
- * reference the per-voice levels were chosen against does not move — and
- * twenty-four sounding without a break cost 13.8 dB, which is very close to
- * what the same measurement says twenty-four such voices actually add.
+ * that are not in phase with each other. One contact is untouched, so the
+ * reference the per-voice levels were chosen against does not move, and a full
+ * bus sounding without a break costs 9 dB, which is what it adds.
  *
  * **The load is power and not a head count** (#2229). A thump sounds for a
  * quarter of its period and a ghost fades to nothing, and charging each as a

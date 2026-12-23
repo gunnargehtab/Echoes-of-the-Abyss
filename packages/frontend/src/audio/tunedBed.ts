@@ -69,16 +69,16 @@ export const TUNED = {
   /**
    * Ceiling on the bed, linear, on the world bus. TUNABLE; the *order* is SPEC.
    *
-   * §9 wants the water 12 dB under the contacts it carries and 6 dB under the
-   * memory of them, which is the right order: the ocean is the least urgent
-   * true thing in the mix, and it is still true. This figure used to be got by
-   * halving `MARK_CEILING`, which compares a gain on two pure tones with a gain
-   * on a band of noise. As loudness it came out the other way round: in full
-   * crystal the bed was level with a contact, over it under Silent Running, and
-   * 17 dB over the residue (#2229). So it is set by what it measures, and
-   * tools/audio-meter's crystal cases are what hold it.
+   * §9 wants the water 12 dB under the contacts it carries and no louder than the
+   * memory of them: the ocean is the least urgent true thing in the mix, and it
+   * is still true. This figure used to be got by halving `MARK_CEILING`, which
+   * compares a gain on two pure tones with a gain on a band of noise. As
+   * loudness it came out the other way round: in full crystal the bed was level
+   * with a contact, over it under Silent Running, and 17 dB over the residue
+   * (#2229). So it is set by what it measures, and tools/audio-meter's crystal
+   * cases are what hold it.
    */
-  CEILING: 0.034,
+  CEILING: 0.024,
   /** The fifth, as a fraction of the root. A fifth is colour on a root. */
   FIFTH_LEVEL: 0.7,
   /** The third, likewise, and quieter again — it is the rarest of the three. */
@@ -92,7 +92,7 @@ export const TUNED = {
    * either: a kill-line failing is worth knowing and a hull arriving is worth
    * more. It came down with the bed, and for the bed's reason.
    */
-  CORRIDOR_CEILING: 0.068,
+  CORRIDOR_CEILING: 0.048,
   /**
    * How loud a failing corridor's own true fifth is, as a share of the corridor.
    *

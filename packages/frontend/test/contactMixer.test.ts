@@ -203,7 +203,8 @@ describe('contact mixer', () => {
     // mixer must forward it untouched, so voice and marker cannot disagree
     // about how stale a contact is.
     const halfway = 0.5;
-    mixer.update({ tick: 0, entries: [entry({ id: 8, freshness: halfway })] }, 0);
+    mixer.update({ tick: 0, entries: [entry({ id: 8 })] }, 0);
+    mixer.update({ tick: 600, entries: [entry({ id: 8, freshness: halfway })] }, 10);
     assert.equal(built[0]!.last.freshness, halfway);
     assert.ok(PERSISTENCE.GHOST_MARKER_DECAY_S > 0);
   });
@@ -217,7 +218,7 @@ describe('contact mixer', () => {
     mixer.update({ tick: 0, entries: tracks }, 0);
     assert.equal(mixer.activeCount, 2);
 
-    // A Tier-1 smear cannot displace a track: §12 exempts Tier 4 entirely.
+    // A Tier-1 smear cannot displace a track that is news itself (§12).
     mixer.update(
       { tick: 1, entries: [...tracks, entry({ id: 12, tier: ResolutionTier.Contact })] },
       0.2
@@ -306,6 +307,18 @@ describe('a contact is news once', () => {
     sendOther(entry({ id: 1 }));
     assert.equal(otherClaims(), false, 'what happened behind a hidden tab was announced on return');
     assert.equal(claims(), false);
+  });
+
+  it('does not announce an echo, which is all a reconnection finds of what has gone', () => {
+    // The chart keeps its ghosts through a lost signal, and the picture starts
+    // again from nothing: each of them was a contact arriving as it left.
+    const { mixer, send, claims } = drive();
+    send(entry({ id: 1, freshness: 0.6 }));
+    assert.equal(claims(), false);
+    assert.equal(mixer.activeCount, 0, 'a voice was opened for something that is over');
+    send(entry({ id: 1, freshness: 0.6 }), entry({ id: 2 }));
+    assert.ok(claims());
+    assert.equal(mixer.activeCount, 1);
   });
 
   it('says several arrivals in turn, the one worth most first', () => {

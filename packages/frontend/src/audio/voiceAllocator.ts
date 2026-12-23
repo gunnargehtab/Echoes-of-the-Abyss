@@ -34,7 +34,7 @@ import { ResolutionTier } from '@echoes/shared';
 export const MAX_CONTACT_VOICES = 8;
 
 /** Below this freshness a contact is an echo of itself, and a live one may have its voice. */
-const LIVE = 0.98;
+export const LIVE = 0.98;
 
 export interface VoiceRequest {
   /** Opaque per-observer contact handle. Stable for as long as the contact is. */
