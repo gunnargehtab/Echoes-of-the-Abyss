@@ -482,6 +482,8 @@ export class Match {
    */
   private readonly worstWork = newStepWork();
   private matchResult: GameOverPayload | null = null;
+  /** `matchResult` as the last Echo pass found it: see `resultLastPass`. */
+  private resultAtPass: GameOverPayload | null = null;
   /**
    * The mission, running, or null for a skirmish.
    *
@@ -701,9 +703,19 @@ export class Match {
     return this.echo.contactPathWalksLastPass;
   }
 
-  /** Non-null once a winner exists. Checked by the room after each update. */
+  /** Non-null from the moment a winner exists. */
   get result(): GameOverPayload | null {
     return this.matchResult;
+  }
+
+  /**
+   * `result` as it stood at the most recent Echo pass, and the one the room announces:
+   * that pass's snapshots hold every loss behind it. A late server runs several steps in
+   * one update, and a Bastion that falls on one after the pass is in no snapshot yet, so
+   * `result` would name the winner over a loss nobody has been told of (#2233).
+   */
+  get resultLastPass(): GameOverPayload | null {
+    return this.resultAtPass;
   }
 
   /**
@@ -2680,6 +2692,7 @@ export class Match {
     this.world.tick++;
     if (this.world.tick % ECHO_TICK_INTERVAL === 0) {
       this.pendingSnapshots = this.resolveEcho();
+      this.resultAtPass = this.matchResult;
       // The mission runs here, inside the fixed step and on the Echo tick,
       // rather than in the room. `stepOnce` drives this path, so playback
       // reproduces every beat with no new command types and no new hash
