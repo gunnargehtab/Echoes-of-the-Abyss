@@ -129,6 +129,7 @@ import {
   type RendererCallbacks,
 } from '../src/game/EchoRenderer.ts';
 import type { ReadoutBox } from '../src/game/readouts.ts';
+import { opensLeft } from '../src/game/StripReadouts.tsx';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { rockTopDepthM, seabedDepthAtM } from '../src/game/perspectiveTerrain.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
@@ -5880,6 +5881,44 @@ describe('renderer smoke test: the strip explains itself', () => {
     }
 
     booted.teardown();
+  });
+
+  it('opens every readout’s line inside the window, wherever the strip laid it', async () => {
+    // docs/ui-ux.md §7: the line is how the strip explains itself, and since
+    // §12.5's ninth step the only place some of it is said, so none may run
+    // off the glass. Its widths are read off the style sheet that sets them.
+    const rule = parseCss(APP_CSS).find(({ selector }) =>
+      /:hover \.readout-detail/.test(selector)
+    )!;
+    const declared = (name: string): string =>
+      rule.declarations.find(([property]) => property === name)![1];
+    const [, px, vw] = /^min\((\d+)px, calc\((\d+)vw \/ var\(--ui-scale, 1\)\)\)$/.exec(
+      declared('max-width')
+    )!;
+    const [, pad] = /^\d+px (\d+)px$/.exec(declared('padding'))!;
+    const [, rim] = /^(\d+)px solid /.exec(declared('border'))!;
+    const sides = 2 * (Number(pad) + Number(rim));
+    let opened = 0;
+    for (const width of [1024, 1280, 1366, 1440, 1920]) {
+      const booted = await boot({ width });
+      booted.chart.setStatus('connected');
+      for (const scale of [0.75, 1, 1.12]) {
+        booted.chart.setUiScale(scale);
+        booted.frame(3);
+        const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
+          .args[0] as ReadoutBox[];
+        const line = Math.min(Number(px) * scale, (Number(vw) / 100) * width) + sides * scale;
+        for (const box of boxes) {
+          const left = opensLeft(box, boxes);
+          const from = left ? box.x + box.width - line : box.x;
+          const at = `${box.key}'s line at ${width} px and ${scale * 100}%`;
+          assert.ok(from >= 0 && from + line <= width, `${at} runs ${from} to ${from + line}`);
+          if (left) opened += 1;
+        }
+      }
+      booted.teardown();
+    }
+    assert.ok(opened > 30, `the premise: ${opened} lines open leftwards`);
   });
 
   it('republishes when §3’s second line moves under a held peak', async () => {

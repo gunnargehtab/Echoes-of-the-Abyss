@@ -43,15 +43,20 @@ import { useEffect, useState, type RefObject } from 'react';
 import type { ReadoutBox, ReadoutKey } from './readouts.ts';
 
 /**
- * The readouts that sit at the right-hand end of the strip, whose line is
- * anchored to their right edge instead of their left.
+ * Whether a readout's line opens to the left, its right edge on the readout's.
  *
- * A bubble anchored left on the contact count would start near the screen edge
- * and have nowhere to go; §2's strip puts these three there by construction —
- * the map name, the clock and the count — so the list is a fact about the
- * layout rather than a measurement of one.
+ * A line takes up to 440 px (App.css), so one opened rightwards from the far
+ * end of the strip runs off the window. Which readouts those are is where the
+ * strip laid them and not which they are: `TRACKED` stands after the draw since
+ * the glass gave it a cell (docs/ui-ux.md §12.5, #2182), and a list of three
+ * names left its line cut in every window up to 1,440 px. So a readout that
+ * starts in the strip's right half opens the other way. The strip ends at its
+ * last readout, so the boxes say where the middle is.
  */
-const RIGHT_ANCHORED: ReadonlySet<ReadoutKey> = new Set<ReadoutKey>(['map', 'clock', 'contacts']);
+export function opensLeft(box: ReadoutBox, boxes: readonly ReadoutBox[]): boolean {
+  const end = Math.max(...boxes.map((each) => each.x + each.width));
+  return box.x > end / 2;
+}
 
 export function StripReadouts({
   boxes,
@@ -209,7 +214,7 @@ export function StripReadouts({
           />
           <span
             id={`readout-${box.key}`}
-            className={RIGHT_ANCHORED.has(box.key) ? 'readout-detail to-left' : 'readout-detail'}
+            className={opensLeft(box, boxes) ? 'readout-detail to-left' : 'readout-detail'}
           >
             {box.detail}
           </span>
