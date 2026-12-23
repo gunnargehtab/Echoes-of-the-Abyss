@@ -2,13 +2,9 @@
 
 Evidence for [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182): the
 liquid-glass HUD in a live match, on the software rasteriser, at 1,920 × 1,080 unless a
-row below says otherwise. These frames guide the build and are not offered for acceptance, which
-waits for the GPU run owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). Of that run,
-[the selection card's frames](#the-selection-card-on-the-gtx-1070),
-[the fleet card's](#the-fleet-card-on-the-gtx-1070) and
-[the command and production cards', the tab row's and the legend's](#the-other-cards-on-the-gtx-1070)
-are taken. The target is the round-five
+row below says otherwise. Those frames guided the build. **The
+ones offered for acceptance are [the GTX 1070's](#the-whole-hud-on-the-gtx-1070)**, taken card
+by card and then whole. The target is the round-five
 frames in [hud-liquid-glass](../../concept-art/hud-liquid-glass/README.md).
 
 ```bash
@@ -206,6 +202,90 @@ CARD=legend.mjs ONLY="low-2 high-2" OUT=.dev-loop/2182/legend \
   for each pane, the round ones among them, and now cuts each pane's outline.
   `legend.jpg`, above, is taken after the fix; the GPU frames here are from before it.
   `rendererSmoke.test.ts`, "the chart's marks round a pane of glass", holds it.
+
+## The whole HUD, on the GTX 1070
+
+Taken 23 December 2026 at 1,920 × 1,080 in Edge: `main` just before the glass, `9b57c5d94`,
+against the merge that brought it, `8607a9ff7`. These frames are offered for acceptance.
+
+```bash
+bash docs/screenshots/issue-2182/gpu/accept.sh
+CARD=strip.mjs ONLY="low-0 high-0" OUT=.dev-loop/2182/strip \
+  bash docs/screenshots/issue-2182/gpu/run.sh
+export VIEW_W=1920 VIEW_H=1080
+CARD=ladder.mjs LADDER_ALL=1 ONLY="low-2 high-2" OUT=.dev-loop/2182/ladder \
+  bash docs/screenshots/issue-2182/gpu/run.sh
+CARD=ladder.mjs ONLY="low-0 low-1 low-3 high-0 high-1 high-3" OUT=.dev-loop/2182/ladder-rest \
+  bash docs/screenshots/issue-2182/gpu/run.sh
+```
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/accept-high-gpu.jpg`](gpu/accept-high-gpu.jpg) | A pair in hand at Close, High, Consortium, Commune, Directorate and Knights: before on the left, the glass on the right |
+| [`gpu/accept-low-gpu.jpg`](gpu/accept-low-gpu.jpg) | The same at Low |
+| [`gpu/accept-states-gpu.jpg`](gpu/accept-states-gpu.jpg) | The glass at High in the same order: Home, Survey, and Home with the pair silent and an attack-move armed |
+| [`gpu/strip-gpu.jpg`](gpu/strip-gpu.jpg) | The strip late in a match with its alert lit, staged: 1,920 px at High, then 1,440 and 1,024 px, each at Low and at High |
+| [`gpu/ladder-gpu.jpg`](gpu/ladder-gpu.jpg) | The ladder in four navies at Low and at High, then the Directorate's other states at High |
+| [`gpu/bend-gpu.jpg`](gpu/bend-gpu.jpg) | Two cards at full size: the bend as built, and under it the cheaper one below |
+| [`gpu/match.mp4`](gpu/match.mp4) | A clip: the Consortium at High, 23 seconds from Home down to Close, an order, silence, and out to Survey |
+
+- **The HUD reads as the software frames do**, in all four navies at both qualities. Nothing
+  is cut off, and every drive behind a frame exited 0 with no console error.
+- **A fault in the water, not the glass's.** At Survey a red stripe between two green ones
+  crosses the open water beside the map, before the glass and since
+  ([twice as bright here](gpu/survey-stripe-x2.jpg)).
+- **The strip holds with its alert lit.** No number is cut off or covered at 1,920, 1,440 or
+  1,024 px.
+- **The world under the glass is unmoved.** With the HUD hidden and the snow off, Low's Close
+  frame is the same pixel for pixel. Home and Survey move 0.20 and 0.09 % of theirs, where
+  two takes of the old tree move 0.20 and 0.07.
+
+### What the glass costs
+
+**The bend holds a match to 20 frames a second on this card**
+([#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264)), where gate 6 has
+High hold the display's 16.7 ms. At High and 1,920 × 1,080,
+paced by the display at 60, a frame came every:
+
+| Camera | Before the glass | With it |
+| --- | --- | --- |
+| Home | 16.7 ms | 49.4 ms |
+| Close | 16.7 ms | 49.6 ms |
+| Low | 16.7 ms | 49.8 ms |
+| Survey | 16.7 ms | 49.9 ms |
+
+Gate 6's other number, the 8 ms, does not see it: queued, the world's view reads 2.2 to 2.8 ms with the
+glass and 2.5 to 3.1 before it, of 8. The browser draws the panes after the view is done.
+
+[split.mjs](gpu/split.mjs) switches one part of the glass off at a time, at Home:
+
+| Glass | A frame every, paced | Unpaced |
+| --- | --- | --- |
+| As built | 49.7 ms | 29.2 ms |
+| No frost | 48.6 ms | 28.8 ms |
+| No cap | 49.2 ms | 28.5 ms |
+| No bend, the frost and tint kept | 16.7 ms | 9.7 ms |
+| No glass at all | 16.7 ms | 8.8 ms |
+
+The bend is the SVG filter in `glassLayer.ts`, run as a backdrop filter under each of twelve
+panes, 28 % of the window. A browser that cannot run it draws the fourth row.
+
+[bend.mjs](gpu/bend.mjs) keeps the glass and changes the bend alone, at Home:
+
+| Bend | High, paced | High, unpaced | Low, paced |
+| --- | --- | --- | --- |
+| As built: three displacements a pane, for a fringe of colour | 50.2 ms | 29.1 ms | 50.8 ms |
+| One displacement a pane, no fringe | 17.3 ms | 11.8 ms | 18.1 ms |
+| The strip alone bends | 17.1 ms | 12.1 ms | 17.5 ms |
+| The console's cards and scope alone bend | 33.3 ms | 20.1 ms | 33.8 ms |
+| Nothing bends | 16.7 ms | 9.9 ms | 16.7 ms |
+
+**One displacement a pane gives nearly all of it back**, missing the display about one frame
+in 25 at High, and [side by side](gpu/bend-gpu.jpg) the rim reads the same. The choice is the
+owner's.
+
+[timing.json](gpu/timing.json) holds every reading. Gate 6's unpaced queue ran out before a
+frame did with the glass on, so its unpaced queued figures there are not read here.
 
 ## Related
 
