@@ -13,6 +13,8 @@
  * - `warm`: the same once Sorrowgate's baseline stands at the home frame, so the
  *   frame before the join is the baseline's whatever the machine.
  * - `door`: the Tutorial door, which has no travel.
+ * - `return`: a cold launch, then Return to port: what stands in the last frame on
+ *   the session's ground, and in the first on the baseline that takes its place.
  *
  * A launch reads the world's own canvas, no HUD, in every frame drawn at the home
  * frame: what stands, and the mean luma of `BANDS`, top to foot, over two side
@@ -142,6 +144,33 @@ if (mode === 'board') {
   console.log(`${TAG}: frame 0 stands ${readings.find((r) => r.frame === 0).props} props;`,
     first ? `the arch stands from frame ${first.frame}, ${first.ms} ms in` : 'no arch stands');
   for (const r of readings.filter((r) => [-1, 0, 6].includes(r.frame))) console.log(String(r.frame).padStart(3), r.bands.map((v) => v.toFixed(2)).join('  '));
+  if (mode === 'return') {
+    await page.evaluate(() => {
+      window.__swap = null;
+      let last = null;
+      const frame = () => {
+        const p = window.__perspectiveProbe?.();
+        const w = p?.world;
+        if (w) {
+          const now = {
+            sessionGround: w.sessionGround, props: p.props, landmarks: p.landmarks,
+            baseline: w.detailDrawn.includes('sorrowgate') ? { props: w.detailProps, landmarks: w.detailLandmarks } : null,
+          };
+          if (last?.sessionGround && !now.sessionGround) window.__swap = { last, first: now };
+          last = now;
+        }
+        if (window.__swap === null) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: /Return to port/ }).click();
+    await page.getByRole('button', { name: /Abandon the water/ }).click();
+    await page.waitForFunction(() => window.__swap !== null, null, { timeout: 120000 });
+    const swap = await page.evaluate(() => window.__swap);
+    writeFileSync(join(dir, `${TAG}-swap.json`), `${JSON.stringify(swap)}\n`);
+    console.log(`${TAG}: the swap back`, JSON.stringify(swap));
+  }
 }
 console.log('console errors:', errors.length ? errors.slice(0, 5) : 'none');
 await browser.close();
