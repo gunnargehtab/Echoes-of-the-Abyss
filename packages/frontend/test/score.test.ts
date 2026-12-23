@@ -142,7 +142,10 @@ describe('the score: that it goes somewhere (#2229)', () => {
       const notes = heardAt(band);
       let until = notes[0]!.at;
       for (const { at, ms } of notes) {
-        assert.ok(at - until < 1000, `band ${band}: ${((at - until) / 1000).toFixed(1)} s of nothing`);
+        assert.ok(
+          at - until < 1000,
+          `band ${band}: ${((at - until) / 1000).toFixed(1)} s of nothing`
+        );
         until = Math.max(until, at + ms * GLASS_TAIL.at(-1)!.stretch);
       }
     }
@@ -192,8 +195,8 @@ describe('the score: what it follows', () => {
       previousSounding = sounding;
       previousLevel = level;
     }
-    // §10: −12 dB at the bottom, 0 at the top.
-    assert.ok(Math.abs(20 * Math.log10(LAYER_LEVEL[0]) + 12) < 0.05);
+    // §10: −8 dB at the bottom, 0 at the top.
+    assert.ok(Math.abs(20 * Math.log10(LAYER_LEVEL[0]) + 8) < 0.05);
     assert.equal(LAYER_LEVEL.at(-1), 1);
   });
 

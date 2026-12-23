@@ -837,14 +837,14 @@ export function playOwnGuns(
   at: number,
   guns: number
 ): void {
-  const weight = Math.min(1.8, Math.sqrt(guns));
+  const weight = Math.min(1.6, Math.sqrt(guns));
   // No two alike, or a battery is a machine and the beat is the Consortium's.
   const turn = 0.9 + 0.2 * turnOf(at, 7.13);
   strikeTone(context, destination, at, {
     hz: 128 * turn,
     toHz: 56,
     bendS: 0.12,
-    peak: 0.54 * weight,
+    peak: 0.42 * weight,
     attackS: 0.006,
     decayS: 0.085,
   });
@@ -854,7 +854,7 @@ export function playOwnGuns(
     toHz: 190,
     bendS: 0.3,
     q: BUTTERWORTH_DB,
-    peak: 0.5 * weight,
+    peak: 0.42 * weight,
     attackS: 0.006,
     decayS: 0.09,
   });

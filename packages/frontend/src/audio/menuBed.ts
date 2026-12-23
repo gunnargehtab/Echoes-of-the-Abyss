@@ -328,12 +328,12 @@ export class MenuBed {
     this.out.gain.linearRampToValueAtTime(BED_CEILING, now + FADE_IN_S);
 
     this.nextPhraseAt = now;
-    this.queue();
-    this.timer = setInterval(() => this.queue(), QUEUE_TICK_MS);
+    this.pump();
+    this.timer = setInterval(() => this.pump(), QUEUE_TICK_MS);
   }
 
-  /** Queue every phrase whose start is inside the look-ahead window. */
-  private queue(): void {
+  /** Queue every phrase whose start is inside the look-ahead window, as `Score.pump` does. */
+  pump(): void {
     if (this.stopped) return;
     const now = this.context.currentTime;
     const { starts, nextAt } = duePhrases(this.nextPhraseAt, now);

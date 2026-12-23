@@ -203,7 +203,11 @@ import {
   RING_NEAR_ALPHA,
   ringLabelsInFrame,
 } from './scopeSweep.ts';
-import type { ContactAudioEntry, ContactAudioFrame } from '../audio/contactMixer.ts';
+import {
+  LOCK_GAP_S,
+  type ContactAudioEntry,
+  type ContactAudioFrame,
+} from '../audio/contactMixer.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
 import {
@@ -552,13 +556,6 @@ function compassDeg(bearing: number): number {
 }
 
 /**
- * How long after an order a picket's ping still answers it, milliseconds. The
- * room sends a ping on the Echo tick after it is ordered, so this is mostly the
- * network, and well under the twenty seconds its own set takes to come round.
- */
-const PING_ORDER_MS = 2_000;
-
-/**
  * How long the Tier-4 acquisition brackets stay on screen, milliseconds.
  *
  * The visual half of §3's lock tone. docs/audio-direction.md §11 makes
@@ -577,8 +574,8 @@ const LOCK_FLASH_MS = 700;
  * there. Counted in six skirmishes, five rises in eight were of contacts already
  * acquired and a third of those came inside three seconds, so the brackets
  * strobed; the tone, which sounded once for each voice the contact was given,
- * agreed with them half the time (#2229). One rule now, kept here, and the mix is
- * told by it (`ContactAudioEntry.acquired`).
+ * agreed with them half the time (#2229). One rule now, kept here, and one clock:
+ * the mix is told when the brackets close (`ContactAudioEntry.lockInS`).
  */
 const REACQUIRE_S = 10;
 
@@ -2314,10 +2311,8 @@ export class EchoRenderer {
    * wherever the player was looking.
    */
   private ownPing: { x: number; y: number; atMs: number } | null = null;
-  /** When each hull was last ordered to ping, so its routine can be told from an order. */
-  private readonly pingOrderedMs = new Map<number, number>();
-  /** Whether each own hull was running silent on the last snapshot (docs/audio-direction.md §4). */
-  private readonly wasSilent = new Map<number, boolean>();
+  /** Whether each own hull was quiet on the last snapshot (docs/audio-direction.md §4). */
+  private readonly wasQuiet = new Map<number, boolean>();
   /** Live exposure strikes: bearing and the moment they landed. */
   private readonly exposureFlashes: { bearing: number; atMs: number }[] = [];
   /** Own units that broke silence, and when, for the visible transient. */
@@ -5303,23 +5298,18 @@ export class EchoRenderer {
       return;
     }
     const pinger = this.pinger();
-    if (pinger !== undefined) {
-      this.pingOrderedMs.set(pinger.id, performance.now());
-      this.callbacks.onPing(pinger.id);
-    }
+    if (pinger !== undefined) this.callbacks.onPing(pinger.id);
     this.previewPing = false;
   }
 
   /**
-   * Whether a ping was the hull's own routine: a picket's set goes round every
-   * twenty seconds with nobody at the button (docs/systems-echo.md §5), and only
-   * a hull that has one can have pinged without being told to.
+   * Whether a ping was the hull's own routine: a picket's set goes round with
+   * nobody at the button (docs/systems-echo.md §5). It is quieter than the
+   * button, and a ping drowns out everything else a hull is doing, so the hull's
+   * own SIG says which of the two this was.
    */
-  private isRoutinePing(unitId: number, now: number): boolean {
-    const unit = this.units.find((u) => u.id === unitId);
-    if (unit === undefined || statsFor(unit.kind).pingCadenceS === undefined) return false;
-    const orderedMs = this.pingOrderedMs.get(unitId);
-    return orderedMs === undefined || now - orderedMs > PING_ORDER_MS;
+  private isRoutinePing(unit: OwnUnit): boolean {
+    return statsFor(unit.kind).pingCadenceS !== undefined && unit.sig < ACTIVE_SONAR.EMITTER_SIG;
   }
 
   /**
@@ -6224,8 +6214,7 @@ export class EchoRenderer {
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
-    this.pingOrderedMs.clear();
-    this.wasSilent.clear();
+    this.wasQuiet.clear();
     this.tracked.clear();
     this.trackHits.reset();
     this.lastTrackHitAt = null;
@@ -6327,7 +6316,7 @@ export class EchoRenderer {
     }
 
     const now = performance.now();
-    const acquired = new Set<number>();
+    const acquired: number[] = [];
     for (const contact of snapshot.contacts) {
       // Log an event when a contact is first heard, and again whenever what
       // the player knows about it *changes* tier. Re-reporting an unchanged
@@ -6337,13 +6326,12 @@ export class EchoRenderer {
         this.emitContactEvent(contact, snapshot.tick, previous === undefined);
       }
       // Acquisition, not merely "is a track": a contact that flickers at the
-      // Tier-4 boundary must not strobe. The mix is told by the same line, so
-      // the lock tone and the brackets are one event.
+      // Tier-4 boundary must not strobe. What is found here is timed below, once
+      // it is known which of them a ping found.
       const held = previous?.trackTick ?? null;
       const tracked = contact.tier >= ResolutionTier.Track;
       if (tracked && (held === null || snapshot.tick - held > REACQUIRE_S * SIM.TICK_HZ)) {
-        this.lockFlash.set(contact.id, now);
-        acquired.add(contact.id);
+        acquired.push(contact.id);
       }
       // An hp drop between two live Tier-4 readings: the bar the player is
       // already reading fell, and the track flashes and sprays where it did.
@@ -6386,9 +6374,17 @@ export class EchoRenderer {
     // The player's own half first: what a ping found has to be known before the
     // contacts it found are described.
     const own = this.selfAudioFrame(snapshot, now);
-    this.callbacks.onContactAudio(
-      this.contactAudioFrame(snapshot.tick, now, own.returns, acquired)
-    );
+    const echoes = new Map(own.returns.map((echo) => [echo.contactId, returnDelayS(echo.rangeM)]));
+    const locks = new Map<number, number>();
+    let waiting = 0;
+    for (const id of acquired) {
+      // A ping finds everything in its radius on one tick, so each lock waits
+      // for its contact's echo: ahead of the sweep it gave the answer away.
+      const inS = echoes.get(id) ?? waiting++ * LOCK_GAP_S;
+      locks.set(id, inS);
+      this.lockFlash.set(id, now + inS * 1000);
+    }
+    this.callbacks.onContactAudio(this.contactAudioFrame(snapshot.tick, now, locks));
     this.callbacks.onSelfAudio(own);
     this.callbacks.onMarkAudio(this.markIntensity());
     this.callbacks.onTunedAudio(this.tunedAudioFrame(now));
@@ -6433,14 +6429,12 @@ export class EchoRenderer {
     for (const event of snapshot.selfEvents) {
       switch (event.kind) {
         case SelfEventKind.Ping: {
-          // A routine ping is not answered either: what it finds is news on the
-          // contact bus already, and nobody is sitting waiting for the echo.
-          if (this.isRoutinePing(event.unitId, now)) {
-            routinePings.push(event.unitId);
-            break;
-          }
           const unit = this.units.find((u) => u.id === event.unitId);
-          if (unit !== undefined) this.ownPing = { x: unit.x, y: unit.y, atMs: now };
+          if (unit === undefined) break;
+          // A routine ping is not answered: what it finds is news on the contact
+          // bus already, and nobody is sitting waiting for the echo.
+          if (this.isRoutinePing(unit)) routinePings.push(unit.id);
+          else this.ownPing = { x: unit.x, y: unit.y, atMs: now };
           break;
         }
         case SelfEventKind.BreakSilence:
@@ -6543,9 +6537,13 @@ export class EchoRenderer {
     let quieted = false;
     for (const unit of this.units) {
       if (unit.sig > fleetSig) fleetSig = unit.sig;
-      if (!unit.silentRunning) allSilent = false;
-      if (unit.silentRunning && this.wasSilent.get(unit.id) === false) quieted = true;
-      this.wasSilent.set(unit.id, unit.silentRunning);
+      // A hull with its drive cut is quieter than one running silent, and the
+      // order that cuts it ends the silent running, so a fleet that went a step
+      // further used to hear the ocean close again (#2229).
+      const quiet = unit.silentRunning || unit.engineOff;
+      if (!quiet) allSilent = false;
+      if (quiet && this.wasQuiet.get(unit.id) === false) quieted = true;
+      this.wasQuiet.set(unit.id, quiet);
       const sour = unit.sourS ?? 0;
       if (sour > worstSour) worstSour = sour;
     }
@@ -6688,10 +6686,8 @@ export class EchoRenderer {
   private contactAudioFrame(
     tick: number,
     now: number,
-    returns: readonly PingReturn[],
-    acquired: ReadonlySet<number>
+    locks: ReadonlyMap<number, number>
   ): ContactAudioFrame {
-    const echoes = new Map(returns.map((echo) => [echo.contactId, returnDelayS(echo.rangeM)]));
     const decayMs = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
     const ear = this.earPosition();
 
@@ -6726,9 +6722,8 @@ export class EchoRenderer {
         audio.bearing = Math.acos(this.heardPan(dx, dy, contact.depth));
         audio.rangeM = Math.hypot(dx, dy);
       }
-      const echoDelayS = echoes.get(contact.id);
-      if (echoDelayS !== undefined) audio.echoDelayS = echoDelayS;
-      if (acquired.has(contact.id)) audio.acquired = true;
+      const lockInS = locks.get(contact.id);
+      if (lockInS !== undefined) audio.lockInS = lockInS;
       entries.push(audio);
     }
 
@@ -8035,6 +8030,8 @@ export class EchoRenderer {
     const at = this.lockFlash.get(id);
     if (at === undefined) return;
     const t = (now - at) / LOCK_FLASH_MS;
+    // Waiting for the echo, as the tone is.
+    if (t < 0) return;
     if (t >= 1) {
       this.lockFlash.delete(id);
       return;

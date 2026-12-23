@@ -738,10 +738,10 @@ export class AudioEngine {
     this.pendingSelf = null;
     if (selfMixer !== null && selfFrame !== null && this.context !== null) {
       selfMixer.update(selfFrame, this.context.currentTime);
-      // The same two facts the self bed reads, so the score and the bed are
-      // always in the same band.
+      // The same two facts the self bed reads, off the same mixer, so the score
+      // and the bed are always in the same band.
       this.score?.update(
-        scoreMixFor(selfFrame.fleetSig, selfFrame.silentRunning),
+        scoreMixFor(selfMixer.heardSig, selfFrame.silentRunning),
         this.context.currentTime
       );
     }

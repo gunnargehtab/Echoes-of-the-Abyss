@@ -19,6 +19,7 @@ import {
   SELF_BANDS,
   SILENT_MIX,
   SOUR_BITE_S,
+  bandFor,
   selfMixFor,
   sourMixFor,
   type SelfMix,
@@ -75,6 +76,29 @@ export function returnDelayS(rangeM: number): number {
  * seconds — §4. TUNABLE.
  */
 const HUSH_S = 3;
+
+/**
+ * How long a band is held after the fleet has dropped out of it, seconds — §4.
+ * TUNABLE.
+ *
+ * SIG is a maximum over a fleet that starts, stops and fires, so it stands on a
+ * band's edge as often as inside one: in counted matches one stay in nine was
+ * over within a second, and a pair of hulls at 40 and 45 changed the plant, the
+ * water and the score five times a second (#2229). Louder is heard at once. What
+ * waits is the letting go, which is how a machine stops.
+ */
+const BAND_HOLD_S = 1.5;
+
+/**
+ * How long after one of these another is still the same thing happening, seconds.
+ * TUNABLE. An ambush does not all fall on one tick: hulls that have to close
+ * first break silence one or two to a snapshot, and eight of them in a row was a
+ * run of slams that never let go. As long as the first is still ringing.
+ */
+const SAME_EVENT_S: Partial<Record<SelfEventKind, number>> = {
+  [SelfEventKind.BreakSilence]: 1.5,
+  [SelfEventKind.SourBleed]: 1.5,
+};
 
 /** One echo coming back from the player's own ping. */
 export interface PingReturn {
@@ -185,6 +209,9 @@ export class SelfMixer {
   private readonly underFireTick = new Map<number, number>();
   /** The tick each kind of cue last sounded on — see `once`. */
   private readonly soundedOn = new Map<SelfEventKind, number>();
+  /** The SIG the mix is following, which lags the fleet's on the way down. */
+  private held = 0;
+  private heldUntil = 0;
   /** Audio-clock time the water stops being held open for a hull gone silent. */
   private hushUntil = 0;
   /** How loud the plant is against a hull at rest, for the notice to ride over. */
@@ -235,8 +262,20 @@ export class SelfMixer {
     return this.loudest;
   }
 
+  /** The SIG the plant is heard at (`BAND_HOLD_S`), for the score to follow the same one. */
+  get heardSig(): number {
+    return this.held;
+  }
+
   update(frame: SelfAudioFrame, now: number): void {
-    const mix = selfMixFor(frame.fleetSig, frame.silentRunning);
+    if (bandFor(frame.fleetSig).maxSig >= bandFor(this.held).maxSig) {
+      this.held = frame.fleetSig;
+      this.heldUntil = now + BAND_HOLD_S;
+    } else if (now >= this.heldUntil) {
+      this.held = frame.fleetSig;
+      this.heldUntil = now + BAND_HOLD_S;
+    }
+    const mix = selfMixFor(this.held, frame.silentRunning);
     this.sink.bed(mix, now);
     this.sink.sour(sourMixFor(frame.sourS), now);
 
@@ -342,7 +381,8 @@ export class SelfMixer {
   }
 
   /**
-   * Whether a cue of this kind has yet to sound this tick, claiming it if so.
+   * Whether a cue of this kind is news, claiming it if so: the first on its tick,
+   * and for some kinds the first in a while (`SAME_EVENT_S`).
    *
    * §4 states the rule for the bite: "six copies of one sound at one instant is
    * not six pieces of news; it is one piece of news at six times the amplitude".
@@ -353,7 +393,9 @@ export class SelfMixer {
    * hold eight copies of one sound.
    */
   private once(kind: SelfEventKind, tick: number): boolean {
-    if (this.soundedOn.get(kind) === tick) return false;
+    const last = this.soundedOn.get(kind);
+    const sinceS = last === undefined ? Infinity : (tick - last) / SIM.TICK_HZ;
+    if (sinceS === 0 || sinceS < (SAME_EVENT_S[kind] ?? 0)) return false;
     this.soundedOn.set(kind, tick);
     return true;
   }
@@ -469,6 +511,7 @@ export class SelfMixer {
    * its noise is no longer in the player's ears (§3, "A picture that stops").
    */
   letGo(): void {
+    this.held = 0;
     this.loudest = null;
     this.worldGain = 1;
     this.hushUntil = 0;
@@ -480,6 +523,7 @@ export class SelfMixer {
     this.fired.clear();
     this.underFireTick.clear();
     this.soundedOn.clear();
+    this.held = 0;
     this.bareStrikeTick = -1;
     this.hushUntil = 0;
     this.shots = 0;

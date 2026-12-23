@@ -78,7 +78,7 @@ export const SELF_BANDS: readonly SelfBand[] = [
     worldGain: 1,
     cutoffHz: 340,
     rateHz: 0,
-    layers: { water: 0.9, tone: 0.4, stroke: 0, cavitation: 0, rattle: 0, creaks: false },
+    layers: { water: 1.6, tone: 0.38, stroke: 0, cavitation: 0, rattle: 0, creaks: false },
     label: 'drive hum',
   },
   {

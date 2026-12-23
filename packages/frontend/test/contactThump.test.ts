@@ -27,10 +27,7 @@ function rig(startAt = 0) {
   context.advance(startAt);
   const bus = context.createGain();
   const from = context.nodes.length;
-  const voice = new ContactVoice(
-    context as unknown as AudioContext,
-    bus as unknown as AudioNode
-  );
+  const voice = new ContactVoice(context as unknown as AudioContext, bus as unknown as AudioNode);
   const own = context.nodes.slice(from);
   const osc = own.find((node): node is StubOscillatorNode => node instanceof StubOscillatorNode)!;
   const filter = own.find(

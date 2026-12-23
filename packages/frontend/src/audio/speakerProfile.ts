@@ -218,7 +218,7 @@ export const SPEAKER_PROFILE = {
    * volume and §11's +12 dB contact boost; too loud has this issue filed three
    * times.
    */
-  TRIM: 0.19,
+  TRIM: 0.2,
 
   /**
    * A high shelf on the direct path, Hz and dB: where the score lives (§10,
@@ -250,7 +250,7 @@ export const SPEAKER_PROFILE = {
    * (`tuned-out-profile:full`).
    */
   SHELF_HZ: 600,
-  SHELF_DB: 12,
+  SHELF_DB: 9,
 
   /** Samples in each curve. Odd, so the midpoint is exactly zero. */
   POINTS: 4097,
@@ -441,11 +441,16 @@ export function createSpeakerProfile(
 
   summed.connect(intoCurve()).connect(compress).connect(trim).connect(profile.level);
 
+  let chosen = false;
   return {
     input,
     set(on: boolean, now: number): void {
-      profile.aim(on ? 1 : 0, now, SWITCH_S / 3);
-      bypass.aim(on ? 0 : 1, now, SWITCH_S / 3);
+      // The first word is what the device already is, not a change to it, and a
+      // cross-fade there played a phone the opening of its match unprofiled.
+      const tau = chosen ? SWITCH_S / 3 : 0;
+      chosen = true;
+      profile.aim(on ? 1 : 0, now, tau);
+      bypass.aim(on ? 0 : 1, now, tau);
     },
   };
 }

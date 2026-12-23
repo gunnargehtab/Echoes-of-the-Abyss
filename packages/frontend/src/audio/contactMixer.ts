@@ -69,13 +69,12 @@ export interface ContactAudioEntry {
   bearing?: number;
   /** Range in metres. Absent at Tier 1 — the server sent no position. */
   rangeM?: number;
-  /** Seconds until the player's own ping hears this contact answer, on the tick it goes out. */
-  echoDelayS?: number;
   /**
-   * This is the tick the contact was acquired on: the renderer's call, because
-   * its brackets close on the same one and the two are one event (§3, §11).
+   * Seconds until this contact's lock tone, on the tick it was acquired and no
+   * other. The renderer's call, both which and when, because its brackets close
+   * then too and the two are one event (§3, §11).
    */
-  acquired?: boolean;
+  lockInS?: number;
 }
 
 export interface ContactAudioFrame {
@@ -107,9 +106,9 @@ export const NEWS_S = 2.5;
 export const ARRIVAL_GAP_S = 0.05;
 
 /**
- * Seconds from one lock tone to the next where several are owed at once and no
- * ping's echoes are there to space them. TUNABLE. The tone is short, and the same
- * tone, so two of them closer than this are one tone twice as loud.
+ * Seconds from one lock to the next where several are owed at once and no ping's
+ * echoes are there to space them. TUNABLE. The tone is short, and the same tone,
+ * so two of them closer than this are one tone twice as loud.
  */
 export const LOCK_GAP_S = 0.12;
 
@@ -259,7 +258,6 @@ export class ContactMixer {
     );
 
     let arrivals = 0;
-    let locks = 0;
     for (const { entry, news } of heard) {
       const result = this.allocator.allocate({
         contactId: entry.id,
@@ -295,11 +293,6 @@ export class ContactMixer {
       if (this.known.get(entry.id)!.newsTick === frame.tick) {
         inputs.breaksInS = arrivals++ * ARRIVAL_GAP_S;
         this.newsUntil = now + NEWS_S;
-      }
-      // A ping finds everything in its radius on one tick, so each tone waits for
-      // its contact's echo: ahead of the sweep it gave the sweep's answer away.
-      if (entry.acquired === true) {
-        inputs.lockInS = entry.echoDelayS ?? locks++ * LOCK_GAP_S;
       }
       voice.update(inputs, now);
     }
@@ -360,6 +353,7 @@ export class ContactMixer {
       if (entry.ordnance !== undefined) inputs.ordnance = entry.ordnance;
     }
     if (entry.rangeM !== undefined) inputs.rangeM = entry.rangeM;
+    if (entry.lockInS !== undefined) inputs.lockInS = entry.lockInS;
     if (entry.bearing !== undefined && this.spatialisation === 'stereo') {
       inputs.bearing = entry.bearing;
     }

@@ -75,6 +75,39 @@ export function kWeight(samples) {
   return biquad(biquad(samples, SHELF), RLB);
 }
 
+const loudness = (power) => (power <= 0 ? -Infinity : -0.691 + 10 * Math.log10(power));
+
+/** K-weighted power in each 400 ms block, at 75% overlap, summed over the channels. */
+function blockPowers(channels) {
+  const weighted = channels.map(kWeight);
+  const length = weighted[0]?.length ?? 0;
+  const blockLen = Math.round(0.4 * RATE);
+  const step = Math.round(0.1 * RATE);
+  const blocks = [];
+  for (let start = 0; start + blockLen <= length; start += step) {
+    let summed = 0;
+    for (const channel of weighted) {
+      let power = 0;
+      for (let i = start; i < start + blockLen; i++) power += channel[i] * channel[i];
+      summed += power / blockLen;
+    }
+    blocks.push(summed);
+  }
+  return blocks;
+}
+
+/**
+ * The loudest 400 ms, LUFS — BS.1770's momentary loudness, at its highest.
+ *
+ * What an event is measured by. A cue is over in half a second, so a mean of the
+ * render it is in says how long the silence round it was: the exposure strike,
+ * "deliberately the loudest event in the game" (§12), read quieter than a hum
+ * for as long as a mean was all there was to read (#2229).
+ */
+export function loudestLufs(channels) {
+  return loudness(Math.max(0, ...blockPowers(channels)));
+}
+
 /**
  * Integrated loudness, LUFS, of a set of channels.
  *
@@ -88,27 +121,9 @@ export function kWeight(samples) {
  * which the caller prints as a dash rather than a number.
  */
 export function integratedLufs(channels) {
-  const weighted = channels.map(kWeight);
-  const length = weighted[0]?.length ?? 0;
-  const blockLen = Math.round(0.4 * RATE);
-  const step = Math.round(0.1 * RATE);
-  if (length < blockLen) return -Infinity;
-
-  // Mean square per channel per block — kept, not reduced, because both gates
-  // are decided on the summed block loudness and then applied to these.
-  const blocks = [];
-  for (let start = 0; start + blockLen <= length; start += step) {
-    let summed = 0;
-    for (const channel of weighted) {
-      let power = 0;
-      for (let i = start; i < start + blockLen; i++) power += channel[i] * channel[i];
-      summed += power / blockLen;
-    }
-    blocks.push(summed);
-  }
+  const blocks = blockPowers(channels);
   if (blocks.length === 0) return -Infinity;
 
-  const loudness = (power) => (power <= 0 ? -Infinity : -0.691 + 10 * Math.log10(power));
   const above = (threshold) => blocks.filter((power) => loudness(power) > threshold);
 
   const absolute = above(-70);

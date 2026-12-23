@@ -1,432 +1,331 @@
 /**
- * The layers of the mix, rendered offline in a real Web Audio engine.
+ * The mix, rendered offline in a real Web Audio engine.
  *
- * This file runs in Chromium, bundled by tools/audio-meter/meter.mjs. It
- * imports the **production** classes rather than reimplementing them: a meter
- * reading a model of the bed would have measured a bed nobody ever hears, and
- * the whole reason #663 stayed open through #661's two fixes is that every
- * figure so far came from reasoning about the graph instead of from samples.
+ * This file runs in Chromium, bundled by tools/audio-meter/meter.mjs. Every case
+ * boots the **production** `AudioEngine` and drives it as the shell does: a
+ * script says what is true on each Echo tick, and the engine decides what that
+ * sounds like. A meter reading a model of the mix has measured a mix nobody
+ * hears, and this one did, twice (#2229). It built the contact voices itself, so
+ * it gave them the timbre families the game ships switched off (#731) and spaced
+ * them a tick apart where the game builds them together. The figures it recorded
+ * for #663's own scene were of something no player had been played.
  *
- * Each case builds one layer against an `OfflineAudioContext`, drives it at
- * the engine's own 5 Hz Echo cadence (SIM.ECHO_HZ — the beds are written to be
- * updated on the tick and nowhere else), and renders. What comes back is PCM,
- * which loudness.mjs and spectrum.mjs then read in Node.
- *
- * The cases are deliberately *layers* and not the whole mix. #663's open
- * question is which one is uncomfortable, and a render of everything at once
- * answers that no better than listening to it did.
+ * Each case leaves up **one bus**, or all of them. #663's question is which layer
+ * is uncomfortable, and a render of everything at once answers that no better
+ * than listening to it did; how loud the thing in the player's hand is, is the
+ * other question, and only everything at once answers that.
  */
 
-import { Biome, EchoMarkKind, Faction, ResolutionTier } from '@echoes/shared';
-import { SelfBed, SourBed } from '../../packages/frontend/src/audio/selfVoice.ts';
 import {
-  createOutputChain,
-  createSelfLowCut,
-  crowdGain,
-} from '../../packages/frontend/src/audio/engine.ts';
-import { SELF_BANDS, selfMixFor, sourMixFor } from '../../packages/frontend/src/audio/selfNoise.ts';
-import { ContactVoice } from '../../packages/frontend/src/audio/contactVoice.ts';
-import { MarkBed } from '../../packages/frontend/src/audio/markBed.ts';
-import { TunedBed, tunedMixFor } from '../../packages/frontend/src/audio/tunedBed.ts';
-import { Score, scoreMixFor } from '../../packages/frontend/src/audio/score.ts';
+  Biome,
+  EchoMarkKind,
+  Faction,
+  ResolutionTier as Tier,
+  SIM,
+  SelfEventKind,
+} from '@echoes/shared';
+import { AudioEngine } from '../../packages/frontend/src/audio/engine.ts';
+import { MenuBed } from '../../packages/frontend/src/audio/menuBed.ts';
+import { ensureNoiseBuffer } from '../../packages/frontend/src/audio/noise.ts';
+import { SELF_BANDS } from '../../packages/frontend/src/audio/selfNoise.ts';
 
-/** The engine's Echo cadence, 5 Hz. The beds are only ever driven on it. */
-const TICK_S = 0.2;
+const TICK_S = 1 / SIM.ECHO_HZ;
 /** Render rate, pinned: loudness.mjs's K-weighting is tabulated for 48 kHz. */
 const RATE = 48000;
+const BUSES = ['music', 'world', 'contact', 'speech', 'self', 'ui'];
+
+/** Seconds a case needs: a cue, a bed, and music, whose phrase is 48. */
+const CUE_S = 5;
+const BED_S = 12;
+const MUSIC_S = 48;
+
+const CASES = {};
 
 /**
- * Every case the meter can render, each a function of `(context, destination)`
- * returning a `tick(now)` the driver calls at 5 Hz.
+ * One case: what is up, for how long, and what is true on tick `i` at `now`.
  *
- * A case renders one layer at **unity**, with no master gain and no ceiling.
- * That is the point: a figure measured through MASTER_GAIN answers "is the
- * output hot" and a figure measured at the bus answers "which layer made it
- * hot", and only the second can be acted on. The driver applies the master
- * gain afterwards, arithmetically, so both readings come off one render.
+ * `script` returns any of `self` (over a quiet fleet), `contacts`, `marks`,
+ * `tuned` and `say`. Whatever it leaves out, the engine is not told.
  */
-export const CASES = {};
-
-/**
- * Everything on the self bus is measured **through the bus's low cut**, which
- * is the one filter these classes do not build themselves (engine.ts
- * `createSelfLowCut`). Measuring the bed at its own output would report a
- * bottom octave the player never receives, which is how #663 went a whole
- * round of fixes without the layer being named.
- */
-function onSelfBus(build) {
-  return (context, destination) => {
-    const lowCut = createSelfLowCut(context);
-    lowCut.connect(destination);
-    return build(context, lowCut);
-  };
+function add(name, { bus = null, seconds = BED_S, timbre = false }, script) {
+  CASES[name] = { bus, seconds, timbre, script };
 }
 
-/** §4's four SIG bands, each as its own case — the bed the player sits under. */
+const FLEET = { fleetSig: 5, silentRunning: false, sourS: 0, events: [], returns: [], yawRad: 0 };
+const SILENT = { silentRunning: true };
+
+/** A contact as the chart hands one over: exact from Tier 2, and level with the ear. */
+const contact = (id, tier, over = {}) => ({
+  id,
+  tier,
+  biome: Biome.OpenWater,
+  freshness: 1,
+  ...(tier >= Tier.Bearing ? { bearing: 0.6, rangeM: 900 } : {}),
+  ...over,
+});
+
+const around = (biome, over = {}) => ({
+  shares: Object.values(Biome)
+    .filter((each) => typeof each === 'number')
+    .map((each) => (each === biome ? 1 : 0)),
+  crystal: biome === Biome.ResonanceField ? 1 : 0,
+  riseM: 0,
+  corridor: null,
+  ownCorridor: null,
+  ...over,
+});
+
+// --- §4: the player's own force ---------------------------------------------
 for (const band of SELF_BANDS) {
-  CASES[`self-bed:${band.label.replace(/\s+/g, '-')}`] = onSelfBus((context, destination) => {
-    const bed = new SelfBed(context, destination);
-    const mix = selfMixFor(band.maxSig, false);
-    return (now) => bed.update(mix, now);
-  });
+  add(`plant:${band.label.replace(/\s+/g, '-')}`, { bus: 'self' }, () => ({
+    self: { fleetSig: band.maxSig },
+  }));
 }
+add('plant:silent-running', { bus: 'self' }, () => ({ self: SILENT }));
+add('lid:grace', { bus: 'self' }, () => ({ self: { ...SILENT, sourS: 15 } }));
+add('lid:bleeding', { bus: 'self' }, () => ({ self: { ...SILENT, sourS: 40 } }));
 
-/** Silent Running, for the other end of the scale §4 promises. */
-CASES['self-bed:silent-running'] = onSelfBus((context, destination) => {
-  const bed = new SelfBed(context, destination);
-  const mix = selfMixFor(80, true);
-  return (now) => bed.update(mix, now);
-});
-
-/** The Lid, both of its states. */
-CASES['sour-bed:grace'] = onSelfBus((context, destination) => {
-  const bed = new SourBed(context, destination);
-  const mix = sourMixFor(15);
-  return (now) => bed.update(mix, now);
-});
-CASES['sour-bed:bleeding'] = onSelfBus((context, destination) => {
-  const bed = new SourBed(context, destination);
-  const mix = sourMixFor(40);
-  return (now) => bed.update(mix, now);
-});
-
-/**
- * The four navies, by the names the enum uses.
- *
- * The HUD and the design bible call two of them something else — Bathyarch is
- * the Consortium and Pelagia is the Commune (packages/frontend/src/game/
- * factions.ts) — and `Faction.Consortium` is simply `undefined`, which a voice
- * reads as "no identity" and answers with the unclassified thump. Spelled out
- * here because a mixed-navy case written from the prose names measures
- * something quieter than it claims to and says nothing about it.
- */
-const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
-
-/**
- * The contact bus at one, seven and twenty-four voices.
- *
- * Seven is the picture #663 was reported from; twenty-four is §12's
- * simultaneous-voice budget, so it is the loudest the bus is *allowed* to get.
- * Reading all three is the only way to ask whether the bus has a headroom
- * policy at all or simply sums whatever arrives.
- *
- * Voices are built one per Echo tick rather than all at once, because that is
- * how a match produces them and because starting every oscillator on the same
- * sample would phase-lock them into a single voice at N times the amplitude —
- * a worse case than the game can actually reach, and one that would make the
- * reading say more than it knows.
- */
-function contactCase(count, tier, factions) {
-  return (context, destination) => {
-    // The bus's own crowd gain stands between the voices and the output, for
-    // the same reason the self cases are measured through the low cut: what a
-    // layer costs the mix is what reaches the mix, not what leaves the voice.
-    const bus = context.createGain();
-    bus.gain.value = crowdGain(count);
-    bus.connect(destination);
-    destination = bus;
-    const live = [];
-    let built = 0;
-    return (now) => {
-      if (built < count) {
-        const i = built++;
-        const inputs = {
-          tier,
-          bearing: (i / count) * Math.PI * 2,
-          rangeM: 900 + (i % 7) * 320,
-          biome: Biome.AbyssalTrench,
-          freshness: 1,
-        };
-        if (factions !== null) inputs.faction = factions[i % factions.length];
-        live.push([new ContactVoice(context, destination), inputs]);
-      }
-      for (const [voice, inputs] of live) voice.update(inputs, now);
-    };
-  };
-}
-
-/** One classified contact — the reference a per-voice level is chosen against. */
-CASES['contacts:one-tier3'] = contactCase(1, ResolutionTier.Classification, [Faction.Directorate]);
-
-/**
- * The same, as the Consortium — #731's own repro, in as many words.
- *
- * The Directorate case above cannot stand for both: §8 gives the two navies
- * different mechanisms, so a reading of one says nothing about the other, and
- * #731 reports both. One voice rather than seven because a mechanism is what
- * is being read, and a crowd is a sum.
- */
-CASES['contacts:one-tier3-consortium'] = contactCase(1, ResolutionTier.Classification, [
-  Faction.Bathyarch,
-]);
-
-/** Seven of one navy: every voice on that navy's drive signature, so they stack. */
-CASES['contacts:seven-tier3-one-navy'] = contactCase(7, ResolutionTier.Classification, [
-  Faction.Directorate,
-]);
-
-/** Seven across the four navies, which is the spread case. */
-CASES['contacts:seven-tier3-mixed'] = contactCase(7, ResolutionTier.Classification, NAVIES);
-
-/**
- * Seven unclassified contacts — the case with no spread available to it.
- *
- * Tier 1 and Tier 2 have no identity to carry, so every voice below Tier 3 is
- * the same thump at the same frequency by design (§3 forbids them from
- * carrying class information). Seven of them are therefore seven copies of one
- * sine, which is the one stacking case the mix cannot voice its way out of.
- */
-CASES['contacts:seven-tier1'] = contactCase(7, ResolutionTier.Contact, null);
-
-/** §12's whole simultaneous-voice budget, spread across the navies. */
-CASES['contacts:twentyfour-tier3'] = contactCase(24, ResolutionTier.Classification, NAVIES);
-
-/** The world bus's two continuous layers, each alone. */
-CASES['mark-bed:all-kinds'] = (context, destination) => {
-  const bed = new MarkBed(context, destination);
-  const intensity = new Map();
-  for (const kind of Object.values(EchoMarkKind)) {
-    if (typeof kind === 'number') intensity.set(kind, 1);
-  }
-  return (now) => bed.update(intensity, now);
-};
-
-CASES['tuned-bed:full'] = (context, destination) => {
-  const bed = new TunedBed(context, destination);
-  const mix = tunedMixFor({
-    crystal: 1,
-    riseM: 0,
-    corridor: { pan: 0, rangeM: 400, hpFraction: 0.2 },
-  });
-  return (now) => bed.update(mix, now);
-};
-
-/**
- * The same full tuned bed through the real output chain, with and without
- * §11's profile (#1603). It is the hottest layer above 800 Hz, so it is the one
- * that shows what the profile's direct-path shelf does to the knee.
- */
-for (const speakerProfile of [false, true]) {
-  CASES[`tuned-out${speakerProfile ? '-profile' : ''}:full`] = (context, destination) => {
-    const { master, speaker } = createOutputChain(context, destination);
-    speaker.set(speakerProfile, 0);
-    return CASES['tuned-bed:full'](context, master);
-  };
-}
-
-/**
- * §10's score at each of §4's bands, and under Silent Running (#1599).
- *
- * Driven by `pump` on the Echo cadence rather than by its own timer, which
- * would read the render's clock while the render runs. Long enough for a
- * reading, not a whole phrase: the layers' densities are the same throughout.
- */
-for (const [label, sig, silent] of [
-  ['hull-creak', 10, false],
-  ['drive-hum', 35, false],
-  ['machinery', 55, false],
-  ['full-plant', 80, false],
-  ['silent-running', 80, true],
+// --- §3: contacts, as shipped, with §8's families off -----------------------
+for (const [name, tier] of [
+  ['tier1', Tier.Contact],
+  ['tier2', Tier.Bearing],
+  ['tier3', Tier.Classification],
+  ['tier4', Tier.Track],
 ]) {
-  CASES[`score:${label}`] = (context, destination) => {
-    const score = new Score(context, destination, { selfTimed: false });
-    const mix = scoreMixFor(sig, silent);
-    return (now) => {
-      score.update(mix, now);
-      score.pump(now);
-    };
-  };
+  add(`contact:${name}`, { bus: 'contact' }, () => ({ contacts: [contact(1, tier)] }));
 }
+const crowd = Array.from({ length: 12 }, (_, i) =>
+  contact(i, i % 3 === 0 ? Tier.Contact : Tier.Bearing, {
+    ...(i % 3 === 0 ? {} : { bearing: i, rangeM: 700 + 250 * i }),
+  })
+);
+/** More than the bus has voices for, all on one snapshot, as a reconnection sends them. */
+add('contacts:at-once', { bus: 'contact' }, () => ({ contacts: crowd }));
+/** One live contact among echoes of eight that have gone. */
+add('contacts:among-echoes', { bus: 'contact' }, (now) => ({
+  contacts: [
+    contact(99, Tier.Bearing),
+    ...crowd.slice(0, 8).map((each) => ({ ...each, freshness: Math.max(0.05, 1 - now / 10) })),
+  ],
+}));
 
-/**
- * The score's loudest and quietest states through the real output chain, with
- * and without §11's profile: the profile turns a sub-40 Hz pedal into harmonics
- * above 260 Hz, and the question is how much of the score that leaves there.
- */
-for (const [label, sig, silent] of [
-  ['full-plant', 80, false],
-  ['silent-running', 80, true],
+/** §8's families, for #731's audition: a navy apiece, and the setting on. */
+for (const [name, faction] of [
+  ['consortium', Faction.Bathyarch],
+  ['commune', Faction.Pelagia],
+  ['directorate', Faction.Directorate],
+  ['knights', Faction.Hadron],
 ]) {
-  for (const speakerProfile of [false, true]) {
-    CASES[`score-out${speakerProfile ? '-profile' : ''}:${label}`] = (context, destination) => {
-      const { master, speaker } = createOutputChain(context, destination);
-      speaker.set(speakerProfile, 0);
-      const score = new Score(context, master, { selfTimed: false });
-      const mix = scoreMixFor(sig, silent);
-      return (now) => {
-        score.update(mix, now);
-        score.pump(now);
-      };
-    };
-  }
+  add(`timbre:${name}`, { bus: 'contact', timbre: true }, () => ({
+    contacts: [contact(1, Tier.Classification, { faction })],
+  }));
 }
 
+// --- §9: the water, and what is tuned in it ---------------------------------
+for (const [name, biome] of Object.entries(Biome)) {
+  if (typeof biome !== 'number') continue;
+  add(`water:${name.replace(/(?<=[a-z])(?=[A-Z])/g, '-').toLowerCase()}`, { bus: 'world' }, () => ({
+    self: {},
+    tuned: around(biome, { crystal: 0 }),
+  }));
+}
+add('water:silent-running', { bus: 'world' }, () => ({
+  self: SILENT,
+  tuned: around(Biome.OpenWater),
+}));
+const line = (hpFraction) => ({ pan: 0, rangeM: 200, hpFraction });
+for (const [name, self, tuned] of [
+  ['crystal:field', {}, around(Biome.ResonanceField)],
+  ['crystal:silent-running', SILENT, around(Biome.ResonanceField)],
+  ['crystal:line', {}, around(Biome.ResonanceField, { corridor: line(1) })],
+  ['crystal:line-failing', {}, around(Biome.ResonanceField, { corridor: line(0.35) })],
+  ['open-water:line-failing', {}, around(Biome.OpenWater, { corridor: line(0.35) })],
+]) {
+  add(name, { bus: 'world' }, () => ({ self, tuned }));
+}
+
+// --- §6: residue, at its ceiling and where its margin is hardest to keep -----
+for (const [name, kind] of Object.entries(EchoMarkKind)) {
+  if (typeof kind !== 'number') continue;
+  add(
+    `residue:${name.replace(/(?<=[a-z])(?=[A-Z])/g, '-').toLowerCase()}`,
+    { bus: 'world' },
+    () => ({ self: SILENT, marks: new Map([[kind, 6]]) })
+  );
+}
+
+// --- §10: the score and the port --------------------------------------------
+for (const band of SELF_BANDS) {
+  add(`score:${band.label.replace(/\s+/g, '-')}`, { bus: 'music', seconds: MUSIC_S }, () => ({
+    self: { fleetSig: band.maxSig },
+  }));
+}
+add('score:silent-running', { bus: 'music' }, () => ({ self: SILENT }));
+/** Where a match spends its time: something tracked, and none of it new. */
+add('score:over-a-contact', { bus: 'music', seconds: MUSIC_S }, () => ({
+  self: { fleetSig: 80 },
+  contacts: [contact(1, Tier.Bearing)],
+}));
+CASES.port = { port: true, seconds: MUSIC_S };
+
+// --- §5 and §13: everything that happens once ---------------------------------
+/** The tick a cue lands on: late enough that nothing is still fading in. */
+const AT = 5;
+function cue(name, bus, self) {
+  add(`cue:${name}`, { bus, seconds: CUE_S }, (_, i) => ({ self: i === AT ? self : {} }));
+}
+const happened = (kind, count = 1, over = {}) =>
+  Array.from({ length: count }, (_, unitId) => ({ kind, unitId, ...over }));
+cue('exposure', 'self', { events: happened(SelfEventKind.Exposed, 1, { bearing: 0.4 }) });
+cue('ping', 'self', { events: happened(SelfEventKind.Ping) });
+cue('ping-and-echoes', 'self', {
+  events: happened(SelfEventKind.Ping),
+  returns: [150, 450, 850].map((rangeM, i) => ({ rangeM, pan: i - 1 })),
+});
+cue('routine-ping', 'self', { events: happened(SelfEventKind.Ping), routinePings: [0] });
+cue('breaking-silence', 'self', { events: happened(SelfEventKind.BreakSilence) });
+cue('breaking-silence-x8', 'self', { events: happened(SelfEventKind.BreakSilence, 8) });
+cue('blow', 'self', { events: happened(SelfEventKind.Damaged) });
+cue('bite', 'self', { events: happened(SelfEventKind.SourBleed) });
+cue('own-gun', 'self', { events: happened(SelfEventKind.Fired, 1, { bearing: 0.4 }) });
+cue('broadside', 'self', { events: happened(SelfEventKind.Fired, 8, { bearing: 0.4 }) });
+cue('idle-notice', 'ui', { events: happened(SelfEventKind.HarvesterIdle) });
+for (const [voice, speakerId] of [
+  ['concern', 'the-grid'],
+  ['plateaus', 'the-bloom'],
+  ['cohorts', 'those-below'],
+  ['order', 'the-chapter'],
+  ['court', 'the-record'],
+]) {
+  add(`line:${voice}`, { bus: 'speech', seconds: CUE_S }, (_, i) => ({
+    self: {},
+    say:
+      i === AT
+        ? [{ voice, speakerId, text: 'The tender is loaded and the flight has water.' }]
+        : [],
+  }));
+}
+
+// --- the whole mix ------------------------------------------------------------
 /**
- * The whole mix, as one scene, through the real output chain.
- *
- * Every case above is a layer measured alone at its bus, which answers "which
- * layer made it hot" and cannot answer "how loud is the thing in the player's
- * hand". That second question is the one #663 keeps being reopened on, and it
- * had never been measured — the layers were metered and the sum was inferred,
- * which is exactly the reasoning-instead-of-measuring the meter exists to stop.
- *
- * So this renders a *scene*: the self bed at a given SIG, N contacts at the
- * tiers a real picture carries, summed onto their buses and taken through
- * master, the headroom pre-gain and the soft-clip ceiling to the destination.
- * What comes back is what the device is asked to play.
- *
- * The scene below is the one in #663's screenshot — SIG 35, "DRIVE HUM",
- * "TRACKED x7" on the Sorrowgate prologue, with the contact log showing a
- * mixture of unclassified bearings and tracked hulls in abyssal water.
+ * The scene in #663's screenshot — SIG 35, "DRIVE HUM", "TRACKED x7" on the
+ * Sorrowgate prologue, in abyssal water — and the same picture at full plant.
  */
-function sceneCase({ sig, contacts, silentRunning = false, speakerProfile = false }) {
-  return (context, destination) => {
-    const { master, speaker } = createOutputChain(context, destination);
-    speaker.set(speakerProfile, 0);
+const SORROWGATE = [
+  contact(1, Tier.Bearing, { bearing: 4.36, rangeM: 900 }),
+  contact(2, Tier.Bearing, { bearing: 5.39, rangeM: 2200 }),
+  contact(3, Tier.Bearing, { bearing: 5.6, rangeM: 2600 }),
+  contact(4, Tier.Track, { bearing: 3.14, rangeM: 500, faction: Faction.Directorate }),
+  contact(5, Tier.Classification, { bearing: 1.2, rangeM: 900, faction: Faction.Pelagia }),
+  contact(6, Tier.Track, { bearing: 2.1, rangeM: 1000, faction: Faction.Bathyarch }),
+  contact(7, Tier.Track, { bearing: 0.4, rangeM: 800, faction: Faction.Bathyarch }),
+].map((each) => ({ ...each, biome: Biome.AbyssalTrench }));
+for (const fleetSig of [35, 80]) {
+  add(`scene:sorrowgate-sig${fleetSig}`, { seconds: MUSIC_S / 2 }, () => ({
+    self: { fleetSig },
+    contacts: SORROWGATE,
+    tuned: around(Biome.AbyssalTrench),
+  }));
+}
+/** And the two quietest a match gets: nothing detected, and nothing running. */
+add('scene:idle', { seconds: MUSIC_S / 2 }, () => ({
+  self: { fleetSig: 8 },
+  tuned: around(Biome.OpenWater),
+}));
+add('scene:silent-running', { seconds: MUSIC_S / 2 }, () => ({
+  self: SILENT,
+  tuned: around(Biome.OpenWater),
+}));
+/**
+ * The most the graph can be asked for on one tick, with §11's +12 dB on the
+ * contacts. Not a match: the case §12's true peak has to survive.
+ */
+add('scene:everything', { seconds: CUE_S, boost: true }, (_, i) => ({
+  self: {
+    fleetSig: 95,
+    events:
+      i === AT
+        ? [
+            ...happened(SelfEventKind.Exposed, 3, { bearing: 0.4 }).map((event, k) => ({
+              ...event,
+              bearing: k,
+            })),
+            ...happened(SelfEventKind.BreakSilence),
+            ...happened(SelfEventKind.Ping),
+            ...happened(SelfEventKind.Damaged),
+            ...happened(SelfEventKind.Fired, 12, { bearing: 0.4 }),
+          ]
+        : [],
+  },
+  contacts:
+    i >= AT
+      ? SORROWGATE.map((each) => ({ ...each, rangeM: 200, ...(i === AT ? { lockInS: 0 } : {}) }))
+      : [],
+  tuned: around(Biome.ResonanceField, { riseM: 250 }),
+}));
+CASES['scene:everything'].boost = 4;
 
-    const selfBus = context.createGain();
-    const lowCut = createSelfLowCut(context);
-    selfBus.connect(lowCut).connect(master);
-
-    const contactBus = context.createGain();
-    contactBus.gain.value = crowdGain(contacts.length);
-    contactBus.connect(master);
-
-    const bed = new SelfBed(context, selfBus);
-    const mix = selfMixFor(sig, silentRunning);
-    const voices = [];
-    let built = 0;
-
-    return (now) => {
-      bed.update(mix, now);
-      // One voice per Echo tick, as a match produces them: every oscillator
-      // starting on the same sample would phase-lock voices that share a
-      // fundamental into one at N times the amplitude.
-      if (built < contacts.length) {
-        voices.push([new ContactVoice(context, contactBus), contacts[built++]]);
-      }
-      for (const [voice, inputs] of voices) voice.update(inputs, now);
-    };
+/** Boot what a case asks for against `context`, and hand back its tick. */
+function boot(context, { bus, port, timbre, boost, script }, profile) {
+  // The engine makes its own context, and asks it whether it is running.
+  window.AudioContext = function OfflineStandIn() {
+    return context;
   };
-}
+  Object.defineProperty(context, 'state', { get: () => 'running' });
+  const engine = new AudioEngine(port === true ? 'port' : 'match');
+  engine.setSpeakerProfile(profile);
+  engine.setContactTimbre(timbre === true);
+  engine.start();
+  if (bus) for (const each of BUSES) if (each !== bus) engine.setBusTrim(each, 0);
+  if (boost !== undefined) engine.setBusTrim('contact', boost);
 
-/** The seven contacts #663's screenshot is carrying, by the tiers its log shows. */
-const SORROWGATE_SEVEN = [
-  {
-    tier: ResolutionTier.Bearing,
-    bearing: 4.36,
-    rangeM: 900,
-    biome: Biome.AbyssalTrench,
-    freshness: 1,
-  },
-  {
-    tier: ResolutionTier.Bearing,
-    bearing: 5.39,
-    rangeM: 2200,
-    biome: Biome.AbyssalTrench,
-    freshness: 1,
-  },
-  {
-    tier: ResolutionTier.Bearing,
-    bearing: 5.6,
-    rangeM: 2600,
-    biome: Biome.AbyssalTrench,
-    freshness: 1,
-  },
-  {
-    tier: ResolutionTier.Track,
-    bearing: 3.14,
-    rangeM: 500,
-    faction: Faction.Directorate,
-    biome: Biome.AbyssalTrench,
-    freshness: 1,
-  },
-  {
-    tier: ResolutionTier.Classification,
-    bearing: 1.2,
-    rangeM: 900,
-    faction: Faction.Pelagia,
-    biome: Biome.AbyssalTrench,
-    freshness: 1,
-  },
-  {
-    tier: ResolutionTier.Track,
-    bearing: 2.1,
-    rangeM: 1000,
-    faction: Faction.Bathyarch,
-    biome: Biome.AbyssalTrench,
-    freshness: 1,
-  },
-  {
-    tier: ResolutionTier.Track,
-    bearing: 0.4,
-    rangeM: 800,
-    faction: Faction.Bathyarch,
-    biome: Biome.AbyssalTrench,
-    freshness: 1,
-  },
-];
-
-CASES['scene:sorrowgate-sig35'] = sceneCase({ sig: 35, contacts: SORROWGATE_SEVEN });
-
-/** The same picture with the plant at the top of §4's scale. */
-CASES['scene:sorrowgate-sig80'] = sceneCase({ sig: 80, contacts: SORROWGATE_SEVEN });
-
-/** And the quietest a match gets: idle, nothing detected. */
-CASES['scene:idle-alone'] = sceneCase({ sig: 8, contacts: [] });
-
-/**
- * The same three scenes through §11's speaker profile.
- *
- * The pair is the whole point: the profile is not supposed to change how loud
- * the mix is, it is supposed to change *where the loudness is*. A profile that
- * moved the integrated figure would be a level trim wearing a filter, and a
- * profile that left the band split alone would be doing nothing at all.
- */
-CASES['profile:sorrowgate-sig35'] = sceneCase({
-  sig: 35,
-  contacts: SORROWGATE_SEVEN,
-  speakerProfile: true,
-});
-CASES['profile:sorrowgate-sig80'] = sceneCase({
-  sig: 80,
-  contacts: SORROWGATE_SEVEN,
-  speakerProfile: true,
-});
-CASES['profile:idle-alone'] = sceneCase({ sig: 8, contacts: [], speakerProfile: true });
-
-/**
- * §4's scale, as a whole mix, with and without the profile.
- *
- * The bed alone at four SIGs, because a scene with seven contacts in it cannot
- * answer this: the contacts are identical at every SIG and they dominate, so
- * the difference between SIG 35 and SIG 80 nearly disappears into them. §4's
- * climb is a promise about the *bed*, and the profile is a non-linearity, so
- * whether the climb survives it is a question that has to be asked directly.
- * A profile that flattened this would have traded the mechanic for the fix.
- */
-for (const sig of [10, 35, 55, 80]) {
-  CASES[`bed:sig${sig}`] = sceneCase({ sig, contacts: [] });
-  CASES[`bed-profile:sig${sig}`] = sceneCase({ sig, contacts: [], speakerProfile: true });
+  // The music queues itself from a timer, and a render is over before one goes
+  // off, so the driver asks on the tick instead.
+  if (port === true) {
+    const bed = new MenuBed(context, engine.graph.music, ensureNoiseBuffer(context));
+    bed.start();
+    return () => bed.pump();
+  }
+  return (now, i) => {
+    const tick = i * (SIM.TICK_HZ / SIM.ECHO_HZ);
+    const { self, contacts, marks, tuned, say = [] } = script(now, i);
+    if (contacts !== undefined) engine.applyContacts({ tick, entries: contacts });
+    if (self !== undefined) engine.applySelf({ ...FLEET, ...self, tick });
+    if (marks !== undefined) engine.applyMarks(marks);
+    if (tuned !== undefined) engine.applyTuned(tuned);
+    for (const each of say) engine.say(each, false);
+    engine.onEchoTick();
+    engine.score.pump();
+  };
 }
 
 /**
  * Render one case and hand back its channels.
  *
- * The destination is the context's own, so the render includes whatever the
- * layer does to the graph between itself and the output — which for these
- * classes is everything they have.
+ * Driven *while* it renders: the context stops at each tick, the tick runs, and
+ * it goes on. A run laid down ahead of time is one where every parameter a tick
+ * reads back still holds what it held at zero, and where nothing has ended.
  */
-export async function render(name, seconds) {
-  const build = CASES[name];
-  if (build === undefined) throw new Error(`unknown case: ${name}`);
-  const context = new OfflineAudioContext(2, Math.round(seconds * RATE), RATE);
-  const tick = build(context, context.destination);
-  // Driven forward at the Echo cadence with the clock the render will use.
-  // Every scheduling call in these classes takes an absolute context time, so
-  // the whole run can be laid down before a sample is produced.
-  for (let now = 0; now < seconds; now += TICK_S) tick(now);
+async function render(name, { seconds = null, profile = false } = {}) {
+  const spec = CASES[name];
+  if (spec === undefined) throw new Error(`unknown case: ${name}`);
+  const length = seconds ?? spec.seconds;
+  const context = new OfflineAudioContext(2, Math.round(length * RATE), RATE);
+  const tick = boot(context, spec, profile);
+  const errors = [];
+  tick(0, 0);
+  for (let i = 1; i * TICK_S < length; i++) {
+    void context.suspend(i * TICK_S).then(() => {
+      try {
+        tick(context.currentTime, i);
+      } catch (error) {
+        errors.push(error);
+      }
+      return context.resume();
+    });
+  }
   const buffer = await context.startRendering();
+  if (errors.length > 0) throw errors[0];
   // Base64 rather than an array of numbers: the driver reads this back over
   // the DevTools protocol, which serialises every element as JSON text. A
   // twenty-second stereo render is two million samples, and handing them over
@@ -445,25 +344,4 @@ export async function render(name, seconds) {
   return channels;
 }
 
-/**
- * The cases that are already a finished mix.
- *
- * A layer case is measured at its bus and the driver shows what it would come
- * to through the master gain; a scene has been through master and the ceiling
- * already, so applying the gain a second time would report a mix 6 dB quieter
- * than the one that was rendered. The distinction is the whole reason both
- * kinds exist, so it is data rather than a naming convention.
- */
-const AT_OUTPUT = new Set(
-  Object.keys(CASES).filter((name) =>
-    ['scene:', 'profile:', 'bed:', 'bed-profile:', 'score-out', 'tuned-out'].some((prefix) =>
-      name.startsWith(prefix)
-    )
-  )
-);
-
-globalThis.audioMeter = {
-  render,
-  cases: () => Object.keys(CASES),
-  atOutput: () => [...AT_OUTPUT],
-};
+globalThis.audioMeter = { render, cases: () => Object.keys(CASES) };

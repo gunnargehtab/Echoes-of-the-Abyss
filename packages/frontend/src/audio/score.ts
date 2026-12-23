@@ -97,16 +97,18 @@ export const SCORE_PEDAL_HZ = [31.0, 31.3] as const;
 
 /**
  * SPEC — docs/audio-direction.md §10, "The score": linear gain of the open
- * layers, by band, at −12, −9, −5 and 0 dB. The score swells by density, height
+ * layers, by band, at −8, −6, −3 and 0 dB. The score swells by density, height
  * and level together.
  *
  * It was −6, −4, −2 and 0, and heard under the plant it sank as it swelled: the
- * layers rose 7 dB from hull creak to full plant while the plant's own noise,
- * in the register they sound in, rose 40. A partial that stood 35 dB clear of it
- * at SIG 10 stood 2 clear at SIG 80, so the music went away exactly when §10
- * says it arrives (#2229).
+ * score rose 7 dB from hull creak to full plant while the plant's own noise, in
+ * the register it sounds in, rose 40. A partial that stood 35 dB clear of it at
+ * SIG 10 stood 2 clear at SIG 80, so the music went away exactly when §10 says
+ * it arrives (#2229). It may not simply follow the plant up, either: §10 has it
+ * subordinate to information, so at the top it stays under a contact's thump, on
+ * a phone as well, where the profile leaves the score more than it leaves a hull.
  */
-export const LAYER_LEVEL = [0.251, 0.355, 0.562, 1] as const;
+export const LAYER_LEVEL = [0.398, 0.501, 0.708, 1] as const;
 
 /** Linear gain of the pedal, by band. It rises with the layers, by less. */
 export const PEDAL_LEVEL = [0.7, 0.8, 0.9, 1] as const;
@@ -136,9 +138,9 @@ const SILENT_S = SILENT_MIX.RAMP_S / 3;
 /**
  * Ceiling on the whole score, linear, before the user's Music trim. TUNABLE.
  *
- * The top of the swell above, so the quiet end of the score has not moved.
+ * The top of the swell above. The quiet end of the score is where it was.
  */
-const SCORE_CEILING = 1;
+const SCORE_CEILING = 0.63;
 /**
  * Each pedal sine, before the band's PEDAL_LEVEL. Measured, not chosen by ear:
  * at 0.12 the pedal was 91-96% of the score's energy in every band
@@ -148,7 +150,7 @@ const SCORE_CEILING = 1;
  * reaches 31 Hz and nearly nothing on one that does not. It came down as the
  * ceiling over it went up (#2229), so the pedal itself has not moved.
  */
-const PEDAL_GAIN = 0.015;
+const PEDAL_GAIN = 0.024;
 
 export interface ScorePartial {
   /** Milliseconds from the start of the phrase. Always on the grid. */
@@ -277,16 +279,9 @@ export class Score {
   private readonly aimed = new Array<number>(SCORE_LAYERS).fill(0);
   private aimedPedal = 0;
   private stopped = false;
-  private readonly selfTimed: boolean;
 
-  /**
-   * `selfTimed: false` leaves the queueing to the caller's `pump`. Only the
-   * audio meter wants that: an offline render lays its whole run down before a
-   * sample is produced, so a timer reading the render's clock would race it.
-   */
-  constructor(context: AudioContext, destination: AudioNode, { selfTimed = true } = {}) {
+  constructor(context: AudioContext, destination: AudioNode) {
     this.context = context;
-    this.selfTimed = selfTimed;
     this.glass = new Glass(context);
 
     this.out = context.createGain();
@@ -376,7 +371,6 @@ export class Score {
   private begin(now: number): void {
     for (const osc of this.pedals) osc.start(now);
     this.nextPhraseAt = now;
-    if (!this.selfTimed) return;
     // The first phrase is queued from the timer, not here: `update` runs on the
     // Echo tick, and a phrase is a few dozen nodes.
     this.timer = setInterval(() => this.pump(), QUEUE_TICK_MS);
@@ -385,9 +379,13 @@ export class Score {
     setTimeout(() => this.pump(), 0);
   }
 
-  /** Queue every phrase whose start is inside the look-ahead window. */
-  pump(now = this.context.currentTime): void {
+  /**
+   * Queue every phrase whose start is inside the look-ahead window. The timer's
+   * own call, and the audio meter's, whose render is over before a timer fires.
+   */
+  pump(): void {
     if (this.stopped || this.band === null) return;
+    const now = this.context.currentTime;
     const { starts, nextAt } = duePhrases(this.nextPhraseAt, now);
     for (const at of starts) this.schedule(scorePhrase(this.nextPhrase++), at);
     this.nextPhraseAt = nextAt;

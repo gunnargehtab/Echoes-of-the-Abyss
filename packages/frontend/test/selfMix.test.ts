@@ -12,14 +12,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  ACTIVE_SONAR,
-  LID,
-  PERSISTENCE,
-  SIM,
-  SelfEventKind,
-  type SelfEvent,
-} from '@echoes/shared';
+import { ACTIVE_SONAR, LID, PERSISTENCE, SIM, SelfEventKind, type SelfEvent } from '@echoes/shared';
 import {
   BED_TRIM,
   SELF_BANDS,
@@ -460,9 +453,39 @@ describe('one cue for one thing that happened (#2229)', () => {
     for (const [, cue] of kinds) {
       assert.equal(calls.filter((call) => call === cue).length, 1, `${cue}, four hulls`);
     }
-    // And the next tick's is another.
-    mixer.update(frame({ tick: 24, events: [event(SelfEventKind.BreakSilence, 9)] }), 0.2);
+  });
+
+  it('sounds an ambush once, though the hulls come out of it one at a time', () => {
+    // Those that have to close first break silence a snapshot or two apart, and
+    // eight in a row was one unbroken slam.
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    for (let i = 0; i < 6; i++) {
+      const events = [event(SelfEventKind.BreakSilence, i)];
+      mixer.update(frame({ tick: 12 * (i + 1), events }), i / SIM.ECHO_HZ);
+    }
+    assert.equal(calls.filter((call) => call === 'breakSilence').length, 1);
+    // And the next one, a while later, is another.
+    mixer.update(frame({ tick: 300, events: [event(SelfEventKind.BreakSilence, 9)] }), 5);
     assert.equal(calls.filter((call) => call === 'breakSilence').length, 2);
+  });
+
+  it('holds a band a moment after the fleet leaves it, and takes a louder one at once', () => {
+    // §4's bands are read off a maximum, and two hulls at 40 and 45 changed the
+    // plant, the water and the score five times a second.
+    const labels: string[] = [];
+    const { sink } = recorder();
+    const mixer = new SelfMixer({ ...sink, bed: (mix) => labels.push(mix.label) });
+    const at = (tick: number, fleetSig: number): string => {
+      mixer.update(frame({ tick: tick * 12, fleetSig }), tick / SIM.ECHO_HZ);
+      return labels.at(-1)!;
+    };
+    for (let tick = 0; tick < 25; tick++) at(tick, tick % 2 === 0 ? 40 : 45);
+    assert.deepEqual([...new Set(labels.slice(1))], ['machinery'], 'the plant stuttered');
+    assert.equal(at(26, 90), 'full plant', 'louder waits for nothing');
+    assert.equal(at(27, 10), 'full plant');
+    assert.equal(mixer.heardSig, 90, 'and the score is told the same');
+    assert.equal(at(27 + 2 * SIM.ECHO_HZ, 10), 'hull creak');
   });
 
   it('hears the player’s own guns, a broadside as one heavy sound', () => {
@@ -486,10 +509,7 @@ describe('one cue for one thing that happened (#2229)', () => {
   it('gives a picket’s routine ping its own small sound, and the commander theirs', () => {
     const { sink, calls } = recorder();
     const mixer = new SelfMixer(sink);
-    mixer.update(
-      frame({ tick: 12, events: [event(SelfEventKind.Ping, 5)], routinePings: [5] }),
-      0
-    );
+    mixer.update(frame({ tick: 12, events: [event(SelfEventKind.Ping, 5)], routinePings: [5] }), 0);
     assert.deepEqual(
       calls.filter((call) => call !== 'bed'),
       ['routinePing'],

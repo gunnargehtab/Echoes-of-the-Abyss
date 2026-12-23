@@ -32,7 +32,12 @@ function rig() {
   const context = new HeadlessAudioContext();
   const bus = context.createGain();
   bus.connect(context.destination);
-  return { context, ctx: context as unknown as AudioContext, bus, out: bus as unknown as AudioNode };
+  return {
+    context,
+    ctx: context as unknown as AudioContext,
+    bus,
+    out: bus as unknown as AudioNode,
+  };
 }
 
 /** All of the ground around the ear one biome. */
@@ -293,6 +298,10 @@ describe('a partial, and the space it hangs in (§10)', () => {
   it('leaves its tail to both sides alike, and its twelfth out', () => {
     // The twelfth over a D is the Fields' A, two octaves up.
     assert.equal(GLASS_HARMONICS[2], 0);
-    assert.equal(GLASS_TAIL.reduce((sum, copy) => sum + copy.pan, 0), 0, 'a pan is a bearing');
+    assert.equal(
+      GLASS_TAIL.reduce((sum, copy) => sum + copy.pan, 0),
+      0,
+      'a pan is a bearing'
+    );
   });
 });

@@ -62,10 +62,7 @@ export class InterfaceCueGate {
  *
  * Shaped against the notice's two *descending* taps (620 → 430) so none of the
  * four is another's: an order is one bright tap, a placement two rising, a
- * refusal two level and low — the "no" of the set. Not lower than this: at 330 Hz
- * a small-speaker profile takes the tap for part of the low band and lifts it
- * (`speakerProfile.ts`), and a phone was refused 9 dB louder than it was
- * answered (#2229).
+ * refusal two level and low — the "no" of the set, still twice the band's top.
  */
 export const INTERFACE_CUE_TAPS: Record<InterfaceCue, ReadonlyArray<readonly [number, number]>> = {
   order: [[0, 740]],
@@ -74,8 +71,8 @@ export const INTERFACE_CUE_TAPS: Record<InterfaceCue, ReadonlyArray<readonly [nu
     [0.1, 720],
   ],
   refused: [
-    [0, 440],
-    [0.09, 440],
+    [0, 330],
+    [0.09, 330],
   ],
 };
 

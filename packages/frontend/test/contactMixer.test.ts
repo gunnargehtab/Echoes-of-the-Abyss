@@ -13,7 +13,6 @@ import { Biome, Faction, PERSISTENCE, ResolutionTier, SIM } from '@echoes/shared
 import {
   ARRIVAL_GAP_S,
   ContactMixer,
-  LOCK_GAP_S,
   NEWS_S,
   type ContactAudioEntry,
   type VoiceLike,
@@ -330,18 +329,15 @@ describe('a contact is news once', () => {
     );
   });
 
-  it('locks when the renderer says so, on the echo if there is one, one at a time if not', () => {
+  it('locks when the renderer says so and at no other time', () => {
+    // Its brackets close on the same word. A voice that decided for itself, once
+    // for each voice it was, agreed with them half the time.
     const { built, send } = drive();
-    const track = (id: number, over: Partial<ContactAudioEntry> = {}) =>
-      entry({ id, tier: ResolutionTier.Track, rangeM: id * 100, ...over });
-    send(track(1, { acquired: true }), track(2, { acquired: true }), track(3));
-    assert.deepEqual(
-      built.map((voice) => voice.last.lockInS),
-      [0, LOCK_GAP_S, undefined]
-    );
-    // Found by a ping: at once would be ahead of the sweep that finds it.
-    send(track(1), track(2), track(3), track(4, { acquired: true, echoDelayS: 1.7 }));
-    assert.equal(built.at(-1)!.last.lockInS, 1.7);
+    const track = (lockInS?: number) =>
+      entry({ id: 1, tier: ResolutionTier.Track, ...(lockInS === undefined ? {} : { lockInS }) });
+    send(track(1.7));
+    assert.equal(built[0]!.last.lockInS, 1.7);
+    send(track());
     assert.equal(built[0]!.last.lockInS, undefined, 'held, it does not lock again');
   });
 });

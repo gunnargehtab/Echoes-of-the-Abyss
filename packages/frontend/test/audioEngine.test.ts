@@ -952,6 +952,9 @@ describe('the audio engine: the Precedence Law and the trims', () => {
 });
 
 describe('the audio engine: the score (§10, #1599)', () => {
+  /** Longer than a band is held after the fleet drops out of it (§4). */
+  const PAST_THE_HOLD_S = 2;
+
   /**
    * The score's nodes, found by walking back from the music bus: its output
    * feeds the bus, the air highpass and the pedal feed its output, and the
@@ -1029,6 +1032,7 @@ describe('the audio engine: the score (§10, #1599)', () => {
       );
       assert.equal(pedal.gain.target, scoreMixFor(80, false).pedal);
 
+      context.advance(PAST_THE_HOLD_S);
       engine.applySelf(selfFrame({ tick: 101, fleetSig: 10 }));
       engine.onEchoTick();
       assert.equal(engine.scoreBand, 0, 'and falls back with the fleet');
@@ -1046,7 +1050,7 @@ describe('the audio engine: the score (§10, #1599)', () => {
     // The frame comes at 5 Hz whether or not the band moved. Re-aiming an
     // unchanged target restarted the ramp on the fall's constant, so §10's
     // rise "over about a second" took three (round-1 critic, #1599).
-    const { engine } = boot();
+    const { engine, context } = boot();
     try {
       engine.applySelf(selfFrame({ fleetSig: 10 }));
       engine.onEchoTick();
@@ -1064,6 +1068,7 @@ describe('the audio engine: the score (§10, #1599)', () => {
       // And the one write is a rise, for both: "the pedal rises with it".
       const rise = topWrites[0]!.timeConstant!;
       assert.equal(pedalWrites[0]!.timeConstant, rise);
+      context.advance(PAST_THE_HOLD_S);
       engine.applySelf(selfFrame({ tick: 106, fleetSig: 10 }));
       engine.onEchoTick();
       assert.ok(
@@ -1080,10 +1085,11 @@ describe('the audio engine: the score (§10, #1599)', () => {
     // Full plant, then hull creak: the top layer is aimed at 0 on the slow
     // fall. Going silent inside those three seconds must still close it on
     // §10's crossfade, though its target does not change (round-2 critic).
-    const { engine } = boot();
+    const { engine, context } = boot();
     try {
       engine.applySelf(selfFrame({ fleetSig: 80 }));
       engine.onEchoTick();
+      context.advance(PAST_THE_HOLD_S);
       engine.applySelf(selfFrame({ tick: 101, fleetSig: 10 }));
       engine.onEchoTick();
       const { layers } = scoreNodes(engine);

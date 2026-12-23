@@ -56,6 +56,7 @@ import {
   UNIT_STATS,
   EchoMarkKind,
   type EchoSnapshot,
+  CADENCE_PING,
 } from '@echoes/shared';
 import {
   FOCUS_DRAG_M_PER_PX,
@@ -118,7 +119,7 @@ import { rockTopDepthM, seabedDepthAtM } from '../src/game/perspectiveTerrain.ts
 import { seabedSeed } from '../src/game/seabed.ts';
 import { panFor } from '../src/audio/contactVoice.ts';
 import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
-import type { ContactAudioFrame } from '../src/audio/contactMixer.ts';
+import { LOCK_GAP_S, type ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
 import { LampHaloPass } from '../src/game/lampHaloPass.ts';
 import { searchlightCount } from '../src/game/searchlights.ts';
@@ -7462,16 +7463,15 @@ describe('what the mix is told', () => {
       const picket = { ...cannedSnapshot().units[0]!, id: 4242, kind: UnitKind.Beacon };
       const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
       const near = [{ ...track, id: 7777, x: picket.x + 300, y: picket.y }];
-      const ping = [{ kind: SelfEventKind.Ping, unitId: picket.id }];
-      const routine = own({ units: [picket], contacts: near, selfEvents: ping });
+      const selfEvents = [{ kind: SelfEventKind.Ping, unitId: picket.id }];
+      // Its own set is the quieter transmission, and the button's is the button's
+      // from any hull (docs/systems-echo.md §5).
+      const sent = (sig: number) =>
+        own({ units: [{ ...picket, sig }], contacts: near, selfEvents });
+      const routine = sent(CADENCE_PING.EMITTER_SIG);
       assert.deepEqual(routine.routinePings, [picket.id]);
       assert.deepEqual(routine.returns, [], 'nobody asked, so nothing answers');
-
-      const chart = world.chart as unknown as { selected: Set<number> };
-      chart.selected.clear();
-      chart.selected.add(picket.id);
-      dispatchWindow('keydown', { code: 'KeyP' });
-      const ordered = own({ units: [picket], contacts: near, selfEvents: ping });
+      const ordered = sent(ACTIVE_SONAR.EMITTER_SIG);
       assert.deepEqual(ordered.routinePings, []);
       assert.equal(ordered.returns.length, 1);
     } finally {
@@ -7480,29 +7480,63 @@ describe('what the mix is told', () => {
   });
 
   it('acquires a track once, and again only after it has really been lost', async () => {
-    // One rule for the lock tone and the brackets. A contact at the edge of
-    // Tier 4 crosses it for as long as it is there.
+    // A contact at the edge of Tier 4 crosses it for as long as it is there.
     const world = await boot();
     try {
       const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
       const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
-      const at = (tier: ResolutionTier, tick: number): boolean | undefined =>
+      const at = (tier: ResolutionTier, tick: number): number | undefined =>
         heard({ tick, contacts: [{ ...track, id: 7777, tier }] }).entries.find((e) => e.id === 7777)
-          ?.acquired;
+          ?.lockInS;
       const s = SIM.TICK_HZ;
-      assert.equal(at(ResolutionTier.Track, 2000), true);
+      assert.equal(at(ResolutionTier.Track, 2000), 0);
       assert.equal(at(ResolutionTier.Track, 2000 + s), undefined, 'held, not acquired again');
       assert.equal(at(ResolutionTier.Bearing, 2000 + 2 * s), undefined);
       assert.equal(at(ResolutionTier.Track, 2000 + 3 * s), undefined, 'a flicker locked again');
       assert.equal(at(ResolutionTier.Bearing, 2000 + 4 * s), undefined);
       assert.equal(at(ResolutionTier.Bearing, 2000 + 12 * s), undefined);
-      assert.equal(at(ResolutionTier.Track, 2000 + 14 * s), true, 'lost for ten seconds, and won');
+      assert.equal(at(ResolutionTier.Track, 2000 + 14 * s), 0, 'lost for ten seconds, and won');
     } finally {
       world.teardown();
     }
   });
 
-  it('says when a hull goes silent, on the snapshot it does', async () => {
+  it('locks a ping’s finds on their echoes, and closes the brackets with the tone', async () => {
+    // docs/ui-ux.md §11 makes the brackets the tone's visual half, so they are
+    // one event: on the echo where a ping found the contact, in turn where
+    // several are simply there.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const flash = (world.chart as unknown as { lockFlash: Map<number, number> }).lockFlash;
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const found = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      const locks = (frame: ContactAudioFrame, ids: number[]) =>
+        ids.map((id) => frame.entries.find((e) => e.id === id)!.lockInS!);
+      const near = locks(
+        heard({
+          units: [hull],
+          contacts: [found(801, 150), found(802, 800)],
+          selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+        }),
+        [801, 802]
+      );
+      assert.ok(near[0]! > 0.5 && near[1]! > near[0]! + 1, `${near.join(' s and ')} s`);
+      const closes = (flash.get(802)! - flash.get(801)!) / 1000;
+      assert.ok(
+        Math.abs(closes - (near[1]! - near[0]!)) < 1e-6,
+        'the brackets kept their own time'
+      );
+
+      const there = locks(heard({ contacts: [found(803, 300), found(804, 600)] }), [803, 804]);
+      assert.deepEqual(there, [0, LOCK_GAP_S], 'two tones at once are one twice as loud');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says when a hull goes quiet, on the snapshot it does', async () => {
     const world = await boot();
     try {
       const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
@@ -7510,13 +7544,22 @@ describe('what the mix is told', () => {
       const units = (silentRunning: boolean) => [{ ...first!, silentRunning }, second!];
       own({ units: units(false) });
       assert.equal(own({ units: units(true) }).quieted, true);
-      assert.equal(
-        own({ units: units(true) }).quieted,
-        false,
-        'staying silent is not going silent'
-      );
+      assert.equal(own({ units: units(true) }).quieted, false, 'staying quiet is not going quiet');
       own({ units: units(false) });
       assert.equal(own({ units: units(true) }).quieted, true);
+      // Cutting the drive ends the silent running, and is quieter than it.
+      const off = { silentRunning: false, engineOff: true };
+      const dark = own({
+        units: [
+          { ...first!, ...off },
+          { ...second!, silentRunning: true },
+        ],
+      });
+      assert.equal(
+        dark.silentRunning,
+        true,
+        'a fleet that went a step further heard the sea close'
+      );
     } finally {
       world.teardown();
     }
