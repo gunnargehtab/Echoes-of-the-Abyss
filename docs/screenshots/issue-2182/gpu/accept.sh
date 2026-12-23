@@ -9,6 +9,7 @@
 #   time-{before,after}-{1,2}         gate 6's timing at High, unpaced and queued
 #   paced-{before,after}              the same paced, for the frame interval
 #   split, split-paced                split.mjs: what each part of the glass costs
+#   bend, bend-paced                  bend.mjs: what a cheaper bend would cost
 #
 #   bash docs/screenshots/issue-2182/gpu/accept.sh [drive ...]   every drive, or those named
 #
@@ -30,7 +31,7 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 [ -z "$(held)" ] || { echo "ports already held"; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "tree not clean"; exit 1; }
 mkdir -p "$OUT" "$STEPS"
-cp docs/screenshots/issue-2182/gpu/{hold,accept,time,clip,split}.mjs tools/render-stack/capture.mjs \
+cp docs/screenshots/issue-2182/gpu/{hold,accept,time,clip,split,bend}.mjs tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
 stop() { # only the servers this script started: both ports were free before it
@@ -93,5 +94,7 @@ run paced-before "$BEFORE" 0 time.mjs QUEUE_STEPS=100000
 run paced-after "$AFTER" 0 time.mjs QUEUE_STEPS=100000
 run split "$AFTER" 0 split.mjs UNPACED=1
 run split-paced "$AFTER" 0 split.mjs
+run bend "$AFTER" 0 bend.mjs UNPACED=1
+run bend-paced "$AFTER" 0 bend.mjs
 echo "done $(date +%T)" >> "$LOG"
 exit $FAILED
