@@ -16,6 +16,7 @@ import {
   type OwnUnit,
 } from '@echoes/shared';
 import { cannedSnapshot } from './support/cannedMatch.ts';
+import { lcg } from '../src/audio/menuBed.ts';
 import { VentWatch, type VentReport } from '../src/game/ventWatch.ts';
 
 const { WARNING_S, ACTIVE_S, DECAY_S } = HAZARDS.ERUPTION;
@@ -158,6 +159,36 @@ describe('the vent under a hull', () => {
       hull(2, (s >= 3 && s < 6) || s >= 12 ? 300 : 900),
     ]);
     assert.deepEqual(said(returns)[1], [12, 1, 'over a waking vent — 13 s to clear']);
+  });
+
+  it('leaves nobody over a vent with none of them named, and names nobody for nothing', () => {
+    // Three hulls in and out of the ring as they please, four hundred eruptions of it.
+    for (let seed = 1; seed <= 400; seed++) {
+      const chance = lcg(seed);
+      const legs = [1, 2, 3].map(() => Array.from({ length: 8 }, () => chance() * 34));
+      const inside = (i: number, s: number): boolean =>
+        legs[i]!.filter((turn) => turn <= s).length % 2 === 1;
+      const reports = run(new VentWatch(), (s) =>
+        [0, 1, 2].map((i) => hull(i + 1, inside(i, s) ? 300 : 900))
+      );
+      const named = { waking: new Set<number>(), after: new Set<number>() };
+      for (const { s, rows, under } of reports) {
+        const told = s < WARNING_S ? named.waking : named.after;
+        for (const { hulls } of rows) {
+          assert.ok(
+            hulls.some(({ id }) => !told.has(id)),
+            `seed ${seed}, ${s} s: a row with no news in it`
+          );
+          for (const { id } of hulls) told.add(id);
+        }
+        const there = [1, 2, 3].filter((_, i) => inside(i, s));
+        if (under === undefined) continue;
+        assert.ok(
+          there.some((id) => told.has(id)),
+          `seed ${seed}, ${s} s: ${there} and not a word`
+        );
+      }
+    }
   });
 
   it('starts again with the next eruption, and with the next match', () => {
