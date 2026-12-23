@@ -168,9 +168,9 @@ describe('the lost event', () => {
     );
   });
 
-  it('tells of a site that was gone before its owner had ever been shown it', () => {
-    // One of the 589 losses in nine counted matches: laid and shot down inside a fifth
-    // of a second, so it was in no snapshot at all.
+  it('tells of a building that was gone before its owner had ever been shown it', () => {
+    // One of the 589 losses in nine counted matches: begun and gone inside a fifth of a
+    // second, so it was in no snapshot at all.
     const match = plainMatch();
     lossesOver(match, 0.5);
     Health.hp[building(match, StructureKind.SentinelTurret, 5000)] = 0;
