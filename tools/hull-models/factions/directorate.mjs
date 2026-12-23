@@ -169,12 +169,10 @@ export const TRIM = {
  * The Directorate's palette: one table, one factory a material *name*, so
  * that re-finishing the navy is one edit here (#888, Phase 6 of #540).
  *
- * The carapace section's values are the Dredge's own materials — the four
- * tokens of docs/art-direction.md, and, where an approved model needed a
- * colour the docs do not name, that model's hex, exactly (kit.mjs `hex`);
- * the shared kinds' and the Submersible's sections below carry their own
- * exports' values under names of their own. Exactly,
- * because the first transcription rounded each linear channel to two
+ * The carapace section's values are the first Dredge's own materials — the
+ * four tokens of docs/art-direction.md, and, where an approved model needed a
+ * colour the docs do not name, that model's hex, exactly (kit.mjs `hex`).
+ * Exactly, because the first transcription rounded each linear channel to two
  * decimals and trench black came out `[0, 0, 0.01]`: red and green zeroed,
  * blue doubled, a 3.4× drop in the luminance the bake ships (#630, F2).
  *
@@ -195,12 +193,12 @@ export const TRIM = {
  * loudness, approved at intake against its SIG band and carried straight
  * into the conn view (`recolor` keeps emissive luminance × strength exactly).
  * So every lamp factory takes `intensity` and each script passes its
- * model's own; the default is the kit's 1, which the tergite hulls burn at.
+ * model's own; the default is the kit's 1, as the Treble's marks burn.
  */
 export const ink = {
-  // --- The carapace: the Dredge's, which every hull and structure built
-  // from the tergite vocabulary wears. `trench_black` clads the ridges, the
-  // spines, the mandible roots and the hopper.
+  // --- The carapace: the first Dredge's, which all eight structures wear.
+  // Nine hulls wore it too, until #2248 gave all fourteen a set of their own
+  // (`shellViolet` below).
   chitinViolet: () => clad('chitin_violet', hex('#2D1B3D'), 0.1, 0.62),
   /**
    * The same violet for an *open patch*: the Cantor's three shell plates,
@@ -272,10 +270,10 @@ export const ink = {
    * bases included (rosterModels.ts `recolor`), so that base — 0.1666
    * linear against `abyssal_red`'s 0.0512 — was the anchor on all five:
    * the red rendered at 0.096 where the tergite hulls, whose brightest
-   * colour is `chitin_red` at the same 0.0512, put theirs at the 0.160
-   * ceiling, and the violet at 0.077 for their 0.098. The five sit where
-   * the tergite hulls do now, the Submersible anchored on `edge_red`, the
-   * same 0.0512. What the two names had left on this base was 0.35 rough
+   * colour was `chitin_red` at the same 0.0512, put theirs at the 0.160
+   * ceiling, and the violet at 0.077 for their 0.098. The move sat the five
+   * where the tergite hulls stood, and since #2248 all fourteen hulls share
+   * one brightest finish, `horn_pale`. What the two names had left on this base was 0.35 rough
    * on the Submersible's, which under an emissive is not a second
    * fixture, so both folded here rather than onto a second near-black. On
    * the chart the photophores go near-black, as the Consortium's and the

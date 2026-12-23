@@ -298,9 +298,10 @@
  * antennae and everything astern carry none.
  *
  * Unpaired, and measured so: no starboard mark is nearer than 4.5 m along
- * the hull to a port one (`apart`), and every rank lies whole on one plate.
- * Two plates are three steps of 9 m, so a row repeats every second plate and
- * meets no join (x = +14.25, +0.75, −12.75 and −26.25). Port ran at 12 m
+ * the hull to a port one (`apart`), and a rank's three points stand on one
+ * plate. Two plates are three steps of 9 m, so a row repeats every second
+ * plate and keeps off the joins (x = +14.25, +0.75, −12.75 and −26.25), but
+ * for a corner of `photophore_rim_s6`, 0.03 m² over the last. Port ran at 12 m
  * while the marks were pads, 1.5 m from a starboard one at the nearest. As
  * ranks that laid eight pairs of points across the keel from each other, and
  * two ranks across a join.

@@ -637,8 +637,9 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   the rest down with it: the two shells draw at 0.072 and 0.068 linear, where the red plates
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
 - **Everything else is black,** what was grown, or `weld_steel`, what was fitted.
-- **A square photophore is three small points** in a short rank along its plate's contour,
-  each rank whole on one plate. The three give out what the pad did: area times strength is
+- **A square photophore is three small points** in a short rank along its plate's contour.
+  The three stand on one part, read at their middles: a plate, or on the Verger's bow the
+  pale line along its lip. They give out what the pad did: area times strength is
   held. From above, ten hulls give 99 to 104 % of the light they gave, the Corvette 96, the
   Precentor 95, the Chorister 93 and the Submersible 91, whose rims no longer glow. The
   Acolyte's four knees take one point each: a knee is 2 m long, and a rank hung half over
@@ -647,7 +648,7 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 - **The chart holds a hull's light and not each light's share.** The bake draws any strength
   over 1 as 1, so a mark that was a pad at 1 gives about 0.6 of its light there, and the
   hull's gain makes up the sum from its other lamps. The marks' share of the map's light
-  went from 27 to 18 % on the Dredge, 20 to 12 on the Verger and 50 to 37 on the Succentor.
+  went from 27 to 18 % on the Dredge, 20 to 13 on the Verger and 50 to 37 on the Succentor.
 - **Some lights moved,** where a rank did not fit its pad's station. The Dredge's and the
   Succentor's flank rows stood 1.4 and 1.5 m apart across the keel, and as ranks those read
   as mirrored pairs. Port stands half a step off starboard now, 1.8 m from it at the nearest

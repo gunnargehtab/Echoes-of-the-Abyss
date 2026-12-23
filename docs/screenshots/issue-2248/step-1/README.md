@@ -21,7 +21,9 @@ one finish fewer on every hull. The eyes are pale, as they are in
 mock-up had drawn its lips 0.2 to 0.5 m and its rack about a metre further aft. The pale edge
 is matte, at a roughness of 0.62 where the mock-up's was 0.36: polished, its flat faces
 mirrored the key light, and from a low camera the Acolyte's feet flashed white like lamps
-([the three polishes tried](edge-polish.jpg)). And a light's three points follow the curve of
+([the three polishes tried](edge-polish.jpg)). From there the Dredge's flat scoop floor still
+catches the light, as it does today. It is shell and not edge, and shines over less than half
+the pixels it did. And a light's three points follow the curve of
 their own plate, where the mock-up ran them along the hull's edge, onto its steep side.
 
 ![The built hull low off the bow, at 1,200 m, and from 1,800 m with the HUD on](cameras.jpg)
@@ -72,8 +74,8 @@ stills at 12 a second, since a software rasteriser draws too slowly to record.
 - **The light holds from above.** Ten hulls give 99 to 104 % of what they gave, and the
   Corvette, the Precentor and the Chorister 93 to 96 %. The Submersible gives 91 %: its rims,
   rostrum and claws glowed.
-- **Some lights moved**, where three points did not fit where one pad had stood. Every light
-  lies whole on one plate now, and none answers another across the keel. Two hulls' rows were
+- **Some lights moved**, where three points did not fit where one pad had stood. A light's
+  three points stand on one part now, and none answers another across the keel. Two hulls' rows were
   set out again for that, the Dredge's and the Succentor's: port stands half a step off
   starboard. The Acolyte's knees are too small for three points and take one.
 - **Glow is on every hull's SIG target.** `node tools/hull-maps/build.mjs` calibrated each of

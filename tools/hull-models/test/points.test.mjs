@@ -118,7 +118,9 @@ test('a row of lights is refused where one answers another across the keel', () 
   assert.doesNotThrow(() => row({ count: 1, start: 0.2, pitch: 0.4, z: 0.5 }, 1.5));
 });
 
-test('on every hull in the game, each light lies whole on one part', () => {
+// Read at the points' middles. A corner may reach over the next part: the Corvette's
+// `photophore_s2_aft` and the Succentor's `photophore_rim_s6` do, by 0.03 m² at most.
+test("on every hull in the game, a light's three points stand on one part", () => {
   const models = new URL('../../../docs/concept-art/models/', import.meta.url);
   const isLit = (part) => part.finish?.emissive.some((c) => c > 0) && part.finish.strength > 0;
   const middle = (part) => {
