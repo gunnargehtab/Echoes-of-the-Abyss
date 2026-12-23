@@ -61,23 +61,22 @@ describe('the Fields ring at a fifth', () => {
     assert.equal(half.root, TUNED.CEILING / 2);
   });
 
-  it('sets the corridor 6 dB over the water it is written on', () => {
+  it('sets the corridor 10 dB over the water it is written on', () => {
     // §9: "made louder". The step up is the one relation the ceilings can
     // state between themselves. How the bed stands against the residue is a
     // loudness and not a gain, since one is a sine and the other a band of
     // noise, so it is read off rendered audio (tools/audio-meter).
     const over = 20 * Math.log10(TUNED.CORRIDOR_CEILING / TUNED.CEILING);
-    assert.ok(Math.abs(over - 6) < 0.1, `the corridor sits ${over.toFixed(1)} dB over the bed`);
+    assert.ok(Math.abs(over - 10) < 0.2, `the corridor sits ${over.toFixed(1)} dB over the bed`);
   });
 
   it('adds the chapter-house’s third only where the formation rises', () => {
     const defile = tunedMixFor({ crystal: 1, riseM: 0, corridor: null });
     assert.equal(defile.third, 0, 'ordinary crystal country is a dyad');
 
-    // Both maps that have crystal country author the same 250 m of rise for
-    // the Third's own water — the Approach over the Fields, the North Gallery
-    // over the defile — so the chord is that country on both without either
-    // map being asked to name it.
+    // Two maps author the same 250 m of rise for the Third's own water — the
+    // Approach over the Fields, the North Gallery over the defile — so the chord
+    // is that country on both without either map being asked to name it.
     const gallery = tunedMixFor({ crystal: 1, riseM: 250, corridor: null });
     assert.equal(gallery.third, TUNED.CEILING * TUNED.THIRD_LEVEL);
 

@@ -25,15 +25,49 @@ import { BUTTERWORTH_DB, createDrift, createWideNoise } from './noise.ts';
 const BAND = { lowHz: 120, highHz: 800 } as const;
 
 /**
- * Ceiling on the mark bus, as a linear gain.
+ * Ceiling on the residue, all of it together, as a linear gain.
  *
  * §6 requires marks sit "at least 6 dB below the live contact bus", and the
  * place that is hardest to keep is Silent Running, which lifts everything on
- * this bus by 6 (§4). So this is 12 dB under, and the margin is this number's
- * alone. It used to be 9 and lean on the contact duck for the rest, which held
- * while the duck was on for the whole of a match and is no longer (#2229).
+ * this bus by 6 (§4). The margin is this number's alone, and it is set by what
+ * it measures, against the faintest thing that bus says: one contact at Tier 1
+ * that is no longer news (tools/audio-meter, `residue:*`). It used to lean on the
+ * contact duck, which held while the duck was on for the whole of a match and is
+ * no longer (#2229).
  */
-export const MARK_CEILING = 0.25;
+export const MARK_CEILING = 0.135;
+
+/**
+ * How soon residue is all there is to hear of it, per mark. TUNABLE.
+ *
+ * One fresh mark is nine tenths of the ceiling. §6 has two failures in it, and a
+ * ceiling low enough that a pile of them is never a contact would, on a gentler
+ * curve, make one of them nothing.
+ */
+const FULLNESS = 2.5;
+
+/**
+ * Each kind's level from the residue in earshot, linear.
+ *
+ * Saturating rather than linear: three faint marks and one strong one should not
+ * sound the same, but ten should not be three times four. And one ceiling over
+ * the four of them, on the sum law for sources that are not in phase (engine.ts,
+ * `crowdGain`): a razed base leaves wreck, battle and wake in one place, and each
+ * at its own ceiling came to within a decibel of the contact beside them (#2229).
+ */
+export function markLevels(
+  intensityByKind: ReadonlyMap<EchoMarkKind, number>
+): Map<EchoMarkKind, number> {
+  const shares = new Map<EchoMarkKind, number>();
+  let power = 0;
+  for (const [kind, total] of intensityByKind) {
+    const share = 1 - Math.exp(-FULLNESS * total);
+    shares.set(kind, share);
+    power += share * share;
+  }
+  const room = MARK_CEILING / Math.max(1, Math.sqrt(power));
+  return new Map([...shares].map(([kind, share]) => [kind, share * room]));
+}
 
 /**
  * Seconds to reach a new level.
@@ -81,8 +115,7 @@ interface Voicing {
    * One ceiling over four voicings is four loudnesses: a narrow band keeps a
    * twentieth of the noise it is given. Measured as they were written they lay
    * 15 to 23 dB under a contact, where §6 asks for six and warns of a mark
-   * mistaken "for *nothing*" (#2229). These put each about 12 under a thump at
-   * full residue, so Silent Running's +6 dB lands on §6's margin.
+   * mistaken "for *nothing*" (#2229).
    */
   level: number;
   /** The noise in it: where it sits and how narrow. */
@@ -109,7 +142,7 @@ export const VOICING: Record<EchoMarkKind, Voicing> = {
   },
   // "Slow settling groan, descending." Low and wide, with the groan through it.
   [EchoMarkKind.DestroyedStructure]: {
-    level: 0.95,
+    level: 0.88,
     centreHz: 180,
     q: 1.1,
     ringsHz: [],
@@ -121,7 +154,7 @@ export const VOICING: Record<EchoMarkKind, Voicing> = {
   // the contacts' (§10), and it stood in this table for a year behind a filter
   // that took it straight back out.
   [EchoMarkKind.IndustrialHum]: {
-    level: 1.3,
+    level: 1.12,
     centreHz: 300,
     q: 6,
     ringsHz: [194, 291],
@@ -143,30 +176,23 @@ export const VOICING: Record<EchoMarkKind, Voicing> = {
 
 export class MarkBed {
   private readonly beds = new Map<EchoMarkKind, Bed>();
-  private readonly noise: AudioBufferSourceNode[];
   private stopped = false;
 
   constructor(context: AudioContext, destination: AudioNode) {
-    // One pair of readers for all four beds: which kind of residue it is, is in
-    // the filters, and they are never the only thing sounding.
-    const { out: wide, sources } = createWideNoise(context);
-    this.noise = sources;
     for (const kind of [
       EchoMarkKind.Battle,
       EchoMarkKind.DestroyedStructure,
       EchoMarkKind.IndustrialHum,
       EchoMarkKind.TorpedoWake,
     ]) {
-      this.beds.set(kind, this.build(context, wide, destination, VOICING[kind]));
+      this.beds.set(kind, this.build(context, destination, VOICING[kind]));
     }
   }
 
-  private build(
-    context: AudioContext,
-    noise: AudioNode,
-    destination: AudioNode,
-    voicing: Voicing
-  ): Bed {
+  private build(context: AudioContext, destination: AudioNode, voicing: Voicing): Bed {
+    // Noise of its own. Four filters on one noise are in phase where they overlap,
+    // and `markLevels` adds them as sounds that are not.
+    const { out: noise, sources } = createWideNoise(context);
     const layer = new Layer(context, destination);
     const level = context.createGain();
     level.gain.value = voicing.level;
@@ -183,7 +209,7 @@ export class MarkBed {
     cap.Q.value = BUTTERWORTH_DB;
     cut.connect(cap).connect(level).connect(layer.level);
 
-    const bed: Bed = { layer, sources: [], notes: [] };
+    const bed: Bed = { layer, sources: [...sources], notes: [] };
 
     const filter = context.createBiquadFilter();
     filter.type = 'bandpass';
@@ -233,14 +259,11 @@ export class MarkBed {
    * belongs to the marks on screen, which is where §11 wants it — a bed that
    * panned would be claiming a bearing the mark layer never resolved.
    */
-  update(intensityByKind: Map<EchoMarkKind, number>, now: number): void {
+  update(intensityByKind: ReadonlyMap<EchoMarkKind, number>, now: number): void {
     if (this.stopped) return;
+    const levels = markLevels(intensityByKind);
     for (const [kind, bed] of this.beds) {
-      const total = intensityByKind.get(kind) ?? 0;
-      // Saturating rather than linear: three faint marks and one strong one
-      // should not sound the same, but ten should not be three times four.
-      const level = MARK_CEILING * (1 - Math.exp(-total));
-      bed.layer.aim(level, now, RAMP_S / 3);
+      bed.layer.aim(levels.get(kind) ?? 0, now, RAMP_S / 3);
       if (!bed.layer.rendered) continue;
       bed.notes.forEach((note, i) => {
         // Aimed a tick ahead along a curve that takes half a minute, so what is
@@ -257,7 +280,7 @@ export class MarkBed {
   stop(now: number): void {
     if (this.stopped) return;
     this.stopped = true;
-    const sources: (AudioBufferSourceNode | OscillatorNode)[] = [...this.noise];
+    const sources: (AudioBufferSourceNode | OscillatorNode)[] = [];
     for (const bed of this.beds.values()) {
       bed.layer.aim(0, now, 0.4);
       sources.push(...bed.sources);

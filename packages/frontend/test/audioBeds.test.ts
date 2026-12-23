@@ -12,13 +12,21 @@ import {
   HeadlessAudioContext,
   StubBiquadFilterNode,
   StubBufferSourceNode,
+  StubDelayNode,
   StubOscillatorNode,
   StubStereoPannerNode,
   type StubGainNode,
 } from './support/headlessAudio.ts';
 import { Glass, GLASS_HARMONICS, GLASS_TAIL } from '../src/audio/glass.ts';
 import { Layer, atAudioTime } from '../src/audio/layer.ts';
-import { GROAN, MarkBed, VOICING, groanAt } from '../src/audio/markBed.ts';
+import {
+  GROAN,
+  MARK_CEILING,
+  MarkBed,
+  VOICING,
+  groanAt,
+  markLevels,
+} from '../src/audio/markBed.ts';
 import { NOISE_S, ensureNoiseBuffer } from '../src/audio/noise.ts';
 import { selfMixFor } from '../src/audio/selfNoise.ts';
 import { SelfBed } from '../src/audio/selfVoice.ts';
@@ -72,6 +80,24 @@ describe('a layer is rendered while it can be heard (#2229)', () => {
     assert.equal(bus.inputs.length, 1, 'the first fade’s end cut the second short');
     context.advance(0.5);
     assert.equal(bus.inputs.length, 0);
+  });
+
+  it('goes no slower for being told to go again, and can be hurried', () => {
+    // A bed is aimed on every tick, and each word restarting the fade would keep
+    // it in the mix for good. The score is told to close faster, half way down.
+    const { context, ctx, bus, out } = rig();
+    const layer = new Layer(ctx, out);
+    const level = () => (layer.level as unknown as StubGainNode).gain;
+    layer.aim(1, 0, 0.1);
+    layer.aim(0, 0, 1);
+    const falling = level().writes.length;
+    layer.aim(0, 0, 1);
+    assert.equal(level().writes.length, falling);
+    context.advance(0.5);
+    layer.aim(0, context.currentTime, 0.1);
+    assert.equal(level().writes.at(-1)!.timeConstant, 0.1);
+    context.advance(1);
+    assert.equal(bus.inputs.length, 0, 'it was still on the slower fade’s time');
   });
 
   it('waits for the audio clock, which a hidden tab stops', async () => {
@@ -153,6 +179,36 @@ describe('the water itself (§9)', () => {
     assert.notEqual(offsets[0], offsets[1], 'one noise in both ears is a sound in the middle');
   });
 
+  it('stands the Fields’ comb on the notes the crystal rings at', () => {
+    // One delay fed back into itself cannot be shorter than the block a browser
+    // renders in: asked for 440 Hz it came round at 202, and 880 and 1,320 were
+    // each in a trough of it. So every reflection is written out.
+    const { context, ctx, bus, out } = rig();
+    new WaterBed(ctx, out).update(waterMixFor(only(Biome.ResonanceField)), 0);
+    const taps = context.nodes.filter(
+      (node): node is StubDelayNode => node instanceof StubDelayNode && node.reaches(bus)
+    );
+    assert.ok(taps.length >= 6);
+    for (const tap of context.nodes.filter((node) => node instanceof StubDelayNode)) {
+      assert.ok(!tap.outputs.some((next) => next.reaches(tap)), 'a delay that feeds itself');
+    }
+    const lets = (hz: number): number => {
+      let [x, y] = [1, 0];
+      for (const tap of taps) {
+        const share = (tap.outputs[0] as StubGainNode).gain.value;
+        const turn = 2 * Math.PI * hz * tap.delayTime.value;
+        x += share * Math.cos(turn);
+        y -= share * Math.sin(turn);
+      }
+      return Math.hypot(x, y);
+    };
+    for (const hz of [BED_HZ.root, BED_HZ.fifth]) {
+      for (let off = 150; off <= 290; off += 20) {
+        assert.ok(lets(hz) > 2 * lets(hz + off), `${hz} Hz stands no clearer than ${hz + off}`);
+      }
+    }
+  });
+
   it('is made of noise too long to hear come round', () => {
     // One second of it repeated for ever was a pulse at 1 Hz, and a steady pulse
     // is the beat §8 reserves to the Consortium.
@@ -190,6 +246,37 @@ describe('the residue (§6)', () => {
         ...Array.from({ length: GROAN.NOTES }, (_, note) => groanAt(note, t).level)
       );
       assert.ok(loudest > 0.7, `nothing is groaning at ${t} s`);
+    }
+  });
+
+  it('is no louder for being several kinds at once, and is nearly all there in one', () => {
+    // A razed base is wreck, battle and wake in one place. Each kept §6's 6 dB, and
+    // the three together were level with the contact standing in them.
+    const kinds = Object.keys(VOICING).map((key) => Number(key) as EchoMarkKind);
+    for (let some = 1; some < 2 ** kinds.length; some++) {
+      const read = new Map(
+        kinds.filter((_, i) => (some >> i) & 1).map((kind, i) => [kind, [6, 3, 1.5, 1][i]!])
+      );
+      const levels = markLevels(read);
+      assert.equal(levels.size, read.size);
+      assert.ok(Math.hypot(...levels.values()) <= MARK_CEILING + 1e-9, `${read.size} kinds`);
+    }
+    // §6 warns of the other failure too, a mark mistaken "for *nothing*".
+    const fresh = markLevels(new Map([[EchoMarkKind.Battle, 1]])).get(EchoMarkKind.Battle)!;
+    assert.ok(fresh > MARK_CEILING * 0.9, `one fresh mark is ${fresh / MARK_CEILING} of all of it`);
+    const faint = markLevels(new Map([[EchoMarkKind.IndustrialHum, 0.2]]));
+    const rich = markLevels(new Map([[EchoMarkKind.IndustrialHum, 0.75]]));
+    assert.ok(
+      rich.get(EchoMarkKind.IndustrialHum)! > 2 * faint.get(EchoMarkKind.IndustrialHum)!,
+      'and one hauler’s hum is still not four of them'
+    );
+    // The sum is of sounds that are out of phase, which filters on one noise are not.
+    const { context, ctx, bus, out } = rig();
+    new MarkBed(ctx, out).update(new Map(kinds.map((kind) => [kind, 1])), 0);
+    assert.equal(bus.inputs.length, kinds.length);
+    for (const node of context.nodes) {
+      if (!(node instanceof StubBufferSourceNode)) continue;
+      assert.ok(bus.inputs.filter((bed) => node.reaches(bed)).length <= 1, 'one noise, two beds');
     }
   });
 
@@ -235,6 +322,31 @@ describe('the plant keeps its own time (§4)', () => {
   });
 });
 
+describe('the hull at rest (§4)', () => {
+  it('lets a creak go with its layer when the drive starts, and does not call it back', () => {
+    // Cancelled half way down a straight ramp, a parameter goes back to where the
+    // ramp began: a creak that was dying away got up again, under a drive.
+    const { context, ctx, out } = rig();
+    const bed = new SelfBed(ctx, out);
+    let creak: StubGainNode | undefined;
+    while (creak === undefined && context.currentTime < 30) {
+      bed.update(selfMixFor(5, false), context.currentTime);
+      context.advance(TICK_S);
+      creak = context.nodes.find(
+        (node): node is StubGainNode =>
+          node.kind === 'GainNode' &&
+          (node as StubGainNode).gain.writes.some((write) => write.method === 'linearRamp')
+      );
+    }
+    assert.ok(creak !== undefined, 'the premise: a hull at rest creaks');
+    const under = creak.gain.writes.length;
+    const layer = creak.outputs[0] as StubGainNode;
+    bed.update(selfMixFor(30, false), context.currentTime);
+    assert.equal(creak.gain.writes.length, under, 'the creak under way was written over');
+    assert.equal(layer.gain.target, 0, 'and yet it goes');
+  });
+});
+
 describe('the crystal (§9)', () => {
   it('has unrest at its sides and none in the middle, so only a failing line beats', () => {
     // A whole line is a still fifth over the canyon's. While the canyon's swayed,
@@ -257,6 +369,29 @@ describe('the crystal (§9)', () => {
       assert.equal(share.gain.value, TUNED.SIDE_LEVEL, 'the unrest is as loud as the note');
       assert.ok(TUNED.SIDE_LEVEL < 0.5);
     }
+  });
+
+  it('writes no pitch for a corridor nobody can hear', () => {
+    // A browser forgets a parameter's past as it renders it, and does not render
+    // what is out of the graph. Written on every tick, a match without a corridor
+    // was twelve thousand events for the first one to work through.
+    const { context, ctx, out } = rig();
+    const bed = new TunedBed(ctx, out);
+    const none = tunedMixFor({ crystal: 1, riseM: 0, corridor: null });
+    for (let i = 0; i < 100; i++) {
+      bed.update(none, context.currentTime);
+      context.advance(TICK_S);
+    }
+    const bent = () =>
+      context.nodes.filter(
+        (node): node is StubOscillatorNode =>
+          node instanceof StubOscillatorNode && node.detune.writes.length > 0
+      );
+    assert.equal(bent().length, 0);
+    const line = { pan: 0, rangeM: 200, hpFraction: 0.2 };
+    bed.update(tunedMixFor({ crystal: 1, riseM: 0, corridor: line }), context.currentTime);
+    assert.equal(bent().length, 1);
+    assert.ok(bent()[0]!.detune.target < 0, 'and the first one heard is as flat as it should be');
   });
 
   it('gives a failing line the note it is failing, in any water', () => {

@@ -44,8 +44,13 @@
  */
 
 import { SIM, type EchoMarkKind, type MissionSpeaker, type MissionVoice } from '@echoes/shared';
-import { ContactMixer, type ContactAudioFrame, type Spatialisation } from './contactMixer.ts';
-import { ContactVoice } from './contactVoice.ts';
+import {
+  ContactMixer,
+  type Coming,
+  type ContactAudioFrame,
+  type Spatialisation,
+} from './contactMixer.ts';
+import { ContactVoice, playLockTone } from './contactVoice.ts';
 import { BUTTERWORTH_DB, ensureNoiseBuffer } from './noise.ts';
 import { MarkBed } from './markBed.ts';
 import { TunedBed, tunedMixFor, type TunedInputs, type TunedMix } from './tunedBed.ts';
@@ -84,10 +89,10 @@ export const AUDIO_BUDGET_MS = 1;
 export const MASTER_GAIN = 0.5;
 
 /**
- * How the score gives way — §10: "a 4:1 ratio, 40 ms attack", as time
- * constants. How far down is §13's table and nowhere else: it had been written
- * twice, once there and once as a level measured off the contact bus, and
- * applied both times took the score 19.6 dB down under anything tracked (#2229).
+ * How the score gives way — §10: "on a 40 ms attack", as time constants. How far
+ * down is §13's table and nowhere else: it had been written twice, once there and
+ * once as a level measured off the contact bus, and applied both times took the
+ * score 19.6 dB down under anything tracked (#2229).
  */
 const SCORE_DUCK = { ATTACK_S: 0.04 / 3, RELEASE_S: 0.6 } as const;
 
@@ -360,6 +365,14 @@ export const LEAVE_S = 0.3;
 /** How the ramp of a user volume change is smoothed, in seconds. */
 const TRIM_RAMP_S = 0.03;
 
+/** A sound still to land, as `ContactMixer.follow` wants to hold it: by where it stands. */
+function comingAt(panner: StereoPannerNode): Coming {
+  return {
+    aim: (pan, now) => panner.pan.setTargetAtTime(pan, now, 0.02),
+    drop: () => panner.disconnect(),
+  };
+}
+
 export interface AudioBuses {
   music: GainNode;
   world: GainNode;
@@ -601,10 +614,14 @@ export class AudioEngine {
     this.attachLifecycle();
     if (this.role === 'port') return;
 
-    this.mixer = new ContactMixer(this.voices, () => {
-      this.lastTickBuilt++;
-      return new ContactVoice(context, contact);
-    });
+    this.mixer = new ContactMixer(
+      this.voices,
+      () => {
+        this.lastTickBuilt++;
+        return new ContactVoice(context, contact);
+      },
+      (at, pan, level) => comingAt(playLockTone(context, contact, at, pan, level))
+    );
 
     // The self bus carries both the continuous bed and the one-shots, so the
     // Precedence Law can duck everything below it from a single place.
@@ -639,7 +656,10 @@ export class AudioEngine {
       world: (gain, now, rampS) => world.gain.setTargetAtTime(gain, now, rampS),
       transmit: (at) => playPingTransmit(context, self, at),
       routinePing: (at) => playRoutinePing(context, self, at),
-      ret: (at, pan, near) => playPingReturn(context, self, at, this.heardPan(pan), near),
+      ret: (at, pan, near, contactId) => {
+        const echo = playPingReturn(context, self, at, this.heardPan(pan), near);
+        if (contactId !== undefined) this.mixer?.follow(contactId, at, comingAt(echo));
+      },
       ownGuns: (at, guns) => playOwnGuns(context, self, at, guns),
       exposure: (at, pan) => playExposure(context, self, at, this.heardPan(pan)),
       breakSilence: (at) => playBreakSilence(context, self, at),
@@ -739,7 +759,7 @@ export class AudioEngine {
       // The same two facts the self bed reads, off the same mixer, so the score
       // and the bed are always in the same band.
       this.score?.update(
-        scoreMixFor(selfMixer.heardSig, selfFrame.silentRunning),
+        scoreMixFor(selfMixer.heardSig, selfMixer.heardSilent),
         this.context.currentTime
       );
     }
@@ -788,7 +808,7 @@ export class AudioEngine {
    *
    * Three independent claims, and the rung written is the loudest of them. A
    * line still being read ducks the score on its own; an own cue is the self
-   * mixer's; and a contact that is news is the contact mixer's
+   * mixer's; and a contact that has just arrived is the contact mixer's
    * (`ContactMixer.rungAt`).
    *
    * `releasePicture` writes it too: with every voice let go there is no news,
@@ -803,7 +823,7 @@ export class AudioEngine {
     const selfMixer = this.selfMixer;
     const speaking: BusRung | null = now < this.speechUntil ? 'speech' : null;
     const contact = this.mixer?.rungAt(now) ?? null;
-    const own = selfMixer?.activeRung ?? null;
+    const own = selfMixer?.rungAt(now) ?? null;
     const rung = louderRung(louderRung(own, speaking), contact);
     // The world bus takes the contact rung but never the speech one: §13 puts
     // the world's cell under a line at 1 deliberately, and `applyChain` says
@@ -821,7 +841,8 @@ export class AudioEngine {
     // the voices currently on it are entitled to between them. Same shape as
     // the world bus's pair in selfMixer, and for the same reason — a bus
     // written by whichever rule ran last is a bus with a bug in it.
-    const contacts = duckFor('contact', rung) * crowdGain(this.mixer?.load ?? 0);
+    const load = this.mixer?.loadAt(now, own !== null) ?? 0;
+    const contacts = duckFor('contact', rung) * crowdGain(load);
     // Down at once and up slowly. On one slow ramp both ways the bus was still
     // open to the level of one voice while eight of them arrived on it.
     buses.contact.gain.setTargetAtTime(contacts, now, contacts < this.contactChain ? 0.02 : 0.15);
@@ -848,12 +869,12 @@ export class AudioEngine {
   /**
    * The picture is gone: the match ended, or the signal dropped (#1326).
    *
-   * A voice stops only on a frame that leaves its contact out, and the mix
-   * hears frames only on a snapshot, so every voice held its last level under
-   * the result card or the reconnect overlay, long after the ghosts it mirrors
-   * had faded off the chart. An empty picture fades every voice out as that
-   * frame would, lifts the contact duck with them, and starts the residue beds
-   * on their slow §6 fade. The deciding tick's snapshot can follow a result,
+   * A voice stops only on a frame, and the mix hears frames only on a snapshot,
+   * so every voice held its last level under the result card or the reconnect
+   * overlay, long after the ghosts it mirrors had faded off the chart. An empty
+   * picture fades every voice out as a frame without its contact would, lets go
+   * of the echoes and locks still to land, lifts the contact duck with them, and
+   * starts the residue beds on their slow §6 fade. The deciding tick's snapshot can follow a result,
    * so the shell lets that one go as well; a reconnection's first snapshot
    * brings back whatever the chart still tracks.
    *
@@ -874,7 +895,7 @@ export class AudioEngine {
     this.pendingTuned = null;
     const context = this.context;
     if (context === null) return;
-    this.mixer?.update({ tick: 0, entries: [] }, context.currentTime);
+    this.mixer?.letGo(context.currentTime);
     this.pendingSelf = null;
     this.selfMixer?.letGo();
     this.selfBed?.windDown(context.currentTime, WIND_DOWN_S);
@@ -1018,7 +1039,7 @@ export class AudioEngine {
 
   /** Which rung of the Precedence Law is currently sounding, if any. */
   get activeRung(): string | null {
-    return this.selfMixer?.activeRung ?? null;
+    return this.selfMixer?.rungAt(this.context?.currentTime ?? 0) ?? null;
   }
 
   get activeContactVoices(): number {
@@ -1098,13 +1119,13 @@ export class AudioEngine {
    *
    * Played on arrival rather than on the Echo tick: it answers a click, not
    * the server, and §12 of ui-ux.md makes order feedback immediate and local.
-   * Before the graph exists a cue is dropped rather than held: a tap that
-   * arrives late answers no click.
+   * Before the graph exists, or while its clock is stopped, a cue is dropped
+   * rather than held: a tap that arrives late answers no click.
    */
   interfaceCue(cue: InterfaceCue): void {
     const context = this.context;
     const buses = this.buses;
-    if (context === null || buses === null) return;
+    if (context?.state !== 'running' || buses === null) return;
     if (!this.cues.admit(cue, context.currentTime)) return;
     playInterfaceCue(context, buses.ui, context.currentTime, cue);
   }

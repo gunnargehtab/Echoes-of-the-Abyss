@@ -158,7 +158,7 @@ const DRIVE_LEVEL = {
   /** How hard a thump lands. As loud at its own instant as the drone was. */
   THUMP_PEAK: 0.56,
   /**
-   * How much harder the first one lands when the contact is news.
+   * How much harder the first one lands when the contact has just arrived.
    *
    * §10: "No stingers on detection. The contact voice is the stinger." It has to
    * be able to be one. Among the voices a skirmish carries, a detection that
@@ -515,12 +515,58 @@ export interface VoiceInputs {
   /** 0-1, where 1 is a fresh detection and 0 a fully decayed ghost. */
   freshness: number;
   /**
-   * Seconds from now that this contact says it is news, on the tick it became
-   * so (`contactMixer.ts`), and absent on every other.
+   * Seconds from now that this contact says it is news, on the one tick its
+   * voice does (`contactMixer.ts`), and absent on every other.
    */
   breaksInS?: number;
-  /** Seconds from now that the lock tone sounds, on the tick a track is acquired. */
-  lockInS?: number;
+  /** Whether it is struck harder for it: news that is an arrival is, once a tick. */
+  accent?: boolean;
+}
+
+/**
+ * How loud a contact is, from what the server sent of it: its range, the water
+ * it is in, and how long ago it was heard.
+ *
+ * Tier 1 is level-locked: distance attenuation would leak range.
+ */
+export function levelFor(inputs: Omit<VoiceInputs, 'bearing'>): number {
+  const byRange =
+    inputs.tier === ResolutionTier.Contact || inputs.rangeM === undefined
+      ? 0.55
+      : 0.25 + 0.6 / (1 + inputs.rangeM / FALLOFF_REFERENCE_M);
+  return byRange * voicingFor(inputs.biome).gain * inputs.freshness;
+}
+
+/**
+ * The lock tone — §3's "single short lock tone on acquisition", at `at`.
+ *
+ * A sound of its own and not a part of the contact's voice. Its brackets close
+ * for every track that is acquired and a voice goes to eight contacts, so played
+ * through the voice it was missing from one acquisition in four, and from any
+ * whose voice was taken while the tone waited for its echo (#2229).
+ *
+ * Returns the panner it stands in, so it can be moved until it sounds.
+ */
+export function playLockTone(
+  context: AudioContext,
+  destination: AudioNode,
+  at: number,
+  pan: number,
+  level: number
+): StereoPannerNode {
+  const osc = context.createOscillator();
+  const gain = context.createGain();
+  const panner = context.createStereoPanner();
+  panner.pan.value = pan;
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(1480, at);
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(0.25 * level, at + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+  osc.connect(gain).connect(panner).connect(destination);
+  osc.start(at);
+  osc.stop(at + 0.2);
+  return panner;
 }
 
 /**
@@ -636,7 +682,12 @@ export class ContactVoice {
     // tracks found on consecutive ticks cancelled to 17 dB *under* one of them
     // (#2229). Eight cents is under what an ear calls a different note, and it
     // is the voice's, so it says nothing about the contact.
-    this.osc.detune.value = (this.turn - 0.5) * 2 * DETUNE_CENTS;
+    //
+    // The voice that starts latest, below, is the flattest here, so the two go on
+    // parting. The other way round the sharp ones make up their late start, and
+    // every voice found on one tick comes exactly into step two seconds in, which
+    // is when they thump for the second time.
+    this.osc.detune.value = (0.5 - this.turn) * 2 * DETUNE_CENTS;
     this.oscGain = context.createGain();
     this.oscGain.gain.value = 0;
     this.noiseGain = context.createGain();
@@ -734,18 +785,11 @@ export class ContactVoice {
     this.aim(this.panner.pan, panFor(inputs.tier, inputs.bearing), now, 0.12);
 
     // --- Level -------------------------------------------------------------
-    // Tier 1 is level-locked: distance attenuation would leak range.
-    const distanceLevel =
-      isContactTier || inputs.rangeM === undefined
-        ? 0.55
-        : 0.25 + 0.6 / (1 + inputs.rangeM / FALLOFF_REFERENCE_M);
-
-    const target = distanceLevel * voicing.gain * inputs.freshness;
     // A refreshed contact snaps back; everything else eases. §3 makes the snap a
     // warning in its own right, so it must be audibly abrupt, and it is only one
     // if a contact that is merely further off than it was does not do it too.
     const ramp = inputs.freshness > this.heard ? REFRESH_SNAP_S : 0.25;
-    this.aim(this.out.gain, target, now, ramp);
+    this.aim(this.out.gain, levelFor(inputs), now, ramp);
     this.heard = inputs.freshness;
 
     // --- Timbre ------------------------------------------------------------
@@ -806,21 +850,12 @@ export class ContactVoice {
         this.noiseGain.gain.setTargetAtTime(this.washRest, now, 0.3);
       }
       if (inputs.breaksInS !== undefined) {
-        // The first of several has the accent for all of them. Seven thumps each
-        // landing hard, inside a third of a second, were as loud as being lit.
-        this.accent = inputs.breaksInS === 0;
+        this.accent = inputs.accent === true;
         // News does not wait for the train to come round: whatever the voice had
         // on the clock is taken back, and the train starts again from here.
         if (this.placed) this.takeBack(now);
         this.nextEventAt = now + inputs.breaksInS + this.turn * THUMP.SCATTER_S;
       }
-    }
-
-    // --- Lock tone ---------------------------------------------------------
-    // §3: one short tone on acquisition, and it "must never sustain". What an
-    // acquisition is, the renderer says; no tier below Track can have one.
-    if (inputs.lockInS !== undefined && inputs.tier >= ResolutionTier.Track) {
-      this.fireLockTone(now + inputs.lockInS);
     }
 
     this.tier = inputs.tier;
@@ -848,6 +883,12 @@ export class ContactVoice {
    * nearly twice its pitch: a phantom, which is the one thing `biome.ts` says
    * this tap may never make. So the tap is closed, the line is set while
    * nothing is coming out of it, and it opens again.
+   *
+   * And not before it holds only what it has just been given. A line out of the
+   * graph is not running, so it keeps what was in it when it was parted: opened
+   * at once, it played back a thump from the last time the contact was in here.
+   * It gets its own length *and* the close, because it starts running on the audio
+   * thread some milliseconds after this one says so.
    */
   private tap(voicing: BiomeVoicing, now: number): void {
     const open = voicing.delayS > 0 ? TAP.LEVEL : 0;
@@ -860,7 +901,8 @@ export class ContactVoice {
     }
     if (voicing.delayS === this.delayS) return;
     this.delayS = voicing.delayS;
-    const set = Math.max(now, this.tapOpensAt) + TAP.CLOSE_S * 5;
+    const stale = this.echo.rendered ? 0 : voicing.delayS;
+    const set = Math.max(now, this.tapOpensAt) + TAP.CLOSE_S * 5 + stale;
     this.tapOpensAt = set;
     this.echo.level.gain.cancelScheduledValues(now);
     this.echo.aim(0, now, TAP.CLOSE_S);
@@ -1014,19 +1056,6 @@ export class ContactVoice {
   private strike(at: number, peak: number, shape: (typeof ENVELOPE)[keyof typeof ENVELOPE]): void {
     this.oscGain.gain.setValueAtTime(peak, at);
     this.oscGain.gain.setTargetAtTime(this.oscBase, at + shape.holdS, shape.decayS);
-  }
-
-  private fireLockTone(now: number): void {
-    const osc = this.context.createOscillator();
-    const gain = this.context.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(1480, now);
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.25, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-    osc.connect(gain).connect(this.panner);
-    osc.start(now);
-    osc.stop(now + 0.2);
   }
 
   get currentTier(): ResolutionTier {

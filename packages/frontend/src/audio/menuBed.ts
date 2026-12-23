@@ -15,10 +15,10 @@
  * hole in the middle is the point — the shape of the mix the game is about,
  * with the ocean's voice missing from it.
  *
- * It is deliberately *not* the in-game score. That one is side-chained to
- * contacts 4:1 and follows the player's own SIG, so "the music swells when
- * they are exposed, not when they are winning" — which makes it a function of
- * a match rather than a loop, and there is no match here. This is the other
+ * It is deliberately *not* the in-game score. That one gives way to contacts
+ * and follows the player's own SIG, so "the music swells when they are exposed,
+ * not when they are winning" — which makes it a function of a match rather than
+ * a loop, and there is no match here. This is the other
  * piece: unhurried, unreactive, and quiet enough that the title screen does
  * not announce itself.
  *

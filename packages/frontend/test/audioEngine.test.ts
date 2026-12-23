@@ -23,7 +23,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Biome, Faction, ResolutionTier, SelfEventKind, SIM } from '@echoes/shared';
+import { Biome, EchoMarkKind, Faction, ResolutionTier, SelfEventKind, SIM } from '@echoes/shared';
 import {
   HeadlessAudioContext,
   installHeadlessAudio,
@@ -48,7 +48,8 @@ import { THUMP } from '../src/audio/contactVoice.ts';
 import { MAX_CONTACT_VOICES } from '../src/audio/voiceAllocator.ts';
 import { INTERFACE_CUE_GAP_S, INTERFACE_CUE_TAPS } from '../src/audio/interfaceCue.ts';
 import { duckFor } from '../src/audio/precedence.ts';
-import { MARK_CEILING } from '../src/audio/markBed.ts';
+import type { Layer } from '../src/audio/layer.ts';
+import { MARK_CEILING, markLevels } from '../src/audio/markBed.ts';
 import { SILENT_MIX, selfMixFor } from '../src/audio/selfNoise.ts';
 import { LAYER_LEVEL, PEDAL_LEVEL, SCORE_LAYERS, scoreMixFor } from '../src/audio/score.ts';
 import type { ContactAudioEntry, ContactAudioFrame } from '../src/audio/contactMixer.ts';
@@ -695,6 +696,12 @@ describe('the audio engine: what a tick costs', () => {
         Math.abs(written.value - expected) < 1e-9,
         `the bus was written to ${written.value}, not the duck times the crowd gain`
       );
+      // Less again where the player's own ping is what found them.
+      engine.releasePicture();
+      engine.applyContacts(contactFrame(MAX_CONTACT_VOICES));
+      engine.applySelf(selfFrame({ events: [{ kind: SelfEventKind.Ping, unitId: 11 }] }));
+      engine.onEchoTick();
+      assert.ok(contact.gain.writes.at(-1)!.value < expected * 0.7, 'and the ping beside them');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
@@ -838,12 +845,24 @@ describe('the audio engine: the Precedence Law and the trims', () => {
         'the Silent Running inversion was lost — the water must still open up'
       );
 
+      // All of it at once, because a razed base leaves three kinds in one place and
+      // each kept its own margin while the sum of them did not (#2229).
+      const all = markLevels(
+        new Map([
+          [EchoMarkKind.Battle, 6],
+          [EchoMarkKind.DestroyedStructure, 6],
+          [EchoMarkKind.IndustrialHum, 6],
+          [EchoMarkKind.TorpedoWake, 6],
+        ])
+      );
+      const residue = Math.hypot(...all.values());
       const marginDb = (waterGain: number): number =>
-        20 * Math.log10((waterGain * MARK_CEILING) / duckFor('contact', 'contact'));
+        20 * Math.log10((waterGain * residue) / duckFor('contact', 'contact'));
       assert.ok(marginDb(worldGain) <= -6, `${marginDb(worldGain).toFixed(2)} dB, not §6's 6`);
       // Held past being news, with the water open all the way.
-      const held = 20 * Math.log10(SILENT_MIX.WORLD_GAIN * MARK_CEILING);
+      const held = marginDb(SILENT_MIX.WORLD_GAIN);
       assert.ok(held <= -6, `a known contact: residue ${held.toFixed(2)} dB under it, not 6`);
+      assert.ok(residue <= MARK_CEILING + 1e-9);
 
       // And the inversion itself is intact: going quiet still opens the water
       // by §4's full 6 dB, because the duck multiplies both sides of it.
@@ -957,24 +976,20 @@ describe('the audio engine: the score (§10, #1599)', () => {
   const PAST_THE_HOLD_S = 2;
 
   /**
-   * The score's nodes, found by walking back from the music bus: its output
-   * feeds the bus, the air highpass and the pedal feed its output, and the
-   * four layers feed the highpass.
+   * The score's levels, off the score itself and not by walking the graph: a layer
+   * that is closed is not in it.
    */
   function scoreNodes(engine: AudioEngine): { layers: StubGainNode[]; pedal: StubGainNode } {
-    const music = engine.graph!.music as unknown as StubAudioNode;
-    const out = music.inputs.find((node) => node.inputs.length === 2)!;
-    assert.ok(out !== undefined, 'something with two inputs feeds the music bus');
-    const floor = out.inputs.find(
-      (node): node is StubBiquadFilterNode => node instanceof StubBiquadFilterNode
-    )!;
-    const pedal = out.inputs.find((node) => node !== floor) as StubGainNode;
-    return { layers: floor.inputs as StubGainNode[], pedal };
+    const { score } = engine as unknown as { score: { layers: Layer[]; pedal: Layer } };
+    const levelOf = (layer: Layer) => layer.level as unknown as StubGainNode;
+    return { layers: score.layers.map(levelOf), pedal: levelOf(score.pedal) };
   }
 
   it('rides the music bus, and so the duck and the Music trim', () => {
     const { engine } = boot();
     try {
+      engine.applySelf(selfFrame({ fleetSig: 80 }));
+      engine.onEchoTick();
       const { layers, pedal } = scoreNodes(engine);
       assert.equal(layers.length, SCORE_LAYERS, 'one layer per §4 band');
       const master = engine.graph!.master as unknown as StubAudioNode;
@@ -1126,6 +1141,36 @@ describe('the audio engine: the score (§10, #1599)', () => {
         'a layer stayed open'
       );
       assert.equal(pedal.gain.target, PEDAL_LEVEL[0]);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('is rendered no further than it can be heard', () => {
+    // Every phrase is composed in four layers whatever band the fleet is in, and
+    // they were all wired to the bus for good: running silent, where all four are
+    // shut, a third of the audio thread went on music that was off (#2229).
+    const { engine, context } = boot();
+    try {
+      const open = (): number => {
+        const { layers, pedal } = scoreNodes(engine);
+        assert.ok(pedal.reaches(context.destination), 'the pedal is never shut in a match');
+        return layers.filter((layer) => layer.reaches(context.destination)).length;
+      };
+      const at = (tick: number, over: Partial<SelfAudioFrame>): number => {
+        // Twice, past the hold and then past the fade.
+        for (const step of [0, 1]) {
+          engine.applySelf(selfFrame({ tick: tick + step, ...over }));
+          engine.onEchoTick();
+          context.advance(12);
+        }
+        return open();
+      };
+      assert.equal(at(101, { fleetSig: 80 }), SCORE_LAYERS);
+      assert.equal(at(201, { fleetSig: 30 }), 2);
+      assert.equal(at(301, { fleetSig: 5, silentRunning: true }), 0);
+      assert.equal(at(401, { fleetSig: 50 }), 3, 'and comes back with its band');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
@@ -1363,6 +1408,69 @@ describe('the audio engine: a device that is not always there', () => {
     }
   });
 
+  it('sounds a lock for every track that is acquired, voice or no voice', () => {
+    // docs/invariants.md: the brackets close for all of them (EchoRenderer), and
+    // the bus holds eight.
+    const { engine, context } = boot();
+    try {
+      const contact = engine.graph!.contact as unknown as StubAudioNode;
+      const tracks = Array.from({ length: MAX_CONTACT_VOICES + 4 }, (_, i) =>
+        entry(i + 1, { tier: ResolutionTier.Track, lockInS: i * 0.12 })
+      );
+      engine.applyContacts({ tick: 100, entries: tracks });
+      engine.onEchoTick();
+      assert.equal(engine.activeContactVoices, MAX_CONTACT_VOICES);
+      const locks = context.nodes
+        .filter((node): node is StubOscillatorNode => node instanceof StubOscillatorNode)
+        .filter((osc) => osc.frequency.value === 1480 && osc.reaches(contact));
+      assert.deepEqual(
+        locks.map((osc) => osc.startedAt),
+        tracks.map((track) => track.lockInS)
+      );
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('brings an echo in where its contact stands by then, and not at all once the picture is gone', () => {
+    const { engine, context } = boot();
+    try {
+      const self = engine.graph!.self as unknown as StubAudioNode;
+      const seen = (tick: number, bearing: number) =>
+        engine.applyContacts({
+          tick,
+          entries: [entry(1, { tier: ResolutionTier.Track, bearing })],
+        });
+      const before = context.nodes.length;
+      seen(100, 0);
+      engine.applySelf(
+        selfFrame({
+          events: [{ kind: SelfEventKind.Ping, unitId: 11 }],
+          returns: [{ rangeM: 850, pan: 1, contactId: 1 }],
+        })
+      );
+      engine.onEchoTick();
+      const echo = context.nodes
+        .slice(before)
+        .find(
+          (node): node is StubStereoPannerNode =>
+            node instanceof StubStereoPannerNode && node.reaches(self)
+        )!;
+      assert.equal(echo.pan.target, 1);
+      // The player turns the camera round while the echoes come in.
+      context.advance(1 / SIM.ECHO_HZ);
+      seen(112, Math.PI);
+      engine.onEchoTick();
+      assert.equal(echo.pan.target, -1, 'it landed where the contact had been');
+      engine.releasePicture();
+      assert.equal(echo.reaches(self), false, 'and three seconds into the result card');
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
   it('says a crowd that arrives at once one after another, the best known first', () => {
     // A ping resolves everything in its radius on one tick. Built together the
     // voices ran in step and struck as one, 3 dB over the exposure strike.
@@ -1488,6 +1596,25 @@ describe('the audio engine: the interface cues (§12, #1600)', () => {
           }
         }
       }
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('answers no click it could only answer late', async () => {
+    // A clock that is stopped holds whatever is placed on it, and the tap would
+    // come with the player's return.
+    const { engine, context } = boot();
+    try {
+      engine.setInterfaceCues(true);
+      await context.suspend();
+      const before = context.createdCount;
+      engine.interfaceCue('order');
+      assert.equal(context.createdCount, before);
+      await context.resume();
+      engine.interfaceCue('order');
+      assert.ok(context.createdCount > before, 'and the next one was dropped for the last');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

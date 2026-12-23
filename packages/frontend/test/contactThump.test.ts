@@ -133,13 +133,13 @@ describe('the unclassified voice is a thump (§3)', () => {
     run(6);
     const now = context.currentTime;
     const before = level.gain.writes.length;
-    voice.update(inputs({ tier: ResolutionTier.Track, breaksInS: 0 }), now);
+    voice.update(inputs({ tier: ResolutionTier.Track, breaksInS: 0, accent: true }), now);
     const since = level.gain.writes.slice(before);
     assert.equal(since[0]!.method, 'cancel', 'a thump already due lands on top of the news');
     const next = level.gain.swells.at(-1)!;
     assert.ok(next.at - now <= THUMP.SCATTER_S, `it was said ${next.at - now} s late`);
     const ordinary = level.gain.swells[1]!;
-    assert.ok(next.to > ordinary.to, 'news lands no harder than anything else');
+    assert.ok(next.to > ordinary.to, 'an arrival lands no harder than anything else');
   });
 
   it('is never stepped, though news lands on a thump still sounding', () => {
@@ -155,18 +155,52 @@ describe('the unclassified voice is a thump (§3)', () => {
     assert.deepEqual(set, [], 'the voice’s level jumps');
   });
 
-  it('is accented once for a crowd, however many are in it', () => {
-    // The first of them says it for all: each landing hard, seven arrivals inside
-    // a third of a second came to as much as the exposure strike.
-    const arrives = (breaksInS: number) => {
+  it('speaks when it is told to, and hard only when it is told to', () => {
+    const says = (over: Partial<VoiceInputs>) => {
       const { voice, level, inputs, context, run } = rig();
-      voice.update(inputs({ breaksInS }), context.currentTime);
+      voice.update(inputs(over), context.currentTime);
       context.advance(TICK_S);
-      run(1);
-      return level.gain.swells[0]!;
+      run(3);
+      return level.gain.swells;
     };
-    assert.ok(arrives(0).to > arrives(0.1).to);
-    assert.ok(Math.abs(arrives(0.1).at - 0.1) <= THUMP.SCATTER_S);
+    const [first, second] = says({ breaksInS: 0.1, accent: true });
+    assert.ok(Math.abs(first!.at - 0.1) <= THUMP.SCATTER_S);
+    assert.ok(first!.to > second!.to, 'and the one after it is an ordinary thump');
+    assert.equal(says({ breaksInS: 0.1 })[0]!.to, second!.to);
+  });
+
+  it('goes on parting from the rest it was found with, through the thumps they share', () => {
+    // Every voice starts at its own point in the cycle and stands a few cents off
+    // the others, and the two spreads have to add. Written the same way round they
+    // cancelled, and whatever was found on one tick came into step two seconds
+    // later, at 9 dB over what separate sounds come to.
+    for (const [tier, hz] of [
+      [ResolutionTier.Contact, 55],
+      [ResolutionTier.Bearing, 72],
+    ] as const) {
+      const context = new HeadlessAudioContext();
+      const bus = context.createGain();
+      for (let i = 0; i < 8; i++) {
+        const each = new ContactVoice(
+          context as unknown as AudioContext,
+          bus as unknown as AudioNode
+        );
+        each.update({ tier, biome: Biome.OpenWater, freshness: 1 }, 0);
+      }
+      const oscs = context.nodes.filter((node) => node instanceof StubOscillatorNode);
+      let worst = 0;
+      for (let t = 0.05; t < 3; t += 0.01) {
+        let [x, y] = [0, 0];
+        for (const osc of oscs) {
+          const pitch = hz * 2 ** (osc.detune.value / 1200);
+          const phase = 2 * Math.PI * pitch * (t - osc.startedAt!);
+          x += Math.cos(phase);
+          y += Math.sin(phase);
+        }
+        worst = Math.max(worst, 20 * Math.log10(Math.hypot(x, y) / Math.sqrt(oscs.length)));
+      }
+      assert.ok(worst < 4, `eight at ${hz} Hz come to ${worst.toFixed(1)} dB over eight sounds`);
+    }
   });
 
   it('sets the trench’s second arrival while nothing is coming out of it', () => {
@@ -180,10 +214,27 @@ describe('the unclassified voice is a thump (§3)', () => {
     assert.equal(moves.length, 1);
     assert.equal(moves[0]!.method, 'setValueAtTime', 'the line glides');
     const tap = delay.outputs.find((node) => node.reaches(voicePanner(context)))! as StubGainNode;
-    const shut = tap.gain.writes.find((write) => write.at === crossed && write.value === 0);
-    const open = tap.gain.writes.find((write) => write.value > 0 && write.at > crossed);
-    assert.ok(shut !== undefined, 'the tap was open while the line moved');
-    assert.ok(open!.at >= moves[0]!.at, 'and opened before it had');
+    const open = tap.gain.writes.find((write) => write.value > 0 && write.at > crossed)!;
+    assert.ok(
+      !tap.gain.writes.some((write) => write.value > 0 && write.at < moves[0]!.at),
+      'the tap was open while the line moved'
+    );
+    assert.ok(open.at >= moves[0]!.at, 'and opened before it had');
+    // A line out of the graph is not running, and keeps what it held when it was
+    // parted: a thump from the last time the contact was in the trench.
+    const { delayS } = BIOME_VOICING[Biome.AbyssalTrench];
+    assert.ok(open.at - crossed > delayS, 'it opened on what the line held before it was joined');
+  });
+
+  it('opens the tap at once where the line has been running all along', () => {
+    const { voice, delay, inputs, context, run } = rig();
+    run(1, { biome: Biome.AbyssalTrench });
+    const tap = delay.outputs.find((node) => node.reaches(voicePanner(context)))! as StubGainNode;
+    voice.update(inputs({ biome: Biome.CoralRuins }), context.currentTime);
+    const since = tap.gain.writes.filter((write) => write.at >= context.currentTime);
+    assert.equal(since.find((write) => write.method !== 'cancel')!.value, 0, 'shut first');
+    const open = since.find((write) => write.value > 0)!;
+    assert.ok(open.at - context.currentTime < 0.1, `${open.at - context.currentTime} s of nothing`);
   });
 });
 

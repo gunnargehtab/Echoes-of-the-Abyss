@@ -33,6 +33,7 @@ import {
   ACTIVE_SONAR,
   DEPTH,
   DRIFT_ROSTER,
+  ECHO_MARKS,
   Faction,
   FOLLOW_FLOOR,
   FaunaSpecies,
@@ -52,6 +53,7 @@ import {
   type MissionAbility,
   type MissionView,
   ObjectiveStatus,
+  type OwnStructure,
   type OwnUnit,
   UNIT_STATS,
   EchoMarkKind,
@@ -7463,17 +7465,47 @@ describe('what the mix is told', () => {
       const picket = { ...cannedSnapshot().units[0]!, id: 4242, kind: UnitKind.Beacon };
       const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
       const near = [{ ...track, id: 7777, x: picket.x + 300, y: picket.y }];
-      const selfEvents = [{ kind: SelfEventKind.Ping, unitId: picket.id }];
-      // Its own set is the quieter transmission, and the button's is the button's
-      // from any hull (docs/systems-echo.md §5).
-      const sent = (sig: number) =>
-        own({ units: [{ ...picket, sig }], contacts: near, selfEvents });
-      const routine = sent(CADENCE_PING.EMITTER_SIG);
-      assert.deepEqual(routine.routinePings, [picket.id]);
-      assert.deepEqual(routine.returns, [], 'nobody asked, so nothing answers');
-      const ordered = sent(ACTIVE_SONAR.EMITTER_SIG);
-      assert.deepEqual(ordered.routinePings, []);
-      assert.equal(ordered.returns.length, 1);
+      // The event says which it was, and the hull's own SIG does not: 80 for the
+      // cadence and 95 for the button, then kelp's cutters on top, or a Spore Veil's
+      // four tenths. Read off that, a picket in kelp was the commander's ping and the
+      // commander's in a veil was a picket's (docs/systems-echo.md §5).
+      const sent = (sig: number, routine: boolean) =>
+        own({
+          units: [{ ...picket, sig }],
+          contacts: near,
+          selfEvents: [
+            { kind: SelfEventKind.Ping, unitId: picket.id, ...(routine ? { routine } : {}) },
+          ],
+        });
+      for (const sig of [CADENCE_PING.EMITTER_SIG, 100, 38]) {
+        assert.deepEqual(sent(sig, true).returns, [], 'nobody asked, so nothing answers');
+        assert.equal(sent(sig, false).returns.length, 1, `an order heard at SIG ${sig}`);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('knows its own depot’s hum for its own after the depot has gone', async () => {
+    // A hum outlives what made it by up to 45 seconds. Read off the structures of
+    // the moment, a refinery the player had never heard began to hum as somebody
+    // else's on the tick it was destroyed.
+    const world = await boot();
+    try {
+      const hears = telling<Map<EchoMarkKind, number>>(world, 'onMarkAudio');
+      const bastion = cannedSnapshot().structures.find((s) => s.kind === StructureKind.Bastion)!;
+      const depot = { ...bastion, id: 5150, x: bastion.x + 1500, y: bastion.y + 1500 };
+      const marks = [
+        { id: 900, kind: EchoMarkKind.IndustrialHum, x: depot.x, y: depot.y, intensity: 0.7 },
+      ];
+      const hum = (tick: number, structures: OwnStructure[]) =>
+        hears({ tick, structures, marks }).get(EchoMarkKind.IndustrialHum);
+      // A site is nobody's depot yet, so what hums beside it is an enemy's.
+      assert.equal(hum(1000, [{ ...depot, buildProgress: 0.4 }]), 0.7);
+      assert.equal(hum(1012, [depot]), undefined, 'the premise');
+      assert.equal(hum(1024, []), undefined, 'the refinery was heard as it died');
+      const gone = 1024 + ECHO_MARKS.HUM_DECAY_S * SIM.TICK_HZ;
+      assert.equal(hum(gone, []), 0.7, 'and an enemy working there later is heard');
     } finally {
       world.teardown();
     }
@@ -7585,6 +7617,31 @@ describe('what the mix is told', () => {
         true,
         'a fleet that went a step further heard the sea close'
       );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('labels a fleet silent only while it is, whatever posture it is in', async () => {
+    // docs/audio-direction.md §4: the plant, the HUD and the score agree. A stopped
+    // flight round a singing Cantus reads SIG 80, and the label said the sea was open.
+    const world = await boot();
+    try {
+      const label = (world.chart as unknown as { bandLabel: { text: string } }).bandLabel;
+      const reads = (sig: number, engineOff: boolean): string => {
+        const units = cannedSnapshot().units.map((unit) => ({
+          ...unit,
+          sig,
+          engineOff,
+          silentRunning: false,
+        }));
+        world.chart.applySnapshot({ ...cannedSnapshot(2000 + sig), units, peakSig: sig });
+        world.frame(1);
+        return label.text;
+      };
+      assert.match(reads(4, true), /^SILENT RUNNING .*open/);
+      assert.match(reads(80, true), /^FULL PLANT .*masking/);
+      assert.match(reads(4, false), /^HULL CREAK/);
     } finally {
       world.teardown();
     }

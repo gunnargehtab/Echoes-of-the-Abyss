@@ -159,8 +159,9 @@ export const SPEAKER_PROFILE = {
    *
    * Below the ceiling's 0.6 (engine.ts CEILING.KNEE), so the profile narrows
    * the range before the ceiling has anything to catch. With TRIM after it the
-   * profile's loudest is -21 dBTP, so it can never be the reason the output
-   * clips.
+   * curve tends to -21 dBFS. The shaper rings a little past that, and the
+   * profile's loudest measures about -19 dBTP, so it can never be the reason the
+   * output clips.
    */
   KNEE: 0.175,
   PEAK: 0.4455,

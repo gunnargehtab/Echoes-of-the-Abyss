@@ -151,6 +151,19 @@ export const SILENT_MIX = {
  */
 export const BED_TRIM = 0.63;
 
+/**
+ * Whether a force that has given up its noise is in fact quiet — §4.
+ *
+ * Silent Running and a cut drive are postures, and neither hushes a hull that is
+ * loud for another reason: a stopped one still fires, sings and dives
+ * (docs/systems-echo.md §6). Without another reason every hull in either is at 8
+ * or under, so one over the quietest band is doing something, and is mixed as
+ * what it is doing.
+ */
+export function isQuiet(posture: boolean, sig: number): boolean {
+  return posture && sig <= SELF_BANDS[0]!.maxSig;
+}
+
 export function bandFor(sig: number): SelfBand {
   for (const band of SELF_BANDS) {
     if (sig <= band.maxSig) return band;

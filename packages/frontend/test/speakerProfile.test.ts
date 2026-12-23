@@ -145,6 +145,60 @@ describe('the speaker profile: the knee', () => {
   });
 });
 
+describe('the output chain: a filter that takes away adds nothing (#2229)', () => {
+  /**
+   * The most a low-pass or a high-pass lifts any frequency, dB, by the Web Audio
+   * specification's own arithmetic for one. `Q` is in decibels there, which is the
+   * whole of what went wrong.
+   */
+  function proudDb(filter: StubBiquadFilterNode): number {
+    const w0 = (2 * Math.PI * filter.frequency.value) / 48_000;
+    const alpha = Math.sin(w0) / (2 * 10 ** (filter.Q.value / 20));
+    const cos = Math.cos(w0);
+    const b = filter.type === 'lowpass' ? (1 - cos) / 2 : (1 + cos) / 2;
+    const middle = filter.type === 'lowpass' ? 2 * b : -2 * b;
+    let most = -Infinity;
+    for (let hz = 20; hz < 20_000; hz *= 1.02) {
+      const w = (2 * Math.PI * hz) / 48_000;
+      const size = (c0: number, c1: number, c2: number): number =>
+        Math.hypot(
+          c0 + c1 * Math.cos(w) + c2 * Math.cos(2 * w),
+          c1 * Math.sin(w) + c2 * Math.sin(2 * w)
+        );
+      most = Math.max(most, size(b, middle, b) / size(1 + alpha, -2 * cos, 1 - alpha));
+    }
+    return 20 * Math.log10(most);
+  }
+
+  it('stands proud at no crossover, nor at the self bus’s low cut', () => {
+    // Written as the ratio everybody knows, 0.707, each was a resonance: 1.7 dB on
+    // the plant's loudest partial and 3.5 dB at 420 Hz, in the middle of the band
+    // the hum was reported in.
+    const context = installHeadlessAudio();
+    const engine = new AudioEngine();
+    try {
+      engine.setSpeakerProfile(true);
+      engine.start();
+      const self = engine.graph!.self as unknown as StubAudioNode;
+      const chain = context.nodes.filter(
+        (node): node is StubBiquadFilterNode =>
+          node instanceof StubBiquadFilterNode &&
+          (node.type === 'lowpass' || node.type === 'highpass') &&
+          self.reaches(node)
+      );
+      assert.equal(chain.length, 1 + 3 * SPEAKER_PROFILE.POLES, 'the low cut and three crossovers');
+      for (const filter of chain) {
+        const lift = proudDb(filter);
+        const what = `${filter.type} at ${filter.frequency.value} Hz`;
+        assert.ok(lift < 0.05, `the ${what} lifts what it passes by ${lift.toFixed(1)} dB`);
+      }
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+});
+
 describe('the speaker profile: the graph', () => {
   it('offers both a plain path and a profiled one, and crossfades between them', () => {
     const context = new HeadlessAudioContext();

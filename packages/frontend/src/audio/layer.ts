@@ -47,6 +47,8 @@ export class Layer {
   /** Feed the layer into this. */
   readonly level: GainNode;
   private aimed = 0;
+  /** The time constant it was last aimed on. */
+  private tau = 0;
   private connected = false;
   /** Which fade is the latest, so an earlier one's end cannot cut a later one short. */
   private fades = 0;
@@ -66,22 +68,23 @@ export class Layer {
 
   /** Take the layer to `gain`, on a time constant of `tau` seconds. */
   aim(gain: number, now: number, tau: number): void {
-    const was = this.aimed;
+    // Gone, or on its way there and asked to go no faster: the end of the fade it
+    // is on is already on the clock.
+    if (gain === 0 && this.aimed === 0 && (!this.connected || tau >= this.tau)) return;
     this.aimed = gain;
-    if (gain > 0 && !this.connected) {
+    this.tau = tau;
+    if (!this.connected) {
       this.level.connect(this.destination);
       this.connected = true;
     }
-    if (gain > 0 || was > 0) this.level.gain.setTargetAtTime(gain, now, tau);
-    if (gain > 0) this.fades++;
-    else if (was > 0) {
-      const fade = ++this.fades;
-      atAudioTime(this.context, now + tau * GONE, () => {
-        if (fade !== this.fades) return;
-        this.level.disconnect();
-        this.connected = false;
-      });
-    }
+    this.level.gain.setTargetAtTime(gain, now, tau);
+    const fade = ++this.fades;
+    if (gain > 0) return;
+    atAudioTime(this.context, now + tau * GONE, () => {
+      if (fade !== this.fades) return;
+      this.level.disconnect();
+      this.connected = false;
+    });
   }
 }
 

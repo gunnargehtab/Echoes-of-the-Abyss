@@ -75,24 +75,26 @@ export const TUNED = {
    * compares a gain on two pure tones with a gain on a band of noise. As
    * loudness it came out the other way round: in full crystal the bed was level
    * with a contact, over it under Silent Running, and 17 dB over the residue
-   * (#2229). So it is set by what it measures, and tools/audio-meter's crystal
-   * cases are what hold it.
+   * (#2229). So it is set by what it measures, and by what it measures through the
+   * speaker profile, which leaves this register 4 dB more than it leaves a
+   * contact's. tools/audio-meter's crystal cases are what hold it.
    */
-  CEILING: 0.024,
+  CEILING: 0.009,
   /** The fifth, as a fraction of the root. A fifth is colour on a root. */
   FIFTH_LEVEL: 0.7,
   /** The third, likewise, and quieter again — it is the rarest of the three. */
   THIRD_LEVEL: 0.55,
   /**
-   * Ceiling on the corridor voice, linear — 6 dB over the water it is written
-   * into, and still well under a contact.
+   * Ceiling on the corridor voice, linear — 10 dB over the water it is written
+   * into, and still under a contact.
    *
    * The corridor is the player's own instrument and §8 makes it a warning, so
    * it may not be as quiet as the ground. It may not be louder than a contact
    * either: a kill-line failing is worth knowing and a hull arriving is worth
-   * more. It came down with the bed, and for the bed's reason.
+   * more. It came down with the bed, for the bed's reason, and by less: the ground
+   * has only to be there, and this has to be noticed.
    */
-  CORRIDOR_CEILING: 0.048,
+  CORRIDOR_CEILING: 0.028,
   /**
    * How loud a failing corridor's own true fifth is, as a share of the corridor.
    *
@@ -139,11 +141,11 @@ export const TUNED = {
   FAILING_WORTH: 4,
   /**
    * Metres of rise at which the chapter-house's third is fully in. TUNABLE,
-   * but both maps that have crystal country author the same number: the
-   * Third's Approach stands 250 m over the Fields around it
-   * (`outer-formations`), and the North Gallery stands 250 m over the defile
-   * (`the-fifth`). The chord is therefore the Third's country on both maps
-   * without either map being asked to say so.
+   * but two maps author the same number: the Third's Approach stands 250 m over
+   * the Fields around it (`outer-formations`), and the North Gallery stands
+   * 250 m over the defile (`the-fifth`). The chord is therefore the Third's
+   * country on both without either map being asked to say so. Crystal that rises
+   * by less has a part of it, and flat crystal none.
    */
   CHORD_FULL_RISE_M: 250,
   /**
@@ -517,6 +519,11 @@ export class TunedBed {
     this.corridor.layer.aim(mix.corridor, now, lineRamp);
     this.corridorTrue.layer.aim(mix.corridorTrue, now, lineRamp);
     this.corridorPanner.pan.setTargetAtTime(mix.corridorPan, now, 0.12);
+    // While there is a corridor to be flat, the length of its fade included. A
+    // browser forgets a parameter's past as it renders it, and an oscillator out
+    // of the graph is not rendered, so written on every tick it kept a match's
+    // worth of them for the moment a corridor was first heard.
+    if (!this.corridor.layer.rendered) return;
     // Negative: the interval goes *flat*. Web Audio's detune is already in
     // cents, which is the unit the doc states the figure in, so nothing here
     // converts anything.

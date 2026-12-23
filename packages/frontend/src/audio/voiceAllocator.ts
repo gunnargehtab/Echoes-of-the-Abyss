@@ -159,9 +159,11 @@ export class VoiceAllocator {
   private yields(voice: Voice, incoming: VoiceRequest): boolean {
     if (incoming.news === true) return voice.news !== true;
     if (voice.news === true) return false;
-    // Nothing asks for a voice as an echo, so giving one up to something live is
-    // a change the bus makes once.
-    if (voice.gain < LIVE && voice.tier <= incoming.tier) return true;
+    // Whatever tier it had: the echo of a track is not a track. What a ping found
+    // and lost is eight of them for twenty seconds, and held to its tier each
+    // outranked every hull that was still there (#2229). Nothing asks for a voice
+    // as an echo, so none of them takes one back.
+    if (voice.gain < LIVE) return true;
     return voice.tier < ResolutionTier.Track && voice.tier < incoming.tier;
   }
 

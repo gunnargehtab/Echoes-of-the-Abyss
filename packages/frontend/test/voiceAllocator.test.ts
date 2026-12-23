@@ -115,6 +115,21 @@ describe('voice allocator', () => {
     assert.equal(allocator.allocate(request(0, ResolutionTier.Track, 7, 0.4)).voice, null);
   });
 
+  it('takes it whatever tier the echo had', () => {
+    // What a ping finds and loses is a bus full of tracks fading for twenty
+    // seconds, and each of them outranked every hull that was still there.
+    for (const [gone, here] of [
+      [ResolutionTier.Track, ResolutionTier.Contact],
+      [ResolutionTier.Classification, ResolutionTier.Bearing],
+    ] as const) {
+      const allocator = new VoiceAllocator(2);
+      fill(allocator, gone, 0);
+      for (const id of [0, 1]) allocator.allocate(request(id, gone, 5, 0.9));
+      const live = allocator.allocate(request(7, here, 5));
+      assert.ok(live.voice !== null, `the echo of a Tier ${gone} silenced a live Tier ${here}`);
+    }
+  });
+
   it('never steals a Tier-4 track for anything the player already knew', () => {
     // The exemption that matters: a track is the only exact information the
     // player has, and a crowd of distant smears must not be able to take it.

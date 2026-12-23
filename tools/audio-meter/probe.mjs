@@ -10,10 +10,11 @@
  * them a tick apart where the game builds them together. The figures it recorded
  * for #663's own scene were of something no player had been played.
  *
- * Each case leaves up **one bus**, or all of them. #663's question is which layer
- * is uncomfortable, and a render of everything at once answers that no better
- * than listening to it did; how loud the thing in the player's hand is, is the
- * other question, and only everything at once answers that.
+ * Each case leaves up **one bus**, or all of them, or the two that one thing the
+ * player did comes out of. #663's question is which layer is uncomfortable, and a
+ * render of everything at once answers that no better than listening to it did;
+ * how loud the thing in the player's hand is, is the other question, and only
+ * everything at once answers that.
  */
 
 import {
@@ -27,6 +28,7 @@ import {
 import { AudioEngine } from '../../packages/frontend/src/audio/engine.ts';
 import { MenuBed } from '../../packages/frontend/src/audio/menuBed.ts';
 import { ensureNoiseBuffer } from '../../packages/frontend/src/audio/noise.ts';
+import { returnDelayS } from '../../packages/frontend/src/audio/selfMixer.ts';
 import { SELF_BANDS } from '../../packages/frontend/src/audio/selfNoise.ts';
 
 const TICK_S = 1 / SIM.ECHO_HZ;
@@ -34,9 +36,10 @@ const TICK_S = 1 / SIM.ECHO_HZ;
 const RATE = 48000;
 const BUSES = ['music', 'world', 'contact', 'speech', 'self', 'ui'];
 
-/** Seconds a case needs: a cue, a bed, and music, whose phrase is 48. */
+/** Seconds a case needs: a cue, a bed, one whose level wanders, and music, whose phrase is 48. */
 const CUE_S = 5;
 const BED_S = 12;
+const LONG_S = 40;
 const MUSIC_S = 48;
 
 const CASES = {};
@@ -45,10 +48,11 @@ const CASES = {};
  * One case: what is up, for how long, and what is true on tick `i` at `now`.
  *
  * `script` returns any of `self` (over a quiet fleet), `contacts`, `marks`,
- * `tuned` and `say`. Whatever it leaves out, the engine is not told.
+ * `tuned` and `say`. Whatever it leaves out, the engine is not told. `from` is
+ * where the reading starts, seconds in, for a case about what is no longer new.
  */
-function add(name, { bus = null, seconds = BED_S, timbre = false }, script) {
-  CASES[name] = { bus, seconds, timbre, script };
+function add(name, { bus = null, seconds = BED_S, from = 0, timbre = false }, script) {
+  CASES[name] = { bus, seconds, from, timbre, script };
 }
 
 const FLEET = { fleetSig: 5, silentRunning: false, sourS: 0, events: [], returns: [], yawRad: 0 };
@@ -93,6 +97,10 @@ for (const [name, tier] of [
   ['tier4', Tier.Track],
 ]) {
   add(`contact:${name}`, { bus: 'contact' }, () => ({ contacts: [contact(1, tier)] }));
+  /** And once it is news no longer: what everything else on the chart is told apart by. */
+  add(`contact:${name}-known`, { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+    contacts: [contact(1, tier)],
+  }));
 }
 const crowd = Array.from({ length: 12 }, (_, i) =>
   contact(i, i % 3 === 0 ? Tier.Contact : Tier.Bearing, {
@@ -138,24 +146,48 @@ for (const [name, biome] of [
   add(name, { bus: 'world' }, () => ({ self: SILENT, tuned: around(biome, { crystal: 0 }) }));
 }
 const line = (hpFraction) => ({ pan: 0, rangeM: 200, hpFraction });
+/** The notes by themselves. What stands around them is `water:resonance-field`. */
+const crystal = (over = {}) => around(Biome.ResonanceField, { shares: [], ...over });
 for (const [name, self, tuned] of [
-  ['crystal:field', {}, around(Biome.ResonanceField)],
-  ['crystal:silent-running', SILENT, around(Biome.ResonanceField)],
-  ['crystal:line', {}, around(Biome.ResonanceField, { corridor: line(1) })],
-  ['crystal:line-failing', {}, around(Biome.ResonanceField, { corridor: line(0.35) })],
+  ['crystal:field', {}, crystal()],
+  ['crystal:chapter-house', {}, crystal({ riseM: 250 })],
+  ['crystal:silent-running', SILENT, crystal()],
+  ['crystal:line', {}, crystal({ corridor: line(1) })],
+  ['crystal:line-failing', {}, crystal({ corridor: line(0.35) })],
   ['open-water:line-failing', {}, around(Biome.OpenWater, { corridor: line(0.35) })],
 ]) {
   add(name, { bus: 'world' }, () => ({ self, tuned }));
 }
 
-// --- §6: residue, at its ceiling and where its margin is hardest to keep -----
-for (const [name, kind] of Object.entries(EchoMarkKind)) {
-  if (typeof kind !== 'number') continue;
-  add(
-    `residue:${name.replace(/(?<=[a-z])(?=[A-Z])/g, '-').toLowerCase()}`,
-    { bus: 'world' },
-    () => ({ self: SILENT, marks: new Map([[kind, 6]]) })
-  );
+// --- §6: residue, where its margin is hardest to keep -------------------------
+// Against `contact:tier1-known`, the faintest thing the contact bus says. One kind
+// at a time is not enough: they lie in one place, and it was the sum that broke it.
+for (const [name, marks] of [
+  ...Object.entries(EchoMarkKind)
+    .filter(([, kind]) => typeof kind === 'number')
+    .map(([name, kind]) => [name.replace(/(?<=[a-z])(?=[A-Z])/g, '-').toLowerCase(), [[kind, 6]]]),
+  [
+    'razed-base',
+    [
+      [EchoMarkKind.DestroyedStructure, 3],
+      [EchoMarkKind.Battle, 1.5],
+      [EchoMarkKind.TorpedoWake, 1],
+    ],
+  ],
+  [
+    'all-of-it',
+    [
+      [EchoMarkKind.DestroyedStructure, 6],
+      [EchoMarkKind.Battle, 6],
+      [EchoMarkKind.TorpedoWake, 6],
+      [EchoMarkKind.IndustrialHum, 6],
+    ],
+  ],
+]) {
+  add(`residue:${name}`, { bus: 'world', seconds: LONG_S }, () => ({
+    self: SILENT,
+    marks: new Map(marks),
+  }));
 }
 
 // --- §10: the score and the port --------------------------------------------
@@ -182,11 +214,36 @@ const happened = (kind, count = 1, over = {}) =>
   Array.from({ length: count }, (_, unitId) => ({ kind, unitId, ...over }));
 cue('exposure', 'self', { events: happened(SelfEventKind.Exposed, 1, { bearing: 0.4 }) });
 cue('ping', 'self', { events: happened(SelfEventKind.Ping) });
-cue('ping-and-echoes', 'self', {
-  events: happened(SelfEventKind.Ping),
-  returns: [150, 450, 850].map((rangeM, i) => ({ rangeM, pan: i - 1 })),
-});
-cue('routine-ping', 'self', { events: happened(SelfEventKind.Ping), routinePings: [0] });
+/**
+ * A ping and all it finds: the contacts arrive with the transmission, and the
+ * echoes and the locks after it. One thing the player did, on two buses, and the
+ * one that comes nearest to the strike (§12).
+ */
+const FOUND_M = [250, 400, 550, 700, 320, 480];
+for (const count of [2, FOUND_M.length]) {
+  const found = FOUND_M.slice(0, count).map((rangeM, id) =>
+    contact(id, Tier.Track, { rangeM, bearing: 0.9 * id })
+  );
+  add(`cue:ping-finding-${count}`, { bus: ['self', 'contact'], seconds: CUE_S + 3 }, (_, i) => ({
+    self: {
+      fleetSig: i >= AT && i < AT + 3 * SIM.ECHO_HZ ? 95 : 5,
+      events: i === AT ? happened(SelfEventKind.Ping) : [],
+      returns:
+        i === AT
+          ? found.map(({ id, rangeM, bearing }) => ({
+              rangeM,
+              pan: Math.cos(bearing),
+              contactId: id,
+            }))
+          : [],
+    },
+    contacts:
+      i < AT
+        ? []
+        : found.map((each) => (i === AT ? { ...each, lockInS: returnDelayS(each.rangeM) } : each)),
+  }));
+}
+cue('routine-ping', 'self', { events: happened(SelfEventKind.Ping, 1, { routine: true }) });
 cue('breaking-silence', 'self', { events: happened(SelfEventKind.BreakSilence) });
 cue('breaking-silence-x8', 'self', { events: happened(SelfEventKind.BreakSilence, 8) });
 cue('blow', 'self', { events: happened(SelfEventKind.Damaged) });
@@ -280,7 +337,7 @@ function boot(context, { bus, port, timbre, boost, script }, profile) {
   engine.setSpeakerProfile(profile);
   engine.setContactTimbre(timbre === true);
   engine.start();
-  if (bus) for (const each of BUSES) if (each !== bus) engine.setBusTrim(each, 0);
+  if (bus) for (const each of BUSES) if (![bus].flat().includes(each)) engine.setBusTrim(each, 0);
   if (boost !== undefined) engine.setBusTrim('contact', boost);
 
   // The music queues itself from a timer, and a render is over before one goes
@@ -313,7 +370,8 @@ function boot(context, { bus, port, timbre, boost, script }, profile) {
 async function render(name, { seconds = null, profile = false } = {}) {
   const spec = CASES[name];
   if (spec === undefined) throw new Error(`unknown case: ${name}`);
-  const length = seconds ?? spec.seconds;
+  const from = spec.from ?? 0;
+  const length = from + (seconds ?? spec.seconds);
   const context = new OfflineAudioContext(2, Math.round(length * RATE), RATE);
   const tick = boot(context, spec, profile);
   const errors = [];
@@ -337,7 +395,8 @@ async function render(name, { seconds = null, profile = false } = {}) {
   // same Float32 the renderer produced either way.
   const channels = [];
   for (let c = 0; c < buffer.numberOfChannels; c++) {
-    const bytes = new Uint8Array(buffer.getChannelData(c).buffer.slice(0));
+    const heard = buffer.getChannelData(c).slice(Math.round(from * RATE));
+    const bytes = new Uint8Array(heard.buffer);
     let binary = '';
     const CHUNK = 0x8000;
     for (let i = 0; i < bytes.length; i += CHUNK) {

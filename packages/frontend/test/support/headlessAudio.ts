@@ -409,41 +409,6 @@ export class StubDelayNode extends StubAudioNode {
 }
 
 /**
- * The analyser, and the one place this harness has to invent a signal.
- *
- * `getFloatTimeDomainData` is how the engine measures the contact bus to drive
- * the music duck, and there is no rendering here to measure. So the level is
- * settable: a test says "the contact bus is loud now" and then asserts the
- * duck responded, which is the causal link the code actually claims. Silence
- * is the default, because a graph nobody has fed is silent.
- */
-export class StubAnalyserNode extends StubAudioNode {
-  fftSize = 2048;
-  smoothingTimeConstant = 0.8;
-  /** Peak amplitude reported to the next `getFloatTimeDomainData`. */
-  level = 0;
-  reads = 0;
-
-  constructor(context: HeadlessAudioContext) {
-    super('AnalyserNode', context);
-  }
-
-  get frequencyBinCount(): number {
-    return this.fftSize / 2;
-  }
-
-  getFloatTimeDomainData(into: Float32Array): void {
-    this.reads++;
-    for (let i = 0; i < into.length; i++) into[i] = i % 2 === 0 ? this.level : -this.level;
-  }
-
-  getByteFrequencyData(into: Uint8Array): void {
-    this.reads++;
-    into.fill(Math.round(this.level * 255));
-  }
-}
-
-/**
  * An `AudioContext` whose clock only moves when a test moves it.
  *
  * Deliberate: the engine schedules everything against `currentTime`, so a
@@ -531,10 +496,6 @@ export class HeadlessAudioContext {
     return this.track(new StubDelayNode(this));
   }
 
-  createAnalyser(): StubAnalyserNode {
-    return this.track(new StubAnalyserNode(this));
-  }
-
   createBuffer(channels: number, length: number, sampleRate: number): AudioBufferLike {
     const data: Float32Array[] = [];
     for (let i = 0; i < channels; i++) data.push(new Float32Array(length));
@@ -574,11 +535,6 @@ export class HeadlessAudioContext {
     let total = 0;
     for (const count of this.ledger.created.values()) total += count;
     return total;
-  }
-
-  /** The analyser the engine tapped the contact bus with, once started. */
-  get analyser(): StubAnalyserNode | undefined {
-    return this.nodes.find((node): node is StubAnalyserNode => node instanceof StubAnalyserNode);
   }
 }
 

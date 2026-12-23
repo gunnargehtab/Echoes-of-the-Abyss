@@ -296,11 +296,12 @@ export class SelfBed {
     this.strokes.aim(mix.rateHz > 0 ? 1 : 0, now, ramp);
     this.cavitation.aim(layers.cavitation, now, ramp);
     this.rattle.aim(layers.rattle, now, ramp);
+    // A hull that has just gone quiet settles before it speaks, and one that has
+    // just started up is not heard creaking over its own drive: a creak under way
+    // fades with the layer it is in. It is not cancelled, because cancelling a
+    // straight ramp puts a parameter back to where the ramp began, and a creak
+    // that was dying away got up again.
     this.creaks.aim(layers.creaks ? 1 : 0, now, ramp);
-    // A hull that has just gone quiet settles before it speaks, and one that
-    // has just started up is not heard creaking over its own drive.
-    this.creak.gain.cancelScheduledValues(now);
-    this.creak.gain.setTargetAtTime(0, now, ramp);
     this.nextCreakAt = mix.layers.creaks ? now + CREAK.GAP_S : 0;
   }
 
@@ -537,7 +538,7 @@ function strikeNoise(
   noise.stop(endOf(at, burst));
 }
 
-function panned(context: AudioContext, destination: AudioNode, pan: number): AudioNode {
+function panned(context: AudioContext, destination: AudioNode, pan: number): StereoPannerNode {
   const panner = context.createStereoPanner();
   panner.pan.value = Math.max(-1, Math.min(1, pan));
   panner.connect(destination);
@@ -595,7 +596,7 @@ export function playPingTransmit(context: AudioContext, destination: AudioNode, 
     hz: 150,
     toHz: 62,
     bendS: 0.14,
-    peak: 0.62,
+    peak: 0.5,
     attackS: 0.004,
     decayS: 0.1,
   });
@@ -623,7 +624,7 @@ export function playPingTransmit(context: AudioContext, destination: AudioNode, 
   filter.frequency.exponentialRampToValueAtTime(200, at + PING_TRANSMIT_S);
 
   gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(0.33, at + 0.03);
+  gain.gain.linearRampToValueAtTime(0.29, at + 0.03);
   gain.gain.setTargetAtTime(0, at + 0.25, 0.3);
 
   osc.connect(filter).connect(gain).connect(destination);
@@ -665,6 +666,8 @@ export const PING_RETURN_HZ = 962;
  * contacts return first. The player literally hears the sweep resolve the
  * map." `near` is 1 at the hull that pinged and 0 at the edge of what it
  * reveals: a near return is louder and harder, and a far one arrives soft.
+ *
+ * Returns the panner it stands in, so it can be moved until it lands.
  */
 export function playPingReturn(
   context: AudioContext,
@@ -672,7 +675,7 @@ export function playPingReturn(
   at: number,
   pan: number,
   near: number
-): void {
+): StereoPannerNode {
   const out = panned(context, destination, pan);
   strikeTone(context, out, at, {
     hz: PING_RETURN_HZ,
@@ -686,6 +689,7 @@ export function playPingReturn(
     attackS: 0.004,
     decayS: 0.05,
   });
+  return out;
 }
 
 /**
@@ -694,11 +698,11 @@ export function playPingReturn(
  * steel and not a chord, and none of them is a note the score or the crystal owns.
  */
 const HULL_MODES = [
-  [418, 0.3, 0.4],
-  [662, 0.27, 0.34],
-  [1013, 0.3, 0.3],
-  [1487, 0.26, 0.22],
-  [2231, 0.18, 0.14],
+  [418, 0.33, 0.5],
+  [662, 0.3, 0.43],
+  [1013, 0.33, 0.38],
+  [1487, 0.29, 0.28],
+  [2231, 0.2, 0.18],
 ] as const;
 
 /**
@@ -730,7 +734,7 @@ export function playExposure(
     q: 0.7,
     peak: 2.1,
     attackS: 0.003,
-    decayS: 0.11,
+    decayS: 0.15,
   });
   for (const [hz, peak, decayS] of HULL_MODES) {
     strikeTone(context, out, at, { hz, peak, attackS: 0.003, decayS });

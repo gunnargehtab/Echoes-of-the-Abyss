@@ -10,11 +10,12 @@
  * music never moves without the plant moving under it.
  *
  * The swell is layers, not a fader. Every phrase is composed in four layers,
- * one per band, each with its own gain node; a band opens every layer at or
- * below it, and the tick does nothing but aim those gains. That is what keeps a
+ * one per band, each with a level of its own; a band opens every layer at or
+ * below it, and the tick does nothing but aim those. That is what keeps a
  * band change inside the Echo tick's budget — no node is built on the tick —
  * and what lets a rise be heard within a second rather than at the next phrase:
- * the notes of the higher layers are already sounding, muted.
+ * the notes of the higher layers are already in hand, on the clock and out of
+ * the graph (`layer.ts`).
  *
  * Like the menu bed, the composition is pure and the Web Audio half only
  * renders it, so the band law and §9's demand to "leave the fifth alone" are
@@ -23,6 +24,7 @@
 
 import { GRID_MS, MUSIC_BAND, PHRASE_MS, QUEUE_AHEAD_S, duePhrases, lcg } from './menuBed.ts';
 import { Glass } from './glass.ts';
+import { Layer } from './layer.ts';
 import { SELF_BANDS, SILENT_MIX, bandFor } from './selfNoise.ts';
 
 /** One layer per §4 band, in the bands' order. */
@@ -67,7 +69,8 @@ export const SONORITY_STEPS = PHRASE_MS / GRID_MS / SCORE_SONORITIES.length;
 export const REST_STEPS = 12;
 
 /**
- * The longest the lowest layer goes without starting a note, in grid steps: 5 s.
+ * The longest the lowest layer goes without starting a note inside one sonority,
+ * in grid steps: 5 s. Across the rest between two of them it is up to 7.4.
  *
  * It is the whole of the score at hull creak, and left to the draw alone it had
  * silences of up to 27 s in it, which nobody hears as rest (#2229).
@@ -97,7 +100,7 @@ export const SCORE_PEDAL_HZ = [31.0, 31.3] as const;
 
 /**
  * SPEC — docs/audio-direction.md §10, "The score": linear gain of the open
- * layers, by band, at −8, −6, −3 and 0 dB. The score swells by density, height
+ * layers, by band, at −7, −5, −2.5 and 0 dB. The score swells by density, height
  * and level together.
  *
  * It was −6, −4, −2 and 0, and heard under the plant it sank as it swelled: the
@@ -105,10 +108,11 @@ export const SCORE_PEDAL_HZ = [31.0, 31.3] as const;
  * the register it sounds in, rose 40. A partial that stood 35 dB clear of it at
  * SIG 10 stood 2 clear at SIG 80, so the music went away exactly when §10 says
  * it arrives (#2229). It may not simply follow the plant up, either: §10 has it
- * subordinate to information, so at the top it stays under a contact's thump, on
- * a phone as well, where the profile leaves the score more than it leaves a hull.
+ * subordinate to information, so the loudest moment of the top band stays under
+ * the thump of a contact arriving, on a phone as well, where the profile leaves
+ * the score more than it leaves a hull.
  */
-export const LAYER_LEVEL = [0.398, 0.501, 0.708, 1] as const;
+export const LAYER_LEVEL = [0.447, 0.562, 0.75, 1] as const;
 
 /** Linear gain of the pedal, by band. It rises with the layers, by less. */
 export const PEDAL_LEVEL = [0.7, 0.8, 0.9, 1] as const;
@@ -135,12 +139,8 @@ const RISE_S = 0.35;
 const FALL_S = 1.0;
 const SILENT_S = SILENT_MIX.RAMP_S / 3;
 
-/**
- * Ceiling on the whole score, linear, before the user's Music trim. TUNABLE.
- *
- * The top of the swell above. The quiet end of the score is where it was.
- */
-const SCORE_CEILING = 0.63;
+/** Ceiling on the whole score, linear, before the user's Music trim. TUNABLE: the top of the swell above. */
+const SCORE_CEILING = 0.47;
 /**
  * Each pedal sine, before the band's PEDAL_LEVEL. Measured, not chosen by ear:
  * at 0.12 the pedal was 91-96% of the score's energy in every band
@@ -150,7 +150,7 @@ const SCORE_CEILING = 0.63;
  * reaches 31 Hz and nearly nothing on one that does not. It came down as the
  * ceiling over it went up (#2229), so the pedal itself has not moved.
  */
-const PEDAL_GAIN = 0.024;
+const PEDAL_GAIN = 0.032;
 
 export interface ScorePartial {
   /** Milliseconds from the start of the phrase. Always on the grid. */
@@ -266,9 +266,9 @@ const QUEUE_TICK_MS = 2_000;
 export class Score {
   private readonly context: AudioContext;
   private readonly out: GainNode;
-  private readonly pedal: GainNode;
+  private readonly pedal: Layer;
   private readonly pedals: OscillatorNode[] = [];
-  private readonly layers: GainNode[] = [];
+  private readonly layers: Layer[] = [];
   /** What sounds the partials, and holds the ones still sounding. */
   private readonly glass: Glass;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -295,23 +295,18 @@ export class Score {
     floor.frequency.value = MUSIC_BAND.airMinHz;
     floor.connect(this.out);
     for (let layer = 0; layer < SCORE_LAYERS; layer++) {
-      const gain = context.createGain();
-      gain.gain.value = 0;
-      gain.connect(floor);
-      this.layers.push(gain);
+      this.layers.push(new Layer(context, floor));
     }
 
     // Straight to the output: the highpass above would remove it entirely.
-    this.pedal = context.createGain();
-    this.pedal.gain.value = 0;
-    this.pedal.connect(this.out);
+    this.pedal = new Layer(context, this.out);
     for (const hz of SCORE_PEDAL_HZ) {
       const osc = context.createOscillator();
       osc.type = 'sine';
       osc.frequency.value = hz;
       const gain = context.createGain();
       gain.gain.value = PEDAL_GAIN;
-      osc.connect(gain).connect(this.pedal);
+      osc.connect(gain).connect(this.pedal.level);
       this.pedals.push(osc);
     }
   }
@@ -340,10 +335,10 @@ export class Score {
     const entering = silent && !wasSilent;
     for (let layer = 0; layer < SCORE_LAYERS; layer++) {
       const target = mix.layers[layer] ?? 0;
-      this.aim(this.layers[layer]!.gain, target, this.aimed[layer]!, silent, entering, now);
+      this.aim(this.layers[layer]!, target, this.aimed[layer]!, silent, entering, now);
       this.aimed[layer] = target;
     }
-    this.aim(this.pedal.gain, mix.pedal, this.aimedPedal, silent, entering, now);
+    this.aim(this.pedal, mix.pedal, this.aimedPedal, silent, entering, now);
     this.aimedPedal = mix.pedal;
   }
 
@@ -357,7 +352,7 @@ export class Score {
    * which is wherever the previous ramp has got to and says nothing about it.
    */
   private aim(
-    param: AudioParam,
+    layer: Layer,
     target: number,
     last: number,
     silent: boolean,
@@ -365,7 +360,7 @@ export class Score {
     now: number
   ): void {
     if (target === last && !entering) return;
-    param.setTargetAtTime(target, now, silent ? SILENT_S : target > last ? RISE_S : FALL_S);
+    layer.aim(target, now, silent ? SILENT_S : target > last ? RISE_S : FALL_S);
   }
 
   private begin(now: number): void {
@@ -398,7 +393,7 @@ export class Score {
 
   private schedule(partials: ScorePartial[], phraseAt: number): void {
     for (const partial of partials) {
-      this.glass.play(this.layers[partial.layer]!, {
+      this.glass.play(this.layers[partial.layer]!.level, {
         hz: partial.hz,
         peak: partial.gain,
         at: phraseAt + partial.atMs / 1000,
@@ -416,11 +411,9 @@ export class Score {
    */
   windDown(now: number, rampS: number): void {
     if (this.stopped || this.band === null) return;
-    for (let layer = 0; layer < SCORE_LAYERS; layer++) {
-      this.layers[layer]!.gain.setTargetAtTime(0, now, rampS);
-      this.aimed[layer] = 0;
-    }
-    this.pedal.gain.setTargetAtTime(0, now, rampS);
+    for (const layer of this.layers) layer.aim(0, now, rampS);
+    this.aimed.fill(0);
+    this.pedal.aim(0, now, rampS);
     this.aimedPedal = 0;
   }
 

@@ -14,8 +14,9 @@
  * - **It stays out of 40–160 Hz.** §10 gives that band to contacts for good,
  *   and a noise floor in it would be the mix masking its own primary channel.
  * - **It has no onsets.** Everything that moves in it moves on a random walk
- *   turning a few times a minute (`noise.ts`, `createDrift`): a swell arrives
- *   the way weather does. §6's rule for residue, for §6's reason.
+ *   (`noise.ts`, `createDrift`), and slowly: a swell arrives the way weather
+ *   does. A vent's churn is the one quick thing, and it is no more regular. §6's
+ *   rule for residue, for §6's reason.
  * - **It is wide and nowhere.** The two sides are different noise, which has no
  *   direction to hear, where a pan would be a bearing nobody resolved. It is
  *   also what makes §3's Tier-1 voice stand out: that one is mono, dead centre,
@@ -49,9 +50,12 @@ export interface WaterVoicing {
   churn?: { hz: number; depth: number };
   /** Grain above 2 kHz, linear. Absent where §9 has the water absorb it. */
   air?: number;
-  /** A comb, for the waters §9 gives one: the delay, seconds, and how much comes back. */
-  comb?: { delayS: number; feedback: number };
+  /** A comb, for the waters §9 gives one: seconds between reflections, and what each keeps of the last. */
+  comb?: { delayS: number; keeps: number };
 }
+
+/** How faint a comb's last reflection is, linear. Under this there is no hearing it end. */
+const COMB_FLOOR = 0.1;
 
 export const WATER: Record<Biome, WaterVoicing> = {
   // The reference. Neutral, slow, and mostly distance.
@@ -76,8 +80,8 @@ export const WATER: Record<Biome, WaterVoicing> = {
     churn: { hz: 11, depth: 0.34 },
     air: 0.05,
   },
-  // "Everything sounds close and dead": no top at all, and the whole of it
-  // leaning one way and then the other, as the strands do.
+  // "Everything sounds close and dead": no top at all, and the whole of it rising
+  // and sinking, as the strands do.
   [Biome.KelpForest]: {
     levelDb: -2,
     lowHz: 190,
@@ -85,8 +89,8 @@ export const WATER: Record<Biome, WaterVoicing> = {
     current: { hz: 340, spanHz: 120, q: 1.2, gain: 1.4 },
     swell: { hz: 0.3, depth: 0.8 },
   },
-  // The quietest and the lowest. Broad on purpose: a narrow band down here is a
-  // moan, and a moan is a presence the chart does not show.
+  // The lowest. Broad on purpose: a narrow band down here is a moan, and a moan is
+  // a presence the chart does not show.
   [Biome.AbyssalTrench]: {
     levelDb: -3,
     lowHz: 180,
@@ -99,12 +103,12 @@ export const WATER: Record<Biome, WaterVoicing> = {
   // leaning on the pitches the crystal rings at. Quiet, because the crystal
   // itself is the sound here (`tunedBed.ts`).
   [Biome.ResonanceField]: {
-    levelDb: -9,
+    levelDb: -14,
     lowHz: 260,
     fallHz: 900,
     current: { hz: 900, spanHz: 200, q: 0.8, gain: 0.8 },
     swell: { hz: 0.09, depth: 0.5 },
-    comb: { delayS: 1 / 440, feedback: 0.72 },
+    comb: { delayS: 1 / 440, keeps: 0.72 },
   },
   // "Strong early reflections": water among standing walls, hollow and close.
   [Biome.CoralRuins]: {
@@ -114,7 +118,7 @@ export const WATER: Record<Biome, WaterVoicing> = {
     current: { hz: 700, spanHz: 240, q: 1.8, gain: 1.25 },
     swell: { hz: 0.17, depth: 0.55 },
     air: 0.16,
-    comb: { delayS: 0.023, feedback: 0.4 },
+    comb: { delayS: 0.023, keeps: 0.4 },
   },
 };
 
@@ -124,11 +128,9 @@ const BIOMES = Object.keys(WATER).map((key) => Number(key) as Biome);
 /**
  * Open water's level on the world bus, linear. TUNABLE.
  *
- * Under the residue and under the crystal, because the ocean is the least
- * urgent true thing in the mix (§9, "Level"), and above the plant once the
- * player goes quiet: at the output the open sea sits about 6 dB under the hull
- * at rest, and Silent Running's +6 dB with the plant's own drop turns that
- * over. That crossing is the whole of what this level is for.
+ * Under the hull at rest, by about 2 dB at the output, and over it once the
+ * player goes quiet: Silent Running's +6 dB with the plant's own drop turns that
+ * round. That crossing is the whole of what this level is for.
  */
 export const WATER_LEVEL = 0.12;
 
@@ -196,12 +198,16 @@ export class WaterBed {
     swell.connect(floor).connect(layer.level);
 
     if (water.comb !== undefined) {
-      const delay = this.context.createDelay(0.1);
-      delay.delayTime.value = water.comb.delayS;
-      const back = this.gain(water.comb.feedback);
-      floor.connect(delay);
-      delay.connect(back).connect(delay);
-      delay.connect(layer.level);
+      // Each reflection written out, and not one delay fed back into itself. A loop
+      // cannot be shorter than the block a browser renders in, so one of 1/440 s
+      // came round in 237 samples where it had asked for 109: at 202 Hz, on nobody's
+      // note, and on another pitch again at another sample rate (#2229).
+      const { delayS, keeps } = water.comb;
+      for (let n = 1, level = 1; level >= COMB_FLOOR; n++, level *= keeps) {
+        const reflection = this.context.createDelay(n * delayS);
+        reflection.delayTime.value = n * delayS;
+        floor.connect(reflection).connect(this.gain(level)).connect(layer.level);
+      }
     }
     return layer;
   }

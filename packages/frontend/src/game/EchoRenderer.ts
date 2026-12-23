@@ -225,7 +225,7 @@ import {
   type PrecedenceMode,
   type PrecedenceTiming,
 } from '../audio/precedence.ts';
-import { selfMixFor } from '../audio/selfNoise.ts';
+import { isQuiet, selfMixFor } from '../audio/selfNoise.ts';
 import {
   bandDetail,
   berthsDetail,
@@ -2313,6 +2313,8 @@ export class EchoRenderer {
   private ownPing: { x: number; y: number; atMs: number } | null = null;
   /** Whether each own hull was quiet on the last snapshot (docs/audio-direction.md §4). */
   private readonly wasQuiet = new Map<number, boolean>();
+  /** Where the player's own depots stand or lately stood, and the tick each was last seen working. */
+  private readonly ownDepots = new Map<number, { x: number; y: number; tick: number }>();
   /** Live exposure strikes: bearing and the moment they landed. */
   private readonly exposureFlashes: { bearing: number; atMs: number }[] = [];
   /** Own units that broke silence, and when, for the visible transient. */
@@ -5303,16 +5305,6 @@ export class EchoRenderer {
   }
 
   /**
-   * Whether a ping was the hull's own routine: a picket's set goes round with
-   * nobody at the button (docs/systems-echo.md §5). It is quieter than the
-   * button, and a ping drowns out everything else a hull is doing, so the hull's
-   * own SIG says which of the two this was.
-   */
-  private isRoutinePing(unit: OwnUnit): boolean {
-    return statsFor(unit.kind).pingCadenceS !== undefined && unit.sig < ACTIVE_SONAR.EMITTER_SIG;
-  }
-
-  /**
    * The hull P pings: one, the first of the selection. The preview rings it
    * alone, docs/ui-ux.md §6's "two rings on the terrain at the emitting unit",
    * so the cost the player commits on is the ping's own. It used to ring every
@@ -6215,6 +6207,7 @@ export class EchoRenderer {
     this.brokeSilence.clear();
     this.ownPing = null;
     this.wasQuiet.clear();
+    this.ownDepots.clear();
     this.tracked.clear();
     this.trackHits.reset();
     this.lastTrackHitAt = null;
@@ -6386,6 +6379,7 @@ export class EchoRenderer {
     }
     this.callbacks.onContactAudio(this.contactAudioFrame(snapshot.tick, now, locks));
     this.callbacks.onSelfAudio(own);
+    this.noteOwnDepots(snapshot.tick);
     this.callbacks.onMarkAudio(this.markIntensity());
     this.callbacks.onTunedAudio(this.tunedAudioFrame(now));
 
@@ -6425,16 +6419,14 @@ export class EchoRenderer {
     let bareRowDue = !snapshot.selfEvents.some(
       (event) => event.kind === SelfEventKind.Exposed && event.bearing !== undefined
     );
-    const routinePings: number[] = [];
     for (const event of snapshot.selfEvents) {
       switch (event.kind) {
         case SelfEventKind.Ping: {
-          const unit = this.units.find((u) => u.id === event.unitId);
-          if (unit === undefined) break;
           // A routine ping is not answered: what it finds is news on the contact
           // bus already, and nobody is sitting waiting for the echo.
-          if (this.isRoutinePing(unit)) routinePings.push(unit.id);
-          else this.ownPing = { x: unit.x, y: unit.y, atMs: now };
+          if (event.routine === true) break;
+          const unit = this.units.find((u) => u.id === event.unitId);
+          if (unit !== undefined) this.ownPing = { x: unit.x, y: unit.y, atMs: now };
           break;
         }
         case SelfEventKind.BreakSilence:
@@ -6549,15 +6541,15 @@ export class EchoRenderer {
     }
 
     // Held for the HUD, which has no other source for it: the band label inks
-    // itself by whether the whole force is running silent.
-    this.fleetSilent = allSilent;
+    // itself by whether the whole force is running silent, and says so only while
+    // it is quiet as well. A stopped fleet that is firing or diving is not.
+    this.fleetSilent = isQuiet(allSilent, fleetSig);
 
     return {
       tick: snapshot.tick,
       fleetSig,
       silentRunning: allSilent,
       quieted,
-      routinePings,
       sourS: worstSour,
       events: snapshot.selfEvents,
       returns: this.pingReturns(now),
@@ -7819,13 +7811,32 @@ export class EchoRenderer {
     return totals;
   }
 
-  /** Whether a point is within one mark's reach of somewhere the player's haulers unload. */
+  /**
+   * Note where the player's own depots are working, and forget each once the last
+   * hum it can have left has gone.
+   *
+   * A hum outlives the depot that made it by up to `HUM_DECAY_S`. Read off the
+   * structures alone, a refinery nobody had heard while it worked began to hum as
+   * somebody else's in the moment it was destroyed. A site is not one yet: nothing
+   * unloads there, so a hum beside it is an enemy's.
+   */
+  private noteOwnDepots(tick: number): void {
+    for (const structure of this.structures) {
+      if (structure.buildProgress < 1) continue;
+      if (!structureStatsFor(structure.kind).acceptsDeposits) continue;
+      this.ownDepots.set(structure.id, { x: structure.x, y: structure.y, tick });
+    }
+    for (const [id, depot] of this.ownDepots) {
+      if (tick - depot.tick > ECHO_MARKS.HUM_DECAY_S * SIM.TICK_HZ) this.ownDepots.delete(id);
+    }
+  }
+
+  /** Whether a point is within one mark's reach of somewhere the player's haulers have unloaded. */
   private atOwnDepot(x: number, y: number): boolean {
-    return this.structures.some(
-      (structure) =>
-        structureStatsFor(structure.kind).acceptsDeposits &&
-        Math.hypot(structure.x - x, structure.y - y) <= ECHO_MARKS.MERGE_RADIUS_M
-    );
+    for (const depot of this.ownDepots.values()) {
+      if (Math.hypot(depot.x - x, depot.y - y) <= ECHO_MARKS.MERGE_RADIUS_M) return true;
+    }
+    return false;
   }
 
   /**
@@ -8590,8 +8601,9 @@ export class EchoRenderer {
       // expanding outward, unlike the lock brackets which close in.
       //
       // Per-hull because the meter cannot be: a peak is a number about the
-      // whole force and cannot say *which* hull gave the ambush away. The
-      // audio cue is per-event, so its visual equivalent has to be too. (This
+      // whole force and cannot say *which* hull gave the ambush away. Nor can
+      // the ear, which gets one sound for all of them (docs/audio-direction.md
+      // §5, "One thing that happens is one sound"). (This
       // used to be written against a claim that "the SIG meter already
       // spikes". It does not — §3's transient overlay bar is unbuilt, and the
       // comment asserting it outlived the method it was attached to. #623.)

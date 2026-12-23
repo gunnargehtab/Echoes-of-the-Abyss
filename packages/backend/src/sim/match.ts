@@ -3327,7 +3327,7 @@ export class Match {
     // Damaged on every one of the twelve sim ticks between snapshots, and all
     // twelve mean one fact: this hull is being hit. The 60 Hz channel is for
     // raising events cheaply; collapsing them is this drain's job.
-    const seen = new Set<number>();
+    const seen = new Map<number, SelfEvent>();
     for (const pending of this.world.selfEvents) {
       // `pending.slot`, never a fresh Owner lookup: the entity may have been
       // reaped since the event was raised, and the blow that killed a hull is
@@ -3340,9 +3340,16 @@ export class Match {
       // neighbouring entities into one, which is the kind of bug that never
       // reproduces. Widen the stride before adding it.
       const key = pending.eid * 8 + pending.kind;
-      if (seen.has(key)) continue;
-      seen.add(key);
+      const told = seen.get(key);
+      if (told !== undefined) {
+        // Two pings from one hull inside a pass are a picket's own and an order
+        // on its heels, and the order is the one somebody is listening for.
+        if (pending.routine !== true) delete told.routine;
+        continue;
+      }
       const event: SelfEvent = { kind: pending.kind, unitId: pending.eid };
+      seen.set(key, event);
+      if (pending.routine === true) event.routine = true;
       if (pending.bearing !== undefined) event.bearing = pending.bearing;
       // A shot's bearing points at the point the owner was shown of its
       // target (docs/systems-combat.md §7, the #1247 aiming rule), and only

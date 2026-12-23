@@ -66,9 +66,10 @@ export function cadencePingSystem(world: SimWorld): void {
     ActivePing.remainingS[eid] = CADENCE_PING.REVEAL_DURATION_S;
     ActivePing.emitterSig[eid] = CADENCE_PING.EMITTER_SIG;
     ActivePing.revealRadiusM[eid] = CADENCE_PING.REVEAL_RADIUS_M;
-    // The owner is told, exactly as they are told about the button's ping: the
-    // mix needs the discrete moment, and a player whose picket just transmitted
-    // should know it did without reading a SIG meter.
-    raiseSelfEvent(world, { kind: SelfEventKind.Ping, eid });
+    // The owner is told, as they are told about the button's ping: the mix needs
+    // the discrete moment, and a player whose picket just transmitted should know
+    // it did without reading a SIG meter. And told that nobody pressed it, which
+    // is the difference between the two (docs/audio-direction.md §5).
+    raiseSelfEvent(world, { kind: SelfEventKind.Ping, eid, routine: true });
   }
 }

@@ -195,8 +195,8 @@ describe('the score: what it follows', () => {
       previousSounding = sounding;
       previousLevel = level;
     }
-    // §10: −8 dB at the bottom, 0 at the top.
-    assert.ok(Math.abs(20 * Math.log10(LAYER_LEVEL[0]) + 8) < 0.05);
+    // §10: −7 dB at the bottom, 0 at the top.
+    assert.ok(Math.abs(20 * Math.log10(LAYER_LEVEL[0]) + 7) < 0.05);
     assert.equal(LAYER_LEVEL.at(-1), 1);
   });
 

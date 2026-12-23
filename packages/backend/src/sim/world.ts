@@ -522,6 +522,8 @@ export interface PendingSelfEvent {
   fromY?: number;
   /** `HarvesterIdle` only — why the hull ran out of work. */
   idleReason?: HarvestIdleReason;
+  /** `Ping` only — a picket's own cadence sent it, and nobody ordered it. */
+  routine?: boolean;
 }
 
 /**
