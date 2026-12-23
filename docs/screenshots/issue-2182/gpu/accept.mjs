@@ -1,6 +1,7 @@
 // #2182's frames for acceptance: Home, Close and Survey with a pair in hand, then the pair
 // silent and an attack-move armed at Home, HUD on. BARE=1 adds the same three cameras with the
 // HUD hidden and the snow and fog off, the control that the world under the glass is unmoved.
+// The fleet's middle drifts with the harvester, so the control stands on the nearest 200 m.
 import { writeFileSync } from 'node:fs';
 import { aim, hold, middle, pair } from './hold.mjs';
 
@@ -54,8 +55,10 @@ export default async ({ page, shot }) => {
         if (el !== world && !el.contains(world) && el.tagName !== 'CANVAS')
           el.style.visibility = 'hidden';
     });
+    const pinned = { x: Math.round(at.x / 200) * 200, z: Math.round(at.z / 200) * 200 };
+    console.log(`bare: ${JSON.stringify(pinned)}`);
     for (const [name, distance, pitch] of CAMERAS) {
-      await aim(page, at, distance, 0, pitch);
+      await aim(page, pinned, distance, 0, pitch);
       await take(`bare-${name}`);
     }
   }
