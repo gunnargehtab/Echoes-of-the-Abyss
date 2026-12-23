@@ -20,7 +20,7 @@
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────┐
-│ NODULES · CRYSTAL · BERTHS · DRAW · SIG ▓▓▓░ · band      map · T+ · n  │
+│ SIG ▓▓░ band · NODULES · CRYSTAL · BERTHS · DRAW · TRACKED  map T+ · n │
 │ ┌──┐┌──────────────────┐                          ┌──────────────────┐ │
 │ │D ││ ORDERS   SIG …   │                          │ CONTACT LOG    ▾ │ │
 │ │E ││ open  …          │                          │ T+04:12 …        │ │
@@ -33,10 +33,10 @@
 │                      hint line — why a press did nothing               │
 │ ┌BUILD┬FOUNDRY┬SLIPWAY┬SQUAD┐                                  ┌MENU┐  │
 │ ┌───────┬───────────┬──────────┬───────────────┬─────────────────────┐ │
-│ │ SCOPE │ SELECTION │ FLEET    │ COMMANDS      │ PRODUCTION          │ │
-│ │       │ name  PR2 │ ▢▢▢▢▢    │ ┌──┬──┬──┬──┐ │ BASTION HARVEST 14s │ │
+│ │ SCOPE │ SELECTION │ FLEET  n │ COMMANDS      │ PRODUCTION          │ │
+│ │       │ name  PR2 │ ▢▢   ▢▢  │ ┌──┬──┬──┬──┐ │ BASTION HARVEST 14s │ │
 │ │(scope)│ hull ▓▓▓▓ │ 1 2 3 4 5│ ├──┼──┼──┼──┤ │ ▓▓▓▓▓▓▓░░░░░░░░░░░░ │ │
-│ │       │ six stats │ n hulls  │ └──┴──┴──┴──┘ │ FOUNDRY idle      — │ │
+│ │       │ six stats │ IDLE     │ └──┴──┴──┴──┘ │ FOUNDRY idle      — │ │
 │ └───────┴───────────┴──────────┴───────────────┴─────────────────────┘ │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -55,31 +55,64 @@ its fields keep that readout on the strip.
 
 **Nothing on the HUD states a figure before the room's first snapshot.** Until one lands,
 every figure a snapshot carries is a default nobody has sent. So the SIG figure and its band
-word, the stockpiles, `BERTHS`, `DRAW`, the contact count, the clock, the unit count and
-the fleet block's hull and structure count are all held back. The SIG meter itself stays,
+word, the stockpiles, `BERTHS`, `DRAW`, the contact count, the clock, the unit count,
+the fleet block's counts and all the production block says but its title (§12.5) are held
+back. The SIG meter itself stays,
 in §3's pre-snapshot form, and the contact count's place shows the connection status, as it does
 before the room connects. A resumed match read `SIG 000`, a zero economy, `0 HULLS` and
 `T+00:00` for about 1.5 s, and three fixes held them (#1693, #1697, #1719).
 
-Three panels float above the console, each 340 px wide at 100% UI scale and anchored to a
-corner so it scales from that corner (§11): the orders panel (§10.5) top-left, clear of the
-depth ribbon and the band labels beside it (#1650); the contact log (§10) top-right, at most
-30% of the screen's height; and the mission log bottom-right, clear of the console, at most
-18%. Those caps are the panels'
+Three panels float above the console, each anchored to a corner so it scales from that
+corner (§11): the orders panel (§10.5) top-left, clear of the depth ribbon and the band
+labels beside it (#1650), 288 px wide at 100% UI scale, its glass's band within that, so it
+stands from x 96 to 384; the contact log (§10) top-right, 340
+px wide and at most 30% of the screen's height; and the mission log bottom-right, clear of
+the console, 340 px wide and at most 18%, or in a window of 900 px and under its whole width
+less 10 px a side. The orders panel is the narrow one because it is
+the tall one: in the frames the glass was taken from, about 5,000 px of a 340 px orders
+panel lay in the centre of the water, and at 288 px its edge stops at x 384 of 1,920, a
+fifth of the way across (#2182). Those caps are the panels'
 whole claim on the water, and they were cut from 40% and 24% (#1532) because at 1440 × 900
 the three together covered a third of what the console leaves. The orders panel has no
 share of its own: it is as tall as what it holds, up to the room between the strip and the
 hint line, because every objective in it has to be on screen at once (§10.5). Its foot also
-stops above the depth ribbon's readout, which stands 10 units taller over the console than
+stops above the depth ribbon's readout, which stands 42 units taller over the console than
 the hint line does: a preview such as `DIVE · BREAKS SILENCE` runs under the panel, and a cap
 read off the hint line alone covered its top (#1668). A 38% share hid
 Sorrowgate's withheld list under the panel's foot from 13:40 at 1440 × 900 (#1593).
 
+**The depth readout and a passing hint stand on glass** (§12.5, #2182). The readout is a
+capsule 44 units tall at the ribbon's foot, 18 clear of the console, as wide as its line and
+144 at the least, rimmed `#8CF0E1`. Its words are set at 20 px in the glass's text ink,
+`1,140 m`, after the lead hull's bead, a ring round a dot in the friendly ink, red while the
+hull is crushing; a preview while Alt is held (§8) keeps its own inks. The ribbon's pane ends 8
+above the capsule. The hint line takes a capsule of its own, 44 tall and 8 clear of the
+console, centred over it and rimmed `#FFA0E6` over a field lit faintly in the asks ink, its
+words in the asks ink, only while it carries a refusal or a prompt an armed key puts there, a structure being
+placed or an attack-move waiting on its click: the player just pressed something, or is
+asked for the next click. The rest of the time the hint stands bare on its row beside the
+scope, since it stands all match and a capsule there would stand over the water all match.
+The capsule is as wide as its line, centred, and keeps 358 units from each edge of the
+screen, clear of the mission log's foot, or 8 from the readout's capsule where that reaches
+further, since a preview at 20 px runs it to about 380 to 420 by navy. The line drops its last clause until it
+fits, as the bare
+line does, so a prompt leads with what the next click does, and the attack-move's ends
+with the count of hulls it moves; a line that still does not fit, a long refusal having
+no clause to drop, stands bare rather than on the capsule's band. The owner took both
+capsules from the glass frames on 20 December 2026: "a refusal or a prompt", which is read
+here as every prompt a key armed in the asks ink, since the capsule is lit in that ink and
+the frames' own capsule held a prompt to fire (#2182). On 21 December 2026 the owner took the
+rest of both as the frames draw them: the readout wholly, at 20 px after a ring round a dot,
+in the frames' row 18 over the console, and the asks ink for every line in the hint's
+capsule, a refusal's too, over the asks ink for a prompt and the label ink for a refusal
+(#2182).
+
 **The console is a deliberate break with this section's old 22% chrome budget, and the
 argument is written down rather than assumed.** The budget was set against a HUD of
 floating panels and an 80 px command bar, where everything not on screen was one tab away.
-The console spends more — about 19% of a 1080p frame for itself, and close to 30% once the
-strip, the log, the objectives panel and the ribbon are counted — and buys permanence with
+The console spends more — about 23% of a 1080p frame for itself, and about 37% once the
+strip, the logs, the orders panel and the ribbon are counted, in the frames the glass was
+taken from (#2182) — and buys permanence with
 it: nothing sits behind a tab, so production is a fact the screen carries rather than
 something a commander goes looking for, and a command cell never moves, which is the one
 thing muscle memory can hold. The three directions this was chosen from, and what each of
@@ -142,22 +175,31 @@ rather than taste: a command cell is four columns wide and three rows deep so th
 clears the floor at any width the console itself fits on, and a production row is 44 px for
 the same reason. That is why the command card is a grid rather than the row it replaced —
 a row gave each button as much width as its label wanted and 40 px of height, so a long
-roster ran off a narrow screen and the fix was to truncate the labels.
+roster ran off a narrow screen and the fix was to truncate the labels. The tabs are a row of
+44 px capsules over the blocks for the same reason, and a block is 188 px tall: its glass's
+rim band, its title and three rows of cells, none of their words on the band (§12.5, rule 3). So
+the console is 246 px, where it was 208 px with 24 px tabs before the glass (#2182).
 
 ---
 
 ## 3. The SIG Meter
 
-The permanent element. Top-left, 240 × 12 px at 1080p, above a two-line readout.
+The permanent element. Top-left, 240 × 12 px at 1080p, in the strip with its readout beside
+it: the value to the tube's left and the second line to its right, so the meter and both
+lines share the strip's one row (#2182). On the glass the value stands at 30 px between
+`SIG` and `/ 100`, a scale stands over and under the tube, and the mix's word follows the
+second line (§12.5, "What stands on the glass"). Where the strip runs short `/ 100` goes,
+then the tube is half as long and, last of all, the second line goes. The value, the tube and
+its stops never do, and none of it turns on what the meter reads.
 
 | Property | Spec |
 | --- | --- |
 | Value shown | **Peak SIG across the player's units**, not the average — the loudest unit is the one that gets you found |
-| Numeric readout | `SIG 042 / 100`, monospaced, zero-padded so the digit count never shifts |
+| Numeric readout | `SIG 042 / 100`, monospaced, zero-padded so the digit count never shifts. The glass sets its three parts in three sizes, and its control speaks them as one line |
 | Colour stops | 0–29 `#3FA86A` · 30–64 `#F2B233` · 65–100 `#E0452F` |
 | Transition | Snap at the boundary, do not blend. A threshold crossing is an event and must read as one |
 | Spikes | Firing and ping bursts render as a lighter overlay bar that decays over the burst duration, so the player sees the transient separately from their baseline |
-| Second line | `n units · m loud` where *loud* means SIG > 60 — the number that predicts trouble. While a mission's silence order is in force, read in §10.5's header, it is `all n units · m loud`: the order binds an authored set, the meter still counts every hull, and the word says which of the two this is (#1586) |
+| Second line | `n UNITS · m LOUD` where *loud* means SIG > 60 — the number that predicts trouble. While a mission's silence order is in force, read in §10.5's header, it is `ALL n UNITS · m LOUD`: the order binds an authored set, the meter still counts every hull, and the word says which of the two this is (#1586) |
 | Before the first snapshot | Per §2, an empty bar over `SIG --- / 100` in dim ink, with no second line. The meter stays on screen, as §1.4 requires, and states no figure; `---` holds the three digits' width |
 
 When a unit crosses into the red band, the meter flashes once and the contact log records it. Players must be able to answer *"why did they find me?"* after the fact.
@@ -412,6 +454,7 @@ Not a map with markers on it. A scope.
 
 - **Sweep** — a slow rotating sweep line, one revolution per 4 s, purely cosmetic and clearly out of phase with the 5 Hz detection tick so no player ever believes the sweep is what finds things. The line is inked at 42% and trails a wedge of phosphor 12° wide at 9%, as the committed scope mockup draws it (`docs/concept-art/hud-mockups/chrome.mjs`), and it sits with the rings under everything the player earned, so it never tints a hull or a return it passes. Line, wedge and rings all stop at the scope's edge: they are centred on the Bastion, which is rarely mid-map, and an instrument that draws past its own glass reads as a broken one (#1086).
 - **Range rings** — concentric, labelled at 900 m and 2,400 m, the ping's two radii. The two numbers that matter are permanently drawn. The 900 m ring is the interface cyan at 30%; the 2,400 m ring is threat-red at 32%, because every enemy listener inside it resolves the pinger ([style-neon-noir.md](style-neon-noir.md) gives neon-red the ping's reveal radius). Each number is text-dim at 7.5 px beside its ring's top, as the committed mockup sets them. A ring the frame cuts keeps its number inside the frame, beside where the ring comes in (#1096).
+- **The glass is round; the map is not.** Under the glass (§12.5) the scope's block is a disc of its own, 170 units across, the block's width, with no title, and the map's square is inscribed in the disc's field, about 29 % smaller than a square that fills it. The square is the whole map still: a disc cut to it would drop the map's corners, and §2 makes this the only view of the whole map. Sweep, rings, returns and the camera box stop at the square as they stopped at the block, the exposure wedge keeps to its edge, and a press anywhere on it is a press on the map; the field between the square and the rim is glass and nothing else. The owner took this on 20 December 2026 over the glass frames' bearing scope, which shows 2,800 m round its centre and not the map (#2182). The disc's rim band is 4 units wider than its navy's and bends 1.2 times as hard, as the frames draw it, which the owner took on 21 December 2026 over each navy's own (#2182). The plate VI card keeps the square block and its title.
 - **Terrain** — biome wash only, at the desaturated fills in `palette.ts`. No structures, no roads, no detail that competes with returns.
 - **Returns** — same tier fidelity as the world view, scaled down. A Tier-1 haze on the scope is a large soft smear, and a player must not be able to click one to select it.
 - **Echo Marks** — a separate dimmer layer, drawn beneath returns, in a colder hue. Past and present must never share an ink.
@@ -501,8 +544,9 @@ The one interaction the UI is allowed to be pushy about.
 Silent Running trades away most of what a unit can do ([systems-echo.md](systems-echo.md) §6), so its state must be unmissable and its cost must be legible at the moment of the trade.
 
 - Silent units render at **0.45 alpha** — quiet is a visible state.
-- Weapon, shield, repair, mine and build actions grey out **with a reason attached** (`disabled — silent running`, or `disabled — silence order` where a mission rule is what withholds them), never silently.
-- The selection panel shows the live speed penalty as a number — `SPEED −45%` on a line of its own under the card's state line, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `SPEED −20%` — no faction reads a different UI. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
+- An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls with a gun for `ENGAGE` and `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull with a gun and no grown magazine, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a shot or a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
+- A key a mission's rule withholds greys out **with a reason attached**, never silently: `withheld` on its own line, the word §10.5's list uses, and a press puts the lock's own authored reason in the hint bar.
+- The selection card shows the live speed penalty as a number — `−45% silent` in its SPEED cell, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `−20% silent` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
 - Issuing an attack order to a silent unit raises a **break-silence confirmation** the first three times per match, showing the +40 SIG spike it will produce. After that it is trusted and the confirmation stops.
 
 ---
@@ -511,16 +555,17 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
 
 The vertical axis needs permanent, glanceable representation ([systems-depth.md](systems-depth.md)).
 
-- **Depth ribbon** — a vertical strip on the left showing Shelf / Mid-Water / Abyssal, band boundaries at 400 m and 1,800 m, the **thermocline** at 1,200 m with its duct shaded around it, and a marker per selected unit. The layer is not a fourth band and must not read as one: bands are about pressure and what a hull survives, the thermocline is about who can hear whom, so it takes the cyan passive-readout ink rather than the magenta the band hairlines use (§11, [style-neon-noir.md](style-neon-noir.md)). Drawing it reveals nothing — the boundary is a published constant, identical on every map — but the *factor* may never be drawn, because it depends on the listener's depth, which is the enemy's.
+- **Depth ribbon** — a vertical strip on the left showing Shelf / Mid-Water / Abyssal, band boundaries at 400 m and 1,800 m, the **thermocline** at 1,200 m with its duct hatched around it, and a marker per selected unit. The layer is not a fourth band and must not read as one: bands are about pressure and what a hull survives, the thermocline is about who can hear whom, so it takes the cyan passive-readout ink rather than the rim's, which the band bounds take (§11, §12.5, [style-neon-noir.md](style-neon-noir.md)). Drawing it reveals nothing — the boundary is a published constant, identical on every map — but the *factor* may never be drawn, because it depends on the listener's depth, which is the enemy's.
 - **PR badge** — each unit carries its Pressure Rating; when it is under-rated for its current depth the badge inverts and pulses.
 - **Hull the deep keeps must not look like damage.** Crush attrition below a unit's Pressure Rating, and the shallow-water poisoning that costs the Directorate 15% above 400 m, both ignore repair, so they render differently: the lost portion of the health bar is hatched and does not refill, making the permanence visible rather than discovered later. One hatch for both, because the player asks one question of it — how much of this bar is gone for good.
 - **Descent and ascent** — descending shows the SIG cost as a live spike on the meter; ascending shows a time-to-surface estimate, because the ascent is the part players underestimate.
-- **The Lid is drawn as what it is** — the ribbon's top 150 m carries a threat-red hatch ([systems-depth.md](systems-depth.md) §2, [world.md](world.md)): sour water, priced for everyone. A selected hull inside it shows its sour state on the card — `SOUR 12s` counting down the grace in amber, then `SOUR — BLEEDING` in threat red once the water starts keeping the hull. The countdown is the player's own timer on their own hull; it reveals nothing about anyone else.
+- **The Lid is drawn as what it is** — the ribbon's top 150 m carries a threat-red hatch ([systems-depth.md](systems-depth.md) §2, [world.md](world.md)): sour water, priced for everyone. A selected hull inside it shows its sour state on the card's state line (§12.5) — `SOUR — 12 s of grace` counting down, its word in amber, then `SOUR — bleeding · dive below 150 m` in threat red once the water starts keeping the hull. The countdown is the player's own timer on their own hull; it reveals nothing about anyone else.
 - **Floor-following reads as a mode, not a depth** — a hull following the floor (§9: any move onto the ground) shows `FOLLOWING FLOOR` on its card and keeps its ribbon marker, because the marker reports where the hull *is* while the mode explains why that keeps changing. Disengaging at the PR edge (§2's rule) flips the card to the PR badge's warning register, so a hull that stopped following says why it stopped.
 - **The next order's depth is on the ribbon before it is given** — a tick at the camera's focus depth, which is where a click into open water lands once the focus is raised (§9); on the seabed it marks the seabed under the screen's centre, and a click there is on the ground. Depth is ordered with the click now, so the depth a click would give has to be readable without giving it.
 
 Implemented in the client scaffold: the ribbon runs down the left edge with a marker per
-selected hull and a ghost marker at its ordered depth; the PR badge sits in the selection
+selected hull, a ghost marker at its ordered depth and that depth beside it, `→ 1,200 m`
+(§12.5, "The depth ladder", is how the glass draws them); the PR badge sits in the selection
 card and shows a Sounding Spire's grant as `PR2+1` so a rented rating reads as rented,
 while a bought Pressure Refit is owned and reads in the base, `PR3`, as the server rates
 the hull; the unrecoverable portion of the health bar is hatched, and its texture rather than its hue is
@@ -595,7 +640,7 @@ conflict this document settled — or, for `Home`, the recovery a freed camera o
 
 | Fixed | Why it cannot move |
 | --- | --- |
-| `0`–`9` | Control groups have no alternative route; production has the card's yard pages. `0` is the army |
+| `0`–`9` | Nothing else assigns a control group, or recalls `6` to `9`: the fleet card's keys recall `1` to `5` and no more (§12.5). Production has the card's yard pages. `0` is the army |
 | Arrows | Pan, with the screen edge; a rebind that took an arrow would take half the camera |
 | `Home` | Homes the camera. A free camera's failure mode is a player who cannot find their fleet, and the way back may not be something they can lose |
 | `Shift` | Queues an order, and adds to a selection |
@@ -611,8 +656,9 @@ quietly changed meaning, with nothing to press and notice.
 The selection card's first line is the hull's class, and in a mission it is the hull's name
 first: `THE FIRST · CORVETTE`, `TENDER THREE · HARVESTER`. Without the name, a gloss that says
 *keep the First afloat* points at nothing when four Corvettes all read `CORVETTE` (#1886).
-With several selected, the card names the first and counts the rest, as it does for a class:
-`THE FIRST · CORVETTE +2`.
+With several selected, the card names the first and counts the rest, as it does for a mixed
+selection: `THE FIRST · CORVETTE +2`, `CORVETTE +2`. Several hulls of one class and no name
+read as a count, `3 × CORVETTE`, as the glass frames draw it (§12.5).
 
 Two sources name a hull, and nothing else does. **A hull that carries a cadre is always
 named by it**: the six [mission-nineteen.md](mission-nineteen.md) §8 names, from one table for
@@ -696,7 +742,8 @@ is refused. So is one its dropper's rating cannot carry there, and CHARGE greys 
 when no selected hull's charge would be taken. CHARGE prints the set depth and its band as a
 second line, `1,000 m MID` or `2,400 m ABYSS`, where ENGAGE prints its price ("What a shot
 costs"), so the band a charge must cross is read before the press. From the Abyssal it prints
-none. The owner chose it on 28 November 2026 (#1754).
+none, and while a hull with a rack runs silent §7's `silent running` stands there instead.
+The owner chose it on 28 November 2026 (#1754).
 
 `C` with the pointer on a classified hull or structure, a Tier 3 or 4 contact whose depth the
 listener has earned, sets the charge to that contact's depth instead: a Bastion on a 1,500 m
@@ -823,8 +870,9 @@ something the layout is hiding.
 a conflict.** Order queueing and the ping-cost preview were both assigned to `Shift`;
 queueing keeps it, as the RTS convention and by far the more frequent action, and the
 preview moved to `Alt`. Control groups and unit production were both assigned to the digits;
-control groups keep them, because production also has the command bar's yard pages and
-control groups have no alternative route at all.
+control groups keep them, because production also has the command bar's yard pages, and
+nothing but a digit assigns a group or recalls `6` to `9`. The fleet card's keys (§12.5) are
+a pointer's way to recall `1` to `5`, beside the digits and not in place of them.
 
 Every added binding must respect §1.5 — no destructive-to-information action lands on a
 single unmodified click.
@@ -879,8 +927,8 @@ commander finds out what the rung is for, and §7's rule is that a disabled acti
 rather than going quiet.
 
 **A cell names what it makes when the pointer rests on it.** Twelve cells leave room for a code
-and a price — `SUB 260+80c`, `BAF 600+120c` — and a newcomer met those with nothing saying what
-they built or what the `c` was (#1589). So the hint line, while the pointer is on a priced cell
+over its price — `SUB` over `260+80c`, `BAF` over `600+120c` — and a newcomer met those with
+nothing saying what they built or what the `c` was (#1589). So the hint line, while the pointer is on a priced cell
 of the production pages or the build page, reads its whole name and the price in words:
 *Baffle Barge — 600 nodules, 120 crystal*. A hull's cell adds what the hull does, as a clause
 of its own after the price: *Weaver — 150 nodules  ·  Lays 3 decoys that sound like a hull at
@@ -890,6 +938,15 @@ It is the last clause because the price is the one a press is refused on: a narr
 the role and keeps the price. A refusal still takes the line first, for the four
 seconds §7 gives it. Hover rather than a key, because the card is the mouse's route (§2) and the
 hand on it is the one asking.
+
+**A key's words stay inside the key.** The price is the key's second line, as a shot's is
+(below): on the code's 12 px line, `DRG 450+40c+60b` ran 108 px in the Directorate's face, and
+90 even at 10 px, past the edge of the 86.5 px key it then had (#2182). A structure armed for
+placement turns its key to `CANCEL` over the same code and price, `FND 400`. A word still wider
+than the key's room steps down a pixel at a time, to 10 px at the least for a name and 9 for its
+line: the four navies' data faces run 0.54 to 0.61 em, so `2,400 m ABYSS` fits a narrow key at
+one size in one navy and at another in the next. What stands on a key, and what a narrow one
+gives up, is §12.5's ("The command card").
 
 **A code names one thing.** Every hull, structure and refit code, and the throttle's `THR`,
 is unique across all of them (#1886). A code sits beside any other its navy can field, and
@@ -916,7 +973,7 @@ Lowest yields first:
 
 | Rank | What it holds | What it costs to lose |
 | --- | --- | --- |
-| Deselect | `✕` | Nothing: a click on empty water clears the selection |
+| Deselect | `deselect` | Nothing: a click on empty water clears the selection |
 | Depth shortcut | `RISE`, `DIVE` | The direct shortcut; its key and the existing depth-bearing click remain |
 | Situational | `DECOY`, `MINE`, `CHARGE`, the harvest throttle | An order reached for occasionally, never in the same breath as a move |
 | Core | Every other order on the page | An order given all match |
@@ -926,7 +983,7 @@ Within a rank the later entry yields, so the page's own order decides among equa
 that order, so a cell moves only when something above it actually left.
 
 **A readout is not an order, and does not hold a cell.** The torpedo count used to. It sits on the
-selection block's stat line now, beside `HULL` and `SIG`, where this hull's other numbers already
+selection card now, a chip beside the hull's rating (§12.5), where this hull's other numbers already
 are — and a launch was never on the card anyway, being `Ctrl` + right-click on a contact. That one
 move is what made a torpedo hull's squad page fit its twelve, with the deselect the only thing
 yielding. Direct rise and dive use the two cells freed in #1132. On a crowded mixed
@@ -936,7 +993,8 @@ routes is preferable to dropping throttle or ordnance to make room for the new s
 ### What a shot costs
 
 `ENGAGE` carries its price as a second line, as a production button carries its own: not in
-nodules but in loudness, `+25 SIG`. Firing is a trade of sound for damage, and §7's rule is that
+nodules but in loudness, `+25 SIG`, save while a hull it would fire runs silent, when §7's
+`silent running` stands in its place. Firing is a trade of sound for damage, and §7's rule is that
 a trade's cost is legible at the moment it is made. The figure is the selection's loudest shot,
 because the meter reads the loudest hull (§3), and it is read through the same `firingSigFor`
 combat charges, so the cell and the burst cannot disagree. A selection with nothing that fights
@@ -962,7 +1020,8 @@ mashing `Esc` ends up in the water with nothing pending, never somewhere surpris
 **The key is a door, not the door.** The command bar carries a `MENU` button at its far
 end, because a hand on the mouse should not have to go looking for a key to leave the water,
 and the bar is where the pointer already reaches every other order. Same menu, two doors, and
-neither is the menu's name for itself.
+neither is the menu's name for itself. On the glass the button wears the other door's key,
+`ESC`, while that key would open the menu (§12.5, "The tab row and MENU").
 
 **There is no pause.** The simulation is one shared clock on the server
 ([tech-stack.md](tech-stack.md)), and a menu that stopped it for one commander would have
@@ -1254,17 +1313,21 @@ something new, and a log role would re-announce the whole panel every time a cou
   could not tell a must-not-fail row from flavour. The code is `ObjectiveWeight`; at the
   foot of the reading it costs no line of its own on any row authored today.
 - **A row that runs on a clock says how long is left.** A hold that ends on its own — the
-  flight holding at the arch, a sitting, a tide — shows the time remaining under its status
-  word, `OPEN` over `10:10`, until the row is met. A player told to hold and not told for how
-  long cannot tell holding from waiting for something they missed (#1611). The figure sits in
-  the status column, beside the gloss on a row that has one and at the foot of the reading on
-  a row that does not, so it adds no line and no column: §2's rule holds for it as for the
-  underline. That holds where the row runs two lines without it, as every hold authored
-  today does at 100% scale. A reading short enough to fit one line — as Tend's may at 200%,
-  where the panel fits about a third more to the line (§11) — grows the row to hold the
-  figure under the word rather than print it over the word. It reads without "left" because
-  the status column is 3.2rem wide and `10:10 left` is not; the figure is seen counting
-  down, and the screen reader is told the end. The countdown first took the counter's
+  flight holding at the arch, a sitting, a tide — shows the time remaining beside its status
+  word, `OPEN 10:10`, until the row is met. A player told to hold and not told for how
+  long cannot tell holding from waiting for something they missed (#1611). A row's status
+  word stands on a line of its own over its reading, so the figure beside the word adds no
+  line, and §2's rule holds for it as for the underline. A counter's `n of m` stands on the
+  same line, between the word and the figure, where it took a column of its own at the
+  row's right until the panel narrowed to 288 px (#2182). A row's status icon, 14 px in its
+  status ink, stands at the row's left, and its word, reading and gloss stand 22 px from the icon's left
+  edge, 8 px clear of its right: the only column the row keeps. The icon is a dashed ring
+  while the row is in play, a ring round a dot once it is met or kept, and a crossed ring
+  once it has failed, is broken or is spent, so a row's state is a shape as well as a word
+  and an ink (§11). Until December 2026 the word stood in a 3.2rem column
+  beside the reading with the figure under it, which the 288 px orders panel could not
+  spare (#2182). It reads without "left" because the figure is seen counting down, and the
+  screen reader is told the end. The countdown first took the counter's
   column, which narrowed the reading and cost a line, and with a silence debt or a stalled
   walk on screen that line overflowed Sorrowgate's panel by 10 px and Convocation's by 11
   (#1622, `docs/screenshots/issue-1611/`). The server sends the tick the
@@ -1360,8 +1423,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   for, which is why the two cannot share a field or a form. The reading sits in the header
   rather than in the status region, because it moves on the Echo
   tick and a live region would announce it over every objective.
-- **A locked ability shows its reason**, in the §7 form and in the panel as well as on the
-  affordance: `disabled — silence order`. The lock is continuous state, not a reply to a
+- **A locked ability shows its reason**, in the §7 form: `withheld` on the affordance, and
+  the lock's whole authored reason, such as the Sorrowgate's `disabled — silence order`, in
+  the panel and in the hint bar. The lock is continuous state, not a reply to a
   click — the player learns the rule before pressing, because a refusal delivered afterwards
   teaches nothing and §1.5 forbids finding out what something cost by paying it.
 - **The withheld list may fold to its count, and it opens on its own whenever there is
@@ -1450,17 +1514,18 @@ Audio carries primary information, so accessibility here is a correctness requir
   of rows, so CONFIRM is a scroll away, and Enter confirms a pinned destination without it
   (#1969).
   **And the scale the HUD draws at is held to what the window can carry.** The strip above
-  the water and the console, hint line and breath below it take 292 units of height, and at
-  200% on a 1366 × 768 screen they left 92 for the water, where no legible type fits the
-  orders panel. So the chrome takes at most half the window's height: the HUD draws the
-  setting where that holds and the largest scale that keeps it where it does not. 200% needs
-  a window 1,168 px tall, so a 1080 px one draws at most 185%, a 900 px one 154% and a 768 px
-  one 132%. The setting is kept rather than rewritten, a taller window draws what was asked
-  for, and the settings screen shows both — `200% → 132%`. One held factor moves the
+  the water and the console, hint line and breath below it take 344 units of height (292
+  before the glass's console and 330 before its strip, #2182), and at 200% on a 1366 × 768
+  screen the 292 left 92 for the water, where no legible type fits the orders panel. So the
+  chrome takes at most half the window's height: the HUD draws the setting where that holds
+  and the largest scale that keeps it where it does not. 200% needs a window 1,376 px tall,
+  so a 1080 px one draws at most 157%, a 900 px one 131% and a 768 px one 112%. The setting
+  is kept rather than rewritten, a taller window draws what was asked for, and the settings
+  screen shows both — `200% → 112%`. One held factor moves the
   Pixi HUD, the pointer hits and every DOM panel together; holding the console alone was
   refused, because the panels are anchored to it and would no longer line up (#1634).
 - **Full rebinding**, including a one-handed layout, and no timing-critical chords. The left + right camera drag (§9) is a chord of buttons rather than of keys, and not a timing-critical one: either button may land first, at any interval. `Shift` + wheel moves the same focus with one button, for a player who cannot hold two.
-- **A 44 px target floor.** The console's controls — a command cell, a production row, a fleet chip — are at least 44 px on the short side at 100% UI scale, because a target sized to its label is one a player with an unsteady hand misses, and §2's console is laid out from it. The strip's readouts cannot clear it at the strip's height, and each is grown toward it as far as its own row allows.
+- **A 44 px target floor.** The console's controls — a command cell, a production row, a fleet chip — are at least 44 px on the short side at 100% UI scale, because a target sized to its label is one a player with an unsteady hand misses, and §2's console is laid out from it. A strip cell's control spans the strip's 66 px and clears it. The mix's word takes the line it stands on, as the map's name and the clock do while both stand, 32 px at the least (§13).
 - **Motion and flash limits** — a reduced-motion mode replaces the sonar sweep, screen-edge exposure flash and meter pulse with static equivalents that carry the same information.
 - **The acoustic veil is a slider, 0–100%.** §4.5 drains contrast over the ground, and a contrast-reduced overlay owes a control the same way the colour-vision palettes do. It is the one setting here that can reach *off* without argument: the veil hides no information, so a player at 0% and a player at 100% are looking at the same facts.
 - **Water density is a slider, 0–100%.** The water is a medium now ([art-direction.md](art-direction.md), "Reading the Water"), and distance fading into it is a contrast reduction, so it owes a control on the same terms the veil does. It reaches *off* without argument for a stronger reason than the veil's: the only things distance hides are the player's own hulls and the ground they stand on, so turning it down can only ever show more. What does not move with it is the depth ramp — water at 2,000 m is the same colour at every setting, because depth-is-luminance is a reading rather than an effect.
@@ -1479,9 +1544,9 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | A voice fading as its contact goes stale | Ghost marker fading on the same clock, `PERSISTENCE.GHOST_MARKER_DECAY_S` |
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
 | Biome colouring of a return | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |
-| Self-noise bed rising with your SIG | The SIG meter, plus a band label naming what the plant is doing (`DRIVE HUM`, `FULL PLANT`) |
-| The world bus giving way to your own noise | `– masking` beside that label: you are drowning yourself out, and it says so |
-| Silent Running's inversion — the world opening up | `SILENT RUNNING – open`, and the dimmed hulls already drawn for the mode |
+| Self-noise bed rising with your SIG | The SIG meter, plus a band label naming what the plant is doing (`DRIVE HUM`, `FULL PLANT`). A strip too short for the label (§12.5) says it in the meter's own explanation (§7) |
+| The world bus giving way to your own noise | `– masking` beside that label, or in that explanation: you are drowning yourself out, and it says so |
+| Silent Running's inversion — the world opening up | `SILENT RUNNING – open`, on the strip or in that explanation, and the dimmed hulls already drawn for the mode |
 | **Exposure strike** — you have been lit | **Screen-edge flash on the bearing of the emitter**, decaying over the same two seconds as the tail |
 | Unpanned exposure strike — a tick with no bearing, which no server tick sends since #1300 | A `you were pinged` row reading `bearing unknown`; #1306's edge flash has nothing to mark |
 | Being tracked, continuously | `TRACKED ×n` in the top bar — how well you are seen, never by whom |
@@ -1526,21 +1591,118 @@ they understand it, and a player at −18 dB of master has to be able to *read* 
 
 ## 12.5 Faction Dress
 
-The interface epic (#187) asks for individual design for each faction, and most of the
-answer is already law scattered through this document; this section gathers it so nobody
-re-answers it faction by faction.
+The interface epic (#187) asked for individual design for each faction. Until December 2026
+this section answered with one sentence, *the instrument does not change, the hand holding
+it does*, and gave a navy its ink, its silhouette, its timbre and its register and nothing
+on the chrome. The owner then asked for four interfaces, one per navy (#2178). Four
+material dresses, from the directions in
+[concept-art/hud-materials/](concept-art/hud-materials/README.md), were built and not
+accepted. On 20 December 2026 the owner took one interface of liquid glass instead, on the
+Console's seats, tinted for each navy (#2182). This section is written from the frames it
+was taken from, in [concept-art/hud-liquid-glass/](concept-art/hud-liquid-glass/README.md).
 
-**The instrument does not change. The hand holding it does.** Layout, meter geometry, tier
-encoding, binding defaults and the chrome grammar — cyan tells you, magenta asks you, red
-warns you ([style-neon-noir.md](style-neon-noir.md)) — are identical across the four
-navies. §7 already says it for one case: no faction reads a different UI. It generalises
-because it must. The tier scale survives colour vision deficiency by shape and alpha
-before hue (§11), and it survives faction choice the same way — a player who has learned
-to read the water on one navy has learned it for all four. Asymmetry belongs in the
-simulation, where every faction trait argues sound or depth
-([game-identity.md](game-identity.md)); an amber-riveted SIG meter argues neither.
+**The reading does not change. The tint of the glass does.** A player who has learned to
+read the water on one navy has learned it for all four: that promise stands, and it is what
+the first list below protects. The glass's tint, its corners, how hard it bends and its two
+faces say whose console it is.
 
-Where faction identity *does* reach the interface, it already has its places:
+**What no navy changes.** These are identical across the four, and a dress that moved one
+would be a different interface rather than a different tint:
+
+- **Layout** (§2). Every panel, block, cell and readout stands where the Console puts it,
+  at the size the Console gives it. A command cell never moves, which is the one thing
+  muscle memory can hold, and §11's 44 px floor is measured on that shared geometry.
+- **Every value, stop and word.** `SIG 042 / 100` and its stops at 30 and 65 (§3), the
+  band depths on the ladder (§8), the tier scale and its shapes (§4, §11), the binding
+  defaults (§9), every label and every refusal.
+- **The inks.** The SIG bands, the threat red, the friendly teal, the tier inks, the
+  resource inks and the price ink are the active colour-vision palette's
+  ([style-neon-noir.md](style-neon-noir.md)). The glass's own seven, for text, titles,
+  labels, a chip's words, a greyed control, what tells and what asks, are one set for all
+  four. Red warns on every
+  console.
+- **The glass.** One material: a lens that magnifies the water behind a pane and bends it
+  outward across a clear rim, over a frosted field that every text in the pane stands on.
+  Its parts and numbers are in [style-neon-noir.md](style-neon-noir.md), "Navy dress".
+- **The body face.** Labels, a key's words and prose are set in one face for all four,
+  Saira.
+- **The laws.** §1's five principles, no hostile total anywhere, the clear centre of the
+  water, the fold and scroll rules of §2, reduced motion (§11).
+
+**What a navy's glass owns.**
+
+- **A tint**: the colour the glass is stained, at 15 to 17 %, and the colour of its rim.
+- **Its corners**: round, lobed or chamfered.
+- **How hard it bends**: the rim's width, the bend across it, how much the pane magnifies
+  and how much the field is frosted.
+- **Type**: one display face for titles and one tabular data face for every readout.
+- **Ornament in the glass**: bolts, a titanium edge, a ruled staff, pins. Ornament carries
+  no light.
+- **Its doctrine's mark** (below), and for two navies one engraved legend.
+
+| Navy | Glass | Corners | Rim | Magnified | Frost | Titles | Data |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Consortium | Smoked bronze, a bolt in each top corner | 12 px round | 12 px | 1.16 times | 1.2 px | Oxanium 700 | Share Tech Mono |
+| Commune | Sea glass, the most liquid | 24 px round, 40 px at the bottom right | 13 px | 1.22 times | 1.5 px | Audiowide | Space Mono |
+| Directorate | Slate water glass, one titanium edge | 5 px round, 14 px chamfers at top left and bottom right | 11 px | 1.14 times | 1 px | Saira Stencil One | Kode Mono |
+| Knights | Cyanotype, a ruled staff and two pins | 8 px round | 10 px | 1.12 times | 0.6 px | Bruno Ace SC | Geist Mono |
+
+The tints keep the four material directions' colours: the Consortium's brass, the
+Commune's reef, the Directorate's gunmetal, the Knights' Prussian blue. The faces follow
+each navy's *Visual Identity* ([factions.md](factions.md)) and the brief in
+[art-direction.md](art-direction.md), "Fonts".
+
+Seven rules bind the glass:
+
+1. **Glass draws inside the Console's rectangles.** A pane's outline is its panel's box,
+   so the glass costs no more of the water than §2's budget. Only its shadow falls
+   outside, below the pane, and it is cut away under the glass, since a shadow left there
+   dimmed the water behind every pane to about a third.
+2. **Ornament carries no light.** Glow is spent on information only: a toggled key, an
+   armed order, a live value. The rim's sheen and the bolts' highlight are reflections in
+   white at low alpha, never an ink. This is "neon is information, never decoration"
+   ([style-neon-noir.md](style-neon-noir.md)), held by all four.
+3. **Text holds its contrast whatever lies behind the glass.** Body and title ink at least
+   7:1, labels 4.5:1, the tells and asks inks 3:1, a key's label 7:1 live and 4.5:1
+   greyed, and every information ink the lesser of 3:1 and four fifths of its contrast on
+   the plate VI card, in every colour-vision palette. The floors hold over the brightest
+   water the game draws behind that pane, a lamp's core or a searchlight's pool: the field
+   caps how bright the water shows through it, so the floors hold over any of it. The rim's
+   sheen lies on the band and stops at the field's edge, since laid over the field it
+   broke the floors at any strength (style-neon-noir.md, "The pane", #2182). No text
+   stands on the rim's bent band.
+4. **A pane keeps the scale it houses.** The SIG meter is a straight 0 to 100 bar of §3's
+   240 by 12 px, or half as long in a strip that has run short ("What stands on the glass"),
+   and the ladder keeps §8's depths. The lens bends the water behind a meter and never the
+   meter.
+5. **Own navy only, and only in a match.** The glass is the navy the player commands. A
+   contact is never tinted: it wears its tier and, from Tier 3, its navy's ink and glyph
+   (below). The port (§14), the lobby and a match until the room's first snapshot wear the
+   plate VI card, because the port belongs to no navy and a lobby's seat changes with
+   every card a commander tries. The menu (§9.5) and a result are the shell's dialogs over
+   a match, and keep the plate VI card too.
+6. **The glass adds no motion** and no sound. A pane's bend is fixed to the pane: what
+   moves in it is the water, which moves behind it anyway, so reduced motion (§11) has
+   nothing to hold still.
+7. **Where the lens cannot run, the field stands alone.** The lens bends the world under
+   a pane and never a tactical mark, and nothing a player reads is in the bend. Wherever a
+   browser or a graphics quality cannot run the lens, the field, frosted and tinted,
+   stands under the same rim. The browser's backdrop filter bends the water, the owner's
+   call of 20 December 2026 (#2182): Chrome and Edge bend it, and Firefox and Safari draw
+   the field alone. The filter takes whatever the world's canvas draws under a pane, a
+   contact's model and its lamps among them; the HUD's own chart marks are cut out under
+   every pane, so none is bent. They are cut to the pane's outline and not its box: the
+   corners outside a round or cut one are water, and keep the marks and the tint the water
+   round them has.
+
+**Not adopted: moving an instrument.** The material directions also re-seat four
+instruments. Brass hangs SIG as a fan gauge from the top centre, the Reef coils it, and the
+CIC and the Atlas stand the ladder on the right edge. On 18 December the owner asked for
+those seats with the frames whole, and on 20 December took the Console's layout in glass in
+their place (#2182). So none is taken. Each is a layout call about a permanent instrument,
+argued in §2 and §8 before it is drawn.
+
+Where faction identity reached the interface before the glass, it still does:
 
 - **Ink** — each navy's primary, accent and glow ([factions.md](factions.md), transcribed
   into `palette.ts` and re-derived per colour-vision palette), carried by hulls,
@@ -1578,7 +1740,8 @@ loud, go silent, go shallow, fire.
 
 A **doctrine mark** is the navy's glyph, drawn in its console accent at the size of the
 line's own type ([style-neon-noir.md](style-neon-noir.md), "Console accent"), half a
-character clear of the bent value and never in place of its ink. The SIG bands, the depth ladder and the price ink keep their
+character clear of the bent value and never in place of its ink. The accent is the navy's
+ink and not its glass's tint, so it stays the colour-vision palette's. The SIG bands, the depth ladder and the price ink keep their
 own colours, because the accent is identity and those are information. The two rule lines
 take the same ink and are the marks' legend: they say which ink means *yours*.
 
@@ -1589,11 +1752,405 @@ Three rules bound it:
 - **Live only.** A mark shows while its bend is in effect and is gone when it is not. The
   Consortium's mark lit is the Klaxon paying for the noise, which is the point of reading
   it at the moment of the trade (§7).
-- **Dress, not layout.** No panel moves and no meter changes shape. A mark sits in the
-  space beside a value the console already prints, or it waits.
+- **A mark, not a layout.** No panel moves for one. A mark sits in the space beside a
+  value the console already prints, or it waits.
 
 `ENGAGE` prints a shot's price in loudness (§9, "What a shot costs"), and the Knights' mark
 stands beside it.
+
+**Two legends.** The Consortium's and the Directorate's bends turn on a number the player
+steers by, SIG 60 and 400 m, and the glass states each once in plain words, unlit, where
+that number lives. The Consortium's is `KLAXON · over 60: +12% damage` under the census in
+the strip, with a dashed line at 60 on the SIG tube. The Directorate's is a dashed line at
+400 m out of the depth ladder, and `above 400 m: −20% speed` and `hull bleeds to 85%` beside
+the depth readout. A legend stands whether or not the bend is live, because it says where
+the line is before the player crosses it, and the mark beside the value still shows only
+while the bend is. It is set in the glass's label ink, never an accent or an information
+ink, and its dashed line in the navy's rim colour. Where the Directorate's stands, and what it
+gives way to, is in "The Directorate's legend" below.
+
+### What stands on the glass
+
+The glass frames draw more on each pane than the client did when they were taken. The owner
+took that on 21 December 2026: each card is written here from the frames, then built, one
+card at a time, the strip first (#2182). A card not yet written here keeps the client's own
+lines until it is built. Plate VI is worn only before a match's first snapshot and in the port,
+where nothing can be selected, so the selection card is the frames' in every match.
+
+**The strip** is one pane 60 units tall, 6 under the screen's top and 8 in from each side, so
+it takes 66 units and a floating panel opens 8 under it. Its readouts are cells read left to
+right, each an icon and a label over a value. The label is in the body face at 12 px in the
+label ink, spaced. The value is in the data face at 18 px in the text ink. The icon is
+17 units square, in the readout's own ink:
+
+| Cell | Icon, in | Label | Value |
+| --- | --- | --- | --- |
+| SIG | none | `SIG`, the title face at 15 px | the peak at 30 px in its band's ink, then `/ 100` at 14 px in the label ink |
+| The meter | none | none | §3's tube: a tick every 5 over it, longer every 10, a mark over each stop, `0`, `30`, `65` and `100` under it at 12 px, and the two bands the peak is not in as unlit enamel under it |
+| The second line | none | `n UNITS · m LOUD · BAND`: §3's second line and the mix's word on one line | none |
+| Nodules | a nodule, the nodule ink | `NODULES` | the stockpile |
+| Crystal | a crystal, the crystal ink | `CRYSTAL` | the stockpile |
+| Biomass | a leaf, the biomass ink | `BIOMASS` | the stockpile |
+| Berths | a dock, the label ink | `BERTHS` | used over granted, in threat ink at the ceiling |
+| Draw | a bolt, the label ink | `DRAW` | made over asked, in threat ink short of it, then §2's segments |
+| Tracked | an eye, threat | none | `TRACKED ×n` in threat at 15 px, in a well lit in threat |
+| The map and the clock | a clock, the label ink | the map's name, the title face at 13 px | the clock |
+| Contacts | none | `CONTACTS`, at the right edge | the count, or the connection's state before the first snapshot |
+
+The Consortium's legend from the list above stands under the second line. A thin rule
+stands before every cell, the clock's and the count's included, and the alert stands in its
+well instead. A readout the strip drops (§2) leaves no gap.
+
+Two things on the strip are lit, as rule 2 lets a live value be, by the glow recipe of
+[style-neon-noir.md](style-neon-noir.md#the-glow-recipe). The peak glows in its band's ink,
+14 px soft at 35 %. The alert's words glow in threat, 10 px soft, and its well takes the
+recipe's second stroke, 3 px wide at 18 %, since a drawn shape has no blur for the frames'
+12 px. Nothing else on the strip is lit.
+
+A cell is as wide as its icon and its longer line, never the frames' 124 units. The frames
+were drawn at 1,920 px, and fixed cells would run off a 1,440 px window at 100%. The second
+line holds room for the count and for the mix's word at their longest, so the cells after
+it stand still when either changes.
+
+When the strip runs short it gives up nine things, one at a time, each step keeping what
+the one before gave up:
+
+1. The room held for the mix's word. The cells after it move when the word changes.
+2. The map's name.
+3. Every cell's label, `CONTACTS` among them. A cell keeps its icon, and its value stands
+   on the field's middle, the clock's with them.
+4. The room held for the count. The cells after it move when the count changes. Under a
+   mission's order `ALL` fills that room, so the next step goes with this one.
+5. The draw's segments. The cell keeps made over asked, in threat ink short of it.
+6. `/ 100`. The scale under the tube still ends there.
+7. The clock. The log still stamps each row with the time.
+8. Half the meter's length. The tube is then 120 units long, with its ticks, its stops and
+   its four numerals.
+9. The second line, and the Consortium's legend under it. The legend's dashed line stays on
+   the tube at 60. The meter's own explanation (§7) quotes the two counts in any window, and
+   here it says the mix's word and the legend too, so §11's table still holds.
+
+Nothing gives way after that, since every mark left is a live number.
+
+What the second line says changes nothing that stands past the words. The first three steps are
+measured with the mix's word as it is: the owner put its held room before the name and the
+labels, so a short word may keep what a long one costs. A strip with no room for the longest
+word even without the labels is measured with the second line at its widest from there on: that
+word, and two figures in each count. A mission's `ALL` widens it by 27 units more, but an order
+is in force for a whole mission or not at all. The plant and the counts then move the cells and
+nothing else. Measured with the line as it stood, the tube went to half its length as the peak
+passed 40, or as a tenth hull passed 60, and a louder fleet showed a shorter bar. The price is
+a quiet fleet's: late in a match it has no clock at 1,440 px and half a tube at 1,280, and at
+1,280 it opens without the draw's segments, where its own short line would have left them room.
+The cells still take steps as their own figures grow, `BERTHS` at the tenth berth or a
+stockpile at 1,000, and as the alert comes up.
+
+The owner set the order in three calls (#2182). Two, on 21 December 2026, put the word's
+held room first, then the name, the cells' words and the clock: a narrow window loses words
+before numbers. The third, on 23 December, put the count's room and the two marks that
+repeat a number (5 and 6) before the clock, and the meter's length and its second line after
+it. Until then nothing went after the clock, and late in a match the alert ran under the
+contact count in a 1,440 px window and off the glass in a 1,280 px one. With two stockpiles
+in hand and the alert up, all nine bring the strip down to 925 units in the widest navy's
+faces, so a 1,024 px window at 100% holds every number left (§13).
+
+The spoken name of a readout is its label and its value, `NODULES 600`, as it was before the
+glass. It keeps the label once the strip has given that up, and the meter's keeps `/ 100`.
+
+Three things moved from the client's strip, each as the frames draw it. A stockpile's value
+is in the text ink, and its resource's ink is on its icon. The leaf takes the biomass ink
+where the frames' was in the label ink, which they drew before the client had one.
+`TRACKED` left the second row for a cell of its own, and the second row is gone. A cell's
+control now spans the strip's height, 66 units, which clears §11's 44 px floor; the mix's
+word, the map's name and the clock take the line they stand on.
+The cost is 14 units of chrome, so the held scale (§11) reaches 200% in a window 1,376 px
+tall rather than 1,320.
+
+**The selection card** stands in the console's selection block, 340 units wide as the frames
+draw it, where the client's block was 300. Under the block's title and rule it holds a name
+row, a hull bar, six cells in two rows and a state line:
+
+| Part | What stands |
+| --- | --- |
+| Group | `GROUP 1` at the title's right, in the body face at 12 px in the label ink, spaced, while the selection is the whole of a control group (§9), the lowest such group |
+| Name | an icon 20 units square in the label ink, a hull's or a structure's, then the name (§9) in the body face at 20 px, weight 600, in the text ink. A name too long for its room is set smaller, down to 14 px, and past that cut short with an ellipsis: the class first, then a mission's name, and never the count, which is what makes HULL's sum read as several hulls'. A cut class keeps the form `THE FIRST · CORV… +2`, and a mission's name cut in its turn the form `THE FIRST… +2`, wherever the face's widths put the ellipsis. The words are fitted to the narrowest navy's room, so all four read the same name |
+| Chips | at the name row's right, the rating as §8 has it, `PR2`, and before it `TORP 2` on a hull that carries torpedoes. Each is a capsule, its words in the body face at 12 px, weight 600 |
+| Hull bar | the card's width inside its margins, 8 units tall with round ends: friendly up to the hull's share in a dark well, and the share the deep keeps hatched at its far end in the label ink (§8) |
+| Cells | two rows of three, each a label over a value: the label in the body face at 12 px in the label ink, spaced, and the value in the data face at 14 px in the text ink. A value too long for its cell is set smaller, down to 12 px |
+| State | one line under the cells: the state's words in capitals, then ` — ` and what they mean, in the label ink |
+
+| Cell | Value |
+| --- | --- |
+| HULL | the hull left over the hull whole, `742 / 840`; past 9,999 in thousands to one place, `12.6k / 13.4k`, so a sum fits its cell at 12 px |
+| SIG | the value, `8` |
+| DEPTH | `1,140 m`, then `DUCT` or `UNDER` after a dot in the tells ink while the hull is in the layer or under it, as the depth readout says it (§8): `1,140 m · DUCT` |
+| SPEED | what silence costs while the hull runs silent with its drive on, `−45% silent` (§7); `drive off` with its drive off; otherwise `—` |
+| ORDERED | the depth it is diving or rising to, `1,200 m`; otherwise `—` |
+| QUEUE | the plan the chart draws for it (§9), each leg by its kind, `move`, `engage`, `attack` or `field`, joined by arrows: two legs and a count of the rest while they fit 15 characters, `move → field +2`, or else one leg and the count, `engage +2`. A budget in characters, so every navy reads the same words. A structure's is its production queue by short name. Otherwise `—` |
+
+The doctrine marks stand where the table above puts them: the Consortium's beside SIG, the
+Commune's beside SPEED's penalty and the Directorate's beside DEPTH. A structure has no
+speed, order or rating, so its SPEED and ORDERED read `—` and it has no chips.
+
+The state line says the first of these that is true, its words in the tells ink unless they
+warn, in amber, or threaten, in threat red:
+
+| State | The line |
+| --- | --- |
+| A structure | `CONSTRUCTING — 64% built`, `PRODUCING — 3 queued` or `ONLINE` |
+| A dive or a rise | `DIVING — to 1,200 m · 4 s · loud` in threat, or `RISING — to 600 m · 12 s` |
+| Under its rating | `CRUSHING — rise or lose the hull`, in threat |
+| In the Lid | `SOUR — 12 s of grace` in amber, then `SOUR — bleeding · dive below 150 m` in threat |
+| Held by a mission | its words, as §10.5 has the mission give them |
+| Landed below its rating | `LANDED — +1 PR for 8 s` |
+| A tender | `HOLD 2/4 — empty`, or what is aboard |
+| A struck dredge, the floor | `DREDGE STRUCK`, or `FOLLOWING FLOOR` |
+| A Harvester | `THROTTLE STANDARD — cargo 40 crystal` |
+| Otherwise | `SILENT RUNNING` or `SYSTEMS LIVE`, then what the player's own noise does to their hearing, as the strip's mix word says it (§3): `open · the world got louder` or `masking · your noise covers theirs`, or nothing |
+
+With several selected, HULL and its bar are the whole selection's, as the frames sum two
+Corvettes into `742 / 840`, and SIG is its loudest. The rest is the first selected's, the
+hull the depth readout reads (§8). The client's card printed three lines in the data face;
+the frames' cells replaced them, and the speed penalty left its line for SPEED (§7).
+
+**The fleet card** stands in the console's fleet block, 258 units wide, where the frames
+draw 260 and the client's block was 230. The frames' five group keys need 260 at their
+12-unit margins. At 258 they are still 44 units wide, §11's floor, inside 11-unit margins,
+and the block still stands on a 1,440 px window, which 260 would cost it by 2 units (§2's
+order). The census stands in the title row, with no rule under it, as the frames draw none.
+Then come three rows 44 units tall and 4 apart, each the card's width inside its margins:
+
+| Part | What stands |
+| --- | --- |
+| Census | `3 HULLS · 2 STRUCTURES` at the title's right, in the body face at 12 px in the label ink, spaced. It counts the player's own hulls and structures and nothing else. Two digits of each fit beside the title in every navy's face, and the 40 berths hold a fleet to two ([economy.md](economy.md) §10) |
+| Hulls in hand | two chips side by side, 6 apart. Each holds a hull's icon 16 units square in the label ink, then its short class as the production rows print it, `CRV`, in the body face at 13 px, weight 600, spaced, in the text ink. Under the class is a bar 6 units tall with round ends: friendly up to the hull's share, in threat ink while the hull is under half, where the frames use the red of a high SIG: a SIG band's ink reads a SIG. While the hull runs silent, an `S` stands at the chip's right, in the data face at 12 px in the tells ink, in a capsule of its own. A press selects that hull alone |
+| Groups | five keys, `1` to `5`, 44 units square and 4 apart: the digit in the data face at 18 px, and under it the count, `×2`, in the data face at 12 px in the label ink. A key holding a group is live, with its digit in the text ink. The count is the group's living members, a hull in a hold among them. A press recalls the group as its digit does, and a second in quick succession centres on it (§9). A key with nobody left in its group is an empty one, a dim well, its digit in the label ink and `–` under it, and a press says in the hint line how to fill it |
+| Idle | one row across the card. While an own hull waits on the player, it is a control lit in the asks ink, `IDLE — 1 WAITING`, its words 10 px soft in that ink as the strip's alert is, and a press selects the next waiting hull and centres on it, round them all in turn. With none waiting it is a dim well reading `IDLE — NONE` in the label ink |
+
+The frames draw two Corvettes in hand and one waiting hull. The rest is read here:
+
+| Case | Reading |
+| --- | --- |
+| One hull in hand | its chip, and a dim well beside it where the second stands |
+| More than two hulls in hand | the first chip is the lead, the first selected, which the selection card reads. The second stands for the rest: `+4`, its bar their summed hull, its `S` while every one of them runs silent. That chip is a well, not a control |
+| No hull in hand | one dim well across the row, `NO HULL SELECTED` in the label ink |
+| What waits | a Harvester the server reports idle, mined out or without a yard: §5's idle notice. Its mark breathes on the scope and its row stands in the log, and this row is the press that goes to it |
+| The frames' `I` key | not bound: the row is pressed. The owner took this on 21 December 2026. Its hover line says what the press does |
+| Before the first snapshot | the census and the idle row's words are held back, as §2 holds every figure a snapshot carries |
+
+Every control here says what a press does in the hint line while the pointer rests on it,
+as a command cell does (§7).
+
+**The command card** stands in the console's command block at one of two widths: 484 units,
+as the frames draw it, wherever every block of the console stands beside it, which at 100%
+is a window of 1,544 px, and 380 under that, where 484 would cost the fleet block. It never
+stands between the two, so a key has two forms and not a range of them. The open page stands
+at the title's right. Under the rule are twelve cells, four across and three down, 44 units
+tall, 5 apart across and 2 down, 12 in from the block's sides and 38 from its top in every
+navy, so a cell stands in one place in all four. A cell with no order in it is a faint well.
+
+| Part | What stands |
+| --- | --- |
+| Page | `SQUAD · 2 CORVETTE` at the title's right, in the body face at 12 px in the label ink, spaced: the page the tab row shows, and on the squad page what the orders go to, a class where it is one and `3 HULLS` where it is several |
+| Name | the order at the key's upper left, in the body face at 13 px, weight 600, spaced, in the text ink; in the tells ink while the order is on, in the asks ink while it waits on a click, and in the off ink greyed. A hull, a structure or a refit is its code (§9) |
+| Key cap | the bound key at the upper right, in the data face at 12 px in the label ink, in a small dark well: the live binding (§9), so a rebound key says its new one, `SPC` for the space bar. An order with no key has no cap, and neither has a name that leaves it no room, nor any key while the study's NAV flies on the keyboard (§9) |
+| Line | one line under the name, 12 px, the first of these that is so: why the key is greyed (§7), what the press breaks (§7), what it costs or where it sends what it drops, the state it is in, or what the press does |
+| Deselect | a cross and `deselect`, in the body face at 14 px |
+
+A price, a reach and a depth stand in the data face, a shot's price among them, and every
+other line in the body face. A key that is on, or waits on a
+click, is lit by the glow recipe, its words 10 px soft in its ink, as rule 2 lets a toggled
+key and an armed order be.
+
+| Order | Its line |
+| --- | --- |
+| `SILENT` | `quiet, slower`; on, `ON — open` or `ON — masking`, the mix's word as the selection card's state line has it, or `ON` where the mix is neither |
+| `DRIVE OFF` | `cut the drive`; on, `ON — stopped`, or `ON — gliding` for the Glider, the one hull that keeps way on with its drive cut ([units.md](units.md)) |
+| `PING` | `2,400 m`, how far off a ping is heard in open water, in the asks ink: what the press costs |
+| `RISE`, `DIVE` | `up 150 m`, `down 150 m` |
+| `ENGAGE` | its shot's `+25 SIG` (§9), weight 600 in the text ink, with the Knights' mark |
+| `STOP`, `HOLD` | `drop the plan`; `fire, go nowhere`, and on, `ON — in place` |
+| `DECOY` | `SIG 70 for 8 s`; recharging, `ready in 12 s` |
+| `SCREEN 3` | `lay a decoy` |
+| `MINE` | `laid at the hull`; greyed, with its reason on a press, for a selection that can lay none: no hull with a gun, and no grown magazine with a mine in it |
+| `CHARGE` | the depth it is set to and its band, `1,000 m MID` (§9) |
+| `THR` | the throttle's setting, `standard` |
+| `LAND 2/4` | `unload here`; empty, `hold is empty` |
+| A hull, a structure, a refit | its price, `450+40c+60b`, or `FITTED` |
+| `CANCEL` | what is armed and its price, `FND 400` |
+
+**The narrow key**, 85 units wide, gives up what the hint line can say instead. It has no
+key cap, and no line that only says what the press does: with those gone the name stands on
+the key's middle. A reason, a warning, a price, a depth and a state all stay. A line too
+long for the key is set smaller, down to 9 px, as §9 has it. `deselect` is set at 12 px
+beside a cross 12 units square. The hint line reads every order out while the pointer rests
+on its key, with the key it is bound to, at either width. An armed key is the exception: its
+prompt stands there instead, since it says what the next click does (§2). Each hint is
+written in clauses, the most useful first, because a narrow window or a raised UI scale
+drops the last clause until the line fits (§2). Nothing is dropped from a refusal (§2),
+because one that names a remedy ends on it.
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| The frames' `25` under `DECOY` | not a price: a decoy costs no nodules, only the wait for the next one. The line says how loud the decoy is and for how long |
+| `MINE` and `CHARGE` greyed in silence | live, with the warning, as the owner took it on 20 December 2026 (§7) |
+| `RISE`, `DIVE`, `SCREEN`, `LAND` and `THR` | orders the frames' two Corvettes do not show, each with a line in the frames' words |
+| The build page and the yards' pages | the same keys: a code, its cap where it has one, and its price in the data face in the label ink |
+| A greyed key with no reason on its line | it keeps its price or its depth, which stay true, and drops the line that says what a press does, which does not. A press puts the reason in the hint line (§7) |
+
+**The production card** stands in the console's production block, which takes the width the
+other blocks leave, 240 units at the least (§2). A yard is one build line, so each yard has
+one row and there are three, on the command card's own grid: 44 units tall, 2 apart, the
+first 38 from the block's top. The card has three forms by its width, and says the same of a
+yard in each:
+
+| Width | What stands |
+| --- | --- |
+| 580 units or more, as the frames draw it | the rows at 372 units, a hairline, and what production runs on in a column at its right |
+| 392 to 579 | the rows alone, across the card |
+| Under 392 | the rows alone, in codes: a hull or a refit is its code (§9), the words `building`, `fitting` and `queue` are gone, and `under construction` is `going up` |
+
+| Part | What stands |
+| --- | --- |
+| Count | `2 YARDS RUNNING` at the title's right, in the body face at 12 px in the label ink, spaced, and `2 RUNNING` under 392 units. A yard runs while its line makes a hull or a refit. The count shows while the player holds any yard at all, `0 YARDS RUNNING` among them |
+| Yard | a well holding the yard's icon 16 units square in the label ink, its name in the body face at 13 px, weight 600, spaced, in the text ink, and what its line is doing after it at 12 px, the words in the label ink and the hull or the refit in the text ink |
+| Time | the seconds left at the row's right, in the data face at 18 px, `14s`, and past 99 of them `1:40`, stepped down to fit from ten minutes. It is divided by the Thermal Draw's satisfaction ([economy.md](economy.md) §2), and in threat ink while the draw is short, since the line is slower than it was bought |
+| Bar | 96 units by 6 under the name, with round ends, friendly up to what is done. 60 units under 392 |
+| Queue | what waits behind it, each class once as a capsule in the order it is made, `CORVETTE` or `CORVETTE ×2`. The classes stand whole while all of them fit, and otherwise as codes; the hulls past the row's room are counted, `+2` |
+
+The rows stand in the order the command card pages its yards (§9), and two yards of a kind
+keep one order. A press on a row selects its yard and opens that yard's page there,
+dropping a placement that was armed. A line that is not making a hull says so, because an
+idle line is the thing worth noticing:
+
+| The line | Its row |
+| --- | --- |
+| Making a hull | `building CORVETTE` |
+| Fitting a refit | `fitting PRESSURE REFIT`: a refit takes the line in place of a hull ([systems-progression.md](systems-progression.md) §2), and what was queued waits behind it |
+| Idle | `idle`, an empty bar and `—` for the time. In a mission that withholds building it is `withheld`, as the command card's keys say, since no press could start it |
+| Still under construction | `under construction`, the bar and `64%` at how far its hull stands, since it can run no line yet |
+| A kind of yard not standing | no well: the icon, the name and `not built` in the off ink, while a row is spare and the mission lets the player build |
+
+The column sets a word at 12 px in the label ink over its value at 13 px in the text ink,
+both in the body face, beside an icon 14 units square. It stands only while the mission lets
+the player build: in one that withholds it no line runs, and the strip keeps what is banked:
+
+| In the column | What it says |
+| --- | --- |
+| `BERTHS` | `6 / 24`, then `— 2 queued` for the hulls on the lines, or `— full` once a hull has no berth to come to ([economy.md](economy.md) §10) |
+| `DRAW` | `6 / 4 covered`, or in threat ink `4 / 6 short, lines at 67%` |
+| `CRYSTAL` | `40 banked`, or `none banked` |
+| `RALLY` | where the selected yard sends what it launches, `1,240 m at 045°` from it, or `none set`; of several, the one selected last; with no yard selected, how many have one, `1 of 2 yards` |
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| More yards than rows | the third row stands for the rest, `+2 YARDS`, and says how many run, how many are idle and how many are still under construction, with the soonest time. A press selects them in turn. The client's block left the fourth yard out and said nothing |
+| The frames' `no refinery` under `CRYSTAL` | not so here: crystal comes home to any depot, a Bastion among them. The line says what is banked |
+| The frames' `the vent shelf` under `RALLY` | a point in the water has no name to give, so the line says how far and which way |
+| The frames' `MINE ×2` in a queue | no yard makes a mine. The capsule's form is kept for hulls of one class |
+| No yard, and no leave to build one | one dim well across the first row, `NO YARD` |
+| Before the first snapshot | the title alone: every row and figure waits (§2) |
+
+**The tab row and MENU** are two capsules on one line over the blocks, 44 units tall: the
+tabs' 8 in from the screen's left edge, MENU's 8 in from its right.
+
+| Part | What stands |
+| --- | --- |
+| Tab | the page's word in the middle of its 88 units, in the title face at 13 px, 12 in the Commune's and the Knights' wider faces, spaced, in the label ink |
+| The tab on show | its word in the text ink, on a white pill as tall as the capsule ([style-neon-noir.md](style-neon-noir.md), "The pane"). It is a place and not an order that is on, so it takes no tells ink and no glow |
+| MENU | 140 units: three lines, 16 units square, then `MENU` in the body face at 14 px, weight 600, spaced, both in the text ink |
+| Its key cap | `ESC` at the right, in the data face at 12 px in the label ink, in the command keys' dark well. It stands while a press of `Esc` opens the menu (§9.5), and goes while an order is armed, a destination is being set or the study's NAV flies, since the press then lets go of that first |
+
+MENU's whole capsule is the control. While the pointer rests on it the hint line reads
+`MENU · ESC key · settings and controls · the way out of the match`, with the key on the cap's
+own terms, and second, because a narrow window drops the line's last clause until it fits (§2).
+
+Five tabs stand beside the whole of MENU in a window of 612 units, four in 524 and three in 436.
+In a narrower one MENU gives up its cap and stands 98 units wide. At 578 units, the least the
+scope and the command card fit side by side, five tabs still have their 88.
+
+The row goes on yielding under that. From 569 units five tabs close up evenly, none under §11's
+44, their words at one size, the largest at which every one of them fits its tab, down to 9 px.
+Every word stands clear in its tab down to 465. From 444 the longest is wider than its tab in
+the Knights' face, the widest. The capsules keep 8 units apart down to 360, and from 351 they
+overlap.
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| The Bastion's page | a fifth tab while it is the page the card would return to (§9), 88 units like the rest |
+| A mission with no economy | `SQUAD` alone, in a capsule of one tab |
+| A selection box being dragged | the cap stays, though `Esc` lets go of the box first (§9.5): a box lasts one drag, and the cap would blink on each |
+| A strip readout's line held open | the cap stays, though a press of `Esc` on that readout closes its line first (§9.5): the press is the readout's own while it has the focus, and the next one opens the menu |
+| The menu the key opens | the shell's dialog in the plate VI card (rule 5), which the frames do not draw |
+
+**The depth ladder** (§8) is what stands in the ribbon's pane and on the water beside it,
+while a hull is in hand:
+
+| Part | What stands |
+| --- | --- |
+| Its pane | 30 units wide, 8 in from the window's edge, its top level with the orders panel's and its foot 8 over the readout's capsule. The tube is 12 wide down its middle with round ends, 14 in from the pane's top and foot, and runs from 0 to 3,000 m |
+| The water | each band its own, over the tube's dark glass: `#4696AA` at 42 % on the Shelf, `#28608C` at 46 % in the Mid-Water, `#162C56` at 60 % in the Abyssal, and the threat ink at 10 % in the Lid. A pale sheen runs down the tube's left side and a shade down its right |
+| The bounds | at 150, 400 and 1,800 m, a line 20 across, 4 past the tube each side, in the rim's colour at 65 % |
+| The Lid | hatched in the threat ink at 85 %, stripes 1.8 wide every 5, falling to the left |
+| The duct | hatched the other way in the tells ink at 90 %, stripes 1.4 wide every 4. The thermocline is a line 16 across at 1,200 m, in the same ink, dashed 3 on and 2 off |
+| A hull | a ring of 8.5 round a dot of 3.5, over a dark well, in the friendly ink, and in the threat ink while the water crushes it |
+| Its order | a ring of 8 in the friendly ink at 90 %, dashed 3 on and 2.4 off, at the depth ordered |
+| The depth ordered | `→ 1,200 m` beside that ring, 12 under its middle, in the data face at 12 px in the friendly ink |
+| The names | `LID` at 75 m, `SHELF` at 275, `MID` at 800, `ABYSS` at 2,400, and `DUCT` 16 over the thermocline. They stand on the open water 6 clear of the pane, in the body face at 12 px and weight 600, in the label ink, with `LID` in the threat ink and `DUCT` in the tells ink. They and the depth ordered wear the soft dark shadow the legend below does |
+
+The two hatches fall opposite ways and stand in two inks, so the Lid and the duct are told
+apart without their colours (§11). No tint carries a reading alone: a bound and a name say
+where each band is, in every colour-vision palette.
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| Under the water | the SIG tube's dark glass, where the frames have none. Without it the Lid's hatch falls to 2.4:1 over the brightest water in the deuteranopia palette, under rule 3's 3:1, so the four waters are a little deeper than drawn |
+| The duct | from 1,100 to 1,300 m, the game's bounds, where the frames hatch 1,120 to 1,290. Its hatch stops 2.5 short of the thermocline each side, since in the frames the line's dashes are lost in stripes of the same ink |
+| More hulls than one in hand | each has its ring and dot, and its order's ring. Every dot is drawn over every ring, and of each a crushed hull's last, so no hull hides another's warning. The first hull in hand, whose depth the readout gives, alone wears the frames' soft light round its ring |
+| Orders to more depths than one | each has its ring, and one figure stands: the first hull's in hand that has an order |
+| A hull far from its order | a hairline runs from ring to ring in the friendly ink at 45 %, as one ran from bar to bar before the glass |
+| The figure over a name | it moves up or down, the shorter way, until it is 13 clear of every name |
+| The figure under a panel | it loses its arrow where the orders panel or another would cover its end: `1,200 m` ends clear of the panel at x 96 in all four data faces. It is 12 px for that, where the frames' is 12.5 |
+| A short window | the names keep 13 from each other: `LID` moves up from `SHELF`, and `DUCT` down from `MID` towards its line. In a duct under 20 units tall the hatch stops an eighth of its height short of the thermocline, not 2.5, and one under 6 draws the thermocline alone, with no hatch and no name (§8). A tube under 75 units tall, where two names could not keep 13, is not drawn, nor its readout: that takes a window under 370 px tall |
+| A depth ordered just above the Directorate's line | is written over that line, 8 clear of it, in a window 922 px tall or more: so its 400 m line (the legend, below) stays whole, and the order reads on its own side of it. At 1,080 px that is any order from 310 m to the line, and none of them reads more than 12 from its ring. In a shorter window `SHELF` stands too near the line for it (the owner's call, 23 December 2026, #2182) |
+| A word on that line, in a shorter window | the line breaks round a name or a depth ordered whose middle is within 8 units of it, 4 clear each side. A depth ordered with its arrow takes the line to its end, so while one stands there only the line's start is left, at the tube: the bound still marks 400 m, and the legend's words still say what it costs. In a window of 768 px that is any order from 75 to 365 m. The line breaks and the figure stays: an order at 115 m there reads 32 units from its ring, and moved off the line it would read 41, under the line it is above |
+| The focus tick and the `Alt` preview (§8) | as they were: the tick a chevron in the text ink, its point just clear of a hull's ring, and the preview a bar across the tube in its own ink. The frames draw neither |
+
+**The orders panel stands from x 96**, where the frames have it, since the names at 12 px take
+the room it stood in at 67. It is 288 units wide from rim to rim, so its edge stays at x 384,
+clear of the centre of the water (§2). Its rows are 266 to 270 units wide by navy, where
+they were 288 while the band stood outside that width, so some wrap to a line more. With
+every row a mission has shown at once and its withheld list open, 104 of 116 panels kept their
+full type at 1,920 × 1,080 and 103 do now; at 1,366 × 768, 20 did and 16 do (§11,
+`docs/screenshots/issue-2182/orders-fit.mjs`). The owner kept it there on 23 December 2026,
+over rows as wide as before, which end the panel at x 402 to 406 (#2182).
+
+**The Directorate's legend** stands with the depth ladder, which a hull in hand draws, and
+at any depth that hull is at:
+
+| Part | What stands |
+| --- | --- |
+| Its line | at 400 m, dashed 2 units on and 2 off, from the ladder's tube to 4 short of the orders panel's edge, in the rim's colour at 55 % |
+| The short dash | the same line again, 18 units of it at 70 %, level with the depth readout and 10 clear of its capsule: the line's key |
+| Its words | 6 past the short dash, `above 400 m: −20% speed` over `hull bleeds to 85%`, 16 apart about the readout's middle, in the body face at 12 px in the label ink. They stand on the open water with no pane, so they take a soft dark shadow |
+
+The frames leave these open, or part from the game:
+
+| Case | Reading |
+| --- | --- |
+| The figures | in the body face with their words, as the Consortium's legend has them, where the frames set them in the data face |
+| A wider readout | the short dash and the words keep 10 clear of the capsule, so they move out as `· DUCT`, `· UNDER` or an `Alt` preview (§8) widens it |
+| A refusal or an armed key's prompt | the short dash and the words go where the hint's capsule (§2) would come within 8 units of them, and come back when it goes: the capsule answers a press and is brief, and the words never change |
+| A panel over the water | they go too while a floating panel (§2) stands within 8 units of them, and where the window ends within 8 of them. The mission log is the panel that does: it stands at the right, and takes the whole width of a window of 900 px and under. With no log up they stand in a narrow window too |
+| The line | stays on the ladder through all of these. In a window under 922 px tall it gives way to a word that stands on it, and a depth ordered there leaves its start alone ("The depth ladder", above) |
 
 ---
 
@@ -1603,7 +2160,7 @@ What the current client implements against this spec, so nobody re-implements wh
 
 | Requirement | Status |
 | --- | --- |
-| SIG meter, peak value, colour stops | Implemented to §3 — 240 × 12 at 1080p above its two-line readout, `SIG 042 / 100` zero-padded so the digit count never shifts, and the stops snapping at 30 and 65 rather than blending. The strip is 52 px to hold it, and the meter leads the strip: §3 puts it top-left and §1.4 makes it the one permanent element, so the stockpiles follow it. The value is the peak across the player's **units**: structures were folded in until #623, which pinned the meter at the loudest building a base owned, and the self-noise bed refused that figure and recomputed its own |
+| SIG meter, peak value, colour stops | Implemented — 240 × 12 at 1080p with its readout beside it in one row, centred on the strip: the value, the tube, then the second line, whose slot is held at `ALL 00 UNITS · 00 LOUD` so a changing count shifts nothing after it, as the mix's word's is at its longest. A strip that runs short gives up both rooms and `/ 100`, and past the clock half the tube and that line (§12.5, #2182). It stood above a two-line readout until the glass, whose rim band the second line reached. The readout is `SIG 042 / 100`, zero-padded so the digit count never shifts, and the stops snap at 30 and 65 rather than blending. The strip is the glass's 60 px pane and its 6 px margin, and the meter leads the strip: §3 puts it top-left and §1.4 makes it the one permanent element, so the stockpiles follow it. The value is the peak across the player's **units**: structures were folded in until #623, which pinned the meter at the loudest building a base owned, and the self-noise bed refused that figure and recomputed its own |
 | The meter's transient (§3) | Implemented — peak SIG is drawn solid and the burst it just came off as a lighter overlay that decays over 2.2 s, inked for the level it represents rather than the live one, so a ping's 95 reads as having entered the red band even once the bar has fallen back to amber |
 | `n units · m loud` (§3) | Implemented — *loud* is SIG over 60, counted from the player's own hulls |
 | §3's red-band crossing | Implemented (#623) — the meter flashes once on entry, with a static equivalent under reduced motion (§11), and the log records it: a `WentLoud` self-event, raised on the crossing edge by the loop that computes every hull's SIG and latched so a hull idling above the stop raises nothing after the first tick. Server-sent rather than derived on the client, because `peakSig` is a max and a second hull going loud under a louder one never moves it — the row names the hull that crossed, which the bar cannot |
@@ -1613,8 +2170,8 @@ What the current client implements against this spec, so nobody re-implements wh
 | Ping preview rings, ping commit | Implemented (hold `Alt`, `P`) |
 | Silent-running dimming | Implemented |
 | Depth ribbon, PR badge, unrecoverable-hull hatching | Implemented (the focus tick, and a click's depth since #1132; hold `Alt` to preview the click's cost) |
-| Thermocline on the ribbon, and the duct as a depth the focus can be put at (§8, #1132) | Implemented — cyan line at 1,200 m, duct shaded, `DUCT` / `UNDER` in the readout |
-| Sonar-scope minimap | Implemented — terrain, tier-fidelity returns, Echo Marks under them, sweep, range rings |
+| Thermocline on the ribbon, and the duct as a depth the focus can be put at (§8, #1132) | Implemented — cyan line at 1,200 m, dashed, the duct hatched in the same ink, `DUCT` / `UNDER` in the readout |
+| Sonar-scope minimap | Implemented — terrain, tier-fidelity returns, Echo Marks under them, sweep, range rings. Under the glass the block is a round glass 170 units across with no title, and the map's square is inscribed in its field (§5, #2182); the plate VI card keeps the square block |
 | Contact log | Implemented — DOM, live region, click-to-focus, every row including `MARK` (#214) |
 | Contact voices, per-tier | Implemented — pan authority by tier, biome voicing, faction timbre at Tier 3+. The **timbre is off by default** pending #731: the §8 families are built and do not yet sound like the materials §8 names, so a classified contact keeps the tier's thump and stops saying what it is. Everything the tiers carry besides identity — pan, range, freshness, the Tier-4 lock tone — is unchanged, and the class was never audio-only (§11's table) |
 | Self-noise bed, SIG band label, masking readout | Implemented — server-sent, never inferred |
@@ -1630,7 +2187,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | The shell — title, browse, setup, briefing, settings, credits | Implemented (§14) |
 | Mission runtime and the prologue | Implemented (#190) — one mission when it shipped, thirteen now; the campaign entry is a live door onto the board (#374) rather than the disabled placeholder it was |
 | The campaign board | Implemented (#374) — twenty-nine slots in three states, the prologue lane spanning four columns of seven, one tab stop with a roving `tabindex`, and every unbuilt slot `aria-disabled` and announced with its teaching target. The slot titles and teaching lines are transcribed from [campaign.md](campaign.md) §1 and §4–§7; which slots open is read off the shipped mission catalogue rather than written down, so a mission lights its own slot. `played` reads the progression record (#371, [campaign.md](campaign.md) §11) through a lookup the board is handed |
-| Objectives panel | Implemented (§10.5) — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
+| Objectives panel | Implemented (§10.5) — 288 px wide since #2182, its glass's band within that and from x 96 since the depth ladder's names took 12 px, each row a status icon and its word on a line of their own, with the counter and the countdown beside the word, over the reading and its gloss — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
 | Settings persistence and per-bus volume | Implemented (§14) — `localStorage`, applied at match mount |
 | Match browser, private rooms, join by code | Implemented (#193) — a listing names the water and the seat count and nothing else; solo and missions are private |
 | Menu music | Implemented (#194) — the port's own bed on the `music` bus, a different piece from the score |
@@ -1638,18 +2195,21 @@ What the current client implements against this spec, so nobody re-implements wh
 | Attention on the scope | Implemented (§5, #206, #209) — exposure wedge, under-fire pulse, idle marker, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
-| Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside SIG over 60 and the Directorate's beside a depth above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads; on the SOUR line the Directorate's waits, because the `·` after the depth leaves it no room. The card prints §7's speed penalty while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, on a third line of its own, and the Commune's `SPEED −20%` wears its mark. `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`). `rendererSmoke.test.ts` ("doctrine marks") holds all four |
+| Navy dress (§12.5) | In progress (#2182) — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, the tab row, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's 246 px console. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, the tab row and MENU, the depth ladder's marks and the Directorate's legend (§12.5, "What stands on the glass"). `rendererSmoke.test.ts` holds the last three ("the tab row and MENU on the glass", "the depth ladder's marks", "the Directorate's legend on the water"). Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
+| Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, also while the state line says SOUR, and never on that line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Both legends §12.5 adds are built, the Consortium's in the strip and the Directorate's at the depth ladder and beside its readout (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererSmoke.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623) — `you were pinged`, `under fire`, `idle — mined out`, `went loud` |
 | The passive exposure record (§10) | Implemented (#623) — an edge detector on the server-sent `ExposureReport` writes a row each time the best tier anyone holds on the player settles on a new value, in both directions: `you were heard`, `they have your bearing`, `they have you classified`, `they have you tracked`, `they lost you`. Under the `---` tier and carrying no bearing, range or focus, because the report is a tier and a count and a row that pointed anywhere would be inventing a listener. A tier has to hold for `PERSISTENCE.EXPOSURE_SETTLE_S` before the log claims it — the pass recomputes it at 5 Hz, and a hull parked on a detection threshold would otherwise write ten rows a second saying nothing |
 | The log's `MARK` row | Implemented (§10, #214) — residue derived by diffing the mark set by id, once per mark per match |
-| The console (§2) | Implemented — the 80 px bar is a 208 px console of four blocks: scope, selection, a 4 × 3 command card, and production. Production is no longer behind a tab at all; the block reads the player's own yards, one row per yard because a yard is one build line, and its estimate is divided by the Thermal Draw's satisfaction so a starved line's slip is visible rather than silent. The selection card moved inside its block, which is what ends its collision with the hint line |
-| The strip's readouts, explained (§2, §7) | Implemented (#724) — each readout on the permanent strip carries a line in §7's register: the quantity, what it is measured against, and what moves it. DOM rather than Pixi, for §10 and §11's reason — canvas text reaches no screen reader — so the renderer reports where each readout ended up and one transparent control is laid over each, reached by hover, by Tab and by a click. The lines quote no figure of their own: the grants are `BERTHS`, the stops are `SIG_BANDS`, the deficit is the draw report's own satisfaction, and the spoken name is the string the strip drew. Reported only when the strip changes, so the surface costs the frame nothing. A control takes its whole row band rather than the height of its glyphs — §11's 44 px floor is not reachable inside a 52 px strip holding two rows, and half of it is what is. A readout the strip has laid out off the canvas, or on top of another, is given no control at all — so the surface is silent about a number rather than wrong about it. Until #743 that happened well inside §11's range for a reason that was not the layout's: the rule dropping the map name and the clock measured the *second* row's right edge while the row that collided was the stockpile row, so the two readouts the strip permits to yield — an order authored in `EchoRenderer.drawHud` rather than here, §2 having a drop order for the console's blocks and none for this strip — were printed over the stockpile row rather than yielding. Since #743 the rule measures the row it governs — the first row's own right edge, the last draw segment included. Re-swept in a live match on the Ventfront Divide, on the 1,440 px canvas the browser drive opens, where nine readouts are on the strip: all nine are explained from 75% to **135%**, the map name goes at **150%** and the clock goes at **200%**. One residual the refusal could not see, because it was not a readout, is closed since #757: the draw meter's segments are `Graphics` rather than a recorded number, nothing recorded them, and so `acceptStrip` could refuse nothing for them — at 200% they print through the contact count, which kept a control over glyphs reading `███ontacts`, in the committed frame's 200% pair, before and after alike. The bar is part of the `DRAW` readout's own box now, the way §3's meter is part of the SIG readout's and for the same reason — [economy.md](economy.md) §2 makes the draw a rate that is never banked and the bar is how it says so — so the existing comparison sees it. Two consequences, both the rule this surface already had rather than a new one: a hover anywhere on the bar answers for the rate it belongs to, and where the bar and another readout are laid over each other **both** are refused, so the sweep's earlier clause — every readout still on the strip keeping its control at every scale — no longer holds at the scales where the strip overruns itself. On the 1,280 px canned strip of `rendererSmoke.test.ts`, where `DRAW 40/34` carries twelve segments, that is 150%; which scale it starts at is a fact about the fixture rather than about the product, as below. The same sweep before the change kept both readouts to 150% and then lost the explanations instead — six readouts at 175% and four at 200%, the rest drawn on top of one another. Which readouts are present at all is a fact about the fixture rather than about the product — `BIOMASS`, `CRYSTAL` and `TRACKED` each render only conditionally — so a fuller strip is wider than this one, and on an eleven-readout fixture the first row still overruns a 1,280 px canvas at 200%. **What a strip that cannot fit its own first row should give up, once the map name and the clock are both gone, is still a design call about a permanent instrument.** It is recorded and left, with frames under `docs/screenshots/issue-724/` and `docs/screenshots/issue-743/` |
+| The console (§2) | Implemented — the 80 px bar is a 246 px console of four blocks, 208 px until the glass (#2182): scope, selection, a 4 × 3 command card, and production. Production is no longer behind a tab at all, and what its block says of each yard is the production card's row below. The selection card moved inside its block, which is what ends its collision with the hint line |
+| The strip's readouts, explained (§2, §7) | Implemented (#724) — each readout on the permanent strip carries a line in §7's register: the quantity, what it is measured against, and what moves it. DOM rather than Pixi, for §10 and §11's reason — canvas text reaches no screen reader — so the renderer reports where each readout ended up and one transparent control is laid over each, reached by hover, by Tab and by a click. The lines quote no figure of their own: the grants are `BERTHS`, the stops are `SIG_BANDS`, the deficit is the draw report's own satisfaction, and the spoken name is the string the strip drew. Reported only when the strip changes, so the surface costs the frame nothing. A readout in the strip's right half opens its line leftwards, and a line takes half the window at most, so none runs off it. Since the glass gave `TRACKED` a cell after the draw's, its line had been cut in every window up to 1,440 px (#2182). A control took its whole row band rather than the height of its glyphs, since §11's 44 px floor was not reachable inside a 52 px strip holding two rows. Since the glass's cells (§12.5, "What stands on the glass", #2182) a cell's control spans the strip's 66 px, with its word or without it, and the mix's word takes the line it stands on, as the map's name and the clock do while both stand, 32 px at the least. That row is about 250 px wider at 100% than the meter column it replaced, so every scale below comes earlier. The row was taken from frames drawn at 1,920 px, where it fits. A readout the strip has laid out off the canvas, or on top of another, is given no control at all — so the surface is silent about a number rather than wrong about it. Until #743 that happened well inside §11's range for a reason that was not the layout's: the rule dropping the map name and the clock measured the *second* row's right edge while the row that collided was the stockpile row, so the two readouts the strip permits to yield — an order authored in `EchoRenderer.drawHud` rather than here, §2 having a drop order for the console's blocks and none for this strip — were printed over the stockpile row rather than yielding. Since #743 the rule measures the row it governs: the last cell's own right edge, the last draw segment included. Re-swept in a live match on the Ventfront Divide, on the 1,440 px canvas the browser drive opens, where nine readouts are on the strip: all nine are explained from 75% to **135%**, the map name goes at **150%** and the clock goes at **200%**. One residual the refusal could not see, because it was not a readout, is closed since #757: the draw meter's segments are `Graphics` rather than a recorded number, nothing recorded them, and so `acceptStrip` could refuse nothing for them — at 200% they print through the contact count, which kept a control over glyphs reading `███ontacts`, in the committed frame's 200% pair, before and after alike. The bar is part of the `DRAW` readout's own box now, the way §3's meter is part of the SIG readout's and for the same reason — [economy.md](economy.md) §2 makes the draw a rate that is never banked and the bar is how it says so — so the existing comparison sees it. Two consequences, both the rule this surface already had rather than a new one: a hover anywhere on the bar answers for the rate it belongs to, and where the bar and another readout are laid over each other **both** are refused, so the sweep's earlier clause — every readout still on the strip keeping its control at every scale — no longer holds at the scales where the strip overruns itself. On the 1,920 px canned strip of `rendererSmoke.test.ts`, where `DRAW 40/34` carries twelve segments, that was 140%. Since 23 December 2026 the strip gives the bar up before it reaches anything, as below. The same sweep before the change kept both readouts to 150% and then lost the explanations instead — six readouts at 175% and four at 200%, the rest drawn on top of one another. Which readouts are present at all is a fact about the fixture rather than about the product — `BIOMASS`, `CRYSTAL` and `TRACKED` each render only conditionally — so a fuller strip is wider than this one: the eleven-readout fixture's row overran a 1,920 px canvas at 200% until the strip had nine things to give up. What a strip that cannot fit its own row should give up was a design call about a permanent instrument, recorded with frames under `docs/screenshots/issue-724/` and `docs/screenshots/issue-743/`. The owner answered it in three calls, on 21 and 23 December 2026 (§12.5, "What stands on the glass", #2182): nine steps, from the room held for the mix's word to the meter's second line. Each is taken where the strip no longer fits without it, so how wide that is follows the cells. In Chromium, late in a match with 22 hulls, twelve of them loud, two stockpiles, the berths, a twelve-segment draw and the alert up (`docs/screenshots/issue-2182/strip.mjs`), the widest of the four navies takes them under 1,936, 1,925, 1,784, 1,697, 1,671, 1,545, 1,495, 1,360 and 1,240 units of HUD width. Under 925 its cells close on the count, and under 885 the alert's well reaches it. So at 100% a 1,440 px window and a 1,366 px one have given up seven things, a 1,280 px one eight and a 1,024 px one all nine, however loud the fleet is; in the middle game, with no alert, a 1,440 px one has given up four or five and keeps its clock. The second and third are the two a short word can delay: a fleet at SIG 40 keeps the name to 1,853 units and the labels to 1,712. On the canned 1,920 px strip of `rendererSmoke.test.ts`, with every readout up, the nine go at 103%, 104%, 105%, 111%, 113%, 122%, 126%, 137% and 150% |
 | The plate VI card, in match | Implemented — one `plate()` draws glass, one bevel, one halo, the header rule and corner registration ticks, and the top strip, console, blocks, selection card and ribbon all go through it. Rule 5's diagonal texture is one layer over the strip and the console, off the playfield (#1559), rebuilt only when the viewport or the palette changes |
-| The fleet block (§2) | Implemented — the console's fifth block. Two bands of 44 px chips over a census line: the hulls in hand when there are any and the control groups when there are not, so the block is never a grid of empty squares. Groups are chips rather than a list because four 44 px rows do not fit the block, and the floor is what matters — the chips are the pointer's route to a group, beside the digits §9 keeps fixed. The census counts own hulls and structures and nothing else |
+| The fleet block (§2) | Implemented — the glass frames' fleet card (§12.5, "The fleet card", #2182), 258 units wide: the census in the title row, then two hull chips, the keys of groups 1 to 5 and the idle row, each 44 units tall. Each that acts is a control hit-tested with the command card's, so a press and a hover take one route. Until the card the chips were drawn and a press on them did nothing, since the console takes every press on its glass. The census counts own hulls and structures and nothing else. `rendererSmoke.test.ts` ("the fleet card on the glass") holds it |
+| The command card (§2, §9) | Implemented — the glass frames' command card (§12.5, "The command card", #2182): 484 units wide where every block stands, from a 1,544 px window at 100%, and 380 under it, with the page and what it orders in the title row. A key carries its name, its bound key's cap and one line: why it is greyed, what a press breaks or costs, the state it is in, or what it does. The narrow key has no cap and no line of the last kind, and the hint line says both at either width. The names stood centred in the data face until the card, with a second line only for a price, a reason or a warning, and the deselect was a bare `✕`. `rendererSmoke.test.ts` ("the command card on the glass") holds it |
+| The production card (§2) | Implemented — the glass frames' production card (§12.5, "The production card", #2182): three rows of 44 units, one a yard and each a control that selects it, in codes under 392 units, in words from there, and from 580 with what production runs on in a column beside them. A yard fitting a refit or still under construction says so, and past three yards the last row counts the third and the rest. The block read a yard still under construction as idle, a refit as idle or as the hull waiting behind it, and left every yard past the third out. A line's time is divided by the Thermal Draw's satisfaction, so a starved line's slip is visible rather than silent |
 | The acoustic veil | Implemented (§4.5, #472) — a min-audible-SIG field over the player's own hulls and structures, shading the seabed, its props and its embers per vertex or instance on the mesh that was already there, so the effect spends no draw call and no triangle. World view only; the scope keeps §5's promise. A slider in Settings (§14) |
 | The scatter envelope on a contact reported from crystal (§4) | Not implemented — the rule it draws shipped server-side with #438 (two ears at 30° tell the truth); the wedge and its collapse are the client's half and are owed |
-| Priced buttons, and the reason a greyed one gives | Implemented (#351) — a button carries its whole price from the sum the server charges (`SUB 260+80c`), greys when any account falls short, and a press on it says which — *Abyssal Submersible: 80 crystal short* — on the hint bar, the way a locked key does (§7). Biomass is the third column ([economy.md](economy.md) §8), and it is spent like the other two now — seven hulls carry a `biomassCost` and `Match.produce` refuses a hull short in Biomass alone exactly as it refuses one short in Nodules |
+| Priced buttons, and the reason a greyed one gives | Implemented (#351) — a button carries its whole price from the sum the server charges, under its code (`SUB` over `260+80c`), greys when any account falls short, and a press on it says which — *Abyssal Submersible: 80 crystal short* — on the hint bar, the way a locked key does (§7). A key a mission's rule greys also says `withheld` on its own line, in its label's ink, in place of a price or a charge's depth (#2182). No key greys for silent running: under it the server pings, fires, dives, lays a mine or drops a charge and ends the silence, so `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live with `silent running` on their line in the asks ink, for the hulls the press sends, and the hint over each says the press breaks the silence (§7, #2182). Biomass is the third column ([economy.md](economy.md) §8), and it is spent like the other two now — seven hulls carry a `biomassCost` and `Match.produce` refuses a hull short in Biomass alone exactly as it refuses one short in Nodules |
 
 ---
 
@@ -2318,5 +2878,6 @@ renderer work rather than mixer work, so each names what it moves:
 - **[free-camera.md](free-camera.md)** — the freed camera §9's three new verbs drive, and why §5's scope box became the compass
 - **[campaign.md](campaign.md)** — the twenty-nine missions §14's board is a rendering of
 - **[concept-art/hud-mockups/](concept-art/hud-mockups/README.md)** — three directions for the in-match interface, each measured against the rules above: what it keeps, what it breaks, and what the break buys
-- **[concept-art/hud-materials/](concept-art/hud-materials/README.md)** — the second round: four materials for the chosen Console moment (brass, nacre, gunmetal, cyanotype), each keeping every information law and breaking the same four style rules
+- **[concept-art/hud-materials/](concept-art/hud-materials/README.md)** — the second round: four materials for the chosen Console moment (brass, nacre, gunmetal, cyanotype), each keeping every information law and breaking the same four style rules; built one per navy as §12.5's dress (#2178) and not accepted
+- **[concept-art/hud-liquid-glass/](concept-art/hud-liquid-glass/README.md)** — the third direction, drawn over five rounds: one glass on the Console's seats, each navy a tint; taken as §12.5's dress on 20 December 2026 (#2182)
 - **[tech-stack.md](tech-stack.md)** — why the client is allowed so little

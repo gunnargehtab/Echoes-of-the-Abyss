@@ -875,6 +875,62 @@ export function columnOf(rules: CssRule[], element: Element): number | undefined
 }
 
 /**
+ * The column tracks of a grid element as written, in order, for a test that
+ * has to ask which of them is flexible rather than only how each is floored.
+ */
+export function columnTracks(rules: CssRule[], element: Element): string[] {
+  let columns: string | undefined;
+  for (const rule of boxRulesFor(rules, element, TRACK_PROPERTIES)) {
+    for (const [property, value] of rule.declarations) {
+      if (property === 'grid-template-columns') columns = value;
+    }
+  }
+  if (columns === undefined) {
+    throw new Error(
+      `cssBox found no \`grid-template-columns\` on \`${element.classes.join('.')}\``
+    );
+  }
+  return topLevel(columns, 'space');
+}
+
+/**
+ * The columns a child spans, 1-based, against a template of `count` tracks,
+ * or undefined when nothing places it.
+ *
+ * `columnOf` reads the single integer only; this reads the span forms `N / M`
+ * and `N / -1` as well, which is how the orders row has placed its reading
+ * since #2182. Every other form still throws, for `columnOf`'s reason.
+ */
+export function columnSpanOf(
+  rules: CssRule[],
+  element: Element,
+  count: number
+): number[] | undefined {
+  const properties = new Set(['grid-column', 'grid-column-start', 'grid-area']);
+  let placement: string | undefined;
+  for (const rule of boxRulesFor(rules, element, properties)) {
+    for (const [property, value] of rule.declarations) {
+      if (property === 'grid-area') {
+        throw new Error(`cssBox does not model \`grid-area: ${value}\``);
+      }
+      if (properties.has(property)) placement = value;
+    }
+  }
+  if (placement === undefined) return undefined;
+  const span = /^(\d+)(?:\s*\/\s*(-?\d+))?$/.exec(placement.trim());
+  if (span === null) {
+    throw new Error(`cssBox cannot read the placement \`grid-column: ${placement}\``);
+  }
+  const start = Number(span[1]);
+  const written = span[2] === undefined ? start + 1 : Number(span[2]);
+  // A negative line counts back from the explicit grid's last line, `count + 1`.
+  const end = written < 0 ? count + 2 + written : written;
+  const columns: number[] = [];
+  for (let c = start; c < end; c++) columns.push(c);
+  return columns;
+}
+
+/**
  * Every declaration that decides whether a word too long for its box may be
  * **broken**.
  *

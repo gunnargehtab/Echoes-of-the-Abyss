@@ -22,6 +22,8 @@
  */
 
 import type { OwnUnit } from '@echoes/shared';
+import { GlassBacking } from './GlassBacking.tsx';
+import { statusIcon } from './statusIcon.tsx';
 
 /**
  * What the harvester row says, when it says anything.
@@ -95,6 +97,7 @@ export function SkirmishOrders({ seated, harvest = null }: SkirmishOrdersProps) 
   const alone = seated < 2;
   return (
     <section className="objectives" aria-label="Orders">
+      <GlassBacking small noDrop />
       <header className="objectives-title">
         <span>ORDERS</span>
       </header>
@@ -103,6 +106,7 @@ export function SkirmishOrders({ seated, harvest = null }: SkirmishOrdersProps) 
           commander walks out. */}
       <div className="objectives-body" role="status" aria-live="polite">
         <p className="objectives-row pending">
+          {statusIcon('open')}
           <span className="objectives-status">{alone ? 'none' : 'win'}</span>
           <span className="objectives-text">
             {alone
@@ -117,6 +121,7 @@ export function SkirmishOrders({ seated, harvest = null }: SkirmishOrdersProps) 
         </p>
         {harvest?.kind === 'opening' && (
           <p className="objectives-row pending">
+            {statusIcon('open')}
             <span className="objectives-status">income</span>
             <span className="objectives-text">Your harvester is working a field</span>
             <span className="objectives-gloss">
@@ -126,6 +131,7 @@ export function SkirmishOrders({ seated, harvest = null }: SkirmishOrdersProps) 
         )}
         {harvest?.kind === 'waiting' && (
           <p className="objectives-row pending">
+            {statusIcon('open')}
             <span className="objectives-status">idle</span>
             <span className="objectives-text">
               {harvest.count === 1

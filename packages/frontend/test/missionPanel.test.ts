@@ -36,7 +36,8 @@ import {
   borderBoxWidth,
   boxRulesFor,
   columnFloors,
-  columnOf,
+  columnSpanOf,
+  columnTracks,
   parseCss,
   resolveBox,
   rulesTargeting,
@@ -504,6 +505,39 @@ describe('the objectives panel: whose words these are', () => {
     }
   });
 
+  it('draws the row’s state as a shape beside its word (§10.5, #2182)', async () => {
+    // A dashed ring while the row is in play, a ring round a dot once it is
+    // met, a crossed ring once it is lost: a third way to tell the states
+    // apart beside the word and the ink, which §11 asks never to be the only
+    // one. Hidden from the screen reader, which already hears the word.
+    const statuses = [ObjectiveStatus.Pending, ObjectiveStatus.Met, ObjectiveStatus.Failed];
+    const { rendered } = await panel(
+      missionView({
+        objectives: statuses.map((status, i) => objective({ id: `o${i}`, status })),
+        markers: [],
+      })
+    );
+    try {
+      const icons = rendered.allByClass('objectives-icon');
+      assert.equal(icons.length, 3, 'one icon a row');
+      const shape = (icon: ReactTestInstance): string => {
+        const parts = icon.children.filter(
+          (child): child is ReactTestInstance => typeof child !== 'string'
+        );
+        const ring = parts.find((part) => part.type === 'circle' && part.props.r === '5.5');
+        assert.ok(ring !== undefined, 'every state draws the ring');
+        if (ring.props.strokeDasharray !== undefined) return 'dashed';
+        if (parts.some((part) => part.type === 'circle' && part.props.r !== '5.5')) return 'dot';
+        if (parts.some((part) => part.type === 'path')) return 'cross';
+        return 'bare';
+      };
+      assert.deepEqual(icons.map(shape), ['dashed', 'dot', 'cross']);
+      for (const icon of icons) assert.equal(icon.props['aria-hidden'], 'true');
+    } finally {
+      await rendered.unmount();
+    }
+  });
+
   it('says a rule is kept, never met, and does not dim it', async () => {
     // §10.5 (#1883): a rule is true now and can stop being true. Sorrowgate's
     // silence order read *met* twenty-one seconds in, and dimmed like a task
@@ -675,17 +709,16 @@ describe('the objectives panel: a hold that ends on its own', () => {
     }
   });
 
-  it('puts the countdown under the status word, never in the counter’s track', async () => {
-    // #1622: in the counter's track the figure narrowed the reading, and the
-    // line that cost overflowed Sorrowgate's panel during a silence debt and
-    // Convocation's during a stalled walk. Under the status word it costs none
-    // (§10.5): beside the gloss where there is one, else at the reading's foot
-    // a status line down, so a one-line reading grows rather than overprints.
+  it('puts the countdown on the status word’s line, never in the reading’s', async () => {
+    // #1622: in the counter's old track the figure narrowed the reading, and
+    // the line that cost overflowed Sorrowgate's panel during a silence debt
+    // and Convocation's during a stalled walk. Since #2182 the status word has
+    // a line of its own over the reading, and the figure stands on it after
+    // the counter, so it adds no line whether the row has a gloss or not
+    // (§10.5).
     const rules = parseCss(APP_CSS);
     const PLACEMENT = new Set(['grid-column', 'grid-row', 'margin-top']);
     const placed = (classes: string[]) => {
-      // Last wins in source order, which is the cascade here: the `glossed`
-      // rule follows the plain one and is the more specific of the two.
       const last = new Map<string, string>();
       for (const rule of rulesTargeting(
         rules,
@@ -698,21 +731,20 @@ describe('the objectives panel: a hold that ends on its own', () => {
       }
       return Object.fromEntries(last);
     };
-    assert.deepEqual(placed(['objectives-clock']), {
-      'grid-column': '1',
-      'grid-row': '1',
-      'margin-top': 'calc(0.58rem * 1.5)',
-    });
-    // The status word is placed too: an auto-flowed one finds the clock's
-    // cell taken and opens a track at the row's right, which narrowed
-    // Convocation's reading by a line in the browser (#1622).
-    assert.deepEqual(placed(['objectives-status']), { 'grid-column': '1', 'grid-row': '1' });
-    assert.deepEqual(placed(['objectives-clock', 'glossed']), {
-      'grid-column': '1',
-      'grid-row': '2',
-      'margin-top': '0',
+    // The word, the counter and the clock on the first line, in that order;
+    // the reading and the gloss under them from the word's column to the end.
+    assert.deepEqual(placed(['objectives-status']), { 'grid-column': '2', 'grid-row': '1' });
+    assert.deepEqual(placed(['objectives-progress']), { 'grid-column': '3', 'grid-row': '1' });
+    assert.deepEqual(placed(['objectives-clock']), { 'grid-column': '4', 'grid-row': '1' });
+    assert.deepEqual(placed(['objectives-text']), { 'grid-column': '2 / -1', 'grid-row': '2' });
+    assert.deepEqual(placed(['objectives-gloss']), {
+      'grid-column': '2 / -1',
+      'grid-row': '3',
+      'margin-top': '2px',
     });
 
+    // One rule for the clock, whatever the row holds: the `glossed` variant
+    // that moved it beside the gloss is gone with the column it sat in.
     const { rendered } = await panel(
       missionView({
         objectives: [hold({ gloss: 'Hold under the arch until it falls.' })],
@@ -722,8 +754,7 @@ describe('the objectives panel: a hold that ends on its own', () => {
     );
     try {
       const clock = rendered.byClass('objectives-clock');
-      const classes = String((clock.props as { className: string }).className).split(' ');
-      assert.ok(classes.includes('glossed'), 'a glossed hold puts its figure beside the gloss');
+      assert.equal((clock.props as { className: string }).className, 'objectives-clock');
     } finally {
       await rendered.unmount();
     }
@@ -1194,10 +1225,10 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
    * `n of m` the mission was counting with (#752).
    *
    * It is the width to lead with because it is the one that was measured, not
-   * because it is any kind of bound — the panel is `min(340px, 32vw /
-   * --ui-scale)` unconditionally and `46vw` under `@media (max-width: 900px)`,
-   * so it is *wider* than 340 at a 900 px viewport and narrower on a small
-   * one. The fault does not depend on the number either way: under
+   * because it is any kind of bound — the panel is `min(288px, 32vw /
+   * --ui-scale)` unconditionally since #2182 and `46vw` under `@media
+   * (max-width: 900px)`, so it is *wider* than 340 at a 900 px viewport and
+   * narrower on a large one. The fault does not depend on the number either way: under
    * `content-box` a row overflows its body by the sum of its padding whatever
    * that body measures, and under `border-box` it fits for the same reason.
    * The last test here holds that independence rather than leaving it as an
@@ -1355,9 +1386,10 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
     // an absurdly narrow one. 46vw of a 900px viewport is 414, and that is the
     // body's content width rather than 414 less the panel's 1px borders:
     // `.objectives` sets no `box-sizing` either, so it is content-box and its
-    // border sits outside the width it declares. The live client agrees — the
-    // unconditional `min(340px, …)` reads back as a body of 340, not 338.
-    for (const containerContentWidth of [BODY_WIDTH, 414, 120]) {
+    // border sits outside the width it declares. The live client agreed — the
+    // unconditional `min(340px, …)` read back as a body of 340, not 338 — and
+    // 288 is that rule's width since #2182.
+    for (const containerContentWidth of [BODY_WIDTH, 288, 414, 120]) {
       assert.ok(
         borderBoxWidth({ css: APP_CSS, element: row, containerContentWidth }) <=
           containerContentWidth,
@@ -1388,18 +1420,31 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
 
     for (const row of rows) {
       const floors = columnFloors(rules, row);
+      const tracks = columnTracks(rules, row);
       for (const authored of ['objectives-text', 'objectives-gloss']) {
-        const column = columnOf(rules, {
-          tag: 'span',
-          classes: [authored],
-          ancestors: [...ANCESTORS, { tag: row.tag, classes: row.classes }],
-        });
-        assert.notEqual(column, undefined, `.${authored} is placed in a column of its own`);
-        const floor = floors[(column as number) - 1];
+        const span = columnSpanOf(
+          rules,
+          {
+            tag: 'span',
+            classes: [authored],
+            ancestors: [...ANCESTORS, { tag: row.tag, classes: row.classes }],
+          },
+          tracks.length
+        );
+        assert.notEqual(span, undefined, `.${authored} is placed in a column of its own`);
+        // Since #2182 the reading spans from the status word's track to the
+        // row's end. The `auto` tracks it crosses are content-floored, and that
+        // is safe only because it also spans a flexible track floored at 0: the
+        // grid sizes its other tracks without an item that spans a flexible
+        // one, so the token reaches neither the word's track nor the counter's.
+        const flexible = (span as number[]).filter((c) =>
+          /^minmax\(0,\s*[\d.]+fr\)$/.test(tracks[c - 1]!)
+        );
+        assert.equal(flexible.length, 1, `.${authored} spans one flexible track floored at 0`);
         assert.equal(
-          floor.kind,
+          floors[flexible[0]! - 1]!.kind,
           'definite',
-          `a ${row.tag} row puts .${authored} in a track floored by ${JSON.stringify(floor)}`
+          `a ${row.tag} row puts .${authored} over a track floored by ${JSON.stringify(floors)}`
         );
       }
     }
@@ -1449,10 +1494,10 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
           checked += 1;
         }
       }
-      // Two spans in every row, a gloss in one of the five and a counter in
-      // three: the arithmetic is here so that a shape quietly dropping out of
-      // `shapes()` fails rather than shrinking what this walks.
-      assert.equal(checked, 14, 'every child of every shape was asked');
+      // An icon and two spans in every row, a gloss in one of the five and a
+      // counter in three: the arithmetic is here so that a shape quietly
+      // dropping out of `shapes()` fails rather than shrinking what this walks.
+      assert.equal(checked, 19, 'every child of every shape was asked');
     } finally {
       await rendered.unmount();
     }
@@ -1488,6 +1533,7 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
       let authored = 0;
       let counters = 0;
       let templated = 0;
+      let icons = 0;
       for (const row of rows) {
         const parent = {
           tag: String(row.type),
@@ -1512,6 +1558,12 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
             continue;
           }
 
+          // The status icon (§10.5, #2182) holds no words to break.
+          if (classes.includes('objectives-icon')) {
+            icons += 1;
+            continue;
+          }
+
           // The counter is the one cell that must *not* break. `4 of 3` split
           // over three lines is the same illegibility one column along, and it
           // is also what lets the third track be `auto` at all.
@@ -1521,24 +1573,20 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
             continue;
           }
 
-          // The status word is templated (`STATUS_WORD`) and sits in a track
-          // that is `calc(3.2rem * var(--panel-type, 1))` — a *fixed* width
-          // that shrinks above 100% UI scale while the word's `0.58rem` does
-          // not. So it must not break either, for the counter's reason, and
-          // asserting it is what stops this declaration being written on
-          // `.objectives-row > *` again: there it reached this cell too and
-          // broke `PENDING` into `PENDIN` / `G` from about 119% up, on
-          // shipping content with no token in it.
+          // The status word is templated (`STATUS_WORD`). Until #2182 it sat
+          // in a `calc(3.2rem * var(--panel-type, 1))` track that shrank above
+          // 100% UI scale while the word's `0.58rem` did not. It must not
+          // break either, for the counter's reason, and asserting it is what
+          // stops this declaration being written on `.objectives-row > *`
+          // again: there it reached this cell too and broke `PENDING` into
+          // `PENDIN` / `G` from about 119% up, on shipping content with no
+          // token in it.
           assert.deepEqual(
             classes,
             ['objectives-status'],
             `unclassified cell .${classes.join('.')}`
           );
-          assert.equal(
-            wordBreaking(rules, element).kind,
-            'refuses',
-            'the status word may break, and its track shrinks above 100% scale'
-          );
+          assert.equal(wordBreaking(rules, element).kind, 'refuses', 'the status word may break');
           templated += 1;
         }
       }
@@ -1547,8 +1595,8 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
       // quietly dropping out of `shapes()` fails rather than shrinking what
       // this walks.
       assert.deepEqual(
-        { authored, counters, templated },
-        { authored: 6, counters: 3, templated: 5 }
+        { authored, counters, templated, icons },
+        { authored: 6, counters: 3, templated: 5, icons: 5 }
       );
     } finally {
       await rendered.unmount();

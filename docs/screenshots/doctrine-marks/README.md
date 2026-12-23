@@ -19,5 +19,6 @@ the first free navy.
   Caisson selected. `ENGAGE` carries §9's `+25 SIG`, unmarked: a kinetic shot is the
   general case. Twice actual size.
 
-The Commune's, the Directorate's and the Knights' marks are not pictured: a drive cannot
-choose a navy before it readies. Both are held by `rendererSmoke.test.ts`, "doctrine marks".
+The Commune's, the Directorate's and the Knights' marks are not pictured: when these were
+taken a drive could not choose a navy before it readied (`drive.mjs --faction` now does).
+The frames also predate the glass (#2182), so the chrome in them is plate VI's. Both are held by `rendererSmoke.test.ts`, "doctrine marks".

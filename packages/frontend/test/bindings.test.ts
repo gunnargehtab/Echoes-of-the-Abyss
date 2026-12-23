@@ -5,7 +5,7 @@
  * document already settled. §9 records two binding conflicts it resolved on
  * purpose — order queueing versus the ping preview, control groups versus unit
  * production — and both were resolved *in favour of a mouse interaction or a
- * control with no alternative route*. A rebinder that hands those keys out
+ * control nothing else gives whole*. A rebinder that hands those keys out
  * again does not fail loudly: it makes a click quietly stop meaning what it
  * meant, with no key to press and notice.
  *
@@ -136,10 +136,10 @@ describe('the shipped layouts', () => {
 });
 
 describe('the two conflicts §9 already settled', () => {
-  it('refuses the digits, which control groups have no alternative to', () => {
+  it('refuses the digits, the only route to assign a control group', () => {
     // "Control groups and unit production were both assigned to the digits;
     // control groups keep them, because production also has the command bar's
-    // UNITS tab and control groups have no alternative route at all."
+    // yard pages, and nothing but a digit assigns a group or recalls 6 to 9."
     for (let digit = 1; digit <= 9; digit++) {
       assert.equal(isBindable(`Digit${digit}`), false, `Digit${digit} was bindable`);
     }
