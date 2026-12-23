@@ -13819,12 +13819,12 @@ export class EchoRenderer {
     for (const loss of this.losses) {
       const t = (now - loss.atMs) / LOSS_MARK_MS;
       if (t >= 1) continue;
-      const [x, y, arm] = [loss.x * k, loss.y * k, 4];
+      const [x, y, arm] = [loss.x * k, loss.y * k, 5];
       og.moveTo(x - arm, y - arm)
         .lineTo(x + arm, y + arm)
         .moveTo(x + arm, y - arm)
         .lineTo(x - arm, y + arm)
-        .stroke({ width: 1.5, color: UI.threat, alpha: 0.9 * Math.min(1, (1 - t) * 4) });
+        .stroke({ width: 2, color: UI.threat, alpha: 0.95 * Math.min(1, (1 - t) * 4) });
     }
 
     // The idle marker: a dim slow breath on a harvester with nothing to do —

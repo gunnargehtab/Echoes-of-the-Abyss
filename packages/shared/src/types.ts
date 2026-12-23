@@ -1049,9 +1049,9 @@ export interface SelfEvent {
  * One thing of the player's own that is gone, told whole.
  *
  * By the snapshot that carries it the thing is in no list, and the one before may
- * not have it either: of 589 losses counted, one was a site laid and shot down inside
- * a single Echo pass (#2233). So the event says what it was and where, and nobody has
- * to look it up.
+ * not have it either: of 589 losses counted, one was a building begun and gone inside a
+ * single Echo pass (#2233). So the event says what it was and where, and nobody has to
+ * look it up.
  */
 export interface Loss {
   /** What a hull was. One of this and `structure` is always there. */

@@ -584,10 +584,10 @@ export class SelfMixer {
         return true;
       }
       case SelfEventKind.Lost:
-        // One, however many went: a Freighter takes six hulls with it on one tick,
-        // and a fight that is being lost loses them seconds apart. The log has a
-        // row for each. What took it is not said here: a cue for each cause would
-        // be five sounds to learn, for something the player can only look up.
+        // One, however many went: a Freighter can take six hulls down with it on
+        // one tick, and a fight that is being lost loses them seconds apart. The
+        // log has a row for each, and what took it: a cue for each cause would be
+        // five sounds to learn, for news nobody can act on.
         if (!this.once(event.kind, tick)) return false;
         this.sink.loss(now);
         this.raise('self', now, LOSS_S);

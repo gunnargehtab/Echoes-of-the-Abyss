@@ -782,8 +782,8 @@ are one knock and a row each (§5).
 **A loss is told whole** (#2233). `Match.reap` is the one place a death is made real, so it is
 where `Lost` is raised, and all 589 of those counted were told, once each. The event says what the
 thing was, where it went down, and what took it when that was the water, the depth or a sinking
-carrier. The client cannot look it up: by then it is in no list, and one of the 589, a site laid
-and shot down between two snapshots, never had been.
+carrier. The client cannot look it up: by then it is in no list, and one of the 589, a
+building begun and gone between two snapshots, never had been.
 
 **The Lid has a voice.** "The Lid" above is implemented on the self bus: a second continuous
 bed alongside §4's plant bed rather than a mode of it, because a silent hull can be souring

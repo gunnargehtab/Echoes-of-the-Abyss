@@ -295,7 +295,7 @@ cue('breaking-silence', 'self', { events: happened(SelfEventKind.BreakSilence) }
 cue('breaking-silence-x8', 'self', { events: happened(SelfEventKind.BreakSilence, 8) });
 cue('blow', 'self', { events: happened(SelfEventKind.Damaged) });
 cue('loss', 'self', { events: happened(SelfEventKind.Lost) });
-/** A Freighter and the six hulls in it, which is one loss to the ear. */
+/** A Freighter and as many hulls as it can hold, which is one loss to the ear. */
 cue('loss-x7', 'self', { events: happened(SelfEventKind.Lost, 7) });
 /** And of a hull that one blow finished, which is heard with the blow. */
 cue('loss-to-a-blow', 'self', {
