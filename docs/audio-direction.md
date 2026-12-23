@@ -603,7 +603,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A thermal vent, and in Silent Running | -30, -24 | |
 | Residue in Silent Running, one kind or all four | -35 to -38 | -33 to -36 |
 | Crystal, and in Silent Running | -45, -39 | |
-| Score, hull creak to full plant | -45, -43, -40, -36 | -37 to -28 |
+| Score, hull creak to full plant | -45, -43, -39, -36 | -39 to -26 |
 | #663's scene at SIG 35, and at SIG 80 | -25, -22 | -18, -18 |
 
 Two runs agree to about half a decibel, since the noise in the mix is not the same noise. The
@@ -844,7 +844,7 @@ heard at where a Spore Veil takes from it, so a picket in kelp would be the comm
 the commander's own beside a veil a picket's (#2229).
 
 **Measured** in the headless client, in the prologue and in a skirmish, with eight contact voices
-sounding: **0.1-0.2 ms** per Echo tick at the median and 0.3 ms at the ninetieth percentile,
+sounding: **0.1-0.2 ms** per Echo tick at the median and 0.3 to 0.5 ms at the ninetieth percentile,
 against the 1 ms budget. A match's first tick goes over it, at 3 to 6 ms, because that is the one
 that builds eight voices at once. Any other that does has built nothing, and was waiting on the
 rest of the page. The engine reports both the worst case and the most recent tick, because a budget
