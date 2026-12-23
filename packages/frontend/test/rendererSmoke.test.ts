@@ -6228,12 +6228,13 @@ describe('renderer smoke test: the strip explains itself', () => {
     }
   });
 
-  it('gives a thing up for want of room alone, from the fourth step on, whatever the fleet', async () => {
+  it('takes the same step from the fourth on, whatever the second line says', async () => {
     // The same rule over the whole second line (docs/ui-ux.md §12.5): with the
     // word held and the counts left as they stood, a tenth hull over SIG 60
     // took the digit's width, and with it the clock or half the tube. The gap
     // is a digit wide, too narrow for a walk by scale, so the strip is asked
-    // for its step at every width it is drawn at.
+    // for its step at every width it is drawn at. The cells read the same for
+    // every fleet here: `BERTHS` and the rest take steps by their own figures.
     const booted = await boot({ width: STRIP_WIDTH_PX });
     booted.chart.setStatus('connected');
     const base = cannedSnapshot();

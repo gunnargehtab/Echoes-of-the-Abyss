@@ -11023,7 +11023,7 @@ export class EchoRenderer {
    * owner put its held room before the name and the words, so a short word may
    * keep them. A strip with no room for the longest word even without them is
    * measured with §3's second line at its widest from there on, so nothing past
-   * them turns on how loud the fleet is (docs/ui-ux.md §12.5). Measured with
+   * them turns on what that line says (docs/ui-ux.md §12.5). Measured with
    * the line as it stood, the tube went to half its length as the peak passed
    * 40, or as a tenth hull passed 60.
    */

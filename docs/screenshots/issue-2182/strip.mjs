@@ -54,7 +54,7 @@ export default async ({ page }) => {
     };
     EchoRenderer.prototype.stripStage = function (width, ...rest) {
       const step = stripStage.call(this, width, ...rest);
-      // Measured as `stripStage` measures: the word at its longest, but for two steps.
+      // Measured as `stripStage` measures: the second line at its widest, but for two steps.
       const needs = Array.from({ length: 10 }, (_, k) =>
         Math.ceil(this.stripNeeds(k, ...rest, k !== 1 && k !== 2))
       );

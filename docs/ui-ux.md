@@ -1819,7 +1819,8 @@ the one before gave up:
 2. The map's name.
 3. Every cell's label, `CONTACTS` among them. A cell keeps its icon, and its value stands
    on the field's middle, the clock's with them.
-4. The room held for the count. The cells after it move when the count changes.
+4. The room held for the count. The cells after it move when the count changes. Under a
+   mission's order `ALL` fills that room, so the next step goes with this one.
 5. The draw's segments. The cell keeps made over asked, in threat ink short of it.
 6. `/ 100`. The scale under the tube still ends there.
 7. The clock. The log still stamps each row with the time.
@@ -1831,15 +1832,17 @@ the one before gave up:
 
 Nothing gives way after that, since every mark left is a live number.
 
-How loud the fleet is changes nothing that stands past the words. The first three steps are
+What the second line says changes nothing that stands past the words. The first three steps are
 measured with the mix's word as it is: the owner put its held room before the name and the
 labels, so a short word may keep what a long one costs. A strip with no room for the longest
-word even without the labels is measured with the second line at its widest from there on:
-that word, and two figures in each count. The plant and the counts then move the cells and
-nothing else. Measured with the line as it stood, the tube went to half its length as the
-peak passed 40, or as a tenth hull passed 60, and a louder fleet showed a shorter bar. The
-price is a quiet fleet's: late in a match it has no clock at 1,440 px and half a tube at
-1,280, where its own short word would have left them room.
+word even without the labels is measured with the second line at its widest from there on: that
+word, and two figures in each count. The plant and the counts then move the cells and nothing
+else. Measured with the line as it stood, the tube went to half its length as the peak passed
+40, or as a tenth hull passed 60, and a louder fleet showed a shorter bar. The price is a quiet
+fleet's: late in a match it has no clock at 1,440 px and half a tube at 1,280, and at 1,280 it
+opens without the draw's segments, where its own short line would have left them room. The
+cells still take steps as their own figures grow, `BERTHS` at the tenth berth or a stockpile at
+1,000, and as the alert comes up.
 
 The owner set the order in three calls (#2182). Two, on 21 December 2026, put the word's
 held room first, then the name, the cells' words and the clock: a narrow window loses words
