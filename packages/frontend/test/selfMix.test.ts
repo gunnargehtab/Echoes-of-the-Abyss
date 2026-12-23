@@ -61,6 +61,7 @@ function recorder() {
   const sourMixes: SourMix[] = [];
   const stirs: { gain: number; pan: number; news: boolean }[] = [];
   const bursts: BurstHeard[] = [];
+  const burstLevels: number[] = [];
   const sink: SelfSink = {
     bed: () => calls.push('bed'),
     world: (gain, _now, rampS) => {
@@ -79,9 +80,23 @@ function recorder() {
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
     stir: ({ gain }, pan, news) => stirs.push({ gain, pan, news }),
-    eruption: (_at, pan, near, caught) => bursts.push({ pan, near, caught }),
+    eruption: (_at, burst, level) => {
+      bursts.push(burst);
+      burstLevels.push(level);
+    },
   };
-  return { sink, calls, worldGains, worldRamps, returns, guns, sourMixes, stirs, bursts };
+  return {
+    sink,
+    calls,
+    worldGains,
+    worldRamps,
+    returns,
+    guns,
+    sourMixes,
+    stirs,
+    bursts,
+    burstLevels,
+  };
 }
 
 function frame(over: Partial<SelfAudioFrame> = {}): SelfAudioFrame {
@@ -1172,13 +1187,29 @@ describe('an eruption (#2234)', () => {
   });
 
   it('goes off once a tick, as the one with a hull over it', () => {
-    const { sink, bursts } = recorder();
+    const { sink, bursts, burstLevels } = recorder();
     const mixer = new SelfMixer(sink);
     const weather: BurstHeard = { pan: 0.2, near: 0.9, caught: false };
     const under: BurstHeard = { pan: -0.5, near: 0.1, caught: true };
     mixer.update(frame({ tick: 12, bursts: [weather, under] }), 0);
     assert.deepEqual(bursts, [under]);
+    assert.deepEqual(burstLevels, [1], 'whole, however far off the player is looking');
     assert.equal(mixer.rungAt(0.5), 'self');
+  });
+
+  it('is never as loud with nobody over it, though Silent Running opens the water', () => {
+    // Six decibels is what weather is down by, and what the posture opens the bus by (§4).
+    const { sink, worldGains, burstLevels } = recorder();
+    const mixer = new SelfMixer(sink);
+    const beside: BurstHeard = { pan: 0, near: 1, caught: false };
+    for (let i = 1; i <= 2; i++) {
+      const silent = { fleetSig: 4, silentRunning: true };
+      mixer.update(frame({ tick: 12 * i, ...silent, bursts: [beside] }), i * 5);
+      mixer.applyChain(null, i * 5);
+    }
+    const water = worldGains.at(-1)!;
+    assert.ok(water > 1.9, `the water stands at ${water}, which is not open`);
+    assert.ok(burstLevels[1]! * water <= 0.5 + 1e-9, `${burstLevels[1]! * water} of a hull's own`);
   });
 
   it('is weather with nobody over it: the nearer of two, and it holds nothing down', () => {

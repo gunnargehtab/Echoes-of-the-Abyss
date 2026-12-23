@@ -26,6 +26,7 @@ import {
 import {
   BURST_S,
   STIR_NEWS_S,
+  burstLevelFor,
   stirMixFor,
   type BurstHeard,
   type StirInput,
@@ -286,8 +287,8 @@ export interface SelfSink {
   sourBite(at: number): void;
   /** A vent working up under a hull — §4, "An eruption". State, but for the first of it. */
   stir(mix: StirMix, pan: number, news: boolean, now: number): void;
-  /** A vent going off. `caught` is with a hull of the player's over it. */
-  eruption(at: number, pan: number, near: number, caught: boolean): void;
+  /** A vent going off, struck as hard as `level`. */
+  eruption(at: number, burst: BurstHeard, level: number): void;
 }
 
 export class SelfMixer {
@@ -558,7 +559,7 @@ export class SelfMixer {
       (a, b) => Number(b.caught) - Number(a.caught) || b.near - a.near
     );
     if (burst === undefined) return;
-    this.sink.eruption(now, burst.pan, burst.near, burst.caught);
+    this.sink.eruption(now, burst, burstLevelFor(burst, this.worldGain));
     this.count('Eruption');
     if (burst.caught) this.raise('self', now, BURST_S);
   }

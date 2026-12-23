@@ -661,8 +661,15 @@ export class AudioEngine {
       sourBite: (at) => playSourBite(context, self, at),
       stir: (mix, pan, news, now) => stir.update(mix, this.heardPan(pan), news, now),
       // Through the hull that is over it, or through the water like any weather.
-      eruption: (at, pan, near, caught) =>
-        playEruption(context, caught ? self : world, at, this.heardPan(pan), near, caught),
+      eruption: (at, { pan, near, caught }, level) =>
+        playEruption(
+          context,
+          caught ? self : world,
+          at,
+          this.heardPan(pan),
+          caught ? 1 : near,
+          level
+        ),
       world: (gain, now, rampS) => world.gain.setTargetAtTime(gain, now, rampS),
       transmit: (at) => playPingTransmit(context, self, at),
       routinePing: (at) => playRoutinePing(context, self, at),

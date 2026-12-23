@@ -155,12 +155,12 @@ A vent takes hull from whatever stands over it, and gives twenty-five seconds' w
 
 | State | What the mix does | Why |
 | --- | --- | --- |
-| **A vent waking under a hull** | The **stir**: water coming to the boil, a few bubbles and then all of them, swelling by about 5 dB as the ring closes. It is heard on the side the vent is, and stops when the hull is clear | State. The swell *is* the countdown, and the silence is the all-clear |
+| **A vent waking under a hull** | The **stir**: water coming to the boil, a few bubbles and then all of them, swelling by 9 dB as the ring closes. It is heard on the side the vent is, and stops when the hull is clear | State. The swell *is* the countdown, and the silence is the all-clear |
 | **The first of it** | A breath of bubbles together, which the water stands back for, and again for a hull no row has named | News, and the only news here with something to be done about it |
 | **The burst, under a hull** | The ground going up, whole, wherever the player is looking, and the stir at its height until the vent subsides | News, and then state: the hull is in it |
-| **The burst, near the ear** | The same through the water: 6 dB down beside it, and softer and darker out to 2,400 m | Weather. Nobody of the player's is in it |
+| **The burst, near the ear** | The same through the water: 6 dB down beside it, in Silent Running too, then softer and darker with distance and gone by 2,000 m. A fleet at full plant does not hear it | Weather. Nobody of the player's is in it |
 
-**It swells and does not rise.** A crush cue is owed the rising gesture (above), so what grows is how much of it there is, and never how high it is. No part of the stir or of the burst slides. Nor does it keep time: a beat is the Consortium's (§8), and one that quickened would be a fuse, which is a machine.
+**It swells and does not rise.** A crush cue is owed the rising gesture (above), so what grows is how much of it there is, and never how high it is. No part of the stir or of the burst slides. Nor is it a tune: every bubble rings at a pitch of its own, because at a few fixed ones a warning was twenty-five seconds of notes in no order. Nor does it keep time: a beat is the Consortium's (§8), and one that quickened would be a fuse, which is a machine.
 
 **It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, which was about 28 warnings a match for each commander counted. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
 
@@ -634,7 +634,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | And with the force running silent | -28 | -24.3, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
 | One own gun | | -24.8 |
-| A vent waking under a hull, its first five seconds and its last | -31, -26 | -23, -24 |
+| A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | |
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |

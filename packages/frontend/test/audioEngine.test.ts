@@ -609,17 +609,23 @@ describe('the audio engine: what a tick costs', () => {
     const { engine, context } = boot();
     try {
       const { self, world } = engine.graph as unknown as Record<'self' | 'world', StubGainNode>;
-      const placed = (caught: boolean): boolean[] => {
+      const heard = (caught: boolean): { buses: boolean[]; opensTo: number } => {
         const from = context.nodes.length;
-        engine.applySelf(selfFrame({ bursts: [{ pan: 0.5, near: 1, caught }] }));
+        engine.applySelf(selfFrame({ bursts: [{ pan: 0.5, near: 0.2, caught }] }));
         engine.onEchoTick();
-        const [panner] = context.nodes
-          .slice(from)
-          .filter((node) => node instanceof StubStereoPannerNode);
-        return [self, world].map((bus) => panner!.reaches(bus));
+        const made = context.nodes.slice(from);
+        const panner = made.find((node) => node instanceof StubStereoPannerNode)!;
+        const [last] = panner.inputs as StubBiquadFilterNode[];
+        return {
+          buses: [self, world].map((bus) => panner.reaches(bus)),
+          opensTo: last!.frequency.value,
+        };
       };
-      assert.deepEqual(placed(true), [true, false]);
-      assert.deepEqual(placed(false), [false, true]);
+      const [under, weather] = [heard(true), heard(false)];
+      assert.deepEqual(under.buses, [true, false]);
+      assert.deepEqual(weather.buses, [false, true]);
+      // And the distance is in the one and not in the other, which has a hull there.
+      assert.ok(under.opensTo > 2 * weather.opensTo, `${under.opensTo}, ${weather.opensTo}`);
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

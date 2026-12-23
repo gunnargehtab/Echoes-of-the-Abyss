@@ -7,16 +7,16 @@
  * it asks for. The **burst** is the vent going off, and is an event.
  *
  * It swells and does not rise. §4 owes the rising gesture to a crush cue, so what grows
- * is how much of it there is: water coming to the boil, at pitches that never move.
+ * is how much of it there is: water coming to the boil, and no higher at the end of it.
  *
  * Neither has a note in it. A bubble is a push through a small resonance, the way a
- * hull's frame is in `playLoss`, and the rest is noise.
+ * hull's frame is in `playLoss`, at a pitch of its own, and the rest is noise.
  */
 
 import { HazardPhase } from '@echoes/shared';
 import { Layer } from './layer.ts';
 import { lcg } from './menuBed.ts';
-import { BUTTERWORTH_DB, createDrift, createNoiseSource, startNoise } from './noise.ts';
+import { BUTTERWORTH_DB, createDrift, createNoiseSource, noiseLift, startNoise } from './noise.ts';
 import { panned, strikeNoise, type Burst } from './selfVoice.ts';
 
 /** The vent a hull of the player's is over, as the mix is told of it. */
@@ -86,14 +86,24 @@ function mixAt(boil: number, first: number): StirMix {
   };
 }
 
-/** What a bubble rings at by its size, Hz. TUNABLE, and none of them a note the score or the crystal owns. */
+/**
+ * What a bubble rings at by its size, Hz, and how far from that any one of them may be,
+ * which is as far as the next. TUNABLE.
+ *
+ * So there is no size that comes round again. At seven fixed ones a warning was seven
+ * notes in no order, twenty-five seconds of them, and that is a tune nobody wrote.
+ */
 const BUBBLES_HZ = [228, 286, 356, 441, 549, 684, 846] as const;
+const ANY_SIZE = 0.11;
 
 /** How sharply one rings: a blip in the water, and not a bell. */
 export const BUBBLE_Q = 11;
 
-/** How far ahead of the tick bubbles are placed, seconds: over a late snapshot, and no more. */
-const HORIZON_S = 0.4;
+/**
+ * How far ahead of the tick bubbles are placed, seconds. Over a page that stalls for a
+ * whole one: the boil stopping is the all-clear, and a stutter may not give it.
+ */
+const HORIZON_S = 1.2;
 
 /** The first of it: bubbles all but together, the ground letting go of a breath. */
 const BREATH = { BUBBLES: 14, OVER_S: 0.5, HARD: 2.2 } as const;
@@ -108,11 +118,12 @@ export const STIR_NEWS_S = 0.6;
 export class StirBed {
   private readonly out: Layer;
   private readonly panner: StereoPannerNode;
-  private readonly bubbles: GainNode[] = [];
+  private readonly bubbles: { gives: GainNode; rings: BiquadFilterNode; hz: number }[] = [];
   private readonly simmer: GainNode;
   private readonly sources: AudioScheduledSourceNode[] = [];
   private readonly chance = lcg(2234);
   private nextAt = 0;
+  private breathUntil = 0;
   private stopped = false;
 
   constructor(
@@ -135,7 +146,7 @@ export class StirBed {
     const noise = createNoiseSource(context);
     // Some of the noise in every bubble and not much, or no two breaths are as loud as
     // each other, and the first of a warning is the part that has to be heard.
-    const rough = this.gain(0.4);
+    const rough = this.gain(0.4 * noiseLift(context));
     if (noise !== null) {
       noise.connect(rough);
       startNoise(noise);
@@ -143,24 +154,22 @@ export class StirBed {
     }
     for (const hz of BUBBLES_HZ) {
       const gives = this.gain(0);
+      const rings = this.filter('bandpass', hz, BUBBLE_Q);
       push.connect(gives);
       rough.connect(gives);
-      gives
-        .connect(this.filter('bandpass', hz, BUBBLE_Q))
-        .connect(this.gain(6))
-        .connect(top);
-      this.bubbles.push(gives);
+      gives.connect(rings).connect(this.gain(6)).connect(top);
+      this.bubbles.push({ gives, rings, hz });
     }
 
     // What so many of them come to: a simmer, turning over and never evenly.
     this.simmer = this.gain(0);
     this.simmer.connect(floor);
-    const churn = this.gain(0.6);
+    const churn = this.gain(0.6 * noiseLift(context));
     churn.connect(this.simmer);
     noise?.connect(this.filter('bandpass', 400, 0.8)).connect(churn);
     const drift = createDrift(context, 9);
     if (drift !== null) {
-      drift.connect(this.gain(0.4)).connect(churn.gain);
+      drift.connect(this.gain(0.4 * noiseLift(context))).connect(churn.gain);
       this.sources.push(drift);
     }
   }
@@ -180,26 +189,35 @@ export class StirBed {
   }
 
   private bubble(at: number, hard: number): void {
-    const { gain } = this.bubbles[Math.floor(this.chance() * this.bubbles.length)]!;
-    gain.setTargetAtTime(hard, at, 0.0015);
-    gain.setTargetAtTime(0, at + 0.007, 0.012);
+    const { gives, rings, hz } = this.bubbles[Math.floor(this.chance() * this.bubbles.length)]!;
+    // Before it is struck and never while it rings: no bubble slides.
+    rings.frequency.setValueAtTime(hz * (1 + ANY_SIZE * (2 * this.chance() - 1)), at);
+    gives.gain.setTargetAtTime(hard, at, 0.0015);
+    gives.gain.setTargetAtTime(0, at + 0.007, 0.012);
   }
 
   /** Aim the stir at `mix`, on the side `pan`, breathing out first where it is news. */
   update(mix: StirMix, pan: number, news: boolean, now: number): void {
     if (this.stopped) return;
-    this.out.aim(mix.gain, now, news ? 0.01 : STIR.AWAY_S / 3);
+    if (news) this.breathUntil = now + BREATH.OVER_S;
+    // In at once for the whole of a breath, and not only on the tick that is news: a page
+    // that was held up reads two snapshots together, and the second of them is none.
+    const at = mix.gain > 0 && now < this.breathUntil ? 0.01 : STIR.AWAY_S / 3;
+    this.out.aim(mix.gain, now, at);
     if (mix.gain === 0) return;
     this.panner.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), now, 0.05);
     this.simmer.gain.setTargetAtTime(STIR.SIMMER * mix.boil ** 2, now, 0.2);
 
     if (news) {
+      // One size of breath however far on the vent is, or the last to sail in would be
+      // told louder than the vent goes off.
+      const hard = (BREATH.HARD * STIR.LEVEL * STIR.FIRST) / mix.gain;
       for (let i = 0; i < BREATH.BUBBLES; i++) {
         const way = i / BREATH.BUBBLES;
         const at = now + BREATH.OVER_S * (way + this.chance() / BREATH.BUBBLES);
-        this.bubble(at, BREATH.HARD * (1 - 0.6 * way));
+        this.bubble(at, hard * (1 - 0.6 * way));
       }
-      this.nextAt = now + BREATH.OVER_S;
+      this.nextAt = Math.max(this.nextAt, now + BREATH.OVER_S);
     }
     // Never evenly: a beat is the Consortium's (§8), and one that quickened would be
     // a fuse, which is a machine.
@@ -227,29 +245,42 @@ export class StirBed {
 /** What goes up: the front of it, the ground, what is thrown, and the steam behind. TUNABLE. */
 const BLAST: readonly (Omit<Burst, 'toHz' | 'bendS'> & { lagS: number })[] = [
   { lagS: 0, type: 'lowpass', hz: 3200, q: BUTTERWORTH_DB, peak: 1, attackS: 0.003, decayS: 0.045 },
-  { lagS: 0, type: 'bandpass', hz: 290, q: 0.7, peak: 3.4, attackS: 0.012, decayS: 0.26 },
-  { lagS: 0, type: 'bandpass', hz: 760, q: 0.5, peak: 1.1, attackS: 0.05, decayS: 0.55 },
+  { lagS: 0, type: 'bandpass', hz: 290, q: 0.7, peak: 3.06, attackS: 0.012, decayS: 0.5 },
+  { lagS: 0, type: 'bandpass', hz: 760, q: 0.5, peak: 0.99, attackS: 0.05, decayS: 0.3 },
   { lagS: 0.15, type: 'bandpass', hz: 480, q: 0.5, peak: 0.4, attackS: 0.4, decayS: 1.3 },
 ];
 
 /** Seconds the rest of the mix stands back for a burst under a hull of the player's. */
 export const BURST_S = 1.2;
 
-/** How far off a vent can be heard to go off, metres from the ear. TUNABLE. */
+/**
+ * Where a vent going off has come to nothing, metres from the ear. TUNABLE. For the last
+ * few hundred of them it is already under the open water.
+ */
 export const BURST_EARSHOT_M = 2400;
 
 /** A burst nobody of the player's is over, against one that has them in it. */
 const WEATHER = 0.5;
 
 /**
- * A vent going off.
+ * How hard a burst is struck. With a hull of the player's over it, whole, wherever they
+ * are looking, because it is heard through the hull. Any other is weather, at half that
+ * and less with every metre.
  *
- * `near` is 1 at the vent and 0 at the end of its earshot, and `caught` is whether a
- * hull of the player's is over it: then it is heard through the hull, whole, wherever
- * the player is looking. Any other is weather, at half that and less with every metre.
+ * `water` is what the water's own bus stands at (§4). Silent Running opens it by 6 dB,
+ * which is just what weather is down by, and somebody else's vent may not be as loud as
+ * the one that has a hull in it.
+ */
+export function burstLevelFor({ near, caught }: BurstHeard, water: number): number {
+  return caught ? 1 : (WEATHER * near) / Math.max(1, water);
+}
+
+/**
+ * A vent going off, as hard as `level`. `near` is how much of the top of it gets here: 1
+ * at the vent and 0 at the end of its earshot.
  *
- * No part of it slides, up or down. It darkens as it goes, because the high of it is
- * over first, and that is not a gesture.
+ * No part of it slides, up or down, and the whole of it keeps its height. The ground
+ * outlasts what is thrown up over it, or the burst would climb as it died.
  */
 export function playEruption(
   context: AudioContext,
@@ -257,18 +288,17 @@ export function playEruption(
   at: number,
   pan: number,
   near: number,
-  caught: boolean
+  level: number
 ): void {
   const far = context.createBiquadFilter();
   far.type = 'lowpass';
-  far.frequency.value = caught ? 3200 : 500 + 2700 * near;
+  far.frequency.value = 500 + 2700 * near;
   far.Q.value = BUTTERWORTH_DB;
   far.connect(panned(context, destination, pan));
-  const level = caught ? 1 : WEATHER * near;
   for (const { lagS, peak, ...part } of BLAST) {
     strikeNoise(context, far, at + lagS, {
       ...part,
-      peak: peak * level,
+      peak: peak * level * noiseLift(context),
       toHz: part.hz,
       bendS: 0.1,
     });

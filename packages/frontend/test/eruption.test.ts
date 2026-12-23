@@ -10,6 +10,7 @@ import { describe, it } from 'node:test';
 import { HAZARDS, HazardPhase, SIM } from '@echoes/shared';
 import { HeadlessAudioContext } from './support/headlessAudio.ts';
 import type {
+  StubAudioNode,
   StubBiquadFilterNode,
   StubGainNode,
   StubStereoPannerNode,
@@ -18,6 +19,7 @@ import {
   BUBBLE_Q,
   STIR,
   StirBed,
+  burstLevelFor,
   playEruption,
   stirMixFor,
   type StirInput,
@@ -47,14 +49,17 @@ function rig() {
   };
 }
 
-/** Every bubble placed so far: when, and what it rings at. */
+/** Every bubble placed so far: when, and what it was set to ring at. */
 function bubbles(made: <T>(kind: string) => T[]): { at: number; hz: number }[] {
   return made<StubBiquadFilterNode>('BiquadFilterNode')
     .filter((ring) => ring.Q.value === BUBBLE_Q)
     .flatMap((ring) =>
       (ring.inputs[0] as StubGainNode).gain.writes
         .filter((write) => write.value > 0)
-        .map((write) => ({ at: write.at, hz: ring.frequency.value }))
+        .map(({ at }) => ({
+          at,
+          hz: ring.frequency.writes.filter((write) => write.at <= at).at(-1)!.value,
+        }))
     )
     .sort((a, b) => a.at - b.at);
 }
@@ -94,12 +99,16 @@ describe('the stir, as it is made', () => {
     return { ...it, bed, built };
   }
 
-  it('grows by there being more of it, at pitches that never move', () => {
+  it('grows by there being more of it, and no higher', () => {
     // §4 owes the rising gesture to a crush cue. A swell that crept up in pitch with the
     // countdown is the first thing anybody would write here, and it would be that cue.
     const { made } = warned();
+    const struck = new Set(bubbles(made).map(({ at }) => at));
     for (const { frequency } of made<StubBiquadFilterNode>('BiquadFilterNode')) {
-      assert.equal(frequency.writes.length, 0, 'a pitch in it slides');
+      for (const { method, at } of frequency.writes) {
+        assert.equal(method, 'setValueAtTime', 'a pitch in it slides');
+        assert.ok(struck.has(at), 'a bubble changed pitch as it rang');
+      }
     }
     const all = bubbles(made).filter(({ at }) => at > 1);
     const half = (from: number, to: number) => all.filter(({ at }) => at >= from && at < to);
@@ -109,6 +118,23 @@ describe('the stir, as it is made', () => {
       some.reduce((sum, { hz }) => sum + Math.log2(hz), 0) / some.length;
     assert.ok(Math.abs(middle(late) - middle(early)) < 0.2, 'the whole of it creeps');
     for (const { hz } of all) assert.ok(hz > 160, `${hz} Hz is the contacts' (§10)`);
+  });
+
+  it('plays no tune: no size of bubble comes round again', () => {
+    // At seven fixed ones a warning was seven notes in no order, and that is a tune.
+    const { made } = warned();
+    const cents = bubbles(made).map(({ hz }) => Math.round(1200 * Math.log2(hz / 220)));
+    assert.ok(cents.length > 250, `${cents.length} bubbles in a warning`);
+    // By the quarter-tone: the share of them on the commonest five of some fifty.
+    const often = new Map<number, number>();
+    for (const cent of cents) {
+      const step = Math.round(cent / 50);
+      often.set(step, (often.get(step) ?? 0) + 1);
+    }
+    const [...counts] = often.values();
+    const top = counts.sort((a, b) => b - a).slice(0, 5);
+    const share = top.reduce((sum, count) => sum + count, 0) / cents.length;
+    assert.ok(share < 0.3, `${Math.round(share * 100)}% of them on five pitches`);
   });
 
   it('keeps no beat', () => {
@@ -130,6 +156,43 @@ describe('the stir, as it is made', () => {
     assert.ok(first(true) > 2 * first(false) + 2, `${first(true)} against ${first(false)}`);
   });
 
+  it('takes one size of breath, however late a hull sails in', () => {
+    const breath = (progress: number): number => {
+      const { ctx, out, made } = rig();
+      const mix = stirMixFor(vent(HazardPhase.Warning, progress));
+      new StirBed(ctx, out).update(mix, 0, true, 0);
+      const pushed = made<StubGainNode>('GainNode').flatMap(({ gain }) =>
+        gain.writes.filter(({ at, value }) => at < 0.1 && value > 0 && value !== mix.gain)
+      );
+      return mix.gain * Math.max(...pushed.map(({ value }) => value));
+    };
+    assert.ok(Math.abs(breath(0.96) / breath(0) - 1) < 0.02, 'it was told louder for being late');
+  });
+
+  it('comes in at once, though the page was held up and reads two snapshots together', () => {
+    const { ctx, out, made } = rig();
+    const bed = new StirBed(ctx, out);
+    bed.update(stirMixFor(vent(HazardPhase.Warning, 0)), 0, true, 0);
+    bed.update(stirMixFor(vent(HazardPhase.Warning, 0.008)), 0, false, 0.001);
+    const level = made<StubGainNode>('GainNode').find(({ gain }) =>
+      gain.writes.some(({ value }) => value > 1)
+    )!;
+    for (const { timeConstant } of level.gain.writes) {
+      assert.ok(timeConstant! < 0.05, `the second shut the first one down over ${timeConstant} s`);
+    }
+  });
+
+  it('goes on through a stall, since stopping is the all-clear', () => {
+    const { context, ctx, out, made } = rig();
+    const bed = new StirBed(ctx, out);
+    for (let i = 0; i < 10; i++) {
+      bed.update(stirMixFor(vent(HazardPhase.Warning, 0.3)), 0, i === 0, context.currentTime);
+      context.advance(TICK_S);
+    }
+    const last = context.currentTime - TICK_S;
+    assert.ok(bubbles(made).at(-1)!.at > last + 1, 'a page held up for a second said it was over');
+  });
+
   it('builds nothing on a tick, and is rendered only while there is a hull to hear it', () => {
     const { context, bed, bus, built } = warned();
     // What marks the end of a fade is a source of one sample (`layer.ts`), and a tick
@@ -142,6 +205,25 @@ describe('the stir, as it is made', () => {
       bus.inputs.every((node) => node.inputs.length === 0),
       'it is rendered with nobody over the vent'
     );
+  });
+
+  it('is as loud on a device at 96 kHz, where the noise in it is thinner', () => {
+    const first = (sampleRate: number): number[] => {
+      const { context, ctx, out, made } = rig();
+      Object.defineProperty(context, 'sampleRate', { value: sampleRate });
+      new StirBed(ctx, out);
+      return made<StubAudioNode>('AudioBufferSourceNode').flatMap(({ outputs }) =>
+        outputs.map((node) => {
+          while (node.kind !== 'GainNode') node = node.outputs[0]!;
+          return (node as StubGainNode).gain.value;
+        })
+      );
+    };
+    const [at48, at96] = [first(48_000), first(96_000)];
+    assert.equal(at48.length, 3, 'in the bubbles, in the simmer, and what turns that over');
+    for (const [i, gain] of at48.entries()) {
+      assert.ok(Math.abs(at96[i]! / gain - Math.SQRT2) < 1e-6, `${at96[i]} against ${gain}`);
+    }
   });
 
   it('is on the side the vent is, and follows it', () => {
@@ -157,9 +239,10 @@ describe('the stir, as it is made', () => {
 });
 
 describe('the burst (§4)', () => {
-  const struck = (near: number, caught: boolean) => {
-    const { ctx, out, made } = rig();
-    playEruption(ctx, out, 2, 0.3, near, caught);
+  const struck = (near: number, caught: boolean, sampleRate = 48_000) => {
+    const { context, ctx, out, made } = rig();
+    Object.defineProperty(context, 'sampleRate', { value: sampleRate });
+    playEruption(ctx, out, 2, 0.3, caught ? 1 : near, burstLevelFor({ pan: 0, near, caught }, 1));
     const peaks = made<StubGainNode>('GainNode').map(({ gain }) =>
       Math.max(...gain.writes.map((write) => write.value))
     );
@@ -181,5 +264,10 @@ describe('the burst (§4)', () => {
     const beside = struck(1, false).loud;
     assert.ok(beside <= whole / 2 + 1e-9, 'weather as loud as a hull being lost to it');
     assert.ok(struck(0.3, false).loud < beside);
+  });
+
+  it('is as loud on a device at 96 kHz, being noise and nothing else', () => {
+    const { loud } = struck(1, true);
+    assert.ok(Math.abs(struck(1, true, 96_000).loud / loud - Math.SQRT2) < 1e-6);
   });
 });
