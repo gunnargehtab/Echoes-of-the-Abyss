@@ -1,0 +1,213 @@
+/**
+ * The Directorate's lapped shell (#2268; factions/directorate.mjs `lappedShell`):
+ * plates that each flare to a lip over the plate astern, their after corners
+ * drawn out to points. The owner picked that shape from a frame, and a hull
+ * script says it in a table of stations, so what the shape owes is held here
+ * and not by eye: every lip shows, every join is a waist, no plate is hollow,
+ * and what a hull seats its fittings and lights by is the shell as it is cut.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { THREE } from '../kit.mjs';
+import { beamAt, isClosed, readGlb, sceneParts, topAt, topDown, windingFault } from '../glb.mjs';
+import {
+  crescentShield,
+  cut,
+  lappedPlates,
+  lappedShell,
+  photophores,
+  pointRank,
+  rimPhotophores,
+} from '../factions/directorate.mjs';
+
+/** Four plates and a rounded head, stern first, as a hull hands them over: `[x, sx, sy, sz]`. */
+const BODY = [
+  [-20, 6, 4, 9],
+  [-10, 6, 5, 11],
+  [0, 6, 5.8, 13],
+  [10, 6, 6.4, 14.5],
+  [22, 8, 7, 16],
+];
+/** The same body as a 16 m craft, where a plate is a couple of metres long. */
+const CRAFT = BODY.map((station) => station.map((v) => v * 0.27));
+const SHIELD = { nose: 32, lip: 8, tip: -4, beam: 18, tall: 8 };
+
+const skin = (name) => new THREE.MeshStandardMaterial({ name });
+
+function build(opts) {
+  const shell = lappedShell({ cut: cut(), ...opts });
+  const root = new THREE.Group();
+  lappedPlates(root, { violet: skin('violet'), black: skin('black'), lip: skin('lip') }, shell);
+  return { shell, root, parts: sceneParts(root).parts };
+}
+
+/** A plate's own parts, its skin and lip and whatever else it is painted in, as the one solid they are. */
+function solid(parts, plate) {
+  const of = new RegExp(`^tergite_(?:[a-z]+_)?${plate}$`);
+  const own = parts.filter(({ name }) => of.test(name));
+  const positions = Float32Array.from(own.flatMap((part) => [...part.positions]));
+  return { ...own[0], name: `tergite_${plate}`, positions };
+}
+
+test('every lip stands over the plate astern of it, from the keel to where that plate ends', () => {
+  for (const segments of [BODY, CRAFT]) {
+    const { shell, parts } = build({ segments });
+    for (let astern = 0; astern + 1 < segments.length; astern++) {
+      const [x, sx] = segments[astern + 1];
+      const lip = x - sx;
+      const step = 0.02 * sx;
+      for (const share of [0, 0.3, -0.3]) {
+        const z = share * segments[astern][3];
+        const over = shell.over(lip + step, z);
+        assert.deepEqual([over.plate, over.role], [astern + 1, 'lip'], `join ${astern}, z ${z}`);
+        const under = topAt(solid(parts, astern), lip + step, z).point[1];
+        assert.ok(over.y > under, `join ${astern}: the lip at ${over.y} is not over ${under}`);
+        // One step aft of the lip the plate astern shows, and lower: the shadow is there to fall.
+        const aft = shell.over(lip - step, z);
+        assert.equal(aft.plate, astern, `join ${astern} is a gap or the wrong plate`);
+        assert.ok(aft.y < over.y);
+      }
+    }
+  }
+});
+
+test('every join is a waist the silhouette law counts, and every after corner a point past its lip', () => {
+  const { shell } = build({ segments: BODY });
+  const STEP = 0.1;
+  for (let astern = 0; astern + 1 < BODY.length; astern++) {
+    const [from, to] = [astern, astern + 1].map((k) => BODY[k][0] - BODY[k][1]);
+    let neck = Infinity;
+    for (let x = from; x <= to; x += STEP) neck = Math.min(neck, shell.half(x));
+    const depth = 1 - neck / Math.min(BODY[astern][3], BODY[astern + 1][3]);
+    // docs/factions.md, "The bands": 10 to 35 % deep, or it is no join or a stem.
+    assert.ok(depth >= 0.1 && depth <= 0.35, `join ${astern} is ${(100 * depth).toFixed(0)} % deep`);
+  }
+  for (const { plate, aft } of shell.plates) {
+    const [x, sx, , sz] = BODY[plate];
+    assert.ok(aft < x - sx - 0.1 * sz, `plate ${plate}'s corners end at its lip`);
+    // Only the corners reach there: by the point there is no plate left on the keel.
+    assert.ok(shell.half(aft + 0.05, plate) > 0.8 * sz);
+    assert.notEqual(shell.over(aft + 0.05, 0)?.plate, plate);
+  }
+});
+
+test('no plate is hollow, and every one faces out, whatever a hull turns off', () => {
+  const sets = {
+    'a body': { segments: BODY },
+    'a 16 m craft': { segments: CRAFT },
+    'behind a shield': { segments: [...BODY.slice(0, 4), crescentShield(SHIELD)] },
+    'bow first': { segments: [...BODY].reverse() },
+    'a square head, for a scoop': { segments: BODY, nose: 0 },
+    'no pale lip': { segments: BODY, lip: 0 },
+    'no neck': { segments: BODY, neck: 0 },
+    'lifted and renumbered': { segments: BODY, y: 2.6, first: 3 },
+    'a tail that widens at once': { segments: [[...BODY[0], { early: 0.7 }], ...BODY.slice(1)] },
+  };
+  for (const [name, opts] of Object.entries(sets)) {
+    const { shell, parts } = build(opts);
+    for (const { plate } of shell.plates) {
+      const part = solid(parts, plate);
+      assert.ok(isClosed(part), `${name}: plate ${plate} is open`);
+      assert.equal(windingFault(part), null, `${name}: plate ${plate}`);
+    }
+  }
+});
+
+test('port is starboard turned over, corner for corner', () => {
+  const { parts } = build({ segments: [...BODY.slice(0, 4), crescentShield(SHIELD)] });
+  const key = (x, y, z) => [x, y, z].map((v) => Math.round(v * 1e3) + 0).join(',');
+  for (const { name, positions } of parts) {
+    const corners = new Set();
+    for (let i = 0; i < positions.length; i += 3) corners.add(key(...positions.slice(i, i + 3)));
+    for (let i = 0; i < positions.length; i += 3) {
+      const [x, y, z] = positions.slice(i, i + 3);
+      assert.ok(corners.has(key(x, y, -z)), `${name}: (${x}, ${y}, ${z}) has no other side`);
+    }
+  }
+});
+
+test('what a fitting is seated by is the shell as cut, lips included', () => {
+  for (const opts of [{ segments: BODY }, { segments: BODY, y: 2.6 }]) {
+    const { shell, parts } = build(opts);
+    let read = 0;
+    for (let x = -27; x <= 30; x += 1.7)
+      for (let z = -17; z <= 17; z += 1.9) {
+        const top = topAt(parts, x, z)?.point[1] ?? -Infinity;
+        const crown = shell.crown(x, z);
+        if (top === -Infinity) assert.equal(crown, -Infinity, `a crown over open water at ${x}, ${z}`);
+        else assert.ok(Math.abs(crown - top) < 1e-3, `(${x}, ${z}): ${crown} is not ${top}`);
+        read++;
+      }
+    for (let x = -25; x <= 28; x += 1.3)
+      for (const y of [-1.5, 0.3, 2]) {
+        const drawn = beamAt(parts, x, y, 1)?.point[2] ?? 0;
+        assert.ok(Math.abs(shell.flank(x, y) - drawn) < 1e-3, `flank at (${x}, ${y})`);
+      }
+    assert.ok(read > 500);
+  }
+});
+
+test('a light lies on the skin of one plate, or is refused', () => {
+  const lamp = new THREE.MeshStandardMaterial({ emissive: 0xc2465e });
+  const lay = (x, z) => {
+    const { shell, root } = build({ segments: BODY });
+    root.updateMatrixWorld(true);
+    const points = pointRank({ size: 1.3, shell });
+    photophores(root, lamp, { spots: [['photophore_s0', x, 12, z]], points, rest: shell.rest });
+    return ['', '_mid', '_aft'].map((end) => root.getObjectByName(`photophore_s0${end}`).position);
+  };
+  const rank = lay(-0.5, 6);
+  assert.ok(rank[0].x > rank[1].x && rank[1].x > rank[2].x, 'the name is not foremost');
+  // On the lip of plate 3, half under it, and off the shell altogether.
+  assert.throws(() => lay(4.2, 6), /skin of one plate/);
+  assert.throws(() => lay(3.2, 6), /skin of one plate/);
+  assert.throws(() => lay(-0.5, 30), /skin of one plate/);
+});
+
+test('a rank laid by a rule steps off a lip, aft to starboard and forward to port', () => {
+  const { shell, root } = build({ segments: BODY });
+  root.updateMatrixWorld(true);
+  const lamp = new THREE.MeshStandardMaterial({ emissive: 0xc2465e });
+  const lip = BODY[3][0] - BODY[3][1] + 0.2;
+  rimPhotophores(root, lamp, {
+    rim: (x) => shell.half(x, shell.over(x, 0)?.plate ?? null),
+    crown: shell.crown,
+    ranks: { s: { count: 1, from: lip, pitch: 9 }, p: { count: 1, from: lip, pitch: 9 } },
+    at: 0.55,
+    rest: shell.rest,
+    points: pointRank({ size: 1.1, shell }),
+  });
+  const at = (side) => root.getObjectByName(`photophore_${side}0_mid`)?.position.x;
+  assert.ok(at('s') < lip - 0.3, `starboard stands at ${at('s')}`);
+  assert.ok(at('p') > lip + 0.3, `port stands at ${at('p')}`);
+});
+
+/** The shipped hulls that wear the plate, one more with each of #2269 to #2271. */
+const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
+const LAPPED = readdirSync(MODELS)
+  .filter((file) => file.endsWith('-directorate.glb'))
+  .map((file) => [file, readGlb(fileURLToPath(new URL(file, MODELS))).parts])
+  .filter(([, parts]) => parts.some(({ name }) => /^tergite_lip_\d+$/.test(name)));
+
+test('on every shipped hull that wears the plate, none is hollow and no lip is buried', () => {
+  assert.ok(LAPPED.length > 0, 'no hull wears the lapped plate');
+  for (const [file, parts] of LAPPED) {
+    const lips = parts.filter(({ name }) => /^tergite_lip_\d+$/.test(name));
+    for (const { name } of lips) {
+      const part = solid(parts, name.replace('tergite_lip_', ''));
+      assert.ok(isClosed(part), `${file}: ${part.name} is open`);
+      assert.equal(windingFault(part), null, `${file}: ${part.name}`);
+    }
+    // Step 1 left lips inside the next plate, where the pale edge drew in scraps or not at all.
+    const { owner } = topDown(parts, 10);
+    const shown = new Map();
+    for (const i of owner) if (i >= 0) shown.set(parts[i].name, (shown.get(parts[i].name) ?? 0) + 1);
+    for (const lip of lips) {
+      const alone = topDown([lip], 10).owner.filter((i) => i >= 0).length;
+      const share = (shown.get(lip.name) ?? 0) / alone;
+      assert.ok(share > 0.6, `${file}: ${lip.name} shows ${(100 * share).toFixed(0)} % of itself`);
+    }
+  }
+});

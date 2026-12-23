@@ -574,7 +574,7 @@ twin's row:
 | 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Directorate's `weld_steel` (0.382) |
 | 0.48 | The Commune's `grown_steel` (0.459) |
 | 0.57 | The Consortium's `hull_black` (0.519) |
-| 0.66 | The Directorate's `shell_black` and `trench_black` (0.590) |
+| 0.66 | The Directorate's `shell_black`, `brim_black` and `trench_black` (0.590) |
 | 0.68 | The Knights' `dark_steel` (0.607) |
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
 | 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) · the Commune's `spore_pod` (0.580) |
@@ -675,7 +675,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's fan ribs, tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
-| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' pale edge, [in development](#the-directorates-hull-finish--in-development-2248)) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
+| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' pale edge, [in development](#the-directorates-hull-finish--in-development-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
 | Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes as a hull wears them ([in development](#the-knights-hull-finish--in-development-2255)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
@@ -2221,23 +2221,30 @@ not own, and a modest gun so it is not helpless between racks (SIG 16 idle,
 45-damage gun at 500 m; 620 hull; 42 m/s; 300 nodules and 40 Biomass). A
 horseshoe crab, segmented: a rostrum on the keel with a claw reaching ahead
 of the head either side of it and open water between, the port claw the
-crusher and the larger; then a broad domed head shield, the widest plate,
-two unequal eyes on its shoulders, and five shell plates behind it, each
-overlapped by the plate ahead and narrower than it, a waist at every join,
-drawn down to a telson spike, so the plan is a shield tapering to a tail by
-scallops; the charge rack let into the back as open-topped cells in two
-ranks, each a round well with a hinged lid, the lids standing open upward
-because up is the way this hull fires — a rack, not a tube, and no cell
-faces forward; one small spine-gun off the centreline ahead of the rack,
-laid forward, a spine on the crest of each plate leaning to port and to
-starboard by turns, spines off the rims of the last two plates at different
-stations each side, a rank of walking limbs down each flank ahead of them,
+crusher and the larger; then a crescent head shield, the widest plate, a
+dome standing out of a flat, smooth brim whose two corners are swept back
+to points past the first join, two unequal eyes on its shoulders; and five
+lapped shell plates behind it, each coming out narrow from under the plate
+ahead and flaring to a pale lip that stands over the plate astern, its
+after corners drawn out to points, a waist and a shadow at every join,
+drawn down to a telson spike, so the plan is a crescent tapering to a tail
+by barbed scallops; the charge rack let into the back as open-topped cells
+in two ranks, each a round well with a hinged lid, the lids standing open
+upward because up is the way this hull fires — a rack, not a tube, and no
+cell faces forward; one small spine-gun off the centreline ahead of the
+rack, laid forward, a spine on the crest of each lip raked aft, leaning to
+starboard and to port by turns, a rank of walking limbs down each flank,
 paired across the keel and folded forward, standing clear of the shell, a
 ribbed pressure keel under all of it. Dim: rows of photophores on the
-plates' flanks near their rims in a pattern that repeats on neither side,
-the cells dark; nothing on the hull flares when it fires, because the light
-and the 85 are the charge's, above it.
+plates' flanks, the dome and the shield's brim in a pattern that repeats on
+neither side, the cells dark; nothing on the hull flares when it fires,
+because the light and the 85 are the charge's, above it.
 ```
+
+The block was amended in #2268 to the shell the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)): the lapped plate is the navy's, and the
+other thirteen hulls take it next; the crescent shield is this hull's alone. The marginal
+spines the block asked for went with it: the plates' drawn corners do their work.
 
 The Thurible was written without a faction lock — the Biomass was the lock, as the
 Chorister's is — so a navy rendering for one fielded the plan the block then gave, a shield
