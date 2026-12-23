@@ -13,7 +13,8 @@
  */
 
 import { Layer } from './layer.ts';
-import { BUTTERWORTH_DB, createDrift, createNoiseSource, startNoise } from './noise.ts';
+import { lcg } from './menuBed.ts';
+import { BUTTERWORTH_DB, createDrift, createNoiseSource, noiseLift, startNoise } from './noise.ts';
 import {
   BREAK_SILENCE_S,
   SILENT_MIX,
@@ -848,35 +849,49 @@ export function playUnderFire(context: AudioContext, destination: AudioNode, at:
  * in a fifth of a second, so nothing here is a tone.
  */
 const BREAKING = [
-  [0, 1.1, 1],
-  [0.17, 0.6, 3],
-  [0.36, 0.93, 0],
-  [0.47, 0.44, 2],
-  [0.76, 0.55, 0],
-  [0.97, 0.31, 3],
-  [1.13, 0.37, 1],
+  [0, 0.9, 1],
+  [0.17, 0.62, 3],
+  [0.36, 0.76, 0],
+  [0.47, 0.42, 2],
+  [0.76, 0.5, 0],
+  [0.97, 0.46, 3],
+  [1.13, 0.42, 1],
 ] as const;
 
 /**
- * One part going: steel folds a crease at a time, and lets go on the last of them.
- * Seconds from the first crease, and how hard. Struck once each instead, seven parts
- * were seven drums.
+ * The frames, Hz, and what the plate on any of them rings at: over it by how much, and
+ * how sharply. The higher, the sooner it is over, as in any plate. TUNABLE.
  */
-const CREASES = [
-  [0, 0.5],
-  [0.022, 0.3],
-  [0.037, 0.45],
-  [0.066, 0.3],
-  [0.089, 1],
-] as const;
-
-/** The frames, Hz, each with a second mode over it as a plate has, and how sharply they ring. */
 const FRAMES = [231, 338, 517, 749] as const;
-const SECOND_MODE = 2.45;
-const FRAME_Q = 38;
+const MODES = [
+  [1, 38],
+  [1.58, 32],
+  [2.45, 22],
+  [3.31, 20],
+] as const;
 
 /** How long the rest of the mix stands back for it, seconds. */
 export const LOSS_S = 1.5;
+
+/**
+ * One part going: steel folds a crease at a time, most of them small and closer together
+ * as it gives, and lets go on the last. Seconds from the first of them, and how hard.
+ *
+ * Never the same twice, in one loss or from one to the next. Struck once each, seven
+ * parts were seven drums, and folded all the same way they were one drum seven times.
+ */
+function creases(chance: () => number): [number, number][] {
+  const small = Array.from({ length: 5 + Math.floor(5 * chance()) }, () => 0.15 + chance() ** 2);
+  // They come to the same however many they are, so no part is louder for its creases.
+  const even = Math.sqrt(0.9 / small.reduce((sum, hard) => sum + hard ** 2, 0));
+  const lasts = 0.06 + 0.07 * chance();
+  let at = 0;
+  return [...small.map((hard) => hard * even), 1].map((hard, i) => {
+    const crease: [number, number] = [at, hard];
+    at += (lasts / small.length) * (0.3 + 1.4 * chance()) * (1.5 - i / small.length);
+    return crease;
+  });
+}
 
 /**
  * One of your hulls or buildings is gone — docs/audio-direction.md §4, "A loss".
@@ -885,9 +900,9 @@ export const LOSS_S = 1.5;
  * each through steel that rings for a moment after, and the air going out of it. The
  * blow is one knock and is over; this is several, and goes on.
  *
- * What sets the steel ringing is the fold: a push, with the noise of the plate in it.
- * On the noise alone one loss came out 5 dB over another, because through so narrow a
- * filter there is hardly any noise to hear, and never the same amount twice.
+ * What rings the steel is half of it a push and half the noise of the plate tearing. On
+ * the noise alone there are no creases to be heard in it, only a wash, and that is
+ * static; on the push alone it is seven clean knocks, and that is a drum.
  *
  * Unpanned, for the blow's reason: the log and the scope say which, and where.
  */
@@ -899,54 +914,62 @@ export function playLoss(context: AudioContext, destination: AudioNode, at: numb
     filter.Q.value = q;
     return filter;
   };
+  const level = (value: number): GainNode => {
+    const gain = context.createGain();
+    gain.gain.value = value;
+    return gain;
+  };
   // No two alike, or the tenth of a match is a recording.
-  const turn = 0.94 + 0.12 * turnOf(at, 3.7);
-  const ends = at + LOSS_S + 0.2;
+  const chance = lcg(Math.round(at * 1000));
+  const turn = 0.94 + 0.12 * chance();
+  const ends = at + LOSS_S + 0.3;
   const push = context.createConstantSource();
+  push.offset.value = 1.5;
   push.start(at);
   push.stop(ends);
+  const tearing = level(0.55 * noiseLift(context));
   const noise = createNoiseSource(context);
   if (noise !== null) {
     startNoise(noise, at);
     noise.stop(ends);
+    noise.connect(tearing);
   }
-  // Water takes the top off whatever comes through this much of it.
+  // Water takes the top off whatever comes through this much of it, and a push has all
+  // of the bottom in it, where the contacts are heard (§10).
   const water = biquad('lowpass', 2400, BUTTERWORTH_DB);
-  water.connect(destination);
+  water.connect(biquad('highpass', 215, BUTTERWORTH_DB)).connect(destination);
   // The fold itself, under the ringing: plate, and no one frame's.
   const fold = biquad('bandpass', 700 * turn, 0.5);
   fold.connect(water);
-  const ringing = context.createGain();
-  ringing.gain.value = 12;
+  const ringing = level(12);
   ringing.connect(water);
-  for (const [frame, hz] of FRAMES.entries()) {
-    const gives = context.createGain();
-    gives.gain.value = 0;
+  const frames = FRAMES.map((hz) => {
+    const gives = level(0);
     push.connect(gives);
-    noise?.connect(gives);
+    tearing.connect(gives);
     gives.connect(fold);
-    for (const mode of [hz, hz * SECOND_MODE]) {
-      gives.connect(biquad('bandpass', mode * turn, FRAME_Q)).connect(ringing);
+    for (const [over, sharp] of MODES) {
+      gives.connect(biquad('bandpass', hz * over * turn, sharp)).connect(ringing);
     }
-    for (const [i, [lagS, weight, through]] of BREAKING.entries()) {
-      if (through !== frame) continue;
-      const from = at + lagS * (0.92 + 0.16 * turnOf(at + i, 5.9));
-      for (const [j, [creaseS, hard]] of CREASES.entries()) {
-        const when = from + creaseS;
-        const last = j === CREASES.length - 1;
-        gives.gain.setTargetAtTime(weight * hard, when, 0.0008);
-        gives.gain.setTargetAtTime(0, when + 0.006, last ? 0.05 : 0.01);
-      }
+    return gives.gain;
+  });
+  for (const [lagS, weight, through] of BREAKING) {
+    const from = at + lagS * (0.92 + 0.16 * chance());
+    const folds = creases(chance);
+    for (const [i, [creaseS, hard]] of folds.entries()) {
+      const rings = i === folds.length - 1 ? 0.02 + 0.04 * chance() : 0.004 + 0.006 * chance();
+      frames[through]!.setTargetAtTime(weight * hard, from + creaseS, 0.0003);
+      frames[through]!.setTargetAtTime(0, from + creaseS + 0.002, rings);
     }
   }
   // The air. It holds its place too: bubbles thin out and do not slide.
-  strikeNoise(context, destination, at + 0.15, {
+  strikeNoise(context, water, at + 0.15, {
     type: 'bandpass',
     hz: 520 * turn,
     toHz: 520 * turn,
     bendS: 0.1,
     q: 0.7,
-    peak: 0.5,
+    peak: 0.45 * noiseLift(context),
     attackS: 0.3,
     decayS: 0.26,
   });

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { HeadlessAudioContext, StubBiquadFilterNode } from './support/headlessAudio.ts';
-import type { StubGainNode, StubOscillatorNode } from './support/headlessAudio.ts';
+import type { StubAudioNode, StubGainNode, StubOscillatorNode } from './support/headlessAudio.ts';
 import {
   EXPOSURE_TAIL_S,
   LOSS_S,
@@ -103,5 +103,49 @@ describe('the player’s own cues, as they are made (§5)', () => {
       assert.ok(Math.max(...over) <= at + LOSS_S, `over ${Math.max(...over) - at} s in`);
     }
     assert.equal(pitches.size, 4, 'and no two alike');
+  });
+
+  it('folds every part of a loss its own way, small creases first and the last the hardest', () => {
+    // Seven parts folded alike were heard as one drum struck seven times.
+    const { ctx, out, made } = rig();
+    playLoss(ctx, out, 41.2);
+    const parts = made<StubGainNode>('GainNode').flatMap(({ gain }) => {
+      const creases = gain.writes.filter((write) => write.value > 0 && write.timeConstant);
+      return creases.reduce<(typeof creases)[]>((parts, crease) => {
+        const part = parts.at(-1);
+        if (part === undefined || crease.at - part.at(-1)!.at > 0.12) parts.push([crease]);
+        else part.push(crease);
+        return parts;
+      }, []);
+    });
+    assert.equal(parts.length, 7);
+    for (const part of parts) {
+      const hard = part.map((crease) => crease.value);
+      assert.ok(part.length > 5, `${part.length} creases is a knock`);
+      assert.equal(Math.max(...hard), hard.at(-1), 'it lets go before the end of it');
+    }
+    const patterns = parts.map((part) =>
+      part.map(({ at }) => (at - part[0]!.at).toFixed(3)).join()
+    );
+    assert.equal(new Set(patterns).size, 7, 'two parts folded alike');
+  });
+
+  it('is as loud on a device at 96 kHz, where noise is thinner and a push is not', () => {
+    const loud = (sampleRate: number): number[] => {
+      const { context, ctx, out, made } = rig();
+      Object.defineProperty(context, 'sampleRate', { value: sampleRate });
+      playLoss(ctx, out, 3);
+      return made<StubAudioNode>('AudioBufferSourceNode').map((noise) => {
+        let node = noise.outputs[0]!;
+        while (node.kind !== 'GainNode') node = node.outputs[0]!;
+        const { gain } = node as StubGainNode;
+        return Math.max(gain.value, ...gain.writes.map((write) => write.value));
+      });
+    };
+    const [at48, at96] = [loud(48_000), loud(96_000)];
+    assert.equal(at48.length, 2, 'the plate tearing, and the air');
+    for (const [i, level] of at48.entries()) {
+      assert.ok(Math.abs(at96[i]! / level - Math.SQRT2) < 1e-6, `${at96[i]} against ${level}`);
+    }
   });
 });
