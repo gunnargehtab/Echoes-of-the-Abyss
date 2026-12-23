@@ -27,6 +27,7 @@ import {
 } from '@echoes/shared';
 import { voicingFor, type BiomeVoicing } from './biome.ts';
 import { Layer, perBlock } from './layer.ts';
+import { lcg } from './menuBed.ts';
 import { createNoiseSource, nextShare, startNoise } from './noise.ts';
 import { identityFor, timbreFor, type ContactTimbre, type Mechanism } from './timbre.ts';
 
@@ -166,6 +167,19 @@ const DRIVE_LEVEL = {
    */
   NEWS: 1.4,
 } as const;
+
+/**
+ * How far a contact stands back once it is no longer news, linear — §3, "News".
+ * TUNABLE.
+ *
+ * It is what the next arrival has to be heard over. Range alone puts six decibels
+ * between two contacts, so struck three harder a new one was still under something
+ * the player had known for minutes, two times in three on a phone (#2229). Five
+ * makes it fewer than one in four. Six would do a little more for the arrival and
+ * too much to the rest: the speaker profile makes ten or fifteen of it, and a contact
+ * a few kilometres off was left four over the water.
+ */
+const KNOWN_LEVEL = 0.56;
 
 /**
  * A thump's shape, seconds — §3's "low pressure-thump". TUNABLE.
@@ -402,24 +416,25 @@ export const ENVELOPE = {
 function periodAt(
   timbre: ContactTimbre | null,
   at: number,
-  turn: number,
+  draw: () => number,
   freshness: number
 ): number | null {
   // `timbre` is null exactly when `update` found no family to sound — below
   // Tier 3, or at Tier 3 with no identity — and both want the wandering thump
-  // rather than any mechanism's period. §3: "irregular period 1.2-2.5 s",
-  // deterministic in shape but not periodic.
+  // rather than any mechanism's period. §3: "irregular period 1.2-2.5 s".
   //
-  // `turn` is the voice's own place in that wander, 0-1. Read off absolute time
-  // alone it was the ocean's: contacts first heard on one tick — everything a
-  // ping finds — thumped as one contact for as long as they were tracked, which
-  // is #731's lockstep on the voice every player hears.
+  // Drawn, and by each voice for itself. It was a slow sine read off the clock,
+  // and a wait that depends on the moment it begins at settles into a round: every
+  // train repeated itself each eight thumps, to a thirtieth of a second, for as long
+  // as its contact was tracked. All of them settled into the same one, so a third
+  // of all pairs took strict turns for minutes on end, which is a beat, and a beat
+  // is the Consortium's (§8, #2229).
   //
   // And a fading contact wanders less, because §3 wants it heard to *slow*: the
   // wander alone moves an interval by twice what the slowing does, and half of
   // all fading trains did not sound as though they were slowing at all.
   if (timbre === null) {
-    return 1.85 + Math.sin(at * 1.3 + turn * 2 * Math.PI) * 0.65 * freshness;
+    return 1.85 + (draw() - 0.5) * 1.3 * freshness;
   }
   if (timbre.rateHz <= 0) return null;
   return (1 / timbre.rateHz) * (1 + (Math.sin(at * 3.7) * timbre.jitter) / 2);
@@ -521,11 +536,13 @@ export interface VoiceInputs {
   breaksInS?: number;
   /** Whether it is struck harder for it: news that is an arrival is, once a tick. */
   accent?: boolean;
+  /** Whether it stands back: a contact that is not news does, unless the mix is open to it. */
+  known?: boolean;
 }
 
 /**
  * How loud a contact is, from what the server sent of it: its range, the water
- * it is in, and how long ago it was heard.
+ * it is in, and how long ago it was heard. And from whether it is news.
  *
  * Tier 1 is level-locked: distance attenuation would leak range.
  */
@@ -534,7 +551,8 @@ export function levelFor(inputs: Omit<VoiceInputs, 'bearing'>): number {
     inputs.tier === ResolutionTier.Contact || inputs.rangeM === undefined
       ? 0.55
       : 0.25 + 0.6 / (1 + inputs.rangeM / FALLOFF_REFERENCE_M);
-  return byRange * voicingFor(inputs.biome).gain * inputs.freshness;
+  const stands = inputs.known === true ? KNOWN_LEVEL : 1;
+  return byRange * voicingFor(inputs.biome).gain * inputs.freshness * stands;
 }
 
 /**
@@ -641,8 +659,10 @@ export class ContactVoice {
   private organisePhase = 0;
   private stopped = false;
 
-  /** This voice's own place in the thump's wander, 0-1 — see `periodAt`. */
+  /** This voice's own share of everything the voices divide between them, 0-1. */
   private readonly turn = nextShare();
+  /** What its thumps' waits are drawn from — see `periodAt`. */
+  private readonly draw = lcg(Math.floor(this.turn * 2 ** 31));
   /** The thump's fundamental at this tier, Hz. */
   private thumpHz: number = TIER_HZ.CONTACT;
   /** Where the wash rests and how high a thump takes it; equal is no wash. */
@@ -651,6 +671,8 @@ export class ContactVoice {
   /** What the voice was last aimed at, so an unchanged tick writes nothing over an event. */
   private aimed = '';
   private heard = 0;
+  /** Its share of its own level: `KNOWN_LEVEL` once it is no longer news. */
+  private stands = 1;
   /** Whether the voice has been told anything yet: until it has, there is nothing to glide from. */
   private placed = false;
   /** Whether the next thump is the one that says the contact is news. */
@@ -720,7 +742,7 @@ export class ContactVoice {
    */
   get load(): number {
     const duty = this.voicedMechanism === null ? THUMP.DUTY : 1;
-    return duty * this.heard * this.heard;
+    return duty * (this.heard * this.stands) ** 2;
   }
 
   /**
@@ -788,9 +810,11 @@ export class ContactVoice {
     // A refreshed contact snaps back; everything else eases. §3 makes the snap a
     // warning in its own right, so it must be audibly abrupt, and it is only one
     // if a contact that is merely further off than it was does not do it too.
-    const ramp = inputs.freshness > this.heard ? REFRESH_SNAP_S : 0.25;
+    const back = inputs.freshness > this.heard || inputs.breaksInS !== undefined;
+    const ramp = back ? REFRESH_SNAP_S : 0.25;
     this.aim(this.out.gain, levelFor(inputs), now, ramp);
     this.heard = inputs.freshness;
+    this.stands = inputs.known === true ? KNOWN_LEVEL : 1;
 
     // --- Timbre ------------------------------------------------------------
     // Far water is dull water, at the tiers that were sent a range. Tier 1 was
@@ -935,7 +959,7 @@ export class ContactVoice {
 
     while (this.nextEventAt < horizon) {
       const at = this.nextEventAt;
-      const period = periodAt(timbre, at, this.turn, inputs.freshness);
+      const period = periodAt(timbre, at, this.draw, inputs.freshness);
       if (period === null) {
         // An eventless mechanism has no pulse at all, so emit nothing and
         // carry the train forward — the bump is a *re-trigger*, and "keep it

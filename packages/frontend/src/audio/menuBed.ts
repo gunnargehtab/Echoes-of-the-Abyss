@@ -83,16 +83,19 @@ export const PARTIALS_HZ = [880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093] as co
  * of a phrase each, and the next phrase starts on the next one (#2229).
  *
  * Drawn from the whole set at once, the piece had one harmony for as long as
- * the title screen stood. Two notes and three, no tune, and each hangs over the
- * one before it because a partial outlasts the gap to the next.
+ * the title screen stood. Two notes and three, no tune, and no two neighbours
+ * with a note in common: one carried over a change is held through it, and the
+ * change is not heard.
  */
 export const PORT_SONORITIES = [
   [0, 1, 3],
+  [2, 4, 6],
+  [1, 3, 5],
   [2, 4],
-  [1, 4, 6],
-  [3, 5],
 ] as const;
 const SONORITIES_A_PHRASE = 3;
+/** How far a note may outlast its sonority, milliseconds. */
+const OVERHANG_MS = 1500;
 
 export interface MenuPartial {
   /** Milliseconds from the start of the phrase. Always on the grid. */
@@ -138,8 +141,13 @@ export function menuPhrase(index: number): MenuPartial[] {
       PORT_SONORITIES[(index * SONORITIES_A_PHRASE + span) % PORT_SONORITIES.length]!;
     const hz = PARTIALS_HZ[sonority[Math.floor(random() * sonority.length)]!]!;
     // 2.4-6.0 s. Long relative to the gap between onsets, which is what makes
-    // the texture overlap rather than pulse.
-    const durationMs = 2400 + Math.floor(random() * 3600);
+    // the texture overlap rather than pulse. And no longer than its sonority has,
+    // give or take, or the next one starts under it.
+    const left = Math.ceil(((span + 1) * steps) / SONORITIES_A_PHRASE) - step;
+    const durationMs = Math.min(
+      2400 + Math.floor(random() * 3600),
+      Math.max(2400, left * GRID_MS + OVERHANG_MS)
+    );
     // The higher the partial, the quieter — otherwise the top of the set
     // dominates, because the ear does. This is the whole EQ the piece has.
     const height =

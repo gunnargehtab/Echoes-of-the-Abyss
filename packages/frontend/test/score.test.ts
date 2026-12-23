@@ -15,14 +15,17 @@ import { describe, it } from 'node:test';
 import { GRID_MS, MUSIC_BAND, PHRASE_MS } from '../src/audio/menuBed.ts';
 import {
   LAYER_LEVEL,
+  LOWEST_REACH,
   PEDAL_LEVEL,
   SCORE_LAYERS,
   SCORE_PARTIALS_HZ,
   SCORE_PEDAL_HZ,
   SCORE_SONORITIES,
+  SONORITIES_A_PHRASE,
   TUNED_CLEARANCE_CENTS,
   scoreMixFor,
   scorePhrase,
+  sonorityAt,
 } from '../src/audio/score.ts';
 import { BED_HZ } from '../src/audio/tunedBed.ts';
 import { GLASS_TAIL } from '../src/audio/glass.ts';
@@ -102,12 +105,12 @@ describe('the score: four layers, one per band', () => {
   });
 
   it('reaches higher and holds shorter as the layers climb', () => {
-    // §10's table: the lowest layer is the three lowest partials, long; full
-    // plant adds the top of the set, shortest.
+    // §10's table: the lowest layer is the six lowest partials, long; full plant
+    // adds the top of the set, shortest.
     const lowest = new Set(ALL.filter((p) => p.layer === 0).map((p) => p.hz));
     assert.deepEqual(
       [...lowest].sort((a, b) => a - b),
-      SCORE_PARTIALS_HZ.slice(0, 3)
+      SCORE_PARTIALS_HZ.slice(0, LOWEST_REACH)
     );
     assert.ok(
       ALL.some((p) => p.layer === SCORE_LAYERS - 1 && p.hz === SCORE_PARTIALS_HZ.at(-1)),
@@ -135,35 +138,86 @@ describe('the score: that it goes somewhere (#2229)', () => {
         .map((p) => ({ at: i * PHRASE_MS + p.atMs, ms: p.durationMs, hz: p.hz }))
     ).sort((a, b) => a.at - b.at);
 
-  it('leaves no hole in the piece, at hull creak or anywhere', () => {
-    // Drawn on its own chance alone, the one layer a quiet player has fell silent
-    // for up to 27 s, which nobody hears as rest.
-    for (let band = 0; band < SCORE_LAYERS; band++) {
-      const notes = heardAt(band);
-      let until = notes[0]!.at;
-      for (const { at, ms } of notes) {
-        assert.ok(
-          at - until < 1000,
-          `band ${band}: ${((at - until) / 1000).toFixed(1)} s of nothing`
-        );
-        until = Math.max(until, at + ms * GLASS_TAIL.at(-1)!.stretch);
+  /**
+   * How much of each pitch there is, every tenth of a second, its tail included:
+   * power over a note's own peak, rising for a third of its length and falling for
+   * the rest of it as `Glass` has it.
+   */
+  const pitches = (band: number): Map<number, Float64Array> => {
+    const step = 100;
+    const by = new Map<number, Float64Array>();
+    for (const note of heardAt(band)) {
+      const level = by.get(note.hz) ?? new Float64Array((PHRASES.length * PHRASE_MS) / step);
+      by.set(note.hz, level);
+      for (const { lagS, gain, stretch } of [{ lagS: 0, gain: 1, stretch: 1 }, ...GLASS_TAIL]) {
+        const [from, ms] = [note.at + lagS * 1000, note.ms * stretch];
+        for (let k = Math.ceil(from / step); k * step < from + ms && k < level.length; k++) {
+          const x = (k * step - from) / ms;
+          level[k]! += (gain * Math.min(x / 0.35, (1 - x) / 0.65)) ** 2;
+        }
       }
+    }
+    return by;
+  };
+  const longestRun = (on: readonly boolean[]): number => {
+    let [longest, run] = [0, 0];
+    for (const is of on) longest = Math.max(longest, (run = is ? run + 1 : 0));
+    return longest / 10;
+  };
+
+  it('holds no note, in any band', () => {
+    // The old one went where it went over a note that did not: three pitches for the
+    // quietest player, any two pairs of which share one, so D sounded for seven
+    // minutes in ten and was held for up to half a minute at a time.
+    for (let band = 0; band < SCORE_LAYERS; band++)
+      for (const [hz, level] of pitches(band)) {
+        const on = [...level].map((power) => power > 10 ** -1.2);
+        const share = on.filter(Boolean).length / on.length;
+        assert.ok(share < 0.36, `band ${band}: ${hz} Hz sounds ${(100 * share).toFixed(0)}% of it`);
+        const held = longestRun(on);
+        assert.ok(held < 16, `band ${band}: ${hz} Hz is held for ${held.toFixed(1)} s`);
+      }
+  });
+
+  it('carries no note of the quietest player’s over a change', () => {
+    const low = (nth: number) =>
+      SCORE_SONORITIES[sonorityAt(nth)]!.filter((place) => place < LOWEST_REACH);
+    const passed = new Array<number>(SCORE_SONORITIES.length).fill(0);
+    for (let nth = 0; nth < 400; nth++) {
+      const next = low(nth + 1);
+      assert.ok(!low(nth).some((place) => next.includes(place)), `${nth}: a note is carried over`);
+      assert.ok(next.length >= 2, 'a sonority of one note is that note, struck until it ends');
+      passed[sonorityAt(nth)]!++;
+    }
+    // And none of them is home.
+    for (const [i, times] of passed.entries())
+      assert.ok(times > 24 && times < 120, `sonority ${i} comes round ${times} times in 400`);
+  });
+
+  it('breathes between them, and leaves no hole', () => {
+    // At hull creak it is all the music there is. Drawn on its own chance alone it
+    // fell silent for up to 27 s, which nobody hears as rest.
+    for (let band = 0; band < SCORE_LAYERS; band++) {
+      const all = new Float64Array((PHRASES.length * PHRASE_MS) / 100);
+      for (const level of pitches(band).values()) level.forEach((power, k) => (all[k]! += power));
+      const quiet = [...all].map((power) => power < 0.01);
+      const longest = longestRun(quiet);
+      assert.ok(longest < 5, `band ${band}: ${longest.toFixed(1)} s of nothing`);
+      if (band === 0) assert.ok(longest > 2, 'it never draws breath');
     }
   });
 
-  it('gives the quietest player more than one note at a time to hear', () => {
-    // A sonority with one note in the lowest layer's reach is that note, struck
-    // for as long as the sonority lasts: at 1 kHz, an ache rather than a piece.
-    for (const [i, sonority] of SCORE_SONORITIES.entries()) {
-      const low = sonority.filter((place) => place < 3);
-      assert.ok(low.length >= 2, `sonority ${i} has ${low.length} for the lowest layer`);
-    }
-    const notes = heardAt(0);
-    const repeats = notes.filter((note, i) => i > 0 && note.hz === notes[i - 1]!.hz).length;
-    const share = repeats / notes.length;
-    assert.ok(share < 0.3, `${(100 * share).toFixed(0)}% of its notes are the last one again`);
-    // And not in strict turn either, which would be a tune.
-    assert.ok(share > 0.1);
+  it('changes when it is ready, and not on a clock', () => {
+    // The quietest layer opens every sonority, so its first note in each is where
+    // the change was. Twelve seconds to the step, for a match, is a pulse.
+    const waits = PHRASES.map((phrase) => {
+      const starts = phrase.filter((p) => p.layer === 0).map((p) => p.atMs);
+      const quarter = PHRASE_MS / SONORITIES_A_PHRASE;
+      return starts.reduce((best, at) =>
+        Math.abs(at - quarter) < Math.abs(best - quarter) ? at : best
+      );
+    });
+    assert.ok(new Set(waits).size > 6, `it changes at ${[...new Set(waits)].join(', ')} ms`);
   });
 });
 

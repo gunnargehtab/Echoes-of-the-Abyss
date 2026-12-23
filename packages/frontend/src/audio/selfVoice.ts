@@ -267,6 +267,7 @@ export class SelfBed {
   update(mix: SelfMix, now: number): void {
     if (this.stopped) return;
     if (mix.label !== this.mix?.label) this.enter(mix, now);
+    else if (mix.selfGain !== this.mix.selfGain) this.lean(mix, now);
     this.mix = mix;
     if (mix.rateHz > 0) this.placeStrokes(mix, now);
     if (mix.layers.creaks && now >= this.nextCreakAt) {
@@ -288,14 +289,11 @@ export class SelfBed {
     this.toneGain.gain.cancelScheduledValues(now);
     this.stroke.gain.cancelScheduledValues(now);
     this.nextStrokeAt = now;
-    this.out.gain.setTargetAtTime(mix.selfGain, now, ramp);
-    this.filter.frequency.setTargetAtTime(mix.cutoffHz, now, ramp);
+    this.lean(mix, now);
     this.water.gain.setTargetAtTime(layers.water, now, ramp);
     this.toneGain.gain.setTargetAtTime(layers.tone, now, ramp);
     this.stroke.gain.setTargetAtTime(0, now, ramp);
     this.strokes.aim(mix.rateHz > 0 ? 1 : 0, now, ramp);
-    this.cavitation.aim(layers.cavitation, now, ramp);
-    this.rattle.aim(layers.rattle, now, ramp);
     // A hull that has just gone quiet settles before it speaks, and one that has
     // just started up is not heard creaking over its own drive: a creak under way
     // fades with the layer it is in. It is not cancelled, because cancelling a
@@ -303,6 +301,15 @@ export class SelfBed {
     // that was dying away got up again.
     this.creaks.aim(layers.creaks ? 1 : 0, now, ramp);
     this.nextCreakAt = mix.layers.creaks ? now + CREAK.GAP_S : 0;
+  }
+
+  /** How loud and how open the plant is, and how much of its roar there is: what moves inside a band. */
+  private lean(mix: SelfMix, now: number): void {
+    const ramp = SILENT_MIX.RAMP_S / 3;
+    this.out.gain.setTargetAtTime(mix.selfGain, now, ramp);
+    this.filter.frequency.setTargetAtTime(mix.cutoffHz, now, ramp);
+    this.cavitation.aim(mix.layers.cavitation, now, ramp);
+    this.rattle.aim(mix.layers.rattle, now, ramp);
   }
 
   /** Every stroke owed between the caller's clock and the horizon. */
@@ -698,8 +705,8 @@ export function playPingReturn(
  * steel and not a chord, and none of them is a note the score or the crystal owns.
  */
 const HULL_MODES = [
-  [418, 0.33, 0.58],
-  [662, 0.3, 0.5],
+  [418, 0.33, 0.8],
+  [662, 0.3, 0.65],
   [1013, 0.33, 0.44],
   [1487, 0.29, 0.32],
   [2231, 0.2, 0.21],
@@ -723,7 +730,8 @@ export function playExposure(
   context: AudioContext,
   destination: AudioNode,
   at: number,
-  pan: number
+  pan: number,
+  level = 1
 ): void {
   const out = panned(context, destination, pan);
   strikeNoise(context, out, at, {
@@ -732,21 +740,21 @@ export function playExposure(
     toHz: 600,
     bendS: 0.5,
     q: 0.7,
-    peak: 2.1,
+    peak: 2.1 * level,
     attackS: 0.003,
     decayS: 0.17,
   });
   for (const [hz, peak, decayS] of HULL_MODES) {
-    strikeTone(context, out, at, { hz, peak, attackS: 0.003, decayS });
+    strikeTone(context, out, at, { hz, peak: peak * level, attackS: 0.003, decayS });
   }
   strikeTone(context, out, at, {
     type: 'triangle',
     hz: 310,
     toHz: 120,
     bendS: EXPOSURE_TAIL_S,
-    peak: 0.42,
+    peak: 0.42 * level,
     attackS: 0.02,
-    decayS: EXPOSURE_TAIL_S / 5,
+    decayS: EXPOSURE_TAIL_S / 3.3,
   });
 }
 
@@ -861,6 +869,20 @@ export function playOwnGuns(
     peak: 0.42 * weight,
     attackS: 0.006,
     decayS: 0.09,
+  });
+  // And the crack of it, which is what says it is a gun. A phone has the rest of
+  // this and the whole of a contact's thump as the same harmonics at the same
+  // level, both in the middle, and nothing but how long each lasts to tell a shot
+  // of the player's own from somebody arriving (#2229).
+  strikeNoise(context, destination, at, {
+    type: 'bandpass',
+    hz: 2600 * turn,
+    toHz: 1500,
+    bendS: 0.03,
+    q: 0.8,
+    peak: 0.3 * weight,
+    attackS: 0.001,
+    decayS: 0.012,
   });
 }
 

@@ -202,6 +202,8 @@ export class ContactMixer {
    * could introduce is the mix claiming *more* than the server sent.
    */
   private timbre = false;
+  /** Whether the contacts already known come forward (`setOpen`). */
+  private open = false;
 
   constructor(
     private readonly allocator: VoiceAllocator,
@@ -239,6 +241,15 @@ export class ContactMixer {
 
   setSpatialisation(mode: Spatialisation): void {
     this.spatialisation = mode;
+  }
+
+  /**
+   * Whether the player's force has gone silent, and the contacts it already knew
+   * come forward with the water — §4: "the map audibly fills with things that were
+   * always there". Takes on the next tick's update.
+   */
+  setOpen(open: boolean): void {
+    this.open = open;
   }
 
   /** §8's timbre families on or off (#731). Takes on the next tick's update. */
@@ -349,6 +360,7 @@ export class ContactMixer {
       }
 
       const inputs = this.inputsFor(entry);
+      if (!news && !this.open) inputs.known = true;
       const known = this.known.get(entry.id)!;
       if (news && !known.said) {
         inputs.breaksInS = turn++ * ARRIVAL_GAP_S;

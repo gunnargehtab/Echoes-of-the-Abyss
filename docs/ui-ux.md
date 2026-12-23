@@ -1477,6 +1477,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | Tier-4 voice with nothing in front of it | Resolved silhouette with heading; log row in threat colour |
 | **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo, and a contact the water has lost by then gets neither (#2229). A hull that only the ping was hearing leaves the world view when the ping's three seconds are up, so one found past about 700 m takes the end of its brackets with it (§4, #1993) |
 | A first thump struck harder than the rest — a contact that has just arrived | The mark fading in and the log row for the detection; for one heard again after ten seconds, its marker back at full (below) |
+| That voice standing back once the contact is no longer news, and all of them coming forward in Silent Running | The log row scrolling down under what came after it; `SILENT RUNNING – open` |
 | A voice fading as its contact goes stale | Ghost marker fading on the same clock, `PERSISTENCE.GHOST_MARKER_DECAY_S` |
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
 | Biome colouring of a return | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |

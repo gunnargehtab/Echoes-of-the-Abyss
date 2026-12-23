@@ -30,8 +30,8 @@ export const GLASS_HARMONICS = [1, 0.14, 0, 0.04] as const;
 
 /** The tail's copies. TUNABLE. */
 export const GLASS_TAIL = [
-  { lagS: 0.35, gain: 0.5, cents: 2.5, pan: -0.85, stretch: 1.5, turnHz: 1.1 },
-  { lagS: 0.8, gain: 0.36, cents: -3.5, pan: 0.85, stretch: 1.9, turnHz: 0.8 },
+  { lagS: 0.35, gain: 0.5, cents: 2.5, pan: -0.85, stretch: 1.2, turnHz: 1.1 },
+  { lagS: 0.8, gain: 0.36, cents: -3.5, pan: 0.85, stretch: 1.4, turnHz: 0.8 },
 ] as const;
 
 /** How far a copy's pitch wanders, cents. Inside the clearance §10 keeps from the crystal. */

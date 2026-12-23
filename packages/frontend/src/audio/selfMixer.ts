@@ -134,6 +134,22 @@ const SAME_EVENT_S: Partial<Record<Cue, number>> = {
   [SelfEventKind.SourBleed]: 1.5,
 };
 
+/**
+ * How long the rest of the mix stands back for an exposure strike, seconds — §5.
+ *
+ * The strike and not its tail, which the mix comes back up through. Held down for
+ * all two seconds of it, there was nothing in the second of them: the mix stood
+ * 6 dB under what it had been, empty, in the moment a player most needs to hear
+ * what is near them (#2229).
+ */
+const STRUCK_S = 1;
+
+/**
+ * An enemy who goes on pinging — §5. A strike from about where the last one came
+ * from, this soon after it, is the same enemy's next ping. TUNABLE.
+ */
+const SAME_PINGER = { WITHIN_S: 45, WITHIN_RAD: Math.PI / 4, LEVEL: 0.5 } as const;
+
 /** What `once` counts: an event's kind, and apart from it the ping nobody ordered. */
 type Cue = SelfEventKind | 'routine ping';
 
@@ -217,7 +233,8 @@ export interface SelfSink {
   ret(at: number, pan: number, near: number, contactId?: number): void;
   /** The player's own guns, `guns` of them since the last time — §5, "Your guns". */
   ownGuns(at: number, guns: number): void;
-  exposure(at: number, pan: number): void;
+  /** Lit. `level` is 1, or less for an enemy who has only just done it before. */
+  exposure(at: number, pan: number, level: number): void;
   breakSilence(at: number): void;
   /** A blow on your own plating — docs/ui-ux.md §5, once per engagement. */
   underFire(at: number): void;
@@ -264,6 +281,8 @@ export class SelfMixer {
   private tickHasBearing = false;
   /** The tick an unpanned exposure strike last sounded on. */
   private bareStrikeTick = -1;
+  /** Who has been pinging the player: the way each lies, and the tick of their last. */
+  private pingers: { bearing: number; tick: number }[] = [];
   /** §4's world-bus figure from the last frame, for `applyChain` to multiply. */
   private worldGain = 1;
   /** What `applyChain` last wrote, in its two halves, and the ramp it chose. */
@@ -503,13 +522,14 @@ export class SelfMixer {
           // lit hull is told on the ping's first pass, beside the bearing.
           if (this.tickHasBearing || this.bareStrikeTick === tick) return false;
           this.bareStrikeTick = tick;
-          this.sink.exposure(now, 0);
+          this.sink.exposure(now, 0, 1);
         } else {
           // cos of the bearing turned with the camera, for the contact voices'
           // reason: stereo is the screen's horizontal axis, not world east (#1324).
-          this.sink.exposure(now, Math.cos(screenBearing(event.bearing, this.yawRad)));
+          const pan = Math.cos(screenBearing(event.bearing, this.yawRad));
+          this.sink.exposure(now, pan, this.again(event.bearing, tick) ? SAME_PINGER.LEVEL : 1);
         }
-        this.raise('self-exposure', now, 2);
+        this.raise('self-exposure', now, STRUCK_S);
         return true;
       case SelfEventKind.Damaged: {
         const last = this.underFireTick.get(event.unitId);
@@ -557,6 +577,32 @@ export class SelfMixer {
     }
   }
 
+  /**
+   * Whether a strike is the next ping of an enemy who has just lit the player from
+   * there, remembering it either way.
+   *
+   * A set on its cadence lights a base every twenty-odd seconds for as long as the
+   * siege lasts, and struck in full each time the loudest thing in the game was a
+   * clock (#2229). It is §5's reason for a picket of the player's own having a small
+   * sound, from the other end. Another enemy, or the same one from another side, is
+   * news and struck as news.
+   */
+  private again(bearing: number, tick: number): boolean {
+    const withinTicks = SAME_PINGER.WITHIN_S * SIM.TICK_HZ;
+    this.pingers = this.pingers.filter((each) => tick - each.tick < withinTicks);
+    const same = this.pingers.find((each) => {
+      const apart = Math.abs(bearing - each.bearing) % (2 * Math.PI);
+      return Math.min(apart, 2 * Math.PI - apart) < SAME_PINGER.WITHIN_RAD;
+    });
+    if (same === undefined) {
+      this.pingers.push({ bearing, tick });
+      return false;
+    }
+    same.bearing = bearing;
+    same.tick = tick;
+    return true;
+  }
+
   private raise(rung: 'self-exposure' | 'self', now: number, seconds: number): void {
     // A second cue on the same rung may lengthen the claim and never shorten it:
     // a knock landing inside a ping used to let the water back up over the ping.
@@ -596,6 +642,7 @@ export class SelfMixer {
     this.silent = false;
     this.loudUntil = 0;
     this.bareStrikeTick = -1;
+    this.pingers = [];
     this.hushUntil = 0;
     this.shots = 0;
     this.lastGunsAt = Number.NEGATIVE_INFINITY;

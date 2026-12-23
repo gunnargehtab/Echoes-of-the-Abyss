@@ -97,13 +97,19 @@ for (const [name, tier] of [
   ['tier4', Tier.Track],
 ]) {
   add(`contact:${name}`, { bus: 'contact' }, () => ({ contacts: [contact(1, tier)] }));
-  /** And once it is news no longer: what everything else on the chart is told apart by. */
+  /** And once it is news no longer: what the next one is heard over. */
   add(`contact:${name}-known`, { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
     contacts: [contact(1, tier)],
   }));
+  /** And with the force running silent, which brings it forward: what residue is held under. */
+  add(`contact:${name}-known-silent`, { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+    self: SILENT,
+    contacts: [contact(1, tier)],
+  }));
 }
-/** The faintest the bus gets of something live: made out better, and far off. */
-add('contact:far-known', { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+/** The faintest of those: made out better, and far off. */
+add('contact:far-known-silent', { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+  self: SILENT,
   contacts: [contact(1, Tier.Bearing, { rangeM: 6000 })],
 }));
 const crowd = Array.from({ length: 12 }, (_, i) =>
@@ -164,7 +170,7 @@ for (const [name, self, tuned] of [
 }
 
 // --- §6: residue, where its margin is hardest to keep -------------------------
-// Against `contact:tier1-known`, the one contact whose level never moves. One kind
+// Against `contact:tier1-known-silent`, the one contact range never moves. One kind
 // at a time is not enough: they lie in one place, and it was the sum that broke it.
 for (const [name, marks] of [
   ...Object.entries(EchoMarkKind)

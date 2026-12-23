@@ -818,6 +818,33 @@ describe('the audio engine: the Precedence Law and the trims', () => {
     }
   });
 
+  it('brings the contacts already known forward as the water opens, and back with it', () => {
+    // §4: "the map audibly fills with things that were always there". It is also what
+    // keeps §6's margin in the one place it is hard to keep: the residue comes up by
+    // 6 dB in Silent Running, and what it is held under comes up too.
+    const { engine } = boot();
+    try {
+      let tick = 0;
+      const level = (silentRunning: boolean, seconds: number): number => {
+        for (let i = 0; i < seconds * SIM.ECHO_HZ; i++) {
+          engine.applyContacts({ ...contactFrame(1), tick: (tick += 12) });
+          engine.applySelf(selfFrame({ tick, fleetSig: 5, silentRunning }));
+          engine.onEchoTick();
+        }
+        const { live } = (engine as unknown as { mixer: { live: Map<number, unknown> } }).mixer;
+        return ([...live.values()][0] as { out: StubGainNode }).out.gain.target;
+      };
+      const arriving = level(false, 0.2);
+      const known = level(false, 4);
+      assert.ok(known < 0.6 * arriving, `${known / arriving} of its own level`);
+      assert.equal(level(true, 1), arriving);
+      assert.equal(level(false, 1), known);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
   it('holds §6 residue margin under Silent Running, which is where it broke', () => {
     // §6: a mark is "always at least 6 dB below the live contact bus". It is
     // asserted here as arithmetic across the *whole* chain rather than at

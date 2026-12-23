@@ -661,7 +661,7 @@ export class AudioEngine {
         if (contactId !== undefined) this.mixer?.follow(contactId, at, comingAt(echo));
       },
       ownGuns: (at, guns) => playOwnGuns(context, self, at, guns),
-      exposure: (at, pan) => playExposure(context, self, at, this.heardPan(pan)),
+      exposure: (at, pan, level) => playExposure(context, self, at, this.heardPan(pan), level),
       breakSilence: (at) => playBreakSilence(context, self, at),
       underFire: (at) => playUnderFire(context, self, at),
       // The interface's own voice, the ui bus's first producer. The other is
@@ -756,6 +756,7 @@ export class AudioEngine {
     this.pendingSelf = null;
     if (selfMixer !== null && selfFrame !== null && this.context !== null) {
       selfMixer.update(selfFrame, this.context.currentTime);
+      mixer?.setOpen(selfMixer.heardSilent);
       // The same two facts the self bed reads, off the same mixer, so the score
       // and the bed are always in the same band.
       this.score?.update(

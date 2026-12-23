@@ -48,7 +48,7 @@ import {
   type SelfSink,
 } from '../src/audio/selfMixer.ts';
 import type { SourMix } from '../src/audio/selfNoise.ts';
-import { PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
+import { EXPOSURE_TAIL_S, PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 
 function recorder() {
   const calls: string[] = [];
@@ -167,6 +167,24 @@ describe('self-noise bands', () => {
         `the step into ${SELF_BANDS[i]!.label} moved: ${authored} authored, ${mixed} mixed`
       );
     }
+  });
+
+  it('climbs into full plant rather than stepping up to it', () => {
+    // A Consortium harvester works at SIG 64 and 68. With all of the roar coming in
+    // at 66, the floor of the mix rose and fell by up to 8 dB every few seconds.
+    const at = (sig: number) => selfMixFor(sig, false);
+    const [edge, over, top] = [at(65), at(66), at(100)];
+    assert.equal(over.label, 'full plant', 'the row still turns at the edge');
+    assert.ok(20 * Math.log10(over.selfGain / edge.selfGain) < 0.5, 'and the level does not');
+    assert.ok(over.layers.cavitation > 0 && over.layers.cavitation < top.layers.cavitation / 3);
+    for (let sig = 66; sig <= 100; sig++) {
+      const [was, is] = [at(sig - 1), at(sig)];
+      assert.ok(is.selfGain >= was.selfGain && is.cutoffHz >= was.cutoffHz, `SIG ${sig}`);
+      assert.ok(is.layers.rattle >= was.layers.rattle);
+    }
+    const full = SELF_BANDS.at(-1)!;
+    assert.deepEqual(top.layers, full.layers, '§4’s row is what it comes to');
+    assert.equal(top.selfGain, full.selfGain * BED_TRIM);
   });
 
   it('goes narrow as well as quiet when running silent', () => {
@@ -367,9 +385,8 @@ describe('self mixer', () => {
   });
 
   it('goes on holding the water for a ping sent under a strike, once the strike is over', () => {
-    // The strike's claim is two seconds and the ping's three. With one claim
-    // between them the ping was dropped, and its last echoes came back under a
-    // plant at full level.
+    // The strike's claim is over long before the ping's. With one claim between them
+    // the ping was dropped, and its last echoes came back under a plant at full level.
     const { sink } = recorder();
     const mixer = new SelfMixer(sink);
     mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Exposed, 1, 0)] }), 0);
@@ -381,9 +398,18 @@ describe('self mixer', () => {
       }),
       0.4
     );
-    assert.equal(mixer.rungAt(1.9), 'self-exposure');
+    assert.equal(mixer.rungAt(0.9), 'self-exposure');
     assert.equal(mixer.rungAt(2.6), 'self', 'the last echo is still to come');
     assert.equal(mixer.rungAt(4), null);
+  });
+
+  it('gives the mix back while the strike’s tail is still sounding', () => {
+    // Held down for as long as the tail, there was a second with nothing in it, in
+    // the moment a player most needs to hear what is near.
+    const mixer = new SelfMixer(recorder().sink);
+    mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Exposed, 1, 0)] }), 0);
+    assert.equal(mixer.rungAt(0.5), 'self-exposure');
+    assert.equal(mixer.rungAt(EXPOSURE_TAIL_S * 0.6), null);
   });
 
   it('releases the top rung once the cue has run its course', () => {
@@ -967,6 +993,25 @@ describe('the exposure strike, with one bearing per ping (#1290)', () => {
     mixer.update(frame({ tick: 6, events: lit }), 0);
     mixer.update(frame({ tick: 6, events: lit }), 0.05);
     assert.deepEqual(pans, [-1, 1]);
+  });
+
+  it('strikes softer for the enemy who has just done it, and in full for any other', () => {
+    // A set on its cadence lights a base every twenty-odd seconds for as long as a
+    // siege lasts, and the loudest thing in the game went off on a clock.
+    const { sink } = recorder();
+    const levels: number[] = [];
+    sink.exposure = (_now, _pan, level) => levels.push(level);
+    const mixer = new SelfMixer(sink);
+    const lit = (second: number, bearing: number): number => {
+      const events = [event(SelfEventKind.Exposed, 1, bearing)];
+      mixer.update(frame({ tick: second * SIM.TICK_HZ, events }), second);
+      return levels.at(-1)!;
+    };
+    assert.equal(lit(10, 3.1), 1);
+    assert.equal(lit(33, -3.1), 0.5, 'the next ping of the same one, just past due west');
+    assert.equal(lit(40, 0.2), 1, 'somebody else, from the other side');
+    assert.equal(lit(56, 3), 0.5, 'and the first again');
+    assert.equal(lit(56 + 50, 3), 1, 'a minute on, it is news');
   });
 
   it('strikes once, unpanned, on a tick that carries no bearing', () => {

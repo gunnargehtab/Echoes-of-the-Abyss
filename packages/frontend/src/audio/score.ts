@@ -31,51 +31,96 @@ import { SELF_BANDS, SILENT_MIX, bandFor } from './selfNoise.ts';
 export const SCORE_LAYERS = SELF_BANDS.length;
 
 /**
- * The partials, in Hz: a pentatonic on C and D with its A taken out.
+ * The partials, in Hz: the pentatonic on B flat, which is the one with C, D, F and
+ * G in it and no A.
  *
  * §9 gives the Fields a tuned bed at 880, 1,100 and 1,320 Hz and says the score
  * "must leave the fifth alone". Every partial here sits at least
  * TUNED_CLEARANCE_CENTS from those three and their octaves, on every map: a
- * score that changed key where crystal begins would be a terrain readout. The
- * A is the note that would have been 1,760 Hz — the root's own octave, which
- * would have fused with the crystal rather than grinding against it, and a
- * score the ear cannot tell from the water is the same fault from the other
- * side. Still no semitone, which is the menu set's reason for a pentatonic.
+ * score that changed key where crystal begins would be a terrain readout. An A
+ * would have been 880 or 1,760 Hz — the root or its octave, which would have fused
+ * with the crystal rather than grinding against it, and a score the ear cannot
+ * tell from the water is the same fault from the other side. Still no semitone,
+ * which is the menu set's reason for a pentatonic.
  */
-export const SCORE_PARTIALS_HZ = [1046.5, 1174.7, 1396.9, 1568, 2093, 2349.3] as const;
-
-/**
- * The four sonorities, as places in the set above — §10, "The score" (#2229).
- *
- * A phrase used to draw every note from the whole reach of its layer, so all of
- * it was one sonority and C sounded under nearly all of that: a held note at
- * 1 kHz, which the ear stops hearing as music before it hears it as an ache.
- * Now a phrase passes through all four, a quarter each, in an order of its own,
- * and it goes somewhere without there being a tune in it to remember.
- *
- * No one of them is the home of the others, and each has *two* notes in the
- * lowest layer's reach. That layer is the whole score at hull creak, and a
- * sonority with one note for it is that one note struck for twelve seconds.
- */
-export const SCORE_SONORITIES = [
-  [0, 2, 4],
-  [1, 2, 5],
-  [0, 1, 3],
-  [1, 2, 3, 4],
+export const SCORE_PARTIALS_HZ = [
+  932.3, 1046.5, 1174.7, 1396.9, 1568, 1864.7, 2093, 2349.3,
 ] as const;
 
-/** Grid steps one sonority lasts, and the steps at the end of it that start nothing. */
-export const SONORITY_STEPS = PHRASE_MS / GRID_MS / SCORE_SONORITIES.length;
-export const REST_STEPS = 12;
+/** How many of them the lowest layer may reach. It is the whole score at hull creak. */
+export const LOWEST_REACH = 6;
+
+/**
+ * The sonorities, as places in the set above — §10, "The score" (#2229).
+ *
+ * A phrase used to draw every note from the whole reach of its layer, so all of
+ * it was one sonority, and a quiet player had three notes for the length of a
+ * match. Given four sonorities it still had three: any two pairs of three share one,
+ * so a note was carried over nearly every change and held for up to half a minute,
+ * at 1 kHz, which the ear stops hearing as music before it hears it as an ache.
+ *
+ * So the lowest layer has six, and each of these gives it two or three. No one of
+ * them is the home of the others.
+ */
+export const SCORE_SONORITIES = [
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 6],
+  [1, 3, 5, 7],
+  [2, 4, 6],
+  [0, 4, 7],
+] as const;
+
+/** What may follow each: whatever shares none of its notes with it in the lowest layer. */
+const MAY_FOLLOW = SCORE_SONORITIES.map((from: readonly number[]) =>
+  SCORE_SONORITIES.map((_, i) => i).filter((i) =>
+    (SCORE_SONORITIES[i] as readonly number[]).every(
+      (place) => place >= LOWEST_REACH || !from.includes(place)
+    )
+  )
+);
+
+/** The way through them, from the start of the match, and what takes its next step. */
+const way = [0];
+const onward = lcg(77);
+
+/**
+ * Which sonority is the `nth` since the match began.
+ *
+ * One walk rather than an order drawn for each phrase, so that what a phrase opens
+ * on follows from what the last one closed on. The same walk every launch.
+ */
+export function sonorityAt(nth: number): number {
+  while (way.length <= nth) {
+    const next = MAY_FOLLOW[way.at(-1)!]!;
+    way.push(next[Math.floor(onward() * next.length)]!);
+  }
+  return way[nth]!;
+}
+
+/** How many a phrase passes through, and how far the change may stray from its place, in grid steps. */
+export const SONORITIES_A_PHRASE = 4;
+const STRAY_STEPS = 8;
+
+/**
+ * The steps at the end of a sonority that start nothing, and how far a note may
+ * outlast it, milliseconds.
+ *
+ * One is heard to end before the next begins, which is how a change is heard. It
+ * is also where the piece breathes: at hull creak there is nothing for a second or
+ * three between two of them.
+ */
+export const REST_STEPS = 20;
+export const OVERHANG_MS = 1000;
 
 /**
  * The longest the lowest layer goes without starting a note inside one sonority,
- * in grid steps: 5 s. Across the rest between two of them it is up to 7.4.
+ * in grid steps: 4.4 s.
  *
  * It is the whole of the score at hull creak, and left to the draw alone it had
  * silences of up to 27 s in it, which nobody hears as rest (#2229).
  */
-export const HOLE_STEPS = 25;
+export const HOLE_STEPS = 22;
 
 /** §10, "The score": how far every partial stays from the tuned bed, in cents. */
 export const TUNED_CLEARANCE_CENTS = 60;
@@ -124,10 +169,10 @@ export const PEDAL_LEVEL = [0.7, 0.8, 0.9, 1] as const;
  * louder.
  */
 const LAYER_SHAPE = [
-  { chance: 0.055, minMs: 3000, spanMs: 3000, reach: 3 },
-  { chance: 0.04, minMs: 2400, spanMs: 2400, reach: 4 },
-  { chance: 0.04, minMs: 1800, spanMs: 1800, reach: 5 },
-  { chance: 0.05, minMs: 1200, spanMs: 1800, reach: 6 },
+  { chance: 0.055, minMs: 3000, spanMs: 3000, reach: LOWEST_REACH },
+  { chance: 0.048, minMs: 2400, spanMs: 2400, reach: 7 },
+  { chance: 0.048, minMs: 1800, spanMs: 1800, reach: 8 },
+  { chance: 0.06, minMs: 1200, spanMs: 1800, reach: 8 },
 ] as const;
 
 /**
@@ -175,21 +220,23 @@ export function scorePhrase(index: number): ScorePartial[] {
   const top = SCORE_PARTIALS_HZ.length - 1;
   const partials: ScorePartial[] = [];
 
-  // All four, once each, in an order of this phrase's own.
-  const order = SCORE_SONORITIES.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [order[i], order[j]] = [order[j]!, order[i]!];
-  }
+  // Where each sonority begins. Not a quarter of the phrase to the step: a change
+  // every twelve seconds for the length of a match is a clock.
+  const begins = Array.from({ length: SONORITIES_A_PHRASE + 1 }, (_, i) => {
+    const inner = i > 0 && i < SONORITIES_A_PHRASE;
+    const stray = inner ? Math.round((random() * 2 - 1) * STRAY_STEPS) : 0;
+    return (i * steps) / SONORITIES_A_PHRASE + stray;
+  });
 
   // The step each layer last spoke on, and what it said, as a place in the set.
   const spokeAt = new Array<number>(SCORE_LAYERS).fill(-HOLE_STEPS);
   const said = new Array<number>(SCORE_LAYERS).fill(-1);
 
-  for (let step = 0; step < steps; step++) {
-    const sonority = SCORE_SONORITIES[order[Math.floor(step / SONORITY_STEPS)]!]!;
-    // One is heard to end before the next begins, which is how a change is heard.
-    const resting = step % SONORITY_STEPS >= SONORITY_STEPS - REST_STEPS;
+  for (let step = 0, part = 0; step < steps; step++) {
+    if (step >= begins[part + 1]!) part++;
+    const sonority = SCORE_SONORITIES[sonorityAt(index * SONORITIES_A_PHRASE + part)]!;
+    const left = begins[part + 1]! - step;
+    const resting = left <= REST_STEPS;
     for (let layer = 0; layer < SCORE_LAYERS; layer++) {
       const shape = LAYER_SHAPE[layer]!;
       // Three draws on every step and layer, whether or not it speaks, so one
@@ -198,8 +245,7 @@ export function scorePhrase(index: number): ScorePartial[] {
       const pick = random();
       const again = random();
       // The floor of the piece opens every sonority and leaves no hole in one.
-      const owed =
-        layer === 0 && (step % SONORITY_STEPS === 0 || step - spokeAt[layer]! >= HOLE_STEPS);
+      const owed = layer === 0 && (step === begins[part] || step - spokeAt[layer]! >= HOLE_STEPS);
       if ((!drawn && !owed) || resting) continue;
       const within = sonority.filter((place) => place < shape.reach);
       let place = Math.floor(pick * within.length);
@@ -213,7 +259,10 @@ export function scorePhrase(index: number): ScorePartial[] {
       const height = (hz - SCORE_PARTIALS_HZ[0]) / (SCORE_PARTIALS_HZ[top] - SCORE_PARTIALS_HZ[0]);
       partials.push({
         atMs: step * GRID_MS,
-        durationMs: shape.minMs + Math.floor(random() * shape.spanMs),
+        durationMs: Math.min(
+          shape.minMs + Math.floor(random() * shape.spanMs),
+          left * GRID_MS + OVERHANG_MS
+        ),
         hz,
         // The menu's tilt: the top of the set quieter, because the ear favours it.
         gain: 0.05 - 0.025 * height,

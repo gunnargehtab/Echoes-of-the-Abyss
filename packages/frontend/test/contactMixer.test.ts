@@ -343,6 +343,25 @@ describe('a contact is news once', () => {
     assert.equal(claims(), false, 'nothing gives way to what is already known');
   });
 
+  it('stands a contact back once it is known, unless the player has gone quiet to listen', () => {
+    // It is what the next arrival is heard over: two times in three on a phone, a new
+    // contact had something the player had known for minutes knocking louder beside it.
+    const { mixer, built, send, hold } = drive();
+    const at = (tier: ResolutionTier) => entry({ id: 1, tier });
+    const stands = (): boolean => built[0]!.last.known !== true;
+    send(at(ResolutionTier.Contact));
+    assert.ok(stands(), 'news is heard in full');
+    hold(NEWS_S + 0.2, at(ResolutionTier.Contact));
+    assert.ok(!stands());
+    send(at(ResolutionTier.Bearing));
+    assert.ok(stands(), 'and so is what is new about one already known');
+    hold(NEWS_S + 0.2, at(ResolutionTier.Bearing));
+    assert.ok(!stands());
+    mixer.setOpen(true);
+    send(at(ResolutionTier.Bearing));
+    assert.ok(stands(), '§4: the map fills with what was always there');
+  });
+
   it('announces a contact that had to wait for its voice, when it gets one', () => {
     // A bus full of news refuses more of it. Those that waited took their voices
     // together, unsaid, with no accent and nothing giving way to them.
@@ -398,8 +417,9 @@ describe('a contact is news once', () => {
     send(...crowd);
     const voices = crowd.length * THUMP.DUTY;
     assert.equal(mixer.loadAt(now()), voices, 'and with no ping they arrive as themselves');
-    const under = mixer.loadAt(now(), true);
-    assert.ok(crowd.length / under < 1.2, `eight thumps under a door, charged as ${under}`);
+    // Each of them, the first as well: let off, two found alongside in a trench were
+    // louder than being lit.
+    assert.equal(mixer.loadAt(now(), true), crowd.length, 'eight thumps under a door');
     hold(1, ...crowd);
     assert.equal(mixer.loadAt(now(), true), voices, 'and only while they land');
     const { mixer: alone, send: sendOne, now: then } = drive();

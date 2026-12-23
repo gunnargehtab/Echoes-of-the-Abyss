@@ -322,6 +322,20 @@ describe('the plant keeps its own time (§4)', () => {
   });
 });
 
+describe('the plant inside a band (§4)', () => {
+  it('leans with the SIG at full plant, and leaves the strokes on the clock alone', () => {
+    const { ctx, out } = rig();
+    const bed = new SelfBed(ctx, out);
+    const nodes = bed as unknown as { out: StubGainNode; stroke: StubGainNode };
+    bed.update(selfMixFor(70, false), 0);
+    const cancels = () => nodes.stroke.gain.writes.filter((w) => w.method === 'cancel').length;
+    const [low, before] = [nodes.out.gain.target, cancels()];
+    bed.update(selfMixFor(84, false), 0.2);
+    assert.ok(nodes.out.gain.target > low * 1.2, 'a hull working harder was no louder');
+    assert.equal(cancels(), before, 'and lost its place in its own rhythm');
+  });
+});
+
 describe('the hull at rest (§4)', () => {
   it('lets a creak go with its layer when the drive starts, and does not call it back', () => {
     // Cancelled half way down a straight ramp, a parameter goes back to where the

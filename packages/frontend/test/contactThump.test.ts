@@ -124,8 +124,24 @@ describe('the unclassified voice is a thump (§3)', () => {
     assert.equal(voice.load, THUMP.DUTY);
     voice.update(inputs({ freshness: 0.1 }), context.currentTime);
     assert.ok(voice.load < 0.01, 'an echo nobody can hear was charged as a contact');
+    voice.update(inputs({ known: true }), context.currentTime);
+    assert.ok(voice.load < THUMP.DUTY / 3, 'nor is one that stands back a whole one');
     voice.stop(context.currentTime);
     assert.equal(voice.load, 0);
+  });
+
+  it('stands back 5 dB when it is known, and is forward again before it says its news', () => {
+    const { voice, inputs, context } = rig();
+    const level = (voice as unknown as { out: StubGainNode }).out.gain;
+    voice.update(inputs(), context.currentTime);
+    const full = level.target;
+    context.advance(TICK_S);
+    voice.update(inputs({ known: true }), context.currentTime);
+    assert.ok(Math.abs(20 * Math.log10(level.target / full) + 5) < 0.05);
+    context.advance(TICK_S);
+    voice.update(inputs({ breaksInS: 0 }), context.currentTime);
+    assert.equal(level.target, full);
+    assert.ok(level.writes.at(-1)!.timeConstant! < 0.03, 'its thump lands before it is up');
   });
 
   it('starts the train over when the contact is news, and takes back what was due', () => {
@@ -201,6 +217,50 @@ describe('the unclassified voice is a thump (§3)', () => {
       }
       assert.ok(worst < 4, `eight at ${hz} Hz come to ${worst.toFixed(1)} dB over eight sounds`);
     }
+  });
+
+  it('keeps no round, by itself or with another', () => {
+    // §3: "irregular", and §8 has a beat to be the Consortium's. A wait worked out
+    // from the clock came to repeat itself every eight thumps, and since every voice
+    // read one clock they all came to the same round: a third of all pairs took
+    // strict turns, a thump of one and a thump of the other, for minutes on end.
+    const context = new HeadlessAudioContext();
+    const bus = context.createGain();
+    const from = context.nodes.length;
+    const voices = Array.from(
+      { length: 8 },
+      () => new ContactVoice(context as unknown as AudioContext, bus as unknown as AudioNode)
+    );
+    const oscs = context.nodes
+      .slice(from)
+      .filter((node): node is StubOscillatorNode => node instanceof StubOscillatorNode);
+    const inputs = { tier: ResolutionTier.Contact, biome: Biome.OpenWater, freshness: 1 };
+    for (let t = 0; t < 240; t += TICK_S) {
+      for (const voice of voices) voice.update(inputs, context.currentTime);
+      context.advance(TICK_S);
+    }
+    const trains = oscs.map((osc) =>
+      osc.frequency.writes
+        .filter((write) => write.value === 55 * THUMP.SHARP)
+        .map((write) => write.at)
+        .filter((at) => at > 40 && at < 240)
+    );
+    for (const train of trains) {
+      const waits = train.slice(1).map((at, i) => at - train[i]!);
+      assert.ok(Math.min(...waits) >= 1.2 - 1e-9 && Math.max(...waits) <= 2.5 + 1e-9);
+      for (let lag = 1; lag <= 24; lag++) {
+        const off = waits.slice(lag).map((wait, i) => Math.abs(wait - waits[i]!));
+        const median = off.sort((a, b) => a - b)[Math.floor(off.length / 2)]!;
+        assert.ok(median > 0.1, `it repeats itself every ${lag}, to ${median.toFixed(3)} s`);
+      }
+    }
+    for (const [i, one] of trains.entries())
+      for (const other of trains.slice(i + 1)) {
+        const both = [...one.map((at) => [at, 0]), ...other.map((at) => [at, 1])];
+        both.sort((a, b) => a[0]! - b[0]!);
+        const twice = both.slice(1).filter(([, who], k) => who === both[k]![1]).length;
+        assert.ok(twice > 0, 'two contacts took strict turns for three minutes');
+      }
   });
 
   it('sets the trench’s second arrival while nothing is coming out of it', () => {
