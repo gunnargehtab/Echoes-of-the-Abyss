@@ -974,8 +974,8 @@ export const HIGH_GRAPHICS = {
     },
   },
   /**
-   * TUNABLE until a frame of it is accepted (#2227; docs/art-direction.md,
-   * "Long ridges and cracked basalt"): the shape the lit ground's silt takes,
+   * SPEC since the owner accepted it on 23 December 2026 (#2247;
+   * docs/art-direction.md, "Long ridges and cracked basalt"): the shape the lit ground's silt takes,
    * after the seabed the owner named (docs/screenshots/issue-2227). Low
    * keeps `SEABED_DETAIL`'s dunes, whose strengths and current these ridges
    * take (seabedDetail.ts `reliefTail`).
@@ -1009,7 +1009,7 @@ export const HIGH_GRAPHICS = {
     SCOUR: 0.25,
   },
   /**
-   * TUNABLE, with `RIDGE`: the cracks between a Thermal Vein's cooled plates.
+   * SPEC, with `RIDGE`: the cracks between a Thermal Vein's cooled plates.
    * `PLATE_M` is a plate's width, near a Corvette's 80 m, and `JITTER` how far
    * a plate's middle strays in its cell of the lattice. At 0.55 the two plates
    * either side of a crack are always among the nine the shader reads, and

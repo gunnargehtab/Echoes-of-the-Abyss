@@ -935,8 +935,8 @@ on the terrain material the canvas already draws, and stones the prop layer alre
   ([art-direction.md](art-direction.md#long-ridges-and-cracked-basalt)) add 0.01 to 0.07 ms
   at ratio 1 and 0.04 to 0.18 at 1.5 at the home, low and survey cameras, and **0.29 and
   0.68 ms over a vent field**, which is no station of this line's
-  ([issue-2227](screenshots/issue-2227/README.md#gate-6)). Whether the line binds there, or
-  High's 8 ms alone does, is the owner's to say.
+  ([issue-2227](screenshots/issue-2227/README.md#gate-6)). On 23 December 2026 the owner
+  ruled that over a vent field High's 8 ms alone binds, and this line does not.
 - **CPU time.** `avgConnMs`, on − off, read −0.16 to +0.13 ms: run-to-run spread, since the
   layer adds no per-frame work on the CPU.
 - **Stations.** capture.mjs's four cameras and the fight station of `stations.mjs`, staged

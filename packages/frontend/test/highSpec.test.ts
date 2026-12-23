@@ -34,6 +34,9 @@
  * On 22 December 2026 the owner accepted light and shade round a hull (#2216):
  * three blocks, each printed by its own section. Two of `HULL_SHADOW`'s cells
  * stay TUNABLE, limits no accepted frame shows.
+ *
+ * On 23 December 2026 the owner accepted the lit silt's long ridges and the
+ * vent floors' cracks (#2247): two blocks that one section prints in one table.
  */
 
 import assert from 'node:assert/strict';
@@ -66,6 +69,7 @@ const HEADINGS = {
   VENTS: '#### The vents at work',
   MOTES: '#### Snow in a beam',
   CRATER: '#### The crater from above',
+  RIDGE: '#### Long ridges and cracked basalt',
   MARK: '#### A mark on the lit world',
 } as const;
 
@@ -134,41 +138,48 @@ const FAMILIES = ['vent', 'flora', 'crystal', 'ore', 'civic'] as const;
 
 /**
  * The steps accepted after step 1 (#1814, #1811, #1836, #1867, #1928, #1939, #2175, the
- * searchlight look's and #2216): a
+ * searchlight look's, #2216 and #2247): a
  * block each, printed by the section that owns it, which ends where the next of
- * the doc's begins. `except` names the blocks inside one that it does not print.
+ * the doc's begins. `except` names the blocks inside one that it does not print,
+ * and `beside` the other block its table prints as well.
  */
-const LATER_STEPS: readonly { block: string; heading: string; next: string; except?: string[] }[] =
-  [
-    { block: 'HULL_LIGHT', heading: HEADINGS.HULL_LIGHT, next: HEADINGS.HULL_RIG },
-    { block: 'HULL_RIG', heading: HEADINGS.HULL_RIG, next: HEADINGS.HULL_SOURCE },
-    { block: 'HULL_SOURCE', heading: HEADINGS.HULL_SOURCE, next: HEADINGS.HULL_SHADOW },
-    { block: 'HULL_SHADOW', heading: HEADINGS.HULL_SHADOW, next: HEADINGS.HULL_SURFACE },
-    { block: 'HULL_SURFACE', heading: HEADINGS.HULL_SURFACE, next: HEADINGS.SEARCHLIGHT },
-    { block: 'SEARCHLIGHT', heading: HEADINGS.SEARCHLIGHT, next: HEADINGS.LAMPS },
-    { block: 'LAMPS', heading: HEADINGS.LAMPS, next: HEADINGS.DRAWN_LAMP },
-    { block: 'STRUCTURE_BEAM_SHARE', heading: HEADINGS.STRUCTURE, next: HEADINGS.CAST },
-    { block: 'CAST', heading: HEADINGS.CAST, next: HEADINGS.LIFE },
-    {
-      block: 'LIFE',
-      heading: HEADINGS.LIFE,
-      next: HEADINGS.JELLY,
-      except: ['LIFE.JELLY', 'LIFE.COMB', 'LIFE.MANTA'],
-    },
-    {
-      block: 'LIFE.JELLY',
-      heading: HEADINGS.JELLY,
-      next: HEADINGS.FAR,
-      except: ['LIFE.JELLY.FAR', 'LIFE.JELLY.SPILL'],
-    },
-    { block: 'LIFE.JELLY.FAR', heading: HEADINGS.FAR, next: HEADINGS.SPILL },
-    { block: 'LIFE.JELLY.SPILL', heading: HEADINGS.SPILL, next: HEADINGS.COMB },
-    { block: 'LIFE.COMB', heading: HEADINGS.COMB, next: HEADINGS.MANTA },
-    { block: 'LIFE.MANTA', heading: HEADINGS.MANTA, next: HEADINGS.VENTS },
-    { block: 'VENT', heading: HEADINGS.VENTS, next: HEADINGS.MOTES },
-    { block: 'MOTES', heading: HEADINGS.MOTES, next: HEADINGS.CRATER },
-    { block: 'CRATER', heading: HEADINGS.CRATER, next: HEADINGS.MARK },
-  ];
+const LATER_STEPS: readonly {
+  block: string;
+  heading: string;
+  next: string;
+  except?: string[];
+  beside?: string;
+}[] = [
+  { block: 'HULL_LIGHT', heading: HEADINGS.HULL_LIGHT, next: HEADINGS.HULL_RIG },
+  { block: 'HULL_RIG', heading: HEADINGS.HULL_RIG, next: HEADINGS.HULL_SOURCE },
+  { block: 'HULL_SOURCE', heading: HEADINGS.HULL_SOURCE, next: HEADINGS.HULL_SHADOW },
+  { block: 'HULL_SHADOW', heading: HEADINGS.HULL_SHADOW, next: HEADINGS.HULL_SURFACE },
+  { block: 'HULL_SURFACE', heading: HEADINGS.HULL_SURFACE, next: HEADINGS.SEARCHLIGHT },
+  { block: 'SEARCHLIGHT', heading: HEADINGS.SEARCHLIGHT, next: HEADINGS.LAMPS },
+  { block: 'LAMPS', heading: HEADINGS.LAMPS, next: HEADINGS.DRAWN_LAMP },
+  { block: 'STRUCTURE_BEAM_SHARE', heading: HEADINGS.STRUCTURE, next: HEADINGS.CAST },
+  { block: 'CAST', heading: HEADINGS.CAST, next: HEADINGS.LIFE },
+  {
+    block: 'LIFE',
+    heading: HEADINGS.LIFE,
+    next: HEADINGS.JELLY,
+    except: ['LIFE.JELLY', 'LIFE.COMB', 'LIFE.MANTA'],
+  },
+  {
+    block: 'LIFE.JELLY',
+    heading: HEADINGS.JELLY,
+    next: HEADINGS.FAR,
+    except: ['LIFE.JELLY.FAR', 'LIFE.JELLY.SPILL'],
+  },
+  { block: 'LIFE.JELLY.FAR', heading: HEADINGS.FAR, next: HEADINGS.SPILL },
+  { block: 'LIFE.JELLY.SPILL', heading: HEADINGS.SPILL, next: HEADINGS.COMB },
+  { block: 'LIFE.COMB', heading: HEADINGS.COMB, next: HEADINGS.MANTA },
+  { block: 'LIFE.MANTA', heading: HEADINGS.MANTA, next: HEADINGS.VENTS },
+  { block: 'VENT', heading: HEADINGS.VENTS, next: HEADINGS.MOTES },
+  { block: 'MOTES', heading: HEADINGS.MOTES, next: HEADINGS.CRATER },
+  { block: 'CRATER', heading: HEADINGS.CRATER, next: HEADINGS.RIDGE },
+  { block: 'RIDGE', beside: 'CRACK', heading: HEADINGS.RIDGE, next: HEADINGS.MARK },
+];
 
 describe("High's step 1, as SPEC", () => {
   it('has its section', () => {
@@ -208,8 +219,9 @@ describe("High's step 1, as SPEC", () => {
   });
 });
 
-for (const { block, heading, next, except = [] } of LATER_STEPS) {
-  describe(`High's ${block}, as SPEC`, () => {
+for (const { block, beside, heading, next, except = [] } of LATER_STEPS) {
+  const blocks = beside === undefined ? [block] : [block, beside];
+  describe(`High's ${blocks.join(' and ')}, as SPEC`, () => {
     it('prints every value the constant holds', () => {
       assertPrinted(rows('What', sectionOf(heading, next)));
     });
@@ -218,9 +230,9 @@ for (const { block, heading, next, except = [] } of LATER_STEPS) {
       const printed = rows('What', sectionOf(heading, next)).map(([, cell]) =>
         cell!.replace(/`/g, '')
       );
-      const owned = leaves(constant(block), block).filter(
-        (path) => !except.some((inner) => path === inner || path.startsWith(`${inner}.`))
-      );
+      const owned = blocks
+        .flatMap((name) => leaves(constant(name), name))
+        .filter((path) => !except.some((inner) => path === inner || path.startsWith(`${inner}.`)));
       assert.deepEqual([...printed].sort(), owned.sort());
     });
   });
