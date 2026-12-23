@@ -129,10 +129,14 @@ for (const [name, biome] of Object.entries(Biome)) {
     tuned: around(biome, { crystal: 0 }),
   }));
 }
-add('water:silent-running', { bus: 'world' }, () => ({
-  self: SILENT,
-  tuned: around(Biome.OpenWater),
-}));
+// Silent Running opens the bus, so this is as loud as water gets: what a contact
+// has to be heard over, on a phone most of all (§9).
+for (const [name, biome] of [
+  ['water:silent-running', Biome.OpenWater],
+  ['water:silent-running-vent', Biome.ThermalVein],
+]) {
+  add(name, { bus: 'world' }, () => ({ self: SILENT, tuned: around(biome, { crystal: 0 }) }));
+}
 const line = (hpFraction) => ({ pan: 0, rangeM: 200, hpFraction });
 for (const [name, self, tuned] of [
   ['crystal:field', {}, around(Biome.ResonanceField)],

@@ -233,7 +233,7 @@ PropagationFactor is a number in the detection maths and a **DSP chain** in the 
 | Biome | PF | Filter | Space | Special |
 | --- | --- | --- | --- | --- |
 | Open mid-water | 1.0 | Neutral | Medium tail, ~2.5 s | Reference |
-| Thermal Vein | 0.45 | Broadband vent roar raises the noise floor +12 dB | Short, chaotic | Masking is *audible as masking* — you can hear that you cannot hear |
+| Thermal Vein | 0.45 | Broadband vent roar raises the noise floor +6 dB | Short, chaotic | Masking is *audible as masking* — you can hear that you cannot hear |
 | Kelp Forest | 0.55 | Steep HF absorption above 2 kHz | Very short tail, ~0.8 s | Everything sounds close and dead |
 | Abyssal Trench | 1.6 axial | Neutral on-axis, HF loss off-axis | Long delay taps along the axis, 180–400 ms | Contacts arrive *twice*; the second arrival is the trench, not a second unit |
 | Resonance Field | 0.7 scattered | Comb filtering, slow phase drift | Diffuse, unlocatable | Returns from wrong bearings; false contacts sound identical to true ones |
@@ -253,13 +253,13 @@ of the ear.
 | Water | What it is |
 | --- | --- |
 | Open mid-water | The reference. Slow, dull and mostly distance, with a current wandering through it |
-| Thermal Vein | A roar, **+12 dB** over open water, and torn rather than moved. This is the table's own figure: masking is audible as masking |
+| Thermal Vein | A roar, **+6 dB** over open water, and torn rather than moved. Masking is audible as masking |
 | Kelp Forest | Close and dead, with no top at all, and the whole of it leaning one way and then the other as the strands do |
 | Abyssal Trench | The lowest and the quietest, turning over about four times a minute |
 | Resonance Field | Thin, through a comb whose teeth stand on the crystal's root and fifth (below), and quiet, because the crystal is the sound here |
 | Coral Ruins | Hollow: water among standing walls, with the first reflection still in it |
 
-Four rules keep it from being mistaken for anything:
+Five rules keep it from being mistaken for anything, or from covering it:
 
 - **It stays out of 40–160 Hz**, which §10 gives to contacts for good. A noise floor in that band
   would be the mix masking its own primary channel.
@@ -268,6 +268,10 @@ Four rules keep it from being mistaken for anything:
 - **It is wide and nowhere.** Each ear is given noise of its own, which has no direction to hear.
   A pan would be a bearing nobody resolved.
 - **It says only what the chart does.** The shares are the public terrain around the ear.
+- **It never covers a contact**, on either output. This one set the vent's figure, which was +12 dB
+  while there was no floor for it to raise. Played, that was the loudest thing a phone sustained, and
+  in the 200-500 Hz where a phone carries a contact's thump it stood over a Tier 1 contact. At +6,
+  with its current moved above that band, the same contact is 13 dB clear of it.
 
 It rides the world bus, so everything the bus does reaches it: your own noise drowns it (§4), news
 hushes it (§13), and going quiet brings it up. Open water stands a little under a hull at rest and
@@ -575,13 +579,16 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | One own gun | | -25.9 | -36.8 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | | -49, -46, -40, -32 |
 | Plant, running silent | -42 | | -52 |
-| Open water, and in Silent Running | -41, -35 | | -46, -43 |
+| Open water, and in Silent Running | -41, -37 | | -50, -42 |
+| A thermal vent, and in Silent Running | -36, -30 | | -42, -36 |
 | Residue at its ceiling, in Silent Running | -30 to -34 | -28 to -31 | -39 to -42 |
 | Score, hull creak to full plant | -43, -41, -36, -33 | -36 to -27 | -49, -46, -42, -38 |
 | #663's scene at SIG 35, and at SIG 80 | -22, -20 | -15, -14 | -30, -28 |
 
 The phone column is the loudest 400 ms for what happens once and the integrated figure for what
 goes on. Two runs agree to about half a decibel, since the noise in the mix is not the same noise.
+Water turns over too slowly for that, and its two rows are read over forty seconds.
+
 Two of these are rules and not readings. The exposure strike is the loudest thing that happens, on
 either output. It had been 10 dB under a broken silence: its strike was an exponential ramp down
 to nearly nothing, which falls 80 dB in the time it is given and so is 20 dB gone a quarter of the

@@ -828,8 +828,8 @@ export function playUnderFire(context: AudioContext, destination: AudioNode, at:
  *
  * Low, round and short, with nothing in it above the plant's own register: a
  * gun is noise you are making (§1's third law), not news, so it takes no rung
- * and moves nothing out of its way. `guns` is how many went off together, and
- * more of them are heavier and not merely louder.
+ * and moves nothing out of its way. `guns` is how many went off together: a
+ * battery is louder than a gun, and no louder than two and a half of them.
  */
 export function playOwnGuns(
   context: AudioContext,

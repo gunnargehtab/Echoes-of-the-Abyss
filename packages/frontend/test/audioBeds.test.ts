@@ -110,10 +110,10 @@ describe('the water itself (§9)', () => {
     }
   });
 
-  it('roars 12 dB over open water in a vent, which §9 pins', () => {
+  it('roars 6 dB over open water in a vent, which §9 pins', () => {
     const open = waterMixFor(only(Biome.OpenWater))[Biome.OpenWater]!;
     const vent = waterMixFor(only(Biome.ThermalVein))[Biome.ThermalVein]!;
-    assert.ok(Math.abs(20 * Math.log10(vent / open) - 12) < 1e-6);
+    assert.ok(Math.abs(20 * Math.log10(vent / open) - 6) < 1e-6);
   });
 
   it('holds its power across a boundary, so a crossing is not a dip', () => {
