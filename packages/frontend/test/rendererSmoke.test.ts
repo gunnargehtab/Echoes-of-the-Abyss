@@ -85,7 +85,7 @@ import { readsDisplayVeil, VEIL_SHADE_ATTRIBUTE } from '../src/game/veilShading.
 import { VEIL_FLOOR_RGB } from '../src/game/acousticVeil.ts';
 import { HIT_PARTICLES_MIN } from '../src/game/hullHit.ts';
 import { LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
-import { priceWords } from '../src/game/price.ts';
+import { priceTag, priceWords } from '../src/game/price.ts';
 import { SCOPE_RIM, shapeFor, signedDistance } from '../src/game/glassPane.ts';
 import { floatingPanels, type PaneRect } from '../src/game/glassLayer.ts';
 import { consoleBlocks } from '../src/game/consoleLayout.ts';
@@ -189,8 +189,8 @@ import {
   TIER_STYLE,
   UI,
 } from '../src/game/palette.ts';
-import { CHROME, DRESS, HUD_DRESS } from '../src/game/hudDress.ts';
-import { kitFor } from '../src/game/hudDressKit.ts';
+import { CHROME, contrast, DRESS, HUD_DRESS, laid } from '../src/game/hudDress.ts';
+import { kitFor, type DressKit } from '../src/game/hudDressKit.ts';
 import { RING_FAR_ALPHA, RING_NEAR_ALPHA } from '../src/game/scopeSweep.ts';
 import {
   BufferAttribute,
@@ -12449,6 +12449,64 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       assert.deepEqual(said(harvester, 'THR'), ['V', 'standard']);
     } finally {
       harvester.teardown();
+    }
+  });
+
+  it('holds a greyed key’s line to 4.5:1 beside its name, in all five dresses', async () => {
+    // §12.5 rule 3. The line says what the order needs, so it is what a greyed
+    // key is read for (§7), and it was once drawn in the label's own ink at
+    // 35 % (#2181). Measured on what is drawn, the alpha of every layer above it
+    // included, since the ink alone cannot show that.
+    const seen = (text: Text): number => {
+      let alpha = 1;
+      for (let node: Container | null = text; node !== null; node = node.parent)
+        alpha *= node.alpha;
+      return alpha;
+    };
+    for (const dress of ['plate', 'bronze', 'seaglass', 'slate', 'cyanotype'] as const) {
+      const world = await boot({ width: WIDE });
+      try {
+        // By dress and not by seat: a seat wears the plate VI card only until
+        // its first snapshot, and this one needs a snapshot to grey its keys.
+        (world.chart as unknown as { navyKit: DressKit }).navyKit = kitFor(dress);
+        const base = cannedSnapshot(301);
+        // A price out of reach, a depth its hull cannot carry a charge to, a
+        // suite recharging and a lock.
+        world.chart.applySnapshot({
+          ...base,
+          nodules: 0,
+          units: base.units.map((unit) => (unit.id === 11 ? { ...unit, decoyCooldownS: 9 } : unit)),
+        });
+        world.chart.setMissionLocks([
+          { ability: 'activeSonar', reason: 'withheld by the mission' },
+        ]);
+        const chart = chartOf(world);
+        chart.selected.add(11);
+        const lines: string[] = [];
+        for (const page of ['squad', 'build']) {
+          chart.activeTab = page;
+          world.frame(2);
+          for (const cell of chart.barButtons) {
+            if (cell.tab === true || cell.enabled) continue;
+            const { name, line } = key(world, cell.label);
+            const face = kitFor(DRESS.name).keyFace({ active: cell.active, enabled: false });
+            for (const text of line === null ? [name] : [name, line]) {
+              const ink = laid(face, text.style.fill as number, seen(text));
+              const got = contrast(ink, face);
+              assert.ok(got >= 4.5, `${DRESS.name}: "${text.text}" stands at ${got.toFixed(2)}:1`);
+            }
+            if (line !== null) lines.push(`${cell.label}: ${line.text}`);
+          }
+        }
+        assert.equal(DRESS.name, dress, 'the premise: the dress is worn');
+        for (const said of ['PING: withheld', 'DECOY: ready in 9 s', 'CHARGE: 2,400 m ABYSS']) {
+          assert.ok(lines.includes(said), `the premise, "${said}": ${lines.join(' | ')}`);
+        }
+        const price = priceTag(priceOf(structureStatsFor(StructureKind.Refinery)));
+        assert.ok(lines.includes(`REF: ${price}`), `the premise, a price: ${lines.join(' | ')}`);
+      } finally {
+        world.teardown();
+      }
     }
   });
 

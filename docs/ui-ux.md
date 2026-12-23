@@ -1670,7 +1670,8 @@ Seven rules bind the glass:
    ([style-neon-noir.md](style-neon-noir.md)), held by all four.
 3. **Text holds its contrast whatever lies behind the glass.** Body and title ink at least
    7:1, labels 4.5:1, the tells and asks inks 3:1, a key's label 7:1 live and 4.5:1
-   greyed, and every information ink the lesser of 3:1 and four fifths of its contrast on
+   greyed, a greyed key's second line 4.5:1 as well, since it says what the order needs
+   (§7), and every information ink the lesser of 3:1 and four fifths of its contrast on
    the plate VI card, in every colour-vision palette. The floors hold over the brightest
    water the game draws behind that pane, a lamp's core or a searchlight's pool: the field
    caps how bright the water shows through it, so the floors hold over any of it. The rim's
